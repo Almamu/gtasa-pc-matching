@@ -3037,3 +3037,81 @@ bool CEventPotentialWalkIntoObject::AffectsPed(CPed *pPed) const
     }
     return true;
 }
+
+bool CEventAcquaintancePedHateBadlyLit::AffectsPed(CPed *pPed) const
+{
+    CEvent *pCurrentEvent;  // declared at function scope in the original's DWARF
+    if (CEventAcquaintancePed::AffectsPed(pPed))
+    {
+        pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
+        if (pCurrentEvent && pCurrentEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT &&
+            pCurrentEvent->GetSourceEntity() == GetSourceEntity())
+        {
+            CEventAcquaintancePedHateBadlyLit *pCurrentEventBadlyLit =
+                (CEventAcquaintancePedHateBadlyLit *)pCurrentEvent;
+            const int dt = m_iTimeSpotted - pCurrentEventBadlyLit->m_iTimeSpotted;
+            CVector w;
+            w.FromSubtract(m_vTargetPosAtSpotTime, pCurrentEventBadlyLit->m_vTargetPosAtSpotTime);
+            const float f2 = w.MagnitudeSqr();
+            if (!(dt < 2000 || f2 < 1.0f))
+                return true;
+            return false;
+        }
+        return true;
+    }
+    return false;
+}
+
+#ifdef NONMATCHING
+// The original puts the shared return false right after the passenger test, ahead of the last line's 0/1 in eax;
+// cl puts it at the end. Combining, nesting or inverting the tests, and the last line as an if, didn't move it.
+bool CEventVehicleDamage::AffectsPed(CPed *pPed) const
+{
+    if (!pPed->IsAlive() || !m_pInflictor)
+        return false;
+    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->IsPassenger(pPed) &&
+        pPed->m_pMyVehicle->pDriver)
+        return false;
+    return m_pVehicle && pPed->m_pMyVehicle == m_pVehicle;
+}
+#endif
+
+bool CEventSeenPanickedPed::AffectsPed(CPed *pPed) const
+{
+    if (pPed->IsPlayer())
+        return false;
+    if (!m_pPanickedPed || m_pPanickedPed == pPed)
+        return false;
+    // a ped panicking at something, within 10m
+    CEvent *pSourceEvent = m_pPanickedPed->GetPedIntelligence()->GetCurrentEvent();
+    if (!pSourceEvent)
+        return false;
+    if (!pSourceEvent->GetSourceEntity())
+        return false;
+    CVector vDiff;
+    vDiff.FromSubtract(pPed->GetPosition(), m_pPanickedPed->GetPosition());
+    const float f2 = vDiff.MagnitudeSqr();
+    return f2 < 100.0f;
+}
+
+#ifdef NONMATCHING
+// The original pushes esi only after the first test, which returns through an epilogue of its own, and ends in
+// test al, al / setne al on IntersectEdge's result; cl pushes esi on entry and returns the result as it is. != false
+// gives neg / sbb instead, and nesting the rest didn't move the push.
+bool CEventPotentialWalkIntoFire::AffectsPed(CPed *pPed) const
+{
+    if (!pPed->IsAlive() || m_iMoveState == PEDMOVE_STILL)
+        return false;
+    CTask *pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+    if (!pTask || !CTask::IsGoToTask(pTask))
+        return false;
+    // does the ped's way to its go-to target cross the fire?
+    CTaskSimpleGoToPoint *pTaskGoTo = (CTaskSimpleGoToPoint *)pTask;
+    const CVector &vTarget = pTaskGoTo->GetTarget();
+    CColSphere sphere;
+    sphere.Set(m_fFireRadius, m_vFirePos, 0, 0, 255);
+    CVector v1;
+    CVector v2;
+    return sphere.IntersectEdge(pPed->GetPosition(), vTarget, v1, v2);
+}
+#endif

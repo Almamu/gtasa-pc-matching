@@ -1,4 +1,5 @@
 label,base,offset
+CEventAcquaintancePedHateBadlyLit__m14,__placed_f4afa90,0
 CEventAttractor__ctor,__placed_f4af350,0
 CEventAttractor__dtor,__placed_f4af400,0
 CEventAttractor__getId,__placed_f4af3d0,0
@@ -150,6 +151,7 @@ CEventPotentialGetRunOver__scalar_dtor,__placed_f4b5ea0,0
 CEventPotentialWalkIntoFire__dtor,__placed_f4b1f00,0
 CEventPotentialWalkIntoFire__getId,__placed_f4b1ed0,0
 CEventPotentialWalkIntoFire__getPriority,__placed_f4b1ef0,0
+CEventPotentialWalkIntoFire__m14,__placed_f4b6890,0
 CEventPotentialWalkIntoFire__m40,__placed_f4b7a40,0
 CEventPotentialWalkIntoFire__mC,__placed_f4b1ee0,0
 CEventPotentialWalkIntoFire__scalar_dtor,__placed_f4b6840,0
@@ -189,6 +191,7 @@ CEventSeenPanickedPed__ctor,__placed_f4b2080,0
 CEventSeenPanickedPed__dtor,__placed_f4b2130,0
 CEventSeenPanickedPed__getId,__placed_f4b20f0,0
 CEventSeenPanickedPed__getPriority,__placed_f4b2120,0
+CEventSeenPanickedPed__m14,__placed_f4b53c0,0
 CEventSeenPanickedPed__m28,__placed_f4b2110,0
 CEventSeenPanickedPed__m40,__placed_f4b7b30,0
 CEventSeenPanickedPed__mC,__placed_f4b2100,0
@@ -222,6 +225,7 @@ CEventVehicleCollision__scalar_dtor,__placed_f4b5930,0
 CEventVehicleDamage__ctor,__placed_f4b18d0,0
 CEventVehicleDamage__dtor,__placed_f4b1990,0
 CEventVehicleDamage__getPriority,__placed_f4b1980,0
+CEventVehicleDamage__m14,__placed_f4b1a00,0
 CEventVehicleDamage__m1C,__placed_f4b1a90,0
 CEventVehicleDamage__m20,__placed_f4b50b0,0
 CEventVehicleDamage__m28,__placed_f4b1a70,0
@@ -408,6 +412,7 @@ _ZNK19CEventScriptCommand16GetEventPriorityEv,__placed_f4b0b20,0
 _ZNK19CEventScriptCommand17TakesPriorityOverERK6CEvent,__placed_f4b0ba0,0
 _ZNK19CEventScriptCommand5CloneEv,__placed_f4b6490,0
 _ZNK19CEventScriptCommand7IsValidEP4CPed,__placed_f4b0ab0,0
+_ZNK19CEventVehicleDamage10AffectsPedEv,__placed_f4b1a00,0
 _ZNK19CEventVehicleThreat10AffectsPedEP4CPed,__placed_f4afc50,0
 _ZNK19CEventVehicleThreat11GetLifeTimeEv,__placed_f4afbd0,0
 _ZNK19CEventVehicleThreat12GetEventTypeEv,__placed_f4afbc0,0
@@ -426,6 +431,7 @@ _ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent,__placed_f4af8f0,0
 _ZNK21CEventAcquaintancePed27CanBeInterruptedBySameEventEv,__placed_f420f20,0
 _ZNK21CEventLeaderEntryExit15AffectsPedGroupEP9CPedGroup,__placed_f4b23a0,0
 _ZNK21CEventLeaderEntryExit17TakesPriorityOverERK6CEvent,__placed_f4b2390,0
+_ZNK21CEventSeenPanickedPed10AffectsPedEv,__placed_f4b53c0,0
 _ZNK22CEventEditableResponse11InformGroupEP4CPed,__placed_f4b7df0,0
 _ZNK22CEventEditableResponse11WillRespondEv,__placed_f4ac490,0
 _ZNK22CEventEditableResponse13TriggerLookAtEP4CPed,__placed_f4ac5a0,0
@@ -899,6 +905,9 @@ loc_4afa21,__placed_f4af970,177
 loc_4afa40,__placed_f4afa30,16
 loc_4afa4f,__placed_f4afa30,31
 loc_4afa56,__placed_f4afa30,38
+loc_4afb21,__placed_f4afa90,145
+loc_4afb28,__placed_f4afa90,152
+loc_4afb2e,__placed_f4afa90,158
 loc_4afba2,__placed_f4afb50,82
 loc_4afc2b,__placed_f4afbf0,59
 loc_4afeab,__placed_f4afe70,59
@@ -950,6 +959,9 @@ loc_4b193a,__placed_f4b18d0,106
 loc_4b1946,__placed_f4b18d0,118
 loc_4b19cb,__placed_f4b1990,59
 loc_4b19db,__placed_f4b1990,75
+loc_4b1a49,__placed_f4b1a00,73
+loc_4b1a50,__placed_f4b1a00,80
+loc_4b1a69,__placed_f4b1a00,105
 loc_4b1a8e,__placed_f4b1a70,30
 loc_4b1aac,__placed_f4b1a90,28
 loc_4b1ad1,__placed_f4b1a90,65
@@ -1132,6 +1144,12 @@ loc_4b5314,__placed_f4b5240,212
 loc_4b5320,__placed_f4b5240,224
 loc_4b5323,__placed_f4b5240,227
 loc_4b5349,__placed_f4b5240,265
+loc_4b5411,__placed_f4b53c0,81
+loc_4b5414,__placed_f4b53c0,84
+loc_4b5420,__placed_f4b53c0,96
+loc_4b5423,__placed_f4b53c0,99
+loc_4b5451,__placed_f4b53c0,145
+loc_4b545b,__placed_f4b53c0,155
 loc_4b5492,__placed_f4b5470,34
 loc_4b5495,__placed_f4b5470,37
 loc_4b54a1,__placed_f4b5470,49
@@ -1240,6 +1258,11 @@ loc_4b6835,__placed_f4b67f0,69
 loc_4b6837,__placed_f4b67f0,71
 loc_4b6887,__placed_f4b6840,71
 loc_4b6889,__placed_f4b6840,73
+loc_4b68ac,__placed_f4b6890,28
+loc_4b68b6,__placed_f4b6890,38
+loc_4b6901,__placed_f4b6890,113
+loc_4b6904,__placed_f4b6890,116
+loc_4b6927,__placed_f4b6890,151
 loc_4b6987,__placed_f4b6940,71
 loc_4b6989,__placed_f4b6940,73
 loc_4b69d5,__placed_f4b6990,69
