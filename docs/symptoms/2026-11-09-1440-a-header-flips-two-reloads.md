@@ -21,3 +21,11 @@ virtuals from them didn't help. One more declaration anywhere did: a dummy class
 `CPedIntelligence::GetTaskPhysResponse` that `ComputeDamageResponse` needed next, which is what the branch keeps. So it's
 the count of declarations, not what they are: when it flips, finish the declarations the rest of the work needs and test
 again before reaching for the function's locals.
+
+`CStats::ConstructStatLine` (55a780) flips the same way: the nine gang-kill counts it sums load in another order (`lea eax,
+[edx + ecx]` against `[ecx + edx]`), whatever order the source writes them in. It and `LoadHandlingData` want different
+counts: with #61's additions to `Camera.h` (two member declarations and three inline setters), `PedModelInfo.h` (an
+inline `GetFlag`) and three other headers, extra declarations in `CCamera` fixed one at three or four more and broke the
+other, and only ten more suited both. Taking one inline getter back out (`CVehicleModelInfo::GetNumPossibleColours`,
+which had only brought one more inline copy; `CPhysical::GetTurnMass` did the same) put both back. So when two of these
+flip at once, try removing an inline you added before adding more.
