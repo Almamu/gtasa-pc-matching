@@ -29,7 +29,7 @@ extern _ZNK18CTaskSimpleRunAnim5CloneEv:near
 extern _ZNK23CTaskSimpleRunNamedAnim5CloneEv:near
 extern _ZNK23CTaskSimpleRunTimedAnim5CloneEv:near
 extern _ZNK21CTaskSimpleStandStill5CloneEv:near
-extern ?clone@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAVCTask@@@Z:near
+extern _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv:near
 extern _ZNK34CTaskSimpleWaitUntilAreaCodesMatch5CloneEv:near
 extern ?controlSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
@@ -58,7 +58,7 @@ extern _ZNK21CTaskSimpleGunControl11GetTaskTypeEv:near
 extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
 extern _ZNK23CTaskSimpleRunNamedAnim11GetTaskTypeEv:near
 extern _ZNK21CTaskSimpleStandStill11GetTaskTypeEv:near
-extern ?getId@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEI@Z:near
+extern _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch11GetTaskTypeEv:near
 extern _ZNK34CTaskSimpleWaitUntilAreaCodesMatch11GetTaskTypeEv:near
 extern ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
@@ -6403,10 +6403,10 @@ dd offset ?createFirstSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z
 dd offset ?controlSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z
 ??_7CTaskSimpleWaitForMatchingLeaderAreaCodes@@6B@:
 dd offset ??_GCTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAVCTask@@@Z
+dd offset _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEI@Z
+dd offset _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset ?makeAbortable@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@IPAVCEvent@@@Z
 dd offset ?processPed@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@@Z
