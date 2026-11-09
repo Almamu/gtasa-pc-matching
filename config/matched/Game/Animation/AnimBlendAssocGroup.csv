@@ -7,3 +7,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ce040,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@PBD@Z,matching,80,90,,,,
 4ce090,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@I@Z,matching,32,90,,,,
 4ce0b0,src/Game/Animation/AnimBlendAssocGroup.cpp,?CopyAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendAssociation@@PBD@Z,matching,128,90,83bc80,32,cc,83bc80
+4ce130,src/Game/Animation/AnimBlendAssocGroup.cpp,?CopyAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendAssociation@@I@Z,matching,128,90,83bca0,32,cc,83bca0
+4ce1b0,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimationId@CAnimBlendAssocGroup@@QAEIPBD@Z,matching,32,90,,,,
+4ce1d0,src/Game/Animation/AnimBlendAssocGroup.cpp,??1CAnimBlendAssocGroup@@QAE@XZ,matching,80,90,,,,
+4ce220,src/Game/Animation/AnimBlendAssocGroup.cpp,?CreateAssociations@CAnimBlendAssocGroup@@QAEXPBD@Z,matching,400,90,83bcc0,32,cc,83bcc0
+4ce3b0,src/Game/Animation/AnimBlendAssocGroup.cpp,?CreateAssociations@CAnimBlendAssocGroup@@QAEXPBD00H@Z,matching,528,90,83bce0,32,cc,83bce0
+4ce5c0,src/Game/Animation/AnimBlendAssocGroup.cpp,?CreateAssociations@CAnimBlendAssocGroup@@QAEXPBDPAURpClump@@@Z,matching,288,90,83bd00,32,cc,83bd00
+4ce6e0,src/Game/Animation/AnimBlendAssocGroup.cpp,?CreateAssociations@CAnimBlendAssocGroup@@QAEXPBDPAURpClump@@PAPBDH@Z,matching,288,90,83bd20,32,cc,83bd20
