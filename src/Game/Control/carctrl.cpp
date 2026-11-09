@@ -508,25 +508,27 @@ bool CCarCtrl::StopCarIfNodesAreInvalid(CVehicle *pVehicle)
     return false;
 }
 
-#ifdef NONMATCHING
-// Only the x87 scheduling differs: in the x term the original subtracts the first GetPosition()'s x from the copy on
-// top of the stack (`fld st(0); fsub [ebx]; fxch; fsub [edi]`), where this subtracts the second one first. Writing the
-// y term first, or the terms the other way round (position minus link), moved more
+// Android computes the distance straight into Sqrt and returns from each branch. Written that way only the x87 order
+// of the x term differs (the original subtracts the first GetPosition()'s x from the copy on top of the stack). The
+// squared distance and the result in their own locals give the original's order: it follows the function's count of
+// valued locals (docs/symptoms/2026-11-09-1505-*), so a header change that moves such counts can flip it again.
 float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress Link)
 {
     CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
-    float Distance = CMaths::Sqrt(
+    float DistSqr =
         (pLink->GetCoorsX() - pVehicle->GetPosition().x) * (pLink->GetCoorsX() - pVehicle->GetPosition().x) +
-        (pLink->GetCoorsY() - pVehicle->GetPosition().y) * (pLink->GetCoorsY() - pVehicle->GetPosition().y));
+        (pLink->GetCoorsY() - pVehicle->GetPosition().y) * (pLink->GetCoorsY() - pVehicle->GetPosition().y);
+    float Distance = CMaths::Sqrt(DistSqr);
+    float Perc;
 
     if (Distance < 5.0f)
-        return 0.5f;
+        Perc = 0.5f;
     else if (Distance < 15.0f)
-        return (Distance - 5.0f) * 0.5f / 10.0f + 0.5f;
+        Perc = (Distance - 5.0f) * 0.5f / 10.0f + 0.5f;
     else
-        return 1.0f;
+        Perc = 1.0f;
+    return Perc;
 }
-#endif
 
 // Where the line through Center1 along Dir1 crosses the one through Center2 along Dir2 (Center1 when they're parallel)
 void CCarCtrl::FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X,
