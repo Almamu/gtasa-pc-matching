@@ -536,27 +536,29 @@ void CAutomobile::SetModelIndex(uint32 index)
     SetupModelNodes();
 }
 
-#ifdef NONMATCHING
-// keeps 0.0f on the stack through the switch and loads another one for CAR_WINDSCREEN; ours folds the two
 float CAutomobile::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 {
     float fRatio = 0.0f;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
+        fRatio = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
+        fRatio = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
+        fRatio = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
+        fRatio = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
+        break;
     case CAR_WINDSCREEN:
-        return 0.0f;
+        fRatio = 0.0f;
+        break;
     }
     return fRatio;
 }
-#endif
 
 bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const
 {
@@ -578,50 +580,53 @@ bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const
     return bResult;
 }
 
-#ifdef NONMATCHING
-// sets al to false ahead of the switch and again for CAR_WINDSCREEN; ours folds the two, whichever of a
-// bool result, `return false` or the base class's call it says
 bool CAutomobile::IsDoorFullyOpen(uint32 iDoorIndex) const
 {
     bool bResult = false;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return IsDoorFullyOpen(FRONT_LEFT_DOOR);
+        bResult = IsDoorFullyOpen(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return IsDoorFullyOpen(FRONT_RIGHT_DOOR);
+        bResult = IsDoorFullyOpen(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return IsDoorFullyOpen(REAR_LEFT_DOOR);
+        bResult = IsDoorFullyOpen(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return IsDoorFullyOpen(REAR_RIGHT_DOOR);
+        bResult = IsDoorFullyOpen(REAR_RIGHT_DOOR);
+        break;
     case CAR_WINDSCREEN:
-        return false;
+        bResult = false;
+        break;
     }
     return bResult;
 }
-#endif
 
-#ifdef NONMATCHING
-// as IsDoorFullyOpen(uint32)
 bool CAutomobile::IsDoorClosed(uint32 iDoorIndex) const
 {
     bool bResult = false;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return IsDoorClosed(FRONT_LEFT_DOOR);
+        bResult = IsDoorClosed(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return IsDoorClosed(FRONT_RIGHT_DOOR);
+        bResult = IsDoorClosed(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return IsDoorClosed(REAR_LEFT_DOOR);
+        bResult = IsDoorClosed(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return IsDoorClosed(REAR_RIGHT_DOOR);
+        bResult = IsDoorClosed(REAR_RIGHT_DOOR);
+        break;
     case CAR_WINDSCREEN:
-        return false;
+        bResult = false;
+        break;
     }
     return bResult;
 }
-#endif
 
 bool CAutomobile::IsDoorMissing(uint32 iDoorIndex) const
 {
@@ -816,23 +821,18 @@ void CAutomobile::PlayHornIfNecessary()
     }
 }
 
-#ifdef NONMATCHING
-// the original tests nStatus through dl and then loads the time into edx; ours has nTime and the start in the other
-// registers, in the four shapes tried
 void CAutomobile::SetBusDoorTimer(uint32 nTime, uint8 nStatus)
 {
     if (nTime < 1000)
         nTime = 1000;
 
-    uint32 nStartTime = CTimer::GetTimeInMilliseconds();
+    if (nStatus == 0)
+        m_nBusDoorStart = CTimer::GetTimeInMilliseconds();
+    else
+        m_nBusDoorStart = CTimer::GetTimeInMilliseconds() - 500;
 
-    if (nStatus)
-        nStartTime -= 500;
-
-    m_nBusDoorStart = nStartTime;
-    m_nBusDoorTimer = nStartTime + nTime;
+    m_nBusDoorTimer = m_nBusDoorStart + nTime;
 }
-#endif
 
 CPed *CAutomobile::KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed *pPed)
 {
@@ -1184,9 +1184,6 @@ void CAutomobile::SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff)
     }
 }
 
-#ifdef NONMATCHING
-// the shape is right, but the registers of the two bit tests in the DT_DOOR_BASHED paths and of the boot's
-// SetDoorStatus differ
 void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
 {
     uint8 Status = Damage.GetDoorStatus(DoorID);
@@ -1208,9 +1205,12 @@ void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
     if (DoorID == BOOT && pHandling->bNoswingBoot)
     {
         if (Status == DT_DOOR_SWINGING_FREE)
-            Status = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->IsCompDamageModelAvailable(index)
-                         ? DT_DOOR_BASHED
-                         : DT_DOOR_MISSING;
+        {
+            if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->IsCompDamageModelAvailable(index))
+                Status = DT_DOOR_BASHED;
+            else
+                Status = DT_DOOR_MISSING;
+        }
         else if (Status == DT_DOOR_BASHED_AND_SWINGING_FREE)
             Status = DT_DOOR_MISSING;
 
@@ -1261,7 +1261,6 @@ void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
             Door[DoorID].m_fAngVel = 0.2f;
     }
 }
-#endif
 
 void CAutomobile::PopBoot()
 {
@@ -1528,12 +1527,28 @@ static const float TOWTRUCK_OFFSET_Y = -1.05f;
 static const float TRACTOR_OFFSET_Y = -0.6f;
 static const float TRACTOR_OFFSET_Z = 0.5f;
 
-#ifdef NONMATCHING
-// all the code is there, but the original lays the `else` of the tractor test and the `return false` out after the
-// final return, and ours has them mid-function
 bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
 {
-    if (GetModelIndex() != 525 && GetModelIndex() != 531)  // towtruck, tractor
+    if (GetModelIndex() == 525 || GetModelIndex() == 531)  // towtruck, tractor
+    {
+        float fOffsetY = TOWTRUCK_OFFSET_Y;
+        if (GetModelIndex() == 531)
+        {
+            if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER && pVeh->GetModelIndex() != 610)
+                return false;
+            fOffsetY = TRACTOR_OFFSET_Y;
+        }
+        else if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER)
+            return false;
+
+        vecResult.x = 0.0f;
+        vecResult.y = fOffsetY + CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
+        vecResult.z = TRACTOR_OFFSET_Z * (1.0f - (float)m_nSuspensionHydraulics / (float)TOWTRUCK_HOIST_DOWN_LIMIT) + 0.5f -
+                      m_fHeightAboveRoad;
+        vecResult = GetMatrix() * vecResult;
+        return true;
+    }
+    else
     {
         bool bUseMiscA = false;
         if (GetModelIndex() == 514 || GetModelIndex() == 515 || GetModelIndex() == 403 || GetModelIndex() == 591)
@@ -1561,29 +1576,9 @@ bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle 
             return true;
         }
     }
-    else
-    {
-        float fOffsetY = TOWTRUCK_OFFSET_Y;
-        if (GetModelIndex() == 531)
-        {
-            fOffsetY = TRACTOR_OFFSET_Y;
-            if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER && pVeh->GetModelIndex() != 610)
-                return false;
-        }
-        else if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER)
-            return false;
-
-        vecResult.x = 0.0f;
-        vecResult.y = fOffsetY + CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
-        vecResult.z = (1.0f - (float)m_nSuspensionHydraulics / (float)TOWTRUCK_HOIST_DOWN_LIMIT) * TRACTOR_OFFSET_Z + 0.5f -
-                      m_fHeightAboveRoad;
-        vecResult = GetMatrix() * vecResult;
-        return true;
-    }
 
     return false;
 }
-#endif
 
 bool CAutomobile::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 {
@@ -1819,8 +1814,6 @@ bool CAutomobile::SetUpWheelColModel(CColModel *pColModel)
     return true;
 }
 
-#ifdef NONMATCHING
-// the original keeps the collision data in a slot and ebx on the first col point, in a frame 4 bytes smaller
 void CAutomobile::DoHoverSuspensionRatios()
 {
     if (GetMatrix().GetUp().z < 0.3f || m_nVehicleFlags.bIsDrowning)
@@ -1853,14 +1846,14 @@ void CAutomobile::DoHoverSuspensionRatios()
             else
                 m_aWheelRatios[i] = (vecLineStartPos.z - fWaterLevel) / (vecLineStartPos.z - vecLineEndPos.z);
 
-            m_aWheelColPoints[i].SetPosition(vecLineStartPos + m_aWheelRatios[i] * (vecLineEndPos - vecLineStartPos));
+            vecLineEndPos = vecLineStartPos + m_aWheelRatios[i] * (vecLineEndPos - vecLineStartPos);
+            vecLineEndPos.z = fWaterLevel;
+            m_aWheelColPoints[i].SetPosition(vecLineEndPos);
             m_aWheelColPoints[i].SetNormal(0.0f, 0.0f, 1.0f);
             m_aWheelColPoints[i].SetSurfaceTypeB(SURFACE_TYPE_WATER_SHALLOW);
-            m_aWheelColPoints[i].GetPosition().z = fWaterLevel;
         }
     }
 }
-#endif
 
 CVector PACKER_COL_PIVOT(0.0f, 0.0f, 2.0f);
 static const float PACKER_COL_ANGLEMULT = -0.0001f;
@@ -2340,7 +2333,9 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
 static float BONNET_DRAG_MULT = 0.05f;
 
 #ifdef NONMATCHING
-// exact but for the x term of the last DotProduct, which the original loads the other way round
+// exact but for the x term of the last DotProduct, which the original loads the other way round (m_vecMoveSpeed.x
+// first). Not changed by the operands' order, GetMoveSpeed(), Android's order for the first DotProduct, the product in
+// a local, 0.4f on the left or the drafts' bodies (docs/symptoms/*x87-operand-order-follows*)
 void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 {
     uint8 Status = Damage.GetDoorStatus(DoorID);
@@ -3877,7 +3872,9 @@ void CAutomobile::Render()
 
 #ifdef NONMATCHING
 // exact up to the rear wheels' second test: the original keeps HeightFound on the x87 stack there and stores RearPoint.z
-// from it, where ours copies it through memory as for the front wheels. A separate local for the rear doesn't change it
+// from it, where ours copies it through memory as for the front wheels. A separate local for the rear (or the front, or
+// in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order and the
+// lighting stored first don't change it
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;

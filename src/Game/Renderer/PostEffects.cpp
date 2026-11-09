@@ -28,6 +28,15 @@
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
 #define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / 448.0f))
 
+// the globals set at startup (their static initialisers); the others are still only declared
+float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
+Int32 CPostEffects::m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(24.0f);
+Int32 CPostEffects::m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
+Int32 CPostEffects::m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(24.0f);
+Int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
+Int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
+Int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
+
 void CPostEffects::ImmediateModeRenderStatesStore()
 {
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &ms_imf.blendSrc);

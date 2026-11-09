@@ -33,3 +33,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d72a0,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?sub_5d72a0@@YAPAURpAtomic@@PAU1@PAX@Z,matching,32,90,,,,
 5d72c0,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?sub_5d72c0@@YAXPAURpClump@@H@Z,matching,32,90,,,,
 5d72e0,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?ExtraVertColourPluginAttach@CCustomBuildingDNPipeline@@SAHXZ,matching,128,90,,,,
+8507c0,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

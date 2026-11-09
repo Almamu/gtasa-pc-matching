@@ -6,6 +6,9 @@
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../skeleton/skeleton.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850560-850600, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 static unsigned char jpegBuffer[JPEG_BUFFER_SIZE];
 static int32 gFileId;

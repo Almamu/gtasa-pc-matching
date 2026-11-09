@@ -9,6 +9,8 @@ name,label
 ??_C@_0N@MEEOMCKM@overheat_car?$AA@,aOverheat_car
 ??_C@_0P@IDLINIAG@ReactToVhclDam?$AA@,aReacttovhcldam
 ??_ECVehicle@@UAEPAXI@Z,_ZN8CVehicleD0Ev
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ??_U@YAPAXI@Z,_Znaj
 ?AddGunshell@CWeapon@@QAEXPAVCEntity@@ABVCVector@@ABVCVector2D@@M@Z,CWeapon__AddGunshell
 ?AddPedInCar@CPopulation@@SAPAVCPed@@PAVCVehicle@@_NHH11@Z,_ZN11CPopulation11AddPedInCarEP8CVehiclebiibb
@@ -120,6 +122,10 @@ __local_src_Game_Vehicles_Vehicle__HEADER_CONST_3_6,unk_871d8c
 __local_src_Game_Vehicles_Vehicle__HEADER_CONST_50,unk_871d90
 __local_src_Game_Vehicles_Vehicle__MAX_HORIZ_MOUSE_ACCEL,unk_871d88
 __local_src_Game_Vehicles_Vehicle__MIN_HORIZONTAL_ACCEL,unk_c1cc5c
+__local_src_Game_Vehicles_Vehicle__$Ed[?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A],sub_856a30
+__local_src_Game_Vehicles_Vehicle__$Ed[_TestBladeCol],unknown_libname_206
+__local_src_Game_Vehicles_Vehicle__TestBladeCol,unk_c1cd38
+__local_src_Game_Vehicles_Vehicle__TestBladeColData,unk_c1cd68
 __local_src_Game_Vehicles_Vehicle__fSeaPlaneWaterResistance,unk_871ddc
 __local_src_Game_Vehicles_Vehicle__gpClumpToAddTo,unk_c1cb58
 __local_src_Game_Vehicles_Vehicle__s_CargoBobAutoAimAngle,unk_871e1c

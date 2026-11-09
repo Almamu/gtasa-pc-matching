@@ -63,3 +63,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84d8c0,src/Game/Core/ControllerConfig.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 84d8e0,src/Game/Core/ControllerConfig.cpp,_$E[_G_fGravity],matching,32,90,,,,
 84d900,src/Game/Core/ControllerConfig.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+84d920,src/Game/Core/ControllerConfig.cpp,_$E[?ControlsManager@@3VCControllerConfigManager@@A],matching,16,90,,,,

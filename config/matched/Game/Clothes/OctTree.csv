@@ -33,3 +33,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a7710,src/Game/Clothes/OctTree.cpp,?InsertTree@COctTreeBase@@UAE_NEEE@Z,matching,64,90,,,,
 5a7750,src/Game/Clothes/OctTree.cpp,?Insert@COctTreeBase@@QAE_NEEE@Z,matching,240,90,,,,
 5a7840,src/Game/Clothes/OctTree.cpp,?ReduceBranches@COctTreeBase@@QAEXH@Z,matching,160,90,,,,
+84fe60,src/Game/Clothes/OctTree.cpp,_$E[_octTreePool],matching,16,90,,,,
+8566a0,src/Game/Clothes/OctTree.cpp,_$Ed[_octTreePool],matching,80,90,,,,

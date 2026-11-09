@@ -329,6 +329,8 @@ public:
                            float SpeedVarDesired);
     bool Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                           float SpeedVarDesired);
+    void Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                                   float SpeedVarDesired);
     void Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                         bool bHeatSeeking);
@@ -343,6 +345,7 @@ public:
     bool Process_Cam_TwoPlayer_TestLOSs(CVector TempSource);
     void Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
+    bool Process_DW_CamManCam(bool bCheckValid);
     bool Process_DW_PlaneSpotterCam(bool bCheckValid);
     bool Process_DW_PlaneCam1(bool bCheckValid);
     bool Process_DW_PlaneCam2(bool bCheckValid);
@@ -420,7 +423,9 @@ public:
     uint8 _pad3a[0x3c - 0x3a];  // 0x3a: not declared yet
     bool m_bWantsToSwitchWidescreenOff;  // 0x3c
     bool m_WideScreenOn;  // 0x3d
-    uint8 _pad3e[0x41 - 0x3e];  // 0x3e: not declared yet
+    bool m_1rstPersonRunCloseToAWall;  // 0x3e: Process_1rstPersonPedOnPC
+    bool m_bHeadBob;  // 0x3f
+    uint8 _pad40[0x41 - 0x40];  // 0x40: not declared yet
     bool m_bEnable1rstPersonCamCntrlsScript;  // 0x41
     bool m_bAllow1rstPersonWeaponsCamera;  // 0x42
     bool m_bCooperativeCamMode;  // 0x43
@@ -481,7 +486,8 @@ public:
     float m_fBetaDuringInterPol;  // 0x104
     uint8 _pad108[0x120 - 0x108];  // 0x108: not declared yet
     float m_PedOrientForBehindOrInFront;  // 0x120
-    uint8 _pad124[0x12c - 0x124];  // 0x124: not declared yet
+    float m_CameraAverageSpeed;  // 0x124: CAERadioTrackManager::CheckForStationRetune
+    uint8 _pad128[0x12c - 0x128];  // 0x128: not declared yet
     float m_fCamShakeForce;  // 0x12c
     float m_fFovForTrain;  // 0x130
     float m_fFOV_Wide_Screen;  // 0x134
@@ -489,14 +495,16 @@ public:
     uint8 _pad13c[0x140 - 0x13c];  // 0x13c: not declared yet
     float m_fPositionAlongSpline;  // 0x140
     float m_ScreenReductionPercentage;  // 0x144
-    uint8 _pad148[0x150 - 0x148];  // 0x148: not declared yet
+    uint8 _pad148[0x14c - 0x148];  // 0x148: not declared yet
+    float m_AlphaForPlayerAnim1rstPerson;  // 0x14c: Process_1rstPersonPedOnPC
     float Orientation;  // 0x150
     uint8 _pad154[0x158 - 0x154];  // 0x154: not declared yet
     float SoundDistUp;  // 0x158
     float SoundDistUpAsRead;  // 0x15c: UpdateSoundDistances
     float SoundDistUpAsReadOld;  // 0x160
     float m_fAvoidTheGeometryProbsTimer;  // 0x164: Process_1stPerson
-    uint8 _pad168[0x16c - 0x168];  // 0x168: not declared yet
+    int16 m_nAvoidTheGeometryProbsDirn;  // 0x168: AvoidTheGeometry
+    uint8 _pad16a[0x16c - 0x16a];  // 0x16a: not declared yet
     float m_fWideScreenReductionAmount;  // 0x16c
     uint8 _pad170[0x174 - 0x170];  // 0x170: not declared yet
     CCam Cams[3];  // 0x174
@@ -510,7 +518,8 @@ public:
     CVector m_vecFixedModeSource;  // 0x86c
     CVector m_vecFixedModeUpOffSet;  // 0x878
     CVector m_vecCutSceneOffset;  // 0x884
-    uint8 _pad890[0x908 - 0x890];  // 0x890: not declared yet
+    uint8 _pad890[0x8fc - 0x890];  // 0x890: not declared yet
+    CVector m_vecClearGeometryVec;  // 0x8fc: AvoidTheGeometry
     CVector m_vecGameCamPos;  // 0x908
     CVector SourceDuringInter;  // 0x914
     CVector TargetDuringInter;  // 0x920
@@ -541,7 +550,8 @@ public:
     float m_fTimeToFadeOut;  // 0xc04
     float m_fTimeToFadeMusic;  // 0xc08
     float m_fTimeToWaitToFadeMusic;  // 0xc0c
-    uint8 _padc10[0xc24 - 0xc10];  // 0xc10: not declared yet
+    uint8 _padc10[0xc20 - 0xc10];  // 0xc10: not declared yet
+    float m_fGaitSwayBuffer;  // 0xc20: Process_1rstPersonPedOnPC
     float m_fScriptPercentageInterToStopMoving;  // 0xc24
     float m_fScriptPercentageInterToCatchUp;  // 0xc28
     UInt32 m_fScriptTimeForInterPolation;  // 0xc2c
@@ -651,6 +661,7 @@ public:
     void InitialiseScriptableComponents();
     void ResetDuckingSystem(CPed *pPed);
     void ForceCinemaCam(bool bSet) { m_bForceCinemaCam = bSet; }
+    float GetAverageCameraSpeed() { return m_CameraAverageSpeed; }
     void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp,
                                              UInt32 TimeForInterPolation);
     void ProcessWideScreenOn();
@@ -685,6 +696,7 @@ public:
                                                  CMatrix *pMat);
     void RestoreCameraAfterMirror();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
+    float GetGaitSway() { return m_fGaitSwayBuffer; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
     float CalculateGroundHeight(uint32 nBoundBoxPos);
@@ -709,6 +721,7 @@ public:
     void TakeControlWithSpline(Int16 CamSwitchStyle);
     bool ConeCastCollisionResolve(CVector *pPos, CVector *pLookAt, CVector *pDest, float rad, float minDist,
                                   float *pDist);
+    bool CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords);
     void AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                           float fFOV);
     float GetRoughDistanceToGround();

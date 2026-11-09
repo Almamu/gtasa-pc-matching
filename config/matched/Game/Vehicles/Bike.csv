@@ -1,4 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6b5750,src/Game/Vehicles/Bike.cpp,?GetBikePointer@cHandlingDataMgr@@QAEPAUtBikeHandlingData@@E@Z,matching,32,90,,,,
+6b5770,src/Game/Vehicles/Bike.cpp,?GetSteerAngle@CVehicleModelInfo@@QAEMXZ,matching,16,90,,,,
+6b5780,src/Game/Vehicles/Bike.cpp,?GetBikeAtomicObjectCB@@YAPAURwObject@@PAU1@PAX@Z,matching,32,90,,,,
 6b57a0,src/Game/Vehicles/Bike.cpp,??1CBike@@UAE@XZ,matching,128,90,848190,48,cc,848190
 6b5820,src/Game/Vehicles/Bike.cpp,?OpenDoor@CVehicle@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,matching,16,90,,,,
 6b5830,src/Game/Vehicles/Bike.cpp,?GetDooorAngleOpenRatio@CVehicle@@UBEMI@Z,matching,16,90,,,,

@@ -19,6 +19,8 @@ name,label
 ??_C@_07OKIMKCDM@STAT025?$AA@,aStat025
 ??_C@_09FJLEEAHK@?$CF02d?3?$CF02d?$AA@,a02d02d
 ??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?BigMessageAlpha@@3PAMA,unk_baa3a4
 ?BigMessageInUse@@3PAMA,unk_baa3dc
 ?BigMessageX@@3PAMA,unk_baa3c0
@@ -156,13 +158,14 @@ name,label
 ?unk_baa468@@3MA,unk_baa468
 ?unk_baa46c@@3GA,unk_baa46c
 _HudColour,HudColour
-__local_src_Game_FrontEnd_hud_?$S13@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA,unk_bab224
-__local_src_Game_FrontEnd_hud_?$S14@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,unk_bab21c
+__local_src_Game_FrontEnd_hud_?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA,unk_bab224
+__local_src_Game_FrontEnd_hud_?$S17@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,unk_bab21c
 __local_src_Game_FrontEnd_hud_?AreWeInCutScene@?8??DrawSubtitles@CHud@@SAXXZ@4EA,unk_bab214
 __local_src_Game_FrontEnd_hud_?DisplayedHelperTextForTripSkip@?BE@??Draw@CHud@@SAXXZ@4_NA,HelpTripSkipShown
 __local_src_Game_FrontEnd_hud_?complete_y_position@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4MA,unk_bab218
 __local_src_Game_FrontEnd_hud_?wait_frame@?1??DrawWanted@CHud@@SAXXZ@4EA,unk_bab228
 __local_src_Game_FrontEnd_hud_?wasted_y_position@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4MA,styledText3PosY
+__local_src_Game_FrontEnd_hud__$Ed[?Sprites@CHud@@2PAVCSprite2d@@A],sub_8565b0
 __local_src_Game_FrontEnd_hud__GAME_ACCELERATION_CONST,unk_bab1f0
 __local_src_Game_FrontEnd_hud__GAME_VELOCITY_CONST,unk_bab1f8
 __local_src_Game_FrontEnd_hud__G_fGravity,unk_bab1f4

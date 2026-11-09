@@ -6,9 +6,6 @@ name,label
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?MI_PHONEBOOTH1@@3GA,MI_PHONEBOOTH1
 ?SetPedState@CPed@@QAEXW4ePedState@@@Z,_ZN4CPed11SetPedStateE9ePedState
-?gPhoneInfo@@3VCPhoneInfo@@A,unk_977be0
-?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
-?ms_pBuildingPool@CPools@@2PAV?$CPool@VCBuilding@@V1@@@A,_ZN6CPools16ms_pBuildingPoolE
 __local_src_Game_Control_phones__GAME_ACCELERATION_CONST,unk_977bd8
 __local_src_Game_Control_phones__GAME_VELOCITY_CONST,unk_977be0
 __local_src_Game_Control_phones__G_fGravity,unk_977bdc
@@ -18,6 +15,10 @@ __local_src_Game_Control_phones__HEADER_CONST_3_6,unk_859ae4
 __local_src_Game_Control_phones__HEADER_CONST_50,unk_859ae8
 __local_src_Game_Control_phones__MAX_HORIZ_MOUSE_ACCEL,unk_859ae0
 __local_src_Game_Control_phones__MIN_HORIZONTAL_ACCEL,unk_977bcc
+?gPhoneInfo@@3VCPhoneInfo@@A,gPhoneInfo
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_pBuildingPool@CPools@@2PAV?$CPool@VCBuilding@@V1@@@A,_ZN6CPools16ms_pBuildingPoolE
+__local_src_Game_Control_phones__$Ed[?gPhoneInfo@@3VCPhoneInfo@@A],unknown_libname_152
 __local_src_Game_Control_phones__PhoneEnableControlsTimer,unk_977bc8
 __local_src_Game_Control_phones__bDisplayingPhoneMessage,unk_977bc4
 __local_src_Game_Control_phones__bPickingUpPhone,unk_977bbc

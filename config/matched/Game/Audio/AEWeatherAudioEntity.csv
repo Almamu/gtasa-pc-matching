@@ -8,3 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84d470,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 84d490,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_G_fGravity],matching,32,90,,,,
 84d4b0,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+84d4d0,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[?m_sRainSoundL@CAEWeatherAudioEntity@@0VCAETwinLoopSoundEntity@@A],matching,32,90,,,,
+84d4f0,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[?m_sRainSoundR@CAEWeatherAudioEntity@@0VCAETwinLoopSoundEntity@@A],matching,32,90,,,,
+856380,src/Game/Audio/AEWeatherAudioEntity.cpp,_$Ed[?m_sRainSoundL@CAEWeatherAudioEntity@@0VCAETwinLoopSoundEntity@@A],matching,16,90,,,,
+856390,src/Game/Audio/AEWeatherAudioEntity.cpp,_$Ed[?m_sRainSoundR@CAEWeatherAudioEntity@@0VCAETwinLoopSoundEntity@@A],matching,16,90,,,,

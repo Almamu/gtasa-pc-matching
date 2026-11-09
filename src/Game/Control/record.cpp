@@ -9,6 +9,8 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84a300-84a3a0, #383)
+#include "../Core/Camera.h"
 
 CVehicle *CVehicleRecording::pVehicleForPlayback[16];
 UInt8 *CVehicleRecording::pPlaybackBuffer[16];

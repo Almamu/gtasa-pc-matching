@@ -13,6 +13,8 @@
 #include "../Peds/PedIntelligence.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskBasic.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (851a90-851b30, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // Android calls it where the source has it, and it leaves nothing behind
 #define TestMatrix(m)

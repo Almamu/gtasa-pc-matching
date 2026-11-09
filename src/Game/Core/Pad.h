@@ -172,6 +172,7 @@ public:
     int32 IsTabJustPressed();
     static CPad *GetPad(int32 nPadNumber);
     CPad();
+    ~CPad();
     void SetDrunkInputDelay(Int32 Delay);
     void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
     void StopShaking(Int16 Id);
@@ -291,6 +292,8 @@ public:
     bool CycleCameraModeJustDown();
     bool ChangeStationUpJustUp();
     bool ChangeStationDownJustUp();
+    // PC only (4e7f20), not in Android: the name is the asm label's
+    bool UserTrackSkipButtonJustPressed();
     bool CycleWeaponLeftJustDown();
     bool CycleWeaponRightJustDown();
     Bool8 GetTarget();

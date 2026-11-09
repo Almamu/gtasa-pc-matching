@@ -15,6 +15,10 @@
 
 CPad Pads[2];
 
+inline CPad::~CPad()
+{
+}
+
 // win/osw.cpp's
 bool IsForeground();
 bool isCurrentModeFullscreen();

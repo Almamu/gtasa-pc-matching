@@ -1,5 +1,7 @@
 #include "Ped.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850f70-851010, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // unconfirmed: the audio event names aren't in the DWARF; the values are the original's
 enum

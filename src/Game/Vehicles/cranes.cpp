@@ -1,5 +1,8 @@
 // The cranes are stubbed out here, as on Android: every function is empty or returns false.
 #include "cranes.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (854190-854230, #383)
+#include "../Core/Camera.h"
+#include "handlingMgr.h"
 
 void CCranes::InitCranes()
 {

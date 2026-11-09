@@ -169,7 +169,7 @@ public:
 private:
     void StartTrackPlayback();
     void UpdateRadioVolumes();
-    static void CheckForMissionStatsChanges();
+    void CheckForMissionStatsChanges();  // PC: a member (Service passes this), static in Android
     void CheckForStationRetune();
     void CheckForStationRetuneDuringPause();
     Bool8 TrackRadioStation(Int8 Station, Bool8 bSkipTrack);

@@ -617,7 +617,10 @@ name,label
 ?TheText@@3VCText@@A,TheText
 ?bCreditsGoing@CCredits@@2_NA,_ZN8CCredits13bCreditsGoingE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+__local_src_Game_Renderer_credits_overlay__MAX_HORIZ_MOUSE_ACCEL,unk_867218
+__local_src_Game_Renderer_credits_overlay__MIN_HORIZONTAL_ACCEL,unk_bc1cf0
 __real@3d321643,unk_8684dc
+__real@3d800000,unk_858620
 __real@3f6b851f,unk_8684d8
 __real@3f800000,fOne
 __real@41480000,unk_86321c

@@ -4,3 +4,5 @@ name,label
 ??1CRGBA@@QAE@XZ,_ZN5CRGBAD2Ev
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
+_HudColour,HudColour
+__local_src_Game_FrontEnd_hud_colour__$Ed[_HudColour],unknown_libname_179

@@ -604,7 +604,7 @@ public unk_b714fc
 public unk_b71500
 public unk_b71504
 public _ZN6CDebug19ms_nCurrentTextLineE
-public tempStatsBuf
+public gString2
 public gString
 public unk_b717d4
 public unk_b717d8
@@ -2168,7 +2168,7 @@ unk_b71504:
 db 4 dup (?)
 _ZN6CDebug19ms_nCurrentTextLineE:
 db 8 dup (?)
-tempStatsBuf:
+gString2:
 db 352 dup (?)
 gString:
 db 356 dup (?)

@@ -24,3 +24,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6175d0,src/Game/Ragdoll/BoneNode.cpp,?ClampLimitsCurrent@BoneNode_c@@QAEXEEE@Z,matching,128,90,,,,
 617650,src/Game/Ragdoll/BoneNode.cpp,?Limit@BoneNode_c@@QAEXM@Z,matching,352,90,,,,
 6177b0,src/Game/Ragdoll/BoneNode.cpp,?Init@BoneNode_c@@QAEEHPAURpHAnimBlendInterpFrame@@@Z,matching,112,90,,,,
+851a70,src/Game/Ragdoll/BoneNode.cpp,_$E[?g_boneNodeMan@@3VBoneNodeManager_c@@A],matching,32,90,,,,
+8568d0,src/Game/Ragdoll/BoneNode.cpp,_$Ed[?g_boneNodeMan@@3VBoneNodeManager_c@@A],matching,16,90,,,,

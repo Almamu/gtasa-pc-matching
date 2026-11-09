@@ -6,7 +6,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include <rwcore.h>
 
-CMatrix gDummyMatrix;
+CMatrix gDummyMatrix(1.0f);
 
 void CMatrixLink::Insert(CMatrixLink *pLink)
 {

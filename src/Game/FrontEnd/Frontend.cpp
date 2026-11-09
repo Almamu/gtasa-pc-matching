@@ -83,6 +83,8 @@ public:
 };
 extern CUserTracksStuff userTracksStuff;
 
+CMenuManager FrontEndMenuManager;
+
 // the sprites' texture and mask names (0x8cdf28)
 extern char *FrontEndFilenames[SPRITEI_MAX_NUM][2];
 

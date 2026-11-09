@@ -18,6 +18,7 @@
 #include <rpworld.h>
 #include <math.h>
 
+BreakManager_c g_breakMan;
 RwInt32 g_BreakablePlugin;
 
 void *BreakableConstructor(void *geom, RwInt32 offset, RwInt32 size)

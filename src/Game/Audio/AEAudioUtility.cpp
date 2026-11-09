@@ -7,6 +7,8 @@
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84c2b0-84c350, #383)
+#include "../Vehicles/handlingMgr.h"
 
 int gScriptBanksLookup[30] = {352, 310, 296, 291, 242, 291, 222, 209, 291, 167, 163, 160, 265, 304, 158,
                               291, 291, 292, 171, 198, 226, 293, 319, 345, 351, 266, 183, 153, 298, 339};

@@ -7,6 +7,7 @@ name,label
 ?m_NumPoints@CCover@@2HA,_ZN6CCover11m_NumPointsE
 ?m_aPoints@CCover@@2PAVCCoverPoint@@A,_ZN6CCover9m_aPointsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+__local_src_Game_Task_cover__$Ed[?m_ListOfProcessedBuildings@CCover@@2VCPtrListDoubleLink@@A],unknown_libname_202
 __local_src_Game_Task_cover__GAME_ACCELERATION_CONST,unk_c197bc
 __local_src_Game_Task_cover__GAME_VELOCITY_CONST,unk_c197c4
 __local_src_Game_Task_cover__G_fGravity,unk_c197c0
