@@ -13,10 +13,15 @@
 
 // A random car's rating (ChooseModel's out-parameter, passed on to its occupants): Android's names, which are its own
 #define CARRATING_NORMAL 0
+#define CARRATING_POORFAMILY 1
+#define CARRATING_EXECUTIVE 3
+#define CARRATING_WORKER 4
 #define CARRATING_BIG 5
+#define CARRATING_TAXI 6
 #define CARRATING_COPS 13
 #define CARRATING_GANG1 14  // the ten gangs' cars: CARRATING_GANG1 + gang
 #define CARRATING_GANG10 23
+#define CARRATING_POLICEBOAT 24  // a cop car made on water
 #define CARRATING_DEALERS 25
 
 class CAutomobile;

@@ -88,3 +88,4 @@ public:
 };
 
 extern bool gbLARiots;
+extern bool gbLARiots_NoPoliceCars;
