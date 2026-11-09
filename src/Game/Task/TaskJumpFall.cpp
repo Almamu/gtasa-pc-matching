@@ -171,8 +171,8 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed *pPed, const int iPriority, const CEve
         {
             m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
             m_pAnim = NULL;
-            m_bHasPedGotUp = true;
             m_bIsFinished = true;
+            m_bHasPedGotUp = true;
             pPed->m_nPedFlags.bStuckUnderCar = false;
             return true;
         }
@@ -882,34 +882,31 @@ CTaskSimpleInAir::~CTaskSimpleInAir()
 
 bool CTaskSimpleInAir::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
+    // PC's tests the priorities in an if-chain and returns early
     bool bAbort = false;
-    switch (iPriority)
+    if (iPriority == ABORT_PRIORITY_URGENT)
     {
-    case ABORT_PRIORITY_IMMEDIATE:
+        if (pPed->m_nPedFlags.bIsDrowning ||
+            (pEvent && ((pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND &&
+                         pEvent->GetEventPriority() == E_PRIORITY_SCRIPT_COMMAND_SP) ||
+                        pEvent->GetEventType() == CEventTypes::EVENT_STUCK_IN_AIR)))
+            bAbort = true;
+    }
+    else if (iPriority == ABORT_PRIORITY_IMMEDIATE)
         bAbort = true;
-        break;
-    case ABORT_PRIORITY_URGENT:
-        if (pPed->m_nPedFlags.bIsDrowning)
-            bAbort = true;
-        else if (pEvent && ((pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND &&
-                             pEvent->GetEventPriority() == E_PRIORITY_SCRIPT_COMMAND_SP) ||
-                            pEvent->GetEventType() == CEventTypes::EVENT_STUCK_IN_AIR))
-            bAbort = true;
-        break;
-    }
 
-    if (bAbort)
+    if (!bAbort)
+        return false;
+
+    if (m_pAnim)
     {
-        if (m_pAnim)
-        {
-            m_pAnim->SetBlendDelta(-8.0f);
-            m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-            m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim = NULL;
-        }
-        pPed->m_nPedFlags.bIsInTheAir = false;
+        m_pAnim->SetBlendDelta(-8.0f);
+        m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+        m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+        m_pAnim = NULL;
     }
-    return bAbort;
+    pPed->m_nPedFlags.bIsInTheAir = false;
+    return true;
 }
 
 static TweakFloat IN_AIR_PUSH_FRAC = 0.5f;
@@ -985,8 +982,9 @@ bool CTaskSimpleInAir::ProcessPed(CPed *pPed)
         if (pPed->m_vecMoveSpeed.z < m_fFallVel)
             m_fFallVel = pPed->m_vecMoveSpeed.z;
 
-        bool bHitGround = true;
-        if (!pPed->GetIsStanding())
+        // PC's starts from the standing flag
+        bool bHitGround = pPed->GetIsStanding();
+        if (!bHitGround)
             bHitGround = CWorld::ProcessVerticalLine(vecStart, vecEnd.z, colPt, pEntity, true, true, false, true, false,
                                                      false, NULL);
 
@@ -1009,7 +1007,9 @@ bool CTaskSimpleInAir::ProcessPed(CPed *pPed)
         {
             if (pPed->GetPedState() != PED_ABSEIL_FROM_HELI)
             {
-                if (pPed->m_vecMoveSpeed.z < -0.1f && m_pAnim && m_pAnim->GetAnimId() != ANIM_STD_FALL)
+                // PC's tests the anim after its ID
+                if (pPed->m_vecMoveSpeed.z < -0.1f && (m_pAnim == NULL || m_pAnim->GetAnimId() != ANIM_STD_FALL) &&
+                    m_pAnim)
                 {
                     m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
                     m_pAnim =
@@ -2947,7 +2947,11 @@ bool CTaskSimpleJetPack::ProcessPed(CPed *pPed)
             m_nThrustStop = 0;
             m_nThrustFwd = 0;
             m_fThrustAngle = 0.0f;
-            m_fThrustStrafe += (CGeneral::GetRandomNumber() & 1) ? 1.0f : -1.0f;
+            // PC's adds or subtracts in two statements
+            if (CGeneral::GetRandomNumber() & 1)
+                m_fThrustStrafe += 1.0f;
+            else
+                m_fThrustStrafe -= 1.0f;
             if (m_fThrustStrafe > 3.0f)
                 m_fThrustStrafe = 3.0f;
             else if (m_fThrustStrafe < -3.0f)
@@ -3218,8 +3222,9 @@ void CTaskSimpleJetPack::ProcessThrust(CPed *pPed)
         else
         {
             // brake against the motion. The minus is on the speed: line 3987's columns leave no room for it
-            // (m_fMass at column 46 is `pPed->ApplyMoveForce(vecDirn*fForce*pPed->m_fMass` at three tabs)
-            CVector vecDirn = -pPed->m_vecMoveSpeed / CMaths::Sqrt(fSpeed);
+            // (m_fMass at column 46 is `pPed->ApplyMoveForce(vecDirn*fForce*pPed->m_fMass` at three tabs). PC's
+            // multiplies -1 by it
+            CVector vecDirn = -1.0f * pPed->m_vecMoveSpeed / CMaths::Sqrt(fSpeed);
             pPed->ApplyMoveForce(vecDirn * fForce * pPed->m_fMass);
         }
     }
@@ -3338,7 +3343,8 @@ void CTaskSimpleJetPack::RenderJetPack(CPed *pPed)
 
         static float JETPACK_STATIC_NOZZLE_HEADING_LIMIT = 0.2f;
         static float JETPACK_STATIC_NOZZLE_HEADING_MULT = 10.0f;
-        static float JETPACK_STATIC_NOZZLE_ROTATE_PERIOD = 500.0f;
+        // PC's holds the period already divided by TWOPI
+        static float JETPACK_STATIC_NOZZLE_ROTATE_PERIOD = 500.0f / TWOPI;
 
         fHeadingRotate -= m_fOldHeading;
         if (fHeadingRotate > JETPACK_STATIC_NOZZLE_HEADING_LIMIT)
@@ -3358,9 +3364,9 @@ void CTaskSimpleJetPack::RenderJetPack(CPed *pPed)
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
-                fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / (JETPACK_STATIC_NOZZLE_ROTATE_PERIOD / TWOPI)) *
+                fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         45.0f;
-                fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / (JETPACK_STATIC_NOZZLE_ROTATE_PERIOD / TWOPI)) *
+                fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         45.0f;
             }
             else
@@ -3380,9 +3386,9 @@ void CTaskSimpleJetPack::RenderJetPack(CPed *pPed)
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
-                fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / (JETPACK_STATIC_NOZZLE_ROTATE_PERIOD / TWOPI)) *
+                fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         -45.0f;
-                fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / (JETPACK_STATIC_NOZZLE_ROTATE_PERIOD / TWOPI)) *
+                fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         45.0f;
             }
             else
@@ -3458,7 +3464,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed *pPed)
     }
 
     // the effect's key time (its flame size) eases toward 1 while thrusting, toward 0 otherwise
-    int32 targetTime = GetThrust() || m_fThrustStrafe != 0.0f;
+    int8 targetTime = GetThrust() || m_fThrustStrafe != 0.0f;
 
     if (m_fxKeyTime < targetTime)
     {
