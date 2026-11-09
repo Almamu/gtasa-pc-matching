@@ -37,6 +37,7 @@ name,label
 ?gRadioNumMusicTracksPerStation@@3PAHA,gRadioNumMusicTracksPerStation
 ?gnRadioStationRestrictedAdverts@@3PAY0BH@HA,gnRadioStationRestrictedAdverts
 ?gnRadioStationSpecificNewsLookup@@3PAY0BG@HA,unk_8cb280
+?gnTalkRadioShowLengthsMs@@3PAHA,unk_8cad50
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
 ?m_nAdvertIndexHistory@CAERadioTrackManager@@0PAY0CI@HA,_ZN20CAERadioTrackManager21m_nAdvertIndexHistoryE

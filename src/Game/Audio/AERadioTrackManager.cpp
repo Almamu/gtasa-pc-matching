@@ -88,6 +88,7 @@ extern Int32 gRadioMusicIntros[12][31][2];
 extern Int32 gRadioMusicOutros[12][31][2];
 extern Int32 gnRadioStationRestrictedAdverts[14][23];
 extern Int32 gnRadioStationSpecificNewsLookup[13][22];
+extern Int32 gnTalkRadioShowLengthsMs[31];
 
 void CAERadioTrackManager::Reset()
 {
@@ -463,6 +464,159 @@ Bool8 CAERadioTrackManager::IsVehicleRadioActive()
             return true;
     }
     return false;
+}
+
+void CAERadioTrackManager::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bForceStop)
+{
+    int i;
+
+    if (m_nRadioStatus == RADIO_STARTING || m_nRadioStatus == RADIO_WAITING_TO_PLAY ||
+        m_nRadioStatus == RADIO_PLAYING)
+    {
+        // in a pause the radio plays on unless forced to stop
+        if (!((CTimer::m_UserPause || CTimer::m_CodePause) && !bForceStop))
+            m_nRadioStatus = RADIO_STOPPING;
+
+        // Remember where the station was (time, track and its place in it) so that TrackRadioStation can carry on
+        // as if it had played on meanwhile
+
+        for (i = 0; i < 3; i++)
+        {
+            m_StationTrackingList[m_ActiveSettings.StationID].TrackingPeriodsMs[i] = 0;
+            m_StationTrackingList[m_ActiveSettings.StationID].OldPlayTimeMs = -1;
+            m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[i] = -1;
+            m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[i] = RADIO_TRACK_TYPE_NONE;
+        }
+
+        m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStoppedMs = CTimer::GetTimeInMilliseconds();
+        m_StationTrackingList[m_ActiveSettings.StationID].GameClockDaysWhenStopped = CClock::GetGameClockDays();
+        m_StationTrackingList[m_ActiveSettings.StationID].GameClockHoursWhenStopped = CClock::GetGameClockHours();
+
+        if (m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStartedMs >= 0 &&
+            m_ActiveSettings.StationID != RS_POLICE_BAND && m_ActiveSettings.StationID != RS_OFF)
+        {
+            m_nStationListenTimes[m_ActiveSettings.StationID] +=
+                CTimer::GetCurrentTimeInPauseMode() -
+                m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStartedMs;
+        }
+
+        if (m_ActiveSettings.StationID == RS_OFF)
+        {
+            m_StationTrackingList[m_ActiveSettings.StationID].TrackingPeriodsMs[0] = 0;
+        }
+        else
+        {
+            m_StationTrackingList[m_ActiveSettings.StationID].TrackingPeriodsMs[0] =
+                m_ActiveSettings.TrackLengthMs - 100 - m_ActiveSettings.PlayTime;
+
+            switch (m_ActiveSettings.PlayingTrackType)
+            {
+            case RADIO_TRACK_TYPE_IDENT:
+            case RADIO_TRACK_TYPE_ADVERT:
+            case RADIO_TRACK_TYPE_DJ:
+            case RADIO_TRACK_TYPE_OUTRO:
+                m_StationTrackingList[m_ActiveSettings.StationID].OldPlayTimeMs = m_ActiveSettings.PlayTime;
+                m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[0] = m_ActiveSettings.PlayingTrackID;
+                m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[0] = m_ActiveSettings.PlayingTrackType;
+                break;
+            case RADIO_TRACK_TYPE_INTRO:
+                if (m_ActiveSettings.StationID == RS_TALK)
+                    m_StationTrackingList[m_ActiveSettings.StationID].TrackingPeriodsMs[1] =
+                        gnTalkRadioShowLengthsMs[m_ActiveSettings.MusicTrackIndices[0]];
+                else
+                    m_StationTrackingList[m_ActiveSettings.StationID].TrackingPeriodsMs[1] = 150000;
+                m_StationTrackingList[m_ActiveSettings.StationID].TrackingPeriodsMs[2] = 5000;
+                m_StationTrackingList[m_ActiveSettings.StationID].OldPlayTimeMs = m_ActiveSettings.PlayTime;
+                if (m_ActiveSettings.TrackIDs[0] == m_ActiveSettings.PlayingTrackID)
+                {
+                    for (i = 0; i < 3; i++)
+                    {
+                        m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[i] = m_ActiveSettings.TrackIDs[i];
+                        m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[i] =
+                            m_ActiveSettings.TrackTypes[i];
+                    }
+                }
+                else
+                {
+                    m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[0] = m_ActiveSettings.PlayingTrackID;
+                    m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[0] =
+                        m_ActiveSettings.PlayingTrackType;
+                    for (i = 1; i < 3; i++)
+                    {
+                        m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[i] =
+                            m_ActiveSettings.TrackIDs[i - 1];
+                        m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[i] =
+                            m_ActiveSettings.TrackTypes[i - 1];
+                    }
+                }
+                break;
+            case RADIO_TRACK_TYPE_MUSIC:
+            case RADIO_TRACK_TYPE_USER:
+                m_StationTrackingList[m_ActiveSettings.StationID].TrackingPeriodsMs[1] = 5000;
+                m_StationTrackingList[m_ActiveSettings.StationID].OldPlayTimeMs = m_ActiveSettings.PlayTime;
+                if (m_ActiveSettings.TrackIDs[0] == m_ActiveSettings.PlayingTrackID)
+                {
+                    for (i = 0; i < 2; i++)
+                    {
+                        m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[i] = m_ActiveSettings.TrackIDs[i];
+                        m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[i] =
+                            m_ActiveSettings.TrackTypes[i];
+                    }
+                }
+                else
+                {
+                    m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[0] = m_ActiveSettings.PlayingTrackID;
+                    m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[0] =
+                        m_ActiveSettings.PlayingTrackType;
+                    m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[1] = m_ActiveSettings.TrackIDs[0];
+                    m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[1] = m_ActiveSettings.TrackTypes[0];
+                }
+                break;
+            }
+        }
+    }
+
+    m_bStationChangePending = false;
+    m_bPlayRadioDuringPause = false;
+
+    if ((CTimer::m_UserPause || CTimer::m_CodePause) && !bForceStop)
+    {
+        m_nRetuneStationID = -1;
+        m_nRetuneTimeMs = 0;
+    }
+
+    if (pSettings)
+    {
+        m_nRetunesPending = 0;
+        m_nPreviousRetunesPending = 0;
+        m_nScriptRetuneStationID = -1;
+        m_bDisplayNewStationName = false;
+        m_bRetuneStartedThisFrame = false;
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+
+        if (m_ActiveSettings.StationID == -1)
+            m_ActiveSettings.StationID = RS_OFF;
+
+        pSettings->RadioStation = m_ActiveSettings.StationID;
+        pSettings->BassSetting = m_ActiveSettings.BassSetting;
+
+        if (IsRadioOn())
+        {
+            m_nLastVehicleExitTimeMs = CTimer::GetTimeInMilliseconds();
+            m_nLastVehicleExitGameClockDays = CClock::GetGameClockDays();
+            m_nLastVehicleExitGameClockHours = CClock::GetGameClockHours();
+            m_nLastVehicleStationID = m_ActiveSettings.StationID;
+        }
+
+        if (m_ActiveSettings.StationID == RS_POLICE_BAND)
+            m_ActiveSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
+    }
+    else if (bForceStop)
+    {
+        m_nRetunesPending = 0;
+        m_nPreviousRetunesPending = 0;
+        m_bRetuneStartedThisFrame = false;
+    }
 }
 
 void CAERadioTrackManager::SetBassEnhanceOnOff(Bool8 On)

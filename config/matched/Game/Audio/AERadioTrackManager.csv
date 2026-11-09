@@ -19,6 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4e9760,src/Game/Audio/AERadioTrackManager.cpp,?AddAdvertIndexToHistory@CAERadioTrackManager@@AAEXCH@Z,matching,80,90,,,,
 4e97b0,src/Game/Audio/AERadioTrackManager.cpp,?AddDJBanterIndexToHistory@CAERadioTrackManager@@AAEXCH@Z,matching,80,90,,,,
 4e9800,src/Game/Audio/AERadioTrackManager.cpp,?IsVehicleRadioActive@CAERadioTrackManager@@QAEEXZ,matching,32,90,,,,
+4e9820,src/Game/Audio/AERadioTrackManager.cpp,?StopRadio@CAERadioTrackManager@@QAEXPAUtVehicleAudioSettings@@E@Z,matching,1424,90,,,,
 4e9db0,src/Game/Audio/AERadioTrackManager.cpp,?SetBassEnhanceOnOff@CAERadioTrackManager@@QAEXE@Z,matching,96,90,,,,
 4e9e10,src/Game/Audio/AERadioTrackManager.cpp,?GetRadioStationName@CAERadioTrackManager@@QAEPAGC@Z,matching,64,90,,,,
 4e9e50,src/Game/Audio/AERadioTrackManager.cpp,?DisplayRadioStationName@CAERadioTrackManager@@QAEXXZ,matching,448,90,,,,
