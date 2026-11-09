@@ -83,3 +83,9 @@ __real@3e99999a,unk_858c24
 __real@3f400000,unk_858f34
 __real@3f800000,fOne
 __real@c1000000,unk_85b320
+?Clone@CTaskComplexJump@@UBEPAVCTask@@XZ,?clone@CTaskComplexJump@@UAEPAXCTask@@@Z
+?CreateFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,?createFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
+?CreateNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
+?MakeAbortable@CTaskSimpleInAir@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleJumpInAir__m18
+?ProcessPed@CTaskSimpleInAir@@UAE_NPAVCPed@@@Z,CTaskSimpleJumpInAir__m1C
+?CreateSubTask@CTaskComplexJump@@AAEPAVCTask@@HPAVCPed@@@Z,CTaskComplexJump__createJumpSubtask
