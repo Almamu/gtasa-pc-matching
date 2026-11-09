@@ -329,6 +329,8 @@ public:
                            float SpeedVarDesired);
     bool Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                           float SpeedVarDesired);
+    void Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                                   float SpeedVarDesired);
     void Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                         bool bHeatSeeking);
@@ -421,7 +423,9 @@ public:
     uint8 _pad3a[0x3c - 0x3a];  // 0x3a: not declared yet
     bool m_bWantsToSwitchWidescreenOff;  // 0x3c
     bool m_WideScreenOn;  // 0x3d
-    uint8 _pad3e[0x41 - 0x3e];  // 0x3e: not declared yet
+    bool m_1rstPersonRunCloseToAWall;  // 0x3e: Process_1rstPersonPedOnPC
+    bool m_bHeadBob;  // 0x3f
+    uint8 _pad40[0x41 - 0x40];  // 0x40: not declared yet
     bool m_bEnable1rstPersonCamCntrlsScript;  // 0x41
     bool m_bAllow1rstPersonWeaponsCamera;  // 0x42
     bool m_bCooperativeCamMode;  // 0x43
@@ -490,7 +494,8 @@ public:
     uint8 _pad13c[0x140 - 0x13c];  // 0x13c: not declared yet
     float m_fPositionAlongSpline;  // 0x140
     float m_ScreenReductionPercentage;  // 0x144
-    uint8 _pad148[0x150 - 0x148];  // 0x148: not declared yet
+    uint8 _pad148[0x14c - 0x148];  // 0x148: not declared yet
+    float m_AlphaForPlayerAnim1rstPerson;  // 0x14c: Process_1rstPersonPedOnPC
     float Orientation;  // 0x150
     uint8 _pad154[0x158 - 0x154];  // 0x154: not declared yet
     float SoundDistUp;  // 0x158
@@ -544,7 +549,8 @@ public:
     float m_fTimeToFadeOut;  // 0xc04
     float m_fTimeToFadeMusic;  // 0xc08
     float m_fTimeToWaitToFadeMusic;  // 0xc0c
-    uint8 _padc10[0xc24 - 0xc10];  // 0xc10: not declared yet
+    uint8 _padc10[0xc20 - 0xc10];  // 0xc10: not declared yet
+    float m_fGaitSwayBuffer;  // 0xc20: Process_1rstPersonPedOnPC
     float m_fScriptPercentageInterToStopMoving;  // 0xc24
     float m_fScriptPercentageInterToCatchUp;  // 0xc28
     UInt32 m_fScriptTimeForInterPolation;  // 0xc2c
@@ -688,6 +694,7 @@ public:
                                                  CMatrix *pMat);
     void RestoreCameraAfterMirror();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
+    float GetGaitSway() { return m_fGaitSwayBuffer; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
     float CalculateGroundHeight(uint32 nBoundBoxPos);

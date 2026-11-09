@@ -6301,6 +6301,228 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 }
 #endif
 
+#include "../Renderer/HierarchyIds.h"
+
+int32 ConvertPedNode2BoneTag(int32 nPedNode);
+
+static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
+
+#ifdef NONMATCHING
+// the input code differs as in Process_Rocket: the original lays the mouse arm out after the Alpha clamp's first arm and
+// gives fStickY TargetOrientation's stack slot and fFOVScale its own, where ours swaps them round; a few registers in
+// the head-bone and ResetStatics code differ too. Tried: the locals declared in every order, Android's two tests (with
+// && and with &), and the mouse arm first. PC's input is Process_Rocket's (the mouse, or else the pad's look, squared
+// and signed), it clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps
+// none of Android's dead locals. After every other function with statics, for its guard ($S)
+void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                                     float SpeedVarDesired)
+{
+    static CVector InitialHeadPos;
+
+    if (Mode != MODE_SNIPER_RUNABOUT)
+        FOV = 70.0f;
+    TheCamera.m_1rstPersonRunCloseToAWall = false;
+    if (CamTargetEntity->GetRwObject() == NULL)
+        return;
+
+    if (CamTargetEntity->GetIsTypePed())
+    {
+        CVector posn = vecHeadCamOffset;
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->GetRwObject());
+        int32 nBone = ConvertPedNode2BoneTag(PED_HEAD);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, nBone);
+
+        RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
+
+        RwV3d vecScale;
+        vecScale.x = 0.0f;
+        vecScale.y = 0.0f;
+        vecScale.z = 0.0f;
+        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+        if (ResetStatics)
+        {
+            Beta = TargetOrientation;
+            Alpha = 0.0f;
+            m_fInitialPlayerOrientation = TargetOrientation;
+            if (CamTargetEntity->GetIsTypePed())
+            {
+                // PC-only: cleared with the other statics and not read here
+                static bool unk_b6ffdc;
+                static float unk_b6ffd8;
+                static float unk_b6ffd4;
+
+                Beta = ((CPed *)CamTargetEntity)->m_fCurrentHeading + HALFPI;
+                Alpha = 0.0f;
+                unk_b6ffdc = false;
+                unk_b6ffd8 = 0.0f;
+                unk_b6ffd4 = 0.0f;
+                m_fInitialPlayerOrientation = ((CPed *)CamTargetEntity)->m_fCurrentHeading + HALFPI;
+                m_bCollisionChecksOn = true;
+            }
+
+            static float unk_b6ffd0;
+
+            m_vecBufferedPlayerBodyOffset = posn;
+            unk_b6ffd0 = 0.0f;
+            InitialHeadPos = posn;
+        }
+
+        m_vecBufferedPlayerBodyOffset.y = posn.y;
+
+        if (TheCamera.m_bHeadBob)
+        {
+            m_vecBufferedPlayerBodyOffset.x =
+                TheCamera.GetGaitSway() * m_vecBufferedPlayerBodyOffset.x + (1.0f - TheCamera.GetGaitSway()) * posn.x;
+            m_vecBufferedPlayerBodyOffset.z =
+                TheCamera.GetGaitSway() * m_vecBufferedPlayerBodyOffset.z + (1.0f - TheCamera.GetGaitSway()) * posn.z;
+            posn = CamTargetEntity->GetMatrix() * m_vecBufferedPlayerBodyOffset;
+        }
+        else
+        {
+            CVector HeadDiff = posn - InitialHeadPos;
+            CVector PlayHead = CamTargetEntity->GetMatrix().GetForward();
+
+            HeadDiff.z = PlayHead.z = 0.0f;
+            PlayHead.Normalise();
+            posn = CamTargetEntity->GetPosition() + PlayHead * HeadDiff.Magnitude() * 1.23f;
+            posn.z += 0.59f;
+        }
+
+        Source = posn;
+        RwV3d TorsoPos;
+        ((CPed *)CamTargetEntity)->GetBonePosition(TorsoPos, BONETAG_SPINE1, true);
+
+        float fStickX;
+        float fStickY;
+        float fFOVScale;
+        float StickBetaOffset;
+        float StickAlphaOffset;
+
+        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+        if (vecMouseMovement.x == 0.0f && vecMouseMovement.y == 0.0f)
+        {
+            fStickX = -CPad::GetPad(0)->LookAroundLeftRight();
+            fStickY = CPad::GetPad(0)->LookAroundUpDown();
+            float X_Sign = 1.0f;
+            float Y_Sign = 1.0f;
+
+            if (fStickX < 0.0f)
+                X_Sign = -1.0f;
+            if (fStickY < 0.0f)
+                Y_Sign = -1.0f;
+
+            fFOVScale = FOV * 0.0125f;
+
+            float fSpeedX = fStickX * fStickX * 0.0001f;
+            float fScaleX = fFOVScale * 0.0571428575f;
+            StickBetaOffset = fSpeedX * fScaleX * X_Sign * CTimer::GetTimeStep();
+            float fSpeedY = fStickY * fStickY * 4.44444449e-05f;
+            float fScaleY = fFOVScale * 0.0714285746f;
+            StickAlphaOffset = fSpeedY * fScaleY * Y_Sign * CTimer::GetTimeStep();
+        }
+        else
+        {
+            fStickX = vecMouseMovement.x * -3.0f;
+            fStickY = vecMouseMovement.y * 4.0f;
+            fFOVScale = FOV * 0.0125f;
+
+            StickBetaOffset = fStickX * (fFOVScale * CCamera::m_fMouseAccelHorzntl);
+            StickAlphaOffset = fFOVScale * CCamera::m_fMouseAccelVertical * fStickY;
+        }
+
+        Beta += StickBetaOffset;
+        Alpha += StickAlphaOffset;
+        ClipBeta();
+
+        if (Alpha > 1.0471976f)
+            Alpha = 1.0471976f;
+        else if (Alpha < -1.56206977f)
+            Alpha = -1.56206977f;
+
+        if (((CPed *)CamTargetEntity)->IsPlayer() && ((CPed *)CamTargetEntity)->m_pAttachToEntity)
+        {
+            CPlayerPed *pPlayerPed = (CPlayerPed *)CamTargetEntity;
+            float fDefaultHeading;
+            switch (pPlayerPed->m_nAttachLookDirn)
+            {
+            case 0:
+                fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() + HALFPI;
+                break;
+            case 1:
+                fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() + PI;
+                break;
+            case 2:
+                fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() - HALFPI;
+                break;
+            case 3:
+                fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading();
+                break;
+            }
+
+            float fCamDelta = Beta - fDefaultHeading;
+
+            if (fCamDelta > PI)
+                fCamDelta -= TWOPI;
+            else if (fCamDelta < -PI)
+                fCamDelta += TWOPI;
+
+            if (fCamDelta > pPlayerPed->m_fAttachHeadingLimit)
+                fCamDelta = pPlayerPed->m_fAttachHeadingLimit;
+            else if (fCamDelta < -pPlayerPed->m_fAttachHeadingLimit)
+                fCamDelta = -pPlayerPed->m_fAttachHeadingLimit;
+
+            Beta = fDefaultHeading + fCamDelta;
+        }
+
+        CVector TargetCoors = Source + 3.0f * CVector(CMaths::Cos(Beta) * CMaths::Cos(Alpha),
+                                                      CMaths::Cos(Alpha) * CMaths::Sin(Beta), CMaths::Sin(Alpha));
+
+        Front = TargetCoors - Source;
+        Front.Normalise();
+        Source += 0.4f * Front;
+
+        TheCamera.m_AlphaForPlayerAnim1rstPerson = Alpha;
+        GetVectorsReadyForRW();
+
+        float CamDirection;
+        CamDirection = CMaths::ATan2(-Front.x, Front.y);
+        ((CPed *)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
+        ((CPed *)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
+
+        TheCamera.pTargetEntity->SetHeading(CamDirection);
+        TheCamera.pTargetEntity->UpdateRwMatrix();
+
+        if (Mode == MODE_SNIPER_RUNABOUT)
+        {
+            if (CPad::GetPad(0)->SniperZoomOut() || CPad::GetPad(0)->SniperZoomIn())
+            {
+                if (CPad::GetPad(0)->SniperZoomOut())
+                {
+                    FOV *= (255.0f * CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+                }
+                else if (CPad::GetPad(0)->SniperZoomIn())
+                {
+                    FOV /= (255.0f * CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+                }
+            }
+
+            TheCamera.SetMotionBlur(180, 255, 180, 120, 1);
+
+            if (FOV > 70.0f)
+                FOV = 70.0f;
+            if (FOV < 15.0f)
+                FOV = 15.0f;
+        }
+    }
+
+    ResetStatics = false;
+
+    RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+}
+#endif
+
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
 CIdleCam gIdleCam;
 
