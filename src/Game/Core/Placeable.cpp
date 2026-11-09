@@ -1,6 +1,9 @@
 #include "Placeable.h"
 #include <stdio.h>
 #include "Game.h"
+// for MIN_HORIZONTAL_ACCEL and handling.cfg's units: the original's file works them out at startup (84e220)
+#include "Camera.h"
+#include "../Vehicles/handlingMgr.h"
 #include <rwcore.h>
 
 CMatrix gDummyMatrix;

@@ -2,3 +2,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5052b0,src/Game/Audio/AEWeatherAudioEntity.cpp,?StaticReset@CAEWeatherAudioEntity@@SAXXZ,matching,64,90,,,,
 5052f0,src/Game/Audio/AEWeatherAudioEntity.cpp,?Service@CAEWeatherAudioEntity@@QAEXXZ,matching,1808,90,83c520,32,cc,83c520
 506800,src/Game/Audio/AEWeatherAudioEntity.cpp,?AddAudioEvent@CAEWeatherAudioEntity@@QAEXH@Z,nonmatching,800,90,83c540,32,cc,83c540
+84d410,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84d430,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84d450,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84d470,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84d490,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84d4b0,src/Game/Audio/AEWeatherAudioEntity.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

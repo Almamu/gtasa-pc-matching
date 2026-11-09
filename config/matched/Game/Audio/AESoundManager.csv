@@ -46,3 +46,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4eff50,src/Game/Audio/AESoundManager.cpp,?UpdateParameters@CAESound@@QAEXF@Z,matching,128,90,,,,
 4effd0,src/Game/Audio/AESoundManager.cpp,?SoundHasFinished@CAESound@@QAEXXZ,matching,48,90,,,,
 4f0000,src/Game/Audio/AESoundManager.cpp,?Service@CAESoundManager@@QAEXXZ,nonmatching,2832,90,,,,
+84cd00,src/Game/Audio/AESoundManager.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

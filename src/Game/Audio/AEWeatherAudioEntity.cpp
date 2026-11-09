@@ -7,6 +7,9 @@
 #include "../Maths/Maths.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
+// for MIN_HORIZONTAL_ACCEL and handling.cfg's units: the original's file works them out at startup (84d410)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
 
