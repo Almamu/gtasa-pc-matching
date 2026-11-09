@@ -58,4 +58,7 @@ name,label
 ?ms_nGameClockMonths@CClock@@2EA,_ZN6CClock19ms_nGameClockMonthsE
 ?unk_b6b976@@3GA,unk_b6b976
 _AudioEngine,AudioEngine
+__local_src_Game_Audio_AERadioTrackManager__MAX_HORIZ_MOUSE_ACCEL,unk_85f39c
+__local_src_Game_Audio_AERadioTrackManager__MIN_HORIZONTAL_ACCEL,unk_b62c88
+__real@3d800000,unk_858620
 _sprintf,sprintf

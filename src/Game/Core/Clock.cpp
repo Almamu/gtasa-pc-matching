@@ -2,6 +2,9 @@
 #include "Stats.h"
 #include "Timer.h"
 #include "../Control/cheat.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84d7a0-84d840, #383)
+#include "Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 uint8 CClock::daysInMonth[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 uint32 CClock::ms_nMillisecondsPerGameMinute;

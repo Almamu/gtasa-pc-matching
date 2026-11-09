@@ -23,3 +23,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 538090,src/Game/Core/FileLoader.cpp,?LoadObjectInstance@CFileLoader@@SAPAVCEntity@@PAVCFileObjectInstance@@PBD@Z,matching,944,90,83c910,48,cc,83c910
 538440,src/Game/Core/FileLoader.cpp,?LoadCollisionFile@CFileLoader@@SA_NPAEIE@Z,matching,592,90,83c940,32,cc,83c940
 538690,src/Game/Core/FileLoader.cpp,?LoadObjectInstance@CFileLoader@@SAPAVCEntity@@PBD@Z,matching,96,90,,,,
+84dcf0,src/Game/Core/FileLoader.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84dd10,src/Game/Core/FileLoader.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84dd30,src/Game/Core/FileLoader.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84dd50,src/Game/Core/FileLoader.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84dd70,src/Game/Core/FileLoader.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84dd90,src/Game/Core/FileLoader.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

@@ -22,6 +22,8 @@
 #include "../Renderer/2DEffect.h"
 #include "../Weapons/WeaponInfo.h"
 #include <rwcore.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f380-84f420, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // CPedGeometryAnalyser: only what's used here, as #238 brings the class
 class CPedGeometryAnalyser
