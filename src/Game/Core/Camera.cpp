@@ -7,6 +7,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskSecondary.h"
+#include "../Task/TaskPlayer.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/mblur.h"
 #include "../Maths/Maths.h"
@@ -5434,6 +5435,235 @@ void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
         m_bResetOldMatrix = false;
     }
 }
+
+// out of line on PC, where Android's header has it inline
+bool CCamera::IsSphereVisible(const CVector &posn, float radius, const CMatrix *pMat)
+{
+    CVector vecCentre(posn.x, posn.y, posn.z);
+    RwV3dTransformPoints(&vecCentre, &vecCentre, 1, (const RwMatrix *)pMat);
+    if (vecCentre.y + radius < CDraw::GetNearClipZ())
+        return false;
+    if (vecCentre.y - radius > CDraw::GetFarClipZ())
+        return false;
+    if (vecCentre.x * m_vecFrustumNormals[FRUSTUM_LEFT].x + vecCentre.y * m_vecFrustumNormals[FRUSTUM_LEFT].y > radius)
+        return false;
+    if (vecCentre.x * m_vecFrustumNormals[FRUSTUM_RIGHT].x + vecCentre.y * m_vecFrustumNormals[FRUSTUM_RIGHT].y > radius)
+        return false;
+    if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_BOTTOM].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_BOTTOM].z >
+        radius)
+        return false;
+    if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_TOP].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_TOP].z > radius)
+        return false;
+    return true;
+}
+
+// PC has no sphere map test
+bool CCamera::IsSphereVisible(const CVector &posn, float radius)
+{
+    if (IsSphereVisible(posn, radius, &m_matInverse))
+        return true;
+    if (m_bMirrorActive)
+        return IsSphereVisible(posn, radius, &m_matMirrorInverse);
+    return false;
+}
+
+// PC tests the modes in another order than Android, and works ScanStart out in each arm where Android multiplies by
+// an Inter of 0.5 or 5
+void CCamera::UpdateSoundDistances()
+{
+    CVector ScanStart;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    Int16 Count;
+    float Inter;
+
+    if ((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
+         Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
+         Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+         Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+         Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
+         Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+         Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+         Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
+         Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+         Cams[ActiveCam].Mode == CCam::MODE_CAMERA ||
+         Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+         Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+         Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS) &&
+        pTargetEntity->GetIsTypePed())
+        ScanStart = GetPosition() + m_cameraMatrix.GetForward() * 0.5f;
+    else
+        ScanStart = GetPosition() + m_cameraMatrix.GetForward() * 5.0f;
+
+    Count = CTimer::m_FrameCounter % 12;
+    if (Count == 0)
+    {
+        SoundDistUpAsReadOld = SoundDistUpAsRead;
+        if (CWorld::ProcessVerticalLine(ScanStart, ScanStart.z + 20.0f, TestColPoint, TestEntity, true, false, false,
+                                        false, true, false, NULL))
+            SoundDistUpAsRead = TestColPoint.GetPosition().z - ScanStart.z;
+        else
+            SoundDistUpAsRead = 20.0f;
+    }
+
+    Inter = (Count + 1) / 6.0f;
+    SoundDistUp = Inter * SoundDistUpAsRead + (1.0f - Inter) * SoundDistUpAsReadOld;
+}
+
+#ifdef NONMATCHING
+// 46 bytes off, all in the unrolled sphere loop's dot products: the original adds the terms in another order in
+// five of its six copies (z, x, y where ours goes y, z, x), the thing that keeps GetNearestDistanceOfPedSphereToCameraNearClip
+// a draft. cl gives the same code for all six orders of the three products written out, and for DotProduct either way
+// round; indexing m_pSphereArray directly, a reference to the sphere, and reading Front through TheCamera didn't help.
+// Everything else matches: PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the
+// ceiling) where Android clamps furthestClip, and inlines GetRoughDistanceToGround for vehicles only
+void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, CVector *pTarget)
+{
+    static float gDistToImproveNonVerticalClip = 10.0f;
+    static float gNonVerticalNearClipTarget = 1.0f;
+
+    static float gFlyingVehicleNearClip = 5.0f;
+    static float gFlyingPedNearClip = 2.0f;
+    static float gScaleOfDistToVehicleClip = 0.1f;
+    static float gScaleOfDistToPedClip = 0.3f;
+    static float gIgnoreThisCollisionDist = 0.3f;
+    static float gDist2GroundHeightTrigger = 10.0f;
+
+    // the camera is far enough from its target: no need for a close near clip
+    float dist = (*pSource - *pTarget).Magnitude();
+    if (dist > gDistToImproveNonVerticalClip)
+    {
+        float curClip = RwCameraGetNearClipPlane(Scene.camera);
+        float proposedClip = gCurDistForCam * gNonVerticalNearClipTarget;
+        if (proposedClip > curClip)
+        {
+            RwCameraSetNearClipPlane(Scene.camera, proposedClip);
+        }
+    }
+
+    if (pVehicle)
+    {
+        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE || pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+        {
+            if (gCurDistForCam > gIgnoreThisCollisionDist)
+            {
+                float h = GetRoughDistanceToGround();
+                if (h > gDist2GroundHeightTrigger)
+                {
+                    float curClip = RwCameraGetNearClipPlane(Scene.camera);
+                    float dist = (*pSource - *pTarget).Magnitude();
+                    float proposedClip = gCurDistForCam * gFlyingVehicleNearClip;
+                    float distToVehicleClip = dist * gScaleOfDistToVehicleClip;
+                    proposedClip = CMaths::Min(distToVehicleClip, proposedClip);
+                    if (proposedClip > curClip)
+                        RwCameraSetNearClipPlane(Scene.camera, proposedClip);
+                }
+            }
+            else if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+            {
+                static float gCloseHeliClip = 0.1f;
+                RwCameraSetNearClipPlane(Scene.camera, gCloseHeliClip);
+            }
+        }
+    }
+    else if (pPed)
+    {
+        if (!pPed->GetIsStanding())
+        {
+            bool bIsParachuting = pPed->GetPedIntelligence()->GetUsingParachute();
+
+            CTaskSimpleSwim *pSwimTask = pPed->GetPedIntelligence()->GetTaskSwim();
+            if (pSwimTask)
+            {
+                bool bUnderWater = pSwimTask->m_nSwimState == SWIM_UNDERWATER;
+                float waterZ = 0.0f;
+                bool bWater = CWaterLevel::GetWaterLevel(pSource->x, pSource->y, pSource->z, &waterZ, false, NULL);
+                float waterSurfaceDelta = waterZ - pSource->z;
+                static float gWaterSurfaceDeltaTolerance = 0.3f;
+                static float gSwimClipCloseToWater = 0.1f;
+                static float gSwimClipUnderWater = 0.1f;
+                float absWaterDelta = CMaths::Abs(waterSurfaceDelta);
+                bool bReallyCloseToWater = absWaterDelta < gWaterSurfaceDeltaTolerance;
+
+                if (bWater && bReallyCloseToWater)
+                {
+                    RwCameraSetNearClipPlane(Scene.camera, gSwimClipCloseToWater);
+                }
+                else if (bUnderWater && TheCamera.m_nPedZoom == ZOOM_ONE)
+                    RwCameraSetNearClipPlane(Scene.camera, gSwimClipUnderWater);
+            }
+            else if (bIsParachuting || pPed->GetPedIntelligence()->GetTaskJetPack())
+            {
+                float h = GetRoughDistanceToGround();
+                if (h > gDist2GroundHeightTrigger)
+                {
+                    float curClip = RwCameraGetNearClipPlane(Scene.camera);
+                    float dist = (*pSource - *pTarget).Magnitude();
+                    float proposedClip = gCurDistForCam * gFlyingPedNearClip;
+                    float distToPedClip = dist * gScaleOfDistToPedClip;
+                    proposedClip = CMaths::Min(distToPedClip, proposedClip);
+                    if (proposedClip > curClip)
+                        RwCameraSetNearClipPlane(Scene.camera, proposedClip);
+                }
+            }
+        }
+        else
+        {
+            float radiusOfCameraUnderNoCollision = gLastRadiusUsedInCollisionPreventionOfCamera;
+            float fov = TheCamera.Cams[TheCamera.ActiveCam].FOV * 0.5f;
+            float ang = 90.0f - fov;
+            float furthestClip = radiusOfCameraUnderNoCollision * CMaths::Sin(ang * PI / 180.0f);
+
+            float nearestDist = 999999.0f;
+            CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(pPed->GetModelIndex());
+            pModelInfo->AnimatePedColModelSkinnedWorld((RpClump *)pPed->m_pRwObject);
+            CColModel *pColModel = pModelInfo->GetHitColModel();
+            CCollisionData *pColData = pColModel->GetCollisionData();
+
+            CCam *pCam = &TheCamera.Cams[ActiveCam];
+
+            float planeD = DotProduct(pCam->Front, pCam->Source);
+            for (int32 i = 0; i < 12; i++)
+            {
+                CColSphere *pSphere = &pColData->m_pSphereArray[i];
+                float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front) - planeD;
+                pdtp -= pSphere->m_fRadius;
+
+                if (pSphere->m_data.m_nPieceType == 9)
+                {
+                    static float gAfroScaler = 1.0f;
+                    pdtp -= pSphere->m_fRadius * gAfroScaler;
+                }
+
+                nearestDist = MIN(pdtp, nearestDist);
+            }
+
+            static float nearestMinClipDist = 0.02f;
+            if (nearestDist > furthestClip)
+                nearestDist = furthestClip;
+            else if (nearestDist < nearestMinClipDist)
+                nearestDist = nearestMinClipDist;
+
+            static float neverMoreThanThisClip = 0.3f;
+            if (nearestDist > neverMoreThanThisClip)
+                nearestDist = neverMoreThanThisClip;
+            furthestClip = nearestDist;
+
+            // round to a hundredth
+            furthestClip *= 100.0f;
+            int32 nd = furthestClip;
+            furthestClip = nd / 100.0f;
+
+            RwCameraSetNearClipPlane(Scene.camera, furthestClip);
+        }
+    }
+
+    {
+        float nearestDist = 999999.0f;
+        CCollision::CheckPeds(pSource, &Cams[ActiveCam].Front, &nearestDist);
+    }
+}
+#endif
 
 // PC's USE_BIKE_TRANSITION_SPEED is a static, read from memory, where Android's is a local. The asm's layout gives the
 // rest: the cinema camera sets InObbeCamCanGoIntoUpdateLoop first and clears it unless the player is arrested, testing

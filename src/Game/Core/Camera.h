@@ -457,7 +457,8 @@ public:
     int32 m_nCarZoom;  // 0xb4
     uint8 _padb8[0xc4 - 0xb8];  // 0xb8: not declared yet
     float m_fCarZoomValueScript;  // 0xc4
-    uint8 _padc8[0xd8 - 0xc8];  // 0xc8: not declared yet
+    int32 m_nPedZoom;  // 0xc8: ImproveNearClip
+    uint8 _padcc[0xd8 - 0xcc];  // 0xcc: not declared yet
     float m_fPedZoomValueScript;  // 0xd8
     float CamFrontXNorm;  // 0xdc
     float CamFrontYNorm;  // 0xe0
@@ -490,7 +491,8 @@ public:
     float Orientation;  // 0x150
     uint8 _pad154[0x158 - 0x154];  // 0x154: not declared yet
     float SoundDistUp;  // 0x158
-    uint8 _pad15c[0x164 - 0x15c];  // 0x15c: not declared yet
+    float SoundDistUpAsRead;  // 0x15c: UpdateSoundDistances
+    float SoundDistUpAsReadOld;  // 0x160
     float m_fAvoidTheGeometryProbsTimer;  // 0x164: Process_1stPerson
     uint8 _pad168[0x16c - 0x168];  // 0x168: not declared yet
     float m_fWideScreenReductionAmount;  // 0x16c
@@ -750,6 +752,7 @@ public:
     void ProcessObbeCinemaCameraPlane();
     void ProcessObbeCinemaCameraBoat();
     void UpdateTargetEntity();
+    void ImproveNearClip(class CVehicle *pVehicle, CPed *pPed, CVector *pSource, CVector *pTarget);
     Int8 ShouldPedControlsBeRelative();
     void CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix *pMat, CMatrix *pResult);
     CCamera();
