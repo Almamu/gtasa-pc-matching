@@ -63,6 +63,7 @@ _ZN10CStreaming24RemoveCurrentZonesModelsEv,__placed_f40b080,0
 _ZN10CStreaming25ImGonnaUseStreamingMemoryEv,__placed_f407be0,0
 _ZN10CStreaming25StreamPedsIntoRandomSlotsEPi,__placed_f40bda0,0
 _ZN10CStreaming26SetLoadVehiclesInLoadSceneEb,__placed_f407a30,0
+_ZN10CStreaming26StreamFireEngineAndFiremanEb,__placed_f40a400,0
 _ZN10CStreaming27DeleteRwObjectsBehindCameraEi,__placed_f40d7c0,0
 _ZN10CStreaming28RemoveInappropriatePedModelsEv,__placed_f40b3a0,0
 _ZN10CStreaming28SetMissionDoesntRequireModelEi,__placed_f409c90,0
@@ -90,7 +91,6 @@ _getAmbulanceModelId,__placed_f407d30,0
 _getFiretruckModelId,__placed_f407dc0,0
 _isModelExists,__placed_f407800,0
 _releaseExternalScript,__placed_f40c1c0,0
-_ZN10CStreaming26StreamFireEngineAndFiremanEb,__placed_f40a400,0
 _reloadMedicModels,__placed_f40a2a0,0
 _sub_407540,__placed_f407540,0
 _sub_407560,__placed_f407560,0
@@ -990,3 +990,9 @@ sub_40c180,__placed_f40c180,0
 sub_40c270,__placed_f40c270,0
 sub_40c450,__placed_f40c450,0
 sub_40d2f0,__placed_f40d2f0,0
+sub_849090,__placed_f849090,0
+sub_8490b0,__placed_f8490b0,0
+sub_8490d0,__placed_f8490d0,0
+sub_8490f0,__placed_f8490f0,0
+sub_849110,__placed_f849110,0
+sub_849130,__placed_f849130,0

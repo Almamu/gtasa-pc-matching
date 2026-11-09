@@ -5,3 +5,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 712330,src/Game/Renderer/birds.cpp,?Update@CBirds@@SAXXZ,matching,1248,90,,,,
 712810,src/Game/Renderer/birds.cpp,?Render@CBirds@@SAXXZ,nonmatching,1584,90,848bf0,32,cc,848bf0
 712e40,src/Game/Renderer/birds.cpp,?HandleGunShot@CBirds@@SAXPBVCVector@@0@Z,matching,160,90,,,,
+854b90,src/Game/Renderer/birds.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

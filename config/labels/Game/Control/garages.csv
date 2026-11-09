@@ -24,7 +24,6 @@ CGarages__ChangeGarageType,__placed_f4476d0,0
 CGarages__CountCarsInGarage,__placed_f44a210,0
 CGarages__DeActivateGarage,__placed_f447cb0,0
 CGarages__FindGarageForThisDoor,__placed_f44a240,0
-_ZN8CGarages15FindGarageIndexEPc,__placed_f447680,0
 CGarages__GetGarageDoorMoveMultiplier,__placed_f449c30,0
 CGarages__GivePlayerDetonator,__placed_f448660,0
 CGarages__HasResprayHappened,__placed_f447e10,0
@@ -59,6 +58,7 @@ _ZN7CObject26ProcessGarageDoorBehaviourEv,__placed_f44a4d0,0
 _ZN8CGarages13PrintMessagesEv,__placed_f447790,0
 _ZN8CGarages14IsCarSprayableEP8CVehicle,__placed_f4479a0,0
 _ZN8CGarages14TriggerMessageEPcsts,__placed_f447b80,0
+_ZN8CGarages15FindGarageIndexEPc,__placed_f447680,0
 _ZN8CGarages17Init_AfterRestartEv,__placed_f448b60,0
 _ZN8CGarages17IsModelIndexADoorEi,__placed_f448af0,0
 _ZN8CGarages20PlayerArrestedOrDiedEv,__placed_f449e60,0
@@ -707,3 +707,9 @@ loc_44ca07,__placed_f44c8c0,327
 loc_44ca10,__placed_f44c8c0,336
 loc_44ca28,__placed_f44c8c0,360
 loc_44ca33,__placed_f44c8c0,371
+sub_849dd0,__placed_f849dd0,0
+sub_849df0,__placed_f849df0,0
+sub_849e10,__placed_f849e10,0
+sub_849e30,__placed_f849e30,0
+sub_849e50,__placed_f849e50,0
+sub_849e70,__placed_f849e70,0

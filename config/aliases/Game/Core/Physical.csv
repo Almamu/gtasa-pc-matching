@@ -87,9 +87,9 @@ name,label
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _AudioEngine,AudioEngine
-__local_src_Game_Core_Physical_?$S1@?1??ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z@4IA,unk_b73c90
-__local_src_Game_Core_Physical_?$S1@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4IA,unk_b74218
-__local_src_Game_Core_Physical_?$S2@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4IA,unk_b74218
+__local_src_Game_Core_Physical_?$S13@?1??ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z@4IA,unk_b73c90
+__local_src_Game_Core_Physical_?$S13@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4IA,unk_b74218
+__local_src_Game_Core_Physical_?$S14@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4IA,unk_b74218
 __local_src_Game_Core_Physical_?DOOR_LIMIT_ANGLE@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,unk_8cd7e8
 __local_src_Game_Core_Physical_?DOOR_LIMIT_BOUNCE_MULT@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,unk_8cd7e4
 __local_src_Game_Core_Physical_?HANGING_ATTACH_APPLY_TURNSPEED_CAP@?FG@??PositionAttachedEntity@CPhysical@@QAEXXZ@4MA,unk_8cd7e0
