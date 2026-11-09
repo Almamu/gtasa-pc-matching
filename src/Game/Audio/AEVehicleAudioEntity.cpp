@@ -2127,10 +2127,6 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
     }
 }
 
-#ifdef NONMATCHING
-// 6 bytes: the original stores the summed volume into its argument slot (fstp [esp + 0xc]) after the CVector argument's
-// mov edx, esp; this stores it before. The sum in a local, inline in either order, with the call inside it, and the
-// position in a local all came out the same or further off
 void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEntity)
 {
     float fEventVolume;
@@ -2149,8 +2145,9 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEnti
         {
             fBonnetVolume = GetFlyingMetalVolume((CPhysical *)pEntity);
             // SND_GENRL_VEHICLE_GEN_HOOD_FLY
+            // FAKEMATCH (#1276): Android has no cast, which stores the sum before cl copies the position
             ScratchSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, 12, this, pEntity->GetPosition(),
-                                    fEventVolume + fBonnetVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                                    (float)(fEventVolume + fBonnetVolume), 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             ScratchSound.SetRollOffFactor(0.85f);
             ScratchSound.SetEnvironment(0x84);  // SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY
             ScratchSound.RegisterWithPhysicalEntity(pEntity);
@@ -2159,7 +2156,6 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEnti
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Only the switch on the audio type differs: the original tail-merges each case's bank request (the car's, boat's and
@@ -2756,10 +2752,7 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
     PlayFlatTyreSound(RoadNoiseSoundID, Frequency, Volume);
 }
 
-#ifdef NONMATCHING
-// 3 bytes: the original adds the 0.75 of the frequency after pushing the surface for IsAudioGrass and before
-// mov ecx, offset g_surfaceInfos; this adds it after. Five spellings of the frequency, the distance ratio in a local, and
-// float or double literals were tried
+// Android adds the 0.75 in the same statement, which cl schedules later, and adds the grass offset the other way round
 void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParams)
 {
     float fLinearVolume;
@@ -2815,14 +2808,15 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParam
             PositionRelativeToCamera = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
             fDistanceFromCamera = PositionRelativeToCamera.Magnitude();
 
-            Frequency = MAX(1.0, fDistanceFromCamera / AE_CAR_ROAD_NOISE_RADIUS) * 0.5 + 0.75;
+            Frequency = MAX(1.0, fDistanceFromCamera / AE_CAR_ROAD_NOISE_RADIUS) * 0.5;
+            Frequency += 0.75;
 
             if (g_surfaceInfos.IsAudioGrass(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
                 g_surfaceInfos.IsAudioLongGrass(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn))
             {
                 RoadNoiseSoundID = 21;  // SND_GENRL_VEHICLE_GEN_ROAD
                 Frequency *= AE_CAR_ROAD_NOISE_GRASS_FREQ_FACTOR;
-                fMaxVolume = AE_CAR_ROAD_NOISE_GRASS_VOL_OFFSET + AE_CAR_ROAD_NOISE_MAX_VOL;
+                fMaxVolume = AE_CAR_ROAD_NOISE_MAX_VOL + AE_CAR_ROAD_NOISE_GRASS_VOL_OFFSET;
             }
             else if (g_surfaceInfos.IsAudioGravel(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
                      g_surfaceInfos.IsAudioSand(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
@@ -2845,7 +2839,6 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParam
 
     PlayRoadNoiseSound(RoadNoiseSoundID, Frequency, Volume);
 }
-#endif
 
 void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
 {
@@ -3514,9 +3507,7 @@ void CAEVehicleAudioEntity::UpdateTrainSound(Int16 SoundType, Int16 SlotID, Int1
     }
 }
 
-#ifdef NONMATCHING
-// 12 bytes: the original adds the minimum track frequency after the idiv for the carriage's variation, this before it.
-// The frequency spelt four ways, in one statement or two, came out the same
+// Android computes the frequency in one statement, which cl schedules before the carriage's idiv
 void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams)
 {
     CTrain *pTrain;
@@ -3578,12 +3569,12 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
         CurrentCarriageNumber++;
     }
 
-    fFrequency = (fRatio * fTrackFrequencyRange + fMinTrackFrequency) *
-                 gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
+    fFrequency = fRatio * fTrackFrequencyRange;
+    fFrequency += fMinTrackFrequency;
+    fFrequency *= gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
 
     UpdateTrainSound(AE_SOUND_TRAIN_TRACK, m_DummySlot, 2, fFrequency, fVolume);  // AE_TRAIN_TRACK
 }
-#endif
 
 void CAEVehicleAudioEntity::PlayTrainBrakeSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume)
 {
