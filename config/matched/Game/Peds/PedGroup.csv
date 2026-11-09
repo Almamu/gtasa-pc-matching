@@ -19,6 +19,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f6540,src/Game/Peds/PedGroup.cpp,??0CPedGroupDefaultTaskAllocatorSitInLeaderCar@@QAE@XZ,matching,16,90,,,,
 5f6550,src/Game/Peds/PedGroup.cpp,??1CPedGroupDefaultTaskAllocatorSitInLeaderCar@@QAE@XZ,matching,16,90,,,,
 5f6560,src/Game/Peds/PedGroup.cpp,?GetType@CPedGroupDefaultTaskAllocatorSitInLeaderCar@@UBEHXZ,matching,16,90,,,,
+5f6680,src/Game/Peds/PedGroup.cpp,?Clone@CTaskComplexBeStill@@UBEPAVCTask@@XZ,matching,80,90,83deb0,32,cc,83deb0
+5f6700,src/Game/Peds/PedGroup.cpp,??1CTaskComplexBeStill@@UAE@XZ,matching,16,90,,,,
 5f6950,src/Game/Peds/PedGroup.cpp,?GetObjectForPedToHold@CPedGroupMembership@@SAHXZ,matching,80,90,,,,
 5f69a0,src/Game/Peds/PedGroup.cpp,?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,matching,16,90,,,,
 5f69b0,src/Game/Peds/PedGroup.cpp,?GetMember@CPedGroupMembership@@QBEPAVCPed@@H@Z,matching,16,90,,,,

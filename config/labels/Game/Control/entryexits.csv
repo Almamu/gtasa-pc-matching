@@ -2,6 +2,8 @@ label,base,offset
 ??0CTaskSimpleUninterruptable@@QAE@XZ,__placed_f43e2e0,0
 ??1CTaskSimpleUninterruptable@@UAE@XZ,__placed_f43e3d0,0
 ??_GCTaskSimpleUninterruptable@@UAEPAXI@Z,__placed_f43e3b0,0
+CVector2D__CVector2D,__placed_f420840,0
+CVector2D__Magnitude,__placed_f420860,0
 _ZN10CEntryExit17TransitionStartedEP4CPed,__placed_f43ffd0,0
 _ZN10CEntryExit18RequestAmbientPedsEv,__placed_f43e6d0,0
 _ZN10CEntryExit18WarpGangWithPlayerEP4CPed,__placed_f43f1f0,0

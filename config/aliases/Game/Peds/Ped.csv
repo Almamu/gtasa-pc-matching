@@ -6,6 +6,7 @@ name,label
 ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PBVCVector@@EEW4AnimationId@@W4AssocGroupId@@_N@Z,_ZN21CTaskSimpleHoldEntityC2EP7CEntityPK7CVectorhhPKcS6_i
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??0CWeapon@@QAE@XZ,_ZN7CWeaponC2Ev
+??1CAEAudioEntity@@QAE@XZ,sub_447000
 ??1CAEPedAudioEntity@@QAE@XZ,_ZN17CAEPedAudioEntityD2Ev
 ??1CAEPedSpeechAudioEntity@@QAE@XZ,sub_4e34c0
 ??1CAEPedWeaponAudioEntity@@QAE@XZ,sub_5de9e0

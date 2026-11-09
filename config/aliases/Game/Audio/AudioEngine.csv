@@ -2,7 +2,9 @@ name,label
 ??0CAEGlobalWeaponAudioEntity@@QAE@XZ,_ZN26CAEGlobalWeaponAudioEntityC2Ev
 ??0CAEPedlessSpeechAudioEntity@@QAE@XZ,_ZN27CAEPedlessSpeechAudioEntityC2Ev
 ??0CAEScriptAudioEntity@@QAE@XZ,_ZN20CAEScriptAudioEntityC2Ev
+??1CAEAudioEntity@@QAE@XZ,sub_447000
 ??1CAECollisionAudioEntity@@QAE@XZ,sub_506c30
+??1CAEDoorAudioEntity@@QAE@XZ,_ZN18CAEDoorAudioEntityD2Ev
 ??1CAEFrontendAudioEntity@@QAE@XZ,_ZN22CAEFrontendAudioEntityD2Ev
 ??1CAEGlobalWeaponAudioEntity@@QAE@XZ,_ZN26CAEGlobalWeaponAudioEntityD2Ev
 ??1CAEPedlessSpeechAudioEntity@@QAE@XZ,sub_506cc0
@@ -13,7 +15,9 @@ name,label
 ??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
 ??_7CAECollisionAudioEntity@@6B@,_ZTV23CAECollisionAudioEntity
 ??_7CAEDoorAudioEntity@@6B@,_ZTV18CAEDoorAudioEntity
+??_7CAEExplosionAudioEntity@@6B@,_ZTV23CAEExplosionAudioEntity
 ??_7CAEFrontendAudioEntity@@6B@,_ZTV22CAEFrontendAudioEntity
+??_7CAEScriptAudioEntity@@6B@,_ZTV20CAEScriptAudioEntity
 ??_7CAETwinLoopSoundEntity@@6B@,_ZTV22CAETwinLoopSoundEntity
 ??_V@YAXPAX@Z,_ZdaPv
 ?AEAmbienceTrackManager@@3VCAEAmbienceTrackManager@@A,AEAmbienceTrackManager

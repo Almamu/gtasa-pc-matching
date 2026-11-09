@@ -1555,6 +1555,34 @@ CEventVehicleToSteal::~CEventVehicleToSteal()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
+bool CEventVehicleToSteal::AffectsPed(CPed *pPed) const
+{
+    if (!pPed->IsAlive())
+        return false;
+    if (!m_pVehicle)
+        return false;
+    // not a car the player is already on his way to steal
+    CVehicle *pNextVehicle = NULL;
+    CTaskComplexEnterCarAsDriver *pTask =
+        (CTaskComplexEnterCarAsDriver *)FindPlayerPed(-1)->GetPedIntelligence()->FindTaskPrimaryByType(
+            CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
+    if (pTask)
+    {
+        pNextVehicle = pTask->GetTargetVehicle();
+    }
+    if (pNextVehicle)
+        return false;
+    if (m_pVehicle == FindPlayerPed(-1)->m_pMyVehicle)
+    {
+        if (CTheScripts::IsPlayerOnAMission())
+            return false;
+        if (CPad::GetPad(0)->DisablePlayerControls & 0x20)
+            return false;
+    }
+    return pPed->GetPedType() == PEDTYPE_CRIMINAL && pPed->m_pMyVehicle != m_pVehicle ||
+           pPed->GetPedType() == PEDTYPE_COP && m_pVehicle == pPed->m_pMyVehicle;
+}
+
 CEventAcquaintancePed::CEventAcquaintancePed(CPed *pAcquaintancePed)
 {
     m_pAcquaintancePed = pAcquaintancePed;
@@ -1777,6 +1805,34 @@ CEventGunAimedAt::~CEventGunAimedAt()
 }
 
 #ifdef NONMATCHING
+// The original has the `xor al, al` block at the end, after `mov al, 1`, and the driver test jumps to it. Here it's
+// in line after the passenger tests (driver `je` over it), so every branch moves. Writing the vehicle test as an
+// `if`/`return true` with `return false` after it, or with the driver test nested, didn't change that.
+bool CEventGunAimedAt::AffectsPed(CPed *pPed) const
+{
+    if (pPed->IsPlayer())
+        return false;
+    if (pPed->GetPedIntelligence()->GetTaskActive() &&
+        pPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
+        return false;
+    if (!m_pAggressorPed)
+        return false;
+    if (!pPed->GetPedIntelligence()->IsInSeeingRange(m_pAggressorPed->GetPosition()))
+        return false;
+    if (!pPed->IsAlive())
+        return false;
+    if (CPedGroups::AreInSameGroup(pPed, m_pAggressorPed))
+        return false;
+    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->IsPassenger(pPed) &&
+        pPed->m_pMyVehicle->pDriver)
+        return false;
+    if (pPed->GetPedType() == PEDTYPE_COP)
+        CCrime::ReportCrime(CRIME_TARGET_COP, pPed, FindPlayerPed(-1));
+    return true;
+}
+#endif
+
+#ifdef NONMATCHING
 // The original has this in edi and otherEvent in esi. Here it's the reverse.
 bool CEventGunAimedAt::TakesPriorityOver(const CEvent &otherEvent) const
 {
@@ -1867,6 +1923,27 @@ bool CEventScriptCommand::AffectsPed(CPed *pPed) const
     return pPed->IsAlive() || m_bAcceptWhenDead;
 }
 
+int CEventScriptCommand::GetEventPriority() const
+{
+    if (m_bAcceptWhenDead)
+        return E_PRIORITY_MAX;
+    if (m_pTask)
+    {
+        if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_NAMED_ANIM &&
+            ((CTaskSimpleRunNamedAnim *)m_pTask)->GetIsDontInterrupt())
+            return E_PRIORITY_SCRIPT_COMMAND_SP;
+        if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_DIE)
+            return E_PRIORITY_SCRIPT_COMMAND_SP;
+        if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SWIM)
+            return E_PRIORITY_SCRIPT_COMMAND_SP;
+        if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
+            return E_PRIORITY_SCRIPT_COMMAND_SP;
+        if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_DIE)
+            return E_PRIORITY_SCRIPT_COMMAND_SP;
+    }
+    return E_PRIORITY_SCRIPT_COMMAND;
+}
+
 #ifdef NONMATCHING
 // The original keeps `return true` after the first test, where the second jumps back to it.
 bool CEventScriptCommand::TakesPriorityOver(const CEvent &otherEvent) const
@@ -1886,6 +1963,27 @@ CEventInAir::CEventInAir()
 CEventInAir::~CEventInAir()
 {
 }
+
+#ifdef NONMATCHING
+// The original has the one `xor al, al` block in line after the first test, with every later failure jumping back
+// to it, and ends with `test al, al / setne al` after IsAlive. Here the block goes after the last `return false`, and
+// pPed and pTaskActive swap esi and edi. Separate `if`s for every test, `&&` in the last return and an `||` of the
+// later tests didn't change that.
+bool CEventInAir::AffectsPed(CPed *pPed) const
+{
+    CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+    if (pTaskActive && (pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SWAT_ROPE ||
+                        pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_DIVE_FROM_ATTACHED_ENTITY_AND_GET_UP ||
+                        pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_IN_AIR_AND_LAND))
+        return false;
+    CTask *pTaskActiveSimplest = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+    if (pTaskActiveSimplest && pTaskActiveSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL)
+        return false;
+    if (pPed->GetDamageEntity() || !pPed->GetUsesCollision() || pPed->m_pAttachToEntity)
+        return false;
+    return CPedGeometryAnalyser::IsInAir(*pPed) && pPed->IsAlive();
+}
+#endif
 
 CEventVehicleDied::CEventVehicleDied(CVehicle *pDeadVehicle)
 {
@@ -2310,6 +2408,37 @@ bool CEventSoundLoud::AffectsPed(CPed *pPed) const
     return GetSoundLevel(NULL, pPed->GetPosition()) >= 70.0f;
 }
 
+bool CEventSoundQuiet::AffectsPed(CPed *pPed) const
+{
+    if (pPed->IsPlayer())
+        return false;
+    if (!pPed->IsAlive())
+        return false;
+    if (!GetSourceEntity())
+        return false;
+    float fNewSoundLevel = GetSoundLevel(NULL, pPed->GetPosition());
+    if (fNewSoundLevel < 30.0f)
+        return false;
+    CEvent *pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
+    if (pCurrentEvent && pCurrentEvent->GetEventType() == CEventTypes::EVENT_SOUND_QUIET &&
+        pCurrentEvent->GetSourceEntity() == GetSourceEntity())
+    {
+        CEventSoundQuiet *pCurrentEventSoundQuiet = (CEventSoundQuiet *)pCurrentEvent;
+        {
+            const int dt = m_iTimeHeard - pCurrentEventSoundQuiet->m_iTimeHeard;
+            CVector w;
+            w.FromSubtract(m_vTargetPosAtHeardTime, pCurrentEventSoundQuiet->m_vTargetPosAtHeardTime);
+            const float f2 = w.MagnitudeSqr();
+            if (dt < 2000 || f2 < 1.0f)
+            {
+                if (fNewSoundLevel - pCurrentEventSoundQuiet->GetSoundLevel(NULL, pPed->GetPosition()) < 3.0f)
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
 CEventSeenPanickedPed::CEventSeenPanickedPed(CPed *pPanickedPed)
 {
     m_pPanickedPed = pPanickedPed;
@@ -2336,6 +2465,45 @@ CEventAreaCodes::~CEventAreaCodes()
         m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
 }
 
+bool CEventAreaCodes::AffectsPed(CPed *pPed) const
+{
+    if (!m_pTargetPed)
+        return false;
+    CPed *pTargetPed = NULL;
+    CTask *pTaskKill = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+    if (pTaskKill)
+    {
+        pTargetPed = ((CTaskComplexKillPedOnFoot *)pTaskKill)->GetTargetPed();
+        if (pTargetPed != m_pTargetPed)
+        {
+            CTask *pTaskArrest = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ARREST_PED);
+            if (pTaskArrest)
+                pTargetPed = ((CTaskComplexArrestPed *)pTaskArrest)->GetTargetPed();
+        }
+    }
+    if (pTargetPed != m_pTargetPed)
+        return false;
+    if (m_pTargetPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_GOTO_DOOR_AND_OPEN))
+        return true;
+    if (pPed->m_pEntityStandingOn && m_pTargetPed->m_pEntityStandingOn &&
+        pPed->m_pEntityStandingOn->GetAreaCode() == m_pTargetPed->m_pEntityStandingOn->GetAreaCode())
+        return false;
+    if (!m_pTargetPed->IsAlive() || !pPed->IsAlive())
+        return false;
+    if (pPed->m_pEntityStandingOn && pPed->m_pEntityStandingOn->GetAreaCode() == AREA_EVERYWHERE)
+        return false;
+    if (m_pTargetPed->m_pEntityStandingOn && m_pTargetPed->m_pEntityStandingOn->GetAreaCode() == AREA_EVERYWHERE)
+        return false;
+    return true;
+}
+
+bool CEventAreaCodes::TakesPriorityOver(const CEvent &otherEvent) const
+{
+    if (CEventHandler::IsTemporaryEvent(otherEvent))
+        return true;
+    return GetEventPriority() >= otherEvent.GetEventPriority();
+}
+
 bool CEventLeaderEntryExit::TakesPriorityOver(const CEvent &otherEvent) const
 {
     return true;
@@ -2349,6 +2517,16 @@ bool CEventLeaderEntryExit::AffectsPedGroup(CPedGroup *pPedGroup) const
 bool CEventEscalator::TakesPriorityOver(const CEvent &otherEvent) const
 {
     return otherEvent.GetEventType() != GetEventType();
+}
+
+bool CEventEscalator::AffectsPed(CPed *pPed) const
+{
+    if (!pPed->IsAlive())
+        return false;
+    if (pPed->IsPlayer())
+        return false;
+    return pPed->m_pEntityStandingOn && (pPed->m_pEntityStandingOn->GetModelIndex() == MI_ESCALATORSTEP ||
+                                         pPed->m_pEntityStandingOn->GetModelIndex() == MI_ESCALATORSTEP8);
 }
 
 CEventDanger::CEventDanger(CEntity *pDangerousEntity, const float dangerRadius)

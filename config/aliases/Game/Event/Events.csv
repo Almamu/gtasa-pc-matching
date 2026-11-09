@@ -181,6 +181,7 @@ name,label
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
 ?From@CEventDamage@@AAEXABV1@@Z,_ZN12CEventDamage4FromERKS_
+?GetCurrentEvent@CEventHandlerHistory@@QBEPAVCEvent@@XZ,dummy_4B8CA0
 ?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
 ?GetEventPriority@CEventChatPartner@@UBEHXZ,dummy_4AED50
 ?GetEventPriority@CEventCopCarBeingStolen@@UBEHXZ,_ZNK23CEventCopCarBeingStolen16GetEventPriorityEv
@@ -229,6 +230,7 @@ name,label
 ?GetLocalSoundLevel@CEventGroupEvent@@UBEMXZ,_ZNK16CEventGroupEvent18GetLocalSoundLevelEv
 ?GetMember@CPedGroupMembership@@QBEPAVCPed@@H@Z,_ZNK19CPedGroupMembership9GetMemberEi
 ?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
+?GetSoundLevel@CEvent@@QBEMPBVCEntity@@ABVCVector@@@Z,sub_4b2850
 ?GetSourceEntity@CEventAcquaintancePed@@UBEPAVCEntity@@XZ,_ZNK21CEventAcquaintancePed15GetSourceEntityEv
 ?GetSourceEntity@CEventDamage@@UBEPAVCEntity@@XZ,_ZNK12CEventDamage15GetSourceEntityEv
 ?GetSourceEntity@CEventGunAimedAt@@UBEPAVCEntity@@XZ,_ZNK16CEventGunAimedAt15GetSourceEntityEv
@@ -242,6 +244,8 @@ name,label
 ?IsValid@CEvent@@UBE_NPAVCPed@@@Z,_ZNK6CEvent7IsValidEP4CPed
 ?IsValid@CEventScriptCommand@@UBE_NPAVCPed@@@Z,_ZNK19CEventScriptCommand7IsValidEP4CPed
 ?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,_ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih
+?MI_ESCALATORSTEP8@@3GA,MI_ESCALATORSTEP8
+?MI_ESCALATORSTEP@@3GA,MI_ESCALATORSTEP
 ?MakeDecision@CDecisionMakerTypes@@QBEHABVCPedGroup@@HH_NHHHH@Z,sub_606f80
 ?MakeDecision@CDecisionMakerTypes@@QBEXABVCPed@@HH_NHHHH1AAF2@Z,sub_606e70
 ?New@?$CPool@VCEvent@@$$BY0EE@D@@QAEPAVCEvent@@XZ,CPool_CEvent_New
@@ -283,7 +287,9 @@ __real@3dcccccd,unk_858b1c
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
 __real@4024000000000000,unk_859ea8
+__real@40400000,unk_858b3c
 __real@41200000,unk_85862c
+__real@41f00000,unk_858ca4
 __real@425c0000,unk_85adbc
 __real@42700000,unk_858b34
 __real@42c80000,unk_858628

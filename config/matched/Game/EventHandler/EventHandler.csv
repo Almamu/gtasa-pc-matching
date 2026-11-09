@@ -1,4 +1,14 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4b8670,src/Game/EventHandler/EventHandler.cpp,??0CTaskSimpleOnEscalator@@QAE@XZ,matching,32,90,,,,
+4b8690,src/Game/EventHandler/EventHandler.cpp,?MakeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,48,90,,,,
+4b86c0,src/Game/EventHandler/EventHandler.cpp,?Clone@CTaskSimpleOnEscalator@@UBEPAVCTask@@XZ,matching,96,90,83a7f0,32,cc,83a7f0
+4b8750,src/Game/EventHandler/EventHandler.cpp,??1CTaskSimpleOnEscalator@@UAE@XZ,matching,16,90,,,,
+4b8790,src/Game/EventHandler/EventHandler.cpp,??0CTaskComplexUseClosestFreeScriptedAttractorRun@@QAE@XZ,matching,32,90,,,,
+4b87b0,src/Game/EventHandler/EventHandler.cpp,?Clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UBEPAVCTask@@XZ,matching,96,90,83a810,32,cc,83a810
+4b8840,src/Game/EventHandler/EventHandler.cpp,??1CTaskComplexUseClosestFreeScriptedAttractorRun@@UAE@XZ,matching,16,90,,,,
+4b8850,src/Game/EventHandler/EventHandler.cpp,??0CTaskComplexUseClosestFreeScriptedAttractorSprint@@QAE@XZ,matching,32,90,,,,
+4b8870,src/Game/EventHandler/EventHandler.cpp,?Clone@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UBEPAVCTask@@XZ,matching,96,90,83a830,32,cc,83a830
+4b8900,src/Game/EventHandler/EventHandler.cpp,??1CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAE@XZ,matching,16,90,,,,
 4b9340,src/Game/EventHandler/EventHandler.cpp,?RegisterKill@CEventHandler@@SAXPBVCPed@@PBVCEntity@@W4eWeaponType@@_N@Z,matching,192,90,,,,
 4b9400,src/Game/EventHandler/EventHandler.cpp,?ComputeDeathResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,112,90,83a940,32,cc,83a940
 4b9470,src/Game/EventHandler/EventHandler.cpp,?ComputeDeadPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,608,90,83a960,48,cc,83a960

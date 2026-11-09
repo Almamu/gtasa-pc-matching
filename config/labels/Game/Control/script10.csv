@@ -1,4 +1,5 @@
 label,base,offset
+??1CEntitySeekPosCalculator@@QAE@XZ,__placed_f46a610,0
 ??1CTaskComplexMoveSeekEntity@@UAE@XZ,__placed_f46ad70,0
 ??_GCTaskComplexMoveSeekEntity@@UAEPAXI@Z,__placed_f46ad50,0
 ?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z,__placed_f46ef50,0
@@ -7,6 +8,7 @@ label,base,offset
 ?createNextSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z,__placed_f46eff0,0
 ?getId@CTaskComplexMoveSeekEntity@@UAEI@Z,__placed_f46ace0,0
 ?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z,__placed_f46acf0,0
+?makeAbortable@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@IPAVCEvent@@@Z,__placed_f46a500,0
 @@opcode_0708,__placed_f46d050,62
 @@opcode_0709,__placed_f46d050,131
 @@opcode_070A,__placed_f46d050,278

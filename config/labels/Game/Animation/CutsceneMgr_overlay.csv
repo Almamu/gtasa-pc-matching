@@ -1,5 +1,6 @@
 label,base,offset
 CCutscene__getCutSceneTimeInMS,__placed_f5b0550,0
+CPlaceable__SetPosition,__placed_f420b80,0
 _Z24FindCutsceneAudioTrackIdPKc,__placed_f5afa50,0
 _Z31CalculateBoundingSphereRadiusCBP8RpAtomicPv,__placed_f5b0130,0
 _Z31UpdateCutsceneObjectBoundingBoxP7RpClumpi,__placed_f5b01e0,0
@@ -41,6 +42,7 @@ _sub_5B04B0,__placed_f5b04b0,0
 def_5B0890,__placed_f5b05a0,640
 j__strncmp,__placed_f5afa30,0
 jpt_5B0890,__placed_f5b05a0,3068
+loc_420ba5,__placed_f420b80,37
 loc_5af9f0,__placed_f5af9e0,16
 loc_5afa14,__placed_f5af9e0,52
 loc_5afa19,__placed_f5af9e0,57
