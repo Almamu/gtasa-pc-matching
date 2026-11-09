@@ -536,27 +536,29 @@ void CAutomobile::SetModelIndex(uint32 index)
     SetupModelNodes();
 }
 
-#ifdef NONMATCHING
-// keeps 0.0f on the stack through the switch and loads another one for CAR_WINDSCREEN; ours folds the two
 float CAutomobile::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 {
     float fRatio = 0.0f;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
+        fRatio = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
+        fRatio = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
+        fRatio = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
+        fRatio = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
+        break;
     case CAR_WINDSCREEN:
-        return 0.0f;
+        fRatio = 0.0f;
+        break;
     }
     return fRatio;
 }
-#endif
 
 bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const
 {
@@ -578,50 +580,53 @@ bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const
     return bResult;
 }
 
-#ifdef NONMATCHING
-// sets al to false ahead of the switch and again for CAR_WINDSCREEN; ours folds the two, whichever of a
-// bool result, `return false` or the base class's call it says
 bool CAutomobile::IsDoorFullyOpen(uint32 iDoorIndex) const
 {
     bool bResult = false;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return IsDoorFullyOpen(FRONT_LEFT_DOOR);
+        bResult = IsDoorFullyOpen(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return IsDoorFullyOpen(FRONT_RIGHT_DOOR);
+        bResult = IsDoorFullyOpen(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return IsDoorFullyOpen(REAR_LEFT_DOOR);
+        bResult = IsDoorFullyOpen(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return IsDoorFullyOpen(REAR_RIGHT_DOOR);
+        bResult = IsDoorFullyOpen(REAR_RIGHT_DOOR);
+        break;
     case CAR_WINDSCREEN:
-        return false;
+        bResult = false;
+        break;
     }
     return bResult;
 }
-#endif
 
-#ifdef NONMATCHING
-// as IsDoorFullyOpen(uint32)
 bool CAutomobile::IsDoorClosed(uint32 iDoorIndex) const
 {
     bool bResult = false;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return IsDoorClosed(FRONT_LEFT_DOOR);
+        bResult = IsDoorClosed(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return IsDoorClosed(FRONT_RIGHT_DOOR);
+        bResult = IsDoorClosed(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return IsDoorClosed(REAR_LEFT_DOOR);
+        bResult = IsDoorClosed(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return IsDoorClosed(REAR_RIGHT_DOOR);
+        bResult = IsDoorClosed(REAR_RIGHT_DOOR);
+        break;
     case CAR_WINDSCREEN:
-        return false;
+        bResult = false;
+        break;
     }
     return bResult;
 }
-#endif
 
 bool CAutomobile::IsDoorMissing(uint32 iDoorIndex) const
 {
@@ -816,23 +821,18 @@ void CAutomobile::PlayHornIfNecessary()
     }
 }
 
-#ifdef NONMATCHING
-// the original tests nStatus through dl and then loads the time into edx; ours has nTime and the start in the other
-// registers, in the four shapes tried
 void CAutomobile::SetBusDoorTimer(uint32 nTime, uint8 nStatus)
 {
     if (nTime < 1000)
         nTime = 1000;
 
-    uint32 nStartTime = CTimer::GetTimeInMilliseconds();
+    if (nStatus == 0)
+        m_nBusDoorStart = CTimer::GetTimeInMilliseconds();
+    else
+        m_nBusDoorStart = CTimer::GetTimeInMilliseconds() - 500;
 
-    if (nStatus)
-        nStartTime -= 500;
-
-    m_nBusDoorStart = nStartTime;
-    m_nBusDoorTimer = nStartTime + nTime;
+    m_nBusDoorTimer = m_nBusDoorStart + nTime;
 }
-#endif
 
 CPed *CAutomobile::KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed *pPed)
 {
