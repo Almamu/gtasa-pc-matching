@@ -1070,6 +1070,142 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
     return true;
 }
 
+// A draft, kept outside NONMATCHING so that the matching build emits the out-of-line CPed::SetDesiredHeading and
+// SetCurrentHeading it uses (443900 and 443910). 5 bytes off: in the cars' loop the original stores the node's x (fstp [esp + 28h]) before pushing FindPlayerCoors's
+// result pointer, and this pushes first. A CarCoors local, a CPathNode pointer, GetCoors(CVector &), the node reused
+// from CreationNode and a PlayerCoors local didn't change it. The distance test is an if around the rest, as the
+// original jumps to the shared return false on !(dist > 40)
+bool CGangWars::CreateDefendingGroup(Int32 Ferocity)
+{
+    CNodeAddress CreationNode;
+    CVector CreationCoors, CreationCenterCoors;
+    Int32 MI;
+
+    if (!PedStreamedInForThisGang(Gang1))
+    {
+        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang1 + 18, 0, 0), 8);  // STRFLAG_FORCE_LOAD
+        return false;
+    }
+
+    if (!ThePaths.AreNodesLoadedForArea(PointOfAttack.x, PointOfAttack.x, PointOfAttack.y, PointOfAttack.y))
+        return false;
+
+    CreationNode = ThePaths.FindNodeClosestToCoors(PointOfAttack, 0, 400.0f, false, false, false, false, true);
+
+    if (CreationNode.IsEmpty())
+        return false;
+
+    CreationCenterCoors = ThePaths.FindNodePointer(CreationNode)->GetCoors();
+
+    if ((CreationCenterCoors - FindPlayerCoors(-1)).Magnitude2D() > 40.0f)
+    {
+        Int32 EnemyPedsInAttack = (Difficulty * 0.4f + 0.6f) * 10.0f;
+
+        for (Int32 Enemy = 0; Enemy < EnemyPedsInAttack; Enemy++)
+        {
+            if (PickStreamedInPedForThisGang(Gang1, &MI))
+            {
+                CreationCoors = CreationCenterCoors;
+                CreationCoors.x +=
+                    CGeneral::GetRandomNumberInRange(2.0f, 5.0f) * CMaths::Sin(Enemy * TWOPI / EnemyPedsInAttack);
+                CreationCoors.y +=
+                    CGeneral::GetRandomNumberInRange(2.0f, 5.0f) * CMaths::Cos(Enemy * TWOPI / EnemyPedsInAttack);
+                CreationCoors.z = CWorld::FindGroundZFor3DCoord(CreationCoors.x, CreationCoors.y,
+                                                                CreationCoors.z + 2.0f, NULL, NULL) +
+                                  1.0f;
+
+                CPed *pPed = new CCivilianPed((ePedType)(Gang1 + PEDTYPE_GANG1), MI);
+                pPed->SetPosition(CreationCoors);
+                float Heading = Enemy * TWOPI / EnemyPedsInAttack;
+                pPed->SetDesiredHeading(Heading);
+                pPed->SetCurrentHeading(Heading);
+                pPed->SetHeading(Heading);
+
+                pPed->SetCharCreatedBy(MISSION_CHAR);
+                CWorld::Add(pPed);
+                CTaskComplexKillPedOnFoot *pTask = new CTaskComplexKillPedOnFoot(FindPlayerPed(-1), -1, 0, 0, 0, 2);
+                CEventScriptCommand event(3, pTask, false);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+                pPed->SetShootingAccuracy(90.0f - Difficulty * 60.0f);
+
+                pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
+                                                        CPedType::GetPedFlag(PEDTYPE_PLAYER1));
+
+                switch (Enemy % 4)
+                {
+                case 0:
+                    pPed->GiveDelayedWeapon(WEAPONTYPE_PISTOL, 5000);
+                    pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
+                    break;
+                case 1:
+                    pPed->GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 5000);
+                    pPed->SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
+                    break;
+                case 2:
+                    pPed->GiveDelayedWeapon(WEAPONTYPE_SHOTGUN, 5000);
+                    pPed->SetCurrentWeapon(WEAPONTYPE_SHOTGUN);
+                    break;
+                case 3:
+                    pPed->GiveDelayedWeapon(WEAPONTYPE_MP5, 5000);
+                    pPed->SetCurrentWeapon(WEAPONTYPE_MP5);
+                    break;
+                }
+
+                pPed->m_nPedFlags.bPartOfAttackWave = true;
+                pPed->m_nPedFlags.bClearRadarBlipOnDeath = true;
+
+                UInt32 Colour =
+                    (gaGangColoursR[Gang1] << 24) | (gaGangColoursG[Gang1] << 16) | (gaGangColoursB[Gang1] << 8) | 255;
+                Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), Colour,
+                                                   BLIPDISPLAY_BLIPONLY, (Char *)"CODEGW3");
+                CRadar::ChangeBlipScale(Blip, 2);
+                CRadar::ChangeBlipColour(Blip, Colour);
+            }
+        }
+
+        Int32 NumEnemyCars = 3;
+        for (Int32 Car = 0; Car < NumEnemyCars; Car++)
+        {
+            CNodeAddress CarNode =
+                ThePaths.FindNthNodeClosestToCoors(PointOfAttack, 0, 100.0f, false, false, Car + 1, false, true, NULL);
+            CreationCoors = ThePaths.FindNodePointer(CarNode)->GetCoors();
+
+            if ((FindPlayerCoors(-1) - CreationCoors).Magnitude2D() > 25.0f)
+            {
+                MI = CPopulation::PickGangCar(Gang1);
+
+                if (MI >= 0 && CStreaming::HasModelLoaded(MI))
+                {
+                    CVector CarForward(CreationCoors.y - CreationCenterCoors.y, CreationCenterCoors.x - CreationCoors.x,
+                                       0.0f);
+                    CarForward.Normalise();
+
+                    CAutomobile *pNewCar = (CAutomobile *)CCarCtrl::CreateCarForScript(MI, CreationCoors, false);
+                    pNewCar->GetMatrix().GetForward() = CarForward;
+                    pNewCar->GetMatrix().GetRight() = CVector(CarForward.y, -CarForward.x, 0.0f);
+                    pNewCar->PlaceOnRoadProperly();
+                    pNewCar->m_nVehicleFlags.bIsLocked = false;
+                    pNewCar->SetVehicleCreatedBy(MISSION_VEHICLE);
+                    pNewCar->m_nVehicleFlags.bPartOfAttackWave = true;
+                }
+            }
+        }
+
+        CVector PickupCoors = CreationCenterCoors;
+        PickupCoors.x += CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+        PickupCoors.y += CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+        PickupCoors.z =
+            CWorld::FindGroundZFor3DCoord(PickupCoors.x, PickupCoors.y, PickupCoors.z + 1.0f, NULL, NULL) + 0.75f;
+        CPickups::GenerateNewOne(PickupCoors,
+                                 (CGeneral::GetRandomNumber() & 1) ? MI_PICKUP_HEALTH : MI_PICKUP_BODYARMOUR, 5, 0, 0,
+                                 false, NULL);
+
+        return true;
+    }
+
+    return false;
+}
+
 bool CGangWars::AttackWaveOvercome()
 {
     Int32 PedsInWave = 0;
