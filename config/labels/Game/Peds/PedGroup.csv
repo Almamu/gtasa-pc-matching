@@ -23,6 +23,7 @@ _ZN21CPedGroupIntelligence31ReportAllBarScriptTasksFinishedEv,__placed_f5f8780,0
 _ZN21CPedGroupIntelligence7ProcessEv,__placed_f5fc4a0,0
 _ZN21CPedGroupIntelligence8AddEventER6CEvent,__placed_f5f7470,0
 _ZN23CEventCreatePartnerTaskC2EiP4CPedhf,__placed_f5f6190,0
+_ZN23CEventCreatePartnerTaskD0Ev,__placed_f5f6300,0
 _ZN23CEventCreatePartnerTaskD2Ev,__placed_f5f6200,0
 _ZN29CPedGroupDefaultTaskAllocatorC2Ev,__placed_f5f6430,0
 _ZN29CPedGroupDefaultTaskAllocatorD2Ev,__placed_f5f6440,0
@@ -227,6 +228,7 @@ _sub_5FB240,__placed_f5fb240,0
 loc_5f61e8,__placed_f5f6190,88
 loc_5f623b,__placed_f5f6200,59
 loc_5f62dc,__placed_f5f6280,92
+loc_5f6318,__placed_f5f6300,24
 loc_5f66c0,__placed_f5f6680,64
 loc_5f6852,__placed_f5f67f0,98
 loc_5f6982,__placed_f5f6950,50
