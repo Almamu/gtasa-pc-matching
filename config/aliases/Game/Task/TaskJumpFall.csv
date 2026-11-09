@@ -101,12 +101,14 @@ name,label
 ?ms_fMinForStretchGrab@CTaskSimpleClimb@@2MA,unk_8d2f34
 ?ms_fStandUpOffsetHorz@CTaskSimpleClimb@@0MA,unk_8d2f28
 ?ms_fStandUpOffsetVert@CTaskSimpleClimb@@0MA,unk_8d2f2c
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_fVaultOffsetHorz@CTaskSimpleClimb@@0MA,unk_8d2f30
 ?ms_fVaultOffsetVert@CTaskSimpleClimb@@0MA,unk_c18f7c
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _RpClumpDestroy,_Z14RpClumpDestroyP7RpClump
 _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
+__local_src_Game_Task_TaskJumpFall_?nConst_8d2ef4@?1??ProcessPed@CTaskSimpleFall@@UAE_NPAVCPed@@@Z@4IA,unk_8d2ef4
 __real@00000000,fZero
 __real@3c23d70a,unk_858c58
 __real@3ca3d70a,unk_858b38
@@ -122,5 +124,6 @@ __real@3f800000,fOne
 __real@3fe0000000000000,unk_859060
 __real@41200000,unk_85862c
 __real@42700000,unk_858b34
+__real@447a0000,unk_858c4c
 __real@bf800000,fMinusOne
 __real@c1000000,unk_85b320

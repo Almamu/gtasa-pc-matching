@@ -116,6 +116,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 67e6e0,src/Game/Task/TaskJumpFall.cpp,?MakeAbortable@CTaskSimpleJetPack@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,208,90,,,,
 67fa60,src/Game/Task/TaskJumpFall.cpp,??_GCTaskComplexStuckInAir@@UAEPAXI@Z,matching,32,90,,,,
 67fa80,src/Game/Task/TaskJumpFall.cpp,?ProcessPed@CTaskSimpleGetUp@@UAE_NPAVCPed@@@Z,matching,112,90,,,,
+67faf0,src/Game/Task/TaskJumpFall.cpp,?ProcessPed@CTaskSimpleFall@@UAE_NPAVCPed@@@Z,matching,272,90,,,,
 67fc00,src/Game/Task/TaskJumpFall.cpp,?CreateNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,matching,272,90,,,,
 67fd10,src/Game/Task/TaskJumpFall.cpp,?CreateFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
 67fd30,src/Game/Task/TaskJumpFall.cpp,?ScanToGrab@CTaskSimpleClimb@@SAPAVCEntity@@PAVCPed@@AAVCVector@@AAMAAE_N44PAV4@@Z,matching,1184,90,846470,32,cc,846470

@@ -414,6 +414,9 @@ bool CTaskSimpleFall::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 
 bool CTaskSimpleFall::ProcessPed(CPed *pPed)
 {
+    // PC's: the player's shortened pause is a variable (500, in .data), where Android has the literal
+    static uint32 nConst_8d2ef4 = 500;
+
     pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
     pPed->m_nPedFlags.bFallenDown = true;
     if (m_bIsFinished && (pPed->m_nPedFlags.bIsStanding || pPed->m_nPedFlags.bIsDrowning))
@@ -426,10 +429,10 @@ bool CTaskSimpleFall::ProcessPed(CPed *pPed)
             return true;
         }
 
-        if (m_nPauseCountdown > 500 && pPed->IsPlayer() && !pPed->m_nPedFlags.bIsBeingArrested &&
+        if (m_nPauseCountdown > nConst_8d2ef4 && pPed->IsPlayer() && !pPed->m_nPedFlags.bIsBeingArrested &&
             pPed->GetPedState() != PED_ARRESTED && ((CPlayerPed *)pPed)->GetPadFromPlayer() &&
             !((CPlayerPed *)pPed)->GetPadFromPlayer()->DisablePlayerControls)
-            m_nPauseCountdown = 500 - CTimer::GetTimeElapsedInMilliseconds();
+            m_nPauseCountdown = nConst_8d2ef4 - CTimer::GetTimeElapsedInMilliseconds();
         return false;
     }
 
