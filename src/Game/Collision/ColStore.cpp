@@ -96,8 +96,7 @@ int32 CColStore::AddColSlot(const char *pName)
 }
 #endif
 
-#ifdef NONMATCHING
-// 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveColSlot(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
@@ -108,7 +107,6 @@ void CColStore::RemoveColSlot(int32 index)
     ms_pQuadTree->DeleteItem(ms_pColPool->GetSlot(index));
     ms_pColPool->Delete(ms_pColPool->GetSlot(index));
 }
-#endif
 
 int32 CColStore::FindColSlot(const char *pName)
 {
@@ -123,8 +121,7 @@ void CColStore::LoadCol(int32 index, const char *pFilename)
     pColDef->loaded = true;
 }
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 bool CColStore::LoadCol(int32 index, uint8 *pBuffer, int32 size)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
@@ -146,10 +143,8 @@ bool CColStore::LoadCol(int32 index, uint8 *pBuffer, int32 size)
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveCol(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
@@ -170,27 +165,22 @@ void CColStore::RemoveCol(int32 index)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::AddRef(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
 
     pColDef->refCount++;
 }
-#endif
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveRef(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
 
     pColDef->refCount--;
 }
-#endif
 
 #ifdef NONMATCHING
 // 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
@@ -201,8 +191,7 @@ CRect &CColStore::GetBoundingBox(int32 index)
 }
 #endif
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::IncludeModelIndex(int32 index, int32 modelIndex)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
@@ -212,7 +201,6 @@ void CColStore::IncludeModelIndex(int32 index, int32 modelIndex)
     if (modelIndex > pColDef->lastModel)
         pColDef->lastModel = modelIndex;
 }
-#endif
 
 void CColStore::AddCollisionNeededAtPosn(const CVector &posn)
 {
