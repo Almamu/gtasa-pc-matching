@@ -41,6 +41,11 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Control/entryexits.h"
+#include "../Core/Game.h"
+#include "../Vehicles/WaterLevel.h"
 
 // Android's is in TaskPlayer.h, and only this much is needed here
 class CTaskSimplePlayerOnFoot : public CTaskSimple
@@ -2446,4 +2451,346 @@ bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection
         return true;
     }
     return false;
+}
+
+static const float CHAINGUN_SPINUP_RATE = 0.025f;
+static const float CHAINGUN_SPINDOWN_RATE = 0.003f;
+static const float CHAINGUN_SPIN_MAXSPEED = 0.45f;
+
+void CPlayerPed::ProcessControl()
+{
+    if (GetPlayerData()->m_nCarDangerCounter > 0)
+        GetPlayerData()->m_nCarDangerCounter--;
+
+    if (GetPlayerData()->m_nCarDangerCounter == 0)
+        GetPlayerData()->m_pDangerCar = NULL;
+
+    if (GetPlayerData()->m_bFadeDrunkenness)
+    {
+        if (GetPlayerData()->m_nDrunkenness - 1 <= 0)
+        {
+            GetPlayerData()->m_nDrunkenness = 0;
+            CMBlur::ClearDrunkBlur();
+            GetPlayerData()->m_bFadeDrunkenness = false;
+        }
+        else
+            GetPlayerData()->m_nDrunkenness -= 1;
+    }
+
+    if (GetPlayerData()->m_nDrunkenness)
+        CMBlur::SetDrunkBlur(GetPlayerData()->m_nDrunkenness / 255.0f);
+
+    if (GetPlayerData()->m_bRequireHandleBreath)
+        HandlePlayerBreath(false, 1.0f);
+    GetPlayerData()->m_bRequireHandleBreath = true;
+
+    CPed::ProcessControl();
+
+    m_nPedFlags.bCheckColAboveHead = true;
+
+    if (GetWasPostponed())
+        return;
+
+    CPad *pPad = GetPadFromPlayer();
+
+    GetPlayerWanted()->Update();
+
+    PruneReferences();
+
+    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_MINIGUN)
+    {
+        CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_MINIGUN, WEAPONSKILL_STD);
+        CAnimBlendAssociation *pAnim;
+        if (GetPedIntelligence()->GetTaskUseGun() &&
+            (pAnim = GetPedIntelligence()->GetTaskUseGun()->GetAnim()) != NULL &&
+            pAnim->GetCurrentTime() - pAnim->GetTimeStep() < pWeaponInfo->m_animLoopEnd)
+        {
+            if (GetPlayerData()->m_fGunSpinSpeed < CHAINGUN_SPIN_MAXSPEED)
+            {
+                GetPlayerData()->m_fGunSpinSpeed += CTimer::GetTimeStep() * CHAINGUN_SPINUP_RATE;
+                if (GetPlayerData()->m_fGunSpinSpeed > CHAINGUN_SPIN_MAXSPEED)
+                    GetPlayerData()->m_fGunSpinSpeed = CHAINGUN_SPIN_MAXSPEED;
+            }
+
+            if (pPad->GetWeapon(this) && GetWeapon()->m_nAmmoTotal > 0 &&
+                pAnim->GetCurrentTime() >= pWeaponInfo->m_animLoopStart)
+                m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO);
+            else
+                m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO);
+        }
+        else if (GetPlayerData()->m_fGunSpinSpeed > 0.0f)
+        {
+            GetPlayerData()->m_fGunSpinSpeed -= CTimer::GetTimeStep() * CHAINGUN_SPINDOWN_RATE;
+            if (GetPlayerData()->m_fGunSpinSpeed < 0.0f)
+                GetPlayerData()->m_fGunSpinSpeed = 0.0f;
+        }
+    }
+
+    // the original calls GetTaskSwim here and does nothing with the result: the block's body isn't in this build
+    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW && GetPedState() != PED_ATTACK &&
+        !m_nPedFlags.bInVehicle && GetPedIntelligence()->GetTaskSwim())
+    {
+    }
+
+    if (GetWeaponLockOnTarget())
+    {
+        Clear3rdPersonMouseTarget();
+
+        CVector vecDrawTargetPos(0.0f, 0.0f, 0.0f);
+        float targetHealth = 1.0f;
+        if (GetWeaponLockOnTarget()->GetIsTypePed())
+        {
+            CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
+            CPed *pTargetPed = (CPed *)GetWeaponLockOnTarget();
+
+            targetHealth = pTargetPed->m_nHealth / pTargetPed->m_nMaxHealth;
+            float fTargetHeadRange = pWeaponInfo->GetTargetHeadRange();
+
+            if (pTargetPed->IsAlive() &&
+                CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() ==
+                    FIRETYPE_INSTANT_HIT &&
+                (pTargetPed->GetPosition() - GetPosition()).MagnitudeSqr() < fTargetHeadRange * fTargetHeadRange)
+            {
+                GetPlayerData()->m_nTargetBone = BONETAG_HEAD;
+                GetPlayerData()->m_vecTargetBoneOffset.x = 0.05f;
+            }
+            else
+            {
+                GetPlayerData()->m_nTargetBone = BONETAG_SPINE1;
+                GetPlayerData()->m_vecTargetBoneOffset.x = 0.2f;
+            }
+
+            vecDrawTargetPos = GetPlayerData()->m_vecTargetBoneOffset;
+            pTargetPed->GetTransformedBonePosition(vecDrawTargetPos, GetPlayerData()->m_nTargetBone, false);
+
+            if (targetHealth > 0.0f && !pTargetPed->m_nPedFlags.bInVehicle &&
+                pTargetPed->GetMoveState() != PEDMOVE_STILL)
+                vecDrawTargetPos += pTargetPed->m_vecMoveSpeed * CTimer::GetTimeStep();
+            else if (pTargetPed->m_nPedFlags.bInVehicle && pTargetPed->m_pMyVehicle)
+                vecDrawTargetPos +=
+                    (pTargetPed->m_pMyVehicle->m_vecMoveSpeed + pTargetPed->m_pMyVehicle->m_vecTurnSpeed) *
+                    CTimer::GetTimeStep();
+        }
+        else if (GetWeaponLockOnTarget()->GetIsTypeVehicle())
+        {
+            CVehicle *pTargetVehicle = (CVehicle *)GetWeaponLockOnTarget();
+            targetHealth = pTargetVehicle->m_nHealth / 1000.0f;
+            vecDrawTargetPos =
+                pTargetVehicle->GetPosition() +
+                (pTargetVehicle->m_vecMoveSpeed + pTargetVehicle->m_vecTurnSpeed) * CTimer::GetTimeStep();
+        }
+        else if (GetWeaponLockOnTarget()->GetIsTypeObject())
+        {
+            CObject *pTargetObj = (CObject *)GetWeaponLockOnTarget();
+            targetHealth = pTargetObj->m_fHealth / 1000.0f;
+            vecDrawTargetPos = pTargetObj->GetPosition() + pTargetObj->m_vecMoveSpeed * CTimer::GetTimeStep();
+        }
+        else
+        {
+            vecDrawTargetPos = GetWeaponLockOnTarget()->GetPosition();
+        }
+
+        uint8 Red, Green, Blue;
+        if (targetHealth > 0.0f)
+        {
+            if (targetHealth > 1.0f)
+                targetHealth = 1.0f;
+            Red = targetHealth * 0.0f + (1.0f - targetHealth) * 255.0f;
+            Green = targetHealth * 255.0f + (1.0f - targetHealth) * 0.0f;
+            Blue = targetHealth * 0.0f + (1.0f - targetHealth) * 0.0f;
+        }
+        else
+            Red = Green = Blue = 0;
+
+        const float dist = 1.0f - (vecDrawTargetPos - GetPosition()).Magnitude() / 50.0f;
+
+        CWeaponEffects::MarkTarget(GetPedType(), vecDrawTargetPos, Red, Green, Blue, 255, dist, 0);
+    }
+
+    // FAKEMATCH (#1208): the default-first switch and the always-true `!= PEDMOVE_SPRINT` are what keep the default's
+    // call out of line (inlined at weighted=72 otherwise) and merge it with the NONE case's, as the original has them
+    switch (GetMoveState())
+    {
+    default:
+        if (GetMoveState() == PEDMOVE_RUN || GetMoveState() == PEDMOVE_SPRINT)
+        {
+            if (GetMoveState() == PEDMOVE_RUN)
+                HandleSprintEnergy(false, 0.3f);
+        }
+        else if (GetMoveState() != PEDMOVE_SPRINT)
+            HandleSprintEnergy(false, 1.0f);
+        break;
+    case PEDMOVE_NONE:
+        if (m_nPedFlags.bInVehicle && m_pMyVehicle && m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
+            HandleSprintEnergy(false, 1.0f);
+        break;
+    }
+
+    GetWeapon()->Update(this);
+
+    if (GetPedState() == PED_DEAD)
+    {
+        ClearWeaponTarget();
+        return;
+    }
+    if (GetPedState() == PED_DIE)
+    {
+        ClearWeaponTarget();
+        return;
+    }
+
+    {
+        if (pPad && pPad->WeaponJustDown(this))
+        {
+            eWeaponType WepType = GetWeapon()->GetWeaponType();
+
+            if ((!TheCamera.Using1stPersonWeaponMode() || GetWeapon()->m_eState == WEAPONSTATE_OUT_OF_AMMO) &&
+                !GetPedIntelligence()->GetTaskSwim())
+            {
+                if (WepType == WEAPONTYPE_SNIPERRIFLE)
+                {
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_FIRE_FAIL_SNIPERRIFFLE, 0.0f, 1.0f);
+                }
+                else if (WepType == WEAPONTYPE_ROCKETLAUNCHER || WepType == WEAPONTYPE_ROCKETLAUNCHER_HS)
+                {
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_FIRE_FAIL_ROCKET, 0.0f, 1.0f);
+                }
+            }
+        }
+
+        if (pPad && IsPedShootable() && GetPedState() != PED_ANSWER_MOBILE &&
+            CWorld::Players[CWorld::FindPlayerSlotWithPedPointer(this)].pRemoteVehicle == NULL)
+            ProcessWeaponSwitch(pPad);
+
+        ProcessAnimGroups();
+
+        if (pPad && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED &&
+            TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND)
+        {
+            m_nLookTimer = 0;
+            float fCamHeading = CMaths::ATan2(-TheCamera.Cams[TheCamera.ActiveCam].Front.x,
+                                              TheCamera.Cams[TheCamera.ActiveCam].Front.y);
+            fCamHeading = CGeneral::LimitRadianAngle(fCamHeading);
+
+            float fAbsDiff = CMaths::Abs(fCamHeading - m_fCurrentHeading);
+
+            if (GetPedState() != PED_ATTACK && fAbsDiff > (PI / 6.0f) && fAbsDiff < (PI * 11.0f / 6.0f))
+            {
+                if (fAbsDiff > (PI * 5.0f / 6.0f) && fAbsDiff < (PI * 7.0f / 6.0f))
+                {
+                    float fLimitAngle1 = CGeneral::LimitRadianAngle(m_fCurrentHeading - (PI * 5.0f / 6.0f));
+                    float fLimitAngle2 = CGeneral::LimitRadianAngle(m_fCurrentHeading + (PI * 5.0f / 6.0f));
+
+                    if (m_fLookHeading == 999999.0f || m_nPedFlags.bIsDucking)
+                        fCamHeading = fLimitAngle1;
+                    else if (CMaths::Abs(fLimitAngle1 - m_fLookHeading) < CMaths::Abs(fLimitAngle2 - m_fLookHeading))
+                        fCamHeading = fLimitAngle1;
+                    else
+                        fCamHeading = fLimitAngle2;
+                }
+
+                SetLookFlag(fCamHeading, true, false);
+                SetLookTimer(CTimer::GetTimeElapsedInMilliseconds() * 5.0f);
+            }
+            else
+                ClearLookFlag();
+        }
+
+        if (GetMoveState() == PEDMOVE_SPRINT && m_nPedFlags.bIsLooking)
+        {
+            ClearLookFlag();
+            SetLookTimer(250);
+        }
+
+        CVector2D vec2DMoveSpeed = m_vecMoveSpeed;
+        if (vec2DMoveSpeed.Magnitude() < 0.1f)
+        {
+            if (GetPlayerData()->m_nStandStillTimer == 0)
+                GetPlayerData()->m_nStandStillTimer = CTimer::GetTimeInMilliseconds() + 500;
+            else if (CTimer::GetTimeInMilliseconds() > (UInt32)GetPlayerData()->m_nStandStillTimer)
+                GetPlayerData()->m_bStoppedMoving = true;
+        }
+        else
+        {
+            GetPlayerData()->m_nStandStillTimer = 0;
+            GetPlayerData()->m_bStoppedMoving = false;
+        }
+    }
+
+    if (GetPlayerData()->m_bDontAllowWeaponChange && IsPlayer())
+    {
+        if (!CPad::GetPad(0)->GetTarget())
+            GetPlayerData()->m_bDontAllowWeaponChange = false;
+    }
+
+    if (GetPedState() != PED_SNIPER_MODE && GetWeapon()->m_eState == WEAPONSTATE_FIRING)
+        GetPlayerData()->m_LastTimeFiring = CTimer::GetTimeInMilliseconds();
+
+    ProcessGroupBehaviour(pPad);
+
+    if (m_nPedFlags.bInVehicle)
+        CCarCtrl::RegisterVehicleOfInterest(m_pMyVehicle);
+
+    if (!m_nFlags.bIsVisible)
+        UpdateRpHAnim();
+
+    if (m_nPedFlags.bInVehicle)
+    {
+        if (CPad::GetPad(0)->DPadDownJustDown())
+            GetPlayerData()->m_playersGangActive = false;
+        else if (CPad::GetPad(0)->DPadUpJustDown())
+            GetPlayerData()->m_playersGangActive = true;
+    }
+
+    if (m_nPhysicalFlags.bIsInWater)
+    {
+        CVector pedPos = GetPosition();
+        if (CWaterLevel::GetWaterLevel(pedPos.x, pedPos.y, pedPos.z + 1.5f, &GetPlayerData()->m_waterHeight, true,
+                                       NULL))
+        {
+            float playerHeightMin = pedPos.z + GetColModel().GetBoundBoxMin().z;
+            float playerHeightMax = pedPos.z + GetColModel().GetBoundBoxMax().z;
+
+            if (GetPlayerData()->m_waterHeight >= playerHeightMax)
+                GetPlayerData()->m_waterCoverPerc = 100;
+            else if (GetPlayerData()->m_waterHeight <= playerHeightMin)
+                GetPlayerData()->m_waterCoverPerc = 0;
+            else
+                GetPlayerData()->m_waterCoverPerc =
+                    (GetPlayerData()->m_waterHeight - playerHeightMin) / (playerHeightMax - playerHeightMin) * 100.0f;
+        }
+        else
+            m_nPhysicalFlags.bIsInWater = false;
+    }
+    else
+        GetPlayerData()->m_waterCoverPerc = 0;
+
+    if ((CTimer::m_FrameCounter & 127) == 0 && FindPlayerVehicle(-1, false) == NULL &&
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
+    {
+        Int32 NumMembers =
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
+
+        if (NumMembers > 0 &&
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].FindDistanceToNearestMember(NULL) > 20.0f &&
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].FindDistanceToNearestMember(NULL) < 100.0f &&
+            CGame::currArea == AREA_MAIN_MAP)
+        {
+            if (NumMembers == 1)
+                Say(CONTEXT_GLOBAL_ORDER_KEEP_UP_ONE, 0, 1.0f, false, false, false);
+            else
+                Say(CONTEXT_GLOBAL_ORDER_KEEP_UP_MANY, 0, 1.0f, false, false, false);
+
+            for (Int32 M = 0; M < CPedGroupMembership::LEADER; M++)
+            {
+                CPed *pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(M);
+                if (pPed && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f)
+                    pPed->Say(CONTEXT_GLOBAL_FOLLOW_REPLY, CGeneral::GetRandomNumberInRange(3000, 4500), 1.0f, false,
+                              false, false);
+            }
+        }
+    }
+
+    if (IsHidden() && !CEntryExitManager::WeAreInInteriorTransition())
+        Say(CONTEXT_GLOBAL_BREATHING, 0, 1.0f, false, false, false);
 }
