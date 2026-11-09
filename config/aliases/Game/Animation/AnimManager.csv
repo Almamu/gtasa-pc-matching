@@ -64,7 +64,10 @@ name,label
 ?ms_numAnimations@CAnimManager@@1HA,_ZN12CAnimManager16ms_numAnimationsE
 _RpClumpDestroy,_Z14RpClumpDestroyP7RpClump
 _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
+__local_src_Game_Animation_AnimManager__MAX_HORIZ_MOUSE_ACCEL,unk_85c6e8
+__local_src_Game_Animation_AnimManager__MIN_HORIZONTAL_ACCEL,unk_b4ea38
 __real@00000000,fZero
+__real@3d800000,unk_858620
 __real@3f800000,fOne
 __real@bd4ccccd,unk_85901c
 _sprintf,sprintf
