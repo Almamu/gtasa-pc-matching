@@ -52,6 +52,15 @@ enum
 // PC's count of the user track player's tracks, a UInt16 in the asm's userTracksStuff (b6b970); not in Android
 extern UInt16 unk_b6b976;
 
+// PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player, as AudioEngine.cpp and
+// Frontend.cpp declare it. 4f3250 picks the next user track by the play mode.
+class CUserTracksStuff
+{
+public:
+    Int32 sub_4f3250();
+};
+extern CUserTracksStuff userTracksStuff;
+
 class CReplay
 {
 public:
@@ -71,6 +80,9 @@ extern Int32 gRadioDJBanterWS[12][2];
 extern Int32 gRadioDJBanterWF[12][2];
 extern Int32 gRadioIdents[12][2];
 extern Int32 gRadioNumMusicTracksPerStation[12];
+extern Int32 gRadioMusicTracks[12][31];
+extern Int32 gRadioMusicIntros[12][31][2];
+extern Int32 gRadioMusicOutros[12][31][2];
 extern Int32 gnRadioStationRestrictedAdverts[14][23];
 extern Int32 gnRadioStationSpecificNewsLookup[13][22];
 
@@ -786,6 +798,87 @@ void CAERadioTrackManager::StartTrackPlayback()
     AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, RADIO_STREAM_FULL, 0x37);
     AEAudioHardware.StartTrackPlayback();
     UpdateRadioVolumes();
+}
+
+Bool8 CAERadioTrackManager::QueueUpTracksForStation(Int8 Station, Int8 *pTrackIndex, Int8 TrackType,
+                                                    tRadioSettings *pSettings)
+{
+    switch (TrackType)
+    {
+    case RADIO_TRACK_TYPE_MUSIC:
+        // PC's MP3 player plays the user's tracks
+        if (Station == RS_MP3)
+        {
+            pSettings->TrackIDs[*pTrackIndex] = userTracksStuff.sub_4f3250();
+            pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_USER;
+            pSettings->MusicTrackIndices[*pTrackIndex] = pSettings->TrackIDs[*pTrackIndex];
+            (*pTrackIndex)++;
+            break;
+        }
+        pSettings->MusicTrackIndices[*pTrackIndex] = ChooseMusicTrackIndex(Station);
+        pSettings->TrackIDs[*pTrackIndex] = gRadioMusicTracks[Station][pSettings->MusicTrackIndices[*pTrackIndex]];
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_MUSIC;
+        (*pTrackIndex)++;
+        pSettings->MusicTrackIndices[*pTrackIndex] = pSettings->MusicTrackIndices[*pTrackIndex - 1];
+        pSettings->TrackIDs[*pTrackIndex] = CAEAudioUtility::GetRandomNumberInRange(
+            gRadioMusicOutros[Station][pSettings->MusicTrackIndices[*pTrackIndex]][0],
+            gRadioMusicOutros[Station][pSettings->MusicTrackIndices[*pTrackIndex]][1]);
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_OUTRO;
+        (*pTrackIndex)++;
+        break;
+    case RADIO_TRACK_TYPE_INTRO:
+        if (Station == RS_MP3)
+            return false;
+        pSettings->MusicTrackIndices[*pTrackIndex] = ChooseMusicTrackIndex(Station);
+        pSettings->TrackIDs[*pTrackIndex] = CAEAudioUtility::GetRandomNumberInRange(
+            gRadioMusicIntros[Station][pSettings->MusicTrackIndices[*pTrackIndex]][0],
+            gRadioMusicIntros[Station][pSettings->MusicTrackIndices[*pTrackIndex]][1]);
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_INTRO;
+        (*pTrackIndex)++;
+        pSettings->MusicTrackIndices[*pTrackIndex] = pSettings->MusicTrackIndices[*pTrackIndex - 1];
+        pSettings->TrackIDs[*pTrackIndex] = gRadioMusicTracks[Station][pSettings->MusicTrackIndices[*pTrackIndex]];
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_MUSIC;
+        (*pTrackIndex)++;
+        pSettings->MusicTrackIndices[*pTrackIndex] = pSettings->MusicTrackIndices[*pTrackIndex - 1];
+        pSettings->TrackIDs[*pTrackIndex] = CAEAudioUtility::GetRandomNumberInRange(
+            gRadioMusicOutros[Station][pSettings->MusicTrackIndices[*pTrackIndex]][0],
+            gRadioMusicOutros[Station][pSettings->MusicTrackIndices[*pTrackIndex]][1]);
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_OUTRO;
+        (*pTrackIndex)++;
+        break;
+    case RADIO_TRACK_TYPE_OUTRO:
+        if (Station == RS_MP3)
+            return false;
+        pSettings->MusicTrackIndices[*pTrackIndex] = ChooseMusicTrackIndex(Station);
+        pSettings->TrackIDs[*pTrackIndex] = CAEAudioUtility::GetRandomNumberInRange(
+            gRadioMusicOutros[Station][pSettings->MusicTrackIndices[*pTrackIndex]][0],
+            gRadioMusicOutros[Station][pSettings->MusicTrackIndices[*pTrackIndex]][1]);
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_OUTRO;
+        (*pTrackIndex)++;
+        break;
+    case RADIO_TRACK_TYPE_IDENT:
+        if (Station == RS_MP3)
+            return false;
+        if ((pSettings->TrackIDs[*pTrackIndex] = ChooseIdentIndex(Station)) == -1)
+            return false;
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_IDENT;
+        (*pTrackIndex)++;
+        break;
+    case RADIO_TRACK_TYPE_ADVERT:
+        pSettings->TrackIDs[*pTrackIndex] = ChooseAdvertIndex(Station);
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_ADVERT;
+        (*pTrackIndex)++;
+        break;
+    case RADIO_TRACK_TYPE_DJ:
+        if (Station == RS_MP3)
+            return false;
+        if ((pSettings->TrackIDs[*pTrackIndex] = ChooseDJBanterIndex(Station)) == -1)
+            return false;
+        pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_DJ;
+        (*pTrackIndex)++;
+        break;
+    }
+    return true;
 }
 
 void CAERadioTrackManager::ChooseTracksForStation(Int8 Station)

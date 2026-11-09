@@ -3,6 +3,8 @@ name,label
 ??_C@_07HDKMLHIJ@FEA_NON?$AA@,aFea_non
 ??_C@_07OMPCPLJB@FEA_MP3?$AA@,aFea_mp3
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
+?ChooseDJBanterIndex@CAERadioTrackManager@@AAEHC@Z,_ZN20CAERadioTrackManager19ChooseDJBanterIndexEa
+?ChooseIdentIndex@CAERadioTrackManager@@AAEHC@Z,_ZN20CAERadioTrackManager16ChooseIdentIndexEa
 ?ChooseTalkRadioShow@CAERadioTrackManager@@AAECXZ,_ZN20CAERadioTrackManager19ChooseTalkRadioShowEv
 ?ChooseTracksForStation@CAERadioTrackManager@@AAEXC@Z,_ZN20CAERadioTrackManager22ChooseTracksForStationEa
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
@@ -29,6 +31,9 @@ name,label
 ?gRadioDJBanterWR@@3PAY01HA,unk_8c8e90
 ?gRadioDJBanterWS@@3PAY01HA,unk_8c8ef0
 ?gRadioIdents@@3PAY01HA,gRadioIdents
+?gRadioMusicIntros@@3PAY1BP@1HA,gRadioMusicIntros
+?gRadioMusicOutros@@3PAY1BP@1HA,gRadioMusicOutros
+?gRadioMusicTracks@@3PAY0BP@HA,gRadioMusicTracks
 ?gRadioNumMusicTracksPerStation@@3PAHA,gRadioNumMusicTracksPerStation
 ?gnRadioStationRestrictedAdverts@@3PAY0BH@HA,gnRadioStationRestrictedAdverts
 ?gnRadioStationSpecificNewsLookup@@3PAY0BG@HA,unk_8cb280
@@ -72,7 +77,9 @@ name,label
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMonths@CClock@@2EA,_ZN6CClock19ms_nGameClockMonthsE
 ?s_bForceAudible@CAEPedSpeechAudioEntity@@2EA,unk_b613e4
+?sub_4f3250@CUserTracksStuff@@QAEHXZ,sub_4f3250
 ?unk_b6b976@@3GA,unk_b6b976
+?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
 _AudioEngine,AudioEngine
 _HudColour,HudColour
 __real@00000000,fZero

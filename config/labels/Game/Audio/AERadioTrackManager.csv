@@ -19,6 +19,7 @@ _ZN20CAERadioTrackManager21PlayRadioAnnouncementEj,__placed_f4e8400,0
 _ZN20CAERadioTrackManager22ChooseTracksForStationEa,__placed_f4eb180,0
 _ZN20CAERadioTrackManager22GetRadioStationNameKeyEaPc,__placed_f4e8380,0
 _ZN20CAERadioTrackManager23DisplayRadioStationNameEv,__placed_f4e9e50,0
+_ZN20CAERadioTrackManager23QueueUpTracksForStationEaPaaP14tRadioSettings,__placed_f4ea670,0
 _ZN20CAERadioTrackManager23SetRadioAutoRetuneOnOffEh,__placed_f4e82e0,0
 _ZN20CAERadioTrackManager24GetCurrentRadioStationIDEv,__placed_f4e83f0,0
 _ZN20CAERadioTrackManager24InitialiseRadioStationIDEa,__placed_f4e8330,0
@@ -125,6 +126,18 @@ loc_4ea5f1,__placed_f4ea590,97
 loc_4ea5ff,__placed_f4ea590,111
 loc_4ea616,__placed_f4ea590,134
 loc_4ea61a,__placed_f4ea590,138
+loc_4ea688,__placed_f4ea670,24
+loc_4ea6c9,__placed_f4ea670,89
+loc_4ea732,__placed_f4ea670,194
+loc_4ea80a,__placed_f4ea670,410
+loc_4ea84d,__placed_f4ea670,477
+loc_4ea871,__placed_f4ea670,513
+loc_4ea8ad,__placed_f4ea670,573
+loc_4ea8db,__placed_f4ea670,619
+loc_4ea900,__placed_f4ea670,656
+loc_4ea908,__placed_f4ea670,664
+loc_4ea90f,__placed_f4ea670,671
+loc_4ea918,__placed_f4ea670,680
 loc_4eb1a0,__placed_f4eb180,32
 loc_4eb22d,__placed_f4eb180,173
 loc_4eb255,__placed_f4eb180,213
