@@ -72,6 +72,8 @@ _ZN12CAudioEngine9IsRadioOnEv,__placed_f506fd0,0
 _ZN12CAudioEngine9StopRadioEP21tVehicleAudioSettingsh,__placed_f506f70,0
 _ZN12CAudioEngineC2Ev,__placed_f507670,0
 _ZN12CAudioEngineD2Ev,__placed_f506cd0,0
+_ZN18CAEDoorAudioEntityC2Ev,__placed_f447030,0
+_ZN18CAEDoorAudioEntityD2Ev,__placed_f447050,0
 _eh_handler_506cd0,__placed_x506cd0,56
 _eh_handler_507670,__placed_x507670,42
 _eh_handler_5078f0,__placed_x5078f0,11
