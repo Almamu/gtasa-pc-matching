@@ -10,7 +10,10 @@ name,label
 ?aCachedMapReadResults@CPointLights@@2PAMA,unk_c3f050
 ?aCachedMapReads@CPointLights@@2PAVCVector@@A,unk_c3f6e0
 ?aLights@CPointLights@@2PAUCRegisteredPointLight@@A,_ZN12CPointLights7aLightsE
+__local_src_Game_Renderer_PointLights__MAX_HORIZ_MOUSE_ACCEL,unk_8725f8
+__local_src_Game_Renderer_PointLights__MIN_HORIZONTAL_ACCEL,unk_c3f0d8
 __real@00000000,fZero
+__real@3d800000,unk_858620
 __real@3eaaaaab,unk_859040
 __real@3f400000,unk_858f34
 __real@3f800000,fOne

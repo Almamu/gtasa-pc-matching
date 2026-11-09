@@ -35,3 +35,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5dd1e0,src/Game/Pipes/PC_PlantsMgr.cpp,?setGeometryPreLitLum@@YAEPAURpGeometry@@URwRGBA@@@Z,matching,64,90,,,,
 5dd220,src/Game/Pipes/PC_PlantsMgr.cpp,?loadGrassModelSet@@YAEPAPAURpAtomic@@PAPBD@Z,nonmatching,336,90,,,,
 5dd910,src/Game/Pipes/PC_PlantsMgr.cpp,?Initialise@CPlantMgr@@SAEXZ,matching,592,90,,,,
+8508f0,src/Game/Pipes/PC_PlantsMgr.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

@@ -97,7 +97,7 @@ _TextureShiftV,unk_c21180
 _VecForWaterNormalCalculation,unk_c278d4
 _WaterColor,unk_c2116c
 _WaterColorDebug,unk_c21168
-__local_src_Game_Vehicles_WaterLevel_?$S3@?1??HandleBeachToysStuff@CWaterLevel@@SAXXZ@4IA,unk_c278f0
+__local_src_Game_Vehicles_WaterLevel_?$S5@?1??HandleBeachToysStuff@CWaterLevel@@SAXXZ@4IA,unk_c278f0
 __local_src_Game_Vehicles_WaterLevel_?prevBeachBallCreatedPos@?1??HandleBeachToysStuff@CWaterLevel@@SAXXZ@4VCVector@@A,unk_c278e4
 __local_src_Game_Vehicles_WaterLevel__AlphaMain,unk_8d3808
 __local_src_Game_Vehicles_WaterLevel__BigWavesMult,unk_871ff8

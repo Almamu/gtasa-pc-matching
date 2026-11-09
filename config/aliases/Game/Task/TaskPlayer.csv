@@ -75,7 +75,7 @@ name,label
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?sub_540dc0@CPad@@QAEFPAVCPed@@@Z,sub_540dc0
 ?sub_540e20@CPad@@QAEFPAVCPed@@@Z,sub_540e20
-__local_src_Game_Task_TaskPlayer_?$S1@?EA@??ProcessEffects@CTaskSimpleSwim@@AAEXPAVCPed@@@Z@4IA,unk_c19684
+__local_src_Game_Task_TaskPlayer_?$S13@?EA@??ProcessEffects@CTaskSimpleSwim@@AAEXPAVCPed@@@Z@4IA,unk_c19684
 __local_src_Game_Task_TaskPlayer_?fxMults@?EA@??ProcessEffects@CTaskSimpleSwim@@AAEXPAVCPed@@@Z@4VFxPrtMult_c@@A,smoke
 __local_src_Game_Task_TaskPlayer_?lastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,unk_8d2fec
 __local_src_Game_Task_TaskPlayer_?timeLastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,unk_c19664

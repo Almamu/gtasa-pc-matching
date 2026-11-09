@@ -133,7 +133,7 @@ name,label
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pedsLoaded@CStreaming@@2PAHA,unk_8e4c00
-__local_src_Game_Peds_Population_?$S1@?1??TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z@4IA,unk_c10280
+__local_src_Game_Peds_Population_?$S13@?1??TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z@4IA,unk_c10280
 __local_src_Game_Peds_Population_?aTempColPoints@?1??TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z@4PAVCColPoint@@A,unk_c0fd00
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c

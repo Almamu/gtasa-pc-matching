@@ -5480,8 +5480,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 }
 
 #ifdef NONMATCHING
-// Android's (handlingMgr.h and this file's): here so the matching build doesn't emit them
-static const float GAME_VELOCITY_CONST = 0.00555556f;
+// Android's: here so the matching build doesn't emit them
 float TOWTRUCK_ROT_ANGLE = 0.4f;
 float TOWTRUCK_WIRE_LENGTH = 1.0f;
 static float CEMENT_TILT_ANGLE = -0.17453294f;
@@ -7251,9 +7250,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
 #ifdef NONMATCHING
 static const float GEARCHANGE_MULT = -0.008f;
 static const uint32 GEARCHANGE_INTERVAL = 1000;
-// in the original's DWARF (Android's handlingMgr.h). PC reads G_fGravity from a global (c1bfec), so it may not be a
-// constant there
-static const float G_fGravity = 0.0039999997f;
+// in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
 /* 0x1efc bytes against the original's 0x1f00. PC's (done): the taxi light, mobile-only, is gone; the model switch is an

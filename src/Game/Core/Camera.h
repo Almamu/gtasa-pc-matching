@@ -371,9 +371,11 @@ public:
     Int16 MaxZoom;
 };
 
-// the mouse's horizontal speed, from Android's: PC's code loads it from memory (MIN_HORIZONTAL_ACCEL is worked out from
-// it when the game starts, in Frontend.cpp)
+// the mouse's horizontal speed's range, from Android's (camera.h:57 and 59 in its DWARF): PC's code loads them from memory.
+// MIN_HORIZONTAL_ACCEL is defined from MAX_HORIZ_MOUSE_ACCEL, which cl doesn't fold, so every file that includes this works
+// it out when the game starts into its own .bss (the first of each file's "Static initializers", 285 of them, #383)
 const float MAX_HORIZ_MOUSE_ACCEL = 0.005f;
+const float MIN_HORIZONTAL_ACCEL = MAX_HORIZ_MOUSE_ACCEL / 16.0f;
 
 class CCamera : public CPlaceable
 {

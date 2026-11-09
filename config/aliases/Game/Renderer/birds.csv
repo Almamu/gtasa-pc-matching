@@ -34,12 +34,15 @@ __local_src_Game_Renderer_birds_?YCoors@?BD@??Render@CBirds@@SAXXZ@4PAMA,unk_8d5
 __local_src_Game_Renderer_birds__BirdOffsetInFlockX,unk_8d5250
 __local_src_Game_Renderer_birds__BirdOffsetInFlockY,unk_8d5268
 __local_src_Game_Renderer_birds__BirdOffsetInFlockZ,unk_8d5280
+__local_src_Game_Renderer_birds__MAX_HORIZ_MOUSE_ACCEL,unk_87281c
+__local_src_Game_Renderer_birds__MIN_HORIZONTAL_ACCEL,unk_c6a8a8
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@3b03126f,unk_858f44
 __real@3b800000,unk_859aa0
 __real@3ca3d70a,unk_858b38
 __real@3cc8f5c3,unk_859c44
+__real@3d800000,unk_858620
 __real@3dccccd0,unk_872824
 __real@3eccccce,unk_872820
 __real@3f000000,unk_858b8c

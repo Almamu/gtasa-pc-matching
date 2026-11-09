@@ -91,7 +91,7 @@ name,label
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?ms_nGameClockSeconds@CClock@@2GA,_ZN6CClock20ms_nGameClockSecondsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
-__local_src_Game_Renderer_weather_?$S6@?4??UpdateInTunnelness@CWeather@@SAXXZ@4IA,unk_c8143c
+__local_src_Game_Renderer_weather_?$S18@?4??UpdateInTunnelness@CWeather@@SAXXZ@4IA,unk_c8143c
 __local_src_Game_Renderer_weather_?DyingDown@?KA@??Update@CWeather@@SAXXZ@4PAMA,unk_8d5ff8
 __local_src_Game_Renderer_weather_?TunnelEnd1@?4??UpdateInTunnelness@CWeather@@SAXXZ@4VCVector@@A,unk_c81430
 __local_src_Game_Renderer_weather_?TunnelEnd2@?4??UpdateInTunnelness@CWeather@@SAXXZ@4VCVector@@A,unk_c81424
@@ -106,6 +106,15 @@ __local_src_Game_Renderer_weather_?rainAlphaMult@?CO@??AddRain@CWeather@@SAXXZ@4
 __local_src_Game_Renderer_weather_?xCoor@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAHA,unk_c81420
 __local_src_Game_Renderer_weather_?yCoor@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAHA,unk_c8141c
 __local_src_Game_Renderer_weather_?zCoor@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAHA,unk_c81418
+__local_src_Game_Renderer_weather__GAME_ACCELERATION_CONST,unk_c81350
+__local_src_Game_Renderer_weather__GAME_VELOCITY_CONST,unk_c81358
+__local_src_Game_Renderer_weather__G_fGravity,unk_c81354
+__local_src_Game_Renderer_weather__HEADER_CONST_100_3_6,unk_c8134c
+__local_src_Game_Renderer_weather__HEADER_CONST_1_50,unk_c81348
+__local_src_Game_Renderer_weather__HEADER_CONST_3_6,unk_872a6c
+__local_src_Game_Renderer_weather__HEADER_CONST_50,unk_872a70
+__local_src_Game_Renderer_weather__MAX_HORIZ_MOUSE_ACCEL,unk_872a68
+__local_src_Game_Renderer_weather__MIN_HORIZONTAL_ACCEL,unk_c81344
 __local_src_Game_Renderer_weather__pPrevRain,CWeather__m_bRain
 __real@00000000,fZero
 __real@38000100,unk_858c7c
@@ -120,10 +129,12 @@ __real@3c23d70a,unk_858c58
 __real@3c800000,unk_85a7d4
 __real@3c888889,unk_859044
 __real@3cc8f5c3,unk_859c44
+__real@3d800000,unk_858620
 __real@3db851ec,unk_85b324
 __real@3dcccccd,unk_858b1c
 __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
+__real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
 __real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
