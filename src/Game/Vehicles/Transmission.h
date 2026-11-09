@@ -11,9 +11,10 @@ typedef struct
 
 class cTransmission
 {
-    tGearRatio m_GearRatio[6];
-
 public:
+    // public only for CAEVehicleAudioEntity::ProcessPlayerVehicleEngine: declaring Android's GetGearMaxVel here moves
+    // CEventHandler::ComputePotentialPedCollideResponse (4c27d4)
+    tGearRatio m_GearRatio[6];
     char m_nDriveType;
     char m_nEngineType;
     uint8 m_nNumberOfGears;

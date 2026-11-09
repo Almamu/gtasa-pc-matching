@@ -1,4 +1,11 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5dea00,src/Game/Peds/Ped.cpp,??1CEventSoundQuiet@@UAE@XZ,matching,96,90,83d800,32,cc,83d800
+5dea60,src/Game/Peds/Ped.cpp,?GetEventType@CEventSoundQuiet@@UBEHXZ,matching,16,90,,,,
+5dea70,src/Game/Peds/Ped.cpp,?GetLifeTime@CEventSoundQuiet@@UBEHXZ,matching,16,90,,,,
+5dea80,src/Game/Peds/Ped.cpp,?GetSourceEntity@CEventSoundQuiet@@UBEPAVCEntity@@XZ,matching,16,90,,,,
+5dea90,src/Game/Peds/Ped.cpp,?GetLocalSoundLevel@CEventSoundQuiet@@UBEMXZ,matching,16,90,,,,
+5deaa0,src/Game/Peds/Ped.cpp,?CanBeInterruptedBySameEvent@CEventSoundQuiet@@UBE_NXZ,matching,16,90,,,,
+5dead0,src/Game/Peds/Ped.cpp,?GetEventPriority@CEventSoundQuiet@@UBEHXZ,matching,16,90,,,,
 5debb0,src/Game/Peds/Ped.cpp,?Initialise@CPed@@SAXXZ,matching,16,90,,,,
 5debc0,src/Game/Peds/Ped.cpp,?SetPedStats@CPed@@QAEXW4ePedStats@@@Z,matching,32,90,,,,
 5debe0,src/Game/Peds/Ped.cpp,?Update@CPed@@SAXXZ,matching,16,90,,,,
@@ -56,6 +63,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e04b0,src/Game/Peds/Ped.cpp,?GetWalkAnimSpeed@CPed@@QAEMXZ,matching,112,90,,,,
 5e0520,src/Game/Peds/Ped.cpp,?GetReference@?$CPool@VCPed@@VCCopPed@@@@QAEHH@Z,matching,32,90,,,,
 5e0540,src/Game/Peds/Ped.cpp,?SetNotFreeAt@?$CPool@VCPed@@VCCopPed@@@@QAEXH@Z,matching,80,90,,,,
+5e05b0,src/Game/Peds/Ped.cpp,??0CEventSoundQuiet@@QAE@PAVCEntity@@MHABVCVector@@@Z,matching,192,90,83d8c0,32,cc,83d8c0
+5e0670,src/Game/Peds/Ped.cpp,?CloneEditable@CEventSoundQuiet@@UBEPAVCEvent@@XZ,matching,112,90,83d8e0,32,cc,83d8e0
 5e06e0,src/Game/Peds/Ped.cpp,?SetPedDefaultDecisionMaker@CPed@@QAEXXZ,matching,80,90,,,,
 5e0730,src/Game/Peds/Ped.cpp,?CanSeeEntity@CPed@@QAE_NPAVCEntity@@M@Z,matching,240,90,,,,
 5e0820,src/Game/Peds/Ped.cpp,?PositionPedOutOfCollision@CPed@@QAE_NHPAVCVehicle@@_N@Z,nonmatching,2976,90,,,,
