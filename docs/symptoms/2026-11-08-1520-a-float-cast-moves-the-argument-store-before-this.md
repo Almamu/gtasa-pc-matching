@@ -11,3 +11,9 @@ natural form has been found. Seen three times in script4.cpp (#66): `ProcessComm
 (`SetRotateZ((float)(temp_float * (PI / 180.0f)))`, 481300), and `ProcessCommands900To999`'s ADD_TO_OBJECT_VELOCITY (only
 the x member's `+= (float)(NewX / 50.0f)`) and DRAW_SPRITE/DRAW_RECT (only `ScriptRectMinX`), 483bd0. Locals, other
 constant forms and operand orders changed nothing or moved the frame.
+
+Also seen for a sum or difference passed as `CAESound::Initialise`'s volume, where the original's `mov edx, esp` (for
+the `CVector` argument's copy) comes before the `fstp [esp + 0xc]`: `(float)(fEventVolume - 2.0f)` twice in
+`CAEVehicleAudioEntity::AddAudioEvent(int, float)` (`4f6420`) and `(float)(fEventVolume + fBonnetVolume)` in
+`AddAudioEvent(int, CEntity *)` (`4f7580`, a draft until then), FAKEMATCH #1276 (#137). A local for the difference moved
+the frame, and `float(...)`, `- 2.0` and `+ -2.0f` changed nothing.
