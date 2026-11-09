@@ -10,7 +10,9 @@ name,label
 ??_C@_06PJFLKLFI@SN_ALL?$AA@,aSn_all
 ??_C@_07JDHFEODI@FESZ_CA?$AA@,aFesz_ca
 ?AddExplosion@CExplosion@@SA_NPAVCEntity@@0W4eExplosionType@@VCVector@@IEME@Z,_ZN10CExplosion12AddExplosionEP7CEntityS1_14eExplosionType7CVectorjhfh
+?AddToCollectedPickupsArray@CPickups@@SAXH@Z,sub_455240
 ?AmmoForWeapon_OnStreet@@3PAGA,unk_8a5f50
+?CollectPickupBuffer@@3HA,unk_97d644
 ?CollectedPickUpIndex@CPickups@@2GA,_ZN8CPickups20CollectedPickUpIndexE
 ?CreatePickupCoorsCloseToCoors@CPickups@@SAXMMMPAM00@Z,_ZN8CPickups29CreatePickupCoorsCloseToCoorsEfffPfS0_S0_
 ?DisplayHelpMessage@CPickups@@2EA,_ZN8CPickups18DisplayHelpMessageE
@@ -32,8 +34,10 @@ name,label
 ?MI_PICKUP_HEALTH@@3GA,MI_PICKUP_HEALTH
 ?MI_PICKUP_INFO@@3GA,MI_PICKUP_INFO
 ?MI_PICKUP_KILLFRENZY@@3GA,MI_PICKUP_KILLFRENZY
+?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?NumMessages@CPickups@@2GA,_ZN8CPickups11NumMessagesE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
+?PlayerOnWeaponPickup@CPickups@@2HA,unk_97d640
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessGunShot@CPickup@@QAEXPAVCVector@@0@Z,_ZN7CPickup14ProcessGunShotEP7CVectorS1_
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
@@ -44,9 +48,11 @@ name,label
 ?TestLineSphere@CCollision@@SA_NABVCColLine@@ABVCColSphere@@@Z,_ZN10CCollision14TestLineSphereERK8CColLineRK10CColSphere
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
+?Update@CPickup@@QAE_NPAVCPlayerPed@@PAVCVehicle@@H@Z,_ZN7CPickup6UpdateEP10CPlayerPedP8CVehiclei
 ?aPickUps@CPickups@@2PAVCPickup@@A,_ZN8CPickups8aPickUpsE
 ?aPickUpsCollected@CPickups@@2PAHA,_ZN8CPickups17aPickUpsCollectedE
 ?gpShadowExplosionTex@@3PAURwTexture@@A,gpShadowExplosionTex
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_cutsceneLoadStatus@CCutsceneMgr@@0HA,_ZN12CCutsceneMgr21ms_cutsceneLoadStatusE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE

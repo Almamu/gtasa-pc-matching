@@ -1,5 +1,6 @@
 #include "pickups.h"
 #include "gamelogic.h"
+#include "replay.h"
 #include "darkel.h"
 #include "script.h"
 #include "../Animation/CutsceneMgr.h"
@@ -53,6 +54,7 @@ CVector CPickups::StaticCamCoors;
 UInt32 CPickups::StaticCamStartTime;
 Int32 CPickups::PlayerOnWeaponPickup;
 uint8 CPickups::DisplayHelpMessage = 10;
+Int32 CollectPickupBuffer;
 
 void CPickups::Init()
 {
@@ -473,6 +475,72 @@ void CPickups::PictureTaken()
         else
         {
             CGarages::TriggerMessage("SN_ONE", CStats::GetStatValue(231), 5000, CStats::GetStatValue(232));
+        }
+    }
+}
+
+void CPickups::Update()
+{
+    Int32 Batch, Index;
+
+    if (CReplay::Mode == 1)
+        return;
+
+    Batch = CTimer::m_FrameCounter % 32;
+    for (Index = Batch * NUMPICKUPS / 32; Index < (Batch + 1) * NUMPICKUPS / 32; Index++)
+    {
+        if (aPickUps[Index].Type != PICKUP_NONE)
+        {
+            if (aPickUps[Index].IsPickUpCloseEnoughForObjects())
+            {
+                aPickUps[Index].bIsPickupNearby = true;
+                if (aPickUps[Index].State == PICKUP_STATE_ON && !aPickUps[Index].pObject)
+                {
+                    aPickUps[Index].GiveUsAPickUpObject(&aPickUps[Index].pObject, -1);
+                    if (aPickUps[Index].pObject)
+                        CWorld::Add(aPickUps[Index].pObject);
+                }
+            }
+            else
+            {
+                aPickUps[Index].bIsPickupNearby = false;
+                if (aPickUps[Index].pObject)
+                    aPickUps[Index].GetRidOfObjects();
+            }
+        }
+    }
+
+    if (CPad::GetPad(0)->CollectPickupJustDown())
+        CollectPickupBuffer = 6;
+    else
+        CollectPickupBuffer = MAX(0, CollectPickupBuffer - 1);
+
+    if (PlayerOnWeaponPickup)
+        PlayerOnWeaponPickup = MAX(0, PlayerOnWeaponPickup - 1);
+
+    if (CPad::GetPad(0)->GetTarget())
+        CollectPickupBuffer = 0;
+
+    bool bPlayer1CanPickUp = false, bPlayer0CanPickUp;
+    bPlayer0CanPickUp = CWorld::Players[0].pPed->PedCanPickUpPickUp();
+    if (CWorld::Players[1].pPed)
+        bPlayer1CanPickUp = CWorld::Players[1].pPed->PedCanPickUpPickUp();
+
+    Batch = CTimer::m_FrameCounter % 6;
+    for (Index = Batch * NUMPICKUPS / 6; Index < (Batch + 1) * NUMPICKUPS / 6; Index++)
+    {
+        if (aPickUps[Index].Type != PICKUP_NONE && aPickUps[Index].bIsPickupNearby)
+        {
+            if (bPlayer0CanPickUp &&
+                aPickUps[Index].Update(FindPlayerPed(-1), FindPlayerVehicle(-1, false), CWorld::PlayerInFocus))
+            {
+                AddToCollectedPickupsArray(Index);
+            }
+            else if (bPlayer1CanPickUp && aPickUps[Index].Type != PICKUP_NONE && aPickUps[Index].bIsPickupNearby)
+            {
+                if (aPickUps[Index].Update(FindPlayerPed(1), FindPlayerVehicle(1, false), 1))
+                    AddToCollectedPickupsArray(Index);
+            }
         }
     }
 }
