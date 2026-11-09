@@ -27,11 +27,22 @@
 #include "Debug.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/PedType.h"
 #include <stdio.h>
 #include <string.h>
 
 // PC only, unnamed: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
 extern "C" bool unk_b6f065;
+
+// The stats screen's lists (Android's StatsDisplayList.h; PC's sizes unchecked)
+extern "C" sStatStruct StatsPlayerList[];
+extern "C" sStatStruct StatsMoneyList[];
+extern "C" sStatStruct StatsWeaponList[];
+extern "C" sStatStruct StatsCriminalList[];
+extern "C" sStatStruct StatsGangList[];
+extern "C" sStatStruct StatsAchievementList[];
+extern "C" sStatStruct StatsMissionList[];
+extern "C" sStatStruct StatsMiscList[];
 
 UInt32 CStats::DebugStatValue;
 bool8 CStats::m_byteB794D4;
@@ -835,6 +846,545 @@ bool8 CStats::SafeToShowThisStat(uint8 index)
     }
     return true;
 }
+
+// Each of ConstructStatLine's lines keeps its locals, its index check and its BuildStatLine together (Android's
+// reconstructed macros)
+#define STAT_HEADING_LINE() \
+    if (Index == LineID) \
+    { \
+        BuildStatLine(gString, NULL, 0, NULL, 0); \
+        return 0; \
+    } \
+    Index++
+#define STAT_TEXT_LINE(key) \
+    if (Index == LineID) \
+    { \
+        gGxtString[0] = 0; \
+        GxtCharStrcpy(gGxtString2, TheText.Get(key)); \
+        return 0; \
+    } \
+    Index++
+#define STAT_NUMBER_LINE(type, value, format) \
+    if (Index == LineID) \
+    { \
+        type num = value; \
+        BuildStatLine(gString, &num, format, NULL, 0); \
+        return 0; \
+    } \
+    Index++
+#define STAT_TWO_NUMBER_LINE(value1, value2, kind) \
+    if (Index == LineID) \
+    { \
+        int32 num1 = value1; \
+        int32 num2 = value2; \
+        BuildStatLine(gString, &num1, 0, &num2, kind); \
+        return 0; \
+    } \
+    Index++
+
+Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
+{
+    Int32 Index = 0;
+    sStatStruct *pCurrent_category;
+
+    switch (CurrentCategory)
+    {
+    case 0:
+        pCurrent_category = StatsPlayerList;
+        break;
+    case 1:
+        pCurrent_category = StatsMoneyList;
+        break;
+    case 2:
+        pCurrent_category = StatsWeaponList;
+        break;
+    case 3:
+        pCurrent_category = StatsCriminalList;
+        break;
+    case 4:
+        pCurrent_category = StatsGangList;
+        break;
+    case 5:
+        pCurrent_category = StatsAchievementList;
+        break;
+    case 6:
+        pCurrent_category = StatsMissionList;
+        break;
+    default:
+        pCurrent_category = StatsMiscList;
+        break;
+    }
+
+    uint16 co = 0;
+    while (pCurrent_category[co].stat_num != -99)
+    {
+        if (pCurrent_category[co].show || GetStatValue(pCurrent_category[co].stat_num) > 0.0f)
+        {
+            int stat_num = pCurrent_category[co].stat_num;
+
+            if (stat_num < 10)
+                sprintf(gString, "STAT00%d", stat_num);
+            else if (stat_num < 100)
+                sprintf(gString, "STAT0%d", stat_num);
+            else
+                sprintf(gString, "STAT%d", stat_num);
+
+            if (SafeToShowThisStat(pCurrent_category[co].stat_num))
+            {
+                m_ThisStatIsABarChart = 0;
+
+                if (!pCurrent_category[co].details)
+                {
+                    switch (pCurrent_category[co].type)
+                    {
+                    case NUMBER_IS_CHART:
+                        m_ThisStatIsABarChart = stat_num;
+                        STAT_NUMBER_LINE(int32, GetStatValue(stat_num), NUMBER_IS_INT);
+                        break;
+                    case NUMBER_IS_WEIGHT:
+                        STAT_NUMBER_LINE(int32, GetStatValue(stat_num), NUMBER_IS_WEIGHT);
+                        break;
+                    case NUMBER_IS_CASH:
+                        STAT_NUMBER_LINE(float, GetStatValue(stat_num), NUMBER_IS_CASH);
+                        break;
+                    case NUMBER_IS_DEGREES:
+                        STAT_NUMBER_LINE(int32, GetStatValue(stat_num), NUMBER_IS_DEGREES);
+                        break;
+                    case NUMBER_IS_SECONDS:
+                        STAT_TWO_NUMBER_LINE(ConvertToMins(GetStatValue(stat_num)),
+                                             ConvertToSecs(GetStatValue(stat_num)), 1);
+                        break;
+                    case NUMBER_IS_FLOAT:
+                        STAT_NUMBER_LINE(float, GetStatValue(stat_num), NUMBER_IS_FLOAT);
+                        break;
+                    case NUMBER_IS_MILES:
+                        STAT_NUMBER_LINE(float, GetStatValue(stat_num), NUMBER_IS_MILES);
+                        break;
+                    case NUMBER_IS_METERS:
+                        if (CLocalisation::Metric())
+                        {
+                            STAT_NUMBER_LINE(float, GetStatValue(stat_num), NUMBER_IS_METERS);
+                        }
+                        else
+                        {
+                            STAT_NUMBER_LINE(float, GetStatValue(stat_num), NUMBER_IS_FEET);
+                        }
+                        break;
+                    default:
+                        STAT_NUMBER_LINE(int32, GetStatValue(stat_num), NUMBER_IS_INT);
+                        break;
+                    }
+                }
+                else
+                {
+                    switch (stat_num)
+                    {
+                    case GIRLFRIEND_DENISE:
+                    case GIRLFRIEND_MICHELLE:
+                    case GIRLFRIEND_HELENA:
+                    case GIRLFRIEND_BARBARA:
+                    case GIRLFRIEND_KATIE:
+                    case GIRLFRIEND_MILLIE:
+                        if (GetStatValue(stat_num) > 0.0f)
+                        {
+                            STAT_NUMBER_LINE(float, GetStatValue(stat_num), NUMBER_IS_PERCENT);
+                        }
+                        break;
+                    case ARMOUR:
+                        STAT_NUMBER_LINE(int32, CWorld::Players[0].pPed->m_nArmour, NUMBER_IS_INT);
+                        break;
+                    case PROGRESS_MADE:
+                        STAT_NUMBER_LINE(float, GetPercentageProgress(), NUMBER_IS_PERCENT);
+                        break;
+                    case NUMBER_TAGS:
+                        STAT_TWO_NUMBER_LINE(CTagManager::GetNumTagged(), CTagManager::GetNumTags(), 0);
+                        break;
+                    case VEHICLES_EXPORTED:
+                        STAT_TWO_NUMBER_LINE(GetStatValue(VEHICLES_EXPORTED), 30, 0);
+                        break;
+                    case SHOOTING_RANGE_SCORE:
+                        STAT_TWO_NUMBER_LINE(GetStatValue(SHOOTING_RANGE_SCORE), 12, 0);
+                        break;
+                    case VALET_CARS_PARKED:
+                        STAT_TWO_NUMBER_LINE(GetStatValue(VALET_CARS_PARKED), 25, 0);
+                        break;
+                    case SNAPSHOTS_TAKEN:
+                        STAT_TWO_NUMBER_LINE(GetStatValue(SNAPSHOTS_TAKEN), GetStatValue(TOTAL_SNAPSHOTS), 0);
+                        break;
+                    case OYSTERS_COLLECTED:
+                        STAT_TWO_NUMBER_LINE(GetStatValue(OYSTERS_COLLECTED), GetStatValue(TOTAL_OYSTERS), 0);
+                        break;
+                    case UNIQUE_JUMPS_FOUND:
+                        STAT_TWO_NUMBER_LINE(GetStatValue(UNIQUE_JUMPS_FOUND), CStuntJumpManager::GetNumStuntJumps(),
+                                             0);
+                        break;
+                    case UNIQUE_JUMPS_DONE:
+                        STAT_TWO_NUMBER_LINE(GetStatValue(UNIQUE_JUMPS_DONE), CStuntJumpManager::GetNumStuntJumps(), 0);
+                        break;
+                    case HORSESHOES_COLLECTED:
+                        STAT_TWO_NUMBER_LINE(GetStatValue(HORSESHOES_COLLECTED), GetStatValue(TOTAL_HORSESHOES), 0);
+                        break;
+                    case PLAYING_TIME:
+                    {
+                        Int32 Minutes, Hours;
+                        Minutes = CTimer::GetTimeInMilliseconds() / 60000;
+                        Hours = Minutes / 60;
+                        Minutes = Minutes % 60;
+                        STAT_TWO_NUMBER_LINE(Hours, Minutes, 1);
+                        break;
+                    }
+                    case MONEY_LOST_GAMBLING:
+                    {
+                        float MoneyLostGambling;
+                        MoneyLostGambling = GetStatValue(MONEY_SPENT_GAMBLING) - GetStatValue(MONEY_WON_GAMBLING);
+                        if (MoneyLostGambling < 0.0f)
+                            MoneyLostGambling = 0.0f;
+                        STAT_NUMBER_LINE(float, MoneyLostGambling, NUMBER_IS_CASH);
+                        break;
+                    }
+                    case LEAST_FAVORITE_GANG:
+                    {
+                        Int32 LeastFavoriteGang = 0;
+                        UInt32 LeastFavoriteGangCount = 0;
+                        for (int32 C = PEDTYPE_GANG1; C < PEDTYPE_GANG9; C++)
+                        {
+                            if (PedsKilledOfThisType[C] > LeastFavoriteGangCount)
+                            {
+                                LeastFavoriteGang = C;
+                                LeastFavoriteGangCount = PedsKilledOfThisType[C];
+                            }
+                        }
+
+                        if (LeastFavoriteGang != 0)
+                        {
+                            STAT_HEADING_LINE();
+
+                            switch (LeastFavoriteGang)
+                            {
+                            case PEDTYPE_GANG1:
+                                STAT_TEXT_LINE("ST_GNG0");
+                                break;
+                            case PEDTYPE_GANG2:
+                                STAT_TEXT_LINE("ST_GNG1");
+                                break;
+                            case PEDTYPE_GANG3:
+                                STAT_TEXT_LINE("ST_GNG2");
+                                break;
+                            case PEDTYPE_GANG4:
+                                STAT_TEXT_LINE("ST_GNG3");
+                                break;
+                            case PEDTYPE_GANG5:
+                                STAT_TEXT_LINE("ST_GNG4");
+                                break;
+                            case PEDTYPE_GANG6:
+                                STAT_TEXT_LINE("ST_GNG5");
+                                break;
+                            case PEDTYPE_GANG7:
+                                STAT_TEXT_LINE("ST_GNG6");
+                                break;
+                            case PEDTYPE_GANG8:
+                                STAT_TEXT_LINE("ST_GNG7");
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    case GANG_MEMBERS_WASTED:
+                        STAT_NUMBER_LINE(int32,
+                                         PedsKilledOfThisType[PEDTYPE_GANG1] + PedsKilledOfThisType[PEDTYPE_GANG2] +
+                                             PedsKilledOfThisType[PEDTYPE_GANG3] + PedsKilledOfThisType[PEDTYPE_GANG4] +
+                                             PedsKilledOfThisType[PEDTYPE_GANG5] + PedsKilledOfThisType[PEDTYPE_GANG6] +
+                                             PedsKilledOfThisType[PEDTYPE_GANG7] + PedsKilledOfThisType[PEDTYPE_GANG8] +
+                                             PedsKilledOfThisType[PEDTYPE_GANG9],
+                                         NUMBER_IS_INT);
+                        break;
+                    case TERRITORY_UNDER_CONTROL:
+                        STAT_NUMBER_LINE(float, CGangWars::TerritoryUnderControlPercentage * 100.0f, NUMBER_IS_PERCENT);
+                        break;
+                    case CRIMINALS_WASTED:
+                        STAT_NUMBER_LINE(int32, PedsKilledOfThisType[PEDTYPE_CRIMINAL], NUMBER_IS_INT);
+                        break;
+                    case BEST_STUNT:
+                        STAT_HEADING_LINE();
+                        switch ((Int32)GetStatValue(BEST_STUNT))
+                        {
+                        case 1:
+                            STAT_TEXT_LINE("INSTUN");
+                            break;
+                        case 2:
+                            STAT_TEXT_LINE("PRINST");
+                            break;
+                        case 3:
+                            STAT_TEXT_LINE("DBINST");
+                            break;
+                        case 4:
+                            STAT_TEXT_LINE("DBPINS");
+                            break;
+                        case 5:
+                            STAT_TEXT_LINE("TRINST");
+                            break;
+                        case 6:
+                            STAT_TEXT_LINE("PRTRST");
+                            break;
+                        case 7:
+                            STAT_TEXT_LINE("QUINST");
+                            break;
+                        case 8:
+                            STAT_TEXT_LINE("PQUINS");
+                            break;
+                        default:
+                            STAT_TEXT_LINE("NOSTUC");
+                            break;
+                        }
+                        break;
+                    case FLIGHT_TIME:
+                    {
+                        Int32 FlightHours, FlightMinutes;
+                        FlightMinutes = GetStatValue(FLIGHT_TIME) / 60000.0f;
+                        FlightHours = FlightMinutes / 60;
+                        FlightMinutes = FlightMinutes % 60;
+                        STAT_TWO_NUMBER_LINE(FlightHours, FlightMinutes, 1);
+                        break;
+                    }
+                    case FLIGHT_TIME_JETPACK:
+                    {
+                        Int32 FlightMinutes, FlightHours;
+                        FlightMinutes = GetStatValue(FLIGHT_TIME_JETPACK) / 60000.0f;
+                        FlightHours = FlightMinutes / 60;
+                        FlightMinutes = FlightMinutes % 60;
+                        if (FlightHours > 0 || FlightMinutes > 0)
+                        {
+                            STAT_TWO_NUMBER_LINE(FlightHours, FlightMinutes, 1);
+                        }
+                        break;
+                    }
+                    case PILOT_RANKING:
+                    {
+                        Int32 FlightMinutes, FlightHours;
+                        FlightMinutes = GetStatValue(FLIGHT_TIME) / 60000.0f;
+                        FlightHours = FlightMinutes / 60;
+                        FlightMinutes = FlightMinutes % 60;
+
+                        if (FlightHours > 0 || FlightMinutes >= 5)
+                        {
+                            STAT_HEADING_LINE();
+                        }
+
+                        if (FlightHours <= 0 && FlightMinutes < 5)
+                        {
+                        }
+                        else if (FlightHours <= 0 && FlightMinutes < 10)
+                        {
+                            STAT_TEXT_LINE("ST_PR01");
+                        }
+                        else if (FlightHours <= 0 && FlightMinutes < 20)
+                        {
+                            STAT_TEXT_LINE("ST_PR02");
+                        }
+                        else if (FlightHours <= 0 && FlightMinutes < 30)
+                        {
+                            STAT_TEXT_LINE("ST_PR03");
+                        }
+                        else if (FlightHours <= 1 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR04");
+                        }
+                        else if (FlightHours <= 1 && FlightMinutes < 30)
+                        {
+                            STAT_TEXT_LINE("ST_PR05");
+                        }
+                        else if (FlightHours <= 2 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR06");
+                        }
+                        else if (FlightHours <= 2 && FlightMinutes < 30)
+                        {
+                            STAT_TEXT_LINE("ST_PR07");
+                        }
+                        else if (FlightHours <= 3 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR08");
+                        }
+                        else if (FlightHours <= 3 && FlightMinutes < 30)
+                        {
+                            STAT_TEXT_LINE("ST_PR09");
+                        }
+                        else if (FlightHours <= 4 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR10");
+                        }
+                        else if (FlightHours <= 5 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR11");
+                        }
+                        else if (FlightHours <= 10 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR12");
+                        }
+                        else if (FlightHours <= 20 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR13");
+                        }
+                        else if (FlightHours <= 25 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR14");
+                        }
+                        else if (FlightHours <= 30 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR15");
+                        }
+                        else if (FlightHours <= 49 && FlightMinutes < 2)
+                        {
+                            STAT_TEXT_LINE("ST_PR16");
+                        }
+                        else if (FlightHours <= 50 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR17");
+                        }
+                        else if (FlightHours <= 100 && FlightMinutes < 0)
+                        {
+                            STAT_TEXT_LINE("ST_PR18");
+                        }
+                        else
+                        {
+                            STAT_TEXT_LINE("ST_PR19");
+                        }
+                        break;
+                    }
+                    case MOST_FAVORITE_RADIO_STATION:
+                    {
+                        bool8 no_pref = PopulateFavoriteRadioStationList();
+                        if (!no_pref)
+                        {
+                            STAT_HEADING_LINE();
+                            {
+                                char KeyName[8];
+                                AudioEngine.GetRadioStationNameKey(FindMostFavoriteRadioStation(), KeyName);
+                                STAT_TEXT_LINE(KeyName);
+                            }
+                        }
+                        break;
+                    }
+                    case LEAST_FAVORITE_RADIO_STATION:
+                    {
+                        bool8 no_pref = PopulateFavoriteRadioStationList();
+                        if (!no_pref)
+                        {
+                            STAT_HEADING_LINE();
+                            {
+                                char KeyName[8];
+                                AudioEngine.GetRadioStationNameKey(FindLeastFavoriteRadioStation(), KeyName);
+                                STAT_TEXT_LINE(KeyName);
+                            }
+                        }
+                        break;
+                    }
+                    case CURRENT_WEAPON_SKILL:
+                    {
+                        uint16 CurrentWeaponType = FindPlayerPed()->GetWeapon()->GetWeaponType();
+
+                        if (CurrentWeaponType == WEAPONTYPE_TEC9)
+                            CurrentWeaponType = WEAPONTYPE_MICRO_UZI;
+
+                        if (CurrentWeaponType >= WEAPONTYPE_PISTOL && CurrentWeaponType <= WEAPONTYPE_TEC9)
+                        {
+                            uint8 CurrentWeaponTypeDisplay = CurrentWeaponType - WEAPONTYPE_PISTOL + 1;
+                            STAT_NUMBER_LINE(int32,
+                                             GetStatValue(CurrentWeaponTypeDisplay + WEAPONTYPE_PISTOL_SKILL - 1),
+                                             NUMBER_IS_INT);
+
+                            if (FindPlayerPed()->GetWeapon()->GetWeaponType() == WEAPONTYPE_TEC9)
+                                CurrentWeaponTypeDisplay = 11;
+
+                            if (CurrentWeaponTypeDisplay < 10)
+                                sprintf(gString, "STWE00%d", CurrentWeaponTypeDisplay);
+                            else if (CurrentWeaponTypeDisplay < 100)
+                                sprintf(gString, "STWE0%d", CurrentWeaponTypeDisplay);
+                            else
+                                sprintf(gString, "STWE%d", CurrentWeaponTypeDisplay);
+                            STAT_TEXT_LINE(gString);
+                        }
+                        break;
+                    }
+                    case WEAPON_SKILLS:
+                        STAT_HEADING_LINE();
+                        for (uint16 lwt = 1; lwt < 11; lwt++)
+                        {
+                            if (lwt < 10)
+                                sprintf(gString, "STWE00%d", lwt);
+                            else if (lwt < 100)
+                                sprintf(gString, "STWE0%d", lwt);
+                            else
+                                sprintf(gString, "STWE%d", lwt);
+
+                            switch (FindPlayerPed()->GetWeaponSkill((eWeaponType)(lwt + WEAPONTYPE_PISTOL - 1)))
+                            {
+                            case WEAPONSKILL_STD:
+                                sprintf(gString2, "WS_STD");
+                                break;
+                            case WEAPONSKILL_PRO:
+                                sprintf(gString2, "WS_PRO");
+                                break;
+                            default:
+                                sprintf(gString2, "WS_POOR");
+                                break;
+                            }
+
+                            if (Index == LineID)
+                            {
+                                GxtCharStrcpy(gGxtString, TheText.Get(gString));
+                                GxtCharStrcpy(gGxtString2, TheText.Get(gString2));
+                                return 0;
+                            }
+                            Index++;
+                        }
+                        break;
+                    case STRONGEST_GANG_1:
+                    case STRONGEST_GANG_2:
+                    case STRONGEST_GANG_3:
+                    {
+                        Int32 Gang = stat_num - 331;
+                        Int32 GangStrength = CGangWars::GangRatingStrength[Gang];
+                        if (CGangWars::GangRatings[Gang] >= 0)
+                        {
+                            sprintf(gString2, "ST_GNG%d", CGangWars::GangRatings[Gang]);
+                            sprintf(gString, "ST_LAB%d", Gang);
+                            {
+                                char *LabelString = TheText.Get(gString);
+                                if (Index == LineID)
+                                {
+                                    GxtCharStrcpy(gGxtString, LabelString);
+                                    GxtCharStrcpy(gGxtString2, TheText.Get(gString2));
+                                    return 0;
+                                }
+                                Index++;
+                                sprintf(gString, "%d", GangStrength);
+                                AsciiToGxtChar(gString, gGxtString2);
+                                if (Index == LineID)
+                                {
+                                    gGxtString[0] = 0;
+                                    GxtCharStrcpy(gGxtString2, gGxtString2);
+                                    return 0;
+                                }
+                                Index++;
+                            }
+                        }
+                        break;
+                    }
+                    }
+                }
+            }
+        }
+        co++;
+    }
+
+    return Index;
+}
+
+#undef STAT_HEADING_LINE
+#undef STAT_TEXT_LINE
+#undef STAT_NUMBER_LINE
+#undef STAT_TWO_NUMBER_LINE
 
 // PC doesn't show one while the pad's just out of the front end, another help message is up or one was shown since the
 // last call (m_byteB794D4), and clears m_byteB794D4 when it doesn't
