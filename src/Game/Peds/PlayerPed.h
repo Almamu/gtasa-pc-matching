@@ -78,6 +78,7 @@ public:
     void EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
                                     float OrientationToTarget, bool bDirection);
     void ReApplyMoveAnims();
+    void ProcessAnimGroups();
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     void ProcessPlayerWeapon(CPad *pPad);
     void UpdateCameraWeaponModes(CPad *pPad);

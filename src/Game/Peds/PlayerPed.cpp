@@ -3,6 +3,7 @@
 #include "PedIntelligence.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
+#include "../Clothes/clothes.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
@@ -22,9 +23,15 @@
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../ModelInfo/WeaponModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Renderer/mblur.h"
+#include "../Renderer/Streaming.h"
+#include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/Task.h"
+#include "../Task/TaskAttack.h"
 #include "../Task/TaskFlee.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
@@ -343,6 +350,171 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
         break;
     }
 }
+
+#ifdef NONMATCHING
+// one byte off: the original adds the default motion group as `lea eax, [edi + eax - 36h]`, with nGroupChoice as the base, and
+// this gives `[eax + edi - 36h]`. Both exes have it, so it isn't the crack. Tried: every order of the sum, with and without the
+// local, `+=`, int32/uint32 for nGroupChoice, weaponType, requiredMotionGroup, nAnimGrp, blockIndex and the local, and the
+// declarations in other orders. nGroupChoice has no initialiser, being set in the last `else`, as that's what lets it share edi
+// with weaponType and requiredMotionGroup as the original's does, and the heading test is written as `!(>)` / `!(<)` for its jumps.
+void CPlayerPed::ProcessAnimGroups()
+{
+    AssocGroupId nGroupChoice;
+    AssocGroupId requiredMotionGroup = m_motionAnimGroup;
+    bool bMotionHasFatAnims = true;
+
+    if ((!(GetPlayerData()->m_fFPSMoveHeading > -(50.0f * PI / 180.0f)) ||
+         !(GetPlayerData()->m_fFPSMoveHeading < 50.0f * PI / 180.0f)) &&
+        TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() && CanStrafeOrMouseControl())
+    {
+        nGroupChoice = requiredMotionGroup;
+    }
+    else
+    {
+        int32 weaponType = WEAPONTYPE_UNARMED;
+        if (m_pWeaponClump)
+        {
+            CClumpModelInfo *pModelInfo = CVisibilityPlugins::GetClumpModelInfo(m_pWeaponClump);
+            if (pModelInfo && pModelInfo->GetModelType() == MI_TYPE_WEAPON)
+                weaponType = ((CWeaponModelInfo *)pModelInfo)->GetWeaponInfo();
+        }
+
+        if (weaponType == WEAPONTYPE_ROCKETLAUNCHER || weaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
+        {
+            nGroupChoice = ANIM_PLAYER_ROCKET_PED;
+        }
+        else if (GetPedIntelligence()->GetTaskJetPack())
+        {
+            requiredMotionGroup = ANIM_PLAYER_JETPACK_PED;
+            bMotionHasFatAnims = false;
+        }
+        else if (weaponType == WEAPONTYPE_BASEBALLBAT || weaponType == WEAPONTYPE_SHOVEL ||
+                 weaponType == WEAPONTYPE_POOL_CUE)
+        {
+            nGroupChoice = ANIM_PLAYER_BBBAT_PED;
+        }
+        else if (weaponType == WEAPONTYPE_CHAINSAW || weaponType == WEAPONTYPE_FLAMETHROWER ||
+                 weaponType == WEAPONTYPE_MINIGUN)
+        {
+            nGroupChoice = ANIM_PLAYER_CHAINSAW_PED;
+        }
+        else if (weaponType == WEAPONTYPE_M4 || weaponType == WEAPONTYPE_AK47 ||
+                 weaponType == WEAPONTYPE_SPAS12_SHOTGUN || weaponType == WEAPONTYPE_SHOTGUN ||
+                 weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_COUNTRYRIFLE)
+        {
+            nGroupChoice = ANIM_PLAYER_2ARMED_PED;
+        }
+        else if (GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
+        {
+            requiredMotionGroup = ANIM_PLAYER_SNEAK_PED;
+            bMotionHasFatAnims = false;
+        }
+        else
+            nGroupChoice = ANIM_PLAYER_PED;
+    }
+
+    if (bMotionHasFatAnims)
+    {
+        if (nGroupChoice == ANIM_PLAYER_PED && GetPedType() == PEDTYPE_PLAYER2 &&
+            ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup() != ANIM_PLAYER_PED)
+        {
+            requiredMotionGroup = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup();
+        }
+        else
+        {
+            int32 motionGroup = CClothes::GetDefaultPlayerMotionGroup();
+            requiredMotionGroup = (AssocGroupId)(motionGroup + nGroupChoice - ANIM_PLAYER_PED);
+        }
+    }
+
+    if (m_motionAnimGroup != requiredMotionGroup)
+    {
+        m_motionAnimGroup = requiredMotionGroup;
+        ReApplyMoveAnims();
+    }
+
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
+    bool bRemoveStdMeleeCombo = false;
+    bool bRemoveExtraMeleeCombo = false;
+    AssocGroupId nAnimGrp = ANIM_STD_PED;
+
+    if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE && !m_nPedFlags.bInVehicle)
+    {
+        if (pWeaponInfo->GetMeleeCombo() != MCOMBO_UNARMED_1)
+        {
+            nAnimGrp = CTaskSimpleFight::m_aComboData[pWeaponInfo->GetMeleeCombo() - MCOMBO_UNARMED_1].nAnimGroup;
+            if (nAnimGrp != GetPlayerData()->m_MeleeWeaponAnimReferenced)
+            {
+                if (GetPlayerData()->m_MeleeWeaponAnimReferenced != ANIM_STD_PED)
+                    bRemoveStdMeleeCombo = true;
+
+                CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(nAnimGrp)->GetAnimBlock();
+                if (pAnimBlock == NULL)
+                    pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(nAnimGrp));
+
+                int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+                if (pAnimBlock->m_loaded != true)
+                    CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+                else if (GetPlayerData()->m_MeleeWeaponAnimReferenced == ANIM_STD_PED)
+                {
+                    CAnimManager::AddAnimBlockRef(blockIndex);
+                    GetPlayerData()->m_MeleeWeaponAnimReferenced = nAnimGrp;
+                }
+            }
+        }
+        else if (GetPlayerData()->m_MeleeWeaponAnimReferenced != ANIM_STD_PED)
+            bRemoveStdMeleeCombo = true;
+
+        if (m_nExtraMeleeCombo != MCOMBO_UNARMED_1)
+        {
+            nAnimGrp = CTaskSimpleFight::m_aComboData[m_nExtraMeleeCombo - MCOMBO_UNARMED_1].nAnimGroup;
+            if (nAnimGrp != GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)
+            {
+                if (GetPlayerData()->m_MeleeWeaponAnimReferencedExtra != ANIM_STD_PED)
+                    bRemoveExtraMeleeCombo = true;
+
+                CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(nAnimGrp)->GetAnimBlock();
+                if (pAnimBlock == NULL)
+                    pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(nAnimGrp));
+
+                int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+                if (pAnimBlock->m_loaded != true)
+                    CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+                else if (GetPlayerData()->m_MeleeWeaponAnimReferencedExtra == ANIM_STD_PED)
+                {
+                    CAnimManager::AddAnimBlockRef(blockIndex);
+                    GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = nAnimGrp;
+                }
+            }
+        }
+        else if (GetPlayerData()->m_MeleeWeaponAnimReferencedExtra != ANIM_STD_PED)
+            bRemoveExtraMeleeCombo = true;
+    }
+    else
+    {
+        bRemoveStdMeleeCombo = true;
+        bRemoveExtraMeleeCombo = true;
+    }
+
+    if (bRemoveStdMeleeCombo && GetPlayerData()->m_MeleeWeaponAnimReferenced)
+    {
+        CAnimBlock *pAnimBlock =
+            CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferenced)->GetAnimBlock();
+        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        GetPlayerData()->m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
+    }
+
+    if (bRemoveExtraMeleeCombo && GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)
+    {
+        CAnimBlock *pAnimBlock =
+            CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)->GetAnimBlock();
+        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
+    }
+}
+#endif
 
 void CPlayerPed::ClearWeaponTarget()
 {
