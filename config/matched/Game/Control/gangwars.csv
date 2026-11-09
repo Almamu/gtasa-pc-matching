@@ -29,7 +29,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 445e20,src/Game/Control/gangwars.cpp,?ReleaseCarsInAttackWave@CGangWars@@SAXXZ,matching,96,90,,,,
 445e80,src/Game/Control/gangwars.cpp,?MakePlayerGainInfluenceInZone@CGangWars@@SA_NM@Z,matching,208,90,,,,
 445f50,src/Game/Control/gangwars.cpp,?StrengthenPlayerInfluenceInZone@CGangWars@@SAXH@Z,matching,128,90,,,,
-445fd0,src/Game/Control/gangwars.cpp,?MakeEnemyGainInfluenceInZone@CGangWars@@SAXHH@Z,nonmatching,128,90,,,,
+445fd0,src/Game/Control/gangwars.cpp,?MakeEnemyGainInfluenceInZone@CGangWars@@SAXHH@Z,matching,128,90,,,,
 446050,src/Game/Control/gangwars.cpp,?StartOffensiveGangWar@CGangWars@@SAXXZ,matching,944,90,,,,
 446400,src/Game/Control/gangwars.cpp,?DoStuffWhenPlayerVictorious@CGangWars@@SAXXZ,matching,192,90,,,,
 4464c0,src/Game/Control/gangwars.cpp,?EndGangWar@CGangWars@@SAX_N@Z,matching,176,90,,,,

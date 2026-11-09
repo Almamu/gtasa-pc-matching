@@ -1305,9 +1305,6 @@ void CGangWars::StrengthenPlayerInfluenceInZone(Int32 Amount)
         CStats::IncrementStat(234, 1.0f);
 }
 
-#ifdef NONMATCHING
-// the original then loads aGangStrengths[1] and stores it back, mov cl, [eax + 1]; mov [eax + 1], cl, which a plain
-// self-assignment doesn't keep, and MAX(x, 0) adds a comparison
 void CGangWars::MakeEnemyGainInfluenceInZone(Int32 Gang, Int32 Points)
 {
     bool bPlayerControlsZoneInitially = DoesPlayerControlThisZone(pZoneInfoToFightOver);
@@ -1318,11 +1315,13 @@ void CGangWars::MakeEnemyGainInfluenceInZone(Int32 Gang, Int32 Points)
         return;
 
     pZoneInfoToFightOver->aGangStrengths[Gang] += Points;
+    // not in Android: the original reloads the player's strength and stores it back (mov cl, [eax + 1];
+    // mov [eax + 1], cl), a clamp at 0 that folds away on a UInt8
+    pZoneInfoToFightOver->aGangStrengths[1] = MAX(0, pZoneInfoToFightOver->aGangStrengths[1]);
 
     if (bPlayerControlsZoneInitially && !DoesPlayerControlThisZone(pZoneInfoToFightOver))
         CStats::IncrementStat(235, 1.0f);
 }
-#endif
 
 bool CGangWars::MakePlayerGainInfluenceInZone(float Perc)
 {
