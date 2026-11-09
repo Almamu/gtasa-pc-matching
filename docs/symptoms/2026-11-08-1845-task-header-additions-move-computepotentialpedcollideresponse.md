@@ -32,3 +32,10 @@ made it match again. `CTaskSimpleUseGun::ProcessPed`'s draft reads the two loop-
 added to `CTaskSimpleFight` in `TaskAttack.h` and `TASK_SIMPLE_GET_UP = 205` in `TaskTypes.h` didn't move it. To test a
 header without a full build, copy `deps/compact/gta_sa_compact.exe` over `build/gta_sa.exe` and `try-func.py` the
 function at `4c2610`.
+
+`Camera.h` does it too (EventHandler.cpp includes it): `CCam::KeepTrackOfTheSpeed`'s declaration, six parameters by
+reference, broke it wherever it went in the class, without parameter names too, while one with no parameters or with a
+single reference didn't (#26 part 3). Declaring five more of CCam's members (`Process_1stPerson`, `Process_Editor`,
+`Process_Rocket`, `ProcessPedsDeadBaby` and `Process_Cam_TwoPlayer_Separate_Cars`) made it match again, so it's the
+whole set of declarations that counts, not any one of them. To test a header against the original rather than the last
+failed build, copy `deps/compact/gta_sa_compact.exe` over `build/gta_sa.exe` and run `try-func.py` on 4c2610.
