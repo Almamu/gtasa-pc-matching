@@ -6141,6 +6141,9 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
 // constant 0 (a double, compared as a float), clamps both zoom fractions to 0 and 1 and eases from the near FOV to the
 // far one, sets BestDist after the scan, works t out with an integer divisor, clamps the shake to 0 and 1 and passes a
 // near clip that shrinks with the FOV
+#ifdef NONMATCHING
+// Matched on its own base, but stopped when #1263 added nine symbols to PedIntelligence.h: cl orders this function's
+// stack slots by symbol number mod 64, so they come out in another order (a 55-declaration pad brings it back).
 bool CCam::Process_DW_CamManCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -6303,6 +6306,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
     return true;
 }
+#endif
 
 #include "../Renderer/HierarchyIds.h"
 
