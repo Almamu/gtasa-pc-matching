@@ -1877,8 +1877,7 @@ bool IsVecIn3dAngledArea(CVector &vecPos, float TargetX1, float TargetY1, float 
 // Android's, with PC's differences: 2400 and 2450 call GetPad on each branch; 2404 scales the column size by the
 // screen's width as CREATE_MENU does; 2405 and 2491 set the compare flag with if/else, 2419 clears it first; 2418 and
 // 2492 pass GetAt straight to SetCharCoordinates (cl shares their tail); 2421 tests AMBULAN first; 2424 adds the
-// copy to the cleanup by ScriptParams[0]; 2429 goes through GetNumPossibleColours (whose copy, 4746d0, comes from
-// here); 2441 (SET_HELP_MESSAGE_BOX_SIZE) isn't in Android's; 2443 and 2444 compare with 16 and 8; 2463 truncates
+// copy to the cleanup by ScriptParams[0]; 2441 (SET_HELP_MESSAGE_BOX_SIZE) isn't in Android's; 2443 and 2444 compare with 16 and 8; 2463 truncates
 // the flag to a byte; the char flags convert with (bool); 2484 reads the range into fRadius; 2487 returns early;
 // 2488 passes ScriptParams[6] as is; 2496 tests IsVecIn2dAngledArea's result as is
 Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
@@ -2208,8 +2207,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
-        // Android reads the member; the original's copy of the getter (4746d0) comes from here
-        ScriptParams[0] = pModelInfo->GetNumPossibleColours();
+        ScriptParams[0] = pModelInfo->m_numPossibleColours;
         StoreParameters(1);
     }
         return 0;
