@@ -31,6 +31,7 @@ name,label
 ?FadeGreen@CDraw@@2EA,unk_c3efa9
 ?FadeRed@CDraw@@2EA,_ZN5CDraw7FadeRedE
 ?FadeValue@CDraw@@2EA,unk_c3efab
+?FinaliseIdleCamera@CIdleCam@@QAEXMMM@Z,_ZN8CIdleCam18FinaliseIdleCameraEfff
 ?Finalise_DW_CineyCams@CCam@@QAEXPAVCVector@@0MMMM@Z,sub_50dd70
 ?FindNearestTargetEntityWithScreenCoors@CWeapon@@SAPAVCEntity@@MMMVCVector@@PAM1@Z,_ZN7CWeapon38FindNearestTargetEntityWithScreenCoorsEfff7CVectorPfS1_
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
@@ -50,11 +51,15 @@ name,label
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?Process@CHandShaker@@QAEXM@Z,_ZN11CHandShaker7ProcessEf
 ?ProcessFOVLerp@CCamera@@QAEXM@Z,_ZN7CCamera14ProcessFOVLerpEf
+?ProcessFOVZoom@CIdleCam@@QAEXM@Z,_ZN8CIdleCam14ProcessFOVZoomEf
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessShake@CCamera@@QAEXM@Z,sub_516560
+?ProcessSlerp@CIdleCam@@QAEMPAM0@Z,_ZN8CIdleCam12ProcessSlerpEPfS0_
+?ProcessTargetSelection@CIdleCam@@QAEXXZ,_ZN8CIdleCam22ProcessTargetSelectionEv
 ?ProcessVectorMoveLinear@CCamera@@QAEXM@Z,sub_50d430
 ?ProcessVectorTrackLinear@CCamera@@QAEXM@Z,sub_50d350
 ?Process_WheelCam@CCam@@QAE_NABVCVector@@MMM@Z,_ZN4CCam16Process_WheelCamERK7CVectorfff
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Reset@CIdleCam@@QAEX_N@Z,_ZN8CIdleCam5ResetEb
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?Scene@@3UGlobalSceneTag@@A,Scene
@@ -83,6 +88,7 @@ name,label
 ?gMovieCamMinDist@@3PAMA,unk_8ccbcc
 ?gPedClipDist@@3MA,unk_b6ec68
 ?gPlayerPedVisible@@3_NA,unk_8cc380
+?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?gbBigWhiteDebugLightSwitchedOn@@3_NA,gbBigWhiteDebugLightSwitchedOn
 ?gbCineyCamMessageDisplayed@@3CA,gbCineyCamMessageDisplayed
 ?gbExitCam@@3PA_NA,unk_b6ec70
@@ -131,6 +137,7 @@ __local_src_Game_Core_Camera_?dirMove2@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@
 __local_src_Game_Core_Camera_?dirMove3@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4MA,unk_b700cc
 __local_src_Game_Core_Camera_?dirMove@?3??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,unk_b700c0
 __local_src_Game_Core_Camera_?farFOVPlane@?BF@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd84
+__local_src_Game_Core_Camera_?femalePartsOffset@?7??GetLookAtPositionOnTarget@CIdleCam@@QAEXPAVCEntity@@PAVCVector@@@Z@4MA,unk_8ccc8c
 __local_src_Game_Core_Camera_?fwd1@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4MA,unk_8ccde8
 __local_src_Game_Core_Camera_?gDistanceToGroundToDoThisCam@?3??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,unk_8ccdbc
 __local_src_Game_Core_Camera_?gDistanceToGroundToDoThisCam@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4MA,unk_8ccddc
@@ -261,4 +268,5 @@ __real@c0490fdb,_minusPi
 __real@c28c0000,unk_86319c
 __real@c3e10000,unk_863198
 _gAllowScriptedFixedCameraCollision,gAllowScriptedFixedCameraCollision
+_gbCineyCamProcessedOnFrame,gbCineyCamProcessedOnFrame
 _mod_HandlingManager,mod_HandlingManager

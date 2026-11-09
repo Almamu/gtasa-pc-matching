@@ -585,6 +585,37 @@ public:
     bool m_bPersistCamPos;  // 0xcee
     bool m_bPersistCamLookAt;  // 0xcef
     bool m_bForceCinemaCam;  // 0xcf0
+    // InitCameraVehicleTweaks' and ApplyVehicleCameraTweaks' settings: one per model, 0x10 bytes
+    class CVehicleCamTweak
+    {
+    public:
+        int32 m_ModelId;
+        float m_LenMod;
+        float m_TargetZMod;
+        float m_PitchMod;
+        CVehicleCamTweak() { Reset(); }
+        ~CVehicleCamTweak() {}
+        void Reset()
+        {
+            m_ModelId = -1;
+            m_LenMod = 1.0f;
+            m_TargetZMod = 1.0f;
+            m_PitchMod = 0.0f;
+        }
+        void Set(int32 mid, float len, float targetZMod, float pitchMod)
+        {
+            m_ModelId = mid;
+            m_LenMod = len;
+            m_TargetZMod = targetZMod;
+            m_PitchMod = pitchMod;
+        }
+    };
+    CCamera::CVehicleCamTweak m_VehicleTweaks[5];  // 0xcf4
+    bool m_bInitedVehicleCamTweaks;  // 0xd44
+    float m_VehicleTweakLenMod;  // 0xd48
+    float m_VehicleTweakTargetZMod;  // 0xd4c
+    float m_VehicleTweakPitchMod;  // 0xd50
+    int32 m_VehicleTweakLastModelId;  // 0xd54
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
@@ -699,6 +730,8 @@ public:
     void Enable1rstPersonWeaponsCamera();
     bool GetArrPosForVehicleType(int eTypeOfVehicle, int &ArrPosResult);
     void InitialiseCameraForDebugMode();
+    void InitCameraVehicleTweaks();
+    void ApplyVehicleCameraTweaks(class CVehicle *pVehicle);
 };
 
 extern CCamera TheCamera;

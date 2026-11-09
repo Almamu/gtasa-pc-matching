@@ -453,14 +453,77 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
-// Android's CIdleCam lives in Camera.cpp: only what CCam::Init calls is declared yet
+// Android's CIdleCam lives in Camera.cpp; 0x9c bytes, at the same offsets on PC
 class CIdleCam
 {
 public:
+    // zoomState's values: the DWARF's anonymous enum (camera.cpp:420)
+    enum
+    {
+        ZOOMING_IN,
+        ZOOMING_OUT,
+        ZOOMED_IN,
+        ZOOMED_OUT,
+    };
+
+    CEntity *pTarget;  // 0x00
+    CVector positionToSlerpFrom;  // 0x04
+    float timeSlerpStarted;  // 0x10
+    float slerpDuration;  // 0x14
+    CVector lastIdlePos;  // 0x18
+    float slerpTime;  // 0x24
+    float timeControlsIdleForIdleToKickIn;  // 0x28
+    float timeIdleCamStarted;  // 0x2c
+    int32 lastFrameProcessed;  // 0x30
+    float timeLastTargetSelected;  // 0x34
+    float timeMinimumToLookAtSomething;  // 0x38
+    float timeTargetEntityWasLastVisible;  // 0x3c
+    float timeToConsiderNonVisibleEntityAsOccluded;  // 0x40
+    float distTooClose;  // 0x44
+    float distStartFOVZoom;  // 0x48
+    float distTooFar;  // 0x4c
+    int32 targetLOSFramestoReject;  // 0x50
+    int32 targetLOSCounter;  // 0x54
+    int32 zoomState;  // 0x58
+    float zoomFrom;  // 0x5c
+    float zoomTo;  // 0x60
+    float timeZoomStarted;  // 0x64
+    float zoomNearest;  // 0x68
+    float zoomFarthest;  // 0x6c
+    float curFOV;  // 0x70
+    float durationFOVZoom;  // 0x74
+    bool bForceAZoomOut;  // 0x78
+    bool bHasZoomedIn;  // 0x79
+    float timeBeforeNewZoomIn;  // 0x7c
+    float timeLastZoomIn;  // 0x80
+    float increaseMinimumTimeFactorforZoomedIn;  // 0x84
+    float degreeShakeIdleCam;  // 0x88
+    float shakeBuildUpTime;  // 0x8c
+    int32 lastTimePadTouched;  // 0x90
+    int32 idleTickerFrames;  // 0x94
+    CCam *pCam;  // 0x98
+    CIdleCam() { Init(); }
+    void Init();
     void Reset(bool bResetControls);
+    void IdleCamGeneralProcess();
+    bool Process();
+    void Run();
+    void ProcessTargetSelection();
+    float ProcessSlerp(float *pAngX, float *pAngZ);
+    void ProcessFOVZoom(float t);
+    bool IsItTimeForIdleCam();
+    void GetLookAtPositionOnTarget(CEntity *pTest, CVector *pVec);
+    void SetTargetPlayer();
+    void SetTarget(CEntity *pEntity);
+    void FinaliseIdleCamera(float curAngleX, float curAngleZ, float shakeDegree);
+    void VectorToAnglesRotXRotZ(CVector *pV, float *pA, float *pB);
+    bool IsTargetValid(CEntity *pTest);
+    void ProcessIdleCamTicker();
 };
 
 extern CIdleCam gIdleCam;
+
+extern "C" int32 gbCineyCamProcessedOnFrame;
 
 bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
@@ -3425,3 +3488,315 @@ void CCamera::DrawBordersForWideScreen()
     CSprite2d::DrawRect(CRect(-5.0f, RsGlobal.screenHeight + 5, RsGlobal.screenWidth + 5, screenRect.bottom),
                         CRGBA(0, 0, 0, 255));
 }
+
+// PC's has a body: idle for longer than timeControlsIdleForIdleToKickIn (Android's returns false)
+bool CIdleCam::IsItTimeForIdleCam()
+{
+    if (idleTickerFrames > timeControlsIdleForIdleToKickIn)
+        return true;
+    return false;
+}
+
+void CIdleCam::IdleCamGeneralProcess()
+{
+    if (!IsItTimeForIdleCam())
+        g_InterestingEvents.m_bIsActive = false;
+
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_FOLLOWPED)
+    {
+        g_InterestingEvents.m_bIsActive = false;
+        gIdleCam.idleTickerFrames = 0;
+    }
+}
+
+void CIdleCam::Init()
+{
+    slerpDuration = 2000.0f;
+
+    timeControlsIdleForIdleToKickIn = 90000.0f;
+
+    timeToConsiderNonVisibleEntityAsOccluded = 3000.0f;
+    distTooClose = 4.0f;
+    distStartFOVZoom = 15.0f;
+    distTooFar = 80.0f;
+
+    degreeShakeIdleCam = 1.0f;
+
+    shakeBuildUpTime = 3000.0f;
+
+    zoomNearest = 15.0f;
+    zoomFarthest = 70.0f;
+    durationFOVZoom = 1000.0f;
+    targetLOSFramestoReject = 14;
+    timeBeforeNewZoomIn = 12000.0f;
+    timeMinimumToLookAtSomething = 5000.0f;
+    increaseMinimumTimeFactorforZoomedIn = 2.0f;
+    lastTimePadTouched = 0;
+    idleTickerFrames = 0;
+
+    Reset(false);
+}
+
+// PC's body isn't compiled away: it starts the idle camera on the first frame it's called for
+bool CIdleCam::Process()
+{
+    ProcessIdleCamTicker();
+
+    if (IsItTimeForIdleCam())
+    {
+        float time = CTimer::GetTimeInMilliseconds();
+        pCam = &TheCamera.Cams[TheCamera.ActiveCam];
+        if (lastFrameProcessed < CTimer::m_FrameCounter - 1)
+        {
+            g_InterestingEvents.m_bIsActive = true;
+            Reset(false);
+            timeIdleCamStarted = time;
+            SetTargetPlayer();
+        }
+        lastFrameProcessed = CTimer::m_FrameCounter;
+        Run();
+        gbCineyCamProcessedOnFrame = lastFrameProcessed;
+        return true;
+    }
+
+    return false;
+}
+
+bool CIdleCam::IsTargetValid(CEntity *pTest)
+{
+    if (pTest)
+    {
+        CEntity *pPlayer = FindPlayerPed(-1);
+
+        if (pTest == pPlayer)
+            return true;
+
+        CVector target;
+        GetLookAtPositionOnTarget(pTest, &target);
+        CVector delta = pCam->Source - target;
+        float dist = delta.Magnitude();
+
+        if (dist < distTooClose)
+            return false;
+
+        if (dist > distTooFar)
+            return false;
+
+        if (slerpTime >= 1.0f)
+        {
+            CEntity *pOldIgnore = CWorld::pIgnoreEntity;
+            CWorld::pIgnoreEntity = pTest;
+            bool bLOSClear =
+                CWorld::GetIsLineOfSightClear(pCam->Source, target, true, false, false, true, false, false, true);
+            CWorld::pIgnoreEntity = pOldIgnore;
+
+            if (!bLOSClear)
+            {
+                if (targetLOSCounter++ > targetLOSFramestoReject)
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+void CIdleCam::Run()
+{
+    float time = CTimer::GetTimeInMilliseconds();
+
+    ProcessTargetSelection();
+
+    float shakeDegree = 1.0f;
+    float timeRunning = time - timeIdleCamStarted;
+    if (timeRunning < shakeBuildUpTime)
+        shakeDegree = timeRunning / shakeBuildUpTime;
+
+    float curAngleX, curAngleZ;
+    slerpTime = ProcessSlerp(&curAngleX, &curAngleZ);
+    ProcessFOVZoom(slerpTime);
+
+    FinaliseIdleCamera(curAngleX, curAngleZ, shakeDegree);
+}
+
+void CIdleCam::Reset(bool bResetControls)
+{
+    pTarget = NULL;
+    positionToSlerpFrom = CVector(0.0f, 0.0f, 0.0f);
+    lastIdlePos = CVector(0.0f, 0.0f, 0.0f);
+    timeSlerpStarted = -1.0f;
+    timeIdleCamStarted = -1.0f;
+    timeLastTargetSelected = -1.0f;
+
+    zoomState = ZOOMED_OUT;
+    zoomFrom = -1.0f;
+    zoomTo = -1.0f;
+    timeZoomStarted = -1.0f;
+
+    timeTargetEntityWasLastVisible = -1.0f;
+    bForceAZoomOut = false;
+    curFOV = 70.0f;
+
+    targetLOSCounter = 0;
+    bHasZoomedIn = false;
+
+    timeLastZoomIn = -1.0f;
+    slerpTime = 1.0f;
+
+    if (bResetControls)
+    {
+        CPad::GetPad(0)->LastTimeTouched = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+void CIdleCam::ProcessIdleCamTicker()
+{
+    if (lastTimePadTouched == CPad::GetPad(0)->LastTimeTouched)
+    {
+        idleTickerFrames += CTimer::GetTimeElapsedInMilliseconds();
+    }
+    else
+    {
+        lastTimePadTouched = CPad::GetPad(0)->LastTimeTouched;
+        idleTickerFrames = 0;
+    }
+}
+
+void CIdleCam::GetLookAtPositionOnTarget(CEntity *pTest, CVector *pVec)
+{
+    *pVec = pTest->GetPosition();
+
+    if (pTest->GetIsTypePed())
+    {
+        CPed *pPed = (CPed *)pTest;
+        bool bFemale = pPed->GetPedType() == PEDTYPE_PROSTITUTE || pPed->GetPedType() == PEDTYPE_CIVFEMALE;
+        if (bFemale)
+        {
+            static float femalePartsOffset = 0.1f;
+            pVec->z += femalePartsOffset;
+        }
+        else
+            pVec->z += 0.5f;
+    }
+}
+
+void CIdleCam::SetTargetPlayer()
+{
+    float time = CTimer::GetTimeInMilliseconds();
+
+    CEntity *pPlayer = FindPlayerPed(-1);
+
+    SetTarget(pPlayer);
+
+    bForceAZoomOut = true;
+}
+
+void CIdleCam::SetTarget(CEntity *pEntity)
+{
+    float time = CTimer::GetTimeInMilliseconds();
+
+    if (pTarget)
+    {
+        positionToSlerpFrom = lastIdlePos;
+    }
+    else
+    {
+        positionToSlerpFrom = pCam->Source + pCam->Front;
+    }
+
+    if (pEntity)
+    {
+        if (pTarget)
+            pTarget->CleanUpOldReference(&pTarget);
+
+        pTarget = pEntity;
+        pTarget->RegisterReference(&pTarget);
+    }
+    else if (pTarget)
+    {
+        pTarget->CleanUpOldReference(&pTarget);
+        pTarget = NULL;
+    }
+
+    timeSlerpStarted = time;
+    timeLastTargetSelected = time;
+
+    targetLOSCounter = 0;
+    bHasZoomedIn = false;
+}
+
+void CIdleCam::VectorToAnglesRotXRotZ(CVector *pV, float *pA, float *pB)
+{
+    *pB = CGeneral::GetATanOfXY(pV->x, pV->y) + PI;
+    float gd = CMaths::Sqrt(pV->x * pV->x + pV->y * pV->y);
+    *pA = CGeneral::GetATanOfXY(gd, pV->z);
+}
+
+void CCamera::InitCameraVehicleTweaks()
+{
+    m_VehicleTweakLenMod = 1.0f;
+    m_VehicleTweakTargetZMod = 1.0f;
+    m_VehicleTweakPitchMod = 0.0f;
+    m_VehicleTweakLastModelId = -1;
+
+    if (!m_bInitedVehicleCamTweaks)
+    {
+        for (int32 i = 0; i < 5; i++)
+            m_VehicleTweaks[i].Set(-1, 1.0f, 1.0f, 0.0f);
+
+        m_VehicleTweaks[0].Set(501, 1.0f, 1.0f, 0.178997f);
+
+        m_bInitedVehicleCamTweaks = true;
+    }
+}
+
+void CCamera::ApplyVehicleCameraTweaks(CVehicle *pVehicle)
+{
+    if (pVehicle->GetModelIndex() != m_VehicleTweakLastModelId)
+    {
+        InitCameraVehicleTweaks();
+
+        CVehicleCamTweak *pTweak = m_VehicleTweaks;
+        // the original steps pTweak before i
+        for (int32 i = 0; i < 5; pTweak++, i++)
+        {
+            if (pTweak->m_ModelId < 0)
+                continue;
+
+            if (pTweak->m_ModelId == pVehicle->GetModelIndex())
+            {
+                m_VehicleTweakLenMod = pTweak->m_LenMod;
+                m_VehicleTweakLastModelId = pTweak->m_ModelId;
+                m_VehicleTweakTargetZMod = pTweak->m_TargetZMod;
+                m_VehicleTweakPitchMod = pTweak->m_PitchMod;
+                return;
+            }
+        }
+    }
+}
+
+void CHandShaker::SetDefaults()
+{
+    lim = CVector(0.02f, 0.02f, 0.01f);
+    motion = CVector(0.0002f, 0.0002f, 0.0001f);
+    slow = CVector(1.3f, 1.3f, 1.4f);
+
+    scaleReactionMin = 0.3f;
+    scaleReactionMax = 1.0f;
+    twitchFreq = 20;
+    twitchVel = 0.001f;
+
+    Reset();
+}
+
+void CHandShaker::Reset()
+{
+    ang = CVector(0.0f, 0.0f, 0.0f);
+    vel = CVector(CGeneral::GetRandomNumberInRange(0.0f, motion.x), CGeneral::GetRandomNumberInRange(0.0f, motion.y),
+                  CGeneral::GetRandomNumberInRange(0.0f, motion.z));
+}
+
+// defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
+CIdleCam gIdleCam;

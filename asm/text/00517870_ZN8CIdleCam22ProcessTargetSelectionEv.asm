@@ -5,8 +5,8 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z13FindPlayerPedi:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
+extern _ZN8CIdleCam9SetTargetEP7CEntity:near
 extern _ZN8CIdleCam15SetTargetPlayerEv:near
-extern dummy_50EB50:near
 extern g_InterestingEvents:byte
 extern sub_517770:near
 extern sub_6028a0:near
@@ -81,7 +81,7 @@ je short loc_517943
 cmp dword ptr [esi + 058h], 3
 jne short loc_517940
 mov ecx, esi
-call near ptr dummy_50EB50
+call near ptr _ZN8CIdleCam15SetTargetPlayerEv
 jmp short loc_517943
 loc_517907:
 mov edi, dword ptr [ebp + 8]
@@ -104,7 +104,7 @@ cmp dword ptr [esi + 058h], 3
 jne short loc_517940
 push edi
 mov ecx, esi
-call near ptr _ZN8CIdleCam15SetTargetPlayerEv
+call near ptr _ZN8CIdleCam9SetTargetEP7CEntity
 jmp short loc_517943
 loc_517940:
 mov byte ptr [esi + 078h], bl
@@ -121,7 +121,7 @@ call near ptr _Z13FindPlayerPedi
 add esp, 4
 push eax
 mov ecx, esi
-call near ptr _ZN8CIdleCam15SetTargetPlayerEv
+call near ptr _ZN8CIdleCam9SetTargetEP7CEntity
 mov byte ptr [esi + 078h], bl
 loc_517967:
 mov edx, dword ptr [esi]
@@ -142,7 +142,7 @@ call near ptr _Z13FindPlayerPedi
 add esp, 4
 push eax
 mov ecx, esi
-call near ptr _ZN8CIdleCam15SetTargetPlayerEv
+call near ptr _ZN8CIdleCam9SetTargetEP7CEntity
 loc_51799b:
 mov eax, dword ptr [esi + 054h]
 test eax, eax
@@ -153,7 +153,7 @@ call near ptr _Z13FindPlayerPedi
 add esp, 4
 push eax
 mov ecx, esi
-call near ptr _ZN8CIdleCam15SetTargetPlayerEv
+call near ptr _ZN8CIdleCam9SetTargetEP7CEntity
 mov byte ptr [esi + 078h], bl
 loc_5179ba:
 mov eax, dword ptr [esi + 054h]
@@ -164,7 +164,7 @@ call near ptr _Z13FindPlayerPedi
 add esp, 4
 push eax
 mov ecx, esi
-call near ptr _ZN8CIdleCam15SetTargetPlayerEv
+call near ptr _ZN8CIdleCam9SetTargetEP7CEntity
 mov byte ptr [esi + 078h], bl
 loc_5179d7:
 pop edi
