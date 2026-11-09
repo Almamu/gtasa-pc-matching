@@ -31,6 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4464c0,src/Game/Control/gangwars.cpp,?EndGangWar@CGangWars@@SAX_N@Z,matching,176,90,,,,
 446570,src/Game/Control/gangwars.cpp,?SetGangWarsActive@CGangWars@@SAX_N@Z,matching,128,90,,,,
 4465f0,src/Game/Control/gangwars.cpp,?SwitchGangWarsActive@CGangWars@@SAXXZ,matching,32,90,,,,
+446610,src/Game/Control/gangwars.cpp,?Update@CGangWars@@SAXXZ,matching,2400,90,,,,
 849d10,src/Game/Control/gangwars.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 849d30,src/Game/Control/gangwars.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 849d50,src/Game/Control/gangwars.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

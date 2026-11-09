@@ -14,12 +14,15 @@
 #include "carctrl.h"
 #include "pathfind.h"
 #include "pickups.h"
+#include "../Animation/CutsceneMgr.h"
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/World.h"
 #include "../Peds/CivilianPed.h"
 #include "../Vehicles/Automobile.h"
+#include "../Renderer/weather.h"
+#include "gamelogic.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
@@ -63,6 +66,284 @@ void CGangWars::InitAtStartOfGame()
     Provocation = 0.0f;
     NumSpecificZones = 0;
     bIsPlayerOnAMission = false;
+}
+
+void CGangWars::Update()
+{
+    if (CTheScripts::IsPlayerOnAMission() && !bIsPlayerOnAMission && NumSpecificZones == 0)
+    {
+        EndGangWar(true);
+    }
+    // an if, where Android assigns the call's result: the original tests it and sets the flag with setne
+    if (CTheScripts::IsPlayerOnAMission())
+        bIsPlayerOnAMission = true;
+    else
+        bIsPlayerOnAMission = false;
+
+    if (CCutsceneMgr::IsCutsceneProcessing())
+        return;
+
+    if ((CTimer::m_FrameCounter & 255) == 56)
+        UpdateTerritoryUnderControlPercentage();
+
+    if (!bGangWarsActive)
+        return;
+
+    if (CGameLogic::IsCoopGameGoingOn())
+        return;
+
+    Provocation = MAX(0.0f, Provocation - CTimer::GetTimeStep() * 0.0005f);
+
+    // the offensive war the player starts in an enemy zone: clear the streets, then three attack waves to beat
+    switch (State)
+    {
+    case GW_INACTIVE:
+        if (Provocation > 2.1f)
+        {
+            StartOffensiveGangWar();
+        }
+        break;
+    case GW_CLEARINGSTREETS:
+        if (CTimer::GetTimeInMilliseconds() > TimeStarted + 10000)
+        {
+            if (CreateAttackWave(MAX(0, WarFerocity), 0))
+            {
+                State = GW_WAVE1;
+                TimeStarted = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        break;
+    case GW_WAVE1:
+        if (AttackWaveOvercome())
+        {
+            ReleasePedsInAttackWave(false, false);
+            ReleaseCarsInAttackWave();
+
+            if (MakePlayerGainInfluenceInZone(0.3f))
+            {
+                DoStuffWhenPlayerVictorious();
+            }
+            else
+            {
+                CMessages::AddMessage(TheText.Get("GW_CLR1"), 4500, 1, true);
+                CMessages::AddToPreviousBriefArray(TheText.Get("GW_CLR1"), -1, -1, -1, -1, -1, -1, NULL);
+                State = GW_WAIT_FOR_WAVE2;
+                TimeStarted = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        break;
+    case GW_WAIT_FOR_WAVE2:
+        if (CTimer::GetTimeInMilliseconds() > TimeStarted + 10000)
+        {
+            if (CreateAttackWave(MAX(0, WarFerocity + 1), 1))
+            {
+                State = GW_WAVE2;
+                TimeStarted = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        break;
+    case GW_WAVE2:
+        if (AttackWaveOvercome())
+        {
+            ReleasePedsInAttackWave(false, false);
+            ReleaseCarsInAttackWave();
+
+            if (MakePlayerGainInfluenceInZone(0.3f))
+            {
+                DoStuffWhenPlayerVictorious();
+            }
+            else
+            {
+                CMessages::AddMessage(TheText.Get("GW_CLR2"), 4500, 1, true);
+                CMessages::AddToPreviousBriefArray(TheText.Get("GW_CLR2"), -1, -1, -1, -1, -1, -1, NULL);
+                State = GW_WAIT_FOR_WAVE3;
+                TimeStarted = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        break;
+    case GW_WAIT_FOR_WAVE3:
+        if (CTimer::GetTimeInMilliseconds() > TimeStarted + 10000)
+        {
+            if (CreateAttackWave(MAX(0, WarFerocity + 2), 2))
+            {
+                State = GW_WAVE3;
+                TimeStarted = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        break;
+    case GW_WAVE3:
+        if (AttackWaveOvercome())
+        {
+            MakePlayerGainInfluenceInZone(1.0f);
+            DoStuffWhenPlayerVictorious();
+        }
+        break;
+    }
+
+    if (State != GW_INACTIVE)
+    {
+        bool bPlayerInArea = FindPlayerCoors(-1).x >= pZoneToFightOver->x1 - 50.0f &&
+                             FindPlayerCoors(-1).x <= pZoneToFightOver->x2 + 50.0f &&
+                             FindPlayerCoors(-1).y >= pZoneToFightOver->y1 - 50.0f &&
+                             FindPlayerCoors(-1).y <= pZoneToFightOver->y2 + 50.0f;
+
+        if (CGame::currArea != 0)
+            bPlayerInArea = true;
+
+        if (bPlayerInArea)
+        {
+            LastTimeInArea = CTimer::GetTimeInMilliseconds();
+        }
+        else
+        {
+            UInt32 TimeOutside = CTimer::GetTimeInMilliseconds() - LastTimeInArea;
+            UInt32 PreviousTimeOutside = CTimer::GetPreviousTimeInMilliseconds() - LastTimeInArea;
+
+            if (TimeOutside > 30000)
+            {
+                State = GW_INACTIVE;
+                Provocation = 0.0f;
+                ReleasePedsInAttackWave(true, false);
+                ReleaseCarsInAttackWave();
+                CTheZones::FillZonesWithGangColours(false);
+                CMessages::AddMessage(TheText.Get("GW_FLEE"), 4500, 1, true);
+                // GW_WARN here, where Android adds GW_FLEE to the briefs
+                CMessages::AddToPreviousBriefArray(TheText.Get("GW_WARN"), -1, -1, -1, -1, -1, -1, NULL);
+            }
+            else if (TimeOutside > 10000 && PreviousTimeOutside <= 10000)
+            {
+                CMessages::AddMessage(TheText.Get("GW_WARN"), 4500, 1, true);
+                CMessages::AddToPreviousBriefArray(TheText.Get("GW_WARN"), -1, -1, -1, -1, -1, -1, NULL);
+            }
+        }
+    }
+
+    if (State != GW_INACTIVE || CTheScripts::IsPlayerOnAMission() || FindPlayerCoors(-1).z > 950.0f)
+    {
+        TimeTillNextAttack = MAX(TimeTillNextAttack, 30000.0f);
+    }
+
+    // the defensive war: an enemy gang attacks one of the player's zones, and he has FightTimer to get there and win
+    switch (State2)
+    {
+    case GW2_INACTIVE:
+        if (!CTheScripts::IsPlayerOnAMission() && !bTrainingMission)
+        {
+            if (!FindPlayerVehicle(-1, false) || (FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_HELI &&
+                                                  FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_PLANE))
+            {
+                if (State == GW_INACTIVE)
+                {
+                    if (CWeather::WeatherRegion == WEATHER_REGION_LA)
+                        TimeTillNextAttack -= CTimer::GetTimeElapsedInMilliseconds();
+                    else
+                        TimeTillNextAttack -= CTimer::GetTimeElapsedInMilliseconds() * 0.06f;
+                }
+
+                if (TimeTillNextAttack < 0.0f)
+                {
+                    StartDefensiveGangWar();
+                }
+            }
+        }
+        break;
+    case GW2_WAITINGFORPLAYER:
+    {
+        float PlayerDist = (FindPlayerCoors(-1) - PointOfAttack).Magnitude2D();
+        if (PlayerDist < 70.0f)
+        {
+            if (CreateDefendingGroup(0))  // 0, where Android passes WarFerocity
+            {
+                FightTimer += 30000;
+                State2 = GW2_FIGHT;
+            }
+        }
+        else
+        {
+            FightTimer -= CTimer::GetTimeElapsedInMilliseconds();
+            if (FightTimer < 0)
+            {
+                CMessages::AddMessage(TheText.Get("GW_NOSH"), 4500, 1, true);
+                CMessages::AddToPreviousBriefArray(TheText.Get("GW_NOSH"), -1, -1, -1, -1, -1, -1, NULL);
+                State2 = GW2_INACTIVE;
+                MakeEnemyGainInfluenceInZone(Gang1, 30);
+                CTheZones::FillZonesWithGangColours(false);
+                TimeTillNextAttack = CalculateTimeTillNextAttack();
+                CStats::DecrementStat(68, 30.0f);
+            }
+        }
+        break;
+    }
+    case GW2_FIGHT:
+        if (AttackWaveOvercome())
+        {
+            State2 = GW2_INACTIVE;
+            TimeTillNextAttack = CalculateTimeTillNextAttack();
+            CMessages::AddMessage(TheText.Get("GW_WON"), 4500, 1, true);
+            CMessages::AddToPreviousBriefArray(TheText.Get("GW_WON"), -1, -1, -1, -1, -1, -1, NULL);
+            StrengthenPlayerInfluenceInZone(10);
+            CTheZones::FillZonesWithGangColours(false);
+            ReleasePedsInAttackWave(true, false);
+        }
+        else
+        {
+            FightTimer -= CTimer::GetTimeElapsedInMilliseconds();
+            if (FightTimer < 0)
+            {
+                State2 = GW2_INACTIVE;
+                TimeTillNextAttack = CalculateTimeTillNextAttack();
+                CMessages::AddMessage(TheText.Get("GW_SLOW"), 4500, 1, true);
+                CMessages::AddToPreviousBriefArray(TheText.Get("GW_SLOW"), -1, -1, -1, -1, -1, -1, NULL);
+                MakeEnemyGainInfluenceInZone(Gang1, ReleasePedsInAttackWave(true, false) * 3);
+                CTheZones::FillZonesWithGangColours(false);
+                CStats::DecrementStat(68, 30.0f);
+            }
+        }
+        break;
+    }
+
+    if (RadarBlip)
+    {
+        if (State2 == GW2_INACTIVE || State2 == GW2_FIGHT)
+        {
+            CRadar::ClearBlip(RadarBlip);
+            RadarBlip = 0;
+        }
+        else
+        {
+            Int32 TimeShift = 7;
+
+            if (FightTimer > 120000)
+                TimeShift = 10;
+            else if (FightTimer > 60000)
+                TimeShift = 9;
+            else if (FightTimer > 30000)
+                TimeShift = 8;
+
+            // the time shifted down, where Android tests it against a shifted bit
+            if ((CTimer::GetTimeInMilliseconds() >> TimeShift) & 1)
+                CRadar::ChangeBlipDisplay(RadarBlip, BLIPDISPLAY_NEITHER);
+            else
+                CRadar::ChangeBlipDisplay(RadarBlip, BLIPDISPLAY_BLIPONLY);
+        }
+    }
+
+    if (State2 != GW2_INACTIVE)
+    {
+        float DistToFight = (FindPlayerCoors(-1) - PointOfAttack).Magnitude2D();
+        if (DistToFight < 150.0f)
+        {
+            if (!bPlayerIsCloseby)
+            {
+                CStreaming::StreamZoneModels_Gangs(FindPlayerCoors(-1));
+                bPlayerIsCloseby = true;
+            }
+        }
+        else
+        {
+            bPlayerIsCloseby = false;
+        }
+    }
 }
 
 void CGangWars::AddKillToProvocation(Int32 PedType)
