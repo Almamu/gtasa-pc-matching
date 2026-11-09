@@ -11,6 +11,10 @@
 #include "../Core/localisation.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
+#include "../Core/Camera.h"
+#include "../Core/Pad.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Task/TaskTypes.h"
 #include "../Core/World.h"
 #include "../Core/ModelIndices.h"
 #include "../Collision/ColLine.h"
@@ -23,6 +27,8 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
+
+#define strcasecmp _stricmp
 
 CPickup CPickups::aPickUps[NUMPICKUPS];
 CPickupMessage CPickups::aMessages[NUMPICKUPMESSAGES];
@@ -435,4 +441,87 @@ void CPed::CreateDeadPedMoney()
         CPickups::CreateSomeMoney(PickUpCoors, m_MoneyCarried);
         m_MoneyCarried = 0;
     }
+}
+
+void ModifyStringLabelForControlSetting(char *pTextLabel)
+{
+    Int32 Length = strlen(pTextLabel);
+
+    if (Length > 2 && pTextLabel[Length - 2] == '_')
+    {
+        switch (CPad::GetPad(0)->Mode)
+        {
+        case 0:
+        case 1:
+            pTextLabel[Length - 1] = 'L';
+            break;
+        case 2:
+            pTextLabel[Length - 1] = 'T';
+            break;
+        case 3:
+            pTextLabel[Length - 1] = 'C';
+            break;
+        }
+    }
+}
+
+bool CPickup::IsPickUpCloseEnoughForObjects()
+{
+    return (TheCamera.GetPosition() - GetCoors()).Magnitude2D() < 100.0f;
+}
+
+bool CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType)
+{
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD);
+
+    if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
+    {
+        if (FindPlayerPed(-1)->GetPedIntelligence()->GetTaskJetPack())
+            return false;
+    }
+    return true;
+}
+
+Int32 CPickup::FindTextIndexForString(char *pString)
+{
+    if (pString == NULL)
+        return 0;
+
+    if (!strcasecmp("PROP_3", pString))
+        return 1;
+    if (!strcasecmp("PROP_4", pString))
+        return 2;
+
+    return 0;
+}
+
+bool CPed::PedCanPickUpPickUp()
+{
+    return !CWorld::Players[0].pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER) &&
+           !CWorld::Players[0].pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
+}
+
+bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt8 Type, UInt32 Value,
+                                     bool bPingOutOfPlayer)
+{
+    Int32 MI = ModelForWeapon(WeaponType);
+
+    for (Int32 C = 0; C < NUMPICKUPS; C++)
+    {
+        if (aPickUps[C].Type == Type && aPickUps[C].MI == MI)
+        {
+            if ((aPickUps[C].GetCoors() - Coors).Magnitude() < 5.5f)
+            {
+                aPickUps[C].MonetaryValue += Value;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void CPed::CreateDeadPedPickupCoors(float *pResultX, float *pResultY, float *pResultZ)
+{
+    CPickups::CreatePickupCoorsCloseToCoors(GetPosition().x, GetPosition().y, GetPosition().z, pResultX, pResultY,
+                                            pResultZ);
 }

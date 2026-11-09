@@ -471,6 +471,8 @@ public:
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void CreateDeadPedWeaponPickups();
+    void CreateDeadPedPickupCoors(float *pResultX, float *pResultY, float *pResultZ);
+    bool PedCanPickUpPickUp();
     void DeadPedMakesTyresBloody();
     void MakeTyresMuddySectorList(CPtrList &list);
     void StopPlayingHandSignal();

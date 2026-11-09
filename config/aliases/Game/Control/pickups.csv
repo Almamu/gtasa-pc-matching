@@ -9,6 +9,7 @@ name,label
 ?AddExplosion@CExplosion@@SA_NPAVCEntity@@0W4eExplosionType@@VCVector@@IEME@Z,_ZN10CExplosion12AddExplosionEP7CEntityS1_14eExplosionType7CVectorjhfh
 ?AmmoForWeapon_OnStreet@@3PAGA,unk_8a5f50
 ?CollectedPickUpIndex@CPickups@@2GA,_ZN8CPickups20CollectedPickUpIndexE
+?CreatePickupCoorsCloseToCoors@CPickups@@SAXMMMPAM00@Z,_ZN8CPickups29CreatePickupCoorsCloseToCoorsEfffPfS0_S0_
 ?DisplayHelpMessage@CPickups@@2EA,_ZN8CPickups18DisplayHelpMessageE
 ?FindGroundZFor3DCoord@CWorld@@SAMMMMPA_NPAPAVCEntity@@@Z,_ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity
 ?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
@@ -24,6 +25,7 @@ name,label
 ?Remove@CPickup@@QAEXXZ,_ZN7CPickup6RemoveEv
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?TestLineSphere@CCollision@@SA_NABVCColLine@@ABVCColSphere@@@Z,_ZN10CCollision14TestLineSphereERK8CColLineRK10CColSphere
+?TheCamera@@3VCCamera@@A,TheCamera
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?aPickUps@CPickups@@2PAVCPickup@@A,_ZN8CPickups8aPickUpsE
 ?aPickUpsCollected@CPickups@@2PAHA,_ZN8CPickups17aPickUpsCollectedE
@@ -33,4 +35,7 @@ __real@3cc90fdb,unk_859bbc
 __real@3e000000,unk_858c48
 __real@3f000000,unk_858b8c
 __real@3fc00000,unk_858ce8
+__real@40b00000,unk_859b4c
+__real@42c80000,unk_858628
 __real@447a0000,unk_858c4c
+__stricmp,strcasecmp
