@@ -1,11 +1,16 @@
 name,label
+??_C@_02JDPG@rb?$AA@,mode
+??_C@_0BI@GFOBLPGJ@data?2paths?2roadblox?4dat?$AA@,aDataPathsRoadb
 ?CanBeDeleted@CObject@@QAEEXZ,_ZN7CObject12CanBeDeletedEv
 ?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
 ?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?FindObjectsIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N3333@Z,_ZN6CWorld27FindObjectsIntersectingCubeERK7CVectorS2_PssPP7CEntitybbbbb
+?InOrOut@CRoadBlocks@@2PAEA,_ZN11CRoadBlocks7InOrOutE
+?NumRoadBlocks@CRoadBlocks@@2HA,_ZN11CRoadBlocks13NumRoadBlocksE
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RoadBlockNodes@CRoadBlocks@@2PAVCNodeAddress@@A,_ZN11CRoadBlocks14RoadBlockNodesE
 ?aScriptRoadBlocks@CRoadBlocks@@2PAVCScriptRoadBlock@@A,_ZN11CRoadBlocks17aScriptRoadBlocksE
+?bGenerateDynamicRoadBlocks@CRoadBlocks@@2EA,_ZN11CRoadBlocks26bGenerateDynamicRoadBlocksE
 __local_src_Game_Control_roadblocks__GAME_ACCELERATION_CONST,unk_a43594
 __local_src_Game_Control_roadblocks__GAME_VELOCITY_CONST,unk_a4359c
 __local_src_Game_Control_roadblocks__G_fGravity,unk_a43598
