@@ -1815,8 +1815,6 @@ bool CAutomobile::SetUpWheelColModel(CColModel *pColModel)
     return true;
 }
 
-#ifdef NONMATCHING
-// the original keeps the collision data in a slot and ebx on the first col point, in a frame 4 bytes smaller
 void CAutomobile::DoHoverSuspensionRatios()
 {
     if (GetMatrix().GetUp().z < 0.3f || m_nVehicleFlags.bIsDrowning)
@@ -1849,14 +1847,14 @@ void CAutomobile::DoHoverSuspensionRatios()
             else
                 m_aWheelRatios[i] = (vecLineStartPos.z - fWaterLevel) / (vecLineStartPos.z - vecLineEndPos.z);
 
-            m_aWheelColPoints[i].SetPosition(vecLineStartPos + m_aWheelRatios[i] * (vecLineEndPos - vecLineStartPos));
+            vecLineEndPos = vecLineStartPos + m_aWheelRatios[i] * (vecLineEndPos - vecLineStartPos);
+            vecLineEndPos.z = fWaterLevel;
+            m_aWheelColPoints[i].SetPosition(vecLineEndPos);
             m_aWheelColPoints[i].SetNormal(0.0f, 0.0f, 1.0f);
             m_aWheelColPoints[i].SetSurfaceTypeB(SURFACE_TYPE_WATER_SHALLOW);
-            m_aWheelColPoints[i].GetPosition().z = fWaterLevel;
         }
     }
 }
-#endif
 
 CVector PACKER_COL_PIVOT(0.0f, 0.0f, 2.0f);
 static const float PACKER_COL_ANGLEMULT = -0.0001f;
