@@ -96,7 +96,7 @@ name,label
 ?InitializeUtrax@CUserTracksStuff@@QAEXXZ,InitializeUtrax
 ?LoadAllRequestedModels@CStreaming@@SAX_N@Z,_ZN10CStreaming22LoadAllRequestedModelsEb
 ?LoadRequestedModels@CStreaming@@SAXXZ,_ZN10CStreaming19LoadRequestedModelsEv
-?MIN_HORIZONTAL_ACCEL@@3MA,unk_ba672c
+__local_src_Game_FrontEnd_Frontend__MIN_HORIZONTAL_ACCEL,unk_ba672c
 ?MakeSpaceFor@CStreaming@@SAXH@Z,_ZN10CStreaming12MakeSpaceForEi
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?MousePointerStateHelper@@3VCMousePointerStateHelper@@A,MousePointerStateHelper
@@ -148,7 +148,7 @@ name,label
 _AudioEngine,AudioEngine
 _CSettings__SetCurrentVideoMode,CSettings__SetCurrentVideoMode
 _HudColour,HudColour
-__local_src_Game_FrontEnd_Frontend_?$S1@?BF@??DrawBackground@CMenuManager@@QAEXXZ@4IA,unk_ba8294
+__local_src_Game_FrontEnd_Frontend_?$S13@?BF@??DrawBackground@CMenuManager@@QAEXXZ@4IA,unk_ba8294
 __local_src_Game_FrontEnd_Frontend_?CurrentlyDeleting@?3??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8285
 __local_src_Game_FrontEnd_Frontend_?CurrentlyLoading@?BP@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8284
 __local_src_Game_FrontEnd_Frontend_?CurrentlySaving@?M@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8286

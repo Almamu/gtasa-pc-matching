@@ -91,7 +91,7 @@ name,label
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?ms_nGameClockSeconds@CClock@@2GA,_ZN6CClock20ms_nGameClockSecondsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
-__local_src_Game_Renderer_weather_?$S6@?4??UpdateInTunnelness@CWeather@@SAXXZ@4IA,unk_c8143c
+__local_src_Game_Renderer_weather_?$S18@?4??UpdateInTunnelness@CWeather@@SAXXZ@4IA,unk_c8143c
 __local_src_Game_Renderer_weather_?DyingDown@?KA@??Update@CWeather@@SAXXZ@4PAMA,unk_8d5ff8
 __local_src_Game_Renderer_weather_?TunnelEnd1@?4??UpdateInTunnelness@CWeather@@SAXXZ@4VCVector@@A,unk_c81430
 __local_src_Game_Renderer_weather_?TunnelEnd2@?4??UpdateInTunnelness@CWeather@@SAXXZ@4VCVector@@A,unk_c81424

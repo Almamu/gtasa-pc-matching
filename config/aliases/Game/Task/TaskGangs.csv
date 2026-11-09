@@ -256,7 +256,7 @@ name,label
 ?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B,unk_c196e8
-__local_src_Game_Task_TaskGangs_?$S1@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4IA,unk_c18d08
+__local_src_Game_Task_TaskGangs_?$S13@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4IA,unk_c18d08
 __local_src_Game_Task_TaskGangs_?BLEND_UP_AMOUNT@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,unk_86f9c4
 __local_src_Game_Task_TaskGangs_?IDLE_DIST@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,unk_86f9d0
 __local_src_Game_Task_TaskGangs_?IDLE_DIST_SQ@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,unk_c18d04

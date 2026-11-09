@@ -78,7 +78,7 @@ name,label
 ?ms_vecCameraPosition@CRenderer@@2VCVector@@A,_ZN9CRenderer20ms_vecCameraPositionE
 _RwMatrixRotate,_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType
 _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
-__local_src_Game_Core_Renderer_?$S3@?1??ScanWorld@CRenderer@@KAXXZ@4IA,unk_b76894
+__local_src_Game_Core_Renderer_?$S15@?1??ScanWorld@CRenderer@@KAXXZ@4IA,unk_b76894
 __local_src_Game_Core_Renderer_?oldCameraPosn@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,unk_b76888
 __local_src_Game_Core_Renderer_?oldCameraView@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,unk_b7687c
 __local_src_Game_Core_Renderer__gStreamingFlags,unk_b745c4

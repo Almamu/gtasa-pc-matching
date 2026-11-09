@@ -256,7 +256,7 @@ _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RpMatFXMaterialSetEffects,_Z25RpMatFXMaterialSetEffectsP10RpMaterial20RpMatFXMaterialFlags
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
-__local_src_Game_Vehicles_Automobile_?$S3@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,unk_c1c268
+__local_src_Game_Vehicles_Automobile_?$S15@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,unk_c1c268
 __local_src_Game_Vehicles_Automobile_?COMBINE_CHASSIS_ROLL_LIMIT@?LG@??PreRender@CAutomobile@@UAEXXZ@4MA,unk_8d31ec
 __local_src_Game_Vehicles_Automobile_?COMBINE_CHASSIS_ROLL_SPEED@?LL@??PreRender@CAutomobile@@UAEXXZ@4MA,unk_8d31e8
 __local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_POS@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,unk_8d31d0

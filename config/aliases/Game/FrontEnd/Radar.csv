@@ -132,8 +132,8 @@ name,label
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?vec2DRadarOrigin@CRadar@@2VCVector2D@@A,_ZN6CRadar16vec2DRadarOriginE
 _HudColour,HudColour
-__local_src_Game_FrontEnd_Radar_?$S13@?1??DrawRadarGangOverlay@CRadar@@SAX_N@Z@4IA,unk_baa36c
-__local_src_Game_FrontEnd_Radar_?$S14@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4IA,unk_baa380
+__local_src_Game_FrontEnd_Radar_?$S25@?1??DrawRadarGangOverlay@CRadar@@SAX_N@Z@4IA,unk_baa36c
+__local_src_Game_FrontEnd_Radar_?$S26@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4IA,unk_baa380
 __local_src_Game_FrontEnd_Radar_?LastFlash@?1??DrawYouAreHereSprite@CRadar@@SAXMM@Z@4IA,unk_baa358
 __local_src_Game_FrontEnd_Radar_?LastFlash@?8??DrawLegend@CRadar@@SAXHHH@Z@4IA,unk_baa354
 __local_src_Game_FrontEnd_Radar_?RunwayLightCounter@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4IA,unk_baa374

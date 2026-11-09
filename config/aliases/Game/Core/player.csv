@@ -53,8 +53,8 @@ name,label
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?num_menus_in_use@CMenuSystem@@0EA,_ZN11CMenuSystem16num_menus_in_useE
 ?unk_8cdf1c@@3HA,unk_8cdf1c
-__local_src_Game_Core_player_?$S3@?3??WorkOutEnergyFromHunger@CPlayerInfo@@QAEXXZ@4IA,unk_b9b8f4
-__local_src_Game_Core_player_?$S4@?BEI@??Process@CPlayerInfo@@QAEXH@Z@4IA,unk_b9b9a0
+__local_src_Game_Core_player_?$S15@?3??WorkOutEnergyFromHunger@CPlayerInfo@@QAEXXZ@4IA,unk_b9b8f4
+__local_src_Game_Core_player_?$S16@?BEI@??Process@CPlayerInfo@@QAEXH@Z@4IA,unk_b9b9a0
 __local_src_Game_Core_player_?OldCoors@?BEI@??Process@CPlayerInfo@@QAEXH@Z@4VCVector@@A,unk_b9b994
 __local_src_Game_Core_player_?bPlayerHasMoved@?BEI@??Process@CPlayerInfo@@QAEXH@Z@4_NA,unk_8cdf21
 __local_src_Game_Core_player_?bPlayerIsNearCarNodes@?BEI@??Process@CPlayerInfo@@QAEXH@Z@4_NA,unk_8cdf20
