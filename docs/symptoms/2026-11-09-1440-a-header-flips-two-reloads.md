@@ -21,3 +21,12 @@ virtuals from them didn't help. One more declaration anywhere did: a dummy class
 `CPedIntelligence::GetTaskPhysResponse` that `ComputeDamageResponse` needed next, which is what the branch keeps. So it's
 the count of declarations, not what they are: when it flips, finish the declarations the rest of the work needs and test
 again before reaching for the function's locals.
+
+`CStats::ConstructStatLine` (55a780) flips the same way: the nine gang-kill counts it sums load in another order (`lea eax,
+[edx + ecx]` against `[ecx + edx]`), whatever order the source writes them in. It, `LoadHandlingData` and
+`ComputePotentialPedCollideResponse` want different counts, and an inline body counts differently from a declaration:
+with #61's additions to `Camera.h` (five script helpers), `PedModelInfo.h` (`GetFlag`), `Physical.h` (`GetTurnMass`) and
+three other headers, extra `CCamera` declarations fixed one at three or four more and broke another, and each merge of
+`main` moved the answer. What suited all three was declaring the helpers in the headers, defining them `inline` in the
+one file that emits their copies (script12.cpp), and leaving `GetTurnMass` out. So when these flip, try moving the
+bodies you added out of the header, or taking one out, before adding declarations.
