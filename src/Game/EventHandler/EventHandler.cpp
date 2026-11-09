@@ -3402,6 +3402,164 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent *pEvent, CTask *pTas
     }
 }
 
+void CEventHandler::ComputePersonalityResponseToDamage(CEventDamage *pEventDamage, CEntity *pInflictor)
+{
+    const int iTaskType = pEventDamage->GetResponseTaskType();
+    switch (iTaskType)
+    {
+    case CTaskTypes::TASK_NONE:
+    case CTaskTypes::TASK_SIMPLE_BE_DAMAGED:
+        m_pTaskEventResponse = NULL;
+        break;
+    case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
+        if (IsKillTaskAppropriate(m_pPed, (CPed *)pInflictor, *pEventDamage))
+        {
+            m_pTaskEventResponse = new CTaskComplexKillPedOnFoot((CPed *)pInflictor, -1, 0, 0, 0, true);
+        }
+        else if (m_pPed->m_nPedFlags.bWantedByPolice && ((CPed *)pInflictor)->GetPedType() == PEDTYPE_COP)
+        {
+            m_pTaskEventResponse = new CTaskComplexFleeAnyMeans(
+                pInflictor, true, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexFleeAnyMeans::ms_iShootTime,
+                CTaskComplexFleeAnyMeans::ms_iShootRecoverTime, CTaskComplexFleeAnyMeans::ms_fStealCarDist,
+                CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        else if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle &&
+                 m_pPed->m_pMyVehicle->IsDriver(m_pPed))
+        {
+            m_pTaskEventResponse = new CTaskComplexCarDriveMissionFleeScene(m_pPed->m_pMyVehicle);
+        }
+        else
+        {
+            m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
+                pInflictor, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL:
+        if (((CPed *)pInflictor)->IsPlayer())
+        {
+            m_pTaskEventResponse = NULL;
+        }
+        else if (IsKillTaskAppropriate(m_pPed, (CPed *)pInflictor, *pEventDamage))
+        {
+            m_pTaskEventResponse = new CTaskComplexKillCriminal((CPed *)pInflictor, false);
+        }
+        else
+        {
+            m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
+                pInflictor, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
+        if (m_pPed->m_nPedFlags.bWantedByPolice && ((CPed *)pInflictor)->GetPedType() == PEDTYPE_COP)
+        {
+            m_pTaskEventResponse = new CTaskComplexFleeAnyMeans(
+                pInflictor, true, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexFleeAnyMeans::ms_iShootTime,
+                CTaskComplexFleeAnyMeans::ms_iShootRecoverTime, CTaskComplexFleeAnyMeans::ms_fStealCarDist,
+                CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        else
+        {
+            m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
+                pInflictor, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        m_pPed->Say(178 /* CONTEXT_GLOBAL_RUN_FROM_FIGHT */, 0, 1.0f, false, false, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_FLEE_ENTITY:
+        if (m_pPed->m_nPedFlags.bWantedByPolice)
+        {
+            m_pTaskEventResponse = new CTaskComplexFleeAnyMeans(
+                pInflictor, true, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexFleeAnyMeans::ms_iShootTime,
+                CTaskComplexFleeAnyMeans::ms_iShootRecoverTime, CTaskComplexFleeAnyMeans::ms_fStealCarDist,
+                CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        else
+        {
+            m_pTaskEventResponse = new CTaskComplexFleeEntity(
+                pInflictor, false, CTaskComplexFleeEntity::ms_fSafeDistance, CTaskComplexFleeEntity::ms_iFleeTime,
+                CTaskComplexFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        m_pPed->Say(178 /* CONTEXT_GLOBAL_RUN_FROM_FIGHT */, 0, 1.0f, false, false, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_DIVE_FROM_ATTACHED_ENTITY_AND_GET_UP:
+        m_pTaskEventResponse = new CTaskComplexDiveFromAttachedEntityAndGetUp(0);
+        break;
+    case CTaskTypes::TASK_SIMPLE_DUCK:
+        if (m_pPed->GetPedIntelligence()->GetTaskDuck(true) == NULL)
+        {
+            m_pTaskEventResponse =
+                new CTaskSimpleDuck(DUCK_STANDALONE, CGeneral::GetRandomNumberInRange(2000, 5000), -1);
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR:
+        m_pTaskEventResponse = new CTaskComplexUseClosestFreeScriptedAttractor(false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR_RUN:
+        m_pTaskEventResponse = new CTaskComplexUseClosestFreeScriptedAttractorRun();
+        break;
+    case CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR_SPRINT:
+        m_pTaskEventResponse = new CTaskComplexUseClosestFreeScriptedAttractorSprint();
+        break;
+    case CTaskTypes::TASK_COMPLEX_FLEE_ANY_MEANS:
+        m_pTaskEventResponse = new CTaskComplexFleeAnyMeans(
+            pInflictor, true, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime,
+            CTaskComplexFleeAnyMeans::ms_iShootTime, CTaskComplexFleeAnyMeans::ms_iShootRecoverTime,
+            CTaskComplexFleeAnyMeans::ms_fStealCarDist, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+            CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        m_pPed->Say(178 /* CONTEXT_GLOBAL_RUN_FROM_FIGHT */, 0, 1.0f, false, false, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_FLEE_SCENE:
+        if (m_pPed->m_pMyVehicle && m_pPed->m_pMyVehicle->IsDriver(m_pPed))
+        {
+            m_pTaskEventResponse = new CTaskComplexCarDriveMissionFleeScene(m_pPed->m_pMyVehicle);
+        }
+        else if (m_pPed->m_nPedFlags.bWantedByPolice && ((CPed *)pInflictor)->GetPedType() == PEDTYPE_COP)
+        {
+            m_pTaskEventResponse = new CTaskComplexFleeAnyMeans(
+                pInflictor, true, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexFleeAnyMeans::ms_iShootTime,
+                CTaskComplexFleeAnyMeans::ms_iShootRecoverTime, CTaskComplexFleeAnyMeans::ms_fStealCarDist,
+                CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        else
+        {
+            m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
+                pInflictor, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_KILL_PED:
+        if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle)
+        {
+            m_pTaskEventResponse = new CTaskComplexCarDriveMissionKillPed(m_pPed->m_pMyVehicle, pInflictor);
+        }
+        else
+        {
+            m_pTaskEventResponse = new CTaskComplexKillPedOnFoot((CPed *)pInflictor, -1, 0, 0, 0, true);
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_STEALTH:
+        m_pTaskEventResponse = new CTaskComplexKillPedOnFootStealth((CPed *)pInflictor);
+        break;
+    case CTaskTypes::TASK_SIMPLE_DUCK_FOREVER:
+        m_pTaskEventResponse = new CTaskSimpleDuck(DUCK_STANDALONE, 0xe0ff, -1);
+        break;
+    }
+}
+
 void CEventHandler::ComputeGunAimedAtResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     CEventGunAimedAt *pEventGunAimedAt = (CEventGunAimedAt *)pEvent;
