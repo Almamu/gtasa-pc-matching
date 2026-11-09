@@ -28,6 +28,7 @@ _ZN5CGame27InitialiseEssentialsAfterRWEv,__placed_f5ba160,0
 _ZN5CGame5Init1EPKc,__placed_f5bf840,0
 _ZN5CGame5Init2EPKc,__placed_f5ba1a0,0
 _ZN5CGame5Init3EPKc,__placed_f5ba400,0
+_ZN7CCamera4InitEv,__placed_f5bc520,0
 _ZN9CPedStats10InitialiseEv,__placed_f5bf9d0,0
 _ZN9CPedStats12LoadPedStatsEv,__placed_f5bb890,0
 _ZN9CPopCycle10InitialiseEv,__placed_f5bc090,0
@@ -82,6 +83,11 @@ loc_5bc42a,__placed_f5bc090,922
 loc_5bc439,__placed_f5bc090,937
 loc_5bc448,__placed_f5bc090,952
 loc_5bc457,__placed_f5bc090,967
+loc_5bc74c,__placed_f5bc520,556
+loc_5bc759,__placed_f5bc520,569
+loc_5bc765,__placed_f5bc520,581
+loc_5bc7be,__placed_f5bc520,670
+loc_5bc7cd,__placed_f5bc520,685
 loc_5bc950,__placed_f5bc910,64
 loc_5bc9aa,__placed_f5bc910,154
 loc_5bc9da,__placed_f5bc910,202

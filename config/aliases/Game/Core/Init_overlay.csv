@@ -123,6 +123,7 @@ name,label
 ?AllocateData@CColModel@@QAEXHHHHH_N@Z,_ZN9CColModel12AllocateDataEiiiiib
 ?Clear@CConversations@@SAXXZ,_ZN14CConversations5ClearEv
 ?Clear@CPad@@QAEX_N0@Z,_ZN4CPad5ClearEbb
+?FadeValue@CDraw@@2EA,unk_c3efab
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
@@ -199,6 +200,7 @@ name,label
 ?ReInitialise@CHud@@SAXXZ,_ZN4CHud12ReInitialiseEv
 ?ReadAnimAssociationDefinitions@CAnimManager@@SAXXZ,_ZN12CAnimManager30ReadAnimAssociationDefinitionsEv
 ?ReadIniFile@CStreaming@@SAXXZ,_ZN10CStreaming11ReadIniFileEv
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?RsRwInitialize@@YAHPAX@Z,_Z14RsRwInitializePv
 ?RsTimer@@YAIXZ,_Z7RsTimerv
@@ -222,6 +224,7 @@ name,label
 ?d3dRestored@CMirrors@@2_NA,_ZN8CMirrors11d3dRestoredE
 ?desiredNumVehiclesLoaded@CStreaming@@2HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
 ?dummy_730AC0@@YAXH@Z,dummy_730AC0
+?gPlayerPedVisible@@3_NA,unk_8cc380
 ?g_boneNodeMan@@3VBoneNodeManager_c@@A,g_boneNodeMan
 ?g_breakMan@@3VBreakManager_c@@A,g_breakMan
 ?g_fx@@3VFx_c@@A,g_fx
@@ -241,6 +244,9 @@ name,label
 ?m_colourLeftUOffset@CPostEffects@@2HA,_ZN12CPostEffects19m_colourLeftUOffsetE
 ?m_colourRightUOffset@CPostEffects@@2HA,_ZN12CPostEffects20m_colourRightUOffsetE
 ?m_colourTopVOffset@CPostEffects@@2HA,_ZN12CPostEffects18m_colourTopVOffsetE
+?m_f3rdPersonCHairMultX@CCamera@@2MA,unk_b6ec14
+?m_f3rdPersonCHairMultY@CCamera@@2MA,unk_b6ec10
+?m_fMouseAccelVertical@CCamera@@2MA,_ZN7CCamera21m_fMouseAccelVerticalE
 ?m_nCurrentTimeIndex@CPopCycle@@2HA,unk_c0bc74
 ?m_nCurrentTimeOfWeek@CPopCycle@@2HA,unk_c0bc70
 ?m_nCurrentZoneType@CPopCycle@@2HA,_ZN9CPopCycle18m_nCurrentZoneTypeE
@@ -363,6 +369,7 @@ __local_src_Game_Core_Init_overlay__MIN_HORIZONTAL_ACCEL,unk_bd0118
 __local_src_Game_Core_Init_overlay__WeaponFilenames,unk_8d128c
 __local_src_Game_Core_Init_overlay__savedD3DDeviceRestoreCallback,_savedD3DDeviceRestoreCallback
 __local_src_Game_Core_Init_overlay__unk_86a468,unk_86a468
+__local_src_Game_Core_Init_overlay__unk_86a46c,unk_86a46c
 __local_src_Game_Core_Init_overlay__unk_86ab80,unk_86ab80
 __local_src_Game_Core_Init_overlay__unk_86ab84,unk_86ab84
 __local_src_Game_Core_Init_overlay__unk_bd0130,unk_bd0130

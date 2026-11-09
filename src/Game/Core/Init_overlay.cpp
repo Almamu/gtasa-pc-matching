@@ -126,6 +126,8 @@
 // the first (1.85f, m_fMinRealGroundDist) and works m_fTargetCloseInDist out from it. Two more distances measured from it
 // are worked out at startup (850440, 850460) and never read. The names are unknown, so they keep their addresses.
 static const float unk_86a468 = 1.85f;
+// CCamera::Init's m_fTargetCloseInDist is this less unk_86a468 (0.23378f, Android's literal)
+static const float unk_86a46c = 2.08378f;
 static const float unk_86ab80 = 3.35f;
 static const float unk_86ab84 = 5.85f;
 static const float unk_bd0130 = unk_86ab80 - unk_86a468;
@@ -151,6 +153,8 @@ extern int32 ifpFilesAllocated;
 extern int32 animationStyleCount;
 // defined in WeaponInfo.cpp
 extern CWeaponInfo aWeaponInfo[80];
+// defined in Camera.cpp
+extern bool gPlayerPedVisible;
 // defined in Game.cpp
 extern "C" int32 gameTxdSlot;
 // defined in pathfind.cpp
@@ -2202,4 +2206,190 @@ void CTempColModels::Initialise()
     ms_colModelWeapon.SetBoundRadius(0.25f);
     ms_colModelWeapon.SetBoundBoxMin(CVector(-0.25f, -0.25f, -0.25f));
     ms_colModelWeapon.SetBoundBoxMax(CVector(0.25f, 0.25f, 0.25f));
+}
+
+void CCamera::Init()
+{
+    memset((uint8 *)this + sizeof(CPlaceable), 0, sizeof(CCamera) - sizeof(CPlaceable));
+    m_pRwCamera = NULL;
+
+    TheCamera.InitialiseScriptableComponents();
+
+    m_bPlayerWasOnBike = false;
+    m_1rstPersonRunCloseToAWall = false;
+    m_fPositionAlongSpline = 0.0f;
+    m_bCameraJustRestored = false;
+    Cams[0].Init();
+    Cams[1].Init();
+    Cams[2].Init();
+    Cams[0].Mode = CCam::MODE_FOLLOWPED;
+    Cams[1].Mode = CCam::MODE_FOLLOWPED;
+    m_bEnable1rstPersonCamCntrlsScript = false;
+    m_bAllow1rstPersonWeaponsCamera = false;
+    m_bCooperativeCamMode = false;
+    m_bAllowShootingWith2PlayersInCar = true;
+
+    m_bVehicleSuspenHigh = false;
+
+    Cams[0].m_fMinRealGroundDist = unk_86a468;
+    Cams[0].m_fTargetCloseInDist = unk_86a46c - unk_86a468;
+    Cams[0].m_fTargetZoomGroundOne = -0.55f;
+    Cams[0].m_fTargetZoomGroundTwo = 1.5f;
+    Cams[0].m_fTargetZoomGroundThree = 3.6f;
+    Cams[0].m_fTargetZoomOneZExtra = 0.06f;
+    Cams[0].m_fTargetZoomTwoZExtra = -0.1f;
+    Cams[0].m_fTargetZoomTwoInteriorZExtra = 0.0f;
+    Cams[0].m_fTargetZoomThreeZExtra = -0.07f;
+    Cams[0].m_fTargetZoomZCloseIn = 0.90040702f;
+
+    m_bMoveCamToAvoidGeom = false;
+    ClearPlayerWeaponMode();
+    m_bInATunnelAndABigVehicle = false;
+
+    Cams[0].CamTargetEntity = NULL;
+    Cams[1].CamTargetEntity = NULL;
+    Cams[2].CamTargetEntity = NULL;
+    Cams[0].m_fCamBufferedHeight = 0.0f;
+    Cams[0].m_fCamBufferedHeightSpeed = 0.0f;
+    Cams[1].m_fCamBufferedHeight = 0.0f;
+    Cams[1].m_fCamBufferedHeightSpeed = 0.0f;
+    Cams[0].m_bCamLookingAtVector = false;
+    Cams[1].m_bCamLookingAtVector = false;
+    Cams[2].m_bCamLookingAtVector = false;
+    Cams[0].SetPlayerVelocityFor1stPerson(0.0f);
+    Cams[1].SetPlayerVelocityFor1stPerson(0.0f);
+    Cams[2].SetPlayerVelocityFor1stPerson(0.0f);
+
+    m_bHeadBob = false;
+    m_fFractionInterToStopMoving = 0.25f;
+    m_fFractionInterToStopCatchUp = 0.75f;
+    m_fGaitSwayBuffer = 0.85f;
+
+    m_bScriptParametersSetForInterPol = false;
+
+    m_uiCamShakeStart = 0;
+    m_fCamShakeForce = 0.0f;
+    m_iModeObbeCamIsInForCar = NOT_IN_OBBE_MODE_YET;
+    m_bIgnoreFadingStuffForMusic = false;
+    m_bWaitForInterpolToFinish = false;
+    pToGarageWeAreIn = NULL;
+    pToGarageWeAreInForHackAvoidFirstPerson = NULL;
+    m_bPlayerIsInGarage = false;
+    m_bJustCameOutOfGarage = false;
+    m_fNearClipScript = 0.9f;
+    m_bUseNearClipScript = false;
+
+    m_vecDoingSpecialInterPolation = false;
+    m_bAboveGroundTrainNodesLoaded = false;
+    m_bBelowGroundTrainNodesLoaded = false;
+
+    m_ModeForTwoPlayersSeparateCars = CCam::MODE_TWOPLAYER_SEPARATE_CARS;
+    m_ModeForTwoPlayersSameCarShootingAllowed = CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING;
+    m_ModeForTwoPlayersSameCarShootingNotAllowed = CCam::MODE_BEHINDCAR;
+    m_ModeForTwoPlayersNotBothInCar = CCam::MODE_TWOPLAYER;
+
+    m_WideScreenOn = false;
+    m_fFOV_Wide_Screen = 0.0f;
+    m_bRestoreByJumpCut = false;
+    m_nCarZoom = ZOOM_TWO;
+    m_nPedZoom = ZOOM_TWO;
+    m_fCarZoomBase = m_fCarZoomTotal = m_fCarZoomSmoothed = 0.0f;
+    m_fPedZoomBase = m_fPedZoomTotal = m_fPedZoomSmoothed = 0.0f;
+    pTargetEntity = NULL;
+    if (!FindPlayerVehicle(-1, false))
+    {
+        pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    }
+    else
+    {
+        pTargetEntity = FindPlayerVehicle(-1, false);
+    }
+
+    if (pTargetEntity)
+    {
+        pTargetEntity->RegisterReference(&pTargetEntity);
+    }
+
+    m_bInitialNodeFound = false;
+    m_ScreenReductionPercentage = 0.0f;
+    m_ScreenReductionSpeed = 0.0f;
+    m_WideScreenOn = false;
+    m_bWantsToSwitchWidescreenOff = false;
+    WorldViewerBeingUsed = false;
+    PlayerExhaustion = 1.0f;
+
+    m_PedOrientForBehindOrInFront = 0.0f;
+
+    if (FrontEndMenuManager.m_WantsToRestartGame == FALSE)
+    {
+        m_bFading = false;
+        CDraw::FadeValue = 0;
+        m_fFloatingFade = 0.0f;
+        m_bMusicFading = false;
+        m_fTimeToFadeMusic = 0.0f;
+        m_fFloatingFadeMusic = 0.0f;
+        m_fMouseAccelVertical = 0.0015f;
+    }
+
+    if (FrontEndMenuManager.m_WantsToRestartGame == TRUE)
+    {
+        m_fTimeToFadeMusic = 0.0f;
+    }
+
+    m_bStartingSpline = false;
+    m_iTypeOfSwitch = TRANS_INTERPOLATION;
+    m_bUseScriptZoomValuePed = false;
+    m_bUseScriptZoomValueCar = false;
+    m_fPedZoomValueScript = 0.0f;
+    m_fCarZoomValueScript = 0.0f;
+
+    m_bUseSpecialFovTrain = false;
+    m_fFovForTrain = 70.0f;
+
+    m_iModeToGoTo = CCam::MODE_FOLLOWPED;
+    m_bJust_Switched = false;
+    m_bUseTransitionBeta = false;
+
+    m_cameraMatrix.SetScale(1.0f);
+    m_bTargetJustBeenOnTrain = false;
+    m_bInitialNoNodeStaticsSet = false;
+    m_uiLongestTimeInMill = 5000;
+    m_uiTimeLastChange = 0;
+
+    m_bIdleOn = false;
+    m_uiTimeWeLeftIdle_StillNoInput = 0;
+    m_uiTimeWeEnteredIdle = 0;
+
+    LODDistMultiplier = 1.0f;
+    SetCamDirectlyBehind(false);
+
+    m_motionBlur = 0;
+    m_bGarageFixedCamPositionSet = false;
+    SetMotionBlur(255, 255, 255, 0, 0);
+
+    m_bCullZoneChecksOn = false;
+    m_bFailedCullZoneTestPreviously = false;
+    m_iCheckCullZoneThisNumFrames = 6;
+    m_iZoneCullFrameNumWereAt = 0;
+
+    m_CameraAverageSpeed = 0.0f;
+    m_CameraSpeedSoFar = 0.0f;
+
+    m_PreviousCameraPosition = CVector(0.0f, 0.0f, 0.0f);
+    m_iWorkOutSpeedThisNumFrames = 4;
+    m_iNumFramesSoFar = 0;
+    m_bJustInitalised = true;
+    m_uiTransitionState = 0;
+    m_uiTimeTransitionStart = 0;
+    m_bLookingAtPlayer = true;
+    m_bLookingAtVector = false;
+
+    m_f3rdPersonCHairMultX = 0.53f;
+    m_f3rdPersonCHairMultY = 0.4f;
+
+    m_fAvoidTheGeometryProbsTimer = 0.0f;
+    m_nAvoidTheGeometryProbsDirn = 0;
+
+    gPlayerPedVisible = true;
+    m_bResetOldMatrix = true;
 }
