@@ -19,7 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5950d0,src/Game/Interiors/InteriorGroup.cpp,?ReferenceAnims@InteriorGroup_c@@AAEXXZ,matching,144,90,,,,
 595160,src/Game/Interiors/InteriorGroup.cpp,?DereferenceAnims@InteriorGroup_c@@AAEXXZ,matching,160,90,,,,
 595200,src/Game/Interiors/InteriorGroup.cpp,?CalcIsVisible@InteriorGroup_c@@AAEXXZ,matching,80,90,,,,
-595250,src/Game/Interiors/InteriorGroup.cpp,?ContainsInteriorType@InteriorGroup_c@@AAEEH@Z,nonmatching,64,90,,,,
+595250,src/Game/Interiors/InteriorGroup.cpp,?ContainsInteriorType@InteriorGroup_c@@AAEEH@Z,equivalent,64,90,,,,
 595290,src/Game/Interiors/InteriorGroup.cpp,?Exit@InteriorGroup_c@@QAEXXZ,matching,144,90,,,,
 595320,src/Game/Interiors/InteriorGroup.cpp,?Setup@InteriorGroup_c@@AAEXXZ,matching,96,90,,,,
 595380,src/Game/Interiors/InteriorGroup.cpp,?ArePathsLoaded@InteriorGroup_c@@AAEEXZ,matching,528,90,,,,

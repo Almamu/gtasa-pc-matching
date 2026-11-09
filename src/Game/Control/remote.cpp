@@ -106,8 +106,7 @@ void CRemote::TakeRemoteControlOfCar(CVehicle *pVehicle)
     TheCamera.SetZoomValueCamStringScript(SCRIPT_ZOOM_TWO);
 }
 
-#ifdef NONMATCHING
-// One byte differs, in the inlined CPool::GetIndex: the original reads the flags as [edx + ecx] (index first), and this
+// Equivalent: one byte differs, in the inlined CPool::GetIndex: the original reads the flags as [edx + ecx] (index first), and this
 // gives [ecx + edx]. The out-of-line copy of CPool<CVehicle, CHeli>::GetIndex (424160) differs the same way, while
 // CPools::GetVehicleRef matches. Tried in Pool.h without change: the operands of the `+` swapped, `|`, `index * 256`,
 // an unsigned index, a local for the flag, a local for m_aFlags, GetJustIndex, index[m_aFlags], dividing the byte
@@ -130,4 +129,3 @@ void CRemote::TakeRemoteControlledCarFromPlayer(bool bCreateExplosion)
     CWorld::Players[CWorld::PlayerInFocus].bCreateRemoteVehicleExplosion = bCreateExplosion;
     CWorld::Players[CWorld::PlayerInFocus].bFadeAfterRemoteVehicleExplosion = true;
 }
-#endif

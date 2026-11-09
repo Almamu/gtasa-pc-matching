@@ -1012,8 +1012,7 @@ void InteriorGroup_c::CalcIsVisible()
     }
 }
 
-#ifdef NONMATCHING
-// Right but for the padding before the loop: the original has six single nops, where cl gives a 6-byte lea ebx, [ebx]. It's the
+// Equivalent: right but for the padding before the loop: the original has six single nops, where cl gives a 6-byte lea ebx, [ebx]. It's the
 // only such padding in this file, and __asm _emit in front of the loop costs the function its register allocation.
 bool8 InteriorGroup_c::ContainsInteriorType(int32 interiorType)
 {
@@ -1028,4 +1027,3 @@ bool8 InteriorGroup_c::ContainsInteriorType(int32 interiorType)
 
     return false;
 }
-#endif

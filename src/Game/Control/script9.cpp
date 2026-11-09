@@ -502,8 +502,7 @@ template void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>:
 template void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetEntitySeekPosCalculator(
     const CEntitySeekPosCalculatorRadiusAngleOffset &);
 
-#ifdef NONMATCHING
-// the original pads the loop with the 3-byte lea esp, [esp] (8d 24 24) where cl writes the 4-byte form (8d 64 24 00),
+// Equivalent: the original pads the loop with the 3-byte lea esp, [esp] (8d 24 24) where cl writes the 4-byte form (8d 64 24 00),
 // one of the copy protection's rewrites, so every later byte is one off. The rest is the same
 int32 CTheScripts::AddScriptEffectSystem(FxSystem_c *pNewFXSystem)
 {
@@ -520,7 +519,6 @@ int32 CTheScripts::AddScriptEffectSystem(FxSystem_c *pNewFXSystem)
 
     return GetNewUniqueScriptThingIndex(Index, SCRIPT_THING_EFFECT_SYSTEM);
 }
-#endif
 
 void CTheScripts::RemoveScriptEffectSystem(int32 ScriptEffectSystemIndex)
 {
@@ -535,8 +533,7 @@ void CTheScripts::RemoveScriptEffectSystem(int32 ScriptEffectSystemIndex)
     }
 }
 
-#ifdef NONMATCHING
-// the original encodes cmp al, bl as 38 d8 where cl writes 3a c3, one of the copy protection's rewrites. The rest
+// Equivalent: the original encodes cmp al, bl as 38 d8 where cl writes 3a c3, one of the copy protection's rewrites. The rest
 // is the same
 int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity *pSourceEntity,
                                         float NewPointAtX, float NewPointAtY, float NewPointAtZ, float NewRadius,
@@ -603,7 +600,6 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
 
     return GetNewUniqueScriptThingIndex(Index, SCRIPT_THING_SEARCHLIGHT);
 }
-#endif
 
 void CTheScripts::RemoveScriptSearchLight(int32 ScriptSearchLightIndex)
 {
@@ -691,9 +687,9 @@ Bool8 CTheScripts::IsPointWithinSearchLight(CVector &Position, Int32 ActualSearc
     return ReturnValue;
 }
 
-#ifdef NONMATCHING
-// the original loads x, y and z of the position before storing them, and encodes [esp] without a displacement
-// byte; cl stores y before loading z, and writes [esp + 0]. The rest is the same
+// Equivalent: the original encodes [esp] without a displacement byte where cl writes [esp + 0], in a function the crack
+// moved. try-func.py --equivalent compares it instruction by instruction and finds the rest the same, so this draft's old
+// note that cl stored y before loading z no longer holds
 Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck)
 {
     int32 ActualIndex;
@@ -712,7 +708,6 @@ Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEnti
 
     return FALSE;
 }
-#endif
 
 #ifdef NONMATCHING
 // the original loads x, y and z of the position before storing any (into the variable whose address goes to

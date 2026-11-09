@@ -8,7 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 591680,src/Game/Interiors/Interior.cpp,?CheckTilesEmpty@Interior_c@@AAEEHHHHE@Z,matching,128,90,,,,
 591700,src/Game/Interiors/Interior.cpp,?SetTilesStatus@Interior_c@@AAEXHHHHHE@Z,matching,192,90,,,,
 5917c0,src/Game/Interiors/Interior.cpp,?SetCornerTiles@Interior_c@@AAEXHHHE@Z,matching,288,90,,,,
-5918e0,src/Game/Interiors/Interior.cpp,?GetTileStatus@Interior_c@@AAEHHH@Z,nonmatching,64,90,,,,
+5918e0,src/Game/Interiors/Interior.cpp,?GetTileStatus@Interior_c@@AAEHHH@Z,equivalent,64,90,,,,
 591920,src/Game/Interiors/Interior.cpp,?GetNumEmptyTiles@Interior_c@@AAEHHHHH@Z,matching,320,90,,,,
 591a60,src/Game/Interiors/Interior.cpp,?FindFirstEmptyTile@Interior_c@@AAEHHHH@Z,matching,192,90,,,,
 591b20,src/Game/Interiors/Interior.cpp,?GetRandomTile@Interior_c@@AAEXHPAH0@Z,matching,176,90,,,,
@@ -19,7 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 591f90,src/Game/Interiors/Interior.cpp,?AddPickups@Interior_c@@AAEXXZ,matching,576,90,,,,
 5921d0,src/Game/Interiors/Interior.cpp,??0Interior_c@@QAE@XZ,matching,96,90,83cf60,32,cc,83cf60
 592230,src/Game/Interiors/Interior.cpp,?Exit@Interior_c@@QAEXXZ,matching,144,90,,,,
-5922c0,src/Game/Interiors/Interior.cpp,?FindBoundingBox@Interior_c@@QAEXHHPAH0000@Z,nonmatching,480,90,,,,
+5922c0,src/Game/Interiors/Interior.cpp,?FindBoundingBox@Interior_c@@QAEXHHPAH0000@Z,equivalent,480,90,,,,
 5924a0,src/Game/Interiors/Interior.cpp,?CalcExitPts@Interior_c@@AAEXXZ,nonmatching,1360,90,,,,
 5929f0,src/Game/Interiors/Interior.cpp,?IsVisible@Interior_c@@AAEEXZ,matching,176,90,,,,
 592aa0,src/Game/Interiors/Interior.cpp,?PlaceFurniture@Interior_c@@AAEPAVCEntity@@PAVFurniture_c@@HHMHHPAH1E@Z,nonmatching,1664,90,83cf80,144,cc,83cf80

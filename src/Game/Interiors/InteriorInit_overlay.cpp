@@ -153,270 +153,219 @@ int32 FurnitureManager_c::GetGroupId(char *groupString)
     return -1;
 }
 
-#ifdef NONMATCHING
-// PC's tests every subgroup, in their order. The original shares each return value's block with the last test that
-// returns it (the earlier tests jump forward to it); this compiles one block per test, and neither else-if chains nor
-// a result variable gave the shared blocks.
+// PC's tests every subgroup, in their order. An else-if chain that ends in an else gives the original's blocks: each
+// return value's block goes with the last test that returns it, and the earlier tests jump forward to it
 int32 FurnitureManager_c::GetSubGroupId(char *subGroupString)
 {
     if (strcmp(subGroupString, "SHOP_UNIT1_L") == 0)
     {
         return SHOP_UNIT1_L;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT1_R") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT1_R") == 0)
     {
         return SHOP_UNIT1_R;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT1_M") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT1_M") == 0)
     {
         return SHOP_UNIT1_M;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT2_L") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT2_L") == 0)
     {
         return SHOP_UNIT2_L;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT2_R") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT2_R") == 0)
     {
         return SHOP_UNIT2_R;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT2_M") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT2_M") == 0)
     {
         return SHOP_UNIT2_M;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT3_L") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT3_L") == 0)
     {
         return SHOP_UNIT3_L;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT3_R") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT3_R") == 0)
     {
         return SHOP_UNIT3_R;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT3_M") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT3_M") == 0)
     {
         return SHOP_UNIT3_M;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT4_L") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT4_L") == 0)
     {
         return SHOP_UNIT4_L;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT4_R") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT4_R") == 0)
     {
         return SHOP_UNIT4_R;
     }
-
-    if (strcmp(subGroupString, "SHOP_UNIT4_M") == 0)
+    else if (strcmp(subGroupString, "SHOP_UNIT4_M") == 0)
     {
         return SHOP_UNIT4_M;
     }
-
-    if (strcmp(subGroupString, "SHOP_CHECKOUTS") == 0)
+    else if (strcmp(subGroupString, "SHOP_CHECKOUTS") == 0)
     {
         return SHOP_CHECKOUTS;
     }
-
-    if (strcmp(subGroupString, "SHOP_BASKETS") == 0)
+    else if (strcmp(subGroupString, "SHOP_BASKETS") == 0)
     {
         return SHOP_BASKETS;
     }
-
-    if (strcmp(subGroupString, "SHOP_LIGHTS") == 0)
+    else if (strcmp(subGroupString, "SHOP_LIGHTS") == 0)
     {
         return SHOP_LIGHTS;
     }
-
-    if (strcmp(subGroupString, "OFFICE_DESKS") == 0)
+    else if (strcmp(subGroupString, "OFFICE_DESKS") == 0)
     {
         return OFFICE_DESKS;
     }
-
-    if (strcmp(subGroupString, "OFFICE_CHAIRS") == 0)
+    else if (strcmp(subGroupString, "OFFICE_CHAIRS") == 0)
     {
         return OFFICE_CHAIRS;
     }
-
-    if (strcmp(subGroupString, "OFFICE_WATERCOOLERS") == 0)
+    else if (strcmp(subGroupString, "OFFICE_WATERCOOLERS") == 0)
     {
         return OFFICE_WATERCOOLERS;
     }
-
-    if (strcmp(subGroupString, "OFFICE_FILINGCABS") == 0)
+    else if (strcmp(subGroupString, "OFFICE_FILINGCABS") == 0)
     {
         return OFFICE_FILINGCABS;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_SOFAS") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_SOFAS") == 0)
     {
         return LOUNGE_SOFAS;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_CHAIRS") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_CHAIRS") == 0)
     {
         return LOUNGE_CHAIRS;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_TVSTANDS") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_TVSTANDS") == 0)
     {
         return LOUNGE_TVSTANDS;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_TVS") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_TVS") == 0)
     {
         return LOUNGE_TVS;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_TABLES") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_TABLES") == 0)
     {
         return LOUNGE_TABLES;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_LAMPS") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_LAMPS") == 0)
     {
         return LOUNGE_LAMPS;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_HIFI_TABLES") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_HIFI_TABLES") == 0)
     {
         return LOUNGE_HIFI_TABLES;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_VIDEOS") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_VIDEOS") == 0)
     {
         return LOUNGE_VIDEOS;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_HIFIS") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_HIFIS") == 0)
     {
         return LOUNGE_HIFIS;
     }
-
-    if (strcmp(subGroupString, "LOUNGE_CONSOLES") == 0)
+    else if (strcmp(subGroupString, "LOUNGE_CONSOLES") == 0)
     {
         return LOUNGE_CONSOLES;
     }
-
-    if (strcmp(subGroupString, "BEDROOM_BEDS") == 0)
+    else if (strcmp(subGroupString, "BEDROOM_BEDS") == 0)
     {
         return BEDROOM_BEDS;
     }
-
-    if (strcmp(subGroupString, "BEDROOM_TABLES") == 0)
+    else if (strcmp(subGroupString, "BEDROOM_TABLES") == 0)
     {
         return BEDROOM_TABLES;
     }
-
-    if (strcmp(subGroupString, "BEDROOM_DRAWERS") == 0)
+    else if (strcmp(subGroupString, "BEDROOM_DRAWERS") == 0)
     {
         return BEDROOM_DRAWERS;
     }
-
-    if (strcmp(subGroupString, "BEDROOM_WARDROBES") == 0)
+    else if (strcmp(subGroupString, "BEDROOM_WARDROBES") == 0)
     {
         return BEDROOM_WARDROBES;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_UNIT_L") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_UNIT_L") == 0)
     {
         return KITCHEN_UNIT_L;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_UNIT_M") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_UNIT_M") == 0)
     {
         return KITCHEN_UNIT_M;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_UNIT_R") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_UNIT_R") == 0)
     {
         return KITCHEN_UNIT_R;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_UNIT_SINKS") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_UNIT_SINKS") == 0)
     {
         return KITCHEN_UNIT_SINKS;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_UNIT_FRIDGES") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_UNIT_FRIDGES") == 0)
     {
         return KITCHEN_UNIT_FRIDGES;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_UNIT_OVENS") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_UNIT_OVENS") == 0)
     {
         return KITCHEN_UNIT_OVENS;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_UNIT_WASHERS") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_UNIT_WASHERS") == 0)
     {
         return KITCHEN_UNIT_WASHERS;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_UNIT_CORNERS") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_UNIT_CORNERS") == 0)
     {
         return KITCHEN_UNIT_CORNERS;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_MICROWAVES") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_MICROWAVES") == 0)
     {
         return KITCHEN_MICROWAVES;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_TOASTERS") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_TOASTERS") == 0)
     {
         return KITCHEN_TOASTERS;
     }
-
-    if (strcmp(subGroupString, "KITCHEN_TVS") == 0)
+    else if (strcmp(subGroupString, "KITCHEN_TVS") == 0)
     {
         return KITCHEN_TVS;
     }
-
-    if (strcmp(subGroupString, "MISC_PLANTS") == 0)
+    else if (strcmp(subGroupString, "MISC_PLANTS") == 0)
     {
         return MISC_PLANTS;
     }
-
-    if (strcmp(subGroupString, "MISC_LIGHTS") == 0)
+    else if (strcmp(subGroupString, "MISC_LIGHTS") == 0)
     {
         return MISC_LIGHTS;
     }
-
-    if (strcmp(subGroupString, "MISC_RUGS") == 0)
+    else if (strcmp(subGroupString, "MISC_RUGS") == 0)
     {
         return MISC_RUGS;
     }
-
-    if (strcmp(subGroupString, "MISC_PLATES") == 0)
+    else if (strcmp(subGroupString, "MISC_PLATES") == 0)
     {
         return MISC_PLATES;
     }
-
-    if (strcmp(subGroupString, "MISC_FOOD") == 0)
+    else if (strcmp(subGroupString, "MISC_FOOD") == 0)
     {
         return MISC_FOOD;
     }
-
-    if (strcmp(subGroupString, "MISC_MAGAZINES") == 0)
+    else if (strcmp(subGroupString, "MISC_MAGAZINES") == 0)
     {
         return MISC_MAGAZINES;
     }
-
-    if (strcmp(subGroupString, "MISC_CLOTHES") == 0)
+    else if (strcmp(subGroupString, "MISC_CLOTHES") == 0)
     {
         return MISC_CLOTHES;
     }
-
-    return -1;
+    else
+    {
+        return -1;
+    }
 }
-#endif
 
 bool8 FurnitureGroup_c::AddFurniture(int32 subGroupId, uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating,
                                      uint8 maxAngle)

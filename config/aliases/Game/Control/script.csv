@@ -39,10 +39,12 @@ name,label
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GameState@CGameLogic@@2EA,_ZN10CGameLogic9GameStateE
 ?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
+?GetIsStatic@CEntity@@QBE_NXZ,dummy_4633E0
 ?GetStreamedScriptWithThisStartAddress@CStreamedScripts@@QAEHPAE@Z,_ZN16CStreamedScripts37GetStreamedScriptWithThisStartAddressEPh
 ?GetTaskScriptCommand@CPedGroupIntelligence@@QBEPBVCTask@@PAVCPed@@@Z,sub_5f8690
 ?GetTaskType@CTaskSimpleFinishBrain@@UBEHXZ,_ZNK22CTaskSimpleFinishBrain11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleNone@@UBEHXZ,_ZNK15CTaskSimpleNone11GetTaskTypeEv
+?HasCollisionLoaded@CColStore@@SA_NABVCVector@@H@Z,_ZN9CColStore18HasCollisionLoadedERK7CVectori
 ?HideAllFrontEndMapBlips@CTheScripts@@2EA,_ZN11CTheScripts23HideAllFrontEndMapBlipsE
 ?Init@CPedGroups@@SAXXZ,_ZN10CPedGroups4InitEv
 ?Init@CTaskSequences@@SAXXZ,_ZN14CTaskSequences4InitEv
@@ -75,6 +77,7 @@ name,label
 ?OnAMissionFlag@CTheScripts@@2IA,_ZN11CTheScripts14OnAMissionFlagE
 ?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A,_ZN12CUserDisplay10OnscnTimerE
 ?PedDensityMultiplier@CPopulation@@2MA,_ZN11CPopulation20PedDensityMultiplierE
+?PlaceOnRoadProperly@CAutomobile@@QAEXXZ,_ZN11CAutomobile19PlaceOnRoadProperlyEv
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?Process@CStuckCarCheck@@QAEXXZ,_ZN14CStuckCarCheck7ProcessEv
@@ -222,6 +225,9 @@ name,label
 ?pIdleScripts@CTheScripts@@2PAVCRunningScript@@A,_ZN11CTheScripts12pIdleScriptsE
 ?textBoxWidth@@3MA,textBoxWidth
 _AudioEngine,AudioEngine
+__local_src_Game_Control_script__$Ed[?IntroRectangles@CTheScripts@@2PAUintro_script_rectangle@@A],sub_8561b0
+__local_src_Game_Control_script__$Ed[?IntroTextLines@CTheScripts@@2PAUintro_text_line@@A],sub_856190
+__local_src_Game_Control_script__$Ed[?ScriptSprites@CTheScripts@@2PAVCSprite2d@@A],sub_856170
 __local_src_Game_Control_script__GAME_ACCELERATION_CONST,unk_a90840
 __local_src_Game_Control_script__GAME_VELOCITY_CONST,unk_a90848
 __local_src_Game_Control_script__G_fGravity,unk_a90844
@@ -231,9 +237,6 @@ __local_src_Game_Control_script__HEADER_CONST_3_6,unk_859cf0
 __local_src_Game_Control_script__HEADER_CONST_50,unk_859cf4
 __local_src_Game_Control_script__MAX_HORIZ_MOUSE_ACCEL,unk_859cec
 __local_src_Game_Control_script__MIN_HORIZONTAL_ACCEL,unk_a90834
-__local_src_Game_Control_script__$Ed[?IntroRectangles@CTheScripts@@2PAUintro_script_rectangle@@A],sub_8561b0
-__local_src_Game_Control_script__$Ed[?IntroTextLines@CTheScripts@@2PAUintro_text_line@@A],sub_856190
-__local_src_Game_Control_script__$Ed[?ScriptSprites@CTheScripts@@2PAVCSprite2d@@A],sub_856170
 __local_src_Game_Control_script__processCommandFuncs,_opcodeHandlerTable
 __real@00000000,fZero
 __real@37800000,unk_859d5c

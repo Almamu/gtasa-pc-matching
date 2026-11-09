@@ -1380,8 +1380,7 @@ void CCollision::GetBoundingBoxFromTwoSpheres(CColBox *pBox, CColSphere *pA, CCo
     }
 }
 
-#ifdef NONMATCHING
-// every instruction is the original's but the bike loop's padding: cl aligns it with a 3-byte lea ecx, [ecx]
+// Equivalent: every instruction is the original's but the bike loop's padding: cl aligns it with a 3-byte lea ecx, [ecx]
 // (8d 49 00), and the original has the 2-byte 8d 09 and a stray 0x96 after the last ret. The cracked exe
 // (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM and has the same 0x96, so the bytes were put
 // back by hand and no source change fixes them
@@ -1410,7 +1409,6 @@ bool CCollision::IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehic
     }
     return false;
 }
-#endif
 
 bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVector *pNorm, float *pNearestDist)
 {
@@ -1477,8 +1475,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVect
     return bCollided;
 }
 
-#ifdef NONMATCHING
-// every instruction is the original's but the loop padding: cl's 7-byte lea esp, [esp] (8d a4 24 00 00 00 00)
+// Equivalent: every instruction is the original's but the loop padding: cl's 7-byte lea esp, [esp] (8d a4 24 00 00 00 00)
 // against the original's 3-byte 8d 24 24, which moves what follows by 4. The cracked exe (deps/game/gta_sa.exe) starts
 // this function with a jmp into .HOODLUM, so the bytes were put back by hand and no source change fixes them
 bool CCollision::CheckPeds(CVector *pSource, CVector *pNorm, float *pNearest)
@@ -1500,7 +1497,6 @@ bool CCollision::CheckPeds(CVector *pSource, CVector *pNorm, float *pNearest)
 
     return bCollided;
 }
-#endif
 
 void ResetMadeInvisibleObjects()
 {
@@ -2879,8 +2875,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
 #endif
 
-#ifdef NONMATCHING
-// defined after ProcessLineOfSight and ProcessVerticalLine (at 417730, before them), so that its static matrix
+// Equivalent: defined after ProcessLineOfSight and ProcessVerticalLine (at 417730, before them), so that its static matrix
 // doesn't renumber their statics' guards and atexit thunks between the two builds
 // every instruction is the original's but four surface-type loads, where the original has base and index the
 // other way round (movzx eax, [edi + edx + 0x10] for cl's [edx + edi + 0x10]). The cracked exe
@@ -2937,7 +2932,6 @@ bool CCollision::TestLineOfSight(const CColLine &line, const CMatrix &mat, CColM
     }
     return false;
 }
-#endif
 
 bool CCollision::SphereCastVsSphere(CColSphere *pA, CColSphere *pB, CColSphere *pS)
 {

@@ -27,10 +27,10 @@ public _ZN10CStreaming8ms_filesE
 public unk_8e4900
 public unk_8e4904
 public _ZN10CStreaming19ms_bLoadingBigModelE
-public _streamingRequestsList
+public _ZN10CStreaming10ms_channelE
 public unk_8e4a84
 public unk_8e4aa0
-public _ZN10CStreaming10ms_channelE
+public unk_8e4ae0
 public unk_8e4ae4
 public unk_8e4ae8
 public unk_8e4aec
@@ -175,13 +175,13 @@ unk_8e4904:
 db 340 dup (?)
 _ZN10CStreaming19ms_bLoadingBigModelE:
 db 8 dup (?)
-_streamingRequestsList:
+_ZN10CStreaming10ms_channelE:
 db 36 dup (?)
 unk_8e4a84:
 db 28 dup (?)
 unk_8e4aa0:
 db 64 dup (?)
-_ZN10CStreaming10ms_channelE:
+unk_8e4ae0:
 db 4 dup (?)
 unk_8e4ae4:
 db 4 dup (?)

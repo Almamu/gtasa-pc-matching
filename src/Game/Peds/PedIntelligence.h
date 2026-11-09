@@ -118,6 +118,9 @@ public:
 
 class CBuildingPotentialCollisionScanner
 {
+public:
+    static const float ms_fNormalZThreshold;
+private:
     CTaskTimer m_timer;
 public:
     void ScanForBuildingPotentialCollisionEvents(const CPed &ped);
@@ -180,7 +183,9 @@ class CVehiclePotentialCollisionScanner
 {
     friend class CPedIntelligence;
 public:
+    static const float ms_fVehicleThreatMultiplier;
     static const float ms_fMinAvoidSpeed;
+    static const float ms_fMinAvoidScaredSpeed;
     static const float ms_fVehicleAvoidDistance;
     static const float ms_fMinIntersectionLength;
     static const int ms_iPeriod;
@@ -274,6 +279,8 @@ public:
     {
         m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
     }
+    // inline in Android; defined in carctrl.cpp, which holds PC's out-of-line copy (420ff0)
+    void IncrementAnger(const int iAnger);
     void Process(const CPed &ped);
 };
 
@@ -484,7 +491,7 @@ public:
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
-    // inline in Android; PC calls an out-of-line copy (421050)
+    // inline in Android; PC calls an out-of-line copy (421050), defined in carctrl.cpp
     void IncrementAngerAtPlayer(const int iAnger);
     CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
     // inline in Android; PC calls an out-of-line copy (421050)
@@ -539,6 +546,7 @@ public:
     }
     CEvent *GetEventOfType(const int iEventType) const { return m_eventGroup.GetEventOfType(iEventType); }
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
+    CTask *GetTaskPhysResponse() const { return m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
     void AddTaskSecondary(CTask *pTask, const int iType) { m_taskManager.SetTaskSecondary(pTask, iType); }
