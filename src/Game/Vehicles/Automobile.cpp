@@ -1184,9 +1184,6 @@ void CAutomobile::SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff)
     }
 }
 
-#ifdef NONMATCHING
-// the shape is right, but the registers of the two bit tests in the DT_DOOR_BASHED paths and of the boot's
-// SetDoorStatus differ
 void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
 {
     uint8 Status = Damage.GetDoorStatus(DoorID);
@@ -1208,9 +1205,12 @@ void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
     if (DoorID == BOOT && pHandling->bNoswingBoot)
     {
         if (Status == DT_DOOR_SWINGING_FREE)
-            Status = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->IsCompDamageModelAvailable(index)
-                         ? DT_DOOR_BASHED
-                         : DT_DOOR_MISSING;
+        {
+            if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->IsCompDamageModelAvailable(index))
+                Status = DT_DOOR_BASHED;
+            else
+                Status = DT_DOOR_MISSING;
+        }
         else if (Status == DT_DOOR_BASHED_AND_SWINGING_FREE)
             Status = DT_DOOR_MISSING;
 
@@ -1261,7 +1261,6 @@ void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
             Door[DoorID].m_fAngVel = 0.2f;
     }
 }
-#endif
 
 void CAutomobile::PopBoot()
 {
