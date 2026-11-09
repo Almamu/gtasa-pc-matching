@@ -2455,12 +2455,12 @@ CEntity *CTaskSimpleClimb::TestForClimb(CPed *pPed, CVector &vecTargetPos, float
         vecTempHoldPos.y += CMaths::Cos(fTempHoldHeading) * ms_fAtEdgeOffsetHorz;
         vecTempHoldPos.z += ms_fAtEdgeOffsetVert;
 
-        if (ScanToGrab(pPed, vecTemp, fTemp, nTemp, false, true, false, &vecTempHoldPos))
-        {
-            // no room to stand up at the edge: a heading below -1000 tells CTaskSimpleInAir to stop trying to climb
-            fGrabHeading = -9999.9f;
-            return NULL;
-        }
+        if (!ScanToGrab(pPed, vecTemp, fTemp, nTemp, false, true, false, &vecTempHoldPos))
+            return pGrabEnt;
+
+        // no room to stand up at the edge: a heading below -1000 tells CTaskSimpleInAir to stop trying to climb
+        fGrabHeading = -9999.9f;
+        return NULL;
     }
     return pGrabEnt;
 }
@@ -2856,9 +2856,9 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector *pVecTargetPos, float fCrui
       m_nStartHover(0),
       m_pTargetEnt(pTargetEnt)
 {
-    m_nThrustStop = m_nThrustFwd = 0;
-    m_fThrustStrafe = m_fThrustAngle = m_fLegSwingFwd = m_fLegSwingSide = m_fLegTwist = m_fLegSwingFwdSpeed =
-        m_fLegSwingSideSpeed = m_fLegTwistSpeed = 0.0f;
+    m_nThrustFwd = m_nThrustStop = 0;
+    m_fLegTwistSpeed = m_fLegSwingSideSpeed = m_fLegSwingFwdSpeed = m_fLegTwist = m_fLegSwingSide = m_fLegSwingFwd =
+        m_fThrustAngle = m_fThrustStrafe = 0.0f;
 
     if (m_pTargetEnt)
         m_pTargetEnt->RegisterReference(&m_pTargetEnt);
@@ -2866,7 +2866,7 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector *pVecTargetPos, float fCrui
     if (pVecTargetPos)
         m_vecTargetPos = *pVecTargetPos;
 
-    m_pFxSysL = m_pFxSysR = NULL;
+    m_pFxSysR = m_pFxSysL = NULL;
 }
 
 CTaskSimpleJetPack::~CTaskSimpleJetPack()

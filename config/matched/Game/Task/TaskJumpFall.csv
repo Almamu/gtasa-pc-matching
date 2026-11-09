@@ -67,6 +67,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 67a380,src/Game/Task/TaskJumpFall.cpp,?DeleteAnimClimbCB@CTaskSimpleClimb@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,16,90,,,,
 67a390,src/Game/Task/TaskJumpFall.cpp,?GetCameraTargetPos@CTaskSimpleClimb@@QAEXPAVCPed@@AAVCVector@@@Z,matching,576,90,,,,
 67a890,src/Game/Task/TaskJumpFall.cpp,?CreateColModel@CTaskSimpleClimb@@SA_NXZ,matching,3152,90,,,,
+67b4e0,src/Game/Task/TaskJumpFall.cpp,??0CTaskSimpleJetPack@@QAE@PBVCVector@@MHPAVCEntity@@@Z,matching,208,90,846100,32,cc,846100
 67b5b0,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskSimpleJetPack@@UBEHXZ,matching,16,90,,,,
 67b660,src/Game/Task/TaskJumpFall.cpp,?DropJetPack@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,matching,176,90,,,,
 67ba10,src/Game/Task/TaskJumpFall.cpp,?StopJetPackEffect@CTaskSimpleJetPack@@AAEXXZ,matching,48,90,,,,
@@ -116,5 +117,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 67fd10,src/Game/Task/TaskJumpFall.cpp,?CreateFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
 67fd30,src/Game/Task/TaskJumpFall.cpp,?ScanToGrab@CTaskSimpleClimb@@SAPAVCEntity@@PAVCPed@@AAVCVector@@AAMAAE_N44PAV4@@Z,matching,1184,90,846470,32,cc,846470
 6801d0,src/Game/Task/TaskJumpFall.cpp,??_GCTaskSimpleJetPack@@UAEPAXI@Z,matching,32,90,,,,
+6803a0,src/Game/Task/TaskJumpFall.cpp,?TestForClimb@CTaskSimpleClimb@@SAPAVCEntity@@PAVCPed@@AAVCVector@@AAMAAE_N@Z,matching,304,90,,,,
 6804d0,src/Game/Task/TaskJumpFall.cpp,?TestForVault@CTaskSimpleClimb@@QAE_NPAVCPed@@AAVCVector@@M@Z,matching,160,90,,,,
 680570,src/Game/Task/TaskJumpFall.cpp,?TestForStandUp@CTaskSimpleClimb@@QAE_NPAVCPed@@AAVCVector@@M@Z,matching,144,90,,,,

@@ -86,6 +86,7 @@ _ZN16CTaskSimpleInAir17DeleteInAirAnimCBEP21CAnimBlendAssociationPv,__placed_f67
 _ZN18CTaskSimpleJetPack11DropJetPackEP4CPed,__placed_f67b660,0
 _ZN18CTaskSimpleJetPack13MakeAbortableEP4CPediPK6CEvent,__placed_f67e6e0,0
 _ZN18CTaskSimpleJetPack17StopJetPackEffectEv,__placed_f67ba10,0
+_ZN18CTaskSimpleJetPackC2EPK7CVectorfiP7CEntity,__placed_f67b4e0,0
 _ZN18CTaskSimpleJetPackD0Ev,__placed_f6801d0,0
 _ZN18CTaskSimpleJetPackD2Ev,__placed_f67e600,0
 _ZN23CTaskComplexFallToDeath17CreateNextSubTaskEP4CPed,__placed_f679270,0
@@ -112,6 +113,7 @@ _eh_handler_679510,__placed_x679510,22
 _eh_handler_679af0,__placed_x679af0,8
 _eh_handler_67a110,__placed_x67a110,8
 _eh_handler_67a1d0,__placed_x67a1d0,8
+_eh_handler_67b4e0,__placed_x67b4e0,8
 _eh_handler_67c0c0,__placed_x67c0c0,11
 _eh_handler_67c130,__placed_x67c130,11
 _eh_handler_67c180,__placed_x67c180,11
@@ -149,6 +151,7 @@ _eh_unwind_679510_1,__placed_x679510,11
 _eh_unwind_679af0_0,__placed_x679af0,0
 _eh_unwind_67a110_0,__placed_x67a110,0
 _eh_unwind_67a1d0_0,__placed_x67a1d0,0
+_eh_unwind_67b4e0_0,__placed_x67b4e0,0
 _eh_unwind_67c0c0_0,__placed_x67c0c0,0
 _eh_unwind_67c130_0,__placed_x67c130,0
 _eh_unwind_67c180_0,__placed_x67c180,0
@@ -300,6 +303,8 @@ loc_67a571,__placed_f67a390,481
 loc_67a59f,__placed_f67a390,527
 loc_67a5a8,__placed_f67a390,536
 loc_67a5c0,__placed_f67a390,560
+loc_67b57b,__placed_f67b4e0,155
+loc_67b594,__placed_f67b4e0,180
 loc_67b683,__placed_f67b660,35
 loc_67b68c,__placed_f67b660,44
 loc_67b691,__placed_f67b660,49
@@ -449,6 +454,12 @@ loc_6801a2,__placed_f67fd30,1138
 loc_6801b1,__placed_f67fd30,1153
 loc_6801b3,__placed_f67fd30,1155
 loc_6801e8,__placed_f6801d0,24
+loc_68041b,__placed_f6803a0,123
+loc_680458,__placed_f6803a0,184
+loc_68045b,__placed_f6803a0,187
+loc_68045f,__placed_f6803a0,191
+loc_6804c0,__placed_f6803a0,288
+loc_6804c6,__placed_f6803a0,294
 loc_680562,__placed_f6804d0,146
 nullsub_100,__placed_f678e80,0
 sub_678170,__placed_f678170,0
@@ -464,5 +475,6 @@ sub_67ca40,__placed_f67ca40,0
 sub_67d340,__placed_f67d340,0
 sub_67d590,__placed_f67d590,0
 sub_67fd30,__placed_f67fd30,0
+sub_6803a0,__placed_f6803a0,0
 sub_6804d0,__placed_f6804d0,0
 sub_680570,__placed_f680570,0
