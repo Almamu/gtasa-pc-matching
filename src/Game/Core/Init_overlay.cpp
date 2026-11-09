@@ -99,6 +99,7 @@
 #include "../Renderer/watercannon.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
+#include "../Task/cover.h"
 #include "../Task/TaskAttack.h"
 #include "../Text/messages.h"
 #include "../Vehicles/cargen.h"
@@ -139,12 +140,21 @@ void CreateDebugFont();
 void sub_730830();  // PC only: called before CTxdStore::Initialise
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
+void InitModelIndices();
 int RsRwInitialize(void *param);
 void dummy_730AC0(int);  // no references say what it is
 // CAnimManager's ms_numAnimBlocks and ms_numAnimAssocDefinitions: these are their labels, and try-func.py checks a reference to
 // another file by name
 extern int32 ifpFilesAllocated;
 extern int32 animationStyleCount;
+// defined in WeaponInfo.cpp
+extern CWeaponInfo aWeaponInfo[80];
+// defined in Game.cpp
+extern "C" int32 gameTxdSlot;
+// defined in pathfind.cpp
+extern "C" bool bDontBuildPaths;
+// defined in AnimManagerData.cpp
+extern CAnimManager::AnimDescriptor aStdAnimDescs[191];
 
 // As in PedIntelligence.cpp (they belong in PedIntelligence.h, where Android has them), as far as this file needs them
 class CDecision
@@ -981,4 +991,261 @@ Int16 CTaskSimpleFight::GetHitSound(const int32 nHitSound)
     }
 
     return AudioEvent;
+}
+
+void CWeaponInfo::Initialise()
+{
+    for (int32 i = 0; i < 80; i++)
+    {
+        aWeaponInfo[i].m_eFireType = FIRETYPE_MELEE;
+        aWeaponInfo[i].m_fTargetRange = 0.0f;
+        aWeaponInfo[i].m_fWeaponRange = 0.0f;
+        aWeaponInfo[i].m_modelId = -1;
+        aWeaponInfo[i].m_modelId2 = -1;
+        aWeaponInfo[i].m_nWeaponSlot = -1;
+        aWeaponInfo[i].m_animGroup = ANIM_STD_PED;
+        aWeaponInfo[i].m_nAmmo = 0;
+        aWeaponInfo[i].m_nDamage = 0;
+        aWeaponInfo[i].m_vecFireOffset = CVector(0.0f, 0.0f, 0.0f);
+        aWeaponInfo[i].m_SkillLevel = WEAPONSKILL_STD;
+        aWeaponInfo[i].m_nReqStatLevel = 0;
+        aWeaponInfo[i].m_fAccuracy = 1.0f;
+        aWeaponInfo[i].m_fMoveSpeed = 1.0f;
+        aWeaponInfo[i].m_animLoopStart = 0.0f;
+        aWeaponInfo[i].m_animLoopEnd = 0.0f;
+        aWeaponInfo[i].m_animFireTime = 0.0f;
+        aWeaponInfo[i].m_anim2LoopStart = 0.0f;
+        aWeaponInfo[i].m_anim2LoopEnd = 0.0f;
+        aWeaponInfo[i].m_anim2FireTime = 0.0f;
+        aWeaponInfo[i].m_animBreakoutTime = 0.0f;
+        aWeaponInfo[i].m_fSpeed = 0.0f;
+        aWeaponInfo[i].m_fRadius = 0.0f;
+        aWeaponInfo[i].m_fLifeSpan = 0.0f;
+        aWeaponInfo[i].m_fSpread = 0.0f;
+        aWeaponInfo[i].m_nAimOffsetIndex = 0;
+        aWeaponInfo[i].m_nFlags = 0;
+        aWeaponInfo[i].m_defaultCombo = 4;
+        aWeaponInfo[i].m_nCombosAvailable = 1;
+    }
+
+    for (int32 i = 0; i < 21; i++)
+    {
+        ms_aWeaponAimOffsets[i].fAimFromX = 0.0f;
+        ms_aWeaponAimOffsets[i].fAimFromZ = 0.0f;
+        ms_aWeaponAimOffsets[i].fDuckAimX = 0.0f;
+        ms_aWeaponAimOffsets[i].fDuckAimZ = 0.0f;
+        ms_aWeaponAimOffsets[i].nReloadSampleA = 0;
+        ms_aWeaponAimOffsets[i].nReloadSampleB = 0;
+        ms_aWeaponAimOffsets[i].nReloadSampleCrouchedA = 0;
+        ms_aWeaponAimOffsets[i].nReloadSampleCrouchedB = 0;
+    }
+
+    LoadWeaponData();
+}
+
+void CAnimManager::ReadAnimAssociationDefinitions()
+{
+    bool loadingAnims = false;
+    char *pLine;
+    int32 fid;
+    char name[32];
+    char file[32];
+    char type[32];
+    int32 numAnims;
+    CAnimManager::AnimAssocDefinition *pDef;  // PC's isn't initialised
+
+    CFileMgr::SetDir("");
+    fid = CFileMgr::OpenFile("DATA\\ANIMGRP.DAT", "rb");
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        if (!loadingAnims)
+        {
+            sscanf(pLine, "%s %s %s %d", name, file, type, &numAnims);
+            pDef = AddAnimAssocDefinition(name, file, 7, numAnims, aStdAnimDescs);
+            loadingAnims = true;
+        }
+        else
+        {
+            if (sscanf(pLine, "%s", name) == 1)
+            {
+                if (!strcmp(name, "end"))
+                    loadingAnims = false;
+                else
+                    AddAnimToAssocDefinition(pDef, name);
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
+bool CGame::Init1(const char *pDatFile)
+{
+    CMaths::InitMathsTables();
+
+    strcpy(aDatFile, pDatFile);
+
+    CPools::Initialise();
+
+    CPlaceable::InitMatrixArray();
+
+    CIniFile::LoadIniFile();
+    dummy_730AC0(0);
+
+    currLevel = LEVEL_GENERIC;
+    currArea = AREA_MAIN_MAP;
+
+    gameTxdSlot = CTxdStore::AddTxdSlot("generic");
+    CTxdStore::Create(gameTxdSlot);
+    CTxdStore::AddRef(gameTxdSlot);
+
+    int32 txdSlot = CTxdStore::AddTxdSlot("particle");
+    CTxdStore::LoadTxd(txdSlot, "MODELS\\PARTICLE.TXD");
+    CTxdStore::AddRef(txdSlot);
+
+    CTxdStore::SetCurrentTxd(gameTxdSlot);
+
+    CGameLogic::InitAtStartOfGame();
+    CGangWars::InitAtStartOfGame();
+    CConversations::Clear();
+    CPedToPlayerConversations::Clear();
+
+    CQuadTreeNode::InitPool();
+
+    if (!CPlantMgr::Initialise())
+        return false;
+
+    if (!CCustomRoadsignMgr::Initialise())
+        return false;
+
+    CReferences::Init();
+
+    CDebug::DebugInitTextBuffer();
+
+    CTagManager::Init();
+    CWeather::Init();
+    CCover::Init();
+    CCullZones::Init();
+    COcclusion::Init();
+    CCollision::Init();
+    CBirds::Init();
+    CEntryExitManager::Init();
+    CStuntJumpManager::Init();
+    CSetPieces::Init();
+    CTheZones::Init();
+    CUserDisplay::Init();
+    CMessages::Init();
+
+    CMessages::ClearAllMessagesDisplayedByGame(false);
+    CVehicleRecording::Init();
+
+    CRestart::Initialise();
+
+    CWorld::Initialise();
+
+    CAnimManager::Initialise();
+    CCutsceneMgr::Initialise();
+
+    CCarCtrl::Init();
+
+    InitModelIndices();
+    CModelInfo::Initialise();
+
+    CPickups::Init();
+
+    CTheCarGenerators::Init();
+    CGarages::Init();
+    CAudioZones::Init();
+
+    CStreaming::InitImageList();
+    CStreaming::ReadIniFile();
+
+    ThePaths.Init();
+    ThePaths.AllocatePathFindInfoMem();
+
+    CTaskSimpleFight::LoadMeleeData();
+    CCheat::ResetCheats();
+
+    g_fx.Init();
+
+    return true;
+}
+
+void CStreaming::ReadIniFile()
+{
+    char *pLine;
+    char *pToken1;
+    char *pToken2;
+    bool memFound = false;
+
+    int32 fid = CFileMgr::OpenFile("stream.ini", "r");
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        pToken1 = strtok(pLine, " ,\t");
+        pToken2 = strtok(NULL, " ,\t");
+        if (!CGeneral::faststricmp(pToken1, "memory") && !memFound)
+        {
+            ms_memoryAvailable = atoi(pToken2) * 1024;
+        }
+        else if (!CGeneral::faststricmp(pToken1, "devkit_memory"))
+        {
+            ms_memoryAvailable = atoi(pToken2) * 1024;
+            memFound = true;
+        }
+        else if (!CGeneral::faststricmp(pToken1, "vehicles"))
+        {
+            desiredNumVehiclesLoaded = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "dontbuildpaths"))
+        {
+            bDontBuildPaths = true;
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_lightchangerate"))
+        {
+            CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = atof(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_lightingbasecap"))
+        {
+            CPostEffects::SCREEN_EXTRA_MULT_BASE_CAP = atof(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_lightingbasemult"))
+        {
+            CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = atof(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_leftx"))
+        {
+            CPostEffects::m_colourLeftUOffset = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_rightx"))
+        {
+            CPostEffects::m_colourRightUOffset = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_topy"))
+        {
+            CPostEffects::m_colourTopVOffset = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_bottomy"))
+        {
+            CPostEffects::m_colourBottomVOffset = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_bRadiosity"))
+        {
+            CPostEffects::m_bRadiosity = atoi(pToken2) != 0;
+        }
+        // PC only
+        else if (!CGeneral::faststricmp(pToken1, "def_brightness_pal"))
+        {
+            FrontEndMenuManager.m_field3c = atoi(pToken2);
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
 }
