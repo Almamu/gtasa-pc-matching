@@ -35,6 +35,9 @@ struct _rwD3D9NativeRaster
 
 RwBool _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3);
 
+/* A draft, not linked, but compiled for _rwD3D9NativeTextureWrite (matching), which calls it. cl gives the 8-byte
+   D3DLOCKED_RECT local 8-byte alignment, so its frame is ebp-based and aligned (and esp, 0FFFFFFF8h); the original has
+   a plain 0x28-byte frame with the locked rectangle at its bottom. The body is otherwise the same */
 RwBool
 _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3 __RWUNUSED__)
 {

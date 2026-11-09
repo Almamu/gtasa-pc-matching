@@ -67,6 +67,9 @@ struct _rwD3D9Palette
     RwUInt32 globalindex;
 };
 
+RwBool _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode);
+RwBool _rwD3D9RasterUnlock(void *unused1, void *rasterIn, RwInt32 unused3);
+
 /* The game's index buffers (RwCam.cpp's range of functions.csv) */
 HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, void **indexBuffer);
 void sub_730d30(void *indexBuffer);
@@ -314,6 +317,11 @@ _rwD3D9RasterIsCubeRaster(const RwRaster *raster)
     return RASTEREXTFROMRASTER(raster)->cube;
 }
 
+#ifdef NONMATCHING
+/* The original lays the camera case out with its GetSurfaceLevel and swap chain blocks after the main path, returning
+   FALSE through one shared epilogue, and loads the locked surface before the test for a sub-raster in both LockRect
+   pairs; cl keeps those blocks in place and its own epilogues, so it's 0x2f0 bytes against 0x300. Tried: the swap
+   chain and cube tests the other way round, and the locals scoped to their cases */
 RwBool
 _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
 {
@@ -325,9 +333,6 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
     RwUInt8 mipLevel;
     DWORD flags;
     HRESULT hr;
-    RECT rect;
-    LPDIRECT3DSURFACE9 surface;
-    D3DSURFACE_DESC desc;
 
     /* Can't lock it twice */
     if (raster->cpPixels != NULL)
@@ -382,6 +387,8 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
         }
         else
         {
+            RECT rect;
+
             rect.left = raster->nOffsetX;
             rect.top = raster->nOffsetY;
             rect.right = raster->nOffsetX + raster->width;
@@ -409,6 +416,10 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
 
     case rwRASTERTYPECAMERA:
     case rwRASTERTYPECAMERATEXTURE:
+    {
+        LPDIRECT3DSURFACE9 surface;
+        D3DSURFACE_DESC desc;
+
         if ((raster->cType & rwRASTERTYPEMASK) == rwRASTERTYPECAMERATEXTURE)
         {
             if (topRasExt->cube)
@@ -452,6 +463,8 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
             }
             else
             {
+                RECT rect;
+
                 rect.left = raster->nOffsetX;
                 rect.top = raster->nOffsetY;
                 rect.right = raster->nOffsetX + raster->width;
@@ -489,6 +502,7 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
         }
 
         break;
+    }
 
     default:
         return FALSE;
@@ -520,7 +534,11 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
 
     return TRUE;
 }
+#endif
 
+#ifdef NONMATCHING
+/* The original pushes ebp with esi and edi before the switch; cl pushes it only in the camera case, the one that uses
+   it, and then picks other registers for the update rectangle's temporaries */
 RwBool
 _rwD3D9RasterUnlock(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 __RWUNUSED__)
 {
@@ -673,6 +691,7 @@ _rwD3D9RasterUnlock(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 
 
     return TRUE;
 }
+#endif
 
 RwBool
 _rwD3D9RasterLockPalette(void *paletteInOut, void *rasterIn, RwInt32 accessMode)
@@ -743,13 +762,6 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     _rwD3D9RasterExt *topRasExt;
     RwBool renderTargetSet = FALSE;
     D3DVIEWPORT9 viewport;
-    LPDIRECT3DSURFACE9 surface;
-    RECT srcRect;
-    RECT dstRect;
-    D3DTEXTUREFILTERTYPE filter;
-    RwInt32 srcBlend, destBlend, vertexAlpha, fog, textureFilter, addressU, addressV;
-    RwRaster *textureRaster;
-    RwUInt32 zEnable, cullMode;
 
     topRaster = raster;
     do
@@ -783,6 +795,10 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
 
     if (_rwD3D9BeginScene())
     {
+        RwInt32 srcBlend, destBlend, vertexAlpha, fog, textureFilter, addressU, addressV;
+        RwRaster *textureRaster;
+        RwUInt32 zEnable, cullMode;
+
         _RwD3D9QuadVerts[0].x = (RwReal)rect->x;
         _RwD3D9QuadVerts[0].y = (RwReal)rect->y;
         _RwD3D9QuadVerts[1].x = (RwReal)rect->x;
@@ -877,6 +893,11 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     {
         if (!renderTargetSet)
         {
+            LPDIRECT3DSURFACE9 surface;
+            RECT srcRect;
+            RECT dstRect;
+            D3DTEXTUREFILTERTYPE filter;
+
             /* It was drawn on the back buffer: copy it to the raster */
             if (topRasExt->cube)
             {
@@ -927,6 +948,9 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* A draft, not linked: the original takes the raster in eax and keeps it in edi, the target's top raster in ebp and
+   a 0x34-byte frame; cl keeps the raster in ebp, so it can't pass it in a register and takes all three arguments on
+   the stack. It stays compiled for rwD3D9RasterRenderGeneric, which rwD3D9RasterRenderQuad (matching) needs */
 static RwBool
 rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
 {
@@ -1080,6 +1104,9 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     return SUCCEEDED(hr);
 }
 
+/* A draft, not linked: as rwD3D9RasterCopyQuad takes no register here, cl passes this one's arguments in edx, ecx and
+   eax where the original has eax, edx and ecx, which moves the three callers below by 3 bytes each. It stays
+   compiled as the only caller of rwD3D9RasterRenderQuad, which matches */
 static RwBool
 rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, RwBool alpha)
 {
@@ -1138,6 +1165,7 @@ rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, Rw
     return TRUE;
 }
 
+/* _rwD3D9RasterRender, ...Fast and ...Scaled are drafts only for rwD3D9RasterRenderGeneric's registers */
 RwBool
 _rwD3D9RasterRender(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED__)
 {
@@ -1156,6 +1184,10 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
+/* A draft, not linked, but compiled: _rwD3D9RasterClearRect and _rwD3D9RasterClear (matching) need its convention
+   (the rectangle in esi). Most of it differs in registers and block order: the original unrolls the palette search
+   by four, as cl does, but keeps the target in ebp and shares the ColorFill tail between the texture and camera
+   texture cases */
 static RwBool
 D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 {
@@ -1586,7 +1618,11 @@ rwD3D9CreateTextureRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)
     RwUInt32 pixelFormat = rasFormat & rwRASTERFORMATPIXELFORMATMASK;
     HRESULT hr;
 
-    if (rasFormat & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+    if (!(rasFormat & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)))
+    {
+        rasExt->d3dFormat = _rwRasterConvTable[FMT2TBL(rasFormat)].format;
+    }
+    else
     {
         if (pixelFormat != rwRASTERFORMAT888 && pixelFormat != rwRASTERFORMAT8888)
         {
@@ -1605,10 +1641,6 @@ rwD3D9CreateTextureRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)
         }
 
         rasExt->d3dFormat = D3DFMT_P8;
-    }
-    else
-    {
-        rasExt->d3dFormat = _rwRasterConvTable[FMT2TBL(rasFormat)].format;
     }
 
     rasExt->alpha = _rwRasterConvTable[FMT2TBL(rasFormat)].alpha;
@@ -1666,69 +1698,68 @@ rwD3D9CreateCameraTextureRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)
     RwUInt32 levels;
     HRESULT hr;
 
-    if (rasFormat & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+    if (!(rasFormat & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)))
     {
-        return FALSE;
-    }
+        rasExt->d3dFormat = _rwRasterConvTable[FMT2TBL(rasFormat)].format;
+        rasExt->alpha = _rwRasterConvTable[FMT2TBL(rasFormat)].alpha;
 
-    rasExt->d3dFormat = _rwRasterConvTable[FMT2TBL(rasFormat)].format;
-    rasExt->alpha = _rwRasterConvTable[FMT2TBL(rasFormat)].alpha;
+        _rwD3D9CheckRasterSize(&raster->width, &raster->height, raster->cType | rasFormat);
 
-    _rwD3D9CheckRasterSize(&raster->width, &raster->height, raster->cType | rasFormat);
+        IDirect3DDevice9_EvictManagedResources(_RwD3DDevice);
 
-    IDirect3DDevice9_EvictManagedResources(_RwD3DDevice);
+        levels = (rasFormat & rwRASTERFORMATMIPMAP) ? 0 : 1;
 
-    levels = (rasFormat & rwRASTERFORMATMIPMAP) ? 0 : 1;
-
-    if (rasExt->cube)
-    {
-        hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
-                                                (rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) |
-                                                    D3DUSAGE_RENDERTARGET,
-                                                rasExt->d3dFormat, D3DPOOL_DEFAULT,
-                                                (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL);
-    }
-    else
-    {
-        hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels,
-                                            (rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) | D3DUSAGE_RENDERTARGET,
-                                            rasExt->d3dFormat, D3DPOOL_DEFAULT,
-                                            (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
-    }
-
-    if (hr == D3DERR_OUTOFVIDEOMEMORY)
-    {
-        return FALSE;
-    }
-
-    if (FAILED(hr))
-    {
-        /* Try again in the display's format */
         if (rasExt->cube)
         {
             hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
-                                                    rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
-                                                    Present.BackBufferFormat, D3DPOOL_DEFAULT,
+                                                    (rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) |
+                                                        D3DUSAGE_RENDERTARGET,
+                                                    rasExt->d3dFormat, D3DPOOL_DEFAULT,
                                                     (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL);
         }
         else
         {
             hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels,
-                                                rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
-                                                Present.BackBufferFormat, D3DPOOL_DEFAULT,
+                                                (rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) |
+                                                    D3DUSAGE_RENDERTARGET,
+                                                rasExt->d3dFormat, D3DPOOL_DEFAULT,
                                                 (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
         }
 
-        if (FAILED(hr))
+        if (hr != D3DERR_OUTOFVIDEOMEMORY)
         {
-            return FALSE;
-        }
+            if (SUCCEEDED(hr))
+            {
+                return TRUE;
+            }
 
-        raster->cFormat = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].rwFormat;
-        raster->depth = _RwD3D9AdapterInformation.colorDepth;
+            /* Try again in the display's format */
+            if (rasExt->cube)
+            {
+                hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
+                                                        rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
+                                                        Present.BackBufferFormat, D3DPOOL_DEFAULT,
+                                                        (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL);
+            }
+            else
+            {
+                hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels,
+                                                    rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
+                                                    Present.BackBufferFormat, D3DPOOL_DEFAULT,
+                                                    (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+            }
+
+            if (SUCCEEDED(hr))
+            {
+                raster->cFormat = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].rwFormat;
+                raster->depth = _RwD3D9AdapterInformation.colorDepth;
+
+                return TRUE;
+            }
+        }
     }
 
-    return TRUE;
+    return FALSE;
 }
 
 RwBool
@@ -2429,6 +2460,9 @@ _rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags)
     return TRUE;
 }
 
+/* A draft, not linked, but compiled for _rwD3D9RasterCreate (matching), which takes it in registers (the raster in
+   edi, the flags in eax). The original stores the depth separately in each branch where cl merges the two stores of 8
+   and of 16, and lays out the A1R5G5B5 fallbacks before their A4R4G4B4 and X8R8G8B8 checks */
 /* Sets the raster's type, flags, format and depth from the flags it's created with, if the device has the format */
 static RwBool
 sub_4cc5c0(RwRaster *raster, RwInt32 flags)
@@ -2472,14 +2506,14 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
                 format |= rwRASTERFORMAT8888;
                 raster->depth = 32;
             }
-            else if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+            else if (!_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
             {
-                format |= rwRASTERFORMAT4444;
+                format |= rwRASTERFORMAT1555;
                 raster->depth = 16;
             }
             else
             {
-                format |= rwRASTERFORMAT1555;
+                format |= rwRASTERFORMAT4444;
                 raster->depth = 16;
             }
         }
@@ -2543,16 +2577,16 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
     case rwRASTERTYPECAMERATEXTURE:
         if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
         {
-            if (_RwD3D9AdapterInformation.colorDepth != 16 &&
-                _rwD3D9CheckValidCameraTextureFormat(D3DFMT_X8R8G8B8))
-            {
-                format |= rwRASTERFORMAT888;
-                raster->depth = 32;
-            }
-            else
+            if (_RwD3D9AdapterInformation.colorDepth == 16 ||
+                !_rwD3D9CheckValidCameraTextureFormat(D3DFMT_X8R8G8B8))
             {
                 format |= rwRASTERFORMAT565;
                 raster->depth = 16;
+            }
+            else
+            {
+                format |= rwRASTERFORMAT888;
+                raster->depth = 32;
             }
         }
         else
@@ -2918,4 +2952,60 @@ RwD3D9RasterCreate(RwUInt32 width, RwUInt32 height, RwUInt32 d3dFormat, RwUInt32
     }
 
     return raster;
+}
+
+/* A draft, not linked, but compiled as the only caller of sub_4cc0c0 (matching). 6 bytes: the original loads the
+   raster's type for the A8R8G8B8 check before testing the display's depth (and again for the A4R4G4B4 one), where cl
+   loads it after. Tried: if/else in place of the conditional expressions */
+void
+_rwD3D9RasterConvertToNonPalettized(RwRaster *raster)
+{
+    RwImage *image;
+    _rwD3D9RasterExt *rasExt;
+    RwInt32 format;
+
+    image = RwImageCreate(raster->width, raster->height, 32);
+    if (image == NULL)
+    {
+        return;
+    }
+
+    rasExt = RASTEREXTFROMRASTER(raster);
+
+    RwImageAllocatePixels(image);
+
+    _rwD3D9ImageGetFromRaster(image, raster->parent, 0);
+
+    if (rasExt->alpha)
+    {
+        if (_RwD3D9AdapterInformation.colorDepth > 16 &&
+            sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_A8R8G8B8))
+        {
+            format = rwRASTERFORMAT8888;
+        }
+        else
+        {
+            format = sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444
+                                                                               : rwRASTERFORMAT1555;
+        }
+    }
+    else
+    {
+        if (_RwD3D9AdapterInformation.colorDepth > 16)
+        {
+            format = sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_X8R8G8B8) ? rwRASTERFORMAT888
+                                                                               : rwRASTERFORMAT565;
+        }
+        else
+        {
+            format = rwRASTERFORMAT565;
+        }
+    }
+
+    _rwD3D9RasterDestroy(NULL, raster, 0);
+    _rwD3D9RasterCreate(NULL, raster,
+                        (raster->cType & rwRASTERTYPEMASK) | format | rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP);
+    _rwD3D9RasterSetFromImage(raster, image, 0);
+
+    RwImageDestroy(image);
 }
