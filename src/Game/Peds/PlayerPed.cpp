@@ -304,6 +304,334 @@ void CPlayerPed::ReApplyMoveAnims()
     }
 }
 
+void CPlayerPed::SetRealMoveAnim()
+{
+    CAnimBlendAssociation *pWalk = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_WALK);
+    CAnimBlendAssociation *pRun = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_RUN);
+    CAnimBlendAssociation *pSprint = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_RUNFAST);
+    CAnimBlendAssociation *pStartWalk = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_STARTWALK);
+    CAnimBlendAssociation *pIdle = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_IDLE);
+    CAnimBlendAssociation *pRunStop1 = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_RUNSTOP1);
+    CAnimBlendAssociation *pRunStop2 = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_RUNSTOP2);
+    CAnimBlendAssociation *pLeft = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_TURN_L);
+    CAnimBlendAssociation *pRight = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_TURN_R);
+
+    CAnimBlendAssociation *pIdleTired = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_IDLE_TIRED);
+
+    if (m_nPedFlags.bResetWalkAnims)
+    {
+        if (pWalk)
+            pWalk->SetCurrentTime(0.0f);
+        if (pRun)
+            pRun->SetCurrentTime(0.0f);
+        if (pSprint)
+            pSprint->SetCurrentTime(0.0f);
+        m_nPedFlags.bResetWalkAnims = false;
+    }
+
+    // the original stores m_eMoveState itself throughout, where Android calls SetMoveState (0x5dec00)
+    if ((pRunStop1 && pRunStop1->IsFlagSet(ABA_FLAG_ISPLAYING)) ||
+        (pRunStop2 && pRunStop2->IsFlagSet(ABA_FLAG_ISPLAYING)))
+    {
+        m_eMoveState = PEDMOVE_RUN;
+        if (pRunStop1 && !pRunStop1->IsFlagSet(ABA_FLAG_ISPLAYING) &&
+            pRunStop1->GetCurrentTime() < pRunStop1->GetTotalTime())
+            pRunStop1->SetFlag(ABA_FLAG_ISPLAYING);
+    }
+    else if ((pRunStop1 && pRunStop1->GetBlendDelta() >= 0.0f) || (pRunStop2 && pRunStop2->GetBlendDelta() >= 0.0f))
+    {
+        if (pRunStop1)
+        {
+            pRunStop1->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+            pRunStop1->SetBlendAmount(1.0f);
+            pRunStop1->SetBlendDelta(-8.0f);
+        }
+        else if (pRunStop2)
+        {
+            pRunStop2->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+            pRunStop2->SetBlendAmount(1.0f);
+            pRunStop2->SetBlendDelta(-8.0f);
+        }
+        RestoreHeadingRate();
+
+        if (pIdle == NULL)
+            pIdle = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+        pIdle->SetBlendAmount(0.0f);
+        pIdle->SetBlendDelta(8.0f);
+    }
+    else if (GetPlayerData()->m_moveBlendRatio == 0.0f && pSprint == NULL)
+    {
+        if (GetPadFromPlayer()->ForceCameraBehindPlayer() && GetPadFromPlayer()->AimWeaponLeftRight(NULL) &&
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+        {
+            static float PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT = 1.0f;
+            if (GetPadFromPlayer()->AimWeaponLeftRight(NULL) < 0.0)
+            {
+                if (pLeft == NULL || pLeft->GetBlendDelta() < 0.0f ||
+                    (pLeft->GetBlendAmount() < 1.0f && pLeft->GetBlendDelta() <= 0.0f))
+                    pLeft = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_L, 16.0f);
+                pLeft->SetSpeed(fabsf(GetPadFromPlayer()->AimWeaponLeftRight(NULL)) *
+                                PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT / 128.0f);
+            }
+            else
+            {
+                if (pRight == NULL || pRight->GetBlendDelta() < 0.0f ||
+                    (pRight->GetBlendAmount() < 1.0f && pRight->GetBlendDelta() <= 0.0f))
+                    pRight = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_R, 16.0f);
+                pRight->SetSpeed(fabsf(GetPadFromPlayer()->AimWeaponLeftRight(NULL)) *
+                                 PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT / 128.0f);
+            }
+
+            if (pIdle && pIdle->GetBlendAmount() <= 0.01f)
+                delete pIdle;
+        }
+        else if (pIdle == NULL)
+            CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+
+        if (GetPlayerData()->m_fSprintEnergy < 0.0f && !GetPedIntelligence()->GetTaskFighting() &&
+            !GetPedIntelligence()->GetTaskUseGun() && !GetPedIntelligence()->GetTaskDuck(true) &&
+            !GetPedIntelligence()->GetTaskThrow() && !GetPedIntelligence()->GetTaskJetPack() &&
+            !CWorld::TestSphereAgainstWorld(GetPosition(), 0.5f, NULL, true, false, false, false, false, false))
+        {
+            if (pIdleTired == NULL)
+            {
+                if (CClothes::GetDefaultPlayerMotionGroup() == ANIM_PLAYER_FAT_PED)
+                    pIdleTired = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_PLAYER_FAT_TIRED_PED,
+                                                              ANIM_STD_IDLE_TIRED, 4.0f);
+                else
+                    pIdleTired =
+                        CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
+                pIdleTired->SetFlag(ABA_FLAG_ISPLAYING);
+            }
+        }
+        else if (pIdleTired && pIdleTired->GetBlendAmount() > 0.0f && pIdleTired->GetBlendDelta() >= 0.0f)
+        {
+            pIdleTired->ClearFlag(ABA_FLAG_ISPLAYING);
+            pIdleTired->SetBlendDelta(-2.0f);
+        }
+
+        m_eMoveState = PEDMOVE_STILL;
+    }
+    else
+    {
+        if (pIdle)
+        {
+            if (!pStartWalk)
+            {
+                pStartWalk = CAnimManager::AddAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_STARTWALK);
+            }
+            else
+            {
+                pStartWalk->SetBlendAmount(1.0f);
+                pStartWalk->SetBlendDelta(0.0f);
+            }
+            if (pWalk)
+                pWalk->SetCurrentTime(0.0f);
+            if (pRun)
+                pRun->SetCurrentTime(0.0f);
+            delete pIdle;
+            if (pIdleTired)
+                pIdleTired->SetBlendDelta(-4.0f);
+            delete pSprint;
+            pSprint = NULL;
+            m_eMoveState = PEDMOVE_WALK;
+        }
+
+        if (pRunStop1)
+        {
+            delete pRunStop1;
+            RestoreHeadingRate();
+        }
+        if (pRunStop2)
+        {
+            delete pRunStop2;
+            RestoreHeadingRate();
+        }
+        if (pLeft)
+            delete pLeft;
+        if (pRight)
+            delete pRight;
+
+        if (pWalk == NULL)
+        {
+            pWalk = CAnimManager::AddAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_WALK);
+            pWalk->SetBlendAmount(0.0f);
+        }
+        if (pRun == NULL)
+        {
+            pRun = CAnimManager::AddAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUN);
+            pRun->SetBlendAmount(0.0f);
+        }
+
+        if (pStartWalk && (!pStartWalk->IsFlagSet(ABA_FLAG_ISPLAYING) ||
+                           pStartWalk->GetCurrentTime() + pStartWalk->GetTimeStep() >= pStartWalk->GetTotalTime()))
+        {
+            delete pStartWalk;
+            pWalk->SetFlag(ABA_FLAG_ISPLAYING);
+            pRun->SetFlag(ABA_FLAG_ISPLAYING);
+            pStartWalk = NULL;
+        }
+
+        if (GetMoveState() == PEDMOVE_SPRINT)
+        {
+            if (pStartWalk)
+                m_eMoveState = PEDMOVE_STILL;
+        }
+
+        if (pSprint && (GetMoveState() != PEDMOVE_SPRINT || GetPlayerData()->m_moveBlendRatio < 0.4f))
+        {
+            if (pSprint->GetBlendAmount() == 0.0f)
+            {
+                pSprint->SetBlendDelta(-1000.0f);
+                pSprint->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+            }
+            else if (pSprint->GetBlendDelta() < 0.0f && pSprint->GetBlendAmount() < 0.8f)
+            {
+                if (GetPlayerData()->m_moveBlendRatio < 1.0f)
+                {
+                    pSprint->SetBlendDelta(-8.0f);
+                    pRun->SetBlendDelta(8.0f);
+                }
+            }
+            else if (GetPlayerData()->m_moveBlendRatio < 0.4f)
+            {
+                if (pSprint->GetCurrentTime() / pSprint->GetTotalTime() < 0.5)
+                {
+                    pRunStop1 = CAnimManager::AddAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_RUNSTOP1);
+                    pRunStop1->SetBlendAmount(1.0f);
+                    pRunStop1->SetDeleteCallback(RestoreHeadingRateCB, this);
+                }
+                else
+                {
+                    pRunStop2 = CAnimManager::AddAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_RUNSTOP2);
+                    pRunStop2->SetBlendAmount(1.0f);
+                    pRunStop2->SetDeleteCallback(RestoreHeadingRateCB, this);
+                }
+                SetHeadingRate(0.0f);
+                pSprint->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+                pSprint->SetBlendDelta(-1000.0f);
+                pWalk->ClearFlag(ABA_FLAG_ISPLAYING);
+                pRun->ClearFlag(ABA_FLAG_ISPLAYING);
+                pWalk->SetBlendAmount(0.0f);
+                pRun->SetBlendAmount(0.0f);
+                pWalk->SetBlendDelta(0.0f);
+                pRun->SetBlendDelta(0.0f);
+            }
+            else if (pSprint->GetBlendDelta() >= 0.0f)
+            {
+                pSprint->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+                pSprint->SetBlendDelta(-1.0f);
+                pRun->SetBlendDelta(1.0f);
+            }
+
+            if (GetPlayerData()->m_moveBlendRatio > 1.0f)
+                m_eMoveState = PEDMOVE_RUN;
+            else
+                m_eMoveState = PEDMOVE_WALK;
+        }
+        else if (pStartWalk)
+        {
+            pWalk->ClearFlag(ABA_FLAG_ISPLAYING);
+            pRun->ClearFlag(ABA_FLAG_ISPLAYING);
+            pWalk->SetBlendAmount(0.0f);
+            pRun->SetBlendAmount(0.0f);
+        }
+        else if (GetMoveState() == PEDMOVE_SPRINT)
+        {
+            if (!pSprint)
+            {
+                if (pRun->GetBlendAmount() < 1.0f)
+                {
+                    if (pWalk->GetBlendAmount() == 0.0f && pRun->GetBlendAmount() == 0.0f)
+                        pWalk->SetBlendAmount(1.0f);
+
+                    if (pRun->GetBlendDelta() <= 0.0f)
+                        pRun =
+                            CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUN, 4.0f);
+
+                    GetPlayerData()->m_moveBlendRatio = 1.0f + pRun->GetBlendDelta();
+                }
+                else
+                {
+                    pSprint =
+                        CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUNFAST, 2.0f);
+                }
+            }
+            else if (pSprint->GetBlendDelta() < 0.0f)
+            {
+                pSprint->SetBlendDelta(2.0f);
+                pRun->SetBlendDelta(-2.0f);
+            }
+
+            if (pSprint)
+                CStats::UpdateStatsWhenSprinting();
+        }
+        else if (GetPlayerData()->m_moveBlendRatio < 1.0f)
+        {
+            pWalk->SetBlendAmount(1.0f);
+            pRun->SetBlendAmount(0.0f);
+            pWalk->SetBlendDelta(0.0f);
+            pRun->SetBlendDelta(0.0f);
+            m_eMoveState = PEDMOVE_WALK;
+        }
+        else if (GetPlayerData()->m_moveBlendRatio < 2.0f)
+        {
+            pWalk->SetBlendAmount(2.0f - GetPlayerData()->m_moveBlendRatio);
+            pRun->SetBlendAmount(GetPlayerData()->m_moveBlendRatio - 1.0f);
+            pWalk->SetBlendDelta(0.0f);
+            pRun->SetBlendDelta(0.0f);
+            m_eMoveState = PEDMOVE_RUN;
+        }
+        else
+        {
+            pWalk->SetBlendAmount(0.0f);
+            pRun->SetBlendAmount(1.0f);
+            pWalk->SetBlendDelta(0.0f);
+            pRun->SetBlendDelta(0.0f);
+            m_eMoveState = PEDMOVE_RUN;
+            CStats::UpdateStatsWhenRunning();
+        }
+    }
+
+    if (GetPlayerData()->m_bAdrenaline)
+    {
+        if (CTimer::GetTimeInMilliseconds() > GetPlayerData()->m_AdrenalineEndTime &&
+            !CCheat::IsCheatActive(CCheat::ADRENALINE_CHEAT))
+        {
+            GetPlayerData()->m_bAdrenaline = false;
+            CTimer::ms_fTimeScale = 1.0f;
+            if (pStartWalk)
+                pStartWalk->SetSpeed(1.0f);
+            if (pWalk)
+                pWalk->SetSpeed(1.0f);
+            if (pRun)
+                pRun->SetSpeed(1.0f);
+            if (pSprint)
+                pSprint->SetSpeed(1.0f);
+        }
+        else
+        {
+            CTimer::ms_fTimeScale = 1.0f / 3.0f;
+            if (pStartWalk)
+                pStartWalk->SetSpeed(2.0f);
+            if (pWalk)
+                pWalk->SetSpeed(2.0f);
+            if (pRun)
+                pRun->SetSpeed(2.0f);
+            if (pSprint)
+                pSprint->SetSpeed(2.0f);
+        }
+    }
+
+    if (pSprint)
+    {
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FIXED)
+            pSprint->SetSpeed(0.7f);
+        else
+            pSprint->SetSpeed(CMaths::Max(1.0f, GetButtonSprintResults(SPRINT_ON_FOOT)));
+    }
+}
+
 bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
 {
     CPad *pPad = GetPadFromPlayer();
