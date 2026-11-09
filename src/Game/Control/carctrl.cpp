@@ -9317,12 +9317,12 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
 }
 #endif
 
-#ifdef NONMATCHING
 // Unlike Android's: GOTOCOORDINATES_STRAIGHTLINE and _ACCURATE are one case (the original's jump table gives them one
-// target). Still 0x4f bytes short: the original keeps the identical bodies of MISSION_NONE and EMERGENCYVEHICLE_STOP /
-// STOP_FOREVER, and of the straight-line cases and SLOWLY_DRIVE_TOWARDS_PLAYER_1, apart, each with its own registers
-// (cl merges ours; return for break and the cases reordered or merged change nothing), and the ram distance's x term
-// loads its two GetPosition() factors the other way round
+// target), and the case bodies follow the original's layout, with that case before MISSION_NONE and
+// SLOWLY_DRIVE_TOWARDS_PLAYER_1 just before _2: in Android's order cl merges the identical bodies of MISSION_NONE and
+// the stop cases, and of the straight-line cases and SLOWLY_DRIVE_TOWARDS_PLAYER_1, which the original keeps apart.
+// APPROACHPLAYER_CLOSE's distance goes straight into its `if` (Android keeps it in Dist): with that local the ram
+// distance's x term loads its two GetPosition() factors the other way round (docs/symptoms/2026-11-09-1505-*).
 void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                  float *pBrakePedal, bool *pHandBrake)
 {
@@ -9446,8 +9446,7 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
         break;
     case CAutoPilot::MISSION_APPROACHPLAYER_CLOSE:
     {
-        float Dist = (FindPlayerCoors(-1) - pVehicle->GetPosition()).Magnitude();
-        if (Dist < 10.0f)
+        if ((FindPlayerCoors(-1) - pVehicle->GetPosition()).Magnitude() < 10.0f)
         {
             *pSteerAngle = 0.0f;
             *pGasPedal = 0.0f;
@@ -9510,6 +9509,12 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
             ((CPhysical *)pVehicle->AutoPilot.pTargetEntity)->GetMoveSpeed().y, pSteerAngle, pGasPedal, pBrakePedal,
             pHandBrake);
         break;
+    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
+                                              pHandBrake);
+        break;
     case CAutoPilot::MISSION_NONE:
         *pSteerAngle = 0.0f;
         *pGasPedal = 0.0f;
@@ -9522,17 +9527,6 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
         *pGasPedal = 0.0f;
         *pHandBrake = true;
         *pBrakePedal = 0.5f;
-        break;
-    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE:
-    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE:
-        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
-                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
-                                              pHandBrake);
-        break;
-    case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1:
-        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
-                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
-                                              pHandBrake);
         break;
     case CAutoPilot::MISSION_CRUISE:
     case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
@@ -9573,6 +9567,11 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
         break;
     case CAutoPilot::MISSION_BOAT_CIRCLEPLAYER:
         SteerAIBoatWithPhysicsCirclingPlayer(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
+                                              pHandBrake);
         break;
     case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2:
         SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, FindPlayerCoors(-1).x, FindPlayerCoors(-1).y, pSteerAngle,
@@ -9680,4 +9679,3 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
         break;
     }
 }
-#endif

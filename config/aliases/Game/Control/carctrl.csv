@@ -127,8 +127,10 @@ name,label
 ?SetUpDriver@CVehicle@@QAEPAVCPed@@H_N0@Z,_ZN8CVehicle11SetUpDriverEibb
 ?SetupPassenger@CVehicle@@QAEPAVCPed@@HH_N0@Z,_ZN8CVehicle14SetupPassengerEiibb
 ?SlowCarDownForOtherCar@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAMM@Z,sub_42d0e0
+?SteerAICarBlockingPlayerForwardAndBack@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,sub_422b20
 ?SteerAICarWithPhysicsFollowPath@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,_ZN8CCarCtrl31SteerAICarWithPhysicsFollowPathEP8CVehiclePfS2_S2_Pb
 ?SteerAICarWithPhysicsFollowPath_Racing@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,sub_435830
+?SteerAIHeliToKeepEntityInView@CCarCtrl@@SAXPAVCAutomobile@@@Z,sub_42aeb0
 ?StreamFireEngineAndFireman@CStreaming@@SA_N_N@Z,_ZN10CStreaming26StreamFireEngineAndFiremanEb
 ?StuckCars@CTheScripts@@2VCStuckCarCheck@@A,_ZN11CTheScripts9StuckCarsE
 ?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,_ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent
@@ -214,6 +216,7 @@ __real@39d1b717,unk_858fc0
 __real@3a83126f,unk_858cdc
 __real@3b03126f,unk_858f44
 __real@3bc0c0c1,unk_858f94
+__real@3bcccccd,unk_859050
 __real@3c23d70a,unk_858c58
 __real@3c3da12f,unk_858eec
 __real@3ca3d70a,unk_858b38
@@ -311,6 +314,7 @@ __real@47afc800,unk_85900c
 __real@47c35000,unk_858ef8
 __real@4e6e6b28,unk_858fec
 __real@4f800000,unk_858c54
+__real@bca3d70a,unk_85904c
 __real@bd4ccccd,unk_85901c
 __real@bd888889,unk_85903c
 __real@bdaaaaab,unk_859034
