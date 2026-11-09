@@ -5231,13 +5231,11 @@ static const float PLAYERCAR_WHEELTILT_MULT = -1.0f;
 static const float PLAYERCAR_WHEELSTEER_MULT = 0.6f;
 static const float KART_WHEEL_WIDTH_MULT = 3.0f;
 
-/* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as only it makes cl emit this file's out-of-line
-   CVehicleModelInfo::GetWheelScale (6a06f0) and GetWheelModelId (6a0710). PC's (written from the asm): no splash colour,
-   nWheelNumber and fRhsWheel set before the wheel's flag, fAckermanSteer tested before the option flag, the solid axles'
-   tilt in the call with a -1.0f of its own, PLAYERCAR_WHEELTILT_MULT for the other axles, and the frame test as
-   (m_FrameCounter - 1) & 1 (which gives the original's dec, where (m_FrameCounter & 1) == 0, ! and % 2 don't).
-   0x8a0 bytes against the original's 0x8c0: the original pushes RotateY's argument in each of the six ASin arms and
-   jumps to the call, where cl merges the push into the shared tail */
+/* PC's (written from the asm): no splash colour, nWheelNumber and fRhsWheel set before the wheel's flag, fAckermanSteer
+   tested before the option flag, the solid axles' tilt with a -1.0f of its own (PLAYERCAR_WHEELTILT_MULT is for the
+   other axles) in a local, as Android's fTiltAngle (with the ATan2 in the call, the six ASin arms share their push),
+   and the frame test as (m_FrameCounter - 1) & 1 (which gives the original's dec, where (m_FrameCounter & 1) == 0, !
+   and % 2 don't) */
 void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 {
     if (m_aCarNodes[nWheelIndex] == NULL)
@@ -5411,10 +5409,11 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         int32 nOppositeWheel;
         nOppositeWheel = nWheelNumber > 1 ? nWheelNumber - 2 : nWheelNumber + 2;
 
-        // PC's: the tilt in the call, and a -1.0f of its own here (PLAYERCAR_WHEELTILT_MULT is for the other axles)
-        matrix.RotateY(CMaths::ATan2(
+        // PC's: the tilt worked out here, with a -1.0f of its own (PLAYERCAR_WHEELTILT_MULT is for the other axles)
+        float fTiltAngle = CMaths::ATan2(
             (m_aWheelSuspensionHeights[nWheelNumber] - m_aWheelSuspensionHeights[nOppositeWheel]) * fRhsWheel * -1.0f,
-            2.0f * CMaths::Abs(posn.y)));
+            2.0f * CMaths::Abs(posn.y));
+        matrix.RotateY(fTiltAngle);
     }
     else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == 539) &&
              m_aRatioHistory[nWheelNumber] < BILLS_EXTENSION_LIMIT && !m_nVehicleFlags.bIsDrowning)
