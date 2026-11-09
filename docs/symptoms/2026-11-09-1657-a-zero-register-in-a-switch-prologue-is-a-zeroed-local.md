@@ -12,3 +12,8 @@ starts from `ebp` with no `xor` of its own (case 2522's `add ebp, 20h` / `cmp eb
 Android loop written `while (PickupIndex < NUMPICKUPS && !bPickupFound)`, the index test first, gave `xor ebp, ebp`: `cl`
 hoists the counter's `0` into the prologue and reuses the register as its zero everywhere else. Initialisers on locals that
 every case assigns before use change nothing.
+
+A local that only ever holds the zero doesn't do it: in `CAEFrontendAudioEntity::AddAudioEvent` (4dd4a0, #120), whose
+original keeps `ebx` = 0 across a 100-case switch, an `Int16 nPlayTime = 0;` passed to every `Initialise` was propagated
+away and cl still zeroed `eax` for the prologue's stores only. The local has to take another value on some path, as
+`pVehicle` and the loop counter do. That function is a draft: Android has no such local, and nothing else in it differs.
