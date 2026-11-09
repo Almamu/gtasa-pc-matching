@@ -4,10 +4,15 @@
 #include "AudioEngine.h"
 #include "RadioStations.h"
 #include "PC/GameAudioEvents.h"
+#include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
+#include "../Core/player.h"
+#include "../FrontEnd/hud_colour.h"
+#include "../Renderer/font.h"
 #include "../Text/text.h"
+#include "../skeleton/skeleton.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -445,6 +450,54 @@ GxtChar *CAERadioTrackManager::GetRadioStationName(Int8 Station)
         return (GxtChar *)TheText.Get(KeyName);
     }
     return NULL;
+}
+
+void CAERadioTrackManager::DisplayRadioStationName()
+{
+    int CurrentStationID;
+    char *pStationName;
+
+    // PC tests the replay where Android tests the vehicle for a BMX or a train
+    if (!CTimer::m_UserPause && !CTimer::m_CodePause && !TheCamera.m_WideScreenOn && FindPlayerVehicle(-1, false) &&
+        CReplay::Mode != 1)
+    {
+        if (m_bDisplayNewStationName && IsVehicleRadioActive())
+        {
+            m_nStationNameDisplayEndTimeMs = CTimer::GetTimeInMilliseconds() + 2500;
+            m_bDisplayNewStationName = false;
+        }
+
+        if (CTimer::GetTimeInMilliseconds() < m_nStationNameDisplayEndTimeMs)
+        {
+            // the station the pending retunes land on, wrapping round past RS_OFF (PC doesn't skip the MP3 player)
+            CurrentStationID = m_RequestedSettings.StationID + m_nRetunesPending;
+            if (CurrentStationID != RS_POLICE_BAND)
+            {
+                if (CurrentStationID <= 0)
+                    CurrentStationID += RS_OFF;
+                else if (CurrentStationID >= NUM_RADIO_STATIONS)
+                    CurrentStationID -= RS_OFF;
+                pStationName = (char *)GetRadioStationName(CurrentStationID);
+                CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+                CFont::SetJustify(false);
+                CFont::SetBackground(false, false);
+                CFont::SetScale(0.6f * (RsGlobal.screenWidth * (1.0f / 640.0f)),
+                                0.9f * (RsGlobal.screenHeight * (1.0f / 448.0f)));
+                CFont::SetProportional(true);
+                CFont::SetOrientation(FO_CENTRE);
+                CFont::SetRightJustifyWrap(0.0f);
+                CFont::SetEdge(1);
+                CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+                if (m_nRetunesPending || m_nPreviousRetunesPending)
+                    CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_GREY));
+                else
+                    CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_YELLOW));
+                CFont::PrintString(RsGlobal.screenWidth / 2, 22.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)),
+                                   pStationName);
+                RenderFontBuffer();
+            }
+        }
+    }
 }
 
 Int8 CAERadioTrackManager::ChooseMusicTrackIndex(Int8 Station)

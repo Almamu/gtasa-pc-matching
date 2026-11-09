@@ -7,8 +7,10 @@ name,label
 ?ChooseTracksForStation@CAERadioTrackManager@@AAEXC@Z,_ZN20CAERadioTrackManager22ChooseTracksForStationEa
 ?GetStatValue@CStats@@SAMG@Z,_ZN6CStats12GetStatValueEt
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
+?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?StaticGetPlayerVehicleAudioSettingsForRadio@CAEVehicleAudioEntity@@SAPAUtVehicleAudioSettings@@XZ,_ZN21CAEVehicleAudioEntity43StaticGetPlayerVehicleAudioSettingsForRadioEv
 ?StopRadio@CAERadioTrackManager@@QAEXPAUtVehicleAudioSettings@@E@Z,_ZN20CAERadioTrackManager9StopRadioEP21tVehicleAudioSettingsh
+?TheCamera@@3VCCamera@@A,TheCamera
 ?TheText@@3VCText@@A,TheText
 ?TrackRadioStation@CAERadioTrackManager@@AAEECE@Z,sub_4eac30
 ?UpdateRadioVolumes@CAERadioTrackManager@@AAEXXZ,_ZN20CAERadioTrackManager18UpdateRadioVolumesEv
@@ -59,4 +61,10 @@ name,label
 ?ms_nGameClockMonths@CClock@@2EA,_ZN6CClock19ms_nGameClockMonthsE
 ?unk_b6b976@@3GA,unk_b6b976
 _AudioEngine,AudioEngine
+_HudColour,HudColour
+__real@3acccccd,unk_859520
+__real@3b124925,unk_859524
+__real@3f19999a,unk_858cc8
+__real@3f666666,unk_858c20
+__real@41b00000,unk_858f8c
 _sprintf,sprintf

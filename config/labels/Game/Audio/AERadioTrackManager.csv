@@ -14,6 +14,7 @@ _ZN20CAERadioTrackManager20IsVehicleRadioActiveEv,__placed_f4e9800,0
 _ZN20CAERadioTrackManager21ChooseMusicTrackIndexEa,__placed_f4ea270,0
 _ZN20CAERadioTrackManager21PlayRadioAnnouncementEj,__placed_f4e8400,0
 _ZN20CAERadioTrackManager22GetRadioStationNameKeyEaPc,__placed_f4e8380,0
+_ZN20CAERadioTrackManager23DisplayRadioStationNameEv,__placed_f4e9e50,0
 _ZN20CAERadioTrackManager23SetRadioAutoRetuneOnOffEh,__placed_f4e82e0,0
 _ZN20CAERadioTrackManager24GetCurrentRadioStationIDEv,__placed_f4e83f0,0
 _ZN20CAERadioTrackManager24InitialiseRadioStationIDEa,__placed_f4e8330,0
@@ -64,6 +65,12 @@ loc_4e981b,__placed_f4e9800,27
 loc_4e9dfa,__placed_f4e9db0,74
 loc_4e9e0b,__placed_f4e9db0,91
 loc_4e9e3b,__placed_f4e9e10,43
+loc_4e9ebf,__placed_f4e9e50,111
+loc_4e9ee7,__placed_f4e9e50,151
+loc_4e9eef,__placed_f4e9e50,159
+loc_4e9fa6,__placed_f4e9e50,342
+loc_4e9fba,__placed_f4e9e50,362
+loc_4ea003,__placed_f4e9e50,435
 loc_4ea280,__placed_f4ea270,16
 loc_4ea286,__placed_f4ea270,22
 loc_4ea2a5,__placed_f4ea270,53
