@@ -64,11 +64,15 @@ Bool8 CCamera::GetFading()
     return m_bFading;
 }
 
+// two ifs rather than Android's ?:, which compile the same here; inlined into Process_FollowPedWithMouse, the ?: left
+// a sete and a compare with FADING_IN where the original tests m_iFadingDirection directly
 int CCamera::GetFadingDirection()
 {
     if (!m_bFading)
         return NOT_FADING;
-    return m_iFadingDirection == FADE_IN ? FADING_IN : FADING_OUT;
+    if (m_iFadingDirection == FADE_IN)
+        return FADING_IN;
+    return FADING_OUT;
 }
 
 int CCamera::GetScreenFadeStatus()
@@ -7112,6 +7116,250 @@ bool CCam::Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientati
 
     return bReturnOk;
 }
+
+extern float fBaseDist;
+extern float fAngleDist;
+extern float fFalloff;
+extern float fStickSens;
+extern float fTranslateCamUp;
+extern uint16 nFadeControlThreshhold;
+extern float fDefaultAlphaOrient;
+
+static TweakFloat fTweakFOV = 1.1f;
+static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
+
+#ifdef NONMATCHING
+// Only the mouse arm differs: the original works out fStickX and fStickY first and keeps them on the x87 stack while it
+// multiplies the FOV scale in, where cl computes the FOV scale first and each stick value at its use. Tried: the scale as
+// a local, written out, as FOV / 80, in other groupings and orders, the two offsets the other way round and the sticks
+// declared in the arm. The keyboard arm only gets the original's order of products with the parentheses below (cl
+// otherwise pulls out a common factor), so they may be a FAKEMATCH too. PC's mouse offsets use CCamera's mouse
+// accelerations, it sets fDefaultDistFromPed from fBaseDist and adds the cosine in each arm, keeps the colliding point's offset in a local for the sphere loop, has the
+// widescreen if whose arms are the same, and puts its constants first in MIN and MAX
+void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                                      float SpeedVarDesired)
+{
+    CVector vecTargetCoords;
+    float MaxRotationUp = PI / 4.0f;
+    float MaxRotationDown = 89.5f * PI / 180.0f;
+    float fStickX, fStickY;
+    float StickAlphaOffset = 0.0f;
+    float StickBetaOffset = 0.0f;
+    bool HackPlayerOnStoppingTrain = false;
+
+    FOV = 70.0f;
+
+    if (!CamTargetEntity->GetIsTypePed())
+        return;
+
+    if (ResetStatics)
+    {
+        Rotating = false;
+        m_bCollisionChecksOn = true;
+
+        CPad::GetPad(0)->ClearMouseHistory();
+
+        ResetStatics = false;
+    }
+
+    if (FindPlayerVehicle(-1, false))
+    {
+        if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+            HackPlayerOnStoppingTrain = true;
+    }
+
+    vecTargetCoords = ThisCamsTarget;
+    vecTargetCoords.z += fTranslateCamUp;
+
+    if (CPad::GetPad(0)->DisablePlayerControls & 0x20)
+    {
+        CVector vecCam2Target = Source - vecTargetCoords;
+        vecCam2Target.Normalise();
+        float fNewBeta = 0.0f;
+        if (vecCam2Target.z < -0.9f)
+            fNewBeta = TargetOrientation + PI;
+        else
+            fNewBeta = CMaths::ATan2(vecCam2Target.y, vecCam2Target.x);
+
+        StickBetaOffset = fNewBeta - Beta;
+        StickAlphaOffset = 0.0f;
+    }
+    else
+    {
+        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+
+        if ((vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f) && !CPad::GetPad(0)->DisablePlayerControls)
+        {
+            fStickX = vecMouseMovement.x * -2.5f;
+            fStickY = vecMouseMovement.y * 4.0f;
+
+            StickBetaOffset = (CCamera::m_fMouseAccelHorzntl * (FOV * 0.0125f)) * fStickX;
+            StickAlphaOffset = ((FOV * 0.0125f) * fStickY) * CCamera::m_fMouseAccelVertical;
+        }
+        else
+        {
+            fStickX = -CPad::GetPad(0)->LookAroundLeftRight();
+            fStickY = CPad::GetPad(0)->LookAroundUpDown();
+
+            StickBetaOffset = (((5.0f / 70.0f) * (FOV * 0.0125f)) * CTimer::GetTimeStep()) * fStickSens * fStickX;
+            StickAlphaOffset = (((((FOV * 0.0125f) * (3.0f / 70.0f)) * CTimer::GetTimeStep()) * fStickY) * fStickSens);
+        }
+    }
+
+    if ((TheCamera.GetFading() && TheCamera.GetFadingDirection() == FADING_IN &&
+         CDraw::FadeValue > nFadeControlThreshhold) ||
+        CDraw::FadeValue > 200 || CPad::GetPad(0)->DisablePlayerControls & 0x20)
+    {
+        if (Alpha < fDefaultAlphaOrient - 0.05f)
+            StickAlphaOffset = 0.05f;
+        else if (Alpha < fDefaultAlphaOrient)
+            StickAlphaOffset = fDefaultAlphaOrient - Alpha;
+        else if (Alpha > fDefaultAlphaOrient + 0.05f)
+            StickAlphaOffset = -0.05f;
+        else if (Alpha > fDefaultAlphaOrient)
+            StickAlphaOffset = fDefaultAlphaOrient - Alpha;
+        else
+            StickAlphaOffset = 0.0f;
+    }
+
+    Beta += StickBetaOffset;
+    Alpha += StickAlphaOffset;
+    ClipBeta();
+
+    if (Alpha > MaxRotationUp)
+        Alpha = MaxRotationUp;
+    else if (Alpha < -MaxRotationDown)
+        Alpha = -MaxRotationDown;
+
+    float fDefaultDistFromPed = fBaseDist;
+    if (Alpha > 0.0f)
+        fDefaultDistFromPed += fAngleDist * CMaths::Cos(MIN(HALFPI, fFalloff * Alpha));
+    else
+        fDefaultDistFromPed += fAngleDist * CMaths::Cos(Alpha);
+
+    if (TheCamera.m_bUseTransitionBeta == true)
+        Beta = m_fTransitionBeta;
+
+    if (TheCamera.m_bCamDirectlyBehind == true)
+        Beta = TheCamera.m_PedOrientForBehindOrInFront + PI;
+
+    if (TheCamera.m_bCamDirectlyInFront == true)
+        Beta = TheCamera.m_PedOrientForBehindOrInFront;
+
+    if (HackPlayerOnStoppingTrain)
+        Beta = TargetOrientation;
+
+    Front =
+        CVector(-CMaths::Cos(Beta) * CMaths::Cos(Alpha), -CMaths::Cos(Alpha) * CMaths::Sin(Beta), CMaths::Sin(Alpha));
+
+    Source = vecTargetCoords - fDefaultDistFromPed * Front;
+    m_cvecTargetCoorsForFudgeInter = vecTargetCoords;
+
+    CColPoint colPoint;
+    CEntity *pHitEntity = NULL;
+
+    CWorld::pIgnoreEntity = CamTargetEntity;
+    if (CWorld::ProcessLineOfSight(vecTargetCoords, Source, colPoint, pHitEntity, true, true, true, true, false, false,
+                                   true, false))
+    {
+        float fDistColToPed = (vecTargetCoords - colPoint.GetPosition()).Magnitude();
+        float fDistCamToCol = fDefaultDistFromPed - fDistColToPed;
+
+        if (pHitEntity->GetIsTypePed() && fDistCamToCol > 0.4f)
+        {
+            if (CWorld::ProcessLineOfSight(colPoint.GetPosition(), Source, colPoint, pHitEntity, true, true, true, true,
+                                           false, false, true, false))
+            {
+                fDistColToPed = (vecTargetCoords - colPoint.GetPosition()).Magnitude();
+                Source = colPoint.GetPosition();
+                if (fDistColToPed < 0.6f)
+                    RwCameraSetNearClipPlane(Scene.camera, MAX(0.05f, fDistColToPed - 0.3f));
+            }
+            else
+            {
+                RwCameraSetNearClipPlane(Scene.camera, MIN(0.9f, fDistCamToCol - 0.35f));
+            }
+        }
+        else
+        {
+            Source = colPoint.GetPosition();
+            if (fDistColToPed < 0.6f)
+                RwCameraSetNearClipPlane(Scene.camera, MAX(0.05f, fDistColToPed - 0.3f));
+        }
+    }
+
+    CWorld::pIgnoreEntity = NULL;
+
+    int32 nCountLoop = 0;
+    CVector vecTest;
+    float fTanFOV = CMaths::Tan((FOV * (PI / 180.0f)) * 0.5f);
+    if (FrontEndMenuManager.m_PrefsUseWideScreen)
+        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
+    else
+        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
+
+    float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
+    float fNearClipWidth = fNearClip * fTanFOV;
+
+    CEntity *pFindEntity = CWorld::TestSphereAgainstWorld(Source + fNearClip * Front, fNearClipWidth, NULL, true, true,
+                                                          false, true, false, false);
+    while (pFindEntity)
+    {
+        CVector vecColToSource = gaTempSphereColPoints[0].GetPosition() - Source;
+        float fTemp1 = DotProduct(vecColToSource, Front);
+        vecTest = vecColToSource - fTemp1 * Front;
+
+        fTemp1 = vecTest.Magnitude() / fTanFOV;
+        fTemp1 = MAX(0.1f, MIN(fNearClip, fTemp1));
+
+        if (fTemp1 < fNearClip)
+            RwCameraSetNearClipPlane(Scene.camera, fTemp1);
+
+        if (fTemp1 == 0.1f)
+            Source = Source + 0.3f * (vecTargetCoords - Source);
+
+        fNearClip = RwCameraGetNearClipPlane(Scene.camera);
+        fNearClipWidth = fNearClip * CMaths::Tan((FOV * (PI / 180.0f)) * 0.5f) * CDraw::GetAspectRatio() * fTweakFOV;
+        pFindEntity = CWorld::TestSphereAgainstWorld(Source + fNearClip * Front, fNearClipWidth, NULL, true, true,
+                                                     false, true, false, false);
+
+        if (++nCountLoop > 5)
+            pFindEntity = NULL;
+    }
+
+    float fNewDistance = (vecTargetCoords - Source).Magnitude();
+    if (fNewDistance < Distance)
+    {
+        Distance = fNewDistance;
+    }
+    else
+    {
+        float fTimeRateOfChange = CMaths::Pow(fMouseAvoidGeomReturnRate, CTimer::GetTimeStep());
+        Distance = Distance * fTimeRateOfChange + fNewDistance * (1.0f - fTimeRateOfChange);
+
+        if (fNewDistance > 0.05f)
+            Source = vecTargetCoords + (Source - vecTargetCoords) * Distance / fNewDistance;
+
+        float PlayCamDistWithCol = Distance - fRangePlayerRadius;
+        if (PlayCamDistWithCol < RwCameraGetNearClipPlane(Scene.camera))
+            RwCameraSetNearClipPlane(Scene.camera, MAX(PlayCamDistWithCol, 0.1f));
+    }
+
+    TheCamera.SetCamDirectlyBehind(false);
+    GetVectorsReadyForRW();
+
+    if (TheCamera.GetFadingDirection() == FADING_IN && CDraw::FadeValue > 128)
+    {
+        float CamDirection;
+        CamDirection = CMaths::ATan2(-Front.x, Front.y);
+        ((CPed *)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
+        ((CPed *)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
+
+        TheCamera.pTargetEntity->SetHeading(CamDirection);
+        TheCamera.pTargetEntity->UpdateRwMatrix();
+    }
+}
+#endif
 
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
 CIdleCam gIdleCam;
