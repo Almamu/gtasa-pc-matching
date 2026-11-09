@@ -12,8 +12,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 690d80,src/Game/Task/TaskSecondary.cpp,?GetTaskType@CTaskComplexFacial@@UBEHXZ,matching,16,90,,,,
 690d90,src/Game/Task/TaskSecondary.cpp,??1CTaskComplexFacial@@UAE@XZ,matching,16,90,,,,
 690da0,src/Game/Task/TaskSecondary.cpp,?MakeAbortable@CTaskComplexFacial@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
-690dc0,src/Game/Task/TaskSecondary.cpp,?CreateNextSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,368,00,847160,80,cc,847160
-690f30,src/Game/Task/TaskSecondary.cpp,?CreateFirstSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,144,90,8471b0,32,cc,8471b0
+690dc0,src/Game/Task/TaskSecondary.cpp,?CreateNextSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z,matching,368,90,847160,80,cc,847160
+690f30,src/Game/Task/TaskSecondary.cpp,?CreateFirstSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z,matching,144,90,8471b0,32,cc,8471b0
 690fc0,src/Game/Task/TaskSecondary.cpp,?ControlSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,624,90,8471d0,80,cc,8471d0
 691230,src/Game/Task/TaskSecondary.cpp,?SetRequest@CTaskComplexFacial@@QAEXHHHH@Z,matching,32,90,,,,
 691250,src/Game/Task/TaskSecondary.cpp,?StopAll@CTaskComplexFacial@@QAEXXZ,matching,32,90,,,,

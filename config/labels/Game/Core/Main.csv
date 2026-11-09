@@ -31,8 +31,10 @@ _Z29DoRWStuffStartOfFrame_Horizonsssssss,__placed_f53d7a0,0
 _Z4IdlePv,__placed_f53e920,0
 _Z6DoFadev,__placed_f53e600,0
 _Z7TheGamev,__placed_f53df10,0
+_ZN8CCredits6RenderEv,__placed_f53d5b0,0
 _drawMenu,__placed_f53e530,0
 _sub_53DEC0,__placed_f53dec0,0
+loc_53d5c7,__placed_f53d5b0,23
 loc_53d640,__placed_f53d610,48
 loc_53d65e,__placed_f53d610,78
 loc_53d672,__placed_f53d610,98

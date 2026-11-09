@@ -38,7 +38,7 @@ extern _ZNK14CTaskSimpleSay5CloneEv:near
 extern _ZNK22CTaskSimpleScratchHead5CloneEv:near
 extern _ZNK16CTaskSimplePause5CloneEv:near
 extern ?clone@CTaskSimpleSetCharDecisionMaker@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAVCTask@@@Z:near
+extern _ZNK39CTaskSimpleSetCharIgnoreWeaponRangeFlag5CloneEv:near
 extern _ZNK33CTaskSimpleTogglePedThreatScanner5CloneEv:near
 extern _ZNK26CTaskSimpleUninterruptable5CloneEv:near
 extern _ZNK17CTaskSimpleUseAtm5CloneEv:near
@@ -69,7 +69,7 @@ extern _ZNK16CTaskSimplePause11GetTaskTypeEv:near
 extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
 extern _ZNK14CTaskSimpleSay11GetTaskTypeEv:near
 extern ?getId@CTaskSimpleSetCharDecisionMaker@@UAEI@Z:near
-extern ?getId@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEI@Z:near
+extern _ZNK39CTaskSimpleSetCharIgnoreWeaponRangeFlag11GetTaskTypeEv:near
 extern _ZNK33CTaskSimpleTogglePedThreatScanner11GetTaskTypeEv:near
 extern _ZNK26CTaskSimpleUninterruptable11GetTaskTypeEv:near
 extern ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
@@ -78,7 +78,7 @@ extern ?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z:
 extern _ZN14CTaskSimpleSay13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZN16CTaskSimplePause13MakeAbortableEP4CPediPK6CEvent:near
 extern ?makeAbortable@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
-extern ?makeAbortable@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@IPAVCEntity@@@Z:near
+extern _ZN39CTaskSimpleSetCharIgnoreWeaponRangeFlag13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZN33CTaskSimpleTogglePedThreatScanner13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZN26CTaskSimpleUninterruptable13MakeAbortableEP4CPediPK6CEvent:near
@@ -4416,12 +4416,12 @@ unk_859eb8:
 db 00h,00h,048h,042h
 ??_7CTaskSimpleSetCharIgnoreWeaponRangeFlag@@6B@:
 dd offset ??_GCTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAVCTask@@@Z
+dd offset _ZNK39CTaskSimpleSetCharIgnoreWeaponRangeFlag5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEI@Z
+dd offset _ZNK39CTaskSimpleSetCharIgnoreWeaponRangeFlag11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset ?makeAbortable@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@IPAVCEntity@@@Z
+dd offset _ZN39CTaskSimpleSetCharIgnoreWeaponRangeFlag13MakeAbortableEP4CPediPK6CEvent
 dd offset ?processPed@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@@Z
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 aDummy:

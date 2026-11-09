@@ -6,6 +6,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5dea90,src/Game/Peds/Ped.cpp,?GetLocalSoundLevel@CEventSoundQuiet@@UBEMXZ,matching,16,90,,,,
 5deaa0,src/Game/Peds/Ped.cpp,?CanBeInterruptedBySameEvent@CEventSoundQuiet@@UBE_NXZ,matching,16,90,,,,
 5dead0,src/Game/Peds/Ped.cpp,?GetEventPriority@CEventSoundQuiet@@UBEHXZ,matching,16,90,,,,
+5de920,src/Game/Peds/Ped.cpp,??1CAEPedAudioEntity@@QAE@XZ,matching,96,90,83d7e0,32,cc,83d7e0
+5de990,src/Game/Peds/Ped.cpp,??0CAEPedWeaponAudioEntity@@QAE@XZ,matching,80,90,,,,
 5debb0,src/Game/Peds/Ped.cpp,?Initialise@CPed@@SAXXZ,matching,16,90,,,,
 5debc0,src/Game/Peds/Ped.cpp,?SetPedStats@CPed@@QAEXW4ePedStats@@@Z,matching,32,90,,,,
 5debe0,src/Game/Peds/Ped.cpp,?Update@CPed@@SAXXZ,matching,16,90,,,,

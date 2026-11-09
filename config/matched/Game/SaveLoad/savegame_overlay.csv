@@ -11,6 +11,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d2980,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CAutomobile@@UAE_NXZ,matching,32,90,,,,
 5d29a0,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CStreaming@@SA_NXZ,matching,64,90,,,,
 5d29e0,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CStreaming@@SA_NXZ,matching,64,90,,,,
+5d2a20,src/Game/SaveLoad/savegame_overlay.cpp,?LoadVehiclePool@CPools@@SA_NXZ,matching,848,90,83d5f0,192,cc,83d5f0
+5d2d70,src/Game/SaveLoad/savegame_overlay.cpp,?LoadPedPool@CPools@@SA_NXZ,matching,240,90,83d6b0,32,cc,83d6b0
 5d2e60,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CTheZones@@SA_NXZ,matching,224,90,,,,
 5d2f40,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CTheZones@@SA_NXZ,matching,224,90,,,,
 5d3020,src/Game/SaveLoad/savegame_overlay.cpp,?CopyGarageIntoSaveGarage@CSaveGarage@@QAEXPAVCGarage@@@Z,matching,160,90,,,,
@@ -49,8 +51,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d4640,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CPed@@UAE_NXZ,matching,160,90,83d6d0,32,cc,83d6d0
 5d4760,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CVehicle@@UAE_NXZ,matching,128,90,83d6f0,32,cc,83d6f0
 5d47e0,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CAutomobile@@UAE_NXZ,matching,32,90,,,,
+5d4800,src/Game/SaveLoad/savegame_overlay.cpp,?SaveVehiclePool@CPools@@SA_NXZ,matching,320,90,,,,
 5d4940,src/Game/SaveLoad/savegame_overlay.cpp,?SaveObjectPool@CPools@@SA_NXZ,matching,256,90,,,,
 5d4a40,src/Game/SaveLoad/savegame_overlay.cpp,?LoadObjectPool@CPools@@SA_NXZ,matching,256,90,,,,
+5d4b40,src/Game/SaveLoad/savegame_overlay.cpp,?SavePedPool@CPools@@SA_NXZ,matching,256,90,,,,
 5d53c0,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CRadar@@SA_NXZ,matching,96,90,,,,
 5d5420,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CIplStore@@SA_NXZ,matching,128,90,,,,
 5d54a0,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CIplStore@@SA_NXZ,matching,144,90,,,,

@@ -45,6 +45,7 @@ name,label
 ??_7CEventPlayerCollisionWithPed@@6B@,__vt__CEventPlayerCollisionWithPed
 ??_7CEventScriptedAttractor@@6B@,__vt__CEventScriptedAttractor
 ??_7CEventSeenCop@@6B@,__vt__CEventSeenCop
+??_7CTaskSimpleCarDriveTimed@@6B@,_ZTV24CTaskSimpleCarDriveTimed
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_01KDCPPGHE@r?$AA@,aR
 ??_C@_09FCCBBIPC@parachute?$AA@,aParachute

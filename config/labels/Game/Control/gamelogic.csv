@@ -26,6 +26,8 @@ _ZN10CGameLogic6UpdateEv,__placed_f442ad0,0
 _ZN10CGameLogic8PassTimeEj,__placed_f4414c0,0
 _ZN10CGameLogic9ClearSkipEb,__placed_f441560,0
 _ZN10CGameLogic9SetUpSkipE7CVectorfbP8CVehicleb,__placed_f4423c0,0
+_ZN7CWeaponC2Ev,__placed_f441e00,0
+_ZN7CWeaponD2Ev,__placed_f4411a0,0
 loc_4412b9,__placed_f441290,41
 loc_4412d7,__placed_f441290,71
 loc_4412f0,__placed_f441290,96

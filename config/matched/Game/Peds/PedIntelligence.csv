@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ff850,src/Game/Peds/PedIntelligence.cpp,?GetLifeTime@CEventEscalator@@UBEHXZ,matching,16,90,,,,
 5ff860,src/Game/Peds/PedIntelligence.cpp,??1CEventEscalator@@UAE@XZ,matching,16,90,,,,
 5ff870,src/Game/Peds/PedIntelligence.cpp,?GetEventPriority@CEventEscalator@@UBEHXZ,matching,16,90,,,,
+5ff940,src/Game/Peds/PedIntelligence.cpp,??0CTaskSimpleCarDriveTimed@@QAE@PAVCVehicle@@H@Z,matching,64,90,,,,
 5ff9d0,src/Game/Peds/PedIntelligence.cpp,?Clear@CEntityScanner@@QAEXXZ,matching,80,90,,,,
 5ffa20,src/Game/Peds/PedIntelligence.cpp,?ScanForEntitiesInRange@CEntityScanner@@MAEXHABVCPed@@@Z,matching,1088,90,,,,
 5ffe60,src/Game/Peds/PedIntelligence.cpp,?ScanForVehiclesInRange@CVehicleScanner@@QAEXABVCPed@@@Z,matching,128,90,,,,
