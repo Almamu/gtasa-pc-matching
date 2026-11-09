@@ -3,6 +3,7 @@ name,label
 ??_C@_07HDKMLHIJ@FEA_NON?$AA@,aFea_non
 ??_C@_07OMPCPLJB@FEA_MP3?$AA@,aFea_mp3
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
+?CheckForMissionStatsChanges@CAERadioTrackManager@@AAEXXZ,_ZN20CAERadioTrackManager27CheckForMissionStatsChangesEv
 ?ChooseDJBanterIndex@CAERadioTrackManager@@AAEHC@Z,_ZN20CAERadioTrackManager19ChooseDJBanterIndexEa
 ?ChooseIdentIndex@CAERadioTrackManager@@AAEHC@Z,_ZN20CAERadioTrackManager16ChooseIdentIndexEa
 ?ChooseTalkRadioShow@CAERadioTrackManager@@AAECXZ,_ZN20CAERadioTrackManager19ChooseTalkRadioShowEv
@@ -19,6 +20,7 @@ name,label
 ?TheText@@3VCText@@A,TheText
 ?TrackRadioStation@CAERadioTrackManager@@AAEECE@Z,sub_4eac30
 ?UpdateRadioVolumes@CAERadioTrackManager@@AAEXXZ,_ZN20CAERadioTrackManager18UpdateRadioVolumesEv
+?UserTrackSkipButtonJustPressed@CPad@@QAE_NXZ,CPad__UserTrackSkipButtonJustPressed
 ?daysInMonth@CClock@@2PAEA,_ZN6CClock11daysInMonthE
 ?gRadioAdverts@@3PAHA,gRadioAdverts
 ?gRadioDJBanterBC@@3PAY01HA,unk_8c8bf0
@@ -85,6 +87,7 @@ name,label
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
 _AudioEngine,AudioEngine
 _HudColour,HudColour
+__local_src_Game_Audio_AERadioTrackManager_?OldPlayTime@?1??Service@CAERadioTrackManager@@QAEXH@Z@4HA,unk_8cba68
 __real@00000000,fZero
 __real@3acccccd,unk_859520
 __real@3b124925,unk_859524

@@ -4,6 +4,7 @@
 #include "AEAudioUtility.h"
 #include "AECutsceneTrackManager.h"
 #include "AEPedSpeechAudioEntity.h"
+#include "AEStreamingChannel.h"
 #include "AudioEngine.h"
 #include "RadioStations.h"
 #include "PC/GameAudioEvents.h"
@@ -1572,5 +1573,175 @@ void CAERadioTrackManager::CheckForStationRetuneDuringPause()
             StartRadio(m_nRetuneStationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, false);
             m_nRetuneStationID = -1;
         }
+    }
+}
+
+void CAERadioTrackManager::Service(int TrackPlayTime)
+{
+    Int8 TrackIndex;
+    static int OldPlayTime = -1;  // written and never read
+
+    OldPlayTime = m_ActiveSettings.PlayTime;
+    m_ActiveSettings.PlayTime = TrackPlayTime;
+    m_ActiveSettings.TrackLengthMs = AEAudioHardware.GetTrackLengthMs();
+    m_ActiveSettings.PlayingTrackID = AEAudioHardware.GetPlayingTrackID();
+
+    if (CTimer::m_UserPause || CTimer::m_CodePause)
+        CheckForStationRetuneDuringPause();
+    else
+    {
+        CheckForMissionStatsChanges();
+        CheckForStationRetune();
+    }
+
+    if (m_bStationChangePending && m_nRadioStatus == RADIO_STOPPED)
+    {
+        if (m_RequestedSettings.StationID == RS_OFF)
+        {
+            m_ActiveSettings = m_RequestedSettings;
+            if (IsVehicleRadioActive())
+                m_bDisplayNewStationName = true;
+            m_bStationChangePending = false;
+        }
+        else if (!AudioEngine.IsAmbienceTrackActive())
+        {
+            m_ActiveSettings = m_RequestedSettings;
+            m_nRadioStatus = RADIO_STARTING;
+            if (IsVehicleRadioActive())
+                m_bDisplayNewStationName = true;
+            m_bStationChangePending = false;
+        }
+    }
+
+    switch (m_nRadioStatus)
+    {
+    case RADIO_STARTING:
+        if (m_ActiveSettings.PlayTime < 0)
+            m_ActiveSettings.PlayTime = 0;
+        if (m_bUseBassEnhance)
+            AEAudioHardware.SetBassSetting(m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor);
+        else
+            AEAudioHardware.SetBassSetting(BASS_EQ_NORMAL, m_ActiveSettings.BassFactor);
+        AEAudioHardware.PlayTrack(m_ActiveSettings.TrackIDs[0], m_ActiveSettings.TrackIDs[1], m_ActiveSettings.PlayTime,
+                                  m_ActiveSettings.TrackFlags, m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER,
+                                  m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_TYPE_USER);
+        m_nRadioStatus = RADIO_WAITING_TO_PLAY;
+        break;
+    case RADIO_WAITING_TO_PLAY:
+        // Service's TrackPlayTime is the hardware's play time, or a stream status when the track isn't playing
+        if (m_ActiveSettings.PlayTime == STREAM_STATUS_READY)
+        {
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+            StartTrackPlayback();
+            m_nLastPlayStartTimeMs = CTimer::GetTimeInMilliseconds();
+            m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStartedMs =
+                CTimer::GetCurrentTimeInPauseMode();
+            m_nRadioStatus = RADIO_PLAYING;
+        }
+        else if (m_ActiveSettings.PlayTime == STREAM_STATUS_NO_TRACK)
+        {
+            // PC: a user track that couldn't be opened gives way to an advert and the next user track
+            if (m_ActiveSettings.PlayingTrackID == m_ActiveSettings.TrackIDs[1] ||
+                (m_ActiveSettings.PlayingTrackID == m_ActiveSettings.TrackIDs[0] && m_ActiveSettings.TrackIDs[1] == -1))
+            {
+                TrackIndex = 0;
+                QueueUpTracksForStation(RS_MP3, &TrackIndex, RADIO_TRACK_TYPE_ADVERT, &m_ActiveSettings);
+                QueueUpTracksForStation(RS_MP3, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_ActiveSettings);
+                m_nRadioStatus = RADIO_STARTING;
+            }
+        }
+        break;
+    case RADIO_PLAYING:
+        // PC: only the MP3 player's user tracks get here when one ends
+        if (m_ActiveSettings.StationID == RS_MP3 && m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
+        {
+            if (AEAudioHardware.GetActiveTrackID() == m_ActiveSettings.TrackIDs[0] &&
+                m_ActiveSettings.TrackIDs[1] != -1)
+            {
+                m_ActiveSettings.TrackIDs[0] = m_ActiveSettings.TrackIDs[1];
+                m_ActiveSettings.TrackTypes[0] = m_ActiveSettings.TrackTypes[1];
+                m_ActiveSettings.MusicTrackIndices[0] = m_ActiveSettings.MusicTrackIndices[1];
+                TrackIndex = 1;
+                QueueUpTracksForStation(RS_MP3, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_ActiveSettings);
+            }
+            else
+            {
+                TrackIndex = 0;
+                QueueUpTracksForStation(RS_MP3, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_ActiveSettings);
+                QueueUpTracksForStation(RS_MP3, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_ActiveSettings);
+            }
+            m_nRadioStatus = RADIO_STARTING;
+        }
+
+        if (m_ActiveSettings.TrackIDs[0] == m_ActiveSettings.PlayingTrackID)
+        {
+            if (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_INTRO ||
+                m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_MUSIC ||
+                m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_OUTRO ||
+                m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER)
+                AddMusicTrackIndexToHistory(m_ActiveSettings.StationID, m_ActiveSettings.MusicTrackIndices[0]);
+            else if (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_IDENT)
+                AddIdentIndexToHistory(m_ActiveSettings.StationID, m_ActiveSettings.TrackIDs[0]);
+            else if (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_ADVERT)
+                AddAdvertIndexToHistory(m_ActiveSettings.StationID, m_ActiveSettings.TrackIDs[0]);
+            else if (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_DJ)
+                AddDJBanterIndexToHistory(m_ActiveSettings.StationID, m_ActiveSettings.TrackIDs[0]);
+            m_ActiveSettings.PlayingTrackType = m_ActiveSettings.TrackTypes[0];
+            m_ActiveSettings.PlayingTrackMusicTrackIndex = m_ActiveSettings.MusicTrackIndices[0];
+        }
+        else if (m_ActiveSettings.PreviousTrackID == m_ActiveSettings.PlayingTrackID)
+        {
+            if (m_ActiveSettings.PreviousTrackType == RADIO_TRACK_TYPE_INTRO ||
+                m_ActiveSettings.PreviousTrackType == RADIO_TRACK_TYPE_MUSIC ||
+                m_ActiveSettings.PreviousTrackType == RADIO_TRACK_TYPE_OUTRO ||
+                m_ActiveSettings.PreviousTrackType == RADIO_TRACK_TYPE_USER)
+                AddMusicTrackIndexToHistory(m_ActiveSettings.StationID, m_ActiveSettings.PreviousMusicTrackIndex);
+            else if (m_ActiveSettings.PreviousTrackType == RADIO_TRACK_TYPE_IDENT)
+                AddIdentIndexToHistory(m_ActiveSettings.StationID, m_ActiveSettings.PreviousTrackID);
+            else if (m_ActiveSettings.PreviousTrackType == RADIO_TRACK_TYPE_ADVERT)
+                AddAdvertIndexToHistory(m_ActiveSettings.StationID, m_ActiveSettings.PreviousTrackID);
+            else if (m_ActiveSettings.PreviousTrackType == RADIO_TRACK_TYPE_DJ)
+                AddDJBanterIndexToHistory(m_ActiveSettings.StationID, m_ActiveSettings.PreviousTrackID);
+            m_ActiveSettings.PlayingTrackType = m_ActiveSettings.PreviousTrackType;
+            m_ActiveSettings.PlayingTrackMusicTrackIndex = m_ActiveSettings.PreviousMusicTrackIndex;
+        }
+
+        // PC: the user track skip button stops the MP3 player and starts it again on its next track
+        if (m_ActiveSettings.StationID == RS_MP3 &&
+            (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER ||
+             userTracksStuff.sub_4F3330() == AE_PLAY_MODE_RADIO) &&
+            CPad::GetPad(0)->UserTrackSkipButtonJustPressed())
+        {
+            StopRadio(NULL, true);
+            while (IsRadioOn())
+            {
+                Service(AEAudioHardware.GetTrackPlayTime());
+                AEAudioHardware.Service();
+            }
+            StartRadio(m_ActiveSettings.StationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, true);
+        }
+
+        CheckForPause();
+        UpdateRadioVolumes();
+        CheckForTrackConcatenation();
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+        break;
+    case RADIO_STOPPING:
+        AEAudioHardware.StopTrack();
+        m_nRadioStatus = RADIO_WAITING_TO_STOP;
+        break;
+    case RADIO_STOPPING_SILENCED:
+        m_nRadioStatus = RADIO_STOPPING_CHANNELS_STOPPED;
+        break;
+    case RADIO_STOPPING_CHANNELS_STOPPED:
+        AEAudioHardware.StopTrack();
+        m_nRadioStatus = RADIO_WAITING_TO_STOP;
+        break;
+    case RADIO_WAITING_TO_STOP:
+        if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED || m_ActiveSettings.PlayTime == STREAM_STATUS_NO_TRACK)
+            m_nRadioStatus = RADIO_STOPPED;
+        else if (m_ActiveSettings.PlayTime == STREAM_STATUS_PAUSED || m_ActiveSettings.PlayTime == STREAM_STATUS_READY)
+            AEAudioHardware.StopTrack();
+        break;
     }
 }
