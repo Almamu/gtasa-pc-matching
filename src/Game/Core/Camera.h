@@ -337,6 +337,15 @@ public:
     void Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                         bool bHeatSeeking);
     void Process_AttachedCam();
+    bool Process_DW_BirdyCam(bool bCheckValid);
+    void Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                           float SpeedVarDesired);
+    void Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                              float SpeedVarDesired, bool bScriptSetAngles);
+    void Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                              float SpeedVarDesired, bool bScriptSetAngles);
+    void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                                    float SpeedVarDesired);
     void ProcessPedsDeadBaby();
     void Process_Cam_TwoPlayer_Separate_Cars();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
@@ -347,6 +356,7 @@ public:
     bool Process_Cam_TwoPlayer_TestLOSs(CVector TempSource);
     void Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
+    bool Process_DW_HeliChaseCam(bool bCheckValid);
     bool Process_DW_CamManCam(bool bCheckValid);
     bool Process_DW_PlaneSpotterCam(bool bCheckValid);
     bool Process_DW_PlaneCam1(bool bCheckValid);

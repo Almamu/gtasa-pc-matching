@@ -104,6 +104,8 @@ name,label
 ?fBike1stPersonOffsetZ@@3MA,unk_8cc7b4
 ?fCloseNearClipLimit@@3MA,unk_8cc390
 ?fRangePlayerRadius@@3MA,unk_8cc38c
+?fWheelCamBikeXOffset@@3MA,unk_8cc7e0
+?fWheelCamCarXOffset@@3MA,unk_8cc7dc
 ?gCamColVars@@3PAUSCamColVars@@A,unk_8cc8e0
 ?gCinematicModeSwitchDir@@3CA,unk_8cc471
 ?gCurCamColVars@@3EA,unk_8ccb80
@@ -152,6 +154,8 @@ name,label
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?relVelCamCollisionVehiclesSqr@CCollision@@2MA,unk_8a5b18
 ?unk_b6ec34@@3_NA,unk_b6ec34
+?vecWheelCamBoatOffset@@3VCVector@@A,unk_8ccc60
+?vecWheelCamBoatOffsetAlt@@3VCVector@@A,unk_8ccc6c
 _AudioEngine,AudioEngine
 __local_src_Game_Core_Camera_?$S13@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4IA,unk_b7001c
 __local_src_Game_Core_Camera_?$S14@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4IA,unk_b6ff8c
@@ -239,6 +243,8 @@ __local_src_Game_Core_Camera_?gSpeedToConsiderZoomOut@?EA@??CameraColDetAndReact
 __local_src_Game_Core_Camera_?gSwimClipCloseToWater@?CE@??ImproveNearClip@CCamera@@QAEXPAVCVehicle@@PAVCPed@@PAVCVector@@2@Z@4MA,unk_8ccce8
 __local_src_Game_Core_Camera_?gSwimClipUnderWater@?CE@??ImproveNearClip@CCamera@@QAEXPAVCVehicle@@PAVCPed@@PAVCVector@@2@Z@4MA,unk_8ccce4
 __local_src_Game_Core_Camera_?gThinnestCollisionRadiusAllowed@?CI@??CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z@4MA,unk_8cce18
+__local_src_Game_Core_Camera_?gThisCameraSucks1@?BE@??Process_WheelCam@CCam@@QAE_NABVCVector@@MMM@Z@4MA,unk_8ccca4
+__local_src_Game_Core_Camera_?gThisCameraSucks2@?BE@??Process_WheelCam@CCam@@QAE_NABVCVector@@MMM@Z@4MA,unk_8ccca0
 __local_src_Game_Core_Camera_?gTimeOutDefault@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4HA,unk_8ccd58
 __local_src_Game_Core_Camera_?gTimeOutDefaultPlaneCam1@?BG@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4HA,unk_8ccd98
 __local_src_Game_Core_Camera_?gTimeOutDefaultPlaneCam2@?BD@??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4HA,unk_8ccdc0
@@ -320,6 +326,7 @@ __real@0000000000000000,unk_859ef8
 __real@358637be,unk_8630ec
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
+__real@38490fdb,unk_8631c4
 __real@3a03126f,unk_859978
 __real@3a83126f,unk_858cdc
 __real@3b124925,unk_859524
@@ -345,6 +352,7 @@ __real@3e800000,unk_858c84
 __real@3e99999a,unk_858c24
 __real@3eb2b8c0,unk_8630e0
 __real@3eb33333,unk_858f9c
+__real@3ecccccd,unk_858ee8
 __real@3ee66666,unk_8631d0
 __real@3f000000,unk_858b8c
 __real@3f1eb852,unk_8631ec
