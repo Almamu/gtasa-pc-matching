@@ -11,6 +11,9 @@
 
 #include <string.h>
 
+/* A RwRasterFormat's entry in _rwRasterConvTable */
+#define FMT2TBL(_format) (((_format) & rwRASTERFORMATPIXELFORMATMASK) >> 8)
+
 #define MAX_PIXEL_FORMATS 128 /* _rwD3D9PixelFormatInfo's entries, one per D3DFORMAT below the FOURCC ones */
 
 extern RwRaster *_RwD3D9CurrentRasterTarget;
@@ -52,6 +55,7 @@ extern D3DDEVTYPE _RwD3DAdapterType;
 extern LPDIRECT3D9 _RwDirect3DObject;
 extern RwUInt32 _RwD3DAdapterIndex;
 extern D3DPRESENT_PARAMETERS Present;
+extern RwUInt32 _RwD3D9ZBufferDepth;
 
 /* A palette's entries, as D3D9's PALETTEENTRYs, and its number with D3D9 (rasExt->palette) */
 typedef struct _rwD3D9Palette _rwD3D9Palette;
@@ -234,6 +238,13 @@ _rwD3D9RasterPluginAttach(void)
     SETFORMATINFO(D3DFMT_CxV8U8, FALSE, 16, 0);
 
     return TRUE;
+}
+
+/* A D3D format's RwRasterFormat */
+static RwUInt32
+sub_4c9e80(D3DFORMAT format)
+{
+    return _rwD3D9PixelFormatInfo[format].rasterFormat;
 }
 
 RwBool
@@ -2126,4 +2137,293 @@ _rwD3D9RasterClose(void)
         RwFreeListDestroy(PaletteFreeList);
         PaletteFreeList = NULL;
     }
+}
+
+RwInt32
+_rwD3D9FindCorrectRasterFormat(RwRasterType type, RwInt32 flags)
+{
+    RwUInt32 format = flags & rwRASTERFORMATMASK;
+    RwUInt32 pixelFormat;
+
+    switch (type)
+    {
+    case rwRASTERTYPENORMAL:
+    case rwRASTERTYPETEXTURE:
+        if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
+        {
+            if (format & rwRASTERFORMATPAL8)
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_P8))
+                {
+                    if (_RwD3D9DeviceCaps.TextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE)
+                    {
+                        format |= rwRASTERFORMAT8888;
+                    }
+                    else
+                    {
+                        format |= rwRASTERFORMAT888;
+                    }
+                }
+                else
+                {
+                    format &= ~rwRASTERFORMATPAL8;
+                }
+            }
+
+            if (!(format & rwRASTERFORMATPAL8))
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+                {
+                    format |= rwRASTERFORMAT8888;
+                }
+                else if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+                {
+                    format |= rwRASTERFORMAT4444;
+                }
+                else
+                {
+                    format |= rwRASTERFORMAT1555;
+                }
+            }
+        }
+        else
+        {
+            if (format & rwRASTERFORMATPAL4)
+            {
+                format &= ~rwRASTERFORMATPAL4;
+                format |= rwRASTERFORMATPAL8;
+            }
+
+            if (format & rwRASTERFORMATPAL8)
+            {
+                if (!_rwD3D9CheckValidTextureFormat(D3DFMT_P8) ||
+                    ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT8888 &&
+                     !(_RwD3D9DeviceCaps.TextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE)))
+                {
+                    format &= ~rwRASTERFORMATPAL8;
+
+                    if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT888)
+                    {
+                        if (_RwD3D9AdapterInformation.colorDepth > 16 &&
+                            _rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8))
+                        {
+                            format |= rwRASTERFORMAT888;
+                        }
+                        else
+                        {
+                            format &= ~rwRASTERFORMAT888;
+                            format |= rwRASTERFORMAT565;
+                        }
+                    }
+                    else
+                    {
+                        if (_RwD3D9AdapterInformation.colorDepth > 16 &&
+                            _rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+                        {
+                            format |= rwRASTERFORMAT8888;
+                        }
+                        else
+                        {
+                            format &= ~rwRASTERFORMAT8888;
+
+                            if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+                            {
+                                format |= rwRASTERFORMAT4444;
+                            }
+                            else
+                            {
+                                format |= rwRASTERFORMAT1555;
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                pixelFormat = format & rwRASTERFORMATPIXELFORMATMASK;
+
+                if (pixelFormat == rwRASTERFORMAT8888)
+                {
+                    if (!_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+                    {
+                        format &= ~rwRASTERFORMAT8888;
+
+                        if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+                        {
+                            format |= rwRASTERFORMAT4444;
+                        }
+                        else
+                        {
+                            format |= rwRASTERFORMAT1555;
+                        }
+                    }
+                }
+                else if (pixelFormat == rwRASTERFORMAT888)
+                {
+                    if (!_rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8))
+                    {
+                        format &= ~rwRASTERFORMAT888;
+                        format |= rwRASTERFORMAT565;
+                    }
+                }
+                else if (pixelFormat == rwRASTERFORMAT4444)
+                {
+                    if (!_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+                    {
+                        format &= ~rwRASTERFORMAT4444;
+                        format |= rwRASTERFORMAT1555;
+                    }
+                }
+                else if (pixelFormat == rwRASTERFORMATLUM8)
+                {
+                    if (!_rwD3D9CheckValidTextureFormat(D3DFMT_L8))
+                    {
+                        format &= ~rwRASTERFORMATLUM8;
+
+                        if (_rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8))
+                        {
+                            /* sic: the D3D format, where rwRASTERFORMAT888 was meant */
+                            format |= D3DFMT_X8R8G8B8;
+                        }
+                        else
+                        {
+                            format |= rwRASTERFORMAT565;
+                        }
+                    }
+                }
+            }
+        }
+        break;
+
+    case rwRASTERTYPECAMERATEXTURE:
+        pixelFormat = format & rwRASTERFORMATPIXELFORMATMASK;
+
+        if (pixelFormat == rwRASTERFORMATDEFAULT)
+        {
+            if (_RwD3D9ZBufferDepth != 16 && _rwD3D9CheckValidCameraTextureFormat(D3DFMT_X8R8G8B8))
+            {
+                format |= rwRASTERFORMAT888;
+            }
+            else
+            {
+                format |= rwRASTERFORMAT565;
+            }
+        }
+        else
+        {
+            RwUInt32 depth = _rwRasterConvTable[FMT2TBL(format)].depth;
+
+            if (_RwD3D9ZBufferDepth == 16)
+            {
+                if (depth == 32)
+                {
+                    if (pixelFormat == rwRASTERFORMAT8888)
+                    {
+                        format &= ~rwRASTERFORMAT8888;
+                        format |= rwRASTERFORMAT4444;
+                    }
+                    else if (pixelFormat == rwRASTERFORMAT888)
+                    {
+                        format &= ~rwRASTERFORMAT888;
+                        format |= rwRASTERFORMAT565;
+                    }
+                    else
+                    {
+                        format = rwRASTERFORMAT565;
+                    }
+                }
+
+                if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT4444)
+                {
+                    if (!_rwD3D9CheckValidCameraTextureFormat(D3DFMT_A4R4G4B4))
+                    {
+                        format &= ~rwRASTERFORMAT4444;
+                        format |= rwRASTERFORMAT1555;
+                    }
+                }
+
+                if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT1555)
+                {
+                    if (!_rwD3D9CheckValidCameraTextureFormat(D3DFMT_A1R5G5B5))
+                    {
+                        format &= ~rwRASTERFORMAT1555;
+                        format |= rwRASTERFORMAT565;
+                    }
+                }
+            }
+            else
+            {
+                if (depth == 16)
+                {
+                    if (pixelFormat == rwRASTERFORMAT4444)
+                    {
+                        format &= ~rwRASTERFORMAT565;
+                        format |= rwRASTERFORMAT8888;
+                    }
+                    else if (pixelFormat == rwRASTERFORMAT1555)
+                    {
+                        format |= rwRASTERFORMAT8888;
+                    }
+                    else if (pixelFormat == rwRASTERFORMAT565)
+                    {
+                        format |= rwRASTERFORMAT888;
+                    }
+                    else
+                    {
+                        format = rwRASTERFORMAT888;
+                    }
+                }
+
+                if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT8888)
+                {
+                    if (!_rwD3D9CheckValidCameraTextureFormat(D3DFMT_A8R8G8B8))
+                    {
+                        format &= ~rwRASTERFORMAT1555;
+                        format |= rwRASTERFORMAT888;
+                    }
+                }
+            }
+        }
+        break;
+
+    case rwRASTERTYPECAMERA:
+        if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
+        {
+            format = sub_4c9e80(Present.BackBufferFormat);
+        }
+        break;
+
+    case rwRASTERTYPEZBUFFER:
+        if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
+        {
+            if (_RwD3D9ZBufferDepth == 16)
+            {
+                format = rwRASTERFORMAT16;
+            }
+            else if (_RwD3D9ZBufferDepth == 32)
+            {
+                format = rwRASTERFORMAT32;
+            }
+        }
+        break;
+    }
+
+    return format;
+}
+
+RwBool
+_rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags)
+{
+    RwRaster *raster = (RwRaster *)rasterIn;
+    RwUInt32 format;
+
+    raster->cType = (RwUInt8)(flags & rwRASTERTYPEMASK);
+    raster->cFlags = (RwUInt8)(flags & ~rwRASTERTYPEMASK);
+
+    format = _rwD3D9FindCorrectRasterFormat((RwRasterType)raster->cType, flags);
+
+    raster->cFormat = (RwUInt8)(format >> 8);
+    raster->depth = _rwRasterConvTable[FMT2TBL(format)].depth;
+
+    return TRUE;
 }
