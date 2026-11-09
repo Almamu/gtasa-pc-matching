@@ -42,3 +42,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 854a00,src/Game/Renderer/Shadows.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 854a20,src/Game/Renderer/Shadows.cpp,_$E[_G_fGravity],matching,32,90,,,,
 854a40,src/Game/Renderer/Shadows.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+854a60,src/Game/Renderer/Shadows.cpp,_$E[?MAX_DISTANCE_PED_SHADOWS_SQR@@3MA],matching,32,90,,,,
