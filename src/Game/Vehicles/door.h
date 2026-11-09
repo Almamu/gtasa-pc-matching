@@ -2,6 +2,7 @@
 #pragma once
 
 #include <rwcore.h>
+#include <string.h>
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
@@ -64,6 +65,9 @@ public:
 class CDoor
 {
 public:
+    // PC's clears the door with a memset (one `rep stosd` over an array of them, as CTrain's and CAutomobile's six), where
+    // Android's sets each member to 0 (#851, #902)
+    CDoor() { memset(this, 0, sizeof(CDoor)); }
     // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision)
     void SetExtraWheelPositions(float fWheel1, float fWheel2, float fWheel3, float fWheel4)
     {
@@ -109,6 +113,7 @@ public:
 class CBouncingPanel
 {
 public:
+    CBouncingPanel() { m_nComponentIndex = -1; }
     int16 m_nComponentIndex;
     int16 m_nBounceAxis;
     float m_fBounceApplyMult;

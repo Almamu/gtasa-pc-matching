@@ -164,8 +164,7 @@ cleanup_entity_struct *CMissionCleanup::FindFree()
     return NULL;
 }
 
-#ifdef NONMATCHING
-// The protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the 6-byte `lea
+// Equivalent: the protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the 6-byte `lea
 // ebx, [ebx]` padding before the loop is a 2-byte one, with junk after the `ret`, and each pool's flag test is `cmp byte
 // ptr [edx + esi], al` with base and index swapped from cl's `[esi + edx]`. Everything else is the same, the
 // out-of-line GetIsStatic calls included. The test of CLEANUP_UNUSED before the switch, where Android has a case, is
@@ -251,7 +250,6 @@ void CMissionCleanup::CheckIfCollisionHasLoadedForMissionObjects()
         }
     }
 }
-#endif
 
 void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
 {
@@ -265,8 +263,7 @@ void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
     }
 }
 
-#ifdef NONMATCHING
-// The protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the object pool's
+// Equivalent: the protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the object pool's
 // flag test is `cmp byte ptr [esi + eax], cl` with base and index swapped from cl's `[eax + esi]`. Everything else is the
 // same. The test of CLEANUP_UNUSED before the switch, where Android has a case, gives the original's `test al, al`, and
 // with it the out-of-line GetIsStatic calls.
@@ -335,7 +332,6 @@ void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
         }
     }
 }
-#endif
 
 void CMissionCleanup::Process()
 {
@@ -738,8 +734,7 @@ Bool8 CUpsideDownCarCheck::AreAnyCarsUpsideDown()
     return false;
 }
 
-#ifdef NONMATCHING
-// The protection rewrote the original: its `cmp ax, 6` is `66 83 F8 06` where cl gives `66 3D 06 00` (docs/decompiling.md,
+// Equivalent: the protection rewrote the original: its `cmp ax, 6` is `66 83 F8 06` where cl gives `66 3D 06 00` (docs/decompiling.md,
 // CDarkel's drafts), and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
 void CUpsideDownCarCheck::AddCarToCheck(Int32 NewCarID)
 {
@@ -754,10 +749,8 @@ void CUpsideDownCarCheck::AddCarToCheck(Int32 NewCarID)
         Cars[loop].UpsideDownTimer = 0;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// The protection rewrote the original: the 7-byte `lea esp, [esp]` padding before the loop is a 3-byte one, and the 4
+// Equivalent: the protection rewrote the original: the 7-byte `lea esp, [esp]` padding before the loop is a 3-byte one, and the 4
 // bytes saved are junk after the `ret`; the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same,
 // 4 bytes earlier.
 void CUpsideDownCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
@@ -773,10 +766,8 @@ void CUpsideDownCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// The protection rewrote the original: its `cmp ax, 6` is `66 83 F8 06` where cl gives `66 3D 06 00` (docs/decompiling.md,
+// Equivalent: the protection rewrote the original: its `cmp ax, 6` is `66 83 F8 06` where cl gives `66 3D 06 00` (docs/decompiling.md,
 // CDarkel's drafts), and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
 Bool8 CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile(Int32 CheckCarID)
 {
@@ -793,9 +784,8 @@ Bool8 CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile(Int32 CheckCarID)
     }
     return false;
 }
-#endif
 
-// A draft, though compiled: Init and RemoveCarFromCheck inline it. The protection rewrote the original: its `mov dword
+// Equivalent, and compiled as Init and RemoveCarFromCheck inline it. The protection rewrote the original: its `mov dword
 // ptr [esp], ...` and `mov edx, dword ptr [esp]` have no displacement byte where cl writes `[esp + 0]`, the bytes saved
 // are junk after the `ret`, and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
 void CStuckCarCheck::ResetArrayElement(UInt16 Index)
@@ -855,8 +845,7 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
     return true;
 }
 
-#ifdef NONMATCHING
-// The protection rewrote the original: the pool's flag test is `cmp byte ptr [edx + eax], bl` with base and index
+// Equivalent: the protection rewrote the original: the pool's flag test is `cmp byte ptr [edx + eax], bl` with base and index
 // swapped from cl's `[eax + edx]`, and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
 void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckEvery, Bool8 bWarpCar, Bool8 bStuckFlag,
                                    Bool8 bUpsideDownFlag, Bool8 bInWaterFlag, Int8 NumberOfNodesToCheck)
@@ -887,7 +876,6 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
         Cars[loop].NumberOfNodesToCheck = NumberOfNodesToCheck;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, z first,
@@ -1053,8 +1041,7 @@ Bool8 CStuckCarCheck::HasCarBeenStuckForAWhile(Int32 CheckCarID)
     return false;
 }
 
-#ifdef NONMATCHING
-// The protection rewrote the original: the 7-byte `lea esp, [esp]` padding before the loop is a 3-byte one, and the 4
+// Equivalent: the protection rewrote the original: the 7-byte `lea esp, [esp]` padding before the loop is a 3-byte one, and the 4
 // bytes saved are junk after the `ret`; the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same,
 // 4 bytes earlier.
 void CStuckCarCheck::ClearStuckFlagForCar(Int32 CheckCarID)
@@ -1067,7 +1054,6 @@ void CStuckCarCheck::ClearStuckFlagForCar(Int32 CheckCarID)
             Cars[loop].bStuck = false;
     }
 }
-#endif
 
 Bool8 CStuckCarCheck::IsCarInStuckCarArray(Int32 CheckCarID)
 {
@@ -1468,8 +1454,7 @@ void CTheScripts::PrintListSizes()
     }
 }
 
-#ifdef NONMATCHING
-// The protection rewrote the original: reading the uninitialised VarIndex is `mov ax, [esp]` with no displacement there,
+// Equivalent: the protection rewrote the original: reading the uninitialised VarIndex is `mov ax, [esp]` with no displacement there,
 // where cl writes [esp+0], and the byte it saved is filled with junk after the `ret`. Everything else is the same.
 UInt16 CRunningScript::GetIndexOfGlobalVariable()
 {
@@ -1492,7 +1477,6 @@ UInt16 CRunningScript::GetIndexOfGlobalVariable()
 
     return VarIndex;
 }
-#endif
 
 Int32 *CRunningScript::GetPointerToScriptVariable(UInt8 VariableScope)
 {
@@ -2077,8 +2061,7 @@ CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC)
     return pNewOne;
 }
 
-#ifdef NONMATCHING
-// The protection rewrote the original: the 3-byte padding before the loop is gone, leaving its `jmp` going nowhere, and
+// Equivalent: the protection rewrote the original: the 3-byte padding before the loop is gone, leaving its `jmp` going nowhere, and
 // the 3 bytes saved are junk after the `ret`. Everything else is the same, 3 bytes earlier.
 CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex)
 {
@@ -2099,7 +2082,6 @@ CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex)
     }
     return pNewOne;
 }
-#endif
 
 void CTheScripts::StartTestScript()
 {

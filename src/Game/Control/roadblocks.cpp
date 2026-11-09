@@ -1,5 +1,6 @@
 #include "roadblocks.h"
 #include "pathfind.h"
+#include "../Core/FileMgr.h"
 #include "../Core/World.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
@@ -7,8 +8,7 @@
 
 CNodeAddress CRoadBlocks::RoadBlockNodes[325];
 
-#ifdef NONMATCHING
-// The same instructions, but for the unrolled loop's first test: the original has the long form of je (0f 84) for a target
+// Equivalent: The same instructions, but for the unrolled loop's first test: the original has the long form of je (0f 84) for a target
 // that's in reach of the short one, 4 bytes more. A for with a break and an early return for C == 16 give the same je
 void CRoadBlocks::RegisterScriptRoadBlock(CVector ArgCoors1, CVector ArgCoors2, bool bGangRoadBlock)
 {
@@ -28,7 +28,28 @@ void CRoadBlocks::RegisterScriptRoadBlock(CVector ArgCoors1, CVector ArgCoors2, 
         aScriptRoadBlocks[C].bGangRoadBlock = bGangRoadBlock;
     }
 }
-#endif
+
+// Equivalent: the original's loop padding is a 3-byte lea esp, [esp] where cl has 7 bytes, and junk follows its ret
+void CRoadBlocks::Init()
+{
+    Int32 R;
+
+    bGenerateDynamicRoadBlocks = false;
+
+    for (R = 0; R < 325; R++)
+    {
+        InOrOut[R] = true;
+    }
+
+    int32 FileID = CFileMgr::OpenFile("data\\paths\\roadblox.dat", "rb");
+
+    CFileMgr::Read(FileID, (char *)&NumRoadBlocks, 4);
+    CFileMgr::Read(FileID, (char *)RoadBlockNodes, 325 * 4);
+
+    CFileMgr::CloseFile(FileID);
+
+    ClearScriptRoadBlocks();
+}
 
 void CRoadBlocks::ClearScriptRoadBlocks()
 {

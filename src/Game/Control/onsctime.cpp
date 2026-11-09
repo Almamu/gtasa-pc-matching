@@ -200,8 +200,7 @@ void COnscreenTimer::AddClock(UInt32 NewClockIndex, Char *pTextKey, bool bCountd
     } while (loop < 1);
 }
 
-#ifdef NONMATCHING
-// Two encodings only, which the same code in AddCounterCounter doesn't have: the lea's base and index are swapped, and the
+// Equivalent: Two encodings only, which the same code in AddCounterCounter doesn't have: the lea's base and index are swapped, and the
 // original's push 10 is the 5-byte form. See docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md
 void COnscreenTimer::AddCounter(UInt32 NewCounterIndex, UInt16 DisplayMethod, Char *pTextKey, UInt16 CounterSlot)
 {
@@ -221,7 +220,6 @@ void COnscreenTimer::AddCounter(UInt32 NewCounterIndex, UInt16 DisplayMethod, Ch
         pTempEntry->SetColourID(3);
     }
 }
-#endif
 
 void COnscreenTimer::AddCounterCounter(UInt32 NewCounterIndex1, UInt32 NewCounterIndex2, Char *pTextKey,
                                        UInt16 CounterSlot)

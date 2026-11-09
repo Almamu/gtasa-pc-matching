@@ -66,8 +66,7 @@ bool CBoundBox::IsPointWithin(const CVector &vecTest)
     return false;
 }
 
-#ifdef NONMATCHING
-// Only one encoding differs: the original stores new's result with mov [esp], eax (89 04 24), with no displacement, and this
+// Equivalent: Only one encoding differs: the original stores new's result with mov [esp], eax (89 04 24), with no displacement, and this
 // compiles to the four-byte 89 44 24 00. Android's form otherwise. CColStore::Initialise, CPools::Initialise and
 // CQuadTreeNode::InitPool have the same store.
 void CStuntJumpManager::Init()
@@ -75,7 +74,6 @@ void CStuntJumpManager::Init()
     mp_poolStuntJumps = new CStuntJumpPool(NUM_STUNT_JUMPS, "Stunt Jumps");
     m_bActive = true;
 }
-#endif
 
 void CStuntJumpManager::Shutdown()
 {
