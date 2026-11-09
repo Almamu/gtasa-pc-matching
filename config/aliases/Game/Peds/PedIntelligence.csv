@@ -213,6 +213,7 @@ __local_src_Game_Peds_PedIntelligence_?nLastBumpSoundEvent@?GJ@??ScanForCollisio
 __local_src_Game_Peds_PedIntelligence_?nLastDoorSoundEvent@?GJ@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4IA,unk_c0b1b4
 __local_src_Game_Peds_PedIntelligence_?unk_86cd94@?BK@??ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV3@@Z@4MB,unk_86cd94
 __local_src_Game_Peds_PedIntelligence_?unk_86cd98@?BK@??ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV3@@Z@4MB,unk_86cd98
+__local_src_Game_Peds_PedIntelligence__$Ed[?g_InterestingEvents@@3VCInterestingEvents@@A],sub_856880
 __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@38000000,unk_858b14

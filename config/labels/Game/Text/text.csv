@@ -1,4 +1,5 @@
 label,base,offset
+TextCtor,__placed_f853460,0
 _CText__TKey__destructor,__placed_f69f510,0
 _CText__TKey__patchOffsets,__placed_f69f540,0
 _CText__Tabl__constructor,__placed_f69f480,0
@@ -167,3 +168,4 @@ loc_6a0403,__placed_f6a01a0,611
 loc_6a0438,__placed_f6a01a0,664
 loc_6a043f,__placed_f6a01a0,671
 loc_6a0448,__placed_f6a01a0,680
+unknown_libname_203,__placed_f856a00,0

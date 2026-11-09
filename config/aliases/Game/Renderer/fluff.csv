@@ -1,5 +1,7 @@
 name,label
 ??1CMatrix@@QAE@XZ,_ZN7CMatrixD2Ev
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AddThisOne@CEscalator@@QAEXABVCVector@@000_NPAVCEntity@@@Z,_ZN10CEscalator10AddThisOneERK7CVectorS2_S2_S2_bP7CEntity
 ?CloudCoverage@CWeather@@2MA,unk_c81304
 ?Foggyness@CWeather@@2MA,_ZN8CWeather9FoggynessE
@@ -19,6 +21,7 @@ name,label
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
+__local_src_Game_Renderer_fluff__$Ed[?aArray@CEscalators@@2PAVCEscalator@@A],sub_856b20
 __real@38490fdb,unk_8631c4
 __real@38d1b717,unk_858fc4
 __real@3b800000,unk_859aa0

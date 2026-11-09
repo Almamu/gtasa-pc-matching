@@ -175,6 +175,8 @@ __CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12,__CT??_R0?AVexception@@@8_8
 __CT??_R0?AVlength_error@std@@@8??0length_error@std@@QAE@ABV01@@Z40,__CT??_R0?AVlength_error@std@@@8_4F42A0
 __CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z40,__CT??_R0?AVlogic_error@std@@@8_4F4230
 __local_src_Game_Peds_PedAttractor_?p@?1??GetPedAttractorManager@@YAPAVCPedAttractorManager@@XZ@4PAV2@A,unk_c09840
+__local_src_Game_Peds_PedAttractor__$Ed[?ms_displacements@CPedShelterAttractor@@0V?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@A],sub_8567c0
+__local_src_Game_Peds_PedAttractor__$Ed[?ms_tasks@CPedAttractor@@1V?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@A],sub_856780
 __real@38000100,unk_858c7c
 __real@3f800000,fOne
 __real@40c90fdb,_twoPi

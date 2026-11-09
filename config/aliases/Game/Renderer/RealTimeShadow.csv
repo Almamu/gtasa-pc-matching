@@ -30,6 +30,7 @@ _RwImageMakeMask,_Z15RwImageMakeMaskP7RwImage
 _RwTextureCreate,_Z15RwTextureCreateP8RwRaster
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureSetRaster,_Z18RwTextureSetRasterP9RwTextureP8RwRaster
+__local_src_Game_Renderer_RealTimeShadow__$Ed[?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A],unknown_libname_208
 __real@3a83126f,unk_858cdc
 __real@3ca3d70a,unk_858b38
 __real@3db851ec,unk_85b324

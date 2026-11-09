@@ -24,3 +24,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a8410,src/Game/Clothes/clothes.cpp,?SetMuscleStat@@YAXM@Z,matching,32,90,,,,
 5a8430,src/Game/Clothes/clothes.cpp,?TryClothes@@YAXPBD00@Z,matching,416,90,,,,
 5a85d0,src/Game/Clothes/clothes.cpp,?TryTattoo@@YAXPBD0@Z,matching,144,90,,,,
+84ff30,src/Game/Clothes/clothes.cpp,_$E[?PlayerClothes@@3VCPedClothesDesc@@A],matching,48,90,,,,

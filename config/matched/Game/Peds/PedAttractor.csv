@@ -367,3 +367,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5efc40,src/Game/Peds/PedAttractor.cpp,?ComputeAttractPos@CPedShelterAttractor@@EBEXHAAVCVector@@@Z,matching,96,90,,,,
 5efca0,src/Game/Peds/PedAttractor.cpp,?RegisterPedWithAttractor@CPedAttractorManager@@QAEPAVCPedAttractor@@PAVCPed@@PAVC2dEffect@@PAVCEntity@@H@Z,matching,384,90,,,,
 5efe20,src/Game/Peds/PedAttractor.cpp,?BroadcastArrival@CPedAttractorManager@@QAE_NPAVCPed@@PAVCPedAttractor@@@Z,matching,304,90,,,,
+850f50,src/Game/Peds/PedAttractor.cpp,_$E[?ms_tasks@CPedAttractor@@1V?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@A],matching,16,90,,,,
+850f60,src/Game/Peds/PedAttractor.cpp,_$E[?ms_displacements@CPedShelterAttractor@@0V?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@A],matching,16,90,,,,
+856780,src/Game/Peds/PedAttractor.cpp,_$Ed[?ms_tasks@CPedAttractor@@1V?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@A],matching,64,90,,,,
+8567c0,src/Game/Peds/PedAttractor.cpp,_$Ed[?ms_displacements@CPedShelterAttractor@@0V?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@A],matching,64,90,,,,

@@ -7,6 +7,7 @@ name,label
 ?m_NumPoints@CCover@@2HA,_ZN6CCover11m_NumPointsE
 ?m_aPoints@CCover@@2PAVCCoverPoint@@A,_ZN6CCover9m_aPointsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+__local_src_Game_Task_cover__$Ed[?m_ListOfProcessedBuildings@CCover@@2VCPtrListDoubleLink@@A],unknown_libname_202
 __real@00000000,fZero
 __real@3cc90fdb,unk_859bbc
 __real@3ecccccd,unk_858ee8

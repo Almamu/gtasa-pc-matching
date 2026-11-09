@@ -23,3 +23,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a00f0,src/Game/Text/text.cpp,??0CText@@QAE@XZ,matching,80,90,,,,
 6a0140,src/Game/Text/text.cpp,??1CText@@QAE@XZ,matching,96,90,,,,
 6a01a0,src/Game/Text/text.cpp,?Load@CText@@QAEXE@Z,matching,704,90,,,,
+853460,src/Game/Text/text.cpp,_$E[?TheText@@3VCText@@A],matching,32,90,,,,
+856a00,src/Game/Text/text.cpp,_$Ed[?TheText@@3VCText@@A],matching,16,90,,,,

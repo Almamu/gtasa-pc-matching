@@ -1,4 +1,5 @@
 label,base,offset
+Glass_init,__placed_f854ee0,0
 _ZN17CFallingGlassPane6RenderEv,__placed_f71b100,0
 _ZN17CFallingGlassPane6UpdateEv,__placed_f71aa10,0
 _ZN17CFallingGlassPaneC2Ev,__placed_f71a8b0,0
@@ -174,3 +175,4 @@ sub_71c0d0,__placed_f71c0d0,0
 sub_71c1a0,__placed_f71c1a0,0
 sub_71c2b0,__placed_f71c2b0,0
 sub_71cf50,__placed_f71cf50,0
+sub_856ba0,__placed_f856ba0,0

@@ -40,3 +40,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6188b0,src/Game/Ragdoll/IKChain.cpp,?CanAcceptLookAt@IKChainManager_c@@QAEEPAVCPed@@@Z,nonmatching,192,90,,,,
 618970,src/Game/Ragdoll/IKChain.cpp,?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,nonmatching,496,00,83f0a0,32,90,83f0a0
 618b60,src/Game/Ragdoll/IKChain.cpp,?PointArm@IKChainManager_c@@QAEXPADHPAVCPed@@PAVCEntity@@HPAURwV3d@@MHM@Z,matching,400,90,83f0c0,32,90,83f0c0
+851b50,src/Game/Ragdoll/IKChain.cpp,_$E[?g_ikChainMan@@3VIKChainManager_c@@A],matching,32,90,,,,
+8568e0,src/Game/Ragdoll/IKChain.cpp,_$Ed[?g_ikChainMan@@3VIKChainManager_c@@A],matching,16,90,,,,
