@@ -97,6 +97,7 @@ _CTask_86FE2C__destructor,__placed_f66dfa0,0
 _CTask_8700A8__destructor,__placed_f66eb70,0
 _ZN12CPatrolRoute4FromERKS_,__placed_f66d4b0,0
 _ZN12CPatrolRouteC2Ev,__placed_f66d440,0
+_ZN12CPatrolRouteD0Ev,__placed_f66ba70,0
 _ZN12CPatrolRouteD2Ev,__placed_f6677a0,0
 _ZN15CTaskSimpleGoToC2EiRK7CVectorf,__placed_f6679c0,0
 _ZN18CTaskComplexWander13CreateSubTaskEPK4CPedi,__placed_f671cb0,0
@@ -851,6 +852,7 @@ loc_66ba02,__placed_f66b9d0,50
 loc_66ba19,__placed_f66b9d0,73
 loc_66ba29,__placed_f66b9d0,89
 loc_66ba2c,__placed_f66b9d0,92
+loc_66ba88,__placed_f66ba70,24
 loc_66baa2,__placed_f66ba90,18
 loc_66bab2,__placed_f66ba90,34
 loc_66bab5,__placed_f66ba90,37
