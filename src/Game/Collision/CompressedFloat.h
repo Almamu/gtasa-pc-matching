@@ -42,12 +42,18 @@ inline float DecompressTranslationFloat8(const CompressedFloat8 i)
 }
 
 // Android doesn't compress collision vectors, and has CollisionVector as a CVector and this as an inline copy. Here
-// they're CompressedVectors, 1/128 to a unit, and this is a function of its own that CAutomobile::UpdateMovingCollision
-// calls, where Android's calls CompressTranslationVector.
+// they're CompressedVectors, 1/128 to a unit, and this is an inline too: CAutomobile::UpdateMovingCollision calls its
+// out-of-line copy (536e90, emitted with FileLoader.cpp's functions), and only with the body in sight does cl know the
+// call leaves its CVector alone (the original compares the vertex's z without reading it back).
 typedef CompressedVector CollisionVector;
 typedef CompressedFloat CollisionFloat;
 
-void CompressTranslationVector(CollisionVector &cv, const CVector &v);
+inline void CompressTranslationVector(CollisionVector &cv, const CVector &v)
+{
+    cv.x = v.x * 128.0f;
+    cv.y = v.y * 128.0f;
+    cv.z = v.z * 128.0f;
+}
 
 // sub_411590 is an out-of-line copy of this: CGlass::CarWindscreenShatters inlines it
 inline void DecompressTranslationVector(CVector &v, const CollisionVector &cv)

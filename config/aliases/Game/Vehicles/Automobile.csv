@@ -60,6 +60,7 @@ name,label
 ?DEFAULT_COLLISION_EXTENDLIMIT@@3FA,unk_8d314c
 ?DUMPER_COL_ANGLEMULT@CMonsterTruck@@2MA,unk_8d33a8
 ?DamageKnockOffRider@CBike@@SA_NPAVCVehicle@@MGPAVCEntity@@AAVCVector@@2@Z,_ZN5CBike19DamageKnockOffRiderEP8CVehicleftP7CEntityR7CVectorS5_
+?DecompressTranslationVector@@YAXAAVCVector@@ABUCompressedVector@@@Z,sub_411590
 ?DeleteRwObject@CVehicle@@UAEXXZ,_ZN8CVehicle14DeleteRwObjectEv
 ?DoBurstAndSoftGroundRatios@CAutomobile@@UAEXXZ,_ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
 ?DoDriveByShootings@CVehicle@@QAEXXZ,_ZN8CVehicle18DoDriveByShootingsEv
@@ -137,7 +138,7 @@ name,label
 ?MakeTyresMuddySectorList@CPed@@QAEXAAVCPtrList@@@Z,_ZN4CPed24MakeTyresMuddySectorListER8CPtrList
 ?MakeWayForCarWithSiren@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI22MakeWayForCarWithSirenEP8CVehicle
 ?Max@CMaths@@SAMMM@Z,_max_0
-?Min@CMaths@@SAMMM@Z,_max
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?NumAmbulancesOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumAmbulancesOnDutyE
 ?NumFireTrucksOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumFireTrucksOnDutyE
@@ -181,6 +182,7 @@ name,label
 ?Save@CAutomobile@@UAE_NXZ,_ZN11CAutomobile4SaveEv
 ?ScanForPedDanger@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42ce40
 ?Service@CAEVehicleAudioEntity@@QAEXXZ,_ZN21CAEVehicleAudioEntity7ServiceEv
+?Set@CColTrianglePlane@@QAEXPBUCompressedVector@@AAVCColTriangle@@@Z,sub_411660
 ?SetAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo15SetAtomicFlagCBEP8RwObjectPv
 ?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,_ZN11CAutomobile15SetBumperDamageE7ePanelsb
 ?SetComponentVisibility@CVehicle@@QAEXPAURwFrame@@I@Z,_ZN8CVehicle22SetComponentVisibilityEP7RwFramej
@@ -240,6 +242,7 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A,_ZN8CVehicle18m_aSpecialColModelE
 ?m_aSpecialHydraulicData@CVehicle@@2PAUtHydraulicData@@A,unk_c1cb60
 ?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_bEnableMouseSteering@CVehicle@@2_NA,_ZN8CVehicle22m_bEnableMouseSteeringE
