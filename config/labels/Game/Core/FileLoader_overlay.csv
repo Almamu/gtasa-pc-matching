@@ -46,6 +46,7 @@ _ZN11CFileLoader9LoadLevelEPKc,__placed_f5b9030,0
 _ZN11CFileLoader9LoadSceneEPKc,__placed_f5b8700,0
 _ZN11CPopulation19FindPedRaceFromNameEPc,__placed_f5b6d40,0
 _ZN17CVehicleModelInfo15SetupCommonDataEv,__placed_f5b8f00,0
+_ZN17CVehicleModelInfo19LoadVehicleUpgradesEv,__placed_f5b65a0,0
 _eh_handler_5b4e60,__placed_x5b4e60,11
 _eh_handler_5b5000,__placed_x5b5000,11
 _eh_handler_5b8f00,__placed_x5b8f00,11
@@ -240,6 +241,18 @@ loc_5b531b,__placed_f5b51e0,315
 loc_5b5340,__placed_f5b51e0,352
 loc_5b535a,__placed_f5b51e0,378
 loc_5b6510,__placed_f5b64e0,48
+loc_5b65f0,__placed_f5b65a0,80
+loc_5b6629,__placed_f5b65a0,137
+loc_5b664a,__placed_f5b65a0,170
+loc_5b666f,__placed_f5b65a0,207
+loc_5b6687,__placed_f5b65a0,231
+loc_5b66e0,__placed_f5b65a0,320
+loc_5b671e,__placed_f5b65a0,382
+loc_5b6764,__placed_f5b65a0,452
+loc_5b679f,__placed_f5b65a0,511
+loc_5b67f7,__placed_f5b65a0,599
+loc_5b6863,__placed_f5b65a0,707
+loc_5b6879,__placed_f5b65a0,729
 loc_5b6d46,__placed_f5b6d40,6
 loc_5b6d53,__placed_f5b6d40,19
 loc_5b6d6c,__placed_f5b6d40,44

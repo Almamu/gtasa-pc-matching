@@ -2081,3 +2081,106 @@ void CVehicleModelInfo::SetupCommonData()
 
     CCarFXRenderer::InitialiseDirtTexture();
 }
+
+void CVehicleModelInfo::LoadVehicleUpgrades()
+{
+    enum ModLoadingState
+    {
+        LOADING_NOTHING,
+        LOADING_LINKS,
+        LOADING_MODS,
+        LOADING_WHEELS,
+    };
+
+    ModLoadingState loadingState = LOADING_NOTHING;
+    char *pLine;
+    char whitespace[] = " \t,";
+    int32 fd;
+    char *pToken;
+    int32 i;
+
+    fd = CFileMgr::OpenFile("DATA\\CARMODS.DAT", "r");
+
+    for (i = 0; i < 4; i++)
+        ms_numWheelUpgrades[i] = 0;
+
+    for (pLine = CFileLoader::LoadLine(fd); pLine; pLine = CFileLoader::LoadLine(fd))
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        if (loadingState == LOADING_NOTHING)
+        {
+            if (!strncmp("link", pLine, 4))
+                loadingState = LOADING_LINKS;
+            else if (!strncmp("mods", pLine, 4))
+                loadingState = LOADING_MODS;
+            else if (!strncmp("wheel", pLine, 5))
+                loadingState = LOADING_WHEELS;
+        }
+        else
+        {
+            if (!strncmp("end", pLine, 3))
+                loadingState = LOADING_NOTHING;
+
+            switch (loadingState)
+            {
+            case LOADING_MODS:
+                pToken = strtok(pLine, whitespace);
+                if (pToken)
+                {
+                    int32 index = -1;
+                    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pToken, &index);
+
+                    i = 0;
+                    for (pToken = strtok(NULL, whitespace); pToken; pToken = strtok(NULL, whitespace))
+                    {
+                        CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(pToken, &index);
+                        pUpgradeInfo->SetupVehicleUpgradeFlags(pToken);
+                        ((CVehicleModelInfo *)pModelInfo)->SetVehicleUpgrade(i++, index);
+                    }
+
+                    // every vehicle in the list can also take the hydraulics and the stereo
+                    CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo("hydralics", &index);
+                    pUpgradeInfo->SetupVehicleUpgradeFlags("hydralics");
+                    ((CVehicleModelInfo *)pModelInfo)->SetVehicleUpgrade(i++, index);
+                    pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo("stereo", &index);
+                    pUpgradeInfo->SetupVehicleUpgradeFlags("stereo");
+                    ((CVehicleModelInfo *)pModelInfo)->SetVehicleUpgrade(i++, index);
+                }
+                break;
+            case LOADING_LINKS:
+            {
+                int32 id1 = -1, id2 = -1;
+                pToken = strtok(pLine, whitespace);
+                if (pToken)
+                {
+                    CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(pToken, &id1);
+                    pUpgradeInfo->SetupVehicleUpgradeFlags(pToken);
+                    pToken = strtok(NULL, whitespace);
+                    pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(pToken, &id2);
+                    pUpgradeInfo->SetupVehicleUpgradeFlags(pToken);
+                    ms_linkedUpgrades.AddUpgradeLink(id1, id2);
+                }
+                break;
+            }
+            case LOADING_WHEELS:
+            {
+                int32 wheelClass;
+                int32 index = -1;
+                sscanf(pLine, "%d", &wheelClass);
+                strtok(pLine, whitespace);
+                for (pToken = strtok(NULL, whitespace); pToken; pToken = strtok(NULL, whitespace))
+                {
+                    CAtomicModelInfo *pWheelInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(pToken, &index);
+                    pWheelInfo->SetupVehicleUpgradeFlags(pToken);
+                    AddWheelUpgrade(wheelClass, index);
+                }
+                break;
+            }
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(fd);
+}

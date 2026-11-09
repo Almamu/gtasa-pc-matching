@@ -307,4 +307,5 @@ public:
     void SetFlags(int32 flags) { m_flags = flags; }
     void SetComponentRulesMask(uint32 rules) { m_compRules = rules; }
     void SetWheelUpgradeClass(int8 wheelClass) { m_wheelUpgradeClass = wheelClass; }
+    void SetVehicleUpgrade(int32 index, int32 modelId) { m_upgradeModels[index] = modelId; }
 };
