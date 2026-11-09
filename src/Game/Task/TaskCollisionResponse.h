@@ -55,6 +55,9 @@ class CTaskComplexWalkRoundCar : public CTaskComplex
 public:
     CTaskComplexWalkRoundCar(const int, const CVector &, const CVehicle *, const bool, const int);
     const bool GoingForDoor() const;
+    const CVehicle *GetVehicle() const { return m_pVehicle; }
+    void SetNewVehicle(CVehicle *vehicle, const int iForceThisDirectionRoundCar);
+    const int GetDirectionGoingRoundCar() { return m_iDirectionGoingRoundCar; }
     virtual ~CTaskComplexWalkRoundCar();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
@@ -101,6 +104,7 @@ class CTaskComplexWalkRoundObject : public CTaskComplex
     CVector m_ObjectRightVec;
 public:
     CTaskComplexWalkRoundObject(const int, const CVector &, CEntity *);
+    const CEntity *GetObject() const { return m_pObject; }
     virtual ~CTaskComplexWalkRoundObject();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
@@ -150,6 +154,7 @@ class CTaskComplexHitPedWithCar : public CTaskComplex
     CVector m_vMoveDir;
 public:
     CTaskComplexHitPedWithCar(CVehicle *, const float);
+    CVehicle *GetVehicle() const { return m_pVehicle; }
     virtual ~CTaskComplexHitPedWithCar();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
