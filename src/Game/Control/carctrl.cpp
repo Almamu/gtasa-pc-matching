@@ -5552,11 +5552,8 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysic
     *pSteerAngle = AngleDiff;
 }
 
-#ifdef NONMATCHING
-// the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
-// [edx]), 2 bytes; the same shows in FindPercDependingOnDistToLink, GetAIHeliToAttackPlayer and the other block/escort
-// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra
-// parentheses
+// Android keeps the squared distance in a local (SqrDistToTarget); with it, the x term loads its two GetPosition()
+// factors the other way round
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEntity *pTargetEntity, float TargetX,
                                                         float TargetY, float TargetVelX, float TargetVelY,
                                                         float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
@@ -5577,10 +5574,9 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEnt
     SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, RealTargetX, RealTargetY, pSteerAngle, pGasPedal, pBrakePedal,
                                           pHandBrake);
 
-    float SqrDistToTarget = (RealTargetX - pVehicle->GetPosition().x) * (RealTargetX - pVehicle->GetPosition().x) +
-                            (RealTargetY - pVehicle->GetPosition().y) * (RealTargetY - pVehicle->GetPosition().y);
-
-    if (SqrDistToTarget < 5.0f * 5.0f)
+    if ((RealTargetX - pVehicle->GetPosition().x) * (RealTargetX - pVehicle->GetPosition().x) +
+            (RealTargetY - pVehicle->GetPosition().y) * (RealTargetY - pVehicle->GetPosition().y) <
+        5.0f * 5.0f)
     {
         if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKCAR_CLOSE)
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP;
@@ -5588,18 +5584,14 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEnt
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP;
     }
 }
-#endif
 
-// the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
-// [edx]), 2 bytes; the same shows in FindPercDependingOnDistToLink, GetAIHeliToAttackPlayer and the other block/escort
-// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra
-// parentheses A draft compiled outside NONMATCHING (not linked): GetTaskManager's out-of-line copy (421040) is only
-// emitted while a function of this file calls it.
+// Android keeps the two squared speeds in locals (SqrSpeedUs, SqrSpeedPlayer); with them, the distance's x term loads
+// its two GetPosition() factors the other way round
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle, float TargetX, float TargetY,
                                                              float TargetVelX, float TargetVelY, float *pSteerAngle,
                                                              float *pGasPedal, float *pBrakePedal, bool *pHandBrake)
 {
-    float DistSqr, SqrSpeedUs, SqrSpeedPlayer;
+    float DistSqr;
 
     *pSteerAngle = 0.0f;
     *pGasPedal = 0.0f;
@@ -5626,12 +5618,11 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle,
 
         if (!(pActiveTask && pActiveTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL))
         {
-            SqrSpeedUs = pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x +
-                         pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y;
-            if (SqrSpeedUs < 0.01f * 0.01f)
+            if (pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x +
+                    pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y <
+                0.01f * 0.01f)
             {
-                SqrSpeedPlayer = TargetVelX * TargetVelX + TargetVelY * TargetVelY;
-                if (SqrSpeedPlayer < 0.02f * 0.02f)
+                if (TargetVelX * TargetVelX + TargetVelY * TargetVelY < 0.02f * 0.02f)
                 {
                     if (pVehicle->GetIsLawEnforcer())
                     {

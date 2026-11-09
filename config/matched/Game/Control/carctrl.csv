@@ -68,7 +68,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 426970,src/Game/Control/carctrl.cpp,?WeaveForPed@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAM2@Z,matching,592,90,,,,
 426bc0,src/Game/Control/carctrl.cpp,?WeaveForObject@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAM2@Z,matching,816,90,,,,
 427fe0,src/Game/Control/carctrl.cpp,?FindMaxSteerAngle@CCarCtrl@@SAMPAVCVehicle@@@Z,matching,96,90,,,,
-428990,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsTryingToBlockTarget_Stop@CCarCtrl@@SAXPAVCVehicle@@MMMMPAM11PA_N@Z,nonmatching,592,90,,,,
+428990,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsTryingToBlockTarget_Stop@CCarCtrl@@SAXPAVCVehicle@@MMMMPAM11PA_N@Z,matching,592,90,,,,
 428be0,src/Game/Control/carctrl.cpp,?SteerAIBoatWithPhysicsHeadingForTarget@CCarCtrl@@SAXPAVCVehicle@@MMPAM11@Z,matching,512,90,,,,
 428de0,src/Game/Control/carctrl.cpp,?SteerAIBoatWithPhysicsAttackingPlayer@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,688,90,,,,
 429090,src/Game/Control/carctrl.cpp,?SteerAIBoatWithPhysicsCirclingPlayer@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,624,90,,,,
@@ -118,7 +118,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 432cb0,src/Game/Control/carctrl.cpp,?JoinCarWithRoadAccordingToMission@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,288,90,,,,
 432dd0,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsFollowPreRecordedPath@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,1200,90,,,,
 433280,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsHeadingForTarget@CCarCtrl@@SAXPAVCVehicle@@PAVCPhysical@@MMPAM22PA_N@Z,matching,864,90,,,,
-4335e0,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsTryingToBlockTarget@CCarCtrl@@SAXPAVCVehicle@@PAVCEntity@@MMMMPAM22PA_N@Z,nonmatching,240,90,,,,
+4335e0,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsTryingToBlockTarget@CCarCtrl@@SAXPAVCVehicle@@PAVCEntity@@MMMMPAM22PA_N@Z,matching,240,90,,,,
 4336d0,src/Game/Control/carctrl.cpp,?SteerAICarTowardsPointInEscort@CCarCtrl@@SAXPAVCVehicle@@0MMPAM11PA_N@Z,nonmatching,1232,90,,,,
 433ba0,src/Game/Control/carctrl.cpp,?SteerAICarParkParallel@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,768,90,8374d0,32,90,8374d0
 433ea0,src/Game/Control/carctrl.cpp,?SteerAICarParkPerpendicular@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,800,90,8374f0,32,90,8374f0
