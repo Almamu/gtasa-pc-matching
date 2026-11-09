@@ -113,7 +113,7 @@ uint16 CDarkel::ReadStatus()
 // The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
 // does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
 // functions, and a switch (that goes through movzx)
-int32 CDarkel::FrenzyOnGoing()
+bool CDarkel::FrenzyOnGoing()
 {
     return Status == 1 || Status == 4;
 }

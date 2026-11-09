@@ -17,7 +17,7 @@ extern ??_GCTaskSimpleRunTimedAnim@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleStandStill@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z:near
-extern ?clone@CTaskComplexBeStill@@UAEPAVCTask@@@Z:near
+extern _ZNK19CTaskComplexBeStill5CloneEv:near
 extern _ZNK27CTaskComplexCarDriveMission5CloneEv:near
 extern ?clone@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@@Z:near
 extern _ZNK30CTaskComplexPlayHandSignalAnim5CloneEv:near
@@ -29,7 +29,7 @@ extern _ZNK18CTaskSimpleRunAnim5CloneEv:near
 extern _ZNK23CTaskSimpleRunNamedAnim5CloneEv:near
 extern _ZNK23CTaskSimpleRunTimedAnim5CloneEv:near
 extern _ZNK21CTaskSimpleStandStill5CloneEv:near
-extern ?clone@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAVCTask@@@Z:near
+extern _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv:near
 extern _ZNK34CTaskSimpleWaitUntilAreaCodesMatch5CloneEv:near
 extern ?controlSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
@@ -47,7 +47,7 @@ extern ?createNextSubTask@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@PAVCPed@
 extern _ZN30CTaskComplexPlayHandSignalAnim17CreateNextSubTaskEP4CPed:near
 extern ?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed:near
-extern ?getId@CTaskComplexBeStill@@UAEI@Z:near
+extern _ZNK19CTaskComplexBeStill11GetTaskTypeEv:near
 extern _ZNK27CTaskComplexCarDriveMission11GetTaskTypeEv:near
 extern ?getId@CTaskComplexEvasiveDiveAndGetUp@@UAEI@Z:near
 extern _ZNK30CTaskComplexPlayHandSignalAnim11GetTaskTypeEv:near
@@ -58,7 +58,7 @@ extern _ZNK21CTaskSimpleGunControl11GetTaskTypeEv:near
 extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
 extern _ZNK23CTaskSimpleRunNamedAnim11GetTaskTypeEv:near
 extern _ZNK21CTaskSimpleStandStill11GetTaskTypeEv:near
-extern ?getId@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEI@Z:near
+extern _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch11GetTaskTypeEv:near
 extern _ZNK34CTaskSimpleWaitUntilAreaCodesMatch11GetTaskTypeEv:near
 extern ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
@@ -6391,10 +6391,10 @@ aChat:
 db 043h,068h,061h,074h,00h,00h,00h,00h
 ??_7CTaskComplexBeStill@@6B@:
 dd offset ??_GCTaskComplexBeStill@@UAEPAXI@Z
-dd offset ?clone@CTaskComplexBeStill@@UAEPAVCTask@@@Z
+dd offset _ZNK19CTaskComplexBeStill5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset ?getId@CTaskComplexBeStill@@UAEI@Z
+dd offset _ZNK19CTaskComplexBeStill11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -6403,10 +6403,10 @@ dd offset ?createFirstSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z
 dd offset ?controlSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z
 ??_7CTaskSimpleWaitForMatchingLeaderAreaCodes@@6B@:
 dd offset ??_GCTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAVCTask@@@Z
+dd offset _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEI@Z
+dd offset _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset ?makeAbortable@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@IPAVCEvent@@@Z
 dd offset ?processPed@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@@Z

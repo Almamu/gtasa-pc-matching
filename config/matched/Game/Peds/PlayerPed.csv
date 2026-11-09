@@ -27,6 +27,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 609310,src/Game/Peds/PlayerPed.cpp,?GetEventPriority@CEventNewGangMember@@UBEHXZ,matching,16,90,,,,
 609320,src/Game/Peds/PlayerPed.cpp,?GetEventPriority@CEventDontJoinPlayerGroup@@UBEHXZ,matching,16,90,,,,
 609330,src/Game/Peds/PlayerPed.cpp,?GetEventPriority@CEventPlayerCommandToGroupGather@@UBEHXZ,matching,16,90,,,,
+609340,src/Game/Peds/PlayerPed.cpp,?GetIsReloading@CTaskSimpleUseGun@@QBE_NXZ,matching,32,90,,,,
+609370,src/Game/Peds/PlayerPed.cpp,?GetFleeEntity@CTaskComplexSmartFleeEntity@@QBEPBVCEntity@@XZ,matching,16,90,,,,
 609380,src/Game/Peds/PlayerPed.cpp,?IsRecruitCheatActive@CCheat@@SAEXZ,matching,48,90,,,,
 6093b0,src/Game/Peds/PlayerPed.cpp,??1CPlayerPed@@UAE@XZ,matching,224,90,83ec10,32,cc,83ec10
 609490,src/Game/Peds/PlayerPed.cpp,?SetMoveAnim@CPlayerPed@@UAEXXZ,matching,16,90,,,,
@@ -41,10 +43,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6097f0,src/Game/Peds/PlayerPed.cpp,?ProcessPlayerWeapon@CPlayerPed@@QAEXPAVCPad@@@Z,matching,16,90,,,,
 609800,src/Game/Peds/PlayerPed.cpp,?PickWeaponAllowedFor2Player@CPlayerPed@@QAEXXZ,matching,48,90,,,,
 609830,src/Game/Peds/PlayerPed.cpp,?UpdateCameraWeaponModes@CPlayerPed@@QAEXPAVCPad@@@Z,matching,192,90,,,,
+6098f0,src/Game/Peds/PlayerPed.cpp,?ProcessAnimGroups@CPlayerPed@@QAEXXZ,nonmatching,912,90,,,,
 609c80,src/Game/Peds/PlayerPed.cpp,?ClearWeaponTarget@CPlayerPed@@QAEXXZ,matching,80,90,,,,
 609cd0,src/Game/Peds/PlayerPed.cpp,?GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ,matching,192,90,,,,
 609d90,src/Game/Peds/PlayerPed.cpp,?PedCanBeTargettedVehicleWise@CPlayerPed@@SA_NPAVCPed@@@Z,matching,64,90,,,,
-609de0,src/Game/Peds/PlayerPed.cpp,?FindTargetPriority@CPlayerPed@@QAEMPAVCEntity@@@Z,nonmatching,240,00,,,,
+609de0,src/Game/Peds/PlayerPed.cpp,?FindTargetPriority@CPlayerPed@@QAEMPAVCEntity@@@Z,matching,240,90,,,,
 609ed0,src/Game/Peds/PlayerPed.cpp,?Clear3rdPersonMouseTarget@CPlayerPed@@QAEXXZ,matching,32,90,,,,
 609ef0,src/Game/Peds/PlayerPed.cpp,?Busted@CPlayerPed@@QAEXXZ,matching,32,90,,,,
 609f10,src/Game/Peds/PlayerPed.cpp,?SetWantedLevel@CPlayerPed@@QAEXH@Z,matching,32,90,,,,
@@ -68,7 +71,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 60a9a0,src/Game/Peds/PlayerPed.cpp,??_GCPlayerPed@@UAEPAXI@Z,matching,32,90,,,,
 60b460,src/Game/Peds/PlayerPed.cpp,?MakeChangesForNewWeapon@CPlayerPed@@QAEXW4eWeaponType@@@Z,matching,240,90,,,,
 60b550,src/Game/Peds/PlayerPed.cpp,?LOSBlockedBetweenPeds@@YA_NPAVCEntity@@0@Z,matching,240,90,,,,
+60b650,src/Game/Peds/PlayerPed.cpp,?Compute3rdPersonMouseTarget@CPlayerPed@@QAEX_N@Z,matching,1072,90,83ec80,48,cc,83ec80
+60ba80,src/Game/Peds/PlayerPed.cpp,?DrawTriangleForMouseRecruitPed@CPlayerPed@@QBEXXZ,matching,1600,90,,,,
 60c0c0,src/Game/Peds/PlayerPed.cpp,?DoesTargetHaveToBeBroken@CPlayerPed@@QAE_NPAVCEntity@@PAVCWeapon@@@Z,matching,288,90,,,,
+60c1e0,src/Game/Peds/PlayerPed.cpp,?KeepAreaAroundPlayerClear@CPlayerPed@@QAEXXZ,matching,832,90,83ecb0,32,cc,83ecb0
 60c520,src/Game/Peds/PlayerPed.cpp,?SetPlayerMoveBlendRatio@CPlayerPed@@QAEXPAVCVector@@@Z,matching,208,90,,,,
 60c5f0,src/Game/Peds/PlayerPed.cpp,?FindPedToAttack@CPlayerPed@@QAEPAVCPed@@XZ,matching,464,90,,,,
 60c7c0,src/Game/Peds/PlayerPed.cpp,?ForceGroupToAlwaysFollow@CPlayerPed@@QAEX_N@Z,matching,64,90,,,,
@@ -83,6 +89,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 60d5a0,src/Game/Peds/PlayerPed.cpp,?PlayerHasJustAttackedSomeone@CPlayerPed@@QAEXXZ,matching,16,90,,,,
 60d5b0,src/Game/Peds/PlayerPed.cpp,??0CPlayerPed@@QAE@H_N@Z,matching,480,90,83ed50,32,cc,83ed50
 60d790,src/Game/Peds/PlayerPed.cpp,?SetupPlayerPed@CPlayerPed@@SAXH@Z,matching,192,90,83ed70,32,cc,83ed70
+60d850,src/Game/Peds/PlayerPed.cpp,?ProcessWeaponSwitch@CPlayerPed@@QAEXPAVCPad@@@Z,matching,1024,90,,,,
+60dc50,src/Game/Peds/PlayerPed.cpp,?FindWeaponLockOnTarget@CPlayerPed@@QAE_NXZ,nonmatching,2272,90,,,,
+60e530,src/Game/Peds/PlayerPed.cpp,?FindNextWeaponLockOnTarget@CPlayerPed@@QAE_NPAVCEntity@@_N@Z,matching,1376,90,83ed90,48,cc,83ed90
 851770,src/Game/Peds/PlayerPed.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 851790,src/Game/Peds/PlayerPed.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 8517b0,src/Game/Peds/PlayerPed.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

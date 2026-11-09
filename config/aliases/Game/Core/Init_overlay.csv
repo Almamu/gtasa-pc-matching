@@ -295,7 +295,7 @@ name,label
 ?miHtlFanRotateNt@@3GA,_miHtlFanRotateNt
 ?miImyBbox@@3GA,_miImyBbox
 ?miImySmashWall@@3GA,_miImySmashWall
-?miKillfrenzy2plyr@@3GA,_miKillfrenzy2plyr
+?MI_PICKUP_2P_KILLFRENZY@@3GA,MI_PICKUP_2P_KILLFRENZY
 ?miLODnetopa0@@3GA,_miLODnetopa0
 ?miLamppost1@@3GA,_miLamppost1
 ?miLamppost1_1@@3GA,_miLamppost1_1

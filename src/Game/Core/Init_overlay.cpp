@@ -1445,7 +1445,7 @@ void InitModelIndices()
     MI_PICKUP_REVENUE = -1;
     MI_PICKUP_SAVEGAME = -1;
     MI_PICKUP_CLOTHES = -1;
-    miKillfrenzy2plyr = -1;
+    MI_PICKUP_2P_KILLFRENZY = -1;
     mi2player = -1;
     miBollardlight = -1;
     miParaPack = -1;

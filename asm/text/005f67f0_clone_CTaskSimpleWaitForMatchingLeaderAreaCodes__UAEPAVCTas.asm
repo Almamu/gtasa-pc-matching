@@ -7,10 +7,10 @@ extern ??0CTaskSimpleWaitUntilAreaCodesMatch@@QAE@PAVCEntity@@@Z:near
 extern ??_7CTaskSimpleWaitForMatchingLeaderAreaCodes@@6B@:byte
 extern _ZN5CTasknwEj:near
 extern _eh_handler_5f67f0:near
-public ?clone@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAVCTask@@@Z
+public _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv
 public loc_5f6852
 .text segment byte public use32 'CODE'
-?clone@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAVCTask@@@Z:
+_ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv:
 push -1
 push offset _eh_handler_5f67f0
 mov eax, dword ptr fs:[0]
