@@ -129,7 +129,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 432dd0,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsFollowPreRecordedPath@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,1200,90,,,,
 433280,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsHeadingForTarget@CCarCtrl@@SAXPAVCVehicle@@PAVCPhysical@@MMPAM22PA_N@Z,matching,864,90,,,,
 4335e0,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsTryingToBlockTarget@CCarCtrl@@SAXPAVCVehicle@@PAVCEntity@@MMMMPAM22PA_N@Z,matching,240,90,,,,
-4336d0,src/Game/Control/carctrl.cpp,?SteerAICarTowardsPointInEscort@CCarCtrl@@SAXPAVCVehicle@@0MMPAM11PA_N@Z,nonmatching,1232,90,,,,
+4336d0,src/Game/Control/carctrl.cpp,?SteerAICarTowardsPointInEscort@CCarCtrl@@SAXPAVCVehicle@@0MMPAM11PA_N@Z,matching,1232,90,,,,
 433ba0,src/Game/Control/carctrl.cpp,?SteerAICarParkParallel@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,768,90,8374d0,32,90,8374d0
 433ea0,src/Game/Control/carctrl.cpp,?SteerAICarParkPerpendicular@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,800,90,8374f0,32,90,8374f0
 4341c0,src/Game/Control/carctrl.cpp,?GenerateRandomCars@CCarCtrl@@SAXXZ,matching,224,90,,,,

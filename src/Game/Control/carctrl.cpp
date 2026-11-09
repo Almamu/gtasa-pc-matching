@@ -7941,26 +7941,20 @@ void CCarCtrl::SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, f
     }
 }
 
-#ifdef NONMATCHING
-// the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
-// [edx]), 8 bytes here (with a pop edi between them); the same shows in FindPercDependingOnDistToLink,
-// GetAIHeliToAttackPlayer and the other block/escort steering. Tried: the terms the other way round, CVector2D and
-// CMaths::Sqr forms, a local per difference, extra parentheses The offset is a scoped local: with Android's temporary
-// the CVector's stores are scheduled differently, and TargetPoint_Ahead.x goes to another slot.
+// Android keeps the car-to-target angle in CarToTarget, which nothing reads and the asm never stores: with that local
+// the squared distance's x term loads its two GetPosition() factors the other way round (it follows the function's
+// count of valued locals, docs/symptoms/2026-11-09-1505-*). The offset is Android's temporary again.
 void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetCar, float OffsetX, float OffsetY,
                                               float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
                                               bool *pHandBrake)
 {
     float CarOrientation, TargetOrientation, AngleDiff, Speed, SpeedDiff;
-    float CarDirX, CarDirY, Length, ReqSpeed, CarToTarget;
+    float CarDirX, CarDirY, Length, ReqSpeed;
     float DistToTarget, PastTarget, TargetSpeed, MaxSteerAngle;
     CVector SpeedVector;
     CVector Side, PlayerSpeed, Front, TargetPoint, TargetPoint_Ahead;
 
-    {
-        CVector Offset(OffsetX, OffsetY, 0.0f);
-        TargetPoint = pTargetCar->GetMatrix() * Offset;
-    }
+    TargetPoint = pTargetCar->GetMatrix() * CVector(OffsetX, OffsetY, 0.0f);
     TargetPoint += pTargetCar->GetMoveSpeed() * 1.0f;
 
     *pHandBrake = false;
@@ -7999,7 +7993,7 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
     if (AngleDiff > MaxSteerAngle)
         AngleDiff = MaxSteerAngle;
 
-    CarToTarget = CGeneral::GetATanOfXY(TargetPoint.x - pCar->GetPosition().x, TargetPoint.y - pCar->GetPosition().y);
+    CGeneral::GetATanOfXY(TargetPoint.x - pCar->GetPosition().x, TargetPoint.y - pCar->GetPosition().y);
 
     PastTarget = CarDirX * (TargetPoint.x - pCar->GetPosition().x) + CarDirY * (TargetPoint.y - pCar->GetPosition().y);
     DistToTarget = CMaths::Sqrt((TargetPoint.x - pCar->GetPosition().x) * (TargetPoint.x - pCar->GetPosition().x) +
@@ -8060,7 +8054,6 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
 
     *pSteerAngle = AngleDiff;
 }
-#endif
 
 void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                           float *pBrakePedal, bool *pHandBrake)
