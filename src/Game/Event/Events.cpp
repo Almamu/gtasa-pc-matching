@@ -3115,3 +3115,45 @@ bool CEventPotentialWalkIntoFire::AffectsPed(CPed *pPed) const
     return sphere.IntersectEdge(pPed->GetPosition(), vTarget, v1, v2);
 }
 #endif
+
+bool CEventPedCollisionWithPed::TakesPriorityOver(const CEvent &otherEvent) const
+{
+    if (CEventHandler::IsTemporaryEvent(otherEvent))
+        return true;
+    return CEvent::TakesPriorityOver(otherEvent);
+}
+
+bool CEventPotentialWalkIntoPed::TakesPriorityOver(const CEvent &otherEvent) const
+{
+    if (CEventHandler::IsTemporaryEvent(otherEvent))
+        return true;
+    return CEvent::TakesPriorityOver(otherEvent);
+}
+
+bool CEventLeaderExitedCarAsDriver::AffectsPedGroup(CPedGroup *pPedGroup) const
+{
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
+    {
+        CPed *pFollower = membership.GetMember(i);
+        if (pFollower)
+        {
+            if (pFollower->m_pMyVehicle && pFollower->m_nPedFlags.bInVehicle &&
+                pFollower->m_pMyVehicle == membership.GetLeader()->m_pMyVehicle)
+                return true;
+            if (pFollower->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER))
+                return true;
+            if (pFollower->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_WAIT))
+                return true;
+        }
+    }
+    return false;
+}
+
+bool CEventStuckInAir::AffectsPed(CPed *pPed) const
+{
+    if (pPed->GetIsStanding())
+        return false;
+    return pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck();
+}

@@ -95,12 +95,14 @@ CEventGunShot__m3C,__placed_f4ac700,0
 CEventGunShot__m40,__placed_f4b6b20,0
 CEventGunShot__mC,__placed_f4ac6c0,0
 CEventGunShot__scalar_dtor,__placed_f4b58e0,0
+CEventLeaderExitedCarAsDriver__m18,__placed_f4b0f80,0
 CEventPedCollisionWithPed__clone,__placed_f4b6c40,0
 CEventPedCollisionWithPed__ctor,__placed_f4ac990,0
 CEventPedCollisionWithPed__dtor,__placed_f4aca70,0
 CEventPedCollisionWithPed__getId,__placed_f4aca40,0
 CEventPedCollisionWithPed__getPriority,__placed_f4aca60,0
 CEventPedCollisionWithPed__m14,__placed_f4acb10,0
+CEventPedCollisionWithPed__m2C,__placed_f4acad0,0
 CEventPedCollisionWithPed__mC,__placed_f4aca50,0
 CEventPedCollisionWithPed__scalar_dtor,__placed_f4b5980,0
 CEventPedEnteredMyVehicle__ctor,__placed_f4aeac0,0
@@ -168,6 +170,7 @@ CEventPotentialWalkIntoPed__getId,__placed_f4ae760,0
 CEventPotentialWalkIntoPed__getPriority,__placed_f4ae790,0
 CEventPotentialWalkIntoPed__m14,__placed_f4ae800,0
 CEventPotentialWalkIntoPed__m28,__placed_f4ae780,0
+CEventPotentialWalkIntoPed__m2C,__placed_f4ae950,0
 CEventPotentialWalkIntoPed__m40,__placed_f4b7090,0
 CEventPotentialWalkIntoPed__mC,__placed_f4ae770,0
 CEventPotentialWalkIntoPed__scalar_dtor,__placed_f4b5f90,0
@@ -209,6 +212,7 @@ CEventStuckInAir__clone,__placed_f4b7840,0
 CEventStuckInAir__ctor,__placed_f4b1490,0
 CEventStuckInAir__dtor,__placed_f4b1520,0
 CEventStuckInAir__getId,__placed_f4b14f0,0
+CEventStuckInAir__m14,__placed_f4b1580,0
 CEventStuckInAir__m2C,__placed_f4b15b0,0
 CEventStuckInAir__m3C,__placed_f4b1510,0
 CEventStuckInAir__mC,__placed_f4b1500,0
@@ -399,6 +403,7 @@ _ZNK16CEventGunAimedAt16GetEventPriorityEv,__placed_f4b07a0,0
 _ZNK16CEventGunAimedAt17TakesPriorityOverERK6CEvent,__placed_f4b0810,0
 _ZNK16CEventGunAimedAt19ReportCriminalEventEP4CPed,__placed_f4b09e0,0
 _ZNK16CEventSoundQuiet10AffectsPedEP4CPed,__placed_f4b5240,0
+_ZNK16CEventStuckInAir10AffectsPedEv,__placed_f4b1580,0
 _ZNK17CEventVehicleDied10AffectsPedEP4CPed,__placed_f4b0e00,0
 _ZNK17CEventVehicleDied11GetLifeTimeEv,__placed_f4b0d80,0
 _ZNK17CEventVehicleDied12GetEventTypeEv,__placed_f4b0d70,0
@@ -450,7 +455,9 @@ _ZNK23CEventCopCarBeingStolen5CloneEv,__placed_f4b78b0,0
 _ZNK25CEventGotKnockedOverByCar10AffectsPedEP4CPed,__placed_f4b1c70,0
 _ZNK25CEventGotKnockedOverByCar16GetEventPriorityEv,__placed_f4b1bf0,0
 _ZNK25CEventPedCollisionWithPed10AffectsPedEv,__placed_f4acb10,0
+_ZNK25CEventPedCollisionWithPed17TakesPriorityOverEv,__placed_f4acad0,0
 _ZNK26CEventPotentialWalkIntoPed10AffectsPedEv,__placed_f4ae800,0
+_ZNK26CEventPotentialWalkIntoPed17TakesPriorityOverEv,__placed_f4ae950,0
 _ZNK29CEventPotentialWalkIntoObject10AffectsPedEv,__placed_f4b4950,0
 _ZNK30CEventPotentialWalkIntoVehicle10AffectsPedEv,__placed_f4ae420,0
 _ZNK6CEvent10AffectsPedEP4CPed,__placed_f4abfe0,0
@@ -762,6 +769,7 @@ loc_4ac8d7,__placed_f4ac840,151
 loc_4ac95b,__placed_f4ac920,59
 loc_4aca26,__placed_f4ac990,150
 loc_4acaab,__placed_f4aca70,59
+loc_4acaec,__placed_f4acad0,28
 loc_4acbbb,__placed_f4acb10,171
 loc_4acc11,__placed_f4acb10,257
 loc_4acc45,__placed_f4acb10,309
@@ -849,6 +857,7 @@ loc_4ae8d7,__placed_f4ae800,215
 loc_4ae8f6,__placed_f4ae800,246
 loc_4ae912,__placed_f4ae800,274
 loc_4ae939,__placed_f4ae800,313
+loc_4ae96c,__placed_f4ae950,28
 loc_4aea8b,__placed_f4aea50,59
 loc_4aea9b,__placed_f4aea50,75
 loc_4aebcb,__placed_f4aeb90,59
@@ -940,6 +949,10 @@ loc_4b0ddb,__placed_f4b0da0,59
 loc_4b0e13,__placed_f4b0e00,19
 loc_4b0e1a,__placed_f4b0e00,26
 loc_4b0e4b,__placed_f4b0e00,75
+loc_4b0f90,__placed_f4b0f80,16
+loc_4b0fc8,__placed_f4b0f80,72
+loc_4b0ff0,__placed_f4b0f80,112
+loc_4b0ffe,__placed_f4b0f80,126
 loc_4b1112,__placed_f4b10c0,82
 loc_4b11ab,__placed_f4b1170,59
 loc_4b1360,__placed_f4b1330,48
@@ -948,6 +961,7 @@ loc_4b145c,__placed_f4b1420,60
 loc_4b147a,__placed_f4b1420,90
 loc_4b14d2,__placed_f4b1490,66
 loc_4b155b,__placed_f4b1520,59
+loc_4b1592,__placed_f4b1580,18
 loc_4b15d7,__placed_f4b15b0,39
 loc_4b1793,__placed_f4b1740,83
 loc_4b179f,__placed_f4b1740,95
