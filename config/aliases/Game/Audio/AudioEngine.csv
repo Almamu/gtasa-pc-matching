@@ -87,5 +87,6 @@ name,label
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
 _AudioEngine,AudioEngine
+__local_src_Game_Audio_AudioEngine__$Ed[_AudioEngine],sub_8563a0
 __real@3ba3d70a,unk_858b4c
 __real@3c800000,unk_85a7d4

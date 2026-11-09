@@ -86,3 +86,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 507e10,src/Game/Audio/AudioEngine.cpp,?RetuneRadio@CAudioEngine@@QAEXC@Z,matching,32,90,,,,
 507e30,src/Game/Audio/AudioEngine.cpp,?PreloadCutsceneTrack@CAudioEngine@@QAEXFE@Z,matching,272,90,,,,
 507f40,src/Game/Audio/AudioEngine.cpp,?PreloadBeatTrack@CAudioEngine@@QAEXF@Z,matching,272,90,,,,
+84d5d0,src/Game/Audio/AudioEngine.cpp,_$E[_AudioEngine],matching,32,90,,,,
+8563a0,src/Game/Audio/AudioEngine.cpp,_$Ed[_AudioEngine],matching,16,90,,,,

@@ -5,6 +5,7 @@ CAudio__isWavEnded,__placed_f5072c0,0
 CAudio__isWavLoaded,__placed_f5072a0,0
 CAudio__playEventAudioAtObject,__placed_f507350,0
 CAudio__playWav,__placed_f5072b0,0
+_GLOBAL__I_audioengine_cpp,__placed_f84d5d0,0
 _ZN12CAudioEngine10SayPedlessEisP7CEntityjfhhh,__placed_f5073c0,0
 _ZN12CAudioEngine10StartRadioEP21tVehicleAudioSettings,__placed_f507df0,0
 _ZN12CAudioEngine10StartRadioEaa,__placed_f507dc0,0
@@ -147,3 +148,4 @@ sub_5072d0,__placed_f5072d0,0
 sub_5072e0,__placed_f5072e0,0
 sub_507370,__placed_f507370,0
 sub_5073b0,__placed_f5073b0,0
+sub_8563a0,__placed_f8563a0,0

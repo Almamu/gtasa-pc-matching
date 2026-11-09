@@ -64,3 +64,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4e6380,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ,nonmatching,464,90,,,,
 4e68d0,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?Initialise@CAEPedSpeechAudioEntity@@QAEXPAVCEntity@@@Z,matching,272,90,,,,
 4e69e0,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?CanPedHoldConversation@CAEPedSpeechAudioEntity@@QAEEXZ,matching,16,90,,,,
+84c9a0,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_$E[?s_PedSpeechSlots@CAEPedSpeechAudioEntity@@2PAVCAEPedSpeechSlot@@A],matching,48,90,,,,
+856330,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_$Ed[?s_PedSpeechSlots@CAEPedSpeechAudioEntity@@2PAVCAEPedSpeechSlot@@A],matching,32,90,,,,

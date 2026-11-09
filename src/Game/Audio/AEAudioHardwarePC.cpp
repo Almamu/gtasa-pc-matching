@@ -11,6 +11,9 @@
 // win/osw.cpp's (Android's has IsForegroundApp in its place)
 bool IsForeground();
 
+CAEAudioHardware AEAudioHardware;
+CAESmoothFadeThread AESmoothFadeThread;
+
 void CAEAudioHardware::GetChannelPlayTimes(Int16 ClientHandle, Int16 *pPlayTimes)
 {
     UInt32 firstChannel = ClientHandle;

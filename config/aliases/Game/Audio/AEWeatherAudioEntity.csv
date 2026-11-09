@@ -23,6 +23,8 @@ name,label
 ?m_sRainSoundR@CAEWeatherAudioEntity@@0VCAETwinLoopSoundEntity@@A,_ZN21CAEWeatherAudioEntity13m_sRainSoundRE
 ?m_sfRainVolume@CAEWeatherAudioEntity@@2MA,unk_8cc30c
 ?m_snLastRainDropSoundID@CAEWeatherAudioEntity@@0FA,unk_8cc310
+__local_src_Game_Audio_AEWeatherAudioEntity__$Ed[?m_sRainSoundL@CAEWeatherAudioEntity@@0VCAETwinLoopSoundEntity@@A],unknown_libname_168
+__local_src_Game_Audio_AEWeatherAudioEntity__$Ed[?m_sRainSoundR@CAEWeatherAudioEntity@@0VCAETwinLoopSoundEntity@@A],unknown_libname_169
 __real@00000000,fZero
 __real@3d19999a,unk_862e40
 __real@3e4ccccd,unk_858cc4
