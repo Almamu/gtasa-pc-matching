@@ -334,3 +334,24 @@ public:
     void SetOffset(CVector offset) { m_offsetPos = offset; }
     void CalculateOffsetPosition(CVector &outVec);
 };
+
+// 0x24 bytes
+class CTaskGoToVehicleAndLean : public CTaskComplex
+{
+    CVehicle *m_pVehicle;  // 0xc
+    int32 m_time;  // 0x10
+    bool8 m_animsReferenced;  // 0x14
+    bool8 m_onRHS;  // 0x15
+    CVector m_targetPos;  // 0x18
+public:
+    CTaskGoToVehicleAndLean(CVehicle *, int32);
+    virtual ~CTaskGoToVehicleAndLean();
+    virtual CTask *Clone() const { return new CTaskGoToVehicleAndLean(m_pVehicle, m_time); }
+    virtual int GetTaskType() const { return 1216; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CVector CalcTargetPos(CPed *pPed);
+    void DoTidyUp(CPed *pPed);
+};

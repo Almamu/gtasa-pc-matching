@@ -25,6 +25,15 @@ enum LANGUAGE
     LANGUAGE_SPANISH,
 };
 
+// m_PrefsPlayMode: the user tracks' play modes (Android's)
+enum
+{
+    AE_PLAY_MODE_RADIO,
+    AE_PLAY_MODE_RANDOM,
+    AE_PLAY_MODE_SEQUENTIAL,
+    AE_NUM_PLAY_MODES,
+};
+
 // CurrentHelperMessage: the helper texts (Android's)
 enum
 {

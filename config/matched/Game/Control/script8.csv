@@ -22,3 +22,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48ea90,src/Game/Control/script8.cpp,??1CTaskSimpleLookAbout@@UAE@XZ,matching,16,90,,,,
 48eaa0,src/Game/Control/script8.cpp,?ProcessCommands1400To1499@CRunningScript@@QAECH@Z,nonmatching,8976,90,838650,576,cc,838650
 490db0,src/Game/Control/script8.cpp,?ProcessCommands1500To1599@CRunningScript@@QAECH@Z,matching,7888,90,838890,464,cc,838890
+84af60,src/Game/Control/script8.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84af80,src/Game/Control/script8.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84afa0,src/Game/Control/script8.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84afc0,src/Game/Control/script8.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84afe0,src/Game/Control/script8.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84b000,src/Game/Control/script8.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

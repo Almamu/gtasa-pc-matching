@@ -78,10 +78,15 @@ public:
     void EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
                                     float OrientationToTarget, bool bDirection);
     void ReApplyMoveAnims();
+    void ProcessAnimGroups();
+    void ProcessWeaponSwitch(CPad *pPad);
+    bool FindWeaponLockOnTarget();
+    bool FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     void ProcessPlayerWeapon(CPad *pPad);
     void UpdateCameraWeaponModes(CPad *pPad);
     float GetWeaponRadiusOnScreen();
+    void Compute3rdPersonMouseTarget(bool bUseCrosshair);
     void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
     CPad *GetPadFromPlayer();

@@ -461,6 +461,7 @@ public:
         return m_bFiredGun && m_nLastCommand != GCOMMAND_FIRE && m_nLastCommand != GCOMMAND_FIREBURST;
     }
     bool GetIsFiring() const { return m_nLastCommand == GCOMMAND_FIRE || m_nLastCommand == GCOMMAND_FIREBURST; }
+    bool GetIsReloading() const { return m_nLastCommand == GCOMMAND_RELOAD && m_pAnim; }
     bool GetIsFinished() const { return m_bIsFinished; }
     bool IsLineOfSightBlocked() { return m_bBlockedLOS; }
     void StartCountDown(uint8 nNumIdleFrames, bool bMax);

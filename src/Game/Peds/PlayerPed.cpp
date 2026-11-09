@@ -2,9 +2,12 @@
 #include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "../Animation/AnimManager.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Animation/RpAnimBlend.h"
+#include "../Clothes/clothes.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
+#include "../Control/carctrl.h"
 #include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
 #include "../Control/tag.h"
@@ -21,11 +24,21 @@
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../ModelInfo/WeaponModelInfo.h"
+#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Renderer/mblur.h"
+#include "../Renderer/Sprite.h"
+#include "../Renderer/Streaming.h"
+#include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/Task.h"
+#include "../Task/TaskAttack.h"
+#include "../Task/TaskFlee.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponEffects.h"
 
@@ -55,6 +68,13 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// a bool here, as its callers test al (darkel.h's returns int32, for its draft), as hud.cpp does
+class CDarkel
+{
+public:
+    static bool FrenzyOnGoing();
 };
 
 extern UInt8 gaGangColoursR[];
@@ -341,6 +361,171 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
         break;
     }
 }
+
+#ifdef NONMATCHING
+// one byte off: the original adds the default motion group as `lea eax, [edi + eax - 36h]`, with nGroupChoice as the base, and
+// this gives `[eax + edi - 36h]`. Both exes have it, so it isn't the crack. Tried: every order of the sum, with and without the
+// local, `+=`, int32/uint32 for nGroupChoice, weaponType, requiredMotionGroup, nAnimGrp, blockIndex and the local, and the
+// declarations in other orders. nGroupChoice has no initialiser, being set in the last `else`, as that's what lets it share edi
+// with weaponType and requiredMotionGroup as the original's does, and the heading test is written as `!(>)` / `!(<)` for its jumps.
+void CPlayerPed::ProcessAnimGroups()
+{
+    AssocGroupId nGroupChoice;
+    AssocGroupId requiredMotionGroup = m_motionAnimGroup;
+    bool bMotionHasFatAnims = true;
+
+    if ((!(GetPlayerData()->m_fFPSMoveHeading > -(50.0f * PI / 180.0f)) ||
+         !(GetPlayerData()->m_fFPSMoveHeading < 50.0f * PI / 180.0f)) &&
+        TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() && CanStrafeOrMouseControl())
+    {
+        nGroupChoice = requiredMotionGroup;
+    }
+    else
+    {
+        int32 weaponType = WEAPONTYPE_UNARMED;
+        if (m_pWeaponClump)
+        {
+            CClumpModelInfo *pModelInfo = CVisibilityPlugins::GetClumpModelInfo(m_pWeaponClump);
+            if (pModelInfo && pModelInfo->GetModelType() == MI_TYPE_WEAPON)
+                weaponType = ((CWeaponModelInfo *)pModelInfo)->GetWeaponInfo();
+        }
+
+        if (weaponType == WEAPONTYPE_ROCKETLAUNCHER || weaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
+        {
+            nGroupChoice = ANIM_PLAYER_ROCKET_PED;
+        }
+        else if (GetPedIntelligence()->GetTaskJetPack())
+        {
+            requiredMotionGroup = ANIM_PLAYER_JETPACK_PED;
+            bMotionHasFatAnims = false;
+        }
+        else if (weaponType == WEAPONTYPE_BASEBALLBAT || weaponType == WEAPONTYPE_SHOVEL ||
+                 weaponType == WEAPONTYPE_POOL_CUE)
+        {
+            nGroupChoice = ANIM_PLAYER_BBBAT_PED;
+        }
+        else if (weaponType == WEAPONTYPE_CHAINSAW || weaponType == WEAPONTYPE_FLAMETHROWER ||
+                 weaponType == WEAPONTYPE_MINIGUN)
+        {
+            nGroupChoice = ANIM_PLAYER_CHAINSAW_PED;
+        }
+        else if (weaponType == WEAPONTYPE_M4 || weaponType == WEAPONTYPE_AK47 ||
+                 weaponType == WEAPONTYPE_SPAS12_SHOTGUN || weaponType == WEAPONTYPE_SHOTGUN ||
+                 weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_COUNTRYRIFLE)
+        {
+            nGroupChoice = ANIM_PLAYER_2ARMED_PED;
+        }
+        else if (GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
+        {
+            requiredMotionGroup = ANIM_PLAYER_SNEAK_PED;
+            bMotionHasFatAnims = false;
+        }
+        else
+            nGroupChoice = ANIM_PLAYER_PED;
+    }
+
+    if (bMotionHasFatAnims)
+    {
+        if (nGroupChoice == ANIM_PLAYER_PED && GetPedType() == PEDTYPE_PLAYER2 &&
+            ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup() != ANIM_PLAYER_PED)
+        {
+            requiredMotionGroup = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup();
+        }
+        else
+        {
+            int32 motionGroup = CClothes::GetDefaultPlayerMotionGroup();
+            requiredMotionGroup = (AssocGroupId)(motionGroup + nGroupChoice - ANIM_PLAYER_PED);
+        }
+    }
+
+    if (m_motionAnimGroup != requiredMotionGroup)
+    {
+        m_motionAnimGroup = requiredMotionGroup;
+        ReApplyMoveAnims();
+    }
+
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
+    bool bRemoveStdMeleeCombo = false;
+    bool bRemoveExtraMeleeCombo = false;
+    AssocGroupId nAnimGrp = ANIM_STD_PED;
+
+    if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE && !m_nPedFlags.bInVehicle)
+    {
+        if (pWeaponInfo->GetMeleeCombo() != MCOMBO_UNARMED_1)
+        {
+            nAnimGrp = CTaskSimpleFight::m_aComboData[pWeaponInfo->GetMeleeCombo() - MCOMBO_UNARMED_1].nAnimGroup;
+            if (nAnimGrp != GetPlayerData()->m_MeleeWeaponAnimReferenced)
+            {
+                if (GetPlayerData()->m_MeleeWeaponAnimReferenced != ANIM_STD_PED)
+                    bRemoveStdMeleeCombo = true;
+
+                CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(nAnimGrp)->GetAnimBlock();
+                if (pAnimBlock == NULL)
+                    pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(nAnimGrp));
+
+                int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+                if (pAnimBlock->m_loaded != true)
+                    CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+                else if (GetPlayerData()->m_MeleeWeaponAnimReferenced == ANIM_STD_PED)
+                {
+                    CAnimManager::AddAnimBlockRef(blockIndex);
+                    GetPlayerData()->m_MeleeWeaponAnimReferenced = nAnimGrp;
+                }
+            }
+        }
+        else if (GetPlayerData()->m_MeleeWeaponAnimReferenced != ANIM_STD_PED)
+            bRemoveStdMeleeCombo = true;
+
+        if (m_nExtraMeleeCombo != MCOMBO_UNARMED_1)
+        {
+            nAnimGrp = CTaskSimpleFight::m_aComboData[m_nExtraMeleeCombo - MCOMBO_UNARMED_1].nAnimGroup;
+            if (nAnimGrp != GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)
+            {
+                if (GetPlayerData()->m_MeleeWeaponAnimReferencedExtra != ANIM_STD_PED)
+                    bRemoveExtraMeleeCombo = true;
+
+                CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(nAnimGrp)->GetAnimBlock();
+                if (pAnimBlock == NULL)
+                    pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(nAnimGrp));
+
+                int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+                if (pAnimBlock->m_loaded != true)
+                    CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+                else if (GetPlayerData()->m_MeleeWeaponAnimReferencedExtra == ANIM_STD_PED)
+                {
+                    CAnimManager::AddAnimBlockRef(blockIndex);
+                    GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = nAnimGrp;
+                }
+            }
+        }
+        else if (GetPlayerData()->m_MeleeWeaponAnimReferencedExtra != ANIM_STD_PED)
+            bRemoveExtraMeleeCombo = true;
+    }
+    else
+    {
+        bRemoveStdMeleeCombo = true;
+        bRemoveExtraMeleeCombo = true;
+    }
+
+    if (bRemoveStdMeleeCombo && GetPlayerData()->m_MeleeWeaponAnimReferenced)
+    {
+        CAnimBlock *pAnimBlock =
+            CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferenced)->GetAnimBlock();
+        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        GetPlayerData()->m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
+    }
+
+    if (bRemoveExtraMeleeCombo && GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)
+    {
+        CAnimBlock *pAnimBlock =
+            CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)->GetAnimBlock();
+        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
+    }
+}
+#endif
 
 void CPlayerPed::ClearWeaponTarget()
 {
@@ -859,23 +1044,12 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
     return bBlocked;
 }
 
-#ifdef NONMATCHING
-// the blocks are all there, but the original puts the end of the switch's `fld fPriority` after the vehicle case, where the
-// compiler here keeps it ahead of the ped case, and the ped case's return shares its tail. Tried: other orders of the cases, a
-// default, a separate local for the ped's result and returning from the ped case in both orders.
 float CPlayerPed::FindTargetPriority(CEntity *pTarget)
 {
     float fPriority = 0.1f;
 
     switch (pTarget->GetType())
     {
-    case ENTITY_TYPE_OBJECT:
-    {
-        CObject *pObject = (CObject *)pTarget;
-        if (pObject->ObjectCreatedBy != MISSION_OBJECT && pObject->ObjectCreatedBy != 6)
-            return 0.0f;
-        break;
-    }
     case ENTITY_TYPE_PED:
     {
         CPed *pPed = (CPed *)pTarget;
@@ -885,22 +1059,223 @@ float CPlayerPed::FindTargetPriority(CEntity *pTarget)
             fPriority = 0.06f;
         if (CPedGroups::AreInSameGroup(this, pPed))
             fPriority = 0.05f;
-        float fResult = pPed->GetPedIntelligence()->FindTaskActiveByType(1000) ||
-                                pPed->GetPedIntelligence()->FindTaskActiveByType(1101)
-                            ? 0.8f
-                            : fPriority;
-        if (!pPed->m_nPedFlags.bThisPedIsATargetPriority)
-            return fResult;
-        return 1.0f;
+        if (pPed->GetPedIntelligence()->FindTaskActiveByType(1000) ||
+            pPed->GetPedIntelligence()->FindTaskActiveByType(1101))
+            fPriority = 0.8f;
+        if (pPed->m_nPedFlags.bThisPedIsATargetPriority)
+            fPriority = 1.0f;
+        break;
     }
     case ENTITY_TYPE_VEHICLE:
-        return 0.03f;
-    default:
+        // Android's is 0.03f
+        fPriority = 0.1f;
         break;
+    case ENTITY_TYPE_OBJECT:
+    {
+        CObject *pObject = (CObject *)pTarget;
+        if (pObject->ObjectCreatedBy != MISSION_OBJECT && pObject->ObjectCreatedBy != 6)
+            fPriority = 0.0f;
+        break;
+    }
     }
     return fPriority;
 }
-#endif
+
+void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
+{
+    CPed *pTarget = NULL;
+
+    if (CCamera::m_bUseMouse3rdPerson)
+    {
+        const float fRange =
+            CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->GetTargetRange();
+        CVector vecGunMuzzle = GetPosition();
+        CVector vecSource;
+        CVector vecTarget;
+
+        if (bUseCrosshair)
+        {
+            TheCamera.Find3rdPersonCamTargetVector(fRange, vecGunMuzzle, vecSource, vecTarget);
+        }
+        else
+        {
+            vecSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
+            vecTarget = TheCamera.Cams[TheCamera.ActiveCam].Front;
+
+            CVector vecSourceOffset = vecSource - vecGunMuzzle;
+            if (DotProduct(vecSourceOffset, vecTarget) < 0.0f)
+                vecSource -= vecTarget * DotProduct(vecSourceOffset, vecTarget);
+
+            vecTarget *= fRange;
+            vecTarget += vecSource;
+        }
+
+        {
+            CColPoint colPoint;
+            CEntity *pHitEntity = NULL;
+            CWorld::pIgnoreEntity = this;
+            CWorld::bIncludeBikers = true;
+            if (CWorld::ProcessLineOfSight(vecSource, vecTarget, colPoint, pHitEntity, false, false, true, false, false,
+                                           false, false, false))
+            {
+                CPed *pHitPed = (CPed *)pHitEntity;
+                if (pHitEntity != this && pHitPed->IsAlive())
+                    pTarget = pHitPed;
+            }
+            CWorld::ResetLineTestOptions();
+        }
+    }
+
+    if (pTarget)
+    {
+        if (pTarget != m_pMouseLockOnRecruitPed)
+        {
+            if (m_pMouseLockOnRecruitPed)
+                m_pMouseLockOnRecruitPed->CleanUpOldReference((CEntity **)&m_pMouseLockOnRecruitPed);
+            m_pMouseLockOnRecruitPed = pTarget;
+            pTarget->RegisterReference((CEntity **)&m_pMouseLockOnRecruitPed);
+        }
+        m_iMouseLockOnRecruitTimer = CTimer::GetTimeInMilliseconds() + 1000;
+
+        if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() !=
+                FIRETYPE_MELEE &&
+            (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->m_nFlags &
+             WEAPONINFO_CANAIM) &&
+            pTarget->GetPedIntelligence()->IsInSeeingRange(GetPosition()))
+        {
+            CTask *task = pTarget->GetPedIntelligence()->GetTaskEventResponse();
+            if (task == NULL || task->GetTaskType() != CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
+            {
+                if (GetWeapon()->GetWeaponType() != WEAPONTYPE_PISTOL_SILENCED)
+                    Say(CONTEXT_GLOBAL_PULL_GUN, 0, 1.0f, false, false, false);
+
+                CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pTarget);
+                if (pPedGroup)
+                {
+                    if (!CPedGroups::AreInSameGroup(pTarget, this))
+                    {
+                        CEventGroupEvent groupEvent(pTarget, new CEventGunAimedAt(this));
+                        pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
+                    }
+                }
+                else
+                {
+                    CEventGunAimedAt event(this);
+                    pTarget->GetPedIntelligence()->AddEvent(event, false);
+                }
+            }
+        }
+    }
+    else if (m_pMouseLockOnRecruitPed && m_iMouseLockOnRecruitTimer < CTimer::GetTimeInMilliseconds())
+    {
+        m_pMouseLockOnRecruitPed = NULL;
+    }
+}
+
+// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but
+// DrawTriangleForMouseRecruitPed has Android's inline body; this file-local definition stands in for the header's inline
+inline CVector CPlaceable::GetRight() const
+{
+    if (m_pMat)
+        return m_pMat->GetRight();
+    return m_transform.GetRight();
+}
+
+void CPlayerPed::DrawTriangleForMouseRecruitPed() const
+{
+    if (m_pMouseLockOnRecruitPed == NULL)
+        return;
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONALWAYS);
+
+    UInt8 Red, Green, Blue;
+    float targetHealth = m_pMouseLockOnRecruitPed->m_nHealth / m_pMouseLockOnRecruitPed->m_nMaxHealth;
+    if (targetHealth > 1.0f)
+        targetHealth = 1.0f;
+    if (targetHealth > 0.0f)
+    {
+        Red = targetHealth * 0.0f + (1.0f - targetHealth) * 255.0f;
+        Green = targetHealth * 255.0f + (1.0f - targetHealth) * 0.0f;
+        Blue = targetHealth * 0.0f + (1.0f - targetHealth) * 0.0f;
+    }
+    else
+        Red = Green = Blue = 0;
+    UInt8 Alpha = 255;
+
+    const float minScale = 0.175f;
+    const float maxScale = 1.0f;
+    const float distance = (m_pMouseLockOnRecruitPed->GetPosition() - GetPosition()).Magnitude();
+    const float minDistance = 10.0f;
+    const float beta = 0.02f;
+    // the macros, where Android calls CMaths::Min and Max
+    float fDist = MAX(distance - minDistance, 0.0f) * beta;
+    const float scale = MIN(1.0f, fDist) * (maxScale - minScale) + minScale;
+
+    CVector right = TheCamera.GetRight();
+    right *= scale;
+    CVector up(0.0f, 0.0f, 1.0f);
+    up *= scale;
+
+    CVector pos;
+    CVector pos0, pos1, pos2;
+    if (m_pMouseLockOnRecruitPed->GetPedType() == PEDTYPE_GANG1)
+    {
+        pos = m_pMouseLockOnRecruitPed->GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+        pos0 = pos;
+        pos1 = pos - right;
+        pos1 += up;
+        pos2 = pos + right;
+        pos2 += up;
+    }
+    else
+    {
+        pos = m_pMouseLockOnRecruitPed->GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+        pos0 = pos + up;
+        pos1 = pos + right;
+        pos2 = pos - right;
+    }
+
+    CVector ptToCam = TheCamera.GetPosition() - pos0;
+    ptToCam.Normalise();
+    pos0 += ptToCam;
+    ptToCam = TheCamera.GetPosition() - pos1;
+    ptToCam.Normalise();
+    pos1 += ptToCam;
+    ptToCam = TheCamera.GetPosition() - pos2;
+    ptToCam.Normalise();
+    pos2 += ptToCam;
+
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], pos0.x, pos0.y, pos0.z);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], Red, Green, Blue, Alpha);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], pos1.x, pos1.y, pos1.z);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], Red, Green, Blue, 0);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[2], pos2.x, pos2.y, pos2.z);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[2], Red, Green, Blue, 0);
+
+    TempBufferRenderIndexList[0] = 0;
+    TempBufferRenderIndexList[1] = 1;
+    TempBufferRenderIndexList[2] = 2;
+
+    if (RwIm3DTransform(TempVertexBuffer.m_3d, 3, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+    {
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, 3);
+        RwIm3DEnd();
+    }
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
+}
 
 bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon)
 {
@@ -1001,6 +1376,114 @@ void CPlayerPed::EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTar
         {
             *ppOldTarget = pTarget;
             *pOldTargetValue = TestTargetValue;
+        }
+    }
+}
+
+void CPlayerPed::KeepAreaAroundPlayerClear()
+{
+    CEntity **ppNearbyPeds = GetPedIntelligence()->GetNearbyPeds();
+    const int N = CEntityScanner::MAX_NUM_ENTITIES;
+    int i;
+
+    for (i = 0; i < N; i++)
+    {
+        CEntity *pNearbyEntity = ppNearbyPeds[i];
+        if (pNearbyEntity)
+        {
+            CPed *pNearbyPed = (CPed *)pNearbyEntity;
+            if (pNearbyPed->GetCharCreatedBy() == RANDOM_CHAR && !pNearbyPed->m_nPedFlags.bInVehicle &&
+                pNearbyPed->IsAlive() && !CPedGroups::ms_groups[0].GetGroupMembership()->IsMember(pNearbyPed))
+            {
+                if (pNearbyPed->GetIsOnScreen() && !pNearbyPed->m_nPedFlags.bKeepTasksAfterCleanUp)
+                {
+                    bool bHasAddedEvent = false;
+
+                    CTask *pTask =
+                        pNearbyPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
+                    if (pTask)
+                    {
+                        CTaskComplexSmartFleeEntity *pTaskFlee = (CTaskComplexSmartFleeEntity *)pTask;
+                        if (pTaskFlee->GetFleeEntity() == this)
+                            bHasAddedEvent = true;
+                    }
+
+                    if (!bHasAddedEvent)
+                    {
+                        CEvent *pEvent =
+                            pNearbyPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
+                        if (pEvent)
+                        {
+                            CEventScriptCommand *pEventScriptCommand = (CEventScriptCommand *)pEvent;
+                            if (pEventScriptCommand->GetTask() && pEventScriptCommand->GetTask()->GetTaskType() ==
+                                                                      CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY)
+                                bHasAddedEvent = true;
+                        }
+                    }
+
+                    if (!bHasAddedEvent)
+                    {
+                        const float fSafeDistance = 1000.0f;
+                        const int iFleeTime = 100000;
+                        CTaskComplexSmartFleeEntity *pTask =
+                            new CTaskComplexSmartFleeEntity(this, false, fSafeDistance, iFleeTime,
+                                                            CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                                                            CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+                        pTask->SetMoveState(PEDMOVE_WALK);
+                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
+                        pNearbyPed->GetPedIntelligence()->AddEvent(event, false);
+                    }
+                }
+                else
+                {
+                    pNearbyPed->FlagToDestroyWhenNextProcessed();
+                }
+            }
+        }
+    }
+
+    CEntity *ppResults[8];
+    CVehicle *pVehicle;
+    int16 Num;
+    CVector vecDistance, vecPosition;
+
+    if (m_nPedFlags.bInVehicle && m_pMyVehicle)
+        vecPosition = m_pMyVehicle->GetPosition();
+    else
+        vecPosition = GetPosition();
+
+    // the original copies the position into a temporary
+    CWorld::FindObjectsInRange(CVector(GetPosition()), 15.0f, true, &Num, 6, ppResults, false, true, false, false,
+                               false);
+
+    for (i = 0; i < Num; i++)
+    {
+        pVehicle = (CVehicle *)ppResults[i];
+        if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE && pVehicle->GetStatus() != STATUS_PLAYER &&
+            pVehicle->GetStatus() != STATUS_PLAYER_DISABLED)
+        {
+            vecDistance = pVehicle->GetPosition() - vecPosition;
+            if (vecDistance.MagnitudeSqr() > 25.0f)
+            {
+                // far enough away: let it wait
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 5000;
+            }
+            else if ((pVehicle->m_pMat->GetForward().x * (vecPosition.x - pVehicle->GetPosition().x)) +
+                         (pVehicle->m_pMat->GetForward().y * (vecPosition.y - pVehicle->GetPosition().y)) >
+                     0.0f)
+            {
+                // close and facing the player: back off
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_REVERSE;
+                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+            }
+            else
+            {
+                // close with the player behind it: drive on
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_GOFORWARD;
+                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+            }
+            CCarCtrl::PossiblyRemoveVehicle(pVehicle);
         }
     }
 }
@@ -1239,4 +1722,400 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
             pCandidate->GetPedIntelligence()->AddEvent(event, false);
         }
     }
+}
+
+void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
+{
+    if (!CDarkel::FrenzyOnGoing() && m_pAttachToEntity == NULL && !GetPedIntelligence()->GetTaskJetPack())
+    {
+        if (GetWeaponLockOnTarget() == NULL && !GetPlayerData()->m_bFreeAiming &&
+            !GetPlayerData()->m_bDontAllowWeaponChange && !GetPlayerData()->m_bInVehicleDontAllowWeaponChange)
+        {
+            if (pPad->CycleWeaponRightJustDown())
+            {
+                if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_HS &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_CAMERA)
+                {
+                    GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon + 1;
+                    while (true)
+                    {
+                        // past the last slot: back to the fists
+                        if (GetPlayerData()->m_nChosenWeapon >= WEAPONSLOP_TYPE_DETONATOR + 1)
+                        {
+                            GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_UNARMED;
+                            break;
+                        }
+
+                        if (m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_eWeaponType != WEAPONTYPE_UNARMED &&
+                            m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].HasWeaponAmmoToBeUsed() &&
+                            (!CGameLogic::IsCoopGameGoingOn() ||
+                             m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].CanBeUsedFor2Player()))
+                            break;
+
+                        GetPlayerData()->m_nChosenWeapon++;
+                    }
+                }
+            }
+            else if (pPad->CycleWeaponLeftJustDown())
+            {
+                if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_HS &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_CAMERA)
+                {
+                    GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon - 1;
+                    while (true)
+                    {
+                        if (GetPlayerData()->m_nChosenWeapon < WEAPONSLOT_TYPE_UNARMED)
+                            GetPlayerData()->m_nChosenWeapon = WEAPONSLOP_TYPE_DETONATOR;
+
+                        if (GetPlayerData()->m_nChosenWeapon == WEAPONSLOT_TYPE_UNARMED)
+                            break;
+
+                        if (m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_eWeaponType != WEAPONTYPE_UNARMED &&
+                            m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].HasWeaponAmmoToBeUsed() &&
+                            (!CGameLogic::IsCoopGameGoingOn() ||
+                             m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].CanBeUsedFor2Player()))
+                            break;
+
+                        GetPlayerData()->m_nChosenWeapon--;
+                    }
+                }
+            }
+        }
+
+        if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() !=
+                FIRETYPE_MELEE &&
+            !(pPad->GetWeapon(this) && GetWeapon()->GetWeaponType() == WEAPONTYPE_MINIGUN) &&
+            GetWeapon()->m_nAmmoTotal <= 0)
+        {
+            if (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
+                TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
+                TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
+                TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER_HS)
+                return;
+
+            // out of ammo: pick another weapon, the slots below tried first
+            if (GetWeapon()->GetWeaponType() == WEAPONTYPE_DETONATOR &&
+                m_WeaponSlots[WEAPONSLOT_TYPE_THROWN].m_eWeaponType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
+                GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_THROWN;
+            else
+                GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon - 1;
+
+            while (true)
+            {
+                if (GetPlayerData()->m_nChosenWeapon < 0)
+                {
+                    GetPlayerData()->m_nChosenWeapon = 0;
+                    break;
+                }
+                if (GetPlayerData()->m_nChosenWeapon == WEAPONSLOT_TYPE_RIFLE &&
+                    m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
+                    break;
+                if (m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_nAmmoTotal > 0 &&
+                    GetPlayerData()->m_nChosenWeapon != WEAPONTYPE_MOLOTOV &&
+                    GetPlayerData()->m_nChosenWeapon != WEAPONTYPE_TEARGAS &&
+                    GetPlayerData()->m_nChosenWeapon != WEAPONTYPE_GRENADE)
+                    break;
+                GetPlayerData()->m_nChosenWeapon--;
+            }
+        }
+    }
+
+    if (GetPlayerData()->m_nChosenWeapon != m_nCurrentWeapon &&
+        (GetPedIntelligence()->GetTaskUseGun() == NULL ||
+         (!GetPedIntelligence()->GetTaskUseGun()->GetIsFiring() &&
+          !GetPedIntelligence()->GetTaskUseGun()->GetIsReloading())))
+    {
+        RemoveWeaponAnims(m_nCurrentWeapon, -1000.0f);
+        MakeChangesForNewWeapon(GetPlayerData()->m_nChosenWeapon);
+    }
+}
+
+#ifdef NONMATCHING
+// PC's own (Android's is the mobile one): the spray can's tag search, the walk stick turning the search, and the two cones.
+// 125 bytes differ, all registers, slots and scheduling: the pad's `if`s compare the type with esi and push esi for GetPad(0),
+// where this gives `test eax, eax` and `push eax`; FindObjectsInRange's five `false`s are pushed from esi, the zero that also
+// starts pBestTag; the ped loop keeps the pool and the slot offset in each other's spill slots ([esp+24h]/[esp+18h]); the
+// forward vector's copy and the CVector operator calls use other registers; and the last `m_bDontAllowWeaponChange = true`
+// goes after the pops. The tag's MagnitudeSqr also squares x, z, y where this squares z, x, y (written out as y, z, x it
+// matches). Tried: pPad and pBestTag declared in other places, a switch and GetPadFromPlayer for the pad, the pools'
+// variables declared at the top, and the end as an early return or an else.
+bool CPlayerPed::FindWeaponLockOnTarget()
+{
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
+    float fWeaponRange = pWeaponInfo->GetTargetRange();
+
+    if (m_pEntLockOnTarget)
+    {
+        float dx = m_pEntLockOnTarget->GetPosition().x - GetPosition().x;
+        float dy = m_pEntLockOnTarget->GetPosition().y - GetPosition().y;
+        float fPedDistance = CMaths::Sqrt(dx * dx + dy * dy);
+        if (fPedDistance <= pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(m_pEntLockOnTarget, this))
+            return true;
+        SetWeaponLockOnTarget(NULL);
+        return false;
+    }
+
+    CEntity *pTargetEntity = NULL;
+    float fTargetValue = -10000.0f;
+    float fOrientationOfPlayer = CGeneral::GetATanOfXY(m_pMat->GetForward().x, m_pMat->GetForward().y);
+
+    CPad *pPad = NULL;
+    if (GetPedType() == PEDTYPE_PLAYER1)
+        pPad = CPad::GetPad(0);
+    else if (GetPedType() == PEDTYPE_PLAYER2)
+        pPad = CPad::GetPad(1);
+    if (CMaths::Abs(pPad->GetPedWalkLeftRight()) > 60.0f || CMaths::Abs(pPad->GetPedWalkUpDown()) > 60.0f)
+    {
+        fOrientationOfPlayer = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -pPad->GetPedWalkLeftRight(),
+                                                                     pPad->GetPedWalkUpDown()) -
+                               TheCamera.Orientation + HALFPI;
+        fOrientationOfPlayer = CGeneral::LimitRadianAngle(fOrientationOfPlayer);
+    }
+
+    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_SPRAYCAN)
+    {
+        float fHeading = GetHeading();
+        float fBestAngle = PI;
+        CEntity *pBestTag;
+        CEntity *ppResults[16];
+        int16 Num;
+        CWorld::FindObjectsInRange(GetPosition() + m_pMat->GetForward() * 8.0f, 8.0f, false, &Num, 15, ppResults,
+                                   true, false, false, false, false);
+        pBestTag = NULL;
+        for (int32 i = 0; i < Num; i++)
+        {
+            if (CTagManager::IsTag(ppResults[i]) && CTagManager::GetAlpha(ppResults[i]) < 255)
+            {
+                CVector vecDiff = ppResults[i]->GetPosition() - GetPosition();
+                if (vecDiff.MagnitudeSqr() < fWeaponRange * fWeaponRange)
+                {
+                    float fAngle = CMaths::ATan2(-vecDiff.x, vecDiff.y) - fHeading;
+                    if (fAngle < -PI)
+                        fAngle += TWOPI;
+                    else if (fAngle > PI)
+                        fAngle -= TWOPI;
+                    if (fAngle < fBestAngle || pBestTag == NULL)
+                    {
+                        fBestAngle = fAngle;
+                        pBestTag = ppResults[i];
+                    }
+                }
+            }
+        }
+        if (pBestTag && !LOSBlockedBetweenPeds(this, pBestTag))
+        {
+            SetWeaponLockOnTarget(pBestTag);
+            GetPlayerData()->m_bDontAllowWeaponChange = true;
+            return true;
+        }
+    }
+
+    CPedPool &pool = CPools::GetPedPool();
+    int32 nPoolSize = pool.GetSize();
+    while (nPoolSize--)
+    {
+        CPed *pPed = pool.GetSlot(nPoolSize);
+        if (pPed && pPed != this && pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD &&
+            PedCanBeTargettedVehicleWise(pPed) && !pPed->m_nPedFlags.bNeverEverTargetThisPed &&
+            ((pPed->GetPedType() != PEDTYPE_PLAYER1 && pPed->GetPedType() != PEDTYPE_PLAYER2) ||
+             !CGameLogic::bPlayersCannotTargetEachother) &&
+            !CPedGroups::AreInSameGroup(pPed, this))
+        {
+            float fAngle = CGeneral::GetATanOfXY(pPed->GetPosition().x - GetPosition().x,
+                                                 pPed->GetPosition().y - GetPosition().y) -
+                           fOrientationOfPlayer;
+            while (fAngle > PI)
+                fAngle -= TWOPI;
+            while (fAngle < -PI)
+                fAngle += TWOPI;
+            if (ABS(fAngle) < WiderTargetAngleCone * (PI / 360.0f))
+            {
+                CVector vecForward = m_pMat->GetForward();
+                vecForward.Normalise();
+                CVector vecConePos = GetPosition() - vecForward * ConeShift;
+                fAngle = CGeneral::GetATanOfXY(pPed->GetPosition().x - vecConePos.x,
+                                               pPed->GetPosition().y - vecConePos.y) -
+                         fOrientationOfPlayer;
+                while (fAngle > PI)
+                    fAngle -= TWOPI;
+                while (fAngle < -PI)
+                    fAngle += TWOPI;
+                if (ABS(fAngle) < TargetAngleCone * (PI / 360.0f))
+                {
+                    float fPedDistance = (pPed->GetPosition() - GetPosition()).Magnitude();
+                    float fRange = pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(pPed, this);
+                    if (fPedDistance < fRange)
+                        EvaluateTarget(pPed, &pTargetEntity, &fTargetValue, fRange, fOrientationOfPlayer, false);
+                }
+            }
+        }
+    }
+
+    CObjectPool &object_pool = CPools::GetObjectPool();
+    CObject *pObject;
+    nPoolSize = object_pool.GetSize();
+    while (nPoolSize--)
+    {
+        pObject = object_pool.GetSlot(nPoolSize);
+        if (pObject && pObject->CanBeTargetted() && !pObject->m_nObjectFlags.bHasExploded && pObject->GetRwObject() &&
+            CanIKReachThisTarget(pObject->GetPosition(), GetWeapon(), true))
+        {
+            EvaluateTarget(pObject, &pTargetEntity, &fTargetValue, pWeaponInfo->GetTargetRange(),
+                           fOrientationOfPlayer, true);
+        }
+    }
+
+    if (CGameLogic::IsCoopGameGoingOn())
+    {
+        CVehiclePool &vehicle_pool = CPools::GetVehiclePool();
+        CVehicle *pVehicle;
+        nPoolSize = vehicle_pool.GetSize();
+        while (nPoolSize--)
+        {
+            pVehicle = vehicle_pool.GetSlot(nPoolSize);
+            if (pVehicle && !pVehicle->m_nPhysicalFlags.bRenderScorched &&
+                pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX &&
+                CanIKReachThisTarget(pVehicle->GetPosition(), GetWeapon(), true))
+            {
+                EvaluateTarget(pVehicle, &pTargetEntity, &fTargetValue, pWeaponInfo->GetTargetRange(),
+                               fOrientationOfPlayer, true);
+            }
+        }
+    }
+
+    if (pTargetEntity)
+    {
+        if (pTargetEntity->GetIsTypePed())
+        {
+            SetWeaponLockOnTarget(pTargetEntity);
+            GetPlayerData()->m_bDontAllowWeaponChange = true;
+            return true;
+        }
+        SetWeaponLockOnTarget(pTargetEntity);
+        GetPlayerData()->m_bDontAllowWeaponChange = true;
+        return true;
+    }
+    return false;
+}
+
+#endif
+bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection)
+{
+    float fWeaponRange;
+    float TargetValue;
+    CEntity *pTargetEntity;
+    float OrientationOfPed;
+    float OrientationToTarget;
+
+    fWeaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->GetTargetRange();
+    pTargetEntity = NULL;
+    TargetValue = -10000.0f;
+    OrientationOfPed = CGeneral::GetATanOfXY(m_pMat->GetForward().x, m_pMat->GetForward().y);
+
+    if (pOldTarget)
+    {
+        OrientationToTarget = CGeneral::GetATanOfXY(pOldTarget->GetPosition().x - TheCamera.GetPosition().x,
+                                                    pOldTarget->GetPosition().y - TheCamera.GetPosition().y);
+    }
+    else
+    {
+        OrientationToTarget =
+            CGeneral::GetATanOfXY(TheCamera.m_cameraMatrix.GetForward().x, TheCamera.m_cameraMatrix.GetForward().y);
+    }
+
+    CPedPool &pool = CPools::GetPedPool();
+    // not initialised, where Android's is NULL: with an empty ped pool the original passes pOldTarget, which shares its
+    // register, to the object and vehicle loops' TargetWeaponRangeMultiplier
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed && pPed != this && pPed != pOldTarget && pPed->GetPedState() != PED_DIE &&
+            pPed->GetPedState() != PED_DEAD && PedCanBeTargettedVehicleWise(pPed) &&
+            !pPed->m_nPedFlags.bNeverEverTargetThisPed && !CPedGroups::AreInSameGroup(pPed, this) &&
+            ((pPed->GetPedType() != PEDTYPE_PLAYER1 && pPed->GetPedType() != PEDTYPE_PLAYER2) ||
+             !CGameLogic::bPlayersCannotTargetEachother) &&
+            !LOSBlockedBetweenPeds(this, pPed) && CanIKReachThisTarget(pPed->GetPosition(), GetWeapon(), true))
+        {
+            EvaluateNeighbouringTarget(pPed, &pTargetEntity, &TargetValue,
+                                       fWeaponRange * CWeapon::TargetWeaponRangeMultiplier(pPed, this),
+                                       OrientationToTarget, bDirection);
+        }
+    }
+
+    CObjectPool &object_pool = CPools::GetObjectPool();
+    CObject *pObj;
+    int32 j = object_pool.GetSize();
+    while (j--)
+    {
+        pObj = object_pool.GetSlot(j);
+        if (pObj && pObj->CanBeTargetted() && !pObj->m_nObjectFlags.bHasExploded && pObj->GetRwObject() &&
+            CanIKReachThisTarget(pObj->GetPosition(), GetWeapon(), true))
+        {
+            // the original multiplies by the range multiplier of the last ped of the loop above
+            EvaluateNeighbouringTarget(pObj, &pTargetEntity, &TargetValue,
+                                       fWeaponRange * CWeapon::TargetWeaponRangeMultiplier(pPed, this),
+                                       OrientationToTarget, bDirection);
+        }
+    }
+
+    if (CGameLogic::IsCoopGameGoingOn())
+    {
+        CVehiclePool &vehicle_pool = CPools::GetVehiclePool();
+        CVehicle *pVeh;
+        int32 j = vehicle_pool.GetSize();
+        while (j--)
+        {
+            pVeh = vehicle_pool.GetSlot(j);
+            if (pVeh && !pVeh->m_nPhysicalFlags.bRenderScorched && pVeh->GetVehicleType() != VEHICLE_TYPE_BMX &&
+                CanIKReachThisTarget(pVeh->GetPosition(), GetWeapon(), true))
+            {
+                EvaluateNeighbouringTarget(pVeh, &pTargetEntity, &TargetValue,
+                                           fWeaponRange * CWeapon::TargetWeaponRangeMultiplier(pPed, this),
+                                           OrientationToTarget, bDirection);
+            }
+        }
+    }
+
+    if (pTargetEntity)
+    {
+        if (pTargetEntity->GetIsTypePed())
+        {
+            CPed *pPed = (CPed *)pTargetEntity;
+            if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() !=
+                FIRETYPE_MELEE)
+            {
+                CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+                if (pPedGroup)
+                {
+                    if (!CPedGroups::AreInSameGroup(pPed, this))
+                    {
+                        CEventGroupEvent groupEvent(pPed, new CEventGunAimedAt(this));
+                        pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
+                    }
+                }
+                else
+                {
+                    CEventGunAimedAt event(this);
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+                }
+            }
+        }
+
+        SetWeaponLockOnTarget(pTargetEntity);
+        GetPlayerData()->m_bDontAllowWeaponChange = true;
+        return true;
+    }
+    return false;
 }

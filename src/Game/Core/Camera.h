@@ -486,7 +486,8 @@ public:
     float m_fBetaDuringInterPol;  // 0x104
     uint8 _pad108[0x120 - 0x108];  // 0x108: not declared yet
     float m_PedOrientForBehindOrInFront;  // 0x120
-    uint8 _pad124[0x12c - 0x124];  // 0x124: not declared yet
+    float m_CameraAverageSpeed;  // 0x124: CAERadioTrackManager::CheckForStationRetune
+    uint8 _pad128[0x12c - 0x128];  // 0x128: not declared yet
     float m_fCamShakeForce;  // 0x12c
     float m_fFovForTrain;  // 0x130
     float m_fFOV_Wide_Screen;  // 0x134
@@ -660,6 +661,7 @@ public:
     void InitialiseScriptableComponents();
     void ResetDuckingSystem(CPed *pPed);
     void ForceCinemaCam(bool bSet) { m_bForceCinemaCam = bSet; }
+    float GetAverageCameraSpeed() { return m_CameraAverageSpeed; }
     void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp,
                                              UInt32 TimeForInterPolation);
     void ProcessWideScreenOn();

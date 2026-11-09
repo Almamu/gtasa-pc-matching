@@ -33,6 +33,8 @@ name,label
 ?g_pVertex3d@@3PAURxObjSpace3DVertex@@A,unk_a9ae6c
 ?g_rwFlags@@3IA,flags
 ?ms_SinTable@CMaths@@0PAMA,unk_bb3e00
+__local_src_Game_Effects_fxEmitter__MAX_HORIZ_MOUSE_ACCEL,unk_85a774
+__local_src_Game_Effects_fxEmitter__MIN_HORIZONTAL_ACCEL,unk_a9ae70
 __real@00000000,fZero
 __real@3951b717,unk_85a7d0
 __real@3a83126f,unk_858cdc
@@ -40,6 +42,7 @@ __real@3b808081,unk_859a3c
 __real@3c000000,unk_858b88
 __real@3c800000,unk_85a7d4
 __real@3c8efa2e,unk_85a7bc
+__real@3d800000,unk_858620
 __real@3ed93dd9,unk_85a77c
 __real@3f000000,unk_858b8c
 __real@3f10d1b7,unk_85a780

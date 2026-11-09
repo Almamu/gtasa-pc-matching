@@ -110,7 +110,7 @@ extern _miHtlFanRotateNt:byte
 extern _miImyBbox:byte
 extern _miImySmashWall:byte
 extern MI_POOL_CUE_BALL:byte
-extern _miKillfrenzy2plyr:byte
+extern MI_PICKUP_2P_KILLFRENZY:byte
 extern _miKmbAtm3:byte
 extern MI_OBJECTFORMAGNOCRANE3:byte
 extern MI_OBJECTFORMAGNOCRANE5:byte
@@ -510,7 +510,7 @@ call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset MI_PICKUP_CLOTHES
 push offset aClothesp
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miKillfrenzy2plyr
+push offset MI_PICKUP_2P_KILLFRENZY
 push offset aKillfrenzy2ply
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _mi2player
