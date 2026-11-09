@@ -58,8 +58,7 @@ void CVehicleRecording::Init()
     }
 }
 
-#ifdef NONMATCHING
-// the same but for the loop's padding: the original has a 3-byte lea where cl pads with 7 bytes, and junk after its ret
+// Equivalent: the same but for the loop's padding: the original has a 3-byte lea where cl pads with 7 bytes, and junk after its ret
 void CVehicleRecording::ShutDown()
 {
     for (Int32 C = 0; C < 475; C++)
@@ -72,7 +71,6 @@ void CVehicleRecording::ShutDown()
         }
     }
 }
-#endif
 
 void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
 {
@@ -567,8 +565,7 @@ void CVehicleRecording::RemoveRecordingFile(Int32 FileNameNo)
     }
 }
 
-#ifdef NONMATCHING
-// One byte differs: the frame read is cmp [ecx + edx], 0 in the original and [edx + ecx] here, the swapped base and index
+// Equivalent: One byte differs: the frame read is cmp [ecx + edx], 0 in the original and [edx + ecx] here, the swapped base and index
 // of decompiling.md's rewritten-bytes row. ptr + i and i + ptr give the same
 void CVehicleRecording::Load(RwStream *pStream, Int32 Index, Int32 FileSize)
 {
@@ -592,10 +589,8 @@ void CVehicleRecording::Load(RwStream *pStream, Int32 Index, Int32 FileSize)
 
     SmoothRecording(Index);
 }
-#endif
 
-#ifdef NONMATCHING
-// Right but for the inlined FindIndexWithFileNameNumber's loop padding: a 3-byte lea esp, [esp] (8d 24 24) where cl pads
+// Equivalent: Right but for the inlined FindIndexWithFileNameNumber's loop padding: a 3-byte lea esp, [esp] (8d 24 24) where cl pads
 // with 7, which decompiling.md lists as bytes rewritten in the shipped exe after compiling
 void CVehicleRecording::StartPlaybackRecordedCar(CVehicle *pCar, UInt32 FileNum, bool bArgUseCarAI, bool bLooped)
 {
@@ -640,7 +635,6 @@ void CVehicleRecording::StartPlaybackRecordedCar(CVehicle *pCar, UInt32 FileNum,
 
     pVehicleForPlayback[C]->AutoPilot.RecordingNumber = C;
 }
-#endif
 
 void CVehicleRecording::SmoothRecording(Int32 Index)
 {
@@ -660,8 +654,7 @@ void CVehicleRecording::SmoothRecording(Int32 Index)
     }
 }
 
-#ifdef NONMATCHING
-// the same but for the loop's padding, as in ShutDown
+// Equivalent: the same but for the loop's padding, as in ShutDown
 void CVehicleRecording::RemoveAllRecordingsThatArentUsed()
 {
     for (Int32 C = 0; C < 475; C++)
@@ -674,4 +667,3 @@ void CVehicleRecording::RemoveAllRecordingsThatArentUsed()
         }
     }
 }
-#endif

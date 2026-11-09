@@ -11,6 +11,7 @@ name,label
 ?PlaybackIndex@CVehicleRecording@@2PAHA,_ZN17CVehicleRecording13PlaybackIndexE
 ?PlaybackRunningTime@CVehicleRecording@@2PAMA,_ZN17CVehicleRecording19PlaybackRunningTimeE
 ?PlaybackSpeed@CVehicleRecording@@2PAMA,_ZN17CVehicleRecording13PlaybackSpeedE
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
 ?StopPlaybackRecordedCar@CVehicleRecording@@SAXPAVCVehicle@@@Z,_ZN17CVehicleRecording23StopPlaybackRecordedCarEP8CVehicle
 ?StopPlaybackWithIndex@CVehicleRecording@@SAXH@Z,_ZN17CVehicleRecording21StopPlaybackWithIndexEi

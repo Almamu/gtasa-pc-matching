@@ -204,15 +204,13 @@ uint16 CDarkel::ReadStatus()
     return Status;
 }
 
-#ifdef NONMATCHING
-// The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
+// Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
 // does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
 // functions, and a switch (that goes through movzx)
 bool CDarkel::FrenzyOnGoing()
 {
     return Status == 1 || Status == 4;
 }
-#endif
 
 void CDarkel::ResetOnPlayerDeath()
 {
@@ -464,8 +462,7 @@ bool CDarkel::CheckDamagedWeaponType(int32 DamagedBy, int32 GeneralWeaponType)
     return false;
 }
 
-#ifdef NONMATCHING
-// The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
+// Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
 // does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
 // functions, and a switch (that goes through movzx)
 bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
@@ -481,7 +478,6 @@ bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
     }
     return false;
 }
-#endif
 
 void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed)
 {
@@ -558,8 +554,7 @@ void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, int32 Player)
     }
 }
 
-#ifdef NONMATCHING
-// The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
+// Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
 // does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
 // functions, and a switch (that goes through movzx)
 bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh)
@@ -573,7 +568,6 @@ bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh)
     }
     return false;
 }
-#endif
 
 void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 NumKillsRequired, int32 ArgModelToKill,
                           GxtChar *pArgStartMessage, int32 Arg2ndModelToKill, int32 Arg3rdModelToKill,
@@ -668,8 +662,7 @@ int16 CDarkel::QueryModelsKilledByPlayer(int32 ModelIndex, int32 PlayerIndex)
     return RegisteredKills[ModelIndex][PlayerIndex];
 }
 
-#ifdef NONMATCHING
-// One byte: the unrolled loop's last lea is [esi + edi] in the original and [edi + esi] here. Tried Result = x + Result, and an
+// Equivalent: One byte: the unrolled loop's last lea is [esi + edi] in the original and [edi + esi] here. Tried Result = x + Result, and an
 // int16 MI, which doesn't unroll
 int32 CDarkel::FindTotalPedsKilledByPlayer(int32 PlayerIndex)
 {
@@ -682,7 +675,6 @@ int32 CDarkel::FindTotalPedsKilledByPlayer(int32 PlayerIndex)
 
     return Result;
 }
-#endif
 
 uint8 CDarkel::CalcFade(uint32 Time, uint32 Start, uint32 End)
 {
