@@ -1,4 +1,6 @@
 name,label
+??0CRGBA@@QAE@XZ,_ZN5CRGBAC2Ev
+??1CRGBA@@QAE@XZ,_ZN5CRGBAD2Ev
 ??_C@_03HDICPLBH@hud?$AA@,aHud
 ??_C@_05GCPMMPBA@LG_49?$AA@,aLg_49
 ??_C@_05GDDOKFCH@LG_59?$AA@,aLg_59
@@ -66,6 +68,8 @@ name,label
 ??_C@_05PPPLDGPA@LG_67?$AA@,aLg_67
 ??_C@_07FPDIMJIK@CODEAIR?$AA@,aCodeair
 ??_C@_09EFCPNFJJ@radar?$CF02d?$AA@,aRadar02d
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?ArrowBlipColour@CRadar@@2PAVCRGBA@@A,_ZN6CRadar15ArrowBlipColourE
 ?CalculateCachedSinCos@CRadar@@SAXXZ,_ZN6CRadar21CalculateCachedSinCosEv
 ?CanPlayerStartAGangWarHere@CGangWars@@SAEPAVCZoneInfo@@@Z,_ZN9CGangWars26CanPlayerStartAGangWarHereEP9CZoneInfo
@@ -143,6 +147,8 @@ __local_src_Game_FrontEnd_Radar_?dont_display@?BA@??DrawEntityBlip@CRadar@@SAXHE
 __local_src_Game_FrontEnd_Radar_?offset_pos@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4FA,unk_baa37c
 __local_src_Game_FrontEnd_Radar_?old_offset_pos@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4FA,unk_baa378
 __local_src_Game_FrontEnd_Radar_?rect@?1??DrawRadarGangOverlay@CRadar@@SAX_N@Z@4VCRect@@A,unk_baa35c
+__local_src_Game_FrontEnd_Radar__$Ed[?ArrowBlipColour@CRadar@@2PAVCRGBA@@A],sub_856570
+__local_src_Game_FrontEnd_Radar__$Ed[?RadarBlipSprites@CRadar@@2PAVCSprite2d@@A],sub_856590
 __local_src_Game_FrontEnd_Radar__GAME_ACCELERATION_CONST,unk_ba86c8
 __local_src_Game_FrontEnd_Radar__GAME_VELOCITY_CONST,unk_ba86d0
 __local_src_Game_FrontEnd_Radar__G_fGravity,unk_ba86cc

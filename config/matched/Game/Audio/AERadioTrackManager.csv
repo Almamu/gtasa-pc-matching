@@ -22,3 +22,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ea640,src/Game/Audio/AERadioTrackManager.cpp,?StartTrackPlayback@CAERadioTrackManager@@AAEXXZ,matching,48,90,,,,
 4eb3c0,src/Game/Audio/AERadioTrackManager.cpp,?StartRadio@CAERadioTrackManager@@QAEXCCME@Z,matching,400,90,,,,
 4eb550,src/Game/Audio/AERadioTrackManager.cpp,?StartRadio@CAERadioTrackManager@@QAEXPAUtVehicleAudioSettings@@@Z,matching,272,90,,,,
+84cc10,src/Game/Audio/AERadioTrackManager.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

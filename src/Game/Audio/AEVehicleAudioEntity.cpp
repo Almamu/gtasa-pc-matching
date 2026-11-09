@@ -338,7 +338,8 @@ static const tVehicleAudioSettings gVehicleAudioSettings[231] = {
 };
 
 // The file's tuning values, with Android's names and this build's values. Those that are worked out from others are
-// set at startup by the file's static initializers (sub_84ce30 to sub_84d0d0, in Game/Static initializers)
+// set at startup by the file's static initializers (84ce30 to 84d310, in Game/Static initializers). Ranges Android
+// doesn't have keep placeholder names, from the addresses of their values and of the range
 static float AE_FADE_OUT_IDLE_STEP = 0.05f;
 static float AE_FADE_IN_IDLE_STEP = 0.1f;
 static float AE_FADE_OUT_REV_STEP = 0.1f;
@@ -372,6 +373,8 @@ static float AE_DROWNING_FREQ_FACTOR = 0.7f;
 static float AE_NITRO_VOLUME_BOOST = 3.0f;
 static float AE_NITRO_FREQ_BOOST = 0.12f;
 static float AE_PLAYER_AC_BASE_FREQ = 1.0f;
+static float unk_8cbc64 = 1.25f;
+static float unk_b6ba30 = unk_8cbc64 - AE_PLAYER_AC_BASE_FREQ;
 static float AE_PLAYER_AC_BASE_VOL = -2.0f;
 static float AE_PLAYER_AC_MAX_VOL = 0.0f;
 static float AE_PLAYER_AC_VOL_RANGE = AE_PLAYER_AC_MAX_VOL - AE_PLAYER_AC_BASE_VOL;
@@ -391,12 +394,17 @@ static float AE_PLAYER_CRZ_BASE_VOL = 0.0f;
 static float AE_PLAYER_CRZ_MAX_VOL = 2.0f;
 static float AE_PLAYER_CRZ_VOL_RANGE = AE_PLAYER_CRZ_MAX_VOL - AE_PLAYER_CRZ_BASE_VOL;
 static Int16 AE_CRZ_MODE_FRAMES_TO_MAX_OUT = 150;
+// cl folds the first of these two divisions into a multiply by 1/150 and loads the Int16 for the second, as the original
+// does, so both divide by the frame count as Android's values say
+static float AE_CRZ_MODE_FREQ_INCREMENT = AE_PLAYER_CRZ_FREQ_RANGE / AE_CRZ_MODE_FRAMES_TO_MAX_OUT;
 static float AE_CRZ_MODE_VOL_INCREMENT = AE_PLAYER_CRZ_VOL_RANGE / AE_CRZ_MODE_FRAMES_TO_MAX_OUT;
-static float AE_CRZ_MODE_FREQ_INCREMENT = AE_PLAYER_CRZ_FREQ_RANGE / 150.0f;
 static float AE_PLAYER_CRZ_SINGLE_GEAR_FREQ = AE_PLAYER_AC_SINGLE_GEAR_FREQ;
 static float AE_PLAYER_OFF_BASE_FREQ = 0.75f;
 static float AE_PLAYER_OFF_MAX_FREQ = 1.25f;
 static float AE_PLAYER_OFF_FREQ_RANGE = AE_PLAYER_OFF_MAX_FREQ - AE_PLAYER_OFF_BASE_FREQ;
+static float unk_8cbc9c = -2.0f;
+static float unk_8cbca0 = -1.0f;
+static float unk_b6ba60 = unk_8cbca0 - unk_8cbc9c;
 static float AE_PLAYER_REV_BASE_FREQ = 1.0f;
 static float AE_PLAYER_REV_BASE_VOL = -4.0f;
 static float AE_PLAYER_REV_MAX_VOL = 0.0f;
@@ -529,6 +537,8 @@ static float AE_TRAIN_MAX_FREQ = 1.2f;
 static float AE_TRAIN_MIN_FREQ = 0.8f;
 static float AE_TRAIN_FREQ_RANGE = AE_TRAIN_MAX_FREQ - AE_TRAIN_MIN_FREQ;
 static float AE_TRAIN_ENGINE_MIN_VOLUME = 0.0f;
+static float AE_TRAIN_ENGINE_MAX_VOLUME = 9.0f;
+static float AE_TRAIN_ENGINE_VOLUME_RANGE = AE_TRAIN_ENGINE_MAX_VOLUME - AE_TRAIN_ENGINE_MIN_VOLUME;
 static float AE_TRAIN_ENGINE_PLAYER_VOLUME_BOOST = 3.0f;
 static float AE_TRAIN_TRACK_VOLUME = 6.0f;
 static float AE_TRAM_ENGINE_ROLL_OFF = 4.0f;
@@ -552,6 +562,7 @@ static float AE_RC_HELI_MAX_VOL = -6.0f;
 static float AE_MAX_RC_ANGLE = 0.07f;
 static float AE_RC_CAR_MIN_VOL = -8.0f;
 static float AE_RC_CAR_MAX_VOL = -5.0f;
+static float unk_b6ba8c = AE_RC_CAR_MAX_VOL - AE_RC_CAR_MIN_VOL;
 static float AE_COMBINE_LOOP_VOL = -12.0f;
 static float AE_COMBINE_MAX_ROTATE_SPEED = 0.2f;
 // set at startup by sub_84d190, so this build keeps it after the file's other initialised data
@@ -565,7 +576,9 @@ static float AE_HOVERCRAFT_MIN_FREQ = 0.8f;
 static float AE_HOVERCRAFT_MAX_FREQ = 1.15f;
 static float AE_HOVERCRAFT_FREQ_RANGE = AE_HOVERCRAFT_MAX_FREQ - AE_HOVERCRAFT_MIN_FREQ;
 static float AE_HOVERCRAFT_ANGLE_FREQ_ADJUST = 0.15f;
+static float unk_8cbfc8 = -9.0f;
 static float AE_GOLFCART_MAX_VOL = -3.0f;
+static float unk_b6ba98 = AE_GOLFCART_MAX_VOL - unk_8cbfc8;
 static float AE_GOLFCART_MIN_FREQ = 0.85f;
 static float AE_GOLFCART_MAX_FREQ = 1.2f;
 static float AE_GOLFCART_FREQ_RANGE = AE_GOLFCART_MAX_FREQ - AE_GOLFCART_MIN_FREQ;

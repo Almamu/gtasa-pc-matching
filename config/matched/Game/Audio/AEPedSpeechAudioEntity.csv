@@ -70,3 +70,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84c940,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 84c960,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_$E[_G_fGravity],matching,32,90,,,,
 84c980,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+84c9a0,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_$E[?s_PedSpeechSlots@CAEPedSpeechAudioEntity@@2PAVCAEPedSpeechSlot@@A],matching,48,90,,,,
+856330,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_$Ed[?s_PedSpeechSlots@CAEPedSpeechAudioEntity@@2PAVCAEPedSpeechSlot@@A],matching,32,90,,,,

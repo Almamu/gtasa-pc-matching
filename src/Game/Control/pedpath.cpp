@@ -7,6 +7,8 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../ModelInfo/ModelInfo.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84a0a0-84a140, #383)
+#include "../Vehicles/handlingMgr.h"
 
 inline float CEntity::GetBoundRadius() const
 {

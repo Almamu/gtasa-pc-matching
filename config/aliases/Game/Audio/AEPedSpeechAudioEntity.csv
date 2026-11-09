@@ -1,4 +1,6 @@
 name,label
+??0CAEPedSpeechSlot@@QAE@XZ,??0Iostream_init@@QAE@XZ
+??1CAEPedSpeechSlot@@QAE@XZ,nullsub_119
 ??_7CAEPedSpeechAudioEntity@@6B@,_ZTV23CAEPedSpeechAudioEntity
 ??_7CAEPedlessSpeechAudioEntity@@6B@,_ZTV27CAEPedlessSpeechAudioEntity
 ??_C@_06KBDMCJGH@hockey?$AA@,aHockey
@@ -22,6 +24,8 @@ name,label
 ??_C@_0N@LHCLEEPP@PED_TYPE_EMG?$AA@,aPed_type_emg
 ??_C@_0N@MCPDGGIF@PED_TYPE_GEN?$AA@,aPed_type_gen
 ??_C@_0O@KNEKMKFM@PED_TYPE_GANG?$AA@,aPed_type_gang
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AddScriptSayEvent@CAEPedSpeechAudioEntity@@UAEXHHEEE@Z,_ZN23CAEPedSpeechAudioEntity17AddScriptSayEventEiihhh
 ?AddScriptSayEvent@CAEPedlessSpeechAudioEntity@@UAEXHHEEE@Z,_ZN27CAEPedlessSpeechAudioEntity17AddScriptSayEventEiihhh
@@ -89,6 +93,7 @@ name,label
 ?unk_8c8138@@3MA,unk_8c8138
 ?unk_b61c14@@3MA,unk_b61c14
 ?unk_b61c18@@3MA,unk_b61c18
+__local_src_Game_Audio_AEPedSpeechAudioEntity__$Ed[?s_PedSpeechSlots@CAEPedSpeechAudioEntity@@2PAVCAEPedSpeechSlot@@A],sub_856330
 __local_src_Game_Audio_AEPedSpeechAudioEntity__GAME_ACCELERATION_CONST,unk_b61c28
 __local_src_Game_Audio_AEPedSpeechAudioEntity__GAME_VELOCITY_CONST,unk_b61c30
 __local_src_Game_Audio_AEPedSpeechAudioEntity__G_fGravity,unk_b61c2c

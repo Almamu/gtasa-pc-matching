@@ -10,6 +10,8 @@
 #include "../Text/text.h"
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h's constants at startup (84cc10, #383)
+#include "../Core/Camera.h"
 
 // AEStreamingChannel's bass settings, from Android
 enum BassEQMode

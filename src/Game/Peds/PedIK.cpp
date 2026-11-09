@@ -10,6 +10,8 @@
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Weapons/WeaponInfo.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (851360-851400, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // unconfirmed: where the original defines these (BoneNode.cpp has its own DEGTORAD); this form gives the
 // original's constants

@@ -4,6 +4,8 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include <stdlib.h>
+// the original's file works out Camera.h's constants at startup (84b610, #383)
+#include "../Core/Camera.h"
 
 void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt);
 

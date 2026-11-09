@@ -1,4 +1,5 @@
 #include "Transmission.h"
+#include "handlingMgr.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 
@@ -17,9 +18,6 @@ float MAX_SPEED_LIMIT_RANGE = 0.05f;
 // In the file's read-only data, so they aren't folded into the expressions that use them
 extern "C" const float unk_871d4c;
 extern "C" const float unk_871d50;
-
-// Set by a static initializer to 0.277778f / 50.0f
-extern "C" float unk_c1cb54;
 
 cTransmission::cTransmission()
 {
@@ -82,7 +80,7 @@ void cTransmission::DisplayGearRatios()
 {
     for (int i = 0; i < 6; i++)
     {
-        float fScale = 1.0f / unk_c1cb54;
+        float fScale = 1.0f / GAME_VELOCITY_CONST;
         printf("%d, max v = %3.2f, up at = %3.2f, down at = %3.2f\n", i, fScale * m_GearRatio[i].fMaxVelocity,
                fScale * m_GearRatio[i].fChangeUpVelocity, fScale * m_GearRatio[i].fChangeDownVelocity);
     }

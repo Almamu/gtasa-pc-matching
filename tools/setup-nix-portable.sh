@@ -12,22 +12,31 @@ git_archive="$RUNNER_TEMP/static-git-$git_version.tar.gz"
 portable_home="$RUNNER_TEMP/nix-portable-home"
 portable_store="$RUNNER_TOOL_CACHE/nix-portable-$version"
 
-mkdir -p "$tool_dir" "$git_dir" "$portable_home" "$portable_store"
-curl -fsSL --retry 3 \
-  "https://github.com/DavHau/nix-portable/releases/download/$version/nix-portable-x86_64" \
-  -o "$tool"
-echo "$sha256  $tool" | sha256sum --check --status || {
-  echo "::error::the downloaded nix-portable binary failed its SHA-256 check"
-  exit 1
+download_cache="$RUNNER_TOOL_CACHE/downloads"
+
+mkdir -p "$tool_dir" "$git_dir" "$portable_home" "$portable_store" "$download_cache"
+
+# fetch URL SHA256 DEST: a copy kept in the runner's tool cache is used when its hash checks, so that
+# GitHub's release downloads being down doesn't stop a run
+fetch() {
+  local cached="$download_cache/$2"
+  if ! echo "$2  $cached" | sha256sum --check --status 2>/dev/null; then
+    curl -fsSL --retry 8 --retry-all-errors --retry-max-time 300 "$1" -o "$cached.$$" || {
+      echo "::error::couldn't download $1, and the runner has no copy of it"
+      exit 1
+    }
+    echo "$2  $cached.$$" | sha256sum --check --status || {
+      echo "::error::the download of $1 failed its SHA-256 check"
+      rm -f "$cached.$$"
+      exit 1
+    }
+    mv "$cached.$$" "$cached"
+  fi
+  cp "$cached" "$3"
 }
+fetch "https://github.com/DavHau/nix-portable/releases/download/$version/nix-portable-x86_64" "$sha256" "$tool"
 chmod +x "$tool"
-curl -fsSL --retry 3 \
-  "https://github.com/darkvertex/static-git/releases/download/$git_version/git-binaries.linux-64bit.tar.gz" \
-  -o "$git_archive"
-echo "$git_sha256  $git_archive" | sha256sum --check --status || {
-  echo "::error::the downloaded static Git archive failed its SHA-256 check"
-  exit 1
-}
+fetch "https://github.com/darkvertex/static-git/releases/download/$git_version/git-binaries.linux-64bit.tar.gz" "$git_sha256" "$git_archive"
 tar -xzf "$git_archive" -C "$git_dir" git
 chmod +x "$git_dir/git"
 rm "$git_archive"

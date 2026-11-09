@@ -8,6 +8,9 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8533a0-853440, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 CText TheText;
 char GxtErrorString[25];

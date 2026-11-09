@@ -60,6 +60,7 @@ float CGameLogic::MaxPlayerDistance = 20.0f;
 uint32 CGameLogic::n2PlayerPedInFocus = 2;
 uint32 CGameLogic::nPrintFocusHelpTimer;
 uint32 CGameLogic::nPrintFocusHelpCounter;
+CWeapon CGameLogic::SavedWeaponSlots[13];
 
 // .data in the original, and CVector's constructor would make a definition dynamic
 extern CVector AreaSanFran[9];

@@ -33,5 +33,6 @@ __real@44fa0000,unk_8631f0
 __real@be4ccccd,unk_858fdc
 __real@be800000,unk_85c654
 __real@be99999a,unk_858ee4
+_mod_HandlingManager,mod_HandlingManager
 _strncmp,strncmp
 _strncpy,strncpy

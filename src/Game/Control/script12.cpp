@@ -5,6 +5,8 @@
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84a960-84aa00, #383)
+#include "../Vehicles/handlingMgr.h"
 
 bool IsVecIn2dAngledArea(CVector &vecPos, float TargetX1, float TargetY1, float TargetX2, float TargetY2,
                          float DistanceFrom1To4);

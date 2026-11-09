@@ -6,6 +6,8 @@
 #include "script.h"
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (849ec0-849f60, #383)
+#include "../Vehicles/handlingMgr.h"
 
 class CAudioEngine
 {

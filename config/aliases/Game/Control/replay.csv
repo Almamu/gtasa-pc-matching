@@ -165,6 +165,7 @@ __local_src_Game_Control_replay__HEADER_CONST_3_6,unk_859c14
 __local_src_Game_Control_replay__HEADER_CONST_50,unk_859c18
 __local_src_Game_Control_replay__MAX_HORIZ_MOUSE_ACCEL,unk_859c10
 __local_src_Game_Control_replay__MIN_HORIZONTAL_ACCEL,unk_a43098
+__local_src_Game_Control_replay__$Ed[?PlayerInfo@CReplay@@2VCPlayerInfo@@A],unknown_libname_153
 __real@00000000,fZero
 __real@3903126f,unk_859c48
 __real@3acccccd,unk_859520

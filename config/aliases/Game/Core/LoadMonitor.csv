@@ -1,5 +1,6 @@
 name,label
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
+?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 __local_src_Game_Core_LoadMonitor__GAME_ACCELERATION_CONST,unk_b7296c
 __local_src_Game_Core_LoadMonitor__GAME_VELOCITY_CONST,unk_b72974
@@ -11,6 +12,7 @@ __local_src_Game_Core_LoadMonitor__HEADER_CONST_50,unk_863ad0
 __local_src_Game_Core_LoadMonitor__MAX_HORIZ_MOUSE_ACCEL,unk_863ac8
 __local_src_Game_Core_LoadMonitor__MIN_HORIZONTAL_ACCEL,unk_b72960
 __real@3d800000,unk_858620
+__local_src_Game_Core_LoadMonitor__$Ed[?g_LoadMonitor@@3VCLoadMonitor@@A],nullsub_124
 __real@3e000000,unk_858c48
 __real@3e8e38eb,unk_858630
 __real@3eaaaa3b,unk_863ad4
