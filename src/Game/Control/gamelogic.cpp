@@ -1,6 +1,7 @@
 #include "gamelogic.h"
 #include "cheat.h"
 #include "../Text/messages.h"
+#include "../Text/text.h"
 #include "../Peds/population.h"
 #include "../Core/references.h"
 #include "carctrl.h"
@@ -14,6 +15,11 @@
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
+#include "../FrontEnd/hud.h"
+#include "script.h"
+#include "../Task/TaskTypes.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/Ped.h"
@@ -477,6 +483,98 @@ void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfter
     if (pSpecificVehicle)
         pSpecificVehicle->RegisterReference((CEntity **)&SkipVehicle);
     SkipToBeFinishedByScript = bScriptToFinish;
+}
+
+void CGameLogic::UpdateSkip()
+{
+    if (SkipState == SK_READY_TO_GO && (FindPlayerCoors(-1) - SkipDestination).Magnitude2D() < 25.0f)
+    {
+        SkipState = SK_INACTIVE;
+    }
+
+    // after mission first, where Android tests SK_READY_TO_GO first
+    if ((SkipState == SK_READY_TO_GO_AFTER_MISSION || SkipState == SK_READY_TO_GO) &&
+        CTimer::GetTimeInMilliseconds() > SkipTimer + 35000)
+    {
+        SkipState = SK_INACTIVE;
+    }
+
+    switch (SkipState)
+    {
+    case SK_READY_TO_GO:
+    case SK_READY_TO_GO_AFTER_MISSION:
+        // PC takes the skip on the d-pad's right, where Android only asks SkipCanBeActivated
+        if (SkipCanBeActivated() && CPad::GetPad(0)->DPadRightJustDown() &&
+            !FindPlayerPed(-1)->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+        {
+            SkipState = SK_FADEOUT;
+            CPad::GetPad(0)->DisableControlsShortCut();
+            TheCamera.SetFadeColour(0, 0, 0);
+            TheCamera.Fade(2.5f, 0);  // FADE_OUT
+            SkipTimer = CTimer::GetTimeInMilliseconds() + 3000;
+            CMessages::AddBigMessage(TheText.Get("SKIP"), 4500, 1);
+        }
+        break;
+    case SK_FADEOUT:
+        if (CTimer::GetTimeInMilliseconds() > SkipTimer)
+        {
+            float Distance;
+
+            CTimer::Suspend();
+            CStreaming::LoadSceneCollision(SkipDestination);
+            CStreaming::LoadScene(SkipDestination);
+            Distance = (SkipDestination - FindPlayerCoors(-1)).Magnitude2D();
+
+            if (FindPlayerVehicle(-1, false))
+            {
+                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerVehicle(-1, false));
+                FindPlayerVehicle(-1, false)->Teleport(SkipDestination, false);
+                FindPlayerVehicle(-1, false)->SetHeading(SkipDestinationOrientation * (PI / 180.0f));
+                if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                {
+                    ((CBike *)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
+                }
+                else if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                {
+                    ((CAutomobile *)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
+                }
+                FindPlayerVehicle(-1, false)->SetMoveSpeed(FindPlayerVehicle(-1, false)->GetMatrix().GetForward() *
+                                                           0.4f);
+                TheCamera.Cams[TheCamera.ActiveCam].Beta = FindPlayerVehicle(-1, false)->GetHeading() - HALFPI;
+            }
+            else
+            {
+                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerPed(-1));
+                FindPlayerPed(-1)->Teleport(SkipDestination, false);
+                FindPlayerPed(-1)->GetPosition().z =
+                    CWorld::FindGroundZForCoord(SkipDestination.x, SkipDestination.y) + 1.0f;
+            }
+
+            SkipTimer = CTimer::GetTimeInMilliseconds() + 1500;
+            CHud::SetMessage(NULL);
+            CTimer::Resume();
+            PassTime(Distance / 20.0f + 23.0f);
+            if (SkipToBeFinishedByScript)
+            {
+                SkipState = SK_WAITING_FOR_SCRIPT_TO_FADE_IN;
+                CPad::GetPad(0)->EnableControlsShortCut();
+            }
+            else
+            {
+                TheCamera.SetFadeColour(0, 0, 0);
+                TheCamera.Fade(1.5f, 1);  // FADE_IN
+                SkipState = SK_FADEIN;
+            }
+        }
+        break;
+    case SK_FADEIN:
+        if (CTimer::GetTimeInMilliseconds() > SkipTimer)
+        {
+            SkipState = SK_INACTIVE;
+            CPad::GetPad(0)->EnableControlsShortCut();
+        }
+        break;
+    }
 }
 
 // Equivalent: the crack moved this function and reassembled it, with 2 bytes of padding before the loop against cl's 3,

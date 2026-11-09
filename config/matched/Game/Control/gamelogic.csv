@@ -20,6 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 441e10,src/Game/Control/gamelogic.cpp,?IsPlayerAllowedToGoInThisDirection@CGameLogic@@SA_NPAVCPlayerPed@@VCVector@@M@Z,matching,528,90,,,,
 442020,src/Game/Control/gamelogic.cpp,?IsPlayerUse2PlayerControls@CGameLogic@@SAEPAVCPlayerPed@@@Z,matching,64,90,,,,
 4423c0,src/Game/Control/gamelogic.cpp,?SetUpSkip@CGameLogic@@SAXVCVector@@M_NPAVCVehicle@@1@Z,matching,192,90,,,,
+442480,src/Game/Control/gamelogic.cpp,?UpdateSkip@CGameLogic@@SAXXZ,matching,1072,90,,,,
 4428b0,src/Game/Control/gamelogic.cpp,?DoWeaponStuffAtStartOf2PlayerGame@CGameLogic@@SAX_N@Z,equivalent,208,90,,,,
 442980,src/Game/Control/gamelogic.cpp,?ResetStuffUponResurrection@CGameLogic@@SAXXZ,matching,336,90,,,,
 849c20,src/Game/Control/gamelogic.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

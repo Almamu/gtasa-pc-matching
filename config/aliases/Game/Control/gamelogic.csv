@@ -1,6 +1,7 @@
 name,label
 ??0CWeapon@@QAE@XZ,_ZN7CWeaponC2Ev
 ??1CWeapon@@QAE@XZ,_ZN7CWeaponD2Ev
+??_C@_04MPILIJNO@SKIP?$AA@,aSkip
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?ActivePlayers@CGameLogic@@2EA,_ZN10CGameLogic13ActivePlayersE
@@ -19,6 +20,7 @@ name,label
 ?FlushRequestList@CStreaming@@SAXXZ,_ZN10CStreaming16FlushRequestListEv
 ?GameState@CGameLogic@@2EA,_ZN10CGameLogic9GameStateE
 ?GetGameCamPosition@CCamera@@QAEPAVCVector@@XZ,_ZN7CCamera18GetGameCamPositionEv
+?GetHeading@CPlaceable@@QBEMXZ,_ZNK10CPlaceable10GetHeadingEv
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetIsOnScreen@CEntity@@QAE_NXZ,_ZN7CEntity13GetIsOnScreenEv
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
@@ -33,6 +35,7 @@ name,label
 ?NumAfterDeathStartPoints@CGameLogic@@2HA,_ZN10CGameLogic24NumAfterDeathStartPointsE
 ?PassTime@CPickups@@SAXI@Z,_ZN8CPickups8PassTimeEj
 ?PickWeaponAllowedFor2Player@CPlayerPed@@QAEXXZ,_ZN10CPlayerPed27PickWeaponAllowedFor2PlayerEv
+?PlaceOnRoadProperly@CAutomobile@@QAEXXZ,_ZN11CAutomobile19PlaceOnRoadProperlyEv
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RebuildPlayer@CClothes@@SAXPAVCPlayerPed@@_N@Z,_ZN8CClothes13RebuildPlayerEP10CPlayerPedb
@@ -43,7 +46,9 @@ name,label
 ?RestorePlayerStuffDuringResurrection@CGameLogic@@SAXPAVCPlayerPed@@VCVector@@M@Z,_ZN10CGameLogic36RestorePlayerStuffDuringResurrectionEP10CPlayerPed7CVectorf
 ?SavedWeaponSlots@CGameLogic@@2PAVCWeapon@@A,_ZN10CGameLogic16SavedWeaponSlotsE
 ?SetFadeColour@CCamera@@QAEXEEE@Z,_ZN7CCamera13SetFadeColourEhhh
+?SetHeading@CPlaceable@@QAEXM@Z,_ZN10CPlaceable10SetHeadingEf
 ?SetMotionBlur@CCamera@@QAEXHHHHH@Z,_ZN7CCamera13SetMotionBlurEiiiii
+?SkipCanBeActivated@CGameLogic@@SA_NXZ,_ZN10CGameLogic18SkipCanBeActivatedEv
 ?SkipDestination@CGameLogic@@2VCVector@@A,_ZN10CGameLogic15SkipDestinationE
 ?SkipDestinationOrientation@CGameLogic@@2MA,_ZN10CGameLogic26SkipDestinationOrientationE
 ?SkipState@CGameLogic@@2HA,_ZN10CGameLogic9SkipStateE
@@ -52,6 +57,7 @@ name,label
 ?SkipVehicle@CGameLogic@@2PAVCVehicle@@A,_ZN10CGameLogic11SkipVehicleE
 ?Test2DLineAgainst2DLine@CCollision@@SA_NMMMMMMMM@Z,_ZN10CCollision23Test2DLineAgainst2DLineEffffffff
 ?TheCamera@@3VCCamera@@A,TheCamera
+?TheText@@3VCText@@A,TheText
 ?TimeOfLastEvent@CGameLogic@@2IA,_ZN10CGameLogic15TimeOfLastEventE
 ?bLimitPlayerDistance@CGameLogic@@2_NA,_ZN10CGameLogic20bLimitPlayerDistanceE
 ?bScriptCoopGameGoingOn@CGameLogic@@2_NA,_ZN10CGameLogic22bScriptCoopGameGoingOnE
@@ -77,10 +83,15 @@ __local_src_Game_Control_gamelogic__HEADER_CONST_50,unk_85981c
 __local_src_Game_Control_gamelogic__MAX_HORIZ_MOUSE_ACCEL,unk_859814
 __local_src_Game_Control_gamelogic__MIN_HORIZONTAL_ACCEL,unk_96a8bc
 __real@00000000,fZero
+__real@3c8efa35,unk_8595ec
+__real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
+__real@3fc90fdb,unk_858fe4
 __real@41200000,unk_85862c
+__real@41b80000,unk_858f84
+__real@41c80000,unk_858fe8
 __real@42652ee0,_radToDeg
 __real@42a40000,unk_859834
 __real@42c80000,unk_858628
