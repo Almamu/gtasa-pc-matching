@@ -25,7 +25,17 @@
 enum
 {
     SOUND_REQUEST_UPDATES = 0x4,
+    SOUND_START_PERCENTAGE = 0x20,
     SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY = 0x80,
+};
+
+// CAESoundManager::AreSoundsPlayingInBankSlot's results, as Android's AESoundManager.h has them (kept here for the same
+// reason as the flags above)
+enum
+{
+    AE_SOUND_NOT_PLAYING,
+    AE_SOUND_VIRTUALLY_PLAYING,
+    AE_SOUND_PHYSICALLY_PLAYING,
 };
 
 // Not const: the DWARF types these file-scope tuning values as plain float (with `_ZL` linkage names), and here they're
@@ -258,6 +268,259 @@ void CAEPedAudioEntity::Terminate()
         m_ShirtFlapTwinLoopSound.StopSoundAndForget();
 }
 
+void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
+                                            UInt8 ForcedSurfaceType)
+{
+    short BankSlotID, SoundID;
+    Int16 PlayPercentage = 0;
+    float fEventVolume;
+
+    if (m_pParentPed->m_nPedFlags.bIsInTheAir)
+        return;
+
+    fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
+
+    fEventVolume += CAEAudioUtility::GetRandomNumberInRange(-3, 3);
+
+    // The player's steps come from the surface's own bank in the player footstep slot (or the swimming bank, started
+    // halfway in); while that bank loads, cancelling whatever the slot still plays, the generic concrete steps stand
+    // in. Other peds always use the generic ones, 3 dB quieter.
+    if (FindPlayerPed(-1) == (CPlayerPed *)m_pParentPed)
+    {
+        if (g_surfaceInfos.IsAudioWater(ForcedSurfaceType) || g_surfaceInfos.IsAudioWater(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING))
+            {
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING);
+                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+                {
+                    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                    return;
+                }
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+            }
+            else
+            {
+                BankSlotID = SND_BANK_SLOT_SWIMMING;
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_SWIMMING_SWIM1, SND_GENRL_SWIMMING_SWIM5);
+                PlayPercentage = 50;
+            }
+        }
+        else if (g_surfaceInfos.IsAudioConcrete(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+            {
+                AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                return;
+            }
+            BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+            SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+        }
+        else if (g_surfaceInfos.IsAudioGrass(m_pParentPed->m_LastMaterialToHaveBeenStandingOn) || g_surfaceInfos.IsAudioLongGrass(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GRASS, SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+            {
+                switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+                {
+                case AE_SOUND_VIRTUALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                case AE_SOUND_PHYSICALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                }
+                AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GRASS, SND_BANK_SLOT_FOOTSTEPS_PLAYER);
+                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+                {
+                    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                    return;
+                }
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+                SoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+            }
+            else
+            {
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_PLAYER;
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GRASS_GRASS1, SND_FEET_GRASS_GRASS5);
+            }
+        }
+        else if (g_surfaceInfos.IsAudioSand(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_SAND, SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+            {
+                switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+                {
+                case AE_SOUND_VIRTUALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                case AE_SOUND_PHYSICALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                }
+                AEAudioHardware.LoadSoundBank(SND_BANK_FEET_SAND, SND_BANK_SLOT_FOOTSTEPS_PLAYER);
+                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+                {
+                    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                    return;
+                }
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+                SoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+            }
+            else
+            {
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_PLAYER;
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_SAND_SAND1, SND_FEET_SAND_SAND4);
+            }
+        }
+        else if (g_surfaceInfos.IsAudioGravel(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GRAVEL, SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+            {
+                switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+                {
+                case AE_SOUND_VIRTUALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                case AE_SOUND_PHYSICALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                }
+                AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GRAVEL, SND_BANK_SLOT_FOOTSTEPS_PLAYER);
+                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+                {
+                    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                    return;
+                }
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+                SoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+            }
+            else
+            {
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_PLAYER;
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GRAVEL_GRAVEL1, SND_FEET_GRAVEL_GRAVEL5);
+            }
+        }
+        else if (g_surfaceInfos.IsAudioWood(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_WOOD, SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+            {
+                switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+                {
+                case AE_SOUND_VIRTUALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                case AE_SOUND_PHYSICALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                }
+                AEAudioHardware.LoadSoundBank(SND_BANK_FEET_WOOD, SND_BANK_SLOT_FOOTSTEPS_PLAYER);
+                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+                {
+                    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                    return;
+                }
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+                SoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+            }
+            else
+            {
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_PLAYER;
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_WOOD_WOOD1, SND_FEET_WOOD_WOOD5);
+            }
+        }
+        else if (g_surfaceInfos.IsAudioTile(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_TILE, SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+            {
+                switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+                {
+                case AE_SOUND_VIRTUALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                case AE_SOUND_PHYSICALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                }
+                AEAudioHardware.LoadSoundBank(SND_BANK_FEET_TILE, SND_BANK_SLOT_FOOTSTEPS_PLAYER);
+                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+                {
+                    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                    return;
+                }
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+                SoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+            }
+            else
+            {
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_PLAYER;
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_TILE_TILE1, SND_FEET_TILE_TILE5);
+            }
+        }
+        else if (g_surfaceInfos.IsAudioMetal(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_METAL, SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+            {
+                switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
+                {
+                case AE_SOUND_VIRTUALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                case AE_SOUND_PHYSICALLY_PLAYING:
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
+                    break;
+                }
+                AEAudioHardware.LoadSoundBank(SND_BANK_FEET_METAL, SND_BANK_SLOT_FOOTSTEPS_PLAYER);
+                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+                {
+                    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                    return;
+                }
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+                SoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+            }
+            else
+            {
+                BankSlotID = SND_BANK_SLOT_FOOTSTEPS_PLAYER;
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_METAL_METAL1, SND_FEET_METAL_METAL5);
+            }
+        }
+        else
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+            {
+                AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+                return;
+            }
+            BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+            SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+        }
+    }
+    else
+    {
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+        {
+            AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+            return;
+        }
+        fEventVolume -= 3.0f;
+        BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+        SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_FEET_GENERIC_CONCRETE1, SND_FEET_GENERIC_CONCRETE5);
+    }
+
+    ScratchSound.Initialise(BankSlotID, SoundID, this, m_pParentPed->GetPosition(), fEventVolume, 1.0f,
+                            fRelativeFrequency, 1.0f, 0,
+                            SOUND_START_PERCENTAGE | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, 0.0588f, PlayPercentage);
+    ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+    AESoundManager.RequestNewSound(&ScratchSound);
+}
+
 void CAEPedAudioEntity::HandleSkateEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency)
 {
     short SoundID;
@@ -447,6 +710,408 @@ void CAEPedAudioEntity::HandlePedSwing(tAudioEvent AudioEvent, tAudioEvent Secon
         AESoundManager.RequestNewSound(&ScratchSound);
     }
 }
+
+void CAEPedAudioEntity::HandlePedHit(tAudioEvent AudioEvent, CPhysical *pTargetPhysical, UInt8 TargetSurfaceType,
+                                     float fVolumeOffsetdB, UInt32 PlayDelayMs)
+{
+    short AttackingSoundID, AttackedSoundID, AttackedBankSlotID = SND_BANK_SLOT_WEAPON_GEN;
+    float fEventVolume, fAttackingVolumeOffset = 0.0f, fAttackedVolumeOffset = -3.0f;
+    float fFrequencyVariance = 0.0588f;
+    CWeapon *pWeapon = m_pParentPed->GetWeapon();
+
+    if (!pWeapon)
+        return;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN))
+    {
+        if (!AudioEngine.IsLoadingTuneActive())
+            AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
+        return;
+    }
+
+    fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
+
+    // PC's differs from Android's in its order: the case blocks come in this order, unarmed shares its block with the
+    // goggles, and the offsets (or bank slot) are set before the sound that goes with them. AttackedSoundID isn't set
+    // to -1 up front either: each path that plays no hit sets it (the -1 isn't in a register until the paths below,
+    // while the register that ends up holding it is busy with ENTITY_TYPE_PED's 3, which the chainsaw's bank slot reuses).
+    switch (pWeapon->m_eWeaponType)
+    {
+    case WEAPONTYPE_UNARMED:
+    case WEAPONTYPE_NIGHTVISION:
+    case WEAPONTYPE_INFRARED:
+        AttackingSoundID = SND_GENRL_WEAPONS_KNUCKLE;
+        break;
+    case WEAPONTYPE_BRASSKNUCKLE:
+    case WEAPONTYPE_GRENADE:
+    case WEAPONTYPE_TEARGAS:
+    case WEAPONTYPE_MOLOTOV:
+    case WEAPONTYPE_PISTOL:
+    case WEAPONTYPE_PISTOL_SILENCED:
+    case WEAPONTYPE_DESERT_EAGLE:
+    case WEAPONTYPE_SHOTGUN:
+    case WEAPONTYPE_SAWNOFF_SHOTGUN:
+    case WEAPONTYPE_SPAS12_SHOTGUN:
+    case WEAPONTYPE_MICRO_UZI:
+    case WEAPONTYPE_MP5:
+    case WEAPONTYPE_AK47:
+    case WEAPONTYPE_M4:
+    case WEAPONTYPE_TEC9:
+    case WEAPONTYPE_COUNTRYRIFLE:
+    case WEAPONTYPE_SNIPERRIFLE:
+    case WEAPONTYPE_FLAMETHROWER:
+    case WEAPONTYPE_MINIGUN:
+    case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+    case WEAPONTYPE_DETONATOR:
+    case WEAPONTYPE_SPRAYCAN:
+    case WEAPONTYPE_EXTINGUISHER:
+    case WEAPONTYPE_CAMERA:
+        AttackingSoundID = SND_GENRL_WEAPONS_BRASS_KNUCKLES;
+        break;
+    case WEAPONTYPE_GOLFCLUB:
+        AttackingSoundID = SND_GENRL_WEAPONS_CLUB_STRIKE;
+        break;
+    case WEAPONTYPE_NIGHTSTICK:
+        AttackingSoundID = SND_GENRL_WEAPONS_BAT_STRIKE;
+        break;
+    case WEAPONTYPE_POOL_CUE:
+        AttackingSoundID = SND_GENRL_WEAPONS_POOLCUE;
+        break;
+    case WEAPONTYPE_KNIFE:
+        AttackingSoundID = SND_GENRL_WEAPONS_KNIFE;
+        fFrequencyVariance = 0.03f;
+        break;
+    case WEAPONTYPE_BASEBALLBAT:
+        AttackingSoundID = SND_GENRL_WEAPONS_BASEBALL_BAT;
+        break;
+    case WEAPONTYPE_SHOVEL:
+        AttackingSoundID = SND_GENRL_WEAPONS_SHOVEL;
+        break;
+    case WEAPONTYPE_KATANA:
+        AttackingSoundID = SND_GENRL_WEAPONS_KATANA_SWORD;
+        break;
+    case WEAPONTYPE_CANE:
+        AttackingSoundID = SND_GENRL_WEAPONS_CANE_STRIKE;
+        break;
+    case WEAPONTYPE_DILDO1:
+    case WEAPONTYPE_DILDO2:
+    case WEAPONTYPE_VIBE1:
+    case WEAPONTYPE_VIBE2:
+        AttackingSoundID = SND_GENRL_WEAPONS_DILDO;
+        break;
+    case WEAPONTYPE_FLOWERS:
+        AttackingSoundID = SND_GENRL_WEAPONS_FLOWER_STRIKE;
+        fFrequencyVariance = 0.07f;
+        break;
+    default:
+        AttackingSoundID = -1;
+        break;
+    }
+
+    if (pTargetPhysical && pTargetPhysical->GetIsTypePed())
+    {
+        switch (AudioEvent)
+        {
+        case AUDIO_EVENT_PED_HIT_HIGH:
+            switch (pWeapon->m_eWeaponType)
+            {
+            case WEAPONTYPE_KNIFE:
+            case WEAPONTYPE_KATANA:
+                AttackingSoundID = -1;
+                AttackedSoundID = SND_GENRL_WEAPONS_STAB;
+                fAttackedVolumeOffset = -9.0f;
+                break;
+            case WEAPONTYPE_CHAINSAW:
+                AttackingSoundID = -1;
+                if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS))
+                {
+                    AttackedBankSlotID = SND_BANK_SLOT_BULLET_HITS;
+                    AttackedSoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULPED1L,
+                                                                              SND_GENRL_BULLET_HITS_BULPED3L);
+                }
+                else
+                    AttackedSoundID = -1;
+                break;
+            case WEAPONTYPE_FLOWERS:
+                AttackedSoundID = -1;
+                break;
+            case WEAPONTYPE_BASEBALLBAT:
+                fAttackingVolumeOffset = -10.0f;
+                AttackedSoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4);
+                break;
+            case WEAPONTYPE_BRASSKNUCKLE:
+                fAttackingVolumeOffset = 1.0f;
+                AttackedSoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4);
+                break;
+            default:
+                fAttackingVolumeOffset = -15.0f;
+                AttackedSoundID =
+                    CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4);
+                break;
+            }
+            break;
+        case AUDIO_EVENT_PED_HIT_LOW:
+            switch (pWeapon->m_eWeaponType)
+            {
+            case WEAPONTYPE_KNIFE:
+            case WEAPONTYPE_KATANA:
+                AttackingSoundID = -1;
+                AttackedSoundID = SND_GENRL_WEAPONS_STAB;
+                fAttackedVolumeOffset = -9.0f;
+                break;
+            case WEAPONTYPE_CHAINSAW:
+                AttackingSoundID = -1;
+                if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS))
+                {
+                    AttackedBankSlotID = SND_BANK_SLOT_BULLET_HITS;
+                    AttackedSoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULPED1L,
+                                                                              SND_GENRL_BULLET_HITS_BULPED3L);
+                }
+                else
+                    AttackedSoundID = -1;
+                break;
+            case WEAPONTYPE_FLOWERS:
+                AttackedSoundID = -1;
+                break;
+            case WEAPONTYPE_BASEBALLBAT:
+                fAttackingVolumeOffset = -10.0f;
+                AttackedSoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BODY_PUNCH1,
+                                                                          SND_GENRL_WEAPONS_BODY_PUNCH4);
+                break;
+            case WEAPONTYPE_BRASSKNUCKLE:
+                fAttackingVolumeOffset = 1.0f;
+                AttackedSoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BODY_PUNCH1,
+                                                                          SND_GENRL_WEAPONS_BODY_PUNCH4);
+                break;
+            default:
+                fAttackingVolumeOffset = -15.0f;
+                AttackedSoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BODY_PUNCH1,
+                                                                          SND_GENRL_WEAPONS_BODY_PUNCH4);
+                break;
+            }
+            break;
+        case AUDIO_EVENT_PED_HIT_GROUND:
+            switch (pWeapon->m_eWeaponType)
+            {
+            case WEAPONTYPE_KNIFE:
+            case WEAPONTYPE_KATANA:
+                AttackingSoundID = -1;
+                AttackedSoundID = SND_GENRL_WEAPONS_STAB;
+                fAttackedVolumeOffset = -9.0f;
+                break;
+            case WEAPONTYPE_CHAINSAW:
+                AttackingSoundID = -1;
+                if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS))
+                {
+                    AttackedBankSlotID = SND_BANK_SLOT_BULLET_HITS;
+                    AttackedSoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULPED1L,
+                                                                              SND_GENRL_BULLET_HITS_BULPED3L);
+                }
+                else
+                    AttackedSoundID = -1;
+                break;
+            case WEAPONTYPE_FLOWERS:
+                AttackedSoundID = -1;
+                break;
+            case WEAPONTYPE_BASEBALLBAT:
+                fAttackingVolumeOffset = -10.0f;
+                AttackedSoundID = SND_GENRL_WEAPONS_STOMP1;
+                fAttackedVolumeOffset = -6.0f;
+                break;
+            default:
+                fAttackingVolumeOffset = -15.0f;
+                AttackedSoundID = SND_GENRL_WEAPONS_STOMP1;
+                fAttackedVolumeOffset = -6.0f;
+                break;
+            }
+            break;
+        case AUDIO_EVENT_PED_HIT_GROUND_KICK:
+            AttackingSoundID = -1;
+            AttackedSoundID = SND_GENRL_WEAPONS_STOMP1;
+            fAttackedVolumeOffset = -6.0f;
+            break;
+        case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
+            AttackingSoundID = SND_GENRL_WEAPONS_KNUCKLE;
+            AttackedSoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4);
+            break;
+        case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
+            AttackingSoundID = SND_GENRL_WEAPONS_KNUCKLE;
+            AttackedSoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BODY_PUNCH1, SND_GENRL_WEAPONS_BODY_PUNCH4);
+            break;
+        case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
+            AttackingSoundID = -1;
+            AttackedSoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_MARTIAL_STRIKE1,
+                                                                      SND_GENRL_WEAPONS_MARTIAL_STRIKE4);
+            break;
+        default:
+            AttackedSoundID = -1;
+            break;
+        }
+    }
+    else
+    {
+        AttackedSoundID = -1;
+        switch (AudioEvent)
+        {
+        case AUDIO_EVENT_PED_HIT_HIGH:
+        case AUDIO_EVENT_PED_HIT_LOW:
+        case AUDIO_EVENT_PED_HIT_GROUND:
+            fAttackingVolumeOffset = CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(TargetSurfaceType);
+            AudioEngine.ReportCollision(m_pParentPed, pTargetPhysical, SURFACE_TYPE_PED, TargetSurfaceType,
+                                        m_pParentPed->GetPosition(), NULL, 1.0f, 1.0f, true, false);
+            break;
+        case AUDIO_EVENT_PED_HIT_GROUND_KICK:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
+            AudioEngine.ReportCollision(m_pParentPed, pTargetPhysical, SURFACE_TYPE_PED, TargetSurfaceType,
+                                        m_pParentPed->GetPosition(), NULL, 1.0f, 1.0f, true, false);
+            return;
+        case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
+        case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
+            AttackingSoundID = SND_GENRL_WEAPONS_KNUCKLE;
+            fAttackingVolumeOffset = CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(TargetSurfaceType);
+            AudioEngine.ReportCollision(m_pParentPed, pTargetPhysical, SURFACE_TYPE_PED, TargetSurfaceType,
+                                        m_pParentPed->GetPosition(), NULL, 1.0f, 1.0f, true, false);
+            break;
+        }
+    }
+
+    if (AttackingSoundID >= 0)
+    {
+        ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, AttackingSoundID, this, m_pParentPed->GetPosition(),
+                                fEventVolume + fAttackingVolumeOffset, 1.0f, 1.0f, 1.0f, 0,
+                                SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, fFrequencyVariance, 0);
+        ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+        // A delayed sound starts silent (frequency 0); UpdateParameters starts it at the time in its client variable
+        if (PlayDelayMs > 0)
+        {
+            ScratchSound.SetFrequencyVariance(0.0f);
+            ScratchSound.SetRelativeFrequency(0.0f);
+            ScratchSound.SetClientVariable(CTimer::GetTimeInMilliseconds() + PlayDelayMs);
+            ScratchSound.SetAudioEvent(AudioEvent);
+            ScratchSound.SetIndividualEnvironment(SOUND_REQUEST_UPDATES, TRUE);
+        }
+        AESoundManager.RequestNewSound(&ScratchSound);
+    }
+
+    if (AttackedSoundID >= 0)
+    {
+        ScratchSound.Initialise(AttackedBankSlotID, AttackedSoundID, this, m_pParentPed->GetPosition(),
+                                fEventVolume + fAttackedVolumeOffset, 1.0f, 1.0f, 1.0f, 0,
+                                SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, 0.0588f, 0);
+        ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+        // A delayed sound starts silent (frequency 0); UpdateParameters starts it at the time in its client variable
+        if (PlayDelayMs > 0)
+        {
+            ScratchSound.SetFrequencyVariance(0.0f);
+            ScratchSound.SetRelativeFrequency(0.0f);
+            ScratchSound.SetClientVariable(CTimer::GetTimeInMilliseconds() + PlayDelayMs);
+            ScratchSound.SetAudioEvent(AudioEvent);
+            ScratchSound.SetIndividualEnvironment(SOUND_REQUEST_UPDATES, TRUE);
+        }
+        AESoundManager.RequestNewSound(&ScratchSound);
+    }
+}
+
+void CAEPedAudioEntity::HandlePedJacked(tAudioEvent AudioEvent)
+{
+    short AttackedSoundID, AttackingSoundID;
+    float fEventVolume;
+    UInt32 LandTimeMs, HitTimeMs;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN))
+    {
+        if (!AudioEngine.IsLoadingTuneActive())
+            AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
+        return;
+    }
+
+    fEventVolume = m_pAudioEventVolumes[AudioEvent];
+    AttackedSoundID = -1;
+    AttackingSoundID = -1;
+    LandTimeMs = HitTimeMs = CTimer::GetTimeInMilliseconds();
+
+    // Each event's blows and the victim's fall are timed to its animation: every sound below starts silent (frequency
+    // 0) and UpdateParameters starts it once its client variable's time comes
+
+    switch (AudioEvent)
+    {
+    case AUDIO_EVENT_PED_JACKED_CAR_PUNCH:
+        AttackingSoundID = SND_GENRL_WEAPONS_KNUCKLE;
+        AttackedSoundID =
+            CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4);
+        HitTimeMs += 500;
+        LandTimeMs += 2133;
+        break;
+    case AUDIO_EVENT_PED_JACKED_CAR_HEAD_BANG:
+        AttackingSoundID = SND_GENRL_WEAPONS_DILDO;
+        AttackedSoundID =
+            CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BODY_PUNCH1, SND_GENRL_WEAPONS_BODY_PUNCH4);
+        HitTimeMs += 933;
+        LandTimeMs += 2633;
+        break;
+    case AUDIO_EVENT_PED_JACKED_CAR_KICK:
+        AttackedSoundID =
+            CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4);
+        HitTimeMs += 900;
+        LandTimeMs += 2800;
+        break;
+    case AUDIO_EVENT_PED_JACKED_BIKE:
+        AttackingSoundID = SND_GENRL_WEAPONS_KNUCKLE;
+        AttackedSoundID =
+            CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4);
+        HitTimeMs += 33;
+        LandTimeMs += 366;
+        break;
+    case AUDIO_EVENT_PED_JACKED_DOZER:
+        AttackedSoundID =
+            CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_WEAPONS_BODY_PUNCH1, SND_GENRL_WEAPONS_BODY_PUNCH4);
+        HitTimeMs += 266;
+        LandTimeMs += 833;
+        break;
+    }
+
+    if (AttackingSoundID >= 0)
+    {
+        ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, AttackingSoundID, this, m_pParentPed->GetPosition(),
+                                fEventVolume, 2.0f, 0.0f, 1.0f, 0,
+                                SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, 0.0f, 0);
+        ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+        ScratchSound.SetAudioEvent(AudioEvent);
+        ScratchSound.SetClientVariable(HitTimeMs);
+        AESoundManager.RequestNewSound(&ScratchSound);
+    }
+
+    if (AttackedSoundID >= 0)
+    {
+        ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, AttackedSoundID, this, m_pParentPed->GetPosition(),
+                                fEventVolume, 2.0f, 0.0f, 1.0f, 0,
+                                SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, 0.0f, 0);
+        ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+        ScratchSound.SetAudioEvent(AudioEvent);
+        ScratchSound.SetClientVariable(HitTimeMs);
+        AESoundManager.RequestNewSound(&ScratchSound);
+    }
+
+    if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+    {
+        ScratchSound.Initialise(SND_BANK_SLOT_FOOTSTEPS_GENERIC, SND_FEET_GENERIC_COLLAPSE_AFTER_FALL, this,
+                                m_pParentPed->GetPosition(), fEventVolume, 2.0f, 0.0f, 1.0f, 0,
+                                SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, 0.0f, 0);
+        ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+        ScratchSound.SetAudioEvent(AudioEvent);
+        ScratchSound.SetClientVariable(LandTimeMs);
+        AESoundManager.RequestNewSound(&ScratchSound);
+    }
+    else
+        AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+}
+
 
 void CAEPedAudioEntity::HandleSwimSplash(tAudioEvent AudioEvent)
 {
