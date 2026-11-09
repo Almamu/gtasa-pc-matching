@@ -6,6 +6,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (854f10-854fb0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 sGridRefList GridRefList[10];
 

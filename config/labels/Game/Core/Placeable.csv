@@ -49,6 +49,7 @@ _sub_54ED20,__placed_f54ed20,0
 _sub_54ED90,__placed_f54ed90,0
 _sub_54EDF0,__placed_f54edf0,0
 _sub_54F090,__placed_f54f090,0
+init_MatrixLinkList,__placed_f84e300,0
 loc_54e960,__placed_f54e930,48
 loc_54e968,__placed_f54e930,56
 loc_54e97d,__placed_f54e930,77
@@ -105,3 +106,6 @@ sub_84e260,__placed_f84e260,0
 sub_84e280,__placed_f84e280,0
 sub_84e2a0,__placed_f84e2a0,0
 sub_84e2c0,__placed_f84e2c0,0
+sub_84e2e0,__placed_f84e2e0,0
+sub_856490,__placed_f856490,0
+unknown_libname_174,__placed_f856480,0

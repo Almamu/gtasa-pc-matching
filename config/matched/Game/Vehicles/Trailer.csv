@@ -14,3 +14,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6cfdf0,src/Game/Vehicles/Trailer.cpp,?SetTowLink@CTrailer@@UAE_NPAVCVehicle@@_N@Z,nonmatching,480,90,,,,
 6cffd0,src/Game/Vehicles/Trailer.cpp,?ProcessEntityCollision@CTrailer@@MAEHPAVCEntity@@PAVCColPoint@@@Z,matching,976,90,,,,
 6d03a0,src/Game/Vehicles/Trailer.cpp,??0CTrailer@@QAE@HE@Z,matching,176,90,848690,32,cc,848690
+853ba0,src/Game/Vehicles/Trailer.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+853bc0,src/Game/Vehicles/Trailer.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+853be0,src/Game/Vehicles/Trailer.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+853c00,src/Game/Vehicles/Trailer.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+853c20,src/Game/Vehicles/Trailer.cpp,_$E[_G_fGravity],matching,32,90,,,,
+853c40,src/Game/Vehicles/Trailer.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

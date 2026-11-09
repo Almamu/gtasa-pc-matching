@@ -172,6 +172,7 @@ public:
     int32 IsTabJustPressed();
     static CPad *GetPad(int32 nPadNumber);
     CPad();
+    ~CPad();
     void SetDrunkInputDelay(Int32 Delay);
     void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
     void StopShaking(Int16 Id);

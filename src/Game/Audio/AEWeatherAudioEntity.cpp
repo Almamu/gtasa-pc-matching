@@ -15,6 +15,8 @@ float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
 
 float CAEWeatherAudioEntity::m_sfRainVolume = -100.0f;
 Int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = 2;
+CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundL;
+CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundR;
 
 void CAEWeatherAudioEntity::StaticReset()
 {

@@ -25,6 +25,11 @@ public:
     Int16 iHelperPoint2X;
     Int16 iHelperPoint2Y;
     UInt8 Type;
+    CSetPiece()
+    {
+        Type = 0;  // Android's SETPIECE_NONE
+        LastActivationTime = 0;
+    }
     void SetActivationAreaMin(CVector2D NewVal)
     {
         iActivationAreaMinX = NewVal.x * 4.0f;

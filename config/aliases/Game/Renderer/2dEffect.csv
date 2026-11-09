@@ -38,4 +38,6 @@ __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
+__local_src_Game_Renderer_2dEffect__$Ed[?ms_effectPairs@CScripted2dEffects@@2PAVCScriptedEffectPairs@@A],sub_856ab0
+__local_src_Game_Renderer_2dEffect__$Ed[?ms_userLists@CScripted2dEffects@@2PAVCEffectUserList@@A],sub_856a90
 _strncpy,strncpy

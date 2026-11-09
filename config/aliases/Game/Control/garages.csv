@@ -5,6 +5,8 @@ name,label
 ??D@YA?AVCVector@@ABVCMatrix@@ABV0@@Z,_ZmlRK7CMatrixRK7CVector
 ??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
 ??_7CAEDoorAudioEntity@@6B@,_ZTV18CAEDoorAudioEntity
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AllocateMatrix@CPlaceable@@QAEXXZ,_ZN10CPlaceable14AllocateMatrixEv
 ?BankVansCollected@CGarages@@2HA,_ZN8CGarages17BankVansCollectedE
@@ -69,6 +71,7 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 _HudColour,HudColour
 __local_src_Game_Control_garages_?GarageToBeTidied@?1??Update@CGarages@@SAXXZ@4IA,unk_96ea78
+__local_src_Game_Control_garages__$Ed[?aGarages@CGarages@@2PAVCGarage@@A],sub_856130
 __local_src_Game_Control_garages__GAME_ACCELERATION_CONST,unk_96c038
 __local_src_Game_Control_garages__GAME_VELOCITY_CONST,unk_96c040
 __local_src_Game_Control_garages__G_fGravity,unk_96c03c

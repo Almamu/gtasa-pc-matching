@@ -1,4 +1,8 @@
 name,label
+??0CPad@@QAE@XZ,_ZN4CPadC2Ev
+??1CPad@@QAE@XZ,_ZN4CPadD2Ev
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?CapturePad@@YAXI@Z,_Z10CapturePadj
 ?CheckForInput@CControllerState@@QAEEXZ,_ZN16CControllerState13CheckForInputEv
 ?CheckForInput@CMouseControllerState@@QAEEXZ,_ZN21CMouseControllerState13CheckForInputEv
@@ -47,6 +51,7 @@ __local_src_Game_Core_Pad__HEADER_CONST_3_6,unk_863b40
 __local_src_Game_Core_Pad__HEADER_CONST_50,unk_863b44
 __local_src_Game_Core_Pad__MAX_HORIZ_MOUSE_ACCEL,unk_863b3c
 __local_src_Game_Core_Pad__MIN_HORIZONTAL_ACCEL,unk_b73440
+__local_src_Game_Core_Pad__$Ed[?Pads@@3PAVCPad@@A],sub_856460
 __real@00000000,fZero
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630

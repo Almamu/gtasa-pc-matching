@@ -18,6 +18,8 @@ public:
     uint8 m_nSurfaceType;
 };
 
+ProcObjectMan_c g_procObjMan;
+
 ProcSurfaceInfo_c::ProcSurfaceInfo_c()
 {
 }

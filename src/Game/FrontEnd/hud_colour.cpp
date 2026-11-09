@@ -1,5 +1,7 @@
 #include "hud_colour.h"
 
+CHudColours HudColour;
+
 CHudColours::CHudColours()
 {
     SetRGBAValue(HUD_COLOUR_RED, 180, 25, 29, 255);

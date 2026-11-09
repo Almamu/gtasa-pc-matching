@@ -13,6 +13,8 @@ name,label
 ??_C@_0BP@JGMHFFKL@?$CFd?5?5?$CFd?5?5?$CFd?5?5?$CFd?5?5?$CFd?5?5?$CFd?5?5?$CFd?5?5?$CFd?$AA@,aDDDDDDDD
 ??_C@_0O@NLJKOFLI@?$FLTOTAL_FONTS?$FN?$AA@,aTotal_fonts
 ??_C@_0P@JCFMOAKB@DATA?2FONTS?4DAT?$AA@,aDataFonts_dat
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?CloseFile@CFileMgr@@SAHH@Z,_ZN8CFileMgr9CloseFileEi
 ?Delete@CSprite2d@@QAEXXZ,_ZN9CSprite2d6DeleteEv
 ?Details@CFont@@1UCFontDetails@@A,_ZN5CFont7DetailsE
@@ -41,6 +43,7 @@ name,label
 ?Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont6SpriteE
 __local_src_Game_Renderer_font__MAX_HORIZ_MOUSE_ACCEL,unk_87289c
 __local_src_Game_Renderer_font__MIN_HORIZONTAL_ACCEL,unk_c71a58
+__local_src_Game_Renderer_font__$Ed[?PS2Sprite@CFont@@1PAVCSprite2d@@A],sub_856b60
 __local_src_Game_Renderer_font__fontBuffer,unk_c716b0
 __local_src_Game_Renderer_font__pFontBufferPosn,unk_c716a8
 __real@00000000,fZero

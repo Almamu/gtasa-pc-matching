@@ -42,3 +42,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84ffe0,src/Game/Animation/CutsceneMgr_overlay.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 850000,src/Game/Animation/CutsceneMgr_overlay.cpp,_$E[_G_fGravity],matching,32,90,,,,
 850020,src/Game/Animation/CutsceneMgr_overlay.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+850040,src/Game/Animation/CutsceneMgr_overlay.cpp,_$E[?ms_cutsceneAssociations@CCutsceneMgr@@0VCAnimBlendAssocGroup@@A],matching,32,90,,,,
+8566f0,src/Game/Animation/CutsceneMgr_overlay.cpp,_$Ed[?ms_cutsceneAssociations@CCutsceneMgr@@0VCAnimBlendAssocGroup@@A],matching,16,90,,,,
