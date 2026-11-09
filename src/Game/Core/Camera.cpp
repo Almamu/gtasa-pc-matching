@@ -6133,10 +6133,6 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
-#ifdef NONMATCHING
-// two bytes off: the original adds dst.z + vecTestLosTarget.z, the other way round from x and y, after Normalise, where
-// ours adds all three as vecTestLosTarget + dst. Writing the three adds out (in either order), operator+ with either
-// side first and a separate direction vector all came out further off.
 // After every other function with statics, for its guard ($S). PC tests a height tolerance of its own against a
 // constant 0 (a double, compared as a float), clamps both zoom fractions to 0 and 1 and eases from the near FOV to the
 // far one, sets BestDist after the scan, works t out with an integer divisor, clamps the shake to 0 and 1 and passes a
@@ -6206,11 +6202,15 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
                         vecTestLosTarget = vecTestLosStart - dst;
                         vecTestLosTarget.Normalise();
+                        // FAKEMATCH (#1223): the original adds a zero to z (which turns that add round) and tests a
+                        // double 0 against the tolerance; one zero offset explains both, but it is a guess
+                        float heightOffset = 0.0f;
                         vecTestLosTarget += dst;
+                        vecTestLosTarget.z += heightOffset;
 
                         static float heightToleranceToAcceptLampPosts = 6.0f;
 
-                        if ((float)fabs(0.0) < heightToleranceToAcceptLampPosts &&
+                        if (CMaths::Abs(heightOffset) < heightToleranceToAcceptLampPosts &&
                             CWorld::GetIsLineOfSightClear(vecTestLosStart, vecTestLosTarget, true, false, false, false,
                                                           false, true, true))
                         {
@@ -6299,7 +6299,6 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
     return true;
 }
-#endif
 
 #include "../Renderer/HierarchyIds.h"
 
