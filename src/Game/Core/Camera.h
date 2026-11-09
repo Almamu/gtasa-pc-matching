@@ -337,6 +337,19 @@ public:
     void Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                         bool bHeatSeeking);
     void Process_AttachedCam();
+#ifdef NONMATCHING
+    // only drafts use these: declarations change the symbol counts other files' register and slot orders depend on
+    // (#1259), so they stay out of the matching build until their functions match
+    bool Process_DW_BirdyCam(bool bCheckValid);
+    void Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                           float SpeedVarDesired);
+    void Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                              float SpeedVarDesired, bool bScriptSetAngles);
+    void Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                              float SpeedVarDesired, bool bScriptSetAngles);
+    void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                                    float SpeedVarDesired);
+#endif
     void ProcessPedsDeadBaby();
     void Process_Cam_TwoPlayer_Separate_Cars();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
@@ -347,6 +360,9 @@ public:
     bool Process_Cam_TwoPlayer_TestLOSs(CVector TempSource);
     void Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
+#ifdef NONMATCHING
+    bool Process_DW_HeliChaseCam(bool bCheckValid);
+#endif
     bool Process_DW_CamManCam(bool bCheckValid);
     bool Process_DW_PlaneSpotterCam(bool bCheckValid);
     bool Process_DW_PlaneCam1(bool bCheckValid);
