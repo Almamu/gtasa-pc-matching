@@ -35,6 +35,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4560e0,src/Game/Control/pickups.cpp,?DoMineEffects@CPickups@@SAXPAVCEntity@@@Z,matching,704,90,,,,
 4563a0,src/Game/Control/pickups.cpp,?RemoveUnnecessaryPickups@CPickups@@SAXABVCVector@@M@Z,matching,176,90,,,,
 456450,src/Game/Control/pickups.cpp,?TestForPickupsInBubble@CPickups@@SA_NVCVector@@M@Z,matching,160,90,,,,
+4564f0,src/Game/Control/pickups.cpp,?GivePlayerGoodiesWithPickUpMI@CPickups@@SA_NGH@Z,matching,752,90,8379a0,32,cc,8379a0
 4567e0,src/Game/Control/pickups.cpp,?GiveUsAPickUpObject@CPickup@@QAEXPAPAVCObject@@H@Z,matching,592,90,,,,
 456a30,src/Game/Control/pickups.cpp,?GetNewUniquePickupIndex@CPickups@@SAHH@Z,matching,64,90,,,,
 456a70,src/Game/Control/pickups.cpp,?PictureTaken@CPickups@@SAXXZ,matching,704,90,,,,

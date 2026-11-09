@@ -18,6 +18,8 @@
 #include "../Core/Pad.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Task/TaskTypes.h"
+#include "../Task/TaskJumpFall.h"
+#include "../Event/Events.h"
 #include "../Core/World.h"
 #include "../Core/ModelIndices.h"
 #include "../Collision/ColLine.h"
@@ -571,6 +573,80 @@ void CPickups::DoCollectableEffects(CEntity *pEntity)
     pEntity->GetMatrix().GetUp().x = 0.0f;
     pEntity->GetMatrix().GetUp().y = 0.0f;
     pEntity->GetMatrix().GetUp().z = 1.0f;
+}
+
+bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
+{
+    CPlayerPed *pPlayerPed;
+
+    if (Player > 0)
+        pPlayerPed = CWorld::Players[Player].pPed;
+    else
+        pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+
+    if (MI == MI_PICKUP_ADRENALINE)
+    {
+        pPlayerPed->GetPlayerData()->m_bAdrenaline = true;
+        pPlayerPed->GetPlayerData()->m_AdrenalineEndTime = CTimer::GetTimeInMilliseconds() + 20000;
+        pPlayerPed->ResetSprintEnergy();
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_ADRENALINE, 0.0f, 1.0f);
+        return true;
+    }
+    else if (MI == MI_PICKUP_BODYARMOUR)
+    {
+        pPlayerPed->m_nArmour = CWorld::Players[Player].MaxArmour;
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_BODY_ARMOUR, 0.0f, 1.0f);
+        return true;
+    }
+    else if (MI == MI_PICKUP_INFO)
+    {
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
+        return true;
+    }
+    else if (MI == MI_PICKUP_HEALTH)
+    {
+        CStats::UpdateStatsAddToHealth(CWorld::Players[Player].MaxHealth - pPlayerPed->m_nHealth);
+        pPlayerPed->m_nHealth = CWorld::Players[Player].MaxHealth;
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_HEALTH, 0.0f, 1.0f);
+        return true;
+    }
+    else if (MI == MI_PICKUP_BONUS)
+    {
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
+        return true;
+    }
+    else if (MI == MI_PICKUP_BRIBE)
+    {
+        FindPlayerPed(0)->SetWantedLevel(MAX(0, FindPlayerPed(-1)->GetWantedLevel() - 1));
+        CStats::IncrementStat(POLICE_BRIBES, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
+        return true;
+    }
+    else if (MI == MI_PICKUP_KILLFRENZY)
+    {
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
+        return true;
+    }
+    else if (MI == 370)
+    {
+        CTask *pTask = new CTaskSimpleJetPack(NULL, 10.0f, 0, NULL);
+        CEventScriptCommand cEvent(TASK_PRIMARY_PRIMARY, pTask, false);
+        pPlayerPed->GetPedIntelligence()->AddEvent(cEvent, false);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
+        return true;
+    }
+    else if (MI == MI_OYSTER)
+    {
+        PickedUpOyster();
+        return true;
+    }
+    else if (MI == MI_HORSESHOE)
+    {
+        PickedUpHorseShoe();
+        return true;
+    }
+
+    return false;
 }
 
 void CPickup::GiveUsAPickUpObject(CObject **ppObject, Int32 ForcedObjectIndex)
