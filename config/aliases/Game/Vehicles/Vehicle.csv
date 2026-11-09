@@ -1,5 +1,7 @@
 name,label
+??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
 ??1CAEVehicleAudioEntity@@QAE@XZ,_ZN21CAEVehicleAudioEntityD2Ev
+??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
 ??1CVehicle@@UAE@XZ,_ZN8CVehicleD2Ev
 ??_7CVehicle@@6B@,_ZTV8CVehicle
 ??_C@_04DGNCDFJG@afro?$AA@,aAfro
@@ -17,10 +19,12 @@ name,label
 ?AddReplacementUpgrade@CVehicle@@QAEXHH@Z,_ZN8CVehicle21AddReplacementUpgradeEii
 ?AddUpgrade@CVehicle@@QAEXHH@Z,_ZN8CVehicle10AddUpgradeEii
 ?AddVehicleUpgrade@CVehicle@@QAEHH@Z,_ZN8CVehicle17AddVehicleUpgradeEi
+?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?ApplyTurnForce@CPhysical@@QAEXMMMMMM@Z,sub_65da70
 ?CanPedJumpOutCar@CVehicle@@UBE_NPAVCPed@@@Z,_ZNK8CVehicle16CanPedJumpOutCarEP4CPed
 ?CanPedStepOutCar@CVehicle@@UBE_N_N@Z,_ZNK8CVehicle16CanPedStepOutCarEb
 ?ClearAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo17ClearAtomicFlagCBEP8RwObjectPv
+?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?CustomCarPlate_TextureCreate@CVehicle@@QAEEPAVCVehicleModelInfo@@@Z,_ZN8CVehicle28CustomCarPlate_TextureCreateEP17CVehicleModelInfo
 ?DeleteRwObject@CVehicle@@UAEXXZ,_ZN8CVehicle14DeleteRwObjectEv
 ?DoHeadLightReflectionSingle@CVehicle@@QAEXAAVCMatrix@@E@Z,_ZN8CVehicle27DoHeadLightReflectionSingleER7CMatrixh
@@ -53,6 +57,7 @@ name,label
 ?NumFireTrucksOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumFireTrucksOnDutyE
 ?NumLawEnforcerCars@CCarCtrl@@2HA,_ZN8CCarCtrl18NumLawEnforcerCarsE
 ?Pads@@3PAVCPad@@A,Pads
+?PickUpObject@CRope@@QAEXPAVCEntity@@@Z,sub_5569c0
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PreRenderAfterTest@CPed@@QAEXXZ,_ZN4CPed18PreRenderAfterTestEv
@@ -100,6 +105,7 @@ name,label
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
+?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pRemapTexture@CVehicleModelInfo@@2PAURwTexture@@A,_ZN17CVehicleModelInfo16ms_pRemapTextureE
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
@@ -159,11 +165,13 @@ __real@00000000,fZero
 __real@37a7c5ac,unk_871e78
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
+__real@388637be,unk_871e38
 __real@3a83126f,unk_858cdc
 __real@3b23d70a,unk_86c340
 __real@3b449ba6,unk_859cd8
 __real@3bda740e,unk_862d6c
 __real@3c23d70a,unk_858c58
+__real@3c83126f,unk_863c00
 __real@3ca3d70a,unk_858b38
 __real@3d088889,unk_858f10
 __real@3d23d70a,unk_858cec
@@ -171,6 +179,7 @@ __real@3d23d70b,unk_863244
 __real@3d4ccccd,g_blendDistInv_
 __real@3d75c28f,unk_859934
 __real@3d800000,unk_858620
+__real@3d8f5c29,unk_858ca8
 __real@3dcccccd,unk_858b1c
 __real@3e23d70b,unk_871e34
 __real@3e4ccccd,unk_858cc4

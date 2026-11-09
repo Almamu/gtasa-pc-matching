@@ -71,6 +71,8 @@
 #include "../Renderer/Coronas.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Event/Events.h"
+#include "../Task/TaskCar.h"
+#include "../Peds/copped.h"
 
 CColModel CVehicle::m_aSpecialColModel[4];
 
@@ -1842,6 +1844,14 @@ void CVehicle::RemoveWinch()
 void CVehicle::ReleasePickedUpEntityWithWinch()
 {
     CRopes::aRopes[CRopes::FindRope((UInt32)this + 29)].ReleasePickedUpObject();
+}
+
+// Android's, between ReleasePickedUpEntityWithWinch and QueryPickedUpEntityWithWinch: with the index in a local, cl
+// jumps to CRope::PickUpObject with the caller's argument left in place
+void CVehicle::PickUpEntityWithWinch(CEntity *pToBePickedUp)
+{
+    Int32 RopeIndex = CRopes::FindRope((UInt32)this + 29);
+    CRopes::aRopes[RopeIndex].PickUpObject(pToBePickedUp);
 }
 
 CPhysical *CVehicle::QueryPickedUpEntityWithWinch()
@@ -4145,4 +4155,175 @@ void CVehicle::KillPedsInVehicle()
             pPassengers[Pass]->GetPedIntelligence()->AddEvent(event, false);
         }
     }
+}
+
+void CVehicle::KillPedsGettingInVehicle()
+{
+    CPedPool &pool = CPools::GetPedPool();
+    int i = pool.GetSize();
+
+    while (i--)
+    {
+        CPed *pPed = pool.GetSlot(i);
+        if (pPed && !pPed->m_nPedFlags.bInVehicle && !pPed->GetUsesCollision())
+        {
+            CVehicle *pVehicle = NULL;
+            CTask *pTask =
+                pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
+            if (pTask == NULL)
+                pTask =
+                    pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+            if (pTask)
+            {
+                CTaskComplexEnterCarAsPassenger *pTaskEnterCar = (CTaskComplexEnterCarAsPassenger *)pTask;
+                pVehicle = pTaskEnterCar->GetTargetVehicle();
+            }
+
+            if (pVehicle == this)
+            {
+                CPedDamageResponseCalculator damageResponseCalculator(pPed, 1000.0f, WEAPONTYPE_EXPLOSION,
+                                                                      PED_SPHERE_CHEST, false);
+                CEventDamage event(pPed, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, 0,
+                                   false, pPed->m_nPedFlags.bInVehicle);
+                if (event.AffectsPed(pPed))
+                    damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse, true);
+                else
+                    event.m_pedDamageResponse.SetDamageCalculated();
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+    }
+}
+
+CPed *CVehicle::SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal)
+{
+    CPed *pNewPassenger = NULL;
+
+    if (pPassengers[seat_num])
+        return pPassengers[seat_num];
+
+    bool bIsTaxi = false;
+    if (GetModelIndex() == 420 || GetModelIndex() == 438)  // taxi, cabbie
+        bIsTaxi = true;
+
+    bool bIsLimo = false;
+    if (GetModelIndex() == 409)  // stretch
+        bIsLimo = true;
+
+    if ((bIsTaxi || bIsLimo) && seat_num == 0)
+    {
+        RemovePassenger(pPassengers[seat_num]);
+    }
+    else
+    {
+        pNewPassenger = CPopulation::AddPedInCar(this, false, CarRating, seat_num, bMustBeMale, bCriminal);
+
+        const int iModelIndex = pNewPassenger->GetModelIndex();
+
+        if (pNewPassenger->GetPedType() != PEDTYPE_MEDIC && pNewPassenger->GetPedType() != PEDTYPE_FIRE &&
+            pNewPassenger->GetPedType() != PEDTYPE_COP &&
+            !(pNewPassenger->GetPedType() >= PEDTYPE_GANG1 && pNewPassenger->GetPedType() <= PEDTYPE_GANG10) &&
+            !(pNewPassenger->GetPedType() == PEDTYPE_CRIMINAL && CarRating >= 14 && CarRating <= 23))
+        {
+            if (pDriver && pDriver->GetModelIndex() == iModelIndex)
+            {
+                RemovePassenger(pNewPassenger);
+                CPopulation::RemovePed(pNewPassenger);
+                pNewPassenger = NULL;
+            }
+            else
+            {
+                for (int k = 0; k < seat_num; k++)
+                {
+                    CPed *pk = pPassengers[k];
+                    if (pk && pNewPassenger && pk != pNewPassenger && pk->GetModelIndex() == iModelIndex)
+                    {
+                        RemovePassenger(pNewPassenger);
+                        CPopulation::RemovePed(pNewPassenger);
+                        pNewPassenger = NULL;
+                    }
+                }
+            }
+        }
+    }
+
+    return pNewPassenger;
+}
+
+// PC's has no damping on the bike's or the ordinary car's way out (Android slows them down by 0.9 before saying no)
+bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
+{
+    if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        if (pPassengers[0] && pPed != pPassengers[0])
+            return false;
+
+        float fSpeedSqr = m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y;
+        if (!(fSpeedSqr < 0.07f))
+            return true;
+        return false;
+    }
+    else
+    {
+        float fSpeedSqr = m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y;
+        if (GetVehicleType() == VEHICLE_TYPE_PLANE || GetVehicleType() == VEHICLE_TYPE_HELI ||
+            (GetBaseVehicleType() == VEHICLE_TYPE_CAR && GetMatrix().GetUp().z < 0.3f &&
+             m_LastCollisionTime > CTimer::GetTimeInMilliseconds() - 1000))
+        {
+            if (fSpeedSqr < 0.1f)
+            {
+                if (!CanPedStepOutCar(false))
+                {
+                    ((CVehicle *)this)->m_vecTurnSpeed *= 0.9f;
+                    float fTempVelMagSqr = m_vecMoveSpeed.MagnitudeSqr();
+                    if (0.01f * fTempVelMagSqr > 0.008f * 0.008f * CTimer::GetTimeStep() * CTimer::GetTimeStep())
+                    {
+                        ((CVehicle *)this)->m_vecMoveSpeed *= 0.9f;
+                        return false;
+                    }
+                    float fTempVelMag = CMaths::Sqrt(fTempVelMagSqr);
+                    ((CVehicle *)this)->m_vecMoveSpeed *=
+                        CMaths::Max(0.0f, 1.0f - 0.016f * CTimer::GetTimeStep() / fTempVelMag);
+                }
+                return false;
+            }
+            return true;
+        }
+
+        if (!(fSpeedSqr < 0.1f || fSpeedSqr > 0.5f))
+            return true;
+    }
+    return false;
+}
+
+void CVehicle::DeleteRwObject()
+{
+    SetRemapTexDictionary(-1);
+    RemoveAllUpgrades();
+    CEntity::DeleteRwObject();
+}
+
+bool8 CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo *pModelInfo)
+{
+    pCustomPlateTexture = NULL;
+    if (pModelInfo->CustomCarPlatingAvailable())
+    {
+        char *pPlateText = pModelInfo->GetCustomCarPlateText();
+        if (pPlateText)
+        {
+            const uint8 carplateDesign = pModelInfo->GetCustomCarPlateDesign();
+            RwTexture *pTex = CCustomCarPlateMgr::CreatePlateTexture(pPlateText, carplateDesign);
+            pCustomPlateTexture = pTex;
+            pModelInfo->SetCustomCarPlateText(NULL);
+            pModelInfo->SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
+        }
+        else
+        {
+            RwTexture *pTex = RpMaterialGetTexture(pModelInfo->pCustomPlateMaterial);
+            RwTextureAddRef(pTex);
+            pCustomPlateTexture = pTex;
+        }
+        return true;
+    }
+    return false;
 }
