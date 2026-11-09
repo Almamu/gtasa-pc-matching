@@ -50,6 +50,8 @@ public:
     static float AfterDeathStartPointOrientations[16];
     static bool bLimitPlayerDistance;
     static float MaxPlayerDistance;
+    static CVector vec2PlayerStartLocation;
+    static float f2PlayerStartHeading;
     static bool bPlayersCannotTargetEachother;
     static bool bPlayersCanBeInSeparateCars;
     static uint32 n2PlayerPedInFocus;
@@ -57,6 +59,7 @@ public:
     static uint32 nPrintFocusHelpCounter;
     static CWeapon SavedWeaponSlots[13];
     static void InitAtStartOfGame();
+    static void Update();
     static void ForceDeathRestart();
     static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
     static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);

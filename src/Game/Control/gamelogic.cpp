@@ -15,6 +15,10 @@
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../Core/General.h"
+#include "../Weapons/WeaponEffects.h"
+#include "restart.h"
 #include "../Collision/Collision.h"
 #include "../Core/TimeCycle.h"
 #include "../Audio/AudioEngine.h"
@@ -83,6 +87,465 @@ void CGameLogic::InitAtStartOfGame()
     nPrintFocusHelpTimer = 0;
     nPrintFocusHelpCounter = 0;
     bScriptCoopGameGoingOn = false;
+}
+
+void CGameLogic::Update()
+{
+    CPlayerInfo *pPlayerInfo;
+    UInt32 TimeSinceEvent, OldTimeSinceEvent;
+    float NewHeading;
+    CVector vCurrentPos;
+
+    CStats::UpdateRespectStat(0);
+    CStats::UpdateSexAppealStat();
+    SetPlayerWantedLevelForForbiddenTerritories(false);
+
+    if (CCutsceneMgr::IsCutsceneProcessing())
+        return;
+
+    if (!IsCoopGameGoingOn())
+    {
+        UpdateSkip();
+    }
+    else
+    {
+        float DistBetweenPlayers =
+            (CWorld::Players[0].pPed->GetPosition() - CWorld::Players[1].pPed->GetPosition()).Magnitude2D();
+        static float OldDistBetweenPlayers;
+
+        if (DistBetweenPlayers > 100.0f)
+        {
+            if (GameState != GAMESTATE_FAILEDMISSION)
+            {
+                GameState = GAMESTATE_FAILEDMISSION;
+                TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        else if (DistBetweenPlayers > 85.0f && OldDistBetweenPlayers <= 85.0f)
+        {
+            CHud::SetHelpMessage(TheText.Get("WRN_2P"), false, false, false);
+        }
+        else if (DistBetweenPlayers > MaxPlayerDistance && nPrintFocusHelpCounter < 5)
+        {
+            if (OldDistBetweenPlayers <= MaxPlayerDistance && CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer)
+            {
+                CHud::SetHelpMessage(TheText.Get("WRN1_2P"), false, false, false);
+                nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + 15000;
+                nPrintFocusHelpCounter++;
+            }
+            else if (CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer)
+            {
+                CHud::SetHelpMessage(TheText.Get("WRN2_2P"), false, false, false);
+                nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + 60000;
+                nPrintFocusHelpCounter++;
+            }
+        }
+
+        if (n2PlayerPedInFocus != 2 && nPrintFocusHelpTimer > 0)
+            nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + 30000;
+
+        OldDistBetweenPlayers = DistBetweenPlayers;
+    }
+
+    for (Int32 P = 0; P < 2; P++)
+    {
+        pPlayerInfo = &CWorld::Players[P];
+        if (pPlayerInfo->pPed && pPlayerInfo->PlayerState == 0)  // PLAYERSTATE_PLAYING
+        {
+            const CTask *pTaskSimplest = pPlayerInfo->pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+
+            if (pPlayerInfo->pPed->GetPedState() == PED_DEAD ||
+                (pPlayerInfo->pPed->GetPedState() == PED_DIE && pPlayerInfo->pPed->m_nPedFlags.bIsDyingStuck))
+            {
+                pPlayerInfo->pPed->ClearAdrenaline();
+                pPlayerInfo->KillPlayer();
+                GameState = GAMESTATE_DEATH;
+                TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
+            }
+            if (pPlayerInfo->pPed->GetPedState() == PED_ARRESTED)
+            {
+                pPlayerInfo->pPed->ClearAdrenaline();
+                pPlayerInfo->ArrestPlayer();
+                pPlayerInfo->pPed->Say(15, 2300, 1.0f, true, true, true);  // CONTEXT_GLOBAL_ARRESTED
+                GameState = GAMESTATE_ARREST;
+                TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
+
+                // the WASTED/BUSTED row
+                if (P == 1 && CHud::m_BigMessage[2][0] == 0)
+                {
+                    char *pText = TheText.Get("BUSTED");
+                    CMessages::AddBigMessage(pText, 5000, 2);
+                }
+            }
+        }
+    }
+
+    pPlayerInfo = &CWorld::Players[0];
+    switch (GameState)
+    {
+    case GAMESTATE_PLAYING:
+        break;
+    case GAMESTATE_DEATH:
+    {
+        CWeaponEffects::ClearCrossHairs();
+
+        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
+        OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
+
+        if (TimeSinceEvent > 3000 && OldTimeSinceEvent <= 3000)
+        {
+            TheCamera.SetFadeColour(0, 0, 0);
+            TheCamera.Fade(2.0f, 0);  // FADE_OUT
+        }
+
+        if (TimeSinceEvent > 3000 && !TheCamera.m_bFading)
+        {
+            CVector Temp;
+
+            if (!IsCoopGameGoingOn())
+            {
+                if (bPenaltyForDeathApplies)
+                {
+                    if (pPlayerInfo->bFreeHealthCare)
+                    {
+                        pPlayerInfo->bFreeHealthCare = false;
+                    }
+                    else
+                    {
+                        if (pPlayerInfo->Score > 0)
+                        {
+                            pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - 100);
+                        }
+                        pPlayerInfo->pPed->ClearWeapons();  // PC only
+                    }
+                }
+            }
+
+            pPlayerInfo->PlayerState = 0;  // PLAYERSTATE_PLAYING
+            GameState = GAMESTATE_PLAYING;
+
+            if (pPlayerInfo->pPed->m_nPedFlags.bInVehicle && pPlayerInfo->pPed->m_pMyVehicle)
+            {
+                if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
+                {
+                    if (pPlayerInfo->pPed->m_pMyVehicle->pDriver)  // CLEAR_REFERENCE
+                        pPlayerInfo->pPed->m_pMyVehicle->pDriver->CleanUpOldReference(
+                            (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
+
+                    if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
+                    {
+                        pPlayerInfo->pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                    }
+                }
+                else
+                {
+                    pPlayerInfo->pPed->m_pMyVehicle->RemovePassenger(pPlayerInfo->pPed);
+                }
+            }
+
+            CMessages::ClearMessages(false);
+            CHud::SetHelpMessage(NULL, true, false, false);
+            CCarCtrl::ClearInterestingVehicleList();
+            CGarages::CloseHideOutGaragesBeforeSave();
+            CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), 4000.0f, true);
+
+            vCurrentPos = pPlayerInfo->pPed->GetPosition();
+            if (pPlayerInfo->pPed->m_pLastEntryExit)
+            {
+                pPlayerInfo->pPed->m_pLastEntryExit->GetPositionRelativeToOutsideWorld(vCurrentPos);
+            }
+
+            CRestart::FindClosestHospitalRestartPoint(vCurrentPos, &Temp, &NewHeading);
+
+            if (IsCoopGameGoingOn())
+            {
+                Temp = vec2PlayerStartLocation;
+                NewHeading = f2PlayerStartHeading * RADTODEG;
+                RestorePedsWeapons(FindPlayerPed(0));
+            }
+            Remove2ndPlayerIfPresent();
+
+            PassTime(720);
+
+            CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
+
+            RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
+
+            SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
+            TheCamera.ResetCamShakeForce();
+            TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
+            CPad::GetPad(0)->StopShaking(0);
+
+            CReferences::RemoveReferencesToPlayer();
+
+            CCarCtrl::CountDownToCarsAtStart = 10;
+            CPopulation::m_CountDownToPedsAtStart = 10;
+
+            CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
+
+            if (CRestart::bFadeInAfterNextDeath)
+            {
+                TheCamera.SetFadeColour(0, 0, 0);
+                TheCamera.Fade(3.0f, 1);  // FADE_IN
+            }
+            else
+            {
+                CRestart::bFadeInAfterNextDeath = true;
+            }
+        }
+        break;
+    }
+    case GAMESTATE_ARREST:
+    {
+        CWeaponEffects::ClearCrossHairs();
+
+        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
+        OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
+
+        if (TimeSinceEvent > 3000 && OldTimeSinceEvent <= 3000)
+        {
+            TheCamera.SetFadeColour(0, 0, 0);
+            TheCamera.Fade(2.0f, 0);  // FADE_OUT
+        }
+
+        // once per arrest off a mission: one time in four, status 1 and the next of the 28 bust messages (1-28),
+        // else status 2
+        if (!CTheScripts::IsPlayerOnAMission() && !pPlayerInfo->m_nBustedAudioStatus)
+        {
+            Int32 RandomInt = CGeneral::GetRandomNumberInRange(0, 4);
+            if (RandomInt == 0)
+            {
+                pPlayerInfo->m_nBustedAudioStatus = 1;
+                pPlayerInfo->m_nLastBustMessageNumber = (pPlayerInfo->m_nLastBustMessageNumber % 28) + 1;
+            }
+            else
+            {
+                pPlayerInfo->m_nBustedAudioStatus = 2;
+            }
+        }
+
+        if (TimeSinceEvent >= 4000 && !TheCamera.m_bFading)
+        {
+            CVector Temp;
+
+            pPlayerInfo->PlayerState = 0;  // PLAYERSTATE_PLAYING
+            GameState = GAMESTATE_PLAYING;
+
+            if (!IsCoopGameGoingOn())
+            {
+                Int32 Bribe;
+                switch (pPlayerInfo->PlayerPedData.m_pWanted->m_WantedLevel)
+                {
+                case 2:
+                    Bribe = 200;
+                    break;
+                case 3:
+                    Bribe = 400;
+                    break;
+                case 4:
+                    Bribe = 600;
+                    break;
+                case 5:
+                    Bribe = 900;
+                    break;
+                case 6:
+                    Bribe = 1500;
+                    break;
+                default:
+                    Bribe = 100;
+                    break;
+                }
+
+                if (bPenaltyForArrestApplies)
+                {
+                    if (pPlayerInfo->bGetOutOfJailFree)
+                    {
+                        pPlayerInfo->bGetOutOfJailFree = false;
+                    }
+                    else
+                    {
+                        if (pPlayerInfo->Score > 0)
+                        {
+                            pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - Bribe);
+                        }
+                        pPlayerInfo->pPed->ClearWeapons();
+                    }
+                }
+            }
+
+            if (pPlayerInfo->pPed->m_nPedFlags.bInVehicle && pPlayerInfo->pPed->m_pMyVehicle)
+            {
+                if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
+                {
+                    if (pPlayerInfo->pPed->m_pMyVehicle->pDriver)  // CLEAR_REFERENCE
+                        pPlayerInfo->pPed->m_pMyVehicle->pDriver->CleanUpOldReference(
+                            (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
+
+                    if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
+                    {
+                        pPlayerInfo->pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                    }
+                }
+                else
+                {
+                    pPlayerInfo->pPed->m_pMyVehicle->RemovePassenger(pPlayerInfo->pPed);
+                }
+            }
+
+            CMessages::ClearMessages(false);
+            CHud::SetHelpMessage(NULL, true, false, false);
+            CCarCtrl::ClearInterestingVehicleList();
+            CGarages::CloseHideOutGaragesBeforeSave();
+            CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), 4000.0f, true);
+
+            vCurrentPos = pPlayerInfo->pPed->GetPosition();
+            if (pPlayerInfo->pPed->m_pLastEntryExit)
+            {
+                pPlayerInfo->pPed->m_pLastEntryExit->GetPositionRelativeToOutsideWorld(vCurrentPos);
+            }
+
+            CRestart::FindClosestPoliceRestartPoint(vCurrentPos, &Temp, &NewHeading);
+
+            if (IsCoopGameGoingOn())
+            {
+                Temp = vec2PlayerStartLocation;
+                NewHeading = f2PlayerStartHeading * RADTODEG;
+                RestorePedsWeapons(FindPlayerPed(0));
+            }
+            Remove2ndPlayerIfPresent();
+
+            PassTime(720);
+
+            RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
+
+            SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
+            TheCamera.ResetCamShakeForce();
+            TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
+            CPad::GetPad(0)->StopShaking(0);
+
+            CReferences::RemoveReferencesToPlayer();
+
+            CCarCtrl::CountDownToCarsAtStart = 10;
+            CPopulation::m_CountDownToPedsAtStart = 10;
+
+            CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
+
+            if (CRestart::bFadeInAfterNextArrest)
+            {
+                TheCamera.SetFadeColour(0, 0, 0);
+                TheCamera.Fade(3.0f, 1);  // FADE_IN
+            }
+            else
+            {
+                CRestart::bFadeInAfterNextArrest = true;
+            }
+        }
+        break;
+    }
+    case GAMESTATE_FAILEDMISSION:
+    case GAMESTATE_PASSEDMISSION:
+    {
+        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
+        OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
+
+        if (TimeSinceEvent > 3000 && OldTimeSinceEvent <= 3000)
+        {
+            TheCamera.SetFadeColour(0, 0, 0);
+            TheCamera.Fade(2.0f, 0);  // FADE_OUT
+        }
+
+        if (TimeSinceEvent > 3000 && !TheCamera.m_bFading)
+        {
+            CVector Temp;
+
+            pPlayerInfo->PlayerState = 0;  // PLAYERSTATE_PLAYING
+            GameState = GAMESTATE_PLAYING;
+
+            if (pPlayerInfo->pPed->m_nPedFlags.bInVehicle && pPlayerInfo->pPed->m_pMyVehicle)
+            {
+                if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
+                {
+                    if (pPlayerInfo->pPed->m_pMyVehicle->pDriver)  // CLEAR_REFERENCE
+                        pPlayerInfo->pPed->m_pMyVehicle->pDriver->CleanUpOldReference(
+                            (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
+
+                    if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
+                    {
+                        pPlayerInfo->pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                    }
+                }
+                else
+                {
+                    pPlayerInfo->pPed->m_pMyVehicle->RemovePassenger(pPlayerInfo->pPed);
+                }
+            }
+
+            CMessages::ClearMessages(false);
+            CCarCtrl::ClearInterestingVehicleList();
+            CGarages::CloseHideOutGaragesBeforeSave();
+            CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), 4000.0f, true);
+
+            vCurrentPos = pPlayerInfo->pPed->GetPosition();
+            if (pPlayerInfo->pPed->m_pLastEntryExit)
+            {
+                pPlayerInfo->pPed->m_pLastEntryExit->GetPositionRelativeToOutsideWorld(vCurrentPos);
+            }
+
+            CRestart::FindClosestPoliceRestartPoint(vCurrentPos, &Temp, &NewHeading);
+
+            if (IsCoopGameGoingOn())
+            {
+                Temp = vec2PlayerStartLocation;
+                NewHeading = f2PlayerStartHeading * RADTODEG;
+                RestorePedsWeapons(FindPlayerPed(0));
+            }
+            Remove2ndPlayerIfPresent();
+
+            RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
+
+            SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
+            TheCamera.ResetCamShakeForce();
+            TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
+            CPad::GetPad(0)->StopShaking(0);
+
+            CReferences::RemoveReferencesToPlayer();
+
+            CCarCtrl::CountDownToCarsAtStart = 10;
+            CPopulation::m_CountDownToPedsAtStart = 10;
+
+            CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
+
+            TheCamera.SetFadeColour(0, 0, 0);
+            TheCamera.Fade(3.0f, 1);  // FADE_IN
+        }
+        break;
+    }
+    }
+
+    if (bLimitPlayerDistance && CWorld::Players[0].pPed && CWorld::Players[1].pPed)
+    {
+        CVector VecToOther;
+        float PlayerDist;
+
+        PlayerDist =
+            CMaths::Sqrt((CWorld::Players[0].pPed->GetPosition().x - CWorld::Players[1].pPed->GetPosition().x) *
+                             (CWorld::Players[0].pPed->GetPosition().x - CWorld::Players[1].pPed->GetPosition().x) +
+                         (CWorld::Players[0].pPed->GetPosition().y - CWorld::Players[1].pPed->GetPosition().y) *
+                             (CWorld::Players[0].pPed->GetPosition().y - CWorld::Players[1].pPed->GetPosition().y));
+
+        if (PlayerDist > MaxPlayerDistance)
+        {
+            VecToOther = CWorld::Players[1].pPed->GetPosition() - CWorld::Players[0].pPed->GetPosition();
+            VecToOther.Normalise();
+
+            StopPlayerMovingFromDirection(0, VecToOther);
+            VecToOther = -VecToOther;
+            StopPlayerMovingFromDirection(1, VecToOther);
+        }
+    }
 }
 
 void CGameLogic::ForceDeathRestart()

@@ -24,6 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 442480,src/Game/Control/gamelogic.cpp,?UpdateSkip@CGameLogic@@SAXXZ,matching,1072,90,,,,
 4428b0,src/Game/Control/gamelogic.cpp,?DoWeaponStuffAtStartOf2PlayerGame@CGameLogic@@SAX_N@Z,equivalent,208,90,,,,
 442980,src/Game/Control/gamelogic.cpp,?ResetStuffUponResurrection@CGameLogic@@SAXXZ,matching,336,90,,,,
+442ad0,src/Game/Control/gamelogic.cpp,?Update@CGameLogic@@SAXXZ,matching,3616,90,,,,
 849c20,src/Game/Control/gamelogic.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 849c40,src/Game/Control/gamelogic.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 849c60,src/Game/Control/gamelogic.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
