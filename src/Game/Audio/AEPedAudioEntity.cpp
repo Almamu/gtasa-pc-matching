@@ -564,3 +564,92 @@ void CAEPedAudioEntity::PlayShirtFlap(float fVolume, float fFrequency)
         m_ShirtFlapTwinLoopSound.UpdateTwinLoopSound(m_pParentPed->GetPosition(), fVolume, fFrequency);
 }
 
+
+void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
+                                      CPhysical *pTargetPhysical, UInt8 TargetSurfaceType,
+                                      tAudioEvent SecondaryAudioEvent, UInt32 PlayDelayMs)
+{
+    float fEventVolume;
+    CAESound LocalSound;
+    Int16 SoundID;
+
+    if (!m_bInitialised)
+        return;
+
+    if (!m_pParentPed)
+        return;
+
+    switch (AudioEvent)
+    {
+    case AUDIO_EVENT_PED_FOOTSTEP_LEFT:
+    case AUDIO_EVENT_PED_FOOTSTEP_RIGHT:
+        HandleFootstepEvent(AudioEvent, fVolumeOffsetdB, fRelativeFrequency, TargetSurfaceType);
+        break;
+    case AUDIO_EVENT_PED_SKATE_LEFT:
+    case AUDIO_EVENT_PED_SKATE_RIGHT:
+        HandleSkateEvent(AudioEvent, fVolumeOffsetdB, fRelativeFrequency);
+        break;
+    case AUDIO_EVENT_PED_LAND_ON_FEET_AFTER_FALL:
+    case AUDIO_EVENT_PED_COLLAPSE_AFTER_FALL:
+        HandleLandingEvent(AudioEvent);
+        break;
+    case AUDIO_EVENT_PED_SWING:
+        HandlePedSwing(AudioEvent, SecondaryAudioEvent, PlayDelayMs);
+        break;
+    case AUDIO_EVENT_PED_HIT_HIGH:
+    case AUDIO_EVENT_PED_HIT_LOW:
+    case AUDIO_EVENT_PED_HIT_GROUND:
+    case AUDIO_EVENT_PED_HIT_GROUND_KICK:
+    case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
+    case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
+    case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
+    case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
+        HandlePedHit(AudioEvent, pTargetPhysical, TargetSurfaceType, fVolumeOffsetdB, PlayDelayMs);
+        break;
+    case AUDIO_EVENT_PED_JACKED_CAR_PUNCH:
+    case AUDIO_EVENT_PED_JACKED_CAR_HEAD_BANG:
+    case AUDIO_EVENT_PED_JACKED_CAR_KICK:
+    case AUDIO_EVENT_PED_JACKED_BIKE:
+    case AUDIO_EVENT_PED_JACKED_DOZER:
+        HandlePedJacked(AudioEvent);
+        break;
+    case AUDIO_EVENT_PED_SWIM_STROKE_SPLASH:
+    case AUDIO_EVENT_PED_SWIM_DIVE_SPLASH:
+        HandleSwimSplash(AudioEvent);
+        break;
+    case AUDIO_EVENT_PED_SWIM_WAKE:
+        HandleSwimWake(AudioEvent);
+        break;
+    case AUDIO_EVENT_PED_CRUNCH:
+        fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_PED_CRUNCH] + fVolumeOffsetdB;
+        if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
+        {
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_PED_CRUNCH, this))
+            {
+                LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_COLCARPED, this,
+                                      pTargetPhysical->GetPosition(),
+                                      fEventVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                LocalSound.SetRelativeFrequency(fRelativeFrequency);
+                LocalSound.SetFrequencyVariance(0.060000002f);
+                LocalSound.SetRollOffFactor(1.5f);
+                LocalSound.SetAudioEvent(AUDIO_EVENT_PED_CRUNCH);
+                AESoundManager.RequestNewSound(&LocalSound);
+
+                if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_PED_KNOCK_DOWN, this))
+                {
+                    SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_COLLISIONS_GORE_SPLAT1,
+                                                                      SND_GENRL_COLLISIONS_GORE_SPLAT3);
+                    LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SoundID, this,
+                                          pTargetPhysical->GetPosition(),
+                                          fEventVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                    LocalSound.SetRelativeFrequency(fRelativeFrequency);
+                    LocalSound.SetFrequencyVariance(0.060000002f);
+                    LocalSound.SetRollOffFactor(1.5f);
+                    LocalSound.SetAudioEvent(AUDIO_EVENT_PED_KNOCK_DOWN);
+                    AESoundManager.RequestNewSound(&LocalSound);
+                }
+            }
+        }
+        break;
+    }
+}

@@ -1,6 +1,9 @@
 name,label
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AESoundManager@@3VCAESoundManager@@A,AESoundManager
+?HandleFootstepEvent@CAEPedAudioEntity@@AAEXHMME@Z,sub_4e13a0
+?HandlePedHit@CAEPedAudioEntity@@AAEXHPAVCPhysical@@EMI@Z,sub_4e1cc0
+?HandlePedJacked@CAEPedAudioEntity@@AAEXH@Z,sub_4e2350
 ?Initialise@CAETwinLoopSoundEntity@@QAEXFFFPAVCAEAudioEntity@@GGFF@Z,sub_4f28a0
 ?PlayTwinLoopSound@CAETwinLoopSoundEntity@@QAEXVCVector@@MMMMG@Z,sub_4f2cb0
 ?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,_ZN15CAESoundManager15RequestNewSoundEP8CAESound
