@@ -30,6 +30,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b4e60,src/Game/Core/FileLoader_overlay.cpp,?LoadCollisionFile@CFileLoader@@SAXPBDE@Z,matching,416,90,83d4f0,32,cc,83d4f0
 5b5000,src/Game/Core/FileLoader_overlay.cpp,?LoadCollisionFileFirstTime@CFileLoader@@SA_NPAEIE@Z,matching,480,90,83d510,32,cc,83d510
 5b51e0,src/Game/Core/FileLoader_overlay.cpp,?AddBuildingInstancesToWorld@@YAXI@Z,matching,384,90,,,,
+5b57c0,src/Game/Core/FileLoader_overlay.cpp,?MatchAllModelStrings@@YAXXZ,matching,2464,90,,,,
 5b6160,src/Game/Core/FileLoader_overlay.cpp,?MatchModelStringUint16@@YAXPADG@Z,matching,16,90,,,,
 5b64e0,src/Game/Core/FileLoader_overlay.cpp,?CreateCarColourTexture@@YAPAURwTexture@@EEE@Z,matching,192,90,,,,
 5b6d40,src/Game/Core/FileLoader_overlay.cpp,?FindPedRaceFromName@CPopulation@@SAHPAD@Z,matching,128,90,,,,

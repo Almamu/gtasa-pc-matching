@@ -84,6 +84,14 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
     m_LastUsedGlobalSpeechContext = -1;
 }
 
+// 3.0f: a global here, where Android has the constant (its name isn't known)
+extern float unk_8c80e8;
+
+#ifdef NONMATCHING
+// The same instructions and registers but for the prologue: the original pushes only esi at the start and ebx, ebp and
+// edi together after the first three early returns, where this pushes ebx and ebp at the start and edi there, so every
+// return block's pops and stack offsets differ. Tried the three tests in one if, the whole body inside one if, a local
+// for IsGlobalContextPain's result (cl gives the same code), and Int32 for FreeSlot
 Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay,
                                            float Probability, Bool8 OverideSilence, Bool8 bForceAudible,
                                            Bool8 bFrontEnd)
@@ -126,11 +134,12 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
     {
         if (m_bPlayingSpeech)
         {
-            if (IsGlobalContextPain(s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext())
-                    ? s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext() != CONTEXT_GLOBAL_PAIN_CJ_HIGH_FALL
-                    : IsGlobalContextImportantForInterupting(
-                          s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext()))
-                return -1;
+            Int16 CurrentContext = s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext();
+            if (IsGlobalContextPain(CurrentContext) || IsGlobalContextImportantForInterupting(CurrentContext))
+            {
+                if (CurrentContext != CONTEXT_GLOBAL_PAIN_CJ_HIGH_FALL)
+                    return -1;
+            }
 
             StopCurrentSpeech();
         }
@@ -146,7 +155,7 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
 
     if (IsGlobalContextImportantForStreaming(GlobalSpeechContext) || bForceAudible || bFrontEnd)
     {
-        if (CStreaming::GetNumberModelsRequested() >= 16 && CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
+        if (CStreaming::GetNumberModelsRequested() > 15 && CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
             return -1;
     }
     else
@@ -164,7 +173,8 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
             return -1;
     }
 
-    CVector RelativePosition = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    CVector RelativePosition;
+    RelativePosition = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
     if (RelativePosition.MagnitudeSqr() > 1600.0f)
         return -1;
 
@@ -178,7 +188,7 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
     else
     {
         FreeSlot = CanWePlayGlobalSpeechContext(GlobalSpeechContext);
-        if (FreeSlot < 0 || FreeSlot > 4)
+        if (FreeSlot < 0 || FreeSlot >= 5)
             return -1;
     }
 
@@ -202,7 +212,7 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
     }
 
     if (m_PedType == PED_TYPE_PLAYER)
-        m_fEventVolume += 3.0f;
+        m_fEventVolume += unk_8c80e8;
 
     m_PedSpeechSlotID = FreeSlot;
     m_bPlayingSpeech = true;
@@ -218,9 +228,7 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
 
     return SoundVariation;
 }
-
-// 3.0f: a global here, where Android has the constant (its name isn't known)
-extern float unk_8c80e8;
+#endif
 
 void CAEPedSpeechAudioEntity::AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEvent ScriptID, Bool8 OverideSilence,
                                                 Bool8 bForceAudible, Bool8 bFrontEnd)
@@ -1320,6 +1328,9 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
     if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
         return -1;
 
+    if (m_PedType < 0 || m_PedType >= PED_TYPE_END)
+        return -1;
+
     PedTypeSpecificSpeechContext = GetSpecificSpeechContext(GlobalSpeechContext, m_PedType);
     if (PedTypeSpecificSpeechContext < 0)
         return -1;
@@ -1418,7 +1429,7 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
         RandomSoundID[Try][0] = m_SoundID;
         for (RepeatedPhrase = 0; RepeatedPhrase < 150; RepeatedPhrase++)
         {
-            if (s_PhraseMemory[RepeatedPhrase][0] == m_SoundID && m_BankID == s_PhraseMemory[RepeatedPhrase][1])
+            if (m_SoundID == s_PhraseMemory[RepeatedPhrase][0] && m_BankID == s_PhraseMemory[RepeatedPhrase][1])
 
             {
                 RandomSoundID[Try][1] = RepeatedPhrase;
@@ -1507,9 +1518,12 @@ Bool8 CAEPedSpeechAudioEntity::IsGlobalContextPain(Int16 GlobalSpeechContext)
     return false;
 }
 
+// two tests: with Android's || the original's return true comes out after its return false
 Bool8 CAEPedSpeechAudioEntity::IsGlobalContextImportantForStreaming(Int16 GlobalContext)
 {
-    if (m_PedType == PED_TYPE_GIRLFRIEND || m_PedType == PED_TYPE_PLAYER)
+    if (m_PedType == PED_TYPE_GIRLFRIEND)
+        return true;
+    if (m_PedType == PED_TYPE_PLAYER)
         return true;
 
     switch (GlobalContext)
@@ -1928,11 +1942,10 @@ Int16 CAEPedlessSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 Glo
     Int16 PedTypeSpecificSpeechContext;
     Int16 SoundVariation;
 
-    // `|`, not `||`: both tests are in the entry block, so the -1 for their early returns is set once before them
-    // (arm64's `mov w24, #0xffff` ahead of the first `cbz`, and its two tests branch straight to the return); with
-    // `||` the second test gets its own block and its own copy of the -1. The original's spelling is unconfirmed
-    // (its line table puts both tests at the `if`'s column).
-    if (!pEntityAttachedTo | !b_Initialised)
+    if (!b_Initialised)
+        return -1;
+
+    if (!pEntityAttachedTo)
         return -1;
 
     if (s_bAllSpeechDisabled)
@@ -1970,15 +1983,24 @@ Int16 CAEPedlessSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 Glo
     m_PedType = PED_TYPE_GIRLFRIEND;
     m_VoiceID = VOICE_GFD_POL_ANN;
 
-    if (CStreaming::GetNumberModelsRequested() >= 16 && CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
-        return -1;
+    if (IsGlobalContextImportantForStreaming(GlobalSpeechContext) || bForceAudible || bFrontEnd)
+    {
+        if (CStreaming::GetNumberModelsRequested() > 15 && CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
+            return -1;
+    }
+    else
+    {
+        if (CStreaming::IsVeryBusy())
+            return -1;
+    }
 
-    CVector RelativePosition = pEntityAttachedTo->GetPosition() - TheCamera.GetPosition();
+    CVector RelativePosition;
+    RelativePosition = pEntityAttachedTo->GetPosition() - TheCamera.GetPosition();
     if (RelativePosition.MagnitudeSqr() > 3600.0f)
         return -1;
 
     FreeSlot = CanWePlayGlobalSpeechContext(GlobalSpeechContext);
-    if (FreeSlot < 0 || FreeSlot > 4)
+    if (FreeSlot < 0 || FreeSlot >= 5)
         return -1;
 
     SoundVariation = GetSoundAndBankIDs(GlobalSpeechContext, &PedTypeSpecificSpeechContext);
