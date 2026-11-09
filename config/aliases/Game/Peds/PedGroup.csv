@@ -16,6 +16,7 @@ name,label
 ??_7CTaskAllocatorKillThreatsBasicRandomGroup@@6B@,_vmt_CTaskAllocator_86C80C
 ??_7CTaskSimpleNone@@6B@,_ZTV15CTaskSimpleNone
 ??_7CTaskSimpleWaitUntilLeaderAreaCodesMatch@@6B@,??_7CTaskSimpleWaitForMatchingLeaderAreaCodes@@6B@
+??_C@_04NKFKOIHC@Chat?$AA@,aChat
 ??_C@_0O@DGGGCFMJ@CompGreetResp?$AA@,aCompgreetresp
 ??_C@_0P@HMCKJIEG@CompDoDealResp?$AA@,aCompdodealresp
 ??_ECTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z,_CTaskAllocator_86C80C__scalar_destructor
@@ -48,6 +49,7 @@ name,label
 ?Flush@CPedGroup@@QAEXXZ,sub_5fb790
 ?Flush@CPedTaskPair@@QAEXXZ,sub_5e95b0
 ?Get@CPedGroupDefaultTaskAllocators@@SAPBVCPedGroupDefaultTaskAllocator@@H@Z,_ZN30CPedGroupDefaultTaskAllocators3GetEi
+?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexBeStill@@UBEHXZ,_ZNK19CTaskComplexBeStill11GetTaskTypeEv
@@ -70,7 +72,10 @@ name,label
 ?ScriptReferenceIndex@CPedGroups@@2PAGA,_ZN10CPedGroups20ScriptReferenceIndexE
 ?SetDefaultTaskAllocator@CPedGroupIntelligence@@QAEXPBVCPedGroupDefaultTaskAllocator@@@Z,_ZN21CPedGroupIntelligence23SetDefaultTaskAllocatorEPK29CPedGroupDefaultTaskAllocator
 ?SetPedDecisionMakerType@CPedIntelligence@@QAEXH@Z,_ZN16CPedIntelligence23SetPedDecisionMakerTypeEi
+?SetPosition@CPlaceable@@QAEXABVCVector@@@Z,CPlaceable__SetPositionVector
+?SetPosition@CPlaceable@@QAEXMMM@Z,CPlaceable__SetPosition
 ?SetTask@CPedGroupIntelligence@@QAEXPAVCPed@@ABVCTask@@PAVCPedTaskPair@@H_N@Z,sub_5f7540
+?TheCamera@@3VCCamera@@A,TheCamera
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
 ?ms_bIsPlayerOnAMission@CPedGroups@@2_NA,_ZN10CPedGroups22ms_bIsPlayerOnAMissionE
@@ -86,6 +91,7 @@ name,label
 ?ms_iEntityPosCheckPeriod@CTaskComplexSmartFleeEntity@@2HB,unk_86f678
 ?ms_iFleeTime@CTaskComplexSmartFleeEntity@@2HB,unk_86f674
 ?ms_iNoOfPlayerKills@CPedGroups@@2HA,_ZN10CPedGroups19ms_iNoOfPlayerKillsE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B,unk_c196e8
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_randomAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorRandom@@A,_ZN30CPedGroupDefaultTaskAllocators18ms_randomAllocatorE
@@ -102,15 +108,22 @@ __local_src_Game_Peds_PedGroup__MAX_HORIZ_MOUSE_ACCEL,unk_86c6b0
 __local_src_Game_Peds_PedGroup__MIN_HORIZONTAL_ACCEL,unk_c098f0
 __real@00000000,fZero
 __real@38000000,unk_858b14
+__real@38000100,unk_858c7c
 __real@3d800000,unk_858620
+__real@3e4ccccd,unk_858cc4
 __real@3e8e38eb,unk_858630
+__real@3ecccccd,unk_858ee8
+__real@3f000000,unk_858b8c
 __real@3f800000,fOne
+__real@40c90fdb,_twoPi
 __real@41000000,unk_859000
 __real@41200000,unk_85862c
 __real@41800000,unk_8599d0
+__real@422a0000,unk_86c850
 __real@42800000,unk_859a44
 __real@42c80000,unk_858628
 __real@43100000,unk_86c824
 __real@4cbebc20,unk_86c848
 __real@501502f9,unk_86c84c
 __real@c3fa0000,unk_85ab78
+__real@c53b8000,unk_859a90

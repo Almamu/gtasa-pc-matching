@@ -444,6 +444,10 @@ void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(CPedGroup *pP
     }
 }
 
+#ifdef NONMATCHING
+// matches but for one pair of reloads: after the turns' loop the original reloads iNoOfPeds into edi before pPedGroup
+// into ebx, and cl the other way round (declaring the loop counters, the members' order or the last test otherwise
+// didn't change it)
 void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
 {
     const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
@@ -506,6 +510,7 @@ void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup *pPedGrou
         }
     }
 }
+#endif
 
 void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
 {
@@ -1282,6 +1287,9 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
+#ifdef NONMATCHING
+// the code is the original's, but cl gives the locals other stack slots (iSequenceTaskID and pLeader swap, pVehicle
+// moves), and the inlined SetDefaultTask picks other registers; reordering the declarations made it worse
 CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent &rEvent, CPedGroup *pPedGroup,
                                                                     CPed *pOriginatorPed)
 {
@@ -1439,6 +1447,7 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent
 
     return NULL;
 }
+#endif
 
 CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderExitedCar(const CEvent &rEvent, CPedGroup *pPedGroup,
                                                                    CPed *pOriginatorPed)
@@ -2823,6 +2832,9 @@ void CPedGroups::CleanUpForShutDown()
     }
 }
 
+#ifdef NONMATCHING
+// matches but for the end: the original converts IsPlayerOnAMission's result to bool with test and setne before
+// storing it, as it would a Bool8 (Android's return type), where PC's script.h declares bool and cl stores al as it is
 void CPedGroups::Process()
 {
     int i;
@@ -2881,6 +2893,7 @@ void CPedGroups::Process()
         ms_iNoOfPlayerKills = 0;
     }
 }
+#endif
 
 void CPedGroups::RegisterKillByPlayer()
 {
@@ -3009,7 +3022,7 @@ bool CPedGroupPlacer::PlaceFormationGroup(const ePedType eGroupType, const int i
                                           const int iDefaultTaskAllocatorType) const
 {
     const int iGroupID = CPedGroups::AddGroup();
-    if (iGroupID == -1)
+    if (iGroupID < 0)
     {
         return false;
     }
@@ -3052,9 +3065,9 @@ bool CPedGroupPlacer::PlaceFormationGroup(const ePedType eGroupType, const int i
         return false;
     }
 
-    int iNoOfSuccessfulPedSpawns = 1;
     CPed *gangMembers[CPedGroupMembership::MAX_NUM_MEMBERS];
     gangMembers[0] = pLeaderPed;
+    int iNoOfSuccessfulPedSpawns = 1;
 
     int i;
     for (i = 1; i < iGroupSize; i++)
@@ -3098,25 +3111,35 @@ bool CPedGroupPlacer::PlaceFormationGroup(const ePedType eGroupType, const int i
         }
     }
 
-    if (iNoOfSuccessfulPedSpawns > 0)
+    // the original gives up, and takes away the peds it placed, if fewer than the smallest gang were placed (the
+    // constant could be ms_minGangSize's 1 as well); Android only tests for none
+    if (iNoOfSuccessfulPedSpawns < 1)
     {
-        CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
-        pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
-            CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS);
-        pedGroup.GetGroupMembership()->SetLeader(gangMembers[0]);
-        pedGroup.Process();
-        gangMembers[0]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, true), false);
-        for (i = 1; i < iNoOfSuccessfulPedSpawns; i++)
+        for (i = 0; i < iNoOfSuccessfulPedSpawns; i++)
         {
-            pedGroup.GetGroupMembership()->AddFollower(gangMembers[i]);
-            pedGroup.Process();
-            gangMembers[i]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, false), false);
+            CPopulation::RemovePed(gangMembers[i]);
         }
-        return true;
+        return false;
     }
-    return false;
+
+    CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
+    pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
+        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS);
+    pedGroup.GetGroupMembership()->SetLeader(gangMembers[0]);
+    pedGroup.Process();
+    gangMembers[0]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, true), false);
+    for (i = 1; i < iNoOfSuccessfulPedSpawns; i++)
+    {
+        pedGroup.GetGroupMembership()->AddFollower(gangMembers[i]);
+        pedGroup.Process();
+        gangMembers[i]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, false), false);
+    }
+    return true;
 }
 
+#ifdef NONMATCHING
+// matches but for the start: the original keeps the iGroupSize test's return-false block in line, and AddGroup's
+// failure jumps back to it, where cl keeps the second copy and the size test jumps forward to it (18 bytes)
 bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
                                      const int iDefaultTaskAllocatorType) const
 {
@@ -3126,7 +3149,7 @@ bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroup
     }
 
     const int iGroupID = CPedGroups::AddGroup();
-    if (iGroupID == -1)
+    if (iGroupID < 0)
     {
         return false;
     }
@@ -3213,9 +3236,14 @@ bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroup
                     }
                 }
 
-                bool bCanSeeZerothGangMember = true;
-                bool bIsSameHeightAsZerothGangMember = true;
-                if (ii != 0)
+                bool bCanSeeZerothGangMember;
+                bool bIsSameHeightAsZerothGangMember;
+                if (ii == 0)
+                {
+                    bCanSeeZerothGangMember = true;
+                    bIsSameHeightAsZerothGangMember = true;
+                }
+                else
                 {
                     bCanSeeZerothGangMember = CWorld::GetIsLineOfSightClear(vPedPos, vZerothGangMemberPos, true, false,
                                                                             false, false, false, false, false);
@@ -3244,25 +3272,36 @@ bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroup
         }
     }
 
-    if (iNoOfSuccessfulPedSpawns > 0)
+    // the original gives up, and takes away the peds it placed, if fewer than the smallest gang were placed (the
+    // constant could be ms_minGangSize's 1 as well); Android only tests for none
+    if (iNoOfSuccessfulPedSpawns < 1)
     {
-        CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
-        pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
-            CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_STAND_STILL);
-        pedGroup.GetGroupMembership()->SetLeader(gangMembers[0]);
-        pedGroup.Process();
-        gangMembers[0]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, true), false);
-        for (ii = 1; ii < iNoOfSuccessfulPedSpawns; ii++)
+        for (ii = 0; ii < iNoOfSuccessfulPedSpawns; ii++)
         {
-            pedGroup.GetGroupMembership()->AddFollower(gangMembers[ii]);
-            pedGroup.Process();
-            gangMembers[ii]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, false), false);
+            CPopulation::RemovePed(gangMembers[ii]);
         }
-        return true;
+        return false;
     }
-    return false;
-}
 
+    CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
+    pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
+        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_STAND_STILL);
+    pedGroup.GetGroupMembership()->SetLeader(gangMembers[0]);
+    pedGroup.Process();
+    gangMembers[0]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, true), false);
+    for (ii = 1; ii < iNoOfSuccessfulPedSpawns; ii++)
+    {
+        pedGroup.GetGroupMembership()->AddFollower(gangMembers[ii]);
+        pedGroup.Process();
+        gangMembers[ii]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, false), false);
+    }
+    return true;
+}
+#endif
+
+#ifdef NONMATCHING
+// matches but for the start, as PlaceChatGroup: the original keeps the iGroupSize test's return-false block in line
+// and AddGroup's failure jumps back to it, where cl keeps the second copy (18 bytes)
 bool CPedGroupPlacer::PlaceRandomGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
                                        const int iDefaultTaskAllocatorType) const
 {
@@ -3272,7 +3311,7 @@ bool CPedGroupPlacer::PlaceRandomGroup(const ePedType eGroupType, const int iGro
     }
 
     const int iGroupID = CPedGroups::AddGroup();
-    if (iGroupID == -1)
+    if (iGroupID < 0)
     {
         return false;
     }
@@ -3359,9 +3398,14 @@ bool CPedGroupPlacer::PlaceRandomGroup(const ePedType eGroupType, const int iGro
                     }
                 }
 
-                bool bCanSeeZerothGangMember = true;
-                bool bIsSameHeightAsZerothGangMember = true;
-                if (ii != 0)
+                bool bCanSeeZerothGangMember;
+                bool bIsSameHeightAsZerothGangMember;
+                if (ii == 0)
+                {
+                    bCanSeeZerothGangMember = true;
+                    bIsSameHeightAsZerothGangMember = true;
+                }
+                else
                 {
                     bCanSeeZerothGangMember = CWorld::GetIsLineOfSightClear(vPedPos, vZerothGangMemberPos, true, false,
                                                                             false, false, false, false, false);
@@ -3390,30 +3434,38 @@ bool CPedGroupPlacer::PlaceRandomGroup(const ePedType eGroupType, const int iGro
         }
     }
 
-    if (iNoOfSuccessfulPedSpawns > 0)
+    // the original gives up, and takes away the peds it placed, if fewer than the smallest gang were placed (the
+    // constant could be ms_minGangSize's 1 as well); Android only tests for none
+    if (iNoOfSuccessfulPedSpawns < 1)
     {
-        CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
-        pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
-            CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
         for (ii = 0; ii < iNoOfSuccessfulPedSpawns; ii++)
         {
-            if (ii == 0)
-            {
-                pedGroup.GetGroupMembership()->SetLeader(gangMembers[ii]);
-            }
-            else
-            {
-                pedGroup.GetGroupMembership()->AddFollower(gangMembers[ii]);
-            }
-            pedGroup.Process();
-
-            gangMembers[ii]->GetPedIntelligence()->AddTaskDefault(
-                new CTaskComplexWanderGang(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), 5000, true,
-                                           CTaskComplexWander::ms_fTargetRadius),
-                false);
-            gangMembers[ii]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, false), false);
+            CPopulation::RemovePed(gangMembers[ii]);
         }
-        return true;
+        return false;
     }
-    return false;
+
+    CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
+    pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
+        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
+    for (ii = 0; ii < iNoOfSuccessfulPedSpawns; ii++)
+    {
+        if (ii == 0)
+        {
+            pedGroup.GetGroupMembership()->SetLeader(gangMembers[ii]);
+        }
+        else
+        {
+            pedGroup.GetGroupMembership()->AddFollower(gangMembers[ii]);
+        }
+        pedGroup.Process();
+
+        gangMembers[ii]->GetPedIntelligence()->AddTaskDefault(
+            new CTaskComplexWanderGang(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), 5000, true,
+                                       CTaskComplexWander::ms_fTargetRadius),
+            false);
+        gangMembers[ii]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, false), false);
+    }
+    return true;
 }
+#endif

@@ -64,6 +64,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f7fe0,src/Game/Peds/PedGroup.cpp,?From@CPedGroupMembership@@AAEXABV1@@Z,matching,64,90,,,,
 5f8020,src/Game/Peds/PedGroup.cpp,?AddFollower@CPedGroupMembership@@QAEXPAVCPed@@@Z,matching,176,90,,,,
 5f80d0,src/Game/Peds/PedGroup.cpp,?RemoveMember@CPedGroupMembership@@QAEXH@Z,matching,176,90,,,,
+5f8180,src/Game/Peds/PedGroup.cpp,?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorChat@@UBEXPAVCPedGroup@@PAVCPed@@@Z,nonmatching,896,90,83e040,96,cc,83e040
 5f8500,src/Game/Peds/PedGroup.cpp,??1CPedGroupIntelligence@@QAE@XZ,matching,16,90,,,,
 5f8510,src/Game/Peds/PedGroup.cpp,?SetEventResponseTask@CPedGroupIntelligence@@QAEXPAVCPed@@_NABVCTask@@12H@Z,matching,80,90,,,,
 5f8560,src/Game/Peds/PedGroup.cpp,?SetScriptCommandTask@CPedGroupIntelligence@@QAEXPAVCPed@@ABVCTask@@@Z,matching,32,90,,,,
@@ -78,6 +79,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f8780,src/Game/Peds/PedGroup.cpp,?ReportAllBarScriptTasksFinished@CPedGroupIntelligence@@QAEXXZ,matching,32,90,,,,
 5f87a0,src/Game/Peds/PedGroup.cpp,?ProcessIgnorePlayerGroup@CPedGroupIntelligence@@QAEXXZ,matching,304,90,,,,
 5f88d0,src/Game/Peds/PedGroup.cpp,?ComputeDefaultTasks@CPedGroupIntelligence@@QAEXPAVCPed@@@Z,matching,48,90,,,,
+5f8900,src/Game/Peds/PedGroup.cpp,?ComputeResponseLeaderEnteredCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,nonmatching,1952,90,83e0a0,160,cc,83e0a0
 5f90a0,src/Game/Peds/PedGroup.cpp,?ComputeResponseLeaderExitedCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,matching,1168,90,83e140,160,cc,83e140
 5f9530,src/Game/Peds/PedGroup.cpp,?ComputeResponsLeaderQuitEnteringCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,matching,480,90,83e1e0,48,cc,83e1e0
 5f9710,src/Game/Peds/PedGroup.cpp,?ComputeResponseLeaderEnterExit@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,matching,304,90,83e210,32,cc,83e210
@@ -134,6 +136,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5fc440,src/Game/Peds/PedGroup.cpp,?ComputeEventResponseTasks@CPedGroupIntelligence@@QAEPAVCTaskAllocator@@XZ,matching,96,90,,,,
 5fc4a0,src/Game/Peds/PedGroup.cpp,?Process@CPedGroupIntelligence@@QAEXXZ,nonmatching,832,90,,,,
 5fc7e0,src/Game/Peds/PedGroup.cpp,?Process@CPedGroup@@QAEXXZ,matching,32,90,,,,
+5fc800,src/Game/Peds/PedGroup.cpp,?Process@CPedGroups@@SAXXZ,nonmatching,432,00,,,,
+5fc9b0,src/Game/Peds/PedGroup.cpp,?PlaceFormationGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,matching,1232,90,83e4d0,32,90,83e4d0
+5fce80,src/Game/Peds/PedGroup.cpp,?PlaceChatGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,nonmatching,1200,90,83e4f0,32,90,83e4f0
+5fd330,src/Game/Peds/PedGroup.cpp,?PlaceRandomGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,nonmatching,1248,90,83e510,32,90,83e510
 5fd810,src/Game/Peds/PedGroup.cpp,?PlaceGroup@CPedGroupPlacer@@QBE_NW4ePedType@@HABVCVector@@H@Z,matching,80,90,,,,
 8511b0,src/Game/Peds/PedGroup.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 8511d0,src/Game/Peds/PedGroup.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
