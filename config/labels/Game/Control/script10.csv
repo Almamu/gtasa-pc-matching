@@ -188,6 +188,7 @@ _ZN17CScriptsForBrainsC2Ev,__placed_f46b260,0
 _ZN24CTaskSimpleCarDriveTimed10ProcessPedEP4CPed,__placed_f46f610,0
 _ZN24CTaskSimpleCarDriveTimedD0Ev,__placed_f46f670,0
 _ZN24CTaskSimpleCarDriveTimedD2Ev,__placed_f46f690,0
+_ZN7CObject15IsObjectDamagedEv,__placed_f46a2f0,0
 _ZNK12CTaskComplex10GetSubTaskEv,__placed_f421190,0
 _ZNK12CTaskComplex12IsSimpleTaskEv,__placed_f4211a0,0
 _ZNK24CTaskSimpleCarDriveTimed11GetTaskTypeEv,__placed_f46f600,0
@@ -252,6 +253,7 @@ _sub_46ADE0,__placed_f46ade0,0
 _sub_46AE40,__placed_f46ae40,0
 dummy_46AE00,__placed_f46ae00,0
 dummy_46AE30,__placed_f46ae30,0
+loc_46a2ff,__placed_f46a2f0,15
 loc_46a7f0,__placed_f46a7e0,16
 loc_46a7fa,__placed_f46a7e0,26
 loc_46a820,__placed_f46a810,16
