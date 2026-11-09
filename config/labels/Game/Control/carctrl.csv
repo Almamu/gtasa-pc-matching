@@ -2,6 +2,7 @@ label,base,offset
 ??1CEventAcquaintancePedHate@@UAE@XZ,__placed_f420f30,0
 ??_GCEventAcquaintancePedHate@@UAEPAXI@Z,__placed_f420fb0,0
 ?CCarCtrl__JoinCarWithRoadSystemGotoCoors,__placed_f42f870,0
+CPathNode__GetCoors,__placed_f420a10,0
 CTask_858EB0__constructor,__placed_f421150,0
 ZNK25CEventAcquaintancePedHate13CloneEditableEv,__placed_f420f50,0
 _CPool_CVehicle__handleOf,__placed_f424160,0
