@@ -5,6 +5,8 @@ name,label
 ??_C@_02DKCKIIND@?$CFs?$AA@,aS
 ??_C@_02HNLLPFKA@up?$AA@,aUp
 ??_C@_02JDPG@rb?$AA@,mode
+??_C@_02NJNOFBBI@?$CFx?$AA@,unk_86a94c
+??_C@_02OJDBNLEE@?5?7?$AA@,unk_85a510
 ??_C@_03DPMJGGFJ@upA?$AA@,aUpa
 ??_C@_03HDICPLBH@hud?$AA@,aHud
 ??_C@_03JBJLGPFL@end?$AA@,aEnd_0
@@ -46,6 +48,7 @@ name,label
 ??_C@_08JLFJPGN@Ped?5Init?$AA@,aPedInit
 ??_C@_08NAPCHCCO@?$CFs?5?$CFf?5?$CFf?$AA@,aSFF
 ??_C@_08OCBIGBJ@SkipIcon?$AA@,aSkipicon
+??_C@_08PDAJNGOD@?$DLthe?5end?$AA@,aTheEnd
 ??_C@_08PKKGOGAD@particle?$AA@,aParticle
 ??_C@_09DEBCOLGP@END_COMBO?$AA@,aEnd_combo
 ??_C@_09EFFMOPMD@pe_rightx?$AA@,aPe_rightx
@@ -110,6 +113,7 @@ name,label
 ??_C@_0M@PDCACLEI@INSTANT_HIT?$AA@,aInstant_hit
 ??_C@_0N@DAEBDONN@Load?5scripts?$AA@,aLoadScripts
 ??_C@_0N@FNJIIOHO@START_LEVELS?$AA@,aStart_levels
+??_C@_0N@JLMOMGDE@HANDLING?4CFG?$AA@,aHandling_cfg
 ??_C@_0N@NGBAFAFD@POPCYCLE?4DAT?$AA@,aPopcycle_dat
 ??_C@_0O@FOHBPMC@devkit_memory?$AA@,aDevkit_memory
 ??_C@_0O@FPLJLBOH@Add?5Particles?$AA@,aAddParticles
@@ -126,6 +130,8 @@ name,label
 ?Clear@CConversations@@SAXXZ,_ZN14CConversations5ClearEv
 ?Clear@CPad@@QAEX_N0@Z,_ZN4CPad5ClearEbb
 ?FadeValue@CDraw@@2EA,unk_c3efab
+?FindExactWord@cHandlingDataMgr@@AAEHPAD0HH@Z,_ZN16cHandlingDataMgr13FindExactWordEPcS0_ii
+?From@CVehicleAnimGroup@@QAEXABV1@@Z,_ZN17CVehicleAnimGroup4FromERKS_
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
@@ -167,6 +173,7 @@ name,label
 ?MI_PARKBENCH@@3GA,MI_PARKBENCH
 ?MI_PARKINGMETER@@3GA,MI_PARKINGMETER
 ?MI_PHONEBOOTH1@@3GA,MI_PHONEBOOTH1
+?MI_PICKUP_2P_KILLFRENZY@@3GA,MI_PICKUP_2P_KILLFRENZY
 ?MI_PICKUP_ADRENALINE@@3GA,MI_PICKUP_ADRENALINE
 ?MI_PICKUP_BODYARMOUR@@3GA,MI_PICKUP_BODYARMOUR
 ?MI_PICKUP_BONUS@@3GA,MI_PICKUP_BONUS
@@ -199,6 +206,7 @@ name,label
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PostEntryExitsCreation@CEntryExitManager@@SAXXZ,_ZN17CEntryExitManager22PostEntryExitsCreationEv
+?Pow@CMaths@@SAMMM@Z,_fpow
 ?ReInitialise@CHud@@SAXXZ,_ZN4CHud12ReInitialiseEv
 ?ReadAnimAssociationDefinitions@CAnimManager@@SAXXZ,_ZN12CAnimManager30ReadAnimAssociationDefinitionsEv
 ?ReadIniFile@CStreaming@@SAXXZ,_ZN10CStreaming11ReadIniFileEv
@@ -210,12 +218,14 @@ name,label
 ?SCREEN_EXTRA_MULT_BASE_MULT@CPostEffects@@2MA,_ZN12CPostEffects27SCREEN_EXTRA_MULT_BASE_MULTE
 ?SCREEN_EXTRA_MULT_CHANGE_RATE@CPostEffects@@2MA,_ZN12CPostEffects29SCREEN_EXTRA_MULT_CHANGE_RATEE
 ?Scene@@3UGlobalSceneTag@@A,Scene
+?Set@CVehicleAnimGroup@@QAEXCCHHPBM00@Z,_ZN17CVehicleAnimGroup3SetEaaiiPKfS1_S1_
 ?SetPosition@CPlaceable@@QAEXABVCVector@@@Z,CPlaceable__SetPositionVector
 ?Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont6SpriteE
 ?Sprites@CHud@@2PAVCSprite2d@@A,_ZN4CHud7SpritesE
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?TheText@@3VCText@@A,TheText
+?VehicleNames@@3PAY0O@DA,VehicleNames
 ?aDatFile@CGame@@2PADA,_ZN5CGame8aDatFileE
 ?aStdAnimDescs@@3PAUAnimDescriptor@CAnimManager@@A,unk_8a7788
 ?aWeaponInfo@@3PAVCWeaponInfo@@A,aWeaponInfo
@@ -264,6 +274,7 @@ name,label
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?m_pWorkingMatrix1@CGame@@2PAURwMatrixTag@@A,_ZN5CGame17m_pWorkingMatrix1E
 ?m_pWorkingMatrix2@CGame@@2PAURwMatrixTag@@A,_ZN5CGame17m_pWorkingMatrix2E
+?m_vehicleAnimGroups@CVehicleAnimGroupData@@2PAVCVehicleAnimGroup@@A,_ZN21CVehicleAnimGroupData19m_vehicleAnimGroupsE
 ?mi2player@@3GA,_mi2player
 ?miApRadar101@@3GA,_miApRadar101
 ?miBballCol@@3GA,_miBballCol
@@ -295,7 +306,6 @@ name,label
 ?miHtlFanRotateNt@@3GA,_miHtlFanRotateNt
 ?miImyBbox@@3GA,_miImyBbox
 ?miImySmashWall@@3GA,_miImySmashWall
-?MI_PICKUP_2P_KILLFRENZY@@3GA,MI_PICKUP_2P_KILLFRENZY
 ?miLODnetopa0@@3GA,_miLODnetopa0
 ?miLamppost1@@3GA,_miLamppost1
 ?miLamppost1_1@@3GA,_miLamppost1_1
@@ -385,6 +395,7 @@ __real@3dcccccd,unk_858b1c
 __real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
 __real@3f800000,fOne
+__real@3fd999999999999a,unk_86a950
 __real@3fe921fb60000000,unk_86a6d0
 __real@41200000,unk_85862c
 __real@42480000,unk_858b40
