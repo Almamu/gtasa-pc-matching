@@ -425,9 +425,12 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
 }
 
 #ifdef NONMATCHING
-// WIP: every case's code is the original's but for the frame: ours is 0x164 bytes against 0x168, with vecDiff and
-// ZoneLabel sharing a slot at [esp+0x30], where the original has vecDiff with vStartPos at 0x24, NoNode and the `new`
-// temporaries at 0x30, YesNode at 0x38 and ZoneLabel alone at 0x40; case 2533's x87 scheduling differs with it.
+// Every case's code is the original's but for the frame: ours is 0x164 bytes against the original's 0x168. The
+// original keeps vecDiff (2522) with vStartPos, CustomPlateString and the TextLabels at [esp+0x24], NoNode, NewX,
+// fHeading and the `new` temporaries at 0x30, YesNode and NewY at 0x38 and ZoneLabel alone at 0x40, so the task of
+// 2505 is at 0x48 and GxtString at 0x78. Ours puts NoNode, NewX, fHeading and the temporaries at 0x24 and vecDiff with
+// ZoneLabel at 0x30, which moves everything above it by 4 and changes case 2533's x87 scheduling. The order of
+// 2584's arrays, the `new`s through locals or not, fHeading and ZoneLabel at other scopes didn't change it.
 Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

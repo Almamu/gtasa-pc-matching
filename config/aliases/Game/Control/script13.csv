@@ -6,6 +6,8 @@ name,label
 ?MousePointerStateHelper@@3VCMousePointerStateHelper@@A,MousePointerStateHelper
 ?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?Process_FollowCar_SA@CCam@@QAEXABVCVector@@MMM_N@Z,_ZN4CCam20Process_FollowCar_SAERK7CVectorfffb
+?Process_FollowPed_SA@CCam@@QAEXABVCVector@@MMM_N@Z,_ZN4CCam20Process_FollowPed_SAERK7CVectorfffb
 ?ScriptParams@@3PAHA,ScriptParams
 ?ScriptsForBrains@CTheScripts@@2VCScriptsForBrains@@A,_ZN11CTheScripts16ScriptsForBrainsE
 ?TheCamera@@3VCCamera@@A,TheCamera
@@ -18,6 +20,7 @@ name,label
 ?bScriptCoopGameGoingOn@CGameLogic@@2_NA,_ZN10CGameLogic22bScriptCoopGameGoingOnE
 ?m_HelpMessageToPrint@CHud@@2PADA,_ZN4CHud20m_HelpMessageToPrintE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_bSavePhotoFromScript@CPostEffects@@2_NA,_ZN12CPostEffects22m_bSavePhotoFromScriptE
 ?ms_fFollowNodeThresholdHeightChange@CTaskComplexFollowNodeRoute@@2MB,unk_86fca8
 ?ms_fRailTrackResistance@CVehicle@@2MA,unk_8d34ac
 ?ms_fRailTrackResistanceDefault@CVehicle@@2MA,unk_8d34b0
@@ -37,8 +40,14 @@ __local_src_Game_Control_script13__HEADER_CONST_50,unk_859ef0
 __local_src_Game_Control_script13__MAX_HORIZ_MOUSE_ACCEL,unk_859ee8
 __local_src_Game_Control_script13__MIN_HORIZONTAL_ACCEL,unk_a95194
 __real@0000000000000000,unk_859ef8
+__real@3acccccd,unk_859520
+__real@3b808081,unk_859a3c
+__real@3c75c28f,unk_859f00
+__real@3c8efa35,unk_8595ec
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
+__real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
+__real@c2c80000,unk_859014
