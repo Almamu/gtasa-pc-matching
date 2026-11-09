@@ -5,10 +5,10 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern unk_c8a8ba:byte
 extern unk_c8a8be:byte
-public CWeaponInfo__weaponAimRelated
+public _ZN11CWeaponInfo20GetReloadSampleTimeBEb
 public loc_73a2ca
 .text segment byte public use32 'CODE'
-CWeaponInfo__weaponAimRelated:
+_ZN11CWeaponInfo20GetReloadSampleTimeBEb:
 mov al, byte ptr [esp + 4]
 test al, al
 movsx eax, word ptr [ecx + 06Ch]

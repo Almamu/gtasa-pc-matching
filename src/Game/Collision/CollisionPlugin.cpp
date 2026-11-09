@@ -5,6 +5,8 @@
 #include "../Core/FileLoader.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../RwStuff/MemoryMgr.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (849390-849430, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // defined in osw.cpp
 extern int32 PC_Scratch[16384];

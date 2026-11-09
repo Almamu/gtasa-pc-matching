@@ -56,7 +56,8 @@ public:
     };
     static bool GenericSave(int SlotNum);
     static bool GenericLoad(bool &bWrongVersion);
-    static bool CheckSlotDataValid(int SlotNumber, bool DeleteRwObjects);
+    // PC's takes only the slot (CMenuManager::ProcessFileActions pushes one argument)
+    static bool CheckSlotDataValid(int SlotNumber);
     static void DoGameSpecificStuffAfterSucessLoad();
     static uint32 GetCurrentVersionNumber();
     // PC's callers call it directly (Android's wraps _SaveDataToWorkBuffer in a template that copies the data); the

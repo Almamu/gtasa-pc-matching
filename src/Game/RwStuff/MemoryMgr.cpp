@@ -3,6 +3,8 @@
 #include "../Maths/Maths.h"
 #include <stdlib.h>
 #include <string.h>
+// the original's file works out Camera.h's constants at startup (855650, #383)
+#include "../Core/Camera.h"
 
 // defined elsewhere in the game (no header of theirs is known)
 extern uint8 PC_Scratch[];

@@ -5,6 +5,9 @@
 #include "../Peds/PedAttractor.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8544f0-854590, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 RwInt32 g2dEffectPluginOffset;
 

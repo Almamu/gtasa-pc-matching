@@ -78,9 +78,18 @@ name,label
 ?ms_vecCameraPosition@CRenderer@@2VCVector@@A,_ZN9CRenderer20ms_vecCameraPositionE
 _RwMatrixRotate,_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType
 _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
-__local_src_Game_Core_Renderer_?$S3@?1??ScanWorld@CRenderer@@KAXXZ@4IA,unk_b76894
+__local_src_Game_Core_Renderer_?$S15@?1??ScanWorld@CRenderer@@KAXXZ@4IA,unk_b76894
 __local_src_Game_Core_Renderer_?oldCameraPosn@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,unk_b76888
 __local_src_Game_Core_Renderer_?oldCameraView@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,unk_b7687c
+__local_src_Game_Core_Renderer__GAME_ACCELERATION_CONST,unk_b76864
+__local_src_Game_Core_Renderer__GAME_VELOCITY_CONST,unk_b7686c
+__local_src_Game_Core_Renderer__G_fGravity,unk_b76868
+__local_src_Game_Core_Renderer__HEADER_CONST_100_3_6,unk_b76860
+__local_src_Game_Core_Renderer__HEADER_CONST_1_50,unk_b7685c
+__local_src_Game_Core_Renderer__HEADER_CONST_3_6,unk_863e00
+__local_src_Game_Core_Renderer__HEADER_CONST_50,unk_863e04
+__local_src_Game_Core_Renderer__MAX_HORIZ_MOUSE_ACCEL,unk_863dfc
+__local_src_Game_Core_Renderer__MIN_HORIZONTAL_ACCEL,unk_b76858
 __local_src_Game_Core_Renderer__gStreamingFlags,unk_b745c4
 __local_src_Game_Core_Renderer__gbCameraStill,unk_b745c8
 __local_src_Game_Core_Renderer__gfLodZShift,unk_8cd814
@@ -91,7 +100,9 @@ __local_src_Game_Core_Renderer__gfMinLighting,unk_863e08
 __local_src_Game_Core_Renderer__gpEntityList,unk_b76854
 __real@00000000,fZero
 __real@3ca3d70a,unk_858b38
+__real@3d800000,unk_858620
 __real@3d888889,unk_863e0c
+__real@3e8e38eb,unk_858630
 __real@3eb851ec,unk_863e10
 __real@3f000000,unk_858b8c
 __real@3f800000,fOne
@@ -101,6 +112,7 @@ __real@41c80000,unk_858fe8
 __real@42480000,unk_858b40
 __real@42652ee0,_radToDeg
 __real@42700000,unk_858b34
+__real@42c80000,unk_858628
 __real@43160000,fTrainPlaneLODDistance
 __real@43340000,unk_85a994
 __real@43960000,unk_858fd8

@@ -23,7 +23,7 @@ extern _ZNK16CPedIntelligence15GetTaskFightingEv:near
 extern __ftol2:near
 extern fOne:byte
 extern fZero:byte
-extern requirePistolWhip???:near
+extern _ZN16CTaskSimpleFight12ControlFightEP7CEntitya:near
 extern unk_858b38:byte
 extern unk_858b88:byte
 extern unk_858b8c:byte
@@ -431,7 +431,7 @@ mov ecx, dword ptr [esp + 014h]
 mov edi, 012h
 push edi
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 pop edi
 pop esi
 pop ebp
@@ -553,7 +553,7 @@ mov ecx, dword ptr [esp + 014h]
 mov edi, 011h
 push edi
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 pop edi
 pop esi
 pop ebp
@@ -570,7 +570,7 @@ mov ecx, dword ptr [esp + 014h]
 mov edi, 010h
 push edi
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 pop edi
 pop esi
 pop ebp
@@ -582,7 +582,7 @@ mov ecx, dword ptr [esp + 014h]
 mov edi, 0Fh
 push edi
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 pop edi
 pop esi
 pop ebp
@@ -595,7 +595,7 @@ jbe short loc_687b68
 mov ecx, dword ptr [esp + 014h]
 push edi
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 pop edi
 pop esi
 pop ebp
@@ -627,7 +627,7 @@ test ah, 5
 jp short loc_687bb9
 push 3
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 pop edi
 pop esi
 pop ebp
@@ -637,7 +637,7 @@ ret 4
 loc_687bb9:
 push 5
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 pop edi
 pop esi
 pop ebp
@@ -661,7 +661,7 @@ test ah, 041h
 jne short loc_687c05
 push 6
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 pop edi
 pop esi
 pop ebp
@@ -671,7 +671,7 @@ ret 4
 loc_687c05:
 push 4
 push 0
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 loc_687c0e:
 pop edi
 pop esi

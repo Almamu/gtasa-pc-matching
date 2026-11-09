@@ -4,12 +4,12 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskComplexEvasiveDiveAndGetUp@@QAE@PAVCEntity@@HPAURwV3D@@_N@Z:near
-extern ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z:near
+extern _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi:near
 extern ??0CTaskSimpleTogglePedThreatScanner@@QAE@_N_N_N@Z:near
 extern ??_7CTaskSimpleTogglePedThreatScanner@@6B@:byte
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
-extern ?processPed@CTaskSimpleTogglePedThreatScanner@@UAE_NPAVCPed@@@Z:near
+extern _ZN33CTaskSimpleTogglePedThreatScanner10ProcessPedEP4CPed:near
 extern _ZN7CEntity11GetRwMatrixEv:near
 extern CPhysical__AttachEntityToEntity:near
 extern CPickup__GetPickupCoords:near
@@ -59,7 +59,7 @@ extern _ZN17CVehicleModelInfo21SetCustomCarPlateTextEPc:near
 extern _ZN20CTaskComplexSequence7AddTaskEP5CTask:near
 extern _ZN22CPedScriptedTaskRecord9GetStatusEPK4CPedi:near
 extern _ZN24CTaskComplexShuffleSeatsC2EP8CVehicle:near
-extern _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector:near
+extern _ZN23CTaskSimpleThrowControlC2EP7CEntityPK7CVector:near
 extern _ZN29CDecisionMakerTypesFileLoader19UnloadDecisionMakerEi:near
 extern _ZN4Fx_c16CreateMatFromVecEP11RwMatrixTagP7CVectorS3_:near
 extern _ZN5CTasknwEj:near
@@ -75,8 +75,8 @@ extern _ZN8CPickups20GetActualPickupIndexEi:near
 extern _ZN8CPickups8aPickUpsE:byte
 extern _ZN9CPhysical20AttachEntityToEntityEP7CEntityP7CVectorP6RtQuat:near
 extern __ftol2:near
-extern _createScriptParticle:near
-extern _currentTaskSequence:byte
+extern _ZN11CTheScripts21AddScriptEffectSystemEP10FxSystem_c:near
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_493fe0:near
 extern aCommand_task_1:byte
 extern aCommand_task_c:byte
@@ -346,7 +346,7 @@ test eax, eax
 jl near ptr @@opcode_nop_16
 cmp eax, 040h
 jge near ptr @@opcode_nop_16
-mov edx, dword ptr ds:[_currentTaskSequence]
+mov edx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 mov eax, dword ptr ds:[unk_a43c7c]
 shl edx, 6
 mov dword ptr [edx + unk_c17920], eax
@@ -420,7 +420,7 @@ jmp short loc_4941ce
 loc_4941cc:
 xor eax, eax
 loc_4941ce:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE
@@ -500,7 +500,7 @@ call near ptr _ZN11FxManager_c14CreateFxSystemEPcP5RwV3dP11RwMatrixTagh
 test eax, eax
 je short loc_494309
 push eax
-call near ptr _createScriptParticle
+call near ptr _ZN11CTheScripts21AddScriptEffectSystemEP10FxSystem_c
 mov dword ptr ds:[ScriptParams], eax
 mov cl, byte ptr [esi + 0C6h]
 add esp, 4
@@ -965,7 +965,7 @@ lea edx, [esp + 020h]
 push edx
 push 0
 mov ecx, eax
-call near ptr ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+call near ptr _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 jmp short loc_4948d3
 loc_4948d1:
 xor eax, eax
@@ -1017,7 +1017,7 @@ lea ecx, [esp + 024h]
 push ecx
 push 0
 mov ecx, eax
-call near ptr _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector
+call near ptr _ZN23CTaskSimpleThrowControlC2EP7CEntityPK7CVector
 jmp short loc_494984
 loc_494982:
 xor eax, eax
@@ -1042,7 +1042,7 @@ lea ecx, [esp + 034h]
 push ecx
 push 0
 mov ecx, eax
-call near ptr ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+call near ptr _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 push ebp
 push eax
 push edi
@@ -1349,7 +1349,7 @@ loc_494d85:
 test eax, eax
 je near ptr loc_494a54
 push eax
-call near ptr _createScriptParticle
+call near ptr _ZN11CTheScripts21AddScriptEffectSystemEP10FxSystem_c
 mov dword ptr ds:[ScriptParams], eax
 mov cl, byte ptr [esi + 0C6h]
 add esp, 4
@@ -2110,7 +2110,7 @@ call near ptr ??0CTaskSimpleTogglePedThreatScanner@@QAE@_N_N_N@Z
 push esi
 lea ecx, [esp + 070h]
 mov dword ptr [esp + 0F8h], 9
-call near ptr ?processPed@CTaskSimpleTogglePedThreatScanner@@UAE_NPAVCPed@@@Z
+call near ptr _ZN33CTaskSimpleTogglePedThreatScanner10ProcessPedEP4CPed
 lea ecx, [esp + 06Ch]
 mov dword ptr [esp + 0F4h], edi
 mov dword ptr [esp + 06Ch], offset ??_7CTaskSimpleTogglePedThreatScanner@@6B@
@@ -2143,7 +2143,7 @@ jmp short loc_49585f
 loc_49585d:
 xor eax, eax
 loc_49585f:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE

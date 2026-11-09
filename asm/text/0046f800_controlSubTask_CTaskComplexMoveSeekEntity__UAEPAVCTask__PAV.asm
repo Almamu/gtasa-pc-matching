@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
-extern CPed__RemoveFromTurretMode:near
+extern _ZN4CPed20DettachPedFromEntityEv:near
 extern CTaskSimpleTired__ctor:near
 extern CTask_8700A8__constructor:near
 extern CVector__OperatorMinus:near
@@ -142,7 +142,7 @@ je short loc_46f926
 test ebx, ebx
 jne short loc_46f922
 mov ecx, edi
-call near ptr CPed__RemoveFromTurretMode
+call near ptr _ZN4CPed20DettachPedFromEntityEv
 loc_46f8d6:
 mov ecx, dword ptr [esi + 8]
 mov edx, dword ptr [ecx]

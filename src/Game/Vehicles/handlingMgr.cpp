@@ -1,15 +1,10 @@
 #include "handlingMgr.h"
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup after handlingMgr.h's constants (8543b0)
+#include "../Core/Camera.h"
 #include "../Maths/Maths.h"
 
 #include <string.h>
 
-// handlingMgr.h's constants, which Android has as literals. Here the first two are the file's own copies, worked out at
-// startup by its static initializers (sub_854350 and sub_854390, in Game/Static initializers) as 1.0f / (50.0f * 50.0f)
-// and 0.277778f / 50.0f, from a read-only 50.0f of the file's own (unk_872344)
-// FAKEMATCH (#608): they're defined with no initializer and not const, as build.py can't place the .text$yc and .CRT$XCU
-// sections that initializing them compiles to. Declaring them extern instead gets plain divisions in ConvertDataToWorldUnits
-static float GAME_ACCELERATION_CONST;
-static float GAME_VELOCITY_CONST;
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 #ifdef NONMATCHING
@@ -155,8 +150,7 @@ void cHandlingDataMgr::ConvertBikeDataToGameUnits(tBikeHandlingData *pBikeHand)
     pBikeHand->fStoppieBalancePoint = CMaths::Sin(pBikeHand->fStoppieBalancePoint * (PI / 180.0f));
 }
 
-#ifdef NONMATCHING
-// Only the lea's registers are the other way round: the original has [ecx + eax + 7b24h], with this as the base, where
+// Equivalent: only the lea's registers are the other way round: the original has [ecx + eax + 7b24h], with this as the base, where
 // this has [eax + ecx + 7b24h], as GetBoatPointer has in the original (1 byte). Indexing, pointer arithmetic in either
 // order, casts, a local index, a ternary and 1 to 7 dead locals all give the same lea
 tFlyingHandlingData *cHandlingDataMgr::GetFlyingPointer(uint8 plane)
@@ -166,7 +160,6 @@ tFlyingHandlingData *cHandlingDataMgr::GetFlyingPointer(uint8 plane)
 
     return &m_aFlyingHandlingData[0];
 }
-#endif
 
 tBoatHandlingData *cHandlingDataMgr::GetBoatPointer(uint8 boat)
 {
@@ -180,3 +173,5 @@ cHandlingDataMgr::cHandlingDataMgr()
 {
     memset(this, 0, sizeof(cHandlingDataMgr));
 }
+
+cHandlingDataMgr mod_HandlingManager;

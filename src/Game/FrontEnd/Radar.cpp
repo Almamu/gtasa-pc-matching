@@ -4,6 +4,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Game.h"
+#include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -12,14 +13,24 @@
 #include "../Control/gamelogic.h"
 #include "../Control/gangwars.h"
 #include "../Control/script.h"
+#include "../Control/pickups.h"
+#include "../Core/Pools.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
+#include "../Peds/copped.h"
+#include "../Renderer/specialfx.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
+#include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
+#include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 #include <rwcore.h>
 #include <stdio.h>
@@ -334,7 +345,7 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 54:
         case 55:
         case 63:
-            if (FrontEndMenuManager.m_field45 && force < 0)
+            if (FrontEndMenuManager.m_field45[0] && force < 0)
                 return true;
             if (force == 1)
                 return true;
@@ -365,13 +376,13 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 60:
         case 61:
         case 62:
-            if (FrontEndMenuManager.m_field46 && force < 0)
+            if (FrontEndMenuManager.m_field45[1] && force < 0)
                 return true;
             if (force == 3)
                 return true;
             break;
         default:
-            if (FrontEndMenuManager.m_field48 && force < 0)
+            if (FrontEndMenuManager.m_field45[3] && force < 0)
                 return true;
             if (force == 2)
                 return true;
@@ -1137,7 +1148,7 @@ void CRadar::ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale)
                                    nColour);
 }
 
-void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos, float opacity)
+void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
 {
     int32 tex;
     RwTexDictionary *pTxd;
@@ -1218,6 +1229,125 @@ void CRadar::DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
 #endif
+
+// COLMISSIONMARKER (Android: 255, 0, 0) is written out for the contact marker: it has no PC definition yet
+void CRadar::Draw3dMarkers()
+{
+    CEntity *pEntity;
+    int32 ActualPickupIndex;
+
+    for (int32 nTrace = 0; nTrace < NUM_RADAR_TRACES; nTrace++)
+    {
+        if (ms_RadarTrace[nTrace].bTrackingBlip)
+        {
+            UInt32 BlipColour = GetRadarTraceColour(ms_RadarTrace[nTrace].nColour, ms_RadarTrace[nTrace].bBright,
+                                                    ms_RadarTrace[nTrace].bFriendly);
+            switch (ms_RadarTrace[nTrace].BlipType)
+            {
+            case BLIPTYPE_CONTACT:
+                if (!CTheScripts::IsPlayerOnAMission())
+                {
+                    if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                        ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                    {
+                        if (FindPlayerPed(-1) &&
+                            ((ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP) ||
+                             (!ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed(-1)->GetAreaCode() == AREA_MAIN_MAP)))
+                        {
+                            C3dMarkers::PlaceMarkerSet(
+                                nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16),
+                                MARKER3D_CYLINDER2, ms_RadarTrace[nTrace].position, 2.0f, 255, 0, 0, 228, 2048, 0.2f, 0);
+                        }
+                    }
+                }
+                break;
+            // unconfirmed which: three or four empty cases here are needed for the original's block order (literal
+            // pool), and the line table leaves about eight lines between the contact and car cases
+            case BLIPTYPE_UNUSED:
+            case BLIPTYPE_COORDS:
+            case BLIPTYPE_SEARCHLIGHT:
+            case BLIPTYPE_AIRSTRIP:
+                break;
+            case BLIPTYPE_CAR:
+            {
+                CVehicle *pVehicle = CPools::GetVehiclePool().GetAt(ms_RadarTrace[nTrace].PoolIndex);
+                if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                    ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                {
+                    float fArrowSize = 2.0f;
+                    float fVehicleTop = pVehicle->GetColModel().GetBoundBoxMax().z;
+                    CVector vecPos = pVehicle->GetPosition();
+                    // the original multiplies in each arm and adds the result straight in, where Android scales
+                    // fVehicleTop first
+                    vecPos.z += (pVehicle->GetModelIndex() == 553 ? fVehicleTop * 0.6f : fVehicleTop * 1.2f) + fArrowSize;
+                    C3dMarkers::PlaceMarkerCone(nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16), vecPos,
+                                                fArrowSize, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, 255,
+                                                1024, 0.2f, 5, true);
+                }
+                break;
+            }
+            case BLIPTYPE_CHAR:
+            {
+                CPed *pPed = CPools::GetPedPool().GetAt(ms_RadarTrace[nTrace].PoolIndex);
+                if (pPed)
+                {
+                    if (pPed->m_nPedFlags.bInVehicle)
+                        pEntity = pPed->m_pMyVehicle;
+                    else
+                        pEntity = pPed;
+                }
+                else
+                    pEntity = NULL;
+                if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                    ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                {
+                    float fArrowSize = 1.2f;
+                    CVector vecPos = pEntity->GetPosition();
+                    vecPos.z += 2.7f;
+                    C3dMarkers::PlaceMarkerCone(nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16), vecPos,
+                                                fArrowSize, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, 255,
+                                                1024, 0.2f, 5, true);
+                }
+                break;
+            }
+            case BLIPTYPE_OBJECT:
+            case BLIPTYPE_PICKUP:
+                if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                    ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                {
+                    float fArrowSize = 0.8f;
+                    float fVehicleTop;
+                    CVector vecPos(0.0f, 0.0f, 0.0f);
+
+                    if (ms_RadarTrace[nTrace].BlipType == BLIPTYPE_OBJECT)
+                    {
+                        pEntity = CPools::GetObjectPool().GetAt(ms_RadarTrace[nTrace].PoolIndex);
+                        fVehicleTop = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBoxMax().z;
+                        vecPos = pEntity->GetPosition();
+                    }
+                    else
+                    {
+                        fVehicleTop = 2.0f;  // Android sets it with the declaration, but the original stores it here
+                        ActualPickupIndex = CPickups::GetActualPickupIndex(ms_RadarTrace[nTrace].PoolIndex);
+                        if (ActualPickupIndex >= 0)
+                            vecPos = CPickups::aPickUps[ActualPickupIndex].GetCoors();
+                    }
+
+                    // the original has the whole sum in each arm, its constants folded to 1.8 and 1.6; Android adds 1.0 or 0.8
+                    // to fVehicleTop first
+                    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed(-1)->GetAreaCode() == AREA_MAIN_MAP)
+                        vecPos.z += fVehicleTop + 1.0f + fArrowSize;
+                    else
+                        vecPos.z += fVehicleTop + 0.8f + fArrowSize;
+                    C3dMarkers::PlaceMarkerCone(nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16), vecPos,
+                                                fArrowSize, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, 255,
+                                                1024, 0.2f, 5, true);
+                }
+                break;
+            }
+        }
+    }
+}
 
 void CRadar::SetupAirstripBlips()
 {
@@ -1406,7 +1536,7 @@ void CRadar::DrawRadarGangOverlay(bool bFullMap)
     if (!CGangWars::bGangWarsActive)
         return;
 
-    if (!FrontEndMenuManager.m_field49)
+    if (!FrontEndMenuManager.m_field45[4])
         return;
 
     for (Int32 C = 0; C < CTheZones::TotalNumberOfNavigationZones; C++)
@@ -1639,13 +1769,749 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
             else
                 newBlipHeight = 2;
 
-            if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field47)
+            if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field45[2])
             {
                 ShowRadarTraceWithHeight(screenPt.x, screenPt.y, p_RadarTrace->nBlipScale, BlipColour >> 24,
                                          BlipColour >> 16, BlipColour >> 8, BlipAlpha, newBlipHeight);
 
                 AddBlipToLegendList(true, BlipIndex);
             }
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// 81 bytes off, in two places. The map's runway copies its direction into dir with `fld`/`fstp`, where this copies it
+// through edx, and every register cl picks after that moves along by one (the same code, the other registers); `-=`, `= dir
+// -`, `+= -90.0f`, an assignment after the declaration, an empty `if` with the `-=` in its `else` and a local for the location
+// give the same, and Android's select or a select inside the subtraction cost 400 bytes. And the runway lights convert
+// offset_pos before multiplying the angle by PI / 180, and push the two arguments before `fld st(1)`, where this has them the
+// other way round: the same with the constant in brackets, the offset first, a cast, `x = x +` or locals for the angle.
+// PC's: the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled where Android's
+// come from the radar widget, and the airstrip transforms its point once more before moving it along the runway
+void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
+{
+    CPed *pPed;
+    CEntity *pEntity = NULL;
+    CVector2D radarPt;
+    CVector2D screenPt;
+    float AlphaMult;
+    int32 ActualSearchlightIndex;
+    script_searchlight_struct *pSearchLight = NULL;
+    bool8 bAirStrip = false;
+    int32 ActualPickupIndex;
+    CPickup *pPickup = NULL;
+    CVector WorldPosition;
+
+    switch (ms_RadarTrace[BlipIndex].BlipType)
+    {
+    case BLIPTYPE_CAR:
+        pEntity = CPools::GetVehiclePool().GetAt(ms_RadarTrace[BlipIndex].PoolIndex);
+        break;
+    case BLIPTYPE_CHAR:
+        pPed = CPools::GetPedPool().GetAt(ms_RadarTrace[BlipIndex].PoolIndex);
+        if (pPed)
+        {
+            if (pPed->m_nPedFlags.bInVehicle)
+            {
+                pEntity = pPed->m_pMyVehicle;
+            }
+            else
+            {
+                pEntity = pPed;
+            }
+        }
+        break;
+    case BLIPTYPE_OBJECT:
+        pEntity = CPools::GetObjectPool().GetAt(ms_RadarTrace[BlipIndex].PoolIndex);
+        break;
+    case BLIPTYPE_SEARCHLIGHT:
+        ActualSearchlightIndex =
+            CTheScripts::GetActualScriptThingIndex(ms_RadarTrace[BlipIndex].PoolIndex, SCRIPT_THING_SEARCHLIGHT);
+        if (ActualSearchlightIndex >= 0)
+            pSearchLight = &CTheScripts::ScriptSearchLightArray[ActualSearchlightIndex];
+        break;
+    case BLIPTYPE_PICKUP:
+        ActualPickupIndex = CPickups::GetActualPickupIndex(ms_RadarTrace[BlipIndex].PoolIndex);
+        if (ActualPickupIndex >= 0)
+            pPickup = &CPickups::aPickUps[ActualPickupIndex];
+        break;
+    case BLIPTYPE_AIRSTRIP:
+        bAirStrip = true;
+        break;
+    }
+
+    static bool8 dont_display = false;
+    float Distance;
+    if (bAirStrip)
+        Distance =
+            CMaths::Sqrt((airstrip_table[airstrip_location].pos_x - FindPlayerVehicle(-1, false)->GetPosition().x) *
+                             (airstrip_table[airstrip_location].pos_x - FindPlayerVehicle(-1, false)->GetPosition().x) +
+                         (airstrip_table[airstrip_location].pos_y - FindPlayerVehicle(-1, false)->GetPosition().y) *
+                             (airstrip_table[airstrip_location].pos_y - FindPlayerVehicle(-1, false)->GetPosition().y));
+
+    if (pEntity || pSearchLight || pPickup || bAirStrip)
+    {
+        if (pEntity)
+        {
+            WorldPosition = pEntity->GetPosition();
+            if (pEntity->GetIsTypePed())
+            {
+                CEntryExit *pEE = ((CPed *)pEntity)->m_pLastEntryExit;
+                if (pEE)
+                    pEE->GetPositionRelativeToOutsideWorld(WorldPosition);
+            }
+        }
+        else if (pSearchLight)
+        {
+            WorldPosition = pSearchLight->SearchLightPointAt;
+        }
+        else if (bAirStrip)
+        {
+            if (Distance < 500.0f)
+            {
+                static int16 offset_pos = -airstrip_table[airstrip_location].length;
+                static int16 old_offset_pos = -airstrip_table[airstrip_location].length;
+                WorldPosition = ms_RadarTrace[BlipIndex].position;
+                TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
+
+                static uint32 RunwayLightCounter = 0;
+
+                WorldPosition.x += CMaths::Cos(airstrip_table[airstrip_location].direction * PI / 180.0f) * offset_pos;
+                WorldPosition.y -= CMaths::Sin(airstrip_table[airstrip_location].direction * PI / 180.0f) * offset_pos;
+                TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
+
+                if (radarPt.Magnitude() >= 0.9f || GETTIMEINMILLISECONDS() - RunwayLightCounter > 3)
+                {
+                    offset_pos += 100;
+                    if (offset_pos > airstrip_table[airstrip_location].length)
+                        offset_pos = -airstrip_table[airstrip_location].length;
+
+                    if (old_offset_pos == offset_pos)
+                        dont_display = false;
+
+                    if (radarPt.Magnitude() < 0.9f)
+                    {
+                        old_offset_pos = offset_pos;
+                        dont_display = true;
+                    }
+
+                    RunwayLightCounter = GETTIMEINMILLISECONDS();
+                }
+
+                LimitRadarPoint(radarPt);
+            }
+            else
+                dont_display = false;
+        }
+        else
+        {
+            WorldPosition = pPickup->GetCoors();
+        }
+
+        UInt32 nEntColour = GetRadarTraceColour(ms_RadarTrace[BlipIndex].nColour, ms_RadarTrace[BlipIndex].bBright,
+                                                ms_RadarTrace[BlipIndex].bFriendly);
+
+        if (ms_RadarTrace[BlipIndex].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+            ms_RadarTrace[BlipIndex].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+        {
+            if (CTheScripts::DbgFlag)
+            {
+                ShowRadarMarker(WorldPosition, nEntColour, ms_RadarTrace[BlipIndex].fBlipMarkerScale);
+                ms_RadarTrace[BlipIndex].fBlipMarkerScale -= 0.1f;
+                if (ms_RadarTrace[BlipIndex].fBlipMarkerScale < 1.0f)
+                    ms_RadarTrace[BlipIndex].fBlipMarkerScale = 5.0f;
+            }
+        }
+
+        if (ms_RadarTrace[BlipIndex].pEntryExit)
+            ms_RadarTrace[BlipIndex].pEntryExit->GetPositionRelativeToOutsideWorld(WorldPosition);
+
+        if (ms_RadarTrace[BlipIndex].nBlipDisplayFlag != BLIPDISPLAY_BOTH &&
+            ms_RadarTrace[BlipIndex].nBlipDisplayFlag != BLIPDISPLAY_BLIPONLY)
+            return;
+
+        TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
+        AlphaMult = LimitRadarPoint(radarPt);
+        TransformRadarPointToScreenSpace(screenPt, radarPt);
+
+        if (ms_RadarTrace[BlipIndex].bShortRange && AlphaMult > 1.0f && !FrontEndMenuManager.DisplayingMap)
+            return;
+
+        if (CTheScripts::RadarZoomValue && !FindPlayerVehicle(-1, false) &&
+            ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_OBJECT &&
+            ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_PICKUP)
+        {
+            if (bDrawSpriteBlip)
+                return;
+
+            if (ms_RadarTrace[BlipIndex].bBlipRemain || radarPt.Magnitude() <= 1.0f)
+            {
+                float entity_dir = 0.0f;
+                if (pEntity)
+                    entity_dir = pEntity->GetHeading();
+
+                if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field45[2])
+                {
+                    CVector vbh = WorldPosition;
+                    float bh = vbh.z;
+                    CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
+                    float ph = vec2Pheight.z;
+
+                    if (ph < bh - 2.0f)
+                    {
+                        if (CTheScripts::RadarShowBlipOnAllLevels)
+                            ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
+                                                     nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, 0);
+                    }
+                    else if (ph > bh + 4.0f)
+                    {
+                        if (CTheScripts::RadarShowBlipOnAllLevels)
+                            ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
+                                                     nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, 1);
+                    }
+                    else if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
+                    {
+                        DrawRotatingRadarSprite(&RadarBlipSprites[2], screenPt.x, screenPt.y, entity_dir + PI, HUD_X(8.0f),
+                                                HUD_Y(8.0f), CRGBA(nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, 255));
+                    }
+                    else
+                    {
+                        DrawRotatingRadarSprite(&RadarBlipSprites[2], screenPt.x, screenPt.y,
+                                                entity_dir - (gTransformHeading + PI), HUD_X(8.0f), HUD_Y(8.0f),
+                                                CRGBA(nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, 255));
+                    }
+                }
+            }
+            return;
+        }
+
+        if (!bDrawSpriteBlip)
+        {
+            if (!ms_RadarTrace[BlipIndex].nBlipSprite)
+            {
+                if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field45[2])
+                {
+                    if (pSearchLight)
+                    {
+                        if (radarPt.Magnitude() <= 0.9f && !FrontEndMenuManager.DisplayingMap)
+                        {
+                            float new_rad = HUD_X(94.0f) / m_radarRange * pSearchLight->Radius * 0.6f;
+                            CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad,
+                                                            CRGBA(0, 0, 0, 150), 15);
+                            CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y),
+                                                            new_rad - RsGlobal.screenWidth / 640.0f,
+                                                            CRGBA(220, 220, 220, 200), 15);
+                        }
+                    }
+                    else if (bAirStrip)
+                    {
+                        if (!FrontEndMenuManager.DisplayingMap && radarPt.Magnitude() < 0.9f && Distance < 500.0f)
+                            DrawRotatingRadarSprite(&RadarBlipSprites[56], screenPt.x, screenPt.y, 0.0f, HUD_X(8.0f),
+                                                    HUD_Y(8.0f), CRGBA(255, 255, 255, 255));
+
+                        WorldPosition = ms_RadarTrace[BlipIndex].position;
+                        TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
+                        LimitRadarPoint(radarPt);
+                        TransformRadarPointToScreenSpace(screenPt, radarPt);
+
+                        if (FrontEndMenuManager.DisplayingMap)
+                        {
+                            // San Fierro's runway isn't turned (Android has it as a select)
+                            float dir = airstrip_table[airstrip_location].direction;
+                            if (airstrip_location != 1)
+                                dir -= 90.0f;
+                            DrawRotatingRadarSprite(&RadarBlipSprites[57], screenPt.x, screenPt.y, dir * PI / 180.0f,
+                                                    HUD_X(16.0f), HUD_Y(16.0f), CRGBA(255, 255, 255, 255));
+                            AddBlipToLegendList(false, 57);
+                        }
+                        else if (!dont_display)
+                        {
+                            DrawRotatingRadarSprite(&RadarBlipSprites[57], screenPt.x, screenPt.y,
+                                                    -gTransformHeading -
+                                                        (airstrip_table[airstrip_location].direction - 90.0f) * PI /
+                                                            180.0f,
+                                                    HUD_X(16.0f), HUD_Y(16.0f), CRGBA(255, 255, 255, 255));
+                        }
+                    }
+                    else
+                    {
+                        uint8 newBlipHeight;
+                        CVector vbh = WorldPosition;
+                        float bh = vbh.z;
+                        CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
+                        float ph = vec2Pheight.z;
+
+                        if (ph < bh - 2.0f)
+                            newBlipHeight = 0;
+                        else if (ph > bh + 4.0f)
+                            newBlipHeight = 1;
+                        else
+                            newBlipHeight = 2;
+
+                        ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
+                                                 nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour,
+                                                 newBlipHeight);
+                    }
+
+                    if (FrontEndMenuManager.DisplayingMap && !pSearchLight && !bAirStrip)
+                        AddBlipToLegendList(true, BlipIndex);
+                }
+            }
+        }
+        else if (ms_RadarTrace[BlipIndex].nBlipSprite)
+        {
+            if (HasThisBlipBeenRevealed(BlipIndex))
+                DrawRadarSprite(ms_RadarTrace[BlipIndex].nBlipSprite, screenPt.x, screenPt.y, 255);
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// 24 bytes off, in the two copies of LimitRadarPoint inlined for the "you are here" sprite and the players' arrows: the
+// original squares x before y for the magnitude, and keeps the reciprocal on the x87 stack after scaling y (`fld y; fmul
+// st(1)`, popped where the branches meet), where this squares y first and scales y with `fmul` from memory. Writing
+// LimitRadarPoint as Android does (`radarPt /= dist`), with the squares the other way round or with `1.0f / dist` first
+// gives the same code. The rest matches, with DisplayThisBlip's draft above compiled so that cl can inline it for the
+// waypoint, as the original does (the first loop calls it).
+// PC's own: the map's cursor lines, drawn while the mouse is off the map or not shown, and the blips' layers passed to
+// DisplayThisBlip, which is Android's simpler version without them. The rest follows Android without the widget's alpha.
+void CRadar::DrawBlips()
+{
+    CVector2D radarPt;
+    CVector2D screenPt;
+    float PlayerHeading;
+    int32 nTrace;
+
+    Int32 top = HUD_Y(60.0f);
+    Int32 bottom = RsGlobal.screenHeight - HUD_Y(60.0f);
+    Int32 left = HUD_X(60.0f);
+    Int32 right = RsGlobal.screenWidth - HUD_X(60.0f);
+
+    SetupAirstripBlips();
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+
+    radarPt.x = 0.0f;
+    radarPt.y = 0.0f;
+    TransformRadarPointToScreenSpace(screenPt, radarPt);
+
+    if (!FrontEndMenuManager.DisplayingMap)
+    {
+        TransformRealWorldPointToRadarSpace(radarPt, vec2DRadarOrigin + CVector2D(0.0f, m_radarRange * 1.4142135f));
+        LimitRadarPoint(radarPt);
+        TransformRadarPointToScreenSpace(screenPt, radarPt);
+        DrawRadarSprite(4, screenPt.x, screenPt.y, 255);
+    }
+    else if (FrontEndMenuManager.m_field78)
+    {
+        if ((!CPad::GetPad(0)->GetLeftMouseButtonOn() && FrontEndMenuManager.MousePosY > top &&
+             FrontEndMenuManager.MousePosY < bottom && FrontEndMenuManager.MousePosX > left &&
+             FrontEndMenuManager.MousePosX < right) ||
+            !FrontEndMenuManager.DisplayTheMouse)
+        {
+            TransformRealWorldPointToRadarSpace(
+                radarPt, CVector2D(CVector(FrontEndMenuManager.m_field70, FrontEndMenuManager.m_field74, 0.0f)));
+            LimitRadarPoint(radarPt);
+            TransformRadarPointToScreenSpace(screenPt, radarPt);
+            LimitToMap(&screenPt.x, &screenPt.y);
+            CSprite2d::DrawRect(
+                CRect(HUD_X(screenPt.x) - 1.0f, 0.0f, HUD_X(screenPt.x) + 1.0f, RsGlobal.screenHeight),
+                HudColour.GetRGBA(6));
+            CSprite2d::DrawRect(
+                CRect(0.0f, HUD_Y(screenPt.y) - 1.0f, RsGlobal.screenWidth, HUD_Y(screenPt.y) + 1.0f),
+                HudColour.GetRGBA(6));
+        }
+    }
+
+    bool8 Order = true;
+    do
+    {
+        for (uint8 c = 1; c <= 3; c++)
+        {
+            for (nTrace = 0; nTrace < NUM_RADAR_TRACES; nTrace++)
+            {
+                if (ms_RadarTrace[nTrace].bTrackingBlip)
+                {
+                    switch (ms_RadarTrace[nTrace].BlipType)
+                    {
+                    case BLIPTYPE_COORDS:
+                    case BLIPTYPE_CONTACT:
+                        if (ms_RadarTrace[nTrace].nBlipSprite != 41)  // the waypoint, drawn last
+                        {
+                            if (DisplayThisBlip(ms_RadarTrace[nTrace].nBlipSprite, c))
+                                DrawCoordBlip(nTrace, Order);
+                        }
+                        break;
+                    case BLIPTYPE_CAR:
+                    case BLIPTYPE_CHAR:
+                    case BLIPTYPE_OBJECT:
+                    case BLIPTYPE_PICKUP:
+                        if (DisplayThisBlip(ms_RadarTrace[nTrace].nBlipSprite, c))
+                            DrawEntityBlip(nTrace, Order);
+                        break;
+                    case BLIPTYPE_SEARCHLIGHT:
+                    case BLIPTYPE_AIRSTRIP:
+                        if (c == 3)
+                        {
+                            if (!CTheScripts::bPlayerIsOffTheMap || !FrontEndMenuManager.DisplayingMap)
+                                DrawEntityBlip(nTrace, Order);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        for (nTrace = 0; nTrace < NUM_RADAR_TRACES; nTrace++)
+        {
+            if (ms_RadarTrace[nTrace].bTrackingBlip)
+            {
+                switch (ms_RadarTrace[nTrace].BlipType)
+                {
+                case BLIPTYPE_COORDS:
+                case BLIPTYPE_CONTACT:
+                    if (ms_RadarTrace[nTrace].nBlipSprite == 41)
+                    {
+                        if (DisplayThisBlip(ms_RadarTrace[nTrace].nBlipSprite, 2))
+                            DrawCoordBlip(nTrace, Order);
+                    }
+                    break;
+                }
+            }
+        }
+
+        Order = !Order;
+    } while (!Order);
+
+    if (FrontEndMenuManager.DisplayingMap)
+    {
+        CVector playerPosn = FindPlayerCentreOfWorldForMap(0);
+        TransformRealWorldPointToRadarSpace(radarPt, CVector2D(playerPosn));
+        LimitRadarPoint(radarPt);
+        TransformRadarPointToScreenSpace(screenPt, radarPt);
+        DrawYouAreHereSprite(screenPt.x, screenPt.y);
+    }
+
+    if (!FrontEndMenuManager.DisplayingMap)
+    {
+        for (Int32 Player = 0; Player < 2; Player++)
+        {
+            if (FindPlayerPed(Player))
+            {
+                if (!FindPlayerVehicle(Player, false) ||
+                    FindPlayerVehicle(Player, false)->GetVehicleType() != VEHICLE_TYPE_PLANE ||
+                    FindPlayerVehicle(Player, false)->GetModelIndex() == 539)
+                {
+                    // original bug: every player's arrow is drawn at player 0's position (0 here, not Player)
+                    CVector PlayerCoors = FindPlayerCentreOfWorldForMap(0);
+                    TransformRealWorldPointToRadarSpace(radarPt, CVector2D(PlayerCoors));
+                    LimitRadarPoint(radarPt);
+                    TransformRadarPointToScreenSpace(screenPt, radarPt);
+
+                    PlayerHeading = FindPlayerHeading(Player);
+
+                    // assigned, where Android initialises it with a select: the original copies each byte
+                    CRGBA PlayerBlipColour;
+                    if (CWorld::Players[Player].pPed->IsHidden())
+                        PlayerBlipColour = CRGBA(50, 50, 80, 255);
+                    else
+                        PlayerBlipColour = CRGBA(255, 255, 255, 255);
+
+                    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
+                        DrawRotatingRadarSprite(&RadarBlipSprites[2], screenPt.x, screenPt.y,
+                                                PlayerHeading + PI, HUD_X(8.0f), HUD_X(8.0f), PlayerBlipColour);
+                    else
+                        DrawRotatingRadarSprite(&RadarBlipSprites[2], screenPt.x, screenPt.y,
+                                                PlayerHeading - (gTransformHeading + PI), HUD_X(8.0f), HUD_X(8.0f),
+                                                PlayerBlipColour);
+                }
+            }
+        }
+    }
+}
+#endif
+
+// PC's prints the entry's name next to its icon, which Android's doesn't. Original bug: the sprites without a name (0 to
+// 2, 4 and 56) leave pText unset, and PrintString still gets it (the original reads the slot it shares with y_position).
+// The cases are in the order the original lays out their code, which is also the order of its strings.
+void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_num)
+{
+    char *pText;
+    switch (legend_list_num)
+    {
+    case 3:
+        pText = TheText.Get("LG_01");
+        break;
+    case 5:
+        pText = TheText.Get("LG_02");
+        break;
+    case 6:
+        pText = TheText.Get("LG_03");
+        break;
+    case 7:
+        pText = TheText.Get("LG_04");
+        break;
+    case 8:
+        pText = TheText.Get("LG_05");
+        break;
+    case 9:
+        pText = TheText.Get("LG_06");
+        break;
+    case 10:
+        pText = TheText.Get("LG_07");
+        break;
+    case 12:
+        pText = TheText.Get("LG_09");
+        break;
+    case 13:
+        pText = TheText.Get("LG_10");
+        break;
+    case 14:
+        pText = TheText.Get("LG_11");
+        break;
+    case 15:
+        pText = TheText.Get("LG_12");
+        break;
+    case 16:
+        pText = TheText.Get("LG_13");
+        break;
+    case 18:
+        pText = TheText.Get("LG_15");
+        break;
+    case 19:
+        pText = TheText.Get("LG_16");
+        break;
+    case 20:
+        pText = TheText.Get("LG_17");
+        break;
+    case 21:
+        pText = TheText.Get("LG_18");
+        break;
+    case 22:
+        pText = TheText.Get("LG_19");
+        break;
+    case 23:
+        pText = TheText.Get("LG_20");
+        break;
+    case 24:
+        pText = TheText.Get("LG_21");
+        break;
+    case 25:
+        pText = TheText.Get("LG_22");
+        break;
+    case 26:
+        pText = TheText.Get("LG_23");
+        break;
+    case 27:
+        pText = TheText.Get("LG_24");
+        break;
+    case 28:
+        pText = TheText.Get("LG_25");
+        break;
+    case 29:
+        pText = TheText.Get("LG_26");
+        break;
+    case 30:
+        pText = TheText.Get("LG_27");
+        break;
+    case 31:
+        pText = TheText.Get("LG_28");
+        break;
+    case 32:
+        pText = TheText.Get("LG_29");
+        break;
+    case 33:
+        pText = TheText.Get("LG_30");
+        break;
+    case 34:
+        pText = TheText.Get("LG_31");
+        break;
+    case 35:
+        pText = TheText.Get("LG_32");
+        break;
+    case 36:
+        pText = TheText.Get("LG_33");
+        break;
+    case 63:
+        pText = TheText.Get("LG_34");
+        break;
+    case 38:
+        pText = TheText.Get("LG_35");
+        break;
+    case 39:
+        pText = TheText.Get("LG_36");
+        break;
+    case 40:
+        pText = TheText.Get("LG_37");
+        break;
+    case 42:
+        pText = TheText.Get("LG_39");
+        break;
+    case 43:
+        pText = TheText.Get("LG_40");
+        break;
+    case 44:
+        pText = TheText.Get("LG_41");
+        break;
+    case 45:
+        pText = TheText.Get("LG_42");
+        break;
+    case 46:
+        pText = TheText.Get("LG_43");
+        break;
+    case 47:
+        pText = TheText.Get("LG_44");
+        break;
+    case 48:
+        pText = TheText.Get("LG_45");
+        break;
+    case 49:
+        pText = TheText.Get("LG_46");
+        break;
+    case 50:
+        pText = TheText.Get("LG_47");
+        break;
+    case 51:
+        pText = TheText.Get("LG_48");
+        break;
+    case 52:
+        pText = TheText.Get("LG_51");
+        break;
+    case 53:
+        pText = TheText.Get("LG_52");
+        break;
+    case 54:
+        pText = TheText.Get("LG_53");
+        break;
+    case 55:
+        pText = TheText.Get("LG_57");
+        break;
+    case 58:
+        pText = TheText.Get("LG_58");
+        break;
+    case 59:
+        pText = TheText.Get("LG_59");
+        break;
+    case 60:
+        pText = TheText.Get("LG_60");
+        break;
+    case 61:
+        pText = TheText.Get("LG_61");
+        break;
+    case 62:
+        pText = TheText.Get("LG_62");
+        break;
+    case 37:
+        pText = TheText.Get("LG_63");
+        break;
+    case 41:
+        pText = TheText.Get("LG_64");
+        break;
+    case 11:
+        pText = TheText.Get("LG_66");
+        break;
+    case 17:
+        pText = TheText.Get("LG_67");
+        break;
+    case 57:
+        pText = TheText.Get("LG_65");
+        break;
+    case -1:
+        pText = TheText.Get("LG_49");
+        break;
+    case -2:
+        pText = TheText.Get("LG_50");
+        break;
+    case -3:
+        pText = TheText.Get("LG_54");
+        break;
+    case -4:
+        pText = TheText.Get("LG_55");
+        break;
+    case -5:
+        pText = TheText.Get("LG_56");
+        break;
+    }
+
+    CFont::PrintString(x_position + (RsGlobal.screenWidth / 640.0f) * 20.0f,
+                       y_position + (RsGlobal.screenHeight / 448.0f) * 3.0f, pText);
+
+    if (legend_list_num >= 0)
+    {
+        RadarBlipSprites[legend_list_num].Draw(CRect(x_position, y_position,
+                                                     x_position + (RsGlobal.screenWidth / 640.0f) * 16.0f,
+                                                     y_position + (RsGlobal.screenWidth / 640.0f) * 16.0f),
+                                               CRGBA(255, 255, 255, 255));
+    }
+    else
+    {
+        static UInt32 LastFlash = 0;
+        static UInt8 WhichToDisplay = 0;
+        CRGBA thisBlipColour = ArrowBlipColour[-legend_list_num];
+
+        if (GETTIMEINMILLISECONDS() - LastFlash > 600)
+        {
+            LastFlash = GETTIMEINMILLISECONDS();
+            if (WhichToDisplay == 2)
+                WhichToDisplay = 0;
+            else
+                WhichToDisplay++;
+        }
+
+        // An arrow blip's icon cycles through its three shapes every 0.6 seconds: above the player (a triangle up),
+        // below (down) and level (a square)
+        x_position = x_position + (RsGlobal.screenWidth / 640.0f) * 8.0f;
+        y_position = y_position + (RsGlobal.screenHeight / 448.0f) * 8.0f;
+
+        switch (WhichToDisplay)
+        {
+        case 0:
+            CSprite2d::Draw2DPolygon(x_position + (RsGlobal.screenWidth / 640.0f) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 6.0f,
+                                     x_position - (RsGlobal.screenWidth / 640.0f) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 6.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 7.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 7.0f, CRGBA(0, 0, 0, 255));
+            CSprite2d::Draw2DPolygon(x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f,
+                                     x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, thisBlipColour);
+            break;
+        case 1:
+            CSprite2d::Draw2DPolygon(x_position, y_position + (RsGlobal.screenHeight / 448.0f) * 7.0f, x_position,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 7.0f,
+                                     x_position + (RsGlobal.screenWidth / 640.0f) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * -6.0f,
+                                     x_position - (RsGlobal.screenWidth / 640.0f) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * -6.0f, CRGBA(0, 0, 0, 255));
+            CSprite2d::Draw2DPolygon(x_position, y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f,
+                                     x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f,
+                                     x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, thisBlipColour);
+            break;
+        case 2:
+            CSprite2d::DrawRect(CRect(x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                      y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f,
+                                      x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                      y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f),
+                                CRGBA(0, 0, 0, 255));
+            CSprite2d::DrawRect(CRect(x_position - (RsGlobal.screenWidth / 640.0f) * 4.0f,
+                                      y_position - (RsGlobal.screenHeight / 448.0f) * 4.0f,
+                                      x_position + (RsGlobal.screenWidth / 640.0f) * 4.0f,
+                                      y_position + (RsGlobal.screenHeight / 448.0f) * 4.0f),
+                                thisBlipColour);
+            break;
         }
     }
 }

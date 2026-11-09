@@ -9,11 +9,11 @@ extern unk_a9126c:byte
 extern unk_a91270:byte
 extern unk_a9127c:byte
 extern unk_a91280:byte
-public __createSphere
+public _ZN11CTheScripts15AddScriptSphereEj7CVectorf
 public loc_483b3f
 public loc_483b54
 .text segment byte public use32 'CODE'
-__createSphere:
+_ZN11CTheScripts15AddScriptSphereEj7CVectorf:
 mov al, byte ptr ds:[_ZN11CTheScripts17ScriptSphereArrayE]
 xor ecx, ecx
 test al, al

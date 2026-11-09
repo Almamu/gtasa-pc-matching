@@ -9,6 +9,8 @@
 #include "Camera.h"
 #include "player.h"
 #include "../Peds/PlayerPed.h"
+// for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84d880)
+#include "../Vehicles/handlingMgr.h"
 #include <string.h>
 
 struct JoyStruct
@@ -1171,8 +1173,7 @@ Int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerA
     return ConfigurationForAction[Action][MOUSE].m_uiActionInitiator;
 }
 
-#ifdef NONMATCHING
-// One byte: the original has [ecx + eax + 0xb70] where this gives [eax + ecx + 0xb70]. The cracked exe has a jmp inside this
+// Equivalent: One byte: the original has [ecx + eax + 0xb70] where this gives [eax + ecx + 0xb70]. The cracked exe has a jmp inside this
 // function, so it's the rewritten code, and no source reaches it (docs/symptoms/2026-11-07-0433-...).
 void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAction Action, Int32 MouseAction)
 {
@@ -1180,7 +1181,6 @@ void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAc
     ConfigurationForAction[Action][MOUSE].m_uiActionInitiator = MouseAction;
     ConfigurationForAction[Action][MOUSE].m_uiSetOrder = (eContSetOrder)(SetOrder + 1);
 }
-#endif
 
 void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
 {
@@ -2590,8 +2590,7 @@ char *CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerActio
     return NULL;
 }
 
-#ifdef NONMATCHING
-// Seven nops of loop padding in the original, where cl has lea esp, [esp + 0]. The cracked exe has a jmp inside this function,
+// Equivalent: Seven nops of loop padding in the original, where cl has lea esp, [esp + 0]. The cracked exe has a jmp inside this function,
 // so it's the rewritten code. The rest is the same.
 void CControllerConfigManager::ReinitControls()
 {
@@ -2608,4 +2607,3 @@ void CControllerConfigManager::ReinitControls()
         ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
     }
 }
-#endif

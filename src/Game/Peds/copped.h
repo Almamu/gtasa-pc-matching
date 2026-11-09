@@ -7,6 +7,13 @@
 enum eCopType
 {
     COPTYPE_NORMAL,
+    COPTYPE_MOTORCYCLE,
+    COPTYPE_SWAT,
+    COPTYPE_HELI_SWAT,
+    COPTYPE_FBI,
+    COPTYPE_ARMY,
+    COPTYPE_MIAMIVICE,
+    COPTYPE_RURAL,
 };
 
 class CCopPed : public CPed

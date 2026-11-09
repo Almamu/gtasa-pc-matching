@@ -45,7 +45,14 @@ public:
     static void SetTimeScale(float fTimeScale) { ms_fTimeScale = fTimeScale; }
     static float GetTimeScale() { return ms_fTimeScale; }
     static float GetTimeStep() { return ms_fTimeStep; }
-    static void SetTimeStep(float timeStep) { ms_fTimeStep = timeStep > 0.00001f ? timeStep : 0.00001f; }
+    // PC's: Android's `timeStep > 0.00001f ? timeStep : 0.00001f` stores either arm with an integer mov, where
+    // CPhysical::ApplySpeed and ProcessCollision pick the value on the x87 stack and store it once (#6)
+    static void SetTimeStep(float timeStep)
+    {
+        if (timeStep <= 0.00001f)
+            timeStep = 0.00001f;
+        ms_fTimeStep = timeStep;
+    }
     static float GetTimeStepNonClipped() { return ms_fTimeStepNonClipped; }
     static float GetTimeStepInSeconds() { return ms_fTimeStep / 50.0f; }
     static float GetTimeStepInSecondsNonClipped() { return ms_fTimeStepNonClipped / 50.0f; }

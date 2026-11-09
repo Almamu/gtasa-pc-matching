@@ -14,7 +14,7 @@ public unk_c0afcc
 public unk_c0afd0
 public unk_c0afd4
 public unk_c0afd8
-public g_decisionMakers
+public _ZN19CDecisionMakerTypes7m_typesE
 public unk_c0afe4
 public unk_c0afe8
 public unk_c0afec
@@ -87,7 +87,7 @@ public unk_c0bc5c
 public unk_c0bc60
 public unk_c0bc64
 public _ZN9CPopCycle15m_pCurrZoneInfoE
-public currentPopcycleGroup
+public _ZN9CPopCycle18m_nCurrentZoneTypeE
 public unk_c0bc70
 public unk_c0bc74
 public unk_c0bc78
@@ -205,7 +205,7 @@ unk_c0afd4:
 db 4 dup (?)
 unk_c0afd8:
 db 8 dup (?)
-g_decisionMakers:
+_ZN19CDecisionMakerTypes7m_typesE:
 db 4 dup (?)
 unk_c0afe4:
 db 4 dup (?)
@@ -351,7 +351,7 @@ unk_c0bc64:
 db 4 dup (?)
 _ZN9CPopCycle15m_pCurrZoneInfoE:
 db 4 dup (?)
-currentPopcycleGroup:
+_ZN9CPopCycle18m_nCurrentZoneTypeE:
 db 4 dup (?)
 unk_c0bc70:
 db 4 dup (?)

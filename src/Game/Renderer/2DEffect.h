@@ -9,7 +9,37 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 
-#define QT_TRIGGER_SCRIPT 5
+// CPedQueueAttr::m_type
+enum ePedQueueType
+{
+    QT_ATM,
+    QT_SEAT,
+    QT_BUS_STOP,
+    QT_PIZZA,
+    QT_SHELTER,
+    QT_TRIGGER_SCRIPT,
+    QT_LOOK_AT,
+    QT_SCRIPTED,
+    QT_PARK,
+    QT_STEP,
+    MAX_NUM_QUEUE_TYPES,
+};
+
+// CInteriorAttr::m_type; also the furniture group FurnitureManager_c reads (GetGroupId)
+enum eInteriorType
+{
+    IT_SHOP,
+    IT_OFFICE,
+    IT_LOUNGE,
+    IT_BEDROOM,
+    IT_KITCHEN,
+    IT_BATHROOM,
+    IT_OFFLICENSE,
+    IT_HOTELROOM,
+    IT_MISC,
+    MAX_NUM_INTERIOR_TYPES,
+    IT_TESTROOM = 99,
+};
 
 enum e2dEffectType
 {
@@ -225,6 +255,53 @@ public:
     CEffectUserList() { Flush(); }
     ~CEffectUserList() {}
     void Flush();
+    void AddUserByType(const int iPedTypeID)
+    {
+        m_bUseList = true;
+        int i = 0;
+        bool bFoundSlot = false;
+        while (i < MAX_NUM_USER_TYPES && !bFoundSlot)
+        {
+            if (m_userTypes[i] == EMPTY_SLOT)
+            {
+                m_userTypes[i] = SLOT_IS_PEDTYPE;
+                m_userTypesByPedType[i] = iPedTypeID;
+                bFoundSlot = true;
+            }
+            i++;
+        }
+    }
+    bool IsUserModel(const int iModelIndex)
+    {
+        if (!m_bUseList)
+            return true;
+        for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
+        {
+            // the model index first: CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect
+            // compares `cmp ecx, [esi + eax*4]`
+            if (iModelIndex == m_userTypes[i])
+                return true;
+        }
+        return false;
+    }
+    // !m_bUseList first, as in IsUserModel: CAttractorScanner::GetNearestPedNotUsingAttractor tests it again after
+    // IsUserModel's loop (cmp byte ptr [eax + 20h]), where Android's has no test. The result in a local, as PC's copy
+    // (5FE960) clears al before the loop: without it CAttractorScanner::ScanForAttractorsInRange inlines it
+    bool IsUserType(const int iPedType)
+    {
+        if (!m_bUseList)
+            return true;
+        bool b = false;
+        for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
+        {
+            if (m_userTypes[i] == SLOT_IS_PEDTYPE && m_userTypesByPedType[i] == iPedType)
+            {
+                b = true;
+                break;
+            }
+        }
+        return b;
+    }
 };
 
 // 0x24 bytes

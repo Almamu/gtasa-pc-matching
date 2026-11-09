@@ -3,12 +3,24 @@
 
 #include "PedType.h"
 #include "../Core/dma.h"
+#include "../Core/Game.h"
 #include "../Maths/Vector.h"
 
 class C2dEffect;
 class CObject;
 class CPed;
+class CVehicle;
 class CVector;
+
+// The DWARF's anonymous enum (population.h:62): a ped model's race (CPopulation::FindPedRaceFromName)
+enum
+{
+    RACE_UNKNOWN,
+    RACE_BLACK,
+    RACE_WHITE,
+    RACE_ORIENTAL,
+    RACE_HISPANIC,
+};
 
 class CLoadedCarGroup
 {
@@ -20,6 +32,7 @@ public:
     Int32 GetMember(Int32 Member);
     Int32 CountMembers();
     Int32 PickRandomCar(bool bNotTooMany, const bool bOnlyPickNormalCars);
+    Int32 PickLeastUsedModel(Int32 MaxUsage);
     void SortBasedOnUsage();
 };
 
@@ -38,6 +51,7 @@ public:
     static float PedDensityMultiplier;
     static CLoadedCarGroup m_LoadedGangCars[11];
     static void Initialise();
+    static Int32 FindPedRaceFromName(char *NameString);
     static void ManageAllPopulation();
     static void LoadPedGroups();
     static void LoadCarGroups();
@@ -76,6 +90,7 @@ public:
     static bool TestSafeForRealObject(class CDummyObject *pDummy);
     static Int32 PickGangCar(Int32 Gang);
     static Int32 MaxNumberOfPedsInUse;
+    static Int32 NumMiamiViceCops;
     static UInt16 m_PedGroups[57][21];
     static Int16 m_nNumPedsInGroup[57];
     static UInt32 m_TranslationArray[33][3];
@@ -92,6 +107,8 @@ public:
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
     static CPed *AddPed(ePedType PedType, UInt32 PedModelIndex, const CVector &CreationCoors, bool bGiveWeapon);
+    static CPed *AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating, int32 seat_num, bool bMustBeMale,
+                             bool bCriminal);
     static void RemovePed(CPed *pPed);
     static void CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientation);
     static void PopulateInterior(Int32 NumPeds, CVector Coors);
@@ -102,6 +119,21 @@ public:
                                           bool bTestForUsedOccupations, bool bAtAttractor, char *pAttractorScriptName);
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone);
     static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup) { return m_CarGroups[CarGroup][CarWithinGroup]; }
+    static void SetPedGroupPed(Int32 TotalPedGroup, Int32 PedWithinGroup, Int32 MI)
+    {
+        m_PedGroups[TotalPedGroup][PedWithinGroup] = MI;
+    }
+    static void SetPedGroupPedIsEmpty(Int32 TotalPedGroup, Int32 PedWithinGroup)
+    {
+        m_PedGroups[TotalPedGroup][PedWithinGroup] = 2000;
+    }
+    static void SetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup, Int32 MI) { m_CarGroups[CarGroup][CarWithinGroup] = MI; }
+    static void SetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
+    {
+        m_CarGroups[CarGroup][CarWithinGroup] = 2000;
+    }
+    static void SetNumPedsInGroup(Int32 TotalPedGroup, Int32 Num) { m_nNumPedsInGroup[TotalPedGroup] = Num; }
+    static void SetNumCarsInGroup(Int32 CarGroup, Int32 Num) { m_nNumCarsInGroup[CarGroup] = Num; }
     static Int32 GetNumCarsInGroup(Int32 CarGroup) { return m_nNumCarsInGroup[CarGroup]; }
     static bool GetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
     {
@@ -126,6 +158,27 @@ public:
     static CLoadedCarGroup m_InAppropriateLoadedCars;
     static CLoadedCarGroup m_LoadedBoats;
     static Int32 GetNumPedsInGroup(Int32 PedGroup, Int32 WorldZone);
+    static void Shutdown();
+    static void Update(bool bAddPeds);
+    static bool AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClose, float fMaxRadClose);
+    static CPed *AddExistingPedInCar(CPed *pPed, CVehicle *pVehicle);
+    static CPed *AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVehicle);
+    static void GeneratePedsAtStartOfGame();
+    static void ManagePopulation();
+    static bool8 ArePedStatsCompatible(int32 pedStat1, int32 pedStat2);
+    static bool PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain);
+    static int32 ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle *pVeh);
+    static void PlaceCouple(const ePedType malePedType, const Int32 iMaleOccupation, const ePedType femalePedType,
+                            const Int32 iFemaleOccupation, const CVector vManPos);
+    static void ChooseCivilianCoupleOccupations(Int32 &iPedMaleOccupation, Int32 &iPedFemaleOccupation);
+    static void MoveCarsAndPedsOutOfAbandonedZones();
+    static void DealWithZoneChange(eLevelName OldLevel, eLevelName NewLevel, bool bAtStart);
+    static Int32 GeneratePedsAtAttractors(CVector Coors, float minRad, float maxRad, float minRadClose,
+                                          float maxRadClose, int32 decisionMaker, Int32 NumToCreate);
+    static bool8 AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CVector effectPos, class CEntity *pEntity,
+                                   int32 decisionMaker);
+    static float FindDistanceToNearestPedOfType(ePedType PedType, CVector TestCoors);
+    static Int32 PickRiotRoadBlockCar();
 };
 
 inline Int32 CPopulation::GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)

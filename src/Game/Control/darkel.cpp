@@ -1,12 +1,16 @@
+#include <stdio.h>
 #include "darkel.h"
 #include "gamelogic.h"
 #include "gangwars.h"
 #include "../Audio/AudioEngine.h"
+#include "replay.h"
+#include "../Core/Debug.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../FrontEnd/hud.h"
+#include "../FrontEnd/hud_colour.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
@@ -15,10 +19,17 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"
 #include "../Peds/population.h"
+#include "../Renderer/font.h"
+#include "../Text/messages.h"
 #include "../Text/text.h"
+#include "../skeleton/skeleton.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
+
+// a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
+#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
+#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
 
 uint16 CDarkel::Status;
 eWeaponType CDarkel::WeaponType;
@@ -104,20 +115,102 @@ void CDarkel::Update()
     }
 }
 
+#ifdef NONMATCHING
+// The same but for one swap: for the kills line, the original has faddp and then the push ecx that makes room for the
+// float argument, where this has push ecx first. Writing the scale as RsGlobal.screenHeight / 448.0f instead of HUD_Y(1.0f)
+// moves the faddp ahead of the mov dl of PlayerInFocus instead, so it's scheduling. Tried a local for the sum, the terms
+// swapped, the locals declared first, and 0 to 65 forward declarations at the top of the file, which changed nothing
+void CDarkel::DrawMessages()
+{
+    uint32 TimeExpired;
+
+    if (CReplay::Mode == 1)
+        return;
+
+    switch (Status)
+    {
+    case 1:
+    case 4:
+    {
+        if (bStandardSoundAndMessages)
+        {
+            TimeExpired = CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart;
+            if (TimeExpired >= 3000)
+            {
+                if (TimeExpired < 11000 && pStartMessage)
+                    CMessages::AddBigMessage((char *)pStartMessage, 3000, 0);
+            }
+        }
+        else
+        {
+            TimeExpired = CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart;
+            if (TimeExpired < 8000)
+            {
+                if (pStartMessage)
+                    CMessages::AddBigMessage((char *)pStartMessage, 3000, 0);
+            }
+        }
+
+        CFont::SetProportional(true);
+        CFont::SetBackground(false, false);
+        CFont::SetScale(HUD_X(0.5f), HUD_Y(1.0f));
+        CFont::SetOrientation(2);
+        CFont::SetRightJustifyWrap(0.0f);
+        CFont::SetFontStyle(2);
+        CFont::SetWrapx(HUD_X(640.0f));
+        CFont::SetEdge(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+        CFont::SetColor(HudColour.GetRGBA(4));
+
+        float fTimeY = CHud::GetYPosBasedOnHealth(1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(148.0f), 12), 12);
+        float fKillsY = CHud::GetYPosBasedOnHealth(
+            1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(148.0f) + HUD_Y(20.0f), 12), 12);
+        if (CWorld::Players[1].pPed)
+        {
+            fTimeY += HUD_Y(72.0f);
+            fKillsY += HUD_Y(72.0f);
+        }
+
+        if (TimeLimit >= 0)
+        {
+            uint32 TimeLeft = TimeLimit - (CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart);
+            sprintf(gString, "%d:%02d", TimeLeft / 60000, TimeLeft % 60000 / 1000);
+            AsciiToGxtChar(gString, gGxtString);
+            if (TimeLeft > 4000 || CTimer::m_FrameCounter & 1)
+                CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), fTimeY, gGxtString);
+        }
+
+        sprintf(gString, "%d", KillsNeeded >= 0 ? KillsNeeded : 0);
+        AsciiToGxtChar(gString, gGxtString);
+        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), fKillsY, gGxtString);
+        break;
+    }
+    case 2:
+        if (bStandardSoundAndMessages)
+        {
+            TimeExpired = CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart;
+            if (TimeExpired < 5000)
+                CMessages::AddBigMessage(TheText.Get("KILLPA"), 3000, 0);
+        }
+        break;
+    case 3:
+        return;
+    }
+}
+#endif
+
 uint16 CDarkel::ReadStatus()
 {
     return Status;
 }
 
-#ifdef NONMATCHING
-// The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
+// Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
 // does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
 // functions, and a switch (that goes through movzx)
-int32 CDarkel::FrenzyOnGoing()
+bool CDarkel::FrenzyOnGoing()
 {
     return Status == 1 || Status == 4;
 }
-#endif
 
 void CDarkel::ResetOnPlayerDeath()
 {
@@ -369,8 +462,7 @@ bool CDarkel::CheckDamagedWeaponType(int32 DamagedBy, int32 GeneralWeaponType)
     return false;
 }
 
-#ifdef NONMATCHING
-// The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
+// Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
 // does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
 // functions, and a switch (that goes through movzx)
 bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
@@ -386,7 +478,6 @@ bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
     }
     return false;
 }
-#endif
 
 void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed)
 {
@@ -463,8 +554,7 @@ void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, int32 Player)
     }
 }
 
-#ifdef NONMATCHING
-// The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
+// Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
 // does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
 // functions, and a switch (that goes through movzx)
 bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh)
@@ -478,7 +568,6 @@ bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh)
     }
     return false;
 }
-#endif
 
 void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 NumKillsRequired, int32 ArgModelToKill,
                           GxtChar *pArgStartMessage, int32 Arg2ndModelToKill, int32 Arg3rdModelToKill,
@@ -573,8 +662,7 @@ int16 CDarkel::QueryModelsKilledByPlayer(int32 ModelIndex, int32 PlayerIndex)
     return RegisteredKills[ModelIndex][PlayerIndex];
 }
 
-#ifdef NONMATCHING
-// One byte: the unrolled loop's last lea is [esi + edi] in the original and [edi + esi] here. Tried Result = x + Result, and an
+// Equivalent: One byte: the unrolled loop's last lea is [esi + edi] in the original and [edi + esi] here. Tried Result = x + Result, and an
 // int16 MI, which doesn't unroll
 int32 CDarkel::FindTotalPedsKilledByPlayer(int32 PlayerIndex)
 {
@@ -587,7 +675,6 @@ int32 CDarkel::FindTotalPedsKilledByPlayer(int32 PlayerIndex)
 
     return Result;
 }
-#endif
 
 uint8 CDarkel::CalcFade(uint32 Time, uint32 Start, uint32 End)
 {

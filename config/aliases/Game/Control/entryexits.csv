@@ -20,10 +20,12 @@ name,label
 ??_C@_07GJGMJJKF@POLICE1?$AA@,aPolice1
 ??_C@_0M@PEOOFLDJ@Entry?5Exits?$AA@,aEntryExits
 ??_ECTaskSimpleUninterruptable@@UAEPAXI@Z,??_GCTaskSimpleUninterruptable@@UAEPAXI@Z
+??_U@YAPAXI@Z,_Znaj
 ??_V@YAXPAX@Z,_ZdaPv
 ?CanPlayerStartMission@CPlayerPed@@QAE_NXZ,_ZN10CPlayerPed21CanPlayerStartMissionEv
 ?Clone@CTaskSimpleUninterruptable@@UBEPAVCTask@@XZ,_ZNK26CTaskSimpleUninterruptable5CloneEv
 ?CreateWaitingCoppers@CPopulation@@SAXVCVector@@M@Z,_ZN11CPopulation20CreateWaitingCoppersE7CVectorf
+?EnableBurglaryHouses@CEntryExitManager@@SAX_N@Z,_ZN17CEntryExitManager20EnableBurglaryHousesEb
 ?FindObjectsInRange@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld18FindObjectsInRangeERK7CVectorfbPssPP7CEntitybbbbb
 ?FindPlayerCoors@@YA?AVCVector@@H@Z,_Z15FindPlayerCoorsi
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
@@ -50,6 +52,7 @@ name,label
 ?ProcessPed@CTaskSimpleUninterruptable@@UAE_NPAVCPed@@@Z,_ZN26CTaskSimpleUninterruptable10ProcessPedEP4CPed
 ?RemoveDodgyPedsFromRandomSlots@CStreaming@@SAXXZ,_ZN10CStreaming30RemoveDodgyPedsFromRandomSlotsEv
 ?RequestObjectsInDirection@CRenderer@@SAXABVCVector@@MH@Z,_ZN9CRenderer25RequestObjectsInDirectionERK7CVectorfi
+?ResetAreaCodeForVisibleObjects@CEntryExitManager@@SAXXZ,_ZN17CEntryExitManager30ResetAreaCodeForVisibleObjectsEv
 ?SetCamPositionForFixedMode@CCamera@@QAEXABVCVector@@0@Z,_ZN7CCamera26SetCamPositionForFixedModeERK7CVectorS2_
 ?SetEntryExitFlag@CEntryExitManager@@SAXPBDI_N@Z,_ZN17CEntryExitManager16SetEntryExitFlagEPKcjb
 ?SetPedPosition@CTaskSimple@@UAE_NPAVCPed@@@Z,_ZN11CTaskSimple14SetPedPositionEP4CPed
@@ -81,15 +84,26 @@ name,label
 ?ms_spawnPoint@CEntryExit@@2PAV1@A,_ZN10CEntryExit13ms_spawnPointE
 ?ms_visibleEntityList@CEntryExitManager@@2PAPAVCEntity@@A,_ZN17CEntryExitManager20ms_visibleEntityListE
 _PC_Scratch,unk_c8dcc8 + 256
-__local_src_Game_Control_entryexits_?$S1@?1??GotoEntryExit@CEntryExitManager@@SAXPAVCEntryExit@@@Z@4IA,unk_96a838
+__local_src_Game_Control_entryexits_?$S13@?1??GotoEntryExit@CEntryExitManager@@SAXPAVCEntryExit@@@Z@4IA,unk_96a838
 __local_src_Game_Control_entryexits_?fBehind@?BM@??TransitionStarted@CEntryExit@@QAE_NPAVCPed@@@Z@4MA,num
 __local_src_Game_Control_entryexits_?fInfront@?BM@??TransitionStarted@CEntryExit@@QAE_NPAVCPed@@@Z@4MA,unk_8a5e3c
 __local_src_Game_Control_entryexits_?fUp@?BM@??TransitionStarted@CEntryExit@@QAE_NPAVCPed@@@Z@4MA,unk_8a5e38
 __local_src_Game_Control_entryexits_?gDummyEE@?1??GotoEntryExit@CEntryExitManager@@SAXPAVCEntryExit@@@Z@4V3@A,unk_96a7fc
+__local_src_Game_Control_entryexits__GAME_ACCELERATION_CONST,unk_96a7f0
+__local_src_Game_Control_entryexits__GAME_VELOCITY_CONST,unk_96a7f8
+__local_src_Game_Control_entryexits__G_fGravity,unk_96a7f4
+__local_src_Game_Control_entryexits__HEADER_CONST_100_3_6,unk_96a7ec
+__local_src_Game_Control_entryexits__HEADER_CONST_1_50,unk_96a7e8
+__local_src_Game_Control_entryexits__HEADER_CONST_3_6,unk_859534
+__local_src_Game_Control_entryexits__HEADER_CONST_50,unk_859538
+__local_src_Game_Control_entryexits__MAX_HORIZ_MOUSE_ACCEL,unk_859530
+__local_src_Game_Control_entryexits__MIN_HORIZONTAL_ACCEL,unk_96a7e4
 __local_src_Game_Control_entryexits__gpEntryExitCycle,unk_96a7e0
 __real@00000000,fZero
 __real@3c8efa35,unk_8595ec
+__real@3d800000,unk_858620
 __real@3e000000,unk_858c48
+__real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@3fa00000,unk_8595f0
@@ -97,6 +111,7 @@ __real@40800000,unk_858b90
 __real@40c90fdb,_twoPi
 __real@41200000,unk_85862c
 __real@41f00000,unk_858ca4
+__real@42c80000,unk_858628
 __real@44c80000,unk_859600
 __real@bf000000,unk_858f40
 __stricmp,strcasecmp

@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern CPickup__GetPickupCoords:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern _CPool_CObject__atHandle:near
 extern _Pi:byte
 extern _Z17FindPlayerVehicleib:near
@@ -360,7 +360,7 @@ mov ecx, dword ptr [esp + 014h]
 test ecx, ecx
 mov dword ptr [esp + 050h], 0
 je short loc_5872f3
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fstp dword ptr [esp + 050h]
 loc_5872f3:
 mov al, byte ptr ds:[unk_ba67a1]

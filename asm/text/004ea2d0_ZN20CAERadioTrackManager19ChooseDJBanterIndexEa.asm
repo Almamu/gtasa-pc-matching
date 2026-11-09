@@ -12,7 +12,7 @@ extern _ZN20CAERadioTrackManager27ChooseDJBanterIndexFromListEaPA2_i:near
 extern _ZN5CGame8currAreaE:byte
 extern _ZN6CClock18ms_nGameClockHoursE:byte
 extern _ZN8CWeather15ForecastWeatherEii:near
-extern gRadioDJBanterBC:byte
+extern gRadioDJBanterGN:byte
 extern gRadioDJBanterTN:byte
 extern unk_8c8bf0:byte
 extern unk_8c8c50:byte
@@ -127,7 +127,7 @@ pop esi
 pop ebx
 ret 4
 loc_4ea3ab:
-push offset gRadioDJBanterBC
+push offset gRadioDJBanterGN
 push 0
 call near ptr _ZN20CAERadioTrackManager27ChooseDJBanterIndexFromListEaPA2_i
 pop edi
@@ -285,7 +285,7 @@ cmp eax, -1
 jne short loc_4ea584
 loc_4ea56b:
 mov eax, dword ptr [esp + 010h]
-push offset gRadioDJBanterBC
+push offset gRadioDJBanterGN
 push eax
 mov ecx, edi
 call near ptr _ZN20CAERadioTrackManager27ChooseDJBanterIndexFromListEaPA2_i

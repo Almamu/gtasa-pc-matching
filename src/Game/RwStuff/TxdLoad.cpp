@@ -13,6 +13,8 @@
 #include "../skeleton/skeleton.h"
 #include <rwcore.h>
 #include <rpanisot.h>
+// the original's file works out Camera.h's constants at startup (8556a0, #383)
+#include "../Core/Camera.h"
 
 // defined elsewhere in the game (no header of theirs is known)
 extern uint32 gGameState;

@@ -48,14 +48,19 @@ public:
             return m_iStartTime + m_iDuration - CTimer::GetTimeInMilliseconds();
         return 0;
     }
-    int32 GetTimeElapsed() const { return CTimer::GetTimeInMilliseconds() - m_iStartTime; }
+    int32 GetTimeElapsed() const
+    {
+        // the original's out-of-line copy (62eba0) tests m_bIsActive too, like GetTimeLeft's (62eb80). Without the
+        // test, cl folds Stop's dur - (now - start) into dur + (start - now)
+        if (m_bIsActive)
+            return CTimer::GetTimeInMilliseconds() - m_iStartTime;
+        return 0;
+    }
     void Stop()
     {
         if (m_bIsActive)
         {
             m_bIsStopped = true;
-            // the original's copies record GetTimeElapsed here; `m_iDuration -= GetTimeElapsed()` loads m_iDuration
-            // after the call and computes start - now first (CTaskComplexEnterCarAsDriverTimed::StopTimer)
             m_iDuration = m_iDuration - GetTimeElapsed();
         }
     }
@@ -75,11 +80,13 @@ public:
     void SetPeriod(const int iPeriod) { m_iPeriod = iPeriod; }
     bool Tick()
     {
-        bool bTicked = m_iCount == 0;
+        bool bReturnValue = false;
+        if (m_iCount == 0)
+            bReturnValue = true;
         m_iCount++;
         if (m_iCount > m_iPeriod)
             m_iCount = 0;
-        return bTicked;
+        return bReturnValue;
     }
     int GetPeriod() { return m_iPeriod; }
     void SetCount(int c) { m_iCount = c; }

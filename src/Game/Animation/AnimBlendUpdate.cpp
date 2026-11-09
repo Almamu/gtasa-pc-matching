@@ -9,6 +9,9 @@
 #include "../Maths/Vector.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskAnims.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84bef0-84bf90, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 void CAnimBlendAssociation::UpdateTimeStep(float fTimeStep, float oneOverTotalTime)
 {

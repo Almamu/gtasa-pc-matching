@@ -6,8 +6,7 @@
 #include "../Vehicles/Vehicle.h"
 #include <string.h>
 
-// CLoadMonitor g_LoadMonitor; is declared extern in LoadMonitor.h: a global with a constructor can't be defined yet
-// (PR #548).
+CLoadMonitor g_LoadMonitor;
 
 CLoadMonitor::CLoadMonitor()
 {

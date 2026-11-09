@@ -65,7 +65,7 @@ public _ZN11CWaterLevel21m_nWaterConfigurationE
 public unk_c228a4
 public unk_c228a8
 public _texWaterclear256
-public gpSeaBedTex
+public unk_c228b0
 public _texSeabd32
 public texWaterwakeRaster
 public _texWaterwake
@@ -215,7 +215,7 @@ unk_c228a8:
 db 4 dup (?)
 _texWaterclear256:
 db 4 dup (?)
-gpSeaBedTex:
+unk_c228b0:
 db 4 dup (?)
 _texSeabd32:
 db 4 dup (?)

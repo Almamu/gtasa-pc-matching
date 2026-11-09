@@ -129,7 +129,9 @@ public:
 };
 
 
-// declared only: the original's copies are outside this file, and nothing here needs their bodies
+// declared only: the original's copies are outside this file, and nothing here needs their bodies. Android defines
+// the members below in this header; script9.cpp, whose copies of the CEntitySeekPosCalculatorRadiusAngleOffset
+// instance are the original's, defines them for itself, as this file's callers call the constructor
 template <typename T>
 class CTaskComplexSeekEntity : public CTaskComplex
 {
@@ -148,18 +150,21 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     void SetEntitySeekPosCalculator(const T &seekPosCalculator) { m_entitySeekPosCalculator = seekPosCalculator; }
+    CEntity *GetSeekEntity() const { return m_pEntity; }
     void SetTargetRadius(const float fTargetRadius)
     {
-        if (m_fTargetRadius != fTargetRadius)
+        if (fTargetRadius != m_fTargetRadius)
         {
             m_fTargetRadius = fTargetRadius;
             m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
         }
     }
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     void SetMaximumMoveState(int m) { m_iMoveState = m; }
     void SetTrackingEntity(bool8 bTrackingEntity) { m_bTrackingEntity = bTrackingEntity; }
     void SetGoToPointDistance(float fDistance) { m_fGoToPointDistance = fDistance; }
     T *GetEntitySeekPosCalculator() { return &m_entitySeekPosCalculator; }
+    float GetSlowDownDistance() const { return m_fSlowDownDistance; }
 protected:
     CEntity *m_pEntity;
     int m_iMaxSeekTime;
@@ -176,10 +181,14 @@ protected:
     uint8 m_bFaceEntityWhenDone : 1;
     uint8 m_bAchievedSeekEntity : 1;
     uint8 m_bTrackingEntity : 1;
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
+    CVector ComputeSeekPos(const CPed *pPed) const;
 };
 
+typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculator> TTaskComplexSeekEntityBase;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComplexSeekEntityStandard;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> TTaskComplexSeekEntityXYOffset;
+typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> TTaskComplexSeekEntityRadiusAngleOffset;
 
 class CFollowLeaderOffSets
 {
@@ -187,62 +196,35 @@ class CFollowLeaderOffSets
     CVector2D m_movingOffsets[8];
     float m_fScale;
 public:
+    // an if chain: the out-of-line copy (611f20, filed under Population.cpp) compares one value after another with the
+    // index preset to 0, where Android has switches
     const CVector2D &GetOffSet(const int x, const int y) const
     {
         int index = 0;
-        switch (x)
+        if (x == -1)
         {
-        case -1:
-            switch (y)
-            {
-            case -1:
+            if (y == -1)
                 index = 5;
-                break;
-            case 0:
+            else if (y == 0)
                 index = 3;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 0;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        case 0:
-            switch (y)
-            {
-            case -1:
+        }
+        else if (x == 0)
+        {
+            if (y == -1)
                 index = 6;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 1;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        case 1:
-            switch (y)
-            {
-            case -1:
+        }
+        else if (x == 1)
+        {
+            if (y == -1)
                 index = 7;
-                break;
-            case 0:
+            else if (y == 0)
                 index = 4;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 2;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        default:
-            index = 0;
-            break;
         }
         return GetOffSet(index);
     }
@@ -250,9 +232,10 @@ public:
     const CVector2D &GetMovingOffSet(const int i) const { return m_movingOffsets[i]; }
     float GetScale() const { return m_fScale; }
 private:
-    // the static initialiser registers no destructor, so it's trivial
     friend class CTaskComplexFollowLeaderInFormation;
     CFollowLeaderOffSets();
+    // empty, but the static initialiser (852f10) hands it to atexit (nullsub_138)
+    ~CFollowLeaderOffSets() {}
 };
 
 class CTaskComplexFollowLeaderInFormation : public CTaskComplex

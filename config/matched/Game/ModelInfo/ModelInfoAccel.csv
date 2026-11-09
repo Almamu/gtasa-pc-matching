@@ -11,3 +11,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c6b70,src/Game/ModelInfo/ModelInfoAccel.cpp,?GetModelInfoIdFile@CModelInfoAccelerator@@AAE_NXZ,matching,96,90,,,,
 4c6bd0,src/Game/ModelInfo/ModelInfoAccel.cpp,?EndOfLoadPhase@CModelInfoAccelerator@@AAEXXZ,matching,80,90,,,,
 4c6c20,src/Game/ModelInfo/ModelInfoAccel.cpp,?Begin@CModelInfoAccelerator@@QAEXPAD@Z,matching,48,90,,,,
+84bd10,src/Game/ModelInfo/ModelInfoAccel.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

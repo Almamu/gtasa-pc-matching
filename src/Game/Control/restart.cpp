@@ -1,6 +1,8 @@
 #include "restart.h"
 #include "../Core/Stats.h"
 #include "../Core/zones.h"
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84a560)
+#include "../Core/Camera.h"
 
 CVector CRestart::HospitalRestartPoints[10];
 float CRestart::HospitalRestartHeadings[10];

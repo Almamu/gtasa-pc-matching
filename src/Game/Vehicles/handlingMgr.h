@@ -7,6 +7,18 @@
 
 static const uint8 MAX_KEYWORD_LENGTH = 14;  // a handling.cfg vehicle name's size (VehicleNames' rows)
 
+// handling.cfg's units. They're defined from other const floats, which cl doesn't fold, so every file that includes this
+// works them out when the game starts into its own .bss (five of each file's "Static initializers", 230 of them, #383).
+// Android's DWARF names GAME_ACCELERATION_CONST, G_fGravity and GAME_VELOCITY_CONST (handlingMgr.h:27-44, with Android's
+// folded values 0.0004f, 0.0039999997f and 0.00555556f); the HEADER_CONST_ names are placeholders
+static const float HEADER_CONST_50 = 50.0f;
+static const float HEADER_CONST_3_6 = 3.6f;
+static const float HEADER_CONST_1_50 = 1.0f / HEADER_CONST_50;
+static const float HEADER_CONST_100_3_6 = 100.0f / HEADER_CONST_3_6;
+static const float GAME_ACCELERATION_CONST = 1.0f / (HEADER_CONST_50 * HEADER_CONST_50);  // handling.cfg's accelerations to game units
+static const float G_fGravity = GAME_ACCELERATION_CONST * 10.0f;
+static const float GAME_VELOCITY_CONST = 0.277778f / HEADER_CONST_50;
+
 typedef enum
 {
     VT_LANDSTAL,
@@ -274,15 +286,38 @@ enum VehHandlingFlags
 
 enum VehModelFlags
 {
+    MF_IS_VAN = 1,
+    MF_IS_BUS,
+    MF_IS_LOW = 4,
     MF_IS_BIG = 8,
+    MF_REVERSE_BONNET = 16,
+    MF_HANGING_BOOT = 32,
+    MF_TAILGATE_BOOT = 64,
+    MF_NOSWING_BOOT = 128,
+    MF_NO_DOORS = 256,
+    MF_TANDEM_SEATING = 512,
+    MF_SIT_IN_BOAT = 1024,
     MF_CONVERTIBLE = 2048,
+    MF_NO_EXHAUST = 4096,
+    MF_DOUBLE_EXHAUST = 8192,
+    MF_NO_1STPERSON_LOOKBEHIND = 16384,
+    MF_FORCE_DOORS_CHECK = 32768,
+    MF_AXLE_F_NOTILT = 65536,
+    MF_AXLE_F_SOLID = 131072,
+    MF_AXLE_F_MCPHERSON = 262144,
+    MF_AXLE_F_REVERSETILT = 524288,
+    MF_AXLE_R_NOTILT = 1048576,
+    MF_AXLE_R_SOLID = 2097152,
+    MF_AXLE_R_MCPHERSON = 4194304,
+    MF_AXLE_R_REVERSETILT = 8388608,
     MF_IS_BIKE = 16777216,
     MF_IS_HELI = 33554432,
     MF_IS_PLANE = 67108864,
     MF_IS_BOAT = 134217728,
-    MF_DOUBLE_EXHAUST = 8192,
     MF_NO_PANEL_BOUNCING = 268435456,
+    MF_DOUBLE_REAR_WHEELS = 536870912,
     MF_FORCE_GRND_CLEARANCE = 1073741824,
+    MF_IS_HATCHBACK = -2147483648,
 };
 
 // Sizes and offsets checked against the PC code: 0xe0 bytes, the transmission at 0x2c, fCollisionDamageMultiplier at 0xc8.

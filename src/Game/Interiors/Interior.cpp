@@ -22,6 +22,8 @@
 #include "../Renderer/2DEffect.h"
 #include "../Weapons/WeaponInfo.h"
 #include <rwcore.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f380-84f420, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // CPedGeometryAnalyser: only what's used here, as #238 brings the class
 class CPedGeometryAnalyser
@@ -144,8 +146,7 @@ bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *p
     return false;
 }
 
-#ifdef NONMATCHING
-// Right but for its inlined GetTileStatus, which has [edi + edx + 0x68] where the original has the two registers swapped.
+// Equivalent: right but for its inlined GetTileStatus, which has [edi + edx + 0x68] where the original has the two registers swapped.
 void Interior_c::FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int32 *minY, int32 *maxY, int32 *tileInfo)
 {
     if (x > 0 && GetTileStatus(x - 1, y) == 5 && tileInfo[(x - 1) * 30 + y] == 0)
@@ -180,7 +181,6 @@ void Interior_c::FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int
         FindBoundingBox(x, y - 1, minX, maxX, minY, maxY, tileInfo);
     }
 }
-#endif
 
 bool8 Interior_c::IsPtInside(RwV3d *pos, float widthBias, float depthBias, float heightBias)
 {
@@ -972,7 +972,7 @@ void Interior_c::SetCornerTiles(int32 wallId, int32 size, int32 status, bool8 fo
     }
 }
 
-// A draft, but not in #ifdef NONMATCHING, as other functions here inline it. Right but for one byte: this has
+// Equivalent, and not in #ifdef NONMATCHING, as other functions here inline it. Right but for one byte: this has
 // [eax + ecx + 0x68], and the original [ecx + eax + 0x68].
 int32 Interior_c::GetTileStatus(int32 x, int32 y)
 {

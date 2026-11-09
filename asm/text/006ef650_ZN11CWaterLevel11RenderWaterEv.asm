@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CWaterManager__WaveLevel:byte
+extern _ZN8CWeather8WavynessE:byte
 extern TempBufferIndicesStored:byte
 extern TempBufferRenderIndexList:byte
 extern TempBufferVerticesStored:byte
@@ -21,7 +21,7 @@ extern _ZN11CWaterLevel18m_nNumOfWaterQuadsE:byte
 extern _ZN11CWaterLevel19RenderWaterTriangleEii7CRenPariiS0_iiS0_:near
 extern _ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_:near
 extern _ZN11CWaterLevel22m_nNumOfWaterTrianglesE:byte
-extern _ZN11CWaterLevel26RenderAndEmptyRenderBufferEv:near
+extern _ZN11CWaterLevel15RenderBoatWakesEv:near
 extern _ZN11CWaterLevel33m_BlocksToBeRenderedOutsideWorldXE:byte
 extern _ZN11CWaterLevel33m_BlocksToBeRenderedOutsideWorldYE:byte
 extern _ZN11CWaterLevel35m_NumBlocksOutsideWorldToBeRenderedE:byte
@@ -31,7 +31,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern __ftol2:near
 extern _rand:near
 extern fOne:byte
-extern gpSeaBedTex:byte
+extern unk_c228b0:byte
 extern sniperZoomValue:byte
 extern sub_6e6870:near
 extern sub_6e6a10:near
@@ -136,7 +136,7 @@ test al, al
 je near ptr loc_6f00c3
 call near ptr _ZN11CWaterLevel14SetCameraRangeEv
 call near ptr _Z12DefinedStatev
-mov eax, dword ptr ds:[gpSeaBedTex]
+mov eax, dword ptr ds:[unk_c228b0]
 mov ecx, dword ptr ds:[_RwEngineInstance]
 push eax
 xor ebx, ebx
@@ -411,12 +411,12 @@ test eax, eax
 mov dword ptr [esp + 028h], eax
 fld st(0)
 fsin
-fmul dword ptr ds:[CWaterManager__WaveLevel]
+fmul dword ptr ds:[_ZN8CWeather8WavynessE]
 fmul dword ptr ds:[unk_859018]
 fadd dword ptr ds:[unk_8d3824]
 fstp dword ptr ds:[unk_c21184]
 fcos
-fmul dword ptr ds:[CWaterManager__WaveLevel]
+fmul dword ptr ds:[_ZN8CWeather8WavynessE]
 fmul dword ptr ds:[unk_859018]
 fadd dword ptr ds:[unk_8d3828]
 fstp dword ptr ds:[unk_c21180]
@@ -833,7 +833,7 @@ call near ptr _Z9RwIm3DEndv
 loc_6f00a6:
 mov dword ptr ds:[TempBufferVerticesStored], ebx
 mov dword ptr ds:[TempBufferIndicesStored], ebx
-call near ptr _ZN11CWaterLevel26RenderAndEmptyRenderBufferEv
+call near ptr _ZN11CWaterLevel15RenderBoatWakesEv
 pop edi
 pop esi
 pop ebp

@@ -55,6 +55,8 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 - A function is done once `tools/try-func.py --accept` takes it, and `tools/build.py` still ends in `matches`.
 - **Work in progress is a draft**: it stays in `src/`, in `#ifdef NONMATCHING` with a comment saying what differs. There's no
   separate folder for drafts. The asm stays too, and only `--nonmatching` builds link it ([decompiling.md](decompiling.md#non-matching-builds)).
+- **Bytes the crack rewrote don't stop a function**: if what differs is only the forms the crack reassembled some functions in,
+  `try-func.py --equivalent` records it as equivalent, and the asm stays what's linked ([decompiling.md](decompiling.md#equivalent-functions)).
 - **Workarounds are marked**: code that matches but probably isn't what the original said gets a `// FAKEMATCH (#N): <why>`
   comment and an issue labelled `cleanup` to find the natural form ([decompiling.md](decompiling.md#workarounds)). They're
   fine to merge: the function counts as matching, and the issue keeps the debt visible. Anyone may open a `cleanup` issue

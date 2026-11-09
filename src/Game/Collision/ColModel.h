@@ -17,6 +17,8 @@ class CLink;
 // 0x28 bytes: the box, then the sphere
 class CBoundingBox
 {
+    // CWorld::ProcessLineOfSightSectorList grows and shrinks a col model's box and sphere directly
+    friend class CWorld;
     CBox m_boxBound;  // 0x0
     CSphere m_sphereBound;  // 0x18
 public:
@@ -27,11 +29,14 @@ public:
     CBox &GetBoundBox() { return m_boxBound; }
     void SetBoundRadius(float r) { m_sphereBound.m_fRadius = r; }
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
+    void SetBoundOffset(const CVector &v) { m_sphereBound.m_vecCentre = v; }
     const CVector &GetBoundOffset() const { return m_sphereBound.m_vecCentre; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
     void SetBoundBoxMin(const CVector &vec) { m_boxBound.m_vecMin = vec; }
     void SetBoundBoxMax(const CVector &vec) { m_boxBound.m_vecMax = vec; }
+    void SetBoundBoxMinZ(float z) { m_boxBound.m_vecMin.z = z; }
+    void SetBoundBoxMaxZ(float z) { m_boxBound.m_vecMax.z = z; }
 };
 
 struct CColModelSection
@@ -78,12 +83,15 @@ public:
     CollisionVector *m_pTriCompressedShadVectorArray;  // 0x28
     CColTriangle *m_pShadTriangleArray;  // 0x2c
     CCollisionData();
+    int32 GetNoOfLines() { return m_useDisksNotLines ? 0 : m_nNoOfLines; }
+    CColLine &GetLine(int32 index) { return m_pLineArray[index]; }
+    CColDisk &GetDisk(int32 index) { return m_pDiskArray[index]; }
     CCollisionData &Copy(const CCollisionData &cCol);
     void RemoveCollisionVolumes();
     void GetTrianglePoint(CVector &pt, int32 index) const;
     void GetShadTrianglePoint(CVector &pt, int32 index) const;
     // the count and the sections come right before the triangles here
-    int32 GetNoOfColModelSections() { return ((int32 *)m_pTriangleArray)[-1]; }
+    int32 GetNoOfColModelSections() { return m_useColModelSections ? ((int32 *)m_pTriangleArray)[-1] : 0; }
     const CColModelSection &GetColModelSection(int32 i)
     {
         return ((const CColModelSection *)((int32 *)m_pTriangleArray - 1))[-1 - i];

@@ -248,15 +248,16 @@ void CGlass::WindowRespondsToSoftCollision(CEntity *pEntity, float ImpulsMagnitu
     }
 }
 
-// A draft, but outside NONMATCHING: HasGlassBeenShatteredAtCoors only matches with this defined above it in the file.
-// Only the last factor pair swaps registers: the original subtracts the first GetPosition().x of the x term (ebp)
-// before the second (ebx), where the y and z terms, and all three here, take the second first. 8 bytes differ. Tried:
-// a while loop, x + (y + z), and every other order of the three terms (all further off).
+// HasGlassBeenShatteredAtCoors only matches with this defined above it in the file.
 void CGlass::FindWindowSectorList(CPtrList &list, float *pClosestDist, CEntity **ppNearestGlassEnt, float CoorsX,
                                   float CoorsY, float CoorsZ)
 {
     CPtrNode *pNode;
     float Distance;
+    // FAKEMATCH (#1270): three dead initialised locals (or 7, 11...), only there to move cl's local count: without them
+    // the x term subtracts its two GetPosition().x in the other order (8 bytes). An if/return CPlaceable::GetPosition()
+    // does the same, but breaks six matched functions elsewhere
+    Int32 nDead1 = 0, nDead2 = 0, nDead3 = 0;
 
     for (pNode = list.GetHeadPtr(); pNode;)
     {
