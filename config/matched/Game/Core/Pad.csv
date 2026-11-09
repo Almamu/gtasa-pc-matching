@@ -93,6 +93,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 541bd0,src/Game/Core/Pad.cpp,?ClearMouseHistory@CPad@@QAEXXZ,matching,112,90,,,,
 541c40,src/Game/Core/Pad.cpp,?Update@CPad@@QAEXF@Z,matching,304,90,,,,
 541d70,src/Game/Core/Pad.cpp,?StopPadsShaking@CPad@@SAXXZ,matching,16,90,,,,
+541d80,src/Game/Core/Pad.cpp,??0CPad@@QAE@XZ,matching,16,90,,,,
 541dd0,src/Game/Core/Pad.cpp,?UpdatePads@CPad@@SAXXZ,matching,128,90,,,,
 541e50,src/Game/Core/Pad.cpp,?FixPadsAfterSave@CPad@@SAXXZ,matching,16,90,,,,
 84e130,src/Game/Core/Pad.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

@@ -19,6 +19,12 @@ inline CPad::~CPad()
 {
 }
 
+// not in Android's source: from this binary
+CPad::CPad()
+{
+    Clear(true, true);
+}
+
 // win/osw.cpp's
 bool IsForeground();
 bool isCurrentModeFullscreen();
