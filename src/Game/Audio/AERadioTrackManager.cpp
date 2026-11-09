@@ -348,6 +348,38 @@ void CAERadioTrackManager::AddMusicTrackIndexToHistory(Int8 Station, Int8 MusicT
     }
 }
 
+void CAERadioTrackManager::AddIdentIndexToHistory(Int8 Station, Int32 IdentIndex)
+{
+    if (m_nIdentIndexHistory[Station][0] != IdentIndex)
+    {
+        for (int i = 7; i > 0; i--)
+            m_nIdentIndexHistory[Station][i] = m_nIdentIndexHistory[Station][i - 1];
+        m_nIdentIndexHistory[Station][0] = IdentIndex;
+    }
+}
+
+void CAERadioTrackManager::AddAdvertIndexToHistory(Int8 Station, Int32 AdvertIndex)
+{
+    if (m_nAdvertIndexHistory[Station][0] != AdvertIndex)
+    {
+        for (int i = 39; i > 0; i--)
+            m_nAdvertIndexHistory[Station][i] = m_nAdvertIndexHistory[Station][i - 1];
+        m_nAdvertIndexHistory[Station][0] = AdvertIndex;
+        m_nTracksSinceLastAdvertOrDJList[Station] = 0;
+    }
+}
+
+void CAERadioTrackManager::AddDJBanterIndexToHistory(Int8 Station, Int32 DJBanterIndex)
+{
+    if (m_nDJBanterIndexHistory[Station][0] != DJBanterIndex)
+    {
+        for (int i = 14; i > 0; i--)
+            m_nDJBanterIndexHistory[Station][i] = m_nDJBanterIndexHistory[Station][i - 1];
+        m_nDJBanterIndexHistory[Station][0] = DJBanterIndex;
+        m_nTracksSinceLastAdvertOrDJList[Station] = 0;
+    }
+}
+
 Bool8 CAERadioTrackManager::IsVehicleRadioActive()
 {
     tVehicleAudioSettings *pSettings = CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio();
