@@ -512,8 +512,7 @@ void CTheScripts::UpdateObjectIndices()
     }
 }
 
-#ifdef NONMATCHING
-// the code matches: only the loop's padding differs, three nops in the original where cl puts lea ecx, [ecx]
+// Equivalent: the code matches: only the loop's padding differs, three nops in the original where cl puts lea ecx, [ecx]
 // (protection-rewritten, as in CStreamedScripts::ReadStreamedScriptData)
 void CTheScripts::ReadMultiScriptFileOffsetsFromScript()
 {
@@ -552,7 +551,6 @@ void CTheScripts::ReadMultiScriptFileOffsetsFromScript()
     for (loop = 0; loop < NumberOfMissionScripts; loop++)
         MultiScriptArray[loop].StartOfScriptIndex = ReadInt32FromScript(pCurrentProgramCounter);
 }
-#endif
 
 void CTheScripts::DrawDebugSquare(float X1, float Y1, float X2, float Y2)
 {
