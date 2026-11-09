@@ -279,7 +279,7 @@ public:
     RpClump *GetClump() { return (RpClump *)m_pRwObject; }
     bool IsCompDamageModelAvailable(uint32 nCompIndex)
     {
-        return (m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex)) != 0;
+        return m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex);
     }
     float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
     int32 GetVehicleList() { return m_inList; }

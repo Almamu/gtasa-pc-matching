@@ -7,6 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a06d0,src/Game/Vehicles/Automobile.cpp,??_GCEventVehicleDamageCollision@@UAEPAXI@Z,matching,32,90,,,,
 6a06f0,src/Game/Vehicles/Automobile.cpp,?GetWheelScale@CVehicleModelInfo@@QAEM_N@Z,matching,32,90,,,,
 6a0710,src/Game/Vehicles/Automobile.cpp,?GetWheelModelId@CVehicleModelInfo@@QAEHXZ,matching,16,90,,,,
+6a0720,src/Game/Vehicles/Automobile.cpp,?IsCompDamageModelAvailable@CVehicleModelInfo@@QAE_NI@Z,matching,32,90,,,,
 6a0740,src/Game/Vehicles/Automobile.cpp,?GetCustomPlateMaterial@CVehicleModelInfo@@QAEPAURpMaterial@@XZ,matching,16,90,,,,
 6a0750,src/Game/Vehicles/Automobile.cpp,?GetCurrentAtomicObjectCB@@YAPAURwObject@@PAU1@PAX@Z,matching,32,90,,,,
 6a0770,src/Game/Vehicles/Automobile.cpp,?SetupModelNodes@CAutomobile@@QAEXXZ,matching,48,90,,,,
