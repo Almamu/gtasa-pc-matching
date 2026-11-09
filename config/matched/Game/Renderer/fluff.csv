@@ -29,3 +29,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 717d30,src/Game/Renderer/fluff.cpp,?Update@CEscalator@@QAEXXZ,nonmatching,2128,90,848c10,32,90,848c10
 718580,src/Game/Renderer/fluff.cpp,?Update@CEscalators@@SAXXZ,matching,48,90,,,,
 7185b0,src/Game/Renderer/fluff.cpp,?Update@CMovingThings@@SAXXZ,matching,16,90,,,,
+854c90,src/Game/Renderer/fluff.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+854cb0,src/Game/Renderer/fluff.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+854cd0,src/Game/Renderer/fluff.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+854cf0,src/Game/Renderer/fluff.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+854d10,src/Game/Renderer/fluff.cpp,_$E[_G_fGravity],matching,32,90,,,,
+854d30,src/Game/Renderer/fluff.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

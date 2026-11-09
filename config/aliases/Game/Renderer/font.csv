@@ -1,5 +1,5 @@
 name,label
-?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
+??4CRGBA@@QAEAAV0@ABV0@@Z,_ZN5CRGBAaSERKS_
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_02DKCKIIND@?$CFs?$AA@,aS
 ??_C@_02DPKJAMEF@?$CFd?$AA@,aD
@@ -25,11 +25,13 @@ name,label
 ?InsertPlayerControlKeysInString@CMessages@@SAXPAD@Z,_ZN9CMessages31InsertPlayerControlKeysInStringEPc
 ?IntroTextLines@CTheScripts@@2PAUintro_text_line@@A,_ZN11CTheScripts14IntroTextLinesE
 ?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ?NewLine@CFont@@1EA,_ZN5CFont7NewLineE
 ?NumberOfIntroTextLinesThisFrame@CTheScripts@@2GA,_ZN11CTheScripts31NumberOfIntroTextLinesThisFrameE
 ?OpenFile@CFileMgr@@SAHPBD0@Z,_ZN8CFileMgr8OpenFileEPKcS1_
 ?PS2Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont9PS2SpriteE
 ?PS2Symbol@CFont@@1EA,_ZN5CFont9PS2SymbolE
+?PrintChar@CFont@@SAXMME@Z,_ZN5CFont9PrintCharEffs
 ?ProcessCurrentString@CFont@@SAFEMMPAD@Z,_ZN5CFont20ProcessCurrentStringEhffPt
 ?RenderFontBuffer@CFont@@SAXXZ,_ZN5CFont16RenderFontBufferEv
 ?RenderState@CFont@@2UCFontRenderState@@A,unk_c71aa0
@@ -37,6 +39,8 @@ name,label
 ?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc
 ?Size@CFont@@1PAVCFontSize@@A,_ZN5CFont4SizeE
 ?Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont6SpriteE
+__local_src_Game_Renderer_font__MAX_HORIZ_MOUSE_ACCEL,unk_87289c
+__local_src_Game_Renderer_font__MIN_HORIZONTAL_ACCEL,unk_c71a58
 __local_src_Game_Renderer_font__fontBuffer,unk_c716b0
 __local_src_Game_Renderer_font__pFontBufferPosn,unk_c716a8
 __real@00000000,fZero
@@ -64,5 +68,3 @@ __real@42200000,unk_858a10
 __real@437f0000,sniperZoomValue
 _foreign_table,unk_8d5b98 + 64
 _sscanf,sscanf
-?PrintChar@CFont@@SAXMME@Z,_ZN5CFont9PrintCharEffs
-??4CRGBA@@QAEAAV0@ABV0@@Z,_ZN5CRGBAaSERKS_

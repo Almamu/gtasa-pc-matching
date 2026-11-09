@@ -43,6 +43,15 @@ name,label
 _AudioEngine,AudioEngine
 __local_src_Game_Renderer_glass_?LastTimeGlassBroken@?1??BreakGlassPhysically@CGlass@@SAXVCVector@@M@Z@4IA,unk_c72fa8
 __local_src_Game_Renderer_glass__CoorsWithTriangle,unk_8d5cd8
+__local_src_Game_Renderer_glass__GAME_ACCELERATION_CONST,unk_c71be8
+__local_src_Game_Renderer_glass__GAME_VELOCITY_CONST,unk_c71bf0
+__local_src_Game_Renderer_glass__G_fGravity,unk_c71bec
+__local_src_Game_Renderer_glass__HEADER_CONST_100_3_6,unk_c71be4
+__local_src_Game_Renderer_glass__HEADER_CONST_1_50,unk_c71be0
+__local_src_Game_Renderer_glass__HEADER_CONST_3_6,unk_87293c
+__local_src_Game_Renderer_glass__HEADER_CONST_50,unk_872940
+__local_src_Game_Renderer_glass__MAX_HORIZ_MOUSE_ACCEL,unk_872938
+__local_src_Game_Renderer_glass__MIN_HORIZONTAL_ACCEL,unk_c71bdc
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@3ac49ba6,unk_863e38
@@ -50,7 +59,9 @@ __real@3b03126f,unk_858f44
 __real@3c23d70a,unk_858c58
 __real@3ca3d70a,unk_858b38
 __real@3d23d70a,unk_858cec
+__real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c
+__real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
 __real@3eaaaaab,unk_859040
 __real@3eb33333,unk_858f9c

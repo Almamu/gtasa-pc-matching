@@ -2,10 +2,13 @@ name,label
 ?Array@CWindModifiers@@2PAVCWindModifier@@A,unk_c81458
 ?Number@CWindModifiers@@2HA,_ZN14CWindModifiers6NumberE
 ?TheCamera@@3VCCamera@@A,TheCamera
+__local_src_Game_Renderer_windmodifiers__MAX_HORIZ_MOUSE_ACCEL,unk_872a90
+__local_src_Game_Renderer_windmodifiers__MIN_HORIZONTAL_ACCEL,unk_c81454
 __real@00000000,fZero
 __real@3a03126f,unk_859978
 __real@3ccccccd,unk_859038
 __real@3d088889,unk_858f10
+__real@3d800000,unk_858620
 __real@3e4ccccd,unk_858cc4
 __real@3f800000,fOne
 __real@41700000,unk_858b48
