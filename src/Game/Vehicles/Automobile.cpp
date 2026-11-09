@@ -2330,8 +2330,9 @@ static float BONNET_DRAG_MULT = 0.05f;
 
 #ifdef NONMATCHING
 // exact but for the x term of the last DotProduct, which the original loads the other way round (m_vecMoveSpeed.x
-// first). Not changed by the operands' order, GetMoveSpeed(), Android's order for the first DotProduct, the product in
-// a local, 0.4f on the left or the drafts' bodies (docs/symptoms/*x87-operand-order-follows*)
+// first). Not changed by the operands' order, GetMoveSpeed() (there or in the bonnet's SetMoveSpeed), Android's order
+// for the first DotProduct, the product in a local, 0.4f on the left, BONNET_DRAG_MULT as Android's function-local
+// static or extern, a const CMatrix's GetForward() or the drafts' bodies (docs/symptoms/*x87-operand-order-follows*)
 void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 {
     uint8 Status = Damage.GetDoorStatus(DoorID);
@@ -8035,8 +8036,11 @@ void CAutomobile::ProcessControl()
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as DeadPedMakesTyresBloody after it matched with it
    in the file. 0x784 bytes against the original's 0x780: the original keeps pCar in edi and reloads it from the stack in
    places, where cl keeps it on the stack and goes through edx and ecx; the instructions are otherwise the same. Its
-   MIN(m_fMass / 1000.0f, 1.0f) is `fld 1.0; fcomp st(1)` in the original, as for a MIN(1.0f, ...), but swapping both
-   MINs made it 0x794 bytes */
+   MIN(m_fMass / 1000.0f, 1.0f) is `fld 1.0; fcomp st(1)` in the original: MIN(1.0f, m_fMass / 1000.0f) gives exactly
+   that code for both MINs, but leaves the function 0x794 bytes (the register choice gets worse), so it isn't changed
+   here. Also tried (#273, rest3): the bike's pCar = NULL first, a switch on the base type, a per-loop i, pBike declared
+   first, uninitialised pCar/pBike, GetMoveSpeed()/GetMass() getters and a CPed *pPed = this; none moves `this` into
+   edi */
 void CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
     CPtrNode *pNode;
