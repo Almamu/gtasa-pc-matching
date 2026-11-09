@@ -20,3 +20,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 72af70,src/Game/Renderer/weather.cpp,?RenderRainStreaks@CWeather@@SAXXZ,matching,1728,90,,,,
 72b630,src/Game/Renderer/weather.cpp,?UpdateInTunnelness@CWeather@@SAXXZ,matching,544,90,,,,
 72b850,src/Game/Renderer/weather.cpp,?Update@CWeather@@SAXXZ,matching,4176,90,,,,
+855510,src/Game/Renderer/weather.cpp,_$E[?m_WeatherAudioEntity@CWeather@@0VCAEWeatherAudioEntity@@A],matching,32,90,,,,
+856c10,src/Game/Renderer/weather.cpp,_$Ed[?m_WeatherAudioEntity@CWeather@@0VCAEWeatherAudioEntity@@A],matching,16,90,,,,

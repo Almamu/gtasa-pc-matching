@@ -1,4 +1,5 @@
 name,label
+??0CMemoryHeap@@QAE@XZ,dummy_72E860
 ?GetSizeOfHoles@CMemoryHeap@@QBEHXZ,_sub_72E980
 ?Init@CMemoryHeap@@QAEXPAXI_N@Z,_ZN11CMemoryHeap4InitEPvjb
 ?Malloc@CMemoryHeap@@QAEPAXI@Z,sub_72ed80
