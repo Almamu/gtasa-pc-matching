@@ -5,6 +5,7 @@ name,label
 ??1CTaskSimpleNone@@UAE@XZ,_ZN15CTaskSimpleNoneD2Ev
 ??1CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE@XZ,??1CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAE@XZ
 ??_7?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@6B@,??_7CTaskComplexMoveSeekEntity@@6B@
+??_7CEventCreatePartnerTask@@6B@,_ZTV23CEventCreatePartnerTask
 ??_7CEventPlayerCommandToGroupAttack@@6B@,__vt__CEventPlayerCommandToGroup
 ??_7CPedGroupDefaultTaskAllocator@@6B@,_ZTV29CPedGroupDefaultTaskAllocator
 ??_7CPedGroupDefaultTaskAllocatorChat@@6B@,_ZTV33CPedGroupDefaultTaskAllocatorChat
@@ -19,6 +20,7 @@ name,label
 ??_C@_04NKFKOIHC@Chat?$AA@,aChat
 ??_C@_0O@DGGGCFMJ@CompGreetResp?$AA@,aCompgreetresp
 ??_C@_0P@HMCKJIEG@CompDoDealResp?$AA@,aCompdodealresp
+??_ECEventCreatePartnerTask@@UAEPAXI@Z,_ZN23CEventCreatePartnerTaskD0Ev
 ??_ECTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z,_CTaskAllocator_86C80C__scalar_destructor
 ??_ECTaskComplexBeStill@@UAEPAXI@Z,??_GCTaskComplexBeStill@@UAEPAXI@Z
 ??_ECTaskSimpleNone@@UAEPAXI@Z,_ZN15CTaskSimpleNoneD0Ev
@@ -27,12 +29,14 @@ name,label
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?Abort@CTaskAllocator@@UAEXXZ,nullsub_169
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
+?AffectsPed@CEventCreatePartnerTask@@UBE_NPAVCPed@@@Z,_ZNK23CEventCreatePartnerTask10AffectsPedEP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorChat@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK33CPedGroupDefaultTaskAllocatorChat20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorFollowAnyMeans@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK43CPedGroupDefaultTaskAllocatorFollowAnyMeans20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorFollowLimited@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK42CPedGroupDefaultTaskAllocatorFollowLimited20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorRandom@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK35CPedGroupDefaultTaskAllocatorRandom20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorSitInLeaderCar@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK43CPedGroupDefaultTaskAllocatorSitInLeaderCar20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorStandStill@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK39CPedGroupDefaultTaskAllocatorStandStill20AllocateDefaultTasksEP9CPedGroupP4CPed
+?Clone@CEventCreatePartnerTask@@UBEPAVCEvent@@XZ,_ZNK23CEventCreatePartnerTask5CloneEv
 ?Clone@CTaskComplexBeStill@@UBEPAVCTask@@XZ,_ZNK19CTaskComplexBeStill5CloneEv
 ?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleNone5CloneEv
 ?Clone@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEPAVCTask@@XZ,_ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv
@@ -51,7 +55,10 @@ name,label
 ?Flush@CPedGroup@@QAEXXZ,sub_5fb790
 ?Flush@CPedTaskPair@@QAEXXZ,sub_5e95b0
 ?Get@CPedGroupDefaultTaskAllocators@@SAPBVCPedGroupDefaultTaskAllocator@@H@Z,_ZN30CPedGroupDefaultTaskAllocators3GetEi
+?GetEventPriority@CEventCreatePartnerTask@@UBEHXZ,dummy_5F6410
+?GetEventType@CEventCreatePartnerTask@@UBEHXZ,_ZNK23CEventCreatePartnerTask12GetEventTypeEv
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
+?GetLifeTime@CEventCreatePartnerTask@@UBEHXZ,_ZNK23CEventCreatePartnerTask11GetLifeTimeEv
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexBeStill@@UBEHXZ,_ZNK19CTaskComplexBeStill11GetTaskTypeEv
