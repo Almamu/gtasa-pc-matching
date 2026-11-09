@@ -2590,8 +2590,8 @@ void CVehicleModelInfo::LoadVehicleColours()
 // The same code but for where one block goes: the original keeps the unknown extension's `*pDot = '.'` arm in place,
 // after the SCM arm, with a near jmp to the loop's `prevModel = -1`; cl moves it down to just before the name check's
 // failure block (a short jmp), which shifts everything after the SCM arm by 4 bytes. Writing the name check as
-// Android's negated form or as an if/else round the whole body, and the DFF arm's test the other way round, didn't
-// move it.
+// Android's negated form, as two tests or as an if/else round the whole body, an early return for the file, and the
+// DFF arm's test the other way round didn't move it.
 void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
 {
     int32 fid;
