@@ -17,7 +17,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 444040,src/Game/Control/gangwars.cpp,?CheerVictory@CGangWars@@SAXXZ,matching,656,90,,,,
 444300,src/Game/Control/gangwars.cpp,?StartDefensiveGangWar@CGangWars@@SAXXZ,matching,432,90,,,,
 4444b0,src/Game/Control/gangwars.cpp,?ClearTheStreets@CGangWars@@SAXXZ,equivalent,128,90,,,,
+444530,src/Game/Control/gangwars.cpp,?TellGangMembersTo@CGangWars@@SAXH@Z,nonmatching,736,90,837830,96,cc,837830
 445b30,src/Game/Control/gangwars.cpp,?AttackWaveOvercome@CGangWars@@SA_NXZ,matching,256,90,,,,
+445c30,src/Game/Control/gangwars.cpp,?ReleasePedsInAttackWave@CGangWars@@SAH_N_N@Z,equivalent,496,90,837910,32,cc,837910
 445e20,src/Game/Control/gangwars.cpp,?ReleaseCarsInAttackWave@CGangWars@@SAXXZ,matching,96,90,,,,
 445e80,src/Game/Control/gangwars.cpp,?MakePlayerGainInfluenceInZone@CGangWars@@SA_NM@Z,matching,208,90,,,,
 445f50,src/Game/Control/gangwars.cpp,?StrengthenPlayerInfluenceInZone@CGangWars@@SAXH@Z,matching,128,90,,,,

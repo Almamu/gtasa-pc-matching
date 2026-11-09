@@ -1,6 +1,7 @@
 #include "gangwars.h"
 #include "script.h"
 #include "../Core/General.h"
+#include "../Event/Events.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../Core/Stats.h"
@@ -18,6 +19,8 @@
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Task/TaskAttack.h"
+#include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
@@ -433,6 +436,67 @@ void CGangWars::ClearTheStreets()
     }
 }
 
+#ifdef NONMATCHING
+// Everything but one instruction is cl's or a byte the crack reassembled (this function was moved): the bInVehicle test
+// before IsDriver is test eax, edi (85 f8) where cl gives test edi, eax (85 c7), the same operands the other way round.
+// cl puts the mask register first in every such test seen in the game (mov edi, 100h; test edi, eax), and the crack
+// swapped base and index in the same function, so it's likely its assembler again, but --equivalent compares the
+// operands in order
+void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
+{
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed && !pPed->IsPlayer())
+        {
+            // the gang 2 test last, where Android has it first
+            if (pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG10 &&
+                pPed->GetPedType() != PEDTYPE_GANG2)
+            {
+                switch (ToDoWhat)
+                {
+                case 0:
+                {
+                    CPed *pTargetPed = FindPlayerPed(-1);
+                    CTaskComplexKillPedOnFoot *pTask = new CTaskComplexKillPedOnFoot(pTargetPed, -1, 0, 0, 0, 2);
+                    CEventScriptCommand event(3, pTask, false);
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+                    break;
+                }
+                case 1:
+                    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle->IsDriver(pPed))
+                    {
+                        CTaskComplexCarDriveWander *pTask =
+                            new CTaskComplexCarDriveWander(pPed->m_pMyVehicle, 0, 10.0f);
+                        CEventScriptCommand event(3, pTask, false);
+                        pPed->GetPedIntelligence()->AddEvent(event, false);
+                    }
+                    else if (pPed->m_nPedFlags.bInVehicle)
+                    {
+                        CTaskSimpleCarDrive *pTask = new CTaskSimpleCarDrive(pPed->m_pMyVehicle, NULL, false);
+                        CEventScriptCommand event(3, pTask, false);
+                        pPed->GetPedIntelligence()->AddEvent(event, false);
+                    }
+                    else
+                    {
+                        CTaskComplexWander *pTask =
+                            new CTaskComplexWanderGang(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), 5000, true,
+                                                       CTaskComplexWander::ms_fTargetRadius);
+                        CEventScriptCommand event(3, pTask, false);
+                        pPed->GetPedIntelligence()->AddEvent(event, false);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+#endif
+
 bool CGangWars::AttackWaveOvercome()
 {
     Int32 PedsInWave = 0;
@@ -461,6 +525,48 @@ bool CGangWars::AttackWaveOvercome()
     }
 
     return PedsInWave <= 1 && PedsInWaveNearby == 0;
+}
+
+Int32 CGangWars::ReleasePedsInAttackWave(bool bKillAllBlips, const bool bMakePedsWanderAway)
+{
+    Int32 PedsReleased = 0;
+
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        {
+            if (pPed && pPed->m_nPedFlags.bPartOfAttackWave)
+            {
+                pPed->m_nPedFlags.bPartOfAttackWave = false;
+                pPed->SetCharCreatedBy(RANDOM_CHAR);
+                PedsReleased++;
+
+                CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed));
+                pPed->m_nPedFlags.bClearRadarBlipOnDeath = false;
+
+                if (bMakePedsWanderAway)
+                {
+                    CTask *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
+                    CEventScriptCommand eventWander(3, pTaskWander, false);
+                    pPed->GetPedIntelligence()->AddEvent(eventWander, false);
+
+                    pPed->m_acquaintances = CPedType::GetPedTypeAcquaintances(pPed->GetPedType());
+                }
+            }
+
+            // bKillAllBlips first, where Android tests pPed first
+            if (bKillAllBlips && pPed && pPed->m_nPedFlags.bClearRadarBlipOnDeath)
+            {
+                CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed));
+                pPed->m_nPedFlags.bClearRadarBlipOnDeath = false;
+            }
+        }
+    }
+
+    return PedsReleased;
 }
 
 void CGangWars::ReleaseCarsInAttackWave()
