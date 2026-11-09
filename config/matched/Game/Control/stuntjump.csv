@@ -13,6 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 49c8f0,src/Game/Control/stuntjump.cpp,??0?$CPool@VCStuntJump@@V1@@@QAE@HPBD@Z,equivalent,96,90,,,,
 49c950,src/Game/Control/stuntjump.cpp,??1?$CPool@VCStuntJump@@V1@@@QAE@XZ,matching,80,90,,,,
 49c9a0,src/Game/Control/stuntjump.cpp,?Empty@?$CPool@VCStuntJump@@V1@@@QAEXXZ,equivalent,64,90,,,,
+49c9e0,src/Game/Control/stuntjump.cpp,?New@?$CPool@VCStuntJump@@V1@@@QAEPAVCStuntJump@@XZ,equivalent,112,90,,,,
 49ca50,src/Game/Control/stuntjump.cpp,?Init@CStuntJumpManager@@SAXXZ,equivalent,95,90,838e50,32,cc,838e50
 49cb10,src/Game/Control/stuntjump.cpp,?ShutdownForRestart@CStuntJumpManager@@SAXXZ,matching,48,90,,,,
 49cb40,src/Game/Control/stuntjump.cpp,?AddOne@CStuntJumpManager@@SAHABVCBoundBox@@0ABVCVector@@H@Z,matching,128,90,,,,

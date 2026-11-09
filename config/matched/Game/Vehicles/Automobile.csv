@@ -11,7 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a0740,src/Game/Vehicles/Automobile.cpp,?GetCustomPlateMaterial@CVehicleModelInfo@@QAEPAURpMaterial@@XZ,matching,16,90,,,,
 6a0750,src/Game/Vehicles/Automobile.cpp,?GetCurrentAtomicObjectCB@@YAPAURwObject@@PAU1@PAX@Z,matching,32,90,,,,
 6a0770,src/Game/Vehicles/Automobile.cpp,?SetupModelNodes@CAutomobile@@QAEXXZ,matching,48,90,,,,
-6a07a0,src/Game/Vehicles/Automobile.cpp,?HydraulicControl@CAutomobile@@QAEXXZ,nonmatching,3264,90,,,,
+6a07a0,src/Game/Vehicles/Automobile.cpp,?HydraulicControl@CAutomobile@@QAEXXZ,matching,3264,90,,,,
 6a1460,src/Game/Vehicles/Automobile.cpp,?UpdateMovingCollision@CAutomobile@@QAE_NM@Z,matching,2672,90,847ea0,32,cc,847ea0
 6a1ed0,src/Game/Vehicles/Automobile.cpp,?AddMovingCollisionSpeed@CAutomobile@@UAE?AVCVector@@AAV2@@Z,matching,640,90,,,,
 6a2150,src/Game/Vehicles/Automobile.cpp,?GetMovingCollisionOffset@CAutomobile@@QAEMXZ,matching,192,90,,,,
@@ -111,6 +111,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6afa20,src/Game/Vehicles/Automobile.cpp,?CloseBoot@CAutomobile@@QAEXXZ,matching,240,90,848100,32,cc,848100
 6afb10,src/Game/Vehicles/Automobile.cpp,?ProcessSuspension@CAutomobile@@UAEXXZ,matching,2944,90,,,,
 6b0690,src/Game/Vehicles/Automobile.cpp,?DoHeliDustEffect@CAutomobile@@QAEXMM@Z,matching,1024,90,848120,32,cc,848120
+6b0a90,src/Game/Vehicles/Automobile.cpp,??0CAutomobile@@QAE@HEE@Z,matching,2208,90,848140,48,cc,848140
 6b1330,src/Game/Vehicles/Automobile.cpp,??_GCAutomobile@@UAEPAXI@Z,matching,32,90,,,,
 6b1350,src/Game/Vehicles/Automobile.cpp,?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,304,90,,,,
 6b1480,src/Game/Vehicles/Automobile.cpp,?SetPanelDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,384,90,,,,

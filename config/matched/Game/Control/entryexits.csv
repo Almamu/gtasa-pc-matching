@@ -45,7 +45,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 43f1f0,src/Game/Control/entryexits.cpp,?WarpGangWithPlayer@CEntryExit@@QAEXPAVCPed@@@Z,matching,704,90,,,,
 43f4b0,src/Game/Control/entryexits.cpp,?FindNearestEntryExit@CEntryExitManager@@SAHABVCVector2D@@MH@Z,matching,384,90,837730,32,cc,837730
 43f630,src/Game/Control/entryexits.cpp,?FindNearestDoor@CEntryExitManager@@SAPAVCEntity@@ABVCEntryExit@@M@Z,matching,240,90,,,,
+43f720,src/Game/Control/entryexits.cpp,??0?$CPool@VCEntryExit@@V1@@@QAE@HPBD@Z,equivalent,96,90,,,,
 43f780,src/Game/Control/entryexits.cpp,??1?$CPool@VCEntryExit@@V1@@@QAE@XZ,matching,80,90,,,,
+43f7d0,src/Game/Control/entryexits.cpp,?New@?$CPool@VCEntryExit@@V1@@@QAEPAVCEntryExit@@XZ,equivalent,112,90,,,,
 43f840,src/Game/Control/entryexits.cpp,?Delete@?$CPool@VCEntryExit@@V1@@@QAEXPAVCEntryExit@@@Z,matching,64,90,,,,
 43f880,src/Game/Control/entryexits.cpp,?Init@CEntryExitManager@@SAXXZ,matching,208,90,837750,32,90,837750
 43f950,src/Game/Control/entryexits.cpp,??_G?$CPool@VCEntryExit@@V1@@@QAEPAXI@Z,matching,96,90,,,,

@@ -90,6 +90,7 @@ name,label
 ?GetDooorAngleOpenRatio@CAutomobile@@UBEMI@Z,_ZNK11CAutomobile22GetDooorAngleOpenRatioEj
 ?GetDoorStatus@CDamageManager@@QBEIW4eDoors@@@Z,_ZNK14CDamageManager13GetDoorStatusE6eDoors
 ?GetEventType@CEventVehicleDamageCollision@@UBEHXZ,dummy_6A0660
+?GetFlyingPointer@cHandlingDataMgr@@QAEPAUtFlyingHandlingData@@E@Z,_ZN16cHandlingDataMgr16GetFlyingPointerEh
 ?GetForward@CMatrix@@QAEAAVCVector@@XZ,dummy_41BD10
 ?GetHeightAboveRoad@CAutomobile@@UBEMXZ,_ZNK11CAutomobile18GetHeightAboveRoadEv
 ?GetIsHandbrakeOn@CVehicle@@QBE_NXZ,dummy_4F4CA0
@@ -119,6 +120,7 @@ name,label
 ?HideAllComponentsAtomicCB@CVehicleModelInfo@@SAPAURpAtomic@@PAU2@PAX@Z,_ZN17CVehicleModelInfo25HideAllComponentsAtomicCBEP8RpAtomicPv
 ?HornJustDown@CPad@@QAE_NXZ,_ZN4CPad12HornJustDownEv
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
+?Initialise@CAEVehicleAudioEntity@@QAEXPAVCEntity@@@Z,_ZN21CAEVehicleAudioEntity10InitialiseEP7CEntity
 ?IsAlarmActivated@CVehicle@@QBE_NXZ,sub_4f4ce0
 ?IsDoorClosed@CAutomobile@@UBE_NI@Z,_ZNK11CAutomobile12IsDoorClosedEj
 ?IsDoorFullyOpen@CAutomobile@@UBE_NI@Z,_ZNK11CAutomobile15IsDoorFullyOpenEj
@@ -137,6 +139,7 @@ name,label
 ?MI_HARVESTERBODYPART2@@3GA,_miKmbDeadleg
 ?MI_HARVESTERBODYPART3@@3GA,_miKmbDeadhead
 ?MI_HARVESTERBODYPART4@@3GA,MI_HARVESTERBODYPART4
+?MI_HYDRAULICS@@3GA,MI_HYDRAULICS
 ?MakeTyresMuddySectorList@CPed@@QAEXAAVCPtrList@@@Z,_ZN4CPed24MakeTyresMuddySectorListER8CPtrList
 ?MakeWayForCarWithSiren@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI22MakeWayForCarWithSirenEP8CVehicle
 ?Max@CMaths@@SAMMM@Z,_max_0
@@ -277,15 +280,15 @@ __local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_POS@?DM@??UpdateWheel
 __local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_SIZE@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,unk_8d31d4
 __local_src_Game_Vehicles_Automobile_?HB_REARSTEER_RETURN_FRAC@?EL@??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,unk_8d3204
 __local_src_Game_Vehicles_Automobile_?HB_REARSTEER_TURN_FRAC@?EL@??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,unk_8d3208
-__local_src_Game_Vehicles_Automobile_?HYDRAULIC_STICK_ROTATE_ANGLE@?FF@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31bc
+__local_src_Game_Vehicles_Automobile_?HYDRAULIC_STICK_ROTATE_ANGLE@?FI@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31bc
 __local_src_Game_Vehicles_Automobile_?HYDRAULIC_Y_ROTATION_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,unk_8d3210
 __local_src_Game_Vehicles_Automobile_?HYDRAULIC_Y_ROTATION_SPEED_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,unk_8d320c
 __local_src_Game_Vehicles_Automobile_?TEST_CAR_LINE_COL_MAX_CHANGE@?FC@??ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,unk_8d31fc
 __local_src_Game_Vehicles_Automobile_?TEST_CAR_LINE_COL_MIN_CHANGE@?FC@??ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,unk_8d3200
 __local_src_Game_Vehicles_Automobile_?TEST_FORKLIFT_VEL_MULT@?BK@??AddMovingCollisionSpeed@CAutomobile@@UAE?AVCVector@@AAV3@@Z@4MA,unk_8d31c0
-__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_DOWN@?IG@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b8
-__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP@?IG@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b4
-__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP_SLOW@?IG@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b0
+__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_DOWN@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b8
+__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b4
+__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP_SLOW@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b0
 __local_src_Game_Vehicles_Automobile_?VEH_DAMAGE_TEMPACT_DOTLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,unk_8d31c8
 __local_src_Game_Vehicles_Automobile_?VEH_DAMAGE_TEMPACT_IMPLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,unk_8d31c4
 __local_src_Game_Vehicles_Automobile_?aBanditoSuspensionComponents@?LM@??PreRender@CAutomobile@@UAEXXZ@4PAIA,unk_8d31d8
@@ -295,6 +298,7 @@ __local_src_Game_Vehicles_Automobile_?matW2B@?1??RcbanditCheck1CarWheels@CAutomo
 __local_src_Game_Vehicles_Automobile__$Ed[?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A],unknown_libname_204
 __local_src_Game_Vehicles_Automobile__BILLS_EXTENSION_LIMIT,unk_870fd0
 __local_src_Game_Vehicles_Automobile__BONNET_DRAG_MULT,unk_8d31cc
+__local_src_Game_Vehicles_Automobile__BRAKE_TO_REVERSE_DURATION,unk_870fd4
 __local_src_Game_Vehicles_Automobile__BURNOUT_STEER_MULT,unk_871024
 __local_src_Game_Vehicles_Automobile__CAR_DEBRIS_TOWARDCAM_MULT,unk_871020
 __local_src_Game_Vehicles_Automobile__CAR_INAIR_MOUSE_MULT,unk_871040
@@ -304,6 +308,7 @@ __local_src_Game_Vehicles_Automobile__CAR_STEER_SMOOTH_RATE,unk_871058
 __local_src_Game_Vehicles_Automobile__CAR_TOWBAR_OFFSET_Y,unk_87109c
 __local_src_Game_Vehicles_Automobile__CEMENT_ROT_SPEED_MULT,unk_871054
 __local_src_Game_Vehicles_Automobile__CEMENT_TILT_ANGLE,unk_871050
+__local_src_Game_Vehicles_Automobile__DAMAGED_DOOR_MAX_ANGLE,unk_870fd8
 __local_src_Game_Vehicles_Automobile__DEFAULT_COLLISION_MOVERATE,unk_871008
 __local_src_Game_Vehicles_Automobile__DOZER_COL_ANGLEMULT,unk_871010
 __local_src_Game_Vehicles_Automobile__FORKLIFT_COLLISION_MOVERATE,unk_871018
@@ -382,6 +387,7 @@ __real@3c000000,unk_858b88
 __real@3c23d70a,unk_858c58
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
+__real@3cf5c28f,unk_858b10
 __real@3d23d70a,unk_858cec
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
@@ -408,6 +414,7 @@ __real@3f4ccccd,unk_858c98
 __real@3f733333,unk_858ef0
 __real@3f7fff58,unk_871258
 __real@3f800000,fOne
+__real@3f847ae147ae147b,unk_85a308
 __real@3f8ccccd,unk_858f14
 __real@3f933333,unk_863264
 __real@3f99999a,unk_858f08

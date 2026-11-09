@@ -517,6 +517,258 @@ void CAutomobile::CloseAllDoors()
     }
 }
 
+CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLines)
+    : CVehicle(CreatedBy)
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
+    int32 nHandlingIndex = pModelInfo->GetHandlingId();
+
+    m_baseVehicleType = m_vehicleType = VEHICLE_TYPE_CAR;
+    m_BlowUpTimer = 0.0f;
+    nBrakesOn = 0;
+
+    // PC tests the flag with an if/else, where Android converts it to a bool
+    if (m_sAllTaxiLights)
+        m_nAutomobileFlags.bTaxiLight = true;
+    else
+        m_nAutomobileFlags.bTaxiLight = false;
+    m_nAutomobileFlags.bShouldNotChangeColour = false;
+    m_nAutomobileFlags.bWaterTight = false;
+    m_nAutomobileFlags.bDoesNotGetDamagedUpsideDown = false;
+    m_nAutomobileFlags.bCanBeVisiblyDamaged = true;
+    m_nAutomobileFlags.bTankExplodesCars = true;
+    m_nAutomobileFlags.bIsBoggedDownInSand = false;
+    m_nAutomobileFlags.bIsMonsterTruck = false;
+
+    SetModelIndex(nModelIndex);
+
+    pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
+
+    hFlagsLocal = pHandling->hFlags;
+
+    if ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (CGeneral::GetRandomNumber() & 3) == 0)
+    {
+        AddVehicleUpgrade(MI_HYDRAULICS);
+    }
+
+    pFlyingHandling = mod_HandlingManager.GetFlyingPointer(nHandlingIndex);
+
+    fBrakeCount = BRAKE_TO_REVERSE_DURATION;
+    m_fGasPedalAudioRevs = 0.0f;
+    m_fEngineRevs = 0.0f;
+    m_fEngineForce = 0.0f;
+
+    pModelInfo->ChooseVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4, 1);
+
+    m_nVehicleFlags.bIsVan = false;
+    m_nVehicleFlags.bIsBus = false;
+    m_nVehicleFlags.bIsBig = false;
+    m_nVehicleFlags.bLowVehicle = false;
+
+    if (pHandling->mFlags & MF_IS_VAN)
+        m_nVehicleFlags.bIsVan = true;
+    if (pHandling->mFlags & MF_IS_BIG)
+        m_nVehicleFlags.bIsBig = true;
+    if (pHandling->mFlags & MF_IS_BUS)
+        m_nVehicleFlags.bIsBus = true;
+    if (pHandling->mFlags & MF_IS_LOW)
+        m_nVehicleFlags.bLowVehicle = true;
+
+    if (m_nVehicleFlags.bIsBus)
+    {
+        Door[FRONT_LEFT_DOOR].Init(-HALFPI, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[FRONT_RIGHT_DOOR].Init(HALFPI, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+    }
+    else
+    {
+        Door[FRONT_LEFT_DOOR].Init(-PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[FRONT_RIGHT_DOOR].Init(PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+    }
+
+    if (GetModelIndex() == 432)
+    {
+        Door[REAR_LEFT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+        Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+
+        RwObject *pRwObject;
+
+        pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LM]);
+        rwObjectSetFlags(pRwObject, 0);
+        pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_RM]);
+        rwObjectSetFlags(pRwObject, 0);
+    }
+    else if (m_nVehicleFlags.bIsVan)
+    {
+        Door[REAR_LEFT_DOOR].Init(-HALFPI, 0.0f, DOOR_DIRN_POS_X, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[REAR_RIGHT_DOOR].Init(HALFPI, 0.0f, DOOR_DIRN_NEG_X, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+    }
+    else
+    {
+        Door[REAR_LEFT_DOOR].Init(-PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[REAR_RIGHT_DOOR].Init(PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+    }
+
+    if (pHandling->mFlags & MF_REVERSE_BONNET)
+        Door[BONNET].Init(-PI * 0.3f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_X, DOOR_FLAG_BONNET);
+    else
+        Door[BONNET].Init(PI * 0.3f, 0.0f, DOOR_DIRN_POS_Y, DOOR_AXIS_X, DOOR_FLAG_BONNET);
+
+    if (pHandling->mFlags & MF_HANGING_BOOT)
+        Door[BOOT].Init(-PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Z, DOOR_AXIS_X, DOOR_FLAG_LATCHES);
+    else if (pHandling->mFlags & MF_TAILGATE_BOOT)
+        Door[BOOT].Init(HALFPI, 0.0f, DOOR_DIRN_POS_Z, DOOR_AXIS_X, DOOR_FLAG_LATCHES);
+    else
+        Door[BOOT].Init(-PI * 0.3f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_X, DOOR_FLAG_LATCHES);
+
+    if (pHandling->mFlags & MF_NO_DOORS)
+    {
+        Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(FRONT_RIGHT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(REAR_LEFT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(REAR_RIGHT_DOOR, DT_DOOR_MISSING);
+    }
+
+    for (int i = 0; i < MAX_DOORS; i++)
+        DoorRotation[i] = CGeneral::GetRandomNumberInRange(-DAMAGED_DOOR_MAX_ANGLE, DAMAGED_DOOR_MAX_ANGLE);
+
+    if (GetModelIndex() == 525 && m_aCarNodes[CAR_MISC_B])
+    {
+        if (BouncingPanels[0].GetCompIndex() == -1)
+            BouncingPanels[0].SetPanel(CAR_MISC_B, 2, 1.0f);
+    }
+    else if (GetModelIndex() == 531 && m_aCarNodes[CAR_BOOT])
+    {
+        if (BouncingPanels[0].GetCompIndex() == -1)
+            BouncingPanels[0].SetPanel(CAR_BOOT, 1, 1.0f);
+    }
+
+    if (hFlagsLocal & HF_SWINGING_CHASSIS)
+    {
+        ChassisDoor.m_nDoorState = 1;
+
+        float fMaxAngle = 0.02f;
+        if (GetModelIndex() == 598 || GetModelIndex() == 419)
+            fMaxAngle = 0.03f;
+        else if (GetModelIndex() == 409)
+            fMaxAngle = 0.01f;
+
+        ChassisDoor.Init(fMaxAngle * PI, fMaxAngle * -PI, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z,
+                         DOOR_FLAG_SPRING | DOOR_FLAG_KEEP_STATE);
+    }
+    else if (GetModelIndex() == 544)
+    {
+        ChassisDoor.Init(PI * 0.1f, -PI * 0.1f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_KEEP_STATE | DOOR_FLAG_SLOW);
+        ChassisDoor.m_nDoorState = 1;
+    }
+
+    m_vecOldMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecOldTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+    m_fMass = pHandling->fMass;
+    m_fTurnMass = pHandling->fTurnMass;
+    m_vecCOM = pHandling->CentreOfMass;
+    m_fElasticity = 0.05f;
+    m_fBuoyancyConstant = pHandling->fBuoyancyConstant;
+
+    if (pHandling->fDragCoeff > 0.01f)
+        m_fAirResistance = pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f;
+    else
+        m_fAirResistance = pHandling->fDragCoeff;
+
+    ZRot = ZRotSpeed = 0.0f;
+
+    m_nBusDoorTimer = 0;
+    m_nBusDoorStart = 0;
+
+    m_fSteerAngle = 0.0f;
+    m_fGasPedal = 0.0f;
+    m_fBrakePedal = 0.0f;
+
+    pEntityThatSetUsOnFire = NULL;
+
+    m_fGasPedalAudioRevs = 0.0f;
+
+    fPrevSpeed = 0.0f;
+    m_nSuspensionHydraulics = 0;
+    m_nOldSuspensionHydraulics = 0;
+
+    for (int32 i = 0; i < 4; i++)
+    {
+        m_aGroundPhysicalPtrs[i] = NULL;
+        m_aGroundOffsets[i] = CVector(0.0f, 0.0f, 0.0f);
+        m_aWheelRatios[i] = 1.0f;
+        m_aRatioHistory[i] = 1.0f;
+        m_aWheelCounts[i] = 0.0f;
+        m_aWheelPitchAngles[i] = 0.0f;
+        m_aWheelAngularVelocity[i] = 0.0f;
+        m_aWheelLongitudinalSlip[i] = 0.0f;
+        m_aWheelState[i] = 0;
+
+        aWheelSkidmarkType[i] = SKIDMARKTYPE_DEFAULT;
+        bWheelBloody[i] = false;
+    }
+
+    nNoOfContactWheels = 0;
+    m_nDriveWheelsOnGround = 0;
+    m_nDriveWheelsOnGroundLastFrame = 0;
+    m_fHeightAboveRoad = 0.0f;
+    m_fRearHeightAboveRoad = 0.0f;
+    m_fExtraTractionMult = 1.0f;
+    m_fTyreTemp = 1.0f;
+
+    if (DoSuspensionLines)
+        SetupSuspensionLines();
+
+    SetStatus(STATUS_SIMPLE);
+    m_nNumPassengers = 0;
+
+    if (m_eDoorLockState == CARLOCK_UNLOCKED)
+    {
+        if (IsLawEnforcementVehicle())
+            m_eDoorLockState = CARLOCK_LOCKED_INITIALLY;
+    }
+
+    GunOrientation = 0.0f;
+    GunElevation = 0.05f;
+    PropRotate = 0.0f;
+    HeliRequestedOrientation = -1.0f;
+    m_HarvesterTimer = 0;
+    RightDoorOpenForDriveBys = 0.0f;
+    LeftDoorOpenForDriveBys = 0.0f;
+
+    // Model -2 isn't a real model, so this test is dead code in the original
+    if (m_nModelIndex == -2)
+    {
+        RwObject *pWheel = GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]);
+        rwObjectSetFlags(pWheel, 0);
+
+        if (m_nModelIndex == -2)
+        {
+            CMatrix matrix;
+            matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]), false);
+            CMatrix mat2(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LF]), false);
+            CVector vecFLeft = mat2.GetTranslate();
+            vecFLeft.y = 0.0f;
+            vecFLeft.x += 0.1f;
+            matrix.SetTranslate(vecFLeft);
+            matrix.UpdateRW();
+        }
+    }
+    else if (m_nModelIndex == 432)
+    {
+        m_nPhysicalFlags.bNotDamagedByBullets = true;
+        m_nPhysicalFlags.bIgnoresExplosions = true;
+    }
+
+    m_pFxSysNitro1 = NULL;
+    m_pFxSysNitro2 = NULL;
+
+    m_VehicleAudioEntity.Initialise(this);
+
+    m_heliDustRatio = 0.0f;
+    m_statusWhenEngineBlown = 0;
+}
+
 CAutomobile::~CAutomobile()
 {
     if (m_fxSysEngFire)
@@ -2959,17 +3211,11 @@ static const float HYDRAULIC_JACKED_MOVE_DIFF = 0.2f;
 static const float LOWRIDER_HYDRAULIC_FORCE_MULT = 1.5f;
 static const float LOWRIDER_HYDRAULIC_JACKED_MOVE_DIFF = 0.4f;
 
-#ifdef NONMATCHING
-/* 2 bytes off, same size. PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in
-   each arm makes cl pick the constant and multiply once); the jacked upper limit is CMaths::Max(fJackedUpper, ...);
-   the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the standard ones (Android
-   folds it to 0.15f); the lowering test is `< ACTIVE_COUNTER + 1` (`cmp cx, 3Dh; jae`, where `<= ACTIVE_COUNTER` gives
-   `cmp cx, 3Ch; ja`); the control array is cleared from [3] down to [0]. Still different: the original's Max test is
-   `test ah, 5; jp` (fJackedUpper < X, keeping fJackedUpper when equal) where CMaths::Max gives `test ah, 41h; je`.
-   Writing it as `if (fJackedUpper < X) fJackedUpper = X;` (with or without a local for X) or as `fJackedUpper < X ? X :
-   fJackedUpper` gives the original's test but flips the operands of `m_aWheelRatios[i] * m_fLineLength[i]` and the
-   base and index of the line array in two of the four wheel loops (16 to 32 bytes); the source order of those
-   operands changes nothing */
+/* PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in each arm makes cl pick the
+   constant and multiply once); the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the
+   standard ones (Android folds it to 0.15f); the lowering test is `< ACTIVE_COUNTER + 1` (`cmp cx, 3Dh; jae`, where
+   `<= ACTIVE_COUNTER` gives `cmp cx, 3Ch; ja`); the control array is cleared from [3] down to [0]. The jacked upper limit's
+   Max is an `if (fJackedUpper < X)` (`test ah, 5; jp`, where CMaths::Max gives `test ah, 41h; je`) */
 void CAutomobile::HydraulicControl()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -3041,7 +3287,11 @@ void CAutomobile::HydraulicControl()
             fJackedLower = fStdLower - HYDRAULIC_JACKED_MOVE_DIFF;
         }
 
-        fJackedUpper = CMaths::Max(fJackedUpper, fLowestSphereZ + HYDRAULIC_MIN_JACKED_OVERLAP);
+        {
+            float fMinJacked = fLowestSphereZ + HYDRAULIC_MIN_JACKED_OVERLAP;
+            if (fJackedUpper < fMinJacked)
+                fJackedUpper = fMinJacked;
+        }
         fJackedLength = fJackedUpper - fJackedLower;
 
         m_aSpecialHydraulicData[m_nSpecialColModel].fJackedUpper = fJackedUpper;
@@ -3248,7 +3498,9 @@ void CAutomobile::HydraulicControl()
                 fNewUpper = fStdUpper + (fJackedUpper - fStdUpper) * fControlArray[i];
                 fNewLength = fStdLength + (fJackedLength - fStdLength) * fControlArray[i];
 
-                aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - m_aWheelRatios[i] * m_fLineLength[i];
+                // FAKEMATCH (#1227): this loop's local gives the four loops' products the original's operand orders
+                float fOldExtension = m_aWheelRatios[i] * m_fLineLength[i];
+                aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - fOldExtension;
 
                 pModelInfo->GetWheelPosn(i, posn, false);
 
@@ -3310,20 +3562,20 @@ void CAutomobile::HydraulicControl()
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[2] = 0.0f;
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3] = 0.0f;
 }
-#endif
 
 
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as the five CEventVehicleDamageCollision functions at
    6a0620 to 6a06d0 are this file's out-of-line copies of what it inlines, and only this function makes cl emit them.
-   What still differs from the original:
-   - fDamageFwd's last product loads the normal before the forward vector, where the original loads the forward vector
-     for all three (no order of either dot product's arguments gives that);
-   - the police test calls FindPlayerVehicle before taking this car's speed, keeping it in ebp, where cl takes this car's
-     speed first (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude()`);
-   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here,
-     with `!`, `% 4`, and uint8 or int8 casts of the call or of the masked value too.
-   Writing the police test `FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() >= m_vecMoveSpeed.Magnitude()`
-   calls FindPlayerVehicle first, as the original does, but then takes its speed first and flips the compare. The health
+   What still differs from the original (one spot, 1 byte longer): `(CGeneral::GetRandomNumber() & 3) == 0` is
+   `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`, `% 4`, `== false`, bool, uint8, int8,
+   uint16 or unsigned casts of the call or of the masked value too (the constructor's identical test is `test al, 3`).
+   `(uint8)(CGeneral::GetRandomNumber() % 4) == 0` gives the `test al, al` after the signed remainder's sequence, so the
+   original's value is masked unsigned and narrowed, in some form cl doesn't fold early.
+   fDamageFwd is DotProduct(*pVecDamageNormal, GetMatrix().GetForward()): the pointer (the same address as
+   m_vecDamageNormal on this path) gives the original's operand order in all three products. The police test reads the
+   player vehicle's speed through GetMoveSpeed() (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1,
+   false)->GetMoveSpeed().Magnitude()`, and in the `> 0.1f` test after it): with the member read directly, cl takes this
+   car's speed before calling FindPlayerVehicle, where the original calls it first and keeps it in ebp. The health
    loss is Android's if/else, with the player's arm an if/else too (`?:` there gives it its own subtraction), which
    matches the original's shared `fsubr [m_nHealth]`.
    Everything else is PC's: it tests fImpulse == 0.0f first, inlines a ReduceVehicleDamage with no strap3 test, swaps the
@@ -3378,7 +3630,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
         static float VEH_DAMAGE_TEMPACT_DOTLIM = 0.4f;
         static float VEH_DAMAGE_TEMPACT_IMPLIM = 0.1f;
-        float fDamageFwd = DotProduct(GetMatrix().GetForward(), m_vecDamageNormal);
+        float fDamageFwd = DotProduct(*pVecDamageNormal, GetMatrix().GetForward());
 
         if (GetStatus() == STATUS_PHYSICS && VehicleCreatedBy != MISSION_VEHICLE &&
             fDamageFwd < -VEH_DAMAGE_TEMPACT_DOTLIM && fImpulse / m_fMass > VEH_DAMAGE_TEMPACT_IMPLIM)
@@ -3430,8 +3682,8 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
     {
         if (GetIsLawEnforcer() && FindPlayerVehicle(-1, false) && pDamageEntity == FindPlayerVehicle(-1, false) &&
             GetStatus() != STATUS_ABANDONED &&
-            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() &&
-            FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() > 0.1f)
+            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() &&
+            FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() > 0.1f)
         {
             FindPlayerPed(-1)->SetWantedLevelNoDrop(WANTED_LEVEL1);
         }
@@ -7256,25 +7508,28 @@ static const uint32 GEARCHANGE_INTERVAL = 1000;
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
-/* 30 bytes off, same size. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
+/* 4 bytes off (one load's place), same size. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
    if-chain (firetruck, tank, the moving collision models, tow trucks, then hydraulics and the boost jump); the bomb is
    used on CarGunJustDown; the suspension ratio loop is a do-while (cl unrolls the for); bSkipPhysics is set after the
    ProcessAI return; the plane's speed limits share their turn and distance limits; fDoSpeepSteerFrac is 4.0f, tested
    before the steer limit and multiplied into the adhesive limit (Android's 16.0f); the hydraulics test has no
    m_nSpecialColModel check, and compares m_nSuspensionHydraulics with 0.0f; bForceStatic tests m_aRatioHistory[3]
    == 1.0f four times (integer compares, as CBike's); the taxi boost is `nCarFlags += 0x10` (an `add`); the passenger
-   test is `m_nNumPassengers > 0` (`jbe`); fDriveForce is declared, as 0.0f, just before the engine test (at the top
-   it costs a slot and a store); fFriction reads m_fBrakePedal directly; the adhesion is divided by nNumWheels and the
+   test is `m_nNumPassengers > 0` (`jbe`); fDriveForce is declared at the top, as 0.0f, before fFriction, AND set to
+   0.0f again just before the engine test (only at the top it costs a slot and a store; only before the test, or with
+   no initialiser at the top, edi and ebp swap between fDriveForce and fFriction for the ProcessCarWheelPair calls);
+   fFriction reads m_fBrakePedal directly; the adhesion is divided by nNumWheels and the
    mass in two statements; the throttle and steer angle tests compare with double zeros (`fcomp qword`);
    fSteerLimitNotSkid is set to 1.0f in an else; the two water tests are `GetModelIndex() == 539 || cheat && (...)`
    (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. Still
-   different: fDriveForce and fFriction get edi and ebp the other way round for the three ProcessCarWheelPair calls
-   (their declarations' places and order change nothing), and the hydraulic damping's turn offset copies its x after
-   its z where cl copies it after its own store (passing the sum straight to ApplyTurnForce changes nothing) */
+   different: the hydraulic damping's turn offset copies its x after its z where cl copies it after its own store
+   (passing the sum straight to ApplyTurnForce, `m_pMat` for GetMatrix(), a `const CVector &`, `+=` or a local for
+   the Multiply3x3 change nothing or much more) */
 void CAutomobile::ProcessControl()
 {
     bool8 forceExplode = false;
     static float fThrust;
+    float fDriveForce = 0.0f;
     float fFriction = 0.0f;
     // nCarFlags (ProcessAI's nProcContFlags): 1 extra grip and drive force (the car cheats, AI cars chasing a wanted
     // player, the rc bandit), 2 more of both (a chaser far behind), 8 bogged down in soft ground (no bump shakes),
@@ -7697,7 +7952,7 @@ void CAutomobile::ProcessControl()
         else if ((nCarFlags & 1) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
             nDriveForceCheat = 1;
 
-        float fDriveForce = 0.0f;
+        fDriveForce = 0.0f;
         if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & (MF_IS_HELI | MF_IS_PLANE)))
         {
             // Columns: the call at 5573:42 and the vdiv at 5574:16 (`/=`) with the mass at 19 fit these two

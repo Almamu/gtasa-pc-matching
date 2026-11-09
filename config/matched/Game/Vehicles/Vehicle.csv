@@ -138,6 +138,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e1780,src/Game/Vehicles/Vehicle.cpp,?DoTailLightEffect@CVehicle@@QAEEHAAVCMatrix@@EEIE@Z,matching,736,90,,,,
 6e2900,src/Game/Vehicles/Vehicle.cpp,?FillVehicleWithPeds@CVehicle@@QAEX_N@Z,matching,304,90,,,,
 6e2a30,src/Game/Vehicles/Vehicle.cpp,?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@H@Z,matching,32,90,,,,
+6e2a50,src/Game/Vehicles/Vehicle.cpp,?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@XZ,matching,112,90,,,,
+6e2b00,src/Game/Vehicles/Vehicle.cpp,?IsValidPtr@?$CPool@VCVehicle@@VCHeli@@@@QAE_NPAVCVehicle@@@Z,matching,64,90,,,,
 6e2b40,src/Game/Vehicles/Vehicle.cpp,??1CVehicle@@UAE@XZ,matching,528,90,848810,32,90,848810
 6e2d50,src/Game/Vehicles/Vehicle.cpp,??2CVehicle@@SAPAXI@Z,matching,16,90,,,,
 6e2d60,src/Game/Vehicles/Vehicle.cpp,??2CVehicle@@SAPAXIH@Z,matching,48,90,,,,
