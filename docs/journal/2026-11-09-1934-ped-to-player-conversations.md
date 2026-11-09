@@ -2,7 +2,8 @@
 
 **Done:** `CPedToPlayerConversations::Update` (`43b0f0`, 4256 bytes) matches, from Android's source. The changes:
 
-- the `P2PSTATE_` enum in `conversations.h`, and the real `IKChain.h` in place of the file's local `IKChainManager_c` stub;
+- the `P2PSTATE_` enum, at the top of `conversations.cpp` rather than in the class, because one more declaration in `conversations.h` flipped `cHandlingDataMgr::LoadHandlingData` after merging main;
+- the real `IKChain.h` in place of the file's local `IKChainManager_c` stub;
 - no gang wars test;
 - `CPedType::IsFemaleType` for the female ped types;
 - `bool` results tested without `== true`;
