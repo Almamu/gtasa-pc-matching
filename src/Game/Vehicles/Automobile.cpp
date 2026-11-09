@@ -1528,12 +1528,28 @@ static const float TOWTRUCK_OFFSET_Y = -1.05f;
 static const float TRACTOR_OFFSET_Y = -0.6f;
 static const float TRACTOR_OFFSET_Z = 0.5f;
 
-#ifdef NONMATCHING
-// all the code is there, but the original lays the `else` of the tractor test and the `return false` out after the
-// final return, and ours has them mid-function
 bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
 {
-    if (GetModelIndex() != 525 && GetModelIndex() != 531)  // towtruck, tractor
+    if (GetModelIndex() == 525 || GetModelIndex() == 531)  // towtruck, tractor
+    {
+        float fOffsetY = TOWTRUCK_OFFSET_Y;
+        if (GetModelIndex() == 531)
+        {
+            if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER && pVeh->GetModelIndex() != 610)
+                return false;
+            fOffsetY = TRACTOR_OFFSET_Y;
+        }
+        else if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER)
+            return false;
+
+        vecResult.x = 0.0f;
+        vecResult.y = fOffsetY + CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
+        vecResult.z = TRACTOR_OFFSET_Z * (1.0f - (float)m_nSuspensionHydraulics / (float)TOWTRUCK_HOIST_DOWN_LIMIT) + 0.5f -
+                      m_fHeightAboveRoad;
+        vecResult = GetMatrix() * vecResult;
+        return true;
+    }
+    else
     {
         bool bUseMiscA = false;
         if (GetModelIndex() == 514 || GetModelIndex() == 515 || GetModelIndex() == 403 || GetModelIndex() == 591)
@@ -1561,29 +1577,9 @@ bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle 
             return true;
         }
     }
-    else
-    {
-        float fOffsetY = TOWTRUCK_OFFSET_Y;
-        if (GetModelIndex() == 531)
-        {
-            fOffsetY = TRACTOR_OFFSET_Y;
-            if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER && pVeh->GetModelIndex() != 610)
-                return false;
-        }
-        else if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER)
-            return false;
-
-        vecResult.x = 0.0f;
-        vecResult.y = fOffsetY + CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
-        vecResult.z = (1.0f - (float)m_nSuspensionHydraulics / (float)TOWTRUCK_HOIST_DOWN_LIMIT) * TRACTOR_OFFSET_Z + 0.5f -
-                      m_fHeightAboveRoad;
-        vecResult = GetMatrix() * vecResult;
-        return true;
-    }
 
     return false;
 }
-#endif
 
 bool CAutomobile::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 {
