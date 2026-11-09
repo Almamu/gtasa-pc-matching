@@ -5491,10 +5491,15 @@ float TOWTRUCK_WIRE_LENGTH = 1.0f;
 static float CEMENT_TILT_ANGLE = -0.17453294f;
 static float CEMENT_ROT_SPEED_MULT = 0.02f;
 
-/* 0x2387 bytes against the original's 0x2320, structurally 0.84 alike. PC's (done): no MobileSettings test on the
-   taxi light, no dummy case (an arm64 workaround), the siren cases in PC's order (599, 596 to 598, 427, 416, 407) and
-   the siren colours zeroed inside the siren block. Still different: the original copies both siren positions through
-   a temporary, where cl stores the second in place, and many stack slots and blocks are laid out differently. PC's
+/* 0x23b7 bytes against the original's 0x2320. PC's (done): no MobileSettings test on the taxi light, no dummy case (an
+   arm64 workaround), the siren cases in PC's order (599, 596 to 598, 427, 416, 407) and the siren colours zeroed
+   inside the siren block and only the non-zero ones set in each case (which also copies both siren positions through
+   a temporary, as the original does); the wheel particles' status test is PHYSICS, PLAYER, PLAYBACKFROMBUFFER, SIMPLE
+   one by one; their flags are added (`inc`, `add 2`); the front-wheel flag 4 is set when bDoFrontSkidSmoke is false,
+   which starts false and is set when a rear wheel skids; the model tests are -2, 539, 441 and 441, -2, 432; a bouncing
+   panel is tested `> -1`. Still different: the siren colours are stored in each case, where the original keeps them
+   in registers and stores them in two shared tails, and much after that (stack slots, block order, a vector sum's
+   operand order that neither order of the source changes). PC's
    data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
    21, 0 and 22 where Android has CAR_MISC_B, C and D */
 void CAutomobile::PreRender()
@@ -5541,7 +5546,7 @@ void CAutomobile::PreRender()
         float fTempSpeed = m_vecMoveSpeed.Magnitude();
 
         // the original compares the model index with -2 (no model has that index; why is unknown)
-        if (GetModelIndex() != -2 && GetModelIndex() != 441 && GetModelIndex() != 539)
+        if (GetModelIndex() != -2 && GetModelIndex() != 539 && GetModelIndex() != 441)
         {
             if (GetStatus() == STATUS_SIMPLE)
             {
@@ -5580,15 +5585,14 @@ void CAutomobile::PreRender()
 
             bool32 bProduceWheelDrops;  // unused: declared here in the DWARF (line 7326), with no location
 
-            if (GetStatus() <= STATUS_PHYSICS)
+            if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER ||
+                GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
             {
-                // true while neither rear wheel skids, and then the front wheels get flag 4 (no skid smoke or marks
-                // while they skid): despite its name it turns the front wheels' skid effects off. The original's
-                // location list has `=0` before `=1`; `= false` with the test inverted (or an if/else) gives that
-                // order but other code, so the shape here stays
-                bool8 bDoFrontSkidSmoke = true;
+                // true while a rear wheel skids; otherwise the front wheels get flag 4 (no skid smoke or marks while
+                // they skid). The original's location list has `=0` before `=1`
+                bool8 bDoFrontSkidSmoke = false;
                 if (m_aWheelState[REAR_LEFT_WHEEL] == WS_SKIDDING || m_aWheelState[REAR_RIGHT_WHEEL] == WS_SKIDDING)
-                    bDoFrontSkidSmoke = false;
+                    bDoFrontSkidSmoke = true;
 
                 // initialised although both branches below set it: its location list starts with `=1f`
                 float fOutsideVector = 1.0f;
@@ -5599,14 +5603,14 @@ void CAutomobile::PreRender()
                 for (int32 i = 0; i < 4; i++)
                 {
                     nWheelParticleFlags = 0;
-                    if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && bDoFrontSkidSmoke)
+                    if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && !bDoFrontSkidSmoke)
                         nWheelParticleFlags |= 4;
 
                     if (bWheelBloody[i])
-                        nWheelParticleFlags |= 1;
+                        nWheelParticleFlags += 1;
 
                     if (bMoreSkidMarks[i])
-                        nWheelParticleFlags |= 2;
+                        nWheelParticleFlags += 2;
 
                     if (i == FRONT_LEFT_WHEEL || i == REAR_LEFT_WHEEL)
                         fOutsideVector = -1.0f;
@@ -5624,9 +5628,9 @@ void CAutomobile::PreRender()
         {
             uint32 nWheelParticleFlags = 0;
             if (bWheelBloody[REAR_LEFT_WHEEL])
-                nWheelParticleFlags |= 1;
+                nWheelParticleFlags += 1;
             if (bMoreSkidMarks[REAR_LEFT_WHEEL])
-                nWheelParticleFlags |= 2;
+                nWheelParticleFlags += 2;
 
             CVector vecColPosition = m_aWheelColPoints[REAR_LEFT_WHEEL].GetPosition() + GetMatrix().GetForward() * 2.0f;
             AddSingleWheelParticles((tWheelState)m_aWheelState[REAR_LEFT_WHEEL], Damage.GetWheelStatus(REAR_LEFT_WHEEL),
@@ -5636,9 +5640,9 @@ void CAutomobile::PreRender()
 
             nWheelParticleFlags = 0;
             if (bWheelBloody[REAR_RIGHT_WHEEL])
-                nWheelParticleFlags |= 1;
+                nWheelParticleFlags += 1;
             if (bMoreSkidMarks[REAR_RIGHT_WHEEL])
-                nWheelParticleFlags |= 2;
+                nWheelParticleFlags += 2;
 
             vecColPosition = m_aWheelColPoints[REAR_RIGHT_WHEEL].GetPosition() + GetMatrix().GetForward() * 2.0f;
             AddSingleWheelParticles((tWheelState)m_aWheelState[REAR_RIGHT_WHEEL], Damage.GetWheelStatus(REAR_RIGHT_WHEEL),
@@ -5685,10 +5689,6 @@ void CAutomobile::PreRender()
                 SirenCoorsL = CVector(0.7f, -0.1f, 1.2f);
                 SirenCoorsR = CVector(-0.7f, -0.1f, 1.2f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
-                Red2 = 0;
-                Green2 = 0;
                 Blue2 = 255;
                 break;
             case 596:
@@ -5697,28 +5697,18 @@ void CAutomobile::PreRender()
                 SirenCoorsL = CVector(0.7f, -0.4f, 1.0f);
                 SirenCoorsR = CVector(-0.7f, -0.4f, 1.0f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
-                Red2 = 0;
-                Green2 = 0;
                 Blue2 = 255;
                 break;
             case 427:
                 SirenCoorsL = CVector(0.55f, 1.1f, 1.4f);
                 SirenCoorsR = CVector(-0.55f, 1.1f, 1.4f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
-                Red2 = 0;
-                Green2 = 0;
                 Blue2 = 255;
                 break;
             case 416:
                 SirenCoorsL = CVector(0.6f, 0.9f, 1.2f);
                 SirenCoorsR = CVector(-0.6f, 0.9f, 1.2f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
                 Red2 = 255;
                 Green2 = 255;
                 Blue2 = 255;
@@ -5727,11 +5717,8 @@ void CAutomobile::PreRender()
                 SirenCoorsL = CVector(0.9f, 3.2f, 1.3f);
                 SirenCoorsR = CVector(-0.9f, 3.2f, 1.3f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
                 Red2 = 255;
                 Green2 = 255;
-                Blue2 = 0;
                 break;
             }
 
@@ -5860,7 +5847,7 @@ void CAutomobile::PreRender()
     }
 
     // the original compares the model index with -2 (no model has that index; why is unknown)
-    if (GetModelIndex() != -2 && GetModelIndex() != 432 && GetModelIndex() != 441 && !m_nVehicleFlags.bIsRCVehicle &&
+    if (GetModelIndex() != 441 && GetModelIndex() != -2 && GetModelIndex() != 432 && !m_nVehicleFlags.bIsRCVehicle &&
         GetVehicleAppearance() != APR_HELI)
     {
         if (GetModelIndex() == 532 || GetModelIndex() == 471)
@@ -5955,7 +5942,7 @@ void CAutomobile::PreRender()
 
         for (int i = 0; i < 3; i++)
         {
-            if (BouncingPanels[i].GetCompIndex() >= 0)
+            if (BouncingPanels[i].GetCompIndex() > -1)
             {
                 BouncingPanels[i].ProcessPanel(this, m_aCarNodes[BouncingPanels[i].GetCompIndex()], m_vecOldMoveSpeed,
                                                m_vecOldTurnSpeed, -1.0f, -1.0f);
