@@ -1,5 +1,6 @@
 name,label
 ??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
+??0CScriptedBrainTaskStoreEntry@@QAE@XZ,dummy_62EC40
 ??0CTaskComplexFallToDeath@@QAE@HABVCVector@@_N1@Z,CTaskComplex_870520__ctor
 ??0CTaskComplexLeaveCar@@QAE@PAVCVehicle@@HH_N1@Z,_ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb
 ??0CTaskComplexLeaveCarAndDie@@QAE@PAVCVehicle@@HH@Z,_ZN26CTaskComplexLeaveCarAndDieC2Ev
@@ -18,6 +19,7 @@ name,label
 ??0CTaskSimpleHitFromRight@@QAE@XZ,CTaskSimpleHitFromRight__ctor
 ??0CTaskSimpleSwim@@QAE@PBVCVector@@PAVCPed@@@Z,_ZN15CTaskSimpleSwimC2EPK7CVectorP4CPed
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
+??1CScriptedBrainTaskStoreEntry@@QAE@XZ,nullsub_136
 ??1CTaskComplexUseEffectRunning@@UAE@XZ,CTask_86E594__destructor
 ??1CTaskComplexUseEffectSprinting@@UAE@XZ,CTask_86E5C0__destructor
 ??_7CTaskComplexAttractorPartnerWait@@6B@,__vt__CTask_86E284
@@ -140,6 +142,8 @@ name,label
 ??_ECTaskSimpleWaitForBus@@UAEPAXI@Z,CTaskSimpleWaitForBus__scalar_dtor
 ??_ECTaskSimpleWaitForPizza@@UAEPAXI@Z,CTask_86E1DC__scalar_destructor
 ??_ECTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z,??_GCTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AbortBecauseOfOtherDuck@CTaskSimpleDuck@@QAE_NPAVCPed@@@Z,_ZN15CTaskSimpleDuck23AbortBecauseOfOtherDuckEP4CPed
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
@@ -489,6 +493,8 @@ name,label
 ?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE
 ?ms_useAgainFlags@CScripted2dEffects@@2PA_NA,unk_c39fe0
 ?ms_userLists@CScripted2dEffects@@2PAVCEffectUserList@@A,unk_c3a200
+__local_src_Game_Task_TaskBasic__$Ed[?ms_entries@CScriptedBrainTaskStore@@0PAVCScriptedBrainTaskStoreEntry@@A],sub_856900
+__local_src_Game_Task_TaskBasic__$Ed[?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A],sub_856920
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c

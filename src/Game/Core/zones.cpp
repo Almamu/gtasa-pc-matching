@@ -6,6 +6,8 @@
 #include "player.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84ed60)
+#include "Camera.h"
 #include <string.h>
 
 class CText

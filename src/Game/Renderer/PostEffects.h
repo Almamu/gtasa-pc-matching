@@ -103,6 +103,7 @@ public:
     static Int32 m_DarknessFilterAlpha;
     static Int32 m_DarknessFilterAlphaDefault;
     static bool m_bCCTV;
+    static float m_fNightVisionSwitchOnFXTime;
     static float m_fNightVisionSwitchOnFXCount;
     static float m_VisionFXDayNightBalance;
     static RwRaster *pRasterFrontBuffer;

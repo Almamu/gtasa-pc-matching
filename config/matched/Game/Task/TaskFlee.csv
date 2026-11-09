@@ -67,3 +67,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 65d540,src/Game/Task/TaskFlee.cpp,?CreateNextSubTask@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,,,,
 65d730,src/Game/Task/TaskFlee.cpp,?CreateFirstSubTask@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,80,90,,,,
 65d780,src/Game/Task/TaskFlee.cpp,?ControlSubTask@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,752,90,844270,32,cc,844270
+852680,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexFleeEntity@@2MB],matching,16,90,,,,
+852690,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexSmartFleePoint@@2MB],matching,16,90,,,,
+8526a0,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexSmartFleeEntity@@2MB],matching,16,90,,,,
+8526b0,src/Game/Task/TaskFlee.cpp,_$E[?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB],matching,16,90,,,,

@@ -61,3 +61,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 440b90,src/Game/Control/entryexits.cpp,?Shutdown@CEntryExitManager@@SAXXZ,nonmatching,176,90,,,,
 440c40,src/Game/Control/entryexits.cpp,?ShutdownForRestart@CEntryExitManager@@SAXXZ,nonmatching,208,90,,,,
 440d10,src/Game/Control/entryexits.cpp,?Update@CEntryExitManager@@SAXXZ,matching,928,90,837810,32,cc,837810
+849b60,src/Game/Control/entryexits.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+849b80,src/Game/Control/entryexits.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+849ba0,src/Game/Control/entryexits.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+849bc0,src/Game/Control/entryexits.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+849be0,src/Game/Control/entryexits.cpp,_$E[_G_fGravity],matching,32,90,,,,
+849c00,src/Game/Control/entryexits.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

@@ -1092,6 +1092,8 @@ float CPedGroup::FindDistanceToNearestMember(CPed **ppNearestPed)
     return SmallestDistance;
 }
 
+CPedGroup CPedGroups::ms_groups[MAX_NUM_GROUPS];
+
 int32 CPedGroups::AddGroup()
 {
     int iGroupID = -1;

@@ -7,3 +7,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de580,src/Game/Peds/Gangs.cpp,?SetGangPedModelOverride@CGangs@@SAXFC@Z,matching,32,90,,,,
 5de5a0,src/Game/Peds/Gangs.cpp,?ChooseGangPedModel@CGangs@@SAIF@Z,matching,224,90,,,,
 5de680,src/Game/Peds/Gangs.cpp,?Initialise@CGangs@@SAXXZ,matching,144,90,,,,
+850ce0,src/Game/Peds/Gangs.cpp,_$E[?Gang@CGangs@@2PAVCGangInfo@@A],matching,48,90,,,,
+856760,src/Game/Peds/Gangs.cpp,_$Ed[?Gang@CGangs@@2PAVCGangInfo@@A],matching,32,90,,,,

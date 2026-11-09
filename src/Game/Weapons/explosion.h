@@ -4,6 +4,7 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
+class CAEExplosionAudioEntity;
 class CEntity;
 
 enum eExplosionType
@@ -46,6 +47,7 @@ public:
     CVector m_fuelDir[3];
     float m_fuelOffsetDist[3];
     float m_fuelSpeed[3];
+    static CAEExplosionAudioEntity m_ExplosionAudioEntity;
     static void Initialise();
     static void ClearAllExplosions();
     static void Shutdown();

@@ -15,6 +15,7 @@ name,label
 ?RenderEnd@@YAXXZ,_Z9RenderEndv
 ?SetBreakInfo@BreakObject_c@@QAEXPAUBreakInfo_t@@H@Z,sub_59d7f0
 ?g_BreakablePlugin@@3HA,g_BreakablePlugin
+?g_breakMan@@3VBreakManager_c@@A,g_breakMan
 ?g_fx@@3VFx_c@@A,g_fx
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 _RpGeometryRegisterPlugin,_Z24RpGeometryRegisterPluginijPFPvS_iiES1_PFS_S_PKviiE
@@ -30,6 +31,7 @@ __local_src_Game_Objects_BreakObject_?lastNonFXAmbR@?BM@??SetBreakInfo@BreakObje
 __local_src_Game_Objects_BreakObject_?speedMult@?1??DoCollisionResponse@BreakObject_c@@QAEXPAUBreakGroup_t@@MPAURwV3d@@M@Z@4MA,unk_8d0a10
 __local_src_Game_Objects_BreakObject__MAX_HORIZ_MOUSE_ACCEL,unk_866e5c
 __local_src_Game_Objects_BreakObject__MIN_HORIZONTAL_ACCEL,unk_bb423c
+__local_src_Game_Objects_BreakObject__$Ed[?g_breakMan@@3VBreakManager_c@@A],unknown_libname_182
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c

@@ -9,6 +9,9 @@ name,label
 ?m_aActiveSpheres@CAudioZones@@2PAHA,unk_b6dc94
 ?m_aBoxes@CAudioZones@@2PAVCAudioBox@@A,unk_b6dcd0
 ?m_aSpheres@CAudioZones@@2PAVCAudioSphere@@A,unk_b6eba8
+__local_src_Game_Audio_audiozones__MAX_HORIZ_MOUSE_ACCEL,unk_862e6c
+__local_src_Game_Audio_audiozones__MIN_HORIZONTAL_ACCEL,unk_b6eba0
+__real@3d800000,unk_858620
 __real@3e000000,unk_858c48
 __real@41000000,unk_859000
 __real@41a00000,g_blendDist_

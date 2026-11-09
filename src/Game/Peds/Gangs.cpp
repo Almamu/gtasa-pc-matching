@@ -3,6 +3,8 @@
 #include "../Control/carctrl.h"
 #include "../Renderer/Streaming.h"
 
+CGangInfo CGangs::Gang[10];
+
 void CGangs::SetWillAttackPlayerWithCops(ePedType pedType, bool b)
 {
     if (pedType >= PEDTYPE_GANG1 && pedType <= PEDTYPE_GANG10)
