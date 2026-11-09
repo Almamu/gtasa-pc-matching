@@ -17,3 +17,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 590990,src/Game/FrontEnd/loadingscreen.cpp,?DoPCTitleFadeOut@CLoadingScreen@@SAXXZ,matching,304,90,,,,
 590ac0,src/Game/FrontEnd/loadingscreen.cpp,?DoPCScreenChange@CLoadingScreen@@SAXI@Z,matching,576,90,,,,
 590d00,src/Game/FrontEnd/loadingscreen.cpp,?NewChunkLoaded@CLoadingScreen@@SAXXZ,matching,224,90,,,,
+84f2d0,src/Game/FrontEnd/loadingscreen.cpp,_$E[?m_aSplashes@CLoadingScreen@@0PAVCSprite2d@@A],matching,48,90,,,,
+8565e0,src/Game/FrontEnd/loadingscreen.cpp,_$Ed[?m_aSplashes@CLoadingScreen@@0PAVCSprite2d@@A],matching,32,90,,,,

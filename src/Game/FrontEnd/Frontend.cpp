@@ -87,6 +87,8 @@ extern CUserTracksStuff userTracksStuff;
 // (MAX_HORIZ_MOUSE_ACCEL / 16, at 0x84ed80), so it's a global here
 extern float MIN_HORIZONTAL_ACCEL;
 
+CMenuManager FrontEndMenuManager;
+
 // the sprites' texture and mask names (0x8cdf28)
 extern char *FrontEndFilenames[SPRITEI_MAX_NUM][2];
 

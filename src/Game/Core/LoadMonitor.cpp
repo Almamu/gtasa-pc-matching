@@ -6,9 +6,6 @@
 #include "../Vehicles/Vehicle.h"
 #include <string.h>
 
-// CLoadMonitor g_LoadMonitor; is declared extern in LoadMonitor.h: a global with a constructor can't be defined yet
-// (PR #548).
-
 CLoadMonitor::CLoadMonitor()
 {
     m_bInFrame = false;
@@ -38,6 +35,9 @@ CLoadMonitor::CLoadMonitor()
 CLoadMonitor::~CLoadMonitor()
 {
 }
+
+// After the destructor, which its atexit function then inlines (a bare ret, 856430); Android has it first
+CLoadMonitor g_LoadMonitor;
 
 void CLoadMonitor::BeginFrame()
 {

@@ -64,3 +64,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 587d20,src/Game/FrontEnd/Radar.cpp,?SetupAirstripBlips@CRadar@@SAXXZ,matching,656,90,,,,
 587fb0,src/Game/FrontEnd/Radar.cpp,?Initialise@CRadar@@SAXXZ,matching,160,90,,,,
 588050,src/Game/FrontEnd/Radar.cpp,?DrawBlips@CRadar@@SAXXZ,nonmatching,1968,90,,,,
+84f0a0,src/Game/FrontEnd/Radar.cpp,_$E[?ArrowBlipColour@CRadar@@2PAVCRGBA@@A],matching,48,90,,,,
+84f0d0,src/Game/FrontEnd/Radar.cpp,_$E[?RadarBlipSprites@CRadar@@2PAVCSprite2d@@A],matching,48,90,,,,
+856570,src/Game/FrontEnd/Radar.cpp,_$Ed[?ArrowBlipColour@CRadar@@2PAVCRGBA@@A],matching,32,90,,,,
+856590,src/Game/FrontEnd/Radar.cpp,_$Ed[?RadarBlipSprites@CRadar@@2PAVCSprite2d@@A],matching,32,90,,,,

@@ -16,6 +16,7 @@ name,label
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aFireStatus@CCreepingFire@@2PAY0CA@EA,unk_b71b68
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+__local_src_Game_Core_Fire__$Ed[?gFireManager@@3VCFireManager@@A],unknown_libname_173
 __real@38000100,unk_858c7c
 __real@3e999998,unk_863a40
 __real@3f800000,fOne

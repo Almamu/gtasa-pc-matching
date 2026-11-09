@@ -41,3 +41,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 54f560,src/Game/Core/Placeable.cpp,?AllocateMatrix@CPlaceable@@QAEXXZ,matching,112,90,,,,
 54f5d0,src/Game/Core/Placeable.cpp,??_GCPlaceable@@UAEPAXI@Z,matching,64,90,,,,
 54f610,src/Game/Core/Placeable.cpp,?SetMatrix@CPlaceable@@QAEXABVCMatrix@@@Z,matching,128,90,,,,
+84e2e0,src/Game/Core/Placeable.cpp,_$E[?gDummyMatrix@@3VCMatrix@@A],matching,32,90,,,,
+84e300,src/Game/Core/Placeable.cpp,_$E[?gMatrixList@@3VCMatrixLinkList@@A],matching,32,90,,,,
+856480,src/Game/Core/Placeable.cpp,_$Ed[?gDummyMatrix@@3VCMatrix@@A],matching,16,90,,,,
+856490,src/Game/Core/Placeable.cpp,_$Ed[?gMatrixList@@3VCMatrixLinkList@@A],matching,16,90,,,,

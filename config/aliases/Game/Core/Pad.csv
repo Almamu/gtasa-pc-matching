@@ -1,4 +1,8 @@
 name,label
+??0CPad@@QAE@XZ,_ZN4CPadC2Ev
+??1CPad@@QAE@XZ,_ZN4CPadD2Ev
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?CapturePad@@YAXI@Z,_Z10CapturePadj
 ?CheckForInput@CControllerState@@QAEEXZ,_ZN16CControllerState13CheckForInputEv
 ?CheckForInput@CMouseControllerState@@QAEEXZ,_ZN21CMouseControllerState13CheckForInputEv
@@ -38,6 +42,7 @@ __local_src_Game_Core_Pad_?oldfStickX@?1??GetAnaloguePadRight@CPad@@QAE_NXZ@4FA,
 __local_src_Game_Core_Pad_?oldfStickX@?1??GetAnaloguePadRightJustUp@CPad@@QAE_NXZ@4FA,unk_b73704
 __local_src_Game_Core_Pad_?oldfStickY@?1??GetAnaloguePadDown@CPad@@QAE_NXZ@4FA,unk_b736f4
 __local_src_Game_Core_Pad_?oldfStickY@?1??GetAnaloguePadUp@CPad@@QAE_NXZ@4FA,?savedUpDownKeyState
+__local_src_Game_Core_Pad__$Ed[?Pads@@3PAVCPad@@A],sub_856460
 __real@00000000,fZero
 __real@41f00000,unk_858ca4
 __real@428c0000,fVehicleLODDistance

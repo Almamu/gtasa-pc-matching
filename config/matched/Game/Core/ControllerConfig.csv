@@ -57,3 +57,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 531e90,src/Game/Core/ControllerConfig.cpp,?GetFirstKeyboardControllerText@CControllerConfigManager@@QAEPADW4e_ControllerAction@@@Z,matching,80,90,,,,
 531ee0,src/Game/Core/ControllerConfig.cpp,??0CControllerConfigManager@@QAE@XZ,matching,64,90,,,,
 531f20,src/Game/Core/ControllerConfig.cpp,?ReinitControls@CControllerConfigManager@@QAEXXZ,nonmatching,160,90,,,,
+84d920,src/Game/Core/ControllerConfig.cpp,_$E[?ControlsManager@@3VCControllerConfigManager@@A],matching,16,90,,,,
