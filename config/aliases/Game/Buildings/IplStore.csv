@@ -22,6 +22,7 @@ name,label
 ??_C@_08NEEGHINM@gen_intb?$AA@,aGen_intb
 ??_C@_09MLNKIDKD@IPL?5Files?$AA@,aIplFiles
 ??_U@YAPAXI@Z,_Znaj
+??_V@YAXPAX@Z,_ZdaPv
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddIplSlot@CIplStore@@SAHPBD@Z,_ZN9CIplStore10AddIplSlotEPKc
 ?DoesIntersect@CRect@@QBE_NABVCVector2D@@M@Z,sub_4042d0
@@ -39,6 +40,7 @@ name,label
 ?MissionCleanUp@CTheScripts@@2VCMissionCleanup@@A,_ZN11CTheScripts14MissionCleanUpE
 ?New@?$CPool@UIplDef@@U1@@@QAEPAUIplDef@@XZ,CPool_CIplFile__allocate
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?RemoveIplSlot@CIplStore@@SAXH@Z,_ZN9CIplStore13RemoveIplSlotEi
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
 ?RequestModel@CStreaming@@SAXHH@Z,_ZN10CStreaming12RequestModelEii
 ?TheCamera@@3VCCamera@@A,TheCamera
