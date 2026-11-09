@@ -2228,10 +2228,6 @@ void CVehicle::FireFixedMachineGuns()
 
 // Not in AnimManager.h's enum yet (Bike.cpp has the bike ones the same way)
 static const AnimationId ANIM_DOOR_OPENLEFT = static_cast<AnimationId>(192);
-static const AnimationId ANIM_STD_CAR_DRIVEBY_LEFT = static_cast<AnimationId>(74);
-static const AnimationId ANIM_STD_CAR_DRIVEBY_RIGHT = static_cast<AnimationId>(75);
-static const AnimationId ANIM_STD_CAR_DRIVEBY_LEFT_LO = static_cast<AnimationId>(76);
-static const AnimationId ANIM_STD_CAR_DRIVEBY_RIGHT_LO = static_cast<AnimationId>(77);
 static const AnimationId ANIM_BIKE_DRIVEBY_LHS = static_cast<AnimationId>(202);
 static const AnimationId ANIM_BIKE_DRIVEBY_RHS = static_cast<AnimationId>(203);
 static const AnimationId ANIM_BIKE_DRIVEBY_FORWARD = static_cast<AnimationId>(204);

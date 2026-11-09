@@ -83,6 +83,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ad330,src/Game/Event/Events.cpp,??1CEventDraggedOutCar@@UAE@XZ,matching,112,90,839aa0,32,cc,839aa0
 4ad3a0,src/Game/Event/Events.cpp,?AffectsPed@CEventDraggedOutCar@@UBE_NPAVCPed@@@Z,matching,32,90,,,,
 4ad3c0,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventDraggedOutCar@@UBE_NPAVCPedGroup@@@Z,matching,48,90,,,,
+4ad3f0,src/Game/Event/Events.cpp,??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,matching,48,90,,,,
 4ad830,src/Game/Event/Events.cpp,??0CEventDamage@@QAE@PAVCEntity@@IW4eWeaponType@@W4ePedPieceTypes@@E_N3@Z,matching,224,90,839ac0,32,cc,839ac0
 4ad910,src/Game/Event/Events.cpp,?GetEventType@CEventDamage@@UBEHXZ,matching,16,90,,,,
 4ad920,src/Game/Event/Events.cpp,?GetLifeTime@CEventDamage@@UBEHXZ,matching,16,90,,,,
@@ -325,6 +326,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b21f0,src/Game/Event/Events.cpp,?GetEventType@CEventAreaCodes@@UBEHXZ,matching,16,90,,,,
 4b2200,src/Game/Event/Events.cpp,?GetLifeTime@CEventAreaCodes@@UBEHXZ,matching,16,90,,,,
 4b2210,src/Game/Event/Events.cpp,??1CEventAreaCodes@@UAE@XZ,matching,96,90,83a250,32,cc,83a250
+4b2390,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventLeaderEntryExit@@UBE_NABVCEvent@@@Z,matching,16,90,,,,
+4b23a0,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventLeaderEntryExit@@UBE_NPAVCPedGroup@@@Z,matching,48,90,,,,
 4b23d0,src/Game/Event/Events.cpp,??0CEventPlayerCommandToGroup@@QAE@HPAVCPed@@@Z,matching,112,90,83a270,32,cc,83a270
 4b2440,src/Game/Event/Events.cpp,?GetLifeTime@CEventPlayerCommandToGroup@@UBEHXZ,matching,16,90,,,,
 4b2450,src/Game/Event/Events.cpp,?AffectsPed@CEventPlayerCommandToGroup@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
@@ -350,6 +353,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b2b00,src/Game/Event/Events.cpp,?InformRespectedFriends@CEventEditableResponse@@QBE_NPAVCPed@@@Z,matching,464,90,,,,
 4b33b0,src/Game/Event/Events.cpp,??0CEventDamage@@QAE@ABV0@@Z,matching,112,90,83a310,32,cc,83a310
 4b3440,src/Game/Event/Events.cpp,?ReportCriminalEvent@CEventDamage@@UBEXPAVCPed@@@Z,nonmatching,352,90,,,,
+4b3a20,src/Game/Event/Events.cpp,?ProcessDamage@CEventDamage@@QBEXPAVCPed@@@Z,matching,64,90,,,,
 4b4830,src/Game/Event/Events.cpp,?AffectsPed@CEventDeadPed@@UBE_NPAVCPed@@@Z,nonmatching,288,90,,,,
 4b4e80,src/Game/Event/Events.cpp,?ReportCriminalEvent@CEventKnockOffBike@@UBEXPAVCPed@@@Z,matching,96,90,,,,
 4b4fd0,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleOnFire@@UBE_NPAVCPed@@@Z,matching,224,90,,,,

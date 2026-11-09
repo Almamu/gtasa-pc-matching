@@ -4,6 +4,7 @@ name,label
 ??3@YAXPAX@Z,_ZdlPv
 ??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
 ??_7CAEGlobalWeaponAudioEntity@@6B@,_ZTV26CAEGlobalWeaponAudioEntity
+??_7CAEWeaponAudioEntity@@6B@,_ZTV20CAEWeaponAudioEntity
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AESoundManager@@3VCAESoundManager@@A,AESoundManager
 ?Foggyness_SF@CWeather@@2MA,unk_c812fc

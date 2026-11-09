@@ -10,6 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f3270,src/Game/Vehicles/cargen.cpp,?Init@CTheCarGenerators@@SAXXZ,matching,80,90,,,,
 6f32c0,src/Game/Vehicles/cargen.cpp,?SwitchOn@CCarGenerator@@QAEXXZ,matching,32,90,,,,
 6f32e0,src/Game/Vehicles/cargen.cpp,?CheckForBlockage@CCarGenerator@@AAEEH@Z,nonmatching,496,90,,,,
+6f34d0,src/Game/Vehicles/cargen.cpp,?DoInternalProcessing@CCarGenerator@@QAEXXZ,matching,2496,90,848990,144,cc,848990
 6f3e90,src/Game/Vehicles/cargen.cpp,?Process@CCarGenerator@@QAEXXZ,matching,176,90,,,,
 6f3f40,src/Game/Vehicles/cargen.cpp,?Process@CTheCarGenerators@@SAXXZ,matching,128,90,,,,
 8540d0,src/Game/Vehicles/cargen.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
