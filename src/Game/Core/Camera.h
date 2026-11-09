@@ -355,6 +355,11 @@ public:
     void CacheLastSettingsDWCineyCam();
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
+    bool Process_DW_DogFightCam(bool bCheckValid);
+    bool Process_DW_FishCam(bool bCheckValid);
+    bool IsTargetInWater(const CVector &CamPos);
+    CVector DoAverageOnVector(const CVector &ThingToAverage);
+    bool ProcessArrestCamTwo();
 };
 
 class CQueuedMode
@@ -390,7 +395,9 @@ public:
     bool m_bInATunnelAndABigVehicle;  // 0x22
     uint8 _pad23[0x25 - 0x23];  // 0x23: not declared yet
     bool m_bIgnoreFadingStuffForMusic;  // 0x25
-    uint8 _pad26[0x2a - 0x26];  // 0x26: not declared yet
+    uint8 _pad26[0x27 - 0x26];  // 0x26: not declared yet
+    bool m_bPlayerWasOnBike;  // 0x27: UpdateTargetEntity
+    uint8 _pad28[0x2a - 0x28];  // 0x28: not declared yet
     bool8 m_bJust_Switched;  // 0x2a: Get_Just_Switched_Status (50ae10) reads it
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
@@ -402,7 +409,8 @@ public:
     bool m_bUseNearClipScript;  // 0x31
     bool m_bStartInterScript;  // 0x32
     bool8 m_bStartingSpline;  // 0x33
-    uint8 _pad34[0x36 - 0x34];  // 0x34: not declared yet
+    bool m_bTargetJustBeenOnTrain;  // 0x34: UpdateTargetEntity
+    uint8 _pad35[0x36 - 0x35];  // 0x35: not declared yet
     bool m_bUseSpecialFovTrain;  // 0x36
     bool m_bUseTransitionBeta;  // 0x37
     bool m_bUseScriptZoomValuePed;  // 0x38
@@ -741,6 +749,11 @@ public:
     void ProcessObbeCinemaCameraHeli();
     void ProcessObbeCinemaCameraPlane();
     void ProcessObbeCinemaCameraBoat();
+    void UpdateTargetEntity();
+    Int8 ShouldPedControlsBeRelative();
+    void CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix *pMat, CMatrix *pResult);
+    CCamera();
+    ~CCamera();
 };
 
 extern CCamera TheCamera;
