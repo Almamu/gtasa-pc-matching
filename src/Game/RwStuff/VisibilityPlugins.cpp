@@ -17,6 +17,8 @@
 #include "../Weapons/WeaponInfo.h"
 
 #include <rphanim.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8556e0-855780, #383)
+#include "../Vehicles/handlingMgr.h"
 
 class CRenderer
 {

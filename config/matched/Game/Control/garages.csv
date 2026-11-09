@@ -79,3 +79,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 849e30,src/Game/Control/garages.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 849e50,src/Game/Control/garages.cpp,_$E[_G_fGravity],matching,32,90,,,,
 849e70,src/Game/Control/garages.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+849e90,src/Game/Control/garages.cpp,_$E[?aGarages@CGarages@@2PAVCGarage@@A],matching,48,90,,,,
+856130,src/Game/Control/garages.cpp,_$Ed[?aGarages@CGarages@@2PAVCGarage@@A],matching,32,90,,,,

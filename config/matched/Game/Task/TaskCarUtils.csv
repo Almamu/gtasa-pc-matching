@@ -41,3 +41,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6510d0,src/Game/Task/TaskCarUtils.cpp,?IsVehicleStealable@CCarEnterExit@@SA_NABVCVehicle@@ABVCPed@@@Z,matching,320,90,,,,
 651210,src/Game/Task/TaskCarUtils.cpp,?IsPathToDoorBlockedByVehicleCollisionModel@CCarEnterExit@@SA_NABVCPed@@AAVCVehicle@@ABVCVector@@@Z,nonmatching,400,90,843280,32,cc,843280
 6528f0,src/Game/Task/TaskCarUtils.cpp,?GetNearestCarDoor@CCarEnterExit@@SA_NABVCPed@@ABVCVehicle@@AAVCVector@@AAH@Z,matching,1504,90,,,,
+8522c0,src/Game/Task/TaskCarUtils.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+8522e0,src/Game/Task/TaskCarUtils.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+852300,src/Game/Task/TaskCarUtils.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+852320,src/Game/Task/TaskCarUtils.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+852340,src/Game/Task/TaskCarUtils.cpp,_$E[_G_fGravity],matching,32,90,,,,
+852360,src/Game/Task/TaskCarUtils.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

@@ -21,6 +21,8 @@
 #include <math.h>
 #include <stdio.h>
 #include "../Core/General.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (854750-8547f0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // PC's scaling: Android's RsGlobal.screenWidth / 640.0f * (a) folds the two constants together
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))

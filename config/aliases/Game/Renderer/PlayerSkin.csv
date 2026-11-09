@@ -28,7 +28,10 @@ _RwTextureRead,_Z13RwTextureReadPKcS0_
 _RwTextureSetName,_Z16RwTextureSetNameP9RwTexturePKc
 __local_src_Game_Renderer_PlayerSkin_?LastFlash@?1??RenderFrontendSkinEdit@CPlayerSkin@@SAXXZ@4IA,unk_c3f04c
 __local_src_Game_Renderer_PlayerSkin_?rotation@?1??RenderFrontendSkinEdit@CPlayerSkin@@SAXXZ@4MA,angle
+__local_src_Game_Renderer_PlayerSkin__MAX_HORIZ_MOUSE_ACCEL,unk_8725b8
+__local_src_Game_Renderer_PlayerSkin__MIN_HORIZONTAL_ACCEL,unk_c3f044
 __local_src_Game_Renderer_PlayerSkin__gpPlayerClump,clump
+__real@3d800000,unk_858620
 __real@40000000,unk_858ca0
 __real@43b40000,unk_859e2c
 _sprintf,sprintf

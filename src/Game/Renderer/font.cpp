@@ -14,6 +14,8 @@
 #include "../RwStuff/TxdStore.h"
 #include "../skeleton/skeleton.h"
 #include "../Text/messages.h"
+// the original's file works out Camera.h's constants at startup (854d80, #383)
+#include "../Core/Camera.h"
 
 class CSprite
 {

@@ -2,6 +2,8 @@
 #include "cheat.h"
 #include "gamelogic.h"
 #include "pathfind.h"
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before Vehicle.h's handlingMgr.h constants (84b450)
+#include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"

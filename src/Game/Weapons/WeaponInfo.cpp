@@ -1,5 +1,8 @@
 #include <string.h>
 #include "WeaponInfo.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855d50-855df0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 CWeaponInfo aWeaponInfo[80];
 

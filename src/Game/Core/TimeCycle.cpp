@@ -10,6 +10,8 @@
 #include "../Renderer/Shadows.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
+// for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84e710)
+#include "../Vehicles/handlingMgr.h"
 
 extern float gfLaRiotsLightMult;
 
