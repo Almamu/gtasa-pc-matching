@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+// the original's file works out Camera.h's constants at startup (8509a0, #383)
+#include "../Core/Camera.h"
 
 CPlantSurfProp *CPlantSurfPropMgr::AllocSurfProperties(uint16 nSurfaceType, bool8 restartAlloc)
 {

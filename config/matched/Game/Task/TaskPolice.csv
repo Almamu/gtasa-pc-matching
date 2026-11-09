@@ -54,3 +54,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6908c0,src/Game/Task/TaskPolice.cpp,??_GCTaskComplexPolicePursuit@@UAEPAXI@Z,matching,32,90,,,,
 6908e0,src/Game/Task/TaskPolice.cpp,?CreateFirstSubTask@CTaskComplexPolicePursuit@@UAEPAVCTask@@PAVCPed@@@Z,matching,64,90,,,,
 690920,src/Game/Task/TaskPolice.cpp,?ControlSubTask@CTaskComplexPolicePursuit@@UAEPAVCTask@@PAVCPed@@@Z,matching,480,90,847120,32,cc,847120
+852cd0,src/Game/Task/TaskPolice.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+852cf0,src/Game/Task/TaskPolice.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+852d10,src/Game/Task/TaskPolice.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+852d30,src/Game/Task/TaskPolice.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+852d50,src/Game/Task/TaskPolice.cpp,_$E[_G_fGravity],matching,32,90,,,,
+852d70,src/Game/Task/TaskPolice.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

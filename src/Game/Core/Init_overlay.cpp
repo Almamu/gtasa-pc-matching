@@ -119,6 +119,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+// PC names the distances CCamera::Init (still asm) sets Cams[0]'s ground zooms from, where Android has literals: it reads
+// the first (1.85f, m_fMinRealGroundDist) and works m_fTargetCloseInDist out from it. Two more distances measured from it
+// are worked out at startup (850440, 850460) and never read. The names are unknown, so they keep their addresses.
+static const float unk_86a468 = 1.85f;
+static const float unk_86ab80 = 3.35f;
+static const float unk_86ab84 = 5.85f;
+static const float unk_bd0130 = unk_86ab80 - unk_86a468;
+static const float unk_bd0134 = unk_86ab84 - unk_86a468;
+
 // defined in Main.cpp
 extern char version_name[64];
 void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);

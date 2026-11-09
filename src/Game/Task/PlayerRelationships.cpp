@@ -3,6 +3,9 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include <stddef.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (851cf0-851d90, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 CPlayerRelationshipRecorder *GetPlayerRelationshipRecorder()
 {

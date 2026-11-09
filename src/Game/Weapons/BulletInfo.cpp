@@ -1,5 +1,8 @@
 #include "BulletInfo.h"
 #include "../Core/Timer.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855860-855900, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 #include "Weapon.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
@@ -7,7 +10,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"
-#include "../Core/Camera.h"
 #include "../Core/Crime.h"
 #include "../Core/Fire.h"
 #include "../Core/World.h"

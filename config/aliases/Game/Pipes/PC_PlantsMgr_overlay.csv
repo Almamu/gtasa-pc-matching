@@ -22,5 +22,8 @@ name,label
 ?m_UnusedColEntListHead@CPlantMgr@@0PAVCPlantColEntEntry@@A,unk_c03998
 ?m_UnusedLocTriListHead@CPlantMgr@@0PAVCPlantLocTri@@A,unk_c03984
 ?m_countSurfPropsAllocated@CPlantSurfPropMgr@@0IA,_ZN17CPlantSurfPropMgr25m_countSurfPropsAllocatedE
+__local_src_Game_Pipes_PC_PlantsMgr_overlay__MAX_HORIZ_MOUSE_ACCEL,unk_86bf24
+__local_src_Game_Pipes_PC_PlantsMgr_overlay__MIN_HORIZONTAL_ACCEL,unk_c09178
+__real@3d800000,unk_858620
 _atoi,atoi
 _sprintf,sprintf

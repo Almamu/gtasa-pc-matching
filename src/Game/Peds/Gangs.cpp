@@ -2,6 +2,8 @@
 #include "population.h"
 #include "../Control/carctrl.h"
 #include "../Renderer/Streaming.h"
+// the original's file works out Camera.h's constants at startup (850cc0, #383)
+#include "../Core/Camera.h"
 
 CGangInfo CGangs::Gang[10];
 

@@ -25,6 +25,8 @@
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/WaterLevel.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8510f0-851190, #383)
+#include "../Vehicles/handlingMgr.h"
 
 inline float CEntity::GetBoundRadius() const
 {

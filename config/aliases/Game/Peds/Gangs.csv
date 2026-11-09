@@ -11,3 +11,6 @@ name,label
 ?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 __local_src_Game_Peds_Gangs__$Ed[?Gang@CGangs@@2PAVCGangInfo@@A],sub_856760
+__local_src_Game_Peds_Gangs__MAX_HORIZ_MOUSE_ACCEL,unk_86c268
+__local_src_Game_Peds_Gangs__MIN_HORIZONTAL_ACCEL,unk_c091ec
+__real@3d800000,unk_858620
