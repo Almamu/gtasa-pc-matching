@@ -118,6 +118,11 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
 // windows.h's macro would turn CAnimBlendAssociation::GetCurrentTime into GetTickCount
 #undef GetCurrentTime
 
@@ -794,7 +799,10 @@ CTask *CTaskComplexInAirAndLand::CreateNextSubTask(CPed *pPed)
 
             if (pPed->GetPlayerData())
             {
-                float vol = pPed->GetPlayerData()->m_pClothes->GetIsWearingBalaclava() ? 75.0f : 60.0f;
+                // PC's sets the quieter volume first
+                float vol = 60.0f;
+                if (pPed->GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
+                    vol = 75.0f;
                 CEventSoundQuiet eventFootstepNoise(pPed, vol, -1, CVector(0.0f, 0.0f, 0.0f));
                 GetEventGlobalGroup()->Add(eventFootstepNoise, false);
             }
@@ -807,8 +815,9 @@ CTask *CTaskComplexInAirAndLand::CreateNextSubTask(CPed *pPed)
                 if (((CTaskSimpleInAir *)m_pSubTask)->m_pAnim &&
                     ((CTaskSimpleInAir *)m_pSubTask)->m_pAnim->GetAnimId() == ANIM_STD_IDLE_HBHB)
                     pNextSubTask = new CTaskSimpleLand(ANIM_STD_IDLE_TIRED);
+                // PC's compares the sticks as floats
                 else if (pPed->GetPlayerData()->m_moveBlendRatio > 1.5f && pPad &&
-                         (pPad->GetPedWalkLeftRight() || pPad->GetPedWalkUpDown()))
+                         (pPad->GetPedWalkLeftRight() != 0.0f || pPad->GetPedWalkUpDown() != 0.0f))
                     pNextSubTask = new CTaskSimpleLand(ANIM_STD_JUMP_LAND);
                 else
                     pNextSubTask = new CTaskSimpleLand(ANIM_STD_FALL_LAND);
@@ -820,7 +829,10 @@ CTask *CTaskComplexInAirAndLand::CreateNextSubTask(CPed *pPed)
 
             if (pPed->GetPlayerData())
             {
-                float vol = pPed->GetPlayerData()->m_pClothes->GetIsWearingBalaclava() ? 70.0f : 55.0f;
+                // PC's sets the quieter volume first
+                float vol = 55.0f;
+                if (pPed->GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
+                    vol = 70.0f;
                 CEventSoundQuiet eventFootstepNoise(pPed, vol, -1, CVector(0.0f, 0.0f, 0.0f));
                 GetEventGlobalGroup()->Add(eventFootstepNoise, false);
             }
@@ -828,6 +840,12 @@ CTask *CTaskComplexInAirAndLand::CreateNextSubTask(CPed *pPed)
         break;
     case CTaskTypes::TASK_SIMPLE_FALL:
         pNextSubTask = new CTaskSimpleGetUp();
+        break;
+    // PC's lists the tasks that end it
+    case CTaskTypes::TASK_SIMPLE_GET_UP:
+    case CTaskTypes::TASK_SIMPLE_LAND:
+    case CTaskTypes::TASK_SIMPLE_CLIMB:
+        pNextSubTask = NULL;
         break;
     }
     return pNextSubTask;
@@ -1043,7 +1061,8 @@ bool CTaskSimpleInAir::ProcessPed(CPed *pPed)
         // second (m_iNumStuckFrames counts milliseconds here). The minimum speed is IN_AIR_PUSH_FRAC *
         // ms_fMinJumpSpeed: its 50 characters fill line 1235 up to the `-` at column 68, and fFwdSpeed's location
         // list holds the force from 1235 on (it's reused for it)
-        float fFwdSpeed = DotProduct(pPed->m_vecMoveSpeed, pPed->GetMatrix().GetForward());
+        // PC's reads the forward vector through m_pMat
+        float fFwdSpeed = DotProduct(pPed->m_vecMoveSpeed, pPed->m_pMat->GetForward());
         if (fFwdSpeed < IN_AIR_PUSH_FRAC * CTaskSimpleJump::ms_fMinJumpSpeed && m_iNumStuckFrames < 1000)
         {
             fFwdSpeed = (IN_AIR_PUSH_FRAC * CTaskSimpleJump::ms_fMinJumpSpeed - fFwdSpeed) * pPed->m_fMass;
@@ -1626,14 +1645,13 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed *pPed)
 
 void CTaskSimpleJump::Launch(CPed *pPed)
 {
+    // PC's starts from the walking speed
     CAnimBlendAssociation *pRunAnim;
-    float fMinJumpSpeed;
+    float fMinJumpSpeed = ms_fMinJumpSpeed;
     if ((pRunAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_RUNFAST)))
         fMinJumpSpeed = ms_fRunJumpSpeed + (ms_fSprintJumpSpeed - ms_fRunJumpSpeed) * pRunAnim->GetBlendAmount();
     else if ((pRunAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_RUN)))
         fMinJumpSpeed = ms_fMinJumpSpeed + (ms_fRunJumpSpeed - ms_fMinJumpSpeed) * pRunAnim->GetBlendAmount();
-    else
-        fMinJumpSpeed = ms_fMinJumpSpeed;
 
     float fJumpUpForce = ms_fPedJumpForce;
     if (pPed->IsPlayer() || m_bUsePlayerLaunchForce)
@@ -1648,7 +1666,7 @@ void CTaskSimpleJump::Launch(CPed *pPed)
     if (CCheat::IsCheatActive(CCheat::HIGHJUMP_CHEAT) && pPed->IsPlayer())
         fJumpUpForce *= 10.0f;
 
-    pPed->ApplyMoveForce(0.0f, 0.0f, fJumpUpForce);
+    pPed->ApplyMoveForce(CVector(0.0f, 0.0f, fJumpUpForce));
 
     if (m_bFacingWall)
     {
@@ -2654,16 +2672,16 @@ CEntity *CTaskSimpleClimb::ScanToGrabSectorList(CPtrList &list, CPed *pPed, CVec
                             CWorld::m_aTempColPts[0].GetPieceTypeA() != 1 &&
                             CWorld::m_aTempColPts[0].GetPieceTypeA() != 2 &&
                             CWorld::m_aTempColPts[0].GetPieceTypeA() != 3 &&
-                            ((CWorld::m_aTempColPts[0].GetPosition().z > vecTargetPos.z) ||
-                             fChangeInForwardPos < 0.0f) &&
+                            (!(CWorld::m_aTempColPts[0].GetPosition().z <= vecTargetPos.z) ||
+                             !(fChangeInForwardPos >= 0.0f)) &&
                             g_surfaceInfos.CanClimb(CWorld::m_aTempColPts[0].GetSurfaceTypeB()) &&
-                            CWorld::m_aTempColPts[0].GetPieceTypeA() != 16 &&
                             CWorld::m_aTempColPts[0].GetPieceTypeA() != 4 &&
                             CWorld::m_aTempColPts[0].GetPieceTypeA() != 10 &&
+                            CWorld::m_aTempColPts[0].GetPieceTypeA() != 16 &&
                             ((bLaunch && nFatPed < 1) || (CWorld::m_aTempColPts[0].GetPieceTypeA() != 5 &&
                                                           CWorld::m_aTempColPts[0].GetPieceTypeA() != 11 &&
                                                           CWorld::m_aTempColPts[0].GetPieceTypeA() != 17)) &&
-                            (nFatPed < 1 || (nFatPed == 1 && bLaunch) ||
+                            (nFatPed < 1 || (bLaunch && nFatPed < 2) ||
                              (CWorld::m_aTempColPts[0].GetPieceTypeA() != 6 &&
                               CWorld::m_aTempColPts[0].GetPieceTypeA() != 12 &&
                               CWorld::m_aTempColPts[0].GetPieceTypeA() != 18)))
@@ -2726,14 +2744,14 @@ CEntity *CTaskSimpleClimb::ScanToGrabSectorList(CPtrList &list, CPed *pPed, CVec
                         }
                         else
                         {
-                            switch (CWorld::m_aTempColPts[0].GetPieceTypeA())
+                            // PC's tests the piece types in an if-chain
+                            if (CWorld::m_aTempColPts[0].GetPieceTypeA() == 0 ||
+                                CWorld::m_aTempColPts[0].GetPieceTypeA() == 1 ||
+                                CWorld::m_aTempColPts[0].GetPieceTypeA() == 2 ||
+                                CWorld::m_aTempColPts[0].GetPieceTypeA() == 3 ||
+                                CWorld::m_aTempColPts[0].GetPieceTypeA() == 4 ||
+                                CWorld::m_aTempColPts[0].GetPieceTypeA() == 10)
                             {
-                            case 0:
-                            case 1:
-                            case 2:
-                            case 3:
-                            case 4:
-                            case 10:
                                 if (pEntity->GetIsTypeVehicle() && nNoOfSpheres > -1)
                                     pEntity->GetColModel().GetCollisionData()->m_nNoOfSpheres = nNoOfSpheres;
                                 return (CEntity *)1;  // something is in the way: a sentinel, not an entity
