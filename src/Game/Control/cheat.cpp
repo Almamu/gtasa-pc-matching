@@ -29,6 +29,11 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
+#include "../Event/Events.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/copped.h"
+#include "../Task/TaskJumpFall.h"
+#include "../Task/TaskTypes.h"
 #include "pickups.h"
 #include "script.h"
 #include <string.h>
@@ -585,6 +590,98 @@ void CCheat::BlowUpCarsCheat()
         {
             pVehicle->BlowUpCar(NULL, false);
         }
+    }
+}
+
+void CCheat::MayhemCheat()
+{
+    m_aCheatsActive[MAYHEM_CHEAT] = !m_aCheatsActive[MAYHEM_CHEAT];
+
+    if (m_aCheatsActive[MAYHEM_CHEAT])
+    {
+        // its own counter: with Android's i, which this compiler's for scope shares with the pool loop's, the loops
+        // get other registers
+        for (int j = PEDTYPE_CIVMALE; j <= PEDTYPE_PROSTITUTE; j++)
+        {
+            CPedType::SetPedTypeAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, j, 0xfffff);
+        }
+
+        CPedPool &pool = CPools::GetPedPool();
+        CPed *pPed;
+
+        int i = pool.GetSize();
+        while (i--)
+        {
+            pPed = pool.GetSlot(i);
+            if (pPed && !pPed->IsPlayer())
+            {
+                for (int k = PEDTYPE_CIVMALE; k <= PEDTYPE_PROSTITUTE; k++)
+                {
+                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(k));
+                }
+
+                CPed *pClosest = pPed->GetPedIntelligence()->GetClosestPedInRange();
+                if (pClosest)
+                {
+                    CEventAcquaintancePedHate eventHate(pClosest);
+                    eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                    pPed->GetPedIntelligence()->AddEvent(eventHate, false);
+                }
+            }
+        }
+    }
+}
+
+void CCheat::EverybodyAttacksPlayerCheat()
+{
+    m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT] = !m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT];
+
+    if (m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT])
+    {
+        CPedPool &pool = CPools::GetPedPool();
+        CPed *pPed;
+
+        int i = pool.GetSize();
+        while (i--)
+        {
+            pPed = pool.GetSlot(i);
+            if (pPed && !pPed->IsPlayer())
+            {
+                pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
+                                                        CPedType::GetPedFlag(PEDTYPE_PLAYER1));
+
+                CEventAcquaintancePedHate event(FindPlayerPed(-1));
+                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+    }
+}
+
+void CCheat::SuicideCheat()
+{
+    CPedDamageResponseCalculator damageResponseCalculator(NULL, 1000.0f, WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, false);
+    CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, 0, false, false);
+
+    if (event.AffectsPed(FindPlayerPed(-1)))
+    {
+        damageResponseCalculator.ComputeDamageResponse(FindPlayerPed(-1), event.GetDamageResponseData(), true);
+    }
+    else
+    {
+        event.GetDamageResponseData().SetDamageCalculated();
+    }
+
+    FindPlayerPed(-1)->GetPedIntelligence()->AddEvent(event, false);
+}
+
+void CCheat::JetpackCheat()
+{
+    if (!FindPlayerPed(-1)->GetPedIntelligence()->GetTaskJetPack())
+    {
+        CTask *pTask = new CTaskSimpleJetPack(NULL, 10.0f, 0, NULL);
+        CEventScriptCommand cEvent(TASK_PRIMARY_PRIMARY, pTask, false);
+        FindPlayerPed(-1)->GetPedIntelligence()->AddEvent(cEvent, false);
     }
 }
 

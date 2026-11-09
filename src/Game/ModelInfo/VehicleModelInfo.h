@@ -181,6 +181,8 @@ public:
 
     CVehicleModelInfo();
     static void SetupCommonData();
+    static void LoadVehicleColours();
+    static void LoadVehicleUpgrades();
     static void ShutdownLightTexture();
     virtual void Init();
     virtual uint8 GetModelType();
@@ -285,4 +287,25 @@ public:
     int32 GetVehicleList() { return m_inList; }
     int32 GetVehicleFreq() { return m_freq; }
     Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
+    void SetGameName(const char *pName) { strncpy(m_gameName, pName, 8); }
+    void SetVehicleClass(int32 type) { m_vehicleType = type; }
+    void SetWheels(int32 id, float scale, float scaleRear)
+    {
+        m_wheelId = id;
+        m_wheelScale = scale;
+        m_wheelScaleRear = scaleRear;
+    }
+    void SetBikeVars(int32 nAngle, float scale, float scaleRear)
+    {
+        m_steerAngle = nAngle;
+        m_wheelScale = scale;
+        m_wheelScaleRear = scaleRear;
+    }
+    void SetHandlingId(int32 id) { m_handlingId = id; }
+    void SetVehicleList(int32 id) { m_inList = id; }
+    void SetVehicleFreq(int32 freq) { m_freq = freq; }
+    void SetFlags(int32 flags) { m_flags = flags; }
+    void SetComponentRulesMask(uint32 rules) { m_compRules = rules; }
+    void SetWheelUpgradeClass(int8 wheelClass) { m_wheelUpgradeClass = wheelClass; }
+    void SetVehicleUpgrade(int32 index, int32 modelId) { m_upgradeModels[index] = modelId; }
 };
