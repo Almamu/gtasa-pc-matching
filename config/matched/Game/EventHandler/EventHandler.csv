@@ -14,6 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b9d40,src/Game/EventHandler/EventHandler.cpp,?ComputePedSoundQuietResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,144,90,83aa90,32,cc,83aa90
 4b9dd0,src/Game/EventHandler/EventHandler.cpp,?ComputePedFriendResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,432,90,83aab0,64,cc,83aab0
 4b9f80,src/Game/EventHandler/EventHandler.cpp,?ComputeVehicleToStealResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,112,90,83aaf0,32,cc,83aaf0
+4b9ff0,src/Game/EventHandler/EventHandler.cpp,?ComputeKnockOffBikeResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,2000,90,83ab10,176,90,83ab10
 4ba7c0,src/Game/EventHandler/EventHandler.cpp,?ComputeScriptCommandResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,240,90,,,,
 4ba8b0,src/Game/EventHandler/EventHandler.cpp,?ComputeVehicleDiedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,224,90,83abc0,32,cc,83abc0
 4ba990,src/Game/EventHandler/EventHandler.cpp,?ComputeLowHealthResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,160,90,83abe0,32,cc,83abe0

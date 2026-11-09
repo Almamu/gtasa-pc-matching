@@ -817,6 +817,190 @@ void CEventHandler::ComputePedFriendResponse(CEvent *pEvent, CTask *pTaskActive,
     }
 }
 
+void CEventHandler::ComputeKnockOffBikeResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
+{
+    // PC starts from NULL and only takes the event itself for EVENT_KNOCK_OFF_BIKE
+    CEventKnockOffBike *pEventKnockOffBike = NULL;
+
+    CEventKnockOffBike event;
+    if (pEvent->GetEventType() == CEventTypes::EVENT_KNOCK_OFF_BIKE)
+    {
+        pEventKnockOffBike = (CEventKnockOffBike *)pEvent;
+        CEventDamage event((CEntity *)pEventKnockOffBike->GetVehicle(), CTimer::GetTimeInMilliseconds(),
+                           WEAPONTYPE_FALL, PED_SPHERE_CHEST, 2, true, false);
+        if (event.AffectsPed(m_pPed))
+        {
+            CPedDamageResponseCalculator damageResponseCalculator(pEventKnockOffBike->GetVehicle(),
+                                                                  pEventKnockOffBike->m_fPedDamage, WEAPONTYPE_FALL,
+                                                                  PED_SPHERE_CHEST, true);
+            damageResponseCalculator.ComputeDamageResponse(m_pPed, event.GetDamageResponseData(), true);
+        }
+    }
+    else if (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
+    {
+        CEventDamage *pEventDamage = (CEventDamage *)pEvent;
+        CVector vecSpeed = m_pPed->m_pMyVehicle->m_vecMoveSpeed * 0.75f;
+        CVector vecNorm;
+        // the hit directions (0-3, no names in the DWARF) pick the normal
+        if (pEventDamage->GetPedHitDir() == 0)
+            vecNorm = -1.0f * m_pPed->GetMatrix().GetForward();
+        else if (pEventDamage->GetPedHitDir() == 1)
+            vecNorm = m_pPed->GetMatrix().GetRight();
+        else if (pEventDamage->GetPedHitDir() == 2)
+            vecNorm = m_pPed->GetMatrix().GetForward();
+        else
+            vecNorm = -1.0f * m_pPed->GetMatrix().GetRight();
+
+        event = CEventKnockOffBike(m_pPed->m_pMyVehicle, vecSpeed, vecNorm, 50.0f, 0.0f, pEventDamage->GetWeaponUsed(),
+                                   pEventDamage->GetPedHitDir(), 0, NULL, false, false);
+        pEventKnockOffBike = &event;
+    }
+    else if (pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DIED ||
+             pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_ON_FIRE)
+    {
+        CVector vecSpeed = m_pPed->m_pMyVehicle->m_vecMoveSpeed * 0.75f;
+        CVector vecNorm;
+        const int iDir = CGeneral::GetRandomNumberInRange(0, 4);
+        if (iDir == 0)
+            vecNorm = -1.0f * m_pPed->GetMatrix().GetForward();
+        else if (iDir == 1)
+            vecNorm = m_pPed->GetMatrix().GetRight();
+        else if (iDir == 2)
+            vecNorm = m_pPed->GetMatrix().GetForward();
+        else
+            vecNorm = -1.0f * m_pPed->GetMatrix().GetRight();
+
+        event = CEventKnockOffBike(m_pPed->m_pMyVehicle, vecSpeed, vecNorm, 50.0f, 0.0f, WEAPONTYPE_EXPLOSION, iDir, 0,
+                                   NULL, false, false);
+        pEventKnockOffBike = &event;
+    }
+
+    CVehicle *pVehicle = (CVehicle *)pEventKnockOffBike->GetVehicle();
+    const int iDownTime = pEventKnockOffBike->GetDownTime();
+    if (pVehicle == NULL)
+    {
+        return;
+    }
+
+    if (pVehicle->pDriver != m_pPed && pVehicle->pPassengers[0] != m_pPed && pVehicle->pPassengers[1] != m_pPed &&
+        pVehicle->pPassengers[2] != m_pPed)
+    {
+        return;
+    }
+
+    g_InterestingEvents.Add(CInterestingEvents::EPedKnockedOffBike, m_pPed);
+
+    if (pEventKnockOffBike->SetPedSafePosition(m_pPed))
+    {
+        pEventKnockOffBike->SetPedOutCar(m_pPed);
+    }
+    else
+    {
+        if (m_pPed->m_nPedFlags.bInVehicle)
+        {
+            m_pPed->SetUsesCollision(false);
+        }
+        return;
+    }
+
+    AnimationId nAnim = pEventKnockOffBike->CalcForcesAndAnims(m_pPed);
+
+    bool bAddEventDraggedOutCar = true;
+
+    if (pEventKnockOffBike->GetWeaponUsed() == WEAPONTYPE_DROWNING)
+    {
+        m_pPed->SetIsStanding(false);
+        m_pPed->SetWasStanding(false);
+        m_pPed->m_nPedFlags.bIsInTheAir = true;
+        m_pPed->m_nPhysicalFlags.bIsInWater = true;
+        m_pPed->m_nPhysicalFlags.bForceFullWaterCheck = true;
+
+        if (m_pPed->m_nHealth > 0.0f)
+        {
+            m_pTaskEventResponse = new CTaskComplexInAirAndLand(false, false);
+        }
+        else
+        {
+            m_pTaskEventResponse = new CTaskComplexDie(pEventKnockOffBike->GetWeaponUsed(), ANIM_STD_PED, nAnim, 4.0f,
+                                                       0.0f, false, false, 0, false);
+        }
+    }
+    else if (m_pPed->m_nHealth <= 0.0f)
+    {
+        if (nAnim == ANIM_STD_NUM)
+        {
+            switch (pEventKnockOffBike->m_nDirn)
+            {
+            case 0:
+                nAnim = ANIM_STD_BIKE_FALLBACK;
+                break;
+            case 1:
+                nAnim = ANIM_STD_HIGHIMPACT_LEFT;
+                break;
+            case 2:
+                nAnim = ANIM_STD_HIGHIMPACT_LEFT;
+                break;
+            case 3:
+                nAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+                break;
+            }
+        }
+        m_pTaskEventResponse = new CTaskComplexDie(pEventKnockOffBike->GetWeaponUsed(), ANIM_STD_PED, nAnim, 4.0f, 0.0f,
+                                                   false, false, 0, false);
+        bAddEventDraggedOutCar = false;
+        m_pPed->SetIsStanding(false);
+    }
+    else
+    {
+        if (pEventKnockOffBike->GetWeaponUsed() != WEAPONTYPE_UNARMED)
+        {
+            m_pTaskEventResponse = new CTaskComplexFallAndGetUp(nAnim, ANIM_STD_PED, iDownTime);
+
+            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pPed);
+            if (pPedGroup)
+            {
+                if (!pPedGroup->GetGroupMembership()->IsLeader(m_pPed) && !pEventKnockOffBike->GetWasDriver())
+                {
+                    CPed *pLeader = pPedGroup->GetGroupMembership()->GetLeader();
+                    if (pLeader && pLeader->m_nPedFlags.bInVehicle &&
+                        pLeader->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_KNOCK_OFF_BIKE) == NULL)
+                    {
+                        CTaskComplexSequence *pSeq = new CTaskComplexSequence();
+                        pSeq->AddTask(m_pTaskEventResponse);
+                        pSeq->AddTask(new CTaskComplexEnterCarAsPassenger(pVehicle, 0, true));
+                        m_pTaskEventResponse = pSeq;
+                    }
+                }
+                else if (pPedGroup->GetGroupMembership()->IsLeader(m_pPed))
+                {
+                    CEventLeaderExitedCarAsDriver *pEventExit = new CEventLeaderExitedCarAsDriver();
+                    CEventGroupEvent eventGroupEvent(m_pPed, pEventExit);
+                    pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
+                }
+            }
+
+            m_pPed->SetIsStanding(false);
+        }
+    }
+
+    if (bAddEventDraggedOutCar && pEventKnockOffBike->GetDraggingPed())
+    {
+        CEventDraggedOutCar event(pVehicle, pEventKnockOffBike->GetDraggingPed(), pEventKnockOffBike->GetWasDriver());
+        m_pPed->GetPedIntelligence()->AddEvent(event, true);
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            ((CBike *)pVehicle)->m_nBikeFlags.bOnSideStand = true;
+        }
+    }
+    else
+    {
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            ((CBike *)pVehicle)->m_nBikeFlags.bOnSideStand = false;
+        }
+    }
+}
+
 void CEventHandler::ComputeScriptCommandResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     CEventScriptCommand *pEventScriptCommand = (CEventScriptCommand *)pEvent;

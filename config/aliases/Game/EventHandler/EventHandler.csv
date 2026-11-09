@@ -1,8 +1,13 @@
 name,label
 ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE@PAVCEntity@@HHMMMEE@Z,CTaskComplexMoveSeekEntity__ctor
+??0CEventKnockOffBike@@QAE@PAVCVehicle@@ABVCVector@@1MMW4eWeaponType@@CHPAVCPed@@_N4@Z,sub_4afcf0
+??0CEventKnockOffBike@@QAE@XZ,sub_4afc70
+??0CEventLeaderExitedCarAsDriver@@QAE@XZ,CEventLeaderExitedCarAsDriver__ctor
+??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
 ??0CTaskComplexAvoidOtherPedWhileWandering@@QAE@PAVCPed@@ABVCVector@@H@Z,_ZN39CTaskComplexAvoidOtherPedWhileWanderingC2EP4CPedRK7CVectori
 ??0CTaskComplexEvasiveStep@@QAE@PAVCEntity@@ABVCVector@@@Z,CTaskComplexEvasiveStep__ctor
 ??0CTaskComplexFallAndGetUp@@QAE@HH@Z,CTaskComplexFallAndGetUp__ctor_0
+??0CTaskComplexFallAndGetUp@@QAE@W4AnimationId@@W4AssocGroupId@@H@Z,CTaskComplexFallAndGetUp__ctor
 ??0CTaskComplexGangJoinRespond@@QAE@E@Z,CTask_86FB5C__constructor
 ??0CTaskComplexGetUpAndStandStill@@QAE@XZ,CTaskComplexGetUpAndStandStill__ctor
 ??0CTaskComplexHitPedWithCar@@QAE@PAVCVehicle@@M@Z,CTask_86F294__constructor
@@ -28,6 +33,8 @@ name,label
 ??0CTaskComplexWalkRoundObject@@QAE@HABVCVector@@PAVCEntity@@@Z,CTask_86F364__constructor
 ??0CTaskSimplePlayerOnFire@@QAE@XZ,_ZN23CTaskSimplePlayerOnFireC2Ev
 ??0CTaskSimpleWaitUntilAreaCodesMatch@@QAE@PAVCPed@@@Z,??0CTaskSimpleWaitUntilAreaCodesMatch@@QAE@PAVCEntity@@@Z
+??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
+??4CEventKnockOffBike@@QAEAAV0@ABV0@@Z,sub_4b4aa0
 ??_7CTaskSimpleOnEscalator@@6B@,??0_7CTaskSimpleOnEscalator@@6B@
 ??_C@_0BA@IGLFBDJE@CompDeadPedResp?$AA@,aCompdeadpedres
 ??_C@_0BB@GBLJCNKI@CompSexyVhclResp?$AA@,aCompsexyvhclre
@@ -40,8 +47,11 @@ name,label
 ??_ECTaskSimpleOnEscalator@@UAEPAXI@Z,??_GCTaskSimpleOnEscalator@@UAEPAXI@Z
 ??_ECTaskSimpleSay@@UAEPAXI@Z,??_GCTaskSimpleSay@@UAEPAXI@Z
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
+?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
+?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
+?CalcForcesAndAnims@CEventKnockOffBike@@QAE?AW4AnimationId@@PAVCPed@@@Z,sub_4b0020
 ?CanPedJumpObstacle@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCEntity@@@Z,sub_5f1b00
 ?Clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UBEPAVCTask@@XZ,_ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun5CloneEv
 ?Clone@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UBEPAVCTask@@XZ,_ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint5CloneEv
@@ -49,6 +59,7 @@ name,label
 ?Clone@CTaskSimpleSay@@UBEPAVCTask@@XZ,_ZNK14CTaskSimpleSay5CloneEv
 ?ComputeBuildingCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,sub_4bf2b0
 ?ComputeDamageResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@11@Z,_ZN13CEventHandler21ComputeDamageResponseEP6CEventP5CTaskS3_S3_
+?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ComputeDraggedOutCarResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,sub_4bcc30
 ?ComputeEvasiveStepMoveDir@CTaskComplexHitPedWithCar@@SA?AVCVector@@ABVCPed@@PAVCVehicle@@@Z,sub_653b40
 ?ComputeEventResponseTask@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@@Z,_ZN13CEventHandler24ComputeEventResponseTaskEP6CEventP5CTask
@@ -94,10 +105,13 @@ name,label
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z,_ZN14CTaskSimpleSay10ProcessPedEP4CPed
+?SetPedOutCar@CEventKnockOffBike@@QAEXPAVCPed@@@Z,sub_4aff60
+?SetPedSafePosition@CEventKnockOffBike@@QAE_NPAVCPed@@@Z,sub_4b4ac0
 ?StoreActiveEvent@CEventHandlerHistory@@AAEXXZ,sub_4b8bf0
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fDamageThresholdSpeed@CEventVehicleCollision@@2MB,unk_85aad0
 ?ms_fEntityPosChangeThreshold@CTaskComplexFleeEntity@@2MB,unk_86f668
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
@@ -132,6 +146,7 @@ __local_src_Game_EventHandler_EventHandler__HEADER_CONST_50,unk_85b894
 __local_src_Game_EventHandler_EventHandler__MAX_HORIZ_MOUSE_ACCEL,unk_85b88c
 __local_src_Game_EventHandler_EventHandler__MIN_HORIZONTAL_ACCEL,unk_a9b098
 __real@00000000,fZero
+__real@38000000,unk_858b14
 __real@3a83126f,unk_858cdc
 __real@3c23d70a,unk_858c58
 __real@3d800000,unk_858620
@@ -140,7 +155,10 @@ __real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
 __real@3f100002,unk_85b9f4
 __real@3f19999a,unk_858cc8
+__real@3f400000,unk_858f34
 __real@3f800000,fOne
+__real@40800000,unk_858b90
 __real@40a00000,unk_858c80
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
+__real@bf800000,fMinusOne
