@@ -723,12 +723,9 @@ bool CGameLogic::IsPointWithinLineArea(CVector *pPointArray, Int32 NumPoints, CV
     return NumTimesLineCrossed & 1;
 }
 
-#ifdef NONMATCHING
-// the frame counter: the original has mov eax, [m_FrameCounter]; and eax, 1fh; cmp al, 12h. The cast narrows the load to
-// mov al; and al, and without it the comparison takes eax. % 32 and a UInt8 local were tried too
 void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
 {
-    if (bAlways || (UInt8)(CTimer::m_FrameCounter & 31) == 18)
+    if (bAlways || (CTimer::m_FrameCounter & 31) == 18)
     {
         if (FindPlayerCoors(-1).z > 950.0f)
             return;
@@ -759,7 +756,6 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // the original has a frame of 0x18, keeps x on the x87 stack and copies y and z through memory. A Dist vector and a
