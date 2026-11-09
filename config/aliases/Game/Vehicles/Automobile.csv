@@ -278,7 +278,7 @@ __local_src_Game_Vehicles_Automobile_?aBanditoSuspensionComponents@?LM@??PreRend
 __local_src_Game_Vehicles_Automobile_?aBuggySuspensionComponents@?JI@??PreRender@CAutomobile@@UAEXXZ@4PAIA,unk_8d31f0
 __local_src_Game_Vehicles_Automobile_?fDoSpeepSteerFrac@?PB@??ProcessControl@CAutomobile@@UAEXXZ@4MA,unk_8d3214
 __local_src_Game_Vehicles_Automobile_?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A,unk_c1c220
-__local_src_Game_Vehicles_Automobile__$E4,unknown_libname_204
+__local_src_Game_Vehicles_Automobile__$Ed[?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A],unknown_libname_204
 __local_src_Game_Vehicles_Automobile__BILLS_EXTENSION_LIMIT,unk_870fd0
 __local_src_Game_Vehicles_Automobile__BONNET_DRAG_MULT,unk_8d31cc
 __local_src_Game_Vehicles_Automobile__BURNOUT_STEER_MULT,unk_871024

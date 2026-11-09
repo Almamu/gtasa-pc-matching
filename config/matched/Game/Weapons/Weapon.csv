@@ -19,8 +19,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73b380,src/Game/Weapons/Weapon.cpp,?TargetWeaponRangeMultiplier@CWeapon@@SAMPAVCEntity@@0@Z,matching,176,90,,,,
 73b430,src/Game/Weapons/Weapon.cpp,??0CWeapon@@QAE@W4eWeaponType@@H@Z,matching,112,90,,,,
 73b4a0,src/Game/Weapons/Weapon.cpp,?Initialise@CWeapon@@QAEXW4eWeaponType@@HPAVCPed@@@Z,matching,176,90,,,,
+73b550,src/Game/Weapons/Weapon.cpp,?DoBulletImpact@CWeapon@@QAEXPAVCEntity@@0PAVCVector@@1PAVCColPoint@@H@Z,nonmatching,3232,90,848e40,32,cc,848e40
+73c1f0,src/Game/Weapons/Weapon.cpp,?TakePhotograph@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@@Z,matching,1312,90,,,,
+73c710,src/Game/Weapons/Weapon.cpp,?SetUpPelletCol@CWeapon@@QAEXHPAVCEntity@@0AAVCVector@@AAVCColPoint@@AAVCMatrix@@@Z,matching,1168,90,,,,
 73cba0,src/Game/Weapons/Weapon.cpp,?FireInstantHitFromCar2@CWeapon@@QAEXVCVector@@0PAVCVehicle@@PAVCEntity@@@Z,matching,544,90,848e60,32,cc,848e60
 73cdc0,src/Game/Weapons/Weapon.cpp,?DoDoomAiming@CWeapon@@SAXPAVCEntity@@PAVCVector@@1@Z,nonmatching,1056,90,,,,
+73d1e0,src/Game/Weapons/Weapon.cpp,?DoTankDoomAiming@CWeapon@@SAXPAVCEntity@@0PAVCVector@@1@Z,nonmatching,1344,90,,,,
 73d720,src/Game/Weapons/Weapon.cpp,?DoDriveByAutoAiming@CWeapon@@SAXPAVCEntity@@PAVCVehicle@@PAVCVector@@2_N@Z,matching,1056,90,,,,
 73db40,src/Game/Weapons/Weapon.cpp,?Update@CWeapon@@QAEXPAVCPed@@@Z,matching,944,90,,,,
 73def0,src/Game/Weapons/Weapon.cpp,?CanBeUsedFor2Player@CWeapon@@QAE_NXZ,matching,16,90,,,,
@@ -28,8 +32,13 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73e240,src/Game/Weapons/Weapon.cpp,?FindNearestTargetEntityWithScreenCoors@CWeapon@@SAPAVCEntity@@MMMVCVector@@PAM1@Z,matching,800,90,,,,
 73e560,src/Game/Weapons/Weapon.cpp,?EvaluateTargetForHeatSeekingMissile@CWeapon@@SAMPAVCEntity@@AAVCVector@@1M_N0@Z,matching,304,90,,,,
 73e690,src/Game/Weapons/Weapon.cpp,?DoWeaponEffect@CWeapon@@QAEXVCVector@@0@Z,matching,368,90,,,,
+73e800,src/Game/Weapons/Weapon.cpp,?FireAreaEffect@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01@Z,matching,1088,90,,,,
+73ec40,src/Game/Weapons/Weapon.cpp,?FireInstantHitFromCar@CWeapon@@QAE_NPAVCVehicle@@_N1@Z,nonmatching,1984,90,,,,
 73f400,src/Game/Weapons/Weapon.cpp,?DoFixedMachineGuns@CVehicle@@QAEXXZ,matching,128,90,,,,
+73f480,src/Game/Weapons/Weapon.cpp,?CheckForShootingVehicleOccupant@CWeapon@@SAXPAPAVCEntity@@PAVCColPoint@@W4eWeaponType@@ABVCVector@@3@Z,matching,1168,90,848e80,32,cc,848e80
 73f910,src/Game/Weapons/Weapon.cpp,?PickTargetForHeatSeekingMissile@CWeapon@@SAPAVCEntity@@VCVector@@0MPAV2@_N1@Z,matching,272,90,,,,
 73fa20,src/Game/Weapons/Weapon.cpp,?FireFromCar@CWeapon@@QAE_NPAVCVehicle@@_N1@Z,matching,240,90,,,,
+741360,src/Game/Weapons/Weapon.cpp,?FireProjectile@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01M@Z,matching,2208,90,848ed0,18,90,848ed0
 741c00,src/Game/Weapons/Weapon.cpp,?FireM16_1stPerson@CWeapon@@QAE_NPAVCPed@@@Z,matching,976,90,,,,
 741fd0,src/Game/Weapons/Weapon.cpp,?DoDriveByShootings@CVehicle@@QAEXXZ,matching,816,90,,,,
+742300,src/Game/Weapons/Weapon.cpp,?Fire@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011@Z,matching,1920,90,,,,

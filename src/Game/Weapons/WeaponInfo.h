@@ -201,6 +201,7 @@ public:
     }
     float GetTargetRange() { return m_fTargetRange; }
     float GetWeaponRange() { return m_fWeaponRange; }
+    int16 GetWeaponDamage() { return m_nDamage; }
     float GetAccuracy() { return m_fAccuracy; }
     float GetMoveSpeed() { return m_fMoveSpeed; }
     float GetTargetHeadRange();

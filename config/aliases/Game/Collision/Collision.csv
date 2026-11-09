@@ -73,10 +73,10 @@ __local_src_Game_Collision_Collision_?matAB@?1??ProcessColModels@CCollision@@SAH
 __local_src_Game_Collision_Collision_?matBA@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4V3@A,unk_968940
 __local_src_Game_Collision_Collision_?matTransform@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4V4@A,unk_9659b0
 __local_src_Game_Collision_Collision_?matTransform@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4V4@A,m
-__local_src_Game_Collision_Collision__$E10,unknown_libname_136
-__local_src_Game_Collision_Collision__$E4,unknown_libname_137
-__local_src_Game_Collision_Collision__$E7,unknown_libname_139
-__local_src_Game_Collision_Collision__$E8,unknown_libname_138
+__local_src_Game_Collision_Collision__$Ed[?matTransform@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4V4@A],unknown_libname_136
+__local_src_Game_Collision_Collision__$Ed[?matTransform@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4V4@A],unknown_libname_137
+__local_src_Game_Collision_Collision__$Ed[?matAB@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4V3@A],unknown_libname_139
+__local_src_Game_Collision_Collision__$Ed[?matBA@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4V3@A],unknown_libname_138
 __local_src_Game_Collision_Collision__gbTryDoubleSidedCollision,unk_9655e4
 __real@00000000,fZero
 __real@358637bd,unk_858c18

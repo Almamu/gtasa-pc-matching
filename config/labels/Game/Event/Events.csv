@@ -239,6 +239,8 @@ CEvent_85B488__m30,__placed_f4b1300,0
 CEvent_85B488__scalar_dtor,__placed_f4b65c0,0
 CEvent_85B4C8__m30,__placed_f4b1420,0
 CEvent_85B4C8__scalar_dtor,__placed_f4b6610,0
+CInformFriendsEvent_init,__placed_f84ba30,0
+CInformGroupEventQueue_init,__placed_f84ba60,0
 _??1CEventDeath@@UAE@XZ,__placed_f4ade90,0
 _??1CEventFireNearby@@UAE@XZ,__placed_f4b1f80,0
 _??1CEventInAir@@UAE@XZ,__placed_f4b0d00,0

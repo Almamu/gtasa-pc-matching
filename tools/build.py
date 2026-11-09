@@ -283,7 +283,8 @@ def ready_object(path, rows):
     placed = {}
     for row in rows:
         if row["symbol"] not in functions:
-            sys.exit(f"{row['symbol']} isn't in {row['source']}: cl drops a static function nothing here calls")
+            why = obj.missing(row["symbol"]) or "cl drops a static function nothing here calls"
+            sys.exit(f"{row['symbol']} isn't in {row['source']}: {why}")
         section = functions[row["symbol"]]
         address = int(row["address"], 16)
         placed[section] = section_name(address)
