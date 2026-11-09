@@ -7,7 +7,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4745a0,src/Game/Control/script12.cpp,?SetMass@CPhysical@@QAEXM@Z,matching,16,90,,,,
 4745b0,src/Game/Control/script12.cpp,?GetMass@CPhysical@@QAEMXZ,matching,16,90,,,,
 4745c0,src/Game/Control/script12.cpp,?SetTurnMass@CPhysical@@QAEXM@Z,matching,16,90,,,,
-4745d0,src/Game/Control/script12.cpp,?GetTurnMass@CPhysical@@QAEMXZ,matching,16,90,,,,
 4745e0,src/Game/Control/script12.cpp,?SetObjectScale@CObject@@QAEXM@Z,matching,16,90,,,,
 4745f0,src/Game/Control/script12.cpp,?RetDoorAngle@CDoor@@QBEMXZ,matching,16,90,,,,
 474600,src/Game/Control/script12.cpp,?GetFlag@CPedModelInfo@@QAE_NI@Z,matching,32,90,,,,

@@ -685,12 +685,13 @@ public:
     void InitialiseScriptableComponents();
     void ResetDuckingSystem(CPed *pPed);
     void ForceCinemaCam(bool bSet) { m_bForceCinemaCam = bSet; }
-    // Android's are inline; PC calls copies of them (474870, 4748a0)
+    // Android's are inline here; script12.cpp defines them, as it's what emits their copies (474560 to 474580, 474870,
+    // 4748a0)
     bool IsCamTrackScriptRunning();
     bool IsCamMoveScriptRunning();
-    void PersistLookAt(bool bSet) { m_bPersistCamLookAt = bSet; }
-    void PersistPosition(bool bSet) { m_bPersistCamPos = bSet; }
-    void PersistFOV(bool bSet) { m_bPersistFOV = bSet; }
+    void PersistLookAt(bool bSet);
+    void PersistPosition(bool bSet);
+    void PersistFOV(bool bSet);
     float GetAverageCameraSpeed() { return m_CameraAverageSpeed; }
     void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp,
                                              UInt32 TimeForInterPolation);

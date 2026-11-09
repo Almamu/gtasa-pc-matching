@@ -80,6 +80,13 @@
 
 #define strcasecmp _stricmp
 
+// Android's is inline in PedModelInfo.h, comparing with 0 (which gives neg/sbb in place of the copy's setne, 474600);
+// it's defined here for the same reason as CCamera's script helpers below
+inline bool CPedModelInfo::GetFlag(uint32 type)
+{
+    return m_flags & (1 << type);
+}
+
 // hud.cpp's width of the help message box
 extern float textBoxWidth;
 
@@ -975,8 +982,11 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 }
 
 
-// Android has these two in Camera.h, which doesn't see CTimer here; the original emits its copies of them from this
-// file (474870, 4748a0) and calls them out of line
+// Android has these inline in Camera.h; the original emits its copies of them from this file (474560 to 474580, 474870,
+// 4748a0), and they stay out of Camera.h, which doesn't see CTimer and whose contents CStats::ConstructStatLine,
+// cHandlingDataMgr::LoadHandlingData and CEventHandler::ComputePotentialPedCollideResponse are sensitive to
+// (docs/symptoms/2026-11-09-1440-a-header-flips-two-reloads.md).
+// ProcessCommands2300To2399 calls the first two out of line.
 inline bool CCamera::IsCamTrackScriptRunning()
 {
     return CTimer::GetTimeInMilliseconds() <= m_vectorTrackEndTime;
@@ -987,9 +997,26 @@ inline bool CCamera::IsCamMoveScriptRunning()
     return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime;
 }
 
+inline void CCamera::PersistLookAt(bool bSet)
+{
+    m_bPersistCamLookAt = bSet;
+}
+
+inline void CCamera::PersistPosition(bool bSet)
+{
+    m_bPersistCamPos = bSet;
+}
+
+inline void CCamera::PersistFOV(bool bSet)
+{
+    m_bPersistFOV = bSet;
+}
+
 // a draft, compiled outside NONMATCHING as it is what emits this file's copies of CCamera's PersistLookAt,
-// PersistPosition, PersistFOV, IsCamTrackScriptRunning and IsCamMoveScriptRunning, CPhysical's SetMass, GetMass,
-// SetTurnMass and GetTurnMass and CDoor::RetDoorAngle (474560 to 474580, 4745a0 to 4745d0, 4745f0, 474870, 4748a0).
+// PersistPosition, PersistFOV, IsCamTrackScriptRunning and IsCamMoveScriptRunning, CPhysical's SetMass, GetMass and
+// SetTurnMass and CDoor::RetDoorAngle (474560 to 474580, 4745a0 to 4745c0, 4745f0, 474870, 4748a0). 2313 reads
+// m_fTurnMass itself: Android's GetTurnMass in Physical.h flipped CStats::ConstructStatLine (see CCamera's helpers
+// above), so its copy (4745d0) stays in asm.
 // Android's, with PC's differences: 2302 asks CHud::HelpMessageShown (Android asks the touch interface's help widget)
 // and 2381 goes through LatestCmpFlagResult; 2303 sets the flag only when CheckDamagedWeaponType says so; 2305, 2369
 // and 2395 assign per branch; 2363 and 2374 convert to bool; 2380 zeroes the position and heading before testing for
@@ -1110,7 +1137,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
     case 2313:  // COMMAND_GET_OBJECT_TURN_MASS
         CollectParameters(1);
         pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        *(float *)&ScriptParams[0] = pObject->GetTurnMass();
+        *(float *)&ScriptParams[0] = pObject->m_fTurnMass;
         StoreParameters(1);
         return 0;
     case 2314:  // COMMAND_IS_PLAYBACK_FOR_CAR_PAUSED

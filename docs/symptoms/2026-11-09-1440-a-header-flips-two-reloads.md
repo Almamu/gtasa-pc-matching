@@ -23,9 +23,10 @@ the count of declarations, not what they are: when it flips, finish the declarat
 again before reaching for the function's locals.
 
 `CStats::ConstructStatLine` (55a780) flips the same way: the nine gang-kill counts it sums load in another order (`lea eax,
-[edx + ecx]` against `[ecx + edx]`), whatever order the source writes them in. It and `LoadHandlingData` want different
-counts: with #61's additions to `Camera.h` (two member declarations and three inline setters), `PedModelInfo.h` (an
-inline `GetFlag`) and three other headers, extra declarations in `CCamera` fixed one at three or four more and broke the
-other, and only ten more suited both. Taking one inline getter back out (`CVehicleModelInfo::GetNumPossibleColours`,
-which had only brought one more inline copy; `CPhysical::GetTurnMass` did the same) put both back. So when two of these
-flip at once, try removing an inline you added before adding more.
+[edx + ecx]` against `[ecx + edx]`), whatever order the source writes them in. It, `LoadHandlingData` and
+`ComputePotentialPedCollideResponse` want different counts, and an inline body counts differently from a declaration:
+with #61's additions to `Camera.h` (five script helpers), `PedModelInfo.h` (`GetFlag`), `Physical.h` (`GetTurnMass`) and
+three other headers, extra `CCamera` declarations fixed one at three or four more and broke another, and each merge of
+`main` moved the answer. What suited all three was declaring the helpers in the headers, defining them `inline` in the
+one file that emits their copies (script12.cpp), and leaving `GetTurnMass` out. So when these flip, try moving the
+bodies you added out of the header, or taking one out, before adding declarations.
