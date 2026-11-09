@@ -17,6 +17,7 @@
 #include "../Renderer/Draw.h"
 #include "../Renderer/color.h"
 #include "../Renderer/pointlights.h"
+#include "../Renderer/Sprite.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
@@ -204,6 +205,8 @@ void sub_7113b0();
 
 extern uint16 version_number;
 extern CRGBA gColourTop;
+extern CRGBA gColourBottom;
+extern float gHorZ;
 extern uint32 TimeToStayFadedBeforeFadeOut;
 extern bool JustLoadedDontFadeInYet;
 extern bool StillToFadeOut;
@@ -327,6 +330,179 @@ void DoRWStuffEndOfFrame()
 
     RsCameraShowRaster(Scene.camera);
 }
+
+RwCamera *NewTileRendererCB(RwCamera *camera, RwInt32 x, RwInt32 y, void *data)
+{
+    // PC's are statics, initialised as RenderScene's are (8cd4d4 and 8cd4d8)
+    static float smallestZUnit = 1.0f / 16777216.0f;
+    static float gBufferFixAmount = 2.0f;
+
+    RwCamera *SaveCamera = Scene.camera;
+    Scene.camera = camera;
+    CDraw::CalculateAspectRatio();
+
+    RpWorldAddCamera(Scene.world, Scene.camera);
+
+    UInt8 alpha;
+    CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+
+    RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
+
+    RsCameraBeginUpdate(Scene.camera);
+
+    gHorZ = CSprite::CalcHorizonCoors();
+
+    if (gHorZ < 0.0f)
+    {
+        gColourTop.red = CTimeCycle::GetFogRed();
+        gColourTop.green = CTimeCycle::GetFogGreen();
+        gColourTop.blue = CTimeCycle::GetFogBlue();
+        gColourTop.alpha = 255;
+        gColourBottom.red = CTimeCycle::GetFogRed();
+        gColourBottom.green = CTimeCycle::GetFogGreen();
+        gColourBottom.blue = CTimeCycle::GetFogBlue();
+        gColourBottom.alpha = 255;
+
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), gColourBottom,
+                            gColourBottom, gColourTop, gColourTop);
+    }
+    else if (gHorZ > RsGlobal.screenHeight)
+    {
+        gColourTop.red = CTimeCycle::GetSkyTopRed();
+        gColourTop.green = CTimeCycle::GetSkyTopGreen();
+        gColourTop.blue = CTimeCycle::GetSkyTopBlue();
+gColourTop.alpha = 255;
+        gColourBottom.red = CTimeCycle::GetSkyBottomRed();
+        gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
+        gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
+gColourBottom.alpha = 255;
+
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, gHorZ), gColourBottom, gColourBottom, gColourTop,
+                            gColourTop);
+    }
+    else
+    {
+        if (y == 1)
+        {
+            gColourTop.red = CTimeCycle::GetSkyTopRed();
+            gColourTop.green = CTimeCycle::GetSkyTopGreen();
+            gColourTop.blue = CTimeCycle::GetSkyTopBlue();
+gColourTop.alpha = 255;
+            gColourBottom.red = CTimeCycle::GetSkyBottomRed();
+            gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
+            gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
+gColourBottom.alpha = 255;
+
+            CSprite2d::DrawRect(CRect(0.0f, -RsGlobal.screenHeight, RsGlobal.screenWidth,
+                                      gHorZ + 4.0f < RsGlobal.screenWidth ? gHorZ + 4.0f : RsGlobal.screenWidth),
+                                gColourBottom, gColourBottom, gColourTop, gColourTop);
+        }
+        else
+        {
+            gColourTop.red = CTimeCycle::GetSkyTopRed();
+            gColourTop.green = CTimeCycle::GetSkyTopGreen();
+            gColourTop.blue = CTimeCycle::GetSkyTopBlue();
+gColourTop.alpha = 255;
+            gColourBottom.red = CTimeCycle::GetSkyBottomRed();
+            gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
+            gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
+gColourBottom.alpha = 255;
+
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
+                                      gHorZ + 4.0f < RsGlobal.screenWidth ? gHorZ + 4.0f : RsGlobal.screenWidth),
+                                gColourBottom, gColourBottom, gColourTop, gColourTop);
+        }
+
+        gColourTop.red = CTimeCycle::GetFogRed();
+        gColourTop.green = CTimeCycle::GetFogGreen();
+        gColourTop.blue = CTimeCycle::GetFogBlue();
+        gColourBottom.red = CTimeCycle::GetFogRed();
+        gColourBottom.green = CTimeCycle::GetFogGreen();
+        gColourBottom.blue = CTimeCycle::GetFogBlue();
+    }
+
+    DefinedState();
+
+    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
+    Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+
+    CMovingThings::Render_BeforeClouds();
+
+    CClouds::Render();
+
+    CRenderer::RenderRoads();
+
+    CCoronas::RenderReflections();
+
+    DefinedState();
+
+    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
+    Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void *)rwFOGTYPELINEAR);
+    RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void *)RWRGBALONG(CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(),
+                                                               CTimeCycle::GetFogBlue(), 255));
+
+    CRenderer::RenderEverythingBarRoads();
+
+    DefinedState();
+
+    CWaterLevel::RenderWater();
+
+    {
+        float zFix = smallestZUnit * gBufferFixAmount;
+        float clipNearOld = RwCameraGetNearClipPlane(Scene.camera);
+        float clipFarOld = RwCameraGetFarClipPlane(Scene.camera);
+        float lookDownAmount = TheCamera.Cams[TheCamera.ActiveCam].Front.z;
+        lookDownAmount = lookDownAmount > 0.0f ? 0.0f : -lookDownAmount;
+        float n = (zFix + (zFix * 0.25f - zFix) * lookDownAmount) * (clipFarOld - clipNearOld);
+
+        RwCameraSetNearClipPlane(Scene.camera, clipNearOld + n);
+        RwCameraSetFarClipPlane(Scene.camera, clipFarOld + n);
+
+        CShadows::UpdateStaticShadows();
+        if (!CMirrors::bRenderingReflection)
+            CShadows::RenderStaticShadows();
+        if (!CMirrors::bRenderingReflection)
+            CShadows::RenderStoredShadows();
+
+        RwCameraSetNearClipPlane(Scene.camera, clipNearOld);
+        RwCameraSetFarClipPlane(Scene.camera, clipFarOld);
+    }
+
+    CBirds::Render();
+    CGlass::Render();
+    CWaterCannons::Render();
+    CSpecialFX::Render();
+    CRopes::Render();
+    CVehicleRecording::Render();
+
+    if (CHeli::NumberOfSearchLights || CTheScripts::NumberOfScriptSearchLights)
+    {
+        CHeli::Pre_SearchLightCone();
+        CHeli::RenderAllHeliSearchLights();
+        CTheScripts::RenderAllSearchLights();
+        CHeli::Post_SearchLightCone();
+    }
+
+    CSkidmarks::Render();
+
+    CWeaponEffects::Render();
+    CPointLights::RenderFogEffect();
+    CMovingThings::Render();
+
+    g_fx.Render(TheCamera.m_pRwCamera, false);
+
+    RwCameraEndUpdate(Scene.camera);
+
+    RpWorldRemoveCamera(Scene.world, Scene.camera);
+
+    Scene.camera = SaveCamera;
+
+    return camera;
+}
+
 
 RwBool PluginAttach()
 {
