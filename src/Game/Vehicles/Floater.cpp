@@ -8,6 +8,14 @@
 #include "../Core/Physical.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Core/General.h"
+#include "../Core/player.h"
+#include "../Effects/fxSystem.h"
+#include "../Effects/fxUtils.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
 
 cBuoyancy::cBuoyancy()
 {
@@ -498,6 +506,104 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
     }
 
     return false;
+}
+
+// Android's Vector.h has it; defined here as Physical.cpp does
+inline CVector operator*(const CVector &v1, const CVector &v2)
+{
+    return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
+}
+
+// Android's velCap is a local; PC's is a global after MellowNormal (8d3388)
+static float velCap = 0.1f;
+
+// The water splash and wake particle systems, as PC's g_fx keeps them in globals (labels from the asm)
+extern FxSystem_c *pWatersplashFx;
+extern FxSystem_c *pWakeFx;
+
+void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector pos2, CVector normal, bool8 isPed)
+{
+    CVector vec = pos2 - pos1;
+    float vecLength = vec.Magnitude();
+
+    CVector velocity = pPhysical->m_vecMoveSpeed;
+    float velMag = velocity.Magnitude();
+
+    if (velMag > velCap)
+    {
+        velocity = velocity / velMag * velCap;
+        velMag = velCap;
+    }
+
+    if (velMag > 0.05f)
+    {
+        FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.1f, 0.5f, 1.0f, 0.2f);
+
+        if (isPed)
+        {
+            fxMults.m_size *= 0.5f;
+            fxMults.m_life *= 0.5f;
+        }
+
+        int32 numParticles = MAX(1, (int32)(vecLength * 2.0f));
+
+        CVector vel;
+        const float constA = 120.0f;
+        const float constB = 60.0f;
+        const float constC = 0.0f;
+        CVector vecA = constA * (velocity * CVector(0.0f, 0.0f, -1.0f));
+        CVector vecC = constC * (pPhysical->m_vecMoveSpeed * CVector(1.0f, 1.0f, 0.0f));
+
+        for (int32 i = 0; i < numParticles; i++)
+        {
+            CVector pos = pPhysical->GetMatrix() * (pos1 + vec * (i / (float)numParticles));
+
+            if (!pPhysical->GetIsTypePed())
+            {
+                normal = pos - pPhysical->GetPosition();
+            }
+            normal.z = 0.0f;
+            normal.Normalise();
+
+            CVector vecB = constB * (normal * velMag);
+            vel = vecA + vecB + vecC;
+
+            pos += normal * CGeneral::GetRandomNumberInRange(0.0f, 0.5f);
+
+            pWatersplashFx->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+        }
+
+        if (pPhysical->GetIsTypePed())
+        {
+            CPed *pPed = (CPed *)pPhysical;
+
+            CVector forward = pPhysical->GetMatrix().GetForward();
+            float angle = CGeneral::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
+            angle = CGeneral::LimitAngle(angle) + 180.0f;
+
+            FxPrtMult_c fxMultsWake(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
+            CVector velWake(0.0f, 0.0f, 0.0f);
+            CVector pos = pPhysical->GetPosition() + 0.4f * pPhysical->GetForward();
+
+            if (!pPed->GetPedIntelligence()->GetTaskSwim())
+            {
+                if (pPed->GetPlayerData())
+                {
+                    pos.z = pPed->GetPlayerData()->m_waterHeight;
+                }
+                else
+                {
+                    pos.z += 0.5f;
+                }
+
+                pWakeFx->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, 1.2f, 0.6f, false);
+
+                pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
+            }
+        }
+
+        AudioEngine.ReportWaterSplash(pPhysical, -100.0f, false);
+    }
 }
 
 cBuoyancy mod_Buoyancy;
