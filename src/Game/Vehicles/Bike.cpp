@@ -2281,7 +2281,6 @@ void CBike::Render()
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)alphaTestRef);
 }
 
-#ifdef NONMATCHING
 static const float BIKE_STEER_SMOOTH_RATE = 0.2f;
 // PC's mouse steering: these follow BIKE_STEER_SMOOTH_RATE, and nothing says what they were called
 static const float flt_871304 = -0.0035f;
@@ -2292,12 +2291,9 @@ static const float flt_87130c = 0.98f;
 // ProcessEntityCollision's static), and nothing says what it was called
 static float unk_c1c804;
 
-// PC's: Android's stoppie and drowning knock-offs aren't here, and the mouse can steer and lean the bike. Only one
-// spot differs: the original has `fld mouse.x; fmul flt_871304` (and the same for y) where this loads them the other way
-// round, as CQuadBike::ProcessControlInputs's draft does. With unk_c1c804 declared extern instead of static, the
-// mouse products come out right, but the store to it is then scheduled before the load of RecordingNumber, where the
-// original stores after it. Neither the order of the product, a cast, the declarations' places, a function-local
-// static nor local constants turn it round.
+// PC's: Android's stoppie and drowning knock-offs aren't here, and the mouse can steer and lean the bike. The mouse is
+// read through CPad::GetAmountMouseMoved(), as CAutomobile::ProcessControlInputs does (#1207): reading
+// NewMouseControllerState.m_AmountMoved directly loads the products' operands the other way round
 void CBike::ProcessControlInputs(uint8 CtrlNum)
 {
     float Forwardness = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
@@ -2311,8 +2307,8 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
 
     if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
     {
-        if (CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.x != 0.0f ||
-            CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.y != 0.0f ||
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
+            CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
             (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
              CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 && CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
         {
@@ -2320,8 +2316,8 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
 
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
             {
-                fSteer += CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.x * flt_871304;
-                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.y * flt_871304;
+                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * flt_871304;
+                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * flt_871304;
             }
 
             if (CMaths::Abs(fSteer) < flt_871308 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
@@ -2429,7 +2425,6 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
             SetMoveSpeed(m_vecMoveSpeed * (0.28f / Speed));
     }
 }
-#endif
 
 Bool8 CBike::GetAllWheelsOffGround()
 {
