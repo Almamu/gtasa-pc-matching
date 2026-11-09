@@ -46,6 +46,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f7800,src/Game/Peds/PedGroup.cpp,?ComputeScriptCommandTasks@CPedGroupIntelligence@@QAEXXZ,nonmatching,448,90,,,,
 5f79c0,src/Game/Peds/PedGroup.cpp,?FlushTasks@CPedGroupIntelligence@@QAEXPAVCPedTaskPair@@PAVCPed@@@Z,matching,64,90,,,,
 5f7a60,src/Game/Peds/PedGroup.cpp,?IsKillTaskAppropriate@CGroupEventHandler@@SA_NPAVCPedGroup@@PAVCPed@@@Z,matching,112,90,,,,
+5f7cc0,src/Game/Peds/PedGroup.cpp,?PlayerGaveCommand_Attack@CPedGroup@@QAEXPAVCPed@@0@Z,matching,240,90,83e020,32,cc,83e020
 5f7db0,src/Game/Peds/PedGroup.cpp,?IsAnyoneUsingCar@CPedGroup@@QBE_NABVCVehicle@@@Z,matching,128,90,,,,
 5f7e30,src/Game/Peds/PedGroup.cpp,?RegisterKillByPlayer@CPedGroups@@SAXXZ,matching,16,90,,,,
 5f7e40,src/Game/Peds/PedGroup.cpp,?IsGroupLeader@CPedGroups@@SA_NPAVCPed@@@Z,matching,64,90,,,,

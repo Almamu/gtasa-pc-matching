@@ -45,7 +45,10 @@ _ZNK39CPedGroupDefaultTaskAllocatorStandStill7GetTypeEv,__placed_f5f64d0,0
 _ZNK42CPedGroupDefaultTaskAllocatorFollowLimited7GetTypeEv,__placed_f5f64a0,0
 _ZNK43CPedGroupDefaultTaskAllocatorFollowAnyMeans7GetTypeEv,__placed_f5f6470,0
 _ZNK43CPedGroupDefaultTaskAllocatorSitInLeaderCar7GetTypeEv,__placed_f5f6560,0
+_eh_handler_5f7cc0,__placed_x5f7cc0,19
 _eh_handler_5fc190,__placed_x5fc190,11
+_eh_unwind_5f7cc0_0,__placed_x5f7cc0,0
+_eh_unwind_5f7cc0_1,__placed_x5f7cc0,11
 _eh_unwind_5fc190_0,__placed_x5fc190,0
 _sub_5F7410,__placed_f5f7410,0
 _sub_5F7690,__placed_f5f7690,0
@@ -154,6 +157,11 @@ loc_5f7a90,__placed_f5f7a60,48
 loc_5f7a96,__placed_f5f7a60,54
 loc_5f7ab6,__placed_f5f7a60,86
 loc_5f7ac4,__placed_f5f7a60,100
+loc_5f7d0f,__placed_f5f7cc0,79
+loc_5f7d11,__placed_f5f7cc0,81
+loc_5f7d6e,__placed_f5f7cc0,174
+loc_5f7d80,__placed_f5f7cc0,192
+loc_5f7d87,__placed_f5f7cc0,199
 loc_5f7dc0,__placed_f5f7db0,16
 loc_5f7ddf,__placed_f5f7db0,47
 loc_5f7df8,__placed_f5f7db0,72
@@ -338,6 +346,7 @@ sub_5f77a0,__placed_f5f77a0,0
 sub_5f7800,__placed_f5f7800,0
 sub_5f79c0,__placed_f5f79c0,0
 sub_5f7a60,__placed_f5f7a60,0
+sub_5f7cc0,__placed_f5f7cc0,0
 sub_5f7db0,__placed_f5f7db0,0
 sub_5f7e40,__placed_f5f7e40,0
 sub_5f7f10,__placed_f5f7f10,0
