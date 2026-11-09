@@ -33,6 +33,8 @@ public:
     virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);  // vtable 61
     virtual bool BreakTowLink();  // vtable 62
     void ScanForTowLink();
+    // out of line here (6d0af0, among CAEVehicleAudioEntity's): CVehicle::UpdateTrailerLink calls it
+    bool NoSupportRequired() { return m_fSupportExtension == -1000.0f; }
 protected:
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
 };

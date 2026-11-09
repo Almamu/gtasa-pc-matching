@@ -2,6 +2,7 @@
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Heli.h"
+#include "Trailer.h"
 #include "../Control/carctrl.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
@@ -76,6 +77,9 @@
 #include "../Animation/RpAnimBlend.h"
 #include "VehicleAnimGroupData.h"
 #include "../Core/Crime.h"
+#include "../Core/localisation.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../Core/PtrList.h"
 #include "../Renderer/Sprite.h"
 
 CColModel CVehicle::m_aSpecialColModel[4];
@@ -5019,5 +5023,324 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+}
+#endif
+
+static const float ROTOR_TURN_SPEED = 0.2f;
+static const float ROTOR_DISGUARD_MULT = 0.3f;
+static const float ROTOR_COL_ELASTICITY = 1.0f;
+static const float ROTOR_COL_TURNMULT = -0.0005f;
+static const float ROTOR_DEFAULT_DAMAGE = 100.0f;
+static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
+static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
+static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
+static uint32 ROTOR_LAST_COL_TIME;
+// PC reads the sound delay's range from these (Android has the literals 150 and 250)
+int32 unk_8d34f0 = 150;
+int32 unk_8d34f4 = 250;
+
+#ifdef NONMATCHING
+// Close in structure, but the original keeps pNode in ebx (mat here) and inlines the CVector operators of the player's
+// collision sound position, which this calls out of line (cl's inline budget for the function runs out earlier here)
+bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+    CColPoint TempColPoint;
+    CColModel *pColModel;
+    int32 nNoOfCollisions;
+    CVector vecRotorTurnSpeed(0.0f, 0.0f, 0.0f);
+    CVector vecHubPos, vecAxis;
+
+    switch (nAxis)
+    {
+    case 1:
+        vecRotorTurnSpeed.x = ROTOR_TURN_SPEED;
+        vecAxis = mat.GetRight();
+        break;
+    case -1:
+        vecRotorTurnSpeed.x = -ROTOR_TURN_SPEED;
+        vecAxis = -mat.GetRight();
+        break;
+    case 2:
+        vecRotorTurnSpeed.y = ROTOR_TURN_SPEED;
+        vecAxis = mat.GetForward();
+        break;
+    case -2:
+        vecRotorTurnSpeed.y = -ROTOR_TURN_SPEED;
+        vecAxis = -mat.GetForward();
+        break;
+    case 3:
+        vecRotorTurnSpeed.z = ROTOR_TURN_SPEED;
+        vecAxis = mat.GetUp();
+        break;
+    case -3:
+        vecRotorTurnSpeed.z = -ROTOR_TURN_SPEED;
+        vecAxis = -mat.GetUp();
+        break;
+    }
+
+    vecRotorTurnSpeed = Multiply3x3(mat, vecRotorTurnSpeed);
+    vecHubPos = TestColModel.GetBoundOffset();
+    vecHubPos = mat * vecHubPos;
+
+    while (pNode)
+    {
+        CEntity *pEntity8 = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity8 != this && pEntity8->GetUsesCollision() && pEntity8->GetScanCode() != CWorld::GetCurrentScanCode())
+        {
+            pEntity8->SetScanCode(CWorld::GetCurrentScanCode());
+
+            if (pEntity8->GetIsTypePed())
+                pColModel = ((CPedModelInfo *)CModelInfo::GetModelInfo(pEntity8->m_nModelIndex))
+                                ->AnimatePedColModelSkinned((RpClump *)pEntity8->m_pRwObject);
+            else
+                pColModel = &pEntity8->GetColModel();
+
+            if (pEntity8->GetIsTypeObject() && ((CObject *)pEntity8)->ObjectCreatedBy == TEMP_OBJECT)
+                pColModel = NULL;
+
+            if (pColModel)
+            {
+                nNoOfCollisions = CCollision::ProcessColModels(mat, TestColModel, pEntity8->GetMatrix(), *pColModel,
+                                                               CWorld::m_aTempColPts, NULL, NULL, false);
+
+                if (nNoOfCollisions > 0 && pEntity8->GetIsTypePed())
+                {
+                    CPed *pPed = (CPed *)pEntity8;
+                    CVector2D vec2DPedDist = GetPosition() - pPed->GetPosition();
+                    vec2DPedDist.Normalise();
+                    int32 dir = pPed->GetLocalDirection(vec2DPedDist);
+
+                    if (pPed->m_pAttachToEntity == NULL)
+                    {
+                        pPed->SetIsStanding(false);
+                        pPed->ApplyMoveForce(CVector(vec2DPedDist.x * -5.0f, vec2DPedDist.y * -5.0f, 5.0f));
+                    }
+
+                    CPedDamageResponseCalculator damageResponseCalculator(this, 1000.0f, WEAPONTYPE_RUNOVERBYCAR,
+                                                                          PED_SPHERE_CHEST, false);
+                    CEventDamage event(this, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_RUNOVERBYCAR, PED_SPHERE_CHEST,
+                                       dir, false, false);
+                    if (event.AffectsPed(pPed))
+                        damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse, true);
+                    else
+                        event.m_pedDamageResponse.SetDamageCalculated();
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+
+                    if (CLocalisation::Blood())
+                    {
+                        uint8 magBlood = 16;
+                        CVector vecBloodVel;
+                        vecBloodVel.x = vec2DPedDist.x * 0.01f;
+                        vecBloodVel.y = vec2DPedDist.y * 0.01f;
+                        vecBloodVel.z = 0.01f;
+
+                        CVector vecBloodPos = pPed->GetPosition();
+                        vecBloodPos.x += vec2DPedDist.x * 0.35f;
+                        vecBloodPos.y += vec2DPedDist.y * 0.35f;
+                        vecBloodPos.z += 0.6f;
+
+                        if (pPed->GetIsOnScreen())
+                            g_fx.AddBlood(vecBloodPos, vecBloodVel, magBlood, pPed->m_lightingFromCollision);
+                    }
+                }
+                else if (nNoOfCollisions > 0 && pEntity8->GetModelIndex() != 345)
+                {
+                    float fUnwantedVertOffset, fUnwantedHorizOffset;
+                    float fImpulseMag = 0.0f;
+                    float fOrigElasticity = m_fElasticity;
+                    bool8 bPlayCollisionSound = false;
+
+                    m_fElasticity = ROTOR_COL_ELASTICITY;
+
+                    CVector vecRotorTipVel, vecRotorColPos;
+                    for (int16 i = 0; i < nNoOfCollisions; i++)
+                    {
+                        vecRotorColPos = CWorld::m_aTempColPts[i].GetPosition();
+
+                        fUnwantedVertOffset = DotProduct(vecRotorColPos - vecHubPos, vecAxis);
+                        fUnwantedHorizOffset =
+                            DotProduct(vecRotorColPos - vecHubPos, CWorld::m_aTempColPts[i].GetNormal());
+                        if (CMaths::Abs(fUnwantedVertOffset) > 2.0f * ROTOR_SEMI_THICKNESS &&
+                            CMaths::Abs(fUnwantedVertOffset) > CMaths::Abs(fUnwantedHorizOffset) * ROTOR_DISGUARD_MULT)
+                            continue;
+
+                        vecRotorColPos -= fUnwantedVertOffset * vecAxis;
+                        vecRotorTipVel = vecRotorColPos - vecHubPos;
+                        vecRotorTipVel = CrossProduct(vecRotorTurnSpeed, vecRotorTipVel);
+
+                        CVector sparkDir = vecRotorTipVel + m_vecMoveSpeed;
+                        float sparkSpeed = sparkDir.NormaliseAndMag() * 15.0f;
+                        CVector vecMoveSpeed(0.0f, 0.0f, 0.0f);
+                        g_fx.AddSparks(vecRotorColPos, sparkDir, sparkSpeed, 16, vecMoveSpeed, true, 0.2f, 1.0f);
+
+                        if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                        {
+                            CAutomobile *pCar = (CAutomobile *)this;
+                            if (pCar->m_aWheelAngularVelocity[1] > 0.15f)
+                            {
+                                ApplySoftCollision(pEntity8, CWorld::m_aTempColPts[i], fImpulseMag);
+                                ApplyTurnForce(vecRotorTipVel * (m_fTurnMass * ROTOR_COL_TURNMULT),
+                                               vecRotorColPos - vecHubPos);
+                                pCar->m_aWheelAngularVelocity[1] = 0.15f;
+                            }
+                            else if (pCar->m_aWheelAngularVelocity[1] < 0.075f &&
+                                     pCar->m_aWheelAngularVelocity[1] > 0.0f)
+                            {
+                                pCar->m_aWheelAngularVelocity[1] = -pCar->m_aWheelAngularVelocity[1];
+                            }
+                        }
+
+                        SetDamagedPieceRecord(MAX(m_fMass * ROTOR_DEFAULT_DAMAGE / 3000.0f, fImpulseMag) * fImpactMult,
+                                              pEntity8, CWorld::m_aTempColPts[i], 1.0f);
+                        bPlayCollisionSound = true;
+                    }
+
+                    if (bPlayCollisionSound && !pEntity8->GetIsTypePed())
+                    {
+                        if (CTimer::GetTimeInMilliseconds() > ROTOR_LAST_COL_TIME ||
+                            CTimer::GetTimeInMilliseconds() < ROTOR_LAST_COL_TIME - 2000)
+                        {
+                            if (GetStatus() == STATUS_PLAYER)
+                            {
+                                vecRotorColPos = vecRotorColPos - *TheCamera.GetGameCamPosition();
+                                vecRotorColPos.Normalise();
+                                vecRotorColPos = *TheCamera.GetGameCamPosition() +
+                                                 vecRotorColPos * ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET;
+                                AudioEngine.ReportCollision(this, pEntity8, SURFACE_TYPE_CAR_PANEL, SURFACE_TYPE_CAR,
+                                                            vecRotorColPos, NULL, ROTOR_AUDIO_IMPACT_MAG, 1.0f, false,
+                                                            false);
+                            }
+                            else if (GetStatus() == STATUS_PLAYER_REMOTE)
+                                AudioEngine.ReportCollision(this, pEntity8, SURFACE_TYPE_CAR_PANEL, SURFACE_TYPE_CAR,
+                                                            vecRotorColPos, NULL, ROTOR_AUDIO_IMPACT_MAG_REMOTE, 1.0f,
+                                                            false, false);
+
+                            ROTOR_LAST_COL_TIME =
+                                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(unk_8d34f0, unk_8d34f4);
+                        }
+                    }
+
+                    m_fElasticity = fOrigElasticity;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+#endif
+
+
+extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;
+
+static const float TOW_TRAILER_MAX_POS_DIFF = 1.0f;
+static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
+
+#ifdef NONMATCHING
+// Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it), off by two instructions: the original
+// loads TOW_TRAILER_MAX_POS_DIFF and multiplies it by the time step's Max still on the x87 stack (popping that after
+// the compare), where this multiplies the Max in place
+void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
+{
+    CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
+
+    if (m_pTowingVehicle == NULL || (GetStatus() != STATUS_TRAILER && GetStatus() != STATUS_SIMPLE_TRAILER) ||
+        !GetTowHitchPos(vecTowHitchPos, true, m_pTowingVehicle) ||
+        !m_pTowingVehicle->GetTowBarPos(vecTowBarPos, true, this))
+    {
+        BreakTowLink();
+        return;
+    }
+
+    CVector vecDelta = vecTowBarPos - vecTowHitchPos;
+
+    if (vecDelta.Magnitude() > TOW_TRAILER_MAX_POS_DIFF * CMaths::Max(CTimer::GetTimeStep(), 0.7f) ||
+        DotProduct(m_pTowingVehicle->GetMatrix().GetForward(), GetMatrix().GetForward()) < -0.4f ||
+        DotProduct(m_pTowingVehicle->GetMatrix().GetUp(), GetMatrix().GetUp()) < 0.0f)
+    {
+        BreakTowLink();
+        return;
+    }
+
+    if ((m_pTowingVehicle->GetModelIndex() == 525 || m_pTowingVehicle->GetModelIndex() == 531) &&
+        ((CAutomobile *)m_pTowingVehicle)->m_nSuspensionHydraulics > TOWTRUCK_HOIST_DOWN_LIMIT - 100)
+        return;
+
+    vecTowHitchPos -= GetPosition();
+    vecTowBarPos -= m_pTowingVehicle->GetPosition();
+
+    CVector vecTowHitchVel = GetSpeed(vecTowHitchPos);
+    CVector vecTowBarVel = m_pTowingVehicle->GetSpeed(vecTowBarPos);
+
+    CVector vecDeltaV = vecTowBarVel - vecTowHitchVel;
+    if (!bApplyFullVelocityAtHookUp && bApplyDistToSpeed)
+        vecDeltaV = TOW_TRAILER_APPLY_DIST_TO_VEL * vecDelta / CMaths::Max(1.0f, CTimer::GetTimeStep());
+
+    if (GetVehicleType() == VEHICLE_TYPE_TRAILER && ((CTrailer *)this)->NoSupportRequired())
+        vecDeltaV -= DotProduct(vecDeltaV, GetMatrix().GetUp()) * GetMatrix().GetUp();
+
+    CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+    CVector vecDeltaVDirn = vecDeltaV;
+    vecDeltaVDirn.Normalise();
+    float fMass =
+        1.0f / (1.0f / m_fMass + CrossProduct(vecTowHitchPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
+    ApplyForce(vecDeltaV * fMass, vecTowHitchPos, true);
+}
+#endif
+
+static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
+static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
+
+#ifdef NONMATCHING
+// Android's UpdateTractorLink (sub_6e0050, called where Android calls it). The original inlines NoSupportRequired here
+// (and calls it out of line in UpdateTrailerLink), where cl scores it at weighted=81 against inlT=74 and calls it. With
+// that inlined (/d2inlT85, or the member compared by hand) only the force's y load is scheduled one fmul later.
+void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
+{
+    if (m_pVehicleBeingTowed == NULL)
+        return;
+
+    CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
+    if (!m_pVehicleBeingTowed->GetTowHitchPos(vecTowHitchPos, true, this))
+        return;
+    if (!GetTowBarPos(vecTowBarPos, true, m_pVehicleBeingTowed))
+        return;
+
+    CVector vecDelta = vecTowHitchPos - vecTowBarPos;
+
+    if ((GetModelIndex() == 525 || GetModelIndex() == 531) &&
+        ((CAutomobile *)this)->m_nSuspensionHydraulics > TOWTRUCK_HOIST_DOWN_LIMIT - 100)
+        return;
+
+    vecTowHitchPos -= m_pVehicleBeingTowed->GetPosition();
+    vecTowBarPos -= GetPosition();
+
+    CVector vecTowHitchVel = m_pVehicleBeingTowed->GetSpeed(vecTowHitchPos);
+    CVector vecTowBarVel = GetSpeed(vecTowBarPos);
+
+    CVector vecDeltaV = vecTowHitchVel - vecTowBarVel;
+    if (!bApplyFullVelocityAtHookUp)
+    {
+        vecDeltaV *= TOW_TRACTOR_APPLY_VEL_RATIO * (1.0f - m_fMass / (m_fMass + m_pVehicleBeingTowed->m_fMass));
+        if (bApplyDistToSpeed)
+            vecDeltaV = TOW_TRACTOR_APPLY_DIST_TO_VEL * vecDelta / CMaths::Max(1.0f, CTimer::GetTimeStep());
+    }
+
+    if (m_pVehicleBeingTowed->GetVehicleType() == VEHICLE_TYPE_TRAILER &&
+        ((CTrailer *)m_pVehicleBeingTowed)->NoSupportRequired())
+        vecDeltaV -= DotProduct(vecDeltaV, m_pVehicleBeingTowed->GetMatrix().GetUp()) *
+                     m_pVehicleBeingTowed->GetMatrix().GetUp();
+
+    CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+    CVector vecDeltaVDirn = vecDeltaV;
+    vecDeltaVDirn.Normalise();
+    float fMass =
+        1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
+    ApplyForce(vecDeltaV * fMass, vecTowBarPos, true);
+
+    m_nNoOfStaticFrames = 0;
 }
 #endif
