@@ -386,10 +386,12 @@ public:
 // Partial: of Android's eEventPriorityList, only what's been needed
 enum eEventPriorityList
 {
+    E_PRIORITY_SCRIPT_COMMAND = 53,
     E_PRIORITY_IN_AIR = 61,
     E_PRIORITY_KNOCK_OFF_BIKE = 70,
     E_PRIORITY_SCRIPT_COMMAND_SP,
     E_PRIORITY_STUCK_IN_AIR = 63,
+    E_PRIORITY_MAX = 75,
 };
 
 class CPedDamageResponse

@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 5f65a0,src/Game/Task/TaskPartner.cpp,??0CTaskSimpleChat@@QAE@H@Z,matching,64,90,,,,
 5f7fd0,src/Game/Task/TaskPartner.cpp,??1CTaskSimpleChat@@UAE@XZ,matching,16,90,,,,
+5f7fb0,src/Game/Task/TaskPartner.cpp,??_GCTaskSimpleChat@@UAEPAXI@Z,matching,32,90,,,,
 681df0,src/Game/Task/TaskPartner.cpp,?GetTaskType@CTaskComplexPartnerDeal@@UBEHXZ,matching,16,90,,,,
 681e00,src/Game/Task/TaskPartner.cpp,?GetTaskType@CTaskComplexPartnerGreet@@UBEHXZ,matching,16,90,,,,
 681e10,src/Game/Task/TaskPartner.cpp,?GetTaskType@CTaskComplexPartnerChat@@UBEHXZ,matching,16,90,,,,

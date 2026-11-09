@@ -3,6 +3,7 @@ label,base,offset
 ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z,__placed_f404910,0
 ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z,__placed_f4048e0,0
 ?atIndex@?$CPool@VCObject@@@@QAEPAVCObject@@I@Z,__placed_f404870,0
+CPhysical__GetMoveSpeed,__placed_f404460,0
 CPool_CIplFile__allocate,__placed_f4059b0,0
 CPool_SetNotFreeAt,__placed_f404970,0
 _ZN9CIplStore10AddIplSlotEPKc,__placed_f405ac0,0

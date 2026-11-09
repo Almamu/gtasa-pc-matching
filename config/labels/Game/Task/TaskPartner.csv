@@ -20,6 +20,7 @@ CTask_8707C4__scalar_destructor,__placed_f684fc0,0
 _CTask_87078C__destructor,__placed_f684280,0
 _ZN15CTaskSimpleChatC2Ei,__placed_f5f65a0,0
 _ZN15CTaskSimpleChatD2Ev,__placed_f5f7fd0,0
+_ZN15CTaskSimpleChatD0Ev,__placed_f5f7fb0,0
 _ZN16CTaskComplexChat14ControlSubTaskEP4CPed,__placed_f683060,0
 _ZN16CTaskComplexChat17CreateNextSubTaskEP4CPed,__placed_f682e10,0
 _ZN16CTaskComplexChat18CreateFirstSubTaskEP4CPed,__placed_f682e20,0
@@ -198,6 +199,7 @@ _sub_681E50,__placed_f681e50,0
 _sub_682280,__placed_f682280,0
 _sub_6822E0,__placed_f6822e0,0
 _sub_682300,__placed_f682300,0
+loc_5f7fc8,__placed_f5f7fb0,24
 loc_681ef7,__placed_f681e70,135
 loc_681f72,__placed_f681f20,82
 loc_681f76,__placed_f681f20,86

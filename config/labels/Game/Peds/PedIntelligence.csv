@@ -1,9 +1,14 @@
 label,base,offset
 ??0CObjectScanner@@QAE@XZ,__placed_f606010,0
 CEntityScanner__dtor,__placed_f603480,0
+CEventHealthLow__ctor,__placed_f5ff440,0
+CEventHealthLow__dtor,__placed_f5ff460,0
+CEventScriptedAttractor__ctor,__placed_f5fef40,0
+CEventScriptedAttractor__dtor,__placed_f5fef70,0
 CMentalState?Process,__placed_f603bf0,0
 CObjectScanner__dtor,__placed_f606050,0
 CPedIntelligence__?ScanPedsForAction,__placed_f600cf0,0
+CPedIntelligence__GetCurrentEvent,__placed_f4abe70,0
 CPedIntelligence__IsRespondingToEvent,__placed_f600db0,0
 CPedIntelligence__TestForStealthKill,__placed_f601e00,0
 CPedIntelligence__initDefaultDecisionMaker,__placed_f600bc0,0
@@ -15,6 +20,7 @@ _ZN13CEventScanner13ScanForEventsER4CPed,__placed_f607e30,0
 _ZN14CEntityScanner22ScanForEntitiesInRangeEiRK4CPed,__placed_f5ffa20,0
 _ZN14CEntityScanner5ClearEv,__placed_f5ff9d0,0
 _ZN15CEventEscalatorC2Ev,__placed_f5ff820,0
+_ZN15CEventEscalatorD0Ev,__placed_f602be0,0
 _ZN15CEventEscalatorD2Ev,__placed_f5ff860,0
 _ZN16CPedIntelligence10ClearTasksEbb,__placed_f601420,0
 _ZN16CPedIntelligence12ProcessFirstEv,__placed_f6073a0,0
@@ -503,6 +509,7 @@ loc_602ad5,__placed_f602a90,69
 loc_602b60,__placed_f602b50,16
 loc_602b72,__placed_f602b50,34
 loc_602bd0,__placed_f602b90,64
+loc_602bf8,__placed_f602be0,24
 loc_602c91,__placed_f602c00,145
 loc_602caf,__placed_f602c00,175
 loc_602d14,__placed_f602c00,276
