@@ -3605,7 +3605,7 @@ float AUTOGYRO_ROTORSPIN_DAMP = 0.997f;
 float AUTOGYRO_ROTORLIFT_MULT = 4.5f;
 float AUTOGYRO_ROTORLIFT_FALLOFF = 0.75f;
 float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
-static const float PLANE_STALL_ANGLE = 42.0f * PI / 180.0f;
+static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 #ifdef NONMATCHING
 // PC's differs from Android's: the pitch is negated with the joystick scaling (no unary minus in the tail plane's
@@ -3844,23 +3844,26 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                           m_fTurnMass * CTimer::GetTimeStep();
         ApplyTurnForce(vecRudderForce, vecTailOffset + vecCOM);
 
-        fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp()) / CMaths::Max(vecAirSpeed.Magnitude(), 0.01f);
-        fAngleOfAttack = CMaths::ASin(CMaths::Max(CMaths::Min(fAngleOfAttack, 1.0f), -1.0f));
-        if (GetVehicleType() == VEHICLE_TYPE_PLANE && fAngleOfAttack < -PLANE_STALL_ANGLE)
+        // PC's angle has the other sign (times -1 after the arcsine), so the stall test and the lift's term turn round
+        fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp()) / CMaths::Max(0.01f, vecAirSpeed.Magnitude());
+        fAngleOfAttack = CMaths::ASin(CMaths::Max(-1.0f, CMaths::Min(1.0f, fAngleOfAttack)));
+        fAngleOfAttack *= -1.0f;
+        if (GetVehicleType() == VEHICLE_TYPE_PLANE && fAngleOfAttack > PLANE_STALL_ANGLE)
             ((CPlane *)this)->m_nStallCounter += CTimer::GetTimeElapsedInMilliseconds();
 
         float fFormLift = pFlyingHandling->fFormLiftMult;
         if (nType == FLIGHTMODEL_RCPLANE)
         {
-            // A static: the DWARF lists it first among the function's own children, with no location (folded).
-            static float LIMIT_RC_PLANE_FORM_LIFT = 0.004f;
-            if (fFormLift * fForwardSpdSqr > LIMIT_RC_PLANE_FORM_LIFT)
-                fFormLift = LIMIT_RC_PLANE_FORM_LIFT / fForwardSpdSqr;
+            // PC's static is 0.5 (8d3670), scaled by the 0.008 of gravity where Android's is 0.004
+            static float LIMIT_RC_PLANE_FORM_LIFT = 0.5f;
+            float fLimit = LIMIT_RC_PLANE_FORM_LIFT * 0.008f;
+            if (fFormLift * fForwardSpdSqr > fLimit)
+                fFormLift = fLimit / fForwardSpdSqr;
         }
         else if (GetVehicleType() == VEHICLE_TYPE_PLANE && ((CPlane *)this)->m_fLGearAngle < 1.0f)
             fFormLift *= pFlyingHandling->fGearDownLiftMult;
 
-        float fWingForce = (fFormLift - fAngleOfAttack * pFlyingHandling->fAttackLiftMult) * fForwardSpdSqr * m_fMass *
+        float fWingForce = (fFormLift + fAngleOfAttack * pFlyingHandling->fAttackLiftMult) * fForwardSpdSqr * m_fMass *
                            CTimer::GetTimeStep();
         if (fWingForce > CTimer::GetTimeStep() * 0.008f * m_fMass && HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
             fWingForce = MAX(0.0f, HeightAboveCeiling(GetPosition().z, nType) / -50.0f + 1.0f) * 0.008f *
