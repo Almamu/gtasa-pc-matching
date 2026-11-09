@@ -145,6 +145,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 513be0,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_Separate_Cars_TopDown@CCam@@QAEXXZ,nonmatching,608,90,,,,
 513e40,src/Game/Core/Camera.cpp,?Get_TwoPlayer_AimVector@CCam@@QAEPAVCEntity@@AAVCVector@@@Z,matching,464,90,,,,
 514010,src/Game/Core/Camera.cpp,??_GCCamera@@UAEPAXI@Z,matching,32,90,,,,
+514030,src/Game/Core/Camera.cpp,?AvoidTheGeometry@CCamera@@QAEXABVCVector@@0AAV2@M@Z,nonmatching,2096,90,,,,
 514860,src/Game/Core/Camera.cpp,?DrawBordersForWideScreen@CCamera@@QAEXXZ,matching,240,90,,,,
 514950,src/Game/Core/Camera.cpp,?FinishCutscene@CCamera@@QAEXXZ,matching,32,90,,,,
 514970,src/Game/Core/Camera.cpp,?Find3rdPersonCamTargetVector@CCamera@@QAE_NMVCVector@@AAV2@1@Z,nonmatching,528,90,,,,

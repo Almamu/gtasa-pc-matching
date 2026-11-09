@@ -31,6 +31,7 @@
 #include "../Vehicles/Bike.h"
 #include "../Renderer/Shadows.h"
 #include "../FrontEnd/hud.h"
+#include "../FrontEnd/Frontend.h"
 #include <stdio.h>
 #include "../RwStuff/handy.h"
 #include "../Animation/AnimManagerData.h"
@@ -5964,6 +5965,171 @@ bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
 
     return bCollided;
 }
+
+float fRangePlayerRadius = 0.5f;
+float fCloseNearClipLimit = 0.15f;
+static float AvoidTheWallsFraction;
+static float AvoidTheWallsFractionSpeed;
+float fAvoidProbTimerDamp = 0.9f;
+float fAvoidTweakFOV = 1.15f;
+bool bAvoidTest1;
+
+#ifdef NONMATCHING
+// one copy off, in m_vecClearGeometryVec's dot product: the original keeps a copy of -ColPointSphereOuter.z on the FPU
+// (fld st(2)) and drops it after the sum, where ours exchanges it in (fxch st(2)); the sum's order is the same. The
+// operands either way round, a named negated vector, the dot product in a local of its own and the product the other
+// way round give the same code. PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward
+// vector to GetATanOfXY rather than storing it, reads the widescreen setting in an if whose arms are the same (as
+// CDraw::CalculateAspectRatio does, #391), multiplies the aspect ratio before fAvoidTweakFOV, and sets
+// AvoidTheWallTargetFraction to 0 before the test and to 1 after the normal's flip
+void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
+                               float fFOV)
+{
+    float TempBeta = 0.0f;
+    float TempAlpha = 0.0f;
+    float fDefaultDistFromPlayer = 0.0f;
+    float fGroundDistance = 0.0f;
+
+    CVector PlayerToCam = TheTargetPos - TheCamPos;
+    m_vecClearGeometryVec = CVector(0.0f, 0.0f, 0.0f);
+
+    fDefaultDistFromPlayer = PlayerToCam.Magnitude();
+    fGroundDistance = PlayerToCam.Magnitude2D();
+
+    if (PlayerToCam.x == 0.0f && PlayerToCam.y == 0.0f)
+        TempBeta = CGeneral::GetATanOfXY(m_cameraMatrix.xy, m_cameraMatrix.yy);
+    else
+        TempBeta = CGeneral::GetATanOfXY(PlayerToCam.x, PlayerToCam.y);
+
+    if (fGroundDistance != 0.0f || PlayerToCam.z != 0.0f)
+        TempAlpha = CGeneral::GetATanOfXY(fGroundDistance, PlayerToCam.z);
+
+    CVector Front(CMaths::Cos(TempBeta) * CMaths::Cos(TempAlpha), CMaths::Sin(TempBeta) * CMaths::Cos(TempAlpha),
+                  CMaths::Sin(TempAlpha));
+    ResultantCameraPos = TheTargetPos - fDefaultDistFromPlayer * Front;
+    Front.Normalise();
+
+    CColPoint colPoint;
+    CEntity *pHitEntity = NULL;
+
+    CWorld::pIgnoreEntity = pTargetEntity;
+
+    if (CWorld::ProcessLineOfSight(TheTargetPos, ResultantCameraPos, colPoint, pHitEntity, true, false, false, true,
+                                   false, false, true, false))
+    {
+        CVector ColPointTagToCam = colPoint.GetPosition();
+
+        ResultantCameraPos = colPoint.GetPosition();
+
+        if (bAvoidTest1)
+        {
+            if (CWorld::ProcessLineOfSight(ResultantCameraPos, TheTargetPos, colPoint, pHitEntity, false, true, true,
+                                           true, false, false, true, false))
+            {
+                if ((ResultantCameraPos - colPoint.GetPosition()).Magnitude() < RwCameraGetNearClipPlane(Scene.camera))
+                {
+                    ResultantCameraPos = colPoint.GetPosition();
+                }
+                else if ((ResultantCameraPos - ColPointTagToCam).Magnitude() < RwCameraGetNearClipPlane(Scene.camera))
+                {
+                    ResultantCameraPos = ColPointTagToCam;
+                }
+            }
+        }
+    }
+
+    CWorld::pIgnoreEntity = NULL;
+
+    float PlayCamDist = (TheTargetPos - ResultantCameraPos).Magnitude();
+    if (FindPlayerPed(-1))
+    {
+        float PlayCamDistWithCol = PlayCamDist - fRangePlayerRadius;
+        if (PlayCamDistWithCol < RwCameraGetNearClipPlane(Scene.camera))
+        {
+            RwCameraSetNearClipPlane(Scene.camera, MAX(PlayCamDistWithCol, fCloseNearClipLimit));
+        }
+    }
+
+    int32 nCountLoop = 0;
+    CVector vecTest;
+    float fTanFOV = CMaths::Tan((fFOV * (PI / 180.0f)) * 0.5f);
+    if (FrontEndMenuManager.m_PrefsUseWideScreen)
+        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
+    else
+        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
+
+    float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
+    float fNearClipWidth = fNearClip * fTanFOV;
+
+    CVector CenterOfCircle = ResultantCameraPos + fNearClip * Front;
+    CEntity *pFindEntity =
+        CWorld::TestSphereAgainstWorld(CenterOfCircle, fNearClipWidth, NULL, true, false, false, true, false, true);
+    float AvoidTheWallTargetFraction = 0.0f;
+
+    if (pFindEntity)
+    {
+        CVector CentreToCol = gaTempSphereColPoints[0].GetPosition() - CenterOfCircle;
+        CVector CameraSphereEdgeToCol = gaTempSphereColPoints[0].GetPosition() - ResultantCameraPos;
+
+        float NearClipDepthForNoClip = DotProduct(CameraSphereEdgeToCol, Front);
+
+        if (NearClipDepthForNoClip > fCloseNearClipLimit && NearClipDepthForNoClip < 0.9f)
+        {
+            if (NearClipDepthForNoClip < RwCameraGetNearClipPlane(Scene.camera))
+                RwCameraSetNearClipPlane(Scene.camera, NearClipDepthForNoClip);
+        }
+        else if (NearClipDepthForNoClip < fCloseNearClipLimit)
+        {
+            RwCameraSetNearClipPlane(Scene.camera, fCloseNearClipLimit);
+        }
+
+        float DistOuterSphereToColPoint = fNearClipWidth - CentreToCol.Magnitude();
+        CentreToCol.Normalise();
+        CVector ColNormal = gaTempSphereColPoints[0].GetNormal();
+        ColNormal.Normalise();
+        CVector ColPointSphereOuter = DistOuterSphereToColPoint * CentreToCol;
+
+        if (DotProduct(ColNormal, -CentreToCol) < 0.0f)
+        {
+            ColNormal = -ColNormal;
+        }
+        AvoidTheWallTargetFraction = 1.0f;
+
+        m_vecClearGeometryVec = ColNormal * DotProduct(-ColPointSphereOuter, ColNormal);
+
+        if (pTargetEntity && pTargetEntity->GetIsTypePed() &&
+            RwCameraGetNearClipPlane(Scene.camera) < fCloseNearClipLimit * 2.0f)
+        {
+            if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) < 0.0f)
+            {
+                if (m_fAvoidTheGeometryProbsTimer < 0.0f)
+                    m_fAvoidTheGeometryProbsTimer = 0.0f;
+                m_fAvoidTheGeometryProbsTimer += CTimer::GetTimeStep();
+            }
+            else if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) > 0.5f)
+            {
+                if (m_fAvoidTheGeometryProbsTimer > 0.0f)
+                    m_fAvoidTheGeometryProbsTimer = 0.0f;
+                m_fAvoidTheGeometryProbsTimer -= CTimer::GetTimeStep();
+            }
+
+            if (m_nAvoidTheGeometryProbsDirn == 0)
+            {
+                if (CrossProduct(pTargetEntity->GetPosition() - ResultantCameraPos, ColNormal).z > 0.0f)
+                    m_nAvoidTheGeometryProbsDirn = -1;
+                else
+                    m_nAvoidTheGeometryProbsDirn = 1;
+            }
+        }
+    }
+
+    m_fAvoidTheGeometryProbsTimer *= CMaths::Pow(fAvoidProbTimerDamp, CTimer::GetTimeStep());
+
+    WellBufferMe(AvoidTheWallTargetFraction, &AvoidTheWallsFraction, &AvoidTheWallsFractionSpeed, 0.2f, 0.05f, false);
+    m_vecClearGeometryVec = AvoidTheWallsFraction * m_vecClearGeometryVec;
+    m_bMoveCamToAvoidGeom = true;
+}
+#endif
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 

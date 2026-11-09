@@ -495,7 +495,8 @@ public:
     float SoundDistUpAsRead;  // 0x15c: UpdateSoundDistances
     float SoundDistUpAsReadOld;  // 0x160
     float m_fAvoidTheGeometryProbsTimer;  // 0x164: Process_1stPerson
-    uint8 _pad168[0x16c - 0x168];  // 0x168: not declared yet
+    int16 m_nAvoidTheGeometryProbsDirn;  // 0x168: AvoidTheGeometry
+    uint8 _pad16a[0x16c - 0x16a];  // 0x16a: not declared yet
     float m_fWideScreenReductionAmount;  // 0x16c
     uint8 _pad170[0x174 - 0x170];  // 0x170: not declared yet
     CCam Cams[3];  // 0x174
@@ -509,7 +510,8 @@ public:
     CVector m_vecFixedModeSource;  // 0x86c
     CVector m_vecFixedModeUpOffSet;  // 0x878
     CVector m_vecCutSceneOffset;  // 0x884
-    uint8 _pad890[0x908 - 0x890];  // 0x890: not declared yet
+    uint8 _pad890[0x8fc - 0x890];  // 0x890: not declared yet
+    CVector m_vecClearGeometryVec;  // 0x8fc: AvoidTheGeometry
     CVector m_vecGameCamPos;  // 0x908
     CVector SourceDuringInter;  // 0x914
     CVector TargetDuringInter;  // 0x920
