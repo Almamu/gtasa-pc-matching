@@ -881,8 +881,8 @@ void CAESoundManager::Service()
 }
 #endif
 
-#ifdef NONMATCHING
-// one byte: the original has [ecx + eax + 0x5c] in the loop's test, and this gives [eax + ecx + 0x5c]
+// Equivalent: the original's [ecx + eax + 0x5c] in the loop's test, where cl gives [eax + ecx + 0x5c], is in the bytes
+// the crack rewrote (4efb1a-4efb20)
 CAESound *CAESoundManager::RequestNewSound(CAESound *pRequestedSound)
 {
     Int16 i;
@@ -907,7 +907,6 @@ CAESound *CAESoundManager::RequestNewSound(CAESound *pRequestedSound)
 
     return NULL;
 }
-#endif
 
 Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
 {
