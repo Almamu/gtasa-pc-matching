@@ -1,6 +1,7 @@
 #include "FileLoader.h"
 #include "Debug.h"
 #include "Entity.h"
+#include "Game.h"
 #include "TimeCycle.h"
 #include "FileMgr.h"
 #include "KeyGen.h"
@@ -18,12 +19,15 @@
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Control/stuntjump.h"
+#include "../FrontEnd/loadingscreen.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
+#include "../Objects/ObjectData.h"
 #include "../Peds/PedType.h"
 #include "../Peds/population.h"
 #include "../Renderer/occlusion.h"
@@ -32,6 +36,7 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
+#include "../Vehicles/train.h"
 #include <stdio.h>
 #include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (850200-8502a0, #383)
@@ -56,6 +61,8 @@ extern int32 animationStyleCount;
 int32 GetGTA3ImgSize();
 // defined in Loadingscreen.cpp
 void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
+
+void MatchAllModelStrings();
 
 const char *GetFilename(const char *pPath)
 {
@@ -1529,3 +1536,118 @@ void CFileLoader::LoadObjectTypes(const char *pFilename)
     CFileMgr::CloseFile(id);
 }
 #endif
+
+void CFileLoader::LoadLevel(const char *pDatFilename)
+{
+    int32 fd;
+    char *pLine;
+    char filename[64];
+    const char *pFilename;
+    RwTexDictionary *pCurrentTxd = RwTexDictionaryGetCurrent();
+    RwTexDictionary *pTxd;
+    bool startedLoadingIPLs = false;
+
+    if (pCurrentTxd == NULL)
+    {
+        pCurrentTxd = RwTexDictionaryCreate();
+        RwTexDictionarySetCurrent(pCurrentTxd);
+    }
+
+    fd = CFileMgr::OpenFile(pDatFilename, "r");
+
+    while ((pLine = LoadLine(fd)) != NULL)
+    {
+        if (*pLine == '#')
+            continue;
+
+        if (!strncmp("EXIT", pLine, 4))
+            break;
+
+        if (!strncmp("TEXDICTION", pLine, 10))
+        {
+            strcpy(filename, pLine + 11);
+            LoadingScreenLoadingFile(filename);
+            pTxd = LoadTexDictionary(filename);
+            AddTexDictionaries(pCurrentTxd, pTxd);
+            RwTexDictionaryDestroy(pTxd);
+        }
+        else if (!strncmp("IMG", pLine, 3))
+        {
+            pFilename = pLine + 4;
+            if (strcmp(pFilename, "MODELS\\GTA_INT.IMG"))
+                CStreaming::AddImageToList(pFilename, true);
+        }
+        else if (!strncmp("COLFILE", pLine, 7))
+        {
+            pFilename = pLine + 10;
+            LoadingScreenLoadingFile(pFilename);
+            LoadCollisionFile(pFilename, LEVEL_GENERIC);
+        }
+        else if (!strncmp("MODELFILE", pLine, 9))
+        {
+            pFilename = pLine + 10;
+            LoadingScreenLoadingFile(pFilename);
+            LoadAtomicFile(pFilename);
+        }
+        else if (!strncmp("HIERFILE", pLine, 8))
+        {
+            pFilename = pLine + 9;
+            LoadingScreenLoadingFile(pFilename);
+            LoadClumpFile(pFilename);
+        }
+        else if (!strncmp("IDE", pLine, 3))
+        {
+            pFilename = pLine + 4;
+            LoadingScreenLoadingFile(pFilename);
+            LoadObjectTypes(pFilename);
+        }
+        else if (!strncmp("IPL", pLine, 3))
+        {
+            if (!startedLoadingIPLs)
+                MatchAllModelStrings();
+
+            strcpy(filename, pLine + 4);
+
+            if (!startedLoadingIPLs)
+            {
+                LoadingScreenLoadingFile("Object Data");
+                CObjectData::Initialise("DATA\\OBJECT.DAT", false);
+                LoadingScreenLoadingFile("Setup vehicle info data");
+                CVehicleModelInfo::SetupCommonData();
+                LoadingScreenLoadingFile("Streaming Init");
+                CStreaming::Init();
+                CLoadingScreen::NewChunkLoaded();
+                LoadingScreenLoadingFile("Collision");
+                CColStore::LoadAllBoundingBoxes();
+
+                for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
+                {
+                    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(i);
+                    if (pModelInfo)
+                        pModelInfo->ConvertAnimFileIndex();
+                }
+
+                startedLoadingIPLs = true;
+            }
+
+            LoadingScreenLoadingFile(filename);
+            LoadScene(filename);
+        }
+        else if (!strncmp("SPLASH", pLine, 6))
+        {
+            // the PC version shows no splash screen here
+        }
+    }
+
+    CFileMgr::CloseFile(fd);
+
+    RwTexDictionarySetCurrent(pCurrentTxd);
+
+    if (startedLoadingIPLs)
+    {
+        CIplStore::LoadAllRemainingIpls();
+        CColStore::BoundingBoxesPostProcess();
+        CTrain::InitTrains();
+        CColStore::RemoveAllCollision();
+    }
+}
