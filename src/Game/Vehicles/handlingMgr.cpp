@@ -1,15 +1,10 @@
 #include "handlingMgr.h"
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup after handlingMgr.h's constants (8543b0)
+#include "../Core/Camera.h"
 #include "../Maths/Maths.h"
 
 #include <string.h>
 
-// handlingMgr.h's constants, which Android has as literals. Here the first two are the file's own copies, worked out at
-// startup by its static initializers (sub_854350 and sub_854390, in Game/Static initializers) as 1.0f / (50.0f * 50.0f)
-// and 0.277778f / 50.0f, from a read-only 50.0f of the file's own (unk_872344)
-// FAKEMATCH (#608): they're defined with no initializer and not const, as build.py can't place the .text$yc and .CRT$XCU
-// sections that initializing them compiles to. Declaring them extern instead gets plain divisions in ConvertDataToWorldUnits
-static float GAME_ACCELERATION_CONST;
-static float GAME_VELOCITY_CONST;
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 #ifdef NONMATCHING

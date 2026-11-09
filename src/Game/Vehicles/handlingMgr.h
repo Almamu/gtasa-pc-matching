@@ -7,6 +7,18 @@
 
 static const uint8 MAX_KEYWORD_LENGTH = 14;  // a handling.cfg vehicle name's size (VehicleNames' rows)
 
+// handling.cfg's units. They're defined from other const floats, which cl doesn't fold, so every file that includes this
+// works them out when the game starts into its own .bss (five of each file's "Static initializers", 230 of them, #383).
+// Android's DWARF names GAME_ACCELERATION_CONST, G_fGravity and GAME_VELOCITY_CONST (handlingMgr.h:27-44, with Android's
+// folded values 0.0004f, 0.0039999997f and 0.00555556f); the HEADER_CONST_ names are placeholders
+static const float HEADER_CONST_50 = 50.0f;
+static const float HEADER_CONST_3_6 = 3.6f;
+static const float HEADER_CONST_1_50 = 1.0f / HEADER_CONST_50;
+static const float HEADER_CONST_100_3_6 = 100.0f / HEADER_CONST_3_6;
+static const float GAME_ACCELERATION_CONST = 1.0f / (HEADER_CONST_50 * HEADER_CONST_50);  // handling.cfg's accelerations to game units
+static const float G_fGravity = GAME_ACCELERATION_CONST * 10.0f;
+static const float GAME_VELOCITY_CONST = 0.277778f / HEADER_CONST_50;
+
 typedef enum
 {
     VT_LANDSTAL,

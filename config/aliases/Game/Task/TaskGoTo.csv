@@ -330,7 +330,7 @@ name,label
 ?unk_8d2ee0@@3MA,unk_8d2ee0
 ?unk_8d2ee4@@3MA,unk_8d2ee4
 ?unk_8d2ee8@@3MA,unk_8d2ee8
-__local_src_Game_Task_TaskGoTo_?$S1@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4IA,unk_c18d28
+__local_src_Game_Task_TaskGoTo_?$S13@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4IA,unk_c18d28
 __local_src_Game_Task_TaskGoTo_?fMinAvoidDistAndABit@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_c18d24
 __local_src_Game_Task_TaskGoTo_?fSmallVelAmountSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870144
 __local_src_Game_Task_TaskGoTo_?fTooCloseToQuitDistSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870140
