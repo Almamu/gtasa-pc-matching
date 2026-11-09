@@ -3314,15 +3314,16 @@ void CAutomobile::HydraulicControl()
 
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as the five CEventVehicleDamageCollision functions at
    6a0620 to 6a06d0 are this file's out-of-line copies of what it inlines, and only this function makes cl emit them.
-   What still differs from the original:
-   - fDamageFwd's last product loads the normal before the forward vector, where the original loads the forward vector
-     for all three (no order of either dot product's arguments gives that);
-   - the police test calls FindPlayerVehicle before taking this car's speed, keeping it in ebp, where cl takes this car's
-     speed first (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude()`);
-   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here,
-     with `!`, `% 4`, and uint8 or int8 casts of the call or of the masked value too.
-   Writing the police test `FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() >= m_vecMoveSpeed.Magnitude()`
-   calls FindPlayerVehicle first, as the original does, but then takes its speed first and flips the compare. The health
+   What still differs from the original (one spot, 1 byte longer): `(CGeneral::GetRandomNumber() & 3) == 0` is
+   `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`, `% 4`, `== false`, bool, uint8, int8,
+   uint16 or unsigned casts of the call or of the masked value too (the constructor's identical test is `test al, 3`).
+   `(uint8)(CGeneral::GetRandomNumber() % 4) == 0` gives the `test al, al` after the signed remainder's sequence, so the
+   original's value is masked unsigned and narrowed, in some form cl doesn't fold early.
+   fDamageFwd is DotProduct(*pVecDamageNormal, GetMatrix().GetForward()): the pointer (the same address as
+   m_vecDamageNormal on this path) gives the original's operand order in all three products. The police test reads the
+   player vehicle's speed through GetMoveSpeed() (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1,
+   false)->GetMoveSpeed().Magnitude()`, and in the `> 0.1f` test after it): with the member read directly, cl takes this
+   car's speed before calling FindPlayerVehicle, where the original calls it first and keeps it in ebp. The health
    loss is Android's if/else, with the player's arm an if/else too (`?:` there gives it its own subtraction), which
    matches the original's shared `fsubr [m_nHealth]`.
    Everything else is PC's: it tests fImpulse == 0.0f first, inlines a ReduceVehicleDamage with no strap3 test, swaps the
@@ -3377,7 +3378,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
         static float VEH_DAMAGE_TEMPACT_DOTLIM = 0.4f;
         static float VEH_DAMAGE_TEMPACT_IMPLIM = 0.1f;
-        float fDamageFwd = DotProduct(GetMatrix().GetForward(), m_vecDamageNormal);
+        float fDamageFwd = DotProduct(*pVecDamageNormal, GetMatrix().GetForward());
 
         if (GetStatus() == STATUS_PHYSICS && VehicleCreatedBy != MISSION_VEHICLE &&
             fDamageFwd < -VEH_DAMAGE_TEMPACT_DOTLIM && fImpulse / m_fMass > VEH_DAMAGE_TEMPACT_IMPLIM)
@@ -3429,8 +3430,8 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
     {
         if (GetIsLawEnforcer() && FindPlayerVehicle(-1, false) && pDamageEntity == FindPlayerVehicle(-1, false) &&
             GetStatus() != STATUS_ABANDONED &&
-            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() &&
-            FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() > 0.1f)
+            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() &&
+            FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() > 0.1f)
         {
             FindPlayerPed(-1)->SetWantedLevelNoDrop(WANTED_LEVEL1);
         }
