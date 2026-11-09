@@ -200,8 +200,8 @@ CFire *CFireManager::StartFire(CVector vecLocation, float fFireSize, bool8 bExti
     return pNewFire;
 }
 
-#ifdef NONMATCHING
-// the original saves ebx after the first block, where this saves it with ebp, and two registers swap from there
+// The vehicle's burn time adds the 3000 before the random part, where Android adds it last: written that way, cl loads
+// the time before the call into ebx, saved up front, and the original loads it after the call
 CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEntity, float fFireSize,
                                bool8 bExtinguishEnabled, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed)
 {
@@ -282,7 +282,7 @@ CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEnt
             pNewFire->m_nTimeToBurn = CTimer::GetTimeInMilliseconds() + 2333;
         else if (pBurningEntity->GetType() == ENTITY_TYPE_VEHICLE)
             pNewFire->m_nTimeToBurn =
-                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(0, 1000) + 3000;
+                CTimer::GetTimeInMilliseconds() + 3000 + CGeneral::GetRandomNumberInRange(0, 1000);
         else
             pNewFire->m_nTimeToBurn =
                 CTimer::GetTimeInMilliseconds() + ArgBurnTime + CGeneral::GetRandomNumberInRange(0, 1000);
@@ -308,7 +308,6 @@ CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEnt
 
     return pNewFire;
 }
-#endif
 
 bool CFireManager::PlentyFiresAvailable()
 {
