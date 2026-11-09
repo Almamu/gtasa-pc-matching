@@ -587,24 +587,24 @@ void CGangWars::UpdateTerritoryUnderControlPercentage()
     }
 }
 
-#ifdef NONMATCHING
-// the original pushes esi at the top, before the bTrainingMission path, and this only on the way to the loop
+// the loop inside an if with return true after it, where Android returns true early when there are no specific zones:
+// the original pushes esi at the top and shares one return true
 Bool8 CGangWars::CanPlayerStartAGangWarHere(CZoneInfo *pZoneToTest)
 {
     if (bTrainingMission)
         return pZoneToTest == &CTheZones::ZoneInfoArray[ZoneInfoForTraining];
 
-    if (NumSpecificZones == 0)
-        return true;
-
-    for (Int32 C = 0; C < NumSpecificZones; C++)
+    if (NumSpecificZones)
     {
-        if (pZoneToTest == &CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[aSpecificZones[C]].ZoneInfoIndex])
-            return true;
+        for (Int32 C = 0; C < NumSpecificZones; C++)
+        {
+            if (pZoneToTest == &CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[aSpecificZones[C]].ZoneInfoIndex])
+                return true;
+        }
+        return false;
     }
-    return false;
+    return true;
 }
-#endif
 
 void CGangWars::ClearSpecificZonesToTriggerGangWar()
 {

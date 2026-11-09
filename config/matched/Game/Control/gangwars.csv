@@ -14,7 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 443d50,src/Game/Control/gangwars.cpp,?TellStreamingWhichGangsAreNeeded@CGangWars@@SAXPAH@Z,matching,96,90,,,,
 443db0,src/Game/Control/gangwars.cpp,?CalculateTimeTillNextAttack@CGangWars@@SAIXZ,matching,48,90,,,,
 443de0,src/Game/Control/gangwars.cpp,?UpdateTerritoryUnderControlPercentage@CGangWars@@SAXXZ,matching,416,90,,,,
-443f80,src/Game/Control/gangwars.cpp,?CanPlayerStartAGangWarHere@CGangWars@@SAEPAVCZoneInfo@@@Z,nonmatching,112,90,,,,
+443f80,src/Game/Control/gangwars.cpp,?CanPlayerStartAGangWarHere@CGangWars@@SAEPAVCZoneInfo@@@Z,matching,112,90,,,,
 443ff0,src/Game/Control/gangwars.cpp,?ClearSpecificZonesToTriggerGangWar@CGangWars@@SAXXZ,matching,32,90,,,,
 444010,src/Game/Control/gangwars.cpp,?SetSpecificZoneToTriggerGangWar@CGangWars@@SAXH@Z,matching,48,90,,,,
 444040,src/Game/Control/gangwars.cpp,?CheerVictory@CGangWars@@SAXXZ,matching,656,90,,,,
