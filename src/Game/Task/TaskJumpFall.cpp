@@ -2413,7 +2413,10 @@ void CTaskSimpleClimb::GetCameraStickModifier(CPed *pPed, float &fAlpha, float &
                 m_nFallAfterVault = 20;
         }
 
-        float fAlphaTarget = m_nFallAfterVault > 8 ? CLIMB_VAULT_DROP_DESIRED_ALPHA : CLIMB_VAULT_STAND_DESIRED_ALPHA;
+        // PC's: the stand target, then the drop's over it, where Android has ?:
+        float fAlphaTarget = CLIMB_VAULT_STAND_DESIRED_ALPHA;
+        if (m_nFallAfterVault > 8)
+            fAlphaTarget = CLIMB_VAULT_DROP_DESIRED_ALPHA;
         if (fAlpha > fAlphaTarget)
             fStickAlpha =
                 CMaths::Max(CLIMB_VAULT_DROP_STICK_X_CAP, (fAlpha - fAlphaTarget) * CLIMB_VAULT_DROP_STICK_X_RATE);
@@ -3585,14 +3588,16 @@ CTask *CTaskComplexStuckInAir::ControlSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
+        if (!pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
+            pNewSubTask = NULL;  // PC's: Android asks CreateSubTask for TASK_FINISHED, after the stuck case
+        else
         {
             if (pPed->GetPlayerData())
             {
                 CPad *pPad = ((CPlayerPed *)pPed)->GetPadFromPlayer();
                 float fStickX = pPad->GetPedWalkLeftRight();
                 float fStickY = pPad->GetPedWalkUpDown();
-                if (fStickX != 0.0f || fStickY != 0.0f)
+                if (CMaths::Abs(fStickX) > 0.0f || CMaths::Abs(fStickY) > 0.0f)  // PC's: Abs, not != 0
                 {
                     float fNewHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
                     fNewHeading -= TheCamera.Orientation;
@@ -3606,8 +3611,8 @@ CTask *CTaskComplexStuckInAir::ControlSubTask(CPed *pPed)
                 }
             }
 
+            pPed->m_nPedFlags.bIsInTheAir = false;  // PC's order
             pPed->SetIsStanding(true);
-            pPed->m_nPedFlags.bIsInTheAir = false;
 
             // blend out the jump and fall anims (ANIM_STD_JUMP_LAUNCH to ANIM_STD_FALL_GLIDE)
             CAnimBlendAssociation *pAnim;
@@ -3618,8 +3623,6 @@ CTask *CTaskComplexStuckInAir::ControlSubTask(CPed *pPed)
                     pAnim->SetBlendDelta(-8.0f);
             }
         }
-        else
-            pNewSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
         if (m_pSubTask->GetSubTask() && m_pSubTask->GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL &&
