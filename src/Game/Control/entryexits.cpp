@@ -2,8 +2,15 @@
 #include <string.h>
 #include "entryexits.h"
 #include "gamelogic.h"
+#include "garages.h"
+#include "script.h"
+#include "shopping.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Core/Entity.h"
+#include "../Audio/audiozones.h"
+#include "../Clothes/clothes.h"
+#include "../Collision/ColStore.h"
+#include "../Buildings/IplStore.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Game.h"
@@ -11,9 +18,11 @@
 #include "../Core/Pad.h"
 #include "../Core/PtrList.h"
 #include "../Core/QuadTree.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Event/Events.h"
+#include "../FrontEnd/hud.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
@@ -25,11 +34,15 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/rubbish.h"
 #include "../Task/Task.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
+#include "../Task/TaskSecondary.h"
+#include "../Text/text.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
 
 // osw.cpp
@@ -53,6 +66,8 @@ class CRenderer
 public:
     static void RequestObjectsInDirection(const CVector &posn, float heading, int32 flags);
     static int32 GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix);
+    static bool m_loadingPriority;
+    static void SetIsLoadingPriority(bool pri) { m_loadingPriority = pri; }
 };
 
 CEntryExit *CEntryExit::ms_spawnPoint;
@@ -631,6 +646,233 @@ CEntryExit *CEntryExit::GetEntryExitToDisplayNameOf()
     }
 
     return NULL;
+}
+
+bool CEntryExit::TransitionFinished(CPed *pPed)
+{
+    CVector spawn(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
+
+    CEntity *pHoldEntity = pPed->GetEntityThatThisPedIsHolding();
+    if (pHoldEntity)
+        pHoldEntity->SetAreaCode(ms_spawnPoint->areacode);
+
+    if ((flags & (EEFLAG_SKIP_WALK_IN | EEFLAG_NO_TELEPORT)) || pPed->m_nPedFlags.bInVehicle)
+    {
+        switch (CEntryExitManager::ms_exitEnterState)
+        {
+        case EE_DOING_NOTHING:
+        {
+            TheCamera.SetFadeColour(0, 0, 0);
+            TheCamera.Fade(0.5f, CCamera::FADE_OUT);
+            CEntryExitManager::ms_exitEnterState = EE_CAMERA_FADE;
+
+            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+            if (pPedGroup)
+            {
+                CEvent *pEventAreaCode = new CEventLeaderEntryExit(pPed);
+                CEventGroupEvent eventGroupEvent(pPed, pEventAreaCode);
+                const bool bAccepted = pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
+            }
+
+            CEntryExit *pNameEE = GetEntryExitToDisplayNameOf();
+            if (pNameEE)
+                CHud::SetZoneName(TheText.Get(pNameEE->cTitle), true);
+            return false;
+        }
+        case EE_CAMERA_FADE:
+            if (TheCamera.GetFading())
+                return false;
+            CEntryExitManager::ms_exitEnterState = EE_JUST_ENTERED;
+            return false;
+        default:
+            CGame::currArea = (eVisibleArea)ms_spawnPoint->areacode;
+            CEntryExitManager::ms_numVisibleEntities = 0;
+            break;
+        }
+    }
+    else
+    {
+        CColStore::AddCollisionNeededAtPosn(spawn);
+        CIplStore::AddIplsNeededAtPosn(spawn);
+
+        if (ms_bWarping)
+        {
+            CRenderer::SetIsLoadingPriority(false);
+            CStreaming::AddModelsToRequestList(spawn, STRFLAG_LOADSCENE);
+            ms_spawnPoint->RequestObjectsInFrustum();
+            ThePaths.SetPathsNeededAtPosition(spawn);
+        }
+
+        switch (CEntryExitManager::ms_exitEnterState)
+        {
+        case EE_DOING_NOTHING:
+        {
+            CEntryExitManager::SetAreaCodeForVisibleObjects();
+            CEntryExitManager::ms_exitEnterState = EE_ENTERING;
+            CGame::currArea = (eVisibleArea)ms_spawnPoint->areacode;
+
+            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+            if (pPedGroup)
+            {
+                CEvent *pEventAreaCode = new CEventLeaderEntryExit(pPed);
+                CEventGroupEvent eventGroupEvent(pPed, pEventAreaCode);
+                const bool bAccepted = pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
+            }
+            return false;
+        }
+        case EE_ENTERING:
+        {
+            if (pPed->GetPedIntelligence()->GetTaskPrimary() == NULL ||
+                pPed->GetPedIntelligence()->GetTaskPrimary()->GetTaskType() !=
+                    CTaskTypes::TASK_COMPLEX_GOTO_DOOR_AND_OPEN)
+            {
+                TheCamera.SetFadeColour(0, 0, 0);
+                TheCamera.Fade(1.0f, CCamera::FADE_OUT);
+                CEntryExitManager::ms_exitEnterState = EE_CAMERA_FADE;
+            }
+
+            CEntryExit *pNameEE = GetEntryExitToDisplayNameOf();
+            if (pNameEE)
+                CHud::SetZoneName(TheText.Get(pNameEE->cTitle), true);
+            return false;
+        }
+        case EE_CAMERA_FADE:
+            if (TheCamera.GetFading())
+                return false;
+            CEntryExitManager::ms_exitEnterState = EE_JUST_ENTERED;
+            break;
+        default:
+            break;
+        }
+    }
+
+    pPed->SetAreaCode(CGame::currArea);
+    if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+        pPed->m_pMyVehicle->SetAreaCode(CGame::currArea);
+
+    if (CGame::currArea == AREA_MAIN_MAP)
+        pPed->m_pLastEntryExit = NULL;
+    else
+        pPed->m_pLastEntryExit = this;
+
+    CEntryExitManager::AddEntryExitToStack(this);
+
+    pPed->m_nPedFlags.bCanExitCar = true;
+    CPad::GetPad(0)->EnableControlsPedCode();
+
+    CClothes::RebuildPlayerIfNeeded((CPlayerPed *)pPed);
+
+    if (flags & EEFLAG_NO_TELEPORT)
+    {
+        ms_spawnPoint->flags &= ~EEFLAG_IN_USE;
+        return true;
+    }
+
+    TheCamera.SetPosition(spawn);
+    TheCamera.RestoreWithJumpCut();
+    CAudioZones::Update(true, spawn);
+    CWaterLevel::FindNearestWaterAndItsFlow();
+    CGarages::CloseHideOutGaragesBeforeSave();
+    CEntryExitManager::ResetAreaCodeForVisibleObjects();
+
+    g_interiorMan.SetEntryExitPtr(this);
+
+    CPopulation::RemoveAllRandomPeds();
+    RequestAmbientPeds();
+
+    CStreaming::LoadAllRequestedModels(false);
+
+    CTimer::Suspend();
+
+    if (CGame::currArea == AREA_MAIN_MAP)
+    {
+        float farClip = CTimeCycle::FindFarClipForCoors(spawn);
+        RwCameraSetFarClipPlane(TheCamera, farClip);
+    }
+
+    ms_spawnPoint->RequestObjectsInFrustum();
+    CStreaming::LoadScene(spawn);
+
+    CStreaming::LoadAllRequestedModels(false);
+    GenerateAmbientPeds(spawn);
+
+    if (g_interiorMan.Update())
+    {
+        CStreaming::SetLoadVehiclesInLoadScene(false);
+        CStreaming::LoadScene(spawn);
+        CStreaming::SetLoadVehiclesInLoadScene(true);
+    }
+
+    CTimer::Resume();
+
+    CStreaming::ClearFlagForAll(STRFLAG_LOADSCENE);
+
+    if (ms_spawnPoint->extracol <= 0)
+        CTimeCycle::StopExtraColour(false);
+    else
+        CTimeCycle::StartExtraColour(ms_spawnPoint->extracol - 1, false);
+
+    CRubbish::SetVisibility(ms_spawnPoint->flags & EEFLAG_RUBBISH_VISIBLE);
+
+    if (pPed->m_nPedFlags.bInVehicle)
+    {
+        CVector vehicleSpawn = spawn;
+        CVehicle *pVehicle = pPed->m_pMyVehicle;
+
+        vehicleSpawn.z -= 1.0f;
+        vehicleSpawn.z += pVehicle->GetHeightAboveRoad();
+
+        pVehicle->Teleport(vehicleSpawn, false);
+        pVehicle->SetHeading(ms_spawnPoint->spawnrot * PI / 180.0f);
+    }
+    else
+    {
+        ms_spawnPoint->FindValidTeleportPoint(spawn);
+
+        pPed->Teleport(spawn, false);
+        pPed->m_fCurrentHeading = ms_spawnPoint->spawnrot * PI / 180.0f;
+        pPed->m_fDesiredHeading = pPed->m_fCurrentHeading;
+        pPed->SetHeading(pPed->m_fCurrentHeading);
+    }
+
+    TheCamera.Fade(1.0f, CCamera::FADE_IN);
+
+    CTheScripts::ClearSpaceForMissionEntity(pPed->GetPosition(), pPed);
+
+    if (ms_spawnPoint->flags & EEFLAG_LEAVE_SHOP)
+    {
+        CShopping::RemoveLoadedShop();
+    }
+    else if (ms_spawnPoint->flags & EEFLAG_SHOP)
+    {
+        CShopping::LoadShop(cTitle);
+
+        if (pLink)
+            SetFlag(EEFLAG_LEAVE_SHOP);
+    }
+
+    CPopulation::ManageAllPopulation();
+
+    CTheScripts::Process();
+
+    if (ms_spawnPoint->flags & EEFLAG_WARP_GANG)
+        WarpGangWithPlayer(pPed);
+
+    ProcessStealableObjects(pPed);
+
+    ms_spawnPoint->flags &= ~EEFLAG_IN_USE;
+
+    if (ms_spawnPoint->flags & EEFLAG_DELETE_AFTER_USE)
+    {
+        int32 index = CEntryExitManager::mp_poolEntryExits->GetJustIndex(ms_spawnPoint);
+        CEntryExitManager::DeleteOne(index);
+    }
+
+    ((CTaskComplexFacial *)pPed->GetPedIntelligence()->GetTaskSecondaryFacialComplex())->StopAll();
+
+    CGame::TidyUpMemory(true, true);
+
+    return true;
 }
 
 void CEntryExit::RequestObjectsInFrustum()

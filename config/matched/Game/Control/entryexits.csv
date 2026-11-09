@@ -63,6 +63,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 43fef0,src/Game/Control/entryexits.cpp,?GotoNextEntryExit@CEntryExitManager@@SAXXZ,matching,112,90,,,,
 43ff60,src/Game/Control/entryexits.cpp,?GotoPreviousEntryExit@CEntryExitManager@@SAXXZ,matching,112,90,,,,
 43ffd0,src/Game/Control/entryexits.cpp,?TransitionStarted@CEntryExit@@QAE_NPAVCPed@@@Z,matching,1232,90,837790,80,cc,837790
+4404a0,src/Game/Control/entryexits.cpp,?TransitionFinished@CEntryExit@@QAE_NPAVCPed@@@Z,matching,1776,90,8377e0,48,90,8377e0
 440b90,src/Game/Control/entryexits.cpp,?Shutdown@CEntryExitManager@@SAXXZ,equivalent,176,90,,,,
 440c40,src/Game/Control/entryexits.cpp,?ShutdownForRestart@CEntryExitManager@@SAXXZ,equivalent,208,90,,,,
 440d10,src/Game/Control/entryexits.cpp,?Update@CEntryExitManager@@SAXXZ,matching,928,90,837810,32,cc,837810
