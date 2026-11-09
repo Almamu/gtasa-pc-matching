@@ -26,6 +26,8 @@
 #include <rwcore.h>
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (853f30-853fd0, #383)
+#include "handlingMgr.h"
 
 extern "C"
 {

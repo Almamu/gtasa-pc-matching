@@ -1,5 +1,4 @@
 name,label
-?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@QAE@PAVCEntity@@HHMMMEE@Z,CTask_86FBB4__constructor
 ??0CEventSoundQuiet@@QAE@PAVCEntity@@MHABVCVector@@@Z,_ZN16CEventSoundQuietC2EP7CEntityfiR7CVector
 ??0CTaskComplexSequence@@QAE@XZ,_ZN20CTaskComplexSequenceC2Ev
@@ -69,6 +68,7 @@ name,label
 ?MI_OBJECTFORMAGNOCRANE1@@3GA,MI_OBJECTFORMAGNOCRANE1
 ?MI_OBJECTFORMAGNOCRANE2@@3GA,MI_OBJECTFORMAGNOCRANE2
 ?MI_OBJECTFORMAGNOCRANE3@@3GA,MI_OBJECTFORMAGNOCRANE3
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?NumTrackNodes@@3PAHA,_tracksDatLineCount_iNumberOfTrackNodes
 ?OpenDoor@CTrain@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,_ZN6CTrain8OpenDoorEP4CPedi6eDoorsfb
@@ -124,7 +124,16 @@ __local_src_Game_Vehicles_train_?DeterministicTrainConfig@?DG@??DoTrainGeneratio
 __local_src_Game_Vehicles_train_?bPlayerNearStation@?1??DoTrainGenerationAndRemoval@CTrain@@SAXXZ@4_NA,unk_c38068
 __local_src_Game_Vehicles_train__BendyLimit,unk_8d4940
 __local_src_Game_Vehicles_train__DerailSpeed,unk_8d4944
+__local_src_Game_Vehicles_train__GAME_ACCELERATION_CONST,unk_c38058
 __local_src_Game_Vehicles_train__GAME_AIR_RESISTANCE_MASS,unk_872364
+__local_src_Game_Vehicles_train__GAME_VELOCITY_CONST,unk_c38060
+__local_src_Game_Vehicles_train__G_fGravity,unk_c3805c
+__local_src_Game_Vehicles_train__HEADER_CONST_100_3_6,unk_c38054
+__local_src_Game_Vehicles_train__HEADER_CONST_1_50,unk_c38050
+__local_src_Game_Vehicles_train__HEADER_CONST_3_6,unk_87235c
+__local_src_Game_Vehicles_train__HEADER_CONST_50,unk_872360
+__local_src_Game_Vehicles_train__MAX_HORIZ_MOUSE_ACCEL,unk_872358
+__local_src_Game_Vehicles_train__MIN_HORIZONTAL_ACCEL,unk_c3804c
 __local_src_Game_Vehicles_train__TotalLengthOfTrack,fRailTrackOneLength
 __local_src_Game_Vehicles_train__TrainConfigs,_trainCarriageModels
 __local_src_Game_Vehicles_train__fMaxBoardingDistanceSqr,unk_872368
@@ -134,13 +143,16 @@ __real@3c23d70a,unk_858c58
 __real@3ca3d70a,unk_858b38
 __real@3d088889,unk_858f10
 __real@3d4ccccd,g_blendDistInv_
+__real@3d800000,unk_858620
 __real@3e000000,unk_858c48
+__real@3e8e38eb,unk_858630
 __real@3eaaaaab,unk_859040
 __real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@3f8020c5,unk_872490
 __real@40400000,unk_858b3c
 __real@41000000,unk_859000
+__real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
 __real@41b80000,unk_858f84
 __real@42700000,unk_858b34

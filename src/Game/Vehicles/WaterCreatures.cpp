@@ -3,6 +3,8 @@
 #include "../Core/General.h"
 #include "../Core/World.h"
 #include "../Objects/Object.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (853e50-853ef0, #383)
+#include "handlingMgr.h"
 
 WaterCreature_c::WaterCreature_c()
 {

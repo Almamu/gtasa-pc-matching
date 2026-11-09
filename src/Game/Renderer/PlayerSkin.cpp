@@ -10,6 +10,8 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
+// the original's file works out Camera.h's constants at startup (854710, #383)
+#include "../Core/Camera.h"
 
 uint32 CPlayerSkin::m_txdSlot;
 
