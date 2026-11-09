@@ -101,6 +101,7 @@ name,label
 ?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B,unk_c196e8
+__local_src_Game_Task_TaskSeekEntity__$Ed[?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B],nullsub_138
 __real@00000000,fZero
 __real@3e800000,unk_858c84
 __real@3f000000,unk_858b8c

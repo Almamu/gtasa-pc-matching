@@ -51,3 +51,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 696cc0,src/Game/Task/TaskSeekEntity.cpp,?CreateNextSubTask@CTaskComplexFollowLeaderAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,192,90,,,,
 696d80,src/Game/Task/TaskSeekEntity.cpp,?CreateFirstSubTask@CTaskComplexFollowLeaderAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
 696da0,src/Game/Task/TaskSeekEntity.cpp,?ControlSubTask@CTaskComplexFollowLeaderAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,80,90,,,,
+852f10,src/Game/Task/TaskSeekEntity.cpp,_$E[?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B],matching,32,90,,,,
+8569b0,src/Game/Task/TaskSeekEntity.cpp,_$Ed[?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B],matching,16,90,,,,
