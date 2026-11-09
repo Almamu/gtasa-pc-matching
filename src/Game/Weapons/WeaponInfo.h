@@ -88,6 +88,8 @@ enum eWeaponType
     WEAPONTYPE_FLARE,
 };
 
+#define NUM_WEAPON_TYPES_WITH_SKILL (WEAPONTYPE_TEC9 - WEAPONTYPE_PISTOL + 1)
+
 enum eWeaponSkill
 {
     WEAPONSKILL_POOR,

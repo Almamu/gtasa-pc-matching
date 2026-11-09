@@ -5,8 +5,8 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __RwD3D9CurrentRasterTarget:byte
 extern _rwD3D9RasterCopyQuad:near
-extern _rwD3D9RasterRenderGeneric:near
-public _rwD3D9RasterRenderGeneric_0
+extern _rwD3D9RasterRenderQuad:near
+public _rwD3D9RasterRenderGeneric
 public loc_4cadad
 public loc_4cadbd
 public loc_4cadcd
@@ -17,7 +17,7 @@ public loc_4cadf8
 public loc_4cae10
 public loc_4cae28
 .text segment byte public use32 'CODE'
-_rwD3D9RasterRenderGeneric_0:
+_rwD3D9RasterRenderGeneric:
 test eax, eax
 push ebx
 mov ebx, ecx
@@ -57,7 +57,7 @@ push esi
 push ecx
 push edx
 mov esi, eax
-call near ptr _rwD3D9RasterRenderGeneric
+call near ptr _rwD3D9RasterRenderQuad
 add esp, 8
 pop esi
 loc_4cadf1:

@@ -65,6 +65,7 @@
 #include "../Control/restart.h"
 #include "../Control/roadblocks.h"
 #include "../Control/script.h"
+#include "../Control/replay.h"
 #include "../Control/setpieces.h"
 #include "../Control/shopping.h"
 #include "../Control/stuntjump.h"
@@ -74,6 +75,7 @@
 #include "../FrontEnd/Radar.h"
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/WeaponModelInfo.h"
 #include "../Objects/ProcObjects.h"
 #include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
@@ -99,6 +101,7 @@
 #include "../Renderer/watercannon.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
+#include "../Task/cover.h"
 #include "../Task/TaskAttack.h"
 #include "../Text/messages.h"
 #include "../Vehicles/cargen.h"
@@ -123,6 +126,8 @@
 // the first (1.85f, m_fMinRealGroundDist) and works m_fTargetCloseInDist out from it. Two more distances measured from it
 // are worked out at startup (850440, 850460) and never read. The names are unknown, so they keep their addresses.
 static const float unk_86a468 = 1.85f;
+// CCamera::Init's m_fTargetCloseInDist is this less unk_86a468 (0.23378f, Android's literal)
+static const float unk_86a46c = 2.08378f;
 static const float unk_86ab80 = 3.35f;
 static const float unk_86ab84 = 5.85f;
 static const float unk_bd0130 = unk_86ab80 - unk_86a468;
@@ -132,22 +137,145 @@ static const float unk_bd0134 = unk_86ab84 - unk_86a468;
 extern char version_name[64];
 void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
 void CameraDestroy(RwCamera *camera);
+// defined in RwCam.cpp
+void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio);
+// defined in handy.cpp
+void CreateDebugFont();
+void sub_730830();  // PC only: called before CTxdStore::Initialise
+RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
+RpWorld *LightsCreate(RpWorld *world);
+void InitModelIndices();
 int RsRwInitialize(void *param);
 void dummy_730AC0(int);  // no references say what it is
 // CAnimManager's ms_numAnimBlocks and ms_numAnimAssocDefinitions: these are their labels, and try-func.py checks a reference to
 // another file by name
 extern int32 ifpFilesAllocated;
 extern int32 animationStyleCount;
+// defined in WeaponInfo.cpp
+extern CWeaponInfo aWeaponInfo[80];
+// defined in Camera.cpp
+extern bool gPlayerPedVisible;
+// defined in Game.cpp
+extern "C" int32 gameTxdSlot;
+// defined in pathfind.cpp
+extern "C" bool bDontBuildPaths;
+// defined in AnimManagerData.cpp
+extern CAnimManager::AnimDescriptor aStdAnimDescs[191];
+
+// As in PedIntelligence.cpp (they belong in PedIntelligence.h, where Android has them), as far as this file needs them
+class CDecision
+{
+    friend class CDecisionMaker;
+private:
+    int m_tasks[6];  // 0x00
+    uint8 m_probs[6][4];  // 0x18
+    bool m_bools[6][2];  // 0x30
+public:
+    CDecision();
+    CDecision &operator=(const CDecision &src)
+    {
+        From(src);
+        return *this;
+    }
+    void SetDefault();
+private:
+    void From(const CDecision &src);
+};
+
+class CDecisionMaker
+{
+    friend class CDecisionMakerTypes;
+public:
+    enum
+    {
+        MAX_NUM_DECISIONS = 41
+    };
+private:
+    CDecision m_decisions[MAX_NUM_DECISIONS];
+public:
+    CDecisionMaker() { SetDefault(); }
+    CDecisionMaker &operator=(const CDecisionMaker &src)
+    {
+        From(src);
+        return *this;
+    }
+    void SetDefault()
+    {
+        for (int i = 0; i < MAX_NUM_DECISIONS; i++)
+        {
+            m_decisions[i].SetDefault();
+        }
+    }
+private:
+    void From(const CDecisionMaker &src)
+    {
+        for (int i = 0; i < MAX_NUM_DECISIONS; i++)
+        {
+            m_decisions[i] = src.m_decisions[i];
+        }
+    }
+};
 
 class CDecisionMakerTypes
 {
 public:
+    enum
+    {
+        MAX_NUM_DECISION_MAKER_TYPES = 20
+    };
+    int m_iNoOfDecisionMakers;  // 0x0000
+    CDecisionMaker m_decisionMakers[MAX_NUM_DECISION_MAKER_TYPES];  // 0x0004
+private:
+    int m_eventIndices[96];  // 0xc034
+    CDecisionMaker m_defaultRandomPedDecisionMaker;  // 0xc1b4
+    CDecisionMaker m_defaultMissionPedDecisionMaker;  // 0xcb50
+    CDecisionMaker m_defaultPlayerPedDecisionMaker;  // 0xd4ec
+    CDecisionMaker m_defaultRandomPedGroupDecisionMaker;  // 0xde88
+    CDecisionMaker m_defaultMissionPedGroupDecisionMaker;  // 0xe824
+public:
+    void LoadEventIndices();
     void LoadEventIndices(int *pMap, const char *pName);
+    // out of line on PC (004684f0, script.cpp's chunk)
+    static CDecisionMakerTypes *GetDecisionMakerTypes();
+    void SetDefaultRandomPedDecisionMaker(const CDecisionMaker &decisionMaker);
+    void SetDefaultMissionPedDecisionMaker(const CDecisionMaker &decisionMaker);
+    void SetDefaultPlayerPedDecisionMaker(const CDecisionMaker &decisionMaker);
+    void SetDefaultRandomPedGroupDecisionMaker(const CDecisionMaker &decisionMaker);
+    void SetDefaultMissionPedGroupDecisionMaker(const CDecisionMaker &decisionMaker);
 };
+
+inline void CDecisionMakerTypes::SetDefaultRandomPedDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultRandomPedDecisionMaker = decisionMaker;
+}
+
+inline void CDecisionMakerTypes::SetDefaultMissionPedDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultMissionPedDecisionMaker = decisionMaker;
+}
+
+inline void CDecisionMakerTypes::SetDefaultPlayerPedDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultPlayerPedDecisionMaker = decisionMaker;
+}
+
+inline void CDecisionMakerTypes::SetDefaultRandomPedGroupDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultRandomPedGroupDecisionMaker = decisionMaker;
+}
+
+inline void CDecisionMakerTypes::SetDefaultMissionPedGroupDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultMissionPedGroupDecisionMaker = decisionMaker;
+}
 
 class CDecisionMakerTypesFileLoader
 {
 public:
+    // PC's has no indexToReplace (its callers push three arguments)
+    static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const bool8 bDecisionMakerForMission);
+    static bool LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker);
+    static void UnloadDecisionMaker(const int iDecisionMakerIndex);
     static void LoadDefaultDecisionMaker();
 };
 
@@ -182,6 +310,81 @@ void ValidateVersion()
     LoadingScreen("Invalid version", NULL, NULL);
     while (true)
         ;
+}
+
+// PC only: InitialiseRenderWare chains this in front of the callback RenderWare had
+static rwD3D9DeviceRestoreCallBack savedD3DDeviceRestoreCallback;
+
+static void D3DDeviceRestoreCallback()
+{
+    if (savedD3DDeviceRestoreCallback)
+        savedD3DDeviceRestoreCallback();
+
+    if (g_realTimeShadowMan.m_initialised)
+        g_realTimeShadowMan.m_needReinit = true;
+    CMirrors::d3dRestored = true;
+}
+
+bool CGame::InitialiseRenderWare()
+{
+    RwBBox bbox;
+
+    ValidateVersion();
+    sub_730830();
+
+    CTxdStore::Initialise();
+    CVisibilityPlugins::Initialise();
+
+    Scene.camera = CameraCreate(RsGlobal.screenWidth, RsGlobal.screenHeight, TRUE);
+    if (Scene.camera == NULL)
+        return false;
+
+    TheCamera.Init();
+    TheCamera.SetRwCamera(Scene.camera);
+
+    RwCameraSetFarClipPlane(Scene.camera, 2000.0f);
+    RwCameraSetNearClipPlane(Scene.camera, 0.9f);
+
+    CameraSize(Scene.camera, NULL, 0.7f, 4.0f / 3.0f);
+
+    bbox.sup.x = bbox.sup.y = bbox.sup.z = 10000.0f;
+    bbox.inf.x = bbox.inf.y = bbox.inf.z = -10000.0f;
+
+    Scene.world = RpWorldCreate(&bbox);
+    if (Scene.world == NULL)
+    {
+        CameraDestroy(Scene.camera);
+        Scene.camera = NULL;
+        return false;
+    }
+
+    RpWorldAddCamera(Scene.world, Scene.camera);
+
+    LightsCreate(Scene.world);
+
+    CreateDebugFont();
+
+    CFont::Initialise();
+    CHud::Initialise();
+
+    CPlayerSkin::Initialise();
+
+    CPostEffects::Initialise();
+
+    m_pWorkingMatrix1 = RwMatrixCreate();
+    m_pWorkingMatrix2 = RwMatrixCreate();
+
+    savedD3DDeviceRestoreCallback = _rwD3D9DeviceGetRestoreCallback();
+    _rwD3D9DeviceSetRestoreCallback(D3DDeviceRestoreCallback);
+
+    return true;
+}
+
+// sub_5BA150: Android's DoHaspChecks sits here in its file (after InitialiseRenderWare, before
+// InitialiseEssentialsAfterRW), and the body is its `return true`
+bool DoHaspChecks()
+{
+    return true;
 }
 
 bool CGame::InitialiseEssentialsAfterRW()
@@ -529,6 +732,52 @@ void CPedStats::LoadPedStats()
     CFileMgr::CloseFile(fid);
 }
 
+// filed under PedIntelligence.cpp in functions.csv, but it's Android's Init_overlay.cpp function and sits among this
+// file's; compiling it here emits the Set*DecisionMaker copies at 5bd510-5bd5d0 and CDecisionMaker's operator= (5bd4e0)
+void CDecisionMakerTypesFileLoader::LoadDefaultDecisionMaker()
+{
+    CDecisionMakerTypes::GetDecisionMakerTypes()->LoadEventIndices();
+
+    for (int8 i = 0; i < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES; i++)
+    {
+        UnloadDecisionMaker(i);
+    }
+
+    CDecisionMaker d;
+
+    d.SetDefault();
+    LoadDecisionMaker("RANDOM.ped", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultRandomPedDecisionMaker(d);
+
+    d.SetDefault();
+    LoadDecisionMaker("m_norm.ped", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultMissionPedDecisionMaker(d);
+
+    d.SetDefault();
+    LoadDecisionMaker("m_plyr.ped", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultPlayerPedDecisionMaker(d);
+
+    d.SetDefault();
+    LoadDecisionMaker("RANDOM.grp", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultRandomPedGroupDecisionMaker(d);
+
+    d.SetDefault();
+    LoadDecisionMaker("MISSION.grp", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultMissionPedGroupDecisionMaker(d);
+
+    LoadDecisionMaker("GangMbr.ped", 0, false);
+    LoadDecisionMaker("Cop.ped", 0, false);
+    LoadDecisionMaker("R_Norm.ped", 0, false);
+    LoadDecisionMaker("R_Tough.ped", 0, false);
+    LoadDecisionMaker("R_Weak.ped", 0, false);
+    LoadDecisionMaker("Fireman.ped", 0, false);
+    LoadDecisionMaker("m_empty.ped", 0, false);
+    LoadDecisionMaker("Indoors.ped", 0, false);
+
+    LoadDecisionMaker("RANDOM.grp", 1, false);
+    LoadDecisionMaker("RANDOM2.grp", 1, false);
+}
+
 void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
 {
     int i;
@@ -695,4 +944,1462 @@ void CPopulation::LoadCarGroups()
     }
 
     CFileMgr::CloseFile(fd);
+}
+
+// GetHitLevel and GetHitSound sit before LoadMeleeData, which calls them
+uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
+{
+    if (pString[0] == 'H')
+        return MHIT_LEVEL_HIGH;
+    else if (pString[0] == 'L')
+        return MHIT_LEVEL_LOW;
+    else if (pString[0] == 'G')
+        return MHIT_LEVEL_GROUND;
+    else if (pString[0] == 'B')
+        return MHIT_LEVEL_BEHIND;
+    // PC's compares the first character with multi-character constants where Android calls strcmp
+    // FAKEMATCH (#1202): the casts give the original's zero extension
+    else if ((uint8)pString[0] == 'HL')
+        return MHIT_LEVEL_HIGH_LONG;
+    else if ((uint8)pString[0] == 'LL')
+        return MHIT_LEVEL_LOW_LONG;
+    else if ((uint8)pString[0] == 'GL')
+        return MHIT_LEVEL_GROUND_LONG;
+
+    return MHIT_LEVEL_NUM;
+}
+
+Int16 CTaskSimpleFight::GetHitSound(const int32 nHitSound)
+{
+    tAudioEvent AudioEvent;
+    switch (nHitSound)
+    {
+    case 1:
+        AudioEvent = AUDIO_EVENT_PED_HIT_HIGH;
+        break;
+    case 2:
+        AudioEvent = AUDIO_EVENT_PED_HIT_LOW;
+        break;
+    case 3:
+        AudioEvent = AUDIO_EVENT_PED_HIT_GROUND;
+        break;
+    case 4:
+        AudioEvent = AUDIO_EVENT_PED_HIT_GROUND_KICK;
+        break;
+    case 5:
+        AudioEvent = AUDIO_EVENT_PED_HIT_HIGH_UNARMED;
+        break;
+    case 6:
+        AudioEvent = AUDIO_EVENT_PED_HIT_LOW_UNARMED;
+        break;
+    case 7:
+        AudioEvent = AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH;
+        break;
+    case 8:
+        AudioEvent = AUDIO_EVENT_PED_HIT_MARTIAL_KICK;
+        break;
+    default:
+        AudioEvent = AUDIO_EVENT_PED_HIT_LOW;
+        break;
+    }
+
+    return AudioEvent;
+}
+
+void CWeaponInfo::Initialise()
+{
+    for (int32 i = 0; i < 80; i++)
+    {
+        aWeaponInfo[i].m_eFireType = FIRETYPE_MELEE;
+        aWeaponInfo[i].m_fTargetRange = 0.0f;
+        aWeaponInfo[i].m_fWeaponRange = 0.0f;
+        aWeaponInfo[i].m_modelId = -1;
+        aWeaponInfo[i].m_modelId2 = -1;
+        aWeaponInfo[i].m_nWeaponSlot = -1;
+        aWeaponInfo[i].m_animGroup = ANIM_STD_PED;
+        aWeaponInfo[i].m_nAmmo = 0;
+        aWeaponInfo[i].m_nDamage = 0;
+        aWeaponInfo[i].m_vecFireOffset = CVector(0.0f, 0.0f, 0.0f);
+        aWeaponInfo[i].m_SkillLevel = WEAPONSKILL_STD;
+        aWeaponInfo[i].m_nReqStatLevel = 0;
+        aWeaponInfo[i].m_fAccuracy = 1.0f;
+        aWeaponInfo[i].m_fMoveSpeed = 1.0f;
+        aWeaponInfo[i].m_animLoopStart = 0.0f;
+        aWeaponInfo[i].m_animLoopEnd = 0.0f;
+        aWeaponInfo[i].m_animFireTime = 0.0f;
+        aWeaponInfo[i].m_anim2LoopStart = 0.0f;
+        aWeaponInfo[i].m_anim2LoopEnd = 0.0f;
+        aWeaponInfo[i].m_anim2FireTime = 0.0f;
+        aWeaponInfo[i].m_animBreakoutTime = 0.0f;
+        aWeaponInfo[i].m_fSpeed = 0.0f;
+        aWeaponInfo[i].m_fRadius = 0.0f;
+        aWeaponInfo[i].m_fLifeSpan = 0.0f;
+        aWeaponInfo[i].m_fSpread = 0.0f;
+        aWeaponInfo[i].m_nAimOffsetIndex = 0;
+        aWeaponInfo[i].m_nFlags = 0;  // PC stores it here, Android after m_fMoveSpeed
+        aWeaponInfo[i].m_defaultCombo = 4;
+        aWeaponInfo[i].m_nCombosAvailable = 1;
+    }
+
+    for (int32 i = 0; i < 21; i++)
+    {
+        ms_aWeaponAimOffsets[i].fAimFromX = 0.0f;
+        ms_aWeaponAimOffsets[i].fAimFromZ = 0.0f;
+        ms_aWeaponAimOffsets[i].fDuckAimX = 0.0f;
+        ms_aWeaponAimOffsets[i].fDuckAimZ = 0.0f;
+        ms_aWeaponAimOffsets[i].nReloadSampleA = 0;
+        ms_aWeaponAimOffsets[i].nReloadSampleB = 0;
+        ms_aWeaponAimOffsets[i].nReloadSampleCrouchedA = 0;
+        ms_aWeaponAimOffsets[i].nReloadSampleCrouchedB = 0;
+    }
+
+    LoadWeaponData();
+}
+
+void CAnimManager::ReadAnimAssociationDefinitions()
+{
+    bool loadingAnims = false;
+    char *pLine;
+    int32 fid;
+    char name[32];
+    char file[32];
+    char type[32];
+    int32 numAnims;
+    CAnimManager::AnimAssocDefinition *pDef;  // PC's isn't initialised
+
+    CFileMgr::SetDir("");
+    fid = CFileMgr::OpenFile("DATA\\ANIMGRP.DAT", "rb");
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        if (!loadingAnims)
+        {
+            sscanf(pLine, "%s %s %s %d", name, file, type, &numAnims);
+            pDef = AddAnimAssocDefinition(name, file, 7, numAnims, aStdAnimDescs);
+            loadingAnims = true;
+        }
+        else
+        {
+            if (sscanf(pLine, "%s", name) == 1)
+            {
+                if (!strcmp(name, "end"))
+                    loadingAnims = false;
+                else
+                    AddAnimToAssocDefinition(pDef, name);
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
+bool CGame::Init1(const char *pDatFile)
+{
+    CMaths::InitMathsTables();
+
+    strcpy(aDatFile, pDatFile);
+
+    CPools::Initialise();
+
+    CPlaceable::InitMatrixArray();
+
+    CIniFile::LoadIniFile();
+    dummy_730AC0(0);
+
+    currLevel = LEVEL_GENERIC;
+    currArea = AREA_MAIN_MAP;
+
+    gameTxdSlot = CTxdStore::AddTxdSlot("generic");
+    CTxdStore::Create(gameTxdSlot);
+    CTxdStore::AddRef(gameTxdSlot);
+
+    int32 txdSlot = CTxdStore::AddTxdSlot("particle");
+    CTxdStore::LoadTxd(txdSlot, "MODELS\\PARTICLE.TXD");
+    CTxdStore::AddRef(txdSlot);
+
+    CTxdStore::SetCurrentTxd(gameTxdSlot);
+
+    CGameLogic::InitAtStartOfGame();
+    CGangWars::InitAtStartOfGame();
+    CConversations::Clear();
+    CPedToPlayerConversations::Clear();
+
+    CQuadTreeNode::InitPool();
+
+    if (!CPlantMgr::Initialise())
+        return false;
+
+    if (!CCustomRoadsignMgr::Initialise())
+        return false;
+
+    CReferences::Init();
+
+    CDebug::DebugInitTextBuffer();
+
+    CTagManager::Init();
+    CWeather::Init();
+    CCover::Init();
+    CCullZones::Init();
+    COcclusion::Init();
+    CCollision::Init();
+    CBirds::Init();
+    CEntryExitManager::Init();
+    CStuntJumpManager::Init();
+    CSetPieces::Init();
+    CTheZones::Init();
+    CUserDisplay::Init();
+    CMessages::Init();
+
+    CMessages::ClearAllMessagesDisplayedByGame(false);
+    CVehicleRecording::Init();
+
+    CRestart::Initialise();
+
+    CWorld::Initialise();
+
+    CAnimManager::Initialise();
+    CCutsceneMgr::Initialise();
+
+    CCarCtrl::Init();
+
+    InitModelIndices();
+    CModelInfo::Initialise();
+
+    CPickups::Init();
+
+    CTheCarGenerators::Init();
+    CGarages::Init();
+    CAudioZones::Init();
+
+    CStreaming::InitImageList();
+    CStreaming::ReadIniFile();
+
+    ThePaths.Init();
+    ThePaths.AllocatePathFindInfoMem();
+
+    CTaskSimpleFight::LoadMeleeData();
+    CCheat::ResetCheats();
+
+    g_fx.Init();
+
+    return true;
+}
+
+void CStreaming::ReadIniFile()
+{
+    char *pLine;
+    char *pToken1;
+    char *pToken2;
+    bool memFound = false;
+
+    int32 fid = CFileMgr::OpenFile("stream.ini", "r");
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        pToken1 = strtok(pLine, " ,\t");
+        pToken2 = strtok(NULL, " ,\t");
+        if (!CGeneral::faststricmp(pToken1, "memory") && !memFound)
+        {
+            ms_memoryAvailable = atoi(pToken2) * 1024;
+        }
+        else if (!CGeneral::faststricmp(pToken1, "devkit_memory"))
+        {
+            ms_memoryAvailable = atoi(pToken2) * 1024;
+            memFound = true;
+        }
+        else if (!CGeneral::faststricmp(pToken1, "vehicles"))
+        {
+            desiredNumVehiclesLoaded = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "dontbuildpaths"))
+        {
+            bDontBuildPaths = true;
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_lightchangerate"))
+        {
+            CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = atof(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_lightingbasecap"))
+        {
+            CPostEffects::SCREEN_EXTRA_MULT_BASE_CAP = atof(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_lightingbasemult"))
+        {
+            CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = atof(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_leftx"))
+        {
+            CPostEffects::m_colourLeftUOffset = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_rightx"))
+        {
+            CPostEffects::m_colourRightUOffset = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_topy"))
+        {
+            CPostEffects::m_colourTopVOffset = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_bottomy"))
+        {
+            CPostEffects::m_colourBottomVOffset = atoi(pToken2);
+        }
+        else if (!CGeneral::faststricmp(pToken1, "pe_bRadiosity"))
+        {
+            CPostEffects::m_bRadiosity = atoi(pToken2) != 0;
+        }
+        // PC only
+        else if (!CGeneral::faststricmp(pToken1, "def_brightness_pal"))
+        {
+            FrontEndMenuManager.m_field3c = atoi(pToken2);
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
+bool CGame::Init2(const char *pDatFile)
+{
+    LoadingScreen("Loading the Game", "Add Particles", NULL);
+
+    CTheZones::PostZoneCreation();
+    CEntryExitManager::PostEntryExitsCreation();
+
+    LoadingScreen("Loading the Game", "Setup paths", NULL);
+
+    ThePaths.PreparePathData();
+
+    for (Int32 C = 0; C < 2; C++)
+    {
+        CWorld::Players[C].Clear();
+    }
+    CWorld::Players[0].LoadPlayerSkin();
+
+    TestModelIndices();
+
+    LoadingScreen("Loading the Game", "Setup water", NULL);
+
+    CClothes::Init();
+    CWaterLevel::WaterLevelInitialise();
+
+    CDraw::SetFOV(120.0f);
+    CDraw::SetLODDistance(500.0f);
+
+    if (!CCustomCarPlateMgr::Initialise())
+        return false;
+
+    LoadingScreen("Loading the Game", "Setup streaming", NULL);
+    CStreaming::LoadInitialVehicles();
+    CStreaming::LoadInitialPeds();
+    CStreaming::LoadAllRequestedModels(false);
+
+    LoadingScreen("Loading the Game", "Load animations", NULL);
+    CAnimManager::LoadAnimFiles();
+
+    LoadingScreen("Loading the Game", "Setup streaming", NULL);
+    CStreaming::LoadInitialWeapons();
+    CStreaming::LoadAllRequestedModels(false);
+
+    LoadingScreen("Loading the Game", "Ped Init", NULL);
+    CPed::Initialise();
+
+    CRenderer::Init();
+
+    LoadingScreen("Loading the Game", "Setup game variables", NULL);
+    CRadar::Initialise();
+    CRadar::LoadTextures();
+
+    LoadingScreen(NULL, NULL, NULL);
+    CWeapon::InitialiseWeapons();
+
+    CRoadBlocks::Init();
+
+    LoadingScreen(NULL, NULL, NULL);
+    CPopulation::Initialise();
+
+    LoadingScreen(NULL, NULL, NULL);
+    CWorld::PlayerInFocus = 0;
+    CCoronas::Init();
+    CShadows::Init();
+
+    LoadingScreen(NULL, NULL, NULL);
+    CWeaponEffects::Init();
+    CSkidmarks::Init();
+
+    CGlass::Init();
+    CGarages::Init_AfterRestart();
+
+    LoadingScreen("Loading the Game", "Load scripts", NULL);
+
+    CTheScripts::Init();
+
+    CGangs::Initialise();
+
+    LoadingScreen("Loading the Game", "Setup game variables", NULL);
+
+    CClock::Initialise(1000);
+    CHeli::InitHelis();
+    CCranes::InitCranes();
+
+    LoadingScreen(NULL, NULL, NULL);
+
+    CMovingThings::Init();
+    CDarkel::Init();
+
+    LoadingScreen(NULL, NULL, NULL);
+
+    CGridRef::Init();
+    CStats::Init();
+
+    CClouds::Init();
+    CSpecialFX::Init();
+
+    LoadingScreen(NULL, NULL, NULL);
+
+    CRopes::Init();
+    CWaterCannons::Init();
+
+    CBridge::Init();
+
+    CPedGroups::Init();
+
+    CInformFriendsEventQueue::Init();
+
+    CInformGroupEventQueue::Init();
+
+    LoadingScreen(NULL, NULL, NULL);
+
+    CCredits::Init();
+    CReplay::Init();
+    CShopping::Init();
+    LoadingScreen(NULL, NULL, NULL);
+
+    return true;
+}
+
+void InitModelIndices()
+{
+    // PC's has Android's list, under the binary's names where it has them (ModelIndices.h)
+    MI_TRAFFICLIGHTS = -1;
+    MI_TRAFFICLIGHTS_VERTICAL = -1;
+    MI_TRAFFICLIGHTS_MIAMI = -1;
+    MI_TRAFFICLIGHTS_VEGAS = -1;
+    MI_TRAFFICLIGHTS_TWOVERTICAL = -1;
+    miLamppost1 = -1;
+    miLamppost2 = -1;
+    miLamppost3 = -1;
+    miDoublestreetlight1 = -1;
+    miStreetlamp1 = -1;
+    miStreetlamp2 = -1;
+    miDocCraneCab0 = -1;
+    miDocCraneCab01 = -1;
+    miDocCraneCab02 = -1;
+    miDocCraneCab03 = -1;
+    miBoatcraneleg0 = -1;
+    miLODnetopa0 = -1;
+    MI_PARKINGMETER = -1;
+    miParkingmeterG = -1;
+    miMallFans = -1;
+    miHtlFanRotateNt = -1;
+    miHtlFanRotateDy = -1;
+    miHotroomfan = -1;
+    MI_PHONEBOOTH1 = -1;
+    miWastebin = -1;
+    miBin1 = -1;
+    miPostbox1 = -1;
+    miNewsstand1 = -1;
+    miTrafficcone = -1;
+    miDump1 = -1;
+    MI_ROADWORKBARRIER1 = -1;
+    MI_ROADBLOCKFUCKEDCAR1 = -1;
+    MI_ROADBLOCKFUCKEDCAR2 = -1;
+    miBussign1 = -1;
+    miNoparkingsign = -1;
+    miPhonesign = -1;
+    miFireHydrant = -1;
+    MI_COLLECTABLE1 = -1;
+    MI_MONEY = -1;
+    MI_CARMINE = -1;
+    MI_NAUTICALMINE = -1;
+    MI_TELLY = -1;
+    MI_BRIEFCASE = -1;
+    MI_GLASS1 = -1;
+    MI_GLASS8 = -1;
+    MI_EXPLODINGBARREL = -1;
+    MI_PICKUP_ADRENALINE = -1;
+    MI_PICKUP_BODYARMOUR = -1;
+    MI_PICKUP_INFO = -1;
+    MI_PICKUP_HEALTH = -1;
+    MI_PICKUP_PROPERTY = -1;
+    MI_PICKUP_PROPERTY_FORSALE = -1;
+    MI_PICKUP_BONUS = -1;
+    MI_PICKUP_BRIBE = -1;
+    MI_PICKUP_KILLFRENZY = -1;
+    MI_PICKUP_CAMERA = -1;
+    miGunPara = -1;
+    MI_PICKUP_REVENUE = -1;
+    MI_PICKUP_SAVEGAME = -1;
+    MI_PICKUP_CLOTHES = -1;
+    MI_PICKUP_2P_KILLFRENZY = -1;
+    mi2player = -1;
+    miBollardlight = -1;
+    miParaPack = -1;
+    MI_OYSTER = -1;
+    MI_HORSESHOE = -1;
+    miLamppost1_1 = -1;
+    miMlamppost = -1;
+    miRoadworkbarrier = -1;
+    miLittlehaPolice = -1;
+    miTelgrphpole02 = -1;
+    miTrafficlight1_0 = -1;
+    MI_PARKBENCH = -1;
+    miOdLightbeam = -1;
+    miApRadar101 = -1;
+    miRcbomb = -1;
+    MI_BEACHBALL = -1;
+    miSandcastle1 = -1;
+    miSandcastle2 = -1;
+    MI_JELLYFISH = -1;
+    MI_JELLYFISH01 = -1;
+    miFish1single = -1;
+    miFish1s = -1;
+    miFish2single = -1;
+    miFish2s = -1;
+    miFish3single = -1;
+    miFish3s = -1;
+    miTurtle = -1;
+    miDolphin = -1;
+    miShark = -1;
+    miSubmarine = -1;
+    MI_ESCALATORSTEP = -1;
+    MI_ESCALATORSTEP8 = -1;
+    miLoungeWoodUp = -1;
+    miLoungeTowelUp = -1;
+    miLoungeWoodDn = -1;
+    miLotion = -1;
+    MI_BEACHTOWEL01 = -1;
+    miBeachtowel02 = -1;
+    miBeachtowel03 = -1;
+    MI_BEACHTOWEL04 = -1;
+    miBlimpNight = -1;
+    miBlimpDay = -1;
+    miYtMainBody = -1;
+    miYtMainBody2 = -1;
+    MI_TRAFFICLIGHTS_3 = -1;
+    MI_TRAFFICLIGHTS_4 = -1;
+    MI_TRAFFICLIGHTS_5 = -1;
+    MI_TRAFFICLIGHTS_GAY = -1;
+    miImySmashWall = -1;
+    MI_HYDRAULICS = -1;
+    MI_STEREO_UPGRADE = -1;
+    miBballCol = -1;
+    MI_POOL_CUE_BALL = -1;
+    miPunchbagnu = -1;
+    miImyBbox = -1;
+}
+
+void CPopCycle::Initialise()
+{
+    Int32 Zone, TimeOfWeek, Time;
+    char *pLine;
+
+    CFileMgr::SetDir("DATA");
+    int32 fid = CFileMgr::OpenFile("POPCYCLE.DAT", "rb");
+    CFileMgr::SetDir("");
+
+    for (Zone = 0; Zone < POPCYCLE_ZONETYPES; Zone++)
+    {
+        for (TimeOfWeek = 0; TimeOfWeek < POPCYCLE_TIMESOFWEEK; TimeOfWeek++)
+        {
+            for (Time = 0; Time < 12; Time++)
+            {
+                for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0');
+                     pLine = CFileLoader::LoadLine(fid))
+                    ;
+
+                Int32 nMaxNumPeds, nMaxNumCars, nPercDealers, nPercGang, nPercCops, nPercOther;
+                Int32 nPercTypeGroup0, nPercTypeGroup1, nPercTypeGroup2, nPercTypeGroup3, nPercTypeGroup4,
+                    nPercTypeGroup5, nPercTypeGroup6, nPercTypeGroup7, nPercTypeGroup8, nPercTypeGroup9;
+                Int32 nPercTypeGroup10, nPercTypeGroup11, nPercTypeGroup12, nPercTypeGroup13, nPercTypeGroup14,
+                    nPercTypeGroup15, nPercTypeGroup16, nPercTypeGroup17;
+
+                sscanf(pLine, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", &nMaxNumPeds,
+                       &nMaxNumCars, &nPercDealers, &nPercGang, &nPercCops, &nPercOther, &nPercTypeGroup0,
+                       &nPercTypeGroup1, &nPercTypeGroup2, &nPercTypeGroup3, &nPercTypeGroup4, &nPercTypeGroup5,
+                       &nPercTypeGroup6, &nPercTypeGroup7, &nPercTypeGroup8, &nPercTypeGroup9, &nPercTypeGroup10,
+                       &nPercTypeGroup11, &nPercTypeGroup12, &nPercTypeGroup13, &nPercTypeGroup14, &nPercTypeGroup15,
+                       &nPercTypeGroup16, &nPercTypeGroup17);
+
+                m_nMaxNumPeds[Time][TimeOfWeek][Zone] = nMaxNumPeds;
+                m_nMaxNumCars[Time][TimeOfWeek][Zone] = nMaxNumCars;
+                m_nPercDealers[Time][TimeOfWeek][Zone] = nPercDealers;
+                m_nPercGang[Time][TimeOfWeek][Zone] = nPercGang;
+                m_nPercCops[Time][TimeOfWeek][Zone] = nPercCops;
+                m_nPercOther[Time][TimeOfWeek][Zone] = nPercOther;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][0] = nPercTypeGroup0;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][1] = nPercTypeGroup1;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][2] = nPercTypeGroup2;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][3] = nPercTypeGroup3;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][4] = nPercTypeGroup4;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][5] = nPercTypeGroup5;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][6] = nPercTypeGroup6;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][7] = nPercTypeGroup7;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][8] = nPercTypeGroup8;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][9] = nPercTypeGroup9;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][10] = nPercTypeGroup10;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][11] = nPercTypeGroup11;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][12] = nPercTypeGroup12;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][13] = nPercTypeGroup13;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][14] = nPercTypeGroup14;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][15] = nPercTypeGroup15;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][16] = nPercTypeGroup16;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][17] = nPercTypeGroup17;
+                Int32 TotalVal = 0;
+                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                {
+                    TotalVal += m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
+                }
+                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                {
+                    m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] =
+                        m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] * (100.0f / TotalVal);
+                }
+
+                TotalVal = 0;
+                Int32 HighestVal = 0, HighestC = 0;
+                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                {
+                    TotalVal += m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
+                    if (m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] >= HighestVal)
+                    {
+                        HighestVal = m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
+                        HighestC = C;
+                    }
+                }
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][HighestC] += 100 - TotalVal;
+            }
+        }
+    }
+
+    m_nCurrentTimeIndex = 0;
+    m_nCurrentTimeOfWeek = 0;
+    m_pCurrZoneInfo = NULL;
+    m_nCurrentZoneType = -1;
+
+    CFileMgr::CloseFile(fid);
+}
+
+void CTaskSimpleFight::LoadMeleeData()
+{
+    for (int32 i = 0; i < MCOMBO_NUM - MCOMBO_UNARMED_1; i++)
+    {
+        m_aComboData[i].nAnimGroup = ANIM_MELEE_UNARMED_1;
+        m_aComboData[i].fGroupRange = 1.5f;
+        for (int32 j = 0; j < 5; j++)
+        {
+            m_aComboData[i].aFireTime[j] = 100.0f;
+            m_aComboData[i].aComboTime[j] = 100.0f;
+            m_aComboData[i].aRadius[j] = 1.0f;
+            m_aComboData[i].aHitLevel[j] = MHIT_LEVEL_NUM;
+            m_aComboData[i].aDamage[j] = 0;
+
+            m_aComboData[i].aHitSound[j] = 0;
+            m_aComboData[i].aAltHitSound[j] = 0;
+        }
+        m_aComboData[i].aGroundLoopStart = 0.0f;
+        m_aComboData[i].aBlockLoopStart = 100.0f;
+        m_aComboData[i].aBlockLoopEnd = 100.0f;
+        m_aComboData[i].nFlags = 0;
+    }
+
+    for (int32 i = 0; i < 7; i++)
+    {
+        m_aHitOffset[i] = CVector(0.0f, 0.75f, 0.0f);
+    }
+
+    uint32 filePosn = 0;
+    uint8 lineNo = 0;
+
+    char aDataType[32], aTempName[32];
+    float fRange;
+    float fHitTime, fChainTime, fRadius;
+    int32 nDamage, nFlags;
+    int32 nHitSound, nAltHitSound;
+    float fGroundLoop;
+    CVector vecHitLevel;
+
+    int32 fid = CFileMgr::OpenFile("DATA\\melee.dat", "rb");
+    char *pLine;
+
+    int32 nCurrentCombo = 0;
+    int32 nCurrentLine = 0;
+    int32 nCurrentAttack = 0;
+    bool bReadingCombo = false;
+    bool bReadingLevels = false;
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        if (!strncmp(pLine, "END_MELEE_DATA", 14))
+            break;
+
+        if (bReadingCombo || bReadingLevels)
+        {
+            if (!strncmp(pLine, "END_COMBO", 9))
+            {
+                if (bReadingCombo)
+                    nCurrentCombo++;
+                nCurrentLine = 0;
+                bReadingCombo = false;
+                bReadingLevels = false;
+            }
+            else if (bReadingLevels)
+            {
+                sscanf(pLine, "%s %f %f %f", aDataType, &vecHitLevel.x, &vecHitLevel.y, &vecHitLevel.z);
+                m_aHitOffset[nCurrentLine] = vecHitLevel;
+                nCurrentLine++;
+            }
+            else
+            {
+                nCurrentLine++;
+                switch (nCurrentLine)
+                {
+                case 1:
+                    sscanf(pLine, "%s %s", aDataType, aTempName);
+                    for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
+                    {
+                        if (!strcmp(aTempName, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+                        {
+                            m_aComboData[nCurrentCombo].nAnimGroup = (AssocGroupId)i;
+                            break;
+                        }
+                    }
+                    break;
+                case 2:
+                    sscanf(pLine, "%s %f", aDataType, &fRange);
+                    m_aComboData[nCurrentCombo].fGroupRange = fRange;
+                    break;
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                    fGroundLoop = 0.0f;
+                    sscanf(pLine, "%s %f %f %f %s %d %d %d %f", aDataType, &fHitTime, &fChainTime, &fRadius, aTempName,
+                           &nDamage, &nHitSound, &nAltHitSound, &fGroundLoop);
+                    switch (nCurrentLine)
+                    {
+                    case 3:
+                        nCurrentAttack = 0;
+                        break;
+                    case 4:
+                        nCurrentAttack = 1;
+                        break;
+                    case 5:
+                        nCurrentAttack = 2;
+                        break;
+                    case 6:
+                        nCurrentAttack = 3;
+                        break;
+                    case 7:
+                        nCurrentAttack = 4;
+                        break;
+                    }
+
+                    m_aComboData[nCurrentCombo].aFireTime[nCurrentAttack] = fHitTime * (1.0f / 30.0f);
+                    m_aComboData[nCurrentCombo].aComboTime[nCurrentAttack] = fChainTime * (1.0f / 30.0f);
+                    m_aComboData[nCurrentCombo].aRadius[nCurrentAttack] = fRadius;
+                    m_aComboData[nCurrentCombo].aHitLevel[nCurrentAttack] = GetHitLevel(aTempName);
+                    m_aComboData[nCurrentCombo].aDamage[nCurrentAttack] = nDamage;
+                    m_aComboData[nCurrentCombo].aHitSound[nCurrentAttack] = GetHitSound(nHitSound);
+                    m_aComboData[nCurrentCombo].aAltHitSound[nCurrentAttack] = GetHitSound(nAltHitSound);
+
+                    if (fGroundLoop > 0.0f)
+                    {
+                        m_aComboData[nCurrentCombo].aGroundLoopStart = fGroundLoop * (1.0f / 30.0f);
+                    }
+                    break;
+                case 8:
+                    sscanf(pLine, "%s %f %f", aDataType, &fHitTime, &fChainTime);
+                    m_aComboData[nCurrentCombo].aBlockLoopStart = fHitTime * (1.0f / 30.0f);
+                    m_aComboData[nCurrentCombo].aBlockLoopEnd = fChainTime * (1.0f / 30.0f);
+                    break;
+                case 9:
+                    sscanf(pLine, "%s %x", aDataType, &nFlags);
+                    m_aComboData[nCurrentCombo].nFlags = nFlags;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            if (!strncmp(pLine, "START_COMBO", 11))
+                bReadingCombo = true;
+            else if (!strncmp(pLine, "START_LEVELS", 12))
+                bReadingLevels = true;
+        }
+
+        // the DWARF has lineNo as a constant 0: the increment is dead, but it gives every pass that doesn't
+        // `continue` one common tail (lines 5284-5291 have no code), which puts the loop's latch after the
+        // '#'/'\0' test as in the original (a dead filePosn++ compiles the same)
+        lineNo++;
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
+#ifdef NONMATCHING
+// PC's has no colorcycle.dat part and works the sun's direction out from two angles. What differs: the original keeps
+// the hour in two stack counters (the hour and twice it) with a third counting down, and lays the sscanf locals out
+// in another order (a 0xe0 frame against this 0xd8)
+void CTimeCycle::Initialise(bool bPalFile)
+{
+    int32 nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG,
+        nSkyBotB;
+    int32 nDirR, nDirG, nDirB, nSunCoreR, nSunCoreG, nSunCoreB, nSunCoronaR, nSunCoronaG, nSunCoronaB;
+    float fSunSize, fSpriteSize, fSpriteBrightness, fFarClip, fFogStart, fLightsOnGroundBrightness;
+    Int32 nShadowStrength, nLightShadowStrength, nPoleShadowStrength, nCloudR, nCloudG, nCloudB;
+    Int32 nFluffBotR, nFluffBotG, nFluffBotB, nHighLightMinIntensity, nWaterFogAlpha;
+    float fWaterRed, fWaterGreen, fWaterBlue, fWaterAlpha;
+    float fPostFx1Red, fPostFx1Green, fPostFx1Blue, fPostFx1Alpha;
+    float fPostFx2Red, fPostFx2Green, fPostFx2Blue, fPostFx2Alpha;
+    float fCloudAlpha;
+    float fDirLightMult;
+    int32 fid;
+    int i;
+    Int16 Weathers;
+    char *pLine;
+
+    CFileMgr::SetDir("DATA");
+    fid = CFileMgr::OpenFile("TIMECYC.DAT", "rb");
+    CFileMgr::SetDir("");
+
+    for (i = 0; i < 23; i++)
+    {
+        for (Weathers = 0; Weathers < 8; Weathers++)
+        {
+            for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0');
+                 pLine = CFileLoader::LoadLine(fid))
+                ;
+
+            sscanf(pLine,
+                   "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d "
+                   "%d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
+                   &nAmbR, &nAmbG, &nAmbB, &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR,
+                   &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB, &nSunCoreR, &nSunCoreG, &nSunCoreB,
+                   &nSunCoronaR, &nSunCoronaG, &nSunCoronaB, &fSunSize, &fSpriteSize, &fSpriteBrightness,
+                   &nShadowStrength, &nLightShadowStrength, &nPoleShadowStrength, &fFarClip, &fFogStart,
+                   &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG, &nFluffBotB,
+                   &fWaterRed, &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green,
+                   &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red, &fPostFx2Green, &fPostFx2Blue, &fCloudAlpha,
+                   &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
+
+            m_nAmbientRed[Weathers][i] = nAmbR;
+            m_nAmbientGreen[Weathers][i] = nAmbG;
+            m_nAmbientBlue[Weathers][i] = nAmbB;
+            m_nAmbientRed_Obj[Weathers][i] = nAmbR_Obj;
+            m_nAmbientGreen_Obj[Weathers][i] = nAmbG_Obj;
+            m_nAmbientBlue_Obj[Weathers][i] = nAmbB_Obj;
+            m_nSkyTopRed[Weathers][i] = nSkyTopR;
+            m_nSkyTopGreen[Weathers][i] = nSkyTopG;
+            m_nSkyTopBlue[Weathers][i] = nSkyTopB;
+            m_nSkyBottomRed[Weathers][i] = nSkyBotR;
+            m_nSkyBottomGreen[Weathers][i] = nSkyBotG;
+            m_nSkyBottomBlue[Weathers][i] = nSkyBotB;
+            m_nSunCoreRed[Weathers][i] = nSunCoreR;
+            m_nSunCoreGreen[Weathers][i] = nSunCoreG;
+            m_nSunCoreBlue[Weathers][i] = nSunCoreB;
+            m_nSunCoronaRed[Weathers][i] = nSunCoronaR;
+            m_nSunCoronaGreen[Weathers][i] = nSunCoronaG;
+            m_nSunCoronaBlue[Weathers][i] = nSunCoronaB;
+            m_fSunSize[Weathers][i] = fSunSize * 10.0f + 0.5f;
+            m_fSpriteSize[Weathers][i] = fSpriteSize * 10.0f + 0.5f;
+            m_fSpriteBrightness[Weathers][i] = fSpriteBrightness * 10.0f + 0.5f;
+            m_nShadowStrength[Weathers][i] = nShadowStrength;
+            m_nLightShadowStrength[Weathers][i] = nLightShadowStrength;
+            m_nPoleShadowStrength[Weathers][i] = nPoleShadowStrength;
+            m_fFarClip[Weathers][i] = fFarClip;
+            m_fFogStart[Weathers][i] = fFogStart;
+            m_fLightsOnGroundBrightness[Weathers][i] = fLightsOnGroundBrightness * 10.0f + 0.5f;
+            m_nLowCloudsRed[Weathers][i] = nCloudR;
+            m_nLowCloudsGreen[Weathers][i] = nCloudG;
+            m_nLowCloudsBlue[Weathers][i] = nCloudB;
+            m_nFluffyCloudsBottomRed[Weathers][i] = nFluffBotR;
+            m_nFluffyCloudsBottomGreen[Weathers][i] = nFluffBotG;
+            m_nFluffyCloudsBottomBlue[Weathers][i] = nFluffBotB;
+            m_fWaterRed[Weathers][i] = fWaterRed;
+            m_fWaterGreen[Weathers][i] = fWaterGreen;
+            m_fWaterBlue[Weathers][i] = fWaterBlue;
+            m_fWaterAlpha[Weathers][i] = fWaterAlpha;
+            m_fPostFx1Red[Weathers][i] = fPostFx1Red;
+            m_fPostFx1Green[Weathers][i] = fPostFx1Green;
+            m_fPostFx1Blue[Weathers][i] = fPostFx1Blue;
+            m_fPostFx2Red[Weathers][i] = fPostFx2Red;
+            m_fPostFx2Green[Weathers][i] = fPostFx2Green;
+            m_fPostFx2Blue[Weathers][i] = fPostFx2Blue;
+            m_fPostFx1Alpha[Weathers][i] = fPostFx1Alpha * 2.0f;
+            m_fPostFx2Alpha[Weathers][i] = fPostFx2Alpha * 2.0f;
+            m_fCloudAlpha[Weathers][i] = fCloudAlpha;
+            m_nHighLightMinIntensity[Weathers][i] = nHighLightMinIntensity;
+            m_nWaterFogAlpha[Weathers][i] = nWaterFogAlpha;
+            m_nDirectionalMult[Weathers][i] = fDirLightMult;
+            m_nDirectionalMult[Weathers][i] *= 100.0f;
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
+
+    float fAzimuth = -3.0f * PI / 4.0f;
+    float fElevation = PI / 4.0f;
+    m_vecDirnLightToSun.x = cos(fAzimuth) * cos(fElevation);
+    m_vecDirnLightToSun.y = sin(fAzimuth) * cos(fElevation);
+    m_vecDirnLightToSun.z = sin(fElevation);
+    m_vecDirnLightToSun.Normalise();
+
+    m_FogReduction = 0;
+
+    m_bExtraColourOn = false;
+}
+#endif
+
+void CWeaponInfo::LoadWeaponData()
+{
+    eWeaponType WeaponType;
+    int16 WeaponTypeSlot;
+    char *pLine;
+    bool bAssocWeaponModel = false;
+    char aIdent[8];
+    char aWeaponName[32], aFireType[32];
+    float fRange1, fRange2;
+    int32 nModelId, nModelId2;
+    int32 nRSampleA, nRSampleB;
+    int32 nRSampleCrouchedA, nRSampleCrouchedB;
+    int32 nSlot;
+    char aComboName[32];
+    int32 nNumCombos;
+    char aAnimGroupName[32];
+    int32 nAmmo, nDamage;
+    CVector vecFireOffset;
+    int32 nSkillLevel, nReqStatLevel;
+    float fSkillAccuracy, fSkillMoveSpeed;
+    int32 nLoopStart, nLoopEnd, nFireTime;
+    int32 nLoopStart2, nLoopEnd2, nFireTime2;
+    int32 nBreakTime;
+    int32 nFlags;
+    float fSpeed, fRadius, fLifeSpan, fSpread;
+
+    int32 fid = CFileMgr::OpenFile("DATA\\WEAPON.DAT", "rb");
+
+    for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
+    {
+        if (*pLine == '\0' || *pLine == '#')
+            continue;
+
+        aWeaponName[0] = '\0';
+        aFireType[0] = '\0';
+        aComboName[0] = '\0';
+        aAnimGroupName[0] = '\0';
+
+        if (*pLine == '\xa3')
+        {
+            sscanf(pLine, "%s %s %s %f %f %d %d %d %s %d %x %s", aIdent, aWeaponName, aFireType, &fRange1, &fRange2,
+                   &nModelId, &nModelId2, &nSlot, aComboName, &nNumCombos, &nFlags, aAnimGroupName);
+
+            WeaponType = FindWeaponType(aWeaponName);
+
+            aWeaponInfo[WeaponType].m_eFireType = FindWeaponFireType(aFireType);
+            aWeaponInfo[WeaponType].m_fTargetRange = fRange1;
+            aWeaponInfo[WeaponType].m_fWeaponRange = fRange2;
+            aWeaponInfo[WeaponType].m_modelId = nModelId;
+            aWeaponInfo[WeaponType].m_modelId2 = nModelId2;
+            aWeaponInfo[WeaponType].m_nWeaponSlot = nSlot;
+
+            aWeaponInfo[WeaponType].m_nCombosAvailable = nNumCombos;
+            aWeaponInfo[WeaponType].m_defaultCombo = CTaskSimpleFight::GetComboType(aComboName);
+
+            aWeaponInfo[WeaponType].m_nFlags = nFlags;
+
+            if (strncmp(aAnimGroupName, "null", 4))
+            {
+                for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
+                {
+                    if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+                    {
+                        aWeaponInfo[WeaponType].m_animGroup = (AssocGroupId)i;
+                        break;
+                    }
+                }
+            }
+            bAssocWeaponModel = true;
+        }
+        else if (*pLine == '$')
+        {
+            fSpeed = fRadius = fLifeSpan = fSpread = 0.0f;
+
+            sscanf(pLine, "%s %s %s %f %f %d %d %d %s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x %f %f %f %f",
+                   aIdent, aWeaponName, aFireType, &fRange1, &fRange2, &nModelId, &nModelId2, &nSlot, aAnimGroupName,
+                   &nAmmo, &nDamage, &vecFireOffset.x, &vecFireOffset.y, &vecFireOffset.z, &nSkillLevel, &nReqStatLevel,
+                   &fSkillAccuracy, &fSkillMoveSpeed, &nLoopStart, &nLoopEnd, &nFireTime, &nLoopStart2, &nLoopEnd2,
+                   &nFireTime2, &nBreakTime, &nFlags, &fSpeed, &fRadius, &fLifeSpan, &fSpread);
+
+            WeaponType = FindWeaponType(aWeaponName);
+            if (WeaponType >= WEAPONTYPE_PISTOL && WeaponType <= WEAPONTYPE_TEC9)
+            {
+                // an if chain on PC, where Android's is a switch
+                if (nSkillLevel == WEAPONSKILL_POOR)
+                    WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL;
+                else if (nSkillLevel == WEAPONSKILL_STD)
+                    WeaponTypeSlot = WeaponType;
+                else if (nSkillLevel == WEAPONSKILL_PRO)
+                    WeaponTypeSlot =
+                        WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + NUM_WEAPON_TYPES_WITH_SKILL;
+                else if (nSkillLevel == WEAPONSKILL_SPECIAL)
+                    WeaponTypeSlot =
+                        WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + 2 * NUM_WEAPON_TYPES_WITH_SKILL;
+            }
+            else
+            {
+                WeaponTypeSlot = WeaponType;
+                nSkillLevel = WEAPONSKILL_STD;
+            }
+
+            aWeaponInfo[WeaponTypeSlot].m_eFireType = FindWeaponFireType(aFireType);
+            aWeaponInfo[WeaponTypeSlot].m_fTargetRange = fRange1;
+            aWeaponInfo[WeaponTypeSlot].m_fWeaponRange = fRange2;
+            aWeaponInfo[WeaponTypeSlot].m_modelId = nModelId;
+            aWeaponInfo[WeaponTypeSlot].m_modelId2 = nModelId2;
+            aWeaponInfo[WeaponTypeSlot].m_nWeaponSlot = nSlot;
+
+            aWeaponInfo[WeaponTypeSlot].m_nAmmo = nAmmo;
+            aWeaponInfo[WeaponTypeSlot].m_nDamage = nDamage;
+            aWeaponInfo[WeaponTypeSlot].m_vecFireOffset = vecFireOffset;
+            aWeaponInfo[WeaponTypeSlot].m_SkillLevel = (eWeaponSkill)nSkillLevel;
+            aWeaponInfo[WeaponTypeSlot].m_nReqStatLevel = nReqStatLevel;
+            aWeaponInfo[WeaponTypeSlot].m_fAccuracy = fSkillAccuracy;
+            aWeaponInfo[WeaponTypeSlot].m_fMoveSpeed = fSkillMoveSpeed;
+            aWeaponInfo[WeaponTypeSlot].m_animLoopStart = nLoopStart * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_animLoopEnd = nLoopEnd * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_animFireTime = nFireTime * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_anim2LoopStart = nLoopStart2 * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_anim2LoopEnd = nLoopEnd2 * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_anim2FireTime = nFireTime2 * (1.0f / 30.0f);
+
+            aWeaponInfo[WeaponTypeSlot].m_animBreakoutTime = nBreakTime * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_nFlags = nFlags;
+
+            aWeaponInfo[WeaponTypeSlot].m_fSpeed = fSpeed;
+            aWeaponInfo[WeaponTypeSlot].m_fRadius = fRadius;
+            aWeaponInfo[WeaponTypeSlot].m_fLifeSpan = fLifeSpan;
+            aWeaponInfo[WeaponTypeSlot].m_fSpread = fSpread;
+
+            if (strncmp(aAnimGroupName, "null", 4))
+            {
+                for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
+                {
+                    if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+                    {
+                        aWeaponInfo[WeaponTypeSlot].m_animGroup = (AssocGroupId)i;
+                        break;
+                    }
+                }
+            }
+
+            if (aWeaponInfo[WeaponTypeSlot].m_animGroup >= ANIM_ATTACK_PYTHON &&
+                aWeaponInfo[WeaponTypeSlot].m_animGroup <= ANIM_ATTACK_SPRAYCAN)
+                aWeaponInfo[WeaponTypeSlot].m_nAimOffsetIndex =
+                    aWeaponInfo[WeaponTypeSlot].m_animGroup - ANIM_ATTACK_PYTHON;
+
+            // a weapon's model takes the entry of the standard skill. The else and the reset at the loop's end, not at
+            // its start, leave the DWARF's one value for the flag: the constant 0 of its declaration
+            if (nSkillLevel == WEAPONSKILL_STD && WeaponType != WEAPONTYPE_DETONATOR)
+            {
+                bAssocWeaponModel = true;
+            }
+            else
+            {
+                bAssocWeaponModel = false;
+            }
+
+            // the loops' lengths, snapped to whole frames of BASE_FRAME and then shortened a little
+            float BASE_FRAME = 0.02f;
+            float fLoopLength = aWeaponInfo[WeaponTypeSlot].m_animLoopEnd - aWeaponInfo[WeaponTypeSlot].m_animLoopStart;
+            fLoopLength = CMaths::Floor(fLoopLength / BASE_FRAME + 0.1f) * BASE_FRAME;
+            fLoopLength -= 0.006f;
+            aWeaponInfo[WeaponTypeSlot].m_animLoopEnd = aWeaponInfo[WeaponTypeSlot].m_animLoopStart + fLoopLength;
+
+            fLoopLength = aWeaponInfo[WeaponTypeSlot].m_anim2LoopEnd - aWeaponInfo[WeaponTypeSlot].m_anim2LoopStart;
+            fLoopLength = CMaths::Floor(fLoopLength / BASE_FRAME + 0.1f) * BASE_FRAME;
+            fLoopLength -= 0.006f;
+            aWeaponInfo[WeaponTypeSlot].m_anim2LoopEnd = aWeaponInfo[WeaponTypeSlot].m_anim2LoopStart + fLoopLength;
+        }
+        else if (*pLine == '%')
+        {
+            sscanf(pLine, "%s %s %f %f %f %f %d %d %d %d", aIdent, aAnimGroupName, &vecFireOffset.x, &vecFireOffset.z,
+                   &fRange1, &fRange2, &nRSampleA, &nRSampleB, &nRSampleCrouchedA, &nRSampleCrouchedB);
+            int32 nFindAnimGroup;
+            for (nFindAnimGroup = 0; nFindAnimGroup < CAnimManager::GetNumAnimAssocDefinitions(); nFindAnimGroup++)
+            {
+                if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName((AssocGroupId)nFindAnimGroup)))
+                    break;
+            }
+            nFindAnimGroup -= ANIM_ATTACK_PYTHON;
+            ms_aWeaponAimOffsets[nFindAnimGroup].fAimFromX = vecFireOffset.x;
+            ms_aWeaponAimOffsets[nFindAnimGroup].fAimFromZ = vecFireOffset.z;
+            ms_aWeaponAimOffsets[nFindAnimGroup].fDuckAimX = fRange1;
+            ms_aWeaponAimOffsets[nFindAnimGroup].fDuckAimZ = fRange2;
+            ms_aWeaponAimOffsets[nFindAnimGroup].nReloadSampleA = nRSampleA;
+            ms_aWeaponAimOffsets[nFindAnimGroup].nReloadSampleB = nRSampleB;
+            ms_aWeaponAimOffsets[nFindAnimGroup].nReloadSampleCrouchedA = nRSampleCrouchedA;
+            ms_aWeaponAimOffsets[nFindAnimGroup].nReloadSampleCrouchedB = nRSampleCrouchedB;
+        }
+        else
+        {
+            sscanf(pLine, "%s", aWeaponName);
+            if (!strncmp(aWeaponName, "ENDWEAPONDATA", 13))
+                break;
+        }
+
+        if (bAssocWeaponModel && nModelId > 0)
+        {
+            CWeaponModelInfo *pModelInfo = (CWeaponModelInfo *)CModelInfo::GetModelInfo(nModelId);
+            pModelInfo->SetWeaponInfo(WeaponType);
+        }
+        bAssocWeaponModel = false;
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
+void CTempColModels::Initialise()
+{
+    CCollisionData *pColData;
+
+    ms_colModelBBox.GetBoundSphere().Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelBBox.GetBoundBox().Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+    ms_colModelBBox.m_level = LEVEL_GENERIC;
+
+    ms_colModelCutObj[0].GetBoundSphere().Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelCutObj[0].GetBoundBox().Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+    ms_colModelCutObj[0].m_level = LEVEL_GENERIC;
+
+    ms_colModelCutObj[1].GetBoundSphere().Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelCutObj[1].GetBoundBox().Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+    ms_colModelCutObj[1].m_level = LEVEL_GENERIC;
+
+    ms_colModelCutObj[2].GetBoundSphere().Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelCutObj[2].GetBoundBox().Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+    ms_colModelCutObj[2].m_level = LEVEL_GENERIC;
+
+    ms_colModelCutObj[3].GetBoundSphere().Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelCutObj[3].GetBoundBox().Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+    ms_colModelCutObj[3].m_level = LEVEL_GENERIC;
+
+    ms_colModelCutObj[4].GetBoundSphere().Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelCutObj[4].GetBoundBox().Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+    ms_colModelCutObj[4].m_level = LEVEL_GENERIC;
+
+    ms_colModelPed1.AllocateData(3, 0, 2, 0, 0, false);
+    pColData = ms_colModelPed1.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.35f, CVector(0.0f, 0.0f, 0.8f - 1.0f), SURFACE_TYPE_PED, PED_COL_SPHERE_LEG, 255);
+    pColData->m_pSphereArray[1].Set(0.35f, CVector(0.0f, 0.0f, 1.2f - 1.0f), SURFACE_TYPE_PED, PED_COL_SPHERE_MID, 255);
+    pColData->m_pSphereArray[2].Set(0.35f, CVector(0.0f, 0.0f, 1.6f - 1.0f), SURFACE_TYPE_PED, PED_COL_SPHERE_HEAD,
+                                    255);
+    pColData->m_pLineArray[0].Set(CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, -1.0f));
+    pColData->m_pLineArray[1].Set(CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 1.0f));
+    pColData->m_nNoOfLines = 0;
+    ms_colModelPed1.GetBoundSphere().Set(1.0f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelPed1.GetBoundBox().Set(CVector(-0.35f, -0.35f, -1.0f), CVector(0.35f, 0.35f, 0.95f));
+    ms_colModelPed1.m_level = LEVEL_GENERIC;
+
+    ms_colModelPed2.AllocateData(9, 0, 2, 0, 0, false);
+    pColData = ms_colModelPed2.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.35f, CVector(0.0f, 0.0f, 0.8f - 1.0f), SURFACE_TYPE_PED, PED_COL_SPHERE_LEG, 255);
+    pColData->m_pSphereArray[1].Set(0.35f, CVector(0.0f, 0.0f, 1.2f - 1.0f), SURFACE_TYPE_PED, PED_COL_SPHERE_MID, 255);
+    pColData->m_pSphereArray[2].Set(0.35f, CVector(0.0f, 0.0f, 1.6f - 1.0f), SURFACE_TYPE_PED, PED_COL_SPHERE_HEAD,
+                                    255);
+    pColData->m_pSphereArray[3].Set(0.13f, CVector(0.18f, 0.35f, 0.75f), SURFACE_TYPE_PED, PED_SPHERE_UPPERARM_R, 255);
+    pColData->m_pSphereArray[4].Set(0.13f, CVector(0.18f, 0.5f, 0.75f), SURFACE_TYPE_PED, PED_SPHERE_UPPERARM_R, 255);
+    pColData->m_pSphereArray[5].Set(0.13f, CVector(-0.18f, 0.35f, 0.75f), SURFACE_TYPE_PED, PED_SPHERE_UPPERARM_L, 255);
+    pColData->m_pSphereArray[6].Set(0.13f, CVector(-0.18f, 0.5f, 0.75f), SURFACE_TYPE_PED, PED_SPHERE_UPPERARM_L, 255);
+    pColData->m_pSphereArray[7].Set(0.2f, CVector(0.0f, 0.5f, 1.45f - 1.0f), SURFACE_TYPE_PED, PED_SPHERE_LEG_R, 255);
+    pColData->m_pSphereArray[8].Set(0.35f, CVector(0.0f, 0.55f, 1.2f - 1.0f), SURFACE_TYPE_PED, PED_SPHERE_MIDSECTION,
+                                    255);
+    pColData->m_pLineArray[0].Set(CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, -1.0f));
+    pColData->m_pLineArray[1].Set(CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 1.0f));
+    pColData->m_nNoOfLines = 0;
+    ms_colModelPed2.GetBoundSphere().Set(1.0f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelPed2.GetBoundBox().Set(CVector(-0.35f, -0.35f, -1.0f), CVector(0.35f, 0.9f, 0.95f));
+    ms_colModelPed2.m_level = LEVEL_GENERIC;
+
+    ms_colModelDoor1.AllocateData(3, 0, 0, 0, 0, false);
+    pColData = ms_colModelDoor1.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.15f, CVector(0.0f, -0.25f, -0.35f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[1].Set(0.15f, CVector(0.0f, -0.95f, -0.35f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[2].Set(0.25f, CVector(0.0f, -0.6f, 0.25f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    ms_colModelDoor1.GetBoundSphere().Set(1.5f, CVector(0.0f, -0.6f, 0.0f));
+    ms_colModelDoor1.GetBoundBox().Set(CVector(-0.3f, 0.0f, -0.6f), CVector(0.3f, -1.2f, 0.6f));
+    ms_colModelDoor1.m_level = LEVEL_GENERIC;
+
+    ms_colModelBumper1.AllocateData(4, 0, 0, 0, 0, false);
+    pColData = ms_colModelBumper1.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.15f, CVector(0.85f, -0.05f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[1].Set(0.15f, CVector(0.4f, 0.05f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[2].Set(0.15f, CVector(-0.4f, 0.05f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[3].Set(0.15f, CVector(-0.85f, -0.05f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    ms_colModelBumper1.GetBoundSphere().Set(2.2f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelBumper1.GetBoundBox().Set(CVector(-1.2f, -0.3f, -0.2f), CVector(1.2f, 0.3f, 0.2f));
+    ms_colModelBumper1.m_level = LEVEL_GENERIC;
+
+    ms_colModelPanel1.AllocateData(4, 0, 0, 0, 0, false);
+    pColData = ms_colModelPanel1.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.15f, CVector(0.15f, 0.45f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[1].Set(0.15f, CVector(0.15f, -0.45f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[2].Set(0.15f, CVector(-0.15f, -0.45f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[3].Set(0.15f, CVector(-0.15f, 0.45f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    ms_colModelPanel1.GetBoundSphere().Set(1.4f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelPanel1.GetBoundBox().Set(CVector(-0.3f, -0.6f, -0.15f), CVector(0.3f, 0.6f, 0.15f));
+    ms_colModelPanel1.m_level = LEVEL_GENERIC;
+
+    ms_colModelBonnet1.AllocateData(4, 0, 0, 0, 0, false);
+    pColData = ms_colModelBonnet1.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.2f, CVector(-0.4f, 0.1f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[1].Set(0.2f, CVector(-0.4f, 0.9f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[2].Set(0.2f, CVector(0.4f, 0.1f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[3].Set(0.2f, CVector(0.4f, 0.9f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    ms_colModelBonnet1.GetBoundSphere().Set(1.7f, CVector(0.0f, 0.5f, 0.0f));
+    ms_colModelBonnet1.GetBoundBox().Set(CVector(-0.7f, -0.2f, -0.3f), CVector(0.7f, 1.2f, 0.3f));
+    ms_colModelBonnet1.m_level = LEVEL_GENERIC;
+
+    ms_colModelBoot1.AllocateData(4, 0, 0, 0, 0, false);
+    pColData = ms_colModelBoot1.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.2f, CVector(-0.4f, -0.1f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[1].Set(0.2f, CVector(-0.4f, -0.6f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[2].Set(0.2f, CVector(0.4f, -0.1f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    pColData->m_pSphereArray[3].Set(0.2f, CVector(0.4f, -0.6f, 0.0f), SURFACE_TYPE_CAR_PANEL, 0, 255);
+    ms_colModelBoot1.GetBoundSphere().Set(1.4f, CVector(0.0f, -0.4f, 0.0f));
+    ms_colModelBoot1.GetBoundBox().Set(CVector(-0.7f, -0.9f, -0.3f), CVector(0.7f, 0.2f, 0.3f));
+    ms_colModelBoot1.m_level = LEVEL_GENERIC;
+
+    ms_colModelWheel1.AllocateData(2, 0, 0, 0, 0, false);
+    pColData = ms_colModelWheel1.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.35f, CVector(-0.3f, 0.0f, 0.0f), SURFACE_TYPE_WHEELBASE, 0, 255);
+    pColData->m_pSphereArray[1].Set(0.35f, CVector(0.3f, 0.0f, 0.0f), SURFACE_TYPE_WHEELBASE, 0, 255);
+    ms_colModelWheel1.GetBoundSphere().Set(1.4f, CVector(0.0f, 0.0f, 0.0f));
+    ms_colModelWheel1.GetBoundBox().Set(CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
+    ms_colModelWheel1.m_level = LEVEL_GENERIC;
+
+    ms_colModelBodyPart1.AllocateData(2, 0, 0, 0, 0, false);
+    pColData = ms_colModelBodyPart1.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.2f, CVector(0.0f, 0.0f, 0.0f), SURFACE_TYPE_PED, 0, 255);
+    pColData->m_pSphereArray[1].Set(0.2f, CVector(0.8f, 0.0f, 0.0f), SURFACE_TYPE_PED, 0, 255);
+    ms_colModelBodyPart1.GetBoundSphere().Set(0.7f, CVector(0.4f, 0.0f, 0.0f));
+    ms_colModelBodyPart1.GetBoundBox().Set(CVector(-0.3f, -0.3f, -0.3f), CVector(1.1f, 0.3f, 0.3f));
+    ms_colModelBodyPart1.m_level = LEVEL_GENERIC;
+
+    ms_colModelBodyPart2.AllocateData(2, 0, 0, 0, 0, false);
+    pColData = ms_colModelBodyPart2.GetCollisionData();
+    pColData->m_pSphereArray[0].Set(0.15f, CVector(0.0f, 0.0f, 0.0f), SURFACE_TYPE_PED, 0, 255);
+    pColData->m_pSphereArray[1].Set(0.15f, CVector(0.5f, 0.0f, 0.0f), SURFACE_TYPE_PED, 0, 255);
+    ms_colModelBodyPart2.GetBoundSphere().Set(0.5f, CVector(0.25f, 0.0f, 0.0f));
+    ms_colModelBodyPart2.GetBoundBox().Set(CVector(-0.2f, -0.2f, -0.2f), CVector(0.7f, 0.2f, 0.2f));
+    ms_colModelBodyPart2.m_level = LEVEL_GENERIC;
+
+    ms_colModelWeapon.SetBoundRadius(0.25f);
+    ms_colModelWeapon.SetBoundBoxMin(CVector(-0.25f, -0.25f, -0.25f));
+    ms_colModelWeapon.SetBoundBoxMax(CVector(0.25f, 0.25f, 0.25f));
+}
+
+void CCamera::Init()
+{
+    // PC's clears m_pRwCamera again after the memset, sets only the vertical mouse acceleration below, scales
+    // m_cameraMatrix and assigns the zooms in chains (stored right to left)
+    memset((uint8 *)this + sizeof(CPlaceable), 0, sizeof(CCamera) - sizeof(CPlaceable));
+    m_pRwCamera = NULL;
+
+    TheCamera.InitialiseScriptableComponents();
+
+    m_bPlayerWasOnBike = false;
+    m_1rstPersonRunCloseToAWall = false;
+    m_fPositionAlongSpline = 0.0f;
+    m_bCameraJustRestored = false;
+    Cams[0].Init();
+    Cams[1].Init();
+    Cams[2].Init();
+    Cams[0].Mode = CCam::MODE_FOLLOWPED;
+    Cams[1].Mode = CCam::MODE_FOLLOWPED;
+    m_bEnable1rstPersonCamCntrlsScript = false;
+    m_bAllow1rstPersonWeaponsCamera = false;
+    m_bCooperativeCamMode = false;
+    m_bAllowShootingWith2PlayersInCar = true;
+
+    m_bVehicleSuspenHigh = false;
+
+    Cams[0].m_fMinRealGroundDist = unk_86a468;
+    Cams[0].m_fTargetCloseInDist = unk_86a46c - unk_86a468;
+    Cams[0].m_fTargetZoomGroundOne = -0.55f;
+    Cams[0].m_fTargetZoomGroundTwo = 1.5f;
+    Cams[0].m_fTargetZoomGroundThree = 3.6f;
+    Cams[0].m_fTargetZoomOneZExtra = 0.06f;
+    Cams[0].m_fTargetZoomTwoZExtra = -0.1f;
+    Cams[0].m_fTargetZoomTwoInteriorZExtra = 0.0f;
+    Cams[0].m_fTargetZoomThreeZExtra = -0.07f;
+    Cams[0].m_fTargetZoomZCloseIn = 0.90040702f;
+
+    m_bMoveCamToAvoidGeom = false;
+    ClearPlayerWeaponMode();
+    m_bInATunnelAndABigVehicle = false;
+
+    Cams[0].CamTargetEntity = NULL;
+    Cams[1].CamTargetEntity = NULL;
+    Cams[2].CamTargetEntity = NULL;
+    Cams[0].m_fCamBufferedHeight = 0.0f;
+    Cams[0].m_fCamBufferedHeightSpeed = 0.0f;
+    Cams[1].m_fCamBufferedHeight = 0.0f;
+    Cams[1].m_fCamBufferedHeightSpeed = 0.0f;
+    Cams[0].m_bCamLookingAtVector = false;
+    Cams[1].m_bCamLookingAtVector = false;
+    Cams[2].m_bCamLookingAtVector = false;
+    Cams[0].SetPlayerVelocityFor1stPerson(0.0f);
+    Cams[1].SetPlayerVelocityFor1stPerson(0.0f);
+    Cams[2].SetPlayerVelocityFor1stPerson(0.0f);
+
+    m_bHeadBob = false;
+    m_fFractionInterToStopMoving = 0.25f;
+    m_fFractionInterToStopCatchUp = 0.75f;
+    m_fGaitSwayBuffer = 0.85f;
+
+    m_bScriptParametersSetForInterPol = false;
+
+    m_uiCamShakeStart = 0;
+    m_fCamShakeForce = 0.0f;
+    m_iModeObbeCamIsInForCar = NOT_IN_OBBE_MODE_YET;
+    m_bIgnoreFadingStuffForMusic = false;
+    m_bWaitForInterpolToFinish = false;
+    pToGarageWeAreIn = NULL;
+    pToGarageWeAreInForHackAvoidFirstPerson = NULL;
+    m_bPlayerIsInGarage = false;
+    m_bJustCameOutOfGarage = false;
+    m_fNearClipScript = 0.9f;
+    m_bUseNearClipScript = false;
+
+    m_vecDoingSpecialInterPolation = false;
+    m_bAboveGroundTrainNodesLoaded = false;
+    m_bBelowGroundTrainNodesLoaded = false;
+
+    m_ModeForTwoPlayersSeparateCars = CCam::MODE_TWOPLAYER_SEPARATE_CARS;
+    m_ModeForTwoPlayersSameCarShootingAllowed = CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING;
+    m_ModeForTwoPlayersSameCarShootingNotAllowed = CCam::MODE_BEHINDCAR;
+    m_ModeForTwoPlayersNotBothInCar = CCam::MODE_TWOPLAYER;
+
+    m_WideScreenOn = false;
+    m_fFOV_Wide_Screen = 0.0f;
+    m_bRestoreByJumpCut = false;
+    m_nCarZoom = ZOOM_TWO;
+    m_nPedZoom = ZOOM_TWO;
+    m_fCarZoomBase = m_fCarZoomTotal = m_fCarZoomSmoothed = 0.0f;
+    m_fPedZoomBase = m_fPedZoomTotal = m_fPedZoomSmoothed = 0.0f;
+    pTargetEntity = NULL;
+    if (!FindPlayerVehicle(-1, false))
+    {
+        pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    }
+    else
+    {
+        pTargetEntity = FindPlayerVehicle(-1, false);
+    }
+
+    if (pTargetEntity)
+    {
+        pTargetEntity->RegisterReference(&pTargetEntity);
+    }
+
+    m_bInitialNodeFound = false;
+    m_ScreenReductionPercentage = 0.0f;
+    m_ScreenReductionSpeed = 0.0f;
+    m_WideScreenOn = false;
+    m_bWantsToSwitchWidescreenOff = false;
+    WorldViewerBeingUsed = false;
+    PlayerExhaustion = 1.0f;
+
+    m_PedOrientForBehindOrInFront = 0.0f;
+
+    if (FrontEndMenuManager.m_WantsToRestartGame == FALSE)
+    {
+        m_bFading = false;
+        CDraw::FadeValue = 0;
+        m_fFloatingFade = 0.0f;
+        m_bMusicFading = false;
+        m_fTimeToFadeMusic = 0.0f;
+        m_fFloatingFadeMusic = 0.0f;
+        m_fMouseAccelVertical = 0.0015f;
+    }
+
+    if (FrontEndMenuManager.m_WantsToRestartGame == TRUE)
+    {
+        m_fTimeToFadeMusic = 0.0f;
+    }
+
+    m_bStartingSpline = false;
+    m_iTypeOfSwitch = TRANS_INTERPOLATION;
+    m_bUseScriptZoomValuePed = false;
+    m_bUseScriptZoomValueCar = false;
+    m_fPedZoomValueScript = 0.0f;
+    m_fCarZoomValueScript = 0.0f;
+
+    m_bUseSpecialFovTrain = false;
+    m_fFovForTrain = 70.0f;
+
+    m_iModeToGoTo = CCam::MODE_FOLLOWPED;
+    m_bJust_Switched = false;
+    m_bUseTransitionBeta = false;
+
+    m_cameraMatrix.SetScale(1.0f);
+    m_bTargetJustBeenOnTrain = false;
+    m_bInitialNoNodeStaticsSet = false;
+    m_uiLongestTimeInMill = 5000;
+    m_uiTimeLastChange = 0;
+
+    m_bIdleOn = false;
+    m_uiTimeWeLeftIdle_StillNoInput = 0;
+    m_uiTimeWeEnteredIdle = 0;
+
+    LODDistMultiplier = 1.0f;
+    SetCamDirectlyBehind(false);
+
+    m_motionBlur = 0;
+    m_bGarageFixedCamPositionSet = false;
+    SetMotionBlur(255, 255, 255, 0, 0);
+
+    m_bCullZoneChecksOn = false;
+    m_bFailedCullZoneTestPreviously = false;
+    m_iCheckCullZoneThisNumFrames = 6;
+    m_iZoneCullFrameNumWereAt = 0;
+
+    m_CameraAverageSpeed = 0.0f;
+    m_CameraSpeedSoFar = 0.0f;
+
+    m_PreviousCameraPosition = CVector(0.0f, 0.0f, 0.0f);
+    m_iWorkOutSpeedThisNumFrames = 4;
+    m_iNumFramesSoFar = 0;
+    m_bJustInitalised = true;
+    m_uiTransitionState = 0;
+    m_uiTimeTransitionStart = 0;
+    m_bLookingAtPlayer = true;
+    m_bLookingAtVector = false;
+
+    m_f3rdPersonCHairMultX = 0.53f;
+    m_f3rdPersonCHairMultY = 0.4f;
+
+    m_fAvoidTheGeometryProbsTimer = 0.0f;
+    m_nAvoidTheGeometryProbsDirn = 0;
+
+    gPlayerPedVisible = true;
+    m_bResetOldMatrix = true;
 }

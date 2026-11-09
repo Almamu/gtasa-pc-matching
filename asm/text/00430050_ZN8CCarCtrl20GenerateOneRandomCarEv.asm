@@ -64,7 +64,7 @@ extern __ftol2:near
 extern _max_0:near
 extern _rand:near
 extern _scaleVector:near
-extern currentPopcycleGroup:byte
+extern _ZN9CPopCycle18m_nCurrentZoneTypeE:byte
 extern dummy_41CA40:near
 extern dummy_421120:near
 extern dummy_611B60:near
@@ -724,7 +724,7 @@ cmp eax, 011h
 jl short loc_43069e
 cmp eax, 013h
 jg short loc_43069e
-cmp eax, dword ptr ds:[currentPopcycleGroup]
+cmp eax, dword ptr ds:[_ZN9CPopCycle18m_nCurrentZoneTypeE]
 jne near ptr loc_431aad
 mov byte ptr [esp + 036h], 1
 loc_43069e:
