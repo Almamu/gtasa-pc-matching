@@ -277,15 +277,15 @@ __local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_POS@?DM@??UpdateWheel
 __local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_SIZE@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,unk_8d31d4
 __local_src_Game_Vehicles_Automobile_?HB_REARSTEER_RETURN_FRAC@?EL@??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,unk_8d3204
 __local_src_Game_Vehicles_Automobile_?HB_REARSTEER_TURN_FRAC@?EL@??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,unk_8d3208
-__local_src_Game_Vehicles_Automobile_?HYDRAULIC_STICK_ROTATE_ANGLE@?FF@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31bc
+__local_src_Game_Vehicles_Automobile_?HYDRAULIC_STICK_ROTATE_ANGLE@?FI@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31bc
 __local_src_Game_Vehicles_Automobile_?HYDRAULIC_Y_ROTATION_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,unk_8d3210
 __local_src_Game_Vehicles_Automobile_?HYDRAULIC_Y_ROTATION_SPEED_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,unk_8d320c
 __local_src_Game_Vehicles_Automobile_?TEST_CAR_LINE_COL_MAX_CHANGE@?FC@??ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,unk_8d31fc
 __local_src_Game_Vehicles_Automobile_?TEST_CAR_LINE_COL_MIN_CHANGE@?FC@??ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,unk_8d3200
 __local_src_Game_Vehicles_Automobile_?TEST_FORKLIFT_VEL_MULT@?BK@??AddMovingCollisionSpeed@CAutomobile@@UAE?AVCVector@@AAV3@@Z@4MA,unk_8d31c0
-__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_DOWN@?IG@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b8
-__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP@?IG@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b4
-__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP_SLOW@?IG@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b0
+__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_DOWN@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b8
+__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b4
+__local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP_SLOW@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b0
 __local_src_Game_Vehicles_Automobile_?VEH_DAMAGE_TEMPACT_DOTLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,unk_8d31c8
 __local_src_Game_Vehicles_Automobile_?VEH_DAMAGE_TEMPACT_IMPLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,unk_8d31c4
 __local_src_Game_Vehicles_Automobile_?aBanditoSuspensionComponents@?LM@??PreRender@CAutomobile@@UAEXXZ@4PAIA,unk_8d31d8
@@ -408,6 +408,7 @@ __real@3f4ccccd,unk_858c98
 __real@3f733333,unk_858ef0
 __real@3f7fff58,unk_871258
 __real@3f800000,fOne
+__real@3f847ae147ae147b,unk_85a308
 __real@3f8ccccd,unk_858f14
 __real@3f933333,unk_863264
 __real@3f99999a,unk_858f08

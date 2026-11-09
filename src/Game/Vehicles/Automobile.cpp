@@ -2959,17 +2959,11 @@ static const float HYDRAULIC_JACKED_MOVE_DIFF = 0.2f;
 static const float LOWRIDER_HYDRAULIC_FORCE_MULT = 1.5f;
 static const float LOWRIDER_HYDRAULIC_JACKED_MOVE_DIFF = 0.4f;
 
-#ifdef NONMATCHING
-/* 2 bytes off, same size. PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in
-   each arm makes cl pick the constant and multiply once); the jacked upper limit is CMaths::Max(fJackedUpper, ...);
-   the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the standard ones (Android
-   folds it to 0.15f); the lowering test is `< ACTIVE_COUNTER + 1` (`cmp cx, 3Dh; jae`, where `<= ACTIVE_COUNTER` gives
-   `cmp cx, 3Ch; ja`); the control array is cleared from [3] down to [0]. Still different: the original's Max test is
-   `test ah, 5; jp` (fJackedUpper < X, keeping fJackedUpper when equal) where CMaths::Max gives `test ah, 41h; je`.
-   Writing it as `if (fJackedUpper < X) fJackedUpper = X;` (with or without a local for X) or as `fJackedUpper < X ? X :
-   fJackedUpper` gives the original's test but flips the operands of `m_aWheelRatios[i] * m_fLineLength[i]` and the
-   base and index of the line array in two of the four wheel loops (16 to 32 bytes); the source order of those
-   operands changes nothing */
+/* PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in each arm makes cl pick the
+   constant and multiply once); the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the
+   standard ones (Android folds it to 0.15f); the lowering test is `< ACTIVE_COUNTER + 1` (`cmp cx, 3Dh; jae`, where
+   `<= ACTIVE_COUNTER` gives `cmp cx, 3Ch; ja`); the control array is cleared from [3] down to [0]. The jacked upper limit's
+   Max is an `if (fJackedUpper < X)` (`test ah, 5; jp`, where CMaths::Max gives `test ah, 41h; je`) */
 void CAutomobile::HydraulicControl()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -3041,7 +3035,11 @@ void CAutomobile::HydraulicControl()
             fJackedLower = fStdLower - HYDRAULIC_JACKED_MOVE_DIFF;
         }
 
-        fJackedUpper = CMaths::Max(fJackedUpper, fLowestSphereZ + HYDRAULIC_MIN_JACKED_OVERLAP);
+        {
+            float fMinJacked = fLowestSphereZ + HYDRAULIC_MIN_JACKED_OVERLAP;
+            if (fJackedUpper < fMinJacked)
+                fJackedUpper = fMinJacked;
+        }
         fJackedLength = fJackedUpper - fJackedLower;
 
         m_aSpecialHydraulicData[m_nSpecialColModel].fJackedUpper = fJackedUpper;
@@ -3248,7 +3246,9 @@ void CAutomobile::HydraulicControl()
                 fNewUpper = fStdUpper + (fJackedUpper - fStdUpper) * fControlArray[i];
                 fNewLength = fStdLength + (fJackedLength - fStdLength) * fControlArray[i];
 
-                aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - m_aWheelRatios[i] * m_fLineLength[i];
+                // FAKEMATCH (#1227): this loop's local gives the four loops' products the original's operand orders
+                float fOldExtension = m_aWheelRatios[i] * m_fLineLength[i];
+                aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - fOldExtension;
 
                 pModelInfo->GetWheelPosn(i, posn, false);
 
@@ -3310,7 +3310,6 @@ void CAutomobile::HydraulicControl()
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[2] = 0.0f;
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3] = 0.0f;
 }
-#endif
 
 
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as the five CEventVehicleDamageCollision functions at
