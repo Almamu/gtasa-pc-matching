@@ -11,3 +11,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f52d0,src/Game/Vehicles/handlingMgr.cpp,?GetFlyingPointer@cHandlingDataMgr@@QAEPAUtFlyingHandlingData@@E@Z,nonmatching,48,90,,,,
 6f5300,src/Game/Vehicles/handlingMgr.cpp,?GetBoatPointer@cHandlingDataMgr@@QAEPAUtBoatHandlingData@@E@Z,matching,48,90,,,,
 6f5330,src/Game/Vehicles/handlingMgr.cpp,??0cHandlingDataMgr@@QAE@XZ,matching,64,90,,,,
+8543d0,src/Game/Vehicles/handlingMgr.cpp,_$E[_mod_HandlingManager],matching,64,90,,,,

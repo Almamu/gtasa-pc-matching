@@ -147,3 +147,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e38a0,src/Game/Vehicles/Vehicle.cpp,??_GCVehicle@@UAEPAXI@Z,matching,80,90,,,,
 6e38f0,src/Game/Vehicles/Vehicle.cpp,?IsVehiclePointerValid@@YA_NPAVCVehicle@@@Z,matching,96,90,,,,
 6e3950,src/Game/Vehicles/Vehicle.cpp,?ProcessWeapons@CVehicle@@QAEXXZ,nonmatching,432,90,,,,
+853dc0,src/Game/Vehicles/Vehicle.cpp,_$E[?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A],matching,48,90,,,,
+853df0,src/Game/Vehicles/Vehicle.cpp,_$E[_TestBladeCol],matching,32,90,,,,
+853e10,src/Game/Vehicles/Vehicle.cpp,_$E[_TestBladeColData],matching,16,90,,,,
+856a30,src/Game/Vehicles/Vehicle.cpp,_$Ed[?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A],matching,32,90,,,,
+856a50,src/Game/Vehicles/Vehicle.cpp,_$Ed[_TestBladeCol],matching,16,90,,,,

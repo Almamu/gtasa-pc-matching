@@ -70,6 +70,8 @@
 #include "../Objects/Object.h"
 #include "../Renderer/Coronas.h"
 
+CColModel CVehicle::m_aSpecialColModel[4];
+
 void *CVehicle::operator new(size_t nSize)
 {
     return CPools::GetVehiclePool().New();
@@ -3499,3 +3501,6 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     return !forcedOff;
 }
 
+// DoBladeCollision's (6e2e50, not here yet) test model; only their static initialisers are matched so far
+static CColModel TestBladeCol;
+static CCollisionData TestBladeColData;

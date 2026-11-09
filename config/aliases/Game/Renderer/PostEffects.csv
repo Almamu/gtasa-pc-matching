@@ -50,6 +50,7 @@ name,label
 ?m_fInfraredVisionFilterRadius@CPostEffects@@2MA,_ZN12CPostEffects29m_fInfraredVisionFilterRadiusE
 ?m_fInfraredVisionHeatObjectCol@CPostEffects@@2URwRGBAReal@@A,unk_8d50bc
 ?m_fNightVisionSwitchOnFXCount@CPostEffects@@2MA,_ZN12CPostEffects29m_fNightVisionSwitchOnFXCountE
+?m_fNightVisionSwitchOnFXTime@CPostEffects@@2MA,unk_8d50b0
 ?m_pGrainRaster@CPostEffects@@2PAURwRaster@@A,_ZN12CPostEffects14m_pGrainRasterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE

@@ -4,6 +4,8 @@
 #include "../Core/World.h"
 #include "../Objects/Object.h"
 
+WaterCreatureManager_c g_waterCreatureMan;
+
 WaterCreature_c::WaterCreature_c()
 {
     m_pObject = NULL;

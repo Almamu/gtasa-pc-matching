@@ -11,3 +11,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c3030,src/Game/Vehicles/Floater.cpp,?ProcessBuoyancyBoat@cBuoyancy@@QAE_NPAVCVehicle@@MPAVCVector@@1_N@Z,matching,1200,90,,,,
 6c3b00,src/Game/Vehicles/Floater.cpp,?SimpleCalcBuoyancy@cBuoyancy@@AAEXPAVCPhysical@@@Z,matching,1008,90,,,,
 6c3ef0,src/Game/Vehicles/Floater.cpp,?ProcessBuoyancy@cBuoyancy@@QAE_NPAVCPhysical@@MPAVCVector@@1@Z,matching,576,90,,,,
+853880,src/Game/Vehicles/Floater.cpp,_$E[?mod_Buoyancy@@3VcBuoyancy@@A],matching,32,90,,,,
+856a20,src/Game/Vehicles/Floater.cpp,_$Ed[?mod_Buoyancy@@3VcBuoyancy@@A],matching,16,90,,,,

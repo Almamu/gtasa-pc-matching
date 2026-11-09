@@ -180,3 +180,5 @@ cHandlingDataMgr::cHandlingDataMgr()
 {
     memset(this, 0, sizeof(cHandlingDataMgr));
 }
+
+cHandlingDataMgr mod_HandlingManager;
