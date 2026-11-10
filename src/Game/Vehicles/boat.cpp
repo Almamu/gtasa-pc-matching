@@ -459,6 +459,67 @@ bool CBoat::IsComponentPresent(int32 component) const
     return true;
 }
 
+static const float BOAT_STEER_SMOOTH_RATE = 0.2f;
+// PC's mouse steering: these follow BOAT_STEER_SMOOTH_RATE, and nothing says what they were called
+static const float fConst_872190 = -0.0035f;
+static const float fConst_872194 = 0.5f;
+static const float fConst_872198 = 0.985f;
+
+// PC's: Android steers with GetNewSteeringAmt (touch), and PC with the mouse, as CAutomobile::ProcessControlInputs
+// does, the steering angle goes with the square of fSteer, and the pad number is clamped after it is stored
+void CBoat::ProcessControlInputs(uint8 CtrlNum)
+{
+    nPadNum = CtrlNum;
+    if (CtrlNum > 3)
+        nPadNum = 3;
+
+    m_fBrakePedal += (CPad::GetPad(CtrlNum)->GetBrake() / 255.0f - m_fBrakePedal) * 0.1f;
+    m_fBrakePedal = MIN(MAX(m_fBrakePedal, 0.0f), 1.0f);
+
+    if (m_fBrakePedal < 0.05f)
+    {
+        m_fBrakePedal = 0.0f;
+        m_fGasPedal = CPad::GetPad(CtrlNum)->GetAccelerate() / 255.0f;
+    }
+    else
+    {
+        m_fGasPedal = -0.3f * m_fBrakePedal;
+    }
+
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
+    {
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
+            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
+             CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
+        {
+            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * fConst_872190;
+
+            CVehicle::m_nLastControlInput = 2;
+
+            if (CMaths::Abs(fSteer) < fConst_872194 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer *= CMaths::Pow(fConst_872198, CTimer::GetTimeStep());
+        }
+        else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
+        {
+            fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * BOAT_STEER_SMOOTH_RATE *
+                      CTimer::GetTimeStep();
+            CVehicle::m_nLastControlInput = 0;
+        }
+    }
+    else
+    {
+        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * BOAT_STEER_SMOOTH_RATE *
+                  CTimer::GetTimeStep();
+        CVehicle::m_nLastControlInput = 0;
+    }
+
+    fSteer = CMaths::Max(-1.0f, CMaths::Min(1.0f, fSteer));
+
+    float fSteerSquared = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
+    SetSteerAngle(fSteerSquared * (pHandling->fSteeringLock * PI / 180.0f));
+}
+
 void CBoat::DebugCode()
 {
     if (FindPlayerVehicle(-1, false) == this && !CPad::GetPad(nPadNum)->GetStart() &&

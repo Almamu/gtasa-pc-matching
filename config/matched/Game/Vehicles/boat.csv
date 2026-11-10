@@ -26,6 +26,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f01d0,src/Game/Vehicles/boat.cpp,?GetComponentWorldPosition@CBoat@@UAEXHAAVCVector@@@Z,matching,48,90,,,,
 6f0200,src/Game/Vehicles/boat.cpp,?IsComponentPresent@CBoat@@UBE_NH@Z,matching,16,90,,,,
 6f0210,src/Game/Vehicles/boat.cpp,?Render@CBoat@@UAEXXZ,matching,2048,90,,,,
+6f0a10,src/Game/Vehicles/boat.cpp,?ProcessControlInputs@CBoat@@UAEXE@Z,matching,752,90,,,,
 6f0d00,src/Game/Vehicles/boat.cpp,?DebugCode@CBoat@@QAEXXZ,matching,144,90,,,,
 6f0d90,src/Game/Vehicles/boat.cpp,?DisplayHandlingData@CBoat@@QAEXXZ,matching,80,90,,,,
 6f0de0,src/Game/Vehicles/boat.cpp,?ModifyHandlingValue@CBoat@@QAEXAB_N@Z,matching,64,90,,,,
