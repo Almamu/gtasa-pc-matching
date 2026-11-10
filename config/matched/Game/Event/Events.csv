@@ -283,6 +283,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b1150,src/Game/Event/Events.cpp,?GetLocalSoundLevel@CEventVehicleOnFire@@UBEMXZ,matching,16,90,,,,
 4b1160,src/Game/Event/Events.cpp,?GetEventPriority@CEventVehicleOnFire@@UBEHXZ,matching,16,90,,,,
 4b1170,src/Game/Event/Events.cpp,??1CEventVehicleOnFire@@UAE@XZ,matching,96,90,83a090,32,cc,83a090
+4b11d0,src/Game/Event/Events.cpp,?AffectsPed@CEventPotentialWalkIntoBuilding@@UBE_NPAVCPed@@@Z,matching,192,90,,,,
 4b1290,src/Game/Event/Events.cpp,??0CEventHitByWaterCannon@@QAE@ABVCVector@@0@Z,matching,80,90,,,,
 4b12e0,src/Game/Event/Events.cpp,?GetEventType@CEventHitByWaterCannon@@UBEHXZ,matching,16,90,,,,
 4b12f0,src/Game/Event/Events.cpp,?GetLifeTime@CEventHitByWaterCannon@@UBEHXZ,matching,16,90,,,,
@@ -418,6 +419,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b50b0,src/Game/Event/Events.cpp,?ReportCriminalEvent@CEventVehicleDamage@@UBEXPAVCPed@@@Z,matching,112,90,,,,
 4b5120,src/Game/Event/Events.cpp,?AffectsPed@CEventGunShotWhizzedBy@@UBE_NPAVCPed@@@Z,nonmatching,288,90,,,,
 4b5240,src/Game/Event/Events.cpp,?AffectsPed@CEventSoundQuiet@@UBE_NPAVCPed@@@Z,matching,288,90,,,,
+4b5360,src/Game/Event/Events.cpp,?AffectsPed@CEventSoundLoud@@UBE_NPAVCPed@@@Z,matching,96,90,,,,
 4b53c0,src/Game/Event/Events.cpp,?AffectsPed@CEventSeenPanickedPed@@UBE_NPAVCPed@@@Z,matching,176,90,,,,
 4b5470,src/Game/Event/Events.cpp,?AffectsPed@CEventDanger@@UBE_NPAVCPed@@@Z,nonmatching,112,90,,,,
 4b54e0,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventDanger@@UBE_NPAVCPedGroup@@@Z,matching,144,90,,,,

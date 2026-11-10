@@ -23,6 +23,7 @@ name,label
 ??1CPedStepAttractor@@UAE@XZ,_ZN17CPedStepAttractorD2Ev
 ??1CPedStopAttractor@@UAE@XZ,_ZN17CPedStopAttractorD2Ev
 ??1CPedTriggerScriptAttractor@@UAE@XZ,_ZN26CPedTriggerScriptAttractorD2Ev
+??1exception@@UAE@XZ,sub_822e2f
 ??1length_error@std@@UAE@XZ,sub_4f4130
 ??2@YAPAXI@Z,_Znwj
 ??3@YAXPAX@Z,_ZdlPv
@@ -39,6 +40,7 @@ name,label
 ??_7CPedStopAttractor@@6B@,_ZTV17CPedStopAttractor
 ??_7CPedTriggerScriptAttractor@@6B@,_ZTV26CPedTriggerScriptAttractor
 ??_7length_error@std@@6B@,_vmt_length_error
+??_7logic_error@std@@6B@,unk_887d5c
 ??_7type_info@@6B@,unk_887ec4
 ??_C@_0BD@OLBABOEK@vector?$DMT?$DO?5too?5long?$AA@,aVectorTTooLong
 ??_ECPedAtmAttractor@@UAEPAXI@Z,_ZN16CPedAtmAttractorD0Ev
@@ -53,6 +55,7 @@ name,label
 ??_ECPedStopAttractor@@UAEPAXI@Z,_ZN17CPedStopAttractorD0Ev
 ??_ECPedTriggerScriptAttractor@@UAEPAXI@Z,_ZN26CPedTriggerScriptAttractorD0Ev
 ??_Elength_error@std@@UAEPAXI@Z,sub_4f4110
+??_Elogic_error@std@@UAEPAXI@Z,sub_4f3d60
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?BroadcastDeparture@CPedAttractor@@MAE_NPAVCPed@@@Z,_ZN13CPedAttractor18BroadcastDepartureEP4CPed
 ?BroadcastDeparture@CPedShelterAttractor@@EAE_NPAVCPed@@@Z,_ZN20CPedShelterAttractor18BroadcastDepartureEP4CPed
@@ -82,6 +85,7 @@ name,label
 ?IsPedRegisteredWithEffect@CPedAttractorManager@@QBE_NPAVCPed@@PBVC2dEffect@@PBVCEntity@@@Z,sub_5ebd70
 ?New@?$CPool@VCPedAttractor@@$$BY0ME@D@@QAEPAVCPedAttractor@@XZ,_CPool_CPedAttractor__allocate
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z,sub_4f3bd0
 ?_Insert_n@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@IAEXV?$_Ptrit@PAVCPed@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@IABQAVCPed@@@Z,sub_5ecf10
 ?_Insert_n@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@IAEXV?$_Ptrit@PAVCPedAttractor@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@IABQAVCPedAttractor@@@Z,sub_5eda50
 ?_Insert_n@?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@IAEXV?$_Ptrit@PBVCTask@@HPAPBV1@AAPBV1@PAPBV1@AAPBV1@@2@IABQBVCTask@@@Z,sub_5ed4b0
@@ -93,6 +97,7 @@ name,label
 ?_Uninit_fill_n@std@@YAXPAVCPedTaskPair@@IABV2@AAV?$allocator@VCPedTaskPair@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z,sub_5eb2e0
 ?_Uninit_fill_n@std@@YAXPAVCVector@@IABV2@AAV?$allocator@VCVector@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z,sub_5eb340
 ?_Xlen@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@IBEXXZ,sub_5eccb0
+?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z,sub_4f3e80
 ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z,sub_4f3f60
 ?erase@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAE?AV?$_Ptrit@PAVCPed@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@V32@@Z,sub_5ec220
 ?ms_displacements@CPedShelterAttractor@@0V?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@A,_ZN20CPedShelterAttractor16ms_displacementsE
@@ -175,6 +180,8 @@ __CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12,__CT??_R0?AVexception@@@8_8
 __CT??_R0?AVlength_error@std@@@8??0length_error@std@@QAE@ABV01@@Z40,__CT??_R0?AVlength_error@std@@@8_4F42A0
 __CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z40,__CT??_R0?AVlogic_error@std@@@8_4F4230
 __local_src_Game_Peds_PedAttractor_?p@?1??GetPedAttractorManager@@YAPAVCPedAttractorManager@@XZ@4PAV2@A,unk_c09840
+__local_src_Game_Peds_PedAttractor__$Ed[?ms_displacements@CPedShelterAttractor@@0V?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@A],sub_8567c0
+__local_src_Game_Peds_PedAttractor__$Ed[?ms_tasks@CPedAttractor@@1V?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@A],sub_856780
 __local_src_Game_Peds_PedAttractor__GAME_ACCELERATION_CONST,unk_c09850
 __local_src_Game_Peds_PedAttractor__GAME_VELOCITY_CONST,unk_c09858
 __local_src_Game_Peds_PedAttractor__G_fGravity,unk_c09854
@@ -184,8 +191,6 @@ __local_src_Game_Peds_PedAttractor__HEADER_CONST_3_6,unk_86c3e0
 __local_src_Game_Peds_PedAttractor__HEADER_CONST_50,unk_86c3e4
 __local_src_Game_Peds_PedAttractor__MAX_HORIZ_MOUSE_ACCEL,unk_86c3dc
 __local_src_Game_Peds_PedAttractor__MIN_HORIZONTAL_ACCEL,unk_c09844
-__local_src_Game_Peds_PedAttractor__$Ed[?ms_displacements@CPedShelterAttractor@@0V?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@A],sub_8567c0
-__local_src_Game_Peds_PedAttractor__$Ed[?ms_tasks@CPedAttractor@@1V?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@A],sub_856780
 __real@38000100,unk_858c7c
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630

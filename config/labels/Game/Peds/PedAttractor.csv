@@ -69,6 +69,7 @@ _ZNK20CPedShelterAttractor21ComputeAttractHeadingEiRf,__placed_f5e9690,0
 _ZNK20CPedShelterAttractor7GetTypeEv,__placed_f5ee820,0
 _ZNK21CPedScriptedAttractor7GetTypeEv,__placed_f5eea90,0
 _ZNK26CPedTriggerScriptAttractor7GetTypeEv,__placed_f5ee8f0,0
+_eh_handler_4f4230,__placed_x4f4230,8
 _eh_handler_5ea390,__placed_x5ea390,8
 _eh_handler_5ec410,__placed_x5ec410,33
 _eh_handler_5ecab0,__placed_x5ecab0,8
@@ -88,6 +89,7 @@ _eh_handler_5eef80,__placed_x5eef80,44
 _eh_handler_5ef160,__placed_x5ef160,44
 _eh_handler_5ef570,__placed_x5ef570,11
 _eh_handler_5ef980,__placed_x5ef980,110
+_eh_unwind_4f4230_0,__placed_x4f4230,0
 _eh_unwind_5ea390_0,__placed_x5ea390,0
 _eh_unwind_5ec410_0,__placed_x5ec410,0
 _eh_unwind_5ec410_1,__placed_x5ec410,11
@@ -354,6 +356,20 @@ dummy_5EB2A0,__placed_f5eb2a0,0
 dummy_5EB930,__placed_f5eb930,0
 dummy_5EC070,__placed_f5ec070,0
 jpt_5EF9DF,__placed_f5ef980,660
+loc_4f3bb5,__placed_f4f3ba0,21
+loc_4f3d5a,__placed_f4f3d50,10
+loc_4f3f75,__placed_f4f3f60,21
+loc_4f3f77,__placed_f4f3f60,23
+loc_4f3f89,__placed_f4f3f60,41
+loc_4f3f8b,__placed_f4f3f60,43
+loc_4f3f9c,__placed_f4f3f60,60
+loc_4f3fb2,__placed_f4f3f60,82
+loc_4f3fd0,__placed_f4f3f60,112
+loc_4f3fd2,__placed_f4f3f60,114
+loc_4f3ff3,__placed_f4f3f60,147
+loc_4f3ff7,__placed_f4f3f60,151
+loc_4f4128,__placed_f4f4110,24
+loc_4f414b,__placed_f4f4130,27
 loc_5e97da,__placed_f5e97d0,10
 loc_5e9808,__placed_f5e9800,8
 loc_5e9858,__placed_f5e9850,8
@@ -1065,6 +1081,12 @@ nullsub_384,__placed_f5ec030,0
 nullsub_385,__placed_f5ec0a0,0
 nullsub_386,__placed_f5ec170,0
 nullsub_387,__placed_f5ec1e0,0
+sub_4f3ba0,__placed_f4f3ba0,0
+sub_4f3f60,__placed_f4f3f60,0
+sub_4f4110,__placed_f4f4110,0
+sub_4f4130,__placed_f4f4130,0
+sub_4f4230,__placed_f4f4230,0
+sub_4f42a0,__placed_f4f42a0,0
 sub_5e9800,__placed_f5e9800,0
 sub_5e9850,__placed_f5e9850,0
 sub_5ea220,__placed_f5ea220,0
@@ -1149,3 +1171,4 @@ sub_850f50,__placed_f850f50,0
 sub_850f60,__placed_f850f60,0
 sub_856780,__placed_f856780,0
 sub_8567c0,__placed_f8567c0,0
+unknown_libname_1,__placed_f4f3d50,0
