@@ -4,6 +4,7 @@ name,label
 ??0CTaskComplexCarDriveWander@@QAE@PAVCVehicle@@HM@Z,_ZN26CTaskComplexCarDriveWanderC2EP8CVehicleif
 ??0CTaskComplexLeaveAnyCar@@QAE@H_N0@Z,CTask_858EB0__constructor
 ??8CNodeAddress@@QBE_NABV0@@Z,sub_420920
+??MCNodeAddress@@QBE_NABV0@@Z,sub_420980
 ??_7CEventAcquaintancePedHate@@6B@,_ZTV25CEventAcquaintancePedHate
 ??_C@_03CCIEDIJN@van?$AA@,unk_858ee0
 ??_ECEventAcquaintancePedHate@@UAEPAXI@Z,??_GCEventAcquaintancePedHate@@UAEPAXI@Z
@@ -15,6 +16,7 @@ name,label
 ?AddPoliceCarOccupants@CCarAI@@SAXPAVCVehicle@@_N@Z,_ZN6CCarAI21AddPoliceCarOccupantsEP8CVehicleb
 ?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
 ?CalcCurvePoint@CCurves@@SAXABVCVector@@000MHAAV2@1@Z,sub_43c900
+?CalcSpeedScaleFactor@CCurves@@SAMABVCVector@@0MMMM@Z,sub_43c710
 ?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?CarDensityMultiplier@CCarCtrl@@2MA,_ZN8CCarCtrl20CarDensityMultiplierE
 ?CarHasReasonToStop@CCarAI@@SAXPAVCVehicle@@@Z,dummy_41C050
@@ -23,6 +25,7 @@ name,label
 ?CloneEditable@CEventAcquaintancePedHate@@UBEPAVCEvent@@XZ,ZNK25CEventAcquaintancePedHate13CloneEditableEv
 ?ComputeNoOfFreeAccidents@CAccidentManager@@QBEHXZ,sub_56cee0
 ?CountDownToCarsAtStart@CCarCtrl@@2EA,_ZN8CCarCtrl22CountDownToCarsAtStartE
+?DealWithBend_Racing@CCarCtrl@@SA_NPAVCVehicle@@VCLinkAddress@@111CCCCMPAM222PAVCVector@@@Z,sub_428040
 ?DistAlongLine2D@CCollision@@SAMMMMMMM@Z,sub_412a80
 ?DistToMathematicalLine@CCollision@@SAMPBVCVector@@00@Z,sub_412970
 ?DoPathSearch@CPathFind@@QAEXEVCVector@@VCNodeAddress@@0PAV3@PAFHPAMM2M_N155@Z,_ZN9CPathFind12DoPathSearchEh7CVector12CNodeAddressS0_PS1_PsiPffS2_fbS1_bb
@@ -42,6 +45,8 @@ name,label
 ?FindPlayerSpeed@@YAABVCVector@@H@Z,_Z15FindPlayerSpeedi
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
+?FindPoliceBikeMissionForWantedLevel@CCarAI@@SACXZ,dummy_41CA40
+?FindPoliceBoatMissionForWantedLevel@CCarAI@@SACXZ,sub_41ca50
 ?FindXCoorsForRegion@CPathFind@@QAEMH@Z,dummy_44D8F0
 ?FindXRegionForCoors@CPathFind@@QAEHM@Z,dummy_44D890
 ?FindYCoorsForRegion@CPathFind@@QAEMH@Z,dummy_44D910
@@ -71,6 +76,7 @@ name,label
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GiveObjectToPedToHold@CPed@@QAEPAVCEntity@@HE@Z,_ZN4CPed21GiveObjectToPedToHoldEih
 ?HasCollisionLoaded@CColStore@@SA_NABVCVector@@H@Z,_ZN9CColStore18HasCollisionLoadedERK7CVectori
+?IncreaseNumTimesUsed@CVehicleModelInfo@@QAEXXZ,dummy_421120
 ?IncrementAngerAtPlayer@CPedIntelligence@@QAEXH@Z,sub_421050
 ?IsAnyoneParking@CCarCtrl@@SA_NXZ,sub_42c250
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
@@ -121,8 +127,10 @@ name,label
 ?SetUpDriver@CVehicle@@QAEPAVCPed@@H_N0@Z,_ZN8CVehicle11SetUpDriverEibb
 ?SetupPassenger@CVehicle@@QAEPAVCPed@@HH_N0@Z,_ZN8CVehicle14SetupPassengerEiibb
 ?SlowCarDownForOtherCar@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAMM@Z,sub_42d0e0
+?SteerAICarBlockingPlayerForwardAndBack@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,sub_422b20
 ?SteerAICarWithPhysicsFollowPath@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,_ZN8CCarCtrl31SteerAICarWithPhysicsFollowPathEP8CVehiclePfS2_S2_Pb
 ?SteerAICarWithPhysicsFollowPath_Racing@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,sub_435830
+?SteerAIHeliToKeepEntityInView@CCarCtrl@@SAXPAVCAutomobile@@@Z,sub_42aeb0
 ?StreamFireEngineAndFireman@CStreaming@@SA_N_N@Z,_ZN10CStreaming26StreamFireEngineAndFiremanEb
 ?StuckCars@CTheScripts@@2VCStuckCarCheck@@A,_ZN11CTheScripts9StuckCarsE
 ?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,_ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent
@@ -208,9 +216,12 @@ __real@39d1b717,unk_858fc0
 __real@3a83126f,unk_858cdc
 __real@3b03126f,unk_858f44
 __real@3bc0c0c1,unk_858f94
+__real@3bcccccd,unk_859050
 __real@3c23d70a,unk_858c58
 __real@3c3da12f,unk_858eec
 __real@3ca3d70a,unk_858b38
+__real@3ccccccd,unk_859038
+__real@3cf5c28f,unk_858b10
 __real@3d088889,unk_858f10
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
@@ -226,10 +237,12 @@ __real@3e800000,unk_858c84
 __real@3e860a92,unk_858f1c
 __real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
+__real@3eaaaaab,unk_859040
 __real@3eb33333,unk_858f9c
 __real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
 __real@3f060a92,unk_858f20
+__real@3f19999a,unk_858cc8
 __real@3f266666,unk_858f50
 __real@3f333333,unk_858cb0
 __real@3f3d70a4,unk_858f90
@@ -241,6 +254,7 @@ __real@3f733333,unk_858ef0
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
 __real@3f99999a,unk_858f08
+__real@3fba9fbf,unk_859010
 __real@3fc00000,unk_858ce8
 __real@3fc90fdb,unk_858fe4
 __real@3fcccccd,unk_858fa8
@@ -252,6 +266,7 @@ __real@40200000,unk_858fa0
 __real@4034000000000000,unk_858f00
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
+__real@40600000,unk_859028
 __real@40800000,unk_858b90
 __real@40a00000,unk_858c80
 __real@40accccd,unk_858c50
@@ -276,12 +291,14 @@ __real@41f00000,unk_858ca4
 __real@42200000,unk_858a10
 __real@42290000,unk_858f88
 __real@42300000,unk_858ff8
+__real@42340000,unk_858cb4
 __real@42480000,unk_858b40
 __real@425a0000,unk_858ff4
 __real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
 __real@42a00000,unk_858a14
 __real@42c80000,unk_858628
+__real@42f00000,unk_858bb0
 __real@43160000,fTrainPlaneLODDistance
 __real@43200000,unk_858970
 __real@432a0000,unk_858f98
@@ -292,10 +309,15 @@ __real@43f00000,unk_85902c
 __real@44098000,unk_858ff0
 __real@44160000,unk_858edc
 __real@446d8000,unk_858f4c
+__real@447a0000,unk_858c4c
 __real@47afc800,unk_85900c
 __real@47c35000,unk_858ef8
 __real@4e6e6b28,unk_858fec
+__real@4f800000,unk_858c54
+__real@bca3d70a,unk_85904c
 __real@bd4ccccd,unk_85901c
+__real@bd888889,unk_85903c
+__real@bdaaaaab,unk_859034
 __real@bdcccccd,unk_858ef4
 __real@be4ccccd,unk_858fdc
 __real@be860a92,unk_858f18
@@ -310,6 +332,7 @@ __real@bf800000,fMinusOne
 __real@bf8eb851eb851eb8,unk_858f28
 __real@bf947ae147ae147b,unk_858f38
 __real@c0000000,unk_858b18
+__real@c0400000,unk_859024
 __real@c0490fdb,_minusPi
 __real@c0a00000,unk_858fc8
 __real@c1400000,unk_858fd4

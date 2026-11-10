@@ -1,4 +1,8 @@
 label,base,offset
+CEventAcquaintancePedDislike__ctor,__placed_f5ff190,0
+CEventAcquaintancePedDislike__dtor,__placed_f5ff1b0,0
+CEventAcquaintancePedRespect__ctor,__placed_f5ff010,0
+CEventAcquaintancePedRespect__dtor,__placed_f5ff030,0
 CTaskComplexFollowPatrolRoute__m18,__placed_f66ba90,0
 CTaskComplexFollowPatrolRoute__m20,__placed_f670d80,0
 CTaskComplexFollowPatrolRoute__m24,__placed_f670e20,0
@@ -92,6 +96,8 @@ _CTask_86FD50__destructor,__placed_f667d50,0
 _CTask_86FE2C__destructor,__placed_f66dfa0,0
 _CTask_8700A8__destructor,__placed_f66eb70,0
 _ZN12CPatrolRoute4FromERKS_,__placed_f66d4b0,0
+_ZN12CPatrolRouteC2Ev,__placed_f66d440,0
+_ZN12CPatrolRouteD0Ev,__placed_f66ba70,0
 _ZN12CPatrolRouteD2Ev,__placed_f6677a0,0
 _ZN15CTaskSimpleGoToC2EiRK7CVectorf,__placed_f6679c0,0
 _ZN18CTaskComplexWander13CreateSubTaskEPK4CPedi,__placed_f671cb0,0
@@ -184,6 +190,10 @@ _ZNK27CTaskComplexGoToPointAiming11GetTaskTypeEv,__placed_f668860,0
 _ZNK27CTaskComplexGoToPointAiming5CloneEv,__placed_f66cd80,0
 _ZNK27CTaskComplexGotoDoorAndOpen11GetTaskTypeEv,__placed_f66bb90,0
 _ZNK27CTaskComplexGotoDoorAndOpen5CloneEv,__placed_f66bca0,0
+_ZNK28CEventAcquaintancePedDislike12GetEventTypeEv,__placed_f5ff1c0,0
+_ZNK28CEventAcquaintancePedDislike16GetEventPriorityEv,__placed_f5ff8d0,0
+_ZNK28CEventAcquaintancePedRespect12GetEventTypeEv,__placed_f5ff040,0
+_ZNK28CEventAcquaintancePedRespect16GetEventPriorityEv,__placed_f5ff8b0,0
 _ZNK28CTaskComplexFollowPointRoute11GetTaskTypeEv,__placed_f66e0b0,0
 _ZNK28CTaskComplexFollowPointRoute5CloneEv,__placed_f673be0,0
 _ZNK29CTaskComplexFollowPatrolRoute11GetTaskTypeEv,__placed_f670a60,0
@@ -842,6 +852,7 @@ loc_66ba02,__placed_f66b9d0,50
 loc_66ba19,__placed_f66b9d0,73
 loc_66ba29,__placed_f66b9d0,89
 loc_66ba2c,__placed_f66b9d0,92
+loc_66ba88,__placed_f66ba70,24
 loc_66baa2,__placed_f66ba90,18
 loc_66bab2,__placed_f66ba90,34
 loc_66bab5,__placed_f66ba90,37
@@ -1673,7 +1684,7 @@ sub_8527c0,__placed_f8527c0,0
 sub_8527e0,__placed_f8527e0,0
 sub_852800,__placed_f852800,0
 sub_852820,__placed_f852820,0
+sub_852840,__placed_f852840,0
 sub_852860,__placed_f852860,0
 sub_852870,__placed_f852870,0
 unknown_libname_196,__placed_f856950,0
-sub_852840,__placed_f852840,0

@@ -1,4 +1,5 @@
 label,base,offset
+??1CEntitySeekPosCalculator@@QAE@XZ,__placed_f46a610,0
 ??1CTaskComplexMoveSeekEntity@@UAE@XZ,__placed_f46ad70,0
 ??_GCTaskComplexMoveSeekEntity@@UAEPAXI@Z,__placed_f46ad50,0
 ?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z,__placed_f46ef50,0
@@ -7,6 +8,7 @@ label,base,offset
 ?createNextSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z,__placed_f46eff0,0
 ?getId@CTaskComplexMoveSeekEntity@@UAEI@Z,__placed_f46ace0,0
 ?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z,__placed_f46acf0,0
+?makeAbortable@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@IPAVCEvent@@@Z,__placed_f46a500,0
 @@opcode_0708,__placed_f46d050,62
 @@opcode_0709,__placed_f46d050,131
 @@opcode_070A,__placed_f46d050,278
@@ -186,6 +188,7 @@ _ZN17CScriptsForBrainsC2Ev,__placed_f46b260,0
 _ZN24CTaskSimpleCarDriveTimed10ProcessPedEP4CPed,__placed_f46f610,0
 _ZN24CTaskSimpleCarDriveTimedD0Ev,__placed_f46f670,0
 _ZN24CTaskSimpleCarDriveTimedD2Ev,__placed_f46f690,0
+_ZN7CObject15IsObjectDamagedEv,__placed_f46a2f0,0
 _ZNK12CTaskComplex10GetSubTaskEv,__placed_f421190,0
 _ZNK12CTaskComplex12IsSimpleTaskEv,__placed_f4211a0,0
 _ZNK24CTaskSimpleCarDriveTimed11GetTaskTypeEv,__placed_f46f600,0
@@ -250,6 +253,7 @@ _sub_46ADE0,__placed_f46ade0,0
 _sub_46AE40,__placed_f46ae40,0
 dummy_46AE00,__placed_f46ae00,0
 dummy_46AE30,__placed_f46ae30,0
+loc_46a2ff,__placed_f46a2f0,15
 loc_46a7f0,__placed_f46a7e0,16
 loc_46a7fa,__placed_f46a7e0,26
 loc_46a820,__placed_f46a810,16

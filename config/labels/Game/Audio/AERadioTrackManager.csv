@@ -34,6 +34,7 @@ _ZN20CAERadioTrackManager5ResetEv,__placed_f4e7f80,0
 _ZN20CAERadioTrackManager7ServiceEi,__placed_f4eb9a0,0
 _ZN20CAERadioTrackManager9IsRadioOnEv,__placed_f4e8350,0
 _ZN20CAERadioTrackManager9StopRadioEP21tVehicleAudioSettingsh,__placed_f4e9820,0
+_ZN5CRGBAD2Ev,__placed_f43ce70,0
 loc_4e7fd0,__placed_f4e7f80,80
 loc_4e8025,__placed_f4e7f80,165
 loc_4e80a5,__placed_f4e7f80,293

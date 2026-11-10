@@ -1,6 +1,14 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 460ce0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexWanderCop@@UBEPAVCTask@@XZ,matching,112,90,837b60,32,cc,837b60
 460d60,src/Game/Task/TaskGoTo.cpp,??_GCTaskComplexWanderCop@@UAEPAXI@Z,matching,32,90,,,,
+5ff010,src/Game/Task/TaskGoTo.cpp,??0CEventAcquaintancePedRespect@@QAE@PAVCPed@@@Z,matching,32,90,,,,
+5ff030,src/Game/Task/TaskGoTo.cpp,??1CEventAcquaintancePedRespect@@UAE@XZ,matching,16,90,,,,
+5ff040,src/Game/Task/TaskGoTo.cpp,?GetEventType@CEventAcquaintancePedRespect@@UBEHXZ,matching,16,90,,,,
+5ff190,src/Game/Task/TaskGoTo.cpp,??0CEventAcquaintancePedDislike@@QAE@PAVCPed@@@Z,matching,32,90,,,,
+5ff1b0,src/Game/Task/TaskGoTo.cpp,??1CEventAcquaintancePedDislike@@UAE@XZ,matching,16,90,,,,
+5ff1c0,src/Game/Task/TaskGoTo.cpp,?GetEventType@CEventAcquaintancePedDislike@@UBEHXZ,matching,16,90,,,,
+5ff8b0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedRespect@@UBEHXZ,matching,16,90,,,,
+5ff8d0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedDislike@@UBEHXZ,matching,16,90,,,,
 6677a0,src/Game/Task/TaskGoTo.cpp,??1CPatrolRoute@@QAE@XZ,matching,32,90,,,,
 6677c0,src/Game/Task/TaskGoTo.cpp,??8CPatrolRoute@@QBE_NABV0@@Z,matching,176,90,,,,
 667870,src/Game/Task/TaskGoTo.cpp,??9CPatrolRoute@@QBE_NABV0@@Z,matching,32,90,,,,
@@ -125,6 +133,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 66b960,src/Game/Task/TaskGoTo.cpp,??1CTaskComplexTurnToFaceEntityOrCoord@@UAE@XZ,matching,96,90,845170,32,cc,845170
 66b9c0,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexTurnToFaceEntityOrCoord@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 66b9d0,src/Game/Task/TaskGoTo.cpp,?ComputeTargetHeading@CTaskComplexTurnToFaceEntityOrCoord@@ABEMPAVCPed@@@Z,matching,160,90,,,,
+66ba70,src/Game/Task/TaskGoTo.cpp,??_GCPatrolRoute@@QAEPAXI@Z,matching,32,90,,,,
 66ba90,src/Game/Task/TaskGoTo.cpp,?MakeAbortable@CTaskComplexFollowPatrolRoute@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,112,90,,,,
 66bb00,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
 66bb20,src/Game/Task/TaskGoTo.cpp,??0CTaskComplexGotoDoorAndOpen@@QAE@PAVCObject@@@Z,matching,112,90,845190,32,cc,845190
@@ -171,6 +180,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 66d250,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexTurnToFaceEntityOrCoord@@UBEPAVCTask@@XZ,matching,176,90,845480,32,90,845480
 66d300,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskSimpleSlideToCoord@@UBEPAVCTask@@XZ,matching,208,90,8454a0,32,90,8454a0
 66d3d0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexInvestigateDisturbance@@UBEPAVCTask@@XZ,matching,112,90,8454c0,32,cc,8454c0
+66d440,src/Game/Task/TaskGoTo.cpp,??0CPatrolRoute@@QAE@XZ,matching,112,90,,,,
 66d4b0,src/Game/Task/TaskGoTo.cpp,?From@CPatrolRoute@@QAEXABV1@@Z,matching,160,90,,,,
 66d550,src/Game/Task/TaskGoTo.cpp,?Reverse@CPatrolRoute@@QAEXXZ,matching,352,90,,,,
 66d6b0,src/Game/Task/TaskGoTo.cpp,??0CNodeRoute@@QAE@XZ,matching,32,90,,,,
@@ -303,7 +313,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8527e0,src/Game/Task/TaskGoTo.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 852800,src/Game/Task/TaskGoTo.cpp,_$E[_G_fGravity],matching,32,90,,,,
 852820,src/Game/Task/TaskGoTo.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+852840,src/Game/Task/TaskGoTo.cpp,_$E[_g_PedIkDiffDot],matching,16,90,,,,
 852860,src/Game/Task/TaskGoTo.cpp,_$E[?unk_c18db4@@3MA],matching,16,90,,,,
 852870,src/Game/Task/TaskGoTo.cpp,_$E[?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A],matching,32,90,,,,
 856950,src/Game/Task/TaskGoTo.cpp,_$Ed[?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A],matching,16,90,,,,
-852840,src/Game/Task/TaskGoTo.cpp,_$E[_g_PedIkDiffDot],matching,16,90,,,,

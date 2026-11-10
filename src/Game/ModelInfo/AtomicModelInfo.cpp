@@ -8,6 +8,11 @@
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/2DEffect.h"
 #include <string.h>
+#ifdef NONMATCHING
+// for SetupVehicleUpgradeFlags, a draft
+#include "VehicleModelInfo.h"
+#include "../Renderer/HierarchyIds.h"
+#endif
 
 bool CDamageAtomicModelInfo::m_bCreateDamagedVersion;
 
@@ -95,6 +100,62 @@ RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
 
     return (RwObject *)pAtomic;
 }
+
+#ifdef NONMATCHING
+// The original tests the first prefix of each table for NULL before its loop, keeps `this` only on the stack and reloads
+// pName for each call, and the two found blocks share their `or word ptr [eax + 12h], cx` and epilogue; here the first
+// test is folded, `this` and pName stay in edi and ebp, and m_flags' store comes before the tables, not after (129 lines
+// of the diff). Tried: const and non-const tables, the upgrade test after the tables, and one found block reached by goto.
+// The crack rewrote the first 6 bytes (the store of `this`), so once the rest matches it's --equivalent.
+struct UpgradePrefix
+{
+    const char *pPrefix;
+    int32 id;
+};
+
+// the prefix tables are locals here, built on the stack after the upgrade test, where Android's are static
+void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
+{
+    if (GetIsUpgrade())
+        return;
+
+    UpgradePrefix pUpgradePrefixes[14] = {
+        {"bnt_", VEH_UPGRADE_BONNET},        {"bntl_", VEH_UPGRADE_BONNET_LEFT},
+        {"bntr_", VEH_UPGRADE_BONNET_RIGHT}, {"spl_", VEH_UPGRADE_SPOILER},
+        {"wg_l_", VEH_UPGRADE_WING_LEFT},    {"wg_r_", VEH_UPGRADE_WING_RIGHT},
+        {"fbb_", VEH_UPGRADE_FRONTBULLBAR},  {"bbb_", VEH_UPGRADE_BACKBULLBAR},
+        {"lgt_", VEH_UPGRADE_FRONTLIGHTS},   {"rf_", VEH_UPGRADE_ROOF},
+        {"nto_", VEH_UPGRADE_NITRO},         {"hydralics", VEH_UPGRADE_HYDRAULICS},
+        {"stereo", VEH_UPGRADE_STEREO},      {NULL, 0},
+    };
+    UpgradePrefix pReplacementPrefixes[9] = {
+        {"chss_", CAR_CHASSIS},   {"wheel_", CAR_WHEEL_RF}, {"exh_", CAR_EXHAUST},
+        {"fbmp_", CAR_BUMPFRONT}, {"rbmp_", CAR_BUMPREAR},  {"misc_a_", CAR_MISC_A},
+        {"misc_b_", CAR_MISC_B},  {"misc_c_", CAR_MISC_C},  {NULL, 0},
+    };
+
+    m_flags &= 0xff;
+
+    int32 i;
+    for (i = 0; pUpgradePrefixes[i].pPrefix != NULL; i++)
+    {
+        if (!strncmp(pUpgradePrefixes[i].pPrefix, pName, strlen(pUpgradePrefixes[i].pPrefix)))
+        {
+            m_flags |= MI_IS_UPGRADE | (pUpgradePrefixes[i].id << MI_UPGRADE_ID_SHIFT);
+            return;
+        }
+    }
+
+    for (i = 0; pReplacementPrefixes[i].pPrefix != NULL; i++)
+    {
+        if (!strncmp(pReplacementPrefixes[i].pPrefix, pName, strlen(pReplacementPrefixes[i].pPrefix)))
+        {
+            m_flags |= MI_IS_UPGRADE | MI_REPLACEMENT_UPGRADE | (pReplacementPrefixes[i].id << MI_UPGRADE_ID_SHIFT);
+            return;
+        }
+    }
+}
+#endif
 
 RwObject *CAtomicModelInfo::CreateInstance()
 {

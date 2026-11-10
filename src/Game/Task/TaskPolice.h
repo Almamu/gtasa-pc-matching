@@ -48,6 +48,7 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    CPed *GetTargetPed() { return m_pTargetPed; }
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
 };

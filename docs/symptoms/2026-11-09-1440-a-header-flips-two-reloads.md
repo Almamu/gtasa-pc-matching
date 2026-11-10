@@ -21,3 +21,14 @@ virtuals from them didn't help. One more declaration anywhere did: a dummy class
 `CPedIntelligence::GetTaskPhysResponse` that `ComputeDamageResponse` needed next, which is what the branch keeps. So it's
 the count of declarations, not what they are: when it flips, finish the declarations the rest of the work needs and test
 again before reaching for the function's locals.
+
+`CStats::ConstructStatLine` (55a780) flips the same way: the nine gang-kill counts it sums load in another order (`lea eax,
+[edx + ecx]` against `[ecx + edx]`), whatever order the source writes them in. It, `LoadHandlingData` and
+`ComputePotentialPedCollideResponse` want different counts, and an inline body counts differently from a declaration:
+with #61's additions to `Camera.h` (five script helpers), `PedModelInfo.h` (`GetFlag`), `Physical.h` (`GetTurnMass`) and
+three other headers, extra `CCamera` declarations fixed one at three or four more and broke another, and each merge of
+`main` moved the answer. What suited all three was declaring the helpers in the headers, defining them `inline` in the
+one file that emits their copies (script12.cpp), and leaving `GetTurnMass` out. So when these flip, try moving the
+bodies you added out of the header, or taking one out, before adding declarations.
+
+`conversations.h` flips `LoadHandlingData` too. It's in `Init_overlay.cpp`'s includes and Init_overlay.cpp doesn't use it. With #33's `CPedToPlayerConversations::Update`, `conversations.h` had matched with two new anonymous enums in its classes (`CConversationForPed`'s statuses and `CPedToPlayerConversations`'s `P2PSTATE_` values). Merging main's next 7 commits then flipped the `$` and `!` blocks again (`mov edi, [esp + 0x2c]` / `mov esi, [esp + 0x38]` at 5bda21). Naming the enums didn't help. Moving the `P2PSTATE_` enum out of the header, to the top of `conversations.cpp` (the only file that uses it), put both blocks back. `int veh = 0;` with both enums kept also changed the bytes, though I didn't build it to see whether they came out right, and it would be a change to someone else's function. When this flips, `try-func.py` compares against the last build, not the original. A "matches" then means the bytes are unchanged, so the variant that fixes it is the one that reports DIFFERS. Then run `build.py` to confirm.

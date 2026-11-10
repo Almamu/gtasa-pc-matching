@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+411990,src/Game/Collision/Collision.cpp,?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,matching,32,90,,,,
 411e20,src/Game/Collision/Collision.cpp,?Update@CCollision@@SAXXZ,matching,16,90,,,,
 411e30,src/Game/Collision/Collision.cpp,?SortOutCollisionAfterLoad@CCollision@@SAXXZ,matching,64,90,,,,
 411e70,src/Game/Collision/Collision.cpp,?TestSphereSphere@CCollision@@SA_NABVCColSphere@@0@Z,matching,80,90,,,,

@@ -7,7 +7,7 @@ extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern CEventAttractor__ctor:near
 extern CEventAttractor__dtor:near
-extern CPed__SaveGroup:near
+extern _ZN10CPlayerPed24MakePlayerGroupDisappearEv:near
 extern CTaskComplexUseEffect__ctor:near
 extern CTheZones__FindZoneByLabelAndReturnIndex:near
 extern _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb:near
@@ -2027,7 +2027,7 @@ push -1
 call near ptr _Z13FindPlayerPedi
 add esp, 4
 mov ecx, eax
-call near ptr CPed__SaveGroup
+call near ptr _ZN10CPlayerPed24MakePlayerGroupDisappearEv
 xor al, al
 jmp near ptr loc_476122
 @@opcode_08F6:

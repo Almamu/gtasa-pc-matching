@@ -41,6 +41,8 @@
 #include "../Peds/PopCycle.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
@@ -57,6 +59,7 @@
 #include "../Vehicles/cargen.h"
 #include "../Vehicles/cranes.h"
 #include "../Vehicles/train.h"
+#include "../Vehicles/WaterLevel.h"
 #include "../Weapons/ProjectileInfo.h"
 
 float CCarCtrl::CarDensityMultiplier = 1.0f;
@@ -505,25 +508,27 @@ bool CCarCtrl::StopCarIfNodesAreInvalid(CVehicle *pVehicle)
     return false;
 }
 
-#ifdef NONMATCHING
-// Only the x87 scheduling differs: in the x term the original subtracts the first GetPosition()'s x from the copy on
-// top of the stack (`fld st(0); fsub [ebx]; fxch; fsub [edi]`), where this subtracts the second one first. Writing the
-// y term first, or the terms the other way round (position minus link), moved more
+// FAKEMATCH (#1328): Android computes the distance straight into Sqrt and returns from each branch. Written that way
+// only the x87 order of the x term differs (the original subtracts the first GetPosition()'s x from the copy on top of
+// the stack). That follows the function's count of valued locals (docs/symptoms/2026-11-09-1505-*): the DistSqr and
+// Perc locals are two more.
 float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress Link)
 {
     CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
-    float Distance = CMaths::Sqrt(
+    float DistSqr =
         (pLink->GetCoorsX() - pVehicle->GetPosition().x) * (pLink->GetCoorsX() - pVehicle->GetPosition().x) +
-        (pLink->GetCoorsY() - pVehicle->GetPosition().y) * (pLink->GetCoorsY() - pVehicle->GetPosition().y));
+        (pLink->GetCoorsY() - pVehicle->GetPosition().y) * (pLink->GetCoorsY() - pVehicle->GetPosition().y);
+    float Distance = CMaths::Sqrt(DistSqr);
+    float Perc;
 
     if (Distance < 5.0f)
-        return 0.5f;
+        Perc = 0.5f;
     else if (Distance < 15.0f)
-        return (Distance - 5.0f) * 0.5f / 10.0f + 0.5f;
+        Perc = (Distance - 5.0f) * 0.5f / 10.0f + 0.5f;
     else
-        return 1.0f;
+        Perc = 1.0f;
+    return Perc;
 }
-#endif
 
 // Where the line through Center1 along Dir1 crosses the one through Center2 along Dir2 (Center1 when they're parallel)
 void CCarCtrl::FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X,
@@ -2757,6 +2762,188 @@ void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget)
     }
 }
 
+#ifdef NONMATCHING
+// 137 bytes off, scheduling only: in the CColLine/CColSphere setup (42ed6e-42ee23) cl puts the integer copies (FrontPoint
+// and the temporaries' x, y and 0) before the x87 multiplies where the original puts them after; every instruction and
+// stack slot is the same. Tried: the temporaries in locals, `CVector * 1.5f`, moving Ratio, Sphere and FrontPoint, extra
+// locals. Unlike Android: FrontPoint takes only pCoors' x and y, HighPoint is a copy of the point with its z replaced, the
+// second vertical line test stores its low end in the point again, and the front's successful tests set FrontPoint.z last
+// (cl then merges them with the stored poly case as the original does). Android's ThisRoadObjectCouldMove stand-in
+// (#1184 there) has no trace here.
+void CCarCtrl::DragCarToPoint(CVehicle *pVehicle, CVector *pCoors)
+{
+    CVector FrontPoint, RearPoint;
+    CVector VecAlongLength, ResultCoors;
+    float Elevation, SinElevation, CosElevation;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    CVector HighPoint, Up;
+    float CarLength = (CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().y -
+                       CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMin().y) *
+                      0.95f;
+    float HeightSampleRangeUp = 3.0f;
+    float HeightSampleRangeDown = 3.0f;
+
+    if (pVehicle->AutoPilot.FramesFloating > 16)
+    {
+        HeightSampleRangeUp = 100.0f;
+        HeightSampleRangeDown = 100.0f;
+    }
+
+    CVector OldForward = pVehicle->GetMatrix().GetForward();
+
+    VecAlongLength = pVehicle->GetMatrix().GetForward();
+
+    RearPoint.x = pVehicle->GetPosition().x - CarLength * VecAlongLength.x * 0.5f;
+    RearPoint.y = pVehicle->GetPosition().y - CarLength * VecAlongLength.y * 0.5f;
+
+    FrontPoint.x = pCoors->x;
+    FrontPoint.y = pCoors->y;
+
+    CColLine Line;
+    Line.m_vecStart = CVector(RearPoint.x, RearPoint.y, 0.0f);
+    Line.m_vecEnd = Line.m_vecStart + 1.5f * CVector(VecAlongLength.x, VecAlongLength.y, 0.0f);
+    CColSphere Sphere;
+    Sphere.m_vecCentre = CVector(FrontPoint.x, FrontPoint.y, 0.0f);
+    Sphere.m_fRadius = CarLength;
+    float Ratio = 1.0f;
+    CColPoint Result;
+
+    if (CCollision::ProcessLineSphere(Line, Sphere, Result, Ratio))
+    {
+        RearPoint.x = Result.GetPosition().x;
+        RearPoint.y = Result.GetPosition().y;
+    }
+    else
+    {
+        float Length = CMaths::Sqrt((FrontPoint.x - RearPoint.x) * (FrontPoint.x - RearPoint.x) +
+                                    (FrontPoint.y - RearPoint.y) * (FrontPoint.y - RearPoint.y));
+
+        RearPoint.x = (RearPoint.x - FrontPoint.x) * (CarLength / Length) + FrontPoint.x;
+        RearPoint.y = (RearPoint.y - FrontPoint.y) * (CarLength / Length) + FrontPoint.y;
+    }
+
+    float TestHeight = CarLength * VecAlongLength.z * 0.5f + pVehicle->GetPosition().z;
+    FrontPoint.z = TestHeight - HeightSampleRangeDown;
+    HighPoint = FrontPoint;
+    HighPoint.z = TestHeight + HeightSampleRangeUp;
+    pVehicle->AutoPilot.FramesFloating++;
+
+    if (!CCollision::IsStoredPolyStillValidVerticalLine(HighPoint, FrontPoint.z, TestColPoint,
+                                                        &pVehicle->StoredCollPolys[0]))
+    {
+        HighPoint.z = TestHeight + 1.5f;
+        FrontPoint.z = TestHeight - 2.0f;
+        if (CWorld::ProcessVerticalLine(HighPoint, FrontPoint.z, TestColPoint, TestEntity, true, false, false, false,
+                                        false, false, &pVehicle->StoredCollPolys[0]))
+        {
+            pVehicle->pEntityWeAreOnForVisibilityCheck = TestEntity;
+            pVehicle->m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+            pVehicle->m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+            pVehicle->AutoPilot.FramesFloating = 0;
+            FrontPoint.z = TestColPoint.GetPosition().z;
+        }
+        else
+        {
+            HighPoint.z = TestHeight + HeightSampleRangeUp;
+            FrontPoint.z = TestHeight - HeightSampleRangeDown;
+            if (CWorld::ProcessVerticalLine(HighPoint, FrontPoint.z, TestColPoint, TestEntity, true, false, false,
+                                            false, false, false, &pVehicle->StoredCollPolys[0]))
+            {
+                pVehicle->pEntityWeAreOnForVisibilityCheck = TestEntity;
+                pVehicle->m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+                pVehicle->m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+                pVehicle->AutoPilot.FramesFloating = 0;
+                FrontPoint.z = TestColPoint.GetPosition().z;
+            }
+            else
+            {
+                FrontPoint.z = pVehicle->LastFrontHeight;
+            }
+        }
+    }
+    else
+    {
+        FrontPoint.z = TestColPoint.GetPosition().z;
+    }
+    pVehicle->LastFrontHeight = FrontPoint.z;
+
+    TestHeight = pVehicle->GetPosition().z - CarLength * VecAlongLength.z * 0.5f;
+    RearPoint.z = TestHeight - HeightSampleRangeDown;
+    HighPoint = RearPoint;
+    HighPoint.z = TestHeight + HeightSampleRangeUp;
+
+    if (!CCollision::IsStoredPolyStillValidVerticalLine(HighPoint, RearPoint.z, TestColPoint,
+                                                        &pVehicle->StoredCollPolys[1]))
+    {
+        RearPoint.z = TestHeight - 2.0f;
+        HighPoint.z = TestHeight + 1.5f;
+        if (CWorld::ProcessVerticalLine(HighPoint, RearPoint.z, TestColPoint, TestEntity, true, false, false, false,
+                                        false, false, &pVehicle->StoredCollPolys[1]))
+        {
+            RearPoint.z = TestColPoint.GetPosition().z;
+            pVehicle->pEntityWeAreOnForVisibilityCheck = TestEntity;
+            pVehicle->m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+            pVehicle->m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+            pVehicle->AutoPilot.FramesFloating = 0;
+        }
+        else
+        {
+            RearPoint.z = TestHeight - HeightSampleRangeDown;
+            HighPoint.z = TestHeight + HeightSampleRangeUp;
+            if (CWorld::ProcessVerticalLine(HighPoint, RearPoint.z, TestColPoint, TestEntity, true, false, false,
+                                            false, false, false, &pVehicle->StoredCollPolys[1]))
+            {
+                RearPoint.z = TestColPoint.GetPosition().z;
+                pVehicle->pEntityWeAreOnForVisibilityCheck = TestEntity;
+                pVehicle->m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+                pVehicle->m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+                pVehicle->AutoPilot.FramesFloating = 0;
+            }
+            else
+            {
+                RearPoint.z = pVehicle->LastRearHeight;
+            }
+        }
+    }
+    else
+    {
+        RearPoint.z = TestColPoint.GetPosition().z;
+    }
+    pVehicle->LastRearHeight = RearPoint.z;
+
+    Elevation = CMaths::ATan((FrontPoint.z - RearPoint.z) / CarLength);
+    CosElevation = CMaths::Cos(Elevation);
+    SinElevation = CMaths::Sin(Elevation);
+
+    pVehicle->GetMatrix().GetRight().x = (FrontPoint.y - RearPoint.y) / CarLength;
+    pVehicle->GetMatrix().GetRight().y = -(FrontPoint.x - RearPoint.x) / CarLength;
+    pVehicle->GetMatrix().GetRight().z = 0.0f;
+
+    pVehicle->GetMatrix().GetForward().x = -CosElevation * pVehicle->GetMatrix().GetRight().y;
+    pVehicle->GetMatrix().GetForward().y = CosElevation * pVehicle->GetMatrix().GetRight().x;
+    pVehicle->GetMatrix().GetForward().z = SinElevation;
+
+    Up = CrossProduct(pVehicle->GetMatrix().GetRight(), pVehicle->GetMatrix().GetForward());
+    pVehicle->GetMatrix().GetUp().x = Up.x;
+    pVehicle->GetMatrix().GetUp().y = Up.y;
+    pVehicle->GetMatrix().GetUp().z = Up.z;
+
+    ResultCoors = (RearPoint + FrontPoint) * 0.5f;
+    ResultCoors.z += pVehicle->GetHeightAboveRoad();
+
+    pVehicle->UpdateLightingFromStoredPolys();
+
+    pVehicle->SetPosition(ResultCoors);
+
+    CVector CrossP = CrossProduct(pVehicle->GetMatrix().GetForward(), OldForward);
+    float SteerAngle = CrossP.z * -10.0f;
+    SteerAngle = MIN(SteerAngle, 0.5f);
+    SteerAngle = MAX(SteerAngle, -0.5f);
+    pVehicle->SetSteerAngle(SteerAngle);
+}
+#endif
+
 void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
 {
     if (FindPlayerVehicle(-1, false))
@@ -2771,35 +2958,36 @@ void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
     GetAIPlaneToDoDogFight(pVeh);
 }
 
-#ifdef NONMATCHING
-// 4 bytes: the distance's first two position pointers are spilled to each other's stack slots ([esp + 0x14] and
-// [esp + 0x18] swapped); the rest is the same
+// FAKEMATCH (#1328): Android computes the distance straight into Sqrt and reaches AutoPilot through pVeh. Written
+// that way the distance's first two position pointers are spilled to each other's stack slots: that follows the
+// function's count of valued locals (docs/symptoms/2026-11-09-1505-*), and the DistSqr and AutoPilot locals are two more.
 void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
+    CAutoPilot &AutoPilot = pVeh->AutoPilot;
 
     float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors(-1).x - pVeh->GetPosition().x,
                                                   FindPlayerCoors(-1).y - pVeh->GetPosition().y);
-    float Distance =
-        CMaths::Sqrt((FindPlayerCoors(-1).x - pVeh->GetPosition().x) * (FindPlayerCoors(-1).x - pVeh->GetPosition().x) +
-                     (FindPlayerCoors(-1).y - pVeh->GetPosition().y) * (FindPlayerCoors(-1).y - pVeh->GetPosition().y));
+    float DistSqr = (FindPlayerCoors(-1).x - pVeh->GetPosition().x) * (FindPlayerCoors(-1).x - pVeh->GetPosition().x) +
+                    (FindPlayerCoors(-1).y - pVeh->GetPosition().y) * (FindPlayerCoors(-1).y - pVeh->GetPosition().y);
+    float Distance = CMaths::Sqrt(DistSqr);
     pHeli->m_LowestFlightHeight = FindPlayerCoors(-1).z;
-    pVeh->AutoPilot.TargetCoors = FindPlayerCoors(-1);
+    AutoPilot.TargetCoors = FindPlayerCoors(-1);
 
     // Strafing runs: fly at (and past) the player, turn away once within 15 m and come back once 18 m away
-    switch (pVeh->AutoPilot.Mission)
+    switch (AutoPilot.Mission)
     {
     case CAutoPilot::MISSION_HELI_ATTACK_PLAYER:
         if (Distance < 15.0f)
         {
-            pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY;
+            AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY;
         }
         Distance += 50.0f;
         break;
     case CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY:
         if (Distance > 18.0f)
         {
-            pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER;
+            AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER;
         }
         FlightDirection += PI;
         break;
@@ -2811,7 +2999,6 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 
     FireHeliRocketsAtTarget(pVeh, FindPlayerEntity(-1));
 }
-#endif
 
 #ifdef NONMATCHING
 // Register allocation: the original keeps the chosen CurrentNode in ebp before the loop (this, esi) and stores
@@ -4017,6 +4204,356 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // storing the first node's coordinates, here after the first two stores. The cracked exe has the same bytes there.
 // RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it.
 // It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
+#ifdef NONMATCHING
+// Unlike Android's: NodeSearchDist is set to 999999.9 first and to 50 for the default and desert regions,
+// ClosestNeighbour starts at -1, a neighbour back to FromNode is taken when Neighbours <= 1, and the FARAWAY missions
+// are tested in the asm's order. Same code and order as the original; still differs in registers and slots: the
+// original spills CurrNode's node offset and keeps the candidate in ebp, stores ClosestNeighbour's -1 as a word, aligns
+// the neighbour loop's head with a shorter lea, and on the LanesToChooseFrom < 0 path stores OldLane into NewLane
+// through the clamps' shared tail
+bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase)
+{
+    Int16 NeighLoop;
+    CNodeAddress FromNode, CurrNode, CandidateNode, ClosestCandidate;
+    Int16 ClosestNeighbour, Neighbours, LanesToChooseFrom;
+    float OldDirX, OldDirY, NewDirX, NewDirY;
+    float ClosestOrientation, TargetOrientation, NodeOrientation, TargetX, TargetY;
+    float OldLaneOffset, NewLaneOffset;
+    CNodeAddress NodeList[2];
+    Int16 NodesGiven;
+    float Dist, NodeSearchDist;
+
+    NodeSearchDist = 999999.9f;
+    if (pVehicle->ForcedRandomSeed)
+        CGeneral::SetRandomSeed(pVehicle->ForcedRandomSeed);
+
+    FromNode = pVehicle->AutoPilot.OldNode;
+    CurrNode = pVehicle->AutoPilot.NewNode;
+
+    if (CWeather::WeatherRegion == WEATHER_REGION_DEFAULT || CWeather::WeatherRegion == WEATHER_REGION_DESERT)
+        NodeSearchDist = 50.0f;
+
+    ThePaths.DoPathSearch(PFGRAPH_CARS, ThePaths.FindNodePointer(CurrNode)->GetCoors(), CurrNode,
+                          CVector(CarX, CarY, CarZ), NodeList, &NodesGiven, 2, &Dist, NodeSearchDist, NULL, 999999.9f,
+                          false, EmptyNodeAddress, pVehicle->GetModelIndex() == 539, false);  // vortex
+
+    if (CWeather::WeatherRegion == WEATHER_REGION_DEFAULT || CWeather::WeatherRegion == WEATHER_REGION_DESERT)
+    {
+        if (NodesGiven == 0)
+            return true;
+        {
+            float StraightLineDistance = (CVector(CarX, CarY, CarZ) - pVehicle->GetPosition()).Magnitude2D();
+            float PathFindDist = Dist;
+            if (PathFindDist > StraightLineDistance * 3.0f)
+                return true;
+        }
+    }
+
+    if ((NodesGiven == 1 || NodesGiven == 2) && NodeList[0] != CurrNode)
+    {
+        ClosestCandidate = NodeList[0];
+        NeighLoop = 0;
+        while (ThePaths.pAdjacentNodes[CurrNode.GetRegion()][ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes +
+                                                             NeighLoop] != ClosestCandidate)
+        {
+            NeighLoop++;
+        }
+        ClosestNeighbour = NeighLoop;
+    }
+    else if (NodesGiven == 2 && NodeList[1] != CurrNode)
+    {
+        ClosestCandidate = NodeList[1];
+        NeighLoop = 0;
+        while (ThePaths.pAdjacentNodes[CurrNode.GetRegion()][ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes +
+                                                             NeighLoop] != ClosestCandidate)
+        {
+            NeighLoop++;
+        }
+        ClosestNeighbour = NeighLoop;
+    }
+    else
+    {
+        TargetOrientation = CGeneral::GetATanOfXY(CarX - pVehicle->GetPosition().x, CarY - pVehicle->GetPosition().y);
+        Neighbours = ThePaths.FindNodePointer(CurrNode)->NumberAdjNodes;
+        ClosestNeighbour = -1;
+        ClosestOrientation = 10.0f;
+
+        for (NeighLoop = 0; NeighLoop < Neighbours; NeighLoop++)
+        {
+            CandidateNode = ThePaths.pAdjacentNodes[CurrNode.GetRegion()]
+                                                   [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + NeighLoop];
+            if ((CandidateNode != FromNode || Neighbours <= 1) && ThePaths.IsRegionLoaded(CandidateNode))
+            {
+                NodeOrientation = CGeneral::GetATanOfXY(ThePaths.FindNodePointer(CandidateNode)->GetCoors().x -
+                                                            ThePaths.FindNodePointer(CurrNode)->GetCoors().x,
+                                                        ThePaths.FindNodePointer(CandidateNode)->GetCoors().y -
+                                                            ThePaths.FindNodePointer(CurrNode)->GetCoors().y);
+                NodeOrientation -= TargetOrientation;
+                while (NodeOrientation > PI)
+                    NodeOrientation -= TWOPI;
+                while (NodeOrientation < -PI)
+                    NodeOrientation += TWOPI;
+                NodeOrientation = ABS(NodeOrientation);
+
+                if (NodeOrientation <= ClosestOrientation)
+                {
+                    ClosestCandidate = CandidateNode;
+                    ClosestOrientation = NodeOrientation;
+                    ClosestNeighbour = NeighLoop;
+                }
+            }
+        }
+    }
+
+    pVehicle->AutoPilot.VeryOldNode = pVehicle->AutoPilot.OldNode;
+    pVehicle->AutoPilot.OldNode = pVehicle->AutoPilot.NewNode;
+    pVehicle->AutoPilot.NewNode = ClosestCandidate;
+
+    // Written out (the loads at columns 60 and 98, the `+` at 76): the operand loads come in this order on arm64.
+    pVehicle->AutoPilot.TimeToLeaveLink = pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink;
+
+    pVehicle->AutoPilot.VeryOldLink = pVehicle->AutoPilot.OldLink;
+    pVehicle->AutoPilot.OldLink = pVehicle->AutoPilot.NewLink;
+    pVehicle->AutoPilot.InvertDirVeryOldLink = pVehicle->AutoPilot.InvertDirOldLink;
+    pVehicle->AutoPilot.InvertDirOldLink = pVehicle->AutoPilot.InvertDirNewLink;
+    pVehicle->AutoPilot.OldLane = pVehicle->AutoPilot.NewLane;
+    pVehicle->AutoPilot.NewLink =
+        ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
+                               [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + ClosestNeighbour];
+
+    if (StopCarIfNodesAreInvalid(pVehicle))
+        return true;
+
+    if (CurrNode < pVehicle->AutoPilot.NewNode)
+    {
+        pVehicle->AutoPilot.InvertDirNewLink = -1;
+        LanesToChooseFrom = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesTo;
+    }
+    else
+    {
+        pVehicle->AutoPilot.InvertDirNewLink = 1;
+        LanesToChooseFrom = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesFro;
+    }
+
+    // Unused here (the DWARF lists the four with no location), but the original has them: its inlined
+    // FindLinkPointer(OldLink) at line 5959, between the lane counts (5952) and the lane test (5965), sits where
+    // PickNextNodeToFollowPath's (6149) does. GVN keeps that copy for the distance test, so OldLink's address comes
+    // before NewLink's coordinates (arm64: `and x9, x9, #0x3ff` before `mov w14, #0xe`).
+    OldDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+    OldDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+    NewDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+    NewDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+
+    if (LanesToChooseFrom >= 0)
+    {
+        if ((ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() -
+             ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) *
+                    (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() -
+                     ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) +
+                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() -
+                 ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) *
+                    (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() -
+                     ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) >
+            16.0f * 16.0f)
+        {
+            if (pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_RAMPLAYER_FARAWAY &&
+                pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY &&
+                pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_RAMCAR_FARAWAY &&
+                pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_FOLLOWCAR_FARAWAY &&
+                pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_BLOCKCAR_FARAWAY &&
+                pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_KILLPED_FARAWAY &&
+                pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY &&
+                pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY)
+            {
+                pVehicle->AutoPilot.LaneChangeCounter--;
+                if (pVehicle->AutoPilot.LaneChangeCounter == 0)
+                {
+                    pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + 4;
+                    // GetRandomTrueFalse() written out: with every draft compiled, cl calls an out-of-line copy the
+                    // game doesn't have
+                    if (CGeneral::GetRandomNumber() < RAND_MAX / 2)
+                        pVehicle->AutoPilot.NewLane++;
+                    else
+                        pVehicle->AutoPilot.NewLane--;
+                }
+            }
+        }
+
+        pVehicle->AutoPilot.NewLane = MIN(pVehicle->AutoPilot.NewLane, LanesToChooseFrom - 1);
+        pVehicle->AutoPilot.NewLane = MAX(pVehicle->AutoPilot.NewLane, 0);
+    }
+
+    if (pVehicle->AutoPilot.bAlwaysInFastLane)
+        pVehicle->AutoPilot.NewLane = 0;
+    else if (pVehicle->AutoPilot.bAlwaysInSlowLane || pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+        pVehicle->AutoPilot.NewLane = MAX(0, LanesToChooseFrom - 1);
+
+    OldLaneOffset =
+        (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
+        LANE_WIDTH;
+    NewLaneOffset =
+        (pVehicle->AutoPilot.NewLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->OneWayLaneOffset()) *
+        LANE_WIDTH;
+
+    return false;
+}
+#endif
+
+#ifdef NONMATCHING
+// Unlike Android's: the path search starts from AutoPilot.NewNode, the lane offsets are multiplied as
+// LaneOffset * Dir and the time is CalcSpeedScaleFactor(...) * (1000 / ActualSpeed), as in PickNextNodeRandomly.
+// Same code and order as the original; still differs in registers in the long-link test (the original loads OldLink
+// from AutoPilot twice more instead of reusing bx) and stores TimeToGetToNextLink before its compare with 10.
+// Dropping the unused FromNode local swaps that test's x and y terms (docs/symptoms/*x-term-swap-follows*)
+bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
+{
+    Int16 Link;
+    CNodeAddress FromNode, CurrNode;
+    Int16 LanesToChooseFrom;
+    float NewDirY, OldDirY, NewDirX, OldDirX;
+    float OldLaneOffset, NewLaneOffset;
+
+    if (pVehicle->ForcedRandomSeed)
+        CGeneral::SetRandomSeed(pVehicle->ForcedRandomSeed);
+
+    FromNode = pVehicle->AutoPilot.OldNode;
+    CurrNode = pVehicle->AutoPilot.NewNode;
+
+    if (pVehicle->AutoPilot.NumPathNodes <= 0)
+    {
+        ThePaths.DoPathSearch(PFGRAPH_CARS, pVehicle->GetPosition(), pVehicle->AutoPilot.NewNode, pVehicle->AutoPilot.TargetCoors,
+                              pVehicle->AutoPilot.aPathNodeList, &pVehicle->AutoPilot.NumPathNodes,
+                              CAutoPilot::CAR_NUM_PATHNODES_LOOKAHEAD, NULL, 999999.9f, NULL, 999999.9f,
+                              pVehicle->AutoPilot.bDontGoAgainstTraffic, EmptyNodeAddress,
+                              pVehicle->GetModelIndex() == 539, false);  // vortex
+        if (pVehicle->AutoPilot.NumPathNodes < 2)
+            return true;
+
+        if (pVehicle->AutoPilot.NewNode == pVehicle->AutoPilot.aPathNodeList[0])
+            pVehicle->AutoPilot.RemoveOnePathNode();
+
+        if (pVehicle->AutoPilot.NewNode == pVehicle->AutoPilot.aPathNodeList[0])
+            pVehicle->AutoPilot.RemoveOnePathNode();
+
+        if (pVehicle->AutoPilot.NumPathNodes < 1)
+            return true;
+    }
+
+    pVehicle->AutoPilot.VeryOldNode = pVehicle->AutoPilot.OldNode;
+    pVehicle->AutoPilot.OldNode = pVehicle->AutoPilot.NewNode;
+    pVehicle->AutoPilot.NewNode = pVehicle->AutoPilot.aPathNodeList[0];
+    pVehicle->AutoPilot.RemoveOnePathNode();
+
+    pVehicle->AutoPilot.TimeToLeaveLink = pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink;
+
+    pVehicle->AutoPilot.VeryOldLink = pVehicle->AutoPilot.OldLink;
+    pVehicle->AutoPilot.OldLink = pVehicle->AutoPilot.NewLink;
+    pVehicle->AutoPilot.InvertDirVeryOldLink = pVehicle->AutoPilot.InvertDirOldLink;
+    pVehicle->AutoPilot.InvertDirOldLink = pVehicle->AutoPilot.InvertDirNewLink;
+    pVehicle->AutoPilot.OldLane = pVehicle->AutoPilot.NewLane;
+
+    Link = 0;
+    while (ThePaths.pAdjacentNodes[pVehicle->AutoPilot.OldNode.GetRegion()]
+                                  [ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->IndexAdjacentNodes + Link] !=
+           pVehicle->AutoPilot.NewNode)
+    {
+        Link++;
+    }
+
+    pVehicle->AutoPilot.NewLink =
+        ThePaths.pAdjacentLinks[pVehicle->AutoPilot.OldNode.GetRegion()]
+                               [ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->IndexAdjacentNodes + Link];
+
+    if (CurrNode < pVehicle->AutoPilot.NewNode)
+    {
+        pVehicle->AutoPilot.InvertDirNewLink = -1;
+        LanesToChooseFrom = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesFro;
+    }
+    else
+    {
+        pVehicle->AutoPilot.InvertDirNewLink = 1;
+        LanesToChooseFrom = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesTo;
+    }
+
+    OldDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+    OldDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+    NewDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+    NewDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+
+    if (LanesToChooseFrom >= 0)
+    {
+        if ((ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() -
+             ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) *
+                    (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() -
+                     ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) +
+                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() -
+                 ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) *
+                    (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() -
+                     ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) >
+            16.0f * 16.0f)
+        {
+            if ((CGeneral::GetRandomNumber() & 0x600) == 0)
+            {
+                if (CGeneral::GetRandomTrueFalse())
+                    pVehicle->AutoPilot.NewLane++;
+                else
+                    pVehicle->AutoPilot.NewLane--;
+            }
+        }
+
+        pVehicle->AutoPilot.NewLane = MIN(pVehicle->AutoPilot.NewLane, LanesToChooseFrom - 1);
+        pVehicle->AutoPilot.NewLane = MAX(pVehicle->AutoPilot.NewLane, 0);
+    }
+
+    if (pVehicle->AutoPilot.bAlwaysInFastLane)
+        pVehicle->AutoPilot.NewLane = 0;
+    else if (pVehicle->AutoPilot.bAlwaysInSlowLane)
+        pVehicle->AutoPilot.NewLane = MAX(0, LanesToChooseFrom - 1);
+
+    OldLaneOffset =
+        (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
+        LANE_WIDTH;
+    NewLaneOffset =
+        (pVehicle->AutoPilot.NewLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->OneWayLaneOffset()) *
+        LANE_WIDTH;
+
+    pVehicle->AutoPilot.TimeToGetToNextLink =
+        CCurves::CalcSpeedScaleFactor(
+            CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldLaneOffset * OldDirY,
+                    ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX, 0.0f),
+            CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() + NewLaneOffset * NewDirY,
+                    ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - NewLaneOffset * NewDirX, 0.0f),
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink,
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink,
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink,
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirNewLink) *
+        (1000.0f / pVehicle->AutoPilot.ActualSpeed);
+
+    pVehicle->AutoPilot.TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, 10);
+
+    if (ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
+    {
+        CPathNode *pNode = ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode);
+        if (pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
+        {
+            SwitchVehicleToRealPhysics(pVehicle);
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_PARK_PERPENDICULAR;
+        }
+    }
+
+    return false;
+}
+#endif
+
 void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle *pVehicle)
 {
     Int32 RandomLinkIndex;
@@ -5054,6 +5591,350 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
     return !bGoingAgainstTraffic;
 }
 
+
+#ifdef NONMATCHING
+// Unlike Android's: no player-car test before switching a turning car to real physics, the first loop passes
+// bGoingIntoOneWayStreet to IsThisAnAppropriateNode, the second and third loops don't call FindPathDirection, and the
+// lane change and clamps sit in an `if (LanesToChooseFrom >= 0)` block, as in PickNextNodeToChaseCar. Same code and
+// order as the original; still differs in register and slot choice: the original keeps the first and third loops'
+// counter in ecx at the loop's entry, swaps FromNode/CurrNode's and the two traffic flags' stack slots, sums the long-link
+// test's squared x term first, and schedules CalcSpeedScaleFactor's arguments differently (0x26 bytes shorter)
+void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
+{
+    Int32 Loop;
+    CNodeAddress CurrNode, FromNode;
+    CLinkAddress TempLink, FoundNewLink;
+    Int32 Neighbours, RandomNeighbour, LanesToChooseFrom;
+    float NewDirX, NewDirY, OldDirX, OldDirY;
+    UInt8 AllowedDirs, PathDirection;
+    bool bComingOutOfOneWayStreet, bSharpTurn, bGoingIntoOneWayStreet, GoingAgainstTraffic;
+    float OldLaneOffset, NewLaneOffset;
+
+    bComingOutOfOneWayStreet = false;
+    if (pVehicle->ForcedRandomSeed)
+        CGeneral::SetRandomSeed(pVehicle->ForcedRandomSeed);
+
+    if (!ThePaths.IsRegionLoaded(pVehicle->AutoPilot.OldNode) ||
+        !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode) || !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewLink))
+    {
+        return;
+    }
+
+    FromNode = pVehicle->AutoPilot.OldNode;
+    CurrNode = pVehicle->AutoPilot.NewNode;
+
+    Neighbours = ThePaths.FindNodePointer(CurrNode)->NumberAdjNodes;
+
+    // are we coming out of a one way street? and how many lanes does the link we're on have?
+    if (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->Node1 == CurrNode)
+    {
+        LanesToChooseFrom = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesTo;
+        if (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesFro == 0)
+            bComingOutOfOneWayStreet = true;
+    }
+    else
+    {
+        LanesToChooseFrom = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesFro;
+        if (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesTo == 0)
+            bComingOutOfOneWayStreet = true;
+    }
+
+    // the directions we can go in depend on the lane we're in: the innermost lane (0) may turn left, the outermost
+    // one right, and straight on is allowed on roads of up to two lanes, from a middle lane or when neither turn is
+    AllowedDirs = 0;
+    if (pVehicle->AutoPilot.NewLane == 0)
+        AllowedDirs |= PATHDIR_LEFT;
+    if (pVehicle->AutoPilot.NewLane == LanesToChooseFrom - 1)
+        AllowedDirs |= PATHDIR_RIGHT;
+    if (LanesToChooseFrom < 3 || AllowedDirs == 0)
+        AllowedDirs |= PATHDIR_STRAIGHT;
+
+    pVehicle->AutoPilot.VeryOldNode = pVehicle->AutoPilot.OldNode;
+    pVehicle->AutoPilot.OldNode = pVehicle->AutoPilot.NewNode;
+
+    if (ThisVehicleShouldTryNotToTurn(pVehicle))
+        AllowedDirs = PATHDIR_STRAIGHT;
+
+    InitSequence(Neighbours);
+
+    bool bHappyWithNode = false;
+
+    // first try: a node in an allowed direction that doesn't take us the wrong way down a one way street
+    for (Loop = 0; Loop < Neighbours; Loop++)
+    {
+        RandomNeighbour = FindSequenceElement(Loop);
+        pVehicle->AutoPilot.NewNode =
+            ThePaths.pAdjacentNodes[CurrNode.GetRegion()]
+                                   [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+
+        if (ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
+        {
+            PathDirection =
+                FindPathDirection(FromNode, pVehicle->AutoPilot.OldNode, pVehicle->AutoPilot.NewNode, &bSharpTurn);
+
+            TempLink =
+                ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
+                                       [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+
+            bGoingIntoOneWayStreet = false;
+            GoingAgainstTraffic = false;
+            if (ThePaths.IsRegionLoaded(TempLink) && (pVehicle->GetStatus() != STATUS_SIMPLE || !bSharpTurn))
+            {
+                if (CurrNode == ThePaths.FindLinkPointer(TempLink)->Node1)
+                {
+                    if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
+                        GoingAgainstTraffic = true;
+                    if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
+                        bGoingIntoOneWayStreet = true;
+                }
+                else
+                {
+                    if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
+                        GoingAgainstTraffic = true;
+                    if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
+                        bGoingIntoOneWayStreet = true;
+                }
+
+                if (IsThisAnAppropriateNode(pVehicle, FromNode, CurrNode, pVehicle->AutoPilot.NewNode,
+                                            GoingAgainstTraffic, bGoingIntoOneWayStreet) &&
+                    (PathDirection & AllowedDirs) && (!bComingOutOfOneWayStreet || !bGoingIntoOneWayStreet))
+                {
+                    bHappyWithNode = true;
+                    FoundNewLink = TempLink;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!bHappyWithNode)
+        // second try: any node that doesn't take us back or against the traffic, avoiding switched off nodes
+        for (Loop = 0; Loop < Neighbours; Loop++)
+        {
+            RandomNeighbour = FindSequenceElement(Loop);
+            pVehicle->AutoPilot.NewNode =
+                ThePaths.pAdjacentNodes[CurrNode.GetRegion()]
+                                       [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+
+            if (ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
+            {
+                TempLink =
+                    ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
+                                           [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+
+                if (ThePaths.IsRegionLoaded(TempLink))
+                {
+                    GoingAgainstTraffic = false;
+                    if (CurrNode == ThePaths.FindLinkPointer(TempLink)->Node1)
+                    {
+                        if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
+                            GoingAgainstTraffic = true;
+                    }
+                    else
+                    {
+                        if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
+                            GoingAgainstTraffic = true;
+                    }
+
+                    if (pVehicle->AutoPilot.NewNode != FromNode && !GoingAgainstTraffic &&
+                        (!ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->SwitchedOff ||
+                         ThePaths.FindNodePointer(FromNode)->SwitchedOff))
+                    {
+                        bHappyWithNode = true;
+                        FoundNewLink = TempLink;
+                        break;
+                    }
+                }
+            }
+        }
+
+    if (!bHappyWithNode)
+        // third try: any node that doesn't take us back or against the traffic
+        for (Loop = 0; Loop < Neighbours; Loop++)
+        {
+            RandomNeighbour = FindSequenceElement(Loop);
+            pVehicle->AutoPilot.NewNode =
+                ThePaths.pAdjacentNodes[CurrNode.GetRegion()]
+                                       [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+
+            if (ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
+            {
+                TempLink =
+                    ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
+                                           [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+
+                if (ThePaths.IsRegionLoaded(TempLink))
+                {
+                    GoingAgainstTraffic = false;
+                    if (CurrNode == ThePaths.FindLinkPointer(TempLink)->Node1)
+                    {
+                        if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
+                            GoingAgainstTraffic = true;
+                    }
+                    else
+                    {
+                        if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
+                            GoingAgainstTraffic = true;
+                    }
+
+                    if (pVehicle->AutoPilot.NewNode != FromNode && !GoingAgainstTraffic)
+                    {
+                        bHappyWithNode = true;
+                        FoundNewLink = TempLink;
+                        break;
+                    }
+                }
+            }
+        }
+
+    if (!bHappyWithNode)
+    {
+        // nowhere to go: turn around
+        pVehicle->AutoPilot.NewNode = FromNode;
+        FoundNewLink = pVehicle->AutoPilot.NewLink;
+    }
+
+    // turning around: switch to real physics
+    if (pVehicle->AutoPilot.NewNode == FromNode && pVehicle->GetStatus() != STATUS_PHYSICS)
+        SwitchVehicleToRealPhysics(pVehicle);
+
+    switch (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->SpecialFunction)
+    {
+    case CPathNode::SPECIAL_PARKING_PARALLEL:
+        SwitchVehicleToRealPhysics(pVehicle);
+        pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
+        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_PARK_PARALLEL;
+        break;
+    case CPathNode::SPECIAL_PARKING_PERPENDICULAR:
+        SwitchVehicleToRealPhysics(pVehicle);
+        pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
+        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_PARK_PERPENDICULAR;
+        break;
+    case CPathNode::SPECIAL_DELIVERIES_UNLOAD:
+        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+        pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 10000;
+        if (pVehicle->GetStatus() == STATUS_SIMPLE)
+        {
+            pVehicle->AutoPilot.ModifySpeed(0.0f);
+        }
+        break;
+    }
+
+    if (ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->SpecialFunction ==
+        CPathNode::SPECIAL_DRIVE_THROUGH_WINDOW)
+    {
+        // stop at the drive through window (not mission cars)
+        if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
+        {
+            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+            pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 4500;
+            if (pVehicle->GetStatus() == STATUS_SIMPLE)
+            {
+                pVehicle->AutoPilot.ModifySpeed(0.0f);
+            }
+        }
+    }
+
+    // written out, not +=: the add takes TimeToGetToNextLink first (loaded second), as in the original
+    pVehicle->AutoPilot.TimeToLeaveLink = pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink;
+
+    pVehicle->AutoPilot.VeryOldLink = pVehicle->AutoPilot.OldLink;
+    pVehicle->AutoPilot.OldLink = pVehicle->AutoPilot.NewLink;
+    pVehicle->AutoPilot.InvertDirVeryOldLink = pVehicle->AutoPilot.InvertDirOldLink;
+    pVehicle->AutoPilot.InvertDirOldLink = pVehicle->AutoPilot.InvertDirNewLink;
+    pVehicle->AutoPilot.OldLane = pVehicle->AutoPilot.NewLane;
+    pVehicle->AutoPilot.NewLink = FoundNewLink;
+
+    if (CurrNode < pVehicle->AutoPilot.NewNode)
+    {
+        pVehicle->AutoPilot.InvertDirNewLink = -1;
+        if (ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewLink))
+            LanesToChooseFrom = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesFro;
+        else
+            LanesToChooseFrom = 1;
+    }
+    else
+    {
+        pVehicle->AutoPilot.InvertDirNewLink = 1;
+        if (ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewLink))
+            LanesToChooseFrom = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->LanesTo;
+        else
+            LanesToChooseFrom = 1;
+    }
+
+    OldDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+    OldDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+    NewDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+    NewDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+
+    if (LanesToChooseFrom >= 0)
+    {
+        // change lanes now and then on long links
+        if ((ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->GetCoors().x -
+             ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().x) *
+                    (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->GetCoors().x -
+                     ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().x) +
+                (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->GetCoors().y -
+                 ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().y) *
+                    (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->GetCoors().y -
+                     ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().y) >
+            16.0f * 16.0f)
+        {
+            pVehicle->AutoPilot.LaneChangeCounter--;
+
+            if (pVehicle->AutoPilot.LaneChangeCounter == 0)
+            {
+                pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + 4;
+
+                pVehicle->AutoPilot.NewLane += CGeneral::GetRandomTrueFalse() ? 1 : -1;
+            }
+        }
+
+        pVehicle->AutoPilot.NewLane = MIN(pVehicle->AutoPilot.NewLane, LanesToChooseFrom - 1);
+        pVehicle->AutoPilot.NewLane = MAX(pVehicle->AutoPilot.NewLane, 0);
+    }
+
+    if (pVehicle->AutoPilot.bAlwaysInFastLane)
+        pVehicle->AutoPilot.NewLane = 0;
+    else if (pVehicle->AutoPilot.bAlwaysInSlowLane)
+        pVehicle->AutoPilot.NewLane = MAX(0, LanesToChooseFrom - 1);
+
+    if (pVehicle->GetStatus() == STATUS_SIMPLE)
+    {
+        OldLaneOffset =
+            (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
+            LANE_WIDTH;
+        NewLaneOffset =
+            (pVehicle->AutoPilot.NewLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->OneWayLaneOffset()) *
+            LANE_WIDTH;
+
+        pVehicle->AutoPilot.TimeToGetToNextLink =
+            CCurves::CalcSpeedScaleFactor(
+                CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldLaneOffset * OldDirY,
+                        ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX,
+                        0.0f),
+                CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() + NewLaneOffset * NewDirY,
+                        ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - NewLaneOffset * NewDirX,
+                        0.0f),
+                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
+                    pVehicle->AutoPilot.InvertDirOldLink,
+                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) *
+                    pVehicle->AutoPilot.InvertDirOldLink,
+                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) *
+                    pVehicle->AutoPilot.InvertDirNewLink,
+                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+                    pVehicle->AutoPilot.InvertDirNewLink) *
+            (1000.0f / pVehicle->AutoPilot.ActualSpeed);
+
+        pVehicle->AutoPilot.TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, 10);
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Only the bytes the protection moved differ: JoinCarWithRoadSystemGotoCoors' last argument is pushed with the 5-byte
 // push 0 (68 00 00 00 00, 42fbfc) cl never emits, and the cracked exe has a jmp at that instruction; cl's 2-byte form
@@ -5343,6 +6224,840 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
     }
     pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
 }
+
+#ifdef NONMATCHING
+// The instructions are the same as the original's apart from the registers chosen, but the frame isn't:
+// - the original's frame is 4 bytes bigger (0x12c) and its slots are in another order (ToNode sits right after FromNode,
+//   at 0x48 and 0x4c, as in GenerateOneEmergencyServicesCar's draft; bTopDown and bNoPoliceChasing are swapped), so
+//   most [esp+N] offsets differ;
+// - it keeps AutoPilot.OldNode in ebx across the link distances where this reloads it, and loads the five car counts
+//   for TotalCarsOnMap in another order (FireTrucks + Ambulances + Mission + LawEnforcer, then Random);
+// - its `delete pNewVehicle; return;` blocks are merged differently: the one after the MI 484 test falls into the
+//   shared epilogue in the middle of the function, where this puts the shared one at the end.
+// Declaration orders, statement forms and dropping locals didn't move the frame. 0x1f38 bytes against 0x1f30.
+// Written from the asm where it differs from Android: the inverted CarRating tests, `> 1` lanes, the pull-back length
+// local, the MIN/MAX argument order and the float `CruiseSpeed += 10.0f` are what the original compiles from.
+void CCarCtrl::GenerateOneRandomCar()
+{
+    float Fraction, Length, Interp, Length2;
+    float OldDirX, OldDirY, NewDirX, NewDirY, ClosestZ;
+    CNodeAddress FromNode, ToNode;
+    int32 CarRating, CarModel;
+    CVehicle *pNewVehicle;
+    CVector Result, Dir, SetCoors, ResultSpeed, DirF, Diff;
+    CVector RelSpeed, RelCoors;
+    Int16 Link, RandomLinkIndex;
+    Int16 TempLanesOurWay, TempLanesOtherWay;
+    CLinkAddress RandomLink;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    CVector PlayerPos, PlayerSpeed;
+    float OldLaneOffset, NewLaneOffset;
+    float DirX;
+    float DirY;
+    float RequiredDotProduct, Dist;
+    CVehicle *pPlayerVehicle;
+    Int32 FractionMadDrivers;
+    bool bRequiredInside;
+    Int32 PlayerForGeneration;
+    bool bNoPoliceChasing = false;
+    bool bMadDriver = false;
+    bool bTopDown = false;
+
+    PlayerForGeneration = CWorld::PlayerInFocus;
+    PlayerPos = FindPlayerCentreOfWorld(PlayerForGeneration);
+    PlayerSpeed = FindPlayerSpeed(-1);
+
+    {
+        Int32 TotalCarsOnMap =
+            NumFireTrucksOnDuty + NumAmbulancesOnDuty + NumMissionCars + NumLawEnforcerCars + NumRandomCars;
+        float LocalCarDensityMultiplier = CarDensityMultiplier;
+        if (CCullZones::FewerCars())
+            LocalCarDensityMultiplier *= 0.6f;
+        if (TotalCarsOnMap >=
+            (CCarCtrl::MaxNumberOfCarsInUse * LocalCarDensityMultiplier * CPopulation::FindCarMultiplierMotorway()))
+            return;
+        if (TotalCarsOnMap >= LocalCarDensityMultiplier * CPopulation::FindCarMultiplierMotorway() *
+                                  (CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars +
+                                   CPopCycle::m_NumCops_Cars + CPopCycle::m_NumOther_Cars))
+            return;
+    }
+
+    if (FindPlayerWanted(-1)->GetWantedLevel() > WANTED_LEVEL1 &&
+        NumLawEnforcerCars < FindPlayerWanted(-1)->m_nMaxCopCarsInPursuit &&
+        FindPlayerWanted(-1)->m_nCopsInPursuit < FindPlayerWanted(-1)->m_nMaxCopsInPursuit && CGame::currArea == 0 &&
+        !CGangWars::GangWarFightingGoingOn() &&
+        (FindPlayerWanted(-1)->GetWantedLevel() > WANTED_LEVEL3 ||
+         (FindPlayerWanted(-1)->GetWantedLevel() > WANTED_LEVEL2 &&
+          CTimer::GetTimeInMilliseconds() > LastTimeLawEnforcerCreated + 5000) ||
+         CTimer::GetTimeInMilliseconds() > LastTimeLawEnforcerCreated + 8000))
+    {
+        CarModel = ChoosePoliceCarModel(false);
+        CarRating = CARRATING_COPS;
+    }
+    else
+    {
+        CarModel = ChooseModel(&CarRating);
+        if (CarModel == -1)
+            return;
+        if (CarRating == CARRATING_COPS || CarRating == CARRATING_POLICEBOAT)
+        {
+            if (FindPlayerWanted(-1)->GetWantedLevel() >= WANTED_LEVEL1)
+                return;
+        }
+    }
+
+    if (CGameLogic::LaRiotsActiveHere() && !gbLARiots_NoPoliceCars && (CGeneral::GetRandomNumber() & 127) < 55)
+    {
+        CarModel = ChoosePoliceCarModel(false);
+        CarRating = CARRATING_COPS;
+    }
+
+    if (TheCamera.GetMatrix().GetForward().z < -0.9f)
+    {
+        bTopDown = true;
+        DirX = 0.707f;
+        DirY = 0.707f;
+        RequiredDotProduct = -1.0f;
+        bRequiredInside = true;
+    }
+    else
+    {
+        pPlayerVehicle = FindPlayerVehicle(-1, false);
+        if (pPlayerVehicle)
+        {
+            float SpeedX, SpeedY, Speed;
+            SpeedX = pPlayerVehicle->GetMoveSpeed().x;
+            SpeedY = pPlayerVehicle->GetMoveSpeed().y;
+            Speed = CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY);
+            if (Speed > 0.4f)
+            {
+                DirX = SpeedX / Speed;
+                DirY = SpeedY / Speed;
+                switch (CTimer::m_FrameCounter & 3)
+                {
+                case 0:
+                case 1:
+                    RequiredDotProduct = 0.85f;
+                    bRequiredInside = true;
+                    break;
+                case 2:
+                    RequiredDotProduct = 0.707f;
+                    bRequiredInside = true;
+                    break;
+                case 3:
+                    RequiredDotProduct = 0.707f;
+                    bRequiredInside = false;
+                    break;
+                }
+            }
+            else if (Speed > 0.1f)
+            {
+                DirX = SpeedX / Speed;
+                DirY = SpeedY / Speed;
+                switch (CTimer::m_FrameCounter & 3)
+                {
+                case 0:
+                    RequiredDotProduct = 0.85f;
+                    bRequiredInside = true;
+                    break;
+                case 1:
+                    RequiredDotProduct = 0.707f;
+                    bRequiredInside = true;
+                    break;
+                case 2:
+                case 3:
+                    RequiredDotProduct = 0.707f;
+                    bRequiredInside = false;
+                    break;
+                }
+            }
+            else
+            {
+                DirX = TheCamera.CamFrontXNorm;
+                DirY = TheCamera.CamFrontYNorm;
+                switch (CTimer::m_FrameCounter & 1)
+                {
+                case 0:
+                    RequiredDotProduct = 0.707f;
+                    bRequiredInside = true;
+                    break;
+                case 1:
+                    RequiredDotProduct = 0.707f;
+                    bRequiredInside = false;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            DirX = TheCamera.CamFrontXNorm;
+            DirY = TheCamera.CamFrontYNorm;
+            switch (CTimer::m_FrameCounter & 1)
+            {
+            case 0:
+                RequiredDotProduct = 0.707f;
+                bRequiredInside = true;
+                break;
+            case 1:
+                RequiredDotProduct = 0.707f;
+                bRequiredInside = false;
+                break;
+            }
+        }
+    }
+
+    if (GenerateCarCreationCoors2(
+            PlayerPos, DirX, DirY, RequiredDotProduct, bRequiredInside, TheCamera.GenerationDistMultiplier * 160.0f,
+            38.0f, &Result, &FromNode, &ToNode, &Fraction,
+            !(CarRating == CARRATING_COPS && FindPlayerWanted(-1)->GetWantedLevel() >= WANTED_LEVEL1), false))
+    {
+        bool bIsBoat = false;
+        UInt32 Density;
+        Density = ThePaths.FindNodePointer(FromNode)->Density < ThePaths.FindNodePointer(ToNode)->Density
+                      ? ThePaths.FindNodePointer(FromNode)->Density
+                      : ThePaths.FindNodePointer(ToNode)->Density;
+        if ((CGeneral::GetRandomNumber() & 15) <= Density)
+        {
+            if (ThePaths.FindNodePointer(FromNode)->WaterNode)
+            {
+                bIsBoat = true;
+                if (CarRating == CARRATING_COPS)
+                {
+                    CarModel = 430;  // predator
+                    CarRating = CARRATING_POLICEBOAT;
+                    if (!CStreaming::HasModelLoaded(430))
+                    {
+                        CStreaming::RequestModel(430, STRFLAG_FORCE_LOAD);
+                        return;
+                    }
+                }
+                else
+                {
+                    CarModel = ChooseBoatModel();
+                    if (CarModel == -1 || !CStreaming::HasModelLoaded(CarModel))
+                        return;
+                }
+            }
+
+            Int16 Num;
+            CWorld::FindObjectsKindaColliding(Result, bIsBoat ? 40.0f : 8.0f, true, &Num, 2, NULL, false, true, true,
+                                              false, false);
+            if (Num == 0)
+            {
+                CLinkAddress TempNewLink;
+                for (Link = 0;
+                     Link < ThePaths.FindNodePointer(FromNode)->NumberAdjNodes &&
+                     ThePaths.pAdjacentNodes[FromNode.GetRegion()]
+                                            [ThePaths.FindNodePointer(FromNode)->IndexAdjacentNodes + Link] != ToNode;
+                     Link++)
+                {
+                }
+                TempNewLink = ThePaths.pAdjacentLinks[FromNode.GetRegion()]
+                                                     [ThePaths.FindNodePointer(FromNode)->IndexAdjacentNodes + Link];
+                if (ThePaths.pLinks[TempNewLink.GetRegion()][TempNewLink.GetIndex()].Node1 == ToNode)
+                {
+                    TempLanesOurWay = ThePaths.pLinks[TempNewLink.GetRegion()][TempNewLink.GetIndex()].LanesTo;
+                    TempLanesOtherWay = ThePaths.pLinks[TempNewLink.GetRegion()][TempNewLink.GetIndex()].LanesFro;
+                }
+                else
+                {
+                    TempLanesOurWay = ThePaths.pLinks[TempNewLink.GetRegion()][TempNewLink.GetIndex()].LanesFro;
+                    TempLanesOtherWay = ThePaths.pLinks[TempNewLink.GetRegion()][TempNewLink.GetIndex()].LanesTo;
+                }
+
+                if (TempLanesOurWay > 1 &&
+                    ((CVehicleModelInfo *)CModelInfo::GetModelInfo(CarModel))->GetVehicleClass() == VEHICLE_TYPE_BMX)
+                    return;
+                if (TempLanesOurWay <= 1 && (CarModel == 437 || CarModel == 431))  // coach, bus
+                    return;
+
+                if (TempLanesOurWay != 0)
+                {
+                    if (CPopCycle::m_pCurrZone)
+                    {
+                        CZoneInfo *pZoneInfo = CTheZones::GetZoneInfo(&Result, NULL);
+                        Int32 ZoneType = pZoneInfo->ZonePopulationType;
+                        switch (ZoneType)
+                        {
+                        case 17:
+                        case 18:
+                        case 19:
+                            if (ZoneType != CPopCycle::m_nCurrentZoneType)
+                                return;
+                            bNoPoliceChasing = true;
+                            break;
+                        }
+                    }
+
+                    pNewVehicle = GetNewVehicleDependingOnCarModel(CarModel, RANDOM_VEHICLE);
+                    pNewVehicle->AutoPilot.VeryOldNode.SetEmpty();
+                    pNewVehicle->AutoPilot.OldNode = FromNode;
+                    pNewVehicle->AutoPilot.NewNode = ToNode;
+
+                    if (CarRating != CARRATING_COPS)
+                    {
+                        if (CarRating != CARRATING_POLICEBOAT)
+                        {
+                            pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(13.0f, 21.0f);
+                            if (CarRating == CARRATING_EXECUTIVE)
+                                pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(18.0f, 27.0f);
+                            else if (CarRating == CARRATING_POORFAMILY)
+                                pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(10.0f, 15.0f);
+                            Length = CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundBox().m_vecMax.y -
+                                     CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundBox().m_vecMin.y;
+                            if (Length > 10.0f || CarRating == CARRATING_BIG)
+                            {
+                                pNewVehicle->AutoPilot.CruiseSpeed = pNewVehicle->AutoPilot.CruiseSpeed * 3 / 4;
+                            }
+                            if (bIsBoat)
+                            {
+                                if (pNewVehicle->GetModelIndex() == 446 || pNewVehicle->GetModelIndex() == 452 ||
+                                    pNewVehicle->GetModelIndex() == 493)  // squalo, speeder, jetmax
+                                {
+                                    pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(25.0f, 35.0f);
+                                }
+                                else
+                                {
+                                    pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(15.0f, 24.0f);
+                                }
+                            }
+                            pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+                            pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                            pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
+                        }
+                        else
+                        {
+                            pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                            pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(14.0f, 18.0f);
+                            pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+                            pNewVehicle->AutoPilot.Mission = CCarAI::FindPoliceBoatMissionForWantedLevel();
+                            pNewVehicle->m_nVehicleFlags.bCreatedAsPoliceVehicle = true;
+                        }
+                    }
+                    else
+                    {
+                        pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                        if (FindPlayerWanted(-1)->m_WantedLevel == WANTED_CLEAN)
+                        {
+                            pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(18.0f, 24.0f);
+                            pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
+                            pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+                        }
+                        else
+                        {
+                            pNewVehicle->AutoPilot.CruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pNewVehicle);
+                            if (pNewVehicle->GetVehicleAppearance() == APR_BIKE)
+                            {
+                                pNewVehicle->AutoPilot.Mission = CCarAI::FindPoliceBikeMissionForWantedLevel();
+                            }
+                            else
+                            {
+                                pNewVehicle->AutoPilot.Mission = CCarAI::FindPoliceCarMissionForWantedLevel();
+                            }
+                            pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+                        }
+                        if (CarModel == 490)  // fbiranch
+                        {
+                            pNewVehicle->m_colour1 = 0;
+                            pNewVehicle->m_colour2 = 0;
+                        }
+                        pNewVehicle->m_nVehicleFlags.bCreatedAsPoliceVehicle = true;
+                    }
+
+                    if (pNewVehicle->GetModelIndex() == 423)  // mrwhoop
+                    {
+                        pNewVehicle->m_nVehicleFlags.bSirenOrAlarm = true;
+                    }
+
+                    pNewVehicle->AutoPilot.NewLink = TempNewLink;
+                    pNewVehicle->AutoPilot.NewLane = pNewVehicle->AutoPilot.OldLane =
+                        CGeneral::GetRandomNumber() % TempLanesOurWay;
+
+                    if (CGameLogic::LaRiotsActiveHere())
+                    {
+                        FractionMadDrivers = 80;
+                    }
+                    else
+                    {
+                        switch (pNewVehicle->GetVehicleAppearance())
+                        {
+                        case APR_BIKE:
+                            FractionMadDrivers = 50;
+                            break;
+                        case APR_BOAT:
+                            FractionMadDrivers = 10;
+                            break;
+                        default:
+                            FractionMadDrivers = 200;
+                            break;
+                        }
+                    }
+                    if (!bIsBoat && CarRating != CARRATING_COPS && !bNoPoliceChasing)
+                    {
+                        if (CGeneral::GetRandomNumberInRange(0, FractionMadDrivers) == 0 ||
+                            CCheat::IsCheatActive(CCheat::MADDRIVERS_CHEAT))
+                        {
+                            bMadDriver = true;
+                            Fraction = 1.0f;
+                        }
+                    }
+
+                    float MinDistAwayFromNode =
+                        (CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundBox().m_vecMax.y -
+                         CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundBox().m_vecMin.y) *
+                            0.5f +
+                        1.0f;
+                    float NodesDist = CMaths::Sqrt((ThePaths.FindNodePointer(FromNode)->GetCoors().x -
+                                                    ThePaths.FindNodePointer(ToNode)->GetCoors().x) *
+                                                       (ThePaths.FindNodePointer(FromNode)->GetCoors().x -
+                                                        ThePaths.FindNodePointer(ToNode)->GetCoors().x) +
+                                                   (ThePaths.FindNodePointer(FromNode)->GetCoors().y -
+                                                    ThePaths.FindNodePointer(ToNode)->GetCoors().y) *
+                                                       (ThePaths.FindNodePointer(FromNode)->GetCoors().y -
+                                                        ThePaths.FindNodePointer(ToNode)->GetCoors().y));
+                    if (NodesDist * 0.5f < MinDistAwayFromNode)
+                    {
+                        Fraction = 0.5f;
+                    }
+                    else
+                    {
+                        Fraction = MAX(Fraction, MinDistAwayFromNode / NodesDist);
+                        Fraction = MIN(Fraction, 1.0f - MinDistAwayFromNode / NodesDist);
+                    }
+
+                    if (FromNode < ToNode)
+                    {
+                        pNewVehicle->AutoPilot.InvertDirNewLink = -1;
+                    }
+                    else
+                    {
+                        pNewVehicle->AutoPilot.InvertDirNewLink = 1;
+                    }
+
+                    if (ThePaths.pNodes[FromNode.GetRegion()][FromNode.GetIndex()].NumberAdjNodes == 1)
+                    {
+                        delete pNewVehicle;
+                        return;
+                    }
+
+                    RandomLink = pNewVehicle->AutoPilot.NewLink;
+                    while (RandomLink == pNewVehicle->AutoPilot.NewLink)
+                    {
+                        RandomLinkIndex =
+                            CGeneral::GetRandomNumber() % ThePaths.FindNodePointer(FromNode)->NumberAdjNodes;
+                        RandomLink = ThePaths.pAdjacentLinks[FromNode.GetRegion()]
+                                                            [ThePaths.FindNodePointer(FromNode)->IndexAdjacentNodes +
+                                                             RandomLinkIndex];
+                    }
+                    pNewVehicle->AutoPilot.OldLink = RandomLink;
+
+                    if (!ThePaths.IsRegionLoaded(RandomLink))
+                    {
+                        delete pNewVehicle;
+                        return;
+                    }
+
+                    if (ThePaths
+                            .pAdjacentNodes[FromNode.GetRegion()]
+                                           [ThePaths.FindNodePointer(FromNode)->IndexAdjacentNodes + RandomLinkIndex] <
+                        FromNode)
+                    {
+                        pNewVehicle->AutoPilot.InvertDirOldLink = -1;
+                    }
+                    else
+                    {
+                        pNewVehicle->AutoPilot.InvertDirOldLink = 1;
+                    }
+
+                    Dir = ThePaths.FindNodePointer(ToNode)->GetCoors() - ThePaths.FindNodePointer(FromNode)->GetCoors();
+                    DirF = Dir;
+                    Length2 = CMaths::Sqrt(DirF.x * DirF.x + DirF.y * DirF.y);
+                    if (Length2 == 0.0f)
+                    {
+                        DirF.x = 1.0f;
+                    }
+                    else
+                    {
+                        DirF.x /= Length2;
+                        DirF.y /= Length2;
+                    }
+                    Dir.Normalise();
+                    pNewVehicle->GetMatrix().GetForward().x = Dir.x;
+                    pNewVehicle->GetMatrix().GetForward().y = Dir.y;
+                    pNewVehicle->GetMatrix().GetForward().z = Dir.z;
+                    pNewVehicle->GetMatrix().GetRight().x = DirF.y;
+                    pNewVehicle->GetMatrix().GetRight().y = -DirF.x;
+                    pNewVehicle->GetMatrix().GetRight().z = 0.0f;
+                    pNewVehicle->GetMatrix().GetUp().x = 0.0f;
+                    pNewVehicle->GetMatrix().GetUp().y = 0.0f;
+                    pNewVehicle->GetMatrix().GetUp().z = 1.0f;
+
+                    float DistNewLinkToOldNode, DistNewLinkToNewNode, FractionOfLinkBetweenNodes;
+                    float OurDistToOldNode, DistOldLinkToOldNode, FractionBetweenLinks;
+                    DistNewLinkToOldNode = (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->GetCoors() -
+                                            ThePaths.FindNodePointer(pNewVehicle->AutoPilot.OldNode)->GetCoors())
+                                               .Magnitude2D();
+                    DistNewLinkToNewNode = (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->GetCoors() -
+                                            ThePaths.FindNodePointer(pNewVehicle->AutoPilot.NewNode)->GetCoors())
+                                               .Magnitude2D();
+                    FractionOfLinkBetweenNodes = DistNewLinkToOldNode / (DistNewLinkToOldNode + DistNewLinkToNewNode);
+                    if (Fraction < FractionOfLinkBetweenNodes)
+                    {
+                        DistOldLinkToOldNode = (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->GetCoors() -
+                                                ThePaths.FindNodePointer(pNewVehicle->AutoPilot.OldNode)->GetCoors())
+                                                   .Magnitude2D();
+                        OurDistToOldNode =
+                            (Result - ThePaths.FindNodePointer(pNewVehicle->AutoPilot.OldNode)->GetCoors())
+                                .Magnitude2D();
+                        FractionBetweenLinks =
+                            (OurDistToOldNode + DistOldLinkToOldNode) / (DistNewLinkToOldNode + DistOldLinkToOldNode);
+                    }
+                    else
+                    {
+                        PickNextNodeRandomly(pNewVehicle);
+                        DistNewLinkToOldNode = (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->GetCoors() -
+                                                ThePaths.FindNodePointer(pNewVehicle->AutoPilot.OldNode)->GetCoors())
+                                                   .Magnitude2D();
+                        DistOldLinkToOldNode = (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->GetCoors() -
+                                                ThePaths.FindNodePointer(pNewVehicle->AutoPilot.OldNode)->GetCoors())
+                                                   .Magnitude2D();
+                        OurDistToOldNode =
+                            (Result - ThePaths.FindNodePointer(pNewVehicle->AutoPilot.OldNode)->GetCoors())
+                                .Magnitude2D();
+                        FractionBetweenLinks =
+                            (DistOldLinkToOldNode - OurDistToOldNode) / (DistNewLinkToOldNode + DistOldLinkToOldNode);
+                    }
+                    FractionBetweenLinks = MIN(1.0f, MAX(0.0f, FractionBetweenLinks));
+
+                    OldDirX = pNewVehicle->AutoPilot.InvertDirOldLink *
+                              (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirXb * 0.01f);
+                    OldDirY = pNewVehicle->AutoPilot.InvertDirOldLink *
+                              (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirYb * 0.01f);
+                    NewDirX = pNewVehicle->AutoPilot.InvertDirNewLink *
+                              (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirXb * 0.01f);
+                    NewDirY = pNewVehicle->AutoPilot.InvertDirNewLink *
+                              (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirYb * 0.01f);
+
+                    OldLaneOffset = (pNewVehicle->AutoPilot.OldLane +
+                                     ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
+                                    LANE_WIDTH;
+                    NewLaneOffset = (pNewVehicle->AutoPilot.NewLane +
+                                     ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->OneWayLaneOffset()) *
+                                    LANE_WIDTH;
+                    if (pNewVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+                    {
+                        OldLaneOffset += 0.27f * LANE_WIDTH;
+                        NewLaneOffset += 0.27f * LANE_WIDTH;
+                    }
+
+                    pNewVehicle->AutoPilot.SpeedFromNodes =
+                        ThePaths.FindNodePointer(pNewVehicle->AutoPilot.NewNode)->Speed;
+                    pNewVehicle->AutoPilot.SpeedMultiplier =
+                        FindSpeedMultiplierWithSpeedFromNodes(pNewVehicle->AutoPilot.SpeedFromNodes);
+                    pNewVehicle->AutoPilot.ActualSpeed =
+                        pNewVehicle->AutoPilot.SpeedMultiplier * pNewVehicle->AutoPilot.CruiseSpeed;
+                    pNewVehicle->AutoPilot.TimeToGetToNextLink =
+                        CCurves::CalcSpeedScaleFactor(
+                            CVector(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->GetCoorsX() +
+                                        OldDirY * OldLaneOffset,
+                                    ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->GetCoorsY() -
+                                        OldDirX * OldLaneOffset,
+                                    0.0f),
+                            CVector(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->GetCoorsX() +
+                                        NewDirY * NewLaneOffset,
+                                    ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->GetCoorsY() -
+                                        NewDirX * NewLaneOffset,
+                                    0.0f),
+                            pNewVehicle->AutoPilot.InvertDirOldLink *
+                                (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirXb * 0.01f),
+                            pNewVehicle->AutoPilot.InvertDirOldLink *
+                                (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirYb * 0.01f),
+                            pNewVehicle->AutoPilot.InvertDirNewLink *
+                                (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirXb * 0.01f),
+                            pNewVehicle->AutoPilot.InvertDirNewLink *
+                                (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirYb * 0.01f)) *
+                        (1000.0f / pNewVehicle->AutoPilot.ActualSpeed);
+                    pNewVehicle->AutoPilot.TimeToLeaveLink =
+                        CTimer::GetTimeInMilliseconds() -
+                        FractionBetweenLinks * pNewVehicle->AutoPilot.TimeToGetToNextLink;
+
+                    Interp = (CTimer::GetTimeInMilliseconds() - pNewVehicle->AutoPilot.TimeToLeaveLink) /
+                             (float)pNewVehicle->AutoPilot.TimeToGetToNextLink;
+                    CCurves::CalcCurvePoint(
+                        CVector(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->GetCoorsX() +
+                                    OldLaneOffset * OldDirY,
+                                ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->GetCoorsY() -
+                                    OldLaneOffset * OldDirX,
+                                0.0f),
+                        CVector(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->GetCoorsX() +
+                                    NewLaneOffset * NewDirY,
+                                ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->GetCoorsY() -
+                                    NewLaneOffset * NewDirX,
+                                0.0f),
+                        CVector(OldDirX, OldDirY, 0.0f), CVector(NewDirX, NewDirY, 0.0f), Interp,
+                        pNewVehicle->AutoPilot.TimeToGetToNextLink, Result, ResultSpeed);
+
+                    float PullBackDistance = 2.0f;
+                    Diff =
+                        ThePaths.FindNodePointer(FromNode)->GetCoors() - ThePaths.FindNodePointer(ToNode)->GetCoors();
+                    float DiffLength = Diff.Magnitude();
+                    SetCoors = Result + Diff * (PullBackDistance / DiffLength);
+                    SetCoors.z = ThePaths.FindNodePointer(FromNode)->GetCoors().z * (1.0f - Fraction) +
+                                 Fraction * ThePaths.FindNodePointer(ToNode)->GetCoors().z;
+
+                    if (bIsBoat)
+                    {
+                        float WaterZ;
+                        if (CWaterLevel::GetWaterLevel(SetCoors.x, SetCoors.y, SetCoors.z, &WaterZ, true, NULL))
+                        {
+                            ClosestZ = WaterZ;
+                        }
+                        else
+                        {
+                            delete pNewVehicle;
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        ClosestZ = 1.0e9f;
+                        if (CWorld::ProcessVerticalLine(SetCoors, 1000.0f, TestColPoint, TestEntity, true, false, false,
+                                                        false, true, false, NULL))
+                        {
+                            ClosestZ = TestColPoint.GetPosition().z;
+                        }
+                        if (CWorld::ProcessVerticalLine(SetCoors, -1000.0f, TestColPoint, TestEntity, true, false,
+                                                        false, false, true, false, NULL))
+                        {
+                            if (ABS(TestColPoint.GetPosition().z - SetCoors.z) < ABS(ClosestZ - SetCoors.z))
+                            {
+                                ClosestZ = TestColPoint.GetPosition().z;
+                            }
+                        }
+                    }
+
+                    if (ClosestZ == 1.0e9f || ABS(ClosestZ - SetCoors.z) > 7.0f)
+                    {
+                        delete pNewVehicle;
+                        return;
+                    }
+
+                    if (CModelInfo::IsBoatModel(pNewVehicle->GetModelIndex()))
+                    {
+                        SetCoors.z = ClosestZ;
+                        pNewVehicle->ExtendedRemovalRange = 255;
+                    }
+                    else
+                    {
+                        SetCoors.z = ClosestZ + pNewVehicle->GetHeightAboveRoad();
+                    }
+                    pNewVehicle->SetPosition(SetCoors);
+                    pNewVehicle->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+
+                    RelSpeed = ResultSpeed / 60.0f - PlayerSpeed;
+                    RelCoors = Result - PlayerPos;
+
+                    if (CarRating != CARRATING_COPS)
+                    {
+                        if (CarRating != CARRATING_POLICEBOAT)
+                        {
+                            if (bIsBoat)
+                            {
+                                pNewVehicle->SetStatus(STATUS_PHYSICS);
+                            }
+                            else if (pNewVehicle->GetStatus() != STATUS_PHYSICS)
+                            {
+                                pNewVehicle->SetStatus(STATUS_SIMPLE);
+                            }
+                        }
+                        else
+                        {
+                            pNewVehicle->SetStatus(STATUS_PHYSICS);
+                        }
+                    }
+                    else
+                    {
+                        if (pNewVehicle->AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
+                            pNewVehicle->SetStatus(STATUS_SIMPLE);
+                        else
+                            pNewVehicle->SetStatus(STATUS_PHYSICS);
+                    }
+
+                    CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewVehicle->GetRwObject(), 0);
+                    if (CCheat::IsCheatActive(CCheat::FUNHOUSE_CHEAT) &&
+                        pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                    {
+                        pNewVehicle->AddVehicleUpgrade(MI_HYDRAULICS);
+                    }
+
+                    if (pNewVehicle->GetIsOnScreen())
+                    {
+                        Dist = (PlayerPos - pNewVehicle->GetPosition()).Magnitude2D();
+                        if (Dist > CMaths::Max(170.0f, pNewVehicle->ExtendedRemovalRange) *
+                                       TheCamera.GenerationDistMultiplier ||
+                            Dist < TheCamera.GenerationDistMultiplier * 150.0f)
+                        {
+                            delete pNewVehicle;
+                            return;
+                        }
+                        if ((TheCamera.GetPosition() - pNewVehicle->GetPosition()).Magnitude2D() <
+                                TheCamera.GenerationDistMultiplier * 120.0f ||
+                            bTopDown)
+                        {
+                            delete pNewVehicle;
+                            return;
+                        }
+                        if (pNewVehicle->GetModelIndex() == 484)  // marquis
+                        {
+                            delete pNewVehicle;
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        Dist = (PlayerPos - pNewVehicle->GetPosition()).Magnitude2D();
+                        if (Dist > (CMaths::Max(pNewVehicle->ExtendedRemovalRange, 170.0f) * (1.0f / 170.0f)) * 45.0f && !bTopDown)
+                        {
+                            delete pNewVehicle;
+                            return;
+                        }
+                    }
+
+                    CWorld::FindObjectsKindaColliding(
+                        pNewVehicle->GetPosition(),
+                        CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundSphere().m_fRadius, true, &Num, 2,
+                        NULL, false, true, true, false, false);
+                    if (Num != 0 || !(RelSpeed.x * RelCoors.x + RelSpeed.y * RelCoors.y < 0.0f))
+                    {
+                        delete pNewVehicle;
+                        return;
+                    }
+
+                    ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pNewVehicle->GetModelIndex()))
+                        ->ChooseVehicleColour(pNewVehicle->m_colour1, pNewVehicle->m_colour2, pNewVehicle->m_colour3,
+                                              pNewVehicle->m_colour4, 1);
+                    CWorld::Add(pNewVehicle);
+
+                    if (pNewVehicle->GetModelIndex() == 531 || pNewVehicle->GetModelIndex() == 532 ||
+                        pNewVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)  // tractor, combine
+                    {
+                        pNewVehicle->AutoPilot.CruiseSpeed = pNewVehicle->AutoPilot.CruiseSpeed / 3;
+                    }
+                    if (CGameLogic::LaRiotsActiveHere())
+                    {
+                        pNewVehicle->m_nHealth = CGeneral::GetRandomNumber() % 1000;
+                    }
+                    if (CarRating == CARRATING_COPS)
+                    {
+                        LastTimeLawEnforcerCreated = CTimer::GetTimeInMilliseconds();
+                    }
+                    if (pNewVehicle->GetModelIndex() == 457)  // caddy
+                    {
+                        pNewVehicle->SetStatus(STATUS_PHYSICS);
+                        pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+                    }
+
+                    if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                    {
+                        switch (CarRating)
+                        {
+                        case CARRATING_NORMAL:
+                        case CARRATING_WORKER:
+                        case CARRATING_BIG:
+                        case CARRATING_TAXI:
+                        case CARRATING_COPS:
+                            if (CGeneral::GetRandomNumberInRange(0, 20) == 0)
+                            {
+                                ((CAutomobile *)pNewVehicle)->SetRandomDamage(false);
+                            }
+                            break;
+                        case CARRATING_POORFAMILY:
+                        case CARRATING_GANG1:
+                        case CARRATING_GANG1 + 1:
+                        case CARRATING_GANG1 + 2:
+                        case CARRATING_GANG1 + 3:
+                        case CARRATING_GANG1 + 4:
+                        case CARRATING_GANG1 + 5:
+                        case CARRATING_GANG1 + 6:
+                        case CARRATING_GANG1 + 7:
+                        case CARRATING_GANG1 + 8:
+                        case CARRATING_GANG10:
+                            if (CGeneral::GetRandomNumberInRange(0, 8) == 0)
+                            {
+                                ((CAutomobile *)pNewVehicle)->SetRandomDamage(true);
+                            }
+                            break;
+                        }
+                    }
+
+                    if (pNewVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE &&
+                        pNewVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS)
+                    {
+                        pNewVehicle->SetStatus(STATUS_PHYSICS);
+                        pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS;
+                    }
+
+                    if (!bIsBoat && CarRating != CARRATING_COPS &&
+                        FindPlayerPed(-1)->GetWantedLevel() == WANTED_CLEAN &&
+                        (CCheat::IsCheatActive(CCheat::MADDRIVERS_CHEAT) || TimeNextMadDriverChaseCreated <= 0.0f) &&
+                        !bNoPoliceChasing && CreatePoliceChase(pNewVehicle, CarRating, FromNode))
+                    {
+                        if (CGameLogic::LaRiotsActiveHere())
+                            TimeNextMadDriverChaseCreated = CGeneral::GetRandomNumberInRange(240.0f, 480.0f);
+                        else
+                            TimeNextMadDriverChaseCreated = CGeneral::GetRandomNumberInRange(600.0f, 1200.0f);
+                    }
+                    else if (bMadDriver)
+                    {
+                        if ((pNewVehicle->GetModelIndex() == 463 || pNewVehicle->GetModelIndex() == 461 ||
+                             pNewVehicle->GetModelIndex() == 521 || pNewVehicle->GetModelIndex() == 522 ||
+                             pNewVehicle->GetModelIndex() == 581 || pNewVehicle->GetModelIndex() == 586) &&
+                            !gbLARiots && CGeneral::GetRandomNumberInRange(0, 7) == 0 &&
+                            CreateConvoy(pNewVehicle, CarRating))
+                        {
+                            SetUpDriverAndPassengersForVehicle(pNewVehicle, CarRating, 1, true, false, 99);
+                        }
+                        else
+                        {
+                            SetUpDriverAndPassengersForVehicle(pNewVehicle, CarRating, 1, true, false, 99);
+                            pNewVehicle->SetStatus(STATUS_PHYSICS);
+                            pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+                            pNewVehicle->AutoPilot.CruiseSpeed += 10.0f;
+                            pNewVehicle->SetMoveSpeed(pNewVehicle->GetForward() * pNewVehicle->AutoPilot.CruiseSpeed *
+                                                      0.02f);
+                            if (CGameLogic::LaRiotsActiveHere() || CCheat::IsCheatActive(CCheat::MADDRIVERS_CHEAT))
+                            {
+                                if (pNewVehicle->pDriver)
+                                    pNewVehicle->pDriver->m_nPedFlags.bWantedByPolice = true;
+                            }
+                            pNewVehicle->m_nVehicleFlags.bMadDriver = true;
+                        }
+                    }
+                    else if (CarRating != CARRATING_COPS && CarRating != CARRATING_POLICEBOAT)
+                    {
+                        bCarIsBeingCreated = true;
+                        SetUpDriverAndPassengersForVehicle(pNewVehicle, CarRating, 0, false, false, 99);
+                        bCarIsBeingCreated = false;
+                    }
+                    else
+                    {
+                        CCarAI::AddPoliceCarOccupants(pNewVehicle, false);
+                    }
+
+                    if (CarRating == CARRATING_COPS || CarRating == CARRATING_POLICEBOAT)
+                    {
+                        pNewVehicle->ChangeLawEnforcerState(true);
+                    }
+                    CStreaming::PossiblyStreamCarOutAfterCreation(pNewVehicle->GetModelIndex());
+                    ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pNewVehicle->GetModelIndex()))
+                        ->IncreaseNumTimesUsed();
+                }
+            }
+        }
+    }
+}
+#endif
 
 CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup)
 {
@@ -5830,6 +7545,200 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEnt
     }
 }
 
+#ifdef NONMATCHING
+// 7 bytes off: in the distance to the bend cl stores Link1X (`fstp [esp+0x10]`) before the first GetPosition()'s
+// `lea ebp, [eax+0x30]`, the original after it. Tried: dropping SteerIn, Orientation1/2, DiffLength or Link2X/Y's
+// initialisers, an if/return GetPosition(), m_vehicleType, sqrtf, a DistToBend local, the link order. Unlike Android: the
+// angles are `n * PI / 180.0f` (their last bit differs from Android's literals), each IsEmpty() test returns on its own
+// (the first one before the registers are saved), the direction products are bracketed, and SteerInForBend isn't a
+// local: the original computes `2 * OrientationDiff / PI` again at each use.
+bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3,
+                                   CLinkAddress Link4, Int8 InvertDirLink1, Int8 InvertDirLink2, Int8 InvertDirLink3,
+                                   Int8 InvertDirLink4, float Speed, float *pTargetOrientation,
+                                   float *pSpeedMultiplierBend, float *pBendAngle, float *pDistToBend,
+                                   CVector *pInPoint)
+{
+    float MinimumTurn, MinimumTurn_WideRoad, SlowdownForBend;
+
+    if (Link1.IsEmpty())
+        return false;
+    if (Link2.IsEmpty())
+        return false;
+
+    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+    {
+        MinimumTurn = 20.0f * PI / 180.0f;
+        MinimumTurn_WideRoad = 40.0f * PI / 180.0f;
+        SlowdownForBend = 50.0f;
+    }
+    else
+    {
+        MinimumTurn = 30.0f * PI / 180.0f;
+        MinimumTurn_WideRoad = 60.0f * PI / 180.0f;
+        SlowdownForBend = 40.0f;
+    }
+
+    *pSpeedMultiplierBend = 1.0f;
+
+    if (!ThePaths.IsRegionLoaded(Link1))
+        return false;
+    if (!ThePaths.IsRegionLoaded(Link2))
+        return false;
+
+    CCarPathLink *pLink1 = ThePaths.FindLinkPointer(Link1);
+    CCarPathLink *pLink2 = ThePaths.FindLinkPointer(Link2);
+
+    // how far away is the bend?
+    float Link1X = pLink1->GetCoorsX();
+    float Link1Y = pLink1->GetCoorsY();
+    *pDistToBend = CMaths::Sqrt((Link1X - pVehicle->GetPosition().x) * (Link1X - pVehicle->GetPosition().x) +
+                                (Link1Y - pVehicle->GetPosition().y) * (Link1Y - pVehicle->GetPosition().y));
+
+    if (*pDistToBend > 60.0f)
+        return false;
+
+    // skip very short links
+    if (!Link3.IsEmpty())
+    {
+        CCarPathLink *pLink3 = ThePaths.FindLinkPointer(Link3);
+        if ((pLink2->GetCoorsX() - pLink3->GetCoorsX()) * (pLink2->GetCoorsX() - pLink3->GetCoorsX()) +
+                (pLink2->GetCoorsY() - pLink3->GetCoorsY()) * (pLink2->GetCoorsY() - pLink3->GetCoorsY()) <
+            10.0f * 10.0f)
+        {
+            pLink2 = pLink3;
+            InvertDirLink2 = InvertDirLink3;
+        }
+
+        if (!Link4.IsEmpty())
+        {
+            CCarPathLink *pLink4 = ThePaths.FindLinkPointer(Link4);
+            if ((pLink2->GetCoorsX() - pLink4->GetCoorsX()) * (pLink2->GetCoorsX() - pLink4->GetCoorsX()) +
+                    (pLink2->GetCoorsY() - pLink4->GetCoorsY()) * (pLink2->GetCoorsY() - pLink4->GetCoorsY()) <
+                10.0f * 10.0f)
+            {
+                pLink2 = pLink4;
+                InvertDirLink2 = InvertDirLink4;
+            }
+        }
+    }
+
+    float Link2X = pLink2->GetCoorsX();
+    float Link2Y = pLink2->GetCoorsY();
+
+    float Dir1X = (pLink1->DirXb * 0.01f) * InvertDirLink1;
+    float Dir1Y = (pLink1->DirYb * 0.01f) * InvertDirLink1;
+    float Dir2X = (pLink2->DirXb * 0.01f) * InvertDirLink2;
+    float Dir2Y = (pLink2->DirYb * 0.01f) * InvertDirLink2;
+
+    // how sharp is the bend?
+    float Orientation1 =
+        CGeneral::GetATanOfXY(pVehicle->GetMatrix().GetForward().x, pVehicle->GetMatrix().GetForward().y);
+    float Orientation2 = CGeneral::GetATanOfXY(Dir2X, Dir2Y);
+
+    float OrientationDiff = Orientation1 - Orientation2;
+
+    while (OrientationDiff > PI)
+        OrientationDiff -= TWOPI;
+    while (OrientationDiff < -PI)
+        OrientationDiff += TWOPI;
+
+    if (ABS(OrientationDiff) < MinimumTurn)
+        return false;
+
+    if (pLink2->LanesTo + pLink2->LanesFro >= 4 && pLink1->LanesTo + pLink1->LanesFro >= 4 &&
+        ABS(OrientationDiff) < MinimumTurn_WideRoad)
+        return false;
+
+    *pBendAngle = OrientationDiff;
+
+    // the outermost lanes of the first link: the one nearest the second link is where we cut the corner from
+    float CandidateA_X = Link1X + Dir1Y * (pLink1->LanesTo - 1.0f + pLink1->OneWayLaneOffset()) * LANE_WIDTH;
+    float CandidateA_Y = Link1Y - Dir1X * (pLink1->LanesTo - 1.0f + pLink1->OneWayLaneOffset()) * LANE_WIDTH;
+    float CandidateB_X = Link1X - Dir1Y * (pLink1->LanesFro - 1.0f + pLink1->OneWayLaneOffset()) * LANE_WIDTH;
+    float CandidateB_Y = Link1Y + Dir1X * (pLink1->LanesFro - 1.0f + pLink1->OneWayLaneOffset()) * LANE_WIDTH;
+    float ClosestPoint1X, ClosestPoint1Y;
+    float ClosestPoint2X, ClosestPoint2Y;
+    float OutSidePointX, OutSidePointY;
+
+    if ((CandidateA_X - Link2X) * (CandidateA_X - Link2X) + (CandidateA_Y - Link2Y) * (CandidateA_Y - Link2Y) <
+        (CandidateB_X - Link2X) * (CandidateB_X - Link2X) + (CandidateB_Y - Link2Y) * (CandidateB_Y - Link2Y))
+    {
+        ClosestPoint1X = CandidateA_X;
+        ClosestPoint1Y = CandidateA_Y;
+        OutSidePointX = CandidateB_X;
+        OutSidePointY = CandidateB_Y;
+    }
+    else
+    {
+        ClosestPoint1X = CandidateB_X;
+        ClosestPoint1Y = CandidateB_Y;
+        OutSidePointX = CandidateA_X;
+        OutSidePointY = CandidateA_Y;
+    }
+
+    // don't swing out too far
+    CVector2D Diff(OutSidePointX - ClosestPoint1X, OutSidePointY - ClosestPoint1Y);
+    float DiffLength = Diff.Magnitude();
+    if (DiffLength > 11.0f)
+    {
+        OutSidePointX = ClosestPoint1X + Diff.x * (11.0f / DiffLength);
+        OutSidePointY = ClosestPoint1Y + Diff.y * (11.0f / DiffLength);
+    }
+
+    // the lane of the second link nearest the first link
+    CandidateA_X = Link2X + Dir2Y * (pLink2->LanesTo - 1.0f + pLink2->OneWayLaneOffset()) * LANE_WIDTH;
+    CandidateA_Y = Link2Y - Dir2X * (pLink2->LanesTo - 1.0f + pLink2->OneWayLaneOffset()) * LANE_WIDTH;
+    CandidateB_X = Link2X - Dir2Y * (pLink2->LanesFro - 1.0f + pLink2->OneWayLaneOffset()) * LANE_WIDTH;
+    CandidateB_Y = Link2Y + Dir2X * (pLink2->LanesFro - 1.0f + pLink2->OneWayLaneOffset()) * LANE_WIDTH;
+
+    if ((CandidateA_X - Link1X) * (CandidateA_X - Link1X) + (CandidateA_Y - Link1Y) * (CandidateA_Y - Link1Y) <
+        (CandidateB_X - Link1X) * (CandidateB_X - Link1X) + (CandidateB_Y - Link1Y) * (CandidateB_Y - Link1Y))
+    {
+        ClosestPoint2X = CandidateA_X;
+        ClosestPoint2Y = CandidateA_Y;
+    }
+    else
+    {
+        ClosestPoint2X = CandidateB_X;
+        ClosestPoint2Y = CandidateB_Y;
+    }
+
+    // where the two lanes cross is the point to aim for (the corner itself when the links are about parallel)
+    // original bug: the y test lacks its `< 0.1f`, so it holds whenever the y directions differ at all
+    if (ABS(Dir1X - Dir2X) < 0.1f && ABS(Dir1Y - Dir2Y))
+    {
+        pInPoint->x = ClosestPoint1X;
+        pInPoint->y = ClosestPoint1Y;
+    }
+    else
+    {
+        FindIntersection2Lines(ClosestPoint1X, ClosestPoint1Y, Dir1X, Dir1Y, ClosestPoint2X, ClosestPoint2Y, Dir2X,
+                               Dir2Y, &pInPoint->x, &pInPoint->y);
+    }
+
+    if (*pDistToBend < SlowdownForBend)
+    {
+        *pSpeedMultiplierBend =
+            1.0f - MIN(1.0f, ABS(2.0f * OrientationDiff / PI)) * 0.6f * (SlowdownForBend - *pDistToBend) / SlowdownForBend;
+    }
+
+    // the distance before the bend at which to steer for the inside point: the DWARF's SteerIn (line 8823), the
+    // compare on 8824
+    float SteerIn = MIN(1.0f, ABS(2.0f * OrientationDiff / PI)) * 20.0f * MAX(0.2f, MIN(1.0f, Speed / 30.0f));
+    if (*pDistToBend < SteerIn)
+    {
+        *pTargetOrientation =
+            CGeneral::GetATanOfXY(pInPoint->x - pVehicle->GetPosition().x, pInPoint->y - pVehicle->GetPosition().y);
+    }
+    else
+    {
+        *pTargetOrientation =
+            CGeneral::GetATanOfXY(OutSidePointX - pVehicle->GetPosition().x, OutSidePointY - pVehicle->GetPosition().y);
+    }
+    return true;
+}
+#endif
+
 // Android keeps the two squared speeds in locals (SqrSpeedUs, SqrSpeedPlayer); with them, the distance's x term loads
 // its two GetPosition() factors the other way round
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle, float TargetX, float TargetY,
@@ -6032,26 +7941,20 @@ void CCarCtrl::SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, f
     }
 }
 
-#ifdef NONMATCHING
-// the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
-// [edx]), 8 bytes here (with a pop edi between them); the same shows in FindPercDependingOnDistToLink,
-// GetAIHeliToAttackPlayer and the other block/escort steering. Tried: the terms the other way round, CVector2D and
-// CMaths::Sqr forms, a local per difference, extra parentheses The offset is a scoped local: with Android's temporary
-// the CVector's stores are scheduled differently, and TargetPoint_Ahead.x goes to another slot.
+// Android keeps the car-to-target angle in CarToTarget, which nothing reads and the asm never stores: with that local
+// the squared distance's x term loads its two GetPosition() factors the other way round (it follows the function's
+// count of valued locals, docs/symptoms/2026-11-09-1505-*). The offset is Android's temporary again.
 void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetCar, float OffsetX, float OffsetY,
                                               float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
                                               bool *pHandBrake)
 {
     float CarOrientation, TargetOrientation, AngleDiff, Speed, SpeedDiff;
-    float CarDirX, CarDirY, Length, ReqSpeed, CarToTarget;
+    float CarDirX, CarDirY, Length, ReqSpeed;
     float DistToTarget, PastTarget, TargetSpeed, MaxSteerAngle;
     CVector SpeedVector;
     CVector Side, PlayerSpeed, Front, TargetPoint, TargetPoint_Ahead;
 
-    {
-        CVector Offset(OffsetX, OffsetY, 0.0f);
-        TargetPoint = pTargetCar->GetMatrix() * Offset;
-    }
+    TargetPoint = pTargetCar->GetMatrix() * CVector(OffsetX, OffsetY, 0.0f);
     TargetPoint += pTargetCar->GetMoveSpeed() * 1.0f;
 
     *pHandBrake = false;
@@ -6090,7 +7993,7 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
     if (AngleDiff > MaxSteerAngle)
         AngleDiff = MaxSteerAngle;
 
-    CarToTarget = CGeneral::GetATanOfXY(TargetPoint.x - pCar->GetPosition().x, TargetPoint.y - pCar->GetPosition().y);
+    CGeneral::GetATanOfXY(TargetPoint.x - pCar->GetPosition().x, TargetPoint.y - pCar->GetPosition().y);
 
     PastTarget = CarDirX * (TargetPoint.x - pCar->GetPosition().x) + CarDirY * (TargetPoint.y - pCar->GetPosition().y);
     DistToTarget = CMaths::Sqrt((TargetPoint.x - pCar->GetPosition().x) * (TargetPoint.x - pCar->GetPosition().x) +
@@ -6151,7 +8054,6 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
 
     *pSteerAngle = AngleDiff;
 }
-#endif
 
 void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                           float *pBrakePedal, bool *pHandBrake)
@@ -6273,6 +8175,715 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
     *pSteerAngle = AngleDiff;
     *pHandBrake = false;
 }
+
+#ifdef NONMATCHING
+// Unlike Android's: both links' regions are checked before their directions are read, the target point is a CVector
+// (z = 0) built from the link and pulled back by 0.35 of the distance, the target entity's position is copied to
+// TargetCoors once for the RAMCAR/BLOCKCAR/ESCORT cases, and the gas and brake are MIN(limit, x) in an if/else. Same
+// instructions, stack slots and size as the original; only the x87 scheduling differs in three places (the four link
+// coordinates at the top, the Target CVector and the CarToFirstNode arguments): the original issues the next link's
+// address arithmetic and coordinate load before the faddp/fstp of the previous sum, where this finishes the sum first.
+// Not moved by: the locals' count (dummy locals 1 to 8), their declaration order, CVector or pointer locals for the
+// links, `* 0.125f` or `pLinks + GetIndex()` forms of the header accessors, dropping DotP or the orientation locals
+void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
+                                               float *pBrakePedal, bool *pHandBrake)
+{
+    float TargetOrientation, CarOrientation, AngleDiff;
+    float CarDirX, CarDirY, Length;
+    float DistanceToLink, DistanceToNewLink, SpeedMultiplierBend;
+    float OldDirX, OldDirY, NewDirX, NewDirY, dX, dY, dX2, dY2;
+    float Speed, ReqSpeed, SpeedDiff;
+    float SpeedMultiplier, CarToFirstNode;
+    float SpeedMultiplierTraffic, OrientationOldLink, OrientationNewLink;
+    CVector TargetCoors, SpeedVector;
+    float OldLaneOffset, NewLaneOffset;
+    float OldLinkCoorsX, OldLinkCoorsY, NewLinkCoorsX, NewLinkCoorsY;
+    float DotP, MaxSteerAngle;
+    CVector Target;
+
+    if (StopCarIfNodesAreInvalid(pVehicle))
+        return;
+
+    CarDirX = pVehicle->m_pMat->GetForward().x;
+    CarDirY = pVehicle->m_pMat->GetForward().y;
+    Length = CMaths::Sqrt(CarDirX * CarDirX + CarDirY * CarDirY);
+    if (Length != 0.0f)
+    {
+        CarDirX /= Length;
+        CarDirY /= Length;
+    }
+    else
+    {
+        CarDirX = 1.0f;
+    }
+
+    if (!ThePaths.IsRegionLoaded(pVehicle->AutoPilot.OldLink) || !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewLink))
+    {
+        *pBrakePedal = 1.0f;
+        *pGasPedal = 0.0f;
+        *pSteerAngle = 0.0f;
+        *pHandBrake = false;
+        return;
+    }
+
+    OldDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+    OldDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+
+    NewDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+    NewDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+
+    OldLaneOffset =
+        (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
+        LANE_WIDTH;
+    NewLaneOffset =
+        (pVehicle->AutoPilot.NewLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->OneWayLaneOffset()) *
+        LANE_WIDTH;
+
+    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+    {
+        OldLaneOffset += 0.27f * LANE_WIDTH;
+        NewLaneOffset += 0.27f * LANE_WIDTH;
+    }
+
+    OldLinkCoorsX = ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldLaneOffset * OldDirY;
+    OldLinkCoorsY = ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX;
+
+    NewLinkCoorsX = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() + NewLaneOffset * NewDirY;
+    NewLinkCoorsY = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - NewLaneOffset * NewDirX;
+
+    dX = pVehicle->GetPosition().x - OldLinkCoorsX;
+    dY = pVehicle->GetPosition().y - OldLinkCoorsY;
+    DistanceToLink = CMaths::Sqrt(dX * dX + dY * dY);
+
+    dX2 = NewLinkCoorsX - OldLinkCoorsX;
+    dY2 = NewLinkCoorsY - OldLinkCoorsY;
+    DistanceToNewLink = CMaths::Sqrt(dX2 * dX2 + dY2 * dY2);
+
+    // have we passed the old link (or are close enough to it)?
+    DotP = dX2 * dX + dY2 * dY;
+
+    if (DistanceToLink < 5.0f || (DotP > 0.0f && DistanceToLink < 8.0f) ||
+        DotP / (DistanceToLink * DistanceToNewLink) > 0.7f ||
+        pVehicle->AutoPilot.NewLink == pVehicle->AutoPilot.OldLink)
+    {
+        if (PickNextNodeAccordingStrategy(pVehicle))
+        {
+            // the roads give no useful path (none found, far longer than the straight line, or used up): a far-away
+            // mission becomes its close version, which heads straight for the target
+            switch (pVehicle->AutoPilot.Mission)
+            {
+            case CAutoPilot::MISSION_GOTOCOORDINATES:
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE;
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                                      pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal,
+                                                      pBrakePedal, pHandBrake);
+                return;
+            case CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE:
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE;
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                                      pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal,
+                                                      pBrakePedal, pHandBrake);
+                return;
+            case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKPLAYER_CLOSE;
+                TargetCoors = FindPlayerCoors(-1);
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle,
+                                                      pGasPedal, pBrakePedal, pHandBrake);
+                return;
+            case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_APPROACHPLAYER_CLOSE;
+                TargetCoors = FindPlayerCoors(-1);
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle,
+                                                      pGasPedal, pBrakePedal, pHandBrake);
+                return;
+            case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_RAMPLAYER_CLOSE;
+                TargetCoors = FindPlayerCoors(-1);
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle,
+                                                      pGasPedal, pBrakePedal, pHandBrake);
+                return;
+            case CAutoPilot::MISSION_RAMCAR_FARAWAY:
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_RAMCAR_CLOSE;
+                TargetCoors = pVehicle->AutoPilot.pTargetEntity->GetPosition();
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle,
+                                                      pGasPedal, pBrakePedal, pHandBrake);
+                return;
+            case CAutoPilot::MISSION_BLOCKCAR_FARAWAY:
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKCAR_CLOSE;
+                TargetCoors = pVehicle->AutoPilot.pTargetEntity->GetPosition();
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle,
+                                                      pGasPedal, pBrakePedal, pHandBrake);
+                return;
+            case CAutoPilot::MISSION_ESCORT_LEFT_FARAWAY:
+            case CAutoPilot::MISSION_ESCORT_RIGHT_FARAWAY:
+            case CAutoPilot::MISSION_ESCORT_REAR_FARAWAY:
+            case CAutoPilot::MISSION_ESCORT_FRONT_FARAWAY:
+                pVehicle->AutoPilot.Mission = pVehicle->AutoPilot.Mission - (CAutoPilot::MISSION_ESCORT_LEFT_FARAWAY -
+                                                                             CAutoPilot::MISSION_ESCORT_LEFT);
+                TargetCoors = pVehicle->AutoPilot.pTargetEntity->GetPosition();
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle,
+                                                      pGasPedal, pBrakePedal, pHandBrake);
+                return;
+            }
+        }
+
+        if (!ThePaths.IsRegionLoaded(pVehicle->AutoPilot.OldLink) ||
+            !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewLink))
+        {
+            *pBrakePedal = 1.0f;
+            *pGasPedal = 0.0f;
+            *pSteerAngle = 0.0f;
+            *pHandBrake = false;
+            return;
+        }
+
+        OldLaneOffset =
+            (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
+            LANE_WIDTH;
+
+        dX = ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldLaneOffset * OldDirY -
+             pVehicle->GetPosition().x;
+        dY = ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX -
+             pVehicle->GetPosition().y;
+        DistanceToLink = CMaths::Sqrt(dX * dX + dY * dY);
+
+        OldDirX =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirOldLink;
+        OldDirY =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirOldLink;
+        NewDirX =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirNewLink;
+        NewDirY =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirNewLink;
+    }
+
+    // aim at a point before the link, closer as we get nearer
+    Target = CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldLaneOffset * OldDirY,
+                     ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX,
+                     0.0f);
+    Target.x -= OldDirX * DistanceToLink * 0.35f;
+    Target.y -= OldDirY * DistanceToLink * 0.35f;
+
+    if (DistanceToLink > 40.0f)
+    {
+        Target = CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldLaneOffset * OldDirY,
+                         ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX,
+                         0.0f);
+    }
+
+    TargetOrientation =
+        CGeneral::GetATanOfXY(Target.x - pVehicle->GetPosition().x, Target.y - pVehicle->GetPosition().y);
+    CarOrientation = CGeneral::GetATanOfXY(CarDirX, CarDirY);
+
+    if (pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS ||
+        pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS_OBEYLIGHTS ||
+        pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS)
+    {
+        TargetOrientation = FindAngleToWeaveThroughTraffic(pVehicle, NULL, TargetOrientation, CarOrientation, 1.0f);
+    }
+
+    AngleDiff = TargetOrientation - CarOrientation;
+
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+
+    MaxSteerAngle = FindMaxSteerAngle(pVehicle);
+    if (AngleDiff < -MaxSteerAngle)
+        AngleDiff = -MaxSteerAngle;
+    if (AngleDiff > MaxSteerAngle)
+        AngleDiff = MaxSteerAngle;
+
+    Speed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) * 60.0f;
+
+    switch (pVehicle->AutoPilot.DrivingMode)
+    {
+    case CAutoPilot::DRIVINGMODE_STOPFORCARS:
+    case CAutoPilot::DRIVINGMODE_SLOWDOWNFORCARS:
+    case CAutoPilot::DRIVINGMODE_STOPFORCARS_IGNORELIGHTS:
+    case CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS:
+        SpeedMultiplierTraffic = FindMaximumSpeedForThisCarInTraffic(pVehicle) / pVehicle->AutoPilot.CruiseSpeed;
+        break;
+    default:
+        SpeedMultiplierTraffic = 1.0f;
+        break;
+    }
+
+    switch (pVehicle->AutoPilot.DrivingMode)
+    {
+    case CAutoPilot::DRIVINGMODE_STOPFORCARS:
+    case CAutoPilot::DRIVINGMODE_SLOWDOWNFORCARS:
+    case CAutoPilot::DRIVINGMODE_AVOIDCARS_OBEYLIGHTS:
+    case CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS:
+        if (CTrafficLights::ShouldCarStopForLight(pVehicle, false))
+        {
+            CCarAI::CarHasReasonToStop(pVehicle);
+            SpeedMultiplierTraffic = 0.0f;
+        }
+        break;
+    }
+
+    if (CTrafficLights::ShouldCarStopForBridge(pVehicle))
+    {
+        CCarAI::CarHasReasonToStop(pVehicle);
+        SpeedMultiplierTraffic = 0.0f;
+    }
+
+    // slow down when the car isn't pointing at the link or the road bends
+    OldLaneOffset =
+        (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
+        LANE_WIDTH;
+
+    CarToFirstNode = CGeneral::GetATanOfXY(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() +
+                                               OldLaneOffset * OldDirY - pVehicle->GetPosition().x,
+                                           ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() -
+                                               OldLaneOffset * OldDirX - pVehicle->GetPosition().y);
+
+    SpeedMultiplier = FindSpeedMultiplier(CarToFirstNode - CarOrientation, 0.4f, 1.2f, 0.4f);
+
+    OrientationOldLink = CGeneral::GetATanOfXY(OldDirX, OldDirY);
+    OrientationNewLink = CGeneral::GetATanOfXY(NewDirX, NewDirY);
+    SpeedMultiplierBend = FindSpeedMultiplier(OrientationOldLink - OrientationNewLink, 0.1f, 1.2f, 0.4f);
+
+    if (DistanceToLink > 40.0f || pVehicle->AutoPilot.CruiseSpeed < 12)
+        SpeedMultiplierBend = 1.0f;
+    else
+        SpeedMultiplierBend = 1.0f - (1.0f - SpeedMultiplierBend) * (1.0f - DistanceToLink / 40.0f);
+
+    SpeedMultiplier = MIN(MIN(SpeedMultiplier, SpeedMultiplierBend), SpeedMultiplierTraffic);
+
+    ReqSpeed = SpeedMultiplier * pVehicle->AutoPilot.CruiseSpeed;
+
+    SpeedDiff = ReqSpeed - Speed;
+
+    *pBrakePedal = 0.0f;
+
+    if (ReqSpeed < 0.05f && SpeedDiff < 0.03f)
+    {
+        *pBrakePedal = 1.0f;
+        *pGasPedal = 0.0f;
+    }
+    else if (SpeedDiff > 0.0f)
+    {
+        if (Speed < 2.0f)
+            *pGasPedal = MIN(1.0f, SpeedDiff * 0.25f);
+        else
+            *pGasPedal = MIN(1.0f, SpeedDiff * 0.125f);
+
+        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX && SpeedDiff > 3.0f)
+        {
+            CBmx *pBmx = (CBmx *)pVehicle;
+            if (pBmx->m_fControlPedaling <= 0.0f)
+                pBmx->m_fControlPedaling = 10.0f;
+        }
+    }
+    else
+    {
+        *pGasPedal = 0.0f;
+
+        *pBrakePedal = MIN(0.5f, SpeedDiff / -12.0f);
+    }
+
+    *pSteerAngle = AngleDiff;
+    *pHandBrake = false;
+
+    // a car heading for its target coordinates that has arrived sideways turns around
+    if ((pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES ||
+         pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE) &&
+        pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE)
+    {
+        float Dist = (pVehicle->GetPosition() - pVehicle->AutoPilot.TargetCoors).Magnitude();
+
+        if (Dist < 8.0f)
+        {
+            // original bug: this projects the car's position, not its offset from TargetCoors, on its heading, so the
+            // test depends on where on the map the car is
+            float Forward = DotProduct(pVehicle->GetPosition(), pVehicle->GetMatrix().GetForward());
+
+            if (ABS(Forward) / Dist < 0.2f)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_REVERSE;
+                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+            }
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Unlike Android's: both links' regions are checked first (as in SteerAICarWithPhysicsFollowPath), and the link search
+// is a `while (true)` loop with a break: Android's `for` with the test in its header makes cl inline
+// CNodeAddress::operator< and the Links/Nodes arrays' constructors, which the original calls (sub_420980 and the vector
+// constructor iterator; docs/symptoms/2026-11-09-1834-a-loop-form-sets-the-inline-weights-after-it.md). The second,
+// dead OldDirX..NewDirY set and the unused CVectors have to stay: removing either moves registers. Still differs: the
+// frame is 8 bytes bigger (0x70 against 0x68), and the x87 scheduling of the link coordinates at the top and in the
+// ClipTargetOrientationToLink interpolations is the one SteerAICarWithPhysicsFollowPath shows; writing the
+// interpolation's coordinates as `Link->CoorsX * 0.125f` by hand puts its products in the original's order (the inlined
+// GetCoorsX() lets cl move the 0.125 after the PercOldLink product)
+void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
+                                                      float *pBrakePedal, bool *pHandBrake)
+{
+    float TargetOrientation, BendAngle, DistToBend, CarOrientation, AngleDiff;
+    float CarDirX, CarDirY, Length;
+    float DistanceToLink, DistanceToNewLink, SpeedMultiplierBend;
+    float dX, dY, dY2, dX2, OldDirX, OldDirY, NewDirX, NewDirY;
+    float Speed, ReqSpeed, SpeedDiff;
+    float SpeedMultiplier;
+    float SpeedMultiplierTraffic;
+    CVector InPoint, TargetCoors, SpeedVector;
+    float OldLinkCoorsY, OldLinkCoorsX, NewLinkCoorsY, NewLinkCoorsX;
+    float DotP, MaxSteerAngle;
+    bool bDontAccellerate = false;
+    bool bTurningIsUrgent = false;
+
+    if (StopCarIfNodesAreInvalid(pVehicle))
+        return;
+
+    // speed along the car's heading
+    Speed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->m_pMat->GetForward()) * 60.0f;
+
+    CarDirX = pVehicle->m_pMat->GetForward().x;
+    CarDirY = pVehicle->m_pMat->GetForward().y;
+    Length = CMaths::Sqrt(CarDirX * CarDirX + CarDirY * CarDirY);
+    if (Length != 0.0f)
+    {
+        CarDirX /= Length;
+        CarDirY /= Length;
+    }
+    else
+    {
+        CarDirX = 1.0f;
+    }
+
+    if (!ThePaths.IsRegionLoaded(pVehicle->AutoPilot.OldLink) || !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewLink))
+    {
+        *pBrakePedal = 1.0f;
+        *pGasPedal = 0.0f;
+        *pSteerAngle = 0.0f;
+        *pHandBrake = false;
+        return;
+    }
+
+    OldDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+    OldDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+
+    NewDirX =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+    NewDirY =
+        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+
+    // racing cars drive through the middle of the links
+    OldLinkCoorsX = ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX();
+    OldLinkCoorsY = ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY();
+    NewLinkCoorsX = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX();
+    NewLinkCoorsY = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY();
+
+    dX = pVehicle->GetPosition().x - OldLinkCoorsX;
+    dY = pVehicle->GetPosition().y - OldLinkCoorsY;
+    DistanceToLink = CMaths::Sqrt(dX * dX + dY * dY);
+
+    dX2 = NewLinkCoorsX - OldLinkCoorsX;
+    dY2 = NewLinkCoorsY - OldLinkCoorsY;
+    DistanceToNewLink = CMaths::Sqrt(dX2 * dX2 + dY2 * dY2);
+
+    // have we passed the old link (or are close enough to it)?
+    DotP = dX2 * dX + dY2 * dY;
+
+    if (DistanceToLink < 8.0f || (DotP > 0.0f && DistanceToLink < 12.0f) ||
+        DotP / (DistanceToLink * DistanceToNewLink) > 0.7f ||
+        pVehicle->AutoPilot.NewLink == pVehicle->AutoPilot.OldLink)
+    {
+        // make sure there are enough nodes on the route
+        if (pVehicle->AutoPilot.NumPathNodes < 4)
+        {
+            ThePaths.DoPathSearch(PFGRAPH_CARS, pVehicle->GetPosition(), pVehicle->AutoPilot.NewNode,
+                                  pVehicle->AutoPilot.TargetCoors, pVehicle->AutoPilot.aPathNodeList,
+                                  &pVehicle->AutoPilot.NumPathNodes, CAutoPilot::CAR_NUM_PATHNODES_LOOKAHEAD, NULL,
+                                  999999.9f, NULL, 999999.9f, pVehicle->AutoPilot.bDontGoAgainstTraffic,
+                                  EmptyNodeAddress, pVehicle->GetModelIndex() == 539, false);
+
+            if (pVehicle->AutoPilot.NumPathNodes > 0)
+            {
+                pVehicle->AutoPilot.RemoveOnePathNode();
+
+                if (pVehicle->AutoPilot.NumPathNodes > 0 &&
+                    pVehicle->AutoPilot.NewNode == pVehicle->AutoPilot.aPathNodeList[0])
+                {
+                    pVehicle->AutoPilot.RemoveOnePathNode();
+                }
+            }
+            if (pVehicle->AutoPilot.NumPathNodes < 1)
+            {
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE;
+                SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                                      pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal,
+                                                      pBrakePedal, pHandBrake);
+                return;
+            }
+        }
+
+        // move on to the next node of the route
+        pVehicle->AutoPilot.VeryOldNode = pVehicle->AutoPilot.OldNode;
+        pVehicle->AutoPilot.OldNode = pVehicle->AutoPilot.NewNode;
+        pVehicle->AutoPilot.NewNode = pVehicle->AutoPilot.aPathNodeList[0];
+        pVehicle->AutoPilot.RemoveOnePathNode();
+
+        pVehicle->AutoPilot.VeryOldLink = pVehicle->AutoPilot.OldLink;
+        pVehicle->AutoPilot.OldLink = pVehicle->AutoPilot.NewLink;
+        pVehicle->AutoPilot.InvertDirVeryOldLink = pVehicle->AutoPilot.InvertDirOldLink;
+        pVehicle->AutoPilot.InvertDirOldLink = pVehicle->AutoPilot.InvertDirNewLink;
+        pVehicle->AutoPilot.OldLane = pVehicle->AutoPilot.NewLane;
+
+        Int32 Link;
+
+        // find the link between the old and the new node
+        Link = 0;
+        while (true)
+        {
+            if (ThePaths
+                    .pAdjacentNodes[pVehicle->AutoPilot.OldNode.GetRegion()]
+                                   [ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->IndexAdjacentNodes + Link] ==
+                pVehicle->AutoPilot.NewNode)
+                break;
+            Link++;
+        }
+
+        pVehicle->AutoPilot.NewLink =
+            ThePaths.pAdjacentLinks[pVehicle->AutoPilot.OldNode.GetRegion()]
+                                   [ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->IndexAdjacentNodes + Link];
+
+        if (pVehicle->AutoPilot.OldNode < pVehicle->AutoPilot.NewNode)
+        {
+            pVehicle->AutoPilot.InvertDirNewLink = -1;
+        }
+        else
+        {
+            pVehicle->AutoPilot.InvertDirNewLink = 1;
+        }
+
+        OldDirX =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirOldLink;
+        OldDirY =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirOldLink;
+        NewDirX =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirNewLink;
+        NewDirY =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+                pVehicle->AutoPilot.InvertDirNewLink;
+    }
+
+    // the links ahead of us, to look for bends
+    CLinkAddress Links[8];
+    Int8 InvertDirLinks[8];
+    CNodeAddress Nodes[8];
+
+    Links[0] = pVehicle->AutoPilot.OldLink;
+    InvertDirLinks[0] = pVehicle->AutoPilot.InvertDirOldLink;
+    Nodes[0] = pVehicle->AutoPilot.OldNode;
+
+    Links[1] = pVehicle->AutoPilot.NewLink;
+    InvertDirLinks[1] = pVehicle->AutoPilot.InvertDirNewLink;
+    Nodes[1] = pVehicle->AutoPilot.NewNode;
+
+    for (Int32 C = 0; C < 4; C++)
+    {
+        if (C < pVehicle->AutoPilot.NumPathNodes)
+        {
+            CNodeAddress NextNode = pVehicle->AutoPilot.aPathNodeList[C];
+
+            if (!NextNode.IsEmpty())
+            {
+                Nodes[C + 2] = NextNode;
+                Links[C + 2] = ThePaths.FindLinkBetweenNodes(Nodes[C + 1], NextNode);
+                if (Nodes[C + 1] < Nodes[C + 2])
+                {
+                    InvertDirLinks[C + 2] = -1;
+                }
+                else
+                {
+                    InvertDirLinks[C + 2] = 1;
+                }
+            }
+            else
+            {
+                Links[C + 2].SetEmpty();
+                Nodes[C + 2].SetEmpty();
+            }
+        }
+        else
+        {
+            Links[C + 2].SetEmpty();
+            Nodes[C + 2].SetEmpty();
+        }
+    }
+
+    for (Int32 C = 6; C < 8; C++)
+    {
+        Links[C].SetEmpty();
+        Nodes[C].SetEmpty();
+    }
+
+    SpeedMultiplierBend = 1.0f;
+    CLinkAddress TurnLink;
+
+    for (Int32 TurnsAhead = 0; TurnsAhead < 4; TurnsAhead++)
+    {
+        if (DealWithBend_Racing(pVehicle, Links[TurnsAhead], Links[TurnsAhead + 1], Links[TurnsAhead + 2],
+                                Links[TurnsAhead + 3], InvertDirLinks[TurnsAhead], InvertDirLinks[TurnsAhead + 1],
+                                InvertDirLinks[TurnsAhead + 2], InvertDirLinks[TurnsAhead + 3], Speed,
+                                &TargetOrientation, &SpeedMultiplierBend, &BendAngle, &DistToBend, &InPoint))
+        {
+            TurnLink = Links[TurnsAhead];
+            bTurningIsUrgent = true;
+            break;
+        }
+    }
+
+    CarOrientation = CGeneral::GetATanOfXY(CarDirX, CarDirY);
+
+    if (TurnLink.IsEmpty())
+    {
+        // no bend ahead: keep pointing the way we go, clipped to the links ahead
+        TargetOrientation = CarOrientation;
+
+        for (Int32 C = 5; C >= 2; C--)
+        {
+            if (!Links[C].IsEmpty())
+            {
+                ClipTargetOrientationToLink(pVehicle, Links[C], InvertDirLinks[C], &TargetOrientation,
+                                            ThePaths.FindLinkPointer(Links[C])->GetCoorsX(),
+                                            ThePaths.FindLinkPointer(Links[C])->GetCoorsY());
+            }
+        }
+
+        ClipTargetOrientationToLink(pVehicle, pVehicle->AutoPilot.NewLink, pVehicle->AutoPilot.InvertDirNewLink,
+                                    &TargetOrientation,
+                                    ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX(),
+                                    ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY());
+        float PercOldLink = FindPercDependingOnDistToLink(pVehicle, pVehicle->AutoPilot.OldLink);
+        ClipTargetOrientationToLink(
+            pVehicle, pVehicle->AutoPilot.OldLink, pVehicle->AutoPilot.InvertDirOldLink, &TargetOrientation,
+            (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) +
+                ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX()),
+            (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) +
+                ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY()));
+    }
+    else
+    {
+        if (pVehicle->AutoPilot.OldLink != TurnLink)
+        {
+            ClipTargetOrientationToLink(pVehicle, pVehicle->AutoPilot.NewLink, pVehicle->AutoPilot.InvertDirNewLink,
+                                        &TargetOrientation,
+                                        ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX(),
+                                        ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY());
+        }
+        float PercOldLink = FindPercDependingOnDistToLink(pVehicle, pVehicle->AutoPilot.OldLink);
+        PercOldLink = (PercOldLink + 2.0f) / 3.0f;
+        ClipTargetOrientationToLink(
+            pVehicle, pVehicle->AutoPilot.OldLink, pVehicle->AutoPilot.InvertDirOldLink, &TargetOrientation,
+            (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) +
+                ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX()),
+            (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) +
+                ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY()));
+    }
+
+    TargetOrientation = FindAngleToWeaveThroughTraffic(pVehicle, NULL, TargetOrientation, CarOrientation, 2.0f);
+
+    AngleDiff = TargetOrientation - CarOrientation;
+
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+
+    MaxSteerAngle = FindMaxSteerAngle(pVehicle);
+
+    if (AngleDiff < -MaxSteerAngle)
+    {
+        AngleDiff = -MaxSteerAngle;
+        bDontAccellerate = true;
+    }
+
+    if (AngleDiff > MaxSteerAngle)
+    {
+        AngleDiff = MaxSteerAngle;
+        bDontAccellerate = true;
+    }
+
+    SpeedMultiplierTraffic = 1.0f;
+
+    if (CTrafficLights::ShouldCarStopForBridge(pVehicle))
+    {
+        CCarAI::CarHasReasonToStop(pVehicle);
+        SpeedMultiplierTraffic = 0.0f;
+    }
+
+    SpeedMultiplier = MIN(SpeedMultiplierTraffic, SpeedMultiplierBend);
+
+    ReqSpeed = SpeedMultiplier * pVehicle->AutoPilot.CruiseSpeed;
+
+    SpeedDiff = ReqSpeed - Speed;
+
+    *pBrakePedal = 0.0f;
+
+    if (ReqSpeed < 0.05f && SpeedDiff < 0.03f)
+    {
+        *pBrakePedal = 1.0f;
+        *pGasPedal = 0.0f;
+    }
+    else if (SpeedDiff > 0.0f)
+    {
+        if (bDontAccellerate && Speed > 7.0f)
+        {
+            *pGasPedal = 0.0f;
+        }
+        else
+        {
+            if (Speed < 2.0f)
+                *pGasPedal = MIN(1.0f, SpeedDiff * 0.25f);
+            else
+                *pGasPedal = MIN(1.0f, SpeedDiff * 0.125f);
+
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX && SpeedDiff > 3.0f)
+            {
+                CBmx *pBmx = (CBmx *)pVehicle;
+                if (pBmx->m_fControlPedaling <= 0.0f)
+                    pBmx->m_fControlPedaling = 15.0f;
+            }
+        }
+    }
+    else
+    {
+        *pGasPedal = 0.0f;
+
+        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+        {
+            *pBrakePedal = MIN(1.0f, -SpeedDiff / 15.0f);
+        }
+        else
+        {
+            *pBrakePedal = MIN(0.5f, -SpeedDiff / 20.0f);
+        }
+    }
+
+    *pSteerAngle = AngleDiff;
+    *pHandBrake = false;
+}
+#endif
 
 #ifdef NONMATCHING
 // Unlike Android's: the time test is a 64-bit integer compare, and the wobble adds the link's whole 16-bit address (no
@@ -6706,12 +9317,12 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
 }
 #endif
 
-#ifdef NONMATCHING
 // Unlike Android's: GOTOCOORDINATES_STRAIGHTLINE and _ACCURATE are one case (the original's jump table gives them one
-// target). Still 0x4f bytes short: the original keeps the identical bodies of MISSION_NONE and EMERGENCYVEHICLE_STOP /
-// STOP_FOREVER, and of the straight-line cases and SLOWLY_DRIVE_TOWARDS_PLAYER_1, apart, each with its own registers
-// (cl merges ours; return for break and the cases reordered or merged change nothing), and the ram distance's x term
-// loads its two GetPosition() factors the other way round
+// target), and the case bodies follow the original's layout, with that case before MISSION_NONE and
+// SLOWLY_DRIVE_TOWARDS_PLAYER_1 just before _2: in Android's order cl merges the identical bodies of MISSION_NONE and
+// the stop cases, and of the straight-line cases and SLOWLY_DRIVE_TOWARDS_PLAYER_1, which the original keeps apart.
+// APPROACHPLAYER_CLOSE's distance goes straight into its `if` (Android keeps it in Dist): with that local the ram
+// distance's x term loads its two GetPosition() factors the other way round (docs/symptoms/2026-11-09-1505-*).
 void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                  float *pBrakePedal, bool *pHandBrake)
 {
@@ -6835,8 +9446,7 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
         break;
     case CAutoPilot::MISSION_APPROACHPLAYER_CLOSE:
     {
-        float Dist = (FindPlayerCoors(-1) - pVehicle->GetPosition()).Magnitude();
-        if (Dist < 10.0f)
+        if ((FindPlayerCoors(-1) - pVehicle->GetPosition()).Magnitude() < 10.0f)
         {
             *pSteerAngle = 0.0f;
             *pGasPedal = 0.0f;
@@ -6899,6 +9509,12 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
             ((CPhysical *)pVehicle->AutoPilot.pTargetEntity)->GetMoveSpeed().y, pSteerAngle, pGasPedal, pBrakePedal,
             pHandBrake);
         break;
+    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
+                                              pHandBrake);
+        break;
     case CAutoPilot::MISSION_NONE:
         *pSteerAngle = 0.0f;
         *pGasPedal = 0.0f;
@@ -6911,17 +9527,6 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
         *pGasPedal = 0.0f;
         *pHandBrake = true;
         *pBrakePedal = 0.5f;
-        break;
-    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE:
-    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE:
-        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
-                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
-                                              pHandBrake);
-        break;
-    case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1:
-        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
-                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
-                                              pHandBrake);
         break;
     case CAutoPilot::MISSION_CRUISE:
     case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
@@ -6962,6 +9567,11 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
         break;
     case CAutoPilot::MISSION_BOAT_CIRCLEPLAYER:
         SteerAIBoatWithPhysicsCirclingPlayer(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
+                                              pHandBrake);
         break;
     case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2:
         SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, FindPlayerCoors(-1).x, FindPlayerCoors(-1).y, pSteerAngle,
@@ -7069,4 +9679,3 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
         break;
     }
 }
-#endif

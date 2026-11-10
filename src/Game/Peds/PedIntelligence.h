@@ -435,8 +435,9 @@ class CPedIntelligence
     friend class CRunningScript;
     // Android's IsPedStuckInAir and ClearPedStuckInAir are inline members here, but any inline member added to this
     // class changes cl's code for CEventHandler::ComputePotentialPedCollideResponse (its two stack loads swap), so the
-    // task reads m_stuckChecker itself
+    // task and the event read m_stuckChecker themselves
     friend class CTaskComplexStuckInAir;
+    friend class CEventStuckInAir;
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34

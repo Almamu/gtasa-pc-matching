@@ -39,6 +39,15 @@ public:
 class CConversationForPed
 {
 public:
+    // From the DWARF, as Android has it: m_Status's values
+    enum
+    {
+        STATUS_INACTIVE,
+        STATUS_PLAYER_SPEAKING,
+        STATUS_PED_SPEAKING,
+        STATUS_WAITINGFORINPUT,
+    };
+
     Int32 m_FirstNode;
     Int32 m_CurrentNode;
     CPed *m_pPed;

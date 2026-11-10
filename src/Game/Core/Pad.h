@@ -375,7 +375,12 @@ public:
     bool DPadRightDown() { return NewState.DPadRight != 0; }
     bool ButtonCrossJustUp() { return !NewState.ButtonCross && OldState.ButtonCross; }
     // Android's reads its touch library: PC's reads the keyboard state (DealWithTxdWriteError, 0x731520)
-    bool GetEscapeJustDown() { return NewKeyState.kESC && !OldKeyState.kESC; }
+    bool GetEscapeJustDown()
+    {
+        if (NewKeyState.kESC && !OldKeyState.kESC)
+            return true;
+        return false;
+    }
     static void FixPadsAfterSave();
 };
 

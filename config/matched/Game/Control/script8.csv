@@ -1,4 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+470030,src/Game/Control/script8.cpp,?GetTurnSpeed@CPhysical@@QBEABVCVector@@XZ,matching,16,90,,,,
+48de60,src/Game/Control/script8.cpp,??1CTaskSimpleRunAnim@@UAE@XZ,matching,16,90,,,,
+48dea0,src/Game/Control/script8.cpp,?GetTaskType@CTaskSimpleRunAnim@@UBEHXZ,matching,16,90,,,,
+48deb0,src/Game/Control/script8.cpp,?Clone@CTaskSimpleCower@@UBEPAVCTask@@XZ,matching,112,90,8384d0,32,cc,8384d0
 48df20,src/Game/Control/script8.cpp,?IsInterruptable@CTaskSimpleCower@@UBE_NPBVCPed@@@Z,matching,16,90,,,,
 48df30,src/Game/Control/script8.cpp,??0CTaskSimpleScratchHead@@QAE@XZ,matching,48,90,,,,
 48df60,src/Game/Control/script8.cpp,?Clone@CTaskSimpleScratchHead@@UBEPAVCTask@@XZ,matching,112,90,8384f0,32,cc,8384f0
@@ -14,6 +18,17 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48e170,src/Game/Control/script8.cpp,?Clear@CPointRoute@@QAEXXZ,matching,16,90,,,,
 48e180,src/Game/Control/script8.cpp,?Add@CPointRoute@@QAE_NABVCVector@@@Z,matching,48,90,,,,
 48e1b0,src/Game/Control/script8.cpp,?GetResponseTaskType@CEventEditableResponse@@QBEHXZ,matching,16,90,,,,
+48e360,src/Game/Control/script8.cpp,??0CTaskSimpleSay@@QAE@HH@Z,matching,48,90,,,,
+48e390,src/Game/Control/script8.cpp,?Clone@CTaskSimpleSay@@UBEPAVCTask@@XZ,matching,144,90,8385b0,32,cc,8385b0
+48e420,src/Game/Control/script8.cpp,?GetTaskType@CTaskSimpleSay@@UBEHXZ,matching,16,90,,,,
+48e430,src/Game/Control/script8.cpp,?MakeAbortable@CTaskSimpleSay@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
+48e440,src/Game/Control/script8.cpp,?ProcessPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z,matching,128,90,,,,
+48e4e0,src/Game/Control/script8.cpp,??1CTaskSimpleSay@@UAE@XZ,matching,16,90,,,,
+48e750,src/Game/Control/script8.cpp,??0CTaskSimplePause@@QAE@H@Z,matching,48,90,,,,
+48e900,src/Game/Control/script8.cpp,??1CTaskSimpleCower@@UAE@XZ,matching,16,90,,,,
+48e930,src/Game/Control/script8.cpp,??1CTaskSimpleScratchHead@@UAE@XZ,matching,16,90,,,,
+48e960,src/Game/Control/script8.cpp,??1CTaskSimpleUseAtm@@UAE@XZ,matching,16,90,,,,
+48e970,src/Game/Control/script8.cpp,??0CTaskSimpleHandsUp@@QAE@H@Z,matching,64,90,,,,
 48e9b0,src/Game/Control/script8.cpp,?IsInterruptable@CTaskSimpleHandsUp@@UBE_NPBVCPed@@@Z,matching,16,90,,,,
 48e9c0,src/Game/Control/script8.cpp,?Clone@CTaskSimpleHandsUp@@UBEPAVCTask@@XZ,matching,128,90,838630,32,cc,838630
 48ea40,src/Game/Control/script8.cpp,??_GCTaskSimpleHandsUp@@UAEPAXI@Z,matching,32,90,,,,

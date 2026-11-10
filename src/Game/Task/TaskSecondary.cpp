@@ -195,8 +195,6 @@ bool CTaskComplexFacial::MakeAbortable(CPed *pPed, const int iPriority, const CE
     return false;
 }
 
-#ifdef NONMATCHING
-// not worked through against the asm yet
 CTask *CTaskComplexFacial::CreateNextSubTask(CPed *pPed)
 {
     if (!pPed->IsAlive() && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
@@ -217,17 +215,13 @@ CTask *CTaskComplexFacial::CreateNextSubTask(CPed *pPed)
 
     return new CTaskSimplePause(5000);
 }
-#endif
 
-#ifdef NONMATCHING
-// 74 bytes differ, Android's source unchanged
 CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->IsPlayer())
         m_chews = false;
     return new CTaskSimplePause(5000);
 }
-#endif
 
 #ifdef NONMATCHING
 // not worked through against the asm yet

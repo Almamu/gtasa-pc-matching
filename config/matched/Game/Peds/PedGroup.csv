@@ -1,4 +1,11 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5f6190,src/Game/Peds/PedGroup.cpp,??0CEventCreatePartnerTask@@QAE@HPAVCPed@@EM@Z,matching,112,90,83de10,32,cc,83de10
+5f6200,src/Game/Peds/PedGroup.cpp,??1CEventCreatePartnerTask@@UAE@XZ,matching,96,90,83de30,32,cc,83de30
+5f6260,src/Game/Peds/PedGroup.cpp,?GetEventType@CEventCreatePartnerTask@@UBEHXZ,matching,16,90,,,,
+5f6270,src/Game/Peds/PedGroup.cpp,?GetLifeTime@CEventCreatePartnerTask@@UBEHXZ,matching,16,90,,,,
+5f6280,src/Game/Peds/PedGroup.cpp,?Clone@CEventCreatePartnerTask@@UBEPAVCEvent@@XZ,matching,112,90,83de50,32,cc,83de50
+5f62f0,src/Game/Peds/PedGroup.cpp,?AffectsPed@CEventCreatePartnerTask@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
+5f6300,src/Game/Peds/PedGroup.cpp,??_GCEventCreatePartnerTask@@UAEPAXI@Z,matching,32,90,,,,
 5f6430,src/Game/Peds/PedGroup.cpp,??0CPedGroupDefaultTaskAllocator@@QAE@XZ,matching,16,90,,,,
 5f6440,src/Game/Peds/PedGroup.cpp,??1CPedGroupDefaultTaskAllocator@@QAE@XZ,matching,16,90,,,,
 5f6450,src/Game/Peds/PedGroup.cpp,??0CPedGroupDefaultTaskAllocatorFollowAnyMeans@@QAE@XZ,matching,16,90,,,,
@@ -19,6 +26,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f6540,src/Game/Peds/PedGroup.cpp,??0CPedGroupDefaultTaskAllocatorSitInLeaderCar@@QAE@XZ,matching,16,90,,,,
 5f6550,src/Game/Peds/PedGroup.cpp,??1CPedGroupDefaultTaskAllocatorSitInLeaderCar@@QAE@XZ,matching,16,90,,,,
 5f6560,src/Game/Peds/PedGroup.cpp,?GetType@CPedGroupDefaultTaskAllocatorSitInLeaderCar@@UBEHXZ,matching,16,90,,,,
+5f6680,src/Game/Peds/PedGroup.cpp,?Clone@CTaskComplexBeStill@@UBEPAVCTask@@XZ,matching,80,90,83deb0,32,cc,83deb0
+5f66d0,src/Game/Peds/PedGroup.cpp,?GetTaskType@CTaskComplexBeStill@@UBEHXZ,matching,16,90,,,,
+5f6700,src/Game/Peds/PedGroup.cpp,??1CTaskComplexBeStill@@UAE@XZ,matching,16,90,,,,
+5f67f0,src/Game/Peds/PedGroup.cpp,?Clone@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEPAVCTask@@XZ,matching,128,90,83def0,32,cc,83def0
+5f6870,src/Game/Peds/PedGroup.cpp,?GetTaskType@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEHXZ,matching,16,90,,,,
 5f6950,src/Game/Peds/PedGroup.cpp,?GetObjectForPedToHold@CPedGroupMembership@@SAHXZ,matching,80,90,,,,
 5f69a0,src/Game/Peds/PedGroup.cpp,?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,matching,16,90,,,,
 5f69b0,src/Game/Peds/PedGroup.cpp,?GetMember@CPedGroupMembership@@QBEPAVCPed@@H@Z,matching,16,90,,,,
