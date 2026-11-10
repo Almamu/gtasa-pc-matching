@@ -1,0 +1,11 @@
+name,label
+??1CAEStreamingChannel@@UAE@XZ,_ZN19CAEStreamingChannelD2Ev
+??3@YAXPAX@Z,_ZdlPv
+??_7CAEStreamingChannel@@6B@,_ZTV19CAEStreamingChannel
+??_ECAEStreamingChannel@@UAEPAXI@Z,_ZN19CAEStreamingChannelD0Ev
+?AESmoothFadeThread@@3VCAESmoothFadeThread@@A,AESmoothFadeThread
+?Play@CAEStreamingChannel@@UAEXFCM@Z,_ZN19CAEStreamingChannel4PlayEsaf
+?RequestFade@CAESmoothFadeThread@@QAE_NPAUIDirectSoundBuffer@@MF_N@Z,_ZN19CAESmoothFadeThread11RequestFadeEP9OALSourcefsb
+?Service@CAEStreamingChannel@@UAEXXZ,_ZN19CAEStreamingChannel7ServiceEv
+?SetFrequencyScalingFactor@CAEStreamingChannel@@UAEXM@Z,_ZN19CAEStreamingChannel25SetFrequencyScalingFactorEf
+?UpdatePlayTime@CAEStreamingChannel@@QAEJXZ,_ZN19CAEStreamingChannel14UpdatePlayTimeEv
