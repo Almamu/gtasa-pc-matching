@@ -26,10 +26,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
-#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
-#include "../Renderer/Coronas.h"
 #include "../Renderer/Shadows.h"
-#include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/windmodifiers.h"
@@ -40,6 +37,12 @@
 #include "../Task/TaskGoTo.h"
 #include "../Weapons/explosion.h"
 #include "WaterLevel.h"
+#ifdef NONMATCHING
+// only SearchLightCone's draft uses these
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Renderer/Coronas.h"
+#include "../Renderer/Sprite.h"
+#endif
 
 // defined in Weapon.cpp (the DWARF declares it there)
 void FireOneInstantHitRound(CVector *pStart, CVector *pEnd, Int32 Damage);
