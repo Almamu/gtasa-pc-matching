@@ -1,4 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+62ec30,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleIKChain@@UBEHXZ,matching,16,90,,,,
+62ec40,src/Game/Task/TaskBasic.cpp,??0CScriptedBrainTaskStoreEntry@@QAE@XZ,matching,16,90,,,,
+62ec50,src/Game/Task/TaskBasic.cpp,??1CScriptedBrainTaskStoreEntry@@QAE@XZ,matching,16,90,,,,
 62ec60,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleHitFromBack@@QAE@XZ,matching,48,90,,,,
 62ec90,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleHitFromBack@@UBEPAVCTask@@XZ,matching,112,90,840210,32,cc,840210
 62ed00,src/Game/Task/TaskBasic.cpp,?IsInterruptable@CTaskSimpleHitFromBack@@UBE_NPBVCPed@@@Z,matching,16,90,,,,

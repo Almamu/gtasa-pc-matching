@@ -163,6 +163,7 @@ CTaskSimpleWaitForBus__scalar_dtor,__placed_f6389b0,0
 CTask_86DB48__clone,__placed_f633b00,0
 CTask_86DB48__constructor,__placed_f6339c0,0
 CTask_86DB48__destructor,__placed_f633a90,0
+CTask_86DB48__getId,__placed_f62ec30,0
 CTask_86DB48__m18,__placed_f639450,0
 CTask_86DB48__m1C,__placed_f633c80,0
 CTask_86DB48__m24,__placed_f633bd0,0
@@ -777,6 +778,7 @@ def_631E74,__placed_f631e50,249
 def_637DE9,__placed_f637db0,368
 def_638064,__placed_f638040,249
 def_63860E,__placed_f6385d0,708
+dummy_62EC40,__placed_f62ec40,0
 dummy_62FD00,__placed_f62fd00,0
 dummy_630F70,__placed_f630f70,0
 dummy_631990,__placed_f631990,0
@@ -1571,6 +1573,7 @@ loc_639f3e,__placed_f639e40,254
 loc_639f55,__placed_f639e40,277
 loc_639f61,__placed_f639e40,289
 loc_639fa8,__placed_f639f90,24
+nullsub_136,__placed_f62ec50,0
 sub_62fd50,__placed_f62fd50,0
 sub_630100,__placed_f630100,0
 sub_631260,__placed_f631260,0
