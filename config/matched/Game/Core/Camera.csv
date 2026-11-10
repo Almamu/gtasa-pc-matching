@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+411a00,src/Game/Core/Camera.cpp,??YCVector@@QAEAAV0@ABV0@@Z,matching,48,90,,,,
 41cc70,src/Game/Core/Camera.cpp,?GetRight@CPlaceable@@QBE?AVCVector@@XZ,matching,64,90,,,,
 420c40,src/Game/Core/Camera.cpp,?IsSphereVisible@CCamera@@QAE_NABVCVector@@MPBVCMatrix@@@Z,matching,256,90,,,,
 420d40,src/Game/Core/Camera.cpp,?IsSphereVisible@CCamera@@QAE_NABVCVector@@M@Z,matching,80,90,,,,

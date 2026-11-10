@@ -1,4 +1,5 @@
 label,base,offset
+CPlaceable__SetPositionVector,__placed_f4241c0,0
 _ZN20CAEWeaponAudioEntityC2Ev,__placed_f507560,0
 _ZN26CAEGlobalWeaponAudioEntity13AddAudioEventEi11eWeaponTypeP9CPhysical,__placed_f4dfaa0,0
 _ZN26CAEGlobalWeaponAudioEntity14ProjectileFireE11eWeaponTypeP9CPhysicali,__placed_f4df060,0
@@ -16,6 +17,7 @@ _eh_unwind_5075b0_0,__placed_x5075b0,0
 _eh_unwind_5075b0_1,__placed_x5075b0,8
 def_4DF349,__placed_f4df210,2111
 jpt_4DF349,__placed_f4df210,2156
+loc_4241e5,__placed_f4241c0,37
 loc_4defb1,__placed_f4def90,33
 loc_4defb3,__placed_f4def90,35
 loc_4defc5,__placed_f4def90,53
