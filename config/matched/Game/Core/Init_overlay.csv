@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+470000,src/Game/Core/Init_overlay.cpp,?Pow@CMaths@@SAMMM@Z,matching,16,90,,,,
 5ba060,src/Game/Core/Init_overlay.cpp,?ValidateVersion@@YAXXZ,matching,192,90,,,,
 5ba120,src/Game/Core/Init_overlay.cpp,?D3DDeviceRestoreCallback@@YAXXZ,matching,48,90,,,,
 5ba150,src/Game/Core/Init_overlay.cpp,?DoHaspChecks@@YA_NXZ,matching,16,90,,,,
