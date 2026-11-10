@@ -19,7 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 404010,src/Game/Buildings/Building.cpp,?Delete@?$CPool@VCBuilding@@V1@@@QAEXPAVCBuilding@@@Z,matching,64,90,,,,
 404050,src/Game/Buildings/Building.cpp,?IsValidPtr@?$CPool@VCBuilding@@V1@@@QAE_NPAVCBuilding@@@Z,matching,64,90,,,,
 404090,src/Game/Buildings/Building.cpp,??2CBuilding@@SAPAXI@Z,matching,16,90,,,,
-4040a0,src/Game/Buildings/Building.cpp,??3CBuilding@@SAXPAX@Z,equivalent,64,90,,,,
+4040a0,src/Game/Buildings/Building.cpp,??3CBuilding@@SAXPAX@Z,dual,64,90,,,,
 4040e0,src/Game/Buildings/Building.cpp,?IsBuildingPointerValid@@YA_NPAVCBuilding@@@Z,matching,80,90,,,,
 404130,src/Game/Buildings/Building.cpp,??_GCBuilding@@UAEPAXI@Z,matching,80,90,,,,
 404180,src/Game/Buildings/Building.cpp,??1CBuilding@@UAE@XZ,matching,16,90,,,,

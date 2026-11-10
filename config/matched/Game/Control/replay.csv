@@ -37,7 +37,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 45c920,src/Game/Control/replay.cpp,?GetJustIndex@?$CPool@VCPed@@VCCopPed@@@@QAEHPAVCPed@@@Z,matching,32,90,,,,
 45c940,src/Game/Control/replay.cpp,?sub_45c940@@YAXPAVCPed@@E@Z,matching,304,90,,,,
 45ca70,src/Game/Control/replay.cpp,?ProcessPedUpdate@CReplay@@SAXPAVCPed@@MPAVCAddressInReplayBuffer@@@Z,matching,672,90,837a40,32,cc,837a40
-45cd10,src/Game/Control/replay.cpp,?sub_45cd10@CPacketVehicleUpdate@@QAEXPAVCVehicle@@E@Z,equivalent,160,90,,,,
+45cd10,src/Game/Control/replay.cpp,?sub_45cd10@CPacketVehicleUpdate@@QAEXPAVCVehicle@@E@Z,dual,160,90,,,,
 45cdb0,src/Game/Control/replay.cpp,?sub_45cdb0@CPacketVehicleUpdate@@QAEXPAVCVehicle@@M@Z,matching,240,90,,,,
 45cea0,src/Game/Control/replay.cpp,?DealWithNewPedPacket@CReplay@@SAPAVCPed@@PAVCPacketNewPed@@_NPAVCPacketPlayerClothes@@@Z,equivalent,448,00,837a60,48,cc,837a60
 45d060,src/Game/Control/replay.cpp,?sub_45d060@@YAXXZ,nonmatching,816,90,,,,
@@ -55,11 +55,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 45e220,src/Game/Control/replay.cpp,?Init@CReplay@@SAXXZ,matching,128,90,,,,
 45e2a0,src/Game/Control/replay.cpp,?GoToNextBlock@CReplay@@SAXXZ,matching,96,90,,,,
 45e300,src/Game/Control/replay.cpp,?RecordThisFrame@CReplay@@SAXXZ,nonmatching,2224,90,,,,
-45ebb0,src/Game/Control/replay.cpp,?RecordVehicleDeleted@CReplay@@SAXPAVCVehicle@@@Z,equivalent,112,90,,,,
-45ec20,src/Game/Control/replay.cpp,?RecordPedDeleted@CReplay@@SAXPAVCPed@@@Z,equivalent,112,90,,,,
+45ebb0,src/Game/Control/replay.cpp,?RecordVehicleDeleted@CReplay@@SAXPAVCVehicle@@@Z,dual,112,90,,,,
+45ec20,src/Game/Control/replay.cpp,?RecordPedDeleted@CReplay@@SAXPAVCPed@@@Z,dual,112,90,,,,
 45ec90,src/Game/Control/replay.cpp,?EmptyReplayBuffer@CReplay@@SAXXZ,matching,64,90,,,,
 45ecd0,src/Game/Control/replay.cpp,?RestoreStuffFromMem@CReplay@@SAXXZ,matching,592,90,,,,
-45ef20,src/Game/Control/replay.cpp,?InitialisePedPoolConversionTable@CReplay@@SAXXZ,equivalent,128,90,,,,
+45ef20,src/Game/Control/replay.cpp,?InitialisePedPoolConversionTable@CReplay@@SAXXZ,dual,128,90,,,,
 45efa0,src/Game/Control/replay.cpp,?InitialiseVehiclePoolConversionTable@CReplay@@SAXXZ,matching,128,90,,,,
 45f020,src/Game/Control/replay.cpp,?StorePlayerInfoVariables@CReplay@@SAXXZ,matching,48,90,,,,
 45f050,src/Game/Control/replay.cpp,?FinishPlayback@CReplay@@SAXXZ,matching,304,90,,,,

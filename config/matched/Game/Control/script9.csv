@@ -1,9 +1,9 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 492f20,src/Game/Control/script9.cpp,??0CEntitySeekPosCalculatorRadiusAngleOffset@@QAE@XZ,matching,32,90,,,,
 492f60,src/Game/Control/script9.cpp,??1CEntitySeekPosCalculatorRadiusAngleOffset@@QAE@XZ,matching,16,90,,,,
-492f90,src/Game/Control/script9.cpp,?AddScriptEffectSystem@CTheScripts@@SAHPAVFxSystem_c@@@Z,equivalent,64,90,,,,
+492f90,src/Game/Control/script9.cpp,?AddScriptEffectSystem@CTheScripts@@SAHPAVFxSystem_c@@@Z,dual,64,90,,,,
 492fd0,src/Game/Control/script9.cpp,?RemoveScriptEffectSystem@CTheScripts@@SAXH@Z,matching,48,90,,,,
-493000,src/Game/Control/script9.cpp,?AddScriptSearchLight@CTheScripts@@SAHMMMPAVCEntity@@MMMMM@Z,equivalent,352,90,,,,
+493000,src/Game/Control/script9.cpp,?AddScriptSearchLight@CTheScripts@@SAHMMMPAVCEntity@@MMMMM@Z,dual,352,90,,,,
 493160,src/Game/Control/script9.cpp,?RemoveScriptSearchLight@CTheScripts@@SAXH@Z,matching,288,90,,,,
 493280,src/Game/Control/script9.cpp,?IsPointWithinSearchLight@CTheScripts@@SAEAAVCVector@@H@Z,matching,224,90,,,,
 493360,src/Game/Control/script9.cpp,?MoveSearchLightBetweenTwoPoints@CTheScripts@@SAXHMMMMMMM@Z,nonmatching,192,90,,,,
@@ -18,7 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 493810,src/Game/Control/script9.cpp,?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,96,90,,,,
 493870,src/Game/Control/script9.cpp,??_G?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXI@Z,matching,32,90,,,,
 493890,src/Game/Control/script9.cpp,??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE@XZ,matching,112,90,838ac0,32,cc,838ac0
-493900,src/Game/Control/script9.cpp,?IsEntityWithinSearchLight@CTheScripts@@SAEHPAVCEntity@@@Z,equivalent,96,90,,,,
+493900,src/Game/Control/script9.cpp,?IsEntityWithinSearchLight@CTheScripts@@SAEHPAVCEntity@@@Z,dual,96,90,,,,
 493960,src/Game/Control/script9.cpp,?IsEntityWithinAnySearchLight@CTheScripts@@SAEPAVCEntity@@PAH@Z,matching,144,90,,,,
 4939f0,src/Game/Control/script9.cpp,?ProcessAllSearchLights@CTheScripts@@SAXXZ,matching,1088,90,,,,
 493e30,src/Game/Control/script9.cpp,?RenderAllSearchLights@CTheScripts@@SAXXZ,nonmatching,432,90,,,,

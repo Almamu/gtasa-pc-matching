@@ -809,7 +809,6 @@ float CCarCtrl::FindMaxSteerAngle(CVehicle *pVehicle)
     return MIN(BaseVal, MaxForSpeed);
 }
 
-#ifdef NONMATCHING
 // The instructions are the original's, but its loop is padded with the 2-byte `lea ebx, [ebx]` (8D 1B) where cl has the
 // 6-byte one, it reads the flags as [ecx + esi - 1] where cl has [esi + ecx - 1], and four stray bytes (eb 4c ec 49)
 // follow its `ret`: the marks of a function the protection moved and that was put back (docs/decompiling.md, "A
@@ -836,7 +835,6 @@ bool CCarCtrl::IsAnyoneParking()
     }
     return false;
 }
-#endif
 
 bool CCarCtrl::IsPoliceVehicleInPursuit(Int32 Range)
 {
@@ -1860,12 +1858,10 @@ void CCarCtrl::FlyAIHeliToTarget_FixedOrientation(CHeli *pHeli, float Orientatio
     pHeli->m_fPitchControl = MAX(-0.5f, MIN(pHeli->m_fPitchControl, 0.5f));
 }
 
-#ifdef NONMATCHING
 // The vehicle pool's out-of-line GetIndex. The original reads the flags as [index + flags] (movzx eax, byte ptr
 // [edx + ecx]), where cl puts the flags first; the protection rewrote this function (the cracked exe has jumps
 // throughout it), so the swapped base and index may be its doing
 template int32 CPool<CVehicle, CHeli>::GetIndex(CVehicle *pT);
-#endif
 
 // Unlike Android's: a clamp, a 2D magnitude of the whole move speed, the reverse gas set to -0.1 and then maybe -0.2,
 // and the steering multiplied by -1
@@ -5935,7 +5931,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 }
 #endif
 
-#ifdef NONMATCHING
 // Only the bytes the protection moved differ: JoinCarWithRoadSystemGotoCoors' last argument is pushed with the 5-byte
 // push 0 (68 00 00 00 00, 42fbfc) cl never emits, and the cracked exe has a jmp at that instruction; cl's 2-byte form
 // makes the function 3 bytes shorter, which also merges the two epilogues' tails differently.
@@ -5959,7 +5954,6 @@ bool CCarCtrl::ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector 
     }
     return false;
 }
-#endif
 
 void CCarCtrl::GenerateEmergencyServicesCar()
 {

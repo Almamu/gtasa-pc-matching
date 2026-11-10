@@ -90,7 +90,6 @@ void CConversationForPed::Clear(bool bDontClearNodes)
     m_LastChange = 0;
 }
 
-#ifdef NONMATCHING
 // the bytes are right but for the padding before the two loops. The original has junk after its ret, so it looks
 // rewritten after compiling
 void CConversations::Clear()
@@ -110,7 +109,6 @@ void CConversations::Clear()
     m_bSettingUpConversation = false;
     m_AwkwardSayStatus = 0;
 }
-#endif
 
 void CConversations::AwkwardSay(Int32 WhatToSay, CPed *pSpeakingPed)
 {
@@ -724,7 +722,6 @@ Bool8 CPed::PedIsInvolvedInConversation()
     return this == CPedToPlayerConversations::m_pPed;
 }
 
-#ifdef NONMATCHING
 // a near jne after GetTaskFighting, where a short one reaches: the rest is right
 bool CPed::PedIsReadyForConversation(bool bRandomConversation)
 {
@@ -746,7 +743,6 @@ bool CPed::PedIsReadyForConversation(bool bRandomConversation)
 
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
 // all right up to the assignments after the loop, where the original has mov edx, ecx and stores through both
@@ -831,13 +827,11 @@ bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
 }
 #endif
 
-#ifdef NONMATCHING
 // the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]
 bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomConversation)
 {
     return FindConversationForPed(pPed)->IsPlayerInPositionForConversation(bRandomConversation);
 }
-#endif
 
 #ifdef NONMATCHING
 // 174 bytes differ: the original puts the shared return false right after the distance test, which the later tests
