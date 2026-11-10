@@ -48,10 +48,12 @@ _ZN6CWorld3AddEP7CEntity,__placed_f563220,0
 _ZN6CWorld6RemoveEP7CEntity,__placed_f563280,0
 _ZN6CWorld7ProcessEv,__placed_f5684a0,0
 _ZN6CWorld8ShutDownEv,__placed_f564050,0
+_eh_handler_563130,__placed_x563130,8
 _eh_handler_563d00,__placed_x563d00,19
 _eh_handler_566140,__placed_x566140,19
 _eh_handler_566ee0,__placed_x566ee0,11
 _eh_handler_567750,__placed_x567750,52
+_eh_unwind_563130_0,__placed_x563130,0
 _eh_unwind_563d00_0,__placed_x563d00,0
 _eh_unwind_563d00_1,__placed_x563d00,11
 _eh_unwind_566140_0,__placed_x566140,0
@@ -1050,6 +1052,9 @@ loc_56cdcd,__placed_f56ba00,5069
 nullsub_337,__placed_f563690,0
 nullsub_338,__placed_f563f20,0
 nullsub_339,__placed_f563f30,0
+sub_563130,__placed_f563130,0
+sub_563190,__placed_f563190,0
+sub_5631b0,__placed_f5631b0,0
 sub_563500,__placed_f563500,0
 sub_5635c0,__placed_f5635c0,0
 sub_563950,__placed_f563950,0

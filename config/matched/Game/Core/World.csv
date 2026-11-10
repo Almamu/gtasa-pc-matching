@@ -1,4 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+563130,src/Game/Core/World.cpp,??1CSector@@QAE@XZ,matching,80,90,83cca0,32,cc,83cca0
+563190,src/Game/Core/World.cpp,??0CRepeatSector@@QAE@XZ,matching,32,90,,,,
+5631b0,src/Game/Core/World.cpp,??1CRepeatSector@@QAE@XZ,matching,16,90,,,,
 5631c0,src/Game/Core/World.cpp,?ResetLineTestOptions@CWorld@@SAXXZ,matching,32,90,,,,
 5631e0,src/Game/Core/World.cpp,?Initialise@CWorld@@SAXXZ,matching,64,90,,,,
 563220,src/Game/Core/World.cpp,?Add@CWorld@@SAXPAVCEntity@@@Z,matching,96,90,,,,
