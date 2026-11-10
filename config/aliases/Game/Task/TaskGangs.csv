@@ -54,6 +54,7 @@ name,label
 ??_C@_07PGCDCPPP@PROS_04?$AA@,aPros_04
 ??_C@_0BA@FALKIJOH@TaskSignalAtPed?$AA@,aTasksignalatped
 ??_C@_0BB@CHIOJDIM@TaskGangFollower?$AA@,aTaskgangfollowe
+??_C@_0BC@JLGNOKML@TaskHassleVehicle?$AA@,aTaskhasslevehic
 ??_C@_0BH@FMKPHABD@CTaskComplexPassObject?$AA@,aCtaskcomplexpas
 ??_C@_0L@PLNBAGCG@TaskProzzy?$AA@,aTaskprozzy
 ??_C@_0P@ENCOACNJ@TaskStareAtPed?$AA@,aTaskstareatped
@@ -147,6 +148,7 @@ name,label
 ?DoGangAbuseSpeech@CTaskComplexGangLeader@@SAXPAVCPed@@0@Z,sub_65e860
 ?DropEntity@CTaskSimpleHoldEntity@@QAEXPAVCPed@@_N@Z,sub_6930f0
 ?DropEntityThatThisPedIsHolding@CPed@@QAEXE@Z,sub_5e0360
+?FightHitCar@CTaskSimpleFight@@QAEXPAVCPed@@PAVCVehicle@@AAVCVector@@2FE@Z,_ZN16CTaskSimpleFight11FightHitCarEP4CPedP8CVehicleR7CVectorS5_sh
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindTaskByType@CPedIntelligence@@QBEPAVCTask@@H@Z,_ZNK16CPedIntelligence14FindTaskByTypeEi
 ?GetClosestGroupPed@CPedGroup@@QAEPAVCPed@@PAV2@PAM@Z,sub_5facd0
@@ -207,6 +209,7 @@ name,label
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?Process@CPedGroup@@QAEXXZ,_ZN9CPedGroup7ProcessEv
+?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessPed@CTaskLeanOnVehicle@@UAE_NPAVCPed@@@Z,CTask_86FAF4__m1C
 ?ProcessPed@CTaskSimpleCarDriveTimed@@UAE_NPAVCPed@@@Z,_ZN24CTaskSimpleCarDriveTimed10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleDoHandSignal@@UAE_NPAVCPed@@@Z,CTask_86FA68__m1C
@@ -229,6 +232,8 @@ name,label
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
+?m_sStrikeColModel@CTaskSimpleFight@@2VCColModel@@A,unk_c17824
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?miCjBearBottle@@3GA,_miCjBearBottle
 ?miCjCiggy@@3GA,_miCjCiggy
@@ -283,10 +288,13 @@ __real@3c23d70b,unk_86cd7c
 __real@3c4ccccd,unk_85a5c4
 __real@3ca3d70a,unk_858b38
 __real@3d23d70b,unk_863244
+__real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
 __real@3d888889,unk_863e0c
+__real@3dcccccd,unk_858b1c
 __real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
+__real@3f333333,unk_858cb0
 __real@3f800000,fOne
 __real@3ff0000000000000,unk_85a310
 __real@40000000,unk_858ca0
@@ -299,9 +307,14 @@ __real@40a00000,unk_858c80
 __real@41000000,unk_859000
 __real@41200000,unk_85862c
 __real@41800000,unk_8599d0
+__real@42200000,unk_858a10
 __real@42480000,unk_858b40
+__real@42700000,unk_858b34
 __real@42800000,unk_859a44
+__real@428c0000,fVehicleLODDistance
 __real@42c80000,unk_858628
+__real@43050000,unk_86fc0c
+__real@43260000,unk_86fc10
 __real@437a0000,unk_859f80
 __real@43960000,unk_858fd8
 __real@447a0000,unk_858c4c

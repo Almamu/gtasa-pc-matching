@@ -148,6 +148,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 663620,src/Game/Task/TaskGangs.cpp,??_GCTaskComplexTrackEntity@@UAEPAXI@Z,matching,32,90,,,,
 663640,src/Game/Task/TaskGangs.cpp,?ControlSubTask@CTaskComplexTrackEntity@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
 6637a0,src/Game/Task/TaskGangs.cpp,??_GCTaskGangHassleVehicle@@UAEPAXI@Z,matching,32,90,,,,
+6637c0,src/Game/Task/TaskGangs.cpp,?ControlSubTask@CTaskGangHassleVehicle@@UAEPAVCTask@@PAVCPed@@@Z,matching,2528,90,844b00,160,cc,844b00
 6641a0,src/Game/Task/TaskGangs.cpp,?CalcTargetOffset@CTaskGangHassleVehicle@@QAEXXZ,matching,256,90,,,,
 6642a0,src/Game/Task/TaskGangs.cpp,??_GCTaskGangHasslePed@@UAEPAXI@Z,matching,32,90,,,,
 6642c0,src/Game/Task/TaskGangs.cpp,?CreateNextSubTask@CTaskGangHasslePed@@UAEPAVCTask@@PAVCPed@@@Z,matching,192,90,844ba0,32,cc,844ba0

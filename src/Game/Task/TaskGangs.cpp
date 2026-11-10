@@ -7,6 +7,8 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/Collision.h"
+#include "../Collision/ColPoint.h"
 #include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
 #include "../Control/script.h"
@@ -485,6 +487,9 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 // Android's AssocGroupId and AnimationId values
 const AssocGroupId ANIM_GANG_PED = (AssocGroupId)52;
 const AnimationId ANIM_GANG_TALK_A = (AnimationId)279;
+const AnimationId ANIM_GANG_SHAKE_CAR = (AnimationId)296;
+const AnimationId ANIM_GANG_BARGE_CAR = (AnimationId)297;
+const AnimationId ANIM_GANG_KICK_CAR = (AnimationId)298;
 const AnimationId ANIM_GANG_DRINK = (AnimationId)299;
 const AnimationId ANIM_GANG_SMOKE = (AnimationId)300;
 const AnimationId ANIM_GANG_DRINK_FAT = (AnimationId)301;
@@ -2017,6 +2022,240 @@ CTask *CTaskGangHassleVehicle::CreateFirstSubTask(CPed *pPed)
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         return new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
     return CreateNextSubTask(pPed);
+}
+
+// PC's: a ped moving slower than a run hassles, and the hand signal task is PC's own
+CTask *CTaskGangHassleVehicle::ControlSubTask(CPed *pPed)
+{
+    if (m_pSubTask && m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT)
+    {
+        if (!m_pVehicle)
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                return NULL;
+            return m_pSubTask;
+        }
+    }
+
+    if (!m_animsReferenced)
+    {
+        if (CTaskComplexGangLeader::ShouldLoadGangAnims())
+        {
+            int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+            CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
+            if (pAnimBlock->m_loaded != true)
+            {
+                CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
+            }
+            else
+            {
+                CAnimManager::AddAnimBlockRef(blockIndex);
+                m_animsReferenced = true;
+            }
+        }
+    }
+    else if (!CTaskComplexGangLeader::ShouldLoadGangAnims())
+    {
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
+
+    if (m_timer.IsOutOfTime())
+    {
+        if (m_beAggressive)
+        {
+            if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT)
+                return m_pSubTask;
+            return new CTaskComplexKillPedOnFoot(m_pDriver, -1, 0, 0, 0, 1);
+        }
+    }
+
+    if (m_pVehicle && !m_pVehicle->pDriver && m_pDriver)
+    {
+        if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_GANG_HASSLE_PED)
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                m_state = HVS_ATTACKING_DRIVER;
+
+                if (m_beAggressive)
+                    return new CTaskGangHasslePed(m_pDriver, 2, 12000, 20000);
+                else
+                    return new CTaskGangHasslePed(m_pDriver, 1, 12000, 20000);
+            }
+        }
+    }
+
+    float distToTargetSq = 100.0f;
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TRACK_ENTITY)
+        distToTargetSq = ((CTaskComplexTrackEntity *)m_pSubTask)->GetDistToTargetSq();
+
+    if (pPed->IsVisible() && distToTargetSq < 4.0f && !g_ikChainMan.IsLooking(pPed) &&
+        CGeneral::GetRandomNumberInRange(0, 100) > 60)
+    {
+        float time = CGeneral::GetRandomNumberInRange(1000, 3000);
+        CPed *pPedToLookAt = m_pVehicle->pDriver;
+        if (pPedToLookAt)
+            g_ikChainMan.LookAt("TaskHassleVehicle", pPed, pPedToLookAt, (int32)time, BONETAG_HEAD, NULL, true, 0.15f,
+                                500, 3, false);
+    }
+
+    if (m_pSubTask && (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TRACK_ENTITY ||
+                       m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE))
+    {
+        if (m_pVehicle->m_nHealth < 250.0f)
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                return CreateNextSubTask(pPed);
+        }
+
+        if (m_state == HVS_TRACKING_VEHICLE)
+        {
+            if (!pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim())
+            {
+                int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
+                if (randNum > 60)
+                    pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(new CTaskSimpleShakeFist());
+            }
+
+            if (distToTargetSq <= m_targetRadius * m_targetRadius)
+                m_state = HVS_ALIGNING_TO_VEHICLE;
+
+            pPed->Say(CONTEXT_GLOBAL_CHASE_CAR, 0, 1.0f, false, false, false);
+        }
+        else if (m_state == HVS_ALIGNING_TO_VEHICLE)
+        {
+            float headingTarget = GetTargetHeading(pPed);
+            pPed->SetDesiredHeading(headingTarget);
+            float headingActual = pPed->GetHeading();
+
+            if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TRACK_ENTITY)
+            {
+                if (distToTargetSq > m_targetRadius * m_targetRadius)
+                    m_state = HVS_TRACKING_VEHICLE;
+                else if (CMaths::Abs(headingActual - headingTarget) < 0.05f)
+                    m_state = HVS_HASSLING_VEHICLE;
+            }
+        }
+        else if (m_state == HVS_HASSLING_VEHICLE)
+        {
+            if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TRACK_ENTITY)
+            {
+                if (distToTargetSq > m_targetRadius * m_targetRadius + 0.05f)
+                    m_state = HVS_TRACKING_VEHICLE;
+            }
+
+            float headingTarget = GetTargetHeading(pPed);
+            float headingActual = pPed->GetHeading();
+
+            if (CMaths::Abs(headingActual - headingTarget) >= 0.1f)
+                m_state = HVS_ALIGNING_TO_VEHICLE;
+
+            int32 randSpeed = CGeneral::GetRandomNumberInRange(0, 3);
+            if (randSpeed == 0)
+                pPed->Say(CONTEXT_GLOBAL_DRIVE_THROUGH_TAUNT, 0, 1.0f, false, false, false);
+            else if (randSpeed == 1)
+                pPed->Say(CONTEXT_GLOBAL_ATTACK_CAR, 0, 1.0f, false, false, false);
+            else if (randSpeed == 2)
+                pPed->Say(CONTEXT_GLOBAL_TIP_CAR, 0, 1.0f, false, false, false);
+
+            if (m_animsReferenced && pPed->GetMoveState() < PEDMOVE_RUN)
+            {
+                if (!pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim())
+                {
+                    float randNum = CGeneral::GetRandomNumberInRange(0, 200);
+                    if (randNum > 166)
+                        pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                            new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_SHAKE_CAR, 4.0f, false));
+                    else if (randNum > 133)
+                        pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                            new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_BARGE_CAR, 4.0f, false));
+                    else if (randNum > 100)
+                        pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                            new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_KICK_CAR, 4.0f, false));
+                    else if (randNum > 70)
+                        pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(new CTaskSimpleRunAnim(
+                            ANIM_GANG_PED, CTaskComplexGangLeader::GetRandomGangAmbientAnim(pPed, NULL), 4.0f, false));
+                    else if (randNum > 60)
+                    {
+                        if (!pPed->IsPlayingHandSignal())
+                            pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                                new CTaskComplexPlayHandSignalAnim((AnimationId)-1, 4.0f));
+                    }
+                    else if (randNum > 40)
+                        m_state = HVS_TRACKING_VEHICLE;
+                }
+                else
+                {
+                    if (distToTargetSq > m_targetRadius * m_targetRadius)
+                        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
+
+                    CAnimBlendAssociation *pAnim =
+                        RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_SHAKE_CAR);
+                    float moveCarTime = 0.5f;
+                    if (!pAnim)
+                    {
+                        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_BARGE_CAR);
+                        moveCarTime = 0.7f;
+                        if (!pAnim)
+                        {
+                            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_KICK_CAR);
+                            moveCarTime = 0.5f;
+                        }
+                    }
+
+                    if (pAnim)
+                    {
+                        if (pAnim->GetCurrentTime() > moveCarTime &&
+                            pAnim->GetCurrentTime() - pAnim->GetTimeStep() <= moveCarTime)
+                        {
+                            CVector vec1(0.0f, 0.0f, m_pVehicle->m_fMass * 0.02f);
+                            CVector vec2;
+                            if (m_posId == 0 || m_posId == 2)
+                                vec2 = -m_pVehicle->GetMatrix().GetRight();
+                            else if (m_posId == 1 || m_posId == 3)
+                                vec2 = m_pVehicle->GetMatrix().GetRight();
+                            else if (m_posId == 4)
+                                vec2 = -m_pVehicle->GetMatrix().GetForward();
+                            else if (m_posId == 5)
+                                vec2 = m_pVehicle->GetMatrix().GetForward();
+
+                            m_pVehicle->ApplyTurnForce(vec1, vec2);
+
+                            float storedCarHealth = m_pVehicle->m_nHealth;
+                            // hit the car with an unarmed punch's strike sphere for its damage effects, keeping the
+                            // car's health
+                            CTaskSimpleFight taskFight(m_pVehicle, MCOMMAND_ATTACK_1, 20000);
+                            CMatrix hitMat(pPed->GetMatrix());
+                            hitMat.tx += pPed->GetMatrix().GetForward().x;
+                            hitMat.ty += pPed->GetMatrix().GetForward().y;
+                            hitMat.tz += pPed->GetMatrix().GetForward().z;
+
+                            taskFight.FightSetUpCol(0.5f);
+                            taskFight.m_nComboSet = MCOMBO_UNARMED_1;
+                            taskFight.m_nCurrentMove = MATTACK_2;
+                            taskFight.m_nLastCommand = MCOMMAND_ATTACK_1;
+                            int32 nNumCols = CCollision::ProcessColModels(
+                                hitMat, CTaskSimpleFight::m_sStrikeColModel, m_pVehicle->GetMatrix(),
+                                m_pVehicle->GetColModel(), CWorld::m_aTempColPts, NULL, NULL, false);
+                            if (nNumCols > 0)
+                                taskFight.FightHitCar(pPed, m_pVehicle, CWorld::m_aTempColPts[0].GetPosition(),
+                                                      CWorld::m_aTempColPts[0].GetNormal(),
+                                                      CWorld::m_aTempColPts[0].GetPieceTypeB(),
+                                                      CWorld::m_aTempColPts[0].GetSurfaceTypeB());
+
+                            m_pVehicle->m_nHealth = storedCarHealth;
+
+                            m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_BOUNCE, 0.0f);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return m_pSubTask;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
