@@ -125,9 +125,12 @@ void COnscreenTimer::Init()
 }
 
 #ifdef NONMATCHING
-// The original inlines ProcessForDisplayClock and ProcessForDisplayCounter, which only happens here at /d2inlT200: their
-// weighted scores are 88 and 95 against 74, with this nesting or an early return. Even then the constant 1 goes in a register
-// here, and the original's isn't: it stores 1 each time and keeps the stray [esp + c] of the loop in ebx.
+// Both helpers inline at the default limits once the one timer is processed in a loop of one, as Process does: that brings
+// their weighted scores from 88 and 95 down to 57 and 73, against 74. What's left is the same in cl 13 and VC10: both
+// originals keep a pointer to the counter entry for the CounterIndex test (ebp in cl 13's, ebx in Steam's) beside the one
+// to CounterString, where this has only the one, and with that register free, the constant 1 goes in ebx and the stores
+// of true, the cmp with 1 and the loop's decrement use it. Indexing the array instead of pTempCounter, for the test, the
+// call or all of it, didn't change that.
 void COnscreenTimer::ProcessForDisplay()
 {
     UInt16 loop;
@@ -138,13 +141,16 @@ void COnscreenTimer::ProcessForDisplay()
     {
         ClockOrCountersToDisplay = false;
 
-        pTempTimer = &TimerEntry[0];
-        pTempTimer->Clock = false;
-        if (pTempTimer->ClockIndex > 0)
+        for (loop = 0; loop < 1; loop++)
         {
-            pTempTimer->ProcessForDisplayClock();
-            pTempTimer->Clock = true;
-            ClockOrCountersToDisplay = true;
+            pTempTimer = &TimerEntry[loop];
+            pTempTimer->Clock = false;
+            if (pTempTimer->ClockIndex > 0)
+            {
+                pTempTimer->ProcessForDisplayClock();
+                pTempTimer->Clock = true;
+                ClockOrCountersToDisplay = true;
+            }
         }
 
         for (loop = 0; loop < 4; loop++)
