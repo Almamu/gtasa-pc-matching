@@ -1,6 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 57c400,src/Game/FrontEnd/Frontend_PC.cpp,?GetMouseWheelForwardJustDown@CPad@@QAEEXZ,matching,32,90,,,,
 57c420,src/Game/FrontEnd/Frontend_PC.cpp,?GetMouseWheelBackwardJustDown@CPad@@QAEEXZ,matching,32,90,,,,
+57c440,src/Game/FrontEnd/Frontend_PC.cpp,?GetFirstXButtonMouseButtonJustDown@CPad@@QAEEXZ,matching,32,90,,,,
+57c460,src/Game/FrontEnd/Frontend_PC.cpp,?GetSecondXButtonMouseButtonJustDown@CPad@@QAEEXZ,matching,32,90,,,,
 57c490,src/Game/FrontEnd/Frontend_PC.cpp,?SaveLoadFileError_SetUpErrorScreen@CMenuManager@@QAEXXZ,matching,96,90,,,,
 57c4f0,src/Game/FrontEnd/Frontend_PC.cpp,?CheckHover@CMenuManager@@QAEEHHHH@Z,matching,48,90,,,,
 57c520,src/Game/FrontEnd/Frontend_PC.cpp,?CentreMousePointer@CMenuManager@@QAEXXZ,nonmatching,192,90,,,,

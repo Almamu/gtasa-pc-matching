@@ -24,6 +24,8 @@ _ZN4CPad29GetMouseWheelBackwardJustDownEv,__placed_f57c420,0
 _sub_57C5E0,__placed_f57c5e0,0
 loc_57c415,__placed_f57c400,21
 loc_57c435,__placed_f57c420,21
+loc_57c455,__placed_f57c440,21
+loc_57c475,__placed_f57c460,21
 loc_57c4a9,__placed_f57c490,25
 loc_57c4b1,__placed_f57c490,33
 loc_57c4b9,__placed_f57c490,41
@@ -425,6 +427,8 @@ loc_5806cc,__placed_f57fd70,2396
 loc_5806d4,__placed_f57fd70,2404
 loc_580700,__placed_f57fd70,2448
 loc_580708,__placed_f57fd70,2456
+sub_57c440,__placed_f57c440,0
+sub_57c460,__placed_f57c460,0
 sub_84ee60,__placed_f84ee60,0
 sub_84ee80,__placed_f84ee80,0
 sub_84eea0,__placed_f84eea0,0
