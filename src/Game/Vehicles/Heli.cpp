@@ -386,6 +386,102 @@ CHeli::~CHeli()
     m_VehicleAudioEntity.Terminate();
 }
 
+// PC's mouse flying: these follow the handling header's constants in .rdata, and nothing says what they were called
+static const float fConst_871674 = 0.0025f;
+static const float fConst_871678 = 0.5f;
+static const float fConst_87167c = 0.98f;
+
+// PC's: Android reads the keyboard through CHID, and PC flies with the mouse, as CPlane::ProcessControlInputs does,
+// and turns with the look buttons
+void CHeli::ProcessControlInputs(uint8 CtrlNum)
+{
+    CPad *pPad = CPad::GetPad(CtrlNum);
+
+    m_fThrottleControl = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
+
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseFlying)
+    {
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
+            CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
+            ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) &&
+             CVehicle::m_nLastControlInput == 2 && CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 &&
+             CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
+        {
+            CVehicle::m_nLastControlInput = 2;
+
+            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            {
+                m_fRollControl -= CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * fConst_871674;
+                m_fPitchControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * fConst_871674;
+            }
+
+            if (CMaths::Abs(m_fRollControl) < fConst_871678)
+                m_fRollControl *= CMaths::Pow(fConst_87167c, CTimer::GetTimeStep());
+
+            if (CMaths::Abs(m_fPitchControl) < fConst_871678)
+                m_fPitchControl *= CMaths::Pow(fConst_87167c, CTimer::GetTimeStep());
+        }
+        else if (pPad->GetSteeringLeftRight() != 0 || pPad->GetSteeringUpDown() != 0 ||
+                 CVehicle::m_nLastControlInput != 2)
+        {
+            CVehicle::m_nLastControlInput = 0;
+            m_fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
+            m_fRollControl = -pPad->GetSteeringLeftRight() / 128.0f;
+        }
+    }
+    else
+    {
+        CVehicle::m_nLastControlInput = 0;
+        m_fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
+        m_fRollControl = -pPad->GetSteeringLeftRight() / 128.0f;
+    }
+
+    m_fPitchControl = CMaths::Max(-1.0f, CMaths::Min(1.0f, m_fPitchControl));
+    m_fRollControl = CMaths::Max(-1.0f, CMaths::Min(1.0f, m_fRollControl));
+
+    m_fYawControl = pPad->GetLookRight();
+    if (pPad->GetLookLeft())
+        m_fYawControl = -1.0f;
+
+    // the horn button hovers: pitch and roll steer against the heli's drift (clamped to +-2)
+    if (pPad->GetHorn() && GetMatrix().GetUp().z > 0.0f)
+    {
+        m_fYawControl = 0.0f;
+
+        CVector vecTemp = CrossProduct(CVector(0.0f, 0.0f, 1.0f), GetMatrix().GetRight());
+        vecTemp.Normalise();
+        m_fPitchControl = MAX(-2.0f, MIN(2.0f, DotProduct(m_vecMoveSpeed, vecTemp) * pFlyingHandling->fPitchStabilise));
+
+        vecTemp = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+        vecTemp.Normalise();
+        m_fRollControl = MAX(-2.0f, MIN(2.0f, DotProduct(m_vecMoveSpeed, vecTemp) * pFlyingHandling->fRollStabilise));
+    }
+
+    SetSteerAngle(0.0f);
+    SetBrakePedal(1.0f);
+    SetGasPedal(0.0f);
+    SetIsHandbrakeOn(false);
+
+    if (pPad->DisablePlayerControls)
+    {
+        FindPlayerPed(-1)->KeepAreaAroundPlayerClear();
+
+        float Speed = m_vecMoveSpeed.Magnitude();
+
+        if (Speed > 0.28f)
+        {
+            SetMoveSpeed(m_vecMoveSpeed * (0.28f / Speed));
+        }
+    }
+
+    // badly damaged: it sinks and spins
+    if (m_nHealth < 250.0f)
+    {
+        m_fThrottleControl = -0.1f;
+        m_fYawControl += 0.5f;
+    }
+}
+
 #ifdef NONMATCHING
 // 2 bytes short: the dot product's dead values go `fxch st(1); fstp st(0)` in the original and `fstp st(1)` here, the
 // symptom of CBirds::Render. Tried: a local for the dot product, `*= 1.0f / Max`, the division written out, operator/.
