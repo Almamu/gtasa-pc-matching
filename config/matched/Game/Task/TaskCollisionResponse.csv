@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+492ef0,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAXI@Z,matching,32,90,,,,
 653060,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskSimpleHitHead@@QAE@XZ,matching,32,90,,,,
 653080,src/Game/Task/TaskCollisionResponse.cpp,?GetTaskType@CTaskSimpleHitHead@@UBEHXZ,matching,16,90,,,,
 653090,src/Game/Task/TaskCollisionResponse.cpp,??1CTaskSimpleHitHead@@UAE@XZ,matching,96,90,843350,32,cc,843350
