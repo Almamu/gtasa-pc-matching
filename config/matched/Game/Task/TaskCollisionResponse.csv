@@ -143,6 +143,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 657ba0,src/Game/Task/TaskCollisionResponse.cpp,?ComputeRoute@CTaskComplexWalkRoundBuildingAttempt@@AAEXABVCPed@@@Z,nonmatching,1152,90,,,,
 658020,src/Game/Task/TaskCollisionResponse.cpp,?ControlSubTask@CTaskComplexWalkRoundBuildingAttempt@@UAEPAVCTask@@PAVCPed@@@Z,matching,400,90,,,,
 6581b0,src/Game/Task/TaskCollisionResponse.cpp,?ComputeDetourTarget@CTaskComplexWalkRoundFire@@AAEXABVCPed@@AAVCVector@@@Z,matching,80,90,,,,
-658200,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexWalkRoundCar@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,736,90,843a80,32,cc,843a80
+658200,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexWalkRoundCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,736,90,843a80,32,cc,843a80
 6584e0,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexWalkRoundFire@@UAEPAVCTask@@PAVCPed@@@Z,matching,224,90,843aa0,32,cc,843aa0
 6585c0,src/Game/Task/TaskCollisionResponse.cpp,?ControlSubTask@CTaskComplexWalkRoundFire@@UAEPAVCTask@@PAVCPed@@@Z,matching,192,90,,,,

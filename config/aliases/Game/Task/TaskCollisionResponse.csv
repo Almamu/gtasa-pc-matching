@@ -137,6 +137,7 @@ name,label
 ?ProcessPed@CTaskSimpleHurtPedWithCar@@UAE_NPAVCPed@@@Z,_ZN25CTaskSimpleHurtPedWithCar10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleKillPedWithCar@@UAE_NPAVCPed@@@Z,_ZN25CTaskSimpleKillPedWithCar10ProcessPedEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?fConst_86f424@@3MB,unk_86f424
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_LargeMovedEpsSqr@CTaskComplexWalkRoundBuildingAttempt@@2MB,unk_86f150
 ?ms_fDamage@CTaskSimpleHurtPedWithCar@@2MB,unk_86f134
@@ -166,6 +167,7 @@ __real@3f000000,unk_858b8c
 __real@3f400000,unk_858f34
 __real@3f800000,fOne
 __real@3ff921fb60000000,unk_86f418
+__real@40800000,unk_858b90
 __real@41200000,unk_85862c
 __real@42a00000,unk_858a14
 __real@437a0000,unk_859f80

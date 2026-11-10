@@ -846,8 +846,10 @@ CTask *CTaskComplexWalkRoundCar::CreateRouteTask(CPed *pPed)
     return NULL;
 }
 
-#ifdef NONMATCHING
-// not worked through: differs after the first `new`, around the route's first point.
+// the dot product's minimum is read from .rdata (86f424), not the shared zero: Android has a local `min_dot`
+extern const float fConst_86f424 = 0.0f;
+
+// PC's picks the duration and the minimum distance with ifs, walking tested first
 CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
 {
     m_pPointRoute->Clear();
@@ -855,7 +857,9 @@ CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
     if (m_pPointRoute->GetSize() == 0)
         return NULL;
 
-    int iDuration = m_iMoveState == PEDMOVE_WALK ? ms_iWalkRoundTimeWalking : ms_iWalkRoundTimeRunning;
+    int iDuration = ms_iWalkRoundTimeRunning;
+    if (m_iMoveState == PEDMOVE_WALK)
+        iDuration = ms_iWalkRoundTimeWalking;
     if (m_pVehicle->m_pVehicleBeingTowed || m_pVehicle->m_pTowingVehicle)
         iDuration = iDuration * 4.0f;
     m_timer.Set(CTimer::GetTimeInMilliseconds(), iDuration);
@@ -869,11 +873,13 @@ CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
     float l = vecToFirst.NormaliseAndMag();
     float dot = DotProduct(vecToFirst, pPed->GetMatrix().GetForward());
 
-    float mindist = 6.0f;
-    if (m_iMoveState == PEDMOVE_RUN)
-        mindist = 4.0f;
+    float mindist;
     if (m_iMoveState == PEDMOVE_WALK)
         mindist = 2.0f;
+    else if (m_iMoveState == PEDMOVE_RUN)
+        mindist = 4.0f;
+    else
+        mindist = 6.0f;
 
     if (pPed->IsPlayer())
     {
@@ -884,8 +890,7 @@ CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
             m_iEnterCarStartTime = pTaskEnterCar->GetEnterCarStartTime();
     }
 
-    const float min_dot = 0.0f;
-    if (!(m_pVehicle->m_nVehicleFlags.bIsBig) && l > mindist && distToClosestSide > mindist && dot > min_dot)
+    if (!(m_pVehicle->m_nVehicleFlags.bIsBig) && l > mindist && distToClosestSide > mindist && dot > fConst_86f424)
         return CreateRouteTask(pPed);
 
     CTaskSimpleStandStill task(0, false, false, 8.0f);
@@ -896,7 +901,6 @@ CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
     fTargetHeading = CGeneral::LimitRadianAngle(fTargetHeading);
     return new CTaskSimpleAchieveHeading(fTargetHeading, 1.0f, 0.1f);
 }
-#endif
 
 CTask *CTaskComplexWalkRoundCar::ControlSubTask(CPed *pPed)
 {
@@ -1011,8 +1015,9 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundBigCar(const CPed *pPed)
 }
 
 #ifdef NONMATCHING
-// the plane distances add up in another order: the original adds dists[side] after the whole dot product, cl adds it
-// before the last term here, and the door loop's normal reads differ from +92.
+// the same size as the original once the side's distance adds dists[side] after the bracketed dot product and the
+// loop's goes through a local; left: the loop's x term multiplies its operands the other way round, and the push off
+// the door side subtracts 0.05 and negates, where the original negates d and adds 0.05 (no spelling tried gives that).
 float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
 {
     float distToClosestSide;
@@ -1028,7 +1033,7 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
 
     int side = CPedGeometryAnalyser::ComputeEntityHitSide(*pPed, *m_pVehicle);
     if (side != -1)
-        distToClosestSide = DotProduct(normals[side], pPed->GetPosition()) + dists[side];
+        distToClosestSide = (DotProduct(normals[side], pPed->GetPosition())) + dists[side];
     else
         distToClosestSide = 0.0f;
 
@@ -1036,7 +1041,8 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
     {
         for (s = 0; s < 4; s++)
         {
-            dot_dists[s] = DotProduct(normals[s], m_vTargetPos) + dists[s];
+            float fDot = DotProduct(normals[s], m_vTargetPos);
+            dot_dists[s] = fDot + dists[s];
             if (dot_dists[s] >= 0.0f)
                 break;
         }
@@ -1044,7 +1050,7 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
         {
             side = CPedGeometryAnalyser::ComputeEntityHitSide(m_vTargetPos, *m_pVehicle);
             if (side != -1)
-                m_vTargetPos += normals[side] * (0.05f - dot_dists[side]);
+                m_vTargetPos += normals[side] * -(dot_dists[side] - 0.05f);
         }
     }
 
@@ -1767,8 +1773,9 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
-// 0x276 bytes against the original's 0x1d0: not worked through, the bounding-box plane distances come out much longer
-// here.
+// the same size as the original's 0x1d0 once the distances use CMaths::Abs (ABS evaluated each twice) and the side
+// test is `== 2` first; the prologue saves one register fewer, ComputeEntityBoundingBoxPlanes' z goes through a
+// register, and the two dive-direction copies are laid out after the return instead of before it.
 CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->m_pAttachToEntity)
@@ -1777,7 +1784,7 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed
         CVector dirs[4];
         CPedGeometryAnalyser::ComputeEntityDirs(*pPed->m_pAttachToEntity, dirs);
         m_vDiveDir = dirs[iEntitySide];
-        if (pPed->m_pAttachToEntity->GetType() == ENTITY_TYPE_VEHICLE && (iEntitySide == 0 || iEntitySide == 2))
+        if (pPed->m_pAttachToEntity->GetType() == ENTITY_TYPE_VEHICLE && (iEntitySide == 2 || iEntitySide == 0))
         {
             CVehicle *pVehicle = (CVehicle *)pPed->m_pAttachToEntity;
             if (DotProduct(pVehicle->m_vecMoveSpeed, m_vDiveDir) > 0.0f)
@@ -1785,8 +1792,8 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed
                 CVector normals[4];
                 float ds[4];
                 CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(pPed->GetPosition().z, *pVehicle, normals, ds);
-                const float fDistLeft = ABS(DotProduct(normals[1], pPed->GetPosition()) + ds[1]);
-                const float fDistRight = ABS(DotProduct(normals[3], pPed->GetPosition()) + ds[3]);
+                const float fDistLeft = CMaths::Abs(DotProduct(normals[1], pPed->GetPosition()) + ds[1]);
+                const float fDistRight = CMaths::Abs(DotProduct(normals[3], pPed->GetPosition()) + ds[3]);
                 if (fDistLeft < fDistRight)
                     m_vDiveDir = dirs[1];
                 else
