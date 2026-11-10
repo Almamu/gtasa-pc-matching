@@ -424,6 +424,20 @@ bool CEventEditableResponse::InformGroup(CPed *pPed) const
     return false;
 }
 
+float CEvent::GetSoundLevel(const CEntity *pSourceEnt, const CVector &vecMicPos) const
+{
+    if ((pSourceEnt && GetSourceEntity() != pSourceEnt) || GetLocalSoundLevel() == 0.0f)
+        return 0.0f;
+    float fRange = 1000.0f;
+    if (GetEventType() == CEventTypes::EVENT_SOUND_QUIET)
+        fRange = (vecMicPos - ((CEventSoundQuiet *)this)->m_vTargetPosAtHeardTime).Magnitude();
+    else if (GetSourceEntity())
+        fRange = (vecMicPos - GetSourceEntity()->GetPosition()).Magnitude();
+    if (fRange < 1.0f)
+        fRange = 1.0f;
+    return GetLocalSoundLevel() - 10.0f * CMaths::Log10(fRange * fRange) - fRange / 100.0f;
+}
+
 bool CEventEditableResponse::InformRespectedFriends(CPed *pPed) const
 {
     if (!m_bWitnessedFirstHand)
@@ -815,9 +829,8 @@ bool CEventBuildingCollision::CanTreatBuildingAsObject(const CBuilding &building
 {
     if (building.m_nFlags.bIsTempBuilding)
         return true;
-    const CColModel &colModel = CModelInfo::GetColModel(building.GetModelIndex());
-    const CVector &vMin = colModel.GetBoundBoxMin();
-    const CVector &vMax = colModel.GetBoundBoxMax();
+    const CVector vMin = CModelInfo::GetColModel(building.GetModelIndex()).GetBoundBoxMin();
+    const CVector vMax = CModelInfo::GetColModel(building.GetModelIndex()).GetBoundBoxMax();
     CVector vDiff;
     vDiff.FromSubtract(vMax, vMin);
     const float dx = CMaths::Abs(vDiff.x);
@@ -904,6 +917,49 @@ bool CPedDamageResponseCalculator::IsBleedingWeapon(CPed *pVictim)
     if (m_eWeaponUsed == WEAPONTYPE_KNIFE || m_eWeaponUsed == WEAPONTYPE_KATANA || m_eWeaponUsed == WEAPONTYPE_CHAINSAW)
         return true;
     return false;
+}
+
+void CPedDamageResponseCalculator::AccountForPedDamageStats(CPed *pVictim, CPedDamageResponse &damageResponse)
+{
+    bool bStealthKill = m_fRawDamage == ms_fStealthKillDamage;
+    if (pVictim->IsPlayer())
+        m_fRawDamage = 0.33f * m_fRawDamage;
+    else
+        m_fRawDamage = pVictim->m_pPedStats->m_fDefendMult * m_fRawDamage;
+    if (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
+    {
+        if (CPedGroups::AreInSameGroup(pVictim, (CPed *)m_pInflictor) && m_eWeaponUsed != WEAPONTYPE_EXPLOSION &&
+            m_eWeaponUsed != WEAPONTYPE_FLAMETHROWER && !bStealthKill)
+            m_fRawDamage = CMaths::Min(12.5f, m_fRawDamage * 0.1f);
+    }
+    else if (pVictim && pVictim->IsPlayer() && m_pInflictor && m_pInflictor->GetIsTypePed() &&
+             CPedIntelligence::AreFriends(*pVictim, *(CPed *)m_pInflictor))
+        m_fRawDamage = CMaths::Min(12.5f, m_fRawDamage * 0.1f);
+    else if (m_pInflictor && m_pInflictor->GetIsTypePed() && pVictim->GetCharCreatedBy() == MISSION_CHAR &&
+             CPedGroups::AreInSameGroup(pVictim, (CPed *)m_pInflictor) && m_eWeaponUsed != WEAPONTYPE_EXPLOSION &&
+             m_eWeaponUsed != WEAPONTYPE_FLAMETHROWER)
+        m_fRawDamage = CMaths::Min(12.5f, m_fRawDamage * 0.1f);
+}
+
+void CPedDamageResponseCalculator::AccountForPedArmour(CPed *pVictim, CPedDamageResponse &damageResponse)
+{
+    if (pVictim->m_nArmour != 0.0f && m_eWeaponUsed != WEAPONTYPE_DROWNING && m_eWeaponUsed != WEAPONTYPE_FALL)
+    {
+        if (FindPlayerPed(-1) == pVictim)
+            CWorld::Players[CWorld::PlayerInFocus].LastTimeArmourLost = CTimer::GetTimeInMilliseconds();
+        if (m_fRawDamage <= pVictim->m_nArmour)
+        {
+            damageResponse.m_fArmourLost = m_fRawDamage;
+            pVictim->m_nArmour -= m_fRawDamage;
+            m_fRawDamage = 0.0f;
+        }
+        else
+        {
+            m_fRawDamage -= pVictim->m_nArmour;
+            damageResponse.m_fArmourLost = pVictim->m_nArmour;
+            pVictim->m_nArmour = 0.0f;
+        }
+    }
 }
 
 // this build's cheat numbers, kept out of cheat.h's enum (a new enumerator there moves code elsewhere)
