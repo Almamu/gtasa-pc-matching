@@ -861,10 +861,14 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVect
 }
 
 #ifdef NONMATCHING
-// 13 bytes differ: the original is 6 bytes longer
+// 6 bytes differ: the original loads 0.6f from a constant in the file's read-only data (870a68; the literal's __real is
+// 858cc8), declared here as the other files do theirs, and stores it before the vtable, where this stores the vtable
+// first. Defining the constant after this function, or setting the member in the body, didn't change the order
+extern "C" const float unk_870a68;
+
 CTaskSimplePutDownEntity::CTaskSimplePutDownEntity()
     : CTaskSimpleHoldEntity(NULL, NULL, 6, 1, ANIM_STD_NUM, ANIM_STD_PED, false),
-      m_fTimeToDrop(0.6f)
+      m_fTimeToDrop(unk_870a68)
 {
 }
 #endif
