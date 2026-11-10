@@ -2,8 +2,16 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 421190,src/Game/Control/script10.cpp,?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,matching,16,90,,,,
 4211a0,src/Game/Control/script10.cpp,?IsSimpleTask@CTaskComplex@@UBE_NXZ,matching,16,90,,,,
 46a2f0,src/Game/Control/script10.cpp,?IsObjectDamaged@CObject@@QAEEXZ,matching,32,90,,,,
+46a470,src/Game/Control/script10.cpp,??0CTaskSimpleSetCharDecisionMaker@@QAE@H@Z,matching,32,90,,,,
+46a490,src/Game/Control/script10.cpp,?Clone@CTaskSimpleSetCharDecisionMaker@@UBEPAVCTask@@XZ,matching,96,90,837df0,32,cc,837df0
+46a4f0,src/Game/Control/script10.cpp,?GetTaskType@CTaskSimpleSetCharDecisionMaker@@UBEHXZ,matching,16,90,,,,
 46a500,src/Game/Control/script10.cpp,?MakeAbortable@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 46a610,src/Game/Control/script10.cpp,??1CEntitySeekPosCalculator@@QAE@XZ,matching,16,90,,,,
+46a630,src/Game/Control/script10.cpp,??0CTaskComplexClimb@@QAE@XZ,matching,32,90,,,,
+46a650,src/Game/Control/script10.cpp,?Clone@CTaskComplexClimb@@UBEPAVCTask@@XZ,matching,96,90,837e10,32,cc,837e10
+46a6b0,src/Game/Control/script10.cpp,?GetTaskType@CTaskComplexClimb@@UBEHXZ,matching,16,90,,,,
+46a6c0,src/Game/Control/script10.cpp,??_GCTaskComplexClimb@@UAEPAXI@Z,matching,32,90,,,,
+46a6e0,src/Game/Control/script10.cpp,??1CTaskComplexClimb@@UAE@XZ,matching,16,90,,,,
 46a7c0,src/Game/Control/script10.cpp,?ClearAllSuppressedCarModels@CTheScripts@@SAXXZ,matching,32,90,,,,
 46a7e0,src/Game/Control/script10.cpp,?RemoveFromSuppressedCarModelArray@CTheScripts@@SAXH@Z,matching,48,90,,,,
 46a810,src/Game/Control/script10.cpp,?HasCarModelBeenSuppressed@CTheScripts@@SAEH@Z,matching,48,90,,,,
@@ -30,6 +38,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46ae30,src/Game/Control/script10.cpp,??0CAnimNameDescriptor@@QAE@XZ,matching,16,90,,,,
 46ae40,src/Game/Control/script10.cpp,??4CAnimNameDescriptor@@QAEAAV0@ABV0@@Z,matching,64,90,,,,
 46ae80,src/Game/Control/script10.cpp,?Add@CPatrolRoute@@QAE_NABVCVector@@ABVCAnimNameDescriptor@@@Z,dual,112,90,,,,
+46aef0,src/Game/Control/script10.cpp,??_GCTaskSimpleSetCharDecisionMaker@@UAEPAXI@Z,matching,32,90,,,,
 46af20,src/Game/Control/script10.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculatorStandard@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,matching,48,90,,,,
 46af50,src/Game/Control/script10.cpp,?ScriptTaskPickUpObject@CRunningScript@@QAEXH@Z,dual,592,90,837e70,48,cc,837e70
 46b1a0,src/Game/Control/script10.cpp,?AddToSuppressedCarModelArray@CTheScripts@@SAXH@Z,matching,96,90,,,,

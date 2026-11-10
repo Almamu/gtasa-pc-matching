@@ -15,7 +15,9 @@ name,label
 ??_7CTaskSimpleCarDriveTimed@@6B@,_ZTV24CTaskSimpleCarDriveTimed
 ??_C@_04HIBGFPH@NULL?$AA@,aNull_0
 ??_E?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXI@Z,??_GCTaskComplexMoveSeekEntity@@UAEPAXI@Z
+??_ECTaskComplexClimb@@UAEPAXI@Z,??_7CTaskComplexClimb@@UAEPAXI@Z
 ??_ECTaskSimpleCarDriveTimed@@UAEPAXI@Z,_ZN24CTaskSimpleCarDriveTimedD0Ev
+??_ECTaskSimpleSetCharDecisionMaker@@UAEPAXI@Z,??_GCTaskSimpleSetCharDecisionMaker@@UAEPAXI@Z
 ?AddEventResponse@CDecisionMakerTypes@@QAEXHHHPAMPAH@Z,sub_6044c0
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AddToWaitingForScriptBrainArray@CTheScripts@@SAXPAVCEntity@@F@Z,_ZN11CTheScripts31AddToWaitingForScriptBrainArrayEP7CEntitys
