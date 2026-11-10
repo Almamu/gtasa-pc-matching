@@ -5,6 +5,7 @@ label,base,offset
 ??1CTaskSimpleStandStill@@UAE@XZ,__placed_f62f360,0
 ??1CTaskSimpleWaitUntilAreaCodesMatch@@UAE@XZ,__placed_f6355e0,0
 ??_GCTaskComplexUseClosestFreeScriptedAttractor@@UAEPAXI@Z,__placed_f639510,0
+??_GCTaskSimpleUseAtm@@UAEPAXI@Z,__placed_f48e940,0
 ??_GCTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z,__placed_f6397a0,0
 ?controlSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z,__placed_f62f9f0,0
 ?createFirstSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z,__placed_f62f910,0
@@ -795,6 +796,7 @@ jpt_631E74,__placed_f631e50,268
 jpt_637DE9,__placed_f637db0,392
 jpt_638064,__placed_f638040,268
 jpt_63860E,__placed_f6385d0,768
+loc_48e958,__placed_f48e940,24
 loc_62ece3,__placed_f62ec90,83
 loc_62ed93,__placed_f62ed40,83
 loc_62ee43,__placed_f62edf0,83

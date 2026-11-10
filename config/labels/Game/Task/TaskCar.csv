@@ -4,6 +4,7 @@ label,base,offset
 ??1CTaskComplexCarDriveWander@@UAE@XZ,__placed_f63cb50,0
 ??_GCTaskComplexCarDriveWander@@UAEPAXI@Z,__placed_f643220,0
 ??_GCTaskComplexLeaveAnyCar@@UAEPAXI@Z,__placed_f421250,0
+??_GCTaskSimplePause@@UAEPAXI@Z,__placed_f48e880,0
 CEventLeaderEnteredCarAsDriver__ctor,__placed_f48e1c0,0
 CEventLeaderEnteredCarAsDriver__dtor,__placed_f48e220,0
 CEventLeaderEnteredCarAsDriver__getId,__placed_f48e280,0
@@ -594,6 +595,7 @@ loc_48e203,__placed_f48e1c0,67
 loc_48e25b,__placed_f48e220,59
 loc_48e2ee,__placed_f48e2a0,78
 loc_48e338,__placed_f48e320,24
+loc_48e898,__placed_f48e880,24
 loc_4b8380,__placed_f4b8340,64
 loc_4b83b8,__placed_f4b83a0,24
 loc_62f226,__placed_f62f1d0,86
