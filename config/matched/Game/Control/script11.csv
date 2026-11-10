@@ -13,7 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 470740,src/Game/Control/script11.cpp,?FindStreamedScript@CStreamedScripts@@QAEHPBD@Z,matching,16,90,,,,
 470750,src/Game/Control/script11.cpp,?ReadStreamedScriptData@CStreamedScripts@@QAEXXZ,nonmatching,192,90,,,,
 470810,src/Game/Control/script11.cpp,?GetProperIndexFromIndexUsedByScript@CStreamedScripts@@QAEFF@Z,matching,48,90,,,,
-470840,src/Game/Control/script11.cpp,?LoadStreamedScript@CStreamedScripts@@QAE_NPAURwStream@@H@Z,nonmatching,80,90,,,,
+470840,src/Game/Control/script11.cpp,?LoadStreamedScript@CStreamedScripts@@QAE_NPAURwStream@@H@Z,dual,80,90,,,,
 470890,src/Game/Control/script11.cpp,?StartNewStreamedScript@CStreamedScripts@@QAEPAVCRunningScript@@H@Z,dual,80,90,,,,
 4708e0,src/Game/Control/script11.cpp,?RemoveStreamedScriptFromMemory@CStreamedScripts@@QAEXH@Z,dual,32,90,,,,
 470900,src/Game/Control/script11.cpp,?GetStreamedScriptFilename@CStreamedScripts@@QAEPBDG@Z,matching,16,90,,,,

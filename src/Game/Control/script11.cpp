@@ -350,8 +350,8 @@ Int16 CStreamedScripts::GetProperIndexFromIndexUsedByScript(Int16 IndexFromScrip
     return -1;
 }
 
-#ifdef NONMATCHING
-// [esi + eax + 1Ch] where cl has [eax + esi + 1Ch]: a base and index the copy protection turned round
+// Equivalent, and dual: [esi + eax + 1Ch] where cl has [eax + esi + 1Ch], a base and index the copy protection turned
+// round. The new memory goes to RwStreamRead from a local, which is what puts the store after its arguments
 bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScriptIndex)
 {
     if (!CTheScripts::CheckStreamedScriptVersion(pStream, "UnKown"))
@@ -359,12 +359,11 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
         return false;
     }
 
-    streamed_script_struct *pScript = &ScriptStructures[StreamedScriptIndex];
-    ScriptStructures[StreamedScriptIndex].pStreamedScriptMemory = new UInt8[pScript->SizeInBytes];
-    RwStreamRead(pStream, pScript->pStreamedScriptMemory, pScript->SizeInBytes);
+    UInt8 *pMemory = new UInt8[ScriptStructures[StreamedScriptIndex].SizeInBytes];
+    ScriptStructures[StreamedScriptIndex].pStreamedScriptMemory = pMemory;
+    RwStreamRead(pStream, pMemory, ScriptStructures[StreamedScriptIndex].SizeInBytes);
     return true;
 }
-#endif
 
 // lea esi, [ecx + edx] where cl has [edx + ecx]: a base and index the copy protection turned round
 // PC has no IsMissionSave path, which Android's requests and loads the script by

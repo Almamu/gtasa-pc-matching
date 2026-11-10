@@ -2,6 +2,8 @@ name,label
 ??0CBoundBox@@QAE@VCVector@@0@Z,sub_470100
 ??0CTaskComplexFollowPatrolRoute@@QAE@HABVCPatrolRoute@@HMM@Z,_ZN29CTaskComplexFollowPatrolRouteC2EiRK12CPatrolRouteiff
 ??0CTaskSimpleSlideToCoord@@QAE@ABVCVector@@MMPBD1HM_NH@Z,_ZN23CTaskSimpleSlideToCoordC2ERK7CVectorffPKcS4_ifbi
+??_C@_06MHCGDOEK@UnKown?$AA@,aUnkown
+??_U@YAPAXI@Z,_Znaj
 ??_V@YAXPAX@Z,_ZdaPv
 ?CheckStreamedScriptVersion@CTheScripts@@SA_NPAURwStream@@PAD@Z,_ZN11CTheScripts26CheckStreamedScriptVersionEP8RwStreamPc
 ?CopyDecisionMaker@CDecisionMakerTypes@@QAEHHHE@Z,_ZN19CDecisionMakerTypes17CopyDecisionMakerEiih
