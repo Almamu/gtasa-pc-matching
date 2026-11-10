@@ -43,6 +43,8 @@ _eh_handler_4564f0,__placed_x4564f0,19
 _eh_unwind_4564f0_0,__placed_x4564f0,0
 _eh_unwind_4564f0_1,__placed_x4564f0,11
 _getBuyPropertyStatus,__placed_f455500,0
+_sub_454940,__placed_f454940,0
+_sub_454960,__placed_f454960,0
 _sub_4549F0,__placed_f4549f0,0
 _sub_454A10,__placed_f454a10,0
 _sub_454A30,__placed_f454a30,0
