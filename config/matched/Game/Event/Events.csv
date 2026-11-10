@@ -240,6 +240,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4afcf0,src/Game/Event/Events.cpp,??0CEventKnockOffBike@@QAE@PAVCVehicle@@ABVCVector@@1MMW4eWeaponType@@CHPAVCPed@@_N4@Z,matching,224,90,839f40,32,cc,839f40
 4afe70,src/Game/Event/Events.cpp,??1CEventKnockOffBike@@UAE@XZ,matching,112,90,839f60,32,cc,839f60
 4afee0,src/Game/Event/Events.cpp,?AffectsPed@CEventKnockOffBike@@UBE_NPAVCPed@@@Z,matching,128,90,,,,
+4aff60,src/Game/Event/Events.cpp,?SetPedOutCar@CEventKnockOffBike@@QAEXPAVCPed@@@Z,matching,192,90,839f80,32,cc,839f80
 4b0020,src/Game/Event/Events.cpp,?CalcForcesAndAnims@CEventKnockOffBike@@QAE?AW4AnimationId@@PAVCPed@@@Z,matching,1744,90,,,,
 4b06f0,src/Game/Event/Events.cpp,?IsCriminalEvent@CEventKnockOffBike@@UBE_NXZ,matching,16,90,,,,
 4b0700,src/Game/Event/Events.cpp,??0CEventGunAimedAt@@QAE@PAVCPed@@@Z,matching,112,90,839fa0,32,cc,839fa0
@@ -273,6 +274,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b0da0,src/Game/Event/Events.cpp,??1CEventVehicleDied@@UAE@XZ,matching,96,90,83a050,32,cc,83a050
 4b0e00,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleDied@@UBE_NPAVCPed@@@Z,nonmatching,96,90,,,,
 4b0f80,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventLeaderExitedCarAsDriver@@UBE_NPAVCPedGroup@@@Z,matching,144,90,,,,
+4b1050,src/Game/Event/Events.cpp,?AffectsPed@CEventOnFire@@UBE_NPAVCPed@@@Z,matching,112,90,,,,
 4b10c0,src/Game/Event/Events.cpp,??0CEventVehicleOnFire@@QAE@PAVCVehicle@@@Z,matching,112,90,83a070,32,cc,83a070
 4b1130,src/Game/Event/Events.cpp,?GetEventType@CEventVehicleOnFire@@UBEHXZ,matching,16,90,,,,
 4b1140,src/Game/Event/Events.cpp,?GetLifeTime@CEventVehicleOnFire@@UBEHXZ,matching,16,90,,,,
@@ -298,6 +300,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b1520,src/Game/Event/Events.cpp,??1CEventStuckInAir@@UAE@XZ,matching,96,90,83a0d0,32,cc,83a0d0
 4b1580,src/Game/Event/Events.cpp,?AffectsPed@CEventStuckInAir@@UBE_NPAVCPed@@@Z,matching,48,90,,,,
 4b15b0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventStuckInAir@@UBE_NABVCEvent@@@Z,matching,80,90,,,,
+4b1600,src/Game/Event/Events.cpp,?GetEventPriority@CEventStuckInAir@@UBEHXZ,matching,64,90,,,,
 4b1740,src/Game/Event/Events.cpp,??0CEventCopCarBeingStolen@@QAE@PAVCPed@@PAVCVehicle@@@Z,matching,128,90,83a0f0,32,cc,83a0f0
 4b17c0,src/Game/Event/Events.cpp,?GetEventType@CEventCopCarBeingStolen@@UBEHXZ,matching,16,90,,,,
 4b17d0,src/Game/Event/Events.cpp,?GetLifeTime@CEventCopCarBeingStolen@@UBEHXZ,matching,16,90,,,,

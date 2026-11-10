@@ -649,6 +649,11 @@ public:
     // the body is from its inlined copy (CCutsceneMgr::LoadCutsceneData_preload)
     void SetIsWarpingPedOutOfCar() { m_bWarpingOutOfCar = true; }
     void SetIsFallingOutOfCar() { m_bFallingOutOfCar = true; }
+    void SetKnockedOffBike()
+    {
+        m_bKnockedOffBike = true;
+        m_bSwitchOffEngine = false;
+    }
     void SetDoorFlagsToClear(const uint8 nDoorFlagsToClear) { m_nDoorFlagsToClear = nDoorFlagsToClear; }
     void SetNumGettingInToClear(const uint8 nNumGettingInToClear) { m_nNumGettingInToClear = nNumGettingInToClear; }
     static void PositionPedOutOfCollision(CPed *pPed, CVehicle *pVehicle, int nDoor);

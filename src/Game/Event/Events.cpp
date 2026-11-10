@@ -2729,6 +2729,25 @@ AnimationId CEventKnockOffBike::CalcForcesAndAnims(CPed *pPed)
     return nAnim;
 }
 
+void CEventKnockOffBike::SetPedOutCar(CPed *pPed)
+{
+    m_nExitDoor = CAR_DOOR_LF;
+    if (m_pVehicle->pDriver == pPed)
+        m_nExitDoor = CAR_DOOR_LF;
+    else if (m_pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        m_nExitDoor = CAR_DOOR_LR;
+    else if (m_pVehicle->pPassengers[0] == pPed)
+        m_nExitDoor = CAR_DOOR_RF;
+    else if (m_pVehicle->pPassengers[1] == pPed)
+        m_nExitDoor = CAR_DOOR_LR;
+    else if (m_pVehicle->pPassengers[2] == pPed)
+        m_nExitDoor = CAR_DOOR_RR;
+    CTaskSimpleCarSetPedOut taskSetPedOut(m_pVehicle, m_nExitDoor, true);
+    taskSetPedOut.SetKnockedOffBike();
+    taskSetPedOut.ProcessPed(pPed);
+    CCarEnterExit::RemoveCarSitAnim(*pPed);
+}
+
 bool CEventKnockOffBike::SetPedSafePosition(CPed *pPed)
 {
     if (m_pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
@@ -3158,11 +3177,45 @@ bool CEventInWater::TakesPriorityOver(const CEvent &otherEvent) const
     return CEvent::TakesPriorityOver(otherEvent);
 }
 
+bool CEventOnFire::AffectsPed(CPed *pPed) const
+{
+    if (!pPed->m_pFire)
+        return false;
+    if (pPed->m_nPhysicalFlags.bNotDamagedByFlames)
+        return false;
+    // already responding to the fire, as a ped or (in the partial-anim slot) as the player
+    CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+    if (pTaskActive)
+    {
+        const int iTaskType = pTaskActive->GetTaskType();
+        if (iTaskType == CTaskTypes::TASK_COMPLEX_ON_FIRE)
+            return false;
+    }
+    pTaskActive = pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim();
+    if (pTaskActive)
+    {
+        const int iTaskType = pTaskActive->GetTaskType();
+        if (iTaskType == CTaskTypes::TASK_SIMPLE_PLAYER_ON_FIRE)
+            return false;
+    }
+    if (pPed->IsAlive())
+        return true;
+    return false;
+}
+
 CEventStuckInAir::CEventStuckInAir(CPed *pPed)
 {
     m_pPed = pPed;
     if (m_pPed)
         m_pPed->RegisterReference((CEntity **)&m_pPed);
+}
+
+int CEventStuckInAir::GetEventPriority() const
+{
+    if (m_pPed && m_pPed->GetPedIntelligence()->GetCurrentEventType() != CEventTypes::EVENT_STUCK_IN_AIR &&
+        m_pPed->GetPedIntelligence()->m_eventGroup.GetNumEventsInQueue() > 1)
+        return E_PRIORITY_MAX;
+    return E_PRIORITY_STUCK_IN_AIR;
 }
 
 CEventStuckInAir::~CEventStuckInAir()
