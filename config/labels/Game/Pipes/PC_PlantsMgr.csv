@@ -30,6 +30,8 @@ _sub_5DD040,__placed_f5dd040,0
 _sub_5DD090,__placed_f5dd090,0
 _sub_5DD0E0,__placed_f5dd0e0,0
 copyAtomicGeometry_,__placed_f5dd100,0
+dummy_5DB290,__placed_f5db290,0
+dummy_5DB2B0,__placed_f5db2b0,0
 loadGrassModelSet_,__placed_f5dd220,0
 loc_5db39d,__placed_f5db310,141
 loc_5db3a8,__placed_f5db310,152
@@ -203,6 +205,8 @@ loc_5dd958,__placed_f5dd910,72
 loc_5ddaad,__placed_f5dd910,413
 loc_5ddab4,__placed_f5dd910,420
 nullsub_131,__placed_f856710,0
+nullsub_132,__placed_f5db2c0,0
+nullsub_133,__placed_f5db2a0,0
 setGeometryPreLitLum_,__placed_f5dd1e0,0
 setGrassMaterial,__placed_f5dd0b0,0
 sub_5db590,__placed_f5db590,0
