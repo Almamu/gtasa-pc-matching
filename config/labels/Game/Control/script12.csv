@@ -254,6 +254,8 @@ _Z19IsVecIn2dAngledAreaR7CVectorfffff,__placed_f477da0,0
 _Z19IsVecIn3dAngledAreaR7CVectorfffffff,__placed_f477f90,0
 _ZN11CTheScripts26InitialiseSpecialAnimGroupEt,__placed_f474710,0
 _ZN11CTheScripts32ScriptAttachAnimGroupToCharModelEiPc,__placed_f474800,0
+_ZN11CTheScripts47InitialiseSpecialAnimGroupsAttachedToCharModelsEv,__placed_f474730,0
+_ZN11CTheScripts48AddToListOfSpecialAnimGroupsAttachedToCharModelsEiPc,__placed_f474750,0
 _ZN14CRunningScript25ProcessCommands2200To2299Ei,__placed_f474900,0
 _ZN14CRunningScript25ProcessCommands2300To2399Ei,__placed_f4762d0,0
 _ZN14CRunningScript25ProcessCommands2400To2499Ei,__placed_f478000,0
@@ -289,6 +291,16 @@ def_478037,__placed_f478000,6876
 def_478343,__placed_f478000,1233
 jpt_478343,__placed_f478000,7308
 loc_47468b,__placed_f474640,75
+loc_47473f,__placed_f474730,15
+loc_47476c,__placed_f474750,28
+loc_47477b,__placed_f474750,43
+loc_47479b,__placed_f474750,75
+loc_47479f,__placed_f474750,79
+loc_4747a4,__placed_f474750,84
+loc_4747aa,__placed_f474750,90
+loc_4747b3,__placed_f474750,99
+loc_4747eb,__placed_f474750,155
+loc_4747f5,__placed_f474750,165
 loc_47482e,__placed_f474800,46
 loc_474886,__placed_f474870,22
 loc_47489a,__placed_f474870,42

@@ -109,6 +109,39 @@ void CTheScripts::InitialiseSpecialAnimGroup(UInt16 ArrayIndex)
     ScriptAttachedAnimGroups[ArrayIndex].AnimGroupName[0] = 0;
 }
 
+void CTheScripts::InitialiseSpecialAnimGroupsAttachedToCharModels()
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 8; loop++)
+        InitialiseSpecialAnimGroup(loop);
+}
+
+void CTheScripts::AddToListOfSpecialAnimGroupsAttachedToCharModels(Int32 modelId, Char *pAnimGroupName)
+{
+    Int32 free_index;
+    Int32 loop;
+
+    // FAKEMATCH (#1400): Android's initialises free_index where it declares it; only setting it here, after loop, stores
+    // loop's stack slot first, as the original does
+    for (loop = 0, free_index = -1; loop < 8; loop++)
+    {
+        if (ScriptAttachedAnimGroups[loop].CharModelIndex == modelId)
+        {
+            if (strcmp(ScriptAttachedAnimGroups[loop].AnimGroupName, pAnimGroupName) == 0)
+                return;
+        }
+        else if (ScriptAttachedAnimGroups[loop].CharModelIndex == -1)
+            free_index = loop;
+    }
+
+    if (free_index != -1)
+    {
+        ScriptAttachedAnimGroups[free_index].CharModelIndex = modelId;
+        strcpy(ScriptAttachedAnimGroups[free_index].AnimGroupName, pAnimGroupName);
+    }
+}
+
 Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *pAnimGroupName)
 {
     CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(PedModelIndex);
