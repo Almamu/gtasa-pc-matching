@@ -2083,6 +2083,13 @@ CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex)
     return pNewOne;
 }
 
+UInt16 CTheScripts::GetScriptIndexFromPointer(CRunningScript *pScript)
+{
+    UInt16 ScriptIndex = pScript - ScriptsArray;
+
+    return ScriptIndex;
+}
+
 void CTheScripts::StartTestScript()
 {
     StartNewScript(ScriptSpace);
@@ -2102,6 +2109,11 @@ void CRunningScript::UpdatePC(Int32 NewPCValue)
         PCPointer = BaseAddressOfThisScript - NewPCValue;
     else
         PCPointer = &CTheScripts::ScriptSpace[NewPCValue];
+}
+
+bool CTheScripts::CheckScriptVersion(int32 nFileID, char *strFileName)
+{
+    return true;
 }
 
 bool CTheScripts::CheckStreamedScriptVersion(RwStream *pStream, char *strFileName)

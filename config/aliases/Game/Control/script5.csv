@@ -8,6 +8,7 @@ name,label
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsRestartingAfterArrest@CPlayerInfo@@QAEEXZ,_ZN11CPlayerInfo23IsRestartingAfterArrestEv
 ?IsRestartingAfterDeath@CPlayerInfo@@QAEEXZ,_ZN11CPlayerInfo22IsRestartingAfterDeathEv
+?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle
 ?LargestMissionScriptSize@CTheScripts@@2IA,_ZN11CTheScripts24LargestMissionScriptSizeE
 ?LargestNumberOfMissionScriptLocalVariables@CTheScripts@@2IA,_ZN11CTheScripts42LargestNumberOfMissionScriptLocalVariablesE
 ?MainScriptSize@CTheScripts@@2IA,_ZN11CTheScripts14MainScriptSizeE

@@ -32,6 +32,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 486110,src/Game/Control/script5.cpp,?IsPedStopped@CTheScripts@@SAEPAVCPed@@@Z,matching,224,90,,,,
 4861f0,src/Game/Control/script5.cpp,?IsVehicleStopped@CTheScripts@@SAEPAVCVehicle@@@Z,matching,80,90,,,,
 486240,src/Game/Control/script5.cpp,?RemoveThisPed@CTheScripts@@SAXPAVCPed@@@Z,matching,192,90,,,,
+486300,src/Game/Control/script5.cpp,?CleanUpThisPed@CTheScripts@@SAXPAVCPed@@@Z,matching,880,90,838440,48,90,838440
 486670,src/Game/Control/script5.cpp,?CleanUpThisVehicle@CTheScripts@@SAXPAVCVehicle@@@Z,matching,80,90,,,,
 4866c0,src/Game/Control/script5.cpp,?CleanUpThisObject@CTheScripts@@SAXPAVCObject@@@Z,matching,96,90,,,,
 486720,src/Game/Control/script5.cpp,?ReadObjectNamesFromScript@CTheScripts@@SAXXZ,nonmatching,96,90,,,,

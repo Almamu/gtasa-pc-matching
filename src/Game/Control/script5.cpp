@@ -22,6 +22,13 @@
 #include "../RwStuff/handy.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Event/Events.h"
+#include "../Peds/PedGroup.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskCar.h"
+#include "../Task/TaskGoTo.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/Planes.h"
 
 // Android defines it here (0xffff), but this binary has no copy: ScriptDebugLine3D is empty, so its reads drop out
 extern "C" UInt16 DbgLineColour;
@@ -424,6 +431,122 @@ void CTheScripts::RemoveThisPed(CPed *pPed)
 
         if (bIsMissionPed)
             CPopulation::ms_nTotalMissionPeds--;
+    }
+}
+
+void CTheScripts::CleanUpThisPed(CPed *pPed)
+{
+    CPedGroup *pPedGroup;
+    Bool8 bTellPedToWander = true;
+
+    if (pPed)
+    {
+        if (pPed->GetCharCreatedBy() == MISSION_CHAR)
+        {
+            pPed->SetCharCreatedBy(RANDOM_CHAR);
+
+            if (!pPed->m_nPedFlags.bKeepTasksAfterCleanUp)
+            {
+                if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed == pPed->m_pMyVehicle->pDriver)
+                {
+                    bTellPedToWander = false;
+                    if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+                    {
+                        // send it away high over the edge of the map
+                        CHeli *pHeli = (CHeli *)pPed->m_pMyVehicle;
+                        pHeli->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_FLYTOCOORS);
+                        pHeli->AutoPilot.TargetCoors = CVector(10000.0f, -10000.0f, 1000.0f);
+                        pHeli->m_LowestFlightHeight = pHeli->m_MinHeightAboveTerrain = 1000.0f;
+                    }
+                    else if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
+                    {
+                        CPlane *pPlane = (CPlane *)pPed->m_pMyVehicle;
+                        pPlane->AutoPilot.SetMission(CAutoPilot::MISSION_PLANE_FLYTOCOORS);
+                        pPlane->AutoPilot.TargetCoors = CVector(10000.0f, 10000.0f, 1000.0f);
+                        pPlane->m_LowestFlightHeight = pPlane->m_MinHeightAboveTerrain = 1000.0f;
+                    }
+                    else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
+                             pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                    {
+                        CCarCtrl::JoinCarWithRoadSystem(pPed->m_pMyVehicle);
+                        pPed->m_pMyVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_CRUISE);
+                    }
+                }
+
+                pPed->SetStayInSamePlaceFlag(false);
+
+                pPedGroup = CPedGroups::GetPedsGroup(pPed);
+                if (pPedGroup)
+                {
+                    if (pPedGroup->GetGroupMembership()->IsFollower(pPed))
+                        pPedGroup->GetGroupMembership()->RemoveMember(pPed);
+                }
+
+                if (bTellPedToWander)
+                {
+                    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+                    {
+                        bool bAlreadyAdded = false;
+
+                        CEvent *pEvent = pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
+                        if (pEvent)
+                        {
+                            CEventScriptCommand *pEventScript = (CEventScriptCommand *)pEvent;
+                            CTask *pTask = pEventScript->GetTask();
+                            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEQUENCE)
+                                bAlreadyAdded = true;
+                        }
+
+                        if (!bAlreadyAdded)
+                        {
+                            CTask *pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+                            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEQUENCE)
+                                bAlreadyAdded = true;
+                        }
+
+                        if (!bAlreadyAdded)
+                        {
+                            CTaskComplexSequence *pTaskSequence = new CTaskComplexSequence;
+                            CTaskComplexLeaveAnyCar *pTaskLeaveAnyCar = new CTaskComplexLeaveAnyCar(0, true, false);
+                            CTaskComplexWander *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
+                            pTaskSequence->AddTask(pTaskLeaveAnyCar);
+                            pTaskSequence->AddTask(pTaskWander);
+                            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTaskSequence, false);
+                            pPed->GetPedIntelligence()->AddEvent(event, false);
+                        }
+                    }
+                    else
+                    {
+                        bool bAlreadyAdded = false;
+
+                        CEvent *pEvent = pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
+                        if (pEvent)
+                        {
+                            CEventScriptCommand *pEventScript = (CEventScriptCommand *)pEvent;
+                            CTask *pTask = pEventScript->GetTask();
+                            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
+                                bAlreadyAdded = true;
+                        }
+
+                        if (!bAlreadyAdded)
+                        {
+                            CTask *pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+                            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
+                                bAlreadyAdded = true;
+                        }
+
+                        if (!bAlreadyAdded)
+                        {
+                            CTaskComplexWander *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
+                            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTaskWander, false);
+                            pPed->GetPedIntelligence()->AddEvent(event, false);
+                        }
+                    }
+                }
+            }
+
+            CPopulation::ms_nTotalMissionPeds--;
+        }
     }
 }
 
