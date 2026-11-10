@@ -262,6 +262,14 @@ _eh_unwind_46f800_0,__placed_x46f800,0
 _eh_unwind_46f800_29,__placed_x46f800,22
 _eh_unwind_46f800_42,__placed_x46f800,36
 _eh_unwind_46f800_5,__placed_x46f800,8
+_sub_46A310,__placed_f46a310,0
+_sub_46A3A0,__placed_f46a3a0,0
+_sub_46A400,__placed_f46a400,0
+_sub_46A420,__placed_f46a420,0
+_sub_46A440,__placed_f46a440,0
+_sub_46A570,__placed_f46a570,0
+_sub_46A720,__placed_f46a720,0
+_sub_46A740,__placed_f46a740,0
 _sub_46ADE0,__placed_f46ade0,0
 _sub_46AE40,__placed_f46ae40,0
 dummy_463490,__placed_f463490,0
@@ -269,6 +277,8 @@ dummy_46AE00,__placed_f46ae00,0
 dummy_46AE30,__placed_f46ae30,0
 loc_4634a2,__placed_f463490,18
 loc_46a2ff,__placed_f46a2f0,15
+loc_46a3b0,__placed_f46a3a0,16
+loc_46a3c4,__placed_f46a3a0,36
 loc_46a4d9,__placed_f46a490,73
 loc_46a692,__placed_f46a650,66
 loc_46a6d8,__placed_f46a6c0,24
