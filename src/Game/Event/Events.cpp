@@ -3474,11 +3474,15 @@ bool CEventGunShotWhizzedBy::AffectsPed(CPed *pPed) const
 
 bool CEventSoundLoud::AffectsPed(CPed *pPed) const
 {
-    if (pPed->IsPlayer() || !pPed->IsAlive())
+    if (pPed->IsPlayer())
+        return false;
+    if (!pPed->IsAlive())
         return false;
     if (!GetSourceEntity())
         return false;
-    return GetSoundLevel(NULL, pPed->GetPosition()) >= 70.0f;
+    if (GetSoundLevel(NULL, pPed->GetPosition()) < 70.0f)
+        return false;
+    return true;
 }
 
 bool CEventSoundQuiet::AffectsPed(CPed *pPed) const
@@ -3747,6 +3751,37 @@ bool CEventBuildingCollision::AffectsPed(CPed *pPed) const
     if (pTaskClimb)
         return false;
     if (pPed->GetPedIntelligence()->GetCurrentEventType() == CEventTypes::EVENT_GUN_AIMED_AT)
+        return false;
+    return true;
+}
+
+bool CEventPotentialWalkIntoBuilding::AffectsPed(CPed *pPed) const
+{
+    if (pPed->IsPlayer())
+        return false;
+    if (!pPed->IsAlive())
+        return false;
+    if (pPed->m_pAttachToEntity)
+        return false;
+    if (m_iMoveState == PEDMOVE_STILL)
+        return false;
+    // already colliding with this building (the original tests it twice)
+    if (pPed->GetPedIntelligence()->GetCurrentEventType() == CEventTypes::EVENT_BUILDING_COLLISION)
+    {
+        CEvent *pEventCurrent = pPed->GetPedIntelligence()->GetCurrentEvent();
+        CEventBuildingCollision *pEventCurrentBuilding = (CEventBuildingCollision *)pEventCurrent;
+        if (pEventCurrentBuilding->GetBuilding() == m_pBuilding)
+            return false;
+    }
+    if (pPed->GetPedIntelligence()->GetCurrentEventType() == CEventTypes::EVENT_BUILDING_COLLISION)
+    {
+        CEvent *pEventCurrent = pPed->GetPedIntelligence()->GetCurrentEvent();
+        CEventBuildingCollision *pEventCurrentBuilding = (CEventBuildingCollision *)pEventCurrent;
+        if (pEventCurrentBuilding->GetBuilding() == m_pBuilding)
+            return false;
+    }
+    CTask *pTask = pPed->GetPedIntelligence()->GetTaskActive();
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
         return false;
     return true;
 }
