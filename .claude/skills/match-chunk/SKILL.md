@@ -74,7 +74,9 @@ you don't understand what it does, leave it alone and say so.
 If what differs is only in bytes the crack rewrote (`config/rewritten.csv`: swapped base and index, a long `push` of a
 small value, other padding, a short `je`, junk after a `ret`), take the `#ifdef` away and record it with `--equivalent`
 instead of `--draft`. It's checked instruction by instruction there, and the asm stays what's linked
-([docs/decompiling.md](../../../docs/decompiling.md#equivalent-functions)).
+([docs/decompiling.md](../../../docs/decompiling.md#equivalent-functions)). If `config/steam.csv` has a row for it and
+`tools/dual.py src/<unit> <address>` says `dual`, record it with `--dual` instead
+([dual matches](../../../docs/decompiling.md#dual-matches)).
 
 Code that matches but probably isn't what the original said is a FAKEMATCH. Big candidates are pointer arithmetic where
 there should be a member or an array, and `__asm` blocks or macros. An extra local, a cast, an odd copy, a statement order
@@ -115,5 +117,5 @@ what's next ([README](../../../docs/journal/README.md)).
 New commits, no amend, no force-push, and never commit to `main`. Start the title with the issue number (`#142: ...`). The body says which functions matched, which you left
 (one line on why each), the FAKEMATCH issues it opened and that the checks passed. `Refs #N` for part of a chunk, `Closes #N` only when every function in
 it matches. Don't write "close #N" in a sentence meaning the opposite, as GitHub closes it anyway. Nothing runs on the
-pull request, so the checks above are what it's trusted on. The maintainer lands it in a batch, resolving any conflicts with `main`,
+pull request, so the checks above are what it's trusted on. The maintainer squash-merges it, resolving any conflicts with `main`,
 so stop at the open pull request, leave it alone and move on, and open it as a draft if it isn't finished.

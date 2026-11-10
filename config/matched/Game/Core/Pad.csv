@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4e7f20,src/Game/Core/Pad.cpp,?UserTrackSkipButtonJustPressed@CPad@@QAE_NXZ,matching,32,90,,,,
 509840,src/Game/Core/Pad.cpp,?LeftShockJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
 53ed60,src/Game/Core/Pad.cpp,??1CPad@@QAE@XZ,matching,16,90,,,,
 53ed90,src/Game/Core/Pad.cpp,?RightStickJustMoved@CPad@@QAE_NXZ,matching,32,90,,,,
@@ -102,6 +103,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 541d90,src/Game/Core/Pad.cpp,?Initialise@CPad@@SAXXZ,matching,64,90,,,,
 541dd0,src/Game/Core/Pad.cpp,?UpdatePads@CPad@@SAXXZ,matching,128,90,,,,
 541e50,src/Game/Core/Pad.cpp,?FixPadsAfterSave@CPad@@SAXXZ,matching,16,90,,,,
+744d50,src/Game/Core/Pad.cpp,?isMenuKeyJustPressed@CPad@@QAEHXZ,matching,64,90,,,,
+744d90,src/Game/Core/Pad.cpp,?IsTabJustPressed@CPad@@QAEHXZ,matching,32,90,,,,
 84e130,src/Game/Core/Pad.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84e150,src/Game/Core/Pad.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84e170,src/Game/Core/Pad.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

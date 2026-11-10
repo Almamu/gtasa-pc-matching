@@ -53,7 +53,6 @@ class CMemoryHeap
     int32 m_id;  // 0x44
 
 public:
-    // m_pHeap(NULL): still in asm (72e860)
     CMemoryHeap();
     void Init(void *pBuffer, size_t size, bool bIncludeCommonSizes);
     void Shutdown();

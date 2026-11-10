@@ -8,10 +8,10 @@ extern _ZN5CTasknwEj:near
 extern __vt__CTaskSimpleHitWall:byte
 extern _eh_handler_652fc0:near
 extern aHitwall:byte
-public CTaskSimpleHitWall__clone
+public _ZNK18CTaskSimpleHitWall5CloneEv
 public loc_653013
 .text segment byte public use32 'CODE'
-CTaskSimpleHitWall__clone:
+_ZNK18CTaskSimpleHitWall5CloneEv:
 push -1
 push offset _eh_handler_652fc0
 mov eax, dword ptr fs:[0]

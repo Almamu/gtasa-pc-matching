@@ -1,0 +1,113 @@
+# The Steam re-release
+
+What [dual matches](decompiling.md#dual-matches) compare against, and how `config/steam.csv` and `deps/vc10` were made.
+
+The Steam exe (`gta-sa.exe`, 5,971,456 bytes, sha256 `15e3cfedba9a841df67d8194e7249afb493b0e10d6138fb8ebab2c136e543efb`)
+is a 2014 rebuild of the game with Visual Studio 2010 SP1. It's a game file, so it goes in `deps/steam/gta-sa.exe` by
+hand, from `steamapps/common/Grand Theft Auto San Andreas/` of a Steam install, and never in the deps zip.
+
+## config/steam.csv
+
+`address,steam_address,steam_size,confidence`: a 1.0 (compact) function and where it is in the Steam exe.
+
+- **242 function rows**, `certain`, `likely` or `uncertain`: every function `config/rewritten.csv` has as moved that
+  wasn't matching on 2026-11-10, but for `470070`, a flag setter VC10 inlined everywhere. `steam_size` is the bytes of
+  the instructions reachable from Steam's entry point. 147 are `certain`, 94 `likely` and 1 `uncertain`
+  (`40bda0 CStreaming::StreamPedsIntoRandomSlots`, which VC10 inlined so much it's 187 bytes against 413).
+- **265 `light` rows**, without a size: pairs only for checking references by, functions and globals that dual
+  functions refer to. The whole-exe matcher below paired them, which is only a light check on its own, so each was kept
+  only where a dual function's VC10 reference went to the same Steam address. `dual.py` never compares a `light` row's
+  function. Where the two disagreed (11, mostly globals the data map crossed over, and `5072b0`, which it put one
+  function early) or the matcher had no pair (16), there's no row and the reference stays unchecked.
+
+### How the function rows were made
+
+1. **Steam's functions**: recursive descent from the entry point and from every `.reloc` field outside `.text` that
+   points into it (vtables, function pointer tables), adding call targets, code pointers, jump tables and 16-byte aligned
+   code after `CC` padding. That found 27,324 starts and decoded 94% of `.text`.
+2. **Features**: for every function of both exes, its references in order (calls, absolute data references, immediates of
+   0x100 or more), each turned into something that's the same across compilers where possible: an import's name, a
+   string's text, a float's value, or the constant.
+3. **Matching**: seeded with 2,538 functions whose masked bytes are unique in Steam, and imports paired by name. Each
+   matched pair's references were aligned, and unknown ones at the same place voted for new pairs, accepted with a size
+   ratio of 0.4 to 2.5, a mnemonic similarity of 0.3 or more and 2 or more votes, or Steam keeping 1.0's order there.
+   Vtable slots, rare tokens and gaps between two matched neighbours did the rest. It came to 14.6k functions and 8.8k
+   data addresses.
+4. **Link order**: VC10 kept 1.0's order of objects and functions, as 97% of consecutive matched pairs go up in both. A
+   pick that isn't between the Steam images of its 1.0 neighbours is suspect, and an audit of every row by that fixed
+   three wrong picks (4072a0, 40faf0, 424160). 32 rows were decided by hand.
+5. **Confidence**: `certain` is a unique byte match, or between the right neighbours with 2 or more known references,
+   75% of them shared and a size ratio of 0.55 to 1.8, or checked by hand. `likely` is between the right neighbours with
+   half the known references shared, or the same shape for tiny functions with no references, or 3 or more references
+   agreeing. Tiny accessors (pool `atIndex` and `handleOf`, flag getters) are told apart only by position and shape, so
+   identical twins could be swapped. `uncertain` is the rest.
+
+The MD5 functions at 401fbb, 40374c, 403902, 403c14 and 403c88 are never referred to in Steam, so they were taken at the
+same address, where the MD5 object lines up byte for byte but for SecuROM's swaps. 14 rows were flagged for a look,
+their references differing beyond what the compiler change explains: 406460, 407dd0, 409a90, 40a150, 40a400, 40b080,
+40bda0, 4104e0, 43c190, 444530, 44de00, 45a980, 460df0 and 49ca50.
+
+## deps/vc10
+
+`bin/`, `include/` and `lib/` of the `VC` folder of Visual C++ 2010 Express RTM
+(<https://archive.org/details/vs-2010-express-1>, `VS2010Express1.iso`, sha256
+`a9d5dcdf55e539a06547a8ebbc63d55dc167113e09ee9e42096ab9098313039b`), with these files of the SP1 DVD
+(<https://archive.org/details/mu_visual_studio_2010_sp1_x86_dvd_651704>, sha256
+`fce24f0e3f95fdeb54b806be3266f3b61a1e6b5b78c7e6c13c36fc1a6f5ba0ad`) over them, from its `msp` and `VS10sp1-KB983509`
+patches. `bin/cl.exe` is 16.00.40219.01, sha256 `e4208d3e6a09087ad673cb061559f6f16259218fe9d88f6617fdf33f28c594fb`.
+There's no Windows SDK in it: `tools/vc10.py` uses `deps/vc7`'s platform SDK headers, as nothing is linked.
+
+```
+SP1 msp/FL_Headers_agents_h -> include/agents.h
+SP1 msp/FL_Headers_concrtrm_h -> include/concrtrm.h
+SP1 msp/FL_Headers_concurrent_queue_h -> include/concurrent_queue.h
+SP1 msp/FL_Headers_concurrent_vector_h -> include/concurrent_vector.h
+SP1 msp/FL_Headers_ppl_h -> include/ppl.h
+SP1 msp/FL_c1_dll_3958_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> bin/c1.dll
+SP1 msp/FL_c1xx_dll_67102_67102_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> bin/c1xx.dll
+SP1 msp/FL_cl_exe_7279_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> bin/cl.exe
+SP1 msp/FL_clui_dll_95594_95594_x86_enu.3643236F_FC70_11D3_A536_0090278A1BB8 -> bin/1033/clui.dll
+SP1 msp/FL_eh_h_3960_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> include/eh.h
+SP1 msp/FL_intrin_h_106236_106236_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> include/intrin.h
+SP1 msp/FL_libcmt_lib_7051_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/libcmt.lib
+SP1 msp/FL_libcmt_pdb_11022_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/libcmt.pdb
+SP1 msp/FL_libcmtd_lib_4724_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/libcmtd.lib
+SP1 msp/FL_libcmtd_pdb_4737_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/libcmtd.pdb
+SP1 msp/FL_libcpmt1_lib -> lib/libcpmt1.lib
+SP1 msp/FL_libcpmt1_pdb -> lib/libcpmt1.pdb
+SP1 msp/FL_libcpmt_lib -> lib/libcpmt.lib
+SP1 msp/FL_libcpmt_pdb -> lib/libcpmt.pdb
+SP1 msp/FL_libcpmtd0_lib -> lib/libcpmtd0.lib
+SP1 msp/FL_libcpmtd0_pdb -> lib/libcpmtd0.pdb
+SP1 msp/FL_libcpmtd1_lib -> lib/libcpmtd1.lib
+SP1 msp/FL_libcpmtd1_pdb -> lib/libcpmtd1.pdb
+SP1 msp/FL_libcpmtd_lib -> lib/libcpmtd.lib
+SP1 msp/FL_libcpmtd_pdb -> lib/libcpmtd.pdb
+SP1 msp/FL_link_exe_10395_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> bin/link.exe
+SP1 msp/FL_ml_exe_19621_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> bin/ml.exe
+SP1 msp/FL_msvcmrt_lib_92271_92271_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/msvcmrt.lib
+SP1 msp/FL_msvcmrtd_lib_92272_92272_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/msvcmrtd.lib
+SP1 msp/FL_msvcprt_lib_13701_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/msvcprt.lib
+SP1 msp/FL_msvcprtd_lib_3974_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/msvcprtd.lib
+SP1 msp/FL_msvcurt_lib_102954_102954_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/msvcurt.lib
+SP1 msp/FL_msvcurtd_lib_102955_102955_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/msvcurtd.lib
+SP1 msp/FL_ptrustm_lib_136980_136980_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/ptrustm.lib
+SP1 msp/FL_ptrustmd_lib_136981_136981_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/ptrustmd.lib
+SP1 msp/FL_ptrustu_lib_136982_136982_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/ptrustu.lib
+SP1 msp/FL_ptrustud_lib_136983_136983_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/ptrustud.lib
+SP1 msp/F_algorithm_for_inc -> include/algorithm
+SP1 msp/F_crtdbg.h_for_inc -> include/crtdbg.h
+SP1 msp/F_dvec.h_for_inc -> include/dvec.h
+SP1 msp/F_immintrin.h_for_inc -> include/immintrin.h
+SP1 msp/F_vector_for_inc -> include/vector
+SP1 msp/F_xstring_for_inc -> include/xstring
+SP1 msp/cvtres_exe_4_37635_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> bin/cvtres.exe
+SP1 VS10sp1-KB983509/FL_c2_dll_11003_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> bin/c2.dll
+SP1 VS10sp1-KB983509/FL_msvcrt_lib_11021_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/msvcrt.lib
+SP1 VS10sp1-KB983509/FL_msvcrtd_lib_3977_x86_ln.3643236F_FC70_11D3_A536_0090278A1BB8 -> lib/msvcrtd.lib
+SP1 msp/F_ammintrin.h_for_inc -> include/ammintrin.h (new in SP1)
+SP1 msp/F_REDIST_DLL_APPLOCAL_msvc{r,p}100_x86 -> bin/msvc{r,p}100.dll (app-local runtime for cl)
+```
+
+Under wine, cl 16 runs in the project's prefix with `WINEDLLOVERRIDES="mscoree,mshtml=;msvcr100,msvcp100=n,b"`, so that
+it takes the `msvcr100.dll` next to it rather than wine's own.

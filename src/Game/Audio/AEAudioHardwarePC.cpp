@@ -14,6 +14,11 @@ bool IsForeground();
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
 
+UInt16 CAEAudioHardware::GetNumAvailableChannels()
+{
+    return m_nAvailableChannels;
+}
+
 void CAEAudioHardware::GetChannelPlayTimes(Int16 ClientHandle, Int16 *pPlayTimes)
 {
     UInt32 firstChannel = ClientHandle;

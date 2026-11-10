@@ -1,10 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 460c80,src/Game/Control/roadblocks.cpp,??0CTaskComplexWanderCop@@QAE@HE@Z,matching,80,90,,,,
-460df0,src/Game/Control/roadblocks.cpp,?RegisterScriptRoadBlock@CRoadBlocks@@SAXVCVector@@0_N@Z,equivalent,208,90,,,,
+460df0,src/Game/Control/roadblocks.cpp,?RegisterScriptRoadBlock@CRoadBlocks@@SAXVCVector@@0_N@Z,dual,208,90,,,,
 460ec0,src/Game/Control/roadblocks.cpp,?ClearScriptRoadBlocks@CRoadBlocks@@SAXXZ,matching,32,90,,,,
 460ee0,src/Game/Control/roadblocks.cpp,?GetRoadBlockNodeInfo@CRoadBlocks@@CA_NVCNodeAddress@@AAMAAVCVector@@@Z,nonmatching,320,90,,,,
 461020,src/Game/Control/roadblocks.cpp,?ClearSpaceForRoadBlockObject@CRoadBlocks@@CA_NVCVector@@0@Z,matching,224,90,,,,
-461100,src/Game/Control/roadblocks.cpp,?Init@CRoadBlocks@@SAXXZ,equivalent,112,90,,,,
+461100,src/Game/Control/roadblocks.cpp,?Init@CRoadBlocks@@SAXXZ,dual,112,90,,,,
 461170,src/Game/Control/roadblocks.cpp,?GenerateRoadBlockPedsForCar@CRoadBlocks@@SA_NPAVCVehicle@@HW4ePedType@@@Z,matching,2128,90,837ba0,128,cc,837ba0
 4619c0,src/Game/Control/roadblocks.cpp,?CreateRoadBlockBetween2Points@CRoadBlocks@@SAXVCVector@@0I@Z,nonmatching,4128,90,837c20,64,cc,837c20
 4629e0,src/Game/Control/roadblocks.cpp,?GenerateRoadBlocks@CRoadBlocks@@SAXXZ,nonmatching,2400,90,837c60,32,cc,837c60

@@ -30,6 +30,7 @@ name,label
 ?OldTime@@3PAY04IA,unk_b9b8f8
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?SetAllCarsCanBeDamaged@CWorld@@SAX_N@Z,_ZN6CWorld22SetAllCarsCanBeDamagedEb
 ?SetHelpMessage@CHud@@SAXPBD_N11@Z,_ZN4CHud14SetHelpMessageEPcbbb

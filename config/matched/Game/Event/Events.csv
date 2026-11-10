@@ -159,7 +159,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ae780,src/Game/Event/Events.cpp,?GetSourceEntity@CEventPotentialWalkIntoPed@@UBEPAVCEntity@@XZ,matching,16,90,,,,
 4ae790,src/Game/Event/Events.cpp,?GetEventPriority@CEventPotentialWalkIntoPed@@UBEHXZ,matching,16,90,,,,
 4ae7a0,src/Game/Event/Events.cpp,??1CEventPotentialWalkIntoPed@@UAE@XZ,matching,96,90,839c60,32,cc,839c60
-4ae800,src/Game/Event/Events.cpp,?AffectsPed@CEventPotentialWalkIntoPed@@UBE_NPAVCPed@@@Z,nonmatching,336,90,,,,
+4ae800,src/Game/Event/Events.cpp,?AffectsPed@CEventPotentialWalkIntoPed@@UBE_NPAVCPed@@@Z,matching,336,90,,,,
 4ae950,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventPotentialWalkIntoPed@@UBE_NABVCEvent@@@Z,matching,64,90,,,,
 4ae990,src/Game/Event/Events.cpp,??0CEventVehicleHitAndRun@@QAE@PAVCPed@@PAVCVehicle@@@Z,matching,112,90,839c80,32,cc,839c80
 4aea00,src/Game/Event/Events.cpp,?GetEventType@CEventVehicleHitAndRun@@UBEHXZ,matching,16,90,,,,
@@ -412,7 +412,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b2ad0,src/Game/Event/Events.cpp,?Init@CInformGroupEventQueue@@SAXXZ,matching,16,90,,,,
 4b2ae0,src/Game/Event/Events.cpp,?Process@CInformGroupEventQueue@@SAXXZ,matching,32,90,,,,
 4b2b00,src/Game/Event/Events.cpp,?InformRespectedFriends@CEventEditableResponse@@QBE_NPAVCPed@@@Z,matching,464,90,,,,
-4b2cd0,src/Game/Event/Events.cpp,?AffectsPed@CEventGunShot@@UBE_NPAVCPed@@@Z,nonmatching,528,90,,,,
+4b2cd0,src/Game/Event/Events.cpp,?AffectsPed@CEventGunShot@@UBE_NPAVCPed@@@Z,matching,528,90,,,,
 4b2ee0,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleCollision@@UBE_NPAVCPed@@@Z,matching,576,90,,,,
 4b3120,src/Game/Event/Events.cpp,?CanTreatBuildingAsObject@CEventBuildingCollision@@SA_NABVCBuilding@@@Z,matching,240,90,,,,
 4b3210,src/Game/Event/Events.cpp,?ComputeWillKillPed@CPedDamageResponseCalculator@@AAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,matching,416,90,,,,

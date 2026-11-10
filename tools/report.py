@@ -26,12 +26,15 @@ FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
 REPORT = os.path.join(build.BUILD, "report.json")
 LIBRARIES = "Libraries"
 FUNCLET = "eh_"
+# what counts as done in config/matched
+COMPLETE = ("matching", "dual")
 
 
 def read_units():
     """Each unit's totals: code and matched bytes, and functions and matched ones. An equivalent function (try-func.py
     --equivalent) is matched, as its source is cl's code but for how the crack encoded it, but it isn't complete, as
-    its asm is still what's linked."""
+    its asm is still what's linked. A dual one (try-func.py --dual) is matched and complete, though its asm is still
+    what's linked too: VC10 gives the Steam exe's bytes for it as well, which is as far as such a function can go."""
     rows = build.read_rows(build.MATCHED)
     drafts = {int(row["address"], 16) for row in rows if row["status"] == "nonmatching"}
     # funclets go with their function
@@ -39,9 +42,11 @@ def read_units():
         int(a, 16) for row in rows if row["status"] == "equivalent"
         for a in [row["address"]] + row["funclet_files"].split()
     }
+    dual = {int(row["address"], 16) for row in rows if row["status"] == "dual"}
+    finished = [row for row in rows if row["status"] in COMPLETE]
     remaining = {int(os.path.basename(path)[:8], 16) for path in build.sources()}
-    remaining -= {int(row["address"], 16) for row in rows if row["status"] == "matching"}
-    remaining -= {int(a, 16) for row in rows if row["status"] == "matching" for a in row["funclet_files"].split()}
+    remaining -= {int(row["address"], 16) for row in finished}
+    remaining -= {int(a, 16) for row in finished for a in row["funclet_files"].split()}
     units = collections.defaultdict(collections.Counter)
     with open(FUNCTIONS) as f:
         for row in csv.DictReader(f):
@@ -58,6 +63,7 @@ def read_units():
                 unit["functions"] += 1
                 unit["functions_matching"] += done
                 unit["functions_equivalent"] += address in equivalent
+                unit["functions_dual"] += address in dual
     return units
 
 
@@ -131,7 +137,8 @@ def summary(units):
         groups[parts[0] if parts[0] != LIBRARIES else "/".join(parts[:2])].append(c)
     for name in sorted(groups):
         c = summed(groups[name])
-        equivalent = f" ({c['functions_equivalent']} equivalent)" if c["functions_equivalent"] else ""
+        kinds = [f"{c['functions_' + kind]} {kind}" for kind in ("equivalent", "dual") if c["functions_" + kind]]
+        equivalent = f" ({', '.join(kinds)})" if kinds else ""
         print(
             f"{name:28} {c['matching']:>8} of {c['total']:>8} bytes, {c['functions_matching']:>5} of "
             f"{c['functions']:>5} functions{equivalent}, {len(groups[name])} files"

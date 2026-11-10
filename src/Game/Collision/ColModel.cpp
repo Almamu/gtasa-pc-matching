@@ -67,7 +67,6 @@ void CCollisionData::RemoveCollisionVolumes()
     m_pTriCompressedShadVectorArray = NULL;
 }
 
-#ifdef NONMATCHING
 // Matches but for two loop heads: cl pads the sphere and triangle copy loops to 16 bytes (a jmp over lea ecx, [ecx]),
 // and the original doesn't, though it pads the others the same way
 CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
@@ -252,7 +251,6 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
 
     return *this;
 }
-#endif
 
 void CCollisionData::CalculateTrianglePlanes()
 {
@@ -352,7 +350,6 @@ void CColModel::AllocateData()
     m_pColData = new CCollisionData;
 }
 
-#ifdef NONMATCHING
 // Matches but for the base and index of six adds, all the other way round (lea ecx, [edi + ebp] for the original's
 // [ebp + edi]); the pointer's form and the locals' signedness leave them as they are
 void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles,
@@ -425,7 +422,6 @@ void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, i
     m_pColData->m_pTrianglePlaneArray = NULL;
     m_pColData->m_useDisksNotLines = bUseDisksNotLines;
 }
-#endif
 
 void CColModel::AllocateData(int32 size)
 {
@@ -466,7 +462,6 @@ void CColModel::RemoveTrianglePlanes()
         m_pColData->RemoveTrianglePlanes();
 }
 
-#ifdef NONMATCHING
 // Matches but for the encoding: cl addresses the temporaries as [esp + 0] with a zero byte, and the original as
 // [esp]; a named local, one local reused and the setters' form leave it as it is
 CBoundingBox::CBoundingBox()
@@ -474,7 +469,6 @@ CBoundingBox::CBoundingBox()
     m_boxBound.m_vecMin = CVector(1.0f, 1.0f, 1.0f);
     m_boxBound.m_vecMax = CVector(-1.0f, -1.0f, -1.0f);
 }
-#endif
 
 // the third bit starts set here, where Android's starts it clear
 CColModel::CColModel()

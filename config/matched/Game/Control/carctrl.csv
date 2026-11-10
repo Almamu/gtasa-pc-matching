@@ -60,7 +60,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 424100,src/Game/Control/carctrl.cpp,?MapCouldMoveInThisArea@CCarCtrl@@SA_NMM@Z,matching,16,90,,,,
 424110,src/Game/Control/carctrl.cpp,?BoatWithTallMast@CCarCtrl@@SA_NI@Z,matching,32,90,,,,
 424130,src/Game/Control/carctrl.cpp,?FindSpeedMultiplierWithSpeedFromNodes@CCarCtrl@@SAMC@Z,matching,48,90,,,,
-424160,src/Game/Control/carctrl.cpp,?GetIndex@?$CPool@VCVehicle@@VCHeli@@@@QAEHPAVCVehicle@@@Z,nonmatching,48,90,,,,
+424160,src/Game/Control/carctrl.cpp,?GetIndex@?$CPool@VCVehicle@@VCHeli@@@@QAEHPAVCVehicle@@@Z,dual,48,90,,,,
 424190,src/Game/Control/carctrl.cpp,?GetIsFree@?$CPool@VCVehicle@@VCHeli@@@@QAE_NH@Z,matching,16,90,,,,
 4241a0,src/Game/Control/carctrl.cpp,??0CNodeAddress@@QAE@XZ,matching,16,90,,,,
 4241b0,src/Game/Control/carctrl.cpp,??0CLinkAddress@@QAE@XZ,matching,16,90,,,,
@@ -99,7 +99,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42b470,src/Game/Control/carctrl.cpp,?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,864,90,,,,
 42b7d0,src/Game/Control/carctrl.cpp,?GenerateOneEmergencyServicesCar@CCarCtrl@@SAPAVCAutomobile@@IVCVector@@@Z,nonmatching,1360,90,837450,32,cc,837450
 42bd20,src/Game/Control/carctrl.cpp,?FindNodesThisCarIsNearestTo@CCarCtrl@@SAXPAVCVehicle@@AAVCNodeAddress@@1@Z,nonmatching,1328,90,,,,
-42c250,src/Game/Control/carctrl.cpp,?IsAnyoneParking@CCarCtrl@@SA_NXZ,nonmatching,96,90,,,,
+42c250,src/Game/Control/carctrl.cpp,?IsAnyoneParking@CCarCtrl@@SA_NXZ,dual,96,90,,,,
 42c2b0,src/Game/Control/carctrl.cpp,?CreatePoliceChase@CCarCtrl@@SA_NPAVCVehicle@@HVCNodeAddress@@@Z,matching,1168,90,837470,32,90,837470
 42c740,src/Game/Control/carctrl.cpp,?CreateConvoy@CCarCtrl@@SA_NPAVCVehicle@@H@Z,nonmatching,1168,90,837490,32,cc,837490
 42cbd0,src/Game/Control/carctrl.cpp,?IsPoliceVehicleInPursuit@CCarCtrl@@SA_NH@Z,matching,288,90,,,,
@@ -119,7 +119,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42f5a0,src/Game/Control/carctrl.cpp,?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,720,90,,,,
 42f870,src/Game/Control/carctrl.cpp,?JoinCarWithRoadSystemGotoCoors@CCarCtrl@@SAEPAVCVehicle@@ABVCVector@@_N2@Z,matching,336,90,,,,
 42f9c0,src/Game/Control/carctrl.cpp,?GenerateEmergencyServicesCar@CCarCtrl@@SAXXZ,matching,512,90,,,,
-42fbc0,src/Game/Control/carctrl.cpp,?ScriptGenerateOneEmergencyServicesCar@CCarCtrl@@SA_NIVCVector@@@Z,nonmatching,128,90,,,,
+42fbc0,src/Game/Control/carctrl.cpp,?ScriptGenerateOneEmergencyServicesCar@CCarCtrl@@SA_NIVCVector@@@Z,dual,128,90,,,,
 42fc40,src/Game/Control/carctrl.cpp,?ReconsiderRoute@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,1008,90,,,,
 430030,src/Game/Control/carctrl.cpp,?GetNoOfFreeSpaces@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,32,90,,,,
 430050,src/Game/Control/carctrl.cpp,?GenerateOneRandomCar@CCarCtrl@@SAXXZ,nonmatching,7984,90,,,,

@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 56da00,src/Game/Core/player.cpp,??0CAEPoliceScannerAudioEntity@@QAE@XZ,matching,16,90,,,,
+56da80,src/Game/Core/player.cpp,?SetLastTargetVehicle@CPlayerInfo@@QAEXPAVCVehicle@@@Z,matching,48,90,,,,
 56dab0,src/Game/Core/player.cpp,?IsPlayerInRemoteMode@CPlayerInfo@@QAE_NXZ,matching,32,90,,,,
 56dad0,src/Game/Core/player.cpp,?EvaluateCarPosition@CPlayerInfo@@QAEXPAVCEntity@@PAVCPed@@MPAMPAPAVCVehicle@@@Z,matching,256,90,,,,
 56dbd0,src/Game/Core/player.cpp,?FindObjectToSteal@CPlayerInfo@@QAEPAVCObject@@PAVCPed@@@Z,matching,896,90,,,,

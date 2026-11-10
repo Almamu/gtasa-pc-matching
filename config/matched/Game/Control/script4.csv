@@ -1,14 +1,14 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 481090,src/Game/Control/script4.cpp,?SetStayInSamePlaceFlag@CPed@@QAEX_N@Z,matching,32,90,,,,
 4810e0,src/Game/Control/script4.cpp,?DrawScriptSpheres@CTheScripts@@SAXXZ,matching,96,90,,,,
-481140,src/Game/Control/script4.cpp,?AddToBuildingSwapArray@CTheScripts@@SAXPAVCBuilding@@HH@Z,equivalent,192,90,,,,
+481140,src/Game/Control/script4.cpp,?AddToBuildingSwapArray@CTheScripts@@SAXPAVCBuilding@@HH@Z,dual,192,90,,,,
 481200,src/Game/Control/script4.cpp,?AddToInvisibilitySwapArray@CTheScripts@@SAXPAVCEntity@@_N@Z,matching,144,90,,,,
 481290,src/Game/Control/script4.cpp,?UndoBuildingSwaps@CTheScripts@@SAXXZ,matching,64,90,,,,
 4812d0,src/Game/Control/script4.cpp,?UndoEntityInvisibilitySettings@CTheScripts@@SAXXZ,matching,48,90,,,,
 481300,src/Game/Control/script4.cpp,?ProcessCommands800To899@CRunningScript@@QAECH@Z,matching,9248,90,838360,96,cc,838360
 483720,src/Game/Control/script4.cpp,?GetNewUniqueScriptThingIndex@CTheScripts@@SAHHE@Z,matching,640,90,,,,
 4839a0,src/Game/Control/script4.cpp,?GetActualScriptThingIndex@CTheScripts@@SAHHE@Z,matching,400,90,,,,
-483b30,src/Game/Control/script4.cpp,?AddScriptSphere@CTheScripts@@SAHIVCVector@@M@Z,equivalent,112,90,,,,
+483b30,src/Game/Control/script4.cpp,?AddScriptSphere@CTheScripts@@SAHIVCVector@@M@Z,dual,112,90,,,,
 483ba0,src/Game/Control/script4.cpp,?RemoveScriptSphere@CTheScripts@@SAXH@Z,matching,48,90,,,,
 483bd0,src/Game/Control/script4.cpp,?ProcessCommands900To999@CRunningScript@@QAECH@Z,matching,7312,90,8383c0,128,cc,8383c0
 84ac60,src/Game/Control/script4.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

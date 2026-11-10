@@ -2,9 +2,19 @@
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Core/Entity.h"
+#include "../Maths/Vector.h"
 #include "Task.h"
 #include "TaskTimer.h"
-#include "../Maths/Vector.h"
+#include "TaskTypes.h"
+
+class CEntity;
+class CEvent;
+class CPed;
+class CPointRoute;
+class CTask;
+class CVector;
+class CVehicle;
 
 class CTaskSimpleHitHead : public CTaskSimple
 {
@@ -18,52 +28,66 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimHitHeadCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void StartAnim(CPed *pPed);
 };
 
-class CTaskSimpleEvasiveStep
+class CTaskSimpleEvasiveStep : public CTaskSimple
 {
+    // not in the DWARF (friends never are): CTaskComplexEvasiveStep creates it through its private constructor
+    friend class CTaskComplexEvasiveStep;
+
+    CEntity *m_pTargetEntity;
+    bool m_bIsFinished;
+    CAnimBlendAssociation *m_pAnim;
 public:
+    virtual ~CTaskSimpleEvasiveStep();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimEvasiveStepCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    CTaskSimpleEvasiveStep(CEntity *);
+    void StartAnim(CPed *pPed);
+    void SetPlayerPadJolt() const;
 };
 
-class CTaskSimpleEvasiveDive
+class CTaskComplexEvasiveStep : public CTaskComplex
 {
+    CVector m_vMoveDir;
+    CEntity *m_pTargetEntity;
 public:
-    static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAnim, void *pData);
-};
-
-class CEntity;
-class CPointRoute;
-class CVehicle;
-
-// 0x58 bytes (ComputeVehiclePotentialPassiveCollisionResponse's operator new)
-class CTaskComplexWalkRoundCar : public CTaskComplex
-{
-    int8 m_iMoveState;
-    uint8 m_bGoingForDoor : 1;
-    uint8 m_bNewVehicle : 1;
-    int8 m_iDirectionGoingRoundCar : 4;
-    int8 m_iForceThisDirectionRoundCar : 4;
-    CVector m_vTargetPos;
-    CVehicle *m_pVehicle;
-    CPointRoute *m_pPointRoute;
-    CTaskTimer m_timer;
-    CVector m_VehiclePos;
-    CVector m_VehicleForwardsVec;
-    CVector m_VehicleRightVec;
-    int m_iEnterCarStartTime;
-public:
-    CTaskComplexWalkRoundCar(const int, const CVector &, const CVehicle *, const bool, const int);
-    const bool GoingForDoor() const;
-    const CVehicle *GetVehicle() const { return m_pVehicle; }
-    void SetNewVehicle(CVehicle *vehicle, const int iForceThisDirectionRoundCar);
-    const int GetDirectionGoingRoundCar() { return m_iDirectionGoingRoundCar; }
-    virtual ~CTaskComplexWalkRoundCar();
+    CTaskComplexEvasiveStep(CEntity *, const CVector &);
+    virtual ~CTaskComplexEvasiveStep();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    CTask *CreateSubTask(const int iSubTaskType) const;
+    float ComputeTargetHeading() const;
+};
+
+class CTaskSimpleEvasiveDive : public CTaskSimple
+{
+    // not in the DWARF (friends never are): CTaskComplexEvasiveDiveAndGetUp creates it through its private constructor
+    friend class CTaskComplexEvasiveDiveAndGetUp;
+
+    CVehicle *m_pTargetVehicle;
+    bool m_bIsFinished;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    virtual ~CTaskSimpleEvasiveDive();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    CTaskSimpleEvasiveDive(CVehicle *);
+    void StartAnim(CPed *pPed);
 };
 
 class CTaskComplexEvasiveDiveAndGetUp : public CTaskComplex
@@ -82,71 +106,23 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    // not in the DWARF (friends never are): the derived dive task calls the private CreateSubTask
+    friend class CTaskComplexDiveFromAttachedEntityAndGetUp;
+    CTask *CreateSubTask(const int iSubTaskType) const;
+    float ComputeTargetHeading() const;
 };
 
-// 0x24 bytes. Android's constructor is inline; PC calls it (??0CTaskComplexDiveFromAttachedEntityAndGetUp@@QAE@H@Z)
-class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp
-{
-public:
-    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime);
-    virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp();
-};
-
-class CTaskComplexWalkRoundObject : public CTaskComplex
-{
-    int m_iMoveState;
-    CVector m_vTargetPos;
-    CEntity *m_pObject;
-    CPointRoute *m_pPointRoute;
-    CTaskTimer m_timer;
-    CVector m_ObjectPos;
-    CVector m_ObjectForwardsVec;
-    CVector m_ObjectRightVec;
-public:
-    CTaskComplexWalkRoundObject(const int, const CVector &, CEntity *);
-    const CEntity *GetObject() const { return m_pObject; }
-    virtual ~CTaskComplexWalkRoundObject();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-};
-
-class CTaskComplexWalkRoundFire : public CTaskComplex
-{
-    const int m_iMoveState;
-    CVector m_vFirePos;
-    float m_fFireRadius;
-    CVector m_vTarget;
-    CVector m_vStartPos;
-public:
-    CTaskComplexWalkRoundFire(const int, const CVector &, const float, const CVector &);
-    virtual ~CTaskComplexWalkRoundFire();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-};
-
-class CTaskComplexEvasiveStep : public CTaskComplex
-{
-    CVector m_vMoveDir;
-    CEntity *m_pTargetEntity;
-public:
-    CTaskComplexEvasiveStep(CEntity *, const CVector &);
-    virtual ~CTaskComplexEvasiveStep();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-};
-
-// 0x28 bytes (ComputeVehicleCollisionResponse's operator new)
 class CTaskComplexHitPedWithCar : public CTaskComplex
 {
+public:
+    static const float ms_iDownTime;
+    static const float ms_fMinDamageImpulse;
+    static const float ms_fMinDieImpulse;
+    static const float ms_fMinPlayerDamageImpulse;
+    static const float ms_fMinPlayerDieImpulse;
+    static const float ms_fMinVertDamageImpulse;
+private:
     CVehicle *m_pVehicle;
     float m_fImpulseMagnitude;
     int m_iPedHitSide;
@@ -154,17 +130,104 @@ class CTaskComplexHitPedWithCar : public CTaskComplex
     CVector m_vMoveDir;
 public:
     CTaskComplexHitPedWithCar(CVehicle *, const float);
-    CVehicle *GetVehicle() const { return m_pVehicle; }
     virtual ~CTaskComplexHitPedWithCar();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    CVehicle *GetVehicle() const { return m_pVehicle; }
     static CVector ComputeEvasiveStepMoveDir(const CPed &ped, CVehicle *pVehicle);
+private:
+    CTask *CreateSubTask(const int iSubTaskType);
+    bool HitKillsPed(CPed *pPed) const;
+    bool HitHurtsPed(CPed *pPed) const;
 };
 
-// 0x4c bytes (operator new's size in CEventHandler::ComputeBuildingCollisionResponse)
+class CTaskSimpleKillPedWithCar : public CTaskSimple
+{
+    // not in the DWARF (friends never are): CTaskComplexHitPedWithCar creates it through its private constructor
+    friend class CTaskComplexHitPedWithCar;
+
+public:
+    static const float ms_fDamage;
+private:
+    CVehicle *m_pVehicle;
+    float m_fImpulseMagnitude;
+public:
+    virtual ~CTaskSimpleKillPedWithCar();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+private:
+    CTaskSimpleKillPedWithCar(CVehicle *, const float);
+    void SetPlayerPadJolt() const;
+    void DamageCarBonnet(const CPed *pPed) const;
+};
+
+class CTaskSimpleHurtPedWithCar : public CTaskSimple
+{
+    // not in the DWARF (friends never are): CTaskComplexHitPedWithCar creates it through its private constructor
+    friend class CTaskComplexHitPedWithCar;
+
+public:
+    static const float ms_fDamage;
+private:
+    CVehicle *m_pVehicle;
+    float m_fImpulseMagnitude;
+    bool m_bWillKillPed;
+public:
+    virtual ~CTaskSimpleHurtPedWithCar();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    bool WillKillPed() const { return m_bWillKillPed; }
+private:
+    CTaskSimpleHurtPedWithCar(CVehicle *, const float);
+};
+
+class CTaskComplexWalkRoundCar : public CTaskComplex
+{
+public:
+    static const int ms_iWalkRoundTimeRunning;
+    static const int ms_iWalkRoundTimeWalking;
+    static const float ms_fVehiclePosChangedThresholdSq;
+    static const float ms_fVehicleDotAngleChangedThreshold;
+private:
+    int8 m_iMoveState;
+    uint8 m_bGoingForDoor : 1;
+    uint8 m_bNewVehicle : 1;
+    int8 m_iDirectionGoingRoundCar : 4;
+    int8 m_iForceThisDirectionRoundCar : 4;
+    CVector m_vTargetPos;
+    CVehicle *m_pVehicle;
+    CPointRoute *m_pPointRoute;
+    CTaskTimer m_timer;
+    CVector m_VehiclePos;
+    CVector m_VehicleForwardsVec;
+    CVector m_VehicleRightVec;
+    int m_iEnterCarStartTime;
+public:
+    CTaskComplexWalkRoundCar(const int, const CVector &, const CVehicle *, const bool, const int);
+    virtual ~CTaskComplexWalkRoundCar();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    const CVehicle *GetVehicle() const { return m_pVehicle; }
+    void SetNewVehicle(CVehicle *vehicle, const int iForceThisDirectionRoundCar);
+    const bool GoingForDoor() const;
+    const int GetDirectionGoingRoundCar() { return m_iDirectionGoingRoundCar; }
+private:
+    float ComputeRoute(const CPed *pPed);
+    float ComputeRouteRoundSmallCar(const CPed *pPed);
+    float ComputeRouteRoundBigCar(const CPed *pPed);
+    CTask *CreateRouteTask(CPed *pPed);
+};
+
 class CTaskComplexWalkRoundBuildingAttempt : public CTaskComplex
 {
 public:
@@ -200,6 +263,43 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
+    void ComputeRoute(const CPed &ped);
+    void ComputeMoveDir(const CPed &ped, CVector &vMoveDir) const;
+    void AddNormalToMoveDir(CVector &vMoveDir) const;
+    void ComputeCrapRoute(const CPed &ped);
+};
+
+class CTaskComplexWalkRoundObject : public CTaskComplex
+{
+public:
+    static const int ms_iWalkRoundTimeWalking;
+    static const int ms_iWalkRoundTimeRunning;
+    static const float ms_fObjectPosChangedThresholdSq;
+    static const float ms_fObjectDotAngleChangedThreshold;
+private:
+    int m_iMoveState;
+    CVector m_vTargetPos;
+    CEntity *m_pObject;
+    CPointRoute *m_pPointRoute;
+    CTaskTimer m_timer;
+    CVector m_ObjectPos;
+    CVector m_ObjectForwardsVec;
+    CVector m_ObjectRightVec;
+public:
+    CTaskComplexWalkRoundObject(const int, const CVector &, CEntity *);
+    virtual ~CTaskComplexWalkRoundObject();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    const CEntity *GetObject() const { return m_pObject; }
+private:
+    float ComputeRoute(CPed *pPed);
+    CTask *CreateRouteTask(const CPed *pPed) const;
+    CTask *CreateSubTask(const int iSubTaskType, const CPed *pPed) const;
 };
 
 class CTaskComplexMoveBackAndJump : public CTaskComplex
@@ -212,4 +312,58 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    CTask *CreateSubTask(const int iSubTaskType) const;
 };
+
+class CTaskComplexEvasiveCower : public CTaskComplex
+{
+    CVector m_vMoveDir;
+    CEntity *m_pTargetEntity;
+public:
+    CTaskComplexEvasiveCower(CEntity *, const CVector &);
+    virtual ~CTaskComplexEvasiveCower();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    CTask *CreateSubTask(const int iSubTaskType) const;
+    float ComputeTargetHeading() const;
+};
+
+class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp
+{
+public:
+    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime);
+    virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexWalkRoundFire : public CTaskComplex
+{
+public:
+    static const float ms_fFireRadius;
+private:
+    const int m_iMoveState;
+    CVector m_vFirePos;
+    float m_fFireRadius;
+    CVector m_vTarget;
+    CVector m_vStartPos;
+public:
+    CTaskComplexWalkRoundFire(const int, const CVector &, const float, const CVector &);
+    virtual ~CTaskComplexWalkRoundFire();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    void ComputeDetourTarget(const CPed &ped, CVector &vDetourTarget);
+};
+
