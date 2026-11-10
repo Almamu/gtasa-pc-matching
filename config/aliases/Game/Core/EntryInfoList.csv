@@ -1,4 +1,5 @@
 name,label
+?New@?$CPool@VCEntryInfoNode@@V1@@@QAEPAVCEntryInfoNode@@XZ,CPool_CEntryInfoNode__allocate
 ?ms_pEntryInfoNodePool@CPools@@2PAV?$CPool@VCEntryInfoNode@@V1@@@A,_ZN6CPools21ms_pEntryInfoNodePoolE
 __local_src_Game_Core_EntryInfoList__GAME_ACCELERATION_CONST,unk_b71830
 __local_src_Game_Core_EntryInfoList__GAME_VELOCITY_CONST,unk_b71838

@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4043e0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetStatus@CEntity@@QBEHXZ,matching,16,90,,,,
 4f4d10,src/Game/Audio/AEVehicleAudioEntity.cpp,?RequestBankSlot@CAEVehicleAudioEntity@@SAFF@Z,matching,224,90,,,,
 4f4df0,src/Game/Audio/AEVehicleAudioEntity.cpp,?StoppedUsingBankSlot@CAEVehicleAudioEntity@@SAXF@Z,matching,64,90,,,,
 4f4e30,src/Game/Audio/AEVehicleAudioEntity.cpp,?DoesBankSlotContainThisBank@CAEVehicleAudioEntity@@SAEFF@Z,matching,48,90,,,,

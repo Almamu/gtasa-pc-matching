@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+536dc0,src/Game/Core/EntryInfoList.cpp,??2CEntryInfoNode@@SAPAXI@Z,matching,16,90,,,,
+536dd0,src/Game/Core/EntryInfoList.cpp,??3CEntryInfoNode@@SAXPAX@Z,matching,64,90,,,,
 536e10,src/Game/Core/EntryInfoList.cpp,?Flush@CEntryInfoList@@QAEXXZ,matching,128,90,,,,
 84dc30,src/Game/Core/EntryInfoList.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84dc50,src/Game/Core/EntryInfoList.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

@@ -1,5 +1,8 @@
 label,base,offset
+_EntryInfoNodePool__allocate,__placed_f536dc0,0
+_EntryInfoNodePool__release,__placed_f536dd0,0
 _ZN14CEntryInfoList5FlushEv,__placed_f536e10,0
+loc_536dff,__placed_f536dd0,47
 loc_536e20,__placed_f536e10,16
 loc_536e31,__placed_f536e10,33
 loc_536e3d,__placed_f536e10,45
