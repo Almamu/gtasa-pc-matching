@@ -46,6 +46,13 @@ enum eBikeWheelSpecial
 {
     BIKE_WHEEL_F_STD,
     BIKE_WHEEL_R_STD,
+#ifdef NONMATCHING
+    // only CVehicle::ProcessBikeWheel's draft uses these
+    BIKE_WHEEL_F_SLIP,
+    BIKE_WHEEL_R_SLIP,
+    BIKE_WHEEL_R_HBRAKE,
+    BIKE_WHEEL_R_SLIPBRAKE,
+#endif
 };
 
 enum eCarLockState
