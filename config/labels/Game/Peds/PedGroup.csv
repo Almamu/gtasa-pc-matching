@@ -2,6 +2,7 @@ label,base,offset
 ??1CTaskComplexBeStill@@UAE@XZ,__placed_f5f6700,0
 CPedGroup_related__ctor,__placed_f5fc150,0
 CPedGroup_related__dtor,__placed_f5fc190,0
+_CTaskAllocator_86C80C__destructor,__placed_f5f6920,0
 _CTaskAllocator_86C80C__scalar_destructor,__placed_f5f6900,0
 _ZN10CPedGroups10GetGroupIdEP9CPedGroup,__placed_f5f7ee0,0
 _ZN10CPedGroups11RemoveGroupEi,__placed_f5fb870,0
