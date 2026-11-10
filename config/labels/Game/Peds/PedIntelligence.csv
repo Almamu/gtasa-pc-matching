@@ -189,6 +189,9 @@ _eh_unwind_607e30_3,__placed_x607e30,24
 _eh_unwind_607e30_4,__placed_x607e30,32
 _eh_unwind_607e30_5,__placed_x607e30,40
 _getPedDecisionFileName,__placed_f600860,0
+_sub_5FEBE0,__placed_f5febe0,0
+_sub_5FECE0,__placed_f5fece0,0
+_sub_5FED10,__placed_f5fed10,0
 _sub_5FFEF0,__placed_f5ffef0,0
 _sub_5FFF70,__placed_f5fff70,0
 _sub_6004E0,__placed_f6004e0,0
@@ -257,6 +260,7 @@ loc_5fe975,__placed_f5fe960,21
 loc_5fe981,__placed_f5fe960,33
 loc_5fe98b,__placed_f5fe960,43
 loc_5fe9d4,__placed_f5fe9c0,20
+loc_5fed01,__placed_f5fece0,33
 loc_5fefdc,__placed_f5fef90,76
 loc_5ff008,__placed_f5feff0,24
 loc_5ff4d0,__placed_f5ff490,64

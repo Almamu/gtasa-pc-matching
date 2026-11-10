@@ -28,6 +28,8 @@ _eh_unwind_41da30_0,__placed_x41da30,0
 _eh_unwind_41da30_1,__placed_x41da30,14
 _eh_unwind_41da30_2,__placed_x41da30,28
 _eh_unwind_41da30_3,__placed_x41da30,42
+_sub_41BE90,__placed_f41be90,0
+_sub_41BEB0,__placed_f41beb0,0
 _sub_41CC00,__placed_f41cc00,0
 def_41C0C1,__placed_f41c070,857
 def_41DB4A,__placed_f41da30,8290

@@ -132,6 +132,7 @@ _eh_unwind_5ef980_6,__placed_x5ef980,66
 _eh_unwind_5ef980_7,__placed_x5ef980,77
 _eh_unwind_5ef980_8,__placed_x5ef980,88
 _eh_unwind_5ef980_9,__placed_x5ef980,99
+_sub_5E95E0,__placed_f5e95e0,0
 _sub_5E96C0,__placed_f5e96c0,0
 _sub_5E96E0,__placed_f5e96e0,0
 _sub_5E9730,__placed_f5e9730,0
@@ -401,6 +402,7 @@ loc_4f3ff7,__placed_f4f3f60,151
 loc_4f4128,__placed_f4f4110,24
 loc_4f414b,__placed_f4f4130,27
 loc_5e95c6,__placed_f5e95b0,22
+loc_5e95f4,__placed_f5e95e0,20
 loc_5e97da,__placed_f5e97d0,10
 loc_5e9808,__placed_f5e9800,8
 loc_5e9858,__placed_f5e9850,8
