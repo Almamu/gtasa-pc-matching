@@ -1,0 +1,2227 @@
+#include "GenericGameStorage.h"
+#include "SaveStructures.h"
+#include "../Audio/AERadioTrackManager.h"
+#include "../Audio/RadioStations.h"
+#include "../Control/gangwars.h"
+#include "../Control/garages.h"
+#include "../Control/pathfind.h"
+#include "../Vehicles/Automobile.h"
+#include "../Control/stuntjump.h"
+#include "../Core/Pools.h"
+#include "../Core/Stats.h"
+#include "../Core/zones.h"
+#include "../FrontEnd/Radar.h"
+#include "../Buildings/IplStore.h"
+#include "../Control/entryexits.h"
+#include "../Control/pickups.h"
+#include "../Control/restart.h"
+#include "../Vehicles/cargen.h"
+#include "../Objects/Object.h"
+#include "../Objects/CutsceneObject.h"
+#include "../Peds/population.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Renderer/Streaming.h"
+#include "../Control/gamelogic.h"
+#include "../Control/setpieces.h"
+#include "../Control/shopping.h"
+#include "../Control/tag.h"
+#include "../Peds/Gangs.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedType.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Bmx.h"
+#include "../Vehicles/Boat.h"
+#include "../Vehicles/MonsterTruck.h"
+#include "../Vehicles/Planes.h"
+#include "../Vehicles/QuadBike.h"
+#include "../Vehicles/Trailer.h"
+#include "../Vehicles/train.h"
+#include "../Control/carctrl.h"
+#include "../Peds/copped.h"
+#include "../Renderer/specialfx.h"
+#include "../Control/script.h"
+#include "../Buildings/Building.h"
+#include "../Core/Dummy.h"
+#include "../Core/Clock.h"
+#include "../Core/Game.h"
+#include "../Core/Camera.h"
+#include "../Core/Pad.h"
+#include "../Core/TimeCycle.h"
+#include "../Core/Timer.h"
+#include "../Core/Wanted.h"
+#include "../Core/localisation.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/font.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Control/cheat.h"
+#include "../FrontEnd/Frontend.h"
+#include "../Text/text.h"
+#include "../Peds/PlayerPed.h"
+#include <string.h>
+
+bool CGameLogic::Save()
+{
+    Int32 C;
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumAfterDeathStartPoints, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&bPenaltyForDeathApplies, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&bPenaltyForArrestApplies, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&GameState, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&TimeOfLastEvent, 4);
+    for (C = 0; C < NumAfterDeathStartPoints; C++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&AfterDeathStartPoints[C], sizeof(CVector));
+        CGenericGameStorage::SaveDataToWorkBuffer(&AfterDeathStartPointOrientations[C], 4);
+    }
+    return true;
+}
+
+bool CGameLogic::Load()
+{
+    Int32 C;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumAfterDeathStartPoints, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bPenaltyForDeathApplies, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bPenaltyForArrestApplies, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&GameState, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TimeOfLastEvent, 4);
+    for (C = 0; C < NumAfterDeathStartPoints; C++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&AfterDeathStartPoints[C], sizeof(CVector));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&AfterDeathStartPointOrientations[C], 4);
+    }
+    return true;
+}
+
+bool CGangs::Save()
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 10; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&Gang[loop], sizeof(CGangInfo));
+    return true;
+}
+
+bool CGangs::Load()
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 10; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&Gang[loop], sizeof(CGangInfo));
+    return true;
+}
+
+bool CSetPieces::Save()
+{
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumSetPieces, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(aSetPieces, sizeof(aSetPieces));
+    return true;
+}
+
+bool CSetPieces::Load()
+{
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumSetPieces, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(aSetPieces, sizeof(aSetPieces));
+    return true;
+}
+
+bool CPedType::Save()
+{
+    UInt32 loop, loop2;
+    uint32 acquaintances;
+
+    for (loop = 0; loop < PEDTYPE_LAST_PEDTYPE; loop++)
+    {
+        for (loop2 = 0; loop2 < MAX_NUM_ACQUAINTANCE_TYPES; loop2++)
+        {
+            acquaintances = ms_apPedTypes[loop].m_acquaintances.GetAcquaintances(loop2);
+            CGenericGameStorage::SaveDataToWorkBuffer(&acquaintances, 4);
+        }
+    }
+    return true;
+}
+
+bool CPedType::Load()
+{
+    UInt32 loop, loop2;
+    uint32 acquaintances;
+
+    for (loop = 0; loop < PEDTYPE_LAST_PEDTYPE; loop++)
+    {
+        for (loop2 = 0; loop2 < MAX_NUM_ACQUAINTANCE_TYPES; loop2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&acquaintances, 4);
+            ms_apPedTypes[loop].m_acquaintances.SetAcquaintances(loop2, acquaintances);
+        }
+    }
+    return true;
+}
+
+bool CTagManager::Save()
+{
+    UInt32 loop;
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&ms_numTags, 4);
+    for (loop = 0; loop < ms_numTags; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ms_tagDesc[loop].m_alpha, 1);
+    return true;
+}
+
+bool CTagManager::Load()
+{
+    UInt32 loop;
+
+    // PC saves the count here, where Android loads it, and then loads the tags' alphas
+    CGenericGameStorage::SaveDataToWorkBuffer(&ms_numTags, 4);
+    for (loop = 0; loop < ms_numTags; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ms_tagDesc[loop].m_alpha, 1);
+    return true;
+}
+
+bool CShopping::Save()
+{
+    UInt32 loop;
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&ms_numPriceModifiers, 4);
+    for (loop = 0; loop < ms_numPriceModifiers; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ms_priceModifiers[loop], 8);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ms_numBuyableItems, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(ms_bHasBought, ms_numBuyableItems);
+    return true;
+}
+
+bool CShopping::Load()
+{
+    UInt32 loop;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ms_numPriceModifiers, 4);
+    for (loop = 0; loop < ms_numPriceModifiers; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ms_priceModifiers[loop], 8);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ms_numBuyableItems, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(ms_bHasBought, ms_numBuyableItems);
+    return true;
+}
+
+bool C3dMarkers::LoadUser3dMarkers()
+{
+    for (int32 i = 0; i < 5; i++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ms_user3dMarkers[i], sizeof(user3dMarkers));
+    return true;
+}
+
+bool C3dMarkers::SaveUser3dMarkers()
+{
+    for (int32 i = 0; i < 5; i++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ms_user3dMarkers[i], sizeof(user3dMarkers));
+    return true;
+}
+
+bool CPools::Save()
+{
+    // PC saves only the ped and object pools here, and stops if the peds fail
+    if (!SavePedPool())
+        return false;
+    return SaveObjectPool();
+}
+
+bool CPools::Load()
+{
+    if (!LoadPedPool())
+        return false;
+    return LoadObjectPool();
+}
+
+bool CPlayerInfo::Save()
+{
+    int32 SizeOfSaveStructure = sizeof(CPlayerInfoSaveStructure);
+    CPlayerInfoSaveStructure PlayerInfoSaveStructure;
+
+    PlayerInfoSaveStructure.Construct(this);
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&PlayerInfoSaveStructure, sizeof(CPlayerInfoSaveStructure));
+    return true;
+}
+
+bool CPlayerInfo::Load()
+{
+    int32 SizeOfSaveStructure;
+    CPlayerInfoSaveStructure PlayerInfoSaveStructure;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&PlayerInfoSaveStructure, sizeof(CPlayerInfoSaveStructure));
+    PlayerInfoSaveStructure.Extract(this);
+    return true;
+}
+
+bool CStats::Save()
+{
+    // bank the kills since the last checkpoint
+    IncrementStat(TOTAL_LEGITIMATE_KILLS, GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
+    SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
+    CGenericGameStorage::SaveDataToWorkBuffer(StatTypesFloat, sizeof(StatTypesFloat));
+    CGenericGameStorage::SaveDataToWorkBuffer(StatTypesInt, sizeof(StatTypesInt));
+    CGenericGameStorage::SaveDataToWorkBuffer(PedsKilledOfThisType, sizeof(PedsKilledOfThisType));
+    CGenericGameStorage::SaveDataToWorkBuffer(LastMissionPassedName, sizeof(LastMissionPassedName));
+    PopulateFavoriteRadioStationList();
+    CGenericGameStorage::SaveDataToWorkBuffer(FavoriteRadioStationList, sizeof(FavoriteRadioStationList));
+    CGenericGameStorage::SaveDataToWorkBuffer(TimesMissionAttempted, sizeof(TimesMissionAttempted));
+    for (uint32 c = 0; c < 128; c++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&StatMessage[c].processed, 1);
+    return true;
+}
+
+bool CStats::Load()
+{
+    CGenericGameStorage::LoadDataFromWorkBuffer(StatTypesFloat, sizeof(StatTypesFloat));
+    CGenericGameStorage::LoadDataFromWorkBuffer(StatTypesInt, sizeof(StatTypesInt));
+    CGenericGameStorage::LoadDataFromWorkBuffer(PedsKilledOfThisType, sizeof(PedsKilledOfThisType));
+    CGenericGameStorage::LoadDataFromWorkBuffer(LastMissionPassedName, sizeof(LastMissionPassedName));
+    CGenericGameStorage::LoadDataFromWorkBuffer(FavoriteRadioStationList, sizeof(FavoriteRadioStationList));
+    CGenericGameStorage::LoadDataFromWorkBuffer(TimesMissionAttempted, sizeof(TimesMissionAttempted));
+    for (uint32 c = 0; c < 128; c++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&StatMessage[c].processed, 1);
+    return true;
+}
+
+bool CStreaming::Save()
+{
+    uint8 flags;
+
+    // each resource's streaming flags if it's loaded, else 0xff
+    for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
+    {
+        flags = 0xff;
+
+        if (ms_aInfoForModel[i].GetStatus() == STREAMING_LOADED)
+            flags = ms_aInfoForModel[i].GetFlags();
+        CGenericGameStorage::SaveDataToWorkBuffer(&flags, sizeof(flags));
+    }
+    return true;
+}
+
+bool CStreaming::Load()
+{
+    uint8 flags;
+
+    for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&flags, sizeof(flags));
+
+        if (ms_aInfoForModel[i].GetStatus() == STREAMING_LOADED && flags != 0xff)
+            ms_aInfoForModel[i].SetFlag(flags);
+    }
+    return true;
+}
+
+bool CGangWars::Save()
+{
+    int32 SizeOfSaveStructure = sizeof(CGangWarsSaveStructure);
+    CGangWarsSaveStructure GangWarsSaveStructure;
+
+    GangWarsSaveStructure.Construct();
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&GangWarsSaveStructure, sizeof(CGangWarsSaveStructure));
+    return true;
+}
+
+bool CGangWars::Load()
+{
+    int32 SizeOfSaveStructure;
+    CGangWarsSaveStructure GangWarsSaveStructure;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&GangWarsSaveStructure, sizeof(CGangWarsSaveStructure));
+    GangWarsSaveStructure.Extract();
+    return true;
+}
+
+bool CStuntJumpManager::Save()
+{
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_iNumJumps, 4);
+
+    for (int32 i = 0; i < 256; i++)
+    {
+        if (!mp_poolStuntJumps->GetIsFree(i))
+        {
+            CStuntJump *pStuntJump = mp_poolStuntJumps->GetSlot(i);
+            CGenericGameStorage::SaveDataToWorkBuffer(pStuntJump, sizeof(CStuntJump));
+        }
+    }
+    return true;
+}
+
+bool CStuntJumpManager::Load()
+{
+    int32 numJumps;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&numJumps, 4);
+    for (int32 i = 0; i < numJumps; i++)
+    {
+        CStuntJump *pStuntJump = mp_poolStuntJumps->New();
+        CGenericGameStorage::LoadDataFromWorkBuffer(pStuntJump, sizeof(CStuntJump));
+    }
+    m_iNumJumps = numJumps;
+    return true;
+}
+
+// not in Android: the asm's label for the float PC saves after the territory percentage
+
+void CGangWarsSaveStructure::Construct()
+{
+    int32 i;
+
+    m_bGangWarsActive = CGangWars::bGangWarsActive;
+    m_State = CGangWars::State;
+    m_TimeStarted = CGangWars::TimeStarted;
+
+    m_ZoneInfoToFightOver = -1;
+
+    if (CGangWars::pZoneInfoToFightOver)
+    {
+        for (i = 0; i < CTheZones::TotalNumberOfZoneInfos; i++)
+        {
+            if (CGangWars::pZoneInfoToFightOver == &CTheZones::ZoneInfoArray[i])
+            {
+                m_ZoneInfoToFightOver = i;
+                break;
+            }
+        }
+    }
+
+    m_ZoneToFightOver = -1;
+
+    if (CGangWars::pZoneToFightOver)
+    {
+        for (i = 0; i < CTheZones::TotalNumberOfNavigationZones; i++)
+        {
+            if (CGangWars::pZoneToFightOver == &CTheZones::NavigationZoneArray[i])
+            {
+                m_ZoneToFightOver = i;
+                break;
+            }
+        }
+    }
+
+    m_CoorsOfPlayerAtStartOfWar = CGangWars::CoorsOfPlayerAtStartOfWar;
+    m_Gang1 = CGangWars::Gang1;
+    m_Gang2 = CGangWars::Gang2;
+    m_WarFerocity = CGangWars::WarFerocity;
+    m_LastTimeInArea = CGangWars::LastTimeInArea;
+    m_State2 = CGangWars::State2;
+    m_TimeTillNextAttack = CGangWars::TimeTillNextAttack;
+    m_PointOfAttack = CGangWars::PointOfAttack;
+    m_FightTimer = CGangWars::FightTimer;
+    m_RadarBlip = CGangWars::RadarBlip;
+    m_bPlayerIsCloseby = CGangWars::bPlayerIsCloseby;
+    m_TerritoryUnderControlPercentage = CGangWars::TerritoryUnderControlPercentage;
+    m_f54 = CGangWars::Difficulty;
+}
+
+void CGangWarsSaveStructure::Extract()
+{
+    CGangWars::bGangWarsActive = m_bGangWarsActive;
+    CGangWars::State = m_State;
+    CGangWars::TimeStarted = m_TimeStarted;
+
+    if (m_ZoneInfoToFightOver == -1)
+        CGangWars::pZoneInfoToFightOver = NULL;
+    else
+        CGangWars::pZoneInfoToFightOver = &CTheZones::ZoneInfoArray[m_ZoneInfoToFightOver];
+
+    if (m_ZoneToFightOver == -1)
+        CGangWars::pZoneToFightOver = NULL;
+    else
+        CGangWars::pZoneToFightOver = &CTheZones::NavigationZoneArray[m_ZoneToFightOver];
+
+    CGangWars::CoorsOfPlayerAtStartOfWar = m_CoorsOfPlayerAtStartOfWar;
+    CGangWars::Gang1 = m_Gang1;
+    CGangWars::Gang2 = m_Gang2;
+    CGangWars::WarFerocity = m_WarFerocity;
+    CGangWars::LastTimeInArea = m_LastTimeInArea;
+    CGangWars::State2 = m_State2;
+    CGangWars::TimeTillNextAttack = m_TimeTillNextAttack;
+    CGangWars::PointOfAttack = m_PointOfAttack;
+    CGangWars::FightTimer = m_FightTimer;
+    CGangWars::RadarBlip = m_RadarBlip;
+    CGangWars::bPlayerIsCloseby = m_bPlayerIsCloseby;
+    CGangWars::TerritoryUnderControlPercentage = m_TerritoryUnderControlPercentage;
+    CGangWars::Difficulty = m_f54;
+}
+
+bool CTheZones::Save()
+{
+    UInt16 loop;
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_CurrLevel, sizeof(m_CurrLevel));
+    CGenericGameStorage::SaveDataToWorkBuffer(&TotalNumberOfNavigationZones, sizeof(TotalNumberOfNavigationZones));
+    CGenericGameStorage::SaveDataToWorkBuffer(&TotalNumberOfZoneInfos, sizeof(TotalNumberOfZoneInfos));
+    CGenericGameStorage::SaveDataToWorkBuffer(&TotalNumberOfMapZones, sizeof(TotalNumberOfMapZones));
+
+    for (loop = 0; loop < TotalNumberOfNavigationZones; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&NavigationZoneArray[loop], sizeof(CZone));
+    }
+
+    for (loop = 0; loop < TotalNumberOfZoneInfos; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&ZoneInfoArray[loop], sizeof(CZoneInfo));
+    }
+
+    for (loop = 0; loop < TotalNumberOfMapZones; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&MapZoneArray[loop], sizeof(CZone));
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&ZonesVisited[0][0], sizeof(ZonesVisited));
+    CGenericGameStorage::SaveDataToWorkBuffer(&ZonesRevealed, sizeof(ZonesRevealed));
+    return true;
+}
+
+bool CTheZones::Load()
+{
+    UInt16 loop;
+    Init();
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_CurrLevel, sizeof(m_CurrLevel));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfNavigationZones, sizeof(TotalNumberOfNavigationZones));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfZoneInfos, sizeof(TotalNumberOfZoneInfos));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfMapZones, sizeof(TotalNumberOfMapZones));
+
+    for (loop = 0; loop < TotalNumberOfNavigationZones; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&NavigationZoneArray[loop], sizeof(CZone));
+    }
+
+    for (loop = 0; loop < TotalNumberOfZoneInfos; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ZoneInfoArray[loop], sizeof(CZoneInfo));
+    }
+
+    for (loop = 0; loop < TotalNumberOfMapZones; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&MapZoneArray[loop], sizeof(CZone));
+    }
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ZonesVisited[0][0], sizeof(ZonesVisited));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ZonesRevealed, sizeof(ZonesRevealed));
+    return true;
+}
+
+bool CObject::Save()
+{
+    int32 SizeOfSaveStructure = sizeof(CObjectSaveStructure);
+    CObjectSaveStructure ObjectSaveStructure;
+
+    ObjectSaveStructure.Construct(this);
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ObjectSaveStructure, sizeof(CObjectSaveStructure));
+    return true;
+}
+
+bool CObject::Load()
+{
+    int32 SizeOfSaveStructure;
+    CObjectSaveStructure ObjectSaveStructure;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ObjectSaveStructure, sizeof(CObjectSaveStructure));
+    ObjectSaveStructure.Extract(this);
+    return true;
+}
+
+bool CIplStore::Save()
+{
+    UInt32 poolSize, loop;
+    IplDef *pIplDef;
+    bool8 bSave;
+
+    // the pool's size is a constant here: the original stores 256 and loops up to it
+    poolSize = 256;
+    CGenericGameStorage::SaveDataToWorkBuffer(&poolSize, 4);
+    for (loop = 1; loop < 256; loop++)
+    {
+        pIplDef = ms_pPool->GetSlot(loop);
+        bSave = pIplDef && pIplDef->loaded && pIplDef->ignore;
+        CGenericGameStorage::SaveDataToWorkBuffer(&bSave, 1);
+    }
+    return true;
+}
+
+bool CIplStore::Load()
+{
+    UInt32 poolSize, loop;
+    IplDef *pIplDef;
+    bool8 bLoad;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&poolSize, 4);
+    for (loop = 1; loop < 256; loop++)
+    {
+        pIplDef = ms_pPool->GetSlot(loop);
+        CGenericGameStorage::LoadDataFromWorkBuffer(&bLoad, 1);
+        if (pIplDef)
+        {
+            if (bLoad)
+                RequestIplAndIgnore(loop);
+            else if (pIplDef->loaded && pIplDef->ignore)
+                RemoveIplAndIgnore(loop);
+        }
+    }
+    return true;
+}
+
+bool CTheCarGenerators::Save()
+{
+    UInt16 loop;
+    int32 count = 0;
+
+    for (loop = 0; loop < 500; loop++)
+    {
+        if (CarGeneratorArray[loop].m_level == 0 && CarGeneratorArray[loop].m_used)
+            count++;
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&count, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ProcessCounter, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&GenerateEvenIfPlayerIsCloseCounter, 1);
+    for (loop = 0; loop < 500; loop++)
+    {
+        if (CarGeneratorArray[loop].m_level == 0 && CarGeneratorArray[loop].m_used)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&loop, 2);
+            CGenericGameStorage::SaveDataToWorkBuffer(&CarGeneratorArray[loop], sizeof(CCarGenerator));
+        }
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_SpecialPlateHandler.m_nSpecialPlates, 4);
+    for (loop = 0; loop < CSpecialPlateHandler::MAX_SPECIAL_PLATES; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&m_SpecialPlateHandler.m_aSpecialPlates[loop], sizeof(TSpecialPlate));
+    return true;
+}
+
+bool CTheCarGenerators::Load()
+{
+    UInt16 loop, slot_to_write_to;
+
+    Init();
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfCarGenerators, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ProcessCounter, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&GenerateEvenIfPlayerIsCloseCounter, 1);
+    for (loop = 0; loop < NumOfCarGenerators; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&slot_to_write_to, 2);
+        if (slot_to_write_to < 500)
+            CGenericGameStorage::LoadDataFromWorkBuffer(&CarGeneratorArray[slot_to_write_to], sizeof(CCarGenerator));
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_SpecialPlateHandler.m_nSpecialPlates, 4);
+    for (loop = 0; loop < CSpecialPlateHandler::MAX_SPECIAL_PLATES; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&m_SpecialPlateHandler.m_aSpecialPlates[loop],
+                                                    sizeof(TSpecialPlate));
+    return true;
+}
+
+
+bool CPickups::Save()
+{
+    Int32 Pickup;
+    UInt16 loop;
+
+    for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&aPickUps[Pickup], sizeof(CPickup));
+    CGenericGameStorage::SaveDataToWorkBuffer(&CollectedPickUpIndex, 2);
+    CGenericGameStorage::SaveDataToWorkBuffer(&DisplayHelpMessage, 1);
+    for (loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&aPickUpsCollected[loop], 4);
+    return true;
+}
+
+bool CPickups::Load()
+{
+    Int32 Pickup;
+    UInt16 loop;
+
+    for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&aPickUps[Pickup], sizeof(CPickup));
+        // the saved object pointer is stale: the pickup makes its object again
+        if (aPickUps[Pickup].Type != PICKUP_NONE)
+        {
+            if (aPickUps[Pickup].pObject)
+            {
+                aPickUps[Pickup].pObject = NULL;
+                aPickUps[Pickup].bIsPickupNearby = false;
+            }
+        }
+    }
+    NumMessages = 0;
+    CGenericGameStorage::LoadDataFromWorkBuffer(&CollectedPickUpIndex, 2);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&DisplayHelpMessage, 1);
+    for (loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&aPickUpsCollected[loop], 4);
+    return true;
+}
+
+bool CRestart::Save()
+{
+    UInt16 loop;
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfHospitalRestarts, 2);
+    for (loop = 0; loop < NumberOfHospitalRestarts; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&HospitalRestartPoints[loop], sizeof(CVector));
+        CGenericGameStorage::SaveDataToWorkBuffer(&HospitalRestartHeadings[loop], 4);
+        CGenericGameStorage::SaveDataToWorkBuffer(&HospitalRestartWhenToUse[loop], 4);
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfPoliceRestarts, 2);
+    for (loop = 0; loop < NumberOfPoliceRestarts; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&PoliceRestartPoints[loop], sizeof(CVector));
+        CGenericGameStorage::SaveDataToWorkBuffer(&PoliceRestartHeadings[loop], 4);
+        CGenericGameStorage::SaveDataToWorkBuffer(&PoliceRestartWhenToUse[loop], 4);
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&bOverrideRestart, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&OverridePosition, sizeof(CVector));
+    CGenericGameStorage::SaveDataToWorkBuffer(&bFadeInAfterNextDeath, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&bFadeInAfterNextArrest, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraHospitalRestartCoors, sizeof(CVector));
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraHospitalRestartRadius, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraHospitalRestartHeading, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraPoliceStationRestartCoors, sizeof(CVector));
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraPoliceStationRestartRadius, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraPoliceStationRestartHeading, 4);
+    return true;
+}
+
+bool CRestart::Load()
+{
+    UInt16 loop;
+
+    Initialise();
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfHospitalRestarts, 2);
+    for (loop = 0; loop < NumberOfHospitalRestarts; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&HospitalRestartPoints[loop], sizeof(CVector));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&HospitalRestartHeadings[loop], 4);
+        CGenericGameStorage::LoadDataFromWorkBuffer(&HospitalRestartWhenToUse[loop], 4);
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfPoliceRestarts, 2);
+    for (loop = 0; loop < NumberOfPoliceRestarts; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceRestartPoints[loop], sizeof(CVector));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceRestartHeadings[loop], 4);
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceRestartWhenToUse[loop], 4);
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bOverrideRestart, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&OverridePosition, sizeof(CVector));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bFadeInAfterNextDeath, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bFadeInAfterNextArrest, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraHospitalRestartCoors, sizeof(CVector));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraHospitalRestartRadius, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraHospitalRestartHeading, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraPoliceStationRestartCoors, sizeof(CVector));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraPoliceStationRestartRadius, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraPoliceStationRestartHeading, 4);
+    return true;
+}
+
+
+bool CEntryExitManager::Save()
+{
+    int16 index;
+    int32 i;
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&ms_entryExitStackPosn, 4);
+    for (i = 0; i < ms_entryExitStackPosn; i++)
+    {
+        index = mp_poolEntryExits->GetJustIndex(ms_entryExitStack[i]);
+        CGenericGameStorage::SaveDataToWorkBuffer(&index, 2);
+    }
+
+    // the pool's size is a constant here: PC's has 400 entries, where Android's has 455
+    for (i = 0; i < 400; i++)
+    {
+        CEntryExit *pEE = GetEntryExit(i);
+        if (pEE)
+        {
+            int16 linkIndex;
+            index = i;
+            if (pEE->pLink && mp_poolEntryExits->IsValidPtr(pEE->pLink))
+                linkIndex = mp_poolEntryExits->GetJustIndex(pEE->pLink);
+            else
+                linkIndex = -1;
+            CGenericGameStorage::SaveDataToWorkBuffer(&index, 2);
+            CGenericGameStorage::SaveDataToWorkBuffer(&pEE->flags, 2);
+            CGenericGameStorage::SaveDataToWorkBuffer(&linkIndex, 2);
+        }
+    }
+
+    index = -1;
+    CGenericGameStorage::SaveDataToWorkBuffer(&index, 2);
+    return true;
+}
+
+bool CEntryExitManager::Load()
+{
+    int16 index;
+    int16 linkIndex;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ms_entryExitStackPosn, 4);
+    for (int32 i = 0; i < ms_entryExitStackPosn; i++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&index, 2);
+        ms_entryExitStack[i] = mp_poolEntryExits->GetSlot(index);
+    }
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&index, 2);
+    while (index != -1)
+    {
+        CEntryExit *pEE = mp_poolEntryExits->GetSlot(index);
+        uint16 flags;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&flags, 2);
+        CGenericGameStorage::LoadDataFromWorkBuffer(&linkIndex, 2);
+        if (pEE)
+        {
+            pEE->flags = flags;
+            if (linkIndex != -1)
+                pEE->pLink = mp_poolEntryExits->GetSlot(linkIndex);
+            else
+                pEE->pLink = NULL;
+        }
+        CGenericGameStorage::LoadDataFromWorkBuffer(&index, 2);
+    }
+    return true;
+}
+
+
+bool CRadar::Save()
+{
+    UInt16 loop;
+    CEntryExit *pEntryExit;
+    bool bRestoreTheTrackingFlag;
+
+    for (loop = 0; loop < NUM_RADAR_TRACES; loop++)
+    {
+        // an entry-exit pointer is saved as its pool index + 1
+        pEntryExit = NULL;
+        if (ms_RadarTrace[loop].pEntryExit &&
+            CEntryExitManager::GetEntryExitPool().IsValidPtr(ms_RadarTrace[loop].pEntryExit))
+        {
+            int32 index = CEntryExitManager::GetEntryExitPool().GetJustIndex_NoFreeAssert(ms_RadarTrace[loop].pEntryExit);
+            pEntryExit = ms_RadarTrace[loop].pEntryExit;
+            ms_RadarTrace[loop].pEntryExit = (CEntryExit *)(index + 1);
+        }
+        // PC drops tracking from every blip but coordinates and contacts, where Android does it only outside missions
+        bRestoreTheTrackingFlag = false;
+        if (ms_RadarTrace[loop].BlipType != BLIPTYPE_COORDS && ms_RadarTrace[loop].BlipType != BLIPTYPE_CONTACT)
+        {
+            if (ms_RadarTrace[loop].bTrackingBlip)
+            {
+                ms_RadarTrace[loop].bTrackingBlip = false;
+                bRestoreTheTrackingFlag = true;
+            }
+        }
+        CGenericGameStorage::SaveDataToWorkBuffer(&ms_RadarTrace[loop], sizeof(sRadarTrace));
+        if (pEntryExit)
+            ms_RadarTrace[loop].pEntryExit = pEntryExit;
+        if (bRestoreTheTrackingFlag)
+            ms_RadarTrace[loop].bTrackingBlip = true;
+    }
+    return true;
+}
+
+bool CRadar::Load()
+{
+    UInt16 loop;
+
+    // PC always has 175 traces, where Android has more and loads 175 from old saves
+    Initialise();
+    for (loop = 0; loop < NUM_RADAR_TRACES; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ms_RadarTrace[loop], sizeof(sRadarTrace));
+        if (ms_RadarTrace[loop].pEntryExit)
+            ms_RadarTrace[loop].pEntryExit =
+                CEntryExitManager::GetEntryExitPool().GetSlot((int32)ms_RadarTrace[loop].pEntryExit - 1);
+    }
+    return true;
+}
+
+bool CPools::SaveObjectPool()
+{
+    int SlotNo;
+    int NumObjects = 0;
+    int32 PoolIndex;
+    int32 ModelIndex;
+    CObject *pObject;
+
+    UInt32 NoOfSlots = ms_pObjectPool->GetSize();
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pObject = GetObjectPool().GetSlot(SlotNo);
+        if (pObject && pObject->ObjectCreatedBy == MISSION_OBJECT)
+            NumObjects++;
+    }
+
+    // unlike Android's, there's no data fence and no failing on no objects
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumObjects, sizeof(NumObjects));
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pObject = ms_pObjectPool->GetSlot(SlotNo);
+        if (pObject && pObject->ObjectCreatedBy == MISSION_OBJECT)
+        {
+            PoolIndex = GetObjectRef(pObject);
+            ModelIndex = pObject->GetModelIndex();
+            CGenericGameStorage::SaveDataToWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+            CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+            pObject->Save();
+        }
+    }
+    return true;
+}
+
+bool CPools::LoadObjectPool()
+{
+    int32 PoolIndex;
+    int32 ModelIndex;
+    int NumOfObjectsToLoad = 0;
+    int NumOfObjectsLoaded = 0;
+    CObject *pNewObject;
+
+    // unlike Android's, there's no failing on no objects and no checking for objects loaded on top of each other
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfObjectsToLoad, sizeof(NumOfObjectsToLoad));
+
+    for (; NumOfObjectsLoaded < NumOfObjectsToLoad; NumOfObjectsLoaded++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+
+        if ((pNewObject = ms_pObjectPool->GetSlot(PoolIndex >> 8)) != NULL)
+            CPopulation::ConvertToDummyObject(ms_pObjectPool->GetSlot(PoolIndex >> 8));
+
+        pNewObject = new (PoolIndex) CObject(ModelIndex, false);
+        pNewObject->Load();
+        CWorld::Add(pNewObject);
+    }
+
+    return true;
+}
+bool CVehicle::Save()
+{
+    // PC sets the size before the structure's made
+    int32 SizeOfSaveStructure = sizeof(CVehicleSaveStructure);
+    CVehicleSaveStructure VehicleSaveStructure;
+    VehicleSaveStructure.Construct(this);
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::SaveDataToWorkBuffer(&VehicleSaveStructure, sizeof(CVehicleSaveStructure));
+    return true;
+}
+
+bool CVehicle::Load()
+{
+    int32 SizeOfSaveStructure;
+    CVehicleSaveStructure VehicleSaveStructure;
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&VehicleSaveStructure, sizeof(CVehicleSaveStructure));
+    VehicleSaveStructure.Extract(this);
+    return true;
+}
+
+bool CAutomobile::Save()
+{
+    CVehicle::Save();
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&Damage, sizeof(Damage));
+    return true;
+}
+
+bool CAutomobile::Load()
+{
+    CVehicle::Load();
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&Damage, sizeof(Damage));
+    return true;
+}
+
+void CSaveGarage::CopyGarageIntoSaveGarage(CGarage *pGarage)
+{
+    Type = pGarage->Type;
+    State = pGarage->State;
+
+    Flags = pGarage->Flags;
+    BaseX = pGarage->BaseX;
+    BaseY = pGarage->BaseY;
+    BaseZ = pGarage->BaseZ;
+    Delta1X = pGarage->Delta1X;
+    Delta1Y = pGarage->Delta1Y;
+    Delta2X = pGarage->Delta2X;
+    Delta2Y = pGarage->Delta2Y;
+    CeilingZ = pGarage->CeilingZ;
+    Delta1Length = pGarage->Delta1Length;
+    Delta2Length = pGarage->Delta2Length;
+    MinX = pGarage->MinX;
+    MaxX = pGarage->MaxX;
+    MinY = pGarage->MinY;
+    MaxY = pGarage->MaxY;
+    Openness = pGarage->Openness;
+    TimeOfNextEvent = pGarage->TimeOfNextEvent;
+    strcpy(Name, pGarage->Name);
+    OriginalType = pGarage->OriginalType;
+}
+
+void CSaveGarage::CopyGarageOutOfSaveGarage(CGarage *pGarage)
+{
+    pGarage->Type = Type;
+    pGarage->State = State;
+
+    pGarage->Flags = Flags;
+    pGarage->BaseX = BaseX;
+    pGarage->BaseY = BaseY;
+    pGarage->BaseZ = BaseZ;
+    pGarage->Delta1X = Delta1X;
+    pGarage->Delta1Y = Delta1Y;
+    pGarage->Delta2X = Delta2X;
+    pGarage->Delta2Y = Delta2Y;
+    pGarage->CeilingZ = CeilingZ;
+    pGarage->Delta1Length = Delta1Length;
+    pGarage->Delta2Length = Delta2Length;
+    pGarage->MinX = MinX;
+    pGarage->MaxX = MaxX;
+    pGarage->MinY = MinY;
+    pGarage->MaxY = MaxY;
+    pGarage->Openness = Openness;
+    pGarage->TimeOfNextEvent = TimeOfNextEvent;
+    pGarage->pCarToCollect = NULL;
+    strcpy(pGarage->Name, Name);
+    pGarage->OriginalType = OriginalType;
+}
+
+bool CGarages::Save()
+{
+    Int32 C, G, Garage;
+    CSaveGarage SaveGarage;
+
+    CloseHideOutGaragesBeforeSave();
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumGarages, sizeof(NumGarages));
+    CGenericGameStorage::SaveDataToWorkBuffer(&BombsAreFree, sizeof(BombsAreFree));
+    CGenericGameStorage::SaveDataToWorkBuffer(&RespraysAreFree, sizeof(RespraysAreFree));
+    CGenericGameStorage::SaveDataToWorkBuffer(&NoResprays, sizeof(NoResprays));
+    CGenericGameStorage::SaveDataToWorkBuffer(&CarsCollected, sizeof(CarsCollected));
+    CGenericGameStorage::SaveDataToWorkBuffer(&BankVansCollected, sizeof(BankVansCollected));
+    CGenericGameStorage::SaveDataToWorkBuffer(&PoliceCarsCollected, sizeof(PoliceCarsCollected));
+    for (C = 0; C < 4; C++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&CarTypesCollected[C], sizeof(CarTypesCollected[C]));
+    CGenericGameStorage::SaveDataToWorkBuffer(&LastTimeHelpMessage, sizeof(LastTimeHelpMessage));
+
+    for (C = 0; C < 4; C++)
+    {
+        for (G = 0; G < 20; G++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&aCarsInSafeHouse[G][C], sizeof(CStoredCar));
+        }
+    }
+
+    for (Garage = 0; Garage < NumGarages; Garage++)
+    {
+        SaveGarage.CopyGarageIntoSaveGarage(&aGarages[Garage]);
+        CGenericGameStorage::SaveDataToWorkBuffer(&SaveGarage, sizeof(SaveGarage));
+    }
+
+    return true;
+}
+
+bool CGarages::Load()
+{
+    Int32 C, G, Garage;
+    CSaveGarage SaveGarage;
+
+    CloseHideOutGaragesBeforeSave();
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumGarages, sizeof(NumGarages));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&BombsAreFree, sizeof(BombsAreFree));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&RespraysAreFree, sizeof(RespraysAreFree));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NoResprays, sizeof(NoResprays));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&CarsCollected, sizeof(CarsCollected));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&BankVansCollected, sizeof(BankVansCollected));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceCarsCollected, sizeof(PoliceCarsCollected));
+    for (C = 0; C < 4; C++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&CarTypesCollected[C], sizeof(CarTypesCollected[C]));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&LastTimeHelpMessage, sizeof(LastTimeHelpMessage));
+
+    for (C = 0; C < 4; C++)
+    {
+        for (G = 0; G < 20; G++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&aCarsInSafeHouse[G][C], sizeof(CStoredCar));
+        }
+    }
+
+    for (Garage = 0; Garage < NumGarages; Garage++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SaveGarage, sizeof(SaveGarage));
+        SaveGarage.CopyGarageOutOfSaveGarage(&aGarages[Garage]);
+    }
+
+    MessageStartTime = MessageEndTime = 0;
+    bCamShouldBeOutside = false;
+
+    return true;
+}
+
+bool CPathFind::Save()
+{
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumNodeSwitches, 4);
+    for (Int32 C = 0; C < NumNodeSwitches; C++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&NodeSwitches[C], sizeof(CNodesSwitchedOnOrOff));
+    return true;
+}
+
+bool CPathFind::Load()
+{
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumNodeSwitches, 4);
+    for (Int32 C = 0; C < NumNodeSwitches; C++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&NodeSwitches[C], sizeof(CNodesSwitchedOnOrOff));
+    return true;
+}
+
+bool CPed::Save()
+{
+    // PC sets the size before the structure's made, as CVehicle::Save does
+    int32 SizeOfSaveStructure = sizeof(CPedSaveStructure);
+    CPedSaveStructure PedSaveStructure;
+    PedSaveStructure.Construct(this);
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::SaveDataToWorkBuffer(&PedSaveStructure, sizeof(CPedSaveStructure));
+    return true;
+}
+
+bool CPed::Load()
+{
+    int32 SizeOfSaveStructure;
+    CPedSaveStructure PedSaveStructure;
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&PedSaveStructure, sizeof(CPedSaveStructure));
+    PedSaveStructure.Extract(this);
+    return true;
+}
+
+bool CAERadioTrackManager::Save()
+{
+    int i, i2;
+
+    for (i = 0; i < NUM_RADIO_STATIONS; i++)
+    {
+        for (i2 = 0; i2 < 20; i2++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&m_nMusicTrackIndexHistory[i][i2], 1);
+        }
+
+        for (i2 = 0; i2 < 8; i2++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&m_nIdentIndexHistory[i][i2], 4);
+        }
+
+        for (i2 = 0; i2 < 40; i2++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&m_nAdvertIndexHistory[i][i2], 4);
+        }
+
+        for (i2 = 0; i2 < 15; i2++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&m_nDJBanterIndexHistory[i][i2], 4);
+        }
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsCitiesPassed, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedCasino3, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedCasino6, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedCasino10, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedCat1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert3, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert5, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert8, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert10, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedFarlie3, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedLAFin2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedMansion2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedRyder2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedRiot1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedSCrash1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedStrap4, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedSweet2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedTruth2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedVCrash2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsStartedBadlands, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsStartedCat2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsStartedCrash1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsLastHitGameClockDays, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsLastHitGameClockHours, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsLastHitTimeOutHours, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nSpecialDJBanterPending, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nSpecialDJBanterIndex, 1);
+    return true;
+}
+
+bool CAERadioTrackManager::Load()
+{
+    int i, i2;
+
+    for (i = 0; i < NUM_RADIO_STATIONS; i++)
+    {
+        for (i2 = 0; i2 < 20; i2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&m_nMusicTrackIndexHistory[i][i2], 1);
+        }
+
+        for (i2 = 0; i2 < 8; i2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&m_nIdentIndexHistory[i][i2], 4);
+        }
+
+        for (i2 = 0; i2 < 40; i2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&m_nAdvertIndexHistory[i][i2], 4);
+        }
+
+        for (i2 = 0; i2 < 15; i2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&m_nDJBanterIndexHistory[i][i2], 4);
+        }
+    }
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsCitiesPassed, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedCasino3, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedCasino6, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedCasino10, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedCat1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert3, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert5, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert8, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert10, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedFarlie3, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedLAFin2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedMansion2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedRyder2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedRiot1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedSCrash1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedStrap4, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedSweet2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedTruth2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedVCrash2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsStartedBadlands, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsStartedCat2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsStartedCrash1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsLastHitGameClockDays, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsLastHitGameClockHours, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsLastHitTimeOutHours, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nSpecialDJBanterPending, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nSpecialDJBanterIndex, 1);
+    return true;
+}
+
+
+extern int8 gbCineyCamMessageDisplayed;
+extern bool gbLARiots;
+extern bool gbLARiots_NoPoliceCars;
+
+void CSimpleVariablesSaveStructure::Construct()
+{
+    // unlike Android's, the name is the text the key gives, and a mission pack game has its own
+    char *pMissionName;
+    if (CStats::LastMissionPassedName[0])
+        pMissionName = TheText.Get(CStats::LastMissionPassedName);
+    else if (CGame::bMissionPackGame)
+        pMissionName = TheText.Get("MPACKID");
+    else
+        pMissionName = TheText.Get("ITBEG");
+
+    // "..." (the apostrophe is cut off again), to end a name that's too long for the save slot's line
+    char Dots[5] = "...'";
+    char GxtCharDots[6];
+    int MissionNameLength;
+    AsciiToGxtChar(Dots, GxtCharDots);
+    GxtCharDots[3] = 0;
+
+    TextCopy(m_MissionName, pMissionName);
+
+    MissionNameLength = GxtCharStrlen(m_MissionName);
+    m_MissionName[MissionNameLength] = 0;
+
+    // more than 22 characters: keep 18 and the dots, ending at 21 (23 is always a terminator)
+    if (MissionNameLength > 22)
+    {
+        TextCopy(&m_MissionName[18], GxtCharDots);
+    }
+
+    m_MissionName[23] = 0;
+
+    m_VersionNumber = CGenericGameStorage::GetCurrentVersionNumber();
+    m_MissionPackGame = CGame::bMissionPackGame;
+    m_CurrLevel = CGame::currLevel;
+    m_CameraPosition = TheCamera.GetMatrix().GetTranslate();
+    m_MillisecondsPerGameMinute = CClock::ms_nMillisecondsPerGameMinute;
+    m_LastClockTick = CClock::ms_nLastClockTick;
+    m_GameClockMonths = CClock::ms_nGameClockMonths;
+    m_GameClockDays = CClock::ms_nGameClockDays;
+    m_GameClockHours = CClock::ms_nGameClockHours;
+    m_GameClockMinutes = CClock::ms_nGameClockMinutes;
+    m_CurrentDay = CClock::CurrentDay;
+    m_StoredGameClockMonths = CClock::ms_Stored_nGameClockMonths;
+    m_StoredGameClockDays = CClock::ms_Stored_nGameClockDays;
+    m_StoredGameClockHours = CClock::ms_Stored_nGameClockHours;
+    m_StoredGameClockMinutes = CClock::ms_Stored_nGameClockMinutes;
+    m_ClockStored = CClock::bClockHasBeenStored;
+    m_PadMode = CPad::GetPad(0)->Mode;
+    m_bHasPlayerCheated = CCheat::m_bHasPlayerCheated;
+    m_TimeInMilliseconds = CTimer::m_snTimeInMilliseconds;
+    m_TimeScale = CTimer::ms_fTimeScale;
+    m_TimeStep = CTimer::ms_fTimeStep;
+    m_TimeStepNonClipped = CTimer::ms_fTimeStepNonClipped;
+    m_FrameCounter = CTimer::m_FrameCounter;
+    m_OldWeatherType = CWeather::OldWeatherType;
+    m_NewWeatherType = CWeather::NewWeatherType;
+    m_ForcedWeatherType = CWeather::ForcedWeatherType;
+    m_InterpolationValue = CWeather::InterpolationValue;
+    m_WeatherTypeInList = CWeather::WeatherTypeInList;
+    m_Rain = CWeather::Rain;
+    m_CarZoom = TheCamera.m_nCarZoom;
+    m_PedZoom = TheCamera.m_nPedZoom;
+    m_bCineyCamMessageDisplayed = gbCineyCamMessageDisplayed;
+    m_CurrArea = CGame::currArea;
+    m_InvertLook4Pad = CPad::bInvertLook4Pad;
+    m_ExtraColour = CTimeCycle::m_ExtraColour;
+    m_ExtraColourOn = CTimeCycle::m_bExtraColourOn;
+    m_ExtraColourInter = CTimeCycle::m_ExtraColourInter;
+    m_ExtraColourWeatherType = CTimeCycle::m_ExtraColourWeatherType;
+    m_WaterConfiguration = CWaterLevel::m_nWaterConfiguration;
+    m_bLARiots = gbLARiots;
+    m_bLARiots_NoPoliceCars = gbLARiots_NoPoliceCars;
+
+    m_MaximumWantedLevel = CWanted::MaximumWantedLevel;
+    m_nMaximumWantedLevel = CWanted::nMaximumWantedLevel;
+
+    m_germanGame = CLocalisation::germanGame;
+    m_frenchGame = CLocalisation::frenchGame;
+    m_nastyGame = CLocalisation::nastyGame;
+
+    GetLocalTime(&m_SaveTime);
+
+    m_waypoint_blip = FrontEndMenuManager.m_field2c;
+    m_bHasDisplayedPlayerQuitEnterCarHelpText = CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
+    m_bTaxiNitroCheat = CCheat::IsCheatActive(CCheat::TAXINITRO_CHEAT);
+    m_bPimpCheat = CCheat::IsCheatActive(CCheat::PIMP_CHEAT);
+}
+
+void CSimpleVariablesSaveStructure::Extract(uint32 &versionNum)
+{
+    versionNum = m_VersionNumber;
+    CGame::bMissionPackGame = m_MissionPackGame;
+    CGame::currLevel = (eLevelName)m_CurrLevel;
+    TheCamera.GetMatrix().SetTranslate(m_CameraPosition);
+    CClock::ms_nMillisecondsPerGameMinute = m_MillisecondsPerGameMinute;
+    CClock::ms_nLastClockTick = m_LastClockTick;
+    CClock::ms_nGameClockMonths = m_GameClockMonths;
+    CClock::ms_nGameClockDays = m_GameClockDays;
+    CClock::ms_nGameClockHours = m_GameClockHours;
+    CClock::ms_nGameClockMinutes = m_GameClockMinutes;
+    CClock::CurrentDay = m_CurrentDay;
+    CClock::ms_Stored_nGameClockMonths = m_StoredGameClockMonths;
+    CClock::ms_Stored_nGameClockDays = m_StoredGameClockDays;
+    CClock::ms_Stored_nGameClockHours = m_StoredGameClockHours;
+    CClock::ms_Stored_nGameClockMinutes = m_StoredGameClockMinutes;
+    CClock::bClockHasBeenStored = m_ClockStored;
+    CPad::GetPad(0)->Mode = m_PadMode;
+    CCheat::m_bHasPlayerCheated = m_bHasPlayerCheated;
+    CTimer::m_snTimeInMilliseconds = m_TimeInMilliseconds;
+
+    // within about 1.8 hours of the 32-bit millisecond counter wrapping (after about 49.7 days): start again at 1
+    if (m_TimeInMilliseconds > 4140000000u)
+    {
+        CClock::ms_nLastClockTick = 1;
+        CTimer::m_snTimeInMilliseconds = 1;
+    }
+
+    CTimer::ms_fTimeScale = m_TimeScale;
+    CTimer::ms_fTimeStep = m_TimeStep;
+    CTimer::ms_fTimeStepNonClipped = m_TimeStepNonClipped;
+    CTimer::m_FrameCounter = m_FrameCounter;
+    CWeather::OldWeatherType = m_OldWeatherType;
+    CWeather::NewWeatherType = m_NewWeatherType;
+    CWeather::ForcedWeatherType = m_ForcedWeatherType;
+    CWeather::InterpolationValue = m_InterpolationValue;
+    CWeather::WeatherTypeInList = m_WeatherTypeInList;
+    CWeather::Rain = m_Rain;
+    TheCamera.m_nCarZoom = m_CarZoom;
+    TheCamera.m_nPedZoom = m_PedZoom;
+    gbCineyCamMessageDisplayed = m_bCineyCamMessageDisplayed;
+    CGame::currArea = m_CurrArea;
+    CPad::bInvertLook4Pad = m_InvertLook4Pad;
+    CTimeCycle::m_ExtraColour = m_ExtraColour;
+    CTimeCycle::m_bExtraColourOn = m_ExtraColourOn;
+    CTimeCycle::m_ExtraColourInter = m_ExtraColourInter;
+    CTimeCycle::m_ExtraColourWeatherType = m_ExtraColourWeatherType;
+    CWaterLevel::m_nWaterConfiguration = m_WaterConfiguration;
+    gbLARiots = m_bLARiots;
+    gbLARiots_NoPoliceCars = m_bLARiots_NoPoliceCars;
+
+    CWanted::MaximumWantedLevel = (eWantedLevel)m_MaximumWantedLevel;
+    CWanted::nMaximumWantedLevel = m_nMaximumWantedLevel;
+
+    CLocalisation::germanGame = m_germanGame;
+    CLocalisation::frenchGame = m_frenchGame;
+    CLocalisation::nastyGame = m_nastyGame;
+
+    FrontEndMenuManager.m_field2c = m_waypoint_blip;
+
+    CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText = m_bHasDisplayedPlayerQuitEnterCarHelpText;
+
+    // FAKEMATCH (#1319): CCheat::ActivateCheat written out; the original inlines it here, though PC's is out of line
+    if (m_bTaxiNitroCheat)
+    {
+        if (CCheat::m_aCheatFunctions[CCheat::TAXINITRO_CHEAT])
+            CCheat::m_aCheatFunctions[CCheat::TAXINITRO_CHEAT]();
+        else
+            CCheat::m_aCheatsActive[CCheat::TAXINITRO_CHEAT] = !CCheat::m_aCheatsActive[CCheat::TAXINITRO_CHEAT];
+    }
+
+    if (m_bPimpCheat)
+    {
+        if (CCheat::m_aCheatFunctions[CCheat::PIMP_CHEAT])
+            CCheat::m_aCheatFunctions[CCheat::PIMP_CHEAT]();
+        else
+            CCheat::m_aCheatsActive[CCheat::PIMP_CHEAT] = !CCheat::m_aCheatsActive[CCheat::PIMP_CHEAT];
+    }
+}
+
+// CObjectSaveStructure::m_FlagsNeededByScripts: the physical flags scripts set on an object, one bit each (names
+// ours, not the original's (unconfirmed); defines, as the unit's DWARF has no enum for them)
+#define OBJSAVE_INFINITE_MASS 1
+#define OBJSAVE_COORS_FROZEN_BY_SCRIPT 2
+#define OBJSAVE_NOT_DAMAGED_BY_BULLETS 4
+#define OBJSAVE_NOT_DAMAGED_BY_FLAMES 8
+#define OBJSAVE_NOT_DAMAGED_BY_COLLISIONS 16
+#define OBJSAVE_NOT_DAMAGED_BY_MELEE 32
+#define OBJSAVE_IGNORES_EXPLOSIONS 64
+
+void CObjectSaveStructure::Construct(CObject *pObject)
+{
+    // PC reads the matrix without allocating one
+    m_CompressedMatrix.CompressFromFullMatrix(*pObject->m_pMat);
+
+    m_ObjMessage = pObject->ObjectMessage;
+    m_ObjMessageAmount = pObject->ObjectMessageAmount;
+    m_nEndOfLifeTime = pObject->m_nEndOfLifeTime;
+    m_nEntityFlags = pObject->m_nFlags;
+
+    m_pad = 0;
+
+    m_nObjectFlags = pObject->m_nObjectFlags;
+    m_ObjectCreatedBy = pObject->ObjectCreatedBy;
+    m_CollisionDamageEffect = pObject->m_nCollisionDamageEffect;
+    m_StoredCollisionDamageEffect = pObject->m_nStoredCollisionDamageEffect;
+
+    m_FlagsNeededByScripts = 0;
+
+    if (pObject->m_nPhysicalFlags.bInfiniteMass)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_INFINITE_MASS;
+    }
+
+    if (pObject->m_nPhysicalFlags.bCoorsFrozenByScript)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_COORS_FROZEN_BY_SCRIPT;
+    }
+
+    if (pObject->m_nPhysicalFlags.bNotDamagedByBullets)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_NOT_DAMAGED_BY_BULLETS;
+    }
+
+    if (pObject->m_nPhysicalFlags.bNotDamagedByFlames)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_NOT_DAMAGED_BY_FLAMES;
+    }
+
+    if (pObject->m_nPhysicalFlags.bNotDamagedByCollisions)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_NOT_DAMAGED_BY_COLLISIONS;
+    }
+
+    if (pObject->m_nPhysicalFlags.bNotDamagedByMelee)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_NOT_DAMAGED_BY_MELEE;
+    }
+
+    if (pObject->m_nPhysicalFlags.bIgnoresExplosions)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_IGNORES_EXPLOSIONS;
+    }
+}
+
+void CObjectSaveStructure::Extract(CObject *pObject)
+{
+    m_CompressedMatrix.DecompressIntoFullMatrix(*pObject->m_pMat);
+
+    pObject->ObjectMessage = m_ObjMessage;
+    pObject->ObjectMessageAmount = m_ObjMessageAmount;
+    pObject->m_nEndOfLifeTime = m_nEndOfLifeTime;
+    pObject->m_nFlags = m_nEntityFlags;
+
+    pObject->m_nObjectFlags = m_nObjectFlags;
+    pObject->ObjectCreatedBy = m_ObjectCreatedBy;
+
+    pObject->m_nCollisionDamageEffect = m_CollisionDamageEffect;
+    pObject->m_nStoredCollisionDamageEffect = m_StoredCollisionDamageEffect;
+
+    if (m_FlagsNeededByScripts & OBJSAVE_INFINITE_MASS)
+    {
+        pObject->m_nPhysicalFlags.bInfiniteMass = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bInfiniteMass = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_COORS_FROZEN_BY_SCRIPT)
+    {
+        pObject->m_nPhysicalFlags.bCoorsFrozenByScript = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bCoorsFrozenByScript = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_NOT_DAMAGED_BY_BULLETS)
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByBullets = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByBullets = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_NOT_DAMAGED_BY_FLAMES)
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByFlames = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByFlames = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_NOT_DAMAGED_BY_COLLISIONS)
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByCollisions = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByCollisions = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_NOT_DAMAGED_BY_MELEE)
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByMelee = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByMelee = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_IGNORES_EXPLOSIONS)
+    {
+        pObject->m_nPhysicalFlags.bIgnoresExplosions = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bIgnoresExplosions = false;
+    }
+}
+
+void CPedSaveStructure::Construct(CPed *pPed)
+{
+    m_Position = pPed->GetPosition();
+    m_nHealth = pPed->m_nHealth;
+    m_nArmour = pPed->m_nArmour;
+    m_CharCreatedBy = pPed->GetCharCreatedBy();
+    m_nCurrentWeapon = pPed->m_nCurrentWeapon;
+    m_nAreaCode = pPed->GetAreaCode();
+    m_nExtraMeleeCombo = pPed->m_nExtraMeleeCombo;
+    m_nExtraMeleeComboFlags = pPed->m_nExtraMeleeComboFlags;
+
+    m_lastEntryExit = -1;
+
+    if (pPed->m_pLastEntryExit)
+    {
+        // the pool index is taken from the field again, not from a copy as Android's
+        CEntryExit *pLinkedEE = pPed->m_pLastEntryExit;
+        if (pLinkedEE->pLink)
+            pLinkedEE = pLinkedEE->pLink;
+
+        if (pLinkedEE->areacode)
+            m_lastEntryExit = CEntryExitManager::GetEntryExitPool().GetJustIndex(pPed->m_pLastEntryExit);
+    }
+
+    memcpy(m_WeaponSlots, pPed->m_WeaponSlots, sizeof(m_WeaponSlots));
+}
+
+void CPedSaveStructure::Extract(CPed *pPed)
+{
+    pPed->SetPosition(m_Position);
+
+    pPed->m_nHealth = m_nHealth;
+    pPed->m_nArmour = m_nArmour;
+    pPed->m_nCurrentWeapon = m_nCurrentWeapon;
+    pPed->SetCharCreatedBy(m_CharCreatedBy);
+    pPed->m_nExtraMeleeCombo = m_nExtraMeleeCombo;
+    pPed->m_nExtraMeleeComboFlags = m_nExtraMeleeComboFlags;
+
+    for (int32 i = 0; i < 13; i++)
+    {
+        CWeapon *pWeapon = &m_WeaponSlots[i];
+        if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED)
+        {
+            int32 modelId = CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
+            if (modelId != -1)
+            {
+                CStreaming::RequestModel(modelId, STRFLAG_FORCE_LOAD);
+                CStreaming::LoadAllRequestedModels(false);
+            }
+            modelId = CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->GetModelId2();
+            if (modelId != -1)
+            {
+                CStreaming::RequestModel(modelId, STRFLAG_FORCE_LOAD);
+                CStreaming::LoadAllRequestedModels(false);
+            }
+            pPed->GiveWeapon(pWeapon->m_eWeaponType, pWeapon->m_nAmmoTotal, false);
+            pPed->m_WeaponSlots[i].m_nAmmoInClip = pWeapon->m_nAmmoInClip;
+        }
+    }
+
+    pPed->SetCurrentWeapon(m_nCurrentWeapon);
+
+    pPed->SetAreaCode(m_nAreaCode);
+    if (m_lastEntryExit != -1)
+        pPed->m_pLastEntryExit = CEntryExitManager::GetEntryExitPool().GetSlot(m_lastEntryExit);
+    else
+        pPed->m_pLastEntryExit = NULL;
+}
+
+void CVehicleSaveStructure::Construct(CVehicle *pVehicle)
+{
+    // PC reads the matrix without allocating one
+    m_Matrix = *pVehicle->m_pMat;
+    m_Colour1 = pVehicle->m_colour1;
+    m_Colour2 = pVehicle->m_colour2;
+    m_Colour3 = pVehicle->m_colour3;
+    m_Colour4 = pVehicle->m_colour4;
+    m_CarAlarmState = pVehicle->CarAlarmState;
+    m_nMaxPassengers = pVehicle->m_nMaxPassengers;
+    m_fSteerAngle = pVehicle->m_fSteerAngle;
+    m_fGasPedal = pVehicle->m_fGasPedal;
+    m_fBrakePedal = pVehicle->m_fBrakePedal;
+    m_nVehicleFlags = pVehicle->m_nVehicleFlags;
+}
+
+void CVehicleSaveStructure::Extract(CVehicle *pVehicle)
+{
+    pVehicle->SetMatrix(m_Matrix);
+    pVehicle->m_colour1 = m_Colour1;
+    pVehicle->m_colour2 = m_Colour2;
+    pVehicle->m_colour3 = m_Colour3;
+    pVehicle->m_colour4 = m_Colour4;
+    pVehicle->CarAlarmState = m_CarAlarmState;
+    pVehicle->m_nMaxPassengers = m_nMaxPassengers;
+    pVehicle->m_fSteerAngle = m_fSteerAngle;
+    pVehicle->m_fGasPedal = m_fGasPedal;
+    pVehicle->m_fBrakePedal = m_fBrakePedal;
+    pVehicle->m_nVehicleFlags = m_nVehicleFlags;
+}
+
+void CPlayerInfoSaveStructure::Construct(CPlayerInfo *pPlayerInfo)
+{
+    m_Score = pPlayerInfo->Score;
+
+    m_CarDensityForCurrentZone = pPlayerInfo->CarDensityForCurrentZone;
+    m_PlayerState = pPlayerInfo->PlayerState;
+    m_RoadDensityAroundPlayer = pPlayerInfo->RoadDensityAroundPlayer;
+    m_DisplayScore = pPlayerInfo->DisplayScore;
+    m_TimeLastEaten = pPlayerInfo->TimeLastEaten;
+    m_CollectablesPickedUp = pPlayerInfo->CollectablesPickedUp;
+    m_TotalNumCollectables = pPlayerInfo->TotalNumCollectables;
+    m_DoesNotGetTired = pPlayerInfo->DoesNotGetTired;
+    m_FastReload = pPlayerInfo->FastReload;
+    m_FireProof = pPlayerInfo->FireProof;
+    m_MaxHealth = pPlayerInfo->MaxHealth;
+    m_MaxArmour = pPlayerInfo->MaxArmour;
+    m_bGetOutOfJailFree = pPlayerInfo->bGetOutOfJailFree;
+    m_bFreeHealthCare = pPlayerInfo->bFreeHealthCare;
+    m_bCanDoDriveBy = pPlayerInfo->bCanDoDriveBy;
+
+    m_nBustedAudioStatus = pPlayerInfo->m_nBustedAudioStatus;
+    m_nLastBustMessageNumber = pPlayerInfo->m_nLastBustMessageNumber;
+}
+
+void CPlayerInfoSaveStructure::Extract(CPlayerInfo *pPlayerInfo)
+{
+    pPlayerInfo->Score = m_Score;
+
+    pPlayerInfo->CarDensityForCurrentZone = m_CarDensityForCurrentZone;
+    pPlayerInfo->PlayerState = m_PlayerState;
+    pPlayerInfo->CarDensityForCurrentZone = m_CarDensityForCurrentZone;
+    pPlayerInfo->RoadDensityAroundPlayer = m_RoadDensityAroundPlayer;
+    pPlayerInfo->DisplayScore = m_DisplayScore;
+    pPlayerInfo->TimeLastEaten = m_TimeLastEaten;
+
+    pPlayerInfo->CollectablesPickedUp = m_CollectablesPickedUp;
+    pPlayerInfo->TotalNumCollectables = m_TotalNumCollectables;
+    pPlayerInfo->DoesNotGetTired = m_DoesNotGetTired;
+    pPlayerInfo->FastReload = m_FastReload;
+    pPlayerInfo->FireProof = m_FireProof;
+    pPlayerInfo->MaxHealth = m_MaxHealth;
+    pPlayerInfo->MaxArmour = m_MaxArmour;
+    pPlayerInfo->bGetOutOfJailFree = m_bGetOutOfJailFree;
+    pPlayerInfo->bFreeHealthCare = m_bFreeHealthCare;
+    pPlayerInfo->bCanDoDriveBy = m_bCanDoDriveBy;
+
+    pPlayerInfo->m_nBustedAudioStatus = m_nBustedAudioStatus;
+    pPlayerInfo->m_nLastBustMessageNumber = m_nLastBustMessageNumber;
+}
+
+bool CPools::SaveVehiclePool()
+{
+    int NumVehiclesToSave = 0;
+    int SlotNo;
+    int32 PoolIndex;
+    int32 ModelIndex;
+    UInt32 NoOfSlots;
+    CVehicle *pVehicle;
+    bool PassengerFound;
+    int PassengerNumber;
+
+    NoOfSlots = ms_pVehiclePool->GetSize();
+
+    // unlike Android's, only empty mission vehicles are saved: not the player's, and not everything in a mission save
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pVehicle = GetVehiclePool().GetSlot(SlotNo);
+        if (pVehicle && pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            PassengerFound = false;
+            PassengerNumber = 0;
+            while (PassengerNumber < 8 && !PassengerFound)
+            {
+                if (pVehicle->pPassengers[PassengerNumber])
+                    PassengerFound = true;
+                PassengerNumber++;
+            }
+            if (pVehicle->pDriver == NULL && !PassengerFound)
+                NumVehiclesToSave++;
+        }
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumVehiclesToSave, sizeof(NumVehiclesToSave));
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pVehicle = ms_pVehiclePool->GetSlot(SlotNo);
+        if (pVehicle && pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            PassengerFound = false;
+            PassengerNumber = 0;
+            while (PassengerNumber < 8 && !PassengerFound)
+            {
+                if (pVehicle->pPassengers[PassengerNumber])
+                    PassengerFound = true;
+                PassengerNumber++;
+            }
+            if (pVehicle->pDriver == NULL && !PassengerFound)
+            {
+                PoolIndex = GetVehicleRef(pVehicle);
+                ModelIndex = pVehicle->GetModelIndex();
+                CGenericGameStorage::SaveDataToWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+                CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+
+                // unlike Android's, no train flags and no driver or passengers follow
+                pVehicle->Save();
+            }
+        }
+    }
+    return true;
+}
+
+bool CPools::LoadVehiclePool()
+{
+    int NumOfVehiclesToLoad;
+    int NumOfVehiclesLoaded = 0;
+    int32 PoolIndex;
+    int32 ModelIndex;
+    CVehicle *pNewVehicle;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfVehiclesToLoad, sizeof(NumOfVehiclesToLoad));
+
+    // unlike Android's, no player flag kept, no train flags, no driver or passengers and no mission cleanup
+    while (NumOfVehiclesLoaded < NumOfVehiclesToLoad)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+
+        CStreaming::RequestModel(ModelIndex, STRFLAG_FORCE_LOAD);
+        CStreaming::LoadAllRequestedModels(false);
+
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(ModelIndex))->GetVehicleClass())
+        {
+        case VEHICLE_TYPE_BOAT:
+            pNewVehicle = new (PoolIndex) CBoat(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_TRAIN:
+            pNewVehicle = new (PoolIndex) CTrain(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BIKE:
+            pNewVehicle = new (PoolIndex) CBike(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_BMX:
+            pNewVehicle = new (PoolIndex) CBmx(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            pNewVehicle = new (PoolIndex) CMonsterTruck(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_QUADBIKE:
+            pNewVehicle = new (PoolIndex) CQuadBike(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new (PoolIndex) CHeli(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new (PoolIndex) CPlane(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_TRAILER:
+            pNewVehicle = new (PoolIndex) CTrailer(ModelIndex, RANDOM_VEHICLE);
+            break;
+        default:
+            pNewVehicle = new (PoolIndex) CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
+            break;
+        }
+
+        pNewVehicle->Load();
+
+        CCarCtrl::NumRandomCars--;
+        CCarCtrl::UpdateCarCount(pNewVehicle, false);
+
+        CWorld::Add(pNewVehicle);
+
+        NumOfVehiclesLoaded++;
+    }
+    return true;
+}
+
+bool CPools::SavePedPool()
+{
+    int NumOfPeds = 0;
+    CPed *pPed;
+    int SlotNo;
+    int32 IndexNo;
+    int32 ModelIndex;
+    int32 PedType;
+    UInt32 NoOfSlots = ms_pPedPool->GetSize();
+
+    // unlike Android's, only the player on foot is saved, and with no special character names
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pPed = ms_pPedPool->GetSlot(SlotNo);
+        if (pPed && !pPed->m_nPedFlags.bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1)
+            NumOfPeds++;
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumOfPeds, sizeof(NumOfPeds));
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pPed = ms_pPedPool->GetSlot(SlotNo);
+        if (pPed && !pPed->m_nPedFlags.bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1)
+        {
+            IndexNo = GetPedRef(pPed);
+            ModelIndex = pPed->GetModelIndex();
+            PedType = pPed->GetPedType();
+            CGenericGameStorage::SaveDataToWorkBuffer(&IndexNo, sizeof(IndexNo));
+            CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+            CGenericGameStorage::SaveDataToWorkBuffer(&PedType, sizeof(PedType));
+            pPed->Save();
+        }
+    }
+    return true;
+}
+
+bool CPools::LoadPedPool()
+{
+    int32 IndexNo;
+    int32 ModelIndex;
+    int32 PedType;
+    int NumOfPedToLoad;
+    int NumOfPedsLoaded = 0;
+    CPed *pNewPed = NULL;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfPedToLoad, sizeof(NumOfPedToLoad));
+
+    // unlike Android's, only the player is made again: no special characters, no models streamed, and no other peds
+    for (; NumOfPedsLoaded < NumOfPedToLoad; NumOfPedsLoaded++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&IndexNo, sizeof(IndexNo));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PedType, sizeof(PedType));
+
+        if (PedType == PEDTYPE_PLAYER1)
+        {
+            pNewPed = new (IndexNo) CPlayerPed(0, false);
+            pNewPed->SetShootingAccuracy(100);
+            CWorld::Players[0].pPed = (CPlayerPed *)pNewPed;
+        }
+
+        pNewPed->Load();
+
+        CWorld::Add(pNewPed);
+    }
+    return true;
+}
+
+bool CPlayerPed::Save()
+{
+    int32 SizeOfSaveStructure = sizeof(CPlayerPedDataSaveStructure);
+    CPlayerPedDataSaveStructure PlayerPedDataSaveStructure;
+    PlayerPedDataSaveStructure.Construct(GetPlayerData());
+    CPed::Save();
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::SaveDataToWorkBuffer(&PlayerPedDataSaveStructure, sizeof(CPlayerPedDataSaveStructure));
+    return true;
+}
+
+bool CPlayerPed::Load()
+{
+    int32 SizeOfSaveStructure;
+    CPlayerPedDataSaveStructure PlayerPedDataSaveStructure;
+    CPed::Load();
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&PlayerPedDataSaveStructure, sizeof(CPlayerPedDataSaveStructure));
+    PlayerPedDataSaveStructure.Extract(GetPlayerData());
+    return true;
+}
+
+// unlike Android's, no data fences, no mission script or its area, no streamed scripts, no script resources and no odd
+// job state, and the global variables go in 51200-byte pieces
+void CTheScripts::Save()
+{
+    Int32 NumberOfBytesForGlobalVariables, NumberOfActiveScripts;
+    UInt32 loop, EntType, BuildingIndex, EntityIndex;
+    UInt8 *pTempProgramCounter;
+    CRunningScript *pCurrActiveScript;
+    UInt32 StackPointer;
+    UInt16 ScriptIndex;
+    Int32 ScriptSpaceIndex, BytesToSave;
+
+    pTempProgramCounter = &ScriptSpace[3];
+    NumberOfBytesForGlobalVariables = ReadInt32FromScript(pTempProgramCounter);
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfBytesForGlobalVariables,
+                                              sizeof(NumberOfBytesForGlobalVariables));
+
+    ScriptSpaceIndex = 0;
+    BytesToSave = NumberOfBytesForGlobalVariables;
+    while (BytesToSave > 51200)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&ScriptSpace[ScriptSpaceIndex], 51200);
+        ScriptSpaceIndex += 51200;
+        BytesToSave -= 51200;
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&ScriptSpace[ScriptSpaceIndex], BytesToSave);
+
+    for (loop = 0; loop < 70; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ScriptsForBrains.ScriptBrainArray[loop],
+                                                  sizeof(script_brain_struct));
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&OnAMissionFlag, sizeof(OnAMissionFlag));
+    CGenericGameStorage::SaveDataToWorkBuffer(&LastMissionPassedTime, sizeof(LastMissionPassedTime));
+
+    // the swapped buildings and the invisible entities as a code (0 none, 2 a building, 3 an object, 4 a dummy: the
+    // script's own, not ENTITY_TYPE_*) and their pool index + 1 (0 for none)
+    for (loop = 0; loop < 25; loop++)
+    {
+        if (BuildingSwapArray[loop].pBuilding)
+        {
+            EntType = 2;
+            BuildingIndex = CPools::GetBuildingPool().GetJustIndex_NoFreeAssert(BuildingSwapArray[loop].pBuilding) + 1;
+        }
+        else
+        {
+            EntType = 0;
+            BuildingIndex = 0;
+        }
+        CGenericGameStorage::SaveDataToWorkBuffer(&EntType, sizeof(EntType));
+        CGenericGameStorage::SaveDataToWorkBuffer(&BuildingIndex, sizeof(BuildingIndex));
+        CGenericGameStorage::SaveDataToWorkBuffer(&BuildingSwapArray[loop].NewModelIndex, sizeof(Int32));
+        CGenericGameStorage::SaveDataToWorkBuffer(&BuildingSwapArray[loop].OldModelIndex, sizeof(Int32));
+    }
+
+    for (loop = 0; loop < 20; loop++)
+    {
+        if (InvisibilitySettingArray[loop].pEntity)
+        {
+            if (InvisibilitySettingArray[loop].pEntity->GetIsTypeBuilding())
+            {
+                EntType = 2;
+                EntityIndex = CPools::GetBuildingPool().GetJustIndex_NoFreeAssert(
+                                  (CBuilding *)InvisibilitySettingArray[loop].pEntity) +
+                              1;
+            }
+            else if (InvisibilitySettingArray[loop].pEntity->GetIsTypeObject())
+            {
+                EntType = 3;
+                EntityIndex = CPools::GetObjectPool().GetJustIndex_NoFreeAssert(
+                                  (CObject *)InvisibilitySettingArray[loop].pEntity) +
+                              1;
+            }
+            else if (InvisibilitySettingArray[loop].pEntity->GetIsTypeDummy())
+            {
+                EntType = 4;
+                EntityIndex =
+                    CPools::GetDummyPool().GetJustIndex_NoFreeAssert((CDummy *)InvisibilitySettingArray[loop].pEntity) +
+                    1;
+            }
+        }
+        else
+        {
+            EntType = 0;
+            EntityIndex = 0;
+        }
+        CGenericGameStorage::SaveDataToWorkBuffer(&EntType, sizeof(EntType));
+        CGenericGameStorage::SaveDataToWorkBuffer(&EntityIndex, sizeof(EntityIndex));
+    }
+
+    for (loop = 0; loop < 20; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&VehicleModelsBlockedByScript[loop], sizeof(Int32));
+
+    for (loop = 0; loop < 10; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ScriptConnectLodsObjects[loop], sizeof(connect_lods_objects));
+
+    for (loop = 0; loop < 8; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ScriptAttachedAnimGroups[loop], sizeof(anim_group_attached_to_char));
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&bUsingAMultiScriptFile, sizeof(bUsingAMultiScriptFile));
+    CGenericGameStorage::SaveDataToWorkBuffer(&bPlayerHasMetDebbieHarry, sizeof(bPlayerHasMetDebbieHarry));
+    CGenericGameStorage::SaveDataToWorkBuffer(&MainScriptSize, sizeof(MainScriptSize));
+    CGenericGameStorage::SaveDataToWorkBuffer(&LargestMissionScriptSize, sizeof(LargestMissionScriptSize));
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfMissionScripts, sizeof(NumberOfMissionScripts));
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfExclusiveMissionScripts,
+                                              sizeof(NumberOfExclusiveMissionScripts));
+    CGenericGameStorage::SaveDataToWorkBuffer(&LargestNumberOfMissionScriptLocalVariables,
+                                              sizeof(LargestNumberOfMissionScriptLocalVariables));
+
+    NumberOfActiveScripts = 0;
+    pCurrActiveScript = pActiveScripts;
+    while (pCurrActiveScript)
+    {
+        if (!pCurrActiveScript->bIsThisAStreamedScript && pCurrActiveScript->ScriptBrainType == -1)
+            NumberOfActiveScripts++;
+        pCurrActiveScript = pCurrActiveScript->pNext;
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfActiveScripts, sizeof(NumberOfActiveScripts));
+
+    // the scripts are saved from the last one back, so that loading them in order rebuilds the list
+    pCurrActiveScript = pActiveScripts;
+    while (pCurrActiveScript->pNext)
+        pCurrActiveScript = pCurrActiveScript->pNext;
+
+    while (pCurrActiveScript)
+    {
+        if (!pCurrActiveScript->bIsThisAStreamedScript && pCurrActiveScript->ScriptBrainType == -1)
+        {
+            ScriptIndex = GetScriptIndexFromPointer(pCurrActiveScript);
+            CGenericGameStorage::SaveDataToWorkBuffer(&ScriptIndex, sizeof(ScriptIndex));
+            CGenericGameStorage::SaveDataToWorkBuffer(pCurrActiveScript, sizeof(CRunningScript));
+
+            StackPointer = pCurrActiveScript->PCPointer - ScriptSpace;
+            CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
+            for (loop = 0; loop < 8; loop++)
+            {
+                StackPointer = !pCurrActiveScript->PCStack[loop] ? 0 : pCurrActiveScript->PCStack[loop] - ScriptSpace;
+                CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
+            }
+        }
+        pCurrActiveScript = pCurrActiveScript->pPrevious;
+    }
+}
+
+// unlike Android's, no script globals cleared, no data fences, no mission script, area or streamed scripts, no script
+// resources and no odd job state, and the global variables come in 51200-byte pieces. The invisible entities are found
+// again and hidden
+void CTheScripts::Load()
+{
+    Int32 NumberOfBytesForGlobalVariables, NumberOfActiveScripts;
+    UInt32 loop, EntType, BuildingIndex, EntityIndex, loop2;
+    Int16 TempInt16;
+    Int32 TempInt32;
+    CRunningScript *pNewScript;
+    CRunningScript *pTempNext, *pTempPrevious;
+    UInt32 StackPointer;
+    UInt16 ScriptIndex;
+    Int32 ScriptSpaceIndex, BytesToLoad;
+
+    Init();
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfBytesForGlobalVariables,
+                                                sizeof(NumberOfBytesForGlobalVariables));
+
+    ScriptSpaceIndex = 0;
+    BytesToLoad = NumberOfBytesForGlobalVariables;
+    while (BytesToLoad > 51200)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptSpace[ScriptSpaceIndex], 51200);
+        ScriptSpaceIndex += 51200;
+        BytesToLoad -= 51200;
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptSpace[ScriptSpaceIndex], BytesToLoad);
+
+    for (loop = 0; loop < 70; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptsForBrains.ScriptBrainArray[loop],
+                                                    sizeof(script_brain_struct));
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&OnAMissionFlag, sizeof(OnAMissionFlag));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&LastMissionPassedTime, sizeof(LastMissionPassedTime));
+
+    for (loop = 0; loop < 25; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&EntType, sizeof(EntType));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&BuildingIndex, sizeof(BuildingIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&BuildingSwapArray[loop].NewModelIndex, sizeof(Int32));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&BuildingSwapArray[loop].OldModelIndex, sizeof(Int32));
+
+        // the codes CTheScripts::Save writes (2 a building; 1 isn't written)
+        switch (EntType)
+        {
+        case 0:
+            BuildingSwapArray[loop].pBuilding = NULL;
+            break;
+        case 1:
+            BuildingIndex--;
+            break;
+        case 2:
+            BuildingIndex--;
+            BuildingSwapArray[loop].pBuilding = CPools::GetBuildingPool().GetSlot(BuildingIndex);
+            break;
+        }
+
+        if (BuildingSwapArray[loop].pBuilding)
+        {
+            CBuilding *pBuilding = BuildingSwapArray[loop].pBuilding;
+            CWorld::Remove(pBuilding);
+            pBuilding->ReplaceWithNewModel(BuildingSwapArray[loop].NewModelIndex);
+            CWorld::Add(pBuilding);
+        }
+    }
+
+    for (loop = 0; loop < 20; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&EntType, sizeof(EntType));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&EntityIndex, sizeof(EntityIndex));
+
+        // the codes CTheScripts::Save writes (2 a building, 3 an object, 4 a dummy; 1 isn't written)
+        switch (EntType)
+        {
+        case 0:
+            InvisibilitySettingArray[loop].pEntity = NULL;
+            break;
+        case 1:
+            EntityIndex--;
+            break;
+        case 2:
+            EntityIndex--;
+            InvisibilitySettingArray[loop].pEntity = CPools::GetBuildingPool().GetSlot(EntityIndex);
+            break;
+        case 3:
+            EntityIndex--;
+            InvisibilitySettingArray[loop].pEntity = CPools::GetObjectPool().GetSlot(EntityIndex);
+            break;
+        case 4:
+            EntityIndex--;
+            InvisibilitySettingArray[loop].pEntity = CPools::GetDummyPool().GetSlot(EntityIndex);
+            break;
+        }
+
+        if (InvisibilitySettingArray[loop].pEntity)
+        {
+            InvisibilitySettingArray[loop].pEntity->m_nFlags.bIsVisible = false;
+            InvisibilitySettingArray[loop].pEntity->m_nFlags.bUsesCollision = false;
+        }
+    }
+
+    for (loop = 0; loop < 20; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&VehicleModelsBlockedByScript[loop], sizeof(Int32));
+
+    for (loop = 0; loop < 10; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptConnectLodsObjects[loop], sizeof(connect_lods_objects));
+
+    for (loop = 0; loop < 8; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptAttachedAnimGroups[loop],
+                                                    sizeof(anim_group_attached_to_char));
+        if (ScriptAttachedAnimGroups[loop].CharModelIndex != -1)
+            ScriptAttachAnimGroupToCharModel(ScriptAttachedAnimGroups[loop].CharModelIndex,
+                                             ScriptAttachedAnimGroups[loop].AnimGroupName);
+    }
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bUsingAMultiScriptFile, sizeof(bUsingAMultiScriptFile));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bPlayerHasMetDebbieHarry, sizeof(bPlayerHasMetDebbieHarry));
+    // the script sizes stay those of the loaded script file
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt32, sizeof(TempInt32));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt32, sizeof(TempInt32));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt16, sizeof(TempInt16));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt16, sizeof(TempInt16));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt32, sizeof(TempInt32));
+
+    NumberOfActiveScripts = 0;
+    CRunningScript *pCurrActiveScript = pActiveScripts;
+    while (pCurrActiveScript)
+    {
+        pCurrActiveScript = pCurrActiveScript->pNext;
+        NumberOfActiveScripts++;
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfActiveScripts, sizeof(NumberOfActiveScripts));
+
+    for (loop = 0; loop < NumberOfActiveScripts; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptIndex, sizeof(ScriptIndex));
+        pNewScript = StartNewScript(NULL, ScriptIndex);
+
+        pTempNext = pNewScript->pNext;
+        pTempPrevious = pNewScript->pPrevious;
+        CGenericGameStorage::LoadDataFromWorkBuffer(pNewScript, sizeof(CRunningScript));
+        pNewScript->pNext = pTempNext;
+        pNewScript->pPrevious = pTempPrevious;
+
+        CGenericGameStorage::LoadDataFromWorkBuffer(&StackPointer, sizeof(StackPointer));
+        pNewScript->PCPointer = ScriptSpace + StackPointer;
+        for (loop2 = 0; loop2 < 8; loop2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&StackPointer, sizeof(StackPointer));
+            if (StackPointer == 0)
+                pNewScript->PCStack[loop2] = NULL;
+            else
+                pNewScript->PCStack[loop2] = ScriptSpace + StackPointer;
+        }
+    }
+}
+
+// PC's ScriptConnectLodsFunction returns nothing, so there's no clearing of a pair it couldn't connect
+void CTheScripts::DoScriptSetupAfterPoolsHaveLoaded()
+{
+    UInt32 loop;
+
+    for (loop = 0; loop < 10; loop++)
+    {
+        if (ScriptConnectLodsObjects[loop].Object1ID != -1 && ScriptConnectLodsObjects[loop].Object2ID != -1)
+            ScriptConnectLodsFunction(ScriptConnectLodsObjects[loop].Object1ID, ScriptConnectLodsObjects[loop].Object2ID);
+    }
+}

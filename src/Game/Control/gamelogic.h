@@ -12,6 +12,27 @@ class CWeapon;
 class CGameLogic
 {
 public:
+    // From the DWARF: an anonymous enum in the original's CGameLogic (gamelogic.h line 32), GameState's values
+    enum
+    {
+        GAMESTATE_PLAYING,
+        GAMESTATE_DEATH,
+        GAMESTATE_ARREST,
+        GAMESTATE_FAILEDMISSION,
+        GAMESTATE_PASSEDMISSION,
+    };
+
+    // From the DWARF: an anonymous enum in the original's CGameLogic (gamelogic.h line 88), SkipState's values
+    enum
+    {
+        SK_INACTIVE,
+        SK_READY_TO_GO,
+        SK_FADEOUT,
+        SK_FADEIN,
+        SK_READY_TO_GO_AFTER_MISSION,
+        SK_WAITING_FOR_SCRIPT_TO_FADE_IN,
+    };
+
     static UInt8 ActivePlayers;
     static UInt8 GameState;
     static UInt32 TimeOfLastEvent;
@@ -22,14 +43,23 @@ public:
     static UInt32 SkipTimer;
     static CVehicle *SkipVehicle;
     static bool SkipToBeFinishedByScript;
+    static bool bPenaltyForDeathApplies;
+    static bool bPenaltyForArrestApplies;
     static Int32 NumAfterDeathStartPoints;
+    static CVector AfterDeathStartPoints[16];
+    static float AfterDeathStartPointOrientations[16];
     static bool bLimitPlayerDistance;
     static float MaxPlayerDistance;
+    static bool bPlayersCannotTargetEachother;
+    static bool bPlayersCanBeInSeparateCars;
     static uint32 n2PlayerPedInFocus;
     static uint32 nPrintFocusHelpTimer;
     static uint32 nPrintFocusHelpCounter;
     static CWeapon SavedWeaponSlots[13];
+    static CVector vec2PlayerStartLocation;
+    static float f2PlayerStartHeading;
     static void InitAtStartOfGame();
+    static void Update();
     static void ForceDeathRestart();
     static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
     static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);
@@ -38,6 +68,9 @@ public:
     static bool IsScriptCoopGameGoingOn();
     static void Remove2ndPlayerIfPresent();
     static void SortOutStreamingAndMemory(const CVector &posn, float heading);
+    static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector Posn, float Orientation);
+    static void UpdateSkip();
+    static void ResetStuffUponResurrection();
     static void PassTime(UInt32 GameMinutes);
     static void SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfterMission, CVehicle *pSpecificVehicle,
                           bool bScriptToFinish);
@@ -56,3 +89,10 @@ public:
     static bool Save();
     static bool Load();
 };
+
+extern bool gbLARiots;
+#ifdef NONMATCHING
+// only GenerateOneRandomCar's draft uses it: declared here in the matching build, it (with cheat.h's MADDRIVERS_CHEAT)
+// moves CStats::ConstructStatLine (55a780) by 3 bytes
+extern bool gbLARiots_NoPoliceCars;
+#endif

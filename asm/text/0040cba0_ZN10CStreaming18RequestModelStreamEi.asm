@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CdStreamReadiPvjj:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
-extern _ZN10CStreaming10ms_channelE:byte
+extern unk_8e4ae0:byte
 extern _ZN10CStreaming11RemoveModelEi:near
 extern _ZN10CStreaming16ms_aInfoForModelE:byte
 extern _ZN10CStreaming19ms_bLoadingBigModelE:byte
@@ -15,7 +15,7 @@ extern _ZN10CStreaming22ms_streamingBufferSizeE:byte
 extern _ZN12CCutsceneMgr21ms_cutsceneProcessingE:byte
 extern _ZN14CStreamingInfo14RemoveFromListEv:near
 extern _getLastStreamHandle:near
-extern _streamingRequestsList:byte
+extern _ZN10CStreaming10ms_channelE:byte
 extern sub_407ad0:near
 extern sub_408e20:near
 extern sub_409a90:near
@@ -261,7 +261,7 @@ mov edi, dword ptr ds:[_ZN10CStreaming22ms_streamingBufferSizeE]
 add eax, edx
 shl eax, 2
 mov dword ptr [eax + unk_8e4aa0], ecx
-mov dword ptr [eax + _streamingRequestsList], esi
+mov dword ptr [eax + _ZN10CStreaming10ms_channelE], esi
 mov eax, dword ptr [esp + 014h]
 add ecx, eax
 cmp ecx, edi
@@ -330,7 +330,7 @@ imul edi, edi, 026h
 add edi, eax
 mov ecx, 010h
 sub ecx, eax
-lea edi, [edi*4 + _streamingRequestsList]
+lea edi, [edi*4 + _ZN10CStreaming10ms_channelE]
 or eax, 0FFFFFFFFh
 rep stosd
 loc_40cf1d:
@@ -346,7 +346,7 @@ call near ptr _Z12CdStreamReadiPvjj
 mov eax, esi
 imul eax, eax, 098h
 xor ecx, ecx
-mov dword ptr [eax + _ZN10CStreaming10ms_channelE], 1
+mov dword ptr [eax + unk_8e4ae0], 1
 mov dword ptr [eax + unk_8e4ae4], ecx
 mov dword ptr [eax + unk_8e4aec], edi
 mov dword ptr [eax + unk_8e4ae8], ebx

@@ -6,11 +6,11 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK19CPedGroupMembership9GetMemberEi:near
 extern unk_c09928:byte
 extern unk_c0bc08:byte
-public CPed__SaveGroup
+public _ZN10CPlayerPed24MakePlayerGroupDisappearEv
 public loc_60a450
 public loc_60a49b
 .text segment byte public use32 'CODE'
-CPed__SaveGroup:
+_ZN10CPlayerPed24MakePlayerGroupDisappearEv:
 push esi
 push edi
 mov edi, ecx

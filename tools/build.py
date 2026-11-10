@@ -283,7 +283,8 @@ def ready_object(path, rows):
     placed = {}
     for row in rows:
         if row["symbol"] not in functions:
-            sys.exit(f"{row['symbol']} isn't in {row['source']}: cl drops a static function nothing here calls")
+            why = obj.missing(row["symbol"]) or "cl drops a static function nothing here calls"
+            sys.exit(f"{row['symbol']} isn't in {row['source']}: {why}")
         section = functions[row["symbol"]]
         address = int(row["address"], 16)
         placed[section] = section_name(address)
@@ -370,7 +371,9 @@ def script_lines(files, placed, readies, fixed, padded):
                 name = funclet_name(int(row["address"], 16))
                 lines += placement(readies[row["source"]], name, int(row["funclet_size"]) * padded, row["funclet_fill"])
             elif start not in funclet_files:
-                lines += [f'    "{os.path.relpath(object_path(path), ROOT)}"({section})' for section in inputs]
+                # the same spelling as the response file's, or ld on Windows loads the object a second time
+                obj = os.path.relpath(object_path(path), ROOT).replace(os.sep, "/")
+                lines += [f'    "{obj}"({section})' for section in inputs]
         lines.append("  }")
     if not fixed:
         lines.append("  .idata ALIGN(0x1000) : {")

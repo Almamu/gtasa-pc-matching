@@ -4,6 +4,8 @@
 #include "../Animation/AnimManager.h"
 #include "../Maths/Maths.h"
 
+CVehicleAnimGroup CVehicleAnimGroupData::m_vehicleAnimGroups[30];
+
 int CVehicleAnimGroup::GetGroup(const int index)
 {
     int k;

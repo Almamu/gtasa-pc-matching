@@ -81,10 +81,21 @@ enum
     ABA_FLAG_ISPARTIAL = 0x10,
     ABA_FLAG_ISSYNCRONISED = 0x20,
     ABA_FLAG_CANEXTRACTVELOCITY = 0x40,
+    ABA_FLAG_CANEXTRACTXVELOCITY = 0x80,
+    ABA_FLAG_USER1 = 0x100,
+    ABA_FLAG_USER2 = 0x200,
+    ABA_FLAG_USER3 = 0x400,
+    ABA_FLAG_USER4 = 0x800,
+    ABA_FLAG_USER5 = 0x1000,
+    ABA_FLAG_IGNORE_ROOT_TRANSLATION = 0x2000,
+    ABA_FLAG_REFERENCE_BLOCK = 0x4000,
+    ABA_FLAG_FACIAL = 0x8000,
 };
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;
+    // replay.cpp's restore of a ped's animations writes m_cbType itself (45b4d0)
+    friend void sub_45b4d0(class CPed *pPed, uint8 *pState);
 
     ListLink m_list;
     int16 m_iNumAnimBlendNodes;
@@ -161,6 +172,7 @@ public:
     bool IsUnknown40() { return m_bUnknown40; }
     bool IsUnknown80() { return m_bUnknown80; }
     bool IsUnknown400() { return m_bUnknown400; }
+    bool IsUnknown800() { return m_bUnknown800; }
     bool IsUnknown2000() { return m_bUnknown2000; }
     bool IsFacial() { return m_bFacial; }
     bool HasReferencedAnimBlock() { return m_bReferencedAnimBlock; }

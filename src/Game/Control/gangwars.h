@@ -10,6 +10,25 @@ class CZoneInfo;
 class CGangWars
 {
 public:
+    // From the DWARF: two anonymous enums in the original's CGangWars (gangwars.h lines 59 and 61), State's and
+    // State2's values
+    enum
+    {
+        GW_INACTIVE,
+        GW_CLEARINGSTREETS,
+        GW_WAVE1,
+        GW_WAIT_FOR_WAVE2,
+        GW_WAVE2,
+        GW_WAIT_FOR_WAVE3,
+        GW_WAVE3,
+    };
+    enum
+    {
+        GW2_INACTIVE,
+        GW2_WAITINGFORPLAYER,
+        GW2_FIGHT,
+    };
+
     static bool bGangWarsActive;
     static bool bTrainingMission;
     static Int32 ZoneInfoForTraining;

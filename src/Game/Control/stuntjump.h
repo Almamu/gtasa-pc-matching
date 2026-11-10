@@ -9,6 +9,12 @@ class CBoundBox
 public:
     CVector m_vecMin;
     CVector m_vecMax;
+    CBoundBox() {}
+    CBoundBox(CVector vecMin, CVector vecMax)
+    {
+        m_vecMin = vecMin;
+        m_vecMax = vecMax;
+    }
     bool IsPointWithin(const CVector &vecTest);
 };
 
@@ -39,6 +45,7 @@ private:
     static int32 m_iNumCompleted;
     static int32 m_iNumJumps;
 public:
+    static int32 GetNumStuntJumps() { return m_iNumJumps; }
     enum JumpState
     {
         JUMP_INACTIVE,

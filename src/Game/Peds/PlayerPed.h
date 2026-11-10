@@ -6,6 +6,7 @@
 #include "../Core/player.h"
 
 class CColPoint;
+class CEventDamage;
 class CPad;
 
 inline CWanted *CPed::GetPlayerWanted() const
@@ -24,6 +25,7 @@ enum eSprintType
 class CPlayerPed : public CPed
 {
 public:
+    static bool bHasDisplayedPlayerQuitEnterCarHelpText;
     CPed *m_pMouseLockOnRecruitPed;  // 0x79c
     int m_iMouseLockOnRecruitTimer;  // 0x7a0
     CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay);
@@ -32,9 +34,12 @@ public:
     virtual void SetMoveAnim() {}  // vtable 23
     virtual bool Save();  // vtable 24
     virtual bool Load();  // vtable 25
+    static void SetupPlayerPed(int32 nPlayerNum);
     static void RemovePlayerPed(int32 nPlayerNum);
     static void DeactivatePlayerPed(int32 nPlayerNum);
     static void ReactivatePlayerPed(int32 nPlayerNum);
+    void KeepAreaAroundPlayerClear();
+    void SetInitialState(bool bReplay);
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int32 weaponSlot);
     static bool PedCanBeTargettedVehicleWise(CPed *pPed);
@@ -46,14 +51,21 @@ public:
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
+    // the body is from its inlined copy (CTaskComplexWaitForBus::CreateNextSubTask)
+    void CollectBusFare() { m_pPlayerData->m_busFaresCollected += 5; }
     void DisbandPlayerGroup();
+    void ProcessGroupBehaviour(CPad *pPad);
+    void MakeThisPedJoinOurGroup(CPed *pCandidate);
+    void MakePlayerGroupDisappear();
     void MakePlayerGroupReappear();
     bool HandleSprintEnergy(bool bSprint, float fRate);
+    float ControlButtonSprint(eSprintType nSprintType);
     float GetButtonSprintResults(eSprintType nSprintType);
     void ResetPlayerBreath();
     void HandlePlayerBreath(bool bUnderwater, float fRate);
     void SetRealMoveAnim();
     void SetPlayerMoveBlendRatio(CVector *pvecTarget);
+    void MakeGroupRespondToPlayerTakingDamage(const CEventDamage &eventDamage);
     void ForceGroupToAlwaysFollow(bool bOn);
     void ForceGroupToNeverFollow(bool bOn);
     void TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, bool bChangeFollowEvenWhenEmpty);
@@ -67,10 +79,15 @@ public:
     void EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
                                     float OrientationToTarget, bool bDirection);
     void ReApplyMoveAnims();
+    void ProcessAnimGroups();
+    void ProcessWeaponSwitch(CPad *pPad);
+    bool FindWeaponLockOnTarget();
+    bool FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     void ProcessPlayerWeapon(CPad *pPad);
     void UpdateCameraWeaponModes(CPad *pPad);
     float GetWeaponRadiusOnScreen();
+    void Compute3rdPersonMouseTarget(bool bUseCrosshair);
     void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
     CPad *GetPadFromPlayer();
@@ -78,6 +95,8 @@ public:
     void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();
+    void SetPlayerCanBeDamaged(Bool8 DmgeFlag) { m_pPlayerData->bCanBeDamaged = DmgeFlag; }
+    void SetDisablePlayerSprint(bool8 bSprintFlag) { m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag; }
     void SetWantedLevelNoDrop(Int32 NewLevel);
     void PickWeaponAllowedFor2Player();
     Int32 GetWantedLevel() { return GetPlayerWanted()->GetWantedLevel(); }

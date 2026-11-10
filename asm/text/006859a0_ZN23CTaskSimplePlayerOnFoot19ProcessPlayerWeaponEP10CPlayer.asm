@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CPedDamageResponseCalculator__dtor:near
 extern CPedIntelligence__TestForStealthKill:near
 extern CPlaceable__getTopVector:near
-extern CTaskSimpleThrowProjectile__ctor:near
+extern _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector:near
 extern CTask_86DA74__constructor:near
 extern TheCamera:byte
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
@@ -86,7 +86,7 @@ extern aProcplyrweapon:byte
 extern dummy_4B85B0:near
 extern fZero:byte
 extern g_ikChainMan:byte
-extern requirePistolWhip???:near
+extern _ZN16CTaskSimpleFight12ControlFightEP7CEntitya:near
 extern sub_5f7f40:near
 extern sub_600c60:near
 extern sub_600fb0:near
@@ -718,7 +718,7 @@ mov eax, dword ptr [esi + 071Ch]
 push 0Fh
 push eax
 mov ecx, edi
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 jmp near ptr def_6862CD
 loc_685fa1:
 xor eax, eax
@@ -844,7 +844,7 @@ push 0
 add ecx, 4
 call near ptr _ZNK12CTaskManager16GetTaskSecondaryEi
 mov ecx, eax
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 jmp near ptr loc_6860a9
 loc_68616f:
 mov eax, dword ptr [esi + 0480h]
@@ -855,12 +855,12 @@ mov ecx, edi
 je short loc_686195
 push 1
 push eax
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 jmp near ptr def_6862CD
 loc_686195:
 push 0
 push eax
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 jmp near ptr def_6862CD
 loc_6861a2:
 cmp eax, 5
@@ -1118,7 +1118,7 @@ mov ecx, dword ptr [esp + 028h]
 mov dword ptr [edx + 8], ecx
 push 0
 mov ecx, eax
-call near ptr CTaskSimpleThrowProjectile__ctor
+call near ptr _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector
 jmp short loc_686532
 loc_686530:
 xor eax, eax
@@ -1922,7 +1922,7 @@ loc_686f9d:
 push 0
 call near ptr _ZNK16CPedIntelligence15GetTaskFightingEv
 mov ecx, eax
-call near ptr requirePistolWhip???
+call near ptr _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 loc_686fab:
 mov ecx, dword ptr [esi + 047Ch]
 call near ptr _ZNK16CPedIntelligence13GetTaskUseGunEv

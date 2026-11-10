@@ -1,3 +1,4 @@
+#include <new>
 #include "ColStore.h"
 #include "ColAccel.h"
 #include "ColModel.h"
@@ -96,8 +97,7 @@ int32 CColStore::AddColSlot(const char *pName)
 }
 #endif
 
-#ifdef NONMATCHING
-// 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveColSlot(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
@@ -108,7 +108,6 @@ void CColStore::RemoveColSlot(int32 index)
     ms_pQuadTree->DeleteItem(ms_pColPool->GetSlot(index));
     ms_pColPool->Delete(ms_pColPool->GetSlot(index));
 }
-#endif
 
 int32 CColStore::FindColSlot(const char *pName)
 {
@@ -123,8 +122,7 @@ void CColStore::LoadCol(int32 index, const char *pFilename)
     pColDef->loaded = true;
 }
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 bool CColStore::LoadCol(int32 index, uint8 *pBuffer, int32 size)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
@@ -146,10 +144,8 @@ bool CColStore::LoadCol(int32 index, uint8 *pBuffer, int32 size)
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveCol(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
@@ -170,27 +166,22 @@ void CColStore::RemoveCol(int32 index)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::AddRef(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
 
     pColDef->refCount++;
 }
-#endif
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveRef(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
 
     pColDef->refCount--;
 }
-#endif
 
 #ifdef NONMATCHING
 // 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
@@ -201,8 +192,7 @@ CRect &CColStore::GetBoundingBox(int32 index)
 }
 #endif
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::IncludeModelIndex(int32 index, int32 modelIndex)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
@@ -212,7 +202,6 @@ void CColStore::IncludeModelIndex(int32 index, int32 modelIndex)
     if (modelIndex > pColDef->lastModel)
         pColDef->lastModel = modelIndex;
 }
-#endif
 
 void CColStore::AddCollisionNeededAtPosn(const CVector &posn)
 {
@@ -236,31 +225,19 @@ void SetIfInteriorCollisionIsRequired(const CVector2D &posn, void *data)
         pColDef->required = true;
 }
 
-#ifdef NONMATCHING
-// the two early returns come out in the other order
 void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
 {
     ColDef *pColDef = (ColDef *)data;
 
     if (pColDef->bb.DoesIntersect(posn, -80.0f))
     {
-        if (entityAreaCode != 0)
-        {
-            if (!pColDef->interior)
-                return;
-        }
-        else if (pColDef->interior)
-        {
-            return;
-        }
-
-        pColDef->required = true;
+        if (entityAreaCode != 0 && pColDef->interior || entityAreaCode == 0 && !pColDef->interior)
+            pColDef->required = true;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// 28 bytes differ, not gone through
+// the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's
+// recorded as equivalent
 void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
 {
     if (areaCode == -1)
@@ -279,25 +256,93 @@ void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
     else
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequiredReducedBB);
 }
-#endif
 
-// LoadCollision is still in asm: it needs CMissionCleanup, which isn't declared yet
+void CColStore::LoadCollision(CVector posn, bool bLoadScene)
+{
+    if (CStreaming::IsStreamingDisabled())
+        return;
 
-#ifdef NONMATCHING
-// the original has a static or a member where this has the local entityAreaCode, not gone through
+    CEntity *pPlayer = FindPlayerPed(-1);
+    if (pPlayer && !bLoadScene)
+    {
+        CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+        if (pVehicle)
+        {
+            CVector vel = pVehicle->GetMoveSpeed();
+            posn.x += vel.x * 20.0f;
+            posn.y += vel.y * 20.0f;
+        }
+    }
+
+    SetCollisionRequired(posn, -1);
+
+    if (gCheckCollisionPosn)
+        SetCollisionRequired(gCollisionPosn, CGame::currArea);
+
+    cleanup_entity_struct *pMissionEntities = CTheScripts::MissionCleanUp.GetMissionEntities();
+
+    for (int32 j = 0; j < 75; j++)
+    {
+        CPhysical *pEntity = NULL;
+
+        if (pMissionEntities[j].Type == CLEANUP_CAR)
+        {
+            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntities[j].Id);
+            if (pEntity && pEntity->GetStatus() == STATUS_WRECKED)
+                continue;
+        }
+        else if (pMissionEntities[j].Type == CLEANUP_CHAR)
+        {
+            CPed *pPed = CPools::GetPedPool().GetAt(pMissionEntities[j].Id);
+            if (pPed && (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD))
+                continue;
+            pEntity = pPed;
+        }
+        else
+            continue;
+
+        if (pEntity && !pEntity->m_nPhysicalFlags.bCoorsFrozenByScript && !pEntity->m_nPhysicalFlags.bDontLoadCollision)
+        {
+            entityAreaCode = pEntity->GetAreaCode();
+            ms_pQuadTree->ForAllMatching(CVector2D(pEntity->GetPosition()), SetIfCollisionIsRequiredReducedBB);
+        }
+    }
+
+    for (int32 i = 1; i < 255; i++)
+    {
+        if (IsValidSlot(i))
+        {
+            ColDef *pColDef = ms_pColPool->GetSlot(i);
+            if (pColDef->required || pColDef->inMemoryAlways || pColDef->refCount > 0)
+            {
+                if (!pColDef->loaded)
+                    CStreaming::RequestCollisionModels(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                pColDef->required = false;
+            }
+            else if (pColDef->loaded)
+            {
+                CStreaming::RemoveCollisionModels(i);
+            }
+        }
+    }
+
+    if (!bLoadScene)
+        gCheckCollisionPosn = false;
+}
+
+// with no player the area is the current one, where Android only tests the player's
 void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
 {
     if (CStreaming::IsStreamingDisabled())
         return;
 
     int32 entityAreaCode;
-    CEntity *pPlayer = FindPlayerPed(-1);
-    if (pPlayer)
-    {
+    if (FindPlayerPed(-1))
         entityAreaCode = FindPlayerPed(-1)->GetAreaCode();
-        if (entityAreaCode != CGame::currArea)
-            return;
-    }
+    else
+        entityAreaCode = CGame::currArea;
+    if (entityAreaCode != CGame::currArea)
+        return;
 
     SetCollisionRequired(posn, -1);
 
@@ -320,7 +365,6 @@ void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
         }
     }
 }
-#endif
 
 void CColStore::RequestCollision(const CVector &posn, int32 areaCode)
 {
@@ -339,8 +383,6 @@ void CColStore::RequestCollision(const CVector &posn, int32 areaCode)
     }
 }
 
-#ifdef NONMATCHING
-// the loop keeps a pool check where this folds it
 bool CColStore::HasCollisionLoaded(const CVector &posn, int32 areaCode)
 {
     SetCollisionRequired(posn, areaCode);
@@ -354,9 +396,9 @@ bool CColStore::HasCollisionLoaded(const CVector &posn, int32 areaCode)
             pColDef->required = false;
             if (pColDef->bb.DoesIntersect(CVector2D(posn), -110.0f) && !pColDef->loaded)
             {
-                for (; i < 255; i++)
+                while (i < 255)
                 {
-                    pColDef = ms_pColPool->GetSlot(i);
+                    pColDef = ms_pColPool->GetSlot(i++);
                     if (pColDef)
                         pColDef->required = false;
                 }
@@ -367,7 +409,6 @@ bool CColStore::HasCollisionLoaded(const CVector &posn, int32 areaCode)
 
     return true;
 }
-#endif
 
 void CColStore::RemoveAllCollision()
 {
@@ -389,21 +430,19 @@ void CColStore::LoadAllBoundingBoxes()
         LoadAllCollision();
 }
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// requested with no flags, where Android asks for a priority request
 void CColStore::LoadAllCollision()
 {
     for (int32 i = 1; i < 255; i++)
     {
         if (IsValidSlot(i))
         {
-            CStreaming::RequestCollisionModels(i, STREAMING_PRIORITY_REQUEST);
+            CStreaming::RequestCollisionModels(i, 0);
             CStreaming::LoadAllRequestedModels(false);
             CStreaming::RemoveCollisionModels(i);
         }
     }
 }
-#endif
 
 void CColStore::BoundingBoxesPostProcess()
 {

@@ -7,7 +7,7 @@ extern AudioEngine:byte
 extern CEntity__updateRwMatrix:near
 extern CHud__HelpMessageShown:near
 extern CPad__GetLastTouched:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CPlaceable__SetPositionVector:near
 extern CVector__Add:near
 extern CVector__Scale_0:near
@@ -63,7 +63,7 @@ extern _ZNK16CPedIntelligence14GetTaskJetPackEv:near
 extern _ZNK4CPed7IsAliveEv:near
 extern __ftol2:near
 extern _mi2player:byte
-extern _miKillfrenzy2plyr:byte
+extern MI_PICKUP_2P_KILLFRENZY:byte
 extern aProp_1:byte
 extern aProp_2:byte
 extern aPu_2pln:byte
@@ -624,7 +624,7 @@ loc_4577c3:
 movzx edx, word ptr ds:[MI_PICKUP_SAVEGAME]
 cmp eax, edx
 je short loc_4577e4
-movzx ecx, word ptr ds:[_miKillfrenzy2plyr]
+movzx ecx, word ptr ds:[MI_PICKUP_2P_KILLFRENZY]
 cmp eax, ecx
 je short loc_4577e4
 movzx edx, word ptr ds:[_mi2player]
@@ -1512,7 +1512,7 @@ mov dword ptr ds:[unk_96a9b4], eax
 call near ptr _Z13FindPlayerPedi
 add esp, 01Ch
 mov ecx, eax
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fstp dword ptr ds:[_ZN10CGameLogic20f2PlayerStartHeadingE]
 db 0E9h,06Bh,04h,00h,00h ; jmp 0x4586fd
 loc_458292:

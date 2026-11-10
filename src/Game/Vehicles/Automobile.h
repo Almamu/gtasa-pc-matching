@@ -9,6 +9,7 @@
 #include "../Renderer/HierarchyIds.h"
 
 class CFire;
+class CPtrList;
 
 // 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
@@ -163,8 +164,15 @@ public:
     void FireTruckControl(CFire *pFire);
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
     void DoHeliDustEffect(float power, float radiusMult);
+    void HydraulicControl();
+    bool UpdateMovingCollision(float fScriptControl);
+    void ProcessBuoyancy();
+    void TankControl();
+    void ProcessHarvester();
+    void ProcessCarOnFireAndExplode(bool8 bExplodeImmediately);
     void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
     static Bool8 m_sAllTaxiLights;
+    static CVector vecHunterGunPos;
     void SetupModelNodes();
     float GetRearHeightAboveRoad() const;
     void TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
@@ -185,6 +193,19 @@ public:
     void StopNitroEffect();
     void PopBootUsingPhysics();
     void CloseAllDoors();
+    void ProcessSwingingDoor(int32 index, eDoors DoorID);
+    void DoSoftGroundResistance(uint32 &nProcContFlags);
+    bool16 RcbanditCheckHitWheels() const;
+    bool16 RcbanditCheck1CarWheels(CPtrList &list) const;
+    void SetRandomDamage(bool bLotsOfDamage);
+    void SetTotalDamage(bool bRemoveStuff);
+    void PopBoot();
+    void CloseBoot();
+    void ProcessAutoBusDoors();
+    void BoostJumpControl();
+    void NitrousControl(int8 nGiveBoosts);
+    void DoNitroEffect(float keyframeTime);
+    void TowTruckControl();
     CPhysical *SpawnFlyingComponent(int32 index, uint32 type);
     CPhysical *RemoveBonnetInPedCollision();
     void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);
@@ -198,4 +219,5 @@ public:
     float GetCarRoll();
     float GetCarPitch();
     bool8 IsInAir();
+    float GetMovingCollisionOffset();
 };

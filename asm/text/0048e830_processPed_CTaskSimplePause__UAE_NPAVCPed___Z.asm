@@ -4,12 +4,12 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-public ?processPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z
+public _ZN16CTaskSimplePause10ProcessPedEP4CPed
 public loc_48e851
 public loc_48e864
 public loc_48e879
 .text segment byte public use32 'CODE'
-?processPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z:
+_ZN16CTaskSimplePause10ProcessPedEP4CPed:
 mov al, byte ptr [ecx + 010h]
 test al, al
 jne short loc_48e851

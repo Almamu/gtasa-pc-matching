@@ -44,7 +44,7 @@ extern unk_8ccdf0:byte
 extern unk_8ccdf4:byte
 extern unk_8ccdf8:byte
 extern unk_b6f059:byte
-public sub_51d770
+public _ZN7CCamera17IsItTimeForNewcamEii
 public loc_51d79e
 public loc_51d7ec
 public loc_51d7fc
@@ -94,7 +94,7 @@ public loc_51e4be
 public loc_51e4d8
 public loc_51e4e8
 .text segment byte public use32 'CODE'
-sub_51d770:
+_ZN7CCamera17IsItTimeForNewcamEii:
 sub esp, 0158h
 push esi
 push edi

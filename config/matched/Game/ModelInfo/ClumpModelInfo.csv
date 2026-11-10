@@ -18,3 +18,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c5400,src/Game/ModelInfo/ClumpModelInfo.cpp,?GetFrameFromName@CClumpModelInfo@@SAPAURwFrame@@PAURpClump@@PBD@Z,matching,64,90,,,,
 4c5440,src/Game/ModelInfo/ClumpModelInfo.cpp,?FillFrameArray@CClumpModelInfo@@SAXPAURpClump@@PAPAURwFrame@@@Z,matching,32,90,,,,
 4c5460,src/Game/ModelInfo/ClumpModelInfo.cpp,?SetFrameIds@CClumpModelInfo@@IAEXPAURwObjectNameIdAssocation@@@Z,matching,112,90,,,,
+84bb90,src/Game/ModelInfo/ClumpModelInfo.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

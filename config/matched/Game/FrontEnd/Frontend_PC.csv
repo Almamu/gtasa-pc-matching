@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+57c400,src/Game/FrontEnd/Frontend_PC.cpp,?GetMouseWheelForwardJustDown@CPad@@QAEEXZ,matching,32,90,,,,
+57c420,src/Game/FrontEnd/Frontend_PC.cpp,?GetMouseWheelBackwardJustDown@CPad@@QAEEXZ,matching,32,90,,,,
 57c490,src/Game/FrontEnd/Frontend_PC.cpp,?SaveLoadFileError_SetUpErrorScreen@CMenuManager@@QAEXXZ,matching,96,90,,,,
 57c4f0,src/Game/FrontEnd/Frontend_PC.cpp,?CheckHover@CMenuManager@@QAEEHHHH@Z,matching,48,90,,,,
 57c520,src/Game/FrontEnd/Frontend_PC.cpp,?CentreMousePointer@CMenuManager@@QAEXXZ,nonmatching,192,90,,,,
@@ -19,3 +21,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 57e6e0,src/Game/FrontEnd/Frontend_PC.cpp,?DrawControllerBound@CMenuManager@@QAEXG_N@Z,matching,2160,90,,,,
 57f300,src/Game/FrontEnd/Frontend_PC.cpp,?DrawControllerSetupScreen@CMenuManager@@QAEXXZ,matching,2672,90,,,,
 57fd70,src/Game/FrontEnd/Frontend_PC.cpp,?UserInput@CMenuManager@@QAEXXZ,matching,2528,90,,,,
+84ee60,src/Game/FrontEnd/Frontend_PC.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84ee80,src/Game/FrontEnd/Frontend_PC.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84eea0,src/Game/FrontEnd/Frontend_PC.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84eec0,src/Game/FrontEnd/Frontend_PC.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84eee0,src/Game/FrontEnd/Frontend_PC.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84ef00,src/Game/FrontEnd/Frontend_PC.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

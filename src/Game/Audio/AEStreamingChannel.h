@@ -14,9 +14,44 @@
 #define STREAM_STATUS_PAUSED (-7)  // Pause, a zero frequency scale, a stream switch
 #define STREAM_STATUS_NO_TRACK (-8)
 
+class CAEStreamingDecoder;
+
 class CAEStreamingChannel : public CAEAudioChannel
 {
+    bool m_bInitialised;  // 0x60
+    bool m_bLoopTrack;  // 0x61
+    bool m_bNeedSwitch;  // 0x62
+    bool m_bSilenced;  // 0x63
+    bool m_bNeedToFinish;  // 0x64
+    bool m_bEQEnabled;  // 0x65
+    char m_lastSlot;  // 0x66
+    char m_lastWrittenSlot;  // 0x67: PC has no numBuffered after it
+    void *m_pReadBuffer;  // 0x68
+    char m_ReadBuffer[0x60000];  // 0x6c
+    CAEStreamingDecoder *m_pCurrentStream;  // 0x6006c
+    CAEStreamingDecoder *m_pNextStream;  // 0x60070
+    int m_trackStatus;  // 0x60074
+    long m_lStreamTime;  // 0x60078
+    long m_lPlayTime;  // 0x6007c
+    long m_lLastTimer;  // 0x60080
+    long m_lStoppingFrameCount;  // 0x60084
+    uint64 m_timeLastUpdate;  // 0x60088
+    bool m_isSmallStream;  // 0x60090
+    float m_fEQScaleFactor;  // 0x60094
+
 public:
+    CAEStreamingChannel(IDirectSound *pDirectSound, UInt16 channelID);
+    virtual ~CAEStreamingChannel();
+    virtual void Service();
+    virtual void Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac);
+    virtual void SetFrequencyScalingFactor(float fScalingFactor);
+    virtual long GetLength();
+    virtual long GetPlayTime();
+    long UpdatePlayTime();
+    virtual Bool8 IsSoundPlaying();
+    void Stop(bool bUpdateState);
+    virtual void Stop();
+    virtual void SynchPlayback();
     int GetActiveTrackID();
     int GetPlayingTrackID();
     void SetBassEQ(Int8 bassSetting, float fScalingFactor);

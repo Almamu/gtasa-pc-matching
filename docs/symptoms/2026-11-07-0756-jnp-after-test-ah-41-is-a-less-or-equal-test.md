@@ -9,3 +9,7 @@ Android has `if (a > 3.0f && b > 3.0f)`, which is what gives `jne`.
 skips the body tests `<=`, which isn't the same as `>` for a NaN.
 
 **Try:** write the opposite test: `if (a <= 3.0f || b <= 3.0f) continue;` matched.
+
+Seen again in `CAEVehicleAudioEntity::ProcessVehicleSkidding` (`4f8f10`, #137) on each wheel's count, where Android has
+`if (pWheelState[i] != WS_ROLLING && pWheelCounts[i] > 0.0f) { ... }`: `if (pWheelState[i] == WS_ROLLING ||
+pWheelCounts[i] <= 0.0f) continue;` matched.

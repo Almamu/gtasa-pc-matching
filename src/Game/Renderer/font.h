@@ -88,7 +88,8 @@ class CFont
 {
 protected:
     static CFontSize Size[2];
-    static CSprite2d Sprite[3];
+    // two on PC, where Android has three: its static initialiser (854dc0) constructs two, and PS2Sprite follows 8 bytes on
+    static CSprite2d Sprite[2];
     static CSprite2d PS2Sprite[15];
     static CFontDetails Details;
     static bool8 NewLine;
@@ -101,6 +102,8 @@ public:
     static void Shutdown();
     static void InitPerFrame();
     static void RenderFontBuffer();
+    static void PrintChar(float x, float y, uint8 Character);
+    static char *ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token);
     static void PrintStringFromBottom(float x, float Bottomy, char *pCharacters);
     static void PrintString(float x, float y, char *pCharacters);
     static Int16 GetNumberLines(float x, float y, char *pCharacters);

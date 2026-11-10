@@ -7,11 +7,11 @@ extern _ZN11CTheScripts23ScriptEffectSystemArrayE:byte
 extern __addScriptObject:near
 extern unk_a44114:byte
 extern unk_a44118:byte
-public _createScriptParticle
+public _ZN11CTheScripts21AddScriptEffectSystemEP10FxSystem_c
 public loc_492f9f
 public loc_492fb0
 .text segment byte public use32 'CODE'
-_createScriptParticle:
+_ZN11CTheScripts21AddScriptEffectSystemEP10FxSystem_c:
 mov cl, byte ptr ds:[_ZN11CTheScripts23ScriptEffectSystemArrayE]
 xor eax, eax
 test cl, cl

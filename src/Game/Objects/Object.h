@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "../Core/Physical.h"
 #include "../Core/dma.h"
+#include "../Weapons/WeaponInfo.h"
 
 class CDummyObject;
 class CFire;
@@ -21,6 +22,25 @@ enum
     CUTSCENE_OBJECT,
     GAME_OBJECT,
     MISSION_BRAIN_OBJECT
+};
+
+enum
+{
+    CAMERA_DISALLOW_COLLISION,
+    CAMERA_ALLOW_COLLISION_PED_ONLY,
+    CAMERA_ALLOW_COLLISION,
+    CAMERA_ALLOW_COLLISION_VEHICLE_ONLY,
+};
+
+// m_nCollisionDamageEffect values: an anonymous enum in the DWARF (Object.h:42)
+enum
+{
+    D_EFFECT_NONE = 0,
+    D_EFFECT_CHANGE_MODEL = 1,
+    D_EFFECT_SMASH_COMPLETELY = 20,
+    D_EFFECT_CHANGE_THEN_SMASH = 21,
+    D_EFFECT_BREAKABLE = 200,
+    D_EFFECT_BREAKABLE_REMOVE = 202,
 };
 
 // CObjectInfo::m_nCollisionSpecial values: an anonymous enum in the DWARF (Object.h:57)
@@ -43,6 +63,15 @@ enum
 class CObject : public CPhysical
 {
 public:
+    enum
+    {
+        OBJECT_DOESNT_USE_SCRIPT_BRAIN,
+        OBJECT_SCRIPT_BRAIN_NOT_LOADED,
+        OBJECT_WAITING_FOR_SCRIPT_BRAIN_TO_LOAD,
+        OBJECT_RUNNING_SCRIPT_BRAIN,
+    };
+    bool Save();
+    bool Load();
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
     UInt8 ObjectMessage;  // 0x13d
@@ -122,11 +151,14 @@ public:
     void Init();
     void ProcessControlLogic();
     static void SetMatrixForTrainCrossing(CMatrix *pMatr, float Angle);
+    void ProcessSamSiteBehaviour();
     void ProcessTrainCrossingBehaviour();
     void ObjectFireDamage(float Amount, CEntity *pEntityResponsible);
     void GetLightingFromCollisionBelow();
     bool8 TryToExplode();
     void Explode();
+    void ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, CEntity *pEntityResponsible,
+                      eWeaponType WeaponUsed);
     bool8 IsObjectDamaged()
     {
         if (m_nFlags.bRenderDamaged || !m_nFlags.bIsVisible)

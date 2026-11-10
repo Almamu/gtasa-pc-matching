@@ -23,8 +23,8 @@ class CTaskSimpleHitHead : public CTaskSimple
 public:
     CTaskSimpleHitHead();
     virtual ~CTaskSimpleHitHead();
-    virtual CTask *Clone() const { return new CTaskSimpleHitHead(); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_HIT_HEAD; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimHitHeadCB(CAnimBlendAssociation *pAnim, void *pData);
@@ -42,8 +42,8 @@ class CTaskSimpleEvasiveStep : public CTaskSimple
     CAnimBlendAssociation *m_pAnim;
 public:
     virtual ~CTaskSimpleEvasiveStep();
-    virtual CTask *Clone() const { return new CTaskSimpleEvasiveStep(m_pTargetEntity); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_EVASIVE_STEP; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimEvasiveStepCB(CAnimBlendAssociation *pAnim, void *pData);
@@ -60,8 +60,8 @@ class CTaskComplexEvasiveStep : public CTaskComplex
 public:
     CTaskComplexEvasiveStep(CEntity *, const CVector &);
     virtual ~CTaskComplexEvasiveStep();
-    virtual CTask *Clone() const { return new CTaskComplexEvasiveStep(m_pTargetEntity, m_vMoveDir); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_EVASIVE_STEP; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -80,8 +80,8 @@ class CTaskSimpleEvasiveDive : public CTaskSimple
     CAnimBlendAssociation *m_pAnim;
 public:
     virtual ~CTaskSimpleEvasiveDive();
-    virtual CTask *Clone() const { return new CTaskSimpleEvasiveDive(m_pTargetVehicle); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAnim, void *pData);
@@ -100,12 +100,8 @@ protected:
 public:
     CTaskComplexEvasiveDiveAndGetUp(CVehicle *, const int, const CVector &, bool);
     virtual ~CTaskComplexEvasiveDiveAndGetUp();
-    virtual CTask *Clone() const
-    {
-        return new CTaskComplexEvasiveDiveAndGetUp(m_pTargetVehicle, m_iUnconsciousTime, m_vDiveDir,
-                                                   m_bAchieveHeadingFirst);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_EVASIVE_DIVE_AND_GET_UP; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
@@ -135,12 +131,12 @@ private:
 public:
     CTaskComplexHitPedWithCar(CVehicle *, const float);
     virtual ~CTaskComplexHitPedWithCar();
-    virtual CTask *Clone() const { return new CTaskComplexHitPedWithCar(m_pVehicle, m_fImpulseMagnitude); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_HIT_PED_WITH_CAR; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    CVehicle *GetVehicle() const;
+    CVehicle *GetVehicle() const { return m_pVehicle; }
     static CVector ComputeEvasiveStepMoveDir(const CPed &ped, CVehicle *pVehicle);
 private:
     CTask *CreateSubTask(const int iSubTaskType);
@@ -160,9 +156,9 @@ private:
     float m_fImpulseMagnitude;
 public:
     virtual ~CTaskSimpleKillPedWithCar();
-    virtual CTask *Clone() const { return new CTaskSimpleKillPedWithCar(m_pVehicle, m_fImpulseMagnitude); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_KILL_PED_WITH_CAR; }
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
 private:
     CTaskSimpleKillPedWithCar(CVehicle *, const float);
@@ -183,9 +179,9 @@ private:
     bool m_bWillKillPed;
 public:
     virtual ~CTaskSimpleHurtPedWithCar();
-    virtual CTask *Clone() const { return new CTaskSimpleHurtPedWithCar(m_pVehicle, m_fImpulseMagnitude); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_HURT_PED_WITH_CAR; }
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool WillKillPed() const { return m_bWillKillPed; }
 private:
@@ -216,19 +212,15 @@ private:
 public:
     CTaskComplexWalkRoundCar(const int, const CVector &, const CVehicle *, const bool, const int);
     virtual ~CTaskComplexWalkRoundCar();
-    virtual CTask *Clone() const
-    {
-        return new CTaskComplexWalkRoundCar(m_iMoveState, m_vTargetPos, m_pVehicle, m_bGoingForDoor,
-                                            m_iForceThisDirectionRoundCar);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WALK_ROUND_CAR; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    const CVehicle *GetVehicle() const;
+    const CVehicle *GetVehicle() const { return m_pVehicle; }
     void SetNewVehicle(CVehicle *vehicle, const int iForceThisDirectionRoundCar);
     const bool GoingForDoor() const;
-    const int GetDirectionGoingRoundCar();
+    const int GetDirectionGoingRoundCar() { return m_iDirectionGoingRoundCar; }
 private:
     float ComputeRoute(const CPed *pPed);
     float ComputeRouteRoundSmallCar(const CPed *pPed);
@@ -265,12 +257,8 @@ public:
     CTaskComplexWalkRoundBuildingAttempt(const int, CEntity *, const CVector &, const CVector &, const CVector &,
                                          const bool);
     virtual ~CTaskComplexWalkRoundBuildingAttempt();
-    virtual CTask *Clone() const
-    {
-        return new CTaskComplexWalkRoundBuildingAttempt(m_iMoveState, m_vTarget, m_vPos, m_vNormal,
-                                                        m_bIsHeadOnCollision);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WALK_ROUND_BUILDING_ATTEMPT; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
@@ -302,11 +290,8 @@ private:
 public:
     CTaskComplexWalkRoundObject(const int, const CVector &, CEntity *);
     virtual ~CTaskComplexWalkRoundObject();
-    virtual CTask *Clone() const
-    {
-        return new CTaskComplexWalkRoundObject(m_iMoveState, m_vTargetPos, m_pObject);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WALK_ROUND_OBJECT; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -322,8 +307,8 @@ class CTaskComplexMoveBackAndJump : public CTaskComplex
 public:
     CTaskComplexMoveBackAndJump();
     virtual ~CTaskComplexMoveBackAndJump();
-    virtual CTask *Clone() const { return new CTaskComplexMoveBackAndJump(); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_MOVE_BACK_AND_JUMP; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -338,8 +323,8 @@ class CTaskComplexEvasiveCower : public CTaskComplex
 public:
     CTaskComplexEvasiveCower(CEntity *, const CVector &);
     virtual ~CTaskComplexEvasiveCower();
-    virtual CTask *Clone() const { return new CTaskComplexEvasiveCower(m_pTargetEntity, m_vMoveDir); }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_EVASIVE_COWER; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -351,19 +336,10 @@ private:
 class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp
 {
 public:
-    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime)
-        : CTaskComplexEvasiveDiveAndGetUp(NULL, iUnconsciousTime, CVector(0.0f, 0.0f, 0.0f), true)
-    {
-    }
-    virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp() {}
-    virtual CTask *Clone() const
-    {
-        return new CTaskComplexDiveFromAttachedEntityAndGetUp(m_iUnconsciousTime);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_DIVE_FROM_ATTACHED_ENTITY_AND_GET_UP;
-    }
+    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime);
+    virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -382,11 +358,8 @@ private:
 public:
     CTaskComplexWalkRoundFire(const int, const CVector &, const float, const CVector &);
     virtual ~CTaskComplexWalkRoundFire();
-    virtual CTask *Clone() const
-    {
-        return new CTaskComplexWalkRoundFire(m_iMoveState, m_vFirePos, m_fFireRadius, m_vTarget);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WALK_ROUND_FIRE; }
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -394,17 +367,3 @@ private:
     void ComputeDetourTarget(const CPed &ped, CVector &vDetourTarget);
 };
 
-inline CVehicle *CTaskComplexHitPedWithCar::GetVehicle() const
-{
-    return m_pVehicle;
-}
-
-inline const CVehicle *CTaskComplexWalkRoundCar::GetVehicle() const
-{
-    return m_pVehicle;
-}
-
-inline const int CTaskComplexWalkRoundCar::GetDirectionGoingRoundCar()
-{
-    return m_iDirectionGoingRoundCar;
-}

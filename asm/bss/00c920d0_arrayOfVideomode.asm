@@ -290,7 +290,7 @@ public unk_c97bd8
 public unk_c97bdc
 public unk_c97be0
 public __RwD3D9CurrentModeIndex
-public winHandle
+public _WindowHandle
 public __RwDirect3DObject
 public __RwD3DAdapterIndex
 public __RwD3DDevice
@@ -991,7 +991,7 @@ unk_c97be0:
 db 56 dup (?)
 __RwD3D9CurrentModeIndex:
 db 4 dup (?)
-winHandle:
+_WindowHandle:
 db 4 dup (?)
 __RwDirect3DObject:
 db 4 dup (?)

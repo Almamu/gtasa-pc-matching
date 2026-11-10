@@ -17,6 +17,7 @@ public:
 
     static bool8 IsCheatActive(uint32 ch) { return m_aCheatsActive[ch]; }
     static bool IsPopulationCheatActive();
+    static bool8 IsRecruitCheatActive();
 
     // Android's enum has cheats this build doesn't, so these are this build's values.
     enum eCheat
@@ -25,7 +26,13 @@ public:
         MAYHEM_CHEAT = 14,
         EVERYBODYATTACKSPLAYER_CHEAT = 15,
         WEAPONSFORALL_CHEAT = 16,
+        ONLYRENDERWHEELS_CHEAT = 27,
         TRAFFICLIGHTS_CHEAT = 30,
+#ifdef NONMATCHING
+        // only GenerateOneRandomCar's draft uses it: with it (or gamelogic.h's gbLARiots_NoPoliceCars) declared,
+        // CStats::ConstructStatLine (55a780) moves by 3 bytes in the matching build
+        MADDRIVERS_CHEAT = 31,
+#endif
         PINKCARS_CHEAT = 32,
         BLACKCARS_CHEAT = 33,
         ELVISLIVES_CHEAT = 39,
@@ -38,18 +45,36 @@ public:
         ALLCARSARESHIT_CHEAT = 46,
         ALLCARSAREGREAT_CHEAT = 47,
         FLYINGCARS_CHEAT = 48,
+        STRONGGRIP_CHEAT = 28,
+        BACKTOTHEFUTURE_CHEAT = 34,
+        VEHICLEOFDEATH_CHEAT = 52,
+        NITRO_CHEAT = 53,
+        // Cars float away when hit (used by CPhysical's collision response).
+        SUPERPOWERCAR_CHEAT = 54,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
         SCUBA_CHEAT = 62,
         NOTWANTED_CHEAT = 65,
+        NOFOOD_CHEAT = 68,
         RIOT_CHEAT = 69,
         FUNHOUSE_CHEAT = 70,
         ADRENALINE_CHEAT = 71,
+        AMMO_CHEAT = 72,
         DRIVEBY_CHEAT = 73,
+        WASTELAND_CHEAT = 74,
         COUNTRYSIDEINVASION_CHEAT = 75,
+        TAXINITRO_CHEAT = 91,
         NUM_CHEATS = 92,
+        RECRUITME_CHEAT = 76,
+        RECRUITME_AK47_CHEAT = 77,
+        RECRUITME_ROCKET_CHEAT = 78,
+        RESPECT_CHEAT = 79,
+        SEXAPPEAL_CHEAT = 80,
+        PIMP_CHEAT = 90,
+        HIGHJUMP_CHEAT = 60,  // CTaskSimpleJump::Launch
     };
     static void ActivateCheat(uint32 ch);
+    static void ClearCheat(uint32 ch) { m_aCheatsActive[ch] = false; }
     static void DoCheats();
     static void ResetCheats();
     static void AddToCheatString(char NewChar);
@@ -138,3 +163,18 @@ public:
             CountrysideInvasionCheat();
     }
 };
+
+// the out-of-line copy is streaming.cpp's (407410); Population.cpp's ChooseCivilianOccupationForVehicle inlines it
+inline bool CCheat::IsPopulationCheatActive()
+{
+    return m_aCheatsActive[ELVISLIVES_CHEAT] || m_aCheatsActive[VILLAGEPEOPLE_CHEAT] ||
+           m_aCheatsActive[BEACHPARTY_CHEAT] || m_aCheatsActive[GANGS_CHEAT] || m_aCheatsActive[NINJA_CHEAT] ||
+           m_aCheatsActive[LOVECONQUERSALL_CHEAT] || m_aCheatsActive[FUNHOUSE_CHEAT] ||
+           m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT];
+}
+
+inline bool8 CCheat::IsRecruitCheatActive()
+{
+    return m_aCheatsActive[RECRUITME_CHEAT] || m_aCheatsActive[RECRUITME_AK47_CHEAT] ||
+           m_aCheatsActive[RECRUITME_ROCKET_CHEAT];
+}

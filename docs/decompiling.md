@@ -69,10 +69,32 @@ python3 tools/playtest.py build/gta_sa_nonmatching.exe
 
 Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are from
 bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by hand, as `name,label`.
+A draft's strings and floats don't stop it, though: with no row they read address 0 at run time. Give each `??_C@` and `__real@` of a draft
+its row, with the label its asm uses, when you write the draft.
 
 Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false pointer
 moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
 to take for pointers in `build/false-pointers.txt`.
+
+## Equivalent functions
+
+The crack moved 500 functions and patched single instructions in 707 more, and our base has them put back reassembled,
+with some instructions in forms cl never emits ([the table](#the-build-the-tools-and-the-toolchain-tools) has them: the base
+and index of an address turned round, `38 D8` for `3A C3`, a long `push` of a small value, a short `je` where cl's is near,
+other padding, junk after a `ret`). No source gives those bytes. `config/rewritten.csv` says which functions they are,
+and which bytes of a patched one (`tools/find-rewritten.py` makes it from the cracked exe, `deps/game/gta_sa.exe`).
+
+Such a function can be recorded as equivalent instead of as a draft, once it's out of its `#ifdef`:
+
+```sh
+python3 tools/try-func.py src/<unit> <address> --symbol '<decorated>' --equivalent
+```
+
+It's compared instruction by instruction. Where the crack rewrote the bytes, an instruction has to do what cl's does, with
+the same registers, values and references, and a branch has to go to the same instruction; padding doesn't count. Everything
+else has to be cl's byte for byte, and references are followed as `--accept` follows them. It refuses a function the crack
+didn't touch, and one that matches (`--accept` that). The asm stays what's linked, so the game is still the same bytes,
+and `try-func.py --all` compares the function again each time. `report.py` counts it as matched but not complete.
 
 ## Closing a near miss
 
@@ -196,6 +218,32 @@ like those in code, so each entry of a vtable has to go to the right function, b
 
 A global that doesn't exist in the original has nowhere to go yet, as there's no asm for it to stand in for, and a draft
 can't use one.
+
+## Static initialisers
+
+A global with a constructor, or one set from something `cl` doesn't fold (`const float b = a / 16.0f;`), gets a dynamic
+initialiser: a function of its own in `.text$yc`, which the CRT calls through `.CRT$XCU`, and for a destructor a second one
+in `.text$yd` that the first hands to `atexit`. They're all at the end of `.text` ("Static initializers", from `849580`),
+each file's together. `cl` calls both kinds `_$E<n>`, numbered through the whole file, headers included, so one more in a
+header renumbers the rest. `config/matched/` names them by the global they're for instead:
+
+- `_$E[<decorated global>]` is the initialiser whose last reference to data is that global, as what it builds or stores
+  to comes last. One with no reference to data (a trivial constructor and a real destructor) goes by its `atexit`
+  function's.
+- `_$Ed[<decorated global>]` is the function `_$E[<global>]` hands to `atexit`. One no initialiser hands over, the
+  destructor of a function's `static` object, goes by its own last reference to data.
+
+```sh
+python3 tools/try-func.py src/Game/Core/TimeCycle.cpp     # lists them by key
+python3 tools/try-func.py src/Game/Core/TimeCycle.cpp 84e7b0 --symbol '_$E[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A]' --accept
+```
+
+`--symbol` takes the `_$E<n>` from `llvm-objdump -t` too, and `--accept` writes the key either way, as it does for the
+`__local_` alias of an `atexit` function that compiled code refers to. A key that names no function in the file, or more
+than one, stops `build.py` and `try-func.py` with the key, the unit and what it found. More than one takes two
+initialisers that end on the same address (`int *p = (f(), &g);` twice); give that one its `_$E<n>`, which is as fragile
+as it always was. The asm's `.CRT$XCU` table is what's linked, so they run in the original's order, and the build's own is
+thrown away.
 
 ## What can't be checked yet
 
@@ -809,7 +857,7 @@ time to time. Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
 | `try-func.py --all` ends in `1 failed`, with `__real@3d23d70a goes to 872ce8, and to 858cec from another function`, though both functions match and `build.py` ends in `matches`. The original has `0.04f` twice: `CWeaponInfo`'s (WeaponInfo.cpp) at 872ce8 and the one `CFallingGlassPane::Update` (glass.cpp, from `GetRandomNumberInRange(0.02f, 0.06f)`) and 28 other functions in asm use at 858cec. `--all` exempts strings from its one-address check, not `__real@` constants. Once a constant has two labels in `config/aliases/`, `build.py` resolves it per file, so a draft in a third file that uses it (`CSprite2d::DrawBarChart`, `CEscalator::Update`) is an undefined reference in `build.py --nonmatching` until its own file has a row. | Nothing in the source: both are right. Give the draft's file its row by hand (`__real@3d23d70a,unk_858cec` in `sprite2d.csv` and `fluff.csv`, after reading which label the draft's asm uses) and say in the pull request why `--all` fails. |
 | Functions that matched stop matching once a small function in their file goes in `#ifdef NONMATCHING`, as they now call it where the original inlines it. | Leave that function's definition in the file with no `#ifdef`, and still record it with `--draft`. It isn't linked in the matching build, and the other functions go on inlining it. `Interior_c::GetTileStatus` is one, inlined by `GetRandomTile`, `AddPickups` and others. |
 | `try-func.py` says `matches` and `--accept` takes it, but `build.py` differs by one byte per getter, in the displacement of a member. | Check which member the asm reads, as the label can name its neighbour, and only the sum of a global and its offset is checked. In `TimeCycle.cpp` the labels at `560390`, `5603a0` and `5603b0` say Green, Blue and Red `_BeforeBrightness`, and they read `+0x18`, `+0x1c` and `+0x20`, which `CalcColoursForPoint` fills from red, green and blue. So they're the file's order, red first. Accepting by label compared clean and put three bytes wrong in the executable. Changing the symbol in the file in `config/matched/` to the function that reads that member fixes it, and the label in `asm/` can stay as it is. |
-| A function right but for a swapped SIB byte, short or odd loop padding (`lea ecx, [ecx]` in 2 bytes, 3-byte `lea esp, [esp]`, three nops, `shr ebp, 0`), junk after a `ret`, a 5-byte `push 10` or `66 83 F8` for `cmp ax, 1`. This confirms [some-of-the-original-isnt-what-cl-emits](2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md), and explains its pool notes. `deps/game/gta_sa.exe`, the cracked exe, has the same `.text` as our base but for 62 KB. There, 500 functions (62 KB of 4.5 MB) start with a `jmp` into its `.HOODLUM` section, where the code is, and 707 more have single instructions of 5 bytes or more replaced by a `jmp` to a stub. The rest, 22322, are identical. Our base has all of it put back in place, and everything below was already that way in the cracked exe (`CConversations::Clear`'s body at `156dff0`, the stolen `movzx eax, [ecx + eax + 9]` of `CDamageManager::GetDoorStatus` at `401860`), so our base's maker didn't cause it. Whether the protection or the crackers rewrote it can't be told from these files. \| Form \| Moved functions \| All others (1.27M instructions) \| \|---\|---\|---\| \| `8D 09`, `8D 1B`, `8D 24 24` padding \| 69 \| 0 \| \| cl's own `lea` padding (`8D 49 00`, `8D 64 24 00`, `8D 9B`, `8D A4 24`) \| 0 \| 2062 \| \| three nops in a row \| 12 \| 0 \| \| `push imm32` of a small value \| 15, against 428 short \| 0 \| \| `shr reg, 0` \| 1 \| 0 \| \| `66 83 F8` against `66 3D` \| 14 against 4 \| 1 (at `4027fb`) against 1063 \| The swap goes the same way. Of the 1074 base + index instructions (no scale) in matching functions, none is in rewritten bytes, and all 17 rewritten ones in drafts differ from cl's, so every one seen is turned round. `CPool::New` has `[edi + esi]` in the 4 of 28 copies that were moved, and `[esi + edi]` in the other 24. `CColStore::LoadCol` shows it in one file: 410690 isn't moved, has `[eax + edx]` and matches, while 4106d0 is moved and has `[edx + eax]`. Seven of #770's eight functions are moved. Junk after a `ret` is what was left behind: in all 62 moved functions that have some, it's the same bytes as the cracked exe's at that address, as the code put back was shorter than what the stub had overwritten. | Nothing in the source, for what's in those bytes. Compare the two exes at the instruction first: if they differ there, leave it. At least 25 of the 38 drafts in moved or patched functions differ by these forms alone, among them `RestorePedsWeapons`, `FindSection`, `GetNextSection`, `CConversations::Clear`, `CVehicleRecording::ShutDown`, `CPool::Delete`'s three `operator delete`s, `GetDoorStatus` and `cHandlingDataMgr::GetFlyingPointer`. It doesn't cover everything: moved functions can still be wrong in the usual ways, as 13 more drafts differ further, of which 6 stop on a relocated displacement this count can't compare. A swap in bytes the two exes share isn't this, see [a-pointer-defined-after-its-index](2026-11-07-0433-a-pointer-defined-after-its-index-is-the-base.md). Flags aren't worth trying for these either, as the same source gives both forms. |
+| A function right but for a swapped SIB byte, short or odd loop padding (`lea ecx, [ecx]` in 2 bytes, 3-byte `lea esp, [esp]`, three nops, `shr ebp, 0`), junk after a `ret`, a 5-byte `push 10` or `66 83 F8` for `cmp ax, 1`. This confirms [some-of-the-original-isnt-what-cl-emits](2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md), and explains its pool notes. `deps/game/gta_sa.exe`, the cracked exe, has the same `.text` as our base but for 62 KB. There, 500 functions (62 KB of 4.5 MB) start with a `jmp` into its `.HOODLUM` section, where the code is, and 707 more have single instructions of 5 bytes or more replaced by a `jmp` to a stub. The rest, 22322, are identical. Our base has all of it put back in place, and everything below was already that way in the cracked exe (`CConversations::Clear`'s body at `156dff0`, the stolen `movzx eax, [ecx + eax + 9]` of `CDamageManager::GetDoorStatus` at `401860`), so our base's maker didn't cause it. Whether the protection or the crackers rewrote it can't be told from these files. \| Form \| Moved functions \| All others (1.27M instructions) \| \|---\|---\|---\| \| `8D 09`, `8D 1B`, `8D 24 24` padding \| 69 \| 0 \| \| cl's own `lea` padding (`8D 49 00`, `8D 64 24 00`, `8D 9B`, `8D A4 24`) \| 0 \| 2062 \| \| three nops in a row \| 12 \| 0 \| \| `push imm32` of a small value \| 15, against 428 short \| 0 \| \| `shr reg, 0` \| 1 \| 0 \| \| `66 83 F8` against `66 3D` \| 14 against 4 \| 1 (at `4027fb`) against 1063 \| The swap goes the same way. Of the 1074 base + index instructions (no scale) in matching functions, none is in rewritten bytes, and all 17 rewritten ones in drafts differ from cl's, so every one seen is turned round. `CPool::New` has `[edi + esi]` in the 4 of 28 copies that were moved, and `[esi + edi]` in the other 24. `CColStore::LoadCol` shows it in one file: 410690 isn't moved, has `[eax + edx]` and matches, while 4106d0 is moved and has `[edx + eax]`. Seven of #770's eight functions are moved. Junk after a `ret` is what was left behind: in all 62 moved functions that have some, it's the same bytes as the cracked exe's at that address, as the code put back was shorter than what the stub had overwritten. | Nothing in the source, for what's in those bytes. Compare the two exes at the instruction first: if they differ there, record it as [equivalent](#equivalent-functions) instead of a draft. At least 25 of the 38 drafts in moved or patched functions differ by these forms alone, among them `RestorePedsWeapons`, `FindSection`, `GetNextSection`, `CConversations::Clear`, `CVehicleRecording::ShutDown`, `CPool::Delete`'s three `operator delete`s, `GetDoorStatus` and `cHandlingDataMgr::GetFlyingPointer`. It doesn't cover everything: moved functions can still be wrong in the usual ways, as 13 more drafts differ further, of which 6 stop on a relocated displacement this count can't compare. A swap in bytes the two exes share isn't this, see [a-pointer-defined-after-its-index](2026-11-07-0433-a-pointer-defined-after-its-index-is-the-base.md). Flags aren't worth trying for these either, as the same source gives both forms. |
 | `+12: ?FindGarageForObject@CGarages@@SAHPAVCObject@@@Z went to CGarages__FindGarageForThisDoor` for `CObject::ProcessGarageDoorBehaviour` (`44a4d0`), with the bytes right. The label on `44a240` was a guess that isn't Android's name for the function, so a caller's name doesn't agree with it until the callee has left the asm. Accepting the callee isn't enough. | Accept the callee, run `python3 tools/build.py`, and compare the caller again: `try-func.py` reads the labels from the build's map, which has them after that. It matched without a change. |
 | `build.py --nonmatching` fails with ``undefined reference to `_local_src_Game_Weapons_ProjectileInfo_?A@?GE@??Update@CProjectileInfo@@SAXXZ@4MA'`` for a `static float A` inside a block of the draft `CProjectileInfo::Update`: `--draft` doesn't write a row for it. | Add the row to the unit's `config/aliases/` file with one more leading underscore than `ld` prints: `__local_src_Game_Weapons_ProjectileInfo_?A@?GE@??Update@CProjectileInfo@@SAXXZ@4MA,unk_8d6108`. The non-matching build then linked. |
 | With `void Set(float, float, float)` added to `CVector` in `Vector.h`, `python3 tools/build.py` no longer matched, at `CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue` (`4e6c30`), 70 bytes, though `Heli.cpp`'s own functions all compared clean. That function's registers depend on what's declared before it (#693). The same comparison after taking the member out matched, so a shared header's new inline can break what a compare of your own file won't show. | Run the whole build after adding to `Vector.h`. Here an inline in the one source file that needs it stood in for the member, as `InitHelis` and `AddHeliSearchLight` don't match without an inline at all (#791). |

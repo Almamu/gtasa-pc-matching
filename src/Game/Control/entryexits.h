@@ -12,6 +12,23 @@ class CPtrList;
 class CQuadTreeNode;
 class CVector2D;
 
+// CEntryExit::flags (Android's names)
+#define EEFLAG_RUBBISH_VISIBLE 0x0001
+#define EEFLAG_SKIP_WALK_IN 0x0002
+#define EEFLAG_LINK_TO_PAIR 0x0004
+#define EEFLAG_SHOP 0x0008
+#define EEFLAG_LEAVE_SHOP 0x0010
+#define EEFLAG_CARS_ALLOWED 0x0020
+#define EEFLAG_BIKES_ALLOWED 0x0040
+#define EEFLAG_WARP_GANG 0x0100
+#define EEFLAG_NO_TELEPORT 0x0200
+#define EEFLAG_RANDOMLY_CLOSED 0x0400
+#define EEFLAG_VEHICLES_ONLY 0x0800
+#define EEFLAG_BURGLARY_HOUSE 0x1000
+#define EEFLAG_IN_USE 0x2000
+#define EEFLAG_ENABLED 0x4000
+#define EEFLAG_DELETE_AFTER_USE 0x8000
+
 class CEntryExit
 {
 public:
@@ -53,6 +70,16 @@ public:
 };
 
 typedef class CPool<CEntryExit, CEntryExit> CEntryExitPool;
+
+// CEntryExitManager::ms_exitEnterState
+enum
+{
+    EE_DOING_NOTHING,
+    EE_ENTERING,  // walking to the door under a fixed camera
+    EE_CAMERA_FADE,  // fading out
+    EE_JUST_ENTERED,  // arrived
+    EE_JUST_ENTERED2,
+};
 
 // The DWARF makes the statics and the last few functions private; they're public here for the units that reach them
 class CEntryExitManager

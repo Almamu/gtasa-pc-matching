@@ -125,8 +125,35 @@ public:
     static void StreamRadarSections(int32 x, int32 y);
     static void StreamRadarSections(const CVector &posn);
     static void RemoveRadarSections();
+    static void Draw3dMarkers();
     static void InitFrontEndMap();
     static void CalculateCachedSinCos();
+    static void ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A);
+    static void DrawRotatingRadarSprite(CSprite2d *pSprite, float fXPos, float fYPos, float angle, UInt32 Width,
+                                        UInt32 Height, CRGBA colour);
+    static void DrawYouAreHereSprite(float fXPos, float fYPos);
+    static void AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex);
+    static void DrawRadarMask();
+    static void SetMapCentreToPlayerCoords();
+    static void DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip);
+    static void DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip);
+    static void ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A,
+                                         uint8 h);
+    static void DrawMap();
+    // PC's takes no argument: CHud::DrawRadar jumps to it with nothing pushed, and it reads none (Android's takes the
+    // circle size)
+    static void DrawBlips();
+    static void DrawRadarSection(int32 x, int32 y);
+    static void DrawRadarMap();
+    static void DrawRadarGangOverlay(bool bFullMap);
+    static void ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale);
+    // PC's takes no opacity: PrintMap, its only caller, passes x, y and the rectangle
+    static void DrawRadarSectionMap(int32 x, int32 y, CRect Pos);
+    static void DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_num);
+    static void DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap);
+    static void SetupAirstripBlips();
+    static void DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Alpha);
+    static int32 ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts);
     static bool Save();
     static bool Load();
 };

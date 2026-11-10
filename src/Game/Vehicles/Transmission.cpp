@@ -1,4 +1,5 @@
 #include "Transmission.h"
+#include "handlingMgr.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 
@@ -18,17 +19,10 @@ float MAX_SPEED_LIMIT_RANGE = 0.05f;
 extern "C" const float unk_871d4c;
 extern "C" const float unk_871d50;
 
-// Set by a static initializer to 0.277778f / 50.0f
-extern "C" float unk_c1cb54;
-
 cTransmission::cTransmission()
 {
 }
 
-#ifdef NONMATCHING
-// Android's fIntermediate local gives the right code but for popping it in the else arm, where the original pops it after
-// the if: it's what written out twice gets, as a common subexpression. This form then only differs in edi and esi being
-// swapped for pGearRatio1 and pGearRatio0 (32 bytes)
 void cTransmission::InitGearRatios()
 {
     static tGearRatio *pGearRatio1 = NULL;
@@ -48,11 +42,12 @@ void cTransmission::InitGearRatios()
 
         pGearRatio1->fMaxVelocity = i * fMaxVelocityForGears * fGearFraction + fVelocityLostToFirstGear;
 
+        float fIntermediate = pGearRatio1->fMaxVelocity - pGearRatio0->fMaxVelocity;
 
         if (i < m_nNumberOfGears)
         {
-            m_GearRatio[i + 1].fChangeDownVelocity = pGearRatio0->fMaxVelocity + (pGearRatio1->fMaxVelocity - pGearRatio0->fMaxVelocity) * unk_871d4c;
-            pGearRatio1->fChangeUpVelocity = pGearRatio0->fMaxVelocity + (pGearRatio1->fMaxVelocity - pGearRatio0->fMaxVelocity) * unk_871d50;
+            m_GearRatio[i + 1].fChangeDownVelocity = pGearRatio0->fMaxVelocity + fIntermediate * unk_871d4c;
+            pGearRatio1->fChangeUpVelocity = pGearRatio0->fMaxVelocity + fIntermediate * unk_871d50;
         }
         else
         {
@@ -66,7 +61,6 @@ void cTransmission::InitGearRatios()
 
     m_GearRatio[1].fChangeDownVelocity = -0.01f;
 }
-#endif
 
 void cTransmission::CalculateGearForSimpleCar(float CurrentVel, uint8 &nCurrentGear)
 {
@@ -82,7 +76,7 @@ void cTransmission::DisplayGearRatios()
 {
     for (int i = 0; i < 6; i++)
     {
-        float fScale = 1.0f / unk_c1cb54;
+        float fScale = 1.0f / GAME_VELOCITY_CONST;
         printf("%d, max v = %3.2f, up at = %3.2f, down at = %3.2f\n", i, fScale * m_GearRatio[i].fMaxVelocity,
                fScale * m_GearRatio[i].fChangeUpVelocity, fScale * m_GearRatio[i].fChangeDownVelocity);
     }

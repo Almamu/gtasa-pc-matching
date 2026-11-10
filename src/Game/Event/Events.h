@@ -144,6 +144,7 @@ public:
     void ComputeResponseTaskType(CPed *pPed, const bool bUseInGroupDecisionMaker);
     void ComputeResponseTaskType(CPedGroup *pPedGroup);
     int GetResponseTaskType() const { return m_iTaskType; }
+    int GetFacialResponseTaskType() const { return m_iFacialTaskType; }
     bool ComputeResponseTaskOfType(CPed *pPed, const int iTaskTypeToSeek) const;
     bool WillRespond() const;
     bool InformGroup(CPed *pPed) const;
@@ -380,6 +381,17 @@ public:
     // the body is from its inlined copy (CGroupEventHandler::ComputeResponseDraggedOutCar)
     CPed *GetDraggingPed() const { return m_pDraggingPed; }
     bool GetWasDriver() const { return m_bWasDriver; }
+};
+
+// Partial: of Android's eEventPriorityList, only what's been needed
+enum eEventPriorityList
+{
+    E_PRIORITY_SCRIPT_COMMAND = 53,
+    E_PRIORITY_IN_AIR = 61,
+    E_PRIORITY_KNOCK_OFF_BIKE = 70,
+    E_PRIORITY_SCRIPT_COMMAND_SP,
+    E_PRIORITY_STUCK_IN_AIR = 63,
+    E_PRIORITY_MAX = 75,
 };
 
 class CPedDamageResponse
@@ -951,6 +963,8 @@ public:
     virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
     int GetTimeSpotted() const { return m_iTimeSpotted; }
     const CVector &GetTargetPosAtSpotTime() const { return m_vTargetPosAtSpotTime; }
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventAcquaintancePedHateBadlyLit() {}  // vtable 0
 };
 
 class CEventSeenCop : public CEventAcquaintancePed
@@ -964,6 +978,8 @@ public:
     virtual int GetEventType() const { return 72; }  // vtable 1
     virtual int GetEventPriority() const { return 21; }  // vtable 2
     virtual CEvent *CloneEditable() const { return new CEventSeenCop(m_pAcquaintancePed); }  // vtable 16
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventSeenCop() {}  // vtable 0
 };
 
 class CEventVehicleThreat : public CEventEditableResponse
@@ -1100,6 +1116,7 @@ class CEventHealthLow : public CEventEditableResponse
 {
 public:
     CEventHealthLow() {}
+    virtual ~CEventHealthLow() {}  // vtable 0
     virtual int GetEventType() const { return 53; }  // vtable 1
     virtual int GetEventPriority() const { return 68; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1111,6 +1128,7 @@ class CEventHealthReallyLow : public CEventEditableResponse
 {
 public:
     CEventHealthReallyLow() {}
+    virtual ~CEventHealthReallyLow() {}  // vtable 0
     virtual int GetEventType() const { return 52; }  // vtable 1
     virtual int GetEventPriority() const { return 69; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1122,6 +1140,7 @@ class CEventLowAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventLowAngerAtPlayer() {}
+    virtual ~CEventLowAngerAtPlayer() {}  // vtable 0
     virtual int GetEventType() const { return 50; }  // vtable 1
     virtual int GetEventPriority() const { return 33; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1133,6 +1152,7 @@ class CEventHighAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventHighAngerAtPlayer() {}
+    virtual ~CEventHighAngerAtPlayer() {}  // vtable 0
     virtual int GetEventType() const { return 51; }  // vtable 1
     virtual int GetEventPriority() const { return 34; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1203,6 +1223,8 @@ public:
     virtual CEvent *Clone() const { return new CEventOnFire(); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor
+    virtual ~CEventOnFire() {}  // vtable 0
 };
 
 class CEventVehicleOnFire : public CEventEditableResponse
@@ -1727,6 +1749,7 @@ public:
         : CEventAreaCodes(pTargetPed)
     {
     }
+    virtual ~CEventLeaderEntryExit() {}  // vtable 0
     virtual int GetEventType() const { return 77; }  // vtable 1
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual CEvent *Clone() const { return new CEventLeaderEntryExit(m_pTargetPed); }  // vtable 4
@@ -1759,6 +1782,7 @@ public:
         : CEventPlayerCommandToGroup(0, pPed)
     {
     }
+    virtual ~CEventPlayerCommandToGroupAttack() {}  // vtable 0
     virtual int GetEventType() const { return 71; }  // vtable 1
     virtual int GetEventPriority() const { return 44; }  // vtable 2
     virtual CEvent *CloneEditable() const { return new CEventPlayerCommandToGroupAttack(m_pPed); }  // vtable 16

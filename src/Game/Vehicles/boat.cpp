@@ -46,9 +46,6 @@ RwObject *GetBoatAtomicObjectCB(RwObject *pObject, void *data)
 CBoat::CBoat(int nModelIndex, UInt8 CreatedBy)
     : CVehicle(CreatedBy)
 {
-    // FAKEMATCH (#902): a `rep stosd` of 6 words, and Android's CDoor has a constructor, but one here breaks CTrain's (#851)
-    memset(&BoatDoor, 0, sizeof(CDoor));
-
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
     int32 nHandlingIndex = pModelInfo->GetHandlingId();
 
@@ -753,7 +750,8 @@ void CBoat::FillBoatList()
                 else
                 {
                     int32 nClosest = -1;
-                    float fClosest = 999999.9f;
+                    float fClosest;
+                    *(int32 *)&fClosest = 0x497423FE; // 999999.9f, an immediate in the original: it has no such constant
 
                     for (int32 j = 0; j < 4; j++)
                     {

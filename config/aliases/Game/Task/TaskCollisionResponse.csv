@@ -1,6 +1,5 @@
 name,label
 ??0CTaskComplexFallAndGetUp@@QAE@W4AnimationId@@W4AssocGroupId@@H@Z,CTaskComplexFallAndGetUp__ctor
-??0CTaskComplexFollowPointRoute@@QAE@HABVCPointRoute@@HMM_N11@Z,CTaskComplexMoveFollowPointRoute__ctor
 ??0CTaskComplexJump@@QAE@H@Z,??0CTaskComplexJump@@QAE@I@Z
 ??0CTaskSimpleAchieveHeading@@QAE@MMM@Z,CTaskSimpleMoveAchieveHeading__ctor
 ??0CTaskSimpleGetUp@@QAE@XZ,CTaskSimpleGetUp__ctor
@@ -52,7 +51,7 @@ name,label
 ?Clone@CTaskComplexWalkRoundCar@@UBEPAVCTask@@XZ,_ZNK24CTaskComplexWalkRoundCar5CloneEv
 ?Clone@CTaskComplexWalkRoundFire@@UBEPAVCTask@@XZ,_ZNK25CTaskComplexWalkRoundFire5CloneEv
 ?Clone@CTaskComplexWalkRoundObject@@UBEPAVCTask@@XZ,CTask_86F364__clone
-?Clone@CTaskSimpleCower@@UBEPAVCTask@@XZ,_ZNK16CTaskSimpleCower5CloneEv
+?Clone@CTaskSimpleCower@@UBEPAVCTask@@XZ,?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z
 ?Clone@CTaskSimpleEvasiveDive@@UBEPAVCTask@@XZ,_ZNK22CTaskSimpleEvasiveDive5CloneEv
 ?Clone@CTaskSimpleEvasiveStep@@UBEPAVCTask@@XZ,CTask_86F1F4__clone
 ?Clone@CTaskSimpleHitHead@@UBEPAVCTask@@XZ,_ZNK18CTaskSimpleHitHead5CloneEv

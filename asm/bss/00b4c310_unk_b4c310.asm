@@ -16,8 +16,8 @@ public _ZN17CVehicleModelInfo13ms_currentColE
 public unk_b4e3f1
 public unk_b4e3f2
 public unk_b4e3f3
-public _ZN17CVehicleModelInfo19ms_numWheelUpgradesE
 public _ZN17CVehicleModelInfo16ms_upgradeWheelsE
+public _ZN17CVehicleModelInfo19ms_numWheelUpgradesE
 public unk_b4e474
 public _ZN17CVehicleModelInfo12ms_compsUsedE
 public unk_b4e479
@@ -233,6 +233,7 @@ public unk_b4ea1c
 public unk_b4ea20
 public unk_b4ea24
 public _animationStyleCount
+public _ZN12CAnimManager26ms_numAnimAssocDefinitionsE
 public _ZN12CAnimManager16ms_numAnimationsE
 public _ifpFilesAllocated
 public _ZN12CAnimManager19ms_aAnimAssocGroupsE
@@ -265,9 +266,9 @@ unk_b4e3f2:
 db 1 dup (?)
 unk_b4e3f3:
 db 5 dup (?)
-_ZN17CVehicleModelInfo19ms_numWheelUpgradesE:
-db 120 dup (?)
 _ZN17CVehicleModelInfo16ms_upgradeWheelsE:
+db 120 dup (?)
+_ZN17CVehicleModelInfo19ms_numWheelUpgradesE:
 db 4 dup (?)
 unk_b4e474:
 db 4 dup (?)
@@ -698,6 +699,7 @@ db 4 dup (?)
 unk_b4ea24:
 db 4 dup (?)
 _animationStyleCount:
+_ZN12CAnimManager26ms_numAnimAssocDefinitionsE:
 db 4 dup (?)
 _ZN12CAnimManager16ms_numAnimationsE:
 db 4 dup (?)

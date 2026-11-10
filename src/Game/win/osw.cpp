@@ -28,6 +28,8 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383)
+#include "../Core/Camera.h"
 
 extern "C" RwBool RwD3D9DeviceSupportsDXTTexture();
 extern "C" void *RwD3D9GetCurrentD3DDevice();
@@ -1124,8 +1126,6 @@ void diRelease()
 
 static RwInt32 unk_c92468;
 
-// Not in NONMATCHING as initPads, which matches, takes its address. The original's first return shares the second's code,
-// and here it shares the third's, which is all that differs
 BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 {
     LPDIRECTINPUTDEVICE8A *pad = NULL;
@@ -1139,26 +1139,26 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
         pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
     }
 
-    if (PSDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
+    if (!PSDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
     {
-        return DIENUM_CONTINUE;
+        if ((*pad)->SetDataFormat(&c_dfDIJoystick2))
+        {
+            (*pad)->Release();
+            return DIENUM_CONTINUE;
+        }
+
+        unk_c92468++;
+
+        if ((*pad)->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DISCL_FOREGROUND | DISCL_NONEXCLUSIVE))
+        {
+            (*pad)->Release();
+            return DIENUM_CONTINUE;
+        }
+
+        return unk_c92468 != 2;
     }
 
-    if ((*pad)->SetDataFormat(&c_dfDIJoystick2))
-    {
-        (*pad)->Release();
-        return DIENUM_CONTINUE;
-    }
-
-    unk_c92468++;
-
-    if ((*pad)->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DISCL_FOREGROUND | DISCL_NONEXCLUSIVE))
-    {
-        (*pad)->Release();
-        return DIENUM_CONTINUE;
-    }
-
-    return unk_c92468 != 2;
+    return DIENUM_CONTINUE;
 }
 
 
@@ -1905,6 +1905,9 @@ CJoySticks::CJoySticks()
         ClearJoyInfo(i);
     }
 }
+
+// after the constructor, which its static initialiser (855fd0) inlines
+CJoySticks AllValidWinJoys;
 
 extern psGlobalType PsGlobal;
 extern "C" DWORD DXVersion;

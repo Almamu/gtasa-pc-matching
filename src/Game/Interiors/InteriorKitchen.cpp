@@ -2,6 +2,9 @@
 #include "FurnitureManager.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f500-84f5a0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 void Interior_c::FurnishKitchen()
 {

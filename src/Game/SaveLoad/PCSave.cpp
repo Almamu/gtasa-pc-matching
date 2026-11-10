@@ -6,6 +6,9 @@
 #include "../Text/text.h"
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (851c30-851cd0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 // not in Android: PC calls it where Android calls CFileMgr::SetDirMyDocuments (asm label InitUserDirectories)
 char *InitUserDirectories();
@@ -110,7 +113,7 @@ void C_PcSave::PopulateSlotInfo()
             }
             else
             {
-                SYSTEMTIME SaveTime = slotData.unk11E;
+                SYSTEMTIME SaveTime = slotData.m_SaveTime;
                 switch (SaveTime.wMonth)
                 {
                 case 1:

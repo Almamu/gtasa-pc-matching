@@ -55,11 +55,14 @@ private:
                             CVector *pVecNormal);
 
 public:
-    // this binary's mod_Buoyancy has a dynamic initialiser, which calls these two: they're the implicit ones, spelled
-    // out so that they're compiled here without defining mod_Buoyancy
+    // mod_Buoyancy's dynamic initialiser and atexit function call these two: they're the implicit ones, spelled out
     cBuoyancy();
     ~cBuoyancy();
     bool ProcessBuoyancy(CPhysical *pPhysical, float fBouyConst, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce);
     bool ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce,
                              bool bCollidingWithMap);
+    float GetWaterLevel() { return fWaterLevel; }
 };
+
+// defined in Floater.cpp
+extern cBuoyancy mod_Buoyancy;

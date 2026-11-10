@@ -25,6 +25,16 @@ public:
     static float m_fHeatHazeFXFadeSpeed;
     static float m_fHeatHazeFXInsideBuildingFadeSpeed;
     static bool IsVisionFXActive();
+    // stream.ini's pe_* settings (CStreaming::ReadIniFile)
+    static float SCREEN_EXTRA_MULT_CHANGE_RATE;
+    static float SCREEN_EXTRA_MULT_BASE_CAP;
+    static float SCREEN_EXTRA_MULT_BASE_MULT;
+    static int32 m_colourLeftUOffset;
+    static int32 m_colourRightUOffset;
+    static int32 m_colourTopVOffset;
+    static int32 m_colourBottomVOffset;
+    static bool m_bRadiosity;
+    static bool m_waterEnable;
     struct imf
     {
         RwReal screenZ;  // 0x0
@@ -103,6 +113,7 @@ public:
     static Int32 m_DarknessFilterAlpha;
     static Int32 m_DarknessFilterAlphaDefault;
     static bool m_bCCTV;
+    static float m_fNightVisionSwitchOnFXTime;
     static float m_fNightVisionSwitchOnFXCount;
     static float m_VisionFXDayNightBalance;
     static RwRaster *pRasterFrontBuffer;
@@ -130,4 +141,5 @@ public:
     static Int32 m_RadiosityFilterUCorrection;
     static Int32 m_RadiosityFilterVCorrection;
     static bool m_bRadiosityDebug;
+    static bool m_bSavePhotoFromScript;
 };

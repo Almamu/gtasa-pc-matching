@@ -8,6 +8,9 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/weather.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8557a0-855840, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 RwBool Lighting;
 RpLight *pAmbient;

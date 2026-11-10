@@ -4,3 +4,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5dd6b0,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,?Initialise@CGrassRenderer@@SA_NXZ,matching,16,90,,,,
 5dd6c0,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,?Initialise@CPlantSurfPropMgr@@SAEXZ,matching,192,90,,,,
 5dd780,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,?ReloadConfig@CPlantMgr@@SAEXZ,matching,400,90,,,,
+8509a0,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

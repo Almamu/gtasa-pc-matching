@@ -14,7 +14,7 @@ extern unk_859014:byte
 extern unk_8cbec4:byte
 extern unk_8cbec8:byte
 extern unk_8cbecc:byte
-public CVehicleAudioEntity__ProcessHorn
+public _ZN21CAEVehicleAudioEntity15PlayHornOrSirenEhhhR14cVehicleParams
 public loc_4f9a49
 public loc_4f9a7e
 public loc_4f9a8d
@@ -47,7 +47,7 @@ public loc_4f9dfb
 public loc_4f9e6b
 public loc_4f9e84
 .text segment byte public use32 'CODE'
-CVehicleAudioEntity__ProcessHorn:
+_ZN21CAEVehicleAudioEntity15PlayHornOrSirenEhhhR14cVehicleParams:
 sub esp, 0Ch
 mov eax, dword ptr ds:[_ZN14CAEAudioEntity20m_pAudioEventVolumesE]
 movsx edx, byte ptr [eax + 060h]

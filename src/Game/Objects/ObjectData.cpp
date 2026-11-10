@@ -79,7 +79,7 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject &obj)
     }
 }
 
-void CObjectData::Initialise(char *pFilename)
+void CObjectData::Initialise(char *pFilename, bool bReload)
 {
     UInt32 loop;
     bool bFound;

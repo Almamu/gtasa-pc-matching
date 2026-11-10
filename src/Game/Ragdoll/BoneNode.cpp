@@ -153,7 +153,7 @@ void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
         float cx = 1.0f - 2.0f * quat->imag.x * quat->imag.x - 2.0f * quat->imag.z * quat->imag.z;
         float sx = -(2.0f * quat->imag.y * quat->imag.z - 2.0f * quat->real * quat->imag.x);
         euler->x = RADTODEG(atan2f(sx, cx));
-        euler->z = RADTODEG(atan2(0.0, 1.0));
+        euler->z = RADTODEG((float)atan2(0.0, 1.0));
     }
 }
 
@@ -203,6 +203,8 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     quat->imag.z = qz * oneOverMag;
     quat->real = qw * oneOverMag;
 }
+
+BoneNodeManager_c g_boneNodeMan;
 
 BoneNodeManager_c::BoneNodeManager_c()
 {

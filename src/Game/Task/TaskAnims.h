@@ -1,6 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <string.h>
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Maths/Vector.h"
@@ -14,6 +15,45 @@ class CAnimNameDescriptor
 {
     char m_animName[24];
     char m_animGroupName[16];
+public:
+    CAnimNameDescriptor()
+    {
+        m_animName[0] = 0;
+        m_animGroupName[0] = 0;
+    }
+    CAnimNameDescriptor(const char *pAnimName, const char *pGroupName)
+    {
+        strcpy(m_animName, pAnimName);
+        strcpy(m_animGroupName, pGroupName);
+    }
+    CAnimNameDescriptor(const CAnimNameDescriptor &src) { From(src); }
+    ~CAnimNameDescriptor() {}
+    CAnimNameDescriptor &operator=(const CAnimNameDescriptor &src)
+    {
+        From(src);
+        return *this;
+    }
+    bool operator==(const CAnimNameDescriptor &src) const
+    {
+        return strcmp(m_animName, src.m_animName) == 0 && strcmp(m_animGroupName, src.m_animGroupName) == 0;
+    }
+    bool operator!=(const CAnimNameDescriptor &src) const { return !(*this == src); }
+    void Clear()
+    {
+        m_animName[0] = 0;
+        m_animGroupName[0] = 0;
+    }
+    // a strcmp with "" here, where Android tests the first char: CTaskComplexFollowPatrolRoute::CreateNextSubTask's copy
+    // compares one byte with repe cmpsb against the game's empty string
+    bool IsEmpty() const { return strcmp(m_animName, "") == 0; }
+    const char *GetName() const { return m_animName; }
+    const char *GetGroupName() const { return m_animGroupName; }
+private:
+    void From(const CAnimNameDescriptor &src)
+    {
+        strcpy(m_animName, src.m_animName);
+        strcpy(m_animGroupName, src.m_animGroupName);
+    }
 };
 
 class CDefaultAnimCallback
@@ -95,10 +135,15 @@ public:
     }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_NAMED_ANIM; }
     virtual bool ProcessPed(CPed *pPed);
+    bool GetIsDontInterrupt() { return m_bDontInterrupt; }
 protected:
     void StartAnim(CPed *pPed);
     void OffsetPedPosition(CPed *pPed);
     static void FinishRunAnimMovePedCB(CAnimBlendAssociation *pAnim, void *pData);
+    CTaskSimpleRunNamedAnim()
+        : CTaskSimpleAnim(false)
+    {
+    }
 };
 
 class CTaskSimpleRunTimedAnim : public CTaskSimpleAnim
@@ -204,6 +249,55 @@ public:
     bool8 UseFatHands(CPed *pPed);
 };
 
+// Inline in Android, where CTaskComplexHit(ByGun)Response::CreateFirstSubTask inlines them: PC calls them
+class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromFront();
+};
+
+class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromBack();
+};
+
+class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromLeft();
+};
+
+class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromRight();
+};
+
+class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromFront();
+};
+
+class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromRear();
+};
+
+class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromLeft();
+};
+
+class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromRight();
+};
+
 class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:
@@ -211,7 +305,8 @@ public:
         : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)143, 4.0f, CTaskTypes::TASK_SIMPLE_COWER, "Cower", false)
     {
     }
-    virtual CTask *Clone() const;
+    virtual CTask *Clone() const { return new CTaskSimpleCower(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
@@ -222,7 +317,8 @@ public:
                                   CTaskTypes::TASK_SIMPLE_HANDS_UP, "HandsUp", false)
     {
     }
-    virtual CTask *Clone() const;
+    virtual CTask *Clone() const { return new CTaskSimpleHandsUp(m_iDuration); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleChat : public CTaskSimpleRunTimedAnim
@@ -261,23 +357,34 @@ class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
 {
 public:
     CTaskSimpleLookAbout(const int iDuration)
-        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_IDLE_HBHB, 4.0f, -4.0f, iDuration,
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)9, 4.0f, -4.0f, iDuration,
                                   CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
     {
     }
-    virtual CTask *Clone() const;
-    virtual bool IsInterruptable(const CPed *) const;
+    virtual CTask *Clone() const { return new CTaskSimpleLookAbout(m_iDuration); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
-// 0x20 bytes
-class CTaskSimpleScratchHead : public CTaskSimple
+class CTaskSimpleScratchHead : public CTaskSimpleRunAnim
 {
-    uint8 _pad08[0x20 - 8];
 public:
-    CTaskSimpleScratchHead();
-    virtual ~CTaskSimpleScratchHead();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
+    CTaskSimpleScratchHead()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)135, 4.0f, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD, "ScratchHead",
+                             false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleScratchHead(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
+};
+
+// CTaskComplexUseAttractor::CreateFirstSubTask calls the constructor, where Android inlines it
+class CTaskSimpleUseAtm : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleUseAtm()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)151, 4.0f, CTaskTypes::TASK_SIMPLE_USE_ATM, "UseAtm", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleUseAtm(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
