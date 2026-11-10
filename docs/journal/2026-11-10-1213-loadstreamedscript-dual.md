@@ -7,4 +7,4 @@ both, with no `pScript` pointer: cl 13 is equivalent (the swapped base and index
 Steam, so it's recorded dual.
 
 `AddToListOfConnectedLodObjects` (470980) stays a draft. Steam keeps both `loop` and `free_index` on the stack, writing
-them every pass, which usually means something takes their addresses. Nothing tried yet reaches that.
+them every pass. It wasn't tried here.
