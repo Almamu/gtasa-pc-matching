@@ -1,9 +1,11 @@
 name,label
 ??0CEventKnockOffBike@@QAE@PAVCVehicle@@ABVCVector@@1MMW4eWeaponType@@CHPAVCPed@@_N4@Z,sub_4afcf0
 ??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
+??0CPtrListDoubleLink@@QAE@XZ,CDoubleLList__ctor_563180
 ??0CRepeatSector@@QAE@XZ,sub_563190
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
+??1CPtrListDoubleLink@@QAE@XZ,j__CDoubleLList_sub_552470
 ??1CPtrListSingleLink@@QAE@XZ,dummy_43E1A0
 ??1CRepeatSector@@QAE@XZ,sub_5631b0
 ??1CSector@@QAE@XZ,sub_563130

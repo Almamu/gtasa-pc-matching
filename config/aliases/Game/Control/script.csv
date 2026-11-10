@@ -1,10 +1,15 @@
 name,label
+??0CDecisionMaker@@QAE@XZ,_ZN19CDecisionMakerTypesC2Ev
+??0CDecisionMakerTypes@@AAE@XZ,??0CDecisionMakerMgr@@QAE@XZ
 ??0CTaskSimpleFinishBrain@@QAE@XZ,_ZN22CTaskSimpleFinishBrainC2Ev
 ??0intro_script_rectangle@@QAE@XZ,CTextSprite_ctor_463770
 ??0intro_text_line@@QAE@XZ,CTextDrawer__constructor
+??1CDecisionMaker@@QAE@XZ,_ZN19CDecisionMakerTypesD2Ev
 ??1CTaskSimpleFinishBrain@@UAE@XZ,_ZN22CTaskSimpleFinishBrainD2Ev
 ??1intro_script_rectangle@@QAE@XZ,CTextSprite_dtor
 ??1intro_text_line@@QAE@XZ,CTextDrawer__destructor
+??2@YAPAXI@Z,_Znwj
+??3@YAXPAX@Z,_ZdlPv
 ??_7CTaskSimpleFinishBrain@@6B@,_ZTV22CTaskSimpleFinishBrain
 ??_7CTaskSimpleNone@@6B@,_ZTV15CTaskSimpleNone
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
@@ -125,6 +130,7 @@ name,label
 ?ScriptEffectSystemArray@CTheScripts@@2PAUscript_effect_struct@@A,_ZN11CTheScripts23ScriptEffectSystemArrayE
 ?ScriptParams@@3PAHA,ScriptParams
 ?ScriptPickupCycleIndex@CTheScripts@@2IA,_ZN11CTheScripts22ScriptPickupCycleIndexE
+?ScriptReferenceIndex@CDecisionMakerTypes@@2PAGA,unk_c0aff4
 ?ScriptResourceManager@CTheScripts@@2VCScriptResourceManager@@A,_ZN11CTheScripts21ScriptResourceManagerE
 ?ScriptSearchLightArray@CTheScripts@@2PAUscript_searchlight_struct@@A,unk_a94d68
 ?ScriptSequenceTaskArray@CTheScripts@@2PAUscript_unique_thing_struct@@A,_ZN11CTheScripts23ScriptSequenceTaskArrayE
@@ -201,8 +207,11 @@ name,label
 ?m_ItemToFlash@CHud@@2FA,_ZN4CHud13m_ItemToFlashE
 ?m_bDontCreateRandomCops@CPopulation@@2_NA,_ZN11CPopulation23m_bDontCreateRandomCopsE
 ?m_bDontCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bDontCreateRandomGangMembersE
+?m_bIsActive@CDecisionMakerTypes@@2PA_NA,unk_c0b01c
 ?m_bOnlyCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE
+?m_pPedDecisionTypes@CDecisionMakerTypes@@0PAV1@A,_ZN19CDecisionMakerTypes19m_pPedDecisionTypesE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?m_types@CDecisionMakerTypes@@2PAEA,_ZN19CDecisionMakerTypes7m_typesE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
 ?ms_bDisabled@CEntryExitManager@@2_NA,_ZN17CEntryExitManager12ms_bDisabledE

@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f0140,src/Game/Peds/PedFight.cpp,?RemoveBodyPart@CPed@@QAEXHC@Z,matching,80,90,,,,
 5f0190,src/Game/Peds/PedFight.cpp,?SpawnFlyingComponent@CPed@@QAEXHC@Z,matching,16,90,,,,
 5f01a0,src/Game/Peds/PedFight.cpp,?DoesLOSBulletHitPed@CPed@@QAEEAAVCColPoint@@@Z,matching,176,90,,,,
+5f0250,src/Game/Peds/PedFight.cpp,?RemoveWeaponAnims@CPed@@QAEXHM@Z,matching,112,90,,,,
 5f02c0,src/Game/Peds/PedFight.cpp,?IsPedHeadAbovePos@CPed@@QAEEM@Z,matching,160,90,,,,
 851030,src/Game/Peds/PedFight.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 851050,src/Game/Peds/PedFight.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

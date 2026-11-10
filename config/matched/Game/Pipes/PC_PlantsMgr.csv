@@ -1,4 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5db290,src/Game/Pipes/PC_PlantsMgr.cpp,??0CPlantColEntEntry@@QAE@XZ,matching,16,90,,,,
+5db2a0,src/Game/Pipes/PC_PlantsMgr.cpp,??1CPlantColEntEntry@@QAE@XZ,matching,16,90,,,,
+5db2b0,src/Game/Pipes/PC_PlantsMgr.cpp,??0CPlantLocTri@@QAE@XZ,matching,16,90,,,,
+5db2c0,src/Game/Pipes/PC_PlantsMgr.cpp,??1CPlantLocTri@@QAE@XZ,matching,16,90,,,,
 5db310,src/Game/Pipes/PC_PlantsMgr.cpp,?UpdateAmbientColor@CPlantMgr@@SAXXZ,matching,192,90,,,,
 5db3d0,src/Game/Pipes/PC_PlantsMgr.cpp,?CalculateWindBending@CPlantMgr@@CAMXZ,matching,272,90,,,,
 5db4e0,src/Game/Pipes/PC_PlantsMgr.cpp,?_IsLocTriVisible@@YA_NPAVCPlantLocTri@@@Z,matching,80,90,,,,

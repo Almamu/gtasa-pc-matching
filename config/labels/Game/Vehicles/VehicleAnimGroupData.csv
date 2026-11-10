@@ -1,5 +1,6 @@
 label,base,offset
 CVehicleAnimGroup_init,__placed_f853e20,0
+_CAnimGroup__destructor,__placed_f5b9e30,0
 _ZN17CVehicleAnimGroup8GetGroupEi,__placed_f6e3b00,0
 loc_6e3b23,__placed_f6e3b00,35
 loc_6e3b30,__placed_f6e3b00,48

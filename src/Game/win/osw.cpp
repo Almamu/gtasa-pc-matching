@@ -964,6 +964,123 @@ void sub_7467B0()
 extern RwBool unk_c920e8;
 static RwBool multiMonitor;
 
+// the time-stamp counter's two halves, high first: nothing else reads them, and nothing says what they were called
+extern RwUInt32 unk_c92104;
+extern RwUInt32 unk_c92108;
+
+// PC's: Android's only returns TRUE. Picks the adapter (with the dialog when there's more than one) and the video
+// mode, falling back to the first 800x600x32 exclusive mode when the saved one doesn't exist
+RwBool psSelectDevice()
+{
+    RwVideoMode vm;
+    RwInt32 subSysNum;
+    HWND hWnd;
+    HINSTANCE hInstance;
+
+    if (!multiMonitor)
+    {
+        hWnd = (HWND)PSGLOBAL(m_field0);
+        hInstance = (HINSTANCE)PSGLOBAL(m_field4);
+
+        monitorCount = RwEngineGetNumSubSystems();
+        if (!monitorCount)
+            return FALSE;
+
+        if (monitorCount > 16)
+            monitorCount = 16;
+
+        for (subSysNum = 0; subSysNum < monitorCount; subSysNum++)
+            RwEngineGetSubSystemInfo(&subsystemInfo[subSysNum], subSysNum);
+
+        uiAdapter = RwEngineGetCurrentSubSystem();
+
+        __asm
+        {
+            mov edx, dword ptr unk_c92104
+            mov eax, dword ptr unk_c92108
+            rdtsc
+            mov dword ptr unk_c92104, edx
+            mov dword ptr unk_c92108, eax
+        }
+    }
+
+    if (monitorCount > 1)
+    {
+        unk_c92118 = TRUE;
+
+        if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
+            return FALSE;
+
+        if (!RwEngineSetSubSystem(uiAdapter))
+            return FALSE;
+
+        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+    }
+    else
+    {
+        unk_c92118 = FALSE;
+
+        if (!RwEngineSetSubSystem(uiAdapter))
+            return FALSE;
+
+        if (!multiMonitor)
+        {
+            char **modes = GetVideoModeStringArray_();
+            if (modes[FrontEndMenuManager.m_PrefsResolutionDisp] && FrontEndMenuManager.m_PrefsResolutionDisp)
+            {
+                FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp;
+                GcurSelVM = FrontEndMenuManager.m_PrefsResolutionDisp;
+            }
+            else
+            {
+                RwBool bFound = FALSE;
+                while (!bFound)
+                {
+                    if (GcurSelVM >= RwEngineGetNumVideoModes())
+                    {
+                        MessageBoxA(NULL, "Cannot find 800x600x32 video mode", "GTA: San Andreas", MB_OK);
+                        return FALSE;
+                    }
+
+                    RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+
+                    if (!videoModeNotSelected)
+                        bFound = TRUE;
+                    else if (vm.width == 800 && vm.height == 600 && vm.depth == 32 && (vm.flags & rwVIDEOMODEEXCLUSIVE))
+                        bFound = TRUE;
+                    else
+                        GcurSelVM++;
+                }
+            }
+        }
+
+        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+    }
+
+    FrontEndMenuManager.CurrentOption = 0;
+
+    if (!RwEngineSetVideoMode(GcurSelVM))
+        return FALSE;
+
+    if (vm.flags & rwVIDEOMODEEXCLUSIVE)
+    {
+        RwInt32 refreshRate = GetRefreshRate(vm.width, vm.height, vm.depth);
+        if (refreshRate != -1)
+            RwD3D9EngineSetRefreshRate(refreshRate);
+    }
+
+    if (vm.flags & rwVIDEOMODEEXCLUSIVE)
+    {
+        RsGlobal.screenWidth = vm.width;
+        RsGlobal.screenHeight = vm.height;
+        PSGLOBAL(fullScreen) = TRUE;
+    }
+
+    RwD3D9EngineSetMultiSamplingLevels(FrontEndMenuManager.m_PrefsAntiAliasing);
+
+    return TRUE;
+}
+
 RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
 {
     RwRect rect;

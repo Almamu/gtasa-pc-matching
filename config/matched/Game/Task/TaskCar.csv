@@ -8,6 +8,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62f240,src/Game/Task/TaskCar.cpp,?GetTaskType@CTaskComplexLeaveCarAndDie@@UBEHXZ,matching,16,90,,,,
 62f250,src/Game/Task/TaskCar.cpp,??_GCTaskComplexLeaveCarAndDie@@UAEPAXI@Z,matching,32,90,,,,
 62f270,src/Game/Task/TaskCar.cpp,??1CTaskComplexLeaveCarAndDie@@UAE@XZ,matching,16,90,,,,
+639fc0,src/Game/Task/TaskCar.cpp,?GetAnimGroup@CVehicleAnimGroupData@@SAHHH@Z,matching,32,90,,,,
+63a040,src/Game/Task/TaskCar.cpp,?From@CPointRoute@@QAEXABV1@@Z,matching,64,90,,,,
 63a220,src/Game/Task/TaskCar.cpp,??0CTaskComplexEnterCar@@QAE@PAVCVehicle@@_N111@Z,matching,192,90,841360,32,cc,841360
 63a2e0,src/Game/Task/TaskCar.cpp,??_GCTaskUtilityLineUpPedWithCar@@QAEPAXI@Z,matching,32,90,,,,
 63a300,src/Game/Task/TaskCar.cpp,?GetTargetPos@CTaskComplexEnterCar@@QAE?AVCVector@@XZ,matching,128,90,,,,

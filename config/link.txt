@@ -3250,7 +3250,7 @@ text/004b1390_dummy_4B1390.asm
 text/004b13a0_dummy_4B13A0.asm
 text/004b13b0_dummy_4B13B0.asm
 text/004b13c0_CEvent_85B4C8__destructor.asm
-text/004b13d0_notthis_knockoverbycarevent.asm
+text/004b13d0_CEventInWater__m14.asm
 text/004b1420_CEvent_85B4C8__m30.asm
 text/004b1490_CEventStuckInAir__ctor.asm
 text/004b14f0_CEventStuckInAir__getId.asm

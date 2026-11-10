@@ -16,6 +16,10 @@
 #include "../Text/messages.h"
 // the original's file works out Camera.h's constants at startup (854d80, #383)
 #include "../Core/Camera.h"
+#ifdef NONMATCHING
+// for ProcessCurrentString, a draft
+#include "../Core/Debug.h"
+#endif
 
 class CSprite
 {
@@ -407,6 +411,171 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 {
     ProcessCurrentString(true, x, y, pCharacters);
 }
+
+#ifdef NONMATCHING
+// PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
+// line is always copied into NewTempChars ahead of the rest of the string. A draft, 0x3c1 bytes against 0x3c0: the
+// original keeps FirstWord in bl from the start and tests the loop's `*pNewStringChars` twice on the way in, where cl
+// keeps FirstWord in a frame slot, uses ebx for 0, and jumps into the loop. bool, UInt8, an extra local, and Int32 or
+// declaration-time zeroes for NumberLines and NumberSpaces (the original zeroes both first) didn't change that
+Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
+{
+    char *pNewStringChars = NewStringChars;
+    char NewTempChars[256];
+    bool8 FirstWord;
+    Int16 NumberSpaces = 0;
+    float LastWordEndx;
+    char *LineCharStart;
+    float TempLengthTest;
+    float TempCoorx;
+    Int16 NumberLines = 0;
+    char PreviousColourTokenUsed = 0;
+
+    CRGBA original_colour = Details.Color;
+
+    float fCurrentX = 0.0f;
+    if (!Details.Centre && !Details.RightJustify)
+        fCurrentX = x;
+
+    float fCurrentY = y;
+
+    LineCharStart = pNewStringChars;
+    FirstWord = true;
+    LastWordEndx = 0.0f;
+
+    while (*pNewStringChars != '\0')
+    {
+        PS2Symbol = 0;
+
+        float WordWidth = GetStringWidth(pNewStringChars, false, false);
+
+        if (*pNewStringChars == '~')
+        {
+            CRGBA colour;
+            pNewStringChars = ParseToken(pNewStringChars, colour, true, &PreviousColourTokenUsed);
+        }
+
+        if (!Details.Centre)
+        {
+            if (Details.RightJustify)
+                TempLengthTest = x - Details.RightJustifyWrap;
+            else
+                TempLengthTest = Details.WrapEnd;
+        }
+        else
+            TempLengthTest = Details.Centrex;
+
+        if ((fCurrentX + WordWidth > TempLengthTest && !FirstWord) || NewLine)
+        {
+            float PixelsToAdd = 0.0f;
+            char *LastCharOfLine;
+
+            if (PS2Symbol)
+                pNewStringChars -= 3;
+
+            LastCharOfLine = pNewStringChars;
+
+            if (NewLine)
+                LastCharOfLine -= 3;
+
+            if (Details.Justify && !Details.Centre)
+                PixelsToAdd = (Details.WrapEnd - LastWordEndx) / NumberSpaces;
+
+            if (!Details.Centre)
+            {
+                TempCoorx = x;
+                if (Details.RightJustify)
+                {
+                    fCurrentX -= GetCharacterSize(0);
+                    TempCoorx = x - fCurrentX;
+                }
+            }
+            else
+                TempCoorx = x - fCurrentX * 0.5f;
+
+            NumberLines++;
+            if (PrintTheString)
+                RenderString(TempCoorx, fCurrentY, LineCharStart, LastCharOfLine, PixelsToAdd);
+
+            if (PreviousColourTokenUsed)
+            {
+                sprintf(gString, "~%c~", PreviousColourTokenUsed);
+
+                AsciiToGxtChar(gString, NewTempChars);
+
+                if (NewLine)
+                    LastCharOfLine += 3;
+
+                GxtCharStrcat(NewTempChars, LastCharOfLine);
+                pNewStringChars = NewTempChars;
+
+                PreviousColourTokenUsed = 0;
+            }
+
+            LineCharStart = pNewStringChars;
+            NewLine = false;
+
+            fCurrentY += GetHeight();
+
+            NumberSpaces = 0;
+            FirstWord = true;
+            LastWordEndx = 0.0f;
+
+            if (Details.Centre || Details.RightJustify)
+                fCurrentX = 0.0f;
+            else
+                fCurrentX = x;
+        }
+        else
+        {
+            pNewStringChars = GetNextSpace(pNewStringChars);
+            fCurrentX += WordWidth;
+
+            if (*pNewStringChars == '\0')
+            {
+                if (!Details.Centre)
+                {
+                    TempCoorx = x;
+                    if (Details.RightJustify)
+                        TempCoorx = x - fCurrentX;
+                }
+                else
+                    TempCoorx = x - fCurrentX * 0.5f;
+
+                NumberLines++;
+                if (PrintTheString)
+                    RenderString(TempCoorx, fCurrentY, LineCharStart, pNewStringChars, 0.0f);
+            }
+            else
+            {
+                if (!FirstWord)
+                    NumberSpaces++;
+
+                if (*pNewStringChars == '~')
+                {
+                }
+                else
+                {
+                    fCurrentX += GetCharacterSize(*pNewStringChars - ' ');
+                    if (*pNewStringChars == ' ')
+                        pNewStringChars++;
+                }
+
+                FirstWord = false;
+                LastWordEndx = fCurrentX;
+            }
+        }
+
+        if (PS2Symbol)
+            PS2Symbol = 0;
+    }
+
+    if (PrintTheString)
+        SetColor(original_colour);
+
+    return NumberLines;
+}
+#endif
 
 void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
 {
@@ -855,6 +1024,134 @@ void CFont::RenderFontBuffer()
 
     pFontBufferPosn = fontBuffer;
 }
+
+#ifdef NONMATCHING
+// 20 bytes off, all in the edge's fifth call, RenderString(x + edge, y): the original loads RsGlobal.screenWidth before
+// reloading y and the pushes, where this loads it after them. The same instructions otherwise. Its operand orders,
+// parentheses, float casts of the product or the sum and Android's form of the other calls didn't move it.
+void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharacterEnd, float PixelsToAdd)
+{
+    CRGBA ColourInUse = Details.Color;
+
+    if (RenderState.Style != Details.Style)
+    {
+        RenderFontBuffer();
+        RenderState.Style = Details.Style;
+    }
+
+    if (Details.DropAmount != 0.0f)
+    {
+        Details.Shadow = true;
+
+        CRGBA colour = Details.Color;
+        Int16 dropAmount = Details.DropAmount;
+
+        Details.Color = Details.DropColor;
+        Details.DropAmount = 0;
+
+        if (Details.Slope != 0.0f)
+        {
+            Details.SlopeRefX += dropAmount * (RsGlobal.screenWidth / 640.0f);
+            Details.SlopeRefY += dropAmount * (RsGlobal.screenHeight / 448.0f);
+        }
+
+        RenderString(x + dropAmount * (RsGlobal.screenWidth / 640.0f), y + dropAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+
+        Details.Color = colour;
+        Details.DropAmount = dropAmount;
+        Details.Shadow = false;
+    }
+    else if (Details.EdgeAmount != 0.0f)
+    {
+        Details.Shadow = true;
+
+        CRGBA colour = Details.Color;
+        Int16 edgeAmount = Details.EdgeAmount;
+
+        Details.Color = Details.DropColor;
+        Details.EdgeAmount = 0;
+
+        if (Details.Slope != 0.0f)
+        {
+            Details.SlopeRefX += edgeAmount * (RsGlobal.screenWidth / 640.0f);
+            Details.SlopeRefY += edgeAmount * (RsGlobal.screenHeight / 448.0f);
+        }
+
+        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y - edgeAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y - edgeAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y + edgeAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y + edgeAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+
+        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y, pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y, pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x, y + edgeAmount * (RsGlobal.screenHeight / 448.0f), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x, y - edgeAmount * (RsGlobal.screenHeight / 448.0f), pCharacterStart, pCharacterEnd, PixelsToAdd);
+
+        Details.Color = colour;
+        Details.EdgeAmount = edgeAmount;
+        Details.Shadow = false;
+    }
+
+    // Android's 26 counts its 16-bit characters: PC's text is 8-bit, and the original keeps 52 bytes free
+    if (pFontBufferPosn >= &fontBuffer[512] - (pCharacterEnd - pCharacterStart + 52))
+        RenderFontBuffer();
+
+    CFontRenderState *pFontRenderState = (CFontRenderState *)pFontBufferPosn;
+    pFontRenderState->x = x;
+    pFontRenderState->y = y;
+    pFontRenderState->ScaleX = Details.ScaleX;
+    pFontRenderState->ScaleY = Details.ScaleY;
+    pFontRenderState->Colour = Details.Color;
+    pFontRenderState->PixelsToAdd = PixelsToAdd;
+    pFontRenderState->Slope = Details.Slope;
+    pFontRenderState->SlopeRefX = Details.SlopeRefX;
+    pFontRenderState->SlopeRefY = Details.SlopeRefY;
+    pFontRenderState->ExtraFont = Details.ExtraFont;
+    pFontRenderState->Proportional = Details.Proportional;
+    pFontRenderState->Style = Details.Style;
+    pFontRenderState->Shadow = Details.Shadow;
+    pFontRenderState->EdgeAmount = Details.EdgeSpace;
+
+    pFontBufferPosn = (char *)((CFontRenderState *)pFontBufferPosn + 1);
+
+    while (pCharacterStart < pCharacterEnd)
+    {
+        if (*pCharacterStart == '~')
+        {
+            CRGBA colour = Details.Color;
+            const char *pTokenEnd = ParseToken(pCharacterStart, colour, RenderState.Shadow, NULL);
+
+            if (!Details.Shadow && !PS2Symbol)
+            {
+                Details.Color.red = colour.red;
+                Details.Color.green = colour.green;
+                Details.Color.blue = colour.blue;
+                ColourInUse = Details.Color;
+            }
+
+            PS2Symbol = 0;
+
+            while (pCharacterStart != pTokenEnd)
+                *pFontBufferPosn++ = *pCharacterStart++;
+        }
+        else
+            *pFontBufferPosn++ = *pCharacterStart++;
+    }
+
+    *pFontBufferPosn++ = 0;
+
+    while ((int32)pFontBufferPosn & 3)
+        pFontBufferPosn++;
+
+    if (!Details.Shadow)
+        Details.Color = ColourInUse;
+}
+#endif
 
 void RenderFontBuffer()
 {

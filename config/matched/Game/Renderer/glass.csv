@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+411590,src/Game/Renderer/glass.cpp,?DecompressTranslationVector@@YAXAAVCVector@@ABUCompressedVector@@@Z,matching,80,90,,,,
 71a8b0,src/Game/Renderer/glass.cpp,??0CFallingGlassPane@@QAE@XZ,matching,16,90,,,,
 71a8c0,src/Game/Renderer/glass.cpp,??1CFallingGlassPane@@QAE@XZ,matching,16,90,,,,
 71a8d0,src/Game/Renderer/glass.cpp,?Init@CGlass@@SAXXZ,matching,320,90,,,,

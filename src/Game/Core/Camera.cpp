@@ -512,6 +512,8 @@ public:
     int32 idleTickerFrames;  // 0x94
     CCam *pCam;  // 0x98
     CIdleCam() { Init(); }
+    // not in Android's; PC's gIdleCam hands one to atexit (008563d0, an empty function)
+    ~CIdleCam() {}
     void Init();
     void Reset(bool bResetControls);
     void IdleCamGeneralProcess();

@@ -35,6 +35,28 @@
 #include "TaskCarUtils.h"
 #include "../ModelInfo/ModelInfo.h"
 
+// only this file uses them; kept out of TaskAnims.h so EventHandler.cpp's symbol count doesn't change (#1157)
+class CTaskSimpleHitFromBehind : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromBehind()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_BEHIND, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BEHIND,
+                             "HitFromBehind", false)
+    {
+    }
+    virtual CTask *Clone() const;
+};
+
+class CTaskSimpleHitWall : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitWall()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_WALL, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_WALL, "HitWall", false)
+    {
+    }
+    virtual CTask *Clone() const;
+};
+
 CTaskSimpleHitHead::CTaskSimpleHitHead()
     : m_bIsFinished(false),
       m_pAnim(NULL)

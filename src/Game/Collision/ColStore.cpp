@@ -67,8 +67,7 @@ void CColStore::Shutdown()
 }
 #endif
 
-#ifdef NONMATCHING
-// the original inlines CPool::New differently, 0x217 bytes against 0x1f0
+// Equivalent: the crack moved it, and only the forms it reassembled differ
 int32 CColStore::AddColSlot(const char *pName)
 {
     ColDef *pColDef = ms_pColPool->New();
@@ -77,10 +76,10 @@ int32 CColStore::AddColSlot(const char *pName)
     pColDef->required = false;
     pColDef->inMemoryAlways = false;
     pColDef->interior = false;
+    pColDef->bb.Init();
     pColDef->firstModel = 32767;
     pColDef->lastModel = -32768;
     pColDef->refCount = 0;
-    pColDef->bb = CRect();
 
     if (!strcasecmp(pName, "procobj") || !strcasecmp(pName, "proc_int") || !strcasecmp(pName, "proc_int2"))
         pColDef->inMemoryAlways = true;
@@ -95,7 +94,6 @@ int32 CColStore::AddColSlot(const char *pName)
 
     return ms_pColPool->GetJustIndex(pColDef);
 }
-#endif
 
 // Equivalent: 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveColSlot(int32 index)

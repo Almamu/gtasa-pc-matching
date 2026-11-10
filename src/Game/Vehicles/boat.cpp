@@ -3,14 +3,22 @@
 #include "Boat.h"
 #include "Heli.h"
 #include "../Audio/AEVehicleAudioEntity.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
+#include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
+#include "../Event/EventGroup.h"
+#include "../Event/Events.h"
+#include "../Peds/PlayerPed.h"
+#include "Planes.h"
+#include "../Control/carai.h"
+#include "../Control/carctrl.h"
 #include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Maths/Maths.h"
@@ -25,6 +33,9 @@
 extern "C" const float unk_872184;  // 1000.0f, in .rdata apart from the literals: a literal becomes a multiply
 
 extern "C" RwRaster *unk_c228a8;  // the water's raster: Android gets it from gpWaterTex
+
+// Beyond this distance from the player an abandoned or wrecked boat stops dead
+static const float SECOND_LOD_DISTANCE = 150.0f;
 
 float CBoat::MAX_WAKE_LENGTH = 50.0f;
 float CBoat::MIN_WAKE_INTERVAL = 2.0f;
@@ -454,9 +465,328 @@ void CBoat::GetComponentWorldPosition(int32 component, CVector &posn)
     posn = *(CVector *)RwMatrixGetPos(RwFrameGetLTM(m_aBoatNodes[component]));
 }
 
+// PC's: no ReduceVehicleDamage, the player's boat takes half the damage at 100% progress, and the fire's offsets are
+// 1 lower than Android's, with 1 added after. The tests of bTakeLessDamage are the other way round from Android's, and
+// the health tests in the other order, as the original's branches go
+void CBoat::ProcessControl()
+{
+    m_VehicleAudioEntity.Service();
+
+    PruneWakeTrail();
+
+    ProcessDelayedExplosion();
+
+    if (m_nPhysicalFlags.bRenderScorched)
+    {
+        if (m_fBuoyancyConstant > m_fMass * (0.008f * 100.0f / 125.0f))
+            m_fBuoyancyConstant -= m_fMass * (0.001f * 0.008f);
+    }
+
+    if (FindPlayerPed(-1)->GetWantedLevel() > 0)
+    {
+        if (GetModelIndex() == 430)
+        {
+            CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+            if (pPlayerVehicle && pPlayerVehicle->GetVehicleAppearance() == APR_BOAT)
+            {
+                switch (AutoPilot.Mission)
+                {
+                case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
+                case CAutoPilot::MISSION_RAMPLAYER_CLOSE:
+                case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
+                case CAutoPilot::MISSION_BLOCKPLAYER_CLOSE:
+                case CAutoPilot::MISSION_BOAT_ATTACKPLAYER:
+                {
+                    UInt32 timer = CTimer::GetTimeInMilliseconds();
+                    if (timer > m_nNextTalkTimer)
+                        m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);
+                    break;
+                }
+                default:
+                    break;
+                }
+            }
+        }
+    }
+
+    UpdateClumpAlpha();
+
+    ProcessCarAlarm();
+    switch (GetStatus())
+    {
+    case STATUS_PLAYER:
+        m_nBoatFlags.bLockedToXY = false;
+        fLockedHeading = -9999.99f;
+
+        if (pDriver)
+            ProcessControlInputs(pDriver->GetPedType());
+
+        if (GetModelIndex() == 430)
+            DoFixedMachineGuns();
+
+        DoDriveByShootings();
+        break;
+    case STATUS_SIMPLE:
+        m_nBoatFlags.bLockedToXY = false;
+        fLockedHeading = -9999.99f;
+
+        CCarAI::UpdateCarAI(this);
+        CPhysical::ProcessControl();
+        m_nBoatFlags.bBoatInWater = true;
+        m_nBoatFlags.bBoatEngineInWater = true;
+        m_nPhysicalFlags.bIsInWater = true;
+        return;
+    case STATUS_PHYSICS:
+        m_nBoatFlags.bLockedToXY = false;
+        fLockedHeading = -9999.99f;
+
+        CCarAI::UpdateCarAI(this);
+        CCarCtrl::SteerAICarWithPhysics(this);
+        break;
+    case STATUS_ABANDONED:
+    case STATUS_WRECKED:
+    {
+        m_nBoatFlags.bBoatInWater = true;
+        m_nBoatFlags.bBoatEngineInWater = true;
+        m_nPhysicalFlags.bIsInWater = true;
+
+        SetSteerAngle(0.0f);
+        SetIsHandbrakeOn(false);
+        SetBrakePedal(0.5f);
+        SetGasPedal(0.0f);
+
+        CVector vecTemp = GetPosition() - FindPlayerCentreOfWorld_NoSniperShift(0);
+        if (vecTemp.Magnitude() > SECOND_LOD_DISTANCE)
+        {
+            m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+            m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+            return;
+        }
+        break;
+    }
+    default:
+        break;
+    }
+
+    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
+    {
+        float fDesEngineSpeed = 0.0f;
+        float fRateOfChange = CPlane::PLANE_ROC_PROP_SPEED;
+
+        if (GetModelIndex() == 460)
+            fDesEngineSpeed = CPlane::PLANE_STD_PROP_SPEED;
+        else if (m_fGasPedal != 0.0f)
+            fRateOfChange = CPlane::PLANE_ROC_PROP_SPEED * 5.0f;
+
+        if (m_fGasPedal > 0.0f)
+            fDesEngineSpeed = CPlane::PLANE_STD_PROP_SPEED +
+                              m_fGasPedal * (CPlane::PLANE_MAX_PROP_SPEED - CPlane::PLANE_STD_PROP_SPEED);
+        else if (m_fGasPedal < 0.0f)
+            fDesEngineSpeed = CPlane::PLANE_STD_PROP_SPEED +
+                              m_fGasPedal * (CPlane::PLANE_STD_PROP_SPEED - CPlane::PLANE_MIN_PROP_SPEED);
+
+        m_fEngineSpeed += (fDesEngineSpeed - m_fEngineSpeed) * CTimer::GetTimeStep() * fRateOfChange;
+    }
+    else if (m_fEngineSpeed > 0.0f)
+    {
+        m_fEngineSpeed *= 0.95f;
+    }
+
+    float fImpulse = GetDamageImpulseMagnitude() * pHandling->fCollisionDamageMultiplier;
+    if (fImpulse > 25.0f && GetStatus() != STATUS_WRECKED && m_nHealth >= 250.0f)
+    {
+        float OldHealth = m_nHealth;
+
+        if (GetStatus() == STATUS_PLAYER && CStats::GetPercentageProgress() >= 100.0f)
+            fImpulse *= 0.5f;
+
+        if (this == FindPlayerVehicle(-1, false))
+        {
+            if (!m_nVehicleFlags.bTakeLessDamage)
+                m_nHealth -= (fImpulse - 25.0f) / 2.0f;
+            else
+                m_nHealth -= (fImpulse - 25.0f) / 6.0f;
+        }
+        else
+        {
+            if (fImpulse > 60.0f && pDriver)
+                pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 1.0f, false, false, false);
+
+            if (!m_nVehicleFlags.bTakeLessDamage)
+                m_nHealth -= (fImpulse - 25.0f) / 4.0f;
+            else
+                m_nHealth -= (fImpulse - 25.0f) / 12.0f;
+        }
+
+        if (m_nHealth <= 0.0f && OldHealth > 0.0f)
+        {
+            m_nHealth = 1.0f;
+            pEntityThatSetUsOnFire = GetDamageEntity();
+        }
+    }
+
+    if (m_nHealth <= 460.0f && GetStatus() != STATUS_WRECKED)
+    {
+        if (ABS(GetPosition().x - TheCamera.GetPosition().x) < 200.0f &&
+            ABS(GetPosition().y - TheCamera.GetPosition().y) < 200.0f)
+        {
+            CVector DamagePosition;
+
+            switch (m_nModelIndex)
+            {
+            case 452:
+                DamagePosition = CVector(0.4f, -2.4f, 0.8f);
+                break;
+            case 453:
+                DamagePosition = CVector(2.0f, -1.0f, 0.5f);
+                break;
+            default:
+                DamagePosition = CVector(-1.5f, -0.5f, 1.2f);
+                break;
+            }
+
+            DamagePosition.z += 1.0f;
+
+            if (m_nHealth < 250.0f)
+            {
+                if (m_fxSysEngFire == NULL)
+                {
+                    RwMatrix *pParentMat = GetRwMatrix();
+                    if (pParentMat)
+                    {
+                        m_fxSysEngFire = g_fxMan.CreateFxSystem("fire_car", &DamagePosition, pParentMat, false);
+
+                        if (m_fxSysEngFire)
+                        {
+                            m_fxSysEngFire->Play();
+
+                            CEventVehicleOnFire event(this);
+                            GetEventGlobalGroup()->Add(event, false);
+                        }
+                    }
+                }
+
+                m_BlowUpTimer += CTimer::GetTimeElapsedInMilliseconds();
+                if (m_BlowUpTimer > 5000.0f)
+                    BlowUpCar(pEntityThatSetUsOnFire, false);
+            }
+        }
+    }
+    else
+    {
+        m_BlowUpTimer = 0.0f;
+
+        if (m_fxSysEngFire)
+        {
+            m_fxSysEngFire->Kill();
+            m_fxSysEngFire = NULL;
+        }
+    }
+
+    bool bBoatHasHitWall = GetHasHitWall();
+    bool bBoatGrounded = false;
+    if (GetDamageImpulseMagnitude() > 0.0f && m_vecDamageNormal.z > 0.1f)
+        bBoatGrounded = true;
+
+    CPhysical::ProcessControl();
+
+    ProcessBoatControl(pBoatHandling, fPrevVolume, bBoatHasHitWall, bBoatGrounded);
+
+    if (GetModelIndex() == 460)
+    {
+        if (m_fEngineSpeed > CPlane::PLANE_MIN_PROP_SPEED || m_vecMoveSpeed.MagnitudeSqr() > 0.05)
+            FlyingControl(FLIGHTMODEL_PLANE, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+    }
+    else if (CCheat::IsCheatActive(CCheat::FLYINGFISH_CHEAT))
+    {
+        FlyingControl(FLIGHTMODEL_PLANE_GLIDER, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+    }
+
+    if (m_nBoatFlags.bLockedToXY)
+    {
+        m_vecMoveSpeed.x = 0.0f;
+        m_vecMoveSpeed.y = 0.0f;
+
+        if (fLockedHeading == -9999.99f)
+        {
+            fLockedHeading = GetHeading();
+        }
+        else
+        {
+            float fHeadingDiff = fLockedHeading - GetHeading();
+            CVector vecOldPos = GetPosition();
+            GetMatrix().RotateZ(fHeadingDiff);
+            GetMatrix().GetTranslate().x = vecOldPos.x;
+            GetMatrix().GetTranslate().y = vecOldPos.y;
+            GetMatrix().GetTranslate().z = vecOldPos.z;
+        }
+    }
+}
+
 bool CBoat::IsComponentPresent(int32 component) const
 {
     return true;
+}
+
+static const float BOAT_STEER_SMOOTH_RATE = 0.2f;
+// PC's mouse steering: these follow BOAT_STEER_SMOOTH_RATE, and nothing says what they were called
+static const float fConst_872190 = -0.0035f;
+static const float fConst_872194 = 0.5f;
+static const float fConst_872198 = 0.985f;
+
+// PC's: Android steers with GetNewSteeringAmt (touch), and PC with the mouse, as CAutomobile::ProcessControlInputs
+// does, the steering angle goes with the square of fSteer, and the pad number is clamped after it is stored
+void CBoat::ProcessControlInputs(uint8 CtrlNum)
+{
+    nPadNum = CtrlNum;
+    if (CtrlNum > 3)
+        nPadNum = 3;
+
+    m_fBrakePedal += (CPad::GetPad(CtrlNum)->GetBrake() / 255.0f - m_fBrakePedal) * 0.1f;
+    m_fBrakePedal = MIN(MAX(m_fBrakePedal, 0.0f), 1.0f);
+
+    if (m_fBrakePedal < 0.05f)
+    {
+        m_fBrakePedal = 0.0f;
+        m_fGasPedal = CPad::GetPad(CtrlNum)->GetAccelerate() / 255.0f;
+    }
+    else
+    {
+        m_fGasPedal = -0.3f * m_fBrakePedal;
+    }
+
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
+    {
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
+            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
+             CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
+        {
+            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * fConst_872190;
+
+            CVehicle::m_nLastControlInput = 2;
+
+            if (CMaths::Abs(fSteer) < fConst_872194 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer *= CMaths::Pow(fConst_872198, CTimer::GetTimeStep());
+        }
+        else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
+        {
+            fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * BOAT_STEER_SMOOTH_RATE *
+                      CTimer::GetTimeStep();
+            CVehicle::m_nLastControlInput = 0;
+        }
+    }
+    else
+    {
+        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * BOAT_STEER_SMOOTH_RATE *
+                  CTimer::GetTimeStep();
+        CVehicle::m_nLastControlInput = 0;
+    }
+
+    fSteer = CMaths::Max(-1.0f, CMaths::Min(1.0f, fSteer));
+
+    float fSteerSquared = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
+    SetSteerAngle(fSteerSquared * (pHandling->fSteeringLock * PI / 180.0f));
 }
 
 void CBoat::DebugCode()

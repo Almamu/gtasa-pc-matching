@@ -12,6 +12,8 @@
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
+#include "../skeleton/skeleton.h"
+#include "../win/win.h"
 
 CPad Pads[2];
 
@@ -1668,3 +1670,174 @@ void CPad::UpdatePads()
     OldKeyState = NewKeyState;
     NewKeyState = TempKeyState;
 }
+
+#ifdef NONMATCHING
+// not in Android's source: from this binary, the bytes of GetWeapon(NULL) inlined. It matches with /d2inlT400, but cl
+// doesn't inline GetWeapon here: the logging compiler scores the call weighted=79 against inlT=74, so the original's
+// GetWeapon, or whatever this calls, costs less. Writing the switch out instead lays the disabled test's zero last
+void CPad::ResetAverageWeapon()
+{
+    AverageWeapon = GetWeapon(NULL);
+    AverageEntries = 1;
+}
+#endif
+
+void LittleTest()
+{
+    static UInt32 Cunt;
+    Cunt++;
+}
+
+void CPad::Initialise()
+{
+    for (Int32 C = 0; C < 2; C++)
+    {
+        Pads[C].Clear(true, true);
+        Pads[C].Mode = 0;
+    }
+
+    m_bMapPadOneToPadTwo = false;
+    m_bDebugCamPCOn = false;
+}
+
+// PC's: the mouse's buttons and wheel from DirectInput's capabilities
+CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
+{
+    CMouseControllerState MouseSetUp;
+
+    if (!PSGLOBAL(m_field1c))
+    {
+        bool8 bExclusive = false;
+        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen())
+            bExclusive = true;
+        DInput_InitMouseDevice(bExclusive);
+    }
+
+    if (PSGLOBAL(m_field1c))
+    {
+        DIDEVCAPS devCaps;
+        devCaps.dwSize = sizeof(DIDEVCAPS);
+        ((IDirectInputDevice8A *)PSGLOBAL(m_field1c))->GetCapabilities(&devCaps);
+
+        switch (devCaps.dwButtons)
+        {
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+            MouseSetUp.m_bMiddleButton = true;
+        case 2:
+            MouseSetUp.m_bRightButton = true;
+        case 1:
+            MouseSetUp.m_bLeftButton = true;
+            break;
+        }
+
+        if (devCaps.dwAxes == 3)
+        {
+            MouseSetUp.m_bWheelMovedUp = true;
+            MouseSetUp.m_bWheelMovedDown = true;
+        }
+    }
+
+    return MouseSetUp;
+}
+
+#ifdef NONMATCHING
+// not in Android's source: from this binary. Both differ only in where `return 0` for DisablePlayerControls goes: the
+// original returns in line (`xor ax, ax`), and returns the dead zone's 0 at the end with `xor eax, eax`, where cl
+// gives both `xor ax, ax` and sends the first to the second. `return 0.0f`, `false` or `(Int32)0` at the end changed
+// nothing; an Int32 result local put the early return in line but moved through ecx at each exit
+Int16 CPad::SniperModeLookLeftRight(CPed *pPed)
+{
+    if (DisablePlayerControls)
+        return 0;
+
+    Int16 Stick, OtherStick;
+    if (bSniperAimWithRightStick)
+    {
+        Stick = NewState.RightStickX;
+        OtherStick = NewState.LeftStickX;
+    }
+    else
+    {
+        Stick = NewState.LeftStickX;
+        OtherStick = NewState.RightStickX;
+    }
+
+    if (!CCamera::m_bUseMouse3rdPerson)
+    {
+        if (bSniperAllowMovement)
+        {
+            if (pPed && pPed->m_pAttachToEntity)
+            {
+                if (CMaths::Abs(OtherStick) > CMaths::Abs(Stick))
+                    Stick = OtherStick;
+            }
+        }
+        else
+        {
+            if (CMaths::Abs(OtherStick) > CMaths::Abs(Stick))
+                Stick = OtherStick;
+        }
+    }
+
+    float fStick = Stick;
+    if (CMaths::Abs(fStick) > 35.0f)
+    {
+        if (fStick > 0.0f)
+            return (Int16)((fStick - 35.0f) * (128.0f / 93.0f));
+        return (Int16)((fStick + 35.0f) * (128.0f / 93.0f));
+    }
+    return 0;
+}
+
+Int16 CPad::SniperModeLookUpDown(CPed *pPed)
+{
+    if (DisablePlayerControls)
+        return 0;
+
+    Int16 Stick, OtherStick;
+    if (bSniperAimWithRightStick)
+    {
+        Stick = NewState.RightStickY;
+        OtherStick = NewState.LeftStickY;
+    }
+    else
+    {
+        Stick = NewState.LeftStickY;
+        OtherStick = NewState.RightStickY;
+    }
+
+    if (!CCamera::m_bUseMouse3rdPerson)
+    {
+        if (bSniperAllowMovement)
+        {
+            if (pPed && pPed->m_pAttachToEntity)
+            {
+                if (CMaths::Abs(OtherStick) > CMaths::Abs(Stick))
+                    Stick = OtherStick;
+            }
+        }
+        else
+        {
+            if (CMaths::Abs(OtherStick) > CMaths::Abs(Stick))
+                Stick = OtherStick;
+        }
+    }
+
+    if (bInvertLook4Pad)
+        Stick = -Stick;
+
+    float fStick = Stick;
+    if (CMaths::Abs(fStick) > 35.0f)
+    {
+        if (fStick > 0.0f)
+            return (Int16)((fStick - 35.0f) * (128.0f / 93.0f));
+        return (Int16)((fStick + 35.0f) * (128.0f / 93.0f));
+    }
+    return 0;
+}
+#endif

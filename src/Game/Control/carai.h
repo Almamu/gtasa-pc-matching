@@ -3,12 +3,24 @@
 
 #include "../Core/dma.h"
 
+class CEntity;
 class CVector;
 class CVehicle;
 
 class CCarAI
 {
 public:
+#ifdef NONMATCHING
+    // only the UpdateCarAI draft uses these
+    static const float ms_fAchievePointRadius;
+    static const float ms_fAccurateAchievePointRadius;
+    static float FindSwitchDistanceClose(CVehicle *pVehicle);
+    static void MellowOutChaseSpeedBoat(CVehicle *pVehicle);  // 41cb70
+#endif
+    static float FindSwitchDistanceFar(CVehicle *pVehicle);  // 41bf70
+    static bool EntitiesGoHeadOn(CEntity *pEnt1, CEntity *pEnt2);  // 41cd00
+    static void BackToCruisingIfNoWantedLevel(CVehicle *pVehicle);  // 41bfa0
+    static void MellowOutChaseSpeed(CVehicle *pVehicle);  // 41d3d0
     static void UpdateCarAI(CVehicle *pVehicle);
     static void MakeWayForCarWithSiren(CVehicle *pVehicleWithSiren);
     static float GetCarToParkAtCoors(CVehicle *pVehicle, CVector *pTargetCoors);

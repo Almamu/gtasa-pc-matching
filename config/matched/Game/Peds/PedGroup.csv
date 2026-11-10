@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f6280,src/Game/Peds/PedGroup.cpp,?Clone@CEventCreatePartnerTask@@UBEPAVCEvent@@XZ,matching,112,90,83de50,32,cc,83de50
 5f62f0,src/Game/Peds/PedGroup.cpp,?AffectsPed@CEventCreatePartnerTask@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
 5f6300,src/Game/Peds/PedGroup.cpp,??_GCEventCreatePartnerTask@@UAEPAXI@Z,matching,32,90,,,,
+5f6410,src/Game/Peds/PedGroup.cpp,?GetEventPriority@CEventCreatePartnerTask@@UBEHXZ,matching,16,90,,,,
 5f6430,src/Game/Peds/PedGroup.cpp,??0CPedGroupDefaultTaskAllocator@@QAE@XZ,matching,16,90,,,,
 5f6440,src/Game/Peds/PedGroup.cpp,??1CPedGroupDefaultTaskAllocator@@QAE@XZ,matching,16,90,,,,
 5f6450,src/Game/Peds/PedGroup.cpp,??0CPedGroupDefaultTaskAllocatorFollowAnyMeans@@QAE@XZ,matching,16,90,,,,
@@ -31,6 +32,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f6700,src/Game/Peds/PedGroup.cpp,??1CTaskComplexBeStill@@UAE@XZ,matching,16,90,,,,
 5f67f0,src/Game/Peds/PedGroup.cpp,?Clone@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEPAVCTask@@XZ,matching,128,90,83def0,32,cc,83def0
 5f6870,src/Game/Peds/PedGroup.cpp,?GetTaskType@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEHXZ,matching,16,90,,,,
+5f68e0,src/Game/Peds/PedGroup.cpp,?Abort@CTaskAllocator@@UAEXXZ,matching,16,90,,,,
+5f68f0,src/Game/Peds/PedGroup.cpp,?GetType@CTaskAllocatorKillThreatsBasicRandomGroup@@UBEHXZ,matching,16,90,,,,
+5f6900,src/Game/Peds/PedGroup.cpp,??_GCTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z,matching,32,90,,,,
+5f6920,src/Game/Peds/PedGroup.cpp,??1CTaskAllocatorKillThreatsBasicRandomGroup@@UAE@XZ,matching,16,90,,,,
 5f6950,src/Game/Peds/PedGroup.cpp,?GetObjectForPedToHold@CPedGroupMembership@@SAHXZ,matching,80,90,,,,
 5f69a0,src/Game/Peds/PedGroup.cpp,?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,matching,16,90,,,,
 5f69b0,src/Game/Peds/PedGroup.cpp,?GetMember@CPedGroupMembership@@QBEPAVCPed@@H@Z,matching,16,90,,,,

@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 407120,src/Game/Renderer/streaming.cpp,?RequestAnimations@CStreaming@@SAXHH@Z,matching,32,90,,,,
+407410,src/Game/Renderer/streaming.cpp,?IsPopulationCheatActive@CCheat@@SA_NXZ,matching,80,90,,,,
 407460,src/Game/Renderer/streaming.cpp,?Init@CStreamingInfo@@QAEXXZ,matching,32,90,,,,
 407480,src/Game/Renderer/streaming.cpp,?AddToList@CStreamingInfo@@QAEXPAV1@@Z,matching,96,90,,,,
 4074e0,src/Game/Renderer/streaming.cpp,?RemoveFromList@CStreamingInfo@@QAEXXZ,matching,64,90,,,,

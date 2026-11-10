@@ -237,6 +237,19 @@ public:
     CTask *CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress);
     bool AddTask(CTask *pTask);
     void AddTask(const int index, CTask *pTask);
+#ifdef NONMATCHING
+    // only the CCarAI::UpdateCarAI draft uses it; out of line at 41bf10, among carai.cpp's
+    bool Contains(const int iTaskType)
+    {
+        int i;
+        for (i = 0; i < MAX_SEQUENCE_SIZE; i++)
+        {
+            if (m_tasks[i] && iTaskType == m_tasks[i]->GetTaskType())
+                return true;
+        }
+        return false;
+    }
+#endif
     bool IsEmpty() const { return m_tasks[0] == NULL; }
     void SetRepeatMode(const int iRepeatMode) { m_iRepeatMode = iRepeatMode; }
     void Register() { m_iRefCount++; }

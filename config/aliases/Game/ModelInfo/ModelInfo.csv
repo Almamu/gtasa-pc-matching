@@ -6,6 +6,7 @@ name,label
 ??0?$CStore@VCPedModelInfo@@$0BBG@@@QAE@XZ,CPedsModels__constructor
 ??0?$CStore@VCVehicleModelInfo@@$0NE@@@QAE@XZ,ModelCarsData__constructor
 ??0?$CStore@VCWeaponModelInfo@@$0DD@@@QAE@XZ,ModelWeapData__constructor
+??0CPedModelInfo@@QAE@XZ,_ZN13CPedModelInfoC2Ev
 ??1?$CStore@VCAtomicModelInfo@@$0DGLA@@@QAE@XZ,_ZN6CStoreI16CAtomicModelInfoLi14000EED2Ev
 ??1?$CStore@VCClumpModelInfo@@$0FM@@@QAE@XZ,_ZN6CStoreI15CClumpModelInfoLi92EED2Ev
 ??1?$CStore@VCDamageAtomicModelInfo@@$0EG@@@QAE@XZ,_ZN6CStoreI22CDamageAtomicModelInfoLi70EED2Ev
@@ -13,6 +14,7 @@ name,label
 ??1?$CStore@VCPedModelInfo@@$0BBG@@@QAE@XZ,ModelPedsData__destructor
 ??1?$CStore@VCVehicleModelInfo@@$0NE@@@QAE@XZ,ModelCarsData__destructor
 ??1?$CStore@VCWeaponModelInfo@@$0DD@@@QAE@XZ,_ZN6CStoreI16CWeaponModelInfoLi51EED2Ev
+??1CPedModelInfo@@UAE@XZ,_ZN13CPedModelInfoD2Ev
 ??3@YAXPAX@Z,_ZdlPv
 ??_7CAtomicModelInfo@@6B@,_ZTV16CAtomicModelInfo
 ??_7CBaseModelInfo@@6B@,_ZTV14CBaseModelInfo
@@ -22,6 +24,7 @@ name,label
 ??_7CLodTimeModelInfo@@6B@,_ZTV17CLodTimeModelInfo
 ??_7CTimeModelInfo@@6B@,_ZTV14CTimeModelInfo
 ??_7CWeaponModelInfo@@6B@,_ZTV16CWeaponModelInfo
+??_C@_07DCLBNMLN@generic?$AA@,aGeneric
 ??_ECAtomicModelInfo@@UAEPAXI@Z,_ZN16CAtomicModelInfoD0Ev
 ??_ECClumpModelInfo@@UAEPAXI@Z,_ZN15CClumpModelInfoD0Ev
 ??_ECDamageAtomicModelInfo@@UAEPAXI@Z,_ZN22CDamageAtomicModelInfoD0Ev
@@ -47,6 +50,14 @@ name,label
 ?GetTimeInfo@CLodTimeModelInfo@@UAEPAVCTimeInfo@@XZ,_ZN17CLodTimeModelInfo11GetTimeInfoEv
 ?GetTimeInfo@CTimeModelInfo@@UAEPAVCTimeInfo@@XZ,_ZN14CTimeModelInfo11GetTimeInfoEv
 ?d2fxModels@@3V?$CStore@VC2dEffect@@$0GE@@@A,_d2fxModels
+?ms_colModelBodyPart1@CTempColModels@@2VCColModel@@A,unk_968f70
+?ms_colModelBodyPart2@CTempColModels@@2VCColModel@@A,unk_968fa0
+?ms_colModelBonnet1@CTempColModels@@2VCColModel@@A,unk_968ee0
+?ms_colModelBoot1@CTempColModels@@2VCColModel@@A,unk_968f10
+?ms_colModelBumper1@CTempColModels@@2VCColModel@@A,unk_968e80
+?ms_colModelDoor1@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels16ms_colModelDoor1E
+?ms_colModelPanel1@CTempColModels@@2VCColModel@@A,unk_968eb0
+?ms_colModelWheel1@CTempColModels@@2VCColModel@@A,unk_968f40
 ?ms_lastPositionSearched@CModelInfo@@0HA,unk_aae948
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 _RpAtomicDestroy,_Z15RpAtomicDestroyP8RpAtomic

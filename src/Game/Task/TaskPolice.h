@@ -147,6 +147,7 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    void SetArrivedAtDestination() { m_bArrivedAtDestination = true; }
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
 };

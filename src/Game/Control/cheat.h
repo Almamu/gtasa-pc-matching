@@ -47,6 +47,7 @@ public:
         FLYINGCARS_CHEAT = 48,
         STRONGGRIP_CHEAT = 28,
         BACKTOTHEFUTURE_CHEAT = 34,
+        FLYINGFISH_CHEAT = 35,
         VEHICLEOFDEATH_CHEAT = 52,
         NITRO_CHEAT = 53,
         // Cars float away when hit (used by CPhysical's collision response).
@@ -165,12 +166,15 @@ public:
 };
 
 // the out-of-line copy is streaming.cpp's (407410); Population.cpp's ChooseCivilianOccupationForVehicle inlines it
+// it returns through al (mov al, 1 / xor al, al), which the if gives and a plain return of the || doesn't
 inline bool CCheat::IsPopulationCheatActive()
 {
-    return m_aCheatsActive[ELVISLIVES_CHEAT] || m_aCheatsActive[VILLAGEPEOPLE_CHEAT] ||
-           m_aCheatsActive[BEACHPARTY_CHEAT] || m_aCheatsActive[GANGS_CHEAT] || m_aCheatsActive[NINJA_CHEAT] ||
-           m_aCheatsActive[LOVECONQUERSALL_CHEAT] || m_aCheatsActive[FUNHOUSE_CHEAT] ||
-           m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT];
+    if (m_aCheatsActive[ELVISLIVES_CHEAT] || m_aCheatsActive[VILLAGEPEOPLE_CHEAT] ||
+        m_aCheatsActive[BEACHPARTY_CHEAT] || m_aCheatsActive[GANGS_CHEAT] || m_aCheatsActive[NINJA_CHEAT] ||
+        m_aCheatsActive[LOVECONQUERSALL_CHEAT] || m_aCheatsActive[FUNHOUSE_CHEAT] ||
+        m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT])
+        return true;
+    return false;
 }
 
 inline bool8 CCheat::IsRecruitCheatActive()

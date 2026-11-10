@@ -106,3 +106,25 @@ uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
         return true;
     return false;
 }
+
+void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
+{
+    CAnimBlendAssociation *pAnim;
+    bool bFoundNonPartial = false;
+
+    for (int32 i = 0; i < 34; i++)
+    {
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_WEAPON_ATTACK);
+        if (pAnim)
+        {
+            pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+            if (pAnim->IsPartial())
+                pAnim->SetBlendDelta(fBlendDelta);
+            else
+                bFoundNonPartial = true;
+        }
+    }
+
+    if (bFoundNonPartial)
+        CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, -fBlendDelta);
+}

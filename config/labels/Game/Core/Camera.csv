@@ -127,6 +127,7 @@ _ZN8CIdleCam5ResetEb,__placed_f50a160,0
 _ZN8CIdleCam7ProcessEv,__placed_f522c80,0
 _ZN8CIdleCam9SetTargetEP7CEntity,__placed_f50a280,0
 _ZN8CIdleCamC2Ev,__placed_f517760,0
+_ZN8CIdleCamD2Ev,__placed_f8563d0,0
 _ZNK10CPlaceable8GetRightEv,__placed_f41cc70,0
 _eh_handler_50a870,__placed_x50a870,143
 _eh_handler_50b510,__placed_x50b510,8
@@ -169,6 +170,7 @@ _sub_50E350,__placed_f50e350,0
 _sub_50E3E0,__placed_f50e3e0,0
 _sub_50E3F0,__placed_f50e3f0,0
 _sub_516400,__placed_f516400,0
+_vectorOpPlus,__placed_f411a00,0
 dummy_5097B0,__placed_f5097b0,0
 dummy_50AE10,__placed_f50ae10,0
 dummy_50AF80,__placed_f50af80,0
@@ -179,6 +181,7 @@ loc_420d2d,__placed_f420c40,237
 loc_420d36,__placed_f420c40,246
 loc_420d67,__placed_f420d40,39
 loc_420d87,__placed_f420d40,71
+loc_50979c,__placed_f509760,60
 loc_509ad9,__placed_f509a30,169
 loc_509b10,__placed_f509ae0,48
 loc_509b23,__placed_f509ae0,67
@@ -1263,6 +1266,7 @@ loc_526f7f,__placed_f526e20,351
 loc_526f8f,__placed_f526e20,367
 nullsub_123,__placed_f50e080,0
 nullsub_290,__placed_f50af90,0
+sub_509760,__placed_f509760,0
 sub_509ae0,__placed_f509ae0,0
 sub_509be0,__placed_f509be0,0
 sub_509c50,__placed_f509c50,0

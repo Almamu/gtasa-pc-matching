@@ -814,6 +814,11 @@ void *CVehicle::operator new(size_t nSize, int32 index)
     return CPools::GetVehiclePool().New(index);
 }
 
+void CVehicle::operator delete(void *pVoid, int32 index)
+{
+    CPools::GetVehiclePool().Delete((CVehicle *)pVoid);
+}
+
 void CVehicle::SetCollisionLighting(uint8 light)
 {
     for (int32 i = 0; i < 4; i++)

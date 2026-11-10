@@ -18,6 +18,16 @@ class CTimeModelInfo;
 class CVehicleModelInfo;
 class CWeaponModelInfo;
 
+// The models CModelInfo::Initialise adds itself. Android's names, not the original's (unconfirmed)
+#define MODELID_CAR_DOOR 374
+#define MODELID_CAR_BUMPER 375
+#define MODELID_CAR_PANEL 376
+#define MODELID_CAR_BONNET 377
+#define MODELID_CAR_BOOT 378
+#define MODELID_CAR_WHEEL 379
+#define MODELID_BODYPART_1 380
+#define MODELID_BODYPART_2 381
+
 #define NUM_MODEL_INFOS 20000
 
 class CModelInfo

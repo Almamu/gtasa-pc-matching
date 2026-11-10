@@ -38,12 +38,13 @@ class CAEScriptAudioEntity : public CAEAudioEntity
 public:
     CAEScriptAudioEntity()
     {
-        m_nMeshGateTriggerCount = 0;
         m_nLastMiniGameLoopTriggerTimeMs = 0;
+        m_nMeshGateTriggerCount = 0;
+        m_bMiniGameOneShotTriggered = false;
         m_fCraneVolume = 0.0f;
         m_fCraneFrequencyScaling = 1.0f;
         m_pCrane = NULL;
-        m_bMiniGameOneShotTriggered = m_bInACrane = false;
+        m_bInACrane = false;
         m_fMissionSoundEnvelopePhase = 0.0f;
     }
     ~CAEScriptAudioEntity() {}

@@ -37,6 +37,12 @@
 #include "../Task/TaskGoTo.h"
 #include "../Weapons/explosion.h"
 #include "WaterLevel.h"
+#ifdef NONMATCHING
+// only SearchLightCone's draft uses these
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Renderer/Coronas.h"
+#include "../Renderer/Sprite.h"
+#endif
 
 // defined in Weapon.cpp (the DWARF declares it there)
 void FireOneInstantHitRound(CVector *pStart, CVector *pEnd, Int32 Damage);
@@ -384,6 +390,102 @@ CHeli::~CHeli()
     }
 
     m_VehicleAudioEntity.Terminate();
+}
+
+// PC's mouse flying: these follow the handling header's constants in .rdata, and nothing says what they were called
+static const float fConst_871674 = 0.0025f;
+static const float fConst_871678 = 0.5f;
+static const float fConst_87167c = 0.98f;
+
+// PC's: Android reads the keyboard through CHID, and PC flies with the mouse, as CPlane::ProcessControlInputs does,
+// and turns with the look buttons
+void CHeli::ProcessControlInputs(uint8 CtrlNum)
+{
+    CPad *pPad = CPad::GetPad(CtrlNum);
+
+    m_fThrottleControl = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
+
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseFlying)
+    {
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
+            CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
+            ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) &&
+             CVehicle::m_nLastControlInput == 2 && CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 &&
+             CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
+        {
+            CVehicle::m_nLastControlInput = 2;
+
+            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            {
+                m_fRollControl -= CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * fConst_871674;
+                m_fPitchControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * fConst_871674;
+            }
+
+            if (CMaths::Abs(m_fRollControl) < fConst_871678)
+                m_fRollControl *= CMaths::Pow(fConst_87167c, CTimer::GetTimeStep());
+
+            if (CMaths::Abs(m_fPitchControl) < fConst_871678)
+                m_fPitchControl *= CMaths::Pow(fConst_87167c, CTimer::GetTimeStep());
+        }
+        else if (pPad->GetSteeringLeftRight() != 0 || pPad->GetSteeringUpDown() != 0 ||
+                 CVehicle::m_nLastControlInput != 2)
+        {
+            CVehicle::m_nLastControlInput = 0;
+            m_fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
+            m_fRollControl = -pPad->GetSteeringLeftRight() / 128.0f;
+        }
+    }
+    else
+    {
+        CVehicle::m_nLastControlInput = 0;
+        m_fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
+        m_fRollControl = -pPad->GetSteeringLeftRight() / 128.0f;
+    }
+
+    m_fPitchControl = CMaths::Max(-1.0f, CMaths::Min(1.0f, m_fPitchControl));
+    m_fRollControl = CMaths::Max(-1.0f, CMaths::Min(1.0f, m_fRollControl));
+
+    m_fYawControl = pPad->GetLookRight();
+    if (pPad->GetLookLeft())
+        m_fYawControl = -1.0f;
+
+    // the horn button hovers: pitch and roll steer against the heli's drift (clamped to +-2)
+    if (pPad->GetHorn() && GetMatrix().GetUp().z > 0.0f)
+    {
+        m_fYawControl = 0.0f;
+
+        CVector vecTemp = CrossProduct(CVector(0.0f, 0.0f, 1.0f), GetMatrix().GetRight());
+        vecTemp.Normalise();
+        m_fPitchControl = MAX(-2.0f, MIN(2.0f, DotProduct(m_vecMoveSpeed, vecTemp) * pFlyingHandling->fPitchStabilise));
+
+        vecTemp = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+        vecTemp.Normalise();
+        m_fRollControl = MAX(-2.0f, MIN(2.0f, DotProduct(m_vecMoveSpeed, vecTemp) * pFlyingHandling->fRollStabilise));
+    }
+
+    SetSteerAngle(0.0f);
+    SetBrakePedal(1.0f);
+    SetGasPedal(0.0f);
+    SetIsHandbrakeOn(false);
+
+    if (pPad->DisablePlayerControls)
+    {
+        FindPlayerPed(-1)->KeepAreaAroundPlayerClear();
+
+        float Speed = m_vecMoveSpeed.Magnitude();
+
+        if (Speed > 0.28f)
+        {
+            SetMoveSpeed(m_vecMoveSpeed * (0.28f / Speed));
+        }
+    }
+
+    // badly damaged: it sinks and spins
+    if (m_nHealth < 250.0f)
+    {
+        m_fThrottleControl = -0.1f;
+        m_fYawControl += 0.5f;
+    }
 }
 
 #ifdef NONMATCHING
@@ -940,6 +1042,185 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
     }
 
     return bRetVal;
+}
+#endif
+
+#ifdef NONMATCHING
+// 35 bytes off, all scheduling in the loop's vertex positions: the original loads posTop.x and subtracts position.x for
+// stripVec between the stores of the top vertex's x and y, where cl stores all six members first. Moving alphaTop or
+// stripVec ahead of RwIm3DVertexSetPos didn't change it. PC's corona is at the light itself (Android's is 15 towards the
+// camera), only cornerVertices 2 and 3 are stored, as only they're read, and the cone's alpha uses
+// CCustomBuildingDNPipeline's balance where Android calls cbrGetDayNightBalanceParam.
+void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness,
+                            bool8 clipIfColliding, bool8 doGroundLight, CVector *pVecEllipseCentre,
+                            CVector *pVecEllipseForward, CVector *pVecEllipseSide, bool bFromScript, float topRadius,
+                            float normalX, float normalY, float normalZ)
+{
+    CVector cornerVertices[4];
+    float vertexAlphas[82];
+    float vertexAlphaMults[82];
+
+    {
+        CVector targetVec;
+        targetVec = targetPos - position;
+        targetVec.Normalise();
+        targetPos += targetVec * 3.0f;
+
+        CColPoint colPoint;
+        CEntity *pEntity;
+        if (CWorld::ProcessLineOfSight(position, targetPos, colPoint, pEntity, true, false, false, false, false, false,
+                                       false, false))
+            targetPos = colPoint.GetPosition();
+
+        CVector fakePos = position + targetVec * 100.0f;
+
+        CVector lightToCam = TheCamera.GetPosition() - position;
+        lightToCam.Normalise();
+
+        float dotBrightness = DotProduct(targetVec, lightToCam);
+        if (dotBrightness < 0.0f)
+            dotBrightness = 0.0f;
+        dotBrightness = dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness;
+
+        // PC's corona is at the light itself, where Android's is 15 towards the camera
+        CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (UInt8)(dotBrightness * 255.0f), position,
+                                 dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
+                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
+                                 CCoronas::TRAIL_OFF, 0.0f, false, 1.5f, false, 15.0f, false, false);
+
+        float maxAlphaMult = 0.0f;
+
+        TempBufferIndicesStored = 0;
+        TempBufferVerticesStored = 0;
+
+        for (int32 i = 0; i <= 40; i++)
+        {
+            CVector vecZ(0.0f, 0.0f, 1.0f);
+            CVector vecRight = CrossProduct(targetVec, vecZ);
+            vecRight.Normalise();
+            CVector vecUp = CrossProduct(vecRight, targetVec);
+            vecUp.Normalise();
+
+            float offsetRight = CMaths::Sin(i * (PI / 20.0f));
+            float offsetUp = CMaths::Cos(i * (PI / 20.0f));
+
+            CVector posTop = position + vecRight * offsetRight * topRadius;
+            posTop += vecUp * offsetUp * topRadius;
+
+            CVector posBot = fakePos + vecRight * offsetRight * radius;
+            posBot += vecUp * offsetUp * radius;
+
+            float ratio = (posTop.z - targetPos.z) / (posTop.z - posBot.z);
+            CVector topToBot = posBot - posTop;
+            posBot = posTop + topToBot * ratio;
+
+            if (i == 0)
+                cornerVertices[0] = posBot;
+            else if (i == 10)
+                cornerVertices[1] = posBot;
+            else if (i == 20)
+                cornerVertices[2] = posBot;
+            else if (i == 30)
+                cornerVertices[3] = posBot;
+
+            float lightLength = (posBot - posTop).Magnitude();
+            if (lightLength > 100.0f)
+            {
+                CVector topToBot = posBot - posTop;
+                topToBot.Normalise();
+                posBot = posTop + topToBot * 100.0f;
+            }
+
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], posTop.x, posTop.y, posTop.z);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], posBot.x, posBot.y, posBot.z);
+
+            float alphaTop = 0.1f + CCustomBuildingDNPipeline::GetDNBalanceParam() * 0.15f;
+            float alphaBot = 0.0f;
+
+            CVector stripVec = posTop - position;
+            stripVec.Normalise();
+
+            float dotProd = DotProduct(lightToCam, stripVec);
+            dotProd = ABS(dotProd);
+            dotProd = dotProd * dotProd;
+
+            maxAlphaMult = MAX(dotProd, maxAlphaMult);
+
+            vertexAlphas[TempBufferVerticesStored] = alphaTop;
+            vertexAlphaMults[TempBufferVerticesStored] = dotProd;
+            vertexAlphas[TempBufferVerticesStored + 1] = alphaBot;
+            vertexAlphaMults[TempBufferVerticesStored + 1] = dotProd;
+
+            if (i != 40)
+            {
+                TempBufferRenderIndexList[TempBufferIndicesStored] = TempBufferVerticesStored;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 3;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 1;
+
+                TempBufferIndicesStored += 3;
+
+                if (topRadius > 0.0f)
+                {
+                    TempBufferRenderIndexList[TempBufferIndicesStored] = TempBufferVerticesStored;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 2;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 3;
+
+                    TempBufferIndicesStored += 3;
+                }
+            }
+
+            TempBufferVerticesStored += 2;
+        }
+
+        for (int32 i = 0; i < TempBufferVerticesStored; i++)
+        {
+            float colMult = vertexAlphas[i] * vertexAlphaMults[i] / maxAlphaMult;
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], (UInt8)(colMult * 200.0f), (UInt8)(colMult * 200.0f),
+                                (UInt8)(colMult * 255.0f), 0);
+        }
+
+        if (TempBufferIndicesStored > 0)
+        {
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL,
+                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            {
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                RwIm3DEnd();
+            }
+        }
+
+        CVector shadowPos = targetPos;
+        CVector forward = cornerVertices[2] - shadowPos;
+        CVector side = cornerVertices[3] - shadowPos;
+
+        *pVecEllipseCentre = shadowPos;
+        *pVecEllipseForward = forward;
+        *pVecEllipseSide = side;
+
+        if (doGroundLight)
+        {
+            shadowPos.z += 5.0f;
+            forward *= 1.2f;
+            side *= 1.2f;
+
+            if (forward.Magnitude2D() < 100.0f && side.Magnitude2D() < 100.0f)
+            {
+                CVector camToLight = targetPos - TheCamera.GetPosition();
+                camToLight.z = 0.0f;
+                float distToCam = camToLight.Magnitude();
+
+                if (distToCam > 25.0f)
+                    return;
+
+                brightness *= 1.0f - distToCam * 0.04f;
+                brightness *= 0.5f;
+                CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x,
+                                                  forward.y, side.x, side.y, (Int16)(brightness * 128.0f),
+                                                  (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f),
+                                                  (UInt8)(brightness * 255.0f), 15.0f, true, 1.0f, NULL, false);
+            }
+        }
+    }
 }
 #endif
 
