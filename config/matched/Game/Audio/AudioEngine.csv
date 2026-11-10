@@ -1,8 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 447030,src/Game/Audio/AudioEngine.cpp,??0CAEDoorAudioEntity@@QAE@XZ,matching,32,90,,,,
 447050,src/Game/Audio/AudioEngine.cpp,??1CAEDoorAudioEntity@@QAE@XZ,matching,16,90,,,,
-506b90,src/Game/Audio/AudioEngine.cpp,??1CAEExplosionAudioEntity@@QAE@XZ,matching,16,90,,,,
 506b20,src/Game/Audio/AudioEngine.cpp,??1CAEFrontendAudioEntity@@QAE@XZ,matching,112,90,83c560,32,90,83c560
+506b90,src/Game/Audio/AudioEngine.cpp,??1CAEExplosionAudioEntity@@QAE@XZ,matching,16,90,,,,
 506ba0,src/Game/Audio/AudioEngine.cpp,??1CAEScriptAudioEntity@@QAE@XZ,matching,128,90,83c580,32,90,83c580
 506cd0,src/Game/Audio/AudioEngine.cpp,??1CAudioEngine@@QAE@XZ,matching,176,90,83c5c0,80,cc,83c5c0
 506d80,src/Game/Audio/AudioEngine.cpp,?DoesAmbienceTrackOverrideRadio@CAEAmbienceTrackManager@@QAEEXZ,matching,16,90,,,,
@@ -79,8 +79,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 507410,src/Game/Audio/AudioEngine.cpp,?StartLoadingTune@CAudioEngine@@QAEXXZ,matching,32,90,,,,
 507430,src/Game/Audio/AudioEngine.cpp,?PauseAllSounds@CAudioEngine@@QAEXXZ,matching,16,90,,,,
 507440,src/Game/Audio/AudioEngine.cpp,?ResumeAllSounds@CAudioEngine@@QAEXXZ,matching,16,90,,,,
-5074b0,src/Game/Audio/AudioEngine.cpp,??0CAEExplosionAudioEntity@@QAE@XZ,matching,32,90,,,,
 507450,src/Game/Audio/AudioEngine.cpp,??0CAEFrontendAudioEntity@@QAE@XZ,matching,96,90,,,,
+5074b0,src/Game/Audio/AudioEngine.cpp,??0CAEExplosionAudioEntity@@QAE@XZ,matching,32,90,,,,
+5074d0,src/Game/Audio/AudioEngine.cpp,??0CAEScriptAudioEntity@@QAE@XZ,matching,128,90,,,,
 507550,src/Game/Audio/AudioEngine.cpp,??0CAECollisionAudioEntity@@QAE@XZ,matching,16,90,,,,
 507670,src/Game/Audio/AudioEngine.cpp,??0CAudioEngine@@QAE@XZ,matching,224,90,83c630,64,cc,83c630
 507750,src/Game/Audio/AudioEngine.cpp,?Service@CAudioEngine@@QAEXXZ,matching,336,90,,,,
