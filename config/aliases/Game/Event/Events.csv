@@ -218,6 +218,7 @@ name,label
 ?GetEventType@CEventVehicleDied@@UBEHXZ,_ZNK17CEventVehicleDied12GetEventTypeEv
 ?GetEventType@CEventVehicleThreat@@UBEHXZ,_ZNK19CEventVehicleThreat12GetEventTypeEv
 ?GetEventType@CEventVehicleToSteal@@UBEHXZ,_ZNK20CEventVehicleToSteal12GetEventTypeEv
+?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
 ?GetGroupId@CPedGroups@@SAHPAVCPedGroup@@@Z,_ZN10CPedGroups10GetGroupIdEP9CPedGroup
 ?GetHitFallFlagSet@CTaskSimpleFight@@QAE_NXZ,sub_4abdc0
 ?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,_ZNK19CPedGroupMembership9GetLeaderEv
@@ -309,6 +310,7 @@ __real@38000000,unk_858b14
 __real@3c23d70a,unk_858c58
 __real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c
+__real@3e4ccccd,unk_858cc4
 __real@3e8e38eb,unk_858630
 __real@3eb33333,unk_858f9c
 __real@3f800000,fOne
@@ -316,6 +318,7 @@ __real@4024000000000000,unk_859ea8
 __real@40400000,unk_858b3c
 __real@40a00000,unk_858c80
 __real@41200000,unk_85862c
+__real@41a00000,g_blendDist_
 __real@41f00000,unk_858ca4
 __real@425c0000,unk_85adbc
 __real@42700000,unk_858b34
@@ -323,4 +326,5 @@ __real@42c80000,unk_858628
 __real@43200000,unk_858970
 __real@bed81062,unk_85ad28
 __real@bf000000,unk_858f40
+__real@c0a00000,unk_858fc8
 __real@c3fa0000,unk_85ab78
