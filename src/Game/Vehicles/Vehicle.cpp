@@ -6537,3 +6537,148 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     }
 }
 #endif
+
+#ifdef NONMATCHING
+#include "../Core/TimeCycle.h"
+
+// 22 instructions off, all scheduling: the original loads ToCamVector.y before .x when copying it into Vec2, two of
+// the vertex decompressions load their second short before copying the first float out, and one `inc ebp` sits a
+// line earlier. Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the
+// `+` at 103, against inlT 74), where the original inlines both: the product written out per component inlines them
+// and gives the original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the
+// vectors' first use and pushes edi only after the early returns. PC differs from Android in: the collision vertices
+// are compressed (1/128 to a unit) and each is decompressed into a temporary that's copied; CenterCoors is declared
+// where it's built.
+void CVehicle::DoSunGlare()
+{
+    if (m_nPhysicalFlags.bRenderScorched)
+        return;
+    if (GetMatrix().GetUp().z < 0.0f)
+        return;
+    if (GetVehicleAppearance() != APR_CAR)
+        return;
+
+    if (CWeather::SunGlare > 0.0f)
+    {
+        CVector Coors;
+        CVector SunCoors, ToSunVector, ToCamVector;
+        CVector TriangleCoors[4];
+        Int32 TriangleIndices[4], TestIndex;
+        Int32 TranglesDone = 0, PointsNotShared;
+        float DistToCar;
+        float Length;
+        UInt8 ColourR, ColourG, ColourB;
+
+        ToCamVector = TheCamera.GetPosition() - GetPosition();
+        DistToCar = ToCamVector.Magnitude();
+        ToCamVector *= 2.0f / DistToCar;
+        SunCoors = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue] + ToCamVector;
+        ToSunVector.x = DotProduct(GetMatrix().GetRight(), SunCoors);
+        ToSunVector.y = DotProduct(GetMatrix().GetForward(), SunCoors);
+        ToSunVector.z = 0.0f;
+        ToSunVector.Normalise();
+
+        CVector2D Vec1, Vec2;
+        Vec1.x = GetMatrix().GetForward().x;
+        Vec1.y = GetMatrix().GetForward().y;
+        Vec1.Normalise();
+        Vec2.x = ToCamVector.x;
+        Vec2.y = ToCamVector.y;
+        Vec2.Normalise();
+        float Strength = ABS(Vec1.x * Vec2.x + Vec1.y * Vec2.y);
+        if (Strength > 0.995f)
+            Strength = 1.0f;
+        else if (Strength > 0.99f)
+            Strength = (Strength - 0.99f) * 200.0f;
+        else
+            return;
+
+        if (DistToCar > 30.0f)
+        {
+        }
+        else if (DistToCar > 13.0f)
+            Strength *= (DistToCar - 13.0f) / 17.0f;
+        else
+            return;
+
+        Strength *= 0.8f;
+
+        ColourR = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreRed() + 2 * 255) / 3.0f;
+        ColourG = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreGreen() + 2 * 255) / 3.0f;
+        ColourB = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreBlue() + 2 * 255) / 3.0f;
+
+        CColModel *pColModel = &GetColModel();
+        CCollisionData *pColData = pColModel->GetCollisionData();
+
+        CCollision::CalculateTrianglePlanes(pColData);
+
+        for (; TranglesDone <= pColData->m_nNoOfTriangles - 2; TranglesDone += 2)
+        {
+            TriangleIndices[0] = pColData->m_pTriangleArray[TranglesDone].m_nIndex1;
+            TriangleCoors[0] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / 128.0f,
+                                       pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / 128.0f,
+                                       pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / 128.0f);
+
+            if (TriangleCoors[0].z > 0.0f)
+            {
+                TriangleIndices[1] = pColData->m_pTriangleArray[TranglesDone].m_nIndex2;
+                TriangleCoors[1] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / 128.0f,
+                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / 128.0f,
+                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / 128.0f);
+                TriangleIndices[2] = pColData->m_pTriangleArray[TranglesDone].m_nIndex3;
+                TriangleCoors[2] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / 128.0f,
+                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / 128.0f,
+                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / 128.0f);
+
+                PointsNotShared = 0;
+                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex1;
+                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
+                    TestIndex != TriangleIndices[2])
+                {
+                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
+                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
+                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    PointsNotShared++;
+                }
+                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex2;
+                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
+                    TestIndex != TriangleIndices[2])
+                {
+                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
+                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
+                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    PointsNotShared++;
+                }
+                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex3;
+                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
+                    TestIndex != TriangleIndices[2])
+                {
+                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
+                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
+                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    PointsNotShared++;
+                }
+
+                if (PointsNotShared == 1)
+                {
+                    CVector CenterCoors =
+                        (TriangleCoors[0] + TriangleCoors[1] + TriangleCoors[2] + TriangleCoors[3]) * 0.25f;
+                    Length =
+                        MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y)) * 1.4f;
+                    if (Length > 0.6f)
+                    {
+                        Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y,
+                                                                     Length * ToSunVector.z));
+                        Coors += ToCamVector;
+                        CCoronas::RegisterCorona((uint32)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB,
+                                                 255, Coors, CWeather::SunGlare * 0.9f, 90.0f,
+                                                 CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
+                                                 CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,
+                                                 0.0f, false, 1.5f, false, 15.0f, false, false);
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
