@@ -5,13 +5,26 @@
 #include <rpworld.h>
 
 #include "Sprite.h"
+#include "color.h"
+#include "sprite2d.h"
 #include "../Core/Entity.h"
 #include "../Effects/fx.h"
 #include "../Maths/Vector.h"
 #include "../Collision/ColModel.h"
+#include "../Core/Pools.h"
+#include "../Core/PtrList.h"
+#include "../Core/Sector.h"
+#include "../Core/TimeCycle.h"
+#include "../Core/World.h"
+#include "../Maths/Maths.h"
+#include "../ModelInfo/BaseModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/Vehicle.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
+#include "../skeleton/skeleton.h"
 
 // defined in Pad.cpp (no header of its own is known)
 void LittleTest();
@@ -66,7 +79,7 @@ static inline bool HasExploded(CObject *pObject) { return pObject->m_nObjectFlag
 static inline bool HasBeenShattered(CObject *pObject) { return pObject->m_nObjectFlags.bHasBeenShattered; }
 static inline bool IsInvisible(CEntity *pEntity) { return !pEntity->GetIsVisible(); }
 
-bool sub_70F950(CEntity *pEntity)
+inline bool sub_70F950(CEntity *pEntity)
 {
     if (pEntity->GetIsTypeObject())
         return IsInvisible(pEntity) || HasExploded((CObject *)pEntity) || HasBeenShattered((CObject *)pEntity);
@@ -129,7 +142,9 @@ bool sub_710b50(const CVector &vecDirection)
     return true;
 }
 
-inline CStencilShadowObject *sub_710ba0(CEntity *pEntity)
+/* The entity's shadow, if it has one. Everything but ListEntities' vehicle loop has this inlined, and that loop calls
+   sub_710ba0 */
+inline CStencilShadowObject *FindStencilShadow(CEntity *pEntity)
 {
     for (CStencilShadowObject *pObject = pStencilShadowObjects; pObject; pObject = pObject->m_pNext)
     {
@@ -138,6 +153,8 @@ inline CStencilShadowObject *sub_710ba0(CEntity *pEntity)
     }
     return NULL;
 }
+
+CStencilShadowObject *sub_710ba0(CEntity *pEntity);
 
 /* Moves pObject from the list ppFrom heads to the head of ppTo's */
 inline void sub_710bc0(CStencilShadowObject **ppFrom, CStencilShadowObject **ppTo, CStencilShadowObject *pObject)
@@ -207,6 +224,140 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
     }
 }
 
+/* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
+#ifdef NONMATCHING
+// Same instructions, 326 bytes off: the original stores each vertex's colour right after its position, where cl sinks
+// the six colour stores below the positions, with the counters' updates in other places. Setting the colour before the
+// position, all positions before all colours, writing the buffers without sub_70F900 and sub_70F930, and moving i += 6
+// all came out further off
+bool sub_710d50(const CRGBA &colourArg)
+{
+    CRGBA colour = colourArg;
+    CStencilShadowObject *pNext;
+
+    sub_70F8F0();
+    for (CStencilShadowObject *pObject = pStencilShadowObjects; pObject; pObject = pNext)
+    {
+        CVector *pShadowVertices;
+        Int32 numQuads;
+        Int32 i;
+        Int32 q;
+
+        pNext = pObject->m_pNext;
+        pShadowVertices = pObject->m_pVertices;
+        numQuads = pObject->m_nNumVertices / 6;
+        i = 0;
+        for (q = 0; q < numQuads; q++)
+        {
+            CVector v0 = pShadowVertices[i + 0];
+            CVector v1 = pShadowVertices[i + 1];
+            CVector v2 = pShadowVertices[i + 2];
+            CVector v3 = pShadowVertices[i + 3];
+            CVector v4 = pShadowVertices[i + 4];
+            CVector v5 = pShadowVertices[i + 5];
+            Int32 first;
+
+            i += 6;
+            sub_710cc0(6, 6);
+            RwImVertexIndex *pIndices = sub_70F900(&first, 6);
+            pIndices[0] = first;
+            pIndices[1] = first + 1;
+            pIndices[2] = first + 2;
+            pIndices[3] = first + 3;
+            pIndices[4] = first + 4;
+            pIndices[5] = first + 5;
+            RwIm3DVertex *pVertices = sub_70F930(6);
+            RwIm3DVertexSetPos(&pVertices[0], v0.x, v0.y, v0.z);
+            RwIm3DVertexSetRGBA(&pVertices[0], colour.red, colour.green, colour.blue, colour.alpha);
+            RwIm3DVertexSetPos(&pVertices[1], v1.x, v1.y, v1.z);
+            RwIm3DVertexSetRGBA(&pVertices[1], colour.red, colour.green, colour.blue, colour.alpha);
+            RwIm3DVertexSetPos(&pVertices[2], v2.x, v2.y, v2.z);
+            RwIm3DVertexSetRGBA(&pVertices[2], colour.red, colour.green, colour.blue, colour.alpha);
+            RwIm3DVertexSetPos(&pVertices[3], v3.x, v3.y, v3.z);
+            RwIm3DVertexSetRGBA(&pVertices[3], colour.red, colour.green, colour.blue, colour.alpha);
+            RwIm3DVertexSetPos(&pVertices[4], v4.x, v4.y, v4.z);
+            RwIm3DVertexSetRGBA(&pVertices[4], colour.red, colour.green, colour.blue, colour.alpha);
+            RwIm3DVertexSetPos(&pVertices[5], v5.x, v5.y, v5.z);
+            RwIm3DVertexSetRGBA(&pVertices[5], colour.red, colour.green, colour.blue, colour.alpha);
+        }
+        if ((pObject->m_nNumVertices / 3) & 1)
+        {
+            CVector v0 = pShadowVertices[i + 0];
+            CVector v1 = pShadowVertices[i + 1];
+            CVector v2 = pShadowVertices[i + 2];
+            Int32 first;
+
+            sub_710cc0(3, 3);
+            RwImVertexIndex *pIndices = sub_70F900(&first, 3);
+            pIndices[0] = first;
+            pIndices[1] = first + 1;
+            pIndices[2] = first + 2;
+            RwIm3DVertex *pVertices = sub_70F930(3);
+            RwIm3DVertexSetPos(&pVertices[0], v0.x, v0.y, v0.z);
+            RwIm3DVertexSetRGBA(&pVertices[0], colour.red, colour.green, colour.blue, colour.alpha);
+            RwIm3DVertexSetPos(&pVertices[1], v1.x, v1.y, v1.z);
+            RwIm3DVertexSetRGBA(&pVertices[1], colour.red, colour.green, colour.blue, colour.alpha);
+            RwIm3DVertexSetPos(&pVertices[2], v2.x, v2.y, v2.z);
+            RwIm3DVertexSetRGBA(&pVertices[2], colour.red, colour.green, colour.blue, colour.alpha);
+        }
+    }
+
+    if (TempBufferIndicesStored && TempBufferVerticesStored)
+    {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+        LittleTest();
+        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+        {
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            RwIm3DEnd();
+        }
+        TempBufferVerticesStored = 0;
+        TempBufferIndicesStored = 0;
+    }
+    return true;
+}
+#else
+bool sub_710d50(const CRGBA &colourArg);
+#endif
+
+/* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
+   type of shadow */
+static float sub_711160(CEntity *pEntity, const CVector &vecCentre)
+{
+    CColModel &colModel = pEntity->GetColModel();
+    CVector vecSphereCentre;
+
+    pEntity->TransformIntoWorldSpace(vecSphereCentre, colModel.GetBoundOffset());
+    float fRadius = colModel.GetBoundRadius();
+    float fDistance = (vecCentre - vecSphereCentre).Magnitude();
+    float fSign = 1.0f;
+
+    if (fDistance < fRadius)
+        fSign = -1.0f;
+    fDistance -= fRadius;
+    fSign *= fDistance;
+    fSign *= fDistance;
+    return fSign;
+}
+
+static float sub_7111f0(CEntity *pEntity, const CVector &vecCentre)
+{
+    CColModel &colModel = pEntity->GetColModel();
+    CVector vecSphereCentre;
+
+    pEntity->TransformIntoWorldSpace(vecSphereCentre, colModel.GetBoundOffset());
+    float fRadius = colModel.GetBoundRadius();
+    float fDistance = (vecCentre - vecSphereCentre).Magnitude();
+    float fSign = 1.0f;
+
+    if (fDistance < fRadius)
+        fSign = -1.0f;
+    fDistance -= fRadius;
+    fSign *= fDistance;
+    fSign *= fDistance;
+    return fSign;
+}
+
 CStencilShadowObject *CStencilShadowObject::Init(CEntity *pEntity, UInt8 type)
 {
     if (type > 0 && type <= 2)
@@ -262,11 +413,77 @@ void sub_711390()
     }
 }
 
+/* Renders the shadows: the volumes into the stencil buffer, front faces counting up and back faces down, then a
+   darkening rectangle over the screen wherever the count isn't zero */
+bool sub_7113b0()
+{
+    if (!sub_70f9b0())
+        return false;
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONMASK, (void *)0xffffffff);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONWRITEMASK, (void *)0xffffffff);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void *)rwSTENCILFUNCTIONALWAYS);
+    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void *)0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONINCR);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLFRONT);
+    sub_710d50(CRGBA(0, 0, 0, 255));
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONDECR);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+    sub_710d50(CRGBA(0, 0, 0, 255));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void *)1);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void *)rwSTENCILFUNCTIONLESSEQUAL);
+    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void *)rwSTENCILOPERATIONKEEP);
+    CSprite2d::InitPerFrame();
+
+    CRGBA colour(0, 0, 0, 50);
+
+    colour.alpha = (colour.alpha * CTimeCycle::GetShadowStrength()) >> 8;
+    CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), colour);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+    return true;
+}
+
 CStencilShadowObject *sub_7116E0(CEntity *pEntity, UInt8 type, bool bFindExisting)
 {
     if (bFindExisting)
     {
-        CStencilShadowObject *pObject = sub_710ba0(pEntity);
+        CStencilShadowObject *pObject = FindStencilShadow(pEntity);
 
         if (pObject)
             return pObject;
@@ -281,14 +498,157 @@ CStencilShadowObject *sub_7116E0(CEntity *pEntity, UInt8 type, bool bFindExistin
 
 void sub_711730(CEntity *pEntity)
 {
-    CStencilShadowObject *pObject = sub_710ba0(pEntity);
+    CStencilShadowObject *pObject = FindStencilShadow(pEntity);
 
     if (pObject)
         pObject->Shutdown();
 }
 
+static inline bool HasShadowTriangles(CEntity *pEntity)
+{
+    CColModel *pColModel = &pEntity->GetColModel();
+
+    return pColModel && pColModel->GetCollisionData() && pColModel->GetCollisionData()->m_hasShadowTris;
+}
+
+/* Gives the list's entities near vecCentre a shadow; false once there are no free shadows left */
+// FAKEMATCH (#1525): a plain inline isn't inlined into ListEntities, so the original may have had this written out
+// twice, or as a macro
+__forceinline bool ListEntitiesInList(CPtrList &list, const CVector &vecCentre)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->m_nFlags.bIsProcObject || sub_70F950(pEntity) || !HasShadowTriangles(pEntity))
+            continue;
+        if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
+            continue;
+        pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+        if (!pEntity->IsInCurrentArea())
+            continue;
+        if (CModelInfo::GetModelInfo(pEntity->m_nModelIndex)->GetModelType() != MI_TYPE_ATOMIC)
+            continue;
+        if (FindStencilShadow(pEntity))
+            continue;
+        if (sub_711160(pEntity, vecCentre) <= 2500.0f)
+        {
+            if (!pFreeStencilShadowObjects)
+                return false;
+            pFreeStencilShadowObjects->Init(pEntity, 1);
+            if (!pFreeStencilShadowObjects)
+                return false;
+        }
+    }
+    return true;
+}
+
+/* Drops the shadows that are no longer wanted and, unless bCleanUpOnly, gives the vehicles, buildings and objects within
+   50 of vecCentre theirs. False when it ran out of free shadows. The if/else and the nested ifs keep one epilogue for
+   every return true, as the original has */
+bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
+{
+    CStencilShadowObject *pObject;
+    CStencilShadowObject *pNext;
+
+    if (bCleanUpOnly)
+    {
+        for (pObject = pStencilShadowObjects; pObject; pObject = pNext)
+        {
+            CEntity *pEntity = pObject->m_pOwner;
+
+            pNext = pObject->m_pNext;
+            if (!pEntity || sub_70F950(pEntity))
+                pObject->Shutdown();
+        }
+    }
+    else
+    {
+        for (pObject = pStencilShadowObjects; pObject; pObject = pNext)
+        {
+            CEntity *pEntity = pObject->m_pOwner;
+
+            pNext = pObject->m_pNext;
+            if (pEntity && !sub_70F950(pEntity))
+            {
+                switch (pObject->m_nType)
+                {
+                case 1:
+                    if (sub_711160(pEntity, vecCentre) > 2500.0f || !pEntity->IsInCurrentArea())
+                        pObject->Shutdown();
+                    break;
+                case 2:
+                    if (sub_7111f0(pEntity, vecCentre) > 2500.0f)
+                        pObject->Shutdown();
+                    break;
+                }
+            }
+            else
+                pObject->Shutdown();
+        }
+
+        if (pFreeStencilShadowObjects)
+        {
+            CVehiclePool *pPool = CPools::ms_pVehiclePool;
+            Int32 size = pPool->GetSize();
+
+            for (Int32 i = 0; i < size; i++)
+            {
+                CVehicle *pVehicle = pPool->GetSlot(i);
+
+                if (pVehicle && HasShadowTriangles(pVehicle) && pVehicle->m_listEntryInfo.GetHeadPtr() &&
+                    !sub_710ba0(pVehicle) && sub_7111f0(pVehicle, vecCentre) <= 2500.0f)
+                {
+                    if (!pFreeStencilShadowObjects)
+                        return false;
+                    pFreeStencilShadowObjects->Init(pVehicle, 2);
+                    if (!pFreeStencilShadowObjects)
+                        return false;
+                }
+            }
+
+            if (pFreeStencilShadowObjects)
+            {
+                CVector vecPos = vecCentre;
+                float fMinX = vecPos.x - 50.0f;
+                float fMinY = vecPos.y - 50.0f;
+                float fMaxX = vecPos.x + 50.0f;
+                float fMaxY = vecPos.y + 50.0f;
+                Int32 nLeft = MAX((Int32)CMaths::Floor(fMinX / 50.0f + 60.0f), 0);
+                Int32 nTop = MAX((Int32)CMaths::Floor(fMinY / 50.0f + 60.0f), 0);
+                Int32 nRight = MIN((Int32)CMaths::Floor(fMaxX / 50.0f + 60.0f), 119);
+                Int32 nBottom = MIN((Int32)CMaths::Floor(fMaxY / 50.0f + 60.0f), 119);
+
+                CWorld::AdvanceCurrentScanCode();
+                for (Int32 y = nTop; y <= nBottom; y++)
+                {
+                    for (Int32 x = nLeft; x <= nRight; x++)
+                    {
+                        if (!ListEntitiesInList(CWorld::GetSector(x, y).GetOverlapBuildingPtrList(), vecCentre))
+                            return false;
+                        if (!ListEntitiesInList(CWorld::GetRepeatSector(x, y).GetOverlapObjectPtrList(), vecCentre))
+                            return false;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// FAKEMATCH (#1525): the original calls this from ListEntities' vehicle loop, and only the pragma keeps cl from
+// inlining it there
+#pragma auto_inline(off)
+CStencilShadowObject *sub_710ba0(CEntity *pEntity)
+{
+    return FindStencilShadow(pEntity);
+}
+#pragma auto_inline(on)
+
 /* Still in asm */
-void CStencilShadows__ListEntities(const CVector &vecCentre, bool bFindExisting);
 void sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre);
 void someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVector &vecCentre);
 
