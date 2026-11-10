@@ -1183,8 +1183,6 @@ bool CEventDamage::IsCriminalEvent() const
     return false;
 }
 
-#ifdef NONMATCHING
-// The original tests the weapon as <= 9, <= 40 or == 41, then 49 or 50, with the blocks for run over before those for shot.
 void CEventDamage::ReportCriminalEvent(CPed *pPed) const
 {
     if (IsCriminalEvent() && m_pInflictor)
@@ -1199,7 +1197,7 @@ void CEventDamage::ReportCriminalEvent(CPed *pPed) const
                 FindPlayerWanted(-1)->RegisterCrime(CRIME_HIT_PED, m_pInflictor->GetPosition(), (uint32)pPed,
                                                     bPoliceDontCare);
         }
-        else if (m_eWeaponUsed <= WEAPONTYPE_SPRAYCAN)
+        else if (m_eWeaponUsed <= WEAPONTYPE_DETONATOR || m_eWeaponUsed == WEAPONTYPE_SPRAYCAN)
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
                 FindPlayerWanted(-1)->RegisterCrime(CRIME_SHOOT_COP, m_pInflictor->GetPosition(), (uint32)pPed,
@@ -1219,7 +1217,6 @@ void CEventDamage::ReportCriminalEvent(CPed *pPed) const
         }
     }
 }
-#endif
 
 bool CEventDamage::DoInformVehicleOccupants(CPed *pPed) const
 {
