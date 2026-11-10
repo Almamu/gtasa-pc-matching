@@ -192,7 +192,7 @@ int CTagManager::GetPercentageTaggedInArea(CRect &area)
 
 CEntity *CTagManager::GetNearestTag(const CVector &posn)
 {
-    float nearestDist = 3.4028235e38f;
+    float nearestDist = 3.402823466e+38f;
     int32 nearestTag = -1;
     int32 i = ms_numTags;
 
