@@ -47,6 +47,7 @@ public:
         FLYINGCARS_CHEAT = 48,
         STRONGGRIP_CHEAT = 28,
         BACKTOTHEFUTURE_CHEAT = 34,
+        FLYINGFISH_CHEAT = 35,
         VEHICLEOFDEATH_CHEAT = 52,
         NITRO_CHEAT = 53,
         // Cars float away when hit (used by CPhysical's collision response).

@@ -37,6 +37,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f1120,src/Game/Vehicles/boat.cpp,??_GCBoat@@UAEPAXI@Z,matching,32,90,,,,
 6f1140,src/Game/Vehicles/boat.cpp,?SetModelIndex@CBoat@@UAEXI@Z,matching,64,90,,,,
 6f1180,src/Game/Vehicles/boat.cpp,?PreRender@CBoat@@UAEXXZ,matching,1520,90,848910,32,cc,848910
+6f1770,src/Game/Vehicles/boat.cpp,?ProcessControl@CBoat@@UAEXXZ,matching,2416,90,848930,32,cc,848930
 6f20e0,src/Game/Vehicles/boat.cpp,?Teleport@CBoat@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6f21b0,src/Game/Vehicles/boat.cpp,?BlowUpCar@CBoat@@UAEXPAVCEntity@@E@Z,matching,928,90,848950,32,cc,848950
 6f2550,src/Game/Vehicles/boat.cpp,?AddWakePoint@CBoat@@QAEXVCVector@@@Z,nonmatching,448,90,,,,
