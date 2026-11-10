@@ -860,33 +860,32 @@ void CCheat::LoveConquersAllCheat()
     }
 }
 
-#ifdef NONMATCHING
-// Both inline ClearVehiclePopulationCheats here, where the original calls it. The logging compiler says early=-85, so it's
-// only left out when its body isn't compiled yet, as in BeachPartyCheat and FunhouseCheat. Android's function order, the
-// table above, an inline in the class, moving these two ahead of BeachPartyCheat and stubs for the four cheats that wait for
-// Events.h didn't change which functions see it.
+// FAKEMATCH (#1517): the cheat goes through a local. The original calls ClearVehiclePopulationCheats here and inlines it in
+// NinjaCheat; given the constant, cl scores the call early=-85 and inlines it, and through a local it's early=104, a call
 void CCheat::AllCarsAreShitCheat()
 {
     m_aCheatsActive[ALLCARSARESHIT_CHEAT] = !m_aCheatsActive[ALLCARSARESHIT_CHEAT];
 
     if (m_aCheatsActive[ALLCARSARESHIT_CHEAT])
     {
-        ClearVehiclePopulationCheats(ALLCARSARESHIT_CHEAT);
+        eCheat thisCheat = ALLCARSARESHIT_CHEAT;
+        ClearVehiclePopulationCheats(thisCheat);
         CStreaming::ReclassifyLoadedCars();
     }
 }
 
+// FAKEMATCH (#1517): as AllCarsAreShitCheat
 void CCheat::AllCarsAreGreatCheat()
 {
     m_aCheatsActive[ALLCARSAREGREAT_CHEAT] = !m_aCheatsActive[ALLCARSAREGREAT_CHEAT];
 
     if (m_aCheatsActive[ALLCARSAREGREAT_CHEAT])
     {
-        ClearVehiclePopulationCheats(ALLCARSAREGREAT_CHEAT);
+        eCheat thisCheat = ALLCARSAREGREAT_CHEAT;
+        ClearVehiclePopulationCheats(thisCheat);
         CStreaming::ReclassifyLoadedCars();
     }
 }
-#endif
 
 void CCheat::FlyboyCheat()
 {
