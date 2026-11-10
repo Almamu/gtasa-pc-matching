@@ -158,6 +158,7 @@ public:
     static CMouseControllerState NewMouseControllerState;
     static CMouseControllerState OldMouseControllerState;
     static bool8 m_bMapPadOneToPadTwo;
+    static bool8 m_bDebugCamPCOn;
     // Android's returns bool and reads its touch library: PC's returns a byte (mov al, 1) and reads both Enter keys
     // from the keyboard state (CPad__isEnterJustPressed, 0x4d5980)
     bool8 GetReturnJustDown()
@@ -256,6 +257,9 @@ public:
                                                   const CControllerState &From2ndController);
     void StartShake_Train(float X, float Y);
     Int32 GetWeapon(CPlayerPed *pPed);
+#ifdef NONMATCHING
+    void ResetAverageWeapon();  // only a draft defines it yet
+#endif
     Bool8 WeaponJustDown(CPlayerPed *pPed);
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
@@ -316,6 +320,11 @@ public:
     Bool8 SniperZoomOut();
     Int16 SniperModeLookLeftRight(CPed *pPed);
     Int16 SniperModeLookUpDown(CPed *pPed);
+#ifdef NONMATCHING
+    // only the sniper drafts use them yet
+    static bool8 bSniperAllowMovement;
+    static bool8 bSniperAimWithRightStick;
+#endif
     bool GetAnaloguePadUp();
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();
