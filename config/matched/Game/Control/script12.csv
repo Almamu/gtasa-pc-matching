@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+43e090,src/Game/Control/script12.cpp,?GetCentre@CEntryExit@@QAEXAAVCVector@@@Z,matching,48,90,,,,
 474540,src/Game/Control/script12.cpp,?DotProduct@@YAMABVCVector2D@@0@Z,matching,32,90,,,,
 474560,src/Game/Control/script12.cpp,?PersistLookAt@CCamera@@QAEX_N@Z,matching,16,90,,,,
 474570,src/Game/Control/script12.cpp,?PersistPosition@CCamera@@QAEX_N@Z,matching,16,90,,,,
