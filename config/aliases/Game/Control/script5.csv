@@ -2,6 +2,7 @@ name,label
 ?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
 ?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?CollectParameters@CRunningScript@@QAEXF@Z,_ZN14CRunningScript17CollectParametersEs
+?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
 ?FindGroundZForCoord@CWorld@@SAMMM@Z,_ZN6CWorld19FindGroundZForCoordEff
 ?FindObjectsKindaColliding@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld25FindObjectsKindaCollidingERK7CVectorfbPssPP7CEntitybbbbb
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
@@ -34,6 +35,7 @@ name,label
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nTotalMissionPeds@CPopulation@@2HA,_ZN11CPopulation20ms_nTotalMissionPedsE
+?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?nNoTempObjects@CObject@@2GA,_ZN7CObject14nNoTempObjectsE
 __local_src_Game_Control_script5_?$S13@?1??ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z@4IA,unk_a95778
 __local_src_Game_Control_script5_?aTempColPoints@?1??ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z@4PAVCColPoint@@A,unk_a951f8
