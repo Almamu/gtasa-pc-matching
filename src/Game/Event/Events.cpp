@@ -2991,11 +2991,6 @@ CEventInAir::~CEventInAir()
 {
 }
 
-#ifdef NONMATCHING
-// The original has the one `xor al, al` block in line after the first test, with every later failure jumping back
-// to it, and ends with `test al, al / setne al` after IsAlive. Here the block goes after the last `return false`, and
-// pPed and pTaskActive swap esi and edi. Separate `if`s for every test, `&&` in the last return and an `||` of the
-// later tests didn't change that.
 bool CEventInAir::AffectsPed(CPed *pPed) const
 {
     CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
@@ -3006,11 +3001,18 @@ bool CEventInAir::AffectsPed(CPed *pPed) const
     CTask *pTaskActiveSimplest = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
     if (pTaskActiveSimplest && pTaskActiveSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL)
         return false;
-    if (pPed->GetDamageEntity() || !pPed->GetUsesCollision() || pPed->m_pAttachToEntity)
+    if (pPed->GetDamageEntity())
         return false;
-    return CPedGeometryAnalyser::IsInAir(*pPed) && pPed->IsAlive();
+    if (!pPed->GetUsesCollision())
+        return false;
+    if (pPed->m_pAttachToEntity)
+        return false;
+    if (!CPedGeometryAnalyser::IsInAir(*pPed))
+        return false;
+    if (!pPed->IsAlive())
+        return false;
+    return true;
 }
-#endif
 
 CEventVehicleDied::CEventVehicleDied(CVehicle *pDeadVehicle)
 {
@@ -4168,13 +4170,11 @@ bool CEventSeenPanickedPed::AffectsPed(CPed *pPed) const
     return f2 < 100.0f;
 }
 
-#ifdef NONMATCHING
-// The original pushes esi only after the first test, which returns through an epilogue of its own, and ends in
-// test al, al / setne al on IntersectEdge's result; cl pushes esi on entry and returns the result as it is. != false
-// gives neg / sbb instead, and nesting the rest didn't move the push.
 bool CEventPotentialWalkIntoFire::AffectsPed(CPed *pPed) const
 {
-    if (!pPed->IsAlive() || m_iMoveState == PEDMOVE_STILL)
+    if (!pPed->IsAlive())
+        return false;
+    if (m_iMoveState == PEDMOVE_STILL)
         return false;
     CTask *pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
     if (!pTask || !CTask::IsGoToTask(pTask))
@@ -4186,9 +4186,8 @@ bool CEventPotentialWalkIntoFire::AffectsPed(CPed *pPed) const
     sphere.Set(m_fFireRadius, m_vFirePos, 0, 0, 255);
     CVector v1;
     CVector v2;
-    return sphere.IntersectEdge(pPed->GetPosition(), vTarget, v1, v2);
+    return sphere.IntersectEdge(pPed->GetPosition(), vTarget, v1, v2) ? true : false;
 }
-#endif
 
 bool CEventPedCollisionWithPed::TakesPriorityOver(const CEvent &otherEvent) const
 {
