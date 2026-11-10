@@ -2523,10 +2523,6 @@ bool CTaskSimpleDoHandSignal::MakeAbortable(CPed *pPed, const int iPriority, con
     return true;
 }
 
-#ifdef NONMATCHING
-// The code is the original's, but cl gives each `return false` its own copy of the epilogue (0x117 bytes against
-// 0xf0), where the original has one that the other paths jump back to. Nested ifs, an else-if chain, a result local
-// and returning from inside each branch didn't change it
 bool CTaskSimpleDoHandSignal::ProcessPed(CPed *pPed)
 {
     if (!pPed->GetIsOnScreen())
@@ -2547,21 +2543,16 @@ bool CTaskSimpleDoHandSignal::ProcessPed(CPed *pPed)
         {
             pTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
         }
-        return false;
     }
     else
     {
-        if (pTask)
-        {
-            if (pTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM)
-                return true;
-        }
-        else
+        if (!pTask)
+            return true;
+        if (pTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM)
             return true;
     }
     return false;
 }
-#endif
 
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexSignalAtPed
