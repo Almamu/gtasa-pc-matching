@@ -6,6 +6,7 @@ name,label
 ??0?$CStore@VCPedModelInfo@@$0BBG@@@QAE@XZ,CPedsModels__constructor
 ??0?$CStore@VCVehicleModelInfo@@$0NE@@@QAE@XZ,ModelCarsData__constructor
 ??0?$CStore@VCWeaponModelInfo@@$0DD@@@QAE@XZ,ModelWeapData__constructor
+??0CPedModelInfo@@QAE@XZ,_ZN13CPedModelInfoC2Ev
 ??1?$CStore@VCAtomicModelInfo@@$0DGLA@@@QAE@XZ,_ZN6CStoreI16CAtomicModelInfoLi14000EED2Ev
 ??1?$CStore@VCClumpModelInfo@@$0FM@@@QAE@XZ,_ZN6CStoreI15CClumpModelInfoLi92EED2Ev
 ??1?$CStore@VCDamageAtomicModelInfo@@$0EG@@@QAE@XZ,_ZN6CStoreI22CDamageAtomicModelInfoLi70EED2Ev
@@ -13,6 +14,7 @@ name,label
 ??1?$CStore@VCPedModelInfo@@$0BBG@@@QAE@XZ,ModelPedsData__destructor
 ??1?$CStore@VCVehicleModelInfo@@$0NE@@@QAE@XZ,ModelCarsData__destructor
 ??1?$CStore@VCWeaponModelInfo@@$0DD@@@QAE@XZ,_ZN6CStoreI16CWeaponModelInfoLi51EED2Ev
+??1CPedModelInfo@@UAE@XZ,_ZN13CPedModelInfoD2Ev
 ??3@YAXPAX@Z,_ZdlPv
 ??_7CAtomicModelInfo@@6B@,_ZTV16CAtomicModelInfo
 ??_7CBaseModelInfo@@6B@,_ZTV14CBaseModelInfo

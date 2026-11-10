@@ -2,7 +2,11 @@ label,base,offset
 CLodTimeModelInfo_init,__placed_f4c5e30,0
 CLodTimeModelInfo_init2,__placed_f84bc70,0
 CModelBase__clear_0,__placed_f4c6200,0
+CPedsModels__constructor,__placed_f4c67d0,0
+ModelCarsData__constructor,__placed_f4c5f50,0
+ModelHierData__constructor,__placed_f4c5ef0,0
 ModelTobjData__constructor,__placed_f4c5dd0,0
+ModelWeapData__constructor,__placed_f4c5e90,0
 _ZN10CModelInfo10InitialiseEv,__placed_f4c6810,0
 _ZN10CModelInfo10IsBmxModelEi,__placed_f4c5c20,0
 _ZN10CModelInfo10IsCarModelEi,__placed_f4c5aa0,0
@@ -144,6 +148,7 @@ loc_4c65b3,__placed_f4c63e0,467
 loc_4c65c5,__placed_f4c63e0,485
 loc_4c65d6,__placed_f4c63e0,502
 lodAtomicModels_init,__placed_f84bc30,0
+lodAtomicModels_init2,__placed_f4c5d70,0
 modelinfo_cpp,__placed_f84bc90,0
 pedModels_init,__placed_f84bcf0,0
 sub_84bbd0,__placed_f84bbd0,0
