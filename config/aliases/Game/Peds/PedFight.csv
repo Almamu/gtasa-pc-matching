@@ -13,6 +13,10 @@ _RwFrameCreate,_Z13RwFrameCreatev
 _RwFrameForAllChildren,_Z21RwFrameForAllChildrenP7RwFramePFS0_S0_PvES1_
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 _RwFrameTransform,_Z16RwFrameTransformP7RwFramePK11RwMatrixTag15RwOpCombineType
+__local_src_Game_Peds_PedFight_?fScaleImpact@?KD@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,unk_8d22a8
+__local_src_Game_Peds_PedFight_?fScaleImpactBikes@?KD@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,unk_8d22ac
+__local_src_Game_Peds_PedFight_?fScaleMass@?KD@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,unk_8d22a0
+__local_src_Game_Peds_PedFight_?fScaleOffset@?KD@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,unk_8d22a4
 __local_src_Game_Peds_PedFight__GAME_ACCELERATION_CONST,unk_c098a8
 __local_src_Game_Peds_PedFight__GAME_VELOCITY_CONST,unk_c098b0
 __local_src_Game_Peds_PedFight__G_fGravity,unk_c098ac
@@ -22,9 +26,11 @@ __local_src_Game_Peds_PedFight__HEADER_CONST_3_6,unk_86c654
 __local_src_Game_Peds_PedFight__HEADER_CONST_50,unk_86c658
 __local_src_Game_Peds_PedFight__MAX_HORIZ_MOUSE_ACCEL,unk_86c650
 __local_src_Game_Peds_PedFight__MIN_HORIZONTAL_ACCEL,unk_c0989c
+__real@3cb851ec,unk_866fc0
 __real@3d800000,unk_858620
 __real@3e4ccccd,unk_858cc4
 __real@3e8e38eb,unk_858630
+__real@3f60624dd2f1a9fc,unk_8631f8
 __real@3f800000,fOne
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628

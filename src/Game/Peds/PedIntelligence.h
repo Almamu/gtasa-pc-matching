@@ -352,6 +352,10 @@ public:
     static const float ms_fMinVelToDamagePedSqr;
     static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
+#ifdef NONMATCHING
+    // only CPed::KillPedWithCar, a draft, uses it
+    void SetHitByCar() { m_bAlreadyHitByCar = true; }
+#endif
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
 
@@ -438,6 +442,10 @@ class CPedIntelligence
     // task and the event read m_stuckChecker themselves
     friend class CTaskComplexStuckInAir;
     friend class CEventStuckInAir;
+#ifdef NONMATCHING
+    // CPed::KillPedWithCar, a draft, calls m_collisionEventScanner.SetHitByCar()
+    friend class CPed;
+#endif
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34
