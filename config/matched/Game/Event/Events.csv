@@ -47,7 +47,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ac700,src/Game/Event/Events.cpp,?CanBeInterruptedBySameEvent@CEventGunShot@@UBE_NXZ,matching,16,90,,,,
 4ac710,src/Game/Event/Events.cpp,?GetEventPriority@CEventGunShot@@UBEHXZ,matching,16,90,,,,
 4ac720,src/Game/Event/Events.cpp,??1CEventGunShot@@UAE@XZ,matching,96,90,839960,32,cc,839960
-4ac780,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventGunShot@@UBE_NABVCEvent@@@Z,nonmatching,144,90,,,,
+4ac780,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventGunShot@@UBE_NABVCEvent@@@Z,matching,144,90,,,,
 4ac810,src/Game/Event/Events.cpp,?IsCriminalEvent@CEventGunShot@@UBE_NXZ,matching,32,90,,,,
 4ac830,src/Game/Event/Events.cpp,?ReportCriminalEvent@CEventGunShot@@UBEXPAVCPed@@@Z,matching,16,90,,,,
 4ac840,src/Game/Event/Events.cpp,??0CEventVehicleCollision@@QAE@GMPBVCVehicle@@ABVCVector@@1HG@Z,matching,176,90,839980,32,cc,839980
@@ -228,7 +228,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4af760,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleToSteal@@UBE_NPAVCPed@@@Z,matching,192,90,,,,
 4af820,src/Game/Event/Events.cpp,??0CEventAcquaintancePed@@QAE@PAVCPed@@@Z,matching,112,90,839ec0,32,cc,839ec0
 4af890,src/Game/Event/Events.cpp,??1CEventAcquaintancePed@@UAE@XZ,matching,96,90,839ee0,32,cc,839ee0
-4af8f0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,nonmatching,128,90,,,,
+4af8f0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,matching,128,90,,,,
 4af970,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventAcquaintancePed@@UBE_NPAVCPedGroup@@@Z,matching,192,90,,,,
 4afa30,src/Game/Event/Events.cpp,?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,matching,96,90,,,,
 4afa90,src/Game/Event/Events.cpp,?AffectsPed@CEventAcquaintancePedHateBadlyLit@@UBE_NPAVCPed@@@Z,matching,176,90,,,,

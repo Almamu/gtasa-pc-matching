@@ -655,29 +655,27 @@ CEventGunShot::~CEventGunShot()
         m_pFiringEntity->CleanUpOldReference(&m_pFiringEntity);
 }
 
-#ifdef NONMATCHING
-// The original inlines the base class's TakesPriorityOver and keeps both `return false`s apart; this is 3 bytes longer, with the branches after the type test laid out otherwise.
 bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
 {
     if (otherEvent.GetEventType() == GetEventType())
     {
         const CEventGunShot &otherGunShotEvent = (const CEventGunShot &)otherEvent;
-        const bool bIsPlayer =
-            m_pFiringEntity && m_pFiringEntity->GetIsTypePed() && ((CPed *)m_pFiringEntity)->IsPlayer();
-        const bool bIsOtherPlayer = otherGunShotEvent.m_pFiringEntity &&
-                                    otherGunShotEvent.m_pFiringEntity->GetIsTypePed() &&
-                                    ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer();
+        bool bIsPlayer;
+        if (m_pFiringEntity && m_pFiringEntity->GetIsTypePed())
+            bIsPlayer = ((CPed *)m_pFiringEntity)->IsPlayer();
+        else
+            bIsPlayer = false;
+        bool bIsOtherPlayer;
+        if (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetIsTypePed())
+            bIsOtherPlayer = ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer();
+        else
+            bIsOtherPlayer = false;
         if (bIsPlayer)
-        {
-            if (!bIsOtherPlayer)
-                return true;
-            return false;
-        }
+            return bIsOtherPlayer ? false : true;
         return false;
     }
     return CEvent::TakesPriorityOver(otherEvent);
 }
-#endif
 
 bool CEventGunShot::IsCriminalEvent() const
 {
@@ -2403,27 +2401,27 @@ CEventAcquaintancePed::~CEventAcquaintancePed()
         m_pAcquaintancePed->CleanUpOldReference((CEntity **)&m_pAcquaintancePed);
 }
 
-#ifdef NONMATCHING
-// The same as CEventGunShot::TakesPriorityOver: the same code with the blocks laid out otherwise.
 bool CEventAcquaintancePed::TakesPriorityOver(const CEvent &otherEvent) const
 {
     if (otherEvent.GetEventType() == GetEventType())
     {
         const CEventAcquaintancePed &otherAcquaintanceEvent = (const CEventAcquaintancePed &)otherEvent;
-        const bool bIsPlayer = m_pAcquaintancePed && m_pAcquaintancePed->IsPlayer();
-        const bool bIsOtherPlayer =
-            otherAcquaintanceEvent.m_pAcquaintancePed && otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer();
+        bool bIsPlayer;
+        if (m_pAcquaintancePed)
+            bIsPlayer = m_pAcquaintancePed->IsPlayer();
+        else
+            bIsPlayer = false;
+        bool bIsOtherPlayer;
+        if (otherAcquaintanceEvent.m_pAcquaintancePed)
+            bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer();
+        else
+            bIsOtherPlayer = false;
         if (bIsPlayer)
-        {
-            if (!bIsOtherPlayer)
-                return true;
-            return false;
-        }
+            return bIsOtherPlayer ? false : true;
         return false;
     }
     return CEvent::TakesPriorityOver(otherEvent);
 }
-#endif
 
 bool CEventAcquaintancePed::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
