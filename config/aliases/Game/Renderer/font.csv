@@ -41,9 +41,9 @@ name,label
 ?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc
 ?Size@CFont@@1PAVCFontSize@@A,_ZN5CFont4SizeE
 ?Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont6SpriteE
+__local_src_Game_Renderer_font__$Ed[?PS2Sprite@CFont@@1PAVCSprite2d@@A],sub_856b60
 __local_src_Game_Renderer_font__MAX_HORIZ_MOUSE_ACCEL,unk_87289c
 __local_src_Game_Renderer_font__MIN_HORIZONTAL_ACCEL,unk_c71a58
-__local_src_Game_Renderer_font__$Ed[?PS2Sprite@CFont@@1PAVCSprite2d@@A],sub_856b60
 __local_src_Game_Renderer_font__fontBuffer,unk_c716b0
 __local_src_Game_Renderer_font__pFontBufferPosn,unk_c716a8
 __real@00000000,fZero
@@ -71,3 +71,6 @@ __real@42200000,unk_858a10
 __real@437f0000,sniperZoomValue
 _foreign_table,unk_8d5b98 + 64
 _sscanf,sscanf
+??_C@_04BDPOCIEB@?$HO?$CFc?$HO?$AA@,aC_0
+?RenderString@CFont@@SAXMMPAD0M@Z,_ZN5CFont12RenderStringEffPtS0_f
+?gString@@3PADA,gString

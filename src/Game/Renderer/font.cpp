@@ -16,6 +16,10 @@
 #include "../Text/messages.h"
 // the original's file works out Camera.h's constants at startup (854d80, #383)
 #include "../Core/Camera.h"
+#ifdef NONMATCHING
+// for ProcessCurrentString, a draft
+#include "../Core/Debug.h"
+#endif
 
 class CSprite
 {
@@ -407,6 +411,171 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 {
     ProcessCurrentString(true, x, y, pCharacters);
 }
+
+#ifdef NONMATCHING
+// PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
+// line is always copied into NewTempChars ahead of the rest of the string. A draft, 0x3c1 bytes against 0x3c0: the
+// original keeps FirstWord in bl from the start and tests the loop's `*pNewStringChars` twice on the way in, where cl
+// keeps FirstWord in a frame slot, uses ebx for 0, and jumps into the loop. bool, UInt8, an extra local, and Int32 or
+// declaration-time zeroes for NumberLines and NumberSpaces (the original zeroes both first) didn't change that
+Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
+{
+    char *pNewStringChars = NewStringChars;
+    char NewTempChars[256];
+    bool8 FirstWord;
+    Int16 NumberSpaces = 0;
+    float LastWordEndx;
+    char *LineCharStart;
+    float TempLengthTest;
+    float TempCoorx;
+    Int16 NumberLines = 0;
+    char PreviousColourTokenUsed = 0;
+
+    CRGBA original_colour = Details.Color;
+
+    float fCurrentX = 0.0f;
+    if (!Details.Centre && !Details.RightJustify)
+        fCurrentX = x;
+
+    float fCurrentY = y;
+
+    LineCharStart = pNewStringChars;
+    FirstWord = true;
+    LastWordEndx = 0.0f;
+
+    while (*pNewStringChars != '\0')
+    {
+        PS2Symbol = 0;
+
+        float WordWidth = GetStringWidth(pNewStringChars, false, false);
+
+        if (*pNewStringChars == '~')
+        {
+            CRGBA colour;
+            pNewStringChars = ParseToken(pNewStringChars, colour, true, &PreviousColourTokenUsed);
+        }
+
+        if (!Details.Centre)
+        {
+            if (Details.RightJustify)
+                TempLengthTest = x - Details.RightJustifyWrap;
+            else
+                TempLengthTest = Details.WrapEnd;
+        }
+        else
+            TempLengthTest = Details.Centrex;
+
+        if ((fCurrentX + WordWidth > TempLengthTest && !FirstWord) || NewLine)
+        {
+            float PixelsToAdd = 0.0f;
+            char *LastCharOfLine;
+
+            if (PS2Symbol)
+                pNewStringChars -= 3;
+
+            LastCharOfLine = pNewStringChars;
+
+            if (NewLine)
+                LastCharOfLine -= 3;
+
+            if (Details.Justify && !Details.Centre)
+                PixelsToAdd = (Details.WrapEnd - LastWordEndx) / NumberSpaces;
+
+            if (!Details.Centre)
+            {
+                TempCoorx = x;
+                if (Details.RightJustify)
+                {
+                    fCurrentX -= GetCharacterSize(0);
+                    TempCoorx = x - fCurrentX;
+                }
+            }
+            else
+                TempCoorx = x - fCurrentX * 0.5f;
+
+            NumberLines++;
+            if (PrintTheString)
+                RenderString(TempCoorx, fCurrentY, LineCharStart, LastCharOfLine, PixelsToAdd);
+
+            if (PreviousColourTokenUsed)
+            {
+                sprintf(gString, "~%c~", PreviousColourTokenUsed);
+
+                AsciiToGxtChar(gString, NewTempChars);
+
+                if (NewLine)
+                    LastCharOfLine += 3;
+
+                GxtCharStrcat(NewTempChars, LastCharOfLine);
+                pNewStringChars = NewTempChars;
+
+                PreviousColourTokenUsed = 0;
+            }
+
+            LineCharStart = pNewStringChars;
+            NewLine = false;
+
+            fCurrentY += GetHeight();
+
+            NumberSpaces = 0;
+            FirstWord = true;
+            LastWordEndx = 0.0f;
+
+            if (Details.Centre || Details.RightJustify)
+                fCurrentX = 0.0f;
+            else
+                fCurrentX = x;
+        }
+        else
+        {
+            pNewStringChars = GetNextSpace(pNewStringChars);
+            fCurrentX += WordWidth;
+
+            if (*pNewStringChars == '\0')
+            {
+                if (!Details.Centre)
+                {
+                    TempCoorx = x;
+                    if (Details.RightJustify)
+                        TempCoorx = x - fCurrentX;
+                }
+                else
+                    TempCoorx = x - fCurrentX * 0.5f;
+
+                NumberLines++;
+                if (PrintTheString)
+                    RenderString(TempCoorx, fCurrentY, LineCharStart, pNewStringChars, 0.0f);
+            }
+            else
+            {
+                if (!FirstWord)
+                    NumberSpaces++;
+
+                if (*pNewStringChars == '~')
+                {
+                }
+                else
+                {
+                    fCurrentX += GetCharacterSize(*pNewStringChars - ' ');
+                    if (*pNewStringChars == ' ')
+                        pNewStringChars++;
+                }
+
+                FirstWord = false;
+                LastWordEndx = fCurrentX;
+            }
+        }
+
+        if (PS2Symbol)
+            PS2Symbol = 0;
+    }
+
+    if (PrintTheString)
+        SetColor(original_colour);
+
+    return NumberLines;
+}
+#endif
 
 void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
 {
