@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f6280,src/Game/Peds/PedGroup.cpp,?Clone@CEventCreatePartnerTask@@UBEPAVCEvent@@XZ,matching,112,90,83de50,32,cc,83de50
 5f62f0,src/Game/Peds/PedGroup.cpp,?AffectsPed@CEventCreatePartnerTask@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
 5f6300,src/Game/Peds/PedGroup.cpp,??_GCEventCreatePartnerTask@@UAEPAXI@Z,matching,32,90,,,,
+5f6410,src/Game/Peds/PedGroup.cpp,?GetEventPriority@CEventCreatePartnerTask@@UBEHXZ,matching,16,90,,,,
 5f6430,src/Game/Peds/PedGroup.cpp,??0CPedGroupDefaultTaskAllocator@@QAE@XZ,matching,16,90,,,,
 5f6440,src/Game/Peds/PedGroup.cpp,??1CPedGroupDefaultTaskAllocator@@QAE@XZ,matching,16,90,,,,
 5f6450,src/Game/Peds/PedGroup.cpp,??0CPedGroupDefaultTaskAllocatorFollowAnyMeans@@QAE@XZ,matching,16,90,,,,
