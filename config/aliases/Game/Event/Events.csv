@@ -186,6 +186,7 @@ name,label
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
 ?From@CEventDamage@@AAEXABV1@@Z,_ZN12CEventDamage4FromERKS_
+?GetAnimGroup@CTaskSimpleFight@@QAE?AW4AssocGroupId@@XZ,sub_4abda0
 ?GetCurrentEvent@CEventHandlerHistory@@QBEPAVCEvent@@XZ,dummy_4B8CA0
 ?GetCurrentEventType@CEventHandler@@QBEHXZ,sub_4b8cc0
 ?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
@@ -218,6 +219,7 @@ name,label
 ?GetEventType@CEventVehicleThreat@@UBEHXZ,_ZNK19CEventVehicleThreat12GetEventTypeEv
 ?GetEventType@CEventVehicleToSteal@@UBEHXZ,_ZNK20CEventVehicleToSteal12GetEventTypeEv
 ?GetGroupId@CPedGroups@@SAHPAVCPedGroup@@@Z,_ZN10CPedGroups10GetGroupIdEP9CPedGroup
+?GetHitFallFlagSet@CTaskSimpleFight@@QAE_NXZ,sub_4abdc0
 ?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,_ZNK19CPedGroupMembership9GetLeaderEv
 ?GetLifeTime@CEventAreaCodes@@UBEHXZ,_ZNK15CEventAreaCodes11GetLifeTimeEv
 ?GetLifeTime@CEventCopCarBeingStolen@@UBEHXZ,_ZNK23CEventCopCarBeingStolen11GetLifeTimeEv
@@ -235,6 +237,7 @@ name,label
 ?GetLocalSoundLevel@CEventDamage@@UBEMXZ,_ZNK12CEventDamage18GetLocalSoundLevelEv
 ?GetLocalSoundLevel@CEventGroupEvent@@UBEMXZ,_ZNK16CEventGroupEvent18GetLocalSoundLevelEv
 ?GetMember@CPedGroupMembership@@QBEPAVCPed@@H@Z,_ZNK19CPedGroupMembership9GetMemberEi
+?GetNoHitFallFlagSet@CTaskSimpleFight@@QAE_NXZ,sub_4abdf0
 ?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSoundLevel@CEvent@@QBEMPBVCEntity@@ABVCVector@@@Z,sub_4b2850
@@ -296,6 +299,11 @@ __local_src_Game_Event_Events__HEADER_CONST_3_6,unk_85aac8
 __local_src_Game_Event_Events__HEADER_CONST_50,unk_85aacc
 __local_src_Game_Event_Events__MAX_HORIZ_MOUSE_ACCEL,unk_85aac4
 __local_src_Game_Event_Events__MIN_HORIZONTAL_ACCEL,unk_a9afa0
+__local_src_Game_Event_Events__PEDHEALTH_KNOCKDOWN,unk_85aaf4
+__local_src_Game_Event_Events__PLAYERPED_HITBREAK_LONG,unk_85ab04
+__local_src_Game_Event_Events__PLAYERPED_HITBREAK_SHORT,unk_85ab00
+__local_src_Game_Event_Events__PLAYERPED_KNOCKDOWN_BASIC,unk_85aaf8
+__local_src_Game_Event_Events__PLAYERPED_KNOCKDOWN_EXTRA,unk_85aafc
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@3c23d70a,unk_858c58
