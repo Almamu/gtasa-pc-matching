@@ -162,6 +162,7 @@ name,label
 ?AffectsPedGroup@CEventAcquaintancePed@@UBE_NPAVCPedGroup@@@Z,_ZNK21CEventAcquaintancePed15AffectsPedGroupEP9CPedGroup
 ?AffectsPedGroup@CEventDamage@@UBE_NPAVCPedGroup@@@Z,_ZNK12CEventDamage15AffectsPedGroupEP9CPedGroup
 ?AffectsPedGroup@CEventGroupEvent@@UBE_NPAVCPedGroup@@@Z,_ZNK16CEventGroupEvent15AffectsPedGroupEP9CPedGroup
+?ApplyMoveForce@CPhysical@@QAEXMMM@Z,sub_4abba0
 ?CanBeInterruptedBySameEvent@CEvent@@UBE_NXZ,_ZNK6CEvent27CanBeInterruptedBySameEventEv
 ?CanBeInterruptedBySameEvent@CEventDamage@@UBE_NXZ,_ZNK12CEventDamage27CanBeInterruptedBySameEventEv
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
@@ -242,6 +243,7 @@ name,label
 ?GetNoHitFallFlagSet@CTaskSimpleFight@@QAE_NXZ,sub_4abdf0
 ?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
+?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetSoundLevel@CEvent@@QBEMPBVCEntity@@ABVCVector@@@Z,sub_4b2850
 ?GetSourceEntity@CEventAcquaintancePed@@UBEPAVCEntity@@XZ,_ZNK21CEventAcquaintancePed15GetSourceEntityEv
 ?GetSourceEntity@CEventDamage@@UBEPAVCEntity@@XZ,_ZNK12CEventDamage15GetSourceEntityEv
@@ -299,6 +301,9 @@ name,label
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 __local_src_Game_Event_Events__$Ed[?ms_informFriendsEvents@CInformFriendsEventQueue@@0PAVCInformFriendsEvent@@A],sub_8561f0
 __local_src_Game_Event_Events__$Ed[?ms_informGroupEvents@CInformGroupEventQueue@@0PAVCInformGroupEvent@@A],sub_856210
+__local_src_Game_Event_Events__FALL_FORCE_MULT,unk_85ab10
+__local_src_Game_Event_Events__FALL_FORCE_Z_MAX,unk_85ab18
+__local_src_Game_Event_Events__FALL_FORCE_Z_MIN,unk_85ab14
 __local_src_Game_Event_Events__GAME_ACCELERATION_CONST,unk_a9afac
 __local_src_Game_Event_Events__GAME_VELOCITY_CONST,unk_a9afb4
 __local_src_Game_Event_Events__G_fGravity,unk_a9afb0
@@ -313,13 +318,22 @@ __local_src_Game_Event_Events__PLAYERPED_HITBREAK_LONG,unk_85ab04
 __local_src_Game_Event_Events__PLAYERPED_HITBREAK_SHORT,unk_85ab00
 __local_src_Game_Event_Events__PLAYERPED_KNOCKDOWN_BASIC,unk_85aaf8
 __local_src_Game_Event_Events__PLAYERPED_KNOCKDOWN_EXTRA,unk_85aafc
+__local_src_Game_Event_Events__RAMMED_FORCE_MULT,unk_85ab1c
+__local_src_Game_Event_Events__RAMMED_FORCE_MULT_BMX,unk_85ab28
+__local_src_Game_Event_Events__RAMMED_FORCE_Z_MAX,unk_85ab24
+__local_src_Game_Event_Events__RAMMED_FORCE_Z_MAX_BMX,unk_85ab30
+__local_src_Game_Event_Events__RAMMED_FORCE_Z_MIN,unk_85ab20
+__local_src_Game_Event_Events__RAMMED_FORCE_Z_MIN_BMX,unk_85ab2c
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@3c23d70a,unk_858c58
+__real@3c6a0ea1,unk_85b328
 __real@3d800000,unk_858620
+__real@3db851ec,unk_85b324
 __real@3dcccccd,unk_858b1c
 __real@3e4ccccd,unk_858cc4
 __real@3e8e38eb,unk_858630
+__real@3e99999a,unk_858c24
 __real@3ea8f5c3,unk_85ad74
 __real@3eb33333,unk_858f9c
 __real@3f000000,unk_858b8c
@@ -329,7 +343,10 @@ __real@3f800000,fOne
 __real@4024000000000000,unk_859ea8
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
+__real@40800000,unk_858b90
 __real@40a00000,unk_858c80
+__real@40c00000,unk_858b44
+__real@41000000,unk_859000
 __real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
 __real@41f00000,unk_858ca4
@@ -340,4 +357,6 @@ __real@43200000,unk_858970
 __real@bed81062,unk_85ad28
 __real@bf000000,unk_858f40
 __real@c0a00000,unk_858fc8
+__real@c0c00000,unk_85a5c0
+__real@c1000000,unk_85b320
 __real@c3fa0000,unk_85ab78

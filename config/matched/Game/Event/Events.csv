@@ -233,6 +233,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4afcd0,src/Game/Event/Events.cpp,?GetLocalSoundLevel@CEventKnockOffBike@@UBEMXZ,matching,16,90,,,,
 4afce0,src/Game/Event/Events.cpp,?GetEventPriority@CEventKnockOffBike@@UBEHXZ,matching,16,90,,,,
 4afe70,src/Game/Event/Events.cpp,??1CEventKnockOffBike@@UAE@XZ,matching,112,90,839f60,32,cc,839f60
+4b0020,src/Game/Event/Events.cpp,?CalcForcesAndAnims@CEventKnockOffBike@@QAE?AW4AnimationId@@PAVCPed@@@Z,matching,1744,90,,,,
 4b06f0,src/Game/Event/Events.cpp,?IsCriminalEvent@CEventKnockOffBike@@UBE_NXZ,matching,16,90,,,,
 4b0700,src/Game/Event/Events.cpp,??0CEventGunAimedAt@@QAE@PAVCPed@@@Z,matching,112,90,839fa0,32,cc,839fa0
 4b0770,src/Game/Event/Events.cpp,?GetEventType@CEventGunAimedAt@@UBEHXZ,matching,16,90,,,,
