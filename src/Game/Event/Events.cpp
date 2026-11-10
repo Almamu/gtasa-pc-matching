@@ -2831,10 +2831,6 @@ CEventGunAimedAt::~CEventGunAimedAt()
         m_pAggressorPed->CleanUpOldReference((CEntity **)&m_pAggressorPed);
 }
 
-#ifdef NONMATCHING
-// The original has the `xor al, al` block at the end, after `mov al, 1`, and the driver test jumps to it. Here it's
-// in line after the passenger tests (driver `je` over it), so every branch moves. Writing the vehicle test as an
-// `if`/`return true` with `return false` after it, or with the driver test nested, didn't change that.
 bool CEventGunAimedAt::AffectsPed(CPed *pPed) const
 {
     if (pPed->IsPlayer())
@@ -2842,9 +2838,8 @@ bool CEventGunAimedAt::AffectsPed(CPed *pPed) const
     if (pPed->GetPedIntelligence()->GetTaskActive() &&
         pPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
         return false;
-    if (!m_pAggressorPed)
-        return false;
-    if (!pPed->GetPedIntelligence()->IsInSeeingRange(m_pAggressorPed->GetPosition()))
+    if (!m_pAggressorPed ||
+        !pPed->GetPedIntelligence()->IsInSeeingRange(m_pAggressorPed->GetPosition()))
         return false;
     if (!pPed->IsAlive())
         return false;
@@ -2857,7 +2852,6 @@ bool CEventGunAimedAt::AffectsPed(CPed *pPed) const
         CCrime::ReportCrime(CRIME_TARGET_COP, pPed, FindPlayerPed(-1));
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
 // The original has this in edi and otherEvent in esi. Here it's the reverse.
@@ -3457,8 +3451,6 @@ CEventGunShotWhizzedBy::~CEventGunShotWhizzedBy()
 {
 }
 
-#ifdef NONMATCHING
-// The original keeps its one `return false` at the end, and has a CVector::operator* style sequence of stores to vDir.
 bool CEventGunShotWhizzedBy::AffectsPed(CPed *pPed) const
 {
     if (pPed->IsPlayer() || !pPed->IsAlive())
@@ -3466,15 +3458,16 @@ bool CEventGunShotWhizzedBy::AffectsPed(CPed *pPed) const
     CVector vDir = m_vShotTarget - m_vShotOrigin;
     vDir.Normalise();
     float fDot = DotProduct(pPed->GetPosition() - m_vShotOrigin, vDir);
-    if (fDot <= 0.0f)
-        return false;
-    vDir *= fDot;
-    CVector vClosest = m_vShotOrigin + vDir;
-    CVector vDiff = pPed->GetPosition() - vClosest;
-    vDiff.z = 0.0f;
-    return vDiff.MagnitudeSqr() < ms_fThresholdDist * ms_fThresholdDist;
+    if (fDot > 0.0f)
+    {
+        vDir *= fDot;
+        CVector vClosest = m_vShotOrigin + vDir;
+        CVector vDiff = pPed->GetPosition() - vClosest;
+        vDiff.z = 0.0f;
+        return vDiff.MagnitudeSqr() < ms_fThresholdDist * ms_fThresholdDist;
+    }
+    return false;
 }
-#endif
 
 bool CEventSoundLoud::AffectsPed(CPed *pPed) const
 {
