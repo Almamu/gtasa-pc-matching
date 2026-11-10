@@ -1,7 +1,11 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+411ba0,src/Game/Vehicles/Automobile.cpp,?GetNormal@CColPoint@@QAEAAVCVector@@XZ,matching,16,90,,,,
+41bd00,src/Game/Vehicles/Automobile.cpp,?GetRight@CMatrix@@QAEAAVCVector@@XZ,matching,16,90,,,,
+41bd10,src/Game/Vehicles/Automobile.cpp,?GetForward@CMatrix@@QAEAAVCVector@@XZ,matching,16,90,,,,
+41bd50,src/Game/Vehicles/Automobile.cpp,?GetTimeStep@CTimer@@SAMXZ,matching,16,90,,,,
+41bd80,src/Game/Vehicles/Automobile.cpp,?GetMatrix@CPhysical@@QAEAAVCMatrix@@XZ,matching,16,90,,,,
 4f4ca0,src/Game/Vehicles/Automobile.cpp,?GetIsHandbrakeOn@CVehicle@@QBE_NXZ,matching,16,90,,,,
 4f4ce0,src/Game/Vehicles/Automobile.cpp,?IsAlarmActivated@CVehicle@@QBE_NXZ,matching,48,90,,,,
-411ba0,src/Game/Vehicles/Automobile.cpp,?GetNormal@CColPoint@@QAEAAVCVector@@XZ,matching,16,90,,,,
 6a04e0,src/Game/Vehicles/Automobile.cpp,??0CDamageManager@@QAE@XZ,matching,32,90,,,,
 6a0610,src/Game/Vehicles/Automobile.cpp,?GetRearHeightAboveRoad@CAutomobile@@QBEMXZ,matching,16,90,,,,
 6a0620,src/Game/Vehicles/Automobile.cpp,??0CEventVehicleDamageCollision@@QAE@PAVCVehicle@@PAVCEntity@@W4eWeaponType@@@Z,matching,48,90,,,,
