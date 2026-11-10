@@ -93,7 +93,7 @@ name,label
 ?GetRightMouseButtonJustDown@CPad@@QAEEXZ,CPlayerControlData__isRMBJustPressed
 ?IHaveUsedStreamingMemory@CStreaming@@SAXXZ,_ZN10CStreaming24IHaveUsedStreamingMemoryEv
 ?ImGonnaUseStreamingMemory@CStreaming@@SAXXZ,_ZN10CStreaming25ImGonnaUseStreamingMemoryEv
-?InitializeUtrax@CUserTracksStuff@@QAEXXZ,InitializeUtrax
+?InitializeUtrax@CUserTracksStuff@@QAEXXZ,_ZN16CUserTracksStuff15InitializeUtraxEv
 ?LoadAllRequestedModels@CStreaming@@SAX_N@Z,_ZN10CStreaming22LoadAllRequestedModelsEb
 ?LoadRequestedModels@CStreaming@@SAXXZ,_ZN10CStreaming19LoadRequestedModelsEv
 ?MakeSpaceFor@CStreaming@@SAXH@Z,_ZN10CStreaming12MakeSpaceForEi
@@ -140,7 +140,7 @@ name,label
 ?ms_Slots@CGenericGameStorage@@0PAHA,unk_c16ebc
 ?ms_lodDistScale@CRenderer@@2MA,_ZN9CRenderer15ms_lodDistScaleE
 ?setGamma@CGamma@@QAEXM_N@Z,_CGamma__setGamma
-?startUtraxThread@CUserTracksStuff@@QAE_NXZ,_startUtraxThread
+?startUtraxThread@CUserTracksStuff@@QAE_NXZ,_ZN16CUserTracksStuff16startUtraxThreadEv
 ?sub_7305e0@@YAXH@Z,sub_7305e0
 ?sub_730740@@YAXH@Z,sub_730740
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff

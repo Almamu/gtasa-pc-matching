@@ -77,7 +77,7 @@ protected:
     Int16 field_666;
     Int16 field_668;
     Int16 field_66a;
-    Int16 field_66c[1];
+    Int16 field_66c[60];  // a bank slot's: 60 from the 0x6e4 bytes CAEAudioHardware::Initialise allocates
 
 public:
     ~CAEBankLoader();

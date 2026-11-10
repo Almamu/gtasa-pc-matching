@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern Camera:byte
-extern InitializeUtrax:near
+extern _ZN16CUserTracksStuff15InitializeUtraxEv:near
 extern RenderFontBuffer:near
 extern _Z14DefinedState2dv:near
 extern _Z19RsCameraBeginUpdateP8RwCamera:near
@@ -31,7 +31,7 @@ extern _ZN9CSprite2d16SetRecipNearClipEv:near
 extern _ZN9CSprite2d4DrawERK5CRectRK5CRGBA:near
 extern _ZN9CSprite2d8DrawRectERK5CRectRK5CRGBA:near
 extern __ftol2:near
-extern _startUtraxThread:near
+extern _ZN16CUserTracksStuff16startUtraxThreadEv:near
 extern aFea_smp:byte
 extern aFec_er2:byte
 extern aFec_er3:byte
@@ -613,7 +613,7 @@ mov dword ptr ds:[unk_ba8288], eax
 mov byte ptr ds:[unk_8cdffa], 0
 loc_57be59:
 mov ecx, offset userTracksStuff
-call near ptr _startUtraxThread
+call near ptr _ZN16CUserTracksStuff16startUtraxThreadEv
 test al, al
 jne short loc_57be91
 movzx ecx, byte ptr [esi + 0EAh]
@@ -656,7 +656,7 @@ call near ptr _ZN4CPad17GetEscapeJustDownEv
 test al, al
 jne short loc_57bf06
 mov ecx, offset userTracksStuff
-call near ptr InitializeUtrax
+call near ptr _ZN16CUserTracksStuff15InitializeUtraxEv
 push ebx
 jmp short loc_57bf3d
 loc_57bf06:

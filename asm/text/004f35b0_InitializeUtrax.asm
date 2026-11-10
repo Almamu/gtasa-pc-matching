@@ -7,10 +7,10 @@ extern _loadQuickTime:near
 extern _loadWmvcore:near
 extern _readSaUtraxDat:near
 extern unk_8cbb3c:byte
-public InitializeUtrax
+public _ZN16CUserTracksStuff15InitializeUtraxEv
 public loc_4f35ef
 .text segment byte public use32 'CODE'
-InitializeUtrax:
+_ZN16CUserTracksStuff15InitializeUtraxEv:
 push esi
 mov esi, ecx
 call near ptr _readSaUtraxDat

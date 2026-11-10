@@ -38,6 +38,7 @@ struct tTrackHeader
 class CAEMP3BankLoader : public CAEBankLoader
 {
 public:
+    CAEMP3BankLoader();  // 4dfb10: m_bInitialised and field_66a, as Android's CAEBankLoader's sets the first
     Bool8 IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
     bool GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID);
     void *GetSoundBuffer(UInt16 SoundID, Int16 BankSlotID, UInt32 *pNumBytes, UInt16 *pFrequency);

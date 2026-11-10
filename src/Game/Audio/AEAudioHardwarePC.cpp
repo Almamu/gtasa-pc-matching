@@ -6,10 +6,29 @@
 #include "AEMP3BankLoader.h"
 #include "AESmoothFadeThread.h"
 #include "AEStreamingChannel.h"
+#include "AEStaticChannel.h"
+#include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
+#include "../skeleton/skeleton.h"
+#include "../win/win.h"
 
 // win/osw.cpp's (Android's has IsForegroundApp in its place)
 bool IsForeground();
+
+// eax.dll's
+extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(GUID *pGuid, LPDIRECTSOUND8 *ppDS,
+                                                                      IUnknown *pUnkOuter);
+
+// PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
+class CUserTracksStuff
+{
+public:
+    uint8 _pad00[0x18];
+    int32 m_field18;  // 0x18: the media scan's result, 1 while it runs, 2 when it worked and 3 when it failed
+    bool startUtraxThread();
+    void InitializeUtrax();
+};
+extern CUserTracksStuff userTracksStuff;
 
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
@@ -520,6 +539,149 @@ void CAEAudioHardware::ResumeAllSounds()
 {
     if (m_bInitialised)
         RescaleChannelVolumes();
+}
+
+// Not in Android: the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up
+Bool8 CAEAudioHardware::sub_4d9640(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample)
+{
+    IDirectSoundBuffer *pPrimaryBuffer = NULL;
+    DSBUFFERDESC desc;
+    WAVEFORMATEX format;
+
+    if (!field_DA0)
+        return false;
+
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRL3D;
+    desc.dwBufferBytes = 0;
+    desc.lpwfxFormat = NULL;
+
+    if (FAILED(field_DA0->CreateSoundBuffer(&desc, &pPrimaryBuffer, NULL)))
+        return false;
+
+    memset(&format, 0, sizeof(format));
+    format.wFormatTag = WAVE_FORMAT_PCM;
+    format.nChannels = nChannels;
+    format.nSamplesPerSec = nSamplesPerSec;
+    format.wBitsPerSample = wBitsPerSample;
+    format.nBlockAlign = (format.wBitsPerSample / 8) * nChannels;
+    format.nAvgBytesPerSec = format.nBlockAlign * nSamplesPerSec;
+
+    if (FAILED(pPrimaryBuffer->SetFormat(&format)))
+        return false;
+
+    if (FAILED(pPrimaryBuffer->QueryInterface(IID_IDirectSound3DListener, (void **)&field_E0C)))
+    {
+        if (pPrimaryBuffer)
+            pPrimaryBuffer->Release();
+        return false;
+    }
+
+    field_E0C->SetPosition(0.0f, 0.0f, 0.0f, DS3D_DEFERRED);
+    field_E0C->SetOrientation(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -1.0f, DS3D_DEFERRED);
+    field_E0C->SetRolloffFactor(0.0f, DS3D_DEFERRED);
+    field_E0C->SetDopplerFactor(0.0f, DS3D_DEFERRED);
+    field_E0C->CommitDeferredSettings();
+
+    if (pPrimaryBuffer)
+        pPrimaryBuffer->Release();
+    pPrimaryBuffer = NULL;
+
+    sub_4d8490();
+
+    return true;
+}
+
+// DirectSound's in place of Android's OpenAL: as many channels as the card has free 3D buffers, if it has 24, up to 64,
+// with 7 kept for smooth fades, or else 48 in software. The user tracks are scanned first if the menu asks for it
+Bool8 CAEAudioHardware::Initialise()
+{
+    int ScanResult;
+
+    m_pBankLoader = new CAEMP3BankLoader;
+    m_pTrackLoader = new CAETrackLoader;
+
+    if (!m_pBankLoader->Initialise())
+        return false;
+
+    if (!m_pTrackLoader->Initialise())
+        return false;
+
+    CoInitialize(NULL);
+
+    HRESULT hr = EAXDirectSoundCreate8(NULL, &field_DA0, NULL);
+    if (FAILED(hr))
+        return false;
+
+    field_DAC.dwSize = sizeof(DSCAPS);
+    field_DA0->GetCaps(&field_DAC);
+
+    hr = field_DA0->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DSSCL_PRIORITY);
+    if (FAILED(hr))
+        return false;
+
+    if (!sub_4d9640(2, 48000, 16))
+        return false;
+
+    field_DA0->GetSpeakerConfig(&field_DA4);
+
+    m_pStreamingChannel = new CAEStreamingChannel(field_DA0, 0);
+    m_pStreamingChannel->Initialise();
+
+    if (field_DAC.dwFreeHw3DAllBuffers >= 24)
+    {
+        UInt32 actualNumHardwareChannels = field_DAC.dwFreeHw3DAllBuffers;
+        if (actualNumHardwareChannels >= 64)
+            actualNumHardwareChannels = 64;
+
+        m_nNumAudioChannels = actualNumHardwareChannels - 7;
+        m_bHardwareMixing = true;
+        AESmoothFadeThread.SetSmoothFadeLimit(7);
+    }
+    else
+    {
+        m_nNumAudioChannels = 48;
+        m_bHardwareMixing = false;
+        AESmoothFadeThread.SetSmoothFadeLimit(48);
+    }
+
+    for (int i = 1; i < m_nNumAudioChannels; i++)
+        m_pPhysicalAudioChannels[i] = new CAEStaticChannel(field_DA0, i, m_bHardwareMixing, 44100, 16);
+
+    m_pPhysicalAudioChannels[0] = m_pStreamingChannel;
+    m_pPhysicalAudioChannels[0]->SetVolume(-100.0f);
+
+    m_nRequestedChannelSoundFlagsList[0] = 55;
+
+    if (FrontEndMenuManager.m_PrefsAutoMediaScan)
+    {
+        userTracksStuff.startUtraxThread();
+
+        for (;;)
+        {
+            ScanResult = userTracksStuff.m_field18;
+            if (ScanResult >= 2 && ScanResult <= 3)
+                userTracksStuff.m_field18 = 0;
+            if (ScanResult != 1)
+                break;
+            Sleep(100);
+        }
+    }
+
+    userTracksStuff.InitializeUtrax();
+
+    AESmoothFadeThread.Initialise();
+    AESmoothFadeThread.Start();
+
+    m_streamThread.Initialise(m_pStreamingChannel);
+    m_streamThread.Start();
+
+    m_nAvailableChannels = m_nNumAudioChannels;
+
+    m_bInitialised = true;
+
+    return true;
 }
 
 void CAEAudioHardware::Terminate()

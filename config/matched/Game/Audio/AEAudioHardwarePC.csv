@@ -45,8 +45,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4d95e0,src/Game/Audio/AEAudioHardwarePC.cpp,?CheckDVD@CAEAudioHardware@@QAEEXZ,matching,16,90,,,,
 4d95f0,src/Game/Audio/AEAudioHardwarePC.cpp,?PauseAllSounds@CAEAudioHardware@@QAEXXZ,matching,64,90,,,,
 4d9630,src/Game/Audio/AEAudioHardwarePC.cpp,?ResumeAllSounds@CAEAudioHardware@@QAEXXZ,matching,16,90,,,,
+4d9640,src/Game/Audio/AEAudioHardwarePC.cpp,?sub_4d9640@CAEAudioHardware@@AAEEGII@Z,matching,352,90,,,,
 4d97a0,src/Game/Audio/AEAudioHardwarePC.cpp,?Terminate@CAEAudioHardware@@QAEXXZ,matching,208,90,,,,
 4d9870,src/Game/Audio/AEAudioHardwarePC.cpp,?Service@CAEAudioHardware@@QAEXXZ,matching,192,90,,,,
+4d9930,src/Game/Audio/AEAudioHardwarePC.cpp,?Initialise@CAEAudioHardware@@QAEEXZ,matching,736,90,83be10,64,cc,83be10
 84c270,src/Game/Audio/AEAudioHardwarePC.cpp,_$E[?AEAudioHardware@@3VCAEAudioHardware@@A],matching,32,90,,,,
 84c290,src/Game/Audio/AEAudioHardwarePC.cpp,_$E[?AESmoothFadeThread@@3VCAESmoothFadeThread@@A],matching,32,90,,,,
 8562f0,src/Game/Audio/AEAudioHardwarePC.cpp,_$Ed[?AEAudioHardware@@3VCAEAudioHardware@@A],matching,16,90,,,,

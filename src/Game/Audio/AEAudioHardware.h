@@ -52,10 +52,11 @@ public:
     float m_fBassFactor;  // 0xd94
     CAEMP3BankLoader *m_pBankLoader;  // 0xd98
     CAETrackLoader *m_pTrackLoader;  // 0xd9c
-    IDirectSound *field_DA0;  // 0xda0: where Android has OpenAL's device and context
-    uint8 _padDA4[4];  // 0xda4: not declared yet
+    IDirectSound8 *field_DA0;  // 0xda0: where Android has OpenAL's device and context
+    DWORD field_DA4;  // 0xda4: GetSpeakerConfig's
     UInt8 m_nDA8;  // 0xda8: tested for 1 before anything from IKsPropertySet
-    uint8 _padDA9[0xe0c - 0xda9];  // 0xda9: not declared yet
+    uint8 _padDA9[3];  // 0xda9: not declared yet
+    DSCAPS field_DAC;  // 0xdac: GetCaps's
     IDirectSound3DListener *field_E0C;  // 0xe0c
     CAEStreamingChannel *m_pStreamingChannel;  // 0xe10
     CAEStreamThread m_streamThread;  // 0xe14
@@ -118,6 +119,8 @@ public:
     char GetDVDDriveLetter();
     Bool8 CheckDVD();
 private:
+    Bool8 sub_4d9640(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample);  // sets the primary buffer's format
+    void sub_4d8490();  // AEAudioEnvironment.cpp's: what sub_4d9640 calls once the listener is set up
     void RescaleChannelVolumes();
     void UpdateReverbEnvironment();
 };

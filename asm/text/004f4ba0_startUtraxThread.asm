@@ -5,14 +5,14 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __imp__CreateThread@24:byte
 extern _writeUtraxThread:near
-public _startUtraxThread
+public _ZN16CUserTracksStuff16startUtraxThreadEv
 public loc_4f4bb4
 public loc_4f4bd4
 public loc_4f4bd8
 public loc_4f4bda
 public loc_4f4bdc
 .text segment byte public use32 'CODE'
-_startUtraxThread:
+_ZN16CUserTracksStuff16startUtraxThreadEv:
 push esi
 mov esi, ecx
 mov ecx, dword ptr [esi + 018h]
