@@ -11,6 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f4130,src/Game/Peds/PedAttractor.cpp,??1length_error@std@@UAE@XZ,matching,64,90,,,,
 4f4230,src/Game/Peds/PedAttractor.cpp,??0logic_error@std@@QAE@ABV01@@Z,matching,112,90,83c230,32,cc,83c230
 4f42a0,src/Game/Peds/PedAttractor.cpp,??0length_error@std@@QAE@ABV01@@Z,matching,32,90,,,,
+5e95b0,src/Game/Peds/PedAttractor.cpp,?Flush@CPedTaskPair@@QAEXXZ,matching,48,90,,,,
 5e9600,src/Game/Peds/PedAttractor.cpp,?ComputeDeltaPos@CPedAttractor@@IBEMXZ,matching,64,90,,,,
 5e9640,src/Game/Peds/PedAttractor.cpp,?ComputeDeltaHeading@CPedAttractor@@IBEMXZ,matching,64,90,,,,
 5e9680,src/Game/Peds/PedAttractor.cpp,?IsAtHeadOfQueue@CPedShelterAttractor@@EBE_NPAVCPed@@@Z,matching,16,90,,,,

@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 463360,src/Game/Control/script.cpp,??0CRGBA@@QAE@XZ,matching,16,90,,,,
 463370,src/Game/Control/script.cpp,??4CRGBA@@QAEAAV0@ABV0@@Z,matching,32,90,,,,
+4633e0,src/Game/Control/script.cpp,?GetIsStatic@CEntity@@QBE_NXZ,matching,32,90,,,,
 4634c0,src/Game/Control/script.cpp,??1CDecisionMaker@@QAE@XZ,matching,16,90,,,,
 463540,src/Game/Control/script.cpp,??0CTaskSimpleNone@@QAE@XZ,matching,32,90,,,,
 463560,src/Game/Control/script.cpp,??1CTaskSimpleNone@@UAE@XZ,matching,16,90,,,,

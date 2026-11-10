@@ -1,5 +1,7 @@
 label,base,offset
+CPed__GetWantedLevel,__placed_f41be60,0
 _CPool_CVehicle__atIndex,__placed_f41cc10,0
+_ZN10CPlayerPed14GetWantedLevelEv,__placed_f41be60,0
 _ZN6CCarAI11UpdateCarAIEP8CVehicle,__placed_f41da30,0
 _ZN6CCarAI21AddPoliceCarOccupantsEP8CVehicleb,__placed_f41c070,0
 _ZN6CCarAI22MakeWayForCarWithSirenEP8CVehicle,__placed_f41d660,0
@@ -39,6 +41,7 @@ jpt_41DB6B,__placed_f41da30,11364
 jpt_41FC7E,__placed_f41da30,11548
 jpt_41FD0A,__placed_f41da30,11564
 jpt_41FE3F,__placed_f41da30,11580
+loc_41be70,__placed_f41be60,16
 loc_41bf84,__placed_f41bf70,20
 loc_41bfe9,__placed_f41bfa0,73
 loc_41bfeb,__placed_f41bfa0,75

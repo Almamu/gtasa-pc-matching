@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+406f50,src/Game/Renderer/streaming.cpp,?IsCarInCarGroup@CPopulation@@SA_NHH@Z,matching,64,90,,,,
 407120,src/Game/Renderer/streaming.cpp,?RequestAnimations@CStreaming@@SAXHH@Z,matching,32,90,,,,
 407410,src/Game/Renderer/streaming.cpp,?IsPopulationCheatActive@CCheat@@SA_NXZ,matching,80,90,,,,
 407460,src/Game/Renderer/streaming.cpp,?Init@CStreamingInfo@@QAEXXZ,matching,32,90,,,,

@@ -20,6 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b88e0,src/Game/EventHandler/EventHandler.cpp,??_GCTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z,matching,32,90,,,,
 4b8900,src/Game/EventHandler/EventHandler.cpp,??1CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAE@XZ,matching,16,90,,,,
 4b8bf0,src/Game/EventHandler/EventHandler.cpp,?StoreActiveEvent@CEventHandlerHistory@@AAEXXZ,matching,48,90,,,,
+4b8cc0,src/Game/EventHandler/EventHandler.cpp,?GetCurrentEventType@CEventHandler@@QBEHXZ,matching,32,90,,,,
 4b9340,src/Game/EventHandler/EventHandler.cpp,?RegisterKill@CEventHandler@@SAXPBVCPed@@PBVCEntity@@W4eWeaponType@@_N@Z,matching,192,90,,,,
 4b9400,src/Game/EventHandler/EventHandler.cpp,?ComputeDeathResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,112,90,83a940,32,cc,83a940
 4b9470,src/Game/EventHandler/EventHandler.cpp,?ComputeDeadPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,608,90,83a960,48,cc,83a960

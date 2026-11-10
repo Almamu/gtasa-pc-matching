@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+454920,src/Game/Control/pickups.cpp,?WeaponGroupSharesAmmo@CWeapon@@SA_NH@Z,matching,32,90,,,,
 4549a0,src/Game/Control/pickups.cpp,?GetCoors@CPickup@@QAE?AVCVector@@XZ,matching,80,90,,,,
 4549f0,src/Game/Control/pickups.cpp,?GetCoorsX@CPickup@@QAEMXZ,matching,32,90,,,,
 454a10,src/Game/Control/pickups.cpp,?GetCoorsY@CPickup@@QAEMXZ,matching,32,90,,,,

@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+41be60,src/Game/Control/carai.cpp,?GetWantedLevel@CPlayerPed@@QAEHXZ,matching,32,90,,,,
 41bf70,src/Game/Control/carai.cpp,?FindSwitchDistanceFar@CCarAI@@SAMPAVCVehicle@@@Z,matching,48,90,,,,
 41bfa0,src/Game/Control/carai.cpp,?BackToCruisingIfNoWantedLevel@CCarAI@@SAXPAVCVehicle@@@Z,dual,176,00,,,,
 41c070,src/Game/Control/carai.cpp,?AddPoliceCarOccupants@CCarAI@@SAXPAVCVehicle@@_N@Z,matching,1072,90,837250,64,cc,837250

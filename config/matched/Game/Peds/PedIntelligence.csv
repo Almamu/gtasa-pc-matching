@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4abe70,src/Game/Peds/PedIntelligence.cpp,?GetCurrentEvent@CPedIntelligence@@QBEPAVCEvent@@XZ,matching,16,90,,,,
 4abf50,src/Game/Peds/PedIntelligence.cpp,?IsRaining@CWeather@@SA_NXZ,matching,32,90,,,,
 5fe960,src/Game/Peds/PedIntelligence.cpp,?IsUserType@CEffectUserList@@QAE_NH@Z,matching,64,90,,,,
+5fe9c0,src/Game/Peds/PedIntelligence.cpp,?IsGangType@CPedType@@SA_NH@Z,matching,32,90,,,,
 5fef40,src/Game/Peds/PedIntelligence.cpp,??0CEventScriptedAttractor@@QAE@PAVC2dEffect@@PAVCEntity@@@Z,matching,48,90,,,,
 5fef70,src/Game/Peds/PedIntelligence.cpp,??1CEventScriptedAttractor@@UAE@XZ,matching,16,90,,,,
 5fef80,src/Game/Peds/PedIntelligence.cpp,?GetEventType@CEventScriptedAttractor@@UBEHXZ,matching,16,90,,,,
