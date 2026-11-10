@@ -1231,7 +1231,10 @@ bool CEventDamage::DoInformVehicleOccupants(CPed *pPed) const
 }
 
 #ifdef NONMATCHING
-// The original keeps `return true` after the first test, where the others jump back to it. Here they all go to the last one, and every branch moves.
+// The original keeps `return true` in line after the first test, and the others jump back to it. Here they all go to
+// one after the last test. The size and everything else match with the player branch ending in its own (out-of-line)
+// base call. Joining the first three tests, or the two in the player branch, with `||`, nesting the last test, and
+// inverting it to end in `return true` didn't move the block.
 bool CEventDamage::TakesPriorityOver(const CEvent &otherEvent) const
 {
     if (otherEvent.GetEventType() == CEventTypes::EVENT_IN_WATER && HasKilledPed())
@@ -1247,9 +1250,9 @@ bool CEventDamage::TakesPriorityOver(const CEvent &otherEvent) const
             return true;
         if (HasKilledPed())
             return true;
+        return CEvent::TakesPriorityOver(otherEvent);
     }
-    else if (otherEvent.GetEventType() == CEventTypes::EVENT_DAMAGE &&
-             GetSourceEntity() != otherEvent.GetSourceEntity())
+    if (otherEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && GetSourceEntity() != otherEvent.GetSourceEntity())
         return true;
     return CEvent::TakesPriorityOver(otherEvent);
 }
@@ -2853,13 +2856,12 @@ bool CEventGunAimedAt::AffectsPed(CPed *pPed) const
     return true;
 }
 
-#ifdef NONMATCHING
-// The original has this in edi and otherEvent in esi. Here it's the reverse.
 bool CEventGunAimedAt::TakesPriorityOver(const CEvent &otherEvent) const
 {
     if (m_pAggressorPed && m_pAggressorPed->IsPlayer())
     {
-        if (otherEvent.GetSourceEntity() == m_pAggressorPed)
+        CEntity *pSource = otherEvent.GetSourceEntity();
+        if (pSource == m_pAggressorPed)
             return CEvent::TakesPriorityOver(otherEvent);
         switch (otherEvent.GetEventType())
         {
@@ -2873,7 +2875,6 @@ bool CEventGunAimedAt::TakesPriorityOver(const CEvent &otherEvent) const
     }
     return CEvent::TakesPriorityOver(otherEvent);
 }
-#endif
 
 void CEventGunAimedAt::AddGunAimedAtEventToVehicleOccupants(const CVehicle &vehicle, CPed *pAggressorPed)
 {
