@@ -1965,7 +1965,8 @@ void CBrightLights::Render()
 #endif
 
 
-#ifdef NONMATCHING
+// A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
+// (the matching build compiles it but doesn't link it, as it isn't accepted).
 // The original works out each point's camera-space x, z and y in that order, as here (Android's order is x, y, z).
 // What still differs: some of the camera-space values get other stack slots, the product order in Point1's forward
 // dot product, and Dist, which the original keeps in a stack slot after the 2.0f test where this keeps it on the x87
@@ -2057,14 +2058,10 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
         }
     }
 }
-#endif
 
 
-#ifdef NONMATCHING
 // sub_726af0, Android's first AddTrace: its callers fire bullets (FireOneInstantHitRound) and it calls the other
-// AddTrace, as Android's does. Only stack slots differ: the original puts newStart in Speed's slot (0x14) and the
-// shotVec * startDist temporary at 0x34, where this has the temporary at 0x1c and newStart at 0x20. Tried writing
-// the product first and a blank line in Speed's block
+// AddTrace, as Android's does
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, CEntity *pFiredByEntity)
 {
     if (pFiredByEntity == FindPlayerPed(-1) ||
@@ -2107,7 +2104,6 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, C
 
     AddTrace(&newStart, &newEnd, fShotSize, 300, iShotOpacity);
 }
-#endif
 
 void CMirrors::BuildCameraMatrixForScreens(CMatrix *pCamMatrix)
 {

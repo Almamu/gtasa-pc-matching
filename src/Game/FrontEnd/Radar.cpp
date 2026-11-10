@@ -130,7 +130,8 @@ float CRadar::LimitRadarPoint(CVector2D &radarPt)
     }
 }
 
-#ifdef NONMATCHING
+// A draft, though outside #ifdef NONMATCHING: ShowRadarTrace and ShowRadarTraceWithHeight only match with its body in
+// the file (the matching build compiles it but doesn't link it, as it isn't accepted).
 // One statement: for the second test the original computes the scale first and then the sum, and this has them the other
 // way round, in each order of the operands tried. The other three tests match.
 void CRadar::LimitToMap(float *pXPos, float *pYPos)
@@ -146,7 +147,6 @@ void CRadar::LimitToMap(float *pXPos, float *pYPos)
     if (*pYPos > (RsGlobal.screenHeight / 448.0f) * (limit_amount + FrontEndMenuManager.MAP_OFFSET_Y))
         *pYPos = (RsGlobal.screenHeight / 448.0f) * (limit_amount + FrontEndMenuManager.MAP_OFFSET_Y);
 }
-#endif
 
 UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
 {
@@ -734,11 +734,6 @@ void CRadar::InitFrontEndMap()
         ArrowBlipColour[c] = CRGBA(0, 0, 0, 0);
 }
 
-#ifdef NONMATCHING
-// The first half matches. The original keeps Size on the x87 stack, stores each of the rectangle's four sides in a slot of
-// its own as it goes (`fst`, in the slots of Size, fXPos and fYPos and one more) and copies them into the second rectangle,
-// where this works each side out twice. Named locals, copies of fXPos and fYPos and assignments inside the arguments all
-// come out in another order: fXPos has its address taken, so nothing survives the calls in between.
 void CRadar::ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A)
 {
     if (FrontEndMenuManager.DisplayingMap)
@@ -753,7 +748,6 @@ void CRadar::ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt
                         CRGBA(0, 0, 0, A));
     CSprite2d::DrawRect(CRect(fXPos - Size, fYPos - Size, fXPos + Size, fYPos + Size), CRGBA(R, G, B, A));
 }
-#endif
 
 void CRadar::DrawRotatingRadarSprite(CSprite2d *pSprite, float fXPos, float fYPos, float angle, UInt32 Width,
                                      UInt32 Height, CRGBA colour)
@@ -1653,9 +1647,6 @@ void CRadar::DrawMap()
         DrawRadarMap();
 }
 
-#ifdef NONMATCHING
-// The cases and calls are the original's. It keeps Size + 1 and Size + 3 in stack temporaries and the sides of the polygon on
-// the x87 stack, and needs ebx for A in the two polygon cases, where this reloads A and works each side out again.
 void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A,
                                       uint8 h)
 {
@@ -1695,7 +1686,6 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UIn
         break;
     }
 }
-#endif
 
 void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 {

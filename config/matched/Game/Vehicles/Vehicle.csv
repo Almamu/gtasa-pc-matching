@@ -167,7 +167,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e3440,src/Game/Vehicles/Vehicle.cpp,?GetPlaneWeaponFiringStatus@CVehicle@@QAEPAVCEntity@@AA_NAAW4eOrdnanceType@@@Z,matching,1120,90,,,,
 6e38a0,src/Game/Vehicles/Vehicle.cpp,??_GCVehicle@@UAEPAXI@Z,matching,80,90,,,,
 6e38f0,src/Game/Vehicles/Vehicle.cpp,?IsVehiclePointerValid@@YA_NPAVCVehicle@@@Z,matching,96,90,,,,
-6e3950,src/Game/Vehicles/Vehicle.cpp,?ProcessWeapons@CVehicle@@QAEXXZ,nonmatching,432,90,,,,
+6e3950,src/Game/Vehicles/Vehicle.cpp,?ProcessWeapons@CVehicle@@QAEXXZ,matching,432,90,,,,
 853d00,src/Game/Vehicles/Vehicle.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 853d20,src/Game/Vehicles/Vehicle.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 853d40,src/Game/Vehicles/Vehicle.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

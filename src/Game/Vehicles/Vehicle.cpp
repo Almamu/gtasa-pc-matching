@@ -2381,10 +2381,6 @@ void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseF
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps bFireGun and iFireOrdnance in registers (cl, edi) with only stack copies for
-// GetPlaneWeaponFiringStatus, uses ebx for pTarget and pushes ebp and edi after the bRenderScorched return; this keeps
-// them in memory and uses edi (an if block for the body, and other declaration places, changed nothing)
 void CVehicle::ProcessWeapons()
 {
     CEntity *pTarget = NULL;
@@ -2478,7 +2474,6 @@ void CVehicle::ProcessWeapons()
         }
     }
 }
-#endif
 
 void CVehicle::SetModelIndex(uint32 index)
 {

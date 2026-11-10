@@ -43,6 +43,7 @@ name,label
 ?DoesNotCollideWithFlyers@CEntity@@QAE_NXZ,sub_532d40
 ?FindOtherUpgrade@CLinkedUpgradeList@CVehicleModelInfo@@QBEFF@Z,_ZNK17CVehicleModelInfo18CLinkedUpgradeList16FindOtherUpgradeEs
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
+?FireHeatSeakingMissile@CVehicle@@QAEXPAVCEntity@@W4eOrdnanceType@@_N@Z,_ZN8CVehicle22FireHeatSeakingMissileEP7CEntity13eOrdnanceTypeb
 ?FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z,_ZN7CWeapon14FireInstantHitEP7CEntityP7CVectorS3_S1_S3_S3_bb
 ?FireProjectile@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01M@Z,_ZN7CWeapon14FireProjectileEP7CEntityP7CVectorS1_S3_f
 ?Foggyness@CWeather@@2MA,_ZN8CWeather9FoggynessE

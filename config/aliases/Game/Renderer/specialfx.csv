@@ -11,6 +11,7 @@ name,label
 ??_C@_0L@KGCDCCNA@finishFlag?$AA@,aFinishflag
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
+?AddTrace@CBulletTraces@@SAXPAVCVector@@0MIE@Z,CBulletTraces__AddTrace
 ?CalcScreenCoors@CSprite@@SA_NABURwV3d@@PAU2@PAM2_N3@Z,_ZN7CSprite15CalcScreenCoorsERK5RwV3dPS0_PfS4_bb
 ?Clear@?$CLinkList@PAVCPed@@@@QAEXXZ,sub_53e8d0
 ?DealWithMirrorBeforeConstructRenderList@CCamera@@QAEX_NVCVector@@MPAVCMatrix@@@Z,_ZN7CCamera39DealWithMirrorBeforeConstructRenderListEb7CVectorfP7CMatrix
@@ -128,6 +129,7 @@ __local_src_Game_Renderer_specialfx__MirrorVertex,unk_c7c5a8
 __local_src_Game_Renderer_specialfx__StreakIndexList,unk_c7c6b8
 __local_src_Game_Renderer_specialfx__StreakVertices,unk_c7c628
 __real@00000000,fZero
+__real@38000100,unk_858c7c
 __real@39c90fdb,unk_8729f8
 __real@3a000000,unk_863990
 __real@3a83126f,unk_858cdc
@@ -148,6 +150,7 @@ __real@3f333333,unk_858cb0
 __real@3f800000,fOne
 __real@3fc00000,unk_858ce8
 __real@3fcccccd,unk_858fa8
+__real@40000000,unk_858ca0
 __real@40400000,unk_858b3c
 __real@40a00000,unk_858c80
 __real@40c00000,unk_858b44
