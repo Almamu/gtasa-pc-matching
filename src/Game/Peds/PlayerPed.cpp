@@ -1069,6 +1069,21 @@ void CPlayerPed::DisbandPlayerGroup()
     CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->RemoveAllFollowers(true);
 }
 
+void CPlayerPed::MakePlayerGroupDisappear()
+{
+    for (Int32 Member = 0; Member < 7; Member++)
+    {
+        CPed *pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(Member);
+        if (pPed && pPed->GetCharCreatedBy() != MISSION_CHAR)
+        {
+            pPed->SetIsVisible(false);
+            pPed->SetUsesCollision(false);
+            abTempNeverLeavesGroup[Member] = pPed->m_nPedFlags.bNeverLeavesGroup;
+            pPed->m_nPedFlags.bNeverLeavesGroup = true;
+        }
+    }
+}
+
 void CPlayerPed::MakePlayerGroupReappear()
 {
     for (Int32 Member = 0; Member < 7; Member++)

@@ -62,6 +62,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 60a0a0,src/Game/Peds/PlayerPed.cpp,?DisbandPlayerGroup@CPlayerPed@@QAEXXZ,matching,112,90,,,,
 60a110,src/Game/Peds/PlayerPed.cpp,?MakeGroupRespondToPlayerTakingDamage@CPlayerPed@@QAEXABVCEventDamage@@@Z,matching,192,90,83ec30,32,cc,83ec30
 60a1d0,src/Game/Peds/PlayerPed.cpp,?TellGroupToStartFollowingPlayer@CPlayerPed@@QAEX_N00@Z,matching,624,90,83ec50,48,cc,83ec50
+60a440,src/Game/Peds/PlayerPed.cpp,?MakePlayerGroupDisappear@CPlayerPed@@QAEXXZ,matching,112,90,,,,
 60a4b0,src/Game/Peds/PlayerPed.cpp,?MakePlayerGroupReappear@CPlayerPed@@QAEXXZ,matching,128,90,,,,
 60a530,src/Game/Peds/PlayerPed.cpp,?ResetSprintEnergy@CPlayerPed@@QAEXXZ,matching,32,90,,,,
 60a550,src/Game/Peds/PlayerPed.cpp,?HandleSprintEnergy@CPlayerPed@@QAE_N_NM@Z,matching,192,90,,,,

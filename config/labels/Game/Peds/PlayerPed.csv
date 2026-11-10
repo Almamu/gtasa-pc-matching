@@ -56,6 +56,7 @@ _ZN10CPlayerPed23MakeThisPedJoinOurGroupEP4CPed,__placed_f60c840,0
 _ZN10CPlayerPed23UpdateCameraWeaponModesEP4CPad,__placed_f609830,0
 _ZN10CPlayerPed24DoesTargetHaveToBeBrokenEP7CEntityP7CWeapon,__placed_f60c0c0,0
 _ZN10CPlayerPed24ForceGroupToAlwaysFollowEb,__placed_f60c7c0,0
+_ZN10CPlayerPed24MakePlayerGroupDisappearEv,__placed_f60a440,0
 _ZN10CPlayerPed25Clear3rdPersonMouseTargetEv,__placed_f609ed0,0
 _ZN10CPlayerPed25KeepAreaAroundPlayerClearEv,__placed_f60c1e0,0
 _ZN10CPlayerPed26EvaluateNeighbouringTargetEP7CEntityPS1_Pfffb,__placed_f60d1c0,0
@@ -270,6 +271,8 @@ loc_60a422,__placed_f60a1d0,594
 loc_60a424,__placed_f60a1d0,596
 loc_60a429,__placed_f60a1d0,601
 loc_60a42a,__placed_f60a1d0,602
+loc_60a450,__placed_f60a440,16
+loc_60a49b,__placed_f60a440,91
 loc_60a4c0,__placed_f60a4b0,16
 loc_60a505,__placed_f60a4b0,85
 loc_60a525,__placed_f60a4b0,117
