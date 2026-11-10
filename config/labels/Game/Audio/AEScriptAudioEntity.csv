@@ -13,6 +13,7 @@ _ZN20CAEScriptAudioEntity5ResetEv,__placed_f4ec150,0
 _eh_handler_4ec270,__placed_x4ec270,8
 _eh_unwind_4ec270_0,__placed_x4ec270,0
 dummy_4EC020,__placed_f4ec020,0
+loc_4dc6a3,__placed_f4dc670,51
 loc_4ebfb2,__placed_f4ebf60,82
 loc_4ebfce,__placed_f4ebf60,110
 loc_4ebfed,__placed_f4ebfe0,13
@@ -270,6 +271,7 @@ loc_4ee678,__placed_f4eccf0,6536
 loc_4ee6b0,__placed_f4eccf0,6592
 loc_4ee710,__placed_f4eccf0,6688
 loc_4ee7cc,__placed_f4eccf0,6876
+sub_4dc670,__placed_f4dc670,0
 sub_4ec270,__placed_f4ec270,0
 sub_4ec4d0,__placed_f4ec4d0,0
 sub_4ec550,__placed_f4ec550,0

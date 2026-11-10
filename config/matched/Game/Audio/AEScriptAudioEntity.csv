@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4dc670,src/Game/Audio/AEScriptAudioEntity.cpp,??8@YA_NABVCVector@@0@Z,matching,64,90,,,,
 4ebf60,src/Game/Audio/AEScriptAudioEntity.cpp,?GetMissionAudioLoadingStatus@CAEScriptAudioEntity@@QAEEE@Z,matching,128,90,,,,
 4ebfe0,src/Game/Audio/AEScriptAudioEntity.cpp,?IsMissionAudioSampleFinished@CAEScriptAudioEntity@@QAEEE@Z,matching,64,90,,,,
 4ec020,src/Game/Audio/AEScriptAudioEntity.cpp,?GetMissionAudioEvent@CAEScriptAudioEntity@@QAEHE@Z,matching,32,90,,,,
