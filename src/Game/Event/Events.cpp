@@ -3847,15 +3847,13 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(CPed *pPed) const
     return true;
 }
 
-#ifdef NONMATCHING
-// The original pushes esi only after the first three tests, which return through an epilogue of their own; cl
-// pushes it on entry and sends them to the shared one at the end. Separate locals for the later tasks, nesting the
-// rest in one if, and the other ways of writing the last test didn't change it. Everything else matches.
 bool CEventPotentialWalkIntoPed::AffectsPed(CPed *pPed) const
 {
     if (!pPed->IsAlive())
         return false;
-    if (!m_pOtherPed || m_iMoveState == PEDMOVE_STILL)
+    if (!m_pOtherPed)
+        return false;
+    if (m_iMoveState == PEDMOVE_STILL)
         return false;
     CTask *pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_DEAL);
     if (!pTask)
@@ -3883,7 +3881,6 @@ bool CEventPotentialWalkIntoPed::AffectsPed(CPed *pPed) const
         return false;
     return true;
 }
-#endif
 
 bool CEventSexyPed::AffectsPed(CPed *pPed) const
 {
@@ -3950,14 +3947,11 @@ bool CEventAttractor::AffectsPed(CPed *pPed) const
     return true;
 }
 
-#ifdef NONMATCHING
-// The original gives the null test of m_pFiringEntity its own epilogue (popping esi, pushed before the test) and
-// sends every later return false to the one at the end. Written as two ifs, cl gives the second its own epilogue
-// too and pushes esi after the first; written as one, it has only the epilogue at the end. Everything else matches.
 bool CEventGunShot::AffectsPed(CPed *pPed) const
 {
-    if (!m_pFiringEntity ||
-        (m_pFiringEntity->GetType() == ENTITY_TYPE_PED && CPedGroups::AreInSameGroup(pPed, (CPed *)m_pFiringEntity)))
+    if (!m_pFiringEntity)
+        return false;
+    if (m_pFiringEntity->GetType() == ENTITY_TYPE_PED && CPedGroups::AreInSameGroup(pPed, (CPed *)m_pFiringEntity))
         return false;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->IsPassenger(pPed) &&
         pPed->m_pMyVehicle->pDriver)
@@ -3969,9 +3963,7 @@ bool CEventGunShot::AffectsPed(CPed *pPed) const
         return false;
     if (!pPed->IsAlive())
         return false;
-    if (pPed == m_pFiringEntity)
-        return false;
-    if (pPed->IsPlayer())
+    if (pPed == m_pFiringEntity || pPed->IsPlayer())
         return false;
     CVector vDiff;
     vDiff.FromSubtract(pPed->GetPosition(), m_pFiringEntity->GetPosition());
@@ -3998,7 +3990,6 @@ bool CEventGunShot::AffectsPed(CPed *pPed) const
     }
     return true;
 }
-#endif
 
 bool CEventVehicleCollision::AffectsPed(CPed *pPed) const
 {
