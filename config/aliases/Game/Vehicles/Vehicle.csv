@@ -37,6 +37,7 @@ name,label
 ?CanPedStepOutCar@CVehicle@@UBE_N_N@Z,_ZNK8CVehicle16CanPedStepOutCarEb
 ?ClearAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo17ClearAtomicFlagCBEP8RwObjectPv
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
+?ComputeProcessDoorTimes@CVehicleAnimGroupData@@SAXHHAAM0@Z,dummy_645630
 ?CustomCarPlate_TextureCreate@CVehicle@@QAEEPAVCVehicleModelInfo@@@Z,_ZN8CVehicle28CustomCarPlate_TextureCreateEP17CVehicleModelInfo
 ?DeleteRwObject@CVehicle@@UAEXXZ,_ZN8CVehicle14DeleteRwObjectEv
 ?DoHeadLightReflectionSingle@CVehicle@@QAEXAAVCMatrix@@E@Z,_ZN8CVehicle27DoHeadLightReflectionSingleER7CMatrixh
@@ -53,6 +54,7 @@ name,label
 ?GetNumRemaps@CVehicleModelInfo@@QAEHXZ,_ZN17CVehicleModelInfo12GetNumRemapsEv
 ?GetPlaneOrdnancePosition@CVehicle@@QAE?AVCVector@@W4eOrdnanceType@@@Z,_ZN8CVehicle24GetPlaneOrdnancePositionE13eOrdnanceType
 ?GetPlaneWeaponFiringStatus@CVehicle@@QAEPAVCEntity@@AA_NAAW4eOrdnanceType@@@Z,_ZN8CVehicle26GetPlaneWeaponFiringStatusERbR13eOrdnanceType
+?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?HasAlphaMaterialCB@CVehicleModelInfo@@SAPAURpMaterial@@PAU2@PAX@Z,_ZN17CVehicleModelInfo18HasAlphaMaterialCBEP10RpMaterialPv
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
@@ -99,6 +101,8 @@ name,label
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?UpdateCarCount@CCarCtrl@@SAXPAVCVehicle@@E@Z,_ZN8CCarCtrl14UpdateCarCountEP8CVehicleh
 ?VehicleDamage@CVehicle@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+?WS_ALREADY_SPINNING_LOSS@@3MA,unk_8d34c4
+?WS_TRAC_FRAC_LIMIT@@3MA,unk_8d34c0
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
 ?aDriveAnimIdsBad@@3PAW4AnimationId@@A,unk_8d3534
 ?aDriveAnimIdsBadSlow@@3PAW4AnimationId@@A,unk_8d3544
@@ -113,6 +117,8 @@ name,label
 ?aRopes@CRopes@@2PAVCRope@@A,_ZN6CRopes6aRopesE
 ?bDisableRemoteDetonation@CVehicle@@2_NA,_ZN8CVehicle24bDisableRemoteDetonationE
 ?bHeliControlsCheat@CHeli@@2_NA,unk_c1c970
+?fBurstSpeedMax@@3MA,unk_8d34b8
+?fBurstTyreMod@@3MA,unk_8d34b4
 ?gCrossHair@@3PAVCWeaponEffects@@A,gCrossHair
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
@@ -120,6 +126,7 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?gpShadowHeadLightsTex2@@3PAURwTexture@@A,gpShadowHeadLightsTex2
 ?gpShadowHeadLightsTex@@3PAURwTexture@@A,gpShadowHeadLightsTex
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A,_ZN8CVehicle18m_aSpecialColModelE
 ?m_aSpecialColVehicle@CVehicle@@2PAPAV1@A,_ZN8CVehicle20m_aSpecialColVehicleE
 ?m_aSpecialHydraulicData@CVehicle@@2PAUtHydraulicData@@A,unk_c1cb60
@@ -153,12 +160,24 @@ _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RwFrameAddChild,_Z15RwFrameAddChildP7RwFrameS0_
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
+__local_src_Game_Vehicles_Vehicle_?$S57@?CC@??AddExhaustParticles@CVehicle@@QAEXXZ@4IA,unk_c1cdb8
 __local_src_Game_Vehicles_Vehicle_?LIMIT_RC_PLANE_FORM_LIFT@?GD@??FlyingControl@CVehicle@@QAEXW4eFlightModel@@MMMM@Z@4MA,unk_8d3670
+__local_src_Game_Vehicles_Vehicle_?SEAPLANE_SPLASH_SIDE_POS_MULT_X@?BM@??DoBoatSplashes@CVehicle@@QAEXM@Z@4MA,unk_8d3678
+__local_src_Game_Vehicles_Vehicle_?SEAPLANE_SPLASH_SIDE_POS_MULT_Z@?BM@??DoBoatSplashes@CVehicle@@QAEXM@Z@4MA,unk_8d3674
+__local_src_Game_Vehicles_Vehicle_?bAlreadySkidding@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdac
+__local_src_Game_Vehicles_Vehicle_?bBraking@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdae
+__local_src_Game_Vehicles_Vehicle_?bDriving@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdad
+__local_src_Game_Vehicles_Vehicle_?blueLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d3694
+__local_src_Game_Vehicles_Vehicle_?greenLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d3690
 __local_src_Game_Vehicles_Vehicle_?lightSizeMult@?BF@??DoHeadLightEffect@CVehicle@@QAEEHAAVCMatrix@@EE@Z@4MA,unk_8d3684
 __local_src_Game_Vehicles_Vehicle_?lightSizeMult@?O@??DoTailLightEffect@CVehicle@@QAEEHAAVCMatrix@@EEIE@Z@4MA,unk_8d3688
+__local_src_Game_Vehicles_Vehicle_?redLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d368c
+__local_src_Game_Vehicles_Vehicle_?speed@?CC@??AddExhaustParticles@CVehicle@@QAEXXZ@4MA,unk_c1cdb4
 __local_src_Game_Vehicles_Vehicle__$Ed[?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A],sub_856a30
 __local_src_Game_Vehicles_Vehicle__$Ed[_TestBladeCol],unknown_libname_206
 __local_src_Game_Vehicles_Vehicle__BOAT_COLLISION_TURFORCEMULT,unk_871dd8
+__local_src_Game_Vehicles_Vehicle__BOAT_SPLASH_FORCE_CAP,unk_871de4
+__local_src_Game_Vehicles_Vehicle__BOAT_SPLASH_FORCE_MULT,unk_871de0
 __local_src_Game_Vehicles_Vehicle__GAME_ACCELERATION_CONST,unk_c1cc68
 __local_src_Game_Vehicles_Vehicle__GAME_VELOCITY_CONST,unk_c1cc70
 __local_src_Game_Vehicles_Vehicle__G_fGravity,unk_c1cc6c
@@ -166,6 +185,8 @@ __local_src_Game_Vehicles_Vehicle__HEADER_CONST_100_3_6,unk_c1cc64
 __local_src_Game_Vehicles_Vehicle__HEADER_CONST_1_50,unk_c1cc60
 __local_src_Game_Vehicles_Vehicle__HEADER_CONST_3_6,unk_871d8c
 __local_src_Game_Vehicles_Vehicle__HEADER_CONST_50,unk_871d90
+__local_src_Game_Vehicles_Vehicle__HEADLIGHT_ZR350_ANGLE,unk_871e28
+__local_src_Game_Vehicles_Vehicle__HEADLIGHT_ZR350_RATE,unk_871e2c
 __local_src_Game_Vehicles_Vehicle__MAX_HORIZ_MOUSE_ACCEL,unk_871d88
 __local_src_Game_Vehicles_Vehicle__MIN_HORIZONTAL_ACCEL,unk_c1cc5c
 __local_src_Game_Vehicles_Vehicle__PLANE_STALL_ANGLE,unk_871d98
@@ -184,6 +205,8 @@ __local_src_Game_Vehicles_Vehicle__SEAPLANE_H_BUOY_LIMIT,unk_871dc0
 __local_src_Game_Vehicles_Vehicle__SEAPLANE_H_FWD_MULT,unk_871dd0
 __local_src_Game_Vehicles_Vehicle__SEAPLANE_H_SPEED_LIMIT,unk_871dc8
 __local_src_Game_Vehicles_Vehicle__SEAPLANE_H_TURN_MULT,unk_871dcc
+__local_src_Game_Vehicles_Vehicle__SEAPLANE_SPLASH_FORCE_CAP,unk_871dec
+__local_src_Game_Vehicles_Vehicle__SEAPLANE_SPLASH_FORCE_MULT,unk_871de8
 __local_src_Game_Vehicles_Vehicle__SEAPLANE_UDOWN_MULT,unk_871dbc
 __local_src_Game_Vehicles_Vehicle__TOW_TRACTOR_APPLY_DIST_TO_VEL,unk_871dfc
 __local_src_Game_Vehicles_Vehicle__TOW_TRACTOR_APPLY_VEL_RATIO,unk_871df8
@@ -192,6 +215,8 @@ __local_src_Game_Vehicles_Vehicle__TOW_TRAILER_MAX_POS_DIFF,unk_871df0
 __local_src_Game_Vehicles_Vehicle__TestBladeCol,unk_c1cd38
 __local_src_Game_Vehicles_Vehicle__TestBladeColData,unk_c1cd68
 __local_src_Game_Vehicles_Vehicle__TestBladeColSphere,unk_c1cd98
+__local_src_Game_Vehicles_Vehicle__fDoExhaustLimitCar,unk_8d3680
+__local_src_Game_Vehicles_Vehicle__fDoExtraGasCar,unk_8d367c
 __local_src_Game_Vehicles_Vehicle__fSeaPlaneWaterResistance,unk_871ddc
 __local_src_Game_Vehicles_Vehicle__gpClumpToAddTo,unk_c1cb58
 __local_src_Game_Vehicles_Vehicle__s_CargoBobAutoAimAngle,unk_871e1c
@@ -255,6 +280,7 @@ __real@3dcccccd,unk_858b1c
 __real@3e19999a,unk_858fcc
 __real@3e23d70b,unk_871e34
 __real@3e4ccccd,unk_858cc4
+__real@3e4f5c28,unk_871fdc
 __real@3e6147ae,unk_8717ac
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
@@ -275,6 +301,7 @@ __real@3f666666,unk_858c20
 __real@3f689374bc6a7efa,unk_871fa8
 __real@3f7d7dbf60000000,unk_871f90
 __real@3f800000,fOne
+__real@3f8ccccd,unk_858f14
 __real@3fa00000,unk_8595f0
 __real@3fa999999999999a,unk_859068
 __real@3fc00000,unk_858ce8
@@ -302,11 +329,13 @@ __real@41700000,unk_858b48
 __real@417f0000,unk_871e64
 __real@41800000,unk_8599d0
 __real@41855555,unk_858cf0
+__real@41f00000,unk_858ca4
 __real@42000000,unk_85950c
 __real@42200000,unk_858a10
 __real@42480000,unk_858b40
 __real@425c0000,unk_85adbc
 __real@42700000,unk_858b34
+__real@42800000,unk_859a44
 __real@42c00000,unk_863218
 __real@42c80000,unk_858628
 __real@43000000,unk_858bf4
@@ -316,6 +345,7 @@ __real@43430000,unk_871fd8
 __real@43520000,unk_863b34
 __real@437a0000,unk_859f80
 __real@437f0000,sniperZoomValue
+__real@43800000,unk_858fb4
 __real@43960000,unk_858fd8
 __real@43fa0000,unk_858b58
 __real@44228000,unk_862d20

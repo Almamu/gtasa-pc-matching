@@ -11,6 +11,7 @@
 #include "../Effects/fx.h"
 #include "../Maths/Vector.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/ColTriangle.h"
 #include "../Core/Pools.h"
 #include "../Core/PtrList.h"
 #include "../Core/Sector.h"
@@ -20,6 +21,7 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
+#include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../RwStuff/MemoryMgr.h"
@@ -648,13 +650,302 @@ CStencilShadowObject *sub_710ba0(CEntity *pEntity)
 }
 #pragma auto_inline(on)
 
-/* Still in asm */
-void sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre);
-void someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVector &vecCentre);
+/* A shadow's silhouette edges, while it's built: pairs of indices into pointOut */
+struct CStencilShadowEdge
+{
+    UInt16 m_nVertex1;
+    UInt16 m_nVertex2;
+};
 
-CVector *pStencilShadowVertices;
+CStencilShadowEdge *pStencilShadowEdges;
 CVector *pointIn;
 CVector *pointOut;
+
+#ifdef NONMATCHING
+// sub_70fa70 matches, but as a static it's only compiled with a caller in the file, and both of them are drafts.
+// sub_70fae0 has the original's instructions, 0x83c bytes against 0x830: its frame is 12 bytes bigger, so the stack
+// offsets differ, and the triangle loop adds 3 to the vertex count in edi where the original uses eax. The two
+// copies (vecOrigin, vecTip), the pointer walked through the stores, vecLight * fExtrude written out in each sum and
+// numEdges as the edge loop's bound (otherwise cl unrolls it four times) all got it there.
+// someShittyCrash_afterCarBlownUp is the same code for type 1 shadows, 0x7fd bytes against 0x7e0: it keeps pEntity
+// in ebp where the original has ebx, and pColData in a register where the original keeps it on the stack
+/* The cross product. The PC has it as a CVector member (70f890), which stays in asm: a member CVector doesn't have
+   yet, even only declared, moves registers around in CAEPoliceScannerAudioEntity::PlayLoadedDialogue */
+inline void FromCross(CVector &out, const CVector &a, const CVector &b)
+{
+    out.x = a.y * b.z - a.z * b.y;
+    out.y = a.z * b.x - a.x * b.z;
+    out.z = a.x * b.y - a.y * b.x;
+}
+
+/* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
+   share isn't on it */
+static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, UInt16 b)
+{
+    for (Int32 i = 0; i < *pNumEdges; i++)
+    {
+        if ((pEdges[i].m_nVertex1 == a && pEdges[i].m_nVertex2 == b) ||
+            (pEdges[i].m_nVertex1 == b && pEdges[i].m_nVertex2 == a))
+        {
+            if (*pNumEdges > 1)
+            {
+                pEdges[i].m_nVertex1 = pEdges[*pNumEdges - 1].m_nVertex1;
+                pEdges[i].m_nVertex2 = pEdges[*pNumEdges - 1].m_nVertex2;
+            }
+            (*pNumEdges)--;
+            return;
+        }
+    }
+    pEdges[*pNumEdges].m_nVertex1 = a;
+    pEdges[*pNumEdges].m_nVertex2 = b;
+    (*pNumEdges)++;
+}
+
+/* Builds a vehicle's shadow volume from its collision model's shadow mesh: the triangles facing the light as they are,
+   the others pushed away from it, and the silhouette's edges joining the two */
+bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
+{
+    CEntity *pEntity = pObject->m_pOwner;
+    float fExtrude;
+
+    if (pEntity->GetIsTypeVehicle() && (((CVehicle *)pEntity)->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+                                        ((CVehicle *)pEntity)->GetVehicleType() == VEHICLE_TYPE_HELI))
+        fExtrude = 40.0f;
+    else
+        fExtrude = 5.0f;
+
+    CCollisionData *pColData = pEntity->GetColModel().GetCollisionData();
+
+    if (!pColData)
+        return false;
+    if (pColData->m_nNoOfShadTriangles != pObject->m_nNumShadowTriangles)
+        return false;
+
+    CMatrix *pMatrix = &pEntity->GetMatrix();
+
+    if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)pEntity)->CalculateLeanMatrix();
+        pMatrix = &((CBike *)pEntity)->m_LeanMatrix;
+    }
+
+    CMatrix invMatrix;
+
+    Invert(*pMatrix, invMatrix);
+
+    CVector vecLight = vecStencilShadowLightDirection;
+    CVector vecOrigin(0.0f, 0.0f, 0.0f);
+    CVector vecTip = vecStencilShadowLightDirection;
+
+    vecOrigin = invMatrix * vecOrigin;
+    vecTip = invMatrix * vecTip;
+
+    CVector vecLocalLight = vecTip - vecOrigin;
+    CStencilShadowEdge *pEdges = pStencilShadowEdges;
+    Int32 numTriangles = pObject->m_nNumShadowTriangles;
+    UInt16 numEdges;
+    Int32 i;
+
+    pObject->m_nNumVertices = 0;
+    numEdges = 0;
+    Int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
+    CVector *pPointsIn = pointIn;
+    CVector *pPointsOut = pointOut;
+
+    for (i = 0; i < numPoints; i++)
+        pColData->GetShadTrianglePoint(pPointsIn[i], i);
+    TransformPoints(pPointsOut, numPoints, *pMatrix, pPointsIn);
+
+    for (i = 0; i < numTriangles; i++)
+    {
+        CColTriangle &triangle = pColData->m_pShadTriangleArray[i];
+        UInt16 a = triangle.m_nIndex1;
+        UInt16 b = triangle.m_nIndex2;
+        UInt16 c = triangle.m_nIndex3;
+        CVector vecA = pPointsIn[a];
+        CVector vecB = pPointsIn[b];
+        CVector vecC = pPointsIn[c];
+        CVector vecWorldA = pPointsOut[a];
+        CVector vecWorldB = pPointsOut[b];
+        CVector vecWorldC = pPointsOut[c];
+        CVector vecAB = vecB - vecA;
+        CVector vecAC = vecC - vecA;
+        CVector vecNormal;
+
+        FromCross(vecNormal, vecAB, vecAC);
+
+        if (DotProduct(vecNormal, vecLocalLight) >= 0.0f)
+        {
+            sub_70fa70(pEdges, &numEdges, a, b);
+            sub_70fa70(pEdges, &numEdges, b, c);
+            sub_70fa70(pEdges, &numEdges, c, a);
+            if (pObject->m_nNumVertices + 3 >= pObject->m_nMaxVertices)
+                break;
+            CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
+
+            *pVertices++ = vecWorldA;
+            *pVertices++ = vecWorldC;
+            *pVertices = vecWorldB;
+        }
+        else
+        {
+            CVector vecFarA = vecWorldA + vecLight * fExtrude;
+            CVector vecFarC = vecWorldC + vecLight * fExtrude;
+            CVector vecFarB = vecWorldB + vecLight * fExtrude;
+
+            if (pObject->m_nNumVertices + 3 >= pObject->m_nMaxVertices)
+                break;
+            CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
+
+            *pVertices++ = vecFarA;
+            *pVertices++ = vecFarC;
+            *pVertices = vecFarB;
+        }
+        pObject->m_nNumVertices += 3;
+    }
+
+    for (i = 0; i < numEdges; i++)
+    {
+        UInt16 vertex1 = pEdges[i].m_nVertex1;
+        UInt16 vertex2 = pEdges[i].m_nVertex2;
+        CVector vec1 = pPointsOut[vertex1];
+        CVector vec2 = pPointsOut[vertex2];
+        CVector vecFar1 = vec1 + vecLight * fExtrude;
+        CVector vecFar2 = vec2 + vecLight * fExtrude;
+
+        if (pObject->m_nNumVertices + 6 >= pObject->m_nMaxVertices)
+            break;
+        CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
+
+        *pVertices++ = vec1;
+        *pVertices++ = vec2;
+        *pVertices++ = vecFar1;
+        *pVertices++ = vec2;
+        *pVertices++ = vecFar2;
+        *pVertices = vecFar1;
+        pObject->m_nNumVertices += 6;
+    }
+    return true;
+}
+
+/* The same for a building or an object, pushed 60 away from the light */
+bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVector &vecCentre)
+{
+    CEntity *pEntity = pObject->m_pOwner;
+
+    CCollisionData *pColData = pEntity->GetColModel().GetCollisionData();
+
+    if (!pColData)
+        return false;
+    if (pColData->m_nNoOfShadTriangles != pObject->m_nNumShadowTriangles)
+        return false;
+
+    CMatrix *pMatrix = &pEntity->GetMatrix();
+
+    CMatrix invMatrix;
+
+    Invert(*pMatrix, invMatrix);
+
+    CVector vecLight = vecStencilShadowLightDirection;
+    CVector vecOrigin(0.0f, 0.0f, 0.0f);
+    CVector vecTip = vecStencilShadowLightDirection;
+
+    vecOrigin = invMatrix * vecOrigin;
+    vecTip = invMatrix * vecTip;
+
+    CVector vecLocalLight = vecTip - vecOrigin;
+    CStencilShadowEdge *pEdges = pStencilShadowEdges;
+    Int32 numTriangles = pObject->m_nNumShadowTriangles;
+    UInt16 numEdges;
+    Int32 i;
+
+    pObject->m_nNumVertices = 0;
+    numEdges = 0;
+    Int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
+    CVector *pPointsIn = pointIn;
+    CVector *pPointsOut = pointOut;
+
+    for (i = 0; i < numPoints; i++)
+        pColData->GetShadTrianglePoint(pPointsIn[i], i);
+    TransformPoints(pPointsOut, numPoints, *pMatrix, pPointsIn);
+
+    for (i = 0; i < numTriangles; i++)
+    {
+        CColTriangle &triangle = pColData->m_pShadTriangleArray[i];
+        UInt16 a = triangle.m_nIndex1;
+        UInt16 b = triangle.m_nIndex2;
+        UInt16 c = triangle.m_nIndex3;
+        CVector vecA = pPointsIn[a];
+        CVector vecB = pPointsIn[b];
+        CVector vecC = pPointsIn[c];
+        CVector vecWorldA = pPointsOut[a];
+        CVector vecWorldB = pPointsOut[b];
+        CVector vecWorldC = pPointsOut[c];
+        CVector vecAB = vecB - vecA;
+        CVector vecAC = vecC - vecA;
+        CVector vecNormal;
+
+        FromCross(vecNormal, vecAB, vecAC);
+
+        if (DotProduct(vecNormal, vecLocalLight) >= 0.0f)
+        {
+            sub_70fa70(pEdges, &numEdges, a, b);
+            sub_70fa70(pEdges, &numEdges, b, c);
+            sub_70fa70(pEdges, &numEdges, c, a);
+            if (pObject->m_nNumVertices + 3 >= pObject->m_nMaxVertices)
+                break;
+            CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
+
+            *pVertices++ = vecWorldA;
+            *pVertices++ = vecWorldC;
+            *pVertices = vecWorldB;
+        }
+        else
+        {
+            CVector vecFarA = vecWorldA + vecLight * 60.0f;
+            CVector vecFarC = vecWorldC + vecLight * 60.0f;
+            CVector vecFarB = vecWorldB + vecLight * 60.0f;
+
+            if (pObject->m_nNumVertices + 3 >= pObject->m_nMaxVertices)
+                break;
+            CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
+
+            *pVertices++ = vecFarA;
+            *pVertices++ = vecFarC;
+            *pVertices = vecFarB;
+        }
+        pObject->m_nNumVertices += 3;
+    }
+
+    for (i = 0; i < numEdges; i++)
+    {
+        UInt16 vertex1 = pEdges[i].m_nVertex1;
+        UInt16 vertex2 = pEdges[i].m_nVertex2;
+        CVector vec1 = pPointsOut[vertex1];
+        CVector vec2 = pPointsOut[vertex2];
+        CVector vecFar1 = vec1 + vecLight * 60.0f;
+        CVector vecFar2 = vec2 + vecLight * 60.0f;
+
+        if (pObject->m_nNumVertices + 6 >= pObject->m_nMaxVertices)
+            break;
+        CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
+
+        *pVertices++ = vec1;
+        *pVertices++ = vec2;
+        *pVertices++ = vecFar1;
+        *pVertices++ = vec2;
+        *pVertices++ = vecFar2;
+        *pVertices = vecFar1;
+        pObject->m_nNumVertices += 6;
+    }
+    return true;
+}
+
+#else
+bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre);
+bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVector &vecCentre);
+#endif
+
 UInt8 nStencilShadowSlot;
 UInt8 nStencilShadowFrame;
 
@@ -669,7 +960,7 @@ bool CStencilShadows__Process(const CVector &vecCentre)
     else
         CStencilShadows__ListEntities(vecCentre, true);
 
-    pStencilShadowVertices = (CVector *)CMemoryMgr::Malloc(0x6000, 0);
+    pStencilShadowEdges = (CStencilShadowEdge *)CMemoryMgr::Malloc(0x6000, 0);
     pointIn = (CVector *)CMemoryMgr::Malloc(0x6000, 0);
     pointOut = (CVector *)CMemoryMgr::Malloc(0x6000, 0);
 
@@ -695,8 +986,8 @@ bool CStencilShadows__Process(const CVector &vecCentre)
     }
 
     nStencilShadowSlot = (nStencilShadowSlot + 1) & 3;
-    CMemoryMgr::Free(pStencilShadowVertices);
-    pStencilShadowVertices = NULL;
+    CMemoryMgr::Free(pStencilShadowEdges);
+    pStencilShadowEdges = NULL;
     CMemoryMgr::Free(pointIn);
     pointIn = NULL;
     CMemoryMgr::Free(pointOut);

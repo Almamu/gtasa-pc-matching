@@ -112,6 +112,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d5490,src/Game/Vehicles/Vehicle.cpp,?ReactToVehicleDamage@CVehicle@@QAEXPAVCPed@@@Z,matching,304,90,,,,
 6d55c0,src/Game/Vehicles/Vehicle.cpp,?GetVehicleLightsStatus@CVehicle@@QAEEXZ,matching,224,90,,,,
 6d56b0,src/Game/Vehicles/Vehicle.cpp,?GetDooorAngleOpenRatio@CVehicle@@UBEMW4eDoors@@@Z,matching,16,90,,,,
+6d56c0,src/Game/Vehicles/Vehicle.cpp,?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,matching,1584,90,,,,
 6d5cf0,src/Game/Vehicles/Vehicle.cpp,?CanPedLeanOut@CVehicle@@QBE_NPAVCPed@@@Z,matching,128,90,,,,
 6d5d70,src/Game/Vehicles/Vehicle.cpp,?SetVehicleCreatedBy@CVehicle@@QAEXH@Z,matching,64,90,,,,
 6d5db0,src/Game/Vehicles/Vehicle.cpp,?GetReference@?$CPool@VCVehicle@@VCHeli@@@@QAEHH@Z,matching,32,90,,,,
@@ -124,6 +125,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d64f0,src/Game/Vehicles/Vehicle.cpp,?SetupRender@CVehicle@@QAEXXZ,matching,336,90,,,,
 6d6640,src/Game/Vehicles/Vehicle.cpp,?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,matching,1024,90,848710,32,cc,848710
 6d6a40,src/Game/Vehicles/Vehicle.cpp,?SetModelIndex@CVehicle@@UAEXI@Z,matching,448,90,,,,
+6d6c00,src/Game/Vehicles/Vehicle.cpp,?ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z,nonmatching,1968,90,,,,
 6d7bc0,src/Game/Vehicles/Vehicle.cpp,?FindTyreNearestPoint@CVehicle@@QAEIMM@Z,matching,208,90,,,,
 6d7c90,src/Game/Vehicles/Vehicle.cpp,?InflictDamage@CVehicle@@QAEXPAVCEntity@@W4eWeaponType@@MVCVector@@@Z,matching,1632,90,848730,32,cc,848730
 6d82f0,src/Game/Vehicles/Vehicle.cpp,?KillPedsGettingInVehicle@CVehicle@@QAEXXZ,matching,384,90,848750,32,cc,848750
@@ -134,7 +136,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6dba30,src/Game/Vehicles/Vehicle.cpp,?SetComponentRotation@CVehicle@@QAEXPAURwFrame@@HM_N@Z,matching,384,90,848790,32,cc,848790
 6dbbb0,src/Game/Vehicles/Vehicle.cpp,?SetTransmissionRotation@CVehicle@@QAEXPAURwFrame@@MMVCVector@@_N@Z,matching,304,90,8487b0,32,cc,8487b0
 6dbce0,src/Game/Vehicles/Vehicle.cpp,?ProcessBoatControl@CVehicle@@QAEXPAUtBoatHandlingData@@AAM_N2@Z,nonmatching,5200,90,8487d0,32,cc,8487d0
+6dd130,src/Game/Vehicles/Vehicle.cpp,?DoBoatSplashes@CVehicle@@QAEXM@Z,nonmatching,1472,90,,,,
 6ddf60,src/Game/Vehicles/Vehicle.cpp,?AddWaterSplashParticles@CVehicle@@QAEXXZ,matching,736,90,,,,
+6de240,src/Game/Vehicles/Vehicle.cpp,?AddExhaustParticles@CVehicle@@QAEXXZ,matching,1600,90,8487f0,32,cc,8487f0
 6df3d0,src/Game/Vehicles/Vehicle.cpp,?GetSpecialColModel@CVehicle@@QAE_NXZ,matching,208,90,,,,
 6df4a0,src/Game/Vehicles/Vehicle.cpp,?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@E@Z,matching,1168,90,,,,
 6df930,src/Game/Vehicles/Vehicle.cpp,?RemoveVehicleUpgrade@CVehicle@@QAEXH@Z,matching,240,90,,,,
@@ -153,6 +157,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e1600,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightReflectionTwin@CVehicle@@QAEXAAVCMatrix@@@Z,matching,288,90,,,,
 6e1720,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightReflection@CVehicle@@QAEXAAVCMatrix@@IEE@Z,matching,96,90,,,,
 6e1780,src/Game/Vehicles/Vehicle.cpp,?DoTailLightEffect@CVehicle@@QAEEHAAVCMatrix@@EEIE@Z,matching,736,90,,,,
+6e1a60,src/Game/Vehicles/Vehicle.cpp,?DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z,nonmatching,3744,90,,,,
 6e2900,src/Game/Vehicles/Vehicle.cpp,?FillVehicleWithPeds@CVehicle@@QAEX_N@Z,matching,304,90,,,,
 6e2a30,src/Game/Vehicles/Vehicle.cpp,?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@H@Z,matching,32,90,,,,
 6e2a50,src/Game/Vehicles/Vehicle.cpp,?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@XZ,matching,112,90,,,,

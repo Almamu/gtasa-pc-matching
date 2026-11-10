@@ -250,6 +250,210 @@ float CVehicle::GetDooorAngleOpenRatio(const eDoors doorId) const
     return 0.0f;
 }
 
+void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId, float fCurrTime)
+{
+    eDoors DoorId;
+    // no default: DoorId is left as it is for any other door
+    switch (nDoor)
+    {
+    case CAR_DOOR_LF:
+        DoorId = FRONT_LEFT_DOOR;
+        break;
+    case CAR_DOOR_LR:
+        DoorId = REAR_LEFT_DOOR;
+        break;
+    case CAR_DOOR_RF:
+        DoorId = FRONT_RIGHT_DOOR;
+        break;
+    case CAR_DOOR_RR:
+        DoorId = REAR_RIGHT_DOOR;
+        break;
+    }
+
+    if (IsDoorMissing(DoorId))
+        return;
+
+    float fTimeToBeginOpenDoor;
+    float fTimeToEndOpenDoor;
+    float fTimeToBeginCloseDoor;
+    float fTimeToEndCloseDoor;
+    float fTimeRatio;
+
+    switch (nAnimId)
+    {
+    case ANIM_VEH_OPEN_OUTSIDE_FRONT_LHS:
+    case ANIM_VEH_OPEN_OUTSIDE_FRONT_RHS:
+    case ANIM_VEH_OPEN_OUTSIDE_REAR_LHS:
+    case ANIM_VEH_OPEN_OUTSIDE_REAR_RHS:
+        CVehicleAnimGroupData::ComputeProcessDoorTimes(pHandling->AnimGroup, CVehicleAnimGroup::DOOR_TIME_OPEN_OUTSIDE,
+                                                       fTimeToBeginOpenDoor, fTimeToEndOpenDoor);
+        if (fCurrTime > fTimeToBeginOpenDoor && fCurrTime < fTimeToEndOpenDoor)
+        {
+            fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
+            if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < fTimeToBeginOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, false);
+        break;
+    case ANIM_VEH_CLOSE_INSIDE_FRONT_LHS:
+    case ANIM_VEH_CLOSE_INSIDE_FRONT_RHS:
+    case ANIM_VEH_CLOSE_INSIDE_REAR_LHS:
+    case ANIM_VEH_CLOSE_INSIDE_REAR_RHS:
+        CVehicleAnimGroupData::ComputeProcessDoorTimes(pHandling->AnimGroup, CVehicleAnimGroup::DOOR_TIME_CLOSE_INSIDE,
+                                                       fTimeToBeginCloseDoor, fTimeToEndCloseDoor);
+        if (fCurrTime > fTimeToBeginCloseDoor && fCurrTime < fTimeToEndCloseDoor)
+        {
+            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / (fTimeToEndCloseDoor - fTimeToBeginCloseDoor);
+            if (GetDooorAngleOpenRatio(DoorId) > fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        else if (fCurrTime < fTimeToBeginCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        break;
+    case ANIM_VEH_GETOUT_FRONT_LHS:
+    case ANIM_VEH_GETOUT_FRONT_RHS:
+    case ANIM_VEH_GETOUT_REAR_LHS:
+    case ANIM_VEH_GETOUT_REAR_RHS:
+        CVehicleAnimGroupData::ComputeProcessDoorTimes(pHandling->AnimGroup, CVehicleAnimGroup::DOOR_TIME_OPEN_INSIDE,
+                                                       fTimeToBeginOpenDoor, fTimeToEndOpenDoor);
+        if (fCurrTime > fTimeToBeginOpenDoor && fCurrTime < fTimeToEndOpenDoor)
+        {
+            fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
+            if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < fTimeToBeginOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    case ANIM_VEH_JACKED_LHS:
+    case ANIM_VEH_JACKED_RHS:
+        if (fCurrTime > 0.1f && fCurrTime < 0.4f)
+        {
+            fTimeRatio = (fCurrTime - 0.1f) / 0.3f;
+            OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > 0.4f)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < 0.1f)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    case ANIM_VEH_CLOSE_OUTSIDE_FRONT_LHS:
+    case ANIM_VEH_CLOSE_OUTSIDE_FRONT_RHS:
+    case ANIM_VEH_CLOSE_OUTSIDE_REAR_LHS:
+    case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
+        CVehicleAnimGroupData::ComputeProcessDoorTimes(pHandling->AnimGroup, CVehicleAnimGroup::DOOR_TIME_CLOSE_OUTSIDE,
+                                                       fTimeToBeginCloseDoor, fTimeToEndCloseDoor);
+        if (fCurrTime > fTimeToBeginCloseDoor && fCurrTime < fTimeToEndCloseDoor)
+        {
+            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / (fTimeToEndCloseDoor - fTimeToBeginCloseDoor);
+            OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        else if (fCurrTime < fTimeToBeginCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        break;
+    case ANIM_VEH_PULLOUT_LHS:
+    case ANIM_VEH_PULLOUT_RHS:
+    case ANIM_VEH_PULLOUT_WINDOW:
+        switch (nAnimGroupId)
+        {
+        case ANIM_VEH_STD:
+        case ANIM_VEH_LOW:
+        case ANIM_VEH_TRK:
+        case ANIM_VEH_COACH:
+        case ANIM_VEH_BUS:
+        case ANIM_VEH_CONVERTIBLE:
+        case ANIM_VEH_MTRUCK:
+        case ANIM_VEH_STD_HIGH:
+        case ANIM_VEH_BFINJ:
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+            break;
+        }
+        break;
+    case ANIM_VEH_JUMPOUT_LHS:
+    case ANIM_VEH_JUMPOUT_RHS:
+        switch (nAnimGroupId)
+        {
+        case ANIM_VEH_STD:
+        case ANIM_VEH_LOW:
+        case ANIM_VEH_TRK:
+        case ANIM_VEH_RUSTLER:
+        case ANIM_VEH_COACH:
+        case ANIM_VEH_CONVERTIBLE:
+        case ANIM_VEH_MTRUCK:
+        case ANIM_VEH_STD_HIGH:
+        case ANIM_VEH_BFINJ:
+            fTimeToBeginOpenDoor = 0.01f;
+            fTimeToEndOpenDoor = 0.1f;
+            break;
+        }
+        if (fCurrTime > fTimeToBeginOpenDoor && fCurrTime < fTimeToEndOpenDoor)
+        {
+            fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
+            if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < fTimeToBeginOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    case ANIM_VEH_CLOSE_DOOR_ROLLING:
+        switch (nAnimGroupId)
+        {
+        case ANIM_VEH_STD:
+        case ANIM_VEH_LOW:
+        case ANIM_VEH_TRK:
+        case ANIM_VEH_RUSTLER:
+        case ANIM_VEH_COACH:
+        case ANIM_VEH_CONVERTIBLE:
+        case ANIM_VEH_MTRUCK:
+        case ANIM_VEH_STD_HIGH:
+        case ANIM_VEH_BFINJ:
+            fTimeToBeginOpenDoor = 0.05f;
+            fTimeToEndOpenDoor = 0.2f;
+            fTimeToBeginCloseDoor = 0.3f;
+            fTimeToEndCloseDoor = 0.475f;
+            break;
+        }
+        if (fCurrTime < fTimeToBeginCloseDoor && fCurrTime > fTimeToBeginOpenDoor)
+        {
+            fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
+            if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToBeginCloseDoor && fCurrTime < fTimeToEndCloseDoor)
+        {
+            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / (fTimeToEndCloseDoor - fTimeToBeginCloseDoor);
+            if (GetDooorAngleOpenRatio(DoorId) > fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    case ANIM_VEH_FALL_OUT_LHS:
+    case ANIM_VEH_FALL_OUT_RHS:
+        if (fCurrTime > 0.1f && fCurrTime < 0.4f)
+        {
+            fTimeRatio = (fCurrTime - 0.1f) / 0.3f;
+            OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > 0.4f)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < 0.1f)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    }
+}
+
 void CVehicle::SetVehicleCreatedBy(Int32 NewVehicleCreatedBy)
 {
     if (VehicleCreatedBy != NewVehicleCreatedBy)
@@ -3883,6 +4087,179 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     return !forcedOff;
 }
 
+#ifdef NONMATCHING
+static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
+static const float HEADLIGHT_ZR350_RATE = 0.01f;
+
+// 0xed1 bytes against 0xea0: the same blocks and calls (DoHeadLightEffect(1, ...) is inlined, as in the original), with
+// - three byte locals in each other's slots: the original has bUseRR at [esp+10h], bUseRL at [esp+11h] and bForcedOff
+//   at [esp+12h], ours bForcedOff, bUseRR, bUseRL; declaring the forced flags in the other order or first didn't move them;
+// - nLightFlags kept in ebx from the damage tests to the tail lights in the original, where ours reloads it;
+// - the two AddLight calls for the head lights: the original merges everything after the fog argument, ours copies the
+//   forward vector through edx in one and ecx in the other, so they stay apart (a ?: for the fog effect, or the test
+//   negated with the arms swapped, didn't help);
+// - scheduling in the inlined DoHeadLightEffect: the original works out the corona's id at the call.
+// PC differs from Android in: the light status is compared as lightsShouldBeOn != bLightsOn; the alarm's on arm only sets
+// bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if.
+void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
+{
+    if (ms_forceVehicleLightsOff)
+        return;
+
+    bool8 lightsShouldBeOn = GetVehicleLightsStatus();
+
+    if (lightsShouldBeOn != m_nVehicleFlags.bLightsOn)
+    {
+        if (GetStatus() != STATUS_WRECKED)
+        {
+            if (GetStatus() != STATUS_ABANDONED || GetVehicleType() == VEHICLE_TYPE_TRAIN)
+            {
+                m_nVehicleFlags.bLightsOn = lightsShouldBeOn;
+            }
+            else if (m_nVehicleFlags.bLightsOn && ABS(TheCamera.GetPosition().x - GetPosition().x) +
+                                                          ABS(TheCamera.GetPosition().y - GetPosition().y) >
+                                                      100.0f)
+            {
+                m_nVehicleFlags.bLightsOn = false;
+            }
+        }
+    }
+
+    bool bForcedOn = false, bForcedOff = false;
+    if (OverrideLights != NO_CAR_LIGHT_OVERRIDE)
+    {
+        if (OverrideLights == FORCE_CAR_LIGHTS_OFF)
+            m_nVehicleFlags.bLightsOn = false;
+        if (OverrideLights == FORCE_CAR_LIGHTS_ON)
+            bForcedOn = true;
+    }
+
+    if (IsAlarmActivated())
+    {
+        if (CTimer::GetTimeInMilliseconds() & 256)
+            bForcedOn = true;
+        else
+        {
+            bForcedOff = true;
+            bForcedOn = false;
+        }
+    }
+
+    if (GetModelIndex() == 477 && GetStatus() != STATUS_WRECKED && m_nVehicleFlags.bEngineOn)
+    {
+        if (m_nVehicleFlags.bLightsOn || bForcedOn || IsAlarmActivated())
+        {
+            ((CAutomobile *)this)->PropRotate = CMaths::Min(
+                HEADLIGHT_ZR350_ANGLE, ((CAutomobile *)this)->PropRotate + HEADLIGHT_ZR350_RATE * CTimer::GetTimeStep());
+            if (((CAutomobile *)this)->PropRotate < HEADLIGHT_ZR350_ANGLE)
+                return;
+        }
+        else if (((CAutomobile *)this)->PropRotate > 0.0f)
+        {
+            ((CAutomobile *)this)->PropRotate =
+                CMaths::Max(0.0f, ((CAutomobile *)this)->PropRotate - HEADLIGHT_ZR350_RATE * CTimer::GetTimeStep());
+        }
+    }
+
+    m_bLightOnFR = false;
+    m_bLightOnFL = false;
+    m_bLightOnRR = false;
+    m_bLightOnRL = false;
+
+    CAutomobile *pCar = NULL;
+    if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+        pCar = (CAutomobile *)this;
+
+    bool bUseFR = (nLightFlags & 4) || (pCar && pCar->Damage.GetLightStatus(RIGHT_HEADLIGHT) == DT_LIGHT_OK);
+    bool bUseFL = (nLightFlags & 1) &&
+                  ((nLightFlags & 4) || (pCar && pCar->Damage.GetLightStatus(LEFT_HEADLIGHT) == DT_LIGHT_OK));
+    bool bUseRR = (nLightFlags & 4) || (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK);
+    // the rear left light tests the right tail light's damage
+    bool bUseRL = (nLightFlags & 1) &&
+                  ((nLightFlags & 4) || (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK));
+
+    if (nLightFlags & 16)
+    {
+        bUseFR = false;
+        bUseFL = false;
+    }
+
+    if (nLightFlags & 32)
+    {
+        bUseRR = false;
+        bUseRL = false;
+    }
+
+    if (!m_nVehicleFlags.bEngineOn)
+        return;
+
+    if (m_nVehicleFlags.bLightsOn || bForcedOn || bForcedOff)
+    {
+        m_bLightOnFR = DoHeadLightEffect(0, matVehicle, true, bForcedOff || !bUseFR);
+        m_bLightOnFL = DoHeadLightEffect(0, matVehicle, false, bForcedOff || !bUseFL);
+
+        if (m_bLightOnFR)
+            DoHeadLightEffect(1, matVehicle, true, bForcedOff || !bUseFR);
+
+        if (m_bLightOnFL)
+            DoHeadLightEffect(1, matVehicle, false, bForcedOff || !bUseFL);
+
+        m_bLightOnRR = DoTailLightEffect(0, matVehicle, true, bForcedOff || !bUseRR, nLightFlags, true);
+        if (m_bLightOnRR)
+            DoTailLightEffect(1, matVehicle, true, bForcedOff || !bUseRR, nLightFlags, true);
+
+        if (nLightFlags & 1)
+        {
+            m_bLightOnRL = DoTailLightEffect(0, matVehicle, false, bForcedOff || !bUseRL, nLightFlags, true);
+            if (m_bLightOnRL)
+                DoTailLightEffect(1, matVehicle, false, bForcedOff || !bUseRL, nLightFlags, true);
+        }
+
+        if (GetVehicleType() != VEHICLE_TYPE_TRAIN && !bForcedOff)
+            DoHeadLightReflection(matVehicle, nLightFlags, bUseFL, bUseFR);
+
+        if (!bForcedOff)
+        {
+            if (bUseFR || bUseFL)
+            {
+                if (m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y < 0.45f * 0.45f)
+                    CPointLights::AddLight(CPointLights::PLTYPE_DIRECTIONAL, GetPosition(), matVehicle.GetForward(),
+                                           20.0f, 1.0f, 1.0f, 1.0f, CPointLights::FOGEFF_ON, false, NULL);
+                else
+                    CPointLights::AddLight(CPointLights::PLTYPE_DIRECTIONAL, GetPosition(), matVehicle.GetForward(),
+                                           20.0f, 1.0f, 1.0f, 1.0f, CPointLights::FOGEFF_OFF, false, NULL);
+            }
+
+            CVector lightPos = GetPosition() - 4.0f * matVehicle.GetForward();
+            if (bUseRR || bUseRL)
+            {
+                if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)
+                {
+                    static float redLight = 0.1f;
+                    static float greenLight = 0.02f;
+                    static float blueLight = 0.02f;
+                    CPointLights::AddLight(CPointLights::PLTYPE_DIRECTIONAL, lightPos, -matVehicle.GetForward(), 10.0f,
+                                           redLight, greenLight, blueLight, CPointLights::FOGEFF_OFF, false, this);
+                }
+            }
+        }
+    }
+    else
+    {
+        m_bLightOnRR = DoTailLightEffect(0, matVehicle, true, !bUseRR, nLightFlags, false);
+        if (m_bLightOnRR)
+            DoTailLightEffect(1, matVehicle, true, !bUseRR, nLightFlags, false);
+
+        if (nLightFlags & 1)
+        {
+            m_bLightOnRL = DoTailLightEffect(0, matVehicle, false, !bUseRL, nLightFlags, false);
+            if (m_bLightOnRL)
+                DoTailLightEffect(1, matVehicle, false, !bUseRL, nLightFlags, false);
+        }
+    }
+}
+#endif
+
 static CColModel TestBladeCol;
 static CCollisionData TestBladeColData;
 static CColSphere TestBladeColSphere;
@@ -5707,5 +6084,456 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     ApplyForce(vecDeltaV * fMass, vecTowBarPos, true);
 
     m_nNoOfStaticFrames = 0;
+}
+#endif
+
+#include "Bike.h"
+#include "WaterLevel.h"
+
+static float fDoExtraGasCar = 0.5f;
+static float fDoExhaustLimitCar = 2.5f;
+
+void CVehicle::AddExhaustParticles()
+{
+    if (m_nFlags.bOffscreen)
+        return;
+
+    CVector vec = TheCamera.GetPosition() - GetPosition();
+    float distSqr = vec.MagnitudeSqr();
+    if (distSqr > 256.0f)
+        return;
+    if (distSqr > 64.0f && !((CTimer::m_FrameCounter + GetModelIndex()) & 1))
+        return;
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVector exhaustPos = pModelInfo->GetPosnOnVehicle(VEHICLE_EXHAUST_POSN);
+    CVector exhaustPos2 = exhaustPos;
+    exhaustPos2.x *= -1.0f;
+    CMatrix matrix(GetMatrix());
+
+    bool bDoubleExhausts = (pHandling->mFlags & MF_DOUBLE_EXHAUST) != 0;
+
+    if (GetVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)this)->CalculateLeanMatrix();
+        matrix = ((CBike *)this)->m_LeanMatrix;
+
+        if (GetModelIndex() == 521)  // FCR-900
+        {
+            if (m_comp1 == 1 || m_comp1 == 2)
+                bDoubleExhausts = true;
+        }
+        else if (GetModelIndex() == 522)  // NRG-500
+        {
+            if (m_comp1 == 0 || m_comp1 == 1)
+                exhaustPos2 = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_C_POSN);
+        }
+        else if (GetModelIndex() == 581)  // BF-400
+        {
+            if (m_comp1 == 2)
+                bDoubleExhausts = true;
+        }
+    }
+
+    if (exhaustPos != CVector(0.0f, 0.0f, 0.0f))
+    {
+        CVector prtVel;
+        prtVel.z = 0.0f;
+
+        if (DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()) < 0.05f)
+        {
+            static float speed = CGeneral::GetRandomNumberInRange(-1.8f, -0.9f);
+            prtVel.x = GetMatrix().GetForward().x * speed;
+            prtVel.y = GetMatrix().GetForward().y * speed;
+        }
+        else
+        {
+            prtVel.x = m_vecMoveSpeed.x * 30.0f;
+            prtVel.y = m_vecMoveSpeed.y * 30.0f;
+        }
+
+        CVector pos1 = matrix * exhaustPos;
+        CVector pos2;
+
+        bool8 inWater1 = false;
+        bool8 inWater2 = false;
+        if (m_nPhysicalFlags.bForceFullWaterCheck)
+        {
+            float waterLevel;
+            if (CWaterLevel::GetWaterLevel(pos1.x, pos1.y, pos1.z, &waterLevel, true, NULL))
+            {
+                if (waterLevel >= pos1.z)
+                    inWater1 = true;
+            }
+        }
+
+        if (bDoubleExhausts)
+        {
+            pos2 = matrix * exhaustPos2;
+            if (m_nPhysicalFlags.bForceFullWaterCheck)
+            {
+                float waterLevel;
+                if (CWaterLevel::GetWaterLevel(pos2.x, pos2.y, pos2.z, &waterLevel, true, NULL))
+                {
+                    if (waterLevel >= pos2.z)
+                        inWater2 = true;
+                }
+            }
+        }
+
+        if ((GetGasPedal() + 1.1f) * CGeneral::GetRandomNumberInRange(1.0f, 3.0f) > fDoExhaustLimitCar)
+        {
+            float fSpeed = m_vecMoveSpeed.Magnitude();
+            float alpha = MAX(0.0f, 0.25f - fSpeed * 0.5f);
+            float life = MAX(0.0f, 0.2f - fSpeed * 0.5f);
+
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, alpha, 0.2f, 1.0f, life);
+
+            for (int i = 0; i < 2; i++)
+            {
+                if (inWater1)
+                {
+                    fxMults.m_alpha = alpha * 0.5f;
+                    fxMults.m_size = 0.6f;
+                    g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                    0.6f, false);
+                }
+                else
+                    g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                    0.6f, false);
+
+                if (bDoubleExhausts)
+                {
+                    if (inWater2)
+                    {
+                        fxMults.m_alpha = alpha * 0.5f;
+                        fxMults.m_size = 0.6f;
+                        g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                        0.6f, false);
+                    }
+                    else
+                        g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                        0.6f, false);
+                }
+
+                if (GetGasPedal() > fDoExtraGasCar && m_nCurrentGear < 3)
+                {
+                    if (CGeneral::GetRandomNumber() & 1)
+                    {
+                        if (inWater1)
+                        {
+                            fxMults.m_alpha = alpha * 0.5f;
+                            fxMults.m_size = 0.6f;
+                            g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                        }
+                        else
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                    }
+                    else if (bDoubleExhausts)
+                    {
+                        if (inWater2)
+                        {
+                            fxMults.m_alpha = alpha * 0.5f;
+                            fxMults.m_size = 0.6f;
+                            g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                        }
+                        else
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#ifdef NONMATCHING
+static const float BOAT_SPLASH_FORCE_MULT = 0.075f;
+static const float BOAT_SPLASH_FORCE_CAP = 1.0f;
+static const float SEAPLANE_SPLASH_FORCE_MULT = 3.0f;
+static const float SEAPLANE_SPLASH_FORCE_CAP = 0.5f;
+
+// 0x56a bytes against 0x5c0: the original calls the out-of-line operator- and CVector::Magnitude for camToBoat, where
+// this inlines them (the logging compiler scores both at weighted 66, against inlT 74; nesting the tests or returning
+// early leaves them at 66, and a sixth test, which cl doesn't fold, raises them to 118). With /d2inlT60 the function
+// matches up to velR, where the original copies -GetForward() * rand into velR and this builds it in place.
+// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f.
+void CVehicle::DoBoatSplashes(float fForceMag)
+{
+    float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
+
+    if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
+        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)))
+    {
+        CVector camToBoat = GetPosition() - TheCamera.GetPosition();
+        camToBoat.z = 0.0f;
+        float distToBoat = camToBoat.Magnitude();
+
+        if (distToBoat < 80.0f)
+        {
+            fForceMag *= CMaths::Sqrt(fMoveSpeed) * BOAT_SPLASH_FORCE_MULT;
+
+            if (GetModelIndex() == 460)
+            {
+                fForceMag *= SEAPLANE_SPLASH_FORCE_MULT;
+                if (fForceMag > SEAPLANE_SPLASH_FORCE_CAP)
+                    fForceMag = SEAPLANE_SPLASH_FORCE_CAP;
+            }
+            else
+            {
+                if (fForceMag > BOAT_SPLASH_FORCE_CAP)
+                    fForceMag = BOAT_SPLASH_FORCE_CAP;
+            }
+
+            if (fForceMag > 0.15f)
+            {
+                float mult = fForceMag * 0.75f;
+
+                if (AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
+                    mult = MIN(mult * 2.0f, 1.0f);
+
+                uint8 alpha = mult * 128.0f;
+                alpha = MIN(alpha, 64);
+                float size = mult * 10.0f + 0.75f;
+                float life = mult * 2.0f + 0.3f;
+                life *= CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+
+                if (distToBoat > 50.0f)
+                {
+                    float fade = (80.0f - distToBoat) / 30.0f;
+                    alpha = alpha * fade;
+                }
+
+                FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+                fxMults.m_alpha = MIN(alpha / 255.0f, 1.0f);
+                fxMults.m_size = MIN(size * 0.1f, 1.0f);
+                fxMults.m_life = MIN(life * 0.2f, 1.0f);
+
+                CVector bbMin = GetColModel().GetBoundBoxMin();
+                CVector bbMax = GetColModel().GetBoundBoxMax();
+                float fSidePosMultX = 0.7f;
+                float fSidePosMultZ = 0.0f;
+                if (GetModelIndex() == 460)
+                {
+                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_X = 0.25f;
+                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_Z = 0.85f;
+                    fSidePosMultX = SEAPLANE_SPLASH_SIDE_POS_MULT_X;
+                    fSidePosMultZ = SEAPLANE_SPLASH_SIDE_POS_MULT_Z;
+                }
+
+                CVector splashPosL(bbMin.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
+                splashPosL = GetMatrix() * splashPosL;
+
+                CVector velL = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velL -= GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
+                velL += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velL *= mult * 10.0f;
+
+                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosL, &velL, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+
+                CVector splashPosR(bbMax.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
+                splashPosR = GetMatrix() * splashPosR;
+
+                CVector velR = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velR += GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
+                velR += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velR *= mult * 10.0f;
+
+                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosR, &velR, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            }
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+float fBurstTyreMod = 0.13f;
+float fBurstSpeedMax = 0.3f;
+float WS_TRAC_FRAC_LIMIT = 0.3f;
+float WS_ALREADY_SPINNING_LOSS = 0.2f;
+
+// 0x7a4 bytes against 0x7b0, the same code but for registers: the original keeps this in ebx and pWheelState in ebp,
+// where this has them the other way round (file-scope statics didn't change it), and its second DotProduct, for
+// fSpeedAlongRight, multiplies y, z, x where this does z, y, x (either argument order, or the sum written out, gives
+// the same); plus one store scheduled differently near the end. PC differs from Android in: both stop speeds start at
+// 0.0f with no else arms setting them; -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the forward
+// one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
+void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                            int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                            float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
+                            uint16 nWheelDamage)
+{
+    static bool bAlreadySkidding = false;
+    static bool bBraking = false;
+    static bool bDriving = false;
+    float fStopSpeedAlongForward = 0.0f, fStopSpeedAlongRight = 0.0f;
+
+    float fSpeedAlongForward = DotProduct(vecSpeed, vecForward);
+
+    bBraking = fDriveDeceleration != 0.0f;
+
+    bDriving = !bBraking && fDriveAcceleration != 0.0f;
+
+    fAdhesiveLimit *= CTimer::GetTimeStep();
+
+    if (*pWheelState != WS_ROLLING)
+    {
+        bAlreadySkidding = true;
+        fAdhesiveLimit *= pHandling->fTractionLoss;
+        if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+        {
+            fAdhesiveLimit *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
+        }
+    }
+
+    *pWheelState = WS_ROLLING;
+
+    float fSpeedAlongRight = DotProduct(vecSpeed, vecRight);
+    if (fSpeedAlongRight != 0.0f)
+    {
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
+
+        if (nWheelDamage == 1)
+            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
+                                    CGeneral::GetRandomNumberInRange(fBurstTyreMod * -1.0f, fBurstTyreMod);
+    }
+
+    if (bDriving)
+    {
+        fStopSpeedAlongForward = fDriveAcceleration;
+
+        if (fStopSpeedAlongRight > 0.0f)
+        {
+            if (fStopSpeedAlongRight > fAdhesiveLimit)
+                fStopSpeedAlongRight = fAdhesiveLimit;
+        }
+        else
+        {
+            if (fStopSpeedAlongRight < -fAdhesiveLimit)
+                fStopSpeedAlongRight = -fAdhesiveLimit;
+        }
+    }
+    else if (fSpeedAlongForward != 0.0f)
+    {
+        fStopSpeedAlongForward = -fSpeedAlongForward / nNoOfContactWheels;
+
+        if (!bBraking && CMaths::Abs(GetGasPedal()) < 0.01f)
+        {
+            if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.6f / (pHandling->fMass + 200.0f);
+            else if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+                fDriveDeceleration = 0.0f;
+            else if (pHandling->fMass < 500.0f)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.1f / pHandling->fMass;
+            else if (GetModelIndex() == 441)  // rcbandit
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
+            else
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
+        }
+
+        if (fDriveDeceleration <= fAdhesiveLimit)
+        {
+            if (fStopSpeedAlongForward > 0.0f)
+            {
+                if (fStopSpeedAlongForward > fDriveDeceleration)
+                    fStopSpeedAlongForward = fDriveDeceleration;
+            }
+            else
+            {
+                if (fStopSpeedAlongForward < -fDriveDeceleration)
+                    fStopSpeedAlongForward = -fDriveDeceleration;
+            }
+        }
+        else
+        {
+            if (CMaths::Abs(fSpeedAlongForward) > 0.005f)
+                *pWheelState = WS_LOCKED;
+        }
+    }
+
+    float fAdhesiveLimitSqr = CMaths::Sqr(fAdhesiveLimit);
+    float fMagnitudeSqr = CMaths::Sqr(fStopSpeedAlongRight) + CMaths::Sqr(fStopSpeedAlongForward);
+
+    if (fMagnitudeSqr > fAdhesiveLimitSqr)
+    {
+        if (*pWheelState != WS_LOCKED)
+        {
+            float fSpinupLimit = WS_TRAC_FRAC_LIMIT;
+            if (fSpeedAlongForward > 0.15f && (WheelNum == 0 || WheelNum == 2))
+                fSpinupLimit *= 2.0f;
+
+            if (bDriving && CMaths::Abs(fStopSpeedAlongForward) > fAdhesiveLimit * fSpinupLimit)
+                *pWheelState = WS_SPINNING;
+            else
+                *pWheelState = WS_SKIDDING;
+        }
+
+        float fPercentageUsed = pHandling->fTractionLoss;
+        if (bAlreadySkidding)
+            fPercentageUsed = 1.0f;
+        else if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+            fPercentageUsed *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
+
+        float fMagnitude = fAdhesiveLimit / CMaths::Sqrt(fMagnitudeSqr) * fPercentageUsed;
+        fStopSpeedAlongForward *= fMagnitude;
+        fStopSpeedAlongRight *= fMagnitude;
+    }
+
+    if (fStopSpeedAlongForward != 0.0f || fStopSpeedAlongRight != 0.0f)
+    {
+        CVector vecSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
+        CVector vecRotSpeed = vecSpeed;
+        bool bUseAltRotSpeed = false;
+
+        if (pHandling->fSuspensionAntiDive > 0.0f)
+        {
+            if (bBraking)
+            {
+                bUseAltRotSpeed = true;
+                vecRotSpeed -= fStopSpeedAlongForward * (vecForward * pHandling->fSuspensionAntiDive);
+            }
+            else if (bDriving)
+            {
+                bUseAltRotSpeed = true;
+                vecRotSpeed -= fStopSpeedAlongForward * (vecForward * (pHandling->fSuspensionAntiDive * 0.5f));
+            }
+        }
+
+        CVector vecNormalisedSpeed = vecSpeed;
+        CVector vecNormalisedRotSpeed = vecRotSpeed;
+
+        float fSpeedAlongNormal = vecSpeed.Magnitude();
+        float fRotSpeedAlongNormal = fSpeedAlongNormal;
+        if (bUseAltRotSpeed)
+            fRotSpeedAlongNormal = vecRotSpeed.Magnitude();
+
+        if (fSpeedAlongNormal <= 0.0f)
+            vecNormalisedSpeed.x = 1.0f;
+        else
+            vecNormalisedSpeed = vecNormalisedSpeed / fSpeedAlongNormal;
+
+        if (!bUseAltRotSpeed)
+            vecNormalisedRotSpeed = vecNormalisedSpeed;
+        else if (fRotSpeedAlongNormal <= 0.0f)
+            vecNormalisedRotSpeed.x = 1.0f;
+        else
+            vecNormalisedRotSpeed = vecNormalisedRotSpeed / fRotSpeedAlongNormal;
+
+        float fMass = m_fMass;
+        float fMassRot =
+            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
+
+        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
+        float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
+
+        CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
+        CVector vecForceRot = vecNormalisedRotSpeed * fImpulseMagnitudeRot;
+
+        ApplyMoveForce(vecForce);
+        ApplyTurnForce(vecForceRot, vecOffset);
+    }
 }
 #endif
