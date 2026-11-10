@@ -159,6 +159,17 @@ void CAEAmbienceTrackManager::Service(int TrackPlayTime)
     }
 }
 
+void CAEAmbienceTrackManager::Reset()
+{
+    m_nSpecialMissionAmbienceTrackID = -1;
+    m_bOverrideRadio = false;
+    m_bLastAmbienceOverrodeRadio = false;
+    m_nPreviousAmbiencePlayTimeMs = -1;
+    m_nPreviousAmbienceStopTimeMs = 0;
+    m_bStartAmbienceAtBeginning = false;
+    m_nAmbienceRadioStation = -1;
+}
+
 void CAEAmbienceTrackManager::StopAmbienceTrack()
 {
     if (m_nAmbienceStatus == AMBIENCE_STARTING || m_nAmbienceStatus == AMBIENCE_WAITING_TO_PLAY ||
