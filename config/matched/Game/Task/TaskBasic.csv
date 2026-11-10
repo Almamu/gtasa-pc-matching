@@ -23,6 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62f080,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleHitByGunFromRight@@QAE@XZ,matching,48,90,,,,
 62f0b0,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleHitByGunFromRight@@UBEPAVCTask@@XZ,matching,112,90,8402d0,32,cc,8402d0
 62f120,src/Game/Task/TaskBasic.cpp,?IsInterruptable@CTaskSimpleHitByGunFromRight@@UBE_NPBVCPed@@@Z,matching,16,90,,,,
+62f2d0,src/Game/Task/TaskBasic.cpp,?IsExtraSunny@@YA_NF@Z,matching,64,90,,,,
 62f310,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleStandStill@@QAE@H_N0M@Z,matching,64,90,,,,
 62f350,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleStandStill@@UBEHXZ,matching,16,90,,,,
 62f360,src/Game/Task/TaskBasic.cpp,??1CTaskSimpleStandStill@@UAE@XZ,matching,16,90,,,,
