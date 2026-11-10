@@ -116,6 +116,7 @@ label,base,offset
 @@opcode_table_09,__placed_f483bd0,6888
 @@opcode_xlat_table_08,__placed_f481300,9144
 @@opcode_xlat_table_09,__placed_f483bd0,7156
+CPhysical__setSomething,__placed_f45afb0,0
 _ZN11CTheScripts15AddScriptSphereEj7CVectorf,__placed_f483b30,0
 _ZN11CTheScripts17DrawScriptSpheresEv,__placed_f4810e0,0
 _ZN11CTheScripts17UndoBuildingSwapsEv,__placed_f481290,0
@@ -124,6 +125,7 @@ _ZN11CTheScripts30UndoEntityInvisibilitySettingsEv,__placed_f4812d0,0
 _ZN14CRunningScript23ProcessCommands800To899Ei,__placed_f481300,0
 _ZN14CRunningScript23ProcessCommands900To999Ei,__placed_f483bd0,0
 _ZN4CPed22SetStayInSamePlaceFlagEb,__placed_f481090,0
+_ZN9CPhysical12SetTurnSpeedEfff,__placed_f45afb0,0
 __addScriptObject,__placed_f483720,0
 __removeSphere,__placed_f483ba0,0
 _eh_handler_481300,__placed_x481300,72
