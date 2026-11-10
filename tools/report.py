@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the progress report for decompilati.onl.
 
-usage: report.py [-o OUTPUT] [--format objdiff|native] [--summary]
+usage: report.py [-o OUTPUT] [--format objdiff|native] [--summary] [--no-fuzzy]
 
 A function is matching once it's in config/matched/ as such, which the pipeline only reports after the game built
 byte-identical with it. config/functions.csv says what there is and where it belongs (tools/gen-units.py).
@@ -11,16 +11,28 @@ of the figures and only shown by --summary. Exception funclets go with the funct
 
 objdiff's format is what decompilati.onl's GitHub App imports: one category per area and one unit per file, which is two
 levels. native is its own format, for its API, with the whole tree.
+
+The fuzzy figure counts a draft by how much of it is the original's: its code compiled with NONMATCHING against the
+original's, instruction by instruction with addresses left out, as a share of the original's size. That compiles every
+file with drafts, which the compile cache makes quick after build.py --nonmatching. It needs build/gta_sa_original.exe,
+so build.py first; --no-fuzzy leaves drafts out of it, for when there's no build.
 """
+import difflib
 import argparse
 import collections
 import csv
 import json
 import os
+import struct
 import sys
+
+import pefile
+from capstone import CS_ARCH_X86, CS_GRP_BRANCH_RELATIVE, CS_MODE_32, Cs
+from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
+import coff
 
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
 REPORT = os.path.join(build.BUILD, "report.json")
@@ -28,9 +40,69 @@ LIBRARIES = "Libraries"
 FUNCLET = "eh_"
 # what counts as done in config/matched
 COMPLETE = ("matching", "dual")
+# what a relocated field is set to before a draft's code is read, an address anywhere in the image
+RELOCATED = 0x00500000
 
 
-def read_units():
+def instructions(code, address, low, high):
+    """Code as instructions to compare, with what the link decides left out: a relative branch is its mnemonic, and an
+    address in the image is ADDR, as the original's code and a draft's land in different places."""
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    md.detail = True
+    found = []
+    for i in md.disasm(code, address):
+        if i.group(CS_GRP_BRANCH_RELATIVE):
+            found.append(i.mnemonic)
+            continue
+        operands = []
+        for op in i.operands:
+            if op.type == X86_OP_REG:
+                operands.append(i.reg_name(op.reg))
+            elif op.type == X86_OP_IMM:
+                operands.append("ADDR" if low <= op.imm & 0xffffffff < high else hex(op.imm))
+            elif op.type == X86_OP_MEM:
+                m = op.mem
+                disp = "ADDR" if low <= m.disp & 0xffffffff < high else hex(m.disp)
+                base = i.reg_name(m.base) if m.base else ""
+                index = f"{i.reg_name(m.index)}*{m.scale}" if m.index else ""
+                operands.append(f"{op.size}[{base}+{index}+{disp}]")
+        found.append(f"{i.mnemonic} {','.join(operands)}")
+    return found
+
+
+def draft_scores(rows, sizes):
+    """How much of each draft is the original's, by address, from 0 to 1."""
+    pe = pefile.PE(build.REFERENCE, fast_load=True)
+    image = pe.get_memory_mapped_image()
+    low = pe.OPTIONAL_HEADER.ImageBase
+    high = low + pe.OPTIONAL_HEADER.SizeOfImage
+    drafts = [row for row in rows if row["status"] == "nonmatching"]
+    objects = build.compile_sources(sorted({(row["source"], True) for row in drafts}))
+    loaded = {}
+    scores = {}
+    for row in drafts:
+        address = int(row["address"], 16)
+        path = objects.get((row["source"], True))
+        if path and path not in loaded:
+            loaded[path] = coff.Object(path)
+        obj = loaded.get(path)
+        index = obj.functions().get(row["symbol"]) if obj else None
+        if index is None or address not in sizes:
+            print(f"{row['address']} {row['symbol']}: no draft to compare, so it counts as none of it", file=sys.stderr)
+            scores[address] = 0.0
+            continue
+        section = obj.sections[index]
+        code = bytearray(section["data"][:obj.code_size(index)])
+        for offset, _, _ in section["relocations"]:
+            struct.pack_into("<I", code, offset, RELOCATED)
+        size = sizes[address]
+        ours = instructions(bytes(code), address, low, high)
+        theirs = instructions(image[address - low : address - low + size], address, low, high)
+        scores[address] = difflib.SequenceMatcher(None, ours, theirs, autojunk=False).ratio()
+    return scores
+
+
+def read_units(fuzzy=True):
     """Each unit's totals: code and matched bytes, and functions and matched ones. An equivalent function (try-func.py
     --equivalent) is matched, as its source is cl's code but for how the crack encoded it, but it isn't complete, as
     its asm is still what's linked. A dual one (try-func.py --dual) is matched and complete: VC10 gives the Steam
@@ -46,6 +118,11 @@ def read_units():
     }
     dual = {int(row["address"], 16) for row in rows if row["status"] == "dual"}
     finished = [row for row in rows if row["status"] in COMPLETE]
+    scores = {}
+    if fuzzy:
+        with open(FUNCTIONS) as f:
+            sizes = {int(row["address"], 16): int(row["size"]) for row in csv.DictReader(f)}
+        scores = draft_scores(rows, sizes)
     remaining = {int(os.path.basename(path)[:8], 16) for path in build.sources()}
     remaining -= {int(row["address"], 16) for row in finished}
     remaining -= {int(a, 16) for row in finished for a in row["funclet_files"].split()}
@@ -61,6 +138,7 @@ def read_units():
             unit["matching"] += size * done
             unit["complete"] += size * complete
             unit["non_matching"] += size * (address in drafts)
+            unit["fuzzy"] += round(size * scores.get(address, 0.0)) if not done else 0
             if not row["name"].startswith(FUNCLET):
                 unit["functions"] += 1
                 unit["functions_matching"] += done
@@ -72,7 +150,7 @@ def read_units():
 def measures(c):
     total = c["total"]
     return {
-        "fuzzy_match_percent": 100.0 * (c["matching"] + c["non_matching"]) / total if total else 0.0,
+        "fuzzy_match_percent": 100.0 * (c["matching"] + c["fuzzy"]) / total if total else 0.0,
         "total_code": total,
         "matched_code": c["matching"],
         "complete_code": c["complete"],
@@ -144,6 +222,7 @@ def summary(units):
         print(
             f"{name:28} {c['matching']:>8} of {c['total']:>8} bytes, {c['functions_matching']:>5} of "
             f"{c['functions']:>5} functions{equivalent}, {len(groups[name])} files"
+            + (f", {100.0 * (c['matching'] + c['fuzzy']) / c['total']:.2f}% fuzzy" if c["fuzzy"] else "")
         )
 
 
@@ -152,8 +231,9 @@ def main():
     parser.add_argument("-o", "--output", default=REPORT)
     parser.add_argument("--format", choices=("objdiff", "native"), default="objdiff")
     parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--no-fuzzy", action="store_true")
     options = parser.parse_args()
-    units = read_units()
+    units = read_units(not options.no_fuzzy)
     if options.summary:
         summary(units)
     counted = {path: c for path, c in units.items() if path.split("/")[0] != LIBRARIES}

@@ -119,7 +119,9 @@ merge.
 
 `.github/workflows/report.yml` runs on every push to `main`, on the self-hosted runners: it builds the game, checks that
 it's byte-identical to both targets (the compact exe from asm, and the patched exe with the dual functions from `src/`),
-runs `try-func.py --all`, links the non-matching build and uploads the progress report. A build that
+runs `try-func.py --all`, links the non-matching build and uploads the progress report. The site's fuzzy figure counts a
+draft by how much of its code is the original's, compared instruction by instruction with addresses left out, so a draft
+a few bytes off counts nearly in full and one far off counts little. A build that
 stops matching reports nothing, and decompilati.onl only imports successful runs on `main`. If pipelines stop working,
 `tools/post-report.py` sends the report from a maintainer's computer.
 
