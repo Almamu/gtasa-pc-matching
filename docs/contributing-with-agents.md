@@ -71,6 +71,6 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
 - The title starts with the issue number (`#142: ...`), and the body says which functions matched, which were left and why,
   which `cleanup` issues it opened and that the checks passed. `Refs #N` while functions remain and `Closes #N` when the
   chunk is done. GitHub closes an issue for a "close #N" in any sentence, even one saying the opposite, so don't write one.
-- The maintainer lands it in a batch and resolves any conflicts with `main` ([how](workflow.md#landing-a-batch)).
+- The maintainer squash-merges it and resolves any conflicts with `main` ([how](workflow.md#landing-pull-requests)).
   Open it as a draft if it isn't finished. Once it's open, stop watching it and move on: don't spend an agent keeping it
   up to date. The maintainer only comments if they need something from you.

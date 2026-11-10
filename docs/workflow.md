@@ -26,8 +26,8 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 5. **Open a pull request** that references the issue, `Closes #N` once every function of the chunk matches and `Refs #N`
    otherwise. Start the title with the issue number (`#142: CEntity's position functions`), so that the list shows which
    issue each change belongs to. Draft pull requests are welcome for work in progress.
-6. **Landing it is the maintainer's job**, conflicts included. Open pull requests go into `main` in batches
-   ([Landing a batch](#landing-a-batch)), so stop at the open pull request, and open it as a draft if it isn't finished. Once it's
+6. **Landing it is the maintainer's job**, conflicts included. Open pull requests are squash-merged into `main`
+   ([Landing pull requests](#landing-pull-requests)), so stop at the open pull request, and open it as a draft if it isn't finished. Once it's
    open you're done: don't keep it up to date with `main` or watch it. It's closed when its commit lands, which shows its
    number, and the maintainer only comments if they need something only you can answer. Nothing runs on a pull request, so
    [the checks](#before-a-pull-request) you ran are what it's trusted on.
@@ -76,25 +76,25 @@ python3 tools/report.py --summary
 
 Two pull requests can each pass and still break `main` together, so check `main` after a burst of merges.
 
-## Landing a batch
+## Landing pull requests
 
-The maintainer lands open pull requests together, as `tools/batch.py`:
+The maintainer squash-merges each pull request, one commit per pull request with its title and number, after squashing it onto
+the current `main` locally and running [the checks](#before-a-pull-request) on the result. Several can be checked together:
+stacked one after another on `main`, checked once at the tip, then merged in order, each merge checked to leave `main` equal to the
+tree that was checked.
 
-```sh
-python3 tools/batch.py start batch-N   # a branch from origin/main, and the queue, oldest first
-python3 tools/batch.py next            # squashes them on, with a build after each, until something stops it
-```
+- **Conflicts are the maintainer's.** They're resolved on the pull request's branch, as a merge commit with `main` whose tree is
+  the one that was checked, so the merge brings exactly that. A branch stacked on one that has already landed is applied from its
+  own commits only.
+- **What's checked by hand:** pull requests that change more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/`,
+  and any that remove or change existing alias rows, equivalents outside `config/rewritten.csv`, and FAKEMATCHes without a
+  `cleanup` issue.
+- **Pads tuned by the maintainer:** some functions only keep their registers with a pad of declarations ahead of them (Stats.cpp's
+  #1259, train.cpp's #1204), and a header change elsewhere can flip them. A pull request that does is still welcome: say so in its
+  body, and the pad is re-tuned when it lands.
 
-Each is one commit, with its title, its number, its `Closes` and `Refs` lines and its author. `next` stops at a conflict, or at a
-build that doesn't match: fix it, then `continue` (with `git commit --amend --no-edit` first if it was the build). `skip` leaves
-one out. Pull requests that change more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/` are left out of
-the queue, as they need reviewing and testing by hand. As `main` doesn't move during a batch, a conflict is resolved once, and
-duplicates git merges silently fail the build at the pull request that brought them.
-
-Alongside it, `python3 tools/batch-publish.py <the batch's checkout>`, run from a second checkout, pushes each finished commit to
-`main` once a build, `try-func.py --all` and the non-matching link pass there, and closes its pull request, so progress shows as it goes. Nothing landed
-can be amended, so a fix after that is a new commit. When the queue's empty, run all of [the checks](#before-a-pull-request) on the
-tip. Pull requests show as closed rather than merged.
+Nothing runs on a pull request, so the checks you ran are what it's trusted on until then. `report` runs on `main` after each
+merge.
 
 ## Pipelines
 
@@ -103,7 +103,7 @@ it's byte-identical, runs `try-func.py --all`, links the non-matching build and 
 stops matching reports nothing, and decompilati.onl only imports successful runs on `main`. If pipelines stop working,
 `tools/post-report.py` sends the report from a maintainer's computer.
 
-`.github/workflows/verify.yml` is switched off, as batches replaced it (`gh workflow enable verify.yml` brings it back). It ran
+`.github/workflows/verify.yml` is switched off, as the maintainer's local checks replaced it (`gh workflow enable verify.yml` brings it back). It ran
 the same checks on each pull request, one at a time, with a queue that outlasted the work and let conflicts come back while waiting.
 
 Three builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
