@@ -1,8 +1,12 @@
 label,base,offset
 CEventAcquaintancePedDislike__ctor,__placed_f5ff190,0
 CEventAcquaintancePedDislike__dtor,__placed_f5ff1b0,0
+CEventAcquaintancePedDislike__m40,__placed_f5ff1d0,0
+CEventAcquaintancePedDislike__scalar_dtor,__placed_f5ff230,0
 CEventAcquaintancePedRespect__ctor,__placed_f5ff010,0
 CEventAcquaintancePedRespect__dtor,__placed_f5ff030,0
+CEventAcquaintancePedRespect__m40,__placed_f5ff050,0
+CEventAcquaintancePedRespect__scalar_dtor,__placed_f5ff0b0,0
 CTaskComplexFollowPatrolRoute__m18,__placed_f66ba90,0
 CTaskComplexFollowPatrolRoute__m20,__placed_f670d80,0
 CTaskComplexFollowPatrolRoute__m24,__placed_f670e20,0
@@ -211,6 +215,8 @@ _ZNK39CTaskComplexAvoidOtherPedWhileWandering11GetTaskTypeEv,__placed_f66a1c0,0
 _ZNK39CTaskComplexAvoidOtherPedWhileWandering5CloneEv,__placed_f66d050,0
 _ZNK39CTaskComplexGoToPointAndStandStillTimed5CloneEv,__placed_f66cf30,0
 _eh_handler_460ce0,__placed_x460ce0,11
+_eh_handler_5ff050,__placed_x5ff050,11
+_eh_handler_5ff1d0,__placed_x5ff1d0,11
 _eh_handler_667d60,__placed_x667d60,8
 _eh_handler_6682d0,__placed_x6682d0,55
 _eh_handler_668790,__placed_x668790,8
@@ -293,6 +299,8 @@ _eh_handler_6749f0,__placed_x6749f0,44
 _eh_handler_674bb0,__placed_x674bb0,11
 _eh_handler_674d80,__placed_x674d80,11
 _eh_unwind_460ce0_0,__placed_x460ce0,0
+_eh_unwind_5ff050_0,__placed_x5ff050,0
+_eh_unwind_5ff1d0_0,__placed_x5ff1d0,0
 _eh_unwind_667d60_0,__placed_x667d60,0
 _eh_unwind_6682d0_0,__placed_x6682d0,33
 _eh_unwind_6682d0_1,__placed_x6682d0,44
@@ -500,6 +508,10 @@ jpt_673D34,__placed_f673d00,456
 jpt_673F1E,__placed_f673ef0,448
 loc_460d34,__placed_f460ce0,84
 loc_460d78,__placed_f460d60,24
+loc_5ff097,__placed_f5ff050,71
+loc_5ff0c8,__placed_f5ff0b0,24
+loc_5ff217,__placed_f5ff1d0,71
+loc_5ff248,__placed_f5ff230,24
 loc_6677db,__placed_f6677c0,27
 loc_667801,__placed_f6677c0,65
 loc_667850,__placed_f6677c0,144

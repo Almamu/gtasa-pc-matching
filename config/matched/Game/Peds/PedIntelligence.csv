@@ -4,6 +4,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5fef40,src/Game/Peds/PedIntelligence.cpp,??0CEventScriptedAttractor@@QAE@PAVC2dEffect@@PAVCEntity@@@Z,matching,48,90,,,,
 5fef70,src/Game/Peds/PedIntelligence.cpp,??1CEventScriptedAttractor@@UAE@XZ,matching,16,90,,,,
 5fef80,src/Game/Peds/PedIntelligence.cpp,?GetEventType@CEventScriptedAttractor@@UBEHXZ,matching,16,90,,,,
+5fef90,src/Game/Peds/PedIntelligence.cpp,?CloneEditable@CEventScriptedAttractor@@UBEPAVCEvent@@XZ,matching,96,90,83e5a0,32,cc,83e5a0
+5feff0,src/Game/Peds/PedIntelligence.cpp,??_GCEventScriptedAttractor@@UAEPAXI@Z,matching,32,90,,,,
 5ff440,src/Game/Peds/PedIntelligence.cpp,??0CEventHealthLow@@QAE@XZ,matching,32,90,,,,
 5ff460,src/Game/Peds/PedIntelligence.cpp,??1CEventHealthLow@@UAE@XZ,matching,16,90,,,,
 5ff470,src/Game/Peds/PedIntelligence.cpp,?GetEventType@CEventHealthLow@@UBEHXZ,matching,16,90,,,,
@@ -12,6 +14,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ff850,src/Game/Peds/PedIntelligence.cpp,?GetLifeTime@CEventEscalator@@UBEHXZ,matching,16,90,,,,
 5ff860,src/Game/Peds/PedIntelligence.cpp,??1CEventEscalator@@UAE@XZ,matching,16,90,,,,
 5ff870,src/Game/Peds/PedIntelligence.cpp,?GetEventPriority@CEventEscalator@@UBEHXZ,matching,16,90,,,,
+5ff8e0,src/Game/Peds/PedIntelligence.cpp,?GetEventPriority@CEventHealthReallyLow@@UBEHXZ,matching,16,90,,,,
+5ff8f0,src/Game/Peds/PedIntelligence.cpp,?GetEventPriority@CEventHighAngerAtPlayer@@UBEHXZ,matching,16,90,,,,
 5ff900,src/Game/Peds/PedIntelligence.cpp,?GetEventPriority@CEventHealthLow@@UBEHXZ,matching,16,90,,,,
 5ff940,src/Game/Peds/PedIntelligence.cpp,??0CTaskSimpleCarDriveTimed@@QAE@PAVCVehicle@@H@Z,matching,64,90,,,,
 5ff9d0,src/Game/Peds/PedIntelligence.cpp,?Clear@CEntityScanner@@QAEXXZ,matching,80,90,,,,

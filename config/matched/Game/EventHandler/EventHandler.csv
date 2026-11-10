@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4abea0,src/Game/EventHandler/EventHandler.cpp,?GetSenseRange@CPedIntelligence@@QBEMXZ,matching,48,90,,,,
 4b8670,src/Game/EventHandler/EventHandler.cpp,??0CTaskSimpleOnEscalator@@QAE@XZ,matching,32,90,,,,
 4b8690,src/Game/EventHandler/EventHandler.cpp,?MakeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,48,90,,,,
 4b86c0,src/Game/EventHandler/EventHandler.cpp,?Clone@CTaskSimpleOnEscalator@@UBEPAVCTask@@XZ,matching,96,90,83a7f0,32,cc,83a7f0

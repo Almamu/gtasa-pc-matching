@@ -5,6 +5,8 @@ CEventHealthLow__ctor,__placed_f5ff440,0
 CEventHealthLow__dtor,__placed_f5ff460,0
 CEventScriptedAttractor__ctor,__placed_f5fef40,0
 CEventScriptedAttractor__dtor,__placed_f5fef70,0
+CEventScriptedAttractor__m40,__placed_f5fef90,0
+CEventScriptedAttractor__scalar_dtor,__placed_f5feff0,0
 CMentalState?Process,__placed_f603bf0,0
 CObjectScanner__dtor,__placed_f606050,0
 CPedIntelligence__?ScanPedsForAction,__placed_f600cf0,0
@@ -71,6 +73,7 @@ _ZNK16CPedIntelligence14GetEffectInUseEv,__placed_f6018d0,0
 _ZNK16CPedIntelligence14GetTaskJetPackEv,__placed_f601110,0
 _ZNK16CPedIntelligence15GetTaskFightingEv,__placed_f600f30,0
 _ZNK23CEventScriptedAttractor12GetEventTypeEv,__placed_f5fef80,0
+_eh_handler_5fef90,__placed_x5fef90,11
 _eh_handler_5fffd0,__placed_x5fffd0,8
 _eh_handler_6008a0,__placed_x6008a0,72
 _eh_handler_600e20,__placed_x600e20,8
@@ -91,6 +94,7 @@ _eh_handler_606ba0,__placed_x606ba0,56
 _eh_handler_607140,__placed_x607140,22
 _eh_handler_607300,__placed_x607300,61
 _eh_handler_607e30,__placed_x607e30,48
+_eh_unwind_5fef90_0,__placed_x5fef90,0
 _eh_unwind_5fffd0_0,__placed_x5fffd0,0
 _eh_unwind_6008a0_0,__placed_x6008a0,0
 _eh_unwind_6008a0_1,__placed_x6008a0,8
@@ -194,6 +198,8 @@ _sub_605FC0,__placed_f605fc0,0
 _sub_6074B0,__placed_f6074b0,0
 def_604596,__placed_f604500,3167
 def_606BCA,__placed_f606ba0,672
+dummy_5FF8E0,__placed_f5ff8e0,0
+dummy_5FF8F0,__placed_f5ff8f0,0
 dummy_5FFEE0,__placed_f5ffee0,0
 dummy_600880,__placed_f600880,0
 dummy_600DC0,__placed_f600dc0,0
@@ -204,6 +210,8 @@ dummy_6020A0,__placed_f6020a0,0
 jpt_604596,__placed_f604500,3556
 jpt_606BCA,__placed_f606ba0,696
 loc_4abf69,__placed_f4abf50,25
+loc_5fefdc,__placed_f5fef90,76
+loc_5ff008,__placed_f5feff0,24
 loc_5ff9e0,__placed_f5ff9d0,16
 loc_5ff9f2,__placed_f5ff9d0,34
 loc_5ffa0e,__placed_f5ff9d0,62

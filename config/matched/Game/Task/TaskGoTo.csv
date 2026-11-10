@@ -4,9 +4,13 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ff010,src/Game/Task/TaskGoTo.cpp,??0CEventAcquaintancePedRespect@@QAE@PAVCPed@@@Z,matching,32,90,,,,
 5ff030,src/Game/Task/TaskGoTo.cpp,??1CEventAcquaintancePedRespect@@UAE@XZ,matching,16,90,,,,
 5ff040,src/Game/Task/TaskGoTo.cpp,?GetEventType@CEventAcquaintancePedRespect@@UBEHXZ,matching,16,90,,,,
+5ff050,src/Game/Task/TaskGoTo.cpp,?CloneEditable@CEventAcquaintancePedRespect@@UBEPAVCEvent@@XZ,matching,96,90,83e5c0,32,cc,83e5c0
+5ff0b0,src/Game/Task/TaskGoTo.cpp,??_GCEventAcquaintancePedRespect@@UAEPAXI@Z,matching,32,90,,,,
 5ff190,src/Game/Task/TaskGoTo.cpp,??0CEventAcquaintancePedDislike@@QAE@PAVCPed@@@Z,matching,32,90,,,,
 5ff1b0,src/Game/Task/TaskGoTo.cpp,??1CEventAcquaintancePedDislike@@UAE@XZ,matching,16,90,,,,
 5ff1c0,src/Game/Task/TaskGoTo.cpp,?GetEventType@CEventAcquaintancePedDislike@@UBEHXZ,matching,16,90,,,,
+5ff1d0,src/Game/Task/TaskGoTo.cpp,?CloneEditable@CEventAcquaintancePedDislike@@UBEPAVCEvent@@XZ,matching,96,90,83e600,32,cc,83e600
+5ff230,src/Game/Task/TaskGoTo.cpp,??_GCEventAcquaintancePedDislike@@UAEPAXI@Z,matching,32,90,,,,
 5ff8b0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedRespect@@UBEHXZ,matching,16,90,,,,
 5ff8d0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedDislike@@UBEHXZ,matching,16,90,,,,
 6677a0,src/Game/Task/TaskGoTo.cpp,??1CPatrolRoute@@QAE@XZ,matching,32,90,,,,

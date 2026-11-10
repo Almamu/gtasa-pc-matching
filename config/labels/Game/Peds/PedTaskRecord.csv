@@ -1,4 +1,5 @@
 label,base,offset
+CPedTaskAssignment__dtor,__placed_f6082e0,0
 _ZN22CPedScriptedTaskRecord27GetRecordAssociatedWithTaskEP5CTask,__placed_f6085b0,0
 _ZN22CPedScriptedTaskRecord7ProcessEv,__placed_f6085e0,0
 _ZN22CPedScriptedTaskRecord9GetStatusEPK4CPedi,__placed_f608710,0
@@ -44,11 +45,11 @@ sub_6084a0,__placed_f6084a0,0
 sub_608540,__placed_f608540,0
 sub_608580,__placed_f608580,0
 sub_608750,__placed_f608750,0
-sub_851680,__placed_f851680,0
-sub_8568b0,__placed_f8568b0,0
 sub_8515c0,__placed_f8515c0,0
 sub_8515e0,__placed_f8515e0,0
 sub_851600,__placed_f851600,0
 sub_851620,__placed_f851620,0
 sub_851640,__placed_f851640,0
 sub_851660,__placed_f851660,0
+sub_851680,__placed_f851680,0
+sub_8568b0,__placed_f8568b0,0
