@@ -7,6 +7,11 @@
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../RwStuff/setup.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../Core/Timer.h"
+#include "Sprite.h"
+#include "clouds.h"
+#include "weather.h"
 
 void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float DirZ, float R, float G, float B);
 void RemoveExtraDirectionalLights(RpWorld *world);
@@ -206,6 +211,215 @@ void CPointLights::RemoveLightsAffectingObject()
 {
     RemoveExtraDirectionalLights(Scene.world);
 }
+
+// in .data, between other files' data
+extern float FogSizes[8];
+
+#ifdef NONMATCHING
+// PC's is older than Android's: the coordinates are cut to 16 bits and rounded down with a %, the sprite's index comes
+// from the shifted coordinates with its low bit as the test, and the light type is tested with ifs. The code and the
+// frame's size are the original's; its locals' slots aren't. The original keeps the float Y in the slot of the integer
+// Y it's loaded from, and Size, MinX, MaxX and the inner loop's start one slot higher. The order of the declarations
+// doesn't change that. Without fX and fY, or with the second differences in DiffX and DiffY, the first dot product keeps DiffY on the
+// FPU stack, and the frame is 4 bytes smaller
+void CPointLights::RenderFogEffect()
+{
+    Int32 Light, X, Y;
+    Int16 Index;
+    RwV3d ScreenPos;
+    float MinX, MaxX, MinY, MaxY;
+    float DiffX2, DiffY2, DiffX, DiffY, DiffZ, DotP, LenSq, PerpSq, Dist, CamDist, CamFade;
+    float Intensity, LengthRel;
+    float Strength;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    float Size;
+    float GroundZ;
+
+    if (CCutsceneMgr::IsCutsceneRunning())
+        return;
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[0]));
+
+    CSprite::InitSpriteBuffer();
+
+    for (Light = 0; Light < NumLights; Light++)
+    {
+        if (aLights[Light].FogEffect == FOGEFF_ON || aLights[Light].FogEffect == FOGEFF_ALWAYS)
+        {
+            if (aLights[Light].FogEffect == FOGEFF_ON)
+            {
+                Strength = CWeather::Foggyness;
+                Size = 9.0f;
+            }
+            else
+            {
+                Strength = 0.4f;
+                Size = 3.0f;
+            }
+
+            if (Strength != 0.0f)
+            {
+                if (aLights[Light].Type == PLTYPE_DIRECTIONAL)
+                {
+                    CVector LightEnd = aLights[Light].Coors + aLights[Light].Dir * 12.0f;
+
+                    if (LightEnd.x < aLights[Light].Coors.x)
+                    {
+                        MinX = LightEnd.x;
+                        MaxX = aLights[Light].Coors.x;
+                    }
+                    else
+                    {
+                        MinX = aLights[Light].Coors.x;
+                        MaxX = LightEnd.x;
+                    }
+                    if (LightEnd.y < aLights[Light].Coors.y)
+                    {
+                        MinY = LightEnd.y;
+                        MaxY = aLights[Light].Coors.y;
+                    }
+                    else
+                    {
+                        MinY = aLights[Light].Coors.y;
+                        MaxY = LightEnd.y;
+                    }
+
+                    MinX -= 5.0f;
+                    MaxX += 5.0f;
+                    MinY -= 5.0f;
+                    MaxY += 5.0f;
+
+                    for (X = (Int16)MinX - (Int16)MinX % 4; X <= (Int16)MaxX + 4; X += 4)
+                    {
+                        for (Y = (Int16)MinY - (Int16)MinY % 4; Y <= (Int16)MaxY + 4; Y += 4)
+                        {
+                            Index = ((X >> 2) ^ (Y >> 2)) & 15;
+                            if (Index & 1)
+                            {
+                                Index >>= 1;
+
+                                float fX = X, fY = Y;
+                                DiffX = fX - aLights[Light].Coors.x;
+                                DiffY = fY - aLights[Light].Coors.y;
+                                DotP = DiffX * aLights[Light].Dir.x + DiffY * aLights[Light].Dir.y;
+                                if (DotP > 0.0f && DotP < 12.0f &&
+                                    DiffX * DiffX + DiffY * DiffY - DotP * DotP < 25.0f)
+                                {
+                                    float ScaleX, ScaleY;
+                                    CVector FogPos(X, Y, aLights[Light].Coors.z + 10.0f);
+                                    if (CWorld::ProcessVerticalLine(FogPos, FogPos.z - 20.0f, TestColPoint, TestEntity,
+                                                                    true, false, false, false, true, false, NULL))
+                                    {
+                                        FogPos.z = TestColPoint.GetPosition().z + 1.3f;
+
+                                        DiffX2 = X - aLights[Light].Coors.x;
+                                        DiffY2 = Y - aLights[Light].Coors.y;
+                                        DiffZ = FogPos.z - aLights[Light].Coors.z;
+                                        DotP = DiffX2 * aLights[Light].Dir.x + DiffY2 * aLights[Light].Dir.y +
+                                               DiffZ * aLights[Light].Dir.z;
+                                        if (DotP > 0.0f && DotP < 12.0f)
+                                        {
+                                            LenSq = DiffX2 * DiffX2 + DiffY2 * DiffY2 + DiffZ * DiffZ;
+                                            PerpSq = LenSq - DotP * DotP;
+
+                                            if (PerpSq < 25.0f)
+                                            {
+                                                LengthRel = CMaths::Sqrt(LenSq);
+                                                Intensity = DotP / LengthRel * Strength * 50.0f;
+                                                Intensity *= 1.0f - (DotP / 12.0f) * (DotP / 12.0f);
+                                                Intensity *= 1.0f - (CMaths::Sqrt(PerpSq) / 5.0f) *
+                                                                        (CMaths::Sqrt(PerpSq) / 5.0f);
+
+                                                if (CSprite::CalcScreenCoors(CVector(X, Y, FogPos.z), &ScreenPos,
+                                                                             &ScaleX, &ScaleY, true, true))
+                                                {
+                                                    CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(
+                                                        ScreenPos.x, ScreenPos.y, ScreenPos.z,
+                                                        FogSizes[Index] * ScaleX, FogSizes[Index] * ScaleY,
+                                                        Intensity * aLights[Light].Red, Intensity * aLights[Light].Green,
+                                                        Intensity * aLights[Light].Blue, Intensity,
+                                                        1.0f / ScreenPos.z,
+                                                        (CTimer::GetTimeInMilliseconds() & 8191) * (6.28 / 8192.0),
+                                                        255);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (aLights[Light].Type == PLTYPE_POINTLIGHT || aLights[Light].Type == PLTYPE_ONLYFOGEFFECT ||
+                         aLights[Light].Type == PLTYPE_ONLYFOGEFFECT_ALWAYS)
+                {
+                    if (ProcessVerticalLineUsingCache(aLights[Light].Coors, &GroundZ))
+                    {
+                        MinX = aLights[Light].Coors.x - Size;
+                        MaxX = Size + aLights[Light].Coors.x;
+                        MinY = aLights[Light].Coors.y - Size;
+                        MaxY = Size + aLights[Light].Coors.y;
+
+                        for (X = (Int16)MinX - (Int16)MinX % 2; X <= (Int16)MaxX + 2; X += 2)
+                        {
+                            for (Y = (Int16)MinY - (Int16)MinY % 2; Y <= (Int16)MaxY + 2; Y += 2)
+                            {
+                                Index = ((X / 2) ^ (Y / 2)) & 15;
+                                if (Index & 1)
+                                {
+                                    Index >>= 1;
+
+                                    Dist = CMaths::Sqrt((X - aLights[Light].Coors.x) * (X - aLights[Light].Coors.x) +
+                                                        (Y - aLights[Light].Coors.y) * (Y - aLights[Light].Coors.y));
+                                    if (Dist < Size)
+                                    {
+                                        CamDist = CMaths::Sqrt(
+                                            (X - TheCamera.GetPosition().x) * (X - TheCamera.GetPosition().x) +
+                                            (Y - TheCamera.GetPosition().y) * (Y - TheCamera.GetPosition().y));
+                                        if (CamDist < 15.0f)
+                                        {
+                                            if (CamDist < 7.5f)
+                                                CamFade = 1.0f;
+                                            else
+                                                CamFade = 1.0f - (CamDist - 7.5f) / 7.5f;
+
+                                            Intensity =
+                                                (1.0f - (Dist / Size) * (Dist / Size)) * CamFade * Strength * 37.0f;
+
+                                            float ScaleX, ScaleY;
+                                            CVector FogPos(X, Y, GroundZ + 1.6f);
+                                            if (CSprite::CalcScreenCoors(FogPos, &ScreenPos, &ScaleX, &ScaleY, true, true))
+                                            {
+                                                CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(
+                                                    ScreenPos.x, ScreenPos.y, ScreenPos.z, FogSizes[Index] * ScaleX,
+                                                    FogSizes[Index] * ScaleY * 0.7f, Intensity * aLights[Light].Red,
+                                                    Intensity * aLights[Light].Green, Intensity * aLights[Light].Blue,
+                                                    Intensity, 1.0f / ScreenPos.z,
+                                                    ((CTimer::GetTimeInMilliseconds() + Index * 2300) & 32767) *
+                                                        (6.28 / 32768.0),
+                                                    255);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    CSprite::FlushSpriteBuffer();
+}
+#endif
 
 bool CPointLights::ProcessVerticalLineUsingCache(CVector Coors, float *pResult)
 {

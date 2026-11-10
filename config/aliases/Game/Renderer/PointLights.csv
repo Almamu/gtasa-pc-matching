@@ -14,9 +14,15 @@ __local_src_Game_Renderer_PointLights__MAX_HORIZ_MOUSE_ACCEL,unk_8725f8
 __local_src_Game_Renderer_PointLights__MIN_HORIZONTAL_ACCEL,unk_c3f0d8
 __real@00000000,fZero
 __real@3d800000,unk_858620
+__real@3e088889,unk_872608
 __real@3eaaaaab,unk_859040
+__real@3f291eb851eb851f,unk_872600
 __real@3f400000,unk_858f34
+__real@3f491eb851eb851f,unk_872610
 __real@3f800000,fOne
 __real@40800000,unk_858b90
+__real@40f00000,unk_87260c
 __real@41700000,unk_858b48
 __real@41a00000,g_blendDist_
+?FogSizes@@3PAMA,unk_8d5068
+__real@41f0000000000000,unk_872618
