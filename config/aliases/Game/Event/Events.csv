@@ -295,6 +295,7 @@ name,label
 ?ms_fNormalZThreshold@CBuildingPotentialCollisionScanner@@2MB,unk_86c8f4
 ?ms_fStealthKillDamage@CPedDamageResponseCalculator@@2MA,_ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE
 ?ms_fStraightAheadDotProduct@CEventBuildingCollision@@2MB,unk_85aaf0
+?ms_fStraightAheadDotProduct@CEventObjectCollision@@2MB,unk_85aae4
 ?ms_fThresholdDist@CEventGunShotWhizzedBy@@2MA,unk_8a6264
 ?ms_fThresholdDotProduct@CPedAcquaintanceScanner@@2MA,unk_c0b034
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE

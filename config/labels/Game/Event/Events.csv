@@ -249,6 +249,7 @@ CEventVehicleOnFire__m30,__placed_f4b1150,0
 CEventVehicleOnFire__m40,__placed_f4b7740,0
 CEventVehicleOnFire__mC,__placed_f4b1140,0
 CEventVehicleOnFire__scalar_dtor,__placed_f4b6570,0
+CEvent_85B2E0__clone,__placed_f4b7590,0
 CEvent_85B2E0__getId,__placed_f4afcb0,0
 CEvent_85B2E0__getPriority,__placed_f4afce0,0
 CEvent_85B2E0__m14,__placed_f4afee0,0
@@ -422,6 +423,7 @@ _ZNK17CEventVehicleDied12GetEventTypeEv,__placed_f4b0d70,0
 _ZNK17CEventVehicleDied16GetEventPriorityEv,__placed_f4b0d90,0
 _ZNK17CEventVehicleDied5CloneEv,__placed_f4b76d0,0
 _ZNK18CEventKnockOffBike10AffectsPedEv,__placed_f4afee0,0
+_ZNK18CEventKnockOffBike5CloneEv,__placed_f4b7590,0
 _ZNK19CEventCarUpsideDown10AffectsPedEv,__placed_f4b1db0,0
 _ZNK19CEventScriptCommand10AffectsPedEP4CPed,__placed_f4b0af0,0
 _ZNK19CEventScriptCommand11GetLifeTimeEv,__placed_f4b0a40,0
@@ -561,6 +563,7 @@ _eh_handler_4b2600,__placed_x4b2600,8
 _eh_handler_4b26a0,__placed_x4b26a0,8
 _eh_handler_4b29e0,__placed_x4b29e0,8
 _eh_handler_4b33b0,__placed_x4b33b0,8
+_eh_handler_4b4a50,__placed_x4b4a50,8
 _eh_handler_4b5ac0,__placed_x4b5ac0,8
 _eh_handler_4b5d40,__placed_x4b5d40,11
 _eh_handler_4b6b20,__placed_x4b6b20,11
@@ -585,6 +588,7 @@ _eh_handler_4b73d0,__placed_x4b73d0,11
 _eh_handler_4b7440,__placed_x4b7440,11
 _eh_handler_4b74b0,__placed_x4b74b0,11
 _eh_handler_4b7520,__placed_x4b7520,11
+_eh_handler_4b7590,__placed_x4b7590,11
 _eh_handler_4b7630,__placed_x4b7630,11
 _eh_handler_4b76d0,__placed_x4b76d0,11
 _eh_handler_4b7740,__placed_x4b7740,11
@@ -672,6 +676,7 @@ _eh_unwind_4b2600_0,__placed_x4b2600,0
 _eh_unwind_4b26a0_0,__placed_x4b26a0,0
 _eh_unwind_4b29e0_0,__placed_x4b29e0,0
 _eh_unwind_4b33b0_0,__placed_x4b33b0,0
+_eh_unwind_4b4a50_0,__placed_x4b4a50,0
 _eh_unwind_4b5ac0_0,__placed_x4b5ac0,0
 _eh_unwind_4b5d40_0,__placed_x4b5d40,0
 _eh_unwind_4b6b20_0,__placed_x4b6b20,0
@@ -696,6 +701,7 @@ _eh_unwind_4b73d0_0,__placed_x4b73d0,0
 _eh_unwind_4b7440_0,__placed_x4b7440,0
 _eh_unwind_4b74b0_0,__placed_x4b74b0,0
 _eh_unwind_4b7520_0,__placed_x4b7520,0
+_eh_unwind_4b7590_0,__placed_x4b7590,0
 _eh_unwind_4b7630_0,__placed_x4b7630,0
 _eh_unwind_4b76d0_0,__placed_x4b76d0,0
 _eh_unwind_4b7740_0,__placed_x4b7740,0
@@ -710,6 +716,7 @@ _eh_unwind_4b7c10_0,__placed_x4b7c10,0
 _sub_4AC370,__placed_f4ac370,0
 _sub_4AC3B0,__placed_f4ac3b0,0
 _sub_4AC3F0,__placed_f4ac3f0,0
+_sub_4B4A50,__placed_f4b4a50,0
 dummy_4ACDA0,__placed_f4acda0,0
 dummy_4ACDB0,__placed_f4acdb0,0
 dummy_4ACDC0,__placed_f4acdc0,0
@@ -802,6 +809,7 @@ loc_4accd9,__placed_f4acb10,457
 loc_4acce1,__placed_f4acb10,465
 loc_4acd7d,__placed_f4accf0,141
 loc_4ace0b,__placed_f4acdd0,59
+loc_4acee6,__placed_f4ace80,102
 loc_4acf8d,__placed_f4acf00,141
 loc_4ad02b,__placed_f4acff0,59
 loc_4ad086,__placed_f4ad070,22
@@ -982,6 +990,8 @@ loc_4afba2,__placed_f4afb50,82
 loc_4afc2b,__placed_f4afbf0,59
 loc_4afdad,__placed_f4afcf0,189
 loc_4afdb9,__placed_f4afcf0,201
+loc_4afe5b,__placed_f4afdd0,139
+loc_4afe67,__placed_f4afdd0,151
 loc_4afeab,__placed_f4afe70,59
 loc_4afebb,__placed_f4afe70,75
 loc_4aff05,__placed_f4afee0,37
@@ -1643,6 +1653,7 @@ loc_4b741f,__placed_f4b73d0,79
 loc_4b7499,__placed_f4b7440,89
 loc_4b74ff,__placed_f4b74b0,79
 loc_4b756f,__placed_f4b7520,79
+loc_4b7618,__placed_f4b7590,136
 loc_4b767f,__placed_f4b7630,79
 loc_4b76be,__placed_f4b76a0,30
 loc_4b771f,__placed_f4b76d0,79
@@ -1672,6 +1683,7 @@ loc_4b7e32,__placed_f4b7df0,66
 loc_4b7e3a,__placed_f4b7df0,74
 nullsub_248,__placed_f4ac400,0
 sub_4ac050,__placed_f4ac050,0
+sub_4ace80,__placed_f4ace80,0
 sub_4ad1e0,__placed_f4ad1e0,0
 sub_4ad430,__placed_f4ad430,0
 sub_4ad550,__placed_f4ad550,0
@@ -1680,12 +1692,14 @@ sub_4ae100,__placed_f4ae100,0
 sub_4af460,__placed_f4af460,0
 sub_4afc70,__placed_f4afc70,0
 sub_4afcf0,__placed_f4afcf0,0
+sub_4afdd0,__placed_f4afdd0,0
 sub_4aff60,__placed_f4aff60,0
 sub_4b0020,__placed_f4b0020,0
 sub_4b1050,__placed_f4b1050,0
 sub_4b2850,__placed_f4b2850,0
 sub_4b3120,__placed_f4b3120,0
 sub_4b3a60,__placed_f4b3a60,0
+sub_4b4aa0,__placed_f4b4aa0,0
 sub_4b4ac0,__placed_f4b4ac0,0
 sub_4b57a0,__placed_f4b57a0,0
 sub_4b6cc0,__placed_f4b6cc0,0

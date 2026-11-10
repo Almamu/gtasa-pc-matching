@@ -68,6 +68,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4acdb0,src/Game/Event/Events.cpp,?GetLifeTime@CEventObjectCollision@@UBEHXZ,matching,16,90,,,,
 4acdc0,src/Game/Event/Events.cpp,?GetEventPriority@CEventObjectCollision@@UBEHXZ,matching,16,90,,,,
 4acdd0,src/Game/Event/Events.cpp,??1CEventObjectCollision@@UAE@XZ,matching,96,90,839a20,32,cc,839a20
+4ace80,src/Game/Event/Events.cpp,?IsHeadOnCollision@CEventObjectCollision@@QBE_NABVCPed@@@Z,matching,112,90,,,,
 4acef0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventObjectCollision@@UBE_NABVCEvent@@@Z,matching,16,90,,,,
 4acf00,src/Game/Event/Events.cpp,??0CEventBuildingCollision@@QAE@GMPBVCBuilding@@ABVCVector@@1H@Z,matching,176,90,839a40,32,cc,839a40
 4acfb0,src/Game/Event/Events.cpp,?GetEventType@CEventBuildingCollision@@UBEHXZ,matching,16,90,,,,
@@ -238,6 +239,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4afcd0,src/Game/Event/Events.cpp,?GetLocalSoundLevel@CEventKnockOffBike@@UBEMXZ,matching,16,90,,,,
 4afce0,src/Game/Event/Events.cpp,?GetEventPriority@CEventKnockOffBike@@UBEHXZ,matching,16,90,,,,
 4afcf0,src/Game/Event/Events.cpp,??0CEventKnockOffBike@@QAE@PAVCVehicle@@ABVCVector@@1MMW4eWeaponType@@CHPAVCPed@@_N4@Z,matching,224,90,839f40,32,cc,839f40
+4afdd0,src/Game/Event/Events.cpp,?From@CEventKnockOffBike@@AAEXABV1@@Z,matching,160,90,,,,
 4afe70,src/Game/Event/Events.cpp,??1CEventKnockOffBike@@UAE@XZ,matching,112,90,839f60,32,cc,839f60
 4afee0,src/Game/Event/Events.cpp,?AffectsPed@CEventKnockOffBike@@UBE_NPAVCPed@@@Z,matching,128,90,,,,
 4aff60,src/Game/Event/Events.cpp,?SetPedOutCar@CEventKnockOffBike@@QAEXPAVCPed@@@Z,matching,192,90,839f80,32,cc,839f80
@@ -407,6 +409,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b3fc0,src/Game/Event/Events.cpp,?ComputeDamageAnim@CEventDamage@@QAEXPAVCPed@@_N@Z,nonmatching,2160,90,,,,
 4b4830,src/Game/Event/Events.cpp,?AffectsPed@CEventDeadPed@@UBE_NPAVCPed@@@Z,nonmatching,288,90,,,,
 4b4950,src/Game/Event/Events.cpp,?AffectsPed@CEventPotentialWalkIntoObject@@UBE_NPAVCPed@@@Z,matching,256,90,,,,
+4b4a50,src/Game/Event/Events.cpp,??0CEventKnockOffBike@@QAE@ABV0@@Z,matching,80,90,83a330,32,cc,83a330
+4b4aa0,src/Game/Event/Events.cpp,??4CEventKnockOffBike@@QAEAAV0@ABV0@@Z,matching,32,90,,,,
 4b4ac0,src/Game/Event/Events.cpp,?SetPedSafePosition@CEventKnockOffBike@@QAE_NPAVCPed@@@Z,matching,960,90,,,,
 4b4e80,src/Game/Event/Events.cpp,?ReportCriminalEvent@CEventKnockOffBike@@UBEXPAVCPed@@@Z,matching,96,90,,,,
 4b4ee0,src/Game/Event/Events.cpp,?AffectsPed@CEventGunAimedAt@@UBE_NPAVCPed@@@Z,nonmatching,240,00,,,,
@@ -498,6 +502,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b7440,src/Game/Event/Events.cpp,?CloneEditable@CEventAttractor@@UBEPAVCEvent@@XZ,matching,112,90,83a5f0,32,cc,83a5f0
 4b74b0,src/Game/Event/Events.cpp,?Clone@CEventVehicleToSteal@@UBEPAVCEvent@@XZ,matching,112,90,83a610,32,cc,83a610
 4b7520,src/Game/Event/Events.cpp,?CloneEditable@CEventVehicleThreat@@UBEPAVCEvent@@XZ,matching,112,90,83a630,32,cc,83a630
+4b7590,src/Game/Event/Events.cpp,?Clone@CEventKnockOffBike@@UBEPAVCEvent@@XZ,matching,160,90,83a650,32,cc,83a650
 4b7630,src/Game/Event/Events.cpp,?CloneEditable@CEventGunAimedAt@@UBEPAVCEvent@@XZ,matching,112,90,83a670,32,cc,83a670
 4b76a0,src/Game/Event/Events.cpp,?Clone@CEventInAir@@UBEPAVCEvent@@XZ,matching,48,90,,,,
 4b76d0,src/Game/Event/Events.cpp,?Clone@CEventVehicleDied@@UBEPAVCEvent@@XZ,matching,112,90,83a690,32,cc,83a690

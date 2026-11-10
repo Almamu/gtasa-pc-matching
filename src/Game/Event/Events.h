@@ -1006,8 +1006,9 @@ public:
     int m_nDownTime;
     CPed *m_pDraggingPed;
     int8 m_nDirn;
-    mutable uint8 m_bWasDriver : 1;  // set by AffectsPed (const)
-    uint8 m_bForce : 1;
+    // signed: From copies m_bWasDriver with shl/sar 7, and Clone reads m_bForce as (x & 2) >> 1
+    mutable int8 m_bWasDriver : 1;  // set by AffectsPed (const)
+    int8 m_bForce : 1;
 private:
     int8 m_eWeaponUsed;
     int8 m_nExitDoor;

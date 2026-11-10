@@ -783,10 +783,9 @@ bool CEventObjectCollision::IsHeadOnCollision(const CPed &ped) const
     vNormal.z = 0.0f;
     vNormal.Normalise();
     const float fDot = DotProduct(vPedDir, vNormal);
-    bool bIsHeadOnCollision = false;
-    if (fDot < -ms_fStraightAheadDotProduct)
-        bIsHeadOnCollision = true;
-    return bIsHeadOnCollision;
+    if (-fDot > ms_fStraightAheadDotProduct)
+        return true;
+    return false;
 }
 
 bool CEventObjectCollision::TakesPriorityOver(const CEvent &otherEvent) const
