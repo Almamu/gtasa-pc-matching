@@ -420,6 +420,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 637440,src/Game/Task/TaskBasic.cpp,??1CTaskSimpleHitByGunFromLeft@@UAE@XZ,matching,16,90,,,,
 637450,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleHitByGunFromRight@@UAEPAXI@Z,matching,32,90,,,,
 637470,src/Game/Task/TaskBasic.cpp,??1CTaskSimpleHitByGunFromRight@@UAE@XZ,matching,16,90,,,,
+637480,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleStandStill@@UAEPAXI@Z,matching,32,90,,,,
 6374a0,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleSetStayInSamePlace@@UAEPAXI@Z,matching,32,90,,,,
 6374c0,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleSetKindaStayInSamePlace@@UAEPAXI@Z,matching,32,90,,,,
 6374e0,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleDuckToggle@@UAEPAXI@Z,matching,32,90,,,,

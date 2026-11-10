@@ -44,7 +44,8 @@ public:
                              "HitFromBehind", false)
     {
     }
-    virtual CTask *Clone() const;
+    virtual CTask *Clone() const { return new CTaskSimpleHitFromBehind(); }  // vtable 1
+    virtual bool IsInterruptable(const CPed *) const { return false; }  // vtable 9
 };
 
 class CTaskSimpleHitWall : public CTaskSimpleRunAnim
@@ -54,7 +55,8 @@ public:
         : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_WALL, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_WALL, "HitWall", false)
     {
     }
-    virtual CTask *Clone() const;
+    virtual CTask *Clone() const { return new CTaskSimpleHitWall(); }  // vtable 1
+    virtual bool IsInterruptable(const CPed *) const { return false; }  // vtable 9
 };
 
 CTaskSimpleHitHead::CTaskSimpleHitHead()

@@ -6,6 +6,7 @@ label,base,offset
 ??1CTaskSimpleWaitUntilAreaCodesMatch@@UAE@XZ,__placed_f6355e0,0
 ??_GCTaskComplexUseClosestFreeScriptedAttractor@@UAEPAXI@Z,__placed_f639510,0
 ??_GCTaskSimpleUseAtm@@UAEPAXI@Z,__placed_f48e940,0
+??_GCTaskSimpleStandStill@@UAEPAXI@Z,__placed_f637480,0
 ??_GCTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z,__placed_f6397a0,0
 ?controlSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z,__placed_f62f9f0,0
 ?createFirstSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z,__placed_f62f910,0
@@ -1322,6 +1323,7 @@ loc_6373d8,__placed_f6373c0,24
 loc_637408,__placed_f6373f0,24
 loc_637438,__placed_f637420,24
 loc_637468,__placed_f637450,24
+loc_637498,__placed_f637480,24
 loc_6374b8,__placed_f6374a0,24
 loc_6374d8,__placed_f6374c0,24
 loc_6374f8,__placed_f6374e0,24

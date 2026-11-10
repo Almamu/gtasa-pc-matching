@@ -1,5 +1,6 @@
 label,base,offset
 ??1CTaskComplexBeStill@@UAE@XZ,__placed_f5f6700,0
+??_GCTaskComplexBeStill@@UAEPAXI@Z,__placed_f5f66e0,0
 CPedGroup_related__ctor,__placed_f5fc150,0
 CPedGroup_related__dtor,__placed_f5fc190,0
 _CTaskAllocator_86C80C__destructor,__placed_f5f6920,0
@@ -234,6 +235,7 @@ loc_5f623b,__placed_f5f6200,59
 loc_5f62dc,__placed_f5f6280,92
 loc_5f6318,__placed_f5f6300,24
 loc_5f66c0,__placed_f5f6680,64
+loc_5f66f8,__placed_f5f66e0,24
 loc_5f6852,__placed_f5f67f0,98
 loc_5f6918,__placed_f5f6900,24
 loc_5f6982,__placed_f5f6950,50
