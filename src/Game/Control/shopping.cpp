@@ -474,24 +474,23 @@ const char *CShopping::GetNameTag(uint32 key)
     return ms_prices[FindItem(key)].nameTag;
 }
 
-#ifdef NONMATCHING
-// The original keeps the 0 in edx, with xor edx, edx ahead of sub ecx, edx for the switch and mov eax, edx for the default, and has
-// the default last. Ours has sub ecx, 0 and xor eax, eax. A local for the result, cases the other way round and a default didn't do it
 int32 CShopping::GetExtraInfo(uint32 key, int32 index)
 {
     int32 item = FindItem(key);
+    int32 result = 0;
 
     switch (index)
     {
     case 0:
-        return ms_prices[item].general.extra1;
+        result = ms_prices[item].general.extra1;
+        break;
     case 1:
-        return ms_prices[item].general.extra2;
+        result = ms_prices[item].general.extra2;
+        break;
     }
 
-    return 0;
+    return result;
 }
-#endif
 
 void CShopping::RemoveLoadedShop()
 {

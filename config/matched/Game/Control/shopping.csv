@@ -13,7 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 49ad20,src/Game/Control/shopping.cpp,?FindItem@CShopping@@CAHI@Z,matching,48,90,,,,
 49ad50,src/Game/Control/shopping.cpp,?GetPrice@CShopping@@SAHI@Z,matching,80,90,,,,
 49ada0,src/Game/Control/shopping.cpp,?GetNameTag@CShopping@@SAPBDI@Z,matching,64,90,,,,
-49ade0,src/Game/Control/shopping.cpp,?GetExtraInfo@CShopping@@SAHIH@Z,nonmatching,80,90,,,,
+49ade0,src/Game/Control/shopping.cpp,?GetExtraInfo@CShopping@@SAHIH@Z,matching,80,90,,,,
 49ae30,src/Game/Control/shopping.cpp,?RemoveLoadedShop@CShopping@@SAXXZ,matching,64,90,,,,
 49ae70,src/Game/Control/shopping.cpp,?FindSection@CShopping@@CA_NHPBD@Z,dual,160,90,,,,
 49af10,src/Game/Control/shopping.cpp,?GetNextSection@CShopping@@CAPBDH@Z,dual,128,90,,,,
