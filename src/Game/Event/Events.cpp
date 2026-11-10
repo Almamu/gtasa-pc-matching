@@ -2101,19 +2101,20 @@ CEventPotentialGetRunOver::~CEventPotentialGetRunOver()
         m_pThreatVehicle->CleanUpOldReference((CEntity **)&m_pThreatVehicle);
 }
 
-#ifdef NONMATCHING
-// The original keeps `return false` after the IsAlive test, where the others jump back to it. Here it's at the end.
 bool CEventPotentialGetRunOver::AffectsPed(CPed *pPed) const
 {
     if (!pPed->IsAlive())
         return false;
-    if (pPed->m_pAttachToEntity || pPed->m_nPedFlags.bInVehicle)
+    if (pPed->m_pAttachToEntity)
         return false;
-    if (m_pThreatVehicle && m_pThreatVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
-        return true;
-    return false;
+    if (pPed->m_nPedFlags.bInVehicle)
+        return false;
+    if (!m_pThreatVehicle)
+        return false;
+    if (m_pThreatVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+        return false;
+    return true;
 }
-#endif
 
 CEventPotentialWalkIntoVehicle::CEventPotentialWalkIntoVehicle(CVehicle *pThreatVehicle, const int iMoveState)
 {
@@ -2201,18 +2202,12 @@ CEventPedEnteredMyVehicle::~CEventPedEnteredMyVehicle()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
-#ifdef NONMATCHING
-// One byte longer: the original tests m_pPedThatEnteredVehicle with `test eax, eax; setne al` at the end.
 bool CEventPedEnteredMyVehicle::AffectsPed(CPed *pPed) const
 {
     if (pPed->IsAlive() && pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle == m_pVehicle)
-    {
-        if (m_pPedThatEnteredVehicle)
-            return true;
-    }
+        return m_pPedThatEnteredVehicle ? true : false;
     return false;
 }
-#endif
 
 CEventRevived::CEventRevived()
 {
@@ -2452,19 +2447,20 @@ bool CEventAcquaintancePed::AffectsPedGroup(CPedGroup *pPedGroup) const
     return true;
 }
 
-#ifdef NONMATCHING
-// The original keeps `return false` after the m_pFire test, where the others jump back to it.
 bool CEventAcquaintancePed::AffectsPed(CPed *pPed) const
 {
     if (!m_pAcquaintancePed)
         return false;
     if (pPed->m_pFire)
         return false;
-    if (!pPed->IsAlive() || !m_pAcquaintancePed->IsAlive())
+    if (!pPed->IsAlive())
         return false;
-    return !CPedGroups::AreInSameGroup(pPed, m_pAcquaintancePed);
+    if (!m_pAcquaintancePed->IsAlive())
+        return false;
+    if (CPedGroups::AreInSameGroup(pPed, m_pAcquaintancePed))
+        return false;
+    return true;
 }
-#endif
 
 bool CEventSeenCop::AffectsPed(CPed *pPed) const
 {
@@ -2977,17 +2973,15 @@ int CEventScriptCommand::GetEventPriority() const
     return E_PRIORITY_SCRIPT_COMMAND;
 }
 
-#ifdef NONMATCHING
-// The original keeps `return true` after the first test, where the second jumps back to it.
 bool CEventScriptCommand::TakesPriorityOver(const CEvent &otherEvent) const
 {
     if (m_bAcceptWhenDead && otherEvent.GetEventType() == CEventTypes::EVENT_DEATH)
         return true;
-    if (m_bAcceptWhenDead && otherEvent.GetEventType() == CEventTypes::EVENT_DAMAGE)
+    else if (m_bAcceptWhenDead && otherEvent.GetEventType() == CEventTypes::EVENT_DAMAGE)
         return true;
-    return CEvent::TakesPriorityOver(otherEvent);
+    else
+        return CEvent::TakesPriorityOver(otherEvent);
 }
-#endif
 
 CEventInAir::CEventInAir()
 {
@@ -3031,8 +3025,6 @@ CEventVehicleDied::~CEventVehicleDied()
         m_pDeadVehicle->CleanUpOldReference((CEntity **)&m_pDeadVehicle);
 }
 
-#ifdef NONMATCHING
-// The original keeps `return false` after the IsAlive test, where the others jump back to it.
 bool CEventVehicleDied::AffectsPed(CPed *pPed) const
 {
     if (!pPed->IsAlive())
@@ -3042,11 +3034,12 @@ bool CEventVehicleDied::AffectsPed(CPed *pPed) const
             pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR) != NULL;
     if (!m_bLeavingVehicle && !pPed->m_nPedFlags.bInVehicle)
         return false;
-    if (m_pDeadVehicle && pPed->m_pMyVehicle == m_pDeadVehicle)
-        return true;
-    return false;
+    if (!m_pDeadVehicle)
+        return false;
+    if (pPed->m_pMyVehicle != m_pDeadVehicle)
+        return false;
+    return true;
 }
-#endif
 
 bool CEventHealthLow::AffectsPed(CPed *pPed) const
 {
@@ -3633,11 +3626,11 @@ CEventDanger::~CEventDanger()
         m_pDangerousEntity->CleanUpOldReference(&m_pDangerousEntity);
 }
 
-#ifdef NONMATCHING
-// The same but for where `return false` goes: the original has it before the IsAlive call, and this after.
 bool CEventDanger::AffectsPed(CPed *pPed) const
 {
-    if (!m_pDangerousEntity || m_pDangerousEntity == pPed->m_pMyVehicle)
+    if (!m_pDangerousEntity)
+        return false;
+    if (m_pDangerousEntity == pPed->m_pMyVehicle)
         return false;
     CVector vDiff = pPed->GetPosition() - m_pDangerousEntity->GetPosition();
     vDiff.z = 0.0f;
@@ -3645,7 +3638,6 @@ bool CEventDanger::AffectsPed(CPed *pPed) const
         return false;
     return pPed->IsAlive();
 }
-#endif
 
 bool CEventDanger::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
@@ -4146,19 +4138,17 @@ bool CEventAcquaintancePedHateBadlyLit::AffectsPed(CPed *pPed) const
     return false;
 }
 
-#ifdef NONMATCHING
-// The original puts the shared return false right after the passenger test, ahead of the last line's 0/1 in eax;
-// cl puts it at the end. Combining, nesting or inverting the tests, and the last line as an if, didn't move it.
 bool CEventVehicleDamage::AffectsPed(CPed *pPed) const
 {
-    if (!pPed->IsAlive() || !m_pInflictor)
+    if (!pPed->IsAlive())
+        return false;
+    if (!m_pInflictor)
         return false;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->IsPassenger(pPed) &&
         pPed->m_pMyVehicle->pDriver)
         return false;
     return m_pVehicle && pPed->m_pMyVehicle == m_pVehicle;
 }
-#endif
 
 bool CEventSeenPanickedPed::AffectsPed(CPed *pPed) const
 {

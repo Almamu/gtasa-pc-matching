@@ -139,7 +139,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ae250,src/Game/Event/Events.cpp,?GetLocalSoundLevel@CEventPotentialGetRunOver@@UBEMXZ,matching,16,90,,,,
 4ae260,src/Game/Event/Events.cpp,?GetEventPriority@CEventPotentialGetRunOver@@UBEHXZ,matching,16,90,,,,
 4ae270,src/Game/Event/Events.cpp,??1CEventPotentialGetRunOver@@UAE@XZ,matching,96,90,839ba0,32,cc,839ba0
-4ae2d0,src/Game/Event/Events.cpp,?AffectsPed@CEventPotentialGetRunOver@@UBE_NPAVCPed@@@Z,nonmatching,80,90,,,,
+4ae2d0,src/Game/Event/Events.cpp,?AffectsPed@CEventPotentialGetRunOver@@UBE_NPAVCPed@@@Z,matching,80,90,,,,
 4ae320,src/Game/Event/Events.cpp,??0CEventPotentialWalkIntoVehicle@@QAE@PAVCVehicle@@H@Z,matching,112,90,839bc0,32,cc,839bc0
 4ae390,src/Game/Event/Events.cpp,?GetEventType@CEventPotentialWalkIntoVehicle@@UBEHXZ,matching,16,90,,,,
 4ae3a0,src/Game/Event/Events.cpp,?GetLifeTime@CEventPotentialWalkIntoVehicle@@UBEHXZ,matching,16,90,,,,
@@ -175,7 +175,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4aeb70,src/Game/Event/Events.cpp,?GetLocalSoundLevel@CEventPedEnteredMyVehicle@@UBEMXZ,matching,16,90,,,,
 4aeb80,src/Game/Event/Events.cpp,?GetEventPriority@CEventPedEnteredMyVehicle@@UBEHXZ,matching,16,90,,,,
 4aeb90,src/Game/Event/Events.cpp,??1CEventPedEnteredMyVehicle@@UAE@XZ,matching,112,90,839ce0,32,cc,839ce0
-4aec00,src/Game/Event/Events.cpp,?AffectsPed@CEventPedEnteredMyVehicle@@UBE_NPAVCPed@@@Z,nonmatching,80,90,,,,
+4aec00,src/Game/Event/Events.cpp,?AffectsPed@CEventPedEnteredMyVehicle@@UBE_NPAVCPed@@@Z,matching,80,90,,,,
 4aec50,src/Game/Event/Events.cpp,??0CEventRevived@@QAE@XZ,matching,32,90,,,,
 4aec70,src/Game/Event/Events.cpp,?GetEventType@CEventRevived@@UBEHXZ,matching,16,90,,,,
 4aec80,src/Game/Event/Events.cpp,?GetLifeTime@CEventRevived@@UBEHXZ,matching,16,90,,,,
@@ -230,7 +230,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4af890,src/Game/Event/Events.cpp,??1CEventAcquaintancePed@@UAE@XZ,matching,96,90,839ee0,32,cc,839ee0
 4af8f0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,nonmatching,128,90,,,,
 4af970,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventAcquaintancePed@@UBE_NPAVCPedGroup@@@Z,matching,192,90,,,,
-4afa30,src/Game/Event/Events.cpp,?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,nonmatching,96,00,,,,
+4afa30,src/Game/Event/Events.cpp,?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,matching,96,90,,,,
 4afa90,src/Game/Event/Events.cpp,?AffectsPed@CEventAcquaintancePedHateBadlyLit@@UBE_NPAVCPed@@@Z,matching,176,90,,,,
 4afb40,src/Game/Event/Events.cpp,?AffectsPed@CEventSeenCop@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
 4afb50,src/Game/Event/Events.cpp,??0CEventVehicleThreat@@QAE@PAVCVehicle@@@Z,matching,112,90,839f00,32,cc,839f00
@@ -269,7 +269,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b0ab0,src/Game/Event/Events.cpp,?IsValid@CEventScriptCommand@@UBE_NPAVCPed@@@Z,matching,64,90,,,,
 4b0af0,src/Game/Event/Events.cpp,?AffectsPed@CEventScriptCommand@@UBE_NPAVCPed@@@Z,matching,48,90,,,,
 4b0b20,src/Game/Event/Events.cpp,?GetEventPriority@CEventScriptCommand@@UBEHXZ,matching,128,90,,,,
-4b0ba0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventScriptCommand@@UBE_NABVCEvent@@@Z,nonmatching,96,90,,,,
+4b0ba0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventScriptCommand@@UBE_NABVCEvent@@@Z,matching,96,90,,,,
 4b0c00,src/Game/Event/Events.cpp,?AffectsPed@CEventInAir@@UBE_NPAVCPed@@@Z,nonmatching,176,90,,,,
 4b0cb0,src/Game/Event/Events.cpp,??0CEventInAir@@QAE@XZ,matching,32,90,,,,
 4b0cd0,src/Game/Event/Events.cpp,?GetEventType@CEventInAir@@UBEHXZ,matching,16,90,,,,
@@ -281,7 +281,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b0d80,src/Game/Event/Events.cpp,?GetLifeTime@CEventVehicleDied@@UBEHXZ,matching,16,90,,,,
 4b0d90,src/Game/Event/Events.cpp,?GetEventPriority@CEventVehicleDied@@UBEHXZ,matching,16,90,,,,
 4b0da0,src/Game/Event/Events.cpp,??1CEventVehicleDied@@UAE@XZ,matching,96,90,83a050,32,cc,83a050
-4b0e00,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleDied@@UBE_NPAVCPed@@@Z,nonmatching,96,90,,,,
+4b0e00,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleDied@@UBE_NPAVCPed@@@Z,matching,96,90,,,,
 4b0e60,src/Game/Event/Events.cpp,?AffectsPed@CEventHealthLow@@UBE_NPAVCPed@@@Z,matching,32,90,,,,
 4b0e80,src/Game/Event/Events.cpp,?AffectsPed@CEventHealthReallyLow@@UBE_NPAVCPed@@@Z,matching,32,90,,,,
 4b0ea0,src/Game/Event/Events.cpp,?AffectsPed@CEventLowAngerAtPlayer@@UBE_NPAVCPed@@@Z,matching,32,90,,,,
@@ -331,7 +331,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b1970,src/Game/Event/Events.cpp,?GetLocalSoundLevel@CEventVehicleDamage@@UBEMXZ,matching,16,90,,,,
 4b1980,src/Game/Event/Events.cpp,?GetEventPriority@CEventVehicleDamage@@UBEHXZ,matching,16,90,,,,
 4b1990,src/Game/Event/Events.cpp,??1CEventVehicleDamage@@UAE@XZ,matching,112,90,83a150,32,cc,83a150
-4b1a00,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,nonmatching,112,90,,,,
+4b1a00,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,matching,112,90,,,,
 4b1a70,src/Game/Event/Events.cpp,?GetSourceEntity@CEventVehicleDamage@@UBEPAVCEntity@@XZ,matching,32,90,,,,
 4b1a90,src/Game/Event/Events.cpp,?IsCriminalEvent@CEventVehicleDamage@@UBE_NXZ,matching,80,90,,,,
 4b1ae0,src/Game/Event/Events.cpp,??0CEventSpecial@@QAE@XZ,matching,48,90,,,,
@@ -437,7 +437,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b5240,src/Game/Event/Events.cpp,?AffectsPed@CEventSoundQuiet@@UBE_NPAVCPed@@@Z,matching,288,90,,,,
 4b5360,src/Game/Event/Events.cpp,?AffectsPed@CEventSoundLoud@@UBE_NPAVCPed@@@Z,matching,96,90,,,,
 4b53c0,src/Game/Event/Events.cpp,?AffectsPed@CEventSeenPanickedPed@@UBE_NPAVCPed@@@Z,matching,176,90,,,,
-4b5470,src/Game/Event/Events.cpp,?AffectsPed@CEventDanger@@UBE_NPAVCPed@@@Z,nonmatching,112,90,,,,
+4b5470,src/Game/Event/Events.cpp,?AffectsPed@CEventDanger@@UBE_NPAVCPed@@@Z,matching,112,90,,,,
 4b54e0,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventDanger@@UBE_NPAVCPedGroup@@@Z,matching,144,90,,,,
 4b5570,src/Game/Event/Events.cpp,?New@?$CPool@VCEvent@@$$BY0EE@D@@QAEPAVCEvent@@XZ,matching,112,90,,,,
 4b55e0,src/Game/Event/Events.cpp,?Delete@?$CPool@VCEvent@@$$BY0EE@D@@QAEXPAVCEvent@@@Z,matching,64,90,,,,
