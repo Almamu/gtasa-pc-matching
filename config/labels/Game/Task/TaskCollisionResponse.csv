@@ -21,11 +21,18 @@ CTaskComplexWalkRoundFire__m24,__placed_f6584e0,0
 CTaskComplexWalkRoundFire__m28,__placed_f6585c0,0
 CTaskComplexWalkRoundFire__scalar_dtor,__placed_f6579f0,0
 CTaskSimpleEvasiveDive__CTaskSimpleEvasiveDive,__placed_f653560,0
+CTaskSimpleHitFromBehind__clone,__placed_f652f10,0
+CTaskSimpleHitFromBehind__ctor,__placed_f652ee0,0
+CTaskSimpleHitFromBehind__m24,__placed_f652f80,0
+CTaskSimpleHitFromBehind__scalar_dtor,__placed_f655db0,0
 CTaskSimpleHitHead__ctor,__placed_f653060,0
 CTaskSimpleHitHead__dtor,__placed_f653090,0
 CTaskSimpleHitHead__m18,__placed_f6530f0,0
 CTaskSimpleHitHead__m1C,__placed_f657a10,0
 CTaskSimpleHitHead__scalar_dtor,__placed_f655e30,0
+CTaskSimpleHitWall__ctor,__placed_f652f90,0
+CTaskSimpleHitWall__m24,__placed_f653030,0
+CTaskSimpleHitWall__scalar_dtor,__placed_f655de0,0
 CTask_86F1F4__clone,__placed_f655810,0
 CTask_86F1F4__constructor,__placed_f653160,0
 CTask_86F1F4__destructor,__placed_f6531d0,0
@@ -72,6 +79,8 @@ CTask_86F3BC__m20,__placed_f6556a0,0
 CTask_86F3BC__m24,__placed_f6556f0,0
 CTask_86F3BC__m28,__placed_f655700,0
 CTask_86F3BC__scalar_destructor,__placed_f6577d0,0
+_CTask_86F168__destructor,__placed_f655dd0,0
+_CTask_86F1A0__destructor,__placed_f655e00,0
 _ZN18CTaskSimpleHitHead19FinishAnimHitHeadCBEP21CAnimBlendAssociationPv,__placed_f653150,0
 _ZN22CTaskSimpleEvasiveDive10ProcessPedEP4CPed,__placed_f657ac0,0
 _ZN22CTaskSimpleEvasiveDive13MakeAbortableEP4CPediPK6CEvent,__placed_f653640,0
@@ -98,6 +107,7 @@ _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp17CreateNextSubTaskEP4CPed,__plac
 _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp18CreateFirstSubTaskEP4CPed,__placed_f657820,0
 _ZNK18CTaskSimpleHitHead11GetTaskTypeEv,__placed_f653080,0
 _ZNK18CTaskSimpleHitHead5CloneEv,__placed_f6557a0,0
+_ZNK18CTaskSimpleHitWall5CloneEv,__placed_f652fc0,0
 _ZNK22CTaskSimpleEvasiveDive11GetTaskTypeEv,__placed_f6535c0,0
 _ZNK22CTaskSimpleEvasiveDive5CloneEv,__placed_f6558e0,0
 _ZNK23CTaskComplexEvasiveStep11GetTaskTypeEv,__placed_f653340,0
@@ -115,6 +125,8 @@ _ZNK25CTaskSimpleKillPedWithCar5CloneEv,__placed_f655a20,0
 _ZNK31CTaskComplexEvasiveDiveAndGetUp11GetTaskTypeEv,__placed_f653730,0
 _ZNK31CTaskComplexEvasiveDiveAndGetUp13CreateSubTaskEi,__placed_f653820,0
 _ZNK31CTaskComplexEvasiveDiveAndGetUp5CloneEv,__placed_f655940,0
+_eh_handler_652f10,__placed_x652f10,11
+_eh_handler_652fc0,__placed_x652fc0,11
 _eh_handler_653090,__placed_x653090,8
 _eh_handler_653160,__placed_x653160,8
 _eh_handler_6531d0,__placed_x6531d0,8
@@ -169,6 +181,8 @@ _eh_handler_657220,__placed_x657220,11
 _eh_handler_657380,__placed_x657380,11
 _eh_handler_658200,__placed_x658200,19
 _eh_handler_6584e0,__placed_x6584e0,11
+_eh_unwind_652f10_0,__placed_x652f10,0
+_eh_unwind_652fc0_0,__placed_x652fc0,0
 _eh_unwind_653090_0,__placed_x653090,0
 _eh_unwind_653160_0,__placed_x653160,0
 _eh_unwind_6531d0_0,__placed_x6531d0,0
@@ -266,6 +280,8 @@ jpt_654A93,__placed_f654a00,352
 jpt_654CCC,__placed_f654c80,680
 jpt_65616E,__placed_f6560e0,516
 jpt_656933,__placed_f6564a0,1572
+loc_652f63,__placed_f652f10,83
+loc_653013,__placed_f652fc0,83
 loc_6530ce,__placed_f653090,62
 loc_65310f,__placed_f6530f0,31
 loc_653115,__placed_f6530f0,37
@@ -442,6 +458,8 @@ loc_655c66,__placed_f655c10,86
 loc_655cc0,__placed_f655c80,64
 loc_655d22,__placed_f655cd0,82
 loc_655d9a,__placed_f655d40,90
+loc_655dc8,__placed_f655db0,24
+loc_655df8,__placed_f655de0,24
 loc_655e48,__placed_f655e30,24
 loc_655e98,__placed_f655e80,24
 loc_655ef8,__placed_f655ee0,24

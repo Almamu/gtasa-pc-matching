@@ -1,4 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+652ee0,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskSimpleHitFromBehind@@QAE@XZ,matching,48,90,,,,
+652f10,src/Game/Task/TaskCollisionResponse.cpp,?Clone@CTaskSimpleHitFromBehind@@UBEPAVCTask@@XZ,matching,112,90,843310,32,cc,843310
+652f80,src/Game/Task/TaskCollisionResponse.cpp,?IsInterruptable@CTaskSimpleHitFromBehind@@UBE_NPBVCPed@@@Z,matching,16,90,,,,
+652f90,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskSimpleHitWall@@QAE@XZ,matching,48,90,,,,
+652fc0,src/Game/Task/TaskCollisionResponse.cpp,?Clone@CTaskSimpleHitWall@@UBEPAVCTask@@XZ,matching,112,90,843330,32,cc,843330
+653030,src/Game/Task/TaskCollisionResponse.cpp,?IsInterruptable@CTaskSimpleHitWall@@UBE_NPBVCPed@@@Z,matching,16,90,,,,
 653060,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskSimpleHitHead@@QAE@XZ,matching,32,90,,,,
 653080,src/Game/Task/TaskCollisionResponse.cpp,?GetTaskType@CTaskSimpleHitHead@@UBEHXZ,matching,16,90,,,,
 653090,src/Game/Task/TaskCollisionResponse.cpp,??1CTaskSimpleHitHead@@UAE@XZ,matching,96,90,843350,32,cc,843350
@@ -100,6 +106,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 655c80,src/Game/Task/TaskCollisionResponse.cpp,?Clone@CTaskComplexMoveBackAndJump@@UBEPAVCTask@@XZ,matching,80,90,843940,32,cc,843940
 655cd0,src/Game/Task/TaskCollisionResponse.cpp,?Clone@CTaskComplexEvasiveCower@@UBEPAVCTask@@XZ,matching,112,90,843960,32,cc,843960
 655d40,src/Game/Task/TaskCollisionResponse.cpp,?Clone@CTaskComplexWalkRoundFire@@UBEPAVCTask@@XZ,matching,112,90,843980,32,cc,843980
+655db0,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskSimpleHitFromBehind@@UAEPAXI@Z,matching,32,90,,,,
+655dd0,src/Game/Task/TaskCollisionResponse.cpp,??1CTaskSimpleHitFromBehind@@UAE@XZ,matching,16,90,,,,
+655de0,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskSimpleHitWall@@UAEPAXI@Z,matching,32,90,,,,
+655e00,src/Game/Task/TaskCollisionResponse.cpp,??1CTaskSimpleHitWall@@UAE@XZ,matching,16,90,,,,
 655e30,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskSimpleHitHead@@UAEPAXI@Z,matching,32,90,,,,
 655e50,src/Game/Task/TaskCollisionResponse.cpp,?StartAnim@CTaskSimpleHitHead@@AAEXPAVCPed@@@Z,matching,48,90,,,,
 655e80,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskSimpleEvasiveStep@@UAEPAXI@Z,matching,32,90,,,,

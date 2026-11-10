@@ -10,6 +10,8 @@ name,label
 ??0CTaskSimpleNone@@QAE@XZ,_ZN15CTaskSimpleNoneC2Ev
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
+??1CTaskSimpleHitFromBehind@@UAE@XZ,_CTask_86F168__destructor
+??1CTaskSimpleHitWall@@UAE@XZ,_CTask_86F1A0__destructor
 ??3CPointRoute@@SAXPAX@Z,_ZN11CPointRoutedlEPv
 ??_7CTaskComplexEvasiveCower@@6B@,__vt__CTask_86F3BC
 ??_7CTaskComplexEvasiveStep@@6B@,__vt__CTaskComplexEvasiveStep
@@ -22,12 +24,14 @@ name,label
 ??_7CTaskSimpleCower@@6B@,__vt__CTaskSimpleCower
 ??_7CTaskSimpleEvasiveDive@@6B@,_ZTV22CTaskSimpleEvasiveDive
 ??_7CTaskSimpleEvasiveStep@@6B@,__vt__CTask_86F1F4
+??_7CTaskSimpleHitFromBehind@@6B@,__vt__CTaskSimpleHitFromBehind
 ??_7CTaskSimpleHitHead@@6B@,__vt__CTaskSimpleHitHead
 ??_7CTaskSimpleHitWall@@6B@,__vt__CTaskSimpleHitWall
 ??_7CTaskSimpleHurtPedWithCar@@6B@,_ZTV25CTaskSimpleHurtPedWithCar
 ??_7CTaskSimpleKillPedWithCar@@6B@,_ZTV25CTaskSimpleKillPedWithCar
 ??_C@_05HJGOEMJI@Cower?$AA@,aCower
 ??_C@_07GPBECKHN@HitWall?$AA@,aHitwall
+??_C@_0O@NBOCEOOB@HitFromBehind?$AA@,aHitfrombehind
 ??_ECTaskComplexEvasiveCower@@UAEPAXI@Z,CTask_86F3BC__scalar_destructor
 ??_ECTaskComplexEvasiveDiveAndGetUp@@UAEPAXI@Z,??_GCTaskComplexEvasiveDiveAndGetUp@@UAEPAXI@Z
 ??_ECTaskComplexEvasiveStep@@UAEPAXI@Z,CTaskComplexEvasiveStep__scalar_dtor
@@ -40,6 +44,7 @@ name,label
 ??_ECTaskSimpleCower@@UAEPAXI@Z,??_GCTaskSimpleCower@@UAEPAXI@Z
 ??_ECTaskSimpleEvasiveDive@@UAEPAXI@Z,_ZN22CTaskSimpleEvasiveDiveD2Ev
 ??_ECTaskSimpleEvasiveStep@@UAEPAXI@Z,CTask_86F1F4__scalar_destructor
+??_ECTaskSimpleHitFromBehind@@UAEPAXI@Z,CTaskSimpleHitFromBehind__scalar_dtor
 ??_ECTaskSimpleHitHead@@UAEPAXI@Z,CTaskSimpleHitHead__scalar_dtor
 ??_ECTaskSimpleHitWall@@UAEPAXI@Z,CTaskSimpleHitWall__scalar_dtor
 ??_ECTaskSimpleHurtPedWithCar@@UAEPAXI@Z,_ZN25CTaskSimpleHurtPedWithCarD0Ev
