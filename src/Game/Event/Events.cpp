@@ -900,15 +900,10 @@ bool CPedDamageResponseCalculator::IsBleedingWeapon(CPed *pVictim)
 {
     if (pVictim->IsPlayer())
         return false;
-    switch (m_eWeaponUsed)
-    {
-    case WEAPONTYPE_KNIFE:
-    case WEAPONTYPE_KATANA:
-    case WEAPONTYPE_CHAINSAW:
+    // a switch gives a range test for KATANA and CHAINSAW where it's inlined in ComputeDamageResponse
+    if (m_eWeaponUsed == WEAPONTYPE_KNIFE || m_eWeaponUsed == WEAPONTYPE_KATANA || m_eWeaponUsed == WEAPONTYPE_CHAINSAW)
         return true;
-    default:
-        return false;
-    }
+    return false;
 }
 
 // this build's cheat numbers, kept out of cheat.h's enum (a new enumerator there moves code elsewhere)
@@ -3290,4 +3285,49 @@ bool CEventStuckInAir::AffectsPed(CPed *pPed) const
     if (pPed->GetIsStanding())
         return false;
     return pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck();
+}
+
+void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDamageResponse &damageResponse,
+                                                         const bool bTriggerPainAudio)
+{
+    if (damageResponse.m_bDamageCalculated)
+        return;
+    damageResponse.m_fHealthLost = 0.0f;
+    damageResponse.m_fArmourLost = 0.0f;
+    damageResponse.m_bKilled = false;
+    damageResponse.m_bInstantKill = false;
+    damageResponse.m_bDamageCalculated = true;
+    damageResponse.m_bAffectsPed = true;
+    AccountForPedDamageStats(pVictim, damageResponse);
+    AccountForPedArmour(pVictim, damageResponse);
+    ComputeWillKillPed(pVictim, damageResponse, bTriggerPainAudio);
+    if (m_pInflictor && (m_pInflictor == FindPlayerPed(-1) || m_pInflictor == FindPlayerVehicle(-1, false)) &&
+        m_pInflictor != pVictim && damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > 3.0f)
+        CWorld::Players[CWorld::PlayerInFocus].HavocCaused++;
+    if (pVictim == FindPlayerPed(-1))
+        FindPlayerPed(-1)->AnnoyPlayerPed(false);
+    if (pVictim->IsPlayer() && m_pInflictor && m_pInflictor->GetIsTypePed())
+    {
+        CEventDamage eventDamage((CEntity *)m_pInflictor, 0, m_eWeaponUsed, m_eHitZone, 0, false,
+                                 pVictim->m_nPedFlags.bInVehicle);
+        ((CPlayerPed *)pVictim)->MakeGroupRespondToPlayerTakingDamage(eventDamage);
+    }
+    if (damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > 0.0f)
+    {
+        if (IsBleedingWeapon(pVictim))
+            pVictim->BleedingFrames = 200;
+        if (pVictim == FindPlayerPed(-1))
+            CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost = CTimer::GetTimeInMilliseconds();
+        pVictim->LastDamagedWeaponType = m_eWeaponUsed;
+        if (m_pInflictor)
+        {
+            pVictim->pLastDamageEntity = (CEntity *)m_pInflictor;
+            pVictim->pLastDamageEntity->RegisterReference(&pVictim->pLastDamageEntity);
+            pVictim->LastDamagedTime = CTimer::GetTimeInMilliseconds();
+            // the original tests whether the victim is in the player's group and ignores the result
+            if (m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
+                CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+                    pVictim);
+        }
+    }
 }

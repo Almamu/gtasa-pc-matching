@@ -350,6 +350,7 @@ _ZN24CInformFriendsEventQueueD2Ev,__placed_f4ac1d0,0
 _ZN25CEventGotKnockedOverByCarC2EP8CVehicle,__placed_f4b1b60,0
 _ZN25CEventGotKnockedOverByCarD2Ev,__placed_f4b1c10,0
 _ZN28CPedDamageResponseCalculator18ComputeWillKillPedEP4CPedR18CPedDamageResponseb,__placed_f4b3210,0
+_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb,__placed_f4b5ac0,0
 _ZN28CPedDamageResponseCalculator21ComputeWillForceDeathEP4CPedR18CPedDamageResponse,__placed_f4ad610,0
 _ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb,__placed_f4ad3f0,0
 _ZN6CEventC2Ev,__placed_f4abfc0,0
@@ -546,6 +547,7 @@ _eh_handler_4b2600,__placed_x4b2600,8
 _eh_handler_4b26a0,__placed_x4b26a0,8
 _eh_handler_4b29e0,__placed_x4b29e0,8
 _eh_handler_4b33b0,__placed_x4b33b0,8
+_eh_handler_4b5ac0,__placed_x4b5ac0,8
 _eh_handler_4b5d40,__placed_x4b5d40,11
 _eh_handler_4b6b20,__placed_x4b6b20,11
 _eh_handler_4b6bc0,__placed_x4b6bc0,11
@@ -653,6 +655,7 @@ _eh_unwind_4b2600_0,__placed_x4b2600,0
 _eh_unwind_4b26a0_0,__placed_x4b26a0,0
 _eh_unwind_4b29e0_0,__placed_x4b29e0,0
 _eh_unwind_4b33b0_0,__placed_x4b33b0,0
+_eh_unwind_4b5ac0_0,__placed_x4b5ac0,0
 _eh_unwind_4b5d40_0,__placed_x4b5d40,0
 _eh_unwind_4b6b20_0,__placed_x4b6b20,0
 _eh_unwind_4b6bc0_0,__placed_x4b6bc0,0
@@ -1228,6 +1231,16 @@ loc_4b5a65,__placed_f4b5a20,69
 loc_4b5a67,__placed_f4b5a20,71
 loc_4b5ab5,__placed_f4b5a70,69
 loc_4b5ab7,__placed_f4b5a70,71
+loc_4b5b55,__placed_f4b5ac0,149
+loc_4b5b88,__placed_f4b5ac0,200
+loc_4b5b89,__placed_f4b5ac0,201
+loc_4b5baa,__placed_f4b5ac0,234
+loc_4b5c13,__placed_f4b5ac0,339
+loc_4b5c47,__placed_f4b5ac0,391
+loc_4b5c4e,__placed_f4b5ac0,398
+loc_4b5c75,__placed_f4b5ac0,437
+loc_4b5cdb,__placed_f4b5ac0,539
+loc_4b5cdc,__placed_f4b5ac0,540
 loc_4b5d35,__placed_f4b5cf0,69
 loc_4b5d37,__placed_f4b5cf0,71
 loc_4b5d7e,__placed_f4b5d40,62

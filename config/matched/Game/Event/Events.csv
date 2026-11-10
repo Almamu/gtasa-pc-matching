@@ -406,6 +406,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b59d0,src/Game/Event/Events.cpp,??_GCEventObjectCollision@@UAEPAXI@Z,matching,80,90,,,,
 4b5a20,src/Game/Event/Events.cpp,??_GCEventBuildingCollision@@UAEPAXI@Z,matching,80,90,,,,
 4b5a70,src/Game/Event/Events.cpp,??_GCEventDraggedOutCar@@UAEPAXI@Z,matching,80,90,,,,
+4b5ac0,src/Game/Event/Events.cpp,?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,matching,560,90,83a350,32,cc,83a350
 4b5cf0,src/Game/Event/Events.cpp,??_GCEventDamage@@UAEPAXI@Z,matching,80,90,,,,
 4b5d40,src/Game/Event/Events.cpp,?CloneEditable@CEventDamage@@UBEPAVCEvent@@XZ,matching,112,90,83a370,32,cc,83a370
 4b5db0,src/Game/Event/Events.cpp,??_GCEventDeath@@UAEPAXI@Z,matching,80,90,,,,

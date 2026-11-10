@@ -118,6 +118,8 @@ name,label
 ??_ECEventVehicleToSteal@@UAEPAXI@Z,_ZN20CEventVehicleToStealD0Ev
 ??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+?AccountForPedArmour@CPedDamageResponseCalculator@@AAEXPAVCPed@@AAVCPedDamageResponse@@@Z,sub_4ad550
+?AccountForPedDamageStats@CPedDamageResponseCalculator@@AAEXPAVCPed@@AAVCPedDamageResponse@@@Z,sub_4ad430
 ?Add@CInformGroupEventQueue@@SA_NPAVCPed@@PAVCPedGroup@@PAVCEvent@@@Z,sub_4b7cd0
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?AffectsPed@CEvent@@UBE_NPAVCPed@@@Z,_ZNK6CEvent10AffectsPedEP4CPed
@@ -255,6 +257,8 @@ name,label
 ?MakeDecision@CDecisionMakerTypes@@QBEHABVCPedGroup@@HH_NHHHH@Z,sub_606f80
 ?MakeDecision@CDecisionMakerTypes@@QBEXABVCPed@@HH_NHHHH1AAF2@Z,sub_606e70
 ?New@?$CPool@VCEvent@@$$BY0EE@D@@QAEPAVCEvent@@XZ,CPool_CEvent_New
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?ReportCriminalEvent@CEventDamage@@UBEXPAVCPed@@@Z,_ZNK12CEventDamage19ReportCriminalEventEP4CPed
 ?ReportCriminalEvent@CEventGunAimedAt@@UBEXPAVCPed@@@Z,_ZNK16CEventGunAimedAt19ReportCriminalEventEP4CPed
