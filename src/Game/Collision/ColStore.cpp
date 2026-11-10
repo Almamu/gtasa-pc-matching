@@ -49,8 +49,6 @@ void CColStore::Initialise()
     ms_pQuadTree = new CQuadTreeNode(worldBB, 3);
 }
 
-#ifdef NONMATCHING
-// 0xa3 bytes against 0xb0, the loop over the slots differs
 void CColStore::Shutdown()
 {
     for (int32 i = 0; i < 255; i++)
@@ -65,7 +63,6 @@ void CColStore::Shutdown()
     delete ms_pQuadTree;
     ms_pQuadTree = NULL;
 }
-#endif
 
 // Equivalent: the crack moved it, and only the forms it reassembled differ
 int32 CColStore::AddColSlot(const char *pName)

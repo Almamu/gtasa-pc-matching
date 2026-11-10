@@ -14,6 +14,7 @@ _ZN9CColStore24BoundingBoxesPostProcessEv,__placed_f410ec0,0
 _ZN9CColStore25EnsureCollisionIsInMemoryERK7CVector,__placed_f410ad0,0
 _ZN9CColStore7LoadColEiPKc,__placed_f410690,0
 _ZN9CColStore7LoadColEiPhi,__placed_f4106d0,0
+_ZN9CColStore8ShutdownEv,__placed_f4114d0,0
 _ZN9CColStore9RemoveRefEi,__placed_f4107d0,0
 _eh_handler_4113f0,__placed_x4113f0,22
 _eh_unwind_4113f0_0,__placed_x4113f0,0
@@ -115,6 +116,12 @@ loc_411465,__placed_f4113f0,117
 loc_411467,__placed_f4113f0,119
 loc_411474,__placed_f4113f0,132
 loc_4114ba,__placed_f4113f0,202
+loc_4114e0,__placed_f4114d0,16
+loc_411501,__placed_f4114d0,49
+loc_411536,__placed_f4114d0,102
+loc_411540,__placed_f4114d0,112
+loc_411549,__placed_f4114d0,121
+loc_411569,__placed_f4114d0,153
 sub_4103d0,__placed_f4103d0,0
 sub_410470,__placed_f410470,0
 sub_4104e0,__placed_f4104e0,0

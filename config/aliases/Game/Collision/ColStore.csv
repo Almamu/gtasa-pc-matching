@@ -24,6 +24,7 @@ name,label
 ??_C@_09ILHHKGPO@proc_int2?$AA@,aProc_int2
 ??_C@_0P@PCEKCHJB@CollisionFiles?$AA@,aCollisionfiles
 ??_U@YAPAXI@Z,_Znaj
+??_V@YAXPAX@Z,_ZdaPv
 ?AddColSlot@CColStore@@SAHPBD@Z,_ZN9CColStore10AddColSlotEPKc
 ?DoesIntersect@CRect@@QBE_NABVCVector2D@@M@Z,sub_4042d0
 ?ForAllMatching@CQuadTreeNode@@QAEXABVCVector2D@@P6AX0PAX@Z@Z,sub_5529f0
@@ -33,6 +34,7 @@ name,label
 ?MissionCleanUp@CTheScripts@@2VCMissionCleanup@@A,_ZN11CTheScripts14MissionCleanUpE
 ?New@?$CPool@UColDef@@U1@@@QAEPAUColDef@@XZ,_CPool_CCollisionFile__allocate
 ?RemoveCol@CColStore@@SAXH@Z,sub_410730
+?RemoveColSlot@CColStore@@SAXH@Z,sub_411330
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
 ?RequestModel@CStreaming@@SAXHH@Z,_ZN10CStreaming12RequestModelEii
 ?SetCollisionRequired@CColStore@@SAXABVCVector@@H@Z,sub_4104e0
