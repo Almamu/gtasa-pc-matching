@@ -1797,6 +1797,157 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
     }
 }
 
+// PC's: the keyboard is read through CPad's key states rather than Android's LIB_KeyboardIsDown, the analogue stick
+// moves the selection too, max_list_items comes from a switch on RedefiningControls, and Return only counts
+// when m_field30 is negative (no CMenuSystem menu)
+void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBackOneMenu)
+{
+    if (m_EditingControlOptions)
+        return;
+
+    uint8 max_list_items;
+
+    if (CurrentScreen == SCR_CONTROLLER_REDEFINE)
+    {
+        switch (RedefiningControls)
+        {
+        case 0:
+            if (!m_ControlMethod)
+                max_list_items = 22;
+            else
+                max_list_items = 28;
+            break;
+        case 1:
+            max_list_items = 25;
+            break;
+        }
+    }
+
+    if ((CPad::GetPad(0)->GetReturnJustDown() && m_field30 < 0) || CPad::GetPad(0)->ButtonCrossJustDown())
+    {
+        DisplayTheMouse = false;
+        *EnterMenuOption = true;
+    }
+
+    if (CPad::GetPad(0)->GetBackspaceJustDown() && CurrentScreen == SCR_CONTROLLER_REDEFINE && !JustExitedRedefine)
+    {
+        MouseInBounds = NO_SELECTION;
+        m_EditingControlOptions = true;
+        m_bJustEnteredOption = true;
+        m_DeleteAllBoundControls = true;
+        pControlEdit = &m_KeyPressedCode;
+    }
+    else
+        JustExitedRedefine = false;
+
+    static UInt32 LastPressed;
+
+    if (GETTIMEINMILLISECONDS() - LastPressed > 200)
+    {
+        for (Int8 counta = 0; counta < 5; counta++)
+            key_pressed[counta] = false;
+
+        LastPressed = GETTIMEINMILLISECONDS();
+    }
+
+    bool8 CursorMovement = false;
+
+    if (CPad::GetPad(0)->NewKeyState.kUP || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->DPadUpJustDown())
+    {
+        CursorMovement = true;
+        DisplayTheMouse = false;
+    }
+    else if (CPad::GetPad(0)->GetMouseWheelForwardJustDown())
+    {
+        CursorMovement = true;
+        DisplayTheMouse = true;
+    }
+
+    if (CursorMovement)
+    {
+        if (!key_pressed[2])
+        {
+            key_pressed[2] = true;
+            LastPressed = GETTIMEINMILLISECONDS();
+
+            if (ListSelection == 0)
+                ListSelection = max_list_items - 1;
+            else if (ListSelection > 0)
+                ListSelection--;
+        }
+    }
+    else
+        key_pressed[2] = false;
+
+    CursorMovement = false;
+
+    if (CPad::GetPad(0)->NewKeyState.kDOWN || CPad::GetPad(0)->GetAnaloguePadDown() ||
+        CPad::GetPad(0)->DPadDownJustDown())
+    {
+        CursorMovement = true;
+        DisplayTheMouse = false;
+    }
+    else if (CPad::GetPad(0)->GetMouseWheelBackwardJustDown())
+    {
+        CursorMovement = true;
+        DisplayTheMouse = true;
+    }
+
+    if (CursorMovement)
+    {
+        if (!key_pressed[3])
+        {
+            key_pressed[3] = true;
+            LastPressed = GETTIMEINMILLISECONDS();
+
+            if (ListSelection == max_list_items - 1)
+                ListSelection = 0;
+            else if (ListSelection < max_list_items - 1)
+                ListSelection++;
+        }
+    }
+    else
+        key_pressed[3] = false;
+
+    if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->ButtonTriangleJustDown())
+    {
+        DisplayTheMouse = false;
+        *GoBackOneMenu = true;
+    }
+
+    if (CPad::GetPad(0)->GetLeftMouseButtonJustDown())
+    {
+        if (MouseInBounds == BACK_MENU_ITEM)
+            *GoBackOneMenu = true;
+    }
+
+    if (CPad::GetPad(0)->GetLeftMouseButtonJustDown())
+    {
+        if (MouseInBounds == GAME_SELECTION)
+        {
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+            MouseInBounds = GAME_CLICK_SELECTION;
+        }
+    }
+
+    if (*GoBackOneMenu)
+    {
+        if (MenuIsAbleToQuit)
+        {
+            // check the other screen's controls too: bOppositeScreen counts its unbound actions without drawing
+            RedefiningControls = !RedefiningControls;
+
+            DrawControllerBound(69, true);
+
+            if (!MenuIsAbleToQuit)
+                DisplayWarningScreenForUnboundControls =
+                    !RedefiningControls ? REDEFINE_ERROR_UNBOUND_FOOT : REDEFINE_ERROR_UNBOUND_VEHICLE;
+        }
+        else
+            DisplayWarningScreenForUnboundControls = REDEFINE_ERROR_UNBOUND_GENERAL;
+    }
+}
+
 void CMenuManager::DrawControllerSetupScreen()
 {
     char *ControllerList[44];

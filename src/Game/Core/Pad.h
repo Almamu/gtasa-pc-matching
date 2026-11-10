@@ -376,6 +376,7 @@ public:
     {
         return (!NewKeyState.kNUMPAD_ENTER && OldKeyState.kNUMPAD_ENTER) || (!NewKeyState.kENTER && OldKeyState.kENTER);
     }
+    bool GetBackspaceJustDown() { return NewKeyState.kBACKSP && !OldKeyState.kBACKSP; }
     bool GetUpArrowJustDown() { return NewKeyState.kUP && !OldKeyState.kUP; }
     bool GetDownArrowJustDown() { return NewKeyState.kDOWN && !OldKeyState.kDOWN; }
     bool GetLeftArrowJustDown() { return NewKeyState.kLEFT && !OldKeyState.kLEFT; }

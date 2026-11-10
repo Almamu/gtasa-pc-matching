@@ -216,6 +216,7 @@ __local_src_Game_FrontEnd_Frontend_PC_?LastFlash@?BJ@??DrawContollerScreenExtraT
 __local_src_Game_FrontEnd_Frontend_PC_?LastFlash@?ED@??DrawControllerBound@CMenuManager@@QAEXG_N@Z@4IA,unk_ba82a8
 __local_src_Game_FrontEnd_Frontend_PC_?LastKeyPress@?GG@??UserInput@CMenuManager@@QAEXXZ@4IA,unk_ba82b0
 __local_src_Game_FrontEnd_Frontend_PC_?LastKeyPress@?GP@??UserInput@CMenuManager@@QAEXXZ@4IA,unk_ba82b4
+__local_src_Game_FrontEnd_Frontend_PC_?LastPressed@?BD@??RedefineScreenUserInput@CMenuManager@@QAEXPAE0@Z@4IA,unk_ba82ac
 __local_src_Game_FrontEnd_Frontend_PC_?oldMouseOption@?8??UserInput@CMenuManager@@QAEXXZ@4CA,unk_8ce004
 __local_src_Game_FrontEnd_Frontend_PC_?oldOption@?8??UserInput@CMenuManager@@QAEXXZ@4CA,unk_8ce005
 __local_src_Game_FrontEnd_Frontend_PC_?oldScreen@?BB@??UserInput@CMenuManager@@QAEXXZ@4HA,unk_ba82b8

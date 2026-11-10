@@ -19,6 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 57e240,src/Game/FrontEnd/Frontend_PC.cpp,?DisplayHelperText@CMenuManager@@QAEXPAD@Z,matching,656,90,,,,
 57e4d0,src/Game/FrontEnd/Frontend_PC.cpp,?CheckRedefineControlInput@CMenuManager@@QAEEXZ,matching,528,90,,,,
 57e6e0,src/Game/FrontEnd/Frontend_PC.cpp,?DrawControllerBound@CMenuManager@@QAEXG_N@Z,matching,2160,90,,,,
+57ef50,src/Game/FrontEnd/Frontend_PC.cpp,?RedefineScreenUserInput@CMenuManager@@QAEXPAE0@Z,matching,944,90,,,,
 57f300,src/Game/FrontEnd/Frontend_PC.cpp,?DrawControllerSetupScreen@CMenuManager@@QAEXXZ,matching,2672,90,,,,
 57fd70,src/Game/FrontEnd/Frontend_PC.cpp,?UserInput@CMenuManager@@QAEXXZ,matching,2528,90,,,,
 84ee60,src/Game/FrontEnd/Frontend_PC.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
