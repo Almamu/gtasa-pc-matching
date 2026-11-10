@@ -33,8 +33,10 @@ COMPLETE = ("matching", "dual")
 def read_units():
     """Each unit's totals: code and matched bytes, and functions and matched ones. An equivalent function (try-func.py
     --equivalent) is matched, as its source is cl's code but for how the crack encoded it, but it isn't complete, as
-    its asm is still what's linked. A dual one (try-func.py --dual) is matched and complete, though its asm is still
-    what's linked too: VC10 gives the Steam exe's bytes for it as well, which is as far as such a function can go."""
+    its asm is still what's linked. A dual one (try-func.py --dual) is matched and complete: VC10 gives the Steam
+    exe's bytes for it as well, which is as far as such a function can go, and the default build links it from src/
+    by way of config/dual-patch.csv (make-patch.py). One the patch refused still counts, as what it proves is the
+    same; only where it's linked from differs."""
     rows = build.read_rows(build.MATCHED)
     drafts = {int(row["address"], 16) for row in rows if row["status"] == "nonmatching"}
     # funclets go with their function

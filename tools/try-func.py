@@ -15,7 +15,8 @@ usage: try-func.py SOURCE                                  what it compiled to, 
        --frame                print the function's stack slots from cl's listing, lowest first
        --diff                 show the whole function side by side, not just where it first differs
 
-Run build.py first, as the original's bytes and labels come from its output.
+Run build.py first, as the original's bytes and labels come from its output: build/gta_sa_original.exe, the build that
+links dual functions from asm/, which is the compact exe byte for byte.
 
 Bytes have to be the same other than what the linker fills in, and that has to be right too: each reference is followed
 to where the original's goes, a function has to go to one address everywhere, and a constant has to hold the same data.
@@ -45,6 +46,8 @@ it, and everything else is held to the bytes as before. Its row says equivalent,
 
 A dual function is an equivalent one whose source VC10 also compiles to the Steam re-release's bytes (tools/dual.py says
 how that's compared). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
+The build links a dual function from src/, by way of a patch to the compact exe: recording one runs make-patch.py, which
+writes the patch again, or says why it couldn't and fails, as build.py does then until it's run.
 """
 import argparse
 import bisect
@@ -54,6 +57,7 @@ import os
 import re
 import shlex
 import struct
+import subprocess
 import sys
 
 import pefile
@@ -100,7 +104,7 @@ BUILT_IN = ("__fltused", "__except_list")
 
 class Original:
     def __init__(self):
-        pe = pefile.PE(build.OUTPUT, fast_load=True)
+        pe = pefile.PE(build.REFERENCE, fast_load=True)
         self.image = bytes(pe.get_memory_mapped_image())
         self.base = pe.OPTIONAL_HEADER.ImageBase
         self.sections = [
@@ -819,6 +823,7 @@ def main():
     else:
         parser.error("a source file or --all")
     failed = 0
+    recorded = 0
     # the VC10 side of dual functions, where there's VC10 and the Steam exe to compare it with
     dual_sides = sorted({row["source"] for row in matched if row["status"] == DUAL and row["source"] in sources})
     checker = None if dual.missing() or not (dual_sides or options.dual) else dual.Checker()
@@ -900,6 +905,7 @@ def main():
                 refused = record(obj, symbol, address, source, original, targets_now, EQUIVALENT, matched)
             elif options.dual and not problems:
                 refused = record(obj, symbol, address, source, original, targets_now, DUAL, matched)
+                recorded += not refused
             elif options.draft:
                 constants = draft_constants(obj, symbol, address, original)
                 refused = record(obj, symbol, address, source, original, constants, NONMATCHING, matched)
@@ -919,6 +925,13 @@ def main():
             print(f"  {name} -> {target:x} {original.label(target)}")
     if skipped:
         print(f"the VC10 side of {skipped} dual functions wasn't compared: {dual.missing()}")
+    if options.dual and recorded:
+        # the build places what config/dual-patch.csv says, and fails until it has every dual function
+        sys.stdout.flush()
+        result = subprocess.run([sys.executable, os.path.join(build.ROOT, "tools", "make-patch.py")])
+        if result.returncode:
+            print("config/dual-patch.csv wasn't made again: build.py fails until tools/make-patch.py is run")
+            failed += 1
     print(f"{failed} failed")
     sys.exit(1 if failed and not options.draft else 0)
 

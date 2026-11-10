@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Builds the game and compares it against the original.
 
-usage: build.py [--link-only] [--nonmatching]
+usage: build.py [--link-only] [--original] [--nonmatching]
 
 asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
 it's given is the same either way: the code generation is all ML's and cl's.
+
+Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
+the compact exe's bytes for them. By default the ones config/dual-patch.csv has bytes for are linked from src/ as
+matching ones are, and that build, build/gta_sa.exe, is held to config/gta_sa_patched.sha256: the compact exe with the
+patch applied (tools/make-patch.py). The build links them from asm/ too, as before, and holds that one,
+build/gta_sa_original.exe, to config/gta_sa.sha256, the compact exe itself: it's what try-func.py compares against.
+--original only does the second, and leaves it in build/gta_sa.exe as well.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
@@ -32,6 +39,17 @@ ORIGINAL = os.path.join(ROOT, "deps", "compact", "gta_sa_compact.exe")
 BUILD = os.path.join(ROOT, "build")
 OBJ = os.path.join(BUILD, "obj")
 OUTPUT = os.path.join(BUILD, "gta_sa.exe")
+# dual functions from asm/: the compact exe byte for byte, which try-func.py takes the original's bytes and labels from
+REFERENCE = os.path.join(BUILD, "gta_sa_original.exe")
+REFERENCE_LINK = os.path.join(BUILD, "obj", "gta_sa.exe")
+PATCHED_LINK = os.path.join(BUILD, "obj", "gta_sa_patched.exe")
+TARGET = os.path.join(ROOT, "config", "gta_sa.sha256")
+PATCHED_TARGET = os.path.join(ROOT, "config", "gta_sa_patched.sha256")
+# what the dual functions are when linked from src/, and why one isn't (tools/make-patch.py)
+PATCH = os.path.join(ROOT, "config", "dual-patch.csv")
+PATCH_FIELDS = ["address", "length", "fill", "bytes", "funclets", "funclet_length", "funclet_fill", "funclet_bytes", "refused"]
+MATCHING = "matching"
+DUAL = "dual"
 NONMATCHING_OUTPUT = os.path.join(BUILD, "gta_sa_nonmatching.exe")
 HEADER = os.path.join(ROOT, "config", "pe-header.bin")
 IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
@@ -166,10 +184,103 @@ def asm_files(files, placed):
     return [path for path in files if int(os.path.basename(path)[:8], 16) not in replaced]
 
 
-def read_placed(nonmatching=False):
-    """What's linked from src/, by the address of what it replaces. Drafts only are in a non-matching build."""
+def read_placed(nonmatching=False, patch=None):
+    """What's linked from src/, by the address of what it replaces. Drafts only are in a non-matching build, and dual
+    functions only with a patch: those it has bytes for, padded as it says."""
     rows = read_rows(MATCHED)
-    return {int(row["address"], 16): row for row in rows if nonmatching or row["status"] == "matching"}
+    if nonmatching:
+        return {int(row["address"], 16): row for row in rows}
+    placed = {}
+    for row in rows:
+        address = int(row["address"], 16)
+        if row["status"] == MATCHING:
+            placed[address] = row
+        elif row["status"] == DUAL and patch and patch.get(address, {}).get("bytes"):
+            placed[address] = dict(row, fill=patch[address]["fill"], funclet_fill=patch[address]["funclet_fill"])
+    return placed
+
+
+def read_patch():
+    """config/dual-patch.csv by address."""
+    return {int(row["address"], 16): row for row in read_file(PATCH)}
+
+
+def stale_patch(patch):
+    """What doesn't agree between the patch and config/matched/, which make-patch.py puts right."""
+    rows = {int(row["address"], 16): row for row in read_rows(MATCHED) if row["status"] == DUAL}
+    problems = [f"{address:x} is dual and the patch has no row for it" for address in sorted(set(rows) - set(patch))]
+    problems += [f"the patch has {address:x}, which isn't dual" for address in sorted(set(patch) - set(rows))]
+    problems += [
+        f"the patch has {address:x} as {patch[address]['length']} bytes, where it's {rows[address]['size']}"
+        for address in sorted(set(rows) & set(patch))
+        if patch[address]["bytes"] and int(patch[address]["length"]) != int(rows[address]["size"])
+    ]
+    return problems
+
+
+def file_ranges(data):
+    """(start, end, file offset) of what each section of an executable has in the file."""
+    pe = struct.unpack_from("<I", data, 0x3c)[0]
+    count = struct.unpack_from("<H", data, pe + 6)[0]
+    base = struct.unpack_from("<I", data, pe + 52)[0]
+    table = pe + 24 + struct.unpack_from("<H", data, pe + 20)[0]
+    ranges = []
+    for i in range(count):
+        size, address, raw_size, raw = struct.unpack_from("<IIII", data, table + i * 40 + 8)
+        ranges.append((base + address, base + address + min(size or raw_size, raw_size), raw))
+    return ranges
+
+
+def file_offset(ranges, address):
+    for start, end, raw in ranges:
+        if start <= address < end:
+            return raw + address - start
+    sys.exit(f"{address:x} isn't in the file")
+
+
+def apply_patch(data, patch):
+    """An executable with the patch's bytes written in."""
+    data = bytearray(data)
+    ranges = file_ranges(data)
+    for row in patch.values():
+        for start, length, code in ((row["address"], row["length"], row["bytes"]),
+                                    (row["funclets"], row["funclet_length"], row["funclet_bytes"])):
+            if not code:
+                continue
+            code = bytes.fromhex(code)
+            if len(code) != int(length):
+                sys.exit(f"the patch's row for {row['address']} has {len(code)} bytes at {start}, not {length}")
+            offset = file_offset(ranges, int(start, 16))
+            data[offset : offset + len(code)] = code
+    return bytes(data)
+
+
+def wanted(target):
+    with open(target) as f:
+        return f.read().strip()
+
+
+def read_original():
+    """The compact exe, checked, or None where it isn't."""
+    if not os.path.exists(ORIGINAL):
+        return None
+    with open(ORIGINAL, "rb") as f:
+        data = f.read()
+    if hashlib.sha256(data).hexdigest() != wanted(TARGET):
+        sys.exit(f"{ORIGINAL} isn't the compact exe: its sha256 isn't {os.path.relpath(TARGET, ROOT)}'s")
+    return data
+
+
+def patched_original():
+    """The compact exe with the patch applied, checked before and after, or None where the compact exe isn't."""
+    data = read_original()
+    if data is None:
+        return None
+    patched = apply_patch(data, read_patch())
+    if hashlib.sha256(patched).hexdigest() != wanted(PATCHED_TARGET):
+        sys.exit(f"the compact exe with config/dual-patch.csv applied isn't {os.path.relpath(PATCHED_TARGET, ROOT)}'s: "
+                 "run tools/make-patch.py")
+    return patched
 
 
 def inputs_digest(source):
@@ -268,16 +379,18 @@ def funclet_name(address):
     return f".x{address & 0xffffff:06x}"
 
 
-def contested_aliases():
+def contested_aliases(rows=None):
     """Names with more than one label: a string the original has more than once, in the game and in RenderWare, say."""
     labels = collections.defaultdict(set)
-    for row in read_rows(ALIASES):
+    for row in read_rows(ALIASES) if rows is None else rows:
         labels[row["name"]].add(row["label"])
     return {name for name, found in labels.items() if len(found) > 1}
 
 
-def ready_object(path, rows):
-    """Compiles nothing: gives each of a compiled object's functions the section name the script places it by."""
+def ready_object(path, rows, suffix="", aliases=None):
+    """Compiles nothing: gives each of a compiled object's functions the section name the script places it by. A link
+    that places other functions of the file than another link does gives its object a suffix of its own."""
+    aliases = read_rows(ALIASES) if aliases is None else aliases
     obj = coff.Object(path)
     functions = obj.functions()
     placed = {}
@@ -307,7 +420,7 @@ def ready_object(path, rows):
                     symbol["storage"] = coff.EXTERNAL
     # what isn't placed can be in other objects too, as strings and inline functions are, or be in the asm under the same name,
     # as C's are. What's used is the asm's, but a draft's constants have nothing else to go to and stay the object's own
-    aliased = {row["name"] for row in read_rows(ALIASES)}
+    aliased = {row["name"] for row in aliases}
     used = {index for section in placed for _, index, _ in obj.sections[section]["relocations"]}
     for index, symbol in obj.symbols.items():
         home = symbol["section"] - 1
@@ -318,7 +431,7 @@ def ready_object(path, rows):
                 else:
                     obj.localise(index)
     # which one a contested name means depends on the file, so it can't be left for the script to say
-    contested = contested_aliases()
+    contested = contested_aliases(aliases)
     own = {row["name"]: row["label"] for row in read_file(list_file(ALIASES, rows[0]["source"]))}
     for index, symbol in obj.symbols.items():
         if symbol["name"] in contested and symbol["name"] in own and symbol["section"] == 0:
@@ -329,7 +442,7 @@ def ready_object(path, rows):
             obj.rename(i, placed[i])
         elif section["name"] in coff.UNPLACED:
             obj.rename(i, coff.UNUSED)
-    ready = path[:-4] + ".ready.obj"
+    ready = path[:-4] + suffix + ".ready.obj"
     obj.save(ready)
     return ready
 
@@ -349,7 +462,7 @@ def quoted(label):
     return f'"{name}" + {offset}' if offset else f'"{name}"'
 
 
-def script_lines(files, placed, readies, fixed, padded):
+def script_lines(files, placed, readies, fixed, padded, aliases):
     """The linker script: output sections with their contents in link order, and the names the two worlds call things."""
     funclet_starts = {int(row["funclets"], 16): row for row in placed.values() if row["funclets"]}
     funclet_files = {
@@ -382,8 +495,8 @@ def script_lines(files, placed, readies, fixed, padded):
     lines.append("  /DISCARD/ : { " + " ".join(f"*({section})" for section in DISCARDED) + " }")
     lines.append("}")
     # two files can both use the same name
-    contested = contested_aliases()
-    for name, label in sorted({row["name"]: row["label"] for row in read_rows(ALIASES)}.items()):
+    contested = contested_aliases(aliases)
+    for name, label in sorted({row["name"]: row["label"] for row in aliases}.items()):
         if name not in contested:
             lines.append(f'"{name}" = {quoted(label)};')
     lines.append("__fltused = 0;")
@@ -397,25 +510,37 @@ def script_lines(files, placed, readies, fixed, padded):
     return lines
 
 
-def link_with_ld(files, output, placed, fixed, padded, extra=()):
-    """Links with a script made for this link, keeping a map of it next to the script."""
+def draft_compile(rows, fixed):
+    """Whether a file is compiled with NONMATCHING defined for a link: for a draft, and in the non-matching build, as
+    before, for anything that isn't matching."""
+    return any(row["status"] == "nonmatching" or (not fixed and row["status"] != MATCHING) for row in rows)
+
+
+def link_with_ld(files, output, placed, fixed, padded, extra=(), name=""):
+    """Links with a script made for this link, keeping a map of it next to the output. A link with a name has a script
+    and objects of its own, so that it doesn't take another link's."""
     readies = {}
     sources = sorted({row["source"] for row in placed.values()})
     rows_of = {source: [row for row in placed.values() if row["source"] == source] for source in sources}
-    paths = compile_sources([(source, any(row["status"] != "matching" for row in rows_of[source])) for source in sources])
+    paths = compile_sources([(source, draft_compile(rows_of[source], fixed)) for source in sources])
+    # read once, as every object would read all of them again
+    aliases = read_rows(ALIASES)
     for source in sources:
-        path = paths[source, any(row["status"] != "matching" for row in rows_of[source])]
+        path = paths[source, draft_compile(rows_of[source], fixed)]
         if not path:
             sys.exit(f"{source} didn't compile")
-        readies[source] = os.path.relpath(ready_object(path, rows_of[source]), ROOT).replace(os.sep, "/")
-    with open(SCRIPT, "w") as f:
-        f.write("\n".join(script_lines(files, placed, readies, fixed, padded)) + "\n")
+        suffix = f".{name}" if name and any(row["status"] == DUAL for row in rows_of[source]) else ""
+        readies[source] = os.path.relpath(ready_object(path, rows_of[source], suffix, aliases), ROOT).replace(os.sep, "/")
+    script = SCRIPT[:-3] + (f"_{name}" if name else "") + ".ld"
+    with open(script, "w") as f:
+        f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
-    rsp = SCRIPT[:-3] + ".rsp"
+    rsp = script[:-3] + ".rsp"
     with open(rsp, "w") as f:
         f.write("\n".join(objects + sorted(readies.values())) + "\n")
+    flags = [script if flag == SCRIPT else flag for flag in LINK_FLAGS]
     result = subprocess.run(
-        [LINKER, *LINK_FLAGS, "-Map", output[:-4] + ".map", "-o", output, f"@{rsp}", *extra],
+        [LINKER, *flags, "-Map", output[:-4] + ".map", "-o", output, f"@{rsp}", *extra],
         cwd=ROOT, capture_output=True, text=True,
     )
     print(result.stdout[-1500:] + result.stderr[-1500:], end="")
@@ -429,13 +554,13 @@ def link_with_ld(files, output, placed, fixed, padded, extra=()):
         sys.exit("link failed")
 
 
-def link(files):
-    linked = os.path.join(OBJ, "gta_sa.exe")
-    link_with_ld(files, linked, read_placed(), True, True, ["-s"])
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "fix-pe-header.py"), linked, HEADER, OUTPUT], check=True)
+def link(files, placed, linked, output, name=""):
+    """A matching build: linked, and given the game's headers."""
+    link_with_ld(files, linked, placed, True, True, ["-s"], name)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "fix-pe-header.py"), linked, HEADER, output], check=True)
     # ld keeps the uninitialised data, which the game's headers don't say the file has
     pe = struct.unpack_from("<I", open(HEADER, "rb").read(), 0x3c)[0]
-    with open(OUTPUT, "rb+") as f:
+    with open(output, "rb+") as f:
         header = f.read(0x1000)
         count = struct.unpack_from("<H", header, pe + 6)[0]
         table = pe + 24 + struct.unpack_from("<H", header, pe + 20)[0]
@@ -466,42 +591,66 @@ def link_nonmatching(files, output, placed=None, padded=False):
     return output
 
 
-def compare():
-    with open(os.path.join(ROOT, "config", "gta_sa.sha256")) as f:
-        want = f.read().strip()
-    with open(OUTPUT, "rb") as f:
+def compare(output, target, expected):
+    """Whether a build is what a target's sha256 says, and if not, where it differs from what expected() gives, which is
+    None where the compact exe isn't: it isn't needed to build, it only tells where the difference is."""
+    with open(output, "rb") as f:
         got = f.read()
-    if hashlib.sha256(got).hexdigest() == want:
-        if os.path.exists(DOESNT_MATCH):
-            os.remove(DOESNT_MATCH)
-        print("matches")
-        return
-    # try-func.py takes the original's bytes from this executable
-    open(DOESNT_MATCH, "w").close()
-    print(f"doesn't match, sha256 {hashlib.sha256(got).hexdigest()}")
-    # the original isn't needed to build, it only tells where the difference is
-    if os.path.exists(ORIGINAL):
-        with open(ORIGINAL, "rb") as f:
-            original = f.read()
+    if hashlib.sha256(got).hexdigest() == wanted(target):
+        return True
+    print(f"{os.path.relpath(output, ROOT)} doesn't match {os.path.relpath(target, ROOT)}, sha256 {hashlib.sha256(got).hexdigest()}")
+    original = expected()
+    if original is not None:
         print(f"size {len(got)}, expected {len(original)}")
         different = [i for i in range(min(len(original), len(got))) if original[i] != got[i]]
         print(f"{len(different)} bytes differ, the first at file offsets {[hex(i) for i in different[:8]]}")
-    sys.exit(1)
+    return False
 
 
 def main():
     nonmatching = "--nonmatching" in sys.argv
     files = nonmatching_sources() if nonmatching else sources()
-    placed = read_placed(nonmatching)
+    if nonmatching:
+        placed = read_placed(True)
+        if "--link-only" not in sys.argv:
+            assemble(asm_files(files, placed))
+        print(f"built {link_nonmatching(files, NONMATCHING_OUTPUT, placed)}")
+        return
+    original_only = "--original" in sys.argv
+    patch = None if original_only else read_patch()
+    if patch is not None:
+        problems = stale_patch(patch)
+        for problem in problems:
+            print(problem)
+        if problems:
+            open(DOESNT_MATCH, "w").close()
+            sys.exit("config/dual-patch.csv isn't up to date with config/matched/: run tools/make-patch.py")
+    # what the patched build links from asm/ is some of this
+    placed = read_placed()
     if "--link-only" not in sys.argv:
         assemble(asm_files(files, placed))
-    if nonmatching:
-        print(f"built {link_nonmatching(files, NONMATCHING_OUTPUT, placed)}")
+    link(files, placed, REFERENCE_LINK, REFERENCE)
+    matches = compare(REFERENCE, TARGET, read_original)
+    if original_only:
+        shutil.copyfile(REFERENCE, OUTPUT)
     else:
-        link(files)
-        compare()
-        if OBJECT_CACHE:
-            store_objects(asm_files(files, placed))
+        link(files, read_placed(patch=patch), PATCHED_LINK, OUTPUT, "patched")
+        if not compare(OUTPUT, PATCHED_TARGET, patched_original):
+            print("if a dual function's code changed, tools/make-patch.py makes the patch again")
+            matches = False
+    # try-func.py takes the original's bytes from build/gta_sa_original.exe, which says nothing unless both match
+    if not matches:
+        open(DOESNT_MATCH, "w").close()
+        sys.exit(1)
+    if os.path.exists(DOESNT_MATCH):
+        os.remove(DOESNT_MATCH)
+    if not original_only:
+        print(f"{os.path.relpath(REFERENCE, ROOT)} matches {os.path.relpath(TARGET, ROOT)} with the dual functions' asm, and "
+              f"{os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(PATCHED_TARGET, ROOT)} with "
+              f"{sum(bool(row['bytes']) for row in patch.values())} of {len(patch)} of them from src/")
+    print("matches")
+    if OBJECT_CACHE:
+        store_objects(asm_files(files, placed))
 
 
 if __name__ == "__main__":
