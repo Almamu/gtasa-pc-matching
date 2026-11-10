@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+407100,src/Game/FrontEnd/Radar.cpp,?RequestTxd@CStreaming@@SAXHH@Z,matching,32,90,,,,
 5827d0,src/Game/FrontEnd/Radar.cpp,?LoadTextures@CRadar@@SAXXZ,matching,80,90,,,,
 582820,src/Game/FrontEnd/Radar.cpp,?GetNewUniqueBlipIndex@CRadar@@SAHH@Z,matching,80,90,,,,
 582870,src/Game/FrontEnd/Radar.cpp,?GetActualBlipArrayIndex@CRadar@@SAHH@Z,matching,48,90,,,,
