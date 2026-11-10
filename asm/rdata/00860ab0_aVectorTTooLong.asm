@@ -147,7 +147,7 @@ public unk_862d60
 public unk_862d68
 public unk_862d6c
 public _ZTV16CAEVorbisDecoder
-public ??_7CAEWMADecoder@@6B@
+public _ZTV13CAEWMADecoder
 public ProcName
 public LibFileName
 public aDuration
@@ -3050,7 +3050,7 @@ dd offset _CAudioFileVorbis__seek
 dd offset _ZN16CAEVorbisDecoder13GetSampleRateEv
 dd offset _CAudioFileVorbis__scalar_destructor
 dd offset _ZN16CAEVorbisDecoder11GetStreamIDEv
-??_7CAEWMADecoder@@6B@:
+_ZTV13CAEWMADecoder:
 dd offset CAEWMADecoder__init
 dd offset _CAudioFileWindowsMedia__read
 dd offset _CAudioFileWindowsMedia__getTotalTimeInMS

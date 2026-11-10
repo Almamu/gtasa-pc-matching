@@ -4,6 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 public _CAudioFileWindowsMedia__read
+public _ZN13CAEWMADecoder10FillBufferEPvm
 public loc_50282c
 public loc_502871
 public loc_502877
@@ -16,6 +17,7 @@ public loc_50295b
 public loc_502978
 .text segment byte public use32 'CODE'
 _CAudioFileWindowsMedia__read:
+_ZN13CAEWMADecoder10FillBufferEPvm:
 sub esp, 01Ch
 push ebx
 push ebp
