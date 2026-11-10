@@ -2,6 +2,7 @@ name,label
 ??0CEventCreatePartnerTask@@QAE@HPAVCPed@@EM@Z,_ZN23CEventCreatePartnerTaskC2EiP4CPedhf
 ??1CEntitySeekPosCalculatorStandard@@QAE@XZ,??1CEntitySeekPosCalculator@@QAE@XZ
 ??1CEventCreatePartnerTask@@UAE@XZ,_ZN23CEventCreatePartnerTaskD2Ev
+??1CTaskAllocatorKillThreatsBasicRandomGroup@@UAE@XZ,_CTaskAllocator_86C80C__destructor
 ??1CTaskSimpleNone@@UAE@XZ,_ZN15CTaskSimpleNoneD2Ev
 ??1CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE@XZ,??1CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAE@XZ
 ??_7?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@6B@,??_7CTaskComplexMoveSeekEntity@@6B@

@@ -2,6 +2,7 @@ label,base,offset
 ??1CTaskComplexBeStill@@UAE@XZ,__placed_f5f6700,0
 CPedGroup_related__ctor,__placed_f5fc150,0
 CPedGroup_related__dtor,__placed_f5fc190,0
+_CTaskAllocator_86C80C__scalar_destructor,__placed_f5f6900,0
 _ZN10CPedGroups10GetGroupIdEP9CPedGroup,__placed_f5f7ee0,0
 _ZN10CPedGroups11RemoveGroupEi,__placed_f5fb870,0
 _ZN10CPedGroups12GetPedsGroupEPK4CPed,__placed_f5f7e80,0
@@ -225,12 +226,14 @@ _sub_5FAB60,__placed_f5fab60,0
 _sub_5FB140,__placed_f5fb140,0
 _sub_5FB160,__placed_f5fb160,0
 _sub_5FB240,__placed_f5fb240,0
+dummy_5F68F0,__placed_f5f68f0,0
 loc_5f61e8,__placed_f5f6190,88
 loc_5f623b,__placed_f5f6200,59
 loc_5f62dc,__placed_f5f6280,92
 loc_5f6318,__placed_f5f6300,24
 loc_5f66c0,__placed_f5f6680,64
 loc_5f6852,__placed_f5f67f0,98
+loc_5f6918,__placed_f5f6900,24
 loc_5f6982,__placed_f5f6950,50
 loc_5f6990,__placed_f5f6950,64
 loc_5f69d5,__placed_f5f69c0,21
@@ -1012,6 +1015,7 @@ loc_5fd829,__placed_f5fd810,25
 loc_5fd832,__placed_f5fd810,34
 loc_5fd83f,__placed_f5fd810,47
 loc_5fd848,__placed_f5fd810,56
+nullsub_169,__placed_f5f68e0,0
 sub_5f69e0,__placed_f5f69e0,0
 sub_5f6a50,__placed_f5f6a50,0
 sub_5f6ae0,__placed_f5f6ae0,0
