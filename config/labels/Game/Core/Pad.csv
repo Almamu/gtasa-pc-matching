@@ -1,9 +1,12 @@
 label,base,offset
 CPad__CircleJustDown,__placed_f53ef60,0
+CPad__IsTabJustPressed,__placed_f744d90,0
 CPad__LeftShockJustDown,__placed_f509840,0
 CPad__LeftShoulder1JustDown,__placed_f53edc0,0
 CPad__RightShoulder1JustDown,__placed_f53ee20,0
 CPad__RightStickJustMoved,__placed_f53ed90,0
+CPad__UserTrackSkipButtonJustPressed,__placed_f4e7f20,0
+CPad__isMenuKeyJustPressed,__placed_f744d50,0
 Pads_Init,__placed_f84e1f0,0
 _Z10LittleTestv,__placed_f541330,0
 _ZN14CKeyboardState5ClearEv,__placed_f53f090,0
@@ -103,6 +106,7 @@ _ZN4CPad9GetTargetEv,__placed_f540670,0
 _ZN4CPad9GetWeaponEP10CPlayerPed,__placed_f540180,0
 _ZN4CPadC2Ev,__placed_f541d80,0
 _ZN4CPadD2Ev,__placed_f53ed60,0
+loc_4e7f34,__placed_f4e7f20,20
 loc_509854,__placed_f509840,20
 loc_53eda4,__placed_f53ed90,20
 loc_53edd4,__placed_f53edc0,20
@@ -556,6 +560,10 @@ loc_541d35,__placed_f541c40,245
 loc_541d54,__placed_f541c40,276
 loc_541d60,__placed_f541c40,288
 loc_541d96,__placed_f541d90,6
+loc_744d64,__placed_f744d50,20
+loc_744d78,__placed_f744d50,40
+loc_744d7e,__placed_f744d50,46
+loc_744daa,__placed_f744d90,26
 sub_84e130,__placed_f84e130,0
 sub_84e150,__placed_f84e150,0
 sub_84e170,__placed_f84e170,0
