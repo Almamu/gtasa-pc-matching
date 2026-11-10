@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5a4140,src/Game/Clothes/ClothesBuilder.cpp,??1COctTreeBase@@QAE@XZ,matching,16,90,,,,
 5a4150,src/Game/Clothes/ClothesBuilder.cpp,?WriteRaster@@YAXPAURwRaster@@PBD@Z,matching,64,90,,,,
 5a4190,src/Game/Clothes/ClothesBuilder.cpp,?LoadCdDirectory@CClothesBuilder@@SAXXZ,matching,48,90,,,,
 5a41c0,src/Game/Clothes/ClothesBuilder.cpp,?RequestGeometry@CClothesBuilder@@SAXHI@Z,matching,96,90,,,,
