@@ -1,10 +1,13 @@
 #include "script.h"
+#include "carctrl.h"
 #include "restart.h"
+#include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
+#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/user.h"
 #include "../Core/zones.h"
@@ -12,9 +15,18 @@
 #include "../Maths/Maths.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
+#include "../Peds/CivilianPed.h"
+#include "../Peds/EmergencyPed.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
 #include "../Peds/copped.h"
+#include "../Peds/population.h"
 #include "../Renderer/Shadows.h"
+#include "../Renderer/weather.h"
+#include "../Task/TaskCarAccessories.h"
+#include "../Task/TaskCarUtils.h"
+#include "../Text/messages.h"
+#include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/cargen.h"
@@ -484,6 +496,362 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     case 399:  // COMMAND_IS_CAR_STUCK_ON_ROOF
         CollectParameters(1);
         LatestCmpFlagResult = CTheScripts::UpsideDownCars.HasCarBeenUpsideDownForAWhile(ScriptParams[0]) != FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    }
+    return -1;
+}
+#endif
+
+#ifdef NONMATCHING
+// Android's, the same size as the original's. Only SET_OBJECT_COORDINATES's registers are off: the original loads
+// the object's index into edx, then z and y into edx and ecx before x, and keeps y in ecx for FindGroundZForCoord. cl
+// keeps x there instead, whatever the order of the reads, and the loop alignment of IS_CAR_IN_AIR_PROPER moves with it
+Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
+{
+    Bool8 LatestCmpFlagResult;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObj;
+    CPlayerInfo *pPlayer;
+    CVector TempCoors;
+    CVector Diff;
+    char *pString;
+    Char TextLabel[10];
+    float NewX, NewY, NewZ;
+    float MinX, MaxX, MinY, MaxY, MinZ, MaxZ;
+    float temp_float;
+    UInt32 loop;
+    UInt32 CurrentTime;
+    Bool8 WeaponAlreadyAdded;
+    Int32 WeaponSlot;
+
+    switch (CurrCommand)
+    {
+    case 400:  // COMMAND_ADD_UPSIDEDOWN_CAR_CHECK
+        CollectParameters(1);
+        CTheScripts::UpsideDownCars.AddCarToCheck(ScriptParams[0]);
+        return 0;
+    case 401:  // COMMAND_REMOVE_UPSIDEDOWN_CAR_CHECK
+        CollectParameters(1);
+        CTheScripts::UpsideDownCars.RemoveCarFromCheck(ScriptParams[0]);
+        return 0;
+    case 417:  // COMMAND_IS_CHAR_IN_AREA_ON_FOOT_2D
+    case 418:  // COMMAND_IS_CHAR_IN_AREA_IN_CAR_2D
+    case 419:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_2D
+    case 420:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D
+    case 421:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D
+    case 422:  // COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D
+    case 423:  // COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D
+    case 424:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_3D
+    case 425:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D
+    case 426:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D
+        CharInAreaCheckCommand(CurrCommand);
+        return 0;
+    case 427:  // COMMAND_IS_CAR_STOPPED_IN_AREA_2D
+    case 428:  // COMMAND_IS_CAR_STOPPED_IN_AREA_3D
+        CarInAreaCheckCommand(CurrCommand);
+        return 0;
+    case 429:  // COMMAND_LOCATE_CAR_2D
+    case 430:  // COMMAND_LOCATE_STOPPED_CAR_2D
+    case 431:  // COMMAND_LOCATE_CAR_3D
+    case 432:  // COMMAND_LOCATE_STOPPED_CAR_3D
+        LocateCarCommand(CurrCommand);
+        return 0;
+    case 434:  // COMMAND_GIVE_WEAPON_TO_CHAR
+        CollectParameters(3);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        WeaponSlot = pPed->GiveWeapon((eWeaponType)ScriptParams[1], ScriptParams[2], true);
+        if (pPed->IsPlayer())
+        {
+            pPed->GetPlayerData()->m_nChosenWeapon = WeaponSlot;
+        }
+        else
+        {
+            pPed->SetCurrentWeapon(WeaponSlot);
+            if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+                pPed->RemoveWeaponModel(
+                    CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
+        }
+        return 0;
+    case 436:  // COMMAND_SET_PLAYER_CONTROL
+        CollectParameters(2);
+        pPlayer = &CWorld::Players[ScriptParams[0]];
+        if (ScriptParams[1])
+            pPlayer->MakePlayerSafe(false, 10.0f);
+        else
+            pPlayer->MakePlayerSafe(true, 10.0f);
+        return 0;
+    case 437:  // COMMAND_FORCE_WEATHER
+        CollectParameters(1);
+        CWeather::ForceWeather(ScriptParams[0]);
+        return 0;
+    case 438:  // COMMAND_FORCE_WEATHER_NOW
+        CollectParameters(1);
+        CWeather::ForceWeatherNow(ScriptParams[0]);
+        return 0;
+    case 439:  // COMMAND_RELEASE_WEATHER
+        CWeather::ReleaseWeather();
+        return 0;
+    case 441:  // COMMAND_SET_CURRENT_CHAR_WEAPON
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (ScriptParams[1] == 0)
+        {
+            if (pPed->IsPlayer())
+                pPed->GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_UNARMED;
+            else
+                pPed->SetCurrentWeapon(WEAPONSLOT_TYPE_UNARMED);
+        }
+        else
+        {
+            for (loop = 0; loop < 13; loop++)
+            {
+                if (pPed->m_WeaponSlots[loop].m_eWeaponType == ScriptParams[1])
+                {
+                    if (pPed->IsPlayer())
+                        pPed->GetPlayerData()->m_nChosenWeapon = loop;
+                    else
+                        pPed->SetCurrentWeapon(loop);
+                }
+            }
+        }
+        return 0;
+    case 443:  // COMMAND_GET_OBJECT_COORDINATES
+        CollectParameters(1);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        {
+            const CVector &ObjPos = pObj->GetPosition();
+            Int32 x = *(Int32 *)&ObjPos.x, y = *(Int32 *)&ObjPos.y, z = *(Int32 *)&ObjPos.z;
+            ScriptParams[0] = x;
+            ScriptParams[1] = y;
+            ScriptParams[2] = z;
+        }
+        StoreParameters(3);
+        return 0;
+    case 444:  // COMMAND_SET_OBJECT_COORDINATES
+        CollectParameters(4);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        NewZ = *(float *)&ScriptParams[3];
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        pObj->Teleport(CVector(NewX, NewY, NewZ), false);
+        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObj);
+        return 0;
+    case 445:  // COMMAND_GET_GAME_TIMER
+        CurrentTime = CTimer::GetTimeInMilliseconds();
+        ScriptParams[0] = CurrentTime;
+        StoreParameters(1);
+        return 0;
+    case 448:  // COMMAND_STORE_WANTED_LEVEL
+        CollectParameters(1);
+        ScriptParams[0] = CWorld::Players[ScriptParams[0]].pPed->GetWantedLevel();
+        StoreParameters(1);
+        return 0;
+    case 449:  // COMMAND_IS_CAR_STOPPED
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = FALSE;
+        if (CTheScripts::IsVehicleStopped(pVehicle))
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 450:  // COMMAND_MARK_CHAR_AS_NO_LONGER_NEEDED
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        CTheScripts::CleanUpThisPed(pPed);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
+        return 0;
+    case 451:  // COMMAND_MARK_CAR_AS_NO_LONGER_NEEDED
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        CTheScripts::CleanUpThisVehicle(pVehicle);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CAR);
+        return 0;
+    case 452:  // COMMAND_MARK_OBJECT_AS_NO_LONGER_NEEDED
+        CollectParameters(1);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        CTheScripts::CleanUpThisObject(pObj);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
+        return 0;
+    case 453:  // COMMAND_DONT_REMOVE_CHAR
+        CollectParameters(1);
+        CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
+        return 0;
+    case 455:  // COMMAND_DONT_REMOVE_OBJECT
+        CollectParameters(1);
+        CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
+        return 0;
+    case 456:  // COMMAND_CREATE_CHAR_AS_PASSENGER
+        CollectParameters(4);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        GetCorrectPedModelIndexForEmergencyServiceType(ScriptParams[1], &ScriptParams[2]);
+        if (ScriptParams[1] == PEDTYPE_COP)
+            pPed = new CCopPed((eCopType)ScriptParams[2]);
+        else if (ScriptParams[1] == PEDTYPE_MEDIC || ScriptParams[1] == PEDTYPE_FIRE)
+            pPed = new CEmergencyPed(ScriptParams[1], ScriptParams[2]);
+        else
+            pPed = new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
+        pPed->SetCharCreatedBy(MISSION_CHAR);
+        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
+        if (pVehicle->m_nVehicleFlags.bIsBus)
+            pPed->m_nPedFlags.bRenderPedInCar = false;
+        {
+            int iTargetDoor = 0;
+
+            if (ScriptParams[3] >= 0)
+                iTargetDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, ScriptParams[3]);
+            CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iTargetDoor, NULL);
+            task.SetIsWarpingPedIntoCar();
+            task.ProcessPed(pPed);
+        }
+        CPopulation::ms_nTotalMissionPeds++;
+        CWorld::Add(pPed);
+        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
+        StoreParameters(1);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
+        return 0;
+    case 483:  // COMMAND_PRINT_WITH_NUMBER_BIG
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(3);
+        // the script numbers the big message styles from 1
+        CMessages::AddBigMessageWithNumber(pString, ScriptParams[1], ScriptParams[2] - 1, ScriptParams[0], -1, -1, -1,
+                                           -1, -1);
+        return 0;
+    case 484:  // COMMAND_PRINT_WITH_NUMBER
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(3);
+        CMessages::AddMessageWithNumber(pString, ScriptParams[1], ScriptParams[2], ScriptParams[0], -1, -1, -1, -1, -1,
+                                        CTheScripts::bAddNextMessageToPreviousBriefs);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 485:  // COMMAND_PRINT_WITH_NUMBER_NOW
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(3);
+        CMessages::AddMessageJumpQWithNumber(pString, ScriptParams[1], ScriptParams[2], ScriptParams[0], -1, -1, -1, -1,
+                                             -1, CTheScripts::bAddNextMessageToPreviousBriefs);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 487:  // COMMAND_SWITCH_ROADS_ON
+        CollectParameters(6);
+        MinX = *(float *)&ScriptParams[0];
+        MinY = *(float *)&ScriptParams[1];
+        MinZ = *(float *)&ScriptParams[2];
+        MaxX = *(float *)&ScriptParams[3];
+        MaxY = *(float *)&ScriptParams[4];
+        MaxZ = *(float *)&ScriptParams[5];
+        if (MinX > MaxX)
+        {
+            temp_float = MinX;
+            MinX = MaxX;
+            MaxX = temp_float;
+        }
+        if (MinY > MaxY)
+        {
+            temp_float = MinY;
+            MinY = MaxY;
+            MaxY = temp_float;
+        }
+        if (MinZ > MaxZ)
+        {
+            temp_float = MinZ;
+            MinZ = MaxZ;
+            MaxZ = temp_float;
+        }
+        ThePaths.SwitchRoadsOffInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, false, true, false);
+        return 0;
+    case 488:  // COMMAND_SWITCH_ROADS_OFF
+        CollectParameters(6);
+        MinX = *(float *)&ScriptParams[0];
+        MinY = *(float *)&ScriptParams[1];
+        MinZ = *(float *)&ScriptParams[2];
+        MaxX = *(float *)&ScriptParams[3];
+        MaxY = *(float *)&ScriptParams[4];
+        MaxZ = *(float *)&ScriptParams[5];
+        if (MinX > MaxX)
+        {
+            temp_float = MinX;
+            MinX = MaxX;
+            MaxX = temp_float;
+        }
+        if (MinY > MaxY)
+        {
+            temp_float = MinY;
+            MinY = MaxY;
+            MaxY = temp_float;
+        }
+        if (MinZ > MaxZ)
+        {
+            temp_float = MinZ;
+            MinZ = MaxZ;
+            MaxZ = temp_float;
+        }
+        ThePaths.SwitchRoadsOffInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, true, true, false);
+        return 0;
+    case 489:  // COMMAND_GET_NUMBER_OF_PASSENGERS
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        ScriptParams[0] = pVehicle->m_nNumPassengers;
+        StoreParameters(1);
+        return 0;
+    case 490:  // COMMAND_GET_MAXIMUM_NUMBER_OF_PASSENGERS
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        ScriptParams[0] = pVehicle->m_nMaxPassengers;
+        StoreParameters(1);
+        return 0;
+    case 491:  // COMMAND_SET_CAR_DENSITY_MULTIPLIER
+        CollectParameters(1);
+        CCarCtrl::CarDensityMultiplier = *(float *)&ScriptParams[0];
+        return 0;
+    case 492:  // COMMAND_SET_CAR_HEAVY
+        CollectParameters(2);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (pVehicle)
+        {
+            if (ScriptParams[1])
+            {
+                pVehicle->m_nPhysicalFlags.bExtraHeavy = true;
+                pVehicle->m_fMass = pVehicle->pHandling->fMass * 3.0f;
+                pVehicle->m_fTurnMass = pVehicle->pHandling->fTurnMass * 5.0f;
+                pVehicle->m_fBuoyancyConstant = pVehicle->pHandling->fBuoyancyConstant * 2.0f;
+            }
+            else
+            {
+                pVehicle->m_nPhysicalFlags.bExtraHeavy = false;
+                pVehicle->m_fMass = pVehicle->pHandling->fMass;
+                pVehicle->m_fTurnMass = pVehicle->pHandling->fTurnMass;
+                pVehicle->m_fBuoyancyConstant = pVehicle->pHandling->fBuoyancyConstant;
+            }
+        }
+        return 0;
+    case 496:  // COMMAND_SET_MAX_WANTED_LEVEL
+        CollectParameters(1);
+        CWanted::SetMaximumWantedLevel(ScriptParams[0]);
+        return 0;
+    case 499:  // COMMAND_IS_CAR_IN_AIR_PROPER
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = TRUE;
+        if (pVehicle->m_nNoOfCollisionRecords > 0)
+        for (loop = 0; loop < pVehicle->m_nNoOfCollisionRecords; loop++)
+        {
+            if (pVehicle->m_aCollisionRecordPtrs[loop])
+            {
+                if (pVehicle->m_aCollisionRecordPtrs[loop]->GetIsTypeBuilding() ||
+                    pVehicle->m_aCollisionRecordPtrs[loop]->GetIsTypeVehicle())
+                    LatestCmpFlagResult = FALSE;
+            }
+        }
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     }
