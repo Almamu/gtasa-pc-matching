@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4d1350,src/Game/Task/TaskCarUtils.cpp,?GetAnimSequences@CAnimBlendHierarchy@@QAEPAVCAnimBlendSequence@@XZ,matching,16,90,,,,
 64e4a0,src/Game/Task/TaskCarUtils.cpp,?RunSpecialLockedDoor@CVehicleAnimGroup@@QBE_NXZ,matching,16,90,,,,
 64e4e0,src/Game/Task/TaskCarUtils.cpp,?RunSpecialLockedDoor@CVehicleAnimGroupData@@SA_NH@Z,matching,32,90,,,,
 64e500,src/Game/Task/TaskCarUtils.cpp,?SetPosition@CColPoint@@QAEXMMM@Z,matching,64,90,,,,

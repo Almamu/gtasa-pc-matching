@@ -1,4 +1,5 @@
 label,base,offset
+CAnimBlendHierarchy_GetAnimSequences,__placed_f4d1350,0
 CCarEnterExit__ComputeTargetDoorToExit,__placed_f64f110,0
 CCarEnterExit__GetNearestCarDoor,__placed_f6528f0,0
 CCarEnterExit__GetNearestCarPassengerDoor,__placed_f650bb0,0
