@@ -6099,6 +6099,268 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
 }
 #endif
 
+#include "Bike.h"
+#include "WaterLevel.h"
+
+static float fDoExtraGasCar = 0.5f;
+static float fDoExhaustLimitCar = 2.5f;
+
+void CVehicle::AddExhaustParticles()
+{
+    if (m_nFlags.bOffscreen)
+        return;
+
+    CVector vec = TheCamera.GetPosition() - GetPosition();
+    float distSqr = vec.MagnitudeSqr();
+    if (distSqr > 256.0f)
+        return;
+    if (distSqr > 64.0f && !((CTimer::m_FrameCounter + GetModelIndex()) & 1))
+        return;
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVector exhaustPos = pModelInfo->GetPosnOnVehicle(VEHICLE_EXHAUST_POSN);
+    CVector exhaustPos2 = exhaustPos;
+    exhaustPos2.x *= -1.0f;
+    CMatrix matrix(GetMatrix());
+
+    bool bDoubleExhausts = (pHandling->mFlags & MF_DOUBLE_EXHAUST) != 0;
+
+    if (GetVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)this)->CalculateLeanMatrix();
+        matrix = ((CBike *)this)->m_LeanMatrix;
+
+        if (GetModelIndex() == 521)  // FCR-900
+        {
+            if (m_comp1 == 1 || m_comp1 == 2)
+                bDoubleExhausts = true;
+        }
+        else if (GetModelIndex() == 522)  // NRG-500
+        {
+            if (m_comp1 == 0 || m_comp1 == 1)
+                exhaustPos2 = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_C_POSN);
+        }
+        else if (GetModelIndex() == 581)  // BF-400
+        {
+            if (m_comp1 == 2)
+                bDoubleExhausts = true;
+        }
+    }
+
+    if (exhaustPos != CVector(0.0f, 0.0f, 0.0f))
+    {
+        CVector prtVel;
+        prtVel.z = 0.0f;
+
+        if (DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()) < 0.05f)
+        {
+            static float speed = CGeneral::GetRandomNumberInRange(-1.8f, -0.9f);
+            prtVel.x = GetMatrix().GetForward().x * speed;
+            prtVel.y = GetMatrix().GetForward().y * speed;
+        }
+        else
+        {
+            prtVel.x = m_vecMoveSpeed.x * 30.0f;
+            prtVel.y = m_vecMoveSpeed.y * 30.0f;
+        }
+
+        CVector pos1 = matrix * exhaustPos;
+        CVector pos2;
+
+        bool8 inWater1 = false;
+        bool8 inWater2 = false;
+        if (m_nPhysicalFlags.bForceFullWaterCheck)
+        {
+            float waterLevel;
+            if (CWaterLevel::GetWaterLevel(pos1.x, pos1.y, pos1.z, &waterLevel, true, NULL))
+            {
+                if (waterLevel >= pos1.z)
+                    inWater1 = true;
+            }
+        }
+
+        if (bDoubleExhausts)
+        {
+            pos2 = matrix * exhaustPos2;
+            if (m_nPhysicalFlags.bForceFullWaterCheck)
+            {
+                float waterLevel;
+                if (CWaterLevel::GetWaterLevel(pos2.x, pos2.y, pos2.z, &waterLevel, true, NULL))
+                {
+                    if (waterLevel >= pos2.z)
+                        inWater2 = true;
+                }
+            }
+        }
+
+        if ((GetGasPedal() + 1.1f) * CGeneral::GetRandomNumberInRange(1.0f, 3.0f) > fDoExhaustLimitCar)
+        {
+            float fSpeed = m_vecMoveSpeed.Magnitude();
+            float alpha = MAX(0.0f, 0.25f - fSpeed * 0.5f);
+            float life = MAX(0.0f, 0.2f - fSpeed * 0.5f);
+
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, alpha, 0.2f, 1.0f, life);
+
+            for (int i = 0; i < 2; i++)
+            {
+                if (inWater1)
+                {
+                    fxMults.m_alpha = alpha * 0.5f;
+                    fxMults.m_size = 0.6f;
+                    g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                    0.6f, false);
+                }
+                else
+                    g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                    0.6f, false);
+
+                if (bDoubleExhausts)
+                {
+                    if (inWater2)
+                    {
+                        fxMults.m_alpha = alpha * 0.5f;
+                        fxMults.m_size = 0.6f;
+                        g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                        0.6f, false);
+                    }
+                    else
+                        g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                        0.6f, false);
+                }
+
+                if (GetGasPedal() > fDoExtraGasCar && m_nCurrentGear < 3)
+                {
+                    if (CGeneral::GetRandomNumber() & 1)
+                    {
+                        if (inWater1)
+                        {
+                            fxMults.m_alpha = alpha * 0.5f;
+                            fxMults.m_size = 0.6f;
+                            g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                        }
+                        else
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                    }
+                    else if (bDoubleExhausts)
+                    {
+                        if (inWater2)
+                        {
+                            fxMults.m_alpha = alpha * 0.5f;
+                            fxMults.m_size = 0.6f;
+                            g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                        }
+                        else
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#ifdef NONMATCHING
+static const float BOAT_SPLASH_FORCE_MULT = 0.075f;
+static const float BOAT_SPLASH_FORCE_CAP = 1.0f;
+static const float SEAPLANE_SPLASH_FORCE_MULT = 3.0f;
+static const float SEAPLANE_SPLASH_FORCE_CAP = 0.5f;
+
+// 0x56a bytes against 0x5c0: the original calls the out-of-line operator- and CVector::Magnitude for camToBoat, where
+// this inlines them (the logging compiler scores both at weighted 66, against inlT 74; nesting the tests or returning
+// early leaves them at 66, and a sixth test, which cl doesn't fold, raises them to 118). With /d2inlT60 the function
+// matches up to velR, where the original copies -GetForward() * rand into velR and this builds it in place.
+// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f.
+void CVehicle::DoBoatSplashes(float fForceMag)
+{
+    float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
+
+    if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
+        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)))
+    {
+        CVector camToBoat = GetPosition() - TheCamera.GetPosition();
+        camToBoat.z = 0.0f;
+        float distToBoat = camToBoat.Magnitude();
+
+        if (distToBoat < 80.0f)
+        {
+            fForceMag *= CMaths::Sqrt(fMoveSpeed) * BOAT_SPLASH_FORCE_MULT;
+
+            if (GetModelIndex() == 460)
+            {
+                fForceMag *= SEAPLANE_SPLASH_FORCE_MULT;
+                if (fForceMag > SEAPLANE_SPLASH_FORCE_CAP)
+                    fForceMag = SEAPLANE_SPLASH_FORCE_CAP;
+            }
+            else
+            {
+                if (fForceMag > BOAT_SPLASH_FORCE_CAP)
+                    fForceMag = BOAT_SPLASH_FORCE_CAP;
+            }
+
+            if (fForceMag > 0.15f)
+            {
+                float mult = fForceMag * 0.75f;
+
+                if (AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
+                    mult = MIN(mult * 2.0f, 1.0f);
+
+                uint8 alpha = mult * 128.0f;
+                alpha = MIN(alpha, 64);
+                float size = mult * 10.0f + 0.75f;
+                float life = mult * 2.0f + 0.3f;
+                life *= CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+
+                if (distToBoat > 50.0f)
+                {
+                    float fade = (80.0f - distToBoat) / 30.0f;
+                    alpha = alpha * fade;
+                }
+
+                FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+                fxMults.m_alpha = MIN(alpha / 255.0f, 1.0f);
+                fxMults.m_size = MIN(size * 0.1f, 1.0f);
+                fxMults.m_life = MIN(life * 0.2f, 1.0f);
+
+                CVector bbMin = GetColModel().GetBoundBoxMin();
+                CVector bbMax = GetColModel().GetBoundBoxMax();
+                float fSidePosMultX = 0.7f;
+                float fSidePosMultZ = 0.0f;
+                if (GetModelIndex() == 460)
+                {
+                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_X = 0.25f;
+                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_Z = 0.85f;
+                    fSidePosMultX = SEAPLANE_SPLASH_SIDE_POS_MULT_X;
+                    fSidePosMultZ = SEAPLANE_SPLASH_SIDE_POS_MULT_Z;
+                }
+
+                CVector splashPosL(bbMin.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
+                splashPosL = GetMatrix() * splashPosL;
+
+                CVector velL = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velL -= GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
+                velL += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velL *= mult * 10.0f;
+
+                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosL, &velL, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+
+                CVector splashPosR(bbMax.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
+                splashPosR = GetMatrix() * splashPosR;
+
+                CVector velR = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velR += GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
+                velR += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velR *= mult * 10.0f;
+
+                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosR, &velR, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            }
+        }
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 float fBurstTyreMod = 0.13f;
 float fBurstSpeedMax = 0.3f;
