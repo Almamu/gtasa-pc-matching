@@ -112,10 +112,57 @@ Of the 500 moved functions, 299 are SecuROM's code instruction for instruction, 
 SecuROM's sequences or pieces, and one is the `31 C0`. **cl's original bytes for these functions exist in none of the
 files**: the only readable copy of the moved code is SecuROM's re-encoding, retail's first `.text` is encrypted and
 decrypts to SecuROM's stubs, and a runtime dump has the cracked exe's bytes at every rewritten function (#1408). The Steam
-release can't help either: it's a 2014 rebuild with Visual Studio 2010, and only an MD5 object at 0x401000 lines up with
-1.0. That object does show cl's form for four of the moved functions (`MD5Update`'s `[edx + ecx + 18h]` where ours has
-`[ecx + edx + 18h]`, and `sub_40374C`'s `8A 54 05 00` where ours has `8A 14 28` and a nop). So equivalent is the right
-status for these functions, and compiling our source with cl is the only way to their original form.
+release doesn't have them either: it's a 2014 rebuild with Visual Studio 2010, so its bytes are VC10's, and only an MD5
+object at 0x401000 lines up with 1.0 address for address. That object does show cl's form for four of the moved functions
+(`MD5Update`'s `[edx + ecx + 18h]` where ours has `[ecx + edx + 18h]`, and `sub_40374C`'s `8A 54 05 00` where ours has
+`8A 14 28` and a nop). So equivalent is the right status for these functions, and compiling our source with cl is the
+only way to their original form. What the Steam release does have is VC10's code for the same source, untouched by
+SecuROM, which is a second check of that source: [dual matches](#dual-matches).
+
+### Dual matches
+
+A function SecuROM rewrote is **dual** when the same source compiled with VC10 (cl 16.00.40219, Visual Studio 2010 SP1)
+gives exactly the Steam re-release's bytes for it, and compiled with cl 13 gives the compact exe's but for what SecuROM
+replaced, as `--equivalent` checks. It counts as matched and complete in `report.py`, as no source can get closer to
+a function whose 1.0 bytes are gone, though the build still links its asm. Steam's exe was built from the same source,
+with VC10's spelling of the game's flags (`/O2 /Gy /EHsc /MT`) and `/GS- /Oy-`. These were found on 80 matching
+functions with a certain Steam counterpart: those flags give Steam's bytes for 57 of them, and VC10's default stack checks
+(`/GS`) and frame pointer omission (`/Oy`) bring that down to 35 and 7. `/O1` matches none.
+
+```sh
+python3 tools/dual.py src/<unit> <address>                       # both sides of one function, recording nothing
+python3 tools/try-func.py src/<unit> <address> --symbol '<decorated>' --dual    # record it
+python3 tools/dual.py --mapped                                   # both sides of every function config/steam.csv maps
+```
+
+It needs VC10 in `deps/vc10` (`tools/vc10.py` runs it as `vc7.py` runs cl 13, in the same wine prefix; the deps zip has
+it) and the Steam exe, a game file that's never in the zip or the repository: copy `gta-sa.exe` from the Steam install
+(`steamapps/common/Grand Theft Auto San Andreas/`) to `deps/steam/gta-sa.exe`, or point `GTASA_STEAM_EXE` at it. Its
+sha256 has to be `15e3cfedba9a841df67d8194e7249afb493b0e10d6138fb8ebab2c136e543efb`. `config/steam.csv` says where each
+function is in it ([steam.md](steam.md) has how that map was made). `try-func.py --all` compares a dual function's cl 13
+side every time, as an equivalent one, and its VC10 side only where VC10 and the Steam exe are, saying so when it
+skipped it; it doesn't fail for that, as the pipelines have neither.
+
+The VC10 side is held to Steam's bytes but for what the linker fills in, and that's checked as follows:
+
+- An absolute reference has to be one Steam's `.reloc` relocates, and Steam can't relocate anything else in the function.
+- The function has to end where Steam's does: the byte after it is padding or 16-byte aligned, and `config/steam.csv`'s
+  size, what's reachable from Steam's entry, isn't more.
+- References to the function's own code (jump tables) have to land on it, and its funclets are compared where its
+  reference to them goes, with the same checks.
+- What the object defines as data, constants, strings and exception tables, has to be Steam's bytes where it's referred
+  to, with its own references followed in turn.
+- An import has to go to Steam's import of that name.
+- Anything else, functions and globals defined elsewhere and uninitialised statics, has to go to one address everywhere,
+  and if `config/steam.csv` has a row for where cl 13's reference goes in the compact exe, to that row's Steam address.
+  One with no row is listed as unchecked by `dual.py` and accepted. In the 159 dual functions that's 83 of 591 distinct
+  references (445 went by a row, 53 were data compared, 10 imports): mostly statics of `.bss`, globals the map has no
+  pair for or a pair it got wrong, and the CRT's helpers, as VC10's go by other names (`__CxxFrameHandler3`).
+
+A VC10 difference only proves something about the source when the Steam pair is `certain`. Steam's 2014 port changed
+some code: `CReplay`'s packet sizes are different (the switch on the packet type in `StreamAllNecessaryCarsAndPeds`
+steps `0x34` where VC10 gives `0x38` from our source, which is 1.0's), and `CReplay::TriggerPlayback` calls a function 1.0
+doesn't. Those stay equivalent, as do pairs that are only `likely`, where a difference can be the map's.
 
 ## Closing a near miss
 

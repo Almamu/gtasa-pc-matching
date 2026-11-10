@@ -8,6 +8,7 @@ usage: try-func.py SOURCE                                  what it compiled to, 
        try-func.py SOURCE --draft                          the same as the first, with what's under NONMATCHING
        try-func.py SOURCE ADDRESS --symbol DECORATED --equivalent   for one the crack rewrote: record it if it's cl's
                                                            but for how the crack encoded it, leaving the asm alone
+       try-func.py SOURCE ADDRESS --symbol DECORATED --dual   the same, if VC10 also gives the Steam exe's bytes (dual.py)
        try-func.py --all                                   check everything in config/matched/
 
        --flags '/d2inlS100'   try extra compiler flags, which records nothing
@@ -35,6 +36,9 @@ to data is g, _$Ed[?g@@3HA] for the function it hands atexit (coff.Object.initia
 An equivalent function is one config/rewritten.csv says the crack rewrote (find-rewritten.py), whose bytes are cl's
 but for the forms the crack's assembler chose. It's compared instruction by instruction, only where the crack rewrote
 it, and everything else is held to the bytes as before. Its row says equivalent, and the build still links its asm.
+
+A dual function is an equivalent one whose source VC10 also compiles to the Steam re-release's bytes (tools/dual.py says
+how that's compared). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
 """
 import argparse
 import bisect
@@ -53,6 +57,7 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
+import dual
 
 MATCHED_FIELDS = [
     "address", "source", "symbol", "status", "size", "fill", "funclets", "funclet_size", "funclet_fill", "funclet_files",
@@ -72,6 +77,8 @@ NONMATCHING = "nonmatching"
 # right but for bytes the crack reassembled, so the asm is what's linked (find-rewritten.py)
 EQUIVALENT = "equivalent"
 REWRITTEN = os.path.join(build.ROOT, "config", "rewritten.csv")
+# equivalent, and VC10's code for it is the Steam exe's byte for byte (dual.py)
+DUAL = "dual"
 FUNCLET = re.compile(r"eh_(?:unwind|handler)_([0-9a-f]+)")
 DECORATED = re.compile(r"\?(\w+)@(?:(\w+)@)?@")
 PLACEHOLDER = re.compile(r"(sub|loc|unk|nullsub|unknown_libname|dummy|C(Task|Event)_[0-9A-Fa-f]+_)_")
@@ -589,6 +596,7 @@ def main():
     parser.add_argument("--draft", action="store_true")
     parser.add_argument("--equivalent", action="store_true",
                         help="record a function the crack rewrote as equivalent, if it's cl's but for how the crack encoded it")
+    parser.add_argument("--dual", action="store_true", help="record it as dual, if it's equivalent and VC10's is Steam's")
     parser.add_argument("--flags", default="", help="extra compiler flags to try, as in '/d2inlS100 /Oy-'; nothing is recorded")
     parser.add_argument("--frame", action="store_true", help="also print the function's stack slots from cl's listing")
     parser.add_argument("--diff", action="store_true", help="show the whole function side by side, not just where it first differs")
@@ -596,16 +604,18 @@ def main():
     extra = shlex.split(options.flags)
     global FULL_DIFF
     FULL_DIFF = options.diff
-    if extra and (options.accept or options.draft or options.equivalent):
+    if extra and (options.accept or options.draft or options.equivalent or options.dual):
         sys.exit("--flags is for trying things, and what it compiles isn't what the build compiles")
     if options.draft and options.source and not options.address:
         sys.exit("--draft takes an address, or it records every function in the file as a draft")
     if options.equivalent and (not options.address or options.accept or options.draft):
         sys.exit("--equivalent takes an address, and isn't --accept or --draft")
-    if (options.accept or options.equivalent) and os.path.exists(build.LINK_FAILED):
+    if options.dual and (not options.address or options.accept or options.draft or options.equivalent):
+        sys.exit("--dual takes an address, and isn't --accept, --draft or --equivalent")
+    if (options.accept or options.equivalent or options.dual) and os.path.exists(build.LINK_FAILED):
         sys.exit("the last link failed, so its labels can't be trusted: get build.py to \"matches\" first")
     if os.path.exists(build.DOESNT_MATCH):
-        if options.accept or options.equivalent or options.all:
+        if options.accept or options.equivalent or options.dual or options.all:
             sys.exit("the last build didn't match, and comparing against it says nothing: get build.py to \"matches\" first")
         print("the last build didn't match, so this compares against that, not the original", file=sys.stderr)
     original = Original()
@@ -619,9 +629,15 @@ def main():
     else:
         parser.error("a source file or --all")
     failed = 0
+    # the VC10 side of dual functions, where there's VC10 and the Steam exe to compare it with
+    dual_sides = sorted({row["source"] for row in matched if row["status"] == DUAL and row["source"] in sources})
+    checker = None if dual.missing() or not (dual_sides or options.dual) else dual.Checker()
+    skipped = 0
     if options.all:
         # compiled at the same time first, so the loop below finds each in the compile cache
         build.compile_sources(sorted({(row["source"], row["status"] == NONMATCHING) for row in matched}))
+        if checker:
+            checker.prepare(dual_sides)
     for source in sources:
         objects = {}
 
@@ -640,8 +656,9 @@ def main():
             address = int(options.address, 16)
             # one that's equivalent already is compared that way, unless it's to be accepted
             was = next((r["status"] for r in matched if int(r["address"], 16) == address), None)
-            equivalent = options.equivalent or (was == EQUIVALENT and not options.accept)
-            jobs = [(address, options.symbol, EQUIVALENT if equivalent else MATCHING)]
+            equivalent = options.equivalent or (was == EQUIVALENT and not options.accept and not options.dual)
+            both = options.dual or (was == DUAL and not options.accept and not options.equivalent)
+            jobs = [(address, options.symbol, DUAL if both else EQUIVALENT if equivalent else MATCHING)]
         elif not options.all:
             obj = compiled(options.draft)
             # initialisers by their keys only
@@ -655,23 +672,31 @@ def main():
                 failed += 1
                 continue
             targets_now = {}
-            if status == EQUIVALENT:
+            if status in (EQUIVALENT, DUAL):
                 if address not in rewritten:
                     problems = ["the crack didn't rewrite it (config/rewritten.csv), so it has to match"]
-                elif options.equivalent and not compare(obj, symbol, address, original, {}):
+                elif (options.equivalent or options.dual) and not compare(obj, symbol, address, original, {}):
                     problems = ["it matches byte for byte: --accept it instead"]
                 else:
                     problems = compare(obj, symbol, address, original, targets_now, rewritten[address])
             else:
                 problems = compare(obj, symbol, address, original, targets_now)
+            side = ""
+            if status == DUAL and not problems:
+                if checker:
+                    problems = checker.check(source, symbol, address, targets_now)
+                elif options.dual:
+                    problems = [f"its VC10 side can't be compared: {dual.missing()}"]
+                else:
+                    side, skipped = f", VC10 side skipped: {dual.missing()}", skipped + 1
             # a draft's references can't be told from bytes that don't match
             if status != NONMATCHING or options.accept:
                 for name, target in targets_now.items():
                     # the original can keep identical constants in different objects at different addresses
                     if not name.startswith((STRING_PREFIX, FLOAT_PREFIX)) and targets.setdefault(name, target) != target:
                         problems.append(f"{name} goes to {target:x}, and to {targets[name]:x} from another function")
-            verdict = "DIFFERS" if problems else EQUIVALENT if status == EQUIVALENT else "matches"
-            print(f"{address:08x} {original.sizes.get(address, (0, '?'))[1]}: {verdict}")
+            verdict = "DIFFERS" if problems else status if status in (EQUIVALENT, DUAL) else "matches"
+            print(f"{address:08x} {original.sizes.get(address, (0, '?'))[1]}: {verdict}{side}")
             if status == NONMATCHING and not options.accept:
                 continue
             for problem in problems:
@@ -682,9 +707,11 @@ def main():
             elif options.equivalent and not problems:
                 # the asm stays what's linked, and what other code calls it by goes to the asm's labels
                 record(obj, symbol, address, source, original, targets_now, EQUIVALENT, matched)
+            elif options.dual and not problems:
+                record(obj, symbol, address, source, original, targets_now, DUAL, matched)
             elif options.draft:
                 record(obj, symbol, address, source, original, {}, NONMATCHING, matched)
-    if options.accept or options.draft or options.equivalent:
+    if options.accept or options.draft or options.equivalent or options.dual:
         for source in sources:
             rows = sorted((row for row in matched if row["source"] == source), key=lambda row: int(row["address"], 16))
             rewrite(build.list_file(build.MATCHED, source), MATCHED_FIELDS, rows)
@@ -695,6 +722,8 @@ def main():
     if not options.all:
         for name, target in sorted(targets.items(), key=lambda item: item[1]):
             print(f"  {name} -> {target:x} {original.label(target)}")
+    if skipped:
+        print(f"the VC10 side of {skipped} dual functions wasn't compared: {dual.missing()}")
     print(f"{failed} failed")
     sys.exit(1 if failed and not options.draft else 0)
 

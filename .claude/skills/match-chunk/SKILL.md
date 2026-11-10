@@ -74,7 +74,9 @@ you don't understand what it does, leave it alone and say so.
 If what differs is only in bytes the crack rewrote (`config/rewritten.csv`: swapped base and index, a long `push` of a
 small value, other padding, a short `je`, junk after a `ret`), take the `#ifdef` away and record it with `--equivalent`
 instead of `--draft`. It's checked instruction by instruction there, and the asm stays what's linked
-([docs/decompiling.md](../../../docs/decompiling.md#equivalent-functions)).
+([docs/decompiling.md](../../../docs/decompiling.md#equivalent-functions)). If `config/steam.csv` has a row for it and
+`tools/dual.py src/<unit> <address>` says `dual`, record it with `--dual` instead
+([dual matches](../../../docs/decompiling.md#dual-matches)).
 
 Code that matches but probably isn't what the original said is a FAKEMATCH. Big candidates are pointer arithmetic where
 there should be a member or an array, and `__asm` blocks or macros. An extra local, a cast, an odd copy, a statement order

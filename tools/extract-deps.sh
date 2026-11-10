@@ -28,6 +28,18 @@ mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
 
 unzip -q -o deps/qt6sdk/QT6SDK_Win.zip -d deps/qt6sdk
 
+# VC10 is only for tools/dual.py, and isn't downloaded either: it's the VC folder's bin/, include/ and lib/ of Visual
+# C++ 2010 Express RTM (https://archive.org/details/vs-2010-express-1, VS2010Express1.iso, sha256
+# a9d5dcdf55e539a06547a8ebbc63d55dc167113e09ee9e42096ab9098313039b), with SP1's files over them (the SP1 DVD,
+# https://archive.org/details/mu_visual_studio_2010_sp1_x86_dvd_651704, sha256
+# fce24f0e3f95fdeb54b806be3266f3b61a1e6b5b78c7e6c13c36fc1a6f5ba0ad), and SP1's msvcr100.dll and msvcp100.dll in bin/.
+# docs/steam.md lists what SP1 replaces. The deps zip has it ready
+if [ -f deps/vc10/bin/cl.exe ]; then
+  echo "e4208d3e6a09087ad673cb061559f6f16259218fe9d88f6617fdf33f28c594fb  deps/vc10/bin/cl.exe" | sha256sum -c
+else
+  echo "no deps/vc10: dual.py can't compare against the Steam exe, which nothing else needs"
+fi
+
 # the IDA database isn't downloaded: extract it to deps/ida-android by hand
 if [ -f deps/ida-android/gta_sa_ifarbod_compact.i64 ]; then
   python tools/idb-dump.py deps/ida-android/gta_sa_ifarbod_compact.i64 deps/ida-android
