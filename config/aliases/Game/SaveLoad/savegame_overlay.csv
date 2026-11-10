@@ -101,6 +101,7 @@ name,label
 ?SaveObjectPool@CPools@@SA_NXZ,_ZN6CPools14SaveObjectPoolEv
 ?SavePedPool@CPools@@SA_NXZ,_ZN6CPools11SavePedPoolEv
 ?ScriptAttachedAnimGroups@CTheScripts@@2PAUanim_group_attached_to_char@@A,_ZN11CTheScripts24ScriptAttachedAnimGroupsE
+?ScriptConnectLodsFunction@CTheScripts@@SAXHH@Z,_ZN11CTheScripts25ScriptConnectLodsFunctionEii
 ?ScriptConnectLodsObjects@CTheScripts@@2PAUconnect_lods_objects@@A,_ZN11CTheScripts24ScriptConnectLodsObjectsE
 ?ScriptSpace@CTheScripts@@2PAEA,_ZN11CTheScripts11ScriptSpaceE
 ?ScriptsForBrains@CTheScripts@@2VCScriptsForBrains@@A,_ZN11CTheScripts16ScriptsForBrainsE
@@ -209,10 +210,10 @@ name,label
 ?ms_bHasBought@CShopping@@0PA_NA,_ZN9CShopping13ms_bHasBoughtE
 ?ms_entryExitStack@CEntryExitManager@@2PAPAVCEntryExit@@A,_ZN17CEntryExitManager17ms_entryExitStackE
 ?ms_entryExitStackPosn@CEntryExitManager@@2HA,_ZN17CEntryExitManager21ms_entryExitStackPosnE
-?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_fTimeScale@CTimer@@2MA,_ZN6CTimer13ms_fTimeScaleE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nGameClockDays@CClock@@2EA,_ZN6CClock17ms_nGameClockDaysE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE

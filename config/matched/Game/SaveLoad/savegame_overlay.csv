@@ -25,6 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d30c0,src/Game/SaveLoad/savegame_overlay.cpp,?CopyGarageOutOfSaveGarage@CSaveGarage@@QAEXPAVCGarage@@@Z,matching,160,90,,,,
 5d3160,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CGarages@@SA_NXZ,matching,272,90,,,,
 5d3270,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CGarages@@SA_NXZ,matching,288,90,,,,
+5d3390,src/Game/SaveLoad/savegame_overlay.cpp,?DoScriptSetupAfterPoolsHaveLoaded@CTheScripts@@SAXXZ,matching,48,90,,,,
 5d33c0,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CGameLogic@@SA_NXZ,matching,128,90,,,,
 5d3440,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CGameLogic@@SA_NXZ,matching,128,90,,,,
 5d34c0,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CPathFind@@QAE_NXZ,matching,64,90,,,,

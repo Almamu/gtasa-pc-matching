@@ -2213,3 +2213,15 @@ void CTheScripts::Load()
         }
     }
 }
+
+// PC's ScriptConnectLodsFunction returns nothing, so there's no clearing of a pair it couldn't connect
+void CTheScripts::DoScriptSetupAfterPoolsHaveLoaded()
+{
+    UInt32 loop;
+
+    for (loop = 0; loop < 10; loop++)
+    {
+        if (ScriptConnectLodsObjects[loop].Object1ID != -1 && ScriptConnectLodsObjects[loop].Object2ID != -1)
+            ScriptConnectLodsFunction(ScriptConnectLodsObjects[loop].Object1ID, ScriptConnectLodsObjects[loop].Object2ID);
+    }
+}
