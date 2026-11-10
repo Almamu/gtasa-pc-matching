@@ -15,6 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ff8b0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedRespect@@UBEHXZ,matching,16,90,,,,
 5ff8d0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedDislike@@UBEHXZ,matching,16,90,,,,
 6673b0,src/Game/Task/TaskGoTo.cpp,??8CAnimNameDescriptor@@QBE_NABV0@@Z,matching,144,90,,,,
+6674b0,src/Game/Task/TaskGoTo.cpp,??0CTaskSimpleRunNamedAnim@@IAE@XZ,matching,48,90,,,,
 667690,src/Game/Task/TaskGoTo.cpp,??8CPointRoute@@QBE_NABV0@@Z,matching,112,90,,,,
 667720,src/Game/Task/TaskGoTo.cpp,?Reverse@CPointRoute@@QAEXXZ,matching,128,90,,,,
 6677a0,src/Game/Task/TaskGoTo.cpp,??1CPatrolRoute@@QAE@XZ,matching,32,90,,,,
