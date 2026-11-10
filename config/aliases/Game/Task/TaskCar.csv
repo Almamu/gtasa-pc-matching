@@ -49,6 +49,8 @@ name,label
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??0CTaskSimpleWaitUntilPedIsInCar@@QAE@PAVCPed@@@Z,CTask_86F0B8__constructor
 ??0CTaskSimpleWaitUntilPedIsOutCar@@QAE@PAVCPed@@ABVCVector@@@Z,CTaskSimpleWaitUntilPedIsOutCar__ctor
+??1CEventLeaderEnteredCarAsDriver@@UAE@XZ,CEventLeaderEnteredCarAsDriver__dtor
+??1CEventLeaderExitedCarAsDriver@@UAE@XZ,CEventLeaderExitedCarAsDriver__dtor
 ??1CTaskComplexLeaveAnyCar@@UAE@XZ,CTaskComplexLeaveAnyCar__dtor
 ??1CTaskComplexLeaveCar@@UAE@XZ,_ZN20CTaskComplexLeaveCarD2Ev
 ??1CTaskComplexLeaveCarAndDie@@UAE@XZ,_ZN26CTaskComplexLeaveCarAndDieD2Ev
@@ -59,6 +61,8 @@ name,label
 ??2@YAPAXI@Z,_Znwj
 ??3@YAXPAX@Z,_ZdlPv
 ??3CPointRoute@@SAXPAX@Z,_ZN11CPointRoutedlEPv
+??_7CEventLeaderEnteredCarAsDriver@@6B@,__vt__CEventLeaderEnteredCarAsDriver
+??_7CEventLeaderExitedCarAsDriver@@6B@,__vt__CEventLeaderExitedCarAsDriver
 ??_7CTaskComplexCarDrive@@6B@,_ZTV20CTaskComplexCarDrive
 ??_7CTaskComplexCarDriveMission@@6B@,__vt__CTaskComplexCarDriveMission
 ??_7CTaskComplexCarDriveWander@@6B@,_ZTV26CTaskComplexCarDriveWander
