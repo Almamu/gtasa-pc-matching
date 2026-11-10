@@ -24,6 +24,16 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48e430,src/Game/Control/script8.cpp,?MakeAbortable@CTaskSimpleSay@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 48e440,src/Game/Control/script8.cpp,?ProcessPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z,matching,128,90,,,,
 48e4e0,src/Game/Control/script8.cpp,??1CTaskSimpleSay@@UAE@XZ,matching,16,90,,,,
+48e4f0,src/Game/Control/script8.cpp,??0CTaskComplexWanderStandard@@QAE@HE_N@Z,matching,64,90,,,,
+48e530,src/Game/Control/script8.cpp,?Clone@CTaskComplexWanderStandard@@UBEPAVCTask@@XZ,matching,160,90,8385d0,32,cc,8385d0
+48e5d0,src/Game/Control/script8.cpp,?GetWanderType@CTaskComplexWanderStandard@@UBEHXZ,matching,16,90,,,,
+48e5e0,src/Game/Control/script8.cpp,??_GCTaskComplexWanderStandard@@UAEPAXI@Z,matching,32,90,,,,
+48e600,src/Game/Control/script8.cpp,??1CTaskComplexWanderStandard@@UAE@XZ,matching,16,90,,,,
+48e610,src/Game/Control/script8.cpp,??0CTaskComplexWanderCriminal@@QAE@HE_N@Z,matching,64,90,,,,
+48e650,src/Game/Control/script8.cpp,?Clone@CTaskComplexWanderCriminal@@UBEPAVCTask@@XZ,matching,160,90,8385f0,32,cc,8385f0
+48e6f0,src/Game/Control/script8.cpp,?GetWanderType@CTaskComplexWanderCriminal@@UBEHXZ,matching,16,90,,,,
+48e700,src/Game/Control/script8.cpp,??_GCTaskComplexWanderCriminal@@UAEPAXI@Z,matching,32,90,,,,
+48e720,src/Game/Control/script8.cpp,??1CTaskComplexWanderCriminal@@UAE@XZ,matching,16,90,,,,
 48e750,src/Game/Control/script8.cpp,??0CTaskSimplePause@@QAE@H@Z,matching,48,90,,,,
 48e900,src/Game/Control/script8.cpp,??1CTaskSimpleCower@@UAE@XZ,matching,16,90,,,,
 48e930,src/Game/Control/script8.cpp,??1CTaskSimpleScratchHead@@UAE@XZ,matching,16,90,,,,

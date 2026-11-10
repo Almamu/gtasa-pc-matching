@@ -141,6 +141,10 @@ CTask_86EB6C__m24,__placed_f643d00,0
 CTask_86EB6C__m28,__placed_f640530,0
 CTask_86EB6C__scalar_destructor,__placed_f643ce0,0
 SetPedStateNone,__placed_f63baa0,0
+_CEvent_86E6B0__clone,__placed_f63a150,0
+_CEvent_86E6B0__constructor,__placed_f63a110,0
+_CEvent_86E6B0__destructor,__placed_f63a1d0,0
+_CEvent_86E6B0__scalar_destructor,__placed_f63a1b0,0
 _CTask_86E74C__m24,__placed_f640660,0
 _CTask_86EA40__destructor,__placed_f63d1a0,0
 _CTask_86EB6C__destructor,__placed_f6404d0,0
@@ -247,6 +251,7 @@ _eh_handler_48e220,__placed_x48e220,8
 _eh_handler_48e2a0,__placed_x48e2a0,11
 _eh_handler_4b8340,__placed_x4b8340,11
 _eh_handler_62f1d0,__placed_x62f1d0,11
+_eh_handler_63a150,__placed_x63a150,11
 _eh_handler_63a220,__placed_x63a220,8
 _eh_handler_63a730,__placed_x63a730,24
 _eh_handler_63a890,__placed_x63a890,38
@@ -349,6 +354,7 @@ _eh_unwind_48e220_0,__placed_x48e220,0
 _eh_unwind_48e2a0_0,__placed_x48e2a0,0
 _eh_unwind_4b8340_0,__placed_x4b8340,0
 _eh_unwind_62f1d0_0,__placed_x62f1d0,0
+_eh_unwind_63a150_0,__placed_x63a150,0
 _eh_unwind_63a220_0,__placed_x63a220,0
 _eh_unwind_63a730_0,__placed_x63a730,0
 _eh_unwind_63a730_1,__placed_x63a730,8
@@ -576,6 +582,10 @@ def_63EA49,__placed_f63e990,3880
 def_63EBE0,__placed_f63e990,3878
 def_642FE7,__placed_f642fa0,416
 dummy_639FC0,__placed_f639fc0,0
+dummy_63A130,__placed_f63a130,0
+dummy_63A140,__placed_f63a140,0
+dummy_63A1A0,__placed_f63a1a0,0
+dummy_63A1E0,__placed_f63a1e0,0
 dummy_63AB70,__placed_f63ab70,0
 dummy_63AC80,__placed_f63ac80,0
 dummy_63BAB0,__placed_f63bab0,0
@@ -602,6 +612,8 @@ loc_62f226,__placed_f62f1d0,86
 loc_62f268,__placed_f62f250,24
 loc_63a057,__placed_f63a040,23
 loc_63a079,__placed_f63a040,57
+loc_63a190,__placed_f63a150,64
+loc_63a1c8,__placed_f63a1b0,24
 loc_63a2c4,__placed_f63a220,164
 loc_63a2f8,__placed_f63a2e0,24
 loc_63a327,__placed_f63a300,39

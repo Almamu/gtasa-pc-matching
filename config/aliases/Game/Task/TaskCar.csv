@@ -51,6 +51,7 @@ name,label
 ??0CTaskSimpleWaitUntilPedIsOutCar@@QAE@PAVCPed@@ABVCVector@@@Z,CTaskSimpleWaitUntilPedIsOutCar__ctor
 ??1CEventLeaderEnteredCarAsDriver@@UAE@XZ,CEventLeaderEnteredCarAsDriver__dtor
 ??1CEventLeaderExitedCarAsDriver@@UAE@XZ,CEventLeaderExitedCarAsDriver__dtor
+??1CEventLeaderQuitEnteringCarAsDriver@@UAE@XZ,_CEvent_86E6B0__destructor
 ??1CTaskComplexLeaveAnyCar@@UAE@XZ,CTaskComplexLeaveAnyCar__dtor
 ??1CTaskComplexLeaveCar@@UAE@XZ,_ZN20CTaskComplexLeaveCarD2Ev
 ??1CTaskComplexLeaveCarAndDie@@UAE@XZ,_ZN26CTaskComplexLeaveCarAndDieD2Ev
@@ -63,6 +64,7 @@ name,label
 ??3CPointRoute@@SAXPAX@Z,_ZN11CPointRoutedlEPv
 ??_7CEventLeaderEnteredCarAsDriver@@6B@,__vt__CEventLeaderEnteredCarAsDriver
 ??_7CEventLeaderExitedCarAsDriver@@6B@,__vt__CEventLeaderExitedCarAsDriver
+??_7CEventLeaderQuitEnteringCarAsDriver@@6B@,_vmt_CEvent_86E6B0
 ??_7CTaskComplexCarDrive@@6B@,_ZTV20CTaskComplexCarDrive
 ??_7CTaskComplexCarDriveMission@@6B@,__vt__CTaskComplexCarDriveMission
 ??_7CTaskComplexCarDriveWander@@6B@,_ZTV26CTaskComplexCarDriveWander
@@ -127,6 +129,8 @@ name,label
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AddTaskPrimaryMaybeInGroup@CPedIntelligence@@QAEXPAVCTask@@_N@Z,sub_600e20
+?AffectsPed@CEventLeaderQuitEnteringCarAsDriver@@UBE_NPAVCPed@@@Z,dummy_63A1A0
+?AffectsPedGroup@CEventLeaderQuitEnteringCarAsDriver@@UBE_NPAVCPedGroup@@@Z,dummy_4B1010
 ?AimWeaponLeftRight@CPad@@QAEFPAVCPed@@@Z,_ZN4CPad18AimWeaponLeftRightEP4CPed
 ?AimWeaponUpDown@CPad@@QAEFPAVCPed@@@Z,_ZN4CPad15AimWeaponUpDownEP4CPed
 ?CanPedLeanOut@CVehicle@@QBE_NPAVCPed@@@Z,_ZNK8CVehicle13CanPedLeanOutEP4CPed
@@ -235,6 +239,9 @@ name,label
 ?GetClosestVehicleInRange@CVehicleScanner@@QBEPAVCVehicle@@XZ,dummy_5FFEE0
 ?GetDoorStatus@CDamageManager@@QBEIW4eDoors@@@Z,_ZNK14CDamageManager13GetDoorStatusE6eDoors
 ?GetEntityThatThisPedIsHolding@CPed@@QAEPAVCEntity@@XZ,_ZN4CPed29GetEntityThatThisPedIsHoldingEv
+?GetEventPriority@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,dummy_63A1E0
+?GetEventType@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,dummy_63A130
+?GetLifeTime@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,dummy_63A140
 ?GetPositionToOpenCarDoor@CCarEnterExit@@SA?AVCVector@@ABVCVehicle@@H@Z,sub_64e740
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
@@ -327,6 +334,7 @@ name,label
 ?SkipState@CGameLogic@@2HA,_ZN10CGameLogic9SkipStateE
 ?StopTimer@CTaskComplexEnterCarAsDriverTimed@@UAEXPBVCEvent@@@Z,CTask_86E720__m14
 ?StopTimer@CTaskComplexEnterCarAsPassengerTimed@@UAEXPBVCEvent@@@Z,CTask_86E74C__m14
+?TakesPriorityOver@CEventLeaderQuitEnteringCarAsDriver@@UBE_NABVCEvent@@@Z,dummy_4B1040
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TheText@@3VCText@@A,TheText
 ?UpsideDownCars@CTheScripts@@2VCUpsideDownCarCheck@@A,_ZN11CTheScripts14UpsideDownCarsE

@@ -3091,6 +3091,19 @@ bool CEventLeaderExitedCarAsDriver::TakesPriorityOver(const CEvent &otherEvent) 
     return true;
 }
 
+bool CEventLeaderQuitEnteringCarAsDriver::AffectsPedGroup(CPedGroup *pPedGroup) const
+{
+    // only news to a group still responding to its leader getting in as driver
+    const CEventGroupEvent *pEventGroupEvent = pPedGroup->GetGroupIntelligence()->GetCurrentEvent();
+    if (pEventGroupEvent)
+    {
+        const CEvent *pBaseEvent = pEventGroupEvent->GetBaseEvent();
+        if (pBaseEvent->GetEventType() == CEventTypes::EVENT_LEADER_ENTERED_CAR_AS_DRIVER)
+            return true;
+    }
+    return false;
+}
+
 bool CEventLeaderQuitEnteringCarAsDriver::TakesPriorityOver(const CEvent &otherEvent) const
 {
     return true;

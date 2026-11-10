@@ -1207,6 +1207,8 @@ class CEventLeaderQuitEnteringCarAsDriver : public CEvent
 {
 public:
     CEventLeaderQuitEnteringCarAsDriver() {}
+    // the PC's destructor stores the vtable, so it's declared
+    virtual ~CEventLeaderQuitEnteringCarAsDriver() {}  // vtable 0
     virtual int GetEventType() const { return 57; }  // vtable 1
     virtual int GetEventPriority() const { return 48; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3

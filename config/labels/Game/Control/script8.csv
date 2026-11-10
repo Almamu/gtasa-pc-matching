@@ -152,6 +152,16 @@ CTaskSimpleLookAbout__m24,__placed_f48e160,0
 CTaskSimpleLookAbout__scalar_dtor,__placed_f48ea70,0
 CTaskSimpleScratchHead__m24,__placed_f48dfd0,0
 CTaskSimpleUseAtm__m24,__placed_f48e080,0
+CTask_85A200__clone,__placed_f48e530,0
+CTask_85A200__destructor,__placed_f48e600,0
+CTask_85A200__m2C,__placed_f48e5d0,0
+CTask_85A200__scalar_destructor,__placed_f48e5e0,0
+CTask_85A23C__clone,__placed_f48e650,0
+CTask_85A23C__constructor,__placed_f48e610,0
+CTask_85A23C__destructor,__placed_f48e720,0
+CTask_85A23C__m2C,__placed_f48e6f0,0
+CTask_85A23C__scalar_destructor,__placed_f48e700,0
+CTask_wander__constructor,__placed_f48e4f0,0
 _CTask_85A164__destructor,__placed_f48ea90,0
 _ZN14CRunningScript25ProcessCommands1400To1499Ei,__placed_f48eaa0,0
 _ZN14CRunningScript25ProcessCommands1500To1599Ei,__placed_f490db0,0
@@ -169,6 +179,8 @@ _eh_handler_48df60,__placed_x48df60,11
 _eh_handler_48e010,__placed_x48e010,11
 _eh_handler_48e0f0,__placed_x48e0f0,11
 _eh_handler_48e390,__placed_x48e390,11
+_eh_handler_48e530,__placed_x48e530,11
+_eh_handler_48e650,__placed_x48e650,11
 _eh_handler_48e9c0,__placed_x48e9c0,11
 _eh_handler_48eaa0,__placed_x48eaa0,560
 _eh_handler_490db0,__placed_x490db0,452
@@ -177,6 +189,8 @@ _eh_unwind_48df60_0,__placed_x48df60,0
 _eh_unwind_48e010_0,__placed_x48e010,0
 _eh_unwind_48e0f0_0,__placed_x48e0f0,0
 _eh_unwind_48e390_0,__placed_x48e390,0
+_eh_unwind_48e530_0,__placed_x48e530,0
+_eh_unwind_48e650_0,__placed_x48e650,0
 _eh_unwind_48e9c0_0,__placed_x48e9c0,0
 _eh_unwind_48eaa0_0,__placed_x48eaa0,0
 _eh_unwind_48eaa0_1,__placed_x48eaa0,14
@@ -265,6 +279,10 @@ loc_48e400,__placed_f48e390,112
 loc_48e45d,__placed_f48e440,29
 loc_48e494,__placed_f48e440,84
 loc_48e4ac,__placed_f48e440,108
+loc_48e5b1,__placed_f48e530,129
+loc_48e5f8,__placed_f48e5e0,24
+loc_48e6d1,__placed_f48e650,129
+loc_48e718,__placed_f48e700,24
 loc_48ea22,__placed_f48e9c0,98
 loc_48ea58,__placed_f48ea40,24
 loc_48ea88,__placed_f48ea70,24

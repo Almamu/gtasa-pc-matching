@@ -28,6 +28,14 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62f270,src/Game/Task/TaskCar.cpp,??1CTaskComplexLeaveCarAndDie@@UAE@XZ,matching,16,90,,,,
 639fc0,src/Game/Task/TaskCar.cpp,?GetAnimGroup@CVehicleAnimGroupData@@SAHHH@Z,matching,32,90,,,,
 63a040,src/Game/Task/TaskCar.cpp,?From@CPointRoute@@QAEXABV1@@Z,matching,64,90,,,,
+63a110,src/Game/Task/TaskCar.cpp,??0CEventLeaderQuitEnteringCarAsDriver@@QAE@XZ,matching,32,90,,,,
+63a130,src/Game/Task/TaskCar.cpp,?GetEventType@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,matching,16,90,,,,
+63a140,src/Game/Task/TaskCar.cpp,?GetLifeTime@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,matching,16,90,,,,
+63a150,src/Game/Task/TaskCar.cpp,?Clone@CEventLeaderQuitEnteringCarAsDriver@@UBEPAVCEvent@@XZ,matching,80,90,841340,32,cc,841340
+63a1a0,src/Game/Task/TaskCar.cpp,?AffectsPed@CEventLeaderQuitEnteringCarAsDriver@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
+63a1b0,src/Game/Task/TaskCar.cpp,??_GCEventLeaderQuitEnteringCarAsDriver@@UAEPAXI@Z,matching,32,90,,,,
+63a1d0,src/Game/Task/TaskCar.cpp,??1CEventLeaderQuitEnteringCarAsDriver@@UAE@XZ,matching,16,90,,,,
+63a1e0,src/Game/Task/TaskCar.cpp,?GetEventPriority@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,matching,16,90,,,,
 63a220,src/Game/Task/TaskCar.cpp,??0CTaskComplexEnterCar@@QAE@PAVCVehicle@@_N111@Z,matching,192,90,841360,32,cc,841360
 63a2e0,src/Game/Task/TaskCar.cpp,??_GCTaskUtilityLineUpPedWithCar@@QAEPAXI@Z,matching,32,90,,,,
 63a300,src/Game/Task/TaskCar.cpp,?GetTargetPos@CTaskComplexEnterCar@@QAE?AVCVector@@XZ,matching,128,90,,,,

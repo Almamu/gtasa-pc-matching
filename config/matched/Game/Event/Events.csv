@@ -290,6 +290,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b0ef0,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventLeaderEnteredCarAsDriver@@UBE_NPAVCPedGroup@@@Z,matching,128,90,,,,
 4b0f70,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventLeaderExitedCarAsDriver@@UBE_NABVCEvent@@@Z,matching,16,90,,,,
 4b0f80,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventLeaderExitedCarAsDriver@@UBE_NPAVCPedGroup@@@Z,matching,144,90,,,,
+4b1010,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventLeaderQuitEnteringCarAsDriver@@UBE_NPAVCPedGroup@@@Z,matching,48,90,,,,
+4b1040,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventLeaderQuitEnteringCarAsDriver@@UBE_NABVCEvent@@@Z,matching,16,90,,,,
 4b1050,src/Game/Event/Events.cpp,?AffectsPed@CEventOnFire@@UBE_NPAVCPed@@@Z,matching,112,90,,,,
 4b10c0,src/Game/Event/Events.cpp,??0CEventVehicleOnFire@@QAE@PAVCVehicle@@@Z,matching,112,90,83a070,32,cc,83a070
 4b1130,src/Game/Event/Events.cpp,?GetEventType@CEventVehicleOnFire@@UBEHXZ,matching,16,90,,,,

@@ -16,12 +16,16 @@ name,label
 ??1CTaskSimpleLookAbout@@UAE@XZ,_CTask_85A164__destructor
 ??2CPed@@SAPAXI@Z,_ZN4CPednwEj
 ??3CPed@@SAXPAX@Z,_ZN4CPeddlEPv
+??_7CTaskComplexWanderCriminal@@6B@,__vt__CTask_85A23C
+??_7CTaskComplexWanderStandard@@6B@,__vt__CTask_85A200
 ??_7CTaskSimpleCower@@6B@,__vt__CTaskSimpleCower
 ??_C@_05HJGOEMJI@Cower?$AA@,aCower
 ??_C@_06GPBJILPN@UseAtm?$AA@,aUseatm
 ??_C@_07CPOKJLOH@HandsUp?$AA@,aHandsup
 ??_C@_09MGIJJICC@LookAbout?$AA@,aLookabout
 ??_C@_0M@OFEBNODP@ScratchHead?$AA@,aScratchhead
+??_ECTaskComplexWanderCriminal@@UAEPAXI@Z,CTask_85A23C__scalar_destructor
+??_ECTaskComplexWanderStandard@@UAEPAXI@Z,CTask_85A200__scalar_destructor
 ??_ECTaskSimpleCower@@UAEPAXI@Z,??_GCTaskSimpleCower@@UAEPAXI@Z
 ??_ECTaskSimpleHandsUp@@UAEPAXI@Z,??_GCTaskSimpleHandsUp@@UAEPAXI@Z
 ??_ECTaskSimpleLookAbout@@UAEPAXI@Z,CTaskSimpleLookAbout__scalar_dtor
@@ -36,6 +40,8 @@ name,label
 ?CardStack@CTheScripts@@2PAFA,_ZN11CTheScripts9CardStackE
 ?CardStackPosition@CTheScripts@@2FA,_ZN11CTheScripts17CardStackPositionE
 ?CharInAngledAreaCheckCommand@CRunningScript@@QAEXH@Z,sub_487f60
+?Clone@CTaskComplexWanderCriminal@@UBEPAVCTask@@XZ,CTask_85A23C__clone
+?Clone@CTaskComplexWanderStandard@@UBEPAVCTask@@XZ,CTask_85A200__clone
 ?Clone@CTaskSimpleLookAbout@@UBEPAVCTask@@XZ,?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z
 ?Clone@CTaskSimplePause@@UBEPAVCTask@@XZ,_ZNK16CTaskSimplePause5CloneEv
 ?Clone@CTaskSimpleSay@@UBEPAVCTask@@XZ,_ZNK14CTaskSimpleSay5CloneEv
@@ -94,6 +100,7 @@ name,label
 ?ms_fTargetRadius@CTaskComplexFollowNodeRoute@@2MB,unk_86fca0
 ?ms_fTargetRadius@CTaskComplexFollowPointRoute@@2MB,unk_86fc98
 ?ms_fTargetRadius@CTaskComplexGoToPointAnyMeans@@2MB,unk_c18db4
+?ms_fTargetRadius@CTaskComplexWander@@2MB,unk_86fcb0
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iActiveSequence@CTaskSequences@@2HA,_ZN14CTaskSequences18ms_iActiveSequenceE
 ?ms_iDefaultTime@CTaskComplexFollowNodeRoute@@2HB,unk_86fcac
