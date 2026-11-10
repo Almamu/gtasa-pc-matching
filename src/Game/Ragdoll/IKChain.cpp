@@ -451,11 +451,13 @@ void IKChainManager_c::RemoveIKChain(IKChain_c *pIKChain)
     m_ikChainPool.AddItem(pIKChain);
 }
 
-#ifdef NONMATCHING
-// the original lays out return false before return true and tests the distance the other way
 bool8 IKChainManager_c::CanAccept(CPed *pPed, float range)
 {
-    if (!pPed->GetRwMatrix() || !pPed->IsAlive() || !pPed->GetIsOnScreen())
+    if (!pPed->GetRwMatrix())
+        return false;
+    if (!pPed->IsAlive())
+        return false;
+    if (!pPed->GetIsOnScreen())
         return false;
 
     if (TheCamera.PlayerWeaponMode.Mode != 7 && range < 999.0f)
@@ -467,10 +469,7 @@ bool8 IKChainManager_c::CanAccept(CPed *pPed, float range)
 
     return true;
 }
-#endif
 
-#ifdef NONMATCHING
-// IsLooking inlines with a setne and a test, where the original goes straight to the branch
 bool8 IKChainManager_c::CanAcceptLookAt(CPed *pPed)
 {
     if (!CanAccept(pPed, 20.0f))
@@ -500,7 +499,6 @@ bool8 IKChainManager_c::CanAcceptLookAt(CPed *pPed)
 
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
 // pPed in esi and the task in edi, the other way round from the original
@@ -561,7 +559,9 @@ bool8 IKChainManager_c::IsLooking(CPed *pPed)
         return false;
 
     pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(0);
-    return pTaskIKLookAt != NULL;
+    if (pTaskIKLookAt)
+        return true;
+    return false;
 }
 
 CEntity *IKChainManager_c::GetLookAtEntity(CPed *pPed)

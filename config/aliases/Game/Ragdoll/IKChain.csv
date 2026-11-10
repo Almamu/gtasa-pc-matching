@@ -19,6 +19,7 @@ name,label
 ?Limit@BoneNode_c@@QAEXM@Z,sub_617650
 ?MagnitudeSqr@CVector@@QBEMXZ,CVector__MagnitudeSqr
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?TheCamera@@3VCCamera@@A,TheCamera
 ?UpdateLookAtInfo@CTaskSimpleIKLookAt@@QAEXPADPAVCPed@@PAVCEntity@@HHURwV3d@@EMHH@Z,sub_634050
 ?UpdatePointArmInfo@CTaskSimpleIKPointArm@@QAEXPADPAVCEntity@@HURwV3d@@MH@Z,sub_634370
 ?UpdateRpHAnim@CEntity@@QAEXXZ,_ZN7CEntity13UpdateRpHAnimEv

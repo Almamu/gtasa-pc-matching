@@ -320,11 +320,8 @@ public:
     Bool8 SniperZoomOut();
     Int16 SniperModeLookLeftRight(CPed *pPed);
     Int16 SniperModeLookUpDown(CPed *pPed);
-#ifdef NONMATCHING
-    // only the sniper drafts use them yet
     static bool8 bSniperAllowMovement;
     static bool8 bSniperAimWithRightStick;
-#endif
     bool GetAnaloguePadUp();
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();

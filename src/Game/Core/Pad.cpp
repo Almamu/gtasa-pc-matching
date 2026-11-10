@@ -1103,11 +1103,6 @@ bool CPad::GroupControlBackJustDown()
     return NewState.DPadDown && !OldState.DPadDown;
 }
 
-#ifdef NONMATCHING
-// AimWeaponLeftRight and AimWeaponUpDown: the original has fxch st(1) twice before fcompp, which is 4 bytes more and does
-// nothing, and neither order of the comparison gives it. LookAroundLeftRight: the original reads the float back from the
-// stack for each comparison, and repeats its tests. LookAroundUpDown: the original keeps the axis on the stack and in
-// di, which needs one register fewer than this
 Int16 CPad::AimWeaponLeftRight(CPed *pPed)
 {
     if (DisablePlayerControls)
@@ -1120,7 +1115,9 @@ Int16 CPad::AimWeaponLeftRight(CPed *pPed)
         (pPed->m_pAttachToEntity ||
          (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver != pPed)))
     {
-        if (fabs((float)LeftStick) > fabs((float)RightStick))
+        float fLeft = fabs((float)LeftStick);
+        float fRight = fabs((float)RightStick);
+        if (fLeft > fRight)
             RightStick = LeftStick;
     }
 
@@ -1139,7 +1136,9 @@ Int16 CPad::AimWeaponUpDown(CPed *pPed)
         (pPed->m_pAttachToEntity ||
          (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver != pPed)))
     {
-        if (fabs((float)LeftStick) > fabs((float)RightStick))
+        float fLeft = fabs((float)LeftStick);
+        float fRight = fabs((float)RightStick);
+        if (fLeft > fRight)
             RightStick = LeftStick;
     }
 
@@ -1153,14 +1152,14 @@ Int16 CPad::LookAroundLeftRight()
 {
     float StickX = Pads[0].NewState.RightStickX;
 
-    if (fabs(StickX) > 100.0f && !GetLookBehindForPed())
+    if (ABS(StickX) > 100.0f && !GetLookBehindForPed())
     {
         if (StickX > 0.0f)
             return (Int16)(StickX - 100.0f + 50.0f);
         return (Int16)(StickX + 100.0f - 50.0f);
     }
 
-    if (TheCamera.Cams[0].Using3rdPersonMouseCam() && fabs(StickX) > 50.0f)
+    if (TheCamera.Cams[0].Using3rdPersonMouseCam() && ABS(StickX) > 50.0f)
     {
         if (StickX > 0.0f)
             return (Int16)((StickX - 50.0f) * 0.5f);
@@ -1177,16 +1176,14 @@ Int16 CPad::LookAroundUpDown()
     if (bInvertLook4Pad)
         nAxis = -nAxis;
 
-    Int32 nAbsAxis = ABS(nAxis);
-
-    if (nAbsAxis > 100 && !GetLookBehindForPed())
+    if (ABS(nAxis) > 100 && !GetLookBehindForPed())
     {
         if (nAxis > 0)
             return nAxis - 50;
         return nAxis + 50;
     }
 
-    if (TheCamera.Cams[0].Using3rdPersonMouseCam() && nAbsAxis > 50)
+    if (TheCamera.Cams[0].Using3rdPersonMouseCam() && ABS(nAxis) > 50)
     {
         if (nAxis > 0)
             return (Int16)((nAxis - 50) * 0.5f);
@@ -1195,7 +1192,7 @@ Int16 CPad::LookAroundUpDown()
 
     return 0;
 }
-#endif
+
 void CPad::UpdateMouse()
 {
     if (!IsForeground())
@@ -1731,11 +1728,7 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
     return MouseSetUp;
 }
 
-#ifdef NONMATCHING
-// not in Android's source: from this binary. Both differ only in where `return 0` for DisablePlayerControls goes: the
-// original returns in line (`xor ax, ax`), and returns the dead zone's 0 at the end with `xor eax, eax`, where cl
-// gives both `xor ax, ax` and sends the first to the second. `return 0.0f`, `false` or `(Int32)0` at the end changed
-// nothing; an Int32 result local put the early return in line but moved through ecx at each exit
+// not in Android's source: from this binary
 Int16 CPad::SniperModeLookLeftRight(CPed *pPed)
 {
     if (DisablePlayerControls)
@@ -1771,13 +1764,9 @@ Int16 CPad::SniperModeLookLeftRight(CPed *pPed)
     }
 
     float fStick = Stick;
-    if (CMaths::Abs(fStick) > 35.0f)
-    {
-        if (fStick > 0.0f)
-            return (Int16)((fStick - 35.0f) * (128.0f / 93.0f));
-        return (Int16)((fStick + 35.0f) * (128.0f / 93.0f));
-    }
-    return 0;
+    return CMaths::Abs(fStick) > 35.0f ? (fStick > 0.0f ? (Int32)((fStick - 35.0f) * (128.0f / 93.0f))
+                                                        : (Int32)((fStick + 35.0f) * (128.0f / 93.0f)))
+                                       : 0;
 }
 
 Int16 CPad::SniperModeLookUpDown(CPed *pPed)
@@ -1818,15 +1807,10 @@ Int16 CPad::SniperModeLookUpDown(CPed *pPed)
         Stick = -Stick;
 
     float fStick = Stick;
-    if (CMaths::Abs(fStick) > 35.0f)
-    {
-        if (fStick > 0.0f)
-            return (Int16)((fStick - 35.0f) * (128.0f / 93.0f));
-        return (Int16)((fStick + 35.0f) * (128.0f / 93.0f));
-    }
-    return 0;
+    return CMaths::Abs(fStick) > 35.0f ? (fStick > 0.0f ? (Int32)((fStick - 35.0f) * (128.0f / 93.0f))
+                                                        : (Int32)((fStick + 35.0f) * (128.0f / 93.0f)))
+                                       : 0;
 }
-#endif
 
 // PC only: the radio's user-track skip
 bool CPad::UserTrackSkipButtonJustPressed()
