@@ -978,3 +978,31 @@ void CConversationForPed::Update()
     }
 }
 #endif
+
+// Equivalent: the crack rewrote the original's first `push 0` as a 5-byte push and padded with `mov esi, esi`
+void CConversations::Update()
+{
+    // a negative speech ID is mission audio (AwkwardSay): load it, play it, and hold the conversations till it's done
+    switch (m_AwkwardSayStatus)
+    {
+    case 0:
+        break;
+    case 1:
+        if (AudioEngine.GetMissionAudioLoadingStatus(0) == 1)
+        {
+            AudioEngine.PlayLoadedMissionAudio(0);
+            m_AwkwardSayStatus = 2;
+        }
+        return;
+    case 2:
+        if (!AudioEngine.IsMissionAudioSampleFinished(0))
+            return;
+        m_AwkwardSayStatus = 0;
+        break;
+    }
+
+    for (Int32 C = 0; C < 14; C++)
+    {
+        m_aConversations[C].Update();
+    }
+}
