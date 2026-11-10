@@ -2886,8 +2886,8 @@ public aTransfer_nonsdmi
 public aTransfer_sdmi
 public aPrint_redbook
 public aPlay
-public riid
-public rclsid
+public IID_IShellLinkA
+public CLSID_ShellLink
 public aSaUtrax_dat
 public aSaUfiles_dat
 public a_lnk
@@ -9153,7 +9153,7 @@ db 00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h,0F1h,014h,02h,00h
 db 00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h,0F0h,014h,02h,00h
 db 00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h,0EFh,014h,02h,00h
 db 00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h
-riid:
+IID_IShellLinkA:
 db 0EEh,014h,02h,00h,00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h
 db 0EDh,014h,02h,00h,00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h
 db 0ECh,014h,02h,00h,00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h
@@ -9189,7 +9189,7 @@ db 0C0h,054h,0A7h,054h,0F0h,04Bh,0D1h,011h,083h,0EEh,00h,0A0h,0C9h,0Dh,0C8h,049h
 db 090h,02Ah,054h,0C0h,0F0h,04Bh,0D1h,011h,083h,0EEh,00h,0A0h,0C9h,0Dh,0C8h,049h
 db 080h,066h,0E0h,046h,0F0h,04Bh,0D1h,011h,083h,0EEh,00h,0A0h,0C9h,0Dh,0C8h,049h
 db 060h,02Ch,08Dh,020h,0EAh,03Ah,069h,010h,0A2h,0D7h,08h,00h,02Bh,030h,030h,09Dh
-rclsid:
+CLSID_ShellLink:
 db 01h,014h,02h,00h,00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h
 db 00h,014h,02h,00h,00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,00h,046h
 aSaUtrax_dat:
