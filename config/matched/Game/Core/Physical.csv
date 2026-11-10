@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+411a80,src/Game/Core/Physical.cpp,??XCMatrix@@QAEAAV0@ABV0@@Z,matching,112,90,8371b0,32,cc,8371b0
 541e90,src/Game/Core/Physical.cpp,?Rotate@CMatrix@@QAEXABVCVector@@@Z,matching,32,90,,,,
 541f40,src/Game/Core/Physical.cpp,?SetTimeStep@CTimer@@SAXM@Z,matching,48,90,,,,
 542080,src/Game/Core/Physical.cpp,??1CEntryInfoList@@QAE@XZ,matching,16,90,,,,

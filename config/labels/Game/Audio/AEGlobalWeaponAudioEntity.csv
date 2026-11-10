@@ -8,6 +8,7 @@ _ZN26CAEGlobalWeaponAudioEntity18PickAmbientGunFireERiR11eWeaponTypeS0_,__placed
 _ZN26CAEGlobalWeaponAudioEntity21ServiceAmbientGunFireEv,__placed_f4df210,0
 _ZN26CAEGlobalWeaponAudioEntityC2Ev,__placed_f5075b0,0
 _ZN26CAEGlobalWeaponAudioEntityD2Ev,__placed_f506c50,0
+_ZN8CGeneral22GetRandomNumberInRangeEii,__placed_f407180,0
 _eh_handler_4df210,__placed_x4df210,11
 _eh_handler_506c50,__placed_x506c50,8
 _eh_handler_5075b0,__placed_x5075b0,19
@@ -82,6 +83,7 @@ loc_4dfaeb,__placed_f4dfaa0,75
 loc_4dfaf0,__placed_f4dfaa0,80
 loc_506c8b,__placed_f506c50,59
 loc_507652,__placed_f5075b0,162
+random,__placed_f407180,0
 sub_506c40,__placed_f506c40,0
 sub_84c540,__placed_f84c540,0
 sub_84c560,__placed_f84c560,0

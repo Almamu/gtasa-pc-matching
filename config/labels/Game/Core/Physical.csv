@@ -43,6 +43,7 @@ _ZN9CPhysicalD2Ev,__placed_f542450,0
 _ZNK9CPhysical12GetBoundRectEv,__placed_f5449b0,0
 _ZNK9CPhysical16GetLightingTotalEv,__placed_f544850,0
 _ZNK9CPhysical18GetLightingFromColEb,__placed_f5447b0,0
+_eh_handler_411a80,__placed_x411a80,8
 _eh_handler_542260,__placed_x542260,22
 _eh_handler_542450,__placed_x542450,22
 _eh_handler_5442f0,__placed_x5442f0,19
@@ -53,6 +54,7 @@ _eh_handler_54d690,__placed_x54d690,22
 _eh_handler_54db10,__placed_x54db10,8
 _eh_handler_54dec0,__placed_x54dec0,8
 _eh_handler_54dfb0,__placed_x54dfb0,8
+_eh_unwind_411a80_0,__placed_x411a80,0
 _eh_unwind_542260_0,__placed_x542260,0
 _eh_unwind_542260_1,__placed_x542260,8
 _eh_unwind_542450_0,__placed_x542450,0
@@ -941,6 +943,7 @@ loc_54e847,__placed_f54dfb0,2199
 loc_54e875,__placed_f54dfb0,2245
 loc_54e881,__placed_f54dfb0,2257
 loc_54e888,__placed_f54dfb0,2264
+sub_411a80,__placed_f411a80,0
 sub_541e90,__placed_f541e90,0
 sub_541f40,__placed_f541f40,0
 sub_542dd0,__placed_f542dd0,0

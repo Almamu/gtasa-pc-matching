@@ -436,6 +436,7 @@ def_4BFA09,__placed_f4bf9b0,1872
 def_4C1A0C,__placed_f4c19a0,2685
 def_4C29A1,__placed_f4c2840,1623
 def_4C38E7,__placed_f4c3870,1092
+dummy_4B8CA0,__placed_f4b8ca0,0
 dummy_4BA990,__placed_f4ba990,0
 dummy_4BAF80,__placed_f4baf80,0
 dummy_4BAFE0,__placed_f4bafe0,0
@@ -464,6 +465,7 @@ loc_4b8838,__placed_f4b8820,24
 loc_4b88b8,__placed_f4b8870,72
 loc_4b88f8,__placed_f4b88e0,24
 loc_4b8c00,__placed_f4b8bf0,16
+loc_4b8caa,__placed_f4b8ca0,10
 loc_4b8cce,__placed_f4b8cc0,14
 loc_4b8cd5,__placed_f4b8cc0,21
 loc_4b8cde,__placed_f4b8cc0,30

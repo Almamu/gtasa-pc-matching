@@ -69,6 +69,7 @@ def_740C85,__placed_f73fb10,4906
 jpt_73BF46,__placed_f73b550,3200
 jpt_740C85,__placed_f73fb10,6180
 loc_68571a,__placed_f685700,26
+loc_73a29a,__placed_f73a280,26
 loc_73a2ca,__placed_f73a2b0,26
 loc_73a3a4,__placed_f73a380,36
 loc_73a3c5,__placed_f73a380,69
@@ -746,6 +747,7 @@ loc_742a30,__placed_f742300,1840
 loc_742a4c,__placed_f742300,1868
 loc_742a58,__placed_f742300,1880
 sub_685700,__placed_f685700,0
+sub_73a280,__placed_f73a280,0
 sub_73b300,__placed_f73b300,0
 sub_73b360,__placed_f73b360,0
 sub_855b80,__placed_f855b80,0

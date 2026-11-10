@@ -1,4 +1,5 @@
 label,base,offset
+CPlayerControlData__isRMBJustPressed,__placed_f572e70,0
 _ZN12CMenuManager10CheckHoverEiiii,__placed_f57c4f0,0
 _ZN12CMenuManager12LoadSettingsEv,__placed_f57c8f0,0
 _ZN12CMenuManager12SaveSettingsEv,__placed_f57c660,0
@@ -22,6 +23,7 @@ _ZN12CMenuManager9UserInputEv,__placed_f57fd70,0
 _ZN4CPad28GetMouseWheelForwardJustDownEv,__placed_f57c400,0
 _ZN4CPad29GetMouseWheelBackwardJustDownEv,__placed_f57c420,0
 _sub_57C5E0,__placed_f57c5e0,0
+loc_572e85,__placed_f572e70,21
 loc_57c415,__placed_f57c400,21
 loc_57c435,__placed_f57c420,21
 loc_57c455,__placed_f57c440,21
