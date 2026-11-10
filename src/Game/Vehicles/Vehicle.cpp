@@ -250,18 +250,6 @@ float CVehicle::GetDooorAngleOpenRatio(const eDoors doorId) const
     return 0.0f;
 }
 
-// AssocGroupId values AnimManager.h doesn't name, with Android's names: adding them to its enum moves two registers in
-// CStats::FindCriminalRatingString (Stats.cpp's #1259 pad), so they're here for now
-enum
-{
-    ANIM_VEH_LOW = 89,
-    ANIM_VEH_TRK = 90,
-    ANIM_VEH_RUSTLER = 102,
-    ANIM_VEH_MTRUCK = 108,
-    ANIM_VEH_STD_HIGH = 110,
-    ANIM_VEH_BFINJ = 113,
-};
-
 void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId, float fCurrTime)
 {
     eDoors DoorId;

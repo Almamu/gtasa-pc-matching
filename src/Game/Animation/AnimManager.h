@@ -88,11 +88,17 @@ enum AssocGroupId
     ANIM_INT_HOUSE_PED,
     ANIM_INT_OFFICE_PED,
     ANIM_VEH_STD = 88,
+    ANIM_VEH_LOW,
+    ANIM_VEH_TRK,
     ANIM_VEH_VAN = 101,
+    ANIM_VEH_RUSTLER,
     ANIM_VEH_COACH = 103,
     ANIM_VEH_BUS,
     ANIM_VEH_CONVERTIBLE = 107,
+    ANIM_VEH_MTRUCK,
+    ANIM_VEH_STD_HIGH = 110,
     ANIM_VEH_TANK = 112,
+    ANIM_VEH_BFINJ,
 };
 
 // From Android's list, where these come after 351 others
