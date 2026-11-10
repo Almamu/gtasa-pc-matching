@@ -212,10 +212,6 @@ void CVehicleRecording::RestoreInfoForCar(CVehicle *pCar, CVehicleStateEachFrame
     }
 }
 
-#ifdef NONMATCHING
-// 38 bytes differ: the original multiplies each recorded speed by 1/16383.5 and then by Interp, and this by Interp first.
-// Interp * GetSpeedX() and GetSpeedX() as a multiply by (1.0f / 16383.5f) gave the same. One state of its unwind
-// table differs too
 void CVehicleRecording::InterpolateInfoForCar(CVehicle *pCar, CVehicleStateEachFrame *pCarState, float Interp)
 {
     CMatrix TempMatr;
@@ -234,11 +230,12 @@ void CVehicleRecording::InterpolateInfoForCar(CVehicle *pCar, CVehicleStateEachF
 
     pCar->GetMatrix() = TempMatr + TempMatr2;
 
-    pCar->m_vecMoveSpeed.x = (1.0f - Interp) * pCar->m_vecMoveSpeed.x + pCarState->GetSpeedX() * Interp;
-    pCar->m_vecMoveSpeed.y = (1.0f - Interp) * pCar->m_vecMoveSpeed.y + pCarState->GetSpeedY() * Interp;
-    pCar->m_vecMoveSpeed.z = (1.0f - Interp) * pCar->m_vecMoveSpeed.z + pCarState->GetSpeedZ() * Interp;
+    // FAKEMATCH (#1510): Android calls GetSpeedX() and the like, which divide the same way; through the inline cl
+    // multiplies by Interp first, and the original by the reciprocal first, as this does
+    pCar->m_vecMoveSpeed.x = (1.0f - Interp) * pCar->m_vecMoveSpeed.x + (pCarState->SpeedX / 16383.5f) * Interp;
+    pCar->m_vecMoveSpeed.y = (1.0f - Interp) * pCar->m_vecMoveSpeed.y + (pCarState->SpeedY / 16383.5f) * Interp;
+    pCar->m_vecMoveSpeed.z = (1.0f - Interp) * pCar->m_vecMoveSpeed.z + (pCarState->SpeedZ / 16383.5f) * Interp;
 }
-#endif
 
 void CVehicleRecording::SkipForwardInRecording(CVehicle *pCar, float Dist)
 {

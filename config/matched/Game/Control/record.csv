@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 459850,src/Game/Control/record.cpp,?UnpausePlaybackRecordedCar@CVehicleRecording@@SAXPAVCVehicle@@@Z,matching,272,90,,,,
 459960,src/Game/Control/record.cpp,?RestoreInfoForMatrix@CVehicleRecording@@SAXAAVCMatrix@@PAVCVehicleStateEachFrame@@@Z,matching,208,90,,,,
 459a30,src/Game/Control/record.cpp,?RestoreInfoForCar@CVehicleRecording@@SAXPAVCVehicle@@PAVCVehicleStateEachFrame@@_N@Z,matching,256,90,,,,
-459b30,src/Game/Control/record.cpp,?InterpolateInfoForCar@CVehicleRecording@@SAXPAVCVehicle@@PAVCVehicleStateEachFrame@@M@Z,nonmatching,480,90,8379c0,48,cc,8379c0
+459b30,src/Game/Control/record.cpp,?InterpolateInfoForCar@CVehicleRecording@@SAXPAVCVehicle@@PAVCVehicleStateEachFrame@@M@Z,matching,480,90,8379c0,48,cc,8379c0
 459d10,src/Game/Control/record.cpp,?SkipForwardInRecording@CVehicleRecording@@SAXPAVCVehicle@@M@Z,matching,496,90,,,,
 459f00,src/Game/Control/record.cpp,?RenderLineSegment@CVehicleRecording@@SAXAAH@Z,matching,112,90,,,,
 459f70,src/Game/Control/record.cpp,?Render@CVehicleRecording@@SAXXZ,matching,16,90,,,,
