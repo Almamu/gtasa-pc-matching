@@ -101,6 +101,8 @@ name,label
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?UpdateCarCount@CCarCtrl@@SAXPAVCVehicle@@E@Z,_ZN8CCarCtrl14UpdateCarCountEP8CVehicleh
 ?VehicleDamage@CVehicle@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+?WS_ALREADY_SPINNING_LOSS@@3MA,unk_8d34c4
+?WS_TRAC_FRAC_LIMIT@@3MA,unk_8d34c0
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
 ?aDriveAnimIdsBad@@3PAW4AnimationId@@A,unk_8d3534
 ?aDriveAnimIdsBadSlow@@3PAW4AnimationId@@A,unk_8d3544
@@ -115,6 +117,8 @@ name,label
 ?aRopes@CRopes@@2PAVCRope@@A,_ZN6CRopes6aRopesE
 ?bDisableRemoteDetonation@CVehicle@@2_NA,_ZN8CVehicle24bDisableRemoteDetonationE
 ?bHeliControlsCheat@CHeli@@2_NA,unk_c1c970
+?fBurstSpeedMax@@3MA,unk_8d34b8
+?fBurstTyreMod@@3MA,unk_8d34b4
 ?fBurstBikeSpeedMax@@3MA,unk_8d34cc
 ?fBurstBikeTyreMod@@3MA,unk_8d34c8
 ?fTweakBikeWheelTurnForce@@3MA,unk_8d34d0
@@ -163,6 +167,9 @@ __local_src_Game_Vehicles_Vehicle_?$S57@?CC@??AddExhaustParticles@CVehicle@@QAEX
 __local_src_Game_Vehicles_Vehicle_?LIMIT_RC_PLANE_FORM_LIFT@?GD@??FlyingControl@CVehicle@@QAEXW4eFlightModel@@MMMM@Z@4MA,unk_8d3670
 __local_src_Game_Vehicles_Vehicle_?SEAPLANE_SPLASH_SIDE_POS_MULT_X@?BM@??DoBoatSplashes@CVehicle@@QAEXM@Z@4MA,unk_8d3678
 __local_src_Game_Vehicles_Vehicle_?SEAPLANE_SPLASH_SIDE_POS_MULT_Z@?BM@??DoBoatSplashes@CVehicle@@QAEXM@Z@4MA,unk_8d3674
+__local_src_Game_Vehicles_Vehicle_?bAlreadySkidding@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdac
+__local_src_Game_Vehicles_Vehicle_?bBraking@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdae
+__local_src_Game_Vehicles_Vehicle_?bDriving@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdad
 __local_src_Game_Vehicles_Vehicle_?bAlreadySkidding@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,unk_c1cdaf
 __local_src_Game_Vehicles_Vehicle_?bBraking@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,unk_c1cdb2
 __local_src_Game_Vehicles_Vehicle_?bDriving@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,unk_c1cdb1

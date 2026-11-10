@@ -23,6 +23,7 @@ extern strcasecmp:near
 extern sub_4f4620:near
 extern unk_859f7c:byte
 public _writeSaUtraxDat
+public _ZN16CUserTracksStuff15writeSaUtraxDatEPcPSt6vectorIP14tUserTrackInfoSaIS3_EEiPii
 public loc_4f46af
 public loc_4f4720
 public loc_4f47a9
@@ -33,6 +34,7 @@ public loc_4f49e6
 public loc_4f4a09
 .text segment byte public use32 'CODE'
 _writeSaUtraxDat:
+_ZN16CUserTracksStuff15writeSaUtraxDatEPcPSt6vectorIP14tUserTrackInfoSaIS3_EEiPii:
 sub esp, 0154h
 cmp dword ptr [esp + 0168h], 0Fh
 mov dword ptr [esp + 8], ecx
