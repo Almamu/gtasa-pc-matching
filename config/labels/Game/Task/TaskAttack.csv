@@ -514,9 +514,11 @@ _sub_61FF40,__placed_f61ff40,0
 _sub_620C30,__placed_f620c30,0
 _sub_620F50,__placed_f620f50,0
 def_625533,__placed_f625270,986
+dummy_61C150,__placed_f61c150,0
 dummy_620480,__placed_f620480,0
 dummy_622790,__placed_f622790,0
 jpt_625533,__placed_f625270,1840
+loc_61c15e,__placed_f61c150,14
 loc_61c37f,__placed_f61c330,79
 loc_61c3a8,__placed_f61c390,24
 loc_61c418,__placed_f61c3d0,72
