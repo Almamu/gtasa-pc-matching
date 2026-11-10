@@ -722,9 +722,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
 }
 #endif
 
-#ifdef NONMATCHING
-// the original's frame is 0x34 to this 0x28: it computes 0.5f * up between the rand() compare and the branch, and
-// keeps more temporaries on the stack.
+// PC's assigns the bonnet's speed in each branch, with no local
 void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
 {
     if (m_pVehicle->GetVehicleType() != VEHICLE_TYPE_CAR)
@@ -732,15 +730,14 @@ void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
     CPhysical *pBonnet = ((CAutomobile *)m_pVehicle)->RemoveBonnetInPedCollision();
     if (!pBonnet)
         return;
-    CVector vSpeed;
     if (rand() * (1.0f / RAND_MAX) > 0.5f)
-        vSpeed = pPed->m_vecMoveSpeed + 0.1f * m_pVehicle->m_pMat->GetRight() + 0.5f * m_pVehicle->m_pMat->GetUp();
+        pBonnet->m_vecMoveSpeed =
+            pPed->m_vecMoveSpeed + 0.1f * m_pVehicle->m_pMat->GetRight() + 0.5f * m_pVehicle->m_pMat->GetUp();
     else
-        vSpeed = pPed->m_vecMoveSpeed - 0.1f * m_pVehicle->m_pMat->GetRight() + 0.5f * m_pVehicle->m_pMat->GetUp();
-    pBonnet->m_vecMoveSpeed = vSpeed;
+        pBonnet->m_vecMoveSpeed =
+            pPed->m_vecMoveSpeed - 0.1f * m_pVehicle->m_pMat->GetRight() + 0.5f * m_pVehicle->m_pMat->GetUp();
     pBonnet->ApplyTurnForce(10.0f * m_pVehicle->m_pMat->GetUp(), m_pVehicle->m_pMat->GetForward());
 }
-#endif
 
 const float CTaskSimpleHurtPedWithCar::ms_fDamage = 30.0f;
 
@@ -759,8 +756,7 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
-#ifdef NONMATCHING
-// not worked through: differs from +ca, around the damage event and the 0.75f move speed.
+// PC's scales the whole move speed, then zeroes its z
 bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed *pPed)
 {
     const int iPedHitDir = CPedGeometryAnalyser::ComputePedHitSide(*pPed, *m_pVehicle);
@@ -775,7 +771,8 @@ bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed *pPed)
         pPed->GetPedIntelligence()->AddEvent(event, false);
     pPed->SetIsStanding(false);
     pPed->m_nPedFlags.bKnockedUpIntoAir = false;
-    pPed->m_vecMoveSpeed = CVector(m_pVehicle->m_vecMoveSpeed.x * 0.75f, m_pVehicle->m_vecMoveSpeed.y * 0.75f, 0.0f);
+    pPed->m_vecMoveSpeed = m_pVehicle->m_vecMoveSpeed * 0.75f;
+    pPed->m_vecMoveSpeed.z = 0.0f;
     CVector vForce;
     vForce.FromSubtract(pPed->GetPosition(), m_pVehicle->GetPosition());
     vForce.Normalise();
@@ -783,7 +780,6 @@ bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed *pPed)
     m_pVehicle->ApplyMoveForce(vForce);
     return true;
 }
-#endif
 
 const int CTaskComplexWalkRoundCar::ms_iWalkRoundTimeWalking = 20000;
 const int CTaskComplexWalkRoundCar::ms_iWalkRoundTimeRunning = 15000;
@@ -1367,8 +1363,7 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeCrapRoute(const CPed &ped)
     }
 }
 
-#ifdef NONMATCHING
-// not worked through: differs around the stuck check's constants.
+// PC's passes NULL for the ped to CreateSubTask (`push 0`) except after the stuck test
 CTask *CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed *pPed)
 {
     if (m_bGivingUp)
@@ -1379,7 +1374,7 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed *pPed)
         if (!m_TargetEntity)
         {
             m_bGivingUp = true;
-            return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+            return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, NULL);
         }
         else
         {
@@ -1390,7 +1385,7 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed *pPed)
             if (d2 > ms_LargeMovedEpsSqr)
             {
                 m_bGivingUp = true;
-                return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+                return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, NULL);
             }
         }
     }
@@ -1406,12 +1401,12 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed *pPed)
             m_bRouteTaskHasBeenSet = true;
             if (m_pRoute->GetSize())
             {
-                return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
+                return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, NULL);
             }
             else
             {
                 m_bGivingUp = true;
-                return CreateSubTask(CTaskTypes::TASK_SIMPLE_HIT_WALL, pPed);
+                return CreateSubTask(CTaskTypes::TASK_SIMPLE_HIT_WALL, NULL);
             }
         }
     }
@@ -1430,7 +1425,6 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed *pPed)
     }
     return pReturnTask;
 }
-#endif
 
 CTask *CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {

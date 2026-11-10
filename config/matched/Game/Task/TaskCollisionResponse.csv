@@ -40,12 +40,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 653c70,src/Game/Task/TaskCollisionResponse.cpp,?GetTaskType@CTaskSimpleKillPedWithCar@@UBEHXZ,matching,16,90,,,,
 653c80,src/Game/Task/TaskCollisionResponse.cpp,?MakeAbortable@CTaskSimpleKillPedWithCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 653c90,src/Game/Task/TaskCollisionResponse.cpp,??1CTaskSimpleKillPedWithCar@@UAE@XZ,matching,96,90,843530,32,cc,843530
-653cf0,src/Game/Task/TaskCollisionResponse.cpp,?DamageCarBonnet@CTaskSimpleKillPedWithCar@@ABEXPBVCPed@@@Z,nonmatching,432,90,,,,
+653cf0,src/Game/Task/TaskCollisionResponse.cpp,?DamageCarBonnet@CTaskSimpleKillPedWithCar@@ABEXPBVCPed@@@Z,matching,432,90,,,,
 653ea0,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskSimpleHurtPedWithCar@@AAE@PAVCVehicle@@M@Z,matching,112,90,843550,32,cc,843550
 653f10,src/Game/Task/TaskCollisionResponse.cpp,?GetTaskType@CTaskSimpleHurtPedWithCar@@UBEHXZ,matching,16,90,,,,
 653f20,src/Game/Task/TaskCollisionResponse.cpp,?MakeAbortable@CTaskSimpleHurtPedWithCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 653f30,src/Game/Task/TaskCollisionResponse.cpp,??1CTaskSimpleHurtPedWithCar@@UAE@XZ,matching,96,90,843570,32,cc,843570
-653f90,src/Game/Task/TaskCollisionResponse.cpp,?ProcessPed@CTaskSimpleHurtPedWithCar@@UAE_NPAVCPed@@@Z,nonmatching,544,90,843590,32,cc,843590
+653f90,src/Game/Task/TaskCollisionResponse.cpp,?ProcessPed@CTaskSimpleHurtPedWithCar@@UAE_NPAVCPed@@@Z,matching,544,90,843590,32,cc,843590
 6541b0,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskComplexWalkRoundCar@@QAE@HABVCVector@@PBVCVehicle@@_NH@Z,matching,208,90,8435b0,32,cc,8435b0
 654280,src/Game/Task/TaskCollisionResponse.cpp,?GetTaskType@CTaskComplexWalkRoundCar@@UBEHXZ,matching,16,90,,,,
 654290,src/Game/Task/TaskCollisionResponse.cpp,?SetNewVehicle@CTaskComplexWalkRoundCar@@QAEXPAVCVehicle@@H@Z,matching,80,90,,,,
@@ -141,7 +141,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 657b60,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskComplexWalkRoundCar@@UAEPAXI@Z,matching,32,90,,,,
 657b80,src/Game/Task/TaskCollisionResponse.cpp,?ComputeRoute@CTaskComplexWalkRoundCar@@AAEMPBVCPed@@@Z,matching,32,90,,,,
 657ba0,src/Game/Task/TaskCollisionResponse.cpp,?ComputeRoute@CTaskComplexWalkRoundBuildingAttempt@@AAEXABVCPed@@@Z,nonmatching,1152,90,,,,
-658020,src/Game/Task/TaskCollisionResponse.cpp,?ControlSubTask@CTaskComplexWalkRoundBuildingAttempt@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,400,90,,,,
+658020,src/Game/Task/TaskCollisionResponse.cpp,?ControlSubTask@CTaskComplexWalkRoundBuildingAttempt@@UAEPAVCTask@@PAVCPed@@@Z,matching,400,90,,,,
 6581b0,src/Game/Task/TaskCollisionResponse.cpp,?ComputeDetourTarget@CTaskComplexWalkRoundFire@@AAEXABVCPed@@AAVCVector@@@Z,matching,80,90,,,,
 658200,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexWalkRoundCar@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,736,90,843a80,32,cc,843a80
 6584e0,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexWalkRoundFire@@UAEPAVCTask@@PAVCPed@@@Z,matching,224,90,843aa0,32,cc,843aa0

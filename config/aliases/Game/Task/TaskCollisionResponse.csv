@@ -44,6 +44,7 @@ name,label
 ??_ECTaskSimpleHitWall@@UAEPAXI@Z,CTaskSimpleHitWall__scalar_dtor
 ??_ECTaskSimpleHurtPedWithCar@@UAEPAXI@Z,_ZN25CTaskSimpleHurtPedWithCarD0Ev
 ??_ECTaskSimpleKillPedWithCar@@UAEPAXI@Z,_ZN25CTaskSimpleKillPedWithCarD0Ev
+?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?Clone@CTaskComplexEvasiveCower@@UBEPAVCTask@@XZ,CTask_86F3BC__clone
 ?Clone@CTaskComplexEvasiveDiveAndGetUp@@UBEPAVCTask@@XZ,_ZNK31CTaskComplexEvasiveDiveAndGetUp5CloneEv
 ?Clone@CTaskComplexEvasiveStep@@UBEPAVCTask@@XZ,_ZNK23CTaskComplexEvasiveStep5CloneEv
@@ -62,6 +63,7 @@ name,label
 ?Clone@CTaskSimpleKillPedWithCar@@UBEPAVCTask@@XZ,_ZNK25CTaskSimpleKillPedWithCar5CloneEv
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ComputeEvasiveStepMoveDir@CTaskComplexHitPedWithCar@@SA?AVCVector@@ABVCPed@@PAVCVehicle@@@Z,sub_653b40
+?ComputeRoute@CTaskComplexWalkRoundBuildingAttempt@@AAEXABVCPed@@@Z,sub_657ba0
 ?ComputeRouteRoundBigCar@CTaskComplexWalkRoundCar@@AAEMPBVCPed@@@Z,sub_656bb0
 ?ComputeRouteRoundSmallCar@CTaskComplexWalkRoundCar@@AAEMPBVCPed@@@Z,sub_6544f0
 ?ControlSubTask@CTaskComplexEvasiveCower@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86F3BC__m28
@@ -157,11 +159,16 @@ name,label
 __real@00000000,fZero
 __real@322bcc77,unk_86f360
 __real@38000100,unk_858c7c
+__real@3a3b3ee7,unk_864f98
+__real@3dcccccd,unk_858b1c
 __real@3eb33333,unk_858f9c
 __real@3f000000,unk_858b8c
+__real@3f400000,unk_858f34
 __real@3f800000,fOne
 __real@3ff921fb60000000,unk_86f418
+__real@41200000,unk_85862c
 __real@42a00000,unk_858a14
 __real@437a0000,unk_859f80
 __real@48435000,unk_86c688
 __real@bf4ccccd,unk_858c9c
+__real@c2700000,unk_86ebc4
