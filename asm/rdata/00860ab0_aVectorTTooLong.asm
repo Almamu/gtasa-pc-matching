@@ -146,7 +146,7 @@ public unk_862d58
 public unk_862d60
 public unk_862d68
 public unk_862d6c
-public ??_7CAEVorbisDecoder@@6B@
+public _ZTV16CAEVorbisDecoder
 public ??_7CAEWMADecoder@@6B@
 public ProcName
 public LibFileName
@@ -3041,7 +3041,7 @@ unk_862d68:
 db 0ABh,0AAh,02Ah,03Fh
 unk_862d6c:
 db 0Eh,074h,0DAh,03Bh
-??_7CAEVorbisDecoder@@6B@:
+_ZTV16CAEVorbisDecoder:
 dd offset CAEVorbisDecoder__Init
 dd offset _CAudioFileVorbis__read
 dd offset _ZN16CAEVorbisDecoder17GetStreamLengthMsEv

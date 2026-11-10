@@ -7,10 +7,12 @@ extern _Znwj:near
 extern ov_info:near
 extern ov_open_callbacks:near
 public CAEVorbisDecoder__Init
+public _ZN16CAEVorbisDecoder10InitialiseEv
 public loc_502548
 public loc_50254e
 .text segment byte public use32 'CODE'
 CAEVorbisDecoder__Init:
+_ZN16CAEVorbisDecoder10InitialiseEv:
 push ebx
 push esi
 push edi
