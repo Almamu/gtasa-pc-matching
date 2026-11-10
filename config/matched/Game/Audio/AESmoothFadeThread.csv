@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4ee9a0,src/Game/Audio/AESmoothFadeThread.cpp,??0CAESmoothFadeThread@@QAE@XZ,matching,64,90,,,,
+4ee9e0,src/Game/Audio/AESmoothFadeThread.cpp,??1CAESmoothFadeThread@@QAE@XZ,matching,16,90,,,,
 4eea10,src/Game/Audio/AESmoothFadeThread.cpp,?Start@CAESmoothFadeThread@@QAEXXZ,matching,32,90,,,,
 4eea30,src/Game/Audio/AESmoothFadeThread.cpp,?Stop@CAESmoothFadeThread@@QAEXXZ,matching,16,90,,,,
 4eea40,src/Game/Audio/AESmoothFadeThread.cpp,?WaitForExit@CAESmoothFadeThread@@QAEXXZ,matching,16,90,,,,

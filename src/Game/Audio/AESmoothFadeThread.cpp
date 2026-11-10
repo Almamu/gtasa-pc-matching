@@ -5,6 +5,22 @@
 
 extern int g_numSoundChannelsUsed;
 
+CAESmoothFadeThread::CAESmoothFadeThread()
+    : m_Thread(INVALID_HANDLE_VALUE),
+      unk_4(0),
+      m_bInitialised(false),
+      m_bActive(false),
+      m_numRequests(0),
+      m_lastRequest(0)
+{
+    m_currentTime = 0;
+    m_nSmoothFades = 0;
+}
+
+CAESmoothFadeThread::~CAESmoothFadeThread()
+{
+}
+
 void CAESmoothFadeThread::InitialiseRequestSlots()
 {
     for (int i = 0; i < 64; i++)
