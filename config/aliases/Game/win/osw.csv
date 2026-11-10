@@ -15,9 +15,11 @@ name,label
 ??_C@_0BA@CMMMGBDJ@GTA_SAN_ANDREAS?$AA@,aGta_san_andrea
 ??_C@_0BA@IFOLJCBH@?$CFlu?5X?5?$CFlu?5X?5?$CFlu?$AA@,aLuXLuXLu
 ??_C@_0BA@NNOAFGKF@GTA?3San?5Andreas?$AA@,aGtaSanAndreas
+??_C@_0BB@BGGFBGAO@GTA?3?5San?5Andreas?$AA@,_GtaAppName
 ??_C@_0BD@HHAEAOAN@Rockstar?5North?5Ltd?$AA@,aRockstarNorthLt
 ??_C@_0BD@HPJEMCDA@DirectDrawCreateEx?$AA@,aDirectdrawcr_0
 ??_C@_0BM@ENEGEKGO@?2GTA?5San?5Andreas?5User?5Files?$AA@,aGtaSanAndreasU
+??_C@_0CC@HHDMEDOE@Cannot?5find?5800x600x32?5video?5mod@,Text
 ??_C@_0EB@JCFECKEL@Software?2Microsoft?2Windows?2Curre@,SubKey
 ??_C@_0FE@NJCNINFA@Please?5check?5you?5have?5installed?5@,aPleaseCheckYou
 ??_C@_0FF@HDCMIOFI@Please?5check?5you?5have?5installed?5@,aPleaseCheckY_1
@@ -76,6 +78,8 @@ name,label
 ?unk_c920e4@@3PAUIUnknown@@A,unk_c920e4
 ?unk_c920e8@@3HA,unk_c920e8
 ?unk_c920ec@@3HA,unk_c920ec
+?unk_c92104@@3IA,unk_c92104
+?unk_c92108@@3IA,unk_c92108
 ?unk_c92118@@3HA,unk_c92118
 ?unk_c92168@@3PADA,unk_c92168
 ?unk_c92268@@3PADA,unk_c92268
@@ -98,6 +102,7 @@ _IID_IMediaControl,IID_IMediaControl
 _IID_IMediaEventEx,IID_IMediaEventEx
 _IID_IMediaSeeking,IID_IMediaSeeking
 _IID_IVideoWindow,IID_IVideoWindow
+_RwEngineGetSubSystemInfo,_Z24RwEngineGetSubSystemInfoP15RwSubSystemInfoi
 _RwEngineGetVideoModeInfo,_Z24RwEngineGetVideoModeInfoP11RwVideoModei
 __local_src_Game_win_osw_?Resolutions@@YAXPAUHWND__@@@Z,Resolutions
 __local_src_Game_win_osw__GAME_ACCELERATION_CONST,unk_c92128
