@@ -4,6 +4,7 @@ name,label
 ??_C@_02DKCKIIND@?$CFs?$AA@,aS
 ??_C@_02DPKJAMEF@?$CFd?$AA@,aD
 ??_C@_02JDPG@rb?$AA@,mode
+??_C@_04BDPOCIEB@?$HO?$CFc?$HO?$AA@,aC_0
 ??_C@_05HOBDIAO@fonts?$AA@,aFonts
 ??_C@_06KNMCEMFC@?$FLPROP?$FN?$AA@,aProp
 ??_C@_07ODELACOP@ps2btns?$AA@,aPs2btns
@@ -37,10 +38,12 @@ name,label
 ?ProcessCurrentString@CFont@@SAFEMMPAD@Z,_ZN5CFont20ProcessCurrentStringEhffPt
 ?RenderFontBuffer@CFont@@SAXXZ,_ZN5CFont16RenderFontBufferEv
 ?RenderState@CFont@@2UCFontRenderState@@A,unk_c71aa0
+?RenderString@CFont@@SAXMMPAD0M@Z,_ZN5CFont12RenderStringEffPtS0_f
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc
 ?Size@CFont@@1PAVCFontSize@@A,_ZN5CFont4SizeE
 ?Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont6SpriteE
+?gString@@3PADA,gString
 __local_src_Game_Renderer_font__$Ed[?PS2Sprite@CFont@@1PAVCSprite2d@@A],sub_856b60
 __local_src_Game_Renderer_font__MAX_HORIZ_MOUSE_ACCEL,unk_87289c
 __local_src_Game_Renderer_font__MIN_HORIZONTAL_ACCEL,unk_c71a58
@@ -50,7 +53,9 @@ __real@00000000,fZero
 __real@38d1b717,unk_858fc4
 __real@3a102de0,unk_8717b0
 __real@3a83126f,unk_858cdc
+__real@3acccccd,unk_859520
 __real@3b09a027,unk_872920
+__real@3b124925,unk_859524
 __real@3b808081,unk_859a3c
 __real@3c1374bc,unk_859048
 __real@3c23d70a,unk_858c58
@@ -71,6 +76,3 @@ __real@42200000,unk_858a10
 __real@437f0000,sniperZoomValue
 _foreign_table,unk_8d5b98 + 64
 _sscanf,sscanf
-??_C@_04BDPOCIEB@?$HO?$CFc?$HO?$AA@,aC_0
-?RenderString@CFont@@SAXMMPAD0M@Z,_ZN5CFont12RenderStringEffPtS0_f
-?gString@@3PADA,gString

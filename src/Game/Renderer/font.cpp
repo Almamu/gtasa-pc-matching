@@ -1025,6 +1025,134 @@ void CFont::RenderFontBuffer()
     pFontBufferPosn = fontBuffer;
 }
 
+#ifdef NONMATCHING
+// 20 bytes off, all in the edge's fifth call, RenderString(x + edge, y): the original loads RsGlobal.screenWidth before
+// reloading y and the pushes, where this loads it after them. The same instructions otherwise. Its operand orders,
+// parentheses, float casts of the product or the sum and Android's form of the other calls didn't move it.
+void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharacterEnd, float PixelsToAdd)
+{
+    CRGBA ColourInUse = Details.Color;
+
+    if (RenderState.Style != Details.Style)
+    {
+        RenderFontBuffer();
+        RenderState.Style = Details.Style;
+    }
+
+    if (Details.DropAmount != 0.0f)
+    {
+        Details.Shadow = true;
+
+        CRGBA colour = Details.Color;
+        Int16 dropAmount = Details.DropAmount;
+
+        Details.Color = Details.DropColor;
+        Details.DropAmount = 0;
+
+        if (Details.Slope != 0.0f)
+        {
+            Details.SlopeRefX += dropAmount * (RsGlobal.screenWidth / 640.0f);
+            Details.SlopeRefY += dropAmount * (RsGlobal.screenHeight / 448.0f);
+        }
+
+        RenderString(x + dropAmount * (RsGlobal.screenWidth / 640.0f), y + dropAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+
+        Details.Color = colour;
+        Details.DropAmount = dropAmount;
+        Details.Shadow = false;
+    }
+    else if (Details.EdgeAmount != 0.0f)
+    {
+        Details.Shadow = true;
+
+        CRGBA colour = Details.Color;
+        Int16 edgeAmount = Details.EdgeAmount;
+
+        Details.Color = Details.DropColor;
+        Details.EdgeAmount = 0;
+
+        if (Details.Slope != 0.0f)
+        {
+            Details.SlopeRefX += edgeAmount * (RsGlobal.screenWidth / 640.0f);
+            Details.SlopeRefY += edgeAmount * (RsGlobal.screenHeight / 448.0f);
+        }
+
+        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y - edgeAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y - edgeAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y + edgeAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y + edgeAmount * (RsGlobal.screenHeight / 448.0f),
+                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+
+        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y, pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y, pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x, y + edgeAmount * (RsGlobal.screenHeight / 448.0f), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x, y - edgeAmount * (RsGlobal.screenHeight / 448.0f), pCharacterStart, pCharacterEnd, PixelsToAdd);
+
+        Details.Color = colour;
+        Details.EdgeAmount = edgeAmount;
+        Details.Shadow = false;
+    }
+
+    // Android's 26 counts its 16-bit characters: PC's text is 8-bit, and the original keeps 52 bytes free
+    if (pFontBufferPosn >= &fontBuffer[512] - (pCharacterEnd - pCharacterStart + 52))
+        RenderFontBuffer();
+
+    CFontRenderState *pFontRenderState = (CFontRenderState *)pFontBufferPosn;
+    pFontRenderState->x = x;
+    pFontRenderState->y = y;
+    pFontRenderState->ScaleX = Details.ScaleX;
+    pFontRenderState->ScaleY = Details.ScaleY;
+    pFontRenderState->Colour = Details.Color;
+    pFontRenderState->PixelsToAdd = PixelsToAdd;
+    pFontRenderState->Slope = Details.Slope;
+    pFontRenderState->SlopeRefX = Details.SlopeRefX;
+    pFontRenderState->SlopeRefY = Details.SlopeRefY;
+    pFontRenderState->ExtraFont = Details.ExtraFont;
+    pFontRenderState->Proportional = Details.Proportional;
+    pFontRenderState->Style = Details.Style;
+    pFontRenderState->Shadow = Details.Shadow;
+    pFontRenderState->EdgeAmount = Details.EdgeSpace;
+
+    pFontBufferPosn = (char *)((CFontRenderState *)pFontBufferPosn + 1);
+
+    while (pCharacterStart < pCharacterEnd)
+    {
+        if (*pCharacterStart == '~')
+        {
+            CRGBA colour = Details.Color;
+            const char *pTokenEnd = ParseToken(pCharacterStart, colour, RenderState.Shadow, NULL);
+
+            if (!Details.Shadow && !PS2Symbol)
+            {
+                Details.Color.red = colour.red;
+                Details.Color.green = colour.green;
+                Details.Color.blue = colour.blue;
+                ColourInUse = Details.Color;
+            }
+
+            PS2Symbol = 0;
+
+            while (pCharacterStart != pTokenEnd)
+                *pFontBufferPosn++ = *pCharacterStart++;
+        }
+        else
+            *pFontBufferPosn++ = *pCharacterStart++;
+    }
+
+    *pFontBufferPosn++ = 0;
+
+    while ((int32)pFontBufferPosn & 3)
+        pFontBufferPosn++;
+
+    if (!Details.Shadow)
+        Details.Color = ColourInUse;
+}
+#endif
+
 void RenderFontBuffer()
 {
     CFont::RenderFontBuffer();
