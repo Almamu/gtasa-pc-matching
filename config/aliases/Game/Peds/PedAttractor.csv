@@ -25,6 +25,7 @@ name,label
 ??1CPedTriggerScriptAttractor@@UAE@XZ,_ZN26CPedTriggerScriptAttractorD2Ev
 ??1exception@@UAE@XZ,sub_822e2f
 ??1length_error@std@@UAE@XZ,sub_4f4130
+??1logic_error@std@@UAE@XZ,sub_4f3d10
 ??2@YAPAXI@Z,_Znwj
 ??3@YAXPAX@Z,_ZdlPv
 ??3CPedAttractor@@SAXPAX@Z,_CPedAttractorPool__release
@@ -85,6 +86,7 @@ name,label
 ?IsPedRegisteredWithEffect@CPedAttractorManager@@QBE_NPAVCPed@@PBVC2dEffect@@PBVCEntity@@@Z,sub_5ebd70
 ?New@?$CPool@VCPedAttractor@@$$BY0ME@D@@QAEPAVCPedAttractor@@XZ,_CPool_CPedAttractor__allocate
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXII@Z,sub_4f39c0
 ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z,sub_4f3bd0
 ?_Insert_n@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@IAEXV?$_Ptrit@PAVCPed@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@IABQAVCPed@@@Z,sub_5ecf10
 ?_Insert_n@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@IAEXV?$_Ptrit@PAVCPedAttractor@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@IABQAVCPedAttractor@@@Z,sub_5eda50
@@ -97,8 +99,11 @@ name,label
 ?_Uninit_fill_n@std@@YAXPAVCPedTaskPair@@IABV2@AAV?$allocator@VCPedTaskPair@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z,sub_5eb2e0
 ?_Uninit_fill_n@std@@YAXPAVCVector@@IABV2@AAV?$allocator@VCVector@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z,sub_5eb340
 ?_Xlen@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@IBEXXZ,sub_5eccb0
+?_Xlen@_String_base@std@@QBEXXZ,String_base___Xlen
+?_Xran@_String_base@std@@QBEXXZ,sub_8211fd
 ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z,sub_4f3e80
 ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z,sub_4f3f60
+?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z,sub_4f3db0
 ?erase@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAE?AV?$_Ptrit@PAVCPed@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@V32@@Z,sub_5ec220
 ?ms_displacements@CPedShelterAttractor@@0V?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@A,_ZN20CPedShelterAttractor16ms_displacementsE
 ?ms_fAchieveQueueShuffleTime@CPedAtmAttractor@@0MB,unk_86c3f4

@@ -1,6 +1,9 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4f3ba0,src/Game/Peds/PedAttractor.cpp,??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ,matching,48,90,,,,
+4f3bd0,src/Game/Peds/PedAttractor.cpp,?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z,matching,208,90,,,,
 4f3d50,src/Game/Peds/PedAttractor.cpp,?what@logic_error@std@@UBEPBDXZ,matching,16,90,,,,
+4f3d60,src/Game/Peds/PedAttractor.cpp,??_Glogic_error@std@@UAEPAXI@Z,matching,32,90,,,,
+4f3e80,src/Game/Peds/PedAttractor.cpp,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z,matching,176,90,,,,
 4f3f60,src/Game/Peds/PedAttractor.cpp,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z,matching,160,90,,,,
 4f4110,src/Game/Peds/PedAttractor.cpp,??_Glength_error@std@@UAEPAXI@Z,matching,32,90,,,,
 4f4130,src/Game/Peds/PedAttractor.cpp,??1length_error@std@@UAE@XZ,matching,64,90,,,,
