@@ -5,6 +5,7 @@ CPad__LeftShockJustDown,__placed_f509840,0
 CPad__LeftShoulder1JustDown,__placed_f53edc0,0
 CPad__RightShoulder1JustDown,__placed_f53ee20,0
 CPad__RightStickJustMoved,__placed_f53ed90,0
+CPad__TriangleJustDown,__placed_f53ef40,0
 CPad__UserTrackSkipButtonJustPressed,__placed_f4e7f20,0
 CPad__isMenuKeyJustPressed,__placed_f744d50,0
 Pads_Init,__placed_f84e1f0,0
@@ -111,6 +112,7 @@ loc_509854,__placed_f509840,20
 loc_53eda4,__placed_f53ed90,20
 loc_53edd4,__placed_f53edc0,20
 loc_53ee34,__placed_f53ee20,20
+loc_53ef54,__placed_f53ef40,20
 loc_53ef74,__placed_f53ef60,20
 loc_53f086,__placed_f53eff0,150
 loc_53f2c2,__placed_f53f270,82

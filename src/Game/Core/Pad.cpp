@@ -410,8 +410,6 @@ Int16 CPad::GetHandBrake()
     return 0;
 }
 
-#ifdef NONMATCHING
-// Differs in the last case only: the original has and eax, ecx with no copy to ax, and here it's and ecx, eax; mov ax, cx
 Int16 CPad::GetBrake()
 {
     if (DisablePlayerControls)
@@ -426,14 +424,10 @@ Int16 CPad::GetBrake()
     case 2:
         return NewState.ButtonSquare;
     case 3:
-    {
-        Int16 nBrake = NewState.RightStickY * 2;
-        return nBrake < 0 ? 0 : nBrake;
-    }
+        return NewState.RightStickY * 2 < 0 ? 0 : NewState.RightStickY * 2;
     }
     return 0;
 }
-#endif
 
 Bool8 CPad::GetExitVehicle()
 {
@@ -491,30 +485,27 @@ Int8 CPad::GetMeleeAttack(bool bAllAttacks)
     return 0;
 }
 
-#ifdef NONMATCHING
-// The original calls CPad::ButtonTriangleJustDown (53ef40) for the last test, where this inlines it
+// The original calls ButtonTriangleJustDown (53ef40) for the last test, and inlines the others
 Int8 CPad::MeleeAttackJustDown(bool bAllAttacks)
 {
     if (DisablePlayerControls)
         return 0;
 
-    if (NewState.ButtonCircle && !OldState.ButtonCircle)
+    if (CircleJustDown())
         return 1;
 
     if (bAllAttacks)
     {
-        if (NewState.ButtonCross && !OldState.ButtonCross)
+        if (ButtonCrossJustDown())
             return 2;
         if (NewState.ButtonSquare)
             return 3;
-        return ButtonTriangleJustDown() ? 4 : 0;
+        if (ButtonTriangleJustDown())
+            return 4;
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// As GetBrake: only the registers of the mask in the last case differ
 Int16 CPad::GetAccelerate()
 {
     if (DisablePlayerControls)
@@ -529,15 +520,10 @@ Int16 CPad::GetAccelerate()
     case 2:
         return NewState.ButtonCross;
     case 3:
-    {
-        int32 nAccelerate = -NewState.RightStickY * 2;
-        nAccelerate = nAccelerate < 0 ? 0 : nAccelerate;
-        return nAccelerate;
-    }
+        return -NewState.RightStickY * 2 < 0 ? 0 : -NewState.RightStickY * 2;
     }
     return 0;
 }
-#endif
 
 bool CPad::GetAccelerateJustDown()
 {
