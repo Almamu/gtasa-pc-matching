@@ -36,7 +36,7 @@ class CAEStreamingChannel : public CAEAudioChannel
     long m_lLastTimer;  // 0x60080
     long m_lStoppingFrameCount;  // 0x60084
     uint64 m_timeLastUpdate;  // 0x60088
-    bool m_isSmallStream;  // 0x60090
+    IDirectSoundBuffer *unk_60090;  // 0x60090: InitialiseSilence's looping silent buffer, not in Android
     float m_fEQScaleFactor;  // 0x60094
 
 public:
@@ -56,4 +56,14 @@ public:
     int GetPlayingTrackID();
     void SetBassEQ(Int8 bassSetting, float fScalingFactor);
     void Pause();
+    bool Initialise();
+    int PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFlags, bool bNeedStop);
+    int SetNextStream(CAEStreamingDecoder *stream);
+    void SetReady();
+
+private:
+    unsigned long FillBuffer(void *pBuf, unsigned long dwSize);
+    bool InitialiseEQ();
+    void RemoveEQ();
+    void InitialiseSilence();
 };
