@@ -33,6 +33,8 @@ _sub_5374B0,__placed_f5374b0,0
 _sub_537550,__placed_f537550,0
 _sub_537560,__placed_f537560,0
 _sub_537570,__placed_f537570,0
+_sub_537A80,__placed_f537a80,0
+_sub_537AB0,__placed_f537ab0,0
 def_5385C5,__placed_f538440,480
 dummy_536E90,__placed_f536e90,0
 dummy_537290,__placed_f537290,0
@@ -106,6 +108,8 @@ loc_537979,__placed_f537580,1017
 loc_53797d,__placed_f537580,1021
 loc_537a0f,__placed_f537990,127
 loc_537a68,__placed_f537a50,24
+loc_537a9a,__placed_f537a80,26
+loc_537aca,__placed_f537ab0,26
 loc_537be5,__placed_f537ae0,261
 loc_537beb,__placed_f537ae0,267
 loc_537bff,__placed_f537ae0,287

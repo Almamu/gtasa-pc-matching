@@ -1,4 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+71d910,src/Game/Renderer/occlusion.cpp,?SetHeight@COccluder@@QAEXM@Z,matching,32,90,,,,
+71d990,src/Game/Renderer/occlusion.cpp,?SetRotX@COccluder@@QAEXM@Z,matching,32,90,,,,
+71d9b0,src/Game/Renderer/occlusion.cpp,?SetRotY@COccluder@@QAEXM@Z,matching,32,90,,,,
+71d9d0,src/Game/Renderer/occlusion.cpp,?SetRotZ@COccluder@@QAEXM@Z,matching,32,90,,,,
 71da00,src/Game/Renderer/occlusion.cpp,?CalcScreenCoors@@YA_NABVCVector@@PAV1@PAM2@Z,matching,176,90,,,,
 71dab0,src/Game/Renderer/occlusion.cpp,?CalcScreenCoors@@YA_NABVCVector@@PAV1@@Z,matching,128,90,,,,
 71db30,src/Game/Renderer/occlusion.cpp,?DoesInfiniteLineCrossFiniteLine@@YA_NMMMMMMMM@Z,matching,80,90,,,,

@@ -25,6 +25,8 @@ _ZN5CFire10InitialiseEv,__placed_f538b30,0
 _ZN5CFire11ProcessFireEv,__placed_f53a570,0
 _ZN5CFire22CreateFxSysForStrengthEP5RwV3dP11RwMatrixTag,__placed_f539360,0
 _ZN5CFireD2Ev,__placed_f538ba0,0
+_sub_538AF0,__placed_f538af0,0
+_sub_538B10,__placed_f538b10,0
 _sub_5397B0,__placed_f5397b0,0
 _sub_539CC0,__placed_f539cc0,0
 loc_538c00,__placed_f538bc0,64
