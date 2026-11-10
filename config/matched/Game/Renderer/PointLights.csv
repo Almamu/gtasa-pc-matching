@@ -5,4 +5,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6fffe0,src/Game/Renderer/PointLights.cpp,?RemoveLightsAffectingObject@CPointLights@@SAXXZ,matching,16,90,,,,
 6ffff0,src/Game/Renderer/PointLights.cpp,?ProcessVerticalLineUsingCache@CPointLights@@SA_NVCVector@@PAM@Z,matching,240,90,,,,
 7000e0,src/Game/Renderer/PointLights.cpp,?AddLight@CPointLights@@SAXEVCVector@@0MMMME_NPAVCEntity@@@Z,matching,496,90,,,,
+7002d0,src/Game/Renderer/PointLights.cpp,?RenderFogEffect@CPointLights@@SAXXZ,nonmatching,2320,90,,,,
 854730,src/Game/Renderer/PointLights.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
