@@ -29,6 +29,7 @@ name,label
 ?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
 ?ChooseCivilianOccupation@CPopulation@@SAH_N0HHH000PAD@Z,_ZN11CPopulation24ChooseCivilianOccupationEbbiiibbbPc
 ?CloneEditable@CEventAcquaintancePedHate@@UBEPAVCEvent@@XZ,ZNK25CEventAcquaintancePedHate13CloneEditableEv
+?ComputeRandomisedGangSize@CPedGroupPlacer@@SAHXZ,dummy_610DB0
 ?ConvertToDummyObject@CPopulation@@SAXPAVCObject@@@Z,_ZN11CPopulation20ConvertToDummyObjectEP7CObject
 ?CurrentWorldZone@CPopulation@@2HA,CPopulation__CurrentWorldZone
 ?FindObjectsKindaColliding@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld25FindObjectsKindaCollidingERK7CVectorfbPssPP7CEntitybbbbb
@@ -181,6 +182,10 @@ __real@42c80000,unk_858628
 __real@42f00000,unk_858bb0
 __real@443b8000,unk_859a98
 __real@44610000,unk_858978
+__real@45160000,unk_86d280
+__real@451ec000,unk_86d27c
 __real@4b189680,unk_86d270
 __real@7f7fffff,unk_863a3c
+__real@c4cb2000,unk_86d274
+__real@c4d84000,unk_86d278
 __stricmp,strcasecmp
