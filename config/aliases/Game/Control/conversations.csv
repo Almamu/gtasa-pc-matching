@@ -20,6 +20,7 @@ name,label
 ?PreloadMissionAudio@CAudioEngine@@QAEXEH@Z,_ZN12CAudioEngine19PreloadMissionAudioEhi
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?ReleasePlayerConversation@CAEPedSpeechAudioEntity@@SAXXZ,sub_4e3960
+?Update@CConversationForPed@@QAEXXZ,_ZN19CConversationForPed6UpdateEv
 ?Wind@CWeather@@2MA,_ZN8CWeather4WindE
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_AwkwardSayStatus@CConversations@@2HA,_ZN14CConversations18m_AwkwardSayStatusE

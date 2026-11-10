@@ -4,6 +4,7 @@ _ZN14CConversations20IsConversationAtNodeEPcP4CPed,__placed_f43b000,0
 _ZN14CConversations21SetUpConversationNodeEPcS0_S0_iii,__placed_f43a870,0
 _ZN14CConversations24RemoveConversationForPedEP4CPed,__placed_f43a960,0
 _ZN14CConversations5ClearEv,__placed_f43a7b0,0
+_ZN14CConversations6UpdateEv,__placed_f43c590,0
 _ZN19CConversationForPed33IsPlayerInPositionForConversationEb,__placed_f43ac40,0
 _ZN19CConversationForPed6UpdateEv,__placed_f43c190,0
 _ZN25CPedToPlayerConversations5ClearEv,__placed_f43aae0,0
@@ -229,6 +230,10 @@ loc_43c54d,__placed_f43c190,957
 loc_43c55d,__placed_f43c190,973
 loc_43c587,__placed_f43c190,1015
 loc_43c58e,__placed_f43c190,1022
+loc_43c5ba,__placed_f43c590,42
+loc_43c5c0,__placed_f43c590,48
+loc_43c5d4,__placed_f43c590,68
+loc_43c5fa,__placed_f43c590,106
 sub_43a710,__placed_f43a710,0
 sub_43aa40,__placed_f43aa40,0
 sub_43aac0,__placed_f43aac0,0
