@@ -14,10 +14,13 @@ _ZN20CScriptedEffectPairsC2Ev,__placed_f6fa790,0
 _ZN20CScriptedEffectPairsD2Ev,__placed_f6f9e60,0
 _ZN9C2dEffect12PluginAttachEv,__placed_f6fa970,0
 _ZN9C2dEffect8ShutdownEv,__placed_f4c57d0,0
+_sub_4C54E0,__placed_f4c54e0,0
 _sub_6F9E10,__placed_f6f9e10,0
 _sub_6F9E80,__placed_f6f9e80,0
 _sub_6F9F30,__placed_f6f9f30,0
 dummy_6FA640,__placed_f6fa640,0
+loc_4c5502,__placed_f4c54e0,34
+loc_4c550c,__placed_f4c54e0,44
 loc_4c57f0,__placed_f4c57d0,32
 loc_4c5806,__placed_f4c57d0,54
 loc_4c581d,__placed_f4c57d0,77
