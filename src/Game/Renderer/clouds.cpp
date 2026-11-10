@@ -31,6 +31,16 @@ static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f
 static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
 
+#ifdef NONMATCHING
+// only RenderBottomFromHeight's draft uses it so far. 8d5658, in .data here
+static float RandomArray[80] = {
+    0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
+    0.43f, 0.27f, 0.95f, 0.02f, 0.64f, 0.23f, 0.49f, 0.55f, 0.3f,  0.88f, 0.37f, 0.94f, 0.58f, 0.67f, 0.21f, 0.47f,
+    0.38f, 0.03f, 0.26f, 0.96f, 0.74f, 0.66f, 0.99f, 0.11f, 0.85f, 0.29f, 0.58f, 0.3f,  0.3f,  0.36f, 0.39f, 0.08f,
+    0.58f, 0.33f, 0.16f, 0.76f, 0.34f, 0.96f, 0.69f, 0.71f, 0.75f, 0.39f, 0.48f, 0.9f,  0.8f,  0.76f, 0.69f, 0.28f,
+    0.23f, 0.29f, 0.75f, 0.72f, 0.14f, 0.73f, 0.59f, 0.35f, 0.9f,  0.18f, 0.77f, 0.04f, 0.48f, 0.37f, 0.81f, 0.67f};
+#endif
+
 static float fgMovingFogAlphaFader = 1.0f;
 
 void CClouds::Init()
@@ -402,6 +412,216 @@ void CClouds::RenderSkyPolys()
                     InterpolatedGreyColour.green, InterpolatedGreyColour.blue);
 
     CBrightLights::RenderOutGeometryBuffer();
+}
+#endif
+
+#ifdef NONMATCHING
+// Android's, but this build's clouds are the time cycle's colour unscaled, the alpha unscaled, 28 of them and not 16,
+// the random array is read modulo its size, the first loop's Coors is assigned from a temporary (the original builds it
+// at esp+3c and copies it to esp+48), the height alpha is an if/else, and the highlights are MIN(255.0f, c). The lift
+// needs the literal 190.0f: with LayerTopHeight cl subtracts the 10.0f first, either way round.
+// 366 bytes off, all in the first loop and the frame (0x48 against 0x44): Android's Offset1 and Offset2 are CVectors,
+// which cl keeps in memory (an RwV3d too, 0x54 frame), so they're floats here, Offset1.x and Offset2.y with the zero
+// members dropped. The original keeps both on the x87 stack and reuses Coors.x - Offset1 for vertex 2 but recomputes
+// the other three sums; this keeps Coors.y + Offset2 instead and spills Offset1 to esp+2c, where the original keeps
+// i + 2, and the slots after it move up by 4. Declaring the offsets first and turning a sum round changed nothing
+void CClouds::RenderBottomFromHeight()
+{
+    float Offset1, Offset2;  // Android's Offset1.x and Offset2.y: their other members are 0
+    Int32 i, Alpha2;
+    float OurWindShift, HeightDiff, Distance, VecToY, VecToX, CloudSize;
+    CVector Coors;
+
+    Int32 CloudsR = CTimeCycle::GetFluffyCloudsBottomRed();
+    Int32 CloudsG = CTimeCycle::GetFluffyCloudsBottomGreen();
+    Int32 CloudsB = CTimeCycle::GetFluffyCloudsBottomBlue();
+
+    Int32 CloudsR_Highlight = MIN(255.0f, CloudsR * 2.0f + 20.0f);
+    Int32 CloudsG_Highlight = MIN(255.0f, CloudsG * 1.5f);
+    Int32 CloudsB_Highlight = MIN(255.0f, CloudsB * 1.5f);
+
+    if (TheCamera.GetPosition().z < -90.0f)
+        return;
+
+    float LayerLowerHeight = 160.0f;
+    float LayerTopHeight = 190.0f;
+
+    float HeightLift = (TheCamera.GetPosition().z - 190.0f - 10.0f) * 0.3f;
+    if (HeightLift > 0.0f)
+    {
+        LayerLowerHeight += HeightLift;
+        LayerTopHeight += HeightLift;
+    }
+
+    static float WindShift;
+    WindShift += CWeather::Wind * CTimer::GetTimeStep() * 0.25f;
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[1]));
+
+    Int32 Alpha;
+
+    Alpha2 = CTimeCycle::GetCloudAlpha();
+
+    if (Alpha2 != 0)
+    {
+        TempBufferIndicesStored = 0;
+        TempBufferVerticesStored = 0;
+
+        for (i = 0; i < 28; i++)
+        {
+            OurWindShift = WindShift * (RandomArray[(i + 6) % 80] * 0.5f + 1.0f);
+
+            VecToX = RandomArray[i % 80] * 512.0f + OurWindShift - TheCamera.GetPosition().x;
+            VecToY = RandomArray[(i + 1) % 80] * 512.0f + OurWindShift - TheCamera.GetPosition().y;
+
+            VecToX -= ((Int32)VecToX & ~511) + 256;
+            VecToY -= ((Int32)VecToY & ~511) + 256;
+
+            Coors = CVector(TheCamera.GetPosition().x + VecToX, TheCamera.GetPosition().y + VecToY,
+                            LayerLowerHeight + (LayerTopHeight - LayerLowerHeight) * RandomArray[(i + 2) % 80]);
+
+            HeightDiff = Coors.z - TheCamera.GetPosition().z;
+            if (HeightDiff > 0.0f)
+                Alpha = (1.0f - HeightDiff / 250.0f) * Alpha2;
+            else
+                Alpha = Alpha2;
+
+            if (Alpha > 0)
+            {
+                Distance = MAX(ABS(TheCamera.GetPosition().x - Coors.x), ABS(TheCamera.GetPosition().y - Coors.y));
+                Distance = Distance / 256.0f;
+
+                if (Distance > 0.75f)
+                {
+                    Alpha = (1.0f - (Distance - 0.75f) * 4.0f) * Alpha;
+                }
+                if (Alpha > 0)
+                {
+                    Offset1 = RandomArray[(i + 3) % 80] * 100.0f + 60.0f;
+                    Offset2 = RandomArray[(i + 4) % 80] * 100.0f + 60.0f;
+
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 2;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 0;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 3] = TempBufferVerticesStored + 2;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 3;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored + 1;
+
+                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], CloudsR_Highlight,
+                                        CloudsG_Highlight, CloudsB_Highlight, Alpha);
+                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0],
+                                       Coors.x - Offset1, Coors.y + Offset2, Coors.z);
+
+                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], CloudsR, CloudsG, CloudsB,
+                                        Alpha);
+                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1],
+                                       Coors.x + Offset1, Offset2 + Coors.y, Coors.z);
+
+                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], CloudsR, CloudsG, CloudsB,
+                                        Alpha);
+                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2],
+                                       Coors.x - Offset1, Coors.y - Offset2, Coors.z);
+
+                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], CloudsR, CloudsG, CloudsB,
+                                        Alpha);
+                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3],
+                                       Coors.x + Offset1, Coors.y - Offset2, Coors.z);
+
+                    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
+                    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
+                    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 0.0f);
+                    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 1.0f);
+                    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], 1.0f);
+                    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], 0.0f);
+                    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], 1.0f);
+                    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], 1.0f);
+
+                    TempBufferIndicesStored += 6;
+                    TempBufferVerticesStored += 4;
+                }
+            }
+        }
+
+        if (TempBufferIndicesStored != 0)
+        {
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL,
+                                rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            {
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                RwIm3DEnd();
+            }
+        }
+
+        TempBufferIndicesStored = 0;
+        TempBufferVerticesStored = 0;
+    }
+
+    CSprite::InitSpriteBuffer();
+
+    if (Alpha2 > 0)
+    {
+        static float FluffyCloudsY[30] = {54.0f,  105.0f, 203.0f, 65.0f,  213.0f, 154.0f, 169.0f, 54.0f,
+                                          76.0f,  10.0f,  119.0f, 204.0f, 176.0f, 154.0f, 132.0f, 190.0f,
+                                          200.0f, 37.0f,  193.0f, 154.0f, 71.0f,  111.0f, 234.0f, 12.0f,
+                                          195.0f, 165.0f, 104.0f, 94.0f,  23.0f,  222.0f};
+        static float FluffyCloudsX[30] = {100.0f, 50.0f,  156.0f, 123.0f, 232.0f, 12.0f,  76.0f,  203.0f,
+                                          164.0f, 120.0f, 64.0f,  164.0f, 94.0f,  195.0f, 125.0f, 71.0f,
+                                          243.0f, 123.0f, 176.0f, 65.0f,  132.0f, 54.0f,  94.0f,  12.0f,
+                                          234.0f, 167.0f, 165.0f, 200.0f, 100.0f, 40.0f};
+
+        for (Int32 C = 0; C < 30; C++)
+        {
+            VecToX = FluffyCloudsX[C] + WindShift * 0.5f - TheCamera.GetPosition().x;
+            VecToY = FluffyCloudsY[C] + WindShift * 0.5f - TheCamera.GetPosition().y;
+
+            VecToX -= ((Int32)VecToX & ~255) + 128;
+            VecToY -= ((Int32)VecToY & ~255) + 128;
+
+            Coors.x = TheCamera.GetPosition().x + VecToX;
+            Coors.y = TheCamera.GetPosition().y + VecToY;
+            Coors.z = LayerLowerHeight + (LayerTopHeight - LayerLowerHeight) * RandomArray[C % 80];
+
+            Alpha = (1.0f - ABS(TheCamera.GetPosition().z - Coors.z) / 250.0f) * Alpha2;
+            if (Alpha > 0)
+            {
+                CloudSize = (RandomArray[(C + 1) % 80] + 1.0f) * 12.0f;
+
+                Distance = MAX(ABS(TheCamera.GetPosition().x - Coors.x), ABS(TheCamera.GetPosition().y - Coors.y));
+                Distance = Distance / 128.0f;
+                Distance = MIN(Distance, 1.0f);
+                if (Distance > 0.75f)
+                    Alpha = (1.0f - (Distance - 0.75f) * 4.0f) * Alpha;
+
+                if (Distance > 0.05f)
+                {
+                    if (Distance < 0.1f)
+                        Alpha = (Distance - 0.05f) * 20.0f * Alpha;
+
+                    CVector ScreenCoors;
+                    float ScaleX, ScaleY;
+                    if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+                    {
+                        const float RecipZ = 1.0f / ScreenCoors.z;
+                        CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z,
+                                                            ScaleX * CloudSize, ScaleY * CloudSize, CloudsR, CloudsG,
+                                                            CloudsB, 256, RecipZ, Alpha);
+                    }
+                }
+            }
+        }
+    }
+    CSprite::FlushSpriteBuffer();
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
 }
 #endif
 
