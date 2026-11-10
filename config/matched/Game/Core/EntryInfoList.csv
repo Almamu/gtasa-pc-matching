@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+536c50,src/Game/Core/EntryInfoList.cpp,?Remove@CEntryInfoNode@@QAEXAAVCEntryInfoList@@@Z,matching,48,90,,,,
 536dc0,src/Game/Core/EntryInfoList.cpp,??2CEntryInfoNode@@SAPAXI@Z,matching,16,90,,,,
 536dd0,src/Game/Core/EntryInfoList.cpp,??3CEntryInfoNode@@SAXPAX@Z,matching,64,90,,,,
 536e10,src/Game/Core/EntryInfoList.cpp,?Flush@CEntryInfoList@@QAEXXZ,matching,128,90,,,,

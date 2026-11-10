@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 536e90,src/Game/Core/FileLoader.cpp,?CompressTranslationVector@@YAXAAUCompressedVector@@ABVCVector@@@Z,matching,80,90,,,,
+536f50,src/Game/Core/FileLoader.cpp,?Set@CColTriangle@@QAEXHHHEE@Z,matching,48,90,,,,
 536f80,src/Game/Core/FileLoader.cpp,?LoadLine@CFileLoader@@SAPADH@Z,matching,96,90,,,,
 536fe0,src/Game/Core/FileLoader.cpp,?LoadLine@CFileLoader@@SAPADPAPAEAAH@Z,matching,128,90,,,,
 537060,src/Game/Core/FileLoader.cpp,?LoadAtomicFile2Return@CFileLoader@@SAPAURpClump@@PBD@Z,matching,64,90,,,,

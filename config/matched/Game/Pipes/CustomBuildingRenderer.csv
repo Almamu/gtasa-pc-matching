@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+55f470,src/Game/Pipes/CustomBuildingRenderer.cpp,?GetMinutesSinceMidnight@CClock@@SAMXZ,matching,64,90,,,,
 5d7ec0,src/Game/Pipes/CustomBuildingRenderer.cpp,?Initialise@CCustomBuildingRenderer@@SAHXZ,matching,32,90,,,,
 5d7ee0,src/Game/Pipes/CustomBuildingRenderer.cpp,?Shutdown@CCustomBuildingRenderer@@SAXXZ,matching,16,90,,,,
 5d7ef0,src/Game/Pipes/CustomBuildingRenderer.cpp,?PluginAttach@CCustomBuildingRenderer@@SAHXZ,matching,16,90,,,,

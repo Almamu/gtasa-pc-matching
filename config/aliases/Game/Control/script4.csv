@@ -50,6 +50,7 @@ name,label
 ?PlaceMarkerSet@C3dMarkers@@SAPAVC3dMarker@@IGAAVCVector@@MEEEEGMF@Z,_ZN10C3dMarkers14PlaceMarkerSetEjtR7CVectorfhhhhtfs
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RemoveCarFromCheck@CStuckCarCheck@@QAEXH@Z,_ZN14CStuckCarCheck18RemoveCarFromCheckEi
 ?RemoveEntityFromList@CMissionCleanup@@QAEXHE@Z,_ZN15CMissionCleanup20RemoveEntityFromListEih
 ?RemoveMember@CPedGroupMembership@@QAEXPAVCPed@@@Z,sub_5fb210

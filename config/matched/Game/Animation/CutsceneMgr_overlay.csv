@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 404420,src/Game/Animation/CutsceneMgr_overlay.cpp,?GetModelIndex@CEntity@@QBEIXZ,matching,16,90,,,,
+411d20,src/Game/Animation/CutsceneMgr_overlay.cpp,?SetIsVisible@CEntity@@QAEX_N@Z,matching,32,90,,,,
 420b80,src/Game/Animation/CutsceneMgr_overlay.cpp,?SetPosition@CPlaceable@@QAEXMMM@Z,matching,64,90,,,,
 5af900,src/Game/Animation/CutsceneMgr_overlay.cpp,?SetBoundRadius@CBoundingBox@@QAEXM@Z,matching,16,90,,,,
 5af910,src/Game/Animation/CutsceneMgr_overlay.cpp,?SetBoundBoxMin@CBoundingBox@@QAEXABVCVector@@@Z,matching,32,90,,,,
