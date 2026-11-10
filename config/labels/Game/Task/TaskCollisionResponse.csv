@@ -1,7 +1,6 @@
 label,base,offset
 ??0CTaskComplexEvasiveDiveAndGetUp@@QAE@PAVCEntity@@HPAURwV3D@@_N@Z,__placed_f6536b0,0
 ??1CTaskComplexEvasiveDiveAndGetUp@@UAE@XC,__placed_f653740,0
-??_GCTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAXI@Z,__placed_f492ef0,0
 ??_GCTaskComplexEvasiveDiveAndGetUp@@UAEPAXI@Z,__placed_f655fe0,0
 CTaskComplexEvasiveStep__ctor,__placed_f6532d0,0
 CTaskComplexEvasiveStep__dtor,__placed_f653350,0
@@ -283,7 +282,6 @@ jpt_65616E,__placed_f6560e0,516
 jpt_656933,__placed_f6564a0,1572
 loc_652f63,__placed_f652f10,83
 loc_653013,__placed_f652fc0,83
-loc_492f08,__placed_f492ef0,24
 loc_6530ce,__placed_f653090,62
 loc_65310f,__placed_f6530f0,31
 loc_653115,__placed_f6530f0,37

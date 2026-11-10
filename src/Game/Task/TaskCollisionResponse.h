@@ -336,10 +336,19 @@ private:
 class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp
 {
 public:
-    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime);
-    virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime)
+        : CTaskComplexEvasiveDiveAndGetUp(NULL, iUnconsciousTime, CVector(0.0f, 0.0f, 0.0f), true)
+    {
+    }
+    virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexDiveFromAttachedEntityAndGetUp(m_iUnconsciousTime);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_COMPLEX_DIVE_FROM_ATTACHED_ENTITY_AND_GET_UP;
+    }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);

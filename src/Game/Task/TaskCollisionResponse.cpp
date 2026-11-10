@@ -1976,25 +1976,6 @@ int CTaskComplexWalkRoundFire::GetTaskType() const
     return CTaskTypes::TASK_COMPLEX_WALK_ROUND_FIRE;
 }
 
-CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() const
-{
-    return new CTaskComplexDiveFromAttachedEntityAndGetUp(m_iUnconsciousTime);
-}
-
-int CTaskComplexDiveFromAttachedEntityAndGetUp::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_DIVE_FROM_ATTACHED_ENTITY_AND_GET_UP;
-}
-
-CTaskComplexDiveFromAttachedEntityAndGetUp::CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime)
-    : CTaskComplexEvasiveDiveAndGetUp(NULL, iUnconsciousTime, CVector(0.0f, 0.0f, 0.0f), true)
-{
-}
-
-CTaskComplexDiveFromAttachedEntityAndGetUp::~CTaskComplexDiveFromAttachedEntityAndGetUp()
-{
-}
-
 CTask *CTaskSimpleEvasiveStep::Clone() const
 {
     return new CTaskSimpleEvasiveStep(m_pTargetEntity);

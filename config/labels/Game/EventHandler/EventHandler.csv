@@ -1,15 +1,20 @@
 label,base,offset
+??0CTaskComplexDiveFromAttachedEntityAndGetUp@@QAE@H@Z,__placed_f492e20,0
 ??0CTaskComplexUseClosestFreeScriptedAttractorRun@@QAE@XZ,__placed_f4b8790,0
 ??0CTaskComplexUseClosestFreeScriptedAttractorSprint@@QAE@XZ,__placed_f4b8850,0
 ??0CTaskSimpleOnEscalator@@QAE@XZ,__placed_f4b8670,0
+??1CTaskComplexDiveFromAttachedEntityAndGetUp@@UAE@XZ,__placed_f492f10,0
 ??1CTaskComplexUseClosestFreeScriptedAttractorRun@@UAE@XZ,__placed_f4b8840,0
 ??1CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAE@XZ,__placed_f4b8900,0
 ??1CTaskSimpleOnEscalator@@UAE@XZ,__placed_f4b8750,0
+??_GCTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAXI@Z,__placed_f492ef0,0
 ??_GCTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAXI@Z,__placed_f4b8820,0
 ??_GCTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z,__placed_f4b88e0,0
 ??_GCTaskSimpleCower@@UAEPAXI@Z,__placed_f48e8e0,0
 ??_GCTaskSimpleOnEscalator@@UAEPAXI@Z,__placed_f4b8730,0
 ??_GCTaskSimpleSay@@UAEPAXI@Z,__placed_f48e4c0,0
+?clone@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@@Z,__placed_f492e70,0
+CTask_85A358__getId,__placed_f492ee0,0
 _ZN13CEventHandler12HandleEventsEv,__placed_f4c3f10,0
 _ZN13CEventHandler12RegisterKillEPK4CPedPK7CEntity11eWeaponTypeb,__placed_f4b9340,0
 _ZN13CEventHandler16IsTemporaryEventERK6CEvent,__placed_f4bc370,0
@@ -32,6 +37,7 @@ _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun11GetTaskTypeEv,__placed_f4b
 _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun5CloneEv,__placed_f4b87b0,0
 _ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint11GetTaskTypeEv,__placed_f4b88d0,0
 _ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint5CloneEv,__placed_f4b8870,0
+_eh_handler_492e70,__placed_x492e70,11
 _eh_handler_4b86c0,__placed_x4b86c0,11
 _eh_handler_4b87b0,__placed_x4b87b0,11
 _eh_handler_4b8870,__placed_x4b8870,11
@@ -94,6 +100,7 @@ _eh_handler_4c3430,__placed_x4c3430,55
 _eh_handler_4c35f0,__placed_x4c35f0,33
 _eh_handler_4c3870,__placed_x4c3870,22
 _eh_handler_4c4220,__placed_x4c4220,8
+_eh_unwind_492e70_0,__placed_x492e70,0
 _eh_unwind_4b86c0_0,__placed_x4b86c0,0
 _eh_unwind_4b87b0_0,__placed_x4b87b0,0
 _eh_unwind_4b8870_0,__placed_x4b8870,0
@@ -455,6 +462,8 @@ jpt_4C29A1,__placed_f4c2840,1644
 jpt_4C38E7,__placed_f4c3870,1116
 loc_48e4d8,__placed_f48e4c0,24
 loc_48e8f8,__placed_f48e8e0,24
+loc_492ecd,__placed_f492e70,93
+loc_492f08,__placed_f492ef0,24
 loc_4abcb4,__placed_f4abca0,20
 loc_4abeba,__placed_f4abea0,26
 loc_4b86af,__placed_f4b8690,31
