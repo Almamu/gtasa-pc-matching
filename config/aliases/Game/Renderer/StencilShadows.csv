@@ -20,11 +20,11 @@ name,label
 ?nStencilShadowSlot@@3EA,unk_c6a898
 ?pFreeStencilShadowObjects@@3PAVCStencilShadowObject@@A,unk_c6a168
 ?pStencilShadowObjects@@3PAVCStencilShadowObject@@A,unk_c6a16c
-?pStencilShadowVertices@@3PAVCVector@@A,unk_c6a170
+?pStencilShadowEdges@@3PAUCStencilShadowEdge@@A,unk_c6a170
 ?pointIn@@3PAVCVector@@A,pointIn
 ?pointOut@@3PAVCVector@@A,pointOut
-?someShittyCrash_afterCarBlownUp@@YAXPAVCStencilShadowObject@@ABVCVector@@@Z,someShittyCrash_afterCarBlownUp
-?sub_70fae0@@YAXPAVCStencilShadowObject@@ABVCVector@@@Z,sub_70fae0
+?someShittyCrash_afterCarBlownUp@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,someShittyCrash_afterCarBlownUp
+?sub_70fae0@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,sub_70fae0
 ?sub_710d50@@YA_NABVCRGBA@@@Z,sub_710d50
 ?vecStencilShadowLightDirection@@3URwV3d@@A,unk_8d5244
 _RwIm3DEnd,_Z9RwIm3DEndv
