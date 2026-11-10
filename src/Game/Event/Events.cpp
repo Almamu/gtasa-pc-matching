@@ -4,6 +4,7 @@
 #include "EventTypes.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Buildings/Building.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/cheat.h"
 #include "../Control/script.h"
 #include "../Core/General.h"
@@ -910,6 +911,83 @@ bool CPedDamageResponseCalculator::IsBleedingWeapon(CPed *pVictim)
     }
 }
 
+// this build's cheat numbers, kept out of cheat.h's enum (a new enumerator there moves code elsewhere)
+enum
+{
+    BULLETPROOF_CHEAT = 61,
+    SUPERPUNCH_CHEAT = 67,
+};
+
+bool CPedDamageResponseCalculator::ComputeWillForceDeath(CPed *pVictim, CPedDamageResponse &damageResponse)
+{
+    bool bWillForceDeath = false;
+    if (pVictim->m_nPedFlags.bNoCriticalHits)
+        return false;
+    switch (m_eWeaponUsed)
+    {
+    case WEAPONTYPE_KATANA:
+        if (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
+        {
+            CPed *pPed = (CPed *)m_pInflictor;
+            if (pPed->GetPedIntelligence()->GetTaskFighting() &&
+                pPed->GetPedIntelligence()->GetTaskFighting()->GetCurrentCombo() == MCOMBO_SWORD &&
+                ((pPed->GetPedIntelligence()->GetTaskFighting()->GetCurrentMove() == MATTACK_3 &&
+                  (CGeneral::GetRandomNumber() & 1)) ||
+                 !(CGeneral::GetRandomNumber() & 7)))
+                bWillForceDeath = true;
+        }
+        break;
+    case WEAPONTYPE_PISTOL:
+    case WEAPONTYPE_PISTOL_SILENCED:
+    case WEAPONTYPE_DESERT_EAGLE:
+    case WEAPONTYPE_SHOTGUN:
+    case WEAPONTYPE_SAWNOFF_SHOTGUN:
+    case WEAPONTYPE_SPAS12_SHOTGUN:
+    case WEAPONTYPE_MICRO_UZI:
+    case WEAPONTYPE_MP5:
+    case WEAPONTYPE_AK47:
+    case WEAPONTYPE_M4:
+    case WEAPONTYPE_TEC9:
+    case WEAPONTYPE_COUNTRYRIFLE:
+    case WEAPONTYPE_SNIPERRIFLE:
+    case WEAPONTYPE_MINIGUN:
+    case WEAPONTYPE_UZI_DRIVEBY:
+    {
+        int nExpHitChance;
+        if (pVictim->IsPlayer() || pVictim->m_nPedFlags.bNoCriticalHits)
+            nExpHitChance = 1;
+        else if (m_eWeaponUsed == WEAPONTYPE_SNIPERRIFLE || m_eWeaponUsed == WEAPONTYPE_COUNTRYRIFLE)
+            nExpHitChance = 0;
+        else
+            nExpHitChance = CGeneral::GetRandomNumber() & 7;
+        if ((pVictim->m_nPedFlags.bInVehicle && pVictim->m_pMyVehicle && !pVictim->IsPlayer() &&
+             !pVictim->m_nPedFlags.bNoCriticalHits) ||
+            ((!(pVictim->IsPlayer()) &&
+              (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())) &&
+             (((CPed *)m_pInflictor)->GetPlayerData()->m_nTargetBone == BONETAG_HEAD ||
+              ((CPed *)m_pInflictor)->GetPlayerData()->m_bFreeAiming)) ||
+            nExpHitChance == 0)
+        {
+            if (m_eHitZone == PED_SPHERE_HEAD)
+                bWillForceDeath = true;
+        }
+        break;
+    }
+    case WEAPONTYPE_GRENADE:
+    case WEAPONTYPE_ROCKETLAUNCHER:
+    case WEAPONTYPE_ROCKETLAUNCHER_HS:
+    case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+    case WEAPONTYPE_EXPLOSION:
+        if (CLocalisation::KillPeds() && !pVictim->IsPlayer() && !pVictim->m_nPedFlags.bInVehicle &&
+            m_fRawDamage + 1.0f > pVictim->m_nHealth)
+            bWillForceDeath = true;
+        break;
+    default:
+        break;
+    }
+    return bWillForceDeath;
+}
+
 CEventDamage::CEventDamage(CEntity *pInflictor, const uint32 nTime, const eWeaponType eWeaponUsed,
                            const ePedPieceTypes eHitZone, const uint8 iPedHitDir, const bool bJumpedOutOfMovingCar,
                            const bool bDamagedInVehicle)
@@ -938,6 +1016,62 @@ CEventDamage::~CEventDamage()
 {
     if (m_pInflictor)
         m_pInflictor->CleanUpOldReference(&m_pInflictor);
+}
+
+// PC has AdjustPedDamage's super punch cheat inline and none of its intro1 scaling, and no haptics
+void CPedDamageResponseCalculator::ComputeWillKillPed(CPed *pVictim, CPedDamageResponse &damageResponse,
+                                                      const bool bTriggerPainAudio)
+{
+    if (pVictim->IsPlayer() && CCheat::IsCheatActive(BULLETPROOF_CHEAT) &&
+        m_eWeaponUsed < WEAPONTYPE_LAST_WEAPONTYPE)
+        return;
+    float fOldHealth = pVictim->m_nHealth;
+    damageResponse.m_bInstantKill = ComputeWillForceDeath(pVictim, damageResponse);
+    if (CCheat::IsCheatActive(SUPERPUNCH_CHEAT) &&
+        (m_eWeaponUsed == WEAPONTYPE_UNARMED || m_eWeaponUsed == WEAPONTYPE_BRASSKNUCKLE ||
+         m_eWeaponUsed == WEAPONTYPE_PARACHUTE))
+        m_fRawDamage = pVictim->m_nHealth;
+    if (!damageResponse.m_bInstantKill)
+    {
+        if (m_eWeaponUsed == WEAPONTYPE_FALL && m_bJumpedOutOfMovingCar)
+        {
+            damageResponse.m_bKilled = false;
+            pVictim->m_nHealth = MAX(5.0f, pVictim->m_nHealth - m_fRawDamage);
+            damageResponse.m_fHealthLost = fOldHealth - pVictim->m_nHealth;
+            if (bTriggerPainAudio)
+                pVictim->Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, 0, 0, 0);
+        }
+        else if (!(pVictim->m_nHealth - m_fRawDamage >= 1.0f))
+        {
+            damageResponse.m_bKilled = true;
+            damageResponse.m_fHealthLost = pVictim->m_nHealth;
+            pVictim->m_nHealth = 0.0f;
+        }
+        else
+        {
+            damageResponse.m_bKilled = false;
+            damageResponse.m_fHealthLost = m_fRawDamage;
+            pVictim->m_nHealth -= m_fRawDamage;
+            if (bTriggerPainAudio)
+            {
+                if (m_eWeaponUsed == WEAPONTYPE_DROWNING)
+                    pVictim->Say(CONTEXT_GLOBAL_PAIN_CJ_DROWNING, 0, 1.0f, 0, 0, 0);
+                else
+                {
+                    if (m_fRawDamage < 5.0f && pVictim->m_nHealth > 10.0f)
+                        pVictim->Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, 0, 0, 0);
+                    else
+                        pVictim->Say(CONTEXT_GLOBAL_PAIN_HIGH, 0, 1.0f, 0, 0, 0);
+                }
+            }
+        }
+    }
+    else
+    {
+        damageResponse.m_bKilled = true;
+        damageResponse.m_fHealthLost = pVictim->m_nHealth;
+        pVictim->m_nHealth = 0.0f;
+    }
 }
 
 CEventDamage::CEventDamage(const CEventDamage &src)
