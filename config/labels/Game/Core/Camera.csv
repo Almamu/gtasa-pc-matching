@@ -127,6 +127,7 @@ _ZN8CIdleCam5ResetEb,__placed_f50a160,0
 _ZN8CIdleCam7ProcessEv,__placed_f522c80,0
 _ZN8CIdleCam9SetTargetEP7CEntity,__placed_f50a280,0
 _ZN8CIdleCamC2Ev,__placed_f517760,0
+_ZN8CIdleCamD2Ev,__placed_f8563d0,0
 _ZNK10CPlaceable8GetRightEv,__placed_f41cc70,0
 _eh_handler_50a870,__placed_x50a870,143
 _eh_handler_50b510,__placed_x50b510,8

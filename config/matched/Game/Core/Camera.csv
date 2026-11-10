@@ -203,3 +203,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 526ae0,src/Game/Core/Camera.cpp,?ProcessObbeCinemaCameraHeli@CCamera@@QAEXXZ,matching,416,90,,,,
 526c80,src/Game/Core/Camera.cpp,?ProcessObbeCinemaCameraPlane@CCamera@@QAEXXZ,matching,416,90,,,,
 526e20,src/Game/Core/Camera.cpp,?ProcessObbeCinemaCameraBoat@CCamera@@QAEXXZ,matching,416,90,,,,
+8563d0,src/Game/Core/Camera.cpp,_$Ed[?gIdleCam@@3VCIdleCam@@A],matching,16,90,,,,
