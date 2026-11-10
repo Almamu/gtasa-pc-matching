@@ -22,6 +22,16 @@ public:
         MAX_ANIM_OFFSETS,
     };
 
+    // the door times' indices (anonymous in the DWARF, VehicleAnimGroupData.h:32)
+    enum
+    {
+        DOOR_TIME_OPEN_OUTSIDE,
+        DOOR_TIME_CLOSE_INSIDE,
+        DOOR_TIME_OPEN_INSIDE,
+        DOOR_TIME_CLOSE_OUTSIDE,
+        MAX_DOOR_TIMES,
+    };
+
 private:
     int8 m_firstGroup;
     int8 m_secondGroup;

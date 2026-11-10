@@ -37,6 +37,7 @@ name,label
 ?CanPedStepOutCar@CVehicle@@UBE_N_N@Z,_ZNK8CVehicle16CanPedStepOutCarEb
 ?ClearAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo17ClearAtomicFlagCBEP8RwObjectPv
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
+?ComputeProcessDoorTimes@CVehicleAnimGroupData@@SAXHHAAM0@Z,dummy_645630
 ?CustomCarPlate_TextureCreate@CVehicle@@QAEEPAVCVehicleModelInfo@@@Z,_ZN8CVehicle28CustomCarPlate_TextureCreateEP17CVehicleModelInfo
 ?DeleteRwObject@CVehicle@@UAEXXZ,_ZN8CVehicle14DeleteRwObjectEv
 ?DoHeadLightReflectionSingle@CVehicle@@QAEXAAVCMatrix@@E@Z,_ZN8CVehicle27DoHeadLightReflectionSingleER7CMatrixh

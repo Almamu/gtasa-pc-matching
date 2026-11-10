@@ -250,6 +250,222 @@ float CVehicle::GetDooorAngleOpenRatio(const eDoors doorId) const
     return 0.0f;
 }
 
+// AssocGroupId values AnimManager.h doesn't name, with Android's names: adding them to its enum moves two registers in
+// CStats::FindCriminalRatingString (Stats.cpp's #1259 pad), so they're here for now
+enum
+{
+    ANIM_VEH_LOW = 89,
+    ANIM_VEH_TRK = 90,
+    ANIM_VEH_RUSTLER = 102,
+    ANIM_VEH_MTRUCK = 108,
+    ANIM_VEH_STD_HIGH = 110,
+    ANIM_VEH_BFINJ = 113,
+};
+
+void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId, float fCurrTime)
+{
+    eDoors DoorId;
+    // no default: DoorId is left as it is for any other door
+    switch (nDoor)
+    {
+    case CAR_DOOR_LF:
+        DoorId = FRONT_LEFT_DOOR;
+        break;
+    case CAR_DOOR_LR:
+        DoorId = REAR_LEFT_DOOR;
+        break;
+    case CAR_DOOR_RF:
+        DoorId = FRONT_RIGHT_DOOR;
+        break;
+    case CAR_DOOR_RR:
+        DoorId = REAR_RIGHT_DOOR;
+        break;
+    }
+
+    if (IsDoorMissing(DoorId))
+        return;
+
+    float fTimeToBeginOpenDoor;
+    float fTimeToEndOpenDoor;
+    float fTimeToBeginCloseDoor;
+    float fTimeToEndCloseDoor;
+    float fTimeRatio;
+
+    switch (nAnimId)
+    {
+    case ANIM_VEH_OPEN_OUTSIDE_FRONT_LHS:
+    case ANIM_VEH_OPEN_OUTSIDE_FRONT_RHS:
+    case ANIM_VEH_OPEN_OUTSIDE_REAR_LHS:
+    case ANIM_VEH_OPEN_OUTSIDE_REAR_RHS:
+        CVehicleAnimGroupData::ComputeProcessDoorTimes(pHandling->AnimGroup, CVehicleAnimGroup::DOOR_TIME_OPEN_OUTSIDE,
+                                                       fTimeToBeginOpenDoor, fTimeToEndOpenDoor);
+        if (fCurrTime > fTimeToBeginOpenDoor && fCurrTime < fTimeToEndOpenDoor)
+        {
+            fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
+            if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < fTimeToBeginOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, false);
+        break;
+    case ANIM_VEH_CLOSE_INSIDE_FRONT_LHS:
+    case ANIM_VEH_CLOSE_INSIDE_FRONT_RHS:
+    case ANIM_VEH_CLOSE_INSIDE_REAR_LHS:
+    case ANIM_VEH_CLOSE_INSIDE_REAR_RHS:
+        CVehicleAnimGroupData::ComputeProcessDoorTimes(pHandling->AnimGroup, CVehicleAnimGroup::DOOR_TIME_CLOSE_INSIDE,
+                                                       fTimeToBeginCloseDoor, fTimeToEndCloseDoor);
+        if (fCurrTime > fTimeToBeginCloseDoor && fCurrTime < fTimeToEndCloseDoor)
+        {
+            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / (fTimeToEndCloseDoor - fTimeToBeginCloseDoor);
+            if (GetDooorAngleOpenRatio(DoorId) > fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        else if (fCurrTime < fTimeToBeginCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        break;
+    case ANIM_VEH_GETOUT_FRONT_LHS:
+    case ANIM_VEH_GETOUT_FRONT_RHS:
+    case ANIM_VEH_GETOUT_REAR_LHS:
+    case ANIM_VEH_GETOUT_REAR_RHS:
+        CVehicleAnimGroupData::ComputeProcessDoorTimes(pHandling->AnimGroup, CVehicleAnimGroup::DOOR_TIME_OPEN_INSIDE,
+                                                       fTimeToBeginOpenDoor, fTimeToEndOpenDoor);
+        if (fCurrTime > fTimeToBeginOpenDoor && fCurrTime < fTimeToEndOpenDoor)
+        {
+            fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
+            if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < fTimeToBeginOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    case ANIM_VEH_JACKED_LHS:
+    case ANIM_VEH_JACKED_RHS:
+        if (fCurrTime > 0.1f && fCurrTime < 0.4f)
+        {
+            fTimeRatio = (fCurrTime - 0.1f) * (1.0f / 0.3f);
+            OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > 0.4f)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < 0.1f)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    case ANIM_VEH_CLOSE_OUTSIDE_FRONT_LHS:
+    case ANIM_VEH_CLOSE_OUTSIDE_FRONT_RHS:
+    case ANIM_VEH_CLOSE_OUTSIDE_REAR_LHS:
+    case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
+        CVehicleAnimGroupData::ComputeProcessDoorTimes(pHandling->AnimGroup, CVehicleAnimGroup::DOOR_TIME_CLOSE_OUTSIDE,
+                                                       fTimeToBeginCloseDoor, fTimeToEndCloseDoor);
+        if (fCurrTime > fTimeToBeginCloseDoor && fCurrTime < fTimeToEndCloseDoor)
+        {
+            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / (fTimeToEndCloseDoor - fTimeToBeginCloseDoor);
+            OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        else if (fCurrTime < fTimeToBeginCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        break;
+    case ANIM_VEH_PULLOUT_LHS:
+    case ANIM_VEH_PULLOUT_RHS:
+    case ANIM_VEH_PULLOUT_WINDOW:
+        switch (nAnimGroupId)
+        {
+        case ANIM_VEH_STD:
+        case ANIM_VEH_LOW:
+        case ANIM_VEH_TRK:
+        case ANIM_VEH_COACH:
+        case ANIM_VEH_BUS:
+        case ANIM_VEH_CONVERTIBLE:
+        case ANIM_VEH_MTRUCK:
+        case ANIM_VEH_STD_HIGH:
+        case ANIM_VEH_BFINJ:
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+            break;
+        }
+        break;
+    case ANIM_VEH_JUMPOUT_LHS:
+    case ANIM_VEH_JUMPOUT_RHS:
+        switch (nAnimGroupId)
+        {
+        case ANIM_VEH_STD:
+        case ANIM_VEH_LOW:
+        case ANIM_VEH_TRK:
+        case ANIM_VEH_RUSTLER:
+        case ANIM_VEH_COACH:
+        case ANIM_VEH_CONVERTIBLE:
+        case ANIM_VEH_MTRUCK:
+        case ANIM_VEH_STD_HIGH:
+        case ANIM_VEH_BFINJ:
+            fTimeToBeginOpenDoor = 0.01f;
+            fTimeToEndOpenDoor = 0.1f;
+            break;
+        }
+        if (fCurrTime > fTimeToBeginOpenDoor && fCurrTime < fTimeToEndOpenDoor)
+        {
+            fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
+            if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < fTimeToBeginOpenDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    case ANIM_VEH_CLOSE_DOOR_ROLLING:
+        switch (nAnimGroupId)
+        {
+        case ANIM_VEH_STD:
+        case ANIM_VEH_LOW:
+        case ANIM_VEH_TRK:
+        case ANIM_VEH_RUSTLER:
+        case ANIM_VEH_COACH:
+        case ANIM_VEH_CONVERTIBLE:
+        case ANIM_VEH_MTRUCK:
+        case ANIM_VEH_STD_HIGH:
+        case ANIM_VEH_BFINJ:
+            fTimeToBeginOpenDoor = 0.05f;
+            fTimeToEndOpenDoor = 0.2f;
+            fTimeToBeginCloseDoor = 0.3f;
+            fTimeToEndCloseDoor = 0.475f;
+            break;
+        }
+        if (fCurrTime < fTimeToBeginCloseDoor && fCurrTime > fTimeToBeginOpenDoor)
+        {
+            fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
+            if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToBeginCloseDoor && fCurrTime < fTimeToEndCloseDoor)
+        {
+            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / (fTimeToEndCloseDoor - fTimeToBeginCloseDoor);
+            if (GetDooorAngleOpenRatio(DoorId) > fTimeRatio)
+                OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > fTimeToEndCloseDoor)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    case ANIM_VEH_FALL_OUT_LHS:
+    case ANIM_VEH_FALL_OUT_RHS:
+        if (fCurrTime > 0.1f && fCurrTime < 0.4f)
+        {
+            fTimeRatio = (fCurrTime - 0.1f) * (1.0f / 0.3f);
+            OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
+        }
+        else if (fCurrTime > 0.4f)
+            OpenDoor(pPed, nDoor, DoorId, 1.0f, true);
+        else if (fCurrTime < 0.1f)
+            OpenDoor(pPed, nDoor, DoorId, 0.0f, true);
+        break;
+    }
+}
+
 void CVehicle::SetVehicleCreatedBy(Int32 NewVehicleCreatedBy)
 {
     if (VehicleCreatedBy != NewVehicleCreatedBy)
