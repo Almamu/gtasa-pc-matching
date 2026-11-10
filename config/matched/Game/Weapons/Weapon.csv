@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 685700,src/Game/Weapons/Weapon.cpp,?GetCrouchReloadAnim@CWeaponInfo@@QAE?AW4AnimationId@@XZ,matching,32,90,,,,
 73a280,src/Game/Weapons/Weapon.cpp,?GetReloadSampleTimeA@CWeaponInfo@@QAEG_N@Z,matching,48,90,,,,
 73a2b0,src/Game/Weapons/Weapon.cpp,?GetReloadSampleTimeB@CWeaponInfo@@QAEG_N@Z,matching,48,90,,,,
+73a2e0,src/Game/Weapons/Weapon.cpp,?SetIsStealthMode@CEventDamage@@QAEX_N@Z,matching,32,90,,,,
 73a300,src/Game/Weapons/Weapon.cpp,?InitialiseWeapons@CWeapon@@SAXXZ,matching,48,90,,,,
 73a330,src/Game/Weapons/Weapon.cpp,?ShutdownWeapons@CWeapon@@SAXXZ,matching,48,90,,,,
 73a360,src/Game/Weapons/Weapon.cpp,?UpdateWeapons@CWeapon@@SAXXZ,matching,32,90,,,,

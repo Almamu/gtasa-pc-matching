@@ -6,8 +6,10 @@ _ZN22CPedScriptedTaskRecord9GetStatusEPK4CPedi,__placed_f608710,0
 _ZN26CPedScriptedTaskRecordData3SetEP4CPediPK19CEventScriptCommand,__placed_f608390,0
 _ZN26CPedScriptedTaskRecordData5FlushEv,__placed_f608350,0
 _ZN26CPedScriptedTaskRecordDataC2Ev,__placed_f608330,0
+_sub_6082F0,__placed_f6082f0,0
 dummy_608500,__placed_f608500,0
 dummy_608520,__placed_f608520,0
+loc_60830b,__placed_f6082f0,27
 loc_608364,__placed_f608350,20
 loc_6083a7,__placed_f608390,23
 loc_6083f4,__placed_f6083e0,20

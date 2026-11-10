@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+403dc0,src/Game/Buildings/Building.cpp,?SetUsesCollision@CEntity@@QAEX_N@Z,matching,32,90,,,,
 403e00,src/Game/Buildings/Building.cpp,??0CBuilding@@QAE@XZ,matching,32,90,,,,
 403e20,src/Game/Buildings/Building.cpp,?SetIsStatic@CEntity@@UAEX_N@Z,matching,32,90,,,,
 403e40,src/Game/Buildings/Building.cpp,?ProcessControl@CEntity@@UAEXXZ,matching,16,90,,,,

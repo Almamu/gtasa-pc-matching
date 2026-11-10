@@ -38,6 +38,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f68f0,src/Game/Peds/PedGroup.cpp,?GetType@CTaskAllocatorKillThreatsBasicRandomGroup@@UBEHXZ,matching,16,90,,,,
 5f6900,src/Game/Peds/PedGroup.cpp,??_GCTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z,matching,32,90,,,,
 5f6920,src/Game/Peds/PedGroup.cpp,??1CTaskAllocatorKillThreatsBasicRandomGroup@@UAE@XZ,matching,16,90,,,,
+5f6930,src/Game/Peds/PedGroup.cpp,??0CPedGroupMembership@@QAE@XZ,matching,32,90,,,,
 5f6950,src/Game/Peds/PedGroup.cpp,?GetObjectForPedToHold@CPedGroupMembership@@SAHXZ,matching,80,90,,,,
 5f69a0,src/Game/Peds/PedGroup.cpp,?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,matching,16,90,,,,
 5f69b0,src/Game/Peds/PedGroup.cpp,?GetMember@CPedGroupMembership@@QBEPAVCPed@@H@Z,matching,16,90,,,,
