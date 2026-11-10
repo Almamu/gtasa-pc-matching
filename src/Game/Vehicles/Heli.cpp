@@ -26,7 +26,10 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Renderer/Coronas.h"
 #include "../Renderer/Shadows.h"
+#include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/windmodifiers.h"
@@ -1036,6 +1039,185 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
     }
 
     return bRetVal;
+}
+#endif
+
+#ifdef NONMATCHING
+// 35 bytes off, all scheduling in the loop's vertex positions: the original loads posTop.x and subtracts position.x for
+// stripVec between the stores of the top vertex's x and y, where cl stores all six members first. Moving alphaTop or
+// stripVec ahead of RwIm3DVertexSetPos didn't change it. PC's corona is at the light itself (Android's is 15 towards the
+// camera), only cornerVertices 2 and 3 are stored, as only they're read, and the cone's alpha uses
+// CCustomBuildingDNPipeline's balance where Android calls cbrGetDayNightBalanceParam.
+void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness,
+                            bool8 clipIfColliding, bool8 doGroundLight, CVector *pVecEllipseCentre,
+                            CVector *pVecEllipseForward, CVector *pVecEllipseSide, bool bFromScript, float topRadius,
+                            float normalX, float normalY, float normalZ)
+{
+    CVector cornerVertices[4];
+    float vertexAlphas[82];
+    float vertexAlphaMults[82];
+
+    {
+        CVector targetVec;
+        targetVec = targetPos - position;
+        targetVec.Normalise();
+        targetPos += targetVec * 3.0f;
+
+        CColPoint colPoint;
+        CEntity *pEntity;
+        if (CWorld::ProcessLineOfSight(position, targetPos, colPoint, pEntity, true, false, false, false, false, false,
+                                       false, false))
+            targetPos = colPoint.GetPosition();
+
+        CVector fakePos = position + targetVec * 100.0f;
+
+        CVector lightToCam = TheCamera.GetPosition() - position;
+        lightToCam.Normalise();
+
+        float dotBrightness = DotProduct(targetVec, lightToCam);
+        if (dotBrightness < 0.0f)
+            dotBrightness = 0.0f;
+        dotBrightness = dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness;
+
+        // PC's corona is at the light itself, where Android's is 15 towards the camera
+        CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (UInt8)(dotBrightness * 255.0f), position,
+                                 dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
+                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
+                                 CCoronas::TRAIL_OFF, 0.0f, false, 1.5f, false, 15.0f, false, false);
+
+        float maxAlphaMult = 0.0f;
+
+        TempBufferIndicesStored = 0;
+        TempBufferVerticesStored = 0;
+
+        for (int32 i = 0; i <= 40; i++)
+        {
+            CVector vecZ(0.0f, 0.0f, 1.0f);
+            CVector vecRight = CrossProduct(targetVec, vecZ);
+            vecRight.Normalise();
+            CVector vecUp = CrossProduct(vecRight, targetVec);
+            vecUp.Normalise();
+
+            float offsetRight = CMaths::Sin(i * (PI / 20.0f));
+            float offsetUp = CMaths::Cos(i * (PI / 20.0f));
+
+            CVector posTop = position + vecRight * offsetRight * topRadius;
+            posTop += vecUp * offsetUp * topRadius;
+
+            CVector posBot = fakePos + vecRight * offsetRight * radius;
+            posBot += vecUp * offsetUp * radius;
+
+            float ratio = (posTop.z - targetPos.z) / (posTop.z - posBot.z);
+            CVector topToBot = posBot - posTop;
+            posBot = posTop + topToBot * ratio;
+
+            if (i == 0)
+                cornerVertices[0] = posBot;
+            else if (i == 10)
+                cornerVertices[1] = posBot;
+            else if (i == 20)
+                cornerVertices[2] = posBot;
+            else if (i == 30)
+                cornerVertices[3] = posBot;
+
+            float lightLength = (posBot - posTop).Magnitude();
+            if (lightLength > 100.0f)
+            {
+                CVector topToBot = posBot - posTop;
+                topToBot.Normalise();
+                posBot = posTop + topToBot * 100.0f;
+            }
+
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], posTop.x, posTop.y, posTop.z);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], posBot.x, posBot.y, posBot.z);
+
+            float alphaTop = 0.1f + CCustomBuildingDNPipeline::GetDNBalanceParam() * 0.15f;
+            float alphaBot = 0.0f;
+
+            CVector stripVec = posTop - position;
+            stripVec.Normalise();
+
+            float dotProd = DotProduct(lightToCam, stripVec);
+            dotProd = ABS(dotProd);
+            dotProd = dotProd * dotProd;
+
+            maxAlphaMult = MAX(dotProd, maxAlphaMult);
+
+            vertexAlphas[TempBufferVerticesStored] = alphaTop;
+            vertexAlphaMults[TempBufferVerticesStored] = dotProd;
+            vertexAlphas[TempBufferVerticesStored + 1] = alphaBot;
+            vertexAlphaMults[TempBufferVerticesStored + 1] = dotProd;
+
+            if (i != 40)
+            {
+                TempBufferRenderIndexList[TempBufferIndicesStored] = TempBufferVerticesStored;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 3;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 1;
+
+                TempBufferIndicesStored += 3;
+
+                if (topRadius > 0.0f)
+                {
+                    TempBufferRenderIndexList[TempBufferIndicesStored] = TempBufferVerticesStored;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 2;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 3;
+
+                    TempBufferIndicesStored += 3;
+                }
+            }
+
+            TempBufferVerticesStored += 2;
+        }
+
+        for (int32 i = 0; i < TempBufferVerticesStored; i++)
+        {
+            float colMult = vertexAlphas[i] * vertexAlphaMults[i] / maxAlphaMult;
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], (UInt8)(colMult * 200.0f), (UInt8)(colMult * 200.0f),
+                                (UInt8)(colMult * 255.0f), 0);
+        }
+
+        if (TempBufferIndicesStored > 0)
+        {
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL,
+                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            {
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                RwIm3DEnd();
+            }
+        }
+
+        CVector shadowPos = targetPos;
+        CVector forward = cornerVertices[2] - shadowPos;
+        CVector side = cornerVertices[3] - shadowPos;
+
+        *pVecEllipseCentre = shadowPos;
+        *pVecEllipseForward = forward;
+        *pVecEllipseSide = side;
+
+        if (doGroundLight)
+        {
+            shadowPos.z += 5.0f;
+            forward *= 1.2f;
+            side *= 1.2f;
+
+            if (forward.Magnitude2D() < 100.0f && side.Magnitude2D() < 100.0f)
+            {
+                CVector camToLight = targetPos - TheCamera.GetPosition();
+                camToLight.z = 0.0f;
+                float distToCam = camToLight.Magnitude();
+
+                if (distToCam > 25.0f)
+                    return;
+
+                brightness *= 1.0f - distToCam * 0.04f;
+                brightness *= 0.5f;
+                CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x,
+                                                  forward.y, side.x, side.y, (Int16)(brightness * 128.0f),
+                                                  (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f),
+                                                  (UInt8)(brightness * 255.0f), 15.0f, true, 1.0f, NULL, false);
+            }
+        }
+    }
 }
 #endif
 
