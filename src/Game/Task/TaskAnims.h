@@ -249,53 +249,100 @@ public:
     bool8 UseFatHands(CPed *pPed);
 };
 
-// Inline in Android, where CTaskComplexHit(ByGun)Response::CreateFirstSubTask inlines them: PC calls them
 class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleHitFromFront();
+    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
+    CTaskSimpleHitFromFront()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_FRONT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_FRONT, "HitFromFront", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitFromFront(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleHitFromBack();
+    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
+    CTaskSimpleHitFromBack()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_BACK, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BACK, "HitFromBack", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitFromBack(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleHitFromLeft();
+    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
+    CTaskSimpleHitFromLeft()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_LEFT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_LEFT, "HitFromLeft", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitFromLeft(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleHitFromRight();
+    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
+    CTaskSimpleHitFromRight()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_RIGHT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_RIGHT, "HitFromRight", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitFromRight(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleHitByGunFromFront();
+    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
+    CTaskSimpleHitByGunFromFront()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HITBYGUN_FRONT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BY_GUN_FRONT, "HitByGunFromFront", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitByGunFromFront(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleHitByGunFromRear();
+    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
+    CTaskSimpleHitByGunFromRear()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HITBYGUN_BACK, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BY_GUN_BACK, "HitByGunFromRear", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitByGunFromRear(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleHitByGunFromLeft();
+    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
+    CTaskSimpleHitByGunFromLeft()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HITBYGUN_LEFT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BY_GUN_LEFT, "HitByGunFromLeft", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitByGunFromLeft(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleHitByGunFromRight();
+    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
+    CTaskSimpleHitByGunFromRight()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HITBYGUN_RIGHT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BY_GUN_RIGHT, "HitByGunFromRight", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitByGunFromRight(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleCower : public CTaskSimpleRunAnim
