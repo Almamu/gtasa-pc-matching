@@ -242,7 +242,7 @@ public:
     float field_64;  // 0x64
     float field_68;  // 0x68
     float field_6c;  // 0x6c
-    uint8 _pad70[0x74 - 0x70];  // 0x70: not declared yet
+    float m_fDistanceBeforeChanges;  // 0x70: Process_Cam_TwoPlayer_InCarAndShooting
     float m_fFovSpeedOverOneFrame;  // 0x74: KeepTrackOfTheSpeed
     uint8 _pad78[0x7c - 0x78];  // 0x78: not declared yet
     float field_7c;  // 0x7c
@@ -345,6 +345,8 @@ public:
                            float SpeedVarDesired);
     void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                     float SpeedVarDesired);
+    void Process_Cam_TwoPlayer_InCarAndShooting();
+    bool ProcessArrestCamOne();
 #endif
     void Process_Cam_TwoPlayer();
     void ProcessPedsDeadBaby();
