@@ -1,4 +1,5 @@
 label,base,offset
+??_GCTaskSimpleScratchHead@@UAEPAXI@Z,__placed_f48e910,0
 ?processPed@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@@Z,__placed_f622b50,0
 CEventVehicleDamageWeapon__ctor,__placed_f61c2e0,0
 CEventVehicleDamageWeapon__dtor,__placed_f61c310,0
@@ -518,6 +519,7 @@ dummy_61C150,__placed_f61c150,0
 dummy_620480,__placed_f620480,0
 dummy_622790,__placed_f622790,0
 jpt_625533,__placed_f625270,1840
+loc_48e928,__placed_f48e910,24
 loc_608f0e,__placed_f608f00,14
 loc_61c15e,__placed_f61c150,14
 loc_61c37f,__placed_f61c330,79
