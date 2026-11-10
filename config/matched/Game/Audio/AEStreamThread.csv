@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f1210,src/Game/Audio/AEStreamThread.cpp,?Resume@CAEStreamThread@@QAEXXZ,matching,16,90,,,,
 4f1220,src/Game/Audio/AEStreamThread.cpp,?WaitForExit@CAEStreamThread@@QAEXXZ,matching,16,90,,,,
 4f1230,src/Game/Audio/AEStreamThread.cpp,?PlayTrack@CAEStreamThread@@QAEXIHID_N0@Z,matching,96,90,,,,
+4f1290,src/Game/Audio/AEStreamThread.cpp,?Service@CAEStreamThread@@AAEXXZ,matching,672,90,83c0f0,32,90,83c0f0
 4f1530,src/Game/Audio/AEStreamThread.cpp,?GetTrackPlayTime@CAEStreamThread@@QAEJXZ,matching,32,90,,,,
 4f1550,src/Game/Audio/AEStreamThread.cpp,?GetTrackLengthMs@CAEStreamThread@@QAEHXZ,matching,16,90,,,,
 4f1560,src/Game/Audio/AEStreamThread.cpp,?GetActiveTrackID@CAEStreamThread@@QAEHXZ,matching,16,90,,,,

@@ -2,6 +2,31 @@
 #include "AEAudioUtility.h"
 #include "AEStreamingChannel.h"
 #include "AETrackLoader.h"
+#include "AEStreamingDecoder.h"
+
+// 0x28 bytes (Service's new). PC decodes Ogg Vorbis where Android has CAEMP3Decoder
+class CAEVorbisDecoder : public CAEStreamingDecoder
+{
+    uint8 _pad8[0x20];  // not declared yet
+public:
+    CAEVorbisDecoder(CAEDataStream *dataStream, bool bStream);
+    virtual bool Initialise();
+    virtual long FillBuffer(void *, unsigned long);
+    virtual long GetStreamLengthMs();
+    virtual long GetStreamPlayTimeMs();
+    virtual void SetCursor(unsigned long);
+    virtual long GetSampleRate();
+    virtual ~CAEVorbisDecoder();
+    virtual int GetStreamID();
+};
+
+// PC's user track player (the asm's userTracksStuff, b6b970); not in Android
+class CUserTracksStuff
+{
+public:
+    CAEStreamingDecoder *sub_4f35f0(unsigned int TrackID);  // a decoder for one of the user's tracks
+};
+extern CUserTracksStuff userTracksStuff;
 
 // win/osw.cpp's (Android's has IsForegroundApp in its place)
 bool IsForeground();
@@ -53,6 +78,128 @@ void CAEStreamThread::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned 
     m_bUserNextTrack = bUserNextTrack;
 
     m_bNeedService = true;
+
+    LeaveCriticalSection(&m_mutex);
+}
+
+// unlike Android's, it decodes Ogg Vorbis or a user track, only holds the mutex while it services, and doesn't test
+// IsSmallStream
+void CAEStreamThread::Service()
+{
+    unsigned int TrackID, StartOffsetMs;
+    int NextTrackID;
+    char TrackFlags;
+    bool bUserTrack, bUserNextTrack;
+    CAEStreamingDecoder *nextTrack = NULL, *track;
+
+    m_pStreamingChannel->UpdatePlayTime();
+
+    if (m_bShouldStop)
+    {
+        m_bShouldStop = false;
+        m_pStreamingChannel->Stop();
+    }
+
+    if (!m_bNeedService)
+    {
+        if (!m_bInvalidTrack)
+        {
+            m_playingTrackID = m_pStreamingChannel->GetPlayingTrackID();
+            m_playTime = m_pStreamingChannel->GetPlayTime();
+            m_activeTrackID = m_pStreamingChannel->GetActiveTrackID();
+            m_trackLengthMs = m_pStreamingChannel->GetLength();
+        }
+        return;
+    }
+
+    EnterCriticalSection(&m_mutex);
+
+    TrackID = m_trackID;
+    NextTrackID = m_nextTrackID;
+    bUserTrack = m_bUserTrack;
+    bUserNextTrack = m_bUserNextTrack;
+    TrackFlags = m_trackFlags;
+    StartOffsetMs = m_startOffsetMs;
+
+    m_bNeedService = false;
+
+    if (NextTrackID != -1)
+    {
+        if (bUserNextTrack)
+            nextTrack = userTracksStuff.sub_4f35f0(NextTrackID);
+        else
+            nextTrack = new CAEVorbisDecoder(m_pTrackLoader->GetDataStream(NextTrackID), false);
+
+        if (nextTrack && !nextTrack->Initialise())
+        {
+            delete nextTrack;
+            nextTrack = NULL;
+        }
+    }
+    else
+        m_pStreamingChannel->SetNextStream(NULL);
+
+    if (NextTrackID != -1 && m_pStreamingChannel->GetPlayingTrackID() == TrackID)
+    {
+        if (nextTrack)
+            m_pStreamingChannel->SetNextStream(nextTrack);
+
+        m_pStreamingChannel->SetReady();
+    }
+    else
+    {
+        if (bUserTrack)
+            track = userTracksStuff.sub_4f35f0(TrackID);
+        else
+            track = new CAEVorbisDecoder(m_pTrackLoader->GetDataStream(TrackID), false);
+
+        if (track && track->Initialise())
+        {
+            track->SetCursor(StartOffsetMs % track->GetStreamLengthMs());
+
+            if (nextTrack)
+                m_pStreamingChannel->SetNextStream(nextTrack);
+            else
+                m_pStreamingChannel->SetNextStream(NULL);
+
+            m_pStreamingChannel->PrepareStream(track, TrackFlags, true);
+            m_bInvalidTrack = false;
+        }
+        else
+        {
+            delete track;
+            m_pStreamingChannel->SetNextStream(NULL);
+
+            if (nextTrack)
+            {
+                m_pStreamingChannel->PrepareStream(nextTrack, TrackFlags, true);
+                m_bInvalidTrack = false;
+            }
+            else
+                m_bInvalidTrack = true;
+        }
+    }
+
+    if (!m_bInvalidTrack)
+    {
+        m_playingTrackID = m_pStreamingChannel->GetPlayingTrackID();
+        m_playTime = m_pStreamingChannel->GetPlayTime();
+        m_activeTrackID = m_pStreamingChannel->GetActiveTrackID();
+        m_trackLengthMs = m_pStreamingChannel->GetLength();
+    }
+    else
+    {
+        if (NextTrackID == -1)
+        {
+            m_playingTrackID = TrackID;
+            m_activeTrackID = TrackID;
+        }
+        else
+        {
+            m_playingTrackID = NextTrackID;
+            m_activeTrackID = NextTrackID;
+        }
+    }
 
     LeaveCriticalSection(&m_mutex);
 }

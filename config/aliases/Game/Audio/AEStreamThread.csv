@@ -1,5 +1,6 @@
 name,label
 ??0CAETrackLoader@@QAE@XZ,_ZN14CAETrackLoaderC2Ev
+??0CAEVorbisDecoder@@QAE@PAVCAEDataStream@@_N@Z,_ZN16CAEVorbisDecoderC2EP13CAEDataStreamb
 ??1CAETrackLoader@@QAE@XZ,sub_4e0940
 ??2@YAPAXI@Z,_Znwj
 ??3@YAXPAX@Z,_ZdlPv
@@ -11,3 +12,5 @@ name,label
 ?IsForeground@@YA_NXZ,_IsForeground
 ?Pause@CAEStreamingChannel@@QAEXXZ,sub_4f2170
 ?Service@CAEStreamThread@@AAEXXZ,_ZN15CAEStreamThread7ServiceEv
+?sub_4f35f0@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@I@Z,sub_4f35f0
+?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff

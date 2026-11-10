@@ -3,6 +3,8 @@
 
 #include "../Core/dma.h"
 
+class CAEDataStream;
+
 // 0x1c bytes (CAEStreamThread::Initialise's new). Android's build has CAEMP3TrackLoader in its place
 class CAETrackLoader
 {
@@ -11,4 +13,5 @@ public:
     CAETrackLoader();
     ~CAETrackLoader();
     bool Initialise();
+    CAEDataStream *GetDataStream(unsigned int TrackID);
 };
