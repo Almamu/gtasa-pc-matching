@@ -49,7 +49,7 @@ name,label
 ?GetPedGroupPed@CPopulation@@SAHHHH@Z,sub_406e80
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
-?IsPlayerOnAMission@CTheScripts@@SA_NXZ,_ZN11CTheScripts18IsPlayerOnAMissionEv
+?IsPlayerOnAMission@CTheScripts@@SAEXZ,_ZN11CTheScripts18IsPlayerOnAMissionEv
 ?LastTimeInArea@CGangWars@@2IA,_ZN9CGangWars14LastTimeInAreaE
 ?MI_PICKUP_BODYARMOUR@@3GA,MI_PICKUP_BODYARMOUR
 ?MI_PICKUP_HEALTH@@3GA,MI_PICKUP_HEALTH

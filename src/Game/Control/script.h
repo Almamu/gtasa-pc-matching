@@ -667,7 +667,7 @@ public:
     static CRunningScript *StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex);
     static UInt16 GetScriptIndexFromPointer(CRunningScript *pScript);
     static void StartTestScript();
-    static bool IsPlayerOnAMission();
+    static bool8 IsPlayerOnAMission();
     static void DrawDebugSquare(float X1, float Y1, float X2, float Y2);
     static void DrawDebugCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2);
     static void DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4);

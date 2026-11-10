@@ -9,7 +9,7 @@ name,label
 ?FrenzyOnGoing@CDarkel@@SA_NXZ,_ZN7CDarkel13FrenzyOnGoingEv
 ?GangWarFightingGoingOn@CGangWars@@SA_NXZ,_ZN9CGangWars22GangWarFightingGoingOnEv
 ?GetZoneInfo@CTheZones@@SAPAVCZoneInfo@@PBVCVector@@PAPAVCZone@@@Z,_ZN9CTheZones11GetZoneInfoEPK7CVectorPP5CZone
-?IsPlayerOnAMission@CTheScripts@@SA_NXZ,_ZN11CTheScripts18IsPlayerOnAMissionEv
+?IsPlayerOnAMission@CTheScripts@@SAEXZ,_ZN11CTheScripts18IsPlayerOnAMissionEv
 ?IsPopulationCheatActive@CCheat@@SA_NXZ,_ZN6CCheat23IsPopulationCheatActiveEv
 ?LaRiotsActiveHere@CGameLogic@@SA_NXZ,_ZN10CGameLogic17LaRiotsActiveHereEv
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE

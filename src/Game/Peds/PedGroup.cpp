@@ -2834,9 +2834,6 @@ void CPedGroups::CleanUpForShutDown()
     }
 }
 
-#ifdef NONMATCHING
-// matches but for the end: the original converts IsPlayerOnAMission's result to bool with test and setne before
-// storing it, as it would a Bool8 (Android's return type), where PC's script.h declares bool and cl stores al as it is
 void CPedGroups::Process()
 {
     int i;
@@ -2895,7 +2892,6 @@ void CPedGroups::Process()
         ms_iNoOfPlayerKills = 0;
     }
 }
-#endif
 
 void CPedGroups::RegisterKillByPlayer()
 {

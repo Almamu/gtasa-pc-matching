@@ -88,7 +88,7 @@ name,label
 ?GetRadarTraceColour@CRadar@@SAIIEE@Z,_ZN6CRadar19GetRadarTraceColourEjh
 ?HideAllFrontEndMapBlips@CTheScripts@@2EA,_ZN11CTheScripts23HideAllFrontEndMapBlipsE
 ?IsPlayerInRemoteMode@CPlayerInfo@@QAE_NXZ,_ZN11CPlayerInfo20IsPlayerInRemoteModeEv
-?IsPlayerOnAMission@CTheScripts@@SA_NXZ,_ZN11CTheScripts18IsPlayerOnAMissionEv
+?IsPlayerOnAMission@CTheScripts@@SAEXZ,_ZN11CTheScripts18IsPlayerOnAMissionEv
 ?LimitToMap@CRadar@@SAXPAM0@Z,_ZN6CRadar10LimitToMapEPfS0_
 ?MapLegendCounter@CRadar@@2GA,_ZN6CRadar16MapLegendCounterE
 ?MapLegendList@CRadar@@2PAFA,_ZN6CRadar13MapLegendListE

@@ -287,7 +287,7 @@ name,label
 ?IsPassenger@CVehicle@@QBE_NPBVCPed@@@Z,sub_6d1bd0
 ?IsPedHealthy@CCarEnterExit@@SA_NABVCPed@@@Z,dummy_64EEE0
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
-?IsPlayerOnAMission@CTheScripts@@SA_NXZ,_ZN11CTheScripts18IsPlayerOnAMissionEv
+?IsPlayerOnAMission@CTheScripts@@SAEXZ,_ZN11CTheScripts18IsPlayerOnAMissionEv
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?IsVehicleHealthy@CCarEnterExit@@SA_NABVCVehicle@@@Z,dummy_64EEC0
 ?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle

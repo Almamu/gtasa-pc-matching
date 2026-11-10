@@ -128,7 +128,9 @@ void CQuadBike::ProcessControl()
 
 #ifdef NONMATCHING
 // the bytes are the same but for one spot: the original has `fld y; fmul flt_871ad8` where this loads them the other way
-// round. Neither order in the source, a local, an extern const, an inline accessor, nor dead locals turn it round.
+// round. Neither order in the source, a local, an extern const, an inline accessor, nor dead locals turn it round, and
+// moving the declarations or making it a static inside the function doesn't either. The literal `y * -0.0035f` loads y
+// first, but cl then folds the sign into `fsubr` with 0.0035f, where the original has `fadd` and reads -0.0035f here.
 // PC's mouse steering: these sit just before CQuadBike's vtable, and nothing says what they were called
 static const float flt_871ad8 = -0.0035f;
 static const float flt_871adc = 0.35f;

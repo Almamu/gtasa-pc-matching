@@ -156,7 +156,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5fc440,src/Game/Peds/PedGroup.cpp,?ComputeEventResponseTasks@CPedGroupIntelligence@@QAEPAVCTaskAllocator@@XZ,matching,96,90,,,,
 5fc4a0,src/Game/Peds/PedGroup.cpp,?Process@CPedGroupIntelligence@@QAEXXZ,nonmatching,832,90,,,,
 5fc7e0,src/Game/Peds/PedGroup.cpp,?Process@CPedGroup@@QAEXXZ,matching,32,90,,,,
-5fc800,src/Game/Peds/PedGroup.cpp,?Process@CPedGroups@@SAXXZ,nonmatching,432,00,,,,
+5fc800,src/Game/Peds/PedGroup.cpp,?Process@CPedGroups@@SAXXZ,matching,432,90,,,,
 5fc9b0,src/Game/Peds/PedGroup.cpp,?PlaceFormationGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,matching,1232,90,83e4d0,32,90,83e4d0
 5fce80,src/Game/Peds/PedGroup.cpp,?PlaceChatGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,nonmatching,1200,90,83e4f0,32,90,83e4f0
 5fd330,src/Game/Peds/PedGroup.cpp,?PlaceRandomGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,nonmatching,1248,90,83e510,32,90,83e510

@@ -2159,7 +2159,7 @@ void CTheScripts::StartTestScript()
     StartNewScript(ScriptSpace);
 }
 
-bool CTheScripts::IsPlayerOnAMission()
+bool8 CTheScripts::IsPlayerOnAMission()
 {
     if (OnAMissionFlag && *(Int32 *)&ScriptSpace[OnAMissionFlag] == 1)
         return TRUE;
