@@ -3883,6 +3883,179 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     return !forcedOff;
 }
 
+#ifdef NONMATCHING
+static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
+static const float HEADLIGHT_ZR350_RATE = 0.01f;
+
+// 0xed1 bytes against 0xea0: the same blocks and calls (DoHeadLightEffect(1, ...) is inlined, as in the original), with
+// - three byte locals in each other's slots: the original has bUseRR at [esp+10h], bUseRL at [esp+11h] and bForcedOff
+//   at [esp+12h], ours bForcedOff, bUseRR, bUseRL; declaring the forced flags in the other order or first didn't move them;
+// - nLightFlags kept in ebx from the damage tests to the tail lights in the original, where ours reloads it;
+// - the two AddLight calls for the head lights: the original merges everything after the fog argument, ours copies the
+//   forward vector through edx in one and ecx in the other, so they stay apart (a ?: for the fog effect, or the test
+//   negated with the arms swapped, didn't help);
+// - scheduling in the inlined DoHeadLightEffect: the original works out the corona's id at the call.
+// PC differs from Android in: the light status is compared as lightsShouldBeOn != bLightsOn; the alarm's on arm only sets
+// bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if.
+void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
+{
+    if (ms_forceVehicleLightsOff)
+        return;
+
+    bool8 lightsShouldBeOn = GetVehicleLightsStatus();
+
+    if (lightsShouldBeOn != m_nVehicleFlags.bLightsOn)
+    {
+        if (GetStatus() != STATUS_WRECKED)
+        {
+            if (GetStatus() != STATUS_ABANDONED || GetVehicleType() == VEHICLE_TYPE_TRAIN)
+            {
+                m_nVehicleFlags.bLightsOn = lightsShouldBeOn;
+            }
+            else if (m_nVehicleFlags.bLightsOn && ABS(TheCamera.GetPosition().x - GetPosition().x) +
+                                                          ABS(TheCamera.GetPosition().y - GetPosition().y) >
+                                                      100.0f)
+            {
+                m_nVehicleFlags.bLightsOn = false;
+            }
+        }
+    }
+
+    bool bForcedOn = false, bForcedOff = false;
+    if (OverrideLights != NO_CAR_LIGHT_OVERRIDE)
+    {
+        if (OverrideLights == FORCE_CAR_LIGHTS_OFF)
+            m_nVehicleFlags.bLightsOn = false;
+        if (OverrideLights == FORCE_CAR_LIGHTS_ON)
+            bForcedOn = true;
+    }
+
+    if (IsAlarmActivated())
+    {
+        if (CTimer::GetTimeInMilliseconds() & 256)
+            bForcedOn = true;
+        else
+        {
+            bForcedOff = true;
+            bForcedOn = false;
+        }
+    }
+
+    if (GetModelIndex() == 477 && GetStatus() != STATUS_WRECKED && m_nVehicleFlags.bEngineOn)
+    {
+        if (m_nVehicleFlags.bLightsOn || bForcedOn || IsAlarmActivated())
+        {
+            ((CAutomobile *)this)->PropRotate = CMaths::Min(
+                HEADLIGHT_ZR350_ANGLE, ((CAutomobile *)this)->PropRotate + HEADLIGHT_ZR350_RATE * CTimer::GetTimeStep());
+            if (((CAutomobile *)this)->PropRotate < HEADLIGHT_ZR350_ANGLE)
+                return;
+        }
+        else if (((CAutomobile *)this)->PropRotate > 0.0f)
+        {
+            ((CAutomobile *)this)->PropRotate =
+                CMaths::Max(0.0f, ((CAutomobile *)this)->PropRotate - HEADLIGHT_ZR350_RATE * CTimer::GetTimeStep());
+        }
+    }
+
+    m_bLightOnFR = false;
+    m_bLightOnFL = false;
+    m_bLightOnRR = false;
+    m_bLightOnRL = false;
+
+    CAutomobile *pCar = NULL;
+    if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+        pCar = (CAutomobile *)this;
+
+    bool bUseFR = (nLightFlags & 4) || (pCar && pCar->Damage.GetLightStatus(RIGHT_HEADLIGHT) == DT_LIGHT_OK);
+    bool bUseFL = (nLightFlags & 1) &&
+                  ((nLightFlags & 4) || (pCar && pCar->Damage.GetLightStatus(LEFT_HEADLIGHT) == DT_LIGHT_OK));
+    bool bUseRR = (nLightFlags & 4) || (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK);
+    // the rear left light tests the right tail light's damage
+    bool bUseRL = (nLightFlags & 1) &&
+                  ((nLightFlags & 4) || (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK));
+
+    if (nLightFlags & 16)
+    {
+        bUseFR = false;
+        bUseFL = false;
+    }
+
+    if (nLightFlags & 32)
+    {
+        bUseRR = false;
+        bUseRL = false;
+    }
+
+    if (!m_nVehicleFlags.bEngineOn)
+        return;
+
+    if (m_nVehicleFlags.bLightsOn || bForcedOn || bForcedOff)
+    {
+        m_bLightOnFR = DoHeadLightEffect(0, matVehicle, true, bForcedOff || !bUseFR);
+        m_bLightOnFL = DoHeadLightEffect(0, matVehicle, false, bForcedOff || !bUseFL);
+
+        if (m_bLightOnFR)
+            DoHeadLightEffect(1, matVehicle, true, bForcedOff || !bUseFR);
+
+        if (m_bLightOnFL)
+            DoHeadLightEffect(1, matVehicle, false, bForcedOff || !bUseFL);
+
+        m_bLightOnRR = DoTailLightEffect(0, matVehicle, true, bForcedOff || !bUseRR, nLightFlags, true);
+        if (m_bLightOnRR)
+            DoTailLightEffect(1, matVehicle, true, bForcedOff || !bUseRR, nLightFlags, true);
+
+        if (nLightFlags & 1)
+        {
+            m_bLightOnRL = DoTailLightEffect(0, matVehicle, false, bForcedOff || !bUseRL, nLightFlags, true);
+            if (m_bLightOnRL)
+                DoTailLightEffect(1, matVehicle, false, bForcedOff || !bUseRL, nLightFlags, true);
+        }
+
+        if (GetVehicleType() != VEHICLE_TYPE_TRAIN && !bForcedOff)
+            DoHeadLightReflection(matVehicle, nLightFlags, bUseFL, bUseFR);
+
+        if (!bForcedOff)
+        {
+            if (bUseFR || bUseFL)
+            {
+                if (m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y < 0.45f * 0.45f)
+                    CPointLights::AddLight(CPointLights::PLTYPE_DIRECTIONAL, GetPosition(), matVehicle.GetForward(),
+                                           20.0f, 1.0f, 1.0f, 1.0f, CPointLights::FOGEFF_ON, false, NULL);
+                else
+                    CPointLights::AddLight(CPointLights::PLTYPE_DIRECTIONAL, GetPosition(), matVehicle.GetForward(),
+                                           20.0f, 1.0f, 1.0f, 1.0f, CPointLights::FOGEFF_OFF, false, NULL);
+            }
+
+            CVector lightPos = GetPosition() - 4.0f * matVehicle.GetForward();
+            if (bUseRR || bUseRL)
+            {
+                if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)
+                {
+                    static float redLight = 0.1f;
+                    static float greenLight = 0.02f;
+                    static float blueLight = 0.02f;
+                    CPointLights::AddLight(CPointLights::PLTYPE_DIRECTIONAL, lightPos, -matVehicle.GetForward(), 10.0f,
+                                           redLight, greenLight, blueLight, CPointLights::FOGEFF_OFF, false, this);
+                }
+            }
+        }
+    }
+    else
+    {
+        m_bLightOnRR = DoTailLightEffect(0, matVehicle, true, !bUseRR, nLightFlags, false);
+        if (m_bLightOnRR)
+            DoTailLightEffect(1, matVehicle, true, !bUseRR, nLightFlags, false);
+
+        if (nLightFlags & 1)
+        {
+            m_bLightOnRL = DoTailLightEffect(0, matVehicle, false, !bUseRL, nLightFlags, false);
+            if (m_bLightOnRL)
+                DoTailLightEffect(1, matVehicle, false, !bUseRL, nLightFlags, false);
+        }
+    }
+}
+#endif
+
 static CColModel TestBladeCol;
 static CCollisionData TestBladeColData;
 static CColSphere TestBladeColSphere;

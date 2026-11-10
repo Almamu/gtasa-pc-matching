@@ -154,8 +154,11 @@ _RwFrameAddChild,_Z15RwFrameAddChildP7RwFrameS0_
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 __local_src_Game_Vehicles_Vehicle_?LIMIT_RC_PLANE_FORM_LIFT@?GD@??FlyingControl@CVehicle@@QAEXW4eFlightModel@@MMMM@Z@4MA,unk_8d3670
+__local_src_Game_Vehicles_Vehicle_?blueLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d3694
+__local_src_Game_Vehicles_Vehicle_?greenLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d3690
 __local_src_Game_Vehicles_Vehicle_?lightSizeMult@?BF@??DoHeadLightEffect@CVehicle@@QAEEHAAVCMatrix@@EE@Z@4MA,unk_8d3684
 __local_src_Game_Vehicles_Vehicle_?lightSizeMult@?O@??DoTailLightEffect@CVehicle@@QAEEHAAVCMatrix@@EEIE@Z@4MA,unk_8d3688
+__local_src_Game_Vehicles_Vehicle_?redLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d368c
 __local_src_Game_Vehicles_Vehicle__$Ed[?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A],sub_856a30
 __local_src_Game_Vehicles_Vehicle__$Ed[_TestBladeCol],unknown_libname_206
 __local_src_Game_Vehicles_Vehicle__BOAT_COLLISION_TURFORCEMULT,unk_871dd8
@@ -166,6 +169,8 @@ __local_src_Game_Vehicles_Vehicle__HEADER_CONST_100_3_6,unk_c1cc64
 __local_src_Game_Vehicles_Vehicle__HEADER_CONST_1_50,unk_c1cc60
 __local_src_Game_Vehicles_Vehicle__HEADER_CONST_3_6,unk_871d8c
 __local_src_Game_Vehicles_Vehicle__HEADER_CONST_50,unk_871d90
+__local_src_Game_Vehicles_Vehicle__HEADLIGHT_ZR350_ANGLE,unk_871e28
+__local_src_Game_Vehicles_Vehicle__HEADLIGHT_ZR350_RATE,unk_871e2c
 __local_src_Game_Vehicles_Vehicle__MAX_HORIZ_MOUSE_ACCEL,unk_871d88
 __local_src_Game_Vehicles_Vehicle__MIN_HORIZONTAL_ACCEL,unk_c1cc5c
 __local_src_Game_Vehicles_Vehicle__PLANE_STALL_ANGLE,unk_871d98
@@ -255,6 +260,7 @@ __real@3dcccccd,unk_858b1c
 __real@3e19999a,unk_858fcc
 __real@3e23d70b,unk_871e34
 __real@3e4ccccd,unk_858cc4
+__real@3e4f5c28,unk_871fdc
 __real@3e6147ae,unk_8717ac
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630

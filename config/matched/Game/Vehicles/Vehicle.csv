@@ -153,6 +153,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e1600,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightReflectionTwin@CVehicle@@QAEXAAVCMatrix@@@Z,matching,288,90,,,,
 6e1720,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightReflection@CVehicle@@QAEXAAVCMatrix@@IEE@Z,matching,96,90,,,,
 6e1780,src/Game/Vehicles/Vehicle.cpp,?DoTailLightEffect@CVehicle@@QAEEHAAVCMatrix@@EEIE@Z,matching,736,90,,,,
+6e1a60,src/Game/Vehicles/Vehicle.cpp,?DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z,nonmatching,3744,90,,,,
 6e2900,src/Game/Vehicles/Vehicle.cpp,?FillVehicleWithPeds@CVehicle@@QAEX_N@Z,matching,304,90,,,,
 6e2a30,src/Game/Vehicles/Vehicle.cpp,?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@H@Z,matching,32,90,,,,
 6e2a50,src/Game/Vehicles/Vehicle.cpp,?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@XZ,matching,112,90,,,,
