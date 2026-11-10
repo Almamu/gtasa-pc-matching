@@ -1,4 +1,5 @@
 label,base,offset
+CPedIntelligence__scalar_dtor,__placed_f5deb90,0
 CPed__ClearWeapon,__placed_f5e62b0,0
 CPed__RestartNonPartialAnims,__placed_f5ded50,0
 _CPedPool__isAllocatedAtIndex,__placed_f5e7b30,0
@@ -176,6 +177,7 @@ _sub_5E8830,__placed_f5e8830,0
 dummy_406D70,__placed_f406d70,0
 loc_5dea3b,__placed_f5dea00,59
 loc_5deac8,__placed_f5deab0,24
+loc_5deba8,__placed_f5deb90,24
 loc_5dec5c,__placed_f5dec10,76
 loc_5dec86,__placed_f5dec10,118
 loc_5dec9d,__placed_f5dec10,141

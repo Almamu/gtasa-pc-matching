@@ -12,6 +12,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5deaa0,src/Game/Peds/Ped.cpp,?CanBeInterruptedBySameEvent@CEventSoundQuiet@@UBE_NXZ,matching,16,90,,,,
 5deab0,src/Game/Peds/Ped.cpp,??_GCEventSoundQuiet@@UAEPAXI@Z,matching,32,90,,,,
 5dead0,src/Game/Peds/Ped.cpp,?GetEventPriority@CEventSoundQuiet@@UBEHXZ,matching,16,90,,,,
+5deb90,src/Game/Peds/Ped.cpp,??_GCPedIntelligence@@QAEPAXI@Z,matching,32,90,,,,
 5debb0,src/Game/Peds/Ped.cpp,?Initialise@CPed@@SAXXZ,matching,16,90,,,,
 5debc0,src/Game/Peds/Ped.cpp,?SetPedStats@CPed@@QAEXW4ePedStats@@@Z,matching,32,90,,,,
 5debe0,src/Game/Peds/Ped.cpp,?Update@CPed@@SAXXZ,matching,16,90,,,,
