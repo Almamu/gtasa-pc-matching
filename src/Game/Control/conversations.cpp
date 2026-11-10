@@ -811,21 +811,20 @@ void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
 }
 #endif
 
-#ifdef NONMATCHING
-// the original puts the return false before the inlined FindConversationForPed's tail, and this after everything
+// SecuROM moved it: dual, as VC10 gives Steam's bytes. The two tests are separate returns: one combined condition, or the
+// body inside an if, puts the return false after everything, where both compilers put it before the found pointer's block
 bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
 {
     CConversationForPed *pConv = FindConversationForPed(pPed);
 
-    if (pConv->m_CurrentNode >= 0 && pConv->m_Status != 1)
-    {
-        MakeUpperCase(pName);
-        return strcmp(pName, m_aNodes[pConv->m_CurrentNode].m_Name) == 0;
-    }
+    if (pConv->m_CurrentNode < 0)
+        return false;
+    if (pConv->m_Status == 1)
+        return false;
 
-    return false;
+    MakeUpperCase(pName);
+    return strcmp(pName, m_aNodes[pConv->m_CurrentNode].m_Name) == 0;
 }
-#endif
 
 // the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]
 bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomConversation)
@@ -871,11 +870,10 @@ bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversa
 }
 #endif
 
-#ifdef NONMATCHING
-// 4 bytes short, the rest the same calls in the same order: the original saves edi before the first timer test where this
-// saves it in the no/yes branch, copies m_LastTimeWeWereCloseEnough's store into each arm, and has no nop in the inlined
-// strcpy. PC tests the status as PED_SPEAKING, WAITINGFORINPUT, INACTIVE, reads the pad before the node index, and drops
-// Android's == true on IsPlayerInPositionForConversation and ConversationYesJustDown
+// SecuROM moved it: dual, as VC10 gives Steam's bytes. m_LastTimeWeWereCloseEnough is stored once after the speaking
+// branch and its else, where Android stores it in each. PC tests the status as PED_SPEAKING, WAITINGFORINPUT, INACTIVE,
+// reads the pad before the node index, and drops Android's == true on IsPlayerInPositionForConversation and
+// ConversationYesJustDown
 void CConversationForPed::Update()
 {
     if (m_pPed && m_bEnabled)
@@ -898,7 +896,7 @@ void CConversationForPed::Update()
                 if (CConversations::m_aNodes[m_CurrentNode].m_Speech < 0)
                     CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_Speech, m_pPed);
                 m_Status = STATUS_PED_SPEAKING;
-                m_LastChange = m_LastTimeWeWereCloseEnough = CTimer::GetTimeInMilliseconds();
+                m_LastChange = CTimer::GetTimeInMilliseconds();
             }
             else
             {
@@ -953,8 +951,8 @@ void CConversationForPed::Update()
                         m_Status = STATUS_PLAYER_SPEAKING;
                     }
                 }
-                m_LastTimeWeWereCloseEnough = CTimer::GetTimeInMilliseconds();
             }
+            m_LastTimeWeWereCloseEnough = CTimer::GetTimeInMilliseconds();
 
             if (m_Status == STATUS_PED_SPEAKING && CTimer::GetTimeInMilliseconds() > m_LastChange + 4000)
             {
@@ -971,7 +969,6 @@ void CConversationForPed::Update()
         m_Status = STATUS_INACTIVE;
     }
 }
-#endif
 
 // Equivalent: the crack rewrote the original's first `push 0` as a 5-byte push and padded with `mov esi, esi`
 void CConversations::Update()

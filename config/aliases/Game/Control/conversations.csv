@@ -1,4 +1,6 @@
 name,label
+??_C@_01NANMIPIL@N?$AA@,unk_8594e4
+??_C@_01NFFPALBN@Y?$AA@,unk_8594e0
 ??_C@_0BE@HIOGDBNJ@Ped2Pl_Conversation?$AA@,taskName
 ??_C@_0BF@EFMMNBBF@Ped2Pl_ConversationP?$AA@,aPed2pl_conve_0
 ?AbortLookAt@IKChainManager_c@@QAEXPAVCPed@@H@Z,_ZN16IKChainManager_c11AbortLookAtEP4CPedi
@@ -20,8 +22,10 @@ name,label
 ?PreloadMissionAudio@CAudioEngine@@QAEXEH@Z,_ZN12CAudioEngine19PreloadMissionAudioEhi
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?ReleasePlayerConversation@CAEPedSpeechAudioEntity@@SAXXZ,sub_4e3960
+?TheText@@3VCText@@A,TheText
 ?Update@CConversationForPed@@QAEXXZ,_ZN19CConversationForPed6UpdateEv
 ?Wind@CWeather@@2MA,_ZN8CWeather4WindE
+?gString@@3PADA,gString
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_AwkwardSayStatus@CConversations@@2HA,_ZN14CConversations18m_AwkwardSayStatusE
 ?m_SettingUpConversationNumNodes@CConversations@@2HA,unk_9691c8
