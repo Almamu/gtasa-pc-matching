@@ -22,6 +22,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 421110,src/Game/Control/carctrl.cpp,?GetVehicleClass@CVehicleModelInfo@@QBEHXZ,matching,16,90,,,,
 421140,src/Game/Control/carctrl.cpp,?IsCutsceneRunning@CCutsceneMgr@@SA_NXZ,matching,16,90,,,,
 421150,src/Game/Control/carctrl.cpp,??0CTaskComplexLeaveAnyCar@@QAE@H_N0@Z,matching,48,90,,,,
+421280,src/Game/Control/carctrl.cpp,?GetIsTree@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
+4212a0,src/Game/Control/carctrl.cpp,?GetIsPalmTree@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
 4212c0,src/Game/Control/carctrl.cpp,?GetIsAnyTree@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
 4212e0,src/Game/Control/carctrl.cpp,?Init@CCarCtrl@@SAXXZ,matching,208,90,,,,
 4213b0,src/Game/Control/carctrl.cpp,?ReInit@CCarCtrl@@SAXXZ,matching,144,90,,,,

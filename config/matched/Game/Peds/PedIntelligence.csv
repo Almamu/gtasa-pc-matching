@@ -1,9 +1,13 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4abe70,src/Game/Peds/PedIntelligence.cpp,?GetCurrentEvent@CPedIntelligence@@QBEPAVCEvent@@XZ,matching,16,90,,,,
 4abf50,src/Game/Peds/PedIntelligence.cpp,?IsRaining@CWeather@@SA_NXZ,matching,32,90,,,,
+5fe900,src/Game/Peds/PedIntelligence.cpp,?Tick@CTickCounter@@QAE_NXZ,matching,32,90,,,,
 5fe960,src/Game/Peds/PedIntelligence.cpp,?IsUserType@CEffectUserList@@QAE_NH@Z,matching,64,90,,,,
 5fe9c0,src/Game/Peds/PedIntelligence.cpp,?IsGangType@CPedType@@SA_NH@Z,matching,32,90,,,,
+5feac0,src/Game/Peds/PedIntelligence.cpp,?ResetTimer@CVehiclePotentialCollisionScanner@@QAEXXZ,matching,32,90,,,,
+5feb20,src/Game/Peds/PedIntelligence.cpp,??0CPedAcquaintanceScanner@@QAE@_N00@Z,matching,48,90,,,,
 5febe0,src/Game/Peds/PedIntelligence.cpp,??0CMentalState@@QAE@XZ,matching,48,90,,,,
+5fec40,src/Game/Peds/PedIntelligence.cpp,??0CDecisionSimple@@QAE@XZ,matching,48,90,,,,
 5fece0,src/Game/Peds/PedIntelligence.cpp,?FindTaskEventResponseByType@CPedIntelligence@@QBEPAVCTask@@H@Z,matching,48,90,,,,
 5fed10,src/Game/Peds/PedIntelligence.cpp,?FindTaskDefaultByType@CPedIntelligence@@QBEPAVCTask@@H@Z,matching,32,90,,,,
 5fef40,src/Game/Peds/PedIntelligence.cpp,??0CEventScriptedAttractor@@QAE@PAVC2dEffect@@PAVCEntity@@@Z,matching,48,90,,,,

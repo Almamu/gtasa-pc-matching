@@ -766,6 +766,8 @@ _eh_unwind_639530_3,__placed_x639530,0
 _eh_unwind_6396c0_0,__placed_x6396c0,0
 _eh_unwind_6397e0_0,__placed_x6397e0,0
 _sub_5FECC0,__placed_f5fecc0,0
+_sub_62EBA0,__placed_f62eba0,0
+_sub_62EBC0,__placed_f62ebc0,0
 _sub_6311C0,__placed_f6311c0,0
 _sub_632CE0,__placed_f632ce0,0
 _sub_632D50,__placed_f632d50,0
@@ -801,6 +803,8 @@ jpt_638064,__placed_f638040,268
 jpt_63860E,__placed_f6385d0,768
 loc_48e958,__placed_f48e940,24
 loc_62eb95,__placed_f62eb80,21
+loc_62ebaf,__placed_f62eba0,15
+loc_62ebd7,__placed_f62ebc0,23
 loc_62ece3,__placed_f62ec90,83
 loc_62ed93,__placed_f62ed40,83
 loc_62ee43,__placed_f62edf0,83
