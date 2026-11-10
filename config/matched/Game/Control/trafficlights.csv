@@ -11,6 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 49d580,src/Game/Control/trafficlights.cpp,?FindTrafficLightType@CTrafficLights@@SAHPAVCEntity@@@Z,matching,32,90,,,,
 49d5a0,src/Game/Control/trafficlights.cpp,?IsMITrafficLight@CTrafficLights@@SA_NH@Z,matching,112,90,,,,
 49d610,src/Game/Control/trafficlights.cpp,?ShouldCarStopForLight@CTrafficLights@@SAEPAVCVehicle@@_N@Z,matching,1184,90,,,,
+49dab0,src/Game/Control/trafficlights.cpp,?DisplayActualLight@CTrafficLights@@SAXPAVCEntity@@@Z,matching,2864,90,,,,
 84b450,src/Game/Control/trafficlights.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84b470,src/Game/Control/trafficlights.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84b490,src/Game/Control/trafficlights.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

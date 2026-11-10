@@ -10,6 +10,14 @@
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Core/TimeCycle.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Renderer/2DEffect.h"
+#include "../Renderer/Coronas.h"
+#include "../Renderer/Shadows.h"
+#include "../Renderer/pointlights.h"
+#include "../Renderer/specialfx.h"
+#include "../Renderer/weather.h"
 #define LIGHT_GREEN 0
 #define LIGHT_YELLOW 1
 #define LIGHT_RED 2
@@ -17,6 +25,10 @@
 
 #define DIR_NORTH_SOUTH 1
 #define DIR_WEST_EAST 2
+
+UInt8 aTrafficLightColoursR[3] = {0, 255, 255};
+UInt8 aTrafficLightColoursG[3] = {255, 128, 0};
+UInt8 aTrafficLightColoursB[3] = {0, 0, 0};
 
 bool DoesLineSegmentIntersect(float A1X, float A1Y, float A2X, float A2Y, float B1X, float B1Y, float B2X, float B2Y)
 {
@@ -196,6 +208,157 @@ UInt8 CTrafficLights::LightForPeds()
     if (Time < 16384 - 1000)
         return LIGHT_GREEN;
     return LIGHT_YELLOW;
+}
+
+// Android's without its MobileSettings test. What the asm shows besides: the facing test is a bool xor, all three point
+// light colours are MAX(50, c), the ground light multiplies by the brightness before the weather's (with no inline for
+// it, as the original reads it again for each colour), lightMult is a static (8a621c, in this file's data), and the
+// walk sign is an if chain on an int: a switch gives each case's temporaries slots of their own (0x60 more frame)
+void CTrafficLights::DisplayActualLight(CEntity *pEntity)
+{
+    UInt32 LightState;
+    Int32 BrightLightBase = CBrightLight::TRAFFICLIGHT_GREEN;
+
+    if (pEntity->GetMatrix().GetUp().z < 0.96f)
+        return;
+    if (pEntity->m_nFlags.bRenderDamaged)
+        return;
+
+    if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_3 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_4 ||
+        pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_5 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_GAY ||
+        pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_MIAMI)
+        BrightLightBase = CBrightLight::TRAFFICLIGHT_GREEN_SMALL;
+
+    if (FindTrafficLightType(pEntity) == DIR_NORTH_SOUTH)
+        LightState = LightForCars1_Visual();
+    else
+        LightState = LightForCars2_Visual();
+
+    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+    UInt32 ThisLight;
+    bool bObjectOrientationToCam =
+        DotProduct(TheCamera.GetMatrix().GetForward(), pEntity->GetMatrix().GetForward()) > 0.0f;
+    Int32 NumEffects = pBaseModel->GetNum2dEffects();
+    CVector CentralCoors(0.0f, 0.0f, 0.0f);
+
+    for (Int32 C = 0; C < NumEffects; C++)
+    {
+        C2dEffect *pEffect = pBaseModel->Get2dEffect(C);
+
+        if (pEffect->m_type == ET_LIGHT)
+        {
+            CVector LightCoors = pEntity->GetMatrix() * pEffect->m_posn;
+            CentralCoors += LightCoors;
+
+            if (pEffect->attr.l.m_colour.red > 200)
+            {
+                if (pEffect->attr.l.m_colour.green > 100)
+                    ThisLight = LIGHT_YELLOW;
+                else
+                    ThisLight = LIGHT_RED;
+            }
+            else
+                ThisLight = LIGHT_GREEN;
+
+            bool bFacingCam = pEffect->m_posn.y > 0.0f;
+            if (bFacingCam ^ bObjectOrientationToCam)
+            {
+                if (ThisLight == LightState)
+                {
+                    CCoronas::RegisterCorona(
+                        (UInt32)pEntity + C, NULL,
+                        aTrafficLightColoursR[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f),
+                        aTrafficLightColoursG[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f),
+                        aTrafficLightColoursB[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f), 255, LightCoors,
+                        CTimeCycle::GetSpriteSize() * 1.75f, 50.0f, CCoronas::CORONATYPE_SHINYSTAR,
+                        CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, false, 0.0f, false,
+                        1.5f, false, 15.0f, false, false);
+                    CBrightLights::RegisterOne(LightCoors, pEntity->GetMatrix().GetUp(),
+                                               pEntity->GetMatrix().GetRight(), CVector(0.0f, 0.0f, 0.0f),
+                                               LightState + BrightLightBase, 0, 0, 0);
+                }
+            }
+        }
+    }
+
+    if (NumEffects)
+    {
+        CentralCoors /= NumEffects;
+
+        if (LightState < LIGHT_OFF)
+        {
+            if (CWeather::TrafficLightsBrightness > 0.5f)
+            {
+                static float lightMult = 0.4f / 255.0f;
+                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, CentralCoors, CVector(0.0f, 0.0f, 0.0f), 14.0f,
+                                       lightMult * MAX(50, aTrafficLightColoursR[LightState]),
+                                       lightMult * MAX(50, aTrafficLightColoursG[LightState]),
+                                       lightMult * MAX(50, aTrafficLightColoursB[LightState]), CPointLights::FOGEFF_ON,
+                                       true, NULL);
+            }
+
+            if (CWeather::TrafficLightsBrightness > 0.05f)
+            {
+                CShadows::StoreStaticShadow(
+                    (UInt32)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors, 8.0f, 0.0f, 0.0f, -8.0f,
+                    128,
+                    aTrafficLightColoursR[LightState] * CTimeCycle::m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f *
+                        CWeather::TrafficLightsBrightness / 8.0f,
+                    aTrafficLightColoursG[LightState] * CTimeCycle::m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f *
+                        CWeather::TrafficLightsBrightness / 8.0f,
+                    aTrafficLightColoursB[LightState] * CTimeCycle::m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f *
+                        CWeather::TrafficLightsBrightness / 8.0f,
+                    12.0f, 1.0f, 40.0f, false, 0.0f);
+            }
+        }
+    }
+
+    CVector V1, V2;
+    bool bPedLights = true;
+
+    if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_4 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_GAY)
+    {
+        V1 = CVector(-0.141f, -0.157f, 1.607f);
+        V2 = CVector(0.189f, -0.157f, 1.848f);
+    }
+    else if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_5)
+    {
+        static CVector tV1(-0.044f, -0.261f, 1.561f);
+        static CVector tV2(0.222f, -0.261f, 1.867f);
+        V1 = tV1;
+        V2 = tV2;
+    }
+    else if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS)
+    {
+        static CVector ttV1(2.673f, 1.262f, -0.539f);
+        static CVector ttV2(2.673f, 0.713f, -0.127f);
+        V1 = ttV1;
+        V2 = ttV2;
+    }
+    else
+        bPedLights = false;
+
+    if (bPedLights)
+    {
+        Int32 PedLight = LightForPeds();
+        if (PedLight == LIGHT_RED)
+        {
+            CShinyTexts::RegisterOne(pEntity->GetMatrix() * CVector(V1.x, V1.y, V2.z),
+                                     pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V2.z),
+                                     pEntity->GetMatrix() * CVector(V1.x, V1.y, V1.z),
+                                     pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V1.z),
+                                     0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.0f, 1.0f, 1, 255, 0, 0, 60.0f);
+        }
+        // yellow: the walk sign flashes, drawn as green's every other 256 ms
+        else if (PedLight == LIGHT_GREEN || (CTimer::GetTimeInMilliseconds() & 0x100))
+        {
+            CShinyTexts::RegisterOne(pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V2.z),
+                                     pEntity->GetMatrix() * CVector(V2.x, V2.y, V2.z),
+                                     pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V1.z),
+                                     pEntity->GetMatrix() * CVector(V2.x, V2.y, V1.z), 1.0f, 0.0f, 0.5f, 0.0f, 1.0f,
+                                     1.0f, 0.5f, 1.0f, 1, 255, 255, 255, 60.0f);
+        }
+    }
 }
 
 bool CTrafficLights::ShouldCarStopForBridge(CVehicle *pCar)
