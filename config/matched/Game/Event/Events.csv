@@ -392,6 +392,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b3fc0,src/Game/Event/Events.cpp,?ComputeDamageAnim@CEventDamage@@QAEXPAVCPed@@_N@Z,nonmatching,2160,90,,,,
 4b4830,src/Game/Event/Events.cpp,?AffectsPed@CEventDeadPed@@UBE_NPAVCPed@@@Z,nonmatching,288,90,,,,
 4b4950,src/Game/Event/Events.cpp,?AffectsPed@CEventPotentialWalkIntoObject@@UBE_NPAVCPed@@@Z,matching,256,90,,,,
+4b4ac0,src/Game/Event/Events.cpp,?SetPedSafePosition@CEventKnockOffBike@@QAE_NPAVCPed@@@Z,matching,960,90,,,,
 4b4e80,src/Game/Event/Events.cpp,?ReportCriminalEvent@CEventKnockOffBike@@UBEXPAVCPed@@@Z,matching,96,90,,,,
 4b4ee0,src/Game/Event/Events.cpp,?AffectsPed@CEventGunAimedAt@@UBE_NPAVCPed@@@Z,nonmatching,240,00,,,,
 4b4fd0,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleOnFire@@UBE_NPAVCPed@@@Z,matching,224,90,,,,

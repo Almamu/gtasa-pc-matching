@@ -2588,6 +2588,74 @@ bool CEventKnockOffBike::AffectsPed(CPed *pPed) const
     return true;
 }
 
+bool CEventKnockOffBike::SetPedSafePosition(CPed *pPed)
+{
+    if (m_pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)m_pVehicle)->RideAnimData.m_fLeanAngle = 0.0f;
+        ((CBike *)m_pVehicle)->m_bLeanMatrix = false;
+        pPed->SetPedPositionInCar();
+    }
+    if (m_pVehicle->GetMatrix().GetUp().z < 0.0f)
+        pPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(m_pVehicle->GetHeading() + PI);
+    else
+        pPed->m_fDesiredHeading = m_pVehicle->GetHeading();
+    pPed->m_fCurrentHeading = pPed->m_fDesiredHeading;
+    pPed->SetHeading(pPed->m_fCurrentHeading);
+    if (m_pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE && !m_bWasDriver)
+    {
+        float fDotProd = DotProduct(m_pVehicle->GetMatrix().GetForward(), pPed->GetMatrix().GetForward());
+        float fMovePassenger = (1.0f - CMaths::Abs(fDotProd)) * 0.8f;
+        pPed->SetPosition(pPed->GetPosition() - fMovePassenger * pPed->GetMatrix().GetForward());
+    }
+    bool bFoundSafePos = true;
+    bool bAllowNodes = false;
+    if (pPed->GetHealth() <= 0.0f || m_pDraggingPed)
+        bAllowNodes = true;
+    CWorld::pIgnoreEntity = m_pVehicle;
+    pPed->m_pNOCollisionVehicle = m_pVehicle;
+    CVector vecOriginalPos = pPed->GetPosition();
+    if (pPed->TestCollision(false) || !CWorld::GetIsLineOfSightClear(m_pVehicle->GetPosition(), pPed->GetPosition(),
+                                                                     true, false, false, true, false, false, false))
+    {
+        pPed->GetMatrix().tz += 0.6f;
+        if (pPed->TestCollision(false) || !CWorld::GetIsLineOfSightClear(m_pVehicle->GetPosition(), pPed->GetPosition(),
+                                                                         true, false, false, true, false, false, false))
+        {
+            pPed->SetPosition(vecOriginalPos);
+            pPed->GetMatrix().tz -= 0.6f;
+            if (pPed->TestCollision(false) ||
+                !CWorld::GetIsLineOfSightClear(m_pVehicle->GetPosition(), pPed->GetPosition(), true, false, false, true,
+                                               false, false, false))
+            {
+                bFoundSafePos = pPed->PositionPedOutOfCollision(m_nExitDoor, m_pVehicle, bAllowNodes);
+            }
+        }
+        if (bFoundSafePos)
+            pPed->m_pNOCollisionVehicle = m_pVehicle;
+    }
+    else if (m_eWeaponUsed == WEAPONTYPE_RAMMEDBYCAR)
+    {
+        pPed->GetMatrix().tz += 0.5f;
+        if (pPed->TestCollision(false) || !CWorld::GetIsLineOfSightClear(m_pVehicle->GetPosition(), pPed->GetPosition(),
+                                                                         true, false, false, true, false, false, false))
+            pPed->SetPosition(vecOriginalPos);
+    }
+    if (bFoundSafePos)
+    {
+        pPed->m_nPedFlags.bKnockedOffBike = true;
+        if (pPed->m_pGroundPhysical)
+        {
+            pPed->m_pGroundPhysical->CleanUpOldReference((CEntity **)&pPed->m_pGroundPhysical);
+            pPed->m_pGroundPhysical = NULL;
+        }
+        pPed->m_nPedFlags.bIsStanding = false;
+        pPed->SetWasStanding(false);
+    }
+    CWorld::pIgnoreEntity = NULL;
+    return bFoundSafePos;
+}
+
 bool CEventKnockOffBike::IsCriminalEvent() const
 {
     return true;
