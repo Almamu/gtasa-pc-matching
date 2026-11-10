@@ -57,7 +57,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6924f0,src/Game/Task/TaskSecondary.cpp,?SetControlType@CTaskSimpleDuck@@QAE_NE@Z,matching,64,90,,,,
 692530,src/Game/Task/TaskSecondary.cpp,?SetDuckTimer@CTaskSimpleDuck@@QAEXG@Z,matching,32,90,,,,
 692550,src/Game/Task/TaskSecondary.cpp,?DeleteDuckAnimCB@CTaskSimpleDuck@@KAXPAVCAnimBlendAssociation@@PAX@Z,nonmatching,77,90,,,,
-692610,src/Game/Task/TaskSecondary.cpp,?CanPedDuck@CTaskSimpleDuck@@SA_NPAVCPed@@@Z,nonmatching,112,90,,,,
+692610,src/Game/Task/TaskSecondary.cpp,?CanPedDuck@CTaskSimpleDuck@@SA_NPAVCPed@@@Z,matching,112,90,,,,
 692680,src/Game/Task/TaskSecondary.cpp,??0CTaskSimpleDuckWhileShotsWhizzing@@QAE@G@Z,matching,96,90,,,,
 6926e0,src/Game/Task/TaskSecondary.cpp,?GetTaskType@CTaskSimpleDuckWhileShotsWhizzing@@UBEHXZ,matching,16,90,,,,
 6926f0,src/Game/Task/TaskSecondary.cpp,??1CTaskSimpleDuckWhileShotsWhizzing@@UAE@XZ,matching,16,90,,,,

@@ -1479,8 +1479,6 @@ void CTaskSimpleDuck::DeleteDuckAnimCB(CAnimBlendAssociation *pAnim, void *pData
 }
 #endif
 
-#ifdef NONMATCHING
-// 18 bytes differ: the test of bCrouchFire comes out shorter here
 bool CTaskSimpleDuck::CanPedDuck(CPed *pPed)
 {
     if (pPed->IsPlayer() && pPed->GetMoveState() >= PEDMOVE_RUN)
@@ -1489,12 +1487,11 @@ bool CTaskSimpleDuck::CanPedDuck(CPed *pPed)
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
 
     if (!(pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE || pWeaponInfo->GetWeaponFireType() == FIRETYPE_USE ||
-          pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_SPRAYCAN || pWeaponInfo->bCrouchFire))
+          pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_SPRAYCAN || pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE)))
         return false;
 
     return true;
 }
-#endif
 
 CTaskSimpleDuckWhileShotsWhizzing::CTaskSimpleDuckWhileShotsWhizzing(const uint16 nLengthOfDuck)
     : CTaskSimpleDuck(DUCK_STANDALONE, nLengthOfDuck, -1)

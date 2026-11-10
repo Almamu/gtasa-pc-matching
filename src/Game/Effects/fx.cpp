@@ -118,8 +118,6 @@ void Fx_c::ExitStaticSystems()
     g_fxMan.DestroyFxSystem(m_fxSysGlass);
 }
 
-#ifdef NONMATCHING
-// Right but for vec.MagnitudeSqr(): the original squares x, z and y, on the stack in that order, and this z, y and x.
 void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
 {
     if (!CLocalisation::Blood())
@@ -127,7 +125,9 @@ void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
         return;
     }
 
-    if ((TheCamera.GetPosition() - pos).MagnitudeSqr() > 25.0f * 25.0f)
+    CVector vec = TheCamera.GetPosition() - pos;
+    // FAKEMATCH (#1587): the original squares x, z and y in that order; MagnitudeSqr() gives z, y, x
+    if (vec.y * vec.y + vec.z * vec.z + vec.x * vec.x > 25.0f * 25.0f)
     {
         return;
     }
@@ -164,14 +164,12 @@ void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
                                      8000 + (CGeneral::GetRandomNumber() & 4095), 1.0f);
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// As in AddBlood, and with the same squares in another order at the top.
 void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
 {
     CVector vec = TheCamera.GetPosition() - pos;
-    if (vec.MagnitudeSqr() > 25.0f * 25.0f)
+    // FAKEMATCH (#1587): the original squares x, z and y in that order; MagnitudeSqr() gives z, y, x
+    if (vec.y * vec.y + vec.z * vec.z + vec.x * vec.x > 25.0f * 25.0f)
     {
         return;
     }
@@ -194,7 +192,6 @@ void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
         g_fx.m_fxSysBlood->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, lightMult, 0.6f, false);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Right but for the calls in the loop. The original loads g_fx.m_fxSysSpark into ecx among the pushes and overrides it with
