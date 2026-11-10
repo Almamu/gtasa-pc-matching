@@ -88,6 +88,7 @@ _ZN14CStreamingInfo16SetCdPosnAndSizeEjj,__placed_f4075e0,0
 _ZN14CStreamingInfo4InitEv,__placed_f407460,0
 _ZN14CStreamingInfo9AddToListEPS_,__placed_f407480,0
 _ZN14CStreamingInfo9GetCdPosnEv,__placed_f407520,0
+_ZN6CCheat23IsPopulationCheatActiveEv,__placed_f407410,0
 _ZN9CLinkListIP7CEntityE6InsertERKS1_,__placed_f408230,0
 _ZN9CTxdStore16GetParentTxdSlotEi,__placed_f408370,0
 _getAmbulanceModelId,__placed_f407d30,0
@@ -110,6 +111,7 @@ _sub_40B470,__placed_f40b470,0
 _sub_40B4B0,__placed_f40b4b0,0
 _sub_40D270,__placed_f40d270,0
 dummy_407A10,__placed_f407a10,0
+loc_40745b,__placed_f407410,75
 loc_40752c,__placed_f407520,12
 loc_40754d,__placed_f407540,13
 loc_4075ac,__placed_f4075a0,12
