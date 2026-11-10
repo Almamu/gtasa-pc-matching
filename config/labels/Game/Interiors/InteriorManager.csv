@@ -1,4 +1,6 @@
 label,base,offset
+Interior_stuff_ctor,__placed_f597fe0,0
+Interior_stuff_dtor,__placed_f597ff0,0
 _ZN17InteriorManager_c12ActivatePedsEh,__placed_f598080,0
 _ZN17InteriorManager_c14AreAnimsLoadedEi,__placed_f5980f0,0
 _ZN17InteriorManager_c14GetBoundingBoxEP7CEntityP7CVecto,__placed_f598090,0

@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+597fe0,src/Game/Interiors/InteriorManager.cpp,??0InteriorGroup_c@@QAE@XZ,matching,16,90,,,,
+597ff0,src/Game/Interiors/InteriorManager.cpp,??1InteriorGroup_c@@QAE@XZ,matching,16,90,,,,
 598010,src/Game/Interiors/InteriorManager.cpp,?Exit@InteriorManager_c@@QAEXXZ,matching,80,90,,,,
 598060,src/Game/Interiors/InteriorManager.cpp,?Freeze@InteriorManager_c@@QAEXE@Z,matching,16,90,,,,
 598070,src/Game/Interiors/InteriorManager.cpp,?Activate@InteriorManager_c@@QAEXE@Z,matching,16,90,,,,
