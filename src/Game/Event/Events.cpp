@@ -2245,7 +2245,9 @@ CEventChatPartner::~CEventChatPartner()
 
 bool CEventChatPartner::AffectsPed(CPed *pPed) const
 {
-    return pPed->IsAlive() && m_pOtherPed;
+    if (pPed->IsAlive() && m_pOtherPed)
+        return true;
+    return false;
 }
 
 CEventSexyPed::CEventSexyPed(CPed *pSexyPed)
@@ -2466,13 +2468,7 @@ bool CEventAcquaintancePed::AffectsPed(CPed *pPed) const
 
 bool CEventSeenCop::AffectsPed(CPed *pPed) const
 {
-    if (!m_pAcquaintancePed)
-        return false;
-    if (pPed->m_pFire)
-        return false;
-    if (!pPed->IsAlive() || !m_pAcquaintancePed->IsAlive())
-        return false;
-    return !CPedGroups::AreInSameGroup(pPed, m_pAcquaintancePed);
+    return CEventAcquaintancePed::AffectsPed(pPed);
 }
 
 CEventVehicleThreat::CEventVehicleThreat(CVehicle *pThreatVehicle)
@@ -3172,6 +3168,14 @@ CEventInWater::CEventInWater(const float fBuoyancyFraction)
 
 CEventInWater::~CEventInWater()
 {
+}
+
+bool CEventInWater::AffectsPed(CPed *pPed) const
+{
+    CTask *pTask = pPed->GetPedIntelligence()->GetTaskActive();
+    if (!pPed->IsPlayer() && pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_IN_WATER)
+        return false;
+    return pPed->IsAlive() ? true : false;
 }
 
 bool CEventInWater::TakesPriorityOver(const CEvent &otherEvent) const

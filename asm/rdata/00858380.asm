@@ -817,7 +817,7 @@ extern dummy_4E77B0:near
 extern dummy_4E78C0:near
 extern dummy_4E7920:near
 extern eventknockped_clone:near
-extern notthis_knockoverbycarevent:near
+extern CEventInWater__m14:near
 extern sub_4ace30:near
 extern sub_4b6cc0:near
 extern sub_4cdf50:near
@@ -5903,7 +5903,7 @@ dd offset dummy_4B1390
 dd offset dummy_4B13B0
 dd offset dummy_4B13A0
 dd offset dummy_4B7810
-dd offset notthis_knockoverbycarevent
+dd offset CEventInWater__m14
 dd offset _ZNK6CEvent15AffectsPedGroupEP9CPedGroup
 dd offset _ZNK6CEvent15IsCriminalEventEv
 dd offset _ZNK6CEvent19ReportCriminalEventEP4CPed

@@ -74,6 +74,7 @@ name,label
 ??_7CEventGunShotWhizzedBy@@6B@,__vt__CEventGunShotWhizzedBy
 ??_7CEventHitByWaterCannon@@6B@,_vmt_CEvent_85B488
 ??_7CEventInAir@@6B@,_ZTV11CEventInAir
+??_7CEventInWater@@6B@,_vmt_CEvent_85B4C8
 ??_7CEventKnockOffBike@@6B@,_vmt_CEvent_85B2E0
 ??_7CEventObjectCollision@@6B@,_vmt_CEvent_85ACA8
 ??_7CEventPedCollisionWithPed@@6B@,__vt__CEventPedCollisionWithPed
@@ -130,7 +131,7 @@ name,label
 ?AffectsPed@CEventAttractor@@UBE_NPAVCPed@@@Z,CEventAttractor__m14
 ?AffectsPed@CEventBuildingCollision@@UBE_NPAVCPed@@@Z,CEventBuildingCollision__m14
 ?AffectsPed@CEventCarUpsideDown@@UBE_NPAVCPed@@@Z,_ZNK19CEventCarUpsideDown10AffectsPedEv
-?AffectsPed@CEventChatPartner@@UBE_NPAVCPed@@@Z,_CEvent_85B070__m14
+?AffectsPed@CEventChatPartner@@UBE_NPAVCPed@@@Z,_ZNK17CEventChatPartner10AffectsPedEv
 ?AffectsPed@CEventCopCarBeingStolen@@UBE_NPAVCPed@@@Z,_ZNK23CEventCopCarBeingStolen10AffectsPedEP4CPed
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?AffectsPed@CEventDanger@@UBE_NPAVCPed@@@Z,CEventDanger__m14
@@ -141,6 +142,7 @@ name,label
 ?AffectsPed@CEventGunShot@@UBE_NPAVCPed@@@Z,CEventGunShot__m14
 ?AffectsPed@CEventGunShotWhizzedBy@@UBE_NPAVCPed@@@Z,CEventGunShotWhizzedBy__m14
 ?AffectsPed@CEventInAir@@UBE_NPAVCPed@@@Z,_ZNK11CEventInAir10AffectsPedEP4CPed
+?AffectsPed@CEventInWater@@UBE_NPAVCPed@@@Z,CEventInWater__m14
 ?AffectsPed@CEventKnockOffBike@@UBE_NPAVCPed@@@Z,_ZNK18CEventKnockOffBike10AffectsPedEv
 ?AffectsPed@CEventObjectCollision@@UBE_NPAVCPed@@@Z,sub_4ace30
 ?AffectsPed@CEventPedCollisionWithPed@@UBE_NPAVCPed@@@Z,CEventPedCollisionWithPed__m14
@@ -174,6 +176,7 @@ name,label
 ?Clone@CEventGroupEvent@@UBEPAVCEvent@@XZ,_ZNK16CEventGroupEvent5CloneEv
 ?Clone@CEventHitByWaterCannon@@UBEPAVCEvent@@XZ,CEvent_85B488__clone
 ?Clone@CEventInAir@@UBEPAVCEvent@@XZ,_ZNK11CEventInAir5CloneEv
+?Clone@CEventInWater@@UBEPAVCEvent@@XZ,dummy_4B7810
 ?Clone@CEventKnockOffBike@@UBEPAVCEvent@@XZ,_ZNK18CEventKnockOffBike5CloneEv
 ?Clone@CEventObjectCollision@@UBEPAVCEvent@@XZ,sub_4b6cc0
 ?Clone@CEventScriptCommand@@UBEPAVCEvent@@XZ,_ZNK19CEventScriptCommand5CloneEv
