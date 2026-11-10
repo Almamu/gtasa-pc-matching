@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+608f00,src/Game/Task/TaskAttack.cpp,?GetAnimLoopStart@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
 61c150,src/Game/Task/TaskAttack.cpp,?GetAnimFireTime@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
 61c2e0,src/Game/Task/TaskAttack.cpp,??0CEventVehicleDamageWeapon@@QAE@PAVCVehicle@@PAVCEntity@@W4eWeaponType@@@Z,matching,48,90,,,,
 61c310,src/Game/Task/TaskAttack.cpp,??1CEventVehicleDamageWeapon@@UAE@XZ,matching,16,90,,,,

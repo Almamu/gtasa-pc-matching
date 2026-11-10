@@ -518,6 +518,7 @@ dummy_61C150,__placed_f61c150,0
 dummy_620480,__placed_f620480,0
 dummy_622790,__placed_f622790,0
 jpt_625533,__placed_f625270,1840
+loc_608f0e,__placed_f608f00,14
 loc_61c15e,__placed_f61c150,14
 loc_61c37f,__placed_f61c330,79
 loc_61c3a8,__placed_f61c390,24
@@ -2386,6 +2387,7 @@ loc_62eaf3,__placed_f62e8b0,579
 loc_62eb3b,__placed_f62e8b0,651
 loc_62eb4d,__placed_f62e8b0,669
 loc_62eb50,__placed_f62e8b0,672
+sub_608f00,__placed_f608f00,0
 sub_61c3d0,__placed_f61c3d0,0
 sub_61c420,__placed_f61c420,0
 sub_61c650,__placed_f61c650,0
