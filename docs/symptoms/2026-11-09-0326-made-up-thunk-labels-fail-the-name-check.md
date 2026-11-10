@@ -9,3 +9,6 @@ that `cl`'s `_$E<n>` doesn't agree with. Accepting the `atexit` function first d
 
 **Try:** rename the label to its placeholder, `sub_<address>`, in the initialiser's asm file and in the unit's
 `config/labels` row, run `build.py`, then accept. Both matched like that (#383).
+
+**Fixed:** accepting the `atexit` function first is enough now: a reference to a function recorded under the same key
+passes the name check whatever its label. No rename is needed.

@@ -8,3 +8,6 @@ Family: tools
 
 Seen again with `CPedDamageResponseCalculator::AccountForPedDamageStats` (`4ad430`, #36): the same `max` alias, the same
 four bytes (`4ad537`, file offset `0xac937`).
+
+**Fixed:** the `max` row came from the label mix-up in `2026-11-08-0210-accept-drops-the-underscore-of-a-label.md`,
+which `try-func.py` no longer makes. The way to find a wrong alias above still holds for any other.

@@ -10,3 +10,6 @@ symbol a scalar `new` uses. Once `<new>` is included, the same source calls `??_
 
 **Fix:** `#include <new>` in the file (stuntjump.cpp and ColStore.cpp do), then record the copy: it adds a
 `??_U@YAPAXI@Z,_Znaj` row and leaves `??2` alone. Check `git diff config/aliases` afterwards.
+
+`try-func.py` now refuses to record such a copy while the row is `_Znwj`, and says to include `<new>`, rather than
+rewriting the row.
