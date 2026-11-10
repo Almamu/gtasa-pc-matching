@@ -12,6 +12,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c0570,src/Game/Vehicles/Bmx.cpp,??_GCBmx@@UAEPAXI@Z,matching,32,90,,,,
 6c0590,src/Game/Vehicles/Bmx.cpp,?ProcessBunnyHop@CBmx@@QAEXXZ,matching,640,90,,,,
 6c0810,src/Game/Vehicles/Bmx.cpp,?PreRender@CBmx@@UAEXXZ,matching,3168,90,8483e0,48,cc,8483e0
+6c1470,src/Game/Vehicles/Bmx.cpp,?ProcessAI@CBmx@@UAE_NAAI@Z,matching,3024,90,,,,
 853640,src/Game/Vehicles/Bmx.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 853660,src/Game/Vehicles/Bmx.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 853680,src/Game/Vehicles/Bmx.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
