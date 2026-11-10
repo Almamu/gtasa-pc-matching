@@ -1,4 +1,5 @@
 name,label
+??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
 ??0CTaskComplexFallAndGetUp@@QAE@W4AnimationId@@W4AssocGroupId@@H@Z,CTaskComplexFallAndGetUp__ctor
 ??0CTaskComplexJump@@QAE@H@Z,??0CTaskComplexJump@@QAE@I@Z
 ??0CTaskSimpleAchieveHeading@@QAE@MMM@Z,CTaskSimpleMoveAchieveHeading__ctor
@@ -8,6 +9,7 @@ name,label
 ??0CTaskSimpleHitWall@@QAE@XZ,CTaskSimpleHitWall__ctor
 ??0CTaskSimpleNone@@QAE@XZ,_ZN15CTaskSimpleNoneC2Ev
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
+??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
 ??3CPointRoute@@SAXPAX@Z,_ZN11CPointRoutedlEPv
 ??_7CTaskComplexEvasiveCower@@6B@,__vt__CTask_86F3BC
 ??_7CTaskComplexEvasiveStep@@6B@,__vt__CTaskComplexEvasiveStep
@@ -58,6 +60,7 @@ name,label
 ?Clone@CTaskSimpleHitWall@@UBEPAVCTask@@XZ,_ZNK18CTaskSimpleHitWall5CloneEv
 ?Clone@CTaskSimpleHurtPedWithCar@@UBEPAVCTask@@XZ,_ZNK25CTaskSimpleHurtPedWithCar5CloneEv
 ?Clone@CTaskSimpleKillPedWithCar@@UBEPAVCTask@@XZ,_ZNK25CTaskSimpleKillPedWithCar5CloneEv
+?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ComputeEvasiveStepMoveDir@CTaskComplexHitPedWithCar@@SA?AVCVector@@ABVCPed@@PAVCVehicle@@@Z,sub_653b40
 ?ComputeRouteRoundBigCar@CTaskComplexWalkRoundCar@@AAEMPBVCPed@@@Z,sub_656bb0
 ?ComputeRouteRoundSmallCar@CTaskComplexWalkRoundCar@@AAEMPBVCPed@@@Z,sub_6544f0
@@ -98,6 +101,7 @@ name,label
 ?CreateSubTask@CTaskComplexWalkRoundObject@@ABEPAVCTask@@HPBVCPed@@@Z,sub_655290
 ?DettachPedFromEntity@CPed@@QAEXXZ,_ZN4CPed20DettachPedFromEntityEv
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
+?From@CPointRoute@@QAEXABV1@@Z,sub_63a040
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexEvasiveCower@@UBEHXZ,CTask_86F3BC__getId
 ?GetTaskType@CTaskComplexEvasiveDiveAndGetUp@@UBEHXZ,_ZNK31CTaskComplexEvasiveDiveAndGetUp11GetTaskTypeEv
@@ -132,9 +136,15 @@ name,label
 ?ProcessPed@CTaskSimpleKillPedWithCar@@UAE_NPAVCPed@@@Z,_ZN25CTaskSimpleKillPedWithCar10ProcessPedEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_LargeMovedEpsSqr@CTaskComplexWalkRoundBuildingAttempt@@2MB,unk_86f150
+?ms_fDamage@CTaskSimpleHurtPedWithCar@@2MB,unk_86f134
+?ms_fDamage@CTaskSimpleKillPedWithCar@@2MB,unk_86f130
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
+?ms_fMinDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f11c
 ?ms_fMinDieImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f120
+?ms_fMinPlayerDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f124
 ?ms_fMinPlayerDieImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f128
+?ms_fMinVertDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_858b3c
 ?ms_fObjectDotAngleChangedThreshold@CTaskComplexWalkRoundObject@@2MB,unk_86f160
 ?ms_fObjectPosChangedThresholdSq@CTaskComplexWalkRoundObject@@2MB,unk_86f15c
 ?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,unk_8d22b0
@@ -151,12 +161,7 @@ __real@3eb33333,unk_858f9c
 __real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@3ff921fb60000000,unk_86f418
-??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
-?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
-?ms_LargeMovedEpsSqr@CTaskComplexWalkRoundBuildingAttempt@@2MB,unk_86f150
-??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
-?ms_fDamage@CTaskSimpleHurtPedWithCar@@2MB,unk_86f134
-?ms_fDamage@CTaskSimpleKillPedWithCar@@2MB,unk_86f130
-?ms_fMinDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f11c
-?ms_fMinPlayerDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f124
-?ms_fMinVertDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_858b3c
+__real@42a00000,unk_858a14
+__real@437a0000,unk_859f80
+__real@48435000,unk_86c688
+__real@bf4ccccd,unk_858c9c

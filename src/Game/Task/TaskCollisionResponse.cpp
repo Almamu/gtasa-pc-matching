@@ -345,17 +345,13 @@ CTask *CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(CPed *pPed)
     return pTask;
 }
 
-#ifdef NONMATCHING
-// the original writes the sub task type straight into its argument slot (`mov [esp+4], 0x386` then `0x1f7`) before
-// the tail jump to CreateSubTask; this goes through a register first.
+// PC's returns from each branch: the two tail calls merge, with the type stored in the argument slot
 CTask *CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask(CPed *pPed)
 {
-    int iSubTaskType = CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING;
-    if (!m_bAchieveHeadingFirst)
-        iSubTaskType = CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE;
-    return CreateSubTask(iSubTaskType);
+    if (m_bAchieveHeadingFirst)
+        return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING);
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE);
 }
-#endif
 
 CTask *CTaskComplexEvasiveDiveAndGetUp::ControlSubTask(CPed *pPed)
 {
@@ -506,18 +502,17 @@ bool CTaskComplexHitPedWithCar::HitKillsPed(CPed *pPed) const
     return false;
 }
 
-#ifdef NONMATCHING
-// the original keeps the first test's `return true` inline, right after it (`jp` past it), and the second test jumps
-// back to it; written as two ifs or as one `||`, cl puts the true return after the second test (`jnp`).
+// PC's tests the minimum first, as an if-else chain with a return in each arm
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed *pPed) const
 {
     const float fMinImpulse = pPed->IsPlayer() ? ms_fMinPlayerDamageImpulse : ms_fMinDamageImpulse;
-    if (m_fImpulseMagnitude > fMinImpulse ||
-        (pPed->m_vecDamageNormal.z < -0.8f && m_fImpulseMagnitude > ms_fMinVertDamageImpulse))
+    if (fMinImpulse < m_fImpulseMagnitude)
         return true;
-    return false;
+    else if (pPed->m_vecDamageNormal.z < -0.8f && m_fImpulseMagnitude > ms_fMinVertDamageImpulse)
+        return true;
+    else
+        return false;
 }
-#endif
 
 #ifdef NONMATCHING
 // the original tail-merges the four cases in pairs (right/forward, negated or not) and lays them out as cases 1, 2,
@@ -562,20 +557,16 @@ CTaskSimpleKillPedWithCar::~CTaskSimpleKillPedWithCar()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
-#ifdef NONMATCHING
-// the original reloads 250.0f for the clamp and converts the time once; differs from +15.
+// PC's clamps the float with a conditional expression and converts it once
 void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
 {
     if (FindPlayerVehicle(-1, false) != m_pVehicle)
         return;
-    uint8 nTime;
-    if (m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f > 250.0f)
-        nTime = 250;
-    else
-        nTime = m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f;
+    uint8 nTime = m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f > 250.0f
+                      ? 250.0f
+                      : m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f;
     CPad::GetPad(0)->StartShake(40000 / nTime, nTime, 0);
 }
-#endif
 
 #ifdef NONMATCHING
 // not worked through: the frame and the order of the constants differ (data at 31bb).
@@ -976,8 +967,6 @@ float CTaskComplexWalkRoundCar::ComputeRoute(const CPed *pPed)
     return ComputeRouteRoundSmallCar(pPed);
 }
 
-#ifdef NONMATCHING
-// not worked through: differs from +a, around the saved nominal radius.
 float CTaskComplexWalkRoundCar::ComputeRouteRoundBigCar(const CPed *pPed)
 {
     const int iSide = CPedGeometryAnalyser::ComputeEntityHitSide(*pPed, *m_pVehicle);
@@ -1024,7 +1013,6 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundBigCar(const CPed *pPed)
     }
     return 0.0f;
 }
-#endif
 
 #ifdef NONMATCHING
 // the plane distances add up in another order: the original adds dists[side] after the whole dot product, cl adds it
