@@ -771,9 +771,11 @@ bool CEventObjectCollision::AffectsPed(CPed *pPed) const
 {
     if (pPed->m_pAttachToEntity)
         return false;
-    if (m_pObject && !m_pObject->m_nPhysicalFlags.bDoorPhysics && !pPed->IsPlayer())
-        return pPed->IsAlive();
-    return false;
+    if (!m_pObject)
+        return false;
+    if (m_pObject->m_nPhysicalFlags.bDoorPhysics)
+        return false;
+    return !pPed->IsPlayer() && pPed->IsAlive();
 }
 
 bool CEventObjectCollision::IsHeadOnCollision(const CPed &ped) const
@@ -3085,13 +3087,18 @@ bool CEventLeaderEnteredCarAsDriver::TakesPriorityOver(const CEvent &otherEvent)
 
 bool CEventLeaderEnteredCarAsDriver::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
-    if (m_pVehicle && pPedGroup->m_followLeader)
+    if (m_pVehicle == NULL)
+        return false;
+    if (!pPedGroup->m_followLeader)
+        return false;
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    for (int i = 0; i < 7; i++)
     {
-        for (int i = 0; i < 7; i++)
+        CPed *pMember = membership.GetMember(i);
+        if (pMember)
         {
-            CPed *pMember = pPedGroup->GetGroupMembership()->GetMember(i);
-            if (pMember && (!pMember->m_nPedFlags.bInVehicle || pMember->m_pMyVehicle != m_pVehicle ||
-                            pMember->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR)))
+            if (!pMember->m_nPedFlags.bInVehicle || pMember->m_pMyVehicle != m_pVehicle ||
+                pMember->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
                 return true;
         }
     }

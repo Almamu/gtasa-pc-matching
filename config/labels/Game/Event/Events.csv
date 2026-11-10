@@ -97,6 +97,7 @@ CEventGunShot__m3C,__placed_f4ac700,0
 CEventGunShot__m40,__placed_f4b6b20,0
 CEventGunShot__mC,__placed_f4ac6c0,0
 CEventGunShot__scalar_dtor,__placed_f4b58e0,0
+CEventLeaderEnteredCarAsDriver__m18,__placed_f4b0ef0,0
 CEventLeaderExitedCarAsDriver__m18,__placed_f4b0f80,0
 CEventPedCollisionWithPed__clone,__placed_f4b6c40,0
 CEventPedCollisionWithPed__ctor,__placed_f4ac990,0
@@ -811,6 +812,9 @@ loc_4accd9,__placed_f4acb10,457
 loc_4acce1,__placed_f4acb10,465
 loc_4acd7d,__placed_f4accf0,141
 loc_4ace0b,__placed_f4acdd0,59
+loc_4ace4c,__placed_f4ace30,28
+loc_4ace52,__placed_f4ace30,34
+loc_4ace71,__placed_f4ace30,65
 loc_4acee6,__placed_f4ace80,102
 loc_4acf8d,__placed_f4acf00,141
 loc_4ad02b,__placed_f4acff0,59
@@ -1069,6 +1073,11 @@ loc_4b0ddb,__placed_f4b0da0,59
 loc_4b0e13,__placed_f4b0e00,19
 loc_4b0e1a,__placed_f4b0e00,26
 loc_4b0e4b,__placed_f4b0e00,75
+loc_4b0f05,__placed_f4b0ef0,21
+loc_4b0f0b,__placed_f4b0ef0,27
+loc_4b0f12,__placed_f4b0ef0,34
+loc_4b0f4b,__placed_f4b0ef0,91
+loc_4b0f59,__placed_f4b0ef0,105
 loc_4b0f90,__placed_f4b0f80,16
 loc_4b0fc8,__placed_f4b0f80,72
 loc_4b0ff0,__placed_f4b0f80,112
@@ -1693,6 +1702,7 @@ loc_4b7e32,__placed_f4b7df0,66
 loc_4b7e3a,__placed_f4b7df0,74
 nullsub_248,__placed_f4ac400,0
 sub_4ac050,__placed_f4ac050,0
+sub_4ace30,__placed_f4ace30,0
 sub_4ace80,__placed_f4ace80,0
 sub_4ad1e0,__placed_f4ad1e0,0
 sub_4ad430,__placed_f4ad430,0

@@ -68,6 +68,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4acdb0,src/Game/Event/Events.cpp,?GetLifeTime@CEventObjectCollision@@UBEHXZ,matching,16,90,,,,
 4acdc0,src/Game/Event/Events.cpp,?GetEventPriority@CEventObjectCollision@@UBEHXZ,matching,16,90,,,,
 4acdd0,src/Game/Event/Events.cpp,??1CEventObjectCollision@@UAE@XZ,matching,96,90,839a20,32,cc,839a20
+4ace30,src/Game/Event/Events.cpp,?AffectsPed@CEventObjectCollision@@UBE_NPAVCPed@@@Z,matching,80,90,,,,
 4ace80,src/Game/Event/Events.cpp,?IsHeadOnCollision@CEventObjectCollision@@QBE_NABVCPed@@@Z,matching,112,90,,,,
 4acef0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventObjectCollision@@UBE_NABVCEvent@@@Z,matching,16,90,,,,
 4acf00,src/Game/Event/Events.cpp,??0CEventBuildingCollision@@QAE@GMPBVCBuilding@@ABVCVector@@1H@Z,matching,176,90,839a40,32,cc,839a40
@@ -275,6 +276,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b0d90,src/Game/Event/Events.cpp,?GetEventPriority@CEventVehicleDied@@UBEHXZ,matching,16,90,,,,
 4b0da0,src/Game/Event/Events.cpp,??1CEventVehicleDied@@UAE@XZ,matching,96,90,83a050,32,cc,83a050
 4b0e00,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleDied@@UBE_NPAVCPed@@@Z,nonmatching,96,90,,,,
+4b0ef0,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventLeaderEnteredCarAsDriver@@UBE_NPAVCPedGroup@@@Z,matching,128,90,,,,
 4b0f80,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventLeaderExitedCarAsDriver@@UBE_NPAVCPedGroup@@@Z,matching,144,90,,,,
 4b1050,src/Game/Event/Events.cpp,?AffectsPed@CEventOnFire@@UBE_NPAVCPed@@@Z,matching,112,90,,,,
 4b10c0,src/Game/Event/Events.cpp,??0CEventVehicleOnFire@@QAE@PAVCVehicle@@@Z,matching,112,90,83a070,32,cc,83a070
