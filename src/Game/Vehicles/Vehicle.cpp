@@ -1189,6 +1189,194 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
     return -DotProduct(WheelSpeed, vecForward) / fRadius;
 }
 
+#ifdef NONMATCHING
+// 5 bytes off, all in one spot: before ApplyMoveForce the original schedules `mov edx, esp` (the argument's address)
+// ahead of the three `fstp`s that drop CrossProduct's components, and this puts it after them. Neither the order of
+// the impulse and force locals, a copy of the cross product, fMassRot's sum either way round nor where fMass is read
+// moved it. PC differs from Android in: both stop speeds start at 0.0f with no else arms setting them (declared
+// forward, right in one line: the other order sums fMagnitudeSqr's squares the other way round); -fBurstBikeTyreMod
+// is fBurstBikeTyreMod * -1.0f; the BMX test comes first, on its own, with no pDriver or GetAccelerate check; the
+// stop speed test takes the forward one first; fMassRot divides by m_fMass itself.
+float fBurstBikeTyreMod = 0.05f;
+float fBurstBikeSpeedMax = 0.12f;
+float fTweakBikeWheelTurnForce = 2.0f;
+
+void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                                int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                                float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum,
+                                float *pWheelPitchIncrement, tWheelState *pWheelState, eBikeWheelSpecial WheelSp,
+                                uint16 nWheelDamage)
+{
+    static bool bAlreadySkidding = false;
+    static bool bBraking = false;
+    static bool bDriving = false;
+    static bool bReversing = false;
+    float fStopSpeedAlongForward = 0.0f, fStopSpeedAlongRight = 0.0f;
+
+    float fSpeedAlongForward = DotProduct(vecSpeed, vecForward);
+
+    bBraking = fDriveDeceleration != 0.0f;
+
+    if (bBraking)
+    {
+        bDriving = false;
+        bReversing = false;
+    }
+    else
+    {
+        bDriving = fDriveAcceleration != 0.0f;
+        bReversing = fDriveAcceleration < 0.0f;
+    }
+
+    if (*pWheelState != WS_ROLLING)
+        bAlreadySkidding = true;
+
+    *pWheelState = WS_ROLLING;
+
+    fAdhesiveLimit *= CTimer::GetTimeStep();
+    if (bAlreadySkidding)
+        fAdhesiveLimit *= pHandling->fTractionLoss;
+
+    float fSpeedAlongRight;
+    if (WheelSp == BIKE_WHEEL_F_SLIP || WheelSp == BIKE_WHEEL_R_SLIP)
+        fSpeedAlongRight = 0.0f;
+    else
+        fSpeedAlongRight = DotProduct(vecSpeed, vecRight);
+
+    if (fSpeedAlongRight != 0.0f)
+    {
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
+
+        if (nWheelDamage == 1)
+            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstBikeSpeedMax) *
+                                    CGeneral::GetRandomNumberInRange(fBurstBikeTyreMod * -1.0f, fBurstBikeTyreMod);
+    }
+
+    if (bDriving)
+    {
+        fStopSpeedAlongForward = fDriveAcceleration;
+
+        if (fStopSpeedAlongRight > 0.0f)
+        {
+            if (fStopSpeedAlongRight > fAdhesiveLimit)
+                fStopSpeedAlongRight = fAdhesiveLimit;
+        }
+        else
+        {
+            if (fStopSpeedAlongRight < -fAdhesiveLimit)
+                fStopSpeedAlongRight = -fAdhesiveLimit;
+        }
+    }
+    else if (fSpeedAlongForward != 0.0f)
+    {
+        fStopSpeedAlongForward = -fSpeedAlongForward / nNoOfContactWheels;
+
+        if (!bBraking && ABS(GetGasPedal()) < 0.01f)
+        {
+            if (GetVehicleType() == VEHICLE_TYPE_BMX)
+            {
+                if (fStopSpeedAlongForward > -0.05f && fStopSpeedAlongForward < 0.05f)
+                    fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.5f / (pHandling->fMass + 200.0f);
+            }
+            else if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.6f / (pHandling->fMass + 200.0f);
+            else if (pHandling->fMass < 500.0f)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
+            else if (GetModelIndex() == 441)  // rcbandit
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
+            else
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
+        }
+
+        if (fDriveDeceleration <= fAdhesiveLimit)
+        {
+            if (fStopSpeedAlongForward > 0.0f)
+            {
+                if (fStopSpeedAlongForward > fDriveDeceleration)
+                    fStopSpeedAlongForward = fDriveDeceleration;
+            }
+            else
+            {
+                if (fStopSpeedAlongForward < -fDriveDeceleration)
+                    fStopSpeedAlongForward = -fDriveDeceleration;
+            }
+        }
+        else
+        {
+            if (CMaths::Abs(fSpeedAlongForward) > 0.005f)
+                *pWheelState = WS_LOCKED;
+        }
+    }
+
+    float fAdhesiveLimitSqr = CMaths::Sqr(fAdhesiveLimit);
+    float fMagnitudeSqr = CMaths::Sqr(fStopSpeedAlongRight) + CMaths::Sqr(fStopSpeedAlongForward);
+
+    if (fMagnitudeSqr > fAdhesiveLimitSqr)
+    {
+        if (*pWheelState != WS_LOCKED)
+        {
+            if (bDriving && fSpeedAlongForward < 0.1f)
+                *pWheelState = WS_SPINNING;
+            else
+                *pWheelState = WS_SKIDDING;
+        }
+
+        float fPercentageUsed = pHandling->fTractionLoss;
+        if (bAlreadySkidding)
+            fPercentageUsed = 1.0f;
+
+        float fMagnitude = fAdhesiveLimit / CMaths::Sqrt(fMagnitudeSqr) * fPercentageUsed;
+        fStopSpeedAlongForward *= fMagnitude;
+        fStopSpeedAlongRight *= fMagnitude;
+
+        if (fSideAdhesiveMult < 1.0f)
+            fStopSpeedAlongRight *= fSideAdhesiveMult;
+    }
+    else if (fSideAdhesiveMult < 1.0f)
+    {
+        if (!bAlreadySkidding)
+            fSideAdhesiveMult *= pHandling->fTractionLoss;
+
+        if (fMagnitudeSqr > fAdhesiveLimitSqr * fSideAdhesiveMult * fSideAdhesiveMult)
+        {
+            float fMagnitude = fAdhesiveLimit * fSideAdhesiveMult / CMaths::Sqrt(fMagnitudeSqr);
+            fStopSpeedAlongRight *= fMagnitude;
+        }
+    }
+
+    if (fStopSpeedAlongForward != 0.0f || fStopSpeedAlongRight != 0.0f)
+    {
+        CVector vecSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
+        CVector vecNormalisedSpeed = vecSpeed;
+        vecNormalisedSpeed.Normalise();
+
+        float fSpeedAlongNormal = vecSpeed.Magnitude();
+
+        float fMass = m_fMass;
+        float fMassRot =
+            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass);
+
+        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
+        float fImpulseMagnitudeRot = fSpeedAlongNormal * fMassRot;
+
+        CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
+        CVector vecForceRot = vecNormalisedSpeed * fImpulseMagnitudeRot;
+
+        ApplyMoveForce(vecForce);
+
+        float fRightForce = DotProduct(vecForceRot, GetMatrix().GetRight());
+        float fRightOffset = DotProduct(GetMatrix().GetRight(), vecOffset);
+        float fForwardOffset = DotProduct(vecOffset, GetMatrix().GetForward());
+
+        if (WheelNum != 1 || (!bBraking && !bReversing))
+            ApplyTurnForce(fTweakBikeWheelTurnForce * (vecForceRot - fRightForce * GetMatrix().GetRight()),
+                           vecOffset - fRightOffset * GetMatrix().GetRight());
+
+        ApplyTurnForce(fRightForce * GetMatrix().GetRight(), fForwardOffset * GetMatrix().GetForward());
+    }
+}
+#endif
+
 void CVehicle::ProcessDelayedExplosion()
 {
     UInt16 OldDelayedExplosion = DelayedExplosion;
@@ -6535,6 +6723,248 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         ApplyMoveForce(vecForce);
         ApplyTurnForce(vecForceRot, vecOffset);
     }
+}
+#endif
+
+#ifdef NONMATCHING
+#include "../Renderer/skidmarks.h"
+
+// 24 bytes off, all in one spot of the WS_SPINNING case: after the GetRandomNumberInRange call for m_blue the original
+// stores it (`fst`) before loading m_lightingFromCollision and stores m_green before pushing it, where this loads it
+// first. Splitting the colour assignments, a local for the blue, a local for the lighting, declaring vel or absGasPedal
+// elsewhere and a local for the particle system didn't move it. PC differs from Android in: the distance test is
+// `distSqr > 64.0f || !pPlayerVehicle`; the spark test is `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added
+// to the spark velocity's z in each arm and sparkDir is a plain copy of it; the slow spark velocity is
+// GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float twice); the type tests take BIKE before
+// QUADBIKE; vel.z's two factors stay apart and there's no + 0.0f; the particle count is MAX(1, ...).
+uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
+                                         CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
+                                         uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
+{
+    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+
+    if (m_nFlags.bOffscreen)
+        return 0;
+
+    CVector vec = TheCamera.GetPosition() - GetPosition();
+    float distSqr = vec.MagnitudeSqr();
+    if (distSqr > 625.0f && !m_nVehicleFlags.bAlwaysSkidMarks)
+        return 0;
+
+    bool8 doRubberParticles = true;
+    if (distSqr > 400.0f)
+    {
+        if ((CTimer::m_FrameCounter + GetModelIndex()) & 3)
+            doRubberParticles = false;
+    }
+    else if (distSqr > 64.0f || !pPlayerVehicle)
+    {
+        if ((CTimer::m_FrameCounter + GetModelIndex()) & 1)
+            doRubberParticles = false;
+    }
+
+    if (fSusRatio >= 1.0f)
+        return 0;
+
+    bool8 wheelInWater = false;
+    if (g_surfaceInfos.IsWater(pColPoint->GetSurfaceTypeB()))
+        wheelInWater = true;
+    else if (m_nPhysicalFlags.bForceFullWaterCheck)
+    {
+        float waterLevel;
+        if (CWaterLevel::GetWaterLevel(pVecPos->x, pVecPos->y, pVecPos->z, &waterLevel, true, NULL))
+        {
+            if (waterLevel >= pVecPos->z)
+                wheelInWater = true;
+        }
+    }
+
+    bool bProduceWheelDrops = fSpeed < 1.0f;
+
+    if (nWheelStatus == DT_WHEEL_BURST && (fSpeed > 0.1f || nWheelState == WS_SPINNING) &&
+        g_surfaceInfos.GetFrictionEffect(pColPoint->GetSurfaceTypeB()) == FRICTION_FX_SPARKS)
+    {
+        CVector sparkVel = m_vecMoveSpeed * -50.0f;
+        sparkVel.z += 2.5f;
+        float numParticles = fSpeed * 32.0f;
+        if (nWheelState == WS_SPINNING && fSpeed < 0.2f)
+        {
+            sparkVel = GetMatrix().GetForward() * GetGasPedal() * -12.0f;
+            sparkVel.z += 2.5f;
+            numParticles = 10.0f;
+        }
+        CVector sparkDir = sparkVel;
+        float sparkSpeed = sparkDir.NormaliseAndMag();
+        g_fx.AddSparks(*pVecPos, sparkDir, sparkSpeed, (int32)numParticles, m_vecMoveSpeed, true, 0.1f, 0.3f);
+        AudioEngine.ReportCollision(this, FindPlayerPed(0), pColPoint->GetSurfaceTypeA(),
+                                    pColPoint->GetSurfaceTypeB(), *pVecPos, NULL, 1.0f, 1.0f, false, true);
+    }
+
+    MakeDirty(*pColPoint);
+
+    switch (nWheelState)
+    {
+    case WS_SPINNING:
+        if (AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, true, wheelInWater) && doRubberParticles)
+        {
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 1.0f, 1.0f, 0.5f);
+            if (m_vecMoveSpeed.Magnitude() > 0.15f)
+            {
+                fxMults.m_alpha = 0.3f;
+                fxMults.m_size = 0.5f;
+            }
+            int32 vehicleType = GetVehicleType();
+            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
+                fxMults.m_size *= 0.5f;
+            else if (vehicleType == VEHICLE_TYPE_BMX)
+            {
+                fxMults.m_size *= 0.2f;
+                fxMults.m_life *= 0.3f;
+            }
+            float absGasPedal = CMaths::Abs(m_fGasPedal);
+            RwV3d vel;
+            vel.x = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.x * -30.0f);
+            vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.y * -30.0f);
+            vel.z = ((rand() % 10000) * 0.0001f) * 0.8f;
+            fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
+            fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
+            g_fx.m_fxSysSmoke2->AddParticle(pVecPos, &vel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f, false);
+        }
+        if (nWheelStatus != DT_WHEEL_BURST)
+        {
+            CVector wheelPos = *pVecPos;
+            if (GetModelIndex() == 471)  // Quad
+            {
+                if (nWheelIndex < 2)
+                    wheelPos += GetMatrix().GetRight() * 0.15f;
+                else
+                    wheelPos -= GetMatrix().GetRight() * 0.15f;
+            }
+            if (!wheelInWater)
+                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
+                                        FindWheelWidth(nWheelIndex & 1));
+        }
+        break;
+    case WS_SKIDDING:
+        if (nOptionFlags & 4)
+            break;
+        if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) &&
+            doRubberParticles)
+        {
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 0.7f, 1.0f, 0.3f);
+            RwV3d vel = {0.0f, 0.0f, 0.5f};
+            float particlesPerMeter = 2.0f;
+            int32 vehicleType = GetVehicleType();
+            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
+            {
+                fxMults.m_size *= 0.5f;
+                particlesPerMeter = 3.0f;
+            }
+            else if (vehicleType == VEHICLE_TYPE_BMX)
+            {
+                fxMults.m_size *= 0.2f;
+                fxMults.m_life *= 0.3f;
+                particlesPerMeter = 3.0f;
+            }
+            CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+            float vehSpeed = moveVec.Magnitude();
+            int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+            for (int32 i = 0; i < numParticles; i++)
+            {
+                fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
+                fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
+                CVector pos = *pVecPos - moveVec * (1.0f - (float)i / (float)numParticles);
+                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f,
+                                                false);
+            }
+        }
+        if (nWheelStatus != DT_WHEEL_BURST)
+        {
+            CVector wheelPos = *pVecPos;
+            if (GetModelIndex() == 471)  // Quad
+            {
+                if (nWheelIndex < 2)
+                    wheelPos += GetMatrix().GetRight() * 0.15f;
+                else
+                    wheelPos -= GetMatrix().GetRight() * 0.15f;
+            }
+            if (!wheelInWater)
+                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
+                                        FindWheelWidth(nWheelIndex & 1));
+        }
+        break;
+    case WS_LOCKED:
+        if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) &&
+            doRubberParticles)
+        {
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 0.7f, 1.0f, 0.3f);
+            RwV3d vel = {0.0f, 0.0f, 0.5f};
+            float particlesPerMeter = 2.0f;
+            int32 vehicleType = GetVehicleType();
+            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
+            {
+                fxMults.m_size *= 0.5f;
+                particlesPerMeter = 3.0f;
+            }
+            else if (vehicleType == VEHICLE_TYPE_BMX)
+            {
+                fxMults.m_size *= 0.2f;
+                fxMults.m_life *= 0.3f;
+                particlesPerMeter = 3.0f;
+            }
+            CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+            float vehSpeed = moveVec.Magnitude();
+            int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+            for (int32 i = 0; i < numParticles; i++)
+            {
+                fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
+                fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
+                CVector pos = *pVecPos - moveVec * (1.0f - (float)i / (float)numParticles);
+                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f,
+                                                false);
+            }
+        }
+        if (nWheelStatus != DT_WHEEL_BURST)
+        {
+            CVector wheelPos = *pVecPos;
+            if (GetModelIndex() == 471)  // Quad
+            {
+                if (nWheelIndex < 2)
+                    wheelPos += GetMatrix().GetRight() * 0.15f;
+                else
+                    wheelPos -= GetMatrix().GetRight() * 0.15f;
+            }
+            if (!wheelInWater)
+                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
+                                        FindWheelWidth(nWheelIndex & 1));
+        }
+        break;
+    default:
+        if (fSpeed > 0.03f)
+            AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater);
+        if (((m_nVehicleFlags.bAlwaysSkidMarks && (nWheelIndex & 1) && m_vecMoveSpeed.Magnitude2D() > 0.04f) ||
+             *pBloody || (nOptionFlags & 2)) &&
+            nWheelStatus != DT_WHEEL_BURST)
+        {
+            CVector wheelPos = *pVecPos;
+            if (GetModelIndex() == 471)  // Quad
+            {
+                if (nWheelIndex < 2)
+                    wheelPos += GetMatrix().GetRight() * 0.15f;
+                else
+                    wheelPos -= GetMatrix().GetRight() * 0.15f;
+            }
+            if (!wheelInWater)
+                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
+                                        FindWheelWidth(nWheelIndex & 1));
+        }
+        break;
+    }
+    return 0;
 }
 #endif
 

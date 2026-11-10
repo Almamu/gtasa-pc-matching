@@ -119,6 +119,9 @@ name,label
 ?bHeliControlsCheat@CHeli@@2_NA,unk_c1c970
 ?fBurstSpeedMax@@3MA,unk_8d34b8
 ?fBurstTyreMod@@3MA,unk_8d34b4
+?fBurstBikeSpeedMax@@3MA,unk_8d34cc
+?fBurstBikeTyreMod@@3MA,unk_8d34c8
+?fTweakBikeWheelTurnForce@@3MA,unk_8d34d0
 ?gCrossHair@@3PAVCWeaponEffects@@A,gCrossHair
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
@@ -167,6 +170,10 @@ __local_src_Game_Vehicles_Vehicle_?SEAPLANE_SPLASH_SIDE_POS_MULT_Z@?BM@??DoBoatS
 __local_src_Game_Vehicles_Vehicle_?bAlreadySkidding@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdac
 __local_src_Game_Vehicles_Vehicle_?bBraking@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdae
 __local_src_Game_Vehicles_Vehicle_?bDriving@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdad
+__local_src_Game_Vehicles_Vehicle_?bAlreadySkidding@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,unk_c1cdaf
+__local_src_Game_Vehicles_Vehicle_?bBraking@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,unk_c1cdb2
+__local_src_Game_Vehicles_Vehicle_?bDriving@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,unk_c1cdb1
+__local_src_Game_Vehicles_Vehicle_?bReversing@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,unk_c1cdb0
 __local_src_Game_Vehicles_Vehicle_?blueLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d3694
 __local_src_Game_Vehicles_Vehicle_?greenLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d3690
 __local_src_Game_Vehicles_Vehicle_?lightSizeMult@?BF@??DoHeadLightEffect@CVehicle@@QAEEHAAVCMatrix@@EE@Z@4MA,unk_8d3684
