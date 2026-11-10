@@ -348,7 +348,7 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
     case ANIM_VEH_JACKED_RHS:
         if (fCurrTime > 0.1f && fCurrTime < 0.4f)
         {
-            fTimeRatio = (fCurrTime - 0.1f) * (1.0f / 0.3f);
+            fTimeRatio = (fCurrTime - 0.1f) / 0.3f;
             OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
         }
         else if (fCurrTime > 0.4f)
@@ -455,7 +455,7 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
     case ANIM_VEH_FALL_OUT_RHS:
         if (fCurrTime > 0.1f && fCurrTime < 0.4f)
         {
-            fTimeRatio = (fCurrTime - 0.1f) * (1.0f / 0.3f);
+            fTimeRatio = (fCurrTime - 0.1f) / 0.3f;
             OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
         }
         else if (fCurrTime > 0.4f)
@@ -6096,5 +6096,194 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     ApplyForce(vecDeltaV * fMass, vecTowBarPos, true);
 
     m_nNoOfStaticFrames = 0;
+}
+#endif
+
+#ifdef NONMATCHING
+float fBurstTyreMod = 0.13f;
+float fBurstSpeedMax = 0.3f;
+float WS_TRAC_FRAC_LIMIT = 0.3f;
+float WS_ALREADY_SPINNING_LOSS = 0.2f;
+
+// 0x7a4 bytes against 0x7b0, the same code but for registers: the original keeps this in ebx and pWheelState in ebp,
+// where this has them the other way round (file-scope statics didn't change it), and its second DotProduct, for
+// fSpeedAlongRight, multiplies y, z, x where this does z, y, x (either argument order, or the sum written out, gives
+// the same); plus one store scheduled differently near the end. PC differs from Android in: both stop speeds start at
+// 0.0f with no else arms setting them; -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the forward
+// one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
+void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                            int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                            float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
+                            uint16 nWheelDamage)
+{
+    static bool bAlreadySkidding = false;
+    static bool bBraking = false;
+    static bool bDriving = false;
+    float fStopSpeedAlongForward = 0.0f, fStopSpeedAlongRight = 0.0f;
+
+    float fSpeedAlongForward = DotProduct(vecSpeed, vecForward);
+
+    bBraking = fDriveDeceleration != 0.0f;
+
+    bDriving = !bBraking && fDriveAcceleration != 0.0f;
+
+    fAdhesiveLimit *= CTimer::GetTimeStep();
+
+    if (*pWheelState != WS_ROLLING)
+    {
+        bAlreadySkidding = true;
+        fAdhesiveLimit *= pHandling->fTractionLoss;
+        if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+        {
+            fAdhesiveLimit *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
+        }
+    }
+
+    *pWheelState = WS_ROLLING;
+
+    float fSpeedAlongRight = DotProduct(vecSpeed, vecRight);
+    if (fSpeedAlongRight != 0.0f)
+    {
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
+
+        if (nWheelDamage == 1)
+            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
+                                    CGeneral::GetRandomNumberInRange(fBurstTyreMod * -1.0f, fBurstTyreMod);
+    }
+
+    if (bDriving)
+    {
+        fStopSpeedAlongForward = fDriveAcceleration;
+
+        if (fStopSpeedAlongRight > 0.0f)
+        {
+            if (fStopSpeedAlongRight > fAdhesiveLimit)
+                fStopSpeedAlongRight = fAdhesiveLimit;
+        }
+        else
+        {
+            if (fStopSpeedAlongRight < -fAdhesiveLimit)
+                fStopSpeedAlongRight = -fAdhesiveLimit;
+        }
+    }
+    else if (fSpeedAlongForward != 0.0f)
+    {
+        fStopSpeedAlongForward = -fSpeedAlongForward / nNoOfContactWheels;
+
+        if (!bBraking && CMaths::Abs(GetGasPedal()) < 0.01f)
+        {
+            if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.6f / (pHandling->fMass + 200.0f);
+            else if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+                fDriveDeceleration = 0.0f;
+            else if (pHandling->fMass < 500.0f)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.1f / pHandling->fMass;
+            else if (GetModelIndex() == 441)  // rcbandit
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
+            else
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
+        }
+
+        if (fDriveDeceleration <= fAdhesiveLimit)
+        {
+            if (fStopSpeedAlongForward > 0.0f)
+            {
+                if (fStopSpeedAlongForward > fDriveDeceleration)
+                    fStopSpeedAlongForward = fDriveDeceleration;
+            }
+            else
+            {
+                if (fStopSpeedAlongForward < -fDriveDeceleration)
+                    fStopSpeedAlongForward = -fDriveDeceleration;
+            }
+        }
+        else
+        {
+            if (CMaths::Abs(fSpeedAlongForward) > 0.005f)
+                *pWheelState = WS_LOCKED;
+        }
+    }
+
+    float fAdhesiveLimitSqr = CMaths::Sqr(fAdhesiveLimit);
+    float fMagnitudeSqr = CMaths::Sqr(fStopSpeedAlongRight) + CMaths::Sqr(fStopSpeedAlongForward);
+
+    if (fMagnitudeSqr > fAdhesiveLimitSqr)
+    {
+        if (*pWheelState != WS_LOCKED)
+        {
+            float fSpinupLimit = WS_TRAC_FRAC_LIMIT;
+            if (fSpeedAlongForward > 0.15f && (WheelNum == 0 || WheelNum == 2))
+                fSpinupLimit *= 2.0f;
+
+            if (bDriving && CMaths::Abs(fStopSpeedAlongForward) > fAdhesiveLimit * fSpinupLimit)
+                *pWheelState = WS_SPINNING;
+            else
+                *pWheelState = WS_SKIDDING;
+        }
+
+        float fPercentageUsed = pHandling->fTractionLoss;
+        if (bAlreadySkidding)
+            fPercentageUsed = 1.0f;
+        else if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+            fPercentageUsed *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
+
+        float fMagnitude = fAdhesiveLimit / CMaths::Sqrt(fMagnitudeSqr) * fPercentageUsed;
+        fStopSpeedAlongForward *= fMagnitude;
+        fStopSpeedAlongRight *= fMagnitude;
+    }
+
+    if (fStopSpeedAlongForward != 0.0f || fStopSpeedAlongRight != 0.0f)
+    {
+        CVector vecSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
+        CVector vecRotSpeed = vecSpeed;
+        bool bUseAltRotSpeed = false;
+
+        if (pHandling->fSuspensionAntiDive > 0.0f)
+        {
+            if (bBraking)
+            {
+                bUseAltRotSpeed = true;
+                vecRotSpeed -= fStopSpeedAlongForward * (vecForward * pHandling->fSuspensionAntiDive);
+            }
+            else if (bDriving)
+            {
+                bUseAltRotSpeed = true;
+                vecRotSpeed -= fStopSpeedAlongForward * (vecForward * (pHandling->fSuspensionAntiDive * 0.5f));
+            }
+        }
+
+        CVector vecNormalisedSpeed = vecSpeed;
+        CVector vecNormalisedRotSpeed = vecRotSpeed;
+
+        float fSpeedAlongNormal = vecSpeed.Magnitude();
+        float fRotSpeedAlongNormal = fSpeedAlongNormal;
+        if (bUseAltRotSpeed)
+            fRotSpeedAlongNormal = vecRotSpeed.Magnitude();
+
+        if (fSpeedAlongNormal <= 0.0f)
+            vecNormalisedSpeed.x = 1.0f;
+        else
+            vecNormalisedSpeed = vecNormalisedSpeed / fSpeedAlongNormal;
+
+        if (!bUseAltRotSpeed)
+            vecNormalisedRotSpeed = vecNormalisedSpeed;
+        else if (fRotSpeedAlongNormal <= 0.0f)
+            vecNormalisedRotSpeed.x = 1.0f;
+        else
+            vecNormalisedRotSpeed = vecNormalisedRotSpeed / fRotSpeedAlongNormal;
+
+        float fMass = m_fMass;
+        float fMassRot =
+            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
+
+        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
+        float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
+
+        CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
+        CVector vecForceRot = vecNormalisedRotSpeed * fImpulseMagnitudeRot;
+
+        ApplyMoveForce(vecForce);
+        ApplyTurnForce(vecForceRot, vecOffset);
+    }
 }
 #endif

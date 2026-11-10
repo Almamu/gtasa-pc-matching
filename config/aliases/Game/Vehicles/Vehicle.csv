@@ -100,6 +100,8 @@ name,label
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?UpdateCarCount@CCarCtrl@@SAXPAVCVehicle@@E@Z,_ZN8CCarCtrl14UpdateCarCountEP8CVehicleh
 ?VehicleDamage@CVehicle@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+?WS_ALREADY_SPINNING_LOSS@@3MA,unk_8d34c4
+?WS_TRAC_FRAC_LIMIT@@3MA,unk_8d34c0
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
 ?aDriveAnimIdsBad@@3PAW4AnimationId@@A,unk_8d3534
 ?aDriveAnimIdsBadSlow@@3PAW4AnimationId@@A,unk_8d3544
@@ -114,6 +116,8 @@ name,label
 ?aRopes@CRopes@@2PAVCRope@@A,_ZN6CRopes6aRopesE
 ?bDisableRemoteDetonation@CVehicle@@2_NA,_ZN8CVehicle24bDisableRemoteDetonationE
 ?bHeliControlsCheat@CHeli@@2_NA,unk_c1c970
+?fBurstSpeedMax@@3MA,unk_8d34b8
+?fBurstTyreMod@@3MA,unk_8d34b4
 ?gCrossHair@@3PAVCWeaponEffects@@A,gCrossHair
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
@@ -155,6 +159,9 @@ _RwFrameAddChild,_Z15RwFrameAddChildP7RwFrameS0_
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 __local_src_Game_Vehicles_Vehicle_?LIMIT_RC_PLANE_FORM_LIFT@?GD@??FlyingControl@CVehicle@@QAEXW4eFlightModel@@MMMM@Z@4MA,unk_8d3670
+__local_src_Game_Vehicles_Vehicle_?bAlreadySkidding@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdac
+__local_src_Game_Vehicles_Vehicle_?bBraking@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdae
+__local_src_Game_Vehicles_Vehicle_?bDriving@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,unk_c1cdad
 __local_src_Game_Vehicles_Vehicle_?blueLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d3694
 __local_src_Game_Vehicles_Vehicle_?greenLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,unk_8d3690
 __local_src_Game_Vehicles_Vehicle_?lightSizeMult@?BF@??DoHeadLightEffect@CVehicle@@QAEEHAAVCMatrix@@EE@Z@4MA,unk_8d3684
