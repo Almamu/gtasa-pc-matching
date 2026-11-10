@@ -18,6 +18,7 @@ _Z36DestroyVehicleAndDriverAndPassengersP8CVehicle,__placed_f6d2250,0
 _ZN13CRideAnimDataC2Ev,__placed_f6d0b10,0
 _ZN13CRideAnimDataD2Ev,__placed_f6d0b30,0
 _ZN5CPoolI8CVehicle5CHeliE3NewEv,__placed_f6e2a50,0
+_ZN5CPoolI8CVehicle5CHeliE6DeleteEPS0_,__placed_f6e2dd0,0
 _ZN8CVehicle10AddUpgradeEii,__placed_f6dfa20,0
 _ZN8CVehicle10GetUpgradeEi,__placed_f6d3650,0
 _ZN8CVehicle11SetUpDriverEibb,__placed_f6d1a50,0
@@ -1086,6 +1087,7 @@ loc_6e2cd3,__placed_f6e2b40,403
 loc_6e2cf6,__placed_f6e2b40,438
 loc_6e2d1c,__placed_f6e2b40,476
 loc_6e2dbf,__placed_f6e2d90,47
+loc_6e2dff,__placed_f6e2dd0,47
 loc_6e2e91,__placed_f6e2e50,65
 loc_6e2ea8,__placed_f6e2e50,88
 loc_6e2ec0,__placed_f6e2e50,112

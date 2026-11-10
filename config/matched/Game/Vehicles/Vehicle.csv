@@ -160,6 +160,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e2d50,src/Game/Vehicles/Vehicle.cpp,??2CVehicle@@SAPAXI@Z,matching,16,90,,,,
 6e2d60,src/Game/Vehicles/Vehicle.cpp,??2CVehicle@@SAPAXIH@Z,matching,48,90,,,,
 6e2d90,src/Game/Vehicles/Vehicle.cpp,??3CVehicle@@SAXPAX@Z,matching,64,90,,,,
+6e2dd0,src/Game/Vehicles/Vehicle.cpp,??3CVehicle@@SAXPAXH@Z,matching,64,90,,,,
 6e2e50,src/Game/Vehicles/Vehicle.cpp,?DoBladeCollision@CVehicle@@QAE_NVCVector@@AAVCMatrix@@FMM@Z,matching,1088,90,,,,
 6e3290,src/Game/Vehicles/Vehicle.cpp,?AddVehicleUpgrade@CVehicle@@QAEHH@Z,matching,368,90,,,,
 6e3400,src/Game/Vehicles/Vehicle.cpp,?SetupUpgradesAfterLoad@CVehicle@@QAEXXZ,matching,64,90,,,,
