@@ -260,11 +260,16 @@ void CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node)
 {
 }
 
-#ifdef NONMATCHING
-// Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): a 3-byte `lea esp, [esp]` for cl's 7, `mov al, [edx +
-// esi]` / `shr al, 1` / `and al, 1` where cl has `xor eax, eax` / `mov al, [esi + edx]` / `shr eax, 1` / `and eax, 1`,
-// and junk after the `ret`. Otherwise the same.
+// FAKEMATCH (#1503): the byte loads, `shr al, 1` and `and al, 1` (which Steam's VC10 build has too) are a bitfield's, so
+// the PC source reads the adjacent node flags as bits of a struct, not as Android's UInt8 and ANFLAG_ mask. The struct and
+// its name are ours, and the header keeps Android's type, as the other functions using it match with it.
+struct tAdjNodeFlagBits
+{
+    UInt8 bCrossesRoad : 1;
+    UInt8 bTrafficLight : 1;
+};
+
+// Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
 bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
 {
     Int16 Neighbours;
@@ -276,19 +281,15 @@ bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
     {
         if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
         {
-            return (pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
-                    ANFLAG_TRAFFICLIGHT) != 0;
+            // FAKEMATCH (#1503): the cast to the bitfield struct
+            return ((tAdjNodeFlagBits *)pAdjacentNodesFlags[Node1.GetRegion()])[FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours]
+                .bTrafficLight;
         }
     }
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): a 3-byte `lea esp, [esp]` for cl's 7, `mov al, [edx +
-// esi]` / `and al, 1` where cl has `xor eax, eax` / `mov al, [esi + edx]` / `and eax, 1`, and junk after the `ret`.
-// Otherwise the same.
+// Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
 bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
 {
     Int16 Neighbours;
@@ -300,13 +301,13 @@ bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
     {
         if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
         {
-            return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
-                   ANFLAG_CROSSESROAD;
+            // FAKEMATCH (#1503): the cast to the bitfield struct
+            return ((tAdjNodeFlagBits *)pAdjacentNodesFlags[Node1.GetRegion()])[FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours]
+                .bCrossesRoad;
         }
     }
     return false;
 }
-#endif
 
 Int32 CPathFind::FindRegionForCoors(float X, float Y)
 {
