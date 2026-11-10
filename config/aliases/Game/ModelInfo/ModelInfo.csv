@@ -22,6 +22,7 @@ name,label
 ??_7CLodTimeModelInfo@@6B@,_ZTV17CLodTimeModelInfo
 ??_7CTimeModelInfo@@6B@,_ZTV14CTimeModelInfo
 ??_7CWeaponModelInfo@@6B@,_ZTV16CWeaponModelInfo
+??_C@_07DCLBNMLN@generic?$AA@,aGeneric
 ??_ECAtomicModelInfo@@UAEPAXI@Z,_ZN16CAtomicModelInfoD0Ev
 ??_ECClumpModelInfo@@UAEPAXI@Z,_ZN15CClumpModelInfoD0Ev
 ??_ECDamageAtomicModelInfo@@UAEPAXI@Z,_ZN22CDamageAtomicModelInfoD0Ev
@@ -47,6 +48,14 @@ name,label
 ?GetTimeInfo@CLodTimeModelInfo@@UAEPAVCTimeInfo@@XZ,_ZN17CLodTimeModelInfo11GetTimeInfoEv
 ?GetTimeInfo@CTimeModelInfo@@UAEPAVCTimeInfo@@XZ,_ZN14CTimeModelInfo11GetTimeInfoEv
 ?d2fxModels@@3V?$CStore@VC2dEffect@@$0GE@@@A,_d2fxModels
+?ms_colModelBodyPart1@CTempColModels@@2VCColModel@@A,unk_968f70
+?ms_colModelBodyPart2@CTempColModels@@2VCColModel@@A,unk_968fa0
+?ms_colModelBonnet1@CTempColModels@@2VCColModel@@A,unk_968ee0
+?ms_colModelBoot1@CTempColModels@@2VCColModel@@A,unk_968f10
+?ms_colModelBumper1@CTempColModels@@2VCColModel@@A,unk_968e80
+?ms_colModelDoor1@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels16ms_colModelDoor1E
+?ms_colModelPanel1@CTempColModels@@2VCColModel@@A,unk_968eb0
+?ms_colModelWheel1@CTempColModels@@2VCColModel@@A,unk_968f40
 ?ms_lastPositionSearched@CModelInfo@@0HA,unk_aae948
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 _RpAtomicDestroy,_Z15RpAtomicDestroyP8RpAtomic

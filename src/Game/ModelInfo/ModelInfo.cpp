@@ -4,6 +4,7 @@
 #include "TimeModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "WeaponModelInfo.h"
+#include "../Collision/TempColModels.h"
 #include "../Core/KeyGen.h"
 #include "../Renderer/2dEffect.h"
 #include "../Vehicles/Vehicle.h"
@@ -31,6 +32,67 @@ static void ForAllItemsUsed(CStore<T, SIZE> &store, void (C::*func)())
 {
     for (int32 i = 0; i < store.m_nextItem; i++)
         (store[i].*func)();
+}
+
+// Android's
+// FAKEMATCH (#1348): Android's CStore::Init, written as m_nextItem = 0 as in ShutDown
+void CModelInfo::Initialise()
+{
+    int32 i;
+
+    for (i = 0; i < NUM_MODEL_INFOS; i++)
+        ms_modelInfoPtrs[i] = NULL;
+
+    ms_atomicModelStore.m_nextItem = 0;
+    ms_damageAtomicModelStore.m_nextItem = 0;
+    ms_lodModelStore.m_nextItem = 0;
+    ms_timeModelStore.m_nextItem = 0;
+    ms_lodTimeModelStore.m_nextItem = 0;
+    ms_weaponModelStore.m_nextItem = 0;
+    ms_clumpModelStore.m_nextItem = 0;
+    ms_vehicleModelStore.m_nextItem = 0;
+    ms_pedModelStore.m_nextItem = 0;
+    d2fxModels.m_nextItem = 0;
+
+    CAtomicModelInfo *pModelInfo1 = AddAtomicModel(MODELID_CAR_DOOR);
+    pModelInfo1->SetColModel(&CTempColModels::ms_colModelDoor1, false);
+    pModelInfo1->SetTexDictionary("generic");
+    pModelInfo1->SetLodDistance(80.0f);
+
+    CAtomicModelInfo *pModelInfo2 = AddAtomicModel(MODELID_CAR_BUMPER);
+    pModelInfo2->SetColModel(&CTempColModels::ms_colModelBumper1, false);
+    pModelInfo2->SetTexDictionary("generic");
+    pModelInfo2->SetLodDistance(80.0f);
+
+    CAtomicModelInfo *pModelInfo3 = AddAtomicModel(MODELID_CAR_PANEL);
+    pModelInfo3->SetColModel(&CTempColModels::ms_colModelPanel1, false);
+    pModelInfo3->SetTexDictionary("generic");
+    pModelInfo3->SetLodDistance(80.0f);
+
+    CAtomicModelInfo *pModelInfo4 = AddAtomicModel(MODELID_CAR_BONNET);
+    pModelInfo4->SetColModel(&CTempColModels::ms_colModelBonnet1, false);
+    pModelInfo4->SetTexDictionary("generic");
+    pModelInfo4->SetLodDistance(80.0f);
+
+    CAtomicModelInfo *pModelInfo5 = AddAtomicModel(MODELID_CAR_BOOT);
+    pModelInfo5->SetColModel(&CTempColModels::ms_colModelBoot1, false);
+    pModelInfo5->SetTexDictionary("generic");
+    pModelInfo5->SetLodDistance(80.0f);
+
+    CAtomicModelInfo *pModelInfo6 = AddAtomicModel(MODELID_CAR_WHEEL);
+    pModelInfo6->SetColModel(&CTempColModels::ms_colModelWheel1, false);
+    pModelInfo6->SetTexDictionary("generic");
+    pModelInfo6->SetLodDistance(80.0f);
+
+    CAtomicModelInfo *pModelInfo7 = AddAtomicModel(MODELID_BODYPART_1);
+    pModelInfo7->SetColModel(&CTempColModels::ms_colModelBodyPart1, false);
+    pModelInfo7->SetTexDictionary("generic");
+    pModelInfo7->SetLodDistance(80.0f);
+
+    CAtomicModelInfo *pModelInfo8 = AddAtomicModel(MODELID_BODYPART_2);
+    pModelInfo8->SetColModel(&CTempColModels::ms_colModelBodyPart2, false);
+    pModelInfo8->SetTexDictionary("generic");
+    pModelInfo8->SetLodDistance(80.0f);
 }
 
 void CModelInfo::ShutDown()
