@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4ce8f0,src/Game/Animation/AnimBlendAssociation.cpp,?GetAnimSequence@CAnimBlendHierarchy@@QAEPAVCAnimBlendSequence@@H@Z,matching,16,90,,,,
 4ce940,src/Game/Animation/AnimBlendAssociation.cpp,??0CAnimBlendStaticAssociation@@QAE@XZ,matching,32,90,,,,
 4ce960,src/Game/Animation/AnimBlendAssociation.cpp,?AllocateSequenceArray@CAnimBlendStaticAssociation@@QAEXH@Z,matching,64,90,,,,
 4ce9a0,src/Game/Animation/AnimBlendAssociation.cpp,?FreeSequenceArray@CAnimBlendStaticAssociation@@QAEXXZ,matching,16,90,,,,

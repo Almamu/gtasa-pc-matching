@@ -2,6 +2,7 @@ label,base,offset
 CAnimBlendAssociation__constructor,__placed_f4cf080,0
 CAnimBlendAssociation__destructor,__placed_f4cecf0,0
 CAnimBlendAssociation__scalar_destructor,__placed_f4cefa0,0
+CAnimBlendHierarchy_GetAnimSequence,__placed_f4ce8f0,0
 _85C6CC__constructor,__placed_f4ce940,0
 _85C6CC__destructor,__placed_f4cec00,0
 _ZN21CAnimBlendAssociation14SetCurrentTimeEf,__placed_f4cea80,0
