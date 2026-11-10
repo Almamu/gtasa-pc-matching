@@ -7,12 +7,83 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Renderer/HierarchyIds.h"
+#include "../Task/TaskAttack.h"
+#include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskEmergencyServices.h"
 #include "../Task/TaskPolice.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+
+void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePassenger)
+{
+    CPed *pPolice;
+
+    if (pVehicle->m_nVehicleFlags.bOccupantsHaveBeenGenerated)
+        return;
+    pVehicle->m_nVehicleFlags.bOccupantsHaveBeenGenerated = true;
+
+    switch (pVehicle->GetModelIndex())
+    {
+    case 596:
+    case 597:
+    case 598:
+    case 599:
+    case 433:
+        pPolice = pVehicle->SetUpDriver(-1, false, false);
+
+        if (FindPlayerPed(-1)->GetWantedLevel() > 1)
+        {
+            CPed *pPolice2 = pVehicle->SetupPassenger(0, -1, false, false);
+
+            if (FindPlayerPed(-1)->GetWantedLevel() > 2)
+            {
+                if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.25f)
+                    pPolice->GiveDelayedWeapon(WEAPONTYPE_SHOTGUN, 1000);
+                else if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.25f)
+                    pPolice2->GiveDelayedWeapon(WEAPONTYPE_SHOTGUN, 1000);
+            }
+
+            pPolice->GetPedIntelligence()->ClearTasks(true, true);
+            pPolice->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexCopInCar(pVehicle, pPolice2, FindPlayerPed(-1), true), true);
+            pPolice2->GetPedIntelligence()->ClearTasks(true, true);
+            pPolice2->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexCopInCar(pVehicle, pPolice, FindPlayerPed(-1), false), true);
+        }
+        else if (bAlwaysCreatePassenger || CGeneral::GetRandomNumberInRange(0, 100) < 50)
+        {
+            pVehicle->SetupPassenger(0, -1, false, false);
+        }
+        break;
+    case 523:
+    case 432:
+        pVehicle->SetUpDriver(-1, false, false);
+        break;
+    case 427:
+    case 490:
+        pVehicle->SetUpDriver(-1, false, false);
+        pVehicle->SetupPassenger(0, -1, false, false);
+        pVehicle->SetupPassenger(1, -1, false, false);
+        pVehicle->SetupPassenger(2, -1, false, false);
+        break;
+    case 430:
+        if (FindPlayerPed(-1)->GetWantedLevel() > 1)
+        {
+            pPolice = pVehicle->SetUpDriver(-1, false, false);
+            CTaskSimpleCarSetPedOut task(pVehicle, CAR_DOOR_LF, true);
+            task.ProcessPed(pPolice);
+            pPolice->AttachPedToEntity(pVehicle, CVector(0.0f, 3.0f, 2.0f), 0, TWOPI, WEAPONTYPE_PISTOL);
+            pPolice->m_nPedFlags.bStayInSamePlace = true;
+            pPolice->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexKillPedFromBoat(FindPlayerPed(-1)), false);
+        }
+        pVehicle->SetUpDriver(-1, false, false);
+        break;
+    }
+}
 
 void CCarAI::AddAmbulanceOccupants(CVehicle *pVehicle)
 {

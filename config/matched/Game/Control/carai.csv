@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+41c070,src/Game/Control/carai.cpp,?AddPoliceCarOccupants@CCarAI@@SAXPAVCVehicle@@_N@Z,matching,1072,90,837250,64,cc,837250
 41c4a0,src/Game/Control/carai.cpp,?AddAmbulanceOccupants@CCarAI@@SAXPAVCVehicle@@@Z,matching,352,90,837290,64,cc,837290
 41c600,src/Game/Control/carai.cpp,?AddFiretruckOccupants@CCarAI@@SAXPAVCVehicle@@@Z,matching,352,90,8372d0,64,cc,8372d0
 41c760,src/Game/Control/carai.cpp,?TellOccupantsToLeaveCar@CCarAI@@SAXPAVCVehicle@@@Z,equivalent,320,00,837310,32,90,837310
