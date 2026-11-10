@@ -205,6 +205,10 @@ label,base,offset
 @@opcode_xlat_table_02,__placed_f469390,2748
 CRunningScript__SetIP,__placed_f464da0,0
 CStuckCarCheck__AddCarToCheck,__placed_f465970,0
+CTextDrawer__constructor,__placed_f463750,0
+CTextDrawer__destructor,__placed_f463760,0
+CTextSprite_ctor_463770,__placed_f463770,0
+CTextSprite_dtor,__placed_f463780,0
 IntroRectangles_init,__placed_f84a780,0
 IntroTextLines_init,__placed_f84a750,0
 _CPool_CObject__atHandle,__placed_f465040,0
