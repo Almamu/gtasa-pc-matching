@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4a9f60,src/Game/Effects/fxSystem.cpp,??1CAEFireAudioEntity@@QAE@XZ,matching,16,90,,,,
 4a9f70,src/Game/Effects/fxSystem.cpp,??0FxSphere_c@@QAE@XZ,matching,16,90,,,,
 4a9f80,src/Game/Effects/fxSystem.cpp,??2FxSphere_c@@SAPAXIH@Z,matching,48,90,,,,
 4a9fb0,src/Game/Effects/fxSystem.cpp,??3FxSphere_c@@SAXPAX@Z,matching,16,90,,,,
