@@ -84,7 +84,10 @@ void HeapFreeBlockDesc::ReplaceHeapFreeBlock(HeapFreeBlockDesc *pBlock)
     m_pPrevFreeBlock->m_pNextFreeBlock = pBlock;
 }
 
-// CMemoryHeap::CMemoryHeap() (m_pHeap = NULL, dummy_72E860) stays in asm, see MemoryHeap.h
+CMemoryHeap::CMemoryHeap()
+    : m_pHeap(NULL)
+{
+}
 
 void CMemoryHeap::Init(void *pBuffer, size_t size, bool bIncludeCommonSizes)
 {
