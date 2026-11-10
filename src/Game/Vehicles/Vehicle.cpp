@@ -3198,6 +3198,368 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
     }
 }
 
+#ifdef NONMATCHING
+#include "Boat.h"
+#include "Floater.h"
+#include "WaterLevel.h"
+
+// the seaplane's tweaks, in .rdata at 871dbc-871dd8 in this order
+static const float SEAPLANE_UDOWN_MULT = 0.03f;
+static const float SEAPLANE_H_BUOY_LIMIT = 0.4f;
+static const float SEAPLANE_H_ANGLE_LIMIT = -0.5f;
+static const float SEAPLANE_H_SPEED_LIMIT = -0.15f;
+static const float SEAPLANE_H_TURN_MULT = -0.00017f;
+static const float SEAPLANE_H_FWD_MULT = -0.5f;
+static const float SEAPLANE_ENDO_TIME = 300.0f;
+static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
+
+// 62 bytes off, the frame and every branch the same, in three spots of scheduling:
+// - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first,
+//   where either order of DotProduct's arguments gives one operand first for all three; moving bBoatInWater = false
+//   or taking the local away changed nothing;
+// - the sideways drag (6dccee): the original multiplies by fVolumeUnderWater before m_fMass and 0.1, ours after; no
+//   order of the factors moves it, and brackets put the frame out;
+// - the turn resistance (6dce58): the original pushes the matrix before it stores TurnResistance.x, and stores the
+//   offset's x after the add esp; a local for either or both arguments didn't help.
+// PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
+// angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
+// DotProduct takes the speed first.
+void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
+                                  bool bBoatGrounded)
+{
+    CVector CentreOfBuoyancy(0.0f, 0.0f, 0.0f);
+    CVector BuoyancyForce(0.0f, 0.0f, 0.0f);
+    bool bBoatInWater;
+
+    CBoat *pBoat = NULL;
+    if (GetVehicleType() == VEHICLE_TYPE_BOAT)
+        pBoat = (CBoat *)this;
+
+    if (mod_Buoyancy.ProcessBuoyancyBoat(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce, bBoatHasHitWall))
+    {
+        if (BuoyancyForce.z > m_fMass * 0.1f * 0.008f * CTimer::GetTimeStep())
+        {
+            m_nPhysicalFlags.bIsInWater = true;
+            bBoatInWater = true;
+
+            if (GetMatrix().GetUp().z < -0.6f && CMaths::Abs(m_vecMoveSpeed.x) < 0.05 &&
+                CMaths::Abs(m_vecMoveSpeed.y) < 0.05)
+            {
+                m_nVehicleFlags.bIsDrowning = true;
+                if (pDriver)
+                {
+                    pDriver->m_nPhysicalFlags.bForceFullWaterCheck = true;
+
+                    if (pDriver->IsPlayer())
+                        ((CPlayerPed *)pDriver)->HandlePlayerBreath(true, 1.0f);
+                    else
+                    {
+                        CPedDamageResponseCalculator damageResponseCalculator(
+                            this, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, false);
+                        CEventDamage event(this, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST,
+                                           0, false, true);
+                        if (event.AffectsPed(pDriver))
+                            damageResponseCalculator.ComputeDamageResponse(pDriver, event.GetDamageResponseData(),
+                                                                           true);
+                        else
+                            event.GetDamageResponseData().SetDamageCalculated();
+                        pDriver->GetPedIntelligence()->AddEvent(event, false);
+                    }
+                }
+            }
+            else
+                m_nVehicleFlags.bIsDrowning = false;
+        }
+        else
+        {
+            bBoatInWater = false;
+            m_nPhysicalFlags.bIsInWater = false;
+            m_nVehicleFlags.bIsDrowning = false;
+        }
+
+        float fVolumeUnderWater = mod_Buoyancy.VolumeUnderWater;
+        CVector vecCentreOfBuoyancy = CentreOfBuoyancy;
+
+        if (m_nModelIndex == 460 && GetMatrix().GetUp().z < -0.5f && CMaths::Abs(m_vecMoveSpeed.x) < 0.2f &&
+            CMaths::Abs(m_vecMoveSpeed.y) < 0.2f)
+            ApplyMoveForce(SEAPLANE_UDOWN_MULT * BuoyancyForce);
+        else
+            ApplyMoveForce(BuoyancyForce);
+
+        if (bBoatHasHitWall)
+            ApplyTurnForce(BOAT_COLLISION_TURFORCEMULT * BuoyancyForce, vecCentreOfBuoyancy);
+
+        if (m_nModelIndex == 460 &&
+            (m_f2ndSteerAngle != 0.0f ||
+             (GetMatrix().GetForward().z < SEAPLANE_H_ANGLE_LIMIT && GetMatrix().GetUp().z > -0.5f &&
+              m_vecMoveSpeed.z < SEAPLANE_H_SPEED_LIMIT &&
+              BuoyancyForce.z > m_fMass * 0.01f * 0.008f * CTimer::GetTimeStep() &&
+              BuoyancyForce.z < m_fMass * SEAPLANE_H_BUOY_LIMIT * 0.008f * CTimer::GetTimeStep())))
+        {
+            ApplyTurnForce(GetMatrix().GetForward() * (GetMatrix().GetForward().z * SEAPLANE_H_TURN_MULT *
+                                                       BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
+                           GetMatrix().GetUp());
+            bBoatInWater = false;
+            float fHitForwardSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+            ApplyMoveForce(m_fMass * (fHitForwardSpeed * SEAPLANE_H_FWD_MULT) * GetMatrix().GetForward());
+
+            // the Skimmer keeps the time its nose-over ends in m_f2ndSteerAngle
+            if (m_f2ndSteerAngle == 0.0f)
+                m_f2ndSteerAngle = CTimer::GetTimeInMilliseconds() + SEAPLANE_ENDO_TIME;
+            else if (m_f2ndSteerAngle < CTimer::GetTimeInMilliseconds())
+                m_f2ndSteerAngle = 0.0f;
+        }
+
+        if (!bBoatGrounded && bBoatInWater && GetMatrix().GetUp().z > 0.0f)
+        {
+            float fAquaplaneForce = pBoatHandling->fAquaplaneForce * BuoyancyForce.z * m_vecMoveSpeed.MagnitudeSqr() *
+                                    CTimer::GetTimeStep() * 0.5f;
+
+            if (m_nModelIndex == 460)
+                fAquaplaneForce *= m_fGasPedal + 1.0f;
+            else if (GetGasPedal() > 0.05f)
+                fAquaplaneForce *= GetGasPedal();
+            else
+                fAquaplaneForce = 0.0f;
+
+            float fAquaplaneLimit = pBoatHandling->fAquaplaneLimit * 0.008f * m_fMass * CTimer::GetTimeStep();
+            if (fAquaplaneForce > fAquaplaneLimit)
+                fAquaplaneForce = fAquaplaneLimit;
+
+            CVector vecAquaplaneForce = fAquaplaneForce * GetMatrix().GetUp();
+
+            ApplyMoveForce(vecAquaplaneForce);
+            ApplyTurnForce(vecAquaplaneForce,
+                           CentreOfBuoyancy - pBoatHandling->fAquaplaneOffsetY * GetMatrix().GetForward());
+        }
+
+        CPad *pPad = NULL;
+        if (GetStatus() == STATUS_PLAYER && pDriver && pDriver->IsPlayer())
+            pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+
+        float vec2DSpeed = 1.0f;
+        if (GetMatrix().GetUp().z > -0.6f &&
+            (CMaths::Abs(GetGasPedal()) > 0.05f || (vec2DSpeed = m_vecMoveSpeed.Magnitude2D()) > 0.01f))
+        {
+            if (pBoat && bBoatInWater && vec2DSpeed > 0.05)
+            {
+                CVector boatPos = GetPosition();
+                CVector boatForward = GetMatrix().GetForward();
+                float maxY = GetColModel().GetBoundBoxMax().y;
+                CVector wakePos = boatPos + maxY * boatForward;
+                pBoat->AddWakePoint(boatPos);
+            }
+
+            float fSpeedSteerMod = 1.0f;
+            if (GetStatus() == STATUS_PLAYER)
+            {
+                fSpeedSteerMod = pHandling->fTractionBias * DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+                if (pPad->GetHandBrake())
+                    fSpeedSteerMod *= 0.5f;
+                fSpeedSteerMod = 1.0f - fSpeedSteerMod;
+
+                if (fSpeedSteerMod < 0.0f)
+                    fSpeedSteerMod = 0.0f;
+                else if (fSpeedSteerMod > 1.0f)
+                    fSpeedSteerMod = 1.0f;
+            }
+
+            CVector vecThrustPos = GetColModel().GetBoundBoxMin();
+            vecThrustPos.x = 0.0f;
+            vecThrustPos.y *= pBoatHandling->fThrustOffsetY;
+            vecThrustPos.z *= pBoatHandling->fThrustOffsetZ;
+
+            vecThrustPos = Multiply3x3(GetMatrix(), vecThrustPos);
+
+            CVector globalThrustPos = GetPosition() + vecThrustPos;
+
+            // the original takes the cosine of the negated angle too
+            const float fSin = CMaths::Sin(-(m_fSteerAngle * fSpeedSteerMod));
+            const float fCos = CMaths::Cos(-(m_fSteerAngle * fSpeedSteerMod));
+
+            float fTempHeight;
+            CWaterLevel::GetWaterLevel(globalThrustPos.x, globalThrustPos.y, globalThrustPos.z, &fTempHeight, true,
+                                       NULL);
+
+            CVector vecForward;
+
+            if (fTempHeight > globalThrustPos.z - 0.5f)
+            {
+                fTempHeight = fTempHeight - globalThrustPos.z + 0.5f;
+                if (fTempHeight > 1.0f)
+                    fTempHeight = 1.0f;
+                else
+                    fTempHeight *= fTempHeight;
+
+                if (pBoat)
+                    pBoat->m_nBoatFlags.bBoatEngineInWater = true;
+
+                bool bDoRudderSteering = false;
+                if (CMaths::Abs(m_fGasPedal) > 0.01f && m_nModelIndex != 460)
+                {
+                    if (CMaths::Abs(GetGasPedal()) < 0.5f)
+                        bDoRudderSteering = true;
+
+                    vecForward = fTempHeight * Multiply3x3(GetMatrix(), CVector(-fSin, fCos, -1.0f * ABS(m_fSteerAngle))) *
+                                 m_fGasPedal * 40.0f * pHandling->Transmission.m_fEngineAcceleration * m_fMass;
+
+                    if (vecForward.z > 0.2f)
+                        vecForward.z = (1.2f - vecForward.z) * (1.2f - vecForward.z) + 0.2f;
+
+                    if (!bBoatGrounded)
+                    {
+                        ApplyMoveForce(vecForward * CTimer::GetTimeStep());
+                        ApplyTurnForce(vecForward * CTimer::GetTimeStep(),
+                                       vecThrustPos - pBoatHandling->fThrustAppOffsetZ * GetMatrix().GetUp());
+                        float fRollHeight =
+                            DotProduct(vecForward, GetMatrix().GetRight()) * pHandling->fTractionMultiplier;
+                        ApplyTurnForce(-fRollHeight * GetMatrix().GetRight() * CTimer::GetTimeStep(),
+                                       GetMatrix().GetUp());
+                    }
+                    else
+                    {
+                        if (GetGasPedal() < 0.0f)
+                        {
+                            vecForward.x *= 5.0f;
+                            vecForward.y *= 5.0f;
+                        }
+                        if (vecForward.z < 0.0f)
+                            vecForward.z = 0.0f;
+                        ApplyMoveForce(vecForward * CTimer::GetTimeStep());
+                    }
+
+                    if (m_fGasPedal > 0.0f)
+                    {
+                        if (GetStatus() == STATUS_PLAYER)
+                        {
+                            CVector vecWakeOffset = GetColModel().GetBoundBoxMin();
+                            vecWakeOffset.x = 0.0f;
+                            vecWakeOffset.z = 0.0f;
+                            CVector posThrustJet = Multiply3x3(GetMatrix(), vecWakeOffset);
+                        }
+                    }
+                }
+                else
+                    bDoRudderSteering = true;
+
+                if (!bBoatGrounded && bDoRudderSteering)
+                {
+                    float fRudderForce =
+                        pHandling->fTractionLoss * DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+                    if (fRudderForce > m_fTurnMass * 0.01f)
+                        fRudderForce = m_fTurnMass * 0.01f;
+
+                    if (CMaths::Abs(GetGasPedal()) > 0.01f)
+                    {
+                        if (GetStatus() == STATUS_PLAYER)
+                            fRudderForce *= (0.55f - CMaths::Abs(GetGasPedal())) * 2.6f;
+                        else
+                            fRudderForce *= (0.55f - CMaths::Abs(GetGasPedal())) * 5.0f;
+                    }
+
+                    if ((GetGasPedal() < 0.0f && fRudderForce > 0.0f) || (GetGasPedal() > 0.0f && fRudderForce < 0.0f))
+                        fRudderForce *= -1.0f;
+
+                    vecForward = fTempHeight * Multiply3x3(GetMatrix(), CVector(-fSin, 0.0f, 0.0f) * fRudderForce);
+                    ApplyMoveForce(vecForward * CTimer::GetTimeStep());
+                    ApplyTurnForce(vecForward * CTimer::GetTimeStep(), vecThrustPos);
+
+                    fTempHeight = fSin * fRudderForce * -0.75f / fSpeedSteerMod * MAX(0.01f, CTimer::GetTimeStep());
+                    ApplyTurnForce(fTempHeight * GetMatrix().GetRight(), GetMatrix().GetUp());
+                }
+            }
+            else
+            {
+                if (pBoat)
+                    pBoat->m_nBoatFlags.bBoatEngineInWater = false;
+            }
+        }
+
+        if (pHandling->fSuspensionBias != 0.0f)
+        {
+            CVector vecFlatSide = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+            float fSideSpeed = DotProduct(m_vecMoveSpeed, vecFlatSide);
+            float fSideForce =
+                pHandling->fSuspensionBias * 0.1f * fVolumeUnderWater * m_fMass * fSideSpeed * CTimer::GetTimeStep();
+            vecFlatSide += 0.3f * CVector(-vecFlatSide.y, vecFlatSide.x, 0.0f);
+            ApplyMoveForce(-fSideForce * vecFlatSide);
+        }
+
+        if (GetStatus() == STATUS_PLAYER && pPad->GetHandBrake())
+        {
+            float fForwardSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+            if (fForwardSpeed > 0.0f)
+                ApplyMoveForce(
+                    GetMatrix().GetForward() *
+                    (fVolumeUnderWater * (m_fMass * (fForwardSpeed * pHandling->fSuspensionLowerLimit * -0.1f)) *
+                     CTimer::GetTimeStep()));
+        }
+
+        if (bBoatInWater && !bBoatGrounded && !bBoatHasHitWall)
+            ApplyBoatWaterResistance(pBoatHandling, fVolumeUnderWater);
+
+        if ((m_nModelIndex != 460 || m_f2ndSteerAngle == 0.0f) && !bBoatHasHitWall)
+        {
+            CVector TurnResistance;
+            TurnResistance.x = CMaths::Pow(pBoatHandling->vecTurnResistance.x, CTimer::GetTimeStep());
+            TurnResistance.y = CMaths::Pow(pBoatHandling->vecTurnResistance.y, CTimer::GetTimeStep());
+            TurnResistance.z = CMaths::Pow(pBoatHandling->vecTurnResistance.z, CTimer::GetTimeStep());
+
+            m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
+
+            TurnResistance.x *= 1 / (1 + 1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x);
+            float fTempTurnForce = m_vecTurnSpeed.x * TurnResistance.x - m_vecTurnSpeed.x;
+
+            m_vecTurnSpeed.y *= TurnResistance.y;
+            m_vecTurnSpeed.z *= TurnResistance.z;
+            m_vecTurnSpeed = Multiply3x3(GetMatrix(), m_vecTurnSpeed);
+
+            TurnResistance = fTempTurnForce * m_fTurnMass * GetMatrix().GetUp();
+
+            ApplyTurnForce(TurnResistance, GetMatrix().GetForward() + Multiply3x3(GetMatrix(), m_vecCOM));
+        }
+
+        int16 nWaveHit = (fVolumeUnderWater - fPrevVolume) * 10000.0f;
+
+        if (!bBoatGrounded && bBoatInWater && GetMatrix().GetUp().z > 0.0f)
+        {
+            if (pBoatHandling->fWaveAudioMult * nWaveHit > 200.0f)
+                m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_BOAT_HIT_WAVE, pBoatHandling->fWaveAudioMult * nWaveHit);
+
+            if (nWaveHit > 200)
+            {
+                CVector vecTemp(0.0f, 0.0f, nWaveHit * 0.001f * m_vecMoveSpeed.MagnitudeSqr());
+                if (m_vecMoveSpeed.z + vecTemp.z > pHandling->fBrakeDeceleration)
+                    vecTemp.z = pHandling->fBrakeDeceleration - m_vecMoveSpeed.z;
+                if (vecTemp.z < 0.0f)
+                    vecTemp.z = 0.0f;
+                vecTemp += nWaveHit * -0.01f * pHandling->fBrakeBias * GetMatrix().GetForward() *
+                           DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+                vecTemp *= m_fMass;
+
+                ApplyMoveForce(vecTemp);
+                ApplyTurnForce(vecTemp, CentreOfBuoyancy);
+            }
+        }
+
+        if (pBoat)
+            pBoat->m_fxBuoyancyForce = BuoyancyForce;
+        else if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            ((CAutomobile *)this)->GunElevation = BuoyancyForce.Magnitude();  // the Vortex keeps it in GunElevation
+
+        fPrevVolume = fVolumeUnderWater;
+    }
+    else
+    {
+        m_nPhysicalFlags.bIsInWater = false;
+        bBoatInWater = false;
+    }
+
+    if (pBoat)
+        pBoat->m_nBoatFlags.bBoatInWater = bBoatInWater;
+}
+#endif
+
 // Almamu's (#22, his 09:07 claim): here only so that the destructor below inlines it, as the original does
 CVehicle::~CVehicle()
 {

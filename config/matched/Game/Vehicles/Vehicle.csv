@@ -133,6 +133,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6daf00,src/Game/Vehicles/Vehicle.cpp,?BladeColSectorList@CVehicle@@QAE_NAAVCPtrList@@AAVCColModel@@AAVCMatrix@@FM@Z,nonmatching,2864,00,848770,32,cc,848770
 6dba30,src/Game/Vehicles/Vehicle.cpp,?SetComponentRotation@CVehicle@@QAEXPAURwFrame@@HM_N@Z,matching,384,90,848790,32,cc,848790
 6dbbb0,src/Game/Vehicles/Vehicle.cpp,?SetTransmissionRotation@CVehicle@@QAEXPAURwFrame@@MMVCVector@@_N@Z,matching,304,90,8487b0,32,cc,8487b0
+6dbce0,src/Game/Vehicles/Vehicle.cpp,?ProcessBoatControl@CVehicle@@QAEXPAUtBoatHandlingData@@AAM_N2@Z,nonmatching,5200,90,8487d0,32,cc,8487d0
 6ddf60,src/Game/Vehicles/Vehicle.cpp,?AddWaterSplashParticles@CVehicle@@QAEXXZ,matching,736,90,,,,
 6df3d0,src/Game/Vehicles/Vehicle.cpp,?GetSpecialColModel@CVehicle@@QAE_NXZ,matching,208,90,,,,
 6df4a0,src/Game/Vehicles/Vehicle.cpp,?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@E@Z,matching,1168,90,,,,
