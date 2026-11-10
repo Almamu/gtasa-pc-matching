@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+420b30,src/Game/Vehicles/Planes.cpp,?GetRoll@CPlaceable@@QBEMXZ,matching,80,90,,,,
 6c8e20,src/Game/Vehicles/Planes.cpp,??0CPlane@@QAE@HE@Z,matching,800,90,848540,32,cc,848540
 6c9140,src/Game/Vehicles/Planes.cpp,?SetUpWheelColModel@CPlane@@UAE_NPAVCColModel@@@Z,matching,16,90,,,,
 6c9150,src/Game/Vehicles/Planes.cpp,?BurstTyre@CPlane@@UAE_NE_N@Z,matching,16,90,,,,
