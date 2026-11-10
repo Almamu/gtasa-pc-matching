@@ -98,8 +98,8 @@ _ZNK16CEventSoundQuiet18GetLocalSoundLevelEv,__placed_f5dea90,0
 _ZNK16CEventSoundQuiet27CanBeInterruptedBySameEventEv,__placed_f5deaa0,0
 _ZNK4CPed7IsAliveEv,__placed_f5e0170,0
 _ZNK4CPed8IsPlayerEv,__placed_f5df8f0,0
-_eh_handler_5dea00,__placed_x5dea00,8
 _eh_handler_5de920,__placed_x5de920,8
+_eh_handler_5dea00,__placed_x5dea00,8
 _eh_handler_5df560,__placed_x5df560,85
 _eh_handler_5df910,__placed_x5df910,19
 _eh_handler_5dfdf0,__placed_x5dfdf0,19
@@ -111,8 +111,8 @@ _eh_handler_5e4390,__placed_x5e4390,22
 _eh_handler_5e57f0,__placed_x5e57f0,8
 _eh_handler_5e8030,__placed_x5e8030,115
 _eh_handler_5e8620,__placed_x5e8620,74
-_eh_unwind_5dea00_0,__placed_x5dea00,0
 _eh_unwind_5de920_0,__placed_x5de920,0
+_eh_unwind_5dea00_0,__placed_x5dea00,0
 _eh_unwind_5df560_0,__placed_x5df560,0
 _eh_unwind_5df560_1,__placed_x5df560,11
 _eh_unwind_5df560_2,__placed_x5df560,22
@@ -1070,6 +1070,7 @@ loc_5e9529,__placed_f5e8cd0,2137
 nullsub_366,__placed_f5dfd50,0
 nullsub_42,__placed_f5e01a0,0
 nullsub_43,__placed_f5e01b0,0
+sub_4e34c0,__placed_f4e34c0,0
 sub_5dec10,__placed_f5dec10,0
 sub_5ded10,__placed_f5ded10,0
 sub_5dedc0,__placed_f5dedc0,0
