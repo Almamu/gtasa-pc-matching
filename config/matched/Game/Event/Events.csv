@@ -88,6 +88,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ad3c0,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventDraggedOutCar@@UBE_NPAVCPedGroup@@@Z,matching,48,90,,,,
 4ad3f0,src/Game/Event/Events.cpp,??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,matching,48,90,,,,
 4ad420,src/Game/Event/Events.cpp,??1CPedDamageResponseCalculator@@QAE@XZ,matching,16,90,,,,
+4ad610,src/Game/Event/Events.cpp,?ComputeWillForceDeath@CPedDamageResponseCalculator@@AAE_NPAVCPed@@AAVCPedDamageResponse@@@Z,matching,496,90,,,,
 4ad830,src/Game/Event/Events.cpp,??0CEventDamage@@QAE@PAVCEntity@@IW4eWeaponType@@W4ePedPieceTypes@@E_N3@Z,matching,224,90,839ac0,32,cc,839ac0
 4ad910,src/Game/Event/Events.cpp,?GetEventType@CEventDamage@@UBEHXZ,matching,16,90,,,,
 4ad920,src/Game/Event/Events.cpp,?GetLifeTime@CEventDamage@@UBEHXZ,matching,16,90,,,,
@@ -376,6 +377,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b2b00,src/Game/Event/Events.cpp,?InformRespectedFriends@CEventEditableResponse@@QBE_NPAVCPed@@@Z,matching,464,90,,,,
 4b2cd0,src/Game/Event/Events.cpp,?AffectsPed@CEventGunShot@@UBE_NPAVCPed@@@Z,nonmatching,528,90,,,,
 4b2ee0,src/Game/Event/Events.cpp,?AffectsPed@CEventVehicleCollision@@UBE_NPAVCPed@@@Z,matching,576,90,,,,
+4b3210,src/Game/Event/Events.cpp,?ComputeWillKillPed@CPedDamageResponseCalculator@@AAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,matching,416,90,,,,
 4b33b0,src/Game/Event/Events.cpp,??0CEventDamage@@QAE@ABV0@@Z,matching,112,90,83a310,32,cc,83a310
 4b3420,src/Game/Event/Events.cpp,??4CEventDamage@@QAEAAV0@ABV0@@Z,matching,32,90,,,,
 4b3440,src/Game/Event/Events.cpp,?ReportCriminalEvent@CEventDamage@@UBEXPAVCPed@@@Z,nonmatching,352,90,,,,
