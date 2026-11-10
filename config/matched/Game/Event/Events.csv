@@ -320,6 +320,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b1580,src/Game/Event/Events.cpp,?AffectsPed@CEventStuckInAir@@UBE_NPAVCPed@@@Z,matching,48,90,,,,
 4b15b0,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventStuckInAir@@UBE_NABVCEvent@@@Z,matching,80,90,,,,
 4b1600,src/Game/Event/Events.cpp,?GetEventPriority@CEventStuckInAir@@UBEHXZ,matching,64,90,,,,
+4b1640,src/Game/Event/Events.cpp,?IsValid@CEventInteriorUseInfo@@UBE_NPAVCPed@@@Z,matching,64,90,,,,
+4b1680,src/Game/Event/Events.cpp,?IsValid@CEventSignalAtPed@@UBE_NPAVCPed@@@Z,matching,64,90,,,,
+4b16c0,src/Game/Event/Events.cpp,?IsValid@CEventLeanOnVehicle@@UBE_NPAVCPed@@@Z,matching,64,90,,,,
+4b1700,src/Game/Event/Events.cpp,?IsValid@CEventPassObject@@UBE_NPAVCPed@@@Z,matching,64,90,,,,
 4b1740,src/Game/Event/Events.cpp,??0CEventCopCarBeingStolen@@QAE@PAVCPed@@PAVCVehicle@@@Z,matching,128,90,83a0f0,32,cc,83a0f0
 4b17c0,src/Game/Event/Events.cpp,?GetEventType@CEventCopCarBeingStolen@@UBEHXZ,matching,16,90,,,,
 4b17d0,src/Game/Event/Events.cpp,?GetLifeTime@CEventCopCarBeingStolen@@UBEHXZ,matching,16,90,,,,
