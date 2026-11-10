@@ -381,6 +381,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b33b0,src/Game/Event/Events.cpp,??0CEventDamage@@QAE@ABV0@@Z,matching,112,90,83a310,32,cc,83a310
 4b3420,src/Game/Event/Events.cpp,??4CEventDamage@@QAEAAV0@ABV0@@Z,matching,32,90,,,,
 4b3440,src/Game/Event/Events.cpp,?ReportCriminalEvent@CEventDamage@@UBEXPAVCPed@@@Z,nonmatching,352,90,,,,
+4b35a0,src/Game/Event/Events.cpp,?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,matching,816,90,,,,
 4b38d0,src/Game/Event/Events.cpp,?AffectsPedGroup@CEventDamage@@UBE_NPAVCPedGroup@@@Z,matching,336,90,,,,
 4b3a20,src/Game/Event/Events.cpp,?ProcessDamage@CEventDamage@@QBEXPAVCPed@@@Z,matching,64,90,,,,
 4b4830,src/Game/Event/Events.cpp,?AffectsPed@CEventDeadPed@@UBE_NPAVCPed@@@Z,nonmatching,288,90,,,,

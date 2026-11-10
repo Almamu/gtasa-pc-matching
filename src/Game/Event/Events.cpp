@@ -1210,6 +1210,71 @@ bool CEventDamage::IsSameEventForAI(CEventDamage *pOther)
 
 // a stealth kill only alerts the group if a member can see the killer (lit) in front of them. Android returns true from
 // the loop; here bAccept is set and the loop left, and bAccept is what's returned
+bool CEventDamage::AffectsPed(CPed *pPed) const
+{
+    if (m_pedDamageResponse.m_bDamageCalculated && !m_pedDamageResponse.m_bAffectsPed)
+        return true;
+    if (!pPed->IsAlive())
+        return false;
+    if (pPed == FindPlayerPed(-1) && !FindPlayerPed(-1)->GetPlayerData()->bCanBeDamaged)
+        return false;
+    if (m_eWeaponUsed == WEAPONTYPE_DROWNING && !pPed->m_nPedFlags.bDrownsInWater)
+        return false;
+    if (pPed == FindPlayerPed(-1) && m_pInflictor && m_pInflictor->GetIsTypePed() &&
+        ((CPed *)m_pInflictor)->GetPedType() == PEDTYPE_GANG2 && m_eWeaponUsed >= WEAPONTYPE_GRENADE)
+    {
+        CTaskComplexKillPedOnFoot *pTask = (CTaskComplexKillPedOnFoot *)((CPed *)m_pInflictor)
+                                               ->GetPedIntelligence()
+                                               ->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+        if (!pTask || pTask->GetTargetPed() != pPed)
+            return false;
+    }
+    if (pPed == FindPlayerPed(-1) && CWorld::Players[CWorld::PlayerInFocus].FireProof &&
+        (m_eWeaponUsed == WEAPONTYPE_MOLOTOV || m_eWeaponUsed == WEAPONTYPE_FLAMETHROWER))
+        return false;
+    if (pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer && GetSourceEntity() != FindPlayerPed(-1) &&
+        m_eWeaponUsed != WEAPONTYPE_DROWNING && m_eWeaponUsed != WEAPONTYPE_EXPLOSION && pPed->m_nHealth > 0.0f)
+        return false;
+    if (pPed->m_nPedFlags.bHasBulletProofVest &&
+        CWeaponInfo::GetWeaponInfo(m_eWeaponUsed, WEAPONSKILL_STD)->GetWeaponFireType() == FIRETYPE_INSTANT_HIT &&
+        (m_eHitZone == PED_SPHERE_CHEST || m_eHitZone == PED_SPHERE_MIDSECTION))
+        return false;
+    if (!m_bWitnessedFirstHand && m_eWeaponUsed == WEAPONTYPE_PISTOL_SILENCED &&
+        !(m_pInflictor && m_pInflictor->GetIsTypePed() && m_bWitnessedInVehicle && pPed->m_nPedFlags.bInVehicle))
+        return false;
+    if (!m_bWitnessedFirstHand && m_pInflictor && m_pInflictor->GetType() == ENTITY_TYPE_PED &&
+        ((CPed *)m_pInflictor)->GetPedIntelligence()->GetTaskActive() &&
+        ((CPed *)m_pInflictor)->GetPedIntelligence()->GetTaskActive()->GetTaskType() ==
+            CTaskTypes::TASK_SIMPLE_STEALTH_KILL)
+    {
+        CVector vDiff;
+        vDiff.FromSubtract(((CEntity *)m_pInflictor)->GetPosition(), pPed->GetPosition());
+        // The DWARF lists fDist here (line 2433, before fLightLevel) with no location: a dead value, so the dot
+        // product below is tested directly. Its initialiser is unconfirmed.
+        const float fDist = vDiff.Magnitude();
+        vDiff.Normalise();
+        float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
+        if (fLightLevel <= 0.0f)
+            return false;
+        if (DotProduct(pPed->GetMatrix().GetForward(), vDiff) < CPedAcquaintanceScanner::ms_fThresholdDotProduct)
+            return false;
+    }
+    if (m_pInflictor && m_pInflictor->GetIsTypePed() && !((CPed *)m_pInflictor)->IsPlayer())
+    {
+        if (CPedGroups::AreInSameGroup(pPed, (CPed *)m_pInflictor) && m_eWeaponUsed != WEAPONTYPE_EXPLOSION)
+            return false;
+    }
+    bool bRespondsToWeapon = pPed->CanPhysicalBeDamaged(m_eWeaponUsed, NULL);
+    if (m_eWeaponUsed == WEAPONTYPE_FALL)
+    {
+        if (pPed->m_nPhysicalFlags.bNotDamagedByCollisions || pPed->m_pAttachToEntity)
+            bRespondsToWeapon = false;
+        else if (pPed->m_nHealth > 0.0f && pPed->GetPedIntelligence()->GetTaskJetPack())
+            bRespondsToWeapon = false;
+    }
+    return bRespondsToWeapon;
+}
+
 bool CEventDamage::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
     if (m_eWeaponUsed == WEAPONTYPE_PISTOL_SILENCED)
