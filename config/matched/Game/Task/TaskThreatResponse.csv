@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 420e30,src/Game/Task/TaskThreatResponse.cpp,?IsOutOfTime@CTaskTimer@@QBE_NXZ,matching,48,90,,,,
+48de70,src/Game/Task/TaskThreatResponse.cpp,??0CTaskSimpleCower@@QAE@XZ,matching,48,90,,,,
 696df0,src/Game/Task/TaskThreatResponse.cpp,??0CTaskComplexInvestigateDeadPed@@QAE@PAVCPed@@@Z,matching,128,90,8478d0,32,cc,8478d0
 696e70,src/Game/Task/TaskThreatResponse.cpp,?GetTaskType@CTaskComplexInvestigateDeadPed@@UBEHXZ,matching,16,90,,,,
 696e80,src/Game/Task/TaskThreatResponse.cpp,??1CTaskComplexInvestigateDeadPed@@UAE@XZ,matching,96,90,8478f0,32,cc,8478f0

@@ -20,6 +20,8 @@ name,label
 ??_7CTaskComplexInvestigateDeadPed@@6B@,__vt__CTaskComplexInvestigateDeadPed
 ??_7CTaskComplexReactToGunAimedAt@@6B@,__vt__CTaskComplexReactToGunAimedAt
 ??_7CTaskComplexWaitForBackup@@6B@,__vt__CTask_870DA4
+??_7CTaskSimpleCower@@6B@,__vt__CTaskSimpleCower
+??_C@_05HJGOEMJI@Cower?$AA@,aCower
 ??_C@_0P@NNLEGIEB@TaskInvDeadPed?$AA@,aTaskinvdeadped
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
 ?Clone@CTaskComplexExtinguishFires@@UBEPAVCTask@@XZ,_ZNK27CTaskComplexExtinguishFires5CloneEv
