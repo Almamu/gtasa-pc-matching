@@ -29,6 +29,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 691630,src/Game/Task/TaskSecondary.cpp,??1CTaskSimpleHoldEntity@@UAE@XZ,matching,176,90,8472a0,32,cc,8472a0
 6916e0,src/Game/Task/TaskSecondary.cpp,?ReleaseEntity@CTaskSimpleHoldEntity@@QAEXXZ,matching,32,90,,,,
 691700,src/Game/Task/TaskSecondary.cpp,?CanThrowEntity@CTaskSimpleHoldEntity@@QAE_NXZ,matching,32,90,,,,
+691720,src/Game/Task/TaskSecondary.cpp,?PlayAnim@CTaskSimpleHoldEntity@@QAEXW4AnimationId@@W4AssocGroupId@@@Z,matching,32,90,,,,
 691740,src/Game/Task/TaskSecondary.cpp,?FinishAnimHoldEntityCB@CTaskSimpleHoldEntity@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,112,90,,,,
 6917b0,src/Game/Task/TaskSecondary.cpp,??0CTaskSimplePickUpEntity@@QAE@PAVCEntity@@PBVCVector@@EEW4AnimationId@@W4AssocGroupId@@M@Z,matching,96,90,,,,
 691810,src/Game/Task/TaskSecondary.cpp,?GetTaskType@CTaskSimplePickUpEntity@@UBEHXZ,matching,16,90,,,,

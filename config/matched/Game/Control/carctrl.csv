@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+407400,src/Game/Control/carctrl.cpp,?IsCheatActive@CCheat@@SAEI@Z,matching,16,90,,,,
 420a10,src/Game/Control/carctrl.cpp,?GetCoors@CPathNode@@QAE?AVCVector@@XZ,matching,80,90,,,,
 420ac0,src/Game/Control/carctrl.cpp,?FindNodePointer@CPathFind@@QAEPAVCPathNode@@VCNodeAddress@@@Z,matching,32,90,,,,
 420e70,src/Game/Control/carctrl.cpp,??0CEventAcquaintancePedHate@@QAE@PAVCPed@@@Z,matching,32,90,,,,
@@ -17,6 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 421110,src/Game/Control/carctrl.cpp,?GetVehicleClass@CVehicleModelInfo@@QBEHXZ,matching,16,90,,,,
 421140,src/Game/Control/carctrl.cpp,?IsCutsceneRunning@CCutsceneMgr@@SA_NXZ,matching,16,90,,,,
 421150,src/Game/Control/carctrl.cpp,??0CTaskComplexLeaveAnyCar@@QAE@H_N0@Z,matching,48,90,,,,
+4212c0,src/Game/Control/carctrl.cpp,?GetIsAnyTree@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
 4212e0,src/Game/Control/carctrl.cpp,?Init@CCarCtrl@@SAXXZ,matching,208,90,,,,
 4213b0,src/Game/Control/carctrl.cpp,?ReInit@CCarCtrl@@SAXXZ,matching,144,90,,,,
 421440,src/Game/Control/carctrl.cpp,?GetNewVehicleDependingOnCarModel@CCarCtrl@@SAPAVCVehicle@@HE@Z,matching,768,90,8373b0,128,cc,8373b0

@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6c4130,src/Game/Vehicles/Heli.cpp,?SetMatrixForOrientation@CVehicle@@QAEXM@Z,matching,64,90,,,,
 6c4190,src/Game/Vehicles/Heli.cpp,??0CHeli@@QAE@HE@Z,matching,400,90,848410,32,cc,848410
 6c4320,src/Game/Vehicles/Heli.cpp,?SetUpWheelColModel@CHeli@@UAE_NPAVCColModel@@@Z,matching,16,90,,,,
 6c4330,src/Game/Vehicles/Heli.cpp,?BurstTyre@CHeli@@UAE_NE_N@Z,matching,16,90,,,,

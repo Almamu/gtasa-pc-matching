@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+645630,src/Game/Task/TaskCarAccessories.cpp,?ComputeProcessDoorTimes@CVehicleAnimGroupData@@SAXHHAAM0@Z,matching,48,90,,,,
 645700,src/Game/Task/TaskCarAccessories.cpp,?SetTarget@CTaskSimpleGoTo@@QAEXABVCVector@@M_N@Z,matching,96,90,,,,
 645780,src/Game/Task/TaskCarAccessories.cpp,??0CTaskComplexGoToCarDoorAndStandStill@@QAE@PAVCVehicle@@H_NHMMMH@Z,matching,176,90,842390,32,cc,842390
 645830,src/Game/Task/TaskCarAccessories.cpp,?GetTaskType@CTaskComplexGoToCarDoorAndStandStill@@UBEHXZ,matching,16,90,,,,
