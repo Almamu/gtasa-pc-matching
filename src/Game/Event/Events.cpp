@@ -852,10 +852,9 @@ bool CEventBuildingCollision::IsHeadOnCollision(const CPed &ped) const
     vNormal.z = 0.0f;
     vNormal.Normalise();
     const float fDot = DotProduct(vPedDir, vNormal);
-    bool bIsHeadOnCollision = false;
-    if (fDot < -ms_fStraightAheadDotProduct)
-        bIsHeadOnCollision = true;
-    return bIsHeadOnCollision;
+    if (-fDot > ms_fStraightAheadDotProduct)
+        return true;
+    return false;
 }
 
 CEventDraggedOutCar::CEventDraggedOutCar(const CVehicle *pVehicle, const CPed *pDraggingPed, const bool bIsDriver)
@@ -2276,7 +2275,9 @@ CEventSexyVehicle::~CEventSexyVehicle()
 
 bool CEventSexyVehicle::AffectsPed(CPed *pPed) const
 {
-    return pPed->IsAlive() && m_pSexyVehicle;
+    if (pPed->IsAlive() && m_pSexyVehicle)
+        return true;
+    return false;
 }
 
 CEventPedToChase::CEventPedToChase(CPed *pPedToChase)
@@ -2341,7 +2342,7 @@ bool CEventAttractor::IsEffectActive(const CEntity *pEntity, const C2dEffect *pE
     for (int k = 0; k < pBaseModel->GetNum2dEffects(); k++)
     {
         C2dEffect *p = pBaseModel->Get2dEffect(k);
-        if (pEffect->m_type == ET_PEDQUEUE && p == pEffect)
+        if (pEffect->m_type == ET_PEDQUEUE && pEffect == p)
         {
             b = true;
             break;
@@ -2575,17 +2576,14 @@ bool CEventKnockOffBike::AffectsPed(CPed *pPed) const
         return false;
     if (pPed->m_nPedFlags.CantBeKnockedOffBike == 1 && !m_bForce)
         return false;
-    if (!m_pVehicle)
-        return false;
-    if (m_pVehicle->pDriver != pPed)
+    if (m_pVehicle && (m_pVehicle->pDriver == pPed || m_pVehicle->pPassengers[0] == pPed ||
+                       m_pVehicle->pPassengers[1] == pPed || m_pVehicle->pPassengers[2] == pPed))
     {
-        if (!(m_pVehicle->pPassengers[0] == pPed || m_pVehicle->pPassengers[1] == pPed ||
-              m_pVehicle->pPassengers[2] == pPed))
-            return false;
+        if (m_pVehicle->pDriver == pPed)
+            m_bWasDriver = true;
+        return true;
     }
-    else
-        m_bWasDriver = true;
-    return true;
+    return false;
 }
 
 static TweakFloat FALL_FORCE_MULT = -0.3f;
@@ -3337,15 +3335,17 @@ bool CEventCarUpsideDown::AffectsPed(CPed *pPed) const
 {
     if (pPed->IsPlayer())
         return false;
-    if (!pPed->m_nPedFlags.bInVehicle || !pPed->m_nPedFlags.bGetOutUpsideDownCar)
+    if (!pPed->m_nPedFlags.bGetOutUpsideDownCar || !pPed->m_nPedFlags.bInVehicle)
         return false;
     if (pPed->GetCharCreatedBy() == 2 &&
         (!pPed->m_pMyVehicle || pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT))
         return false;
-    if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_QUADBIKE ||
-        pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+        pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_QUADBIKE)
         return false;
-    return pPed->IsAlive();
+    if (pPed->IsAlive())
+        return true;
+    return false;
 }
 
 CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const CVector &vFirePos, const float fStrength,
@@ -3354,12 +3354,14 @@ CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const CVector &vFirePos
     m_vFirePos = vFirePos;
     m_fStrength = fStrength;
     m_iMoveState = iMoveState;
-    if (m_fStrength < 1.0f)
-        m_fFireRadius = 1.05f;
-    else if (m_fStrength < 2.0f)
-        m_fFireRadius = 1.35f;
+    // Android's folds the 0.35 into each radius (1.05, 1.35, 1.85); this build adds it at run time
+    if (fStrength < 1.0f)
+        m_fFireRadius = 0.7f;
+    else if (fStrength < 2.0f)
+        m_fFireRadius = 1.0f;
     else
-        m_fFireRadius = 1.85f;
+        m_fFireRadius = 1.5f;
+    m_fFireRadius += 0.35f;
 }
 
 CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire()

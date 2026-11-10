@@ -72,6 +72,7 @@ name,label
 ??_7CEventGunAimedAt@@6B@,_ZTV16CEventGunAimedAt
 ??_7CEventGunShot@@6B@,__vt__CEventGunShot
 ??_7CEventGunShotWhizzedBy@@6B@,__vt__CEventGunShotWhizzedBy
+??_7CEventHitByWaterCannon@@6B@,_vmt_CEvent_85B488
 ??_7CEventInAir@@6B@,_ZTV11CEventInAir
 ??_7CEventKnockOffBike@@6B@,_vmt_CEvent_85B2E0
 ??_7CEventObjectCollision@@6B@,_vmt_CEvent_85ACA8
@@ -81,6 +82,7 @@ name,label
 ??_7CEventPedToFlee@@6B@,__vt__CEventPedToFlee
 ??_7CEventPlayerCommandToGroup@@6B@,unk_85b800
 ??_7CEventPotentialGetRunOver@@6B@,__vt__CEventPotentialGetRunOver
+??_7CEventPotentialWalkIntoFire@@6B@,__vt__CEventPotentialWalkIntoFire
 ??_7CEventPotentialWalkIntoObject@@6B@,__vt__CEventPotentialWalkIntoObject
 ??_7CEventPotentialWalkIntoPed@@6B@,__vt__CEventPotentialWalkIntoPed
 ??_7CEventPotentialWalkIntoVehicle@@6B@,__vt__CEventPotentialWalkIntoVehicle
@@ -127,7 +129,7 @@ name,label
 ?AffectsPed@CEventAreaCodes@@UBE_NPAVCPed@@@Z,_ZNK15CEventAreaCodes10AffectsPedEP4CPed
 ?AffectsPed@CEventAttractor@@UBE_NPAVCPed@@@Z,CEventAttractor__m14
 ?AffectsPed@CEventBuildingCollision@@UBE_NPAVCPed@@@Z,CEventBuildingCollision__m14
-?AffectsPed@CEventCarUpsideDown@@UBE_NPAVCPed@@@Z,CEventCarUndriveable__m14
+?AffectsPed@CEventCarUpsideDown@@UBE_NPAVCPed@@@Z,_ZNK19CEventCarUpsideDown10AffectsPedEv
 ?AffectsPed@CEventChatPartner@@UBE_NPAVCPed@@@Z,_CEvent_85B070__m14
 ?AffectsPed@CEventCopCarBeingStolen@@UBE_NPAVCPed@@@Z,_ZNK23CEventCopCarBeingStolen10AffectsPedEP4CPed
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
@@ -139,11 +141,12 @@ name,label
 ?AffectsPed@CEventGunShot@@UBE_NPAVCPed@@@Z,CEventGunShot__m14
 ?AffectsPed@CEventGunShotWhizzedBy@@UBE_NPAVCPed@@@Z,CEventGunShotWhizzedBy__m14
 ?AffectsPed@CEventInAir@@UBE_NPAVCPed@@@Z,_ZNK11CEventInAir10AffectsPedEP4CPed
-?AffectsPed@CEventKnockOffBike@@UBE_NPAVCPed@@@Z,CEvent_85B2E0__m14
+?AffectsPed@CEventKnockOffBike@@UBE_NPAVCPed@@@Z,_ZNK18CEventKnockOffBike10AffectsPedEv
 ?AffectsPed@CEventObjectCollision@@UBE_NPAVCPed@@@Z,sub_4ace30
 ?AffectsPed@CEventPedCollisionWithPed@@UBE_NPAVCPed@@@Z,CEventPedCollisionWithPed__m14
 ?AffectsPed@CEventPedEnteredMyVehicle@@UBE_NPAVCPed@@@Z,CEventPedEnteredMyVehicle__m14
 ?AffectsPed@CEventPotentialGetRunOver@@UBE_NPAVCPed@@@Z,CEventPotentialGetRunOver__m14
+?AffectsPed@CEventPotentialWalkIntoFire@@UBE_NPAVCPed@@@Z,CEventPotentialWalkIntoFire__m14
 ?AffectsPed@CEventPotentialWalkIntoObject@@UBE_NPAVCPed@@@Z,CEventPotentialWalkIntoObject__m14
 ?AffectsPed@CEventPotentialWalkIntoPed@@UBE_NPAVCPed@@@Z,CEventPotentialWalkIntoPed__m14
 ?AffectsPed@CEventPotentialWalkIntoVehicle@@UBE_NPAVCPed@@@Z,CEventPotentialWalkIntoVehicle__m14
@@ -169,8 +172,9 @@ name,label
 ?Clone@CEventAreaCodes@@UBEPAVCEvent@@XZ,_ZNK15CEventAreaCodes5CloneEv
 ?Clone@CEventCopCarBeingStolen@@UBEPAVCEvent@@XZ,_ZNK23CEventCopCarBeingStolen5CloneEv
 ?Clone@CEventGroupEvent@@UBEPAVCEvent@@XZ,_ZNK16CEventGroupEvent5CloneEv
+?Clone@CEventHitByWaterCannon@@UBEPAVCEvent@@XZ,CEvent_85B488__clone
 ?Clone@CEventInAir@@UBEPAVCEvent@@XZ,_ZNK11CEventInAir5CloneEv
-?Clone@CEventKnockOffBike@@UBEPAVCEvent@@XZ,CEvent_85B2E0__clone
+?Clone@CEventKnockOffBike@@UBEPAVCEvent@@XZ,_ZNK18CEventKnockOffBike5CloneEv
 ?Clone@CEventObjectCollision@@UBEPAVCEvent@@XZ,sub_4b6cc0
 ?Clone@CEventScriptCommand@@UBEPAVCEvent@@XZ,_ZNK19CEventScriptCommand5CloneEv
 ?Clone@CEventSexyVehicle@@UBEPAVCEvent@@XZ,dummy_4B72F0
@@ -290,6 +294,7 @@ name,label
 ?ms_fMaxTreatBuildingAsObjectSize@CEventBuildingCollision@@2MB,unk_85aae8
 ?ms_fNormalZThreshold@CBuildingPotentialCollisionScanner@@2MB,unk_86c8f4
 ?ms_fStealthKillDamage@CPedDamageResponseCalculator@@2MA,_ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE
+?ms_fStraightAheadDotProduct@CEventBuildingCollision@@2MB,unk_85aaf0
 ?ms_fThresholdDist@CEventGunShotWhizzedBy@@2MA,unk_8a6264
 ?ms_fThresholdDotProduct@CPedAcquaintanceScanner@@2MA,unk_c0b034
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
@@ -340,6 +345,7 @@ __real@3f000000,unk_858b8c
 __real@3f19999a,unk_858cc8
 __real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
+__real@40000000,unk_858ca0
 __real@4024000000000000,unk_859ea8
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
