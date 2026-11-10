@@ -323,20 +323,21 @@ void CVehicleRecording::SetRecordingToPointClosestToCoors(Int32 C, CVector Coors
     }
 }
 
-#ifdef NONMATCHING
-// the original has this loop unrolled, 16 times over
 void CVehicleRecording::StopPlaybackRecordedCar(CVehicle *pCar)
 {
-    for (Int32 C = 0; C < 16; C++)
+    Int32 C;
+
+    for (C = 0; C < 16; C++)
     {
         if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
         {
-            StopPlaybackWithIndex(C);
-            return;
+            break;
         }
     }
+
+    if (C < 16)
+        StopPlaybackWithIndex(C);
 }
-#endif
 
 void CVehicleRecording::StopPlaybackWithIndex(Int32 C)
 {
@@ -364,20 +365,22 @@ void CVehicleRecording::StopPlaybackWithIndex(Int32 C)
     }
 }
 
-#ifdef NONMATCHING
-// the original has this loop unrolled, 16 times over
 bool CVehicleRecording::IsPlaybackGoingOnForCar(CVehicle *pCar)
 {
-    for (Int32 C = 0; C < 16; C++)
+    Int32 C;
+
+    for (C = 0; C < 16; C++)
     {
         if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
         {
-            return true;
+            break;
         }
     }
+
+    if (C < 16)
+        return true;
     return false;
 }
-#endif
 
 bool CVehicleRecording::IsPlaybackPausedForCar(CVehicle *pCar)
 {
@@ -391,20 +394,21 @@ bool CVehicleRecording::IsPlaybackPausedForCar(CVehicle *pCar)
     return false;
 }
 
-#ifdef NONMATCHING
-// the original has this loop unrolled, 16 times over
 void CVehicleRecording::SetPlaybackSpeed(CVehicle *pCar, float Speed)
 {
-    for (Int32 C = 0; C < 16; C++)
+    Int32 C;
+
+    for (C = 0; C < 16; C++)
     {
         if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
         {
-            PlaybackSpeed[C] = Speed;
-            return;
+            break;
         }
     }
+
+    if (C < 16)
+        PlaybackSpeed[C] = Speed;
 }
-#endif
 
 void CVehicleRecording::ChangeCarPlaybackToUseAI(CVehicle *pVeh)
 {
@@ -510,8 +514,6 @@ void CVehicleRecording::Render()
 {
 }
 
-#ifdef NONMATCHING
-// the original increments NumPlayBackFiles between the two stores
 Int32 CVehicleRecording::RegisterRecordingFile(const char *pFilename)
 {
     Int32 FileNameNo = 850;
@@ -522,10 +524,9 @@ Int32 CVehicleRecording::RegisterRecordingFile(const char *pFilename)
     }
 
     StreamingArray[NumPlayBackFiles].FileNameNumber = FileNameNo;
-    StreamingArray[NumPlayBackFiles].pRecordingData = NULL;
-    return NumPlayBackFiles++;
+    StreamingArray[NumPlayBackFiles++].pRecordingData = NULL;
+    return NumPlayBackFiles - 1;
 }
-#endif
 
 Int32 CVehicleRecording::FindIndexWithFileNameNumber(Int32 ArgFileNameNumber)
 {
