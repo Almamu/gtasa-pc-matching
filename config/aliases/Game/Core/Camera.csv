@@ -4,9 +4,11 @@ name,label
 ??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??_7CCamera@@6B@,_ZTV7CCamera
 ??_C@_06GFMKNDIF@CINCAM?$AA@,aCincam
+??_C@_07JBPNNBHD@WRN2_2P?$AA@,aWrn2_2p
 ??_ECCamera@@UAEPAXI@Z,_ZN7CCameraD0Ev
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
+?AIMWEAPON_STICK_SENS@@3MA,unk_8cc4a0
 ?ARRESTCAM_LAMP_BEST_DIST@@3MA,unk_8cc8d8
 ?ARRESTDIST_ABOVE_GROUND@@3MA,unk_8cc7f8
 ?ARRESTDIST_ALONG_GROUND@@3MA,unk_8cc7f0
@@ -14,6 +16,7 @@ name,label
 ?ARRESTDIST_MINFROM_PLAYER@@3MA,unk_8cc8d4
 ?ARRESTDIST_RIGHTOF_COP@@3MA,unk_8cc8cc
 ?ARRESTDIST_SIDE_GROUND@@3MA,unk_8cc7f4
+?AimWeaponLeftRight@CPad@@QAEFPAVCPed@@@Z,_ZN4CPad18AimWeaponLeftRightEP4CPed
 ?AvoidTheGeometry@CCamera@@QAEXABVCVector@@0AAV2@M@Z,sub_514030
 ?BOAT_UNDERWATER_CAM_BLUR@@3HA,a5
 ?BOAT_UNDERWATER_CAM_COLORMAG_LIMIT@@3MA,unk_8cc7a8
@@ -61,6 +64,7 @@ name,label
 ?MI_TRAFFICLIGHTS_TWOVERTICAL@@3GA,MI_TRAFFICLIGHTS_TWOVERTICAL
 ?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
+?PEDCAM_SET@@3PAUCamFollowPedData@@A,unk_8cc548
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?Process@CHandShaker@@QAEXM@Z,_ZN11CHandShaker7ProcessEf
@@ -73,6 +77,8 @@ name,label
 ?ProcessVectorMoveLinear@CCamera@@QAEXM@Z,sub_50d430
 ?ProcessVectorTrackLinear@CCamera@@QAEXM@Z,sub_50d350
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
+?Process_FollowCar_SA@CCam@@QAEXABVCVector@@MMM_N@Z,_ZN4CCam20Process_FollowCar_SAERK7CVectorfffb
+?Process_FollowPed_SA@CCam@@QAEXABVCVector@@MMM_N@Z,_ZN4CCam20Process_FollowPed_SAERK7CVectorfffb
 ?Process_WheelCam@CCam@@QAE_NABVCVector@@MMM@Z,_ZN4CCam16Process_WheelCamERK7CVectorfff
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Reset@CIdleCam@@QAEX_N@Z,_ZN8CIdleCam5ResetEb
@@ -159,6 +165,8 @@ name,label
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?nFadeControlThreshhold@@3GA,unk_8cc7d4
+?nPrintFocusHelpCounter@CGameLogic@@2IA,_ZN10CGameLogic22nPrintFocusHelpCounterE
+?nPrintFocusHelpTimer@CGameLogic@@2IA,_ZN10CGameLogic20nPrintFocusHelpTimerE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?relVelCamCollisionVehiclesSqr@CCollision@@2MA,unk_8a5b18
 ?unk_b6ec34@@3_NA,unk_b6ec34
@@ -335,6 +343,8 @@ __local_src_Game_Core_Camera_?unk_b70000@?4??Process_Rocket@CCam@@QAEXABVCVector
 __local_src_Game_Core_Camera_?up1@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4MA,unk_8ccde4
 __local_src_Game_Core_Camera__AvoidTheWallsFraction,unk_b6ec38
 __local_src_Game_Core_Camera__AvoidTheWallsFractionSpeed,unk_b6ec3c
+__local_src_Game_Core_Camera__CAM_2PLAYER_COLSWING_CAP,unk_862f5c
+__local_src_Game_Core_Camera__CAM_2PLAYER_COLSWING_MULT,unk_862f58
 __local_src_Game_Core_Camera__DirectionIsLooking,unk_8cc384
 __local_src_Game_Core_Camera__bDidWeProcessAnyCinemaCam,unk_b6ec2d
 __local_src_Game_Core_Camera__fMouseAvoidGeomReturnRate,unk_862f14
@@ -375,6 +385,7 @@ __real@3d924925,unk_859b50
 __real@3da3d70a,unk_859018
 __real@3dcccccd,unk_858b1c
 __real@3e051eb8,unk_859020
+__real@3e19999a,unk_858fcc
 __real@3e2aaaab,unk_85f0a0
 __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
@@ -419,6 +430,7 @@ __real@428c0000,fVehicleLODDistance
 __real@42c80000,unk_858628
 __real@42e60000,unk_863194
 __real@42f00000,unk_858bb0
+__real@43000000,unk_858bf4
 __real@43340000,unk_85a994
 __real@437f0000,sniperZoomValue
 __real@43870000,unk_859070
@@ -436,6 +448,7 @@ __real@bfc7f1e7,unk_8630f4
 __real@c0200000,unk_8631b0
 __real@c0490fdb,_minusPi
 __real@c28c0000,unk_86319c
+__real@c3000000,unk_85f3c4
 __real@c3e10000,unk_863198
 _gAllowScriptedFixedCameraCollision,gAllowScriptedFixedCameraCollision
 _gLastRadiusUsedInCollisionPreventionOfCamera,unk_b6ec6c

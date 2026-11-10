@@ -888,6 +888,269 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
 
 extern uint8 gCurCamColVars;
 
+struct CamFollowPedData
+{
+    float fTargetOffsetZ;
+    float fBaseCamDist;
+    float fBaseCamZ;
+    float fMinDist;
+    float fMinFollowDist;
+    float fDiffAlphaRate;
+    float fDiffAlphaCap;
+    float fDiffAlphaSwing;
+    float fDiffBetaRate;
+    float fDiffBetaCap;
+    float fDiffBetaSwing;
+    float fDiffBetaSwingCap;
+    float fStickMult;
+    float fUpLimit;
+    float fDownLimit;
+};
+
+// its rows are FOLLOW_PED_OUTSIDE, FOLLOW_PED_INSIDE and FOLLOW_PED_2PLAYER, declared further down
+CamFollowPedData PEDCAM_SET[3] = {
+    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, 0.7853982f, 1.4835299f},
+    {0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, 0.7853982f, 0.7853982f},
+    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, 0.7853982f, 1.4835299f},
+};
+
+float AIMWEAPON_STICK_SENS = 0.007f;
+
+static TweakFloat CAM_2PLAYER_COLSWING_MULT = 0.2f;
+static TweakFloat CAM_2PLAYER_COLSWING_CAP = 0.1f;
+
+// PC's: either player's camera mode button changes which of them the camera follows, and the follow cameras get
+// zeros for the angles Android leaves unset. The sticks are read without CHID's instance index, PC having none
+void CCam::Process_Cam_TwoPlayer()
+{
+    CVector TempSource, TempFront;
+
+    int32 TestCount;
+
+    if (CPad::GetPad(0)->CycleCameraModeUpJustDown())
+        CGameLogic::n2PlayerPedInFocus = CGameLogic::n2PlayerPedInFocus == 0 ? 2 : 0;
+    else if (CPad::GetPad(1)->CycleCameraModeUpJustDown())
+        CGameLogic::n2PlayerPedInFocus = CGameLogic::n2PlayerPedInFocus == 1 ? 2 : 1;
+
+    switch (CGameLogic::n2PlayerPedInFocus)
+    {
+    case 0:
+        if (CWorld::Players[0].pPed->m_nPedFlags.bInVehicle && CWorld::Players[0].pPed->m_pMyVehicle)
+        {
+            CamTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
+            Process_FollowCar_SA(CamTargetEntity->GetPosition(), 0.0f, 0.0f, 0.0f, false);
+            CamTargetEntity = CWorld::Players[0].pPed;
+        }
+        else
+        {
+            Process_FollowPed_SA(CWorld::Players[0].pPed->GetPosition(), 0.0f, 0.0f, 0.0f, false);
+        }
+        ResetStatics = false;
+        return;
+    case 1:
+        if (CWorld::Players[1].pPed->m_nPedFlags.bInVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
+        {
+            CamTargetEntity = CWorld::Players[1].pPed->m_pMyVehicle;
+            Process_FollowCar_SA(CamTargetEntity->GetPosition(), 0.0f, 0.0f, 0.0f, false);
+            CamTargetEntity = CWorld::Players[0].pPed;
+        }
+        else
+        {
+            CamTargetEntity = CWorld::Players[1].pPed;
+            Process_FollowPed_SA(CWorld::Players[1].pPed->GetPosition(), 0.0f, 0.0f, 0.0f, false);
+            CamTargetEntity = CWorld::Players[0].pPed;
+        }
+        ResetStatics = false;
+        return;
+    }
+
+    Alpha = -0.5235988f;
+    AlphaSpeed = 0.0f;
+
+    float TestBeta = Beta;
+
+    TestCount = 0;
+    while (TestCount < 21)
+    {
+        if (TestCount & 1)
+            TestBeta = Beta + ((TestCount + 1) / 2) * 0.15f;
+        else
+            TestBeta = Beta - ((TestCount + 1) / 2) * 0.15f;
+
+        Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
+        if (Process_Cam_TwoPlayer_TestLOSs(TempSource))
+        {
+            gLastTime2PlayerCameraWasOK = CTimer::GetTimeInMilliseconds();
+            break;
+        }
+        TestCount++;
+    }
+
+    if (TestCount == 21)
+    {
+        TestBeta = Beta;
+    }
+
+    if (TestCount > 0)
+        gLastTime2PlayerCameraCollided = CTimer::GetTimeInMilliseconds();
+
+    if (ResetStatics)
+    {
+        Beta = TestBeta;
+    }
+
+    float fTargetBeta = TestBeta;
+    if (fTargetBeta > Beta + PI)
+        fTargetBeta -= TWOPI;
+    else if (fTargetBeta < Beta - PI)
+        fTargetBeta += TWOPI;
+
+    fTargetBeta = (fTargetBeta - Beta) * CAM_2PLAYER_COLSWING_MULT;
+    if (fTargetBeta > CAM_2PLAYER_COLSWING_CAP)
+        fTargetBeta = CAM_2PLAYER_COLSWING_CAP;
+    else if (fTargetBeta < -CAM_2PLAYER_COLSWING_CAP)
+        fTargetBeta = -CAM_2PLAYER_COLSWING_CAP;
+    fTargetBeta += Beta;
+
+    uint32 nType = 2;  // FOLLOW_PED_2PLAYER
+    float fDiffMult, fDiffCap;
+    float fTargetDiff = 0.0f;
+    if (TestCount == 0 && CTimer::GetTimeInMilliseconds() >= gLastTime2PlayerCameraCollided + 1000)
+    {
+        CVector vecAveSpeed = CWorld::Players[0].pPed->m_vecMoveSpeed + CWorld::Players[1].pPed->m_vecMoveSpeed;
+        if (vecAveSpeed.MagnitudeSqr() > 0.01f)
+        {
+            fDiffMult = PEDCAM_SET[nType].fDiffBetaSwing * CTimer::GetTimeStep();
+            fDiffCap = CTimer::GetTimeStep() * PEDCAM_SET[nType].fDiffBetaSwingCap;
+
+            float fHeadingBeta = CMaths::ATan2(-vecAveSpeed.x, vecAveSpeed.y) - HALFPI;
+            if (fHeadingBeta - fTargetBeta > PI)
+                fHeadingBeta -= TWOPI;
+            else if (fHeadingBeta - fTargetBeta < -PI)
+                fHeadingBeta += TWOPI;
+
+            fDiffMult = vecAveSpeed.Magnitude() * fDiffMult > 1.0f ? 1.0f : vecAveSpeed.Magnitude() * fDiffMult;
+
+            fTargetDiff = fDiffMult * (fHeadingBeta - fTargetBeta);
+            if (fTargetDiff > fDiffCap)
+                fTargetDiff = fDiffCap;
+            else if (fTargetDiff < -fDiffCap)
+                fTargetDiff = -fDiffCap;
+        }
+
+        if (fTargetDiff > 0.01f)
+            TestBeta += 0.15f;
+        else if (fTargetDiff < 0.01f)
+            TestBeta -= 0.15f;
+
+        if (CMaths::Abs(fTargetDiff) > 0.01f)
+        {
+            Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
+            if (!Process_Cam_TwoPlayer_TestLOSs(TempSource))
+            {
+                if (fTargetDiff > 0.0f && BetaSpeed > 0.0f)
+                    BetaSpeed = 0.0f;
+                else if (fTargetDiff < 0.0f && BetaSpeed < 0.0f)
+                    BetaSpeed = 0.0f;
+
+                gLastTime2PlayerCameraCollided = CTimer::GetTimeInMilliseconds();
+                fTargetDiff = 0.0f;
+            }
+        }
+    }
+
+    fTargetBeta += fTargetDiff;
+    if (fTargetBeta > Beta + PI)
+        fTargetBeta -= TWOPI;
+    else if (fTargetBeta < Beta - PI)
+        fTargetBeta += TWOPI;
+
+    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(1.0f, CTimer::GetTimeStep());
+
+    fDiffMult = CMaths::Pow(PEDCAM_SET[nType].fDiffBetaRate, CTimer::GetTimeStep());
+    fDiffCap = PEDCAM_SET[nType].fDiffBetaCap;
+    if (TestCount == 0 && CTimer::GetTimeInMilliseconds() >= gLastTime2PlayerCameraCollided + 1000)
+    {
+        float StickBetaOffset = -CPad::GetPad(0)->AimWeaponLeftRight(CWorld::Players[0].pPed);
+        StickBetaOffset = StickBetaOffset - CPad::GetPad(1)->AimWeaponLeftRight(CWorld::Players[1].pPed);
+
+        if (StickBetaOffset > 128.0f)
+            StickBetaOffset = 128.0f;
+        else if (StickBetaOffset < -128.0f)
+            StickBetaOffset = -128.0f;
+
+        StickBetaOffset = AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * CMaths::Abs(StickBetaOffset) * StickBetaOffset *
+                          ((1.0f / 14.0f) * (FOV * 0.0125f));
+
+        if (StickBetaOffset > 0.01f)
+            TestBeta += 0.15f;
+        else if (StickBetaOffset < 0.01f)
+            TestBeta -= 0.15f;
+
+        if (CMaths::Abs(StickBetaOffset) > 0.01f)
+        {
+            Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
+            if (!Process_Cam_TwoPlayer_TestLOSs(TempSource))
+            {
+                if (StickBetaOffset > 0.0f && BetaSpeed > 0.0f)
+                    BetaSpeed = 0.0f;
+                else if (StickBetaOffset < 0.0f && BetaSpeed < 0.0f)
+                    BetaSpeed = 0.0f;
+
+                gLastTime2PlayerCameraCollided = CTimer::GetTimeInMilliseconds();
+                StickBetaOffset = 0.0f;
+            }
+        }
+
+        fCamControlBetaSpeed += StickBetaOffset;
+    }
+
+    if (fCamControlBetaSpeed > fDiffCap)
+        fCamControlBetaSpeed = fDiffCap;
+    else if (fCamControlBetaSpeed < -fDiffCap)
+        fCamControlBetaSpeed = -fDiffCap;
+
+    BetaSpeed = (1.0f - fDiffMult) * fCamControlBetaSpeed + fDiffMult * BetaSpeed;
+    Beta += BetaSpeed * CTimer::GetTimeStep();
+
+    Process_Cam_TwoPlayer_CalcSource(Beta, &Source, &Front, &m_cvecTargetCoorsForFudgeInter);
+
+    if (TestCount == 21)
+    {
+        if (CTimer::GetTimeInMilliseconds() - gLastTime2PlayerCameraWasOK > 500)
+        {
+            CColPoint colPoint;
+            CEntity *pHitEntity = NULL;
+            gCurCamColVars = CAM_COL_VARS_PLAYER_OUTSIDE_MED_RANGE;
+
+            if (CWorld::ProcessLineOfSight(m_cvecTargetCoorsForFudgeInter, Source, colPoint, pHitEntity, true, false,
+                                           false, false, false, true, true, false))
+            {
+                Source = colPoint.GetPosition();
+            }
+
+            if (CTimer::GetTimeInMilliseconds() > CGameLogic::nPrintFocusHelpTimer &&
+                CGameLogic::nPrintFocusHelpCounter < 6)
+            {
+                CHud::SetHelpMessage(TheText.Get("WRN2_2P"), false, false, false);
+                CGameLogic::nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + 60000;
+                CGameLogic::nPrintFocusHelpCounter++;
+            }
+        }
+    }
+
+    Up = CVector(0.0f, 0.0f, 1.0f);
+    Up.Normalise();
+    CVector TempRight = CrossProduct(Up, Front);
+    TempRight.Normalise();
+    Up = CrossProduct(Front, TempRight);
+    Up.Normalise();
+
+    FOV = 70.0f;
+
+    ResetStatics = false;
+}
+
 bool CCam::Process_Cam_TwoPlayer_TestLOSs(CVector TempSource)
 {
     CColPoint colPoint;

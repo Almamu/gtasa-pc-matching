@@ -346,6 +346,7 @@ public:
     void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                     float SpeedVarDesired);
 #endif
+    void Process_Cam_TwoPlayer();
     void ProcessPedsDeadBaby();
     void Process_Cam_TwoPlayer_Separate_Cars();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
