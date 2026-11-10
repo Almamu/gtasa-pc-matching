@@ -41,6 +41,10 @@ public:
     static void ClearCrossHairImmediately(int32 Index);
     static void ClearCrossHairsImmediately();
     static void DrawCrossHair(uint32, float);
+#ifdef NONMATCHING
+    // only the draft in WeaponEffects.cpp defines it
+    static void Render();
+#endif
 };
 
 extern CWeaponEffects gCrossHair[2];
