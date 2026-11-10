@@ -329,7 +329,8 @@ public:
                                   "Chat", false)
     {
     }
-    virtual CTask *Clone() const;
+    virtual CTask *Clone() const { return new CTaskSimpleChat(m_iDuration); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim

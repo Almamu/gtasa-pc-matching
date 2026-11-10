@@ -19,8 +19,8 @@ CTask_8707C4__destructor,__placed_f684320,0
 CTask_8707C4__scalar_destructor,__placed_f684fc0,0
 _CTask_87078C__destructor,__placed_f684280,0
 _ZN15CTaskSimpleChatC2Ei,__placed_f5f65a0,0
-_ZN15CTaskSimpleChatD2Ev,__placed_f5f7fd0,0
 _ZN15CTaskSimpleChatD0Ev,__placed_f5f7fb0,0
+_ZN15CTaskSimpleChatD2Ev,__placed_f5f7fd0,0
 _ZN16CTaskComplexChat14ControlSubTaskEP4CPed,__placed_f683060,0
 _ZN16CTaskComplexChat17CreateNextSubTaskEP4CPed,__placed_f682e10,0
 _ZN16CTaskComplexChat18CreateFirstSubTaskEP4CPed,__placed_f682e20,0
@@ -58,6 +58,8 @@ _ZN28CTaskComplexWalkAlongsidePed13MakeAbortableEP4CPediPK6CEvent,__placed_f6833
 _ZN28CTaskComplexWalkAlongsidePed14ControlSubTaskEP4CPed,__placed_f685170,0
 _ZN28CTaskComplexWalkAlongsidePed17CreateNextSubTaskEP4CPed,__placed_f685680,0
 _ZN28CTaskComplexWalkAlongsidePed18CreateFirstSubTaskEP4CPed,__placed_f685630,0
+_ZNK15CTaskSimpleChat15IsInterruptableEPK4CPed,__placed_f5f6650,0
+_ZNK15CTaskSimpleChat5CloneEv,__placed_f5f65e0,0
 _ZNK16CTaskComplexChat11GetTaskTypeEv,__placed_f682d30,0
 _ZNK16CTaskComplexChat5CloneEv,__placed_f682da0,0
 _ZNK19CTaskComplexPartner11GetTaskTypeEv,__placed_f681f10,0
@@ -75,6 +77,7 @@ _ZNK24CTaskComplexPartnerShove11GetTaskTypeEv,__placed_f681e20,0
 _ZNK24CTaskComplexPartnerShove5CloneEv,__placed_f684ed0,0
 _ZNK28CTaskComplexWalkAlongsidePed11GetTaskTypeEv,__placed_f6832b0,0
 _ZNK28CTaskComplexWalkAlongsidePed5CloneEv,__placed_f6838e0,0
+_eh_handler_5f65e0,__placed_x5f65e0,11
 _eh_handler_681e70,__placed_x681e70,8
 _eh_handler_681f20,__placed_x681f20,11
 _eh_handler_682440,__placed_x682440,55
@@ -106,6 +109,7 @@ _eh_handler_684da0,__placed_x684da0,11
 _eh_handler_684e30,__placed_x684e30,11
 _eh_handler_684ed0,__placed_x684ed0,11
 _eh_handler_685000,__placed_x685000,33
+_eh_unwind_5f65e0_0,__placed_x5f65e0,0
 _eh_unwind_681e70_0,__placed_x681e70,0
 _eh_unwind_681f20_0,__placed_x681f20,0
 _eh_unwind_682440_0,__placed_x682440,0
@@ -199,6 +203,7 @@ _sub_681E50,__placed_f681e50,0
 _sub_682280,__placed_f682280,0
 _sub_6822E0,__placed_f6822e0,0
 _sub_682300,__placed_f682300,0
+loc_5f663f,__placed_f5f65e0,95
 loc_5f7fc8,__placed_f5f7fb0,24
 loc_681ef7,__placed_f681e70,135
 loc_681f72,__placed_f681f20,82

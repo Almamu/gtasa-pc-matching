@@ -74,6 +74,7 @@ name,label
 ?GetTaskType@CTaskComplexWalkAlongsidePed@@UBEHXZ,_ZNK28CTaskComplexWalkAlongsidePed11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleRunTimedAnim@@UBEHXZ,_ZNK23CTaskSimpleRunTimedAnim11GetTaskTypeEv
 ?IsAlive@CPed@@QBE_NXZ,_ZNK4CPed7IsAliveEv
+?IsInterruptable@CTaskSimpleChat@@UBE_NPBVCPed@@@Z,_ZNK15CTaskSimpleChat15IsInterruptableEPK4CPed
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?MakeAbortable@CTaskComplexBeInCouple@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN22CTaskComplexBeInCouple13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskComplexWaitForPed@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN22CTaskComplexWaitForPed13MakeAbortableEP4CPediPK6CEvent
