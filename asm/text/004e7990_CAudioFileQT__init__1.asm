@@ -11,12 +11,14 @@ extern sub_81b680:near
 extern sub_81bc60:near
 extern sub_81daa0:near
 public _CAudioFileQT__init__1
+public _Z13GetMovieMediaPcPPP9MovieTypePPP9MediaType
 public loc_4e7a4b
 public loc_4e7a66
 public loc_4e7a73
 public loc_4e7a77
 .text segment byte public use32 'CODE'
 _CAudioFileQT__init__1:
+_Z13GetMovieMediaPcPPP9MovieTypePPP9MediaType:
 sub esp, 0128h
 mov ecx, dword ptr [esp + 012Ch]
 push 0
