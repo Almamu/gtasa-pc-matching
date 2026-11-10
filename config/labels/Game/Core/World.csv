@@ -1,4 +1,5 @@
 label,base,offset
+CDoubleLList__ctor_563180,__placed_f563180,0
 CWorld__clearPedsFromArea,__placed_f5667f0,0
 CWorld__findObjectsIntersectingAngledCollisionBox,__placed_f568ff0,0
 LodPtrLists_init,__placed_f84ea10,0
@@ -77,6 +78,7 @@ _sub_566510,__placed_f566510,0
 _sub_567620,__placed_f567620,0
 createCWorld_Players,__placed_f84e980,0
 dummy_564040,__placed_f564040,0
+j__CDoubleLList_sub_552470,__placed_f5630f0,0
 loc_563241,__placed_f563220,33
 loc_563249,__placed_f563220,41
 loc_56327a,__placed_f563220,90
