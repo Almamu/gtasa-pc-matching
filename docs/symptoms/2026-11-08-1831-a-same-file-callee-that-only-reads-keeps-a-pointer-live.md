@@ -10,3 +10,8 @@ local, order or form of the condition in `CCam::GetLookFromLampPostPos` (5161a0,
 **Try:** define the callee in the same file, above the caller. `bIsLampPost` (509a30) only reads the model index globals,
 and once its body was compiled before `GetLookFromLampPostPos`, `cl` knew the call couldn't change `ppResults` and kept the
 pointer, and the function matched at once. A declared-only callee in another unit always makes it reload.
+
+Seen again in `CCarAI::UpdateCarAI` (41da30, #24): with `FindSwitchDistanceFar` (41bf70) only declared, every
+`pTargetEntity` mission reloaded `AutoPilot.pTargetEntity` after the call, where the original keeps it in `edi`. Defining
+it above `UpdateCarAI` took the draft from 1981 differing bytes to 139. Defining the other same-file callees
+(`BackToCruisingIfNoWantedLevel`, `EntitiesGoHeadOn`, `MellowOutChaseSpeed`) changed nothing, as they write memory.
