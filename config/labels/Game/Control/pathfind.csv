@@ -30,6 +30,9 @@ _ZN9CPathFind33GeneratePedCreationCoors_InteriorEffP7CVectorP12CNodeAddressS3_Pf
 _ZN9CPathFind4InitEv,__placed_f44d080,0
 _ZN9CPathFind6ReInitEv,__placed_f44e4e0,0
 _ZN9CPathFind8ShutdownEv,__placed_f450950,0
+_sub_44CF40,__placed_f44cf40,0
+_sub_44D040,__placed_f44d040,0
+_sub_44D060,__placed_f44d060,0
 _sub_44D1B0,__placed_f44d1b0,0
 _sub_44D1E0,__placed_f44d1e0,0
 _sub_44D2A0,__placed_f44d2a0,0
@@ -53,6 +56,7 @@ dummy_44D890,__placed_f44d890,0
 dummy_44D8C0,__placed_f44d8c0,0
 dummy_44D8F0,__placed_f44d8f0,0
 dummy_44D910,__placed_f44d910,0
+loc_44d058,__placed_f44d040,24
 loc_44d0a1,__placed_f44d080,33
 loc_44d10f,__placed_f44d0f0,31
 loc_44d123,__placed_f44d0f0,51

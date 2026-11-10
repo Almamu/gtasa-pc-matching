@@ -2,6 +2,14 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4211b0,src/Game/Control/setpieces.cpp,?MakeAbortable@CTaskComplex@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 460d50,src/Game/Control/setpieces.cpp,?GetWanderType@CTaskComplexWanderCop@@UBEHXZ,matching,16,90,,,,
 460d80,src/Game/Control/setpieces.cpp,??1CTaskComplexWanderCop@@UAE@XZ,matching,96,90,837b80,32,cc,837b80
+499120,src/Game/Control/setpieces.cpp,?SetActivationAreaMin@CSetPiece@@QAEXVCVector2D@@@Z,matching,48,90,,,,
+499150,src/Game/Control/setpieces.cpp,?SetActivationAreaMax@CSetPiece@@QAEXVCVector2D@@@Z,matching,48,90,,,,
+499180,src/Game/Control/setpieces.cpp,?SetGenerationCoors1@CSetPiece@@QAEXVCVector2D@@@Z,matching,48,90,,,,
+4991b0,src/Game/Control/setpieces.cpp,?SetGenerationCoors2@CSetPiece@@QAEXVCVector2D@@@Z,matching,48,90,,,,
+4991e0,src/Game/Control/setpieces.cpp,?SetHelperPoint1@CSetPiece@@QAEXVCVector2D@@@Z,matching,48,90,,,,
+499210,src/Game/Control/setpieces.cpp,?SetHelperPoint2@CSetPiece@@QAEXVCVector2D@@@Z,matching,48,90,,,,
+499380,src/Game/Control/setpieces.cpp,?GetHelperPoint2X@CSetPiece@@QAEMXZ,matching,32,90,,,,
+4993a0,src/Game/Control/setpieces.cpp,?GetHelperPoint2Y@CSetPiece@@QAEMXZ,matching,32,90,,,,
 4993d0,src/Game/Control/setpieces.cpp,??0CTaskComplexBeCop@@QAE@HHPAVCTask@@@Z,matching,96,90,,,,
 499430,src/Game/Control/setpieces.cpp,?GetTaskType@CTaskComplexBeCop@@UBEHXZ,matching,16,90,,,,
 499440,src/Game/Control/setpieces.cpp,?Clone@CTaskComplexBeCop@@UBEPAVCTask@@XZ,matching,128,90,838d90,32,cc,838d90
