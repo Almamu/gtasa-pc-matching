@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 438370,src/Game/Control/cheat.cpp,?ActivateCheat@CCheat@@SAXI@Z,matching,48,90,,,,
+438410,src/Game/Control/cheat.cpp,?GetPlayerData@CPed@@QBEPAVCPlayerPedData@@XZ,matching,16,90,,,,
 438450,src/Game/Control/cheat.cpp,?ResetCheats@CCheat@@SAXXZ,matching,48,90,,,,
 438480,src/Game/Control/cheat.cpp,?AddToCheatString@CCheat@@SAXD@Z,matching,304,90,,,,
 4385b0,src/Game/Control/cheat.cpp,?WeaponCheat1@CCheat@@SAXXZ,matching,736,90,,,,

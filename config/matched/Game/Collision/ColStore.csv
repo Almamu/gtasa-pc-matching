@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+404260,src/Game/Collision/ColStore.cpp,?Grow@CRect@@QAEXMM@Z,matching,48,90,,,,
+404290,src/Game/Collision/ColStore.cpp,?IsInside@CRect@@QBE_NABVCVector2D@@@Z,matching,64,90,,,,
 404590,src/Game/Collision/ColStore.cpp,??_GCQuadTreeNode@@QAEPAXI@Z,matching,32,90,,,,
 410390,src/Game/Collision/ColStore.cpp,?FindColSlot@CColStore@@SAHPBD@Z,matching,16,90,,,,
 4103a0,src/Game/Collision/ColStore.cpp,?AddCollisionNeededAtPosn@CColStore@@SAXABVCVector@@@Z,matching,48,90,,,,
@@ -6,6 +8,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 410420,src/Game/Collision/ColStore.cpp,?SetIfInteriorCollisionIsRequired@@YAXABVCVector2D@@PAX@Z,matching,80,90,,,,
 410470,src/Game/Collision/ColStore.cpp,?SetIfCollisionIsRequiredReducedBB@@YAXABVCVector2D@@PAX@Z,matching,112,90,,,,
 4104e0,src/Game/Collision/ColStore.cpp,?SetCollisionRequired@CColStore@@SAXABVCVector@@H@Z,equivalent,112,90,,,,
+410550,src/Game/Collision/ColStore.cpp,?GetJustIndex@?$CPool@UColDef@@U1@@@QAEHPAUColDef@@@Z,matching,32,90,,,,
+410570,src/Game/Collision/ColStore.cpp,?GetSlot@?$CPool@UColDef@@U1@@@QAEPAUColDef@@H@Z,matching,32,90,,,,
 410660,src/Game/Collision/ColStore.cpp,?IsValidSlot@CColStore@@SA_NH@Z,matching,48,90,,,,
 410690,src/Game/Collision/ColStore.cpp,?LoadCol@CColStore@@SAXHPBD@Z,matching,64,90,,,,
 4106d0,src/Game/Collision/ColStore.cpp,?LoadCol@CColStore@@SA_NHPAEH@Z,dual,96,90,,,,

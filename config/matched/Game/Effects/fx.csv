@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+49e5f0,src/Game/Effects/fx.cpp,?GetNext@List_c@@QAEPAVListItem_c@@PAV2@@Z,matching,16,90,,,,
 49e620,src/Game/Effects/fx.cpp,??0Fx_c@@QAE@XZ,matching,16,90,,,,
 49e630,src/Game/Effects/fx.cpp,??1Fx_c@@QAE@XZ,matching,16,90,,,,
 49e640,src/Game/Effects/fx.cpp,?Update@Fx_c@@QAEXPAURwCamera@@M@Z,matching,16,90,,,,

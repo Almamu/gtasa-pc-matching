@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 406d70,src/Game/Peds/Ped.cpp,??ZCVector@@QAEAAV0@ABV0@@Z,matching,48,90,,,,
+41bd60,src/Game/Peds/Ped.cpp,?SetStatus@CEntity@@QAEXH@Z,matching,32,90,,,,
 48b540,src/Game/Peds/Ped.cpp,?SetUsesCollisionRecords@CPhysical@@QAEX_N@Z,matching,32,90,,,,
 4e34c0,src/Game/Peds/Ped.cpp,??1CAEPedSpeechAudioEntity@@QAE@XZ,matching,16,90,,,,
 5de7a0,src/Game/Peds/Ped.cpp,?Initialise@CAcquaintance@@QAEXXZ,matching,32,90,,,,

@@ -189,6 +189,10 @@ _eh_unwind_607e30_3,__placed_x607e30,24
 _eh_unwind_607e30_4,__placed_x607e30,32
 _eh_unwind_607e30_5,__placed_x607e30,40
 _getPedDecisionFileName,__placed_f600860,0
+_sub_463500,__placed_f463500,0
+_sub_4ABB90,__placed_f4abb90,0
+_sub_4ABED0,__placed_f4abed0,0
+_sub_4ABF00,__placed_f4abf00,0
 _sub_5FE900,__placed_f5fe900,0
 _sub_5FEAC0,__placed_f5feac0,0
 _sub_5FEB20,__placed_f5feb20,0

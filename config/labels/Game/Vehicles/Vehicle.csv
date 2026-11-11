@@ -168,6 +168,9 @@ _eh_unwind_6dbce0_1,__placed_x6dbce0,11
 _eh_unwind_6de240_0,__placed_x6de240,0
 _eh_unwind_6e2b40_0,__placed_x6e2b40,0
 _eh_unwind_6e2b40_1,__placed_x6e2b40,8
+_sub_41BE10,__placed_f41be10,0
+_sub_41BE20,__placed_f41be20,0
+_sub_41BE30,__placed_f41be30,0
 _sub_6D1C60,__placed_f6d1c60,0
 _sub_6D3C70,__placed_f6d3c70,0
 _sub_6D3CD0,__placed_f6d3cd0,0

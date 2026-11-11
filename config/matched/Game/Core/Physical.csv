@@ -1,8 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 404330,src/Game/Core/Physical.cpp,?Min@CMaths@@SAMMM@Z,matching,32,90,,,,
+404540,src/Game/Core/Physical.cpp,?GetPedState@CPed@@QBEHXZ,matching,16,90,,,,
 4072e0,src/Game/Core/Physical.cpp,?AdvanceCurrentScanCode@CWorld@@SAXXZ,dual,48,90,,,,
 411a80,src/Game/Core/Physical.cpp,??XCMatrix@@QAEAAV0@ABV0@@Z,matching,112,90,8371b0,32,cc,8371b0
 41bd90,src/Game/Core/Physical.cpp,?GetRandomNumberInRange@CGeneral@@SAMMM@Z,matching,48,90,,,,
+4411d0,src/Game/Core/Physical.cpp,?GetIsStanding@CPed@@QBE_NXZ,matching,16,90,,,,
 4abbe0,src/Game/Core/Physical.cpp,?SetIsStanding@CPed@@QAEX_N@Z,matching,32,90,,,,
 4abc00,src/Game/Core/Physical.cpp,?SetWasStanding@CPed@@QAEX_N@Z,matching,32,90,,,,
 541e90,src/Game/Core/Physical.cpp,?Rotate@CMatrix@@QAEXABVCVector@@@Z,matching,32,90,,,,

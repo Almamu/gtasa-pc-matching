@@ -267,9 +267,12 @@ _eh_unwind_46f800_42,__placed_x46f800,36
 _eh_unwind_46f800_5,__placed_x46f800,8
 _sub_46A310,__placed_f46a310,0
 _sub_46A3A0,__placed_f46a3a0,0
+_sub_46A3F0,__placed_f46a3f0,0
 _sub_46A400,__placed_f46a400,0
 _sub_46A420,__placed_f46a420,0
 _sub_46A440,__placed_f46a440,0
+_sub_46A540,__placed_f46a540,0
+_sub_46A550,__placed_f46a550,0
 _sub_46A570,__placed_f46a570,0
 _sub_46A720,__placed_f46a720,0
 _sub_46A740,__placed_f46a740,0

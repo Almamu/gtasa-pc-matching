@@ -1,5 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4208e0,src/Game/Control/pathfind.cpp,?Set@CNodeAddress@@QAEXII@Z,matching,32,90,,,,
+420aa0,src/Game/Control/pathfind.cpp,?IsRegionLoaded@CPathFind@@QAE_NVCNodeAddress@@@Z,matching,32,90,,,,
 44cf40,src/Game/Control/pathfind.cpp,?SetCoors@CPathNode@@QAEXMMM@Z,matching,64,90,,,,
+44cf90,src/Game/Control/pathfind.cpp,?FindHashValue@CPathFind@@QAEFH@Z,matching,16,90,,,,
+44cfe0,src/Game/Control/pathfind.cpp,?RecipSqrt@CMaths@@SAMMM@Z,matching,16,90,,,,
+44d010,src/Game/Control/pathfind.cpp,??XCVector2D@@QAEAAV0@M@Z,matching,32,90,,,,
 44d040,src/Game/Control/pathfind.cpp,?Add@CNodeRoute@@QAE_NABVCNodeAddress@@@Z,matching,32,90,,,,
 44d060,src/Game/Control/pathfind.cpp,?RequestPathRegion@CStreaming@@SAXHH@Z,matching,32,90,,,,
 44d080,src/Game/Control/pathfind.cpp,?Init@CPathFind@@QAEXXZ,matching,96,90,,,,

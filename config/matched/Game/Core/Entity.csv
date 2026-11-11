@@ -1,5 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+43e170,src/Game/Core/Entity.cpp,?GetIsTypeObject@CEntity@@QBE_NXZ,matching,16,90,,,,
 446f90,src/Game/Core/Entity.cpp,?UpdateRwMatrix@CEntity@@QAEXXZ,matching,48,90,,,,
+46a2c0,src/Game/Core/Entity.cpp,?GetType@CEntity@@QBEHXZ,matching,16,90,,,,
 46a2d0,src/Game/Core/Entity.cpp,?GetRwMatrix@CEntity@@QAEPAURwMatrixTag@@XZ,matching,32,90,,,,
 5327f0,src/Game/Core/Entity.cpp,?Add@CRect@@QAEAAV1@MM@Z,matching,96,90,,,,
 532970,src/Game/Core/Entity.cpp,?Remove@CPtrNodeSingleLink@@QAEXAAVCPtrListSingleLink@@PAV1@@Z,matching,48,90,,,,
