@@ -1514,15 +1514,6 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
     }
 }
 
-// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but
-// DrawTriangleForMouseRecruitPed has Android's inline body; this file-local definition stands in for the header's inline
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
 void CPlayerPed::DrawTriangleForMouseRecruitPed() const
 {
     if (m_pMouseLockOnRecruitPed == NULL)

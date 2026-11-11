@@ -77,21 +77,12 @@ void CEntitySeekPosCalculatorFixedPos::ComputeEntitySeekPos(const CPed &ped, con
     CPedGeometryAnalyser::ComputeClearTarget(ped, m_vecPos, vSeekPos);
 }
 
-// FAKEMATCH (#1078): CPlaceable::GetRight is out of line in Placeable.h, but the original has its body in VehicleId's
-// ComputeEntitySeekPos, shaped like GetForward, where Android calls entity.GetRight()
-inline CVector GetPlaceableRight(const CPlaceable &placeable)
-{
-    if (placeable.m_pMat)
-        return placeable.m_pMat->GetRight();
-    return placeable.m_transform.GetRight();
-}
-
 void CEntitySeekPosCalculatorVehicleId::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
                                                              CVector &vSeekPos) const
 {
     CVector pos = entity.GetPosition();
     CVector forward = entity.GetForward();
-    CVector right = GetPlaceableRight(entity);
+    CVector right = entity.GetRight();
 
     CColModel *colModel = &CModelInfo::GetColModel(entity.GetModelIndex());
     CVector bBoxMin = colModel->GetBoundBoxMin();
