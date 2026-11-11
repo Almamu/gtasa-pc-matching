@@ -385,9 +385,6 @@ CAEStreamingDecoder *CUserTracksStuff::sub_4f35f0(Int32 TrackID)
     return pDecoder;
 }
 
-#ifdef NONMATCHING
-// 9 bytes off, all in the shortcuts' part: a shortcut to a folder adds its count in edx where the original has ecx, and
-// for a shortcut to a track the original stores *pOffset before numTracks, the other way round from a plain track
 // writes the paths of the tracks in a folder, and in the folders in it, to sa-ufiles.dat, and adds a
 // tUserTrackInfo for each one to pTracks; the shortcuts in "User Tracks" itself are followed. The number of tracks
 Int32 CUserTracksStuff::writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, Int32 file,
@@ -437,13 +434,13 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo 
 
             if (attributes != INVALID_FILE_ATTRIBUTES)
             {
+                // the folder falls through to the delete below with the track: its own delete and `continue` give
+                // other registers and the track's stores the other way round
                 if (attributes & FILE_ATTRIBUTE_DIRECTORY)
                 {
                     numTracks += writeSaUtraxDat(pTarget, pTracks, file, pOffset, 1);
-                    delete[] pTarget;
-                    continue;
                 }
-                if (getAudioFileTypeByName(pTarget))
+                else if (getAudioFileTypeByName(pTarget))
                 {
                     UInt16 length = lstrlenA(pTarget);
                     tUserTrackInfo *pInfo = new tUserTrackInfo;
@@ -483,7 +480,6 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo 
     }
     return numTracks;
 }
-#endif
 
 // startUtraxThread's thread: the scan of My Documents' "User Tracks"
 DWORD WINAPI writeUtraxThread(LPVOID pParam)
