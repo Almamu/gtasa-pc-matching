@@ -44,7 +44,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 486af0,src/Game/Control/script5.cpp,?DrawDebugAngledCube@CTheScripts@@SAXMMMMMMMMMM@Z,matching,16,90,,,,
 486b00,src/Game/Control/script5.cpp,?ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z,matching,640,90,,,,
 486d80,src/Game/Control/script5.cpp,?LocateCharCommand@CRunningScript@@QAEXH@Z,nonmatching,880,90,,,,
-4870f0,src/Game/Control/script5.cpp,?LocateCharCharCommand@CRunningScript@@QAEXH@Z,nonmatching,816,90,,,,
+4870f0,src/Game/Control/script5.cpp,?LocateCharCharCommand@CRunningScript@@QAEXH@Z,matching,816,90,,,,
 487420,src/Game/Control/script5.cpp,?LocateCharCarCommand@CRunningScript@@QAEXH@Z,nonmatching,768,90,,,,
 487720,src/Game/Control/script5.cpp,?LocateCharObjectCommand@CRunningScript@@QAEXH@Z,nonmatching,768,90,,,,
 487a20,src/Game/Control/script5.cpp,?LocateCarCommand@CRunningScript@@QAEXH@Z,matching,752,90,,,,

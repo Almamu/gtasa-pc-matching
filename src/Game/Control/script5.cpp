@@ -1072,10 +1072,8 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
 }
 #endif
 
-#ifdef NONMATCHING
 // PC's has no desert5 check, and LatestCmpFlagResult is cleared just before the range checks and IsWithinRange again
-// in the 3D one's else, as in LocateCharCommand. Still different, also as there: before the highlighted area, the
-// original loads the first float before Do3dCheck (fld, then mov al), and cl the other way round
+// in the 3D one's else, as in LocateCharCommand.
 void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
 {
     CPed *pFirstPed;
@@ -1185,11 +1183,11 @@ void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
         if (Do3dCheck)
             CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetCharPos.x - WidthFromTarget,
                                                 TargetCharPos.y - DepthFromTarget, TargetCharPos.x + WidthFromTarget,
-                                                TargetCharPos.y + DepthFromTarget, TargetCharPos.z);
+                                                (TargetCharPos.y + DepthFromTarget), TargetCharPos.z);
         else
             CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetCharPos.x - WidthFromTarget,
                                                 TargetCharPos.y - DepthFromTarget, TargetCharPos.x + WidthFromTarget,
-                                                TargetCharPos.y + DepthFromTarget, -100.0f);
+                                                (TargetCharPos.y + DepthFromTarget), -100.0f);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1203,7 +1201,6 @@ void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
                                          TargetCharPos.x + WidthFromTarget, TargetCharPos.y + DepthFromTarget);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // PC's has no desert5 check, and the 3D range check's else clears IsWithinRange again: without it, cl merges that
