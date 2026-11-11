@@ -1677,11 +1677,8 @@ void CRunningScript::LocateObjectCommand(Int32 CurrCommand)
 
 // An angled area is the rectangle on the side from point 1 to point 2, DistanceFrom1To4 deep (points 3 and 4 are
 // derived); a position is inside when its projections onto both sides fall within them.
-#ifdef NONMATCHING
 // Points 3 and 4 add -DistanceFrom1To4 times the cosine: the original negates the product once and adds it to both.
-// LatestCmpFlagResult is cleared where the ped isn't stopped and again after its position is read. Still different:
-// after vec1To2's temporary, the original loads TargetX4 before it copies the temporary's y (fld, then mov ecx), and cl
-// the other way round
+// LatestCmpFlagResult is cleared where the ped isn't stopped and again after its position is read.
 void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
 {
     CPed *pPed;
@@ -1792,7 +1789,7 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
     TargetX4 = TargetX1 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
     TargetY4 = TargetY1 + (-DistanceFrom1To4 * CMaths::Cos(RadiansBetweenPoints1and4));
 
-    vec1To2 = CVector2D(TargetX2 - TargetX1, TargetY2 - TargetY1);
+    vec1To2 = CVector2D(TargetX2 - TargetX1, (TargetY2 - TargetY1));
     vec1To4 = CVector2D(TargetX4 - TargetX1, TargetY4 - TargetY1);
 
     DistanceFrom1To2 = vec1To2.Magnitude();
@@ -1883,7 +1880,6 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
                                                TargetY4);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // As CharInAngledAreaCheckCommand: the negated cosine, and LatestCmpFlagResult cleared after the object's position is
