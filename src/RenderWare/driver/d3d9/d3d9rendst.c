@@ -159,10 +159,7 @@ static RwRGBAReal LastMaterialAmbientSaturated;
 static RwInt32 D3D9AnisotTextureOffset;
 static RwUInt32 NumRenderStateChanges;
 static RwUInt32 NumTextureStageStateChanges;
-/* FAKEMATCH (#967): static in the SDK's object. As a file static, cl moves RwD3D9SetMaterial's store of 0 past the
-   pushes for SetMaterial, where the original has it straight after the copy of the material. Declared, not defined, as
-   a defined C global would be allocated a second time (unk_c9a5f4, 0 at start) */
-extern RwUInt32 LastMaterialFlags;
+static RwUInt32 LastMaterialFlags;
 static RwUInt32 LastMaterialColor;
 static RwUInt32 LastMaterialDiffuse;
 static RwUInt32 LastMaterialAmbient;

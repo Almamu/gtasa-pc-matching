@@ -405,13 +405,11 @@ static RwInt32 UVAnimSize(const void *object, RwInt32 offsetInObject, RwInt32 si
         return 0;
 
     size = rwCHUNKHEADERSIZE + sizeof(RwUInt32);
-    /* FAKEMATCH (#521): a for loop, which cl unrolls where the game keeps the loop */
-    i = 0;
-    do
+    for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
     {
         if (matExt->interp[i])
             size += RP_UVANIM_MAXNAME;
-    } while (++i < RP_UVANIM_MAXSLOTS);
+    }
 
     return size;
 }
@@ -546,14 +544,12 @@ RpMaterial *RpMaterialUVAnimApplyUpdate(RpMaterial *material)
     RpUVAnimMaterialExtension *matExt = MATERIALUVANIMEXTFROMMATERIAL(material);
     RwUInt32 channel;
 
-    /* FAKEMATCH (#521): a for loop, which cl unrolls where the game keeps the loop */
-    channel = 0;
-    do
+    for (channel = 0; channel < RP_UVANIM_APPLIEDCHANNELS; channel++)
     {
         RwMatrix *matrix = matExt->uv[channel];
         if (matrix)
             RwMatrixSetIdentityMacro(matrix);
-    } while (++channel < RP_UVANIM_APPLIEDCHANNELS);
+    }
 
     {
         RwInt32 iSlot;

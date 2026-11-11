@@ -63,9 +63,9 @@ RwPluginRegEntry *_rpGeometryGetTKListFirstRegEntry(void)
 
 RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry);
 
-/* FAKEMATCH (#756): static in the SDK's object, and the SDK's compiler inlines it into RpGeometryDestroy and still calls it
-   with its argument on the stack. cl needs it external for the stack and __forceinline to inline it. */
-__forceinline RwBool GeometryAnnihilate(RpGeometry *geometry)
+/* FAKEMATCH (#756): static in the SDK's object, which inlines it into RpGeometryDestroy and calls it from
+   RpGeometryStreamRead. That's a draft, so with nothing else calling it VC6 would drop a static copy: external here */
+RwBool GeometryAnnihilate(RpGeometry *geometry)
 {
     geometry->refCount++;
     RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
@@ -86,8 +86,7 @@ __forceinline RwBool GeometryAnnihilate(RpGeometry *geometry)
     return TRUE;
 }
 
-/* FAKEMATCH (#756): the SDK's compiler inlines this into RpGeometryTransform and RpGeometryCreateSpace by itself */
-__forceinline RwBool RpGeometryDestroy(RpGeometry *geometry)
+RwBool RpGeometryDestroy(RpGeometry *geometry)
 {
     if (geometry->refCount - 1 <= 0)
     {
@@ -316,9 +315,6 @@ RwInt32 RpGeometryAddMorphTarget(RpGeometry *geometry)
     return RpGeometryAddMorphTargets(geometry, 1);
 }
 
-#ifdef NONMATCHING
-/* Only the RwFree of the old morph targets differs: the original loads them into ecx and RwEngineInstance into edx,
-   cl into edx and eax (a byte shorter). Swapping the two stores after it or the declaration order changes nothing. */
 RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTargetIndex)
 {
     RwInt32 i, numMorphs;
@@ -392,7 +388,6 @@ RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTarge
 
     return geometry;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the geometry's distinct textures,
@@ -833,9 +828,6 @@ RwUInt32 RpGeometryStreamGetSize(const RpGeometry *geometry)
     return size;
 }
 
-#ifdef NONMATCHING
-/* The original keeps size in stream's argument slot, for a smaller frame, as in
-   docs/symptoms/2026-11-06-1628-renderwares-compiler-keeps-locals-in-argument-slots.md */
 RpGeometryChunkInfo *_rpGeometryChunkInfoRead(RwStream *stream, RpGeometryChunkInfo *geometryChunkInfo, RwInt32 *bytesRead)
 {
     RwUInt32 size;
@@ -858,7 +850,6 @@ RpGeometryChunkInfo *_rpGeometryChunkInfoRead(RwStream *stream, RpGeometryChunkI
 
     return geometryChunkInfo;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Static in the SDK's object: how a triangle and a morph target are streamed */

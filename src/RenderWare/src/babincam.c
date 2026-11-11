@@ -92,11 +92,8 @@ const RwCamera *RwCameraStreamWrite(const RwCamera *camera, RwStream *stream)
 }
 #endif
 
-/* FAKEMATCH (#563): stream is copied for nothing but to free its argument slot for size, which is where the original
- * (and the SDK's babincam.obj) keeps it, and cl gives it a slot of its own otherwise (sub esp, 0x30 against 0x2c) */
-RwCamera *RwCameraStreamRead(RwStream *streamArg)
+RwCamera *RwCameraStreamRead(RwStream *stream)
 {
-    RwStream *stream = streamArg;
     RwCamera *camera;
     rwStreamCamera cam;
     RwUInt32 size, version;

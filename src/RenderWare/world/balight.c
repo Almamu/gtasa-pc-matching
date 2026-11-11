@@ -200,11 +200,8 @@ const RpLight *RpLightStreamWrite(const RpLight *light, RwStream *stream)
 }
 #endif
 
-/* FAKEMATCH (#563): stream is copied for nothing but to free its argument slot for size, which is where the original
- * (and the SDK's balight.obj) keeps it, and cl gives it a slot of its own otherwise (a 0x28 frame against 0x24) */
-RpLight *RpLightStreamRead(RwStream *streamArg)
+RpLight *RpLightStreamRead(RwStream *stream)
 {
-    RwStream *stream = streamArg;
     RwUInt32 size;
     RwUInt32 version;
 
