@@ -44,8 +44,8 @@ float CGeneral::LimitAngle(float fLimitAngle)
 
 float CGeneral::LimitRadianAngle(float fLimitAngle)
 {
-    // FAKEMATCH (#471): Android has MIN(MAX(fLimitAngle, -25.0f), 25.0f), which compares in another order
-    fLimitAngle = (-25.0f > fLimitAngle) ? -25.0f : MIN(25.0f, fLimitAngle);
+    fLimitAngle = MAX(-25.0f, fLimitAngle);
+    fLimitAngle = MIN(25.0f, fLimitAngle);
     while (fLimitAngle >= PI)
         fLimitAngle -= TWOPI;
     while (fLimitAngle < -PI)

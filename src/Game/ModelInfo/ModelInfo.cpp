@@ -25,17 +25,7 @@ CStore<C2dEffect, 100> d2fxModels;
 CBaseModelInfo *CModelInfo::ms_modelInfoPtrs[20000];
 int32 CModelInfo::ms_lastPositionSearched;
 
-// FAKEMATCH (#1348): Android's CStore::ForAllItemsUsed and SetItemsUsed, written outside CStore, as members added to
-// Store.h swap two registers in CEventHandler::ComputePotentialPedCollideResponse
-template <typename T, int SIZE, typename C>
-static void ForAllItemsUsed(CStore<T, SIZE> &store, void (C::*func)())
-{
-    for (int32 i = 0; i < store.m_nextItem; i++)
-        (store[i].*func)();
-}
-
 // Android's
-// FAKEMATCH (#1348): Android's CStore::Init, written as m_nextItem = 0 as in ShutDown
 void CModelInfo::Initialise()
 {
     int32 i;
@@ -43,16 +33,16 @@ void CModelInfo::Initialise()
     for (i = 0; i < NUM_MODEL_INFOS; i++)
         ms_modelInfoPtrs[i] = NULL;
 
-    ms_atomicModelStore.m_nextItem = 0;
-    ms_damageAtomicModelStore.m_nextItem = 0;
-    ms_lodModelStore.m_nextItem = 0;
-    ms_timeModelStore.m_nextItem = 0;
-    ms_lodTimeModelStore.m_nextItem = 0;
-    ms_weaponModelStore.m_nextItem = 0;
-    ms_clumpModelStore.m_nextItem = 0;
-    ms_vehicleModelStore.m_nextItem = 0;
-    ms_pedModelStore.m_nextItem = 0;
-    d2fxModels.m_nextItem = 0;
+    ms_atomicModelStore.Init();
+    ms_damageAtomicModelStore.Init();
+    ms_lodModelStore.Init();
+    ms_timeModelStore.Init();
+    ms_lodTimeModelStore.Init();
+    ms_weaponModelStore.Init();
+    ms_clumpModelStore.Init();
+    ms_vehicleModelStore.Init();
+    ms_pedModelStore.Init();
+    d2fxModels.Init();
 
     CAtomicModelInfo *pModelInfo1 = AddAtomicModel(MODELID_CAR_DOOR);
     pModelInfo1->SetColModel(&CTempColModels::ms_colModelDoor1, false);
@@ -97,27 +87,27 @@ void CModelInfo::Initialise()
 
 void CModelInfo::ShutDown()
 {
-    ForAllItemsUsed(ms_atomicModelStore, &CAtomicModelInfo::Shutdown);
-    ForAllItemsUsed(ms_damageAtomicModelStore, &CDamageAtomicModelInfo::Shutdown);
-    ForAllItemsUsed(ms_lodModelStore, &CLodAtomicModelInfo::Shutdown);
-    ForAllItemsUsed(ms_timeModelStore, &CTimeModelInfo::Shutdown);
-    ForAllItemsUsed(ms_lodTimeModelStore, &CLodTimeModelInfo::Shutdown);
-    ForAllItemsUsed(ms_weaponModelStore, &CWeaponModelInfo::Shutdown);
-    ForAllItemsUsed(ms_clumpModelStore, &CClumpModelInfo::Shutdown);
-    ForAllItemsUsed(ms_vehicleModelStore, &CVehicleModelInfo::Shutdown);
-    ForAllItemsUsed(ms_pedModelStore, &CPedModelInfo::Shutdown);
-    ForAllItemsUsed(d2fxModels, &C2dEffect::Shutdown);
+    ms_atomicModelStore.ForAllItemsUsed(&CAtomicModelInfo::Shutdown);
+    ms_damageAtomicModelStore.ForAllItemsUsed(&CDamageAtomicModelInfo::Shutdown);
+    ms_lodModelStore.ForAllItemsUsed(&CLodAtomicModelInfo::Shutdown);
+    ms_timeModelStore.ForAllItemsUsed(&CTimeModelInfo::Shutdown);
+    ms_lodTimeModelStore.ForAllItemsUsed(&CLodTimeModelInfo::Shutdown);
+    ms_weaponModelStore.ForAllItemsUsed(&CWeaponModelInfo::Shutdown);
+    ms_clumpModelStore.ForAllItemsUsed(&CClumpModelInfo::Shutdown);
+    ms_vehicleModelStore.ForAllItemsUsed(&CVehicleModelInfo::Shutdown);
+    ms_pedModelStore.ForAllItemsUsed(&CPedModelInfo::Shutdown);
+    d2fxModels.ForAllItemsUsed(&C2dEffect::Shutdown);
 
-    ms_atomicModelStore.m_nextItem = 0;
-    ms_damageAtomicModelStore.m_nextItem = 0;
-    ms_lodModelStore.m_nextItem = 0;
-    ms_timeModelStore.m_nextItem = 0;
-    ms_lodTimeModelStore.m_nextItem = 0;
-    ms_weaponModelStore.m_nextItem = 0;
-    ms_clumpModelStore.m_nextItem = 0;
-    ms_vehicleModelStore.m_nextItem = 0;
-    ms_pedModelStore.m_nextItem = 0;
-    d2fxModels.m_nextItem = 0;
+    ms_atomicModelStore.SetItemsUsed(0);
+    ms_damageAtomicModelStore.SetItemsUsed(0);
+    ms_lodModelStore.SetItemsUsed(0);
+    ms_timeModelStore.SetItemsUsed(0);
+    ms_lodTimeModelStore.SetItemsUsed(0);
+    ms_weaponModelStore.SetItemsUsed(0);
+    ms_clumpModelStore.SetItemsUsed(0);
+    ms_vehicleModelStore.SetItemsUsed(0);
+    ms_pedModelStore.SetItemsUsed(0);
+    d2fxModels.SetItemsUsed(0);
 }
 
 CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 *pIndex)

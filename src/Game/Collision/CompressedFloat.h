@@ -56,9 +56,11 @@ inline void CompressTranslationVector(CollisionVector &cv, const CVector &v)
 }
 
 // sub_411590 is an out-of-line copy of this: CGlass::CarWindscreenShatters inlines it
+// The parentheses round each quotient change cl's scheduling of the short loads around the fmuls: with them
+// CCollision::ProcessVerticalLineTriangle (4147e0) matches
 inline void DecompressTranslationVector(CVector &v, const CollisionVector &cv)
 {
-    v.x = cv.x / 128.0f;
-    v.y = cv.y / 128.0f;
-    v.z = cv.z / 128.0f;
+    v.x = (cv.x / 128.0f);
+    v.y = (cv.y / 128.0f);
+    v.z = (cv.z / 128.0f);
 }

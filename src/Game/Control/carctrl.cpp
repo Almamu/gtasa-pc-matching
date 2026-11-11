@@ -1424,9 +1424,9 @@ void CCarCtrl::ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link
         *pTargetOrientation -= TWOPI;
 }
 
-#ifdef NONMATCHING
 // x87 scheduling: the original keeps a copy of the z difference in the first dot product (fld st(0), then two fstp),
 // and loads the player's forward y before the car's matrix; the rest is the same
+// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
 void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSteerAngle, float *pGas, float *pBrake,
                                                       bool *pHandBrake)
 {
@@ -1485,7 +1485,6 @@ void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSt
         }
     }
 }
-#endif
 
 bool FindHeightForVerticalAngle(CPlane *pPlane, float Angle, float Orientation, float *pResult)
 {
@@ -2653,15 +2652,15 @@ void CCarCtrl::SteerAIHeliToLand(CAutomobile *pVeh)
     }
 }
 
-#ifdef NONMATCHING
-// 4 bytes: in the side speed's dot product the original loads the right vector's x before the move speed's
-// (fld [eax]; fmul [esi + 0x44]) and the move speed first for y and z; swapping the arguments swaps all three, and
-// neither the other dot product's order, GetMoveSpeed() nor the products written out moved it.
+// FAKEMATCH (#1696): the unused AutoPilot reference and the Random local are not Android's. Without them the side
+// speed's dot product loads its x term the other way round (fld [eax]; fmul [esi + 0x44]), which follows the function's
+// count of valued locals (docs/symptoms/2026-11-09-1505-*); Android's unused ThrottleExtra is one of them.
 // Unlike Android's: the yaw multiplied by -1, and the throttle set to 0.3 and then added to in each arm of the height
 // test
 void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
+    CAutoPilot &AutoPilot = pVeh->AutoPilot;
 
     float FlightDirection =
         CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
@@ -2702,7 +2701,10 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
     else
         pHeli->m_fThrottleControl += HeightDiff / 5.0f;
 
-    pHeli->m_fThrottleControl += ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
+    float Random = ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
+    pHeli->m_fThrottleControl += Random;
+
+    float ThrottleExtra = pHeli->m_fThrottleControl - 0.5f;  // unused, as in Android
 
     pHeli->m_fThrottleControl = MAX(0.0f, MIN(pHeli->m_fThrottleControl, 1.0f));
 
@@ -2727,7 +2729,6 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
         pHeli->m_fPitchControl = ForwardSpeed;
     }
 }
-#endif
 
 // Four times a second, a rocket from alternate sides at a target within 80 m and 7 m of the line straight ahead.
 // The weapon tests in the other order from Android's, and T the forward vector plus the position
@@ -3001,8 +3002,9 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 #ifdef NONMATCHING
 // Register allocation: the original keeps the chosen CurrentNode in ebp before the loop (this, esi) and stores
 // CurrentNode = NewNode to its stack slot at the loop's end where this goes through esi; the sequence loop's counters
-// are reloaded in another order, and m_bMoreCarsAndFewerPeds' `= true` is stored after the speed compare. Tried:
-// declaration orders and scopes of the nodes and counters, if/else and Android's `= Speed > 1` for the flag (seta/sbb)
+// are reloaded in another order. The speed test joins the big-road condition, so `= true` is stored after its compare
+// as in the original. Tried: declaration orders and scopes of the nodes and counters. With three more valued locals
+// (dummy `int x = 0; x++;`) only CurrentNode's register (esi for the original's ebp) and the loop's end differ.
 bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
                                          bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
                                          CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
@@ -3041,11 +3043,10 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
             if (ThePaths.IsRegionLoaded(FirstLink))
             {
                 CCarPathLink *pLink = ThePaths.FindLinkPointer(FirstLink);
-                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) && (pLink->GetCoors() - Center).Magnitude2D() < 40.0f)
+                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) && (pLink->GetCoors() - Center).Magnitude2D() < 40.0f &&
+                    pNNode->Speed >= 2)
                 {
                     CPopulation::m_bMoreCarsAndFewerPeds = true;
-                    if (pNNode->Speed < 2)
-                        CPopulation::m_bMoreCarsAndFewerPeds = false;
                 }
                 else
                 {
@@ -3613,11 +3614,11 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
-#ifdef NONMATCHING
 // One tail merge differs: the "outside and moving away" arm of the sideways test (MinVal1 = MaxVal1 = 1) keeps its
 // own copy in the original, laid out after the first arm, and the second arm's copy jumps back to it; here the second
 // arm keeps it and the first jumps forward. ReturnVal's 1.0f has to be set after OurBBHalfLengthNeg for the prologue to
 // match, and MinValN = MaxValN = 1.0f fixed the stores in the other arms.
+// It stays outside NONMATCHING: SlowCarDownForOtherCar, which calls it, only matches with it compiled.
 float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX, float HisSpeedY,
                                                  CVector *pOurFront, CVector *pHisFront)
 {
@@ -3793,7 +3794,6 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
 
     return ReturnVal;
 }
-#endif
 
 
 // The fraction of the next step at which one of his four corners first crosses our front bumper, 1 when none does
@@ -4917,10 +4917,6 @@ void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
-// Only the first lines differ: the original loads the matrix's xy onto the x87 stack before copying yy into OurFront.y
-// and squares y before x; here x is loaded after the copy and squared first. Assigning y first and the sqrt's terms
-// in Android's order is the nearest found (Magnitude2D or the terms the other way round give the same).
-// It stays outside NONMATCHING: without it FindMaximumSpeedForThisCarInTraffic's frame changes in the matching build.
 void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pMaxSpeed, float OriginalMaxSpeed)
 {
     float Length, DotPr;
@@ -4928,8 +4924,8 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, floa
     float CollisionT, CollisionT2;
     CVector OurFront, HisFront;
 
-    OurFront.y = pVehicle->GetMatrix().yy;
     OurFront.x = pVehicle->GetMatrix().xy;
+    OurFront.y = pVehicle->GetMatrix().yy;
     Length = CMaths::Sqrt(OurFront.x * OurFront.x + OurFront.y * OurFront.y);
 
     if (Length != 0.0f)
@@ -5248,7 +5244,8 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle,
 // One byte differs: the closest node FindNodeClosestToCoorsFavourDirection returns is also stored, never to be read, in
 // the stack slot ClosestDistance uses later ([esp + 0x68], pVehicle's own slot) where this puts it in CandidateNode's
 // ([esp + 0x14]). The swap and the lanes are written as the original stores them. Tried: other declaration orders and
-// scopes, and setting SecondClosestNode before ClosestDistance.
+// scopes (Buffer, CandidateNode and Distance in their blocks, ClosestNode declared at its call), extra locals, Android's
+// swap, separate empty/loaded tests, and setting SecondClosestNode before ClosestDistance.
 void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
 {
     CNodeAddress ClosestNode, SecondClosestNode, CandidateNode, Buffer;
@@ -6039,10 +6036,9 @@ void CCarCtrl::GenerateEmergencyServicesCar()
 }
 
 #ifdef NONMATCHING
-// Stack layout differs: the original puts ToNode right after FromNode ([esp + 0x14] after the first two pushes), here
-// it's 4 bytes further up, which moves every slot above it (Fraction, the node coordinates' temporaries); one int load
-// of the nodes' coordinates is scheduled earlier too. Declaration orders don't change it. The code is otherwise the
-// same.
+// x87 scheduling only (the stack layout matches now): around the road height and the first ProcessVerticalLine's
+// arguments (42ba50-42baa0) the original loads FromNode's z before ToNode's word and pushes the arguments before
+// `fld 1.0f`; the rest is the same. Tried: the height's terms swapped, split or bracketed, ClosestZ set first, extra locals.
 CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors)
 {
     CEntity *TestEntity;
@@ -6119,7 +6115,7 @@ CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVecto
             ClosestZ = TestColPoint.GetPosition().z;
 
         if (CWorld::ProcessVerticalLine(SetCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
-                                        false, NULL) == true)
+                                        false, NULL))
         {
             if (ABS(TestColPoint.GetPosition().z - SetCoors.z) < ABS(ClosestZ - SetCoors.z))
                 ClosestZ = TestColPoint.GetPosition().z;
@@ -8172,7 +8168,6 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
     *pHandBrake = false;
 }
 
-#ifdef NONMATCHING
 // Unlike Android's: both links' regions are checked before their directions are read, the target point is a CVector
 // (z = 0) built from the link and pulled back by 0.35 of the distance, the target entity's position is copied to
 // TargetCoors once for the RAMCAR/BLOCKCAR/ESCORT cases, and the gas and brake are MIN(limit, x) in an if/else. Same
@@ -8181,6 +8176,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
 // address arithmetic and coordinate load before the faddp/fstp of the previous sum, where this finishes the sum first.
 // Not moved by: the locals' count (dummy locals 1 to 8), their declaration order, CVector or pointer locals for the
 // links, `* 0.125f` or `pLinks + GetIndex()` forms of the header accessors, dropping DotP or the orientation locals
+// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
 void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                float *pBrakePedal, bool *pHandBrake)
 {
@@ -8513,9 +8509,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteer
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
 // Unlike Android's: both links' regions are checked first (as in SteerAICarWithPhysicsFollowPath), and the link search
 // is a `while (true)` loop with a break: Android's `for` with the test in its header makes cl inline
 // CNodeAddress::operator< and the Links/Nodes arrays' constructors, which the original calls (sub_420980 and the vector
@@ -8525,6 +8519,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteer
 // ClipTargetOrientationToLink interpolations is the one SteerAICarWithPhysicsFollowPath shows; writing the
 // interpolation's coordinates as `Link->CoorsX * 0.125f` by hand puts its products in the original's order (the inlined
 // GetCoorsX() lets cl move the 0.125 after the PercOldLink product)
+// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
 void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                       float *pBrakePedal, bool *pHandBrake)
 {
@@ -8879,7 +8874,6 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
     *pSteerAngle = AngleDiff;
     *pHandBrake = false;
 }
-#endif
 
 #ifdef NONMATCHING
 // Unlike Android's: the time test is a 64-bit integer compare, and the wobble adds the link's whole 16-bit address (no
@@ -9001,12 +8995,8 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 }
 #endif
 
-#ifdef NONMATCHING
-// Unlike Android's: the reverse-first test compares the mission with MISSION_STOP_FOREVER before MISSION_NONE Still
-// differs (16 bytes longer): the original keeps HandBrake in bl on every path to the end and reloads it right after
-// each SteerAICarWithPhysics_OnlyMission call, where this stores bl back to the stack before the calls and reloads it
-// at the end; and it stores BrakePedal and SteerAngle before the handbrake flag. Tried: the setters in five orders, the
-// declarations split and reordered, no HandBrake = false in the wait branch
+// Unlike Android's: the reverse-first test compares the mission with MISSION_STOP_FOREVER before MISSION_NONE, the
+// wait branch clears the steering and gas in one statement, and the steer angle is set before the handbrake
 void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
 {
     float SteerAngle = 0.0f, GasPedal = 0.0f, BrakePedal = 0.0f;
@@ -9048,8 +9038,8 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
     if (pVehicle->AutoPilot.bWaitForValidNodes)
     {
         // wait for the nodes around the car to be loaded
-        SteerAngle = 0.0f;
-        GasPedal = 0.0f;
+        HandBrake = false;
+        SteerAngle = GasPedal = 0.0f;
         BrakePedal = 0.2f;
 
         if (ThePaths.AreNodesLoadedForArea(pVehicle->GetPosition().x - 270.0f, pVehicle->GetPosition().x + 270.0f,
@@ -9300,8 +9290,8 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
         }
     }
 
-    pVehicle->SetIsHandbrakeOn(HandBrake);
     pVehicle->SetSteerAngle(SteerAngle);
+    pVehicle->SetIsHandbrakeOn(HandBrake);
     pVehicle->SetGasPedal(GasPedal);
     pVehicle->SetBrakePedal(BrakePedal);
 
@@ -9311,7 +9301,6 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
         ((CPlane *)pVehicle)->m_fYawControl = SteerAngle;
     }
 }
-#endif
 
 // Unlike Android's: GOTOCOORDINATES_STRAIGHTLINE and _ACCURATE are one case (the original's jump table gives them one
 // target), and the case bodies follow the original's layout, with that case before MISSION_NONE and

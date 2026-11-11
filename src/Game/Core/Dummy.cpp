@@ -34,7 +34,8 @@ bool IsDummyPointerValid_NotInWorld(CDummy *pDummy)
 // original bug: both checks accept GetSize() itself, one slot past the pool (<= rather than <)
 bool IsDummyPointerValid(CDummy *pDummy)
 {
-    // written as Android's IsObjectPointerValid is, where Android's IsDummyPointerValid writes the test out
+    // FAKEMATCH (#613): Android keeps a bValid flag and writes the test out, which keeps false in bl here; calling
+    // NotInWorld (inlined, as Android's IsObjectPointerValid does) gives the original's block order
     if (!IsDummyPointerValid_NotInWorld(pDummy))
         return false;
     return true;

@@ -45,6 +45,9 @@
 #include "../Renderer/color.h"
 #include "../skeleton/skeleton.h"
 
+// Android's Camera.cpp macro: its parentheses keep `FOV * 0.5f` apart from PI / 180, as the original multiplies twice
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 // without Android's taking the player out of PED_SNIPER_MODE
 void CCamera::ClearPlayerWeaponMode()
 {
@@ -2841,8 +2844,7 @@ void CCamera::ProcessScriptedCommands()
 
 float CCamera::Find3rdPersonQuickAimPitch()
 {
-    // FAKEMATCH (#1022): the parentheses keep cl from folding 0.5 * PI / 180 into one constant, as the original multiplies twice
-    float fScreenAngle = (Cams[ActiveCam].FOV * 0.5f) * PI / 180.0f;
+    float fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
     float fScreenPosMult = (0.5f - m_f3rdPersonCHairMultY) * 2.0f;
     float fUpMult = fScreenPosMult * (1.0f / CDraw::GetAspectRatio()) * CMaths::Tan(fScreenAngle);
 
@@ -4618,8 +4620,7 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
 {
     float fScreenAngle, fScreenPosMult;
 
-    // FAKEMATCH (#1022): as in Find3rdPersonQuickAimPitch, the parentheses keep cl from folding 0.5 * PI / 180
-    fScreenAngle = (Cams[ActiveCam].FOV * 0.5f) * PI / 180.0f;
+    fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
     fScreenPosMult = (m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
     float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult;
 

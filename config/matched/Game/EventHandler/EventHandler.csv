@@ -119,7 +119,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c3e80,src/Game/EventHandler/EventHandler.cpp,??0CEventHandler@@QAE@PAVCPed@@@Z,matching,64,90,,,,
 4c3ec0,src/Game/EventHandler/EventHandler.cpp,??1CEventHandler@@QAE@XZ,matching,80,90,,,,
 4c3f10,src/Game/EventHandler/EventHandler.cpp,?HandleEvents@CEventHandler@@QAEXXZ,matching,784,90,,,,
-4c4220,src/Game/EventHandler/EventHandler.cpp,?ComputeEventResponseTask@CEventHandler@@SAPAVCTask@@ABVCPed@@ABVCEvent@@@Z,nonmatching,208,90,83bc00,32,cc,83bc00
+4c4220,src/Game/EventHandler/EventHandler.cpp,?ComputeEventResponseTask@CEventHandler@@SAPAVCTask@@ABVCPed@@ABVCEvent@@@Z,matching,208,90,83bc00,32,cc,83bc00
 84ba90,src/Game/EventHandler/EventHandler.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84bab0,src/Game/EventHandler/EventHandler.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84bad0,src/Game/EventHandler/EventHandler.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
