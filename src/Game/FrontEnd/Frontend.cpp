@@ -524,16 +524,14 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
     }
 }
 
-// Draft, compiled in both builds as Initialise inlines it. Only the scheduling differs: the original loads pLeft after
-// the NEW_MAP_SCALE for *pBottom, this before it. Tried the sums both ways round, a local for the scale and negated
-// terms
-// Android's CalculateMapLimits (MobileMenuMap.cpp), there a function of its own without the widescreen test
+// Android's CalculateMapLimits (MobileMenuMap.cpp), there a function of its own without the widescreen test. The
+// parentheses decide the load order (without them on the first two, pLeft is loaded before the bottom's sum)
 void CMenuManager::CalculateMapLimits(float *pTop, float *pBottom, float *pLeft, float *pRight)
 {
-    *pTop = MAP_OFFSET_Y - NEW_MAP_SCALE;
-    *pBottom = NEW_MAP_SCALE + MAP_OFFSET_Y;
-    *pLeft = MAP_OFFSET_X - NEW_MAP_SCALE;
-    *pRight = NEW_MAP_SCALE + MAP_OFFSET_X;
+    *pTop = (MAP_OFFSET_Y - NEW_MAP_SCALE);
+    *pBottom = (MAP_OFFSET_Y + NEW_MAP_SCALE);
+    *pLeft = (MAP_OFFSET_X - NEW_MAP_SCALE);
+    *pRight = (MAP_OFFSET_X + NEW_MAP_SCALE);
 }
 
 bool8 CMenuManager::HasLanguageChanged()
@@ -1192,10 +1190,6 @@ void CMenuManager::PrintBrief()
     }
 }
 
-#ifdef NONMATCHING
-// Only the scheduling differs: in the second DrawRect the original stores the rectangle's left before its bottom,
-// this the other way round (two instructions swapped). The first rectangle's top only matched as
-// MAX + StretchY(2) + ScreenY, so the operand order of the other sums may be what's left
 Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length,
                                   float Value, int seg_size)
 {
@@ -1220,16 +1214,15 @@ Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
         else
             Colour = CRGBA(74, 90, 107, 255);
         CSprite2d::DrawRect(
-            CRect(BarX + StretchX(2.0f), (MAX(StartHeight, EndHeight) + ScreenY) - BarHeight + StretchY(2.0f),
-                  BarX + SLIDER_BAR_WIDTH + StretchX(2.0f), MAX(StartHeight, EndHeight) + StretchY(2.0f) + ScreenY),
+            CRect(BarX + StretchX(2.0f), MAX(StartHeight, EndHeight) + ScreenY - BarHeight + StretchY(2.0f),
+                  BarX + SLIDER_BAR_WIDTH + StretchX(2.0f), MAX(StartHeight, EndHeight) + ScreenY + StretchY(2.0f)),
             CRGBA(0, 0, 0, 200));
-        CSprite2d::DrawRect(CRect(BarX, (MAX(StartHeight, EndHeight) + ScreenY) - BarHeight, BarX + SLIDER_BAR_WIDTH,
-                                  (MAX(StartHeight, EndHeight) + ScreenY)),
+        CSprite2d::DrawRect(CRect(BarX, MAX(StartHeight, EndHeight) + ScreenY - BarHeight, BarX + SLIDER_BAR_WIDTH,
+                                  MAX(StartHeight, EndHeight) + ScreenY),
                             Colour);
     }
     return xpos_value;
 }
-#endif
 
 void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText)
 {
