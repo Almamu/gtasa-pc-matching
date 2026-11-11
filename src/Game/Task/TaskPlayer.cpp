@@ -1173,10 +1173,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 }
 #endif
 
-#ifdef NONMATCHING
-// The original keeps the stick in the FPU, sharing one fxch and the two multiplies by 1/128 between the three ways the
-// stick is read, where cl stores a CVector2D in each (0x20 bytes shorter and a 4-byte smaller frame here). Its
-// bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool.
+// Its bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool. The 2-player heading branch
+// builds its own vecDesiredDirection: cl keeps the sine and cosine in memory for it and reuses the outer one's slot.
 void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleUseGun *pGunTask = pPlayerPed->GetPedIntelligence()->GetTaskUseGun();
@@ -1219,6 +1217,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
             else
             {
                 pPlayerPed->m_fDesiredHeading = fStickAngle;
+                CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
                 if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
                     moveBlendRatio = 0.0f;
                 vec2dStickVector.x = 0.0f;
@@ -1240,7 +1239,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
     if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 }
-#endif
 
 // .data: PC's blend delta for standing up, where Android has 4.0f
 static float unk_8d2ff0 = 4.0f;
