@@ -3001,8 +3001,9 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 #ifdef NONMATCHING
 // Register allocation: the original keeps the chosen CurrentNode in ebp before the loop (this, esi) and stores
 // CurrentNode = NewNode to its stack slot at the loop's end where this goes through esi; the sequence loop's counters
-// are reloaded in another order, and m_bMoreCarsAndFewerPeds' `= true` is stored after the speed compare. Tried:
-// declaration orders and scopes of the nodes and counters, if/else and Android's `= Speed > 1` for the flag (seta/sbb)
+// are reloaded in another order. The speed test joins the big-road condition, so `= true` is stored after its compare
+// as in the original. Tried: declaration orders and scopes of the nodes and counters. With three more valued locals
+// (dummy `int x = 0; x++;`) only CurrentNode's register (esi for the original's ebp) and the loop's end differ.
 bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
                                          bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
                                          CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
@@ -3041,11 +3042,10 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
             if (ThePaths.IsRegionLoaded(FirstLink))
             {
                 CCarPathLink *pLink = ThePaths.FindLinkPointer(FirstLink);
-                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) && (pLink->GetCoors() - Center).Magnitude2D() < 40.0f)
+                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) && (pLink->GetCoors() - Center).Magnitude2D() < 40.0f &&
+                    pNNode->Speed >= 2)
                 {
                     CPopulation::m_bMoreCarsAndFewerPeds = true;
-                    if (pNNode->Speed < 2)
-                        CPopulation::m_bMoreCarsAndFewerPeds = false;
                 }
                 else
                 {
@@ -6034,10 +6034,9 @@ void CCarCtrl::GenerateEmergencyServicesCar()
 }
 
 #ifdef NONMATCHING
-// Stack layout differs: the original puts ToNode right after FromNode ([esp + 0x14] after the first two pushes), here
-// it's 4 bytes further up, which moves every slot above it (Fraction, the node coordinates' temporaries); one int load
-// of the nodes' coordinates is scheduled earlier too. Declaration orders don't change it. The code is otherwise the
-// same.
+// x87 scheduling only (the stack layout matches now): around the road height and the first ProcessVerticalLine's
+// arguments (42ba50-42baa0) the original loads FromNode's z before ToNode's word and pushes the arguments before
+// `fld 1.0f`; the rest is the same. Tried: the height's terms swapped, split or bracketed, ClosestZ set first, extra locals.
 CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors)
 {
     CEntity *TestEntity;
@@ -6114,7 +6113,7 @@ CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVecto
             ClosestZ = TestColPoint.GetPosition().z;
 
         if (CWorld::ProcessVerticalLine(SetCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
-                                        false, NULL) == true)
+                                        false, NULL))
         {
             if (ABS(TestColPoint.GetPosition().z - SetCoors.z) < ABS(ClosestZ - SetCoors.z))
                 ClosestZ = TestColPoint.GetPosition().z;
