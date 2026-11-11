@@ -2953,13 +2953,8 @@ int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadiu
     return 0;
 }
 
-#ifdef NONMATCHING
-// Two instructions apart, in building the node's position for Teleport: the original stores the copied x into the
-// argument after `fstp` of y to its temporary, this has it before. Tried: a CVector local for the node's coordinates,
-// a z += 2 on it, a CPathNode pointer local, and per-axis getters, which are all further off (as are `GetCoors() +
-// CVector(0, 0, 2)` and GetCoors(CVector &)); a named CVector built from the three reads and 1 to 7 valued dead locals
-// change nothing. RemoveFallenCars has the
-// same difference at the same place.
+// The node's position comes from CPathNode::GetCoors(), whose parentheses round each coordinate give the original's
+// order of the stores building Teleport's argument
 void CWorld::RemoveFallenPeds()
 {
     CPedPool &pool = CPools::GetPedPool();
@@ -3001,7 +2996,6 @@ void CWorld::RemoveFallenPeds()
     }
 }
 
-// As RemoveFallenPeds: the same two instructions around building the node's position for Teleport
 void CWorld::RemoveFallenCars()
 {
     CVehiclePool &pool = CPools::GetVehiclePool();
@@ -3045,7 +3039,6 @@ void CWorld::RemoveFallenCars()
         }
     }
 }
-#endif
 
 void CWorld::UseDetonator(CEntity *pUser)
 {

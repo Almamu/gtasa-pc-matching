@@ -741,15 +741,13 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
     return true;
 }
 
-#ifdef NONMATCHING
-// 4 bytes: the original sums DotProduct(vecDirection, vecColNormal) y, z, x, and ours z, y, x. Each of the twelve
-// orders written out, either operand first, a local or `0.0f <` gave the same code, and so did 1 to 8 valued dead
-// locals, Android's `if (fCompression > 0.0f) {...}` form and other forms of the negation
+// The parentheses round fCompression's value give the original's y, z, x order of the dot product's terms (without
+// them cl sums z, y, x)
 bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                         float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
                                         float &fImpulseMagnitude)
 {
-    float fCompression = 1.0f - fCompressionRatio;
+    float fCompression = (1.0f - fCompressionRatio);
     if (fCompression <= 0.0f)
         return true;
 
@@ -765,16 +763,13 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
     ApplyForce(vecForce, vecOffset, true);
     return true;
 }
-#endif
 
-#ifdef NONMATCHING
-// 8 bytes, scheduling: the original stores fSpeedAlongDirection after pushing GetSpeed's return slot (`lea ecx, [esp +
-// 1c]; push ecx; fstp`), ours before it. Swapping the dot's arguments, a CVector local for GetSpeed's result or a
-// separate declaration didn't move it
 bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                      CVector &vecOffset, CVector &vecSpeed)
 {
-    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
+    // FAKEMATCH (#1713): without the parentheses round the call cl stores the dot product before pushing GetSpeed's
+    // return slot, where the original stores it after
+    float fSpeedAlongDirection = (DotProduct(vecSpeed, vecDirection));
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
 
     float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
@@ -816,22 +811,21 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     ApplyForce(fImpulseMagnitude * vecDirection, vecOffset, true);
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
-// 8 bytes, as in ApplySpringDampening: the original stores fSpeedAlongDirection after pushing GetSpeed's return slot
-// (`lea ecx, [esp + 18h]; push ecx; fstp`), ours before it. A const reference to GetSpeed's result and the first dot
-// inside the sum (which calls GetSpeed first) didn't move it. functions.csv splits this function in two, at that fstp
-// (544100 and 544144): its rows have to be merged before it can be accepted
+// Matches the original's bytes in full (0x180), but functions.csv splits it in two at the fstp of fSpeedAlongDirection
+// (544100, 0x44, and sub_544144, 0x13c), so it can't be accepted until those two rows are merged into one. The
+// parentheses round the first DotProduct are ApplySpringDampening's FAKEMATCH (#1713); `(timeStep * m_fMass)`
+// gives the original's order for the impulse's product
 bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                         CVector &vecOffset, CVector &vecSpeed)
 {
-    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
+    float fSpeedAlongDirection = (DotProduct(vecSpeed, vecDirection));
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
     fSpeedAlongDirection = (fSpeedAlongDirection + trueSpeed) * 0.5f;
 
     float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
-    float fImpulseMagnitude = timeStep * m_fMass * fSpeedAlongDirection * fDampeningScalar * -0.53f;
+    float fImpulseMagnitude = (timeStep * m_fMass) * fSpeedAlongDirection * fDampeningScalar * -0.53f;
 
     if (m_nPhysicalFlags.bExtraHeavy)
         fImpulseMagnitude *= 2.0f;
