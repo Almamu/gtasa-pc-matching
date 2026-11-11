@@ -3003,25 +3003,20 @@ CEntity *CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExi
     return pTarget;
 }
 
-#ifdef NONMATCHING
-// The frame is 0x30 bytes against the original's 0x24: the original shares fireDir's slots with the temporary of the
-// speed term and keeps the negated x offset and the y and z sums in x87 registers (the form that matched
-// PossiblyDropFreeFallBombForPlayer, #1161, a block for fireDir and component-wise sums didn't shrink it)
 void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
     if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
     {
-        CMatrix &mat = GetMatrix();
         CVector vecFirePos = GetPosition();
         CVector vecOffset = GetPlaneOrdnancePosition(iType);
         if (m_OrdnanceCycleIndex)
             vecOffset.x = -vecOffset.x;
         m_OrdnanceCycleIndex = m_OrdnanceCycleIndex == 0;
-        vecOffset += MAX(0.0f, DotProduct(m_vecMoveSpeed, mat.GetForward())) * mat.GetForward() *
+        vecOffset += MAX(0.0f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())) * GetMatrix().GetForward() *
                      CTimer::GetTimeStep();
         vecFirePos += vecOffset;
-        CVector fireDir = mat.GetForward();
+        CVector fireDir = GetMatrix().GetForward();
         CProjectileInfo::AddProjectile(this, WEAPONTYPE_ROCKET_HS, vecFirePos, 0.0f, &fireDir, pTarget);
         int iShakeFreq = 160;
         if (pDriver && pDriver->IsPlayer())
@@ -3037,7 +3032,6 @@ void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, boo
             m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
     }
 }
-#endif
 
 static const CVector s_HunterGunPos(0.0f, 4.41f, -1.27f);
 static const CVector s_MaverickGunPos(0.0f, 2.85f, -0.5f);
@@ -4285,6 +4279,7 @@ static const float HEADLIGHT_ZR350_RATE = 0.01f;
 // - scheduling in the inlined DoHeadLightEffect: the original works out the corona's id at the call.
 // PC differs from Android in: the light status is compared as lightsShouldBeOn != bLightsOn; the alarm's on arm only sets
 // bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if.
+// (nvh2) A parentheses search and HEADLIGHT_ZR350_ANGLE as DEGTORAD(40.0f) changed nothing (185 instructions).
 void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 {
     if (ms_forceVehicleLightsOff)
@@ -5860,6 +5855,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
 #ifdef NONMATCHING
 // Right up to the five vertices: the original interleaves verts[4]'s sum, the index list and the vertex stores of the
 // unrolled loop in another order (same instructions, scheduled differently)
+// (nvh2) A parentheses search found nothing (132 instructions, stack offsets aside).
 void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight)
 {
     CVector lightPosLcl = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))

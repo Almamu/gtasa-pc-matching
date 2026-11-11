@@ -10,6 +10,9 @@ function itself moves it.
 `CSetPiece::Update` (499a80, eight swapped pairs, 45 bytes); in pathfind.h `CCarPathLink::GetCoorsX/Y` with
 `return (CoorsX / 8.0f);` matched `CAutoPilot::ModifySpeed` (41b980) and `CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing`
 (435830, then down to 145 bytes), and let `CCarCtrl::DealWithBend_Racing` (428040) match without the FAKEMATCH
-brackets it needed round its own `GetCoorsX()` call. Both full builds kept matching. The parentheses greedy can't see
+brackets it needed round its own `GetCoorsX()` call. Both full builds kept matching. Two more headers since: train.h's
+`CTrainNode::GetCoorsX/Y/Z` (`return (CoorX / 8.0f);`) matched `CTrain::FindCoorsFromPositionOnTrack` (6f59e0, 147
+bytes, Android's text), and cargen.h's `CCarGenerator::GetX/Y/Z` matched `CCarGenerator::CheckForBlockage` (6f32e0) and
+let `CheckIfWithinRangeOfAnyPlayers` (6f2f40) drop the written-out, bracketed coordinates it needed. The parentheses greedy can't see
 inside headers: try each getter by hand (a small header variant runner is in
 `/home/owner/.cache/gtasa-pc/helpers/nctl1/`).

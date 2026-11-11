@@ -64,6 +64,10 @@ const float g_VehicleAtRestSqr = 0.015625f;
 // the cosine of 22.5 degrees, which cl works out at startup (the file's static initializer at 852840)
 const float g_PedIkDiffDot = CMaths::Cos(PI / 8.0f);
 
+// a cosine ease from 1 down to 0 over s in [0, 1] (placeholder name), as both CalcBlendRatio functions write it.
+// Its own parentheses are what they need, as written out once cl factors it into (Cos(s * PI) + 1.0f) * 0.5f (#998)
+#define UNK_MACRO_66E710(s) ((CMaths::Cos((s) * PI) * 0.5f) + 0.5f)
+
 CTaskSimpleGoTo::CTaskSimpleGoTo(const int iMoveState, const CVector &vTarget, const float fTargetRadius)
     : CTaskSimple(),
       m_iMoveState(iMoveState),
@@ -1164,10 +1168,7 @@ float CTaskComplexFollowPointRoute::CalcBlendRatio(CPed *ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        // FAKEMATCH (#998): two statements, as in one expression cl factors Cos(s * PI) * 0.5f + 0.5f into
-        // (Cos(s * PI) + 1.0f) * 0.5f, where the original multiplies and then adds
-        m = CMaths::Cos(s * PI) * 0.5f;
-        m += 0.5f;
+        m = UNK_MACRO_66E710(s);
         if (slowing)
             m *= m_SpeedDecreaseAmt;
         else
@@ -1703,9 +1704,7 @@ float CTaskComplexFollowNodeRoute::CalcBlendRatio(CPed *ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        // FAKEMATCH (#998): as in CTaskComplexFollowPointRoute::CalcBlendRatio
-        m = CMaths::Cos(s * PI) * 0.5f;
-        m += 0.5f;
+        m = UNK_MACRO_66E710(s);
         if (slowing)
             m *= m_SpeedDecreaseAmt;
         else
@@ -2431,10 +2430,11 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 
 #ifdef NONMATCHING
 // The first loop's induction: the original keeps i in edi as a byte offset (lea esi, [esp + edi + 0x50] for
-// &nearbyPeds[i], cmp edi, 0x40) and reloads sphere from its argument after the loop, where cl walks ppNearbyPeds with
-// a pointer, counts down in a stack slot (4 more bytes of frame) and keeps sphere in ebp. An if/else, a local for the
-// ped, separate loops for accountedPeds before or after, the stores in either order and the Set after the pointer
-// didn't change it.
+// &nearbyPeds[i], cmp edi, 0x40), where cl walks ppNearbyPeds with a pointer and counts down in a stack slot (4 more
+// bytes of frame). Android's pPed local is 132 bytes off; the original's if/else storing each arm was 181. Also tried:
+// separate loops for accountedPeds before or after, the stores in either order, the Set after the pointer, and (gc7)
+// a while, a do/while and a for with no initialiser, i unsigned or declared first, a ternary (the frame comes right, 133),
+// NULL stored first, nested ifs, and the arms through a reference.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
@@ -2444,10 +2444,10 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped
     int i;
     for (i = 0; i < 16; i++)
     {
+        CPed *pPed = NULL;
         if (ppNearbyPeds[i] != m_pOtherPed && !CPedGroups::AreInSameGroup(&ped, (CPed *)ppNearbyPeds[i]))
-            nearbyPeds[i] = (CPed *)ppNearbyPeds[i];
-        else
-            nearbyPeds[i] = NULL;
+            pPed = (CPed *)ppNearbyPeds[i];
+        nearbyPeds[i] = pPed;
         accountedPeds[i] = NULL;
     }
     // start with a sphere round the other ped and grow it over every nearby ped (outside the ped's own group) it

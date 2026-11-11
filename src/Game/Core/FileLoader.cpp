@@ -25,6 +25,10 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// Android's RADTODEG, as its PedIK.cpp and TaskJumpFall.cpp define it (Maths.h's is a constant); its parentheses are
+// what LoadCarGenerator needs
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 extern int32 PC_Scratch[16384];
 const char *GetFrameNodeName(RwFrame *pFrame);
 
@@ -924,9 +928,8 @@ CEntity *CFileLoader::LoadObjectInstance(const char *pLine)
 
 void CFileLoader::LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level)
 {
-    // FAKEMATCH (#1735): the parentheses round m_r, without which the flags byte's mov dl, cl comes after the fmul
     Int32 indexNew = CTheCarGenerators::CreateCarGenerator(
-        pFileCarGen->m_x, pFileCarGen->m_y, pFileCarGen->m_z, (pFileCarGen->m_r) * 180.0f / PI, pFileCarGen->m_modelID,
+        pFileCarGen->m_x, pFileCarGen->m_y, pFileCarGen->m_z, RADTODEG(pFileCarGen->m_r), pFileCarGen->m_modelID,
         pFileCarGen->m_col1, pFileCarGen->m_col2, pFileCarGen->m_flagVal & 1, pFileCarGen->m_alarmChance,
         pFileCarGen->m_lockedChance, pFileCarGen->m_minDelay, pFileCarGen->m_maxDelay, level,
         pFileCarGen->m_flagVal & 2);

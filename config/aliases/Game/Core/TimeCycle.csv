@@ -71,6 +71,7 @@ name,label
 ?m_nSunCoronaGreen@CTimeCycle@@2PAY0BH@EA,unk_b7b848
 ?m_nSunCoronaRed@CTimeCycle@@2PAY0BH@EA,unk_b7b900
 ?m_nWaterFogAlpha@CTimeCycle@@2PAY0BH@EA,unk_b7a090
+?ms_nGameClockSeconds@CClock@@2GA,_ZN6CClock20ms_nGameClockSecondsE
 ?unk_b7cb20@@3FA,unk_b7cb20
 ?unk_b7cb24@@3FA,unk_b7cb24
 __local_src_Game_Core_TimeCycle_?GreyValuesDuringDay@?GB@??CalcColoursForPoint@CTimeCycle@@SAXVCVector@@PAVCColourSet@@@Z@4PAEA,timeCycleStartMinutes

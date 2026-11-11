@@ -10,6 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 44cfc0,src/Game/Control/pathfind.cpp,?SetPrevious@CPathNode@@QAEXPAV1@@Z,matching,16,90,,,,
 44cfd0,src/Game/Control/pathfind.cpp,?SetNext@CPathNode@@QAEXPAV1@@Z,matching,16,90,,,,
 44cfe0,src/Game/Control/pathfind.cpp,?RecipSqrt@CMaths@@SAMMM@Z,matching,16,90,,,,
+44cff0,src/Game/Control/pathfind.cpp,?MagnitudeSqr@CVector2D@@QBEMXZ,matching,32,90,,,,
 44d010,src/Game/Control/pathfind.cpp,??XCVector2D@@QAEAAV0@M@Z,matching,32,90,,,,
 44d030,src/Game/Control/pathfind.cpp,?Clear@CNodeRoute@@QAEXXZ,matching,16,90,,,,
 44d040,src/Game/Control/pathfind.cpp,?Add@CNodeRoute@@QAE_NABVCNodeAddress@@@Z,matching,32,90,,,,

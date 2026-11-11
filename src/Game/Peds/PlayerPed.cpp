@@ -689,7 +689,8 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CWeaponInfo::GetMeleeCombo (608f40) for
+// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // one byte off: the original adds the default motion group as `lea eax, [edi + eax - 36h]`, with nGroupChoice as the base, and
 // this gives `[eax + edi - 36h]`. Both exes have it, so it isn't the crack. Tried: every order of the sum, with and without the
 // local, `+=`, int32/uint32 for nGroupChoice, weaponType, requiredMotionGroup, nAnimGrp, blockIndex and the local, and the
@@ -856,7 +857,6 @@ void CPlayerPed::ProcessAnimGroups()
         GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
     }
 }
-#endif
 
 void CPlayerPed::ClearWeaponTarget()
 {

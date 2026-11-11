@@ -809,7 +809,9 @@ void CEntity::UpdateAnim()
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::GetHasBeenPreRendered and
+// IncreaseAlpha (5328b0, 532900) and CTimeCycle::GetShadowStrength (532a80) for this function, so the matching build
+// compiles it. Its asm is still what's linked (2026-11-11-1551).
 // The original's frame is 0x9c, here 0x6c. It calls the out-of-line CVector operators, CVector::Magnitude and max for the
 // grenade, molotov, beach ball, crane and flare branches, which inline here, and it leaves the missile's branch alone
 // during a replay (CReplay::Mode == 1). What's before those branches matches
@@ -1032,7 +1034,6 @@ void CEntity::PreRender()
         break;
     }
 }
-#endif
 
 void CEntity::RenderEffects()
 {

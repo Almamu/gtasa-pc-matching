@@ -156,7 +156,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6dfc50,src/Game/Vehicles/Vehicle.cpp,?UpdateTrailerLink@CVehicle@@QAEX_N0@Z,nonmatching,1024,90,,,,
 6e0050,src/Game/Vehicles/Vehicle.cpp,?UpdateTractorLink@CVehicle@@QAEX_N0@Z,matching,944,90,,,,
 6e0400,src/Game/Vehicles/Vehicle.cpp,?ScanAndMarkTargetForHeatSeekingMissile@CVehicle@@QAEPAVCEntity@@PAV2@@Z,matching,448,90,,,,
-6e05c0,src/Game/Vehicles/Vehicle.cpp,?FireHeatSeakingMissile@CVehicle@@QAEXPAVCEntity@@W4eOrdnanceType@@_N@Z,nonmatching,544,90,,,,
+6e05c0,src/Game/Vehicles/Vehicle.cpp,?FireHeatSeakingMissile@CVehicle@@QAEXPAVCEntity@@W4eOrdnanceType@@_N@Z,matching,544,90,,,,
 6e07e0,src/Game/Vehicles/Vehicle.cpp,?PossiblyDropFreeFallBombForPlayer@CVehicle@@QAEXW4eOrdnanceType@@_N@Z,matching,368,90,,,,
 6e0950,src/Game/Vehicles/Vehicle.cpp,?ProcessSirenAndHorn@CVehicle@@QAEX_N@Z,matching,256,90,,,,
 6e0a50,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightEffect@CVehicle@@QAEEHAAVCMatrix@@EE@Z,matching,976,90,,,,

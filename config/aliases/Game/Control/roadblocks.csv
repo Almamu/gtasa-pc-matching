@@ -14,6 +14,7 @@ name,label
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RoadBlockNodes@CRoadBlocks@@2PAVCNodeAddress@@A,_ZN11CRoadBlocks14RoadBlockNodesE
+?ThePaths@@3VCPathFind@@A,ThePaths
 ?aScriptRoadBlocks@CRoadBlocks@@2PAVCScriptRoadBlock@@A,_ZN11CRoadBlocks17aScriptRoadBlocksE
 ?bGenerateDynamicRoadBlocks@CRoadBlocks@@2EA,_ZN11CRoadBlocks26bGenerateDynamicRoadBlocksE
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
@@ -32,8 +33,10 @@ __local_src_Game_Control_roadblocks__MAX_HORIZ_MOUSE_ACCEL,unk_859c74
 __local_src_Game_Control_roadblocks__MIN_HORIZONTAL_ACCEL,unk_a43588
 __real@38000000,unk_858b14
 __real@3d800000,unk_858620
+__real@3e000000,unk_858c48
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
+__real@40a00000,unk_858c80
 __real@41000000,unk_859000
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628

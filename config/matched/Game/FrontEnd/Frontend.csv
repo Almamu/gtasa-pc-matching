@@ -10,6 +10,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 572df0,src/Game/FrontEnd/Frontend.cpp,?GetDownArrowJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
 572e10,src/Game/FrontEnd/Frontend.cpp,?GetLeftArrowJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
 572e30,src/Game/FrontEnd/Frontend.cpp,?GetRightArrowJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
+572e50,src/Game/FrontEnd/Frontend.cpp,?GetMsWheelBackward@CPad@@QAEEXZ,matching,16,90,,,,
+572e60,src/Game/FrontEnd/Frontend.cpp,?GetMsWheelForward@CPad@@QAEEXZ,matching,16,90,,,,
 572ea0,src/Game/FrontEnd/Frontend.cpp,?SetLodDistanceScale@CRenderer@@SAXM@Z,matching,16,90,,,,
 572ec0,src/Game/FrontEnd/Frontend.cpp,?LoadAllTextures@CMenuManager@@QAEXXZ,matching,480,90,,,,
 5730a0,src/Game/FrontEnd/Frontend.cpp,?SwapTexturesRound@CMenuManager@@QAEXE@Z,matching,448,90,,,,
@@ -32,6 +34,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 573e70,src/Game/FrontEnd/Frontend.cpp,?GetNumberOfMenuOptions@CMenuManager@@QAEEXZ,matching,112,90,,,,
 573ee0,src/Game/FrontEnd/Frontend.cpp,?DrawWindow@CMenuManager@@QAEXABVCRect@@PADEVCRGBA@@EE@Z,matching,304,90,,,,
 574010,src/Game/FrontEnd/Frontend.cpp,?SmallMessageScreen@CMenuManager@@QAEXPBD@Z,matching,800,90,,,,
+574340,src/Game/FrontEnd/Frontend.cpp,?GETTIMEINMILLISECONDS@@YAIXZ,matching,16,90,,,,
 574350,src/Game/FrontEnd/Frontend.cpp,??0CMenuManager@@QAE@XZ,matching,384,90,83ce00,48,cc,83ce00
 5744d0,src/Game/FrontEnd/Frontend.cpp,?Initialise@CMenuManager@@QAEXXZ,matching,352,90,,,,
 574630,src/Game/FrontEnd/Frontend.cpp,?UnloadTextures@CMenuManager@@QAEXXZ,matching,192,90,,,,

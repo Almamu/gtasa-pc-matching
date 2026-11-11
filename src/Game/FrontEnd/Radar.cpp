@@ -2061,7 +2061,8 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 }
 #endif
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector2D's operator+ (582780) for this
+// function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // 24 bytes off, in the two copies of LimitRadarPoint inlined for the "you are here" sprite and the players' arrows: the
 // original squares x before y for the magnitude, and keeps the reciprocal on the x87 stack after scaling y (`fld y; fmul
 // st(1)`, popped where the branches meet), where this squares y first and scales y with `fmul` from memory. Writing
@@ -2231,7 +2232,6 @@ void CRadar::DrawBlips()
         }
     }
 }
-#endif
 
 // PC's prints the entry's name next to its icon, which Android's doesn't. Original bug: the sprites without a name (0 to
 // 2, 4 and 56) leave pText unset, and PrintString still gets it (the original reads the slot it shares with y_position).

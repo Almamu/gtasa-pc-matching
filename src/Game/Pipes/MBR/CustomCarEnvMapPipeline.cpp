@@ -1074,32 +1074,31 @@ inline RwTexture *GetFXMatEnvTexture(RpMaterial *pMaterial)
     return envTexture;
 }
 
-#ifdef NONMATCHING
-// The inlined DuplicateCustomEnvMapPipeMaterialData lines up, as in SetFxEnvScale and the others, but cl then inlines
-// the pool's Delete too (125 bytes), where the original calls it (5d9180). Before Duplicate was written through ppData
-// this was 8 bytes off in Duplicate alone, with Delete called; writing Duplicate's old body out here, an inverted
-// fxTexture test and other forms of Duplicate that still match the others didn't bring the call back
+// PC sets the addressing before the filter mode, where Android sets the filter mode first
 void CCustomCarEnvMapPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *fxTexture)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (!pData)
         return;
 
-    if (fxTexture)
-    {
-        pData->pEnvTexture = fxTexture;
-    }
-    else
+    // FAKEMATCH (#1691): Android tests fxTexture first and the Delete test plainly. With the test plain, the logging
+    // compiler weighs Delete at 69 against inlT 74 and cl inlines it; compared `== true` it's 86 and stays a call, as in
+    // the original, and only with the arms swapped are the blocks laid out as the original has them
+    if (!fxTexture)
     {
         pData->pEnvTexture = GetFXMatEnvTexture(pMaterial);
 
-        if (pData->pEnvTexture == NULL || pData->GetfShininess() == 0.0f)
+        if ((pData->pEnvTexture == NULL || pData->GetfShininess() == 0.0f) == true)
         {
             m_gEnvMapPipeMatDataPool->Delete(pData);
             CustomEnvMapPipeMaterialData **ppData = ENVMAPPIPEDATAPTRPTR(pMaterial);
             *ppData = &fakeEnvMapPipeMatData;
             pData = *ppData;
         }
+    }
+    else
+    {
+        pData->pEnvTexture = fxTexture;
     }
 
     RwTexture *pTexture = pData->pEnvTexture;
@@ -1109,7 +1108,6 @@ void CCustomCarEnvMapPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture 
         RwTextureSetFilterMode(pTexture, rwFILTERLINEAR);
     }
 }
-#endif
 
 RwTexture *CCustomCarEnvMapPipeline::GetFxEnvTexture(RpMaterial *pMaterial)
 {

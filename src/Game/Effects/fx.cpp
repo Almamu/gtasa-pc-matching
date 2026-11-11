@@ -15,6 +15,10 @@
 #include "../Renderer/weather.h"
 #include <stdlib.h>
 
+// how far back along this frame's move the i-th of n particles goes (placeholder name), as AddSparks, AddWheelSand and
+// AddWheelDust write it. Its own parentheses are what AddSparks needs (#1766)
+#define UNK_MACRO_49F040(i, n) (1.0f - (float)(i) / (float)(n))
+
 // FAKEMATCH (#777): Android has these expanded, and that folds 0.0001f with hi - lo. Placeholder name
 inline float FxRandomRange(float lo, float hi)
 {
@@ -216,8 +220,7 @@ void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector
 
     for (int32 j = 0; j < num; j++)
     {
-        // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
-        float d = (1.0f - (float)j / (float)num);
+        float d = UNK_MACRO_49F040(j, num);
 
         CVector sparkDir = dir;
         sparkDir.x += CGeneral::GetRandomNumberInRange(-sparkSpread, sparkSpread);
@@ -704,7 +707,7 @@ void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * pVeh->m_vecMoveSpeed.y * -40.0f);
             vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
 
-            CVector pos2 = pos - moveVec * (1.0f - (float)i / (float)numParticles);
+            CVector pos2 = pos - moveVec * UNK_MACRO_49F040(i, numParticles);
 
             g_fx.m_fxSysSand->AddParticle(&pos2, &vel, 0.0f, &fxMults, -1.0f, lightMult, 0.7f, false);
         }
@@ -798,7 +801,7 @@ void Fx_c::AddWheelDust(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * pVeh->m_vecMoveSpeed.y * -40.0f);
             vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
 
-            CVector pos2 = pos - moveVec * (1.0f - (float)i / (float)numParticles);
+            CVector pos2 = pos - moveVec * UNK_MACRO_49F040(i, numParticles);
 
             g_fx.m_fxSysSand->AddParticle(&pos2, &vel, 0.0f, &fxMults, -1.0f, lightMult, 0.7f, false);
         }

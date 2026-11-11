@@ -340,7 +340,9 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetBelowHorizonGreyRed, Green
+// and Blue (712f50-712f70) for this function, so the matching build compiles it. Its asm is still what's linked
+// (2026-11-11-1551).
 // Draft: the first 0x60 bytes match; then the original builds each vertex with a smaller frame (0x64 against 0x84) and
 // longer code (0xe60 against 0xcfd), so the CVector arithmetic of the five polys is written differently from Android's
 void CClouds::RenderSkyPolys()
@@ -413,7 +415,6 @@ void CClouds::RenderSkyPolys()
 
     CBrightLights::RenderOutGeometryBuffer();
 }
-#endif
 
 #ifdef NONMATCHING
 // Android's, but this build's clouds are the time cycle's colour unscaled, the alpha unscaled, 28 of them and not 16,

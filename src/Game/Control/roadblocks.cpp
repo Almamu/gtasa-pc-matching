@@ -85,10 +85,6 @@ void CRoadBlocks::ClearScriptRoadBlocks()
     }
 }
 
-// Draft: 7 bytes off. The original stores VecAlongRoadBlock.z after the first fsubp, cl one instruction before it. Tried:
-// the x, y and z stores in every order, the CVector constructor (a temporary copied through integer registers), a
-// CVector2D, two floats, Android's VecAlongRoad assigned or built, its z copied, and the subtraction swapped
-#ifdef NONMATCHING
 bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector &VecAlongRoadBlock)
 {
     CPathNode *pNode = ThePaths.FindNodePointer(Node);
@@ -114,7 +110,6 @@ bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector 
 
     return true;
 }
-#endif
 
 bool CRoadBlocks::ClearSpaceForRoadBlockObject(CVector BoxMinTrans, CVector BoxMaxTrans)
 {
@@ -379,7 +374,8 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
 // branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f), SetTotalDamage before the
 // blow-up, bStartFire cleared before the gang test, and if/else for NumPedsForRoadBlock and PedsPositionForRoadBlock.
 // Diff as a temporary or a block-scoped local, and other flag orders, didn't change the frame
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CMatrix::SetTranslateOnly (460c50) for this
+// function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, Bool bGangRoadBlock)
 {
     float Width, Gap, CarLength, CarWidth, AlongLine, RandomRot, BarrierLength, BarrierWidth;
@@ -820,7 +816,6 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
         }
     }
 }
-#endif
 
 // Draft: the same code, laid out differently. The original puts the code after the node loop (bGenerateDynamicRoadBlocks
 // = false and the script road blocks) straight after the pNode->Width branch, and the paired-node search and the

@@ -25,7 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6912a0,src/Game/Task/TaskSecondary.cpp,?GetTaskType@CTaskSimpleAffectSecondaryBehaviour@@UBEHXZ,matching,16,90,,,,
 6912b0,src/Game/Task/TaskSecondary.cpp,?MakeAbortable@CTaskSimpleAffectSecondaryBehaviour@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 6912c0,src/Game/Task/TaskSecondary.cpp,??1CTaskSimpleAffectSecondaryBehaviour@@UAE@XZ,matching,96,90,847220,32,cc,847220
-691320,src/Game/Task/TaskSecondary.cpp,?ProcessPed@CTaskSimpleAffectSecondaryBehaviour@@UAE_NPAVCPed@@@Z,nonmatching,128,90,,,,
+691320,src/Game/Task/TaskSecondary.cpp,?ProcessPed@CTaskSimpleAffectSecondaryBehaviour@@UAE_NPAVCPed@@@Z,matching,128,90,,,,
 6913a0,src/Game/Task/TaskSecondary.cpp,??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PBVCVector@@EEW4AnimationId@@W4AssocGroupId@@_N@Z,matching,192,90,847240,32,cc,847240
 691460,src/Game/Task/TaskSecondary.cpp,?GetTaskType@CTaskSimpleHoldEntity@@UBEHXZ,matching,16,90,,,,
 691470,src/Game/Task/TaskSecondary.cpp,??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PBVCVector@@EEPBD2H@Z,matching,224,90,847260,32,cc,847260

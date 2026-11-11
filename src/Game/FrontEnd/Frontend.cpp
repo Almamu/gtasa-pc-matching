@@ -2508,7 +2508,9 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CPad::GetMsWheelBackward and
+// GetMsWheelForward (572e50, 572e60) for this function, so the matching build compiles it. Its asm is still what's
+// linked (2026-11-11-1551).
 // Four bytes differ: in the first CalculateMapLimits, inlined, the original adds map_limit_right as MAP_OFFSET_X +
 // NEW_MAP_SCALE (fld [0x68]; fadd [0x64]) and this as NEW_MAP_SCALE + MAP_OFFSET_X; the second one, the same inline at
 // the end, comes out like the original's. The sum's operand order, the four limits written out in any order, the
@@ -2964,7 +2966,6 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
         break;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Register allocation: the original keeps found_pack in ebx (saved for the whole function, and used for the load

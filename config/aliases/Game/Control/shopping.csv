@@ -36,6 +36,7 @@ name,label
 ?FixTyre@CAutomobile@@QAEXW4eWheels@@@Z,_ZN11CAutomobile7FixTyreE7eWheels
 ?GetDoorStatus@CDamageManager@@QBEIW4eDoors@@@Z,_ZNK14CDamageManager13GetDoorStatusE6eDoors
 ?GetModelInfo@CModelInfo@@SAPAVCBaseModelInfo@@PBDPAH@Z,_ZN10CModelInfo12GetModelInfoEPKcPi
+?GetNextSection@CShopping@@CAPBDH@Z,sub_49af10
 ?GetNumWheelUpgrades@CVehicleModelInfo@@SAHH@Z,_ZN17CVehicleModelInfo15GetWheelUpgradeEii
 ?GetTextureDependency@CClothes@@SAHH@Z,_ZN8CClothes20GetTextureDependencyEi
 ?GetWeaponSlot@CPed@@QAEHW4eWeaponType@@@Z,_ZN4CPed13GetWeaponSlotE11eWeaponType

@@ -904,7 +904,13 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
 
 #ifdef NONMATCHING
 /* The original's compiler threads the alpha search's break straight to the 8-bit alpha result and knows alphaBits < 8
-   when the rows run out; cl tests alphaBits again after the loops */
+   when the rows run out; cl tests alphaBits again after the loops. It also keeps the image in ebx, the depth in ebp and
+   width, palette and height in a 12-byte frame, y in the image's argument slot, where cl keeps the image in ebp and has
+   a 4-byte frame. With the palette search setting a flag (i isn't used after the loops), cl no longer unrolls the
+   16-entry loop by 8 (581 bytes to 385). The original's 4-bit search returns 0x4600 directly and the rest test depth
+   with a return each, where cl makes the last return branchless (neg, sbb); written as `if (depth != 4) return ...;
+   return ...;` cl has the original's direct 0x4600 but picks the other with a jne between two movs (392), and
+   `depth == 4` first, with or without an else, is 397 */
 RwInt32
 _rwD3D9ImageFindFormat(RwImage *image)
 {
@@ -913,12 +919,15 @@ _rwD3D9ImageFindFormat(RwImage *image)
 
     if (depth == 4 || depth == 8)
     {
-        RwRGBA *palette = image->palette;
-        RwUInt8 *pixels = image->cpPixels;
+        RwRGBA *palette;
+        RwUInt8 *pixels;
+        RwBool paletteHasAlpha = FALSE;
         RwInt32 i;
 
         width = image->width;
+        palette = image->palette;
         height = image->height;
+        pixels = image->cpPixels;
 
         if (depth == 4)
         {
@@ -926,13 +935,9 @@ _rwD3D9ImageFindFormat(RwImage *image)
             {
                 if (palette[i].alpha != 0xff)
                 {
+                    paletteHasAlpha = TRUE;
                     break;
                 }
-            }
-
-            if (i >= 16)
-            {
-                return rwRASTERFORMATPAL4 | rwRASTERFORMAT888;
             }
         }
         else
@@ -941,12 +946,13 @@ _rwD3D9ImageFindFormat(RwImage *image)
             {
                 if (palette[i].alpha != 0xff)
                 {
+                    paletteHasAlpha = TRUE;
                     break;
                 }
             }
         }
 
-        if (i < (1 << depth))
+        if (paletteHasAlpha)
         {
             for (y = 0; y < height; y++)
             {

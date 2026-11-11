@@ -507,7 +507,9 @@ typedef struct
     (size) += 4 - ((size) & 3)
 
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CQuaternion::Invert (4d37d0) and
+// CAnimBlendHierarchy::SetNumSequences, SetCompressed and SetRunCompressed (4d3800-4d3840) for this function, so the
+// matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // The original's frame is aligned (and esp, -8), and its old-format path comes first with the ANP2/ANP3 path out of line
 // at the end. This is Android's order, 0x98 bytes longer, and hasn't been brought closer.
 void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[32])
@@ -912,7 +914,6 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
     if (animIndex > ms_numAnimations)
         ms_numAnimations = animIndex;
 }
-#endif
 
 void CAnimManager::LoadAnimFile(const char *pShortName)
 {

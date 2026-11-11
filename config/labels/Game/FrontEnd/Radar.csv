@@ -66,6 +66,7 @@ _ZN6CRadar7DrawMapEv,__placed_f586b00,0
 _ZN6CRadar8ShutdownEv,__placed_f585940,0
 _ZN6CRadar9ClearBlipEi,__placed_f587ce0,0
 _ZN6CRadar9DrawBlipsEf,__placed_f588050,0
+_sub_582780,__placed_f582780,0
 _sub_5827C0,__placed_f5827c0,0
 loc_5827f4,__placed_f5827d0,36
 loc_58284a,__placed_f582820,42

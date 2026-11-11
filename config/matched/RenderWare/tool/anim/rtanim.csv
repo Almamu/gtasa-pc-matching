@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 7ccc80,src/RenderWare/tool/anim/rtanim.c,_RtAnimAnimationFreeListCreateParams,matching,32,90,,,,
 7ccca0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInitialize,matching,48,90,,,,
-7cccd0,src/RenderWare/tool/anim/rtanim.c,_AnimOpen,nonmatching,64,90,,,,
+7cccd0,src/RenderWare/tool/anim/rtanim.c,_AnimOpen,matching,64,90,,,,
 7ccd10,src/RenderWare/tool/anim/rtanim.c,_AnimClose,matching,48,90,,,,
 7ccd40,src/RenderWare/tool/anim/rtanim.c,_RtAnimRegisterInterpolationScheme,matching,160,90,,,,
 7ccde0,src/RenderWare/tool/anim/rtanim.c,_RtAnimGetInterpolatorInfo,matching,96,90,,,,

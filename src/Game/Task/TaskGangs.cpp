@@ -157,7 +157,9 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
 // Close: the original reloads pPed from the stack in each case, and keeps the finished case's `push pPed; mov ecx,
 // this; push TASK_FINISHED` as one tail; this keeps pPed in ebx and schedules the tail differently. The rest is the
 // original's: PC calls CreateSubTask(TASK_FINISHED) where Android leaves NULL, and the tired case's stand still is
-// gone before it, so it falls through to the finished case. script9.cpp's instance of this is a draft too
+// gone before it, so it falls through to the finished case. script9.cpp's instance of this is a draft too. The
+// face-entity test is an if/else (gc7): the original branches to a push of each task type where the ternary gave
+// neg/sbb/and; the achieved store in each arm or the test turned round didn't move the rest.
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
@@ -195,9 +197,10 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             else
             {
                 m_bAchievedSeekEntity = true;
-                pNextSubTask = CreateSubTask(!m_bFaceEntityWhenDone ? CTaskTypes::TASK_FINISHED
-                                                                    : CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY,
-                                             pPed);
+                if (!m_bFaceEntityWhenDone)
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                else
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
             }
             break;
         }

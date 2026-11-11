@@ -1299,10 +1299,6 @@ CTask *CTaskComplexBeInCouple::CreateFirstSubTask(CPed *pPed)
     return CreateNextSubTask(pPed);
 }
 
-// A draft with no #ifdef, as the only call of SetTargetOffset, which matches, is in here.
-// The frame is 4 bytes bigger: the original keeps pedPedDistSqr in pPed's argument slot and pedToTarget.x where the
-// CVector temporaries go, and this puts pedToTarget.x in the argument slot and gives pedPedDistSqr a slot of its own.
-// Declaring pedPedDistSqr earlier didn't change it
 CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
 {
     if (!m_pPed || !m_pPed->IsAlive())
@@ -1344,6 +1340,9 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
             CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE);
 
     int32 currSide = GetPartnerSide(pPed);
+    // FAKEMATCH (#1814): Android declares pedToTarget where it's assigned, below, which puts its y in pPed's argument
+    // slot and gives pedPedDistSqr a slot of its own (a frame 4 bytes bigger)
+    CVector pedToTarget;
 
     if (!m_isLeader)
     {
@@ -1364,7 +1363,7 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
         }
     }
 
-    CVector pedToTarget = m_pPed->GetPosition() - pPed->GetPosition();
+    pedToTarget = m_pPed->GetPosition() - pPed->GetPosition();
     pedToTarget.z = 0.0f;
     float pedPedDistSqr = pedToTarget.MagnitudeSqr();
 

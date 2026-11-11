@@ -7,6 +7,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5dabc0,src/Game/Pipes/PC_GrassRenderer.cpp,?SetGlobalCameraPos@CGrassRenderer@@SAXABVCVector@@@Z,matching,32,90,,,,
 5dabe0,src/Game/Pipes/PC_GrassRenderer.cpp,?SetCloseFarAlphaDist@CGrassRenderer@@SAXMM@Z,matching,32,90,,,,
 5dac00,src/Game/Pipes/PC_GrassRenderer.cpp,?SetGlobalWindBending@CGrassRenderer@@SAXM@Z,matching,16,90,,,,
+5dac10,src/Game/Pipes/PC_GrassRenderer.cpp,?setMatColourAndTextureCB@@YAPAURpMaterial@@PAU1@PAX@Z,matching,48,90,,,,
+5dac40,src/Game/Pipes/PC_GrassRenderer.cpp,?SetMaterialColourAndTexture@@YAXPAURpAtomic@@URwRGBA@@PAURwTexture@@@Z,matching,32,90,,,,
 5dac80,src/Game/Pipes/PC_GrassRenderer.cpp,?SetPlantModelsTab@CPPTriPlantBuffer@@QAEEIPAPAURpAtomic@@@Z,matching,32,90,,,,
 5daca0,src/Game/Pipes/PC_GrassRenderer.cpp,?GetPlantModelsTab@CPPTriPlantBuffer@@QAEPAPAURpAtomic@@I@Z,matching,32,90,,,,
 5dacc0,src/Game/Pipes/PC_GrassRenderer.cpp,?SetPlantModelsTab@CGrassRenderer@@SAEIPAPAURpAtomic@@@Z,matching,32,90,,,,

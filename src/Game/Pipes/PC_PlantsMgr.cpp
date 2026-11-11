@@ -986,6 +986,8 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
 // (gc7): the two triangle locals the other way round, declared ahead of either earlier memcpy or between them, the
 // triangle memcpy straight from the fields, the loop as pointers walked (one, the other or both), as pTriangles + i,
 // through a material local or reading the fields, and 1 to 7 valued dead locals ahead of everything.
+// Also tried (gc8): either triangle as a local pointer in the loop, either one post-incremented in its call, and
+// either array read from its geometry in the loop.
 static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
 {
     RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);

@@ -35,6 +35,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b35e0,src/Game/Core/FileLoader_overlay.cpp,?SetRadioStations@CPedModelInfo@@QAEXHH@Z,matching,32,90,,,,
 5b3600,src/Game/Core/FileLoader_overlay.cpp,?SetAudioPedType@CPedModelInfo@@QAEXF@Z,matching,16,90,,,,
 5b3610,src/Game/Core/FileLoader_overlay.cpp,?SetFirstVoice@CPedModelInfo@@QAEXF@Z,matching,16,90,,,,
+5b3620,src/Game/Core/FileLoader_overlay.cpp,?GetFirstVoice@CPedModelInfo@@QAEFXZ,matching,16,90,,,,
 5b3630,src/Game/Core/FileLoader_overlay.cpp,?SetLastVoice@CPedModelInfo@@QAEXF@Z,matching,16,90,,,,
 5b3640,src/Game/Core/FileLoader_overlay.cpp,?SetNextVoice@CPedModelInfo@@QAEXF@Z,matching,16,90,,,,
 5b3650,src/Game/Core/FileLoader_overlay.cpp,?SetArrayBase@CStreamingInfo@@SAXPAV1@@Z,matching,16,90,,,,

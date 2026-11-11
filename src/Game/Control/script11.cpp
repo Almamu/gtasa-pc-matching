@@ -1442,7 +1442,9 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
 // Only ADD_STUNT_JUMP differs (2 bytes): for the end box's first sum the original copies the radius's x on the x87 stack
 // and adds the end's (fld st(0); fadd st(3)), as it does for the start box, where cl copies the end's x and adds the
 // radius's (fld st(2); fadd st(1)). Brackets round each vector, the radius first in the sum, the box or the camera
-// vector as temporaries and reading the camera vector first changed nothing or more. TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM's
+// vector as temporaries and reading the camera vector first changed nothing or more; so did the radius first in either
+// box, the end's vectors through assignments, one radius and centre reused for both boxes, valued locals and the
+// pg.py/pg2.py bracket searches over the whole function. TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM's
 // heading goes through DEGTORAD, whose outer brackets have cl load the speed among the other parameters' stores as the
 // original does.
 // Android's, with PC's differences: 2044 has no line limit or aspect correction and keeps the screen coordinates as

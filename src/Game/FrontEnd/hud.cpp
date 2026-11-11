@@ -1110,6 +1110,8 @@ void CHud::DrawWanted()
 // placement of the offsets, the half sizes as locals, and the model info without a local didn't change either.
 // ch_pos_x/ch_pos_y subtract the size's expression, not ch_size_x/ch_size_y, as only that keeps the original's x87
 // register use (the size stays on the FPU stack after its store); Android has the variables there
+// Also tried (gc8): Android's offsets set to 0.0f where they're declared (with and without the sniper branch's own
+// store), the offsets declared first, the texture first, each local in its own declaration and the zero stores apart.
 void CHud::DrawCrossHairs()
 {
     CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
@@ -2216,7 +2218,8 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of COnscreenCounterEntry::GetColourID (588820)
+// for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // Close but not matching: the original has a 0xf0 frame where this has 0xec, pushes ebp only before the counter loop
 // (cl here pushes it first and keeps 1 in it), and its loop clearing CounterOnLastFrame walks pointers without the
 // lea padding
@@ -2338,7 +2341,6 @@ void CHud::DrawMissionTimers()
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // From the asm (PC only: Android draws its help text with a widget). The code is the original's but for register
