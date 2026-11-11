@@ -22,19 +22,19 @@ inline float GetVehicleBoundRadius(CVehicle *pVehicle)
     return CModelInfo::GetModelInfo(pVehicle->GetModelIndex())->GetColModel().GetBoundRadius();
 }
 
-#ifdef NONMATCHING
-// 8 bytes: the original adds the x components as position + offset and y and z as offset + position; cl gives
-// offset + position for all three, whichever order FromAdd's arguments, or a sum written per component, are in
-// (docs/symptoms/2026-11-07-1121-a-commutative-load-order-from-one-pointer-wont-move.md)
+// FAKEMATCH (#1790): seven dead, initialised locals. Without them the x components are added as offset + position, where
+// the original has position + offset (y and z are offset + position either way). It's the valued-locals count of
+// docs/symptoms/2026-11-09-1505-the-x-term-swap-follows-the-functions-locals.md: 7, 15 or 23 match, 1 to 6, 8, 9 and 11
+// don't, and no order of FromAdd's arguments, operator+, += or a reference for the position does
 void CEntitySeekPosCalculatorXYOffset::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
                                                             CVector &vSeekPos) const
 {
+    int32 nDead1 = 0, nDead2 = 0, nDead3 = 0, nDead4 = 0, nDead5 = 0, nDead6 = 0, nDead7 = 0;
     CVector vTarget;
     vTarget.FromAdd(entity.GetPosition(), m_vOffset);
 
     CPedGeometryAnalyser::ComputeClearTarget(ped, vTarget, vSeekPos);
 }
-#endif
 
 #ifdef NONMATCHING
 // 2 bytes: the original multiplies y as m_fRadius * cos, loading m_fRadius first; vDir *= m_fRadius, FromMultiply,
