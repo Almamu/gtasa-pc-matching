@@ -4633,10 +4633,6 @@ void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle *pVehicle)
         pVehicle->AutoPilot.InvertDirOldLink = 1;
 }
 
-// Two instructions scheduled differently, both in building a node's coordinates: a store of x and the load of y's
-// integer swap places (42bfac), and esp's adjustment after DistToLine comes before the second node's z (42c0b1).
-// The region clamps against 0 are MAX(0, x) (setl/dec/and), those against 7 ifs.
-// It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 void CCarCtrl::FindNodesThisCarIsNearestTo(CVehicle *pVeh, CNodeAddress &BestOldNode, CNodeAddress &BestNewNode)
 {
     float ClosestDist = 99999.9f;

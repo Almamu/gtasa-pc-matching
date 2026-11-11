@@ -1030,11 +1030,6 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
 }
 #endif
 
-#ifdef NONMATCHING
-// Differs only in when *pResult is written: the original works out all of x, y and z into a temporary and then copies
-// it, where ours copies x and y as soon as each is done (43 bytes). Going through a named Coors changed nothing. Tries
-// = 0 before FindRegionForCoors is the original's order: with the for loop's own initialiser the store comes after the
-// call.
 bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, CVector *pResult,
                                                   CNodeAddress *pFromNode, CNodeAddress *pToNode, float *pFraction)
 {
@@ -1101,13 +1096,7 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
     }
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// Differs only in scheduling (19 bytes): ours tests whether the link's region is loaded (`shr edx, 0Ah`, `cmp [ecx +
-// edx*4 + 804h], 0`) before the `fsubp` of the y difference, the original after it. The `if (pNode->NumberAdjNodes)`
-// before the link loop is the original's (its `test dl, 0Fh` / `je` ahead of the loop's own test). AdjacentLink
-// declared at the top changed nothing, and read before Length made it worse.
 float CPathFind::CalcRoadDensity(float TestX, float TestY)
 {
     float DensityCount = 0.0f;
@@ -1155,13 +1144,7 @@ float CPathFind::CalcRoadDensity(float TestX, float TestY)
 
     return DensityCount / 2500.0f;
 }
-#endif
 
-#ifdef NONMATCHING
-// Differs only in scheduling, in three places (14 bytes): the original loads pNodes[] of OtherNode's region before
-// OtherNode itself, stores Crs1.x after reading pNode's CoorsY, and pushes &Crs1 after the last `fmul`. MIN with the
-// distance in a local changed nothing, and no pOtherNode made it worse, as did Crs2 first, Crs1 before pOtherNode,
-// an `if` for the minimum and the two declared ahead of their assignments; pOtherNode by `&pNodes[..][..]` is the same.
 float CPathFind::CalcDistToAnyConnectingLinks(CPathNode *pNode, CVector SearchCoors)
 {
     float SmallestDist = 999999.9f;
@@ -1183,7 +1166,6 @@ float CPathFind::CalcDistToAnyConnectingLinks(CPathNode *pNode, CVector SearchCo
 
     return CMaths::Sqrt(SmallestDist);
 }
-#endif
 
 void CPathFind::FindNodeClosestInRegion(CNodeAddress *pNodeFound, UInt16 Region, CVector SearchCoors, UInt8 GraphType,
                                         float *pClosestDist, bool bIgnoreSwitchedOff, bool bIgnoreAlreadyFound,
