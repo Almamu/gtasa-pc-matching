@@ -397,8 +397,8 @@ void Fx_c::AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
     }
 }
 
-#ifdef NONMATCHING
-// Right but for one instruction: the original reads bInWater before its fld of ratio, and this after it.
+// The alpha is written as the size below it (0.2f + ratio * 0.2f): with (ratio + 1.0f) * 0.2f cl reads bInWater after the fld
+// of ratio, and Android's ternary and += give other code
 void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, bool8 bInWater, float lightMult)
 {
     CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
@@ -442,9 +442,9 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
             }
 
             if (bInWater)
-                fxMults.m_alpha = (ratio + 1.0f) * 0.2f;
+                fxMults.m_alpha = 0.2f + ratio * 0.2f;
             else
-                fxMults.m_alpha = (ratio + 1.0f) * 0.15f;
+                fxMults.m_alpha = 0.15f + ratio * 0.15f;
 
             fxMults.m_life = 0.08f;
             fxMults.m_size = 0.2f + ratio * 0.2f;
@@ -471,7 +471,6 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
         }
     }
 }
-#endif
 
 void Fx_c::AddWheelGrass(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {

@@ -23,7 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 49f670,src/Game/Effects/fx.cpp,?AddPunchImpact@Fx_c@@QAEXAAVCVector@@0H@Z,matching,224,90,,,,
 49f750,src/Game/Effects/fx.cpp,?AddDebris@Fx_c@@QAEXAAVCVector@@AAURwRGBA@@MH@Z,matching,544,90,,,,
 49f970,src/Game/Effects/fx.cpp,?AddGlass@Fx_c@@QAEXAAVCVector@@AAURwRGBA@@MH@Z,matching,448,90,,,,
-49fb30,src/Game/Effects/fx.cpp,?AddWheelSpray@Fx_c@@QAEXPAVCVehicle@@VCVector@@EEM@Z,nonmatching,1008,90,,,,
+49fb30,src/Game/Effects/fx.cpp,?AddWheelSpray@Fx_c@@QAEXPAVCVehicle@@VCVector@@EEM@Z,matching,1008,90,,,,
 49ff20,src/Game/Effects/fx.cpp,?AddWheelGrass@Fx_c@@QAEXPAVCVehicle@@VCVector@@EM@Z,matching,592,90,,,,
 4a0170,src/Game/Effects/fx.cpp,?AddWheelGravel@Fx_c@@QAEXPAVCVehicle@@VCVector@@EM@Z,matching,592,90,,,,
 4a03c0,src/Game/Effects/fx.cpp,?AddWheelMud@Fx_c@@QAEXPAVCVehicle@@VCVector@@EM@Z,matching,592,90,,,,
