@@ -787,10 +787,8 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
     return bCollided;
 }
 
-#ifdef NONMATCHING
-// The cases of the switch differ in scheduling only: the original copies fInterA and fInterB (integer moves)
-// between the second and third vertices' loads, where this does them after. The copies first, last or at any
-// other place in each case, the vertices' order, the declarations' order and dead locals didn't help
+// The parentheses round each vertex's quotient in the switch give the original's scheduling: without them cl copies
+// fInterA and fInterB after the third vertex's loads, where the original does it between the second and third
 bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *aVectors, const CColTriangle &triangle,
                                   const CColTrianglePlane &plane)
 {
@@ -818,62 +816,62 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
         switch (plane.m_nPrincipalAxis)
         {
         case PRINCIPAL_AXIS_POS_X:
-            fVertex1A = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].y / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].z / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].z / 128.0f);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case PRINCIPAL_AXIS_NEG_X:
-            fVertex1A = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].y / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].z / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].z / 128.0f);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case PRINCIPAL_AXIS_POS_Y:
-            fVertex1A = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].z / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].x / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].x / 128.0f);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case PRINCIPAL_AXIS_NEG_Y:
-            fVertex1A = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].z / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].x / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].x / 128.0f);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case PRINCIPAL_AXIS_POS_Z:
-            fVertex1A = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].x / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].y / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].y / 128.0f);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
         case PRINCIPAL_AXIS_NEG_Z:
-            fVertex1A = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].x / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].y / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].y / 128.0f);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
@@ -890,11 +888,9 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
     }
     return false;
 }
-#endif
 
-// A draft, left outside #ifdef NONMATCHING: ProcessLineOfSight and ProcessVerticalLine only match with its body
-// visible. As TestLineTriangle: everything outside the switch matches, and its cases differ in when the copies of
-// fInterA and fInterB are scheduled
+// ProcessLineOfSight and ProcessVerticalLine only match with its body visible. As in TestLineTriangle, the
+// parentheses round the vertices' quotients set the scheduling of the switch's cases
 bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector *aVectors,
                                      const CColTriangle &triangle, const CColTrianglePlane &plane, CColPoint &colPoint,
                                      float &fCollisionRatio, CStoredCollPoly *pStoredPoly)
@@ -923,62 +919,62 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
         switch (plane.m_nPrincipalAxis)
         {
         case PRINCIPAL_AXIS_POS_X:
-            fVertex1A = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].y / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].z / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].z / 128.0f);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case PRINCIPAL_AXIS_NEG_X:
-            fVertex1A = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].y / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].z / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].z / 128.0f);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case PRINCIPAL_AXIS_POS_Y:
-            fVertex1A = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].z / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].x / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].x / 128.0f);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case PRINCIPAL_AXIS_NEG_Y:
-            fVertex1A = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].z / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].x / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].x / 128.0f);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case PRINCIPAL_AXIS_POS_Z:
-            fVertex1A = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].x / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].y / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].y / 128.0f);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
         case PRINCIPAL_AXIS_NEG_Z:
-            fVertex1A = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].x / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].y / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].y / 128.0f);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
