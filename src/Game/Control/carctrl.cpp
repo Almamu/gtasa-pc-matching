@@ -2257,14 +2257,10 @@ void CCarCtrl::GetAIPlaneToDoDogFight(CAutomobile *pVeh)
     PossiblyFireHSMissile(pVeh, pTargetPhys);
 }
 
-#ifdef NONMATCHING
-// Register allocation around the heli's matrix: from the copy of its right vector to the first side test the original
-// keeps the matrix in eax and the position in ecx (ours the other way round, 2 bytes shorter), and in the cruise
-// speed's dot product it addresses the forward row from the matrix ([ecx + 0x18]...) where ours keeps a pointer to the
-// row.
 // Unlike Android's: the whole move speed's 2D magnitude, the scan length and the throttle added to in each arm, the
 // distances to the sides starting at 1000 with no final else, !(Dist2 < 0) (test ah, 5; jnp), and the speed cheat
-// multiplied by the time step before 0.001
+// multiplied by the time step before 0.001. The matrix is read through GetMatrix() as Android does everywhere but in
+// the heading's GetATanOfXY, which reads m_pMat as it is
 void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, float Distance, bool bSlowDownAtTarget)
 {
     bool bNewsHeliIsClose = false;
@@ -2323,7 +2319,7 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
         if (CWorld::ProcessLineOfSight(Pos, TargetPos, colPoint, pHitEntity, true, false, false, false, false, false,
                                        false, true))
         {
-            CVector HeliRight = pHeli->m_pMat->GetRight();
+            CVector HeliRight = pHeli->GetMatrix().GetRight();
             float RightDist, LeftDist;
             RightDist = LeftDist = 1000.0f;
             HeliRight.z = 0.0f;
@@ -2431,7 +2427,7 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
             AngleDiff -= TWOPI;
         AngleDiff = ABS(AngleDiff);
         pHeli->m_fPitchControl *= MAX(0.0f, 1.0f - AngleDiff / (PI * 0.15f));
-        if (AngleDiff > HALFPI && DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetForward()) > 0.0f)
+        if (AngleDiff > HALFPI && DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetForward()) > 0.0f)
         {
             pHeli->m_fPitchControl = 0.3f;
         }
@@ -2444,14 +2440,14 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 
     if (pHeli->m_fPitchControl < 0.0f)
     {
-        float OurCruiseSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetForward()) * 60.0f;
+        float OurCruiseSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetForward()) * 60.0f;
         float CruiseSpeedDiff = pHeli->AutoPilot.CruiseSpeed - OurCruiseSpeed;
         float MaxPitch = MAX(0.0f, MIN(1.0f, CruiseSpeedDiff / 10.0f));
         pHeli->m_fPitchControl = MAX(pHeli->m_fPitchControl, -MaxPitch);
 
         if (pHeli->AutoPilot.SpeedCheat && pHeli->m_fPitchControl < -0.2f && !pHeli->m_bStopFlyingForAWhile)
         {
-            CVector SpeedCheat = pHeli->m_pMat->GetForward();
+            CVector SpeedCheat = pHeli->GetMatrix().GetForward();
             SpeedCheat.z = 0.0f;
             SpeedCheat *= pHeli->AutoPilot.SpeedCheat * CTimer::GetTimeStep() * 0.001f;
             pHeli->SetMoveSpeed(pHeli->GetMoveSpeed() + SpeedCheat);
@@ -2460,7 +2456,7 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 
     if (pHeli->m_bStopFlyingForAWhile)
     {
-        CVector Forward = pHeli->m_pMat->GetForward();
+        CVector Forward = pHeli->GetMatrix().GetForward();
         Forward.z = 0.0f;
         Forward.Normalise();
         float Vel = DotProduct(Forward, pHeli->m_vecMoveSpeed);
@@ -2470,7 +2466,6 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 
     pHeli->m_fPitchControl = MAX(-1.0f, MIN(pHeli->m_fPitchControl, 1.0f));
 }
-#endif
 
 // PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
 void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
