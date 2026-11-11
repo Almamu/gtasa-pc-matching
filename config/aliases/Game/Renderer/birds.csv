@@ -43,9 +43,12 @@ __real@3b800000,unk_859aa0
 __real@3ca3d70a,unk_858b38
 __real@3cc8f5c3,unk_859c44
 __real@3d800000,unk_858620
+__real@3dcccccd,unk_858b1c
 __real@3dccccd0,unk_872824
+__real@3e99999a,unk_858c24
 __real@3eccccce,unk_872820
 __real@3f000000,unk_858b8c
+__real@3f333333,unk_858cb0
 __real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
 __real@40000000,unk_858ca0
@@ -56,3 +59,5 @@ __real@40a00000,unk_858c80
 __real@40c8f5c3,unk_872828
 __real@41000000,unk_859000
 __real@41f00000,unk_858ca4
+__real@437f0000,sniperZoomValue
+__real@4f800000,unk_858c54
