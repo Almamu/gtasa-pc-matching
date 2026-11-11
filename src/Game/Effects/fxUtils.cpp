@@ -1,5 +1,8 @@
 #include "fxUtils.h"
 #include "../Core/FileMgr.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84b730-84b7d0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 int32 OpenFile(const char *pFilename, const char *pReadString)
 {

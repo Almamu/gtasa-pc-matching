@@ -33,6 +33,9 @@
 #include "curves.h"
 #include "../Collision/Collision.h"
 #include "../Maths/Maths.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8499e0-849a80, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 void MakeUpperCase(char *pString);
 

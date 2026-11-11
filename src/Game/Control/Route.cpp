@@ -1,6 +1,9 @@
 #include "Route.h"
 #include "../Core/Pools.h"
 #include "autopilot.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (849620-8496c0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 #ifdef NONMATCHING
 // only the CAutoPilot::ModifySpeed draft needs these
 #include "curves.h"

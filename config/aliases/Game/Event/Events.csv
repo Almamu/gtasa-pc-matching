@@ -121,6 +121,7 @@ name,label
 ??_ECEventVehicleToSteal@@UAEPAXI@Z,_ZN20CEventVehicleToStealD0Ev
 ??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AccountForPedArmour@CPedDamageResponseCalculator@@AAEXPAVCPed@@AAVCPedDamageResponse@@@Z,sub_4ad550
 ?AccountForPedDamageStats@CPedDamageResponseCalculator@@AAEXPAVCPed@@AAVCPedDamageResponse@@@Z,sub_4ad430
 ?Add@CInformGroupEventQueue@@SA_NPAVCPed@@PAVCPedGroup@@PAVCEvent@@@Z,sub_4b7cd0
