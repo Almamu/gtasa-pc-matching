@@ -2487,7 +2487,8 @@ void CWorld::RemoveStaticObjects()
 // into one 12-byte slot) and, once per outer entity with a non-empty rest, its model index (zero-extended, into the dead
 // `list` argument slot), and never reads them: something that took their addresses was compiled out after the stores
 // were placed. Here every copy is dead and goes, leaving 0x2e bytes against 0x80. An empty comparison, a sprintf and
-// a squared distance didn't bring them back.
+// a squared distance didn't bring them back, nor did `__assume` of the comparison, an empty inline taking the positions
+// and model index by value, or `CVector posn; posn = ...;`.
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();
@@ -2955,7 +2956,9 @@ int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadiu
 #ifdef NONMATCHING
 // Two instructions apart, in building the node's position for Teleport: the original stores the copied x into the
 // argument after `fstp` of y to its temporary, this has it before. Tried: a CVector local for the node's coordinates,
-// a z += 2 on it, a CPathNode pointer local, and per-axis getters, which are all further off. RemoveFallenCars has the
+// a z += 2 on it, a CPathNode pointer local, and per-axis getters, which are all further off (as are `GetCoors() +
+// CVector(0, 0, 2)` and GetCoors(CVector &)); a named CVector built from the three reads and 1 to 7 valued dead locals
+// change nothing. RemoveFallenCars has the
 // same difference at the same place.
 void CWorld::RemoveFallenPeds()
 {
@@ -3132,7 +3135,8 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
 #ifdef NONMATCHING
 // Frame layout only: the original has OurColData at esp+0x64 and OurMat at 0x94, this has them the other way round, so
 // every reference to either is a disp32 where the original has a disp8 (or the reverse), 0x21 bytes in all. The code
-// is otherwise the same instruction for instruction. Changing the declaration order moves nothing.
+// is otherwise the same instruction for instruction. Changing the declaration order moves nothing (all 24 orders of
+// the four objects give the same frame), and nor do the locals' names.
 CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
                                              bool bCamIgnoreCertainObjects)
 {

@@ -743,7 +743,8 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
 
 #ifdef NONMATCHING
 // 4 bytes: the original sums DotProduct(vecDirection, vecColNormal) y, z, x, and ours z, y, x. Each of the twelve
-// orders written out, either operand first, a local or `0.0f <` gave the same code
+// orders written out, either operand first, a local or `0.0f <` gave the same code, and so did 1 to 8 valued dead
+// locals, Android's `if (fCompression > 0.0f) {...}` form and other forms of the negation
 bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                         float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
                                         float &fImpulseMagnitude)
@@ -2049,7 +2050,9 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
 // other car's normal is tested as `z * -1.0f < 0.7f`. Same size now. Left: the frame (MassMultB and the bools sit
 // 12 bytes higher in the original), the ped branches' dot products (the original loads the normal's x first, as in
 // ApplyCollision(CEntity *)), a negated vector scaled y, z, x (549961) where ours goes x, y, z, and one sum of
-// products in another order (549cb2). Dead locals at the top (1 to 7) moved none of it
+// products in another order (549cb2). Dead locals at the top (1 to 7) moved none of it. Ignoring stack offsets only
+// 24 instructions differ (two `int x = 0; x++;` at the top make it 18, which flips the x terms' tie as in #1153);
+// swapping any one DotProduct's operands, or a `CVector v; v = ...;` form for vecCOMa/vecCOMb, is further off
 bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                float &fImpulseMagnitudeB)
 {
@@ -2633,7 +2636,10 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 // ApplyCollision(CPhysical *)). Left: in the ped-ped branch the original multiplies m_vecMoveSpeed.x by the normal's x
 // where ours loads the normal first (as in ApplyCollision(CEntity *)), and the branch where only pPhysical is a ped
 // ends in a jump to the last branch's two ReportCollision calls and `return true`, where ours repeats them (0x62
-// bytes longer), with the frame's slots placed differently throughout
+// bytes longer), with the frame's slots placed differently throughout. The two copies of the tail are the same
+// instructions up to the epilogue (ours schedules `mov al, 1` before the pops in the copy, as for any non-final return).
+// Swapping the ped-ped Va's operands fixes its x term but flips y and z (the original has m_vecMoveSpeed first in all
+// three): it's the locals-count tie of #1153. Sharing one report tail for the last two branches is 0x59 bytes short
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {
