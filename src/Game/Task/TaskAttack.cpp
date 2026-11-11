@@ -1783,7 +1783,8 @@ bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
     return false;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CWeaponInfo::GetMoveSpeed's
+// out-of-line copy (61c140), which only it emits. Its own asm stays linked.
 // Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
 // of fMoveLength). The block layout matches; the original keeps fMoveLength on the FP stack from its sum to the
 // 1.0f / fMoveLength (fcom, no store), where cl spills it to [esp+20h] and reloads it, which shifts the rest.
@@ -1962,7 +1963,6 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         m_pAnim->SetBlendDelta(-4.0f);
     m_bMoveControl = false;
 }
-#endif
 
 void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
 {
@@ -5787,7 +5787,8 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
+// CTaskSimpleGunControl::IsLineOfSightBlocked's out-of-line copy (61c270), which only it emits. Its own asm stays linked.
 // 36 bytes short (0xb2c against 0xb50), the compare tree and cases otherwise in the original's order: the original
 // threads bNeedToMoveInCloser into each case, so every case that leaves it false ends with its own
 // `mov [esi + 58h], 0` and jumps to the shared return (and the seek-after-a-blocked-line case tests and sets the time
@@ -6042,7 +6043,6 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
         m_iNeedToMoveInCloserTime = 0;
     return p;
 }
-#endif
 
 CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
 {
@@ -6093,7 +6093,8 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CTaskSimpleDuck::PassiveControlDuck's
+// out-of-line copy (61c3c0), which only it emits. Its own asm stays linked.
 // Only register allocation and the frame differ: the original keeps a zero in ebx from the duck task's test on (cmp
 // eax, ebx / mov [eax + 34h], ebx) and pNewSubtask in memory at [esp + 10h] beside its copy in ebp, and its frame is
 // 4 bytes smaller (MoveDir shares pWeaponInfo's slot). Switching on m_pSubTask, one return at the end with the target
@@ -6238,7 +6239,6 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
     }
     return pNewSubtask;
 }
-#endif
 
 CTask *CTaskComplexKillPedOnFootArmed::CreateSubTask(int iSubTaskType, CPed *pPed)
 {

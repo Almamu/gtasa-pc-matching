@@ -4,3 +4,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 75e570,src/RenderWare/driver/d3d9/nodeD3D9WorldSectorAllInOne.c,_D3D9WorldSectorDefaultLightingCallback,nonmatching,112,90,,,,
 75e5e0,src/RenderWare/driver/d3d9/nodeD3D9WorldSectorAllInOne.c,_D3D9WorldSectorDefaultInstanceCallback,nonmatching,1040,90,,,,
 75e9f0,src/RenderWare/driver/d3d9/nodeD3D9WorldSectorAllInOne.c,_RxNodeDefinitionGetD3D9WorldSectorAllInOne,matching,16,90,,,,
+75ea00,src/RenderWare/driver/d3d9/nodeD3D9WorldSectorAllInOne.c,__rxD3D9VertexShaderWorldSectorAllInOneNode,nonmatching,976,90,,,,
