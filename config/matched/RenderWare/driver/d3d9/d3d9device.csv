@@ -21,7 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f8620,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9EngineSetMultiThreadSafe,matching,16,90,,,,
 7f8630,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9EngineSetSoftwareVertexProcessing,matching,16,90,,,,
 7f8640,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9ChangeVideoMode,nonmatching,1104,90,,,,
-7f8a90,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9ChangeMultiSamplingLevels,nonmatching,736,90,,,,
+7f8a90,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9ChangeMultiSamplingLevels,matching,736,90,,,,
 7f8d70,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9CameraAttachWindow,matching,432,90,,,,
 7f8f20,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9CameraBeginUpdate,nonmatching,2480,90,,,,
 7f98d0,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9CameraEndUpdate,matching,224,90,,,,
