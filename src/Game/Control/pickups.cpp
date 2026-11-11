@@ -733,18 +733,14 @@ bool CPickup::PickUpShouldBeInvisible()
     return false;
 }
 
-#ifdef NONMATCHING
-// 8 bytes: in Distance, the original keeps the camera's and the pickup's first positions at [esp + 0x14] and [esp + 0x18]
-// and the camera's second at [esp + 0x10], and multiplies the second x difference by the first; ours keeps them at
-// 0x10, 0x14 and 0x18 and multiplies the first by the second. Sqr, sqrtf and the y term first didn't help
+// Android's bDoLightEffect (unused) and bShine (set, never read) are left out: the asm never stores them, and with
+// them cl swaps the operands of Distance's x term.
 void CPickups::DoPickUpEffects(CEntity *pEntity)
 {
     CVector Coors;
     Int16 Index;  // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
-    bool bDoLightEffect = true;
-    bool bShine = false;
 
     CPickup *pPickUp = FindPickUpForThisObject((CObject *)pEntity);
 
@@ -753,7 +749,6 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
         {
             ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = false;
-            bShine = true;
         }
         else
         {
@@ -914,7 +909,6 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     pEntity->GetMatrix().GetUp().y = 0.0f;
     pEntity->GetMatrix().GetUp().z = Scale;
 }
-#endif
 
 void CPickups::DoCollectableEffects(CEntity *pEntity)
 {

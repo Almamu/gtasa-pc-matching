@@ -34,7 +34,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4555a0,src/Game/Control/pickups.cpp,?TryToMerge_WeaponType@CPickups@@SA_NVCVector@@W4eWeaponType@@EI_N@Z,matching,224,90,,,,
 455680,src/Game/Control/pickups.cpp,?UpdateMoneyPerDay@CPickups@@SAXHG@Z,matching,64,90,,,,
 4556c0,src/Game/Control/pickups.cpp,?Remove@CPickup@@QAEXXZ,matching,96,90,,,,
-455720,src/Game/Control/pickups.cpp,?DoPickUpEffects@CPickups@@SAXPAVCEntity@@@Z,nonmatching,1792,90,,,,
+455720,src/Game/Control/pickups.cpp,?DoPickUpEffects@CPickups@@SAXPAVCEntity@@@Z,matching,1792,90,,,,
 455e20,src/Game/Control/pickups.cpp,?DoCollectableEffects@CPickups@@SAXPAVCEntity@@@Z,matching,704,90,,,,
 4560e0,src/Game/Control/pickups.cpp,?DoMineEffects@CPickups@@SAXPAVCEntity@@@Z,matching,704,90,,,,
 4563a0,src/Game/Control/pickups.cpp,?RemoveUnnecessaryPickups@CPickups@@SAXABVCVector@@M@Z,matching,176,90,,,,
