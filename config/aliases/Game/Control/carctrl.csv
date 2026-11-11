@@ -118,6 +118,7 @@ name,label
 ?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21PossiblyRemoveVehicleEP8CVehicle
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RemoveBadStartNode@CPathFind@@QAEXVCVector@@PAVCNodeAddress@@PAF@Z,_ZN9CPathFind18RemoveBadStartNodeE7CVectorP12CNodeAddressPs
 ?RemoveOnePathNode@CAutoPilot@@QAEXXZ,sub_41b950
@@ -136,6 +137,7 @@ name,label
 ?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,_ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent
 ?TellOccupantsToLeaveCar@CCarAI@@SAXPAVCVehicle@@@Z,sub_41c760
 ?Test2DLineAgainst2DLine@CCollision@@SA_NMMMMMMMM@Z,_ZN10CCollision23Test2DLineAgainst2DLineEffffffff
+?TestCollisionBetween2MovingRects@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,sub_425b30
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?TimeNextMadDriverChaseCreated@CCarCtrl@@2MA,_ZN8CCarCtrl29TimeNextMadDriverChaseCreatedE

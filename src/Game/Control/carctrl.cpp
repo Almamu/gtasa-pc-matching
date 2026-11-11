@@ -3613,11 +3613,11 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
-#ifdef NONMATCHING
 // One tail merge differs: the "outside and moving away" arm of the sideways test (MinVal1 = MaxVal1 = 1) keeps its
 // own copy in the original, laid out after the first arm, and the second arm's copy jumps back to it; here the second
 // arm keeps it and the first jumps forward. ReturnVal's 1.0f has to be set after OurBBHalfLengthNeg for the prologue to
 // match, and MinValN = MaxValN = 1.0f fixed the stores in the other arms.
+// It stays outside NONMATCHING: SlowCarDownForOtherCar, which calls it, only matches with it compiled.
 float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX, float HisSpeedY,
                                                  CVector *pOurFront, CVector *pHisFront)
 {
@@ -3793,7 +3793,6 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
 
     return ReturnVal;
 }
-#endif
 
 
 // The fraction of the next step at which one of his four corners first crosses our front bumper, 1 when none does
@@ -4917,10 +4916,6 @@ void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
-// Only the first lines differ: the original loads the matrix's xy onto the x87 stack before copying yy into OurFront.y
-// and squares y before x; here x is loaded after the copy and squared first. Assigning y first and the sqrt's terms
-// in Android's order is the nearest found (Magnitude2D or the terms the other way round give the same).
-// It stays outside NONMATCHING: without it FindMaximumSpeedForThisCarInTraffic's frame changes in the matching build.
 void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pMaxSpeed, float OriginalMaxSpeed)
 {
     float Length, DotPr;
@@ -4928,8 +4923,8 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, floa
     float CollisionT, CollisionT2;
     CVector OurFront, HisFront;
 
-    OurFront.y = pVehicle->GetMatrix().yy;
     OurFront.x = pVehicle->GetMatrix().xy;
+    OurFront.y = pVehicle->GetMatrix().yy;
     Length = CMaths::Sqrt(OurFront.x * OurFront.x + OurFront.y * OurFront.y);
 
     if (Length != 0.0f)
