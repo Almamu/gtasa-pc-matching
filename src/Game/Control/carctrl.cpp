@@ -5244,7 +5244,8 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle,
 // One byte differs: the closest node FindNodeClosestToCoorsFavourDirection returns is also stored, never to be read, in
 // the stack slot ClosestDistance uses later ([esp + 0x68], pVehicle's own slot) where this puts it in CandidateNode's
 // ([esp + 0x14]). The swap and the lanes are written as the original stores them. Tried: other declaration orders and
-// scopes, and setting SecondClosestNode before ClosestDistance.
+// scopes (Buffer, CandidateNode and Distance in their blocks, ClosestNode declared at its call), extra locals, Android's
+// swap, separate empty/loaded tests, and setting SecondClosestNode before ClosestDistance.
 void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
 {
     CNodeAddress ClosestNode, SecondClosestNode, CandidateNode, Buffer;
