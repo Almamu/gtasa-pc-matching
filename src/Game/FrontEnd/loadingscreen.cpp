@@ -181,6 +181,7 @@ void CLoadingScreen::SetLoadingBarMsg(const char *pMsg, const char *pMsg2)
 float CLoadingScreen::GetClockTime(bool bRealTime)
 {
     // the parentheses load bRealTime after the fmul, as the original does
+    // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
     float time = (RsTimer() / 1000.0f);
 
     if (!bRealTime)

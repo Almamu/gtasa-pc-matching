@@ -101,7 +101,8 @@ python3 tools/try-func.py src/<unit> <address> --symbol '<decorated>' --equivale
 ```
 
 It's compared instruction by instruction. Where the crack rewrote the bytes, an instruction has to do what cl's does, with
-the same registers, values and references, and a branch has to go to the same instruction; padding doesn't count. Everything
+the same registers, values and references, and a branch has to go to the same instruction; padding doesn't count, and
+the two registers of a `test` can be either way round ([below](#where-the-rewritten-forms-come-from)). Everything
 else has to be cl's byte for byte, and references are followed as `--accept` follows them. It refuses a function the crack
 didn't touch, and one that matches (`--accept` that). The asm stays what's linked, so the game is still the same bytes,
 and `try-func.py --all` compares the function again each time. `report.py` counts it as matched but not complete.
@@ -114,7 +115,7 @@ identical and its `.rdata` differs only in the import table.
 
 | Who | What they did |
 |---|---|
-| SecuROM, when the game was protected | Moved 500 functions into its `.securom` section and re-encoded them there: base and index turned round, 2- and 3-byte `lea` padding and three nops, `66 83 F8` for `cmp ax, imm`, reversed `reg, reg` encodings (`38 DA` for `3A D3`), and an instruction shortened by a byte with a nop after it. It turned some instructions into obfuscated sequences whose values are computed from bytes of the game's own code, split some functions into pieces joined by jumps, encrypted 21 of them in place, and replaced 707 single instructions in `.text` with jumps to stubs of its own. |
+| SecuROM, when the game was protected | Moved 500 functions into its `.securom` section and re-encoded them there: base and index turned round, 2- and 3-byte `lea` padding and three nops, `66 83 F8` for `cmp ax, imm`, reversed `reg, reg` encodings (`38 DA` for `3A D3`), a `test` of two registers with them the other way round (`85 F8`, `test eax, edi`, for cl's `85 C7`, `test edi, eax`, in `CGangWars::TellGangMembersTo` at 444530), and an instruction shortened by a byte with a nop after it. It turned some instructions into obfuscated sequences whose values are computed from bytes of the game's own code, split some functions into pieces joined by jumps, encrypted 21 of them in place, and replaced 707 single instructions in `.text` with jumps to stubs of its own. |
 | HOODLUM, the crack | Decrypted, filled in the imports, nopped one SecuROM check (in `CPlayerPedData::operator=`) and added the `jmp`s into the section, which it renamed `.HOODLUM`. It changed no code: apart from those, `.HOODLUM` is the retail `.securom` byte for byte. |
 | Whoever made our base | Copied the moved code back into place and turned SecuROM's sequences back into single instructions. That's where the long `push` of a small value, the restored import calls and immediates and one `31 C0` (4064d1, where retail has `33 C0`) come from. SecuROM's junk was left in: `shr ebp, 0` is the first instruction of one of its sequences, and the bytes after a `ret` are what the cracked exe has at that address. |
 
@@ -128,6 +129,16 @@ object at 0x401000 lines up with 1.0 address for address. That object does show 
 `8A 14 28` and a nop). So equivalent is the right status for these functions, and compiling our source with cl is the
 only way to their original form. What the Steam release does have is VC10's code for the same source, untouched by
 SecuROM, which is a second check of that source: [dual matches](#dual-matches).
+
+The turned-round `test` (2026-11-11) is SecuROM's too. `test` has one opcode for two registers (`85 /r`), so swapping
+the two fields of the ModRM byte, as `38 DA` for `3A D3` does, turns its operands round instead of keeping them. In the
+asm, a `mov reg, imm` followed by a `test` of that register and another has the constant's register first in all 31 such
+pairs outside moved functions (27 in functions SecuROM didn't touch, 4 in functions it patched), and second only in
+`TellGangMembersTo`, which SecuROM moved and where it also turned a base and index round. The source that gives cl's
+order compiles with VC10 to the Steam exe's bytes for it (a `certain` pair), and `dual.py` says it's
+[dual](#dual-matches). `--equivalent` takes either order for a `test` of two registers only, and only in rewritten
+bytes; of the 97 drafts in rewritten functions, compared as equivalent with and without that, it changed only this one's
+result.
 
 ### Dual matches
 

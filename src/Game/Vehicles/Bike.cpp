@@ -3591,7 +3591,7 @@ void CBike::FixHandsToBars(CPed *pPed)
 
         m_nFixLeftHand = 0;
         m_nFixRightHand = 0;
-        // FAKEMATCH (cleanup issue not opened yet): without this return, the two paths share one copy of the matrices'
+        // FAKEMATCH (#1114): without this return, the two paths share one copy of the matrices'
         // destructors, where the original keeps one for each (the NULL frame's at the very end); Android's early
         // return after the test puts that copy right after the test instead
         return;

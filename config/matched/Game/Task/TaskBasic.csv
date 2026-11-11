@@ -87,7 +87,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6300c0,src/Game/Task/TaskBasic.cpp,??1CTaskComplexDie@@UAE@XZ,matching,16,90,,,,
 6300d0,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskComplexDie@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,48,90,,,,
 630100,src/Game/Task/TaskBasic.cpp,?SayDeathSample@CTaskComplexDie@@QBEXPAVCPed@@@Z,matching,224,90,,,,
-6301e0,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexDie@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,240,00,8403f0,32,cc,8403f0
+6301e0,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexDie@@UAEPAVCTask@@PAVCPed@@@Z,matching,240,90,8403f0,32,cc,8403f0
 6302d0,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexDie@@UAEPAVCTask@@PAVCPed@@@Z,matching,688,90,840410,80,cc,840410
 630580,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexDie@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 630590,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleDead@@QAE@H_N@Z,matching,64,90,,,,
@@ -197,7 +197,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 632900,src/Game/Task/TaskBasic.cpp,??0CTaskComplexWaitForBus@@QAE@XZ,matching,32,90,,,,
 632920,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskComplexWaitForBus@@UBEHXZ,matching,16,90,,,,
 632930,src/Game/Task/TaskBasic.cpp,??1CTaskComplexWaitForBus@@UAE@XZ,matching,16,90,,,,
-632940,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexWaitForBus@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,256,90,8406d0,32,cc,8406d0
+632940,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexWaitForBus@@UAEPAVCTask@@PAVCPed@@@Z,matching,256,90,8406d0,32,cc,8406d0
 632a40,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexWaitForBus@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 632a50,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleWaitForBus@@QAE@XZ,matching,32,90,,,,
 632a70,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleWaitForBus@@UBEHXZ,matching,16,90,,,,
@@ -341,7 +341,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6355c0,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleWaitUntilAreaCodesMatch@@UBEHXZ,matching,16,90,,,,
 6355d0,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskSimpleWaitUntilAreaCodesMatch@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 6355e0,src/Game/Task/TaskBasic.cpp,??1CTaskSimpleWaitUntilAreaCodesMatch@@UAE@XZ,matching,96,90,8409f0,32,cc,8409f0
-635640,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleWaitUntilAreaCodesMatch@@UAE_NPAVCPed@@@Z,nonmatching,96,90,,,,
+635640,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleWaitUntilAreaCodesMatch@@UAE_NPAVCPed@@@Z,matching,96,90,,,,
 6356a0,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
 6356c0,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE_NPAVCPed@@@Z,matching,96,90,,,,
 635720,src/Game/Task/TaskBasic.cpp,?SetTask@CScriptedBrainTaskStore@@SAPAVCTask@@PAVCPed@@PAV2@@Z,matching,160,90,,,,
@@ -484,7 +484,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 638ac0,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUsePairedAttractor@@UAEPAXI@Z,matching,32,90,,,,
 638ae0,src/Game/Task/TaskBasic.cpp,?SeekPartnership@CTaskComplexUsePairedAttractor@@QAEXPAVCPed@@@Z,matching,240,90,,,,
 638bd0,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexUsePairedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
-638d30,src/Game/Task/TaskBasic.cpp,?CreateSubTask@CTaskComplexUsePairedAttractor@@QAEPAVCTask@@HPAVCPed@@@Z,nonmatching,464,90,8411f0,80,cc,8411f0
+638d30,src/Game/Task/TaskBasic.cpp,?CreateSubTask@CTaskComplexUsePairedAttractor@@QAEPAVCTask@@HPAVCPed@@@Z,matching,464,90,8411f0,80,cc,8411f0
 638f00,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexAttractorPartnerWait@@UAEPAXI@Z,matching,32,90,,,,
 638f20,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexAttractorPartnerWait@@UAEPAVCTask@@PAVCPed@@@Z,matching,176,90,841240,32,cc,841240
 638fd0,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseAttractorPartner@@UAEPAXI@Z,matching,32,90,,,,

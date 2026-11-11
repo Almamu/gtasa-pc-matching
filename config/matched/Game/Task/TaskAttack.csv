@@ -273,7 +273,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62a380,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,nonmatching,3024,90,840090,32,cc,840090
 62af50,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,matching,512,90,,,,
 62b150,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,832,90,,,,
-62b490,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,768,90,,,,
+62b490,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,matching,768,90,,,,
 62b790,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,128,90,,,,
 62b810,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,48,90,,,,
 62b840,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,976,90,8400b0,80,cc,8400b0

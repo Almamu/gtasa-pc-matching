@@ -7,6 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 761000,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultEndCallBack,matching,16,90,,,,
 761010,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultGetMaterialShaderCallBack,matching,32,90,,,,
 761030,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultMeshRenderCallBack,matching,320,90,,,,
+761170,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultLightingCallBack,nonmatching,1456,90,,,,
 761720,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rpD3D9VertexShaderUpdateLightsColors,matching,256,90,,,,
 761820,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rpD3D9VertexShaderUpdateMaterialColor,matching,144,90,,,,
 7618b0,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rpD3D9VertexShaderUpdateFogData,matching,160,90,,,,
