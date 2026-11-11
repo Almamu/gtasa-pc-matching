@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+65da70,src/Game/Vehicles/Vehicle.cpp,?ApplyTurnForce@CPhysical@@QAEXMMMMMM@Z,matching,112,90,,,,
 6d0b10,src/Game/Vehicles/Vehicle.cpp,??0CRideAnimData@@QAE@XZ,matching,32,90,,,,
 6d0b30,src/Game/Vehicles/Vehicle.cpp,??1CRideAnimData@@QAE@XZ,matching,16,90,,,,
 6d0b40,src/Game/Vehicles/Vehicle.cpp,?Shutdown@CVehicle@@SAXXZ,matching,48,90,,,,

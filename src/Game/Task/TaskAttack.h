@@ -350,9 +350,17 @@ public:
         return m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].fGroupRange;
     }
     int8 GetCurrentMove() const { return m_nCurrentMove; }
-    // Events.cpp's out-of-line copies (4abda0, 4abdc0, 4abdf0), which ComputeDamageAnim calls
-    AssocGroupId GetAnimGroup();
-    bool GetHitFallFlagSet();
+    // Android's inlines; Events.cpp has their out-of-line copies (4abda0, 4abdc0, 4abdf0), which ComputeDamageAnim calls.
+    // GetNoHitFallFlagSet stays declared only: as an inline, ComputeDamageAnim's draft inlines it, where the original calls it
+    AssocGroupId GetAnimGroup()
+    {
+        return m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup;
+    }
+    bool GetHitFallFlagSet()
+    {
+        return (m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].nFlags &
+                (MCOMBO_FLAG_HIT_FALL << m_nCurrentMove)) ? true : false;
+    }
     bool GetNoHitFallFlagSet();
     int8 GetCurrentCommand() const { return m_nLastCommand; }
     float GetStrikeDamage(CPed *pPed);

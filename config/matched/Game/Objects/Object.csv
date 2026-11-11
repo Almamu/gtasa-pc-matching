@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 538ad0,src/Game/Objects/Object.cpp,?Ceil@CMaths@@SAMM@Z,matching,32,90,,,,
+59f0c0,src/Game/Objects/Object.cpp,?CalculateLighting@CColTriangle@@SAMEM@Z,matching,80,90,,,,
 59f110,src/Game/Objects/Object.cpp,?CreateRwObject@CObject@@UAEXXZ,matching,16,90,,,,
 59f120,src/Game/Objects/Object.cpp,?CanBeDeleted@CObject@@QAEEXZ,matching,64,90,,,,
 59f160,src/Game/Objects/Object.cpp,?SetRelatedDummy@CObject@@QAEXPAVCDummyObject@@@Z,matching,32,90,,,,

@@ -24,6 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b88d0,src/Game/EventHandler/EventHandler.cpp,?GetTaskType@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UBEHXZ,matching,16,90,,,,
 4b88e0,src/Game/EventHandler/EventHandler.cpp,??_GCTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z,matching,32,90,,,,
 4b8900,src/Game/EventHandler/EventHandler.cpp,??1CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAE@XZ,matching,16,90,,,,
+4b8b90,src/Game/EventHandler/EventHandler.cpp,?IsRespondingToEvent@CEventHandlerHistory@@QBE_NH@Z,matching,96,90,,,,
 4b8bf0,src/Game/EventHandler/EventHandler.cpp,?StoreActiveEvent@CEventHandlerHistory@@AAEXXZ,matching,48,90,,,,
 4b8ca0,src/Game/EventHandler/EventHandler.cpp,?GetCurrentEvent@CEventHandlerHistory@@QBEPAVCEvent@@XZ,matching,16,90,,,,
 4b8cc0,src/Game/EventHandler/EventHandler.cpp,?GetCurrentEventType@CEventHandler@@QBEHXZ,matching,32,90,,,,

@@ -291,6 +291,7 @@ name,label
 ?TakesPriorityOver@CEventScriptCommand@@UBE_NABVCEvent@@@Z,_ZNK19CEventScriptCommand17TakesPriorityOverERK6CEvent
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,_ZN16CTaskSimpleFight12m_aComboDataE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
 ?ms_fGunShotSenseRangeForRiot2@CEventGunShot@@2MA,_ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E

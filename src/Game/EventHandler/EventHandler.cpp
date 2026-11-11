@@ -70,13 +70,14 @@ void CEventHandlerHistory::Flush()
 
 bool CEventHandlerHistory::IsRespondingToEvent(const int iEventType) const
 {
-    bool b = false;
+    bool b;
     if (iEventType == -1)
     {
         b = (m_pCurrentEventActive || m_pStoredEventActive);
     }
     else
     {
+        b = false;
         if (m_pCurrentEventActive && m_pCurrentEventActive->GetEventType() == iEventType)
         {
             b = true;
