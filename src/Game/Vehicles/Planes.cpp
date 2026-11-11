@@ -902,6 +902,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 // `+=`, the DotProduct's arguments both ways. The suspension heights' sum is h3 + h1 + h2 + h0 only with every step in
 // parentheses (cl reorders a flat sum whatever its order, as the product in 2026-11-11-1503). The propeller loop is
 // written with the break the original tests (`cmp edi, 0Ch`): Android's while loop gives a pointer walk.
+// (nvh2) The angles written as DEGTORAD(PLANE_..._ANGLE) change nothing (51 instructions).
 void CPlane::PreRender()
 {
     int32 alpha = 255;

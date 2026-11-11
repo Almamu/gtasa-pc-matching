@@ -121,6 +121,8 @@ CHeli::CHeli(int MI, UInt8 CreatedBy)
 // the original's zero stays in ebp only down to the choice of target, and the same register then holds the target: every
 // later test against NULL is `test r, r`, where here the zero stays in edi for the whole function, moving much of the rest.
 // Declaring the target with NULL at the top didn't help. The original's case 0 to 2 and no default are from its jump table.
+// (nvh2) Also unchanged: the water test's chained `= false` split either way, the target declared NULL, the pad picked
+// with an if/else, the dust stores swapped; a parentheses search found nothing (69 instructions).
 void CHeli::ProcessControl()
 {
     CAutomobile::ProcessControl();

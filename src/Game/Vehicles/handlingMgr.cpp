@@ -12,6 +12,8 @@ static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 // Android's code (the two last tests the other way round) is 0x15 bytes longer, as it keeps bFound in a stack slot. A
 // do-while returning from the loop, for (;;), a local copy of szArray, ++nCount in the test, size_t for nLength and 0 to 7
 // dead locals all came out the same or further off
+// (nvh2) Also unchanged: the else arm adding nWidth, a for/break or do-while form, `== 0`, int/BOOL bFound, a separate
+// nLength declaration and strlen in place of nLength.
 int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount)
 {
     char Temp[20];

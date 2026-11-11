@@ -4279,6 +4279,7 @@ static const float HEADLIGHT_ZR350_RATE = 0.01f;
 // - scheduling in the inlined DoHeadLightEffect: the original works out the corona's id at the call.
 // PC differs from Android in: the light status is compared as lightsShouldBeOn != bLightsOn; the alarm's on arm only sets
 // bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if.
+// (nvh2) A parentheses search and HEADLIGHT_ZR350_ANGLE as DEGTORAD(40.0f) changed nothing (185 instructions).
 void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 {
     if (ms_forceVehicleLightsOff)
@@ -5854,6 +5855,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
 #ifdef NONMATCHING
 // Right up to the five vertices: the original interleaves verts[4]'s sum, the index list and the vertex stores of the
 // unrolled loop in another order (same instructions, scheduled differently)
+// (nvh2) A parentheses search found nothing (132 instructions, stack offsets aside).
 void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight)
 {
     CVector lightPosLcl = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))
