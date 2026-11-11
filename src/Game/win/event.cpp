@@ -652,6 +652,7 @@ static RsEventStatus HandlePadButtonDown(RwInt32 *pPadID)
 
 // Android's HandlePadUp, with PC's tests as in HandlePadButtonDown, and none of it during a fixed or fly-by camera.
 // Draft, kept out of NONMATCHING for the same reason, and off only in where the `else` goes, as HandlePadButtonDown is.
+// Android's text has no else at all (PadID stays *pPadID): PC's `xor edi, edi` says PadID = 0 is there, out of line.
 static RsEventStatus HandlePadButtonUp(RwInt32 *pPadID)
 {
     bool UsingDebugPad = false;

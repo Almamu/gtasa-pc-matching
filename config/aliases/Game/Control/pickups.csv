@@ -28,6 +28,7 @@ name,label
 ?FrenzyOnGoing@CDarkel@@SA_NXZ,_ZN7CDarkel13FrenzyOnGoingEv
 ?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
 ?GetHeading@CPlaceable@@QBEMXZ,_ZNK10CPlaceable10GetHeadingEv
+?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetWantedLevel@CPlayerPed@@QAEHXZ,CPed__GetWantedLevel
 ?GrantAmmo@CPed@@QAEXW4eWeaponType@@I@Z,_ZN4CPed9GrantAmmoE11eWeaponTypej
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf

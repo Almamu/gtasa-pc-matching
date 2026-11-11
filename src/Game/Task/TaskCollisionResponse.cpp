@@ -1259,8 +1259,7 @@ void CTaskComplexWalkRoundBuildingAttempt::AddNormalToMoveDir(CVector &vMoveDir)
     vMoveDir += 0.35f * m_vNormal;
 }
 
-#ifdef NONMATCHING
-// not worked through: the frame differs from the start.
+// The step to the next side as an if/else (the original's `sub 2`/`sub 3`), and no `== true` on the clear test.
 void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
 {
     const CVector vHeightOffset(0.0f, 0.0f, 0.5f);
@@ -1289,7 +1288,10 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
             vMoveDirNormalised.Normalise();
             vMoveDirNormalised *= 0.7f;
 
-            i = i - 3 + m_bIsHeadOnCollision;
+            if (m_bIsHeadOnCollision)
+                i -= 2;
+            else
+                i -= 3;
 
             v1.FromAdd(vMoveDir, m_vPos);
             v1.z -= vHeightOffset.z;
@@ -1298,8 +1300,7 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
             if (CWorld::GetIsLineOfSightClear(ped.GetPosition() - vHeightOffset, v1, true, false, false, false, false,
                                               false, false))
             {
-                if (CWorld::GetIsLineOfSightClear(v1, m_vTarget, true, false, false, false, false, false, false) ==
-                    true)
+                if (CWorld::GetIsLineOfSightClear(v1, m_vTarget, true, false, false, false, false, false, false))
                 {
                     m_pRoute->Add(v1);
                     m_bRouteComplete = true;
@@ -1347,7 +1348,6 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
         m_bRouteComplete = true;
     }
 }
-#endif
 
 void CTaskComplexWalkRoundBuildingAttempt::ComputeCrapRoute(const CPed &ped)
 {
@@ -1522,8 +1522,8 @@ CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject()
         delete m_pPointRoute;
 }
 
-#ifdef NONMATCHING
-// ebx and ebp are swapped for pPed and the hit side, otherwise the same.
+// The case for TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL first and CreateSubTask's inlined copies (one per call, with
+// their `new`s) give the original's EH states; each hit side in a local of its own gives its registers.
 CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -1531,20 +1531,25 @@ CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
         return NULL;
     switch (m_pSubTask->GetTaskType())
     {
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
+        break;
+
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
         if (m_pPointRoute->GetSize())
-            pSubTask = CreateRouteTask(pPed);
+            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
         else
         {
             CVector vClosestPoint;
             CPedGeometryAnalyser::ComputeClosestSurfacePoint(*pPed, *m_pObject, vClosestPoint);
-            if (CPedGeometryAnalyser::ComputeEntityHitSide(vClosestPoint, *m_pObject) ==
-                CPedGeometryAnalyser::ComputeEntityHitSide(m_vTargetPos, *m_pObject))
+            const int iPointSide = CPedGeometryAnalyser::ComputeEntityHitSide(vClosestPoint, *m_pObject);
+            const int iTargetSide = CPedGeometryAnalyser::ComputeEntityHitSide(m_vTargetPos, *m_pObject);
+            if (iPointSide == iTargetSide)
             {
                 m_pPointRoute->Add(vClosestPoint);
                 CPedGeometryAnalyser::ComputeClosestSurfacePoint(m_vTargetPos, *m_pObject, vClosestPoint);
                 m_pPointRoute->Add(vClosestPoint);
-                pSubTask = CreateRouteTask(pPed);
+                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
             }
             else
                 pSubTask = new CTaskComplexGoToPointAndStandStill(
@@ -1553,52 +1558,56 @@ CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
         }
         break;
 
-    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-        pSubTask = CreateRouteTask(pPed);
-        break;
-
     case CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE:
+        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pSubTask = NULL;
+        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     }
     return pSubTask;
 }
-#endif
 
-#ifdef NONMATCHING
-// ebx and ebp are swapped as in CreateNextSubTask, and the original is 5 bytes shorter.
+// Android's, with the running time as the default the walking one overrides, the minimum distance as an if/else-if
+// chain, CreateSubTask for the route, the second vector by FromSubtract and the heading limited in its own statement.
+// The dot product's minimum is a static of its own in .rdata (86f420), not the shared zero.
 CTask *CTaskComplexWalkRoundObject::CreateFirstSubTask(CPed *pPed)
 {
     if (!m_pObject)
         return NULL;
     m_pPointRoute->Clear();
-    float fDist = ComputeRoute(pPed);
+    float distToClosestSide = ComputeRoute(pPed);
     if (!m_pPointRoute->GetSize())
         return NULL;
 
-    m_timer.Set(CTimer::GetTimeInMilliseconds(),
-                m_iMoveState == PEDMOVE_WALK ? ms_iWalkRoundTimeWalking : ms_iWalkRoundTimeRunning);
+    int iDuration = ms_iWalkRoundTimeRunning;
+    if (m_iMoveState == PEDMOVE_WALK)
+        iDuration = ms_iWalkRoundTimeWalking;
+    m_timer.Set(CTimer::GetTimeInMilliseconds(), iDuration);
     m_ObjectPos = m_pObject->GetPosition();
     m_ObjectForwardsVec = m_pObject->GetMatrix().GetForward();
     m_ObjectRightVec = m_pObject->GetMatrix().GetRight();
 
-    CVector vDir = m_pPointRoute->Get(0) - pPed->GetPosition();
-    float fDistToFirst = vDir.NormaliseAndMag();
-    float fMinDist = 6.0f;
-    if (m_iMoveState == PEDMOVE_RUN)
-        fMinDist = 4.0f;
+    CVector vecToFirst = m_pPointRoute->Get(0) - pPed->GetPosition();
+    float l = vecToFirst.NormaliseAndMag();
+    float dot = DotProduct(vecToFirst, pPed->GetMatrix().GetForward());
+    static const float min_dot = 0.0f;
+    float mindist;
     if (m_iMoveState == PEDMOVE_WALK)
-        fMinDist = 2.0f;
-    if (fDistToFirst > fMinDist && fDist > fMinDist && DotProduct(vDir, pPed->m_pMat->GetForward()) > 0.0f)
-        return CreateRouteTask(pPed);
+        mindist = 2.0f;
+    else if (m_iMoveState == PEDMOVE_RUN)
+        mindist = 4.0f;
+    else
+        mindist = 6.0f;
+    if (l > mindist && distToClosestSide > mindist && dot > min_dot)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
 
-    CVector vToFirst = m_pPointRoute->Get(0) - pPed->GetPosition();
-    float fHeading =
-        CGeneral::LimitRadianAngle(CGeneral::GetRadianAngleBetweenPoints(vToFirst.x, vToFirst.y, 0.0f, 0.0f));
+    CVector vToFirst;
+    vToFirst.FromSubtract(m_pPointRoute->Get(0), pPed->GetPosition());
+    float fHeading = CGeneral::GetRadianAngleBetweenPoints(vToFirst.x, vToFirst.y, 0.0f, 0.0f);
+    fHeading = CGeneral::LimitRadianAngle(fHeading);
     return new CTaskSimpleAchieveHeading(fHeading, 1.0f, 0.2f);
 }
-#endif
 
 CTask *CTaskComplexWalkRoundObject::CreateRouteTask(const CPed *pPed) const
 {

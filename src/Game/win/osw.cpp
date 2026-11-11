@@ -2718,7 +2718,12 @@ extern RwBool dontCreateVideoPlayer;
 extern RwBool unk_c9246c;
 
 // Not in NONMATCHING as InitApplication and WinMain, and through them the register arguments of the static functions,
-// need it. Registers differ in WM_SIZING and WM_MOUSEMOVE, and WM_DEVICECHANGE's returns are laid out differently
+// need it. Registers differ in WM_SIZING and WM_MOUSEMOVE, and WM_DEVICECHANGE's returns are laid out differently.
+// The drive letter is unsigned (the original's `jb`). The DVD-inserted path's DefWindowProcA is the function's last one
+// in the original: here cl passes the known message and wParam as constants, so the two calls don't merge; a goto to
+// the last return makes them share it (300 -> 150 bytes) but isn't kept. WM_TIMER's `return 0` is the WM_CLOSE one in
+// the original, whatever case order or fallthrough is written here. The width/height locals, the call written inline,
+// and the unit mask test either way round don't change WM_SIZING or the shl/test order.
 LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -2955,7 +2960,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         if (wParam == 0x8004 && ((DWORD *)lParam)[1] == 2 && AEAudioHardware.m_bInitialised &&
             AEAudioHardware.IsStreamingFromDVD() && (*(BYTE *)((char *)lParam + 0x10) & 1))
         {
-            char letter = AEAudioHardware.GetDVDDriveLetter();
+            uint8 letter = AEAudioHardware.GetDVDDriveLetter();
 
             if (letter >= 'A' && ((1 << (letter - 'A')) & ((DWORD *)lParam)[3]))
             {

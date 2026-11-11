@@ -1885,13 +1885,10 @@ void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
     }
 }
 
-#ifdef NONMATCHING
 // PC's tuning values differ from Android's (MAX_HEALTH_MULT is 176 here, and the fat multipliers are negative and added),
-// and it divides by 1000 less the base level where Android has the difference worked out (800 and 950).
-// 46 bytes differ: JUMP_SPEED's and FIGHT_SPEED's common tail (the muscle term's division, the sum and the 0.8 clamp) is
-// shared the other way round. The original keeps it in JUMP_SPEED and FIGHT_SPEED jumps back to it; cl keeps it in
-// FIGHT_SPEED and JUMP_SPEED jumps forward. Swapping the two cases in the source swaps their layout too, and other
-// forms of the clamp or the sums didn't change it
+// and it divides by 1000 less the base level where Android has the difference worked out (800 and 950). FIGHT_SPEED
+// returns where the others break, which leaves JUMP_SPEED the shared tail as in the original, and each `stat / 1000.0f`
+// is bracketed so cl multiplies by the 0.001 before the tuning value.
 float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 {
     static float BASE_FAT_LEVEL = 200.0f;
@@ -1953,7 +1950,7 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
         if (fModifier < 0.8f)
             fModifier = 0.8f;
-        break;
+        return fModifier;
     case STAT_MODIFIER_FIGHT_DAMAGE:
         fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHTDAM_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
         fModifier +=
@@ -1965,8 +1962,8 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXSPRINT_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
         fModifier +=
             (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * BMXSPRINT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
-        fModifier += GetStatValue(STAMINA) / 1000.0f * BMXSPRINT_STAMINA_MULT;
-        fModifier += GetStatValue(CYCLE_SKILL) / 1000.0f * BMXSPRINT_SKILL_MULT;
+        fModifier += (GetStatValue(STAMINA) / 1000.0f) * BMXSPRINT_STAMINA_MULT;
+        fModifier += (GetStatValue(CYCLE_SKILL) / 1000.0f) * BMXSPRINT_SKILL_MULT;
         if (fModifier > 2.0f)
             fModifier = 2.0f;
         else if (fModifier < 0.25f)
@@ -1974,21 +1971,21 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         break;
     case STAT_MODIFIER_BMX_BUNNYHOP:
         fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXHOP_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
-        fModifier += GetStatValue(CYCLE_SKILL) / 1000.0f * BMXHOP_SKILL_MULT;
+        fModifier += (GetStatValue(CYCLE_SKILL) / 1000.0f) * BMXHOP_SKILL_MULT;
         if (fModifier > 2.0f)
             fModifier = 2.0f;
         else if (fModifier < 0.5f)
             fModifier = 0.5f;
         break;
     case STAT_MODIFIER_SPRINT_ENERGY:
-        fModifier = GetStatValue(STAMINA) / 1000.0f * SPRINT_MAX_TIME + 150.0f;
+        fModifier = (GetStatValue(STAMINA) / 1000.0f) * SPRINT_MAX_TIME + 150.0f;
         break;
     case STAT_MODIFIER_BREATH_UNDERWATER:
         fModifier =
-            (GetStatValue(UNDERWATER_BREATH_STAMINA) + GetStatValue(STAMINA)) / 2000.0f * BREATH_MAX_TIME + 1000.0f;
+            ((GetStatValue(UNDERWATER_BREATH_STAMINA) + GetStatValue(STAMINA)) / 2000.0f) * BREATH_MAX_TIME + 1000.0f;
         break;
     case STAT_MODIFIER_MAX_HEALTH:
-        fModifier = GetStatValue(MAX_HEALTH) / 1000.0f * MAX_HEALTH_MULT;
+        fModifier = (GetStatValue(MAX_HEALTH) / 1000.0f) * MAX_HEALTH_MULT;
         break;
     case STAT_MODIFIER_MAX_HEALTH_LIMIT:
         fModifier = MAX_HEALTH_MULT;
@@ -2003,7 +2000,7 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_BALANCE_DAMP_MULT;
         break;
     case STAT_MODIFIER_CAR_INAIR_BALANCE:
-        fModifier = 1.0f + GetStatValue(DRIVING_SKILL) / 1000.0f * INAIR_DRIVING_SKILL_MULT;
+        fModifier = 1.0f + (GetStatValue(DRIVING_SKILL) / 1000.0f) * INAIR_DRIVING_SKILL_MULT;
         fModifier += (GetStatValue(FAT) - BASE_FAT_LEVEL) * INAIR_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
         if (fModifier > 1.0f)
             fModifier = 1.0f;
@@ -2019,4 +2016,3 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 
     return fModifier;
 }
-#endif

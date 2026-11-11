@@ -2118,7 +2118,10 @@ void CMenuManager::DrawFrontEnd()
 // right, (w - StretchX(256), 0, w, StretchY(256)), come out as three blocks with the screen width in ecx, eax and edx,
 // and BACKGROUND3's shares its tail with BACKGROUND8's, while cl merges BACKGROUND3's into BACKGROUND2's. Every order of
 // the five case groups (120) and several spellings of BACKGROUND3's rectangle kept the merge, and the scratch registers
-// of the rest of the function are rotated from there on
+// of the rest of the function are rotated from there on. In the original BACKGROUND3's block and BACKGROUND8's share
+// everything from StretchY's push on (the push ahead of the fsubr in both); `default:` for BACKGROUND8, an if/else chain,
+// casts, int arguments or 0 for the top don't change it, and brackets round one of BACKGROUND3's arguments give it a
+// whole block of its own (0x5c bytes longer)
 void CMenuManager::DrawBackground()
 {
     if (!TexturesLoaded)
@@ -2970,7 +2973,10 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
 #ifdef NONMATCHING
 // Register allocation: the original keeps found_pack in ebx (saved for the whole function, and used for the load
 // case's `true` too) and spills SaveSucessFull, where this keeps SaveSucessFull in bl and spills found_pack. Tried the
-// two declarations in either order, no initial value, bool and int32 types, and the cases in the asm's order
+// two declarations in either order, no initial value, bool and int32 types, and the cases in the asm's order. Also tried
+// (n3c2): Android's dead locals (action_done, DeleteSuccessFull), both locals at function scope, SaveSucessFull declared
+// uninitialised or tested with `!`, the fid test the other way round, 1 to 7 valued locals. The original also keeps the load
+// case's two `true`s in bl (ebx is saved for the whole function there)
 void CMenuManager::ProcessFileActions()
 {
     // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts

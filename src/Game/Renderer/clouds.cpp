@@ -1517,7 +1517,9 @@ void CClouds::RenderHorizon()
 // (cmp, sbb, inc for the texture count). Plain bool8 locals get folded into the tests (48 bytes off); the made-up struct
 // below stops that and gives the original's first 0x33 bytes exactly. Still different: the original puts its return 0
 // straight after the first test (jne over it) and returns the last flag as movzx eax, al; and eax, 1, where cl here jumps
-// forward to a shared return 0 and gives a plain and eax, 1. Not tried: the three flags as an inlined helper's arguments
+// forward to a shared return 0 and gives a plain and eax, 1. Not tried: the three flags as an inlined helper's arguments.
+// Also tried (n3c2): the tests as separate ifs, one && chain, nested; the last flag as (UInt8)/(bool) casts, `!= 0`, a fourth
+// struct member or a UInt8 local: cl folds the movzx every time
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();

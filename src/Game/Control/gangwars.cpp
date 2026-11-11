@@ -428,6 +428,9 @@ bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
 // to x1 as the original does), brackets round the x term to 81. Android's >= 16 is > 15 here. Not moved by: every
 // order of the Gang1, pZoneInfoToFightOver and pZoneToFightOver statements with every mix of array and pointer
 // accesses, UInt16 counters, x2 + x1, the parentheses greedies (pg.py, pg2.py)
+// (n3a) Also unchanged: Gang1 as a ?: or with the test inverted, PointOfAttack set member by member (worse), the
+// distance through a CVector or float local, Magnitude2D's call or sum bracketed (here or in Vector.h), DotProduct or
+// MagnitudeSqr bracketed in Vector.h, 1-8 valued dummy locals.
 bool CGangWars::PickZoneToAttack()
 {
     CCarCtrl::InitSequence(CTheZones::TotalNumberOfNavigationZones);

@@ -412,6 +412,9 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
 // edi for the whole function; and it squares the first vDiff z, y, x where ours gives z, x, y. Tried: an early return or
 // an inverted if for the other branch, a copy of pPed, the vDiff as an assignment, FromSubtract, a squared-distance
 // local, DotProduct and moving pTaskWander up
+// (nearmiss3: `return pReturnTask` inside the wander block with `return m_pSubTask` after it gives the original's push
+// of ebx inside the block, but pPed is still loaded once before the test, so it scores no better; with pReturnTask
+// declared inside the block too it is 36 instructions off against 35)
 CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;

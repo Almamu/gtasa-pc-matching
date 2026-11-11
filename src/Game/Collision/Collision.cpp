@@ -1983,7 +1983,8 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
 // each (centre - vertex) temporary of the edge and corner cases a slot of its own, so its calls to the out-of-line
 // operator- and Magnitude don't tail-merge as these do, and it reuses the first edge test's cross term, fDistanceToPlane
 // squared and vec2 - vec1 from the start. It also sums the axis's magnitude x, z, y and the dot products with it the
-// same way, where this sums z, y, x
+// same way, where this sums z, y, x. Brackets round each DotProduct and Magnitude call (or round DotProduct's return in
+// Vector.h) only take it from 247 to 211 differing instructions (ignoring stack offsets); the structure is what's left.
 bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                        const CColTriangle &triangle, const CColTrianglePlane &plane,
                                        CColPoint &colPoint, float &fDistanceSqr)

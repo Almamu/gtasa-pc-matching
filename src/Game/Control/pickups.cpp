@@ -1810,13 +1810,8 @@ bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt
     return false;
 }
 
-// Draft, kept compiled: with it defined above, cl knows the coordinates' addresses CreateDeadPedWeaponPickups hands to
-// CreateDeadPedPickupCoors don't escape, keeps them in registers across its calls and matches. One difference: the
-// original copies Temp2's x after computing its y and z (mov ecx, [esp + 0x64] / mov [esp + 0x70], ecx), and ours copies
-// it as soon as it's computed, at 458c0f. Declaration orders, Temp2 initialised in place and without the dead
-// Temp2 = PickUpCoors didn't change it. Nor did (2026-11-11) valued-locals counts 1-7 (41/51 bytes alternating), the
-// parentheses search over the loop, parentheses round the whole right-hand side or its product, Temp2 = Temp then +=,
-// Temp2 = PickUpCoors - Temp first, a block-local copy, or leaving out the other drafts
+// Defined above CreateDeadPedWeaponPickups: with it there, cl knows the coordinates' addresses that function hands to
+// CreateDeadPedPickupCoors don't escape, keeps them in registers across its calls and matches.
 void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, float *pResultX, float *pResultY,
                                              float *pResultZ)
 {
@@ -1830,7 +1825,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, fl
     {
         PickUpCoors = StartCoors;
         RandomAngle = (CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f);
-        PickUpCoors.x += 1.5f * CMaths::Sin(RandomAngle);
+        PickUpCoors.x += (1.5f * CMaths::Sin(RandomAngle));
         PickUpCoors.y += 1.5f * CMaths::Cos(RandomAngle);
 
         PickUpCoors.z = 0.5f + CWorld::FindGroundZFor3DCoord(PickUpCoors.x, PickUpCoors.y, PickUpCoors.z, &bOnGround, NULL);
@@ -1841,8 +1836,9 @@ void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, fl
             Temp.z += 0.3f;
 
             Temp2 = PickUpCoors;
+            // FAKEMATCH (#1831): the brackets round the two lone Magnitude() calls (Temp2's x is copied early without them)
             Temp2 = Temp + (PickUpCoors - Temp) *
-                               (((PickUpCoors - Temp).Magnitude() + 0.4f) / (PickUpCoors - Temp).Magnitude());
+                               (((((PickUpCoors - Temp).Magnitude()) + 0.4f) / ((PickUpCoors - Temp).Magnitude())));
 
             Dist = CMaths::Sqrt((PickUpCoors.x - FindPlayerCoors(-1).x) * (PickUpCoors.x - FindPlayerCoors(-1).x) +
                                 (PickUpCoors.y - FindPlayerCoors(-1).y) * (PickUpCoors.y - FindPlayerCoors(-1).y));

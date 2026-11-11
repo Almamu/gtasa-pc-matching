@@ -2783,6 +2783,8 @@ CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
 // (636780-636930) for this function's `new`s, so the matching build has to compile it. It differs only in the block
 // the walk and default cases share, where the original pushes pClosestFreeScriptedEffect before `mov ecx, eax` and
 // this has them the other way round; a result local with breaks and a CEntity local for NULL changed nothing.
+// (nearmiss3) Nor did dropping the default, `default: break;` with the return after the switch, `(CEntity *)NULL`, a
+// local for m_iMoveState, or the walk case's task in a local.
 CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed *pPed)
 {
     C2dEffect *pClosestFreeScriptedEffect = ComputeClosestFreeScriptedEffect(*pPed);

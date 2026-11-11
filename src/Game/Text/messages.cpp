@@ -850,7 +850,8 @@ void CMessages::AddMessageJumpQWithString(char *pText, UInt32 Duration, UInt16 C
 }
 
 #ifdef NONMATCHING
-// the original keeps pText in ebp and Index in edi, where this keeps pText on the stack and Index in ebp. The same code otherwise
+// the original keeps pText in ebp and Index in edi, where this keeps pText on the stack and Index in ebp. The same code otherwise.
+// Android's text (while on a flag set first, its declaration and assignment orders) changes nothing (n3c2)
 void CMessages::ClearThisPrint(char *pText)
 {
     Bool8 bAStringHasBeenCleared, bStringsMatch;

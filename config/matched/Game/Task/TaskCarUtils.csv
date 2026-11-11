@@ -36,7 +36,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 650130,src/Game/Task/TaskCarUtils.cpp,?QuitEnteringCar@CCarEnterExit@@SAXPAVCPed@@PAVCVehicle@@H_N@Z,matching,336,90,,,,
 650280,src/Game/Task/TaskCarUtils.cpp,?SetPedInCarDirect@CCarEnterExit@@SA_NPAVCPed@@PAVCVehicle@@H_N@Z,matching,576,90,843230,48,90,843230
 6504c0,src/Game/Task/TaskCarUtils.cpp,?IsRoomForPedToLeaveCar@CCarEnterExit@@SA_NABVCVehicle@@HPAVCVector@@@Z,matching,1264,90,,,,
-6509b0,src/Game/Task/TaskCarUtils.cpp,?IsClearToDriveAway@CCarEnterExit@@SA_NABVCVehicle@@@Z,nonmatching,208,90,,,,
+6509b0,src/Game/Task/TaskCarUtils.cpp,?IsClearToDriveAway@CCarEnterExit@@SA_NABVCVehicle@@@Z,matching,208,90,,,,
 650a80,src/Game/Task/TaskCarUtils.cpp,?GetPositionToOpenCarDoor@CTaskUtilityLineUpPedWithCar@@QAE?AVCVector@@PAVCVehicle@@MPAVCAnimBlendAssociation@@@Z,matching,304,90,843260,32,cc,843260
 650bb0,src/Game/Task/TaskCarUtils.cpp,?GetNearestCarPassengerDoor@CCarEnterExit@@SA_NABVCPed@@ABVCVehicle@@AAVCVector@@AAH_N44@Z,nonmatching,1312,90,,,,
 6510d0,src/Game/Task/TaskCarUtils.cpp,?IsVehicleStealable@CCarEnterExit@@SA_NABVCVehicle@@ABVCPed@@@Z,matching,320,90,,,,

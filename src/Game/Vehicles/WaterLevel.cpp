@@ -1044,6 +1044,8 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 // assignments, of the index declarations, an array for the vertices and Android's ThirdIndex-first order changed nothing
 // (nvh2) Also unchanged: ThirdIndex set in each inner arm, the first test's operands swapped, 1 to 5 valued dummy locals;
 // Android's text verbatim is 129 bytes.
+// (n3a) Also unchanged: a CWaterTriangle pointer or an index local for the stores, ++/+= for the count, each inner
+// test inverted (every combination).
 void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                         Int32 Y3, CRenPar P3, UInt32 Flags)
 {
@@ -3116,6 +3118,9 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 // the forward vector's x and y, or declared in the boat's block; the loop variable declared at the top, as an int32,
 // or in a while; the count cast to int32 or int16, or compared the other way round
 // (nvh2) A parentheses search found nothing that lowers the differing instructions (31).
+// (n3a) The first wake points' fade is `alpha * n / 3.0f`: the original multiplies by the point number and then by the
+// constant, as this does (`*= n / 3.0f` loads the point first). Still 31 instructions: vec2dDirA stays on the x87 stack.
+// GetMatrix() for m_pMat, a member-wise dirA copy, 1-4 valued dummy locals and the parentheses search changed nothing.
 void CWaterLevel::RenderBoatWakes()
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
@@ -3199,7 +3204,7 @@ void CWaterLevel::RenderBoatWakes()
 
                 if (nWakePoint < 3)
                 {
-                    fWakeAlphaB *= nWakePoint / 3.0f;
+                    fWakeAlphaB = fWakeAlphaB * nWakePoint / 3.0f;
                 }
 
                 fWakeAlphaB *= fSpeed * 0.01f + 0.15f;

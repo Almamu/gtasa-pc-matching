@@ -731,7 +731,9 @@ void FxInfoGroundCollide_c::Load(int32 fileId, int32 version)
 #ifdef NONMATCHING
 // Left: the operands of the dot product and of the three twoCosTheta products are the other way around in the original
 // (groundNormal first, each time, whichever way they're written here), and with that the lea for RwV3dNormalize is scheduled
-// ahead of the last random's fild. Writing the dot out or dropping twoCosTheta is further off.
+// ahead of the last random's fild. Writing the dot out or dropping twoCosTheta is further off. Android's operand order
+// (groundNormal first) with the brackets below takes it from 33 to 21 bytes; Android's two-statement twoCosTheta, `-=`,
+// other brackets round the products and the valued-locals probe (1-8) don't move the swap.
 void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings)
 {
     float time;
@@ -773,12 +775,12 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
             inRay.x = ((MovementInfo_t *)settings)->vel.x;
             inRay.y = ((MovementInfo_t *)settings)->vel.y;
             inRay.z = ((MovementInfo_t *)settings)->vel.z;
-            float twoCosTheta = 2.0f * (RwV3dDotProduct(&inRay, &groundNormal) * values[0]);
+            float twoCosTheta = (2.0f * (RwV3dDotProduct(&groundNormal, &inRay) * values[0]));
             float speedMult = values[1];
 
-            inRay.x = inRay.x - twoCosTheta * groundNormal.x;
-            inRay.y = inRay.y - twoCosTheta * groundNormal.y;
-            inRay.z = inRay.z - twoCosTheta * groundNormal.z;
+            inRay.x = inRay.x - (groundNormal.x * twoCosTheta);
+            inRay.y = inRay.y - (groundNormal.y * twoCosTheta);
+            inRay.z = inRay.z - (groundNormal.z * twoCosTheta);
 
             RwV3d randomVec;
             randomVec.x = FX_RAND_SIGNED();

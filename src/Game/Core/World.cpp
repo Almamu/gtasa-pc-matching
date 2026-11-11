@@ -3124,9 +3124,11 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
 
 #ifdef NONMATCHING
 // Frame layout only: the original has OurColData at esp+0x64 and OurMat at 0x94, this has them the other way round, so
-// every reference to either is a disp32 where the original has a disp8 (or the reverse), 0x21 bytes in all. The code
-// is otherwise the same instruction for instruction. Changing the declaration order moves nothing (all 24 orders of
-// the four objects give the same frame), and nor do the locals' names.
+// every reference to either is a disp32 where the original has a disp8 (or the reverse), 0xf bytes of size in all. The
+// code is otherwise the same instruction for instruction (the bound sphere's centre set from a CVector temporary, as the
+// original copies a zero vector through registers; its three components set one by one schedule differently). No order
+// of the four objects' declarations, nor the scalars after them or SetTranslate's three-float form, gives the
+// original's frame (orders with OurMat after OurColModel are further off), and nor do the locals' names.
 CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
                                              bool bCamIgnoreCertainObjects)
 {
@@ -3139,9 +3141,7 @@ CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, floa
     CColSphere OurColSphere;
 
     // The sphere as a col model of one sphere at Coors, for ProcessColModels
-    OurColModel.GetBoundSphere().m_vecCentre.x = 0.0f;
-    OurColModel.GetBoundSphere().m_vecCentre.y = 0.0f;
-    OurColModel.GetBoundSphere().m_vecCentre.z = 0.0f;
+    OurColModel.GetBoundSphere().m_vecCentre = CVector(0.0f, 0.0f, 0.0f);
     OurColModel.GetBoundSphere().m_fRadius = Radius;
 
     OurColModel.m_pColData = &OurColData;

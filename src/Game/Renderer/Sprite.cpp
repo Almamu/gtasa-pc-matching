@@ -560,7 +560,8 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
 // Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
 // differently.
 // Only scheduling differs: the original keeps each vertex's stores in statement order, where this interleaves the
-// colour packing with the next vertex's stores (statement orders tried: XYZRCUV, XYZRUVC, XYCZRUV, XYZURVC)
+// colour packing with the next vertex's stores (statement orders tried: XYZRCUV, XYZRUVC, XYCZRUV, XYZURVC). Android's pv++
+// form and the members read in place of the two locals are further off (n3c2)
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, const CRGBA &TopLeftrgba,
                              const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
 {

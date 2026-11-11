@@ -3874,7 +3874,10 @@ CTask *CTaskComplexGotoDoorAndOpen::Clone() const
 // 11 bytes long: the original stores the first target into m_target1 only after computing the second, from the same
 // stack temporary, and the two branches' stores merge; here each branch's targets get their own temporaries. Writing
 // the targets straight into the members, through locals declared before the if, or as conditionals all came out
-// further off
+// further off. (nearmiss3) The tail as `else if (m_bDoor) return NULL;` then the !m_bDoor block takes it from 41 differing
+// instructions to 14 and merges the branches' stores; left: the original loads target1.x into eax before working out
+// target2, whose x then reuses target1's slot. Targets declared before the if, written straight into m_target2, or
+// Android's `vec` copy were further off; the parentheses search found nothing
 CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->IsPlayer())
@@ -3924,13 +3927,11 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
         CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target1, 0.35f, false, false);
         return p;
     }
-    else if (!m_bDoor)
-    {
-        m_bOpenedDoor = true;
-        CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.5f, false, false);
-        return p;
-    }
-    return NULL;
+    else if (m_bDoor)
+        return NULL;
+    m_bOpenedDoor = true;
+    CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.5f, false, false);
+    return p;
 }
 #endif
 
