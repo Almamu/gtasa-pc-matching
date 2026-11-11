@@ -356,9 +356,11 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 }
 
 #ifdef NONMATCHING
-// the same but for scheduling: the original stores pFrame's slot just before the `je` of the while, after loading the
-// parent, where this does it in the `if` above, and has `pop edi` after `fsub st(3)` and `mov ecx, 4` after the `fld` of
-// m_fTrailerSuspensionForce. A separate copy of pFrame and 2.0f on the left didn't change either
+// the same but for one store's place (25 bytes): the original stores pFrame's slot just before the `je` of the while,
+// after loading the parent, where this does it in the `if` above. A separate copy of pFrame, pParentFrame declared
+// where it's set or set to NULL at its declaration, the parent read before the matrix copy, a for loop, `!= NULL` and
+// 0 to 8 valued-local probes didn't move it. The Abs's sum in parentheses puts `pop edi` after `fsub st(3)` and
+// `mov ecx, 4` after the `fld` of m_fTrailerSuspensionForce, as the original has them (38 bytes without)
 void CTrailer::SetupSuspensionLines()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
@@ -456,7 +458,7 @@ void CTrailer::SetupSuspensionLines()
     float fLength = m_fSuspensionLength[0];
 
     float fFracOnWheels =
-        CMaths::Abs(pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y) * 0.5f;
+        CMaths::Abs((pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y)) * 0.5f;
     fFracOnWheels = CMaths::Abs(pColData->m_pLineArray[4].m_vecStart.y) /
                     (CMaths::Abs(pColData->m_pLineArray[4].m_vecStart.y) + fFracOnWheels);
 

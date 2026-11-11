@@ -37,12 +37,9 @@
 #include "../Task/TaskGoTo.h"
 #include "../Weapons/explosion.h"
 #include "WaterLevel.h"
-#ifdef NONMATCHING
-// only SearchLightCone's draft uses these
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Sprite.h"
-#endif
 
 // defined in Weapon.cpp (the DWARF declares it there)
 void FireOneInstantHitRound(CVector *pStart, CVector *pEnd, Int32 Damage);
@@ -488,13 +485,7 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
-#ifdef NONMATCHING
-// 2 bytes short: the dot product's dead values go `fxch st(1); fstp st(0)` in the original and `fstp st(1)` here, the
-// symptom of CBirds::Render. Tried: a local for the dot product, `*= 1.0f / Max`, the division written out, operator/,
-// `fabs`, `ABS`, a local for its absolute value, `0.95f <` on the left, the dot product's operands swapped, `MAX`,
-// `Max(fMag, 0.01f)`, an `if` for the clamp, the components scaled one by one, `Magnitude()` for the square root, a
-// `CVector vecDir` for the scaled offset, and the two matrices declared separately. The throttle test is against the
-// double 0.0 (`fcomp qword`), as the original's is
+// The throttle test is against the double 0.0 (`fcomp qword`), as the original's is
 void CHeli::ProcessFlyingCarStuff()
 {
     bool bDoRotorWooop = false;
@@ -603,7 +594,9 @@ void CHeli::ProcessFlyingCarStuff()
             fMag = CMaths::Sqrt(vecCameraOffset.MagnitudeSqr());
             vecCameraOffset /= CMaths::Max(0.01f, fMag);
 
-            if (CMaths::Abs(DotProduct(vecCameraOffset, vecRotorRight)) > 0.95f)
+            // FAKEMATCH (#1776): without the parentheses round the call, the dot product's dead values go `fstp st(1)`
+            // where the original has `fxch st(1); fstp st(0)`
+            if (CMaths::Abs((DotProduct(vecCameraOffset, vecRotorRight))) > 0.95f)
             {
                 m_VehicleAudioEntity.AddAudioEvent(94, 0.0f);
                 PropRotate = m_aWheelPitchAngles[1];
@@ -611,8 +604,6 @@ void CHeli::ProcessFlyingCarStuff()
         }
     }
 }
-
-#endif
 
 void CHeli::PreRender()
 {
@@ -1049,12 +1040,11 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
 }
 #endif
 
-#ifdef NONMATCHING
-// 35 bytes off, all scheduling in the loop's vertex positions: the original loads posTop.x and subtracts position.x for
-// stripVec between the stores of the top vertex's x and y, where cl stores all six members first. Moving alphaTop or
-// stripVec ahead of RwIm3DVertexSetPos didn't change it. PC's corona is at the light itself (Android's is 15 towards the
-// camera), only cornerVertices 2 and 3 are stored, as only they're read, and the cone's alpha uses
-// CCustomBuildingDNPipeline's balance where Android calls cbrGetDayNightBalanceParam.
+// alphaTop's sum is in parentheses: without them, in the loop's vertex positions cl stores all six members first,
+// where the original loads posTop.x and subtracts position.x for stripVec between the stores of the top vertex's x and
+// y (docs/symptoms/2026-11-11-1525-*). PC's corona is at the light itself (Android's is 15 towards the camera), only
+// cornerVertices 2 and 3 are stored, as only they're read, and the cone's alpha uses CCustomBuildingDNPipeline's
+// balance where Android calls cbrGetDayNightBalanceParam.
 void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness,
                             bool8 clipIfColliding, bool8 doGroundLight, CVector *pVecEllipseCentre,
                             CVector *pVecEllipseForward, CVector *pVecEllipseSide, bool bFromScript, float topRadius,
@@ -1138,7 +1128,7 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
             RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], posTop.x, posTop.y, posTop.z);
             RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], posBot.x, posBot.y, posBot.z);
 
-            float alphaTop = 0.1f + CCustomBuildingDNPipeline::GetDNBalanceParam() * 0.15f;
+            float alphaTop = (0.1f + CCustomBuildingDNPipeline::GetDNBalanceParam() * 0.15f);
             float alphaBot = 0.0f;
 
             CVector stripVec = posTop - position;
@@ -1226,7 +1216,6 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
         }
     }
 }
-#endif
 
 void CHeli::Pre_SearchLightCone()
 {

@@ -10,6 +10,7 @@ name,label
 ??ZCVector@@QAEAAV0@ABV0@@Z,dummy_406D70
 ??_7CAutomobile@@6B@,_ZTV11CAutomobile
 ??_7CEventVehicleDamageCollision@@6B@,_vmt_CEvent_8710D0
+??_C@_05GCEENBFD@GA_12?$AA@,aGa_12
 ??_C@_05LJKMNJNH@nitro?$AA@,aNitro
 ??_C@_08BNCJENJA@fire_car?$AA@,aFire_car
 ??_C@_09IBLEPKNO@heli_dust?$AA@,aHeli_dust
@@ -45,6 +46,7 @@ name,label
 ?BreakTowLink@CAutomobile@@UAE_NXZ,_ZN11CAutomobile12BreakTowLinkEv
 ?BurstTyre@CAutomobile@@UAE_NE_N@Z,_ZN11CAutomobile9BurstTyreEhb
 ?CAR_BALANCE_MULT@@3MA,unk_8d3138
+?CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z,_ZN13cTransmission26CalculateDriveAccelerationERKfRhRfS1_PfS4_hh
 ?CamShake@CCamera@@QAEXMMMM@Z,_ZN7CCamera8CamShakeEffff
 ?CanDoorsBeDamaged@CVehicle@@QBEEXZ,_ZNK8CVehicle17CanDoorsBeDamagedEv
 ?CanPedEnterCar@CVehicle@@QBE_NXZ,_ZNK8CVehicle14CanPedEnterCarEv
@@ -159,6 +161,7 @@ name,label
 ?PreRender@CAutomobile@@UAEXXZ,_ZN11CAutomobile9PreRenderEv
 ?ProcessAI@CAutomobile@@UAE_NAAI@Z,_ZN11CAutomobile9ProcessAIERj
 ?ProcessBoatControl@CVehicle@@QAEXPAUtBoatHandlingData@@AAM_N2@Z,_ZN8CVehicle18ProcessBoatControlEP17tBoatHandlingDataRfbb
+?ProcessBuoyancy@CAutomobile@@QAEXXZ,_ZN11CAutomobile15ProcessBuoyancyEv
 ?ProcessCarAlarm@CVehicle@@QAEXXZ,_ZN8CVehicle15ProcessCarAlarmEv
 ?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
@@ -228,6 +231,7 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?Translate@CMatrix@@QAEXABVCVector@@@Z,dummy_46AE00
 ?TreatAsPlayerForCollisions@CEntity@@QAE_NXZ,sub_541f70
+?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?UpdateCarAI@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI11UpdateCarAIEP8CVehicle
 ?UpdateCarOnRails@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl16UpdateCarOnRailsEP8CVehicle
 ?UpdateClumpAlpha@CVehicle@@QAEXXZ,_ZN8CVehicle16UpdateClumpAlphaEv
@@ -242,6 +246,7 @@ name,label
 ?aAutomobileColPoints@@3PAVCColPoint@@A,unk_c1bff8
 ?bDisableRemoteDetonation@CVehicle@@2_NA,_ZN8CVehicle24bDisableRemoteDetonationE
 ?bDisableRemoteDetonationOnContact@CVehicle@@2_NA,_ZN8CVehicle33bDisableRemoteDetonationOnContactE
+?bForceProcessControl@CWorld@@2EA,_ZN6CWorld20bForceProcessControlE
 ?bUseCarAI@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording9bUseCarAIE
 ?bUseNewsHeliInAdditionToPolice@CWanted@@2_NA,unk_b7cb8c
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
@@ -389,13 +394,19 @@ __real@39d1b717,unk_858fc0
 __real@3a2ec33e,unk_87123c
 __real@3a83126f,unk_858cdc
 __real@3b03126f,unk_858f44
+__real@3b449ba6,unk_859cd8
 __real@3b808081,unk_859a3c
+__real@3ba3d70a,unk_858b4c
+__real@3bc49ba6,unk_859cdc
 __real@3c000000,unk_858b88
+__real@3c1374bc,unk_859048
 __real@3c23d70a,unk_858c58
+__real@3c23d70b,unk_86cd7c
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3cf5c28f,unk_858b10
 __real@3d23d70a,unk_858cec
+__real@3d23d70b,unk_863244
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
 __real@3da3d70a,unk_859018
@@ -410,6 +421,7 @@ __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
 __real@3e8f5c29,unk_871254
+__real@3e947ae1,unk_871268
 __real@3e99999a,unk_858c24
 __real@3eaa7efa,unk_864e30
 __real@3eb33333,unk_858f9c
@@ -463,7 +475,10 @@ __real@453b8000,unk_859a94
 __real@457a0000,unk_871240
 __real@459c4000,unk_86cd78
 __real@461c4000,unk_859aa4
+__real@469c4000,unk_871260
+__real@48c35000,unk_871264
 __real@4f800000,unk_858c54
+__real@bd4ccccd,unk_85901c
 __real@bdcccccd,unk_858ef4
 __real@be19999a,unk_86c330
 __real@be99999a,unk_858ee4
