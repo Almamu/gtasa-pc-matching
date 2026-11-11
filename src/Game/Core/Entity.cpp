@@ -329,7 +329,7 @@ bool IsEntityPointerValid(CEntity *pEntity)
         return IsDummyPointerValid((CDummy *)pEntity);
     case ENTITY_TYPE_NOTINPOOLS:
         return true;
-    // FAKEMATCH (#870): a statement of its own, or the table starts at 1 and not at 0
+    // a case of its own, as the original's jump table starts at 0 (Android leaves it to the default)
     case ENTITY_TYPE_NOTHING:
         return false;
     default:

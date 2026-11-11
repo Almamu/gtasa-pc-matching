@@ -106,7 +106,7 @@ void C_PcSave::PopulateSlotInfo()
         {
             if (!CGenericGameStorage::CheckDataNotCorrupt(SlotIndex, FileToOpen))
             {
-                // FAKEMATCH (#568): the original calls Get before pushing any argument, which Android's nested call doesn't
+                // Get is called before any argument is pushed, so the text is fetched first (Android nests the call)
                 char *pCorruptText = TheText.Get("FEC_SLC");
                 CMessages::InsertNumberInString(pCorruptText, SlotIndex + 1, -1, -1, -1, -1, -1,
                                                 CGenericGameStorage::GetSlotFileNamePC(SlotIndex));

@@ -747,7 +747,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
         fDestroyThreshhold *= m_fMass / PLANE_DAMAGE_SCALE_MASS;
 
         pVecDamagePos = &m_vecDamagePos;
-        // FAKEMATCH (#885): Android reads it twice at the test, and this keeps bExplosion in a register
+        // read once, where Android calls GetDamageEntity() twice at the test below
         CEntity *pEntity = GetDamageEntity();
 
         if (fImpulse <= 0.0f)

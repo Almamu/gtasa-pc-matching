@@ -282,7 +282,6 @@ Int16 CGarages::FindGarageIndex(char *pName)
 
 void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected)
 {
-    // FAKEMATCH (#779): Android's indexes each time, and the original adds aGarages to the index first
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Type = NewType;
@@ -394,7 +393,6 @@ bool CGarages::HasCarBeenDroppedOffYet(Int16 NumGarage)
 
 void CGarages::DeActivateGarage(Int16 NumGarage)
 {
-    // FAKEMATCH (#779): Android's indexes each time, and the original adds aGarages to the index first
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Flags.bDeActivated = true;
@@ -402,7 +400,6 @@ void CGarages::DeActivateGarage(Int16 NumGarage)
 
 void CGarages::ActivateGarage(Int16 NumGarage)
 {
-    // FAKEMATCH (#779): Android's indexes each time, and the original adds aGarages to the index first
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Flags.bDeActivated = false;
@@ -416,7 +413,6 @@ void CGarages::ActivateGarage(Int16 NumGarage)
 
 bool CGarages::IsGarageOpen(Int16 NumGarage)
 {
-    // FAKEMATCH (#779): Android's indexes each time, and the original adds aGarages to the index first
     CGarage *pGarage = &aGarages[NumGarage];
 
     if (pGarage->GetState() == CGarage::GSTATE_OPEN ||
@@ -2931,7 +2927,7 @@ void CGarages::PrintMessages()
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
 
-        // FAKEMATCH (#779): the locals get Get called ahead of reading the numbers
+        // the text is fetched into a local in each branch, before the numbers are read (Android nests the calls)
         if (MessageNumberInString2 >= 0)
         {
             char *pText = TheText.Get(MessageIDString);

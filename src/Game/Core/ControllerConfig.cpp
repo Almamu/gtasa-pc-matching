@@ -1849,49 +1849,58 @@ void CControllerConfigManager::SetControllerKeyAssociatedWithAction(e_Controller
     ConfigurationForAction[Action][ControllerArraytoEnter].m_uiSetOrder = (eContSetOrder)SetOrder;
 }
 
-// FAKEMATCH (#841): Android has a FileIsValid flag here, and with it MakeControllerActionsBlank inlines (weighted 67, against 78)
 bool CControllerConfigManager::LoadSettings(int FileHandle)
 {
+    bool FileIsValid = true;
     int SettingsVersionNumber = 0;
 
     if (FileHandle)
     {
         char FirstLine[50];
         CFileMgr::Read(FileHandle, FirstLine, 29);
-        if (strncmp(FirstLine, TopLineEmptyFile, 26) != 0)
+        if (strncmp(FirstLine, TopLineEmptyFile, 26) == 0)
+        {
+            FileIsValid = false;
+        }
+        else
         {
             CFileMgr::Seek(FileHandle, 0, 0);
             CFileMgr::Read(FileHandle, (char *)&SettingsVersionNumber, sizeof(SettingsVersionNumber));
-            if (SettingsVersionNumber >= 6)
+        }
+    }
+
+    if (FileIsValid && SettingsVersionNumber >= 6)
+    {
+        int ControllerAction;
+        int CheckControllerAction = 0;
+        int ControlNum;
+
+        ControlNum = KEYBOARD;
+        while (ControlNum < 4)
+        {
+            ControllerAction = 0;
+            while (ControllerAction < NUM_OF_CONTROLLER_ACTIONS)
             {
-                int ControllerAction;
-                int CheckControllerAction = 0;
-                int ControlNum;
+                CFileMgr::Read(FileHandle, (char *)&CheckControllerAction, sizeof(CheckControllerAction));
+                if (CheckControllerAction != ControllerAction)
+                    return false;
+                CFileMgr::Seek(FileHandle, sizeof(CControllerConfig), 1);
+                ControllerAction++;
+            }
+            ControlNum++;
+        }
 
-                for (ControlNum = KEYBOARD; ControlNum < 4; ControlNum++)
-                {
-                    for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
-                    {
-                        CFileMgr::Read(FileHandle, (char *)&CheckControllerAction, sizeof(CheckControllerAction));
-                        if (CheckControllerAction != ControllerAction)
-                            return false;
-                        CFileMgr::Seek(FileHandle, sizeof(CControllerConfig), 1);
-                    }
-                }
+        CFileMgr::Seek(FileHandle, 4, 0);
+        ControlsManager.MakeControllerActionsBlank();
 
-                CFileMgr::Seek(FileHandle, 4, 0);
-                ControlsManager.MakeControllerActionsBlank();
-
-                for (ControlNum = KEYBOARD; ControlNum < 4; ControlNum++)
-                {
-                    for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
-                    {
-                        CFileMgr::Seek(FileHandle, 4, 1);
-                        CFileMgr::Read(FileHandle,
-                                       (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
-                                       sizeof(CControllerConfig));
-                    }
-                }
+        for (ControlNum = KEYBOARD; ControlNum < 4; ControlNum++)
+        {
+            for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
+            {
+                CFileMgr::Seek(FileHandle, 4, 1);
+                CFileMgr::Read(FileHandle,
+                               (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
+                               sizeof(CControllerConfig));
             }
         }
     }
