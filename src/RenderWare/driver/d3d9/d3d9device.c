@@ -1326,7 +1326,8 @@ _rwD3D9BeginScene(void)
    (which match) are only emitted for it. What differs: the original inlines D3D9CalculateMaxMultisamplingLevels for
    rwDEVICESYSTEMUSEMODE and rwDEVICESYSTEMSETSUBSYSTEM but calls it for rwDEVICESYSTEMOPEN, where cl calls it every time,
    and it calls D3D9ClearCacheShaders and D3D9ClearCacheMatrix for rwDEVICESYSTEMSTART, where cl inlines them; registers
-   differ throughout */
+   differ throughout. behaviorFlags cleared before the multithread test gives the original's xor, cmp, je and mov eax, 4,
+   where an if/else of the two stores came out as neg, sbb, and */
 static RwBool
 D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
 {
@@ -1554,13 +1555,11 @@ D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
 
         IDirect3D9_GetDeviceCaps(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, &_RwD3D9DeviceCaps);
 
+        behaviorFlags = 0;
+
         if (EnableMultithreadSafe)
         {
             behaviorFlags = D3DCREATE_MULTITHREADED;
-        }
-        else
-        {
-            behaviorFlags = 0;
         }
 
         if (EnableSoftwareVertexProcessing)
