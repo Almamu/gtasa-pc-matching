@@ -156,7 +156,9 @@ name,label
 ?ms_fObjectDotAngleChangedThreshold@CTaskComplexWalkRoundObject@@2MB,unk_86f160
 ?ms_fObjectPosChangedThresholdSq@CTaskComplexWalkRoundObject@@2MB,unk_86f15c
 ?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,unk_8d22b0
+?ms_fSlowDownDistance@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc88
 ?ms_fTargetRadius@CTaskComplexFollowPointRoute@@2MB,unk_86fc98
+?ms_fTargetRadius@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc84
 ?ms_fTargetRadius@CTaskSimpleGoTo@@2MB,unk_86fc78
 ?ms_fVehicleDotAngleChangedThreshold@CTaskComplexWalkRoundCar@@2MB,unk_86f144
 ?ms_fVehiclePosChangedThresholdSq@CTaskComplexWalkRoundCar@@2MB,unk_86f140

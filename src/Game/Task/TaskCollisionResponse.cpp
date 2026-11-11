@@ -1522,8 +1522,8 @@ CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject()
         delete m_pPointRoute;
 }
 
-#ifdef NONMATCHING
-// ebx and ebp are swapped for pPed and the hit side, otherwise the same.
+// The case for TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL first and CreateSubTask's inlined copies (one per call, with
+// their `new`s) give the original's EH states; each hit side in a local of its own gives its registers.
 CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -1531,20 +1531,25 @@ CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
         return NULL;
     switch (m_pSubTask->GetTaskType())
     {
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
+        break;
+
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
         if (m_pPointRoute->GetSize())
-            pSubTask = CreateRouteTask(pPed);
+            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
         else
         {
             CVector vClosestPoint;
             CPedGeometryAnalyser::ComputeClosestSurfacePoint(*pPed, *m_pObject, vClosestPoint);
-            if (CPedGeometryAnalyser::ComputeEntityHitSide(vClosestPoint, *m_pObject) ==
-                CPedGeometryAnalyser::ComputeEntityHitSide(m_vTargetPos, *m_pObject))
+            const int iPointSide = CPedGeometryAnalyser::ComputeEntityHitSide(vClosestPoint, *m_pObject);
+            const int iTargetSide = CPedGeometryAnalyser::ComputeEntityHitSide(m_vTargetPos, *m_pObject);
+            if (iPointSide == iTargetSide)
             {
                 m_pPointRoute->Add(vClosestPoint);
                 CPedGeometryAnalyser::ComputeClosestSurfacePoint(m_vTargetPos, *m_pObject, vClosestPoint);
                 m_pPointRoute->Add(vClosestPoint);
-                pSubTask = CreateRouteTask(pPed);
+                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
             }
             else
                 pSubTask = new CTaskComplexGoToPointAndStandStill(
@@ -1553,18 +1558,15 @@ CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
         }
         break;
 
-    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-        pSubTask = CreateRouteTask(pPed);
-        break;
-
     case CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE:
+        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pSubTask = NULL;
+        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     }
     return pSubTask;
 }
-#endif
 
 #ifdef NONMATCHING
 // ebx and ebp are swapped as in CreateNextSubTask, and the original is 5 bytes shorter.
