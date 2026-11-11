@@ -394,6 +394,241 @@ RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTarge
 }
 #endif
 
+#ifdef NONMATCHING
+/* Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the geometry's distinct textures,
+ * rasters and pipelines, which this counts in three lists as big as its material list, as RpWorldUnlock does.
+ * Draft: the same code but for registers and the frame. The original keeps geometry in ebx, the build mesh in ebp
+ * until the loop, then the texture index in edi and the raster in ebp, with all three counts in stack slots (a 0x24
+ * frame); cl keeps geometry in ebp, the build mesh in ebx and the texture count in edi, and spills the raster (0x28).
+ * The order of the declarations, and a static helper for the loop as RpWorldUnlock's draft has, change nothing useful. */
+RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
+{
+    RwUInt16 numTextures = 0;
+    RwUInt16 numRasters = 0;
+    RwUInt16 numPipelines = 0;
+
+    if (!geometry->mesh)
+    {
+        RpBuildMesh *buildMesh;
+        RpMeshHeader *newMesh;
+
+        buildMesh = _rpBuildMeshCreate(geometry->numTriangles);
+        if (!buildMesh)
+        {
+            return NULL;
+        }
+
+        if (geometry->matList.numMaterials > 0)
+        {
+            RwInt32 size = geometry->matList.numMaterials * sizeof(void *);
+            RwTexture **textures = (RwTexture **)RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_TEXTURE);
+            RwRaster **rasters = (RwRaster **)RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_GEOMETRYMODULE);
+            RxPipeline **pipelines = (RxPipeline **)RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_GEOMETRYMODULE);
+            RwInt32 i;
+
+            for (i = 0; i < geometry->numTriangles; i++)
+            {
+                RpTriangle *triangle = &geometry->triangles[i];
+                RpMaterial *material = _rpMaterialListGetMaterial(&geometry->matList, triangle->matIndex);
+                RwTexture *texture = material->texture;
+                RwRaster *raster = NULL;
+                RxPipeline *pipeline;
+                RwUInt16 textureIndex, rasterIndex, pipelineIndex;
+
+                for (textureIndex = 0; textureIndex < numTextures; textureIndex++)
+                {
+                    if (textures[textureIndex] == texture)
+                    {
+                        break;
+                    }
+                }
+                if (textureIndex == numTextures)
+                {
+                    textures[numTextures++] = texture;
+                }
+
+                if (texture)
+                {
+                    raster = texture->raster;
+                }
+
+                for (rasterIndex = 0; rasterIndex < numRasters; rasterIndex++)
+                {
+                    if (rasters[rasterIndex] == raster)
+                    {
+                        break;
+                    }
+                }
+                if (rasterIndex == numRasters)
+                {
+                    rasters[numRasters++] = raster;
+                }
+
+                pipeline = material->pipeline;
+
+                for (pipelineIndex = 0; pipelineIndex < numPipelines; pipelineIndex++)
+                {
+                    if (pipelines[pipelineIndex] == pipeline)
+                    {
+                        break;
+                    }
+                }
+                if (pipelineIndex == numPipelines)
+                {
+                    pipelines[numPipelines++] = pipeline;
+                }
+
+                _rpBuildMeshAddTriangle(buildMesh, material, triangle->vertIndex[0], triangle->vertIndex[1],
+                                        triangle->vertIndex[2], triangle->matIndex, textureIndex, rasterIndex,
+                                        pipelineIndex);
+            }
+
+            RwFree(textures);
+            RwFree(rasters);
+            RwFree(pipelines);
+        }
+
+        newMesh = _rpMeshOptimise(buildMesh, (RpGeometryGetFlags(geometry) & rpGEOMETRYTRISTRIP) ? rpMESHHEADERTRISTRIP : 0);
+        if (!newMesh)
+        {
+            _rpBuildMeshDestroy(buildMesh);
+            return NULL;
+        }
+
+        geometry->mesh = newMesh;
+    }
+
+    return geometry;
+}
+#endif
+
+#ifdef NONMATCHING
+/* Draft: the same code and frame but for numVerts and its first test. The original reads numVerts into eax for its two
+ * first tests only and from its slot afterwards, and tests it with cmp eax, 10000h / jge, jumping straight to the
+ * RWERROR; cl keeps it in edx up to the size computation (so the constant 1 goes to ecx), and either tests it with
+ * cmp edx, 0FFFFh / jg (numVerts > 65535, which jumps straight to the RWERROR as the original does) or, written
+ * numVerts >= 65536, with the original's cmp but testing it again before the RWERROR. Three separate ifs, else ifs and
+ * return (NULL) didn't help. format is copied as in RpLightStreamRead (FAKEMATCH #563), which puts flags in its argument
+ * slot as the original does. */
+RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 formatArg)
+{
+    RwUInt32 format = formatArg;
+    RpGeometry *geometry;
+    RwUInt8 *goffset;
+    RwUInt32 gsize;
+    RwUInt32 numTexCoordSets;
+    RwInt32 flags;
+
+    /* triangles index their vertices with 16 bits */
+    if ((numVerts < 0) || (numVerts > 65535) || (numTriangles < 0))
+    {
+        if (numVerts > 65535)
+        {
+            RWERROR((E_RP_WORLD_TOOMANYVERTICES));
+        }
+        return NULL;
+    }
+
+    gsize = geometryTKList.sizeOfStruct;
+    flags = format & rpGEOMETRYFLAGSMASK;
+
+    /* the number of sets from the format's bits 16 to 23, or from the flags of older streams */
+    numTexCoordSets = (format & 0xff0000) ? ((format & 0xff0000) >> 16)
+                                          : ((format & rpGEOMETRYTEXTURED2) ? 2 : ((format & rpGEOMETRYTEXTURED) ? 1 : 0));
+
+    flags = (flags & ~(rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) |
+            ((numTexCoordSets == 1) ? rpGEOMETRYTEXTURED : ((numTexCoordSets > 1) ? rpGEOMETRYTEXTURED2 : 0));
+
+    if (!(format & rpGEOMETRYNATIVE))
+    {
+        if (flags & rpGEOMETRYPRELIT)
+        {
+            gsize += numVerts * sizeof(RwRGBA);
+        }
+
+        if (numTexCoordSets > 0)
+        {
+            gsize += numVerts * numTexCoordSets * sizeof(RwTexCoords);
+        }
+
+        gsize += numTriangles * sizeof(RpTriangle);
+    }
+
+    geometry = (RpGeometry *)RwMalloc(gsize, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+    if (!geometry)
+    {
+        return NULL;
+    }
+
+    if (!_rpMaterialListInitialize(&geometry->matList))
+    {
+        return NULL;
+    }
+
+    geometry->morphTarget = NULL;
+    geometry->numMorphTargets = 0;
+
+    rwObjectInitialize(geometry, rpGEOMETRY, 0);
+    geometry->repEntry = NULL;
+    geometry->lockedSinceLastInst = 0;
+    geometry->refCount = 1;
+
+    geometry->mesh = NULL;
+    geometry->numTexCoordSets = numTexCoordSets;
+    memset(geometry->texCoords, 0, sizeof(geometry->texCoords));
+    geometry->preLitLum = NULL;
+    geometry->triangles = NULL;
+    geometry->numTriangles = numTriangles;
+    RpGeometrySetFlags(geometry, flags | (format & rpGEOMETRYNATIVEFLAGSMASK));
+    geometry->numVertices = numVerts;
+
+    if (!(format & rpGEOMETRYNATIVE))
+    {
+        goffset = (RwUInt8 *)geometry + geometryTKList.sizeOfStruct;
+
+        if ((flags & rpGEOMETRYPRELIT) && numVerts)
+        {
+            geometry->preLitLum = (RwRGBA *)goffset;
+            goffset += numVerts * sizeof(RwRGBA);
+        }
+
+        if ((numTexCoordSets > 0) && numVerts)
+        {
+            RwUInt32 i;
+
+            for (i = 0; i < numTexCoordSets; i++)
+            {
+                geometry->texCoords[i] = (RwTexCoords *)goffset;
+                goffset += numVerts * sizeof(RwTexCoords);
+            }
+        }
+
+        if (numTriangles)
+        {
+            RwInt32 i;
+
+            geometry->triangles = (RpTriangle *)goffset;
+
+            for (i = 0; i < numTriangles; i++)
+            {
+                geometry->triangles[i].matIndex = 0xFFFF;
+            }
+        }
+    }
+
+    if (RpGeometryAddMorphTarget(geometry) < 0)
+    {
+        _rpMaterialListDeinitialize(&geometry->matList);
+        RwFree(geometry);
+        return NULL;
+    }
+
+    _rwPluginRegistryInitObject(&geometryTKList, geometry);
+
+    return geometry;
+}
+#endif
+
 const RpGeometry *RpGeometryTriangleSetVertexIndices(const RpGeometry *geometry, RpTriangle *triangle, RwUInt16 vert1,
                                                      RwUInt16 vert2, RwUInt16 vert3)
 {
@@ -613,5 +848,157 @@ RpGeometryChunkInfo *_rpGeometryChunkInfoRead(RwStream *stream, RpGeometryChunkI
     *bytesRead = size + rwCHUNKHEADERSIZE;
 
     return geometryChunkInfo;
+}
+#endif
+
+#ifdef NONMATCHING
+/* Static in the SDK's object: how a triangle and a morph target are streamed */
+typedef struct _rpTriangle _rpTriangle;
+struct _rpTriangle
+{
+    RwUInt32 vertex01;
+    RwUInt32 vertex2Mat;
+};
+
+typedef struct _rpMorphTarget _rpMorphTarget;
+struct _rpMorphTarget
+{
+    RwSphere boundingSphere;
+    RwBool pointsPresent;
+    RwBool normalsPresent;
+};
+
+/* Draft: the original gives each failure after the first its own pops-and-ret, returning the 0 left in eax, where cl
+   sends them to the first one's xor eax, eax (docs/decompiling.md, RwTextureStreamWrite) */
+const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *stream)
+{
+    _rpGeometry geom;
+    RwInt32 i;
+    RwInt32 flags;
+
+    if (!RwStreamWriteChunkHeader(stream, rwID_GEOMETRY, RpGeometryStreamGetSize(geometry)))
+    {
+        return NULL;
+    }
+
+    if (!RwStreamWriteChunkHeader(stream, rwID_STRUCT, GeometryStreamGetSizeActual(geometry)))
+    {
+        return NULL;
+    }
+
+    flags = RpGeometryGetFlags(geometry);
+    geom.format = flags | rpGEOMETRYTEXCOORDSETS(geometry->numTexCoordSets);
+    geom.numTriangles = geometry->numTriangles;
+    geom.numVertices = geometry->numVertices;
+    geom.numMorphTargets = geometry->numMorphTargets;
+
+    RwMemLittleEndian32(&geom, sizeof(geom));
+    if (!RwStreamWrite(stream, &geom, sizeof(geom)))
+    {
+        return NULL;
+    }
+
+    if (!(RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE))
+    {
+        if (geometry->numVertices)
+        {
+            if (RpGeometryGetFlags(geometry) & rpGEOMETRYPRELIT)
+            {
+                if (!RwStreamWrite(stream, geometry->preLitLum, sizeof(RwRGBA) * geometry->numVertices))
+                {
+                    return NULL;
+                }
+            }
+
+            if (geometry->numTexCoordSets > 0)
+            {
+                const RwUInt32 sizeTC = sizeof(RwTexCoords) * geometry->numVertices;
+
+                for (i = 0; i < geometry->numTexCoordSets; i++)
+                {
+                    if (!RwStreamWriteReal(stream, (const RwReal *)geometry->texCoords[i], sizeTC))
+                    {
+                        return NULL;
+                    }
+                }
+            }
+
+            if (geometry->numTriangles)
+            {
+                _rpTriangle tri;
+                RwInt32 numTris = geometry->numTriangles;
+                RpTriangle *srceTri = geometry->triangles;
+
+                /* streamed as two 32-bit words, vertices 0 and 1, then vertex 2 and the material */
+                while (numTris--)
+                {
+                    tri.vertex01 = ((RwUInt32)srceTri->vertIndex[0] << 16) | (RwUInt32)srceTri->vertIndex[1];
+                    tri.vertex2Mat = ((RwUInt32)srceTri->vertIndex[2] << 16) | (RwUInt16)srceTri->matIndex;
+                    srceTri++;
+
+                    RwMemLittleEndian32(&tri, sizeof(tri));
+                    if (!RwStreamWrite(stream, &tri, sizeof(tri)))
+                    {
+                        return NULL;
+                    }
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < geometry->numMorphTargets; i++)
+    {
+        _rpMorphTarget kf;
+
+        kf.boundingSphere = geometry->morphTarget[i].boundingSphere;
+
+        if (!(RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE))
+        {
+            kf.pointsPresent = geometry->morphTarget[i].verts ? TRUE : FALSE;
+            kf.normalsPresent = geometry->morphTarget[i].normals ? TRUE : FALSE;
+        }
+        else
+        {
+            kf.pointsPresent = FALSE;
+            kf.normalsPresent = FALSE;
+        }
+
+        RwMemRealToFloat32(&kf.boundingSphere, sizeof(kf.boundingSphere));
+        RwMemLittleEndian32(&kf, sizeof(kf));
+        if (!RwStreamWrite(stream, &kf, sizeof(kf)))
+        {
+            return NULL;
+        }
+
+        if (kf.pointsPresent)
+        {
+            if (!RwStreamWriteReal(stream, (const RwReal *)geometry->morphTarget[i].verts,
+                                   sizeof(RwV3d) * geometry->numVertices))
+            {
+                return NULL;
+            }
+        }
+
+        if (kf.normalsPresent)
+        {
+            if (!RwStreamWriteReal(stream, (const RwReal *)geometry->morphTarget[i].normals,
+                                   sizeof(RwV3d) * geometry->numVertices))
+            {
+                return NULL;
+            }
+        }
+    }
+
+    if (!_rpMaterialListStreamWrite(&geometry->matList, stream))
+    {
+        return NULL;
+    }
+
+    if (!_rwPluginRegistryWriteDataChunks(&geometryTKList, stream, geometry))
+    {
+        return NULL;
+    }
+
+    return geometry;
 }
 #endif
