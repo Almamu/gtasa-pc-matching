@@ -4130,7 +4130,7 @@ address,size,name,unit
 4cc1d0,944,rwD3D9CheckValid__Texture,Game/ModelInfo/WeaponModelInfo.cpp
 4cc580,64,rwD3D9CheckRasterFormat,Game/ModelInfo/WeaponModelInfo.cpp
 4cc5c0,944,rwD3D9CheckTextureFormat,Game/ModelInfo/WeaponModelInfo.cpp
-4cc970,1024,D3D9DeviceReleaseVideoMemory_0,Game/ModelInfo/WeaponModelInfo.cpp
+4cc970,1024,rxD3D9VideoMemoryRasterListRestore,Game/ModelInfo/WeaponModelInfo.cpp
 4ccd70,240,rwD3D9CreateZBufferRaster,Game/ModelInfo/WeaponModelInfo.cpp
 4cce60,496,rwD3D9RasterCreate,Game/ModelInfo/WeaponModelInfo.cpp
 4cd050,512,RwD3D9RasterCreate,Game/ModelInfo/WeaponModelInfo.cpp

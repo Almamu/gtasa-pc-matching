@@ -789,7 +789,9 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // Sets the camera for TriggerPlayback's camera modes: 1 looks down on the point at unk_97f678, 2 looks at it from
 // TriggerPlayback's coordinates. Draft (5 bytes): in mode 2 the original loads Right.z before m_cameraMatrix.tx for the
 // copy into the RwMatrix (45d1d8), cl the other way round. Not moved in the cracked exe, so it's the source; the
-// matrix set by component, and the RwMatrix copied as CVectors, didn't change it. Left outside NONMATCHING for
+// matrix set by component, and the RwMatrix copied as CVectors, didn't change it; nor did the three CMatrix copies in
+// other orders, Right copied by component in each order, 1-7 extra valued locals, the position copied as a CVector or
+// through GetTranslate(), or a parentheses greedy over every statement. Left outside NONMATCHING for
 // PlayBackThisFrameInterpolation.
 void sub_45d060()
 {

@@ -4129,7 +4129,7 @@ text/004cc170_rwD3D9RasterClose.asm
 text/004cc1d0_rwD3D9CheckValid__Texture.asm
 text/004cc580_rwD3D9CheckRasterFormat.asm
 text/004cc5c0_rwD3D9CheckTextureFormat.asm
-text/004cc970_D3D9DeviceReleaseVideoMemory_0.asm
+text/004cc970_rxD3D9VideoMemoryRasterListRestore.asm
 text/004ccd70_rwD3D9CreateZBufferRaster.asm
 text/004cce60_rwD3D9RasterCreate.asm
 text/004cd050_RwD3D9RasterCreate.asm

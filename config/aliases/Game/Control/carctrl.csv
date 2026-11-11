@@ -8,6 +8,7 @@ name,label
 ??_7CEventAcquaintancePedHate@@6B@,_ZTV25CEventAcquaintancePedHate
 ??_C@_03CCIEDIJN@van?$AA@,unk_858ee0
 ??_ECEventAcquaintancePedHate@@UAEPAXI@Z,??_GCEventAcquaintancePedHate@@UAEPAXI@Z
+??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
 ?Abs@CMaths@@SAMM@Z,_ZN6CMaths3AbsEf
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddAmbulanceOccupants@CCarAI@@SAXPAVCVehicle@@@Z,sub_41c4a0
@@ -34,6 +35,7 @@ name,label
 ?DragCarToPoint@CCarCtrl@@SAXPAVCVehicle@@PAVCVector@@@Z,sub_42ec90
 ?EmptyNodeAddress@@3VCNodeAddress@@A,EmptyNodeAddress
 ?FindGroundZForCoord@CWorld@@SAMMM@Z,_ZN6CWorld19FindGroundZForCoordEff
+?FindLinkBetweenNodes@CPathFind@@QAE?AVCLinkAddress@@VCNodeAddress@@0@Z,sub_451350
 ?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42b470
 ?FindMaximumSpeedForThisCarInTraffic@CCarCtrl@@SAMPAVCVehicle@@@Z,sub_434400
 ?FindNodeClosestToCoorsFavourDirection@CPathFind@@QAE?AVCNodeAddress@@VCVector@@EMM@Z,sub_44fce0
@@ -248,6 +250,7 @@ __real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
 __real@3f060a92,unk_858f20
 __real@3f19999a,unk_858cc8
+__real@3f22f983,unk_858fb8
 __real@3f266666,unk_858f50
 __real@3f333333,unk_858cb0
 __real@3f3d70a4,unk_858f90

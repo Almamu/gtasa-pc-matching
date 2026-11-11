@@ -50,7 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 487a20,src/Game/Control/script5.cpp,?LocateCarCommand@CRunningScript@@QAEXH@Z,matching,752,90,,,,
 487d10,src/Game/Control/script5.cpp,?LocateObjectCommand@CRunningScript@@QAEXH@Z,matching,592,90,,,,
 487f60,src/Game/Control/script5.cpp,?CharInAngledAreaCheckCommand@CRunningScript@@QAEXH@Z,matching,1168,90,,,,
-4883f0,src/Game/Control/script5.cpp,?ObjectInAngledAreaCheckCommand@CRunningScript@@QAEXH@Z,nonmatching,912,90,,,,
+4883f0,src/Game/Control/script5.cpp,?ObjectInAngledAreaCheckCommand@CRunningScript@@QAEXH@Z,matching,912,90,,,,
 488780,src/Game/Control/script5.cpp,?FlameInAngledAreaCheckCommand@CRunningScript@@QAEXH@Z,matching,976,90,,,,
 488b50,src/Game/Control/script5.cpp,?CharInAreaCheckCommand@CRunningScript@@QAEXH@Z,matching,880,90,,,,
 488ec0,src/Game/Control/script5.cpp,?CarInAreaCheckCommand@CRunningScript@@QAEXH@Z,matching,656,90,,,,

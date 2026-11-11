@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern LightsCache:byte
 extern MaxNumLights:byte
 extern _D3D9DeviceReleaseVideoMemory:near
-extern _D3D9DeviceReleaseVideoMemory_0:near
+extern __rxD3D9VideoMemoryRasterListRestore:near
 extern _D3D9RestoreDeviceCallback:byte
 extern __RwD3DAdapterIndex:byte
 extern __RwD3DDevice:byte
@@ -119,7 +119,7 @@ mov eax, dword ptr ds:[unk_c97c2c]
 push eax
 mov edx, dword ptr [eax]
 call dword ptr [edx + 8]
-call near ptr _D3D9DeviceReleaseVideoMemory_0
+call near ptr __rxD3D9VideoMemoryRasterListRestore
 test eax, eax
 je short loc_7f846b
 call near ptr __rwD3D9DynamicVertexBufferRestore

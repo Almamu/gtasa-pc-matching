@@ -124,13 +124,6 @@ CAutomobile *CSetPiece::TryToGenerateCopCar(CVector2D Coors, CVector2D Direction
     return NULL;
 }
 
-// Not matching yet, and not under NONMATCHING as CTaskComplexBeCop and CSetPiece's inline functions, which match, are only
-// emitted because this uses them: nothing links this copy but --nonmatching builds.
-// The same instructions and frame, but for 8 pairs swapped by the scheduler, 45 bytes in all, and each time ours has the integer
-// instruction ahead of the x87 one: in case 1, mov eax, [temp.x] against fild of the y for TargetCoors; in cases 4 and 5, mov edx,
-// time against the fstp of HeightZ, and push 6 against the first fstp of the CVector for the go-to task. Tried, with no change:
-// /G6, /G7, /Oi-, /Ob1, /Ob2, /Gs, /GA, /Gf, /QIfist; moving HeightZ into each case; 0.25f for the 4.0f division in the getters;
-// the functions in the binary's order; 70 more locals. Moving bCullExtraFarAway ahead of DontUseSmallerRemovalRange is worse
 void CSetPiece::Update()
 {
     if (LastActivationTime == 0 || CTimer::GetTimeInMilliseconds() > LastActivationTime + 40000)

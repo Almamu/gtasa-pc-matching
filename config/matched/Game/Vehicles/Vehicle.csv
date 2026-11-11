@@ -131,7 +131,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d6640,src/Game/Vehicles/Vehicle.cpp,?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,matching,1024,90,848710,32,cc,848710
 6d6a40,src/Game/Vehicles/Vehicle.cpp,?SetModelIndex@CVehicle@@UAEXI@Z,matching,448,90,,,,
 6d6c00,src/Game/Vehicles/Vehicle.cpp,?ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z,nonmatching,1968,90,,,,
-6d73b0,src/Game/Vehicles/Vehicle.cpp,?ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z,nonmatching,2064,90,,,,
+6d73b0,src/Game/Vehicles/Vehicle.cpp,?ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z,matching,2064,90,,,,
 6d7bc0,src/Game/Vehicles/Vehicle.cpp,?FindTyreNearestPoint@CVehicle@@QAEIMM@Z,matching,208,90,,,,
 6d7c90,src/Game/Vehicles/Vehicle.cpp,?InflictDamage@CVehicle@@QAEXPAVCEntity@@W4eWeaponType@@MVCVector@@@Z,matching,1632,90,848730,32,cc,848730
 6d82f0,src/Game/Vehicles/Vehicle.cpp,?KillPedsGettingInVehicle@CVehicle@@QAEXXZ,matching,384,90,848750,32,cc,848750
@@ -154,7 +154,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6dfb70,src/Game/Vehicles/Vehicle.cpp,?GetTowHitchPos@CVehicle@@UAE_NAAVCVector@@_NPAV1@@Z,matching,112,90,,,,
 6dfbe0,src/Game/Vehicles/Vehicle.cpp,?GetTowBarPos@CVehicle@@UAE_NAAVCVector@@_NPAV1@@Z,matching,112,90,,,,
 6dfc50,src/Game/Vehicles/Vehicle.cpp,?UpdateTrailerLink@CVehicle@@QAEX_N0@Z,nonmatching,1024,90,,,,
-6e0050,src/Game/Vehicles/Vehicle.cpp,?UpdateTractorLink@CVehicle@@QAEX_N0@Z,nonmatching,944,90,,,,
+6e0050,src/Game/Vehicles/Vehicle.cpp,?UpdateTractorLink@CVehicle@@QAEX_N0@Z,matching,944,90,,,,
 6e0400,src/Game/Vehicles/Vehicle.cpp,?ScanAndMarkTargetForHeatSeekingMissile@CVehicle@@QAEPAVCEntity@@PAV2@@Z,matching,448,90,,,,
 6e05c0,src/Game/Vehicles/Vehicle.cpp,?FireHeatSeakingMissile@CVehicle@@QAEXPAVCEntity@@W4eOrdnanceType@@_N@Z,nonmatching,544,90,,,,
 6e07e0,src/Game/Vehicles/Vehicle.cpp,?PossiblyDropFreeFallBombForPlayer@CVehicle@@QAEXW4eOrdnanceType@@_N@Z,matching,368,90,,,,

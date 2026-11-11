@@ -24,7 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4444b0,src/Game/Control/gangwars.cpp,?ClearTheStreets@CGangWars@@SAXXZ,dual,128,90,,,,
 444530,src/Game/Control/gangwars.cpp,?TellGangMembersTo@CGangWars@@SAXH@Z,dual,736,90,837830,96,cc,837830
 444810,src/Game/Control/gangwars.cpp,?CreateAttackWave@CGangWars@@SA_NHH@Z,matching,3008,90,837890,80,cc,837890
-4453d0,src/Game/Control/gangwars.cpp,?CreateDefendingGroup@CGangWars@@SA_NH@Z,nonmatching,1888,90,8378e0,48,cc,8378e0
+4453d0,src/Game/Control/gangwars.cpp,?CreateDefendingGroup@CGangWars@@SA_NH@Z,matching,1888,90,8378e0,48,cc,8378e0
 445b30,src/Game/Control/gangwars.cpp,?AttackWaveOvercome@CGangWars@@SA_NXZ,matching,256,90,,,,
 445c30,src/Game/Control/gangwars.cpp,?ReleasePedsInAttackWave@CGangWars@@SAH_N_N@Z,dual,496,90,837910,32,cc,837910
 445e20,src/Game/Control/gangwars.cpp,?ReleaseCarsInAttackWave@CGangWars@@SAXXZ,matching,96,90,,,,

@@ -63,21 +63,23 @@ void CQuadTreeNode::GetAllMatching(const CRect &bb, CPtrListSingleLink &Matches)
     }
 }
 
-#ifdef NONMATCHING
-// the original calls FindSector, and turns the recursion into a loop: here it's inlined, at a weighted cost of 66 against
-// the limit of 74. Dead locals, GetCentre and other shapes of FindSector that keep its own bytes didn't move it far enough
+// The list walk is a while, where Android has a for: with the for, cl inlines FindSector (weighted 66 against inlT 74)
+// where the original calls it, as docs/symptoms/2026-11-11-0425 has it. The recursion into the child is a loop either way
 void CQuadTreeNode::GetAllMatching(const CVector2D &position, CPtrListSingleLink &matches)
 {
     CPtrNode *p_LinkNode;
 
-    for (p_LinkNode = m_DataItems.GetHeadPtr(); p_LinkNode; p_LinkNode = p_LinkNode->GetNextPtr())
+    p_LinkNode = m_DataItems.GetHeadPtr();
+    while (p_LinkNode)
+    {
         matches.Add(p_LinkNode->GetPtr());
+        p_LinkNode = p_LinkNode->GetNextPtr();
+    }
 
     Int32 ChildIndex = FindSector(position);
     if (ChildIndex != -1 && mp_Children[ChildIndex])
         mp_Children[ChildIndex]->GetAllMatching(position, matches);
 }
-#endif
 
 void CQuadTreeNode::ForAllMatching(const CRect &bb, void (*fn)(const CRect &, void *))
 {
@@ -93,21 +95,23 @@ void CQuadTreeNode::ForAllMatching(const CRect &bb, void (*fn)(const CRect &, vo
     }
 }
 
-#ifdef NONMATCHING
-// the original calls FindSector, and turns the recursion into a loop: here it's inlined, at a weighted cost of 66 against
-// the limit of 74. Dead locals, GetCentre and other shapes of FindSector that keep its own bytes didn't move it far enough
+// The list walk is a while, where Android has a for: with the for, cl inlines FindSector (weighted 66 against inlT 74)
+// where the original calls it, as docs/symptoms/2026-11-11-0425 has it. The recursion into the child is a loop either way
 void CQuadTreeNode::ForAllMatching(const CVector2D &posn, void (*fn)(const CVector2D &, void *))
 {
     CPtrNode *p_LinkNode;
 
-    for (p_LinkNode = m_DataItems.GetHeadPtr(); p_LinkNode; p_LinkNode = p_LinkNode->GetNextPtr())
+    p_LinkNode = m_DataItems.GetHeadPtr();
+    while (p_LinkNode)
+    {
         fn(posn, p_LinkNode->GetPtr());
+        p_LinkNode = p_LinkNode->GetNextPtr();
+    }
 
     Int32 ChildIndex = FindSector(posn);
     if (ChildIndex != -1 && mp_Children[ChildIndex])
         mp_Children[ChildIndex]->ForAllMatching(posn, fn);
 }
-#endif
 
 Int32 CQuadTreeNode::FindSector(const CRect &bb)
 {
