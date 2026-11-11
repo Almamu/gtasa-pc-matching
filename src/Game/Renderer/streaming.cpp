@@ -2727,28 +2727,27 @@ void CStreaming::RequestSpecialModel(int32 index, const char *pName, int32 flags
     RequestModel(index, flags);
 }
 
-#ifdef NONMATCHING
-// the original has index in esi and pModelInfo in edi, and this swaps them
-// Also tried (gc8): the other locals declared first, posn and size the other way round, no rt, the hierarchy flag
-// set before the name, and 1 to 8 valued locals ahead of everything (25 bytes each); a CStreamingInfo reference is worse.
+// an early return for the model already loaded: written as one if round the reload, index and pModelInfo swap registers
 void CStreaming::RequestPlayerSection(int32 index, const char *pName, int32 flags)
 {
     CClumpModelInfo *pModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(index);
     uint32 size, posn;
     bool rt;
 
-    if (CKeyGen::GetUppercaseKey(pName) != pModelInfo->GetHashKey())
+    if (CKeyGen::GetUppercaseKey(pName) == pModelInfo->GetHashKey())
     {
-        RemoveModel(index);
-        pModelInfo->SetModelName(pName);
-        pModelInfo->SetHasComplexHierarchy(true);
-        rt = ms_pExtraObjectsDir->FindItem(pName, posn, size);
-        ms_aInfoForModel[index].SetCdPosnAndSize(posn & 0xffffff, size);
-        ms_aInfoForModel[index].SetCdImage(posn >> 24);
+        RequestModel(index, flags);
+        return;
     }
+
+    RemoveModel(index);
+    pModelInfo->SetModelName(pName);
+    pModelInfo->SetHasComplexHierarchy(true);
+    rt = ms_pExtraObjectsDir->FindItem(pName, posn, size);
+    ms_aInfoForModel[index].SetCdPosnAndSize(posn & 0xffffff, size);
+    ms_aInfoForModel[index].SetCdImage(posn >> 24);
     RequestModel(index, flags);
 }
-#endif
 
 void CStreaming::RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags)
 {
