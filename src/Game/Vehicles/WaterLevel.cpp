@@ -1044,6 +1044,8 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 // assignments, of the index declarations, an array for the vertices and Android's ThirdIndex-first order changed nothing
 // (nvh2) Also unchanged: ThirdIndex set in each inner arm, the first test's operands swapped, 1 to 5 valued dummy locals;
 // Android's text verbatim is 129 bytes.
+// (n3a) Also unchanged: a CWaterTriangle pointer or an index local for the stores, ++/+= for the count, each inner
+// test inverted (every combination).
 void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                         Int32 Y3, CRenPar P3, UInt32 Flags)
 {
