@@ -1583,7 +1583,6 @@ bool CPlane::AreWeInNoBigPlaneZone()
     return false;
 }
 
-// FAKEMATCH (#1668): matches only with FindPlaneCreationCoors's draft compiled ahead of it.
 // Android's names and locals; PC tests `< 5`, `> 3`, `< 2 && > 4`, `< 1` where Android has `<= 4`, `>= 4`,
 // `== 1 && >= 5`, `<= 0`, tests CGame::currArea first and picks the big plane with a switch
 void CPlane::DoPlaneGenerationAndRemoval()
