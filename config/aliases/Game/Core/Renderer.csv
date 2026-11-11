@@ -11,7 +11,6 @@ name,label
 ?GetIsOnScreen@CEntity@@QAE_NXZ,_ZN7CEntity13GetIsOnScreenEv
 ?GetLightingFromCol@CPhysical@@QBEM_N@Z,_ZNK9CPhysical18GetLightingFromColEb
 ?GetLookDirection@CCamera@@QAEHXZ,_ZN7CCamera16GetLookDirectionEv
-?GetSectorOutOfLine@CWorld@@SAPAVCSector@@HH@Z,sub_407260
 ?InfraredVisionSetLightsForDefaultObjects@CPostEffects@@SAXXZ,_ZN12CPostEffects40InfraredVisionSetLightsForDefaultObjectsEv
 ?InitAlphaAtomicList@CVisibilityPlugins@@SAXXZ,_ZN18CVisibilityPlugins19InitAlphaAtomicListEv
 ?InitAlphaEntityList@CVisibilityPlugins@@SAXXZ,_ZN18CVisibilityPlugins19InitAlphaEntityListEv
