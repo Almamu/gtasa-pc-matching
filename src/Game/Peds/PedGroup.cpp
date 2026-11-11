@@ -10,7 +10,8 @@ struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGrou
 struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
 struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
 struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
-struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48;
+struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
+struct PedGroupPad50;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1086,7 +1087,10 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 
 #ifdef NONMATCHING
 // all but two spots match: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this
-// sets al first, and the second GetEventType comparison loads the two events in another order (#56)
+// sets al first, and the second GetEventType comparison loads the two events in another order (#56). Taking the two
+// base events into locals first (`pHighest`, `pCurrent`, then `pHighest->GetEventType() == pCurrent->GetEventType()`)
+// gives the original's comparison, but a `CPed *pMember` local in the resync loop flips it back, so it goes by symbol
+// numbers. The resync jump stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

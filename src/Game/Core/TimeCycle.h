@@ -136,6 +136,7 @@ public:
     static float GetWaterRed() { return m_CurrentColours.m_fWaterRed; }
     static float GetWaterGreen() { return m_CurrentColours.m_fWaterGreen; }
     static float GetWaterBlue() { return m_CurrentColours.m_fWaterBlue; }
+    static float GetWaterAlpha() { return m_CurrentColours.m_fWaterAlpha; }
     static CTimeCycleBox m_aBoxes[32];
     static Int32 m_NumBoxes;
     static Int32 m_FogReduction;

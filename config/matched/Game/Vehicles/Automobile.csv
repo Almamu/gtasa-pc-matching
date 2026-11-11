@@ -108,7 +108,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a6ae0,src/Game/Vehicles/Automobile.cpp,?OpenDoor@CAutomobile@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,matching,736,90,847f80,48,cc,847f80
 6a6dc0,src/Game/Vehicles/Automobile.cpp,?dmgDrawCarCollidingParticles@CAutomobile@@QAEXABVCVector@@MW4eWeaponType@@@Z,matching,720,90,,,,
 6a7090,src/Game/Vehicles/Automobile.cpp,?ProcessCarOnFireAndExplode@CAutomobile@@QAEXE@Z,matching,1472,90,847fb0,32,cc,847fb0
-6a7650,src/Game/Vehicles/Automobile.cpp,?VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,nonmatching,3760,90,847fd0,32,cc,847fd0
+6a7650,src/Game/Vehicles/Automobile.cpp,?VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,matching,3760,90,847fd0,32,cc,847fd0
 6a8500,src/Game/Vehicles/Automobile.cpp,?ProcessFlyingCarStuff@CAutomobile@@UAEXXZ,matching,128,90,,,,
 6a8580,src/Game/Vehicles/Automobile.cpp,?SpawnFlyingComponent@CAutomobile@@QAEPAVCPhysical@@HI@Z,matching,1664,90,847ff0,32,cc,847ff0
 6a8c00,src/Game/Vehicles/Automobile.cpp,?ProcessBuoyancy@CAutomobile@@QAEXXZ,nonmatching,2688,90,848010,80,cc,848010
@@ -146,7 +146,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6b4200,src/Game/Vehicles/Automobile.cpp,?DeadPedMakesTyresBloody@CPed@@QAEXXZ,matching,528,90,,,,
 6b4410,src/Game/Vehicles/Automobile.cpp,?SetTowLink@CAutomobile@@UAE_NPAVCVehicle@@_N@Z,matching,464,90,,,,
 6b45e0,src/Game/Vehicles/Automobile.cpp,?RcbanditCheckHitWheels@CAutomobile@@QBEGXZ,matching,544,90,,,,
-6b4800,src/Game/Vehicles/Automobile.cpp,?ProcessAI@CAutomobile@@UAE_NAAI@Z,nonmatching,3920,90,,,,
+6b4800,src/Game/Vehicles/Automobile.cpp,?ProcessAI@CAutomobile@@UAE_NAAI@Z,matching,3920,90,,,,
 853480,src/Game/Vehicles/Automobile.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 8534a0,src/Game/Vehicles/Automobile.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 8534c0,src/Game/Vehicles/Automobile.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

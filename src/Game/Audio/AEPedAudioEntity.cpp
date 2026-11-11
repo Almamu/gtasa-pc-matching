@@ -189,8 +189,11 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 
 #ifdef NONMATCHING
 // 2 bytes differ: both swim-wake branches end in the same store and return, and the original keeps the first one's
-// (the second jumps back to it) where cl keeps the second's here. Everything else matches. Neither MIN's nor MAX's
-// arguments the other way round helped.
+// (the second jumps back to it) where cl keeps the second's here. Everything else matches. Both copies of the store and
+// `ret` are there; only the targets of the two selects' jumps differ. Neither MIN's nor MAX's arguments the other way
+// round helped, nor (#1656's shared-return forms) a `return` or `break` after either store, the fade-out as an early
+// `break` or `return` with the fade-in after it, the test the other way round, `CMaths::Max`/`Min`, or a local for the
+// clamped volume.
 void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     float fEventVolume, fOldEmittedVolume;

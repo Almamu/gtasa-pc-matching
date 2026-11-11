@@ -352,13 +352,6 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
                                 winRect.bottom - winRect.top, 0);
 }
 
-// FAKEMATCH (#903): the original reads the flag as a byte, and both of its sites look like a bit-field, which RwVideoMode
-// doesn't have
-struct ModeFlags
-{
-    RwUInt8 exclusive : 1;
-};
-
 // Not accepted, and not in NONMATCHING as sub_745cc0 and sub_745dc0 need its register argument: the original reads the
 // flags with mov ecx / and ecx, 1 / test cl, cl, and its two rwsprintf calls load their arguments in other registers
 static void Resolutions(HWND wnd)
@@ -489,7 +482,7 @@ RwUInt8 isCurrentModeFullscreen()
 
     RwEngineGetVideoModeInfo(&vm, GcurSelVM);
 
-    return ((ModeFlags *)&vm.flags)->exclusive;
+    return (vm.flags & rwVIDEOMODEEXCLUSIVE) != 0;
 }
 
 static void sub_745cc0(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)

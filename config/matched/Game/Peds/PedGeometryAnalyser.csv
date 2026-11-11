@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f1670,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeEntityBoundingBoxPlanesUncached@CPedGeometryAnalyser@@CAXMPBVCVector@@PAV2@PAM@Z,matching,224,90,,,,
 5f1750,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeEntityBoundingBoxSegmentPlanesUncached@CPedGeometryAnalyser@@CAXPBVCVector@@AAV2@PAV2@PAM@Z,matching,320,90,,,,
 5f1890,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeRouteRoundSphere@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCColSphere@@ABVCVector@@2AAV4@3@Z,matching,624,90,,,,
-5f1b00,src/Game/Peds/PedGeometryAnalyser.cpp,?CanPedJumpObstacle@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCEntity@@@Z,nonmatching,112,90,,,,
+5f1b00,src/Game/Peds/PedGeometryAnalyser.cpp,?CanPedJumpObstacle@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCEntity@@@Z,matching,112,90,,,,
 5f1b70,src/Game/Peds/PedGeometryAnalyser.cpp,?CanPedTargetPoint@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCVector@@_N@Z,matching,208,90,,,,
 5f1c40,src/Game/Peds/PedGeometryAnalyser.cpp,?CanPedTargetPed@CPedGeometryAnalyser@@SA_NAAVCPed@@0_N@Z,matching,112,90,,,,
 5f1cb0,src/Game/Peds/PedGeometryAnalyser.cpp,?IsInAir@CPedGeometryAnalyser@@SA_NABVCPed@@@Z,matching,384,90,,,,
