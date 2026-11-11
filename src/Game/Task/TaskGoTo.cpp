@@ -4121,10 +4121,8 @@ bool CTaskSimpleSlideToCoord::ProcessPed(CPed *pPed)
 
     if (bFinishedAnim && f2 < ms_fPosAccuracy * ms_fPosAccuracy)
     {
-        // FAKEMATCH (#1053): the original loads the desired heading before the current one, which only this
-        // local gives (Android: pPed->GetCurrentHeading() - pPed->GetDesireadHeading())
-        const float fDesiredHeading = pPed->m_fDesiredHeading;
-        float fHeadingDiff = CGeneral::LimitRadianAngle(pPed->GetCurrentHeading() - fDesiredHeading);
+        float fHeadingDiff = pPed->GetCurrentHeading() - pPed->GetDesireadHeading();
+        fHeadingDiff = CGeneral::LimitRadianAngle(fHeadingDiff);
         if (CMaths::Abs(fHeadingDiff) < ms_fHeadingAccuracy)
             return true;
     }

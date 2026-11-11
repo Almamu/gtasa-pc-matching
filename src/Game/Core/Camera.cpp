@@ -441,22 +441,6 @@ void CCamera::ProcessFOVLerp()
     }
 }
 
-// FAKEMATCH (#1078): Placeable.h declares them out of line, as other files call 41cc70 and 50e420, but this file has
-// Android's inline bodies; these file-local definitions stand in for the header's inlines
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
-inline CVector CPlaceable::GetUp() const
-{
-    if (m_pMat)
-        return m_pMat->GetUp();
-    return CVector(0.0f, 0.0f, 1.0f);
-}
-
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();

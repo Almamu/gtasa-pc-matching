@@ -402,6 +402,7 @@ public:
     void SetMoveState(eMoveState MoveState);
     eMoveState GetMoveState() const { return m_eMoveState; }
     float GetCurrentHeading() const { return m_fCurrentHeading; }
+    float GetDesireadHeading() const { return m_fDesiredHeading; }
     void SetCurrentHeading(const float fCurrentHeading) { m_fCurrentHeading = fCurrentHeading; }
     int8 GetWeaponSkill();
     int8 GetWeaponSkill(eWeaponType WeaponType);

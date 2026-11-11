@@ -74,9 +74,18 @@ public:
     }
     void AllocateMatrix();
     bool HasFullTransform() { return m_pMat != NULL; }
-    // out of line here (41cc70, 50e420), inline in Android's header
-    CVector GetRight() const;
-    CVector GetUp() const;
+    CVector GetRight() const
+    {
+        if (m_pMat)
+            return m_pMat->GetRight();
+        return m_transform.GetRight();
+    }
+    CVector GetUp() const
+    {
+        if (m_pMat)
+            return m_pMat->GetUp();
+        return CVector(0.0f, 0.0f, 1.0f);
+    }
     // inline as in Android: the large script handlers and CTaskUtilityLineUpPedWithCar::ProcessPed call its copy at
     // 439a80, and the other callers inline it
     void SetOrientation(float ax, float ay, float az)
