@@ -36,7 +36,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 703cc0,src/Game/Renderer/PostEffects.cpp,?ImmediateModeFilterStuffInitialize@CPostEffects@@SAXXZ,matching,704,90,,,,
 703f80,src/Game/Renderer/PostEffects.cpp,?InfraredVision@CPostEffects@@SAXURwRGBA@@0@Z,matching,464,90,,,,
 704150,src/Game/Renderer/PostEffects.cpp,?Fog@CPostEffects@@SAXXZ,matching,640,90,,,,
-7043d0,src/Game/Renderer/PostEffects.cpp,?SetupBackBufferVertex@CPostEffects@@SAXXZ,nonmatching,608,90,,,,
+7043d0,src/Game/Renderer/PostEffects.cpp,?SetupBackBufferVertex@CPostEffects@@SAXXZ,matching,608,90,,,,
 704630,src/Game/Renderer/PostEffects.cpp,?Initialise@CPostEffects@@SAXXZ,matching,112,90,,,,
 7046a0,src/Game/Renderer/PostEffects.cpp,?Update@CPostEffects@@SAXXZ,matching,48,90,,,,
 7046d0,src/Game/Renderer/PostEffects.cpp,?DoScreenModeDependentInitializations@CPostEffects@@SAXXZ,matching,16,90,,,,
