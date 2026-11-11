@@ -6172,7 +6172,8 @@ static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
 #ifdef NONMATCHING
 // Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it), off by two instructions: the original
 // loads TOW_TRAILER_MAX_POS_DIFF and multiplies it by the time step's Max still on the x87 stack (popping that after
-// the compare), where this multiplies the Max in place
+// the compare), where this multiplies the Max in place. The Max first, the compare turned round, Android's MAX, parentheses
+// round the product or the Max, and the magnitude divided by the Max don't give it
 void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
@@ -6546,7 +6547,8 @@ float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
 // 8 bytes off in two spots (fImpulseMagnitude's product in brackets took it from 11): its second DotProduct, for fSpeedAlongRight, multiplies y, z, x in the original where
 // this does z, y, x (either argument order, the sum written out in any order, where fSpeedAlongRight is declared or
-// extra locals give the same), and at the end the original loads the turn force's offset pointer before it stores the
+// extra locals give the same, as do the first DotProduct written out or with its arguments swapped, and the second
+// as `(y + z) + x` or `x + (y + z)`), and at the end the original loads the turn force's offset pointer before it stores the
 // force's y, where this stores first. PC differs from Android in: both stop speeds start at 0.0f with no else arms
 // setting them; bDriving is set by an if/else on bBraking (Android's `!bBraking && ...` puts this in ebp and
 // pWheelState in ebx, the other way round); -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the

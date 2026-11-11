@@ -4149,7 +4149,7 @@ void CAutomobile::Render()
 // in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order, the
 // lighting stored first, the second test's operands either way round and the new height in a named local don't change it,
 // nor do Android's nested if/else for the rear, fabsf, the old height's Abs in a local, 1 to 7 extra valued locals or an
-// if/return CPlaceable::GetPosition()
+// if/return CPlaceable::GetPosition(), Android's unused pModelInfo, or /Ob2, /G6 and /Ox
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
