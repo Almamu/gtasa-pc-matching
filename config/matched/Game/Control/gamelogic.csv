@@ -1,10 +1,12 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4410c0,src/Game/Control/gamelogic.cpp,?GetGameClockMinutes@CClock@@SAEXZ,matching,16,90,,,,
 4410d0,src/Game/Control/gamelogic.cpp,?ResetCamShakeForce@CCamera@@QAEXXZ,matching,16,90,,,,
 441100,src/Game/Control/gamelogic.cpp,?DisableControlsShortCut@CPad@@QAEXXZ,matching,16,90,,,,
 441110,src/Game/Control/gamelogic.cpp,?EnableControlsShortCut@CPad@@QAEXXZ,matching,16,90,,,,
 441130,src/Game/Control/gamelogic.cpp,?SetMoveSpeed@CPhysical@@QAEXMMM@Z,dual,64,90,,,,
 441170,src/Game/Control/gamelogic.cpp,?From@CAcquaintance@@AAEXABV1@@Z,matching,48,90,,,,
 4411a0,src/Game/Control/gamelogic.cpp,??1CWeapon@@QAE@XZ,matching,16,90,,,,
+441200,src/Game/Control/gamelogic.cpp,?ClearEntryExitStack@CEntryExitManager@@SAXXZ,matching,16,90,,,,
 441210,src/Game/Control/gamelogic.cpp,?InitAtStartOfGame@CGameLogic@@SAXXZ,matching,48,90,,,,
 441240,src/Game/Control/gamelogic.cpp,?ForceDeathRestart@CGameLogic@@SAXXZ,matching,80,90,,,,
 441290,src/Game/Control/gamelogic.cpp,?StopPlayerMovingFromDirection@CGameLogic@@SAXHVCVector@@@Z,matching,256,90,,,,

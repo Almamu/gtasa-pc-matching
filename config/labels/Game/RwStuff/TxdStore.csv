@@ -37,6 +37,7 @@ _sub_7317B0,__placed_f7317b0,0
 _sub_7317E0,__placed_f7317e0,0
 _sub_7318E0,__placed_f7318e0,0
 _sub_731BF0,__placed_f731bf0,0
+_sub_731C20,__placed_f731c20,0
 _txdReadFromStream,__placed_f731930,0
 _txdReleaseWithoutUnload,__placed_f731a70,0
 loc_73169a,__placed_f731680,26
@@ -72,6 +73,9 @@ loc_731b87,__placed_f731b80,7
 loc_731ba1,__placed_f731b80,33
 loc_731be3,__placed_f731b80,99
 loc_731c1d,__placed_f731bf0,45
+loc_731c45,__placed_f731c20,37
+loc_731c60,__placed_f731c20,64
+loc_731c70,__placed_f731c20,80
 loc_731ce9,__placed_f731cd0,25
 loc_731cf1,__placed_f731cd0,33
 loc_731d06,__placed_f731cd0,54

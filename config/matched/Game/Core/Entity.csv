@@ -15,6 +15,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 532970,src/Game/Core/Entity.cpp,?Remove@CPtrNodeSingleLink@@QAEXAAVCPtrListSingleLink@@PAV1@@Z,matching,48,90,,,,
 5329a0,src/Game/Core/Entity.cpp,?Add@CPtrNodeDoubleLink@@QAEXAAVCPtrListDoubleLink@@@Z,matching,32,90,,,,
 5329c0,src/Game/Core/Entity.cpp,?Remove@CPtrNodeDoubleLink@@QAEXAAVCPtrListDoubleLink@@@Z,matching,48,90,,,,
+532a10,src/Game/Core/Entity.cpp,?GetDontCollideWithFlyer@CAtomicModelInfo@@QBEIXZ,matching,16,90,,,,
+532a20,src/Game/Core/Entity.cpp,?GetIsCrane@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
 532a40,src/Game/Core/Entity.cpp,?SetCreateDamagedVersion@CDamageAtomicModelInfo@@SAX_N@Z,matching,16,90,,,,
 532a50,src/Game/Core/Entity.cpp,?GlassObjectKeepsOwnModel@CGlass@@SA_NPAVCEntity@@@Z,matching,48,90,,,,
 532a90,src/Game/Core/Entity.cpp,??0CEntity@@QAE@XZ,matching,80,90,,,,

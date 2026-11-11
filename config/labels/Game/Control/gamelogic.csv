@@ -30,10 +30,12 @@ _ZN7CWeaponC2Ev,__placed_f441e00,0
 _ZN7CWeaponD2Ev,__placed_f4411a0,0
 _ZN9CPhysical12SetMoveSpeedEfff,__placed_f441130,0
 _ZNK10CPlaceable10GetHeadingEv,__placed_f441db0,0
+_sub_4410C0,__placed_f4410c0,0
 _sub_4410D0,__placed_f4410d0,0
 _sub_441100,__placed_f441100,0
 _sub_441110,__placed_f441110,0
 _sub_441170,__placed_f441170,0
+_sub_441200,__placed_f441200,0
 _sub_441DD0,__placed_f441dd0,0
 loc_4412b9,__placed_f441290,41
 loc_4412d7,__placed_f441290,71

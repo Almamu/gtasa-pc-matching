@@ -146,6 +146,7 @@ _eh_unwind_483bd0_6,__placed_x483bd0,84
 _eh_unwind_483bd0_7,__placed_x483bd0,98
 _sub_481050,__placed_f481050,0
 _sub_481080,__placed_f481080,0
+_sub_4810B0,__placed_f4810b0,0
 def_484D4D,__placed_f483bd0,4848
 jpt_484D4D,__placed_f483bd0,7256
 loc_481063,__placed_f481050,19

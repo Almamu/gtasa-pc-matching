@@ -268,6 +268,8 @@ _eh_unwind_490db0_8,__placed_x490db0,126
 _eh_unwind_490db0_9,__placed_x490db0,112
 _sub_48E170,__placed_f48e170,0
 _sub_48E1B0,__placed_f48e1b0,0
+_sub_48E350,__placed_f48e350,0
+_sub_48E730,__placed_f48e730,0
 def_491E1F,__placed_f490db0,4384
 jpt_491E1F,__placed_f490db0,7824
 loc_48df06,__placed_f48deb0,86

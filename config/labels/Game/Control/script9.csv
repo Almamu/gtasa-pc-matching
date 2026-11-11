@@ -1,4 +1,6 @@
 label,base,offset
+??1CTaskSimpleTogglePedThreatScanner@@UAE@XZ,__placed_f492d40,0
+??_GCTaskSimpleTogglePedThreatScanner@@UAEPAXI@Z,__placed_f492df0,0
 ?removeSearchlight@CTheScripts@@QAEXI@Z,__placed_f493160,0
 @@opcode_0642,__placed_f493fe0,62
 @@opcode_0643,__placed_f493fe0,205
@@ -232,11 +234,13 @@ _eh_unwind_496e00_6,__placed_x496e00,81
 _eh_unwind_496e00_7,__placed_x496e00,95
 _eh_unwind_496e00_8,__placed_x496e00,109
 _eh_unwind_496e00_9,__placed_x496e00,123
+_sub_492CF0,__placed_f492cf0,0
 _sub_493710,__placed_f493710,0
 _sub_496060,__placed_f496060,0
 def_4983D5,__placed_f496e00,7828
 jpt_4983D5,__placed_f496e00,8864
 jpt_498481,__placed_f496e00,8916
+loc_492e08,__placed_f492df0,24
 loc_492f9f,__placed_f492f90,15
 loc_492fb0,__placed_f492f90,32
 loc_492ff4,__placed_f492fd0,36

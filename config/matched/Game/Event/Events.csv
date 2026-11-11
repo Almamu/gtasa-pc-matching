@@ -20,6 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4abe90,src/Game/Event/Events.cpp,?GetStaticCounter@CPedIntelligence@@QBEHXZ,matching,16,90,,,,
 4abee0,src/Game/Event/Events.cpp,?GetMaxInformRespectedFriendDistance@CPedIntelligence@@QBEMXZ,matching,16,90,,,,
 4abf30,src/Game/Event/Events.cpp,?GetDirectionGoingRoundCar@CTaskComplexWalkRoundCar@@QAE?BHXZ,matching,16,90,,,,
+4abf80,src/Game/Event/Events.cpp,?GetEventPool@CPools@@SAAAV?$CPool@VCEvent@@$$BY0EE@D@@XZ,matching,16,90,,,,
 4abf90,src/Game/Event/Events.cpp,?SetKnockedOffBike@CTaskSimpleCarSetPedOut@@QAEXXZ,matching,16,90,,,,
 4abfc0,src/Game/Event/Events.cpp,??0CEvent@@QAE@XZ,matching,32,90,,,,
 4abfe0,src/Game/Event/Events.cpp,?AffectsPed@CEvent@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
@@ -103,6 +104,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ad430,src/Game/Event/Events.cpp,?AccountForPedDamageStats@CPedDamageResponseCalculator@@AAEXPAVCPed@@AAVCPedDamageResponse@@@Z,matching,288,90,,,,
 4ad550,src/Game/Event/Events.cpp,?AccountForPedArmour@CPedDamageResponseCalculator@@AAEXPAVCPed@@AAVCPedDamageResponse@@@Z,matching,192,90,,,,
 4ad610,src/Game/Event/Events.cpp,?ComputeWillForceDeath@CPedDamageResponseCalculator@@AAE_NPAVCPed@@AAVCPedDamageResponse@@@Z,matching,496,90,,,,
+4ad800,src/Game/Event/Events.cpp,?IsBleedingWeapon@CPedDamageResponseCalculator@@AAE_NPAVCPed@@@Z,matching,48,90,,,,
 4ad830,src/Game/Event/Events.cpp,??0CEventDamage@@QAE@PAVCEntity@@IW4eWeaponType@@W4ePedPieceTypes@@E_N3@Z,matching,224,90,839ac0,32,cc,839ac0
 4ad910,src/Game/Event/Events.cpp,?GetEventType@CEventDamage@@UBEHXZ,matching,16,90,,,,
 4ad920,src/Game/Event/Events.cpp,?GetLifeTime@CEventDamage@@UBEHXZ,matching,16,90,,,,

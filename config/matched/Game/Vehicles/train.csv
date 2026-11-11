@@ -4,6 +4,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d62a0,src/Game/Vehicles/train.cpp,?IsComponentPresent@CVehicle@@UBE_NH@Z,matching,16,90,,,,
 6d6340,src/Game/Vehicles/train.cpp,?BlowUpCar@CVehicle@@UAEXPAVCEntity@@E@Z,matching,16,90,,,,
 6f5370,src/Game/Vehicles/train.cpp,??0CTrainNode@@QAE@XZ,matching,16,90,,,,
+6f5380,src/Game/Vehicles/train.cpp,?SetCoorsX@CTrainNode@@QAEXM@Z,matching,32,90,,,,
+6f53a0,src/Game/Vehicles/train.cpp,?SetCoorsY@CTrainNode@@QAEXM@Z,matching,32,90,,,,
+6f5420,src/Game/Vehicles/train.cpp,?GetCoorsZ@CTrainNode@@QAEMXZ,matching,32,90,,,,
+6f5440,src/Game/Vehicles/train.cpp,?GetCoors@CTrainNode@@QAE?AVCVector@@XZ,matching,80,90,,,,
 6f5490,src/Game/Vehicles/train.cpp,?SetLengthFromStart@CTrainNode@@QAEXM@Z,matching,32,90,,,,
 6f54b0,src/Game/Vehicles/train.cpp,?GetLengthFromStart@CTrainNode@@QAEMXZ,matching,32,90,,,,
 6f54d0,src/Game/Vehicles/train.cpp,??1CTrain@@UAE@XZ,matching,96,90,848a80,32,cc,848a80

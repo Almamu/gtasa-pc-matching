@@ -18,6 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48e170,src/Game/Control/script8.cpp,?Clear@CPointRoute@@QAEXXZ,matching,16,90,,,,
 48e180,src/Game/Control/script8.cpp,?Add@CPointRoute@@QAE_NABVCVector@@@Z,matching,48,90,,,,
 48e1b0,src/Game/Control/script8.cpp,?GetResponseTaskType@CEventEditableResponse@@QBEHXZ,matching,16,90,,,,
+48e350,src/Game/Control/script8.cpp,?SetGroupCreatedBy@CPedGroup@@QAEXH@Z,matching,16,90,,,,
 48e360,src/Game/Control/script8.cpp,??0CTaskSimpleSay@@QAE@HH@Z,matching,48,90,,,,
 48e390,src/Game/Control/script8.cpp,?Clone@CTaskSimpleSay@@UBEPAVCTask@@XZ,matching,144,90,8385b0,32,cc,8385b0
 48e420,src/Game/Control/script8.cpp,?GetTaskType@CTaskSimpleSay@@UBEHXZ,matching,16,90,,,,
@@ -34,6 +35,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48e6f0,src/Game/Control/script8.cpp,?GetWanderType@CTaskComplexWanderCriminal@@UBEHXZ,matching,16,90,,,,
 48e700,src/Game/Control/script8.cpp,??_GCTaskComplexWanderCriminal@@UAEPAXI@Z,matching,32,90,,,,
 48e720,src/Game/Control/script8.cpp,??1CTaskComplexWanderCriminal@@UAE@XZ,matching,16,90,,,,
+48e730,src/Game/Control/script8.cpp,?AddTaskSecondarySay@CPedIntelligence@@QAEXPAVCTask@@@Z,matching,32,90,,,,
 48e750,src/Game/Control/script8.cpp,??0CTaskSimplePause@@QAE@H@Z,matching,48,90,,,,
 48e900,src/Game/Control/script8.cpp,??1CTaskSimpleCower@@UAE@XZ,matching,16,90,,,,
 48e930,src/Game/Control/script8.cpp,??1CTaskSimpleScratchHead@@UAE@XZ,matching,16,90,,,,
