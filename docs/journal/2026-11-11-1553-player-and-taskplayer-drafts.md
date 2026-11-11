@@ -16,8 +16,9 @@ now match:
 - `CTaskSimpleSwim::ProcessPed` (68b1c0): Android's early returns (the zero register), `SWIM_PLAYER_TARGET_RANGE` for the
   original's 0.5 at 870878, and parentheses round the gasp test's product.
 
-Drafts improved: `PlayerControlFighter` (tests `nBreakOutCommand > 0`, the original's `jbe`) and `ProcessLookAroundCam`
-(`CamPos` built by assignment).
+Drafts improved: `CPlayerInfo::Process` (56f8d0: with TaxiTimer's statement ahead of Score's, everything but the taxi
+fare block matches), `PlayerControlFighter` (tests `nBreakOutCommand > 0`, the original's `jbe`) and
+`ProcessLookAroundCam` (`CamPos` built by assignment).
 
 ## Learned
 
@@ -29,11 +30,11 @@ Six symptom files, 2026-11-11-1553-*. Also:
 - `CPlayerPedData::operator=` (45c4b0): `dual.py` says VC10 compiles our source to Steam's 460b10 (likely pair), but the
   cl 13 side isn't equivalent: the first nine bit copies of the flags word at 0x34 are missing in our base, where
   HOODLUM nopped SecuROM's check, so it can't be recorded dual.
-- The #1706 greedy parentheses search found nothing in `ProcessControlInput`, `ProcessLookAroundCam`,
-  `RecordThisFrame` (see the PR for `Process` and `ProcessPlayerWeapon`).
+- The #1706 greedy parentheses search (single-line assignments) found nothing in `ProcessControlInput`,
+  `ProcessLookAroundCam`, `RecordThisFrame`, `Process` or `ProcessPlayerWeapon`.
 
 ## Next
 
 `IsThisVehicleUsedInRecording` (45de40) and `sub_45d060` (45d060) are register and scheduling differences only; the big
-ones (`CPlayerInfo::Process`, `ProcessPlayerWeapon`, `CTaskSimpleSwim::ProcessControlInput`, the replay recorder and
+ones (`ProcessPlayerWeapon`, `CTaskSimpleSwim::ProcessControlInput`, the replay recorder and
 player) are where they were.
