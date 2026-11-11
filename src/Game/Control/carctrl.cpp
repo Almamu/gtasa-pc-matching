@@ -2651,15 +2651,15 @@ void CCarCtrl::SteerAIHeliToLand(CAutomobile *pVeh)
     }
 }
 
-#ifdef NONMATCHING
-// 4 bytes: in the side speed's dot product the original loads the right vector's x before the move speed's
-// (fld [eax]; fmul [esi + 0x44]) and the move speed first for y and z; swapping the arguments swaps all three, and
-// neither the other dot product's order, GetMoveSpeed() nor the products written out moved it.
+// FAKEMATCH (#FMX): the unused AutoPilot reference and the Random local are not Android's. Without them the side
+// speed's dot product loads its x term the other way round (fld [eax]; fmul [esi + 0x44]), which follows the function's
+// count of valued locals (docs/symptoms/2026-11-09-1505-*); Android's unused ThrottleExtra is one of them.
 // Unlike Android's: the yaw multiplied by -1, and the throttle set to 0.3 and then added to in each arm of the height
 // test
 void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
+    CAutoPilot &AutoPilot = pVeh->AutoPilot;
 
     float FlightDirection =
         CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
@@ -2700,7 +2700,10 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
     else
         pHeli->m_fThrottleControl += HeightDiff / 5.0f;
 
-    pHeli->m_fThrottleControl += ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
+    float Random = ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
+    pHeli->m_fThrottleControl += Random;
+
+    float ThrottleExtra = pHeli->m_fThrottleControl - 0.5f;  // unused, as in Android
 
     pHeli->m_fThrottleControl = MAX(0.0f, MIN(pHeli->m_fThrottleControl, 1.0f));
 
@@ -2725,7 +2728,6 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
         pHeli->m_fPitchControl = ForwardSpeed;
     }
 }
-#endif
 
 // Four times a second, a rocket from alternate sides at a target within 80 m and 7 m of the line straight ahead.
 // The weapon tests in the other order from Android's, and T the forward vector plus the position
