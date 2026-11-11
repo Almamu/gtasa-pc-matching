@@ -59,7 +59,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 65f590,src/Game/Task/TaskGangs.cpp,?CreateNextSubTask@CTaskComplexTrackEntity@@UAEPAVCTask@@PAVCPed@@@Z,matching,368,90,8444a0,48,cc,8444a0
 65f700,src/Game/Task/TaskGangs.cpp,?CreateFirstSubTask@CTaskComplexTrackEntity@@UAEPAVCTask@@PAVCPed@@@Z,matching,96,90,,,,
 65f760,src/Game/Task/TaskGangs.cpp,?SetOffsetPos@CTaskComplexTrackEntity@@QAEXVCVector@@@Z,matching,32,90,,,,
-65f780,src/Game/Task/TaskGangs.cpp,?CalcTargetPos@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z,nonmatching,432,90,,,,
+65f780,src/Game/Task/TaskGangs.cpp,?CalcTargetPos@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z,matching,432,90,,,,
 65f930,src/Game/Task/TaskGangs.cpp,?CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z,matching,384,90,,,,
 65fab0,src/Game/Task/TaskGangs.cpp,?GetDistToTargetSq@CTaskComplexTrackEntity@@QAEMXZ,matching,16,90,,,,
 65fac0,src/Game/Task/TaskGangs.cpp,??0CTaskGangHassleVehicle@@QAE@PAVCVehicle@@HEMM@Z,matching,144,90,8444d0,32,cc,8444d0
