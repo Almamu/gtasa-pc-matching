@@ -13,6 +13,10 @@
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../RwStuff/MemoryMgr.h"
+// the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84cd40, #383): its 0.005 at 85f43c comes
+// after AETwinLoopSoundManager.cpp's .rdata and before this file's Windows Media GUIDs, and its store, b6b96c, right
+// before userTracksStuff
+#include "../Core/Camera.h"
 
 // PC only, the DLLs of the decoders that need them: wmvcore.dll for Windows Media and QuickTime's
 bool loadWmvcore();

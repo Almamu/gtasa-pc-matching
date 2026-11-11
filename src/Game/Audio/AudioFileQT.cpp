@@ -4,6 +4,9 @@
 #include <stddef.h>
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
+// the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84cb50, #383): its 0.005 at 85f36c comes
+// right before CAudioFileQT's vtable, and its store, b61d74, right after g_quickTimeLoaded
+#include "../Core/Camera.h"
 
 // QuickTime 6's, as far as the decoder goes: QTML's functions are C ones
 typedef short OSErr;

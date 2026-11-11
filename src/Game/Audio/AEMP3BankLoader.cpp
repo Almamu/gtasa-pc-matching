@@ -2,6 +2,10 @@
 #include "../Core/FileMgr.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "AEDataStream.h"
+// not in Android's, but the original's file works out Camera.h's and handlingMgr.h's constants at startup (84c600-84c6a0,
+// #383): their 0.005, 3.6 and 50 at 85f178 come right before this file's strings, after AEBankLoader.cpp's
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 char *getDvdGamePath();
 
