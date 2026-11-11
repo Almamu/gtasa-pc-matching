@@ -199,11 +199,6 @@ static void *UVAnimCopy(void *dstObject, const void *srcObject, RwInt32 offset, 
     return dstObject;
 }
 
-/* Draft (#353): cl unrolls the first loop, which the game keeps, and keeps flags in binaryLength's stack slot where
- * the game gives it one of its own (push ecx). Written as a do-while, the loop and frame match, and what's left is
- * RenderWare's compiler's epilogues: the game returns each failed call's NULL through an epilogue of its own, with the
- * 0 the call left in eax, where cl shares one with an xor eax, eax. The SDK's rpuvanim.obj (48 build 9044) has the
- * game's bytes. Not in #ifdef NONMATCHING, as RpUVAnimPluginAttach registers it. */
 static RwStream *UVAnimWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                              RwInt32 sizeInObject)
 {
@@ -212,8 +207,9 @@ static RwStream *UVAnimWrite(RwStream *stream, RwInt32 binaryLength, const void 
     RwInt32 flags;
     RwUInt32 i;
 
-    size = sizeof(RwUInt32);
+    /* flags first: Android sets size first, which stores flags after the two registers */
     flags = 0;
+    size = sizeof(RwUInt32);
     for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
     {
         RtAnimInterpolator *interp = materialExt->interp[i];
