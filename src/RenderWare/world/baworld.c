@@ -80,6 +80,332 @@ static RwFreeList _rpWorldListFreeList;
  * two of it. Android has {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL}, and the asm {0x70, 0x70, 0, 0, NULL,
  * NULL}. */
 
+void _rpWorldSectorDeinstanceAll(RpSector *sector)
+{
+    switch (sector->type)
+    {
+    case rwSECTORATOMIC:
+    {
+        RpWorldSector *worldSector = (RpWorldSector *)sector;
+        RwLLLink *cur, *end;
+
+        if (worldSector->repEntry)
+        {
+            RwResourcesFreeResEntry(worldSector->repEntry);
+        }
+
+        cur = rwLinkListGetFirstLLLink(&worldSector->collAtomicsInWorldSector);
+        end = rwLinkListGetTerminator(&worldSector->collAtomicsInWorldSector);
+        while (cur != end)
+        {
+            RpTie *tie = rwLLLinkGetData(cur, RpTie, lAtomicInWorldSector);
+
+            cur = rwLLLinkGetNext(cur);
+            _rpTieDestroy(tie);
+        }
+
+        cur = rwLinkListGetFirstLLLink(&worldSector->lightsInWorldSector);
+        end = rwLinkListGetTerminator(&worldSector->lightsInWorldSector);
+        while (cur != end)
+        {
+            RpLightTie *lightTie = rwLLLinkGetData(cur, RpLightTie, lightInWorldSector);
+
+            cur = rwLLLinkGetNext(cur);
+            _rpLightTieDestroy(lightTie);
+        }
+
+        _rwPluginRegistryDeInitObject(&sectorTKList, worldSector);
+
+        if (worldSector->mesh)
+        {
+            _rpMeshDestroy(worldSector->mesh);
+            worldSector->mesh = NULL;
+        }
+        break;
+    }
+    case rwSECTORBUILD:
+        break;
+    default:
+    {
+        RpPlaneSector *planeSector = (RpPlaneSector *)sector;
+
+        if (planeSector->leftSubTree)
+        {
+            _rpWorldSectorDeinstanceAll(planeSector->leftSubTree);
+        }
+        if (planeSector->rightSubTree)
+        {
+            _rpWorldSectorDeinstanceAll(planeSector->rightSubTree);
+        }
+        break;
+    }
+    }
+}
+
+void _rpWorldSectorDestroyRecurse(RpSector *sector)
+{
+    switch (sector->type)
+    {
+    case rwSECTORATOMIC:
+    {
+        RpWorldSector *worldSector = (RpWorldSector *)sector;
+        RwLLLink *cur, *end;
+        RwInt32 i;
+
+        if (worldSector->repEntry)
+        {
+            RwResourcesFreeResEntry(worldSector->repEntry);
+        }
+
+        cur = rwLinkListGetFirstLLLink(&worldSector->collAtomicsInWorldSector);
+        end = rwLinkListGetTerminator(&worldSector->collAtomicsInWorldSector);
+        while (cur != end)
+        {
+            RpTie *tie = rwLLLinkGetData(cur, RpTie, lAtomicInWorldSector);
+
+            cur = rwLLLinkGetNext(cur);
+            _rpTieDestroy(tie);
+        }
+
+        cur = rwLinkListGetFirstLLLink(&worldSector->lightsInWorldSector);
+        end = rwLinkListGetTerminator(&worldSector->lightsInWorldSector);
+        while (cur != end)
+        {
+            RpLightTie *lightTie = rwLLLinkGetData(cur, RpLightTie, lightInWorldSector);
+
+            cur = rwLLLinkGetNext(cur);
+            _rpLightTieDestroy(lightTie);
+        }
+
+        _rwPluginRegistryDeInitObject(&sectorTKList, worldSector);
+
+        if (worldSector->vertices)
+        {
+            RwFree(worldSector->vertices);
+            worldSector->vertices = NULL;
+        }
+        if (worldSector->normals)
+        {
+            RwFree(worldSector->normals);
+            worldSector->normals = NULL;
+        }
+        if (worldSector->preLitLum)
+        {
+            RwFree(worldSector->preLitLum);
+            worldSector->preLitLum = NULL;
+        }
+        if (worldSector->triangles)
+        {
+            RwFree(worldSector->triangles);
+            worldSector->triangles = NULL;
+        }
+        for (i = 0; i < rwMAXTEXTURECOORDS; i++)
+        {
+            if (worldSector->texCoords[i])
+            {
+                RwFree(worldSector->texCoords[i]);
+                worldSector->texCoords[i] = NULL;
+            }
+        }
+        if (worldSector->mesh)
+        {
+            _rpMeshDestroy(worldSector->mesh);
+            worldSector->mesh = NULL;
+        }
+
+        RwFree(sector);
+        break;
+    }
+    case rwSECTORBUILD:
+        RwFree(sector);
+        break;
+    default:
+    {
+        RpPlaneSector *planeSector = (RpPlaneSector *)sector;
+
+        if (planeSector->leftSubTree)
+        {
+            _rpWorldSectorDestroyRecurse(planeSector->leftSubTree);
+        }
+        planeSector->leftSubTree = NULL;
+        if (planeSector->rightSubTree)
+        {
+            _rpWorldSectorDestroyRecurse(planeSector->rightSubTree);
+        }
+        planeSector->rightSubTree = NULL;
+
+        RwFree(sector);
+        break;
+    }
+    }
+}
+
+RpWorldSector *_rpSectorDefaultRenderCallBack(RpWorldSector *sector)
+{
+    RxPipeline *pipeline;
+
+    if (sector->numTriangles <= 0)
+    {
+        return sector;
+    }
+
+    pipeline = sector->pipeline;
+    if (!pipeline)
+    {
+        pipeline = ((RpWorld *)RWSRCGLOBAL(curWorld))->pipeline;
+        if (!pipeline)
+        {
+            pipeline = RXPIPELINEGLOBAL(currentWorldSectorPipeline);
+        }
+    }
+
+    if (!RxPipelineExecute(pipeline, sector, TRUE))
+    {
+        return NULL;
+    }
+
+    return sector;
+}
+
+RwBool _rpWorldForAllGlobalLights(RpLightCallBack callBack, void *pData)
+{
+    RpWorld *world;
+    RwLLLink *cur, *end, *next;
+
+    world = (RpWorld *)RWSRCGLOBAL(curWorld);
+
+    cur = rwLinkListGetFirstLLLink(&world->directionalLightList);
+    end = rwLinkListGetTerminator(&world->directionalLightList);
+    while (cur != end)
+    {
+        RpLight *light = rwLLLinkGetData(cur, RpLight, inWorld);
+
+        next = rwLLLinkGetNext(cur);
+        if (light)
+        {
+            if (!callBack(light, pData))
+            {
+                break;
+            }
+        }
+        cur = next;
+    }
+
+    return TRUE;
+}
+
+#ifdef NONMATCHING
+/* Only the prologue differs: the original loads sector into eax before saving ebx, ebp, esi and edi, then takes the
+ * list's end with lea edi, [eax + 40h] and its first link with mov eax, [eax + 40h]; cl loads sector into edi after the
+ * pushes and adds 40h to it. The epilogue matches with return sector in the loop (a break gives a second one). The
+ * terminator in the loop's test or in a local, a for loop, the declaration order and a local for the light all
+ * compile the same. */
+RpWorldSector *_rpWorldSectorForAllLocalLights(RpWorldSector *sector, RpLightCallBack callBack, void *pData)
+{
+    RwLLLink *cur, *end, *next;
+
+    cur = rwLinkListGetFirstLLLink(&sector->lightsInWorldSector);
+    end = rwLinkListGetTerminator(&sector->lightsInWorldSector);
+    while (cur != end)
+    {
+        RpLightTie *lightTie = rwLLLinkGetData(cur, RpLightTie, lightInWorldSector);
+
+        next = rwLLLinkGetNext(cur);
+        if (lightTie->light)
+        {
+            if (!callBack(lightTie->light, pData))
+            {
+                return sector;
+            }
+        }
+        cur = next;
+    }
+
+    return sector;
+}
+#endif
+
+RwBool _rpWorldFindBBox(RpWorld *world, RwBBox *boundingBox)
+{
+    RpSector *sector;
+    RpSector *sectorStack[rpWORLDMAXBSPDEPTH];
+    RwInt32 stack;
+    RwBool doneFirst;
+
+    sector = world->rootSector;
+    stack = 0;
+    doneFirst = FALSE;
+
+    do
+    {
+        if (sector->type < 0)
+        {
+            RpWorldSector *worldSector = (RpWorldSector *)sector;
+
+            if (!doneFirst)
+            {
+                RwBBoxInitialize(boundingBox, &worldSector->tightBoundingBox.inf);
+                doneFirst = TRUE;
+            }
+            else
+            {
+                RwBBoxAddPoint(boundingBox, &worldSector->tightBoundingBox.inf);
+            }
+            RwBBoxAddPoint(boundingBox, &worldSector->tightBoundingBox.sup);
+
+            sector = sectorStack[stack--];
+        }
+        else
+        {
+            RpPlaneSector *planeSector = (RpPlaneSector *)sector;
+
+            sector = planeSector->leftSubTree;
+            sectorStack[++stack] = planeSector->rightSubTree;
+        }
+    } while (stack >= 0);
+
+    return TRUE;
+}
+
+RpWorld *_rpWorldSetupSectorBoundingBoxes(RpWorld *world)
+{
+    RwInt32 nStack;
+    RpSector *sector, *sectorStack[rpWORLDMAXBSPDEPTH];
+    RwBBox bbox, bboxStack[rpWORLDMAXBSPDEPTH];
+
+    sector = world->rootSector;
+    nStack = 0;
+    bbox = world->boundingBox;
+
+    while (nStack >= 0)
+    {
+        if (sector->type < 0)
+        {
+            RpWorldSector *worldSector = (RpWorldSector *)sector;
+
+            worldSector->boundingBox = bbox;
+
+            sector = sectorStack[nStack];
+            bbox = bboxStack[nStack];
+            nStack--;
+        }
+        else
+        {
+            RpPlaneSector *plane = (RpPlaneSector *)sector;
+
+            nStack++;
+            sectorStack[nStack] = plane->rightSubTree;
+            bboxStack[nStack] = bbox;
+            SETCOORD(bboxStack[nStack].inf, plane->type, plane->rightValue);
+
+            SETCOORD(bbox.sup, plane->type, plane->leftValue);
+            sector = plane->leftSubTree;
+        }
+    }
+
+    return world;
+}
+
 void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize)
 {
     RpListedWorld *listedWorld;
@@ -153,6 +479,253 @@ RpWorld *RpWorldLock(RpWorld *world)
             sectorStack[++stack] = planeSector->rightSubTree;
         }
     }
+
+    return world;
+}
+
+#ifdef NONMATCHING
+/* RpWorldUnlock's draft, with its helper. The original inlines WorldBuildMeshAtomicSector, which cl doesn't without
+ * __forceinline (the helper isn't in the game, so it has to be inlined here to link). The code is then the same but for
+ * registers and saves: the original keeps world in ebp and the build mesh in
+ * edi and saves all four registers on entry, where cl keeps world in edi and the build mesh in ebp and saves ebp after
+ * the test for a world without sectors (632 bytes differ). Wrapping the loop in if (sector) saves them all on entry but
+ * moves the NULL return to the end; the declaration order, a do-while loop and matBase assigned apart change nothing.
+ *
+ * Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the sector's distinct textures,
+ * rasters and pipelines, which this counts in three lists as big as the world's material list */
+static __forceinline RpWorld *WorldBuildMeshAtomicSector(RpWorld *world, RpBuildMesh *buildMesh,
+                                                         RpWorldSector *worldSector, RpMaterial **matBase)
+{
+    RpMeshHeader *mesh;
+    RwUInt16 numTextures = 0;
+    RwUInt16 numRasters = 0;
+    RwUInt16 numPipelines = 0;
+
+    if (world->matList.numMaterials)
+    {
+        RwInt32 size = world->matList.numMaterials * sizeof(void *);
+        RwTexture **textures = (RwTexture **)RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_TEXTURE);
+        RwRaster **rasters = (RwRaster **)RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_WORLDMODULE);
+        RxPipeline **pipelines = (RxPipeline **)RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_WORLDMODULE);
+        RwInt32 i;
+
+        for (i = 0; i < worldSector->numTriangles; i++)
+        {
+            RpTriangle *triangle = &worldSector->triangles[i];
+            RpMaterial *material = matBase[triangle->matIndex];
+            RwTexture *texture = material->texture;
+            RwRaster *raster = NULL;
+            RxPipeline *pipeline;
+            RwUInt16 textureIndex, rasterIndex, pipelineIndex;
+
+            for (textureIndex = 0; textureIndex < numTextures; textureIndex++)
+            {
+                if (textures[textureIndex] == texture)
+                {
+                    break;
+                }
+            }
+            if (textureIndex == numTextures)
+            {
+                textures[numTextures++] = texture;
+            }
+
+            if (texture)
+            {
+                raster = texture->raster;
+            }
+
+            for (rasterIndex = 0; rasterIndex < numRasters; rasterIndex++)
+            {
+                if (rasters[rasterIndex] == raster)
+                {
+                    break;
+                }
+            }
+            if (rasterIndex == numRasters)
+            {
+                rasters[numRasters++] = raster;
+            }
+
+            pipeline = material->pipeline;
+
+            for (pipelineIndex = 0; pipelineIndex < numPipelines; pipelineIndex++)
+            {
+                if (pipelines[pipelineIndex] == pipeline)
+                {
+                    break;
+                }
+            }
+            if (pipelineIndex == numPipelines)
+            {
+                pipelines[numPipelines++] = pipeline;
+            }
+
+            _rpBuildMeshAddTriangle(buildMesh, material, triangle->vertIndex[0], triangle->vertIndex[1],
+                                    triangle->vertIndex[2], triangle->matIndex, textureIndex, rasterIndex,
+                                    pipelineIndex);
+        }
+
+        RwFree(textures);
+        RwFree(rasters);
+        RwFree(pipelines);
+    }
+
+    mesh = _rpMeshOptimise(buildMesh, (RpWorldGetFlags(world) & rpWORLDTRISTRIP) ? rpMESHHEADERTRISTRIP : 0);
+    if (!mesh)
+    {
+        return NULL;
+    }
+
+    worldSector->mesh = mesh;
+
+    return world;
+}
+
+RpWorld *RpWorldUnlock(RpWorld *world)
+{
+    RpSector *sector;
+    RpSector *sectorStack[rpWORLDMAXBSPDEPTH];
+    RwInt32 stack;
+
+    sector = world->rootSector;
+    stack = 0;
+
+    /* not in Android: the game tests for a world without sectors, as in RpWorldLock */
+    if (!sector)
+    {
+        return NULL;
+    }
+
+    while (stack >= 0)
+    {
+        if (sector->type < 0)
+        {
+            RpWorldSector *worldSector = (RpWorldSector *)sector;
+            RpMaterial **matBase = &world->matList.materials[worldSector->matListWindowBase];
+
+            if (!worldSector->mesh)
+            {
+                RpBuildMesh *buildMesh = _rpBuildMeshCreate(worldSector->numTriangles);
+
+                if (!buildMesh)
+                {
+                    return NULL;
+                }
+
+                if (!WorldBuildMeshAtomicSector(world, buildMesh, worldSector, matBase))
+                {
+                    _rpBuildMeshDestroy(buildMesh);
+                    return NULL;
+                }
+            }
+
+            sector = sectorStack[stack--];
+        }
+        else
+        {
+            RpPlaneSector *planeSector = (RpPlaneSector *)sector;
+
+            sector = planeSector->leftSubTree;
+            sectorStack[++stack] = planeSector->rightSubTree;
+        }
+    }
+
+    return world;
+}
+#endif
+
+RpWorld *RpWorldSectorGetWorld(const RpWorldSector *sector)
+{
+    RwLLLink *cur, *end;
+
+    cur = rwLinkListGetFirstLLLink(&RWWORLDGLOBAL(worldListHead));
+    end = rwLinkListGetTerminator(&RWWORLDGLOBAL(worldListHead));
+    while (cur != end)
+    {
+        RpListedWorld *listedWorld = rwLLLinkGetData(cur, RpListedWorld, nextEl);
+
+        if (rwObjectTestPrivateFlags(listedWorld->world, rpWORLDSINGLEMALLOC))
+        {
+            if ((const void *)sector >= (const void *)listedWorld->world &&
+                (const void *)sector < (const void *)((RwUInt8 *)listedWorld->world + listedWorld->memorySize))
+            {
+                return listedWorld->world;
+            }
+        }
+        else
+        {
+            RpSector *spSect;
+            RpSector *spaStack[rpWORLDMAXBSPDEPTH];
+            RwInt32 nStack;
+
+            spSect = listedWorld->world->rootSector;
+            nStack = 0;
+
+            do
+            {
+                if (spSect->type < 0)
+                {
+                    if (sector == (const RpWorldSector *)spSect)
+                    {
+                        return listedWorld->world;
+                    }
+
+                    spSect = spaStack[nStack--];
+                }
+                else
+                {
+                    RpPlaneSector *pspPlane = (RpPlaneSector *)spSect;
+
+                    spSect = pspPlane->leftSubTree;
+                    spaStack[++nStack] = pspPlane->rightSubTree;
+                }
+            } while (nStack >= 0);
+        }
+
+        cur = rwLLLinkGetNext(cur);
+    }
+
+    return NULL;
+}
+
+static RpWorldSector *WorldSectorRender(RpWorldSector *sector, void *pData)
+{
+    if (RpWorldSectorRender(sector))
+    {
+        RwLLLink *cur, *end;
+
+        cur = rwLinkListGetFirstLLLink(&sector->collAtomicsInWorldSector);
+        end = rwLinkListGetTerminator(&sector->collAtomicsInWorldSector);
+        while (cur != end)
+        {
+            RpTie *tie = rwLLLinkGetData(cur, RpTie, lAtomicInWorldSector);
+            RpAtomic *atomic = tie->apAtom;
+
+            if (rwObjectTestFlags(atomic, rpATOMICRENDER))
+            {
+                if (atomic->renderFrame != RWSRCGLOBAL(renderFrame))
+                {
+                    if (RwCameraFrustumTestSphere((RwCamera *)RWSRCGLOBAL(curCamera),
+                                                  RpAtomicGetWorldBoundingSphere(atomic)) != rwSPHEREOUTSIDE)
+                    {
+                        RpAtomicRender(atomic);
+                    }
+
+                    atomic->renderFrame = RWSRCGLOBAL(renderFrame);
+                }
+            }
+
+            cur = rwLLLinkGetNext(cur);
+        }
+    }
+
+    return sector;
+}
+
+RpWorld *RpWorldRender(RpWorld *world)
+{
+    RwCameraForAllSectorsInFrustum((RwCamera *)RWSRCGLOBAL(curCamera), WorldSectorRender, world);
 
     return world;
 }

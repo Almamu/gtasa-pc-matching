@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7ec760,src/RenderWare/src/plcore/bastream.c,_RwStreamSetFreeListCreateParams,matching,32,90,,,,
 7ec780,src/RenderWare/src/plcore/bastream.c,__rwStreamModuleOpen,matching,96,90,,,,
 7ec7e0,src/RenderWare/src/plcore/bastream.c,__rwStreamModuleClose,matching,48,90,,,,
 7ec810,src/RenderWare/src/plcore/bastream.c,__rwStreamInitialize,matching,448,90,,,,

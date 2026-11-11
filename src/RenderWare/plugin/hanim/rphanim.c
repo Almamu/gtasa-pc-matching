@@ -37,8 +37,11 @@ static RwStream *HAnimRead(RwStream *stream, RwInt32 binaryLength, void *object,
                            RwInt32 sizeInObject);
 static RwInt32 HAnimSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
 
-/* The SDK's rphanim.obj also has RpHAnimHierarchySetFreeListCreateParams, between these and RpHAnimPluginAttach, which
- * the game doesn't: nothing called it, and the linker left it out. */
+void RpHAnimHierarchySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
+{
+    _rpHAnimHierarchyFreeListBlockSize = blockSize;
+    _rpHAnimHierarchyFreeListPreallocBlocks = numBlocksToPrealloc;
+}
 
 /* FAKEMATCH (#805): __forceinline, and defined ahead of the plugin's callbacks: the SDK's compiler (rphanim.obj, 48
  * build 9044) inlines it into HAnimDestructor from further down the file, which cl 13 doesn't do, from above or below,

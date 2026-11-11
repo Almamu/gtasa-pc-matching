@@ -1,4 +1,5 @@
 label,base,offset
+_RwStreamSetFreeListCreateParams,__placed_f7ec760,0
 _Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv,__placed_f7ecef0,0
 _Z12RwStreamReadP8RwStreamPvj,__placed_f7ec9d0,0
 _Z12RwStreamSkipP8RwStreamj,__placed_f7ecd00,0

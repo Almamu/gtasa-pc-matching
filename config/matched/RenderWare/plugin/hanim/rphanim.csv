@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7c45e0,src/RenderWare/plugin/hanim/rphanim.c,_RpHAnimHierarchySetFreeListCreateParams,matching,32,90,,,,
 7c4600,src/RenderWare/plugin/hanim/rphanim.c,_RpHAnimPluginAttach,matching,112,90,,,,
 7c4670,src/RenderWare/plugin/hanim/rphanim.c,_HAnimOpen,matching,176,90,,,,
 7c4720,src/RenderWare/plugin/hanim/rphanim.c,_HAnimClose,matching,48,90,,,,

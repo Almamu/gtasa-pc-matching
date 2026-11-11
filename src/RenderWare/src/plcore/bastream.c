@@ -28,6 +28,12 @@ static RwInt32 _rwStreamFreeListBlockSize = 16;
 static RwInt32 _rwStreamFreeListPreallocBlocks = 1;
 static RwFreeList _rwStreamFreeList;
 
+void RwStreamSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
+{
+    _rwStreamFreeListBlockSize = blockSize;
+    _rwStreamFreeListPreallocBlocks = numBlocksToPrealloc;
+}
+
 void *_rwStreamModuleOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     streamModule.globalsOffset = offset;
