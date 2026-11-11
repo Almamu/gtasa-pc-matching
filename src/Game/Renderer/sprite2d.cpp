@@ -195,10 +195,9 @@ void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-#ifdef NONMATCHING
-// The original keeps barEnd and right in stack copies around its first CMaths::Min (fcom against one, fst to the other),
-// and loads them both for the next ones (fld right, fld barEnd, fcomp st(1)), which the Min here doesn't: everything else
-// lines up, but for the slots that follow from it
+// The bar's end and x + w are written out at each use, not kept in locals: cl keeps the common subexpressions in their own
+// slots and copies the bar's end into CMaths::Min's argument each time, as the original does
+#define BAR_END (x + (value * 0.01f) * w)
 #define BORDER_HEIGHT (2.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)))
 #define BORDER_WIDTH (2.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)))
 
@@ -211,25 +210,21 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
     if (value < 0.0f)
         value = 0.0f;
 
-    float right = x + w;
-    float barEnd = x + value * 0.01f * w;
-    float rightEnd = CMaths::Min(barEnd, right);
-    float fh = h;
-    float bottom = y + fh;
-
-    DrawRect(CRect(x, y, rightEnd, bottom), c);
-    DrawRect(CRect(CMaths::Min(barEnd, right), y, right, bottom), CRGBA(c.red * 0.5f, c.green * 0.5f, c.blue * 0.5f, c.alpha));
+    DrawRect(CRect(x, y, CMaths::Min(BAR_END, x + w), y + h), c);
+    DrawRect(CRect(CMaths::Min(BAR_END, x + w), y, x + w, y + h),
+             CRGBA(c.red * 0.5f, c.green * 0.5f, c.blue * 0.5f, c.alpha));
 
     if (increase)
-        DrawRect(CRect(CMaths::Max(CMaths::Min(barEnd, right) - increase, x - 1.0f), y, CMaths::Min(barEnd, right), bottom),
+        DrawRect(CRect(CMaths::Max(CMaths::Min(BAR_END, x + w) - increase, x - 1.0f), y, CMaths::Min(BAR_END, x + w),
+                       y + h),
                  CRGBA(c2.red, c2.green, c2.blue, c.alpha));
 
     if (border)
     {
-        DrawRect(CRect(x, y, right, y + BORDER_HEIGHT), CRGBA(0, 0, 0, c.alpha));
-        DrawRect(CRect(x, bottom, right, bottom - BORDER_HEIGHT), CRGBA(0, 0, 0, c.alpha));
-        DrawRect(CRect(x, y, x + BORDER_WIDTH, bottom), CRGBA(0, 0, 0, c.alpha));
-        DrawRect(CRect(right, y, right - BORDER_WIDTH, bottom), CRGBA(0, 0, 0, c.alpha));
+        DrawRect(CRect(x, y, x + w, y + BORDER_HEIGHT), CRGBA(0, 0, 0, c.alpha));
+        DrawRect(CRect(x, y + h, x + w, y + h - BORDER_HEIGHT), CRGBA(0, 0, 0, c.alpha));
+        DrawRect(CRect(x, y, x + BORDER_WIDTH, y + h), CRGBA(0, 0, 0, c.alpha));
+        DrawRect(CRect(x + w, y, x + w - BORDER_WIDTH, y + h), CRGBA(0, 0, 0, c.alpha));
     }
 
     if (legend)
@@ -241,13 +236,13 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
         AsciiToGxtChar(ttext, bufGxt);
 
         CFont::SetWrapx(x);
-        CFont::SetRightJustifyWrap(right);
+        CFont::SetRightJustifyWrap(x + w);
         CFont::SetColor(CRGBA(0, 0, 0, c.alpha));
         CFont::SetEdge(0);
         CFont::SetFontStyle(1);
         CFont::SetScale(h * 0.03f, h * 0.04f);
 
-        uint16 text_pos = barEnd;
+        uint16 text_pos = BAR_END;
         if (text_pos < x + 50.0f)
         {
             CFont::SetOrientation(1);
@@ -261,7 +256,6 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
         CFont::PrintString(text_pos, y + 2.0f, bufGxt);
     }
 }
-#endif
 
 void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
                             const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
