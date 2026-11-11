@@ -8,7 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74d950,src/RenderWare/world/bamateri.c,__rpMaterialClose,matching,64,90,,,,
 74d990,src/RenderWare/world/bamateri.c,_RpMaterialCreate,matching,144,90,,,,
 74da20,src/RenderWare/world/bamateri.c,_RpMaterialDestroy,matching,96,90,,,,
-74da80,src/RenderWare/world/bamateri.c,_RpMaterialClone,nonmatching,320,e0,,,,
+74da80,src/RenderWare/world/bamateri.c,_RpMaterialClone,matching,320,90,,,,
 74dbc0,src/RenderWare/world/bamateri.c,_RpMaterialSetTexture,matching,48,90,,,,
 74dbf0,src/RenderWare/world/bamateri.c,_RpMaterialRegisterPlugin,matching,48,90,,,,
 74dc20,src/RenderWare/world/bamateri.c,_RpMaterialRegisterPluginStream,matching,48,90,,,,
