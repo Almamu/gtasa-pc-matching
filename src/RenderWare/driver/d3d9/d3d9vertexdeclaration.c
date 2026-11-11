@@ -39,7 +39,9 @@ _rpD3D9VertexDeclarationGetSize(RwUInt32 type)
 
 #ifdef NONMATCHING
 /* The 9044 compiler's registers: the original keeps the declaration in ecx and reaches the first Type with
-   lea edx, [ecx + 4] and mov cl, [ecx + 4], where cl loads it into edx and adds 4 */
+   lea edx, [ecx + 4] and mov cl, [ecx + 4], where cl loads it into edx and adds 4. An index (element[i].Type), a
+   copy of the pointer, a pointer to Type, the loop rotated by hand (an if round a do/while) and a for loop all gave
+   cl's bytes */
 RwUInt32
 _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 {
@@ -1210,11 +1212,16 @@ _rpD3D9VertexDeclarationUnInstV3d(RwUInt32 type, RwV3d *dst, const RwUInt8 *src)
 #endif
 
 #ifdef NONMATCHING
-/* The 9044 compiler: cl keeps the integer-to-float temporaries in type's dead argument slot, where the
-   original uses src's and then dst's; the code is otherwise the same */
+/* With dst and src copied to locals (as in #563), cl keeps the integer-to-float temporaries where the original does,
+   and only the UDEC3 case differs (43 bytes): the original masks both fields of value into eax and ecx ahead of the
+   first fild, where cl masks y after it. Two locals for the fields, in either order, changed nothing. Without the
+   copies cl uses type's dead argument slot, where the original uses src's and then dst's (73 bytes) */
 void
-_rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dst, const RwUInt8 *src)
+_rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dstArg, const RwUInt8 *srcArg)
 {
+    RwV2d *dst = dstArg;
+    const RwUInt8 *src = srcArg;
+
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
