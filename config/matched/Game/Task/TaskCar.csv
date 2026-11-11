@@ -12,7 +12,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48e310,src/Game/Task/TaskCar.cpp,?CanBeInterruptedBySameEvent@CEventLeaderEnteredCarAsDriver@@UBE_NXZ,matching,16,90,,,,
 48e320,src/Game/Task/TaskCar.cpp,??_GCEventLeaderEnteredCarAsDriver@@UAEPAXI@Z,matching,32,90,,,,
 48e340,src/Game/Task/TaskCar.cpp,?GetEventPriority@CEventLeaderEnteredCarAsDriver@@UBEHXZ,matching,16,90,,,,
+48e780,src/Game/Task/TaskCar.cpp,?Clone@CTaskSimplePause@@UBEPAVCTask@@XZ,matching,128,90,838610,32,cc,838610
+48e800,src/Game/Task/TaskCar.cpp,?GetTaskType@CTaskSimplePause@@UBEHXZ,matching,16,90,,,,
+48e810,src/Game/Task/TaskCar.cpp,?MakeAbortable@CTaskSimplePause@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
+48e830,src/Game/Task/TaskCar.cpp,?ProcessPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z,matching,80,90,,,,
 48e880,src/Game/Task/TaskCar.cpp,??_GCTaskSimplePause@@UAEPAXI@Z,matching,32,90,,,,
+48e8a0,src/Game/Task/TaskCar.cpp,??1CTaskSimplePause@@UAE@XZ,matching,16,90,,,,
 4b8300,src/Game/Task/TaskCar.cpp,??0CEventLeaderExitedCarAsDriver@@QAE@XZ,matching,32,90,,,,
 4b8320,src/Game/Task/TaskCar.cpp,?GetEventType@CEventLeaderExitedCarAsDriver@@UBEHXZ,matching,16,90,,,,
 4b8330,src/Game/Task/TaskCar.cpp,?GetLifeTime@CEventLeaderExitedCarAsDriver@@UBEHXZ,matching,16,90,,,,
