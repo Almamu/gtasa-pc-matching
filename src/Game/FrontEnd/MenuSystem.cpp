@@ -178,9 +178,8 @@ void CMenuSystem::Input(uint8 id)
     }
 }
 
-#ifdef NONMATCHING
-// Same statements, and the frame and flow match as far as the first direction test, but the original only pushes edi after
-// the do-while that goes up, and keeps the selected item in cl through it, where this needs edi and reloads.
+// Each direction steps once and then keeps stepping while the item is inactive or blank: as a do-while, cl rotates the
+// loop and keeps the item's address in edi, where the original reloads the menu each time
 void CMenuSystem::InputStandardMenu(uint8 id)
 {
     if (CurrentMenuInUse < 0)
@@ -221,12 +220,11 @@ void CMenuSystem::InputStandardMenu(uint8 id)
         ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->OldKeyState.kUP))
     {
         AudioEngine.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
-        do
-        {
+        MenuNumber[id]->CurrentSelectedItem--;
+        while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
+               MenuNumber[id]->CurrentSelectedItem >= 0)
             MenuNumber[id]->CurrentSelectedItem--;
-        } while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
-                  !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
-                 MenuNumber[id]->CurrentSelectedItem >= 0);
     }
 
     if (CPad::GetPad(0)->GetAnaloguePadDown() ||
@@ -234,12 +232,11 @@ void CMenuSystem::InputStandardMenu(uint8 id)
         ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kDOWN && !CPad::GetPad(0)->OldKeyState.kDOWN))
     {
         AudioEngine.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
-        do
-        {
+        MenuNumber[id]->CurrentSelectedItem++;
+        while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
+               MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu)
             MenuNumber[id]->CurrentSelectedItem++;
-        } while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
-                  !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
-                 MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu);
     }
 
     if (MenuNumber[id]->CurrentSelectedItem < 0)
@@ -260,7 +257,6 @@ void CMenuSystem::InputStandardMenu(uint8 id)
             MenuNumber[id]->CurrentSelectedItem++;
     }
 }
-#endif
 
 void CMenuSystem::InputGridMenu(uint8 id)
 {
