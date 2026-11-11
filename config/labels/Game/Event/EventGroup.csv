@@ -11,6 +11,8 @@ _ZN17CEventGlobalGroupD0Ev,__placed_f4abaa0,0
 _ZN17CEventGlobalGroupD2Ev,__placed_f4ab9b0,0
 _ZNK11CEventGroup14GetEventOfTypeEi,__placed_f4ab650,0
 _ZNK11CEventGroup8HasEventEPK6CEvent,__placed_f4ab6a0,0
+_sub_4AB310,__placed_f4ab310,0
+_sub_4AB330,__placed_f4ab330,0
 loc_4ab390,__placed_f4ab370,32
 loc_4ab3b1,__placed_f4ab370,65
 loc_4ab3be,__placed_f4ab370,78

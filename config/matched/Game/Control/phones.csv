@@ -1,4 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+453dd0,src/Game/Control/phones.cpp,?DisableControlsPhones@CPad@@QAEXXZ,matching,16,90,,,,
+453de0,src/Game/Control/phones.cpp,?EnableControlsPhones@CPad@@QAEXXZ,matching,16,90,,,,
+453e00,src/Game/Control/phones.cpp,?SetFlag@CAnimBlendAssociation@@QAEXI@Z,matching,16,90,,,,
+453e10,src/Game/Control/phones.cpp,?ClearFlag@CAnimBlendAssociation@@QAEXI@Z,matching,16,90,,,,
 453e40,src/Game/Control/phones.cpp,?PhonePickUpCB@@YAXPAVCAnimBlendAssociation@@PAX@Z,matching,256,90,,,,
 453f40,src/Game/Control/phones.cpp,?PhonePutDownCB@@YAXPAVCAnimBlendAssociation@@PAX@Z,matching,96,90,,,,
 453fa0,src/Game/Control/phones.cpp,??0CPhone@@QAE@XZ,matching,16,90,,,,

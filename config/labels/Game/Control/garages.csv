@@ -84,6 +84,8 @@ _eh_unwind_447e40_5,__placed_x447e40,55
 _eh_unwind_447e40_6,__placed_x447e40,66
 _eh_unwind_447e40_7,__placed_x447e40,77
 _eh_unwind_447e40_8,__placed_x447e40,88
+_sub_446FC0,__placed_f446fc0,0
+_sub_446FF0,__placed_f446ff0,0
 def_447EFF,__placed_f447e40,616
 jpt_447EFF,__placed_f447e40,1216
 loc_447190,__placed_f447120,112

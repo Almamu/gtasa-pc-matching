@@ -21,10 +21,15 @@ _ZN9CColStore9RemoveRefEi,__placed_f4107d0,0
 _eh_handler_4113f0,__placed_x4113f0,22
 _eh_unwind_4113f0_0,__placed_x4113f0,0
 _eh_unwind_4113f0_1,__placed_x4113f0,11
+_sub_404260,__placed_f404260,0
+_sub_404290,__placed_f404290,0
 _sub_410420,__placed_f410420,0
+_sub_410550,__placed_f410550,0
+_sub_410570,__placed_f410570,0
 _sub_410660,__placed_f410660,0
 _sub_4110A0,__placed_f4110a0,0
 dummy_4107A0,__placed_f4107a0,0
+loc_4042ca,__placed_f404290,58
 loc_4045a8,__placed_f404590,24
 loc_4103e4,__placed_f4103d0,20
 loc_41041d,__placed_f4103d0,77
@@ -35,6 +40,7 @@ loc_4104da,__placed_f410470,106
 loc_4104ff,__placed_f4104e0,31
 loc_410504,__placed_f4104e0,36
 loc_410539,__placed_f4104e0,89
+loc_410582,__placed_f410570,18
 loc_41067f,__placed_f410660,31
 loc_4106a8,__placed_f410690,24
 loc_4106b1,__placed_f410690,33

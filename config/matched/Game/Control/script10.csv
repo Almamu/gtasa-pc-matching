@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a310,src/Game/Control/script10.cpp,?SetCanBeDamaged@CVehicle@@QAEX_N@Z,matching,32,90,,,,
 46a340,src/Game/Control/script10.cpp,??0CAnimNameDescriptor@@QAE@PBD0@Z,dual,64,90,,,,
 46a3a0,src/Game/Control/script10.cpp,?From@CAnimNameDescriptor@@AAEXABV1@@Z,matching,64,90,,,,
+46a3f0,src/Game/Control/script10.cpp,?SetFromScriptCommand@CTaskSimpleGangDriveBy@@QAEX_N@Z,matching,16,90,,,,
 46a400,src/Game/Control/script10.cpp,?SetInformRespectedFriends@CPedIntelligence@@QAEXMH@Z,matching,32,90,,,,
 46a420,src/Game/Control/script10.cpp,?AddTaskSecondaryAttack@CPedIntelligence@@QAEXPAVCTask@@@Z,matching,32,90,,,,
 46a440,src/Game/Control/script10.cpp,?AddTaskSecondaryPartialAnim@CPedIntelligence@@QAEXPAVCTask@@@Z,matching,32,90,,,,
@@ -13,6 +14,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a490,src/Game/Control/script10.cpp,?Clone@CTaskSimpleSetCharDecisionMaker@@UBEPAVCTask@@XZ,matching,96,90,837df0,32,cc,837df0
 46a4f0,src/Game/Control/script10.cpp,?GetTaskType@CTaskSimpleSetCharDecisionMaker@@UBEHXZ,matching,16,90,,,,
 46a500,src/Game/Control/script10.cpp,?MakeAbortable@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
+46a540,src/Game/Control/script10.cpp,?CustomCarPlatingAvailable@CVehicleModelInfo@@QAEEXZ,matching,16,90,,,,
+46a550,src/Game/Control/script10.cpp,?SetCustomCarPlateDesign@CVehicleModelInfo@@QAEXE@Z,matching,16,90,,,,
 46a570,src/Game/Control/script10.cpp,?RequestScript@CStreaming@@SAXHH@Z,matching,32,90,,,,
 46a5f0,src/Game/Control/script10.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculator@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,matching,16,90,,,,
 46a610,src/Game/Control/script10.cpp,??1CEntitySeekPosCalculator@@QAE@XZ,matching,16,90,,,,

@@ -79,6 +79,15 @@ _eh_unwind_4404a0_3,__placed_x4404a0,11
 _eh_unwind_440d10_0,__placed_x440d10,0
 _eh_unwind_440d10_1,__placed_x440d10,8
 _getInteriorName,__placed_f43e650,0
+_sub_43E020,__placed_f43e020,0
+_sub_43E050,__placed_f43e050,0
+_sub_43E080,__placed_f43e080,0
+_sub_43E0F0,__placed_f43e0f0,0
+_sub_43E130,__placed_f43e130,0
+_sub_43E150,__placed_f43e150,0
+_sub_43E160,__placed_f43e160,0
+_sub_43E180,__placed_f43e180,0
+_sub_43E1B0,__placed_f43e1b0,0
 _sub_43E3E0,__placed_f43e3e0,0
 _sub_43EDC0,__placed_f43edc0,0
 _sub_43EDD0,__placed_f43edd0,0
