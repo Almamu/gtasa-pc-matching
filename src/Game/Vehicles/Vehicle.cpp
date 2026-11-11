@@ -2665,9 +2665,6 @@ void CVehicle::SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, 
     matrix.UpdateRW();
 }
 
-#ifdef NONMATCHING
-// 5 bytes: in the double exhaust's offset the original adds 0x10 for the extra atomic's matrix between the parent's
-// pos.x load and the multiply by -2, where this multiplies first (six forms of those lines tried, all the same)
 void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
 {
     RwFrame *pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, component);
@@ -2681,9 +2678,10 @@ void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
         {
             RpAtomic *pExtraAtomic = CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, false, true);
             RwFrame *pFrame = RpAtomicGetFrame(pExtraAtomic);
+            // the parent's x is loaded before the extra atomic's matrix is worked out, and multiplied after
+            float xOffset = RwFrameGetMatrix(pParentFrame)->pos.x;
             RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
-            float xOffset = -2.0f * RwFrameGetMatrix(pParentFrame)->pos.x;
-            pMatrix->pos.x = xOffset;
+            pMatrix->pos.x = xOffset * -2.0f;
             RwMatrixUpdate(pMatrix);
         }
     }
@@ -2700,7 +2698,6 @@ void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
             SetComponentVisibility(pParentFrame, VEHICLE_ATOMIC_OK);
     }
 }
-#endif
 
 void CVehicle::AddUpgrade(int32 modelId, int32 upgrade)
 {
