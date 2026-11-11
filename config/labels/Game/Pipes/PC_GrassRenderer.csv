@@ -2,6 +2,7 @@ label,base,offset
 _ZN14CGrassRenderer13DrawTriPlantsEP10PPTriPlantiPP8RpAtomicP11RwMatrixTag,__placed_f5dad00,0
 _ZN14CGrassRenderer17GetPlantModelsTabEj,__placed_f5dace0,0
 _ZN14CGrassRenderer17SetPlantModelsTabEjPP8RpAtomic,__placed_f5dacc0,0
+_ZN14CGrassRenderer18GenPointInTriangleEP7CVectorPKS0_S3_S3_ff,__placed_f5dab00,0
 _ZN14CGrassRenderer18SetCurrentScanCodeEt,__placed_f5dabb0,0
 _ZN14CGrassRenderer18SetGlobalCameraPosERK7CVector,__placed_f5dabc0,0
 _ZN14CGrassRenderer19FlushTriPlantBufferEv,__placed_f5db250,0
@@ -16,6 +17,7 @@ _sub_5DACA0,__placed_f5daca0,0
 _sub_5DB140,__placed_f5db140,0
 _sub_5DB170,__placed_f5db170,0
 _sub_5DB1A0,__placed_f5db1a0,0
+loc_5dab27,__placed_f5dab00,39
 loc_5dac8e,__placed_f5dac80,14
 loc_5dacae,__placed_f5daca0,14
 loc_5daccc,__placed_f5dacc0,12
