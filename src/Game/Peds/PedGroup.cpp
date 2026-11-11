@@ -446,16 +446,19 @@ void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(CPedGroup *pP
 
 #ifdef NONMATCHING
 // matches but for one pair of reloads: after the turns' loop the original reloads iNoOfPeds into edi before pPedGroup
-// into ebx, and cl the other way round (declaring the loop counters, the members' order or the last test otherwise
-// didn't change it)
+// into ebx, and cl the other way round. With the counters declared ahead of the group's members, as here, it matches
+// when it's compiled with the drafts' declarations in AnimManager.h, autopilot.h, pathfind.h, Camera.h,
+// PedIntelligence.h and Vehicle.h together (any one of them left out, it doesn't), so it comes down to symbol counts;
+// up to 56 struct declarations ahead of the function or 48 at the top of the file, or 20 extern ints there, didn't do
+// it. Its copy of CTaskComplexSequence::Clone (5f6710) matches from this file, once this does.
 void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
 {
-    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
-    CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
-
     int pedSlots[CPedGroupMembership::MAX_NUM_MEMBERS];
     int iNoOfPeds = 0;
     int i;
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
+
     for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (membership.GetMember(i))

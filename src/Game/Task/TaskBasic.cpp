@@ -2452,6 +2452,29 @@ CTaskComplexInWater::~CTaskComplexInWater()
 {
 }
 
+CTask *CTaskComplexInWater::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_SWIM:
+    {
+        CTaskSimpleSwim *pTaskSwim = (CTaskSimpleSwim *)m_pSubTask;
+        if (pTaskSwim->m_pClimbEnt)
+        {
+            pPed->m_nPedFlags.bIsInTheAir = true;
+            uint8 nHeight = CLIMB_GRAB;
+            if (pTaskSwim->m_vecEdge.z - pPed->GetPosition().z < CTaskSimpleClimb::ms_fMinForStretchGrab)
+                nHeight = CLIMB_PULLUP;
+            pNextSubTask = new CTaskSimpleClimb(pTaskSwim->m_pClimbEnt, pTaskSwim->m_vecEdge, pTaskSwim->m_fEdgeHeading,
+                                                pTaskSwim->m_nEdgeSurfaceType, nHeight, false);
+        }
+        break;
+    }
+    }
+    return pNextSubTask;
+}
+
 CTask *CTaskComplexInWater::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->IsPlayer() || CPopulation::IsSunbather(pPed->GetModelIndex()))

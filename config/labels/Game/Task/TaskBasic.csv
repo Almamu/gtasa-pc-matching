@@ -30,6 +30,7 @@ CTaskComplexHitResponse__m28,__placed_f631dc0,0
 CTaskComplexHitResponse__scalar_dtor,__placed_f638020,0
 CTaskComplexInWater__ctor,__placed_f6350d0,0
 CTaskComplexInWater__dtor,__placed_f635100,0
+CTaskComplexInWater__m20,__placed_f635110,0
 CTaskComplexInWater__m24,__placed_f635200,0
 CTaskComplexInWater__m28,__placed_f635420,0
 CTaskComplexInWater__scalar_dtor,__placed_f6396a0,0
@@ -523,6 +524,7 @@ _eh_handler_634a60,__placed_x634a60,33
 _eh_handler_634c10,__placed_x634c10,19
 _eh_handler_634d60,__placed_x634d60,11
 _eh_handler_634f90,__placed_x634f90,22
+_eh_handler_635110,__placed_x635110,11
 _eh_handler_635200,__placed_x635200,55
 _eh_handler_635540,__placed_x635540,8
 _eh_handler_6355e0,__placed_x6355e0,8
@@ -666,6 +668,7 @@ _eh_unwind_634c10_1,__placed_x634c10,8
 _eh_unwind_634d60_0,__placed_x634d60,0
 _eh_unwind_634f90_0,__placed_x634f90,0
 _eh_unwind_634f90_1,__placed_x634f90,11
+_eh_unwind_635110_0,__placed_x635110,0
 _eh_unwind_635200_0,__placed_x635200,44
 _eh_unwind_635200_1,__placed_x635200,0
 _eh_unwind_635200_2,__placed_x635200,11
@@ -1212,6 +1215,11 @@ loc_635030,__placed_f634f90,160
 loc_635094,__placed_f635050,68
 loc_6350af,__placed_f635050,95
 loc_6350bc,__placed_f635050,108
+loc_63516a,__placed_f635110,90
+loc_63516d,__placed_f635110,93
+loc_635185,__placed_f635110,117
+loc_6351cd,__placed_f635110,189
+loc_6351e2,__placed_f635110,210
 loc_63529e,__placed_f635200,158
 loc_63530e,__placed_f635200,270
 loc_635391,__placed_f635200,401

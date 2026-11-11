@@ -322,6 +322,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6350d0,src/Game/Task/TaskBasic.cpp,??0CTaskComplexInWater@@QAE@XZ,matching,32,90,,,,
 6350f0,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskComplexInWater@@UBEHXZ,matching,16,90,,,,
 635100,src/Game/Task/TaskBasic.cpp,??1CTaskComplexInWater@@UAE@XZ,matching,16,90,,,,
+635110,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexInWater@@UAEPAVCTask@@PAVCPed@@@Z,matching,240,90,840960,32,cc,840960
 635200,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexInWater@@UAEPAVCTask@@PAVCPed@@@Z,matching,544,90,840980,80,cc,840980
 635420,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexInWater@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 635430,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@@Z,matching,32,90,,,,

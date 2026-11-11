@@ -523,6 +523,7 @@ name,label
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_fHealthRate@CTaskComplexOnFire@@2MB,unk_86db40
+?ms_fMinForStretchGrab@CTaskSimpleClimb@@2MA,unk_8d2f34
 ?ms_fSafeDistance@CTaskComplexOnFire@@2MB,unk_86db3c
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
