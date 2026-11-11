@@ -24,11 +24,27 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
+#include "Boat.h"
 #include <rwcore.h>
 #include <stdio.h>
 #include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853f30-853fd0, #383)
 #include "handlingMgr.h"
+
+// Android has these in Vector2D.h; there, they changed the matching build's code in EventHandler.cpp and Stats.cpp.
+// TaskJumpFall.cpp has its own copies too
+inline CVector2D operator*(float f, const CVector2D &v)
+{
+    return CVector2D(f * v.x, f * v.y);
+}
+inline CVector2D operator*(const CVector2D &v, float f)
+{
+    return f * v;
+}
+inline CVector2D operator/(const CVector2D &v, float f)
+{
+    return v * (1.0f / f);
+}
 
 extern "C"
 {
@@ -3075,5 +3091,127 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
         TempBufferVerticesStored += 4;
         TempBufferIndicesStored += 6;
     }
+}
+#endif
+
+#ifdef NONMATCHING
+// Android's, with PC's changes: the raster is texWaterwakeRaster; the speed is converted once into a float; the wake
+// widens by speed * 0.04f + 0.5f, divided by the lifetime before it multiplies the time left, and the width is the
+// product plus fBoatWidth in a second statement (`fBoatWidth + ...` makes cl factor it into `* (x + 1.0f)`); the first
+// point's alpha is speed * 0.01f times 0.0f, with no 0.15f; and the wake segment gets fWaveZ for the width it doesn't
+// use. Still different (10 bytes short): cl keeps vec2dDirA's two floats on the x87 stack through the wake loop,
+// where the original copies them through ecx and edx and keeps only fWakeWidthA there, and the registers of the
+// render buffer's calls follow. These changed nothing or moved more: the vector copied member by member, built from
+// the forward vector's x and y, or declared in the boat's block; the loop variable declared at the top, as an int32,
+// or in a while; the count cast to int32 or int16, or compared the other way round
+void CWaterLevel::RenderBoatWakes()
+{
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
+
+    CVector2D vec2dDirA, vec2dDirB;
+    CVector2D vec2dA, vec2dB, vec2dC, vec2dD;
+
+    CBoat::FillBoatList();
+
+    CBoat *pBoat;
+    float fWakeWidthA, fWakeWidthB;
+    float fWakeAlphaA, fWakeAlphaB;
+    float fBoatWidth;
+    float fWaveZ = -0.03f;
+    float fDirnLengthTemp;
+    bool bRenderSegment;
+
+    int16 LoopBoats = 0;
+    while (LoopBoats < 4 && (pBoat = CBoat::apFrameWakeGeneratingBoats[LoopBoats]) != NULL)
+    {
+        {
+            vec2dDirA = CVector2D(pBoat->m_pMat->GetForward());
+
+            fBoatWidth = pBoat->GetColModel().GetBoundBoxMax().x * 0.65f;
+            // 460 is the Skimmer's model index
+            if (pBoat->GetModelIndex() == 460)
+            {
+                fBoatWidth *= 0.4f;
+            }
+
+            float fSpeed = pBoat->m_fWakeBoatSpeed[0];
+            float widthMult = fSpeed * 0.04f + 0.5f;
+            fWakeWidthA = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[0]) * (widthMult / CBoat::WAKE_LIFETIME) *
+                          fBoatWidth;
+            fWakeWidthA += fBoatWidth;
+            fWakeAlphaA = fSpeed * 0.01f;
+            fWakeAlphaA *= 0.0f;
+
+            CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
+            camToBoat.z = 0.0f;
+            float distToBoat = camToBoat.Magnitude();
+            if (distToBoat > 50.0f)
+            {
+                float fade = (80.0f - distToBoat) / 30.0f;
+                fWakeAlphaA *= fade;
+            }
+
+            for (int16 nWakePoint = 1; nWakePoint < pBoat->m_nNumWakeCoords; nWakePoint++)
+            {
+                vec2dDirB.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x - pBoat->m_vecWakeCoords[nWakePoint].x;
+                vec2dDirB.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y - pBoat->m_vecWakeCoords[nWakePoint].y;
+
+                bRenderSegment = true;
+                if ((fDirnLengthTemp = vec2dDirB.x * vec2dDirB.x + vec2dDirB.y * vec2dDirB.y) > 9.0f)
+                {
+                    fDirnLengthTemp = CMaths::Sqrt(fDirnLengthTemp);
+                    vec2dDirB = vec2dDirB / fDirnLengthTemp;
+                    if (fDirnLengthTemp > 13.0f)
+                        bRenderSegment = false;
+                }
+
+                fSpeed = pBoat->m_fWakeBoatSpeed[nWakePoint];
+                widthMult = fSpeed * 0.04f + 0.5f;
+                fWakeWidthB = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[nWakePoint]) *
+                              (widthMult / CBoat::WAKE_LIFETIME) * fBoatWidth;
+                fWakeWidthB += fBoatWidth;
+
+                vec2dA.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x - fWakeWidthA * vec2dDirA.y;
+                vec2dA.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y + fWakeWidthA * vec2dDirA.x;
+
+                vec2dB.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x + fWakeWidthA * vec2dDirA.y;
+                vec2dB.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y - fWakeWidthA * vec2dDirA.x;
+
+                vec2dC.x = pBoat->m_vecWakeCoords[nWakePoint].x + fWakeWidthB * vec2dDirB.y;
+                vec2dC.y = pBoat->m_vecWakeCoords[nWakePoint].y - fWakeWidthB * vec2dDirB.x;
+
+                vec2dD.x = pBoat->m_vecWakeCoords[nWakePoint].x - fWakeWidthB * vec2dDirB.y;
+                vec2dD.y = pBoat->m_vecWakeCoords[nWakePoint].y + fWakeWidthB * vec2dDirB.x;
+
+                fWakeAlphaB = (1.0f - (float)nWakePoint / pBoat->m_nNumWakeCoords) * 160.0f;
+
+                if (nWakePoint < 3)
+                {
+                    fWakeAlphaB *= nWakePoint / 3.0f;
+                }
+
+                fWakeAlphaB *= fSpeed * 0.01f + 0.15f;
+
+                if (distToBoat > 50.0f)
+                {
+                    float fade = (80.0f - distToBoat) / 30.0f;
+                    fWakeAlphaB *= fade;
+                }
+
+                if (bRenderSegment)
+                {
+                    RenderWakeSegment(vec2dA, vec2dB, vec2dC, vec2dD, fWaveZ, fWakeWidthB, fWakeAlphaA, fWakeAlphaB,
+                                      fWaveZ);
+                }
+
+                fWakeWidthA = fWakeWidthB;
+                fWakeAlphaA = fWakeAlphaB;
+                vec2dDirA = vec2dDirB;
+            }
+        }
+        LoopBoats++;
+    }
+
+    RenderAndEmptyRenderBuffer();
 }
 #endif
