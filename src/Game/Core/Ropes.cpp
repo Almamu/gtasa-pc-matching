@@ -170,12 +170,8 @@ void CRope::CreateHookObjectForRope()
     m_WinchDisabled = 0;
 }
 
-// In the first backward pass, the original loads aSpeeds[Point - 1]'s new x before storing y and computes the
-// pointer to it before loading z (39 bytes at +20c, scheduling only); tried OldCoors at function scope,
-// * (1.0f / GetTimeStep()) and /d2inlS0.
-#ifdef NONMATCHING
-// Also tried (#168, 2026-11-11): 1 to 7 extra valued locals, the speed as a /= on the copied difference, a Moved
-// local, parentheses round the quotient or the divisor, the timer member read directly.
+// Android's DistBetweenLinks, but the test works the length out on its own and only the first backward pass's divisor
+// goes through the local (Android's single local for both is 69 instructions off).
 bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector *pNewWeightCoors)
 {
     Int32 i;
@@ -195,9 +191,10 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
                 CVector OldCoors = aCoors[Point - 1];
                 if ((aCoors[Point] - aCoors[Point - 1]).Magnitude() > m_SegmentLength)
                 {
+                    // the original works out the length again here, into its own local
+                    float DistBetweenLinks = (aCoors[Point] - aCoors[Point - 1]).Magnitude();
                     aCoors[Point - 1] =
-                        aCoors[Point] + (aCoors[Point - 1] - aCoors[Point]) *
-                                            (m_SegmentLength / (aCoors[Point] - aCoors[Point - 1]).Magnitude());
+                        aCoors[Point] + (aCoors[Point - 1] - aCoors[Point]) * (m_SegmentLength / DistBetweenLinks);
                     aSpeeds[Point - 1] = (aCoors[Point - 1] - OldCoors) / CTimer::GetTimeStep();
                 }
                 else
@@ -234,7 +231,6 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
     }
     return true;
 }
-#endif
 
 float CRopes::FindPickUpHeight(CEntity *pCarried)
 {

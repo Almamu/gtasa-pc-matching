@@ -37,6 +37,7 @@ name,label
 ?bEnableCraneRaise@CTheScripts@@2EA,_ZN11CTheScripts17bEnableCraneRaiseE
 ?bEnableCraneRelease@CTheScripts@@2EA,_ZN11CTheScripts19bEnableCraneReleaseE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 __local_src_Game_Core_Ropes_?RelHookWeightCar@?CN@??Update@CRope@@QAEXXZ@4MA,unk_8cd89c
 __local_src_Game_Core_Ropes_?RelHookWeightHook@?CN@??Update@CRope@@QAEXXZ@4MA,unk_8cd898
