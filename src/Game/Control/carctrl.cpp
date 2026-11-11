@@ -3615,10 +3615,11 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
-// One tail merge differs: the "outside and moving away" arm of the sideways test (MinVal1 = MaxVal1 = 1) keeps its
-// own copy in the original, laid out after the first arm, and the second arm's copy jumps back to it; here the second
-// arm keeps it and the first jumps forward. ReturnVal's 1.0f has to be set after OurBBHalfLengthNeg for the prologue to
-// match, and MinValN = MaxValN = 1.0f fixed the stores in the other arms.
+// 440 bytes off (612 with every arm's MinValN = MaxValN = 1.0f): two plain stores in the sideways arms for "moving
+// away" and in the lengthways first arm's "too late" fixed which copy of that arm cl keeps. Left: the second sideways
+// arm still keeps its own fstp/fld 1.0f before the jump where the original's jumps straight to the shared fld, and a
+// float that the original keeps at [esp + 0xc] is at 0x10 (each other form of each of those eight stores tried, and
+// the pg2.py brackets). ReturnVal's 1.0f has to be set after OurBBHalfLengthNeg for the prologue to match.
 // It stays outside NONMATCHING: SlowCarDownForOtherCar, which calls it, only matches with it compiled.
 float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX, float HisSpeedY,
                                                  CVector *pOurFront, CVector *pHisFront)
