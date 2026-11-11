@@ -535,6 +535,8 @@ void sub_7305e0(RwInt32 count)
 // (counting down, with i - 1 or a decrement first, signed or unsigned) loads the count into eax and copies it into ebx
 // before the loop; this do-while gets the original's code with the registers swapped, whichever of the two is declared
 // first. GetIndexBufferPoolsMemoryUsed's loop, with a constant count, matches as a for loop
+// Also tried (gc8): 1 to 5 valued locals ahead of both, a for loop over the count with the pointer set first, and
+// while (i--) on the array: 11 bytes or worse.
 RwInt32 GetTexturePoolsMemoryUsed()
 {
     RwInt32 total = 0;
