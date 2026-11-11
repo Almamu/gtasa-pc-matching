@@ -681,9 +681,8 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
 
     return matrix;
 }
+#endif
 
-/* All but the unit axis matches: the original scales y and z as fld axis->y, fmul st(1) where this cl does fld st(0),
- * fmul axis->y, whichever way round the source writes them (as in bavector.c's VectorMultPoint) */
 RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOpCombineType combineOp)
 {
     RwV3d unitAxis;
@@ -698,9 +697,7 @@ RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOp
         recip = _rwInvSqrt(length2);
     }
 
-    unitAxis.x = recip * axis->x;
-    unitAxis.y = recip * axis->y;
-    unitAxis.z = recip * axis->z;
+    RwV3dScale(&unitAxis, axis, recip);
 
     sinVal = (RwReal)sin(radians);
     oneMinusCosVal = ((RwReal)1) - (RwReal)cos(radians);
@@ -710,6 +707,7 @@ RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOp
     return matrix;
 }
 
+#ifdef NONMATCHING
 /* The original pushes edi only around the identity copy, loads dst after the jne rather than before it, gives the call
  * to MatrixInvertGeneric an epilogue of its own (call, mov eax, esi) where cl tail-jumps with edi saved throughout, and
  * loads the other operand first in two of the position's products */
@@ -733,9 +731,10 @@ RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-/* Only which operand each product loads first differs: in rwCOMBINEPRECONCAT the original loads scale first for up and
- * at and the matrix first for right, and cl the other way round; rwCOMBINEPOSTCONCAT differs in right.y, right.z, up.y
- * and pos.y. Which way round the source writes them (or *=) makes no difference to cl. */
+/* Only which operand four products of rwCOMBINEPOSTCONCAT load first differs under VC6 (12 bytes): the original loads
+ * the matrix first for right.y and right.z and scale first for up.y and pos.y, and VC6 the other way round.
+ * rwCOMBINEPRECONCAT matches with RwV3dScale's brackets. Writing each product swapped, bracketed, as *= or in
+ * RwV3dScaleMacro's brackets, one at a time or all at once, got no closer. */
 RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combineOp)
 {
     switch (combineOp)
@@ -747,15 +746,9 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
         matrix->at.z = scale->z;
         break;
     case rwCOMBINEPRECONCAT:
-        matrix->right.x = matrix->right.x * scale->x;
-        matrix->right.y = matrix->right.y * scale->x;
-        matrix->right.z = matrix->right.z * scale->x;
-        matrix->up.x = matrix->up.x * scale->y;
-        matrix->up.y = matrix->up.y * scale->y;
-        matrix->up.z = matrix->up.z * scale->y;
-        matrix->at.x = matrix->at.x * scale->z;
-        matrix->at.y = matrix->at.y * scale->z;
-        matrix->at.z = matrix->at.z * scale->z;
+        RwV3dScale(&matrix->right, &matrix->right, scale->x);
+        RwV3dScale(&matrix->up, &matrix->up, scale->y);
+        RwV3dScale(&matrix->at, &matrix->at, scale->z);
         break;
     case rwCOMBINEPOSTCONCAT:
         matrix->right.x = matrix->right.x * scale->x;
