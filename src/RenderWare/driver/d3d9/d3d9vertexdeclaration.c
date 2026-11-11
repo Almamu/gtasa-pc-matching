@@ -924,162 +924,166 @@ _rpD3D9VertexDeclarationInstV2d(RwUInt32 type, RwUInt8 *mem, const RwV2d *src, R
 }
 #endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler's registers: the original saves esi and edi first and walks color from its alpha byte
-   (color + 3), where cl saves edi first and walks it from its start */
+/* FAKEMATCH (#563): mem is copied to a local, which has cl load it into esi on entry and save esi first, as the original
+   does; with mem itself cl only loads it ahead of the loop and saves edi first. color is indexed, as the original walks
+   it from its alpha byte (color + 3), where cl walks a stepped pointer from its start */
 RwBool
-_rpD3D9VertexDeclarationInstColor(RwUInt8 *mem, const RwRGBA *color, RwInt32 numVerts, RwUInt32 stride)
+_rpD3D9VertexDeclarationInstColor(RwUInt8 *memArg, const RwRGBA *color, RwInt32 numVerts, RwUInt32 stride)
 {
+    RwUInt8 *mem = memArg;
     RwUInt8 alpha = 0xff;
     RwInt32 i;
 
     for (i = 0; i < numVerts; i++)
     {
-        *((RwUInt32 *)mem) = D3DCOLOR_ARGB(color->alpha, color->red, color->green, color->blue);
+        *((RwUInt32 *)mem) = D3DCOLOR_ARGB(color[i].alpha, color[i].red, color[i].green, color[i].blue);
 
-        alpha &= color->alpha;
+        alpha &= color[i].alpha;
 
-        color++;
         mem += stride;
     }
 
     return (alpha != 0xff);
 }
-#endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original saves esi and edi ahead of the switch's range check and walks mem from
-   mem + 2 (mem + 4 for SHORT4), where cl saves them after it and walks mem from its start */
+/* FAKEMATCH (#563): each loop walks a copy of mem, dst, which gets the original's mem + 2 base (mem + 4 for SHORT4);
+   stepping mem itself, cl walks it from its start. Each case returns, as the original gives each its own epilogue */
 RwUInt32
 _rpD3D9VertexDeclarationInstIndices(RwUInt32 type, RwUInt8 *mem, const RwUInt32 *indices, RwInt32 numVerts,
                                     RwUInt32 stride)
 {
     const RwUInt8 *src = (const RwUInt8 *)indices;
+    RwUInt8 *dst;
     RwInt32 i;
 
     switch (type)
     {
     case D3DDECLTYPE_D3DCOLOR:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = src[2];
-            mem[1] = src[1];
-            mem[2] = src[0];
-            mem[3] = src[3];
+            dst[0] = src[2];
+            dst[1] = src[1];
+            dst[2] = src[0];
+            dst[3] = src[3];
 
             src += 4;
-            mem += stride;
+            dst += stride;
         }
-        break;
+        return D3D9VertexTypeSize[type];
 
     case D3DDECLTYPE_UBYTE4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = src[0];
-            mem[1] = src[1];
-            mem[2] = src[2];
-            mem[3] = src[3];
+            dst[0] = src[0];
+            dst[1] = src[1];
+            dst[2] = src[2];
+            dst[3] = src[3];
 
             src += 4;
-            mem += stride;
+            dst += stride;
         }
-        break;
+        return D3D9VertexTypeSize[type];
 
     case D3DDECLTYPE_SHORT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = src[0];
-            ((RwInt16 *)mem)[1] = src[1];
+            ((RwInt16 *)dst)[0] = src[0];
+            ((RwInt16 *)dst)[1] = src[1];
 
             src += 4;
-            mem += stride;
+            dst += stride;
         }
-        break;
+        return D3D9VertexTypeSize[type];
 
     case D3DDECLTYPE_SHORT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = src[0];
-            ((RwInt16 *)mem)[1] = src[1];
-            ((RwInt16 *)mem)[2] = src[2];
-            ((RwInt16 *)mem)[3] = src[3];
+            ((RwInt16 *)dst)[0] = src[0];
+            ((RwInt16 *)dst)[1] = src[1];
+            ((RwInt16 *)dst)[2] = src[2];
+            ((RwInt16 *)dst)[3] = src[3];
 
             src += 4;
-            mem += stride;
+            dst += stride;
         }
-        break;
+        return D3D9VertexTypeSize[type];
     }
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original saves its registers ahead of the switch's range check and walks mem
-   from mem + 2 (mem + 4 for SHORT4), where cl saves them after it and walks mem from its start */
+/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem */
 RwUInt32
 _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUInt32 *indices, const RwUInt8 *remap,
                                          RwInt32 numVerts, RwUInt32 stride)
 {
     const RwUInt8 *src = (const RwUInt8 *)indices;
+    RwUInt8 *dst;
     RwInt32 i;
 
     switch (type)
     {
     case D3DDECLTYPE_D3DCOLOR:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = remap[src[2]];
-            mem[1] = remap[src[1]];
-            mem[2] = remap[src[0]];
-            mem[3] = remap[src[3]];
+            dst[0] = remap[src[2]];
+            dst[1] = remap[src[1]];
+            dst[2] = remap[src[0]];
+            dst[3] = remap[src[3]];
 
             src += 4;
-            mem += stride;
+            dst += stride;
         }
-        break;
+        return D3D9VertexTypeSize[type];
 
     case D3DDECLTYPE_UBYTE4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = remap[src[0]];
-            mem[1] = remap[src[1]];
-            mem[2] = remap[src[2]];
-            mem[3] = remap[src[3]];
+            dst[0] = remap[src[0]];
+            dst[1] = remap[src[1]];
+            dst[2] = remap[src[2]];
+            dst[3] = remap[src[3]];
 
             src += 4;
-            mem += stride;
+            dst += stride;
         }
-        break;
+        return D3D9VertexTypeSize[type];
 
     case D3DDECLTYPE_SHORT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = remap[src[0]];
-            ((RwInt16 *)mem)[1] = remap[src[1]];
+            ((RwInt16 *)dst)[0] = remap[src[0]];
+            ((RwInt16 *)dst)[1] = remap[src[1]];
 
             src += 4;
-            mem += stride;
+            dst += stride;
         }
-        break;
+        return D3D9VertexTypeSize[type];
 
     case D3DDECLTYPE_SHORT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = remap[src[0]];
-            ((RwInt16 *)mem)[1] = remap[src[1]];
-            ((RwInt16 *)mem)[2] = remap[src[2]];
-            ((RwInt16 *)mem)[3] = remap[src[3]];
+            ((RwInt16 *)dst)[0] = remap[src[0]];
+            ((RwInt16 *)dst)[1] = remap[src[1]];
+            ((RwInt16 *)dst)[2] = remap[src[2]];
+            ((RwInt16 *)dst)[3] = remap[src[3]];
 
             src += 4;
-            mem += stride;
+            dst += stride;
         }
-        break;
+        return D3D9VertexTypeSize[type];
     }
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
 /* A 10-bit field of D3DDECLTYPE_DEC3N, sign extended */
 #define D3D9UNPACKDEC3N(value, field)                                                                                  \
