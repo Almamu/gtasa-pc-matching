@@ -1370,34 +1370,37 @@ void CopyCustomEnvMapPipeMaterialDataMemToDisk(CustomEnvMapPipeMaterialData *pMe
     pDiskData->pEnvTexture = pMemData->pEnvTexture;
 }
 
-#ifdef NONMATCHING
-// The original keeps object and offsetInObject in ebx and ebp, loaded after the read, and stream in no register; this keeps stream
+// Android's text, without its tempDiskData.pEnvTexture = NULL before the read
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamReadCB(RwStream *stream, RwInt32 binaryLength, void *object,
                                                              RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     CustomEnvMapPipeMaterialDiskData tempDiskData;
-    CustomEnvMapPipeMaterialData tempData;
 
     RwStreamRead(stream, &tempDiskData, binaryLength);
 
+    CustomEnvMapPipeMaterialData **ppData = (CustomEnvMapPipeMaterialData **)((uint8 *)object + offsetInObject);
+
+    CustomEnvMapPipeMaterialData tempData;
     CopyCustomEnvMapPipeMaterialDataDiskToMem(&tempDiskData, &tempData);
 
-    if (!IsCustomEnvMapPipeMaterialDataDefault(&tempData))
+    if (IsCustomEnvMapPipeMaterialDataDefault(&tempData))
+    {
+        *ppData = &fakeEnvMapPipeMatData;
+    }
+    else
     {
         CustomEnvMapPipeMaterialData *pData = m_gEnvMapPipeMatDataPool->New();
-        *(CustomEnvMapPipeMaterialData **)((uint8 *)object + offsetInObject) = pData;
-        if (pData)
+        *ppData = pData;
+        if (pData == NULL)
         {
-            *pData = tempData;
+            *ppData = &fakeEnvMapPipeMatData;
             return stream;
         }
+        *pData = tempData;
     }
-
-    *(CustomEnvMapPipeMaterialData **)((uint8 *)object + offsetInObject) = &fakeEnvMapPipeMatData;
 
     return stream;
 }
-#endif
 
 inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMaterialData **ppData)
 {
