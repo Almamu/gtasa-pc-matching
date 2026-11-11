@@ -18,6 +18,15 @@ one integer instruction that the original puts between an `fld` and the `fmul` b
   PI / 180.0f))` put `mov eax, [ecx]` ahead of the `fmul`. Either pair alone and four `DEGTORAD` forms don't. FAKEMATCH
   #1735.
 
-**Try:** parentheses round the initialiser, round the product, round the member that's multiplied and round the other
+A local did it in another, with no FAKEMATCH:
+
+- `CVehicle::AddReplacementUpgrade` (6d3830): `float xOffset = RwFrameGetMatrix(pParentFrame)->pos.x;` as its own
+  statement, then `RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);`, then `pMatrix->pos.x = xOffset * -2.0f;`, puts the
+  matrix's `add eax, 10h` between the `fld` and the `fmul`, as the original has it. With the multiply in the local's
+  initialiser it comes after the `fmul` wherever the local goes, and parentheses round the member or round the product
+  are 5 and 8 bytes off.
+
+**Try:** the multiplied value in a local of its own, loaded before the integer code and multiplied after it. Then
+parentheses round the initialiser, round the product, round the member that's multiplied and round the other
 arguments of the call, alone and together, as in docs/symptoms/2026-11-11-1525-parentheses-round-a-right-hand-side-reschedule-it.md.
 Round a quotient they read as ordinary style; round a single member or argument they're a FAKEMATCH.

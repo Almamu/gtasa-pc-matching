@@ -5570,10 +5570,6 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
 }
 #endif
 
-#ifdef NONMATCHING
-// Only CPedType::IsGangType differs: the original calls its out-of-line copy (dummy_5FE9C0), and this inlines it.
-// The logging compiler scores the call at weighted=71 against inlT=74, just inside the limit. Testing the cop type
-// first (Android's order) does keep the call, but then the tests come in the wrong order.
 CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pFirstSubTask;
@@ -5598,7 +5594,9 @@ CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
             (CCullZones::NoPolice() || (m_pTargetPed->m_pGroundPhysical != NULL) &&
                                            m_pTargetPed->m_pGroundPhysical != pPed->m_pGroundPhysical &&
                                            fDistanceToTarget < 5.0f) &&
-            pPlayerPed->GetPlayerData()->m_bStoppedMoving &&
+            // FAKEMATCH (#1731): Android tests pPlayerPed once; the second test (CreateNextSubTask's form, folded
+            // away) is what keeps CPedType::IsGangType a call (weighted 71 without it, inlT 74)
+            pPlayerPed && pPlayerPed->GetPlayerData()->m_bStoppedMoving &&
             (CPedType::IsGangType(pPed->GetPedType()) || pPed->GetPedType() == PEDTYPE_COP) &&
             pPed->GetCharCreatedBy() != MISSION_CHAR)
         {
@@ -5637,7 +5635,6 @@ CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
     pPed->DropEntityThatThisPedIsHolding(true);
     return pFirstSubTask;
 }
-#endif
 
 CTask *CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed *pPed)
 {

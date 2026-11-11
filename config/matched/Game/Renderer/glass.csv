@@ -6,7 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 71aa10,src/Game/Renderer/glass.cpp,?Update@CFallingGlassPane@@QAEXXZ,matching,656,90,,,,
 71aca0,src/Game/Renderer/glass.cpp,?FindFreePane@CGlass@@SAPAVCFallingGlassPane@@XZ,matching,48,90,,,,
 71acd0,src/Game/Renderer/glass.cpp,?AskForObjectToBeRenderedInGlass@CGlass@@SAXPAVCEntity@@@Z,matching,32,90,,,,
-71acf0,src/Game/Renderer/glass.cpp,?CalcAlphaWithNormal@CGlass@@SAEPAVCVector@@@Z,nonmatching,176,90,,,,
+71acf0,src/Game/Renderer/glass.cpp,?CalcAlphaWithNormal@CGlass@@SAEPAVCVector@@@Z,matching,176,90,,,,
 71ada0,src/Game/Renderer/glass.cpp,?RenderHiLightPolys@CGlass@@SAXXZ,matching,144,90,,,,
 71ae30,src/Game/Renderer/glass.cpp,?RenderShatteredPolys@CGlass@@SAXXZ,matching,160,90,,,,
 71aed0,src/Game/Renderer/glass.cpp,?RenderReflectionPolys@CGlass@@SAXXZ,matching,160,90,,,,

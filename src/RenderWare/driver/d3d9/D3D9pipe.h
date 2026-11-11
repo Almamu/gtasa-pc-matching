@@ -24,3 +24,24 @@ RwResEntry *_rxD3D9Instance(void *object, void *owner, RwUInt8 type, RwResEntry 
                             RwBool allocateNative);
 
 void _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags);
+
+#ifdef NONMATCHING
+/* Only the vertex shader all-in-one nodes' drafts use these */
+/* What the vertex shader all-in-one node keeps in its private data. The SDK's headers don't have it, so its name is
+   ours */
+typedef struct _rxD3D9VertexShaderInstanceNodeData _rxD3D9VertexShaderInstanceNodeData;
+
+struct _rxD3D9VertexShaderInstanceNodeData
+{
+    RxD3D9AllInOneInstanceCallBack instanceCallback;
+    _rxD3D9VertexShaderBeginCallBack beginCallback;
+    _rxD3D9VertexShaderLightingCallBack lightingCallback;
+    _rxD3D9VertexShaderGetMaterialShaderCallBack getMaterialShaderCallback;
+    _rxD3D9VertexShaderMeshRenderCallBack meshRenderCallback;
+    _rxD3D9VertexShaderEndCallBack endCallback;
+};
+
+/* d3d9vertexshader.c's */
+extern RwV4d _rxD3D9VertexShaderConstants[128];
+extern RwUInt32 _rwD3D9VertexShaderMaxConstants;
+#endif

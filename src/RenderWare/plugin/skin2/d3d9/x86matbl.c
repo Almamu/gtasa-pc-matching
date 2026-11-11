@@ -121,10 +121,6 @@ _rpSkinPrepareAtomicMatrixWorldSpace(RpAtomic *atomic, RpSkin *skin, RpHAnimHier
 }
 #endif
 
-#ifdef NONMATCHING
-/* Not matching only as config/functions.csv has it: this is one function of 0x296 bytes, which the CSV splits into four
-   rows (7cb6a0, and sub_7cb828, sub_7cb8b0 and sub_7cb929, its two routines and its tail). Compiled, it has the bytes of
-   the SDK's x86matbl.obj and of the game at 7cb6a0-7cb935; it can be accepted once the four rows are one */
 /* With _rpSkinGenericMatrixBlend's arguments. It calls two routines of its own, a point's blend and a normal's, which
    end in the block's own rets */
 void
@@ -391,4 +387,3 @@ _rpSkinIntelx86MatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrixWei
         pop ecx
     }
 }
-#endif
