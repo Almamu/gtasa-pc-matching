@@ -910,9 +910,62 @@ void CPad::FixPadsAfterSave()
     UpdatePads();
 }
 
+void CPad::SetMapPadOneToPadTwo(bool OnOrOff)
+{
+    m_bMapPadOneToPadTwo = OnOrOff;
+}
+
+void CPad::SetDebugCamPC(bool OnOrOff)
+{
+    m_bDebugCamPCOn = OnOrOff;
+}
+
 bool CPad::RightStickJustMoved()
 {
     return NewState.RightStickY && !OldState.RightStickY;
+}
+
+// != 0 zeroes eax ahead of the setne, where the original only sets al
+bool CPad::LeftShoulder1Down()
+{
+    if (NewState.LeftShoulder1)
+        return true;
+    return false;
+}
+
+bool CPad::LeftShoulder2JustDown()
+{
+    return NewState.LeftShoulder2 && !OldState.LeftShoulder2;
+}
+
+bool CPad::LeftShoulder2JustUp()
+{
+    return !NewState.LeftShoulder2 && OldState.LeftShoulder2;
+}
+
+bool CPad::RightShoulder2JustUp()
+{
+    return !NewState.RightShoulder2 && OldState.RightShoulder2;
+}
+
+bool CPad::DPadUpJustUp()
+{
+    return !NewState.DPadUp && OldState.DPadUp;
+}
+
+bool CPad::DPadDownJustUp()
+{
+    return !NewState.DPadDown && OldState.DPadDown;
+}
+
+bool CPad::SelectJustDown()
+{
+    return NewState.Select && !OldState.Select;
+}
+
+bool CPad::ButtonSquareJustDown()
+{
+    return NewState.ButtonSquare && !OldState.ButtonSquare;
 }
 
 void CControllerState::Clear()
@@ -999,6 +1052,16 @@ void CKeyboardState::Clear()
     kWINDOW_RIGHT_CLICK_KEY = 0;
     kRIGHT_WINDOW_KEY = 0;
     kLEFT_WINDOW_KEY = 0;
+}
+
+UInt32 CPad::InputHowLongAgo()
+{
+    return CTimer::GetTimeInMilliseconds() - LastTimeTouched;
+}
+
+void CPad::SetInputOccured()
+{
+    LastTimeTouched = CTimer::GetTimeInMilliseconds();
 }
 
 CMouseControllerState::CMouseControllerState()

@@ -194,7 +194,19 @@ public:
     Int16 GetBrake();
     Bool8 GetExitVehicle();
     bool ExitVehicleJustDown();
+    // out of line on PC, where Android's are inline: unreferenced copies between ~CPad and RightStickJustMoved
+    static void SetMapPadOneToPadTwo(bool OnOrOff);
+    static void SetDebugCamPC(bool OnOrOff);
     bool RightStickJustMoved();
+    // declared out of line in Android, and unreferenced on PC
+    bool LeftShoulder1Down();
+    bool LeftShoulder2JustDown();
+    bool LeftShoulder2JustUp();
+    bool RightShoulder2JustUp();
+    bool DPadUpJustUp();
+    bool DPadDownJustUp();
+    bool SelectJustDown();
+    bool ButtonSquareJustDown();
     bool LeftShoulder1JustDown() { return NewState.LeftShoulder1 && !OldState.LeftShoulder1; }
     bool RightShoulder1JustDown() { return NewState.RightShoulder1 && !OldState.RightShoulder1; }
     bool RightShoulder2JustDown() { return !!(NewState.RightShoulder2 && !OldState.RightShoulder2); }
