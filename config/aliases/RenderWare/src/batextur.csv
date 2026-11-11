@@ -1,3 +1,8 @@
 name,label
+??_C@_06OJHGLDPL@?$CInull?$CJ?$AA@,aNull_1
 __rwPluginRegistryAddPlugin,_Z26_rwPluginRegistryAddPluginP16RwPluginRegistryijPFPvS1_iiES3_PFS1_S1_PKviiE
 _textureModule,unk_c97b4c
+__local_src_RenderWare_src_batextur_?character@?1??CalculateIndexCharacter@@9@9,unk_8846d8
+_dummyTexDict,unk_c97b78
+__rwTextureFreeList,unk_c97b54
+__rwTexDictionaryFreeList,unk_c97b28

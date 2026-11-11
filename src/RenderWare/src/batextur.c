@@ -17,8 +17,9 @@ struct rwTextureGlobals
     RwTextureCallBackFind textureFindFunc;
     RwBool mipmapping;
     RwBool autoMipmapping;
-    void *pad24;
-    void *pad28;
+    RwUInt8 *scratchMem;
+    RwInt16 scratchMemSize;
+    RwInt16 pad;
     RwTextureCallBackMipmapGeneration mipmapGenerationFunc;
     RwTextureCallBackMipmapName mipmapNameFunc;
 };
@@ -36,6 +37,16 @@ extern RwInt32 _rwTexDictionaryFreeListPreallocBlocks;
 /* FAKEMATCH (#763): static in the SDK's object, but cl keeps a static whose address isn't taken in a register across stores
    the original reloads it after */
 extern RwModuleInfo textureModule;
+
+/* Declared only, with alias rows, as the freelists and the dummy dictionary have no names in the asm */
+extern RwFreeList _rwTextureFreeList;
+extern RwFreeList _rwTexDictionaryFreeList;
+extern RwTexDictionary *dummyTexDict;
+
+/* Still in asm, or drafts: static in the SDK's object */
+extern RwTexture *TextureDefaultFind(const RwChar *name);
+extern RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName);
+extern RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage);
 
 RwBool RwTextureSetFindCallBack(RwTextureCallBackFind fpCallBack)
 {
@@ -428,28 +439,28 @@ RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName)
     if (texture)
     {
         texture->refCount++;
-
-        return texture;
     }
-
-    texture = RWTEXTUREGLOBAL(textureReadFunc)(name, maskName);
-    if (!texture)
+    else
     {
-        if (maskName)
+        texture = RWTEXTUREGLOBAL(textureReadFunc)(name, maskName);
+        if (!texture)
         {
-            RWERRORCORE((E_RW_READTEXMASK, name, maskName));
-        }
-        else
-        {
-            RWERRORCORE((E_RW_READTEXMASK, name, RWSTRING("NULL")));
+            if (maskName)
+            {
+                RWERRORCORE((E_RW_READTEXMASK, name, maskName));
+            }
+            else
+            {
+                RWERRORCORE((E_RW_READTEXMASK, name, RWSTRING("(null)")));
+            }
+
+            return NULL;
         }
 
-        return NULL;
-    }
-
-    if (RWTEXTUREGLOBAL(currentTexDict))
-    {
-        RwTexDictionaryAddTexture(RWTEXTUREGLOBAL(currentTexDict), texture);
+        if (RWTEXTUREGLOBAL(currentTexDict))
+        {
+            RwTexDictionaryAddTexture(RWTEXTUREGLOBAL(currentTexDict), texture);
+        }
     }
 
     return texture;
@@ -506,6 +517,192 @@ RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *
         }
 
         cur = rwLLLinkGetNext(cur);
+    }
+
+    return NULL;
+}
+#endif
+
+static RwChar CalculateIndexCharacter(RwUInt8 mipLevel)
+{
+    static const RwChar character[] = "0123456789abcdef";
+    RwChar result;
+
+    if (mipLevel > 0 && mipLevel < 16)
+    {
+        result = character[mipLevel];
+    }
+    else
+    {
+        result = '\0';
+    }
+
+    return result;
+}
+
+static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 format)
+{
+    RwChar mipCharacterString[3];
+
+    mipCharacterString[0] = 'm';
+    mipCharacterString[1] = CalculateIndexCharacter(mipLevel);
+    mipCharacterString[2] = '\0';
+
+    if (mipCharacterString[1])
+    {
+        rwstrcat(name, mipCharacterString);
+
+        if (maskName && maskName[0])
+        {
+            rwstrcat(maskName, mipCharacterString);
+        }
+    }
+
+    return TRUE;
+}
+
+/* A draft, kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which cl would otherwise
+   drop. The original's size, 7 bytes off: the first failure's return NULL jumps to the last failure's copy, where the
+   original keeps its own in place, as with RwTextureStreamRead (docs/decompiling.md's 9044 rows) */
+void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
+{
+    textureModule.globalsOffset = offset;
+
+    RWTEXTUREGLOBAL(textureFreeList) =
+        RwFreeListCreateAndPreallocateSpace(textureTKList.sizeOfStruct, _rwTextureFreeListBlockSize, sizeof(void *),
+                                            _rwTextureFreeListPreallocBlocks, &_rwTextureFreeList,
+                                            rwMEMHINTDUR_GLOBAL | rwID_TEXTURE);
+    if (!RWTEXTUREGLOBAL(textureFreeList))
+    {
+        return NULL;
+    }
+
+    RWTEXTUREGLOBAL(texDictFreeList) =
+        RwFreeListCreateAndPreallocateSpace(texDictTKList.sizeOfStruct, _rwTexDictionaryFreeListBlockSize,
+                                            sizeof(void *), _rwTexDictionaryFreeListPreallocBlocks,
+                                            &_rwTexDictionaryFreeList, rwMEMHINTDUR_GLOBAL | rwID_TEXTUREMODULE);
+    if (!RWTEXTUREGLOBAL(texDictFreeList))
+    {
+        RwFreeListDestroy(RWTEXTUREGLOBAL(textureFreeList));
+        RWTEXTUREGLOBAL(textureFreeList) = NULL;
+        return NULL;
+    }
+
+    rwLinkListInitialize(&RWTEXTUREGLOBAL(texDictList));
+
+    textureModule.numInstances++;
+
+    dummyTexDict = RwTexDictionaryCreate();
+    RWTEXTUREGLOBAL(currentTexDict) = dummyTexDict;
+    if (!RWTEXTUREGLOBAL(currentTexDict))
+    {
+        RwFreeListDestroy(RWTEXTUREGLOBAL(texDictFreeList));
+        RWTEXTUREGLOBAL(texDictFreeList) = NULL;
+        RwFreeListDestroy(RWTEXTUREGLOBAL(textureFreeList));
+        RWTEXTUREGLOBAL(textureFreeList) = NULL;
+        return NULL;
+    }
+
+    RWTEXTUREGLOBAL(mipmapping) = FALSE;
+    RWTEXTUREGLOBAL(autoMipmapping) = FALSE;
+
+    RwTextureSetFindCallBack(TextureDefaultFind);
+    RwTextureSetReadCallBack(TextureDefaultRead);
+    RwTextureSetMipmapGenerationCallBack(TextureRasterDefaultBuildMipmaps);
+    RwTextureSetMipmapNameCallBack(TextureDefaultMipmapName);
+
+    RWTEXTUREGLOBAL(scratchMem) = NULL;
+    RWTEXTUREGLOBAL(scratchMemSize) = 0;
+
+    return instance;
+}
+
+#ifdef NONMATCHING
+/* The original inlines RwTexDictionaryDestroy, which cl doesn't: 0x6e bytes short. With Destroy's body written out in
+   its place, only the register saves differ (34 bytes): the original pushes esi and edi before the freelist tests, cl
+   only once past them, as in Destroy's own draft. Nested ifs for the && don't change it */
+void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size)
+{
+    if (RWTEXTUREGLOBAL(scratchMem))
+    {
+        RwFree(RWTEXTUREGLOBAL(scratchMem));
+        RWTEXTUREGLOBAL(scratchMem) = NULL;
+        RWTEXTUREGLOBAL(scratchMemSize) = 0;
+    }
+
+    if (RWTEXTUREGLOBAL(textureFreeList) && RWTEXTUREGLOBAL(texDictFreeList))
+    {
+        RwLLLink *cur, *end;
+
+        cur = rwLinkListGetFirstLLLink(&RWTEXTUREGLOBAL(texDictList));
+        end = rwLinkListGetTerminator(&RWTEXTUREGLOBAL(texDictList));
+
+        while (cur != end)
+        {
+            RwTexDictionary *dict = rwLLLinkGetData(cur, RwTexDictionary, lInInstance);
+            RwLLLink *next = rwLLLinkGetNext(cur);
+
+            if (dict == dummyTexDict)
+            {
+                RwTexDictionaryDestroy(dummyTexDict);
+                dummyTexDict = NULL;
+                break;
+            }
+
+            cur = next;
+        }
+    }
+
+    if (RWTEXTUREGLOBAL(textureFreeList))
+    {
+        RwFreeListDestroy(RWTEXTUREGLOBAL(textureFreeList));
+        RWTEXTUREGLOBAL(textureFreeList) = NULL;
+    }
+
+    if (RWTEXTUREGLOBAL(texDictFreeList))
+    {
+        RwFreeListDestroy(RWTEXTUREGLOBAL(texDictFreeList));
+        RWTEXTUREGLOBAL(texDictFreeList) = NULL;
+    }
+
+    textureModule.numInstances--;
+
+    return instance;
+}
+#endif
+
+#ifdef NONMATCHING
+/* The original inlines RwTexDictionaryFindNamedTexture, a draft itself, in both places */
+RwTexture *TextureDefaultFind(const RwChar *name)
+{
+    RwTexDictionary *dict;
+    RwTexture *result;
+
+    dict = RWTEXTUREGLOBAL(currentTexDict);
+    if (dict)
+    {
+        result = RwTexDictionaryFindNamedTexture(dict, name);
+        return result;
+    }
+    else
+    {
+        RwLLLink *end, *cur;
+
+        end = rwLinkListGetTerminator(&RWTEXTUREGLOBAL(texDictList));
+        cur = rwLinkListGetFirstLLLink(&RWTEXTUREGLOBAL(texDictList));
+
+        while (cur != end)
+        {
+            dict = rwLLLinkGetData(cur, RwTexDictionary, lInInstance);
+
+            result = RwTexDictionaryFindNamedTexture(dict, name);
+            if (result)
+            {
+                return result;
+            }
+
+            cur = rwLLLinkGetNext(cur);
+        }
     }
 
     return NULL;
