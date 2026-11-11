@@ -38,6 +38,10 @@
 #include "../Task/Task.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
+
+// Android's DEGTORAD, as its PedIK.cpp and TaskJumpFall.cpp define it. Its parentheses are what GenerateAmbientPeds
+// needs (#1735)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 #include "../Task/TaskSecondary.h"
 #include "../Text/text.h"
 #include "../Task/TaskSeekEntity.h"
@@ -823,14 +827,14 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
         vehicleSpawn.z += pVehicle->GetHeightAboveRoad();
 
         pVehicle->Teleport(vehicleSpawn, false);
-        pVehicle->SetHeading(ms_spawnPoint->spawnrot * PI / 180.0f);
+        pVehicle->SetHeading(DEGTORAD(ms_spawnPoint->spawnrot));
     }
     else
     {
         ms_spawnPoint->FindValidTeleportPoint(spawn);
 
         pPed->Teleport(spawn, false);
-        pPed->m_fCurrentHeading = ms_spawnPoint->spawnrot * PI / 180.0f;
+        pPed->m_fCurrentHeading = DEGTORAD(ms_spawnPoint->spawnrot);
         pPed->m_fDesiredHeading = pPed->m_fCurrentHeading;
         pPed->SetHeading(pPed->m_fCurrentHeading);
     }
@@ -926,8 +930,7 @@ void CEntryExit::GenerateAmbientPeds(const CVector &spawn)
     if (CGame::currArea == 0)
     {
         CPopulation::NumberOfPedsInUseInterior = 0;
-        // FAKEMATCH (#1735): the two sets of parentheses, without which mov eax, [ecx] comes after the fmul
-        CPopulation::CreateWaitingCoppers((spawn), ((ms_spawnPoint->spawnrot) * PI / 180.0f));
+        CPopulation::CreateWaitingCoppers(spawn, DEGTORAD(ms_spawnPoint->spawnrot));
     }
     else
     {
@@ -995,6 +998,10 @@ bool IsTeleportPointValid(const CVector &initPosn, const CVector &posn)
     return false;
 }
 
+// the i-th of eight angles round a circle (placeholder name), as all four of FindValidTeleportPoint's Cos and Sin calls
+// take it. Its own parentheses keep cl from folding the constants into PI / 4 (#746)
+#define UNK_MACRO_43EAF0(i) (((i) * PI * 2.0f) / 8.0f)
+
 void CEntryExit::FindValidTeleportPoint(CVector &posn)
 {
     posn = CVector(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
@@ -1004,11 +1011,8 @@ void CEntryExit::FindValidTeleportPoint(CVector &posn)
 
     for (int32 i = 0; i < 8; i++)
     {
-        // FAKEMATCH (#746): Android has the expression in each call, which cl folds into PI / 4 here
-        float angle = i * TWOPI;
-        angle /= 8.0f;
-        float x = CMaths::Cos(angle) * 1.25f;
-        float y = CMaths::Sin(angle) * 1.25f;
+        float x = CMaths::Cos(UNK_MACRO_43EAF0(i)) * 1.25f;
+        float y = CMaths::Sin(UNK_MACRO_43EAF0(i)) * 1.25f;
         CVector newPosn = posn;
 
         newPosn.x += x;
@@ -1022,11 +1026,8 @@ void CEntryExit::FindValidTeleportPoint(CVector &posn)
 
     for (int32 i = 0; i < 8; i++)
     {
-        // FAKEMATCH (#746): Android has the expression in each call, which cl folds into PI / 4 here
-        float angle = i * TWOPI;
-        angle /= 8.0f;
-        float x = CMaths::Cos(angle) * 2.0f;
-        float y = CMaths::Sin(angle) * 2.0f;
+        float x = CMaths::Cos(UNK_MACRO_43EAF0(i)) * 2.0f;
+        float y = CMaths::Sin(UNK_MACRO_43EAF0(i)) * 2.0f;
         CVector newPosn = posn;
 
         newPosn.x += x;

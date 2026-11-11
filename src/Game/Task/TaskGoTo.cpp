@@ -64,6 +64,10 @@ const float g_VehicleAtRestSqr = 0.015625f;
 // the cosine of 22.5 degrees, which cl works out at startup (the file's static initializer at 852840)
 const float g_PedIkDiffDot = CMaths::Cos(PI / 8.0f);
 
+// a cosine ease from 1 down to 0 over s in [0, 1] (placeholder name), as both CalcBlendRatio functions write it.
+// Its own parentheses are what they need, as written out once cl factors it into (Cos(s * PI) + 1.0f) * 0.5f (#998)
+#define UNK_MACRO_66E710(s) ((CMaths::Cos((s) * PI) * 0.5f) + 0.5f)
+
 CTaskSimpleGoTo::CTaskSimpleGoTo(const int iMoveState, const CVector &vTarget, const float fTargetRadius)
     : CTaskSimple(),
       m_iMoveState(iMoveState),
@@ -1164,10 +1168,7 @@ float CTaskComplexFollowPointRoute::CalcBlendRatio(CPed *ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        // FAKEMATCH (#998): two statements, as in one expression cl factors Cos(s * PI) * 0.5f + 0.5f into
-        // (Cos(s * PI) + 1.0f) * 0.5f, where the original multiplies and then adds
-        m = CMaths::Cos(s * PI) * 0.5f;
-        m += 0.5f;
+        m = UNK_MACRO_66E710(s);
         if (slowing)
             m *= m_SpeedDecreaseAmt;
         else
@@ -1703,9 +1704,7 @@ float CTaskComplexFollowNodeRoute::CalcBlendRatio(CPed *ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        // FAKEMATCH (#998): as in CTaskComplexFollowPointRoute::CalcBlendRatio
-        m = CMaths::Cos(s * PI) * 0.5f;
-        m += 0.5f;
+        m = UNK_MACRO_66E710(s);
         if (slowing)
             m *= m_SpeedDecreaseAmt;
         else

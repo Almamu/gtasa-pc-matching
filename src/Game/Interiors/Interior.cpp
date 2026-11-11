@@ -32,6 +32,11 @@ public:
     static float ms_fPedNominalRadius;
 };
 
+// a tile coordinate's offset from the box's centre, minus half its width, depth or height (placeholder name), as
+// PlaceFurniture, PlaceObject and GetTileCentre take it. Its parentheses keep the integer neg, as cl makes
+// x - width * 0.5f of the expression written out (#759)
+#define UNK_MACRO_591BD0(a) (-(a) * 0.5f)
+
 Interior_c::Interior_c()
 {
 }
@@ -474,7 +479,7 @@ void Interior_c::Unfurnish()
 }
 
 // The parentheses round trans's arguments give the try-level stores of rotMat's CMatrix temporaries the original's
-// order, and those round each (-size * 0.5f) keep its neg, where cl otherwise makes x - size * 0.5f of the sum
+// order
 CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir,
                                     int32 *w, int32 *d, bool8 force)
 {
@@ -540,13 +545,14 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
 
             if (heightInfo == 1 || heightInfo == 2)
             {
-                objMat.Translate((-m_box->m_width * 0.5f) + x + xOff + 0.5f,
-                                 (-m_box->m_depth * 0.5f) + y + yOff + 0.5f, (-m_box->m_height * 0.5f) + z);
+                objMat.Translate(UNK_MACRO_591BD0(m_box->m_width) + x + xOff + 0.5f,
+                                 UNK_MACRO_591BD0(m_box->m_depth) + y + yOff + 0.5f,
+                                 UNK_MACRO_591BD0(m_box->m_height) + z);
             }
             else if (heightInfo == 0)
             {
-                objMat.Translate((-m_box->m_width * 0.5f) + x + xOff + 0.5f,
-                                 (-m_box->m_depth * 0.5f) + y + yOff + 0.5f, m_box->m_height * 0.5f - z);
+                objMat.Translate(UNK_MACRO_591BD0(m_box->m_width) + x + xOff + 0.5f,
+                                 UNK_MACRO_591BD0(m_box->m_depth) + y + yOff + 0.5f, m_box->m_height * 0.5f - z);
             }
 
             finalMat = entityMat * objMat * rotMat;
@@ -746,7 +752,6 @@ CEntity *Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int3
     return NULL;
 }
 
-// Android's sums, with parentheses round each -size * 0.5f: without them cl makes x - size * 0.5f of it, with no neg
 CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x, float y, float z, float rot)
 {
     CColModel &colModel = CModelInfo::GetColModel(pFurn->m_modelIndex);
@@ -754,9 +759,9 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
     CVector bbMax = colModel.GetBoundBox().m_vecMax;
 
     CVector pos;
-    pos.x = (-m_box->m_width * 0.5f) + x;
-    pos.y = (-m_box->m_depth * 0.5f) + y;
-    pos.z = (-m_box->m_height * 0.5f) + z - bbMin.z;
+    pos.x = UNK_MACRO_591BD0(m_box->m_width) + x;
+    pos.y = UNK_MACRO_591BD0(m_box->m_depth) + y;
+    pos.z = UNK_MACRO_591BD0(m_box->m_height) + z - bbMin.z;
 
     if (g_furnitureMan.m_furnitureEntityPool.GetNumItems() > 0)
     {
@@ -1076,10 +1081,9 @@ void Interior_c::GetRandomTile(int32 status, int32 *x, int32 *y)
 
 void Interior_c::GetTileCentre(float x, float y, RwV3d *centre)
 {
-    // the parentheses keep the neg, where cl otherwise makes x - width * 0.5f of the sum
-    centre->x = (-m_box->m_width * 0.5f) + x + 0.5f;
-    centre->y = (-m_box->m_depth * 0.5f) + y + 0.5f;
-    centre->z = -m_box->m_height * 0.5f;
+    centre->x = UNK_MACRO_591BD0(m_box->m_width) + x + 0.5f;
+    centre->y = UNK_MACRO_591BD0(m_box->m_depth) + y + 0.5f;
+    centre->z = UNK_MACRO_591BD0(m_box->m_height);
 
     RwV3dTransformPoints(centre, centre, 1, &m_mat);
 }
