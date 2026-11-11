@@ -1765,10 +1765,6 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess)
     }
 }
 
-#ifdef NONMATCHING
-// Differs only in the Width test: the original has `cmp byte ptr [esi + 16h], bl`, where ours loads Width into al first
-// and compares that (2 bytes longer). `Width == 0` gives the same as `!Width`, and so do `<= 0`, `== false`, a cast
-// to Int8 and the arms swapped; float compares make it longer. The cracked exe has the same bytes there.
 CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float *pOrientation,
                                           bool *pSuccess)
 {
@@ -1789,11 +1785,11 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
     CPathNode *pCurrentNode = FindNodePointer(CurrentNode);
     CPathNode *pNewNode = FindNodePointer(NewNode);
 
-    *pOrientation = CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x),
-                                  pNewNode->GetCoors().y - pCurrentNode->GetCoors().y) *
-                    180.0f / PI;
+    *pOrientation = (CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x),
+                                   pNewNode->GetCoors().y - pCurrentNode->GetCoors().y) *
+                     180.0f / PI);
 
-    if (!pCurrentNode->Width)
+    if (pCurrentNode->Width == 0)
     {
         return pCurrentNode->GetCoors();
     }
@@ -1806,7 +1802,6 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
         return pCurrentNode->GetCoors() + CVector(Dir.y, -Dir.x, 0.0f) * (pCurrentNode->Width / 16.0f + 2.7f);
     }
 }
-#endif
 
 // Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
 // docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 3-byte `lea esp, [esp]` where cl
