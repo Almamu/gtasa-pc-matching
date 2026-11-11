@@ -1189,12 +1189,10 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
     return -DotProduct(WheelSpeed, vecForward) / fRadius;
 }
 
-#ifdef NONMATCHING
-// 5 bytes off, all in one spot: before ApplyMoveForce the original schedules `mov edx, esp` (the argument's address)
-// ahead of the three `fstp`s that drop CrossProduct's components, and this puts it after them. Neither the order of
-// the impulse and force locals, a copy of the cross product, fMassRot's sum either way round nor where fMass is read
-// moved it. PC differs from Android in: both stop speeds start at 0.0f with no else arms setting them (declared
-// forward, right in one line: the other order sums fMagnitudeSqr's squares the other way round); -fBurstBikeTyreMod
+// fMassRot's two quotients are in parentheses: without them, before ApplyMoveForce the original schedules `mov edx,
+// esp` (the argument's address) ahead of the three `fstp`s that drop CrossProduct's components, and cl puts it after
+// them (docs/symptoms/2026-11-11-1525-*). PC differs from Android in: both stop speeds start at 0.0f with no else
+// arms setting them (declared forward, right in one line: the other order sums fMagnitudeSqr's squares the other way round); -fBurstBikeTyreMod
 // is fBurstBikeTyreMod * -1.0f; the BMX test comes first, on its own, with no pDriver or GetAccelerate check; the
 // stop speed test takes the forward one first; fMassRot divides by m_fMass itself.
 float fBurstBikeTyreMod = 0.05f;
@@ -1354,7 +1352,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass);
+            1.0f / ((1.0f / m_fMass) + (CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass));
 
         float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fSpeedAlongNormal * fMassRot;
@@ -1375,7 +1373,6 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
         ApplyTurnForce(fRightForce * GetMatrix().GetRight(), fForwardOffset * GetMatrix().GetForward());
     }
 }
-#endif
 
 void CVehicle::ProcessDelayedExplosion()
 {
