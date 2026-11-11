@@ -1065,11 +1065,7 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
     return true;
 }
 
-// A draft, kept outside NONMATCHING so that the matching build emits the out-of-line CPed::SetDesiredHeading and
-// SetCurrentHeading it uses (443900 and 443910). 5 bytes off: in the cars' loop the original stores the node's x (fstp [esp + 28h]) before pushing FindPlayerCoors's
-// result pointer, and this pushes first. A CarCoors local, a CPathNode pointer, GetCoors(CVector &), the node reused
-// from CreationNode and a PlayerCoors local didn't change it. The distance test is an if around the rest, as the
-// original jumps to the shared return false on !(dist > 40)
+// The distance test is an if around the rest, as the original jumps to the shared return false on !(dist > 40)
 bool CGangWars::CreateDefendingGroup(Int32 Ferocity)
 {
     CNodeAddress CreationNode;

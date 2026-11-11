@@ -48,7 +48,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 422620,src/Game/Control/carctrl.cpp,?FindPercDependingOnDistToLink@CCarCtrl@@SAMPAVCVehicle@@VCLinkAddress@@@Z,matching,208,90,,,,
 4226f0,src/Game/Control/carctrl.cpp,?FindIntersection2Lines@CCarCtrl@@SAXMMMMMMMMPAM0@Z,matching,112,90,,,,
 422760,src/Game/Control/carctrl.cpp,?ClipTargetOrientationToLink@CCarCtrl@@SAXPAVCVehicle@@VCLinkAddress@@CPAMMM@Z,matching,960,90,,,,
-422b20,src/Game/Control/carctrl.cpp,?SteerAICarBlockingPlayerForwardAndBack@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,nonmatching,752,90,,,,
+422b20,src/Game/Control/carctrl.cpp,?SteerAICarBlockingPlayerForwardAndBack@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,752,90,,,,
 422e10,src/Game/Control/carctrl.cpp,?FindHeightForVerticalAngle@@YA_NPAVCPlane@@MMPAM@Z,matching,368,90,,,,
 422f80,src/Game/Control/carctrl.cpp,?FindFlightHeight@@YAMPAVCPlane@@M@Z,matching,128,90,,,,
 423000,src/Game/Control/carctrl.cpp,?FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z,matching,1936,90,,,,
@@ -87,7 +87,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 426ef0,src/Game/Control/carctrl.cpp,?PickNextNodeToChaseCar@CCarCtrl@@SA_NPAVCVehicle@@MMM0@Z,nonmatching,2128,90,,,,
 427740,src/Game/Control/carctrl.cpp,?PickNextNodeToFollowPath@CCarCtrl@@SA_NPAVCVehicle@@@Z,nonmatching,2208,90,,,,
 427fe0,src/Game/Control/carctrl.cpp,?FindMaxSteerAngle@CCarCtrl@@SAMPAVCVehicle@@@Z,matching,96,90,,,,
-428040,src/Game/Control/carctrl.cpp,?DealWithBend_Racing@CCarCtrl@@SA_NPAVCVehicle@@VCLinkAddress@@111CCCCMPAM222PAVCVector@@@Z,nonmatching,2384,90,,,,
+428040,src/Game/Control/carctrl.cpp,?DealWithBend_Racing@CCarCtrl@@SA_NPAVCVehicle@@VCLinkAddress@@111CCCCMPAM222PAVCVector@@@Z,matching,2384,90,,,,
 428990,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsTryingToBlockTarget_Stop@CCarCtrl@@SAXPAVCVehicle@@MMMMPAM11PA_N@Z,matching,592,90,,,,
 428be0,src/Game/Control/carctrl.cpp,?SteerAIBoatWithPhysicsHeadingForTarget@CCarCtrl@@SAXPAVCVehicle@@MMPAM11@Z,matching,512,90,,,,
 428de0,src/Game/Control/carctrl.cpp,?SteerAIBoatWithPhysicsAttackingPlayer@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,688,90,,,,
@@ -107,7 +107,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42aeb0,src/Game/Control/carctrl.cpp,?SteerAIHeliToKeepEntityInView@CCarCtrl@@SAXPAVCAutomobile@@@Z,matching,960,90,,,,
 42b270,src/Game/Control/carctrl.cpp,?FireHeliRocketsAtTarget@CCarCtrl@@SAXPAVCAutomobile@@PAVCEntity@@@Z,matching,512,90,,,,
 42b470,src/Game/Control/carctrl.cpp,?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,864,90,,,,
-42b7d0,src/Game/Control/carctrl.cpp,?GenerateOneEmergencyServicesCar@CCarCtrl@@SAPAVCAutomobile@@IVCVector@@@Z,nonmatching,1360,90,837450,32,cc,837450
+42b7d0,src/Game/Control/carctrl.cpp,?GenerateOneEmergencyServicesCar@CCarCtrl@@SAPAVCAutomobile@@IVCVector@@@Z,matching,1360,90,837450,32,cc,837450
 42bd20,src/Game/Control/carctrl.cpp,?FindNodesThisCarIsNearestTo@CCarCtrl@@SAXPAVCVehicle@@AAVCNodeAddress@@1@Z,matching,1328,90,,,,
 42c250,src/Game/Control/carctrl.cpp,?IsAnyoneParking@CCarCtrl@@SA_NXZ,dual,96,90,,,,
 42c2b0,src/Game/Control/carctrl.cpp,?CreatePoliceChase@CCarCtrl@@SA_NPAVCVehicle@@HVCNodeAddress@@@Z,matching,1168,90,837470,32,90,837470
@@ -150,7 +150,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 434400,src/Game/Control/carctrl.cpp,?FindMaximumSpeedForThisCarInTraffic@CCarCtrl@@SAMPAVCVehicle@@@Z,matching,912,90,,,,
 434790,src/Game/Control/carctrl.cpp,?SlowCarOnRailsDownForTrafficAndLights@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,368,90,,,,
 434900,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsFollowPath@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,nonmatching,3888,90,,,,
-435830,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsFollowPath_Racing@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,nonmatching,3344,90,,,,
+435830,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsFollowPath_Racing@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,3344,90,,,,
 436540,src/Game/Control/carctrl.cpp,?UpdateCarOnRails@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,1360,90,,,,
 436a90,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysics_OnlyMission@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,4496,90,,,,
 437c20,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysics@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,1872,90,,,,

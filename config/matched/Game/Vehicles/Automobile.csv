@@ -138,7 +138,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6b1350,src/Game/Vehicles/Automobile.cpp,?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,304,90,,,,
 6b1480,src/Game/Vehicles/Automobile.cpp,?SetPanelDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,384,90,,,,
 6b1600,src/Game/Vehicles/Automobile.cpp,?SetDoorDamage@CAutomobile@@QAEXW4eDoors@@_N@Z,matching,640,90,848170,32,cc,848170
-6b1880,src/Game/Vehicles/Automobile.cpp,?ProcessControl@CAutomobile@@UAEXXZ,nonmatching,7936,00,,,,
+6b1880,src/Game/Vehicles/Automobile.cpp,?ProcessControl@CAutomobile@@UAEXXZ,matching,7936,90,,,,
 6b3780,src/Game/Vehicles/Automobile.cpp,?BlowUpCar@CAutomobile@@UAEXPAVCEntity@@E@Z,matching,1072,90,,,,
 6b3bb0,src/Game/Vehicles/Automobile.cpp,?BlowUpCarCutSceneNoExtras@CAutomobile@@UAEX_N000@Z,matching,736,90,,,,
 6b3e90,src/Game/Vehicles/Automobile.cpp,?SetupDamageAfterLoad@CAutomobile@@UAEXXZ,matching,224,90,,,,

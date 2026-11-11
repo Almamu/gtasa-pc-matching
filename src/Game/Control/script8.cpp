@@ -58,18 +58,10 @@ public:
     static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const Bool8 bDecisionMakerForMission);
 };
 
-// Not matching yet, and not under NONMATCHING, as the task classes' inline functions (TaskAnims.h's Cower, ScratchHead,
-// UseAtm, LookAbout and HandsUp, CPointRoute's Clear and Add), which match, are only emitted because this uses them:
-// nothing links this copy but --nonmatching builds.
 // Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into 0x7fffffff, 1497 passes the seek task's
-// ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros and works out its
-// determinants through a and b, and the compare-flag cases go through LatestCmpFlagResult with an if.
-// It has the original's size, frame and instructions but for 1456 (GET_2D_LINES_INTERSECT_POINT), where cl keeps m2 on
-// the x87 stack and stores m1 into temp_float9's slot, and the original the other way round (fdiv st(2); fstp m2, then
-// fld st(0) for m1 * temp_float1), and where the original stores temp_float9 in the else arm of its zero test (fcom; jp;
-// mov const; jmp; fst) and ours before it (fld st(0); fst; fcomp). Tried, with no change: the if/else, ternary and
-// != forms of the zero test (they recompute temp_float1 - temp_float3), m2 before m1, c1/c2 before m2, a and b before
-// c1/c2, b before a, c and d as the coefficients, extra references to m1, and the declarations in other orders.
+// ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
+// denominators with if/else and works out its determinants through a and b, and the compare-flag cases go through
+// LatestCmpFlagResult with an if.
 Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -529,13 +521,15 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         temp_float8 = *(float *)&ScriptParams[7];
 
         LatestCmpFlagResult = TRUE;
-        temp_float9 = temp_float1 - temp_float3;
         if (temp_float1 - temp_float3 == 0.0)
             temp_float9 = 0.000001f;
+        else
+            temp_float9 = temp_float1 - temp_float3;
 
-        temp_float10 = temp_float5 - temp_float7;
-        if (temp_float10 == 0.0)
+        if (temp_float5 - temp_float7 == 0.0)
             temp_float10 = 0.000001f;
+        else
+            temp_float10 = temp_float5 - temp_float7;
 
         m1 = (temp_float2 - temp_float4) / temp_float9;
         m2 = (temp_float6 - temp_float8) / temp_float10;

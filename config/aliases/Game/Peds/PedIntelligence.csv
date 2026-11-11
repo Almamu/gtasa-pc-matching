@@ -53,6 +53,7 @@ name,label
 ??_C@_0BEB@CJEEANIN@?$CFd?0?5?$CFd?0?5?$CFd?0?5?$CFf?0?5?$CFf?0?5?$CFf?0?5?$CFf?0?5?$CFd?0?5@,aDDDFFFFDDFFFFF
 ??_C@_0BH@NNPKJIOH@data?2decision?2allowed?2?$AA@,aDataDecisionAl
 ??_C@_0N@KPLPDBB@PedEvent?4txt?$AA@,aPedevent_txt
+??_ECEventAcquaintancePedHateBadlyLit@@UAEPAXI@Z,CEventAcquaintancePedHateBadlyLit__scalar_dtor
 ??_ECEventAcquaintancePedLike@@UAEPAXI@Z,CEventAcquaintancePedLike__scalar_dtor
 ??_ECEventEscalator@@UAEPAXI@Z,_ZN15CEventEscalatorD0Ev
 ??_ECEventHealthLow@@UAEPAXI@Z,CEventHealthLow__scalar_dtor
@@ -63,6 +64,7 @@ name,label
 ??_ECEventPedCollisionWithPlayer@@UAEPAXI@Z,CEventPedCollisionWithPlayer__scalar_dtor
 ??_ECEventPlayerCollisionWithPed@@UAEPAXI@Z,CEventPlayerCollisionWithPed__scalar_dtor
 ??_ECEventScriptedAttractor@@UAEPAXI@Z,CEventScriptedAttractor__scalar_dtor
+??_ECEventSeenCop@@UAEPAXI@Z,CEventSeenCop__scalar_dtor
 ?AddAcquaintanceEvent@CPedAcquaintanceScanner@@IAE_NABVCPed@@HPAV2@@Z,sub_606ba0
 ?AddEffect@CAttractorScanner@@QAEXPAVC2dEffect@@PAVCEntity@@ABVCPed@@@Z,sub_5fffd0
 ?AffectsPed@CEventAttractor@@UBE_NPAVCPed@@@Z,_ZNK15CEventAttractor10AffectsPedEv

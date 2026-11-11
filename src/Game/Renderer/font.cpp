@@ -142,9 +142,6 @@ float CFont::GetRenderedCharacterWidth(uint8 Character)
     return Size[RenderState.Style].NonProportionalWidth;
 }
 
-#ifdef NONMATCHING
-// Only the last block's scheduling differs: the original sign-extends the edge before storing the width and pops ebx before
-// the fild, so its slots are 4 lower
 float CFont::GetCharacterSizeFromScript(uint8 Character)
 {
     if (Character == 63)
@@ -180,11 +177,15 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
     else
         Character = RemapCharacterWithoutGraphic(Character);
 
+    // the width in a local: summed straight from the table, the original's last block is scheduled otherwise
     if (proportional)
-        return ((float)Size[new_font].x[Character] + edge) * scale;
-    return ((float)Size[new_font].NonProportionalWidth + edge) * scale;
+    {
+        float fWidth = Size[new_font].x[Character];
+        return (fWidth + edge) * scale;
+    }
+    float fWidth = Size[new_font].NonProportionalWidth;
+    return (fWidth + edge) * scale;
 }
-#endif
 
 float CFont::GetCharacterSize(uint8 Character)
 {
@@ -1161,9 +1162,6 @@ void RenderFontBuffer()
     CFont::RenderFontBuffer();
 }
 
-#ifdef NONMATCHING
-// 10 bytes off, all in the 'H' case: the original stores the red for its fild before `push ebx`, and this after it. Declaring
-// r, g and b apart from their assignments doesn't move it.
 char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token)
 {
     pCharacters++;
@@ -1203,9 +1201,13 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
         if (!shadow)
         {
             uint32 r, g, b;
-            r = CMaths::Min(color.red * 1.5f, 255.0f);
-            g = CMaths::Min(color.green * 1.5f, 255.0f);
-            b = CMaths::Min(color.blue * 1.5f, 255.0f);
+            // the products in locals: with them in the Min calls, cl makes room for the float argument after the fmul
+            float fRed = color.red * 1.5f;
+            float fGreen = color.green * 1.5f;
+            float fBlue = color.blue * 1.5f;
+            r = CMaths::Min(fRed, 255.0f);
+            g = CMaths::Min(fGreen, 255.0f);
+            b = CMaths::Min(fBlue, 255.0f);
             color = CRGBA(r, g, b, color.alpha);
         }
         if (latest_token)
@@ -1305,4 +1307,3 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
         return pCharacters + 2;
     return pCharacters + 1;
 }
-#endif

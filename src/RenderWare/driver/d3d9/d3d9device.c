@@ -1703,7 +1703,9 @@ RwD3D9EngineGetMaxMultiSamplingLevels(void)
     return MaxMultisamplingLevels;
 }
 
-void
+/* FAKEMATCH (#1755): __forceinline so RwD3D9ChangeMultiSamplingLevels inlines it as the original does (cl scores it
+   early=132 against 105); it's external, so the copy the game calls is still emitted */
+__forceinline void
 RwD3D9EngineSetMultiSamplingLevels(RwUInt32 numLevels)
 {
     if (numLevels > MaxMultisamplingLevels)
@@ -1883,16 +1885,15 @@ RwD3D9ChangeVideoMode(RwInt32 modeIndex)
 }
 #endif
 
-#ifdef NONMATCHING
-/* the original inlines RwD3D9EngineSetMultiSamplingLevels, where cl calls it */
 RwBool
 RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
 {
     if (SystemStarted && SelectedMultisamplingLevels != numLevels)
     {
+        /* FAKEMATCH (#1755): declared ahead of the two saved levels, which cl otherwise gives each other's registers */
+        D3DPRESENT_PARAMETERS oldPresent = Present;
         const RwUInt32 oldSelectedMultisamplingLevels = SelectedMultisamplingLevels;
         const RwUInt32 oldSelectedMultisamplingLevelsNonMask = SelectedMultisamplingLevelsNonMask;
-        D3DPRESENT_PARAMETERS oldPresent = Present;
 
         RwD3D9EngineSetMultiSamplingLevels(numLevels);
 
@@ -1928,7 +1929,6 @@ RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
 
     return TRUE;
 }
-#endif
 
 RwBool
 RwD3D9CameraAttachWindow(void *camera, void *hwnd)

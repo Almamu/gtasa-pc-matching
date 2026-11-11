@@ -22,7 +22,7 @@ extern unk_c9c050:byte
 extern unk_c9c054:byte
 extern unk_c9c068:byte
 extern _WindowHandle:byte
-public _D3D9DeviceReleaseVideoMemory_0
+public __rxD3D9VideoMemoryRasterListRestore
 public loc_4cc990
 public loc_4cc9be
 public loc_4cca01
@@ -50,7 +50,7 @@ public loc_4ccd2f
 public loc_4ccd47
 public loc_4ccd50
 .text segment byte public use32 'CODE'
-_D3D9DeviceReleaseVideoMemory_0:
+__rxD3D9VideoMemoryRasterListRestore:
 sub esp, 060h
 mov eax, dword ptr ds:[_VideoMemoryRasters]
 push ebx
