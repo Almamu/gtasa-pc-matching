@@ -213,11 +213,10 @@ bool CTrain::IsInTunnel()
     CColPoint TestColPoint;
     CEntity *TestEntity;
 
-    // FAKEMATCH (#851): the original turns the byte into a bool here (`test al, al; setne al`), so CWorld::ProcessVerticalLine
-    // probably returns a byte on PC
-    Bool8 bHit = CWorld::ProcessVerticalLine(GetPosition(), GetPosition().z + 100.0f, TestColPoint, TestEntity, true,
-                                             false, false, false, false, false, NULL);
-    return bHit;
+    if (CWorld::ProcessVerticalLine(GetPosition(), GetPosition().z + 100.0f, TestColPoint, TestEntity, true, false, false,
+                                    false, false, false, NULL))
+        return true;
+    return false;
 }
 
 void CTrain::PreRender()
