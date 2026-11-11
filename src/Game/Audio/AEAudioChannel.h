@@ -52,6 +52,7 @@ public:
     virtual void SetFrequencyScalingFactor(float fScalingFactor);
     Bool8 SetReverbAndDepth(Int8 Reverb, Int32 Depth);
     void UpdateEnvironmentWithSoundType(Bool8 bSomething);
+    void SetFlags(UInt32 dwFlags) { m_dwFlags = dwFlags; }
 
 protected:
     void UpdateStatus();

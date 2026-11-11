@@ -19,6 +19,10 @@ bool IsForeground();
 extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(GUID *pGuid, LPDIRECTSOUND8 *ppDS,
                                                                       IUnknown *pUnkOuter);
 
+// the property sets sub_4d8490 sets, as AEAudioChannel.cpp declares the second. Neither has a name yet
+extern const GUID EAX_GUIDS;
+extern const GUID unk_85efdc;
+
 // PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
 class CUserTracksStuff
 {
@@ -32,6 +36,159 @@ extern CUserTracksStuff userTracksStuff;
 
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
+
+CAEAudioHardware::CAEAudioHardware()
+{
+    for (int i = 0; i < 64; i++)
+    {
+        m_ClientChannelAllocationList[i] = 0;
+        m_fRequestedChannelVolumeList[i] = -1000.0f;
+        m_nRequestedChannelSoundFlagsList[i] = 0;
+    }
+
+    for (int i = 0; i < 300; i++)
+    {
+        m_VirtualChannelSettings.BankSlotIDs[i] = -1;
+        m_VirtualChannelSettings.SoundIDs[i] = -1;
+    }
+
+    m_fMusicMasterScalingFactor = 1.0f;
+    m_fEffectsMasterScalingFactor = 1.0f;
+    m_fMusicFaderScalingFactor = 1.0f;
+    m_fEffectsFaderScalingFactor = 1.0f;
+    m_fStreamFaderScalingFactor = 1.0f;
+    m_fNonStreamFaderScalingFactor = 1.0f;
+
+    m_nAvailableChannels = 0;
+    m_nDA8 = 0;
+
+    m_bEffectsLoadingDisabled = false;
+    m_bInitialised = false;
+
+    m_nReverbEnvironment = -1;
+    m_nReverbDepth = -10000;
+}
+
+#ifdef NONMATCHING
+// 27 bytes differ: the original stores the third dword of guid3DAlgorithm after dwSize, where this stores it before
+// dwFlags. Ordering the assignments any other way, or initialising the wave format as an aggregate, moved more
+// PC only, not in Android: makes a 3D buffer and sets EAX's properties through it, which leaves m_nDA8 1 if they
+// were set and 2 if not. The property sets have no name yet
+void CAEAudioHardware::sub_4d8490()
+{
+    IDirectSoundBuffer *pDirectSoundBuffer;
+    IDirectSound3DBuffer *pDirectSound3DBuffer;
+    IKsPropertySet *pPropertySet;
+    Int32 Environment;
+    Int32 Room;
+    GUID PropertySet;
+    WAVEFORMATEX WaveFormat;
+    DSBUFFERDESC BufferDesc;
+
+    BufferDesc.guid3DAlgorithm = GUID_NULL;
+    BufferDesc.lpwfxFormat = &WaveFormat;
+    WaveFormat.nChannels = 1;
+    WaveFormat.wFormatTag = WAVE_FORMAT_PCM;
+    BufferDesc.dwFlags = DSBCAPS_CTRL3D;
+    BufferDesc.dwReserved = 0;
+    BufferDesc.dwSize = sizeof(DSBUFFERDESC);
+    BufferDesc.dwBufferBytes = 1024;
+    WaveFormat.cbSize = 0;
+    WaveFormat.wBitsPerSample = 16;
+    WaveFormat.nSamplesPerSec = 44100;
+    WaveFormat.nAvgBytesPerSec = 88200;
+    WaveFormat.nBlockAlign = 2;
+
+    if (field_DA0->CreateSoundBuffer(&BufferDesc, &pDirectSoundBuffer, NULL) < 0)
+        return;
+
+    if (pDirectSoundBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&pDirectSound3DBuffer) < 0)
+        return;
+
+    if (pDirectSoundBuffer && pDirectSound3DBuffer)
+    {
+        if (pDirectSound3DBuffer->QueryInterface(IID_IKsPropertySet, (void **)&pPropertySet) == 0)
+        {
+            Environment = 2;
+            Room = -1000;
+            PropertySet = unk_85efdc;
+
+            if (pPropertySet->Set(EAX_GUIDS, 2, NULL, 0, &PropertySet, sizeof(GUID)) >= 0 &&
+                pPropertySet->Set(unk_85efdc, 2, NULL, 0, &Environment, 4) >= 0 &&
+                pPropertySet->Set(unk_85efdc, 5, NULL, 0, &Room, 4) >= 0)
+                m_nDA8 = 1;
+
+            if (pPropertySet)
+                pPropertySet->Release();
+        }
+
+        if (!m_nDA8)
+            m_nDA8 = 2;
+    }
+
+    if (pDirectSound3DBuffer)
+        pDirectSound3DBuffer->Release();
+    pDirectSound3DBuffer = NULL;
+
+    if (pDirectSoundBuffer)
+    {
+        pDirectSoundBuffer->Release();
+        pDirectSoundBuffer = NULL;
+    }
+}
+#endif
+
+void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID,
+                                 Int16 StartOffsetMs, Int16 SoundFlags, float FrequencyFac)
+{
+    UInt32 numBytes;
+    UInt16 freq, channel;
+    void *buf;
+    int loopStartOffset;
+    long int SoundLengthMs;
+
+    if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
+    {
+        buf = m_pBankLoader->GetSoundBuffer(SoundID, BankSlotID, &numBytes, &freq);
+        if (buf)
+        {
+            loopStartOffset = m_pBankLoader->GetLoopOffset(SoundID, BankSlotID);
+
+            channel = ClientHandle + Channel;
+
+            if (channel <= 64)
+            {
+                if (((CAEStaticChannel *)m_pPhysicalAudioChannels[channel])
+                        ->SetAudioData(buf, numBytes, SoundID, BankSlotID, loopStartOffset, freq))
+                {
+                    if (StartOffsetMs < 0)
+                        StartOffsetMs = 0;
+
+                    SoundLengthMs = m_pPhysicalAudioChannels[channel]->GetLength();
+
+                    if ((SoundFlags & 8) && StartOffsetMs > 0)
+                        StartOffsetMs = (Int16)CMaths::Floor(SoundLengthMs * (StartOffsetMs * 0.01f));
+
+                    if (StartOffsetMs > SoundLengthMs)
+                        StartOffsetMs = SoundLengthMs;
+
+                    if (m_nDA8)
+                    {
+                        Bool8 bSomething = true;
+                        if (SoundFlags & 0x200)
+                            bSomething = false;
+                        m_pPhysicalAudioChannels[channel]->UpdateEnvironmentWithSoundType(bSomething);
+                    }
+
+                    m_pPhysicalAudioChannels[channel]->Play(StartOffsetMs, SoundFlags, FrequencyFac);
+
+                    m_nRequestedChannelSoundFlagsList[ClientHandle + Channel] = SoundFlags;
+                    m_pPhysicalAudioChannels[channel]->SetFlags(SoundFlags);
+                }
+            }
+        }
+    }
+}
 
 UInt16 CAEAudioHardware::GetNumAvailableChannels()
 {

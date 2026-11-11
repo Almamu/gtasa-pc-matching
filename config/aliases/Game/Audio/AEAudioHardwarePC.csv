@@ -9,6 +9,7 @@ name,label
 ??3@YAXPAX@Z,_ZdlPv
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AESmoothFadeThread@@3VCAESmoothFadeThread@@A,AESmoothFadeThread
+?EAX_GUIDS@@3U_GUID@@B,EAX_GUIDS
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?InitializeUtrax@CUserTracksStuff@@QAEXXZ,_ZN16CUserTracksStuff15InitializeUtraxEv
 ?IsForeground@@YA_NXZ,_IsForeground
@@ -18,12 +19,17 @@ name,label
 ?readAudioStreams@CAEBankLoader@@QAEXXZ,_ZN13CAEBankLoader16readAudioStreamsEv
 ?startUtraxThread@CUserTracksStuff@@QAE_NXZ,_ZN16CUserTracksStuff16startUtraxThreadEv
 ?sub_4d8490@CAEAudioHardware@@AAEXXZ,sub_4d8490
+?unk_85efdc@@3U_GUID@@B,unk_85efdc
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
+_GUID_NULL,unk_859150
+_IID_IDirectSound3DBuffer,unk_859390
 _IID_IDirectSound3DListener,unk_8593a0
+_IID_IKsPropertySet,unk_859340
 __local_src_Game_Audio_AEAudioHardwarePC__$Ed[?AEAudioHardware@@3VCAEAudioHardware@@A],unknown_libname_165
 __local_src_Game_Audio_AEAudioHardwarePC__$Ed[?AESmoothFadeThread@@3VCAESmoothFadeThread@@A],unknown_libname_166
 __real@00000000,fZero
 __real@38800200,unk_85f078
+__real@3c23d70a,unk_858c58
 __real@3d4ccccd,g_blendDistInv_
 __real@3f000000,unk_858b8c
 __real@3f4ccccd,unk_858c98
