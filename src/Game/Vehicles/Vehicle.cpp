@@ -6436,23 +6436,20 @@ void CVehicle::AddExhaustParticles()
     }
 }
 
-#ifdef NONMATCHING
 static const float BOAT_SPLASH_FORCE_MULT = 0.075f;
 static const float BOAT_SPLASH_FORCE_CAP = 1.0f;
 static const float SEAPLANE_SPLASH_FORCE_MULT = 3.0f;
 static const float SEAPLANE_SPLASH_FORCE_CAP = 0.5f;
 
-// 0x56a bytes against 0x5c0: the original calls the out-of-line operator- and CVector::Magnitude for camToBoat, where
-// this inlines them (the logging compiler scores both at weighted 66, against inlT 74; nesting the tests or returning
-// early leaves them at 66, and a sixth test, which cl doesn't fold, raises them to 118). With /d2inlT60 the function
-// matches up to velR, where the original copies -GetForward() * rand into velR and this builds it in place.
-// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f.
+// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; the cruise test is compared `== true` (the weight
+// that keeps operator- and Magnitude out of line for camToBoat, as in the original); alpha is mult * 128.0f; velL and
+// velR are assigned after their declarations.
 void CVehicle::DoBoatSplashes(float fForceMag)
 {
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
     if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
-        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)))
+        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
     {
         CVector camToBoat = GetPosition() - TheCamera.GetPosition();
         camToBoat.z = 0.0f;
@@ -6513,7 +6510,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
                 CVector splashPosL(bbMin.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
                 splashPosL = GetMatrix() * splashPosL;
 
-                CVector velL = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                CVector velL;
+                velL = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velL -= GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
                 velL += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velL *= mult * 10.0f;
@@ -6523,7 +6521,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
                 CVector splashPosR(bbMax.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
                 splashPosR = GetMatrix() * splashPosR;
 
-                CVector velR = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                CVector velR;
+                velR = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velR += GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
                 velR += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velR *= mult * 10.0f;
@@ -6533,7 +6532,6 @@ void CVehicle::DoBoatSplashes(float fForceMag)
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 float fBurstTyreMod = 0.13f;
