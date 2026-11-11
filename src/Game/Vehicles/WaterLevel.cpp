@@ -816,7 +816,8 @@ void CWaterLevel::ScanThroughBlocks()
 
     for (C = 0; C < 5; C++)
     {
-        // FAKEMATCH (#1679): only the doubled parentheses push ScanWorld's arguments after the third point, as the original does
+        // FAKEMATCH (#1679): only the doubled parentheses push ScanWorld's arguments after the third point, as the
+        // original does
         FrustumPoints[C].x = ((frustumPoints[C].x / 500.0f) + 6.0f);
         FrustumPoints[C].y = ((frustumPoints[C].y / 500.0f) + 6.0f);
     }
@@ -1421,7 +1422,7 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     }
 
     Int32 case3 = 0;
-    // FAKEMATCH (#1678): the fog top in a local of its own, which the original clears case1 and case2 after
+    // FAKEMATCH (#1678): with the fog top in a local, case1 and case2 are cleared after its fcomp, as in the original
     float fogTop = z + m_fWaterFogHeight;
     Int32 case1 = 0;
     Int32 case2 = 0;
@@ -2685,7 +2686,8 @@ void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int
 #ifdef NONMATCHING
 // PC draws the second layer too. The original has SplitWaterRectangleAlongYLine's body in place, calling
 // CRenPar::Interpolate out of line; cl won't inline it (its cost is 703 with its Interpolates inlined), and writing the
-// body out by hand gives the right calls but a frame 0x18 bytes bigger
+// body out by hand as RenderWaterRectangle has it (FAKEMATCH #1685) gives the right calls and registers but a frame
+// 0x18 bytes bigger, and the size and poly counts go to memory where the original keeps XSizeInPolys in ebp
 void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
                                                  CRenPar P3, CRenPar P4)
 {
@@ -2752,10 +2754,6 @@ void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 
                          P4);
 }
 
-#ifdef NONMATCHING
-// the original has SplitWaterRectangleAlongYLine's body in place twice, calling CRenPar::Interpolate out of line,
-// and keeps the split line in a local it reloads for the second RenderWaterRectangle; written out by hand with the
-// global read again, it comes within 5 bytes, and with a local cl merges the two copies
 void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3,
                                        CRenPar P4)
 {
@@ -2800,19 +2798,35 @@ void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y
 
     if (MinY < CameraRangeMinY && MaxY > CameraRangeMinY)
     {
-        SplitWaterRectangleAlongYLine(CameraRangeMinY, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        // FAKEMATCH (#1685): SplitWaterRectangleAlongYLine(CameraRangeMinY, ...) written out. The original has its body
+        // here with CRenPar::Interpolate called out of line, which cl won't do from the call (its cost is over the
+        // limit); the split line is read from the global until the first call and from a local after it, as the
+        // inlined parameter would be
+        Int32 SplitY = CameraRangeMinY;
+        float I = ((float)(CameraRangeMinY - Y1)) / (Y2 - Y1);
+
+        RenderWaterRectangle(MinX, MaxX, Y1, CameraRangeMinY, P1, P2, CRenPar::Interpolate(P1, P3, I),
+                             CRenPar::Interpolate(P2, P4, I));
+        RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I),
+                             CRenPar::Interpolate(P2, P4, I), P3, P4);
         return;
     }
 
     if (MaxY > CameraRangeMaxY && MinY < CameraRangeMaxY)
     {
-        SplitWaterRectangleAlongYLine(CameraRangeMaxY, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        // FAKEMATCH (#1685): as above
+        Int32 SplitY = CameraRangeMaxY;
+        float I = ((float)(CameraRangeMaxY - Y1)) / (Y2 - Y1);
+
+        RenderWaterRectangle(MinX, MaxX, Y1, CameraRangeMaxY, P1, P2, CRenPar::Interpolate(P1, P3, I),
+                             CRenPar::Interpolate(P2, P4, I));
+        RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I),
+                             CRenPar::Interpolate(P2, P4, I), P3, P4);
         return;
     }
 
     RenderHighDetailWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
 }
-#endif
 
 #ifdef NONMATCHING
 // register allocation and scheduling differ throughout (the original keeps X2 - X1 in a slot of its own and swaps
