@@ -30,3 +30,4 @@ __rwProcessorRelease,sub_85742b
 __rxD3D9VideoMemoryRasterListRestore,_D3D9DeviceReleaseVideoMemory_0
 _StencilClearValue,unk_c97c44
 _VertexDeclarations,unk_c97c60
+_dgGGlobals,unk_c9bcc0
