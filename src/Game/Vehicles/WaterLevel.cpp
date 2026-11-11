@@ -794,9 +794,6 @@ void CWaterLevel::BlockHit(Int32 BlockX, Int32 BlockY)
     }
 }
 
-#ifdef NONMATCHING
-// the original pushes CWorldScan::ScanWorld's arguments while the third frustum point is
-// still being converted; here they come after the fifth (44 bytes)
 void CWaterLevel::ScanThroughBlocks()
 {
     Int32 C;
@@ -819,13 +816,14 @@ void CWaterLevel::ScanThroughBlocks()
 
     for (C = 0; C < 5; C++)
     {
-        FrustumPoints[C].x = frustumPoints[C].x / 500.0f + 6.0f;
-        FrustumPoints[C].y = frustumPoints[C].y / 500.0f + 6.0f;
+        // FAKEMATCH (#1679): only the doubled parentheses push ScanWorld's arguments after the third point, as the
+        // original does
+        FrustumPoints[C].x = ((frustumPoints[C].x / 500.0f) + 6.0f);
+        FrustumPoints[C].y = ((frustumPoints[C].y / 500.0f) + 6.0f);
     }
 
     CWorldScan::ScanWorld(FrustumPoints, 5, BlockHit);
 }
-#endif
 
 inline float FindWaveMultiplierFromDistToCam(float DistToCam)
 {
@@ -857,8 +855,11 @@ static float MultX[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f};
 static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 
 #ifdef NONMATCHING
-// matches up to the shading: cl factors the highlight's dot product into
-// (x + y + z) * 0.577 as it does the shading's, where the original multiplies each component (74 bytes)
+// the highlight's dot product written out with its products in parentheses, as otherwise cl factors it into
+// (x + y + z) * 0.577 as it does the shading's; still 4 bytes off: the original loads 0.577 before the x component
+// (`fld c; fmul [esi]`), where cl loads x first whichever way the product is written. A named light vector, a local
+// for the result, the terms in other orders, the normal built member by member and dead-local probes ahead of it
+// changed nothing
 void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
                                               float *pResultHeight, float *pResultShading, float *pResultHighLight,
                                               CVector *pNormal)
@@ -895,7 +896,7 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
     pNormal->Normalise();
 
     *pResultShading = CMaths::Max(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
-    *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
+    *pResultHighLight = (0.577f * pNormal->x) + (0.577f * pNormal->y) + (0.577f * pNormal->z);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;
     *pResultHighLight = CWeather::SunGlare * MAX(0.0f, MIN(0.99f, *pResultHighLight * Val1 - Val2));
@@ -929,20 +930,16 @@ void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWav
     *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
 }
 
-#ifdef NONMATCHING
-// the inlined CRenPar::Interpolate's stores are scheduled a little differently,
-// and the copies for the second RenderWaterRectangle come out 0x11 bytes shorter
 void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                 CRenPar P2, CRenPar P3, CRenPar P4)
 {
-    float I = ((float)(SplitX - MinX)) / (MaxX - MinX);
+    float I = (float)(SplitX - MinX) / (float)(MaxX - MinX);
 
     RenderWaterRectangle(MinX, SplitX, Y1, Y2, P1, CRenPar::Interpolate(P1, P2, I), P3,
                          CRenPar::Interpolate(P3, P4, I));
     RenderWaterRectangle(SplitX, MaxX, Y1, Y2, CRenPar::Interpolate(P1, P2, I), P2, CRenPar::Interpolate(P3, P4, I),
                          P4);
 }
-#endif
 
 inline void CWaterLevel::RenderAndEmptyRenderBuffer()
 {
@@ -1038,8 +1035,10 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 
 
 #ifdef NONMATCHING
-// the same moves into First/Second/ThirdIndex, but the original tail-merges
-// SecondIndex = Vtx2 between the first and last branches, and keeps the triangle count in esi (106 bytes)
+// the same moves into First/Second/ThirdIndex, but the original tail-merges SecondIndex = Vtx2 between the first and
+// last branches (its last branch's moves come First, Third, Second), and keeps the triangle count in esi (67 bytes).
+// The flags' bitfields are signed (`and eax, -3`). Every order of the last branch's three
+// assignments, of the index declarations, an array for the vertices and Android's ThirdIndex-first order changed nothing
 void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                         Int32 Y3, CRenPar P3, UInt32 Flags)
 {
@@ -1122,7 +1121,9 @@ void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2
 #endif
 
 #ifdef NONMATCHING
-// the frame is 8 bytes smaller and the minimum-of-four is laid out differently
+// the frame is 8 bytes smaller and the minimum-of-four is laid out differently. The original's frame has room for
+// Vtces[4] with only [2] and [3] stored there, and OfMin and OfMax stored as 0 and read back in the loop's first
+// iteration; a chained `OfMin = OfMax = 0`, an Of[2] array, Int16 counters and other declaration orders didn't do that
 void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3,
                                     CRenPar P3, Int32 X4, Int32 Y4, CRenPar P4, UInt32 Flags)
 {
@@ -1397,9 +1398,6 @@ static bool gbPlayerIsInsideWaterFog;
 static float fWaterFogInsideFader;
 static float fWaterFogVolumeLeaveFadeWaitTimer;
 
-#ifdef NONMATCHING
-// only where two of the three case flags are zeroed: the original clears them
-// after the height comparison's fcomp (8 bytes)
 void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
 {
     if (!m_bWaterFog)
@@ -1424,10 +1422,11 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     }
 
     Int32 case3 = 0;
+    // FAKEMATCH (#1678): with the fog top in a local, case1 and case2 are cleared after its fcomp, as in the original
+    float fogTop = z + m_fWaterFogHeight;
     Int32 case1 = 0;
     Int32 case2 = 0;
-
-    if (posPlayer.z < z + m_fWaterFogHeight)
+    if (posPlayer.z < fogTop)
         case3 = 1;
     if (posPlayer.x >= minX && posPlayer.x <= maxX)
         case1 = 1;
@@ -1446,7 +1445,6 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     ms_WaterFog.z[gWaterFogIndex] = z;
     gWaterFogIndex++;
 }
-#endif
 
 // unlike Android's, PC's inner loop has no n > 0 test around the buffer flush
 void CWaterLevel::RenderWaterFog()
@@ -2686,7 +2684,8 @@ void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int
 #ifdef NONMATCHING
 // PC draws the second layer too. The original has SplitWaterRectangleAlongYLine's body in place, calling
 // CRenPar::Interpolate out of line; cl won't inline it (its cost is 703 with its Interpolates inlined), and writing the
-// body out by hand gives the right calls but a frame 0x18 bytes bigger
+// body out by hand as RenderWaterRectangle has it (FAKEMATCH #1685) gives the right calls and registers but a frame
+// 0x18 bytes bigger, and the size and poly counts go to memory where the original keeps XSizeInPolys in ebp
 void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
                                                  CRenPar P3, CRenPar P4)
 {
@@ -2740,26 +2739,19 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
 }
 #endif
 
-#ifdef NONMATCHING
-// as SplitWaterRectangleAlongXLine, the copies for the second RenderWaterRectangle come out 0x11 bytes shorter. Nothing
-// calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place, with
-// CRenPar::Interpolate called out of line there
+// nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
+// with CRenPar::Interpolate called out of line there
 void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                 CRenPar P2, CRenPar P3, CRenPar P4)
 {
-    float I = ((float)(SplitY - Y1)) / (Y2 - Y1);
+    float I = (float)(SplitY - Y1) / (float)(Y2 - Y1);
 
     RenderWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, I),
                          CRenPar::Interpolate(P2, P4, I));
     RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
                          P4);
 }
-#endif
 
-#ifdef NONMATCHING
-// the original has SplitWaterRectangleAlongYLine's body in place twice, calling CRenPar::Interpolate out of line,
-// and keeps the split line in a local it reloads for the second RenderWaterRectangle; written out by hand with the
-// global read again, it comes within 5 bytes, and with a local cl merges the two copies
 void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3,
                                        CRenPar P4)
 {
@@ -2804,19 +2796,35 @@ void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y
 
     if (MinY < CameraRangeMinY && MaxY > CameraRangeMinY)
     {
-        SplitWaterRectangleAlongYLine(CameraRangeMinY, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        // FAKEMATCH (#1685): SplitWaterRectangleAlongYLine(CameraRangeMinY, ...) written out. The original has its body
+        // here with CRenPar::Interpolate called out of line, which cl won't do from the call (its cost is over the
+        // limit); the split line is read from the global until the first call and from a local after it, as the
+        // inlined parameter would be
+        Int32 SplitY = CameraRangeMinY;
+        float I = ((float)(CameraRangeMinY - Y1)) / (Y2 - Y1);
+
+        RenderWaterRectangle(MinX, MaxX, Y1, CameraRangeMinY, P1, P2, CRenPar::Interpolate(P1, P3, I),
+                             CRenPar::Interpolate(P2, P4, I));
+        RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I),
+                             CRenPar::Interpolate(P2, P4, I), P3, P4);
         return;
     }
 
     if (MaxY > CameraRangeMaxY && MinY < CameraRangeMaxY)
     {
-        SplitWaterRectangleAlongYLine(CameraRangeMaxY, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        // FAKEMATCH (#1685): as above
+        Int32 SplitY = CameraRangeMaxY;
+        float I = ((float)(CameraRangeMaxY - Y1)) / (Y2 - Y1);
+
+        RenderWaterRectangle(MinX, MaxX, Y1, CameraRangeMaxY, P1, P2, CRenPar::Interpolate(P1, P3, I),
+                             CRenPar::Interpolate(P2, P4, I));
+        RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I),
+                             CRenPar::Interpolate(P2, P4, I), P3, P4);
         return;
     }
 
     RenderHighDetailWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
 }
-#endif
 
 #ifdef NONMATCHING
 // register allocation and scheduling differ throughout (the original keeps X2 - X1 in a slot of its own and swaps
@@ -2830,7 +2838,7 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     if (X1 == X3)
     {
         SplitPointY = (Y1 - Y3) * (SplitX - X1) / (X2 - X1) + Y3;
-        I = ((float)(SplitX - X1)) / (X2 - X1);
+        I = (float)(SplitX - X1) / (float)(X2 - X1);
         RenderWaterTriangle(X1, SplitPointY, CRenPar::Interpolate(P3, P1, I), SplitX, SplitPointY,
                             CRenPar::Interpolate(P3, P2, I), X1, Y3, P3);
         RenderWaterRectangle(X1, SplitX, Y1, SplitPointY, P1, CRenPar::Interpolate(P1, P2, I),
@@ -2841,7 +2849,7 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     else
     {
         SplitPointY = (Y3 - Y1) * (SplitX - X1) / (X2 - X1) + Y1;
-        I = ((float)(SplitX - X1)) / (X2 - X1);
+        I = (float)(SplitX - X1) / (float)(X2 - X1);
         RenderWaterTriangle(SplitX, SplitPointY, CRenPar::Interpolate(P1, P3, I), X2, SplitPointY,
                             CRenPar::Interpolate(P2, P3, I), X2, Y3, P3);
         RenderWaterRectangle(SplitX, X2, Y1, SplitPointY, CRenPar::Interpolate(P1, P2, I), P2,
@@ -2866,7 +2874,7 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
         if (X1 == X3)
         {
             SplitPointX = (X1 - X2) * (SplitY - Y1) / (Y3 - Y1) + X2;
-            I = ((float)(SplitY - Y1)) / (Y3 - Y1);
+            I = (float)(SplitY - Y1) / (float)(Y3 - Y1);
             RenderWaterTriangle(SplitPointX, Y1, CRenPar::Interpolate(P2, P1, I), X2, Y2, P2, SplitPointX, SplitY,
                                 CRenPar::Interpolate(P2, P3, I));
             RenderWaterRectangle(X1, SplitPointX, Y1, SplitY, P1, CRenPar::Interpolate(P2, P1, I),
@@ -2877,7 +2885,7 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
         else
         {
             SplitPointX = (X2 - X1) * (SplitY - Y1) / (Y3 - Y1) + X1;
-            I = ((float)(SplitY - Y1)) / (Y3 - Y1);
+            I = (float)(SplitY - Y1) / (float)(Y3 - Y1);
             RenderWaterTriangle(X1, Y1, P1, SplitPointX, Y1, CRenPar::Interpolate(P1, P2, I), SplitPointX, SplitY,
                                 CRenPar::Interpolate(P1, P3, I));
             RenderWaterRectangle(SplitPointX, X2, Y1, SplitY, CRenPar::Interpolate(P1, P2, I), P2,
@@ -2891,7 +2899,7 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
         if (X1 == X3)
         {
             SplitPointX = (X1 - X2) * (SplitY - Y1) / (Y3 - Y1) + X2;
-            I = ((float)(SplitY - Y1)) / (Y3 - Y1);
+            I = (float)(SplitY - Y1) / (float)(Y3 - Y1);
             RenderWaterTriangle(SplitPointX, Y1, CRenPar::Interpolate(P2, P1, I), X2, Y2, P2, SplitPointX, SplitY,
                                 CRenPar::Interpolate(P2, P3, I));
             RenderWaterRectangle(X1, SplitPointX, SplitY, Y1, CRenPar::Interpolate(P1, P3, I),
@@ -2902,7 +2910,7 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
         else
         {
             SplitPointX = (X2 - X1) * (SplitY - Y1) / (Y3 - Y1) + X1;
-            I = ((float)(SplitY - Y1)) / (Y3 - Y1);
+            I = (float)(SplitY - Y1) / (float)(Y3 - Y1);
             RenderWaterTriangle(X1, Y1, P1, SplitPointX, Y1, CRenPar::Interpolate(P1, P2, I), SplitPointX, SplitY,
                                 CRenPar::Interpolate(P1, P3, I));
             RenderWaterRectangle(SplitPointX, X2, SplitY, Y1, CRenPar::Interpolate(P1, P3, I),

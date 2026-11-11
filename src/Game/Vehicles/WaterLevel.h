@@ -40,9 +40,9 @@ struct CWaterTriangle
     Int16 Index1;
     Int16 Index2;
     Int16 Index3;
-    UInt16 bToBeRendered : 1;
-    UInt16 bInvisible : 1;
-    UInt16 bLimitedDepth : 1;
+    Int16 bToBeRendered : 1;
+    Int16 bInvisible : 1;
+    Int16 bLimitedDepth : 1;
 };
 
 struct CWaterQuad
@@ -51,9 +51,9 @@ struct CWaterQuad
     Int16 Index2;
     Int16 Index3;
     Int16 Index4;
-    UInt16 bToBeRendered : 1;
-    UInt16 bInvisible : 1;
-    UInt16 bLimitedDepth : 1;
+    Int16 bToBeRendered : 1;
+    Int16 bInvisible : 1;
+    Int16 bLimitedDepth : 1;
 };
 
 class CRenPar

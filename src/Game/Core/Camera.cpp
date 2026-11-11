@@ -441,22 +441,6 @@ void CCamera::ProcessFOVLerp()
     }
 }
 
-// FAKEMATCH (#1078): Placeable.h declares them out of line, as other files call 41cc70 and 50e420, but this file has
-// Android's inline bodies; these file-local definitions stand in for the header's inlines
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
-inline CVector CPlaceable::GetUp() const
-{
-    if (m_pMat)
-        return m_pMat->GetUp();
-    return CVector(0.0f, 0.0f, 1.0f);
-}
-
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
@@ -3481,8 +3465,7 @@ void CCamera::ProcessFade()
             if (m_fTimeToFadeOut == 0.0f)
                 m_fFloatingFade = 0.0f;
             else
-                // FAKEMATCH (#1173): GetTimeStepInSeconds() here has cl divide by m_fTimeToFadeOut before the 1/50
-                m_fFloatingFade -= 255.0f * ((CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeOut);
+                m_fFloatingFade -= CTimer::GetTimeStepInSeconds() * 255.0f / m_fTimeToFadeOut;
             if (m_fFloatingFade <= 0.0f)
             {
                 m_bFading = false;
@@ -3496,8 +3479,7 @@ void CCamera::ProcessFade()
             if (m_fTimeToFadeOut == 0.0f)
                 m_fFloatingFade = 255.0f;
             else
-                // FAKEMATCH (#1173): as above
-                m_fFloatingFade += 255.0f * ((CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeOut);
+                m_fFloatingFade += CTimer::GetTimeStepInSeconds() * 255.0f / m_fTimeToFadeOut;
             if (m_fFloatingFade >= 255.0f)
             {
                 m_fFloatingFade = 255.0f;
@@ -3860,8 +3842,7 @@ void CCamera::ProcessMusicFade()
             if (m_fTimeToFadeMusic <= 0.0f)
                 m_fFloatingFadeMusic = 1.0f;
             else
-                // FAKEMATCH (#1173): as in ProcessFade, GetTimeStepInSeconds() has cl divide first
-                m_fFloatingFadeMusic += (CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeMusic;
+                m_fFloatingFadeMusic += CTimer::GetTimeStepInSeconds() / m_fTimeToFadeMusic;
             if (m_fFloatingFadeMusic >= 1.0f)
             {
                 m_bMusicFadedOut = false;
@@ -3880,8 +3861,7 @@ void CCamera::ProcessMusicFade()
             if (m_fTimeToFadeMusic <= 0.0f)
                 m_fFloatingFadeMusic = 0.0f;
             else
-                // FAKEMATCH (#1173): as above
-                m_fFloatingFadeMusic -= (CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeMusic;
+                m_fFloatingFadeMusic -= CTimer::GetTimeStepInSeconds() / m_fTimeToFadeMusic;
             if (m_fFloatingFadeMusic <= 0.0f)
             {
                 m_fFloatingFadeMusic = 0.0f;

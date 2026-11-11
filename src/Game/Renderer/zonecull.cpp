@@ -163,68 +163,86 @@ void CCullZones::AddMirrorAttributeZone(const CVector &posn, float ArgVec1X, flo
 
 Bool8 CCullZones::CamCloseInForPlayer()
 {
-    return (CurrentFlags_Player & 0x1) != 0;
+    if (CurrentFlags_Player & 0x1)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::CamStairsForPlayer()
 {
-    // FAKEMATCH (#627): the original tests the low byte, for the flags in it, and only the cast gets that
-    return (Bool8)(CurrentFlags_Player & 0x2) != 0;
+    if (CurrentFlags_Player & 0x2)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::Cam1stPersonForPlayer()
 {
-    // FAKEMATCH (#627): the original tests the low byte, for the flags in it, and only the cast gets that
-    return (Bool8)(CurrentFlags_Player & 0x4) != 0;
+    if (CurrentFlags_Player & 0x4)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::NoPolice()
 {
-    // FAKEMATCH (#627): the original tests the low byte, for the flags in it, and only the cast gets that
-    return (Bool8)(CurrentFlags_Player & 0x10) != 0;
+    if (CurrentFlags_Player & 0x10)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::PoliceAbandonCars()
 {
-    return (CurrentFlags_Player & 0x100) != 0;
+    if (CurrentFlags_Player & 0x100)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::InRoomForAudio()
 {
-    return (CurrentFlags_Camera & 0x200) != 0;
+    if (CurrentFlags_Camera & 0x200)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::FewerCars()
 {
-    return (CurrentFlags_Player & 0x8000) != 0;
+    if (CurrentFlags_Player & 0x8000)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::FewerPeds()
 {
-    return (CurrentFlags_Player & 0x400) != 0;
+    if (CurrentFlags_Player & 0x400)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::DoINeedToLoadCollision()
 {
-    // FAKEMATCH (#627): the original tests the low byte, for the flags in it, and only the cast gets that
-    return (Bool8)(CurrentFlags_Player & 0x40) != 0;
+    if (CurrentFlags_Player & 0x40)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::CamNoRain()
 {
-    // FAKEMATCH (#627): the original tests the low byte, for the flags in it, and only the cast gets that
-    return (Bool8)(CurrentFlags_Camera & 0x8) != 0;
+    if (CurrentFlags_Camera & 0x8)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::PlayerNoRain()
 {
-    // FAKEMATCH (#627): the original tests the low byte, for the flags in it, and only the cast gets that
-    return (Bool8)(CurrentFlags_Player & 0x8) != 0;
+    if (CurrentFlags_Player & 0x8)
+        return true;
+    return false;
 }
 
 Bool8 CCullZones::DoExtraAirResistanceForPlayer()
 {
-    return (CurrentFlags_Player & 0x4000) != 0;
+    if (CurrentFlags_Player & 0x4000)
+        return true;
+    return false;
 }
 
 bool IsPointWithinArbitraryArea(float TestPointX, float TestPointY, float Point1X, float Point1Y, float Point2X,

@@ -1214,15 +1214,6 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // condition put ahead of the GETIN branch's test gives the original's registers, so that's where the next try lies. It's
 // in config/rewritten.csv (651888-65188d), so it's --equivalent once the rest matches. The bike branch's fBlendDelta
 // is set to 0 in a last else, as the original stores it after the failed GETIN tests.
-// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but ProcessPed has Android's
-// inline body twice; this file-local definition stands in for the header's inline
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
 {
     CVector vecOffset;
