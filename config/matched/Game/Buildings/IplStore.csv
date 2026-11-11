@@ -1,8 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+404190,src/Game/Buildings/IplStore.cpp,?IsInvalid@CRect@@QBE_NXZ,matching,48,90,,,,
 4041c0,src/Game/Buildings/IplStore.cpp,??0CRect@@QAE@MMMM@Z,matching,32,90,,,,
 4041e0,src/Game/Buildings/IplStore.cpp,?Init@CRect@@QAEXXZ,matching,32,90,,,,
 404200,src/Game/Buildings/IplStore.cpp,??YCRect@@QAEAAV0@ABV0@@Z,matching,96,90,,,,
 4042d0,src/Game/Buildings/IplStore.cpp,?DoesIntersect@CRect@@QBE_NABVCVector2D@@M@Z,matching,80,90,,,,
+404350,src/Game/Buildings/IplStore.cpp,??0CVector@@QAE@XZ,matching,16,90,,,,
 4043c0,src/Game/Buildings/IplStore.cpp,?GetIsTypeBuilding@CEntity@@QBE_NXZ,matching,16,90,,,,
 4043d0,src/Game/Buildings/IplStore.cpp,?GetIsTypeDummy@CEntity@@QBE_NXZ,matching,16,90,,,,
 404400,src/Game/Buildings/IplStore.cpp,?SetIplIndex@CEntity@@QAEXE@Z,matching,16,90,,,,

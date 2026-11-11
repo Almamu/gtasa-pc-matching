@@ -1,5 +1,9 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4410d0,src/Game/Control/gamelogic.cpp,?ResetCamShakeForce@CCamera@@QAEXXZ,matching,16,90,,,,
+441100,src/Game/Control/gamelogic.cpp,?DisableControlsShortCut@CPad@@QAEXXZ,matching,16,90,,,,
+441110,src/Game/Control/gamelogic.cpp,?EnableControlsShortCut@CPad@@QAEXXZ,matching,16,90,,,,
 441130,src/Game/Control/gamelogic.cpp,?SetMoveSpeed@CPhysical@@QAEXMMM@Z,dual,64,90,,,,
+441170,src/Game/Control/gamelogic.cpp,?From@CAcquaintance@@AAEXABV1@@Z,matching,48,90,,,,
 4411a0,src/Game/Control/gamelogic.cpp,??1CWeapon@@QAE@XZ,matching,16,90,,,,
 441210,src/Game/Control/gamelogic.cpp,?InitAtStartOfGame@CGameLogic@@SAXXZ,matching,48,90,,,,
 441240,src/Game/Control/gamelogic.cpp,?ForceDeathRestart@CGameLogic@@SAXXZ,matching,80,90,,,,
@@ -20,6 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 441d00,src/Game/Control/gamelogic.cpp,?StorePedsWeapons@CGameLogic@@SAXPAVCPed@@@Z,matching,48,90,,,,
 441d30,src/Game/Control/gamelogic.cpp,?RestorePedsWeapons@CGameLogic@@SAXPAVCPed@@@Z,dual,128,90,,,,
 441db0,src/Game/Control/gamelogic.cpp,?GetHeading@CPlaceable@@QBEMXZ,matching,32,90,,,,
+441dd0,src/Game/Control/gamelogic.cpp,??4CAcquaintance@@QAEAAV0@ABV0@@Z,matching,48,90,,,,
 441e00,src/Game/Control/gamelogic.cpp,??0CWeapon@@QAE@XZ,matching,16,90,,,,
 441e10,src/Game/Control/gamelogic.cpp,?IsPlayerAllowedToGoInThisDirection@CGameLogic@@SA_NPAVCPlayerPed@@VCVector@@M@Z,matching,528,90,,,,
 442020,src/Game/Control/gamelogic.cpp,?IsPlayerUse2PlayerControls@CGameLogic@@SAEPAVCPlayerPed@@@Z,matching,64,90,,,,

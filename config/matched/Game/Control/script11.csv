@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+470060,src/Game/Control/script11.cpp,?GetPointerToStreamedScriptMemory@CStreamedScripts@@QAEPAEH@Z,matching,16,90,,,,
 470150,src/Game/Control/script11.cpp,?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z,equivalent,544,00,838100,48,cc,838100
 470370,src/Game/Control/script11.cpp,?ReinitialiseSwitchStatementData@CTheScripts@@SAXXZ,matching,32,90,,,,
 470390,src/Game/Control/script11.cpp,?AddToSwitchJumpTable@CTheScripts@@SAXHH@Z,matching,48,90,,,,

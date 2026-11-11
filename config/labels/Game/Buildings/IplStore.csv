@@ -33,6 +33,7 @@ _ZN9CIplStore9RemoveIplEi,__placed_f404b20,0
 _eh_handler_405ec0,__placed_x405ec0,22
 _eh_unwind_405ec0_0,__placed_x405ec0,0
 _eh_unwind_405ec0_1,__placed_x405ec0,11
+_sub_404190,__placed_f404190,0
 _sub_4041C0,__placed_f4041c0,0
 _sub_4041E0,__placed_f4041e0,0
 _sub_4043C0,__placed_f4043c0,0
@@ -64,8 +65,10 @@ _sub_405520,__placed_f405520,0
 _sub_405960,__placed_f405960,0
 _sub_405A20,__placed_f405a20,0
 _sub_405A60,__placed_f405a60,0
+dummy_404350,__placed_f404350,0
 dummy_4045E0,__placed_f4045e0,0
 dummy_404660,__placed_f404660,0
+loc_4041ac,__placed_f404190,28
 loc_404213,__placed_f404200,19
 loc_404226,__placed_f404200,38
 loc_404239,__placed_f404200,57
