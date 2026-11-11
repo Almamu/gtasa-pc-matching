@@ -16,6 +16,7 @@ name,label
 ??_7CPedGroupDefaultTaskAllocatorSitInLeaderCar@@6B@,_ZTV43CPedGroupDefaultTaskAllocatorSitInLeaderCar
 ??_7CPedGroupDefaultTaskAllocatorStandStill@@6B@,_ZTV39CPedGroupDefaultTaskAllocatorStandStill
 ??_7CTaskAllocatorKillThreatsBasicRandomGroup@@6B@,_vmt_CTaskAllocator_86C80C
+??_7CTaskSimpleChat@@6B@,_ZTV15CTaskSimpleChat
 ??_7CTaskSimpleNone@@6B@,_ZTV15CTaskSimpleNone
 ??_7CTaskSimpleWaitUntilLeaderAreaCodesMatch@@6B@,??_7CTaskSimpleWaitForMatchingLeaderAreaCodes@@6B@
 ??_C@_04NKFKOIHC@Chat?$AA@,aChat
@@ -39,6 +40,7 @@ name,label
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorStandStill@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK39CPedGroupDefaultTaskAllocatorStandStill20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?Clone@CEventCreatePartnerTask@@UBEPAVCEvent@@XZ,_ZNK23CEventCreatePartnerTask5CloneEv
 ?Clone@CTaskComplexBeStill@@UBEPAVCTask@@XZ,_ZNK19CTaskComplexBeStill5CloneEv
+?Clone@CTaskComplexSequence@@UBEPAVCTask@@XZ,_ZNK20CTaskComplexSequence5CloneEv
 ?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleNone5CloneEv
 ?Clone@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEPAVCTask@@XZ,_ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv
 ?ComputeEntitySeekPos@CEntitySeekPosCalculator@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
@@ -92,8 +94,12 @@ name,label
 ?ms_chatAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorChat@@A,_ZN30CPedGroupDefaultTaskAllocators16ms_chatAllocatorE
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
 ?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e34
+?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
+?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_fMaxSeparation@CPedGroupMembership@@2MB,unk_86c6bc
 ?ms_fSlowDownDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e30
+?ms_fSlowDownDistance@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc88
+?ms_fTargetRadius@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc84
 ?ms_fTargetRadius@CTaskComplexWander@@2MB,unk_86fcb0
 ?ms_followAnyMeansAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorFollowAnyMeans@@A,_ZN30CPedGroupDefaultTaskAllocators26ms_followAnyMeansAllocatorE
 ?ms_followLimitedAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorFollowLimited@@A,_ZN30CPedGroupDefaultTaskAllocators25ms_followLimitedAllocatorE

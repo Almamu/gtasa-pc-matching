@@ -57,6 +57,7 @@ _ZNK19CPedGroupMembership9GetLeaderEv,__placed_f5f69a0,0
 _ZNK19CPedGroupMembership9GetMemberEi,__placed_f5f69b0,0
 _ZNK19CTaskComplexBeStill11GetTaskTypeEv,__placed_f5f66d0,0
 _ZNK19CTaskComplexBeStill5CloneEv,__placed_f5f6680,0
+_ZNK20CTaskComplexSequence5CloneEv,__placed_f5f6710,0
 _ZNK23CEventCreatePartnerTask10AffectsPedEP4CPed,__placed_f5f62f0,0
 _ZNK23CEventCreatePartnerTask11GetLifeTimeEv,__placed_f5f6270,0
 _ZNK23CEventCreatePartnerTask12GetEventTypeEv,__placed_f5f6260,0
@@ -79,6 +80,7 @@ _eh_handler_5f6190,__placed_x5f6190,8
 _eh_handler_5f6200,__placed_x5f6200,8
 _eh_handler_5f6280,__placed_x5f6280,11
 _eh_handler_5f6680,__placed_x5f6680,11
+_eh_handler_5f6710,__placed_x5f6710,11
 _eh_handler_5f67f0,__placed_x5f67f0,11
 _eh_handler_5f6b40,__placed_x5f6b40,22
 _eh_handler_5f6c70,__placed_x5f6c70,22
@@ -117,6 +119,7 @@ _eh_unwind_5f6190_0,__placed_x5f6190,0
 _eh_unwind_5f6200_0,__placed_x5f6200,0
 _eh_unwind_5f6280_0,__placed_x5f6280,0
 _eh_unwind_5f6680_0,__placed_x5f6680,0
+_eh_unwind_5f6710_0,__placed_x5f6710,0
 _eh_unwind_5f67f0_0,__placed_x5f67f0,0
 _eh_unwind_5f6b40_0,__placed_x5f6b40,0
 _eh_unwind_5f6b40_1,__placed_x5f6b40,11
@@ -238,6 +241,10 @@ loc_5f62dc,__placed_f5f6280,92
 loc_5f6318,__placed_f5f6300,24
 loc_5f66c0,__placed_f5f6680,64
 loc_5f66f8,__placed_f5f66e0,24
+loc_5f674d,__placed_f5f6710,61
+loc_5f6764,__placed_f5f6710,84
+loc_5f6774,__placed_f5f6710,100
+loc_5f677b,__placed_f5f6710,107
 loc_5f6852,__placed_f5f67f0,98
 loc_5f6918,__placed_f5f6900,24
 loc_5f6982,__placed_f5f6950,50

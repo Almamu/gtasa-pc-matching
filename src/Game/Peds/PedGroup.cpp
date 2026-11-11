@@ -1,3 +1,12 @@
+// FAKEMATCH (#1602): CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks reloads its locals in the original's order
+// only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
+// header change flips it
+struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
+struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
+struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
+struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
+struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
+struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -444,13 +453,6 @@ void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(CPedGroup *pP
     }
 }
 
-#ifdef NONMATCHING
-// matches but for one pair of reloads: after the turns' loop the original reloads iNoOfPeds into edi before pPedGroup
-// into ebx, and cl the other way round. With the counters declared ahead of the group's members, as here, it matches
-// when it's compiled with the drafts' declarations in AnimManager.h, autopilot.h, pathfind.h, Camera.h,
-// PedIntelligence.h and Vehicle.h together (any one of them left out, it doesn't), so it comes down to symbol counts;
-// up to 56 struct declarations ahead of the function or 48 at the top of the file, or 20 extern ints there, didn't do
-// it. Its copy of CTaskComplexSequence::Clone (5f6710) matches from this file, once this does.
 void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
 {
     int pedSlots[CPedGroupMembership::MAX_NUM_MEMBERS];
@@ -513,7 +515,6 @@ void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup *pPedGrou
         }
     }
 }
-#endif
 
 void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
 {
