@@ -61,11 +61,6 @@ RwBool _rwMatrixSetOptimizations(RwInt32 optimizeFlags)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* 4 bytes differ: the y and z terms of the cross product load their operands the other way round. Written out by hand,
-   cl turns the x term round instead. Of 64 hand-written forms (each term as the SDK macro's brackets, plain, both
-   products' operands swapped, or the first's only), the y and z terms' forms changed nothing: cl picks their operand
-   order itself, and only the x term written with the macro's brackets keeps x right (4 bytes, otherwise 6) */
 RwReal _rwMatrixDeterminant(const RwMatrix *matrix)
 {
     RwReal result;
@@ -79,10 +74,7 @@ RwReal _rwMatrixDeterminant(const RwMatrix *matrix)
 
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
-/* 16 bytes differ, in the order of the dot products' operands */
 RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix)
 {
     RwReal result;
@@ -98,7 +90,6 @@ RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix)
 
     return result;
 }
-#endif
 
 RwReal _rwMatrixNormalError(const RwMatrix *matrix)
 {

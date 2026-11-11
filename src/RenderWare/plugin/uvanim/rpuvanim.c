@@ -174,10 +174,6 @@ static void *UVAnimDestructor(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-/* Draft (#353): cl unrolls the loop over the slots, which the game keeps (dec esi / jne). Written as a do-while it
- * keeps the loop too, and then differs only in scheduling: the game steps the extension pointer to interp
- * (add edx, 8) before the rep movsd, cl after it (lea ecx, [edx + 8]). The SDK's rpuvanim.obj (48 build 9044) has the
- * game's bytes. Not in #ifdef NONMATCHING, as RpUVAnimPluginAttach registers it. */
 static void *UVAnimCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size)
 {
     RpUVAnimMaterialExtension *dstMaterialExt = MATERIALUVANIMEXTFROMMATERIAL(dstObject);

@@ -154,9 +154,6 @@ RwBool RtAnimAnimationDestroy(RtAnimAnimation *animation)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler inlines RtAnimAnimationStreamRead here,
- * with RtAnimGetInterpolatorInfo and RtAnimAnimationCreate in it, where cl 13 calls it. */
 RtAnimAnimation *RtAnimAnimationRead(const RwChar *filename)
 {
     RtAnimAnimation *pAnimation;
@@ -179,11 +176,7 @@ RtAnimAnimation *RtAnimAnimationRead(const RwChar *filename)
 
     return pAnimation;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler inlines RtAnimAnimationStreamWrite here,
- * where cl 13 calls it. */
 RwBool RtAnimAnimationWrite(const RtAnimAnimation *animation, const RwChar *filename)
 {
     RwStream *pStream;
@@ -200,11 +193,7 @@ RwBool RtAnimAnimationWrite(const RtAnimAnimation *animation, const RwChar *file
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler saves the four registers at the top and
- * gives each early return its own epilogue, where cl 13 saves them late and shares one. */
 RtAnimAnimation *RtAnimAnimationStreamRead(RwStream *stream)
 {
     RwInt32 streamVersion;
@@ -261,11 +250,7 @@ RtAnimAnimation *RtAnimAnimationStreamRead(RwStream *stream)
 
     return pAnimation;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler gives each early return its own epilogue
- * and returns the failed write's 0 as it is, where cl 13 joins them on one `xor eax, eax`. */
 RwBool RtAnimAnimationStreamWrite(const RtAnimAnimation *animation, RwStream *stream)
 {
     RwInt32 streamVersion = rtANIMSTREAMCURRENTVERSION;
@@ -301,7 +286,6 @@ RwBool RtAnimAnimationStreamWrite(const RtAnimAnimation *animation, RwStream *st
 
     return TRUE;
 }
-#endif
 
 RwInt32 RtAnimAnimationStreamGetSize(const RtAnimAnimation *animation)
 {
@@ -331,9 +315,6 @@ RwUInt32 RtAnimAnimationGetNumNodes(const RtAnimAnimation *animation)
     return numNodes;
 }
 
-/* FAKEMATCH (#1771): cl 13 inlines this into RtAnimInterpolatorCreateSubInterpolator and RtAnimAnimationMakeDelta,
- * where the SDK's rtanim.obj (48 build 9044) and the game call it */
-#pragma auto_inline(off)
 RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize)
 {
     void *ptr;
@@ -368,17 +349,12 @@ RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterp
 
     return anim;
 }
-#pragma auto_inline(on)
 
 void RtAnimInterpolatorDestroy(RtAnimInterpolator *anim)
 {
     RwFree(anim);
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler stores currentTime's 0.0f from the loop
- * counter's zero register and reuses the numNodes it loaded for the loop test in the next (i + numNodes), where cl
- * 13 stores an immediate and loads numNodes again. */
 RwBool RtAnimInterpolatorSetCurrentAnim(RtAnimInterpolator *animI, RtAnimAnimation *anim)
 {
     RtAnimInterpolatorInfo *interpInfo;
@@ -425,7 +401,6 @@ RwBool RtAnimInterpolatorSetCurrentAnim(RtAnimInterpolator *animI, RtAnimAnimati
 
     return TRUE;
 }
-#endif
 
 RwBool RtAnimInterpolatorSetKeyFrameCallBacks(RtAnimInterpolator *anim, RwInt32 keyFrameTypeID)
 {
@@ -458,9 +433,6 @@ void RtAnimInterpolatorSetAnimCallBack(RtAnimInterpolator *anim, RtAnimCallBack 
     anim->pAnimCallBackData = data;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler loads inAnim into edx before the pushes
- * and takes esi with a lea, where cl 13 loads esi itself. Registers only. */
 RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim)
 {
     memcpy(rtANIMGETINTERPFRAME(outAnim, 0), rtANIMGETINTERPFRAME(inAnim, 0),
@@ -468,7 +440,6 @@ RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *i
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler keeps currentTime on the x87 stack through
@@ -785,10 +756,7 @@ RtAnimInterpolator *RtAnimInterpolatorCreateSubInterpolator(RtAnimInterpolator *
     return anim;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; only the frame differs: its compiler spills two values
- * into outAnim's and inAnim1's homes, where cl 13 takes outAnim's and a slot of its own (push ecx). `== TRUE` is
- * what gives the original's `mov eax, 1` and `cmp`. */
+/* `== TRUE` is what gives the original's `mov eax, 1` and `cmp` */
 RwBool RtAnimInterpolatorBlendSubInterpolator(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim1,
                                               RtAnimInterpolator *inAnim2, RwReal alpha)
 {
@@ -843,7 +811,6 @@ RwBool RtAnimInterpolatorBlendSubInterpolator(RtAnimInterpolator *outAnim, RtAni
 
     return TRUE;
 }
-#endif
 
 RwBool RtAnimInterpolatorAddSubInterpolator(RtAnimInterpolator *outAnim, RtAnimInterpolator *mainAnim,
                                             RtAnimInterpolator *subAnim)

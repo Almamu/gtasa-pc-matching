@@ -566,7 +566,6 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 }
 #endif
 
-#ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps texFiltAddr in stream's argument slot,
  * with a push ecx for size where cl subtracts 8, and returns the failed RwStreamFindChunk's 0 through an epilogue of its
  * own. The rest is the same code.
@@ -600,4 +599,3 @@ RwTextureChunkInfo *_rwTextureChunkInfoRead(RwStream *stream, RwTextureChunkInfo
 
     return textureChunkInfo;
 }
-#endif

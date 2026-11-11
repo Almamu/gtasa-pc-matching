@@ -130,13 +130,6 @@ rwFrameList *_rwFrameListDeinitialize(rwFrameList *frameList)
     return frameList;
 }
 
-#ifdef NONMATCHING
-/* The SDK's babinfrm.obj (48 build 9044) has the game's bytes for these two. In _rwFrameListStreamGetSize its compiler
- * keeps 7 * numFrames in ecx and the size in edi, pushing edi only after loading numFrames and zeroing i; cl computes
- * both in edi and pushes it on entry. Writing the size in one expression, through a local numFrames or with the header
- * added on its own line, changes nothing. _rwFrameListStreamWrite has the same register difference in its inlined copy
- * of _rwFrameListStreamGetSize, and the SDK's compiler gives each failed chunk header its own pops and ret, returning
- * the 0 left in eax, where cl jumps to one epilogue with an xor eax, eax (#425's difference) */
 static RwUInt32 FrameListStreamGetSizeActual(const rwFrameList *frameList)
 {
     RwUInt32 size;
@@ -233,7 +226,6 @@ const rwFrameList *_rwFrameListStreamWrite(const rwFrameList *frameList, RwStrea
 
     return frameList;
 }
-#endif
 
 rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList)
 {
