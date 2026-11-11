@@ -44,7 +44,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 533670,src/Game/Core/Entity.cpp,?Add@CPtrListDoubleLink@@QAEPAVCPtrNodeDoubleLink@@PAX@Z,matching,64,90,,,,
 5336b0,src/Game/Core/Entity.cpp,?Remove@CPtrListDoubleLink@@QAEXPAX@Z,matching,80,90,,,,
 533700,src/Game/Core/Entity.cpp,?SetModelIndexNoCreate@CEntity@@UAEXI@Z,matching,144,90,,,,
-533790,src/Game/Core/Entity.cpp,?CreateEffects@CEntity@@QAEXXZ,nonmatching,1120,90,,,,
+533790,src/Game/Core/Entity.cpp,?CreateEffects@CEntity@@QAEXXZ,matching,1120,90,,,,
 533bf0,src/Game/Core/Entity.cpp,?DestroyEffects@CEntity@@QAEXXZ,matching,320,90,,,,
 533d30,src/Game/Core/Entity.cpp,?CreateRwObject@CEntity@@UAEXXZ,matching,416,90,,,,
 533ed0,src/Game/Core/Entity.cpp,?AttachToRwObject@CEntity@@QAEXPAURwObject@@_N@Z,matching,224,90,,,,
