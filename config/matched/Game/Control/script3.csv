@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+465070,src/Game/Control/script3.cpp,?GetIndex@?$CPool@VCObject@@VCCutsceneObject@@@@QAEHPAVCObject@@@Z,dual,48,90,,,,
 47e050,src/Game/Control/script3.cpp,?GetSurfaceTypeB@CColPoint@@QAEEXZ,matching,16,90,,,,
 47e060,src/Game/Control/script3.cpp,?GetNumAnimAssocDefinitions@CAnimManager@@SAHXZ,matching,16,90,,,,
 47e070,src/Game/Control/script3.cpp,?SetCutsceneOffset@CCutsceneMgr@@SAXABVCVector@@@Z,matching,32,90,,,,

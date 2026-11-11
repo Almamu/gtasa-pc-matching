@@ -63,6 +63,7 @@ name,label
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_iActiveSequence@CTaskSequences@@2HA,_ZN14CTaskSequences18ms_iActiveSequenceE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_scriptedTasks@CPedScriptedTaskRecord@@2PAVCPedScriptedTaskRecordData@@A,_ZN22CPedScriptedTaskRecord16ms_scriptedTasksE

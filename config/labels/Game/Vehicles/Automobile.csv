@@ -19,6 +19,7 @@ _CEvent_8710D0__constructor,__placed_f6a0620,0
 _CEvent_8710D0__destructor,__placed_f6a0650,0
 _CEvent_8710D0__scalar_destructor,__placed_f6a06d0,0
 _CHandlingData__isNotFrontDriveVehicle,__placed_f6a04b0,0
+_CHandlingData__isNotRearDriveVehicle,__placed_f6a0480,0
 _Z12DisableMatFxP10RpMaterialPv,__placed_f6a2980,0
 _Z24GetCurrentAtomicObjectCBP8RwObjectPv,__placed_f6a0750,0
 _ZN11CAutomobile10SetTowLinkEP8CVehicleb,__placed_f6b4410,0
@@ -93,8 +94,11 @@ _ZN11CAutomobileD0Ev,__placed_f6b1330,0
 _ZN11CAutomobileD2Ev,__placed_f6a61e0,0
 _ZN14CDamageManagerC2Ev,__placed_f6a04e0,0
 _ZN16cHandlingDataMgr16IsRearWheelDriveEh,__placed_f6a04b0,0
+_ZN16cHandlingDataMgr17IsFrontWheelDriveEh,__placed_f6a0480,0
 _ZN4CPed23DeadPedMakesTyresBloodyEv,__placed_f6b4200,0
 _ZN4CPed24MakeTyresMuddySectorListER8CPtrList,__placed_f6ae0d0,0
+_ZN6CMaths3CosEf,__placed_f41bcf0,0
+_ZN6CMaths3SinEf,__placed_f41bce0,0
 _ZN8CVehicle15GetRideAnimDataEv,__placed_f6a6280,0
 _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv,__placed_f6a6290,0
 _ZNK11CAutomobile11IsDoorReadyE6eDoors,__placed_f6a2290,0
@@ -167,6 +171,8 @@ _eh_unwind_6b0a90_0,__placed_x6b0a90,0
 _eh_unwind_6b0a90_1,__placed_x6b0a90,11
 _eh_unwind_6b0a90_2,__placed_x6b0a90,19
 _eh_unwind_6b1600_0,__placed_x6b1600,0
+_fcos,__placed_f41bcf0,0
+_fsin,__placed_f41bce0,0
 _sub_6A0520,__placed_f6a0520,0
 _sub_6A05A0,__placed_f6a05a0,0
 _sub_6A05C0,__placed_f6a05c0,0

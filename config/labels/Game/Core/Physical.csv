@@ -1,6 +1,8 @@
 label,base,offset
 CPhysical__AttachEntityToEntity,__placed_f54d570,0
 CPhysical__isCollidedWithEntity,__placed_f543540,0
+_ZN6CMaths3MinEff,__placed_f404330,0
+_ZN8CGeneral22GetRandomNumberInRangeEff,__placed_f41bd90,0
 _ZN9CPhysical10ApplyForceE7CVectorS0_b,__placed_f542b50,0
 _ZN9CPhysical10ApplySpeedEv,__placed_f547b80,0
 _ZN9CPhysical11SkipPhysicsEv,__placed_f5433b0,0
@@ -73,6 +75,7 @@ _eh_unwind_54d690_1,__placed_x54d690,11
 _eh_unwind_54db10_0,__placed_x54db10,0
 _eh_unwind_54dec0_0,__placed_x54dec0,0
 _eh_unwind_54dfb0_0,__placed_x54dfb0,0
+_max,__placed_f404330,0
 _sub_4ABBE0,__placed_f4abbe0,0
 _sub_4ABC00,__placed_f4abc00,0
 _sub_541ED0,__placed_f541ed0,0
@@ -92,6 +95,7 @@ _sub_544100,__placed_f544100,0
 def_54BB5D,__placed_f54ba60,291
 dummy_542080,__placed_f542080,0
 jpt_54BB5D,__placed_f54ba60,5504
+loc_404344,__placed_f404330,20
 loc_4072f2,__placed_f4072e0,18
 loc_541f5c,__placed_f541f40,28
 loc_542136,__placed_f542110,38
@@ -960,6 +964,7 @@ loc_54e847,__placed_f54dfb0,2199
 loc_54e875,__placed_f54dfb0,2245
 loc_54e881,__placed_f54dfb0,2257
 loc_54e888,__placed_f54dfb0,2264
+randomf,__placed_f41bd90,0
 sub_4072e0,__placed_f4072e0,0
 sub_411a80,__placed_f411a80,0
 sub_541e90,__placed_f541e90,0

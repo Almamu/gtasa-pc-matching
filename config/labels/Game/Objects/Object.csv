@@ -3,6 +3,7 @@ CObject__LockDoorObject,__placed_f59f5c0,0
 CObject__setTargetable,__placed_f59f300,0
 _CPool_CObject__allocate,__placed_f5a1c20,0
 _CPool_CObject__allocateAtHandle,__placed_f59f610,0
+_Z10IsMIMagnetj,__placed_f59f050,0
 _Z20IsObjectPointerValidP7CObject,__placed_f5a2c20,0
 _Z31IsObjectPointerValid_NotInWorldP7CObject,__placed_f5a2b90,0
 _ZN7CObject11SetIsStaticEb,__placed_f5a0760,0
@@ -75,6 +76,7 @@ _sub_5A1C90,__placed_f5a1c90,0
 cpool_isValid,__placed_f5a1cd0,0
 def_5A0F21,__placed_f5a0d90,807
 jpt_5A0F21,__placed_f5a0d90,1228
+loc_59f083,__placed_f59f050,51
 loc_59f134,__placed_f59f120,20
 loc_59f137,__placed_f59f120,23
 loc_59f13c,__placed_f59f120,28

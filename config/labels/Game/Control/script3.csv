@@ -119,6 +119,7 @@ label,base,offset
 @@opcode_xlat_table_05,__placed_f47e090,4724
 @@opcode_xlat_table_06,__placed_f47f370,1684
 @@opcode_xlat_table_07,__placed_f47fa30,5544
+_CPool_CObject__handleOf,__placed_f465070,0
 _ZN12CCutsceneMgr17SetCutsceneOffsetERK7CVector,__placed_f47e070,0
 _ZN14CRunningScript23ProcessCommands500To599Ei,__placed_f47e090,0
 _ZN14CRunningScript23ProcessCommands600To699Ei,__placed_f47f370,0

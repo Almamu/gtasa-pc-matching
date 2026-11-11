@@ -164,6 +164,7 @@ label,base,offset
 @@opcode_nop_19,__placed_f46b460,5995
 @@opcode_table_18,__placed_f46d050,7524
 @@opcode_table_19,__placed_f46b460,6028
+CEntity__isBreakable?,__placed_f46a760,0
 CTaskComplexMoveSeekEntity__ctor,__placed_f46ac10,0
 _ZN11CTheScripts25HasCarModelBeenSuppressedEi,__placed_f46a810,0
 _ZN11CTheScripts27ClearAllSuppressedCarModelsEv,__placed_f46a7c0,0
@@ -197,6 +198,7 @@ _ZN17CScriptsForBrainsC2Ev,__placed_f46b260,0
 _ZN24CTaskSimpleCarDriveTimed10ProcessPedEP4CPed,__placed_f46f610,0
 _ZN24CTaskSimpleCarDriveTimedD0Ev,__placed_f46f670,0
 _ZN24CTaskSimpleCarDriveTimedD2Ev,__placed_f46f690,0
+_ZN6CGlass13IsObjectGlassEP7CEntity,__placed_f46a760,0
 _ZN7CObject15IsObjectDamagedEv,__placed_f46a2f0,0
 _ZNK12CTaskComplex10GetSubTaskEv,__placed_f421190,0
 _ZNK12CTaskComplex12IsSimpleTaskEv,__placed_f4211a0,0
@@ -285,6 +287,9 @@ loc_46a3c4,__placed_f46a3a0,36
 loc_46a4d9,__placed_f46a490,73
 loc_46a692,__placed_f46a650,66
 loc_46a6d8,__placed_f46a6c0,24
+loc_46a783,__placed_f46a760,35
+loc_46a786,__placed_f46a760,38
+loc_46a79d,__placed_f46a760,61
 loc_46a7f0,__placed_f46a7e0,16
 loc_46a7fa,__placed_f46a7e0,26
 loc_46a820,__placed_f46a810,16

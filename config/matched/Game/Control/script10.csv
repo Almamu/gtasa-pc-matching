@@ -23,6 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a6e0,src/Game/Control/script10.cpp,??1CTaskComplexClimb@@UAE@XZ,matching,16,90,,,,
 46a720,src/Game/Control/script10.cpp,?GetIsCodeGlass@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
 46a740,src/Game/Control/script10.cpp,?GetIsArtistGlass@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
+46a760,src/Game/Control/script10.cpp,?IsObjectGlass@CGlass@@SA_NPAVCEntity@@@Z,matching,80,90,,,,
 46a7c0,src/Game/Control/script10.cpp,?ClearAllSuppressedCarModels@CTheScripts@@SAXXZ,matching,32,90,,,,
 46a7e0,src/Game/Control/script10.cpp,?RemoveFromSuppressedCarModelArray@CTheScripts@@SAXH@Z,matching,48,90,,,,
 46a810,src/Game/Control/script10.cpp,?HasCarModelBeenSuppressed@CTheScripts@@SAEH@Z,matching,48,90,,,,
