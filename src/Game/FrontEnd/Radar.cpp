@@ -487,9 +487,8 @@ void CRadar::SetBlipEntryExit(int32 nIndex, CEntryExit *pEntryExit)
         ms_RadarTrace[ActualIndex].pEntryExit = pEntryExit;
 }
 
-#ifdef NONMATCHING
-// Which colour goes with which case is right. The original's branches differ in how the calls are shared: case 7 falls into
-// colour 13's call and jumps to colour 0's in case 0, and this merges them the other way round.
+// Android's, with each colour's two calls as an if: case 7's test is for bFriend, as the original falls into colour 13's
+// call (which case 2 jumps to) and jumps to case 0's colour 0
 UInt32 CRadar::GetRadarTraceColour(UInt32 nColourIndex, bool8 bBrightness, bool8 bFriend)
 {
     switch (nColourIndex)
@@ -517,14 +516,15 @@ UInt32 CRadar::GetRadarTraceColour(UInt32 nColourIndex, bool8 bBrightness, bool8
             return HudColour.GetIntColour(6);
         return HudColour.GetIntColour(11);
     case 7:
-        if (!bFriend)
-            return HudColour.GetIntColour(0);
-        return HudColour.GetIntColour(13);
+        if (bFriend)
+            return HudColour.GetIntColour(13);
+        return HudColour.GetIntColour(0);
     case 8:
         return HudColour.GetIntColour(11);
+    default:
+        return nColourIndex;
     }
 }
-#endif
 
 void CRadar::SetupRadarRect(int32 x, int32 y)
 {
