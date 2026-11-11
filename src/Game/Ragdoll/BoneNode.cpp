@@ -162,10 +162,8 @@ void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
     }
 }
 
-// A draft, and out of the #ifdef as the code of Limit, which matches, depends on seeing this.
-// Android's form, written into quat and divided by the magnitude: 4 bytes off, as the original loads `quat` into eax
-// before the magnitude sum's z term (fld st(1); fmul st(2)) and cl after it. The same sum with oneOverMag locals kept
-// oneOverMag in a register (56 bytes off); writing the sum with the real part first changed nothing
+// Android's form, written into quat and divided by the magnitude. The parentheses round each DEGTORAD give the
+// original's x87 order further down (where `quat` is loaded into eax before the magnitude sum's z term)
 void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
 {
     float rx, ry, rz;
@@ -175,9 +173,9 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     float cc, cs, sc, ss;
     float magnitude;
 
-    rx = DEGTORAD(euler->x);
-    ry = DEGTORAD(euler->y);
-    rz = DEGTORAD(euler->z);
+    rx = (DEGTORAD(euler->x));
+    ry = (DEGTORAD(euler->y));
+    rz = (DEGTORAD(euler->z));
 
     tx = rx * 0.5f;
     ty = ry * 0.5f;
