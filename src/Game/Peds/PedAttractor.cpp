@@ -1247,7 +1247,8 @@ CPedAttractorManager *GetPedAttractorManager()
 // switch, where cl jumps from the flag test straight to the loop's end and tests the pointer with add's flags; tried the
 // pointer declared in the loop. CEntryExitManager::Shutdown's original has cl's form, so something else here keeps it
 // (2026-11-11: `!= NULL`, the pointer initialised to NULL, the test as an assignment, `while (i) { i--; ...`, a for loop
-// counting down and GetPedAttractorPool() at each use changed nothing or were worse)
+// counting down and GetPedAttractorPool() at each use changed nothing or were worse). QT_SEAT's case ahead of QT_ATM's
+// gives the original's order of the case bodies (nearmiss3).
 void CPedAttractorManager::RestoreStuffFromMem()
 {
     m_seats.clear();
@@ -1271,11 +1272,11 @@ void CPedAttractorManager::RestoreStuffFromMem()
         {
             switch (pPedAttractor->GetType())
             {
-            case QT_ATM:
-                m_atms.push_back(pPedAttractor);
-                break;
             case QT_SEAT:
                 m_seats.push_back(pPedAttractor);
+                break;
+            case QT_ATM:
+                m_atms.push_back(pPedAttractor);
                 break;
             case QT_BUS_STOP:
                 m_stops.push_back(pPedAttractor);
