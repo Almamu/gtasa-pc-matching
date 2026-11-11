@@ -69,7 +69,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f7350,src/Game/Peds/PedGroup.cpp,?Flush@CPedGroupIntelligence@@QAEXXZ,matching,192,90,,,,
 5f7410,src/Game/Peds/PedGroup.cpp,?SetPrimaryTaskAllocator@CPedGroupIntelligence@@QAEXPAVCTaskAllocator@@@Z,matching,48,90,,,,
 5f7440,src/Game/Peds/PedGroup.cpp,?SetEventResponseTaskAllocator@CPedGroupIntelligence@@QAEXPAVCTaskAllocator@@@Z,matching,48,90,,,,
-5f7470,src/Game/Peds/PedGroup.cpp,?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,nonmatching,208,90,,,,
+5f7470,src/Game/Peds/PedGroup.cpp,?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,matching,208,90,,,,
 5f7540,src/Game/Peds/PedGroup.cpp,?SetTask@CPedGroupIntelligence@@QAEXPAVCPed@@ABVCTask@@PAVCPedTaskPair@@H_N@Z,matching,160,90,,,,
 5f75e0,src/Game/Peds/PedGroup.cpp,?SetTask@CPedGroupIntelligence@@QAEXHABVCTask@@PAVCPedTaskPair@@H_N@Z,matching,128,90,,,,
 5f7660,src/Game/Peds/PedGroup.cpp,?GetTask@CPedGroupIntelligence@@QBEPAVCTask@@PAVCPed@@PBVCPedTaskPair@@@Z,matching,48,90,,,,

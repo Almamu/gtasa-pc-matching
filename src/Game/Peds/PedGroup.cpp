@@ -724,51 +724,52 @@ void CPedGroupIntelligence::SetEventResponseTaskAllocator(CTaskAllocator *p)
     m_pEventResponseTaskAllocator = p;
 }
 
-#ifdef NONMATCHING
-// the original's first `return false` sits right after the first test, with the tests before the `push ebx` jumping back
-// to it, where this keeps the last of them, after the IsMember test (#56). Android's nested form puts it at the end.
+// The rest is in an `else` after the first test's `return false`: that keeps the first test's copy of the return, which
+// the tests before the `push ebx` jump back to. Without the `else`, cl keeps the IsMember test's copy, and Android's
+// nested form puts it at the end.
 bool CPedGroupIntelligence::AddEvent(CEvent &rEvent)
 {
     if (rEvent.GetEventType() != CEventTypes::EVENT_GROUP_EVENT)
         return false;
-
-    CEventGroupEvent &rEventGroupEvent = (CEventGroupEvent &)rEvent;
-    if (!rEventGroupEvent.AffectsPedGroup(m_pPedGroup))
-        return false;
-    if (!rEventGroupEvent.GetBaseEvent()->AffectsPedGroup(m_pPedGroup))
-        return false;
-
-    CEntity *pSourceEntity = rEventGroupEvent.GetBaseEvent()->GetSourceEntity();
-    if (pSourceEntity && pSourceEntity->GetType() == ENTITY_TYPE_PED)
+    else
     {
-        CPed *pSourcePed = (CPed *)pSourceEntity;
-        if (m_pPedGroup->GetGroupMembership()->IsMember(pSourcePed))
+        CEventGroupEvent &rEventGroupEvent = (CEventGroupEvent &)rEvent;
+        if (!rEventGroupEvent.AffectsPedGroup(m_pPedGroup))
             return false;
-    }
-
-    CEvent *pBaseEvent = rEventGroupEvent.GetBaseEvent();
-    if (pBaseEvent->HasEditableResponse())
-    {
-        CEventEditableResponse *pEventEditableResponse = (CEventEditableResponse *)pBaseEvent;
-        pEventEditableResponse->ComputeResponseTaskType(m_pPedGroup);
-        if (!pEventEditableResponse->WillRespond())
+        if (!rEventGroupEvent.GetBaseEvent()->AffectsPedGroup(m_pPedGroup))
             return false;
-    }
 
-    if (m_pHighestPriorityEvent == NULL)
-    {
-        m_pHighestPriorityEvent = (CEventGroupEvent *)rEvent.Clone();
-        return true;
+        CEntity *pSourceEntity = rEventGroupEvent.GetBaseEvent()->GetSourceEntity();
+        if (pSourceEntity && pSourceEntity->GetType() == ENTITY_TYPE_PED)
+        {
+            CPed *pSourcePed = (CPed *)pSourceEntity;
+            if (m_pPedGroup->GetGroupMembership()->IsMember(pSourcePed))
+                return false;
+        }
+
+        CEvent *pBaseEvent = rEventGroupEvent.GetBaseEvent();
+        if (pBaseEvent->HasEditableResponse())
+        {
+            CEventEditableResponse *pEventEditableResponse = (CEventEditableResponse *)pBaseEvent;
+            pEventEditableResponse->ComputeResponseTaskType(m_pPedGroup);
+            if (!pEventEditableResponse->WillRespond())
+                return false;
+        }
+
+        if (m_pHighestPriorityEvent == NULL)
+        {
+            m_pHighestPriorityEvent = (CEventGroupEvent *)rEvent.Clone();
+            return true;
+        }
+        if (rEventGroupEvent.BaseEventTakesPriorityOverBaseEvent(*m_pHighestPriorityEvent))
+        {
+            delete m_pHighestPriorityEvent;
+            m_pHighestPriorityEvent = (CEventGroupEvent *)rEvent.Clone();
+            return true;
+        }
+        return false;
     }
-    if (rEventGroupEvent.BaseEventTakesPriorityOverBaseEvent(*m_pHighestPriorityEvent))
-    {
-        delete m_pHighestPriorityEvent;
-        m_pHighestPriorityEvent = (CEventGroupEvent *)rEvent.Clone();
-        return true;
-    }
-    return false;
 }
-#endif
 
 void CPedGroupIntelligence::SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain,
                                                  const bool bSecondary, const CTask &TaskSecondary, const int iSlot)

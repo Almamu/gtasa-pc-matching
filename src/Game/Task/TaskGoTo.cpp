@@ -978,34 +978,35 @@ CTask *CTaskComplexFollowPointRoute::CreateSubTask(const int iTaskType, CPed *pP
     return p;
 }
 
-#ifdef NONMATCHING
-// The original places the shared `return NULL` right after the TASK_FINISHED test, where cl puts it after the
-// bInVehicle test (38 bytes of layout, the code is otherwise the same). Early returns, nested ifs, an else-if chain with
-// one exit and a ternary all gave this layout.
+// The rest is in an `else` after the TASK_FINISHED test's `return NULL`, which keeps that test's copy of the shared
+// return: without it cl keeps the bInVehicle test's copy (early returns, nested ifs, an else-if chain with one exit and a
+// ternary all did that).
 CTask *CTaskComplexFollowPointRoute::CreateNextSubTask(CPed *pPed)
 {
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_FINISHED)
         return NULL;
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_LEAVE_CAR)
+    else
     {
-        if (pPed->m_nPedFlags.bInVehicle)
-            return NULL;
-        return CreateFirstSubTask(pPed);
+        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_LEAVE_CAR)
+        {
+            if (pPed->m_nPedFlags.bInVehicle)
+                return NULL;
+            return CreateFirstSubTask(pPed);
+        }
+        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_NONE)
+            return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+            return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT && m_iProgress + 1 == m_pRoute->GetSize() &&
+            !m_bStandStillAfterMove)
+            return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        m_iProgress++;
+        int iSubTaskType = GetSubTaskType();
+        if (m_bUseBlending)
+            iSubTaskType = CalcGoToTaskType(pPed, iSubTaskType);
+        return CreateSubTask(iSubTaskType, pPed);
     }
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_NONE)
-        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
-        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT && m_iProgress + 1 == m_pRoute->GetSize() &&
-        !m_bStandStillAfterMove)
-        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-    m_iProgress++;
-    int iSubTaskType = GetSubTaskType();
-    if (m_bUseBlending)
-        iSubTaskType = CalcGoToTaskType(pPed, iSubTaskType);
-    return CreateSubTask(iSubTaskType, pPed);
 }
-#endif
 
 int CTaskComplexFollowPointRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
