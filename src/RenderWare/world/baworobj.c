@@ -505,6 +505,8 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     RpSector *spSect;
     RwV3d inf, sup;
 
+    nStack = 0;
+
     worldSphere = RpAtomicGetWorldBoundingSphere(atomic);
     inf = worldSphere->center;
     sup = worldSphere->center;
@@ -516,7 +518,6 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     sup.z += worldSphere->radius;
 
     spSect = world->rootSector;
-    nStack = 0;
 
     do
     {
@@ -556,19 +557,12 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     } while (nStack >= 0);
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it keeps the world in a
- * stack slot (a 0x11c frame) and puts the failed sync's return at the end, where cl 13 keeps it in ebx (0x118) and
- * returns early. */
 static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type)
 {
     RpAtomic *atomic = (RpAtomic *)type;
     RpWorldAtomicExt *atomicExt = WORLDATOMICEXTFROMATOMIC(atomic);
 
-    if (!atomicExt->oldSync(type))
-    {
-        return NULL;
-    }
-
+    if (atomicExt->oldSync(type))
     {
         RpWorld *world = atomicExt->world;
 
@@ -577,9 +571,11 @@ static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type)
             AtomicDestroyTies(atomic);
             WorldAttachAtomicSphere(world, atomic);
         }
+
+        return type;
     }
 
-    return type;
+    return NULL;
 }
 
 static void *WorldInitAtomicExt(void *object, RwInt32 offset, RwInt32 size)

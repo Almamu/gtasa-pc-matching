@@ -13,7 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 750710,src/RenderWare/world/baworobj.c,_WorldCopyCameraExt,matching,80,90,,,,
 750760,src/RenderWare/world/baworobj.c,_WorldDeInitCameraExt,matching,80,90,,,,
 7507b0,src/RenderWare/world/baworobj.c,_WorldInitAtomicExt,matching,48,90,,,,
-7507e0,src/RenderWare/world/baworobj.c,_WorldAtomicSync,nonmatching,448,0c,,,,
+7507e0,src/RenderWare/world/baworobj.c,_WorldAtomicSync,matching,448,90,,,,
 7509a0,src/RenderWare/world/baworobj.c,_WorldCopyAtomicExt,matching,16,90,,,,
 7509b0,src/RenderWare/world/baworobj.c,_WorldDeInitAtomicExt,matching,128,90,,,,
 750a30,src/RenderWare/world/baworobj.c,_WorldInitClumpExt,matching,48,90,,,,
