@@ -150,6 +150,7 @@ def_484D4D,__placed_f483bd0,4848
 jpt_484D4D,__placed_f483bd0,7256
 loc_481063,__placed_f481050,19
 loc_481073,__placed_f481050,35
+loc_4810dd,__placed_f4810c0,29
 loc_4810e3,__placed_f4810e0,3
 loc_481126,__placed_f4810e0,70
 loc_481155,__placed_f481140,21
@@ -485,6 +486,7 @@ loc_4855e0,__placed_f483bd0,6672
 loc_485633,__placed_f483bd0,6755
 loc_48565f,__placed_f483bd0,6799
 loc_48569b,__placed_f483bd0,6859
+sub_4810c0,__placed_f4810c0,0
 sub_481140,__placed_f481140,0
 sub_481200,__placed_f481200,0
 sub_84ac60,__placed_f84ac60,0

@@ -687,23 +687,20 @@ static void FrameUpdateCallBackNonSkinned(AnimBlendFrameData *pFrameData, void *
     }
 
     ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays;
-    // FAKEMATCH (#662): Android's for; only this form keeps the Normalise below out of line and pads the loop
-    if (*ppAnimBlendNode)
+    while (*ppAnimBlendNode)
     {
-        do
+        if ((*ppAnimBlendNode)->GetSequence())
         {
-            if ((*ppAnimBlendNode)->GetSequence())
+            (*ppAnimBlendNode)->Update(vec, quat, 1.0f - partialBlend);
+            if ((*ppAnimBlendNode)->GetSequence()->KeyFramesHaveTranslation())
             {
-                (*ppAnimBlendNode)->Update(vec, quat, 1.0f - partialBlend);
-                if ((*ppAnimBlendNode)->GetSequence()->KeyFramesHaveTranslation())
-                {
-                    tempTrans += vec;
-                    blendWithTrans += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
-                }
-                tempQuat += quat;
+                tempTrans += vec;
+                blendWithTrans += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
             }
-            ++*ppAnimBlendNode;
-        } while (*++ppAnimBlendNode);
+            tempQuat += quat;
+        }
+        ++*ppAnimBlendNode;
+        ppAnimBlendNode++;
     }
 
     if (!(pFrameData->Flags & 2))
@@ -751,57 +748,51 @@ static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameDa
     }
 
     ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays;
-    // FAKEMATCH (#662): Android's for; only this form keeps the Normalise below out of line and pads the loop
-    if (*ppAnimBlendNode)
+    while (*ppAnimBlendNode)
     {
-        do
+        if ((*ppAnimBlendNode)->GetSequence() &&
+            (*ppAnimBlendNode)->GetSequence()->KeyFramesHaveTranslation() &&
+            !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000() &&
+            (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
         {
-            if ((*ppAnimBlendNode)->GetSequence() &&
-                (*ppAnimBlendNode)->GetSequence()->KeyFramesHaveTranslation() &&
-                !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000() &&
-                (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
-            {
-                (*ppAnimBlendNode)->GetCurrentTranslation(vec, 1.0f - partialBlend);
-                translationBefore.y += vec.y;
-                if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
-                    translationBefore.x += vec.x;
-            }
-        } while (*++ppAnimBlendNode);
+            (*ppAnimBlendNode)->GetCurrentTranslation(vec, 1.0f - partialBlend);
+            translationBefore.y += vec.y;
+            if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
+                translationBefore.x += vec.x;
+        }
+        ppAnimBlendNode++;
     }
 
     ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays;
-    // FAKEMATCH (#662): Android's for; only this form keeps the Normalise below out of line and pads the loop
-    if (*ppAnimBlendNode)
+    while (*ppAnimBlendNode)
     {
-        do
+        bool animHasLooped = false;
+        if ((*ppAnimBlendNode)->GetSequence())
         {
-            bool animHasLooped = false;
-            if ((*ppAnimBlendNode)->GetSequence())
+            animHasLooped = (*ppAnimBlendNode)->Update(vec, quat, 1.0f - partialBlend);
+            tempQuat += quat;
+            if ((*ppAnimBlendNode)->GetSequence()->KeyFramesHaveTranslation() &&
+                !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000())
             {
-                animHasLooped = (*ppAnimBlendNode)->Update(vec, quat, 1.0f - partialBlend);
-                tempQuat += quat;
-                if ((*ppAnimBlendNode)->GetSequence()->KeyFramesHaveTranslation() &&
-                    !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000())
+                tempTrans += vec;
+                if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
                 {
-                    tempTrans += vec;
-                    if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+                    translationAfter.y += vec.y;
+                    if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
+                        translationAfter.x += vec.x;
+                    hasLooped |= animHasLooped;
+                    if (animHasLooped)
                     {
-                        translationAfter.y += vec.y;
+                        (*ppAnimBlendNode)->GetEndTranslation(vec, 1.0f - partialBlend);
+                        endTrans.y += vec.y;
                         if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
-                            translationAfter.x += vec.x;
-                        hasLooped |= animHasLooped;
-                        if (animHasLooped)
-                        {
-                            (*ppAnimBlendNode)->GetEndTranslation(vec, 1.0f - partialBlend);
-                            endTrans.y += vec.y;
-                            if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
-                                endTrans.x += vec.x;
-                        }
+                            endTrans.x += vec.x;
                     }
                 }
             }
-            ++*ppAnimBlendNode;
-        } while (*++ppAnimBlendNode);
+        }
+        ++*ppAnimBlendNode;
+        ppAnimBlendNode++;
     }
 
     if (!(pFrameData->Flags & 2))
@@ -946,23 +937,20 @@ static void FrameUpdateCallBackCompressedNonSkinned(AnimBlendFrameData *pFrameDa
     }
 
     ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays;
-    // FAKEMATCH (#662): Android's for; only this form keeps the Normalise below out of line and pads the loop
-    if (*ppAnimBlendNode)
+    while (*ppAnimBlendNode)
     {
-        do
+        if ((*ppAnimBlendNode)->GetSequence())
         {
-            if ((*ppAnimBlendNode)->GetSequence())
+            (*ppAnimBlendNode)->UpdateCompressed(vec, quat, 1.0f - partialBlend);
+            if ((*ppAnimBlendNode)->GetSequence()->KeyFramesHaveTranslation())
             {
-                (*ppAnimBlendNode)->UpdateCompressed(vec, quat, 1.0f - partialBlend);
-                if ((*ppAnimBlendNode)->GetSequence()->KeyFramesHaveTranslation())
-                {
-                    tempTrans += vec;
-                    blendWithTrans += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
-                }
-                tempQuat += quat;
+                tempTrans += vec;
+                blendWithTrans += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
             }
-            ++*ppAnimBlendNode;
-        } while (*++ppAnimBlendNode);
+            tempQuat += quat;
+        }
+        ++*ppAnimBlendNode;
+        ppAnimBlendNode++;
     }
 
     if (!(pFrameData->Flags & 2))

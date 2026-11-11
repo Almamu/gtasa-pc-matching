@@ -238,11 +238,9 @@ void CScriptResourceManager::Initialise()
 
 void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRunningScript *pScriptUsingThisResource)
 {
-    // FAKEMATCH (#901): loop is set before free_index, which Android's `for (loop = 0; ...)` reverses: the original
-    // zeroes the counter first
     int32 loop = 0, free_index = -1;
 
-    for (; loop < 75; loop++)
+    while (loop < 75)
     {
         if (ScriptResources[loop].ResourceIndex == Index && ScriptResources[loop].ResourceType == Type &&
             ScriptResources[loop].pUsedBy == pScriptUsingThisResource)
@@ -254,6 +252,7 @@ void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRun
         {
             free_index = loop;
         }
+        loop++;
     }
 
     if (free_index != -1)

@@ -14,6 +14,7 @@ _sub_710AF0,__placed_f710af0,0
 _sub_710C20,__placed_f710c20,0
 _sub_7116E0,__placed_f7116e0,0
 _sub_711730,__placed_f711730,0
+dummy_70F8D0,__placed_f70f8d0,0
 loc_70f986,__placed_f70f950,54
 loc_70f98c,__placed_f70f950,60
 loc_70f9d2,__placed_f70f9b0,34
@@ -154,6 +155,7 @@ loc_711e30,__placed_f711d90,160
 loc_711e49,__placed_f711d90,185
 loc_711e4a,__placed_f711d90,186
 loc_711e51,__placed_f711d90,193
+nullsub_144,__placed_f70f8e0,0
 someShittyCrash_afterCarBlownUp,__placed_f710310,0
 sub_70f9b0,__placed_f70f9b0,0
 sub_70fa70,__placed_f70fa70,0
@@ -169,3 +171,11 @@ sub_711280,__placed_f711280,0
 sub_711310,__placed_f711310,0
 sub_711390,__placed_f711390,0
 sub_7113b0,__placed_f7113b0,0
+sub_854aa0,__placed_f854aa0,0
+sub_854ac0,__placed_f854ac0,0
+sub_854ae0,__placed_f854ae0,0
+sub_854b00,__placed_f854b00,0
+sub_854b20,__placed_f854b20,0
+sub_854b40,__placed_f854b40,0
+sub_854b60,__placed_f854b60,0
+sub_856ae0,__placed_f856ae0,0

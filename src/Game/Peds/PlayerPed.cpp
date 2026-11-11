@@ -1381,9 +1381,9 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
     if (!CWorld::ProcessLineOfSight(VecPos1, VecPos2, colPoint, pHitEntity, true, false, false, true, false, false,
                                     false, true))
         return false;
-    // FAKEMATCH (#833): the local only gets the setne without a zeroed eax
-    bool bBlocked = pHitEntity != pPed2;
-    return bBlocked;
+    if (pHitEntity != pPed2)
+        return true;
+    return false;
 }
 
 float CPlayerPed::FindTargetPriority(CEntity *pTarget)
@@ -1514,15 +1514,6 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
     }
 }
 
-// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but
-// DrawTriangleForMouseRecruitPed has Android's inline body; this file-local definition stands in for the header's inline
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
 void CPlayerPed::DrawTriangleForMouseRecruitPed() const
 {
     if (m_pMouseLockOnRecruitPed == NULL)
@@ -1645,33 +1636,33 @@ void CPlayerPed::EvaluateTarget(CEntity *pTarget, CEntity **ppOldTarget, float *
                                 float fLookOrientation, bool bTargetMustBeOnScreen)
 {
     float fPedDistance = (pTarget->GetPosition() - GetPosition()).Magnitude();
-    if (!(fPedDistance <= fWeaponRange))
-        return;
-
-    if (DoesTargetHaveToBeBroken(pTarget, GetWeapon()))
-        return;
-
-    float fOrientationDiff = CGeneral::GetATanOfXY(pTarget->GetPosition().x - GetPosition().x,
-                                                   pTarget->GetPosition().y - GetPosition().y) -
-                             fLookOrientation;
-    while (fOrientationDiff > PI)
-        fOrientationDiff -= TWOPI;
-    while (fOrientationDiff < -PI)
-        fOrientationDiff += TWOPI;
-
-    float fTestTargetValue = 1.0f - ABS(fOrientationDiff * RADTODEG) / WiderTargetAngleCone;
-
-    if (fPedDistance > 1.0f)
-        fTestTargetValue = fTestTargetValue / CMaths::Sqrt(CMaths::Sqrt(fPedDistance));
-
-    fTestTargetValue = FindTargetPriority(pTarget) * fTestTargetValue;
-
-    if (fTestTargetValue > *pOldTargetValue)
+    if (fPedDistance <= fWeaponRange)
     {
-        if (!LOSBlockedBetweenPeds(this, pTarget))
+        if (!DoesTargetHaveToBeBroken(pTarget, GetWeapon()))
         {
-            *ppOldTarget = pTarget;
-            *pOldTargetValue = fTestTargetValue;
+            float fOrientationDiff = CGeneral::GetATanOfXY(pTarget->GetPosition().x - GetPosition().x,
+                                                           pTarget->GetPosition().y - GetPosition().y) -
+                                     fLookOrientation;
+            while (fOrientationDiff > PI)
+                fOrientationDiff -= TWOPI;
+            while (fOrientationDiff < -PI)
+                fOrientationDiff += TWOPI;
+
+            float fTestTargetValue = 1.0f - ABS(fOrientationDiff * RADTODEG) / WiderTargetAngleCone;
+
+            if (fPedDistance > 1.0f)
+                fTestTargetValue = fTestTargetValue / CMaths::Sqrt(CMaths::Sqrt(fPedDistance));
+
+            fTestTargetValue = FindTargetPriority(pTarget) * fTestTargetValue;
+
+            if (fTestTargetValue > *pOldTargetValue)
+            {
+                if (!LOSBlockedBetweenPeds(this, pTarget))
+                {
+                    *ppOldTarget = pTarget;
+                    *pOldTargetValue = fTestTargetValue;
+                }
+            }
         }
     }
 }
@@ -1683,41 +1674,42 @@ void CPlayerPed::EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTar
     float OrientationToPed, OrientationDiff;
 
     fPedDistance = (pTarget->GetPosition() - GetPosition()).Magnitude();
-    if (!(fPedDistance <= fWeaponRange))
-        return;
-    if (DoesTargetHaveToBeBroken(pTarget, GetWeapon()))
-        return;
-
-    OrientationToPed = CGeneral::GetATanOfXY(pTarget->GetPosition().x - TheCamera.GetPosition().x,
-                                             pTarget->GetPosition().y - TheCamera.GetPosition().y);
-    OrientationDiff = OrientationToPed - OrientationToTarget;
-    while (OrientationDiff > PI)
-        OrientationDiff -= TWOPI;
-    while (OrientationDiff < -PI)
-        OrientationDiff += TWOPI;
-
-    if (ABS(OrientationDiff) < 50.0f * PI / 180.0f)
+    if (fPedDistance <= fWeaponRange)
     {
-        // FAKEMATCH (#834): Android negates an Abs in both; only these give the original's lone fchs, with no second compare
-        if (bDirection)
+        if (!DoesTargetHaveToBeBroken(pTarget, GetWeapon()))
         {
-            if (OrientationDiff <= 0.0f)
-                TestTargetValue = -100000.0f;
-            else
-                TestTargetValue = -OrientationDiff;
-        }
-        else
-        {
-            if (OrientationDiff >= 0.0f)
-                TestTargetValue = -100000.0f;
-            else
-                TestTargetValue = -(-OrientationDiff);
-        }
 
-        if (TestTargetValue > *pOldTargetValue)
-        {
-            *ppOldTarget = pTarget;
-            *pOldTargetValue = TestTargetValue;
+            OrientationToPed = CGeneral::GetATanOfXY(pTarget->GetPosition().x - TheCamera.GetPosition().x,
+                                                     pTarget->GetPosition().y - TheCamera.GetPosition().y);
+            OrientationDiff = OrientationToPed - OrientationToTarget;
+            while (OrientationDiff > PI)
+                OrientationDiff -= TWOPI;
+            while (OrientationDiff < -PI)
+                OrientationDiff += TWOPI;
+
+            if (ABS(OrientationDiff) < 50.0f * PI / 180.0f)
+            {
+                if (bDirection)
+                {
+                    if (OrientationDiff <= 0.0f)
+                        TestTargetValue = -100000.0f;
+                    else
+                        TestTargetValue = -ABS(OrientationDiff);
+                }
+                else
+                {
+                    if (OrientationDiff >= 0.0f)
+                        TestTargetValue = -100000.0f;
+                    else
+                        TestTargetValue = -ABS(OrientationDiff);
+                }
+
+                if (TestTargetValue > *pOldTargetValue)
+                {
+                    *ppOldTarget = pTarget;
+                    *pOldTargetValue = TestTargetValue;
+                }
+            }
         }
     }
 }

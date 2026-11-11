@@ -28,6 +28,20 @@
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/handy.h"
 
+// Named float constants of this file, which cl keeps in its .rdata (870a64 on, after the header constants) and loads
+// from there rather than as immediates. Their names aren't known; Android writes the literals.
+static const float fConst_870a64 = 0.1f;
+static const float fConst_870a68 = 0.6f;
+static const float fConst_870a6c = 11.0f / 30.0f;
+static const float fConst_870a70 = 13.0f / 30.0f;
+static const float fConst_870a74 = -0.2f;
+static const float fConst_870a78 = 0.2f;
+static const float fConst_870a7c = 0.4f;
+static const float fConst_870a80 = 0.6f;
+static const float fConst_870a84 = 8.0f / 30.0f;
+static const float fConst_870a88 = 0.2f;
+static const float fConst_870a90 = 0.6f;
+
 CTaskSimpleShakeFist::CTaskSimpleShakeFist()
     : CTaskSimple(),
       m_bIsFinished(false),
@@ -130,7 +144,10 @@ AnimationId CTaskSimpleFacial::GetAnimId(int32 type)
 }
 
 #ifdef NONMATCHING
-// 33 bytes differ, from +94
+// 33 bytes differ, from +94: the original keeps the talking branch's `return true` (after SetBlendDelta) as the one the
+// other `return true`s jump to, and gives the out-of-time one its own, where cl keeps the last; its m_timer.Set stores
+// the duration before the start time, and pops edi before them. Testing IsOutOfTime the other way round, falling
+// through to the last return and SetFlag before SetBlendDelta changed no byte
 bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
 {
     AnimationId animId = GetAnimId(m_type);
@@ -224,7 +241,10 @@ CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
-// not worked through against the asm yet
+// The code and its layout are the original's, but for registers: the original keeps 1 in ebx from after the IsAlive
+// branch (ABORT_PRIORITY_URGENT, m_talkingLastFrame = true and the EH state) and pushes and stores its zeros as
+// immediates, where cl keeps 0 in ebx from the start; that also sends the inlined pause's failed `new` to a shared
+// `return NULL` where the original's has its own
 CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
 {
     if (!pPed->IsAlive() && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
@@ -300,7 +320,9 @@ CTaskSimpleAffectSecondaryBehaviour::~CTaskSimpleAffectSecondaryBehaviour()
 }
 
 #ifdef NONMATCHING
-// the original keeps the result in bl, a local this form hasn't got
+// the original keeps the result in bl, a local this form hasn't got: it clears bl before the m_bAdd test and returns
+// it where MakeAbortable fails. Android's `bool bReturn = false;`, returned there and after the leisure abort, is folded
+// to constants
 bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed *pPed)
 {
     CTask *pTask = pPed->GetPedIntelligence()->GetTaskManager().GetTaskSecondary(m_iType);
@@ -447,8 +469,6 @@ bool CTaskSimpleHoldEntity::MakeAbortable(CPed *pPed, const int iPriority, const
     return false;
 }
 
-#ifdef NONMATCHING
-// not worked through against the asm yet
 bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
 {
     if (m_bIsFirstTime)
@@ -478,24 +498,23 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
                 m_bIsFinished = true;
         }
 
-        if (m_pHoldEntity == NULL || m_bIsFinished)
+        if (m_pHoldEntity && !m_bIsFinished)
         {
-            m_bIsFinished = true;
-            return true;
-        }
-
-        m_pHoldEntity->m_nFlags.bUsesCollision = false;
-        if (m_pHoldEntity->GetIsTypeObject())
-        {
-            if (m_pHoldEntity->GetIsStatic())
+            m_pHoldEntity->m_nFlags.bUsesCollision = false;
+            if (m_pHoldEntity->GetIsTypeObject())
             {
-                m_pHoldEntity->SetIsStatic(false);
-                ((CPhysical *)m_pHoldEntity)->AddToMovingList();
+                if (m_pHoldEntity->GetIsStatic())
+                {
+                    m_pHoldEntity->SetIsStatic(false);
+                    ((CPhysical *)m_pHoldEntity)->AddToMovingList();
+                }
+                ((CPhysical *)m_pHoldEntity)->SetNeverGoStatic(true);
+                ((CPhysical *)m_pHoldEntity)->m_nNoOfStaticFrames = 0;
             }
-            ((CPhysical *)m_pHoldEntity)->SetNeverGoStatic(true);
-            ((CPhysical *)m_pHoldEntity)->m_nNoOfStaticFrames = 0;
+            m_fHeadingOffset = m_pHoldEntity->GetHeading() - pPed->GetCurrentHeading();
         }
-        m_fHeadingOffset = m_pHoldEntity->GetHeading() - pPed->GetCurrentHeading();
+        else
+            m_bIsFinished = true;
     }
 
     if (m_bIsFinished)
@@ -523,9 +542,9 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
                 float fDotProd;
                 vecTargetPos -= pPed->GetPosition();
                 fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetRight());
-                pPed->m_extractedVelocity.x += fDotProd * 0.1f / CTimer::GetTimeStep();
+                pPed->m_extractedVelocity.x += fDotProd / CTimer::GetTimeStep() * fConst_870a64;
                 fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetForward());
-                pPed->m_extractedVelocity.y += fDotProd * 0.1f / CTimer::GetTimeStep();
+                pPed->m_extractedVelocity.y += fDotProd / CTimer::GetTimeStep() * fConst_870a64;
 
                 vecTargetPos = m_pHoldEntity->GetPosition() - pPed->GetPosition();
                 pPed->SetDesiredHeading(CMaths::ATan2(-vecTargetPos.x, vecTargetPos.y));
@@ -533,7 +552,9 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
             break;
         }
         case CTaskTypes::TASK_SIMPLE_HOLD_ENTITY:
-            if (m_nAnimGroup >= ANIM_CARRY_BOX && m_nAnimGroup <= ANIM_CARRY_BOX_105 && pPed->IsPlayer() &&
+            if ((m_nAnimGroup == ANIM_CARRY_BOX || m_nAnimGroup == ANIM_CARRY_BOX_05 ||
+                 m_nAnimGroup == ANIM_CARRY_BOX_105) &&
+                pPed->IsPlayer() &&
                 ((CPlayerPed *)pPed)->GetPadFromPlayer()->ExitVehicleJustDown())
             {
                 CTask *pTask = new CTaskSimplePutDownEntity();
@@ -553,7 +574,6 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
 
     return false;
 }
-#endif
 
 bool CTaskSimpleHoldEntity::SetPedPosition(CPed *pPed)
 {
@@ -626,13 +646,16 @@ void CTaskSimpleHoldEntity::StartAnim(CPed *pPed)
             if (pAnimBlock == NULL)
                 pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nAnimGroup));
             int32 index = pAnimBlock - CAnimManager::ms_aAnimBlocks;
-            if (!pAnimBlock->m_loaded)
+            if (pAnimBlock->m_loaded)
+            {
+                CAnimManager::AddAnimBlockRef(index);
+                m_pAnimBlock = pAnimBlock;
+            }
+            else
             {
                 CStreaming::RequestAnimations(index, STREAMING_KEEP_IN_MEMORY);
                 return;
             }
-            CAnimManager::AddAnimBlockRef(index);
-            m_pAnimBlock = pAnimBlock;
         }
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_nAnimGroup, m_nAnimId, 4.0f);
         m_pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
@@ -662,14 +685,12 @@ bool CTaskSimpleHoldEntity::CanThrowEntity()
     return false;
 }
 
-#ifdef NONMATCHING
-// 645 bytes differ, not worked through against the asm yet
 void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
 {
     if (m_pHoldEntity)
     {
-        bool bPlaceOnGroundAtPlayersFeet;
         m_pHoldEntity->m_nFlags.bUsesCollision = true;
+        bool bPlaceOnGroundAtPlayersFeet = false;
 
         if (m_pHoldEntity->GetIsTypeObject())
         {
@@ -678,21 +699,17 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
 
             if (pObj->m_nPhysicalFlags.bInfiniteMass && bAtSpeed)
             {
-                if (pObj->m_nObjectFlags.bIsStealable)
+                if (pObj->m_nObjectFlags.bIsStealable || pObj->ObjectCreatedBy == MISSION_OBJECT ||
+                    pObj->ObjectCreatedBy == 6)
                     bPlaceOnGroundAtPlayersFeet = true;
                 else
                 {
-                    bPlaceOnGroundAtPlayersFeet = true;
-                    if (pObj->ObjectCreatedBy != MISSION_OBJECT && pObj->ObjectCreatedBy != 6)
-                    {
-                        if (pObj->ObjectCreatedBy != TEMP_OBJECT)
-                            CObject::nNoTempObjects++;
-                        pObj->ObjectCreatedBy = TEMP_OBJECT;
-                        pObj->m_nEndOfLifeTime = 0;
-                        pObj->m_nFlags.bUsesCollision = false;
-                        pObj->m_nFlags.bIsVisible = false;
-                        bPlaceOnGroundAtPlayersFeet = false;
-                    }
+                    if (pObj->ObjectCreatedBy != TEMP_OBJECT)
+                        CObject::nNoTempObjects++;
+                    pObj->ObjectCreatedBy = TEMP_OBJECT;
+                    pObj->m_nEndOfLifeTime = 0;
+                    pObj->m_nFlags.bUsesCollision = false;
+                    pObj->m_nFlags.bIsVisible = false;
                 }
             }
             else
@@ -711,13 +728,11 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
                     pObj->m_vecMoveSpeed +=
                         CGeneral::GetRandomNumberInRange(-0.03f, 0.03f) * pPed->GetMatrix().GetRight();
                     pObj->m_vecMoveSpeed += 0.01f * pPed->GetMatrix().GetUp();
-                    bPlaceOnGroundAtPlayersFeet = pObj->TestCollision(false);
+                    if (pObj->TestCollision(false))
+                        bPlaceOnGroundAtPlayersFeet = true;
                 }
                 else
-                {
-                    bPlaceOnGroundAtPlayersFeet = false;
                     pObj->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-                }
             }
 
             if (pObj->m_nObjectFlags.bIsStealable && pPed->GetPlayerData() && bAtSpeed)
@@ -726,7 +741,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
                 GetEventGlobalGroup()->Add(eventNoise, false);
             }
 
-            if (bPlaceOnGroundAtPlayersFeet == true)
+            if (bPlaceOnGroundAtPlayersFeet)
             {
                 pObj->SetMoveSpeed(0.0f, 0.0f, 0.0f);
                 pObj->SetIsStatic(true);
@@ -743,10 +758,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
         m_pHoldEntity = NULL;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// 55 bytes differ, from +9a
 void CTaskSimpleHoldEntity::ChoosePutDownHeight(CPed *pPed)
 {
     CVector vecTestPos = pPed->GetPosition() + 0.65f * pPed->GetMatrix().GetForward();
@@ -755,7 +767,7 @@ void CTaskSimpleHoldEntity::ChoosePutDownHeight(CPed *pPed)
     CEntity *pHitEntity = NULL;
 
     if (CWorld::ProcessVerticalLine(vecTestPos, vecTestPos.z - 1.5f, colPoint, pHitEntity, true, false, false, true,
-                                    false, false, NULL) == true)
+                                    false, false, NULL))
     {
         if (colPoint.GetPosition().z >= pPed->GetPosition().z - 0.2f)
             m_nAnimGroup = ANIM_CARRY_BOX_105;
@@ -770,14 +782,13 @@ void CTaskSimpleHoldEntity::ChoosePutDownHeight(CPed *pPed)
     if (GetTaskType() == CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY)
     {
         if (m_nAnimGroup == ANIM_CARRY_BOX_105)
-            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(13.0f / 30.0f);
+            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(fConst_870a70);
         else if (m_nAnimGroup == ANIM_CARRY_BOX_05)
-            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(11.0f / 30.0f);
+            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(fConst_870a6c);
         else
-            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(0.6f);
+            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(fConst_870a68);
     }
 }
-#endif
 
 void CTaskSimpleHoldEntity::PlayAnim(AnimationId nAnimId, AssocGroupId nAnimGroup)
 {
@@ -860,18 +871,11 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVect
 {
 }
 
-#ifdef NONMATCHING
-// 6 bytes differ: the original loads 0.6f from a constant in the file's read-only data (870a68; the literal's __real is
-// 858cc8), declared here as the other files do theirs, and stores it before the vtable, where this stores the vtable
-// first. Defining the constant after this function, or setting the member in the body, didn't change the order
-extern "C" const float unk_870a68;
-
 CTaskSimplePutDownEntity::CTaskSimplePutDownEntity()
     : CTaskSimpleHoldEntity(NULL, NULL, 6, 1, ANIM_STD_NUM, ANIM_STD_PED, false),
-      m_fTimeToDrop(unk_870a68)
+      m_fTimeToDrop(fConst_870a68)
 {
 }
-#endif
 
 uint32 CTaskComplexGoPickUpEntity::MAX_GOTO_TIME = 5000;
 uint32 CTaskComplexGoPickUpEntity::MAX_PICKUP_TIME = 8000;
@@ -902,8 +906,6 @@ CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity()
     }
 }
 
-#ifdef NONMATCHING
-// not worked through against the asm yet
 CTask *CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed *pPed)
 {
     if (m_pHoldEntity == NULL)
@@ -913,8 +915,8 @@ CTask *CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed *pPed)
     CVector vecDelta = pPed->GetPosition() - m_pHoldEntity->GetPosition();
     CColModel &HoldCol = CModelInfo::GetColModel(m_pHoldEntity->GetModelIndex());
 
-    m_vecAttachOffset.x = -0.2f;
-    m_vecAttachOffset.y = -0.2f - HoldCol.GetBoundBoxMin().y;
+    m_vecAttachOffset.x = fConst_870a74;
+    m_vecAttachOffset.y = -HoldCol.GetBoundBoxMin().y - fConst_870a78;
     m_vecAttachOffset.z = -HoldCol.GetBoundBoxMin().z;
 
     if (HoldCol.GetBoundBoxMax().x > 2.0f * HoldCol.GetBoundBoxMax().y)
@@ -936,33 +938,31 @@ CTask *CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed *pPed)
     float fFrontDot = DotProduct(vecDelta, m_pHoldEntity->GetMatrix().GetForward());
     if (fSideDot > CMaths::Abs(fFrontDot))
     {
-        m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMax().x + 0.4f;
+        m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMax().x + fConst_870a7c;
         m_vecGoTargetOffset.y = 0.0f;
     }
     else if (fSideDot < -CMaths::Abs(fFrontDot))
     {
-        m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMin().x - 0.4f;
+        m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMin().x - fConst_870a7c;
         m_vecGoTargetOffset.y = 0.0f;
     }
     else
     {
         m_vecGoTargetOffset.x = 0.0f;
         if (fFrontDot > 0.0f)
-            m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMax().y + 0.4f;
+            m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMax().y + fConst_870a7c;
         else
-            m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMin().y - 0.4f;
+            m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMin().y - fConst_870a7c;
     }
     m_vecGoTargetOffset.z = HoldCol.GetBoundBoxMin().z + 1.0f;
 
     vecDelta = m_pHoldEntity->GetMatrix() * m_vecGoTargetOffset;
     return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, vecDelta, 0.2f, 0.0f, false, true);
 }
-#endif
 
-#ifdef NONMATCHING
-// not worked through against the asm yet
 CTask *CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed *pPed)
 {
+    CTask *pNextSubTask = NULL;
     if (m_pHoldEntity == NULL)
         return NULL;
 
@@ -971,29 +971,31 @@ CTask *CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
     {
         CVector vecDiff = m_pHoldEntity->GetPosition() - pPed->GetPosition();
-        return new CTaskSimpleAchieveHeading(CMaths::ATan2(-vecDiff.x, vecDiff.y), 1.0f, 0.001f);
+        pNextSubTask = new CTaskSimpleAchieveHeading(CMaths::ATan2(-vecDiff.x, vecDiff.y), 1.0f, 0.001f);
+        break;
     }
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
     {
-        float fTimeToAttach = 0.6f;
+        float fTimeToAttach = fConst_870a80;
         if (m_nAnimGroup == ANIM_CARRY_BOX)
         {
             float fHeight = m_pHoldEntity->GetPosition().z + m_pHoldEntity->GetColModel().GetBoundBoxMin().z;
             if (pPed->GetPosition().z < fHeight)
             {
-                fTimeToAttach = 0.2f;
                 m_nAnimGroup = ANIM_CARRY_BOX_105;
+                fTimeToAttach = fConst_870a88;
             }
             else if (pPed->GetPosition().z < fHeight + 0.55f)
             {
-                fTimeToAttach = 8.0f / 30.0f;
                 m_nAnimGroup = ANIM_CARRY_BOX_05;
+                fTimeToAttach = fConst_870a84;
             }
         }
         CTaskSimplePickUpEntity *pTask = new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, 6, 1,
                                                                      ANIM_CARRY_PICKUP, m_nAnimGroup, fTimeToAttach);
+        pNextSubTask = pTask;
         pTask->SetTargetOffset(m_vecGoTargetOffset);
-        return pTask;
+        break;
     }
     case CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY:
         m_nStartTime = CTimer::GetTimeInMilliseconds();
@@ -1003,12 +1005,9 @@ CTask *CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed *pPed)
         return NULL;
     }
 
-    return NULL;
+    return pNextSubTask;
 }
-#endif
 
-#ifdef NONMATCHING
-// 360 bytes differ, not worked through against the asm yet
 CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
 {
     if (m_nAnimGroup && !m_bAnimsReferenced)
@@ -1053,8 +1052,11 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
                     else if (fInputDirn < fTargetHeading - PI)
                         fInputDirn += TWOPI;
 
+                    // PC takes the absolute value of the comparison, not of the difference: the asm turns the
+                    // compare into 0 or 1, loads it with fild, and tests its fabs against 0 (Android's has the
+                    // bracket after the difference)
                     if (pPad->JumpJustDown() || pPad->SprintJustDown() ||
-                        (fInputMag > 0.75f && CMaths::Abs(fInputDirn - fTargetHeading) > PI / 4.0f))
+                        (fInputMag > 0.75f && CMaths::Abs(fInputDirn - fTargetHeading > PI / 4.0f)))
                     {
                         m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
                         return NULL;
@@ -1076,7 +1078,6 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
 
     return m_pSubTask;
 }
-#endif
 
 const uint16 CTaskSimpleDuck::ms_nLengthOfDuck = 20000;
 
@@ -1115,8 +1116,6 @@ CTaskSimpleDuck::~CTaskSimpleDuck()
     }
 }
 
-#ifdef NONMATCHING
-// not worked through against the asm yet
 bool CTaskSimpleDuck::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
@@ -1141,72 +1140,75 @@ bool CTaskSimpleDuck::MakeAbortable(CPed *pPed, const int iPriority, const CEven
         m_bNeedToSetDuckFlag = true;
         return true;
     }
-
-    if (iPriority == ABORT_PRIORITY_URGENT && pEvent && m_nShotWhizzingCounter >= 0 &&
-        pEvent->GetEventType() == CEventTypes::EVENT_SHOT_FIRED_WHIZZED_BY &&
-        ((CEventEditableResponse *)pEvent)->GetResponseTaskType() ==
-            CTaskTypes::TASK_SIMPLE_DUCK_WHILE_SHOTS_WHIZZING &&
-        pEvent->GetSourceEntity())
+    else
     {
-        pPed->m_nPedFlags.bIsDucking = false;
-        m_bNeedToSetDuckFlag = true;
-        return true;
-    }
+        if (iPriority == ABORT_PRIORITY_URGENT && m_nShotWhizzingCounter > -1 && pEvent &&
+            pEvent->GetEventType() == CEventTypes::EVENT_SHOT_FIRED_WHIZZED_BY &&
+            ((CEventEditableResponse *)pEvent)->GetResponseTaskType() ==
+                CTaskTypes::TASK_SIMPLE_DUCK_WHILE_SHOTS_WHIZZING &&
+            pEvent->GetSourceEntity())
+        {
+            pPed->m_nPedFlags.bIsDucking = false;
+            m_bNeedToSetDuckFlag = true;
+            return true;
+        }
 
-    if (m_pMoveAnim && (m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_LEFT ||
-                        m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_RIGHT))
+        if (m_pMoveAnim && (m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_LEFT ||
+                            m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_RIGHT))
+            return false;
+
+        float fBlendDelta = -4.0f;
+        if (iPriority == ABORT_PRIORITY_URGENT)
+            fBlendDelta = -8.0f;
+
+        if (m_pDuckAnim)
+        {
+            if (m_pDuckAnim->GetBlendAmount() > 0.0f && m_pDuckAnim->GetBlendDelta() >= 0.0f)
+            {
+                if (m_pDuckAnim->IsFlagSet(ASSOC_PARTIAL))
+                    m_pDuckAnim->SetBlendDelta(fBlendDelta);
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
+                                             -fBlendDelta);
+                pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+            }
+            if (iPriority == ABORT_PRIORITY_URGENT)
+            {
+                m_pDuckAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+                m_pDuckAnim = NULL;
+            }
+        }
+
+        if (m_pMoveAnim)
+        {
+            if (m_pMoveAnim->GetBlendAmount() > 0.0f && m_pMoveAnim->GetBlendDelta() >= 0.0f &&
+                (iPriority == ABORT_PRIORITY_URGENT || m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_FWD ||
+                 m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_BACK))
+            {
+                m_pMoveAnim->SetBlendDelta(fBlendDelta);
+                m_pMoveAnim->ClearFlag(ASSOC_RUNNING);
+            }
+            if (iPriority == ABORT_PRIORITY_URGENT)
+            {
+                m_pMoveAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+                m_pMoveAnim = NULL;
+            }
+        }
+
+        if (pPed->GetPedIntelligence()->GetTaskUseGun())
+            pPed->GetPedIntelligence()->GetTaskUseGun()->ClearAnim(pPed);
+
+        if (iPriority == ABORT_PRIORITY_URGENT)
+        {
+            m_bIsFinished = true;
+            pPed->m_nPedFlags.bIsDucking = false;
+            m_bNeedToSetDuckFlag = true;
+            return true;
+        }
+
+        m_bIsAborting = true;
         return false;
-
-    float fBlendDelta = iPriority == ABORT_PRIORITY_URGENT ? -8.0f : -4.0f;
-
-    if (m_pDuckAnim)
-    {
-        if (m_pDuckAnim->GetBlendAmount() > 0.0f && m_pDuckAnim->GetBlendDelta() >= 0.0f)
-        {
-            if (m_pDuckAnim->IsFlagSet(ASSOC_PARTIAL))
-                m_pDuckAnim->SetBlendDelta(fBlendDelta);
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
-                                         -fBlendDelta);
-            pPed->m_eMoveStateAnim = PEDMOVE_STILL;
-        }
-        if (iPriority == ABORT_PRIORITY_URGENT)
-        {
-            m_pDuckAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pDuckAnim = NULL;
-        }
     }
-
-    if (m_pMoveAnim)
-    {
-        if (m_pMoveAnim->GetBlendAmount() > 0.0f && m_pMoveAnim->GetBlendDelta() >= 0.0f &&
-            (iPriority == ABORT_PRIORITY_URGENT || m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_FWD ||
-             m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_BACK))
-        {
-            m_pMoveAnim->SetBlendDelta(fBlendDelta);
-            m_pMoveAnim->ClearFlag(ASSOC_RUNNING);
-        }
-        if (iPriority == ABORT_PRIORITY_URGENT)
-        {
-            m_pMoveAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pMoveAnim = NULL;
-        }
-    }
-
-    if (pPed->GetPedIntelligence()->GetTaskUseGun())
-        pPed->GetPedIntelligence()->GetTaskUseGun()->ClearAnim(pPed);
-
-    if (iPriority == ABORT_PRIORITY_URGENT)
-    {
-        m_bIsFinished = true;
-        pPed->m_nPedFlags.bIsDucking = false;
-        m_bNeedToSetDuckFlag = true;
-        return true;
-    }
-
-    m_bIsAborting = true;
-    return false;
 }
-#endif
 
 bool CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed *pPed)
 {
@@ -1239,8 +1241,6 @@ CTask *CTaskSimpleDuck::RestartTask(CPed *pPed)
     return this;
 }
 
-#ifdef NONMATCHING
-// 269 bytes differ, not worked through against the asm yet
 bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished || pPed->m_nHealth < 1.0f)
@@ -1262,7 +1262,7 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
         if (pSecondaryDuck && pSecondaryDuck->GetTaskType() != CTaskTypes::TASK_SIMPLE_DUCK)
             pSecondaryDuck = NULL;
 
-        if (pLoneDuck && pSecondaryDuck == this)
+        if (pSecondaryDuck == this && pLoneDuck)
             pLoneDuck->AbortBecauseOfOtherDuck(pPed);
         else if (pLoneDuck == this && pSecondaryDuck)
         {
@@ -1284,12 +1284,12 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
     if (m_bIsInControl)
     {
         m_nCountDownFrames = 4;
-        if (m_nLengthOfDuck && CTimer::GetTimeInMilliseconds() > m_nStartTime + m_nLengthOfDuck)
+        if (m_nLengthOfDuck > 0 && CTimer::GetTimeInMilliseconds() > m_nStartTime + m_nLengthOfDuck)
             MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
     }
     else
     {
-        if (m_nCountDownFrames-- == 0 && MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL) == true)
+        if (m_nCountDownFrames-- == 0 && MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
         {
             pPed->m_nPedFlags.bIsDucking = false;
             return true;
@@ -1307,19 +1307,23 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
         if (pTiredAnim)
             pTiredAnim->SetBlendDelta(-2.0f);
 
-        AnimationId nBlendInAnim = m_nDuckControlType == DUCK_STANDALONE ? ANIM_STD_DUCK_COWER : ANIM_STD_WEAPON_CROUCH;
-        AnimationId nCheckForAnim =
-            m_nDuckControlType == DUCK_STANDALONE ? ANIM_STD_WEAPON_CROUCH : ANIM_STD_DUCK_COWER;
+        AnimationId nBlendInAnim = ANIM_STD_WEAPON_CROUCH;
+        AnimationId nCheckForAnim = ANIM_STD_DUCK_COWER;
+        if (m_nDuckControlType == DUCK_STANDALONE)
+        {
+            nBlendInAnim = ANIM_STD_DUCK_COWER;
+            nCheckForAnim = ANIM_STD_WEAPON_CROUCH;
+        }
         m_pDuckAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, nBlendInAnim, 4.0f);
         m_pDuckAnim->SetDeleteCallback(DeleteDuckAnimCB, this);
 
         CAnimBlendAssociation *pCheckAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, nCheckForAnim);
         if (pCheckAnim && pCheckAnim->GetBlendAmount() > 0.0f && pCheckAnim->GetBlendDelta() >= 0.0f)
         {
-            if (!pCheckAnim->IsFlagSet(ASSOC_PARTIAL))
-                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE, 4.0f);
-            else
+            if (pCheckAnim->IsFlagSet(ASSOC_PARTIAL))
                 pCheckAnim->SetBlendDelta(-4.0f);
+            else
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE, 4.0f);
         }
     }
     else if (m_pDuckAnim->GetBlendAmount() > 0.99f &&
@@ -1331,34 +1335,33 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// 134 bytes differ, not worked through against the asm yet
 bool CTaskSimpleDuck::ControlDuckMove(CVector2D vecMove)
 {
     m_bIsInControl = true;
 
-    if (m_vecMoveCommand.x != 1.0f && m_vecMoveCommand.x != -1.0f)
-    {
-        float fStep = CTimer::GetTimeStep() * 0.07f;
-        if (vecMove.y - m_vecMoveCommand.y > fStep)
-            m_vecMoveCommand.y += fStep;
-        else if (vecMove.y - m_vecMoveCommand.y < -fStep)
-            m_vecMoveCommand.y -= fStep;
-        else
-            m_vecMoveCommand.y = vecMove.y;
+    if (m_vecMoveCommand.x == 1.0f || m_vecMoveCommand.x == -1.0f)
+        return true;
 
-        if (CMaths::Abs(vecMove.y) < 0.1f && CMaths::Abs(vecMove.x) > 0.9f)
-        {
-            m_vecMoveCommand.y = 0.0f;
-            m_vecMoveCommand.x = vecMove.x > 0.0f ? 1.0f : -1.0f;
-        }
+    float fStep = CTimer::GetTimeStep() * 0.07f;
+    if (vecMove.y - m_vecMoveCommand.y > fStep)
+        m_vecMoveCommand.y += fStep;
+    else if (vecMove.y - m_vecMoveCommand.y < -fStep)
+        m_vecMoveCommand.y -= fStep;
+    else
+        m_vecMoveCommand.y = vecMove.y;
+
+    if (CMaths::Abs(vecMove.y) < 0.1f && CMaths::Abs(vecMove.x) > 0.9f)
+    {
+        m_vecMoveCommand.y = 0.0f;
+        if (vecMove.x > 0.0f)
+            m_vecMoveCommand.x = 1.0f;
+        else
+            m_vecMoveCommand.x = -1.0f;
     }
 
     return true;
 }
-#endif
 
 void CTaskSimpleDuck::ForceStopMove()
 {
@@ -1366,23 +1369,23 @@ void CTaskSimpleDuck::ForceStopMove()
     m_vecMoveCommand.y = 0.0f;
 }
 
-#ifdef NONMATCHING
-// not worked through against the asm yet
 void CTaskSimpleDuck::SetMoveAnim(CPed *pPed)
 {
     if (m_vecMoveCommand.x != 0.0f)
     {
-        if (m_pMoveAnim)
+        if (m_pMoveAnim == NULL || m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_FWD ||
+            m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_BACK)
         {
-            if (m_pMoveAnim->GetAnimId() != ANIM_STD_WEAPON_CROUCH_FWD &&
-                m_pMoveAnim->GetAnimId() != ANIM_STD_WEAPON_CROUCH_BACK)
-                return;
-            m_pMoveAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            if (m_pMoveAnim)
+                m_pMoveAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            if (m_vecMoveCommand.x > 0.0f)
+                m_pMoveAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
+                                                           ANIM_STD_WEAPON_CROUCH_RIGHT, 8.0f);
+            else
+                m_pMoveAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
+                                                           ANIM_STD_WEAPON_CROUCH_LEFT, 8.0f);
+            m_pMoveAnim->SetFinishCallback(DeleteDuckAnimCB, this);
         }
-        m_pMoveAnim = CAnimManager::BlendAnimation(
-            (RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
-            m_vecMoveCommand.x > 0.0f ? ANIM_STD_WEAPON_CROUCH_RIGHT : ANIM_STD_WEAPON_CROUCH_LEFT, 8.0f);
-        m_pMoveAnim->SetFinishCallback(DeleteDuckAnimCB, this);
     }
     else if (m_vecMoveCommand.y > 0.0f)
     {
@@ -1394,7 +1397,7 @@ void CTaskSimpleDuck::SetMoveAnim(CPed *pPed)
                                                        ANIM_STD_WEAPON_CROUCH_BACK, 8.0f);
             m_pMoveAnim->SetDeleteCallback(DeleteDuckAnimCB, this);
         }
-        m_pMoveAnim->SetSpeed(CMaths::Max(m_vecMoveCommand.y, 0.6f));
+        m_pMoveAnim->SetSpeed(CMaths::Max(fConst_870a90, m_vecMoveCommand.y));
     }
     else if (m_vecMoveCommand.y < 0.0f)
     {
@@ -1406,7 +1409,7 @@ void CTaskSimpleDuck::SetMoveAnim(CPed *pPed)
                                                        ANIM_STD_WEAPON_CROUCH_FWD, 8.0f);
             m_pMoveAnim->SetDeleteCallback(DeleteDuckAnimCB, this);
         }
-        m_pMoveAnim->SetSpeed(CMaths::Max(-m_vecMoveCommand.y, 0.6f));
+        m_pMoveAnim->SetSpeed(CMaths::Max(fConst_870a90, -m_vecMoveCommand.y));
     }
     else if (m_pMoveAnim && (m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_FWD ||
                              m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_BACK))
@@ -1415,7 +1418,6 @@ void CTaskSimpleDuck::SetMoveAnim(CPed *pPed)
         m_pMoveAnim->SetBlendDelta(-4.0f);
     }
 }
-#endif
 
 void CTaskSimpleDuck::StartCountDown(uint8 nNumIdleFrames, bool bMax)
 {

@@ -2578,14 +2578,15 @@ char *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_Contro
 
 char *CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerAction Action)
 {
-    // FAKEMATCH (#842): only a counter set before this call gets esi zeroed before it
-    int ControllerType = KEYBOARD;
+    int ControllerTypes = KEYBOARD;
 
     ResetSettingOrder(Action);
-    for (; ControllerType < 2; ControllerType++)
+
+    while (ControllerTypes < 2)
     {
-        if (ConfigurationForAction[Action][ControllerType].m_uiSetOrder != NO_ORDER_SET)
-            return GetControllerSettingTextKeyBoard(Action, (eControllerType)ControllerType);
+        if (ConfigurationForAction[Action][ControllerTypes].m_uiSetOrder != NO_ORDER_SET)
+            return GetControllerSettingTextKeyBoard(Action, (eControllerType)ControllerTypes);
+        ControllerTypes++;
     }
     return NULL;
 }
