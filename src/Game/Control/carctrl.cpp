@@ -7537,13 +7537,9 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEnt
     }
 }
 
-#ifdef NONMATCHING
-// 7 bytes off: in the distance to the bend cl stores Link1X (`fstp [esp+0x10]`) before the first GetPosition()'s
-// `lea ebp, [eax+0x30]`, the original after it. Tried: dropping SteerIn, Orientation1/2, DiffLength or Link2X/Y's
-// initialisers, an if/return GetPosition(), m_vehicleType, sqrtf, a DistToBend local, the link order. Unlike Android: the
-// angles are `n * PI / 180.0f` (their last bit differs from Android's literals), each IsEmpty() test returns on its own
-// (the first one before the registers are saved), the direction products are bracketed, and SteerInForBend isn't a
-// local: the original computes `2 * OrientationDiff / PI` again at each use.
+// Unlike Android: the angles are `n * PI / 180.0f` (their last bit differs from Android's literals), each IsEmpty() test
+// returns on its own (the first one before the registers are saved), the direction products are bracketed, and
+// SteerInForBend isn't a local: the original computes `2 * OrientationDiff / PI` again at each use.
 bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3,
                                    CLinkAddress Link4, Int8 InvertDirLink1, Int8 InvertDirLink2, Int8 InvertDirLink3,
                                    Int8 InvertDirLink4, float Speed, float *pTargetOrientation,
@@ -7581,7 +7577,8 @@ bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLink
     CCarPathLink *pLink2 = ThePaths.FindLinkPointer(Link2);
 
     // how far away is the bend?
-    float Link1X = pLink1->GetCoorsX();
+    // FAKEMATCH (#1768): without the parentheses cl stores Link1X before the first GetPosition()'s `lea`
+    float Link1X = (pLink1->GetCoorsX());
     float Link1Y = pLink1->GetCoorsY();
     *pDistToBend = CMaths::Sqrt((Link1X - pVehicle->GetPosition().x) * (Link1X - pVehicle->GetPosition().x) +
                                 (Link1Y - pVehicle->GetPosition().y) * (Link1Y - pVehicle->GetPosition().y));
@@ -7729,7 +7726,6 @@ bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLink
     }
     return true;
 }
-#endif
 
 // Android keeps the two squared speeds in locals (SqrSpeedUs, SqrSpeedPlayer); with them, the distance's x term loads
 // its two GetPosition() factors the other way round
