@@ -571,7 +571,16 @@ static __forceinline RpWorld *WorldBuildMeshAtomicSector(RpWorld *world, RpBuild
         RwFree(pipelines);
     }
 
-    mesh = _rpMeshOptimise(buildMesh, (RpWorldGetFlags(world) & rpWORLDTRISTRIP) ? rpMESHHEADERTRISTRIP : 0);
+    /* a call in each arm: the original branches to one of two pushes of the flag (push 1 / jmp / push ecx), which a ?:
+       makes branchless (2026-11-11-1720) */
+    if (RpWorldGetFlags(world) & rpWORLDTRISTRIP)
+    {
+        mesh = _rpMeshOptimise(buildMesh, rpMESHHEADERTRISTRIP);
+    }
+    else
+    {
+        mesh = _rpMeshOptimise(buildMesh, 0);
+    }
     if (!mesh)
     {
         return NULL;

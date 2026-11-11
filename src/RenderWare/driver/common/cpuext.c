@@ -420,12 +420,12 @@ RwBool _rwCPUHaveSSE2(void)
     return result;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's cpuext.obj has the game's bytes. The only difference is the last test, of bit 31, which its compiler
-   makes and/neg/sbb/neg (as for SSE's two bits) where cl 13 makes it a shr by 31 */
+/* FAKEMATCH (#1772): features signed and bit 31 as (1 << 31), where the other three tests have an RwUInt32 and a hex
+   mask. With those, cl 13 makes the test of bit 31 a shr by 31, where the original (and the SDK's cpuext.obj) makes it
+   and/neg/sbb/neg as for the other bits; a signed and keeps that */
 RwBool _rwCPUHave3DNow(void)
 {
-    RwUInt32 features = 0;
+    RwInt32 features = 0;
     RwBool result = FALSE;
 
     __asm
@@ -480,13 +480,12 @@ RwBool _rwCPUHave3DNow(void)
                 mov features, edx
             }
 
-            result = (features & 0x80000000) != 0;
+            result = (features & (1 << 31)) != 0;
         }
     }
 
     return result;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The operating system's name and version, as text: in the SDK's object, not in Android's.
