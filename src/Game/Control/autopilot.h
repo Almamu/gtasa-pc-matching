@@ -6,6 +6,8 @@
 #include "../Core/Timer.h"
 #include "../Maths/Vector.h"
 
+class CEntity;
+
 // 0x98 bytes: it's at 0x390 in CVehicle, and m_nVehicleFlags follows at 0x428
 class CAutoPilot
 {
