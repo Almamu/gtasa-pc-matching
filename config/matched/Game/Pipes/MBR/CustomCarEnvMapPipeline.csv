@@ -69,7 +69,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d9f80,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?CreateCustomD3D9ObjPipe@CCustomCarEnvMapPipeline@@CAPAURxPipeline@@XZ,matching,160,90,,,,
 5da020,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?CreatePipe@CCustomCarEnvMapPipeline@@SAHXZ,matching,272,90,83d730,48,cc,83d730
 5da130,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?DestroyPipe@CCustomCarEnvMapPipeline@@SAXXZ,matching,256,90,,,,
-5da230,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?SetFxEnvTexture@CCustomCarEnvMapPipeline@@SAXPAURpMaterial@@PAURwTexture@@@Z,nonmatching,192,90,,,,
+5da230,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?SetFxEnvTexture@CCustomCarEnvMapPipeline@@SAXPAURpMaterial@@PAURwTexture@@@Z,matching,192,90,,,,
 5da2f0,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?SetFxEnvScale@CCustomCarEnvMapPipeline@@SAXPAURpMaterial@@MM@Z,matching,128,90,,,,
 5da370,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?SetFxEnvTransScl@CCustomCarEnvMapPipeline@@SAXPAURpMaterial@@MM@Z,matching,128,90,,,,
 5da3f0,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?SetFxEnvShininess@CCustomCarEnvMapPipeline@@SAXPAURpMaterial@@M@Z,matching,96,90,,,,

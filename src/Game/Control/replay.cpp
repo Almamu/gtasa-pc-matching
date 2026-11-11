@@ -1247,12 +1247,8 @@ void CReplay::GoToNextBlock()
     MarkEverythingAsNew();
 }
 
-// Draft: cl inlines sub_45bf90 and sub_45c070 (the BMX and bike packets) into the second vehicle loop, where the
-// original calls them (45e5fe, 45e620), so everything after is 0x54 bytes on; the inliner's log scores them 52 against
-// a limit of 74, and moving their definitions below this function didn't stop it. Before that point it matches (the
-// first switch only with each case written out, in this order); after it, the ped and trace loops differ only by the
-// shift and a register in the clothes call.
-#ifdef NONMATCHING
+// The first switch only matches with each case written out, in this order. The original calls sub_45bf90 and sub_45c070
+// (the BMX and bike packets) in the second vehicle loop (45e5fe, 45e620), and inlines the other packets.
 // FAKEMATCH (#1062): the packets that have no class are written by offset: 5 (0x58 bytes) the camera's matrix at 4 and
 // the player's position at 0x4c, 6 (4) the clock, 7 (8) the weather, 9 (8) the time, 10 (0x1c) a bullet trace, 12
 // (0x10) the camera shake, the video and lift cameras and the area, and 8 (4) the end of the frame
@@ -1262,7 +1258,11 @@ void CReplay::RecordThisFrame()
     CPedPool &PedPool = CPools::GetPedPool();
     uint32 MemoryNeeded = 0x74;
     int32 i;
-    for (i = 0; i < VehiclePool.GetSize(); i++)
+    // FAKEMATCH (#1803): not in Android's source; any two of the three size loops as whiles (a for is the natural form)
+    // keep sub_45bf90 and sub_45c070 out of line in the second vehicle loop, as the original has them (weighted 93 against
+    // inlT 74; 52 with fors)
+    i = 0;
+    while (i < VehiclePool.GetSize())
     {
         CVehicle *pVehicle = VehiclePool.GetSlot(i);
         if (pVehicle && pVehicle->m_pRwObject)
@@ -1301,8 +1301,10 @@ void CReplay::RecordThisFrame()
                 break;
             }
         }
+        i++;
     }
-    for (i = 0; i < PedPool.GetSize(); i++)
+    i = 0;
+    while (i < PedPool.GetSize())
     {
         CPed *pPed = PedPool.GetSlot(i);
         if (pPed && pPed->m_pRwObject)
@@ -1315,6 +1317,7 @@ void CReplay::RecordThisFrame()
             }
             MemoryNeeded += 0x34;
         }
+        i++;
     }
     for (i = 0; i < 16; i++)
     {
@@ -1445,7 +1448,6 @@ void CReplay::RecordThisFrame()
     Record.field_0 += 4;
     Record.field_4[Record.field_0] = 0;
 }
-#endif
 
 // Equivalent: the only difference is base and index swapped in the two packet addresses (45ebd9, 45ebe3), which the
 // cracked exe has elsewhere: rewritten bytes.
