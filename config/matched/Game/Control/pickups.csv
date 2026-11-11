@@ -52,7 +52,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 457410,src/Game/Control/pickups.cpp,?Update@CPickup@@QAE_NPAVCPlayerPed@@PAVCVehicle@@H@Z,nonmatching,5280,90,,,,
 4588b0,src/Game/Control/pickups.cpp,?ProcessGunShot@CPickup@@QAEXPAVCVector@@0@Z,matching,192,90,,,,
 458970,src/Game/Control/pickups.cpp,?CreateSomeMoney@CPickups@@SAXVCVector@@H@Z,matching,272,90,,,,
-458a80,src/Game/Control/pickups.cpp,?CreatePickupCoorsCloseToCoors@CPickups@@SAXMMMPAM00@Z,nonmatching,864,90,,,,
+458a80,src/Game/Control/pickups.cpp,?CreatePickupCoorsCloseToCoors@CPickups@@SAXMMMPAM00@Z,matching,864,90,,,,
 458de0,src/Game/Control/pickups.cpp,?Update@CPickups@@SAXXZ,matching,736,90,,,,
 4590c0,src/Game/Control/pickups.cpp,?DetonateMinesHitByGunShot@CPickups@@SAXPAVCVector@@0@Z,matching,48,90,,,,
 4590f0,src/Game/Control/pickups.cpp,?CreateDeadPedMoney@CPed@@QAEXXZ,matching,144,90,,,,
