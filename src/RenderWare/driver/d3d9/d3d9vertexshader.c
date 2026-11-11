@@ -507,6 +507,384 @@ _rxD3D9VertexShaderDefaultMeshRenderCallBack(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 
+#ifdef NONMATCHING
+/* Draft, from the asm, with nodeD3D9AtomicAllInOne.c's _rwD3D9AtomicDefaultLightingCallback for the light walks. The
+   frame keeps each count just before its 15 lights, three times, so they're a struct here; that brought it to 0x5a6
+   bytes of the original's 0x5b0. What's left is the 9044 compiler's allocation: the original keeps the counts in
+   memory and the list terminators in registers or slots where cl does the reverse, holds zero in ebx where cl uses
+   edx, and computes -cos * (1 / 0.001f) as fchs and a multiply where cl folds the sign into the constant */
+#define D3D9MAXLIGHTS 15
+
+/* The lights of one type found for the shader (our name) */
+typedef struct D3D9VSLightList
+{
+    RwUInt32 numLights;
+    const RpLight *lights[D3D9MAXLIGHTS];
+} D3D9VSLightList;
+
+RwV4d *
+_rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
+                                           _rpD3D9VertexShaderDescriptor *desc)
+{
+    const RpGeometry *geometry;
+    RwUInt32 flags;
+    RwBool lighting;
+
+    desc->numDirectionalLights = 0;
+    desc->numPointLights = 0;
+    desc->numSpotLights = 0;
+
+    if (type == rpATOMIC)
+    {
+        flags = RpGeometryGetFlags(RpAtomicGetGeometry((RpAtomic *)object));
+    }
+    else
+    {
+        flags = RpWorldGetFlags((const RpWorld *)RWSRCGLOBAL(curWorld));
+    }
+
+    /* The ambient */
+    shaderConstantPtr->x = 0.0f;
+    shaderConstantPtr->y = 0.0f;
+    shaderConstantPtr->z = 0.0f;
+    if (flags & rxGEOMETRY_PRELIT)
+    {
+        shaderConstantPtr->w = 0.0f;
+    }
+    else
+    {
+        shaderConstantPtr->w = 1.0f;
+    }
+
+    if ((flags & rxGEOMETRY_LIGHT) && (NULL != RWSRCGLOBAL(curWorld)))
+    {
+        const RpWorld *world = (const RpWorld *)RWSRCGLOBAL(curWorld);
+        D3D9VSLightList directional;
+        D3D9VSLightList point;
+        D3D9VSLightList spot;
+        const RwLLLink *cur, *end;
+
+        directional.numLights = 0;
+        point.numLights = 0;
+        spot.numLights = 0;
+
+        if (type == rpATOMIC)
+        {
+            RpAtomic *atomic = (RpAtomic *)object;
+            const RwBool normals = (flags & rxGEOMETRY_NORMALS) != 0;
+
+            lighting = FALSE;
+
+            /* Global lights */
+            cur = rwLinkListGetFirstLLLink(&world->directionalLightList);
+            end = rwLinkListGetTerminator(&world->directionalLightList);
+            while (cur != end)
+            {
+                const RpLight *light = rwLLLinkGetData(cur, RpLight, inWorld);
+
+                if (light && (rwObjectTestFlags(light, rpLIGHTLIGHTATOMICS)))
+                {
+                    switch (RpLightGetType(light))
+                    {
+                    case rpLIGHTDIRECTIONAL:
+                        if (normals && directional.numLights < D3D9MAXLIGHTS)
+                        {
+                            directional.lights[directional.numLights++] = light;
+                            lighting = TRUE;
+                        }
+                        break;
+
+                    case rpLIGHTAMBIENT:
+                        shaderConstantPtr->x += light->color.red;
+                        shaderConstantPtr->y += light->color.green;
+                        shaderConstantPtr->z += light->color.blue;
+                        break;
+                    }
+                }
+
+                cur = rwLLLinkGetNext(cur);
+            }
+
+            /* Local lights */
+            if (normals)
+            {
+                const RwLLLink *curSector, *endSector;
+
+                RWSRCGLOBAL(lightFrame)++;
+
+                curSector = rwLinkListGetFirstLLLink(&atomic->llWorldSectorsInAtomic);
+                endSector = rwLinkListGetTerminator(&atomic->llWorldSectorsInAtomic);
+                while (curSector != endSector)
+                {
+                    const RpTie *tie = rwLLLinkGetData(curSector, RpTie, lWorldSectorInAtomic);
+                    const RwLLLink *curLight, *endLight;
+
+                    curLight = rwLinkListGetFirstLLLink(&tie->worldSector->lightsInWorldSector);
+                    endLight = rwLinkListGetTerminator(&tie->worldSector->lightsInWorldSector);
+                    while (curLight != endLight)
+                    {
+                        const RpLightTie *lightTie = rwLLLinkGetData(curLight, RpLightTie, lightInWorldSector);
+                        RpLight *light = lightTie->light;
+
+                        if (light && (rwObjectTestFlags(light, rpLIGHTLIGHTATOMICS)) &&
+                            light->lightFrame != RWSRCGLOBAL(lightFrame))
+                        {
+                            const RwV3d *pos;
+                            const RwSphere *sphere;
+                            RwV3d distanceVector;
+                            RwReal distanceSquare;
+                            RwReal distance;
+
+                            light->lightFrame = RWSRCGLOBAL(lightFrame);
+
+                            /* Does the light intersect the atomic's bounding sphere */
+                            pos = RwMatrixGetPos(RwFrameGetLTM(RpLightGetFrame(light)));
+                            sphere = RpAtomicGetWorldBoundingSphere(atomic);
+
+                            RwV3dSub(&distanceVector, &(sphere->center), pos);
+
+                            distanceSquare = RwV3dDotProduct(&distanceVector, &distanceVector);
+
+                            distance = light->radius + sphere->radius;
+
+                            if (distanceSquare < distance * distance)
+                            {
+                                switch (RpLightGetType(light))
+                                {
+                                case rpLIGHTPOINT:
+                                    if (point.numLights < D3D9MAXLIGHTS)
+                                    {
+                                        point.lights[point.numLights++] = light;
+                                        lighting = TRUE;
+                                    }
+                                    break;
+
+                                case rpLIGHTSPOT:
+                                case rpLIGHTSPOTSOFT:
+                                    if (spot.numLights < D3D9MAXLIGHTS)
+                                    {
+                                        spot.lights[spot.numLights++] = light;
+                                        lighting = TRUE;
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+
+                        curLight = rwLLLinkGetNext(curLight);
+                    }
+
+                    curSector = rwLLLinkGetNext(curSector);
+                }
+            }
+        }
+        else
+        {
+            const RpWorldSector *sector = (const RpWorldSector *)object;
+
+            lighting = FALSE;
+
+            /* Global lights */
+            cur = rwLinkListGetFirstLLLink(&world->directionalLightList);
+            end = rwLinkListGetTerminator(&world->directionalLightList);
+            while (cur != end)
+            {
+                const RpLight *light = rwLLLinkGetData(cur, RpLight, inWorld);
+
+                if (light && (rwObjectTestFlags(light, rpLIGHTLIGHTWORLD)))
+                {
+                    switch (RpLightGetType(light))
+                    {
+                    case rpLIGHTDIRECTIONAL:
+                        if (directional.numLights < D3D9MAXLIGHTS)
+                        {
+                            directional.lights[directional.numLights++] = light;
+                            lighting = TRUE;
+                        }
+                        break;
+
+                    case rpLIGHTAMBIENT:
+                        shaderConstantPtr->x += light->color.red;
+                        shaderConstantPtr->y += light->color.green;
+                        shaderConstantPtr->z += light->color.blue;
+                        break;
+                    }
+                }
+
+                cur = rwLLLinkGetNext(cur);
+            }
+
+            /* Local lights */
+            RWSRCGLOBAL(lightFrame)++;
+
+            cur = rwLinkListGetFirstLLLink(&sector->lightsInWorldSector);
+            end = rwLinkListGetTerminator(&sector->lightsInWorldSector);
+            while (cur != end)
+            {
+                const RpLightTie *lightTie = rwLLLinkGetData(cur, RpLightTie, lightInWorldSector);
+                RpLight *light = lightTie->light;
+
+                if (light && (rwObjectTestFlags(light, rpLIGHTLIGHTWORLD)) &&
+                    light->lightFrame != RWSRCGLOBAL(lightFrame))
+                {
+                    light->lightFrame = RWSRCGLOBAL(lightFrame);
+
+                    switch (RpLightGetType(light))
+                    {
+                    case rpLIGHTPOINT:
+                        if (point.numLights < D3D9MAXLIGHTS)
+                        {
+                            point.lights[point.numLights++] = light;
+                            lighting = TRUE;
+                        }
+                        break;
+
+                    case rpLIGHTSPOT:
+                    case rpLIGHTSPOTSOFT:
+                        if (spot.numLights < D3D9MAXLIGHTS)
+                        {
+                            spot.lights[spot.numLights++] = light;
+                            lighting = TRUE;
+                        }
+                        break;
+                    }
+                }
+
+                cur = rwLLLinkGetNext(cur);
+            }
+        }
+
+        shaderConstantPtr++;
+
+        if (lighting)
+        {
+            RwUInt32 n;
+
+            /* Directional lights: the direction, then the color */
+            if (directional.numLights)
+            {
+                for (n = 0; n < directional.numLights; n++)
+                {
+                    const RpLight *light = directional.lights[n];
+
+                    _rwD3D9VSGetNormalInLocalSpace(RwMatrixGetAt(RwFrameGetLTM(RpLightGetFrame(light))),
+                                                   (RwV3d *)shaderConstantPtr);
+                    shaderConstantPtr->w = 0.0f;
+                    shaderConstantPtr++;
+
+                    shaderConstantPtr->x = light->color.red;
+                    shaderConstantPtr->y = light->color.green;
+                    shaderConstantPtr->z = light->color.blue;
+                    shaderConstantPtr->w = 0.0f;
+                    shaderConstantPtr++;
+                }
+
+                desc->numDirectionalLights = directional.numLights;
+            }
+
+            /* Point lights: a vector of four inverse radii for every four lights, then the position and the color */
+            if (point.numLights)
+            {
+                RwReal *radius = (RwReal *)shaderConstantPtr;
+
+                for (n = 0; n < point.numLights; n++)
+                {
+                    const RpLight *light = point.lights[n];
+
+                    if ((n & 3) == 0)
+                    {
+                        radius = (RwReal *)shaderConstantPtr;
+                        shaderConstantPtr++;
+                    }
+
+                    _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(RwFrameGetLTM(RpLightGetFrame(light))),
+                                                  (RwV3d *)shaderConstantPtr);
+                    shaderConstantPtr->w = 0.0f;
+                    shaderConstantPtr++;
+
+                    shaderConstantPtr->x = light->color.red;
+                    shaderConstantPtr->y = light->color.green;
+                    shaderConstantPtr->z = light->color.blue;
+                    shaderConstantPtr->w = 0.0f;
+                    shaderConstantPtr++;
+
+                    _rwD3D9VSGetRadiusInLocalSpace(RpLightGetRadius(light), radius);
+                    *radius = 1.0f / *radius;
+                    radius++;
+                }
+
+                desc->numPointLights = point.numLights;
+            }
+
+            /* Spot lights: the inverse radii, then the position, the direction, the cone and the color */
+            if (spot.numLights)
+            {
+                RwReal *radius;
+                RwUInt32 numRadius = 0;
+
+                for (n = 0; n < spot.numLights; n++)
+                {
+                    const RpLight *light = spot.lights[n];
+                    RwReal cosAngle;
+
+                    if ((numRadius++ & 3) == 0)
+                    {
+                        radius = (RwReal *)shaderConstantPtr;
+                        shaderConstantPtr++;
+                    }
+
+                    _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(RwFrameGetLTM(RpLightGetFrame(light))),
+                                                  (RwV3d *)shaderConstantPtr);
+                    shaderConstantPtr->w = 0.0f;
+                    shaderConstantPtr++;
+
+                    _rwD3D9VSGetNormalInLocalSpace(RwMatrixGetAt(RwFrameGetLTM(RpLightGetFrame(light))),
+                                                   (RwV3d *)shaderConstantPtr);
+                    shaderConstantPtr->w = 0.0f;
+                    shaderConstantPtr++;
+
+                    cosAngle = (RwReal)RwCos(RpLightGetConeAngle(light));
+
+                    if (RpLightGetType(light) != rpLIGHTSPOT && cosAngle < 0.999f)
+                    {
+                        const RwReal invRange = 1.0f / (1.0f - cosAngle);
+
+                        shaderConstantPtr->x = invRange;
+                        shaderConstantPtr->y = -cosAngle * invRange;
+                    }
+                    else
+                    {
+                        shaderConstantPtr->x = 1.0f / 0.001f;
+                        shaderConstantPtr->y = -cosAngle * (1.0f / 0.001f);
+                    }
+                    shaderConstantPtr->z = 0.5f;
+                    shaderConstantPtr->w = 0.0f;
+                    shaderConstantPtr++;
+
+                    shaderConstantPtr->x = light->color.red;
+                    shaderConstantPtr->y = light->color.green;
+                    shaderConstantPtr->z = light->color.blue;
+                    shaderConstantPtr->w = 0.0f;
+                    shaderConstantPtr++;
+
+                    _rwD3D9VSGetRadiusInLocalSpace(RpLightGetRadius(light), radius);
+                    *radius = 1.0f / *radius;
+                    radius++;
+                }
+
+                desc->numSpotLights = spot.numLights;
+            }
+        }
+    }
+    else
+    {
+        shaderConstantPtr++;
+    }
+
+    return shaderConstantPtr;
+}
+#endif
+
 void
 _rpD3D9VertexShaderUpdateLightsColors(RwV4d *shaderConstantPtr, const _rpD3D9VertexShaderDescriptor *desc,
                                       RwReal ambientCoef, RwReal diffuseCoef)
