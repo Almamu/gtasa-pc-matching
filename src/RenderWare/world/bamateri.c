@@ -385,7 +385,7 @@ RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsValue, sizeof(RwInt32)))
         {
-            return NULL;
+            s = NULL;
         }
     }
 
