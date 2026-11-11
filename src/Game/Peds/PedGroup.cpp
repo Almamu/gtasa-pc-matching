@@ -1076,11 +1076,11 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 }
 
 #ifdef NONMATCHING
-// all but two spots match: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this
-// sets al first, and the second GetEventType comparison loads the two events in another order (#56). Taking the two
-// base events into locals first (`pHighest`, `pCurrent`, then `pHighest->GetEventType() == pCurrent->GetEventType()`)
-// gives the original's comparison, but a `CPed *pMember` local in the resync loop flips it back, so it goes by symbol
-// numbers. The resync jump stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`.
+// 2 bytes off: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this sets al
+// first (#56). The second GetEventType comparison loads the two events in the original's order with the base events
+// in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
+// stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`, `!= false`, bResync as a bool8,
+// uint8 or int32, the member test the other way round, a chained assignment and 1 to 7 extra valued locals.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();
@@ -1148,11 +1148,15 @@ void CPedGroupIntelligence::Process()
             m_pEventResponseTaskAllocator = NULL;
             m_pEventResponseTaskAllocator = ComputeEventResponseTasks();
         }
-        else if (m_pHighestPriorityEvent->GetBaseEvent()->GetEventType() ==
-                     m_pCurrentEvent->GetBaseEvent()->GetEventType() &&
+        else
+        {
+            CEvent *pHighest = m_pHighestPriorityEvent->GetBaseEvent();
+            CEvent *pCurrent = m_pCurrentEvent->GetBaseEvent();
+            if (pHighest->GetEventType() == pCurrent->GetEventType() &&
                  m_pHighestPriorityEvent->GetBaseEvent()->CanBeInterruptedBySameEvent())
         {
             pNewEvent = m_pHighestPriorityEvent->Clone();
+        }
         }
     }
 
