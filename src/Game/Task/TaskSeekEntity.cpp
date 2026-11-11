@@ -36,12 +36,7 @@ void CEntitySeekPosCalculatorXYOffset::ComputeEntitySeekPos(const CPed &ped, con
     CPedGeometryAnalyser::ComputeClearTarget(ped, vTarget, vSeekPos);
 }
 
-#ifdef NONMATCHING
-// 2 bytes: the original multiplies y as m_fRadius * cos, loading m_fRadius first; vDir *= m_fRadius, FromMultiply,
-// vDir * m_fRadius and m_fRadius * vDir all load cos first
-// (docs/symptoms/2026-11-07-1121-a-commutative-load-order-from-one-pointer-wont-move.md)
-// Also 2 bytes (2026-11-11): parentheses round the negated sine, the cosine or either call, 1-8 valued dummy locals,
-// leaving out each other draft; a radius local, vDir = vDir * r, a product temporary and per-component *= were worse.
+// vDir's components are set one by one: built with the constructor, cl loads cos before m_fRadius for y
 void CEntitySeekPosCalculatorRadiusAngleOffset::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
                                                                      CVector &vSeekPos) const
 {
@@ -51,7 +46,10 @@ void CEntitySeekPosCalculatorRadiusAngleOffset::ComputeEntitySeekPos(const CPed 
     float fTargetHeading = fEntityHeading + m_fAngle;
     fTargetHeading = CGeneral::LimitRadianAngle(fTargetHeading);
 
-    CVector vDir(-CMaths::Sin(fTargetHeading), CMaths::Cos(fTargetHeading), 0.0f);
+    CVector vDir;
+    vDir.x = -CMaths::Sin(fTargetHeading);
+    vDir.y = CMaths::Cos(fTargetHeading);
+    vDir.z = 0.0f;
     vDir *= m_fRadius;
 
     CVector vTarget;
@@ -59,7 +57,6 @@ void CEntitySeekPosCalculatorRadiusAngleOffset::ComputeEntitySeekPos(const CPed 
 
     CPedGeometryAnalyser::ComputeClearTarget(ped, vTarget, vSeekPos);
 }
-#endif
 
 void CEntitySeekPosCalculatorDriving::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
                                                            CVector &vSeekPos) const
