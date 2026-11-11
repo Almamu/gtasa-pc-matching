@@ -736,9 +736,8 @@ Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *
     return FALSE;
 }
 
-#ifdef NONMATCHING
-// the original stores SearchLightPoint2.y two instructions earlier, ahead of the faddp and fxch of the second distance;
-// the rest is the same. Setting the points before working out the distances is further off
+// the squares are in brackets: without them cl stores SearchLightPoint2.y two instructions later, after the faddp and
+// fxch of the second distance (Android has none)
 void CTheScripts::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2,
                                                   float Y2, float Z2, float Speed)
 {
@@ -754,11 +753,11 @@ void CTheScripts::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, 
 
         XDiff = pSearchLight->SearchLightPointAt.x - X1;
         YDiff = pSearchLight->SearchLightPointAt.y - Y1;
-        DistanceToPoint1Sqr = XDiff * XDiff + YDiff * YDiff;
+        DistanceToPoint1Sqr = (XDiff * XDiff) + (YDiff * YDiff);
 
         XDiff = pSearchLight->SearchLightPointAt.x - X2;
         YDiff = pSearchLight->SearchLightPointAt.y - Y2;
-        DistanceToPoint2Sqr = XDiff * XDiff + YDiff * YDiff;
+        DistanceToPoint2Sqr = (XDiff * XDiff) + (YDiff * YDiff);
 
         pSearchLight->SearchLightPoint1.Set(X1, Y1, Z1);
         pSearchLight->SearchLightPoint2.Set(X2, Y2, Z2);
@@ -781,7 +780,6 @@ void CTheScripts::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, 
         pSearchLight->pSearchLightTargetEntity = NULL;
     }
 }
-#endif
 
 void CTheScripts::MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity *pNewSearchLightTargetEntity,
                                           float Speed)
@@ -2477,10 +2475,10 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 // SET_GROUP_DECISION_MAKER starts from -1; LOAD_GROUP_DECISION_MAKER's loader takes no index to replace;
 // GO_TO_COORD_WHILE_AIMING tests for no target first; GET_SCRIPT_FIRE_COORDS and GET_NTH_CLOSEST_CAR_NODE_WITH_HEADING
 // copy floats as their bits (the latter zeroes through temp_float); ARE_ANY_CHARS_NEAR_CHAR tests its flag in the
-// loop's condition; the tag commands assign a CRect temporary. It has the original's size and instructions but for
-// stack slots (1704, 1713, 1722, 1723, 1729 to 1731, 1749, 1761, 1784 and 1791 put their locals and temporaries in
-// other slots of the same frame) and the scheduling of one fmul in 1703 and 1704 (the original multiplies straight
-// after the fld, cl loads the next parameter first)
+// loop's condition; the tag commands assign a CRect temporary; ATTACH_CHAR_TO_BIKE and TASK_GOTO_CHAR_OFFSET convert
+// their angles with DEGTORAD, whose outer brackets have cl multiply straight after the fld as the original does. It has
+// the original's size and instructions but for stack slots (1704, 1713, 1722, 1723, 1729 to 1731, 1749, 1761, 1784
+// and 1791 put their locals and temporaries in other slots of the same frame: 68 bytes)
 Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

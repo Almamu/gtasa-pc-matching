@@ -1441,10 +1441,12 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
 }
 
 #ifdef NONMATCHING
-// Only TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM differs (14 bytes): the original loads the speed and compares it one
-// instruction earlier, among the stores of the other parameters. Statement orders, const-ness, scoped locals, Android's
-// `* PI / 180.0f` for the heading, a ternary for the speed and a compare of the parameter itself changed nothing or
-// moved more.
+// Only ADD_STUNT_JUMP differs (2 bytes): for the end box's first sum the original copies the radius's x on the x87 stack
+// and adds the end's (fld st(0); fadd st(3)), as it does for the start box, where cl copies the end's x and adds the
+// radius's (fld st(2); fadd st(1)). Brackets round each vector, the radius first in the sum, the box or the camera
+// vector as temporaries and reading the camera vector first changed nothing or more. TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM's
+// heading goes through DEGTORAD, whose outer brackets have cl load the speed among the other parameters' stores as the
+// original does.
 // Android's, with PC's differences: 2044 has no line limit or aspect correction and keeps the screen coordinates as
 // they are; 2015 and 2064 swap their bounds in place (2064 with Z too, where Android uses MIN and MAX); the compare
 // flags of 2007, 2014, 2045, 2048, 2072, 2078 to 2080 and 2099 are set and cleared around the test; 2024 goes through

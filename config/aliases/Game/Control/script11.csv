@@ -4,6 +4,7 @@ name,label
 ??0CTaskSimpleSlideToCoord@@QAE@ABVCVector@@MMPBD1HM_NH@Z,_ZN23CTaskSimpleSlideToCoordC2ERK7CVectorffPKcS4_ifbi
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_06MHCGDOEK@UnKown?$AA@,aUnkown
+??_C@_0BL@MKJDKGI@COMMAND_TASK_GREET_PARTNER?$AA@,aCommand_task_g
 ??_U@YAPAXI@Z,_Znaj
 ??_V@YAXPAX@Z,_ZdaPv
 ?AddNewStreamedScriptBrainForCodeUse@CScriptsForBrains@@QAEXFPADC@Z,_ZN17CScriptsForBrains35AddNewStreamedScriptBrainForCodeUseEsPca

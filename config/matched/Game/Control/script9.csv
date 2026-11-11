@@ -6,7 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 493000,src/Game/Control/script9.cpp,?AddScriptSearchLight@CTheScripts@@SAHMMMPAVCEntity@@MMMMM@Z,dual,352,90,,,,
 493160,src/Game/Control/script9.cpp,?RemoveScriptSearchLight@CTheScripts@@SAXH@Z,matching,288,90,,,,
 493280,src/Game/Control/script9.cpp,?IsPointWithinSearchLight@CTheScripts@@SAEAAVCVector@@H@Z,matching,224,90,,,,
-493360,src/Game/Control/script9.cpp,?MoveSearchLightBetweenTwoPoints@CTheScripts@@SAXHMMMMMMM@Z,nonmatching,192,90,,,,
+493360,src/Game/Control/script9.cpp,?MoveSearchLightBetweenTwoPoints@CTheScripts@@SAXHMMMMMMM@Z,matching,192,90,,,,
 493420,src/Game/Control/script9.cpp,?MoveSearchLightToEntity@CTheScripts@@SAXHPAVCEntity@@M@Z,matching,96,90,,,,
 493480,src/Game/Control/script9.cpp,?MoveSearchLightToPointAndStop@CTheScripts@@SAXHMMMM@Z,matching,112,90,,,,
 4934f0,src/Game/Control/script9.cpp,?AttachSearchlightToSearchlightObject@CTheScripts@@SAXHPAVCObject@@00MMM@Z,matching,176,90,,,,
