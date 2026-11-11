@@ -1,4 +1,5 @@
 label,base,offset
+Clock__GetHours,__placed_f43a690,0
 _CPool_CPed__atIndex,__placed_f4082a0,0
 _ZN14CConversations10AwkwardSayEiP4CPed,__placed_f43a810,0
 _ZN14CConversations20IsConversationAtNodeEPcP4CPed,__placed_f43b000,0

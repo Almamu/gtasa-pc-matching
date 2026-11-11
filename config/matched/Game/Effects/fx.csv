@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+49e5e0,src/Game/Effects/fx.cpp,?GetHead@List_c@@QAEPAVListItem_c@@XZ,matching,16,90,,,,
 49e5f0,src/Game/Effects/fx.cpp,?GetNext@List_c@@QAEPAVListItem_c@@PAV2@@Z,matching,16,90,,,,
 49e620,src/Game/Effects/fx.cpp,??0Fx_c@@QAE@XZ,matching,16,90,,,,
 49e630,src/Game/Effects/fx.cpp,??1Fx_c@@QAE@XZ,matching,16,90,,,,
@@ -34,6 +35,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a1070,src/Game/Effects/fx.cpp,?TriggerWaterSplash@Fx_c@@QAEXAAVCVector@@@Z,matching,112,90,,,,
 4a10e0,src/Game/Effects/fx.cpp,?TriggerBulletSplash@Fx_c@@QAEXAAVCVector@@@Z,matching,112,90,,,,
 4a1150,src/Game/Effects/fx.cpp,?TriggerFootSplash@Fx_c@@QAEXAAVCVector@@@Z,matching,112,90,,,,
+4a11c0,src/Game/Effects/fx.cpp,??_GFxEntitySystem_c@@QAEPAXI@Z,matching,32,90,,,,
 4a11e0,src/Game/Effects/fx.cpp,?CreateEntityFx@Fx_c@@QAEXPAVCEntity@@PADPAURwV3d@@PAURwMatrixTag@@@Z,matching,160,90,838e70,32,cc,838e70
 4a1280,src/Game/Effects/fx.cpp,?DestroyEntityFx@Fx_c@@QAEXPAVCEntity@@@Z,matching,80,90,,,,
 4a12d0,src/Game/Effects/fx.cpp,?ExitEntitySystems@Fx_c@@AAEXXZ,matching,80,90,,,,

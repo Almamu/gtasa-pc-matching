@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4c5510,src/Game/ModelInfo/ModelInfo.cpp,??1CBaseModelInfo@@UAE@XZ,matching,16,90,,,,
+4c5520,src/Game/ModelInfo/ModelInfo.cpp,?SetLodDistance@CBaseModelInfo@@QAEXM@Z,matching,16,90,,,,
 4c5530,src/Game/ModelInfo/ModelInfo.cpp,?SetModelInfo@CModelInfo@@SAXHPAVCBaseModelInfo@@@Z,matching,16,90,,,,
 4c5540,src/Game/ModelInfo/ModelInfo.cpp,??0CAtomicModelInfo@@QAE@XZ,matching,32,90,,,,
 4c5560,src/Game/ModelInfo/ModelInfo.cpp,?AsAtomicModelInfoPtr@CAtomicModelInfo@@UAEPAV1@XZ,matching,16,90,,,,

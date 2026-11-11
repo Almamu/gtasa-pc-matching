@@ -32,6 +32,8 @@ _eh_handler_459b30,__placed_x459b30,30
 _eh_unwind_459b30_0,__placed_x459b30,0
 _eh_unwind_459b30_1,__placed_x459b30,11
 _eh_unwind_459b30_2,__placed_x459b30,22
+_sub_459330,__placed_f459330,0
+_sub_459380,__placed_f459380,0
 loc_459358,__placed_f459350,8
 loc_4593e1,__placed_f459390,81
 loc_45940c,__placed_f459400,12

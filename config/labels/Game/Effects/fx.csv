@@ -1,4 +1,5 @@
 label,base,offset
+_ZN12FxSystemBP_cD0Ev,__placed_f4a11c0,0
 _ZN4Fx_c11AddWheelMudEP8CVehicle7CVectorhf,__placed_f4a03c0,0
 _ZN4Fx_c12AddTyreBurstER7CVectorS1_,__placed_f49f300,0
 _ZN4Fx_c12AddWheelDustEP8CVehicle7CVectorhf,__placed_f4a09c0,0
@@ -36,6 +37,7 @@ _ZN4Fx_cC2Ev,__placed_f49e620,0
 _ZN4Fx_cD2Ev,__placed_f49e630,0
 _eh_handler_4a11e0,__placed_x4a11e0,11
 _eh_unwind_4a11e0_0,__placed_x4a11e0,0
+_sub_49E5E0,__placed_f49e5e0,0
 _sub_49E5F0,__placed_f49e5f0,0
 _sub_49EA80,__placed_f49ea80,0
 loc_49eb25,__placed_f49eb00,37
@@ -193,6 +195,7 @@ loc_4a1149,__placed_f4a10e0,105
 loc_4a115e,__placed_f4a1150,14
 loc_4a1163,__placed_f4a1150,19
 loc_4a11b9,__placed_f4a1150,105
+loc_4a11d8,__placed_f4a11c0,24
 loc_4a1240,__placed_f4a11e0,96
 loc_4a1242,__placed_f4a11e0,98
 loc_4a1265,__placed_f4a11e0,133

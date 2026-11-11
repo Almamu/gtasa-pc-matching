@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+41bcc0,src/Game/Control/carai.cpp,_cosf,matching,16,90,,,,
+41bcd0,src/Game/Control/carai.cpp,_sinf,matching,16,90,,,,
 41be00,src/Game/Control/carai.cpp,?GetVehicleCreatedBy@CVehicle@@QBEHXZ,matching,16,90,,,,
 41be40,src/Game/Control/carai.cpp,?GetPlayerWanted@CPed@@QBEPAVCWanted@@XZ,matching,16,90,,,,
 41be50,src/Game/Control/carai.cpp,?PoliceBackOff@CWanted@@QBE_NXZ,matching,16,90,,,,
