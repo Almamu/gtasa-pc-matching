@@ -5,8 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z10_rwInvSqrtf:near
 extern fZero:byte
-public _RwMatrixOrthoNormalize
-public loc_7f1930
+public _MatrixOrthoNormalize
 public loc_7f1ae2
 public loc_7f1b1b
 public loc_7f1b48
@@ -17,20 +16,7 @@ public loc_7f1b9d
 public loc_7f1b9f
 public loc_7f1bab
 .text segment byte public use32 'CODE'
-_RwMatrixOrthoNormalize:
-jmp near ptr loc_7f1930
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-loc_7f1930:
+_MatrixOrthoNormalize:
 sub esp, 03Ch
 mov eax, dword ptr [esp + 044h]
 push ebx

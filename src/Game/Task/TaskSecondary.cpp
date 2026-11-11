@@ -1444,8 +1444,6 @@ void CTaskSimpleDuck::SetDuckTimer(uint16 nLengthOfDuck)
     m_nLengthOfDuck = nLengthOfDuck;
 }
 
-#ifdef NONMATCHING
-// matches past the jump tables, which functions.csv splits off as nullsub_102, so the sizes disagree
 void CTaskSimpleDuck::DeleteDuckAnimCB(CAnimBlendAssociation *pAnim, void *pData)
 {
     if (pData == NULL || pAnim == NULL)
@@ -1475,7 +1473,6 @@ void CTaskSimpleDuck::DeleteDuckAnimCB(CAnimBlendAssociation *pAnim, void *pData
         break;
     }
 }
-#endif
 
 bool CTaskSimpleDuck::CanPedDuck(CPed *pPed)
 {

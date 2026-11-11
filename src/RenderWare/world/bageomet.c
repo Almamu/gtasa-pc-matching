@@ -488,7 +488,16 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
             RwFree(pipelines);
         }
 
-        newMesh = _rpMeshOptimise(buildMesh, (RpGeometryGetFlags(geometry) & rpGEOMETRYTRISTRIP) ? rpMESHHEADERTRISTRIP : 0);
+        /* a call in each arm: the original branches to one of two pushes of the flag (push 1 / jmp / push edi), which a
+           ?: makes branchless (2026-11-11-1720) */
+        if (RpGeometryGetFlags(geometry) & rpGEOMETRYTRISTRIP)
+        {
+            newMesh = _rpMeshOptimise(buildMesh, rpMESHHEADERTRISTRIP);
+        }
+        else
+        {
+            newMesh = _rpMeshOptimise(buildMesh, 0);
+        }
         if (!newMesh)
         {
             _rpBuildMeshDestroy(buildMesh);

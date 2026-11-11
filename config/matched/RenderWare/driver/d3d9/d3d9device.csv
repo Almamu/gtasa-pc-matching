@@ -24,7 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f8a90,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9ChangeMultiSamplingLevels,nonmatching,736,90,,,,
 7f8d70,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9CameraAttachWindow,matching,432,90,,,,
 7f8f20,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9CameraBeginUpdate,nonmatching,2480,90,,,,
-7f98d0,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9CameraEndUpdate,nonmatching,224,90,,,,
+7f98d0,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9CameraEndUpdate,matching,224,90,,,,
 7f99b0,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9RasterShowRaster,nonmatching,624,90,,,,
 7f9c20,src/RenderWare/driver/d3d9/d3d9device.c,__rwDeviceGetHandle,matching,16,90,,,,
 7f9c30,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9DeviceSupportsDXTTexture,matching,256,90,,,,

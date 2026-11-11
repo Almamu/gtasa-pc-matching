@@ -1123,6 +1123,7 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
         float distance;
         bool bPrioritySector = false;
 
+        // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
         float sectorCentreX = ((BlockX - 15) * 200.0f) + 100.0f;
         float sectorCentreY = ((BlockY - 15) * 200.0f) + 100.0f;
         float diffX = sectorCentreX - ms_vecCameraPosition.x;

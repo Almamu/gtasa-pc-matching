@@ -216,6 +216,7 @@ void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector
 
     for (int32 j = 0; j < num; j++)
     {
+        // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
         float d = (1.0f - (float)j / (float)num);
 
         CVector sparkDir = dir;

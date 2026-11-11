@@ -84,7 +84,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d3630,src/Game/Vehicles/Vehicle.cpp,?RemoveUpgrade@CVehicle@@QAEXH@Z,matching,32,90,,,,
 6d3650,src/Game/Vehicles/Vehicle.cpp,?GetUpgrade@CVehicle@@QAEHH@Z,matching,176,90,,,,
 6d3700,src/Game/Vehicles/Vehicle.cpp,?CreateReplacementAtomic@CVehicle@@QAEPAURpAtomic@@PAVCBaseModelInfo@@PAURwFrame@@H_N2@Z,matching,304,90,,,,
-6d3830,src/Game/Vehicles/Vehicle.cpp,?AddReplacementUpgrade@CVehicle@@QAEXHH@Z,nonmatching,432,90,,,,
+6d3830,src/Game/Vehicles/Vehicle.cpp,?AddReplacementUpgrade@CVehicle@@QAEXHH@Z,matching,432,90,,,,
 6d39e0,src/Game/Vehicles/Vehicle.cpp,?RemoveReplacementUpgrade@CVehicle@@QAEXH@Z,matching,112,90,,,,
 6d3a50,src/Game/Vehicles/Vehicle.cpp,?GetReplacementUpgrade@CVehicle@@QAEHH@Z,matching,96,90,,,,
 6d3ab0,src/Game/Vehicles/Vehicle.cpp,?RemoveAllUpgrades@CVehicle@@QAEXXZ,matching,48,90,,,,

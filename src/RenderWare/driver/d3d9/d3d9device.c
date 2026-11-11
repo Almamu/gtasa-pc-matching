@@ -932,8 +932,8 @@ D3D9RestoreVideoMemory(void)
 /* The frame: the original keeps topRaster and then the render target's surface in color's slot, packedColor at
    esp + 0 and clearImage above it, in 0x68 bytes, where cl gives them slots of their own in 0x54. Also, the
    swap chain's Clear doesn't share the last one's call as the original's does (cl loads the device before the
-   arguments there), the window's new size is computed and SetWindowPos's arguments loaded in another order, and
-   StretchRect's filter is a neg/sbb where the original branches, as in _rwD3D9RasterShowRaster */
+   arguments there), and the window's new size is computed and SetWindowPos's arguments loaded in another order. The
+   StretchRect is written once per filter, as in _rwD3D9CameraEndUpdate, which gives the original's branch */
 RwBool
 _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 {
@@ -1193,11 +1193,14 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
             rect.right = rect.left + raster->width;
             rect.bottom = rect.top + raster->height;
 
-            IDirect3DDevice9_StretchRect(_RwD3DDevice, _RwD3D9RenderSurface, &rect, surface, &rect,
-                                         (_RwD3D9DeviceCaps.StretchRectFilterCaps &
-                                          (D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT))
-                                             ? D3DTEXF_POINT
-                                             : D3DTEXF_NONE);
+            if (_RwD3D9DeviceCaps.StretchRectFilterCaps & (D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT))
+            {
+                IDirect3DDevice9_StretchRect(_RwD3DDevice, _RwD3D9RenderSurface, &rect, surface, &rect, D3DTEXF_POINT);
+            }
+            else
+            {
+                IDirect3DDevice9_StretchRect(_RwD3DDevice, _RwD3D9RenderSurface, &rect, surface, &rect, D3DTEXF_NONE);
+            }
         }
 
         IDirect3DSurface9_Release(surface);
@@ -2290,9 +2293,8 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
 }
 #endif
 
-#ifdef NONMATCHING
-/* the original passes StretchRect's filter from a branch (push 1 or push edi), where cl computes it without one
-   (neg/sbb) */
+/* A StretchRect for each filter: cl merges the two calls up to the filter's push (push 1 or push edi), as the original
+   has it, where one call with the filter as a ?: gives a neg/sbb */
 RwBool
 _rwD3D9CameraEndUpdate(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
 {
@@ -2321,11 +2323,14 @@ _rwD3D9CameraEndUpdate(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32
         rect.right = rect.left + raster->width;
         rect.bottom = rect.top + raster->height;
 
-        IDirect3DDevice9_StretchRect(_RwD3DDevice, _RwD3D9RenderSurface, &rect, surface, &rect,
-                                     (_RwD3D9DeviceCaps.StretchRectFilterCaps &
-                                      (D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT)) ?
-                                         D3DTEXF_POINT :
-                                         D3DTEXF_NONE);
+        if (_RwD3D9DeviceCaps.StretchRectFilterCaps & (D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT))
+        {
+            IDirect3DDevice9_StretchRect(_RwD3DDevice, _RwD3D9RenderSurface, &rect, surface, &rect, D3DTEXF_POINT);
+        }
+        else
+        {
+            IDirect3DDevice9_StretchRect(_RwD3DDevice, _RwD3D9RenderSurface, &rect, surface, &rect, D3DTEXF_NONE);
+        }
 
         IDirect3DSurface9_Release(surface);
 
@@ -2336,7 +2341,6 @@ _rwD3D9CameraEndUpdate(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
 /* the original keeps both vsync branches' reset in one copy, where cl keeps two, and registers differ */
@@ -2855,7 +2859,8 @@ RwD3D9SetTransformWorld(const RwMatrix *matrix)
 #endif
 
 #ifdef NONMATCHING
-/* block order: the original puts the cache compare between the growing and the copy, cl puts it after the return */
+/* block order: the original puts the cache compare between the growing and the copy. Written with the growing first (index
+   >= MaxNumLights), as the original has it, cl still moves the compare's block after the return */
 RwBool
 RwD3D9SetLight(RwInt32 index, const void *light)
 {

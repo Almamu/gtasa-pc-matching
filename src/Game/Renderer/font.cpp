@@ -1000,6 +1000,7 @@ void CFont::RenderFontBuffer()
 
         if (PS2Symbol)
         {
+            // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
             x += RenderState.EdgeAmount + (RenderState.ScaleY * 17.0f);
         }
         else
