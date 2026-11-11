@@ -1259,8 +1259,7 @@ void CTaskComplexWalkRoundBuildingAttempt::AddNormalToMoveDir(CVector &vMoveDir)
     vMoveDir += 0.35f * m_vNormal;
 }
 
-#ifdef NONMATCHING
-// not worked through: the frame differs from the start.
+// The step to the next side as an if/else (the original's `sub 2`/`sub 3`), and no `== true` on the clear test.
 void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
 {
     const CVector vHeightOffset(0.0f, 0.0f, 0.5f);
@@ -1289,7 +1288,10 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
             vMoveDirNormalised.Normalise();
             vMoveDirNormalised *= 0.7f;
 
-            i = i - 3 + m_bIsHeadOnCollision;
+            if (m_bIsHeadOnCollision)
+                i -= 2;
+            else
+                i -= 3;
 
             v1.FromAdd(vMoveDir, m_vPos);
             v1.z -= vHeightOffset.z;
@@ -1298,8 +1300,7 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
             if (CWorld::GetIsLineOfSightClear(ped.GetPosition() - vHeightOffset, v1, true, false, false, false, false,
                                               false, false))
             {
-                if (CWorld::GetIsLineOfSightClear(v1, m_vTarget, true, false, false, false, false, false, false) ==
-                    true)
+                if (CWorld::GetIsLineOfSightClear(v1, m_vTarget, true, false, false, false, false, false, false))
                 {
                     m_pRoute->Add(v1);
                     m_bRouteComplete = true;
@@ -1347,7 +1348,6 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
         m_bRouteComplete = true;
     }
 }
-#endif
 
 void CTaskComplexWalkRoundBuildingAttempt::ComputeCrapRoute(const CPed &ped)
 {
