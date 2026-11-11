@@ -53,7 +53,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74aa10,src/RenderWare/world/baclump.c,_RpClumpStreamWrite,nonmatching,1072,90,,,,
 74ae40,src/RenderWare/world/baclump.c,_CountLight,matching,16,90,,,,
 74ae50,src/RenderWare/world/baclump.c,_GeometryListDeinitialize,matching,80,90,,,,
-74aea0,src/RenderWare/world/baclump.c,_ClumpLightStreamWrite,nonmatching,128,90,,,,
+74aea0,src/RenderWare/world/baclump.c,_ClumpLightStreamWrite,matching,128,90,,,,
 74af20,src/RenderWare/world/baclump.c,_ClumpCameraStreamWrite,matching,128,90,,,,
 74afa0,src/RenderWare/world/baclump.c,_ClumpLightAddSize,matching,48,90,,,,
 74afd0,src/RenderWare/world/baclump.c,_ClumpCameraAddSize,matching,48,90,,,,
