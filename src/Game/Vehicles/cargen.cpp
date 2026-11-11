@@ -534,8 +534,10 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 #endif
 
 #ifdef NONMATCHING
-// One fild comes two instructions earlier in the original, building the CVector for IsPositionOccluded. An inline for
-// the three coordinates made it worse
+// One fild comes two instructions earlier in the original, building the CVector for IsPositionOccluded (4 bytes). An
+// inline for the three coordinates, nX / 8.0f or * 0.125f written out, casts and a named CVector made it the same or
+// worse. The rest is in an `else` after the height test's `return false`, which gives the original's layout (104 bytes
+// without it)
 Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 {
     float XDiff, YDiff, ZDiff;
@@ -549,51 +551,53 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 
     if (CMaths::Abs(ZDiff) > 50.0f)
         return false;
-
-    Distance = CMaths::Sqrt(XDiff * XDiff + YDiff * YDiff);
-
-    if (VisibleModel > 0 &&
-        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
-        Distance < 240.0f * TheCamera.GenerationDistMultiplier &&
-        TheCamera.IsSphereVisible(CVector(GetX(), GetY(), GetZ()), 0.0f) &&
-        !COcclusion::IsPositionOccluded(CVector(GetX(), GetY(), GetZ()), 0.0f))
+    else
     {
-        IsBoatVisible = true;
-    }
+        Distance = CMaths::Sqrt(XDiff * XDiff + YDiff * YDiff);
 
-    if (!(Distance < 160.0f * TheCamera.GenerationDistMultiplier || IsBoatVisible))
-    {
-        if (bWaitUntilFarFromPlayer)
+        if (VisibleModel > 0 &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
+            Distance < 240.0f * TheCamera.GenerationDistMultiplier &&
+            TheCamera.IsSphereVisible(CVector(GetX(), GetY(), GetZ()), 0.0f) &&
+            !COcclusion::IsPositionOccluded(CVector(GetX(), GetY(), GetZ()), 0.0f))
         {
-            bWaitUntilFarFromPlayer = false;
+            IsBoatVisible = true;
+        }
+
+        if (!(Distance < 160.0f * TheCamera.GenerationDistMultiplier || IsBoatVisible))
+        {
+            if (bWaitUntilFarFromPlayer)
+            {
+                bWaitUntilFarFromPlayer = false;
+            }
+
+            return false;
+        }
+
+        if (CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter)
+            return true;
+
+        if (bWaitUntilFarFromPlayer)
+            return false;
+
+        float z = GetZ();
+        if (!(z >= 950.0f && CGame::currArea == AREA_MAIN_MAP) && !(z < 950.0f && CGame::currArea != AREA_MAIN_MAP))
+        {
+            if (Distance < 160.0f * TheCamera.GenerationDistMultiplier - 20.0f && !bHighPriority)
+                return false;
+
+            const CVector &PlayerSpeed = FindPlayerSpeed(-1);
+
+            DotProd = XDiff * PlayerSpeed.x + YDiff * PlayerSpeed.y;
+
+            if (DotProd > 0.0f)
+                return false;
+
+            return true;
         }
 
         return false;
     }
-
-    if (CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter)
-        return true;
-
-    if (bWaitUntilFarFromPlayer)
-        return false;
-
-    float z = GetZ();
-    if (!(z >= 950.0f && CGame::currArea == AREA_MAIN_MAP) && !(z < 950.0f && CGame::currArea != AREA_MAIN_MAP))
-    {
-        if (Distance < 160.0f * TheCamera.GenerationDistMultiplier - 20.0f && !bHighPriority)
-            return false;
-
-        const CVector &PlayerSpeed = FindPlayerSpeed(-1);
-
-        DotProd = XDiff * PlayerSpeed.x + YDiff * PlayerSpeed.y;
-
-        if (DotProd > 0.0f)
-            return false;
-
-        return true;
-    }
-
-    return false;
 }
 
 #endif
