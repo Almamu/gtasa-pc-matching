@@ -71,7 +71,9 @@ CAEAudioHardware::CAEAudioHardware()
 
 #ifdef NONMATCHING
 // 27 bytes differ: the original stores the third dword of guid3DAlgorithm after dwSize, where this stores it before
-// dwFlags. Ordering the assignments any other way, or initialising the wave format as an aggregate, moved more
+// dwFlags. Ordering the assignments any other way, or initialising the wave format as an aggregate, moved more (the
+// GUID's assignment at each of the 12 other places is 388-398 bytes off; DS3DALG_DEFAULT for GUID_NULL and the
+// parentheses search change nothing, 2026-11-11)
 // PC only, not in Android: makes a 3D buffer and sets EAX's properties through it, which leaves m_nDA8 1 if they
 // were set and 2 if not. The property sets have no name yet
 void CAEAudioHardware::sub_4d8490()

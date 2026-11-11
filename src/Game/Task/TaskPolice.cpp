@@ -975,7 +975,8 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // Differs only around one dead store: where the criminal isn't a mad driver, the original keeps
 // `xor edx, edx; mov dx, [eax + 0x22]; mov [esp + 0x58], edx`, which is the zero-extended model index written to
 // pPed's stack slot and never read, and it needs m_pCriminal to stay in eax. Locals, structs, references, float
-// conversions and volatile don't reproduce it. CreateSubTask has to be defined first, to inline here.
+// conversions and volatile don't reproduce it. CreateSubTask has to be defined first, to inline here. The parentheses
+// search (2026-11-11) changes nothing.
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
