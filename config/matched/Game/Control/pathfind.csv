@@ -76,7 +76,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 44fa30,src/Game/Control/pathfind.cpp,?RecordNodesClosestToCoors@CPathFind@@QAEXVCVector@@EHPAVCNodeAddress@@M_N222@Z,matching,304,90,,,,
 44fb60,src/Game/Control/pathfind.cpp,?RecordNodesInCircle@CPathFind@@QAEHABVCVector@@MEHPAVCNodeAddress@@_N2222@Z,matching,384,90,,,,
 44fce0,src/Game/Control/pathfind.cpp,?FindNodeClosestToCoorsFavourDirection@CPathFind@@QAE?AVCNodeAddress@@VCVector@@EMM@Z,matching,512,90,,,,
-44fee0,src/Game/Control/pathfind.cpp,?FindNodePairClosestToCoors@CPathFind@@QAEXVCVector@@EPAVCNodeAddress@@1PAMMM_N33@Z,nonmatching,1088,90,,,,
+44fee0,src/Game/Control/pathfind.cpp,?FindNodePairClosestToCoors@CPathFind@@QAEXVCVector@@EPAVCNodeAddress@@1PAMMM_N33@Z,matching,1088,90,,,,
 450320,src/Game/Control/pathfind.cpp,?FindNodeOrientationForCarPlacement@CPathFind@@QAEMVCNodeAddress@@@Z,matching,464,90,,,,
 4504f0,src/Game/Control/pathfind.cpp,?CountNeighboursToBeSwitchedOff@CPathFind@@QAEHPAVCPathNode@@@Z,dual,112,90,,,,
 450560,src/Game/Control/pathfind.cpp,?MarkRoadNodeAsDontWander@CPathFind@@QAEXMMM@Z,dual,128,90,,,,

@@ -1546,11 +1546,6 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoor
     return ClosestNode;
 }
 
-#ifdef NONMATCHING
-// Differs only in scheduling (28 bytes): the original adds the index for pNodeClosestOther (`add eax, ebx`) before the
-// `fild` of the first node's CoorsX, and loads pOrientation and pops the registers after the `fmul` by 180/PI where
-// ours does it before. RADTODEG * ATan2(...) changed nothing, and FindNodePointer in place of the two pointers made it
-// much worse.
 void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType, CNodeAddress *pNode1,
                                            CNodeAddress *pNode2, float *pOrientation, float MinDistApart,
                                            float CutoffDistForNodeSearch, bool bIgnoreSwitchedOff,
@@ -1624,7 +1619,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
         Diff = pNodeClosest->GetCoors() - pNodeClosestOther->GetCoors();
         Diff.z = 0.0f;
         Diff.Normalise();
-        *pOrientation = CMaths::ATan2(-Diff.x, Diff.y) * 180.0f / PI;
+        *pOrientation = (CMaths::ATan2(-Diff.x, Diff.y) * 180.0f / PI);
     }
     else
     {
@@ -1633,7 +1628,6 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
         *pOrientation = 0.0f;
     }
 }
-#endif
 
 float CPathFind::FindNodeOrientationForCarPlacement(CNodeAddress CarNode)
 {
