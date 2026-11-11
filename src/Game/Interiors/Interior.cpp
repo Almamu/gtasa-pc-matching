@@ -1079,11 +1079,9 @@ void Interior_c::GetRandomTile(int32 status, int32 *x, int32 *y)
 
 void Interior_c::GetTileCentre(float x, float y, RwV3d *centre)
 {
-    // FAKEMATCH (#759): the locals keep the neg, as cl makes x - width * 0.5f of it in one expression
-    float offsetX = -m_box->m_width * 0.5f;
-    centre->x = offsetX + x + 0.5f;
-    float offsetY = -m_box->m_depth * 0.5f;
-    centre->y = offsetY + y + 0.5f;
+    // the parentheses keep the neg, where cl otherwise makes x - width * 0.5f of the sum
+    centre->x = (-m_box->m_width * 0.5f) + x + 0.5f;
+    centre->y = (-m_box->m_depth * 0.5f) + y + 0.5f;
     centre->z = -m_box->m_height * 0.5f;
 
     RwV3dTransformPoints(centre, centre, 1, &m_mat);
