@@ -26,6 +26,11 @@ A local did it in another, with no FAKEMATCH:
   initialiser it comes after the `fmul` wherever the local goes, and parentheses round the member or round the product
   are 5 and 8 bytes off.
 
+- `CFont::ParseToken` (718f00): `float fRed = color.red * 1.5f;` before `r = CMaths::Min(fRed, 255.0f);` puts the
+  `push ecx` that makes room for the float argument ahead of the `fmul`.
+- `CFont::GetCharacterSizeFromScript` (719670): `float fWidth = Size[new_font].x[Character]; return (fWidth + edge) *
+  scale;` in each arm puts the edge's `movsx` ahead of the width's store.
+
 **Try:** the multiplied value in a local of its own, loaded before the integer code and multiplied after it. Then
 parentheses round the initialiser, round the product, round the member that's multiplied and round the other
 arguments of the call, alone and together, as in docs/symptoms/2026-11-11-1525-parentheses-round-a-right-hand-side-reschedule-it.md.

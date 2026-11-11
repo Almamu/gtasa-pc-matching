@@ -1229,6 +1229,9 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 #ifdef NONMATCHING
 // Everything matches up to the second CWorldScan::ScanWorld, whose three pushes the original schedules among the first
 // few frustumTri stores, as it does before the first one. Here they stay after all ten, for the same statements.
+// Also tried: parenthesis searches, valued-locals probes (no change), each block in its own scope with its own array, two
+// arrays, * 0.005f, casts. Only extra IL nodes move the pushes: the product terms of the second block's first six lines in
+// parentheses give 76 bytes, nested 3-6 deep 36, so the pushes follow the node count of those lines, not a natural form
 void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;

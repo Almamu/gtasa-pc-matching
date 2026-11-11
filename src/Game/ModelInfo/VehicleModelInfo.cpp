@@ -1343,51 +1343,53 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
     }
 }
 
-// Static in Android, and not here only as its body is a draft that ReduceMaterialsInVehicle has to reach
-RpAtomic *UseReducedMaterialListCB(RpAtomic *pAtomic, void *pData);
-
-#ifdef NONMATCHING
-// The original's loop over the list's materials survives with nothing left in it (add ecx, 4; dec eax; jne), and this one is
-// removed. Its 4c8b00 and 4c8b30 are the comparison and AppendMaterial out of line, taking registers, with the call to the
-// comparison gone from AppendMaterial, so something here isn't what the original said
-static bool CompareMaterials(RpMaterial *pMaterial1, RpMaterial *pMaterial2)
+// The material comparison, out of line at 4c8b00 and inlined into AddUniqueMaterialToList's loop: whatever it found, it
+// returns false, as its out-of-line copy compares the texture, colour and pipeline, loads the specular term and gives
+// false either way. So the search loop is left with no body (add ecx, 4; dec eax; jne) and every material is appended,
+// as Android's comment on AddUniqueMaterialToList says
+static bool sub_4C8B00(RpMaterial *pMaterial1, RpMaterial *pMaterial2)
 {
     if (pMaterial1->texture == pMaterial2->texture && *(uint32 *)&pMaterial1->color == *(uint32 *)&pMaterial2->color &&
         pMaterial1->pipeline == pMaterial2->pipeline &&
         pMaterial1->surfaceProps.specular == pMaterial2->surfaceProps.specular)
-        ;
+        return false;
 
     return false;
 }
 
-static int32 AppendMaterial(RpMaterialList *pMatList, RpMaterial *pMaterial)
+// Android's, which is void there; the out-of-line copy at 4c8b30 returns 0 (xor eax, eax) after the append
+static int32 AddUniqueMaterialToList(RpMaterialList *pMatList, RpMaterial *pMat)
 {
     for (int32 i = 0; i < pMatList->numMaterials; i++)
     {
-        if (CompareMaterials(pMatList->materials[i], pMaterial))
+        if (sub_4C8B00(pMatList->materials[i], pMat))
             return i;
     }
 
-    return _rpMaterialListAppendMaterial(pMatList, pMaterial);
+    _rpMaterialListAppendMaterial(pMatList, pMat);
+
+    return 0;
 }
 
-RpAtomic *UseReducedMaterialListCB(RpAtomic *pAtomic, void *pData)
+// The early return is the original's: Android's if round the loop gives two copies of the return
+static RpAtomic *UseReducedMaterialListCB(RpAtomic *pAtomic, void *pData)
 {
+    RpMaterialList *pMatList = (RpMaterialList *)pData;
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
     RpMesh *pMesh = (RpMesh *)(pGeom->mesh + 1);
 
-    if (!(CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UNIQUE_MATERIALS))
+    if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UNIQUE_MATERIALS)
+        return pAtomic;
+
+    for (int32 i = 0; i < pGeom->mesh->numMeshes; i++)
     {
-        for (int32 i = 0; i < pGeom->mesh->numMeshes; i++)
-        {
-            AppendMaterial((RpMaterialList *)pData, pMesh->material);
-            pMesh++;
-        }
+        RpMaterial *pMat = pMesh->material;
+        AddUniqueMaterialToList(pMatList, pMat);
+        pMesh++;
     }
 
     return pAtomic;
 }
-#endif
 
 void CVehicleModelInfo::ReduceMaterialsInVehicle()
 {

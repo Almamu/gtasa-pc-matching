@@ -1167,7 +1167,7 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
     if (prtPtr)
     {
         prtPtr->m_life =
-            fxMults->m_life * (emissionInfo->life.x + ((rand() % 10000) * 0.0002f - 1.0f) * emissionInfo->life.y);
+            fxMults->m_life * (emissionInfo->life.x + FX_RAND_SIGNED() * emissionInfo->life.y);
         prtPtr->m_currLife = 0.0f;
         prtPtr->m_fxSysPtr = m_fxSysPtr;
         prtPtr->m_multR = fxMults->m_red * 255.0f;
@@ -1196,9 +1196,9 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
         {
             float scale;
 
-            randX = (rand() % 10000) * 0.0002f - 1.0f;
-            randY = (rand() % 10000) * 0.0002f - 1.0f;
-            randZ = (rand() % 10000) * 0.0002f - 1.0f;
+            randX = FX_RAND_SIGNED();
+            randY = FX_RAND_SIGNED();
+            randZ = FX_RAND_SIGNED();
             if (emissionInfo->radius < 0.0f)
             {
                 scale = 1.0 / sqrt(randX * randX + randY * randY + randZ * randZ);
@@ -1274,7 +1274,7 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
 
             RotateVecIntoVec(&vecWld, &vecLcl, &wldEmissionDir);
 
-            float speed = emissionInfo->speed.x + ((rand() % 10000) * 0.0002f - 1.0f) * emissionInfo->speed.y;
+            float speed = emissionInfo->speed.x + FX_RAND_SIGNED() * emissionInfo->speed.y;
             prtPtr->m_vel.x = vecWld.x * speed;
             prtPtr->m_vel.y = vecWld.y * speed;
             prtPtr->m_vel.z = vecWld.z * speed;

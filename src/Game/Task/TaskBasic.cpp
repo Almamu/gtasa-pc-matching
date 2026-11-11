@@ -682,6 +682,7 @@ CTaskSimpleDead::~CTaskSimpleDead()
 // lives in ebp, where the original keeps it in the pPed argument's slot. Swapping the two stores in the loop or making
 // the two flags bool8 didn't help. The clamps match as MIN(1.0f, MAX(-1.0f, x)): Android's MIN(MAX(x, -1.0f), 1.0f)
 // and CMaths::Clamp test x first.
+// Also unchanged (2026-11-11): 1-7 valued dummy locals and the parentheses search.
 bool CTaskSimpleDead::ProcessPed(CPed *pPed)
 {
     bool bSetSlopeAngles = false;

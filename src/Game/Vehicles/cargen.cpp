@@ -533,11 +533,10 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 
 #endif
 
-#ifdef NONMATCHING
-// One fild comes two instructions earlier in the original, building the CVector for IsPositionOccluded (4 bytes). An
-// inline for the three coordinates, nX / 8.0f or * 0.125f written out, casts and a named CVector made it the same or
-// worse. The rest is in an `else` after the height test's `return false`, which gives the original's layout (104 bytes
-// without it)
+// IsPositionOccluded's CVector takes the coordinates written out, each quotient in parentheses (GetX(), or the
+// quotients without them or as `* 0.125f`, put one fild two instructions late, 4 bytes; see
+// docs/symptoms/2026-11-11-1525-*). The rest is in an `else` after the height test's `return false`, which gives the
+// original's layout (104 bytes without it)
 Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 {
     float XDiff, YDiff, ZDiff;
@@ -559,7 +558,7 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
             ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
             Distance < 240.0f * TheCamera.GenerationDistMultiplier &&
             TheCamera.IsSphereVisible(CVector(GetX(), GetY(), GetZ()), 0.0f) &&
-            !COcclusion::IsPositionOccluded(CVector(GetX(), GetY(), GetZ()), 0.0f))
+            !COcclusion::IsPositionOccluded(CVector((nX / 8.0f), (nY / 8.0f), (nZ / 8.0f)), 0.0f))
         {
             IsBoatVisible = true;
         }
@@ -599,8 +598,6 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
         return false;
     }
 }
-
-#endif
 
 void CTheCarGenerators::Process()
 {

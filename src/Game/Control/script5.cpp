@@ -1866,10 +1866,8 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
     }
 }
 
-#ifdef NONMATCHING
 // As CharInAngledAreaCheckCommand: the negated cosine, and LatestCmpFlagResult cleared after the object's position is
-// read. Still different, also as there: after vec1To2's temporary, the original loads TargetX4 before it copies the
-// temporary's y (fld, then mov eax), and cl the other way round
+// read. The parentheses round vec1To2's y and vec1To4's x get the original's x87 order for the two temporaries
 void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
 {
     CObject *pObject;
@@ -1957,8 +1955,8 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
     TargetX4 = TargetX1 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
     TargetY4 = TargetY1 + (-DistanceFrom1To4 * CMaths::Cos(RadiansBetweenPoints1and4));
 
-    vec1To2 = CVector2D(TargetX2 - TargetX1, TargetY2 - TargetY1);
-    vec1To4 = CVector2D(TargetX4 - TargetX1, TargetY4 - TargetY1);
+    vec1To2 = CVector2D(TargetX2 - TargetX1, (TargetY2 - TargetY1));
+    vec1To4 = CVector2D((TargetX4 - TargetX1), TargetY4 - TargetY1);
 
     DistanceFrom1To2 = vec1To2.Magnitude();
     DistanceFrom1To4Test = vec1To4.Magnitude();
@@ -2015,7 +2013,6 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
                                                TargetY4);
     }
 }
-#endif
 
 void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
 {

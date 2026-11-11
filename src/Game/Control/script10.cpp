@@ -894,12 +894,13 @@ CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pP
     return pSubTask;
 }
 
-// a draft, compiled outside NONMATCHING (see CreateNextSubTask). As script9.cpp's copy (0x654 bytes against 0x660):
-// the original inlines CreateSubTask at four of the five calls and calls it for TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL,
-// though its EH states (5, 0x1d, 0x2a: 1, 11, 21, 31 and 41 for the five copies) and its frame (0xa0, 12 bytes more:
-// that copy's ComputeSeekPos result) are those of all five inlined; cl inlines that one too (early=6). It also inlines
-// the first boat FromSubtract and m_seekTimer's IsOutOfTime, and calls the scan's FromSubtract and m_scanTimer's
-// IsOutOfTime, where cl does the opposite of each (early 15 against 12)
+// a draft, compiled outside NONMATCHING (see CreateNextSubTask). 202 bytes off, 21 of 505 instructions once the jump
+// offsets are ignored, all in the last inlined CreateSubTask (TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, 46fd42) and the
+// tail after it: the original keeps the new task in ebx and gives it EH state 0x2a (the fifth copy's), cl keeps it in
+// ebp with state 0x20 and pushes the zero from ebx, and the original's tail is one byte longer (mov esi, [esi+0xc]
+// where cl uses ecx). The attach test before the boat test is as the original branches (208 bytes the other way).
+// The original inlines CreateSubTask at four of the five calls
+// and its EH states (5, 0x1d, 0x2a: 1, 11, 21, 31 and 41) are those of all five inlined
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {
@@ -939,7 +940,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
             {
                 pPed->DettachPedFromEntity();
             }
-            else if (pBoatStandingOn && pPed->m_pAttachToEntity == NULL &&
+            else if (pPed->m_pAttachToEntity == NULL && pBoatStandingOn &&
                      m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL &&
                      m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {

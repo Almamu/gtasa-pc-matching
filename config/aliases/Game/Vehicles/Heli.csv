@@ -98,6 +98,7 @@ name,label
 ?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@E@Z,_ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
 ?ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z,_ZN11CAutomobile22ProcessEntityCollisionEP7CEntityP9CColPoint
 ?ProcessFlyingCarStuff@CHeli@@UAEXXZ,_ZN5CHeli21ProcessFlyingCarStuffEv
+?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,_ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
 ?ProcessShift@CPhysical@@UAEXXZ,_ZN9CPhysical12ProcessShiftEv
 ?ProcessSuspension@CAutomobile@@UAEXXZ,_ZN11CAutomobile17ProcessSuspensionEv
@@ -130,6 +131,10 @@ name,label
 ?StartFire@CFireManager@@QAEPAVCFire@@PAVCEntity@@0MEIC@Z,_ZN12CFireManager9StartFireEP7CEntityS1_fhja
 ?StoreShadowForVehicle@CShadows@@SAXPAVCVehicle@@W4VEH_SHD_TYPE@@@Z,_ZN8CShadows21StoreShadowForVehicleEP8CVehicle12VEH_SHD_TYPE
 ?Teleport@CAutomobile@@UAEXVCVector@@E@Z,_ZN11CAutomobile8TeleportE7CVectorh
+?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
+?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
+?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
+?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
 ?Terminate@CAEVehicleAudioEntity@@QAEXXZ,_ZN21CAEVehicleAudioEntity9TerminateEv
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
 ?TestForNewRandomHelisTimer@CHeli@@2IA,unk_c1c960
@@ -142,8 +147,10 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
+?gpShadowExplosionTex@@3PAURwTexture@@A,gpShadowExplosionTex
 ?m_bEnableMouseFlying@CVehicle@@2_NA,_ZN8CVehicle20m_bEnableMouseFlyingE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
+?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_nLastControlInput@CVehicle@@2HA,unk_c1cc04
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
@@ -168,12 +175,15 @@ __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@38000100,unk_858c7c
 __real@3a102de0,unk_8717b0
+__real@3a83126f,unk_858cdc
 __real@3b449ba6,unk_859cd8
 __real@3b808081,unk_859a3c
 __real@3b902de0,unk_87179c
 __real@3bf5c290,unk_8717a4
 __real@3c000000,unk_858b88
+__real@3c23d70a,unk_858c58
 __real@3c75c290,unk_8717a8
+__real@3ca3d70a,unk_858b38
 __real@3cc8f5c3,unk_859c44
 __real@3d23d70a,unk_858cec
 __real@3d800000,unk_858620
@@ -181,10 +191,13 @@ __real@3dcccccd,unk_858b1c
 __real@3e19999a,unk_858fcc
 __real@3e1db22d,unk_8717a0
 __real@3e20d97c,unk_8717b4
+__real@3e6147ae,unk_8717ac
 __real@3e8e38eb,unk_858630
 __real@3e8f5c29,unk_871254
 __real@3f000000,unk_858b8c
+__real@3f060a92,unk_858f20
 __real@3f400000,unk_858f34
+__real@3f733333,unk_858ef0
 __real@3f800000,fOne
 __real@3f99999a,unk_858f08
 __real@40000000,unk_858ca0
@@ -208,6 +221,7 @@ __real@43480000,unk_858a48
 __real@437a0000,unk_859f80
 __real@437f0000,sniperZoomValue
 __real@43af0000,unk_858a4c
+__real@43c80000,unk_85a700
 __real@440c0000,unk_8717b8
 __real@453b8000,unk_859a94
 __real@bf800000,fMinusOne
@@ -216,3 +230,4 @@ __real@c0c90fdb,unk_863234
 __real@c4cea000,unk_8717bc
 __real@c5112000,unk_8717c0
 __real@c53b8000,unk_859a90
+__rpAtomicResyncInterpolatedSphere,_Z33_rpAtomicResyncInterpolatedSphereP8RpAtomic

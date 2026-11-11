@@ -15,12 +15,14 @@ name,label
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?NumOfCarGenerators@CTheCarGenerators@@0HA,_ZN17CTheCarGenerators18NumOfCarGeneratorsE
 ?NumParkedCars@CCarCtrl@@2HA,_ZN8CCarCtrl13NumParkedCarsE
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?ProcessCounter@CTheCarGenerators@@2EA,_ZN17CTheCarGenerators14ProcessCounterE
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?ScriptsForBrains@CTheScripts@@2VCScriptsForBrains@@A,_ZN11CTheScripts16ScriptsForBrainsE
 ?SetOrientation@CPlaceable@@QAEXMMM@Z,_ZN10CPlaceable14SetOrientationEfff
 ?SetPosition@CPlaceable@@QAEXMMM@Z,CPlaceable__SetPosition
 ?Setup@CCarGenerator@@QAEXMMMMHFFEEEGGEE@Z,_ZN13CCarGenerator5SetupEffffisshhhtthh
+?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
@@ -42,6 +44,7 @@ __local_src_Game_Vehicles_cargen__HEADER_CONST_3_6,unk_8722e0
 __local_src_Game_Vehicles_cargen__HEADER_CONST_50,unk_8722e4
 __local_src_Game_Vehicles_cargen__MAX_HORIZ_MOUSE_ACCEL,unk_8722dc
 __local_src_Game_Vehicles_cargen__MIN_HORIZONTAL_ACCEL,unk_c2b950
+__real@00000000,fZero
 __real@3cc90fdb,unk_859bbc
 __real@3d800000,unk_858620
 __real@3e000000,unk_858c48
@@ -50,5 +53,10 @@ __real@3f360b60,unk_8722e8
 __real@3f800000,fOne
 __real@41000000,unk_859000
 __real@41200000,unk_85862c
+__real@41a00000,g_blendDist_
+__real@42480000,unk_858b40
 __real@42c80000,unk_858628
+__real@43200000,unk_858970
+__real@43700000,unk_85a5bc
+__real@446d8000,unk_858f4c
 __real@c2c80000,unk_859014

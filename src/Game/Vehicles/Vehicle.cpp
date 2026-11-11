@@ -1189,12 +1189,10 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
     return -DotProduct(WheelSpeed, vecForward) / fRadius;
 }
 
-#ifdef NONMATCHING
-// 5 bytes off, all in one spot: before ApplyMoveForce the original schedules `mov edx, esp` (the argument's address)
-// ahead of the three `fstp`s that drop CrossProduct's components, and this puts it after them. Neither the order of
-// the impulse and force locals, a copy of the cross product, fMassRot's sum either way round nor where fMass is read
-// moved it. PC differs from Android in: both stop speeds start at 0.0f with no else arms setting them (declared
-// forward, right in one line: the other order sums fMagnitudeSqr's squares the other way round); -fBurstBikeTyreMod
+// fMassRot's two quotients are in parentheses: without them, before ApplyMoveForce the original schedules `mov edx,
+// esp` (the argument's address) ahead of the three `fstp`s that drop CrossProduct's components, and cl puts it after
+// them (docs/symptoms/2026-11-11-1525-*). PC differs from Android in: both stop speeds start at 0.0f with no else
+// arms setting them (declared forward, right in one line: the other order sums fMagnitudeSqr's squares the other way round); -fBurstBikeTyreMod
 // is fBurstBikeTyreMod * -1.0f; the BMX test comes first, on its own, with no pDriver or GetAccelerate check; the
 // stop speed test takes the forward one first; fMassRot divides by m_fMass itself.
 float fBurstBikeTyreMod = 0.05f;
@@ -1354,7 +1352,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass);
+            1.0f / ((1.0f / m_fMass) + (CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass));
 
         float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fSpeedAlongNormal * fMassRot;
@@ -1375,7 +1373,6 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
         ApplyTurnForce(fRightForce * GetMatrix().GetRight(), fForwardOffset * GetMatrix().GetForward());
     }
 }
-#endif
 
 void CVehicle::ProcessDelayedExplosion()
 {
@@ -3273,6 +3270,8 @@ void CVehicle::SetDriver(CPed *pPed)
 #ifdef NONMATCHING
 // 4 bytes: before both AddWheelSpray calls the original pushes `this` and then sets ecx to g_fx, where this sets ecx
 // first (the other AddWheel* calls come out in the original's order)
+// Also tried (2026-11-11): TRUE, 1 or bWheelInWater for the spray's `true`, a cast on this or bWheelsSpinning: no
+// change.
 bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                       bool8 bWheelInWater)
 {
@@ -3600,15 +3599,16 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
-// 33 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
+// 16 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
 // every branch the same, in two spots of scheduling:
-// - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first,
-//   where DotProduct(m_vecMoveSpeed, forward) gives the forward first for all three; DotProduct(GetForward(),
-//   GetMoveSpeed()) gets z and y right and x wrong, and all three right only with four more valued locals in the
-//   function (dead `int dd = 0; dd++;` probes, the x-term family);
+// - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first;
+//   DotProduct(GetForward(), m_vecMoveSpeed) gets z and y right and x wrong (DotProduct(m_vecMoveSpeed, forward) gets
+//   all three wrong, 33 bytes), and all three right only with four more valued locals in the function (dead
+//   `int dd = 0; dd++;` probes, the x-term family);
 // - the turn resistance (6dce58): the original pushes the matrix before it stores TurnResistance.x, and stores the
 //   offset's x after the add esp; a local for either or both arguments, and the product's factors in other orders
-//   or brackets, didn't help.
+//   or brackets, didn't help, with or without the four probes. A parentheses search (pg.py: each call argument,
+//   assignment and initialiser wrapped, each grouping removed, one at a time) moved neither spot.
 // The handbrake drag matches with its factors in the original's order (speed, limit, time step, volume, mass, -0.1).
 // PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
 // angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
@@ -3689,7 +3689,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                                                        BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
                            GetMatrix().GetUp());
             bBoatInWater = false;
-            float fHitForwardSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+            float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
             ApplyMoveForce(m_fMass * (fHitForwardSpeed * SEAPLANE_H_FWD_MULT) * GetMatrix().GetForward());
 
             // the Skimmer keeps the time its nose-over ends in m_f2ndSteerAngle
@@ -6171,6 +6171,8 @@ static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
 // loads TOW_TRAILER_MAX_POS_DIFF and multiplies it by the time step's Max still on the x87 stack (popping that after
 // the compare), where this multiplies the Max in place. The Max first, the compare turned round, Android's MAX, parentheses
 // round the product or the Max, and the magnitude divided by the Max don't give it
+// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
+// and fMass's quotients or right-hand side in parentheses, as UpdateTractorLink matches with them: no change.
 void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
@@ -6222,10 +6224,9 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
 static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
 static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
 
-#ifdef NONMATCHING
-// Android's UpdateTractorLink (sub_6e0050, called where Android calls it), 12 bytes off at the end: building the
-// force for ApplyForce, the original loads its y back from the temporary after it stores the z and pops fMass, where
-// this loads it right after the z's fld (the force as fMass * vecDeltaV, a local, FromMultiply or *= didn't move it).
+// Android's UpdateTractorLink (sub_6e0050, called where Android calls it). fMass's right-hand side is in parentheses:
+// without them, building the force for ApplyForce, cl loads its y back from the temporary right after the z's fld,
+// where the original loads it after it stores the z and pops fMass (docs/symptoms/2026-11-11-1525-*).
 // NoSupportRequired inlines here and not in UpdateTrailerLink, as in the original, only with its body written as an
 // if (Android's `return x == -1000.0f` weighs 81 against inlT 74 here).
 void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
@@ -6268,12 +6269,11 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     CVector vecDeltaVDirn = vecDeltaV;
     vecDeltaVDirn.Normalise();
     float fMass =
-        1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
+        (1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass));
     ApplyForce(vecDeltaV * fMass, vecTowBarPos, true);
 
     m_nNoOfStaticFrames = 0;
 }
-#endif
 
 #include "Bike.h"
 #include "WaterLevel.h"
@@ -6550,6 +6550,8 @@ float WS_ALREADY_SPINNING_LOSS = 0.2f;
 // setting them; bDriving is set by an if/else on bBraking (Android's `!bBraking && ...` puts this in ebp and
 // pWheelState in ebx, the other way round); -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the
 // forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
+// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
+// and fMassRot's quotients in parentheses, as ProcessBikeWheel matches with them (8 to 24 bytes).
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -6741,6 +6743,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 // to the spark velocity's z in each arm and sparkDir is a plain copy of it; the slow spark velocity is
 // GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float twice); the type tests take BIKE before
 // QUADBIKE; vel.z's two factors stay apart and there's no + 0.0f; the particle count is MAX(1, ...).
+// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a
+// time): no change.
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
@@ -6975,9 +6979,11 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
 #ifdef NONMATCHING
 #include "../Core/TimeCycle.h"
 
-// 22 instructions off, all scheduling: the original loads ToCamVector.y before .x when copying it into Vec2, two of
-// the vertex decompressions load their second short before copying the first float out, and one `inc ebp` sits a
-// line earlier. Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the
+// 23 bytes off, all in one spot: the original loads ToCamVector.y before .x when copying it into Vec2 (the two
+// statements the other way round, a CVector2D constructor or assignment from ToCamVector, and Vec2 declared first
+// didn't move it). The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are:
+// without them two of them load their second short before copying the first float out and one `inc ebp` sits a line
+// earlier (44 bytes). Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the
 // `+` at 103, against inlT 74), where the original inlines both: the product written out per component inlines them
 // and gives the original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the
 // vectors' first use and pushes edi only after the early returns. PC differs from Android in: the collision vertices
@@ -7049,47 +7055,35 @@ void CVehicle::DoSunGlare()
         for (; TranglesDone <= pColData->m_nNoOfTriangles - 2; TranglesDone += 2)
         {
             TriangleIndices[0] = pColData->m_pTriangleArray[TranglesDone].m_nIndex1;
-            TriangleCoors[0] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / 128.0f,
-                                       pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / 128.0f,
-                                       pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / 128.0f);
+            TriangleCoors[0] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / 128.0f));
 
             if (TriangleCoors[0].z > 0.0f)
             {
                 TriangleIndices[1] = pColData->m_pTriangleArray[TranglesDone].m_nIndex2;
-                TriangleCoors[1] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / 128.0f,
-                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / 128.0f,
-                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / 128.0f);
+                TriangleCoors[1] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / 128.0f));
                 TriangleIndices[2] = pColData->m_pTriangleArray[TranglesDone].m_nIndex3;
-                TriangleCoors[2] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / 128.0f,
-                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / 128.0f,
-                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / 128.0f);
+                TriangleCoors[2] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / 128.0f));
 
                 PointsNotShared = 0;
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex1;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
                     PointsNotShared++;
                 }
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex2;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
                     PointsNotShared++;
                 }
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex3;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
                     PointsNotShared++;
                 }
 

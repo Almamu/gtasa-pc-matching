@@ -2185,6 +2185,8 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // goes after the pops. The tag's MagnitudeSqr also squares x, z, y where this squares z, x, y (written out as y, z, x it
 // matches). Tried: pPad and pBestTag declared in other places, a switch and GetPadFromPlayer for the pad, the pools'
 // variables declared at the top, and the end as an early return or an else.
+// Also tried (2026-11-11): parenthesis searches, valued-locals probes, the lock-on's range test inverted, and the end as
+// one SetWeaponLockOnTarget or an early return (no change or worse)
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

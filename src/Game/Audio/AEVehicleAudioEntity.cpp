@@ -1028,16 +1028,12 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
     return fFrequency;
 }
 
-// A draft, though it's compiled in every build: ProcessDummyStateTransition and ProcessDummyGolfCart inline it, as the
-// original does (NONMATCHING only decides which builds link it, through config/matched).
-// 4 bytes longer, and only the clamp of the play proportion to [0, 1] differs. The original compares 0 with the
-// proportion straight from the x87 stack (fld 0; fcomp st(1)), where this copies it first (fld st(0) ... fstp st(0)),
-// as GetVolumeForDummyIdle's original does for the same macros. Android's MIN statement and ternary, a local for the
-// proportion, MIN then MAX in two statements, CMaths::Min/Max and Clamp, the product written the other way round, explicit
-// casts and 1 to 7 dead locals were all as far off or further
+// ProcessDummyStateTransition and ProcessDummyGolfCart inline it, as the original does. The proportion is clamped in
+// its own statement through Android's local: written in one expression, cl copies it before comparing it with 0.
 void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 {
     Int16 SoundLength = -1;
+    float fPlayProportion;
 
     if (m_EngineSounds[SoundType].SoundPtr)
     {
@@ -1065,8 +1061,9 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 
         if (SoundLength > 0)
         {
-            m_ACPlayPercentWhenStopped =
-                MAX(0.0f, MIN((float)m_ACPlayPositionWhenStopped / (float)SoundLength, 1.0f)) * 100.0f;
+            fPlayProportion = (float)m_ACPlayPositionWhenStopped / (float)SoundLength;
+            fPlayProportion = MAX(0.0f, MIN(fPlayProportion, 1.0f));
+            m_ACPlayPercentWhenStopped = fPlayProportion * 100.0f;
         }
         else
         {
