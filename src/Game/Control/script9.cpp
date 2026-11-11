@@ -54,6 +54,10 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 
+// Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
+// the original's conversions in this file need them
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 // Android's TaskAttack.h (TaskAttack.cpp, TaskGoTo.cpp and TaskEmergencyServices.cpp declare their own)
 enum eFiringTasks
 {
@@ -1113,14 +1117,13 @@ void CTheScripts::RemoveScriptCheckpoint(int32 ScriptCheckpointIndex)
     }
 }
 
-#ifdef NONMATCHING
 // Android's, with PC's changes: the debug commands read a 40-byte label, and each is a case of its own; 1606 has no
 // null test of the sequence task; the effect commands read the old effect's index into FXSystemIndex first and pass
 // their bool through an if/else of two calls (the original pushes 1 or 0 on two branches); 1627 sets its default
-// coordinates before the search; DETACH_OBJECT and DETACH_CAR negate y by multiplying it by -1; the GivePedScriptedTask
-// calls pass CurrCommand; a look time of -2 is 0x7fffffff ms, not 999999. Only 1666 and 1668 still differ: the original
-// loads TempVec.y onto the x87 stack before it reads ScriptParams[4] for the test (fld; mov ecx; test; fmul), and cl
-// reads ScriptParams[4] first. Everything else is the original's
+// coordinates before the search; DETACH_OBJECT and DETACH_CAR negate y by multiplying it by -1 and convert it with
+// DEGTORAD, whose outer brackets have cl load it before ScriptParams[4]'s test as the original does (Android writes
+// y's conversion differently from x's too, as -TempVec.y * PI / 180.0f); the GivePedScriptedTask calls pass
+// CurrCommand; a look time of -2 is 0x7fffffff ms, not 999999
 Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -2206,11 +2209,11 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
             {
                 if (ScriptParams[4])
                 {
-                    pObj->DettachEntityFromEntity(TempVec.x * PI / 180.0f, TempVec.y * PI / 180.0f, TempVec.z, true);
+                    pObj->DettachEntityFromEntity(TempVec.x * PI / 180.0f, DEGTORAD(TempVec.y), TempVec.z, true);
                 }
                 else
                 {
-                    pObj->DettachEntityFromEntity(TempVec.x * PI / 180.0f, TempVec.y * PI / 180.0f, TempVec.z, false);
+                    pObj->DettachEntityFromEntity(TempVec.x * PI / 180.0f, DEGTORAD(TempVec.y), TempVec.z, false);
                 }
             }
         }
@@ -2247,12 +2250,12 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
             {
                 if (ScriptParams[4])
                 {
-                    pVehicle->DettachEntityFromEntity(TempVec.x * PI / 180.0f, TempVec.y * PI / 180.0f, TempVec.z,
+                    pVehicle->DettachEntityFromEntity(TempVec.x * PI / 180.0f, DEGTORAD(TempVec.y), TempVec.z,
                                                       true);
                 }
                 else
                 {
-                    pVehicle->DettachEntityFromEntity(TempVec.x * PI / 180.0f, TempVec.y * PI / 180.0f, TempVec.z,
+                    pVehicle->DettachEntityFromEntity(TempVec.x * PI / 180.0f, DEGTORAD(TempVec.y), TempVec.z,
                                                       false);
                 }
             }
@@ -2465,7 +2468,6 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
 
 
 #ifdef NONMATCHING
@@ -2564,8 +2566,8 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[3];
         NewZ = *(float *)&ScriptParams[4];
 
-        VerticalLimit = *(float *)&ScriptParams[7] * PI / 180.0f;
-        HeadingLimit = *(float *)&ScriptParams[6] * PI / 180.0f;
+        HeadingLimit = DEGTORAD(*(float *)&ScriptParams[6]);
+        VerticalLimit = DEGTORAD(*(float *)&ScriptParams[7]);
 
         pPed->AttachPedToBike(pVehicle, CVector(NewX, NewY, NewZ), (UInt16)ScriptParams[5], HeadingLimit, VerticalLimit,
                               (eWeaponType)ScriptParams[8]);
@@ -2577,7 +2579,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         const int iOtherPedID = ScriptParams[1];
         const int iMaxSeekTime = ScriptParams[2];
         const float fSeekRadius = *(float *)&ScriptParams[3];
-        const float fSeekAngle = *(float *)&ScriptParams[4] * PI / 180.0f;
+        const float fSeekAngle = DEGTORAD(*(float *)&ScriptParams[4]);
 
         CPed *pOtherPed = CPools::GetPedPool().GetAt(iOtherPedID);
 
