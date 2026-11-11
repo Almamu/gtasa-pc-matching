@@ -9,6 +9,8 @@ _ZN21CAnimBlendAssociation14SetCurrentTimeEf,__placed_f4cea80,0
 _ZN21CAnimBlendAssociation17SetDeleteCallbackEPFvPS_PvES1_,__placed_f4cebc0,0
 _ZN21CAnimBlendAssociation17SetFinishCallbackEPFvPS_PvES1_,__placed_f4cebe0,0
 _ZN27CAnimBlendStaticAssociation4InitEP7RpClumpP19CAnimBlendHierarchy,__placed_f4cec20,0
+_sub_4CE800,__placed_f4ce800,0
+_sub_4CE820,__placed_f4ce820,0
 _sub_4CE9A0,__placed_f4ce9a0,0
 _sub_4CE9B0,__placed_f4ce9b0,0
 _sub_4CEA40,__placed_f4cea40,0
@@ -20,6 +22,8 @@ _sub_4CF020,__placed_f4cf020,0
 dummy_4CE960,__placed_f4ce960,0
 dummy_4CEB70,__placed_f4ceb70,0
 dummy_4CEBA0,__placed_f4ceba0,0
+loc_4ce832,__placed_f4ce820,18
+loc_4ce83e,__placed_f4ce820,30
 loc_4ce983,__placed_f4ce960,35
 loc_4ce992,__placed_f4ce960,50
 loc_4ce9ae,__placed_f4ce9a0,14

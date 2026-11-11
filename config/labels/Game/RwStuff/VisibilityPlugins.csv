@@ -84,6 +84,9 @@ _ZN9CLinkListIN18CVisibilityPlugins15AlphaObjectInfoEE12InsertSortedERKS1_,__pla
 _ZN9CLinkListIN18CVisibilityPlugins15AlphaObjectInfoEE5ClearEv,__placed_f733f40,0
 _clearAtomicVisibilityFlagsCB,__placed_f732330,0
 _setAtomicVisibilityFlagsCB_0,__placed_f7322d0,0
+_sub_732110,__placed_f732110,0
+_sub_732130,__placed_f732130,0
+_sub_732140,__placed_f732140,0
 _sub_732C80,__placed_f732c80,0
 _sub_732CC0,__placed_f732cc0,0
 _sub_732D00,__placed_f732d00,0
@@ -103,6 +106,7 @@ _sub_7339F0,__placed_f7339f0,0
 _sub_733D10,__placed_f733d10,0
 _sub_733D50,__placed_f733d50,0
 _sub_733DD0,__placed_f733dd0,0
+loc_73212b,__placed_f732110,27
 loc_732277,__placed_f732260,23
 loc_732462,__placed_f7323e0,130
 loc_732464,__placed_f7323e0,132

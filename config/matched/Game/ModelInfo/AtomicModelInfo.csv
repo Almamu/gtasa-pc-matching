@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4c4340,src/Game/ModelInfo/AtomicModelInfo.cpp,?RpGeometryGetNum2dEffects@@YAIPAURpGeometry@@@Z,matching,32,90,,,,
 4c4360,src/Game/ModelInfo/AtomicModelInfo.cpp,?SetAtomic@CAtomicModelInfo@@UAEXPAURpAtomic@@@Z,matching,208,90,,,,
 4c4430,src/Game/ModelInfo/AtomicModelInfo.cpp,?Init@CAtomicModelInfo@@UAEXXZ,matching,16,90,,,,
 4c4440,src/Game/ModelInfo/AtomicModelInfo.cpp,?DeleteRwObject@CAtomicModelInfo@@UAEXXZ,matching,112,90,,,,

@@ -1,4 +1,5 @@
 label,base,offset
+Weapons_init,__placed_f5d4620,0
 _ZN10C3dMarkers17LoadUser3dMarkersEv,__placed_f5d42e0,0
 _ZN10C3dMarkers17SaveUser3dMarkersEv,__placed_f5d4300,0
 _ZN10CGameLogic4LoadEv,__placed_f5d3440,0
@@ -101,6 +102,9 @@ _eh_unwind_5d4760_0,__placed_x5d4760,0
 _eh_unwind_5d5730_0,__placed_x5d5730,0
 _sub_5D2430,__placed_f5d2430,0
 _sub_5D2470,__placed_f5d2470,0
+_sub_5D28D0,__placed_f5d28d0,0
+_sub_5D4350,__placed_f5d4350,0
+_sub_5D56F0,__placed_f5d56f0,0
 def_5D2AA6,__placed_f5d2a20,660
 j_dummy_59ACD0_0,__placed_f5d28f0,0
 jpt_5D2AA6,__placed_f5d2a20,800
@@ -378,6 +382,7 @@ loc_5d56ab,__placed_f5d55c0,235
 loc_5d56b7,__placed_f5d55c0,247
 loc_5d56be,__placed_f5d55c0,254
 loc_5d56dc,__placed_f5d55c0,284
+loc_5d5724,__placed_f5d56f0,52
 loc_5d5874,__placed_f5d5860,20
 loc_5d58bb,__placed_f5d5860,91
 loc_5d58db,__placed_f5d5860,123

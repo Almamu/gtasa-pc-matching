@@ -81,6 +81,11 @@ _ZN6CStoreI17CLodTimeModelInfoLi1EED2Ev,__placed_f4c58c0,0
 _ZN6CStoreI19CLodAtomicModelInfoLi1EED2Ev,__placed_f4c5880,0
 _ZN6CStoreI22CDamageAtomicModelInfoLi70EEC2Ev,__placed_f4c5d10,0
 _ZN6CStoreI22CDamageAtomicModelInfoLi70EED2Ev,__placed_f4c5860,0
+_sub_4C5530,__placed_f4c5530,0
+_sub_4C5630,__placed_f4c5630,0
+_sub_4C5CF0,__placed_f4c5cf0,0
+_sub_4C5F90,__placed_f4c5f90,0
+_sub_4C5FD0,__placed_f4c5fd0,0
 atomicModels_init,__placed_f84bbf0,0
 clumpModels_init,__placed_f84bcb0,0
 damageAtomicModels_init,__placed_f84bc10,0

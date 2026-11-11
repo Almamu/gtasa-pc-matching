@@ -1,11 +1,16 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 6455b0,src/Game/Task/TaskCarAccessories.cpp,?ComputeProcessDoorTimes@CVehicleAnimGroup@@QAEXHAAM0@Z,matching,32,90,,,,
+6455d0,src/Game/Task/TaskCarAccessories.cpp,?DoCloseDoorAfterGettingOut@CVehicleAnimGroup@@QBE_NXZ,matching,16,90,,,,
+6455e0,src/Game/Task/TaskCarAccessories.cpp,?DoCloseDoorAfterGettingIn@CVehicleAnimGroup@@QBE_NXZ,matching,16,90,,,,
+6455f0,src/Game/Task/TaskCarAccessories.cpp,?DoOpenDoorBeforeGettingIn@CVehicleAnimGroup@@QBE_NXZ,matching,16,90,,,,
 645600,src/Game/Task/TaskCarAccessories.cpp,?ComputeAnimDoorOffsets@CVehicleAnimGroupData@@SA?AVCVector@@HH@Z,matching,48,90,,,,
 645630,src/Game/Task/TaskCarAccessories.cpp,?ComputeProcessDoorTimes@CVehicleAnimGroupData@@SAXHHAAM0@Z,matching,48,90,,,,
 645660,src/Game/Task/TaskCarAccessories.cpp,?DoCloseDoorAfterGettingOut@CVehicleAnimGroupData@@SA_NH@Z,matching,32,90,,,,
 645680,src/Game/Task/TaskCarAccessories.cpp,?DoCloseDoorAfterGettingIn@CVehicleAnimGroupData@@SA_NH@Z,matching,32,90,,,,
 6456a0,src/Game/Task/TaskCarAccessories.cpp,?DoOpenDoorBeforeGettingIn@CVehicleAnimGroupData@@SA_NH@Z,matching,32,90,,,,
+6456f0,src/Game/Task/TaskCarAccessories.cpp,?SetNumGettingInToClear@CTaskSimpleCarSetPedOut@@QAEXE@Z,matching,16,90,,,,
 645700,src/Game/Task/TaskCarAccessories.cpp,?SetTarget@CTaskSimpleGoTo@@QAEXABVCVector@@M_N@Z,matching,96,90,,,,
+645760,src/Game/Task/TaskCarAccessories.cpp,?WasTaskSuccessful@CTaskSimpleGoToPoint@@QAE_NXZ,matching,16,90,,,,
 645780,src/Game/Task/TaskCarAccessories.cpp,??0CTaskComplexGoToCarDoorAndStandStill@@QAE@PAVCVehicle@@H_NHMMMH@Z,matching,176,90,842390,32,cc,842390
 645830,src/Game/Task/TaskCarAccessories.cpp,?GetTaskType@CTaskComplexGoToCarDoorAndStandStill@@UBEHXZ,matching,16,90,,,,
 645840,src/Game/Task/TaskCarAccessories.cpp,?MakeAbortable@CTaskComplexGoToCarDoorAndStandStill@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,96,90,,,,

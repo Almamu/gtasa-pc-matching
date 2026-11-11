@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4d6200,src/Game/Animation/RpAnimBlendClump.cpp,?GetAnimHashKey@CAnimBlendAssociation@@QAEIXZ,matching,16,90,,,,
+4d6220,src/Game/Animation/RpAnimBlendClump.cpp,?GETSKINFROMATOMIC@@YAPAURpSkin@@PAURpAtomic@@@Z,matching,16,90,,,,
 4d6240,src/Game/Animation/RpAnimBlendClump.cpp,?FrameFindByNameCBskin@@YAXPAUAnimBlendFrameData@@PAX@Z,matching,48,90,,,,
 4d6270,src/Game/Animation/RpAnimBlendClump.cpp,?FrameFindByNameCBnonskin@@YAXPAUAnimBlendFrameData@@PAX@Z,matching,48,90,,,,
 4d62a0,src/Game/Animation/RpAnimBlendClump.cpp,?RpAnimBlendClumpFindFrame@@YAPAUAnimBlendFrameData@@PAURpClump@@PBD@Z,matching,112,90,,,,

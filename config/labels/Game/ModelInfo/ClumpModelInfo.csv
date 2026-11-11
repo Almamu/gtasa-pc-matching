@@ -18,6 +18,9 @@ _ZN15CClumpModelInfo28FindFrameFromNameWithoutIdCBEP7RwFramePv,__placed_f4c52f0,
 _ZN15CClumpModelInfo4InitEv,__placed_f4c4e40,0
 _ZN15CClumpModelInfo8SetClumpEP7RpClump,__placed_f4c4f70,0
 _ZN15CClumpModelInfo8ShutdownEv,__placed_f4c4e60,0
+_sub_4C4DC0,__placed_f4c4dc0,0
+_sub_4C4E10,__placed_f4c4e10,0
+loc_4c4de4,__placed_f4c4dc0,36
 loc_4c4e9b,__placed_f4c4e70,43
 loc_4c4e9d,__placed_f4c4e70,45
 loc_4c4ea0,__placed_f4c4e70,48

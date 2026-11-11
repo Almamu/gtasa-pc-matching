@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 53bad0,src/Game/Core/Game.cpp,?GetCurrentTimeInMilleseconds@CTimer@@SAIXZ,matching,32,90,,,,
+53bb20,src/Game/Core/Game.cpp,?IsActive@CInterestingEvents@@QAE_NXZ,matching,16,90,,,,
 53bb50,src/Game/Core/Game.cpp,?InitialiseOnceBeforeRW@CGame@@SA_NXZ,matching,48,90,,,,
 53bb80,src/Game/Core/Game.cpp,?ShutdownRenderWare@CGame@@SAXXZ,matching,176,90,,,,
 53bc30,src/Game/Core/Game.cpp,?FinalShutdown@CGame@@SAXXZ,matching,48,90,,,,
@@ -17,6 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 53c550,src/Game/Core/Game.cpp,?ShutDownForRestart@CGame@@SAXXZ,matching,304,90,,,,
 53c680,src/Game/Core/Game.cpp,?InitialiseWhenRestarting@CGame@@SAXXZ,matching,400,90,,,,
 53c810,src/Game/Core/Game.cpp,?DrasticTidyUpMemory@CGame@@SAX_N@Z,matching,32,90,,,,
+53c8c0,src/Game/Core/Game.cpp,?Shutdown@CPedAttractor@@SAXXZ,matching,64,90,,,,
 53c900,src/Game/Core/Game.cpp,?Shutdown@CGame@@SA_NXZ,matching,512,90,,,,
 84de90,src/Game/Core/Game.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84deb0,src/Game/Core/Game.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

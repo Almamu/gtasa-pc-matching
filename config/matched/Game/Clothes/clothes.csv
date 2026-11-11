@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5a78e0,src/Game/Clothes/clothes.cpp,?GetTaskSecondaryIK@CPedIntelligence@@QBEPAVCTask@@XZ,matching,16,90,,,,
 5a78f0,src/Game/Clothes/clothes.cpp,?Initialise@CPedClothesDesc@@QAEXXZ,matching,32,90,,,,
 5a7910,src/Game/Clothes/clothes.cpp,?SetModel@CPedClothesDesc@@QAEXIH@Z,matching,16,90,,,,
 5a7920,src/Game/Clothes/clothes.cpp,?SetModel@CPedClothesDesc@@QAEXPBDH@Z,matching,48,90,,,,

@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5daae0,src/Game/Pipes/PC_GrassRenderer.cpp,?SetPlantModelsSet@CPPTriPlantBuffer@@QAEXH@Z,matching,16,90,,,,
+5daaf0,src/Game/Pipes/PC_GrassRenderer.cpp,?GetPlantModelsSet@CPPTriPlantBuffer@@QAEHXZ,matching,16,90,,,,
 5daba0,src/Game/Pipes/PC_GrassRenderer.cpp,?Shutdown@CGrassRenderer@@SAXXZ,matching,16,90,,,,
 5dabb0,src/Game/Pipes/PC_GrassRenderer.cpp,?SetCurrentScanCode@CGrassRenderer@@SAXG@Z,matching,16,90,,,,
 5dabc0,src/Game/Pipes/PC_GrassRenderer.cpp,?SetGlobalCameraPos@CGrassRenderer@@SAXABVCVector@@@Z,matching,32,90,,,,

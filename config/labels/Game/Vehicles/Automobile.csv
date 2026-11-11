@@ -173,6 +173,9 @@ _eh_unwind_6b0a90_2,__placed_x6b0a90,19
 _eh_unwind_6b1600_0,__placed_x6b1600,0
 _fcos,__placed_f41bcf0,0
 _fsin,__placed_f41bce0,0
+_sub_6A0470,__placed_f6a0470,0
+_sub_6A0500,__placed_f6a0500,0
+_sub_6A0510,__placed_f6a0510,0
 _sub_6A0520,__placed_f6a0520,0
 _sub_6A05A0,__placed_f6a05a0,0
 _sub_6A05C0,__placed_f6a05c0,0

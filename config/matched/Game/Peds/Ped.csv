@@ -3,6 +3,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48b540,src/Game/Peds/Ped.cpp,?SetUsesCollisionRecords@CPhysical@@QAEX_N@Z,matching,32,90,,,,
 4e34c0,src/Game/Peds/Ped.cpp,??1CAEPedSpeechAudioEntity@@QAE@XZ,matching,16,90,,,,
 5de7a0,src/Game/Peds/Ped.cpp,?Initialise@CAcquaintance@@QAEXXZ,matching,32,90,,,,
+5de7c0,src/Game/Peds/Ped.cpp,?GetPedStatInfo@CPedStats@@SAPAV1@H@Z,matching,16,90,,,,
+5de840,src/Game/Peds/Ped.cpp,?SetFlag@CPedIK@@QAEXI@Z,matching,16,90,,,,
+5de850,src/Game/Peds/Ped.cpp,?ClearFlag@CPedIK@@QAEXI@Z,matching,32,90,,,,
+5de8d0,src/Game/Peds/Ped.cpp,??0CAEPedAudioEntity@@QAE@XZ,matching,80,90,,,,
 5de920,src/Game/Peds/Ped.cpp,??1CAEPedAudioEntity@@QAE@XZ,matching,96,90,83d7e0,32,cc,83d7e0
 5de990,src/Game/Peds/Ped.cpp,??0CAEPedWeaponAudioEntity@@QAE@XZ,matching,80,90,,,,
 5de9e0,src/Game/Peds/Ped.cpp,??1CAEPedWeaponAudioEntity@@QAE@XZ,matching,16,90,,,,

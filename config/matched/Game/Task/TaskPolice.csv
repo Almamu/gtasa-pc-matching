@@ -29,6 +29,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 68c8c0,src/Game/Task/TaskPolice.cpp,??1CTaskComplexCopInCar@@UAE@XZ,matching,128,90,846e30,32,cc,846e30
 68c940,src/Game/Task/TaskPolice.cpp,?MakeAbortable@CTaskComplexCopInCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,160,90,,,,
 68c9e0,src/Game/Task/TaskPolice.cpp,?CreateSubTask@CTaskComplexCopInCar@@ABEPAVCTask@@HPAVCPed@@@Z,matching,800,90,846e50,112,cc,846e50
+68cd00,src/Game/Task/TaskPolice.cpp,?AchievedSeekEntity@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QBE_NXZ,matching,16,90,,,,
 68cd10,src/Game/Task/TaskPolice.cpp,?Clone@CTaskSimpleArrestPed@@UBEPAVCTask@@XZ,matching,96,90,846ec0,32,cc,846ec0
 68cd70,src/Game/Task/TaskPolice.cpp,?Clone@CTaskComplexArrestPed@@UBEPAVCTask@@XZ,matching,96,90,846ee0,32,cc,846ee0
 68cdd0,src/Game/Task/TaskPolice.cpp,?Clone@CTaskComplexPolicePursuit@@UBEPAVCTask@@XZ,matching,128,90,846f00,32,cc,846f00

@@ -22,6 +22,7 @@ _ZN8CClothes21RebuildPlayerIfNeededEP10CPlayerPed,__placed_f5a8390,0
 _ZN8CClothes23RequestMotionGroupAnimsEv,__placed_f5a8120,0
 _ZN8CClothes26GetPlayerMotionGroupToLoadEv,__placed_f5a7fb0,0
 _ZN8CClothes4InitEv,__placed_f5a80d0,0
+_sub_5A78E0,__placed_f5a78e0,0
 loc_5a7941,__placed_f5a7920,33
 loc_5a79be,__placed_f5a7970,78
 loc_5a79c5,__placed_f5a7970,85

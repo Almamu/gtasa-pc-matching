@@ -1,6 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 536e90,src/Game/Core/FileLoader.cpp,?CompressTranslationVector@@YAXAAUCompressedVector@@ABVCVector@@@Z,matching,80,90,,,,
+536ee0,src/Game/Core/FileLoader.cpp,?SetLevel@CColModel@@QAEXE@Z,matching,16,90,,,,
+536ef0,src/Game/Core/FileLoader.cpp,?GetDontCastShadowsOn@CBaseModelInfo@@QAEIXZ,matching,16,90,,,,
+536f00,src/Game/Core/FileLoader.cpp,?IsDynamic@CBaseModelInfo@@QAE_NXZ,matching,16,90,,,,
 536f10,src/Game/Core/FileLoader.cpp,?SetIsUnimportantStream@CEntity@@QAEX_N@Z,matching,32,90,,,,
+536f40,src/Game/Core/FileLoader.cpp,?SetNumberOfDoors@CVehicleModelInfo@@QAEXH@Z,matching,16,90,,,,
 536f50,src/Game/Core/FileLoader.cpp,?Set@CColTriangle@@QAEXHHHEE@Z,matching,48,90,,,,
 536f80,src/Game/Core/FileLoader.cpp,?LoadLine@CFileLoader@@SAPADH@Z,matching,96,90,,,,
 536fe0,src/Game/Core/FileLoader.cpp,?LoadLine@CFileLoader@@SAPADPAPAEAAH@Z,matching,128,90,,,,

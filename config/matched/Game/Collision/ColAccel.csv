@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5b2aa0,src/Game/Collision/ColAccel.cpp,?GetIsLod@CBaseModelInfo@@QAEIXZ,matching,16,90,,,,
 5b2ac0,src/Game/Collision/ColAccel.cpp,?isCacheLoading@CColAccel@@SA_NXZ,matching,16,90,,,,
 5b2ad0,src/Game/Collision/ColAccel.cpp,?endCache@CColAccel@@SAXXZ,matching,336,90,,,,
 5b2c20,src/Game/Collision/ColAccel.cpp,?addCacheCol@CColAccel@@SAXHABVCColModel@@@Z,matching,160,90,,,,

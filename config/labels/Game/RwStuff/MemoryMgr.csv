@@ -9,6 +9,9 @@ _ZN10CMemoryMgr6CallocEjj,__placed_f72f460,0
 _ZN10CMemoryMgr6MallocEj,__placed_f72f420,0
 _ZN10CMemoryMgr7ReallocEPvj,__placed_f72f440,0
 _ZN10CMemoryMgr9FreeAlignEPv,__placed_f72f4f0,0
+_sub_72F350,__placed_f72f350,0
+_sub_72F360,__placed_f72f360,0
+_sub_72F370,__placed_f72f370,0
 _sub_72F3D0,__placed_f72f3d0,0
 _sub_72F3F0,__placed_f72f3f0,0
 _sub_72F500,__placed_f72f500,0

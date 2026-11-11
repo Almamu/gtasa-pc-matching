@@ -1,4 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+732110,src/Game/RwStuff/VisibilityPlugins.cpp,??P@YA_NABUAlphaObjectInfo@CVisibilityPlugins@@0@Z,matching,32,90,,,,
+732130,src/Game/RwStuff/VisibilityPlugins.cpp,?GetDrawAdditive@CBaseModelInfo@@QAEIXZ,matching,16,90,,,,
+732140,src/Game/RwStuff/VisibilityPlugins.cpp,?GetDontWriteZBuffer@CBaseModelInfo@@QAEIXZ,matching,16,90,,,,
 732150,src/Game/RwStuff/VisibilityPlugins.cpp,?AtomicConstructor@CVisibilityPlugins@@CAPAXPAXHH@Z,matching,32,90,,,,
 732170,src/Game/RwStuff/VisibilityPlugins.cpp,?AtomicCopyConstructor@CVisibilityPlugins@@CAPAXPAXPBXHH@Z,matching,48,90,,,,
 7321a0,src/Game/RwStuff/VisibilityPlugins.cpp,?AtomicDestructor@CVisibilityPlugins@@CAPAXPAXHH@Z,matching,16,90,,,,
