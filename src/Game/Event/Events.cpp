@@ -1227,11 +1227,8 @@ bool CEventDamage::DoInformVehicleOccupants(CPed *pPed) const
     return false;
 }
 
-#ifdef NONMATCHING
-// The original keeps `return true` in line after the first test, and the others jump back to it. Here they all go to
-// one after the last test. The size and everything else match with the player branch ending in its own (out-of-line)
-// base call. Joining the first three tests, or the two in the player branch, with `||`, nesting the last test, and
-// inverting it to end in `return true` didn't move the block.
+// the last test's base call is an `else`: that keeps `return true` in line after the first test, as the original has it,
+// and the others jump back to it
 bool CEventDamage::TakesPriorityOver(const CEvent &otherEvent) const
 {
     if (otherEvent.GetEventType() == CEventTypes::EVENT_IN_WATER && HasKilledPed())
@@ -1251,9 +1248,9 @@ bool CEventDamage::TakesPriorityOver(const CEvent &otherEvent) const
     }
     if (otherEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && GetSourceEntity() != otherEvent.GetSourceEntity())
         return true;
-    return CEvent::TakesPriorityOver(otherEvent);
+    else
+        return CEvent::TakesPriorityOver(otherEvent);
 }
-#endif
 
 bool CEventDamage::IsSameEventForAI(CEventDamage *pOther)
 {

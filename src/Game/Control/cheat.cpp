@@ -133,14 +133,6 @@ CheatFunction CCheat::m_aCheatFunctions[92] = {
     NULL,
 };
 
-void CCheat::ActivateCheat(uint32 ch)
-{
-    if (m_aCheatFunctions[ch])
-        m_aCheatFunctions[ch]();
-    else
-        m_aCheatsActive[ch] = !m_aCheatsActive[ch];
-}
-
 void CCheat::DoCheats()
 {
     for (int32 i = 0; i < 256; i++)

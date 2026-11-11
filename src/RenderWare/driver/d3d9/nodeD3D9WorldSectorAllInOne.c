@@ -1,4 +1,5 @@
 #include "D3D9pipe.h"
+#include "d3d9device.h"
 
 /* The D3D9 driver's world sector all-in-one pipeline node (the SDK's world/pipe/p2/d3d9/nodeD3D9WorldSectorAllInOne.c,
    rpworld.lib's nodeD3D9WorldSectorAllInOne.obj, which has the game's bytes). Android's driver is OpenGL, and its
@@ -9,7 +10,7 @@
 #define D3D9WORLDSECTORTYPE ((RwUInt8)-1)
 
 
-/* Static in the SDK's object; still in asm, so declared here as an extern until it's written */
+/* Static in the SDK's object; a draft below, so the asm's is linked and it's declared here as an extern */
 RwBool D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
 
 static void D3D9WorldSectorDefaultLightingCallback(void *object);
@@ -155,6 +156,253 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
         _rwD3D9LightsEnable(FALSE, (RwUInt32)-1);
     }
 }
+
+#ifdef NONMATCHING
+/* Registers: from the vertex buffer's creation on, the original keeps the buffer's size in ebp and
+   &vertexStream->offset in ebx, then the sector in ebx and the instancing offset in ebp, where cl swaps both pairs;
+   the vertex declaration and everything else is the same. Declaration orders, the size's operand order, a separate
+   offset for the instancing and setting managed first didn't change it */
+RwBool
+D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
+{
+    const RpWorld *world = (const RpWorld *)RWSRCGLOBAL(curWorld);
+    const RpWorldSector *sector = (const RpWorldSector *)object;
+    const RwUInt32 flags = RpWorldGetFlags(world);
+    const RwUInt32 usageFlags = RpD3D9WorldSectorGetUsageFlags(sector);
+    RxD3D9VertexStream *vertexStream;
+    RxD3D9InstanceData *instancedData;
+    D3DVERTEXELEMENT9 declaration[20];
+    RwUInt32 declarationIndex, numMeshes, vbSize, offset;
+    RwUInt8 *lockedVertexBuffer;
+    RwBool hasNormals, hasPrelit, hasTextures, hasTextures2, hasTangents;
+
+    resEntryHeader->totalNumVertex = sector->numVertices;
+
+    vertexStream = &(resEntryHeader->vertexStream[0]);
+
+    /* Positions */
+    declaration[0].Stream = 0;
+    declaration[0].Offset = 0;
+    declaration[0].Type = D3DDECLTYPE_FLOAT3;
+    declaration[0].Method = D3DDECLMETHOD_DEFAULT;
+    declaration[0].Usage = D3DDECLUSAGE_POSITION;
+    declaration[0].UsageIndex = 0;
+    declarationIndex = 1;
+    offset = sizeof(RwV3d);
+    vertexStream->stride = sizeof(RwV3d);
+    vertexStream->geometryFlags = rpGEOMETRYLOCKVERTICES;
+
+    /* Normals */
+    hasNormals = (flags & rpWORLDNORMALS);
+    if (hasNormals)
+    {
+        declaration[declarationIndex].Stream = 0;
+        declaration[declarationIndex].Offset = offset;
+        if (_RwD3D9DeviceCaps.DeclTypes & D3DDTCAPS_DEC3N)
+        {
+            declaration[declarationIndex].Type = D3DDECLTYPE_DEC3N;
+            offset += sizeof(RwUInt32);
+            vertexStream->stride += sizeof(RwUInt32);
+        }
+        else
+        {
+            declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT3;
+            offset += sizeof(RwV3d);
+            vertexStream->stride += sizeof(RwV3d);
+        }
+        declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+        declaration[declarationIndex].Usage = D3DDECLUSAGE_NORMAL;
+        declaration[declarationIndex].UsageIndex = 0;
+        declarationIndex++;
+        vertexStream->geometryFlags |= rpGEOMETRYLOCKNORMALS;
+    }
+
+    /* Pre-lighting */
+    hasPrelit = (flags & rpWORLDPRELIT);
+    if (hasPrelit)
+    {
+        declaration[declarationIndex].Stream = 0;
+        declaration[declarationIndex].Offset = offset;
+        declaration[declarationIndex].Type = D3DDECLTYPE_D3DCOLOR;
+        declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+        declaration[declarationIndex].Usage = D3DDECLUSAGE_COLOR;
+        declaration[declarationIndex].UsageIndex = 0;
+        declarationIndex++;
+        offset += sizeof(RwRGBA);
+        vertexStream->stride += sizeof(RwRGBA);
+        vertexStream->geometryFlags |= rpGEOMETRYLOCKPRELIGHT;
+    }
+
+    /* Texture coordinates */
+    hasTextures = (flags & (rpWORLDTEXTURED | rpWORLDTEXTURED2));
+    if (hasTextures)
+    {
+        declaration[declarationIndex].Stream = 0;
+        declaration[declarationIndex].Offset = offset;
+        declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT2;
+        declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+        declaration[declarationIndex].Usage = D3DDECLUSAGE_TEXCOORD;
+        declaration[declarationIndex].UsageIndex = 0;
+        declarationIndex++;
+        offset += sizeof(RwTexCoords);
+        vertexStream->stride += sizeof(RwTexCoords);
+        vertexStream->geometryFlags |= rpGEOMETRYLOCKTEXCOORDS1;
+    }
+
+    hasTextures2 = (flags & rpWORLDTEXTURED2);
+    if (hasTextures2)
+    {
+        declaration[declarationIndex].Stream = 0;
+        declaration[declarationIndex].Offset = offset;
+        declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT2;
+        declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+        declaration[declarationIndex].Usage = D3DDECLUSAGE_TEXCOORD;
+        declaration[declarationIndex].UsageIndex = 1;
+        declarationIndex++;
+        offset += sizeof(RwTexCoords);
+        vertexStream->stride += sizeof(RwTexCoords);
+        vertexStream->geometryFlags |= rpGEOMETRYLOCKTEXCOORDS2;
+    }
+
+    /* Tangents */
+    hasTangents = (usageFlags & rpD3D9WORLDSECTORUSAGE_CREATETANGENTS);
+    if (hasTangents)
+    {
+        declaration[declarationIndex].Stream = 0;
+        declaration[declarationIndex].Offset = offset;
+        if (_RwD3D9DeviceCaps.DeclTypes & D3DDTCAPS_DEC3N)
+        {
+            declaration[declarationIndex].Type = D3DDECLTYPE_DEC3N;
+            offset += sizeof(RwUInt32);
+            vertexStream->stride += sizeof(RwUInt32);
+        }
+        else
+        {
+            declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT3;
+            offset += sizeof(RwV3d);
+            vertexStream->stride += sizeof(RwV3d);
+        }
+        declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+        declaration[declarationIndex].Usage = D3DDECLUSAGE_TANGENT;
+        declaration[declarationIndex].UsageIndex = 0;
+        declarationIndex++;
+    }
+
+    declaration[declarationIndex].Stream = 0xff;
+    declaration[declarationIndex].Offset = 0;
+    declaration[declarationIndex].Type = D3DDECLTYPE_UNUSED;
+    declaration[declarationIndex].Method = 0;
+    declaration[declarationIndex].Usage = 0;
+    declaration[declarationIndex].UsageIndex = 0;
+
+    RwD3D9CreateVertexDeclaration(declaration, &(resEntryHeader->vertexDeclaration));
+
+    /* Create the vertex buffer */
+    vbSize = vertexStream->stride * resEntryHeader->totalNumVertex;
+
+    vertexStream->managed = TRUE;
+
+    if (!RwD3D9CreateVertexBuffer(vertexStream->stride, vbSize, &vertexStream->vertexBuffer, &vertexStream->offset))
+    {
+        return FALSE;
+    }
+
+    /* Fix the base index */
+    resEntryHeader->useOffsets = FALSE;
+
+    numMeshes = resEntryHeader->numMeshes;
+    instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+    do
+    {
+        instancedData->baseIndex = instancedData->minVert + (vertexStream->offset / vertexStream->stride);
+
+        instancedData++;
+    }
+    while (--numMeshes);
+
+    IDirect3DVertexBuffer9_Lock((LPDIRECT3DVERTEXBUFFER9)vertexStream->vertexBuffer, vertexStream->offset, vbSize,
+                                (void **)&lockedVertexBuffer, 0);
+
+    /* Positions */
+    offset = _rpD3D9VertexDeclarationInstV3d(declaration[0].Type, lockedVertexBuffer, sector->vertices,
+                                             resEntryHeader->totalNumVertex, vertexStream->stride);
+    declarationIndex = 1;
+
+    /* Normals */
+    if (hasNormals)
+    {
+        offset += _rpD3D9VertexDeclarationInstV3dComp(declaration[1].Type, lockedVertexBuffer + offset,
+                                                      sector->normals, resEntryHeader->totalNumVertex,
+                                                      vertexStream->stride);
+        declarationIndex = 2;
+    }
+
+    /* Pre-lighting */
+    if (hasPrelit)
+    {
+        const RwRGBA *color = sector->preLitLum;
+        const RwUInt32 stride = vertexStream->stride;
+
+        numMeshes = resEntryHeader->numMeshes;
+        instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        do
+        {
+            instancedData->vertexAlpha =
+                _rpD3D9VertexDeclarationInstColor(lockedVertexBuffer + offset + instancedData->minVert * stride,
+                                                  color + instancedData->minVert, instancedData->numVertices,
+                                                  stride);
+
+            instancedData++;
+        }
+        while (--numMeshes);
+
+        declarationIndex++;
+        offset += sizeof(RwRGBA);
+    }
+    else
+    {
+        numMeshes = resEntryHeader->numMeshes;
+        instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        do
+        {
+            instancedData->vertexAlpha = FALSE;
+
+            instancedData++;
+        }
+        while (--numMeshes);
+    }
+
+    /* Texture coordinates */
+    if (hasTextures)
+    {
+        offset += _rpD3D9VertexDeclarationInstV2d(declaration[declarationIndex].Type, lockedVertexBuffer + offset,
+                                                  (const RwV2d *)sector->texCoords[0],
+                                                  resEntryHeader->totalNumVertex, vertexStream->stride);
+        declarationIndex++;
+    }
+
+    if (hasTextures2)
+    {
+        offset += _rpD3D9VertexDeclarationInstV2d(declaration[declarationIndex].Type, lockedVertexBuffer + offset,
+                                                  (const RwV2d *)sector->texCoords[1],
+                                                  resEntryHeader->totalNumVertex, vertexStream->stride);
+        declarationIndex++;
+    }
+
+    /* Tangents */
+    if (hasTangents)
+    {
+        _rpD3D9VertexDeclarationInstTangent(declaration[declarationIndex].Type, lockedVertexBuffer + offset,
+                                            sector->vertices,
+                                            hasTextures2 ? sector->texCoords[1] : sector->texCoords[0],
+                                            resEntryHeader, vertexStream->stride);
+    }
+
+    IDirect3DVertexBuffer9_Unlock((LPDIRECT3DVERTEXBUFFER9)vertexStream->vertexBuffer);
+
+    return TRUE;
+}
+#endif
 
 RxNodeDefinition *
 RxNodeDefinitionGetD3D9WorldSectorAllInOne(void)

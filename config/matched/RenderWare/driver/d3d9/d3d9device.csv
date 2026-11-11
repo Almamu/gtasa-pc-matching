@@ -11,6 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f72e0,src/RenderWare/driver/d3d9/d3d9device.c,_D3D9DeviceSystemStandards,matching,592,90,,,,
 7f7530,src/RenderWare/driver/d3d9/d3d9device.c,_D3D9NullStandard,matching,16,90,,,,
 7f7540,src/RenderWare/driver/d3d9/d3d9device.c,_D3D9CreateDisplayModesList,matching,496,90,,,,
+7f7730,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9CameraClear,nonmatching,2112,90,,,,
 7f7f70,src/RenderWare/driver/d3d9/d3d9device.c,_D3D9DeviceReleaseVideoMemory,nonmatching,496,90,,,,
 7f8160,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9TestState,nonmatching,416,90,,,,
 7f8300,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9BeginScene,nonmatching,480,90,,,,
