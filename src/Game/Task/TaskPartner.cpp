@@ -72,11 +72,6 @@ CTaskComplexPartner::~CTaskComplexPartner()
     RemoveStreamedAnims();
 }
 
-#ifdef NONMATCHING
-// Only 12 bytes differ, in one place: after the second dot product the original schedules `fld`, `push 0x20`, `fmul`,
-// and this gives `push 0x20`, `fld`, `mov`, `fmul`. Writing the dot products out, or swapping their arguments, doesn't help.
-// Nor did (2026-11-11) the parentheses search, 1-5 valued-local probes, GetMatrix() for the vectors, the two vectors or
-// dot products in the other order, or the new task in a local
 CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
 {
     if (!m_pPartner || !IsPartnerStillValid(pPed))
@@ -228,7 +223,6 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
 
     return NULL;
 }
-#endif
 
 CTask *CTaskComplexPartner::CreateFirstSubTask(CPed *pPed)
 {
