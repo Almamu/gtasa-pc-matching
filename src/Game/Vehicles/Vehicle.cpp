@@ -6221,10 +6221,9 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
 static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
 static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
 
-#ifdef NONMATCHING
-// Android's UpdateTractorLink (sub_6e0050, called where Android calls it), 12 bytes off at the end: building the
-// force for ApplyForce, the original loads its y back from the temporary after it stores the z and pops fMass, where
-// this loads it right after the z's fld (the force as fMass * vecDeltaV, a local, FromMultiply or *= didn't move it).
+// Android's UpdateTractorLink (sub_6e0050, called where Android calls it). fMass's right-hand side is in parentheses:
+// without them, building the force for ApplyForce, cl loads its y back from the temporary right after the z's fld,
+// where the original loads it after it stores the z and pops fMass (docs/symptoms/2026-11-11-1525-*).
 // NoSupportRequired inlines here and not in UpdateTrailerLink, as in the original, only with its body written as an
 // if (Android's `return x == -1000.0f` weighs 81 against inlT 74 here).
 void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
@@ -6267,12 +6266,11 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     CVector vecDeltaVDirn = vecDeltaV;
     vecDeltaVDirn.Normalise();
     float fMass =
-        1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
+        (1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass));
     ApplyForce(vecDeltaV * fMass, vecTowBarPos, true);
 
     m_nNoOfStaticFrames = 0;
 }
-#endif
 
 #include "Bike.h"
 #include "WaterLevel.h"
