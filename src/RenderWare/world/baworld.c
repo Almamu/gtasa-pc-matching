@@ -945,10 +945,6 @@ RpWorld *RpWorldForAllMaterials(RpWorld *world, RpMaterialCallBack fpCallBack, v
     return world;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). That compiler loads world
- * into eax (ecx for the second list) and takes each list's address with a lea, loading the callback and its data before
- * saving edi; cl loads world into edi and adds the list's offset to it. The rest is the same. */
 RpWorld *RpWorldForAllLights(RpWorld *world, RpLightCallBack fpCallBack, void *pData)
 {
     RwLLLink *cur, *next, *term;
@@ -989,7 +985,6 @@ RpWorld *RpWorldForAllLights(RpWorld *world, RpLightCallBack fpCallBack, void *p
 
     return world;
 }
-#endif
 
 RpWorld *RpWorldForAllWorldSectors(RpWorld *world, RpWorldSectorCallBack fpCallBack, void *pData)
 {
