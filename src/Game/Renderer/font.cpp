@@ -764,27 +764,29 @@ void CFont::SetScale(float fWidth, float fHeight)
     Details.ScaleY = fHeight;
 }
 
-#ifdef NONMATCHING
-// The original has a jump table with all four entries going to one case, and an fld and fstp for the plain width; this
-// compiles the cases to a range check
+// One case per language, 1 to 4, each with its own body: the jump table has four entries
+// that go to one block, which cases sharing a body don't give (they compile to a range check)
 void CFont::SetScaleLang(float fWidth, float fHeight)
 {
     switch ((Int32)FrontEndMenuManager.m_PrefsLanguage)
     {
     case 1:
-    case 2:
-    case 3:
-    case 4:
-        Details.ScaleX = fWidth * 0.8f;
-        Details.ScaleY = fHeight;
+        fWidth *= 0.8f;
         break;
-    default:
-        Details.ScaleX = fWidth;
-        Details.ScaleY = fHeight;
+    case 2:
+        fWidth *= 0.8f;
+        break;
+    case 3:
+        fWidth *= 0.8f;
+        break;
+    case 4:
+        fWidth *= 0.8f;
         break;
     }
+
+    Details.ScaleX = fWidth;
+    Details.ScaleY = fHeight;
 }
-#endif
 
 void CFont::SetSlantRefPoint(float x, float y)
 {

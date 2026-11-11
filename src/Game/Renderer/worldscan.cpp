@@ -1,4 +1,6 @@
 #include "worldscan.h"
+// the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (855550, #383)
+#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
 

@@ -62,7 +62,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c8900,src/Game/ModelInfo/VehicleModelInfo.cpp,?SetRenderPipelines@CVehicleModelInfo@@QAEXXZ,matching,112,90,,,,
 4c8970,src/Game/ModelInfo/VehicleModelInfo.cpp,?GetCustomCarPlateText@CVehicleModelInfo@@QAEPADXZ,matching,16,90,,,,
 4c8980,src/Game/ModelInfo/VehicleModelInfo.cpp,?SetCustomCarPlateText@CVehicleModelInfo@@QAEXPAD@Z,matching,48,90,,,,
-4c89b0,src/Game/ModelInfo/VehicleModelInfo.cpp,?GetMaximumNumberOfPassengersFromNumberOfDoors@CVehicleModelInfo@@SAHH@Z,nonmatching,336,90,,,,
+4c89b0,src/Game/ModelInfo/VehicleModelInfo.cpp,?GetMaximumNumberOfPassengersFromNumberOfDoors@CVehicleModelInfo@@SAHH@Z,matching,336,90,,,,
 4c8b60,src/Game/ModelInfo/VehicleModelInfo.cpp,?UseReducedMaterialListCB@@YAPAURpAtomic@@PAU1@PAX@Z,nonmatching,112,90,,,,
 4c8bd0,src/Game/ModelInfo/VehicleModelInfo.cpp,?ReduceMaterialsInVehicle@CVehicleModelInfo@@QAEXXZ,matching,192,90,,,,
 4c8c90,src/Game/ModelInfo/VehicleModelInfo.cpp,?SetupLightFlags@CVehicleModelInfo@@SAXPAVCVehicle@@@Z,matching,80,90,,,,

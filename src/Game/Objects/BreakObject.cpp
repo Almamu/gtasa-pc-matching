@@ -700,10 +700,10 @@ void BreakObject_c::Update(float timeStep)
 }
 
 #ifdef NONMATCHING
-// the alpha: the original keeps the group in eax and the shifted timer in ecx, and this has the timer in eax, the group
-// in edx and this in edi rather than esi, so it's all registers from there. An int32 alpha gives the original's registers,
-// but mov ecx, 0xff for its or cl, 0xff and no movzx, 10 bytes shorter. Other declaration places and a reference to the
-// group didn't help
+// the alpha: the original clamps with or cl, 0FFh and passes it with movzx ecx, cl, so it's a uint8 there, where this
+// int32 gives mov ecx, 0FFh and no movzx (3 instructions, the rest is the original's). Every form with a uint8 (set
+// from a separate int32 by a ternary, an if, an if/else, CMaths::Min or MIN, a cast at the call, declared at the top)
+// keeps the timer in eax, the group in edx and this in edi rather than esi, so it's all registers from there (36)
 void BreakObject_c::Render(bool8 renderAlphas)
 {
     if (renderAlphas != m_drawLast)
@@ -744,15 +744,15 @@ void BreakObject_c::Render(bool8 renderAlphas)
             RwV3d screenVec[3];
             RwV3dTransformPoints(screenVec, m_groups[j].m_tris[i].m_verts, 3, trMat);
 
-            uint8 alpha;
-            int32 scaled;
+            int32 alpha;
 
             if (m_smashed)
-                scaled = m_groups[j].m_timer << 3;
+                alpha = m_groups[j].m_timer << 3;
             else
-                scaled = m_groups[j].m_timer << 1;
+                alpha = m_groups[j].m_timer << 1;
 
-            alpha = scaled > 255 ? 255 : scaled;
+            if (alpha > 255)
+                alpha = 255;
 
             RenderAddTri(screenVec[0].x, screenVec[0].y, screenVec[0].z, screenVec[1].x, screenVec[1].y, screenVec[1].z,
                          screenVec[2].x, screenVec[2].y, screenVec[2].z, m_groups[j].m_tris[i].m_texCoords[0].u,

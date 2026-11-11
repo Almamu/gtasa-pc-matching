@@ -27,5 +27,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74ce20,src/RenderWare/world/bageomet.c,_RpGeometryStreamGetSize,matching,64,90,,,,
 74ce60,src/RenderWare/world/bageomet.c,_GeometryStreamGetSizeActual,nonmatching,112,90,,,,
 74ced0,src/RenderWare/world/bageomet.c,_RpGeometryStreamWrite,nonmatching,704,90,,,,
+74d190,src/RenderWare/world/bageomet.c,_RpGeometryStreamRead,nonmatching,1344,90,,,,
 74d6d0,src/RenderWare/world/bageomet.c,_GeometryAnnihilate,matching,128,90,,,,
 74d750,src/RenderWare/world/bageomet.c,__rpGeometryChunkInfoRead,nonmatching,128,90,,,,

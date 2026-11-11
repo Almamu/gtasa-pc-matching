@@ -25,7 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6ccc50,src/Game/Vehicles/Planes.cpp,?SwitchAmbientPlanes@CPlane@@SAX_N@Z,matching,160,90,,,,
 6cccf0,src/Game/Vehicles/Planes.cpp,?BlowUpCar@CPlane@@UAEXPAVCEntity@@E@Z,matching,928,90,,,,
 6cd090,src/Game/Vehicles/Planes.cpp,?FindPlaneCreationCoors@CPlane@@SAXPAVCVector@@0PAM1_N@Z,nonmatching,608,90,,,,
-6cd2f0,src/Game/Vehicles/Planes.cpp,?DoPlaneGenerationAndRemoval@CPlane@@SAXXZ,nonmatching,2368,90,8485e0,48,90,8485e0
+6cd2f0,src/Game/Vehicles/Planes.cpp,?DoPlaneGenerationAndRemoval@CPlane@@SAXXZ,matching,2368,90,8485e0,48,90,8485e0
 853a20,src/Game/Vehicles/Planes.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 853a40,src/Game/Vehicles/Planes.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 853a60,src/Game/Vehicles/Planes.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
