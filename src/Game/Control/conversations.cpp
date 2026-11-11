@@ -838,43 +838,42 @@ bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomC
     return FindConversationForPed(pPed)->IsPlayerInPositionForConversation(bRandomConversation);
 }
 
-#ifdef NONMATCHING
-// 174 bytes differ: the original puts the shared return false right after the distance test, which the later tests
-// jump back to, where this puts it after the damage test, and it converts PedIsReadyForConversation's result with
-// test al, al; setne al. A Bool8 return for that and one combined early-return condition didn't help. PC tests
-// bRandomConversation without == true and the group size with >= 1
+// The else after the distance test's return keeps its copy of return false there, which the next three tests jump
+// back to, as the original has it. PC tests bRandomConversation without == true and the group size with >= 1
 bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversation)
 {
     float Dist = (FindPlayerCoors(-1) - m_pPed->GetPosition()).Magnitude();
 
     if (Dist > 4.0f)
         return false;
-
-    float DotPr = DotProduct(FindPlayerPed(-1)->GetMatrix().GetForward(), m_pPed->GetMatrix().GetForward());
-    if (DotPr > 0.0f)
-        return false;
-
-    if (FindPlayerPed(-1)->GetMoveSpeed().Magnitude2D() > 0.01f)
-        return false;
-
-    if (m_pPed->pLastDamageEntity == FindPlayerPed(-1) &&
-        CTimer::GetTimeInMilliseconds() < m_pPed->LastDamagedTime + 6000)
-        return false;
-
-    if (bRandomConversation)
+    else
     {
-        if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
-                .GetGroupMembership()
-                ->CountMembersExcludingLeader() >= 1)
+        float DotPr = DotProduct(FindPlayerPed(-1)->GetMatrix().GetForward(), m_pPed->GetMatrix().GetForward());
+        if (DotPr > 0.0f)
             return false;
+
+        if (FindPlayerPed(-1)->GetMoveSpeed().Magnitude2D() > 0.01f)
+            return false;
+
+        if (m_pPed->pLastDamageEntity == FindPlayerPed(-1) &&
+            CTimer::GetTimeInMilliseconds() < m_pPed->LastDamagedTime + 6000)
+            return false;
+
+        if (bRandomConversation)
+        {
+            if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+                    .GetGroupMembership()
+                    ->CountMembersExcludingLeader() >= 1)
+                return false;
+        }
+
+        if (!FindPlayerPed(-1)->PedIsReadyForConversation(bRandomConversation))
+            return false;
+        // FAKEMATCH (#1709): the original converts this result with test al, al; setne al, as from a byte-wide
+        // return; Android has if (... == true) return m_pPed->PedIsReadyForConversation(...); return false;
+        return m_pPed->PedIsReadyForConversation(bRandomConversation) ? true : false;
     }
-
-    if (FindPlayerPed(-1)->PedIsReadyForConversation(bRandomConversation) == true)
-        return m_pPed->PedIsReadyForConversation(bRandomConversation);
-
-    return false;
 }
-#endif
 
 // SecuROM moved it: dual, as VC10 gives Steam's bytes. m_LastTimeWeWereCloseEnough is stored once after the speaking
 // branch and its else, where Android stores it in each. PC tests the status as PED_SPEAKING, WAITINGFORINPUT, INACTIVE,

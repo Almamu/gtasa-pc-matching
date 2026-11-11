@@ -61,7 +61,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5345d0,src/Game/Core/Entity.cpp,?GetIsBoundingBoxOnScreen@CEntity@@QAE_NXZ,matching,512,90,83c8b0,32,cc,83c8b0
 5347d0,src/Game/Core/Entity.cpp,?Add@CEntity@@UAEXABVCRect@@@Z,matching,784,90,,,,
 534ae0,src/Game/Core/Entity.cpp,?Remove@CEntity@@UAEXXZ,matching,944,90,,,,
-534e90,src/Game/Core/Entity.cpp,?ModifyMatrixForTreeInWind@CEntity@@QAEXXZ,nonmatching,432,90,,,,
+534e90,src/Game/Core/Entity.cpp,?ModifyMatrixForTreeInWind@CEntity@@QAEXXZ,matching,432,90,,,,
 535040,src/Game/Core/Entity.cpp,?ModifyMatrixForBannerInWind@CEntity@@QAEXXZ,matching,704,90,,,,
 535300,src/Game/Core/Entity.cpp,?GetColModel@CEntity@@QAEAAVCColModel@@XZ,matching,64,90,,,,
 535340,src/Game/Core/Entity.cpp,?CalculateBBProjection@CEntity@@QAEXPAVCVector@@000@Z,matching,2896,90,,,,

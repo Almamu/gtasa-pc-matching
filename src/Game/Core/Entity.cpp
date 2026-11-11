@@ -1315,8 +1315,7 @@ float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
     return -GetColModel().GetBoundBoxMin().z;
 }
 
-#ifdef NONMATCHING
-// Differs only in registers: pRwMatrix is in edx in the original with nTime in ecx, and here they're swapped
+// PC masks the table index with & 15 as well (and ecx, 0Fh), where Android has only the shift
 void CEntity::ModifyMatrixForTreeInWind()
 {
     if (CTimer::m_UserPause || CTimer::m_CodePause)
@@ -1326,21 +1325,23 @@ void CEntity::ModifyMatrixForTreeInWind()
     if (!pRwMatrix)
         return;
 
-    uint32 nTime = CTimer::GetTimeInMilliseconds();
     if (CWeather::Wind < 0.5f)
     {
         if (CWeather::Wind < 0.2f)
-            pRwMatrix->at.x = CMaths::Sin(((nTime + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
+            pRwMatrix->at.x =
+                CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
         else
-            pRwMatrix->at.x = CMaths::Sin(((nTime + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
+            pRwMatrix->at.x =
+                CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
     }
     else
     {
-        uint32 TabelEntry65536 = (RandomSeed + nTime * 8) & 0xFFFF;
-        uint32 TabelEntry16 = TabelEntry65536 >> 12;
+        uint32 TabelEntry65536 = ((CTimer::GetTimeInMilliseconds() << 3) + RandomSeed) & 0xFFFF;
+        uint32 TabelEntry16 = (TabelEntry65536 >> 12) & 15;
 
         float Inter = (TabelEntry65536 & 4095) / 4096.0f;
-        float WindValue = WindTabel[TabelEntry16] * (1.0f - Inter) + 1.0f + WindTabel[(TabelEntry16 + 1) & 15] * Inter;
+        float WindValue =
+            1.0f + (1.0f - Inter) * WindTabel[TabelEntry16] + Inter * WindTabel[(TabelEntry16 + 1) & 15];
 
         pRwMatrix->at.x = WindValue * 0.015f * CWeather::Wind;
     }
@@ -1357,7 +1358,6 @@ void CEntity::ModifyMatrixForTreeInWind()
 
     UpdateRwFrame();
 }
-#endif
 
 void CEntity::ModifyMatrixForBannerInWind()
 {
