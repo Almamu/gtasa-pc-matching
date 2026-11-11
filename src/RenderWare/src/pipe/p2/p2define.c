@@ -1063,10 +1063,6 @@ failed:
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. That compiler pushes ebp in the prologue and gives the
- * failed ReallocAndFixupSuperBlock its own epilogue (jne over it), where cl pushes ebp only before the termination loop
- * and sends that return to another return's epilogue: the 9044 prologue and epilogue difference (#425). */
 RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 {
     if (!pipeline->locked)
@@ -1138,7 +1134,6 @@ RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 
     return pipeline;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its two `return clonePipe;` (no nodes, and the unlock
