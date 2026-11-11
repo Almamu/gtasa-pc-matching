@@ -3270,6 +3270,8 @@ void CVehicle::SetDriver(CPed *pPed)
 #ifdef NONMATCHING
 // 4 bytes: before both AddWheelSpray calls the original pushes `this` and then sets ecx to g_fx, where this sets ecx
 // first (the other AddWheel* calls come out in the original's order)
+// Also tried (2026-11-11): TRUE, 1 or bWheelInWater for the spray's `true`, a cast on this or bWheelsSpinning: no
+// change.
 bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                       bool8 bWheelInWater)
 {
@@ -6169,6 +6171,8 @@ static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
 // loads TOW_TRAILER_MAX_POS_DIFF and multiplies it by the time step's Max still on the x87 stack (popping that after
 // the compare), where this multiplies the Max in place. The Max first, the compare turned round, Android's MAX, parentheses
 // round the product or the Max, and the magnitude divided by the Max don't give it
+// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
+// and fMass's quotients or right-hand side in parentheses, as UpdateTractorLink matches with them: no change.
 void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
@@ -6546,6 +6550,8 @@ float WS_ALREADY_SPINNING_LOSS = 0.2f;
 // setting them; bDriving is set by an if/else on bBraking (Android's `!bBraking && ...` puts this in ebp and
 // pWheelState in ebx, the other way round); -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the
 // forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
+// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
+// and fMassRot's quotients in parentheses, as ProcessBikeWheel matches with them (8 to 24 bytes).
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -6737,6 +6743,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 // to the spark velocity's z in each arm and sparkDir is a plain copy of it; the slow spark velocity is
 // GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float twice); the type tests take BIKE before
 // QUADBIKE; vel.z's two factors stay apart and there's no + 0.0f; the particle count is MAX(1, ...).
+// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a
+// time): no change.
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
