@@ -466,8 +466,7 @@ RwBool CCustomCarEnvMapPipeline::CustomPipeInstanceCB(void *object, RwResEntry *
     return TRUE;
 }
 
-#ifdef NONMATCHING
-// This one matches, but cl only emits it for its one caller, CustomPipeRenderCB, a draft
+// cl only emits it for its one caller, CustomPipeRenderCB, which stays compiled for it
 // Android's _rpMatFXSyncEnvMap1Data, as this binary's label names it
 static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData, RpAtomic *pAtomic, RwV2d *outVec)
 {
@@ -493,10 +492,9 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
-// The code lines up, but for its frame: the original keeps the sizes and their inverses in other slots, and fst where this has fstp
+// A draft, compiled as CustomPipeRenderCB calls it. The code lines up, but for its frame: the original keeps the sizes and their
+// inverses in other slots, and fst where this has fstp
 // 0x5D8590: not in Android's source, which only has one environment map pass, so it keeps its placeholder. Slides the second
 // pass's map along as the vehicle moves
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
@@ -607,7 +605,6 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
 
     return true;
 }
-#endif
 
 extern "C" void _rwD3D9SetPixelShader(void *shader);
 extern "C" void _rwD3D9SetVertexShader(void *shader);
@@ -772,12 +769,15 @@ void sub_5daac0()
     RwD3D9SetSurfaceProperties(&surfaceProps, &unk_8d1328, rxGEOMETRY_MODULATE >> 1);
 }
 
+RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
+                  float fPower);
+
 inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 {
     return (flags & flag) != 0;
 }
 
-#ifdef NONMATCHING
+// A draft, kept out of NONMATCHING's #ifdef as it's what makes cl emit D3D9GetTransScaleVector.
 // The code lines up with a different frame: fSpecular and fPower are in slots 4 higher, and the original keeps bEnvMap1
 // and bSpecMap in the argument slots of repEntry and type ([esp + 50h] and [esp + 58h] once ebp is pushed), dead by then.
 // Besides the frame (0x69b bytes against 0x680): cl inlines D3D9RenderNotLit (weighted 57 against inlT 74) and
@@ -998,7 +998,6 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
     RwD3D9SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
     RwD3D9SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
 }
-#endif
 
 RxPipeline *CCustomCarEnvMapPipeline::CreateCustomD3D9ObjPipe()
 {
