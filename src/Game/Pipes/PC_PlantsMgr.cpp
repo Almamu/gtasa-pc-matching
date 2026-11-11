@@ -478,9 +478,8 @@ void CPlantMgr::_ColEntityCache_Remove(CEntity *pEntity)
         pEntry->ReleaseEntry();
 }
 
-#ifdef NONMATCHING
-// The original keeps pEntry in esi only until it's compared (and overwrites it with the count), reading it from its argument
-// after, and tests the two conditions with their own returns; this uses ebp for it throughout. The size is 7 bytes off.
+// PC's takes the count from the entry, where Android's takes it from the collision data: the original loads
+// pEntry->m_nNumTris into the register it then decrements for the calls
 bool8 CPlantMgr::_ProcessEntryCollisionDataSections(CPlantColEntEntry *pEntry, const CVector &camPos,
                                                     int32 iTriProcessSkipMask)
 {
@@ -488,10 +487,12 @@ bool8 CPlantMgr::_ProcessEntryCollisionDataSections(CPlantColEntEntry *pEntry, c
     CColModel *pColModel = &pEntity->GetColModel();
     CCollisionData *pColData = pColModel->GetCollisionData();
 
-    if (!pColData || pEntry->m_nNumTris != pColData->m_nNoOfTriangles)
+    if (!pColData)
         return false;
 
-    const int32 numEntryColTris = pColData->m_nNoOfTriangles;
+    const int32 numEntryColTris = pEntry->m_nNumTris;
+    if (pColData->m_nNoOfTriangles != numEntryColTris)
+        return false;
 
     _ProcessEntryCollisionDataSections_RemoveLocTris(pEntry, camPos, iTriProcessSkipMask, 0, numEntryColTris - 1);
 
@@ -512,7 +513,7 @@ bool8 CPlantMgr::_ProcessEntryCollisionDataSections(CPlantColEntEntry *pEntry, c
             sectionBBox.Recalc();
             rangeCamSphere.Set(100.0f, camPos);
 
-            if (CCollision::TestSphereBox(rangeCamSphere, sectionBBox) == true)
+            if (CCollision::TestSphereBox(rangeCamSphere, sectionBBox))
                 _ProcessEntryCollisionDataSections_AddLocTris(pEntry, camPos, iTriProcessSkipMask, section.startIndex,
                                                               section.endIndex);
         }
@@ -524,7 +525,6 @@ bool8 CPlantMgr::_ProcessEntryCollisionDataSections(CPlantColEntEntry *pEntry, c
 
     return true;
 }
-#endif
 
 void CPlantMgr::_ProcessEntryCollisionDataSections_RemoveLocTris(CPlantColEntEntry *pEntry, const CVector &camPos,
                                                                  int32 iTriProcessSkipMask, int32 colStartIndex,

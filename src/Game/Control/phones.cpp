@@ -137,19 +137,21 @@ void CPhoneInfo::Shutdown()
     nNumScriptPhones = 0;
 }
 
-#ifdef NONMATCHING
-// The same but for the loop's pointer: the original keeps it at vecPosition.y (edi or edx, with x at -4), and this keeps it at
-// vecPosition.x. Tried a CVector local with z cleared, a CVector local with Magnitude2D, and the difference used directly
+// Android's: the offset's members set one by one keep the loop's pointer at vecPosition.y, as the original does
 int32 CPhoneInfo::FindNearestFreePhone(CVector *vecPos)
 {
     Int32 nNearestPhoneIndex = -1, i;
     float fNearest = 60.0f, fDistance;
+    CVector vecOffset;
 
     for (i = 0; i < nNumPhones; i++)
     {
         if (gPhoneInfo.ms_aPhone[i].nState == VACANT)
         {
-            fDistance = (ms_aPhone[i].vecPosition - *vecPos).Magnitude2D();
+            vecOffset.x = ms_aPhone[i].vecPosition.x - vecPos->x;
+            vecOffset.y = ms_aPhone[i].vecPosition.y - vecPos->y;
+            vecOffset.z = 0.0f;
+            fDistance = vecOffset.Magnitude();
             if (fDistance < fNearest)
             {
                 nNearestPhoneIndex = i;
@@ -160,7 +162,6 @@ int32 CPhoneInfo::FindNearestFreePhone(CVector *vecPos)
 
     return nNearestPhoneIndex;
 }
-#endif
 
 bool CPhoneInfo::PhoneAtThisPosition(CVector vecPos)
 {
@@ -318,18 +319,22 @@ void CPhoneInfo::Update()
     }
 }
 
-#ifdef NONMATCHING
-// The same but for the loop's pointer: the original keeps it at vecPosition.y (edi or edx, with x at -4), and this keeps it at
-// vecPosition.x. Tried a CVector local with z cleared, a CVector local with Magnitude2D, and the difference used directly
+// The offset built as FindNearestFreePhone's is, where Android's subtracts a CVector, keeps the loop's pointer at
+// vecPosition.y; and the original adds 1 to nNumScriptPhones and returns the sum less 1 (inc, then lea -1), where
+// Android's post-increment returns the old value from another register
 Int32 CPhoneInfo::GrabPhone(float CoorX, float CoorY)
 {
     Int32 i, nNearestPhoneIndex = -1;
     float fNearest = 100.0f, fDistance;
+    CVector vecOffset;
     CPhone SwapPhone;
 
     for (i = nNumScriptPhones; i < nNumPhones; i++)
     {
-        fDistance = (ms_aPhone[i].vecPosition - CVector(CoorX, CoorY, 0.0f)).Magnitude2D();
+        vecOffset.x = ms_aPhone[i].vecPosition.x - CoorX;
+        vecOffset.y = ms_aPhone[i].vecPosition.y - CoorY;
+        vecOffset.z = 0.0f;
+        fDistance = vecOffset.Magnitude();
         if (fDistance < fNearest)
         {
             fNearest = fDistance;
@@ -343,9 +348,9 @@ Int32 CPhoneInfo::GrabPhone(float CoorX, float CoorY)
     ms_aPhone[nNumScriptPhones] = ms_aPhone[nNearestPhoneIndex];
     ms_aPhone[nNearestPhoneIndex] = SwapPhone;
 
-    return nNumScriptPhones++;
+    nNumScriptPhones++;
+    return nNumScriptPhones - 1;
 }
-#endif
 
 void CPhoneInfo::SetPhoneMessage_Repeatedly(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
                                             GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6)
