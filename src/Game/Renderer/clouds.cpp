@@ -424,7 +424,10 @@ void CClouds::RenderSkyPolys()
 // which cl keeps in memory (an RwV3d too, 0x54 frame), so they're floats here, Offset1.x and Offset2.y with the zero
 // members dropped. The original keeps both on the x87 stack and reuses Coors.x - Offset1 for vertex 2 but recomputes
 // the other three sums; this keeps Coors.y + Offset2 instead and spills Offset1 to esp+2c, where the original keeps
-// i + 2, and the slots after it move up by 4. Declaring the offsets first and turning a sum round changed nothing
+// i + 2, and the slots after it move up by 4. Declaring the offsets first and turning a sum round changed nothing; nor
+// did the offsets declared in the block, every order of the four sums' operands, parentheses round each of the eight
+// coordinates, Android's zero members written as + 0.0f or 1 to 8 unused locals. The parentheses round Offset1's right
+// side take it from 366 bytes to 360
 void CClouds::RenderBottomFromHeight()
 {
     float Offset1, Offset2;  // Android's Offset1.x and Offset2.y: their other members are 0
@@ -914,7 +917,9 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 #ifdef NONMATCHING
 // Draft: matches up to the vehicle's position (+0x20f), where the original calls CVector::operator+= in each arm of
 // GetPosition with its own lea ecx, where this hoists it; after that, the random offsets' stores come before the pushes
-// for the next randomf here, and the sky colour sum loads the bottom colours first in the original
+// for the next randomf here, and the sky colour sum loads the bottom colours first in the original. The ternary
+// GetPosition (or an if/return one) gives 1007 bytes; braces, the test turned round or a CMatrix local don't move the
+// lea, nor do parentheses round any single-line assignment
 void CClouds::VolumetricCloudsRender()
 {
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
