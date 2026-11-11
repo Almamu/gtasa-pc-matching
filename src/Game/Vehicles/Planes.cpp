@@ -349,8 +349,7 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
     }
 
-    // the multiplier in a local, where Android multiplies by the MAX in place: the original works it out first and keeps it
-    // in st(1)
+    // FAKEMATCH (#1111): Android multiplies by the MAX in place; only a local keeps it in st(1) as the original does
     float fSteerMult = MAX(0.1f, 1.0f - fSpeed);
     SetSteerAngle(m_fYawControl * -(pHandling->fSteeringLock * PI / 180.0f) * fSteerMult);
 

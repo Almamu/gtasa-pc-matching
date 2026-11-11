@@ -11,3 +11,8 @@ then `initPads();`, which the logging compiler scored `early=84 weighted=61` aga
 `if (true) initPads();` after the `for` only reached 67. This is the `for`/`do` difference of
 `FrameUpdateCallBackNonSkinned` (#662) for a `while` too; `PlayIdleAnimations` (TaskPlayer.cpp) is a case where the
 `while` didn't help, so it only works when the loop is the last thing ahead of the call.
+
+Also with a nested loop and a call between: in `CControllerConfigManager::LoadSettings` (`530530`, #841), Android's
+`FileIsValid` flag inlined `MakeControllerActionsBlank` (weighted 67) after its checking loops, two `for`s, and a
+`CFileMgr::Seek`. With both checking loops as `while`s, the flag and everything else as Android has it, the call stays a
+call and the function matched. The outer loop alone as a `while` was 118 bytes off, the same as the two `for`s.

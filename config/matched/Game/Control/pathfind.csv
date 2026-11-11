@@ -80,7 +80,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 450320,src/Game/Control/pathfind.cpp,?FindNodeOrientationForCarPlacement@CPathFind@@QAEMVCNodeAddress@@@Z,matching,464,90,,,,
 4504f0,src/Game/Control/pathfind.cpp,?CountNeighboursToBeSwitchedOff@CPathFind@@QAEHPAVCPathNode@@@Z,dual,112,90,,,,
 450560,src/Game/Control/pathfind.cpp,?MarkRoadNodeAsDontWander@CPathFind@@QAEXMMM@Z,dual,128,90,,,,
-4505e0,src/Game/Control/pathfind.cpp,?FindNodeCoorsForScript@CPathFind@@QAE?AVCVector@@VCNodeAddress@@PA_N@Z,nonmatching,416,90,,,,
+4505e0,src/Game/Control/pathfind.cpp,?FindNodeCoorsForScript@CPathFind@@QAE?AVCVector@@VCNodeAddress@@PA_N@Z,matching,416,90,,,,
 450780,src/Game/Control/pathfind.cpp,?FindNodeCoorsForScript@CPathFind@@QAE?AVCVector@@VCNodeAddress@@0PAMPA_N@Z,nonmatching,464,90,,,,
 450950,src/Game/Control/pathfind.cpp,?Shutdown@CPathFind@@QAEXXZ,dual,80,90,,,,
 4509a0,src/Game/Control/pathfind.cpp,?TakeWidthIntoAccountForWandering@CPathFind@@QAE?AVCVector@@VCNodeAddress@@G@Z,matching,192,90,,,,
