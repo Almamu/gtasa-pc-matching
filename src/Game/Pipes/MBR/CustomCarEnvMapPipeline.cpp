@@ -241,6 +241,221 @@ RpAtomic *CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
     return pAtomic;
 }
 
+// 0x5D80D0: PC's D3D9 instancing of a car's vertices (positions, both sets of texture coordinates and normals in one
+// stream): CustomBuildingPipeline.cpp's sub_5D73A0, with a second set of texture coordinates in place of the colours. Not
+// in Android's source, which has OpenGL's, so it keeps its placeholder. Nothing refers to it: CreateCustomD3D9ObjPipe
+// keeps the all-in-one node's own instance callback
+RwBool sub_5D80D0(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
+{
+    RpAtomic *atomic = (RpAtomic *)object;
+    RpGeometry *geometry = RpAtomicGetGeometry(atomic);
+    RwUInt32 geometryFlags = RpGeometryGetFlags(geometry);
+    RpMorphTarget *morphTarget = &geometry->morphTarget[0];
+    bool textured = (geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) != 0;
+    bool textured2 = (geometryFlags & rpGEOMETRYTEXTURED2) != 0;
+    bool normals = (geometryFlags & rpGEOMETRYNORMALS) != 0;
+    D3DVERTEXELEMENT9 declaration[5];
+    RxD3D9VertexStream *vertexStream;
+    RwUInt8 *lockedVertexBuffer;
+    RwUInt32 lockFlags;
+    IDirect3DVertexBuffer9 *vertexBuffer;
+    RwInt32 i;
+
+    if (!reinstance)
+    {
+        RwUInt32 declarationIndex;
+        RwUInt32 offset;
+        RwInt32 numMeshes;
+        RxD3D9InstanceData *instancedData;
+
+        resEntryHeader->totalNumVertex = geometry->numVertices;
+
+        vertexStream = &resEntryHeader->vertexStream[0];
+        if (vertexStream->vertexBuffer != NULL)
+        {
+            RwD3D9DestroyVertexBuffer(vertexStream->stride, vertexStream->stride * resEntryHeader->totalNumVertex,
+                                      vertexStream->vertexBuffer, vertexStream->offset);
+            vertexStream->vertexBuffer = NULL;
+        }
+
+        vertexStream->offset = 0;
+        vertexStream->managed = FALSE;
+        vertexStream->dynamicLock = FALSE;
+
+        declaration[0].Stream = 0;
+        declaration[0].Offset = 0;
+        declaration[0].Type = D3DDECLTYPE_FLOAT3;
+        declaration[0].Method = D3DDECLMETHOD_DEFAULT;
+        declaration[0].Usage = D3DDECLUSAGE_POSITION;
+        declaration[0].UsageIndex = 0;
+        declarationIndex = 1;
+        offset = sizeof(RwV3d);
+        vertexStream->stride = sizeof(RwV3d);
+        vertexStream->geometryFlags = rpGEOMETRYLOCKVERTICES;
+
+        if (textured)
+        {
+            declaration[declarationIndex].Stream = 0;
+            declaration[declarationIndex].Offset = (RwUInt16)offset;
+            declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT2;
+            declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+            declaration[declarationIndex].Usage = D3DDECLUSAGE_TEXCOORD;
+            declaration[declarationIndex].UsageIndex = 0;
+            declarationIndex++;
+            offset += sizeof(RwV2d);
+            vertexStream->stride += sizeof(RwV2d);
+            vertexStream->geometryFlags |= rpGEOMETRYLOCKTEXCOORDS;
+        }
+
+        if (textured2)
+        {
+            declaration[declarationIndex].Stream = 0;
+            declaration[declarationIndex].Offset = (RwUInt16)offset;
+            declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT2;
+            declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+            declaration[declarationIndex].Usage = D3DDECLUSAGE_TEXCOORD;
+            declaration[declarationIndex].UsageIndex = 1;
+            declarationIndex++;
+            offset += sizeof(RwV2d);
+            vertexStream->stride += sizeof(RwV2d);
+            vertexStream->geometryFlags |= rpGEOMETRYLOCKTEXCOORDS2;
+        }
+
+        if (normals)
+        {
+            declaration[declarationIndex].Stream = 0;
+            declaration[declarationIndex].Offset = (RwUInt16)offset;
+            declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT3;
+            declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+            declaration[declarationIndex].Usage = D3DDECLUSAGE_NORMAL;
+            declaration[declarationIndex].UsageIndex = 0;
+            declarationIndex++;
+            offset += sizeof(RwV3d);
+            vertexStream->stride += sizeof(RwV3d);
+            vertexStream->geometryFlags |= rpGEOMETRYLOCKNORMALS;
+        }
+
+        declaration[declarationIndex].Stream = 0xFF;
+        declaration[declarationIndex].Offset = 0;
+        declaration[declarationIndex].Type = D3DDECLTYPE_UNUSED;
+        declaration[declarationIndex].Method = 0;
+        declaration[declarationIndex].Usage = 0;
+        declaration[declarationIndex].UsageIndex = 0;
+
+        if (!RwD3D9CreateVertexDeclaration(declaration, &resEntryHeader->vertexDeclaration))
+            return FALSE;
+
+        // FAKEMATCH (#687): a local only to keep &vertexStream->offset in a register for the loop below
+        RwUInt32 size = vertexStream->stride * resEntryHeader->totalNumVertex;
+        vertexStream->managed = TRUE;
+
+        if (!RwD3D9CreateVertexBuffer(vertexStream->stride, size, &vertexStream->vertexBuffer, &vertexStream->offset))
+            return FALSE;
+
+        resEntryHeader->useOffsets = FALSE;
+
+        instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        numMeshes = resEntryHeader->numMeshes;
+        while (numMeshes-- > 0)
+        {
+            instancedData->baseIndex = instancedData->minVert + vertexStream->offset / vertexStream->stride;
+            instancedData++;
+        }
+    }
+    else
+    {
+        RwUInt32 numElements = 0;
+        IDirect3DVertexDeclaration9 *vertexDeclaration = (IDirect3DVertexDeclaration9 *)resEntryHeader->vertexDeclaration;
+        vertexDeclaration->lpVtbl->GetDeclaration(vertexDeclaration, declaration, &numElements);
+    }
+
+    lockedVertexBuffer = NULL;
+    if (!reinstance)
+    {
+        lockFlags = rpGEOMETRYLOCKALL;
+        vertexStream = &resEntryHeader->vertexStream[0];
+        vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
+        vertexBuffer->lpVtbl->Lock(vertexBuffer, vertexStream->offset,
+                                   vertexStream->stride * resEntryHeader->totalNumVertex, (void **)&lockedVertexBuffer,
+                                   D3DLOCK_NOSYSLOCK);
+    }
+    else
+    {
+        lockFlags = geometry->lockedSinceLastInst;
+        vertexStream = &resEntryHeader->vertexStream[0];
+        if (lockFlags == rpGEOMETRYLOCKALL || (lockFlags & vertexStream->geometryFlags))
+        {
+            vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
+            vertexBuffer->lpVtbl->Lock(vertexBuffer, vertexStream->offset,
+                                       vertexStream->stride * resEntryHeader->totalNumVertex,
+                                       (void **)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
+        }
+    }
+
+    if (lockedVertexBuffer == NULL)
+        return TRUE;
+
+    if (lockFlags & rpGEOMETRYLOCKVERTICES)
+    {
+        const RwV3d *pos = morphTarget->verts;
+
+        i = 0;
+        while (declaration[i].Usage != D3DDECLUSAGE_POSITION || declaration[i].UsageIndex != 0)
+            i++;
+
+        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, pos,
+                                        resEntryHeader->totalNumVertex,
+                                        resEntryHeader->vertexStream[declaration[i].Stream].stride);
+    }
+
+    if (textured && (lockFlags & rpGEOMETRYLOCKTEXCOORDS))
+    {
+        const RwV2d *texCoord = (const RwV2d *)geometry->texCoords[0];
+
+        i = 0;
+        while (declaration[i].Usage != D3DDECLUSAGE_TEXCOORD || declaration[i].UsageIndex != 0)
+            i++;
+
+        _rpD3D9VertexDeclarationInstV2d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, texCoord,
+                                        resEntryHeader->totalNumVertex,
+                                        resEntryHeader->vertexStream[declaration[i].Stream].stride);
+    }
+
+    if (textured2 && (lockFlags & rpGEOMETRYLOCKTEXCOORDS2))
+    {
+        const RwV2d *texCoord = (const RwV2d *)geometry->texCoords[1];
+
+        i = 0;
+        while (declaration[i].Usage != D3DDECLUSAGE_TEXCOORD || declaration[i].UsageIndex != 1)
+            i++;
+
+        _rpD3D9VertexDeclarationInstV2d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, texCoord,
+                                        resEntryHeader->totalNumVertex,
+                                        resEntryHeader->vertexStream[declaration[i].Stream].stride);
+    }
+
+    if (normals && (lockFlags & rpGEOMETRYLOCKNORMALS))
+    {
+        const RwV3d *normal = morphTarget->normals;
+
+        i = 0;
+        while (declaration[i].Usage != D3DDECLUSAGE_NORMAL || declaration[i].UsageIndex != 0)
+            i++;
+
+        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, normal,
+                                        resEntryHeader->totalNumVertex,
+                                        resEntryHeader->vertexStream[declaration[i].Stream].stride);
+    }
+
+    if (lockedVertexBuffer != NULL)
+    {
+        vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
+        vertexBuffer->lpVtbl->Unlock(vertexBuffer);
+    }
+
+    return TRUE;
+}
+
 // 0x5D8490: the all-in-one node's reinstance callback, as Android's name goes
 RwBool CCustomCarEnvMapPipeline::CustomPipeInstanceCB(void *object, RwResEntry *resEntry,
                                                       RxD3D9AllInOneInstanceCallBack instanceCallback)
