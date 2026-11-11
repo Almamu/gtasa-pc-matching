@@ -914,12 +914,10 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
     }
 }
 
-#ifdef NONMATCHING
 // PC's has neither of Android's desert5 checks, and highlights the area with the script's address plus its program
 // counter. LatestCmpFlagResult is cleared on each path, as the original stores it there, and the 3D range check's else
 // clears IsWithinRange again: without it, cl merges that check's last compare with the 2D one's, where the original
-// ends the 3D one with its own je to the switch and a jmp to the failure. Still different: before the highlighted
-// area, the original loads the first float before Do3dCheck (fld, then mov al), and cl the other way round
+// ends the 3D one with its own je to the switch and a jmp to the failure.
 void CRunningScript::LocateCharCommand(Int32 CurrCommand)
 {
     CPed *pPed;
@@ -1052,11 +1050,11 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
     {
         if (Do3dCheck)
             CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetX - TargetWidth,
-                                                TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+                                                TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
                                                 TargetZ);
         else
             CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetX - TargetWidth,
-                                                TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+                                                TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
                                                 -100.0f);
     }
 
@@ -1070,7 +1068,6 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
                                          TargetY + TargetDepth);
     }
 }
-#endif
 
 // PC's has no desert5 check, and LatestCmpFlagResult is cleared just before the range checks and IsWithinRange again
 // in the 3D one's else, as in LocateCharCommand.
@@ -1202,11 +1199,9 @@ void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
     }
 }
 
-#ifdef NONMATCHING
 // PC's has no desert5 check, and the 3D range check's else clears IsWithinRange again: without it, cl merges that
 // check's last compare with the 2D one's. LatestCmpFlagResult is cleared just before the range checks, as the original
-// stores it there. Still different: before the highlighted area, the original loads the first float before Do3dCheck
-// (fld, then mov al), and cl the other way round
+// stores it there.
 void CRunningScript::LocateCharCarCommand(Int32 CurrCommand)
 {
     CPed *pFirstPed;
@@ -1315,12 +1310,12 @@ void CRunningScript::LocateCharCarCommand(Int32 CurrCommand)
             CTheScripts::HighlightImportantArea(
                 (UInt32)this + (UInt32)PCPointer, TargetVehiclePos.x - WidthFromTarget,
                 TargetVehiclePos.y - DepthFromTarget, TargetVehiclePos.x + WidthFromTarget,
-                TargetVehiclePos.y + DepthFromTarget, TargetVehiclePos.z);
+                (TargetVehiclePos.y + DepthFromTarget), TargetVehiclePos.z);
         else
             CTheScripts::HighlightImportantArea(
                 (UInt32)this + (UInt32)PCPointer, TargetVehiclePos.x - WidthFromTarget,
                 TargetVehiclePos.y - DepthFromTarget, TargetVehiclePos.x + WidthFromTarget,
-                TargetVehiclePos.y + DepthFromTarget, -100.0f);
+                (TargetVehiclePos.y + DepthFromTarget), -100.0f);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1334,11 +1329,8 @@ void CRunningScript::LocateCharCarCommand(Int32 CurrCommand)
                                          TargetVehiclePos.x + WidthFromTarget, TargetVehiclePos.y + DepthFromTarget);
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// The same code as LocateCharCarCommand, with the same difference left: before the highlighted area, the original loads
-// the first float before Do3dCheck (fld, then mov al), and cl the other way round
+// The same code as LocateCharCarCommand.
 void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
 {
     CPed *pFirstPed;
@@ -1447,12 +1439,12 @@ void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
             CTheScripts::HighlightImportantArea(
                 (UInt32)this + (UInt32)PCPointer, TargetObjectPos.x - WidthFromTarget,
                 TargetObjectPos.y - DepthFromTarget, TargetObjectPos.x + WidthFromTarget,
-                TargetObjectPos.y + DepthFromTarget, TargetObjectPos.z);
+                (TargetObjectPos.y + DepthFromTarget), TargetObjectPos.z);
         else
             CTheScripts::HighlightImportantArea(
                 (UInt32)this + (UInt32)PCPointer, TargetObjectPos.x - WidthFromTarget,
                 TargetObjectPos.y - DepthFromTarget, TargetObjectPos.x + WidthFromTarget,
-                TargetObjectPos.y + DepthFromTarget, -100.0f);
+                (TargetObjectPos.y + DepthFromTarget), -100.0f);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1466,7 +1458,6 @@ void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
                                          TargetObjectPos.x + WidthFromTarget, TargetObjectPos.y + DepthFromTarget);
     }
 }
-#endif
 
 // LatestCmpFlagResult is cleared where the car isn't stopped and again before the range checks, as the original stores
 // it in both places.
