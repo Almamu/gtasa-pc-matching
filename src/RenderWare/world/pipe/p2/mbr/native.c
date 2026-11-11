@@ -552,7 +552,9 @@ RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry)
 
         size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
 
-        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
+        /* FAKEMATCH (#440): a for loop, which the original's compiler keeps as a loop and cl 13 unrolls */
+        n = 0;
+        do
         {
             size += sizeof(RxD3D9VertexStream);
 
@@ -561,6 +563,7 @@ RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry)
                 size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
             }
         }
+        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
     }
 
     return size;
@@ -745,7 +748,9 @@ RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector)
 
         size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
 
-        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
+        /* FAKEMATCH (#440): a for loop, which the original's compiler keeps as a loop and cl 13 unrolls */
+        n = 0;
+        do
         {
             size += sizeof(RxD3D9VertexStream);
 
@@ -754,6 +759,7 @@ RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector)
                 size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
             }
         }
+        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
     }
 
     return size;
