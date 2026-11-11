@@ -436,8 +436,11 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
 #ifdef NONMATCHING
 // the store of m_pAudioEventVolumes[141]'s temporary goes after the fadd of 0.25 here and before it in the original, and inc
-// and cdq go with it. It's one schedule: everything else is the same. The (float) on Log10's argument got closest, of about
-// 25 tries at that expression, its order, and locals. The 0.25 is a double in the original
+// and cdq go with it. It's one schedule: everything else is the same. The (float) on Log10's argument, or the brackets
+// round it that matched UpdateParameters, got closest (12 bytes), of about 25 tries at that expression, its order, and
+// locals. The 0.25 is a double in the original. Also tried (2026-11-11): the parentheses search over the whole function,
+// brackets inside the argument, 0.25f/double literals, the index's statement forms (chained, split, %= 3), local order,
+// 1-7 valued-local probes and the volume's term forms: none moves it below 12.
 void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {
     Int8 ThunderFrequencyIndex;
@@ -455,7 +458,7 @@ void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
             else
             {
                 fEventVolume = m_pAudioEventVolumes[141] +
-                               CMaths::Log10((float)(CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
+                               CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
 
                 ThunderFrequencyIndex = (m_nLastThunderFrequencyIndex + 1) % 3;
                 m_nLastThunderFrequencyIndex = ThunderFrequencyIndex;
