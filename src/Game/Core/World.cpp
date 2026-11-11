@@ -698,10 +698,8 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
     }
 }
 
-#ifdef NONMATCHING
-// 33 bytes off, all x87 scheduling: the original puts other work between each of its two `fcomp [fZero]` and their
-// `fnstsw ax` (the prologue's `xor bl, bl` and stores, and `mov eax, Sign` before the second), where this keeps them
-// together. Tried a ternary or if/else for Sign, `!(dz < 0)`, and the locals in other orders
+// The differences of z are in parentheses in all three tests: without them cl keeps each `fcomp` beside its `fnstsw`
+// where the original puts other work between them
 bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, const CColLine &Line,
                                                               CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                                               CStoredCollPoly *pStoredPoly)
@@ -714,7 +712,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
     CEntity *pEntity9 = NULL;
     int Sign = -1;
 
-    if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z >= 0.0f)
+    if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) >= 0.0f)
         Sign = 1;
 
     while (pNode || KeepUsingThisEntity == true)
@@ -741,7 +739,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
                     LocalLine.m_vecStart = colPoint.GetPosition();
                     if (Sign == 1)
                     {
-                        if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z > 0.0f)
+                        if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) > 0.0f)
                         {
                             pEntity9->SetScanCode(GetCurrentScanCode() - 1);
                             KeepUsingThisEntity = true;
@@ -753,7 +751,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
                     }
                     else
                     {
-                        if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z < 0.0f)
+                        if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) < 0.0f)
                         {
                             pEntity9->SetScanCode(GetCurrentScanCode() - 1);
                             KeepUsingThisEntity = true;
@@ -774,7 +772,6 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
         return true;
     return false;
 }
-#endif
 
 // Equivalent, and compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
 // FindGroundZFor3DCoord's TestEntity in a dead argument slot as the original does (the asm's copy is the one linked).

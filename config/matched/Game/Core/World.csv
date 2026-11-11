@@ -19,7 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 563500,src/Game/Core/World.cpp,?FindObjectsInRangeSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@M_NPAFFPAPAVCEntity@@@Z,matching,192,90,,,,
 5635c0,src/Game/Core/World.cpp,?FindObjectsOfTypeInRangeSectorList@CWorld@@SAXIAAVCPtrList@@ABVCVector@@M_NPAFFPAPAVCEntity@@@Z,matching,208,90,,,,
 563690,src/Game/Core/World.cpp,?CheckBlockListIntegrity@CWorld@@SAXXZ,matching,16,90,,,,
-5636a0,src/Game/Core/World.cpp,?ProcessVerticalLineSectorList_FillGlobeColPoints@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAPAVCEntity@@_NPAVCStoredCollPoly@@@Z,nonmatching,416,90,,,,
+5636a0,src/Game/Core/World.cpp,?ProcessVerticalLineSectorList_FillGlobeColPoints@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAPAVCEntity@@_NPAVCStoredCollPoly@@@Z,matching,416,90,,,,
 563840,src/Game/Core/World.cpp,?RemoveStaticObjects@CWorld@@SAXXZ,matching,272,90,,,,
 563950,src/Game/Core/World.cpp,?TestForBuildingsOnTopOfEachOther@CWorld@@SAXAAVCPtrList@@@Z,nonmatching,128,90,,,,
 5639d0,src/Game/Core/World.cpp,?TestForUnusedModels@CWorld@@SAXAAVCPtrList@@PAH@Z,matching,64,90,,,,
