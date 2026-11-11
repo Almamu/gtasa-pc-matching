@@ -2177,13 +2177,9 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
     return false;
 }
 
-#ifdef NONMATCHING
-// only stack slots differ: the original keeps dirX and then nEnd in [esp + 0x18], nTop and nRight in [esp + 0x1c] and the
-// loop's saved i in [esp + 0x10], where cl rotates the three. Declaration order and splitting the locals don't move them.
-// PC calls sub_40d2f0 before the last loop of the y branch, which Android doesn't
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping), the locals declared where they're set (dirX/dirY, the sector bounds, posnSector), dirY
-// read first, the Abs test turned round, and 1 to 8 valued dummy locals.
+// PC calls sub_40d2f0 before the last loop of the y branch, which Android doesn't. The second pass's bounds are nStart
+// (the near end) and nEnd (the far end), walked from nEnd back, where Android swaps the two names: the original keeps
+// the second pass's start in the first pass's nEnd slot and its end in the slot nStart shares with dirX.
 void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 {
     float dirY, dirX;
@@ -2238,19 +2234,19 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 
         if (dirX > 0.0f)
         {
-            nEnd = posnSectorX - 2 > 0 ? posnSectorX - 2 : 0;
-            nStart = posnSectorX + 10 < 119 ? posnSectorX + 10 : 119;
+            nStart = posnSectorX - 2 > 0 ? posnSectorX - 2 : 0;
+            nEnd = posnSectorX + 10 < 119 ? posnSectorX + 10 : 119;
             direction = 1;
         }
         else
         {
-            nEnd = posnSectorX + 2 < 119 ? posnSectorX + 2 : 119;
-            nStart = posnSectorX - 10 > 0 ? posnSectorX - 10 : 0;
+            nStart = posnSectorX + 2 < 119 ? posnSectorX + 2 : 119;
+            nEnd = posnSectorX - 10 > 0 ? posnSectorX - 10 : 0;
             direction = -1;
         }
 
         CWorld::AdvanceCurrentScanCode();
-        for (i = nStart; i != nEnd; i -= direction)
+        for (i = nEnd; i != nStart; i -= direction)
         {
             for (j = nBottom; j <= nTop; j++)
             {
@@ -2266,7 +2262,7 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         }
 
         CWorld::AdvanceCurrentScanCode();
-        for (i = nStart; i != nEnd; i -= direction)
+        for (i = nEnd; i != nStart; i -= direction)
         {
             for (j = nBottom; j <= nTop; j++)
             {
@@ -2317,19 +2313,19 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 
         if (dirY > 0.0f)
         {
-            nEnd = posnSectorY - 2 > 0 ? posnSectorY - 2 : 0;
-            nStart = posnSectorY + 10 < 119 ? posnSectorY + 10 : 119;
+            nStart = posnSectorY - 2 > 0 ? posnSectorY - 2 : 0;
+            nEnd = posnSectorY + 10 < 119 ? posnSectorY + 10 : 119;
             direction = 1;
         }
         else
         {
-            nEnd = posnSectorY + 2 < 119 ? posnSectorY + 2 : 119;
-            nStart = posnSectorY - 10 > 0 ? posnSectorY - 10 : 0;
+            nStart = posnSectorY + 2 < 119 ? posnSectorY + 2 : 119;
+            nEnd = posnSectorY - 10 > 0 ? posnSectorY - 10 : 0;
             direction = -1;
         }
 
         CWorld::AdvanceCurrentScanCode();
-        for (j = nStart; j != nEnd; j -= direction)
+        for (j = nEnd; j != nStart; j -= direction)
         {
             for (i = nLeft; i <= nRight; i++)
             {
@@ -2347,7 +2343,7 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         if (sub_40d2f0(memory))
             return;
 
-        for (j = nStart; j != nEnd; j -= direction)
+        for (j = nEnd; j != nStart; j -= direction)
         {
             for (i = nLeft; i <= nRight; i++)
             {
@@ -2369,7 +2365,6 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
             break;
     }
 }
-#endif
 
 bool CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, int32 memory)
 {
@@ -2734,6 +2729,8 @@ void CStreaming::RequestSpecialModel(int32 index, const char *pName, int32 flags
 
 #ifdef NONMATCHING
 // the original has index in esi and pModelInfo in edi, and this swaps them
+// Also tried (gc8): the other locals declared first, posn and size the other way round, no rt, the hierarchy flag
+// set before the name, and 1 to 8 valued locals ahead of everything (25 bytes each); a CStreamingInfo reference is worse.
 void CStreaming::RequestPlayerSection(int32 index, const char *pName, int32 flags)
 {
     CClumpModelInfo *pModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(index);
