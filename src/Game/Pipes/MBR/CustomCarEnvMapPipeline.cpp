@@ -662,8 +662,6 @@ void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *
     D3D9Render(resEntryHeader, instancedData);
 }
 
-#ifdef NONMATCHING
-// The original keeps the two fstp of Emissive.b and Ambient.b apart, 18 bytes more, and its material stores are otherwise the same
 // 0x5DA790: sets the D3D9 material for a surface with the render callback's specular on top, the way
 // RwD3D9SetSurfaceProperties does it. Not in Android's source, so it keeps its placeholder
 RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
@@ -743,17 +741,17 @@ RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor
             material.Emissive.b = 0.0f;
         }
 
-        if (pSurfaceProps->ambient == 1.0f)
-        {
-            material.Ambient.r = AmbientSaturated.red;
-            material.Ambient.g = AmbientSaturated.green;
-            material.Ambient.b = AmbientSaturated.blue;
-        }
-        else
+        if (pSurfaceProps->ambient != 1.0f)
         {
             material.Ambient.r = AmbientSaturated.red * pSurfaceProps->ambient;
             material.Ambient.g = AmbientSaturated.green * pSurfaceProps->ambient;
             material.Ambient.b = AmbientSaturated.blue * pSurfaceProps->ambient;
+        }
+        else
+        {
+            material.Ambient.r = AmbientSaturated.red;
+            material.Ambient.g = AmbientSaturated.green;
+            material.Ambient.b = AmbientSaturated.blue;
         }
     }
 
@@ -761,16 +759,12 @@ RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor
 
     return TRUE;
 }
-#endif
 
 // 0x5DAAC0: not in Android's source, so it keeps its placeholder
 void sub_5daac0()
 {
     RwD3D9SetSurfaceProperties(&surfaceProps, &unk_8d1328, rxGEOMETRY_MODULATE >> 1);
 }
-
-RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
-                  float fPower);
 
 inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 {
