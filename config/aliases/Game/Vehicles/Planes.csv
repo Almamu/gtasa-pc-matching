@@ -44,6 +44,7 @@ name,label
 ?GetDooorAngleOpenRatio@CAutomobile@@UBEMW4eDoors@@@Z,_ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors
 ?GetFlyingPointer@cHandlingDataMgr@@QAEPAUtFlyingHandlingData@@E@Z,_ZN16cHandlingDataMgr16GetFlyingPointerEh
 ?GetHeightAboveRoad@CAutomobile@@UBEMXZ,_ZNK11CAutomobile18GetHeightAboveRoadEv
+?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetNumContactWheels@CAutomobile@@UAEHXZ,_ZN11CAutomobile19GetNumContactWheelsEv
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?GetPlaneNumGuns@CVehicle@@QAEHXZ,_ZN8CVehicle15GetPlaneNumGunsEv
@@ -154,6 +155,7 @@ name,label
 ?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 __local_src_Game_Vehicles_Planes_?HARRIER_HOVER_THRUST_MULT@?FG@??ProcessFlyingCarStuff@CPlane@@UAEXXZ@4MA,unk_8d341c
@@ -255,6 +257,7 @@ __real@40400000,unk_858b3c
 __real@40a00000,unk_858c80
 __real@40c90fdb,_twoPi
 __real@41200000,unk_85862c
+__real@41a00000,g_blendDist_
 __real@42480000,unk_858b40
 __real@42c80000,unk_858628
 __real@43480000,unk_858a48
