@@ -242,7 +242,7 @@ public:
     float field_64;  // 0x64
     float field_68;  // 0x68
     float field_6c;  // 0x6c
-    uint8 _pad70[0x74 - 0x70];  // 0x70: not declared yet
+    float m_fDistanceBeforeChanges;  // 0x70: Process_Cam_TwoPlayer_InCarAndShooting
     float m_fFovSpeedOverOneFrame;  // 0x74: KeepTrackOfTheSpeed
     uint8 _pad78[0x7c - 0x78];  // 0x78: not declared yet
     float field_7c;  // 0x7c
@@ -344,7 +344,16 @@ public:
                            float SpeedVarDesired);
     void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                     float SpeedVarDesired);
+    static Int32 CAM_BUMPED_END_TIME;
+    static float CAM_BUMPED_DAMP_RATE;
+    static float CAM_BUMPED_MOVE_MULT;
 #endif
+    // drafts (5105c0, 519810), declared here with one of the bump statics: the declaration count keeps
+    // CEventHandler::ComputePotentialPedCollideResponse (4c27d4) and CStats::ConstructStatLine in their registers
+    void Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                               float SpeedVarDesired);
+    void Process_Cam_TwoPlayer_InCarAndShooting();
+    static Int32 CAM_BUMPED_SWING_PERIOD;
     void ProcessPedsDeadBaby();
     void Process_Cam_TwoPlayer_Separate_Cars();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
@@ -378,6 +387,7 @@ public:
     bool Process_DW_FishCam(bool bCheckValid);
     bool IsTargetInWater(const CVector &CamPos);
     CVector DoAverageOnVector(const CVector &ThingToAverage);
+    bool ProcessArrestCamOne();
     bool ProcessArrestCamTwo();
 };
 
@@ -436,13 +446,13 @@ public:
     bool m_bStartInterScript;  // 0x32
     bool8 m_bStartingSpline;  // 0x33
     bool m_bTargetJustBeenOnTrain;  // 0x34: UpdateTargetEntity
-    uint8 _pad35[0x36 - 0x35];  // 0x35: not declared yet
+    bool m_bTargetJustCameOffTrain;  // 0x35: StartTransition
     bool m_bUseSpecialFovTrain;  // 0x36
     bool m_bUseTransitionBeta;  // 0x37
     bool m_bUseScriptZoomValuePed;  // 0x38
     bool m_bUseScriptZoomValueCar;  // 0x39
     bool m_bWaitForInterpolToFinish;  // 0x3a: Init
-    uint8 _pad3b[0x3c - 0x3b];  // 0x3b: not declared yet
+    bool m_bItsOkToLookJustAtThePlayer;  // 0x3b: StartTransition
     bool m_bWantsToSwitchWidescreenOff;  // 0x3c
     bool m_WideScreenOn;  // 0x3d
     bool m_1rstPersonRunCloseToAWall;  // 0x3e: Process_1rstPersonPedOnPC
@@ -466,7 +476,7 @@ public:
     bool m_bFailedCullZoneTestPreviously;  // 0x54: Init
     bool8 m_FadeTargetIsSplashScreen;  // 0x55
     bool WorldViewerBeingUsed;  // 0x56
-    uint8 _pad57[0x58 - 0x57];  // 0x57: not declared yet
+    UInt8 m_uiTransitionJUSTStarted;  // 0x57: StartTransition
     UInt8 m_uiTransitionState;  // 0x58
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
@@ -478,7 +488,8 @@ public:
     UInt32 m_uiTimeWeLeftIdle_StillNoInput;  // 0x70: Init
     UInt32 m_uiTimeWeEnteredIdle;  // 0x74
     UInt32 m_uiTimeTransitionStart;  // 0x78
-    uint8 _pad7c[0x84 - 0x7c];  // 0x7c: not declared yet
+    UInt32 m_uiTransitionDuration;  // 0x7c: StartTransition
+    UInt32 m_uiTransitionDurationTargetCoors;  // 0x80
     int m_BlurBlue;  // 0x84
     int m_BlurGreen;  // 0x88
     int m_BlurRed;  // 0x8c
@@ -515,10 +526,15 @@ public:
         TRANS_JUMP_CUT,
     };
     float GenerationDistMultiplier;  // 0xf4
-    uint8 _padf8[0x100 - 0xf8];  // 0xf8: not declared yet
+    float m_fAlphaSpeedAtStartInter;  // 0xf8: StartTransition
+    uint8 _padfc[0x100 - 0xfc];  // 0xfc: not declared yet
     float m_fAlphaDuringInterPol;  // 0x100
     float m_fBetaDuringInterPol;  // 0x104
-    uint8 _pad108[0x120 - 0x108];  // 0x108: not declared yet
+    float m_fBetaSpeedAtStartInter;  // 0x108: StartTransition
+    uint8 _pad10c[0x114 - 0x10c];  // 0x10c: not declared yet
+    float m_fFOVSpeedAtStartInter;  // 0x114: StartTransition
+    float m_fStartingBetaForInterPol;  // 0x118
+    float m_fStartingAlphaForInterPol;  // 0x11c
     float m_PedOrientForBehindOrInFront;  // 0x120
     float m_CameraAverageSpeed;  // 0x124: CAERadioTrackManager::CheckForStationRetune, Init
     float m_CameraSpeedSoFar;  // 0x128
@@ -540,7 +556,7 @@ public:
     int16 m_nAvoidTheGeometryProbsDirn;  // 0x168: AvoidTheGeometry
     uint8 _pad16a[0x16c - 0x16a];  // 0x16a: not declared yet
     float m_fWideScreenReductionAmount;  // 0x16c
-    uint8 _pad170[0x174 - 0x170];  // 0x170: not declared yet
+    float m_fStartingFOVForInterPol;  // 0x170: StartTransition
     CCam Cams[3];  // 0x174
     class CGarage *pToGarageWeAreIn;  // 0x81c
     class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820
@@ -553,7 +569,13 @@ public:
     CVector m_vecFixedModeSource;  // 0x86c
     CVector m_vecFixedModeUpOffSet;  // 0x878
     CVector m_vecCutSceneOffset;  // 0x884
-    uint8 _pad890[0x8fc - 0x890];  // 0x890: not declared yet
+    CVector m_cvecStartingSourceForInterPol;  // 0x890: StartTransition
+    CVector m_cvecStartingTargetForInterPol;  // 0x89c
+    CVector m_cvecStartingUpForInterPol;  // 0x8a8
+    CVector m_cvecSourceSpeedAtStartInter;  // 0x8b4
+    CVector m_cvecTargetSpeedAtStartInter;  // 0x8c0
+    CVector m_cvecUpSpeedAtStartInter;  // 0x8cc
+    uint8 _pad8d8[0x8fc - 0x8d8];  // 0x8d8: not declared yet
     CVector m_vecClearGeometryVec;  // 0x8fc: AvoidTheGeometry
     CVector m_vecGameCamPos;  // 0x908
     CVector SourceDuringInter;  // 0x914
@@ -587,7 +609,8 @@ public:
     float m_fTimeToWaitToFadeMusic;  // 0xc0c
     float m_fFractionInterToStopMoving;  // 0xc10: Init
     float m_fFractionInterToStopCatchUp;  // 0xc14
-    uint8 _padc18[0xc20 - 0xc18];  // 0xc18: not declared yet
+    float m_fFractionInterToStopMovingTarget;  // 0xc18: StartTransition
+    float m_fFractionInterToStopCatchUpTarget;  // 0xc1c
     float m_fGaitSwayBuffer;  // 0xc20: Process_1rstPersonPedOnPC
     float m_fScriptPercentageInterToStopMoving;  // 0xc24
     float m_fScriptPercentageInterToCatchUp;  // 0xc28
@@ -726,6 +749,8 @@ public:
     void SetZoomValueFollowPedScript(Int16 ZoomVal);
     int GetFadingDirection();
     void ProcessObbeCinemaCameraPed();
+    void StartTransition(Int16 Mode);
+    void StartTransitionWhenNotFinishedInter(Int16 Mode);
     void StartCooperativeCamMode();
     void StopCooperativeCamMode();
     void AllowShootingWith2PlayersInCar(bool bArg);

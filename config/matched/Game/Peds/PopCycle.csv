@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+60f8b0,src/Game/Peds/PopCycle.cpp,?GetRace@CPedModelInfo@@QAEEXZ,matching,16,90,,,,
 60f8c0,src/Game/Peds/PopCycle.cpp,?Display@CPopCycle@@SAXXZ,matching,16,90,,,,
 60f8d0,src/Game/Peds/PopCycle.cpp,?PickGangToCreateMembersOf@CPopCycle@@SA?AW4ePedType@@XZ,matching,768,90,,,,
 60fbd0,src/Game/Peds/PopCycle.cpp,?FindNewPedType@CPopCycle@@SA_NPAW4ePedType@@PAH_N2@Z,matching,1024,90,,,,

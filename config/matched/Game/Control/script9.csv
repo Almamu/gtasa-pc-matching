@@ -6,7 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 493000,src/Game/Control/script9.cpp,?AddScriptSearchLight@CTheScripts@@SAHMMMPAVCEntity@@MMMMM@Z,dual,352,90,,,,
 493160,src/Game/Control/script9.cpp,?RemoveScriptSearchLight@CTheScripts@@SAXH@Z,matching,288,90,,,,
 493280,src/Game/Control/script9.cpp,?IsPointWithinSearchLight@CTheScripts@@SAEAAVCVector@@H@Z,matching,224,90,,,,
-493360,src/Game/Control/script9.cpp,?MoveSearchLightBetweenTwoPoints@CTheScripts@@SAXHMMMMMMM@Z,nonmatching,192,90,,,,
+493360,src/Game/Control/script9.cpp,?MoveSearchLightBetweenTwoPoints@CTheScripts@@SAXHMMMMMMM@Z,matching,192,90,,,,
 493420,src/Game/Control/script9.cpp,?MoveSearchLightToEntity@CTheScripts@@SAXHPAVCEntity@@M@Z,matching,96,90,,,,
 493480,src/Game/Control/script9.cpp,?MoveSearchLightToPointAndStop@CTheScripts@@SAXHMMMM@Z,matching,112,90,,,,
 4934f0,src/Game/Control/script9.cpp,?AttachSearchlightToSearchlightObject@CTheScripts@@SAXHPAVCObject@@00MMM@Z,matching,176,90,,,,
@@ -22,7 +22,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 493960,src/Game/Control/script9.cpp,?IsEntityWithinAnySearchLight@CTheScripts@@SAEPAVCEntity@@PAH@Z,matching,144,90,,,,
 4939f0,src/Game/Control/script9.cpp,?ProcessAllSearchLights@CTheScripts@@SAXXZ,matching,1088,90,,,,
 493e30,src/Game/Control/script9.cpp,?RenderAllSearchLights@CTheScripts@@SAXXZ,nonmatching,432,90,,,,
-493fe0,src/Game/Control/script9.cpp,?ProcessCommands1600To1699@CRunningScript@@QAECH@Z,nonmatching,8112,90,838ae0,192,cc,838ae0
+493fe0,src/Game/Control/script9.cpp,?ProcessCommands1600To1699@CRunningScript@@QAECH@Z,matching,8112,90,838ae0,192,cc,838ae0
 495fb0,src/Game/Control/script9.cpp,?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UBEPAVCTask@@XZ,matching,176,90,838ba0,32,cc,838ba0
 496060,src/Game/Control/script9.cpp,?SetEntitySeekPosCalculator@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXABVCEntitySeekPosCalculatorRadiusAngleOffset@@@Z,matching,32,90,,,,
 496080,src/Game/Control/script9.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,496,90,838bc0,32,90,838bc0

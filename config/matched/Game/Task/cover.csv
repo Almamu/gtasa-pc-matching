@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 6986e0,src/Game/Task/cover.cpp,??0CPointList@@QAE@XZ,matching,16,90,,,,
+6986f0,src/Game/Task/cover.cpp,??1CPointList@@QAE@XZ,matching,16,90,,,,
 698700,src/Game/Task/cover.cpp,??0CCoverPoint@@QAE@XZ,matching,16,90,,,,
 698710,src/Game/Task/cover.cpp,?Init@CCover@@SAXXZ,matching,48,90,,,,
 698740,src/Game/Task/cover.cpp,?RemoveCoverPointsForThisEntity@CCover@@SAXPAVCEntity@@@Z,matching,80,90,,,,

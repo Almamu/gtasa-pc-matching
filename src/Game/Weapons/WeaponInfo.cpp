@@ -46,6 +46,10 @@ CWeaponInfo *CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel
 // argument slot for a return of its own (mov eax, [esp + 4]; add eax, 45h; ret), which comes after the else. This keeps a copy
 // in ecx and shares the else's return. Tried: if/else chains, the switch outside the if, the test inverted around all of
 // it, the local set from WeaponType first, and switching on a cast or on WeaponType - WEAPONTYPE_TEC9
+// The test the positive way round, with the body inside it and `return -1` after, gives the original's blocks but for
+// the default, which still jumps into the else's `add`. Only a volatile read of WeaponType in the default reloads it
+// from the argument slot, and then the default is the dispatch's fall-through (31 bytes) in any case order, with its
+// return inside or after the switch
 int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
 {
     if (WeaponType < WEAPONTYPE_PISTOL || WeaponType > WEAPONTYPE_TEC9)

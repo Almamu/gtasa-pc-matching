@@ -9,6 +9,27 @@
 /* A world sector's object type, as the pipelines pass it */
 #define D3D9WORLDSECTORTYPE ((RwUInt8)-1)
 
+#ifdef NONMATCHING
+/* Only the vertex shader node's draft uses these */
+/* What the vertex shader all-in-one node keeps in its private data. The SDK's headers don't have it, so its name is
+   ours */
+typedef struct _rxD3D9VertexShaderInstanceNodeData _rxD3D9VertexShaderInstanceNodeData;
+
+struct _rxD3D9VertexShaderInstanceNodeData
+{
+    RxD3D9AllInOneInstanceCallBack instanceCallback;
+    _rxD3D9VertexShaderBeginCallBack beginCallback;
+    _rxD3D9VertexShaderLightingCallBack lightingCallback;
+    _rxD3D9VertexShaderGetMaterialShaderCallBack getMaterialShaderCallback;
+    _rxD3D9VertexShaderMeshRenderCallBack meshRenderCallback;
+    _rxD3D9VertexShaderEndCallBack endCallback;
+};
+
+/* d3d9vertexshader.c's */
+extern RwV4d _rxD3D9VertexShaderConstants[128];
+extern RwUInt32 _rwD3D9VertexShaderMaxConstants;
+#endif
+
 
 /* Static in the SDK's object; a draft below, so the asm's is linked and it's declared here as an extern */
 RwBool D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
@@ -432,3 +453,196 @@ RxNodeDefinitionGetD3D9WorldSectorAllInOne(void)
 
     return &nodeD3D9WorldSectorAllInOneCSL;
 }
+
+#ifdef NONMATCHING
+/* The 9044 compiler's bitfield arithmetic: it decrements numPointLights with and/not/dec/xor on the whole byte, where
+   cl shifts the nibble down and back (as in _rpD3D9SkinVertexShaderAtomicRender); and the original keeps privateData in
+   ebx and &sector->repEntry in edi, which cl swaps, whatever the declaration order. The original compares the
+   surface properties as integers, so they're compared through their bits here */
+RwBool
+_rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
+{
+    _rxD3D9VertexShaderInstanceNodeData *privateData;
+    RpWorldSector *sector;
+    RpMeshHeader *meshHeader;
+    RwResEntry *resEntry;
+    RwUInt32 flags;
+    RwReal lastAmbient = 1.0f;
+    RwReal lastDiffuse = 1.0f;
+    RwUInt8 lastOffsetMaterialColor = 0xff;
+    RwUInt8 lastOffsetFogRange = 0xff;
+
+    privateData = (_rxD3D9VertexShaderInstanceNodeData *)self->privateData;
+    sector = (RpWorldSector *)RxPipelineNodeParamGetData(params);
+
+    /* If there aren't any vertices or meshes there's nothing to render */
+    if (sector->numVertices > 0)
+    {
+        meshHeader = sector->mesh;
+        if (meshHeader->numMeshes > 0)
+        {
+            resEntry = sector->repEntry;
+
+            flags = RpWorldGetFlags((const RpWorld *)RWSRCGLOBAL(curWorld));
+
+            if (!(flags & rpWORLDNATIVE))
+            {
+                /* If the meshes have changed we should re-instance */
+                if (resEntry)
+                {
+                    RxD3D9ResEntryHeader *resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
+
+                    if (resEntryHeader->serialNumber != meshHeader->serialNum)
+                    {
+                        /* Destroy resources to force reinstance */
+                        RwResourcesFreeResEntry(resEntry);
+                        resEntry = NULL;
+                    }
+                }
+
+                if (resEntry)
+                {
+                    /* We have a resEntry so use it */
+                    RwResourcesUseResEntry(resEntry);
+                }
+                else
+                {
+                    /* Create vertex buffers and instance */
+                    resEntry = _rxD3D9Instance(sector, sector, D3D9WORLDSECTORTYPE, &sector->repEntry, meshHeader,
+                                               privateData->instanceCallback, (flags & rpWORLDNATIVEINSTANCE) != 0);
+                    if (!resEntry)
+                    {
+                        return FALSE;
+                    }
+                }
+            }
+
+            /* Native instancing only instances: there's nothing to render */
+            if (!(flags & rpWORLDNATIVEINSTANCE))
+            {
+                _rpD3D9VertexShaderDescriptor desc;
+                _rpD3D9VertexShaderDispatchDescriptor dispatch;
+                RxD3D9ResEntryHeader *resEntryHeader;
+                RxD3D9InstanceData *instancedData;
+                RwV4d *shaderConstantPtr;
+                RwUInt32 numMeshes;
+                RwUInt32 lastMaterialColor;
+
+                privateData->beginCallback(sector, D3D9WORLDSECTORTYPE, &desc);
+
+                RwD3D9SetRenderState(D3DRS_CLIPPING, TRUE);
+
+                _rwD3D9VSSetActiveWorldMatrix(NULL);
+
+                _rwD3D9VSGetComposedTransformMatrix(_rxD3D9VertexShaderConstants);
+
+                shaderConstantPtr = privateData->lightingCallback(sector, D3D9WORLDSECTORTYPE,
+                                                                  _rxD3D9VertexShaderConstants + 4, &desc);
+
+                /* Too many constants: drop lights, then the fog, until they fit */
+                while (_rpD3D9GetNumConstantsUsed(&desc) > _rwD3D9VertexShaderMaxConstants - 10)
+                {
+                    if (desc.numSpotLights)
+                    {
+                        desc.numSpotLights--;
+                    }
+                    else if (desc.numPointLights)
+                    {
+                        desc.numPointLights--;
+                    }
+                    else if (desc.numDirectionalLights)
+                    {
+                        desc.numDirectionalLights--;
+                    }
+                    else if (desc.fogMode)
+                    {
+                        desc.fogMode = 0;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                IDirect3DDevice9_SetVertexShaderConstantF(_RwD3DDevice, 0, (const float *)_rxD3D9VertexShaderConstants,
+                                                          shaderConstantPtr - _rxD3D9VertexShaderConstants);
+
+                resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
+
+                /* Set the index buffer */
+                if (resEntryHeader->indexBuffer != NULL)
+                {
+                    RwD3D9SetIndices(resEntryHeader->indexBuffer);
+                }
+
+                /* Set the streams */
+                _rwD3D9SetStreams(resEntryHeader->vertexStream, resEntryHeader->useOffsets);
+
+                /* Vertex Declaration */
+                RwD3D9SetVertexDeclaration(resEntryHeader->vertexDeclaration);
+
+                /* Get the instanced data */
+                instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+
+                lastMaterialColor = *((const RwUInt32 *)&instancedData->material->color);
+
+                numMeshes = resEntryHeader->numMeshes;
+                while (numMeshes--)
+                {
+                    const RpMaterial *material = instancedData->material;
+                    const RwRGBA *color = &material->color;
+
+                    if (color->alpha != 0xff || instancedData->vertexAlpha)
+                    {
+                        _rwD3D9RenderStateVertexAlphaEnable(TRUE);
+                    }
+                    else
+                    {
+                        _rwD3D9RenderStateVertexAlphaEnable(FALSE);
+                    }
+
+                    instancedData->vertexShader =
+                        privateData->getMaterialShaderCallback(material, &desc, &dispatch);
+
+                    if (*(const RwUInt32 *)&lastAmbient != *(const RwUInt32 *)&material->surfaceProps.ambient ||
+                        *(const RwUInt32 *)&lastDiffuse != *(const RwUInt32 *)&material->surfaceProps.diffuse)
+                    {
+                        _rpD3D9VertexShaderUpdateLightsColors(_rxD3D9VertexShaderConstants + 4, &desc,
+                                                              material->surfaceProps.ambient / lastAmbient,
+                                                              material->surfaceProps.diffuse / lastDiffuse);
+
+                        lastAmbient = material->surfaceProps.ambient;
+                        lastDiffuse = material->surfaceProps.diffuse;
+                    }
+
+                    if (lastOffsetMaterialColor != dispatch.offsetMaterialColor ||
+                        lastMaterialColor != *((const RwUInt32 *)color))
+                    {
+                        lastOffsetMaterialColor = dispatch.offsetMaterialColor;
+                        lastMaterialColor = *((const RwUInt32 *)color);
+
+                        _rpD3D9VertexShaderUpdateMaterialColor(color, &dispatch);
+                    }
+
+                    if (lastOffsetFogRange != dispatch.offsetFogRange)
+                    {
+                        lastOffsetFogRange = dispatch.offsetFogRange;
+
+                        _rpD3D9VertexShaderUpdateFogData(&desc, &dispatch);
+                    }
+
+                    privateData->meshRenderCallback(resEntryHeader, instancedData, &desc, &dispatch);
+
+                    instancedData->vertexShader = NULL;
+
+                    instancedData++;
+                }
+
+                privateData->endCallback(sector, D3D9WORLDSECTORTYPE, &desc);
+            }
+        }
+    }
+
+    return TRUE;
+}
+#endif
