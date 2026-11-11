@@ -217,8 +217,10 @@ void CCarCtrl::InitSequence(Int32 NumElements)
 
     SequenceRandomOffset = CGeneral::GetRandomNumber() % SequenceElements;
 
-    // FAKEMATCH (#964): only the byte cast gives the original's `shr al, 4` (Android: `(GetRandomNumber() & 16) != 0`)
-    bSequenceOtherWay = ((UInt8)CGeneral::GetRandomNumber() & 16) != 0;
+    if (CGeneral::GetRandomNumber() & 16)
+        bSequenceOtherWay = true;
+    else
+        bSequenceOtherWay = false;
 }
 
 Int32 CCarCtrl::FindSequenceElement(Int32 Element)

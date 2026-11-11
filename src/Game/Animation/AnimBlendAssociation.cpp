@@ -6,6 +6,8 @@
 #include "AnimManager.h"
 #include "RpAnimBlend.h"
 #include "../RwStuff/MemoryMgr.h"
+// not in Android's, but the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84bed0, #383)
+#include "../Core/Camera.h"
 
 bool gbInAnimCallback;
 

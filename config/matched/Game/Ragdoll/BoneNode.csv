@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 616cd0,src/Game/Ragdoll/BoneNode.cpp,?CalcWldMat@BoneNode_c@@QAEXPAURwMatrixTag@@@Z,matching,352,90,,,,
 616e30,src/Game/Ragdoll/BoneNode.cpp,?BlendKeyframe@BoneNode_c@@QAEXM@Z,matching,544,90,,,,
 617050,src/Game/Ragdoll/BoneNode.cpp,?GetIdFromBoneTag@BoneNode_c@@CAHH@Z,matching,48,90,,,,
-617080,src/Game/Ragdoll/BoneNode.cpp,?QuatToEuler@BoneNode_c@@CAXPAURtQuat@@PAURwV3d@@@Z,nonmatching,368,90,,,,
+617080,src/Game/Ragdoll/BoneNode.cpp,?QuatToEuler@BoneNode_c@@CAXPAURtQuat@@PAURwV3d@@@Z,matching,368,90,,,,
 6171f0,src/Game/Ragdoll/BoneNode.cpp,?EulerToQuat@BoneNode_c@@CAXPAURwV3d@@PAURtQuat@@@Z,nonmatching,320,90,,,,
 617330,src/Game/Ragdoll/BoneNode.cpp,??0BoneNodeManager_c@@QAE@XZ,matching,96,90,83efe0,48,cc,83efe0
 617390,src/Game/Ragdoll/BoneNode.cpp,??1BoneNodeManager_c@@QAE@XZ,matching,96,90,83f010,48,cc,83f010

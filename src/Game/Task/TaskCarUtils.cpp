@@ -1214,15 +1214,6 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // condition put ahead of the GETIN branch's test gives the original's registers, so that's where the next try lies. It's
 // in config/rewritten.csv (651888-65188d), so it's --equivalent once the rest matches. The bike branch's fBlendDelta
 // is set to 0 in a last else, as the original stores it after the failed GETIN tests.
-// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but ProcessPed has Android's
-// inline body twice; this file-local definition stands in for the header's inline
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
 {
     CVector vecOffset;
@@ -1698,7 +1689,7 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
             return false;
     }
 
-    // FAKEMATCH (#713): bHit, for ZFloor's load before the test, and the form of the last test
+    // FAKEMATCH (#713): bHit, for ZFloor's load before the test
     bool bHit = CWorld::ProcessVerticalLine(ExitPoint, 1000.0f, TestColPoint, TestEntity, true, false, false, true,
                                             false, false, NULL);
     ZCeiling = TestColPoint.GetPosition().z;
@@ -1719,10 +1710,10 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
             return false;
     }
 
-    if (ZCeiling == 0.0f || !(ZCeiling < ZFloor))
-        return true;
-    else
+    if (ZCeiling != 0.0f && ZCeiling < ZFloor)
         return false;
+    else
+        return true;
 }
 
 #ifdef NONMATCHING
