@@ -1471,10 +1471,8 @@ void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
 }
 #endif
 
-#ifdef NONMATCHING
 // LatestCmpFlagResult is cleared where the car isn't stopped and again before the range checks, as the original stores
-// it in both places. Still different: before the highlighted area, the original loads the first float before Do3dCheck
-// (fld, then mov al), and cl the other way round
+// it in both places.
 void CRunningScript::LocateCarCommand(Int32 CurrCommand)
 {
     CVehicle *pVehicle;
@@ -1564,11 +1562,11 @@ void CRunningScript::LocateCarCommand(Int32 CurrCommand)
     {
         if (Do3dCheck)
             CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetX - TargetWidth,
-                                                TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+                                                TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
                                                 TargetZ);
         else
             CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetX - TargetWidth,
-                                                TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+                                                TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
                                                 -100.0f);
     }
 
@@ -1582,7 +1580,6 @@ void CRunningScript::LocateCarCommand(Int32 CurrCommand)
                                          TargetY + TargetDepth);
     }
 }
-#endif
 
 void CRunningScript::LocateObjectCommand(Int32 CurrCommand)
 {
