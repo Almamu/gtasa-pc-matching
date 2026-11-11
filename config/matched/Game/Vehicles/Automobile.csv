@@ -114,7 +114,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a8c00,src/Game/Vehicles/Automobile.cpp,?ProcessBuoyancy@CAutomobile@@QAEXXZ,nonmatching,2688,90,848010,80,cc,848010
 6a9680,src/Game/Vehicles/Automobile.cpp,?ProcessHarvester@CAutomobile@@QAEXXZ,matching,1568,90,848060,32,cc,848060
 6a9ca0,src/Game/Vehicles/Automobile.cpp,?Teleport@CAutomobile@@UAEXVCVector@@E@Z,matching,208,90,,,,
-6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,nonmatching,1168,90,848080,32,cc,848080
+6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,matching,1168,90,848080,32,cc,848080
 6aa200,src/Game/Vehicles/Automobile.cpp,?RemoveBonnetInPedCollision@CAutomobile@@QAEPAVCPhysical@@XZ,matching,144,90,,,,
 6aa290,src/Game/Vehicles/Automobile.cpp,?UpdateWheelMatrix@CAutomobile@@QAEXHH@Z,matching,2240,90,8480a0,32,cc,8480a0
 6aab50,src/Game/Vehicles/Automobile.cpp,?PreRender@CAutomobile@@UAEXXZ,nonmatching,8992,90,8480c0,32,90,8480c0

@@ -5,7 +5,8 @@ Family: floats
 **Symptom:** `fld a / fadd b` where the original has `fld b / fadd a` (or a product's two inlined copies paired the other
 way round), both operands memory, and no order of the terms in the source changes it. Drafts left for this include
 `CCheckpoints::Update` (7229c0), `CMenuManager::AdditionalOptionInput` (5773d0), `CHud::DrawPlayerInfo` (58eaf0),
-`CWeapon::FireInstantHitFromCar` (73ec40) and `CAutomobile::ProcessSwingingDoor` (6a9d70).
+`CWeapon::FireInstantHitFromCar` (73ec40) and `CAutomobile::ProcessSwingingDoor` (6a9d70). ProcessSwingingDoor
+matched once `orien`'s initialiser was written as three assignments, ahead of the dot product (FAKEMATCH #1640).
 
 **Seen**, in test files compiled with cl 13 at `/O2`, with `struct S { float a, b, c, d; }` and `o[0] = p->a + p->b;` at
 the end of a function:

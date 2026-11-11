@@ -2580,11 +2580,6 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
 
 static float BONNET_DRAG_MULT = 0.05f;
 
-#ifdef NONMATCHING
-// exact but for the x term of the last DotProduct, which the original loads the other way round (m_vecMoveSpeed.x
-// first). Not changed by the operands' order, GetMoveSpeed() (there or in the bonnet's SetMoveSpeed), Android's order
-// for the first DotProduct, the product in a local, 0.4f on the left, BONNET_DRAG_MULT as Android's function-local
-// static or extern, a const CMatrix's GetForward() or the drafts' bodies (docs/symptoms/*x87-operand-order-follows*)
 void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 {
     uint8 Status = Damage.GetDoorStatus(DoorID);
@@ -2610,7 +2605,12 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
         {
             CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
             CVector posn = matrix.GetTranslate();
-            float orien[3] = {0.0f, 0.0f, 0.0f};
+            // FAKEMATCH (#1640): Android's {0.0f, 0.0f, 0.0f} gives the same three stores, but the last DotProduct then
+            // loads m_vecMoveSpeed.x after the forward vector's x, where the original loads it first
+            float orien[3];
+            orien[0] = 0.0f;
+            orien[1] = 0.0f;
+            orien[2] = 0.0f;
 
             if (DoorID == BONNET && (Door[BONNET].m_nDirn & 0xf) == 1)
             {
@@ -2657,7 +2657,6 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
         }
     }
 }
-#endif
 
 bool16 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list) const
 {
@@ -4146,8 +4145,8 @@ void CAutomobile::Render()
 #ifdef NONMATCHING
 // exact up to the rear wheels' second test: the original keeps HeightFound on the x87 stack there and stores RearPoint.z
 // from it, where ours copies it through memory as for the front wheels. A separate local for the rear (or the front, or
-// in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order and the
-// lighting stored first don't change it
+// in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order, the
+// lighting stored first, the second test's operands either way round and the new height in a named local don't change it
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
