@@ -960,3 +960,186 @@ RwBool RpClumpDestroy(RpClump *clump)
 
     return TRUE;
 }
+
+/* Android's baclump.h types */
+typedef struct rpGeometryList rpGeometryList;
+
+struct rpGeometryList
+{
+    RpGeometry **geometries;
+    RwInt32 numGeoms;
+};
+
+typedef struct RpClumpStreamWriteStatus RpClumpStreamWriteStatus;
+
+struct RpClumpStreamWriteStatus
+{
+    RwStream *stream;
+    rwFrameList fl;
+    rpGeometryList gl;
+    RwBool success;
+};
+
+typedef struct rpAtomicBinary _rpAtomicBinary;
+
+struct rpAtomicBinary
+{
+    RwInt32 frameIndex;
+    RwInt32 geomIndex;
+    RwInt32 flags;
+    RwInt32 unused;
+};
+
+/* Static in the SDK's object; still in asm (ClumpAtomicStreamWrite is a draft), so declared here as externs until
+   they're written. The draft stays external too: cl passes a static's arguments in registers, which the SDK's compiler
+   never does (docs/symptoms/2026-11-09-0710-renderware-built-with-the-games-compiler.md). */
+RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData);
+RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
+
+#ifdef NONMATCHING
+static RwBool GeometryListFindGeometry(const rpGeometryList *geomList, const RpGeometry *geom, RwInt32 *npIndex)
+{
+    RwInt32 i;
+
+    for (i = 0; i < geomList->numGeoms; i++)
+    {
+        if (geomList->geometries[i] == geom)
+        {
+            if (npIndex)
+            {
+                *npIndex = i;
+            }
+
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+/* Draft: the code is the original's, with GeometryListFindGeometry and RpAtomicStreamGetSize inlined, and the prologue
+   and blocks up to the first failure match. The original gives each failure a pops-and-ret of its own (with
+   status->success cleared), as the SDK's 48 build 9044 compiler does, where cl merges them. Computing the second chunk
+   size in a local gets the original's order of call and pushes. */
+RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
+{
+    RpClumpStreamWriteStatus *status = (RpClumpStreamWriteStatus *)pData;
+    _rpAtomicBinary a;
+
+    if (!status->gl.numGeoms)
+    {
+        if (!RwStreamWriteChunkHeader(status->stream, rwID_ATOMIC, RpAtomicStreamGetSize(atomic)))
+        {
+            status->success = FALSE;
+            return NULL;
+        }
+    }
+    else
+    {
+        RwUInt32 size = _rwPluginRegistryGetSize(&atomicTKList, atomic) + 0x28;
+
+        if (!RwStreamWriteChunkHeader(status->stream, rwID_ATOMIC, size))
+        {
+            status->success = FALSE;
+            return NULL;
+        }
+    }
+
+    if (!RwStreamWriteChunkHeader(status->stream, rwID_STRUCT, sizeof(a)))
+    {
+        return NULL;
+    }
+
+    a.flags = RpAtomicGetFlags(atomic);
+    a.unused = 0;
+
+    if (status->fl.numFrames)
+    {
+        if (!_rwFrameListFindFrame(&status->fl, RpAtomicGetFrame(atomic), &a.frameIndex))
+        {
+            status->success = FALSE;
+            return NULL;
+        }
+    }
+
+    if (status->gl.numGeoms)
+    {
+        if (!GeometryListFindGeometry(&status->gl, RpAtomicGetGeometry(atomic), &a.geomIndex))
+        {
+            status->success = FALSE;
+            return NULL;
+        }
+    }
+
+    if (!RwStreamWrite(status->stream, &a, sizeof(a)))
+    {
+        status->success = FALSE;
+        return NULL;
+    }
+
+    if (!status->gl.numGeoms)
+    {
+        if (!RpGeometryStreamWrite(atomic->geometry, status->stream))
+        {
+            status->success = FALSE;
+            return NULL;
+        }
+    }
+
+    if (!_rwPluginRegistryWriteDataChunks(&atomicTKList, status->stream, atomic))
+    {
+        status->success = FALSE;
+        return NULL;
+    }
+
+    return atomic;
+}
+#endif
+
+RpAtomic *RpAtomicStreamWrite(RpAtomic *atomic, RwStream *stream)
+{
+    RpClumpStreamWriteStatus streamStatus;
+
+    streamStatus.success = TRUE;
+    streamStatus.stream = stream;
+    streamStatus.fl.numFrames = 0;
+    streamStatus.gl.numGeoms = 0;
+
+    return ClumpAtomicStreamWrite(atomic, &streamStatus);
+}
+
+RpAtomic *RpAtomicStreamRead(RwStream *stream)
+{
+    rwFrameList fl;
+    rpGeometryList gl;
+
+    fl.numFrames = 0;
+    gl.numGeoms = 0;
+
+    return ClumpAtomicStreamRead(stream, &fl, &gl);
+}
+
+#ifdef NONMATCHING
+/* Not Android's: PC reads the three counts whatever the version, with no RwMemNative32. The original keeps size in
+   stream's argument slot (a one-word frame) and saves esi on entry, as the other chunk-info readers' drafts say; cl
+   gives size and version a frame of their own and saves esi after the first return. The declaration order and a local
+   copy of stream change nothing of that. */
+RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clumpChunkInfo, RwInt32 *bytesRead)
+{
+    RwUInt32 size, version;
+
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
+    {
+        return NULL;
+    }
+
+    if (RwStreamRead(stream, clumpChunkInfo, sizeof(RpClumpChunkInfo)) != sizeof(RpClumpChunkInfo))
+    {
+        return NULL;
+    }
+
+    *bytesRead = size + rwCHUNKHEADERSIZE;
+
+    return clumpChunkInfo;
+}
+#endif

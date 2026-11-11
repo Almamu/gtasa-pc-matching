@@ -1,5 +1,6 @@
 label,base,offset
 _AtomicSync,__placed_f749d20,0
+_ClumpAtomicStreamWrite,__placed_f74a880,0
 _ClumpCallBack,__placed_f74a260,0
 _ClumpDeInitCameraExt,__placed_f7498a0,0
 _ClumpDeInitLightExt,__placed_f7498d0,0
@@ -17,6 +18,8 @@ _RpAtomicSetGeometry,__placed_f749d40,0
 _RpAtomicSetStreamAlwaysCallBack,__placed_f74be30,0
 _RpAtomicSetStreamRightsCallBack,__placed_f74be50,0
 _RpAtomicStreamGetSize,__placed_f74a5b0,0
+_RpAtomicStreamRead,__placed_f74b030,0
+_RpAtomicStreamWrite,__placed_f74a850,0
 _RpAtomicValidatePlugins,__placed_f74bf00,0
 _RpClumpAddCamera,__placed_f74a550,0
 _RpClumpAddLight,__placed_f74a4f0,0
@@ -55,6 +58,7 @@ _Z26_rpClumpRegisterExtensionsv,__placed_f749830,0
 _Z27AtomicDefaultRenderCallBackP8RpAtomic,__placed_f7491c0,0
 _Z28RpAtomicRegisterPluginStreamjPFP8RwStreamS0_iPviiEPFS0_S0_iPKviiEPFiS5_iiE,__placed_f74be00,0
 _Z33_rpAtomicResyncInterpolatedSphereP8RpAtomic,__placed_f7491f0,0
+__rpClumpChunkInfoRead,__placed_f74bd40,0
 __rpReadAtomicRights,__placed_f749120,0
 __rpSizeAtomicRights,__placed_f7491a0,0
 __rpWriteAtomicRights,__placed_f749160,0
@@ -134,8 +138,21 @@ loc_74a411,__placed_f74a310,257
 loc_74a451,__placed_f74a310,321
 loc_74a455,__placed_f74a310,325
 loc_74a465,__placed_f74a310,341
+loc_74a8da,__placed_f74a880,90
+loc_74a90f,__placed_f74a880,143
+loc_74a934,__placed_f74a880,180
+loc_74a96c,__placed_f74a880,236
+loc_74a980,__placed_f74a880,256
+loc_74a999,__placed_f74a880,281
+loc_74a99d,__placed_f74a880,285
+loc_74a9be,__placed_f74a880,318
+loc_74a9e1,__placed_f74a880,353
+loc_74a9f6,__placed_f74a880,374
+loc_74aa03,__placed_f74a880,387
 loc_74bce4,__placed_f74bcc0,36
 loc_74bd18,__placed_f74bcc0,88
+loc_74bd64,__placed_f74bd40,36
+loc_74bd7f,__placed_f74bd40,63
 loc_74bf54,__placed_f74bf40,20
 loc_74bf6d,__placed_f74bf40,45
 loc_74bf90,__placed_f74bf40,80
