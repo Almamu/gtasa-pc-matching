@@ -1006,7 +1006,6 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         Radius = *(float *)&ScriptParams[3];
         pClosestObj = NULL;
-        // FAKEMATCH (#1698): the brackets give the original's x87 order (Android has none)
         ClosestDist = (Radius * 2.0f);
         CWorld::FindObjectsInRange(CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, 16, pEntityArray, false,
                                    false, false, true, false);
