@@ -462,11 +462,6 @@ RwTexture *destroyTexture(RwTexture *texture, void *data)
     return texture;
 }
 
-#ifdef NONMATCHING
-/* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps binTexDict in stream's argument slot
- * (a 0x18 frame, where cl's is 0x1c) and loads RWSRCGLOBAL(dOpenDevice)'s address into esi before RwStreamRead, where cl
- * loads it after. The rest is the same code.
- * Copying stream into a local, as RwCameraStreamRead does, gets the frame (44 bytes differ then), and only the load's place is left. */
 RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 {
     RwUInt32 size, version;
@@ -481,6 +476,7 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
         RwTexDictionary *texDict;
         rwStreamTexDictionary binTexDict;
         RwUInt32 deviceId;
+        RwDevice *device = &RWSRCGLOBAL(dOpenDevice);
 
         memset(&binTexDict, 0, sizeof(binTexDict));
         /* original bug: reads the whole chunk into binTexDict, past its end if the chunk is bigger */
@@ -493,7 +489,7 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 
         /* not in Android's source, but in this binary: a dictionary for another device isn't read */
         deviceId = 0;
-        _rwDeviceSystemRequest(&RWSRCGLOBAL(dOpenDevice), rwDEVICESYSTEMGETID, &deviceId, NULL, 0);
+        _rwDeviceSystemRequest(device, rwDEVICESYSTEMGETID, &deviceId, NULL, 0);
         deviceId &= 0xFF;
         if ((RwUInt16)deviceId && binTexDict.deviceId && (RwUInt16)deviceId != binTexDict.deviceId)
         {
@@ -564,7 +560,6 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
         return NULL;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps texFiltAddr in stream's argument slot,
