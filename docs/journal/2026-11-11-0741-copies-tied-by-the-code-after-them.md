@@ -1,9 +1,8 @@
-# 2026-11-11: 41 unreferenced copies tied to the code after them, and CVector's constructor at 404350
+# 2026-11-11: 26 unreferenced copies tied to the code after them, and CVector's constructor at 404350
 
 **Done:** of the 63 copies part 3 left with no emitter within 0x400 bytes, 25 match from the file whose code follows their
 run of copies, and `404350` matches as `CVector::CVector()` from IplStore.cpp. lights.cpp's record of that name at
-`735fc0` is gone, and `735fc0` is back in asm. A sweep of every still-asm game function by the same rule found 15
-more, each with bytes that only one compiled name has.
+`735fc0` is gone, and `735fc0` is back in asm.
 
 **Learned:** a file's copies come before its code, so the code after a copy says whose it is
 ([symptoms](../symptoms/2026-11-11-0741-a-run-of-copies-belongs-to-the-code-after-it.md)).
