@@ -42,6 +42,7 @@ name,label
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
+?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 _AudioEngine,AudioEngine
 __local_src_Game_Renderer_glass_?LastTimeGlassBroken@?1??BreakGlassPhysically@CGlass@@SAXVCVector@@M@Z@4IA,unk_c72fa8
 __local_src_Game_Renderer_glass__$Ed[?aGlassPanes@CGlass@@2PAVCFallingGlassPane@@A],sub_856ba0

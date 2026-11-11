@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f2c50,src/Game/Vehicles/cargen.cpp,?GetX@CCarGenerator@@QAEMXZ,matching,32,90,,,,
 6f2c70,src/Game/Vehicles/cargen.cpp,?GetY@CCarGenerator@@QAEMXZ,matching,32,90,,,,
 6f2c90,src/Game/Vehicles/cargen.cpp,?GetZ@CCarGenerator@@QAEMXZ,matching,32,90,,,,
+6f2cb0,src/Game/Vehicles/cargen.cpp,?SetX@CCarGenerator@@QAEXM@Z,matching,32,90,,,,
 6f2cd0,src/Game/Vehicles/cargen.cpp,?SetY@CCarGenerator@@QAEXM@Z,matching,32,90,,,,
 6f2cf0,src/Game/Vehicles/cargen.cpp,?SetZ@CCarGenerator@@QAEXM@Z,matching,32,90,,,,
 6f2d10,src/Game/Vehicles/cargen.cpp,?Init@CSpecialPlateHandler@@QAEXXZ,matching,32,90,,,,

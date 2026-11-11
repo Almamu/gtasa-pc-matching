@@ -53,7 +53,7 @@ public:
     }
     CVector &operator/=(float f)
     {
-        float oof = 1.0f / f;
+        float oof = (1.0f / f);  // parentheses: CCollision::TestSphereTriangle's draft
         x *= oof;
         y *= oof;
         z *= oof;

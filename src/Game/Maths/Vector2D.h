@@ -62,9 +62,10 @@ inline void CVector2D::Normalise()
         *this *= CMaths::RecipSqrt(MagSqr);
 }
 
+// The parentheses round the sum bring CTaskComplexPartner::CreateNextSubTask's draft closer (#1706)
 inline float DotProduct(const CVector2D &v1, const CVector2D &v2)
 {
-    return v1.x * v2.x + v1.y * v2.y;
+    return (v1.x * v2.x + v1.y * v2.y);
 }
 
 inline CVector2D operator-(const CVector2D &v)

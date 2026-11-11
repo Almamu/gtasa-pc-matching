@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4d37b0,src/Game/Animation/AnimManager.cpp,?AddListLink@@YAXPAUListLink@@0@Z,matching,32,90,,,,
 4d37d0,src/Game/Animation/AnimManager.cpp,?Invert@CQuaternion@@QAEXXZ,matching,32,90,,,,
 4d3800,src/Game/Animation/AnimManager.cpp,?SetNumSequences@CAnimBlendHierarchy@@QAEXH@Z,matching,16,90,,,,
+4d3810,src/Game/Animation/AnimManager.cpp,?SetAnimSequences@CAnimBlendHierarchy@@QAEXPAVCAnimBlendSequence@@@Z,matching,16,90,,,,
 4d3820,src/Game/Animation/AnimManager.cpp,?SetCompressed@CAnimBlendHierarchy@@QAEX_N@Z,matching,16,90,,,,
 4d3830,src/Game/Animation/AnimManager.cpp,?IsUncompressed@CAnimBlendHierarchy@@QAE_NXZ,matching,16,90,,,,
 4d3840,src/Game/Animation/AnimManager.cpp,?SetRunCompressed@CAnimBlendHierarchy@@QAEX_N@Z,matching,16,90,,,,

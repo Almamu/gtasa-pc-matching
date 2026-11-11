@@ -13,7 +13,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5fe960,src/Game/Peds/PedIntelligence.cpp,?IsUserType@CEffectUserList@@QAE_NH@Z,matching,64,90,,,,
 5fe9a0,src/Game/Peds/PedIntelligence.cpp,??G@YA?AVCVector2D@@ABV0@@Z,matching,32,90,,,,
 5fe9c0,src/Game/Peds/PedIntelligence.cpp,?IsGangType@CPedType@@SA_NH@Z,matching,32,90,,,,
+5fe9e0,src/Game/Peds/PedIntelligence.cpp,?IsRespondingToEvent@CEventHandler@@QBE_NH@Z,matching,16,90,,,,
+5fe9f0,src/Game/Peds/PedIntelligence.cpp,?ResetHistory@CEventHandler@@QAEXXZ,matching,16,90,,,,
 5fea10,src/Game/Peds/PedIntelligence.cpp,?GetControlType@CTaskSimpleDuck@@QBEEXZ,matching,16,90,,,,
+5fea40,src/Game/Peds/PedIntelligence.cpp,?GetClosestEntity@CEntityScanner@@IBEPAVCEntity@@XZ,matching,16,90,,,,
 5fea50,src/Game/Peds/PedIntelligence.cpp,?SetEffectInUse@CAttractorScanner@@QAEXPAVC2dEffect@@@Z,matching,16,90,,,,
 5feac0,src/Game/Peds/PedIntelligence.cpp,?ResetTimer@CVehiclePotentialCollisionScanner@@QAEXXZ,matching,32,90,,,,
 5feb20,src/Game/Peds/PedIntelligence.cpp,??0CPedAcquaintanceScanner@@QAE@_N00@Z,matching,48,90,,,,
@@ -87,6 +90,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ff790,src/Game/Peds/PedIntelligence.cpp,?Clone@CEventOnFire@@UBEPAVCEvent@@XZ,matching,80,90,83e6e0,32,cc,83e6e0
 5ff7e0,src/Game/Peds/PedIntelligence.cpp,?GetLocalSoundLevel@CEventOnFire@@UBEMXZ,matching,16,90,,,,
 5ff7f0,src/Game/Peds/PedIntelligence.cpp,??_GCEventOnFire@@UAEPAXI@Z,matching,32,90,,,,
+5ff810,src/Game/Peds/PedIntelligence.cpp,?GetBuoyancyFraction@CEventInWater@@QAEMXZ,matching,16,90,,,,
 5ff820,src/Game/Peds/PedIntelligence.cpp,??0CEventEscalator@@QAE@XZ,matching,32,90,,,,
 5ff840,src/Game/Peds/PedIntelligence.cpp,?GetEventType@CEventEscalator@@UBEHXZ,matching,16,90,,,,
 5ff850,src/Game/Peds/PedIntelligence.cpp,?GetLifeTime@CEventEscalator@@UBEHXZ,matching,16,90,,,,
