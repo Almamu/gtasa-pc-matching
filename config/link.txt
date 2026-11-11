@@ -13221,7 +13221,6 @@ text/006924c0_ZN15CTaskSimpleDuck14StartCountDownEhb.asm
 text/006924f0_ZN15CTaskSimpleDuck14SetControlTypeEh.asm
 text/00692530_dummy_692530.asm
 text/00692550_ZN15CTaskSimpleDuck16DeleteDuckAnimCBEP21CAnimBlendAssociat.asm
-text/0069259d_nullsub_102.asm
 text/00692610_ZN15CTaskSimpleDuck10CanPedDuckEP4CPed.asm
 text/00692680_ZN33CTaskSimpleDuckWhileShotsWhizzingC2Et.asm
 text/006926e0_ZNK33CTaskSimpleDuckWhileShotsWhizzing11GetTaskTypeEv.asm
@@ -17554,9 +17553,6 @@ text/007cb2b0_rpSkinD3D9CreatePlainPipe.asm
 text/007cb390_sub_7cb390.asm
 text/007cb540_sub_7cb540.asm
 text/007cb6a0_sub_7cb6a0.asm
-text/007cb828_sub_7cb828.asm
-text/007cb8b0_sub_7cb8b0.asm
-text/007cb929_sub_7cb929.asm
 text/007cb940_Z20RpUVAnimPluginAttachv.asm
 text/007cb9b0_UVAnimOpen.asm
 text/007cba20_UVAnimClose.asm
@@ -18144,6 +18140,7 @@ text/007f17e0_RwMatrixOptimize.asm
 text/007f18a0_Z14RwMatrixUpdateP11RwMatrixTag.asm
 text/007f18b0_Z16RwMatrixMultiplyP11RwMatrixTagPKS_S2.asm
 text/007f1920_RwMatrixOrthoNormalize.asm
+text/007f1930_MatrixOrthoNormalize.asm
 text/007f1d00_Z32RwMatrixRotateOneMinusCosineSineP11RwMatrixTagPK5RwV3dff.asm
 text/007f1fd0_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType.asm
 text/007f2070_Z14RwMatrixInvertP11RwMatrixTagPKS.asm
