@@ -20,3 +20,12 @@ added in one place can flip an order further down the function (in `ProcessColMo
 flipped them back). A greedy search that wraps each single-line assignment in turn and keeps what lowers the byte count
 is cheap (about 3 s a try) and found `TestLineSphere`'s last 11 bytes. Parentheses round a whole single call are a
 FAKEMATCH (#1692); round a sum, a difference or a quotient they read as ordinary style.
+
+**More (#6, #174):** a difference in an initialiser fixed a dot product's term order further down
+(`float fCompression = (1.0f - fCompressionRatio);`, `CPhysical::ApplySpringCollisionAlt` 543d60); round the z difference
+in three tests (`(end.z - start.z) > 0.0f`) put other work between each `fcomp` and its `fnstsw` as the original does
+(`CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints` 5636a0); and round each coordinate in a header inline's
+constructor call (`CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f))` in `CPathNode::GetCoors()`) moved the
+copy of its result into a by-value argument (`CWorld::RemoveFallenPeds`/`RemoveFallenCars`). Round a lone `DotProduct`
+it fixed a store's place (`ApplySpringDampening`, FAKEMATCH #1713) and a dead x87 copy (`ProcessLineOfSightSectorList`,
+#1719). The greedy search only tries single-line statements: tests, call arguments and header inlines need trying by hand.
