@@ -107,20 +107,18 @@ void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &
 }
 #endif
 
-// A draft, left outside #ifdef NONMATCHING: SphereVsEntity only matches with its body visible (it keeps
-// pColData in a register across the calls). 2 bytes: the original adds the y test's radius and centre the other way
-// round (fld radius; fadd y), and cl loads y first whichever way it's written; x and z match. Either operand order, splitting the tests, an else-if
-// chain, one condition for all six, the tests turned round and one to eight dead locals didn't change it
+// Parentheses round each side's sum, as written here, give the original's load order in the y test (radius first);
+// without them cl loads y first whichever way round the sum is written
 bool CCollision::TestSphereBox(const CSphere &sphere, const CBox &box)
 {
-    if (sphere.m_vecCentre.x + sphere.m_fRadius < box.m_vecMin.x ||
-        sphere.m_vecCentre.x - sphere.m_fRadius > box.m_vecMax.x)
+    if ((sphere.m_vecCentre.x + sphere.m_fRadius) < box.m_vecMin.x ||
+        (sphere.m_vecCentre.x - sphere.m_fRadius) > box.m_vecMax.x)
         return false;
-    if (sphere.m_fRadius + sphere.m_vecCentre.y < box.m_vecMin.y ||
-        sphere.m_vecCentre.y - sphere.m_fRadius > box.m_vecMax.y)
+    if ((sphere.m_fRadius + sphere.m_vecCentre.y) < box.m_vecMin.y ||
+        (sphere.m_vecCentre.y - sphere.m_fRadius) > box.m_vecMax.y)
         return false;
-    if (sphere.m_vecCentre.z + sphere.m_fRadius < box.m_vecMin.z ||
-        sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+    if ((sphere.m_fRadius + sphere.m_vecCentre.z) < box.m_vecMin.z ||
+        (sphere.m_vecCentre.z - sphere.m_fRadius) > box.m_vecMax.z)
         return false;
     return true;
 }

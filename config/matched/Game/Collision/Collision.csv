@@ -39,7 +39,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 411e30,src/Game/Collision/Collision.cpp,?SortOutCollisionAfterLoad@CCollision@@SAXXZ,matching,64,90,,,,
 411e70,src/Game/Collision/Collision.cpp,?TestSphereSphere@CCollision@@SA_NABVCColSphere@@0@Z,matching,80,90,,,,
 411ec0,src/Game/Collision/Collision.cpp,?CalculateColPointInsideBox@@YAXABVCBox@@ABVCVector@@AAVCColPoint@@@Z,nonmatching,512,90,,,,
-4120c0,src/Game/Collision/Collision.cpp,?TestSphereBox@CCollision@@SA_NABVCSphere@@ABVCBox@@@Z,nonmatching,112,90,,,,
+4120c0,src/Game/Collision/Collision.cpp,?TestSphereBox@CCollision@@SA_NABVCSphere@@ABVCBox@@@Z,matching,112,90,,,,
 412130,src/Game/Collision/Collision.cpp,?ProcessSphereBox@CCollision@@SA_NABVCColSphere@@ABVCColBox@@AAVCColPoint@@AAM@Z,matching,1488,90,,,,
 412700,src/Game/Collision/Collision.cpp,?PointInTriangle@CCollision@@QAE_NABVCVector@@PBV2@@Z,matching,336,90,,,,
 412850,src/Game/Collision/Collision.cpp,?DistToLineSqr@CCollision@@SAMPBVCVector@@00@Z,matching,288,90,,,,
