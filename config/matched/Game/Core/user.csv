@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+571d70,src/Game/Core/user.cpp,?GetGameName@CVehicleModelInfo@@QAEPBDXZ,matching,16,90,,,,
 571d80,src/Game/Core/user.cpp,?Init@CPlaceName@@QAEXXZ,matching,16,90,,,,
 571d90,src/Game/Core/user.cpp,?GetForMap@CPlaceName@@QAEPAGMM@Z,matching,176,90,,,,
 571e40,src/Game/Core/user.cpp,?ProcessAfterFrontEndShutDown@CPlaceName@@QAEXXZ,matching,32,90,,,,

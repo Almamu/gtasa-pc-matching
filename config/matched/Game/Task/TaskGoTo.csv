@@ -19,6 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6674b0,src/Game/Task/TaskGoTo.cpp,??0CTaskSimpleRunNamedAnim@@IAE@XZ,matching,48,90,,,,
 6674f0,src/Game/Task/TaskGoTo.cpp,?GetTargetSideFlags@CTaskSimpleGoTo@@QAEEXZ,matching,16,90,,,,
 667500,src/Game/Task/TaskGoTo.cpp,?SetTargetSideFlags@CTaskSimpleGoTo@@QAEXE@Z,matching,32,90,,,,
+667520,src/Game/Task/TaskGoTo.cpp,?SetDontCompleteThisFrame@CTaskSimpleGoToPoint@@QAEXXZ,matching,16,90,,,,
 667530,src/Game/Task/TaskGoTo.cpp,?SetHeading@CTaskSimpleAchieveHeading@@QAEXMMM_N@Z,matching,80,90,,,,
 667580,src/Game/Task/TaskGoTo.cpp,?SetTarget@CTaskComplexGoToPointAiming@@QAEXABVCVector@@MM_N@Z,matching,112,90,,,,
 6675f0,src/Game/Task/TaskGoTo.cpp,?SetTargetAndHeading@CTaskComplexGoToPointAndStandStillAndAchieveHeading@@QAEXABVCVector@@MMMM_N@Z,matching,160,90,,,,

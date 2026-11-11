@@ -30,6 +30,8 @@ _ZN9CPathFind33GeneratePedCreationCoors_InteriorEffP7CVectorP12CNodeAddressS3_Pf
 _ZN9CPathFind4InitEv,__placed_f44d080,0
 _ZN9CPathFind6ReInitEv,__placed_f44e4e0,0
 _ZN9CPathFind8ShutdownEv,__placed_f450950,0
+_sub_4208C0,__placed_f4208c0,0
+_sub_4208D0,__placed_f4208d0,0
 _sub_4208E0,__placed_f4208e0,0
 _sub_420AA0,__placed_f420aa0,0
 _sub_44CF40,__placed_f44cf40,0

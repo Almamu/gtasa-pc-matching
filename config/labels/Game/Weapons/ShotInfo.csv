@@ -2,6 +2,8 @@ label,base,offset
 _ZN9CShotInfo10InitialiseEv,__placed_f739b60,0
 _ZN9CShotInfo6UpdateEv,__placed_f739e60,0
 _ZN9CShotInfo8ShutdownEv,__placed_f739c20,0
+_sub_739B10,__placed_f739b10,0
+_sub_739B40,__placed_f739b40,0
 loc_739bb0,__placed_f739b60,80
 loc_739c04,__placed_f739b60,164
 loc_739c57,__placed_f739c30,39

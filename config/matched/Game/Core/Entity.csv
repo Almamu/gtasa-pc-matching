@@ -7,6 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5328c0,src/Game/Core/Entity.cpp,?GetDrawLast@CBaseModelInfo@@QAEIXZ,matching,16,90,,,,
 5328d0,src/Game/Core/Entity.cpp,?SetIsLod@CBaseModelInfo@@QAEXI@Z,matching,32,90,,,,
 5328f0,src/Game/Core/Entity.cpp,?GetIsBackFaceCulled@CBaseModelInfo@@QAEIXZ,matching,16,90,,,,
+532920,src/Game/Core/Entity.cpp,?RemoveLodChild@CEntity@@QAEXXZ,matching,16,90,,,,
 532960,src/Game/Core/Entity.cpp,?Add@CPtrNodeSingleLink@@QAEXAAVCPtrListSingleLink@@@Z,matching,16,90,,,,
 532970,src/Game/Core/Entity.cpp,?Remove@CPtrNodeSingleLink@@QAEXAAVCPtrListSingleLink@@PAV1@@Z,matching,48,90,,,,
 5329a0,src/Game/Core/Entity.cpp,?Add@CPtrNodeDoubleLink@@QAEXAAVCPtrListDoubleLink@@@Z,matching,32,90,,,,

@@ -15,6 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a0500,src/Game/Vehicles/Automobile.cpp,?Set2ndSteerAngle@CVehicle@@QAEXM@Z,matching,16,90,,,,
 6a0510,src/Game/Vehicles/Automobile.cpp,?Get2ndSteerAngle@CVehicle@@QBEMXZ,matching,16,90,,,,
 6a0520,src/Game/Vehicles/Automobile.cpp,??0CDoor@@QAE@XZ,matching,32,90,,,,
+6a0580,src/Game/Vehicles/Automobile.cpp,?RetAngleWhenOpen@CDoor@@QBEMXZ,matching,16,90,,,,
 6a05a0,src/Game/Vehicles/Automobile.cpp,?SetExtraWheelPositions@CDoor@@QAEXMMMM@Z,matching,32,90,,,,
 6a05c0,src/Game/Vehicles/Automobile.cpp,?GetExtraWheelPositions@CDoor@@QAEXAAM000@Z,matching,48,90,,,,
 6a0610,src/Game/Vehicles/Automobile.cpp,?GetRearHeightAboveRoad@CAutomobile@@QBEMXZ,matching,16,90,,,,

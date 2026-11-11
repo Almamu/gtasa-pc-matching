@@ -49,6 +49,8 @@ _eh_handler_574350,__placed_x574350,24
 _eh_handler_579440,__placed_x579440,24
 _eh_unwind_574350_0,__placed_x574350,0
 _eh_unwind_579440_0,__placed_x579440,0
+_sub_572D70,__placed_f572d70,0
+_sub_572D80,__placed_f572d80,0
 _sub_573C90,__placed_f573c90,0
 loc_4410f4,__placed_f4410e0,20
 loc_53ee74,__placed_f53ee60,20

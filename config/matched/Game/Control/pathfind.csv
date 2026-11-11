@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4208c0,src/Game/Control/pathfind.cpp,?GetRegion@CNodeAddress@@QBEIXZ,matching,16,90,,,,
+4208d0,src/Game/Control/pathfind.cpp,?GetIndex@CNodeAddress@@QBEIXZ,matching,16,90,,,,
 4208e0,src/Game/Control/pathfind.cpp,?Set@CNodeAddress@@QAEXII@Z,matching,32,90,,,,
 420aa0,src/Game/Control/pathfind.cpp,?IsRegionLoaded@CPathFind@@QAE_NVCNodeAddress@@@Z,matching,32,90,,,,
 44cf40,src/Game/Control/pathfind.cpp,?SetCoors@CPathNode@@QAEXMMM@Z,matching,64,90,,,,
