@@ -242,7 +242,7 @@ public:
     float field_64;  // 0x64
     float field_68;  // 0x68
     float field_6c;  // 0x6c
-    uint8 _pad70[0x74 - 0x70];  // 0x70: not declared yet
+    float m_fDistanceBeforeChanges;  // 0x70: Process_Cam_TwoPlayer_InCarAndShooting
     float m_fFovSpeedOverOneFrame;  // 0x74: KeepTrackOfTheSpeed
     uint8 _pad78[0x7c - 0x78];  // 0x78: not declared yet
     float field_7c;  // 0x7c
@@ -344,7 +344,16 @@ public:
                            float SpeedVarDesired);
     void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                     float SpeedVarDesired);
+    static Int32 CAM_BUMPED_END_TIME;
+    static float CAM_BUMPED_DAMP_RATE;
+    static float CAM_BUMPED_MOVE_MULT;
 #endif
+    // drafts (5105c0, 519810), declared here with one of the bump statics: the declaration count keeps
+    // CEventHandler::ComputePotentialPedCollideResponse (4c27d4) and CStats::ConstructStatLine in their registers
+    void Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                               float SpeedVarDesired);
+    void Process_Cam_TwoPlayer_InCarAndShooting();
+    static Int32 CAM_BUMPED_SWING_PERIOD;
     void ProcessPedsDeadBaby();
     void Process_Cam_TwoPlayer_Separate_Cars();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
@@ -378,6 +387,7 @@ public:
     bool Process_DW_FishCam(bool bCheckValid);
     bool IsTargetInWater(const CVector &CamPos);
     CVector DoAverageOnVector(const CVector &ThingToAverage);
+    bool ProcessArrestCamOne();
     bool ProcessArrestCamTwo();
 };
 
