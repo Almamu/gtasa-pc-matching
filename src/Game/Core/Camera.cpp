@@ -3481,8 +3481,7 @@ void CCamera::ProcessFade()
             if (m_fTimeToFadeOut == 0.0f)
                 m_fFloatingFade = 0.0f;
             else
-                // FAKEMATCH (#1173): GetTimeStepInSeconds() here has cl divide by m_fTimeToFadeOut before the 1/50
-                m_fFloatingFade -= 255.0f * ((CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeOut);
+                m_fFloatingFade -= CTimer::GetTimeStepInSeconds() * 255.0f / m_fTimeToFadeOut;
             if (m_fFloatingFade <= 0.0f)
             {
                 m_bFading = false;
@@ -3496,8 +3495,7 @@ void CCamera::ProcessFade()
             if (m_fTimeToFadeOut == 0.0f)
                 m_fFloatingFade = 255.0f;
             else
-                // FAKEMATCH (#1173): as above
-                m_fFloatingFade += 255.0f * ((CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeOut);
+                m_fFloatingFade += CTimer::GetTimeStepInSeconds() * 255.0f / m_fTimeToFadeOut;
             if (m_fFloatingFade >= 255.0f)
             {
                 m_fFloatingFade = 255.0f;
@@ -3860,8 +3858,7 @@ void CCamera::ProcessMusicFade()
             if (m_fTimeToFadeMusic <= 0.0f)
                 m_fFloatingFadeMusic = 1.0f;
             else
-                // FAKEMATCH (#1173): as in ProcessFade, GetTimeStepInSeconds() has cl divide first
-                m_fFloatingFadeMusic += (CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeMusic;
+                m_fFloatingFadeMusic += CTimer::GetTimeStepInSeconds() / m_fTimeToFadeMusic;
             if (m_fFloatingFadeMusic >= 1.0f)
             {
                 m_bMusicFadedOut = false;
@@ -3880,8 +3877,7 @@ void CCamera::ProcessMusicFade()
             if (m_fTimeToFadeMusic <= 0.0f)
                 m_fFloatingFadeMusic = 0.0f;
             else
-                // FAKEMATCH (#1173): as above
-                m_fFloatingFadeMusic -= (CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeMusic;
+                m_fFloatingFadeMusic -= CTimer::GetTimeStepInSeconds() / m_fTimeToFadeMusic;
             if (m_fFloatingFadeMusic <= 0.0f)
             {
                 m_fFloatingFadeMusic = 0.0f;
