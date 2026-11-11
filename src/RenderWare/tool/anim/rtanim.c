@@ -36,9 +36,9 @@ RwFreeList RtAnimAnimationFreeListSpace;
 RwInt32 RtAnimInterpolatorInfoBlockNumEntries = 0;
 RtAnimInterpolatorInfo RtAnimInterpolatorInfoBlock[16];
 
-/* Draft, but outside NONMATCHING as RtAnimInitialize needs it. The SDK's rtanim.obj (48 build 9044) has the game's
- * bytes; it tests the free list and returns twice, where cl 13 returns the instance or NULL without a branch (neg,
- * sbb, and), as in docs/symptoms/2026-11-06-2255-a-returned-pointer-or-null-is-branchless.md. */
+/* FAKEMATCH (#1811): Android returns NULL from the test (if (!list) return NULL; return instance;), which cl 13 makes
+ * branchless (neg, sbb, and). Clearing instance and returning it once, as the SDK's HAnimOpen and UVAnimOpen do, gives
+ * the original's test and two returns */
 static void *AnimOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     RtAnimAnimationFreeList = RwFreeListCreateAndPreallocateSpace(sizeof(RtAnimAnimation),
@@ -46,12 +46,10 @@ static void *AnimOpen(void *instance, RwInt32 offset, RwInt32 size)
                                                                   _rtAnimAnimationFreeListPreallocBlocks,
                                                                   &RtAnimAnimationFreeListSpace,
                                                                   rwMEMHINTDUR_GLOBAL | rwID_ANIMANIMATION);
-    if (RtAnimAnimationFreeList)
-    {
-        return instance;
-    }
+    if (!RtAnimAnimationFreeList)
+        instance = NULL;
 
-    return NULL;
+    return instance;
 }
 
 static void *AnimClose(void *instance, RwInt32 offset, RwInt32 size)

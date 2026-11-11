@@ -228,20 +228,18 @@ RwInt32 RwEngineGetNumSubSystems(void)
     return numSubSystems;
 }
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it returns the request's 0 on failure (test, jne), where cl 13 makes the
-   result branchless (neg, sbb, and), also with the test inverted or a result local */
+/* FAKEMATCH (#1811): Android returns NULL from the test, which cl 13 makes branchless (neg, sbb, and); clearing the
+   argument and returning it once gives the original's test and jne */
 RwSubSystemInfo *RwEngineGetSubSystemInfo(RwSubSystemInfo *subSystemInfo, RwInt32 subSystemIndex)
 {
     if (!_rwDeviceSystemRequest(&RWSRCGLOBAL(dOpenDevice), rwDEVICESYSTEMGETSUBSYSTEMINFO, subSystemInfo, NULL,
                                 subSystemIndex))
     {
-        return NULL;
+        subSystemInfo = NULL;
     }
 
     return subSystemInfo;
 }
-#endif
 
 RwInt32 RwEngineGetCurrentSubSystem(void)
 {
@@ -278,19 +276,16 @@ RwInt32 RwEngineGetNumVideoModes(void)
     return -1;
 }
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it returns the request's 0 on failure (test, jne), where cl 13 makes the
-   result branchless (neg, sbb, and), also with the test inverted or a result local */
+/* FAKEMATCH (#1811): as RwEngineGetSubSystemInfo */
 RwVideoMode *RwEngineGetVideoModeInfo(RwVideoMode *modeinfo, RwInt32 modeIndex)
 {
     if (!_rwDeviceSystemRequest(&RWSRCGLOBAL(dOpenDevice), rwDEVICESYSTEMGETMODEINFO, modeinfo, NULL, modeIndex))
     {
-        return NULL;
+        modeinfo = NULL;
     }
 
     return modeinfo;
 }
-#endif
 
 RwInt32 RwEngineGetCurrentVideoMode(void)
 {
