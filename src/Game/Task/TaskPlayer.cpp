@@ -1831,12 +1831,8 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 static const float SWIM_JUMP_LAUNCH_FORCE = 8.0f;
 static const float SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM = 0.25f;
 
-#ifdef NONMATCHING
-// One difference: the original sends every `m_nSwimState = SWIM_IDLE` (a missing anim in the jump, climb, dive, breast
-// and crawl cases, and the climb's water test) to one shared `mov word ptr [edi + 0Ah], 0`, where cl stores the
-// register it has just found to be NULL (`mov word ptr [edi + 0Ah], ax`) after each test, so nothing merges and the
-// function is 0x18 bytes longer. Routing them all through one store with a goto merges them, but cl then places the
-// target elsewhere. The rest is the same code.
+// Each missing anim's `m_nSwimState = SWIM_IDLE` is the else of a test for the anim: written as Android's `if (pAnim ==
+// NULL)`, cl stores the register it has just tested (`mov [edi + 0Ah], ax`) and the six stores don't merge.
 void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
 {
     CAnimBlendAssociation *pIdle = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE_SWIM);
@@ -1889,23 +1885,24 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         if (m_nSwimAnim == ANIM_SWIM_JUMP)
         {
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_JUMP);
-            if (pAnim == NULL)
-                m_nSwimState = SWIM_IDLE;
-            else if (pAnim->GetCurrentTime() + pAnim->GetTimeStep() >=
-                     pAnim->GetTotalTime() * SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM)
+            if (pAnim)
             {
-                pAnim =
-                    CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB, 8.0f);
-                pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
-                m_nSwimAnim = ANIM_STD_CLIMB_GRAB;
+                if (pAnim->GetCurrentTime() + pAnim->GetTimeStep() >=
+                    pAnim->GetTotalTime() * SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM)
+                {
+                    pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB,
+                                                         8.0f);
+                    pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
+                    m_nSwimAnim = ANIM_STD_CLIMB_GRAB;
+                }
             }
+            else
+                m_nSwimState = SWIM_IDLE;
         }
         else if (m_nSwimAnim == ANIM_STD_CLIMB_GRAB)
         {
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
-            if (pAnim == NULL)
-                m_nSwimState = SWIM_IDLE;
-            else
+            if (pAnim)
             {
                 float fWaterZPos = 0.0f;
                 if (CWaterLevel::GetWaterLevel(pPed->GetPosition().x, pPed->GetPosition().y, pPed->GetPosition().z,
@@ -1913,6 +1910,8 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
                     fWaterZPos > pPed->GetPosition().z + 0.5f)
                     m_nSwimState = SWIM_IDLE;
             }
+            else
+                m_nSwimState = SWIM_IDLE;
         }
         else
         {
@@ -2001,12 +2000,15 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         else
         {
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_BREAST);
-            if (pAnim == NULL)
+            if (pAnim)
+            {
+                if (pPed->IsPlayer())
+                    pAnim->SetSpeed(pPed->GetPlayerData()->m_moveBlendRatio);
+                else if (m_fControlSpeed > 0.0f && m_fControlSpeed <= 1.0f)
+                    pAnim->SetSpeed(m_fControlSpeed);
+            }
+            else
                 m_nSwimState = SWIM_IDLE;
-            else if (pPed->IsPlayer())
-                pAnim->SetSpeed(pPed->GetPlayerData()->m_moveBlendRatio);
-            else if (m_fControlSpeed > 0.0f && m_fControlSpeed <= 1.0f)
-                pAnim->SetSpeed(m_fControlSpeed);
         }
         break;
     case SWIM_CRAWL:
@@ -2018,12 +2020,15 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         else
         {
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_CRAWL);
-            if (pAnim == NULL)
+            if (pAnim)
+            {
+                if (pPed->GetPlayerData())
+                    pAnim->SetSpeed(CMaths::Max(1.0f, ((CPlayerPed *)pPed)->GetButtonSprintResults(SPRINT_ON_WATER)));
+                else if (m_fControlSpeed > 1.0f)
+                    pAnim->SetSpeed(CMaths::Min(1.5f, m_fControlSpeed - 1.0f));
+            }
+            else
                 m_nSwimState = SWIM_IDLE;
-            else if (pPed->GetPlayerData())
-                pAnim->SetSpeed(CMaths::Max(1.0f, ((CPlayerPed *)pPed)->GetButtonSprintResults(SPRINT_ON_WATER)));
-            else if (m_fControlSpeed > 1.0f)
-                pAnim->SetSpeed(CMaths::Min(1.5f, m_fControlSpeed - 1.0f));
         }
         break;
     case SWIM_IDLE:
@@ -2051,7 +2056,6 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
     if (pPed->GetPlayerData() && (pPed->GetPlayerData()->m_moveBlendRatio > 0.5f || m_nSwimState == SWIM_UNDERWATER))
         CStats::UpdateStatsWhenSwimming(m_nSwimState == SWIM_UNDERWATER, m_nSwimState == SWIM_CRAWL);
 }
-#endif
 
 // .rdata, the swim heights and resistance tweaks (Android's TweakFloats)
 static const float SWIM_IDLE_HEIGHT_BELOW_WATER = 0.55f;

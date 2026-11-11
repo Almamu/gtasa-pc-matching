@@ -1083,7 +1083,8 @@ void CReplay::ProcessLookAroundCam()
             CEntity *pEntity = NULL;
             CVector Offset(CMaths::Sin(unk_97fadc) * CosPitch * unk_97fad4, CMaths::Cos(unk_97fadc) * CosPitch * unk_97fad4,
                            CMaths::Sin(unk_97fad8) * unk_97fad4);
-            CVector CamPos = CVector(unk_97f678, unk_97f674, unk_97f670) + Offset;
+            CVector CamPos;
+            CamPos = CVector(unk_97f678, unk_97f674, unk_97f670) + Offset;
             CColPoint ColPoint;
             if (CWorld::ProcessLineOfSight(CVector(unk_97f678, unk_97f674, unk_97f670), CamPos, ColPoint, pEntity, true,
                                            false, false, false, false, true, true, false))
