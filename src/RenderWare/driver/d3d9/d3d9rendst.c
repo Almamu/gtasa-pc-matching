@@ -798,11 +798,6 @@ _rwD3D9RenderStateReset(void)
 }
 #endif
 
-#ifdef NONMATCHING
-/* Registers only: every case is the same instructions, but cl gives the first case eax for param and ecx for the value
-   and rotates through the three from there, where the original starts with ecx and edx, so each case's pair is
-   renamed (ours eax, edx, ecx where the original has ecx, eax, edx). Returning from a common `return TRUE` after a
-   `break` in each case, or RwD3D9GetRenderState for the alpha reference, didn't move it */
 RwBool
 _rwD3D9RWGetRenderState(RwRenderState state, void *param)
 {
@@ -928,7 +923,6 @@ _rwD3D9RWGetRenderState(RwRenderState state, void *param)
 
     return FALSE;
 }
-#endif
 
 RwBool
 _rwD3D9RenderStateTextureAddress(RwTextureAddressMode addressMode)

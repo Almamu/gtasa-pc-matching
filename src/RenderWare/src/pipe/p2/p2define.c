@@ -11,11 +11,6 @@ static P2MemoryLimits gMemoryLimits;
  * register convention of its own, where the original and the asm still calling it pass everything on the stack */
 RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its compiler loads size into eax and StalacMiteBase into
- * edx first and aligns with lea ecx, [eax + 3], where cl loads size into ecx and adds 3; the RwError's address goes
- * through ecx and is taken before _rwerror's result is stored. Writing the alignment through a separate local, or the
- * subtraction as an assignment, changes nothing. */
 void *StalacTiteAlloc(RwUInt32 size)
 {
     size = (size + rxSTALACMASK) & ~rxSTALACMASK;
@@ -32,10 +27,7 @@ void *StalacTiteAlloc(RwUInt32 size)
 
     return gMemoryLimits.StalacTiteBase;
 }
-#endif
 
-#ifdef NONMATCHING
-/* As StalacTiteAlloc: the same loads and lea, in the 9044 compiler's order */
 void *StalacMiteAlloc(RwUInt32 size)
 {
     size = (size + rxSTALACMASK) & ~rxSTALACMASK;
@@ -52,9 +44,7 @@ void *StalacMiteAlloc(RwUInt32 size)
 
     return gMemoryLimits.StalacMiteBase - size;
 }
-#endif
 
-#ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. With lastAddress taken from newAddress at the top of
  * the loop (Android sets it at the bottom, which gives other registers), only one load is left out of place: the
  * original reads numUniqueClusters from its stack slot before the newAddress == -1 test, and the break goes past the
@@ -99,7 +89,6 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
 
     return numUniqueClusters;
 }
-#endif
 
 /* FAKEMATCH (#475): ReallocAndFixupSuperBlock, LockPipelineExpandData, _NodeCreate and PipelineTopSort are static in
  * Android and in the SDK's p2define.obj, whose compiler (48 build 9044) still passes their arguments on the stack; cl
@@ -522,7 +511,6 @@ static void PipelineTallyInputs(RxPipeline *pipeline)
 }
 #endif
 
-#ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. The `curNode->numOutputs != 0` test around the last loop
  * gives the original's extra test and jump; what's left is in the loop that renumbers the outputs: the original loads
  * data->pipeline into eax before the loop and reuses it at the loop's top (mov eax, [eax + 8]), and reads
@@ -610,7 +598,6 @@ void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
         }
     }
 }
-#endif
 
 static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
 {

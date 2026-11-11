@@ -139,9 +139,13 @@ RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBl
     return FALSE;
 }
 
+/* __forceinline in the non-matching build only: RxHeapRealloc's draft would otherwise keep a call to
+ * HeapSuperBlockCreate, which the original always inlines and has no label for (docs/decompiling.md, #373's helpers) */
+static
 #ifdef NONMATCHING
-/* only RxHeapAlloc's draft uses it; __forceinline as the SDK's object inlines it and cl 13 doesn't by itself */
-static __forceinline rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
+__forceinline
+#endif
+rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
 {
     RwChar string[256];
     RwUInt32 superBlockSize;
@@ -184,7 +188,6 @@ static __forceinline rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServic
 
     return NULL;
 }
-#endif
 
 void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size)
 {
@@ -343,10 +346,6 @@ static __forceinline void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSi
 }
 #endif
 
-#ifdef NONMATCHING
-/* Draft: everything but the first instructions matches. The original loads block into eax and makes blockHdr with
- * lea esi, [eax - 20h], reading prev through eax; cl 13 loads it into esi and adds -20h, a byte shorter. The SDK's
- * p2heap.obj (48 build 9044) has the game's bytes, so it looks like that compiler's choice, not the source's. */
 void RxHeapFree(RxHeap *heap, void *block)
 {
     rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
@@ -409,13 +408,7 @@ void RxHeapFree(RxHeap *heap, void *block)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: with HeapGrow inlined it's the right code, but laid out differently. The original saves all four registers
- * on entry and puts HeapGrow's success path (the test of blockHdr and the second HeapAllocFrom) after the error, reached
- * by a jmp; cl 13 saves ebx and esi only once the search has failed and keeps that path in line. Some temporaries are
- * in other registers too. The SDK's p2heap.obj (48 build 9044) has the game's bytes. */
 void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 {
     size = (size + 31) & ~31;
@@ -451,7 +444,6 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
     RWERRORCORE((E_RW_NOMEM, size));
     return NULL;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Draft: with HeapRealloc, HeapReallocLarger and HeapReallocSmaller inlined it's the right code in other registers:

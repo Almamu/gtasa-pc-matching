@@ -114,9 +114,6 @@ D3D9WorldSectorAllInOnePipelineInit(RxPipelineNode *node)
     return TRUE;
 }
 
-/* Draft, kept compiled as the pipeline init refers to it: the original reloads object into edx after the call to
-   _rwD3D9LightsGlobalEnable and takes the light list with lea edi, [edx + 40h], where cl loads it into edi and adds;
-   the rest is the same. Taking the list's terminator before the lightFrame increment changed nothing */
 static void
 D3D9WorldSectorDefaultLightingCallback(void *object)
 {

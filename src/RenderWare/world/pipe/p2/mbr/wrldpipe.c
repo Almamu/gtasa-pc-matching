@@ -61,7 +61,6 @@ _rpD3D9AddDynamicGeometry(RpGeometry *geometry)
     D3D9DynamicGeometry = entry;
 }
 
-#ifdef NONMATCHING
 /* The 9044 compiler's prologue: the original saves esi on entry, before it tests the list head, where cl sinks the
    push past that test (docs/symptoms/2026-11-11-1114-the-sdks-idioms-dont-move-the-sunk-pushes.md), 7 bytes. With
    D3D9DynamicGeometry read for both the start and the test, cl also kept the head in esi and the geometry in edx, the
@@ -97,7 +96,6 @@ _rpD3D9RemoveDynamicGeometry(RpGeometry *geometry)
         entry = entry->next;
     }
 }
-#endif
 
 static void D3D9WorldRestoreCallback(void);
 

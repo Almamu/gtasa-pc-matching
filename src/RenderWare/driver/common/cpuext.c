@@ -1,9 +1,6 @@
-/* only the _rwCPUGetCPUName and _rwCPUGetOSName drafts use these */
-#ifdef NONMATCHING
 #include <string.h>
 
 #include <windows.h>
-#endif
 
 #include <rwcore.h>
 
@@ -487,11 +484,7 @@ RwBool _rwCPUHave3DNow(void)
     return result;
 }
 
-#ifdef NONMATCHING
-/* The operating system's name and version, as text: in the SDK's object, not in Android's.
-   Draft: the code is the original's, but cl aligns the frame (push ebp / mov ebp, esp / and esp, -8, 0xa4 bytes of
-   locals) where the original has a plain sub esp, 9Ch, so every stack offset is 4 off. It's the memset of osvi:
-   without it the frame isn't aligned (docs/symptoms/2026-11-11-1137-a-memset-local-can-align-the-frame.md) */
+/* The operating system's name and version, as text: in the SDK's object, not in Android's */
 RwBool _rwCPUGetOSName(RwChar *osName)
 {
     OSVERSIONINFOEX osvi;
@@ -579,4 +572,3 @@ RwBool _rwCPUGetOSName(RwChar *osName)
 
     return TRUE;
 }
-#endif

@@ -194,7 +194,6 @@ void PNGFlush(png_structp png_ptr)
 {
 }
 
-#ifdef NONMATCHING
 /* Not matching: one byte differs. The SDK's rtpng.obj (48 build 9044) has the game's bytes, which store the palette's
    alpha with `mov [edi + eax - 1], dl` (trans as the base) where cl 13 has `mov [eax + edi - 1], dl`; `trans[i]`,
    `*(trans + i)`, `i[trans]` and a cast all compile the same. palette starts out NULL only so cl gives it a stack slot of
@@ -341,7 +340,6 @@ RwImage *RtPNGImageWrite(RwImage *image, const RwChar *imageName)
 
     return image;
 }
-#endif
 
 RwImage *RtPNGImageRead(const RwChar *imageName)
 {

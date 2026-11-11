@@ -119,11 +119,6 @@ RwUInt32 _IoSpecSearch4Cluster(RxIoSpec *iospec, RxClusterDefinition *clusterDef
     return (RwUInt32)-1;
 }
 
-#ifdef NONMATCHING
-/* Draft: the code is the original's, but the SDK's p2dep.obj (48 build 9044, the game's bytes) pushes all four
- * registers on entry with a 4-byte frame, and keeps the loop's two counters in node's and clusterDef's argument
- * slots; cl takes an 8-byte frame, pushes ebp, esi and edi after the first test and keeps one counter in a local of its
- * own (docs/symptoms/*keeps-locals-in-argument-slots*). */
 void _PropDownElimPath(RxPipeline *pipeline, RxPipelineNode *node, RxClusterDefinition *clusterDef)
 {
     RwUInt32 i;
@@ -164,7 +159,6 @@ void _PropDownElimPath(RxPipeline *pipeline, RxPipelineNode *node, RxClusterDefi
         }
     }
 }
-#endif
 
 /* As _ReqCreate, PC's code returns NULL on its own */
 static RwScopeTrace *_ScopeTraceCreate(RwScopeTrace **headref)
@@ -338,11 +332,6 @@ static __forceinline RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline 
 }
 #endif
 
-#ifdef NONMATCHING
-/* Draft: only two jumps differ. The two out-of-memory errors' blocks come after the function in the same order and
- * with the same code as the original's, but the original's first block is the second error's and the second the
- * first's. Testing the results with == NULL, assigning drivingreqe on its own line, folding the forcePresent test into
- * the first error's, or swapping the NOCHANGE branches didn't change the order. */
 RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPipeline *pipeline)
 {
     RwUInt32 i, j, k;
@@ -413,7 +402,6 @@ RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPipeline 
 
     return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Draft: one instruction is out of place. In the inlined _ScopeTraceMerge the original loads stheadref between p's

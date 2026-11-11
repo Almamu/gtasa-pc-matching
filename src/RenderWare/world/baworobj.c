@@ -233,9 +233,6 @@ static RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *cameraExt, RwInt32 nNum
     return TRUE;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and its compiler adds the
- * extension's offset to the object once and addresses the members from the sum, where cl 13 folds the offset into each
- * address, and it stores the camera back into its argument's slot before the tail call. */
 static RwCamera *WorldCameraBeginUpdate(RwCamera *camera)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -246,8 +243,6 @@ static RwCamera *WorldCameraBeginUpdate(RwCamera *camera)
     return cameraExt->oldBeginUpdate(camera);
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads RwEngineInstance
- * first and adds the extension's offset to the camera, where cl 13 folds the offset into the jump's address. */
 static RwCamera *WorldCameraEndUpdate(RwCamera *camera)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -1074,9 +1069,6 @@ RpAtomic *RpAtomicForAllWorldSectors(RpAtomic *atomic, RpWorldSectorCallBack cal
 }
 #endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads the sector before
- * saving the registers and takes the list's address with lea, where cl 13 loads it after and adds. */
 /* PC's sectors have only the one list of atomics, so this is RpWorldSectorForAllCollisionAtomics */
 RpWorldSector *RpWorldSectorForAllAtomics(RpWorldSector *sector, RpAtomicCallBack callback, void *data)
 {
@@ -1112,11 +1104,7 @@ RpWorldSector *RpWorldSectorForAllAtomics(RpWorldSector *sector, RpAtomicCallBac
 
     return sector;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads the sector before
- * saving the registers and takes the list's address with lea, where cl 13 loads it after and adds. */
 RpWorldSector *RpWorldSectorForAllCollisionAtomics(RpWorldSector *sector, RpAtomicCallBack callback, void *data)
 {
     RwLLLink *cur, *end;
@@ -1151,11 +1139,7 @@ RpWorldSector *RpWorldSectorForAllCollisionAtomics(RpWorldSector *sector, RpAtom
 
     return sector;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it unlinks the dummy tie
- * before restoring the registers on the sector loop's early return, where cl 13 interleaves them. */
 RpWorldSector *RpWorldSectorForAllLights(RpWorldSector *sector, RpLightCallBack callback, void *data)
 {
     RwLLLink *cur, *end;
@@ -1219,7 +1203,6 @@ RpWorldSector *RpWorldSectorForAllLights(RpWorldSector *sector, RpLightCallBack 
 
     return sector;
 }
-#endif
 
 static RpAtomic *WorldAddClumpAtomic(RpAtomic *atomic, void *data)
 {

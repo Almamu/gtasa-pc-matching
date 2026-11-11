@@ -150,11 +150,6 @@ RwCamera *RwCameraStreamRead(RwStream *streamArg)
     }
 }
 
-#ifdef NONMATCHING
-/* The SDK's babincam.obj has the game's bytes. Its compiler keeps size in stream's stack slot, once stream is in ebx,
- * where cl adds a push ecx for it, and pushes esi on entry where cl pushes it after the first return
- * (docs/symptoms/*keeps-locals-in-argument-slots*)
- * Copying stream into a local, as RpLightStreamRead does, frees its slot for size and gets the frame, but esi still goes on after the first return. */
 RwCameraChunkInfo *RwCameraChunkInfoRead(RwStream *stream, RwCameraChunkInfo *cameraChunkInfo, RwInt32 *bytesRead)
 {
     RwUInt32 size, readSize;
@@ -184,4 +179,3 @@ RwCameraChunkInfo *RwCameraChunkInfoRead(RwStream *stream, RwCameraChunkInfo *ca
 
     return cameraChunkInfo;
 }
-#endif

@@ -139,11 +139,6 @@ void _rwResHeapFree(void *memory)
     }
 }
 
-#ifdef NONMATCHING
-/* Draft: everything but the first two instructions matches. The original (and the SDK's resmem.obj, stamped 48 build
- * 9044) loads size into eax and takes `lea ecx, [eax + 0x1f]`; cl loads it straight into ecx and adds. A local for the
- * rounded size, rounding after the loop's set-up, `size += 31; size &= ~31;` and `& 0xFFFFFFE0` didn't change it.
- * p2define.c's StalacTiteAlloc and StalacMiteAlloc are drafts for the same load. */
 void *_rwResHeapAlloc(void *resHeap, RwUInt32 size)
 {
     rwResHeapHeader *heapInfo = (rwResHeapHeader *)resHeap;
@@ -186,7 +181,6 @@ void *_rwResHeapAlloc(void *resHeap, RwUInt32 size)
 
     return targetBlock + 1;
 }
-#endif
 
 void *_rwResHeapCalloc(void *resHeap, RwUInt32 num, RwUInt32 size)
 {
@@ -200,10 +194,6 @@ void *_rwResHeapCalloc(void *resHeap, RwUInt32 num, RwUInt32 size)
     return mem;
 }
 
-#ifdef NONMATCHING
-/* Draft: the code is the original's, but the original (and the SDK's resmem.obj, stamped 48 build 9044) pushes ebp on
- * entry, where cl pushes it only on the paths that use it, and it takes the rounded size with `lea edx, [eax + 0x1f]`
- * as _rwResHeapAlloc does. That compiler's prologues (docs/symptoms/*saves-registers-and-returns-differently*). */
 void *_rwResHeapRealloc(void *memory, RwUInt32 size)
 {
     rwResHeapBlockHeader *block = (rwResHeapBlockHeader *)memory - 1;
@@ -313,7 +303,6 @@ void *_rwResHeapRealloc(void *memory, RwUInt32 size)
 
     return memory;
 }
-#endif
 
 RwBool _rwResHeapGetStats(void *resHeap, RwUInt32 *totalAllocated, RwUInt32 *totalFree, RwUInt32 *largestAllocated,
                           RwUInt32 *largestFree, RwUInt32 *smallestAllocated, RwUInt32 *smallestFree)

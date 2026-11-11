@@ -343,7 +343,6 @@ RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, RwInt32 d
     return best;
 }
 
-#ifdef NONMATCHING
 /* Draft, 31 bytes off, at the end: the original adds the scaled colour to the leaf's by loading each of the leaf's
    channels and adding the scaled one to it (fld [esi + 8] / fadd st(2)), popping the leftover copies after, where cl
    adds the leaf's channel in memory to the scaled one, as in LeafAddPixel. RwRGBARealAdd either way round, the four
@@ -413,9 +412,7 @@ _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, R
 
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
 /* LeafAddPixel: external, as the SDK's compiler passes a static's arguments on the stack where cl 13 uses registers,
    with color copied as in RpLightStreamRead (FAKEMATCH #563), which frees its argument slot for the fild temporaries as
    the original has them. Only the last adds differ (28 bytes): the original loads each accumulated channel and adds the
@@ -452,6 +449,7 @@ void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *colorArg, RwReal weight)
 }
 
 
+#ifdef NONMATCHING
 void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
 {
     RwInt32 stride = img->stride;

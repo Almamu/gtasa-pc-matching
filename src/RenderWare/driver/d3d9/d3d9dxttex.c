@@ -514,10 +514,6 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 /* Still in asm (sub_81f360) */
 RwRaster *RwD3D9RasterStreamReadDDS(RwStream *stream);
 
-#ifdef NONMATCHING
-/* The frame: cl gives fullPathName 8-byte alignment for the inlined memcpy into it (the variable-length rep movsd), with
-   an ebp frame and and esp, -8, where the original has a plain sub esp, 108h. Without the memcpy (rwstrncpy or memmove
-   instead) the frame is the original's, so the rest can't be compared until that's solved */
 RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 {
     RwChar fullPathName[256];
@@ -645,7 +641,6 @@ RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 
     return NULL;
 }
-#endif
 
 RwBool RwD3D9RasterIsCompressed(const RwRaster *raster)
 {

@@ -840,11 +840,6 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
 }
 #endif
 
-#ifdef NONMATCHING
-/* The frame: the original keeps lighting in object's argument slot and forceBlack in type's, both dead after
-   _rwD3D9EnableClippingIfNeeded, so it has no locals; cl doesn't put a local whose address is taken in an argument slot,
-   and gives lighting one of its own (push ecx), which moves every slot by 4. The rest is the same but for repEntry's
-   header being loaded into edi before its index buffer is read */
 void _rwD3D9AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;
@@ -970,7 +965,6 @@ void _rwD3D9AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt
     }
 }
 
-#endif
 
 RwBool _rwD3D9MaterialMatFXHasBumpMap(const RpMaterial *material)
 {
@@ -1271,9 +1265,6 @@ RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwRenderState nStat
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The prologue: the original pushes edi with the others, before effectTexture's test, where cl pushes it after,
-   and the early return of baseTexture then has no pop edi */
 RwTexture *_rpMatFXSetupBumpMapTexture(const RwTexture *baseTexture, const RwTexture *effectTexture)
 {
     RwTexture *texture = NULL;
@@ -1305,7 +1296,6 @@ RwTexture *_rpMatFXSetupBumpMapTexture(const RwTexture *baseTexture, const RwTex
     return texture;
 }
 
-#endif
 
 RxPipeline *RpMatFXGetD3D9Pipeline(RpMatFXD3D9Pipeline d3d9Pipeline)
 {

@@ -89,11 +89,6 @@ static
 #endif
 RwInt32 anisotGetSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
 
-#ifdef NONMATCHING
-/* The SDK's rpanisot.obj has the game's bytes. cl 13 merges the three `return FALSE` tails into one block at the end,
-   reached with `jl`, where the SDK's compiler (48 build 9044) gives each failure its own `xor eax, eax / ret` in line
-   after a `jge` (docs/symptoms/2026-11-06-1805-renderwares-compiler-doesnt-merge-identical-tails.md). Nested ifs with a
-   return in each arm merge the same way. */
 RwBool RpAnisotPluginAttach(void)
 {
     if (RwEngineRegisterPlugin(0, rwID_ANISOTPLUGIN, anisotOpen, anisotClose) < 0)
@@ -118,7 +113,6 @@ RwBool RpAnisotPluginAttach(void)
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
 static

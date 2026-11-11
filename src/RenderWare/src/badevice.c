@@ -79,7 +79,6 @@ static __forceinline RwBool CorePluginAttach(void)
     return state >= 0;
 }
 
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance before fl->entrySize, cl 13 after it */
 static void *MallocWrapper(RwFreeList *fl, RwUInt32 hint)
 {
     return RwMalloc(fl->entrySize, hint);
@@ -348,9 +347,6 @@ RwMetrics *RwEngineGetMetrics(void)
     return RWSRCGLOBAL(metrics);
 }
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance into eax and keeps lea esi, [eax + 0x10], and
-   rotates eax, ecx, edx for the later loads, where cl 13 loads straight into esi (add esi, 0x10) */
 RwBool RwEngineStop(void)
 {
     RwBool result;
@@ -368,7 +364,6 @@ RwBool RwEngineStop(void)
 
     return result;
 }
-#endif
 
 #ifdef NONMATCHING
 /* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance into eax and keeps lea esi, [eax + 0x10], and
@@ -485,11 +480,6 @@ RwBool RwEngineTerm(void)
     return result;
 }
 
-/* A draft, and out of the #ifdef for the FreeWrapper it brings, which is static and matches. CorePluginAttach and MallocWrapper
-   are out for it too */
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it keeps one of the inlined CorePluginAttach's spilled results in
-   memFuncs' argument slot, where cl 13 gives it a slot of its own (sub esp, 0x1c against 0x18). Everything else matches,
-   docs/symptoms/*keeps-locals-in-argument-slots* */
 RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags, RwUInt32 resArenaSize)
 {
     RwBool result = FALSE;
