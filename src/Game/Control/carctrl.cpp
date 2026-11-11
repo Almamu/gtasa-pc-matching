@@ -8862,8 +8862,10 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 #ifdef NONMATCHING
 // Unlike Android's: the time test is a 64-bit integer compare, and the wobble adds the link's whole 16-bit address (no
 // GetIndex() mask) to RandomSeed as a signed int (the cast stands for that: CLinkAddress's Address is private). Still
-// differs: the original works out the x and y wobble sums separately (cl merges ours), stores DirVec1.z and DirVec2.z
-// later, and keeps the second OneWayLaneOffset's link pointer in another register
+// differs (648 bytes, 47 instructions): the original works out the x and y wobble sums separately (cl merges ours),
+// stores DirVec1.z and DirVec2.z later, and keeps the second OneWayLaneOffset's link pointer in another register.
+// Brackets round Interp's quotient and DirVec1.x's product took it from 716 bytes; separate z stores in either
+// order and (UInt16)/(Int16)/(UInt8)/(Int32)/(UInt32) casts on either wobble sum didn't help
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;
@@ -8909,8 +8911,8 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
             return;
         }
 
-        Interp = (float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink) /
-                 (float)pVehicle->AutoPilot.TimeToGetToNextLink;
+        Interp = ((float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink) /
+                 (float)pVehicle->AutoPilot.TimeToGetToNextLink);
 
         OldDirX =
             (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
@@ -8940,7 +8942,7 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 
         {
             CVector DirVec1, DirVec2;
-            DirVec1.x = ((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) & 7) - 3) * 0.009f;
+            DirVec1.x = (((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) & 7) - 3) * 0.009f);
             DirVec1.y =
                 ((Int32)(((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) >> 3) & 7) - 3) * 0.009f;
             DirVec2.x = ((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.NewLink) & 7) - 3) * 0.009f;
