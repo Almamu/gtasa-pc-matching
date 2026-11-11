@@ -621,10 +621,6 @@ const RwChar *RpUVAnimGetName(const RpUVAnim *anim)
     return data->name;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's epilogues: the game returns a failed RtAnimInterpolatorCreate's NULL through an epilogue of
- * its own with the 0 left in eax, where cl jumps to the other failure's, and it clears eax before the pops where cl
- * does it after three of them. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. */
 RpMaterial *RpMaterialSetUVAnim(RpMaterial *material, RpUVAnim *anim, RwUInt32 slot)
 {
     RpUVAnimMaterialExtension *materialExt = MATERIALUVANIMEXTFROMMATERIAL(material);
@@ -649,7 +645,6 @@ RpMaterial *RpMaterialSetUVAnim(RpMaterial *material, RpUVAnim *anim, RwUInt32 s
 
     return material;
 }
-#endif
 
 RpUVAnimInterpolator *RpMaterialUVAnimGetInterpolator(RpMaterial *material, RwUInt32 slot)
 {
