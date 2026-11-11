@@ -535,8 +535,8 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 
 // IsPositionOccluded's CVector takes the coordinates written out, each quotient in parentheses (GetX(), or the
 // quotients without them or as `* 0.125f`, put one fild two instructions late, 4 bytes; see
-// docs/symptoms/2026-11-11-1525-*). The rest is in an `else` after the height test's `return false`, which gives the original's layout (104 bytes
-// without it)
+// docs/symptoms/2026-11-11-1525-*). The rest is in an `else` after the height test's `return false`, which gives the
+// original's layout (104 bytes without it)
 Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 {
     float XDiff, YDiff, ZDiff;
