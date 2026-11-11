@@ -165,12 +165,6 @@ void CShadows::AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoo
     }
 }
 
-// A draft, though outside #ifdef NONMATCHING: StoreShadowForVehicle only matches with its body in the file (the matching
-// build compiles it but doesn't link it, as it isn't accepted).
-// 4 bytes from the original, in the x87 code that fades the shadow out: after working out ShadowStrength, the original
-// drops MaxDist * 0.75 with fxch st(1); fstp st(0) and this with fstp st(1), which moves everything after it by 2 bytes,
-// and the original pops it again at the join (fstp st(0) twice). A local for MaxDist * 0.75, the strength declared in the
-// block, the product turned round and 1 to 7 unused locals changed nothing
 bool CShadows::StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                  float ForwardY, float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green,
                                  UInt8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree,
@@ -189,7 +183,7 @@ bool CShadows::StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVe
             Dist = CMaths::Sqrt(DistSqr);
             if (!(Dist < MaxDist * 0.75f))
             {
-                ShadowStrength = 1.0f - (Dist - MaxDist * 0.75f) * (4.0f / MaxDist);
+                ShadowStrength = (1.0f - (Dist - MaxDist * 0.75f) * (4.0f / MaxDist));
                 Brightness = Brightness * ShadowStrength;
                 Red = Red * ShadowStrength;
                 Green = Green * ShadowStrength;
@@ -667,9 +661,10 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
 // the original still copies dir into the argument and works out ShadowPos.x -= ShadowDisplacementX * 2.5f before the
 // stack is popped after CalcPedShadowValues, where this does it after. Moving the local, and writing the subtraction,
 // the 2.5 product or dir another way changed nothing
-bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
+void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                    float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
+    Int32 Unused1 = 0;
     CRealTimeShadow *pRealTimeShadow = pPhysical->m_pRealTimeShadow;
     if (pRealTimeShadow)
     {
@@ -702,8 +697,8 @@ bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
                 pRealTimeShadow->DrawBorderAroundTexture(borderColor);
 
                 CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
-                float azimuth = CMaths::ATan2(sunVec.x, sunVec.y) * (180.0f / PI);
-                float elevation = CMaths::ATan2(sunVec.y, sunVec.z) * (180.0f / PI);
+                float azimuth = (CMaths::ATan2(sunVec.x, sunVec.y) * (180.0f / PI));
+                float elevation = (CMaths::ATan2(sunVec.y, sunVec.z) * (180.0f / PI));
                 RwFrame *pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
 
                 CVector dir(RwFrameGetMatrix(pLightFrame)->at);
@@ -711,7 +706,7 @@ bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
 
                 CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY,
                                     &ShadowDisplacementX, &ShadowDisplacementY);
-                ShadowPos.x -= ShadowDisplacementX * 2.5f;
+                ShadowPos.x -= (ShadowDisplacementX * 2.5f);
                 ShadowPos.y -= ShadowDisplacementY * 2.5f;
 
                 const float SHADOW_SCALE_FACTOR = 1.5f;
@@ -719,11 +714,9 @@ bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
                                         ShadowFrontY * SHADOW_SCALE_FACTOR, ShadowSideX * SHADOW_SCALE_FACTOR,
                                         ShadowSideY * SHADOW_SCALE_FACTOR, ShadowStrength, ShadowStrength,
                                         ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
-                return true;
             }
         }
     }
-    return false;
 }
 #endif
 

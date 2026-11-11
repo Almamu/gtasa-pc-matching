@@ -1477,13 +1477,12 @@ typedef struct _D3DCAPS9
 // no name in Android: the light CCustomCarEnvMapPipeline sets for the car's specular pass
 extern D3DLIGHT9 unk_c02cb0;
 
-#ifdef NONMATCHING
-// Draft: only the prologue differs, xor eax, eax before push edi in the original against after it here
 void CClouds::RenderHorizon()
 {
     memset(&unk_c02cb0, 0, sizeof(unk_c02cb0));
 
-    CVector dir = *(CVector *)RwMatrixGetAt(RwFrameGetMatrix(RpLightGetFrame(pDirect)));
+    RwMatrix *pMatrix = RwFrameGetMatrix(RpLightGetFrame(pDirect));
+    CVector dir = pMatrix->at;
     dir.Normalise();
     unk_c02cb0.Direction = dir;
 
@@ -1506,11 +1505,13 @@ void CClouds::RenderHorizon()
     unk_c02cb0.Attenuation1 = 0.0f;
     unk_c02cb0.Attenuation2 = 0.0f;
 }
-#endif
 
 #ifdef NONMATCHING
-// Draft: the original works out the three tests of the caps into byte registers before testing any of them (cmp, sbb,
-// inc for the texture count), where cl here tests each as it goes
+// Draft, 23 bytes off: the original works out the three tests of the caps into byte registers before testing any of them
+// (cmp, sbb, inc for the texture count). Plain bool8 locals get folded into the tests (48 bytes off); the made-up struct
+// below stops that and gives the original's first 0x33 bytes exactly. Still different: the original puts its return 0
+// straight after the first test (jne over it) and returns the last flag as movzx eax, al; and eax, 1, where cl here jumps
+// forward to a shared return 0 and gives a plain and eax, 1. Not tried: the three flags as an inlined helper's arguments
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
@@ -1518,11 +1519,12 @@ RwBool IsEnvirinmentMappingSupprted()
     if (pCaps->MaxTextureBlendStages <= 1)
         return FALSE;
 
-    bool8 bTextures = pCaps->MaxSimultaneousTextures >= 2;
-    bool8 bMultiplyAdd = (pCaps->TextureOpCaps >> 24) & 1;  // D3DTEXOPCAPS_MULTIPLYADD
-    bool8 bBlendFactorAlpha = (pCaps->TextureOpCaps >> 13) & 1;  // D3DTEXOPCAPS_BLENDFACTORALPHA
-    bool8 bSpecular = (pCaps->ShadeCaps >> 9) & 1;  // D3DPSHADECAPS_SPECULARGOURAUDRGB
-
-    return bTextures && bBlendFactorAlpha && bMultiplyAdd && bSpecular;
+    struct { UInt8 a, b, c; } f;
+    f.a = pCaps->MaxSimultaneousTextures >= 2;
+    f.b = (pCaps->TextureOpCaps >> 24) & 1;
+    f.c = (pCaps->TextureOpCaps >> 13) & 1;
+    if (!f.a || !f.c || !f.b)
+        return FALSE;
+    return (bool8)(pCaps->ShadeCaps >> 9) & 1;
 }
 #endif
