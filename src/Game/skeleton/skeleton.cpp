@@ -540,7 +540,7 @@ RwBool RsLoadPresetViews()
                 src = dst = line;
                 while (*src)
                 {
-                    // FAKEMATCH (#859): the original widens the char with movzx; the cast gets it, as /J does with none
+                    // isprint takes an unsigned char's value, so the cast (Android's char is unsigned and has none)
                     if (isprint((RwUInt8)*src))
                         *dst++ = *src;
                     src++;

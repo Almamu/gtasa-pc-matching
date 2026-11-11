@@ -1379,22 +1379,11 @@ void CSimpleVariablesSaveStructure::Extract(uint32 &versionNum)
 
     CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText = m_bHasDisplayedPlayerQuitEnterCarHelpText;
 
-    // FAKEMATCH (#1319): CCheat::ActivateCheat written out; the original inlines it here, though PC's is out of line
     if (m_bTaxiNitroCheat)
-    {
-        if (CCheat::m_aCheatFunctions[CCheat::TAXINITRO_CHEAT])
-            CCheat::m_aCheatFunctions[CCheat::TAXINITRO_CHEAT]();
-        else
-            CCheat::m_aCheatsActive[CCheat::TAXINITRO_CHEAT] = !CCheat::m_aCheatsActive[CCheat::TAXINITRO_CHEAT];
-    }
+        CCheat::ActivateCheat(CCheat::TAXINITRO_CHEAT);
 
     if (m_bPimpCheat)
-    {
-        if (CCheat::m_aCheatFunctions[CCheat::PIMP_CHEAT])
-            CCheat::m_aCheatFunctions[CCheat::PIMP_CHEAT]();
-        else
-            CCheat::m_aCheatsActive[CCheat::PIMP_CHEAT] = !CCheat::m_aCheatsActive[CCheat::PIMP_CHEAT];
-    }
+        CCheat::ActivateCheat(CCheat::PIMP_CHEAT);
 }
 
 // CObjectSaveStructure::m_FlagsNeededByScripts: the physical flags scripts set on an object, one bit each (names

@@ -1083,7 +1083,8 @@ void CReplay::ProcessLookAroundCam()
             CEntity *pEntity = NULL;
             CVector Offset(CMaths::Sin(unk_97fadc) * CosPitch * unk_97fad4, CMaths::Cos(unk_97fadc) * CosPitch * unk_97fad4,
                            CMaths::Sin(unk_97fad8) * unk_97fad4);
-            CVector CamPos = CVector(unk_97f678, unk_97f674, unk_97f670) + Offset;
+            CVector CamPos;
+            CamPos = CVector(unk_97f678, unk_97f674, unk_97f670) + Offset;
             CColPoint ColPoint;
             if (CWorld::ProcessLineOfSight(CVector(unk_97f678, unk_97f674, unk_97f670), CamPos, ColPoint, pEntity, true,
                                            false, false, false, false, true, true, false))
@@ -1526,8 +1527,7 @@ void CReplay::RestoreStuffFromMem()
         }
     }
 
-    // FAKEMATCH (#1050): 0xd78 is sizeof(CCamera), which Camera.h doesn't declare that far yet
-    memcpy(&TheCamera, pStoredCam, 0xd78);
+    memcpy(&TheCamera, pStoredCam, sizeof(CCamera));
     delete pStoredCam;
     pStoredCam = NULL;
     RestorePlayerInfoVariables();
@@ -1622,9 +1622,8 @@ void CReplay::StorePlayerInfoVariables()
 
 void CReplay::StoreStuffInMem()
 {
-    // FAKEMATCH (#1050): 0xd78 is sizeof(CCamera), which Camera.h doesn't declare that far yet
-    pStoredCam = new uint8[0xd78];
-    memcpy(pStoredCam, &TheCamera, 0xd78);
+    pStoredCam = new uint8[sizeof(CCamera)];
+    memcpy(pStoredCam, &TheCamera, sizeof(CCamera));
     StorePlayerInfoVariables();
 
     unk_97fb60 = CTimer::m_snTimeInMilliseconds;

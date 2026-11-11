@@ -3,7 +3,9 @@
 // header change flips it
 struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
 struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
-struct PedGroupPad10;
+struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
+struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
+struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1079,7 +1081,10 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 
 #ifdef NONMATCHING
 // all but two spots match: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this
-// sets al first, and the second GetEventType comparison loads the two events in another order (#56)
+// sets al first, and the second GetEventType comparison loads the two events in another order (#56). Taking the two
+// base events into locals first (`pHighest`, `pCurrent`, then `pHighest->GetEventType() == pCurrent->GetEventType()`)
+// gives the original's comparison, but a `CPed *pMember` local in the resync loop flips it back, so it goes by symbol
+// numbers. The resync jump stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();
@@ -1289,7 +1294,8 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
+// CPedGroupIntelligence::GetGroupSequenceTaskID's out-of-line copy (5f6580), which only it emits. Its own asm stays linked.
 // the code is the original's, but cl gives the locals other stack slots (iSequenceTaskID and pLeader swap, pVehicle
 // moves), and the inlined SetDefaultTask picks other registers; reordering the declarations made it worse
 CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent &rEvent, CPedGroup *pPedGroup,
@@ -1449,7 +1455,6 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent
 
     return NULL;
 }
-#endif
 
 CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderExitedCar(const CEvent &rEvent, CPedGroup *pPedGroup,
                                                                    CPed *pOriginatorPed)

@@ -19,7 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 563500,src/Game/Core/World.cpp,?FindObjectsInRangeSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@M_NPAFFPAPAVCEntity@@@Z,matching,192,90,,,,
 5635c0,src/Game/Core/World.cpp,?FindObjectsOfTypeInRangeSectorList@CWorld@@SAXIAAVCPtrList@@ABVCVector@@M_NPAFFPAPAVCEntity@@@Z,matching,208,90,,,,
 563690,src/Game/Core/World.cpp,?CheckBlockListIntegrity@CWorld@@SAXXZ,matching,16,90,,,,
-5636a0,src/Game/Core/World.cpp,?ProcessVerticalLineSectorList_FillGlobeColPoints@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAPAVCEntity@@_NPAVCStoredCollPoly@@@Z,nonmatching,416,90,,,,
+5636a0,src/Game/Core/World.cpp,?ProcessVerticalLineSectorList_FillGlobeColPoints@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAPAVCEntity@@_NPAVCStoredCollPoly@@@Z,matching,416,90,,,,
 563840,src/Game/Core/World.cpp,?RemoveStaticObjects@CWorld@@SAXXZ,matching,272,90,,,,
 563950,src/Game/Core/World.cpp,?TestForBuildingsOnTopOfEachOther@CWorld@@SAXAAVCPtrList@@@Z,nonmatching,128,90,,,,
 5639d0,src/Game/Core/World.cpp,?TestForUnusedModels@CWorld@@SAXAAVCPtrList@@PAH@Z,matching,64,90,,,,
@@ -53,8 +53,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 565800,src/Game/Core/World.cpp,?SetPedsChoking@CWorld@@SAXMMMMPAVCEntity@@@Z,matching,496,90,,,,
 5659f0,src/Game/Core/World.cpp,?SetCarsOnFire@CWorld@@SAXMMMMPAVCEntity@@@Z,matching,384,90,,,,
 565b70,src/Game/Core/World.cpp,?SprayPaintWorld@CWorld@@SAHAAVCVector@@0M_N@Z,matching,320,90,,,,
-565cb0,src/Game/Core/World.cpp,?RemoveFallenPeds@CWorld@@SAXXZ,nonmatching,464,90,,,,
-565e80,src/Game/Core/World.cpp,?RemoveFallenCars@CWorld@@SAXXZ,nonmatching,560,90,,,,
+565cb0,src/Game/Core/World.cpp,?RemoveFallenPeds@CWorld@@SAXXZ,matching,464,90,,,,
+565e80,src/Game/Core/World.cpp,?RemoveFallenCars@CWorld@@SAXXZ,matching,560,90,,,,
 5660b0,src/Game/Core/World.cpp,?UseDetonator@CWorld@@SAXPAVCEntity@@@Z,matching,144,90,,,,
 566140,src/Game/Core/World.cpp,?TestSphereAgainstSectorList@CWorld@@SAPAVCEntity@@AAVCPtrList@@VCVector@@MPAV2@_N@Z,nonmatching,736,00,83cce0,32,90,83cce0
 566420,src/Game/Core/World.cpp,?PrintCarChanges@CWorld@@SAXXZ,matching,128,90,,,,
@@ -68,7 +68,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 566c10,src/Game/Core/World.cpp,?StopAllLawEnforcersInTheirTracks@CWorld@@SAXXZ,matching,128,90,,,,
 566c90,src/Game/Core/World.cpp,?FindUnsuspectingTargetCar@CWorld@@SAPAVCVehicle@@VCVector@@0@Z,matching,272,90,,,,
 566da0,src/Game/Core/World.cpp,?FindUnsuspectingTargetPed@CWorld@@SAPAVCPed@@VCVector@@0@Z,matching,320,90,,,,
-566ee0,src/Game/Core/World.cpp,?ProcessLineOfSightSectorList@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAVCColPoint@@AAMAAPAVCEntity@@_N55@Z,nonmatching,1536,90,83cd00,32,cc,83cd00
+566ee0,src/Game/Core/World.cpp,?ProcessLineOfSightSectorList@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAVCColPoint@@AAMAAPAVCEntity@@_N55@Z,matching,1536,90,83cd00,32,cc,83cd00
 5674e0,src/Game/Core/World.cpp,?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,equivalent,320,90,,,,
 567620,src/Game/Core/World.cpp,?ProcessVerticalLine_FillGlobeColPoints@CWorld@@SA_NABVCVector@@MAAPAVCEntity@@_N22222PAVCStoredCollPoly@@@Z,matching,304,90,,,,
 567750,src/Game/Core/World.cpp,?TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z,matching,3408,90,83cd20,64,cc,83cd20

@@ -99,6 +99,7 @@ name,label
 ?TestSphereAgainstSectorList@CWorld@@SAPAVCEntity@@AAVCPtrList@@VCVector@@MPAV2@_N@Z,sub_566140
 ?TestSphereAgainstWorld@CWorld@@SAPAVCEntity@@VCVector@@MPAV2@_N22222@Z,_ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb
 ?TestSphereBox@CCollision@@SA_NABVCSphere@@ABVCBox@@@Z,_ZN10CCollision13TestSphereBoxERK7CSphereRK4CBox
+?ThePaths@@3VCPathFind@@A,ThePaths
 ?TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z,_ZN6CWorld26TriggerExplosionSectorListER8CPtrListRK7CVectorffP7CEntityS6_bf
 ?WORLD_PLAYER_SHIFT_DAMPING@@3MA,unk_8cdeec
 ?bDoingCarCollisions@CWorld@@2EA,_ZN6CWorld19bDoingCarCollisionsE

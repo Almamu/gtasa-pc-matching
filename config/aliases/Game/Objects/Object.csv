@@ -104,6 +104,7 @@ name,label
 ?miTraincross1@@3GA,_miTraincross1
 ?miTwrCraneM02@@3GA,_miTwrCraneM02
 ?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
+?ms_aObjectInfo@CObjectData@@2PAVCObjectInfo@@A,_ZN11CObjectData14ms_aObjectInfoE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_listObjectsWithControlCode@CWorld@@2VCPtrListDoubleLink@@A,_ZN6CWorld29ms_listObjectsWithControlCodeE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
@@ -144,6 +145,7 @@ __real@3d800000,unk_858620
 __real@3d888889,unk_863e0c
 __real@3db851ec,unk_85b324
 __real@3dcccccd,unk_858b1c
+__real@3e4ccccd,unk_858cc4
 __real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
 __real@3f000000,unk_858b8c

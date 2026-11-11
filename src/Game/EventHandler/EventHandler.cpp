@@ -1,3 +1,7 @@
+// FAKEMATCH (#1157): ComputePotentialPedCollideResponse loads its two task pointers in the original's order only with
+// this many symbols (mod 64) declared ahead of the inline task bodies it sees, so re-tune the count when a header
+// change flips it
+struct EventHandlerPad0;
 #include "EventHandler.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
@@ -253,9 +257,6 @@ int CEventHandler::GetCurrentEventType() const
     return iCurrentEvent;
 }
 
-#ifdef NONMATCHING
-// The inlined destructor stores NULL into h's members here, where the original has no such stores: the bodies called match on
-// their own, so it's only the inlined copies of ClearAllEvents and the like that differ.
 CTask *CEventHandler::ComputeEventResponseTask(const CPed &ped, const CEvent &rEvent)
 {
     CTask *p = NULL;
@@ -269,7 +270,6 @@ CTask *CEventHandler::ComputeEventResponseTask(const CPed &ped, const CEvent &rE
     h.Flush();
     return p;
 }
-#endif
 
 void CEventHandler::Flush()
 {
@@ -3902,7 +3902,9 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
     }
 }
 
-#ifdef NONMATCHING
+// A draft, but outside #ifdef NONMATCHING, as ComputeEventResponseTask(const CPed &, const CEvent &) (4c4220), which
+// matches, only does with this function compiled in the file: without it, the inlined destructor of its local
+// CEventHandler keeps a NULL store the original doesn't have.
 // Draft: the code is all there, but the original lays out the min-avoid-speed branch after the shake-fist block (it jumps
 // back), keeps the centre-width test (0.175 <= 0) in the scared-speed path, and jumps to one epilogue at the end; this
 // one keeps that branch in line, folds the test away and puts the epilogue after the no-avoid NULL. Tried: the chances'
@@ -4102,7 +4104,6 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
         }
     }
 }
-#endif
 
 void CEventHandler::ComputePedThreatResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {

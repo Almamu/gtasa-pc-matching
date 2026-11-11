@@ -23,6 +23,7 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimArrestPedCB(CAnimBlendAssociation *pAnim, void *pData);
+    CPed *GetTargetPed() { return m_pArrestedPed; }
 private:
     void StartAnim(CPed *pPed);
 };

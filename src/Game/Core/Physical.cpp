@@ -741,14 +741,13 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
     return true;
 }
 
-#ifdef NONMATCHING
-// 4 bytes: the original sums DotProduct(vecDirection, vecColNormal) y, z, x, and ours z, y, x. Each of the twelve
-// orders written out, either operand first, a local or `0.0f <` gave the same code
+// The parentheses round fCompression's value give the original's y, z, x order of the dot product's terms (without
+// them cl sums z, y, x)
 bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                         float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
                                         float &fImpulseMagnitude)
 {
-    float fCompression = 1.0f - fCompressionRatio;
+    float fCompression = (1.0f - fCompressionRatio);
     if (fCompression <= 0.0f)
         return true;
 
@@ -764,16 +763,13 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
     ApplyForce(vecForce, vecOffset, true);
     return true;
 }
-#endif
 
-#ifdef NONMATCHING
-// 8 bytes, scheduling: the original stores fSpeedAlongDirection after pushing GetSpeed's return slot (`lea ecx, [esp +
-// 1c]; push ecx; fstp`), ours before it. Swapping the dot's arguments, a CVector local for GetSpeed's result or a
-// separate declaration didn't move it
 bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                      CVector &vecOffset, CVector &vecSpeed)
 {
-    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
+    // FAKEMATCH (#1713): without the parentheses round the call cl stores the dot product before pushing GetSpeed's
+    // return slot, where the original stores it after
+    float fSpeedAlongDirection = (DotProduct(vecSpeed, vecDirection));
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
 
     float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
@@ -815,22 +811,21 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     ApplyForce(fImpulseMagnitude * vecDirection, vecOffset, true);
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
-// 8 bytes, as in ApplySpringDampening: the original stores fSpeedAlongDirection after pushing GetSpeed's return slot
-// (`lea ecx, [esp + 18h]; push ecx; fstp`), ours before it. A const reference to GetSpeed's result and the first dot
-// inside the sum (which calls GetSpeed first) didn't move it. functions.csv splits this function in two, at that fstp
-// (544100 and 544144): its rows have to be merged before it can be accepted
+// Matches the original's bytes in full (0x180), but functions.csv splits it in two at the fstp of fSpeedAlongDirection
+// (544100, 0x44, and sub_544144, 0x13c), so it can't be accepted until those two rows are merged into one. The
+// parentheses round the first DotProduct are ApplySpringDampening's FAKEMATCH (#1713); `(timeStep * m_fMass)`
+// gives the original's order for the impulse's product
 bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                         CVector &vecOffset, CVector &vecSpeed)
 {
-    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
+    float fSpeedAlongDirection = (DotProduct(vecSpeed, vecDirection));
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
     fSpeedAlongDirection = (fSpeedAlongDirection + trueSpeed) * 0.5f;
 
     float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
-    float fImpulseMagnitude = timeStep * m_fMass * fSpeedAlongDirection * fDampeningScalar * -0.53f;
+    float fImpulseMagnitude = (timeStep * m_fMass) * fSpeedAlongDirection * fDampeningScalar * -0.53f;
 
     if (m_nPhysicalFlags.bExtraHeavy)
         fImpulseMagnitude *= 2.0f;
@@ -1428,19 +1423,21 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
 }
 
 #ifdef NONMATCHING
-// 140 bytes, all scheduling: in each branch the original loads a mass (`mov reg, [esi + 8ch]`) or the matrix pointer
-// for Multiply3x3 a few instructions earlier, between the x87 operations of the magnitudes, than ours. Declaring the
-// masses before or between the magnitudes moved the loads too far or not at all
+// 70 bytes, all scheduling: in the first and third branches the original loads a mass (`mov reg, [esi + 8ch]`) or
+// the matrix pointer for Multiply3x3 a few instructions earlier, between the x87 operations of the magnitudes, than
+// ours, and in the last it pops a dead value later. Declaring the masses before or between the magnitudes moved the
+// loads too far or not at all. The parentheses round the dot products and magnitudes (a greedy search, as in #1706)
+// took it from 140 bytes to 70; round a lone call they'd be a FAKEMATCH like #1713's
 bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint)
 {
     if (m_nPhysicalFlags.bPedPhysics && pPhysical->m_nPhysicalFlags.bPedPhysics)
     {
-        float fSpeedAlongNormalA = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
-        float fSpeedAlongNormalB = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
+        float fSpeedAlongNormalA = (DotProduct(m_vecMoveSpeed, colPoint.GetNormal()));
+        float fSpeedAlongNormalB = (DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal()));
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = vecSpeedAlongSurfaceA.Magnitude();
+        float Va = (vecSpeedAlongSurfaceA.Magnitude());
         float Vb = vecSpeedAlongSurfaceB.Magnitude();
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
@@ -1529,13 +1526,13 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedA = GetSpeed(vecOffsetA);
 
-        float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
-        float fSpeedAlongNormalB = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
+        float fSpeedAlongNormalA = (DotProduct(vecSpeedA, colPoint.GetNormal()));
+        float fSpeedAlongNormalB = (DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal()));
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = vecSpeedAlongSurfaceA.Magnitude();
-        float Vb = vecSpeedAlongSurfaceB.Magnitude();
+        float Va = (vecSpeedAlongSurfaceA.Magnitude());
+        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 
@@ -2049,7 +2046,9 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
 // other car's normal is tested as `z * -1.0f < 0.7f`. Same size now. Left: the frame (MassMultB and the bools sit
 // 12 bytes higher in the original), the ped branches' dot products (the original loads the normal's x first, as in
 // ApplyCollision(CEntity *)), a negated vector scaled y, z, x (549961) where ours goes x, y, z, and one sum of
-// products in another order (549cb2). Dead locals at the top (1 to 7) moved none of it
+// products in another order (549cb2). Dead locals at the top (1 to 7) moved none of it. Ignoring stack offsets only
+// 24 instructions differ (two `int x = 0; x++;` at the top make it 18, which flips the x terms' tie as in #1153);
+// swapping any one DotProduct's operands, or a `CVector v; v = ...;` form for vecCOMa/vecCOMb, is further off
 bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                float &fImpulseMagnitudeB)
 {
@@ -2633,7 +2632,10 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 // ApplyCollision(CPhysical *)). Left: in the ped-ped branch the original multiplies m_vecMoveSpeed.x by the normal's x
 // where ours loads the normal first (as in ApplyCollision(CEntity *)), and the branch where only pPhysical is a ped
 // ends in a jump to the last branch's two ReportCollision calls and `return true`, where ours repeats them (0x62
-// bytes longer), with the frame's slots placed differently throughout
+// bytes longer), with the frame's slots placed differently throughout. The two copies of the tail are the same
+// instructions up to the epilogue (ours schedules `mov al, 1` before the pops in the copy, as for any non-final return).
+// Swapping the ped-ped Va's operands fixes its x term but flips y and z (the original has m_vecMoveSpeed first in all
+// three): it's the locals-count tie of #1153. Sharing one report tail for the last two branches is 0x59 bytes short
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {

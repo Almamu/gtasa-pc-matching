@@ -67,16 +67,14 @@ bool CCollision::TestSphereSphere(const CColSphere &sphereA, const CColSphere &s
 
 void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &colPoint);
 
-#ifdef NONMATCHING
-// 13 bytes: after the three depths, the original copies the position (push esi; mov esi, [edx]) before it stores
-// fDepthZ, and this stores fDepthZ first. A conditional or if-else form, a local copy, SetPosition moved up or
-// down, 0.5f for 2.0f and one to seven dead locals didn't change it
+// The parentheses round the depths' differences (z's is the one that counts) make the original copy the position
+// (push esi; mov esi, [edx]) before it stores fDepthZ; without them cl stores fDepthZ first
 void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &colPoint)
 {
     CVector vecDistanceAlt = vec - (box.m_vecMax + box.m_vecMin) / 2.0f;
-    float fDepthX = vecDistanceAlt.x > 0.0f ? box.m_vecMax.x - vec.x : vec.x - box.m_vecMin.x;
-    float fDepthY = vecDistanceAlt.y > 0.0f ? box.m_vecMax.y - vec.y : vec.y - box.m_vecMin.y;
-    float fDepthZ = vecDistanceAlt.z > 0.0f ? box.m_vecMax.z - vec.z : vec.z - box.m_vecMin.z;
+    float fDepthX = vecDistanceAlt.x > 0.0f ? (box.m_vecMax.x - vec.x) : (vec.x - box.m_vecMin.x);
+    float fDepthY = vecDistanceAlt.y > 0.0f ? (box.m_vecMax.y - vec.y) : (vec.y - box.m_vecMin.y);
+    float fDepthZ = vecDistanceAlt.z > 0.0f ? (box.m_vecMax.z - vec.z) : (vec.z - box.m_vecMin.z);
 
     colPoint.SetPosition(vec);
 
@@ -105,22 +103,19 @@ void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &
         colPoint.SetDepth(fDepthZ);
     }
 }
-#endif
 
-// A draft, left outside #ifdef NONMATCHING: SphereVsEntity only matches with its body visible (it keeps
-// pColData in a register across the calls). 2 bytes: the original adds the y test's radius and centre the other way
-// round (fld radius; fadd y), and cl loads y first whichever way it's written; x and z match. Either operand order, splitting the tests, an else-if
-// chain, one condition for all six, the tests turned round and one to eight dead locals didn't change it
+// Parentheses round each side's sum, as written here, give the original's load order in the y test (radius first);
+// without them cl loads y first whichever way round the sum is written
 bool CCollision::TestSphereBox(const CSphere &sphere, const CBox &box)
 {
-    if (sphere.m_vecCentre.x + sphere.m_fRadius < box.m_vecMin.x ||
-        sphere.m_vecCentre.x - sphere.m_fRadius > box.m_vecMax.x)
+    if ((sphere.m_vecCentre.x + sphere.m_fRadius) < box.m_vecMin.x ||
+        (sphere.m_vecCentre.x - sphere.m_fRadius) > box.m_vecMax.x)
         return false;
-    if (sphere.m_fRadius + sphere.m_vecCentre.y < box.m_vecMin.y ||
-        sphere.m_vecCentre.y - sphere.m_fRadius > box.m_vecMax.y)
+    if ((sphere.m_fRadius + sphere.m_vecCentre.y) < box.m_vecMin.y ||
+        (sphere.m_vecCentre.y - sphere.m_fRadius) > box.m_vecMax.y)
         return false;
-    if (sphere.m_vecCentre.z + sphere.m_fRadius < box.m_vecMin.z ||
-        sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+    if ((sphere.m_fRadius + sphere.m_vecCentre.z) < box.m_vecMin.z ||
+        (sphere.m_vecCentre.z - sphere.m_fRadius) > box.m_vecMax.z)
         return false;
     return true;
 }
@@ -792,10 +787,8 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
     return bCollided;
 }
 
-#ifdef NONMATCHING
-// The cases of the switch differ in scheduling only: the original copies fInterA and fInterB (integer moves)
-// between the second and third vertices' loads, where this does them after. The copies first, last or at any
-// other place in each case, the vertices' order, the declarations' order and dead locals didn't help
+// The parentheses round each vertex's quotient in the switch give the original's scheduling: without them cl copies
+// fInterA and fInterB after the third vertex's loads, where the original does it between the second and third
 bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *aVectors, const CColTriangle &triangle,
                                   const CColTrianglePlane &plane)
 {
@@ -823,62 +816,62 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
         switch (plane.m_nPrincipalAxis)
         {
         case PRINCIPAL_AXIS_POS_X:
-            fVertex1A = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].y / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].z / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].z / 128.0f);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case PRINCIPAL_AXIS_NEG_X:
-            fVertex1A = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].y / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].z / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].z / 128.0f);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case PRINCIPAL_AXIS_POS_Y:
-            fVertex1A = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].z / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].x / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].x / 128.0f);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case PRINCIPAL_AXIS_NEG_Y:
-            fVertex1A = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].z / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].x / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].x / 128.0f);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case PRINCIPAL_AXIS_POS_Z:
-            fVertex1A = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].x / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].y / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].y / 128.0f);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
         case PRINCIPAL_AXIS_NEG_Z:
-            fVertex1A = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].x / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].y / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].y / 128.0f);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
@@ -895,11 +888,9 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
     }
     return false;
 }
-#endif
 
-// A draft, left outside #ifdef NONMATCHING: ProcessLineOfSight and ProcessVerticalLine only match with its body
-// visible. As TestLineTriangle: everything outside the switch matches, and its cases differ in when the copies of
-// fInterA and fInterB are scheduled
+// ProcessLineOfSight and ProcessVerticalLine only match with its body visible. As in TestLineTriangle, the
+// parentheses round the vertices' quotients set the scheduling of the switch's cases
 bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector *aVectors,
                                      const CColTriangle &triangle, const CColTrianglePlane &plane, CColPoint &colPoint,
                                      float &fCollisionRatio, CStoredCollPoly *pStoredPoly)
@@ -928,62 +919,62 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
         switch (plane.m_nPrincipalAxis)
         {
         case PRINCIPAL_AXIS_POS_X:
-            fVertex1A = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].y / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].z / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].z / 128.0f);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case PRINCIPAL_AXIS_NEG_X:
-            fVertex1A = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].y / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].z / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].z / 128.0f);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case PRINCIPAL_AXIS_POS_Y:
-            fVertex1A = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].z / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].x / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].x / 128.0f);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case PRINCIPAL_AXIS_NEG_Y:
-            fVertex1A = aVectors[triangle.m_nIndex1].z / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].z / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].z / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].x / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].z / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].x / 128.0f);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case PRINCIPAL_AXIS_POS_Z:
-            fVertex1A = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex3].x / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex3].y / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex3].y / 128.0f);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
         case PRINCIPAL_AXIS_NEG_Z:
-            fVertex1A = aVectors[triangle.m_nIndex1].x / 128.0f;
-            fVertex1B = aVectors[triangle.m_nIndex1].y / 128.0f;
-            fVertex3A = aVectors[triangle.m_nIndex2].x / 128.0f;
-            fVertex3B = aVectors[triangle.m_nIndex2].y / 128.0f;
-            fVertex2A = aVectors[triangle.m_nIndex3].x / 128.0f;
-            fVertex2B = aVectors[triangle.m_nIndex3].y / 128.0f;
+            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
+            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
+            fVertex3A = (aVectors[triangle.m_nIndex2].x / 128.0f);
+            fVertex3B = (aVectors[triangle.m_nIndex2].y / 128.0f);
+            fVertex2A = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex2B = (aVectors[triangle.m_nIndex3].y / 128.0f);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
@@ -1022,10 +1013,7 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
     return false;
 }
 
-#ifdef NONMATCHING
-// Nothing calls it here. Three differences left: the vertices' decompression is scheduled a little differently
-// (two instructions swapped, twice), and the original sums the start's dot product with the normal x, y, z where
-// this sums y, x, z; writing it out x, y, z fixes that but flips the (c * ZDelta) product
+// Nothing calls it here. It matches with the parentheses DecompressTranslationVector puts round each quotient
 bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const CollisionVector *aVectors,
                                              const CColTriangle &triangle, const CColTrianglePlane &plane,
                                              CColPoint &colPoint, float &fCollisionRatio, CStoredCollPoly *pStoredPoly)
@@ -1176,7 +1164,6 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
     }
     return false;
 }
-#endif
 
 bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint,
                                                     CStoredCollPoly *pStoredPoly)
@@ -1532,14 +1519,12 @@ bool CCollision::SphereCastVsBBox(CColSphere *pA, CColSphere *pB, CColBox *pBox)
     return false;
 }
 
-#ifdef NONMATCHING
-// 11 bytes: the original multiplies pNormal->z and ->y by pRD's (fld [edx + 8] before it loads pRD into esi), and
-// this loads pRD's first. DotProduct either way round, the sum written out in the original's order and s >= t made no
-// difference. Nothing calls it here: SphereCastVersusVsPoly has the same test inline
+// The parentheses round t's dot product give the original's order in s's (pNormal->z loaded before pRD), where
+// neither order of DotProduct's arguments nor the sum written out did
 int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVector *pNormal, CVector *pVert)
 {
     CVector d = *pVert - *pRS;
-    float t = DotProduct(d, *pNormal);
+    float t = (DotProduct(d, *pNormal));
 
     if (t > 0.0f)
         return false;
@@ -1553,7 +1538,6 @@ int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVect
 
     return true;
 }
-#endif
 
 int32 CCollision::GetPrincipleAxis(CVector *pNormal)
 {
@@ -1686,9 +1670,10 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
 }
 
 #ifdef NONMATCHING
-// 35 bytes, all scheduling: the original loads V[0].z's short (movsx eax, [eax + 4]) after the plane offset's
-// fmul and fsubp, and this before them, and V[2].z's the other way round. Decompressing V[0] before pdtp, declaring V
-// first or last, and a reference to the compressed vertex didn't fix it
+// 29 bytes, all scheduling: the original loads V[0].z's short (movsx eax, [eax + 4]) after the plane offset's
+// fmul and fsubp, and this before them (V[2].z's matches since DecompressTranslationVector's parentheses).
+// Decompressing V[0] before pdtp, declaring V first or last, a reference to the compressed vertex, a local for the
+// offset, either DotProduct order and parentheses round any one assignment didn't fix it
 bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
                                         CollisionVector *pVerts)
 {
@@ -1806,11 +1791,10 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
 }
 
 #ifdef NONMATCHING
-// Android's is another algorithm; here it's ProcessSphereTriangle's, with no colpoint
 // Android's TestSphereTriangle is another algorithm: this is ProcessSphereTriangle's (Android's), with no colpoint,
-// which is what the asm does. The decompression is scheduled a little differently, the original pushes
-// CrossProduct's arguments before the square root of the magnitude, and sums the dot products with the axes y, x,
-// z; writing them that way only got from 908 to 884 bytes
+// which is what the asm does (835 bytes differ). The original pushes CrossProduct's arguments before the square root
+// of the magnitude, and sums the dot products with the axes y, x, z; writing them that way got from 908 to 884 bytes
+// before DecompressTranslationVector's parentheses, and parentheses round any one assignment don't help now
 bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                     const CColTriangle &triangle, const CColTrianglePlane &plane)
 {
@@ -1940,20 +1924,19 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
     return false;
 }
 #endif
-#ifdef NONMATCHING
-// The original's frame has one more float (0x1c), a copy of line.m_vecStart in three slots (z, y, x) for its
-// squared magnitude, and loads the centre's components before the radius. A local copy of the start got closer
-// (184 bytes against 232) but lost the frame's other slots
+// FAKEMATCH (#1692): the parentheses round fMagnitude's and c's calls are only there for the match: they set which values
+// cl keeps on the x87 stack (the centre and radius, with the start copied to the frame) and the order of the dot
+// product's terms. fMagSqr gives the frame its extra float, and the negated test the original's test ah, 1
 bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
 {
     CVector vecDirection = line.m_vecEnd - line.m_vecStart;
-    float fMagnitude = vecDirection.Magnitude();
+    float fMagnitude = (vecDirection.Magnitude());
 
     CVector vec = sphere.m_vecCentre - line.m_vecStart;
 
     if (fMagnitude < 0.000001f)
     {
-        if (vec.MagnitudeSqr() > sphere.m_fRadius * sphere.m_fRadius)
+        if (!(vec.MagnitudeSqr() <= sphere.m_fRadius * sphere.m_fRadius))
             return false;
         return true;
     }
@@ -1961,9 +1944,10 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
     float fDistance = DotProduct(vecDirection, vec);
 
     float b = -2.0f * fDistance;
-    float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
-              2.0f * DotProduct(line.m_vecStart, sphere.m_vecCentre) - sphere.m_fRadius * sphere.m_fRadius;
-    float d = b * b - 4.0f * CMaths::Sqr(fMagnitude) * c;
+    float fMagSqr = CMaths::Sqr(fMagnitude);
+    float c = (sphere.m_vecCentre.MagnitudeSqr()) + (line.m_vecStart.MagnitudeSqr()) -
+              2.0f * DotProduct(line.m_vecStart, sphere.m_vecCentre) - CMaths::Sqr(sphere.m_fRadius);
+    float d = b * b - 4.0f * fMagSqr * c;
     if (d < 0.0f)
         return false;
 
@@ -1972,7 +1956,6 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
         return false;
     return true;
 }
-#endif
 
 float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
 {
@@ -2319,14 +2302,15 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
 // Android's, with PC's tests: the triangle caps are >= 599, the disk test is m_nNoOfDisks != 0, the early exit tests
 // the sphere, box and triangle counts in that order, bCollided is set in an else and cleared before pSphere, and the
 // sections' and the second model's triangle tests read m_pTrianglePlaneArray, not pPlanesB. Compiled with the drafts'
-// bodies (try-func --draft), the frame and every instruction are the original's but 29 bytes: the inlined
-// TestSphereBox loads the centre before the radius in the second model's sphere loop (x, y and z) and its disk loop
-// (y), where the original loads the radius first, the wheel test loads the radius before 0.35f, and the sections'
-// loop loads sphereBoundA.x after the section's address, not before. Neither operand order in the source changes it.
-// Whether the callees' bodies are compiled does: without ProcessSphereTriangle's the first disk loop's y and z flip
-// too (a small change to its body didn't), and without TestSphereTriangle's the frame is 12 bytes bigger (the line
-// and final loops' temporaries get a slot of their own). The guard's bits 1, 2 and 4 are the two sphere arrays and
-// the line array, which is why CColSphere has a constructor here
+// bodies (try-func --draft), the frame and every instruction are the original's but 7 bytes: the disk loops address
+// pDiskArray[i] as [base + index] where the original has [index + base] (418f6d, 418fa3, 418fd7, 4196f3, the same
+// bytes in the cracked exe), and the wheel test loads the radius before 0.35f. The parentheses round TestSphereBox's
+// sums and round 0.35f * m_fRadius fixed the inlined TestSphereBox copies' load order (29 bytes before); further
+// parentheses in the disk loops move the inlined copies back, so these orders follow cl's numbering of the
+// function's expressions. Whether the callees' bodies are compiled matters too: without ProcessSphereTriangle's the
+// first disk loop's y and z flip, and without TestSphereTriangle's the frame is 12 bytes bigger (the line and final
+// loops' temporaries get a slot of their own). The guard's bits 1, 2 and 4 are the two sphere arrays and the line
+// array, which is why CColSphere has a constructor here
 int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                    CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                    bool bReturnAllCollisions)
@@ -2640,7 +2624,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                             if (fWheelOffsetCalc >= aLineRatios[i])
                             {
-                                if (fWheelOffsetCalc - aLineRatios[i] > 0.35f * pColDataA->m_pDiskArray[i].m_fRadius)
+                                if (fWheelOffsetCalc - aLineRatios[i] > (0.35f * pColDataA->m_pDiskArray[i].m_fRadius))
                                 {
                                     fCollisionDistSqr = fDistanceSqr;
                                     bCollided = true;
@@ -2980,12 +2964,9 @@ void CCollision::ClosestPointOnPoly(CColTriangle *pP, CVector *pVerts, CVector *
     Closest3(cpol, pClosest);
 }
 
-#ifdef NONMATCHING
-// The loop's pointer into pTest sits at another member: the original keeps &pTest[i].pEnt (pTest + 4) and this
-// &pTest[i].boxId (pTest + 0xc), so every displacement in the loop differs, though the code is otherwise the same.
-// A pointer loop, pTest itself as the pointer, a local for the type, and all 30 mixes of pT-> and pTest[i]. for the
-// five members made no difference. The original has no NULL initialisers for the locals and works the reversed
-// triangle's index out once, as this does
+// The original has no NULL initialisers for the locals and works the reversed triangle's index out once, as this
+// does. Testing pT->pEnt before copying it (rather than Android's copy, then test) makes cl's loop pointer
+// &pTest[i].pEnt, as the original's is
 bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest, CColCacheEntry *pTest,
                                     int32 *pNumWrite, CColCacheEntry *pWrite)
 {
@@ -3008,9 +2989,9 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
     {
         CColCacheEntry *pT = &pTest[i];
 
-        pNewEntity = pT->pEnt;
-        if (pNewEntity)
+        if (pT->pEnt)
         {
+            pNewEntity = pT->pEnt;
             sphA = sphOrigA;
             sphB = sphOrigB;
             pMat = &pNewEntity->GetMatrix();
@@ -3091,7 +3072,6 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
 
     return *pNumWrite > 0;
 }
-#endif
 
 static bool gbTryDoubleSidedCollision;
 

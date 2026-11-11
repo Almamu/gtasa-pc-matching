@@ -1253,11 +1253,6 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 }
 #endif
 
-#ifdef NONMATCHING
-// 23 bytes off at the end: the original sets ax from nChosenMove before the `fBestHeading > -10.0f` branch and gives
-// the m_fDesiredHeading store its own epilogue (the store after the pops); here both paths share one epilogue that
-// starts with the mov. Tried a return in the store branch, an early return for !bLookForTarget, the test inverted
-// with an early return, SetDesiredHeading and an int nChosenMove. Everything before it matches.
 int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
 {
     int16 nChosenMove = -1;
@@ -1366,12 +1361,17 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
                 }
             }
         }
+        // a return in the store's branch and one after it: the original sets ax before the test and gives the store
+        // its own epilogue
         if (fBestHeading > -10.0f)
+        {
             pPed->m_fDesiredHeading = fBestHeading;
+            return nChosenMove;
+        }
+        return nChosenMove;
     }
     return nChosenMove;
 }
-#endif
 
 int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 {
@@ -1783,7 +1783,8 @@ bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
     return false;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CWeaponInfo::GetMoveSpeed's
+// out-of-line copy (61c140), which only it emits. Its own asm stays linked.
 // Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
 // of fMoveLength). The block layout matches; the original keeps fMoveLength on the FP stack from its sum to the
 // 1.0f / fMoveLength (fcom, no store), where cl spills it to [esp+20h] and reloads it, which shifts the rest.
@@ -1962,7 +1963,6 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         m_pAnim->SetBlendDelta(-4.0f);
     m_bMoveControl = false;
 }
-#endif
 
 void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
 {
@@ -5787,7 +5787,8 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
+// CTaskSimpleGunControl::IsLineOfSightBlocked's out-of-line copy (61c270), which only it emits. Its own asm stays linked.
 // 36 bytes short (0xb2c against 0xb50), the compare tree and cases otherwise in the original's order: the original
 // threads bNeedToMoveInCloser into each case, so every case that leaves it false ends with its own
 // `mov [esi + 58h], 0` and jumps to the shared return (and the seek-after-a-blocked-line case tests and sets the time
@@ -6042,7 +6043,6 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
         m_iNeedToMoveInCloserTime = 0;
     return p;
 }
-#endif
 
 CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
 {
@@ -6093,7 +6093,8 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CTaskSimpleDuck::PassiveControlDuck's
+// out-of-line copy (61c3c0), which only it emits. Its own asm stays linked.
 // Only register allocation and the frame differ: the original keeps a zero in ebx from the duck task's test on (cmp
 // eax, ebx / mov [eax + 34h], ebx) and pNewSubtask in memory at [esp + 10h] beside its copy in ebp, and its frame is
 // 4 bytes smaller (MoveDir shares pWeaponInfo's slot). Switching on m_pSubTask, one return at the end with the target
@@ -6238,7 +6239,6 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
     }
     return pNewSubtask;
 }
-#endif
 
 CTask *CTaskComplexKillPedOnFootArmed::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
@@ -7295,6 +7295,9 @@ static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 // Only `push edi` differs: the original saves edi after the two `return true` tests, which jump forward to a shared
 // block at the end, and this saves it at entry. Separate `if (...) return true;` statements keep the save late but
 // put the return block right after the tests; nesting the body, `else`, and moving the m_bAnimAdded test don't help.
+// The first test the positive way round, with the body inside it and `return true` after (as `!a && b`, `!(a || b)`,
+// nested ifs or the first test kept as an early return), an empty `then` with the body in the `else`, and the
+// pointer test first all leave the save in the first test's block (31 bytes); a bool result local moves the return.
 bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished || m_pOtherPed == NULL)

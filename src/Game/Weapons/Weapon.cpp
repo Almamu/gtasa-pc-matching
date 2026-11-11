@@ -1465,7 +1465,10 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 // differently: the original keeps bValidShot, damageEventAccepted, fDotP, DamageDone, dir, fDamage, fShootForce and the
 // tyre loop's counter in the dead slots of pEntity, pHitEntity, pShotOrigin and pShotTarget (a 0x6c frame), and cl 13
 // gives them slots of their own (0x7c), so every offset and the length differ (0xbff bytes against 0xca0). Tried: bool
-// for the bool8s, int32 for the particle and blood counts, without the unused VecTarget.
+// for the bool8s, int32 for the particle and blood counts, without the unused VecTarget. cl's listing puts no local
+// in an argument's home: it packs those block locals into the slots of this, pWeaponInfo and pPlayerPed, which the
+// original keeps to themselves. Copying all or some of the arguments into locals, 4 to 60 struct declarations ahead
+// of it and compiling it with each other draft of the file all gave the same bytes.
 void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
                              CColPoint *pColPoint, int nIncrementalHit)
 {

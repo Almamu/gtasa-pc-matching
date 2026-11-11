@@ -449,7 +449,11 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // Draft: the same logic and calls as the original, 0xd2f bytes against its 0xd40, but
 // - the loop computes &gaProjectileInfo[i] with a shl and keeps it in ebx, where the original scales i * 9 in each
 //   address and keeps pProjInfo in [esp + 0x30] (reloading it in the heat seeker's part, where ebx is the target);
-// - CGeneral::GetRandomNumberInRange(0, 100) is inlined here, and called (407180) in the original;
+// - CGeneral::GetRandomNumberInRange(0, 100) is inlined here, and called (407180) in the original: the logging
+//   compiler scores it early=43 weighted=56 against inlT=74. One more test ahead of it (`true && ...`) gives 76;
+//   the loop as a while (with or without the continue), the teargas test as a switch or nested in the
+//   satchel/grenade/teargas test (59), Android's dead vecTestPos and fx/fy/fz, and the time test turned round don't;
+//   (docs/symptoms/2026-11-11-1540-a-calls-inline-weight-follows-the-loops-and-branches-ahead-of-it.md)
 // - the rockets' collision test is one block that tests the type again, where the original has it once and both rocket
 //   cases jump straight to it (Android repeats it in both cases, and two copies here come out apart and don't merge);
 // - in the heat seeker's part ebx and ebp hold the target and its matrix the other way round, bSuperMissiles is a

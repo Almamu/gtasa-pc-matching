@@ -505,7 +505,9 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
+// CTaskComplexGoToCarDoorAndStandStill::HasAchievedDoor's out-of-line copy (63a0d0), which only it emits. Its own asm
+// stays linked.
 // Draft, 68 bytes off at the same size: from 0x261 on, the scratch registers of most blocks are rotated (eax, ecx and
 // edx swap places), and the "door not reached" FINISHED of TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL cross-jumps into
 // the ENTER_BOAT/WAIT_UNTIL copy where the original's goes into the DRIVE_TIMED/SET_PED_IN_AS_PASSENGER one. Moving
@@ -902,7 +904,6 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
     }
     return pNextSubTask;
 }
-#endif
 
 CTask *CTaskComplexEnterCar::ControlSubTask(CPed *pPed)
 {

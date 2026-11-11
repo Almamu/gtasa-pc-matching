@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN17CEntryExitManager17mp_poolEntryExitsE:byte
-public _EntryExitPool__atIndex
+public _ZN17CEntryExitManager12GetEntryExitEi
 public loc_43ef16
 .text segment byte public use32 'CODE'
-_EntryExitPool__atIndex:
+_ZN17CEntryExitManager12GetEntryExitEi:
 mov ecx, dword ptr ds:[_ZN17CEntryExitManager17mp_poolEntryExitsE]
 mov edx, dword ptr [ecx + 4]
 mov eax, dword ptr [esp + 4]

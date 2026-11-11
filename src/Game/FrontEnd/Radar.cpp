@@ -1558,18 +1558,17 @@ void CRadar::DrawRadarGangOverlay(bool bFullMap)
                     break;
                 case 2:
                 {
-                    // FAKEMATCH (#918): fFlash is there to keep the 0.5f multiply, which a single expression loses
                     UInt8 FlashingAlpha;
                     if (!FrontEndMenuManager.DisplayingMap)
                     {
-                        float fFlash = (CMaths::Sin((CTimer::m_snTimeInMilliseconds & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f;
-                        FlashingAlpha = fFlash * CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha;
+                        FlashingAlpha =
+                            CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha * ((CMaths::Sin((CTimer::m_snTimeInMilliseconds & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f);
                     }
                     else
                     {
-                        float fFlash =
-                            (CMaths::Sin((CTimer::m_snTimeInMillisecondsPauseMode & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f;
-                        FlashingAlpha = fFlash * CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha;
+                        FlashingAlpha =
+                            CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha *
+                            ((CMaths::Sin((CTimer::m_snTimeInMillisecondsPauseMode & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f);
                     }
                     DrawAreaOnRadar(rect,
                                     CRGBA(CTheZones::ZoneInfoArray[ZoneInfoI].RadarRed,
