@@ -12,8 +12,9 @@
 #define FX_NUM_TEMP_MATRICES 8  // FxRwMatrixCreate's matrices
 #define FX_NUM_EMITTER_PARTICLES 1000  // the particles all emitters share
 // a random float in [-1, 1), as the effects write it (needs rand from stdlib.h). Its own parentheses are what
-// FxInfoNoise_c::GetValue and FxInfoJitter_c::GetValue need (#1766), and the other matched users take it too
-#define FX_RAND_SIGNED() ((rand() % 10000) * 0.0002f - 1.0f)
+// FxInfoNoise_c::GetValue and FxInfoJitter_c::GetValue need (#1766), and the other matched users take it too; the
+// product's own parentheses bring FxEmitter_c::CreateParticle's and FxInfoGroundCollide_c::GetValue's drafts closer
+#define FX_RAND_SIGNED() (((rand() % 10000) * 0.0002f) - 1.0f)
 
 class FxEmitterPrt_c;
 class Particle_c;
