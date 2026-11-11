@@ -26,3 +26,11 @@ fetch qt6sdk QT6SDK_Win.zip https://ftpmirror.your.org/pub/misc/apple/ftp.apple.
   b5a921394d642c7b3228ac755ffb63d8497751beed24286af8387aae4fda67ff
 fetch rw36 RW36.zip http://aap.papnet.eu/RW/RW36.zip \
   fad9555d05e4aa4e97ca51a0ce077563868b6c837ee1a387a6626e65c85ee64c
+# RenderWare's compiler, VC6 SP5 with the Processor Pack: the Visual C++ 6.0 disc only for MSPDB60.DLL, SP5 for the
+# compiler and the Processor Pack for its C2.DLL
+fetch vc6 VCP600ENU1.7z https://archive.org/download/X04-58170/1999-02_X04-58170_X04-58170_VCP600ENU1.7z \
+  4e3fa95110e263fe4a42fe151b3f5208d414db72c006beee999a76c6c0ed4261
+fetch vc6 vs6sp5.exe https://archive.org/download/vcpp5/vs6sp5.exe \
+  10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
+fetch vc6 vcpp5.exe https://archive.org/download/vcpp5/vcpp5.exe \
+  96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c

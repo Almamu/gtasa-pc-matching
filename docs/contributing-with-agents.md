@@ -27,7 +27,7 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
   differs. The `#ifdef` goes when it matches.
   `grep -r nonmatching config/matched` lists them.
 - **An unclaimed chunk**: an open `decomp-chunk` issue with no claim in its comments. Small files are the best start, and
-  the issue lists each function's size. Those labelled `renderware` are C, built with `/O2 /G5`.
+  the issue lists each function's size. Those labelled `renderware` are C, built with VC6 at `/O2 /G5 /Ob2`.
 
 ## 3. Run the agent
 

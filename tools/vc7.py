@@ -1,4 +1,4 @@
-"""Runs the VS.NET 2002 toolchain from deps/: directly on Windows, through wine elsewhere."""
+"""Runs the VS.NET 2002 toolchain from deps/, and RenderWare's VC6 compiler: directly on Windows, through wine elsewhere."""
 import os
 import subprocess
 import sys
@@ -7,6 +7,8 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VC7 = os.path.join(ROOT, "deps", "vc7")
+# VC6 SP5 with the Processor Pack, RenderWare's compiler: only its BIN, as it takes VC7's headers
+VC6 = os.path.join(ROOT, "deps", "vc6")
 WINDOWS = sys.platform == "win32"
 # seconds wine's server outlives its last client: a fresh one per tool costs about 4.6 s, more than what most compiles take
 LINGER = 300
@@ -76,11 +78,11 @@ def keep_server():
         mark_server()
 
 
-def run(tool, args, cwd):
+def run(tool, args, cwd, toolchain=VC7):
     keep_server()
     if not WINDOWS and _serving and os.path.exists(server_mark()):
         os.utime(server_mark())
-    command = [os.path.join(VC7, "BIN", tool)] + args
+    command = [os.path.join(toolchain, "BIN", tool)] + args
     if not WINDOWS:
         command.insert(0, "wine")
     return subprocess.run(command, cwd=cwd, env=env(), capture_output=True, text=True, errors="replace")

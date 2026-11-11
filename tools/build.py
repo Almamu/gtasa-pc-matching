@@ -72,9 +72,14 @@ LABELS = os.path.join(ROOT, "config", "labels")
 INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")]
 # the game's own flags, and RenderWare's, which schedules for the Pentium
 CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
-# /d2inlS100: its compiler inlines further than cl does by default. It's a fit, as its objects are stamped with another tool
-RENDERWARE_FLAGS = ["/G5", "/d2inlS100"]
+# RenderWare's own compiler, VC6 SP5 with the Processor Pack (its SDK objects are stamped tool 48 build 9044), inlining any
+# function it sees fit as the original does
+RENDERWARE_FLAGS = ["/G5", "/Ob2"]
 RENDERWARE = "RenderWare"
+# RenderWare files whose matching code was written for cl 13 before VC6 was found, and still loses functions under VC6
+RENDERWARE_CL13 = os.path.join(ROOT, "config", "renderware-cl13.txt")
+# /d2inlS100: cl 13's stand-in for VC6's inlining, for those
+RENDERWARE_CL13_FLAGS = ["/G5", "/d2inlS100"]
 LINKER = "i686-w64-mingw32-ld"
 CODE_START = 0x401000
 LAUNCH_ATTEMPTS = 3
@@ -306,24 +311,36 @@ def inputs_digest(source):
     return digest.digest()
 
 
+def compiler(source):
+    """The toolchain a file of src/ is built with and its flags."""
+    relative = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "/")
+    if RENDERWARE not in relative.split("/"):
+        return vc7.VC7, CL_FLAGS
+    with open(RENDERWARE_CL13) as f:
+        if relative in {line.strip() for line in f}:
+            return vc7.VC7, CL_FLAGS + RENDERWARE_CL13_FLAGS
+    return vc7.VC6, CL_FLAGS + RENDERWARE_FLAGS
+
+
 def compile_source(source, nonmatching=False, extra=()):
     """Compiles a file of src/ into build/src, with its drafts if nonmatching and any extra flags. Returns its object's
     path, or None if it didn't compile."""
     output = DRAFT_OBJ if nonmatching else SRC_OBJ
     os.makedirs(output, exist_ok=True)
     stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
-    flags = CL_FLAGS + (RENDERWARE_FLAGS if RENDERWARE in source.replace(os.sep, "/").split("/") else [])
+    toolchain, flags = compiler(source)
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     path = os.path.join(output, stem + ".obj")
-    key = hashlib.sha256(" ".join(flags).encode() + b"\0" + stem.encode() + b"\0" + inputs_digest(source)).hexdigest()
+    key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(flags).encode(), stem.encode(), inputs_digest(source)])
+    key = hashlib.sha256(key).hexdigest()
     cached = os.path.join(COMPILE_CACHE, key[:2], key + ".obj")
     if os.path.exists(cached):
         shutil.copyfile(cached, path)
         return path
     # wine can fail to start it right as another of its programs is ending
     for _ in range(LAUNCH_ATTEMPTS):
-        result = vc7.run("CL.EXE", flags + includes + [f"/Fo{stem}.obj", vc7.winpath(source)], output)
+        result = vc7.run("CL.EXE", flags + includes + [f"/Fo{stem}.obj", vc7.winpath(source)], output, toolchain)
         if LAUNCH_FAILURE not in result.stdout + result.stderr:
             break
     print(result.stdout[-2000:], end="")
@@ -343,10 +360,10 @@ def compile_source(source, nonmatching=False, extra=()):
 def frame_table(source, symbol, nonmatching=False, extra=()):
     """A function's stack frame from cl's listing: (offset, name) lowest first, as locals are negative and arguments aren't."""
     os.makedirs(SRC_OBJ, exist_ok=True)
-    flags = CL_FLAGS + (RENDERWARE_FLAGS if RENDERWARE in source.replace(os.sep, "/").split("/") else [])
+    toolchain, flags = compiler(source)
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
-    vc7.run("CL.EXE", flags + includes + ["/FAs", "/Faframe.asm", "/Foframe.obj", vc7.winpath(source)], SRC_OBJ)
+    vc7.run("CL.EXE", flags + includes + ["/FAs", "/Faframe.asm", "/Foframe.obj", vc7.winpath(source)], SRC_OBJ, toolchain)
     frame = []
     with open(os.path.join(SRC_OBJ, "frame.asm"), errors="replace") as f:
         for line in f:
