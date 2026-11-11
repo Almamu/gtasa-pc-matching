@@ -782,8 +782,10 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
     return matrix;
 }
 
-/* Only the operand order differs: rwCOMBINEPOSTCONCAT loads matrix->pos.x and adds translation->x (cl the other way
- * round, and loads the two arguments in the other order), and rwCOMBINEPRECONCAT sums the at product first for y and z */
+#endif
+
+/* The up and at products are summed first, and rwCOMBINEPOSTCONCAT is the SDK's RwV3dAddMacro (Android writes both
+ * out flat, which VC6 schedules otherwise) */
 RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combineOp)
 {
     switch (combineOp)
@@ -795,14 +797,15 @@ RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpComb
         matrix->pos.z = translation->z;
         break;
     case rwCOMBINEPRECONCAT:
-        matrix->pos.x += translation->x * matrix->right.x + translation->y * matrix->up.x + translation->z * matrix->at.x;
-        matrix->pos.y += translation->x * matrix->right.y + translation->y * matrix->up.y + translation->z * matrix->at.y;
-        matrix->pos.z += translation->x * matrix->right.z + translation->y * matrix->up.z + translation->z * matrix->at.z;
+        matrix->pos.x +=
+            translation->x * matrix->right.x + (translation->y * matrix->up.x + translation->z * matrix->at.x);
+        matrix->pos.y +=
+            translation->x * matrix->right.y + (translation->y * matrix->up.y + translation->z * matrix->at.y);
+        matrix->pos.z +=
+            translation->x * matrix->right.z + (translation->y * matrix->up.z + translation->z * matrix->at.z);
         break;
     case rwCOMBINEPOSTCONCAT:
-        matrix->pos.x = matrix->pos.x + translation->x;
-        matrix->pos.y = matrix->pos.y + translation->y;
-        matrix->pos.z = matrix->pos.z + translation->z;
+        RwV3dAddMacro(&matrix->pos, &matrix->pos, translation);
         break;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
@@ -815,6 +818,7 @@ RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpComb
     return matrix;
 }
 
+#ifdef NONMATCHING
 /* With RwMatrixMultiply inlined, the original gives each of its returns an epilogue of its own where cl jumps to a shared
  * one, and holds matrix in ebp and the flags in ebx where cl swaps them */
 RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCombineType combineOp)
