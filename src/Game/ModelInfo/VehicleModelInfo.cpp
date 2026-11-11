@@ -838,10 +838,9 @@ int32 GetListOfComponentsNotUsedByRules(uint32 mask, int32 numComps, int32 *pArr
     int32 i;
     int32 count = 0;
 
-    int32 rule = (mask >> 12) & 0xf;
-    if (rule && IsValidCompRule(rule))
+    // the first rule's extras (and any extra at all for rule 4, any of the first five) are taken
+    if (((mask >> 12) & 0xf) && IsValidCompRule((mask >> 12) & 0xf))
     {
-        // FAKEMATCH (#832): Android tests rule, but then cl knows it after the inlined IsValidCompRule's case 2 and skips the test
         if (((mask >> 12) & 0xf) == 4)
             return 0;
 
@@ -853,8 +852,8 @@ int32 GetListOfComponentsNotUsedByRules(uint32 mask, int32 numComps, int32 *pArr
         }
     }
 
-    rule = mask >> 28;
-    if (rule && IsValidCompRule(rule))
+    // and the second rule's
+    if ((mask >> 28) && IsValidCompRule(mask >> 28))
     {
         for (i = 0; i < 3; i++)
         {

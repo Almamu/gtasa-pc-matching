@@ -1245,7 +1245,8 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
     return pNearestPed;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPedIntelligence::GetNearbyVehicles'
+// out-of-line copy (5f1350), which only it emits. Its own asm stays linked.
 // The two scanner loops match but for registers: the original keeps vStart in ebx and the counters in ebp, and this
 // swaps them because bClear takes bl. The original has no flag left in the last loop: it tests the counter at the top
 // against (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1 and leaves straight from each failed test.
@@ -1340,7 +1341,6 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
         nCountLoops++;
     }
 }
-#endif
 
 bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
 {

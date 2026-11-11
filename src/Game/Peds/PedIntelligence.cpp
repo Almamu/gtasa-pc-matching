@@ -1440,11 +1440,13 @@ CVehicle *CPedIntelligence::IsInACarOrEnteringOne()
     return NULL;
 }
 
-// FAKEMATCH: Android returns bool. Its callers (CTaskComplexWanderStandard::WillChat) test al and setne, which a bool8
-// return gives, while this body sets all of eax, which the int cast gives
+// bool8 and TRUE/FALSE, where Android returns bool: its callers (CTaskComplexWanderStandard::WillChat) test al and
+// setne, which a bool8 return gives, and this body sets all of eax, which the int constants give
 bool8 CPedIntelligence::AreFriends(const CPed &ped1, const CPed &ped2)
 {
-    return (int)(ped1.GetPedIntelligence()->IsFriendlyWith(ped2) || ped2.GetPedIntelligence()->IsFriendlyWith(ped1));
+    return ped1.GetPedIntelligence()->IsFriendlyWith(ped2) || ped2.GetPedIntelligence()->IsFriendlyWith(ped1)
+               ? TRUE
+               : FALSE;
 }
 
 bool CPedIntelligence::IsPedGoingSomewhereOnFoot() const
@@ -2620,7 +2622,8 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build has to compile it for the inline copies of
+// CEventPedCollisionWithPlayer and CEventPlayerCollisionWithPed (5fed40-5fef20) that only it uses. Its own asm stays linked.
 const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
 const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.05f;
 
@@ -2903,7 +2906,6 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
 
     m_bAlreadyHitByCar = false;
 }
-#endif
 
 CEventScanner::CEventScanner()
     : m_acquaintanceScanner(true, false, false)
@@ -3445,7 +3447,8 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build has to compile it for CEventAcquaintancePedLike's inline
+// copies (5ff0d0-5ff170), which only it uses. Its own asm stays linked.
 // The original inlines CEventAcquaintancePedHateBadlyLit's constructor, which cl calls (the logging compiler gives it
 // early=50, weighted=385 against inlT=74). With it __forceinline'd as an experiment, all that's left is 18 bytes: cl
 // pushes esi and edi after the switch's range test, giving the out-of-range case an epilogue of its own, where the
@@ -3518,7 +3521,6 @@ bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iA
     }
     return bAdded;
 }
-#endif
 
 int CPedAcquaintanceScanner::ScanAcquaintanceTypes(const CPed &ped, const int iAcquaintanceScanTypeExclusive,
                                                    const int iAddedType, CPed *pOtherPed, CPed *&pAcquaintancePed,

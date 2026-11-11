@@ -590,16 +590,20 @@ CTask *CTaskComplexGangLeader::ControlSubTask(CPed *pPed)
         m_animsReferenced = false;
     }
 
-    // FAKEMATCH (#1036): PC has nothing left of Android's wander when no path node is near but the GetTaskType
-    // call, and the new in it still takes exception state 0 (the stand still below has 1), so the block was there and
-    // compiled to nothing. The `false` stands in for whatever made it dead: Android tests ThePaths.FindNodeClosestToCoors
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL && (CTimer::m_FrameCounter & 0xf) == 0 &&
-        false)
+    // PC has nothing left of Android's wander when no path node is near but the GetTaskType call, and the new in it
+    // still takes exception state 0 (the stand still below has 1), so the block was there and compiled to nothing:
+    // without Android's parentheses, `m_FrameCounter & 0xf == 0` is `m_FrameCounter & 0`, always false
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL && CTimer::m_FrameCounter & 0xf == 0)
     {
-        int32 timeToWander = CGeneral::GetRandomNumberInRange(20000, 60000);
-        m_wanderTimer.Set(CTimer::GetTimeInMilliseconds(), timeToWander);
-        return new CTaskComplexWanderGang(PEDMOVE_WALK, (uint8)CGeneral::GetRandomNumberInRange(0, 8), 5000, true,
-                                          0.05f);
+        CNodeAddress nodeAddr =
+            ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, 2.0f, false, false, false, false, false);
+        if (nodeAddr.IsEmpty())
+        {
+            int32 timeToWander = CGeneral::GetRandomNumberInRange(20000, 60000);
+            m_wanderTimer.Set(CTimer::GetTimeInMilliseconds(), timeToWander);
+            return new CTaskComplexWanderGang(PEDMOVE_WALK, (uint8)CGeneral::GetRandomNumberInRange(0, 8), 5000, true,
+                                              0.05f);
+        }
     }
 
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER && m_wanderTimer.IsSet() &&

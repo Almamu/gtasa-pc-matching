@@ -1238,7 +1238,8 @@ CPedAttractorManager *GetPedAttractorManager()
     return p;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPool<CPedAttractor>::GetSlot's
+// out-of-line copy (5e9d70), which only it emits. Its own asm stays linked.
 // the original works out GetSlot's NULL into ecx (jns / xor ecx, ecx / jmp) and then tests it (cmp ecx, esi) before the
 // switch, where cl jumps from the flag test straight to the loop's end and tests the pointer with add's flags; tried the
 // pointer declared in the loop. CEntryExitManager::Shutdown's original has cl's form, so something else here keeps it
@@ -1299,7 +1300,6 @@ void CPedAttractorManager::RestoreStuffFromMem()
         }
     }
 }
-#endif
 
 CPedAttractor *CPedAttractorManager::RegisterPed(CPed *pPed, C2dEffect *pEffect, CEntity *pEntity, const int iMoveState,
                                                  std::vector<CPedAttractor *> &attractors)

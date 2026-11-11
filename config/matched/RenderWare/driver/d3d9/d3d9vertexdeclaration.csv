@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 7522e0,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationGetSize,matching,16,90,,,,
 7522f0,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationGetStride,nonmatching,48,90,,,,
+752320,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationInstWeights,nonmatching,1968,90,,,,
 752ad0,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationInstV3d,nonmatching,1760,90,,,,
 7531b0,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationInstV3dComp,nonmatching,2480,90,,,,
 753b60,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationInstV3dMorph,nonmatching,2432,90,,,,
@@ -8,6 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 754ae0,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationInstColor,matching,96,90,,,,
 754b40,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationInstIndices,matching,320,90,,,,
 754c80,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationInstIndicesRemap,matching,416,90,,,,
+754e20,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationInstTangent,nonmatching,976,90,,,,
 7551f0,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationUnInstV3d,nonmatching,1008,90,,,,
 7555e0,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9VertexDeclarationUnInstV2d,nonmatching,592,90,,,,
 755830,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__rpD3D9GetMinMaxValuesV3d,matching,192,90,,,,
