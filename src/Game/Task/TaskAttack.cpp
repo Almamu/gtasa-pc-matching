@@ -1253,11 +1253,6 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 }
 #endif
 
-#ifdef NONMATCHING
-// 23 bytes off at the end: the original sets ax from nChosenMove before the `fBestHeading > -10.0f` branch and gives
-// the m_fDesiredHeading store its own epilogue (the store after the pops); here both paths share one epilogue that
-// starts with the mov. Tried a return in the store branch, an early return for !bLookForTarget, the test inverted
-// with an early return, SetDesiredHeading and an int nChosenMove. Everything before it matches.
 int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
 {
     int16 nChosenMove = -1;
@@ -1366,12 +1361,17 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
                 }
             }
         }
+        // a return in the store's branch and one after it: the original sets ax before the test and gives the store
+        // its own epilogue
         if (fBestHeading > -10.0f)
+        {
             pPed->m_fDesiredHeading = fBestHeading;
+            return nChosenMove;
+        }
+        return nChosenMove;
     }
     return nChosenMove;
 }
-#endif
 
 int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 {
