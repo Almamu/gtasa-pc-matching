@@ -209,13 +209,10 @@ CObject *CObject::Create(CDummyObject *pDummy)
     return pObject;
 }
 
-#ifdef NONMATCHING
-// the constant 1 is in ebx up to the end of the collision block, and the zeroes from there on (test bl, al for
-// m_hasCollisionVolumes, a xor ebx, ebx on the path that skips the block). This keeps zero in ebx all the way through
 void CObject::Init()
 {
-    m_pObjectInfo = &CObjectData::ms_aObjectInfo[0];
     SetType(ENTITY_TYPE_OBJECT);
+    m_pObjectInfo = &CObjectData::ms_aObjectInfo[0];
     m_nCollisionDamageEffect = 0;
     m_nStoredCollisionDamageEffect = 0;
 
@@ -317,15 +314,14 @@ void CObject::Init()
 
     SetAreaCode(13);
     m_nObjectFlags.bCanBeTargettedByPlayer = false;
-    SetNeverGoStatic(false);
-
     m_remapTxdIndex = -1;
     m_pRemapTexture = NULL;
+    SetNeverGoStatic(false);
 
     m_pControlListNode = NULL;
     if (m_nModelIndex == MI_SAMSITE || m_nModelIndex == MI_SAMSITE2 || m_nModelIndex == MI_TRAINCROSSING ||
         m_nModelIndex == miTraincross1 || m_nModelIndex == miMagnoCrane03 || m_nModelIndex == miTwrCraneM02 ||
-        m_nModelIndex == miQuarryCranearm || CGarages::IsModelIndexADoor(m_nModelIndex) == true)
+        m_nModelIndex == miQuarryCranearm || CGarages::IsModelIndexADoor(m_nModelIndex))
     {
         AddToControlCodeList();
     }
@@ -337,7 +333,6 @@ void CObject::Init()
 
     StreamedScriptBrainToLoad = -1;
 }
-#endif
 
 void CObject::CreateRwObject()
 {
@@ -1028,10 +1023,6 @@ void CObject::ProcessControlLogic()
         ProcessGarageDoorBehaviour();
 }
 
-#ifdef NONMATCHING
-// the logic is the original's, but the blocks that set a flag are shared differently: the original keeps three copies of
-// bSkipTestEntirely = true, loading the reference into eax, ecx and edx (the attach, pool-ball and ped 342 cases go to
-// one, the 374 to 381 models and the door to another), where this merges more of them and lays the end out differently
 void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
                                              bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
 {
@@ -1040,9 +1031,12 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingSh
         bSkipCol = true;
     }
     else if (m_pAttachToEntity == pPhysical || pPhysical->m_pAttachToEntity == this ||
-             (m_pAttachToEntity && m_pAttachToEntity == pPhysical->m_pAttachToEntity) ||
-             (m_nPhysicalFlags.bPoolBallPhysics && !m_nPhysicalFlags.bDoGravity &&
-              !pPhysical->m_nPhysicalFlags.bPoolBallPhysics))
+             (m_pAttachToEntity && m_pAttachToEntity == pPhysical->m_pAttachToEntity))
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (m_nPhysicalFlags.bPoolBallPhysics && !m_nPhysicalFlags.bDoGravity &&
+             !pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
     {
         bSkipTestEntirely = true;
     }
@@ -1132,7 +1126,6 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingSh
     if (bSkipCol == false && (bDoingShift || GetIsStuck()))
         bForceSoftCol = true;
 }
-#endif
 
 // PC only raises nNumChecks from 1 (test ah, 1 for each >=, and no store for the temp objects), where Android sets 1 in
 // an else of each test, and its stealable branch has no Min(fNumChecks, 255.0f)

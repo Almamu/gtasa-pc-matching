@@ -1199,7 +1199,12 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
 }
 
 #ifdef NONMATCHING
-// the tail call is a jmp in the original, and cl makes a loop of it here
+// The original makes the second try a jmp back to the start (its argument set to false); cl turns Android's
+// `return GetNextFileOnCd(cdPosn, false);` into a loop round the whole body, and only makes the jmp with the result
+// assigned and returned below (429 bytes off to 327). What's left: the request pointer is in edi where the original has
+// esi, the original moves pNextRequest into esi before each RequestModel call, and it adds RESOURCE_ID_IFP to the anim
+// index before the status read, reusing the sum for the call. Android's while loop with the steps written out was 423
+// bytes off, and the order of the declarations changed nothing
 int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 {
     CStreamingInfo *pRequest, *pNextRequest;
@@ -1278,7 +1283,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
     if (nextOnCdIndex == -1 && ms_numPriorityRequests != 0)
     {
         ms_numPriorityRequests = 0;
-        return GetNextFileOnCd(cdPosn, false);
+        nextOnCdIndex = GetNextFileOnCd(cdPosn, false);
     }
 
     return nextOnCdIndex;
