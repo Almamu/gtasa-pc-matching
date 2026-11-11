@@ -219,10 +219,180 @@ const RpMorphTarget *RpMorphTargetCalcBoundingSphere(const RpMorphTarget *morphT
     return morphTarget;
 }
 
+RwInt32 RpGeometryAddMorphTargets(RpGeometry *geometry, RwInt32 mtcount)
+{
+    RwInt32 i;
+    RwUInt32 mtsize, bytes;
+    RpMorphTarget *morphTarget;
+    RwV3d *vertexData;
+
+    if (RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE)
+    {
+        mtsize = sizeof(RpMorphTarget);
+    }
+    else
+    {
+        mtsize = sizeof(RpMorphTarget) + sizeof(RwV3d) * geometry->numVertices;
+        if (RpGeometryGetFlags(geometry) & rpGEOMETRYNORMALS)
+        {
+            mtsize += sizeof(RwV3d) * geometry->numVertices;
+        }
+    }
+
+    bytes = mtsize * (geometry->numMorphTargets + mtcount);
+
+    if (geometry->morphTarget)
+    {
+        RwUInt8 *src, *dst;
+        RwInt32 len;
+
+        morphTarget = (RpMorphTarget *)RwRealloc(geometry->morphTarget, bytes, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+        if (!morphTarget)
+        {
+            RWERROR((E_RW_NOMEM, bytes));
+            return -1;
+        }
+
+        src = (RwUInt8 *)morphTarget + (mtsize * geometry->numMorphTargets) - 1;
+        dst = src + (sizeof(RpMorphTarget) * mtcount);
+        len = (mtsize - sizeof(RpMorphTarget)) * geometry->numMorphTargets;
+
+        while (len--)
+        {
+            *dst-- = *src--;
+        }
+    }
+    else
+    {
+        morphTarget = (RpMorphTarget *)RwMalloc(bytes, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+        if (!morphTarget)
+        {
+            RWERROR((E_RW_NOMEM, bytes));
+            return -1;
+        }
+    }
+
+    geometry->numMorphTargets += mtcount;
+    geometry->morphTarget = morphTarget;
+
+    vertexData = (RwV3d *)((RwUInt8 *)morphTarget + (sizeof(RpMorphTarget) * geometry->numMorphTargets));
+
+    for (i = 0; i < geometry->numMorphTargets; i++)
+    {
+        RpMorphTarget *aMorph = &geometry->morphTarget[i];
+
+        aMorph->verts = NULL;
+        aMorph->normals = NULL;
+
+        if (!(RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE) && geometry->numVertices)
+        {
+            aMorph->verts = vertexData;
+            vertexData += geometry->numVertices;
+
+            if (RpGeometryGetFlags(geometry) & rpGEOMETRYNORMALS)
+            {
+                aMorph->normals = vertexData;
+                vertexData += geometry->numVertices;
+            }
+        }
+    }
+
+    for (i = geometry->numMorphTargets - mtcount; i < geometry->numMorphTargets; i++)
+    {
+        RpMorphTarget *aMorph = &geometry->morphTarget[i];
+
+        aMorph->boundingSphere.center.x = (RwReal)(0);
+        aMorph->boundingSphere.center.y = (RwReal)(0);
+        aMorph->boundingSphere.center.z = (RwReal)(0);
+        aMorph->boundingSphere.radius = (RwReal)(0);
+        aMorph->parentGeom = geometry;
+    }
+
+    return geometry->numMorphTargets - mtcount;
+}
+
 RwInt32 RpGeometryAddMorphTarget(RpGeometry *geometry)
 {
     return RpGeometryAddMorphTargets(geometry, 1);
 }
+
+#ifdef NONMATCHING
+/* Only the RwFree of the old morph targets differs: the original loads them into ecx and RwEngineInstance into edx,
+   cl into edx and eax (a byte shorter). Swapping the two stores after it or the declaration order changes nothing. */
+RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTargetIndex)
+{
+    RwInt32 i, numMorphs;
+    RwUInt32 mtsize, bytes;
+    RpMorphTarget *morphTarget;
+    RwV3d *vertexData;
+    RwUInt8 *srcData, *dstData;
+
+    mtsize = sizeof(RpMorphTarget) + (sizeof(RwV3d) * geometry->numVertices);
+    if (RpGeometryGetFlags(geometry) & rpGEOMETRYNORMALS)
+    {
+        mtsize += sizeof(RwV3d) * geometry->numVertices;
+    }
+
+    bytes = mtsize * (geometry->numMorphTargets - 1);
+
+    morphTarget = (RpMorphTarget *)RwMalloc(bytes, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+    if (!morphTarget)
+    {
+        RWERROR((E_RW_NOMEM, bytes));
+        return NULL;
+    }
+
+    numMorphs = 0;
+    for (i = 0; i < geometry->numMorphTargets; i++)
+    {
+        if (i != morphTargetIndex)
+        {
+            morphTarget[numMorphs] = geometry->morphTarget[i];
+            numMorphs++;
+        }
+    }
+
+    srcData = (RwUInt8 *)geometry->morphTarget + (sizeof(RpMorphTarget) * geometry->numMorphTargets);
+    dstData = (RwUInt8 *)morphTarget + (sizeof(RpMorphTarget) * numMorphs);
+    for (i = 0; i < geometry->numMorphTargets; i++)
+    {
+        if (i != morphTargetIndex)
+        {
+            memcpy(dstData, srcData, mtsize - sizeof(RpMorphTarget));
+            dstData += mtsize - sizeof(RpMorphTarget);
+        }
+        srcData += mtsize - sizeof(RpMorphTarget);
+    }
+
+    RwFree(geometry->morphTarget);
+    geometry->morphTarget = morphTarget;
+    geometry->numMorphTargets--;
+
+    vertexData = (RwV3d *)((RwUInt8 *)morphTarget + (sizeof(RpMorphTarget) * geometry->numMorphTargets));
+
+    for (i = 0; i < geometry->numMorphTargets; i++)
+    {
+        RpMorphTarget *aMorph = &geometry->morphTarget[i];
+
+        aMorph->verts = NULL;
+        aMorph->normals = NULL;
+
+        if (geometry->numVertices)
+        {
+            aMorph->verts = vertexData;
+            vertexData += geometry->numVertices;
+
+            if (RpGeometryGetFlags(geometry) & rpGEOMETRYNORMALS)
+            {
+                aMorph->normals = vertexData;
+                vertexData += geometry->numVertices;
+            }
+        }
+    }
+
+    return geometry;
+}
+#endif
 
 const RpGeometry *RpGeometryTriangleSetVertexIndices(const RpGeometry *geometry, RpTriangle *triangle, RwUInt16 vert1,
                                                      RwUInt16 vert2, RwUInt16 vert3)
