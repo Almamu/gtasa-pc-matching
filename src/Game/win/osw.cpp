@@ -1360,8 +1360,6 @@ struct D3DCAPS9
 
 extern CJoySticks AllValidWinJoys;
 
-// The original saves edi inside if (image), and ebx inside the outer loop's body, where this saves them on entry. Nothing
-// here has been found that gets cl to do that
 RwImage *psGrabScreen(RwCamera *camera)
 {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
@@ -1375,16 +1373,16 @@ RwImage *psGrabScreen(RwCamera *camera)
     device->CreateOffscreenPlainSurface(mode.Width, mode.Height, 21, 2, &surface, NULL);
     device->GetFrontBufferData(0, surface);
 
-    if (PSGLOBAL(fullScreen))
+    if (!PSGLOBAL(fullScreen))
     {
-        surface->LockRect(&locked, NULL, 0x10);
+        GetWindowRect((HWND)PSGLOBAL(m_field0), &rect);
+        mode.Width = rect.right - rect.left;
+        mode.Height = rect.bottom - rect.top;
+        surface->LockRect(&locked, &rect, 0x10);
     }
     else
     {
-        GetWindowRect((HWND)PSGLOBAL(m_field0), &rect);
-        mode.Height = rect.bottom - rect.top;
-        mode.Width = rect.right - rect.left;
-        surface->LockRect(&locked, &rect, 0x10);
+        surface->LockRect(&locked, NULL, 0x10);
     }
 
     image = RwImageCreate(mode.Width, mode.Height, 32);
@@ -1411,9 +1409,10 @@ RwImage *psGrabScreen(RwCamera *camera)
 
             locked.pBits = (RwUInt8 *)locked.pBits + locked.Pitch;
         }
+        return image;
     }
 
-    return image;
+    return NULL;
 }
 
 static char **CommandLineToArgv(char *cmdLine, int *argCount)
