@@ -112,6 +112,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 501c50,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessAircraft@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,448,90,,,,
 501e10,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessVehicle@CAEVehicleAudioEntity@@AAEXPAVCPhysical@@@Z,matching,1136,90,,,,
 502280,src/Game/Audio/AEVehicleAudioEntity.cpp,?Service@CAEVehicleAudioEntity@@QAEXXZ,matching,368,90,,,,
+84cd70,src/Game/Audio/AEVehicleAudioEntity.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84cd90,src/Game/Audio/AEVehicleAudioEntity.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84cdb0,src/Game/Audio/AEVehicleAudioEntity.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
 84cdd0,src/Game/Audio/AEVehicleAudioEntity.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,

@@ -36,3 +36,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84e7b0,src/Game/Core/TimeCycle.cpp,_$E[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A],matching,48,90,,,,
 84e7e0,src/Game/Core/TimeCycle.cpp,_$E[?unk_b7cb20@@3FA],matching,16,90,,,,
 84e7f0,src/Game/Core/TimeCycle.cpp,_$E[?unk_b7cb24@@3FA],matching,16,90,,,,
+8564b0,src/Game/Core/TimeCycle.cpp,_$Ed[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A],matching,16,90,,,,

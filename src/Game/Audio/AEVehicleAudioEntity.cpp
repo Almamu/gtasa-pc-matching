@@ -1,3 +1,6 @@
+// Camera.h comes before AEVehicleAudioEntity.h (and the handlingMgr.h it includes) in the original: its
+// MIN_HORIZONTAL_ACCEL initialiser (84cd70) and 0.005 (860ae0) come before handlingMgr.h's (84cd90-84ce10, 860ae4)
+#include "../Core/Camera.h"
 #include "AEVehicleAudioEntity.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"
@@ -9,7 +12,6 @@
 #include "AEWeatherAudioEntity.h"
 #include "RadioStations.h"
 #include "AudioEngine.h"
-#include "../Core/Camera.h"
 #include "../Core/Physical.h"
 #include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"

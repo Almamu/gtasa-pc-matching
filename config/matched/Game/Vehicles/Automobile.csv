@@ -154,3 +154,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 853500,src/Game/Vehicles/Automobile.cpp,_$E[_G_fGravity],matching,32,90,,,,
 853520,src/Game/Vehicles/Automobile.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
 853540,src/Game/Vehicles/Automobile.cpp,_$E[_vecTURBAR],matching,64,90,,,,
+856a10,src/Game/Vehicles/Automobile.cpp,_$Ed[?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A],matching,16,90,,,,
