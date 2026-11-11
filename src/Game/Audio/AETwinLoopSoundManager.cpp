@@ -3,6 +3,39 @@
 #include "AESoundManager.h"
 #include "../Core/Timer.h"
 
+void CAETwinLoopSoundEntity::Initialise(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID,
+                                        CAEAudioEntity *pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
+                                        Int16 StartPercentFirst, Int16 StartPercentSecond)
+{
+    m_BankSlotID = BankSlotID;
+    m_FirstSoundID = FirstSoundID;
+    m_SecondSoundID = SecondSoundID;
+    m_pAudioEntity = pAudioEntity;
+
+    m_MinSwapTime = MinSwapTime;
+    m_MaxSwapTime = MaxSwapTime;
+    m_bPlayingFirst = true;
+
+    m_nFirstLength = -1;
+    m_nSecondLength = -1;
+    m_pFirstSoundPtr = NULL;
+    m_pSecondSoundPtr = NULL;
+
+    m_StartPercentFirst = StartPercentFirst;
+    m_StartPercentSecond = StartPercentSecond;
+
+    m_bCurrentlyInUse = true;
+}
+
+void CAETwinLoopSoundEntity::StopSound()
+{
+    if (m_pFirstSoundPtr)
+        m_pFirstSoundPtr->StopSound();
+
+    if (m_pSecondSoundPtr)
+        m_pSecondSoundPtr->StopSound();
+}
+
 void CAETwinLoopSoundEntity::StopSoundAndForget()
 {
     if (m_pFirstSoundPtr)
