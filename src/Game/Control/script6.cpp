@@ -47,6 +47,7 @@
 #include "../skeleton/skeleton.h"
 #include <stdio.h>
 #include <string.h>
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // MiamiViceFlag is unused: San Andreas has no Miami Vice cops
 bool CRunningScript::ThisIsAValidRandomCop(uint32 PedModelIndex, Int32 CopFlag, Int32 SwatFlag, Int32 FBIFlag,
@@ -609,8 +610,8 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         CollectParameters(4);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         CWorld::Remove(pObj);
-        pObj->SetOrientation(*(float *)&ScriptParams[1] * PI / 180.0f, *(float *)&ScriptParams[2] * PI / 180.0f,
-                             *(float *)&ScriptParams[3] * PI / 180.0f);
+        pObj->SetOrientation(DEGTORAD(*(float *)&ScriptParams[1]), DEGTORAD(*(float *)&ScriptParams[2]),
+                             DEGTORAD(*(float *)&ScriptParams[3]));
         pObj->UpdateRwMatrix();
         pObj->UpdateRwFrame();
         CWorld::Add(pObj);
@@ -734,7 +735,7 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[2];
         NewY = *(float *)&ScriptParams[3];
         NewZ = *(float *)&ScriptParams[4];
-        HeadingLimit = *(float *)&ScriptParams[6] * PI / 180.0f;
+        HeadingLimit = DEGTORAD(*(float *)&ScriptParams[6]);
         pPed->AttachPedToEntity(pVehicle, CVector(NewX, NewY, NewZ), ScriptParams[5], HeadingLimit,
                                 (eWeaponType)ScriptParams[7]);
         return 0;
@@ -797,7 +798,7 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[3];
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRemote::GivePlayerRemoteControlledCar(NewX, NewY, NewZ, *(float *)&ScriptParams[4] * PI / 180.0f,
+        CRemote::GivePlayerRemoteControlledCar(NewX, NewY, NewZ, DEGTORAD(*(float *)&ScriptParams[4]),
                                                ScriptParams[5]);
         return 0;
     case 1136:  // COMMAND_GET_CURRENT_CHAR_WEAPON
