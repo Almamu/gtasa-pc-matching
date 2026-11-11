@@ -13,6 +13,7 @@ Android's source as `if (!ok) return NULL; return arg;`.
 returning the NULL itself kept cl's `neg` / `sbb` / `and`.
 
 **Also:** the SDK's own `HAnimOpen` and `UVAnimOpen` are written this way in Android's source too (`instance = NULL;`),
-and match. As Android's source for these three says `return NULL`, they're tagged FAKEMATCH (#1811) for now. The
+and match. That's evidence the SDK's authors wrote this idiom, so it isn't a FAKEMATCH (#1811 closed): Android's
+`return NULL` in these three is the less faithful form. The
 lever doesn't carry over to an `if`/`else` of two byte stores (`D3D9ConvA1R5G5B5ToR8G8B8A8`'s alpha), which cl still
 makes branchless however the stores are placed.

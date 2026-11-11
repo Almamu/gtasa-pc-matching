@@ -228,8 +228,8 @@ RwInt32 RwEngineGetNumSubSystems(void)
     return numSubSystems;
 }
 
-/* FAKEMATCH (#1811): Android returns NULL from the test, which cl 13 makes branchless (neg, sbb, and); clearing the
-   argument and returning it once gives the original's test and jne */
+/* Clearing the argument and returning it once is the SDK's own idiom, as HAnimOpen and UVAnimOpen write it; Android's
+   returns NULL from the test, which cl 13 makes branchless (neg, sbb, and) */
 RwSubSystemInfo *RwEngineGetSubSystemInfo(RwSubSystemInfo *subSystemInfo, RwInt32 subSystemIndex)
 {
     if (!_rwDeviceSystemRequest(&RWSRCGLOBAL(dOpenDevice), rwDEVICESYSTEMGETSUBSYSTEMINFO, subSystemInfo, NULL,
@@ -276,7 +276,7 @@ RwInt32 RwEngineGetNumVideoModes(void)
     return -1;
 }
 
-/* FAKEMATCH (#1811): as RwEngineGetSubSystemInfo */
+/* The SDK's idiom, as RwEngineGetSubSystemInfo */
 RwVideoMode *RwEngineGetVideoModeInfo(RwVideoMode *modeinfo, RwInt32 modeIndex)
 {
     if (!_rwDeviceSystemRequest(&RWSRCGLOBAL(dOpenDevice), rwDEVICESYSTEMGETMODEINFO, modeinfo, NULL, modeIndex))

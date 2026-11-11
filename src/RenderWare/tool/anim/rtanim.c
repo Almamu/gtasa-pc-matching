@@ -36,9 +36,8 @@ RwFreeList RtAnimAnimationFreeListSpace;
 RwInt32 RtAnimInterpolatorInfoBlockNumEntries = 0;
 RtAnimInterpolatorInfo RtAnimInterpolatorInfoBlock[16];
 
-/* FAKEMATCH (#1811): Android returns NULL from the test (if (!list) return NULL; return instance;), which cl 13 makes
- * branchless (neg, sbb, and). Clearing instance and returning it once, as the SDK's HAnimOpen and UVAnimOpen do, gives
- * the original's test and two returns */
+/* Clearing instance and returning it once is the SDK's own idiom, as HAnimOpen and UVAnimOpen write it; Android's
+ * returns NULL from the test, which cl 13 makes branchless (neg, sbb, and) */
 static void *AnimOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     RtAnimAnimationFreeList = RwFreeListCreateAndPreallocateSpace(sizeof(RtAnimAnimation),
