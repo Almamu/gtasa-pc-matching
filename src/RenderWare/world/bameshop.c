@@ -1674,8 +1674,8 @@ static RwUInt32 _rpTriStripPolygonAdjCount(RpTriStripPolygon *polygon)
     return adj;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It breaks out of each loop and tests i != 3 after it; cl 13 unrolls that form, and
- * returning from the loop instead leaves registers different. */
+#endif
+
 RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon,
                                                RxVertexIndex otherIndex, RwUInt32 testFrame)
 {
@@ -1691,9 +1691,14 @@ RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon 
             testPolygon = polygon == testEdge->poly1 ? testEdge->poly2 : testEdge->poly1;
             if (testPolygon && testFrame != testPolygon->testFrame && testPolygon->inFreeLink.next)
             {
-                return testEdge;
+                break;
             }
         }
+    }
+
+    if (i != 3)
+    {
+        return testEdge;
     }
 
     for (i = 0; i < 3; i++)
@@ -1704,14 +1709,20 @@ RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon 
             testPolygon = polygon == testEdge->poly1 ? testEdge->poly2 : testEdge->poly1;
             if (testPolygon && testFrame != testPolygon->testFrame && testPolygon->inFreeLink.next)
             {
-                return testEdge;
+                break;
             }
         }
     }
 
-    return NULL;
+    if (i == 3)
+    {
+        testEdge = NULL;
+    }
+
+    return testEdge;
 }
 
+#ifdef NONMATCHING
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It keeps the loop over each triangle's three indices, which cl 13 unrolls, and
  * registers differ throughout. */
 RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles)
