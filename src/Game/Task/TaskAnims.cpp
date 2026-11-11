@@ -440,8 +440,7 @@ bool CTaskSimplePlayHandSignalAnim::ProcessPed(CPed *pPed)
 
     if (m_pAnim == NULL)
     {
-        // FAKEMATCH (#769): the original reads it with movzx, so it's probably declared uint16 on PC
-        if ((uint16)CObject::nNoTempObjects + 1 >= 150)
+        if (CObject::nNoTempObjects + 1 >= 150)
             return true;
 
         StartAnim(pPed);

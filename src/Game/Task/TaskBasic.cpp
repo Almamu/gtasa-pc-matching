@@ -596,7 +596,11 @@ void CTaskComplexDie::SayDeathSample(CPed *pPed) const
 // zeroed before the GetTaskType call. Returning in the cases lets cl fold pNextSubTask to 0 and drop edi; keeping an
 // assignment (`pNextSubTask = CreateFirstSubTask(pPed); break;`, with `return NULL` in the first case and `return new`
 // for the drown task) gives everything but CreateFirstSubTask's own epilogue, which goes through `mov edi, eax` to the
-// shared one. Eleven other arrangements of returns, breaks and assignments were tried.
+// shared one. Eleven other arrangements of returns, breaks and assignments were tried. The edi the end returns may be a
+// zero register rather than the variable: the original also compares the drown task's `new` with it and stores it as
+// the EH state, and returns that `new`'s result straight from esi. With `pNextSubTask = new ...; break;` for the drown
+// task only, the first case returns its own NULL and CreateFirstSubTask its own result, but the drown task's result
+// then goes through edi too.
 CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -1778,7 +1782,8 @@ CTaskComplexWaitForBus::~CTaskComplexWaitForBus()
 {
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPlayerPed::CollectBusFare's
+// out-of-line copy (62ebe0), which only it emits. Its own asm stays linked.
 // Everything matches but the end. The original returns the new CTaskComplexEnterCarAsPassenger straight from its
 // case, with a failed `new` sharing the second case's `xor eax, eax` and epilogue, while the end still returns
 // pNextSubTask from edi, zeroed before the GetTaskType call (as in CTaskComplexDie::CreateNextSubTask). Here the
@@ -1811,7 +1816,6 @@ CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
     }
     return pNextSubTask;
 }
-#endif
 
 CTask *CTaskComplexWaitForBus::ControlSubTask(CPed *pPed)
 {

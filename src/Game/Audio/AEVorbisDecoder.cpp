@@ -92,7 +92,11 @@ long CAEVorbisDecoder::FillBuffer(void *pBuffer, unsigned long size)
 
 #ifdef NONMATCHING
 // 10 bytes off: the original repeats the end for a stream that's too short, with its own xor al, al, where cl jumps to
-// the one that returns bResult
+// the one that returns bResult. It has three ends: `xor al, al` for the short stream, `mov al, 1` before the pops for
+// success, and `mov al, bl` for a failed open, with a zero in ebx that also serves the two NULL pushes, the
+// m_bCheckLength test and the m_bInitialised store. `return false` and `return true` inside the open's test (#1656's
+// shared-return forms), with or without `bResult = true` on the way, give those three ends but drop ebx (0x7c bytes,
+// constants pushed): cl may only give 0 a register past some count of uses
 bool CAEVorbisDecoder::Initialise()
 {
     bool bResult = false;

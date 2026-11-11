@@ -80,6 +80,10 @@
 
 #define strcasecmp _stricmp
 
+// Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
+// the original's conversions in this file need them
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 // Android's is inline in PedModelInfo.h, comparing with 0 (which gives neg/sbb in place of the copy's setne, 474600);
 // it's defined here for the same reason as CCamera's script helpers below
 inline bool CPedModelInfo::GetFlag(uint32 type)
@@ -1045,18 +1049,17 @@ inline void CCamera::PersistFOV(bool bSet)
     m_bPersistFOV = bSet;
 }
 
-// a draft, compiled outside NONMATCHING as it is what emits this file's copies of CCamera's PersistLookAt,
-// PersistPosition, PersistFOV, IsCamTrackScriptRunning and IsCamMoveScriptRunning, CPhysical's SetMass, GetMass and
-// SetTurnMass and CDoor::RetDoorAngle (474560 to 474580, 4745a0 to 4745c0, 4745f0, 474870, 4748a0). 2313 reads
-// m_fTurnMass itself: Android's GetTurnMass in Physical.h flipped CStats::ConstructStatLine (see CCamera's helpers
-// above), so its copy (4745d0) stays in asm.
+// this is what emits this file's copies of CCamera's PersistLookAt, PersistPosition, PersistFOV,
+// IsCamTrackScriptRunning and IsCamMoveScriptRunning, CPhysical's SetMass, GetMass and SetTurnMass and
+// CDoor::RetDoorAngle (474560 to 474580, 4745a0 to 4745c0, 4745f0, 474870, 4748a0). 2313 reads m_fTurnMass itself:
+// Android's GetTurnMass in Physical.h flipped CStats::ConstructStatLine (see CCamera's helpers above), so its copy
+// (4745d0) stays in asm.
 // Android's, with PC's differences: 2302 asks CHud::HelpMessageShown (Android asks the touch interface's help widget)
 // and 2381 goes through LatestCmpFlagResult; 2303 sets the flag only when CheckDamagedWeaponType says so; 2305, 2369
 // and 2395 assign per branch; 2363 and 2374 convert to bool; 2380 zeroes the position and heading before testing for
 // an entry exit; 2392 to 2394 switch on the command and set the pickup type before the stat; 2398 compares with
-// MAX_DOORS. Only ATTACH_CAR_TO_OBJECT (2361) differs (37 bytes): the original stores the rotation's z before making
-// room for the position argument, ours after. Assigning the vectors whole or in the other order, a block-local copy,
-// a separate z or (PI / 180.0f) changed nothing or more.
+// MAX_DOORS. ATTACH_CAR_TO_OBJECT (2361) and GET_POSITION_OF_ENTRY_EXIT_CHAR_USED (2380) convert their angles with
+// DEGTORAD: the macro's outer brackets are what give the original's x87 order (Android writes the product out)
 Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -1573,9 +1576,9 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
         CentreVec.x = *(float *)&ScriptParams[2];
         CentreVec.y = *(float *)&ScriptParams[3];
         CentreVec.z = *(float *)&ScriptParams[4];
-        TempVec.x = *(float *)&ScriptParams[5] * PI / 180.0f;
-        TempVec.y = *(float *)&ScriptParams[6] * PI / 180.0f;
-        TempVec.z = *(float *)&ScriptParams[7] * PI / 180.0f;
+        TempVec.x = DEGTORAD(*(float *)&ScriptParams[5]);
+        TempVec.y = DEGTORAD(*(float *)&ScriptParams[6]);
+        TempVec.z = DEGTORAD(*(float *)&ScriptParams[7]);
         pVehicle->AttachEntityToEntity(pObject, CentreVec, TempVec);
         return 0;
     case 2362:  // COMMAND_SET_GARAGE_RESPRAY_FREE
@@ -1695,7 +1698,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
                     vTemp.x = pPed->m_pLastEntryExit->spawnx;
                     vTemp.y = pPed->m_pLastEntryExit->spawny;
                     vTemp.z = pPed->m_pLastEntryExit->spawnz;
-                    fHeading = pPed->m_pLastEntryExit->spawnrot * PI / 180.0f;
+                    fHeading = DEGTORAD(pPed->m_pLastEntryExit->spawnrot);
                 }
                 else
                 {

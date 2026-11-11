@@ -1739,11 +1739,8 @@ void CPathFind::MarkRoadNodeAsDontWander(float NodeX, float NodeY, float NodeZ)
     }
 }
 
-// Differs only in block layout (63 bytes): the original puts the `return pNode->GetCoors()` block straight after the
-// Width test and has the NumberAdjNodes and IsRegionLoaded tests jump back to it, where ours puts that block after the
-// third test. One `||` test for Width and NumberAdjNodes (as here) and Android's two tests give the same.
-// A draft (recorded as one), but compiled in every build: the out-of-line copies of CVector2D::Normalise and
-// CMaths::RecipSqrt (44e480 and 44e470) are only emitted for it.
+// The else after the Width test's return keeps that test's copy of `return pNode->GetCoors()` straight after it, with
+// the NumberAdjNodes and IsRegionLoaded tests jumping back to it, as the original has it.
 CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess)
 {
     if (Node.IsEmpty() || !IsRegionLoaded(Node))
@@ -1762,13 +1759,14 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess)
 
     CPathNode *pNode = FindNodePointer(Node);
 
-    if (pNode->Width == 0 || pNode->NumberAdjNodes == 0)
-    {
+    if (pNode->Width == 0)
         return pNode->GetCoors();
-    }
-
-    // a node with width: beside it, to the right of the way to its first neighbour (taken eastwards)
+    else
     {
+        // a node with width: beside it, to the right of the way to its first neighbour (taken eastwards)
+        if (pNode->NumberAdjNodes == 0)
+            return pNode->GetCoors();
+
         CNodeAddress AdjNode;
         CVector2D Dir;
         AdjNode = pAdjacentNodes[Node.GetRegion()][ThePaths.FindNodePointer(Node)->IndexAdjacentNodes];

@@ -3563,14 +3563,7 @@ void CAutomobile::HydraulicControl()
 }
 
 
-/* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as the five CEventVehicleDamageCollision functions at
-   6a0620 to 6a06d0 are this file's out-of-line copies of what it inlines, and only this function makes cl emit them.
-   What still differs from the original (one spot, 1 byte longer): `(CGeneral::GetRandomNumber() & 3) == 0` is
-   `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`, `% 4`, `== false`, bool, uint8, int8,
-   uint16 or unsigned casts of the call or of the masked value too (the constructor's identical test is `test al, 3`).
-   `(uint8)(CGeneral::GetRandomNumber() % 4) == 0` gives the `test al, al` after the signed remainder's sequence, so the
-   original's value is masked unsigned and narrowed, in some form cl doesn't fold early.
-   fDamageFwd is DotProduct(*pVecDamageNormal, GetMatrix().GetForward()): the pointer (the same address as
+/* fDamageFwd is DotProduct(*pVecDamageNormal, GetMatrix().GetForward()): the pointer (the same address as
    m_vecDamageNormal on this path) gives the original's operand order in all three products. The police test reads the
    player vehicle's speed through GetMoveSpeed() (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1,
    false)->GetMoveSpeed().Magnitude()`, and in the `> 0.1f` test after it): with the member read directly, cl takes this
@@ -3583,6 +3576,14 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                                 CVector *pVecDamageNormal, eWeaponType weaponType)
 {
     float fPanelDamageMultiplier = 4.0f;
+    // FAKEMATCH (#1689): the original masks the random number as an int and narrows it afterwards (`and eax, 3;
+    // test al, al`), which only the assignment to nRand gets; the four pads put back the count of valued locals that
+    // nRand changes, which otherwise turns the x terms of fDamageFwd's and the up test's dot products round
+    int32 nRand;
+    int nPad1 = 0; nPad1++;
+    int nPad2 = 0; nPad2++;
+    int nPad3 = 0; nPad3++;
+    int nPad4 = 0; nPad4++;
     bool bDamageDone = false;
     float fAffectHealthMult = 0.333f;
     float fDamageThreshhold = 25.0f;
@@ -3750,7 +3751,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED &&
                     (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass ||
-                     (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && (CGeneral::GetRandomNumber() & 3) == 0)))
+                     (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && (uint8)(nRand = CGeneral::GetRandomNumber() & 3) == 0)))
                     nDamageChoices |= 1;
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED2 &&
                     fImpulse > FRONT_DAMAGE_MAG_MIN_WSCREEN * m_fMass)
@@ -4146,7 +4147,9 @@ void CAutomobile::Render()
 // exact up to the rear wheels' second test: the original keeps HeightFound on the x87 stack there and stores RearPoint.z
 // from it, where ours copies it through memory as for the front wheels. A separate local for the rear (or the front, or
 // in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order, the
-// lighting stored first, the second test's operands either way round and the new height in a named local don't change it
+// lighting stored first, the second test's operands either way round and the new height in a named local don't change it,
+// nor do Android's nested if/else for the rear, fabsf, the old height's Abs in a local, 1 to 7 extra valued locals or an
+// if/return CPlaceable::GetPosition()
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
@@ -6451,7 +6454,8 @@ void CAutomobile::PreRender()
    447 tested before 417 (done). Still different: stack slots only. The original puts the dry branch's GetSpeed result
    at [esp+0x40] and the heli's -2.0f * BuoyancyForce / fSuckDownMult at [esp+0x5c]; cl puts the first just under the EH
    record and the second at [esp+0x3c], with the event objects 12 bytes lower. Where vecWheelSpeed and vecWheelPos are
-   declared (or whether they're named at all) and Android's unused vecOldMoveSpeed don't move them */
+   declared (or whether they're named at all) and Android's unused vecOldMoveSpeed don't move them, nor does the GetSpeed
+   result in a named local, the main test inverted (dry branch first) or Android's CRGBAs (those leave stores) */
 void CAutomobile::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
@@ -6858,18 +6862,16 @@ static const float MTRUCK_INAIR_ROTF = 0.0025f;
 static const float CAR_INAIR_ROTLIM = 0.02f;
 static const float CAR_INAIR_MOUSE_MULT = 0.02f;
 
-#ifdef NONMATCHING
-/* Same size, 182 bytes off. PC's (done): the wanted level is > WANTED_LEVEL3, the four ram and block missions are
-   tested one by one (2, 4, 3, 5), the mouse is used in the air when it's on for the camera (where Android asks CHID for
-   a keyboard), and two tests of the driver's state and the models come in another order; the crime scan's status
-   tests start with ABANDONED and WRECKED; the remote's detonation tests CarGunJustDown first; the balance flips on
-   `!(right.z > 0.0f)` (`je`, where `<= 0.0f` gives `jp`); fRotForce starts as CAR_INAIR_ROTF and is multiplied by the
-   stat in the else, then by the Min and the turn mass in two statements; the in-air tests take the turn speed first
-   (`fRotSpeed < CAR_INAIR_ROTLIM && fStickX < 0.0f`); the soft-ground models are 441, 495, 424. Still different: in
-   the disabled case the original keeps the handbrake flag's store, and the shared steer/gas/alarm tail, in that case
-   and has the wrecked case jump back into it, where cl keeps the wrecked case's copy (putting WRECKED before
-   PLAYER_DISABLED gives the original's tail but places the wrecked case first); and one `mov edi, eax` is scheduled
-   two instructions later */
+/* PC's: the wanted level is > WANTED_LEVEL3, the four ram and block missions are tested one by one (2, 4, 3, 5), the
+   mouse is used in the air when it's on for the camera (where Android asks CHID for a keyboard), and two tests of the
+   driver's state and the models come in another order; the crime scan's status tests start with ABANDONED and
+   WRECKED; the remote's detonation tests CarGunJustDown first; the balance flips on `!(right.z > 0.0f)` (`je`, where
+   `<= 0.0f` gives `jp`); fRotForce starts as CAR_INAIR_ROTF and is multiplied by the stat in the else, then by the Min
+   and the turn mass in two statements; the in-air tests take the turn speed first (`fRotSpeed < CAR_INAIR_ROTLIM &&
+   fStickX < 0.0f`); the soft-ground models are 441, 495, 424. The disabled case returns where the others break (with
+   `break`, cl keeps the wrecked case's copy of the shared steer/gas/alarm tail, where the original keeps the disabled
+   case's and has the wrecked case jump back into it), and the pitch force is `(fRotForce * fStickY * time step) * up`
+   (the roll's `fRotForce * (fStickX * time step)` form schedules its `mov edi, eax` two instructions later) */
 bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 {
     CColModel *pColModel = &GetColModel();
@@ -7099,7 +7101,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
                 if ((fRotSpeed < CAR_INAIR_ROTLIM && fStickY < 0.0f) ||
                     (fRotSpeed > -CAR_INAIR_ROTLIM && fStickY > 0.0f))
                 {
-                    ApplyTurnForce(fRotForce * (fStickY * CTimer::GetTimeStep()) * GetMatrix().GetUp(),
+                    ApplyTurnForce((fRotForce * fStickY * CTimer::GetTimeStep()) * GetMatrix().GetUp(),
                                    m_vecCOM + GetMatrix().GetForward());
                 }
             }
@@ -7225,7 +7227,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 
         if (!IsAlarmActivated())
             m_cHorn = 0;
-        break;
+        return false;
     case STATUS_WRECKED:  // after STATUS_PLAYER_DISABLED: the inlined calls' lines (6525-6529)
         SetBrakePedal(0.05f);
         SetIsHandbrakeOn(true);
@@ -7249,7 +7251,6 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 
     return false;
 }
-#endif
 
 static const float BURNOUT_STEER_MULT = -0.002f;
 
@@ -7523,7 +7524,8 @@ static const uint8 nNumWheels = 4;
    (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. Still
    different: the hydraulic damping's turn offset copies its x after its z where cl copies it after its own store
    (passing the sum straight to ApplyTurnForce, `m_pMat` for GetMatrix(), a `const CVector &`, `+=` or a local for
-   the Multiply3x3 change nothing or much more) */
+   the Multiply3x3 change nothing or much more; nor do `CVector v; v = ...`, FromAdd, a copy of either argument, other
+   groupings of the force's product or 1 to 12 extra valued locals, at the top or in the block) */
 void CAutomobile::ProcessControl()
 {
     bool8 forceExplode = false;

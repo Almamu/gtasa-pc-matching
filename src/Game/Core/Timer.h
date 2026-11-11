@@ -54,8 +54,8 @@ public:
         ms_fTimeStep = timeStep;
     }
     static float GetTimeStepNonClipped() { return ms_fTimeStepNonClipped; }
-    static float GetTimeStepInSeconds() { return ms_fTimeStep / 50.0f; }
-    static float GetTimeStepInSecondsNonClipped() { return ms_fTimeStepNonClipped / 50.0f; }
+    static float GetTimeStepInSeconds() { return (ms_fTimeStep / 50.0f); }
+    static float GetTimeStepInSecondsNonClipped() { return (ms_fTimeStepNonClipped / 50.0f); }
     static float GetOldTimeStep() { return ms_fOldTimeStep; }
     static uint32 GetDebugTimer();
     static uint32 GetCyclesPerMillisecond();

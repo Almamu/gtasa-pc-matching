@@ -196,9 +196,9 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
     // the model indices are literals: the DWARF has no names for them
     if (!strcasecmp(pBrain, "COPSIT") || !strcasecmp(pBrain, "COPLOOK") || !strcasecmp(pBrain, "BROWSE"))
     {
-        // FAKEMATCH (#848): the local only gets the sete without a zeroed eax
-        bool bResult = PedType == PEDTYPE_COP;
-        return bResult;
+        if (PedType == PEDTYPE_COP)
+            return true;
+        return false;
     }
     else if (PedType == PEDTYPE_COP)
     {
@@ -393,17 +393,17 @@ bool CPopulation::CanSolicitPlayerOnFoot(const Int32 iModelID)
 bool CPopulation::CanSolicitPlayerInCar(const Int32 iModelID)
 {
     CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(iModelID);
-    // FAKEMATCH (#848): the local only gets the sete without a zeroed eax
-    bool bResult = pModelInfo->GetDefaultPedType() == PEDTYPE_PROSTITUTE;
-    return bResult;
+    if (pModelInfo->GetDefaultPedType() == PEDTYPE_PROSTITUTE)
+        return true;
+    return false;
 }
 
 bool CPopulation::CanJeerAtStripper(const Int32 iModelID)
 {
     CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(iModelID);
-    // FAKEMATCH (#848): the local only gets the sete without a zeroed eax
-    bool bResult = pModelInfo->GetDefaultPedType() == PEDTYPE_CIVMALE;
-    return bResult;
+    if (pModelInfo->GetDefaultPedType() == PEDTYPE_CIVMALE)
+        return true;
+    return false;
 }
 
 void CPopulation::PlaceGangMembers(const ePedType eGangPedType, const int iNoOfGangMembers, const CVector &vCentrePos)
@@ -1707,10 +1707,7 @@ Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float m
     return PedsCreated;
 }
 
-#ifdef NONMATCHING
-// 9 bytes: the 2D distance's differences come y first here (fld [esp + 50h]; fsub [eax + 4]), where the original does x
-// first, the same commutative load order as docs/symptoms/2026-11-07-1121-*. A CVector2D, a component-wise vector,
-// MagnitudeSqr written out either way round, DotProduct and the subtraction the other way round were tried.
+// PC has FromSubtract where Android has `effectPos - pPed->GetPosition()`, which subtracts y before x
 bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CVector effectPos, CEntity *pEntity,
                                      int32 decisionMaker)
 {
@@ -1724,7 +1721,8 @@ bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CV
         pPed = pool.GetSlot(i);
         if (pPed)
         {
-            CVector vDiff = effectPos - pPed->GetPosition();
+            CVector vDiff;
+            vDiff.FromSubtract(effectPos, pPed->GetPosition());
             vDiff.z = 0.0f;
             const float f2 = vDiff.MagnitudeSqr();
             if (f2 < fClosest2)
@@ -1760,7 +1758,6 @@ bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CV
 
     return false;
 }
-#endif
 
 void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
 {
