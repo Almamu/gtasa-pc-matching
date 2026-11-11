@@ -12,9 +12,7 @@ static RwUInt32 QuantDepth = 6;
 /* splice[v] spreads v's QuantDepth bits one per nibble, most significant bit in the lowest nibble */
 static OctantMap splice[256];
 
-#ifdef NONMATCHING
-static void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf);
-#endif
+void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf);
 
 void RwPalQuantSetMaxDepth(RwUInt32 depth)
 {
@@ -52,9 +50,10 @@ static _rwPalQuantOctNode *CreateCube(RwPalQuant *pq)
     return (_rwPalQuantOctNode *)RwFreeListAlloc(pq->cubefreelist, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
 }
 
-/* AllocateToLeaf and CountLeafs match the original (compared with them made external), but are static, and only called
-   from RwPalQuantAddImage and RwPalQuantResolvePalette, which are still asm: cl only emits them once those are compiled */
-static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
+/* FAKEMATCH (#1649): AllocateToLeaf and CountLeafs are static in the SDK's object, and only called from
+   RwPalQuantAddImage and RwPalQuantResolvePalette, which are still asm or drafts: cl only emits a static once its caller is
+   compiled, and gives it a register convention the SDK's compiler doesn't */
+_rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
     if (depth == 0)
     {
@@ -77,7 +76,7 @@ static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *ro
     return AllocateToLeaf(pq, root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
 }
 
-static RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
+RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
 {
     RwInt32 n = 0;
 
@@ -102,16 +101,116 @@ static RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
 }
 
 #ifdef NONMATCHING
-/* Drafts, which nothing compiled calls yet (their callers RwPalQuantResolvePalette and RwPalQuantMatchImage are asm), so
-   cl doesn't emit them and they aren't recorded. Compared with them made external:
-   ExtractNodes: cl 13 keeps nodeIndex in edx across the call to RepresentativeColor, as it knows which registers that
-   uses, where the original saves ebx and keeps it there.
-   RepresentativeColor: the original loads each channel and multiplies it by the scale on the stack (fld [mem]; fmul
-   st(1)), where cl 13 copies the scale and multiplies it by the channel (fld st; fmul [mem]), whichever way round the
-   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp].
-   GetIndex: the original's recursion is a tail call (a jmp back to its start through the argument slots), where cl 13
-   makes it a loop */
-static RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 nodeIndex, RwInt32 depth)
+/* LeafAddPixel: external, as the SDK's compiler passes a static's arguments on the stack where cl 13 uses registers,
+   with color copied as in RpLightStreamRead (FAKEMATCH #563), which frees its argument slot for the fild temporaries as
+   the original has them. Only the last adds differ (28 bytes): the original loads each accumulated channel and adds the
+   scaled one to it (fld [eax + 8] / fadd st(2)), popping the leftover copies after, where cl adds the channel in memory
+   to the scaled one (fxch / fadd [eax + 8]). RwRGBARealAdd with its operands either way round, the scale into another
+   local, the products and sums written out, and the variance into a local first changed nothing.
+   RwPalQuantAddImage: the code and frame are the original's in shape, with AllocateToLeaf's first level inlined, but the
+   original computes the shift with mov eax, 8 / sub eax, edx and loads each pixel's red first, where cl gives
+   mov al, 8 / sub al, dl and loads green first, so the registers differ (588 bytes). A shift local (RwUInt8 or int),
+   & 0xff, temporaries for the four channels, a depth local, the Octs in one expression or four statements, and a helper
+   for it didn't help. */
+void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *colorArg, RwReal weight)
+{
+    RwRGBA *color = colorArg;
+    RwUInt8 mask;
+    RwRGBA low;
+    RwRGBAReal c;
+
+    mask = (1 << (8 - QuantDepth)) - 1;
+    low.red = color->red & mask;
+    low.green = color->green & mask;
+    low.blue = color->blue & mask;
+    low.alpha = color->alpha & mask;
+
+    RwRGBARealFromRwRGBA(&c, &low);
+
+    c.red *= 0.50936967f;
+    c.blue *= 0.19420783f;
+
+    Leaf->weight += weight;
+    Leaf->var += (c.red * c.red + c.green * c.green + c.blue * c.blue + c.alpha * c.alpha) * weight;
+    RwRGBARealScale(&c, &c, weight);
+    RwRGBARealAdd(&Leaf->ac, &Leaf->ac, &c);
+}
+
+
+void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
+{
+    RwInt32 stride = img->stride;
+    RwRGBA *palette = img->palette;
+    RwUInt8 *pixels = img->cpPixels;
+    RwInt32 height = img->height;
+    RwInt32 x, y;
+
+    switch (img->depth)
+    {
+        case 4:
+        case 8:
+        {
+            y = height;
+            while (y--)
+            {
+                RwUInt8 *pixel = pixels;
+
+                x = img->width;
+                while (x--)
+                {
+                    RwRGBA *color = &palette[*pixel];
+                    OctantMap Octs;
+                    _rwPalQuantOctNode *leaf;
+
+                    Octs = splice[color->red >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = (Octs << 1) | splice[color->green >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = (Octs << 1) | splice[color->blue >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = (Octs << 1) | splice[color->alpha >> (RwUInt8)(8 - QuantDepth)];
+                    leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
+
+                    LeafAddPixel(&leaf->Leaf, color, weight);
+                    pixel++;
+                }
+
+                pixels += stride;
+            }
+            break;
+        }
+        case 32:
+        {
+            y = height;
+            while (y--)
+            {
+                RwRGBA *color = (RwRGBA *)pixels;
+
+                x = img->width;
+                while (x--)
+                {
+                    OctantMap Octs;
+                    _rwPalQuantOctNode *leaf;
+
+                    Octs = splice[color->red >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = (Octs << 1) | splice[color->green >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = (Octs << 1) | splice[color->blue >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = (Octs << 1) | splice[color->alpha >> (RwUInt8)(8 - QuantDepth)];
+                    leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
+
+                    LeafAddPixel(&leaf->Leaf, color, weight);
+                    color++;
+                }
+
+                pixels += stride;
+            }
+            break;
+        }
+    }
+}
+#endif
+
+/* FAKEMATCH (#1649): static in the SDK's object, like AllocateToLeaf. It matches only while RepresentativeColor is a
+   draft: once cl has compiled that in this file, it keeps nodeIndex in edx across the call, as it knows which registers
+   the callee uses, where the original saves ebx and keeps it there */
+RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 nodeIndex, RwInt32 depth)
 {
     if (root)
     {
@@ -135,7 +234,13 @@ static RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 n
     return nodeIndex;
 }
 
-static void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
+#ifdef NONMATCHING
+/* Drafts. RepresentativeColor: the original loads each channel and multiplies it by the scale on the stack (fld [mem];
+   fmul st(1)), where cl 13 copies the scale and multiplies it by the channel (fld st; fmul [mem]), whichever way round the
+   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp].
+   GetIndex: the original's recursion is a tail call (a jmp back to its start through the argument slots), where cl 13
+   makes it a loop */
+void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
 {
     RwReal scale;
     RwRGBAReal ac;
@@ -162,7 +267,7 @@ static void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
     color->alpha = (RwUInt8)((alpha < 255) ? alpha : 255);
 }
 
-static RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
+RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
     if (depth == 0)
     {
