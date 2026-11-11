@@ -114,7 +114,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ada70,src/Game/Event/Events.cpp,?GetSourceEntity@CEventDamage@@UBEPAVCEntity@@XZ,matching,32,90,,,,
 4ada90,src/Game/Event/Events.cpp,?IsCriminalEvent@CEventDamage@@UBE_NXZ,matching,80,90,,,,
 4adae0,src/Game/Event/Events.cpp,?DoInformVehicleOccupants@CEventDamage@@UBE_NPAVCPed@@@Z,matching,32,90,,,,
-4adb00,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventDamage@@UBE_NABVCEvent@@@Z,nonmatching,240,90,,,,
+4adb00,src/Game/Event/Events.cpp,?TakesPriorityOver@CEventDamage@@UBE_NABVCEvent@@@Z,matching,240,90,,,,
 4adbf0,src/Game/Event/Events.cpp,?IsSameEventForAI@CEventDamage@@QAE_NPAV1@@Z,matching,32,90,,,,
 4adc10,src/Game/Event/Events.cpp,?ComputeBodyPartToRemove@CEventDamage@@QBEXAAH@Z,matching,336,90,,,,
 4add60,src/Game/Event/Events.cpp,?ComputeHeadShot@CEventDamage@@QBEXAA_N@Z,matching,144,90,,,,

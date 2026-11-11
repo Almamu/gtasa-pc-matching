@@ -1067,13 +1067,10 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
                             bPriorityEntity = bPrioritySector;
                         else
                         {
-                            // FAKEMATCH (#808): Android assigns true, which jumps past the original's second test of bl
-                            if (!pEntity->IsEntityOccluded())
-                            {
+                            if (pEntity->IsEntityOccluded() == false)
                                 bPriorityEntity = bPrioritySector;
-                                if (bPriorityEntity)
-                                    m_loadingPriority = true;
-                            }
+                            if (bPriorityEntity)
+                                m_loadingPriority = true;
                         }
                         if (bPriorityEntity || !m_loadingPriority || CStreaming::ms_numModelsRequested < 1)
                             CStreaming::RequestModel(pEntity->GetModelIndex(), 0);

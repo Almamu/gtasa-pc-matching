@@ -141,15 +141,15 @@ RwCamera *CShadowCamera::SetLight(RpLight *light)
     return m_pShadowCamera;
 }
 
-#ifdef NONMATCHING
-// Right but for two swapped registers: the original has the matrix in ecx and its pos in eax, and this the other way round.
 RwCamera *CShadowCamera::SetCenter(RwV3d *center)
 {
     RwFrame *camFrame = RwCameraGetFrame(m_pShadowCamera);
     RwMatrix *camMatrix = RwFrameGetMatrix(camFrame);
 
-    camMatrix->pos = *center;
-    RwV3dIncrementScaled(&camMatrix->pos, &camMatrix->at, -0.5f * RwCameraGetFarClipPlane(m_pShadowCamera));
+    // FAKEMATCH (#1712): Android has camMatrix->pos twice; written so, the matrix and its pos swap registers
+    RwV3d *pos = &camMatrix->pos;
+    *pos = *center;
+    RwV3dIncrementScaled(pos, &camMatrix->at, -0.5f * RwCameraGetFarClipPlane(m_pShadowCamera));
 
     RwMatrixUpdate(camMatrix);
     RwFrameUpdateObjects(camFrame);
@@ -157,7 +157,6 @@ RwCamera *CShadowCamera::SetCenter(RwV3d *center)
 
     return m_pShadowCamera;
 }
-#endif
 
 static RpAtomic *ShCamStdClumpRenderCB(RpAtomic *pAtomic, void *pData)
 {

@@ -27,6 +27,7 @@ name,label
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
+?AESoundManager@@3VCAESoundManager@@A,AESoundManager
 ?AddScriptSayEvent@CAEPedSpeechAudioEntity@@UAEXHHEEE@Z,_ZN23CAEPedSpeechAudioEntity17AddScriptSayEventEiihhh
 ?AddScriptSayEvent@CAEPedlessSpeechAudioEntity@@UAEXHHEEE@Z,_ZN27CAEPedlessSpeechAudioEntity17AddScriptSayEventEiihhh
 ?CanPedSayGlobalContext@CAEPedSpeechAudioEntity@@QAEEF@Z,_ZN23CAEPedSpeechAudioEntity22CanPedSayGlobalContextEs
@@ -43,6 +44,7 @@ name,label
 ?PlayLoadedSound@CAEPedSpeechAudioEntity@@UAEXXZ,_ZN23CAEPedSpeechAudioEntity15PlayLoadedSoundEv
 ?PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ,_ZN27CAEPedlessSpeechAudioEntity15PlayLoadedSoundEv
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,_ZN15CAESoundManager15RequestNewSoundEP8CAESound
 ?StopAll@CTaskComplexFacial@@QAEXXZ,_ZN18CTaskComplexFacial7StopAllEv
 ?Terminate@CAEPedSpeechAudioEntity@@UAEXXZ,_ZN23CAEPedSpeechAudioEntity9TerminateEv
 ?Terminate@CAEPedlessSpeechAudioEntity@@UAEXXZ,_ZN27CAEPedlessSpeechAudioEntity9TerminateEv

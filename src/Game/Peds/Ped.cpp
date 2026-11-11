@@ -2860,7 +2860,8 @@ static const float FALL_HURT_MULT_H = 100.0f;
 static const float FALL_HURT_MULT_V = 400.0f;
 static const float FALL_HURT_SPEED_DIE = -0.6f;
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CEntity::GetCollisionProcessed's
+// out-of-line copy (5de760), which only it emits. Its own asm stays linked.
 // PC: the ground line offset is negative and added, the idle ped's hurt speeds are the tweak values times 2 and 1.5,
 // the soft landing scales the vertical threshold by 1.5, the midriff test leaves out bUseBlockedPoints, it keeps the
 // landing speed's 2D magnitude for the damage. 110 bytes differ, all in which stack slot a local gets: the original has fTopOfCol at the frame's
@@ -3253,7 +3254,6 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
     return nNoOfCollisions;
 }
-#endif
 
 // PC has no sphere-map mirror test at the start and no GetDriverViewMult
 void CPed::Render()
@@ -3359,7 +3359,8 @@ void CPed::Render()
 bool IsEntityPointerValid(CEntity *pEntity);
 bool IsVehiclePointerValid(CVehicle *pVeh);
 
-// FAKEMATCH (#1030): Android has a switch, which compiles to a jump table; the original compares one value at a time
+// an if chain, where Android has a switch: cl gives a switch on these states a jump table, and the original compares
+// one value at a time, in this order
 void CPed::SetIdle()
 {
     if (m_nPedState == PED_IDLE || m_nPedState == PED_MUG || m_nPedState == PED_FLEE_ENTITY)

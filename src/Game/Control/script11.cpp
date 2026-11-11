@@ -61,6 +61,10 @@
 
 #define strcasecmp _stricmp
 
+// Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
+// the original's conversions in this file need them
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 // Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
 class CDecisionMakerTypes
 {
@@ -566,11 +570,6 @@ void CTheScripts::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
     CWorld::Add(pSecondObj);
 }
 
-#ifdef NONMATCHING
-// Only GET_CLOSEST_STEALABLE_OBJECT's setup differs (52 bytes): the original stores and reloads Radius, and stores
-// ClosestDist and the search centre's first two members, two instructions earlier among the call's pushes. The same
-// instructions and frame slots otherwise; statement and declaration orders, initialised declarations, 2.0f * Radius and
-// a named centre changed nothing or moved the frame.
 // Android's, with PC's differences: the compare flags of 2116 to 2119, 2138, 2145, 2151, 2170 and 2199 are cleared
 // first and set when true; 2161 and 2162 leave the parameter count alone for any other command; 2111 copies the up
 // vector, 2115 reads the variable's address before the copy, 2173's sequence defaults to -1, and 2187 divides by a
@@ -1006,7 +1005,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         Radius = *(float *)&ScriptParams[3];
         pClosestObj = NULL;
-        ClosestDist = Radius * 2.0f;
+        ClosestDist = (Radius * 2.0f);
         CWorld::FindObjectsInRange(CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, 16, pEntityArray, false,
                                    false, false, true, false);
         for (loop = 0; loop < NumOfEntities; loop++)
@@ -1438,13 +1437,14 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
 
 #ifdef NONMATCHING
-// Only TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM differs (14 bytes): the original loads the speed and compares it one
-// instruction earlier, among the stores of the other parameters. Statement orders, const-ness, scoped locals, Android's
-// `* PI / 180.0f` for the heading, a ternary for the speed and a compare of the parameter itself changed nothing or
-// moved more.
+// Only ADD_STUNT_JUMP differs (2 bytes): for the end box's first sum the original copies the radius's x on the x87 stack
+// and adds the end's (fld st(0); fadd st(3)), as it does for the start box, where cl copies the end's x and adds the
+// radius's (fld st(2); fadd st(1)). Brackets round each vector, the radius first in the sum, the box or the camera
+// vector as temporaries and reading the camera vector first changed nothing or more. TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM's
+// heading goes through DEGTORAD, whose outer brackets have cl load the speed among the other parameters' stores as the
+// original does.
 // Android's, with PC's differences: 2044 has no line limit or aspect correction and keeps the screen coordinates as
 // they are; 2015 and 2064 swap their bounds in place (2064 with Z too, where Android uses MIN and MAX); the compare
 // flags of 2007, 2014, 2045, 2048, 2072, 2078 to 2080 and 2099 are set and cleared around the test; 2024 goes through
@@ -2055,7 +2055,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         const float x = *(float *)&ScriptParams[1];
         const float y = *(float *)&ScriptParams[2];
         const float z = *(float *)&ScriptParams[3];
-        const float heading = *(float *)&ScriptParams[4] * (PI / 180.0f);
+        const float heading = DEGTORAD(*(float *)&ScriptParams[4]);
         float speed = *(float *)&ScriptParams[5];
         if (speed < 0.0f)
         {

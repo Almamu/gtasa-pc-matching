@@ -1300,7 +1300,8 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
+// CPedGroupIntelligence::GetGroupSequenceTaskID's out-of-line copy (5f6580), which only it emits. Its own asm stays linked.
 // the code is the original's, but cl gives the locals other stack slots (iSequenceTaskID and pLeader swap, pVehicle
 // moves), and the inlined SetDefaultTask picks other registers; reordering the declarations made it worse
 CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent &rEvent, CPedGroup *pPedGroup,
@@ -1460,7 +1461,6 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent
 
     return NULL;
 }
-#endif
 
 CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderExitedCar(const CEvent &rEvent, CPedGroup *pPedGroup,
                                                                    CPed *pOriginatorPed)

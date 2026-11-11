@@ -17,7 +17,7 @@ extern _CExternalScripts__findByScmIndex:near
 extern _CPool_CObject__atHandle:near
 extern _CPool_CPed__atIndex:near
 extern _CPool_CPed__handleOf:near
-extern _EntryExitPool__atIndex:near
+extern _ZN17CEntryExitManager12GetEntryExitEi:near
 extern _Z13FindPlayerPedi:near
 extern _ZN10C3dMarkers11ForceRenderEh:near
 extern _ZN10CGameLogic23bPenaltyForDeathAppliesE:byte
@@ -868,7 +868,7 @@ mov dword ptr [esp + 01Ch], ecx
 mov dword ptr [esp + 09Ch], eax
 call near ptr _ZN17CEntryExitManager20FindNearestEntryExitERK9CVector2Dfi
 push eax
-call near ptr _EntryExitPool__atIndex
+call near ptr _ZN17CEntryExitManager12GetEntryExitEi
 mov esi, eax
 mov eax, dword ptr [esi + 038h]
 add esp, 010h
@@ -1472,7 +1472,7 @@ mov dword ptr [esp + 01Ch], eax
 mov dword ptr [esp + 0A4h], edx
 call near ptr _ZN17CEntryExitManager20FindNearestEntryExitERK9CVector2Dfi
 push eax
-call near ptr _EntryExitPool__atIndex
+call near ptr _ZN17CEntryExitManager12GetEntryExitEi
 push eax
 push esi
 call near ptr _ZN6CRadar16SetBlipEntryExitEiP10CEntryExit

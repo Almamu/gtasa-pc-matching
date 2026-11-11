@@ -1,6 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 470060,src/Game/Control/script11.cpp,?GetPointerToStreamedScriptMemory@CStreamedScripts@@QAEPAEH@Z,matching,16,90,,,,
-470150,src/Game/Control/script11.cpp,?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z,equivalent,544,00,838100,48,cc,838100
+470150,src/Game/Control/script11.cpp,?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z,dual,544,00,838100,48,cc,838100
 470370,src/Game/Control/script11.cpp,?ReinitialiseSwitchStatementData@CTheScripts@@SAXXZ,matching,32,90,,,,
 470390,src/Game/Control/script11.cpp,?AddToSwitchJumpTable@CTheScripts@@SAXHH@Z,matching,48,90,,,,
 4703c0,src/Game/Control/script11.cpp,?UseSwitchJumpTable@CTheScripts@@SAXPAH@Z,dual,192,90,,,,
@@ -24,7 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 470960,src/Game/Control/script11.cpp,?InitialiseAllConnectLodObjects@CTheScripts@@SAXXZ,dual,32,90,,,,
 470980,src/Game/Control/script11.cpp,?AddToListOfConnectedLodObjects@CTheScripts@@SAXPAVCObject@@0@Z,nonmatching,160,00,,,,
 470a20,src/Game/Control/script11.cpp,?ScriptConnectLodsFunction@CTheScripts@@SAXHH@Z,dual,112,90,,,,
-470a90,src/Game/Control/script11.cpp,?ProcessCommands2100To2199@CRunningScript@@QAECH@Z,nonmatching,6272,90,838130,96,cc,838130
+470a90,src/Game/Control/script11.cpp,?ProcessCommands2100To2199@CRunningScript@@QAECH@Z,matching,6272,90,838130,96,cc,838130
 472310,src/Game/Control/script11.cpp,?ProcessCommands2000To2099@CRunningScript@@QAECH@Z,nonmatching,8752,90,838190,160,cc,838190
 84a8a0,src/Game/Control/script11.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84a8c0,src/Game/Control/script11.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

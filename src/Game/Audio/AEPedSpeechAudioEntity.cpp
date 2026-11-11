@@ -1707,9 +1707,8 @@ extern float unk_8c80ec;
 extern float unk_8c80f0;
 extern float unk_8c80f4;
 
-#ifdef NONMATCHING
-// Doesn't match: cl loads -1 into edi before the sound's set up, where the original does it after RequestNewSound, so
-// the exits share their end
+// the failed request's branch returns, and so does the m_pGameEntity block after it: that loads -1 into edi after
+// RequestNewSound, as the original does
 void CAEPedSpeechAudioEntity::PlayLoadedSound()
 {
     CVector vFront(0.0f, 1.0f, 0.0f);
@@ -1758,10 +1757,11 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound()
             if (m_PedType == PED_TYPE_PLAYER)
                 s_bAPlayerSpeaking = false;
             m_PedSpeechSlotID = -1;
+            return;
         }
+        return;
     }
 }
-#endif
 
 Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechContext)
 {

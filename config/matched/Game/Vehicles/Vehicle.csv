@@ -52,7 +52,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d24f0,src/Game/Vehicles/Vehicle.cpp,?ActivateBomb@CVehicle@@QAEXXZ,matching,128,90,,,,
 6d2570,src/Game/Vehicles/Vehicle.cpp,?ActivateBombWhenEntered@CVehicle@@QAEXXZ,matching,96,90,,,,
 6d25d0,src/Game/Vehicles/Vehicle.cpp,?CarHasRoof@CVehicle@@QBEEXZ,matching,48,90,,,,
-6d2600,src/Game/Vehicles/Vehicle.cpp,?HeightAboveCeiling@CVehicle@@QAEMMW4eFlightModel@@@Z,nonmatching,144,90,,,,
+6d2600,src/Game/Vehicles/Vehicle.cpp,?HeightAboveCeiling@CVehicle@@QAEMMW4eFlightModel@@@Z,matching,144,90,,,,
 6d2690,src/Game/Vehicles/Vehicle.cpp,?SetVehicleAtomicVisibilityCB@@YAPAURwObject@@PAU1@PAX@Z,matching,64,90,,,,
 6d26d0,src/Game/Vehicles/Vehicle.cpp,?SetVehicleAtomicVisibilityCB@@YAPAURwFrame@@PAU1@PAX@Z,matching,48,90,,,,
 6d2700,src/Game/Vehicles/Vehicle.cpp,?SetComponentVisibility@CVehicle@@QAEXPAURwFrame@@I@Z,matching,64,90,,,,
@@ -138,11 +138,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d8470,src/Game/Vehicles/Vehicle.cpp,?UsesSiren@CVehicle@@QBE_NXZ,matching,96,90,,,,
 6d84d0,src/Game/Vehicles/Vehicle.cpp,?IsSphereTouchingVehicle@CVehicle@@QAE_NMMMM@Z,matching,288,90,,,,
 6d85f0,src/Game/Vehicles/Vehicle.cpp,?FlyingControl@CVehicle@@QAEXW4eFlightModel@@MMMM@Z,nonmatching,10512,90,,,,
-6daf00,src/Game/Vehicles/Vehicle.cpp,?BladeColSectorList@CVehicle@@QAE_NAAVCPtrList@@AAVCColModel@@AAVCMatrix@@FM@Z,nonmatching,2864,00,848770,32,cc,848770
+6daf00,src/Game/Vehicles/Vehicle.cpp,?BladeColSectorList@CVehicle@@QAE_NAAVCPtrList@@AAVCColModel@@AAVCMatrix@@FM@Z,matching,2864,90,848770,32,cc,848770
 6dba30,src/Game/Vehicles/Vehicle.cpp,?SetComponentRotation@CVehicle@@QAEXPAURwFrame@@HM_N@Z,matching,384,90,848790,32,cc,848790
 6dbbb0,src/Game/Vehicles/Vehicle.cpp,?SetTransmissionRotation@CVehicle@@QAEXPAURwFrame@@MMVCVector@@_N@Z,matching,304,90,8487b0,32,cc,8487b0
 6dbce0,src/Game/Vehicles/Vehicle.cpp,?ProcessBoatControl@CVehicle@@QAEXPAUtBoatHandlingData@@AAM_N2@Z,nonmatching,5200,90,8487d0,32,cc,8487d0
-6dd130,src/Game/Vehicles/Vehicle.cpp,?DoBoatSplashes@CVehicle@@QAEXM@Z,nonmatching,1472,90,,,,
+6dd130,src/Game/Vehicles/Vehicle.cpp,?DoBoatSplashes@CVehicle@@QAEXM@Z,matching,1472,90,,,,
 6dd6f0,src/Game/Vehicles/Vehicle.cpp,?DoSunGlare@CVehicle@@QAEXXZ,nonmatching,2160,90,,,,
 6ddf60,src/Game/Vehicles/Vehicle.cpp,?AddWaterSplashParticles@CVehicle@@QAEXXZ,matching,736,90,,,,
 6de240,src/Game/Vehicles/Vehicle.cpp,?AddExhaustParticles@CVehicle@@QAEXXZ,matching,1600,90,8487f0,32,cc,8487f0
