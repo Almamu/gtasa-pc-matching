@@ -502,7 +502,7 @@ void CRope::Update()
             if (bSitOnGround)
                 aCoors[Point].z = MAX(aCoors[Point].z, GroundHeight + 0.3f);
             aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) *
-                                                    (m_SegmentLength / (aCoors[Point] - aCoors[Point - 1]).Magnitude());
+                                                    (m_SegmentLength / ((aCoors[Point] - aCoors[Point - 1]).Magnitude()));
             aSpeeds[Point] = (aCoors[Point] - OldCoors) / CTimer::GetTimeStep();
         }
 
