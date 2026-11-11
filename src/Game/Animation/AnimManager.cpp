@@ -343,29 +343,31 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
         }
         else if (pAnim->IsPartial() == isPartial)
         {
-            // FAKEMATCH (#673): Android tests pAnim->IsFacial() != isFacial; this branch shape takes a goto
+            bool8 blendOut = TRUE;
             if (isFacial)
             {
-                if (pAnim->IsFacial())
-                    goto blendOut;
-                continue;
-            }
-            if (pAnim->IsFacial())
-                continue;
-
-        blendOut:
-
-            if (pAnim->GetBlendAmount() > 0.0f)
-            {
-                if (-delta * pAnim->GetBlendAmount() < pAnim->GetBlendDelta() || !isPartial)
-                    pAnim->SetBlendDelta(CMaths::Min(-0.05f, -delta * pAnim->GetBlendAmount()));
+                if (!pAnim->IsFacial())
+                    blendOut = FALSE;
             }
             else
             {
-                pAnim->SetBlendDelta(-1.0f);
+                if (pAnim->IsFacial())
+                    blendOut = FALSE;
             }
-            pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
-            numAnims = 1;
+            if (blendOut)
+            {
+                if (pAnim->GetBlendAmount() > 0.0f)
+                {
+                    if (-delta * pAnim->GetBlendAmount() < pAnim->GetBlendDelta() || !isPartial)
+                        pAnim->SetBlendDelta(CMaths::Min(-0.05f, -delta * pAnim->GetBlendAmount()));
+                }
+                else
+                {
+                    pAnim->SetBlendDelta(-1.0f);
+                }
+                pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+                numAnims = 1;
+            }
         }
     }
 

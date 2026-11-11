@@ -554,7 +554,7 @@ void CRenderer::RenderEverythingBarRoads()
             (pEntity->GetIsTypePed() &&
              CVisibilityPlugins::GetClumpAlpha((RpClump *)pEntity->GetRwObject()) != 255))
         {
-            // FAKEMATCH (#808): Android assigns bUnderwater from the flag, which keeps it in a stack slot the original hasn't
+            // set from constants only: Android assigns it from bForceFullWaterCheck, which keeps it in a stack slot
             bool bUnderwater = false;
             if (pEntity->GetIsTypeVehicle())
             {
@@ -1067,13 +1067,10 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
                             bPriorityEntity = bPrioritySector;
                         else
                         {
-                            // FAKEMATCH (#808): Android assigns true, which jumps past the original's second test of bl
-                            if (!pEntity->IsEntityOccluded())
-                            {
+                            if (pEntity->IsEntityOccluded() == false)
                                 bPriorityEntity = bPrioritySector;
-                                if (bPriorityEntity)
-                                    m_loadingPriority = true;
-                            }
+                            if (bPriorityEntity)
+                                m_loadingPriority = true;
                         }
                         if (bPriorityEntity || !m_loadingPriority || CStreaming::ms_numModelsRequested < 1)
                             CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
