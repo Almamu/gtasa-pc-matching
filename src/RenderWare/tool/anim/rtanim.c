@@ -334,6 +334,9 @@ RwUInt32 RtAnimAnimationGetNumNodes(const RtAnimAnimation *animation)
     return numNodes;
 }
 
+/* FAKEMATCH (#1771): cl 13 inlines this into RtAnimInterpolatorCreateSubInterpolator and RtAnimAnimationMakeDelta,
+ * where the SDK's rtanim.obj (48 build 9044) and the game call it */
+#pragma auto_inline(off)
 RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize)
 {
     void *ptr;
@@ -368,6 +371,7 @@ RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterp
 
     return anim;
 }
+#pragma auto_inline(on)
 
 void RtAnimInterpolatorDestroy(RtAnimInterpolator *anim)
 {
@@ -676,8 +680,10 @@ RwBool RtAnimInterpolatorSetCurrentTime(RtAnimInterpolator *anim, RwReal time)
 }
 
 #ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler calls RtAnimInterpolatorCreate, which cl
- * 13 inlines at /d2inlS100. */
+/* The SDK's rtanim.obj (48 build 9044) has the game's bytes. It calls RtAnimInterpolatorCreate, as this does now; the
+ * rest is the 9044 compiler's frame and loop: the original saves ebp, esi and edi on entry with no frame of its own and
+ * keeps animation in ebp and the new interpolator in edi, where cl makes an 8-byte frame, keeps them in ebx and esi and
+ * lays out the search loop over the key frames differently (0x10b bytes against 0xf0). */
 RwBool RtAnimAnimationMakeDelta(RtAnimAnimation *animation, RwInt32 numNodes, RwReal time)
 {
     RtAnimInterpolator *pAnim;
@@ -763,9 +769,6 @@ RwBool RtAnimInterpolatorAddTogether(RtAnimInterpolator *outAnim, RtAnimInterpol
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler calls RtAnimInterpolatorCreate, which cl
- * 13 inlines at /d2inlS100. */
 RtAnimInterpolator *RtAnimInterpolatorCreateSubInterpolator(RtAnimInterpolator *parentAnim, RwInt32 startNode,
                                                             RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize)
 {
@@ -784,7 +787,6 @@ RtAnimInterpolator *RtAnimInterpolatorCreateSubInterpolator(RtAnimInterpolator *
 
     return anim;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's rtanim.obj (48 build 9044) has the game's bytes; only the frame differs: its compiler spills two values

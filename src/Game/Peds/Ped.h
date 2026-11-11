@@ -438,7 +438,7 @@ public:
     bool GetWasStanding() const { return m_nPedFlags.bWasStanding; }
     void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 PedIsInvolvedInConversation();
-    bool PedIsReadyForConversation(bool bRandomConversation);
+    Bool8 PedIsReadyForConversation(bool bRandomConversation);
     void RemoveBodyPart(int32 index, int8 dirn);
     void SpawnFlyingComponent(int32 index, int8 dirn);
     uint8 DoesLOSBulletHitPed(CColPoint &colPoint);

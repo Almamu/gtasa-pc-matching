@@ -17,7 +17,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 49eae0,src/Game/Effects/fx.cpp,?Reset@Fx_c@@QAEXXZ,matching,32,90,,,,
 49eb00,src/Game/Effects/fx.cpp,?AddBlood@Fx_c@@QAEXAAVCVector@@0HM@Z,matching,784,90,,,,
 49ee10,src/Game/Effects/fx.cpp,?AddWood@Fx_c@@QAEXAAVCVector@@0HM@Z,matching,560,90,,,,
-49f040,src/Game/Effects/fx.cpp,?AddSparks@Fx_c@@QAEXAAVCVector@@0MHV2@EMM@Z,nonmatching,704,90,,,,
+49f040,src/Game/Effects/fx.cpp,?AddSparks@Fx_c@@QAEXAAVCVector@@0MHV2@EMM@Z,matching,704,90,,,,
 49f300,src/Game/Effects/fx.cpp,?AddTyreBurst@Fx_c@@QAEXAAVCVector@@0@Z,matching,208,90,,,,
 49f3d0,src/Game/Effects/fx.cpp,?AddBulletImpact@Fx_c@@QAEXAAVCVector@@0HHM@Z,matching,672,90,,,,
 49f670,src/Game/Effects/fx.cpp,?AddPunchImpact@Fx_c@@QAEXAAVCVector@@0H@Z,matching,224,90,,,,

@@ -424,7 +424,10 @@ void CClouds::RenderSkyPolys()
 // which cl keeps in memory (an RwV3d too, 0x54 frame), so they're floats here, Offset1.x and Offset2.y with the zero
 // members dropped. The original keeps both on the x87 stack and reuses Coors.x - Offset1 for vertex 2 but recomputes
 // the other three sums; this keeps Coors.y + Offset2 instead and spills Offset1 to esp+2c, where the original keeps
-// i + 2, and the slots after it move up by 4. Declaring the offsets first and turning a sum round changed nothing
+// i + 2, and the slots after it move up by 4. Declaring the offsets first and turning a sum round changed nothing; nor
+// did the offsets declared in the block, every order of the four sums' operands, parentheses round each of the eight
+// coordinates, Android's zero members written as + 0.0f or 1 to 8 unused locals. The parentheses round Offset1's right
+// side take it from 366 bytes to 360
 void CClouds::RenderBottomFromHeight()
 {
     float Offset1, Offset2;  // Android's Offset1.x and Offset2.y: their other members are 0
@@ -503,7 +506,7 @@ void CClouds::RenderBottomFromHeight()
                 }
                 if (Alpha > 0)
                 {
-                    Offset1 = RandomArray[(i + 3) % 80] * 100.0f + 60.0f;
+                    Offset1 = (RandomArray[(i + 3) % 80] * 100.0f + 60.0f);
                     Offset2 = RandomArray[(i + 4) % 80] * 100.0f + 60.0f;
 
                     TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 2;
@@ -914,7 +917,9 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 #ifdef NONMATCHING
 // Draft: matches up to the vehicle's position (+0x20f), where the original calls CVector::operator+= in each arm of
 // GetPosition with its own lea ecx, where this hoists it; after that, the random offsets' stores come before the pushes
-// for the next randomf here, and the sky colour sum loads the bottom colours first in the original
+// for the next randomf here, and the sky colour sum loads the bottom colours first in the original. The ternary
+// GetPosition (or an if/return one) gives 1007 bytes; braces, the test turned round or a CMatrix local don't move the
+// lea, nor do parentheses round any single-line assignment
 void CClouds::VolumetricCloudsRender()
 {
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
@@ -1477,13 +1482,12 @@ typedef struct _D3DCAPS9
 // no name in Android: the light CCustomCarEnvMapPipeline sets for the car's specular pass
 extern D3DLIGHT9 unk_c02cb0;
 
-#ifdef NONMATCHING
-// Draft: only the prologue differs, xor eax, eax before push edi in the original against after it here
 void CClouds::RenderHorizon()
 {
     memset(&unk_c02cb0, 0, sizeof(unk_c02cb0));
 
-    CVector dir = *(CVector *)RwMatrixGetAt(RwFrameGetMatrix(RpLightGetFrame(pDirect)));
+    RwMatrix *pMatrix = RwFrameGetMatrix(RpLightGetFrame(pDirect));
+    CVector dir = pMatrix->at;
     dir.Normalise();
     unk_c02cb0.Direction = dir;
 
@@ -1506,11 +1510,13 @@ void CClouds::RenderHorizon()
     unk_c02cb0.Attenuation1 = 0.0f;
     unk_c02cb0.Attenuation2 = 0.0f;
 }
-#endif
 
 #ifdef NONMATCHING
-// Draft: the original works out the three tests of the caps into byte registers before testing any of them (cmp, sbb,
-// inc for the texture count), where cl here tests each as it goes
+// Draft, 23 bytes off: the original works out the three tests of the caps into byte registers before testing any of them
+// (cmp, sbb, inc for the texture count). Plain bool8 locals get folded into the tests (48 bytes off); the made-up struct
+// below stops that and gives the original's first 0x33 bytes exactly. Still different: the original puts its return 0
+// straight after the first test (jne over it) and returns the last flag as movzx eax, al; and eax, 1, where cl here jumps
+// forward to a shared return 0 and gives a plain and eax, 1. Not tried: the three flags as an inlined helper's arguments
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
@@ -1518,11 +1524,12 @@ RwBool IsEnvirinmentMappingSupprted()
     if (pCaps->MaxTextureBlendStages <= 1)
         return FALSE;
 
-    bool8 bTextures = pCaps->MaxSimultaneousTextures >= 2;
-    bool8 bMultiplyAdd = (pCaps->TextureOpCaps >> 24) & 1;  // D3DTEXOPCAPS_MULTIPLYADD
-    bool8 bBlendFactorAlpha = (pCaps->TextureOpCaps >> 13) & 1;  // D3DTEXOPCAPS_BLENDFACTORALPHA
-    bool8 bSpecular = (pCaps->ShadeCaps >> 9) & 1;  // D3DPSHADECAPS_SPECULARGOURAUDRGB
-
-    return bTextures && bBlendFactorAlpha && bMultiplyAdd && bSpecular;
+    struct { UInt8 a, b, c; } f;
+    f.a = pCaps->MaxSimultaneousTextures >= 2;
+    f.b = (pCaps->TextureOpCaps >> 24) & 1;
+    f.c = (pCaps->TextureOpCaps >> 13) & 1;
+    if (!f.a || !f.c || !f.b)
+        return FALSE;
+    return (bool8)(pCaps->ShadeCaps >> 9) & 1;
 }
 #endif

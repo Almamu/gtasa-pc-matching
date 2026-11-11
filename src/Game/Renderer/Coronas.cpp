@@ -1105,9 +1105,9 @@ void CEntity::ProcessLightsForEntity()
                 CVector Dir(pEffect->attr.l.m_lightDirX, pEffect->attr.l.m_lightDirY, pEffect->attr.l.m_lightDirZ);
                 CVector DirR = Multiply3x3(GetMatrix(), Dir);
 
-                // FAKEMATCH (#733): Android's DotProduct(TheCamera.GetPosition() - Pos, DirR) sums the z term before the y one
-                CVector ToCam = TheCamera.GetPosition() - Pos;
-                if (DirR.x * ToCam.x + ToCam.z * DirR.z + ToCam.y * DirR.y < 0.0f)
+                CVector ToCam;
+                ToCam.FromSubtract(TheCamera.GetPosition(), Pos);
+                if (DotProduct(ToCam, DirR) < 0.0f)
                 {
                     ApplyOnVersion = false;
                     UpdateCoors = true;

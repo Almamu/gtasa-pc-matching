@@ -518,6 +518,7 @@ name,label
 ?ms_effectSequenceTaskIDs@CScripted2dEffects@@2PAHA,unk_c3a020
 ?ms_effects@CScripted2dEffects@@2PAVC2dEffect@@A,unk_c3ab00
 ?ms_entries@CScriptedBrainTaskStore@@0PAVCScriptedBrainTaskStoreEntry@@A,unk_c188f0
+?ms_exitEnterState@CEntryExitManager@@2HA,_ZN17CEntryExitManager17ms_exitEnterStateE
 ?ms_fBoardBusThresholdSpeed@CTaskSimpleWaitForBus@@2MB,unk_86db2c
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c

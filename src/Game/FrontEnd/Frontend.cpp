@@ -524,16 +524,14 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
     }
 }
 
-// Draft, compiled in both builds as Initialise inlines it. Only the scheduling differs: the original loads pLeft after
-// the NEW_MAP_SCALE for *pBottom, this before it. Tried the sums both ways round, a local for the scale and negated
-// terms
-// Android's CalculateMapLimits (MobileMenuMap.cpp), there a function of its own without the widescreen test
+// Android's CalculateMapLimits (MobileMenuMap.cpp), there a function of its own without the widescreen test. The
+// parentheses decide the load order (without them on the first two, pLeft is loaded before the bottom's sum)
 void CMenuManager::CalculateMapLimits(float *pTop, float *pBottom, float *pLeft, float *pRight)
 {
-    *pTop = MAP_OFFSET_Y - NEW_MAP_SCALE;
-    *pBottom = NEW_MAP_SCALE + MAP_OFFSET_Y;
-    *pLeft = MAP_OFFSET_X - NEW_MAP_SCALE;
-    *pRight = NEW_MAP_SCALE + MAP_OFFSET_X;
+    *pTop = (MAP_OFFSET_Y - NEW_MAP_SCALE);
+    *pBottom = (MAP_OFFSET_Y + NEW_MAP_SCALE);
+    *pLeft = (MAP_OFFSET_X - NEW_MAP_SCALE);
+    *pRight = (MAP_OFFSET_X + NEW_MAP_SCALE);
 }
 
 bool8 CMenuManager::HasLanguageChanged()
@@ -606,9 +604,8 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
     return 2;
 }
 
-#ifdef NONMATCHING
-// Only the scheduling differs: the original loads Rectangle.bottom before SetScaleLang's `add esp, 8`, this after it
-// (two instructions swapped). Tried the test as Android's if/else, a MIN, a ternary local and the other compare
+// The parentheses round SetScaleLang's first argument decide where cl puts its `add esp, 8` (after the load of
+// Rectangle.bottom without them)
 void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
                               uint8 background)
 {
@@ -624,7 +621,7 @@ void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedA
         CFont::SetEdge(2);
         CFont::SetOrientation(FO_LEFT);
         CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-        CFont::SetScaleLang(RsGlobal.screenWidth / 640.0f, 1.4f * (RsGlobal.screenHeight / 448.0f));
+        CFont::SetScaleLang((RsGlobal.screenWidth / 640.0f), 1.4f * (RsGlobal.screenHeight / 448.0f));
         if (Rectangle.bottom < Rectangle.top)
             pos = Rectangle.bottom;
         else
@@ -633,7 +630,6 @@ void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedA
                            pos - 16.0f * (RsGlobal.screenHeight / 448.0f), TheText.Get(Header));
     }
 }
-#endif
 
 void CMenuManager::SmallMessageScreen(const char *pMsg)
 {
@@ -1192,10 +1188,6 @@ void CMenuManager::PrintBrief()
     }
 }
 
-#ifdef NONMATCHING
-// Only the scheduling differs: in the second DrawRect the original stores the rectangle's left before its bottom,
-// this the other way round (two instructions swapped). The first rectangle's top only matched as
-// MAX + StretchY(2) + ScreenY, so the operand order of the other sums may be what's left
 Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length,
                                   float Value, int seg_size)
 {
@@ -1220,16 +1212,15 @@ Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
         else
             Colour = CRGBA(74, 90, 107, 255);
         CSprite2d::DrawRect(
-            CRect(BarX + StretchX(2.0f), (MAX(StartHeight, EndHeight) + ScreenY) - BarHeight + StretchY(2.0f),
-                  BarX + SLIDER_BAR_WIDTH + StretchX(2.0f), MAX(StartHeight, EndHeight) + StretchY(2.0f) + ScreenY),
+            CRect(BarX + StretchX(2.0f), MAX(StartHeight, EndHeight) + ScreenY - BarHeight + StretchY(2.0f),
+                  BarX + SLIDER_BAR_WIDTH + StretchX(2.0f), MAX(StartHeight, EndHeight) + ScreenY + StretchY(2.0f)),
             CRGBA(0, 0, 0, 200));
-        CSprite2d::DrawRect(CRect(BarX, (MAX(StartHeight, EndHeight) + ScreenY) - BarHeight, BarX + SLIDER_BAR_WIDTH,
-                                  (MAX(StartHeight, EndHeight) + ScreenY)),
+        CSprite2d::DrawRect(CRect(BarX, MAX(StartHeight, EndHeight) + ScreenY - BarHeight, BarX + SLIDER_BAR_WIDTH,
+                                  MAX(StartHeight, EndHeight) + ScreenY),
                             Colour);
     }
     return xpos_value;
 }
-#endif
 
 void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText)
 {
@@ -2521,7 +2512,10 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 // Four bytes differ: in the first CalculateMapLimits, inlined, the original adds map_limit_right as MAP_OFFSET_X +
 // NEW_MAP_SCALE (fld [0x68]; fadd [0x64]) and this as NEW_MAP_SCALE + MAP_OFFSET_X; the second one, the same inline at
 // the end, comes out like the original's. The sum's operand order, the four limits written out in any order, the
-// centre's lines before the limits and an explicit reciprocal made no difference
+// centre's lines before the limits and an explicit reciprocal made no difference. It follows the amount of code further
+// down: deleting both blip-text loops of the space-bar menu (and nothing less found) gives the original's order. Also
+// tried: parentheses on every assignment and argument, dummy locals (1-16), the inline levels of the time and mouse
+// getters, the loops' index types and scope, memcpy for the strcpys, and the other draft blocks left out one at a time
 // Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
