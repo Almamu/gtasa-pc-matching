@@ -1075,7 +1075,10 @@ inline RwTexture *GetFXMatEnvTexture(RpMaterial *pMaterial)
 }
 
 #ifdef NONMATCHING
-// The original tests New's result in eax and only then copies it, where cl keeps it in one register from the call on: 8 bytes in the inlined DuplicateCustomEnvMapPipeMaterialData, which matches out of line
+// The inlined DuplicateCustomEnvMapPipeMaterialData lines up, as in SetFxEnvScale and the others, but cl then inlines
+// the pool's Delete too (125 bytes), where the original calls it (5d9180). Before Duplicate was written through ppData
+// this was 8 bytes off in Duplicate alone, with Delete called; writing Duplicate's old body out here, an inverted
+// fxTexture test and other forms of Duplicate that still match the others didn't bring the call back
 void CCustomCarEnvMapPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *fxTexture)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
@@ -1117,8 +1120,6 @@ RwTexture *CCustomCarEnvMapPipeline::GetFxEnvTexture(RpMaterial *pMaterial)
     return pData->pEnvTexture;
 }
 
-#ifdef NONMATCHING
-// As SetFxEnvTexture: 8 bytes in the inlined DuplicateCustomEnvMapPipeMaterialData
 void CCustomCarEnvMapPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envScaleX, float envScaleY)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
@@ -1128,7 +1129,6 @@ void CCustomCarEnvMapPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envSca
     pData->SetfEnvScaleX(envScaleX);
     pData->SetfEnvScaleY(envScaleY);
 }
-#endif
 
 float CCustomCarEnvMapPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
 {
@@ -1148,8 +1148,6 @@ float CCustomCarEnvMapPipeline::GetFxEnvScaleY(RpMaterial *pMaterial)
     return pData->GetfEnvScaleY();
 }
 
-#ifdef NONMATCHING
-// As SetFxEnvTexture: 8 bytes in the inlined DuplicateCustomEnvMapPipeMaterialData
 void CCustomCarEnvMapPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float envTransX, float envTransY)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
@@ -1159,7 +1157,6 @@ void CCustomCarEnvMapPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float env
     pData->SetfEnvTransSclX(envTransX);
     pData->SetfEnvTransSclY(envTransY);
 }
-#endif
 
 float CCustomCarEnvMapPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
 {
@@ -1179,15 +1176,12 @@ float CCustomCarEnvMapPipeline::GetFxEnvTransSclY(RpMaterial *pMaterial)
     return pData->GetfEnvTransSclY();
 }
 
-#ifdef NONMATCHING
-// As SetFxEnvTexture: 8 bytes in the inlined DuplicateCustomEnvMapPipeMaterialData
 void CCustomCarEnvMapPipeline::SetFxEnvShininess(RpMaterial *pMaterial, float envShininess)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (pData)
         pData->SetfShininess(envShininess);
 }
-#endif
 
 float CCustomCarEnvMapPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
 {
@@ -1625,11 +1619,12 @@ CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipe
 
     if (pData == &fakeEnvMapPipeMatData)
     {
-        pData = m_gEnvMapPipeMatDataPool->New();
-        *ppData = pData;
+        // stored and tested through ppData: the callers that inline this test New's result in eax, then copy it
+        *ppData = m_gEnvMapPipeMatDataPool->New();
         // PC returns early here, where Android's copies only if (pData)
-        if (!pData)
+        if (!*ppData)
             return NULL;
+        pData = *ppData;
         *pData = fakeEnvMapPipeMatData;
     }
 

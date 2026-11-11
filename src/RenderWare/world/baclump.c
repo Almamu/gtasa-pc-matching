@@ -142,7 +142,9 @@ static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data)
     return camera;
 }
 
-/* Draft, needed by RpClumpDestroy: the original (0x80 bytes) has RpAtomicDestroy inlined */
+/* Draft, needed by RpClumpDestroy: the original (0x80 bytes) has RpAtomicDestroy inlined, with its RpAtomicSetGeometry.
+   With both __forceinline the bytes are RpAtomicDestroy's own draft's: cl saves edi only round the geometry's block,
+   where the original saves it on entry (the 9044 sunk-push family), so the keyword buys nothing yet */
 static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *pData)
 {
     RpAtomicDestroy(atomic);
@@ -722,7 +724,8 @@ static void ClumpTidyDestroyClump(void *object, void *data)
     RpClumpDestroy((RpClump *)object);
 }
 
-/* Draft, needed by _rpClumpClose: the original (0x80 bytes) has RpAtomicDestroy inlined */
+/* Draft, needed by _rpClumpClose: the original (0x80 bytes) has RpAtomicDestroy inlined, and differs as
+   DestroyClumpAtomic does */
 static void ClumpTidyDestroyAtomic(void *object, void *data)
 {
     RpAtomicDestroy((RpAtomic *)object);

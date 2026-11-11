@@ -1952,9 +1952,10 @@ void CHud::DrawAreaName()
 }
 
 #ifdef NONMATCHING
-// The instructions are the original's but some are scheduled differently: push ecx before or after the fild of the
-// screen width for SetScale's second argument, the cdq and the push of m_Message in the widescreen PrintString, and the
-// vital-stats branch's x
+// 43 bytes off. The instructions are the original's but some are scheduled differently: push ecx before or after the
+// fild of the screen width for SetScale's first argument, the cdq and the push of m_Message in the widescreen
+// PrintString, and the vital-stats branch's x (the parentheses round that x took it from 177 bytes to 43; a greedy
+// search wrapping or unwrapping every other argument and chain prefix, and other spellings of HUD_X, found nothing more)
 void CHud::DrawSubtitles()
 {
     if (m_Message[0] && (!m_BigMessage[2][0] || CGameLogic::IsCoopGameGoingOn()))
@@ -2008,8 +2009,8 @@ void CHud::DrawSubtitles()
                 CFont::SetCentreSize(
                     (RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.8f);
                 CFont::PrintString(
-                    (RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.5f +
-                        (HUD_X(140.0f) + HUD_X(8.0f)) + HUD_X(40.0f),
+                    ((RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.5f +
+                        (HUD_X(140.0f) + HUD_X(8.0f)) + HUD_X(40.0f)),
                     RsGlobal.screenHeight - HUD_Y(105.0f) - HUD_Y(2.0f), m_Message);
             }
             else
