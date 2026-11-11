@@ -120,7 +120,9 @@ public:
     static float GetStringWidth(char *pCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues);
     static float GetHeight()
     {
-        return 0.5f * (Details.ScaleY * 32.0f) + Details.ScaleY * 2.0f;
+        // FAKEMATCH (#658): without this local cl folds the multiplies, which the original keeps apart
+        float fSize = Details.ScaleY * 32.0f;
+        return fSize * 0.5f + Details.ScaleY * 2.0f;
     }
     static char *GetNextSpace(char *pCharacters);
     static void FilterOutTokensFromString(char *String);
