@@ -372,8 +372,6 @@ const RpMaterial *RpMaterialStreamWrite(const RpMaterial *material, RwStream *st
 }
 #endif
 
-#ifdef NONMATCHING
-/* As _rpReadAtomicRights in baclump.c: the original gives the first `return NULL` its own `pop esi / ret` */
 RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size)
 {
     if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsPlugin, sizeof(RwInt32)))
@@ -385,13 +383,12 @@ RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsValue, sizeof(RwInt32)))
         {
-            s = NULL;
+            return NULL;
         }
     }
 
     return s;
 }
-#endif
 
 RwStream *_rpWriteMaterialRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size)
 {
