@@ -429,9 +429,6 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
-#ifdef NONMATCHING
-// the original puts the TASK_FINISHED block right after the first compares and the hurt case last; this puts the
-// default return first, whatever order the cases are written in.
 CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pTask = NULL;
@@ -440,7 +437,7 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_HURT_PED_WITH_CAR:
         if (!((CTaskSimpleHurtPedWithCar *)m_pSubTask)->WillKillPed())
             pTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
-        break;
+        return pTask;
 
     case CTaskTypes::TASK_NONE:
     case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
@@ -452,7 +449,6 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
     }
     return pTask;
 }
-#endif
 
 CTask *CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
 {

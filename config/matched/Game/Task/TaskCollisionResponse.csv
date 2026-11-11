@@ -148,7 +148,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 657a10,src/Game/Task/TaskCollisionResponse.cpp,?ProcessPed@CTaskSimpleHitHead@@UAE_NPAVCPed@@@Z,matching,80,90,,,,
 657a60,src/Game/Task/TaskCollisionResponse.cpp,?ProcessPed@CTaskSimpleEvasiveStep@@UAE_NPAVCPed@@@Z,matching,96,90,,,,
 657ac0,src/Game/Task/TaskCollisionResponse.cpp,?ProcessPed@CTaskSimpleEvasiveDive@@UAE_NPAVCPed@@@Z,matching,48,90,,,,
-657af0,src/Game/Task/TaskCollisionResponse.cpp,?CreateNextSubTask@CTaskComplexHitPedWithCar@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,112,90,,,,
+657af0,src/Game/Task/TaskCollisionResponse.cpp,?CreateNextSubTask@CTaskComplexHitPedWithCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,112,90,,,,
 657b60,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskComplexWalkRoundCar@@UAEPAXI@Z,matching,32,90,,,,
 657b80,src/Game/Task/TaskCollisionResponse.cpp,?ComputeRoute@CTaskComplexWalkRoundCar@@AAEMPBVCPed@@@Z,matching,32,90,,,,
 657ba0,src/Game/Task/TaskCollisionResponse.cpp,?ComputeRoute@CTaskComplexWalkRoundBuildingAttempt@@AAEXABVCPed@@@Z,matching,1152,90,,,,
