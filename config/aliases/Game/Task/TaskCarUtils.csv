@@ -17,6 +17,7 @@ name,label
 ?CanBeDriven@CVehicle@@QBE_NXZ,sub_6d5400
 ?CanPedOpenLocks@CVehicle@@QBEEPBVCPed@@@Z,sub_6d1e20
 ?ClearGettingInFlags@CVehicle@@QAEXE@Z,_ZN8CVehicle19ClearGettingInFlagsEh
+?ComputeCriticalBlendTime@CVehicleAnimGroupData@@SAMHH@Z,sub_64e4b0
 ?FromMultiply@CVector@@QAEXABVCMatrix@@ABV1@@Z,_ZN7CVector12FromMultiplyERK7CMatrixRKS_
 ?GetCorrectedWorldDoorPosition@CBike@@QAEXAAVCVector@@V2@1@Z,sub_6bf230
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb

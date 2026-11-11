@@ -31,6 +31,12 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Vehicles/handlingMgr.h"
+#ifdef NONMATCHING
+// for CTaskUtilityLineUpPedWithCar::ProcessPed's draft
+#include "../Peds/pedplacement.h"
+#include <rtquat.h>
+#include <rtslerp.h>
+#endif
 
 class CCollision
 {
@@ -1193,6 +1199,408 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
         if (i != pColData->m_nNoOfSpheres)
             return true;
     }
+    return false;
+}
+#endif
+
+#ifdef NONMATCHING
+// From Android's. Every block lines up with the original's, but cl gives this ebp and pAnim ebx where the original has
+// them the other way round (and so uses ebx for the inlined ComputeCriticalBlendTime's group and the exception state 4,
+// and reloads pPed into esi in the GETOUT branch), which shifts the code from there on by the longer [ebp] forms. The
+// inlined DotProduct for fSidePos multiplies x first where the original multiplies z, then y, then x (4 bytes shorter
+// here), and fCurrentHeading and the time left take [esp+0x10] and [esp+0x18] where the original's take [esp+0x18] and
+// [esp+0x1c]. Tried: the declarations in other orders, unused locals ahead of it and 64 declarations ahead of the
+// function and of the file (no change), Android's unused bBlend flags, more uses of the members and fewer of pAnim. A
+// condition put ahead of the GETIN branch's test gives the original's registers, so that's where the next try lies. It's
+// in config/rewritten.csv (651888-65188d), so it's --equivalent once the rest matches.
+// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but ProcessPed has Android's
+// inline body twice; this file-local definition stands in for the header's inline
+inline CVector CPlaceable::GetRight() const
+{
+    if (m_pMat)
+        return m_pMat->GetRight();
+    return m_transform.GetRight();
+}
+
+bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
+{
+    CVector vecOffset;
+    float fTotalTime;
+    float fTimeleft, fBlendDelta;
+    float fCurrentHeading;
+    float fXBlend, fZBlend;
+    bool bIsUpsideDown = false;
+
+    if (m_nZFlag == 0)
+        pPed->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+
+    if (pVehicle->GetMatrix().GetUp().z <= -0.8f)
+    {
+        bIsUpsideDown = true;
+    }
+
+    if (bIsUpsideDown)
+    {
+        if (m_iTargetDoor == CAR_DOOR_RF || m_iTargetDoor == CAR_DOOR_RR)
+            pPed->m_fDesiredHeading = pVehicle->GetHeading() - PI;
+        else
+            pPed->m_fDesiredHeading = pVehicle->GetHeading();
+    }
+    else if (m_iTargetDoor == CAR_WINDSCREEN)
+    {
+        pPed->m_fDesiredHeading = pVehicle->GetHeading() + PI;
+    }
+    else if (m_nZFlag != 2)
+    {
+        pPed->m_fDesiredHeading = pVehicle->GetHeading();
+    }
+
+    fXBlend = 0.0f;
+    fZBlend = 0.0f;
+    if (pAnim)
+    {
+        switch (pAnim->GetAnimId())
+        {
+        case ANIM_VEH_ALIGN_LHS:
+        case ANIM_VEH_ALIGN_RHS:
+        case ANIM_VEH_ALIGNHI_LHS:
+        case ANIM_VEH_ALIGNHI_RHS:
+        {
+            fXBlend = 1.0f;
+            float f =
+                CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+            float fMod = CMaths::Abs(f);
+            if (fMod < 10.0f)
+                fZBlend = 0.0f;
+            else
+            {
+                f -= 11.0f;
+                fMod -= 11.0f;
+                const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+                if (f > 0.0f)
+                {
+                    if (t < fMod)
+                        fZBlend = t / fMod;
+                    else
+                        fZBlend = 1.0f;
+                }
+                else
+                {
+                    if (t < fMod)
+                        fZBlend = 0.0f;
+                    else
+                        fZBlend = (t - fMod) / (1.0f - fMod);
+                }
+            }
+            if (pVehicle->GetModelIndex() == 577)
+                fZBlend = 1.0f;
+            break;
+        }
+        case ANIM_VEH_OPEN_OUTSIDE_FRONT_LHS:
+        case ANIM_VEH_OPEN_OUTSIDE_FRONT_RHS:
+        case ANIM_VEH_OPEN_OUTSIDE_REAR_LHS:
+        case ANIM_VEH_OPEN_OUTSIDE_REAR_RHS:
+        {
+            fXBlend = 1.0f;
+            float f =
+                CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+            if (CMaths::Abs(f) < 10.0f)
+                fZBlend = 0.0f;
+            else
+                fZBlend = 1.0f;
+            if (pVehicle->GetModelIndex() == 577)
+                fZBlend = 1.0f;
+            break;
+        }
+        case ANIM_STD_CRAWLOUT_LHS:
+        case ANIM_STD_CRAWLOUT_RHS:
+            fZBlend = 0.0f;
+            fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+            break;
+        case ANIM_VEH_GETIN_FRONT_LHS:
+        case ANIM_VEH_GETIN_FRONT_RHS:
+        case ANIM_VEH_GETIN_REAR_LHS:
+        case ANIM_VEH_GETIN_REAR_RHS:
+        case ANIM_VEH_GETIN_WINDOW:
+        {
+            fXBlend = 1.0f - pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+            const float f =
+                CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+            const float fMod = CMaths::Abs(f);
+            if (fMod < 10.0f)
+            {
+                const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+                if (f > 0.0f)
+                {
+                    if (t < fMod)
+                        fZBlend = t / fMod;
+                    else
+                        fZBlend = 1.0f;
+                }
+                else
+                {
+                    if (t < fMod)
+                        fZBlend = 0.0f;
+                    else
+                        fZBlend = (t - fMod) / (1.0f - fMod);
+                }
+            }
+            else
+                fZBlend = 1.0f;
+            if (pVehicle->GetModelIndex() == 577)
+                fZBlend = 1.0f;
+            break;
+        }
+        case ANIM_VEH_PULLOUT_LHS:
+        case ANIM_VEH_PULLOUT_RHS:
+        case ANIM_VEH_PULLOUT_WINDOW:
+        case ANIM_VEH_CLOSE_OUTSIDE_FRONT_LHS:
+        case ANIM_VEH_CLOSE_OUTSIDE_FRONT_RHS:
+        case ANIM_VEH_CLOSE_OUTSIDE_REAR_LHS:
+        case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
+            fXBlend = 1.0f;
+            fZBlend = 0.0f;
+            break;
+        case ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS:
+        case ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS:
+            fXBlend = 1.0f;
+            if (CVehicleAnimGroupData::RunSpecialLockedDoor(pVehicle->pHandling->AnimGroup))
+                fZBlend = 1.0f;
+            else
+                fZBlend = 0.0f;
+            break;
+        case ANIM_VEH_CLOSE_INSIDE_FRONT_LHS:
+        case ANIM_VEH_CLOSE_INSIDE_FRONT_RHS:
+        case ANIM_VEH_CLOSE_INSIDE_REAR_LHS:
+        case ANIM_VEH_CLOSE_INSIDE_REAR_RHS:
+        case ANIM_VEH_SHUFFLE_LHS:
+        case ANIM_VEH_SHUFFLE_RHS:
+        case ANIM_VEH_CLOSE_DOOR_ROLLING:
+            fXBlend = 0.0f;
+            fZBlend = 1.0f;
+            break;
+        case ANIM_VEH_GETOUT_FRONT_LHS:
+        case ANIM_VEH_GETOUT_FRONT_RHS:
+        case ANIM_VEH_GETOUT_REAR_LHS:
+        case ANIM_VEH_GETOUT_REAR_RHS:
+        case ANIM_VEH_JACKED_LHS:
+        case ANIM_VEH_JACKED_RHS:
+        case ANIM_VEH_JUMPOUT_LHS:
+        case ANIM_VEH_JUMPOUT_RHS:
+        case ANIM_VEH_FALL_OUT_LHS:
+        case ANIM_VEH_FALL_OUT_RHS:
+        {
+            fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+            const float f =
+                CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+            const float fMod = CMaths::Abs(f);
+            const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+            if (f > 0.0f)
+            {
+                if (t < fMod)
+                    fZBlend = 1.0f - t / fMod;
+                else
+                    fZBlend = 0.0f;
+            }
+            else
+            {
+                if (t < fMod)
+                    fZBlend = 1.0f;
+                else
+                    fZBlend = 1.0f - (t - fMod) / (1.0f - fMod);
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+
+    if (m_nZFlag == 2)
+        vecOffset = pPed->GetPosition();
+    else
+        vecOffset = GetPositionToOpenCarDoor(pVehicle, fXBlend, pAnim);
+
+    {
+        CVector vecRoadHeight = vecOffset;
+        if (pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE && m_nZFlag != 2)
+            vecRoadHeight = GetPositionToOpenCarDoor(pVehicle, 1.0f, pAnim);
+
+        if (!pVehicle->m_nPhysicalFlags.bIsInWater)
+        {
+            float fSidePos = DotProduct(vecRoadHeight - pVehicle->GetPosition(), pVehicle->GetRight());
+            float fMinHeight =
+                pVehicle->GetPosition().z - pVehicle->GetHeightAboveRoad() + fSidePos * pVehicle->GetRight().z + 1.0f;
+            float fOriginalHeight = vecRoadHeight.z;
+            CPedPlacement::FindZCoorForPed(&vecRoadHeight);
+            if (vecRoadHeight.z < fMinHeight - 0.5f)
+                vecRoadHeight.z = fOriginalHeight;
+        }
+        else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && pVehicle->IsUpsideDown())
+            vecRoadHeight.z += 1.0f;
+
+        m_fGroundZCoord = vecRoadHeight.z;
+    }
+
+    if (m_nZFlag == 1 || m_nZFlag == 2)
+    {
+        float fGravityZStep;
+
+        vecOffset.z = pPed->GetPosition().z;
+        fGravityZStep = pPed->m_vecMoveSpeed.z - CTimer::GetTimeStep() * 0.008f;
+        if (vecOffset.z + fGravityZStep < m_fGroundZCoord)
+        {
+            vecOffset.z = m_fGroundZCoord;
+            pPed->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+        }
+        else
+        {
+            pPed->m_vecMoveSpeed.z = fGravityZStep;
+            vecOffset.z = pPed->GetPosition().z;
+        }
+    }
+
+    if (m_fGroundZCoord > vecOffset.z)
+    {
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE && pAnim && pAnim->GetAnimId() != ANIM_VEH_GETIN_WINDOW)
+        {
+            float fBlendDelta = 0.0f;
+            if (pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_RHS ||
+                pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS)
+                fBlendDelta = 1.0f - fXBlend;
+            else if (pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_RHS ||
+                     pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS)
+            {
+                fBlendDelta = 1.0f < 2.0f * (pAnim->GetCurrentTime() / pAnim->GetTotalTime())
+                                  ? 1.0f
+                                  : 2.0f * (pAnim->GetCurrentTime() / pAnim->GetTotalTime());
+            }
+            float fFlatRoadHeight = pVehicle->GetPosition().z - pVehicle->GetHeightAboveRoad() + 1.0f;
+            vecOffset.z = m_fGroundZCoord + fBlendDelta * (fFlatRoadHeight - m_fGroundZCoord);
+        }
+        else
+            vecOffset.z = m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);
+    }
+    else if (m_nZFlag == 0)
+        vecOffset.z = m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);
+
+    if (CTimer::GetTimeInMilliseconds() < m_iBlendTime)
+    {
+        CVector vecDiffToBlend;
+        float fDesiredHeading = CGeneral::LimitRadianAngle(pPed->m_fDesiredHeading);
+        fCurrentHeading = pPed->m_fCurrentHeading;
+
+        fTimeleft = m_iBlendTime - CTimer::GetTimeInMilliseconds();
+        fTotalTime = 600.0f;
+        fBlendDelta = fTimeleft / fTotalTime;
+
+        if (fBlendDelta <= 0.0f)
+        {
+            m_vInitialBlendVector.x = 0.0f;
+            m_vInitialBlendVector.y = 0.0f;
+        }
+        m_vInitialBlendVector.z = 0.0f;
+        vecDiffToBlend = m_vInitialBlendVector * fBlendDelta;
+        vecOffset = vecOffset - vecDiffToBlend;
+
+        if (fCurrentHeading + PI < fDesiredHeading)
+            fDesiredHeading -= (2.0f * PI);
+        else if (fCurrentHeading - PI > fDesiredHeading)
+            fDesiredHeading += (2.0f * PI);
+
+        float fHeadingChange = fCurrentHeading - fDesiredHeading;
+        fHeadingChange *= 1.0f - fBlendDelta;
+        fCurrentHeading -= fHeadingChange;
+        pPed->m_fCurrentHeading = fCurrentHeading;
+    }
+    else
+        pPed->m_fCurrentHeading = pPed->m_fDesiredHeading;
+
+    if (pAnim && (pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_RHS ||
+                  pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS ||
+                  pAnim->GetAnimId() == ANIM_VEH_GETIN_WINDOW))
+    {
+        CMatrix matCar(pVehicle->GetMatrix());
+        if (pAnim->GetAnimId() == ANIM_VEH_GETIN_WINDOW)
+        {
+            CMatrix matRotZ;
+            matRotZ.SetRotateZ(PI);
+            matCar *= matRotZ;
+        }
+        RwMatrix rwMatrixCar;
+        RtQuat rwQuatCar;
+        matCar.CopyToRwMatrix(&rwMatrixCar);
+        RtQuatConvertFromMatrix(&rwQuatCar, &rwMatrixCar);
+
+        CMatrix matPed(pPed->GetMatrix());
+        RwMatrix rwMatrixPed;
+        RtQuat rwQuatPed;
+        matPed.CopyToRwMatrix(&rwMatrixPed);
+        RtQuatConvertFromMatrix(&rwQuatPed, &rwMatrixPed);
+
+        const float fFrac = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+        RtQuat rwQuatSlerp;
+        RtQuatSlerpCache slerpCache;
+        RtQuatSetupSlerpCache(&rwQuatPed, &rwQuatCar, &slerpCache);
+        RtQuatSlerp(&rwQuatSlerp, &rwQuatPed, &rwQuatCar, fFrac, &slerpCache);
+
+        CMatrix matNew;
+        RwMatrix rwNewMatrix;
+        RtQuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
+        matNew.UpdateMatrix(&rwNewMatrix);
+        matNew.GetTranslate() = vecOffset;
+        pPed->SetMatrix(matNew);
+    }
+    else if (pAnim &&
+             (pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_RHS ||
+              pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS ||
+              pAnim->GetAnimId() == ANIM_VEH_GETOUT_WINDOW))
+    {
+        CMatrix matCar(pVehicle->GetMatrix());
+        RwMatrix rwMatrixCar;
+        RtQuat rwQuatCar;
+        matCar.CopyToRwMatrix(&rwMatrixCar);
+        RtQuatConvertFromMatrix(&rwQuatCar, &rwMatrixCar);
+
+        CMatrix matPed(pPed->GetMatrix());
+        fCurrentHeading = pPed->m_fCurrentHeading;
+        matPed.SetRotateZOnly(fCurrentHeading);
+        RwMatrix rwMatrixPed;
+        RtQuat rwQuatPed;
+        matPed.CopyToRwMatrix(&rwMatrixPed);
+        RtQuatConvertFromMatrix(&rwQuatPed, &rwMatrixPed);
+
+        const float fFrac = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+        RtQuat rwQuatSlerp;
+        RtQuatSlerpCache slerpCache;
+        RtQuatSetupSlerpCache(&rwQuatCar, &rwQuatPed, &slerpCache);
+        RtQuatSlerp(&rwQuatSlerp, &rwQuatCar, &rwQuatPed, fFrac, &slerpCache);
+
+        CMatrix matNew;
+        RwMatrix rwNewMatrix;
+        RtQuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
+        matNew.UpdateMatrix(&rwNewMatrix);
+        matNew.GetTranslate() = vecOffset;
+        pPed->SetMatrix(matNew);
+    }
+    else if (fXBlend <= 0.2f && !bIsUpsideDown && pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
+             pVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE)
+    {
+        CMatrix Matrix(pVehicle->GetMatrix());
+        CVector vecDiff, vecFinal;
+        vecDiff = GetLocalPositionToOpenCarDoor(pVehicle, 0.0f, pAnim);
+        vecFinal = Multiply3x3(Matrix, vecDiff);
+        Matrix.GetTranslate().x += vecFinal.x;
+        Matrix.GetTranslate().y += vecFinal.y;
+        Matrix.GetTranslate().z += vecFinal.z;
+        pPed->SetMatrix(Matrix);
+    }
+    else
+    {
+        pPed->SetPosition(vecOffset);
+        pPed->SetOrientation(0.0f, 0.0f, pPed->m_fCurrentHeading);
+    }
+
     return false;
 }
 #endif
