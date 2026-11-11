@@ -879,9 +879,11 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 }
 
 #ifdef NONMATCHING
-// One difference: the original adds m_multiSize to m_pointDir.z as fld m_multiSize, fadd z, and this as fld z,
-// fadd m_multiSize (x matches, with m_multiSize first, and y, with y first). Tried z = m_multiSize + z, z = z + m,
-// a reference to m_pointDir, and m_pointDir += CVector(m, m, m)
+// Two bytes: the original adds m_multiSize to m_pointDir.y as fld y, fadd m_multiSize, and this as fld m_multiSize,
+// fadd y (x matches, with m_multiSize first). The parentheses round z's sum fixed z (4 bytes before), which had the same
+// swap. Tried: every combination of +=, a = (a + m), a = (m + a) and the same without parentheses for the three
+// components, Android's ternary for m_multiSize, 1 to 8 valued dummy locals, the parentheses searches, a reference to
+// m_pointDir, and m_pointDir += CVector(m, m, m)
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
@@ -901,7 +903,7 @@ void CCheckpoints::Update()
 
             m_aCheckPtArray[i].m_pointDir.x += m_aCheckPtArray[i].m_multiSize;
             m_aCheckPtArray[i].m_pointDir.y += m_aCheckPtArray[i].m_multiSize;
-            m_aCheckPtArray[i].m_pointDir.z += m_aCheckPtArray[i].m_multiSize;
+            m_aCheckPtArray[i].m_pointDir.z = (m_aCheckPtArray[i].m_pointDir.z + m_aCheckPtArray[i].m_multiSize);
             m_aCheckPtArray[i].m_pointDir.Normalise();
         }
 
