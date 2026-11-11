@@ -4147,7 +4147,9 @@ void CAutomobile::Render()
 // exact up to the rear wheels' second test: the original keeps HeightFound on the x87 stack there and stores RearPoint.z
 // from it, where ours copies it through memory as for the front wheels. A separate local for the rear (or the front, or
 // in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order, the
-// lighting stored first, the second test's operands either way round and the new height in a named local don't change it
+// lighting stored first, the second test's operands either way round and the new height in a named local don't change it,
+// nor do Android's nested if/else for the rear, fabsf, the old height's Abs in a local, 1 to 7 extra valued locals or an
+// if/return CPlaceable::GetPosition()
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
@@ -6452,7 +6454,8 @@ void CAutomobile::PreRender()
    447 tested before 417 (done). Still different: stack slots only. The original puts the dry branch's GetSpeed result
    at [esp+0x40] and the heli's -2.0f * BuoyancyForce / fSuckDownMult at [esp+0x5c]; cl puts the first just under the EH
    record and the second at [esp+0x3c], with the event objects 12 bytes lower. Where vecWheelSpeed and vecWheelPos are
-   declared (or whether they're named at all) and Android's unused vecOldMoveSpeed don't move them */
+   declared (or whether they're named at all) and Android's unused vecOldMoveSpeed don't move them, nor does the GetSpeed
+   result in a named local, the main test inverted (dry branch first) or Android's CRGBAs (those leave stores) */
 void CAutomobile::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
@@ -7521,7 +7524,8 @@ static const uint8 nNumWheels = 4;
    (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. Still
    different: the hydraulic damping's turn offset copies its x after its z where cl copies it after its own store
    (passing the sum straight to ApplyTurnForce, `m_pMat` for GetMatrix(), a `const CVector &`, `+=` or a local for
-   the Multiply3x3 change nothing or much more) */
+   the Multiply3x3 change nothing or much more; nor do `CVector v; v = ...`, FromAdd, a copy of either argument, other
+   groupings of the force's product or 1 to 12 extra valued locals, at the top or in the block) */
 void CAutomobile::ProcessControl()
 {
     bool8 forceExplode = false;
