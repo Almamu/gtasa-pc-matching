@@ -6532,22 +6532,17 @@ void CVehicle::DoBoatSplashes(float fForceMag)
     }
 }
 
-#ifdef NONMATCHING
 float fBurstTyreMod = 0.13f;
 float fBurstSpeedMax = 0.3f;
 float WS_TRAC_FRAC_LIMIT = 0.3f;
 float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
-// 8 bytes off in two spots (fImpulseMagnitude's product in brackets took it from 11): its second DotProduct, for fSpeedAlongRight, multiplies y, z, x in the original where
-// this does z, y, x (either argument order, the sum written out in any order, where fSpeedAlongRight is declared or
-// extra locals give the same, as do the first DotProduct written out or with its arguments swapped, and the second
-// as `(y + z) + x` or `x + (y + z)`), and at the end the original loads the turn force's offset pointer before it stores the
-// force's y, where this stores first. PC differs from Android in: both stop speeds start at 0.0f with no else arms
-// setting them; bDriving is set by an if/else on bBraking (Android's `!bBraking && ...` puts this in ebp and
-// pWheelState in ebx, the other way round); -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the
-// forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
-// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
-// and fMassRot's quotients in parentheses, as ProcessBikeWheel matches with them (8 to 24 bytes).
+// fMassRot's second quotient and the traction loss's factor are in parentheses (as in ProcessBikeWheel, they decide
+// the x87 scheduling round ApplyMoveForce's argument and the order of the second DotProduct's products). PC differs
+// from Android in: both stop speeds start at 0.0f with no else arms setting them; bDriving is set by an if/else on
+// bBraking (Android's `!bBraking && ...` puts this in ebp and pWheelState in ebx, the other way round); -fBurstTyreMod
+// is fBurstTyreMod * -1.0f; the stop speed test takes the forward one first; the normalising test is <= 0.0f with the
+// 1.0f arm first; fMassRot divides by m_fMass itself.
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -6558,7 +6553,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     static bool bDriving = false;
     float fStopSpeedAlongForward = 0.0f, fStopSpeedAlongRight = 0.0f;
 
-    float fSpeedAlongForward = DotProduct(vecSpeed, vecForward);
+    // FAKEMATCH (#1848): the brackets round the lone call put the second DotProduct's products in the original's order
+    float fSpeedAlongForward = (DotProduct(vecSpeed, vecForward));
 
     bBraking = fDriveDeceleration != 0.0f;
 
@@ -6575,7 +6571,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         fAdhesiveLimit *= pHandling->fTractionLoss;
         if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
         {
-            fAdhesiveLimit *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
+            fAdhesiveLimit *= (1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS);
         }
     }
 
@@ -6714,9 +6710,9 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
+            1.0f / (1.0f / m_fMass + (CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass));
 
-        float fImpulseMagnitude = (fSpeedAlongNormal * fMass);
+        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
 
         CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
@@ -6726,7 +6722,6 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         ApplyTurnForce(vecForceRot, vecOffset);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../Renderer/skidmarks.h"
