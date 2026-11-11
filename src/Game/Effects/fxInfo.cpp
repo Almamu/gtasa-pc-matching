@@ -547,10 +547,9 @@ void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useC
     m_interpInfo.GetVal(values, time);
 
     RwV3d randomVec;
-    // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
-    randomVec.x = ((rand() % 10000) * 0.0002f - 1.0f);
-    randomVec.y = ((rand() % 10000) * 0.0002f - 1.0f);
-    randomVec.z = ((rand() % 10000) * 0.0002f - 1.0f);
+    randomVec.x = FX_RAND_SIGNED();
+    randomVec.y = FX_RAND_SIGNED();
+    randomVec.z = FX_RAND_SIGNED();
 
     RwV3dNormalize(&randomVec, &randomVec);
     RwV3dScale(&randomVec, &randomVec, values[0] * dt);
@@ -780,9 +779,9 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
             inRay.z = inRay.z - twoCosTheta * groundNormal.z;
 
             RwV3d randomVec;
-            randomVec.x = (rand() % 10000) * 0.0002f - 1.0f;
-            randomVec.y = (rand() % 10000) * 0.0002f - 1.0f;
-            randomVec.z = (rand() % 10000) * 0.0002f - 1.0f;
+            randomVec.x = FX_RAND_SIGNED();
+            randomVec.y = FX_RAND_SIGNED();
+            randomVec.z = FX_RAND_SIGNED();
 
             RwV3dNormalize(&randomVec, &randomVec);
             RwV3dScale(&randomVec, &randomVec, values[2] * dt * 5.0f);
@@ -858,10 +857,9 @@ void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool8 use
     m_interpInfo.GetVal(values, time);
 
     RwV3d randomVec;
-    // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
-    randomVec.x = ((rand() % 10000) * 0.0002f - 1.0f);
-    randomVec.y = ((rand() % 10000) * 0.0002f - 1.0f);
-    randomVec.z = ((rand() % 10000) * 0.0002f - 1.0f);
+    randomVec.x = FX_RAND_SIGNED();
+    randomVec.y = FX_RAND_SIGNED();
+    randomVec.z = FX_RAND_SIGNED();
 
     RwV3dNormalize(&randomVec, &randomVec);
     RwV3dScale(&randomVec, &randomVec, values[0] * dt);
