@@ -80,7 +80,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 692df0,src/Game/Task/TaskSecondary.cpp,?StartAnim@CTaskSimpleShakeFist@@AAEXPAVCPed@@@Z,matching,64,90,,,,
 692e30,src/Game/Task/TaskSecondary.cpp,??_GCTaskSimpleFacial@@UAEPAXI@Z,matching,32,90,,,,
 692e50,src/Game/Task/TaskSecondary.cpp,?MakeAbortable@CTaskSimpleFacial@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,48,90,,,,
-692e80,src/Game/Task/TaskSecondary.cpp,?ProcessPed@CTaskSimpleFacial@@UAE_NPAVCPed@@@Z,nonmatching,272,90,,,,
+692e80,src/Game/Task/TaskSecondary.cpp,?ProcessPed@CTaskSimpleFacial@@UAE_NPAVCPed@@@Z,matching,272,90,,,,
 692f90,src/Game/Task/TaskSecondary.cpp,??_GCTaskComplexFacial@@UAEPAXI@Z,matching,32,90,,,,
 692fb0,src/Game/Task/TaskSecondary.cpp,??_GCTaskSimpleAffectSecondaryBehaviour@@UAEPAXI@Z,matching,32,90,,,,
 692fd0,src/Game/Task/TaskSecondary.cpp,??_GCTaskSimpleHoldEntity@@UAEPAXI@Z,matching,32,90,,,,

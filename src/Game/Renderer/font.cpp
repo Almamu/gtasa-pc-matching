@@ -928,9 +928,8 @@ uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
     return c;
 }
 
-// Draft, though it isn't under NONMATCHING: it's the only user of CFontRenderState's generated operator=, which matches and
-// wouldn't be emitted without it. 4 bytes off: the original loads EdgeAmount before ScaleY in the PS2 symbol's advance, and
-// this after it, with the operands either way round, a cast or a local for it.
+// The only user of CFontRenderState's generated operator=, which wouldn't be emitted without it. The parentheses round
+// the PS2 symbol's width load EdgeAmount before ScaleY, as the original does.
 void CFont::RenderFontBuffer()
 {
     uint8 ThisChar;
@@ -1001,8 +1000,7 @@ void CFont::RenderFontBuffer()
 
         if (PS2Symbol)
         {
-            int32 edge = RenderState.EdgeAmount;
-            x += edge + RenderState.ScaleY * 17.0f;
+            x += RenderState.EdgeAmount + (RenderState.ScaleY * 17.0f);
         }
         else
             x += (GetRenderedCharacterWidth(ThisChar) + RenderState.EdgeAmount) * RenderState.ScaleX;

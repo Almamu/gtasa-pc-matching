@@ -425,3 +425,293 @@ RxNodeDefinitionGetD3D9AtomicAllInOne(void)
 
     return &nodeD3D9AtomicAllInOneCSL;
 }
+
+#ifdef NONMATCHING
+/* The vertex shader all-in-one node: D3D9AtomicAllInOneNode's instancing with
+   _rxD3D9VertexShaderWorldSectorAllInOneNode's rendering, written from the asm. Draft: the lights' reduction loop
+   decrements numPointLights with the 9044 compiler's whole-byte and/not/dec/xor, where cl shifts the nibble (as in the
+   sector node and _rpD3D9SkinVertexShaderAtomicRender). Apart from that it's 0x4cc bytes of the original's 0x4e0 and
+   the same shape, but the original keeps the atomic in edi and the resource entry in ebp, which cl swaps, places the
+   reinstance callback's path after RwResourcesUseResEntry, and loads geometry->mesh for _rxD3D9Instance before testing
+   the number of morph targets */
+RwBool
+_rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
+{
+    _rxD3D9VertexShaderInstanceNodeData *privateData;
+    RpAtomic *atomic;
+    RpGeometry *geometry;
+    RpMeshHeader *meshHeader;
+    RwResEntry *resEntry;
+    RwUInt32 geomFlags;
+    RwReal lastAmbient = 1.0f;
+    RwReal lastDiffuse = 1.0f;
+    RwUInt8 lastOffsetMaterialColor = 0xff;
+    RwUInt8 lastOffsetFogRange = 0xff;
+    RwUInt8 lastOffsetMorphingCoef = 0xff;
+
+    privateData = (_rxD3D9VertexShaderInstanceNodeData *)self->privateData;
+    atomic = (RpAtomic *)RxPipelineNodeParamGetData(params);
+    geometry = RpAtomicGetGeometry(atomic);
+
+    /* If there aren't any vertices or meshes there's nothing to render */
+    if (geometry->numVertices > 0)
+    {
+        meshHeader = geometry->mesh;
+        if (meshHeader->numMeshes > 0)
+        {
+            /* If the meshes have changed we should re-instance */
+            if (RpGeometryGetNumMorphTargets(geometry) != 1)
+            {
+                resEntry = atomic->repEntry;
+            }
+            else
+            {
+                resEntry = geometry->repEntry;
+            }
+
+            if (resEntry)
+            {
+                RxD3D9ResEntryHeader *resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
+
+                if (resEntryHeader->serialNumber != meshHeader->serialNum)
+                {
+                    /* Destroy resources to force reinstance */
+                    RwResourcesFreeResEntry(resEntry);
+                }
+            }
+
+            geomFlags = RpGeometryGetFlags(geometry);
+
+            if (!(geomFlags & rpGEOMETRYNATIVE))
+            {
+                if (RpGeometryGetNumMorphTargets(geometry) != 1)
+                {
+                    resEntry = atomic->repEntry;
+                }
+                else
+                {
+                    resEntry = geometry->repEntry;
+                }
+
+                if (resEntry)
+                {
+                    RxD3D9ResEntryHeader *resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
+
+                    if (resEntryHeader->serialNumber != meshHeader->serialNum)
+                    {
+                        /* Destroy resources to force reinstance */
+                        RwResourcesFreeResEntry(resEntry);
+                        resEntry = NULL;
+                    }
+                }
+
+                if (resEntry)
+                {
+                    RxD3D9ResEntryHeader *resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
+
+                    /* We have a resEntry so use it */
+                    if (geometry->lockedSinceLastInst || RpGeometryGetNumMorphTargets(geometry) != 1)
+                    {
+                        if (RpGeometryGetNumMorphTargets(geometry) != 1)
+                        {
+                            /* A morphing atomic reinstances its positions and normals when it's moved on */
+                            if ((atomic->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE) ||
+                                geometry->lockedSinceLastInst)
+                            {
+                                const RwUInt16 lockedSinceLastInst = geometry->lockedSinceLastInst;
+
+                                geometry->lockedSinceLastInst |= (rpGEOMETRYLOCKVERTICES | rpGEOMETRYLOCKNORMALS);
+
+                                privateData->instanceCallback(atomic, resEntryHeader, TRUE);
+
+                                geometry->lockedSinceLastInst = lockedSinceLastInst;
+                            }
+                        }
+                        else if (privateData->instanceCallback)
+                        {
+                            if (!privateData->instanceCallback(atomic, resEntryHeader, TRUE))
+                            {
+                                RwResourcesFreeResEntry(resEntry);
+
+                                return FALSE;
+                            }
+                        }
+
+                        /* The geometry is up to date */
+                        atomic->interpolator.flags &= ~rpINTERPOLATORDIRTYINSTANCE;
+                        geometry->lockedSinceLastInst = 0;
+                    }
+
+                    RwResourcesUseResEntry(resEntry);
+                }
+                else
+                {
+                    void *owner;
+                    RwResEntry **resEntryPointer;
+
+                    if (RpGeometryGetNumMorphTargets(geometry) != 1)
+                    {
+                        owner = (void *)atomic;
+                        resEntryPointer = &atomic->repEntry;
+                    }
+                    else
+                    {
+                        owner = (void *)geometry;
+                        resEntryPointer = &geometry->repEntry;
+                    }
+
+                    /* Create vertex buffers and instance */
+                    resEntry = _rxD3D9Instance(atomic, owner, rpATOMIC, resEntryPointer, geometry->mesh,
+                                               privateData->instanceCallback,
+                                               (geomFlags & rpGEOMETRYNATIVEINSTANCE) != 0);
+                    if (!resEntry)
+                    {
+                        return FALSE;
+                    }
+
+                    /* The geometry is up to date */
+                    geometry->lockedSinceLastInst = 0;
+                }
+            }
+            else
+            {
+                resEntry = geometry->repEntry;
+            }
+
+            /* Native instancing only instances: there's nothing to render */
+            if (!(geomFlags & rpGEOMETRYNATIVEINSTANCE))
+            {
+                _rpD3D9VertexShaderDescriptor desc;
+                _rpD3D9VertexShaderDispatchDescriptor dispatch;
+                RxD3D9ResEntryHeader *resEntryHeader;
+                RxD3D9InstanceData *instancedData;
+                RwV4d *shaderConstantPtr;
+                RwUInt32 numMeshes;
+                RwUInt32 lastMaterialColor;
+
+                privateData->beginCallback(atomic, rpATOMIC, &desc);
+
+                RwD3D9SetRenderState(D3DRS_CLIPPING, TRUE);
+
+                _rwD3D9VSSetActiveWorldMatrix(RwFrameGetLTM(RpAtomicGetFrame(atomic)));
+
+                _rwD3D9VSGetComposedTransformMatrix(_rxD3D9VertexShaderConstants);
+
+                shaderConstantPtr =
+                    privateData->lightingCallback(atomic, rpATOMIC, _rxD3D9VertexShaderConstants + 4, &desc);
+
+                /* Too many constants: drop lights, then the fog, until they fit */
+                while (_rpD3D9GetNumConstantsUsed(&desc) > _rwD3D9VertexShaderMaxConstants - 10)
+                {
+                    if (desc.numSpotLights)
+                    {
+                        desc.numSpotLights--;
+                    }
+                    else if (desc.numPointLights)
+                    {
+                        desc.numPointLights--;
+                    }
+                    else if (desc.numDirectionalLights)
+                    {
+                        desc.numDirectionalLights--;
+                    }
+                    else if (desc.fogMode)
+                    {
+                        desc.fogMode = 0;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                IDirect3DDevice9_SetVertexShaderConstantF(_RwD3DDevice, 0, (const float *)_rxD3D9VertexShaderConstants,
+                                                          shaderConstantPtr - _rxD3D9VertexShaderConstants);
+
+                resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
+
+                /* Set the index buffer */
+                if (resEntryHeader->indexBuffer != NULL)
+                {
+                    RwD3D9SetIndices(resEntryHeader->indexBuffer);
+                }
+
+                /* Set the streams */
+                _rwD3D9SetStreams(resEntryHeader->vertexStream, resEntryHeader->useOffsets);
+
+                /* Vertex Declaration */
+                RwD3D9SetVertexDeclaration(resEntryHeader->vertexDeclaration);
+
+                /* Get the instanced data */
+                instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+
+                lastMaterialColor = *((const RwUInt32 *)&instancedData->material->color);
+
+                numMeshes = resEntryHeader->numMeshes;
+                while (numMeshes--)
+                {
+                    const RpMaterial *material = instancedData->material;
+                    const RwRGBA *color = &material->color;
+
+                    if (color->alpha != 0xff || instancedData->vertexAlpha)
+                    {
+                        _rwD3D9RenderStateVertexAlphaEnable(TRUE);
+                    }
+                    else
+                    {
+                        _rwD3D9RenderStateVertexAlphaEnable(FALSE);
+                    }
+
+                    instancedData->vertexShader = privateData->getMaterialShaderCallback(material, &desc, &dispatch);
+
+                    if (*(const RwUInt32 *)&lastAmbient != *(const RwUInt32 *)&material->surfaceProps.ambient ||
+                        *(const RwUInt32 *)&lastDiffuse != *(const RwUInt32 *)&material->surfaceProps.diffuse)
+                    {
+                        _rpD3D9VertexShaderUpdateLightsColors(_rxD3D9VertexShaderConstants + 4, &desc,
+                                                              material->surfaceProps.ambient / lastAmbient,
+                                                              material->surfaceProps.diffuse / lastDiffuse);
+
+                        lastAmbient = material->surfaceProps.ambient;
+                        lastDiffuse = material->surfaceProps.diffuse;
+                    }
+
+                    if (lastOffsetMaterialColor != dispatch.offsetMaterialColor ||
+                        lastMaterialColor != *((const RwUInt32 *)color))
+                    {
+                        lastOffsetMaterialColor = dispatch.offsetMaterialColor;
+                        lastMaterialColor = *((const RwUInt32 *)color);
+
+                        _rpD3D9VertexShaderUpdateMaterialColor(color, &dispatch);
+                    }
+
+                    if (lastOffsetFogRange != dispatch.offsetFogRange)
+                    {
+                        lastOffsetFogRange = dispatch.offsetFogRange;
+
+                        _rpD3D9VertexShaderUpdateFogData(&desc, &dispatch);
+                    }
+
+                    if (lastOffsetMorphingCoef != dispatch.offsetMorphingCoef)
+                    {
+                        lastOffsetMorphingCoef = dispatch.offsetMorphingCoef;
+
+                        _rpD3D9VertexShaderUpdateMorphingCoef(atomic->interpolator.position *
+                                                                  atomic->interpolator.recipTime,
+                                                              &dispatch);
+                    }
+
+                    privateData->meshRenderCallback(resEntryHeader, instancedData, &desc, &dispatch);
+
+                    instancedData->vertexShader = NULL;
+
+                    instancedData++;
+                }
+
+                privateData->endCallback(atomic, rpATOMIC, &desc);
+            }
+        }
+    }
+
+    return TRUE;
+}
+#endif
