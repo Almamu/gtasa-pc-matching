@@ -16,6 +16,7 @@ name,label
 ?Status@CDarkel@@2GA,_ZN7CDarkel6StatusE
 ?WeatherRegion@CWeather@@2FA,_ZN8CWeather13WeatherRegionE
 ?bUseNewsHeliInAdditionToPolice@CWanted@@2_NA,unk_b7cb8c
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
@@ -49,4 +50,5 @@ __real@428c0000,fVehicleLODDistance
 __real@42a00000,unk_858a14
 __real@42c80000,unk_858628
 __real@43c80000,unk_85a700
+__real@4f800000,unk_858c54
 __real@7f7fffff,unk_863a3c
