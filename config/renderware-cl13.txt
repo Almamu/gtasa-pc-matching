@@ -2,8 +2,6 @@ src/RenderWare/driver/d3d9/d3d9convrt.c
 src/RenderWare/driver/d3d9/d3d9device.c
 src/RenderWare/driver/d3d9/d3d9vertexbuffer.c
 src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c
-src/RenderWare/driver/d3d9/d3d9vertexshader.c
-src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c
 src/RenderWare/plugin/matfx/rpmatfx.c
 src/RenderWare/plugin/skin2/rpskin.c
 src/RenderWare/src/baframe.c
