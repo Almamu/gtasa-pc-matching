@@ -1005,7 +1005,10 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // One difference: in the lock-on branch, where the stick direction stays on the FPU stack, cl sums the forward dot
 // product's z term before its x term, and the original sums x first (y, x, z, as in the 2-player branch). So the
 // original's 2-player branch jumps into the lock-on branch's tail at the x term, and cl's can only join it later, 11
-// bytes longer. Both argument orders of each DotProduct and the terms written out in every order were tried.
+// bytes longer. Both argument orders of each DotProduct, the terms written out in every order and parentheses round
+// them were tried. The order follows the function's count of valued locals: one or three extra (`int x = 0; x++;`
+// probes) give the right size with 16-18 bytes left (another dot product's x and z terms, and the break-fight
+// distance's MagnitudeSqr terms, turned round), none or two give this.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->GetPedIntelligence()->GetTaskFighting();

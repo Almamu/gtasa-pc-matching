@@ -931,13 +931,14 @@ void CPlayerPedData::DeAllocateData()
 }
 
 #ifdef NONMATCHING
-// Draft: close, but for registers and scheduling in four places. The taxi fare's Score takes ecx where the original
-// takes ebx (and reloads ebx with 0x100 after); Android's while loop gives the same division, with other registers. The
-// car's nTempBufferCounter is loaded one instruction early, in edx. Of the car's three two-wheel record blocks, cl
-// merges only two, as the third is scheduled differently (the original merges all three at the record calls). The
-// upside-down health clamp writes through eax where the original has ecx (CMaths::Min and a ternary didn't change
-// it). MIN and MAX take the constant first, as the original compares that way round, and the other player's vehicle
-// goes to the driver or the passenger with an if/else, as the original reloads the passenger's NULL.
+// Draft: only the taxi fare differs (12 bytes short). The original loads Score into ebx ahead of the division, adds to
+// TaxiTimer in edi, stores Score first and then reloads ebx with 0x100; cl puts Score in eax after the division and
+// stores TaxiTimer first. With Score's statement first, as Android has it, cl stores in the original's order but colours
+// registers differently in four later places (nTempBufferCounter, the two-wheel record blocks, the health clamp), which
+// TaxiTimer's statement first fixes. Android's while loop, a Seconds local, the sums written out and parentheses
+// didn't move Score's load. MIN and MAX take the constant first, as the original compares that way round, and the
+// other player's vehicle goes to the driver or the passenger with an if/else, as the original reloads the passenger's
+// NULL.
 // PC's differs from Android's: it does nothing while a replay plays back, has no touch widgets, no co-op passenger or
 // put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
 // with no arguments), which is read before m_bTryingToExitCar is cleared. Its stats differ too: a wheelie or stoppie
@@ -964,8 +965,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         Difference = CurrentTime - TaxiTimer;
         if (Difference >= 1000)
         {
-            Score += Difference / 1000;
             TaxiTimer += Difference / 1000 * 1000;
+            Score += Difference / 1000;
         }
     }
     else
