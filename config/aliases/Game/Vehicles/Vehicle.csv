@@ -27,6 +27,7 @@ name,label
 ?AddGunshell@CWeapon@@QAEXPAVCEntity@@ABVCVector@@ABVCVector2D@@M@Z,CWeapon__AddGunshell
 ?AddPedInCar@CPopulation@@SAPAVCPed@@PAVCVehicle@@_NHH11@Z,_ZN11CPopulation11AddPedInCarEP8CVehiclebiibb
 ?AddReplacementUpgrade@CVehicle@@QAEXHH@Z,_ZN8CVehicle21AddReplacementUpgradeEii
+?AddSparks@Fx_c@@QAEXAAVCVector@@0MHV2@EMM@Z,_ZN4Fx_c9AddSparksER7CVectorS1_fiS0_hff
 ?AddUpgrade@CVehicle@@QAEXHH@Z,_ZN8CVehicle10AddUpgradeEii
 ?AddVehicleUpgrade@CVehicle@@QAEHH@Z,_ZN8CVehicle17AddVehicleUpgradeEi
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
@@ -79,6 +80,7 @@ name,label
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PreRenderAfterTest@CPed@@QAEXXZ,_ZN4CPed18PreRenderAfterTestEv
 ?PreRenderDriverAndPassengers@CVehicle@@QAEXXZ,_ZN8CVehicle28PreRenderDriverAndPassengersEv
+?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
 ?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@E@Z,_ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
 ?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,_ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
@@ -133,6 +135,7 @@ name,label
 ?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A,_ZN8CVehicle18m_aSpecialColModelE
 ?m_aSpecialColVehicle@CVehicle@@2PAPAV1@A,_ZN8CVehicle20m_aSpecialColVehicleE
 ?m_aSpecialHydraulicData@CVehicle@@2PAUtHydraulicData@@A,unk_c1cb60
+?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_bCreateDamagedVersion@CDamageAtomicModelInfo@@1_NA,_ZN22CDamageAtomicModelInfo23m_bCreateDamagedVersionE
 ?m_bCurrentZoneIsGangArea@CPopCycle@@2_NA,unk_c0bc5c
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE

@@ -5967,9 +5967,8 @@ static uint32 ROTOR_LAST_COL_TIME;
 int32 unk_8d34f0 = 150;
 int32 unk_8d34f4 = 250;
 
-#ifdef NONMATCHING
-// Close in structure, but the original keeps pNode in ebx (mat here) and inlines the CVector operators of the player's
-// collision sound position, which this calls out of line (cl's inline budget for the function runs out earlier here)
+// PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
+// angular velocity is negated with *= -1.0f.
 bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult)
 {
     CPtrNode *pNode = list.GetHeadPtr();
@@ -6095,6 +6094,7 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                             CMaths::Abs(fUnwantedVertOffset) > CMaths::Abs(fUnwantedHorizOffset) * ROTOR_DISGUARD_MULT)
                             continue;
 
+                        bPlayCollisionSound = true;
                         vecRotorColPos -= fUnwantedVertOffset * vecAxis;
                         vecRotorTipVel = vecRotorColPos - vecHubPos;
                         vecRotorTipVel = CrossProduct(vecRotorTurnSpeed, vecRotorTipVel);
@@ -6117,16 +6117,18 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                             else if (pCar->m_aWheelAngularVelocity[1] < 0.075f &&
                                      pCar->m_aWheelAngularVelocity[1] > 0.0f)
                             {
-                                pCar->m_aWheelAngularVelocity[1] = -pCar->m_aWheelAngularVelocity[1];
+                                pCar->m_aWheelAngularVelocity[1] *= -1.0f;
                             }
                         }
 
                         SetDamagedPieceRecord(MAX(m_fMass * ROTOR_DEFAULT_DAMAGE / 3000.0f, fImpulseMag) * fImpactMult,
                                               pEntity8, CWorld::m_aTempColPts[i], 1.0f);
-                        bPlayCollisionSound = true;
                     }
 
-                    if (bPlayCollisionSound && !pEntity8->GetIsTypePed())
+                    // FAKEMATCH (#1691): the original inlines the operators of the player's sound position below,
+                    // which cl only does with the test in a local (or compared `== true`)
+                    bool8 bDoSound = bPlayCollisionSound && !pEntity8->GetIsTypePed();
+                    if (bDoSound)
                     {
                         if (CTimer::GetTimeInMilliseconds() > ROTOR_LAST_COL_TIME ||
                             CTimer::GetTimeInMilliseconds() < ROTOR_LAST_COL_TIME - 2000)
@@ -6159,7 +6161,6 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
 
     return false;
 }
-#endif
 
 
 extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;
@@ -6441,13 +6442,14 @@ static const float BOAT_SPLASH_FORCE_CAP = 1.0f;
 static const float SEAPLANE_SPLASH_FORCE_MULT = 3.0f;
 static const float SEAPLANE_SPLASH_FORCE_CAP = 0.5f;
 
-// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; the cruise test is compared `== true` (the weight
-// that keeps operator- and Magnitude out of line for camToBoat, as in the original); alpha is mult * 128.0f; velL and
-// velR are assigned after their declarations.
+// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned
+// after their declarations.
 void CVehicle::DoBoatSplashes(float fForceMag)
 {
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
+    // FAKEMATCH (#1691): the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
+    // inlT 74, so they're called out of line as in the original; Android's plain test weighs them at 66
     if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
         IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
     {
