@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+53d580,src/Game/Core/Main.cpp,?InitForFrame@CPointLights@@SAXXZ,matching,16,90,,,,
 53d5b0,src/Game/Core/Main.cpp,?Render@CCredits@@SAXXZ,matching,32,90,,,,
 53d5f0,src/Game/Core/Main.cpp,?IdleThread@@YAXPAX@Z,matching,16,90,,,,
 53d600,src/Game/Core/Main.cpp,?CreateIdleThread@@YAXXZ,matching,16,90,,,,
@@ -21,8 +22,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 53e530,src/Game/Core/Main.cpp,?drawMenu@@YAXXZ,matching,32,90,,,,
 53e550,src/Game/Core/Main.cpp,?Render2dStuffAfterFade@@YAXXZ,matching,48,90,,,,
 53e580,src/Game/Core/Main.cpp,?InitialiseGame@@YAXXZ,matching,64,90,,,,
+53e5c0,src/Game/Core/Main.cpp,?Insert@?$CLink@PAVCPed@@@@QAEXPAV1@@Z,matching,32,90,,,,
+53e5e0,src/Game/Core/Main.cpp,?Remove@?$CLink@PAVCPed@@@@QAEXXZ,matching,32,90,,,,
 53e600,src/Game/Core/Main.cpp,?DoFade@@YAXXZ,matching,368,90,,,,
 53e770,src/Game/Core/Main.cpp,?FrontendIdle@@YAXXZ,matching,304,90,,,,
+53e8a0,src/Game/Core/Main.cpp,?Remove@?$CLinkList@PAVCPed@@@@QAEXPAV?$CLink@PAVCPed@@@@@Z,matching,48,90,,,,
 53e8d0,src/Game/Core/Main.cpp,?Clear@?$CLinkList@PAVCPed@@@@QAEXXZ,matching,64,90,,,,
 53e920,src/Game/Core/Main.cpp,?Idle@@YAXPAX@Z,matching,752,90,,,,
 53ec10,src/Game/Core/Main.cpp,?AppEventHandler@@YA?AW4RsEventStatus@@W4RsEvent@@PAX@Z,matching,288,90,,,,

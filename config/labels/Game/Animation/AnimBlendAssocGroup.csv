@@ -16,11 +16,15 @@ _eh_unwind_4ce220_0,__placed_x4ce220,0
 _eh_unwind_4ce3b0_0,__placed_x4ce3b0,0
 _eh_unwind_4ce5c0_0,__placed_x4ce5c0,0
 _eh_unwind_4ce6e0_0,__placed_x4ce6e0,0
+_sub_4CDDE0,__placed_f4cdde0,0
+_sub_4CDDF0,__placed_f4cddf0,0
 _sub_4CDE00,__placed_f4cde00,0
+_sub_4CDE10,__placed_f4cde10,0
 _sub_4CDE20,__placed_f4cde20,0
 _sub_4CDE30,__placed_f4cde30,0
 _sub_4CDE40,__placed_f4cde40,0
 _sub_4CDE50,__placed_f4cde50,0
+_sub_4CDE60,__placed_f4cde60,0
 _sub_4CDE90,__placed_f4cde90,0
 _sub_4CDF30,__placed_f4cdf30,0
 _sub_4CDFB0,__placed_f4cdfb0,0

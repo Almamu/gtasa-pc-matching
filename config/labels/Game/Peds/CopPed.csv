@@ -11,6 +11,7 @@ _eh_handler_5ddc60,__placed_x5ddc60,8
 _eh_handler_5de0d0,__placed_x5de0d0,8
 _eh_unwind_5ddc60_0,__placed_x5ddc60,0
 _eh_unwind_5de0d0_0,__placed_x5de0d0,0
+_sub_5DDC50,__placed_f5ddc50,0
 def_5DDCA1,__placed_f5ddc60,77
 jpt_5DDCA1,__placed_f5ddc60,508
 loc_5ddca8,__placed_f5ddc60,72

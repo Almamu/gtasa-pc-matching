@@ -10,6 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a3120,src/Game/Objects/ProcObjects.cpp,?GetEntityFromPool@ProcObjectMan_c@@QAEPAVEntityItem_c@@XZ,matching,16,90,,,,
 5a3130,src/Game/Objects/ProcObjects.cpp,?ReturnEntityToPool@ProcObjectMan_c@@QAEXPAVEntityItem_c@@@Z,matching,16,90,,,,
 5a3140,src/Game/Objects/ProcObjects.cpp,?LoadDataFile@ProcObjectMan_c@@AAEXXZ,matching,288,90,,,,
+5a3260,src/Game/Objects/ProcObjects.cpp,?SetCanDealWithNoMemory@?$CPool@VCBuilding@@V1@@@QAEX_N@Z,matching,16,90,,,,
 5a3270,src/Game/Objects/ProcObjects.cpp,?Exit@ProcSurfaceInfo_c@@QAEXXZ,matching,96,90,,,,
 5a32d0,src/Game/Objects/ProcObjects.cpp,?AddObject@ProcSurfaceInfo_c@@QAEPAVEntityItem_c@@VCVector@@0E@Z,matching,1408,90,83d390,64,cc,83d390
 5a3850,src/Game/Objects/ProcObjects.cpp,?AddObjects@ProcSurfaceInfo_c@@QAEHPAVCPlantLocTri@@@Z,matching,1488,90,,,,

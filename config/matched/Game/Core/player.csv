@@ -38,6 +38,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 56ef90,src/Game/Core/player.cpp,?Render@CPlayerCrossHair@@QAEXH@Z,matching,624,90,,,,
 56f200,src/Game/Core/player.cpp,??1CWanted@@QAE@XZ,matching,16,90,,,,
 56f210,src/Game/Core/player.cpp,?SetInitialState@CPlayerPedData@@QAEXXZ,matching,272,90,,,,
+56f320,src/Game/Core/player.cpp,??0CCrimeBeingQd@@QAE@XZ,matching,16,90,,,,
 56f330,src/Game/Core/player.cpp,?Clear@CPlayerInfo@@QAEXXZ,matching,432,90,,,,
 56f4e0,src/Game/Core/player.cpp,?FindClosestCarSectorList@CPlayerInfo@@QAEXAAVCPtrList@@PAVCPed@@MMMMPAMPAPAVCVehicle@@@Z,matching,752,90,,,,
 56f7d0,src/Game/Core/player.cpp,?LoadPlayerSkin@CPlayerInfo@@QAEXXZ,matching,64,90,,,,

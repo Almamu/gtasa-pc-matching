@@ -25,6 +25,7 @@ _eh_unwind_5a3e20_0,__placed_x5a3e20,0
 _eh_unwind_5a3e20_1,__placed_x5a3e20,25
 _sub_5A3120,__placed_f5a3120,0
 _sub_5A3130,__placed_f5a3130,0
+_sub_5A3260,__placed_f5a3260,0
 destructor,__placed_f5a3080,0
 loc_5a2edf,__placed_f5a2eb0,47
 loc_5a2ef8,__placed_f5a2eb0,72

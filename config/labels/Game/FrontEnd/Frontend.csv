@@ -2,6 +2,7 @@ label,base,offset
 CPad__DPadDownJustDown,__placed_f53eea0,0
 CPad__DPadLeftJustDown,__placed_f53eee0,0
 CPad__DPadUpJustDown,__placed_f53ee60,0
+CSettings__SetDrawDistance,__placed_f572ea0,0
 _ZN12CMenuManager10DrawWindowERK5CRectPch5CRGBAhh,__placed_f573ee0,0
 _ZN12CMenuManager10InitialiseEv,__placed_f5744d0,0
 _ZN12CMenuManager10PrintBriefEv,__placed_f576320,0

@@ -1,9 +1,13 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4cdde0,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetHashKey@CAnimBlendHierarchy@@QAEIXZ,matching,16,90,,,,
+4cddf0,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimHierarchy@CAnimBlendStaticAssociation@@QAEPAVCAnimBlendHierarchy@@XZ,matching,16,90,,,,
 4cde00,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimHashKey@CAnimBlendStaticAssociation@@QAEIXZ,matching,16,90,,,,
+4cde10,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimId@CAnimBlendStaticAssociation@@QAEHXZ,matching,16,90,,,,
 4cde20,src/Game/Animation/AnimBlendAssocGroup.cpp,?IsValid@CAnimBlendStaticAssociation@@QAE_NXZ,matching,16,90,,,,
 4cde30,src/Game/Animation/AnimBlendAssocGroup.cpp,?SetAnimId@CAnimBlendStaticAssociation@@AAEXH@Z,matching,16,90,,,,
 4cde40,src/Game/Animation/AnimBlendAssocGroup.cpp,?SetAnimGrp@CAnimBlendStaticAssociation@@AAEXH@Z,matching,16,90,,,,
 4cde50,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimation@CAnimManager@@SAPAVCAnimBlendHierarchy@@H@Z,matching,16,90,,,,
+4cde60,src/Game/Animation/AnimBlendAssocGroup.cpp,?ResetModelInfoSearch@CModelInfo@@SAXXZ,matching,16,90,,,,
 4cde70,src/Game/Animation/AnimBlendAssocGroup.cpp,??0CAnimBlendAssocGroup@@QAE@XZ,matching,32,90,,,,
 4cde90,src/Game/Animation/AnimBlendAssocGroup.cpp,?strcmpIgnoringDigits@@YA_NPBD0@Z,matching,160,90,,,,
 4cdf30,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetModelFromName@@YAPAVCBaseModelInfo@@PBD@Z,matching,32,90,,,,

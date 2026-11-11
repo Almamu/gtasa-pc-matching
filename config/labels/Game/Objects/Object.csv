@@ -70,8 +70,12 @@ _eh_unwind_5a1f60_2,__placed_x5a1f60,19
 _eh_unwind_5a1f60_3,__placed_x5a1f60,30
 _eh_unwind_5a2070_0,__placed_x5a2070,0
 _eh_unwind_5a2070_1,__placed_x5a2070,11
+_sub_59F010,__placed_f59f010,0
 _sub_59F030,__placed_f59f030,0
 _sub_59F090,__placed_f59f090,0
+_sub_59F0B0,__placed_f59f0b0,0
+_sub_59F5E0,__placed_f59f5e0,0
+_sub_59F5F0,__placed_f59f5f0,0
 _sub_5A1AB0,__placed_f5a1ab0,0
 _sub_5A1C00,__placed_f5a1c00,0
 _sub_5A1C90,__placed_f5a1c90,0

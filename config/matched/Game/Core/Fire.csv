@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+538ab0,src/Game/Core/Fire.cpp,_ceilf,matching,32,90,,,,
 538af0,src/Game/Core/Fire.cpp,?ConvertTo2D@CVector2D@@SA?AV1@ABVCVector@@@Z,matching,32,90,,,,
 538b10,src/Game/Core/Fire.cpp,?GetPosnOnVehicle@CVehicleModelInfo@@QAEABVCVector@@W4VehiclePartPosn@@@Z,matching,16,90,,,,
 538b30,src/Game/Core/Fire.cpp,?Initialise@CFire@@QAEXXZ,matching,112,90,,,,

@@ -1,4 +1,5 @@
 label,base,offset
+??0Iostream_init@@QAE@XZ_0,__placed_f598000,0
 Interior_stuff_ctor,__placed_f597fe0,0
 Interior_stuff_dtor,__placed_f597ff0,0
 _ZN17InteriorManager_c12ActivatePedsEh,__placed_f598080,0

@@ -1,6 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 5630f0,src/Game/Core/World.cpp,??1CPtrListDoubleLink@@QAE@XZ,matching,16,90,,,,
 563100,src/Game/Core/World.cpp,?GetWasPostponed@CEntity@@QBE_NXZ,matching,16,90,,,,
+563110,src/Game/Core/World.cpp,?GetTargetVehicle@CTaskComplexDestroyCar@@QAEPAVCVehicle@@XZ,matching,16,90,,,,
+563120,src/Game/Core/World.cpp,?GetCutsceneObject@CCutsceneMgr@@SAPAVCObject@@H@Z,matching,16,90,,,,
 563130,src/Game/Core/World.cpp,??1CSector@@QAE@XZ,matching,80,90,83cca0,32,cc,83cca0
 563180,src/Game/Core/World.cpp,??0CPtrListDoubleLink@@QAE@XZ,matching,16,90,,,,
 563190,src/Game/Core/World.cpp,??0CRepeatSector@@QAE@XZ,matching,32,90,,,,

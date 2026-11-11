@@ -1,5 +1,11 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+536c40,src/Game/Core/EntryInfoList.cpp,?GetNextPtr@CEntryInfoNode@@QAEPAV1@XZ,matching,16,90,,,,
 536c50,src/Game/Core/EntryInfoList.cpp,?Remove@CEntryInfoNode@@QAEXAAVCEntryInfoList@@@Z,matching,48,90,,,,
+536c80,src/Game/Core/EntryInfoList.cpp,?GetEntryInfoNodePool@CPools@@SAAAV?$CPool@VCEntryInfoNode@@V1@@@XZ,matching,16,90,,,,
+536c90,src/Game/Core/EntryInfoList.cpp,?GetIsFree@?$CPool@VCEntryInfoNode@@V1@@@QAE_NH@Z,matching,16,90,,,,
+536ca0,src/Game/Core/EntryInfoList.cpp,?GetReference@?$CPool@VCEntryInfoNode@@V1@@@QAEHH@Z,matching,32,90,,,,
+536cc0,src/Game/Core/EntryInfoList.cpp,?SetIsFree@?$CPool@VCEntryInfoNode@@V1@@@IAEXH_N@Z,matching,48,90,,,,
+536cf0,src/Game/Core/EntryInfoList.cpp,?SetReference@?$CPool@VCEntryInfoNode@@V1@@@IAEXHH@Z,matching,32,90,,,,
 536d10,src/Game/Core/EntryInfoList.cpp,?New@?$CPool@VCEntryInfoNode@@V1@@@QAEPAVCEntryInfoNode@@XZ,matching,112,90,,,,
 536d80,src/Game/Core/EntryInfoList.cpp,?Delete@?$CPool@VCEntryInfoNode@@V1@@@QAEXPAVCEntryInfoNode@@@Z,matching,64,90,,,,
 536dc0,src/Game/Core/EntryInfoList.cpp,??2CEntryInfoNode@@SAPAXI@Z,matching,16,90,,,,
