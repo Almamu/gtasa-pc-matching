@@ -83,11 +83,14 @@ void cTransmission::DisplayGearRatios()
 }
 
 #ifdef NONMATCHING
-// The structure is right, and the original's tail recursion comes out as a loop. What differs: fScale isn't set where the
-// original does, which sets it to 1.0f through the slot of nFasterCheat (mov [esp + 30h], imm / fld) when fMult is 1.0f or
-// 4.5f, and with fld otherwise; the product's factors, as cl reorders them and the original has
-// fCheat, m_fEngineAcceleration, fMult, fScale, 0.4f, fThrottleSetting and the time step, in that order; and the 0.1f to
-// 1.0f clamp, as the original tests 1.0f < fVal again after the test against 0.1f, on a copy (fld st(0))
+// The structure is right, and the original's tail recursion comes out as a loop. What differs is only how fMult's 1.0f is
+// loaded: the original duplicates the load into each branch of the gear test, and in the one-gear and reverse branches
+// stores 1.0f into nFasterCheat's dead slot and loads it from there (mov [esp + 30h], imm / fld), where cl 13 loads the
+// constant once after the branches join. fMult set in each branch (in either order with fScale), set ahead of the test,
+// initialised in its declaration, chained with fCheat's, or set from an int literal: all the same or further off.
+// The product keeps the original's order of factors only as one statement per factor (or fully parenthesised): cl
+// reorders a plain chain. Android's CLAMP, with the comparisons written constant first, gives the original's clamp.
+#define CLAMP(x, lo, hi) ((lo) > ((hi) < (x) ? (hi) : (x)) ? (lo) : ((hi) < (x) ? (hi) : (x)))
 float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,
                                                 float &fGearChangeCount, const float &v, float *pEngineRevs,
                                                 float *pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)
@@ -128,36 +131,39 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
     float fMult, fScale;
     if (m_nNumberOfGears == 1)
     {
-        fMult = 1.0f;
         fScale = 1.0f;
     }
     else if (nCurrentGear < 1)
     {
-        fMult = 4.5f;
-        fScale = 1.0f;
+        fScale = 4.5f;
     }
     else
     {
-        fMult = 1.0 - (nCurrentGear - 1.0f) / (m_nNumberOfGears - 1.0f);
-        fMult *= fMult;
+        fScale = 1.0 - (nCurrentGear - 1.0f) / (m_nNumberOfGears - 1.0f);
+        fScale *= fScale;
         if (m_nFlags & 1)
-            fMult *= 5.0f;
+            fScale *= 5.0f;
         else if (m_nFlags & 2)
-            fMult *= 4.0f;
+            fScale *= 4.0f;
         else
-            fMult *= 3.0f;
-        fMult += 1.0f;
-        fScale = 1.0f;
+            fScale *= 3.0f;
+        fScale += 1.0f;
     }
 
     fCheat = 1.0f;
+    fMult = 1.0f;
     if (nFasterCheat == 1)
         fCheat = TRANSMISSION_AI_CHEAT_MULT;
     else if (nFasterCheat == 2)
-        fScale = TRANSMISSION_NITROS_MULT;
+        fMult = TRANSMISSION_NITROS_MULT;
 
     float fVal;
-    fAcceleration = fCheat * m_fEngineAcceleration * fMult * fScale * 0.4f * fThrottleSetting * CTimer::GetTimeStep();
+    fAcceleration = fCheat * m_fEngineAcceleration;
+    fAcceleration *= fScale;
+    fAcceleration *= fMult;
+    fAcceleration *= 0.4f;
+    fAcceleration *= fThrottleSetting;
+    fAcceleration *= CTimer::GetTimeStep();
 
     if (pEngineRevs && pEngineForce)
     {
@@ -198,8 +204,7 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
             else if (nFasterCheat == 2)
                 fVal *= TRANSMISSION_NITROS_INERTIA_MULT;
 
-            fVal = 1.0f - fVal * m_fEngineInertia;
-            fVal = MAX(0.1f, MIN(1.0f, fVal));
+            fVal = CLAMP(1.0f - fVal * m_fEngineInertia, 0.1f, 1.0f);
 
             fVal = (1.0f - TRANSMISSION_SMOOTHER_FRAC) * fVal + TRANSMISSION_SMOOTHER_FRAC * *pEngineForce;
 
