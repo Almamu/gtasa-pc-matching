@@ -10,6 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 41bef0,src/Game/Control/carai.cpp,?SetArrivedAtDestination@CTaskComplexCopInCar@@QAEXXZ,matching,16,90,,,,
 41bf70,src/Game/Control/carai.cpp,?FindSwitchDistanceFar@CCarAI@@SAMPAVCVehicle@@@Z,matching,48,90,,,,
 41bfa0,src/Game/Control/carai.cpp,?BackToCruisingIfNoWantedLevel@CCarAI@@SAXPAVCVehicle@@@Z,dual,176,00,,,,
+41c050,src/Game/Control/carai.cpp,?CarHasReasonToStop@CCarAI@@SAXPAVCVehicle@@@Z,matching,32,90,,,,
 41c070,src/Game/Control/carai.cpp,?AddPoliceCarOccupants@CCarAI@@SAXPAVCVehicle@@_N@Z,matching,1072,90,837250,64,cc,837250
 41c4a0,src/Game/Control/carai.cpp,?AddAmbulanceOccupants@CCarAI@@SAXPAVCVehicle@@@Z,matching,352,90,837290,64,cc,837290
 41c600,src/Game/Control/carai.cpp,?AddFiretruckOccupants@CCarAI@@SAXPAVCVehicle@@@Z,matching,352,90,8372d0,64,cc,8372d0
