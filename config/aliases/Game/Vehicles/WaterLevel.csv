@@ -22,6 +22,7 @@ name,label
 ?MI_BEACHTOWEL01@@3GA,MI_BEACHTOWEL01
 ?MI_BEACHTOWEL04@@3GA,MI_BEACHTOWEL04
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
+?RenderBoatWakes@CWaterLevel@@SAXXZ,_ZN11CWaterLevel15RenderBoatWakesEv
 ?RenderWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,_ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?ScanThroughBlocks@CWaterLevel@@SAXXZ,_ZN11CWaterLevel17ScanThroughBlocksEv
@@ -41,6 +42,7 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?m_BlocksToBeRenderedOutsideWorldX@CWaterLevel@@2PAFA,_ZN11CWaterLevel33m_BlocksToBeRenderedOutsideWorldXE
 ?m_BlocksToBeRenderedOutsideWorldY@CWaterLevel@@2PAFA,_ZN11CWaterLevel33m_BlocksToBeRenderedOutsideWorldYE
+?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_CurrentDesiredFlowX@CWaterLevel@@2MA,unk_c22898
 ?m_CurrentDesiredFlowY@CWaterLevel@@2MA,unk_c2289c
 ?m_CurrentFlowX@CWaterLevel@@2MA,unk_c22890
@@ -83,6 +85,10 @@ _CameraRangeMaxX,unk_c1f958
 _CameraRangeMaxY,unk_c1f950
 _CameraRangeMinX,unk_c1f95c
 _CameraRangeMinY,unk_c1f954
+_CurrentTextureShiftSecondU,unk_8d382c
+_CurrentTextureShiftSecondV,unk_8d3830
+_CurrentTextureShiftU,unk_8d3824
+_CurrentTextureShiftV,unk_8d3828
 _DETAILEDWATERDIST,unk_8d37d0
 _RwTextureRead,_Z13RwTextureReadPKcS0_
 _TempColourBufferB,unk_c1f968
@@ -120,14 +126,18 @@ __local_src_Game_Vehicles_WaterLevel__fWaterFogVolumeLeaveFadeWaitTimer,unk_c228
 __local_src_Game_Vehicles_WaterLevel__gWaterFogIndex,unk_c228e4
 __local_src_Game_Vehicles_WaterLevel__gbPlayerIsInsideWaterFog,unk_c228e8
 __real@00000000,fZero
+__real@38000100,unk_858c7c
+__real@3a490fdb,unk_872170
 __real@3a83126f,unk_858cdc
 __real@3aa4b5be,unk_872020
 __real@3ac90e56,unk_872028
+__real@3ac90fdb,unk_872174
 __real@3aeb4cc7,unk_872018
 __real@3b03126f,unk_858f44
 __real@3b09421f,unk_87200c
 __real@3c800000,unk_85a7d4
 __real@3ca3d70a,unk_858b38
+__real@3cc49ba6,unk_87216c
 __real@3d000000,unk_864e10
 __real@3d23d70a,unk_858cec
 __real@3d800000,unk_858620
@@ -161,6 +171,7 @@ __real@4222f983,unk_85a778
 __real@42700000,unk_858b34
 __real@42800000,unk_859a44
 __real@42c80000,unk_858628
+__real@437f0000,sniperZoomValue
 __real@43fa0000,unk_858b58
 __real@446d8000,unk_858f4c
 __real@453b8000,unk_859a94
@@ -178,8 +189,13 @@ _texWaterwakeRaster,texWaterwakeRaster
 _unk_8d380c,unk_8d380c
 _unk_8d3810,unk_8d3810
 _unk_8d3834,unk_8d3834
+_unk_8d3928,unk_8d3928
+_unk_8d392c,unk_8d392c
+_unk_8d3930,unk_8d3930
+_unk_8d3934,unk_8d3934
 _unk_c228a8,unk_c228a8
 _unk_c228b0,unk_c228b0
 _unk_c228d4,unk_c228d4
 _unk_c228d8,unk_c228d8
+_unk_c228dc,unk_c228dc
 _unk_c278e0,unk_c278e0

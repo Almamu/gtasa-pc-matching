@@ -1212,7 +1212,8 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // [esp+0x1c]. Tried: the declarations in other orders, unused locals ahead of it and 64 declarations ahead of the
 // function and of the file (no change), Android's unused bBlend flags, more uses of the members and fewer of pAnim. A
 // condition put ahead of the GETIN branch's test gives the original's registers, so that's where the next try lies. It's
-// in config/rewritten.csv (651888-65188d), so it's --equivalent once the rest matches.
+// in config/rewritten.csv (651888-65188d), so it's --equivalent once the rest matches. The bike branch's fBlendDelta
+// is set to 0 in a last else, as the original stores it after the failed GETIN tests.
 // FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but ProcessPed has Android's
 // inline body twice; this file-local definition stands in for the header's inline
 inline CVector CPlaceable::GetRight() const
@@ -1464,7 +1465,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     {
         if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE && pAnim && pAnim->GetAnimId() != ANIM_VEH_GETIN_WINDOW)
         {
-            float fBlendDelta = 0.0f;
+            float fBlendDelta;
             if (pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_RHS ||
                 pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS)
                 fBlendDelta = 1.0f - fXBlend;
@@ -1475,6 +1476,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
                                   ? 1.0f
                                   : 2.0f * (pAnim->GetCurrentTime() / pAnim->GetTotalTime());
             }
+            else
+                fBlendDelta = 0.0f;
             float fFlatRoadHeight = pVehicle->GetPosition().z - pVehicle->GetHeightAboveRoad() + 1.0f;
             vecOffset.z = m_fGroundZCoord + fBlendDelta * (fFlatRoadHeight - m_fGroundZCoord);
         }

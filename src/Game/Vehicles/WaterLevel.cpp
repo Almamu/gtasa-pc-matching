@@ -7,6 +7,7 @@
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -1906,6 +1907,208 @@ extern "C"
     float TextureShiftHighLightV;
     RwRGBA WaterColor;
     RwRGBA WaterColorDebug;
+}
+
+// PC's: the water's scroll speed (Android's 0.04f), the highlight's random range (0.01f), the texture address mode
+// (rwTEXTUREADDRESSWRAP), the detailed sea bed's distance (600.0f) and a debug flag that colours each quad by its
+// index are variables; names unknown
+extern "C"
+{
+    float CurrentTextureShiftU = 0.5f;
+    float CurrentTextureShiftV = 0.5f;
+    float CurrentTextureShiftSecondU = 0.5f;
+    float CurrentTextureShiftSecondV = 0.5f;
+    extern float unk_8d3834;
+    float unk_8d3928 = 0.01f;
+    float unk_8d392c = 0.04f;
+    int32 unk_8d3930 = 1;
+    float unk_8d3934 = 600.0f;
+    bool unk_c228dc;
+}
+
+void CWaterLevel::RenderWater()
+{
+    if (!CGame::CanSeeWaterFromCurrArea())
+        return;
+
+    SetCameraRange();
+
+    DefinedState();
+
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, unk_c228b0);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+
+    for (Int32 Block = 0; Block < m_NumBlocksOutsideWorldToBeRendered; Block++)
+    {
+        Int32 BlockX = m_BlocksToBeRenderedOutsideWorldX[Block];
+        Int32 BlockY = m_BlocksToBeRenderedOutsideWorldY[Block];
+        bool bDetailed = (TheCamera.GetPosition() -
+                          CVector((BlockX + 0.5f) * 500.0f - 3000.0f, (BlockY + 0.5f) * 500.0f - 3000.0f, 0.0f))
+                             .Magnitude2D() < unk_8d3934;
+        bool bBlockOne = true;
+        bool bBlockTwo = false;
+        float BlockOneXMin = 0.0f, BlockOneXMax = 1.0f;
+        float BlockOneYMin = 0.0f, BlockOneYMax = 1.0f;
+        float BlockTwoXMin = 0.0f, BlockTwoXMax = 1.0f;
+        float BlockTwoYMin = 0.0f, BlockTwoYMax = 1.0f;
+
+        if (BlockX >= 0 && BlockY >= 0 && BlockX < 12 && BlockY < 12)
+        {
+            bBlockOne = false;
+            bBlockTwo = false;
+            if (BlockX == 0)
+            {
+                bBlockOne = true;
+                BlockOneXMax = 0.04f;
+            }
+            else if (BlockX == 11)
+            {
+                bBlockOne = true;
+                BlockOneXMin = 0.96f;
+                BlockOneXMax = 1.0f;
+            }
+            if (BlockY == 0)
+            {
+                bBlockTwo = true;
+                BlockTwoYMax = 0.04f;
+            }
+            else if (BlockY == 11)
+            {
+                bBlockTwo = true;
+                BlockTwoYMin = 0.96f;
+                BlockTwoYMax = 1.0f;
+            }
+        }
+
+        if (bBlockOne)
+        {
+            if (bDetailed)
+                RenderDetailedSeaBedSegment(BlockX, BlockY, BlockOneXMin, BlockOneXMax, BlockOneYMin, BlockOneYMax);
+            else
+                RenderSeaBedSegment(BlockX, BlockY, BlockOneXMin, BlockOneXMax, BlockOneYMin, BlockOneYMax);
+        }
+
+        if (bBlockTwo)
+        {
+            if (bDetailed)
+                RenderDetailedSeaBedSegment(BlockX, BlockY, BlockTwoXMin, BlockTwoXMax, BlockTwoYMin, BlockTwoYMax);
+            else
+                RenderSeaBedSegment(BlockX, BlockY, BlockTwoXMin, BlockTwoXMax, BlockTwoYMin, BlockTwoYMax);
+        }
+    }
+
+    RenderAndEmptyRenderBuffer();
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)unk_8d3930);
+
+    CurrentTextureShiftU += CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowX * 0.08f;
+    CurrentTextureShiftV += CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowY * 0.08f;
+    if (CurrentTextureShiftU > 1.0f)
+        CurrentTextureShiftU -= 1.0f;
+    if (CurrentTextureShiftV > 1.0f)
+        CurrentTextureShiftV -= 1.0f;
+
+    CurrentTextureShiftSecondU += CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowX * 0.04f;
+    CurrentTextureShiftSecondV += CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowY * 0.04f;
+    if (CurrentTextureShiftSecondU > 1.0f)
+        CurrentTextureShiftSecondU -= 1.0f;
+    if (CurrentTextureShiftSecondV > 1.0f)
+        CurrentTextureShiftSecondV -= 1.0f;
+
+    float Arg = (CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f);
+    TextureShiftU = CurrentTextureShiftU + CMaths::Sin(Arg) * CWeather::Wavyness * 0.08f;
+    TextureShiftV = CurrentTextureShiftV + CMaths::Cos(Arg) * CWeather::Wavyness * 0.08f;
+    Arg = (CTimer::GetTimeInMilliseconds() & 8191) * (TWOPI / 8192.0f);
+    TextureShiftSecondU = CurrentTextureShiftSecondU;
+    TextureShiftSecondV = CurrentTextureShiftSecondV + CMaths::Cos(Arg) * 0.04f * 0.6f;
+
+    TextureShiftHighLightU = CGeneral::GetRandomNumberInRange(0.0f, unk_8d3928);
+    TextureShiftHighLightV = CGeneral::GetRandomNumberInRange(0.0f, unk_8d3928);
+    TextureShiftHighLightU += CMaths::Sin(Arg) * unk_8d3834;
+    TextureShiftHighLightV += CMaths::Cos(Arg) * unk_8d3834;
+
+    WaterColor.red = CTimeCycle::GetWaterRed();
+    WaterColor.green = CTimeCycle::GetWaterGreen();
+    WaterColor.blue = CTimeCycle::GetWaterBlue();
+
+    WaterColorDebug = WaterColor;
+
+    // FAKEMATCH (#1600): Android's CTimeCycle::GetWaterAlpha(), here and below; adding it to TimeCycle.h flips
+    // CStreaming::ReadIniFile's registers
+    unk_8d380c = CTimeCycle::m_CurrentColours.m_fWaterAlpha * 0.5f;
+    Int32 Alpha = (unk_8d380c << 8) / (256 - unk_8d380c);
+    AlphaMain = 255;
+    if (Alpha <= 255)
+        AlphaMain = Alpha;
+
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, unk_c228a8);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+
+    for (Int32 Poly = 0; Poly < m_nNumOfWaterTriangles; Poly++)
+    {
+        if (m_aTriangles[Poly].bToBeRendered)
+        {
+            RenderWaterTriangle(m_aVertices[m_aTriangles[Poly].Index1].m_X, m_aVertices[m_aTriangles[Poly].Index1].m_Y,
+                                m_aVertices[m_aTriangles[Poly].Index1].m_P, m_aVertices[m_aTriangles[Poly].Index2].m_X,
+                                m_aVertices[m_aTriangles[Poly].Index2].m_Y, m_aVertices[m_aTriangles[Poly].Index2].m_P,
+                                m_aVertices[m_aTriangles[Poly].Index3].m_X, m_aVertices[m_aTriangles[Poly].Index3].m_Y,
+                                m_aVertices[m_aTriangles[Poly].Index3].m_P);
+            m_aTriangles[Poly].bToBeRendered = false;
+        }
+    }
+
+    for (Int32 Quad = 0; Quad < m_nNumOfWaterQuads; Quad++)
+    {
+        if (m_aQuads[Quad].bToBeRendered)
+        {
+            if (unk_c228dc)
+            {
+                WaterColor.red = 255.0f * ((Quad & 15) / 16.0f);
+                WaterColor.green = 255.0f * (((Quad / 16) & 15) / 16.0f);
+                WaterColor.blue = 255.0f * (((Quad / 256) & 15) / 16.0f);
+                WaterColor.alpha = CTimeCycle::m_CurrentColours.m_fWaterAlpha;
+                WaterColorDebug = WaterColor;
+            }
+            RenderWaterRectangle(m_aVertices[m_aQuads[Quad].Index1].m_X, m_aVertices[m_aQuads[Quad].Index2].m_X,
+                                 m_aVertices[m_aQuads[Quad].Index1].m_Y, m_aVertices[m_aQuads[Quad].Index3].m_Y,
+                                 m_aVertices[m_aQuads[Quad].Index1].m_P, m_aVertices[m_aQuads[Quad].Index2].m_P,
+                                 m_aVertices[m_aQuads[Quad].Index3].m_P, m_aVertices[m_aQuads[Quad].Index4].m_P);
+            m_aQuads[Quad].bToBeRendered = false;
+        }
+    }
+
+    for (Int32 Block = 0; Block < m_NumBlocksOutsideWorldToBeRendered; Block++)
+    {
+        if (m_BlocksToBeRenderedOutsideWorldX[Block] < 0 || m_BlocksToBeRenderedOutsideWorldX[Block] >= 12 ||
+            m_BlocksToBeRenderedOutsideWorldY[Block] < 0 || m_BlocksToBeRenderedOutsideWorldY[Block] >= 12)
+        {
+            RenderWaterRectangle(m_BlocksToBeRenderedOutsideWorldX[Block] * 500 - 3000.0f,
+                                 (m_BlocksToBeRenderedOutsideWorldX[Block] + 1) * 500 - 3000.0f,
+                                 m_BlocksToBeRenderedOutsideWorldY[Block] * 500 - 3000.0f,
+                                 (m_BlocksToBeRenderedOutsideWorldY[Block] + 1) * 500 - 3000.0f,
+                                 CRenPar(0.0f, 1.0f, 0.0f, 0.0f, 0.0f), CRenPar(0.0f, 1.0f, 0.0f, 0.0f, 0.0f),
+                                 CRenPar(0.0f, 1.0f, 0.0f, 0.0f, 0.0f), CRenPar(0.0f, 1.0f, 0.0f, 0.0f, 0.0f));
+        }
+    }
+
+    RenderAndEmptyRenderBuffer();
+
+    RenderBoatWakes();
+
+    DefinedState();
 }
 
 void CWaterLevel::RenderFlatWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
