@@ -12,3 +12,10 @@ nothing; declaring `pEntity` at the function's top (assigned NULL where Android 
 function matched (as a FAKEMATCH, #1067, since the statement itself is unknown). A non-address-taken local assigned the
 same way is still dropped: a pointer local tried for `CCollisionEventScanner::ScanForCollisionEvents`'s unread store
 (604500) disappeared, declared at the player block's scope.
+
+**Seen also** with a float that isn't address-taken, in `CTaskUtilityLineUpPedWithCar::ProcessPed`'s draft (6513a0, #256):
+its GETOUT branch stores `pPed->m_fCurrentHeading` into the blend block's `fCurrentHeading` slot between the pushes for
+`matPed.SetRotateZOnly(...)`, and nothing reads it. Android's `float fCurrentHeading` declared inside the blend block, and
+`SetRotateZOnly(pPed->m_fCurrentHeading)`, gave no store; `fCurrentHeading` declared at the function's top and assigned in
+that branch (`fCurrentHeading = pPed->m_fCurrentHeading; matPed.SetRotateZOnly(fCurrentHeading);`) gave the original's
+`mov eax, edx` and the store, with the call between it and the end of the local's scope.
