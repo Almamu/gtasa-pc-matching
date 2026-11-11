@@ -22,7 +22,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 559860,src/Game/Core/Stats.cpp,?LoadStatUpdateConditions@CStats@@SAXXZ,matching,336,90,,,,
 5599b0,src/Game/Core/Stats.cpp,?LoadActionReactionStats@CStats@@SAXXZ,matching,160,90,,,,
 559a50,src/Game/Core/Stats.cpp,?FindMaxNumberOfGroupMembers@CStats@@SAHXZ,matching,160,90,,,,
-559af0,src/Game/Core/Stats.cpp,?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,nonmatching,1200,90,,,,
+559af0,src/Game/Core/Stats.cpp,?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,matching,1200,90,,,,
 559fa0,src/Game/Core/Stats.cpp,?DecrementStat@CStats@@SAXGM@Z,matching,208,90,,,,
 55a070,src/Game/Core/Stats.cpp,?SetStatValue@CStats@@SAXGM@Z,matching,64,90,,,,
 55a0b0,src/Game/Core/Stats.cpp,?RegisterFastestTime@CStats@@SAXHH@Z,matching,176,90,,,,

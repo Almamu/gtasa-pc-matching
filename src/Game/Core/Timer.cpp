@@ -131,7 +131,9 @@ void CTimer::Update()
 // The original keeps MIN's result as a merged value, stored to the argument's slot with an fst, and compares that. This
 // compiler sees the 3.0f can't be under 0.00001f and takes that side straight to the store, splitting the tail in two.
 // A parameter, a local, a reference and a ternary all do that. The (float) divides first, as the brackets do in
-// Update (#481).
+// Update (#481). Android's `ms_fTimeStep = MAX(MIN(ms_fTimeStepNonClipped, 3.0f), 0.00001f);` (with or without
+// Android's ternary SetTimeStep in Timer.h), CMaths::Min/Max, MAX's arms swapped and brackets round MIN all split the
+// tail too (27 to 41 bytes).
 void CTimer::UpdateVariables(float timeElapsed)
 {
     float frameDelta = (float)(timeElapsed / timerDef.millisecondRatio);
