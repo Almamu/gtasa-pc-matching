@@ -367,9 +367,10 @@ CTask *CTaskComplexSmartFleePoint::CreateSubTask(const int iSubTaskType, CPed *p
             pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_LOOK, 4.0f, false));
             pTaskSeq->AddTask(new CTaskSimpleTired(ms_iRecoveryTime));
             pSubTask = pTaskSeq;
-            break;
         }
-        // FAKEMATCH (#873): falls through, as the original's default lands on the xor eax, eax of TASK_FINISHED
+        else
+            pSubTask = NULL;
+        break;
     case CTaskTypes::TASK_FINISHED:
         pSubTask = NULL;
         break;
