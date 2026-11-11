@@ -74,7 +74,9 @@ CTaskComplexPartner::~CTaskComplexPartner()
 
 #ifdef NONMATCHING
 // Only 12 bytes differ, in one place: after the second dot product the original schedules `fld`, `push 0x20`, `fmul`,
-// and this gives `push 0x20`, `fld`, `mov`, `fmul`. Writing the dot products out, or swapping their arguments, doesn't help
+// and this gives `push 0x20`, `fld`, `mov`, `fmul`. Writing the dot products out, or swapping their arguments, doesn't help.
+// Nor did (2026-11-11) the parentheses search, 1-5 valued-local probes, GetMatrix() for the vectors, the two vectors or
+// dot products in the other order, or the new task in a local
 CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
 {
     if (!m_pPartner || !IsPartnerStillValid(pPed))
@@ -970,6 +972,8 @@ CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed 
 #ifdef NONMATCHING
 // 60 bytes differ, all scheduling: the original stores pAnim after pushing the second clump, in a register other than
 // eax, and copies vDiff's y before its x. The assignment to vDiff is what gets the temporary the original has
+// (FromSubtract or an initialised vDiff are 892 bytes off). The parentheses search and 1-3 valued-local probes didn't
+// move it (2026-11-11)
 CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 {
     if (!m_pTargetPed)

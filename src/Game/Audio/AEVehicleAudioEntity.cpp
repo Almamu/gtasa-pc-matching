@@ -3209,7 +3209,9 @@ void CAEVehicleAudioEntity::PlayBicycleSound(Int16 SoundType, Int16 SlotID, Int1
 // Only the layout differs: the bell's and the horn's shared tail (environment, roll-off, doppler, RequestNewSound) is
 // kept in the bell's arm in the original, with the horn's arm jumping to it, where cl keeps it in the horn's arm. The
 // horn's arms as one else-if or nested ifs, the setters in three other orders, and the horn test before the bell's
-// didn't move it. (The fast siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
+// didn't move it, nor did (2026-11-11) the parentheses search, `if (!m_HornSoundPtr) {...}` for the horn's return,
+// the bell's bank test turned round with the tail inside it, or Android's `HornType < 1` and volume sum. (The fast
+// siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
 void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8 bFastSirenOn,
                                             cVehicleParams &VehicleParams)
 {
@@ -5031,7 +5033,8 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
 // 6 bytes of scheduling at the call: the original stores Accel's int for its fild (movsx edx, di;
 // mov [esp + 0x24], edx) before it multiplies Brake by 1/255, where this multiplies first. Locals for either ratio,
 // parentheses, casts, pPlane against vp.pVehicle and the declarations' order changed nothing or made it worse.
-// ProcessPlayerJet has the same difference
+// ProcessPlayerJet has the same difference. Also tried (2026-11-11): the parentheses search, 1-6 valued-local probes,
+// `* (1.0f / 255.0f)`, the literal reciprocal, double division, a local for the engine flag, vp.pVehicle for it
 void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -6182,7 +6185,8 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
 #ifdef NONMATCHING
 // 14 bytes of scheduling at the call: the original zeroes eax for bEngineOn (xor eax, eax) before it multiplies the
 // brake ratio, and masks it (and eax, 0xffffff01) before it stores the accel ratio, where this does both later. A local
-// or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing
+// or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing (the parentheses
+// search too, 2026-11-11)
 void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -7349,7 +7353,8 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
 // between the frequency's fadd and fmul, where this loads it right after NearVolume's AudioLog10, and in the Apache
 // branch it loads AE_DUMMY_APACHE_VOLUME before pushing the frequency, where this pushes first. ProcessPlayerHeli and
 // ProcessDummyHeli, the same code around these, match. The operands either way round, parentheses, a product the other
-// way round, pAutomobile for the health test and NearVolume after the frequency didn't help
+// way round, pAutomobile for the health test and NearVolume after the frequency didn't help. Nor did (2026-11-11) the
+// parentheses search or 1-7 valued-local probes
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 {
     CAutomobile *pAutomobile;
