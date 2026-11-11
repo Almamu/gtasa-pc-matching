@@ -354,11 +354,8 @@ CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle)
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
-    if (CWorld::Players[Player].pPed)
+    if (CWorld::Players[Player].pPed && CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle)
     {
-        if (!CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle)
-            return NULL;
-
         // the remote-controlled vehicle (an RC car or plane) counts as the player's vehicle when asked for
         if (bReturnRemoteVehicle && CWorld::Players[Player].pRemoteVehicle)
             return CWorld::Players[Player].pRemoteVehicle;
@@ -403,11 +400,6 @@ CWanted *FindPlayerWanted(Int32 Player)
     return CWorld::Players[Player].PlayerPedData.m_pWanted;
 }
 
-#ifdef NONMATCHING
-// The second inlined FindPlayerVehicle's result comes out in eax here, where the original has ecx: the vehicle's and
-// the ped's GetPosition then tail-merge into one copy, where the original keeps three. Tried else-if chains, a const
-// GetPosition for the vehicle, an inverted vehicle test, the vehicle cast to CEntity or kept in a local, and
-// FindPlayerPed for the ped. FindPlayerCentreOfWorld_NoSniperShift and FindPlayerHeading, of the same shape, match.
 const CVector &FindPlayerCentreOfWorld(Int32 Player)
 {
     if (Player < 0)
@@ -421,7 +413,6 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
         return FindPlayerVehicle(-1, false)->GetPosition();
     return CWorld::Players[Player].pPed->GetPosition();
 }
-#endif
 
 static CVector NullVec(0.0f, 0.0f, 0.0f);
 
@@ -719,12 +710,8 @@ void CPlayerInfo::GivePlayerParachute()
     }
 }
 
-#ifdef NONMATCHING
-// PC reads bInvertLook4Pad, and folds the half field of view into one PI / 360. Only scheduling differs: the original
-// stores TargetCoors.z before loading x for "*= 200", and pushes CWeapon's 5000 before the first multiply, two
-// instructions earlier than here. Tried an initialised TargetCoors, "TargetCoors = TargetCoors * 200.0f" (with and
-// without the translation in it) and declaring it before CamShakeNoPos. CCamera::FindCamFOV's label is still the
-// placeholder CCamera__GetZoomFactor (its callers, CPickups::PictureTaken and this, are Android's FindCamFOV's).
+// PC reads bInvertLook4Pad, and folds the half field of view into one PI / 360. CCamera::FindCamFOV's label is still
+// the placeholder CCamera__GetZoomFactor (its callers, CPickups::PictureTaken and this, are Android's FindCamFOV's).
 void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
 {
     if (!bActivated)
@@ -754,7 +741,7 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
                       TheCamera.m_cameraMatrix.GetRight() * TargetX *
                           CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) -
                       TheCamera.m_cameraMatrix.GetUp() *
-                          (TargetY * (CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) / CDraw::GetAspectRatio()));
+                          (TargetY * CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) / CDraw::GetAspectRatio());
         TargetCoors *= 200.0f;
         TargetCoors += TheCamera.m_cameraMatrix.GetTranslate();
 
@@ -767,7 +754,6 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
         CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = bTemp;
     }
 }
-#endif
 
 // Android's statics: declared, not defined, as Render writes them at several offsets, which the data check can't place
 extern float OldTargetX[2][5];
@@ -945,13 +931,14 @@ void CPlayerPedData::DeAllocateData()
 }
 
 #ifdef NONMATCHING
-// Draft: close, but for registers and scheduling in four places. The taxi fare's Score takes ecx where the original
-// takes ebx (and reloads ebx with 0x100 after); Android's while loop gives the same division, with other registers. The
-// car's nTempBufferCounter is loaded one instruction early, in edx. Of the car's three two-wheel record blocks, cl
-// merges only two, as the third is scheduled differently (the original merges all three at the record calls). The
-// upside-down health clamp writes through eax where the original has ecx (CMaths::Min and a ternary didn't change
-// it). MIN and MAX take the constant first, as the original compares that way round, and the other player's vehicle
-// goes to the driver or the passenger with an if/else, as the original reloads the passenger's NULL.
+// Draft: only the taxi fare differs (12 bytes short). The original loads Score into ebx ahead of the division, adds to
+// TaxiTimer in edi, stores Score first and then reloads ebx with 0x100; cl puts Score in eax after the division and
+// stores TaxiTimer first. With Score's statement first, as Android has it, cl stores in the original's order but colours
+// registers differently in four later places (nTempBufferCounter, the two-wheel record blocks, the health clamp), which
+// TaxiTimer's statement first fixes. Android's while loop, a Seconds local, the sums written out and parentheses
+// didn't move Score's load. MIN and MAX take the constant first, as the original compares that way round, and the
+// other player's vehicle goes to the driver or the passenger with an if/else, as the original reloads the passenger's
+// NULL.
 // PC's differs from Android's: it does nothing while a replay plays back, has no touch widgets, no co-op passenger or
 // put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
 // with no arguments), which is read before m_bTryingToExitCar is cleared. Its stats differ too: a wheelie or stoppie
@@ -978,8 +965,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         Difference = CurrentTime - TaxiTimer;
         if (Difference >= 1000)
         {
-            Score += Difference / 1000;
             TaxiTimer += Difference / 1000 * 1000;
+            Score += Difference / 1000;
         }
     }
     else

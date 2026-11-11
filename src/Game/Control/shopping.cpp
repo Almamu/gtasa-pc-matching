@@ -625,7 +625,6 @@ bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
             if (CVehicleModelInfo::GetWheelUpgrade(wheelClass, i) == modelId)
                 return true;
         }
-        return false;
     }
     else if (!pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == 17)
     {
@@ -633,11 +632,13 @@ bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
             return true;
         return false;
     }
-
-    for (int32 i = 0; i < 18; i++)
+    else
     {
-        if (pVehicleModelInfo->GetVehicleUpgrade(i) == modelId)
-            return true;
+        for (int32 i = 0; i < 18; i++)
+        {
+            if (pVehicleModelInfo->GetVehicleUpgrade(i) == modelId)
+                return true;
+        }
     }
 
     return false;

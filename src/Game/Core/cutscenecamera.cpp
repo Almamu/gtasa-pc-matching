@@ -277,11 +277,7 @@ void CCam::Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation,
         }
         else
         {
-            // Android's GetTimeStepInSecondsNonClipped() * 1000.0f, and 1000.0f * it, fold the 1000.0f and the inline's
-            // / 50.0f into one fmul 20.0f, where the original multiplies by each (as in #578). Through a local, or
-            // written out as 1000.0f * (ms_fTimeStepNonClipped / 50.0f), it doesn't fold.
-            float Step = CTimer::GetTimeStepInSecondsNonClipped();
-            m_fTimeElapsedFloat += Step * 1000.0f;
+            m_fTimeElapsedFloat += CTimer::GetTimeStepInSecondsNonClipped() * 1000.0f;
         }
         Timer = (UInt32)m_fTimeElapsedFloat;
 

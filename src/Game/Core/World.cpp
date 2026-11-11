@@ -698,10 +698,8 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
     }
 }
 
-#ifdef NONMATCHING
-// 33 bytes off, all x87 scheduling: the original puts other work between each of its two `fcomp [fZero]` and their
-// `fnstsw ax` (the prologue's `xor bl, bl` and stores, and `mov eax, Sign` before the second), where this keeps them
-// together. Tried a ternary or if/else for Sign, `!(dz < 0)`, and the locals in other orders
+// The differences of z are in parentheses in all three tests: without them cl keeps each `fcomp` beside its `fnstsw`
+// where the original puts other work between them
 bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, const CColLine &Line,
                                                               CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                                               CStoredCollPoly *pStoredPoly)
@@ -714,7 +712,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
     CEntity *pEntity9 = NULL;
     int Sign = -1;
 
-    if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z >= 0.0f)
+    if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) >= 0.0f)
         Sign = 1;
 
     while (pNode || KeepUsingThisEntity == true)
@@ -741,7 +739,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
                     LocalLine.m_vecStart = colPoint.GetPosition();
                     if (Sign == 1)
                     {
-                        if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z > 0.0f)
+                        if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) > 0.0f)
                         {
                             pEntity9->SetScanCode(GetCurrentScanCode() - 1);
                             KeepUsingThisEntity = true;
@@ -753,7 +751,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
                     }
                     else
                     {
-                        if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z < 0.0f)
+                        if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) < 0.0f)
                         {
                             pEntity9->SetScanCode(GetCurrentScanCode() - 1);
                             KeepUsingThisEntity = true;
@@ -774,7 +772,6 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
         return true;
     return false;
 }
-#endif
 
 // Equivalent, and compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
 // FindGroundZFor3DCoord's TestEntity in a dead argument slot as the original does (the asm's copy is the one linked).
@@ -2487,7 +2484,8 @@ void CWorld::RemoveStaticObjects()
 // into one 12-byte slot) and, once per outer entity with a non-empty rest, its model index (zero-extended, into the dead
 // `list` argument slot), and never reads them: something that took their addresses was compiled out after the stores
 // were placed. Here every copy is dead and goes, leaving 0x2e bytes against 0x80. An empty comparison, a sprintf and
-// a squared distance didn't bring them back.
+// a squared distance didn't bring them back, nor did `__assume` of the comparison, an empty inline taking the positions
+// and model index by value, or `CVector posn; posn = ...;`.
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();
@@ -2952,11 +2950,8 @@ int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadiu
     return 0;
 }
 
-#ifdef NONMATCHING
-// Two instructions apart, in building the node's position for Teleport: the original stores the copied x into the
-// argument after `fstp` of y to its temporary, this has it before. Tried: a CVector local for the node's coordinates,
-// a z += 2 on it, a CPathNode pointer local, and per-axis getters, which are all further off. RemoveFallenCars has the
-// same difference at the same place.
+// The node's position comes from CPathNode::GetCoors(), whose parentheses round each coordinate give the original's
+// order of the stores building Teleport's argument
 void CWorld::RemoveFallenPeds()
 {
     CPedPool &pool = CPools::GetPedPool();
@@ -2998,7 +2993,6 @@ void CWorld::RemoveFallenPeds()
     }
 }
 
-// As RemoveFallenPeds: the same two instructions around building the node's position for Teleport
 void CWorld::RemoveFallenCars()
 {
     CVehiclePool &pool = CPools::GetVehiclePool();
@@ -3042,7 +3036,6 @@ void CWorld::RemoveFallenCars()
         }
     }
 }
-#endif
 
 void CWorld::UseDetonator(CEntity *pUser)
 {
@@ -3132,7 +3125,8 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
 #ifdef NONMATCHING
 // Frame layout only: the original has OurColData at esp+0x64 and OurMat at 0x94, this has them the other way round, so
 // every reference to either is a disp32 where the original has a disp8 (or the reverse), 0x21 bytes in all. The code
-// is otherwise the same instruction for instruction. Changing the declaration order moves nothing.
+// is otherwise the same instruction for instruction. Changing the declaration order moves nothing (all 24 orders of
+// the four objects give the same frame), and nor do the locals' names.
 CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
                                              bool bCamIgnoreCertainObjects)
 {
@@ -3982,12 +3976,7 @@ bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, c
     return false;
 }
 
-#ifdef NONMATCHING
-// sub_566ee0, Android's name: ProcessLineOfSightSector calls it for each list. One instruction from matching: in the
-// tyre test's fDotProdHit the original keeps a dead copy of the hit vector's x on the FPU stack (fld st(0), fmul
-// [right.x], faddp st(2), fstp st(0)) where cl multiplies it in place (fmul [right.x], faddp st(1)). The cracked exe
-// has the same bytes there. A named CVector for either operand, swapped operands, GetRight() of the placeable and a
-// written-out sum all change more
+// sub_566ee0, Android's name: ProcessLineOfSightSector calls it for each list.
 bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &colPoint,
                                           float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                           bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
@@ -4109,8 +4098,10 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
                             // from, and the shot comes in at least 30 degrees off the car's length
                             float fDotProdShot =
                                 DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
-                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
-                                                           pEntity8->GetMatrix().GetRight());
+                            // FAKEMATCH (#1719): without the parentheses round the call, cl multiplies the hit
+                            // vector's x in place where the original keeps a dead copy of it on the FPU stack
+                            float fDotProdHit = (DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
+                                                            pEntity8->GetMatrix().GetRight()));
                             if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) ||
                                 (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
                             {
@@ -4138,4 +4129,3 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
 
     return false;
 }
-#endif

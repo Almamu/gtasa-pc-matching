@@ -913,10 +913,8 @@ SET_LAST:
 }
 #endif
 
-#ifdef NONMATCHING
-// cl inlines CGeneral::GetRandomNumberInRange(0, 4) (weighted 49 against inlT 74, the same with the loop written as a
-// while or a goto, or the condition split into nested ifs), where the original calls its copy at 407180 (random). With
-// the call kept out of line everything else matches.
+// The search for a playing idle is a while loop: written as a for loop, cl inlines CGeneral::GetRandomNumberInRange(0,
+// 4) after it (weighted 45 against inlT 74), where the original calls its copy at 407180 (89 as a while).
 void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
 {
     CAnimBlendAssociation *pAnim;
@@ -948,8 +946,8 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
         if (pAnimBlock->m_loaded)
         {
             bFoundAnim = false;
-            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
-                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
+            pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject());
+            while (pAnim)
             {
                 CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
                 int32 index = pHier - CAnimManager::ms_aAnimations;
@@ -958,6 +956,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
                     bFoundAnim = true;
                     break;
                 }
+                pAnim = RpAnimBlendGetNextAssociation(pAnim);
             }
             if (!bFoundAnim)
             {
@@ -997,7 +996,6 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
         timeLastIdlePlayed = 0;
     }
 }
-#endif
 
 // .rdata, before the swim ranges
 const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
@@ -1007,7 +1005,10 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // One difference: in the lock-on branch, where the stick direction stays on the FPU stack, cl sums the forward dot
 // product's z term before its x term, and the original sums x first (y, x, z, as in the 2-player branch). So the
 // original's 2-player branch jumps into the lock-on branch's tail at the x term, and cl's can only join it later, 11
-// bytes longer. Both argument orders of each DotProduct and the terms written out in every order were tried.
+// bytes longer. Both argument orders of each DotProduct, the terms written out in every order and parentheses round
+// them were tried. The order follows the function's count of valued locals: one or three extra (`int x = 0; x++;`
+// probes) give the right size with 16-18 bytes left (another dot product's x and z terms, and the break-fight
+// distance's MagnitudeSqr terms, turned round), none or two give this.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->GetPedIntelligence()->GetTaskFighting();
@@ -1153,7 +1154,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         }
     }
 
-    if (nBreakOutCommand)
+    if (nBreakOutCommand > 0)
         pFightTask->ControlFight(NULL, nBreakOutCommand);
     // PC tests the absolute value against 0
     else if (CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.y) > 0.0f &&
@@ -1175,10 +1176,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 }
 #endif
 
-#ifdef NONMATCHING
-// The original keeps the stick in the FPU, sharing one fxch and the two multiplies by 1/128 between the three ways the
-// stick is read, where cl stores a CVector2D in each (0x20 bytes shorter and a 4-byte smaller frame here). Its
-// bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool.
+// Its bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool. The 2-player heading branch
+// builds its own vecDesiredDirection: cl keeps the sine and cosine in memory for it and reuses the outer one's slot.
 void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleUseGun *pGunTask = pPlayerPed->GetPedIntelligence()->GetTaskUseGun();
@@ -1221,6 +1220,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
             else
             {
                 pPlayerPed->m_fDesiredHeading = fStickAngle;
+                CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
                 if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
                     moveBlendRatio = 0.0f;
                 vec2dStickVector.x = 0.0f;
@@ -1242,7 +1242,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
     if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 }
-#endif
 
 // .data: PC's blend delta for standing up, where Android has 4.0f
 static float unk_8d2ff0 = 4.0f;
@@ -1833,12 +1832,8 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 static const float SWIM_JUMP_LAUNCH_FORCE = 8.0f;
 static const float SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM = 0.25f;
 
-#ifdef NONMATCHING
-// One difference: the original sends every `m_nSwimState = SWIM_IDLE` (a missing anim in the jump, climb, dive, breast
-// and crawl cases, and the climb's water test) to one shared `mov word ptr [edi + 0Ah], 0`, where cl stores the
-// register it has just found to be NULL (`mov word ptr [edi + 0Ah], ax`) after each test, so nothing merges and the
-// function is 0x18 bytes longer. Routing them all through one store with a goto merges them, but cl then places the
-// target elsewhere. The rest is the same code.
+// Each missing anim's `m_nSwimState = SWIM_IDLE` is the else of a test for the anim: written as Android's `if (pAnim ==
+// NULL)`, cl stores the register it has just tested (`mov [edi + 0Ah], ax`) and the six stores don't merge.
 void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
 {
     CAnimBlendAssociation *pIdle = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE_SWIM);
@@ -1891,23 +1886,24 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         if (m_nSwimAnim == ANIM_SWIM_JUMP)
         {
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_JUMP);
-            if (pAnim == NULL)
-                m_nSwimState = SWIM_IDLE;
-            else if (pAnim->GetCurrentTime() + pAnim->GetTimeStep() >=
-                     pAnim->GetTotalTime() * SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM)
+            if (pAnim)
             {
-                pAnim =
-                    CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB, 8.0f);
-                pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
-                m_nSwimAnim = ANIM_STD_CLIMB_GRAB;
+                if (pAnim->GetCurrentTime() + pAnim->GetTimeStep() >=
+                    pAnim->GetTotalTime() * SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM)
+                {
+                    pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB,
+                                                         8.0f);
+                    pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
+                    m_nSwimAnim = ANIM_STD_CLIMB_GRAB;
+                }
             }
+            else
+                m_nSwimState = SWIM_IDLE;
         }
         else if (m_nSwimAnim == ANIM_STD_CLIMB_GRAB)
         {
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
-            if (pAnim == NULL)
-                m_nSwimState = SWIM_IDLE;
-            else
+            if (pAnim)
             {
                 float fWaterZPos = 0.0f;
                 if (CWaterLevel::GetWaterLevel(pPed->GetPosition().x, pPed->GetPosition().y, pPed->GetPosition().z,
@@ -1915,6 +1911,8 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
                     fWaterZPos > pPed->GetPosition().z + 0.5f)
                     m_nSwimState = SWIM_IDLE;
             }
+            else
+                m_nSwimState = SWIM_IDLE;
         }
         else
         {
@@ -2003,12 +2001,15 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         else
         {
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_BREAST);
-            if (pAnim == NULL)
+            if (pAnim)
+            {
+                if (pPed->IsPlayer())
+                    pAnim->SetSpeed(pPed->GetPlayerData()->m_moveBlendRatio);
+                else if (m_fControlSpeed > 0.0f && m_fControlSpeed <= 1.0f)
+                    pAnim->SetSpeed(m_fControlSpeed);
+            }
+            else
                 m_nSwimState = SWIM_IDLE;
-            else if (pPed->IsPlayer())
-                pAnim->SetSpeed(pPed->GetPlayerData()->m_moveBlendRatio);
-            else if (m_fControlSpeed > 0.0f && m_fControlSpeed <= 1.0f)
-                pAnim->SetSpeed(m_fControlSpeed);
         }
         break;
     case SWIM_CRAWL:
@@ -2020,12 +2021,15 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         else
         {
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_CRAWL);
-            if (pAnim == NULL)
+            if (pAnim)
+            {
+                if (pPed->GetPlayerData())
+                    pAnim->SetSpeed(CMaths::Max(1.0f, ((CPlayerPed *)pPed)->GetButtonSprintResults(SPRINT_ON_WATER)));
+                else if (m_fControlSpeed > 1.0f)
+                    pAnim->SetSpeed(CMaths::Min(1.5f, m_fControlSpeed - 1.0f));
+            }
+            else
                 m_nSwimState = SWIM_IDLE;
-            else if (pPed->GetPlayerData())
-                pAnim->SetSpeed(CMaths::Max(1.0f, ((CPlayerPed *)pPed)->GetButtonSprintResults(SPRINT_ON_WATER)));
-            else if (m_fControlSpeed > 1.0f)
-                pAnim->SetSpeed(CMaths::Min(1.5f, m_fControlSpeed - 1.0f));
         }
         break;
     case SWIM_IDLE:
@@ -2053,7 +2057,6 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
     if (pPed->GetPlayerData() && (pPed->GetPlayerData()->m_moveBlendRatio > 0.5f || m_nSwimState == SWIM_UNDERWATER))
         CStats::UpdateStatsWhenSwimming(m_nSwimState == SWIM_UNDERWATER, m_nSwimState == SWIM_CRAWL);
 }
-#endif
 
 // .rdata, the swim heights and resistance tweaks (Android's TweakFloats)
 static const float SWIM_IDLE_HEIGHT_BELOW_WATER = 0.55f;
@@ -2193,10 +2196,9 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps 0 in ebp from the top (`xor ebp, ebp; cmp eax, ebp` for m_pClimbEnt, and `push ebp` for the
-// damage event's NULLs and falses), where cl uses immediates; the rest is the same code. Android returns from each
-// branch: the original shares the inlined DestroyFxSystem and its `mov al, bl` between the first two, as here.
+// Returns from each branch as Android does, which gives the original's zero register (ebp). The parentheses round the
+// gasp test's product put its fcomp ahead of the call's `add esp, 4`, and the move blend ratio is tested against
+// SWIM_PLAYER_TARGET_RANGE (the original reads that constant, not a literal 0.5f).
 bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
 {
     if (m_pClimbEnt)
@@ -2204,15 +2206,18 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
         CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
         pPed->m_eMoveState = PEDMOVE_STILL;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+        DestroyFxSystem();
+        return true;
     }
-    else if (m_fStopTimer > SWIM_STOP_TIME || pPed->m_nPedFlags.bInVehicle)
+
+    if (m_fStopTimer > SWIM_STOP_TIME || pPed->m_nPedFlags.bInVehicle)
     {
         CAnimBlendAssociation *pAnim = NULL;
         if (m_nSwimAnim != ANIM_STD_NUM)
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
+        AnimationId nAddAnimId = ANIM_STD_IDLE;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
         pPed->m_eMoveState = PEDMOVE_STILL;
-        AnimationId nAddAnimId = ANIM_STD_IDLE;
         if (pAnim)
         {
             if (pAnim->GetAnimId() == ANIM_STD_CLIMB_GRAB)
@@ -2222,22 +2227,23 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
 
             if (m_nSwimAnim == ANIM_SWIM_BREAST)
             {
+                nAddAnimId = ANIM_STD_WALK;
                 pPed->m_eMoveStateAnim = PEDMOVE_WALK;
                 pPed->m_eMoveState = PEDMOVE_WALK;
-                nAddAnimId = ANIM_STD_WALK;
             }
             else if (m_nSwimAnim == ANIM_SWIM_CRAWL)
             {
+                nAddAnimId = ANIM_STD_RUN;
                 pPed->m_eMoveStateAnim = PEDMOVE_RUN;
                 pPed->m_eMoveState = PEDMOVE_RUN;
-                nAddAnimId = ANIM_STD_RUN;
             }
         }
         CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, nAddAnimId, 4.0f);
         pPed->RestoreHeadingRate();
+        DestroyFxSystem();
+        return true;
     }
-    else
-    {
+
     pPed->m_nPedFlags.bIsInTheAir = false;
 
     if (pPed->IsPlayer())
@@ -2250,7 +2256,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
             else
                 m_nSwimTimer = 0;
             pPed->GetPlayerData()->m_moveBlendRatio = (m_vecTargetPos - pPed->GetPosition()).Magnitude2D();
-            if (pPed->GetPlayerData()->m_moveBlendRatio < 0.5f)
+            if (pPed->GetPlayerData()->m_moveBlendRatio < SWIM_PLAYER_TARGET_RANGE)
             {
                 pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
@@ -2282,7 +2288,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
 
         // CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP
         if (m_bAddedIdleAnim && m_nSwimState != SWIM_UNDERWATER &&
-            pPed->GetPlayerData()->m_fBreath < CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f)
+            pPed->GetPlayerData()->m_fBreath < (CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f))
             pPed->Say(356, 0, 1.0f, 0, 0, 0);
 
         pPed->SetMoveState(PEDMOVE_NONE);
@@ -2308,8 +2314,4 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
     ProcessSwimmingResistance(pPed);
     ProcessEffects(pPed);
     return false;
-    }
-    DestroyFxSystem();
-    return true;
 }
-#endif
