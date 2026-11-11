@@ -3789,10 +3789,8 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
 }
 #endif
 
-#ifdef NONMATCHING
-// The original reads the vehicle's type before Teleport, with nothing using it, and has no compare at all. These identical
-// cases are Android's, and leave two compares of it in. An `if` or two cases leave one, and a lone `default:` loses the
-// read as well. Everything else is the same, registers included.
+// Android's switch has three identical cases. As an if chain cl drops both compares and keeps one read of the type, as
+// the original does
 void CRunningScript::SetCharCoordinates(CPed *pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset)
 {
     CVehicle *pVehicle;
@@ -3808,18 +3806,12 @@ void CRunningScript::SetCharCoordinates(CPed *pPed, float NewX, float NewY, floa
     if (pVehicle)
     {
         NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-        switch (pVehicle->GetBaseVehicleType())
-        {
-        case VEHICLE_TYPE_BOAT:
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
             pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
-            break;
-        case VEHICLE_TYPE_BIKE:
+        else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
             pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
-            break;
-        default:
+        else
             pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
-            break;
-        }
 
         CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
     }
@@ -3836,7 +3828,6 @@ void CRunningScript::SetCharCoordinates(CPed *pPed, float NewX, float NewY, floa
             pPed->Teleport(CVector(NewX, NewY, NewZ), false);
     }
 }
-#endif
 
 void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedType, Int32 *pPedModelIndex)
 {
