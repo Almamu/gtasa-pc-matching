@@ -41,41 +41,39 @@ void RxPipelineSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPre
 
 RwBool _rxPipelineOpen(void)
 {
-    if (RxPipelineInstanced)
+    if (!RxPipelineInstanced)
     {
-        return FALSE;
+        _rxHeapGlobal = RxHeapCreate(_rxHeapInitialSize);
+
+        if (_rxHeapGlobal != NULL)
+        {
+            RXPIPELINEGLOBAL(pipesFreeList) =
+                RwFreeListCreateAndPreallocateSpace(sizeof(RxPipeline), _rxPipesFreeListBlockSize, sizeof(RwUInt32),
+                                                    _rxPipesFreeListPreallocBlocks, &_rxPipesFreeList,
+                                                    rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
+
+            if (RXPIPELINEGLOBAL(pipesFreeList) == NULL)
+            {
+                RxHeapDestroy(_rxHeapGlobal);
+                _rxHeapGlobal = NULL;
+
+                return FALSE;
+            }
+
+            RXPIPELINEGLOBAL(maxNodesPerPipe) = _rxPipelineMaxNodes;
+
+            RxRenderStateVectorSetDefaultRenderStateVector(&RXPIPELINEGLOBAL(defaultRenderState));
+
+            RXPIPELINEGLOBAL(allPipelines).link.prev = NULL;
+            RXPIPELINEGLOBAL(allPipelines).link.next = NULL;
+
+            RxPipelineInstanced = TRUE;
+
+            return TRUE;
+        }
     }
 
-    _rxHeapGlobal = RxHeapCreate(_rxHeapInitialSize);
-
-    if (_rxHeapGlobal == NULL)
-    {
-        return FALSE;
-    }
-
-    RXPIPELINEGLOBAL(pipesFreeList) =
-        RwFreeListCreateAndPreallocateSpace(sizeof(RxPipeline), _rxPipesFreeListBlockSize, sizeof(RwUInt32),
-                                            _rxPipesFreeListPreallocBlocks, &_rxPipesFreeList,
-                                            rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
-
-    if (RXPIPELINEGLOBAL(pipesFreeList) == NULL)
-    {
-        RxHeapDestroy(_rxHeapGlobal);
-        _rxHeapGlobal = NULL;
-
-        return FALSE;
-    }
-
-    RXPIPELINEGLOBAL(maxNodesPerPipe) = _rxPipelineMaxNodes;
-
-    RxRenderStateVectorSetDefaultRenderStateVector(&RXPIPELINEGLOBAL(defaultRenderState));
-
-    RXPIPELINEGLOBAL(allPipelines).link.prev = NULL;
-    RXPIPELINEGLOBAL(allPipelines).link.next = NULL;
-
-    RxPipelineInstanced = TRUE;
-
-    return TRUE;
+    return FALSE;
 }
 
 #ifdef NONMATCHING
