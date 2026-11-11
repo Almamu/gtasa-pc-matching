@@ -714,7 +714,9 @@ static const float fTestSkidMult2 = 0.9f;
 //   of m_fBrakingSlide, and fSideForce's dot product and two of the stabilising forces schedule their x87 stack otherwise.
 // The static frames' `!bSkipPhysics` is always true there: it's what keeps their CVector operators out of line, as in
 // the original (the logging compiler puts the operators' weight over the limit with any extra condition), and the ratio
-// loop counts with a uint16 in a block of its own, as with an int it's unrolled
+// loop counts with a uint16 in a block of its own, as with an int it's unrolled. Parentheses round the wheelie damping's
+// product and the second front wheel's fAdhesiveLimit took it from 46 to 40 differing instructions (stack offsets aside);
+// 1 to 7 valued dummy locals get 33 to 36 and no further, and DEGTORAD for the side stand's 0.017453292f changes nothing
 void CBike::ProcessControl()
 {
     static float fThrust;
@@ -779,8 +781,8 @@ void CBike::ProcessControl()
                 float fWheelieDampingMult = 0.2f * CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BIKE_BALANCE_DAMPING);
                 if ((m_aWheelRatios[2] < 1.0f || m_aWheelRatios[3] < 1.0f) && GetMatrix().GetForward().z > 0.0f)
                     TurnResistance.x -= MIN(fMinWheelieDampingMod,
-                                            fWheelieDampingMult * CMaths::Abs(pBikeHandling->fWheelieBalancePoint -
-                                                                              GetMatrix().GetForward().z));
+                                            (fWheelieDampingMult * CMaths::Abs(pBikeHandling->fWheelieBalancePoint -
+                                                                              GetMatrix().GetForward().z)));
                 else
                     TurnResistance.x = fInAirXRes;
             }
@@ -1426,7 +1428,7 @@ void CBike::ProcessControl()
                 fThrust = 0.0f;
 
                 m_aWheelColPoints[nFrontWheelLine].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
-                fAdhesiveLimit = g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nFrontWheelLine]) * fAdhesiveScalar;
+                fAdhesiveLimit = (g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nFrontWheelLine]) * fAdhesiveScalar);
                 float fBrakingAdhesiveSideLimit = 1.0f;
                 if (m_fBrakingSlide > 0.0f)
                 {
