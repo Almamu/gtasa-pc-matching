@@ -621,27 +621,24 @@ bool IsPointInsideRadar(const CVector2D &pt)
     return true;
 }
 
-void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts);
-
-#ifdef NONMATCHING
-// The original does each int to float conversion through the same slot (the x argument), and this uses both arguments'.
+// Android's, with the -3000 of its world coordinates folded into tx and ty (x - 6 and 5 - y, where Android has x and
+// 11 - y and subtracts 3000 from each product): Android's constants give other code, and these the original's
 void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts)
 {
     int32 tx, ty;
 
-    tx = (x - 6) * 500;
-    ty = (5 - y) * 500;
+    tx = x - 6;
+    ty = 5 - y;
 
-    pVerts[0].x = tx;
-    pVerts[0].y = ty;
-    pVerts[1].x = tx + 500;
-    pVerts[1].y = ty;
-    pVerts[2].x = tx + 500;
-    pVerts[2].y = ty + 500;
-    pVerts[3].x = tx;
-    pVerts[3].y = ty + 500;
+    pVerts[0].x = tx * 500;
+    pVerts[0].y = ty * 500;
+    pVerts[1].x = (tx + 1) * 500;
+    pVerts[1].y = ty * 500;
+    pVerts[2].x = (tx + 1) * 500;
+    pVerts[2].y = (ty + 1) * 500;
+    pVerts[3].x = tx * 500;
+    pVerts[3].y = (ty + 1) * 500;
 }
-#endif
 
 void CRadar::StreamRadarSections(const CVector &posn)
 {
