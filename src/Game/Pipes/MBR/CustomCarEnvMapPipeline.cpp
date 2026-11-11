@@ -1408,7 +1408,9 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 #ifdef NONMATCHING
 // The original has both branches of a test of the data around one call (push eax; jmp; push 0), which every form tried folds
 // (Android's text with its tempData block, *ppData ? *ppData : NULL and pData through a local included), and it loads
-// offsetInObject before object
+// offsetInObject before object. Ten more spellings of the ternary in the argument (!=, ==, negated, casts, 0) all fold.
+// An if/else with a call in each arm keeps the branch and the offsetInObject-first loads (with pData as a local), but
+// only the call is merged, not the &diskData push the original makes ahead of the test (45 bytes).
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, RwInt32 binaryLength,
                                                               const void *object, RwInt32 offsetInObject,
                                                               RwInt32 sizeInObject)
