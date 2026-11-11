@@ -7295,6 +7295,9 @@ static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 // Only `push edi` differs: the original saves edi after the two `return true` tests, which jump forward to a shared
 // block at the end, and this saves it at entry. Separate `if (...) return true;` statements keep the save late but
 // put the return block right after the tests; nesting the body, `else`, and moving the m_bAnimAdded test don't help.
+// The first test the positive way round, with the body inside it and `return true` after (as `!a && b`, `!(a || b)`,
+// nested ifs or the first test kept as an early return), an empty `then` with the body in the `else`, and the
+// pointer test first all leave the save in the first test's block (31 bytes); a bool result local moves the return.
 bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished || m_pOtherPed == NULL)
