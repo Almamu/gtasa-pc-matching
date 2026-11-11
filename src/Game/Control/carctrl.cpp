@@ -1424,9 +1424,6 @@ void CCarCtrl::ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link
         *pTargetOrientation -= TWOPI;
 }
 
-// x87 scheduling: the original keeps a copy of the z difference in the first dot product (fld st(0), then two fstp),
-// and loads the player's forward y before the car's matrix; the rest is the same
-// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
 void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSteerAngle, float *pGas, float *pBrake,
                                                       bool *pHandBrake)
 {
@@ -1441,14 +1438,15 @@ void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSt
     PlayerSpeed += FindPlayerEntity(-1)->GetMatrix().GetForward() * 0.1f;
     PlayerSpeed.z = 0.0f;
 
-    Side = pCar->m_pMat->GetRight();
+    Side = pCar->GetMatrix().GetRight();
     Side.z = 0.0f;
     Side.Normalise();
-    Front = pCar->m_pMat->GetForward();
+    Front = pCar->GetMatrix().GetForward();
     Front.z = 0.0f;
     Front.Normalise();
 
-    Dist = DotProduct(FindPlayerCoors(-1) - pCar->GetPosition(), Side);
+    // FAKEMATCH (#1782): the brackets keep the original's copy of the z difference on the x87 stack
+    Dist = (DotProduct(FindPlayerCoors(-1) - pCar->GetPosition(), Side));
     Speed = DotProduct(PlayerSpeed, Side);
     if (Speed == 0.0f)
         Speed = 0.01f;
