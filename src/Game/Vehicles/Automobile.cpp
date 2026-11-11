@@ -6858,18 +6858,16 @@ static const float MTRUCK_INAIR_ROTF = 0.0025f;
 static const float CAR_INAIR_ROTLIM = 0.02f;
 static const float CAR_INAIR_MOUSE_MULT = 0.02f;
 
-#ifdef NONMATCHING
-/* Same size, 182 bytes off. PC's (done): the wanted level is > WANTED_LEVEL3, the four ram and block missions are
-   tested one by one (2, 4, 3, 5), the mouse is used in the air when it's on for the camera (where Android asks CHID for
-   a keyboard), and two tests of the driver's state and the models come in another order; the crime scan's status
-   tests start with ABANDONED and WRECKED; the remote's detonation tests CarGunJustDown first; the balance flips on
-   `!(right.z > 0.0f)` (`je`, where `<= 0.0f` gives `jp`); fRotForce starts as CAR_INAIR_ROTF and is multiplied by the
-   stat in the else, then by the Min and the turn mass in two statements; the in-air tests take the turn speed first
-   (`fRotSpeed < CAR_INAIR_ROTLIM && fStickX < 0.0f`); the soft-ground models are 441, 495, 424. Still different: in
-   the disabled case the original keeps the handbrake flag's store, and the shared steer/gas/alarm tail, in that case
-   and has the wrecked case jump back into it, where cl keeps the wrecked case's copy (putting WRECKED before
-   PLAYER_DISABLED gives the original's tail but places the wrecked case first); and one `mov edi, eax` is scheduled
-   two instructions later */
+/* PC's: the wanted level is > WANTED_LEVEL3, the four ram and block missions are tested one by one (2, 4, 3, 5), the
+   mouse is used in the air when it's on for the camera (where Android asks CHID for a keyboard), and two tests of the
+   driver's state and the models come in another order; the crime scan's status tests start with ABANDONED and
+   WRECKED; the remote's detonation tests CarGunJustDown first; the balance flips on `!(right.z > 0.0f)` (`je`, where
+   `<= 0.0f` gives `jp`); fRotForce starts as CAR_INAIR_ROTF and is multiplied by the stat in the else, then by the Min
+   and the turn mass in two statements; the in-air tests take the turn speed first (`fRotSpeed < CAR_INAIR_ROTLIM &&
+   fStickX < 0.0f`); the soft-ground models are 441, 495, 424. The disabled case returns where the others break (with
+   `break`, cl keeps the wrecked case's copy of the shared steer/gas/alarm tail, where the original keeps the disabled
+   case's and has the wrecked case jump back into it), and the pitch force is `(fRotForce * fStickY * time step) * up`
+   (the roll's `fRotForce * (fStickX * time step)` form schedules its `mov edi, eax` two instructions later) */
 bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 {
     CColModel *pColModel = &GetColModel();
@@ -7099,7 +7097,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
                 if ((fRotSpeed < CAR_INAIR_ROTLIM && fStickY < 0.0f) ||
                     (fRotSpeed > -CAR_INAIR_ROTLIM && fStickY > 0.0f))
                 {
-                    ApplyTurnForce(fRotForce * (fStickY * CTimer::GetTimeStep()) * GetMatrix().GetUp(),
+                    ApplyTurnForce((fRotForce * fStickY * CTimer::GetTimeStep()) * GetMatrix().GetUp(),
                                    m_vecCOM + GetMatrix().GetForward());
                 }
             }
@@ -7225,7 +7223,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 
         if (!IsAlarmActivated())
             m_cHorn = 0;
-        break;
+        return false;
     case STATUS_WRECKED:  // after STATUS_PLAYER_DISABLED: the inlined calls' lines (6525-6529)
         SetBrakePedal(0.05f);
         SetIsHandbrakeOn(true);
@@ -7249,7 +7247,6 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 
     return false;
 }
-#endif
 
 static const float BURNOUT_STEER_MULT = -0.002f;
 
