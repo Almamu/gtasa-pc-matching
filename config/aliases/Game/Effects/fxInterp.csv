@@ -14,6 +14,8 @@ name,label
 ?Load@FxInterpInfo32_c@@UAEXH@Z,_ZN16FxInterpInfo32_c4LoadEi
 ?Load@FxInterpInfoFloat_c@@UAEXH@Z,_ZN19FxInterpInfoFloat_c4LoadEi
 ?Load@FxInterpInfoU255_c@@UAEXH@Z,_ZN18FxInterpInfoU255_c4LoadEi
+__real@00000000,fZero
 __real@3a83126f,unk_858cdc
 __real@3b800000,unk_859aa0
 __real@3c000000,unk_858b88
+__real@3f000000,unk_858b8c

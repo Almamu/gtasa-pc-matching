@@ -1117,6 +1117,8 @@ bool CPed::PositionAnyPedOutOfCollision()
 // float, `if (bUseNodes)` after the return, and SetMoveSpeed() for the speed copies. The logging compiler's weighted
 // cost of a call grows with how cold its block looks (about x2 inside the nodes branch, x3.4 one if deeper); this
 // call would need x5.3 to stay out of line
+// Also tried (#23, 2026-11-11): `IsEmpty() == false`, `(... < ...) == true`, a `!bNearestCoors ||` in the test and the
+// node pointer in a local; none keeps the operator- call out of line.
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;
@@ -4265,11 +4267,12 @@ static float unk_8d21f0 = 5.0f;
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
 // bleeds four frames in eight, and the rain splashes have no sniper distance. The splash's velocity is assigned (its
 // temporary is the frame's 12 extra bytes), the piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the
-// ducking test an if/else, which is what branches on the flag. 26 bytes differ: the shadow's x distance subtracts its
-// two camera copies the other way round ([eax] then [esi] in the original; writing y first, a separate +=, a
-// CVector2D, RwV3d for shadowPos or the test in the if don't give it), and the splash's position copy stores x and y
-// straight after loading them, before the two pushes for GetRandomNumberInRange, where this stores them after
-// (an assignment, the copy constructor, the array element, fxMults after it and `pos.x = pos.x + ...` don't either)
+// ducking test an if/else, which is what branches on the flag. The camera distance and spread are literals, not
+// Android's two const locals: with them the shadow's x distance subtracts its two camera copies the other way round
+// (the valued-locals count). 24 bytes differ: the splash's position copy stores x and y straight after loading them,
+// before the two pushes for GetRandomNumberInRange, where this stores them after (an assignment, member by member,
+// the copy constructor with three floats, the array element, fxMults after it, `pos.x = pos.x + ...`, a cast to
+// CVector and the parentheses search don't either)
 void CPed::PreRenderAfterTest()
 {
     if (GetPedIntelligence()->GetTaskSwim())
@@ -4593,11 +4596,9 @@ void CPed::PreRenderAfterTest()
     if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f && !m_nPedFlags.bInVehicle && CGame::currArea == 0 &&
         GetPosition().z < 900.0f && !CCullZones::CamNoRain())
     {
-        const float CAM_DISTANCE_NOT_VISIBLE = 25.0f;
-
         float fCamDistance = (TheCamera.GetPosition() - GetPosition()).Magnitude();
 
-        if (fCamDistance < CAM_DISTANCE_NOT_VISIBLE)
+        if (fCamDistance < 25.0f)
         {
             CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
             pModelInfo->AnimatePedColModelSkinnedWorld((RpClump *)m_pRwObject);
@@ -4633,13 +4634,11 @@ void CPed::PreRenderAfterTest()
                     case PED_SPHERE_UPPERARM_R:
                     case PED_SPHERE_HEAD:
                     {
-                        const float SPREAD_RADIUS = 0.08f;
-
                         FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.35f, 0.01f, 0.0f, 0.03f);
 
                         CVector pos = sphere->m_vecCentre;
-                        pos.x += CGeneral::GetRandomNumberInRange(-SPREAD_RADIUS, SPREAD_RADIUS);
-                        pos.y += CGeneral::GetRandomNumberInRange(-SPREAD_RADIUS, SPREAD_RADIUS);
+                        pos.x += CGeneral::GetRandomNumberInRange(-0.08f, 0.08f);
+                        pos.y += CGeneral::GetRandomNumberInRange(-0.08f, 0.08f);
                         pos.z += sphere->m_fRadius * 0.75f;
 
                         CVector vel;

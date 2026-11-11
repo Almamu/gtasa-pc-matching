@@ -2347,6 +2347,8 @@ void CVehicleModelInfo::LoadVehicleColours()
 // failure block (a short jmp), which shifts everything after the SCM arm by 4 bytes. Writing the name check as
 // Android's negated form, as two tests or as an if/else round the whole body, an early return for the file, and the
 // DFF arm's test the other way round didn't move it.
+// Also tried (#152, 2026-11-11): `_strnicmp(...) == 0` on every arm or on SCM's only, prevModel set before `*pDot`, the
+// name check's two statements swapped, and the loop body in that check's else.
 void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
 {
     int32 fid;

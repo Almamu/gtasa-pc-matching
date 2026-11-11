@@ -466,8 +466,7 @@ RwBool CCustomCarEnvMapPipeline::CustomPipeInstanceCB(void *object, RwResEntry *
     return TRUE;
 }
 
-#ifdef NONMATCHING
-// This one matches, but cl only emits it for its one caller, CustomPipeRenderCB, a draft
+// cl only emits it for its one caller, CustomPipeRenderCB, which stays compiled for it
 // Android's _rpMatFXSyncEnvMap1Data, as this binary's label names it
 static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData, RpAtomic *pAtomic, RwV2d *outVec)
 {
@@ -493,10 +492,9 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
-// The code lines up, but for its frame: the original keeps the sizes and their inverses in other slots, and fst where this has fstp
+// A draft, compiled as CustomPipeRenderCB calls it. The code lines up, but for its frame: the original keeps the sizes and their
+// inverses in other slots, and fst where this has fstp
 // 0x5D8590: not in Android's source, which only has one environment map pass, so it keeps its placeholder. Slides the second
 // pass's map along as the vehicle moves
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
@@ -607,7 +605,6 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
 
     return true;
 }
-#endif
 
 extern "C" void _rwD3D9SetPixelShader(void *shader);
 extern "C" void _rwD3D9SetVertexShader(void *shader);
@@ -665,8 +662,6 @@ void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *
     D3D9Render(resEntryHeader, instancedData);
 }
 
-#ifdef NONMATCHING
-// The original keeps the two fstp of Emissive.b and Ambient.b apart, 18 bytes more, and its material stores are otherwise the same
 // 0x5DA790: sets the D3D9 material for a surface with the render callback's specular on top, the way
 // RwD3D9SetSurfaceProperties does it. Not in Android's source, so it keeps its placeholder
 RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
@@ -746,17 +741,17 @@ RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor
             material.Emissive.b = 0.0f;
         }
 
-        if (pSurfaceProps->ambient == 1.0f)
-        {
-            material.Ambient.r = AmbientSaturated.red;
-            material.Ambient.g = AmbientSaturated.green;
-            material.Ambient.b = AmbientSaturated.blue;
-        }
-        else
+        if (pSurfaceProps->ambient != 1.0f)
         {
             material.Ambient.r = AmbientSaturated.red * pSurfaceProps->ambient;
             material.Ambient.g = AmbientSaturated.green * pSurfaceProps->ambient;
             material.Ambient.b = AmbientSaturated.blue * pSurfaceProps->ambient;
+        }
+        else
+        {
+            material.Ambient.r = AmbientSaturated.red;
+            material.Ambient.g = AmbientSaturated.green;
+            material.Ambient.b = AmbientSaturated.blue;
         }
     }
 
@@ -764,7 +759,6 @@ RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor
 
     return TRUE;
 }
-#endif
 
 // 0x5DAAC0: not in Android's source, so it keeps its placeholder
 void sub_5daac0()
@@ -777,7 +771,7 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
     return (flags & flag) != 0;
 }
 
-#ifdef NONMATCHING
+// A draft, kept out of NONMATCHING's #ifdef as it's what makes cl emit D3D9GetTransScaleVector.
 // The code lines up with a different frame: fSpecular and fPower are in slots 4 higher, and the original keeps bEnvMap1
 // and bSpecMap in the argument slots of repEntry and type ([esp + 50h] and [esp + 58h] once ebp is pushed), dead by then.
 // Besides the frame (0x69b bytes against 0x680): cl inlines D3D9RenderNotLit (weighted 57 against inlT 74) and
@@ -998,7 +992,6 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
     RwD3D9SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
     RwD3D9SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
 }
-#endif
 
 RxPipeline *CCustomCarEnvMapPipeline::CreateCustomD3D9ObjPipe()
 {
@@ -1082,7 +1075,10 @@ inline RwTexture *GetFXMatEnvTexture(RpMaterial *pMaterial)
 }
 
 #ifdef NONMATCHING
-// The original tests New's result in eax and only then copies it, where cl keeps it in one register from the call on: 8 bytes in the inlined DuplicateCustomEnvMapPipeMaterialData, which matches out of line
+// The inlined DuplicateCustomEnvMapPipeMaterialData lines up, as in SetFxEnvScale and the others, but cl then inlines
+// the pool's Delete too (125 bytes), where the original calls it (5d9180). Before Duplicate was written through ppData
+// this was 8 bytes off in Duplicate alone, with Delete called; writing Duplicate's old body out here, an inverted
+// fxTexture test and other forms of Duplicate that still match the others didn't bring the call back
 void CCustomCarEnvMapPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *fxTexture)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
@@ -1124,8 +1120,6 @@ RwTexture *CCustomCarEnvMapPipeline::GetFxEnvTexture(RpMaterial *pMaterial)
     return pData->pEnvTexture;
 }
 
-#ifdef NONMATCHING
-// As SetFxEnvTexture: 8 bytes in the inlined DuplicateCustomEnvMapPipeMaterialData
 void CCustomCarEnvMapPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envScaleX, float envScaleY)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
@@ -1135,7 +1129,6 @@ void CCustomCarEnvMapPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envSca
     pData->SetfEnvScaleX(envScaleX);
     pData->SetfEnvScaleY(envScaleY);
 }
-#endif
 
 float CCustomCarEnvMapPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
 {
@@ -1155,8 +1148,6 @@ float CCustomCarEnvMapPipeline::GetFxEnvScaleY(RpMaterial *pMaterial)
     return pData->GetfEnvScaleY();
 }
 
-#ifdef NONMATCHING
-// As SetFxEnvTexture: 8 bytes in the inlined DuplicateCustomEnvMapPipeMaterialData
 void CCustomCarEnvMapPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float envTransX, float envTransY)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
@@ -1166,7 +1157,6 @@ void CCustomCarEnvMapPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float env
     pData->SetfEnvTransSclX(envTransX);
     pData->SetfEnvTransSclY(envTransY);
 }
-#endif
 
 float CCustomCarEnvMapPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
 {
@@ -1186,15 +1176,12 @@ float CCustomCarEnvMapPipeline::GetFxEnvTransSclY(RpMaterial *pMaterial)
     return pData->GetfEnvTransSclY();
 }
 
-#ifdef NONMATCHING
-// As SetFxEnvTexture: 8 bytes in the inlined DuplicateCustomEnvMapPipeMaterialData
 void CCustomCarEnvMapPipeline::SetFxEnvShininess(RpMaterial *pMaterial, float envShininess)
 {
     CustomEnvMapPipeMaterialData *pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (pData)
         pData->SetfShininess(envShininess);
 }
-#endif
 
 float CCustomCarEnvMapPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
 {
@@ -1328,6 +1315,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
 
 #ifdef NONMATCHING
 // All but the register of offsetInObject: the original has ebp, and pushes edi only around the memcpy, where this keeps it in edi
+// (and pops esi before the store of fakeEnvMapPipeMatData). Android's text, and it with the pointers read through ppDstData, are
+// further off
 void *CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void *dstObject, const void *srcObject,
                                                               RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
@@ -1377,34 +1366,37 @@ void CopyCustomEnvMapPipeMaterialDataMemToDisk(CustomEnvMapPipeMaterialData *pMe
     pDiskData->pEnvTexture = pMemData->pEnvTexture;
 }
 
-#ifdef NONMATCHING
-// The original keeps object and offsetInObject in ebx and ebp, loaded after the read, and stream in no register; this keeps stream
+// Android's text, without its tempDiskData.pEnvTexture = NULL before the read
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamReadCB(RwStream *stream, RwInt32 binaryLength, void *object,
                                                              RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     CustomEnvMapPipeMaterialDiskData tempDiskData;
-    CustomEnvMapPipeMaterialData tempData;
 
     RwStreamRead(stream, &tempDiskData, binaryLength);
 
+    CustomEnvMapPipeMaterialData **ppData = (CustomEnvMapPipeMaterialData **)((uint8 *)object + offsetInObject);
+
+    CustomEnvMapPipeMaterialData tempData;
     CopyCustomEnvMapPipeMaterialDataDiskToMem(&tempDiskData, &tempData);
 
-    if (!IsCustomEnvMapPipeMaterialDataDefault(&tempData))
+    if (IsCustomEnvMapPipeMaterialDataDefault(&tempData))
+    {
+        *ppData = &fakeEnvMapPipeMatData;
+    }
+    else
     {
         CustomEnvMapPipeMaterialData *pData = m_gEnvMapPipeMatDataPool->New();
-        *(CustomEnvMapPipeMaterialData **)((uint8 *)object + offsetInObject) = pData;
-        if (pData)
+        *ppData = pData;
+        if (pData == NULL)
         {
-            *pData = tempData;
+            *ppData = &fakeEnvMapPipeMatData;
             return stream;
         }
+        *pData = tempData;
     }
-
-    *(CustomEnvMapPipeMaterialData **)((uint8 *)object + offsetInObject) = &fakeEnvMapPipeMatData;
 
     return stream;
 }
-#endif
 
 inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMaterialData **ppData)
 {
@@ -1417,6 +1409,8 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 
 #ifdef NONMATCHING
 // The original has both branches of a test of the data around one call (push eax; jmp; push 0), which every form tried folds
+// (Android's text with its tempData block, *ppData ? *ppData : NULL and pData through a local included), and it loads
+// offsetInObject before object
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, RwInt32 binaryLength,
                                                               const void *object, RwInt32 offsetInObject,
                                                               RwInt32 sizeInObject)
@@ -1625,11 +1619,12 @@ CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipe
 
     if (pData == &fakeEnvMapPipeMatData)
     {
-        pData = m_gEnvMapPipeMatDataPool->New();
-        *ppData = pData;
+        // stored and tested through ppData: the callers that inline this test New's result in eax, then copy it
+        *ppData = m_gEnvMapPipeMatDataPool->New();
         // PC returns early here, where Android's copies only if (pData)
-        if (!pData)
+        if (!*ppData)
             return NULL;
+        pData = *ppData;
         *pData = fakeEnvMapPipeMatData;
     }
 

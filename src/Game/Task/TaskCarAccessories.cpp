@@ -132,10 +132,11 @@ bool CTaskComplexGoToCarDoorAndStandStill::IsVehicleInRange(const CPed &ped) con
 {
     // the vehicle's position is read first, so it's taken before the subtraction (Android has it inline)
     const CVector &vVeh = m_pTargetVehicle->GetPosition();
-    CVector vDiff = vVeh - ped.GetPosition();
-    // FAKEMATCH (#1037): Android's vDiff.MagnitudeSqr(); the original sums the squares z, x, y, which only the terms
-    // written y, x, z give (as in #454)
-    return vDiff.y * vDiff.y + vDiff.x * vDiff.x + vDiff.z * vDiff.z < m_fMaxSeekDistance * m_fMaxSeekDistance;
+    // FromSubtract where Android has operator-: with the difference, MagnitudeSqr() sums the squares x, y, z where the
+    // original sums z, x, y (docs/symptoms/2026-11-11-1511)
+    CVector vDiff;
+    vDiff.FromSubtract(vVeh, ped.GetPosition());
+    return vDiff.MagnitudeSqr() < m_fMaxSeekDistance * m_fMaxSeekDistance;
 }
 
 CTask *CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed *pPed)

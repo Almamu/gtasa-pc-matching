@@ -300,6 +300,8 @@ loc_69257c,__placed_f692550,44
 loc_69258e,__placed_f692550,62
 loc_692591,__placed_f692550,65
 loc_692599,__placed_f692550,73
+loc_6925a0,__placed_f692550,80
+loc_6925b0,__placed_f692550,96
 loc_692629,__placed_f692610,25
 loc_692677,__placed_f692610,103
 loc_69267b,__placed_f692610,107
@@ -474,6 +476,7 @@ loc_694618,__placed_f694390,648
 loc_69461f,__placed_f694390,655
 loc_694629,__placed_f694390,665
 loc_694677,__placed_f694640,55
+nullsub_102,__placed_f692550,77
 sub_690cc0,__placed_f690cc0,0
 sub_692390,__placed_f692390,0
 sub_692ff0,__placed_f692ff0,0

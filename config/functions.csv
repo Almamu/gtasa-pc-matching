@@ -13221,8 +13221,7 @@ address,size,name,unit
 6924c0,48,ZN15CTaskSimpleDuck14StartCountDownEhb,Game/Task/TaskSecondary.cpp
 6924f0,64,ZN15CTaskSimpleDuck14SetControlTypeEh,Game/Task/TaskSecondary.cpp
 692530,32,dummy_692530,Game/Task/TaskSecondary.cpp
-692550,77,ZN15CTaskSimpleDuck16DeleteDuckAnimCBEP21CAnimBlendAssociat,Game/Task/TaskSecondary.cpp
-69259d,115,nullsub_102,Game/Task/TaskSecondary.cpp
+692550,192,ZN15CTaskSimpleDuck16DeleteDuckAnimCBEP21CAnimBlendAssociat,Game/Task/TaskSecondary.cpp
 692610,112,ZN15CTaskSimpleDuck10CanPedDuckEP4CPed,Game/Task/TaskSecondary.cpp
 692680,96,ZN33CTaskSimpleDuckWhileShotsWhizzingC2Et,Game/Task/TaskSecondary.cpp
 6926e0,16,ZNK33CTaskSimpleDuckWhileShotsWhizzing11GetTaskTypeEv,Game/Task/TaskSecondary.cpp
@@ -17554,10 +17553,7 @@ address,size,name,unit
 7cb2b0,224,rpSkinD3D9CreatePlainPipe,RenderWare/driver/d3d9
 7cb390,432,sub_7cb390,RenderWare/driver/d3d9
 7cb540,352,sub_7cb540,RenderWare/driver/d3d9
-7cb6a0,392,sub_7cb6a0,RenderWare/driver/d3d9
-7cb828,136,sub_7cb828,RenderWare/driver/d3d9
-7cb8b0,121,sub_7cb8b0,RenderWare/driver/d3d9
-7cb929,23,sub_7cb929,RenderWare/driver/d3d9
+7cb6a0,672,sub_7cb6a0,RenderWare/driver/d3d9
 7cb940,112,Z20RpUVAnimPluginAttachv,RenderWare/plugin/uvanim/rpuvanim.cpp
 7cb9b0,112,UVAnimOpen,RenderWare/plugin/uvanim/rpuvanim.cpp
 7cba20,64,UVAnimClose,RenderWare/plugin/uvanim/rpuvanim.cpp
@@ -18144,7 +18140,8 @@ address,size,name,unit
 7f17e0,192,RwMatrixOptimize,RenderWare/src/baframe.cpp
 7f18a0,16,Z14RwMatrixUpdateP11RwMatrixTag,RenderWare/src/plcore/bamatrix.cpp
 7f18b0,112,Z16RwMatrixMultiplyP11RwMatrixTagPKS_S2,RenderWare/src/plcore/bamatrix.cpp
-7f1920,992,RwMatrixOrthoNormalize,RenderWare/src/plcore/bamatrix.cpp
+7f1920,16,RwMatrixOrthoNormalize,RenderWare/src/plcore/bamatrix.cpp
+7f1930,976,MatrixOrthoNormalize,RenderWare/src/plcore/bamatrix.cpp
 7f1d00,720,Z32RwMatrixRotateOneMinusCosineSineP11RwMatrixTagPK5RwV3dff,RenderWare/src/plcore/bamatrix.cpp
 7f1fd0,160,Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType,RenderWare/src/plcore/bamatrix.cpp
 7f2070,240,Z14RwMatrixInvertP11RwMatrixTagPKS,RenderWare/src/plcore/bamatrix.cpp

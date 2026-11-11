@@ -2257,24 +2257,26 @@ bool8 CTaskComplexWanderGang::CanJoinGang()
     return false;
 }
 
-// FAKEMATCH (#1131): the squares written out over a local, where MagnitudeSqr() on the difference sums the first
-// one's squares z, x, y (the original sums z, y, x in both)
+// FromSubtract where Android has operator-: with the difference, MagnitudeSqr() sums the first block's squares z, x, y
+// where the original sums z, y, x in both (docs/symptoms/2026-11-11-1511)
 float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
 {
     float distSqNext, distSqLast;
     if (!m_NextNode.IsEmpty() && ThePaths.IsRegionLoaded(m_NextNode))
     {
-        CVector vDiff =
-            ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition();
-        distSqNext = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+        CVector vDiff;
+        vDiff.FromSubtract(ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors(),
+                           pPed->GetPosition());
+        distSqNext = vDiff.MagnitudeSqr();
     }
     else
         distSqNext = 999999.0f;
     if (!m_LastNode.IsEmpty() && ThePaths.IsRegionLoaded(m_LastNode))
     {
-        CVector vDiff =
-            ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors() - pPed->GetPosition();
-        distSqLast = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+        CVector vDiff;
+        vDiff.FromSubtract(ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors(),
+                           pPed->GetPosition());
+        distSqLast = vDiff.MagnitudeSqr();
     }
     else
         distSqLast = 999999.0f;

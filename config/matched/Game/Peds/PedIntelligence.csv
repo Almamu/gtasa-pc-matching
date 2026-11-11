@@ -208,7 +208,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 605550,src/Game/Peds/PedIntelligence.cpp,?CanSeeEntityWithLights@CPedIntelligence@@QBEMPBVCEntity@@_N@Z,matching,256,90,,,,
 605650,src/Game/Peds/PedIntelligence.cpp,?ProcessStaticCounter@CPedIntelligence@@AAEXXZ,matching,416,90,,,,
 6057f0,src/Game/Peds/PedIntelligence.cpp,?SortAndStaggerAllPedsEventScannerTimers@CPedIntelligence@@SAXXZ,matching,576,90,,,,
-605a30,src/Game/Peds/PedIntelligence.cpp,?ScanForNearbyEntities@CInterestingEvents@@QAEXXZ,nonmatching,1136,90,,,,
+605a30,src/Game/Peds/PedIntelligence.cpp,?ScanForNearbyEntities@CInterestingEvents@@QAEXXZ,matching,1136,90,,,,
 605ea0,src/Game/Peds/PedIntelligence.cpp,?New@?$CPool@VCPedIntelligence@@V1@@@QAEPAVCPedIntelligence@@H@Z,matching,32,90,,,,
 605ec0,src/Game/Peds/PedIntelligence.cpp,?New@?$CPool@VCPedIntelligence@@V1@@@QAEPAVCPedIntelligence@@XZ,matching,112,90,,,,
 605f30,src/Game/Peds/PedIntelligence.cpp,?Delete@?$CPool@VCPedIntelligence@@V1@@@QAEXPAVCPedIntelligence@@@Z,matching,64,90,,,,

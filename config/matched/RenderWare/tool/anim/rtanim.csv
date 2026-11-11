@@ -26,6 +26,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7cdb00,src/RenderWare/tool/anim/rtanim.c,_RtAnimAnimationMakeDelta,nonmatching,240,90,,,,
 7cdbf0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorBlend,matching,96,90,,,,
 7cdc50,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorAddTogether,matching,96,90,,,,
-7cdcb0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorCreateSubInterpolator,nonmatching,64,90,,,,
+7cdcb0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorCreateSubInterpolator,matching,64,90,,,,
 7cdcf0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorBlendSubInterpolator,nonmatching,512,90,,,,
 7cdef0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorAddSubInterpolator,matching,112,90,,,,
