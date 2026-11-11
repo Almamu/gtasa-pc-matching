@@ -130,13 +130,13 @@ void CInformFriendsEvent::Set(CPed *pPed, CEvent *pEvent, const int iTime)
 
 void CInformFriendsEvent::Process()
 {
-    if (m_pPedToInform)
+    if (!m_pPedToInform)
+        Flush();
+    else if ((uint32)m_informTime < CTimer::GetTimeInMilliseconds())
     {
-        if ((uint32)m_informTime >= CTimer::GetTimeInMilliseconds())
-            return;
         m_pPedToInform->GetPedIntelligence()->AddEvent(*m_pEvent, false);
+        Flush();
     }
-    Flush();
 }
 
 CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[8];
@@ -181,15 +181,13 @@ void CInformFriendsEventQueue::Flush()
         ms_informFriendsEvents[i].Flush();
 }
 
-#ifdef NONMATCHING
-// CInformFriendsEvent::Process is inlined on both sides, but the original walks a pointer to m_pEvent, with a second one
-// to m_pPedToInform, and keeps the -1 in ebx. This walks one pointer to the element and stores an immediate.
+// CInformFriendsEvent::Process is inlined here: Android's shape of it (Flush written in both arms) gives the original's
+// two pointers and the -1 kept in ebx
 void CInformFriendsEventQueue::Process()
 {
     for (int i = 0; i < 8; i++)
         ms_informFriendsEvents[i].Process();
 }
-#endif
 
 CInformGroupEvent::CInformGroupEvent()
 {

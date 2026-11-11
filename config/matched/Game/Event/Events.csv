@@ -43,7 +43,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ac1d0,src/Game/Event/Events.cpp,??1CInformFriendsEventQueue@@QAE@XZ,matching,16,90,,,,
 4ac1e0,src/Game/Event/Events.cpp,?Add@CInformFriendsEventQueue@@SA_NPAVCPed@@PAVCEvent@@@Z,matching,192,90,,,,
 4ac2a0,src/Game/Event/Events.cpp,?Flush@CInformFriendsEventQueue@@SAXXZ,matching,64,90,,,,
-4ac2e0,src/Game/Event/Events.cpp,?Process@CInformFriendsEventQueue@@SAXXZ,nonmatching,112,90,,,,
+4ac2e0,src/Game/Event/Events.cpp,?Process@CInformFriendsEventQueue@@SAXXZ,matching,112,90,,,,
 4ac350,src/Game/Event/Events.cpp,??0CInformGroupEvent@@QAE@XZ,matching,32,90,,,,
 4ac370,src/Game/Event/Events.cpp,?Flush@CInformGroupEvent@@QAEXXZ,matching,64,90,,,,
 4ac3b0,src/Game/Event/Events.cpp,?Set@CInformGroupEvent@@QAEXPAVCPed@@PAVCPedGroup@@PAVCEvent@@H@Z,matching,64,90,,,,
