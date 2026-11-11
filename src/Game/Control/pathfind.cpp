@@ -2079,9 +2079,6 @@ CLinkAddress CPathFind::FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress No
 void SetOneAdjacentNodeForThisNode(Int32 Region, Int8 Node, Int32 AdjRegion, Int32 AdjNode, Int32 FreeSlot,
                                    Int32 &CurrentAdjacentNode);
 
-#ifdef NONMATCHING
-// Differs only in scheduling: ours reads Node (`movsx ebx, byte ptr [esp + 30h]`, `imul ebx, ebx, 1Ch`) at the start,
-// the original after setting the adjacent node's address. Otherwise the same.
 void SetOneAdjacentNodeForThisNode(Int32 Region, Int8 Node, Int32 AdjRegion, Int32 AdjNode, Int32 FreeSlot,
                                    Int32 &CurrentAdjacentNode)
 {
@@ -2095,7 +2092,6 @@ void SetOneAdjacentNodeForThisNode(Int32 Region, Int8 Node, Int32 AdjRegion, Int
     ThePaths.pNodes[FreeSlot + NUM_PATH_MAP_AREAS][Node].NumberAdjNodes++;
     CurrentAdjacentNode++;
 }
-#endif
 
 CVector CPathFind::FindParkingNodeInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
 {

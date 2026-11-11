@@ -90,7 +90,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 450de0,src/Game/Control/pathfind.cpp,?IsWaterNodeNearby@CPathFind@@QAE_NVCVector@@M@Z,matching,176,90,,,,
 450e90,src/Game/Control/pathfind.cpp,?AddNodeToNewInterior@CPathFind@@QAE?AVCNodeAddress@@MMM_NCCCCCC@Z,matching,160,90,,,,
 450f30,src/Game/Control/pathfind.cpp,?FindNearestExteriorNodeToInteriorNode@CPathFind@@QAE?AVCNodeAddress@@H@Z,matching,128,90,,,,
-450fb0,src/Game/Control/pathfind.cpp,?SetOneAdjacentNodeForThisNode@@YAXHCHHHAAH@Z,nonmatching,800,90,,,,
+450fb0,src/Game/Control/pathfind.cpp,?SetOneAdjacentNodeForThisNode@@YAXHCHHHAAH@Z,matching,800,90,,,,
 4512d0,src/Game/Control/pathfind.cpp,?AddDynamicLinkBetween2Nodes@CPathFind@@QAEXVCNodeAddress@@0@Z,matching,48,90,,,,
 451300,src/Game/Control/pathfind.cpp,?ReturnInteriorNodeIndex@CPathFind@@QAE?AVCNodeAddress@@IH@Z,matching,80,90,,,,
 451350,src/Game/Control/pathfind.cpp,?FindLinkBetweenNodes@CPathFind@@QAE?AVCLinkAddress@@VCNodeAddress@@0@Z,dual,160,90,,,,
