@@ -252,6 +252,7 @@ __local_src_Game_Core_Camera_?$S21@?EA@??CameraColDetAndReact@CCamera@@QAE_NPAVC
 __local_src_Game_Core_Camera_?$S22@?1??CalculateGroundHeight@CCamera@@QAEMI@Z@4IA,unk_b70040
 __local_src_Game_Core_Camera_?$S22@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,unk_b70078
 __local_src_Game_Core_Camera_?$S23@?3??CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z@4IA,unk_b6ffc0
+__local_src_Game_Core_Camera_?$S24@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,unk_b70078
 __local_src_Game_Core_Camera_?$S24@?EA@??CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z@4IA,unk_b700e8
 __local_src_Game_Core_Camera_?$S25@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,unk_b70078
 __local_src_Game_Core_Camera_?$S27@?1??Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_b70110
