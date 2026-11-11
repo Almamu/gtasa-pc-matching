@@ -431,9 +431,8 @@ void CCarGenerator::Process()
     }
 }
 
-#ifdef NONMATCHING
-// One register and the order of a few loads differ: the original has the three likelihoods and MinDelay loaded before it
-// stores MinDelay, and the two bits in al and dl; every order of the assignments tried puts the loads elsewhere
+// bWaitUntilFarFromPlayer is cleared after NextGen is set: the original clears it with a store of its own after reading
+// the timer, where cl merges it into the other bits when it comes first
 void CCarGenerator::Setup(const float ix, const float iy, const float iz, const float new_rot, const int visible_model,
                           const Int16 remap1_for_car, const Int16 remap2_for_car, const Bool8 high_priority,
                           const UInt8 alarm_likelihood, const UInt8 locked_likelihood, const UInt16 imin_delay,
@@ -458,23 +457,21 @@ void CCarGenerator::Setup(const float ix, const float iy, const float iz, const 
     ChanceOfCarAlarm = alarm_likelihood;
     ChanceOfCarLocked = locked_likelihood;
     MinDelay = imin_delay;
-    bIgnorePopulationLimit = ignore_population_limit;
     bPlayerHasAlreadyOwnedCar = false;
     bHighPriority = high_priority;
     MaxDelay = imax_delay;
+    bIgnorePopulationLimit = ignore_population_limit;
 
     LatestCarID = -1;
 
-    bWaitUntilFarFromPlayer = false;
     NextGen = CTimer::GetTimeInMilliseconds() + 1;
+    bWaitUntilFarFromPlayer = false;
 
     GenerateCount = 0;
 
     m_level = level;
     m_used = true;
 }
-
-#endif
 
 #ifdef NONMATCHING
 // The original copies the col model to ecx before reading its radius, which moves the three Coords to eax, ecx and edx
