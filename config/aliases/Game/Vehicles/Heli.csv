@@ -165,6 +165,7 @@ __local_src_Game_Vehicles_Heli__fConst_871674,unk_871674
 __local_src_Game_Vehicles_Heli__fConst_871678,unk_871678
 __local_src_Game_Vehicles_Heli__fConst_87167c,unk_87167c
 __real@00000000,fZero
+__real@0000000000000000,unk_859ef8
 __real@38000100,unk_858c7c
 __real@3a102de0,unk_8717b0
 __real@3b449ba6,unk_859cd8

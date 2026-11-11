@@ -490,7 +490,11 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
 
 #ifdef NONMATCHING
 // 2 bytes short: the dot product's dead values go `fxch st(1); fstp st(0)` in the original and `fstp st(1)` here, the
-// symptom of CBirds::Render. Tried: a local for the dot product, `*= 1.0f / Max`, the division written out, operator/.
+// symptom of CBirds::Render. Tried: a local for the dot product, `*= 1.0f / Max`, the division written out, operator/,
+// `fabs`, `ABS`, a local for its absolute value, `0.95f <` on the left, the dot product's operands swapped, `MAX`,
+// `Max(fMag, 0.01f)`, an `if` for the clamp, the components scaled one by one, `Magnitude()` for the square root, a
+// `CVector vecDir` for the scaled offset, and the two matrices declared separately. The throttle test is against the
+// double 0.0 (`fcomp qword`), as the original's is
 void CHeli::ProcessFlyingCarStuff()
 {
     bool bDoRotorWooop = false;
@@ -515,7 +519,7 @@ void CHeli::ProcessFlyingCarStuff()
             {
                 FlyingControl(FLIGHTMODEL_RCHELI, m_fYawControl, m_fPitchControl, m_fRollControl, m_fThrottleControl);
             }
-            else if (!(nNoOfContactWheels >= 4 || bSittingOnWater) || m_fThrottleControl > 0.0f ||
+            else if (!(nNoOfContactWheels >= 4 || bSittingOnWater) || m_fThrottleControl > 0.0 ||
                      CMaths::Abs(m_vecMoveSpeed.x) > 0.02f || CMaths::Abs(m_vecMoveSpeed.y) > 0.02f ||
                      CMaths::Abs(m_vecMoveSpeed.z) > 0.02f)
             {
