@@ -945,7 +945,9 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
 // The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, z first,
 // and keeps x and y in ecx/edx across the read of bSuccess; cl stores each member as it loads it, before the read.
 // Everything else is the same (with ClosestNodeIndex zeroed before bFound, which the original stores from bl). A
-// local for the result, member-wise or RwV3d copies, bSuccess at function scope and `== true` didn't change it.
+// local for the result, member-wise or RwV3d copies, bSuccess at function scope and `== true` didn't change it, nor
+// did (2026-11-11) NewCoords declared in each block, an RwV3d NewCoords, the parentheses search, or leaving out the
+// file's other drafts. cl seems to treat the returned pointer as possibly aliasing NewCoords (whose address escapes).
 void CStuckCarCheck::Process()
 {
     UInt32 TimeStep = CTimer::GetTimeInMilliseconds();
