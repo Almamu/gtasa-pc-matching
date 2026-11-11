@@ -152,10 +152,6 @@ RwUInt32 RpLightStreamGetSize(const RpLight *light)
     return size;
 }
 
-/* The SDK's balight.obj (rpworld.lib) has the game's bytes. Its compiler gives each of the three failed calls an
- * epilogue of its own, returning the zero the call left in eax, while cl sends them all to one that does xor eax, eax
- * (as in bamatlst's _rpMaterialListStreamWrite). The code is otherwise the same. */
-#ifdef NONMATCHING
 const RpLight *RpLightStreamWrite(const RpLight *light, RwStream *stream)
 {
     _rpLight lite;
@@ -198,7 +194,6 @@ const RpLight *RpLightStreamWrite(const RpLight *light, RwStream *stream)
 
     return light;
 }
-#endif
 
 /* FAKEMATCH (#563): stream is copied for nothing but to free its argument slot for size, which is where the original
  * (and the SDK's balight.obj) keeps it, and cl gives it a slot of its own otherwise (a 0x28 frame against 0x24) */
