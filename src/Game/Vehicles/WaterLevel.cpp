@@ -2462,7 +2462,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
     const int32 Corner1CoorsY = Y1;
     const float Corner1CoorsZ = P1.m_Z;
 
-    const float invXSizeInPolys = 1.0f / XSizeInPolys;
+    const float invXSizeInPolys = (1.0f / XSizeInPolys);
     const float invYSizeInPolys = 1.0f / YSizeInPolys;
 
     const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
@@ -3066,13 +3066,13 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
         // the wind factor before the sine (arm64 loads it before the call): the columns of the first copy put the
         // factor's `+` at 34 and the wind at 41, `0.4f*CWeather::WindClipped` unspaced
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = (fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1));
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], vecSegA.x, vecSegA.y, fCurrentWakeZ);
 
         fLocalX = (vecSegB.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegB.x + fLocalXAdd) / 32.0f);
         fLocalY = (vecSegB.y + fLocalYAdd) / 32.0f - CMaths::Floor((vecSegB.y + fLocalYAdd) / 32.0f);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = (fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1));
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], vecSegB.x, vecSegB.y, fCurrentWakeZ);
 
         fLocalX = (vecSegC.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegC.x + fLocalXAdd) / 32.0f);
