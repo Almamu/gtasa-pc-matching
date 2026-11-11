@@ -193,7 +193,8 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 // `ret` are there; only the targets of the two selects' jumps differ. Neither MIN's nor MAX's arguments the other way
 // round helped, nor (#1656's shared-return forms) a `return` or `break` after either store, the fade-out as an early
 // `break` or `return` with the fade-in after it, the test the other way round, `CMaths::Max`/`Min`, or a local for the
-// clamped volume.
+// clamped volume. Nor (2026-11-11) the parentheses search, the swim wake's case first in the switch, the two case
+// groups swapped, or each clamp stored to fOldEmittedVolume before its setter.
 void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     float fEventVolume, fOldEmittedVolume;
@@ -295,7 +296,8 @@ void CAEPedAudioEntity::Terminate()
 // CancelSoundsInBankSlot's arguments before loading `this`, and here `this` is loaded between them. The two cases have
 // a block each and are merged (the original's `dec`/`je`/`dec`/`jne`; one case label for both gives a range test
 // instead); `if`s, a `default`, a `case` for AE_SOUND_NOT_PLAYING, `0` for `false` and the cases the other way round
-// didn't change the order.
+// didn't change the order, nor (2026-11-11) the cases swapped, no `break` on the last, an empty `default`, or a cast
+// on the slot.
 void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
                                             UInt8 ForcedSurfaceType)
 {

@@ -189,7 +189,6 @@ void CAEWeatherAudioEntity::Service()
     }
 }
 
-#ifdef NONMATCHING
 // The weather's own tags for its sounds (CAESound::SetAudioEvent), as Android's file names them
 #define AE_WEATHER_SOUND_THUNDER_NEAR 1
 #define AE_WEATHER_SOUND_THUNDER_DISTANT 2
@@ -216,8 +215,8 @@ static float fWindRatioUpperRange[3][2] = {{0.0f, 0.5f}, {0.3f, 1.0f}, {1.0001f,
 // Written from Android's source and the asm. PC's events are tested with an if chain, each case returns, the
 // city noise's boost and frequency scaling are set at the top, and the volume steps down by
 // AE_WIND_VOLUME_STEP_DOWN_SIZE outside the main map, for the city noise too. The right side's distance is from
-// vLeftStartOffset, as in Android. Left: the thunder computes FadeInMs's multiply after the Log10, where the original
-// has it before (33 bytes).
+// vLeftStartOffset, as in Android. The thunder's Log10 argument is bracketed: without the brackets cl schedules
+// FadeInMs's multiply after the Log10, where the original has it before.
 void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     UInt32 FadeInMs;
@@ -241,7 +240,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_THUNDER_NEAR)
     {
         fEventVolume = m_pAudioEventVolumes[141] +
-                       CMaths::Log10(CWeather::LightningDuration * 0.75f / 20.0f + 0.25) * 20.0f;
+                       CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
         FadeInMs = (1 - CWeather::LightningDuration / 20) * 500 + 100;
 
         if (PlayTime <= FadeInMs)
@@ -434,12 +433,14 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     else
         pSound->StopSoundAndForget();
 }
-#endif
 
 #ifdef NONMATCHING
 // the store of m_pAudioEventVolumes[141]'s temporary goes after the fadd of 0.25 here and before it in the original, and inc
-// and cdq go with it. It's one schedule: everything else is the same. The (float) on Log10's argument got closest, of about
-// 25 tries at that expression, its order, and locals. The 0.25 is a double in the original
+// and cdq go with it. It's one schedule: everything else is the same. The (float) on Log10's argument, or the brackets
+// round it that matched UpdateParameters, got closest (12 bytes), of about 25 tries at that expression, its order, and
+// locals. The 0.25 is a double in the original. Also tried (2026-11-11): the parentheses search over the whole function,
+// brackets inside the argument, 0.25f/double literals, the index's statement forms (chained, split, %= 3), local order,
+// 1-7 valued-local probes and the volume's term forms: none moves it below 12.
 void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {
     Int8 ThunderFrequencyIndex;
@@ -457,7 +458,7 @@ void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
             else
             {
                 fEventVolume = m_pAudioEventVolumes[141] +
-                               CMaths::Log10((float)(CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
+                               CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
 
                 ThunderFrequencyIndex = (m_nLastThunderFrequencyIndex + 1) % 3;
                 m_nLastThunderFrequencyIndex = ThunderFrequencyIndex;

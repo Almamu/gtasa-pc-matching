@@ -1720,7 +1720,8 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
 // The code is right but for the stack slots (922 bytes): the original has the front right position at 0x3c, the back
 // left at 0x24 and the back right at 0x30, with the calls' temporaries overlapping them, and ours has them the other
 // way round with one temporary. The order of the declarations and of the branches changes nothing. The rear door
-// test also still differs at its seat test, where the original jumps into the second test's last branch.
+// test also still differs at its seat test, where the original jumps into the second test's last branch. The
+// parentheses search (2026-11-11) changes nothing.
 bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
                                                const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
                                                const bool bRequireDoorNotBlocked)
