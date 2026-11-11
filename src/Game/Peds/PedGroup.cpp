@@ -1079,7 +1079,10 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 
 #ifdef NONMATCHING
 // all but two spots match: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this
-// sets al first, and the second GetEventType comparison loads the two events in another order (#56)
+// sets al first, and the second GetEventType comparison loads the two events in another order (#56). Taking the two
+// base events into locals first (`pHighest`, `pCurrent`, then `pHighest->GetEventType() == pCurrent->GetEventType()`)
+// gives the original's comparison, but a `CPed *pMember` local in the resync loop flips it back, so it goes by symbol
+// numbers. The resync jump stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();
