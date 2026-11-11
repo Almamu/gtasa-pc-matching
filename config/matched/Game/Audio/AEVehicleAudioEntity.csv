@@ -21,7 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f5310,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetFrequencyForDummyIdle@CAEVehicleAudioEntity@@AAEMMM@Z,matching,192,90,,,,
 4f53d0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetVolumeForDummyRev@CAEVehicleAudioEntity@@AAEMMM@Z,matching,288,90,,,,
 4f54f0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetFrequencyForDummyRev@CAEVehicleAudioEntity@@AAEMMM@Z,matching,208,90,,,,
-4f55c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?CancelVehicleEngineSound@CAEVehicleAudioEntity@@AAEXF@Z,nonmatching,272,90,,,,
+4f55c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?CancelVehicleEngineSound@CAEVehicleAudioEntity@@AAEXF@Z,matching,272,90,,,,
 4f56d0,src/Game/Audio/AEVehicleAudioEntity.cpp,?UpdateVehicleEngineSound@CAEVehicleAudioEntity@@AAEXFMM@Z,matching,48,90,,,,
 4f5700,src/Game/Audio/AEVehicleAudioEntity.cpp,?JustGotInVehicleAsDriver@CAEVehicleAudioEntity@@AAEXXZ,matching,1056,90,,,,
 4f5b20,src/Game/Audio/AEVehicleAudioEntity.cpp,?TurnOnRadioForVehicle@CAEVehicleAudioEntity@@QAEXXZ,matching,64,90,,,,

@@ -408,9 +408,8 @@ CEntity::~CEntity()
     ResolveReferences();
 }
 
-#ifdef NONMATCHING
-// Differs only in where two fadds go, for the two rotation arguments of CEntryExitManager::AddOne: the original adds just
-// before each is stored in its slot, this right after the fmul
+// The headings in degrees are bracketed as Android's RADTODEG(x) macro writes them: without, cl 13 adds the rotations
+// right after the fmuls instead of just before each is stored
 void CEntity::CreateEffects()
 {
     m_nFlags.bHasRoadsignText = false;
@@ -491,8 +490,8 @@ void CEntity::CreateEffects()
             }
 
             int32 eeIndex = CEntryExitManager::AddOne(
-                posn.x, posn.y, posn.z, ee.prot + GetHeading() * 180.0f / PI, ee.wx, ee.wy, 0.0f, spawn.x, spawn.y,
-                spawn.z, ee.spawnrot + GetHeading() * 180.0f / PI, ee.areacode, ee.flags + (ee.extraFlags << 8),
+                posn.x, posn.y, posn.z, ee.prot + (GetHeading() * 180.0f / PI), ee.wx, ee.wy, 0.0f, spawn.x, spawn.y,
+                spawn.z, ee.spawnrot + (GetHeading() * 180.0f / PI), ee.areacode, ee.flags + (ee.extraFlags << 8),
                 ee.extracol, ee.openTime, ee.shutTime, 0, ee.cTitle);
 
             if (eeIndex != -1)
@@ -522,7 +521,6 @@ void CEntity::CreateEffects()
         }
     }
 }
-#endif
 
 void CEntity::DestroyEffects()
 {

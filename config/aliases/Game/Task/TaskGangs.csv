@@ -254,6 +254,7 @@ name,label
 ?ms_fTargetRadius@CTaskComplexWander@@2MB,unk_86fcb0
 ?ms_fTargetRadius@CTaskSimpleGoTo@@2MB,unk_86fc78
 ?ms_fTargetSlowDownDist@CTaskComplexGangFollower@@2MB,unk_86f830
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_fTooCloseDistForSexSqr@CTaskComplexProstituteSolicit@@2MB,unk_86f854
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iEntityPosCheckPeriod@CTaskComplexSmartFleeEntity@@2HB,unk_86f678

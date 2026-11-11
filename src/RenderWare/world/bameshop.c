@@ -158,6 +158,10 @@ void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStri
                          RpTriStripPolygon **polygon3, RxVertexIndex *index1, RxVertexIndex *index2, RxVertexIndex *index3);
 RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader, void *pData);
 RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags);
+#ifndef NONMATCHING
+/* SortPolygons is a static draft below; RpBuildMeshGenerateTriStrip passes the asm's to qsort */
+int SortPolygons(const void *pA, const void *pB);
+#endif
 
 static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
@@ -2912,9 +2916,6 @@ RpTriStripPolygon *RpTriStripPolygonFollowStrip(RpTriStripPolygon *curr, RpTriSt
     return next;
 }
 
-#ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only one load differs: it loads vertIndex[0] before vertIndex[1] in the degenerate
- * test, where cl 13 loads [1] first, whichever way round the comparison is written. */
 RpMeshHeader *RpBuildMeshGenerateTriStrip(RpBuildMesh *buildMesh, void *data)
 {
     RpBuildMeshTriangle **triangles;
@@ -2939,8 +2940,11 @@ RpMeshHeader *RpBuildMeshGenerateTriStrip(RpBuildMesh *buildMesh, void *data)
     {
         RpBuildMeshTriangle *triangle = &buildMesh->meshTriangles[i];
 
-        if (triangle->vertIndex[0] != triangle->vertIndex[1] && triangle->vertIndex[1] != triangle->vertIndex[2] &&
-            triangle->vertIndex[2] != triangle->vertIndex[0])
+        /* FAKEMATCH (#1788): [0] and [1] in locals, so that [0] is loaded first */
+        RxVertexIndex v0 = triangle->vertIndex[0];
+        RxVertexIndex v1 = triangle->vertIndex[1];
+
+        if (v0 != v1 && v1 != triangle->vertIndex[2] && triangle->vertIndex[2] != v0)
         {
             triangles[numTriangles++] = triangle;
         }
@@ -3027,7 +3031,6 @@ RpMeshHeader *RpBuildMeshGenerateTriStrip(RpBuildMesh *buildMesh, void *data)
 
     return header;
 }
-#endif
 
 RwBool RpMeshSetTriStripMethod(RpTriStripMeshCallBack callback, void *data)
 {

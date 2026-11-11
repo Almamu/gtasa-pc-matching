@@ -2661,6 +2661,210 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
     return TRUE;
 }
 
+#ifdef NONMATCHING
+/* A draft. Every instruction is the original's but for two spots: the original loads the next entry into edx and
+   _RwD3D9RasterExtOffset into ecx, where cl swaps the two (reading next ahead of the raster puts the rest of the loop's
+   head in the original's order), and it widens cFormat into a register for both format tests (`xor eax, eax; mov ah,
+   cFormat; test ah, 060h`, and `mov dh, cFormat ... shr edi, 0Fh` for the mip levels), where cl tests the byte in memory
+   and shifts it by 7. Casts, a local for the format in each case, `!= 0`/`== 0` and `* 256` gave the same; one local
+   ahead of the switch is widened with `mov dh`, but once, before the parent test.
+   It's in config/rewritten.csv (SecuROM patched 4cc973-4cc978), and config/steam.csv doesn't map it */
+/* Gives every raster in video memory back what _rxD3D9VideoMemoryRasterListRelease took, after a device reset */
+RwBool
+_rxD3D9VideoMemoryRasterListRestore(void)
+{
+    RwBool result = TRUE;
+    HRESULT hr = D3D_OK;
+    _rxD3D9VideoMemoryRaster *videoRaster = VideoMemoryRasters;
+
+    while (videoRaster != NULL)
+    {
+        _rxD3D9VideoMemoryRaster *next = videoRaster->next;
+        RwRaster *raster = videoRaster->raster;
+        _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
+
+        if (raster->parent == raster)
+        {
+            switch (raster->cType)
+            {
+            case rwRASTERTYPENORMAL:
+            case rwRASTERTYPETEXTURE:
+                if (!(RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)))
+                {
+                    /* Only depth textures were released */
+                    if (rasExt->d3dFormat >= D3DFMT_D16_LOCKABLE && rasExt->d3dFormat <= D3DFMT_D16)
+                    {
+                        hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, 1,
+                                                            D3DUSAGE_DEPTHSTENCIL, rasExt->d3dFormat,
+                                                            D3DPOOL_DEFAULT, (LPDIRECT3DTEXTURE9 *)&rasExt->texture,
+                                                            NULL);
+                    }
+                }
+                else if (rasExt->palette != NULL)
+                {
+                    hr = IDirect3DDevice9_SetPaletteEntries(_RwD3DDevice, rasExt->palette->globalindex,
+                                                            (PALETTEENTRY *)rasExt->palette->entries);
+                }
+                break;
+
+            case rwRASTERTYPECAMERATEXTURE:
+                if (rasExt->texture == NULL)
+                {
+                    const RwUInt32 levels = (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? 0 : 1;
+
+                    if (rasExt->cube)
+                    {
+                        hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
+                                                                (rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) |
+                                                                    D3DUSAGE_RENDERTARGET,
+                                                                rasExt->d3dFormat, D3DPOOL_DEFAULT,
+                                                                (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL);
+                    }
+                    else
+                    {
+                        hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels,
+                                                            (rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) |
+                                                                D3DUSAGE_RENDERTARGET,
+                                                            rasExt->d3dFormat, D3DPOOL_DEFAULT,
+                                                            (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+                    }
+
+                    if (FAILED(hr) && hr != D3DERR_OUTOFVIDEOMEMORY)
+                    {
+                        /* Try again in the display's format */
+                        if (rasExt->cube)
+                        {
+                            hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
+                                                                    rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
+                                                                    Present.BackBufferFormat, D3DPOOL_DEFAULT,
+                                                                    (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL);
+                        }
+                        else
+                        {
+                            hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels,
+                                                                rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
+                                                                Present.BackBufferFormat, D3DPOOL_DEFAULT,
+                                                                (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+                        }
+
+                        raster->cFormat = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].rwFormat;
+                        raster->depth = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].depth;
+                        rasExt->d3dFormat = Present.BackBufferFormat;
+                        rasExt->alpha = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].alpha;
+                    }
+                }
+                break;
+
+            case rwRASTERTYPEZBUFFER:
+                if (rasExt->texture == NULL)
+                {
+                    if (_RwD3D9ZBufferDepth == 16)
+                    {
+                        rasExt->d3dFormat = _rwD3D9CheckValidZBufferFormat(D3DFMT_D15S1) ? D3DFMT_D15S1 : D3DFMT_D16;
+                    }
+                    else if (_RwD3D9ZBufferDepth == 32)
+                    {
+                        if (_rwD3D9CheckValidZBufferFormat(D3DFMT_D24S8))
+                        {
+                            rasExt->d3dFormat = D3DFMT_D24S8;
+                        }
+                        else if (_rwD3D9CheckValidZBufferFormat(D3DFMT_D24X4S4))
+                        {
+                            rasExt->d3dFormat = D3DFMT_D24X4S4;
+                        }
+                        else
+                        {
+                            rasExt->d3dFormat = _rwD3D9CheckValidZBufferFormat(D3DFMT_D32) ? D3DFMT_D32 : D3DFMT_D24X8;
+                        }
+                    }
+
+                    hr = IDirect3DDevice9_CreateDepthStencilSurface(_RwD3DDevice,
+                                                                    raster->width < 1 ? 1 : raster->width,
+                                                                    raster->height < 1 ? 1 : raster->height,
+                                                                    rasExt->d3dFormat, Present.MultiSampleType,
+                                                                    Present.MultiSampleQuality, FALSE,
+                                                                    (LPDIRECT3DSURFACE9 *)&rasExt->texture, NULL);
+                }
+                else
+                {
+                    /* The device's own depth buffer, the size of the window */
+                    RECT rect;
+
+                    GetClientRect(WindowHandle, &rect);
+
+                    raster->width = rect.right;
+                    raster->height = rect.bottom;
+
+                    rasExt->texture = _RwD3D9DepthStencilSurface;
+                    rasExt->d3dFormat = Present.AutoDepthStencilFormat;
+                }
+                break;
+
+            case rwRASTERTYPECAMERA:
+                if (rasExt->swapChain != NULL)
+                {
+                    /* Attached to a window (RwD3D9CameraAttachWindow) */
+                    D3DPRESENT_PARAMETERS present;
+                    RECT rect;
+
+                    present = Present;
+                    present.hDeviceWindow = rasExt->window;
+
+                    GetClientRect(rasExt->window, &rect);
+
+                    /* 0 takes the window's size, so an empty window gets 1 */
+                    present.BackBufferWidth = rect.right == 0;
+                    present.BackBufferHeight = rect.bottom == 0;
+                    present.EnableAutoDepthStencil = FALSE;
+
+                    rasExt->swapChain = NULL;
+
+                    if (IDirect3DDevice9_CreateAdditionalSwapChain(_RwD3DDevice, &present, &rasExt->swapChain) ==
+                        D3D_OK)
+                    {
+                        hr = IDirect3DSwapChain9_GetBackBuffer(rasExt->swapChain, 0, D3DBACKBUFFER_TYPE_MONO,
+                                                               (LPDIRECT3DSURFACE9 *)&rasExt->texture);
+
+                        IDirect3DSurface9_Release((LPDIRECT3DSURFACE9)rasExt->texture);
+
+                        rasExt->d3dFormat = present.BackBufferFormat;
+                    }
+                }
+                else
+                {
+                    /* The back buffer: scaled with the display mode */
+                    if (_RwD3D9AdapterInformation.mode.Width != 0 && raster->width != Present.BackBufferWidth)
+                    {
+                        raster->width = (raster->width * Present.BackBufferWidth) / _RwD3D9AdapterInformation.mode.Width;
+                    }
+
+                    if (_RwD3D9AdapterInformation.mode.Height != 0 && raster->height != Present.BackBufferHeight)
+                    {
+                        raster->height =
+                            (raster->height * Present.BackBufferHeight) / _RwD3D9AdapterInformation.mode.Height;
+                    }
+
+                    raster->depth = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].depth;
+                    raster->cFormat = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].rwFormat;
+                    rasExt->d3dFormat = Present.BackBufferFormat;
+                    rasExt->alpha = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].alpha;
+                }
+                break;
+            }
+        }
+
+        if (FAILED(hr))
+        {
+            result = FALSE;
+        }
+
+        videoRaster = next;
+    }
+
+    return result;
+}
+#endif
+
 static RwBool
 rwD3D9CreateZBufferRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)
 {

@@ -1359,6 +1359,10 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 // original stores it first. Everything else matches: PC's tuning values are loads from .data, its bike clamp has a
 // lower bound, the skydive and parachute clamps are inside their `if`s, and the 20 dB slope after 0.5 is a divide by
 // the startup range (unk_b613cc).
+// (2026-11-11) The clamps' doubled upper test follows when the two MIN expansions are spelled differently (cl then
+// can't thread them): `x = 0.0f > (1.0f >= x ? x : 1.0f) ? 0.0f : (1.0f < x ? 1.0f : x);` for the skydive,
+// parachute, air-speed and final clamps takes it from 36 to 13 differing instructions, left in the first test of
+// each (test ah, 1 / jne where the original has test ah, 5 / jnp) and the bike's. Not kept: it's a guessed macro.
 void CAEPedAudioEntity::Service()
 {
     float fRatio = 0.0f;

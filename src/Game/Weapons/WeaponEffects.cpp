@@ -124,6 +124,8 @@ void CWeaponEffects::DrawCrossHair(uint32, float)
 // one Max(Min()); the arrow has one size static (15) for Android's 15, 7.5 and 1.5, its apex is triPts[0], and its
 // second triangle is the first moved by a tenth of that and scaled by 0.8; the passenger's crosshair is drawn whatever
 // the ammo, 10 wide, and the lock-on box needs only a target.
+// Also tried (2026-11-11): the triangles' angles in DEGTORAD's brackets (no change)
+// and again with the bracket closing after `+ m_fRotate`, and doubled (i * 120.0f) brackets: 5-9 more instructions off.
 void CWeaponEffects::Render()
 {
     if (TheCamera.m_WideScreenOn)

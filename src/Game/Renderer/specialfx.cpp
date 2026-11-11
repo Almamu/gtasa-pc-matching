@@ -1838,6 +1838,8 @@ UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 // Two bytes differ: in the unrolled traffic-light loop, vertex 2's y is worked out as Side * Side.y + Up * Up.y where
 // the original takes Up's product first (its other components alternate the same way, and match). Swapping the two
 // terms in the source moves the difference to other vertices
+// Also tried (nr2): the colour after the position, a vertex pointer local, each product's operands swapped, 1-8
+// valued dummy locals, an extern for TrafficLightsUp ahead of the arrays, and the parentheses searches incl. 1-4 levels.
 void CBrightLights::Render()
 {
     UInt8 CurrentType;
@@ -2343,6 +2345,7 @@ void CCheckpoint::Render()
 // Android's code, as a starting point: the original lays the first search loop out right after fCamRange, with the
 // type test (which leaves out MARKER3D_TUBE, already known on that path) placed after it, and the rest of the
 // function follows that layout; not looked into further
+// DEGTORAD's brackets on the Sin and RotateZ angles, in any combination, left it at 1280 or 1298 bytes (nr2).
 C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
                                    uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                    float normalX, float normalY, float normalZ, bool zCheck)

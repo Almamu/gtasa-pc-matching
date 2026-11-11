@@ -12,6 +12,8 @@ void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt);
 #ifdef NONMATCHING
 // Only the x of the first sum differs: the original multiplies by ab.x from its stored copy (fst, then fmul [esp+0xc]) and this
 // by the copy on the x87 stack, with the size following from that. y and z are worked out again for that sum in both.
+// Also tried (nr2): Android's text (100 bytes: it recomputes nothing), the length as its own statement, the division
+// split, the dot product's terms either way round, 1-6 valued dummy locals and both parentheses searches.
 void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt)
 {
     RwV3d ab;
@@ -547,10 +549,9 @@ void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useC
     m_interpInfo.GetVal(values, time);
 
     RwV3d randomVec;
-    // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
-    randomVec.x = ((rand() % 10000) * 0.0002f - 1.0f);
-    randomVec.y = ((rand() % 10000) * 0.0002f - 1.0f);
-    randomVec.z = ((rand() % 10000) * 0.0002f - 1.0f);
+    randomVec.x = FX_RAND_SIGNED();
+    randomVec.y = FX_RAND_SIGNED();
+    randomVec.z = FX_RAND_SIGNED();
 
     RwV3dNormalize(&randomVec, &randomVec);
     RwV3dScale(&randomVec, &randomVec, values[0] * dt);
@@ -780,9 +781,9 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
             inRay.z = inRay.z - twoCosTheta * groundNormal.z;
 
             RwV3d randomVec;
-            randomVec.x = (rand() % 10000) * 0.0002f - 1.0f;
-            randomVec.y = (rand() % 10000) * 0.0002f - 1.0f;
-            randomVec.z = (rand() % 10000) * 0.0002f - 1.0f;
+            randomVec.x = FX_RAND_SIGNED();
+            randomVec.y = FX_RAND_SIGNED();
+            randomVec.z = FX_RAND_SIGNED();
 
             RwV3dNormalize(&randomVec, &randomVec);
             RwV3dScale(&randomVec, &randomVec, values[2] * dt * 5.0f);
@@ -858,10 +859,9 @@ void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool8 use
     m_interpInfo.GetVal(values, time);
 
     RwV3d randomVec;
-    // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
-    randomVec.x = ((rand() % 10000) * 0.0002f - 1.0f);
-    randomVec.y = ((rand() % 10000) * 0.0002f - 1.0f);
-    randomVec.z = ((rand() % 10000) * 0.0002f - 1.0f);
+    randomVec.x = FX_RAND_SIGNED();
+    randomVec.y = FX_RAND_SIGNED();
+    randomVec.z = FX_RAND_SIGNED();
 
     RwV3dNormalize(&randomVec, &randomVec);
     RwV3dScale(&randomVec, &randomVec, values[0] * dt);

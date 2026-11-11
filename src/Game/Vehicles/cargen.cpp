@@ -547,7 +547,7 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
             ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
             Distance < 240.0f * TheCamera.GenerationDistMultiplier &&
             TheCamera.IsSphereVisible(CVector(GetX(), GetY(), GetZ()), 0.0f) &&
-            !COcclusion::IsPositionOccluded(CVector(GetX(), GetY(), GetZ()), 0.0f))
+            !COcclusion::IsPositionOccluded(CVector((nX / 8.0f), (nY / 8.0f), (nZ / 8.0f)), 0.0f))
         {
             IsBoatVisible = true;
         }

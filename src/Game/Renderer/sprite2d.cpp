@@ -539,6 +539,8 @@ void CSprite2d::DrawAnyRect(float X1, float Y1, float X2, float Y2, float X3, fl
 #ifdef NONMATCHING
 // Only the last vertex's scheduling differs: the original finishes combining the colour's first bytes before its fld of
 // the table's cosine, and this starts the fld first
+// Also tried (nr2): Android's DEGTORAD and RADTOTABLE brackets, Android's AngleWeAreAt declared at the top, its second
+// rhw store, the colour store in every other position, 1-8 valued dummy locals and the parentheses searches.
 #define DEGTORAD(x) ((x) * (PI / 180.0f))
 #define RADTOTABLE(x) ((x) * (SIN_TABLE_SIZE / TWOPI))
 

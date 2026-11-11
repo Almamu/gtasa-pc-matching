@@ -57,7 +57,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 654290,src/Game/Task/TaskCollisionResponse.cpp,?SetNewVehicle@CTaskComplexWalkRoundCar@@QAEXPAVCVehicle@@H@Z,matching,80,90,,,,
 6542e0,src/Game/Task/TaskCollisionResponse.cpp,?CreateRouteTask@CTaskComplexWalkRoundCar@@AAEPAVCTask@@PAVCPed@@@Z,matching,144,90,8435d0,32,cc,8435d0
 654370,src/Game/Task/TaskCollisionResponse.cpp,?ControlSubTask@CTaskComplexWalkRoundCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,384,90,,,,
-6544f0,src/Game/Task/TaskCollisionResponse.cpp,?ComputeRouteRoundSmallCar@CTaskComplexWalkRoundCar@@AAEMPBVCPed@@@Z,nonmatching,560,90,,,,
+6544f0,src/Game/Task/TaskCollisionResponse.cpp,?ComputeRouteRoundSmallCar@CTaskComplexWalkRoundCar@@AAEMPBVCPed@@@Z,matching,560,90,,,,
 654720,src/Game/Task/TaskCollisionResponse.cpp,?GoingForDoor@CTaskComplexWalkRoundCar@@QBE?B_NXZ,matching,32,90,,,,
 654740,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskComplexWalkRoundBuildingAttempt@@QAE@HABVCVector@@00_N@Z,matching,240,90,8435f0,32,cc,8435f0
 654830,src/Game/Task/TaskCollisionResponse.cpp,?GetTaskType@CTaskComplexWalkRoundBuildingAttempt@@UBEHXZ,matching,16,90,,,,

@@ -9,8 +9,8 @@ _RpLightSetFreeListCreateParams,__placed_f752250,0
 _RpLightSetStreamAlwaysCallBack,__placed_f751dc0,0
 _RpLightStreamGetSize,__placed_f751e10,0
 _RpLightStreamRead,__placed_f751f00,0
+_RpLightStreamWrite,__placed_f751e30,0
 _RpLightValidatePlugins,__placed_f751e00,0
-_RwLightStreamWrite,__placed_f751e30,0
 _Z12_rpLightOpenPvii,__placed_f752270,0
 _Z13RpLightCreatei,__placed_f752110,0
 _Z13_rpLightClosePvii,__placed_f7521b0,0

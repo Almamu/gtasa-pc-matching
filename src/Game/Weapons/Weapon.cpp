@@ -1388,6 +1388,8 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 // one or through CVector2D(const CVector &), the Temp local Android declares, pHitEntity in place of pHitPed.
 // Also tried (#39, 2026-11-11): the call-argument parentheses search, no Temp or vecSpatter, 1 to 7 extra valued
 // locals, vBulletPath through FromSubtract.
+// Also tried (2026-11-11): the angle of incidence in RADTODEG(x)'s brackets and as `* RADTODEG`, and nveh's parentheses
+// search (nothing moves: the difference is at the copy above).
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;
@@ -2696,6 +2698,8 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 // reads it afterwards; cl 13 drops the dead variable, so `this` goes to ebx instead of ebp and every register after it
 // differs, and the dot product with the moon's direction is scheduled slightly differently. Tried: the test as one
 // condition with bFiredByPlayer, returning through it, bool8, the dot product's operands swapped or in a local.
+// Also tried (2026-11-11): reads of bFiredByPlayer after the return, an empty if on it, volatile, the flag set by
+// assignment, in an if/else, or tested in a second if (590 bytes, the closest, but it then tests the flag)
 bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn)
 {
     CWeaponInfo *pWeaponInfo;
@@ -2763,10 +2767,8 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
 }
 #endif
 
-#ifdef NONMATCHING
-// Differs in HorizontalDist only: the eight inlined GetMatrix calls are the original's, but cl 13 computes the ty
-// product before the tx one and gives the matrix pointers other stack slots. Tried: the two products swapped, in
-// parentheses, through a local, and HorizontalDist and VerticalDist declared where they're set.
+// The search range goes through a local: passed straight to FindObjectsInRange, cl 13 computes HorizontalDist's ty
+// product before the tx one and gives the matrix pointers other stack slots
 void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
     CEntity *ppResults[16];
@@ -2775,8 +2777,8 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
 
-    CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum, 15, ppResults,
-                               false, true, true, false, false);
+    float fRange = (*pShotTarget - *pShotOrigin).Magnitude();
+    CWorld::FindObjectsInRange(*pShotOrigin, fRange, true, &nNum, 15, ppResults, false, true, true, false, false);
 
     // BestDist is declared here, where Android declares it with the others
     float BestDist = 10000.0f;
@@ -2832,7 +2834,6 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Differs only in scheduling: the original stores ShotGoingUpPerMeter after the loop's first test and i's

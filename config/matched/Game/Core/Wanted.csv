@@ -28,7 +28,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 562b00,src/Game/Core/Wanted.cpp,?ComputePursuitCopToDisplace@CWanted@@CAPAVCCopPed@@PAV2@PAPAV2@@Z,matching,272,90,,,,
 562c10,src/Game/Core/Wanted.cpp,?RemovePursuitCop@CWanted@@QAEXPAVCCopPed@@@Z,matching,48,90,,,,
 562c40,src/Game/Core/Wanted.cpp,?RemoveExcessPursuitCops@CWanted@@QAEXXZ,matching,80,90,,,,
-562c90,src/Game/Core/Wanted.cpp,?Update@CWanted@@QAEXXZ,nonmatching,720,90,,,,
+562c90,src/Game/Core/Wanted.cpp,?Update@CWanted@@QAEXXZ,matching,720,90,,,,
 562f60,src/Game/Core/Wanted.cpp,?CanCopJoinPursuit@CWanted@@CA_NPAVCCopPed@@EPAPAV2@AAE@Z,matching,80,90,,,,
 562fb0,src/Game/Core/Wanted.cpp,?CanCopJoinPursuit@CWanted@@QBE_NPAVCCopPed@@@Z,matching,176,90,,,,
 563060,src/Game/Core/Wanted.cpp,?SetPursuitCop@CWanted@@QAE_NPAVCCopPed@@@Z,matching,144,90,,,,
