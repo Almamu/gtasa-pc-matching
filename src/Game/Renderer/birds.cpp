@@ -275,9 +275,7 @@ void CBirds::Update()
                     }
 
                     DesiredSpeed = pBird->DesiredSpeed;
-                    // FAKEMATCH (#691): with the call inline, cl folds 0.5f into GetTimeStepInSeconds()'s 1/50
-                    float TimeStep = CTimer::GetTimeStepInSeconds();
-                    SpeedChange = CMaths::Min(1.0f, 0.5f * TimeStep);
+                    SpeedChange = CMaths::Min(1.0f, CTimer::GetTimeStepInSeconds() * 0.5f);
                     pBird->Speed = pBird->Speed * (1.0f - SpeedChange) + DesiredSpeed * SpeedChange;
                     pBird->Coors += pBird->Speed * CTimer::GetTimeStepInSeconds();
                     pBird->Orientation = CMaths::ATan2(DesiredSpeed.x, DesiredSpeed.y);
