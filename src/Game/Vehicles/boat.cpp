@@ -994,11 +994,12 @@ bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat
     return nFoundBoats;
 }
 
-#ifdef NONMATCHING
-// the two `x` factors of the distance are loaded the other way round: `[edx]`, then `[edi]`, where this has `[edi]` first
 void CBoat::AddWakePoint(CVector pos)
 {
-    uint8 boatSpeed = m_vecMoveSpeed.Magnitude() * 100.0f;
+    // FAKEMATCH (#1590): Android's assigns boatSpeed directly; the float local only moves the pairing of the distance's
+    // two x factors (inlined GetPosition() copies) to the original's
+    float fSpeed = m_vecMoveSpeed.Magnitude() * 100.0f;
+    uint8 boatSpeed = fSpeed;
 
     if (m_fWakePtCounters[0] <= 0.0f)
     {
@@ -1020,7 +1021,7 @@ void CBoat::AddWakePoint(CVector pos)
         else
             i = MIN(m_nNumWakeCoords, 15);
 
-        for (; i != 0; i--)
+        for (; i > 0; i--)
         {
             m_vecWakeCoords[i] = m_vecWakeCoords[i - 1];
             m_fWakePtCounters[i] = m_fWakePtCounters[i - 1];
@@ -1036,7 +1037,6 @@ void CBoat::AddWakePoint(CVector pos)
             m_nNumWakeCoords++;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // the original clears the list with a zero in eax ahead of everything else, and is 0xf0 bytes shorter: not worked out yet

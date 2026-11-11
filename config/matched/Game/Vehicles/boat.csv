@@ -40,7 +40,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f1770,src/Game/Vehicles/boat.cpp,?ProcessControl@CBoat@@UAEXXZ,matching,2416,90,848930,32,cc,848930
 6f20e0,src/Game/Vehicles/boat.cpp,?Teleport@CBoat@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6f21b0,src/Game/Vehicles/boat.cpp,?BlowUpCar@CBoat@@UAEXPAVCEntity@@E@Z,matching,928,90,848950,32,cc,848950
-6f2550,src/Game/Vehicles/boat.cpp,?AddWakePoint@CBoat@@QAEXVCVector@@@Z,nonmatching,448,90,,,,
+6f2550,src/Game/Vehicles/boat.cpp,?AddWakePoint@CBoat@@QAEXVCVector@@@Z,matching,448,90,,,,
 6f2710,src/Game/Vehicles/boat.cpp,?FillBoatList@CBoat@@SAXXZ,nonmatching,560,90,,,,
 6f2940,src/Game/Vehicles/boat.cpp,??0CBoat@@QAE@HE@Z,matching,704,90,848970,32,cc,848970
 853ff0,src/Game/Vehicles/boat.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

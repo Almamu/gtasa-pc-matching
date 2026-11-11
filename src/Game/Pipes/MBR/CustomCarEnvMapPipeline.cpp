@@ -563,7 +563,13 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 }
 
 #ifdef NONMATCHING
-// The code lines up with a different frame: fSpecular and fPower are in slots 4 higher, and the arg slot of type holds bEnvMap1 and the one of flags bSpecMap
+// The code lines up with a different frame: fSpecular and fPower are in slots 4 higher, and the original keeps bEnvMap1
+// and bSpecMap in the argument slots of repEntry and type ([esp + 50h] and [esp + 58h] once ebp is pushed), dead by then.
+// Besides the frame (0x69b bytes against 0x680): cl inlines D3D9RenderNotLit (weighted 57 against inlT 74) and
+// sub_5daac0 (weighted 20) here, where the original calls both (5da640, 5daac0), and the original copies the
+// material's colour byte by byte (mov al, [ecx + 4]; mov [esp + 14h], al ... then mov eax, [esp + 14h]) where this
+// copies the dword; and this keeps bSpecMap in bl. noLighting set before the if, and moving the loop's declarations,
+// didn't change any of it
 // PC's D3D9 render callback: Android's is OpenGL's, so only the name and signature carry over and the body is the asm's
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
