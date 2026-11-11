@@ -4,7 +4,6 @@ src/RenderWare/driver/d3d9/d3d9vertexbuffer.c
 src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c
 src/RenderWare/driver/d3d9/d3d9vertexshader.c
 src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c
-src/RenderWare/plugin/matfx/rpmatfx.c
 src/RenderWare/plugin/skin2/rpskin.c
 src/RenderWare/src/baframe.c
 src/RenderWare/src/baraster.c
