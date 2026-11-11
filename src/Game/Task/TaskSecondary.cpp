@@ -315,29 +315,29 @@ CTaskSimpleAffectSecondaryBehaviour::~CTaskSimpleAffectSecondaryBehaviour()
         delete m_pTask;
 }
 
-#ifdef NONMATCHING
-// the original keeps the result in bl, a local this form hasn't got: it clears bl before the m_bAdd test and returns
-// it where MakeAbortable fails. Android's `bool bReturn = false;`, returned there and after the leisure abort, is folded
-// to constants
 bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed *pPed)
 {
-    CTask *pTask = pPed->GetPedIntelligence()->GetTaskManager().GetTaskSecondary(m_iType);
+    CTask *pTask = pPed->GetPedIntelligence()->GetTaskSecondary(m_iType);
+    bool bReturn = false;
     if (m_bAdd)
     {
-        if (pTask && !pTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            return false;
-        pPed->GetPedIntelligence()->GetTaskManager().SetTaskSecondary(m_pTask->Clone(), m_iType);
-        return true;
+        if (!pTask || pTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        {
+            pPed->GetPedIntelligence()->AddTaskSecondary(m_pTask->Clone(), m_iType);
+            bReturn = true;
+        }
     }
-
-    if (pTask)
+    else if (pTask)
     {
         pTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-        return false;
+        // FAKEMATCH (#1751): Android returns bReturn from both failure paths; this single return and the redundant
+        // store keep the original's bl for the urgent abort's false and the constant for this one
+        bReturn = false;
     }
-    return true;
+    else
+        bReturn = true;
+    return bReturn;
 }
-#endif
 
 
 CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pAttachOffset, uint8 nBoneId,

@@ -1246,6 +1246,8 @@ CPedAttractorManager *GetPedAttractorManager()
 // the original works out GetSlot's NULL into ecx (jns / xor ecx, ecx / jmp) and then tests it (cmp ecx, esi) before the
 // switch, where cl jumps from the flag test straight to the loop's end and tests the pointer with add's flags; tried the
 // pointer declared in the loop. CEntryExitManager::Shutdown's original has cl's form, so something else here keeps it
+// (2026-11-11: `!= NULL`, the pointer initialised to NULL, the test as an assignment, `while (i) { i--; ...`, a for loop
+// counting down and GetPedAttractorPool() at each use changed nothing or were worse)
 void CPedAttractorManager::RestoreStuffFromMem()
 {
     m_seats.clear();
