@@ -760,8 +760,6 @@ CPlantColEntEntry *CPlantMgr::MoveColEntToList(CPlantColEntEntry **ppCurrentList
     return pEntry;
 }
 
-#ifdef NONMATCHING
-// The original tests pColData and the count before it pushes ebp, esi and edi, and this pushes them first.
 bool8 CPlantMgr::SetPlantFriendlyFlagInAtomicMI(CAtomicModelInfo *pModelInfo)
 {
     CColModel *pColModel = &pModelInfo->GetColModel();
@@ -769,8 +767,11 @@ bool8 CPlantMgr::SetPlantFriendlyFlagInAtomicMI(CAtomicModelInfo *pModelInfo)
     pModelInfo->SetIsPlantFriendly(false);
 
     CCollisionData *pColData = pColModel->GetCollisionData();
-    int16 numTris;
-    if (!pColData || (numTris = pColData->m_nNoOfTriangles) == 0)
+    if (!pColData)
+        return false;
+
+    int16 numTris = pColData->m_nNoOfTriangles;
+    if (numTris == 0)
         return false;
 
     const int32 count = numTris;
@@ -793,7 +794,6 @@ bool8 CPlantMgr::SetPlantFriendlyFlagInAtomicMI(CAtomicModelInfo *pModelInfo)
 
     return false;
 }
-#endif
 
 static float _CalcLocTriArea(CPlantLocTri *pLocTri)
 {

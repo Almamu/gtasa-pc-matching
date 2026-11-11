@@ -17,7 +17,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5db580,src/Game/Pipes/PC_PlantsMgr.cpp,?DbgCountCachedEntities@CPlantMgr@@CAEPAI@Z,matching,16,90,,,,
 5db590,src/Game/Pipes/PC_PlantsMgr.cpp,?MoveLocTriToList@CPlantMgr@@CAPAVCPlantLocTri@@PAPAV2@0PAV2@@Z,matching,96,90,,,,
 5db5f0,src/Game/Pipes/PC_PlantsMgr.cpp,?MoveColEntToList@CPlantMgr@@CAPAVCPlantColEntEntry@@PAPAV2@0PAV2@@Z,matching,96,90,,,,
-5db650,src/Game/Pipes/PC_PlantsMgr.cpp,?SetPlantFriendlyFlagInAtomicMI@CPlantMgr@@SAEPAVCAtomicModelInfo@@@Z,nonmatching,128,90,,,,
+5db650,src/Game/Pipes/PC_PlantsMgr.cpp,?SetPlantFriendlyFlagInAtomicMI@CPlantMgr@@SAEPAVCAtomicModelInfo@@@Z,matching,128,90,,,,
 5db6d0,src/Game/Pipes/PC_PlantsMgr.cpp,?Release@CPlantLocTri@@QAEXXZ,matching,256,90,,,,
 5db7d0,src/Game/Pipes/PC_PlantsMgr.cpp,?AddEntry@CPlantColEntEntry@@QAEPAV1@PAVCEntity@@@Z,matching,208,90,,,,
 5db8a0,src/Game/Pipes/PC_PlantsMgr.cpp,?ReleaseEntry@CPlantColEntEntry@@QAEXXZ,matching,160,90,,,,
