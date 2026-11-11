@@ -1591,12 +1591,9 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const
             if (eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PED ||
                 eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER)
             {
-                CVector vDiff;
-                vDiff.FromSubtract(pPed->GetPosition(), vAttractPos);
+                CVector vDiff = pPed->GetPosition() - vAttractPos;
                 vDiff.z = 0.0f;
-                // FAKEMATCH (#1008): Android's `vDiff.MagnitudeSqr()`, inlined, sums the squares y first; the original
-                // loads x first, which only the terms written out in this order give
-                float f2 = vDiff.y * vDiff.y + vDiff.x * vDiff.x;
+                float f2 = vDiff.MagnitudeSqr();
                 if (f2 < 1.5f * 1.5f)
                 {
                     CEventPedCollisionWithPed *pEventCollision = (CEventPedCollisionWithPed *)pEvent;
