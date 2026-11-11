@@ -3450,6 +3450,8 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
 // a frame 4 bytes bigger. cl inlines this accessor here (C2LOG: early=-6) and walks the array in ebp, which moves every
 // [esp + N] and the loop's registers; making it a nested inline, as Android's header has it, scored the same. Past the
 // loop the PROS_02 and PROS_09 messages share their AddMessage call in the original and the PROS_01 one stores later
+// (nearmiss3: indexing pPedAI->GetNearbyPeds()[i] inside the loop, #1045's form, gives the out-of-line call before the
+// loop and takes it from 1415 differing bytes to 695; the frame is still 4 bytes smaller, 0x2c against 0x30)
 CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 {
     if (m_bHavingSex && !m_bSexCamModeEnabled)
@@ -3544,10 +3546,9 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             m_iNextTimeToScanForPeds = iTimeInMs + ms_iScanForPedsFreq;
 
             CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
-            CEntity **ppNearbyPeds = pPedAI->GetNearbyPeds();
             for (int i = 0; i < 16; i++)
             {
-                CPed *pNearbyPed = (CPed *)ppNearbyPeds[i];
+                CPed *pNearbyPed = (CPed *)pPedAI->GetNearbyPeds()[i];
                 if (pNearbyPed && pNearbyPed != m_pPunterPed && pNearbyPed->GetPedType() != PEDTYPE_PROSTITUTE)
                 {
                     CVector vDiff = pNearbyPed->GetPosition() - pPed->GetPosition();
