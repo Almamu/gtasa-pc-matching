@@ -328,6 +328,8 @@ bool sub_70f9b0();
 // PC starts with sub_70f9b0, has no realtime shadows for cars, fades the shadow its own way and has a model -2 that
 // Android doesn't. The model indices' names aren't in the headers. It only matches with StoreStaticShadow's body
 // earlier in the file
+// Also tried (nr2): both parentheses searches (call arguments and product terms too) and 1-3 levels of
+// parentheses at each site.
 void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleShadowType)
 {
     if (sub_70f9b0())

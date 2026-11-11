@@ -1781,6 +1781,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // other way round: the same with the constant in brackets, the offset first, a cast, `x = x +` or locals for the angle.
 // PC's: the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled where Android's
 // come from the radar widget, and the airstrip transforms its point once more before moving it along the runway
+// DEGTORAD's brackets round the runway's angles (Cos/Sin, dir and the rotation) changed nothing either (nr2).
 void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 {
     CPed *pPed;
@@ -2069,6 +2070,8 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // waypoint, as the original does (the first loop calls it).
 // PC's own: the map's cursor lines, drawn while the mouse is off the map or not shown, and the blips' layers passed to
 // DisplayThisBlip, which is Android's simpler version without them. The rest follows Android without the widget's alpha.
+// Also tried (nr2): seven LimitRadarPoint bodies (it stays matching), FindPlayerCentreOfWorldForMap(0) without its
+// local or as CVector2D(p.x, p.y), 1-8 valued dummy locals (34) and a parentheses search over the last part.
 void CRadar::DrawBlips()
 {
     CVector2D radarPt;

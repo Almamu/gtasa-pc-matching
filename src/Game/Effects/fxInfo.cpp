@@ -12,6 +12,8 @@ void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt);
 #ifdef NONMATCHING
 // Only the x of the first sum differs: the original multiplies by ab.x from its stored copy (fst, then fmul [esp+0xc]) and this
 // by the copy on the x87 stack, with the size following from that. y and z are worked out again for that sum in both.
+// Also tried (nr2): Android's text (100 bytes: it recomputes nothing), the length as its own statement, the division
+// split, the dot product's terms either way round, 1-6 valued dummy locals and both parentheses searches.
 void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt)
 {
     RwV3d ab;
