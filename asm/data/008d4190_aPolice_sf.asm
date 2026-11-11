@@ -314,8 +314,8 @@ public unk_8d50bc
 public unk_8d50c0
 public unk_8d50c4
 public unk_8d50c8
-public _ZN12CPostEffects23m_InfraredVisionMainColE
 public _ZN12CPostEffects19m_InfraredVisionColE
+public _ZN12CPostEffects23m_InfraredVisionMainColE
 public _ZN12CPostEffects26m_HeatHazeFXHourOfDayStartE
 public _ZN12CPostEffects24m_HeatHazeFXHourOfDayEndE
 public _ZN12CPostEffects22m_fHeatHazeFXFadeSpeedE
@@ -1235,9 +1235,9 @@ unk_8d50c4:
 db 00h,00h,00h,00h
 unk_8d50c8:
 db 00h,00h,080h,03Fh
-_ZN12CPostEffects23m_InfraredVisionMainColE:
-db 06Eh,028h,03Ch,0FFh
 _ZN12CPostEffects19m_InfraredVisionColE:
+db 06Eh,028h,03Ch,0FFh
+_ZN12CPostEffects23m_InfraredVisionMainColE:
 db 064h,00h,0C8h,0FFh
 _ZN12CPostEffects26m_HeatHazeFXHourOfDayStartE:
 db 0Ah,00h,00h,00h

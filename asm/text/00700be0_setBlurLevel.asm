@@ -7,10 +7,12 @@ extern _blurLevel:byte
 extern fOne:byte
 extern fZero:byte
 public _setBlurLevel
+public _ZN12CPostEffects30SpeedFXManualSpeedForThisFrameEf
 public loc_700bfc
 public loc_700c18
 .text segment byte public use32 'CODE'
 _setBlurLevel:
+_ZN12CPostEffects30SpeedFXManualSpeedForThisFrameEf:
 fld dword ptr [esp + 4]
 fcomp dword ptr ds:[fZero]
 fnstsw ax

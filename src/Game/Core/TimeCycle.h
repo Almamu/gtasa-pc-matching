@@ -176,9 +176,12 @@ public:
     static float GetPostFx1Red() { return m_CurrentColours.m_fPostFx1Red; }
     static float GetPostFx1Green() { return m_CurrentColours.m_fPostFx1Green; }
     static float GetPostFx1Blue() { return m_CurrentColours.m_fPostFx1Blue; }
+    static float GetPostFx1Alpha() { return m_CurrentColours.m_fPostFx1Alpha; }
     static float GetPostFx2Red() { return m_CurrentColours.m_fPostFx2Red; }
     static float GetPostFx2Green() { return m_CurrentColours.m_fPostFx2Green; }
     static float GetPostFx2Blue() { return m_CurrentColours.m_fPostFx2Blue; }
+    static float GetPostFx2Alpha() { return m_CurrentColours.m_fPostFx2Alpha; }
+    static Int32 GetHighLightMinIntensity() { return m_CurrentColours.m_nHighLightMinIntensity; }
     static UInt8 GetBelowHorizonGreyRed() { return m_BelowHorizonGrey.red; }
     static UInt8 GetBelowHorizonGreyGreen() { return m_BelowHorizonGrey.green; }
     static UInt8 GetBelowHorizonGreyBlue() { return m_BelowHorizonGrey.blue; }

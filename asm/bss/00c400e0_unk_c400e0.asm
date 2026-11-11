@@ -113,7 +113,9 @@ public _ZN12CPostEffects17m_bDarknessFilterE
 public _ZN12CPostEffects7m_bCCTVE
 public _ZN12CPostEffects6m_bFogE
 public _forceBlur
+public _ZN12CPostEffects18m_bSpeedFXTestModeE
 public _blurLevel
+public _ZN12CPostEffects33m_fSpeedFXManualSpeedCurrentFrameE
 public _ZN12CPostEffects12m_bRadiosityE
 public _ZN12CPostEffects17m_bRadiosityDebugE
 public _ZN12CPostEffects41m_bRadiosityBypassTimeCycleIntensityLimitE
@@ -432,8 +434,10 @@ db 1 dup (?)
 _ZN12CPostEffects6m_bFogE:
 db 1 dup (?)
 _forceBlur:
+_ZN12CPostEffects18m_bSpeedFXTestModeE:
 db 1 dup (?)
 _blurLevel:
+_ZN12CPostEffects33m_fSpeedFXManualSpeedCurrentFrameE:
 db 4 dup (?)
 _ZN12CPostEffects12m_bRadiosityE:
 db 1 dup (?)

@@ -23,6 +23,22 @@
 #include "../Core/General.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (854750-8547f0, #383)
 #include "../Vehicles/handlingMgr.h"
+#include "specialfx.h"
+#include "zonecull.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../Core/Debug.h"
+#include "../Core/FileMgr.h"
+#include "../Core/Game.h"
+#include "../Effects/fxManager.h"
+#include "../FrontEnd/Frontend.h"
+#include "../jpeg/jpeg.h"
+#include "../Peds/PlayerPed.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../Vehicles/Automobile.h"
+#include "../Weapons/Weapon.h"
+
+// defined in Globals.cpp in Android's
+extern float gfLaRiotsLightMult;
 
 // PC's scaling: Android's RsGlobal.screenWidth / 640.0f * (a) folds the two constants together
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
@@ -1495,4 +1511,313 @@ void CPostEffects::SpeedFX(float speed)
 
     DrawQuadSetDefaultUVs();
     ImmediateModeRenderStatesReStore();
+}
+
+void CPostEffects::Render()
+{
+    if (m_bDisableAllPostEffect)
+        return;
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    RwCameraEndUpdate(Scene.camera);
+    RwRasterPushContext(pRasterFrontBuffer);
+    RwRasterRenderFast(RwCameraGetRaster(Scene.camera), 0, 0);
+    RwRasterPopContext();
+    RsCameraBeginUpdate(Scene.camera);
+
+    static float extraMultiplierLocal = SCREEN_EXTRA_MULT_BASE_CAP;
+    static Int32 currentStrength;
+    float extraMultiplier = 1.0f;
+    float multiplier;
+
+    if (m_bFog)
+        Fog();
+
+    RwRGBA col;
+    RwRGBA col2;
+    col.red = CTimeCycle::GetPostFx1Red();
+    col.green = CTimeCycle::GetPostFx1Green();
+    col.blue = CTimeCycle::GetPostFx1Blue();
+    col.alpha = CTimeCycle::GetPostFx1Alpha();
+    col2.red = CTimeCycle::GetPostFx2Red();
+    col2.green = CTimeCycle::GetPostFx2Green();
+    col2.blue = CTimeCycle::GetPostFx2Blue();
+    col2.alpha = CTimeCycle::GetPostFx2Alpha();
+
+    if (m_bNightVision)
+    {
+        col.red = 64;
+        col.green = 64;
+        col.blue = 64;
+        col2.red = 64;
+        col2.green = 64;
+        col2.blue = 64;
+    }
+    if (m_bInfraredVision)
+    {
+        col.red = 64;
+        col.green = 64;
+        col.blue = 64;
+        col2.red = 64;
+        col2.green = 64;
+        col2.blue = 64;
+    }
+
+    col.red *= gfLaRiotsLightMult;
+    col.green *= gfLaRiotsLightMult;
+    col.blue *= gfLaRiotsLightMult;
+
+    if (FindPlayerPed(-1))
+    {
+        float extraMultiplierChangeRate = SCREEN_EXTRA_MULT_CHANGE_RATE * CTimer::GetTimeStep();
+        if (CMaths::Abs(FindPlayerPed(-1)->GetLightingFromCol(false) - extraMultiplierLocal) <
+            extraMultiplierChangeRate)
+            extraMultiplierLocal = FindPlayerPed(-1)->GetLightingFromCol(false);
+        else if (FindPlayerPed(-1)->GetLightingFromCol(false) > extraMultiplierLocal)
+            extraMultiplierLocal += extraMultiplierChangeRate;
+        else
+            extraMultiplierLocal -= extraMultiplierChangeRate;
+
+        if (extraMultiplierLocal > SCREEN_EXTRA_MULT_BASE_CAP)
+            extraMultiplierLocal = SCREEN_EXTRA_MULT_BASE_CAP;
+        extraMultiplier =
+            SCREEN_EXTRA_MULT_BASE_MULT * (1.0f - extraMultiplierLocal / SCREEN_EXTRA_MULT_BASE_CAP) + 1.0f;
+    }
+
+    multiplier = m_colour1Multiplier * extraMultiplier;
+    col.red = MAX(MIN(multiplier * col.red, 255.0f), 0.0f);
+    col.green = MAX(MIN(multiplier * col.green, 255.0f), 0.0f);
+    col.blue = MAX(MIN(multiplier * col.blue, 255.0f), 0.0f);
+    multiplier = m_colour2Multiplier * extraMultiplier;
+    col2.red = MAX(MIN(multiplier * col2.red, 255.0f), 0.0f);
+    col2.green = MAX(MIN(multiplier * col2.green, 255.0f), 0.0f);
+    col2.blue = MAX(MIN(multiplier * col2.blue, 255.0f), 0.0f);
+
+    col.red = MAX(MIN(col.red, 255.0f), 0.0f);
+    col.green = MAX(MIN(col.green, 255.0f), 0.0f);
+    col.blue = MAX(MIN(col.blue, 255.0f), 0.0f);
+    col2.red = MAX(MIN(col2.red, 255.0f), 0.0f);
+    col2.green = MAX(MIN(col2.green, 255.0f), 0.0f);
+    col2.blue = MAX(MIN(col2.blue, 255.0f), 0.0f);
+
+    if (m_bColorEnable)
+        ColourFilter(col, col2);
+
+    if (m_bDarknessFilter && !m_bNightVision && !m_bInfraredVision)
+    {
+        DarknessFilter(m_DarknessFilterAlpha);
+        Radiosity(m_DarknessFilterRadiosityIntensityLimit, 0, 2, 255);
+    }
+
+    if (m_bSpeedFXTestMode)
+        SpeedFXManualSpeedForThisFrame(1.0f);
+
+    if (m_bSpeedFX && m_bSpeedFXUserFlag && m_bSpeedFXUserFlagCurrentFrame)
+    {
+        CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+        bool bUseSpeedFX = true;
+
+        if (m_fSpeedFXManualSpeedCurrentFrame == 0.0f)
+        {
+            if (pVehicle)
+            {
+                Int32 vehicleType = pVehicle->GetVehicleType();
+                if (vehicleType == VEHICLE_TYPE_PLANE || vehicleType == VEHICLE_TYPE_HELI ||
+                    vehicleType == VEHICLE_TYPE_BOAT || vehicleType == VEHICLE_TYPE_TRAIN)
+                    bUseSpeedFX = false;
+                else if (vehicleType == VEHICLE_TYPE_CAR)
+                {
+                    CAutomobile *pCar = (CAutomobile *)pVehicle;
+                    if ((pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && pCar->m_fTyreTemp < 0.0)
+                    {
+                        float fFwdSpeed = DotProduct(pCar->m_vecMoveSpeed, pCar->GetMatrix().GetForward());
+                        if (fFwdSpeed > 0.2f)
+                        {
+                            fFwdSpeed = fFwdSpeed * (pCar->GetGasPedal() + 1.0f) * 2.0f;
+                            if (fFwdSpeed > 1.0f)
+                                fFwdSpeed = 1.0f;
+                            SpeedFXManualSpeedForThisFrame(fFwdSpeed);
+                            goto manualSpeed;
+                        }
+                    }
+                }
+            }
+            else
+                bUseSpeedFX = false;
+            if (CCutsceneMgr::IsCutsceneRunning())
+                bUseSpeedFX = false;
+            if (bUseSpeedFX)
+                SpeedFX(FindPlayerSpeed(-1).Magnitude());
+        }
+        else
+        {
+        manualSpeed:
+            SpeedFX(m_fSpeedFXManualSpeedCurrentFrame);
+        }
+    }
+
+    m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+    m_bSpeedFXUserFlagCurrentFrame = true;
+    m_bInCutscene = false;
+    if (CCutsceneMgr::IsCutsceneRunning() || CCutsceneMgr::IsCutsceneProcessing())
+        m_bInCutscene = true;
+
+    if (m_bNightVision)
+    {
+        if (!m_bInCutscene)
+        {
+            NightVision(m_NightVisionMainCol);
+            Grain(m_NightVisionGrainStrength, true);
+        }
+    }
+    else
+        m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
+
+    if (m_bInfraredVision && !m_bInCutscene)
+    {
+        InfraredVision(m_InfraredVisionCol, m_InfraredVisionMainCol);
+        Grain(m_InfraredVisionGrainStrength, true);
+    }
+
+    if (m_bRadiosity && !m_bDarknessFilter)
+    {
+        if (!m_bRadiosityBypassTimeCycleIntensityLimit)
+            Radiosity(CTimeCycle::GetHighLightMinIntensity(), m_RadiosityFilterPasses, m_RadiosityRenderPasses,
+                      m_RadiosityIntensity);
+        else
+            Radiosity(m_RadiosityIntensityLimit, m_RadiosityFilterPasses, m_RadiosityRenderPasses,
+                      m_RadiosityIntensity);
+    }
+
+    if (m_bRainEnable || currentStrength)
+    {
+        if (currentStrength < CWeather::Rain * 128.0f)
+            currentStrength++;
+        if (currentStrength > CWeather::Rain * 128.0f)
+            currentStrength--;
+        currentStrength = currentStrength < 0 ? 0 : currentStrength;
+        if (!CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && CWeather::UnderWaterness <= 0.0f &&
+            CGame::currArea == 0 && TheCamera.GetPosition().z <= 900.0f)
+            Grain(currentStrength / 4, true);
+    }
+
+    if (m_bGrainEnable)
+        Grain(m_grainStrength, true);
+
+    if (m_bHeatHazeFX || CWeather::HeatHaze > 0.0f || g_fxMan.m_foundHeatHazeInfo ||
+        CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+    {
+        if (m_bHeatHazeFX)
+            HeatHazeFX(1.0f, false);
+        else if (CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+            HeatHazeFX(1.0f, false);
+        else if (CWeather::HeatHaze > 0.0f)
+            HeatHazeFX(CWeather::HeatHazeFXControl, false);
+        else if (g_fxMan.m_foundHeatHazeInfo)
+            HeatHazeFX(1.0f, true);
+    }
+
+    static float gfWaterGreen;
+    float fWaterGreenMax = 24.0f;
+
+    if (m_waterEnable || CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+    {
+        float fDarknessMult = 1.0f;
+
+        if (m_bWaterDepthDarkness)
+        {
+            float fCurrentDepth = CWeather::WaterDepth;
+            if (fCurrentDepth > m_fWaterFullDarknessDepth)
+                fCurrentDepth = m_fWaterFullDarknessDepth;
+
+            fDarknessMult = 1.0f - fCurrentDepth / m_fWaterFullDarknessDepth;
+        }
+
+        RwRGBA col;
+        float fXoffsetFactor = 1.0f;
+        Int32 r = m_waterCol.red;
+        Int32 g = m_waterCol.green;
+        Int32 b = m_waterCol.blue;
+
+        Int32 plusR = 184;
+        Int32 plusG = 184 + gfWaterGreen;
+        Int32 plusB = 184;
+
+        r += plusR;
+        if (r > 255)
+            r = 255;
+        g += plusG;
+        if (g > 255)
+            g = 255;
+        b += plusB;
+        if (b > 255)
+            b = 255;
+
+        col.red = (float)r * fDarknessMult;
+        col.green = (float)g * fDarknessMult;
+        col.blue = (float)b * fDarknessMult;
+
+        gfWaterGreen += CTimer::GetTimeStep();
+        if (gfWaterGreen > fWaterGreenMax)
+            gfWaterGreen = fWaterGreenMax;
+
+        fXoffsetFactor = gfWaterGreen / fWaterGreenMax;
+
+        UnderWaterRipple(col, m_xoffset * fXoffsetFactor * (RsGlobal.screenWidth / 640.0f),
+                         m_yoffset * (RsGlobal.screenHeight / 448.0f), m_waterStrength, m_waterSpeed, m_waterFreq);
+    }
+    else
+        gfWaterGreen = 0.0f;
+
+    if (m_bCCTV)
+        CCTV();
+
+    static bool8 m_SavePhotoInGallery;
+    static bool8 done_wait_one_frame;
+    if (CWeapon::ms_bTakePhoto && FrontEndMenuManager.m_field5f)
+    {
+        CWeapon::ms_bTakePhoto = false;
+        m_bSavePhotoFromScript = false;
+    }
+    if (done_wait_one_frame == false)
+    {
+        if (CWeapon::ms_bTakePhoto)
+        {
+            if (FrontEndMenuManager.m_PrefsSavePhotosToGallery)
+                m_SavePhotoInGallery = true;
+            done_wait_one_frame = true;
+        }
+    }
+    else if (CWeapon::ms_bTakePhoto)
+    {
+        done_wait_one_frame = false;
+        CTimer::Suspend();
+        if (m_SavePhotoInGallery)
+        {
+            CVisibilityPlugins::RenderWeaponPedsForPC();
+            CVisibilityPlugins::ResetWeaponPedsForPC();
+            CFileMgr::SetDirMyDocuments();
+            uint32 file_count = 1;
+            sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
+            FILE *fp = fopen(gString, "r");
+            while (fp)
+            {
+                file_count++;
+                sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
+                fclose(fp);
+                fp = fopen(gString, "r");
+            }
+            JPegCompressScreenToFile(TheCamera, gString);
+            CFileMgr::SetDir("");
+        }
+        CTimer::Resume();
+        if (!FrontEndMenuManager.m_field33)
+        {
+            CSpecialFX::bSnapShotActive = true;
+            CSpecialFX::SnapShotFrames = 0;
+        }
+        m_SavePhotoInGallery = false;
+        CWeapon::ms_bTakePhoto = false;
+        m_bSavePhotoFromScript = false;
+    }
 }
