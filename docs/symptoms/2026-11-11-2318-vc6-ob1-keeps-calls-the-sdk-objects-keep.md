@@ -8,8 +8,13 @@ helper is inlined into every caller and dropped, while the SDK's own object for 
 the SDK's `d3d9vertexdeclaration.obj` doesn't. In `d3d9vertexbuffer.c`, `D3D9DynamicVertexBufferManagerCreate` (7f5940) is
 dropped, and `_rwD3D9DynamicVertexBufferRestore` and `_rwD3D9VertexBufferManagerOpen` differ.
 
-**Try:** `try-func.py <file> --flags /Ob1` (the later flag wins). Every matched function of `d3d9vertexdeclaration.c`,
-`d3d9vertexbuffer.c` and `babinwor.c` matches at `/Ob1`, with no source changed, and `_WorldSectorStreamGetSizeActual`
-comes back in `babinwor.c`. It isn't the whole SDK: `/Ob1` makes `d3d9device.c` (11 failed), `rpmatfx.c` (24),
-`rpskin.c` (7), `bageomet.c` (4) and `baframe.c` (2) worse. So these files look built at `/Ob1`, which takes a per-file flag
-in `tools/build.py`; until then they stay on `config/renderware-cl13.txt`.
+**Try:** `try-func.py <file> --flags /Ob1` (the later flag wins). Every matched function of `d3d9vertexdeclaration.c` and
+`d3d9vertexbuffer.c` matches at `/Ob1`, with no source changed. Neither file has a `__forceinline`, `__inline` or
+`auto_inline` pragma, so nothing in their SDK objects is inlined across functions, which is what `/Ob1` gives. It isn't
+the whole SDK: `/Ob1` makes `d3d9device.c` (11 failed), `rpmatfx.c` (24), `rpskin.c` (7), `bageomet.c` (4) and
+`baframe.c` (2) worse. So these two look built at `/Ob1`, which takes a per-file flag in `tools/build.py`; until then they
+stay on `config/renderware-cl13.txt`.
+
+`babinwor.c` also has no failures at `/Ob1`, but only because its one failure at `/Ob2` is a draft's
+(`WorldSectorStreamGetSizeActual`, which VC6 inlines away): its notes say the SDK's object inlines that static into
+`RpWorldStreamWrite`, which `/Ob1` wouldn't, so it's no evidence for `/Ob1` there.
