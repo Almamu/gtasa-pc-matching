@@ -30,7 +30,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a0610,src/Game/Effects/fx.cpp,?AddWheelSand@Fx_c@@QAEXPAVCVehicle@@VCVector@@EM@Z,matching,944,90,,,,
 4a09c0,src/Game/Effects/fx.cpp,?AddWheelDust@Fx_c@@QAEXPAVCVehicle@@VCVector@@EM@Z,matching,944,90,,,,
 4a0d70,src/Game/Effects/fx.cpp,?TriggerWaterHydrant@Fx_c@@QAEXAAVCVector@@@Z,matching,112,90,,,,
-4a0de0,src/Game/Effects/fx.cpp,?TriggerGunshot@Fx_c@@QAEXPAVCEntity@@AAVCVector@@1_N@Z,nonmatching,448,90,,,,
+4a0de0,src/Game/Effects/fx.cpp,?TriggerGunshot@Fx_c@@QAEXPAVCEntity@@AAVCVector@@1_N@Z,matching,448,90,,,,
 4a0fa0,src/Game/Effects/fx.cpp,?TriggerTankFire@Fx_c@@QAEXAAVCVector@@0@Z,matching,208,90,,,,
 4a1070,src/Game/Effects/fx.cpp,?TriggerWaterSplash@Fx_c@@QAEXAAVCVector@@@Z,matching,112,90,,,,
 4a10e0,src/Game/Effects/fx.cpp,?TriggerBulletSplash@Fx_c@@QAEXAAVCVector@@@Z,matching,112,90,,,,

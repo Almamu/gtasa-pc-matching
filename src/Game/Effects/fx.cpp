@@ -822,8 +822,8 @@ void Fx_c::TriggerWaterHydrant(CVector &pos)
     }
 }
 
-#ifdef NONMATCHING
-// The original has pos in esi and this in edi, where this has them in edi and ebx, and doesn't push ebx.
+// Android passes CVector(offset) to Multiply3x3, sets pMatrix before zeroing offset and frees pAimMat inside the if (pMatrix);
+// each of the three gives other registers or jumps
 void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDoFlash)
 {
     CVector vec = TheCamera.GetPosition() - pos;
@@ -839,15 +839,15 @@ void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDo
     if (pEntity)
     {
         offset = pos - pEntity->GetPosition();
-        offset = Multiply3x3(CVector(offset), pEntity->GetMatrix());
+        offset = Multiply3x3(offset, pEntity->GetMatrix());
         pMatrix = pEntity->GetRwMatrix();
     }
     else
     {
         pAimMat = g_fxMan.FxRwMatrixCreate();
         CreateMatFromVec(pAimMat, &pos, &dir);
-        pMatrix = pAimMat;
         offset.x = offset.y = offset.z = 0.0f;
+        pMatrix = pAimMat;
     }
 
     FxSystem_c *fxSysPtr;
@@ -878,14 +878,13 @@ void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDo
 
             fxSysPtr->PlayAndKill();
         }
+    }
 
-        if (pAimMat)
-        {
-            g_fxMan.FxRwMatrixDestroy(pAimMat);
-        }
+    if (pAimMat)
+    {
+        g_fxMan.FxRwMatrixDestroy(pAimMat);
     }
 }
-#endif
 
 void Fx_c::TriggerTankFire(CVector &pos, CVector &dir)
 {
