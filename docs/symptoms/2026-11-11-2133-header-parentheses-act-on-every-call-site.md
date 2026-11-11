@@ -8,7 +8,7 @@ Family: floats
 **What it is:** `return (a + b);` in the inline does the same as wrapping each call, `x = (DotProduct(u, v));`. Matched
 functions that already wrap their call (`CPhysical::ApplySpringDampening`'s `(DotProduct(...))`, #1713) don't move when the
 header gains the brackets; those that call it bare do. So a header form is only right if every inlined use wants it.
-A sweep of ~85 header variants over all 810 drafts and every matched function (helpers in
+A sweep of ~100 header variants over all 810 drafts and every matched function (helpers in
 `/home/owner/.cache/gtasa-pc/helpers/nhdr/`) found:
 
 - `DotProduct` bracketed: 13 drafts closer, `CGlass::BreakGlassPhysically` (71cf50) matching, but 8 matched functions

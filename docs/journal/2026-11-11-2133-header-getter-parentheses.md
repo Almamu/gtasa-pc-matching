@@ -1,7 +1,7 @@
 # Header getter parentheses sweep
 
 A scripted sweep of the inline getters and helpers in `src/Game/**/*.h` (#1706, #1783, #1813 found brackets in
-`setpieces.h`, `pathfind.h`, `train.h` and `cargen.h` getters that fixed several functions at once). For each of ~85
+`setpieces.h`, `pathfind.h`, `train.h` and `cargen.h` getters that fixed several functions at once). For each of ~100
 variants (round 1: every single-expression return; round 2: sub-term brackets in Vector.h/Vector2D.h and combinations;
 round 3: the encoders) the loop scored all 810 drafts with report.py's fuzzy measure, fingerprinted every matched
 function's compiled bytes and relocations, and ran the full build whenever a draft rose
