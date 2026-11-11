@@ -231,6 +231,12 @@ __local_src_Game_Core_Camera_?fGroundHeight@?1??CalculateGroundHeight@CCamera@@Q
 __local_src_Game_Core_Camera_?fGroundHeightBase@?1??CalculateGroundHeight@CCamera@@QAEMI@Z@4MA,unk_b70028
 __local_src_Game_Core_Camera_?fGroundHeightTop@?1??CalculateGroundHeight@CCamera@@QAEMI@Z@4MA,unk_b7002c
 __local_src_Game_Core_Camera_?fLastPosnCalcuation@?1??CalculateGroundHeight@CCamera@@QAEMI@Z@4VCVector@@A,unk_b70034
+__local_src_Game_Core_Camera_?fTestFixedSyphonPedCatchUp@?DF@??StartTransition@CCamera@@QAEXF@Z@4MA,unk_8cccc8
+__local_src_Game_Core_Camera_?fTestFixedSyphonPedDuration@?DF@??StartTransition@CCamera@@QAEXF@Z@4IA,unk_8cccc4
+__local_src_Game_Core_Camera_?fTestFixedSyphonPedMoving@?DF@??StartTransition@CCamera@@QAEXF@Z@4MA,unk_8ccccc
+__local_src_Game_Core_Camera_?fTestSyphonPedCatchUp@?EF@??StartTransition@CCamera@@QAEXF@Z@4MA,unk_8cccc0
+__local_src_Game_Core_Camera_?fTestSyphonPedDuration@?EF@??StartTransition@CCamera@@QAEXF@Z@4IA,unk_8cccbc
+__local_src_Game_Core_Camera_?fTestSyphonPedMoving@?EF@??StartTransition@CCamera@@QAEXF@Z@4MA,unk_b70044
 __local_src_Game_Core_Camera_?farFOV@?BJ@??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd40
 __local_src_Game_Core_Camera_?farFOVPlane@?BF@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd84
 __local_src_Game_Core_Camera_?femalePartsOffset@?7??GetLookAtPositionOnTarget@CIdleCam@@QAEXPAVCEntity@@PAVCVector@@@Z@4MA,unk_8ccc8c
@@ -400,6 +406,7 @@ __real@3f2b851f,unk_8631c8
 __real@3f400000,unk_858f34
 __real@3f490fdb,unk_859ab0
 __real@3f666666,unk_858c20
+__real@3f75be0c,unk_8631e0
 __real@3f800000,fOne
 __real@3f847ae147ae147b,unk_85a308
 __real@3fb33333,unk_859994
@@ -413,6 +420,7 @@ __real@4024000000000000,unk_859ea8
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
 __real@40800000,unk_858b90
+__real@40833faf,unk_8631dc
 __real@40900000,unk_863214
 __real@40a00000,unk_858c80
 __real@40c00000,unk_858b44

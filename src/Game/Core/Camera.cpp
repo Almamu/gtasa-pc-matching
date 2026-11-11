@@ -4788,6 +4788,281 @@ void CCamera::CalculateDerivedValues(bool bMirror, bool bUpdateOrientation)
     }
 }
 
+// PC tests its modes in another order than Android's, has no ResetKeyboardStatics to set, keeps the fixed-syphon and
+// aim-weapon transition settings in statics, and in MODE_FOLLOWPED picks the transition beta by how far the camera is
+// turned (by nothing here, as the difference is always 0), where Android adds PI and the offset unconditionally
+void CCamera::StartTransition(Int16 Mode)
+{
+    Int16 nOldMode = Cams[ActiveCam].Mode;
+
+    m_bItsOkToLookJustAtThePlayer = false;
+    m_bUseTransitionBeta = false;
+
+    m_fFractionInterToStopMoving = 0.25f;
+    m_fFractionInterToStopCatchUp = 0.75f;
+
+    // make the ped face the way the camera was looking when leaving an aiming mode
+    if (Cams[ActiveCam].Mode == CCam::MODE_SNIPER || Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+        Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS || Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+        Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+        Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+        Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
+        Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+        Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+        Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_CAMERA ||
+        Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT)
+    {
+        if (pTargetEntity->GetIsTypePed())
+        {
+            float CamDirection;
+            CamDirection = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
+            ((CPed *)pTargetEntity)->m_fCurrentHeading = CamDirection;
+            ((CPed *)pTargetEntity)->m_fDesiredHeading = CamDirection;
+        }
+    }
+
+    Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
+    if (Cams[ActiveCam].CamTargetEntity)
+        Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+    Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+    Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+    Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
+    Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
+    Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
+
+    switch (Mode)
+    {
+    case CCam::MODE_SNIPER:
+    case CCam::MODE_ROCKETLAUNCHER:
+    case CCam::MODE_M16_1STPERSON:
+    case CCam::MODE_SNIPER_RUNABOUT:
+    case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
+    case CCam::MODE_1STPERSON_RUNABOUT:
+    case CCam::MODE_M16_1STPERSON_RUNABOUT:
+    case CCam::MODE_FIGHT_CAM_RUNABOUT:
+    case CCam::MODE_HELICANNON_1STPERSON:
+    case CCam::MODE_CAMERA:
+    case CCam::MODE_ROCKETLAUNCHER_HS:
+    case CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS:
+        if (FindPlayerVehicle(-1, false))
+            Cams[ActiveCam].Beta = CMaths::ATan2(FindPlayerVehicle(-1, false)->GetMatrix().GetForward().x,
+                                                 FindPlayerVehicle(-1, false)->GetMatrix().GetForward().y);
+        else
+            Cams[ActiveCam].Beta =
+                CMaths::ATan2(CWorld::Players[CWorld::PlayerInFocus].pPed->GetMatrix().GetForward().x,
+                              CWorld::Players[CWorld::PlayerInFocus].pPed->GetMatrix().GetForward().y);
+        Cams[ActiveCam].Alpha = 0.0f;
+        break;
+    case CCam::MODE_FOLLOWPED:
+    {
+        float CamOffsetForHack = 55.0f * PI / 180.0f;
+
+        if (m_bJustCameOutOfGarage)
+        {
+            Cams[ActiveCam].Beta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
+            Cams[ActiveCam].m_fTransitionBeta = 0.0f;
+        }
+
+        if (m_bTargetJustCameOffTrain)
+            m_bCamDirectlyInFront = true;
+
+        if (Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
+        {
+            m_bUseTransitionBeta = true;
+            float TargetOrientation = 0.0f;
+            float TempBeta = 0.0f;
+            TempBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+            TargetOrientation = TempBeta;
+            float CamDiff = TempBeta - TargetOrientation;
+            while (CamDiff > PI)
+                CamDiff -= TWOPI;
+            while (CamDiff < -PI)
+                CamDiff += TWOPI;
+            if (CMaths::Abs(CamDiff) > HALFPI)
+                Cams[ActiveCam].m_fTransitionBeta = TempBeta + CamOffsetForHack;
+            else
+                Cams[ActiveCam].m_fTransitionBeta = TempBeta + (PI + CamOffsetForHack);
+        }
+        break;
+    }
+    case CCam::MODE_BEHINDCAR:
+        Cams[ActiveCam].BetaSpeed = 0.0f;
+        break;
+    case CCam::MODE_BEHINDBOAT:
+        Cams[ActiveCam].BetaSpeed = 0.0f;
+        break;
+    case CCam::MODE_CAM_ON_A_STRING:
+        if (m_bLookingAtPlayer == true && !m_bJustCameOutOfGarage)
+        {
+            m_bUseTransitionBeta = true;
+            bool FixedModeSpecialCaseActive = false;
+            if (Cams[ActiveCam].Mode == CCam::MODE_FIXED)
+                FixedModeSpecialCaseActive = true;
+            float CurrentCamBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+            if (FixedModeSpecialCaseActive)
+                Cams[ActiveCam].m_fTransitionBeta = CurrentCamBeta;
+            else
+                Cams[ActiveCam].m_fTransitionBeta = CurrentCamBeta;
+        }
+        break;
+    case CCam::MODE_PED_DEAD_BABY:
+        Cams[ActiveCam].Alpha = 15.0f * PI / 180.0f;
+        break;
+    }
+
+    float fTempBeta = Cams[ActiveCam].Beta;
+    if ((Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED && Mode == CCam::MODE_CAM_ON_A_STRING) ||
+        (Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING && Mode == CCam::MODE_FOLLOWPED))
+    {
+        Cams[ActiveCam].Mode = Mode;
+    }
+    else
+    {
+        Cams[ActiveCam].Init();
+        Cams[ActiveCam].Mode = Mode;
+        Cams[ActiveCam].Beta = fTempBeta;
+    }
+
+    m_uiTransitionDuration = 1350;
+
+    bool bGoingFromSyphonToPed = false;
+    if (Mode == CCam::MODE_SYPHON && nOldMode == CCam::MODE_SYPHON_CRIM_IN_FRONT)
+    {
+        m_uiTransitionDuration = 1800;
+    }
+    else if (Mode == CCam::MODE_CAM_ON_A_STRING &&
+             (nOldMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || nOldMode == CCam::MODE_FOLLOWPED ||
+              nOldMode == CCam::MODE_SYPHON || nOldMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON ||
+              nOldMode == CCam::MODE_AIMWEAPON))
+    {
+        m_fFractionInterToStopMoving = 0.1f;
+        m_fFractionInterToStopCatchUp = 0.9f;
+        m_uiTransitionDuration = 750;
+    }
+    else if (nOldMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+    {
+        static float fTestFixedSyphonPedMoving = 0.2f;
+        static float fTestFixedSyphonPedCatchUp = 0.8f;
+        static UInt32 fTestFixedSyphonPedDuration = 1000;
+
+        m_fFractionInterToStopMoving = fTestFixedSyphonPedMoving;
+        m_fFractionInterToStopCatchUp = fTestFixedSyphonPedCatchUp;
+        m_uiTransitionDuration = fTestFixedSyphonPedDuration;
+    }
+    else if (nOldMode == CCam::MODE_FIXED)
+    {
+        m_fFractionInterToStopMoving = 0.05f;
+        m_fFractionInterToStopCatchUp = 0.95f;
+    }
+    else if (m_bPlayerWasOnBike && Mode == CCam::MODE_FOLLOWPED && nOldMode == CCam::MODE_CAM_ON_A_STRING)
+    {
+        m_uiTransitionDuration = 800;
+        m_fFractionInterToStopMoving = 0.02f;
+        m_fFractionInterToStopCatchUp = 0.98f;
+    }
+    else if ((Mode == CCam::MODE_CAM_ON_A_STRING || Mode == CCam::MODE_BEHINDBOAT) &&
+             (nOldMode == CCam::MODE_SNIPER_RUNABOUT || nOldMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+              nOldMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS || nOldMode == CCam::MODE_1STPERSON_RUNABOUT ||
+              nOldMode == CCam::MODE_M16_1STPERSON_RUNABOUT || nOldMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+              nOldMode == CCam::MODE_CAMERA))
+    {
+        m_fFractionInterToStopMoving = 0.0f;
+        m_fFractionInterToStopCatchUp = 1.0f;
+        m_uiTransitionDuration = 1;
+    }
+    else if (Mode == CCam::MODE_AIMWEAPON)
+    {
+        static float fTestSyphonPedMoving = 0.0f;
+        static float fTestSyphonPedCatchUp = 1.0f;
+        static UInt32 fTestSyphonPedDuration = 400;
+
+        m_fFractionInterToStopMoving = fTestSyphonPedMoving;
+        m_fFractionInterToStopCatchUp = fTestSyphonPedCatchUp;
+        m_uiTransitionDuration = fTestSyphonPedDuration;
+        bGoingFromSyphonToPed = true;
+    }
+    else if ((Mode == CCam::MODE_FOLLOWPED || Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT || Mode == CCam::MODE_SYPHON ||
+              Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON) &&
+             (nOldMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || nOldMode == CCam::MODE_FOLLOWPED ||
+              nOldMode == CCam::MODE_SYPHON || nOldMode == CCam::MODE_AIMWEAPON))
+    {
+        m_fFractionInterToStopMoving = 0.1f;
+        m_fFractionInterToStopCatchUp = 0.9f;
+        m_uiTransitionDuration = 350;
+        bGoingFromSyphonToPed = true;
+    }
+    else
+    {
+        m_uiTransitionDuration = 1350;
+    }
+
+    m_uiTransitionState = 1;
+    m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
+    m_uiTransitionJUSTStarted = 1;
+
+    if (m_vecDoingSpecialInterPolation)
+    {
+        m_cvecStartingSourceForInterPol = SourceDuringInter;
+        m_cvecStartingTargetForInterPol = TargetDuringInter;
+        m_cvecStartingUpForInterPol = UpDuringInter;
+        m_fStartingAlphaForInterPol = m_fAlphaDuringInterPol;
+        m_fStartingBetaForInterPol = m_fBetaDuringInterPol;
+    }
+    else
+    {
+        m_cvecStartingSourceForInterPol = Cams[ActiveCam].Source;
+        m_cvecStartingTargetForInterPol = Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter;
+        m_cvecStartingUpForInterPol = Cams[ActiveCam].Up;
+        m_fStartingAlphaForInterPol = Cams[ActiveCam].m_fTrueAlpha;
+        m_fStartingBetaForInterPol = Cams[ActiveCam].m_fTrueBeta;
+    }
+
+    Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
+    Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
+    Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
+    Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
+    Cams[ActiveCam].Mode = Mode;
+    if (Cams[ActiveCam].CamTargetEntity)
+        Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+    Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+    Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+    m_uiTransitionState = 1;
+    m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
+    m_uiTransitionJUSTStarted = 1;
+    m_fStartingFOVForInterPol = Cams[ActiveCam].FOV;
+    m_cvecSourceSpeedAtStartInter = Cams[ActiveCam].m_cvecSourceSpeedOverOneFrame;
+    m_cvecTargetSpeedAtStartInter = Cams[ActiveCam].m_cvecTargetSpeedOverOneFrame;
+    m_cvecUpSpeedAtStartInter = Cams[ActiveCam].m_cvecUpOverOneFrame;
+    m_fAlphaSpeedAtStartInter = Cams[ActiveCam].m_fAlphaSpeedOverOneFrame;
+    m_fBetaSpeedAtStartInter = Cams[ActiveCam].m_fBetaSpeedOverOneFrame;
+    m_fFOVSpeedAtStartInter = Cams[ActiveCam].m_fFovSpeedOverOneFrame;
+
+    if (!m_bLookingAtPlayer)
+    {
+        if (m_bScriptParametersSetForInterPol == true)
+        {
+            m_fFractionInterToStopMoving = m_fScriptPercentageInterToStopMoving;
+            m_fFractionInterToStopCatchUp = m_fScriptPercentageInterToCatchUp;
+            m_uiTransitionDuration = m_fScriptTimeForInterPolation;
+        }
+        m_uiTransitionDurationTargetCoors = m_uiTransitionDuration;
+        m_fFractionInterToStopMovingTarget = m_fFractionInterToStopMoving;
+        m_fFractionInterToStopCatchUpTarget = m_fFractionInterToStopCatchUp;
+    }
+    else
+    {
+        m_uiTransitionDurationTargetCoors = bGoingFromSyphonToPed ? 350 : 600;
+        m_fFractionInterToStopMovingTarget = 0.0f;
+        m_fFractionInterToStopCatchUpTarget = 1.0f;
+    }
+}
+
+void CCamera::StartTransitionWhenNotFinishedInter(Int16 Mode)
+{
+    m_vecDoingSpecialInterPolation = true;
+    StartTransition(Mode);
+}
+
 // the cinema camera's shot sequences, one per vehicle kind, cycled through by the ProcessObbeCinemaCamera* functions
 // below; the entry after the cycle is where they end up when no shot can start
 Int32 SequenceOfCarCams[12] = {MOVIECAM20, MOVIECAM22, MOVIECAM7, MOVIECAM3,  MOVIECAM22, MOVIECAM1,
