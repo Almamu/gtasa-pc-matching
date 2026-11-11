@@ -49,7 +49,8 @@ CWeaponInfo *CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel
 // The test the positive way round, with the body inside it and `return -1` after, gives the original's blocks but for
 // the default, which still jumps into the else's `add`. Only a volatile read of WeaponType in the default reloads it
 // from the argument slot, and then the default is the dispatch's fall-through (31 bytes) in any case order, with its
-// return inside or after the switch
+// return inside or after the switch. Also tried (n3c2): Android's line layout (the range test positive around the rest,
+// `return -1` last), the default first or as its own return, switching on a local copy with no default (9 instructions off)
 int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
 {
     if (WeaponType < WEAPONTYPE_PISTOL || WeaponType > WEAPONTYPE_TEC9)

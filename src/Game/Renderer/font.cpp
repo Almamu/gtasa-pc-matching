@@ -421,7 +421,9 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 // line is always copied into NewTempChars ahead of the rest of the string. A draft, 0x3c1 bytes against 0x3c0: the
 // original keeps FirstWord in bl from the start and tests the loop's `*pNewStringChars` twice on the way in, where cl
 // keeps FirstWord in a frame slot, uses ebx for 0, and jumps into the loop. bool, UInt8, an extra local, and Int32 or
-// declaration-time zeroes for NumberLines and NumberSpaces (the original zeroes both first) didn't change that
+// declaration-time zeroes for NumberLines and NumberSpaces (the original zeroes both first) didn't change that. The
+// original sets fCurrentX in an if/else (a store of 0 in the else); that form alone takes 94 to 92 instructions. 1 to 6
+// valued locals: no change (n3c2)
 Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
 {
     char *pNewStringChars = NewStringChars;
