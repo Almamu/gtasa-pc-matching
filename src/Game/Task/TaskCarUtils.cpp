@@ -1160,48 +1160,44 @@ bool CCarEnterExit::IsVehicleStealable(const CVehicle &vehicleToSteal, const CPe
     return false;
 }
 
-#ifdef NONMATCHING
-// One byte differs: the original has fld [edi + ecx + 0xc] for the radius, ours [ecx + edi + 0xc]. Pointer forms of the
-// access, a local for the array and a local for the centre all make it worse or leave it.
 bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, CVehicle &vehicle,
                                                                const CVector &door_pos)
 {
-    if (vehicle.m_nModelIndex != 577)
+    if (vehicle.m_nModelIndex == 577)
+        return false;
+
+    CColModel &cm = vehicle.GetColModel();
+    CCollisionData *pColData = cm.GetCollisionData();
+    CMatrix &mat = vehicle.GetMatrix();
+    CMatrix objspace_mat;
+    Invert(mat, objspace_mat);
+    CVector objspace_pedpos;
+    objspace_pedpos.FromMultiply(objspace_mat, ped.GetPosition());
+    CVector objspace_doorpos;
+    objspace_doorpos.FromMultiply(objspace_mat, door_pos);
+
+    CColSphere csphere;
+    CColLine line;
+    int i;
+
+    line.m_vecStart = objspace_pedpos;
+    line.m_vecEnd = objspace_doorpos;
+    line.m_vecEnd.z = line.m_vecStart.z;
+
+    for (i = 0; i < pColData->m_nNoOfSpheres; i++)
     {
-        CColModel &cm = vehicle.GetColModel();
-        CCollisionData *pColData = cm.GetCollisionData();
-        CMatrix &mat = vehicle.GetMatrix();
-        CMatrix objspace_mat;
-        Invert(mat, objspace_mat);
-        CVector objspace_pedpos;
-        objspace_pedpos.FromMultiply(objspace_mat, ped.GetPosition());
-        CVector objspace_doorpos;
-        objspace_doorpos.FromMultiply(objspace_mat, door_pos);
-
-        CColSphere csphere;
-        CColLine line;
-        int i;
-
-        line.m_vecStart = objspace_pedpos;
-        line.m_vecEnd = objspace_doorpos;
-        line.m_vecEnd.z = line.m_vecStart.z;
-
-        for (i = 0; i < pColData->m_nNoOfSpheres; i++)
-        {
-            csphere.m_vecCentre = pColData->m_pSphereArray[i].m_vecCentre;
-            csphere.m_vecCentre.z = line.m_vecStart.z;
-            csphere.m_fRadius = pColData->m_pSphereArray[i].m_fRadius;
-            bool isects = CCollision::TestLineSphere(line, csphere);
-            if (isects)
-                break;
-        }
-
-        if (i != pColData->m_nNoOfSpheres)
-            return true;
+        csphere.m_vecCentre = pColData->m_pSphereArray[i].m_vecCentre;
+        csphere.m_vecCentre.z = line.m_vecStart.z;
+        csphere.m_fRadius = pColData->m_pSphereArray[i].m_fRadius;
+        bool isects = CCollision::TestLineSphere(line, csphere);
+        if (isects)
+            break;
     }
+
+    if (i != pColData->m_nNoOfSpheres)
+        return true;
     return false;
 }
-#endif
 
 #ifdef NONMATCHING
 // From Android's. Every block lines up with the original's, but cl gives this ebp and pAnim ebx where the original has
