@@ -85,10 +85,6 @@ void CRoadBlocks::ClearScriptRoadBlocks()
     }
 }
 
-// Draft: 7 bytes off. The original stores VecAlongRoadBlock.z after the first fsubp, cl one instruction before it. Tried:
-// the x, y and z stores in every order, the CVector constructor (a temporary copied through integer registers), a
-// CVector2D, two floats, Android's VecAlongRoad assigned or built, its z copied, and the subtraction swapped
-#ifdef NONMATCHING
 bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector &VecAlongRoadBlock)
 {
     CPathNode *pNode = ThePaths.FindNodePointer(Node);
@@ -114,7 +110,6 @@ bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector 
 
     return true;
 }
-#endif
 
 bool CRoadBlocks::ClearSpaceForRoadBlockObject(CVector BoxMinTrans, CVector BoxMaxTrans)
 {

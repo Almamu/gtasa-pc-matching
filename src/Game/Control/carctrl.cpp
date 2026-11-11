@@ -8163,13 +8163,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
 
 // Unlike Android's: both links' regions are checked before their directions are read, the target point is a CVector
 // (z = 0) built from the link and pulled back by 0.35 of the distance, the target entity's position is copied to
-// TargetCoors once for the RAMCAR/BLOCKCAR/ESCORT cases, and the gas and brake are MIN(limit, x) in an if/else. Same
-// instructions, stack slots and size as the original; only the x87 scheduling differs in three places (the four link
-// coordinates at the top, the Target CVector and the CarToFirstNode arguments): the original issues the next link's
-// address arithmetic and coordinate load before the faddp/fstp of the previous sum, where this finishes the sum first.
-// Not moved by: the locals' count (dummy locals 1 to 8), their declaration order, CVector or pointer locals for the
-// links, `* 0.125f` or `pLinks + GetIndex()` forms of the header accessors, dropping DotP or the orientation locals
-// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
+// TargetCoors once for the RAMCAR/BLOCKCAR/ESCORT cases, and the gas and brake are MIN(limit, x) in an if/else. The x87
+// order of the link coordinates came from the brackets in CCarPathLink::GetCoorsX/Y's returns (pathfind.h).
 void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                float *pBrakePedal, bool *pHandBrake)
 {
