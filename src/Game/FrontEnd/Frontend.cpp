@@ -2118,7 +2118,10 @@ void CMenuManager::DrawFrontEnd()
 // right, (w - StretchX(256), 0, w, StretchY(256)), come out as three blocks with the screen width in ecx, eax and edx,
 // and BACKGROUND3's shares its tail with BACKGROUND8's, while cl merges BACKGROUND3's into BACKGROUND2's. Every order of
 // the five case groups (120) and several spellings of BACKGROUND3's rectangle kept the merge, and the scratch registers
-// of the rest of the function are rotated from there on
+// of the rest of the function are rotated from there on. In the original BACKGROUND3's block and BACKGROUND8's share
+// everything from StretchY's push on (the push ahead of the fsubr in both); `default:` for BACKGROUND8, an if/else chain,
+// casts, int arguments or 0 for the top don't change it, and brackets round one of BACKGROUND3's arguments give it a
+// whole block of its own (0x5c bytes longer)
 void CMenuManager::DrawBackground()
 {
     if (!TexturesLoaded)
