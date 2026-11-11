@@ -815,8 +815,8 @@ RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpComb
     return matrix;
 }
 
-/* With RwMatrixMultiply inlined, the original gives each of its returns an epilogue of its own where cl jumps to a shared
- * one, and holds matrix in ebp and the flags in ebx where cl swaps them */
+#endif
+
 RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCombineType combineOp)
 {
     switch (combineOp)
@@ -842,12 +842,14 @@ RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCom
     }
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
-        return NULL;
+        matrix = NULL;
+        break;
     }
 
     return matrix;
 }
 
+#ifdef NONMATCHING
 /* MatrixQueryRotate inlined. Apart from operand order (the centre's products load the matrix's position first, 1 - up.y
  * and 1 - at.z are fsubr) and the order of the stores to mISubMat, the original's constant for 180 / rwPI is
  * 0x42652ee1, one unit in the last place above the 0x42652ee0 that cl folds it to. */
