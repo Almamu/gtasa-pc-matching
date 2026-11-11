@@ -1924,20 +1924,19 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
     return false;
 }
 #endif
-#ifdef NONMATCHING
-// The original's frame has one more float (0x1c), a copy of line.m_vecStart in three slots (z, y, x) for its
-// squared magnitude, and loads the centre's components before the radius. A local copy of the start got closer
-// (184 bytes against 232) but lost the frame's other slots
+// FAKEMATCH (#1692): the parentheses round fMagnitude's and c's calls are only there for the match: they set which values
+// cl keeps on the x87 stack (the centre and radius, with the start copied to the frame) and the order of the dot
+// product's terms. fMagSqr gives the frame its extra float, and the negated test the original's test ah, 1
 bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
 {
     CVector vecDirection = line.m_vecEnd - line.m_vecStart;
-    float fMagnitude = vecDirection.Magnitude();
+    float fMagnitude = (vecDirection.Magnitude());
 
     CVector vec = sphere.m_vecCentre - line.m_vecStart;
 
     if (fMagnitude < 0.000001f)
     {
-        if (vec.MagnitudeSqr() > sphere.m_fRadius * sphere.m_fRadius)
+        if (!(vec.MagnitudeSqr() <= sphere.m_fRadius * sphere.m_fRadius))
             return false;
         return true;
     }
@@ -1945,9 +1944,10 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
     float fDistance = DotProduct(vecDirection, vec);
 
     float b = -2.0f * fDistance;
-    float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
-              2.0f * DotProduct(line.m_vecStart, sphere.m_vecCentre) - sphere.m_fRadius * sphere.m_fRadius;
-    float d = b * b - 4.0f * CMaths::Sqr(fMagnitude) * c;
+    float fMagSqr = CMaths::Sqr(fMagnitude);
+    float c = (sphere.m_vecCentre.MagnitudeSqr()) + (line.m_vecStart.MagnitudeSqr()) -
+              2.0f * DotProduct(line.m_vecStart, sphere.m_vecCentre) - CMaths::Sqr(sphere.m_fRadius);
+    float d = b * b - 4.0f * fMagSqr * c;
     if (d < 0.0f)
         return false;
 
@@ -1956,7 +1956,6 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
         return false;
     return true;
 }
-#endif
 
 float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
 {
