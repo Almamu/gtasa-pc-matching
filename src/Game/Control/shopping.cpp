@@ -84,17 +84,16 @@ int32 CShopping::GetItemIndex(uint32 key)
     return -1;
 }
 
+// Android returns from each branch; one return of key gives LoadStats's inlined copy the original's stack slot for it
 uint32 CShopping::GetKey(const char *pTag, int32 section)
 {
     uint32 key;
 
     if (section == ClothesPrices || section == TattoosPrices || section == HaircutPrices)
-        return CKeyGen::GetUppercaseKey(pTag);
-
-    if (section == WeaponsPrices)
-        return CWeaponInfo::FindWeaponType(pTag);
-
-    if (section != CarPaintJobPrices)
+        key = CKeyGen::GetUppercaseKey(pTag);
+    else if (section == WeaponsPrices)
+        key = CWeaponInfo::FindWeaponType(pTag);
+    else if (section != CarPaintJobPrices)
     {
         key = -1;
         CModelInfo::GetModelInfo(pTag, (int32 *)&key);
@@ -130,8 +129,6 @@ int32 GetChangingStatIndex(const char *pString)
     return -1;
 }
 
-#ifdef NONMATCHING
-// Close: the original keeps what GetKey returns in another slot, and reloads ms_numBuyableItems around the stat calls
 void CShopping::LoadStats()
 {
     int32 fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
@@ -204,7 +201,6 @@ void CShopping::LoadStats()
 
     CFileMgr::CloseFile(fid);
 }
-#endif
 
 void CShopping::LoadPrices(const char *pSectionName)
 {
