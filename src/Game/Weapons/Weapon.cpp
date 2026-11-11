@@ -2696,6 +2696,8 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 // reads it afterwards; cl 13 drops the dead variable, so `this` goes to ebx instead of ebp and every register after it
 // differs, and the dot product with the moon's direction is scheduled slightly differently. Tried: the test as one
 // condition with bFiredByPlayer, returning through it, bool8, the dot product's operands swapped or in a local.
+// Also tried (2026-11-11): reads of bFiredByPlayer after the return, an empty if on it, volatile, the flag set by
+// assignment, in an if/else, or tested in a second if (590 bytes, the closest, but it then tests the flag)
 bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn)
 {
     CWeaponInfo *pWeaponInfo;

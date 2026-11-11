@@ -2872,6 +2872,7 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 // otherwise. Tried: the locals at the top in five other orders, fHitGround initialised, the 2D magnitude declared at
 // the top or the block, vecLandSpeed declared before pAnim, and inline getters in place of members (GetModelIndex,
 // GetMoveSpeed, GetRwObject, GetPosition for fOldZPos, m_nPedState for GetPedState)
+// Also tried (2026-11-11): valued-locals probes and a parenthesis search (the x term of mag2d's sum in parentheses: 108)
 int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     float aLegLineRatios[2] = {1.0f, 1.0f};

@@ -2637,6 +2637,8 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 // instructions up to the epilogue (ours schedules `mov al, 1` before the pops in the copy, as for any non-final return).
 // Swapping the ped-ped Va's operands fixes its x term but flips y and z (the original has m_vecMoveSpeed first in all
 // three): it's the locals-count tie of #1153. Sharing one report tail for the last two branches is 0x59 bytes short
+// Also tried (2026-11-11): valued-locals probes (103 differing instructions, 101 at best) and the ped-ped branch without
+// its own return false (113)
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {
