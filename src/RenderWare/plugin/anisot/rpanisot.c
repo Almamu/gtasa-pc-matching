@@ -51,43 +51,16 @@ RwInt8 RpAnisotTextureGetMaxAnisotropy(RwTexture *tex)
     return 0;
 }
 
-/* FAKEMATCH (#649): static in the SDK's object (storage class 3), as Android writes its plugins' callbacks. Only
-   RpAnisotPluginAttach, a draft, takes their addresses, so the matching build would drop them as statics: they're
-   external there, and static only in the draft build. */
-#ifdef NONMATCHING
-static
-#endif
-void *anisotOpen(void *instance, RwInt32 offset, RwInt32 size);
-#ifdef NONMATCHING
-static
-#endif
-void *anisotClose(void *instance, RwInt32 offset, RwInt32 size);
-#ifdef NONMATCHING
-static
-#endif
-void *anisotConstruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-#ifdef NONMATCHING
-static
-#endif
-void *anisotDestruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-#ifdef NONMATCHING
-static
-#endif
-void *anisotCopy(void *dstObject, const void *srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject);
-#ifdef NONMATCHING
-static
-#endif
-RwStream *anisotRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
-                     RwInt32 sizeInObject);
-#ifdef NONMATCHING
-static
-#endif
-RwStream *anisotWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
-                      RwInt32 sizeInObject);
-#ifdef NONMATCHING
-static
-#endif
-RwInt32 anisotGetSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+static void *anisotOpen(void *instance, RwInt32 offset, RwInt32 size);
+static void *anisotClose(void *instance, RwInt32 offset, RwInt32 size);
+static void *anisotConstruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+static void *anisotDestruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+static void *anisotCopy(void *dstObject, const void *srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject);
+static RwStream *anisotRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
+                            RwInt32 sizeInObject);
+static RwStream *anisotWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
+                             RwInt32 sizeInObject);
+static RwInt32 anisotGetSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
 
 RwBool RpAnisotPluginAttach(void)
 {
@@ -114,55 +87,37 @@ RwBool RpAnisotPluginAttach(void)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-void *anisotOpen(void *instance, RwInt32 offset, RwInt32 size)
+static void *anisotOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     anisotModule.numInstances++;
     return instance;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-void *anisotClose(void *instance, RwInt32 offset, RwInt32 size)
+static void *anisotClose(void *instance, RwInt32 offset, RwInt32 size)
 {
     anisotModule.numInstances--;
     return instance;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-void *anisotConstruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
+static void *anisotConstruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     ANISOTEXTFROMTEXTURE(object) = anisotDefault;
     return object;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-void *anisotDestruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
+static void *anisotDestruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     return object;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-void *anisotCopy(void *dstObject, const void *srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject)
+static void *anisotCopy(void *dstObject, const void *srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     ANISOTEXTFROMTEXTURE(dstObject) = ANISOTEXTFROMCONSTTEXTURE(srcObject);
     return dstObject;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-RwStream *anisotRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
-                     RwInt32 sizeInObject)
+static RwStream *anisotRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
+                            RwInt32 sizeInObject)
 {
     RwInt32 val;
 
@@ -178,11 +133,8 @@ RwStream *anisotRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt
     return NULL;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-RwStream *anisotWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
-                      RwInt32 sizeInObject)
+static RwStream *anisotWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
+                             RwInt32 sizeInObject)
 {
     const RwTexture *tex = (const RwTexture *)object;
     RwInt32 val;
@@ -196,10 +148,7 @@ RwStream *anisotWrite(RwStream *stream, RwInt32 binaryLength, const void *object
     return NULL;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-RwInt32 anisotGetSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
+static RwInt32 anisotGetSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     const RwTexture *tex = (const RwTexture *)object;
 

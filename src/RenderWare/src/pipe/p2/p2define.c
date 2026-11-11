@@ -1446,13 +1446,9 @@ RxPipeline *RxLockedPipeDeletePath(RxPipeline *pipeline, RwUInt32 *out, RxPipeli
     return NULL;
 }
 
-/* FAKEMATCH (#563): debugNodeDef is copied for nothing but to free its argument slot for lpipe, which is where the
- * original (and the SDK's p2define.obj, 48 build 9044) keeps it ([esp + 0x40] at RxLockedPipeAddFragment's return), and cl
- * gives it a slot of its own otherwise (a 0x14 frame against 0x10) */
 RxPipeline *RxPipelineInsertDebugNode(RxPipeline *pipeline, RxPipelineNode *before, RxPipelineNode *after,
-                                      RxNodeDefinition *debugNodeDefArg)
+                                      RxNodeDefinition *debugNodeDef)
 {
-    RxNodeDefinition *debugNodeDef = debugNodeDefArg;
     if (pipeline != NULL && (before != NULL || after != NULL) && debugNodeDef != NULL)
     {
         RxLockedPipe *lpipe;
