@@ -1151,7 +1151,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         }
     }
 
-    if (nBreakOutCommand)
+    if (nBreakOutCommand > 0)
         pFightTask->ControlFight(NULL, nBreakOutCommand);
     // PC tests the absolute value against 0
     else if (CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.y) > 0.0f &&
@@ -2195,10 +2195,9 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps 0 in ebp from the top (`xor ebp, ebp; cmp eax, ebp` for m_pClimbEnt, and `push ebp` for the
-// damage event's NULLs and falses), where cl uses immediates; the rest is the same code. Android returns from each
-// branch: the original shares the inlined DestroyFxSystem and its `mov al, bl` between the first two, as here.
+// Returns from each branch as Android does, which gives the original's zero register (ebp). The parentheses round the
+// gasp test's product put its fcomp ahead of the call's `add esp, 4`, and the move blend ratio is tested against
+// SWIM_PLAYER_TARGET_RANGE (the original reads that constant, not a literal 0.5f).
 bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
 {
     if (m_pClimbEnt)
@@ -2256,7 +2255,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
             else
                 m_nSwimTimer = 0;
             pPed->GetPlayerData()->m_moveBlendRatio = (m_vecTargetPos - pPed->GetPosition()).Magnitude2D();
-            if (pPed->GetPlayerData()->m_moveBlendRatio < 0.5f)
+            if (pPed->GetPlayerData()->m_moveBlendRatio < SWIM_PLAYER_TARGET_RANGE)
             {
                 pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
@@ -2288,7 +2287,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
 
         // CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP
         if (m_bAddedIdleAnim && m_nSwimState != SWIM_UNDERWATER &&
-            pPed->GetPlayerData()->m_fBreath < CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f)
+            pPed->GetPlayerData()->m_fBreath < (CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f))
             pPed->Say(356, 0, 1.0f, 0, 0, 0);
 
         pPed->SetMoveState(PEDMOVE_NONE);
@@ -2315,4 +2314,3 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
     ProcessEffects(pPed);
     return false;
 }
-#endif
