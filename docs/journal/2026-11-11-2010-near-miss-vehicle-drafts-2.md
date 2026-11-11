@@ -1,6 +1,6 @@
 # Near-miss vehicle drafts, second pass
 
-Game/Vehicles drafts scoring 0.70-0.95 (after #1785). Six now match:
+Game/Vehicles drafts scoring 0.70-0.95 (after #1785). Five now match:
 
 - `CTrain::FindCoorsFromPositionOnTrack` (6f59e0): parentheses round train.h's `CTrainNode::GetCoorsX/Y/Z` returns, then
   Android's text.
