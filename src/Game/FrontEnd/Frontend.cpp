@@ -604,9 +604,8 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
     return 2;
 }
 
-#ifdef NONMATCHING
-// Only the scheduling differs: the original loads Rectangle.bottom before SetScaleLang's `add esp, 8`, this after it
-// (two instructions swapped). Tried the test as Android's if/else, a MIN, a ternary local and the other compare
+// The parentheses round SetScaleLang's first argument decide where cl puts its `add esp, 8` (after the load of
+// Rectangle.bottom without them)
 void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
                               uint8 background)
 {
@@ -622,7 +621,7 @@ void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedA
         CFont::SetEdge(2);
         CFont::SetOrientation(FO_LEFT);
         CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-        CFont::SetScaleLang(RsGlobal.screenWidth / 640.0f, 1.4f * (RsGlobal.screenHeight / 448.0f));
+        CFont::SetScaleLang((RsGlobal.screenWidth / 640.0f), 1.4f * (RsGlobal.screenHeight / 448.0f));
         if (Rectangle.bottom < Rectangle.top)
             pos = Rectangle.bottom;
         else
@@ -631,7 +630,6 @@ void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedA
                            pos - 16.0f * (RsGlobal.screenHeight / 448.0f), TheText.Get(Header));
     }
 }
-#endif
 
 void CMenuManager::SmallMessageScreen(const char *pMsg)
 {
