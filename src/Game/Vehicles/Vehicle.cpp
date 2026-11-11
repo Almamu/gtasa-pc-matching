@@ -3600,15 +3600,16 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
-// 33 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
+// 16 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
 // every branch the same, in two spots of scheduling:
-// - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first,
-//   where DotProduct(m_vecMoveSpeed, forward) gives the forward first for all three; DotProduct(GetForward(),
-//   GetMoveSpeed()) gets z and y right and x wrong, and all three right only with four more valued locals in the
-//   function (dead `int dd = 0; dd++;` probes, the x-term family);
+// - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first;
+//   DotProduct(GetForward(), m_vecMoveSpeed) gets z and y right and x wrong (DotProduct(m_vecMoveSpeed, forward) gets
+//   all three wrong, 33 bytes), and all three right only with four more valued locals in the function (dead
+//   `int dd = 0; dd++;` probes, the x-term family);
 // - the turn resistance (6dce58): the original pushes the matrix before it stores TurnResistance.x, and stores the
 //   offset's x after the add esp; a local for either or both arguments, and the product's factors in other orders
-//   or brackets, didn't help.
+//   or brackets, didn't help, with or without the four probes. A parentheses search (pg.py: each call argument,
+//   assignment and initialiser wrapped, each grouping removed, one at a time) moved neither spot.
 // The handbrake drag matches with its factors in the original's order (speed, limit, time step, volume, mass, -0.1).
 // PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
 // angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
@@ -3689,7 +3690,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                                                        BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
                            GetMatrix().GetUp());
             bBoatInWater = false;
-            float fHitForwardSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+            float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
             ApplyMoveForce(m_fMass * (fHitForwardSpeed * SEAPLANE_H_FWD_MULT) * GetMatrix().GetForward());
 
             // the Skimmer keeps the time its nose-over ends in m_f2ndSteerAngle
