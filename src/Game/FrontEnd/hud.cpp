@@ -1312,11 +1312,6 @@ void CHud::DrawCrossHairs()
 
 #endif
 
-#ifdef NONMATCHING
-// 4 bytes off: the ammo's x is the weapon icon's x plus half its width, and the original computes the sum in it as
-// RsGlobal.screenWidth * 0.17343046f first, then HUD_X(32.0f), where cl puts HUD_X(32.0f) first (as it does, and the
-// original too, for the icon). Writing the sum either way round, either factor first, as a chain of subtractions or
-// with the macro spelled out didn't change cl's order. Everything else matches
 void CHud::DrawPlayerInfo()
 {
     CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
@@ -1469,18 +1464,16 @@ void CHud::DrawPlayerInfo()
             DrawWeaponIcon(CWorld::Players[1].pPed, RsGlobal.screenWidth - (HUD_X(32.0f) + 111.0f),
                            GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(138.0f), 12), alpha);
 
+        // FAKEMATCH (#1622): only the doubled parentheses give the original's order of the sum
         DrawWeaponAmmo(pPlayerPed,
-                       RsGlobal.screenWidth - (HUD_X(32.0f) + RsGlobal.screenWidth * 0.17343046f) +
-                           HUD_X(47.0f) * 0.5f,
+                       RsGlobal.screenWidth - (((RsGlobal.screenWidth * 0.17343046f)) + HUD_X(32.0f)) + (HUD_X(47.0f) * 0.5f),
                        HUD_Y(20.0f) + HUD_Y(43.0f), alpha);
         if (CWorld::Players[1].pPed)
             DrawWeaponAmmo(CWorld::Players[1].pPed,
-                           RsGlobal.screenWidth - (HUD_X(32.0f) + RsGlobal.screenWidth * 0.17343046f) +
-                               HUD_X(47.0f) * 0.5f,
+                           RsGlobal.screenWidth - (((RsGlobal.screenWidth * 0.17343046f)) + HUD_X(32.0f)) + (HUD_X(47.0f) * 0.5f),
                            GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(138.0f) + HUD_Y(43.0f), 12), alpha);
     }
 }
-#endif
 
 void CHud::DrawVehicleName()
 {

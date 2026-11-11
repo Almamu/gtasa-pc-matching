@@ -34,7 +34,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 58d7d0,src/Game/FrontEnd/hud.cpp,?DrawWeaponIcon@CHud@@SAXPAVCPed@@HHM@Z,matching,464,90,,,,
 58d9a0,src/Game/FrontEnd/hud.cpp,?DrawWanted@CHud@@SAXXZ,matching,1664,90,,,,
 58e020,src/Game/FrontEnd/hud.cpp,?DrawCrossHairs@CHud@@SAXXZ,nonmatching,2768,90,,,,
-58eaf0,src/Game/FrontEnd/hud.cpp,?DrawPlayerInfo@CHud@@SAXXZ,nonmatching,4080,90,,,,
+58eaf0,src/Game/FrontEnd/hud.cpp,?DrawPlayerInfo@CHud@@SAXXZ,matching,4080,90,,,,
 58fae0,src/Game/FrontEnd/hud.cpp,?Draw@CHud@@SAXXZ,matching,576,90,,,,
 84f100,src/Game/FrontEnd/hud.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84f120,src/Game/FrontEnd/hud.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
