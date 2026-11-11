@@ -134,6 +134,8 @@ void CTaskSimpleArrestPed::FinishAnimArrestPedCB(CAnimBlendAssociation *pAnim, v
 #ifdef NONMATCHING
 // 3 instructions differ: the original tests m_ArrestingOfficer and only then adds 8 for its address, where this
 // computes the address first. Seven forms tried: a local reference, a pointer to the member, accessors
+// Also 7 bytes (2026-11-11): !m_ArrestingOfficer, an empty then-branch, the reference through the officer, 1-6 valued
+// dummy locals and leaving out each other draft; GetPlayerData() at each use is 41.
 void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
 {
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ARREST, 4.0f);

@@ -40,6 +40,8 @@ void CEntitySeekPosCalculatorXYOffset::ComputeEntitySeekPos(const CPed &ped, con
 // 2 bytes: the original multiplies y as m_fRadius * cos, loading m_fRadius first; vDir *= m_fRadius, FromMultiply,
 // vDir * m_fRadius and m_fRadius * vDir all load cos first
 // (docs/symptoms/2026-11-07-1121-a-commutative-load-order-from-one-pointer-wont-move.md)
+// Also 2 bytes (2026-11-11): parentheses round the negated sine, the cosine or either call, 1-8 valued dummy locals,
+// leaving out each other draft; a radius local, vDir = vDir * r, a product temporary and per-component *= were worse.
 void CEntitySeekPosCalculatorRadiusAngleOffset::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
                                                                      CVector &vSeekPos) const
 {

@@ -522,6 +522,9 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 #ifdef NONMATCHING
 // the original calls pPed1's GetAllocatedVoice before pPed2's; cl calls pPed2's first, whichever side of the ==
 // each is on, so two registers swap (3 bytes)
+// (2026-11-11) With the sides swapped (pPed2's == pPed1's) the cmp matches and only the three address registers
+// differ (3 bytes); Android's dead RelativePosition block, Int16 locals for the voices, merged tests, parentheses round
+// either call, 1-6 valued dummy locals and leaving out each other draft were worse or unchanged.
 Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
 {
     CVector RelativePosition;

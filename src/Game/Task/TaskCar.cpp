@@ -222,6 +222,8 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 // Draft: the tests and both returns are the original's, but the original lays out the `return NULL` right after the
 // last test and `return m_pTargetVehicle` after it, where cl puts the vehicle's return first and ends the chain with a
 // `jne`; with `||`, `&&`/`!=`, a result variable, a `?:`, separate `if`s and early returns it stayed 2 bytes long
+// Also unchanged (2026-11-11): the null tests as an early return with a != chain or !(== chain) returning NULL, and
+// else/return NULL inside the outer if.
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
     if (m_pTargetVehicle && GetSubTask())
@@ -519,6 +521,8 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 // CreateFirstSubTask's result; WAIT_FOR_DOOR sets NULL when the door isn't ready; the slow-jack block of
 // OPEN_DOOR_FROM_OUTSIDE is ordered as in CreateNextSubTask_AfterSimpleCarAlign; GET_IN marks the door swinging after
 // damaging it; CLOSE_DOOR_FROM_INSIDE tests for a dead driver first.
+// Also unchanged or worse (2026-11-11): the parentheses search, and `return pNextSubTask;` for each `break;` in turn
+// (every one is thousands of bytes off).
 CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
