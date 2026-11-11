@@ -2650,7 +2650,7 @@ void CCarCtrl::SteerAIHeliToLand(CAutomobile *pVeh)
     }
 }
 
-// FAKEMATCH (#FMX): the unused AutoPilot reference and the Random local are not Android's. Without them the side
+// FAKEMATCH (#1696): the unused AutoPilot reference and the Random local are not Android's. Without them the side
 // speed's dot product loads its x term the other way round (fld [eax]; fmul [esi + 0x44]), which follows the function's
 // count of valued locals (docs/symptoms/2026-11-09-1505-*); Android's unused ThrottleExtra is one of them.
 // Unlike Android's: the yaw multiplied by -1, and the throttle set to 0.3 and then added to in each arm of the height
