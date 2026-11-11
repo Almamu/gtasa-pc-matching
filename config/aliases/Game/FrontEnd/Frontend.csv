@@ -100,6 +100,7 @@ name,label
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?MousePointerStateHelper@@3VCMousePointerStateHelper@@A,MousePointerStateHelper
 ?NewKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11NewKeyStateE
+?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?OldKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11OldKeyStateE
 ?PcSaveHelper@@3VC_PcSave@@A,PcSaveHelper
 ?PreviousBriefs@CMessages@@2PAVCPreviousMessage@@A,unk_c1a570

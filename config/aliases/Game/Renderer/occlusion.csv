@@ -40,6 +40,7 @@ __local_src_Game_Renderer_occlusion__MAX_HORIZ_MOUSE_ACCEL,unk_872978
 __local_src_Game_Renderer_occlusion__MIN_HORIZONTAL_ACCEL,unk_c785f4
 __real@00000000,fZero
 __real@3c8efa35,unk_8595ec
+__real@3cc90fdb,unk_859bbc
 __real@3d800000,unk_858620
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630

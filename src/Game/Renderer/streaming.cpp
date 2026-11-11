@@ -1354,7 +1354,8 @@ void CStreaming::ForceLayerToRead(int32 layer)
     gForcedLayer = layer;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CStreamingInfo::GetNextModelOnCd (4070d0)
+// for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // written from the asm: the code is the original's up to the loop, but in the loop the original keeps index * 20 in ebx and
 // &ms_aInfoForModel[index] in ebp, where this swaps them, and it places the block the loop's breaks go to (the fill of the
 // unused slots and what follows) after the loop's end, where cl puts it after the anim block test. PC's code has checks
@@ -1494,7 +1495,6 @@ void CStreaming::RequestModelStream(int32 ch)
     if (gbForceLayerRead)
         gbForceLayerRead = false;
 }
-#endif
 
 void CStreaming::LoadRequestedModels()
 {
@@ -1978,7 +1978,9 @@ void CStreaming::RemoveUnusedModelsInLoadedList()
 {
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of
+// CStreamedScripts::GetNumUsersOfStreamedScript (407060) for this function, so the matching build compiles it. Its asm
+// is still what's linked (2026-11-11-1551).
 // written from the asm: it follows the original closely, and bytes still differ
 bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 {
@@ -2059,7 +2061,6 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 
     return false;
 }
-#endif
 
 void CStreaming::MakeSpaceFor(int32 bytes)
 {

@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 6082e0,src/Game/Peds/PedTaskRecord.cpp,??1CPedScriptedTaskRecordData@@QAE@XZ,matching,16,90,,,,
 6082f0,src/Game/Peds/PedTaskRecord.cpp,?IsVacant@CPedScriptedTaskRecordData@@QBE_NXZ,matching,32,90,,,,
+608320,src/Game/Peds/PedTaskRecord.cpp,?HasEvent@CPedIntelligence@@QBE_NPBVCEvent@@@Z,matching,16,90,,,,
 608330,src/Game/Peds/PedTaskRecord.cpp,??0CPedScriptedTaskRecordData@@QAE@XZ,matching,32,90,,,,
 608350,src/Game/Peds/PedTaskRecord.cpp,?Flush@CPedScriptedTaskRecordData@@QAEXXZ,matching,64,90,,,,
 608390,src/Game/Peds/PedTaskRecord.cpp,?Set@CPedScriptedTaskRecordData@@QAEXPAVCPed@@HPBVCEventScriptCommand@@@Z,matching,80,90,,,,

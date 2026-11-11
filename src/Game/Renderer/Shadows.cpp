@@ -718,7 +718,8 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 {
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTimeCycle::GetPoleShadowStrength (706c80)
+// for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // PC starts with sub_70f9b0, which Android doesn't have. 45 bytes from the original, all scheduling: the original adds
 // the displacements to ShadowPos before working out 2 * ShadowStrength / 3, where this does it after. Initialising
 // ShadowPos where it's declared, 1 to 8 unused locals, parentheses round each statement's right side, Android's
@@ -760,7 +761,6 @@ void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, 
                           (Int16)(2 * ShadowStrength / 3), 0, 0, 0, 9.0f, 1.0f, 40.0f, false, 0.0f);
     }
 }
-#endif
 
 void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 {

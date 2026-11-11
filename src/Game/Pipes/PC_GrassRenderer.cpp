@@ -113,7 +113,9 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the statics setMatColourAndTextureCB and
+// SetMaterialColourAndTexture (5dac10, 5dac40) for this function, which is all that uses them, so the matching build
+// compiles it. Its asm is still what's linked (2026-11-11-1551).
 // The code lines up, with GenPointInTriangle a call. The original keeps TriIdx on the stack and walks V1, V2 and V3 with a
 // pointer each, in esi and two stack slots, and this walks one register at center.z, with a frame 8 bytes smaller
 RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants, RpAtomic **plantModelsTab,
@@ -221,7 +223,6 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
 
     return TRUE;
 }
-#endif
 
 void CPPTriPlantBuffer::Flush()
 {
