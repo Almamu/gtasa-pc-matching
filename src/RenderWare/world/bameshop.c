@@ -1269,8 +1269,9 @@ static RwBool _rpTriStripPolygonSharedVertex4(RpTriStripPolygon *poly1, RpTriStr
 
     return FALSE;
 }
+#endif
 
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined into _rpTriStripGetStrip, in the SDK's object as here */
 static RxVertexIndex _rpTriStripPolygonSharedVertex3(RpTriStripPolygon *polygon1, RpTriStripPolygon *polygon2,
                                                      RpTriStripPolygon *polygon3)
 {
@@ -1297,7 +1298,7 @@ found:
     return polygon1->vertIndex[i];
 }
 
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined into _rpTriStripGetStrip, in the SDK's object as here */
 static RxVertexIndex _rpTriStripPolygonSharedVertex2(RpTriStripPolygon *polygon1, RpTriStripPolygon *polygon2)
 {
     RwUInt32 i, j;
@@ -1317,7 +1318,7 @@ found:
     return polygon1->vertIndex[i];
 }
 
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined into _rpTriStripGetStrip, in the SDK's object as here */
 static RxVertexIndex _rpTriStripPolygonOtherSharedVertex2(RpTriStripPolygon *polygon1, RpTriStripPolygon *polygon2,
                                                           RxVertexIndex index)
 {
@@ -1325,7 +1326,7 @@ static RxVertexIndex _rpTriStripPolygonOtherSharedVertex2(RpTriStripPolygon *pol
 
     for (i = 0; i < polygon1->numEdges; i++)
     {
-        if (polygon1->vertIndex[i] != index)
+        if (index != polygon1->vertIndex[i])
         {
             for (j = 0; j < polygon2->numEdges; j++)
             {
@@ -1341,7 +1342,7 @@ found:
     return polygon1->vertIndex[i];
 }
 
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined into _rpTriStripGetStrip, in the SDK's object as here */
 static RxVertexIndex _rpTriStripPolygonOtherVertex(RpTriStripPolygon *polygon, RxVertexIndex index1,
                                                    RxVertexIndex index2)
 {
@@ -1349,7 +1350,7 @@ static RxVertexIndex _rpTriStripPolygonOtherVertex(RpTriStripPolygon *polygon, R
 
     for (i = 0; i < polygon->numEdges; i++)
     {
-        if (polygon->vertIndex[i] != index1 && polygon->vertIndex[i] != index2)
+        if (index1 != polygon->vertIndex[i] && index2 != polygon->vertIndex[i])
         {
             break;
         }
@@ -1357,7 +1358,6 @@ static RxVertexIndex _rpTriStripPolygonOtherVertex(RpTriStripPolygon *polygon, R
 
     return polygon->vertIndex[i];
 }
-#endif
 
 void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel)
 {
@@ -1832,8 +1832,8 @@ RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 
     return mesh;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It keeps a local in an argument slot (a 0xc frame) where cl 13 gives it one of its own
- * (0x10). */
+#endif
+
 void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStripPolygon **polygon2,
                                 RpTriStripPolygon **polygon3, RxVertexIndex *index1, RxVertexIndex *index2,
                                 RxVertexIndex *index3)
@@ -1865,6 +1865,7 @@ void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStri
     }
 }
 
+#ifdef NONMATCHING
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x28 bytes to cl 13's 0x24, it sets winding with sete, and registers
  * differ throughout. */
 void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriStripData *data)
