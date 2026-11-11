@@ -970,12 +970,8 @@ void CCheckpoints::Update()
 }
 #endif
 
-#ifdef NONMATCHING
-// Two bytes: in dist's x term the original loads (x - the second FindPlayerCoors) first and then (x - the first),
-// where this loads the first call's term first. Parentheses round either factor, the product or the sum, a local for
-// dist or vecPosition.x, the declarations in other orders and the first loop's test written other ways don't move it.
 // Android returns NULL from inside the last search; the original has its failure jump to the shared epilogue that
-// returns esi, which a test of pCP round the stores gives (173 bytes off to 2)
+// returns esi, which a test of pCP round the stores gives
 CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, CVector &pointDir,
                                        float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
                                        float fPulseFrac, int16 nRotRate)
@@ -985,8 +981,8 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
     float dist;
     int32 i;
 
-    float fCamRange = CMaths::Sqrt((vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
-                                   (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y));
+    float fCamRange = CMaths::Sqrt(((vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
+                                    (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y)));
 
     for (i = 0; i < 32; i++)
     {
@@ -1060,7 +1056,6 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
 
     return pCP;
 }
-#endif
 
 void CCheckpoints::DeleteCP(uint32 nIdentifier, uint16 nType)
 {
