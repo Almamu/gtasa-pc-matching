@@ -21,6 +21,11 @@
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#ifdef NONMATCHING
+// only the CColTrianglePlane::Set draft needs these
+#include "ColTriangle.h"
+#include "../Maths/Maths.h"
+#endif
 
 #include <string.h>
 
@@ -461,3 +466,54 @@ void CColStore::BoundingBoxesPostProcess()
         }
     }
 }
+
+// CColTrianglePlane, Android's ColTriangle.cpp: this binary has it here, after ColStore.cpp's inline copies
+#ifdef NONMATCHING
+// 37 bytes differ, all in when the two pushes for CrossProduct come: the original pushes &(vec2 - vec1) and &(vec3 - vec1)
+// before working out (vec3 - vec1).z, and this pushes them after. With Android's DecompressTranslationVector for the
+// vertices it's 96 bytes, as the loads are scheduled differently from the first vertex on; building each vertex with
+// CVector's constructor gets them. Named temporaries for the two differences, in either order, and the order of the
+// declarations don't help.
+void CColTrianglePlane::Set(const CollisionVector *aVectors, CColTriangle &tri)
+{
+    CVector normal;
+    float normalOffset;
+
+    CVector vec1(aVectors[tri.m_nIndex1].x / 128.0f, aVectors[tri.m_nIndex1].y / 128.0f, aVectors[tri.m_nIndex1].z / 128.0f);
+    CVector vec2(aVectors[tri.m_nIndex2].x / 128.0f, aVectors[tri.m_nIndex2].y / 128.0f, aVectors[tri.m_nIndex2].z / 128.0f);
+    CVector vec3(aVectors[tri.m_nIndex3].x / 128.0f, aVectors[tri.m_nIndex3].y / 128.0f, aVectors[tri.m_nIndex3].z / 128.0f);
+
+    normal = CrossProduct(vec3 - vec1, vec2 - vec1);
+    normal.Normalise();
+
+    // compressed, and the plane's offset worked out from the compressed normal, not from normal itself
+    m_compressedNormal.x = CompressNormalFloat(normal.x);
+    m_compressedNormal.y = CompressNormalFloat(normal.y);
+    m_compressedNormal.z = CompressNormalFloat(normal.z);
+    GetNormal(normal);
+    normalOffset = DotProduct(vec1, normal);
+    m_compressedNormalOffset = normalOffset * 128.0f;
+
+    if (ABS(normal.x) > ABS(normal.y) && ABS(normal.x) > ABS(normal.z))
+    {
+        if (normal.x > 0.0f)
+            m_nPrincipalAxis = PRINCIPAL_AXIS_POS_X;
+        else
+            m_nPrincipalAxis = PRINCIPAL_AXIS_NEG_X;
+    }
+    else if (ABS(normal.y) > ABS(normal.z))
+    {
+        if (normal.y > 0.0f)
+            m_nPrincipalAxis = PRINCIPAL_AXIS_POS_Y;
+        else
+            m_nPrincipalAxis = PRINCIPAL_AXIS_NEG_Y;
+    }
+    else
+    {
+        if (normal.z > 0.0f)
+            m_nPrincipalAxis = PRINCIPAL_AXIS_POS_Z;
+        else
+            m_nPrincipalAxis = PRINCIPAL_AXIS_NEG_Z;
+    }
+}
+#endif

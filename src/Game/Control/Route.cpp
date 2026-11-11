@@ -1,8 +1,11 @@
 #include "Route.h"
 #include "../Core/Pools.h"
 #include "autopilot.h"
+#ifdef NONMATCHING
+// only the CAutoPilot::ModifySpeed draft needs these
 #include "curves.h"
 #include "../Maths/Maths.h"
+#endif
 
 void *CPointRoute::operator new(size_t nSize)
 {
