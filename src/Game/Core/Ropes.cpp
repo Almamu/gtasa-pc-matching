@@ -234,7 +234,8 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
 
 float CRopes::FindPickUpHeight(CEntity *pCarried)
 {
-    return CModelInfo::GetModelInfo(pCarried->GetModelIndex())->GetColModel().GetBoundBoxMax().z;
+    // the brackets round the returned value decide where cl schedules its inlined copies' loads (PickUpObject)
+    return (CModelInfo::GetModelInfo(pCarried->GetModelIndex())->GetColModel().GetBoundBoxMax().z);
 }
 
 void CRope::Remove()
@@ -298,11 +299,6 @@ void CRope::Render()
     }
 }
 
-// The inlined SetPosition loads m_pWinchHookObject before the hook's z coordinate, where the original loads it just
-// after it (14 bytes at +6d, scheduling only); tried the position in a local first.
-#ifdef NONMATCHING
-// Also tried (2026-11-11): the height or offset vector in a local, SetPosition(x, y, z) from a local, parentheses round
-// the product or the height, valued-locals probes, `return` for each `break`
 void CRope::PickUpObject(CEntity *pToBePickedUp)
 {
     if (m_pWinchCarriedObject == pToBePickedUp)
@@ -337,7 +333,6 @@ void CRope::PickUpObject(CEntity *pToBePickedUp)
         break;
     }
 }
-#endif
 
 void CRopes::Render()
 {
