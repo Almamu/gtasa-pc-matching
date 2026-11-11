@@ -167,9 +167,7 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncachedAll(float fHeig
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fHeight, const CVector *corners,
                                                                   CVector &vCentre)
 {
-    // FAKEMATCH (#740): y before x, as the original writes
-    vCentre.y = 0.0f;
-    vCentre.x = 0.0f;
+    vCentre.x = vCentre.y = 0.0f;
     vCentre.z = fHeight;
     for (int i = 0; i < 4; i++)
     {

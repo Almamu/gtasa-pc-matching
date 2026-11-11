@@ -27,3 +27,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 41d3d0,src/Game/Control/carai.cpp,?MellowOutChaseSpeed@CCarAI@@SAXPAVCVehicle@@@Z,matching,656,90,,,,
 41d660,src/Game/Control/carai.cpp,?MakeWayForCarWithSiren@CCarAI@@SAXPAVCVehicle@@@Z,matching,976,90,,,,
 41da30,src/Game/Control/carai.cpp,?UpdateCarAI@CCarAI@@SAXPAVCVehicle@@@Z,nonmatching,11632,90,837330,64,cc,837330
+8497a0,src/Game/Control/carai.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+8497c0,src/Game/Control/carai.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+8497e0,src/Game/Control/carai.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+849800,src/Game/Control/carai.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+849820,src/Game/Control/carai.cpp,_$E[_G_fGravity],matching,32,90,,,,
+849840,src/Game/Control/carai.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

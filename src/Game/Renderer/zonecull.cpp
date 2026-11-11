@@ -4,6 +4,8 @@
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855570-855610, #383)
+#include "../Vehicles/handlingMgr.h"
 
 Int32 CCullZones::NumAttributeZones;
 Int32 CCullZones::NumMirrorAttributeZones;
