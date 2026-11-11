@@ -130,6 +130,11 @@ extern void _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry);
    same name as the asm's label (_Id), so it's only declared: its value is rwID_PCD3D9 (9). */
 extern RwUInt32 Id;
 
+#ifdef NONMATCHING
+/* The SDK's native.obj (48 build 9044) has the game's bytes, and what's left is that compiler's: it gives each early
+   return after a failed write its own epilogue, returning the 0 the call left in eax, where cl sends them all to one
+   epilogue with an xor eax, eax, and it schedules the loads of the material loops' arguments into other registers
+   (mov ecx, [geometry]; push eax; lea eax, [ecx + 20h] against cl's push eax; mov eax, [geometry]; add eax, 20h). */
 RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
 {
     if (RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE)
@@ -157,7 +162,9 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
             size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
         }
 
-        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
+        /* FAKEMATCH (#440): a for loop, as in the Size functions */
+        n = 0;
+        do
         {
             size += sizeof(RxD3D9VertexStream);
 
@@ -166,6 +173,7 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
                 size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
             }
         }
+        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
 
         /* the materials are written as their indices in the geometry's list */
         instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
@@ -210,17 +218,19 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
         if (resEntryHeader->indexBuffer != NULL)
         {
             RwUInt16 *indices = NULL;
-            RwStream *written = NULL;
+            RwStream *written;
 
             IDirect3DIndexBuffer9_Lock((IDirect3DIndexBuffer9 *)resEntryHeader->indexBuffer, 0, 0, (void **)&indices,
                                        0);
 
-            if (indices != NULL)
+            if (indices == NULL)
             {
-                written = RwStreamWrite(stream, indices, resEntryHeader->totalNumIndex * sizeof(RwUInt16));
-
-                IDirect3DIndexBuffer9_Unlock((IDirect3DIndexBuffer9 *)resEntryHeader->indexBuffer);
+                return NULL;
             }
+
+            written = RwStreamWrite(stream, indices, resEntryHeader->totalNumIndex * sizeof(RwUInt16));
+
+            IDirect3DIndexBuffer9_Unlock((IDirect3DIndexBuffer9 *)resEntryHeader->indexBuffer);
 
             if (written == NULL)
             {
@@ -273,6 +283,7 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
 
     return stream;
 }
+#endif
 
 #ifdef NONMATCHING
 /* The SDK's native.obj (48 build 9044) has the game's bytes, and what's left is that compiler's: it puts the shared
