@@ -1017,10 +1017,7 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
     return false;
 }
 
-#ifdef NONMATCHING
-// Nothing calls it here. Three differences left: the vertices' decompression is scheduled a little differently
-// (two instructions swapped, twice), and the original sums the start's dot product with the normal x, y, z where
-// this sums y, x, z; writing it out x, y, z fixes that but flips the (c * ZDelta) product
+// Nothing calls it here. It matches with the parentheses DecompressTranslationVector puts round each quotient
 bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const CollisionVector *aVectors,
                                              const CColTriangle &triangle, const CColTrianglePlane &plane,
                                              CColPoint &colPoint, float &fCollisionRatio, CStoredCollPoly *pStoredPoly)
@@ -1171,7 +1168,6 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
     }
     return false;
 }
-#endif
 
 bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint,
                                                     CStoredCollPoly *pStoredPoly)
