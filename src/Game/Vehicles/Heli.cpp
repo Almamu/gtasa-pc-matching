@@ -488,13 +488,7 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
-#ifdef NONMATCHING
-// 2 bytes short: the dot product's dead values go `fxch st(1); fstp st(0)` in the original and `fstp st(1)` here, the
-// symptom of CBirds::Render. Tried: a local for the dot product, `*= 1.0f / Max`, the division written out, operator/,
-// `fabs`, `ABS`, a local for its absolute value, `0.95f <` on the left, the dot product's operands swapped, `MAX`,
-// `Max(fMag, 0.01f)`, an `if` for the clamp, the components scaled one by one, `Magnitude()` for the square root, a
-// `CVector vecDir` for the scaled offset, and the two matrices declared separately. The throttle test is against the
-// double 0.0 (`fcomp qword`), as the original's is
+// The throttle test is against the double 0.0 (`fcomp qword`), as the original's is
 void CHeli::ProcessFlyingCarStuff()
 {
     bool bDoRotorWooop = false;
@@ -603,7 +597,9 @@ void CHeli::ProcessFlyingCarStuff()
             fMag = CMaths::Sqrt(vecCameraOffset.MagnitudeSqr());
             vecCameraOffset /= CMaths::Max(0.01f, fMag);
 
-            if (CMaths::Abs(DotProduct(vecCameraOffset, vecRotorRight)) > 0.95f)
+            // FAKEMATCH (#1776): without the parentheses round the call, the dot product's dead values go `fstp st(1)`
+            // where the original has `fxch st(1); fstp st(0)`
+            if (CMaths::Abs((DotProduct(vecCameraOffset, vecRotorRight))) > 0.95f)
             {
                 m_VehicleAudioEntity.AddAudioEvent(94, 0.0f);
                 PropRotate = m_aWheelPitchAngles[1];
@@ -611,8 +607,6 @@ void CHeli::ProcessFlyingCarStuff()
         }
     }
 }
-
-#endif
 
 void CHeli::PreRender()
 {
