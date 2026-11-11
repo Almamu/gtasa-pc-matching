@@ -1096,11 +1096,11 @@ void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
+/* static in Android: only a draft takes its address, and the matching build would drop it */
 #ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
- * first return NULL: that compiler returns right after the test, with the failed call's 0 left in eax, where cl jumps
- * to the second one's xor eax, eax. */
-static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
+static
+#endif
+void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldModule.globalsOffset = offset;
 
@@ -1122,7 +1122,6 @@ static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     return instance;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
