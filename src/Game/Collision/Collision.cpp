@@ -1670,9 +1670,10 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
 }
 
 #ifdef NONMATCHING
-// 35 bytes, all scheduling: the original loads V[0].z's short (movsx eax, [eax + 4]) after the plane offset's
-// fmul and fsubp, and this before them, and V[2].z's the other way round. Decompressing V[0] before pdtp, declaring V
-// first or last, and a reference to the compressed vertex didn't fix it
+// 29 bytes, all scheduling: the original loads V[0].z's short (movsx eax, [eax + 4]) after the plane offset's
+// fmul and fsubp, and this before them (V[2].z's matches since DecompressTranslationVector's parentheses).
+// Decompressing V[0] before pdtp, declaring V first or last, a reference to the compressed vertex, a local for the
+// offset, either DotProduct order and parentheses round any one assignment didn't fix it
 bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
                                         CollisionVector *pVerts)
 {
@@ -1790,11 +1791,10 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
 }
 
 #ifdef NONMATCHING
-// Android's is another algorithm; here it's ProcessSphereTriangle's, with no colpoint
 // Android's TestSphereTriangle is another algorithm: this is ProcessSphereTriangle's (Android's), with no colpoint,
-// which is what the asm does. The decompression is scheduled a little differently, the original pushes
-// CrossProduct's arguments before the square root of the magnitude, and sums the dot products with the axes y, x,
-// z; writing them that way only got from 908 to 884 bytes
+// which is what the asm does (835 bytes differ). The original pushes CrossProduct's arguments before the square root
+// of the magnitude, and sums the dot products with the axes y, x, z; writing them that way got from 908 to 884 bytes
+// before DecompressTranslationVector's parentheses, and parentheses round any one assignment don't help now
 bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                     const CColTriangle &triangle, const CColTrianglePlane &plane)
 {
@@ -2302,14 +2302,15 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
 // Android's, with PC's tests: the triangle caps are >= 599, the disk test is m_nNoOfDisks != 0, the early exit tests
 // the sphere, box and triangle counts in that order, bCollided is set in an else and cleared before pSphere, and the
 // sections' and the second model's triangle tests read m_pTrianglePlaneArray, not pPlanesB. Compiled with the drafts'
-// bodies (try-func --draft), the frame and every instruction are the original's but 29 bytes: the inlined
-// TestSphereBox loads the centre before the radius in the second model's sphere loop (x, y and z) and its disk loop
-// (y), where the original loads the radius first, the wheel test loads the radius before 0.35f, and the sections'
-// loop loads sphereBoundA.x after the section's address, not before. Neither operand order in the source changes it.
-// Whether the callees' bodies are compiled does: without ProcessSphereTriangle's the first disk loop's y and z flip
-// too (a small change to its body didn't), and without TestSphereTriangle's the frame is 12 bytes bigger (the line
-// and final loops' temporaries get a slot of their own). The guard's bits 1, 2 and 4 are the two sphere arrays and
-// the line array, which is why CColSphere has a constructor here
+// bodies (try-func --draft), the frame and every instruction are the original's but 7 bytes: the disk loops address
+// pDiskArray[i] as [base + index] where the original has [index + base] (418f6d, 418fa3, 418fd7, 4196f3, the same
+// bytes in the cracked exe), and the wheel test loads the radius before 0.35f. The parentheses round TestSphereBox's
+// sums and round 0.35f * m_fRadius fixed the inlined TestSphereBox copies' load order (29 bytes before); further
+// parentheses in the disk loops move the inlined copies back, so these orders follow cl's numbering of the
+// function's expressions. Whether the callees' bodies are compiled matters too: without ProcessSphereTriangle's the
+// first disk loop's y and z flip, and without TestSphereTriangle's the frame is 12 bytes bigger (the line and final
+// loops' temporaries get a slot of their own). The guard's bits 1, 2 and 4 are the two sphere arrays and the line
+// array, which is why CColSphere has a constructor here
 int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                    CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                    bool bReturnAllCollisions)
@@ -2623,7 +2624,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                             if (fWheelOffsetCalc >= aLineRatios[i])
                             {
-                                if (fWheelOffsetCalc - aLineRatios[i] > 0.35f * pColDataA->m_pDiskArray[i].m_fRadius)
+                                if (fWheelOffsetCalc - aLineRatios[i] > (0.35f * pColDataA->m_pDiskArray[i].m_fRadius))
                                 {
                                     fCollisionDistSqr = fDistanceSqr;
                                     bCollided = true;
