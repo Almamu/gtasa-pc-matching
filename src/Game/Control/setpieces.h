@@ -60,18 +60,18 @@ public:
         iHelperPoint2X = NewVal.x * 4.0f;
         iHelperPoint2Y = NewVal.y * 4.0f;
     }
-    float GetActivationAreaMinX() { return iActivationAreaMinX / 4.0f; }
-    float GetActivationAreaMinY() { return iActivationAreaMinY / 4.0f; }
-    float GetActivationAreaMaxX() { return iActivationAreaMaxX / 4.0f; }
-    float GetActivationAreaMaxY() { return iActivationAreaMaxY / 4.0f; }
-    float GetGenerationCoors1X() { return iGenerationCoors1X / 4.0f; }
-    float GetGenerationCoors1Y() { return iGenerationCoors1Y / 4.0f; }
-    float GetGenerationCoors2X() { return iGenerationCoors2X / 4.0f; }
-    float GetGenerationCoors2Y() { return iGenerationCoors2Y / 4.0f; }
-    float GetHelperPoint1X() { return iHelperPoint1X / 4.0f; }
-    float GetHelperPoint1Y() { return iHelperPoint1Y / 4.0f; }
-    float GetHelperPoint2X() { return iHelperPoint2X / 4.0f; }
-    float GetHelperPoint2Y() { return iHelperPoint2Y / 4.0f; }
+    float GetActivationAreaMinX() { return (iActivationAreaMinX / 4.0f); }
+    float GetActivationAreaMinY() { return (iActivationAreaMinY / 4.0f); }
+    float GetActivationAreaMaxX() { return (iActivationAreaMaxX / 4.0f); }
+    float GetActivationAreaMaxY() { return (iActivationAreaMaxY / 4.0f); }
+    float GetGenerationCoors1X() { return (iGenerationCoors1X / 4.0f); }
+    float GetGenerationCoors1Y() { return (iGenerationCoors1Y / 4.0f); }
+    float GetGenerationCoors2X() { return (iGenerationCoors2X / 4.0f); }
+    float GetGenerationCoors2Y() { return (iGenerationCoors2Y / 4.0f); }
+    float GetHelperPoint1X() { return (iHelperPoint1X / 4.0f); }
+    float GetHelperPoint1Y() { return (iHelperPoint1Y / 4.0f); }
+    float GetHelperPoint2X() { return (iHelperPoint2X / 4.0f); }
+    float GetHelperPoint2Y() { return (iHelperPoint2Y / 4.0f); }
     CVector2D GetGenerationCoors1() { return CVector2D(GetGenerationCoors1X(), GetGenerationCoors1Y()); }
     CVector2D GetGenerationCoors2() { return CVector2D(GetGenerationCoors2X(), GetGenerationCoors2Y()); }
     CVector2D GetHelperPoint1() { return CVector2D(GetHelperPoint1X(), GetHelperPoint1Y()); }
