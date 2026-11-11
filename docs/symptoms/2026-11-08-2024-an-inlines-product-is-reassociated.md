@@ -10,3 +10,5 @@ all came out the same.
 
 **Try:** the inline written out in parentheses, `(CTimer::GetTimeStepNonClipped() / 50.0f) * pAnim->GetBlendDelta()`,
 which matched as a FAKEMATCH (#1136).
+
+**Later:** `GetTimeStepInSecondsNonClipped()` with its return in parentheses in Timer.h matches with Android's call, which closed #1136: docs/symptoms/2026-11-11-1435-a-getter-whose-return-is-in-parentheses-isnt-reassociated.md.

@@ -188,8 +188,7 @@ void COnscreenTimer::AddClock(UInt32 NewClockIndex, Char *pTextKey, bool bCountd
     UInt16 loop = 0;
     COnscreenTimerEntry *pTempEntry = &TimerEntry[loop];
 
-    // FAKEMATCH (#588): a do/while and a pointer that steps, for the registers the original has
-    do
+    while (loop < 1)
     {
         if (pTempEntry->ClockIndex == 0)
         {
@@ -203,7 +202,7 @@ void COnscreenTimer::AddClock(UInt32 NewClockIndex, Char *pTextKey, bool bCountd
         }
         loop++;
         pTempEntry++;
-    } while (loop < 1);
+    }
 }
 
 // Equivalent: Two encodings only, which the same code in AddCounterCounter doesn't have: the lea's base and index are swapped, and the

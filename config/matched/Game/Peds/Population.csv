@@ -59,7 +59,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 613a00,src/Game/Peds/Population.cpp,?AddPedInCar@CPopulation@@SAPAVCPed@@PAVCVehicle@@_NHH11@Z,matching,720,90,,,,
 613cd0,src/Game/Peds/Population.cpp,?PlaceMallPedsAsStationaryGroup@CPopulation@@SAXABVCVector@@H@Z,matching,144,90,,,,
 613d60,src/Game/Peds/Population.cpp,?PlaceCouple@CPopulation@@SAXW4ePedType@@H0HVCVector@@@Z,matching,1200,90,83eeb0,64,cc,83eeb0
-614210,src/Game/Peds/Population.cpp,?AddPedAtAttractor@CPopulation@@SAEHPAVC2dEffect@@VCVector@@PAVCEntity@@H@Z,nonmatching,464,90,83eef0,32,cc,83eef0
+614210,src/Game/Peds/Population.cpp,?AddPedAtAttractor@CPopulation@@SAEHPAVC2dEffect@@VCVector@@PAVCEntity@@H@Z,matching,464,90,83eef0,32,cc,83eef0
 6143e0,src/Game/Peds/Population.cpp,?FindDistanceToNearestPedOfType@CPopulation@@SAMW4ePedType@@VCVector@@@Z,matching,176,90,,,,
 614490,src/Game/Peds/Population.cpp,?PickGangCar@CPopulation@@SAHH@Z,matching,32,90,,,,
 6144b0,src/Game/Peds/Population.cpp,?PickRiotRoadBlockCar@CPopulation@@SAHXZ,matching,208,90,,,,
