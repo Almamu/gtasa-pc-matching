@@ -43,35 +43,6 @@ void RpHAnimHierarchySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlock
     _rpHAnimHierarchyFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-/* FAKEMATCH (#805): __forceinline, and defined ahead of the plugin's callbacks: the SDK's compiler (rphanim.obj, 48
- * build 9044) inlines it into HAnimDestructor from further down the file, which cl 13 doesn't do, from above or below,
- * or as __inline */
-__forceinline RpHAnimHierarchy *RpHAnimHierarchyDestroy(RpHAnimHierarchy *hierarchy)
-{
-    RwFrame *parentFrame = hierarchy->parentFrame;
-
-    if (!(hierarchy->flags & rpHANIMHIERARCHYSUBHIERARCHY))
-    {
-        if (!(hierarchy->flags & rpHANIMHIERARCHYNOMATRICES))
-            RwFree(hierarchy->pMatrixArrayUnaligned);
-
-        RwFree(hierarchy->pNodeInfo);
-    }
-
-    hierarchy->pMatrixArrayUnaligned = NULL;
-    hierarchy->pMatrixArray = NULL;
-    hierarchy->pNodeInfo = NULL;
-
-    RtAnimInterpolatorDestroy(hierarchy->currentAnim);
-
-    RwFreeListFree(RpHAnimAtomicGlobals.HAnimFreeList, hierarchy);
-
-    if (parentFrame)
-        FRAMEEXT(parentFrame)->hierarchy = NULL;
-
-    return NULL;
-}
-
 RwBool RpHAnimPluginAttach(void)
 {
     RwInt32 success;
@@ -418,6 +389,32 @@ RpHAnimHierarchy *RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32 *nodeFlags, 
     pHierarchy->parentHierarchy = pHierarchy;
 
     return pHierarchy;
+}
+
+RpHAnimHierarchy *RpHAnimHierarchyDestroy(RpHAnimHierarchy *hierarchy)
+{
+    RwFrame *parentFrame = hierarchy->parentFrame;
+
+    if (!(hierarchy->flags & rpHANIMHIERARCHYSUBHIERARCHY))
+    {
+        if (!(hierarchy->flags & rpHANIMHIERARCHYNOMATRICES))
+            RwFree(hierarchy->pMatrixArrayUnaligned);
+
+        RwFree(hierarchy->pNodeInfo);
+    }
+
+    hierarchy->pMatrixArrayUnaligned = NULL;
+    hierarchy->pMatrixArray = NULL;
+    hierarchy->pNodeInfo = NULL;
+
+    RtAnimInterpolatorDestroy(hierarchy->currentAnim);
+
+    RwFreeListFree(RpHAnimAtomicGlobals.HAnimFreeList, hierarchy);
+
+    if (parentFrame)
+        FRAMEEXT(parentFrame)->hierarchy = NULL;
+
+    return NULL;
 }
 
 RpHAnimHierarchy *RpHAnimHierarchyCreateSubHierarchy(RpHAnimHierarchy *parentHierarchy, RwInt32 startNode,

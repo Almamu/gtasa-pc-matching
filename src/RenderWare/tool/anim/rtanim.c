@@ -315,9 +315,6 @@ RwUInt32 RtAnimAnimationGetNumNodes(const RtAnimAnimation *animation)
     return numNodes;
 }
 
-/* FAKEMATCH (#1771): cl 13 inlines this into RtAnimInterpolatorCreateSubInterpolator and RtAnimAnimationMakeDelta,
- * where the SDK's rtanim.obj (48 build 9044) and the game call it */
-#pragma auto_inline(off)
 RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize)
 {
     void *ptr;
@@ -352,7 +349,6 @@ RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterp
 
     return anim;
 }
-#pragma auto_inline(on)
 
 void RtAnimInterpolatorDestroy(RtAnimInterpolator *anim)
 {

@@ -315,10 +315,8 @@ _rwD3D9LightsClose(void)
     MaxLightsToDisable = 0;
 }
 
-/* Draft, kept compiled as _rwD3D9LightsGlobalEnable inlines it: the original saves edi on entry, where cl only pushes it
-   around the growing of LightsToEnable, which also moves the push of the memory hint and the pop of edi; the rest is the
-   same. FAKEMATCH (#1032): __forceinline, as the SDK's compiler inlines it into _rwD3D9LightsGlobalEnable, which
-   comes first in its object, and cl only does that with __forceinline and the definition ahead of its caller */
+/* FAKEMATCH (#1032): __forceinline, as the SDK's compiler inlines it into _rwD3D9LightsGlobalEnable, which comes first
+   in its object; without it _rwD3D9LightsGlobalEnable differs under VC6 too (120 bytes) */
 __forceinline RwBool
 _rwD3D9LightDirectionalEnable(RpLight *light)
 {

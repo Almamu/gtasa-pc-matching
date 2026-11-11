@@ -4,13 +4,12 @@
 
 #include "../../plcore/baerr.h"
 
-/* FAKEMATCH (#458): HeapFreeBlocksNewEntry, HeapSuperBlockReset and HeapAllocFrom are static in Android and the SDK's
- * p2heap.obj. cl gives a static function that's only called directly a register convention of its own, and __cdecl
- * doesn't stop it, where the original and the asm still calling them pass everything on the stack */
+/* FAKEMATCH (#458): HeapFreeBlocksNewEntry is static in Android and the SDK's p2heap.obj, but it's a draft, and the
+ * matching build can't declare a static it doesn't define */
 rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
-RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
+static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
                            RxHeap *heap);
-void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
+static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
 #ifdef NONMATCHING
 /* Draft: the code is the original's, but heap and freeBlocks swap registers (esi and edi here, edi and esi in the
@@ -93,7 +92,7 @@ static void HeapSuperBlockDestroy(rxHeapSuperBlockDescriptor *superBlock)
     RwFree(superBlock);
 }
 
-RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
+static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
                            RxHeap *heap)
 {
     rxHeapFreeBlock *freeEntry;
@@ -189,7 +188,7 @@ rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
     return NULL;
 }
 
-void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size)
+static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size)
 {
     RwUInt32 delta = freeEntry->size - size;
 

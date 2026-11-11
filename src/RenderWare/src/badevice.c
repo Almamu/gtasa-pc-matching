@@ -48,9 +48,7 @@ static RwGlobals staticGlobals;
 
 /* _rwMsbBit follows engineTKList in the SDK object's .data (and in the game's), but has no label of its own there yet */
 
-/* FAKEMATCH (#501): a plain static function in Android, inlined into RwEngineInit by the SDK's compiler; cl only does that
-   as __forceinline. Only RwEngineInit, a draft, uses it */
-static __forceinline RwBool CorePluginAttach(void)
+static RwBool CorePluginAttach(void)
 {
     RwInt32 state = 0;
 
@@ -133,8 +131,6 @@ static __forceinline RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *ini
 }
 #endif
 
-/* FAKEMATCH (#501): cl inlines this into every caller in the file, the SDK's compiler and the game don't */
-#pragma auto_inline(off)
 RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, void *pInOut, RwInt32 numIn)
 {
     RwBool result;
@@ -186,7 +182,6 @@ RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, v
 
     return result;
 }
-#pragma auto_inline(on)
 
 RwUInt32 _rwGetNumEngineInstances(void)
 {

@@ -20,9 +20,7 @@ struct __rwMark
     RwUInt32 libraryID;
 };
 
-/* FAKEMATCH (#458): static in Android. cl gives a static function that's only called directly a register convention of
-   its own, where the original passes the argument on the stack */
-RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo);
+static RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo);
 
 /* PC fills in a whole RwChunkHeaderInfo here, unlike Android, and calls ChunkIsComplex for it, throwing the answer away */
 RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *length, RwUInt32 *version,
@@ -81,7 +79,7 @@ RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *leng
    table of two */
 /* auto_inline(off) is only for the drafts that call it: cl inlines it into them, where the original calls it */
 #pragma auto_inline(off)
-RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo)
+static RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo)
 {
     switch (chunkHeaderInfo->type)
     {
