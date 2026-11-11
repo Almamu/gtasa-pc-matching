@@ -3563,14 +3563,7 @@ void CAutomobile::HydraulicControl()
 }
 
 
-/* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as the five CEventVehicleDamageCollision functions at
-   6a0620 to 6a06d0 are this file's out-of-line copies of what it inlines, and only this function makes cl emit them.
-   What still differs from the original (one spot, 1 byte longer): `(CGeneral::GetRandomNumber() & 3) == 0` is
-   `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`, `% 4`, `== false`, bool, uint8, int8,
-   uint16 or unsigned casts of the call or of the masked value too (the constructor's identical test is `test al, 3`).
-   `(uint8)(CGeneral::GetRandomNumber() % 4) == 0` gives the `test al, al` after the signed remainder's sequence, so the
-   original's value is masked unsigned and narrowed, in some form cl doesn't fold early.
-   fDamageFwd is DotProduct(*pVecDamageNormal, GetMatrix().GetForward()): the pointer (the same address as
+/* fDamageFwd is DotProduct(*pVecDamageNormal, GetMatrix().GetForward()): the pointer (the same address as
    m_vecDamageNormal on this path) gives the original's operand order in all three products. The police test reads the
    player vehicle's speed through GetMoveSpeed() (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1,
    false)->GetMoveSpeed().Magnitude()`, and in the `> 0.1f` test after it): with the member read directly, cl takes this
@@ -3583,6 +3576,14 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                                 CVector *pVecDamageNormal, eWeaponType weaponType)
 {
     float fPanelDamageMultiplier = 4.0f;
+    // FAKEMATCH (#1689): the original masks the random number as an int and narrows it afterwards (`and eax, 3;
+    // test al, al`), which only the assignment to nRand gets; the four pads put back the count of valued locals that
+    // nRand changes, which otherwise turns the x terms of fDamageFwd's and the up test's dot products round
+    int32 nRand;
+    int nPad1 = 0; nPad1++;
+    int nPad2 = 0; nPad2++;
+    int nPad3 = 0; nPad3++;
+    int nPad4 = 0; nPad4++;
     bool bDamageDone = false;
     float fAffectHealthMult = 0.333f;
     float fDamageThreshhold = 25.0f;
@@ -3750,7 +3751,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED &&
                     (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass ||
-                     (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && (CGeneral::GetRandomNumber() & 3) == 0)))
+                     (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && (uint8)(nRand = CGeneral::GetRandomNumber() & 3) == 0)))
                     nDamageChoices |= 1;
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED2 &&
                     fImpulse > FRONT_DAMAGE_MAG_MIN_WSCREEN * m_fMass)
