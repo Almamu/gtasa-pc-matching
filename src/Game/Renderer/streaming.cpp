@@ -1593,9 +1593,7 @@ void CStreaming::LoadAllRequestedModels(bool bPriorityRequestsOnly)
 
     FlushChannels();
 
-    // FAKEMATCH (#899): Android has one ternary, and the original's mov ebx, 0Ah before the jl needs this local
-    int32 requests = 2 * ms_numModelsRequested;
-    numRequests = requests < 10 ? 10 : requests;
+    numRequests = MAX(10, 2 * ms_numModelsRequested);
 
     while ((ms_pEndRequestedList->GetPrev() != ms_pStartRequestedList || ms_channel[0].status != STATUS_IDLE ||
             ms_channel[1].status != STATUS_IDLE) &&

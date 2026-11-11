@@ -69,6 +69,26 @@ void CGrassRenderer::SetGlobalWindBending(float bending)
     m_windBending = bending;
 }
 
+// 0x5DAB00, labelled calculatePlanLocation in the asm: Android's body, which its header has inline, out of line here as
+// DrawTriPlants calls it
+void CGrassRenderer::GenPointInTriangle(CVector *pRes, const CVector *V1, const CVector *V2, const CVector *V3, float s,
+                                        float t)
+{
+    if (s + t > 1.0f)
+    {
+        s = 1.0f - s;
+        t = 1.0f - t;
+    }
+
+    const float a = 1.0f - s - t;
+    const float b = s;
+    const float c = t;
+
+    pRes->x = a * V1->x + b * V2->x + c * V3->x;
+    pRes->y = a * V1->y + b * V2->y + c * V3->y;
+    pRes->z = a * V1->z + b * V2->z + c * V3->z;
+}
+
 static RpMaterial *setMatColourAndTextureCB(RpMaterial *pMat, void *pData)
 {
     RwRGBA *pCol = (RwRGBA *)pData;

@@ -1,5 +1,6 @@
 label,base,offset
 CCheat__ToggleCheat,__placed_f438370,0
+_ZN10CPlaceable14SetOrientationEfff,__placed_f439a80,0
 _ZN6CCheat10DozerCheatEv,__placed_f43a660,0
 _ZN6CCheat10GangsCheatEv,__placed_f439360,0
 _ZN6CCheat10NinjaCheatEv,__placed_f439e50,0
@@ -153,6 +154,7 @@ loc_439a3d,__placed_f439a10,45
 loc_439a52,__placed_f439a10,66
 loc_439a65,__placed_f439a10,85
 loc_439a79,__placed_f439a10,105
+loc_439ade,__placed_f439a80,94
 loc_439af3,__placed_f439af0,3
 loc_439b12,__placed_f439af0,34
 loc_439b58,__placed_f439b20,56

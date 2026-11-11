@@ -6,6 +6,7 @@ _RpMatFXGetD3D9Pipeline,__placed_f8162f0,0
 __rpMatFXD3D9AtomicMatFXBumpMapRender,__placed_f814460,0
 __rpMatFXD3D9AtomicMatFXDefaultRender,__placed_f812ac0,0
 __rpMatFXD3D9AtomicMatFXRenderBlack,__placed_f812c90,0
+__rpMatFXD3D9VertexShaderAtomicBumpMapRender,__placed_f8172f0,0
 __rpMatFXPipelineAtomicSetup,__placed_f816260,0
 __rpMatFXPipelineWorldSectorSetup,__placed_f816270,0
 __rpMatFXPipelinesCreate,__placed_f815e60,0
@@ -106,3 +107,12 @@ loc_8162d8,__placed_f816290,72
 loc_8162e6,__placed_f816290,86
 loc_8162fd,__placed_f8162f0,13
 loc_816303,__placed_f8162f0,19
+loc_817334,__placed_f8172f0,68
+loc_8173f0,__placed_f8172f0,256
+loc_8173f7,__placed_f8172f0,263
+loc_817402,__placed_f8172f0,274
+loc_81741b,__placed_f8172f0,299
+loc_817434,__placed_f8172f0,324
+loc_817458,__placed_f8172f0,360
+loc_81748f,__placed_f8172f0,415
+loc_8174ae,__placed_f8172f0,446

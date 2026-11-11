@@ -1203,6 +1203,10 @@ CVector CTaskComplexFollowPointRoute::GetLastWaypoint(CPed *ped)
 // Block layout: the original's TICKET_LOOP case joins its Get(0) to the size-1 return and its Get(m_iProgress + 1) to
 // the other modes' copy, where cl joins both of its returns to the size-1 copy (83 bytes with the != form, 98 as
 // here). Either order of the TICKET_LOOP test, >= in the other modes and either case first didn't change it.
+// The other modes' ternary gives them one copy, as the original has, and TICKET_LOOP's `!=` test then joins its Get(0)
+// to the size-1 copy, but its Get(m_iProgress + 1) still goes there too (the original's goes to the other modes'):
+// same size, 92 bytes off. A ternary for TICKET_LOOP either way round is a byte long, an `else` round the switch
+// worse
 CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed *ped)
 {
     if (m_pRoute->GetSize() == 1)
@@ -1212,13 +1216,11 @@ CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed *ped)
     case TICKET_SINGLE:
     case TICKET_RETURN:
     case TICKET_SEASON:
-        if (m_iProgress + 1 < m_pRoute->GetSize())
-            return m_pRoute->Get(m_iProgress + 1);
-        return m_pRoute->Get(m_iProgress - 1);
+        return m_iProgress + 1 < m_pRoute->GetSize() ? m_pRoute->Get(m_iProgress + 1) : m_pRoute->Get(m_iProgress - 1);
     case TICKET_LOOP:
-        if (m_iProgress + 1 == m_pRoute->GetSize())
-            return m_pRoute->Get(0);
-        return m_pRoute->Get(m_iProgress + 1);
+        if (m_iProgress + 1 != m_pRoute->GetSize())
+            return m_pRoute->Get(m_iProgress + 1);
+        return m_pRoute->Get(0);
     }
     return CVector(0.0f, 0.0f, 0.0f);
 }
