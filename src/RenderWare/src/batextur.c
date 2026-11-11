@@ -34,9 +34,7 @@ extern RwInt32 _rwTextureFreeListPreallocBlocks;
 extern RwInt32 _rwTexDictionaryFreeListBlockSize;
 extern RwInt32 _rwTexDictionaryFreeListPreallocBlocks;
 
-/* FAKEMATCH (#763): static in the SDK's object, but cl keeps a static whose address isn't taken in a register across stores
-   the original reloads it after */
-extern RwModuleInfo textureModule;
+static RwModuleInfo textureModule;
 
 /* Declared only, with alias rows, as the freelists and the dummy dictionary have no names in the asm */
 extern RwFreeList _rwTextureFreeList;

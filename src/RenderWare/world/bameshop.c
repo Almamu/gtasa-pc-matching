@@ -2938,11 +2938,8 @@ RpMeshHeader *RpBuildMeshGenerateTriStrip(RpBuildMesh *buildMesh, void *data)
     {
         RpBuildMeshTriangle *triangle = &buildMesh->meshTriangles[i];
 
-        /* FAKEMATCH (#1788): [0] and [1] in locals, so that [0] is loaded first */
-        RxVertexIndex v0 = triangle->vertIndex[0];
-        RxVertexIndex v1 = triangle->vertIndex[1];
-
-        if (v0 != v1 && v1 != triangle->vertIndex[2] && triangle->vertIndex[2] != v0)
+        if (triangle->vertIndex[0] != triangle->vertIndex[1] && triangle->vertIndex[1] != triangle->vertIndex[2] &&
+            triangle->vertIndex[2] != triangle->vertIndex[0])
         {
             triangles[numTriangles++] = triangle;
         }

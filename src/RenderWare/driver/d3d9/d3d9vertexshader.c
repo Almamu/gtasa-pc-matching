@@ -1047,7 +1047,7 @@ _rpD3D9VertexShaderSetEnvMatrix(RwFrame *frame, const _rpD3D9VertexShaderDescrip
 
     if (effect == rwD3D9VERTEXSHADEREFFECT_ENVMAP || effect == rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP)
     {
-        D3DXMATRIXA16 result;
+        __declspec(align(16)) D3DXMATRIX result;
 
         if (frame)
         {
@@ -1081,7 +1081,7 @@ _rpD3D9VertexShaderSetEnvMatrix(RwFrame *frame, const _rpD3D9VertexShaderDescrip
         RwFrame *cameraFrame;
         const RwMatrix *cameraLTM;
         RwV3d cameraPosition;
-        D3DXMATRIXA16 result;
+        __declspec(align(16)) D3DXMATRIX result;
 
         cameraFrame = RwCameraGetFrame((RwCamera *)RWSRCGLOBAL(curCamera));
         cameraLTM = RwFrameGetLTM(cameraFrame);
@@ -1106,7 +1106,7 @@ void
 _rpD3D9VertexShaderSetBumpMatrix(RwFrame *frame, RwReal factor, const _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
     RwMatrix invMtx;
-    D3DXMATRIXA16 result;
+    __declspec(align(16)) D3DXMATRIX result;
 
     if (frame == NULL)
     {

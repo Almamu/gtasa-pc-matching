@@ -22,23 +22,20 @@ struct _rpD3D9LightData
 /* The ambient light, summed from the world's ambient lights (an extern of the SDK object's, defined elsewhere) */
 extern RwRGBAReal AmbientSaturated;
 
-/* FAKEMATCH (#967): all static in the SDK's object (zero at start, in .bss). As file statics, cl keeps their values in
-   registers across stores through pointers and calls, where the 9044 compiler reloads them as it does an extern's.
-   Declared, not defined, as a defined C global would be allocated a second time */
-extern D3DLIGHT9 PointLight;
-extern D3DLIGHT9 DirectionalLight;
-extern RwInt32 D3D9LightOffset;
-extern RwUInt32 VideoCardMaxActiveLights;
-extern RwInt32 NumLightIndexFree;
-extern RwInt32 MaxLightIndexFree;
-extern RwInt32 MaxLightIndex;
-extern RwInt32 *LightIndexFree;
-extern RwInt32 *LightsToEnable;
-extern RwUInt32 NumLightsToEnable;
-extern RwUInt32 MaxLightsToEnable;
-extern RwInt32 *LightsToDisable;
-extern RwUInt32 NumLightsToDisable;
-extern RwUInt32 MaxLightsToDisable;
+static D3DLIGHT9 PointLight;
+static D3DLIGHT9 DirectionalLight;
+static RwInt32 D3D9LightOffset;
+static RwUInt32 VideoCardMaxActiveLights;
+static RwInt32 NumLightIndexFree;
+static RwInt32 MaxLightIndexFree;
+static RwInt32 MaxLightIndex;
+static RwInt32 *LightIndexFree;
+static RwInt32 *LightsToEnable;
+static RwUInt32 NumLightsToEnable;
+static RwUInt32 MaxLightsToEnable;
+static RwInt32 *LightsToDisable;
+static RwUInt32 NumLightsToDisable;
+static RwUInt32 MaxLightsToDisable;
 
 /* Gives a light a D3D index if it has none, reusing a freed one first */
 #define D3D9LIGHTGETINDEX(lightData)                                                                                   \

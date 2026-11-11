@@ -1,19 +1,7 @@
 // FAKEMATCH (#1602): CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks reloads its locals in the original's order
 // only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
 // header change flips it
-struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
-struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
-struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
-struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
-struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
-struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
-struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
-struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
-struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
-struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
-struct PedGroupPad50; struct PedGroupPad51; struct PedGroupPad52; struct PedGroupPad53; struct PedGroupPad54;
-struct PedGroupPad55; struct PedGroupPad56; struct PedGroupPad57; struct PedGroupPad58; struct PedGroupPad59;
-struct PedGroupPad60; struct PedGroupPad61; struct PedGroupPad62;
+struct PedGroupPad0; struct PedGroupPad1;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"

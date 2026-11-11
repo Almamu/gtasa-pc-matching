@@ -7,8 +7,8 @@
 /* FAKEMATCH (#822): _ReqCreate, _ReqAddEntry, _IoSpecSearch4Cluster, _PropDownElimPath,
  * _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields, _TraceClusterScopes, _AssignClusterSlots,
  * _MyEnumPipelineClustersCallBack and _ForAllNodesWriteClusterAllocations are static in Android and in the SDK's
- * p2dep.obj. cl gives a static function that's only called directly a register convention of its own, where the
- * original passes everything on the stack, so they're external. */
+ * p2dep.obj. They're external as they're drafts or only drafts call them: a static nothing in the matching build calls
+ * isn't emitted */
 
 /* PC's code returns NULL once, at the end, where Android returns it after each failed allocation: the SDK's p2dep.obj
  * (and the game) share one `xor eax, eax` epilogue */
@@ -34,18 +34,14 @@ rxReq *_ReqCreate(RxPipelineNode *node, RwUInt32 numClusters)
     return NULL;
 }
 
-/* FAKEMATCH (#822): numused is a local of its own where Android reads req->numused each time: cl reloads it in the
- * loop otherwise, where the original keeps it in a register for the whole search and the append after it */
 static RwReqEntry *_ReqSearch4Cluster(rxReq *req, RxClusterDefinition *clusterDef)
 {
-    RwUInt32 numused = req->numused;
-
-    if (numused)
+    if (req->numused)
     {
         RwReqEntry *reqentry = req->reqentries;
         RwUInt32 n;
 
-        for (n = 0; n < numused; n++)
+        for (n = 0; n < req->numused; n++)
         {
             if (reqentry->clusterDef == clusterDef)
             {
