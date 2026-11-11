@@ -173,10 +173,6 @@ const RwTexDictionary *RwTexDictionaryForAllTextures(const RwTexDictionary *dict
     return dict;
 }
 
-#ifdef NONMATCHING
-/* The original saves esi and edi on entry, as in
-   docs/symptoms/2026-11-06-1549-renderwares-compiler-saves-registers-and-returns-differently.md, where cl saves esi only
-   once past the test of the current dictionary. Calling RwTexDictionaryForAllTextures didn't change that. */
 RwBool RwTexDictionaryDestroy(RwTexDictionary *dict)
 {
     RwLLLink *cur;
@@ -209,7 +205,6 @@ RwBool RwTexDictionaryDestroy(RwTexDictionary *dict)
 
     return TRUE;
 }
-#endif
 
 RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, void *pData)
 {
@@ -349,9 +344,7 @@ RwTexDictionary *RwTexDictionaryGetCurrent(void)
     return RWTEXTUREGLOBAL(currentTexDict);
 }
 
-#ifdef NONMATCHING
-/* The original copies mipLevel's slot to itself before the tail jump (`mov ecx, [esp + 0xc]`, `mov [esp + 0xc], ecx`), where
-   cl leaves it alone */
+/* The original copies mipLevel's slot to itself before the tail jump (`mov ecx, [esp + 0xc]`, `mov [esp + 0xc], ecx`) */
 RwBool RwTextureGenerateMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 format)
 {
     if (RWTEXTUREGLOBAL(mipmapNameFunc))
@@ -361,7 +354,6 @@ RwBool RwTextureGenerateMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLe
 
     return FALSE;
 }
-#endif
 
 RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
                                 RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
@@ -714,12 +706,8 @@ RwTexture *TextureDefaultFind(const RwChar *name)
 }
 #endif
 
-#ifdef NONMATCHING
 /* Static in the SDK's object. Every level sharing the first level's palette keeps it: a difference sets mipLevel past
-   any level count, which ends both loops and fails the test after them. 10 bytes short, in register allocation: the
-   original keeps the first palette in esi and mipLevel on the stack, rereading totalMipLevels each pass; cl keeps
-   mipLevel in esi and the palette on the stack. Declaring pal1 outside the loop, or the palette test as an if/else, gives
-   the same code */
+   any level count, which ends both loops and fails the test after them */
 RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipArray, RwInt32 totalMipLevels,
                         RwInt32 logpalsize)
 {
@@ -794,7 +782,6 @@ RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipA
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
 /* 0x17 bytes short, in the register saves and epilogues: the original saves ebx, ebp, esi and edi on entry, keeps

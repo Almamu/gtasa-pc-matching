@@ -48,7 +48,6 @@ UInt32 CStats::DebugStatValue;
 bool8 CStats::m_byteB794D4;
 // FAKEMATCH (#1259): with this many declarations ahead of the stat arrays, FindCriminalRatingString's two StatTypesInt
 // loads come out in the original's registers; the count that works changes with the headers
-struct D0;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];

@@ -7,15 +7,10 @@
 
 static P2MemoryLimits gMemoryLimits;
 
-/* FAKEMATCH (#475): static in Android and the SDK's p2define.obj. cl gives a static function that's only called directly a
- * register convention of its own, where the original and the asm still calling it pass everything on the stack */
+/* FAKEMATCH (#475): static in Android and the SDK's p2define.obj, but a draft, and the matching build can't declare a
+ * static it doesn't define */
 RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its compiler loads size into eax and StalacMiteBase into
- * edx first and aligns with lea ecx, [eax + 3], where cl loads size into ecx and adds 3; the RwError's address goes
- * through ecx and is taken before _rwerror's result is stored. Writing the alignment through a separate local, or the
- * subtraction as an assignment, changes nothing. */
 void *StalacTiteAlloc(RwUInt32 size)
 {
     size = (size + rxSTALACMASK) & ~rxSTALACMASK;
@@ -32,10 +27,7 @@ void *StalacTiteAlloc(RwUInt32 size)
 
     return gMemoryLimits.StalacTiteBase;
 }
-#endif
 
-#ifdef NONMATCHING
-/* As StalacTiteAlloc: the same loads and lea, in the 9044 compiler's order */
 void *StalacMiteAlloc(RwUInt32 size)
 {
     size = (size + rxSTALACMASK) & ~rxSTALACMASK;
@@ -52,14 +44,9 @@ void *StalacMiteAlloc(RwUInt32 size)
 
     return gMemoryLimits.StalacMiteBase - size;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. With lastAddress taken from newAddress at the top of
- * the loop (Android sets it at the bottom, which gives other registers), only one load is left out of place: the
- * original reads numUniqueClusters from its stack slot before the newAddress == -1 test, and the break goes past the
- * load the numNodes == 0 path has; cl reads it after the test. Returning from the test, or testing for != -1 with an
- * else, changes nothing. */
+/* FAKEMATCH (#1838): lastAddress is taken from newAddress at the top of the loop, where Android sets it at the
+ * bottom, after the count; Android's order gives other registers under VC6 (72 bytes) */
 RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
 {
     RxClusterDefinition *newAddress, *lastAddress;
@@ -99,11 +86,10 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
 
     return numUniqueClusters;
 }
-#endif
 
 /* FAKEMATCH (#475): ReallocAndFixupSuperBlock, LockPipelineExpandData, _NodeCreate and PipelineTopSort are static in
- * Android and in the SDK's p2define.obj, whose compiler (48 build 9044) still passes their arguments on the stack; cl
- * gives a static function that's only called a register convention of its own */
+ * Android and in the SDK's p2define.obj. LockPipelineExpandData and _NodeCreate are drafts, and the others are only
+ * called from drafts (RxLockedPipeUnlock and RxPipelineLock), so as statics the matching build would drop them */
 RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 {
     void *oldBlock, *newBlock;
@@ -522,12 +508,8 @@ static void PipelineTallyInputs(RxPipeline *pipeline)
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The `curNode->numOutputs != 0` test around the last loop
- * gives the original's extra test and jump; what's left is in the loop that renumbers the outputs: the original loads
- * data->pipeline into eax before the loop and reuses it at the loop's top (mov eax, [eax + 8]), and reads
- * node->outputs into edx with the lea before the load, where cl reloads data->pipeline and does the load first. A
- * pointer to the output, or indexing data->pipeline->nodes[k] without the node local, doesn't get closer. */
+/* The `curNode->numOutputs != 0` test around the last loop, which Android doesn't have, gives the original's extra test
+ * and jump */
 void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
 {
     RxPipelineNode *curNode;
@@ -610,7 +592,6 @@ void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
         }
     }
 }
-#endif
 
 static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
 {

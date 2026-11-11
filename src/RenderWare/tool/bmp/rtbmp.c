@@ -345,11 +345,8 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
 
     return NULL;
 }
+#endif
 
-/* Not matching: only stack slots differ. The SDK's compiler keeps the 1- and 4-bit to 32-bit cases' byte (cCur) in
- * cpSpan's argument slot and the count (i) in image's, where cl 13 puts cCur in image's slot and i in y's
- * (docs/symptoms/*renderwares-compiler-keeps-locals-in-argument-slots*). Copying cpSpan to a local at the top gets the
- * slots right but keeps it in one register for the whole function, which the original doesn't. */
 RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB)
 {
     RwUInt8 cCur;
@@ -503,6 +500,7 @@ RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth
     return TRUE;
 }
 
+#ifdef NONMATCHING
 /* the palette's size in the file: 4-byte entries for a 4- or 8-bit image, none for a 24-bit one */
 #define BMPLENPALETTE(_depth) (((_depth) <= 8) ? (1 << (_depth)) * 4 : 0)
 

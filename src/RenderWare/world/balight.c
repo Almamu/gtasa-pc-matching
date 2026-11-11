@@ -279,11 +279,6 @@ RpLight *RpLightStreamRead(RwStream *streamArg)
     }
 }
 
-/* The SDK's balight.obj (rpworld.lib) has the game's bytes. As in RpLightStreamRead, its compiler keeps size in the
- * stream argument's slot, so it pushes ebx and esi in the prologue, where cl does push ecx for size and pushes esi
- * after the first call. It also pops edi before the je after RwStreamRead, where cl branches first. Copying
- * stream into a local, as RpLightStreamRead does, frees the slot, but esi still goes on after the first return. */
-#ifdef NONMATCHING
 RpLightChunkInfo *_rpLightChunkInfoRead(RwStream *stream, RpLightChunkInfo *lightChunkInfo, RwInt32 *bytesRead)
 {
     RwUInt32 size, readSize;
@@ -313,7 +308,6 @@ RpLightChunkInfo *_rpLightChunkInfoRead(RwStream *stream, RpLightChunkInfo *ligh
 
     return lightChunkInfo;
 }
-#endif
 
 RwBool RpLightDestroy(RpLight *light)
 {

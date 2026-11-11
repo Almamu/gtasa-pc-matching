@@ -104,10 +104,6 @@ RwUInt32 RwChunkGroupStreamGetSize(const RwChunkGroup *grp)
     return _rwStringStreamGetSize(grp->name) + rwCHUNKHEADERSIZE + sizeof(RwInt32);
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's rwgrp.obj has the game's bytes. Its compiler keeps version in the slot of the grp argument, which it
-   has in edi by then, where cl 13 gives it a slot of its own (push ecx), and gives the second "return NULL" its own
-   epilogue where cl 13 shares the first's */
 const RwChunkGroup *RwChunkGroupBeginStreamWrite(const RwChunkGroup *grp, RwStream *stream)
 {
     RwUInt32 size;
@@ -132,7 +128,6 @@ const RwChunkGroup *RwChunkGroupBeginStreamWrite(const RwChunkGroup *grp, RwStre
 
     return grp;
 }
-#endif
 
 const RwChunkGroup *RwChunkGroupEndStreamWrite(const RwChunkGroup *grp, RwStream *stream)
 {

@@ -36,11 +36,7 @@ void RwImageFormatSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksTo
     _rwImageFormatFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-#ifdef NONMATCHING
-/* Original bug, as in Android: the image formats' free list takes the images' block size.
-   The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is the first failure's return NULL:
-   that compiler gives it its own epilogue in line (jne over xor eax, eax / pop ebx / ret), where cl 13 jumps to the
-   identical tail of the last failure at the end of the function (docs/symptoms/*doesnt-merge-identical-tails*) */
+/* Original bug, as in Android: the image formats' free list takes the images' block size */
 void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     imageModule.globalsOffset = offset;
@@ -100,7 +96,6 @@ void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     return instance;
 }
-#endif
 
 void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size)
 {
@@ -378,6 +373,7 @@ RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFo
 
     return rgbOut;
 }
+#endif
 
 RwUInt32 RwRGBAToPixel(RwRGBA *rgbIn, RwInt32 rasterFormat)
 {
@@ -387,7 +383,6 @@ RwUInt32 RwRGBAToPixel(RwRGBA *rgbIn, RwInt32 rasterFormat)
 
     return pixelValue;
 }
-#endif
 
 RwImage *RwImageResize(RwImage *image, RwInt32 width, RwInt32 height)
 {
@@ -911,10 +906,6 @@ RwBool RwImageRegisterImageFormat(const RwChar *extension, RwImageCallBackRead i
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler pushes edi on entry and sends the first
-   return NULL to a shared epilogue at the end, while cl 13 returns in line before pushing edi
-   (docs/symptoms/*saves-registers-and-returns-differently*) */
 RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
 {
     RwImage *image;
@@ -955,7 +946,6 @@ RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
 
     return image;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler keeps i in ipDestin's argument slot (a
@@ -1074,10 +1064,6 @@ RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage)
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is the frame: that compiler keeps
-   a copy of imageDesc.width, then y, in stream's argument slot (a 0x18 frame), where cl 13 gives them a slot of
-   their own (0x1c) (docs/symptoms/*keeps-locals-in-argument-slots*) */
 RwImage *RwImageStreamRead(RwStream *stream)
 {
     RwImage *image;
@@ -1128,12 +1114,7 @@ RwImage *RwImageStreamRead(RwStream *stream)
 
     return image;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is the first failed chunk header:
-   that compiler gives its return its own epilogue, returning the 0 left in eax, while cl 13 jumps to the second
-   failure's, with an xor eax, eax (docs/symptoms/*saves-registers-and-returns-differently*) */
 const RwImage *RwImageStreamWrite(const RwImage *image, RwStream *stream)
 {
     _rwImage imageDesc;
@@ -1164,7 +1145,6 @@ const RwImage *RwImageStreamWrite(const RwImage *image, RwStream *stream)
 
     return image;
 }
-#endif
 
 RwImage *RwImageGammaCorrect(RwImage *image)
 {

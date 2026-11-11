@@ -481,9 +481,6 @@ RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farClip)
     return camera;
 }
 
-#ifdef NONMATCHING
-/* The original loads camera in eax and takes the planes with lea ecx, [eax + 0x94] after the mov edi, 2; cl loads it
- * in ecx and adds 0x94 to it. The SDK's object (48 build 9044) has the original's bytes */
 RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere)
 {
     const RwFrustumPlane *frustumPlane;
@@ -516,7 +513,6 @@ RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSp
 
     return result;
 }
-#endif
 
 RwCamera *RwCameraClear(RwCamera *camera, RwRGBA *color, RwInt32 clearMode)
 {

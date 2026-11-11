@@ -380,9 +380,8 @@ static TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris, MeshOpFreeLi
 
     return NULL;
 }
+#endif
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. In the loop it forms &triList[0].vertIndex[2] with lea ebp, [eax + 4] where cl 13
- * uses mov/add, and loads the 0 for prev, next and used after storing tri; registers then differ. */
 TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge **edgelist,
                                                  RpBuildMeshTriangle *triList)
 {
@@ -416,6 +415,7 @@ TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *mes
     return binEntryArray;
 }
 
+#ifdef NONMATCHING
 /* inlined into drafts only, in the SDK's object as here */
 static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RwUInt16 v1, RwUInt16 v2)
 {
@@ -439,9 +439,8 @@ static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RwUInt16 v1, RwUInt16 v2)
 
     return NULL;
 }
+#endif
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only the loop counter's slot differs: it keeps it in tri's argument slot, cl 13 in
- * currentAttempt's. RwUInt32 and RwInt32 counters and another declaration order didn't move it. */
 void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt)
 {
     RwUInt8 i;
@@ -523,6 +522,7 @@ void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 cur
     }
 }
 
+#ifdef NONMATCHING
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. addedTris and otherEdge have each other's stack slots, whichever order they're declared
  * or set in, and the last store of v3 loads stripLen before strip. */
 RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
@@ -2107,9 +2107,8 @@ void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriS
 
     outMesh->numIndices = indices - outMesh->indices;
 }
+#endif
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only one register differs: it computes the header's size through edx where cl 13
- * uses edi. */
 RpMeshHeader *RpBuildMeshGenerateTrivialTriStrip(RpBuildMesh *buildMesh, void *data)
 {
     RpMeshHeader *result;
@@ -2152,7 +2151,6 @@ RpMeshHeader *RpBuildMeshGenerateTrivialTriStrip(RpBuildMesh *buildMesh, void *d
 
     return result;
 }
-#endif
 
 RpMeshHeader *RpBuildMeshGenerateDefaultTriStrip(RpBuildMesh *buildMesh, void *data)
 {

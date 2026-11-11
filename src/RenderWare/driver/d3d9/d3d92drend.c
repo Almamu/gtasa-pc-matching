@@ -305,11 +305,6 @@ _rwD3D9Im2DRenderTriangle(RwIm2DVertex *verts, RwInt32 numVerts, RwInt32 vert1, 
     return FALSE;
 }
 
-#ifdef NONMATCHING
-/* The frame: the original converts the raster's offsets through numVerts' stack slot, which it no longer needs once
-   numVerts is in ebx, and keeps offsetY there, so its frame is 8 bytes where cl's is 12 and every [esp + n] after it
-   differs by 4. The registers of the jump table's divide by 3 and of the lock's arguments (ecx and edx swapped) differ
-   too. As in docs/symptoms (locals in argument slots), nothing found for it */
 RwBool
 _rwD3D9Im2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts, RwInt32 numVerts)
 {
@@ -415,7 +410,6 @@ _rwD3D9Im2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts, RwInt3
 
     return FALSE;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The frame, as in _rwD3D9Im2DRenderPrimitive: the original keeps primCount in numIndices' stack slot and offsetY in

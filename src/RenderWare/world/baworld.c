@@ -294,12 +294,6 @@ RwBool _rpWorldForAllGlobalLights(RpLightCallBack callBack, void *pData)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* Only the prologue differs: the original loads sector into eax before saving ebx, ebp, esi and edi, then takes the
- * list's end with lea edi, [eax + 40h] and its first link with mov eax, [eax + 40h]; cl loads sector into edi after the
- * pushes and adds 40h to it. The epilogue matches with return sector in the loop (a break gives a second one). The
- * terminator in the loop's test or in a local, a for loop, the declaration order and a local for the light all
- * compile the same. */
 RpWorldSector *_rpWorldSectorForAllLocalLights(RpWorldSector *sector, RpLightCallBack callBack, void *pData)
 {
     RwLLLink *cur, *end, *next;
@@ -323,7 +317,6 @@ RpWorldSector *_rpWorldSectorForAllLocalLights(RpWorldSector *sector, RpLightCal
 
     return sector;
 }
-#endif
 
 RwBool _rpWorldFindBBox(RpWorld *world, RwBBox *boundingBox)
 {
@@ -420,9 +413,6 @@ void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize)
     }
 }
 
-#ifndef NONMATCHING
-static
-#endif
 void _rpWorldUnregisterWorld(RpWorld *world)
 {
     RwLLLink *cur, *end;
