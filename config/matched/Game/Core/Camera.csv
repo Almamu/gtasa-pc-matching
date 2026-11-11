@@ -141,6 +141,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50eb70,src/Game/Core/Camera.cpp,?Process_1rstPersonPedOnPC@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,2176,90,,,,
 50f3f0,src/Game/Core/Camera.cpp,?Process_Editor@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,1408,90,,,,
 50f970,src/Game/Core/Camera.cpp,?Process_FollowPedWithMouse@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,3152,90,,,,
+5105c0,src/Game/Core/Camera.cpp,?Process_M16_1stPerson@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,5520,90,,,,
 511b50,src/Game/Core/Camera.cpp,?Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z,nonmatching,1472,90,,,,
 512110,src/Game/Core/Camera.cpp,?Process_WheelCam@CCam@@QAE_NABVCVector@@MMM@Z,matching,2560,90,,,,
 512b10,src/Game/Core/Camera.cpp,?Process_AttachedCam@CCam@@QAEXXZ,nonmatching,992,90,,,,
@@ -158,6 +159,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 514b80,src/Game/Core/Camera.cpp,?CalculateGroundHeight@CCamera@@QAEMI@Z,matching,480,90,,,,
 514d60,src/Game/Core/Camera.cpp,?CalculateFrustumPlanes@CCamera@@QAEX_N@Z,matching,896,90,,,,
 5150e0,src/Game/Core/Camera.cpp,?CalculateDerivedValues@CCamera@@QAEX_N0@Z,matching,288,90,83c770,32,cc,83c770
+515200,src/Game/Core/Camera.cpp,?StartTransition@CCamera@@QAEXF@Z,matching,2496,90,,,,
+515bc0,src/Game/Core/Camera.cpp,?StartTransitionWhenNotFinishedInter@CCamera@@QAEXF@Z,matching,16,90,,,,
 515bd0,src/Game/Core/Camera.cpp,?UpdateSoundDistances@CCamera@@QAEXXZ,matching,432,90,,,,
 515d80,src/Game/Core/Camera.cpp,?GetLookOverShoulderPos@CCam@@QAE_NPAVCEntity@@PAVCPed@@AAVCVector@@2@Z,matching,656,90,,,,
 516010,src/Game/Core/Camera.cpp,?GetLookAlongGroundPos@CCam@@QAE_NPAVCEntity@@PAVCPed@@AAVCVector@@2@Z,matching,400,90,,,,
@@ -183,7 +186,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5179e0,src/Game/Core/Camera.cpp,?ProcessSlerp@CIdleCam@@QAEMPAM0@Z,matching,528,90,,,,
 517bf0,src/Game/Core/Camera.cpp,?ProcessFOVZoom@CIdleCam@@QAEXM@Z,matching,688,90,,,,
 517ea0,src/Game/Core/Camera.cpp,?Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z,matching,1632,90,,,,
+518500,src/Game/Core/Camera.cpp,?ProcessArrestCamOne@CCam@@QAE_NXZ,matching,3408,90,,,,
 519250,src/Game/Core/Camera.cpp,?ProcessPedsDeadBaby@CCam@@QAEXXZ,matching,1472,90,,,,
+519810,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_InCarAndShooting@CCam@@QAEXXZ,nonmatching,3136,90,83c790,32,cc,83c790
 51a450,src/Game/Core/Camera.cpp,??0CCamera@@QAE@XZ,matching,272,90,83c7b0,192,cc,83c7b0
 51a560,src/Game/Core/Camera.cpp,?SetCameraUpForMirror@CCamera@@QAEXXZ,matching,64,90,,,,
 51a5a0,src/Game/Core/Camera.cpp,?RestoreCameraAfterMirror@CCamera@@QAEXXZ,matching,48,90,,,,
