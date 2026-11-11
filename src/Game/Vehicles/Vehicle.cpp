@@ -3603,14 +3603,15 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
-// 62 bytes off, the frame and every branch the same, in three spots of scheduling:
+// 51 bytes off, the frame and every branch the same, in two spots of scheduling:
 // - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first,
-//   where either order of DotProduct's arguments gives one operand first for all three; moving bBoatInWater = false
-//   or taking the local away changed nothing;
-// - the sideways drag (6dccee): the original multiplies by fVolumeUnderWater before m_fMass and 0.1, ours after; no
-//   order of the factors moves it, and brackets put the frame out;
+//   where DotProduct(m_vecMoveSpeed, forward) gives the forward first for all three; DotProduct(GetForward(),
+//   GetMoveSpeed()) gets z and y right and x wrong, and all three right only with four more valued locals in the
+//   function (dead `int dd = 0; dd++;` probes, the x-term family);
 // - the turn resistance (6dce58): the original pushes the matrix before it stores TurnResistance.x, and stores the
-//   offset's x after the add esp; a local for either or both arguments didn't help.
+//   offset's x after the add esp; a local for either or both arguments, and the product's factors in other orders
+//   or brackets, didn't help.
+// The handbrake drag matches with its factors in the original's order (speed, limit, time step, volume, mass, -0.1).
 // PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
 // angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
 // DotProduct takes the speed first.
@@ -3881,8 +3882,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             if (fForwardSpeed > 0.0f)
                 ApplyMoveForce(
                     GetMatrix().GetForward() *
-                    (fVolumeUnderWater * (m_fMass * (fForwardSpeed * pHandling->fSuspensionLowerLimit * -0.1f)) *
-                     CTimer::GetTimeStep()));
+                    (fForwardSpeed * pHandling->fSuspensionLowerLimit * CTimer::GetTimeStep() * fVolumeUnderWater * m_fMass * -0.1f));
         }
 
         if (bBoatInWater && !bBoatGrounded && !bBoatHasHitWall)
@@ -6224,9 +6224,11 @@ static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
 static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
 
 #ifdef NONMATCHING
-// Android's UpdateTractorLink (sub_6e0050, called where Android calls it). The original inlines NoSupportRequired here
-// (and calls it out of line in UpdateTrailerLink), where cl scores it at weighted=81 against inlT=74 and calls it. With
-// that inlined (/d2inlT85, or the member compared by hand) only the force's y load is scheduled one fmul later.
+// Android's UpdateTractorLink (sub_6e0050, called where Android calls it), 12 bytes off at the end: building the
+// force for ApplyForce, the original loads its y back from the temporary after it stores the z and pops fMass, where
+// this loads it right after the z's fld (the force as fMass * vecDeltaV, a local, FromMultiply or *= didn't move it).
+// NoSupportRequired inlines here and not in UpdateTrailerLink, as in the original, only with its body written as an
+// if (Android's `return x == -1000.0f` weighs 81 against inlT 74 here).
 void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     if (m_pVehicleBeingTowed == NULL)
@@ -6541,12 +6543,13 @@ float fBurstSpeedMax = 0.3f;
 float WS_TRAC_FRAC_LIMIT = 0.3f;
 float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
-// 0x7a4 bytes against 0x7b0, the same code but for registers: the original keeps this in ebx and pWheelState in ebp,
-// where this has them the other way round (file-scope statics didn't change it), and its second DotProduct, for
-// fSpeedAlongRight, multiplies y, z, x where this does z, y, x (either argument order, or the sum written out, gives
-// the same); plus one store scheduled differently near the end. PC differs from Android in: both stop speeds start at
-// 0.0f with no else arms setting them; -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the forward
-// one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
+// 11 bytes off in two spots: its second DotProduct, for fSpeedAlongRight, multiplies y, z, x in the original where
+// this does z, y, x (either argument order, the sum written out in any order, where fSpeedAlongRight is declared or
+// extra locals give the same), and at the end the original loads the turn force's offset pointer before it stores the
+// force's y, where this stores first. PC differs from Android in: both stop speeds start at 0.0f with no else arms
+// setting them; bDriving is set by an if/else on bBraking (Android's `!bBraking && ...` puts this in ebp and
+// pWheelState in ebx, the other way round); -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the
+// forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -6561,7 +6564,10 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
     bBraking = fDriveDeceleration != 0.0f;
 
-    bDriving = !bBraking && fDriveAcceleration != 0.0f;
+    if (bBraking)
+        bDriving = false;
+    else
+        bDriving = fDriveAcceleration != 0.0f;
 
     fAdhesiveLimit *= CTimer::GetTimeStep();
 
