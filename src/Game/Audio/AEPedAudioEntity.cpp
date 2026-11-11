@@ -193,7 +193,8 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 // `ret` are there; only the targets of the two selects' jumps differ. Neither MIN's nor MAX's arguments the other way
 // round helped, nor (#1656's shared-return forms) a `return` or `break` after either store, the fade-out as an early
 // `break` or `return` with the fade-in after it, the test the other way round, `CMaths::Max`/`Min`, or a local for the
-// clamped volume.
+// clamped volume. Nor (2026-11-11) the parentheses search, the swim wake's case first in the switch, the two case
+// groups swapped, or each clamp stored to fOldEmittedVolume before its setter.
 void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     float fEventVolume, fOldEmittedVolume;
@@ -295,7 +296,8 @@ void CAEPedAudioEntity::Terminate()
 // CancelSoundsInBankSlot's arguments before loading `this`, and here `this` is loaded between them. The two cases have
 // a block each and are merged (the original's `dec`/`je`/`dec`/`jne`; one case label for both gives a range test
 // instead); `if`s, a `default`, a `case` for AE_SOUND_NOT_PLAYING, `0` for `false` and the cases the other way round
-// didn't change the order.
+// didn't change the order, nor (2026-11-11) the cases swapped, no `break` on the last, an empty `default`, or a cast
+// on the slot.
 void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
                                             UInt8 ForcedSurfaceType)
 {
@@ -1357,6 +1359,10 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 // original stores it first. Everything else matches: PC's tuning values are loads from .data, its bike clamp has a
 // lower bound, the skydive and parachute clamps are inside their `if`s, and the 20 dB slope after 0.5 is a divide by
 // the startup range (unk_b613cc).
+// (2026-11-11) The clamps' doubled upper test follows when the two MIN expansions are spelled differently (cl then
+// can't thread them): `x = 0.0f > (1.0f >= x ? x : 1.0f) ? 0.0f : (1.0f < x ? 1.0f : x);` for the skydive,
+// parachute, air-speed and final clamps takes it from 36 to 13 differing instructions, left in the first test of
+// each (test ah, 1 / jne where the original has test ah, 5 / jnp) and the bike's. Not kept: it's a guessed macro.
 void CAEPedAudioEntity::Service()
 {
     float fRatio = 0.0f;

@@ -103,8 +103,8 @@ public:
     UInt8 TrafficLightsCycle : 2;
     UInt8 BridgeLights : 1;
     float OneWayLaneOffset();
-    float GetCoorsX() { return CoorsX / 8.0f; }
-    float GetCoorsY() { return CoorsY / 8.0f; }
+    float GetCoorsX() { return (CoorsX / 8.0f); }
+    float GetCoorsY() { return (CoorsY / 8.0f); }
 #ifdef NONMATCHING
     // inline in Android; PC calls an out-of-line copy (420a60). Only the GenerateCarCreationCoors2 and
     // GenerateOneRandomCar drafts use it: one more member here changes
@@ -168,7 +168,9 @@ public:
         CoorsY = Y * 8.0f;
         CoorsZ = Z * 8.0f;
     }
-    CVector GetCoors() { return CVector(CoorsX / 8.0f, CoorsY / 8.0f, CoorsZ / 8.0f); }
+    // The parentheses round each coordinate: CWorld::RemoveFallenPeds and RemoveFallenCars only store the copy of the
+    // position in the original's order with them
+    CVector GetCoors() { return CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f)); }
     void GetCoors(CVector &v) const { v = CVector(CoorsX / 8.0f, CoorsY / 8.0f, CoorsZ / 8.0f); }
 };
 

@@ -508,7 +508,10 @@ Int8 CCarAI::FindPoliceBikeMissionForWantedLevel()
 // some cases (MISSION_GOTOCOORDINATES) and the other in others (MISSION_GOTOCOORDINATES_ACCURATE), and it moves
 // with the count of inlined expressions ahead of it (one dead pVehicle->GetPosition(); at the top cycles it with a
 // period of 8, 75 bytes at best), not with declarations ahead of the file or function: it depends on cl's
-// numbering of the function's temporaries. Next: find what the original had more or fewer temporaries in.
+// numbering of the function's temporaries. Next: find what the original had more or fewer temporaries in. Also tried
+// (2026-11-11): valued-int-locals counts 1-11 (87 bytes at best, with 7), each of Android's differing lines on its own,
+// each of the 27 Sqrt sums with parentheses round either product, both or the whole (none moved it), and leaving out
+// the file's other draft.
 void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 {
     float Distance, Vel;

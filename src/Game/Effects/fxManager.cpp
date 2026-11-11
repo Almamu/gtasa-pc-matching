@@ -61,17 +61,14 @@ FxFrustumInfo_c *FxManager_c::GetFrustumInfo()
     return &m_frustumInfo;
 }
 
-#ifdef NONMATCHING
-// Only the scheduling of the centre's copy differs (24 to 33 bytes): the original keeps c.z on the x87 stack while it
-// copies c.x and c.y into m_center, and stores it only for its own copy; cl stores it as soon as RwV3dAdd adds it. Tried
-// RwV3dAdd's operands swapped, the radius before, between and after the vector maths, writing through GetFrustumInfo(),
-// through an FxSphere_c or RwV3d pointer, with RwV3dAssign, a second vector for the sum, the sum and the copy by component
+// The parentheses round the square root's sum and its products decide how cl schedules the centre's copy at the end:
+// without them it stores c.z as soon as RwV3dAdd adds it, where the original keeps it on the x87 stack
 void FxManager_c::CalcFrustumInfo(RwCamera *camPtr)
 {
     const RwV2d *pVw = &camPtr->viewWindow;
     RwMatrix *camMatPtr = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
 
-    float dy = CMaths::Sqrt(pVw->x * pVw->x + pVw->y * pVw->y);
+    float dy = CMaths::Sqrt(((pVw->x * pVw->x) + (pVw->y * pVw->y)));
     float farPlane = camPtr->farPlane;
     float dw = farPlane * CMaths::Sqrt(dy * dy + 1.0f);
 
@@ -98,7 +95,6 @@ void FxManager_c::CalcFrustumInfo(RwCamera *camPtr)
         m_frustumInfo.m_planes[i].m_dist = camPtr->frustumPlanes[i + 2].plane.distance;
     }
 }
-#endif
 
 void FxManager_c::Update(RwCamera *camPtr, float deltaTime)
 {

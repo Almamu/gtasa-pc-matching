@@ -29,7 +29,6 @@ static RwModuleInfo frameModule;
     { \
         RwFrame *_parent = RwFrameGetParent(_child); \
         RwFrame *_cur = _parent->child; \
-        RwFrame *_next; \
         RwFrame *_sub; \
         if (_cur == (_child)) \
         { \
@@ -37,9 +36,8 @@ static RwModuleInfo frameModule;
         } \
         else \
         { \
-            while ((_next = _cur->next) != (_child)) \
+            for (; _cur->next != (_child); _cur = _cur->next) \
             { \
-                _cur = _next; \
             } \
             _cur->next = (_child)->next; \
         } \
@@ -285,12 +283,9 @@ RwBool RwFrameInit(RwFrame *frame)
     return TRUE;
 }
 
-/* The SDK's own baframe.obj has the game's bytes. One byte differs, in the loop of rwFrameRemoveChildMacro: after `mov ecx, eax`
- * the original loads through the new copy, mov eax, [ecx + 9ch], where cl 13 loads through eax. Tried: the loop as `while
- * (_cur->next != child)`, with a next pointer stepped in the body, and with it set in the condition. The same goes for
- * RwFrameDestroy, RwFrameDeInit, RwFrameAddChildNoUpdate, RwFrameAddChild and RwFrameRemoveChild */
-#ifdef NONMATCHING
-void _rwFrameInternalDeInit(RwFrame *frame)
+/* FAKEMATCH (#1752): the original inlines this into RwFrameDestroy and RwFrameDeInit, where cl 13 scores it early=297
+ * against /d2inlS100's 105, so it's __forceinline (Android calls _rwFrameDeInit, a function, from both) */
+__forceinline void _rwFrameInternalDeInit(RwFrame *frame)
 {
     RwFrame *child;
 
@@ -313,9 +308,7 @@ void _rwFrameInternalDeInit(RwFrame *frame)
         child = child->next;
     }
 }
-#endif
 
-#ifdef NONMATCHING
 RwBool RwFrameDestroy(RwFrame *frame)
 {
     _rwFrameInternalDeInit(frame);
@@ -324,16 +317,13 @@ RwBool RwFrameDestroy(RwFrame *frame)
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
 RwBool RwFrameDeInit(RwFrame *frame)
 {
     _rwFrameInternalDeInit(frame);
 
     return TRUE;
 }
-#endif
 
 static void rwFrameDestroyRecurse(RwFrame *frame)
 {
@@ -390,10 +380,10 @@ RwFrame *(RwFrameGetRoot)(const RwFrame *frame)
     return RwFrameGetRootMacro(frame);
 }
 
-#ifdef NONMATCHING
 RwFrame *RwFrameAddChildNoUpdate(RwFrame *parent, RwFrame *child)
 {
     RwFrame *grandChild;
+    RwFrame *root;
 
     if (RwFrameGetParent(child))
     {
@@ -404,22 +394,23 @@ RwFrame *RwFrameAddChildNoUpdate(RwFrame *parent, RwFrame *child)
     parent->child = child;
     rwObjectSetParent(child, parent);
 
-    child->root = parent->root;
+    /* rwSetHierarchyRoot(child, parent->root), its first level written out (#418) */
+    root = parent->root;
+    child->root = root;
     grandChild = child->child;
     while (grandChild)
     {
-        rwSetHierarchyRoot(grandChild, child->root);
+        rwSetHierarchyRoot(grandChild, root);
         grandChild = grandChild->next;
     }
 
     return parent;
 }
-#endif
 
-#ifdef NONMATCHING
 RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child)
 {
     RwFrame *grandChild;
+    RwFrame *root;
 
     if (RwFrameGetParent(child))
     {
@@ -430,11 +421,13 @@ RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child)
     parent->child = child;
     rwObjectSetParent(child, parent);
 
-    child->root = parent->root;
+    /* rwSetHierarchyRoot(child, parent->root), its first level written out (#418) */
+    root = parent->root;
+    child->root = root;
     grandChild = child->child;
     while (grandChild)
     {
-        rwSetHierarchyRoot(grandChild, child->root);
+        rwSetHierarchyRoot(grandChild, root);
         grandChild = grandChild->next;
     }
 
@@ -449,16 +442,13 @@ RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child)
 
     return parent;
 }
-#endif
 
-#ifdef NONMATCHING
 RwFrame *RwFrameRemoveChild(RwFrame *child)
 {
     rwFrameRemoveChildMacro(child);
 
     return child;
 }
-#endif
 
 RwFrame *RwFrameForAllChildren(RwFrame *frame, RwFrameCallBack callBack, void *data)
 {

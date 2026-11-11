@@ -222,8 +222,8 @@ static bool _IsLocTriVisible(CPlantLocTri *pLocTri)
     return false;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _IsLocTriVisible, which cl would otherwise drop. Only the third
-// colour's scheduling differs: the original has its shr ahead of the store of the second, and the loop padding follows from that.
+// The light is scaled by 255 in each term, which cl factors out: written as one product of the sum, it schedules the third
+// colour's shr after the store of the second
 void CPlantMgr::Render()
 {
     if (g_fx.GetFxQuality() == 0)
@@ -288,7 +288,7 @@ void CPlantMgr::Render()
 
                         float lightDay = (pLocTri->m_nLighting & 0xF) / 30.0f;
                         float lightNight = (pLocTri->m_nLighting >> 4) / 30.0f;
-                        uint8 light = (lightDay * (1.0f - balance) + lightNight * balance) * 255.0f;
+                        uint8 light = lightDay * (1.0f - balance) * 255.0f + lightNight * balance * 255.0f;
                         plant.color.red = (uint32)plant.color.red * light >> 8;
                         plant.color.green = (uint32)plant.color.green * light >> 8;
                         plant.color.blue = (uint32)plant.color.blue * light >> 8;
@@ -338,8 +338,12 @@ static float _CalcDistanceSqrToEntity(CEntity *pEntity, const CVector &pos)
     return colDistSqr;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _CalcDistanceSqrToEntity. The original pushes all four registers
-// ahead of the test of bQuickUpdate, and this one only esi, with the rest after the quick path, which moves all that follows.
+// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _CalcDistanceSqrToEntity. The quick path in an
+// if/else with the full update, rather than its own return, gives the original's four pushes ahead of the test of
+// bQuickUpdate (506 bytes off to 88). Left: after the inlined _ColEntityCache_Add, m_UnusedColEntListHead is reloaded
+// into ecx here and into eax in the original (one byte shorter, which moves the branches after it). Not moved by `==
+// NULL`, a qualified name, the call's result kept, the distance test without its local, other forms of
+// _ColEntityCache_Add, 1-8 valued dummy locals or either parentheses search.
 bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdate)
 {
     if (bQuickUpdate)
@@ -352,9 +356,8 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
                 pEntry->ReleaseEntry();
             pEntry = pNextEntry;
         }
-        return true;
     }
-
+    else
     {
         CPlantColEntEntry *pEntry = m_CloseColEntListHead;
         while (pEntry)
@@ -372,62 +375,62 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
             }
             pEntry = pNextEntry;
         }
-    }
 
-    if (!m_UnusedColEntListHead)
-        return true;
+        if (!m_UnusedColEntListHead)
+            return true;
 
-    {
-        CVector vecCentre = camPos;
-        float Left = vecCentre.x - 340.0f;
-        float Bottom = vecCentre.y - 340.0f;
-        float Right = vecCentre.x + 340.0f;
-        float Top = vecCentre.y + 340.0f;
-
-        int32 nLeft = MAX((int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
-        int32 nBottom = MAX((int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
-        int32 nRight = MIN((int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
-        int32 nTop = MIN((int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
-
-        CWorld::AdvanceCurrentScanCode();
-
-        for (int32 Y = nBottom; Y <= nTop; Y++)
         {
-            for (int32 X = nLeft; X <= nRight; X++)
+            CVector vecCentre = camPos;
+            float Left = vecCentre.x - 340.0f;
+            float Bottom = vecCentre.y - 340.0f;
+            float Right = vecCentre.x + 340.0f;
+            float Top = vecCentre.y + 340.0f;
+
+            int32 nLeft = MAX((int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
+            int32 nBottom = MAX((int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
+            int32 nRight = MIN((int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
+            int32 nTop = MIN((int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
+
+            CWorld::AdvanceCurrentScanCode();
+
+            for (int32 Y = nBottom; Y <= nTop; Y++)
             {
-                CSector &Sector = CWorld::GetSector(X, Y);
-                CPtrList &List = Sector.GetOverlapBuildingPtrList();
-                CPtrNode *pNode = List.GetHeadPtr();
-
-                while (pNode)
+                for (int32 X = nLeft; X <= nRight; X++)
                 {
-                    CEntity *pEntity = (CEntity *)pNode->GetPtr();
-                    pNode = pNode->GetNextPtr();
+                    CSector &Sector = CWorld::GetSector(X, Y);
+                    CPtrList &List = Sector.GetOverlapBuildingPtrList();
+                    CPtrNode *pNode = List.GetHeadPtr();
 
-                    if (pEntity->m_nFlags.bIsProcObject)
-                        continue;
-
-                    if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
-                        continue;
-                    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-
-                    if (!pEntity->IsInCurrentArea())
-                        continue;
-
-                    CBaseModelInfo *pBaseModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-
-                    if (pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC &&
-                        ((CAtomicModelInfo *)pBaseModelInfo)->GetIsPlantFriendly())
+                    while (pNode)
                     {
-                        CPlantColEntEntry *pEntry = _ColEntityCache_FindInCache(pEntity);
-                        if (!pEntry)
+                        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                        pNode = pNode->GetNextPtr();
+
+                        if (pEntity->m_nFlags.bIsProcObject)
+                            continue;
+
+                        if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
+                            continue;
+                        pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+                        if (!pEntity->IsInCurrentArea())
+                            continue;
+
+                        CBaseModelInfo *pBaseModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+
+                        if (pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC &&
+                            ((CAtomicModelInfo *)pBaseModelInfo)->GetIsPlantFriendly())
                         {
-                            float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
-                            if (distSqr <= 340.0f * 340.0f)
+                            CPlantColEntEntry *pEntry = _ColEntityCache_FindInCache(pEntity);
+                            if (!pEntry)
                             {
-                                _ColEntityCache_Add(pEntity, false);
-                                if (!m_UnusedColEntListHead)
-                                    return false;
+                                float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
+                                if (distSqr <= 340.0f * 340.0f)
+                                {
+                                    _ColEntityCache_Add(pEntity, false);
+                                    if (!m_UnusedColEntListHead)
+                                        return false;
+                                }
                             }
                         }
                     }
@@ -977,8 +980,14 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
     RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), setGrassMaterial, &color);
 }
 
-// A draft, kept out of NONMATCHING's #ifdef with what calls it: see loadGrassModelSet. The instructions are the same, in another order:
-// the original copies everything through the locals it has, where this uses other registers for the source pointers.
+// A draft, kept out of NONMATCHING's #ifdef with what calls it: see loadGrassModelSet. 29 bytes differ, all in the triangles:
+// the original loads pGeometry's into eax and walks it in the loop (esi), with the new geometry's at [esp + 14h], where this
+// loads and walks the new geometry's. The counts and the texture coordinates in this order took it from 57 bytes. Tried
+// (gc7): the two triangle locals the other way round, declared ahead of either earlier memcpy or between them, the
+// triangle memcpy straight from the fields, the loop as pointers walked (one, the other or both), as pTriangles + i,
+// through a material local or reading the fields, and 1 to 7 valued dead locals ahead of everything.
+// Also tried (gc8): either triangle as a local pointer in the loop, either one post-incremented in its call, and
+// either array read from its geometry in the loop.
 static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
 {
     RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
@@ -986,13 +995,13 @@ static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
     if (RpGeometryGetFlags(pGeometry) & rpGEOMETRYPRELIT)
         return pAtomic;
 
-    int32 numTriangles = pGeometry->numTriangles;
     int32 numVertices = pGeometry->numVertices;
+    int32 numTriangles = pGeometry->numTriangles;
     RpMorphTarget *pMorphTarget = pGeometry->morphTarget;
 
     RpGeometry *pNewGeometry = RpGeometryCreate(numVertices, numTriangles, rpGEOMETRYTRISTRIP | rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT);
-    RwTexCoords *pNewTexCoords = pNewGeometry->texCoords[0];
     RwTexCoords *pTexCoords = pGeometry->texCoords[0];
+    RwTexCoords *pNewTexCoords = pNewGeometry->texCoords[0];
 
     memcpy(pNewGeometry->morphTarget->verts, pMorphTarget->verts, numVertices * sizeof(RwV3d));
     memcpy(pNewTexCoords, pTexCoords, numVertices * sizeof(RwTexCoords));

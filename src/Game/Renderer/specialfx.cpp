@@ -879,9 +879,11 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 }
 
 #ifdef NONMATCHING
-// One difference: the original adds m_multiSize to m_pointDir.z as fld m_multiSize, fadd z, and this as fld z,
-// fadd m_multiSize (x matches, with m_multiSize first, and y, with y first). Tried z = m_multiSize + z, z = z + m,
-// a reference to m_pointDir, and m_pointDir += CVector(m, m, m)
+// Two bytes: the original adds m_multiSize to m_pointDir.y as fld y, fadd m_multiSize, and this as fld m_multiSize,
+// fadd y (x matches, with m_multiSize first). The parentheses round z's sum fixed z (4 bytes before), which had the same
+// swap. Tried: every combination of +=, a = (a + m), a = (m + a) and the same without parentheses for the three
+// components, Android's ternary for m_multiSize, 1 to 8 valued dummy locals, the parentheses searches, a reference to
+// m_pointDir, and m_pointDir += CVector(m, m, m)
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
@@ -901,7 +903,7 @@ void CCheckpoints::Update()
 
             m_aCheckPtArray[i].m_pointDir.x += m_aCheckPtArray[i].m_multiSize;
             m_aCheckPtArray[i].m_pointDir.y += m_aCheckPtArray[i].m_multiSize;
-            m_aCheckPtArray[i].m_pointDir.z += m_aCheckPtArray[i].m_multiSize;
+            m_aCheckPtArray[i].m_pointDir.z = (m_aCheckPtArray[i].m_pointDir.z + m_aCheckPtArray[i].m_multiSize);
             m_aCheckPtArray[i].m_pointDir.Normalise();
         }
 
@@ -970,9 +972,8 @@ void CCheckpoints::Update()
 }
 #endif
 
-#ifdef NONMATCHING
-// One difference, in dist's x term: the original multiplies (x - the second FindPlayerCoors) by (x - the first), as
-// if the right factor's call had been made first, where this loads the first call's term first. The rest matches
+// Android returns NULL from inside the last search; the original has its failure jump to the shared epilogue that
+// returns esi, which a test of pCP round the stores gives
 CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, CVector &pointDir,
                                        float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
                                        float fPulseFrac, int16 nRotRate)
@@ -982,8 +983,8 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
     float dist;
     int32 i;
 
-    float fCamRange = CMaths::Sqrt((vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
-                                   (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y));
+    float fCamRange = CMaths::Sqrt(((vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
+                                    (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y)));
 
     for (i = 0; i < 32; i++)
     {
@@ -1030,33 +1031,33 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
                 }
             }
 
-            if (pCP == NULL)
-                return pCP;
-
-            pCP->m_nType = 257;
+            if (pCP != NULL)
+                pCP->m_nType = 257;
         }
     }
 
-    pCP->m_fCameraRange = fCamRange;
-    pCP->m_fSize = fSize;
-    pCP->rwColour.red = r;
-    pCP->rwColour.green = g;
-    pCP->rwColour.blue = b;
-    pCP->rwColour.alpha = a;
-    pCP->m_nRotateRate = nRotRate;
-    pCP->m_pos = vecPosition;
-    pCP->m_pointDir = pointDir;
-    pCP->m_bIsUsed = true;
-    pCP->m_nIdentifier = nIdentifier;
-    pCP->m_nType = nType;
-    pCP->m_nPulsePeriod = nPeriod;
-    pCP->m_fPulseFraction = fPulseFrac;
-    pCP->m_pointDir -= pCP->m_pos;
-    pCP->m_pointDir.Normalise();
+    if (pCP != NULL)
+    {
+        pCP->m_fCameraRange = fCamRange;
+        pCP->m_fSize = fSize;
+        pCP->rwColour.red = r;
+        pCP->rwColour.green = g;
+        pCP->rwColour.blue = b;
+        pCP->rwColour.alpha = a;
+        pCP->m_nRotateRate = nRotRate;
+        pCP->m_pos = vecPosition;
+        pCP->m_pointDir = pointDir;
+        pCP->m_bIsUsed = true;
+        pCP->m_nIdentifier = nIdentifier;
+        pCP->m_nType = nType;
+        pCP->m_nPulsePeriod = nPeriod;
+        pCP->m_fPulseFraction = fPulseFrac;
+        pCP->m_pointDir -= pCP->m_pos;
+        pCP->m_pointDir.Normalise();
+    }
 
     return pCP;
 }
-#endif
 
 void CCheckpoints::DeleteCP(uint32 nIdentifier, uint16 nType)
 {
@@ -1837,6 +1838,8 @@ UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 // Two bytes differ: in the unrolled traffic-light loop, vertex 2's y is worked out as Side * Side.y + Up * Up.y where
 // the original takes Up's product first (its other components alternate the same way, and match). Swapping the two
 // terms in the source moves the difference to other vertices
+// Also tried (nr2): the colour after the position, a vertex pointer local, each product's operands swapped, 1-8
+// valued dummy locals, an extern for TrafficLightsUp ahead of the arrays, and the parentheses searches incl. 1-4 levels.
 void CBrightLights::Render()
 {
     UInt8 CurrentType;
@@ -2342,6 +2345,7 @@ void CCheckpoint::Render()
 // Android's code, as a starting point: the original lays the first search loop out right after fCamRange, with the
 // type test (which leaves out MARKER3D_TUBE, already known on that path) placed after it, and the rest of the
 // function follows that layout; not looked into further
+// DEGTORAD's brackets on the Sin and RotateZ angles, in any combination, left it at 1280 or 1298 bytes (nr2).
 C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
                                    uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                    float normalX, float normalY, float normalZ, bool zCheck)

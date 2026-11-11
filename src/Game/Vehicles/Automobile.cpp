@@ -1013,9 +1013,9 @@ void CAutomobile::ScanForCrimes()
     {
         if (FindPlayerVehicle(-1, false)->IsAlarmActivated())
         {
-            CVector Dist = FindPlayerVehicle(-1, false)->GetPosition() - GetPosition();
-            // FAKEMATCH (#891): Android has Dist.MagnitudeSqr(), and only this order of the squares gets the x87 stack
-            if (Dist.y * Dist.y + Dist.x * Dist.x + Dist.z * Dist.z < 20.0f * 20.0f)
+            CVector Dist;
+            Dist.FromSubtract(FindPlayerVehicle(-1, false)->GetPosition(), GetPosition());
+            if (Dist.MagnitudeSqr() < 20.0f * 20.0f)
             {
                 CWorld::Players[CWorld::PlayerInFocus].pPed->SetWantedLevelNoDrop(1);
             }
@@ -4149,7 +4149,7 @@ void CAutomobile::Render()
 // in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order, the
 // lighting stored first, the second test's operands either way round and the new height in a named local don't change it,
 // nor do Android's nested if/else for the rear, fabsf, the old height's Abs in a local, 1 to 7 extra valued locals or an
-// if/return CPlaceable::GetPosition()
+// if/return CPlaceable::GetPosition(), Android's unused pModelInfo, or /Ob2, /G6 and /Ox
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
@@ -7502,14 +7502,13 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
 }
 #pragma optimize("", on)
 
-#ifdef NONMATCHING
 static const float GEARCHANGE_MULT = -0.008f;
 static const uint32 GEARCHANGE_INTERVAL = 1000;
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
-/* 4 bytes off (one load's place), same size. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
-   if-chain (firetruck, tank, the moving collision models, tow trucks, then hydraulics and the boost jump); the bomb is
+/* PC's: the taxi light, mobile-only, is gone; the model switch is an if-chain (firetruck, tank, the moving collision
+   models, tow trucks, then hydraulics and the boost jump); the bomb is
    used on CarGunJustDown; the suspension ratio loop is a do-while (cl unrolls the for); bSkipPhysics is set after the
    ProcessAI return; the plane's speed limits share their turn and distance limits; fDoSpeepSteerFrac is 4.0f, tested
    before the steer limit and multiplied into the adhesive limit (Android's 16.0f); the hydraulics test has no
@@ -7521,11 +7520,10 @@ static const uint8 nNumWheels = 4;
    fFriction reads m_fBrakePedal directly; the adhesion is divided by nNumWheels and the
    mass in two statements; the throttle and steer angle tests compare with double zeros (`fcomp qword`);
    fSteerLimitNotSkid is set to 1.0f in an else; the two water tests are `GetModelIndex() == 539 || cheat && (...)`
-   (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. Still
-   different: the hydraulic damping's turn offset copies its x after its z where cl copies it after its own store
-   (passing the sum straight to ApplyTurnForce, `m_pMat` for GetMatrix(), a `const CVector &`, `+=` or a local for
-   the Multiply3x3 change nothing or much more; nor do `CVector v; v = ...`, FromAdd, a copy of either argument, other
-   groupings of the force's product or 1 to 12 extra valued locals, at the top or in the block) */
+   (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. The
+   hydraulic damping's first fYRotationDampForce quotient is in parentheses: without them the turn offset's sum copies
+   its x right after its store, where the original copies it after the z's; with the next line's difference in
+   parentheses too, or instead, the Multiply3x3 pushes move (docs/symptoms/2026-11-11-1525-*) */
 void CAutomobile::ProcessControl()
 {
     bool8 forceExplode = false;
@@ -8190,7 +8188,8 @@ void CAutomobile::ProcessControl()
             float fYRotationResistance = CMaths::Pow(HYDRAULIC_Y_ROTATION_DAMPING, CTimer::GetTimeStep());
             float fYRotationSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
             float fYRotationDampForce =
-                fYRotationResistance / (1.0f + HYDRAULIC_Y_ROTATION_SPEED_DAMPING * fYRotationSpeed * fYRotationSpeed);
+                (fYRotationResistance /
+                 (1.0f + HYDRAULIC_Y_ROTATION_SPEED_DAMPING * fYRotationSpeed * fYRotationSpeed));
             fYRotationDampForce = CMaths::Pow(fYRotationDampForce, CTimer::GetTimeStep());
             fYRotationDampForce = fYRotationSpeed * fYRotationDampForce - fYRotationSpeed;
 
@@ -8317,7 +8316,6 @@ void CAutomobile::ProcessControl()
         Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
     }
 }
-#endif
 
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as DeadPedMakesTyresBloody after it matched with it
    in the file. 0x784 bytes against the original's 0x780: the original keeps pCar in edi and reloads it from the stack in
@@ -8327,6 +8325,7 @@ void CAutomobile::ProcessControl()
    here. Also tried (#273, rest3): the bike's pCar = NULL first, a switch on the base type, a per-loop i, pBike declared
    first, uninitialised pCar/pBike, GetMoveSpeed()/GetMass() getters and a CPed *pPed = this; none moves `this` into
    edi */
+/* (nvh2) A parentheses search only got 98 to 96 instructions (the bike wheel's `* 0.8f` argument wrapped), not kept. */
 void CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
     CPtrNode *pNode;

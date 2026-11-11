@@ -9,28 +9,6 @@
 /* A world sector's object type, as the pipelines pass it */
 #define D3D9WORLDSECTORTYPE ((RwUInt8)-1)
 
-#ifdef NONMATCHING
-/* Only the vertex shader node's draft uses these */
-/* What the vertex shader all-in-one node keeps in its private data. The SDK's headers don't have it, so its name is
-   ours */
-typedef struct _rxD3D9VertexShaderInstanceNodeData _rxD3D9VertexShaderInstanceNodeData;
-
-struct _rxD3D9VertexShaderInstanceNodeData
-{
-    RxD3D9AllInOneInstanceCallBack instanceCallback;
-    _rxD3D9VertexShaderBeginCallBack beginCallback;
-    _rxD3D9VertexShaderLightingCallBack lightingCallback;
-    _rxD3D9VertexShaderGetMaterialShaderCallBack getMaterialShaderCallback;
-    _rxD3D9VertexShaderMeshRenderCallBack meshRenderCallback;
-    _rxD3D9VertexShaderEndCallBack endCallback;
-};
-
-/* d3d9vertexshader.c's */
-extern RwV4d _rxD3D9VertexShaderConstants[128];
-extern RwUInt32 _rwD3D9VertexShaderMaxConstants;
-#endif
-
-
 /* Static in the SDK's object; a draft below, so the asm's is linked and it's declared here as an extern */
 RwBool D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
 

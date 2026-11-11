@@ -590,17 +590,6 @@ void CTaskComplexDie::SayDeathSample(CPed *pPed) const
     }
 }
 
-#ifdef NONMATCHING
-// Android's form. The original returns NULL straight from the first case (`xor eax, eax`, shared with the failed
-// `new`) and each LEAVE_CAR result straight from its own branch, while the end still returns pNextSubTask from edi,
-// zeroed before the GetTaskType call. Returning in the cases lets cl fold pNextSubTask to 0 and drop edi; keeping an
-// assignment (`pNextSubTask = CreateFirstSubTask(pPed); break;`, with `return NULL` in the first case and `return new`
-// for the drown task) gives everything but CreateFirstSubTask's own epilogue, which goes through `mov edi, eax` to the
-// shared one. Eleven other arrangements of returns, breaks and assignments were tried. The edi the end returns may be a
-// zero register rather than the variable: the original also compares the drown task's `new` with it and stores it as
-// the EH state, and returns that `new`'s result straight from esi. With `pNextSubTask = new ...; break;` for the drown
-// task only, the first case returns its own NULL and CreateFirstSubTask its own result, but the drown task's result
-// then goes through edi too.
 CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -611,6 +600,8 @@ CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_COMPLEX_DIE_IN_CAR:
     case CTaskTypes::TASK_SIMPLE_DROWN_IN_CAR:
         pPed->m_nPedFlags.bKilledByStealth = true;
+        // FAKEMATCH (#1751): Android only breaks; the store keeps pNextSubTask in edi while the cases return directly
+        pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
         if (pPed->m_nPedFlags.bInVehicle)
@@ -621,7 +612,6 @@ CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
     }
     return pNextSubTask;
 }
-#endif
 
 CTask *CTaskComplexDie::CreateFirstSubTask(CPed *pPed)
 {
@@ -692,6 +682,7 @@ CTaskSimpleDead::~CTaskSimpleDead()
 // lives in ebp, where the original keeps it in the pPed argument's slot. Swapping the two stores in the loop or making
 // the two flags bool8 didn't help. The clamps match as MIN(1.0f, MAX(-1.0f, x)): Android's MIN(MAX(x, -1.0f), 1.0f)
 // and CMaths::Clamp test x first.
+// Also unchanged (2026-11-11): 1-7 valued dummy locals and the parentheses search.
 bool CTaskSimpleDead::ProcessPed(CPed *pPed)
 {
     bool bSetSlopeAngles = false;
@@ -1591,12 +1582,9 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const
             if (eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PED ||
                 eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER)
             {
-                CVector vDiff;
-                vDiff.FromSubtract(pPed->GetPosition(), vAttractPos);
+                CVector vDiff = pPed->GetPosition() - vAttractPos;
                 vDiff.z = 0.0f;
-                // FAKEMATCH (#1008): Android's `vDiff.MagnitudeSqr()`, inlined, sums the squares y first; the original
-                // loads x first, which only the terms written out in this order give
-                float f2 = vDiff.y * vDiff.y + vDiff.x * vDiff.x;
+                float f2 = vDiff.MagnitudeSqr();
                 if (f2 < 1.5f * 1.5f)
                 {
                     CEventPedCollisionWithPed *pEventCollision = (CEventPedCollisionWithPed *)pEvent;
@@ -1782,14 +1770,7 @@ CTaskComplexWaitForBus::~CTaskComplexWaitForBus()
 {
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPlayerPed::CollectBusFare's
-// out-of-line copy (62ebe0), which only it emits. Its own asm stays linked.
-// Everything matches but the end. The original returns the new CTaskComplexEnterCarAsPassenger straight from its
-// case, with a failed `new` sharing the second case's `xor eax, eax` and epilogue, while the end still returns
-// pNextSubTask from edi, zeroed before the GetTaskType call (as in CTaskComplexDie::CreateNextSubTask). Here the
-// first case goes through `mov edi, eax` to the shared return. Returning in the cases lets cl fold pNextSubTask to 0
-// and drop edi; Android's `break` in the second case, `return pNextSubTask` in the first, an `if (pNextSubTask)
-// return` after the `new` and a `default` returning it were tried too. The bus fare's test is `(pPlayerPed &&
+// It emits CPlayerPed::CollectBusFare's out-of-line copy (62ebe0). The bus fare's test is `(pPlayerPed &&
 // IsPassenger) || IsDriver`: the original calls IsDriver when there is no player ped.
 CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
 {
@@ -1811,7 +1792,9 @@ CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
         CPlayerPed *pPlayerPed = FindPlayerPed(-1);
         if (pPlayerPed && m_pBus->IsPassenger(pPlayerPed) || m_pBus->IsDriver(pPlayerPed))
             pPlayerPed->CollectBusFare();
-        return NULL;
+        // FAKEMATCH (#1751): Android only breaks; the store keeps pNextSubTask in edi while the cases return directly
+        pNextSubTask = NULL;
+        break;
     }
     }
     return pNextSubTask;
@@ -2581,14 +2564,13 @@ CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch()
         m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
 }
 
-#ifdef NONMATCHING
-// The original doesn't merge the two `if (!bInVehicle) return CTaskSimpleStandStill::ProcessPed(pPed); return
-// false;` blocks into one, and puts `return true` straight after the m_pTargetPed test (0x60 bytes against 0x41).
-// Tried: an early `return true`, inverted bInVehicle tests, ternaries, else-if chains, a result local, and both
-// conditions joined with `||`.
 bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
 {
-    if (m_pTargetPed)
+    // FAKEMATCH (#1746): Android tests m_pTargetPed round the rest and the area codes with !=; the early return, the
+    // else and the == test keep the original's return true after the first test and its two StandStill calls
+    if (!m_pTargetPed)
+        return true;
+    else
     {
         // the player is going through an entry exit: wait for it to finish
         if (CEntryExitManager::GetEnterState() != EE_DOING_NOTHING)
@@ -2597,16 +2579,13 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
                 return CTaskSimpleStandStill::ProcessPed(pPed);
             return false;
         }
-        if (m_pTargetPed->GetAreaCode() != pPed->GetAreaCode())
-        {
-            if (!pPed->m_nPedFlags.bInVehicle)
-                return CTaskSimpleStandStill::ProcessPed(pPed);
-            return false;
-        }
+        if (m_pTargetPed->GetAreaCode() == pPed->GetAreaCode())
+            return true;
+        if (!pPed->m_nPedFlags.bInVehicle)
+            return CTaskSimpleStandStill::ProcessPed(pPed);
+        return false;
     }
-    return true;
 }
-#endif
 
 bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
@@ -3294,22 +3273,17 @@ CTask *CTaskComplexUsePairedAttractor::ControlSubTask(CPed *pPed)
     return pReturnTask;
 }
 
-#ifdef NONMATCHING
-// The cases and their order match, but the original loads iSubTaskType into ecx and zeroes eax before the switch, which
-// the FINISHED case and the default return, and in the USE_ATTRACTOR_PARTNER case each branch tests its own `new` and
-// only the constructor call is shared, where here the two branches join before the test (as PARTNER_WAIT's do in both).
-// Tried: Android's `pSubTask = new ...; break;` in every case, `return new` in every case, mixes of the two per case,
-// a NULL result returned at the end, and FINISHED returning NULL.
 CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPed *pPed)
 {
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR:
         ClearPartnership();
-        return new CTaskComplexUseScriptedAttractor(m_pPedAttractor);
+        pSubTask = new CTaskComplexUseScriptedAttractor(m_pPedAttractor);
+        break;
     case CTaskTypes::TASK_COMPLEX_ATTRACTOR_PARTNER_WAIT:
     {
-        CTask *pSubTask;
         if (m_bIsLeader)
             pSubTask = new CTaskComplexAttractorPartnerWait(m_bIsLeader, m_pCurrentEffectPair);
         else
@@ -3318,11 +3292,10 @@ CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPe
                 CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
             pSubTask = new CTaskComplexAttractorPartnerWait(m_bIsLeader, m_pCurrentEffectPair);
         }
-        return pSubTask;
+        break;
     }
     case CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR_PARTNER:
     {
-        CTask *pSubTask;
         if (m_bIsLeader)
             pSubTask = new CTaskComplexUseAttractorPartner(m_bIsLeader, m_pCurrentEffectPair);
         else
@@ -3331,15 +3304,16 @@ CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPe
                 CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
             pSubTask = new CTaskComplexUseAttractorPartner(m_bIsLeader, m_pCurrentEffectPair);
         }
-        return pSubTask;
+        break;
     }
     case CTaskTypes::TASK_FINISHED:
         GetPedAttractorManager()->BroadcastDeparture(pPed, m_pPedAttractor);
+        // FAKEMATCH (#1751): Android only breaks; the store keeps the NULL in eax from before the switch
+        pSubTask = NULL;
         break;
     }
-    return NULL;
+    return pSubTask;
 }
-#endif
 
 CTask *CTaskComplexUsePairedAttractor::CreateNextSubTask(CPed *pPed)
 {
@@ -3860,9 +3834,7 @@ IKChain_c *CTaskSimpleIKChain::GetIKChain()
 bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
 {
     int32 currTime = CTimer::GetTimeInMilliseconds();
-    // FAKEMATCH (#578): Android has (int32)(CTimer::GetTimeStepInSeconds() * 1000.0f), which cl folds into one multiply
-    // by 20.0f where the original multiplies by 0.02f and then 1000.0f; the inline with the constant on the left doesn't
-    int32 timeStep = CTimer::GetTimeElapsedInMilliseconds();
+    int32 timeStep = (int32)(CTimer::GetTimeStepInSeconds() * 1000.0f);
 
     if (m_pIKChain == NULL)
     {

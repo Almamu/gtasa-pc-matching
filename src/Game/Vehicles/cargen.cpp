@@ -431,9 +431,8 @@ void CCarGenerator::Process()
     }
 }
 
-#ifdef NONMATCHING
-// One register and the order of a few loads differ: the original has the three likelihoods and MinDelay loaded before it
-// stores MinDelay, and the two bits in al and dl; every order of the assignments tried puts the loads elsewhere
+// bWaitUntilFarFromPlayer is cleared after NextGen is set: the original clears it with a store of its own after reading
+// the timer, where cl merges it into the other bits when it comes first
 void CCarGenerator::Setup(const float ix, const float iy, const float iz, const float new_rot, const int visible_model,
                           const Int16 remap1_for_car, const Int16 remap2_for_car, const Bool8 high_priority,
                           const UInt8 alarm_likelihood, const UInt8 locked_likelihood, const UInt16 imin_delay,
@@ -458,15 +457,15 @@ void CCarGenerator::Setup(const float ix, const float iy, const float iz, const 
     ChanceOfCarAlarm = alarm_likelihood;
     ChanceOfCarLocked = locked_likelihood;
     MinDelay = imin_delay;
-    bIgnorePopulationLimit = ignore_population_limit;
     bPlayerHasAlreadyOwnedCar = false;
     bHighPriority = high_priority;
     MaxDelay = imax_delay;
+    bIgnorePopulationLimit = ignore_population_limit;
 
     LatestCarID = -1;
 
-    bWaitUntilFarFromPlayer = false;
     NextGen = CTimer::GetTimeInMilliseconds() + 1;
+    bWaitUntilFarFromPlayer = false;
 
     GenerateCount = 0;
 
@@ -474,12 +473,6 @@ void CCarGenerator::Setup(const float ix, const float iy, const float iz, const 
     m_used = true;
 }
 
-#endif
-
-#ifdef NONMATCHING
-// The original copies the col model to ecx before reading its radius, which moves the three Coords to eax, ecx and edx
-// and changes the order of the arguments' setup; the rest is the same. A CBoundingBox base, GetBoundSphere and locals
-// didn't give the copy
 Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 {
     float BoundingRadius;
@@ -488,7 +481,7 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 
     if (pBaseModelInfo->HasColModel())
     {
-        CColModel &colModel = pBaseModelInfo->GetColModel();
+        CColModel &colModel = CModelInfo::GetColModel(CarModel);
         BoundingRadius = colModel.GetBoundRadius();
     }
     else
@@ -531,11 +524,8 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
     return false;
 }
 
-#endif
-
-#ifdef NONMATCHING
-// One fild comes two instructions earlier in the original, building the CVector for IsPositionOccluded. An inline for
-// the three coordinates made it worse
+// Everything after the height test's `return false` is in an `else`, which gives the original's layout (104 bytes
+// without it)
 Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 {
     float XDiff, YDiff, ZDiff;
@@ -549,54 +539,54 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 
     if (CMaths::Abs(ZDiff) > 50.0f)
         return false;
-
-    Distance = CMaths::Sqrt(XDiff * XDiff + YDiff * YDiff);
-
-    if (VisibleModel > 0 &&
-        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
-        Distance < 240.0f * TheCamera.GenerationDistMultiplier &&
-        TheCamera.IsSphereVisible(CVector(GetX(), GetY(), GetZ()), 0.0f) &&
-        !COcclusion::IsPositionOccluded(CVector(GetX(), GetY(), GetZ()), 0.0f))
+    else
     {
-        IsBoatVisible = true;
-    }
+        Distance = CMaths::Sqrt(XDiff * XDiff + YDiff * YDiff);
 
-    if (!(Distance < 160.0f * TheCamera.GenerationDistMultiplier || IsBoatVisible))
-    {
-        if (bWaitUntilFarFromPlayer)
+        if (VisibleModel > 0 &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
+            Distance < 240.0f * TheCamera.GenerationDistMultiplier &&
+            TheCamera.IsSphereVisible(CVector(GetX(), GetY(), GetZ()), 0.0f) &&
+            !COcclusion::IsPositionOccluded(CVector((nX / 8.0f), (nY / 8.0f), (nZ / 8.0f)), 0.0f))
         {
-            bWaitUntilFarFromPlayer = false;
+            IsBoatVisible = true;
+        }
+
+        if (!(Distance < 160.0f * TheCamera.GenerationDistMultiplier || IsBoatVisible))
+        {
+            if (bWaitUntilFarFromPlayer)
+            {
+                bWaitUntilFarFromPlayer = false;
+            }
+
+            return false;
+        }
+
+        if (CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter)
+            return true;
+
+        if (bWaitUntilFarFromPlayer)
+            return false;
+
+        float z = GetZ();
+        if (!(z >= 950.0f && CGame::currArea == AREA_MAIN_MAP) && !(z < 950.0f && CGame::currArea != AREA_MAIN_MAP))
+        {
+            if (Distance < 160.0f * TheCamera.GenerationDistMultiplier - 20.0f && !bHighPriority)
+                return false;
+
+            const CVector &PlayerSpeed = FindPlayerSpeed(-1);
+
+            DotProd = XDiff * PlayerSpeed.x + YDiff * PlayerSpeed.y;
+
+            if (DotProd > 0.0f)
+                return false;
+
+            return true;
         }
 
         return false;
     }
-
-    if (CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter)
-        return true;
-
-    if (bWaitUntilFarFromPlayer)
-        return false;
-
-    float z = GetZ();
-    if (!(z >= 950.0f && CGame::currArea == AREA_MAIN_MAP) && !(z < 950.0f && CGame::currArea != AREA_MAIN_MAP))
-    {
-        if (Distance < 160.0f * TheCamera.GenerationDistMultiplier - 20.0f && !bHighPriority)
-            return false;
-
-        const CVector &PlayerSpeed = FindPlayerSpeed(-1);
-
-        DotProd = XDiff * PlayerSpeed.x + YDiff * PlayerSpeed.y;
-
-        if (DotProd > 0.0f)
-            return false;
-
-        return true;
-    }
-
-    return false;
 }
-
-#endif
 
 void CTheCarGenerators::Process()
 {

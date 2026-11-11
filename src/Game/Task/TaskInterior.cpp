@@ -780,6 +780,8 @@ bool CTaskInteriorLieInBed::MakeAbortable(CPed *pPed, const int iPriority, const
 #ifdef NONMATCHING
 // The rest is right, but where the original's tail merge keeps the BlendAnimation of the aborting m_animOffset + 2 arm
 // and jumps to it from the other two, this keeps the m_animOffset + 1 one's. Dropping either `return false` doesn't help
+// Also unchanged or worse (2026-11-11): Android's ternary for currAnimId, the m_doInstantly arms swapped, the
+// m_updatePedPos test folded into the else-if or written with an empty then-branch.
 bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
 {
     int32 currAnimId = -1;

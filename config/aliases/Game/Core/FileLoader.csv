@@ -12,6 +12,7 @@ name,label
 ??_7CAnimatedBuilding@@6B@,_ZTV17CAnimatedBuilding
 ??_C@_0CB@JPHIBNAC@?$CFd?5?$CFs?5?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFd@,aDSDFFFFFFFD
 ??_ECAnimatedBuilding@@UAEPAXI@Z,_ZN17CAnimatedBuildingD0Ev
+?CarGeneratorArray@CTheCarGenerators@@0PAVCCarGenerator@@A,_ZN17CTheCarGenerators17CarGeneratorArrayE
 ?GetBoundingBox@CColStore@@SAAAVCRect@@H@Z,_ZN9CColStore14GetBoundingBoxEi
 ?GetFrameNodeName@@YAPBDPAURwFrame@@@Z,_Z16GetFrameNodeNameP7RwFrame
 ?GetModelInfo@CModelInfo@@SAPAVCBaseModelInfo@@PBDHH@Z,_ZN10CModelInfo12GetModelInfoEPKcii
@@ -58,6 +59,7 @@ __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
 __real@40000000,unk_858ca0
 __real@41200000,unk_85862c
+__real@42652ee0,_radToDeg
 __real@42c80000,unk_858628
 __real@43000000,unk_858bf4
 __real@c0000000,unk_858b18

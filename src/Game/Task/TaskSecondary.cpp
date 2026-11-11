@@ -143,11 +143,6 @@ AnimationId CTaskSimpleFacial::GetAnimId(int32 type)
     return (AnimationId)-1;
 }
 
-#ifdef NONMATCHING
-// 33 bytes differ, from +94: the original keeps the talking branch's `return true` (after SetBlendDelta) as the one the
-// other `return true`s jump to, and gives the out-of-time one its own, where cl keeps the last; its m_timer.Set stores
-// the duration before the start time, and pops edi before them. Testing IsOutOfTime the other way round, falling
-// through to the last return and SetFlag before SetBlendDelta changed no byte
 bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
 {
     AnimationId animId = GetAnimId(m_type);
@@ -169,27 +164,28 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
         }
         return true;
     }
-    else if (!m_timer.IsSet())
+    // FAKEMATCH (#1736): Android has else-ifs and a last return true; the else is what keeps the talking branch's
+    // return true as the shared one
+    else
     {
-        if (pAnim)
+        if (!m_timer.IsSet())
+        {
+            if (pAnim)
+                return true;
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, animId, 4.0f);
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), m_duration);
+            return false;
+        }
+        else if (!pAnim)
             return true;
-        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, animId, 4.0f);
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), m_duration);
-        return false;
-    }
-    else if (pAnim)
-    {
-        if (m_timer.IsOutOfTime())
+        else if (m_timer.IsOutOfTime())
         {
             pAnim->SetBlendDelta(-4.0f);
             return true;
         }
         return false;
     }
-
-    return true;
 }
-#endif
 
 CTaskComplexFacial::CTaskComplexFacial()
     : CTaskComplex(),
@@ -319,29 +315,29 @@ CTaskSimpleAffectSecondaryBehaviour::~CTaskSimpleAffectSecondaryBehaviour()
         delete m_pTask;
 }
 
-#ifdef NONMATCHING
-// the original keeps the result in bl, a local this form hasn't got: it clears bl before the m_bAdd test and returns
-// it where MakeAbortable fails. Android's `bool bReturn = false;`, returned there and after the leisure abort, is folded
-// to constants
 bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed *pPed)
 {
-    CTask *pTask = pPed->GetPedIntelligence()->GetTaskManager().GetTaskSecondary(m_iType);
+    CTask *pTask = pPed->GetPedIntelligence()->GetTaskSecondary(m_iType);
+    bool bReturn = false;
     if (m_bAdd)
     {
-        if (pTask && !pTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            return false;
-        pPed->GetPedIntelligence()->GetTaskManager().SetTaskSecondary(m_pTask->Clone(), m_iType);
-        return true;
+        if (!pTask || pTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        {
+            pPed->GetPedIntelligence()->AddTaskSecondary(m_pTask->Clone(), m_iType);
+            bReturn = true;
+        }
     }
-
-    if (pTask)
+    else if (pTask)
     {
         pTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-        return false;
+        // FAKEMATCH (#1751): Android returns bReturn from both failure paths; this single return and the redundant
+        // store keep the original's bl for the urgent abort's false and the constant for this one
+        bReturn = false;
     }
-    return true;
+    else
+        bReturn = true;
+    return bReturn;
 }
-#endif
 
 
 CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pAttachOffset, uint8 nBoneId,
@@ -1448,8 +1444,6 @@ void CTaskSimpleDuck::SetDuckTimer(uint16 nLengthOfDuck)
     m_nLengthOfDuck = nLengthOfDuck;
 }
 
-#ifdef NONMATCHING
-// matches past the jump tables, which functions.csv splits off as nullsub_102, so the sizes disagree
 void CTaskSimpleDuck::DeleteDuckAnimCB(CAnimBlendAssociation *pAnim, void *pData)
 {
     if (pData == NULL || pAnim == NULL)
@@ -1479,7 +1473,6 @@ void CTaskSimpleDuck::DeleteDuckAnimCB(CAnimBlendAssociation *pAnim, void *pData
         break;
     }
 }
-#endif
 
 bool CTaskSimpleDuck::CanPedDuck(CPed *pPed)
 {

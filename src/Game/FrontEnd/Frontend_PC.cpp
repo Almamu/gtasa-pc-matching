@@ -148,11 +148,6 @@ bool8 CMenuManager::CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbot
     return false;
 }
 
-#ifdef NONMATCHING
-// The code is the same, but the frame isn't: the original keeps Point at [esp] and [esp + 4], and CenterOfScreen at
-// [esp + 8] and [esp + 0xc], and converts the last two halves through CenterOfScreen's slots, interleaving them
-// (0x10 bytes). This puts CenterOfScreen.y over Point.y and converts both halves through one slot (0xc bytes). Tried:
-// Point at the top, assigning through Point, and through CenterOfScreen with a struct copy
 void CMenuManager::CentreMousePointer()
 {
     RwV2d CenterOfScreen;
@@ -169,11 +164,14 @@ void CMenuManager::CentreMousePointer()
         ClientToScreen((HWND)PSGLOBAL(m_field0), &Point);
         SetCursorPos(Point.x, Point.y);
 
-        PSGLOBAL(lastMousePos).x = RsGlobal.screenWidth / 2;
-        PSGLOBAL(lastMousePos).y = RsGlobal.screenHeight / 2;
+        // the halves through a second POINT, whose slots the original converts them from
+        POINT HalfScreen;
+        HalfScreen.x = RsGlobal.screenWidth / 2;
+        HalfScreen.y = RsGlobal.screenHeight / 2;
+        PSGLOBAL(lastMousePos).x = HalfScreen.x;
+        PSGLOBAL(lastMousePos).y = HalfScreen.y;
     }
 }
-#endif
 
 // PC only: MainWndProc calls it on FrontEndMenuManager while it waits for the CD, until Esc quits the game
 void CMenuManager::sub_57C5E0()

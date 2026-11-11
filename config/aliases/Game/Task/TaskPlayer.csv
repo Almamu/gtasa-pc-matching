@@ -46,6 +46,7 @@ name,label
 ?PlayerControlFighter@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z,_ZN23CTaskSimplePlayerOnFoot20PlayerControlFighterEP10CPlayerPed
 ?PlayerControlZelda@CTaskSimplePlayerOnFoot@@QAEXPAVCPlayerPed@@_N@Z,_ZN23CTaskSimplePlayerOnFoot18PlayerControlZeldaEP10CPlayerPedb
 ?PlayerControlZeldaWeapon@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z,_ZN23CTaskSimplePlayerOnFoot24PlayerControlZeldaWeaponEP10CPlayerPed
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessControlInput@CTaskSimpleSwim@@AAEXPAVCPlayerPed@@@Z,_ZN15CTaskSimpleSwim19ProcessControlInputEP10CPlayerPed
 ?ProcessEffects@CTaskSimpleSwim@@AAEXPAVCPed@@@Z,_ZN15CTaskSimpleSwim14ProcessEffectsEP4CPed
 ?ProcessPed@CTaskSimplePlayerOnFoot@@UAE_NPAVCPed@@@Z,_ZN23CTaskSimplePlayerOnFoot10ProcessPedEP4CPed
@@ -72,8 +73,10 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
+?ms_aAnimations@CAnimManager@@2PAVCAnimBlendHierarchy@@A,_ZN12CAnimManager14ms_aAnimationsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?sub_540dc0@CPad@@QAEFPAVCPed@@@Z,sub_540dc0
 ?sub_540e20@CPad@@QAEFPAVCPed@@@Z,sub_540e20
@@ -149,6 +152,7 @@ __real@3f800000,fOne
 __real@3fa2f983,unk_870950
 __real@3fb2b8c3,unk_870948
 __real@3fc00000,unk_858ce8
+__real@3ff0000000000000,unk_85a310
 __real@40000000,unk_858ca0
 __real@4000000000000000,unk_86f990
 __real@40490fdb,_Pi

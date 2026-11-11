@@ -71,6 +71,9 @@ static const float flt_871ac8 = 1.0f;
 
 // all but 4 bytes: the second ApplyTurnForce's sum has `fld [edi + 0x10]; fadd [eax]` for x and this has them the other
 // way round. Five dead locals turn it, and the first sum's x with it, however the two sums and forces are split up.
+// Also tried (2026-11-11): the valued-locals count is modular: without the two fTemp locals three probes turn the
+// second sum (and Android's TurnResistance reuse and TurnOffset local need three too), but the first sum's x then turns
+// the other way whatever its form (operands swapped, FromAdd, parentheses); a parentheses search moved nothing.
 void CQuadBike::ProcessControl()
 {
     if (GetStatus() == STATUS_PLAYER && bDoQuadDamping)

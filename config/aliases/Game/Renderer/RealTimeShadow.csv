@@ -9,7 +9,7 @@ name,label
 ?RasterBlur@CShadowCamera@@QAEPAURwRaster@@PAU2@H@Z,_ZN13CShadowCamera10RasterBlurEP8RwRasteri
 ?RasterResample@CShadowCamera@@QAEPAURwRaster@@PAU2@@Z,_ZN13CShadowCamera14RasterResampleEP8RwRaster
 ?SetCenter@CShadowCamera@@QAEPAURwCamera@@PAURwV3d@@@Z,_ZN13CShadowCamera9SetCenterEP5RwV3d
-?StoreRealTimeShadow@CShadows@@SA_NPAVCPhysical@@MMMMMM@Z,_ZN8CShadows19StoreRealTimeShadowEP9CPhysicalffffff
+?StoreRealTimeShadow@CShadows@@SAXPAVCPhysical@@MMMMMM@Z,_ZN8CShadows19StoreRealTimeShadowEP9CPhysicalffffff
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
 ?m_CurrentStoredValue@CTimeCycle@@2HA,_ZN10CTimeCycle20m_CurrentStoredValueE

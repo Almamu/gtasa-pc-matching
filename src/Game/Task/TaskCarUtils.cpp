@@ -1102,7 +1102,9 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
 #ifdef NONMATCHING
 // Same size and slots as the original, but the scheduler orders the pushes and the float stores differently (43 bytes):
 // the original has the fld of vDir.y before the store of vDir.z. Tried: vDir *= with and without a local for the
-// factor, each axis by hand, vDir = vDir * k, a copy constructor and vDir declared before vCentre.
+// factor, each axis by hand, vDir = vDir * k, a copy constructor and vDir declared before vCentre. Also (gc7) Android's
+// return, the start point in a local, fLength or vCentre declared later, vDir assigned after its declaration, the
+// product into a new vector and 1 to 7 valued dead locals ahead of everything.
 bool CCarEnterExit::IsClearToDriveAway(const CVehicle &vehicle)
 {
     CColModel &colModel = CModelInfo::GetModelInfo(vehicle.GetModelIndex())->GetColModel();
@@ -1160,48 +1162,44 @@ bool CCarEnterExit::IsVehicleStealable(const CVehicle &vehicleToSteal, const CPe
     return false;
 }
 
-#ifdef NONMATCHING
-// One byte differs: the original has fld [edi + ecx + 0xc] for the radius, ours [ecx + edi + 0xc]. Pointer forms of the
-// access, a local for the array and a local for the centre all make it worse or leave it.
 bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, CVehicle &vehicle,
                                                                const CVector &door_pos)
 {
-    if (vehicle.m_nModelIndex != 577)
+    if (vehicle.m_nModelIndex == 577)
+        return false;
+
+    CColModel &cm = vehicle.GetColModel();
+    CCollisionData *pColData = cm.GetCollisionData();
+    CMatrix &mat = vehicle.GetMatrix();
+    CMatrix objspace_mat;
+    Invert(mat, objspace_mat);
+    CVector objspace_pedpos;
+    objspace_pedpos.FromMultiply(objspace_mat, ped.GetPosition());
+    CVector objspace_doorpos;
+    objspace_doorpos.FromMultiply(objspace_mat, door_pos);
+
+    CColSphere csphere;
+    CColLine line;
+    int i;
+
+    line.m_vecStart = objspace_pedpos;
+    line.m_vecEnd = objspace_doorpos;
+    line.m_vecEnd.z = line.m_vecStart.z;
+
+    for (i = 0; i < pColData->m_nNoOfSpheres; i++)
     {
-        CColModel &cm = vehicle.GetColModel();
-        CCollisionData *pColData = cm.GetCollisionData();
-        CMatrix &mat = vehicle.GetMatrix();
-        CMatrix objspace_mat;
-        Invert(mat, objspace_mat);
-        CVector objspace_pedpos;
-        objspace_pedpos.FromMultiply(objspace_mat, ped.GetPosition());
-        CVector objspace_doorpos;
-        objspace_doorpos.FromMultiply(objspace_mat, door_pos);
-
-        CColSphere csphere;
-        CColLine line;
-        int i;
-
-        line.m_vecStart = objspace_pedpos;
-        line.m_vecEnd = objspace_doorpos;
-        line.m_vecEnd.z = line.m_vecStart.z;
-
-        for (i = 0; i < pColData->m_nNoOfSpheres; i++)
-        {
-            csphere.m_vecCentre = pColData->m_pSphereArray[i].m_vecCentre;
-            csphere.m_vecCentre.z = line.m_vecStart.z;
-            csphere.m_fRadius = pColData->m_pSphereArray[i].m_fRadius;
-            bool isects = CCollision::TestLineSphere(line, csphere);
-            if (isects)
-                break;
-        }
-
-        if (i != pColData->m_nNoOfSpheres)
-            return true;
+        csphere.m_vecCentre = pColData->m_pSphereArray[i].m_vecCentre;
+        csphere.m_vecCentre.z = line.m_vecStart.z;
+        csphere.m_fRadius = pColData->m_pSphereArray[i].m_fRadius;
+        bool isects = CCollision::TestLineSphere(line, csphere);
+        if (isects)
+            break;
     }
+
+    if (i != pColData->m_nNoOfSpheres)
+        return true;
     return false;
 }
-#endif
 
 #ifdef NONMATCHING
 // From Android's. Every block lines up with the original's, but cl gives this ebp and pAnim ebx where the original has
@@ -1720,7 +1718,8 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
 // The code is right but for the stack slots (922 bytes): the original has the front right position at 0x3c, the back
 // left at 0x24 and the back right at 0x30, with the calls' temporaries overlapping them, and ours has them the other
 // way round with one temporary. The order of the declarations and of the branches changes nothing. The rear door
-// test also still differs at its seat test, where the original jumps into the second test's last branch.
+// test also still differs at its seat test, where the original jumps into the second test's last branch. The
+// parentheses search (2026-11-11) changes nothing.
 bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
                                                const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
                                                const bool bRequireDoorNotBlocked)

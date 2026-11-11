@@ -728,8 +728,9 @@ Bool8 CPed::PedIsInvolvedInConversation()
     return this == CPedToPlayerConversations::m_pPed;
 }
 
-// a near jne after GetTaskFighting, where a short one reaches: the rest is right
-bool CPed::PedIsReadyForConversation(bool bRandomConversation)
+// a near jne after GetTaskFighting, where a short one reaches: the rest is right. Bool8, like PedIsInvolvedInConversation,
+// where Android has bool: IsPlayerInPositionForConversation returns its result through test al, al; setne al
+Bool8 CPed::PedIsReadyForConversation(bool bRandomConversation)
 {
     if (m_nPedFlags.bInVehicle || GetPedIntelligence()->GetTaskFighting())
         return false;
@@ -750,8 +751,7 @@ bool CPed::PedIsReadyForConversation(bool bRandomConversation)
     return true;
 }
 
-#ifdef NONMATCHING
-// all right up to the assignments after the loop, where the original has mov edx, ecx and stores through both
+// Unlike Android, the current node is copied from the first node's member once that is stored
 void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
 {
     for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
@@ -803,7 +803,8 @@ void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
         m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_SpeechN = m_aTempNodes[Node].m_SpeechN;
     }
 
-    pConv->m_CurrentNode = pConv->m_FirstNode = m_aTempNodes[0].m_FinalSlot;
+    pConv->m_FirstNode = m_aTempNodes[0].m_FinalSlot;
+    pConv->m_CurrentNode = pConv->m_FirstNode;
     pConv->m_pPed = m_pSettingUpConversationPed;
     pConv->m_pPed->RegisterReference((CEntity **)&pConv->m_pPed);
     pConv->m_LastChange = CTimer::GetTimeInMilliseconds();
@@ -815,7 +816,6 @@ void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
     m_SettingUpConversationNumNodes = 0;
     m_bSettingUpConversation = false;
 }
-#endif
 
 // SecuROM moved it: dual, as VC10 gives Steam's bytes. The two tests are separate returns: one combined condition, or the
 // body inside an if, puts the return false after everything, where both compilers put it before the found pointer's block
@@ -869,9 +869,7 @@ bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversa
 
         if (!FindPlayerPed(-1)->PedIsReadyForConversation(bRandomConversation))
             return false;
-        // FAKEMATCH (#1709): the original converts this result with test al, al; setne al, as from a byte-wide
-        // return; Android has if (... == true) return m_pPed->PedIsReadyForConversation(...); return false;
-        return m_pPed->PedIsReadyForConversation(bRandomConversation) ? true : false;
+        return m_pPed->PedIsReadyForConversation(bRandomConversation);
     }
 }
 

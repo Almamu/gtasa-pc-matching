@@ -174,6 +174,8 @@ void CRope::CreateHookObjectForRope()
 // pointer to it before loading z (39 bytes at +20c, scheduling only); tried OldCoors at function scope,
 // * (1.0f / GetTimeStep()) and /d2inlS0.
 #ifdef NONMATCHING
+// Also tried (#168, 2026-11-11): 1 to 7 extra valued locals, the speed as a /= on the copied difference, a Moved
+// local, parentheses round the quotient or the divisor, the timer member read directly.
 bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector *pNewWeightCoors)
 {
     Int32 i;
@@ -303,6 +305,8 @@ void CRope::Render()
 // The inlined SetPosition loads m_pWinchHookObject before the hook's z coordinate, where the original loads it just
 // after it (14 bytes at +6d, scheduling only); tried the position in a local first.
 #ifdef NONMATCHING
+// Also tried (2026-11-11): the height or offset vector in a local, SetPosition(x, y, z) from a local, parentheses round
+// the product or the height, valued-locals probes, `return` for each `break`
 void CRope::PickUpObject(CEntity *pToBePickedUp)
 {
     if (m_pWinchCarriedObject == pToBePickedUp)
@@ -464,6 +468,7 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
 // where the original loads it after (as in PickUpObject). Same length to within 4 bytes; tried a local for the link,
 // the offset as a temporary, Diff * DotPr and reordered cases. Android's flags and pickup code otherwise carry over.
 #ifdef NONMATCHING
+// Parenthesis search (2026-11-11): only fake ones round the forward z blend moved it (635 to 625 bytes)
 void CRope::Update()
 {
     Int32 Point;

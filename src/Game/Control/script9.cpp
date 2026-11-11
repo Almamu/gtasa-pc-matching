@@ -995,7 +995,9 @@ void CTheScripts::ProcessAllSearchLights()
 
 #ifdef NONMATCHING
 // the original stores the source's x, y and z before reading pLightSource's matrix pointer; cl stores z, reads
-// it and then stores x and y. The rest is the same
+// it and then stores x and y. The rest is the same. Not moved by: the copy assigned apart or built from its three
+// floats, a CMatrix & local, *m_pMat, Android's branch order, the copy hoisted above the test, valued locals 1 to 8,
+// the bracket searches
 void CTheScripts::RenderAllSearchLights()
 {
     UInt8 loop;

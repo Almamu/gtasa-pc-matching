@@ -24,7 +24,10 @@
 #include "../skeleton/skeleton.h"
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h's constants at startup (84cc10, #383)
+// the original's file works out handlingMgr.h's constants and then Camera.h's at startup (84cb70-84cbf0, then 84cc10,
+// #383; their 3.6, 50 and 0.005 at 85f394 in that order), as Android's AERadioTrackManager.h reaches handlingMgr.h
+// through AEVehicleAudioEntity.h before the file includes Camera.h
+#include "../Vehicles/handlingMgr.h"
 #include "../Core/Camera.h"
 
 // AEStreamingChannel's bass settings, from Android

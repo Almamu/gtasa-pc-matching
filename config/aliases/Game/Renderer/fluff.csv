@@ -12,6 +12,7 @@ name,label
 ?RegisterCorona@CCoronas@@SAXIPAVCEntity@@EEEEABVCVector@@MMEEEEEM_NM2M22@Z,_ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
+?TheCamera@@3VCCamera@@A,TheCamera
 ?TrailIndices@@3PAGA,unk_8d5b98
 ?Update@CEscalator@@QAEXXZ,_ZN10CEscalator6UpdateEv
 ?UpdateCoronaCoors@CCoronas@@SAXIABVCVector@@MM@Z,_ZN8CCoronas17UpdateCoronaCoorsEjRK7CVectorff
@@ -20,7 +21,9 @@ name,label
 ?deletingEscalator@@3_NA,unk_c6e98c
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
+?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 __local_src_Game_Renderer_fluff__GAME_ACCELERATION_CONST,unk_c6e99c
 __local_src_Game_Renderer_fluff__GAME_VELOCITY_CONST,unk_c6e9a4
 __local_src_Game_Renderer_fluff__G_fGravity,unk_c6e9a0
@@ -38,8 +41,11 @@ __real@3c83126f,unk_863c00
 __real@3d23d70a,unk_858cec
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
+__real@3ecccccd,unk_858ee8
 __real@3f800000,fOne
 __real@41200000,unk_85862c
+__real@41a00000,g_blendDist_
+__real@41b80000,unk_858f84
 __real@42c80000,unk_858628
 __real@42dc0000,unk_858ba8
 __real@44a28000,unk_871a8c

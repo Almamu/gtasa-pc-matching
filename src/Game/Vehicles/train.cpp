@@ -317,10 +317,11 @@ Int32 CTrain::FindClosestTrackNode(CVector Coors, Int32 *pTrackType)
 static float BendyLimit = 0.996f;
 static float DerailSpeed = 1.0f;
 
-// 12 bytes short of the original's 0x1710, with the same calls and branches. What's left: the bend test's dot product
-// sums z, x, y in the original (written out or as DotProduct, it's z, y, x here), the node loops keep TempCurrentNode
-// and NextDist in other registers and slots, the average move and turn speeds add their operands the other way round,
-// three static-frame compares test `ah, 1` where this has `ah, 5`, and the buoyancy tail has an epilogue of its own here.
+// 12 bytes short of the original's 0x1710, with the same calls and branches. What's left: the node loops keep
+// TempCurrentNode and NextDist in other registers and slots, the average move and turn speeds add their operands the
+// other way round (written either way), and the buoyancy tail has an epilogue of its own here. The bend test's dot
+// product sums z, x, y as the original only written out as (x + z) + y, and the static-frame test takes the original's
+// flags written as CAutomobile::ProcessControl's (`<=`, `<=`, `<` and a negated damage test, not a negated `||`).
 // PC differs from Android in places the asm shows: the Gas and Brake terms keep their 1/256 factor apart (the brackets),
 // the derail speed is a static 1.0 (shake at 0.95 of it), the bend limit a static 0.996, all three turn speeds are
 // clamped to 0.1, and the buoyancy fraction is 1 - 0.05 * z / (max(step, 0.01) * mass * 0.008)
@@ -513,7 +514,7 @@ void CTrain::ProcessControl()
                     CVector Vector2 = pTrackNodes_T[OldNode].GetCoors() - pTrackNodes_T[VeryOldNode].GetCoors();
                     Vector1.Normalise();
                     Vector2.Normalise();
-                    float DotPr = DotProduct(Vector1, Vector2);
+                    float DotPr = (Vector1.x * Vector2.x + Vector1.z * Vector2.z) + Vector1.y * Vector2.y;
                     if (DotPr < BendyLimit)
                     {
                         CTrain *pNextOne = this;
@@ -768,10 +769,10 @@ void CTrain::ProcessControl()
 
             m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
             m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
-            if (!(m_vecAverageMoveSpeed.MagnitudeSqr() > CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) ||
-                  m_vecAverageTurnSpeed.MagnitudeSqr() > CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) ||
-                  GetDistanceTravelled() >= fDistanceLimit ||
-                  (GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed())))
+            if (m_vecAverageMoveSpeed.MagnitudeSqr() <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
+                m_vecAverageTurnSpeed.MagnitudeSqr() <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
+                GetDistanceTravelled() < fDistanceLimit &&
+                !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()))
             {
                 m_nNoOfStaticFrames++;
                 if (m_nNoOfStaticFrames > 10)
@@ -927,8 +928,6 @@ void CTrain::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, b
     }
 }
 
-#ifdef NONMATCHING
-// the same instructions, but for where the last few loads and stores fall: the original's z of the result shares y's slot
 void CTrain::FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector *pCoors)
 {
     for (Int32 Node = 0; Node < NumTrackNodes[Track]; Node++)
@@ -938,16 +937,12 @@ void CTrain::FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector *
         float Dist2 = pTrackNodes[Track][NextNode].GetLengthFromStart() - Position;
         if (Dist1 >= 0.0f && Dist2 >= 0.0f)
         {
-            CVector vecResult =
-                (pTrackNodes[Track][Node].GetCoors() * Dist2 + pTrackNodes[Track][NextNode].GetCoors() * Dist1) /
-                (Dist1 + Dist2);
-            *pCoors = vecResult;
+            *pCoors = (pTrackNodes[Track][Node].GetCoors() * Dist2 + pTrackNodes[Track][NextNode].GetCoors() * Dist1) /
+                      (Dist1 + Dist2);
             return;
         }
     }
 }
-
-#endif
 
 void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Size, CEntity *pException,
                                                   bool bOnlyVehicles)
@@ -1573,6 +1568,10 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // track's loop does here too, where cl squares y first and pops it (fld st(0); fmulp), 4 bytes shorter, which also
 // makes the loop's jnp back short. A TrackCoors or difference local in that loop, a dead PreviousNode,
 // `GenTrain_Direction == true`, a for loop, the direction stored as `!= 0`, FromSubtract and a CVector2D don't change it.
+// Nor do the SF block's own Dist, an extra scope, the tests turned round, 0 to 63 struct pads just ahead of the function,
+// moving the function in the file or dead locals. What does move it is the main track's loop: with no operator- in its
+// distance (one `Dist = Dist + 1.0f` or `Dist = x - Center.x`) the SF loop keeps y as the original does, and a dead
+// `if (false)` operator- just before the SF block makes the SF block's first distance pop y too (2026-11-11-1646).
 // SetTrainSpeed is called, not inlined, only with the station loop as a while: with Android's `for` the logging
 // compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
 // The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq

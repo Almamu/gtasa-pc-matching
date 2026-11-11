@@ -1,5 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+470040,src/Game/Control/script11.cpp,?GetTotalTime@CAnimBlendHierarchy@@QBEMXZ,matching,16,90,,,,
+470050,src/Game/Control/script11.cpp,?GetTotalTime@CAnimBlendAssociation@@QAEMXZ,matching,16,90,,,,
 470060,src/Game/Control/script11.cpp,?GetPointerToStreamedScriptMemory@CStreamedScripts@@QAEPAEH@Z,matching,16,90,,,,
+4700a0,src/Game/Control/script11.cpp,?SetGroupSequenceTaskID@CPedGroupIntelligence@@QAEXH@Z,matching,16,90,,,,
 470150,src/Game/Control/script11.cpp,?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z,dual,544,00,838100,48,cc,838100
 470370,src/Game/Control/script11.cpp,?ReinitialiseSwitchStatementData@CTheScripts@@SAXXZ,matching,32,90,,,,
 470390,src/Game/Control/script11.cpp,?AddToSwitchJumpTable@CTheScripts@@SAXHH@Z,matching,48,90,,,,

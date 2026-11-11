@@ -467,7 +467,8 @@ CColourSet::CColourSet()
 {
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CClock::GetGameClockSeconds (55f460) for
+// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // All that differs is around the underwater colours, with one scheduling difference in the sun's vector, where the original
 // stores y after adding up the minutes. After the underwater Interpolate the original copies the sky and ambient members
 // (m_nSkyTopRed to m_nSkyBottomBlue, m_fAmbientRed to m_fAmbientBlue_Obj) of the result onto themselves, in memory, and with
@@ -475,6 +476,8 @@ CColourSet::CColourSet()
 // and a struct copy all compiled to nothing. volatile keeps them, but can't give the original's order.
 // The underwater result is in OldWeatherNewTime's slot, so that's what this uses, which gives the original's frame, and
 // `sample` and BottomRed are there for the same reason. Calling it OldWeatherNewTime isn't likely to be what it said.
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 {
     float TimeInt, TimeInt2, WInt, WInt2;
@@ -874,7 +877,6 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     SetConstantParametersForPostFX();
 }
-#endif
 
 float CTimeCycle::FindFarClipForCoors(CVector Coors)
 {

@@ -689,12 +689,17 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CWeaponInfo::GetMeleeCombo (608f40) for
+// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // one byte off: the original adds the default motion group as `lea eax, [edi + eax - 36h]`, with nGroupChoice as the base, and
 // this gives `[eax + edi - 36h]`. Both exes have it, so it isn't the crack. Tried: every order of the sum, with and without the
 // local, `+=`, int32/uint32 for nGroupChoice, weaponType, requiredMotionGroup, nAnimGrp, blockIndex and the local, and the
 // declarations in other orders. nGroupChoice has no initialiser, being set in the last `else`, as that's what lets it share edi
 // with weaponType and requiredMotionGroup as the original's does, and the heading test is written as `!(>)` / `!(<)` for its jumps.
+// Also tried (#243, 2026-11-11): 1 to 7 extra valued locals, the sum as `motion + (choice - ANIM_PLAYER_PED)` and the
+// difference first.
+// Also tried (2026-11-11, DEGTORAD sweep): the heading limits as DEGTORAD(50.0f) / -DEGTORAD(50.0f) and DEGTORAD(-50.0f)
+// (cl folds them to the same literals), the test as <= / >=, the parentheses search (nothing moves).
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;
@@ -852,7 +857,6 @@ void CPlayerPed::ProcessAnimGroups()
         GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
     }
 }
-#endif
 
 void CPlayerPed::ClearWeaponTarget()
 {
@@ -2183,6 +2187,10 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // goes after the pops. The tag's MagnitudeSqr also squares x, z, y where this squares z, x, y (written out as y, z, x it
 // matches). Tried: pPad and pBestTag declared in other places, a switch and GetPadFromPlayer for the pad, the pools'
 // variables declared at the top, and the end as an early return or an else.
+// Also tried (2026-11-11): parenthesis searches, valued-locals probes, the lock-on's range test inverted, and the end as
+// one SetWeaponLockOnTarget or an early return (no change or worse)
+// Also tried (2026-11-11, DEGTORAD sweep): each cone test as DEGTORAD(cone * 0.5f), DEGTORAD(cone / 2), DEGTORAD(cone) / 2
+// and bracketed whole, in every pair: none better (the DEGTORAD forms add instructions).
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

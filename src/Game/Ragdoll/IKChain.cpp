@@ -496,7 +496,9 @@ bool8 IKChainManager_c::CanAcceptLookAt(CPed *pPed)
 }
 
 #ifdef NONMATCHING
-// pPed in esi and the task in edi, the other way round from the original
+// pPed in esi and the task in edi, the other way round from the original, and 5 bytes short where the UpdateLookAtInfo
+// call's arguments are loaded. Tried (2026-11-11): the manager task declared first, one `&&` for the fromScript test, a
+// copy of pPed and a CPedIntelligence local: no change
 void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int32 time, int32 offsetBoneTag,
                               RwV3d *pOffsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority,
                               bool8 fromScript)

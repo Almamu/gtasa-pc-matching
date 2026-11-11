@@ -4,3 +4,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4dc860,src/Game/Audio/AEDoorAudioEntity.cpp,?AddAudioEvent@CAEDoorAudioEntity@@QAEXHAAVCVector@@MM@Z,matching,400,90,,,,
 4dc9f0,src/Game/Audio/AEDoorAudioEntity.cpp,?AddAudioEvent@CAEDoorAudioEntity@@QAEXHPAVCPhysical@@@Z,matching,112,90,,,,
 4dca60,src/Game/Audio/AEDoorAudioEntity.cpp,?UpdateParameters@CAEDoorAudioEntity@@UAEXPAVCAESound@@F@Z,matching,304,90,,,,
+84c520,src/Game/Audio/AEDoorAudioEntity.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

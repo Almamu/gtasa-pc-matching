@@ -1,4 +1,5 @@
 label,base,offset
+_Z24setMatColourAndTextureCBP10RpMaterialPv,__placed_f5dac10,0
 _ZN14CGrassRenderer13DrawTriPlantsEP10PPTriPlantiPP8RpAtomicP11RwMatrixTag,__placed_f5dad00,0
 _ZN14CGrassRenderer17GetPlantModelsTabEj,__placed_f5dace0,0
 _ZN14CGrassRenderer17SetPlantModelsTabEjPP8RpAtomic,__placed_f5dacc0,0
@@ -12,12 +13,14 @@ _ZN14CGrassRenderer8ShutdownEv,__placed_f5daba0,0
 _ZN17CPPTriPlantBuffer5FlushEv,__placed_f5db0c0,0
 _sub_5DAAE0,__placed_f5daae0,0
 _sub_5DAAF0,__placed_f5daaf0,0
+_sub_5DAC40,__placed_f5dac40,0
 _sub_5DAC80,__placed_f5dac80,0
 _sub_5DACA0,__placed_f5daca0,0
 _sub_5DB140,__placed_f5db140,0
 _sub_5DB170,__placed_f5db170,0
 _sub_5DB1A0,__placed_f5db1a0,0
 loc_5dab27,__placed_f5dab00,39
+loc_5dac31,__placed_f5dac10,33
 loc_5dac8e,__placed_f5dac80,14
 loc_5dacae,__placed_f5daca0,14
 loc_5daccc,__placed_f5dacc0,12

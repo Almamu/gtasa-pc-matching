@@ -2262,6 +2262,7 @@ void diPadInit()
     DIPROPDWORD property;
     DIDEVCAPS caps;
 
+    // FAKEMATCH (#1803): a for is the natural form; only the while keeps initPads out of line, as the original has it
     int i = 0;
     while (i < 2)
     {

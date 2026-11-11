@@ -142,9 +142,6 @@ float CFont::GetRenderedCharacterWidth(uint8 Character)
     return Size[RenderState.Style].NonProportionalWidth;
 }
 
-#ifdef NONMATCHING
-// Only the last block's scheduling differs: the original sign-extends the edge before storing the width and pops ebx before
-// the fild, so its slots are 4 lower
 float CFont::GetCharacterSizeFromScript(uint8 Character)
 {
     if (Character == 63)
@@ -180,11 +177,15 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
     else
         Character = RemapCharacterWithoutGraphic(Character);
 
+    // the width in a local: summed straight from the table, the original's last block is scheduled otherwise
     if (proportional)
-        return ((float)Size[new_font].x[Character] + edge) * scale;
-    return ((float)Size[new_font].NonProportionalWidth + edge) * scale;
+    {
+        float fWidth = Size[new_font].x[Character];
+        return (fWidth + edge) * scale;
+    }
+    float fWidth = Size[new_font].NonProportionalWidth;
+    return (fWidth + edge) * scale;
 }
-#endif
 
 float CFont::GetCharacterSize(uint8 Character)
 {
@@ -283,9 +284,11 @@ void CFont::InitPerFrame()
     CSprite::InitSpriteBuffer();
 }
 
+// a button symbol's width at the current scale (placeholder name), as PrintChar draws it and RenderFontBuffer steps
+// past it. Its own parentheses are what RenderFontBuffer needs (#1766)
+#define UNK_MACRO_719840() (RenderState.ScaleY * 17.0f)
+
 // PC's has no Japanese, Korean or Russian branch, and only clips against the screen's edges.
-// FAKEMATCH (#1143): each half height has its constant on the left, as Android's ScaleY * 32.0f * 0.5f folds into one
-// multiply by 16, where the original multiplies by 32 and then 0.5
 void CFont::PrintChar(float x, float y, uint8 Character)
 {
     if (y < 0.0f || RsGlobal.screenHeight < y || x < 0.0f || RsGlobal.screenWidth < x)
@@ -293,7 +296,7 @@ void CFont::PrintChar(float x, float y, uint8 Character)
 
     if (PS2Symbol)
     {
-        CRect rect(x, y + RenderState.ScaleY * 2.0f, x + RenderState.ScaleY * 17.0f, y + RenderState.ScaleY * 19.0f);
+        CRect rect(x, y + RenderState.ScaleY * 2.0f, x + UNK_MACRO_719840(), y + RenderState.ScaleY * 19.0f);
         PS2Sprite[PS2Symbol].Draw(rect, CRGBA(255, 255, 255, RenderState.Colour.alpha));
         return;
     }
@@ -325,14 +328,14 @@ void CFont::PrintChar(float x, float y, uint8 Character)
         {
             if (Character >= 192)
             {
-                CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + 0.5f * (RenderState.ScaleY * 32.0f));
+                CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + UNK_MACRO_718A10(RenderState.ScaleY, 32.0f));
                 CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
                                        Texy + 0.0021f, Texx, Texy + 0.078125f - 0.016f, Texx + 0.0625f - 0.001f,
                                        Texy + 0.078125f - 0.015f);
             }
             else
             {
-                CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + 0.5f * (RenderState.ScaleY * 40.0f));
+                CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + UNK_MACRO_718A10(RenderState.ScaleY, 40.0f));
                 CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
                                        Texy + 0.0021f, Texx, Texy + 0.078125f - 0.0021f, Texx + 0.0625f - 0.001f,
                                        Texy + 0.078125f - 0.0021f);
@@ -340,7 +343,8 @@ void CFont::PrintChar(float x, float y, uint8 Character)
         }
         else if (!CharacterIsSpace)
         {
-            CRect rect(x, y + 0.015f, x + RenderState.ScaleX * 32.0f, y + 0.015f + 0.5f * (RenderState.ScaleY * 40.0f));
+            CRect rect(x, y + 0.015f, x + RenderState.ScaleX * 32.0f,
+                       y + 0.015f + UNK_MACRO_718A10(RenderState.ScaleY, 40.0f));
             CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + 0.0625f - 0.001f,
                                    Texy + 0.0021f + 0.01f, Texx, Texy + 0.078125f - 0.009f, Texx + 0.0625f - 0.001f,
                                    Texy + 0.078125f - 0.0021f + 0.01f);
@@ -351,7 +355,7 @@ void CFont::PrintChar(float x, float y, uint8 Character)
         Texy = Texy / 16.0f;
         if (!CharacterIsSpace)
         {
-            CRect rect(x, y, x + Width * (RenderState.ScaleX * 32.0f), y + 0.5f * (RenderState.ScaleY * 32.0f));
+            CRect rect(x, y, x + Width * (RenderState.ScaleX * 32.0f), y + UNK_MACRO_718A10(RenderState.ScaleY, 32.0f));
             CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / 16.0f, Texy, Texx,
                                    Texy + 0.0625f, Texx + Width / 16.0f - 0.0001f, Texy + 0.0625f - 0.0001f);
         }
@@ -928,9 +932,8 @@ uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
     return c;
 }
 
-// Draft, though it isn't under NONMATCHING: it's the only user of CFontRenderState's generated operator=, which matches and
-// wouldn't be emitted without it. 4 bytes off: the original loads EdgeAmount before ScaleY in the PS2 symbol's advance, and
-// this after it, with the operands either way round, a cast or a local for it.
+// The only user of CFontRenderState's generated operator=, which wouldn't be emitted without it. The parentheses round
+// the PS2 symbol's width load EdgeAmount before ScaleY, as the original does.
 void CFont::RenderFontBuffer()
 {
     uint8 ThisChar;
@@ -1001,8 +1004,7 @@ void CFont::RenderFontBuffer()
 
         if (PS2Symbol)
         {
-            int32 edge = RenderState.EdgeAmount;
-            x += edge + RenderState.ScaleY * 17.0f;
+            x += RenderState.EdgeAmount + UNK_MACRO_719840();
         }
         else
             x += (GetRenderedCharacterWidth(ThisChar) + RenderState.EdgeAmount) * RenderState.ScaleX;
@@ -1031,6 +1033,8 @@ void CFont::RenderFontBuffer()
 // 20 bytes off, all in the edge's fifth call, RenderString(x + edge, y): the original loads RsGlobal.screenWidth before
 // reloading y and the pushes, where this loads it after them. The same instructions otherwise. Its operand orders,
 // parentheses, float casts of the product or the sum and Android's form of the other calls didn't move it.
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping), and 1 to 8 valued dummy locals.
 void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharacterEnd, float PixelsToAdd)
 {
     CRGBA ColourInUse = Details.Color;
@@ -1160,9 +1164,6 @@ void RenderFontBuffer()
     CFont::RenderFontBuffer();
 }
 
-#ifdef NONMATCHING
-// 10 bytes off, all in the 'H' case: the original stores the red for its fild before `push ebx`, and this after it. Declaring
-// r, g and b apart from their assignments doesn't move it.
 char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token)
 {
     pCharacters++;
@@ -1202,9 +1203,13 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
         if (!shadow)
         {
             uint32 r, g, b;
-            r = CMaths::Min(color.red * 1.5f, 255.0f);
-            g = CMaths::Min(color.green * 1.5f, 255.0f);
-            b = CMaths::Min(color.blue * 1.5f, 255.0f);
+            // the products in locals: with them in the Min calls, cl makes room for the float argument after the fmul
+            float fRed = color.red * 1.5f;
+            float fGreen = color.green * 1.5f;
+            float fBlue = color.blue * 1.5f;
+            r = CMaths::Min(fRed, 255.0f);
+            g = CMaths::Min(fGreen, 255.0f);
+            b = CMaths::Min(fBlue, 255.0f);
             color = CRGBA(r, g, b, color.alpha);
         }
         if (latest_token)
@@ -1304,4 +1309,3 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
         return pCharacters + 2;
     return pCharacters + 1;
 }
-#endif

@@ -25,6 +25,10 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// Android's RADTODEG, as its PedIK.cpp and TaskJumpFall.cpp define it (Maths.h's is a constant); its parentheses are
+// what LoadCarGenerator needs
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 extern int32 PC_Scratch[16384];
 const char *GetFrameNodeName(RwFrame *pFrame);
 
@@ -922,14 +926,10 @@ CEntity *CFileLoader::LoadObjectInstance(const char *pLine)
     return LoadObjectInstance(&objectInstance, name);
 }
 
-#ifdef NONMATCHING
-// the original zero-extends the flags byte for the last argument (mov dl, cl) before the fmul by 180 / pi, where this
-// does the fmul first. Tried: the product as (180.0f / PI) * r, r / PI * 180.0f and in a local; the flags in an int32 or
-// a uint8 local, as uint32 or uint8 members, cast to uint8, or as `& 2 ? 2 : 0`; one to seven dead locals
 void CFileLoader::LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level)
 {
     Int32 indexNew = CTheCarGenerators::CreateCarGenerator(
-        pFileCarGen->m_x, pFileCarGen->m_y, pFileCarGen->m_z, pFileCarGen->m_r * 180.0f / PI, pFileCarGen->m_modelID,
+        pFileCarGen->m_x, pFileCarGen->m_y, pFileCarGen->m_z, RADTODEG(pFileCarGen->m_r), pFileCarGen->m_modelID,
         pFileCarGen->m_col1, pFileCarGen->m_col2, pFileCarGen->m_flagVal & 1, pFileCarGen->m_alarmChance,
         pFileCarGen->m_lockedChance, pFileCarGen->m_minDelay, pFileCarGen->m_maxDelay, level,
         pFileCarGen->m_flagVal & 2);
@@ -940,7 +940,6 @@ void CFileLoader::LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level)
         p_cargen->SwitchOn();
     }
 }
-#endif
 
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {

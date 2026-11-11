@@ -3037,12 +3037,9 @@ void CPedIntelligence::ProcessStaticCounter()
 
 const uint32 CInterestingEvents::ms_iScanFrequency = 500;
 
-#ifdef NONMATCHING
-// Only iTop's sum differs: the original loads m_fEventRadius and adds m_ScanOrigin.y (as iRight does with x), and cl
-// gives `fld y / fadd radius` whichever way round it's written. Tried: both orders, a reference or a copy of the origin,
-// a radius local, * 0.02f, 60.0f first, int/int32 casts, no fRadiusSqr, the statements in another order. Android's
-// default: case for the gangs and its pInterstingEntity = pPed before the if were 86 bytes off: the gang test after the
-// switch and the if/else are what the original's case layout and registers are.
+// Android's default: case for the gangs and its pInterstingEntity = pPed before the if were 86 bytes off: the gang test
+// after the switch and the if/else are what the original's case layout and registers are. The parentheses round iLeft's
+// Floor argument give iTop's sum the original's order (radius loaded, origin's y added).
 void CInterestingEvents::ScanForNearbyEntities()
 {
     if (!g_InterestingEvents.IsActive())
@@ -3068,7 +3065,7 @@ void CInterestingEvents::ScanForNearbyEntities()
         m_ScanOrigin = pPlayerPed->GetPosition() + m_ViewVec * m_fEventRadius;
     }
 
-    const int iLeft = MAX((int32)CMaths::Floor((m_ScanOrigin.x - m_fEventRadius) / 50.0f + 60.0f), 0);
+    const int iLeft = MAX((int32)CMaths::Floor(((m_ScanOrigin.x - m_fEventRadius) / 50.0f + 60.0f)), 0);
     const int iBottom = MAX((int32)CMaths::Floor((m_ScanOrigin.y - m_fEventRadius) / 50.0f + 60.0f), 0);
     const int iRight = MIN((int32)CMaths::Floor((m_ScanOrigin.x + m_fEventRadius) / 50.0f + 60.0f), 119);
     const int iTop = MIN((int32)CMaths::Floor((m_ScanOrigin.y + m_fEventRadius) / 50.0f + 60.0f), 119);
@@ -3147,7 +3144,6 @@ void CInterestingEvents::ScanForNearbyEntities()
         }
     }
 }
-#endif
 
 const int CAttractorScanner::ms_iScanPeriod = 1500;
 const int CAttractorScanner::ms_iScanLatency = 3000;

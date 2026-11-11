@@ -6,3 +6,6 @@ name,label
 ?StopSoundAndForget@CAESound@@QAEXXZ,_ZN8CAESound18StopSoundAndForgetEv
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?SetIndividualEnvironment@CAESound@@QAEXGG@Z,_ZN8CAESound24SetIndividualEnvironmentEtt
+__local_src_Game_Audio_AEDoorAudioEntity__MAX_HORIZ_MOUSE_ACCEL,unk_85f0f4
+__local_src_Game_Audio_AEDoorAudioEntity__MIN_HORIZONTAL_ACCEL,unk_b612e8
+__real@3d800000,unk_858620

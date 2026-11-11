@@ -78,6 +78,7 @@ name,label
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?TheText@@3VCText@@A,TheText
 ?TransitionFinished@CEntryExit@@QAE_NPAVCPed@@@Z,_ZN10CEntryExit18TransitionFinishedEP4CPed
+?bInPoliceStation@CPopulation@@2_NA,_ZN11CPopulation16bInPoliceStationE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_interiorMan@@3VInteriorManager_c@@A,g_interiorMan
 ?m_loadingPriority@CRenderer@@2_NA,_ZN9CRenderer17m_loadingPriorityE

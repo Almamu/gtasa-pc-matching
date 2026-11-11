@@ -28,6 +28,26 @@ mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
 
 unzip -q -o deps/qt6sdk/QT6SDK_Win.zip -d deps/qt6sdk
 
+# VC6 SP5 with the Processor Pack, RenderWare's compiler: no setup either, just the five files cl needs
+mkdir -p deps/vc6/BIN deps/vc6/image
+7zz e -y -bso0 -bsp0 -odeps/vc6/image deps/vc6/VCP600ENU1.7z "*/image/VCP600ENU1.mdf"
+python tools/mdf-to-iso.py deps/vc6/image/VCP600ENU1.mdf deps/vc6/image/VCP600ENU1.iso
+7zz e -y -bso0 -bsp0 -odeps/vc6/BIN deps/vc6/image/VCP600ENU1.iso COMMON/MSDEV98/BIN/MSPDB60.DLL
+# SP5's cabinets are one set, each naming the next as Vs6sp5<n>.cab
+7zz e -y -bso0 -bsp0 -odeps/vc6/image/sp5 deps/vc6/vs6sp5.exe "VS6sp5*.cab"
+for cab in deps/vc6/image/sp5/VS6sp5*.cab; do mv -f "$cab" "deps/vc6/image/sp5/Vs6${cab##*/VS6}"; done
+7zz e -y -bso0 -bsp0 -odeps/vc6/image/bin deps/vc6/image/sp5/Vs6sp51.cab vc98/bin/cl.exe vc98/bin/c1.dll vc98/bin/c1xx.dll
+7zz e -y -bso0 -bsp0 -odeps/vc6/image/bin deps/vc6/vcpp5.exe c2.dll
+for file in cl.exe c1.dll c1xx.dll c2.dll; do mv -f "deps/vc6/image/bin/$file" "deps/vc6/BIN/${file^^}"; done
+sha256sum -c <<'SUMS'
+1bf99f206271ecdbd13da2829192ea2c02e2a44c740b8d72935d5d9cb753b156  deps/vc6/BIN/CL.EXE
+0792033fc3d2fec262ff95478c6a9e70a06e836ed55f0a9710200fa06c204754  deps/vc6/BIN/C1.DLL
+f014b3bee650224adf6cb44e51f0eeac5abbf5da666fa299d5250b2f3d1937c6  deps/vc6/BIN/C1XX.DLL
+6c8e3988a5ccd69a9f9829b5c7512848d71c018b8d24be3928d7b00b5f79f231  deps/vc6/BIN/C2.DLL
+7c90b80d42914562332e28c253415e72a80c6651003d08a9ffdc4ba6e27fc37c  deps/vc6/BIN/MSPDB60.DLL
+SUMS
+rm -rf deps/vc6/image
+
 # VC10 is only for tools/dual.py, and isn't downloaded either: it's the VC folder's bin/, include/ and lib/ of Visual
 # C++ 2010 Express RTM (https://archive.org/details/vs-2010-express-1, VS2010Express1.iso, sha256
 # a9d5dcdf55e539a06547a8ebbc63d55dc167113e09ee9e42096ab9098313039b), with SP1's files over them (the SP1 DVD,

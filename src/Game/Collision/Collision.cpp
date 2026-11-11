@@ -1674,6 +1674,8 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
 // fmul and fsubp, and this before them (V[2].z's matches since DecompressTranslationVector's parentheses).
 // Decompressing V[0] before pdtp, declaring V first or last, a reference to the compressed vertex, a local for the
 // offset, either DotProduct order and parentheses round any one assignment didn't fix it
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
                                         CollisionVector *pVerts)
 {
@@ -2311,6 +2313,9 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
 // first disk loop's y and z flip, and without TestSphereTriangle's the frame is 12 bytes bigger (the line and final
 // loops' temporaries get a slot of their own). The guard's bits 1, 2 and 4 are the two sphere arrays and the line
 // array, which is why CColSphere has a constructor here
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping), and for the wheel test 0.35f or the radius first, with and without parentheses,
+// pSphere's radius, the comparison reversed or negated: none loads 0.35f first.
 int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                    CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                    bool bReturnAllCollisions)

@@ -17,6 +17,8 @@ PATHS = [
     "deps/vc7/LIB",
     "deps/vc7/PLATFORMSDK/Include",
     "deps/vc7/PLATFORMSDK/lib",
+    # VC6 SP5 with the Processor Pack, RenderWare's compiler
+    "deps/vc6/BIN",
     "deps/dx90bsdk/sdk",
     "deps/rw36/RW36/Graphics/rwsdk",
     "deps/qt6sdk/QT6 SDK (Win)",

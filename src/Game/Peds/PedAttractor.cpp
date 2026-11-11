@@ -124,6 +124,9 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 // DotProduct(n, vPedPos) - d, fDot = DotProduct(n, w)) is 15 bytes off: the original negates d and adds it, and its
 // second dot product sums x, z, y; the written-out sums here are the closest of the term orders and DotProduct forms
 // tried (#454 has the same family)
+// Also tried (#235, 2026-11-11): the call-argument parentheses search, parentheses round the dot product's terms, its
+// terms in other orders, w through FromSubtract (with DotProduct either way round), w built from its three values, and
+// 1 to 6 extra valued locals.
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)
@@ -1243,6 +1246,8 @@ CPedAttractorManager *GetPedAttractorManager()
 // the original works out GetSlot's NULL into ecx (jns / xor ecx, ecx / jmp) and then tests it (cmp ecx, esi) before the
 // switch, where cl jumps from the flag test straight to the loop's end and tests the pointer with add's flags; tried the
 // pointer declared in the loop. CEntryExitManager::Shutdown's original has cl's form, so something else here keeps it
+// (2026-11-11: `!= NULL`, the pointer initialised to NULL, the test as an assignment, `while (i) { i--; ...`, a for loop
+// counting down and GetPedAttractorPool() at each use changed nothing or were worse)
 void CPedAttractorManager::RestoreStuffFromMem()
 {
     m_seats.clear();

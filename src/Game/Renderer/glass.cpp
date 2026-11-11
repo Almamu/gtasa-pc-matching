@@ -155,11 +155,6 @@ void CGlass::AskForObjectToBeRenderedInGlass(CEntity *pEntity)
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps LookDir.z on the x87 stack while it subtracts LookDir.z * 0.57f from the rest of the dot product
-// (fld st(1)) and drops it after; this consumes it in place (fxch), so 16 bytes differ near the end. Tried: LightDir set
-// first, the dot product's operands swapped or written out, locals initialised where they're declared, the sixth power
-// in a variable of its own.
 UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
 {
     float DotProductOnNormal, DotProductToSun;
@@ -169,13 +164,13 @@ UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
     DotProductOnNormal = DotProduct(CamForward, *pNormal);
     LookDir = CamForward - *pNormal * (2.0f * DotProductOnNormal);
     LightDir = CVector(0.57f, 0.57f, -0.57f);
-    DotProductToSun = DotProduct(LightDir, LookDir);
+    // FAKEMATCH (#1763): the parentheses keep LookDir.z on the x87 stack (fld st(1)) as the original does
+    DotProductToSun = (DotProduct(LightDir, LookDir));
 
     return DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun *
                235.0f +
            20.0f;
 }
-#endif
 
 void CGlass::RenderHiLightPolys()
 {
@@ -633,6 +628,8 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
 // Scheduling only: the original sets nMinDotProdIndex and i (xor edi, edi; mov edx, 1) in the middle of the dot
 // products, and stores Coors[4].z before it loads m_pMat for the last transform; this sets them just before the loop.
 // Tried: the dot products as a loop, nMinDotProdIndex declared before them or at the top (both further off).
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
 {
     CVector Coors[6];
@@ -826,10 +823,6 @@ void CGlass::Render()
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 }
 
-#ifdef NONMATCHING
-// Scheduling only, 10 bytes: in the sphere's centre the original loads RelCoors.z (fld st(0)) before it adds 0x10 to
-// m_pMat for the forward vector, and multiplies by the up vector's z through m_pMat + 0x28 before adding 0x20; this
-// adds first. Tried: the dot products' operands swapped, RelCoors declared where it's set, non-const GetRight/GetUp.
 void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 {
     static UInt32 LastTimeGlassBroken;
@@ -865,8 +858,10 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 
                 RelCoors = Coors - pObject->GetPosition();
 
-                Sphere.m_vecCentre.x = DotProduct(RelCoors, pObject->GetMatrix().GetRight());
-                Sphere.m_vecCentre.y = DotProduct(RelCoors, pObject->GetMatrix().GetForward());
+                // FAKEMATCH (#1829): parentheses round the first two calls; without them cl adds 0x10 to m_pMat for the
+                // forward vector before it loads RelCoors.z, where the original loads it first
+                Sphere.m_vecCentre.x = (DotProduct(RelCoors, pObject->GetMatrix().GetRight()));
+                Sphere.m_vecCentre.y = (DotProduct(RelCoors, pObject->GetMatrix().GetForward()));
                 Sphere.m_vecCentre.z = DotProduct(RelCoors, pObject->GetMatrix().GetUp());
 
                 CCollision::CalculateTrianglePlanes(&colModel);
@@ -936,4 +931,3 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
         }
     }
 }
-#endif
