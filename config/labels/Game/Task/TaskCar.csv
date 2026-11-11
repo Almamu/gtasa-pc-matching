@@ -2,6 +2,7 @@ label,base,offset
 ??0CTaskComplexCarDrive@@QAE@PAVCVehicle@@@Z,__placed_f63c9d0,0
 ??0CTaskComplexCarDriveMission@@QAE@PAVCVehicle@@PAV2@IIM@Z,__placed_f63cc30,0
 ??1CTaskComplexCarDriveWander@@UAE@XZ,__placed_f63cb50,0
+??1CTaskSimplePause@@UAE@XZ,__placed_f48e8a0,0
 ??_GCTaskComplexCarDriveWander@@UAEPAXI@Z,__placed_f643220,0
 ??_GCTaskComplexLeaveAnyCar@@UAEPAXI@Z,__placed_f421250,0
 ??_GCTaskSimplePause@@UAEPAXI@Z,__placed_f48e880,0
@@ -149,6 +150,8 @@ _CTask_86E74C__m24,__placed_f640660,0
 _CTask_86EA40__destructor,__placed_f63d1a0,0
 _CTask_86EB6C__destructor,__placed_f6404d0,0
 _CTask_86EB6C__m28,__placed_f640530,0
+_ZN16CTaskSimplePause10ProcessPedEP4CPed,__placed_f48e830,0
+_ZN16CTaskSimplePause13MakeAbortableEP4CPediPK6CEvent,__placed_f48e810,0
 _ZN19CTaskSimpleCarDrive10ProcessPedEP4CPed,__placed_f644470,0
 _ZN19CTaskSimpleCarDrive13MakeAbortableEP4CPediPK6CEvent,__placed_f63c670,0
 _ZN19CTaskSimpleCarDrive14ProcessBoppingEP4CPedh,__placed_f642e70,0
@@ -209,6 +212,8 @@ _ZN31CTaskComplexEnterAnyCarAsDriver18CreateFirstSubTaskEP4CPed,__placed_f643510
 _ZN31CTaskComplexEnterAnyCarAsDriverC2Ev,__placed_f63d0d0,0
 _ZN31CTaskComplexEnterAnyCarAsDriverD0Ev,__placed_f6434f0,0
 _ZN31CTaskComplexEnterAnyCarAsDriverD2Ev,__placed_f63d100,0
+_ZNK16CTaskSimplePause11GetTaskTypeEv,__placed_f48e800,0
+_ZNK16CTaskSimplePause5CloneEv,__placed_f48e780,0
 _ZNK19CTaskSimpleCarDrive11GetTaskTypeEv,__placed_f63c450,0
 _ZNK19CTaskSimpleCarDrive5CloneEv,__placed_f63dc20,0
 _ZNK20CTaskComplexCarDrive11GetTaskTypeEv,__placed_f63c9c0,0
@@ -249,6 +254,7 @@ _eh_handler_4211c0,__placed_x4211c0,11
 _eh_handler_48e1c0,__placed_x48e1c0,8
 _eh_handler_48e220,__placed_x48e220,8
 _eh_handler_48e2a0,__placed_x48e2a0,11
+_eh_handler_48e780,__placed_x48e780,11
 _eh_handler_4b8340,__placed_x4b8340,11
 _eh_handler_62f1d0,__placed_x62f1d0,11
 _eh_handler_63a150,__placed_x63a150,11
@@ -352,6 +358,7 @@ _eh_unwind_4211c0_0,__placed_x4211c0,0
 _eh_unwind_48e1c0_0,__placed_x48e1c0,0
 _eh_unwind_48e220_0,__placed_x48e220,0
 _eh_unwind_48e2a0_0,__placed_x48e2a0,0
+_eh_unwind_48e780_0,__placed_x48e780,0
 _eh_unwind_4b8340_0,__placed_x4b8340,0
 _eh_unwind_62f1d0_0,__placed_x62f1d0,0
 _eh_unwind_63a150_0,__placed_x63a150,0
@@ -605,6 +612,10 @@ loc_48e203,__placed_f48e1c0,67
 loc_48e25b,__placed_f48e220,59
 loc_48e2ee,__placed_f48e2a0,78
 loc_48e338,__placed_f48e320,24
+loc_48e7e8,__placed_f48e780,104
+loc_48e851,__placed_f48e830,33
+loc_48e864,__placed_f48e830,52
+loc_48e879,__placed_f48e830,73
 loc_48e898,__placed_f48e880,24
 loc_4b8380,__placed_f4b8340,64
 loc_4b83b8,__placed_f4b83a0,24

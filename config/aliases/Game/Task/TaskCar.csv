@@ -275,6 +275,7 @@ name,label
 ?GetTaskType@CTaskSimpleCarDrive@@UBEHXZ,_ZNK19CTaskSimpleCarDrive11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleCarSetTempAction@@UBEHXZ,_ZNK27CTaskSimpleCarSetTempAction11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleNone@@UBEHXZ,_ZNK15CTaskSimpleNone11GetTaskTypeEv
+?GetTaskType@CTaskSimplePause@@UBEHXZ,_ZNK16CTaskSimplePause11GetTaskTypeEv
 ?GetWanderTaskByPedType@CTaskComplexWander@@SAPAV1@ABVCPed@@@Z,sub_673d00
 ?HasKilledPed@CEventDamage@@QBE_NXZ,sub_4abca0
 ?IsCarDoorInUse@CCarEnterExit@@SA_NABVCVehicle@@HH@Z,sub_64ec90
@@ -302,6 +303,7 @@ name,label
 ?MakeAbortable@CTaskSimpleCarDrive@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN19CTaskSimpleCarDrive13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleCarSetTempAction@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN27CTaskSimpleCarSetTempAction13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleNone@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleNone13MakeAbortableEP4CPediPK6CEvent
+?MakeAbortable@CTaskSimplePause@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN16CTaskSimplePause13MakeAbortableEP4CPediPK6CEvent
 ?PlayAnim@CTaskSimpleHoldEntity@@QAEXW4AnimationId@@W4AssocGroupId@@@Z,dummy_691720
 ?PlayerAboutToExitVehicleAsDriver@CAEVehicleAudioEntity@@QAEXXZ,sub_4f5ba0
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
@@ -313,6 +315,7 @@ name,label
 ?ProcessPed@CTaskSimpleCarSetPedOut@@UAE_NPAVCPed@@@Z,_ZN23CTaskSimpleCarSetPedOut10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleCarSetTempAction@@UAE_NPAVCPed@@@Z,_ZN27CTaskSimpleCarSetTempAction10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleNone@@UAE_NPAVCPed@@@Z,_ZN15CTaskSimpleNone10ProcessPedEP4CPed
+?ProcessPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z,_ZN16CTaskSimplePause10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z,_ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 ?ProcessPed@CTaskUtilityLineUpPedWithCar@@QAE_NPAVCPed@@PAVCVehicle@@PAVCAnimBlendAssociation@@@Z,sub_6513a0
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly

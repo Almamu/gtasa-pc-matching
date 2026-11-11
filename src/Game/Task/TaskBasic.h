@@ -66,11 +66,20 @@ public:
         : m_iPauseTime(iPauseTime)
     {
     }
-    virtual ~CTaskSimplePause();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
+    virtual ~CTaskSimplePause() {}
+    virtual CTask *Clone() const { return new CTaskSimplePause(m_iPauseTime); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PAUSE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+    {
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), -1);
+        return true;
+    }
+    virtual bool ProcessPed(CPed *pPed)
+    {
+        if (!m_timer.IsSet())
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iPauseTime);
+        return m_timer.IsOutOfTime();
+    }
 };
 
 class CTaskSimpleSetStayInSamePlace : public CTaskSimple
