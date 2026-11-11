@@ -52,7 +52,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d24f0,src/Game/Vehicles/Vehicle.cpp,?ActivateBomb@CVehicle@@QAEXXZ,matching,128,90,,,,
 6d2570,src/Game/Vehicles/Vehicle.cpp,?ActivateBombWhenEntered@CVehicle@@QAEXXZ,matching,96,90,,,,
 6d25d0,src/Game/Vehicles/Vehicle.cpp,?CarHasRoof@CVehicle@@QBEEXZ,matching,48,90,,,,
-6d2600,src/Game/Vehicles/Vehicle.cpp,?HeightAboveCeiling@CVehicle@@QAEMMW4eFlightModel@@@Z,nonmatching,144,90,,,,
+6d2600,src/Game/Vehicles/Vehicle.cpp,?HeightAboveCeiling@CVehicle@@QAEMMW4eFlightModel@@@Z,matching,144,90,,,,
 6d2690,src/Game/Vehicles/Vehicle.cpp,?SetVehicleAtomicVisibilityCB@@YAPAURwObject@@PAU1@PAX@Z,matching,64,90,,,,
 6d26d0,src/Game/Vehicles/Vehicle.cpp,?SetVehicleAtomicVisibilityCB@@YAPAURwFrame@@PAU1@PAX@Z,matching,48,90,,,,
 6d2700,src/Game/Vehicles/Vehicle.cpp,?SetComponentVisibility@CVehicle@@QAEXPAURwFrame@@I@Z,matching,64,90,,,,

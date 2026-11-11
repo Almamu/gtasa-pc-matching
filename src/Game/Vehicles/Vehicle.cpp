@@ -2153,26 +2153,26 @@ void CVehicle::ActivateBombWhenEntered()
         m_nVehicleFlags.bDriverLastFrame = false;
 }
 
-#ifdef NONMATCHING
-// the code is the same, but the original puts the shared `return -1.0f` right after the RC models' first test, and
-// ours puts it at the end
 float CVehicle::HeightAboveCeiling(float Height, eFlightModel nType)
 {
-    if (nType != FLIGHTMODEL_RCPLANE && nType != FLIGHTMODEL_RCHELI)
+    if (nType == FLIGHTMODEL_RCPLANE || nType == FLIGHTMODEL_RCHELI)
+    {
+        if (Height < 500.0f)
+            return -1.0f;
+        else if (Height < 950.0f)
+            return Height - 500.0f;
+        else if (Height < 1500.0f)
+            return -1.0f;
+        else
+            return Height - 1000.0f + 500.0f;
+    }
+    else
     {
         if (Height < 800.0f)
             return -1.0f;
         return Height - 800.0f;
     }
-    if (Height < 500.0f)
-        return -1.0f;
-    if (Height < 950.0f)
-        return Height - 500.0f;
-    if (Height < 1500.0f)
-        return -1.0f;
-    return Height - 1000.0f + 500.0f;
 }
-#endif
 
 void CVehicle::UpdateClumpAlpha()
 {
