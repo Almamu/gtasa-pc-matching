@@ -8,12 +8,12 @@ extern __rwPluginRegistryGetSize:near
 extern __rwPluginRegistryWriteDataChunks:near
 extern __rwStreamWriteVersionedChunkHeader:near
 extern _lightTKList:byte
-public _RwLightStreamWrite
+public _RpLightStreamWrite
 public loc_751e6b
 public loc_751e8c
 public loc_751edc
 .text segment byte public use32 'CODE'
-_RwLightStreamWrite:
+_RpLightStreamWrite:
 sub esp, 018h
 push esi
 mov esi, dword ptr [esp + 020h]

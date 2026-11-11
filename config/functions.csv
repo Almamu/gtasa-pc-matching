@@ -15876,7 +15876,7 @@ address,size,name,unit
 751de0,32,RpLightGetPluginOffset,RenderWare/world/balight.cpp
 751e00,16,RpLightValidatePlugins,RenderWare/world/balight.cpp
 751e10,32,RpLightStreamGetSize,RenderWare/world/balight.cpp
-751e30,208,RwLightStreamWrite,RenderWare/world/balight.cpp
+751e30,208,RpLightStreamWrite,RenderWare/world/balight.cpp
 751f00,352,RpLightStreamRead,RenderWare/world/balight.cpp
 752060,112,rpLightChunkInfoRead,RenderWare/world/balight.cpp
 7520d0,64,Z14RpLightDestroyP7RpLight,RenderWare/world/balight.cpp

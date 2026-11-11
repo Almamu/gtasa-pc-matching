@@ -15875,7 +15875,7 @@ text/00751dc0_RpLightSetStreamAlwaysCallBack.asm
 text/00751de0_RpLightGetPluginOffset.asm
 text/00751e00_RpLightValidatePlugins.asm
 text/00751e10_RpLightStreamGetSize.asm
-text/00751e30_RwLightStreamWrite.asm
+text/00751e30_RpLightStreamWrite.asm
 text/00751f00_RpLightStreamRead.asm
 text/00752060_rpLightChunkInfoRead.asm
 text/007520d0_Z14RpLightDestroyP7RpLight.asm

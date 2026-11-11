@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _RwLightStreamWrite:near
+extern _RpLightStreamWrite:near
 extern _RwStreamWriteInt32:near
 extern __rwFrameListFindFrame:near
 extern __rwStreamWriteVersionedChunkHeader:near
@@ -47,7 +47,7 @@ je short loc_74af0b
 mov eax, dword ptr [esi]
 push eax
 push edi
-call near ptr _RwLightStreamWrite
+call near ptr _RpLightStreamWrite
 add esp, 8
 test eax, eax
 je short loc_74af0b
