@@ -1147,12 +1147,6 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     g_fxMan.FxRwMatrixDestroy(pWldMat);
 }
 
-#ifdef NONMATCHING
-// Only two instructions differ: after the third random byte, the original stores m_randB (mov [esi+0x34], al) and then loads
-// brightness, and this loads first. Casts, 100.0f on the left, a reference, volatile and a block around the statement don't
-// change it. The two arms that both work out the scale are what moves the radius test ahead of the fsqrt, as in the original.
-// Also tried without effect: parentheses round each statement and argument, a local for the brightness, 100 and 100.0,
-// (int32) casts, other forms of the randoms (`0.0f +` dropped or moved), 1-7 extra valued locals.
 FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatrix *wldMat, RwV3d *velOverride,
                                             float timeSince, FxPrtMult_c *fxMults, float brightness, bool8 createLocal)
 {
@@ -1291,4 +1285,3 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
 
     return prtPtr;
 }
-#endif
