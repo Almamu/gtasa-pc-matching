@@ -117,9 +117,7 @@ void CTimer::Update()
         timeElapsed *= ms_fTimeScale;
 
     oldTimerValue = newTimerValue;
-    // FAKEMATCH (#481): Android adds the quotient directly, which loads the sum's left side ahead of the division
-    float frameDelta = timeElapsed / timerDef.millisecondRatio;
-    m_snTimeInMillisecondsPauseMode += frameDelta;
+    m_snTimeInMillisecondsPauseMode += (timeElapsed / timerDef.millisecondRatio);
 
     if (m_UserPause || m_CodePause)
         timeElapsed = 0.0f;
@@ -132,7 +130,8 @@ void CTimer::Update()
 #ifdef NONMATCHING
 // The original keeps MIN's result as a merged value, stored to the argument's slot with an fst, and compares that. This
 // compiler sees the 3.0f can't be under 0.00001f and takes that side straight to the store, splitting the tail in two.
-// A parameter, a local, a reference and a ternary all do that. The (float) is issue #481 again.
+// A parameter, a local, a reference and a ternary all do that. The (float) divides first, as the brackets do in
+// Update (#481).
 void CTimer::UpdateVariables(float timeElapsed)
 {
     float frameDelta = (float)(timeElapsed / timerDef.millisecondRatio);
