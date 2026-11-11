@@ -503,7 +503,7 @@ void CClouds::RenderBottomFromHeight()
                 }
                 if (Alpha > 0)
                 {
-                    Offset1 = RandomArray[(i + 3) % 80] * 100.0f + 60.0f;
+                    Offset1 = (RandomArray[(i + 3) % 80] * 100.0f + 60.0f);
                     Offset2 = RandomArray[(i + 4) % 80] * 100.0f + 60.0f;
 
                     TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 2;

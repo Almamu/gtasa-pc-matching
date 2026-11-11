@@ -803,10 +803,10 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
                        (1.0f / SideSqr) +                                                                              \
                    1.0f) *                                                                                             \
                   0.5f;                                                                                                \
-        float V = 0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,       \
+        float V = (0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,       \
                                     CVector(asShadowsStored[ShadowNum].ForwardX, asShadowsStored[ShadowNum].ForwardY,  \
                                             0.0f)) *                                                                   \
-                             (1.0f / ForwardSqr) * 0.5f;                                                               \
+                             (1.0f / ForwardSqr) * 0.5f);                                                               \
         RwIm3DVertexSetRGBA(&pVertex[N], asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green,             \
                             asShadowsStored[ShadowNum].Blue, (UInt8)(asShadowsStored[ShadowNum].Brightness * 0.6f));   \
         RwIm3DVertexSetU(&pVertex[N], U);                                                                              \
@@ -926,8 +926,10 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
                 Int32 MaxX = (Int32)CMaths::Ceil((asShadowsStored[ShadowNum].Coors.x + MaxDeltaX) * 0.5f) * 2;
                 Int32 MaxY = (Int32)CMaths::Ceil((asShadowsStored[ShadowNum].Coors.y + MaxDeltaY) * 0.5f) * 2;
 
-float ForwardSqr = asShadowsStored[ShadowNum].ForwardX * asShadowsStored[ShadowNum].ForwardX + asShadowsStored[ShadowNum].ForwardY * asShadowsStored[ShadowNum].ForwardY;
-float SideSqr = asShadowsStored[ShadowNum].SideX * asShadowsStored[ShadowNum].SideX + asShadowsStored[ShadowNum].SideY * asShadowsStored[ShadowNum].SideY;
+                float ForwardSqr = asShadowsStored[ShadowNum].ForwardX * asShadowsStored[ShadowNum].ForwardX +
+                                   asShadowsStored[ShadowNum].ForwardY * asShadowsStored[ShadowNum].ForwardY;
+                float SideSqr = asShadowsStored[ShadowNum].SideX * asShadowsStored[ShadowNum].SideX +
+                                asShadowsStored[ShadowNum].SideY * asShadowsStored[ShadowNum].SideY;
 
                 RenderBuffer::ClearRenderBuffer();
 
