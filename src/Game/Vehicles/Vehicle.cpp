@@ -3603,7 +3603,8 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
-// 51 bytes off, the frame and every branch the same, in two spots of scheduling:
+// 33 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
+// every branch the same, in two spots of scheduling:
 // - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first,
 //   where DotProduct(m_vecMoveSpeed, forward) gives the forward first for all three; DotProduct(GetForward(),
 //   GetMoveSpeed()) gets z and y right and x wrong, and all three right only with four more valued locals in the
@@ -3891,7 +3892,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         if ((m_nModelIndex != 460 || m_f2ndSteerAngle == 0.0f) && !bBoatHasHitWall)
         {
             CVector TurnResistance;
-            TurnResistance.x = CMaths::Pow(pBoatHandling->vecTurnResistance.x, CTimer::GetTimeStep());
+            TurnResistance.x = (CMaths::Pow(pBoatHandling->vecTurnResistance.x, CTimer::GetTimeStep()));
             TurnResistance.y = CMaths::Pow(pBoatHandling->vecTurnResistance.y, CTimer::GetTimeStep());
             TurnResistance.z = CMaths::Pow(pBoatHandling->vecTurnResistance.z, CTimer::GetTimeStep());
 
@@ -6543,7 +6544,7 @@ float fBurstSpeedMax = 0.3f;
 float WS_TRAC_FRAC_LIMIT = 0.3f;
 float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
-// 11 bytes off in two spots: its second DotProduct, for fSpeedAlongRight, multiplies y, z, x in the original where
+// 8 bytes off in two spots (fImpulseMagnitude's product in brackets took it from 11): its second DotProduct, for fSpeedAlongRight, multiplies y, z, x in the original where
 // this does z, y, x (either argument order, the sum written out in any order, where fSpeedAlongRight is declared or
 // extra locals give the same), and at the end the original loads the turn force's offset pointer before it stores the
 // force's y, where this stores first. PC differs from Android in: both stop speeds start at 0.0f with no else arms
@@ -6718,7 +6719,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         float fMassRot =
             1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
 
-        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
+        float fImpulseMagnitude = (fSpeedAlongNormal * fMass);
         float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
 
         CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
