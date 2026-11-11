@@ -1440,11 +1440,13 @@ CVehicle *CPedIntelligence::IsInACarOrEnteringOne()
     return NULL;
 }
 
-// FAKEMATCH: Android returns bool. Its callers (CTaskComplexWanderStandard::WillChat) test al and setne, which a bool8
-// return gives, while this body sets all of eax, which the int cast gives
+// bool8 and TRUE/FALSE, where Android returns bool: its callers (CTaskComplexWanderStandard::WillChat) test al and
+// setne, which a bool8 return gives, and this body sets all of eax, which the int constants give
 bool8 CPedIntelligence::AreFriends(const CPed &ped1, const CPed &ped2)
 {
-    return (int)(ped1.GetPedIntelligence()->IsFriendlyWith(ped2) || ped2.GetPedIntelligence()->IsFriendlyWith(ped1));
+    return ped1.GetPedIntelligence()->IsFriendlyWith(ped2) || ped2.GetPedIntelligence()->IsFriendlyWith(ped1)
+               ? TRUE
+               : FALSE;
 }
 
 bool CPedIntelligence::IsPedGoingSomewhereOnFoot() const
