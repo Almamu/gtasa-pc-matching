@@ -1698,7 +1698,7 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
             return false;
     }
 
-    // FAKEMATCH (#713): bHit, for ZFloor's load before the test, and the form of the last test
+    // FAKEMATCH (#713): bHit, for ZFloor's load before the test
     bool bHit = CWorld::ProcessVerticalLine(ExitPoint, 1000.0f, TestColPoint, TestEntity, true, false, false, true,
                                             false, false, NULL);
     ZCeiling = TestColPoint.GetPosition().z;
@@ -1719,10 +1719,10 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
             return false;
     }
 
-    if (ZCeiling == 0.0f || !(ZCeiling < ZFloor))
-        return true;
-    else
+    if (ZCeiling != 0.0f && ZCeiling < ZFloor)
         return false;
+    else
+        return true;
 }
 
 #ifdef NONMATCHING

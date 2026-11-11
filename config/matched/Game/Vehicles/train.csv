@@ -18,7 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f5930,src/Game/Vehicles/train.cpp,?GetDooorAngleOpenRatio@CTrain@@UBEMI@Z,matching,144,90,,,,
 6f59c0,src/Game/Vehicles/train.cpp,?GetDooorAngleOpenRatio@CTrain@@UBEMW4eDoors@@@Z,matching,32,90,,,,
 6f59e0,src/Game/Vehicles/train.cpp,?FindCoorsFromPositionOnTrack@CTrain@@SAXMHPAVCVector@@@Z,nonmatching,448,90,,,,
-6f5ba0,src/Game/Vehicles/train.cpp,?FindMaximumSpeedToStopAtStations@CTrain@@QAE_NPAM@Z,nonmatching,304,90,,,,
+6f5ba0,src/Game/Vehicles/train.cpp,?FindMaximumSpeedToStopAtStations@CTrain@@QAE_NPAM@Z,matching,304,90,,,,
 6f5cd0,src/Game/Vehicles/train.cpp,?FindNumCarriagesPulled@CTrain@@QAEHXZ,matching,32,90,,,,
 6f5cf0,src/Game/Vehicles/train.cpp,?TrainHitStuff@@YAXAAVCPtrList@@PAVCEntity@@@Z,matching,144,90,,,,
 6f5d80,src/Game/Vehicles/train.cpp,?OpenTrainDoor@CTrain@@QAEXM@Z,matching,16,90,,,,
