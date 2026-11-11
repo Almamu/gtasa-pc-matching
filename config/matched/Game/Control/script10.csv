@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 421190,src/Game/Control/script10.cpp,?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,matching,16,90,,,,
 4211a0,src/Game/Control/script10.cpp,?IsSimpleTask@CTaskComplex@@UBE_NXZ,matching,16,90,,,,
 463490,src/Game/Control/script10.cpp,?SetMission@CAutoPilot@@QAEXC@Z,matching,32,90,,,,
+46a2a0,src/Game/Control/script10.cpp,?Set@CQuaternion@@QAEXMMMM@Z,matching,32,90,,,,
 46a2f0,src/Game/Control/script10.cpp,?IsObjectDamaged@CObject@@QAEEXZ,matching,32,90,,,,
 46a310,src/Game/Control/script10.cpp,?SetCanBeDamaged@CVehicle@@QAEX_N@Z,matching,32,90,,,,
 46a330,src/Game/Control/script10.cpp,?GetVehicleTowedByThisOne@CVehicle@@QAEPAV1@XZ,matching,16,90,,,,
@@ -11,6 +12,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a400,src/Game/Control/script10.cpp,?SetInformRespectedFriends@CPedIntelligence@@QAEXMH@Z,matching,32,90,,,,
 46a420,src/Game/Control/script10.cpp,?AddTaskSecondaryAttack@CPedIntelligence@@QAEXPAVCTask@@@Z,matching,32,90,,,,
 46a440,src/Game/Control/script10.cpp,?AddTaskSecondaryPartialAnim@CPedIntelligence@@QAEXPAVCTask@@@Z,matching,32,90,,,,
+46a460,src/Game/Control/script10.cpp,?Clear@CPatrolRoute@@QAEXXZ,matching,16,90,,,,
 46a470,src/Game/Control/script10.cpp,??0CTaskSimpleSetCharDecisionMaker@@QAE@H@Z,matching,32,90,,,,
 46a490,src/Game/Control/script10.cpp,?Clone@CTaskSimpleSetCharDecisionMaker@@UBEPAVCTask@@XZ,matching,96,90,837df0,32,cc,837df0
 46a4f0,src/Game/Control/script10.cpp,?GetTaskType@CTaskSimpleSetCharDecisionMaker@@UBEHXZ,matching,16,90,,,,
@@ -18,6 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a520,src/Game/Control/script10.cpp,?SetProgress@CTaskComplexUseSequence@@QAEXHH@Z,matching,32,90,,,,
 46a540,src/Game/Control/script10.cpp,?CustomCarPlatingAvailable@CVehicleModelInfo@@QAEEXZ,matching,16,90,,,,
 46a550,src/Game/Control/script10.cpp,?SetCustomCarPlateDesign@CVehicleModelInfo@@QAEXE@Z,matching,16,90,,,,
+46a560,src/Game/Control/script10.cpp,?SetIsWarpingPedIntoCar@CTaskSimpleCarSetPedInAsPassenger@@QAEXXZ,matching,16,90,,,,
 46a570,src/Game/Control/script10.cpp,?RequestScript@CStreaming@@SAXHH@Z,matching,32,90,,,,
 46a590,src/Game/Control/script10.cpp,?HasScriptLoaded@CStreaming@@SA_NH@Z,matching,32,90,,,,
 46a5b0,src/Game/Control/script10.cpp,?GetNumItemsInShop@CShopping@@SAHXZ,matching,16,90,,,,

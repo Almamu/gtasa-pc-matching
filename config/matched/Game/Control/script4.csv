@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 45afb0,src/Game/Control/script4.cpp,?SetTurnSpeed@CPhysical@@QAEXMMM@Z,dual,64,90,,,,
+481040,src/Game/Control/script4.cpp,?GetDefaultPedType@CPedModelInfo@@QAE?AW4ePedType@@XZ,matching,16,90,,,,
 481050,src/Game/Control/script4.cpp,?SetWeaponLockOnTarget@CPed@@QAEXPAVCEntity@@@Z,matching,48,90,,,,
 481080,src/Game/Control/script4.cpp,?GetWeaponLockOnTarget@CPed@@QBEPAVCEntity@@XZ,matching,16,90,,,,
 481090,src/Game/Control/script4.cpp,?SetStayInSamePlaceFlag@CPed@@QAEX_N@Z,matching,32,90,,,,

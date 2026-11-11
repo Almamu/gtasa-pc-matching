@@ -21,7 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 71c2b0,src/Game/Renderer/glass.cpp,?CarWindscreenShatters@CGlass@@SAXPAVCVehicle@@_N@Z,nonmatching,2240,90,,,,
 71cb70,src/Game/Renderer/glass.cpp,?HasGlassBeenShatteredAtCoors@CGlass@@SA_NMMM@Z,matching,688,90,,,,
 71ce20,src/Game/Renderer/glass.cpp,?Render@CGlass@@SAXXZ,matching,304,90,,,,
-71cf50,src/Game/Renderer/glass.cpp,?BreakGlassPhysically@CGlass@@SAXVCVector@@M@Z,nonmatching,1424,90,,,,
+71cf50,src/Game/Renderer/glass.cpp,?BreakGlassPhysically@CGlass@@SAXVCVector@@M@Z,matching,1424,90,,,,
 854e20,src/Game/Renderer/glass.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 854e40,src/Game/Renderer/glass.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 854e60,src/Game/Renderer/glass.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
