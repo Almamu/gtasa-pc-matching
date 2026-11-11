@@ -234,11 +234,8 @@ void CPhoneInfo::Update()
             case SCRIPT_RINGING_MESSAGEONCE:
             case SCRIPT_RINGING_MESSAGEREPEATEDLY:
             case SCRIPT_RINGING_MESSAGEREPEATEDLY_ALREADY:
-                // FAKEMATCH (#1224): the flag set this way, rather than Android's if/else, gets the original's tests and still
-                // inlines the GetMatrix below; testing the condition directly leaves it a call
-                bIsRinging = false;
-                if (!bPickingUpPhone && (CTimer::GetTimeInMilliseconds() / 1880) & 1)
-                    bIsRinging = true;
+                // one expression, where Android's if/else gives `and al, 1; test al, al` for the original's `test cl, 1`
+                bIsRinging = !bPickingUpPhone && (CTimer::GetTimeInMilliseconds() / 1880) & 1;
                 if (bIsRinging)
                     ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f + (rand() & 1023) / 16000.0f;
                 else
