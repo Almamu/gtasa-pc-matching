@@ -263,7 +263,9 @@ D3D9ClearCacheShaders(void)
     }
 }
 
-static void
+/* FAKEMATCH (#1755): static in the SDK's object; __forceinline so D3D9DeviceReleaseVideoMemory inlines it as the original
+   does (cl scores it early=140 against 105), and external so the copy D3D9System calls is still emitted */
+__forceinline void
 D3D9ClearCacheMatrix(void)
 {
     RwUInt32 n;
@@ -842,9 +844,8 @@ D3D9CreateDisplayModesList(void)
     }
 }
 
-#ifdef NONMATCHING
-/* the original inlines D3D9ClearCacheMatrix here, where cl calls it, and keeps 0 in ebx */
-static RwBool
+/* FAKEMATCH (#1755): static in the SDK's object, external as only drafts call it */
+RwBool
 D3D9DeviceReleaseVideoMemory(void)
 {
     RwUInt32 n;
@@ -885,7 +886,6 @@ D3D9DeviceReleaseVideoMemory(void)
 
     return TRUE;
 }
-#endif
 
 /* What a reset device needs back after D3D9DeviceReleaseVideoMemory (inlined everywhere: the SDK's object has no copy of
    it, so its name is ours). Only drafts use it, and __forceinline because cl calls it otherwise */
@@ -2185,8 +2185,8 @@ RwD3D9GetStencilClear(void)
 }
 
 #ifdef NONMATCHING
-/* the original inlines D3D9ClearCacheMatrix, where cl calls it, and clears CurrentRenderSurface with eax, the zero the
-   stream loop then counts from */
+/* the original clears CurrentRenderSurface with eax, the zero the stream loop then counts from, where cl keeps the 0 in
+   ebx; D3D9ClearCacheMatrix is inlined as in the original */
 void *
 RwD3D9GetCurrentD3DDevice(void)
 {
