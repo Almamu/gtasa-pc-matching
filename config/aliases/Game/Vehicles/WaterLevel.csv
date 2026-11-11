@@ -23,9 +23,11 @@ name,label
 ?MI_BEACHTOWEL04@@3GA,MI_BEACHTOWEL04
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?RenderBoatWakes@CWaterLevel@@SAXXZ,_ZN11CWaterLevel15RenderBoatWakesEv
+?RenderHighDetailWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,sub_6eb810
 ?RenderWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,_ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?ScanThroughBlocks@CWaterLevel@@SAXXZ,_ZN11CWaterLevel17ScanThroughBlocksEv
+?ScanWorld@CWorldScan@@SAXPAURwV2d@@HP6AXHH@Z@Z,_ZN10CWorldScan9ScanWorldEP5RwV2diPFviiE
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SplitWaterTriangleAlongXLine@CWaterLevel@@SAXHHHVCRenPar@@HH0HH0@Z,sub_6ecf00
 ?SplitWaterTriangleAlongYLine@CWaterLevel@@SAXHHHVCRenPar@@HH0HH0@Z,sub_6ee5a0

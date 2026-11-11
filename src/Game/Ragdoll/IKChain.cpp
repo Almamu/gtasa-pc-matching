@@ -147,53 +147,48 @@ void IKChain_c::MoveBonesToTarget()
         RwV3dAdd(&effectorPos, &effectorPos, &effectorVec);
         RwV3dSub(&boneToEffector, &effectorPos, &bonePos);
         float len = RwV3dLength(&boneToEffector);
-        // FAKEMATCH (#755): as for dot below
-        if (!(len > 0.00001f))
-            continue;
-
-        RwV3dNormalize(&boneToEffector, &boneToEffector);
-
-        RwV3d boneToTarget;
-        RwV3dSub(&boneToTarget, &m_targetPos, &bonePos);
-        len = RwV3dLength(&boneToTarget);
-        // FAKEMATCH (#755): as for dot below
-        if (!(len > 0.00001f))
-            continue;
-
-        RwV3dNormalize(&boneToTarget, &boneToTarget);
-
-        float dot = RwV3dDotProduct(&boneToTarget, &boneToEffector);
-        // FAKEMATCH (#755): written so as to get the original's test: dot >= 0.997f comes out as another jump
-        if (!(dot < 0.997f))
-            continue;
-
+        if (len > 0.00001f)
         {
-            float angle = CMaths::ACos(dot) * (180.0f / PI) * m_speed * pCurrNode->GetSpeed();
+            RwV3dNormalize(&boneToEffector, &boneToEffector);
 
-            RwV3d rotAxis;
-            RwV3dCrossProduct(&rotAxis, &boneToEffector, &boneToTarget);
+            RwV3d boneToTarget;
+            RwV3dSub(&boneToTarget, &m_targetPos, &bonePos);
+            len = RwV3dLength(&boneToTarget);
+            if (len > 0.00001f)
+            {
+                RwV3dNormalize(&boneToTarget, &boneToTarget);
 
-            RtQuat parentQuat, invParentQuat;
-            if (pCurrNode->m_parent)
-                RtQuatConvertFromMatrix(&parentQuat, &pCurrNode->m_parent->m_wldMat);
-            else
-                RtQuatConvertFromMatrix(&parentQuat, m_pPivotWldMat);
+                float dot = RwV3dDotProduct(&boneToTarget, &boneToEffector);
+                if (dot < 0.997f)
+                {
+                    float angle = CMaths::ACos(dot) * (180.0f / PI) * m_speed * pCurrNode->GetSpeed();
 
-            RtQuatReciprocal(&invParentQuat, &parentQuat);
+                    RwV3d rotAxis;
+                    RwV3dCrossProduct(&rotAxis, &boneToEffector, &boneToTarget);
 
-            RwV3d relativeAxis;
-            RtQuatTransformVectors(&relativeAxis, &rotAxis, 1, &invParentQuat);
+                    RtQuat parentQuat, invParentQuat;
+                    if (pCurrNode->m_parent)
+                        RtQuatConvertFromMatrix(&parentQuat, &pCurrNode->m_parent->m_wldMat);
+                    else
+                        RtQuatConvertFromMatrix(&parentQuat, m_pPivotWldMat);
 
-            RtQuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rwCOMBINEPOSTCONCAT);
+                    RtQuatReciprocal(&invParentQuat, &parentQuat);
+
+                    RwV3d relativeAxis;
+                    RtQuatTransformVectors(&relativeAxis, &rotAxis, 1, &invParentQuat);
+
+                    RtQuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rwCOMBINEPOSTCONCAT);
+
+                    if (testClampStuff)
+                        pCurrNode->Limit(m_blend);
+
+                    if (pCurrNode->m_parent)
+                        pCurrNode->CalcWldMat(&pCurrNode->m_parent->m_wldMat);
+                    else
+                        pCurrNode->CalcWldMat(m_pPivotWldMat);
+                }
+            }
         }
-
-        if (testClampStuff)
-            pCurrNode->Limit(m_blend);
-
-        if (pCurrNode->m_parent)
-            pCurrNode->CalcWldMat(&pCurrNode->m_parent->m_wldMat);
-        else
-            pCurrNode->CalcWldMat(m_pPivotWldMat);
     }
 }
 
@@ -597,10 +592,7 @@ void IKChainManager_c::GetLookAtOffset(CPed *pPed, CVector *pOffset)
     }
     else
     {
-        // FAKEMATCH (#755): z, y, x, as the original writes them
-        pOffset->z = 0.0f;
-        pOffset->y = 0.0f;
-        pOffset->x = 0.0f;
+        pOffset->x = pOffset->y = pOffset->z = 0.0f;
     }
 }
 

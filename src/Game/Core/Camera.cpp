@@ -45,6 +45,9 @@
 #include "../Renderer/color.h"
 #include "../skeleton/skeleton.h"
 
+// Android's Camera.cpp macro: its parentheses keep `FOV * 0.5f` apart from PI / 180, as the original multiplies twice
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 // without Android's taking the player out of PED_SNIPER_MODE
 void CCamera::ClearPlayerWeaponMode()
 {
@@ -439,22 +442,6 @@ void CCamera::ProcessFOVLerp()
     {
         m_bFOVScript = true;
     }
-}
-
-// FAKEMATCH (#1078): Placeable.h declares them out of line, as other files call 41cc70 and 50e420, but this file has
-// Android's inline bodies; these file-local definitions stand in for the header's inlines
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
-inline CVector CPlaceable::GetUp() const
-{
-    if (m_pMat)
-        return m_pMat->GetUp();
-    return CVector(0.0f, 0.0f, 1.0f);
 }
 
 inline float CEntity::GetBoundRadius() const
@@ -2857,8 +2844,7 @@ void CCamera::ProcessScriptedCommands()
 
 float CCamera::Find3rdPersonQuickAimPitch()
 {
-    // FAKEMATCH (#1022): the parentheses keep cl from folding 0.5 * PI / 180 into one constant, as the original multiplies twice
-    float fScreenAngle = (Cams[ActiveCam].FOV * 0.5f) * PI / 180.0f;
+    float fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
     float fScreenPosMult = (0.5f - m_f3rdPersonCHairMultY) * 2.0f;
     float fUpMult = fScreenPosMult * (1.0f / CDraw::GetAspectRatio()) * CMaths::Tan(fScreenAngle);
 
@@ -3481,8 +3467,7 @@ void CCamera::ProcessFade()
             if (m_fTimeToFadeOut == 0.0f)
                 m_fFloatingFade = 0.0f;
             else
-                // FAKEMATCH (#1173): GetTimeStepInSeconds() here has cl divide by m_fTimeToFadeOut before the 1/50
-                m_fFloatingFade -= 255.0f * ((CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeOut);
+                m_fFloatingFade -= CTimer::GetTimeStepInSeconds() * 255.0f / m_fTimeToFadeOut;
             if (m_fFloatingFade <= 0.0f)
             {
                 m_bFading = false;
@@ -3496,8 +3481,7 @@ void CCamera::ProcessFade()
             if (m_fTimeToFadeOut == 0.0f)
                 m_fFloatingFade = 255.0f;
             else
-                // FAKEMATCH (#1173): as above
-                m_fFloatingFade += 255.0f * ((CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeOut);
+                m_fFloatingFade += CTimer::GetTimeStepInSeconds() * 255.0f / m_fTimeToFadeOut;
             if (m_fFloatingFade >= 255.0f)
             {
                 m_fFloatingFade = 255.0f;
@@ -3860,8 +3844,7 @@ void CCamera::ProcessMusicFade()
             if (m_fTimeToFadeMusic <= 0.0f)
                 m_fFloatingFadeMusic = 1.0f;
             else
-                // FAKEMATCH (#1173): as in ProcessFade, GetTimeStepInSeconds() has cl divide first
-                m_fFloatingFadeMusic += (CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeMusic;
+                m_fFloatingFadeMusic += CTimer::GetTimeStepInSeconds() / m_fTimeToFadeMusic;
             if (m_fFloatingFadeMusic >= 1.0f)
             {
                 m_bMusicFadedOut = false;
@@ -3880,8 +3863,7 @@ void CCamera::ProcessMusicFade()
             if (m_fTimeToFadeMusic <= 0.0f)
                 m_fFloatingFadeMusic = 0.0f;
             else
-                // FAKEMATCH (#1173): as above
-                m_fFloatingFadeMusic -= (CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeMusic;
+                m_fFloatingFadeMusic -= CTimer::GetTimeStepInSeconds() / m_fTimeToFadeMusic;
             if (m_fFloatingFadeMusic <= 0.0f)
             {
                 m_fFloatingFadeMusic = 0.0f;
@@ -4638,8 +4620,7 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
 {
     float fScreenAngle, fScreenPosMult;
 
-    // FAKEMATCH (#1022): as in Find3rdPersonQuickAimPitch, the parentheses keep cl from folding 0.5 * PI / 180
-    fScreenAngle = (Cams[ActiveCam].FOV * 0.5f) * PI / 180.0f;
+    fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
     fScreenPosMult = (m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
     float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult;
 
@@ -7671,3 +7652,8 @@ CIdleCam gIdleCam;
 // defined last too, for the same reason
 CHeliCamSettings gHCM[1];
 CHandShaker gHandShaker[6];
+
+// defined last too, for the same reason: TheCamera is constructed at startup (84d700), its destructor handed to atexit
+// (856410), and gpCamColVars is set at startup (84d750)
+CCamera TheCamera;
+SCamColVars *gpCamColVars = &gCamColVars[gCurCamColVars];

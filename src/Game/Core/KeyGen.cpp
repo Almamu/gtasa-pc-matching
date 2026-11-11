@@ -63,7 +63,7 @@ uint32 CKeyGen::GetUppercaseKey(const char *pString)
 
     while (*pString)
     {
-        // FAKEMATCH (#386): the original zero-extends here, but a uint8 local matches as well as this cast
+        // toupper takes an unsigned char's value, so the cast (Android's char is unsigned and has none)
         crc = keyTable[(crc ^ toupper((uint8)*pString)) & 0xff] ^ (crc >> 8);
         pString++;
     }

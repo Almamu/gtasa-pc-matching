@@ -459,16 +459,8 @@ void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert
     AsciiToGxtChar(NumberAsAsciiString, NumberAsGxtString);
 
     OriginalStringLength = 0;
-    pCurrChar = pOriginalString;
-    // FAKEMATCH (#707): a plain while loop folds the pointer into the length, as [length + pOriginalString + 1]
-    if (*pCurrChar != 0)
-    {
-        do
-        {
-            OriginalStringLength++;
-            pCurrChar++;
-        } while (*pCurrChar != 0);
-    }
+    for (pCurrChar = pOriginalString; *pCurrChar != 0; pCurrChar++)
+        OriginalStringLength++;
 
     UpdatedStringLength = OriginalStringLength;
 

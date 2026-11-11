@@ -18,7 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7192c0,src/Game/Renderer/font.cpp,?FindSubFontCharacter@CFont@@SAEEE@Z,matching,160,90,,,,
 719360,src/Game/Renderer/font.cpp,?character_code@CFont@@SAEE@Z,matching,32,90,,,,
 719380,src/Game/Renderer/font.cpp,?SetScale@CFont@@SAXMM@Z,matching,32,90,,,,
-7193a0,src/Game/Renderer/font.cpp,?SetScaleLang@CFont@@SAXMM@Z,nonmatching,96,90,,,,
+7193a0,src/Game/Renderer/font.cpp,?SetScaleLang@CFont@@SAXMM@Z,matching,96,90,,,,
 719400,src/Game/Renderer/font.cpp,?SetSlantRefPoint@CFont@@SAXMM@Z,matching,32,90,,,,
 719420,src/Game/Renderer/font.cpp,?SetSlant@CFont@@SAXM@Z,matching,16,90,,,,
 719430,src/Game/Renderer/font.cpp,?SetColor@CFont@@SAXVCRGBA@@@Z,matching,96,90,,,,

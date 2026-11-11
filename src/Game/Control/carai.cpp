@@ -47,6 +47,12 @@ float CCarAI::FindSwitchDistanceFar(CVehicle *pVehicle)
     return pVehicle->AutoPilot.AISwitchToStraightLineDistance + 5.0f;
 }
 
+// 0x41C050: here, before AddPoliceCarOccupants, where Android has it after TellCarToFollowOtherCar
+void CCarAI::CarHasReasonToStop(CVehicle *pVehicle)
+{
+    pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+}
+
 void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePassenger)
 {
     CPed *pPolice;
