@@ -1,11 +1,16 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 48e910,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleScratchHead@@UAEPAXI@Z,matching,32,90,,,,
 608f00,src/Game/Task/TaskAttack.cpp,?GetAnimLoopStart@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
+61c110,src/Game/Task/TaskAttack.cpp,?GetAnimGroup@CWeaponInfo@@QAE?AW4AssocGroupId@@XZ,matching,16,90,,,,
 61c120,src/Game/Task/TaskAttack.cpp,?GetWeaponFireOffset@CWeaponInfo@@QAE?AVCVector@@XZ,matching,32,90,,,,
 61c150,src/Game/Task/TaskAttack.cpp,?GetAnimFireTime@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
 61c1a0,src/Game/Task/TaskAttack.cpp,?SetBoundOffset@CBoundingBox@@QAEXABVCVector@@@Z,matching,32,90,,,,
+61c1c0,src/Game/Task/TaskAttack.cpp,?GetAttackRange@CTaskSimpleFight@@QBEMXZ,matching,32,90,,,,
+61c1f0,src/Game/Task/TaskAttack.cpp,?SetAttackOffset@CTaskSimpleFightingControl@@QAEXMM@Z,matching,32,90,,,,
 61c210,src/Game/Task/TaskAttack.cpp,?SetBurstLength@CTaskSimpleUseGun@@QAEXF@Z,matching,16,90,,,,
 61c220,src/Game/Task/TaskAttack.cpp,?GetDoneFiring@CTaskSimpleUseGun@@QBE_NXZ,matching,32,90,,,,
+61c240,src/Game/Task/TaskAttack.cpp,?GetIsFinished@CTaskSimpleUseGun@@QBE_NXZ,matching,16,90,,,,
+61c260,src/Game/Task/TaskAttack.cpp,?SetAimImmediate@CTaskSimpleGunControl@@QAEX_N@Z,matching,16,90,,,,
 61c280,src/Game/Task/TaskAttack.cpp,?SetShotFiredByPlayerFlag@CTaskComplexKillPedOnFoot@@QAEX_N@Z,matching,32,90,,,,
 61c2a0,src/Game/Task/TaskAttack.cpp,?SetShotFiredByPlayerFlag@CTaskComplexKillPedOnFootMelee@@QAEX_N@Z,matching,16,90,,,,
 61c2b0,src/Game/Task/TaskAttack.cpp,?SetAimImmediate@CTaskComplexKillPedOnFootArmed@@QAEX_N@Z,matching,16,90,,,,
@@ -17,6 +22,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61c390,src/Game/Task/TaskAttack.cpp,??_GCEventVehicleDamageWeapon@@UAEPAXI@Z,matching,32,90,,,,
 61c3d0,src/Game/Task/TaskAttack.cpp,?StopAimGun@CTaskSimpleDuck@@QAE_NXZ,matching,80,90,,,,
 61c420,src/Game/Task/TaskAttack.cpp,?StopFireGun@CTaskSimpleDuck@@QAE_NXZ,matching,64,90,,,,
+61c460,src/Game/Task/TaskAttack.cpp,?GetProcLevel@CLoadMonitor@@QAE?AW4EProcessingLevel@@XZ,matching,16,90,,,,
 61c470,src/Game/Task/TaskAttack.cpp,??0CTaskSimpleFight@@QAE@PAVCEntity@@HI@Z,matching,176,90,83f310,32,cc,83f310
 61c520,src/Game/Task/TaskAttack.cpp,?GetTaskType@CTaskSimpleFight@@UBEHXZ,matching,16,90,,,,
 61c530,src/Game/Task/TaskAttack.cpp,??1CTaskSimpleFight@@UAE@XZ,matching,176,90,83f330,32,cc,83f330

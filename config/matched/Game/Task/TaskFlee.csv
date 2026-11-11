@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+65b310,src/Game/Task/TaskFlee.cpp,?SetMoveState@CTaskComplexSmartFleePoint@@QAEXH@Z,matching,16,90,,,,
 65b320,src/Game/Task/TaskFlee.cpp,??0CTaskComplexWanderFlee@@QAE@HE@Z,matching,48,90,,,,
 65b350,src/Game/Task/TaskFlee.cpp,?GetWanderType@CTaskComplexWanderFlee@@UBEHXZ,matching,16,90,,,,
 65b360,src/Game/Task/TaskFlee.cpp,?ScanForStuff@CTaskComplexWanderFlee@@UAEXPAVCPed@@@Z,matching,16,90,,,,
@@ -67,13 +68,13 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 65d540,src/Game/Task/TaskFlee.cpp,?CreateNextSubTask@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,,,,
 65d730,src/Game/Task/TaskFlee.cpp,?CreateFirstSubTask@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,80,90,,,,
 65d780,src/Game/Task/TaskFlee.cpp,?ControlSubTask@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,752,90,844270,32,cc,844270
-852680,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexFleeEntity@@2MB],matching,16,90,,,,
-852690,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexSmartFleePoint@@2MB],matching,16,90,,,,
-8526a0,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexSmartFleeEntity@@2MB],matching,16,90,,,,
-8526b0,src/Game/Task/TaskFlee.cpp,_$E[?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB],matching,16,90,,,,
 8525c0,src/Game/Task/TaskFlee.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 8525e0,src/Game/Task/TaskFlee.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 852600,src/Game/Task/TaskFlee.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
 852620,src/Game/Task/TaskFlee.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 852640,src/Game/Task/TaskFlee.cpp,_$E[_G_fGravity],matching,32,90,,,,
 852660,src/Game/Task/TaskFlee.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+852680,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexFleeEntity@@2MB],matching,16,90,,,,
+852690,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexSmartFleePoint@@2MB],matching,16,90,,,,
+8526a0,src/Game/Task/TaskFlee.cpp,_$E[?ms_fSafeDistance@CTaskComplexSmartFleeEntity@@2MB],matching,16,90,,,,
+8526b0,src/Game/Task/TaskFlee.cpp,_$E[?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB],matching,16,90,,,,

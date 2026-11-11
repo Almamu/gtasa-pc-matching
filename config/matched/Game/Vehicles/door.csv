@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6f4030,src/Game/Vehicles/door.cpp,?RetDoorTrans@CTrainDoor@@QBEMXZ,matching,16,90,,,,
 6f4040,src/Game/Vehicles/door.cpp,?Process@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z,matching,1280,90,848a20,32,cc,848a20
 6f4540,src/Game/Vehicles/door.cpp,?ProcessImpact@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z,matching,592,90,848a40,32,cc,848a40
 6f4790,src/Game/Vehicles/door.cpp,?Open@CDoor@@QAEXM@Z,matching,80,90,,,,

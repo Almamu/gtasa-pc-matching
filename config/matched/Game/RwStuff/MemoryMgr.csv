@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+72f330,src/Game/RwStuff/MemoryMgr.cpp,?GetHeapBase@CMemoryHeap@@QBEPAXXZ,matching,16,90,,,,
+72f340,src/Game/RwStuff/MemoryMgr.cpp,?GetHeapEnd@CMemoryHeap@@QBEPAXXZ,matching,16,90,,,,
 72f350,src/Game/RwStuff/MemoryMgr.cpp,?SetRestrictMemoryMove@CMemoryHeap@@QAEX_N@Z,matching,16,90,,,,
 72f360,src/Game/RwStuff/MemoryMgr.cpp,?SetMemId@CMemoryHeap@@QAEXH@Z,matching,16,90,,,,
 72f370,src/Game/RwStuff/MemoryMgr.cpp,?GetLargestFreeBlock@CMemoryHeap@@QBEHXZ,matching,16,90,,,,

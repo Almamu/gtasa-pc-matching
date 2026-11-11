@@ -33,10 +33,15 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62f250,src/Game/Task/TaskCar.cpp,??_GCTaskComplexLeaveCarAndDie@@UAEPAXI@Z,matching,32,90,,,,
 62f270,src/Game/Task/TaskCar.cpp,??1CTaskComplexLeaveCarAndDie@@UAE@XZ,matching,16,90,,,,
 639fc0,src/Game/Task/TaskCar.cpp,?GetAnimGroup@CVehicleAnimGroupData@@SAHHH@Z,matching,32,90,,,,
+63a000,src/Game/Task/TaskCar.cpp,?SetMoveState@CTaskComplexEnterCar@@QAEXH@Z,matching,16,90,,,,
 63a040,src/Game/Task/TaskCar.cpp,?From@CPointRoute@@QAEXABV1@@Z,matching,64,90,,,,
+63a080,src/Game/Task/TaskCar.cpp,?GetTargetDoor@CTaskComplexGoToCarDoorAndStandStill@@QBEHXZ,matching,16,90,,,,
+63a090,src/Game/Task/TaskCar.cpp,?SetTargetDoor@CTaskComplexGoToCarDoorAndStandStill@@QAEXH@Z,matching,16,90,,,,
 63a0a0,src/Game/Task/TaskCar.cpp,?SetTargetDoorPos@CTaskComplexGoToCarDoorAndStandStill@@QAEXAAVCVector@@@Z,matching,32,90,,,,
+63a0c0,src/Game/Task/TaskCar.cpp,?GetTargetDoorPos@CTaskComplexGoToCarDoorAndStandStill@@QBEABVCVector@@XZ,matching,16,90,,,,
 63a0e0,src/Game/Task/TaskCar.cpp,?SetTryingToEnterInWater@CTaskComplexGoToCarDoorAndStandStill@@QAEXXZ,matching,16,90,,,,
 63a0f0,src/Game/Task/TaskCar.cpp,?SetIsFallingOutOfCar@CTaskSimpleCarSetPedOut@@QAEXXZ,matching,16,90,,,,
+63a100,src/Game/Task/TaskCar.cpp,?GetAchievedSteeringWheel@CTaskComplexGoToBoatSteeringWheel@@QBE_NXZ,matching,16,90,,,,
 63a110,src/Game/Task/TaskCar.cpp,??0CEventLeaderQuitEnteringCarAsDriver@@QAE@XZ,matching,32,90,,,,
 63a130,src/Game/Task/TaskCar.cpp,?GetEventType@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,matching,16,90,,,,
 63a140,src/Game/Task/TaskCar.cpp,?GetLifeTime@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,matching,16,90,,,,
@@ -45,6 +50,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 63a1b0,src/Game/Task/TaskCar.cpp,??_GCEventLeaderQuitEnteringCarAsDriver@@UAEPAXI@Z,matching,32,90,,,,
 63a1d0,src/Game/Task/TaskCar.cpp,??1CEventLeaderQuitEnteringCarAsDriver@@UAE@XZ,matching,16,90,,,,
 63a1e0,src/Game/Task/TaskCar.cpp,?GetEventPriority@CEventLeaderQuitEnteringCarAsDriver@@UBEHXZ,matching,16,90,,,,
+63a1f0,src/Game/Task/TaskCar.cpp,?SetPedAndCarLinkState@CTaskUtilityLineUpPedWithCar@@QAEXH@Z,matching,16,90,,,,
+63a200,src/Game/Task/TaskCar.cpp,?GetZFlag@CTaskUtilityLineUpPedWithCar@@QAEHXZ,matching,16,90,,,,
+63a210,src/Game/Task/TaskCar.cpp,?GetTargetDoor@CTaskUtilityLineUpPedWithCar@@QAEHXZ,matching,16,90,,,,
 63a220,src/Game/Task/TaskCar.cpp,??0CTaskComplexEnterCar@@QAE@PAVCVehicle@@_N111@Z,matching,192,90,841360,32,cc,841360
 63a2e0,src/Game/Task/TaskCar.cpp,??_GCTaskUtilityLineUpPedWithCar@@QAEPAXI@Z,matching,32,90,,,,
 63a300,src/Game/Task/TaskCar.cpp,?GetTargetPos@CTaskComplexEnterCar@@QAE?AVCVector@@XZ,matching,128,90,,,,
@@ -188,6 +196,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 63de60,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexEnterAnyCarAsDriver@@UBEPAVCTask@@XZ,matching,80,90,841c10,32,cc,841c10
 63deb0,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexShuffleSeats@@UBEPAVCTask@@XZ,matching,96,90,841c30,32,cc,841c30
 63df10,src/Game/Task/TaskCar.cpp,?Clone@CTaskSimpleCarSetTempAction@@UBEPAVCTask@@XZ,matching,112,90,841c50,32,cc,841c50
+63df80,src/Game/Task/TaskCar.cpp,??0CPointRoute@@QAE@ABV0@@Z,matching,32,90,,,,
 63dfa0,src/Game/Task/TaskCar.cpp,??1CTaskComplexEnterCar@@UAE@XZ,matching,160,90,841c70,32,cc,841c70
 63e040,src/Game/Task/TaskCar.cpp,?CreateSubTask@CTaskComplexEnterCar@@IAEPAVCTask@@HPAVCPed@@@Z,matching,2384,90,841c90,288,cc,841c90
 63e990,src/Game/Task/TaskCar.cpp,?CreateNextSubTask@CTaskComplexEnterCar@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,4064,90,841db0,128,cc,841db0

@@ -6,6 +6,7 @@ label,base,offset
 ??_GCTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAXI@Z,__placed_f5f6880,0
 CPedGroup_related__ctor,__placed_f5fc150,0
 CPedGroup_related__dtor,__placed_f5fc190,0
+CTask_86C7BC__constructor,__placed_f5f6660,0
 _CTaskAllocator_86C80C__constructor,__placed_f5f68c0,0
 _CTaskAllocator_86C80C__destructor,__placed_f5f6920,0
 _CTaskAllocator_86C80C__scalar_destructor,__placed_f5f6900,0
@@ -226,7 +227,10 @@ _eh_unwind_5fce80_1,__placed_x5fce80,11
 _eh_unwind_5fd330_0,__placed_x5fd330,0
 _eh_unwind_5fd330_1,__placed_x5fd330,11
 _sub_5F6150,__placed_f5f6150,0
+_sub_5F6170,__placed_f5f6170,0
+_sub_5F6330,__placed_f5f6330,0
 _sub_5F6590,__placed_f5f6590,0
+_sub_5F68A0,__placed_f5f68a0,0
 _sub_5F6930,__placed_f5f6930,0
 _sub_5F7410,__placed_f5f7410,0
 _sub_5F7690,__placed_f5f7690,0

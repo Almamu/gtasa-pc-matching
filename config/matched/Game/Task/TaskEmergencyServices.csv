@@ -3,6 +3,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6586a0,src/Game/Task/TaskEmergencyServices.cpp,??0CTaskSimpleAbseil@@QAE@XZ,matching,48,90,,,,
 6586d0,src/Game/Task/TaskEmergencyServices.cpp,?Clone@CTaskSimpleAbseil@@UBEPAVCTask@@XZ,matching,112,90,843ac0,32,cc,843ac0
 658740,src/Game/Task/TaskEmergencyServices.cpp,?IsInterruptable@CTaskSimpleAbseil@@UBE_NPBVCPed@@@Z,matching,16,90,,,,
+658750,src/Game/Task/TaskEmergencyServices.cpp,?SetMoveState@CTaskComplexGoToPointAndStandStill@@QAEXH@Z,matching,16,90,,,,
+658760,src/Game/Task/TaskEmergencyServices.cpp,?GetMoveState@CTaskComplexGoToPointAndStandStill@@QBEHXZ,matching,16,90,,,,
 658770,src/Game/Task/TaskEmergencyServices.cpp,??0CTaskComplexWanderMedic@@QAE@HE_N@Z,matching,48,90,,,,
 6587a0,src/Game/Task/TaskEmergencyServices.cpp,?Clone@CTaskComplexWanderMedic@@UBEPAVCTask@@XZ,matching,112,90,843ae0,32,cc,843ae0
 658810,src/Game/Task/TaskEmergencyServices.cpp,?GetWanderType@CTaskComplexWanderMedic@@UBEHXZ,matching,16,90,,,,

@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 717110,src/Game/Renderer/fluff.cpp,??0CEscalator@@QAE@XZ,matching,32,90,,,,
 717130,src/Game/Renderer/fluff.cpp,??1CEscalator@@QAE@XZ,matching,16,90,,,,
+717140,src/Game/Renderer/fluff.cpp,??0CPlaneTrail@@QAE@XZ,matching,16,90,,,,
 717150,src/Game/Renderer/fluff.cpp,?Render@CMovingThings@@SAXXZ,matching,16,90,,,,
 717160,src/Game/Renderer/fluff.cpp,?Init@CPlaneTrail@@QAEXXZ,matching,32,90,,,,
 717180,src/Game/Renderer/fluff.cpp,?Render@CPlaneTrail@@QAEXM@Z,matching,336,90,,,,

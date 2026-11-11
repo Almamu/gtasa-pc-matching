@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7053f0,src/Game/Renderer/RealTimeShadow.cpp,??0CShadowCamera@@QAE@XZ,matching,16,90,,,,
 705400,src/Game/Renderer/RealTimeShadow.cpp,?Destroy@CShadowCamera@@QAEXXZ,matching,128,90,,,,
 705480,src/Game/Renderer/RealTimeShadow.cpp,?ReInitRasters@CShadowCamera@@QAEXXZ,matching,64,90,,,,
 7054c0,src/Game/Renderer/RealTimeShadow.cpp,?SetFrustum@CShadowCamera@@QAEPAURwCamera@@M@Z,matching,96,90,,,,

@@ -12,6 +12,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f4230,src/Game/Peds/PedAttractor.cpp,??0logic_error@std@@QAE@ABV01@@Z,matching,112,90,83c230,32,cc,83c230
 4f42a0,src/Game/Peds/PedAttractor.cpp,??0length_error@std@@QAE@ABV01@@Z,matching,32,90,,,,
 5e9540,src/Game/Peds/PedAttractor.cpp,??0CPedTaskPair@@QAE@PAVCPed@@PAVCTask@@H@Z,matching,48,90,,,,
+5e9570,src/Game/Peds/PedAttractor.cpp,?GetEffect@CPedAttractor@@QBEPAVC2dEffect@@XZ,matching,16,90,,,,
+5e9590,src/Game/Peds/PedAttractor.cpp,?GetQueueSlot@CTaskComplexWaitAtAttractor@@QBEHXZ,matching,16,90,,,,
+5e95a0,src/Game/Peds/PedAttractor.cpp,?GetPedAttractorPool@CPools@@SAAAV?$CPool@VCPedAttractor@@$$BY0ME@D@@XZ,matching,16,90,,,,
 5e95b0,src/Game/Peds/PedAttractor.cpp,?Flush@CPedTaskPair@@QAEXXZ,matching,48,90,,,,
 5e95e0,src/Game/Peds/PedAttractor.cpp,?ComputeAttractTime@CPedAttractor@@IBEXH_NAAM@Z,matching,32,90,,,,
 5e9600,src/Game/Peds/PedAttractor.cpp,?ComputeDeltaPos@CPedAttractor@@IBEMXZ,matching,64,90,,,,

@@ -14,9 +14,13 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ff230,src/Game/Task/TaskGoTo.cpp,??_GCEventAcquaintancePedDislike@@UAEPAXI@Z,matching,32,90,,,,
 5ff8b0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedRespect@@UBEHXZ,matching,16,90,,,,
 5ff8d0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedDislike@@UBEHXZ,matching,16,90,,,,
+667390,src/Game/Task/TaskGoTo.cpp,?SetHeadingChangeRate@CPed@@QAEXM@Z,matching,16,90,,,,
 6673a0,src/Game/Task/TaskGoTo.cpp,?GetHeadingChangeRate@CPed@@QBEMXZ,matching,16,90,,,,
 6673b0,src/Game/Task/TaskGoTo.cpp,??8CAnimNameDescriptor@@QBE_NABV0@@Z,matching,144,90,,,,
+667490,src/Game/Task/TaskGoTo.cpp,?GetName@CAnimNameDescriptor@@QBEPBDXZ,matching,16,90,,,,
+6674a0,src/Game/Task/TaskGoTo.cpp,?GetGroupName@CAnimNameDescriptor@@QBEPBDXZ,matching,16,90,,,,
 6674b0,src/Game/Task/TaskGoTo.cpp,??0CTaskSimpleRunNamedAnim@@IAE@XZ,matching,48,90,,,,
+6674e0,src/Game/Task/TaskGoTo.cpp,?SetMoveState@CTaskSimpleGoTo@@QAEXH@Z,matching,16,90,,,,
 6674f0,src/Game/Task/TaskGoTo.cpp,?GetTargetSideFlags@CTaskSimpleGoTo@@QAEEXZ,matching,16,90,,,,
 667500,src/Game/Task/TaskGoTo.cpp,?SetTargetSideFlags@CTaskSimpleGoTo@@QAEXE@Z,matching,32,90,,,,
 667520,src/Game/Task/TaskGoTo.cpp,?SetDontCompleteThisFrame@CTaskSimpleGoToPoint@@QAEXXZ,matching,16,90,,,,
@@ -182,6 +186,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 66cb30,src/Game/Task/TaskGoTo.cpp,?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,96,90,,,,
 66cb90,src/Game/Task/TaskGoTo.cpp,??_G?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAXI@Z,matching,32,90,,,,
 66cbb0,src/Game/Task/TaskGoTo.cpp,??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAE@XZ,matching,112,90,845300,32,cc,845300
+66cc20,src/Game/Task/TaskGoTo.cpp,??0CAnimNameDescriptor@@QAE@ABV0@@Z,matching,64,90,,,,
 66cc60,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskSimpleGoToPoint@@UBEPAVCTask@@XZ,matching,144,90,845320,32,cc,845320
 66ccf0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskSimpleAchieveHeading@@UBEPAVCTask@@XZ,matching,144,90,845340,32,cc,845340
 66cd80,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexGoToPointAiming@@UBEPAVCTask@@XZ,matching,144,90,845360,32,cc,845360

@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+61a320,src/Game/Task/Task.cpp,?SetParent@CTask@@QAEXPAV1@@Z,matching,16,90,,,,
+61a330,src/Game/Task/Task.cpp,?GetTaskPool@CPools@@SAAAV?$CPool@VCTask@@$$BY0IA@D@@XZ,matching,16,90,,,,
 61a340,src/Game/Task/Task.cpp,??0CTask@@QAE@XZ,matching,16,90,,,,
 61a350,src/Game/Task/Task.cpp,??1CTask@@UAE@XZ,matching,16,90,,,,
 61a360,src/Game/Task/Task.cpp,?IsGoToTask@CTask@@SAEPBV1@@Z,matching,48,90,,,,

@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+617820,src/Game/Ragdoll/IKChain.cpp,?GetParentPed@IKChain_c@@QAEPAVCPed@@XZ,matching,16,90,,,,
 617830,src/Game/Ragdoll/IKChain.cpp,?AddTaskSecondaryIK@CPedIntelligence@@QAEXPAVCTask@@@Z,matching,32,90,,,,
 617850,src/Game/Ragdoll/IKChain.cpp,??0IKChain_c@@QAE@XZ,matching,16,90,,,,
 617860,src/Game/Ragdoll/IKChain.cpp,??1IKChain_c@@QAE@XZ,matching,16,90,,,,
