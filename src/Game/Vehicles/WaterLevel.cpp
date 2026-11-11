@@ -31,6 +31,10 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853f30-853fd0, #383)
 #include "handlingMgr.h"
 
+// the water block a world coordinate is in, from -3000 in blocks of 500 (placeholder name). Its parentheses are what
+// ScanThroughBlocks needs (#1679), and every other block lookup here matches with it too
+#define WATER_BLOCK_COORD(a) (((a) / 500.0f) + 6.0f)
+
 // Android has these in Vector2D.h; there, they changed the matching build's code in EventHandler.cpp and Stats.cpp.
 // TaskJumpFall.cpp has its own copies too
 inline CVector2D operator*(float f, const CVector2D &v)
@@ -582,10 +586,10 @@ bool CWaterLevel::TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVe
     CVector MaxCoors(CMaths::Max(StartCoors.x, EndCoors.x), CMaths::Max(StartCoors.y, EndCoors.y),
                      CMaths::Max(StartCoors.z, EndCoors.z));
 
-    Int32 BlockMinX = MinCoors.x / 500.0f + 6.0f;
-    Int32 BlockMinY = MinCoors.y / 500.0f + 6.0f;
-    Int32 BlockMaxX = MaxCoors.x / 500.0f + 6.0f;
-    Int32 BlockMaxY = MaxCoors.y / 500.0f + 6.0f;
+    Int32 BlockMinX = WATER_BLOCK_COORD(MinCoors.x);
+    Int32 BlockMinY = WATER_BLOCK_COORD(MinCoors.y);
+    Int32 BlockMaxX = WATER_BLOCK_COORD(MaxCoors.x);
+    Int32 BlockMaxY = WATER_BLOCK_COORD(MaxCoors.y);
 
     for (Int32 BlockX = BlockMinX; BlockX <= BlockMaxX; BlockX++)
     {
@@ -597,8 +601,8 @@ bool CWaterLevel::TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVe
                 {
                     *pPenetrationPoint =
                         StartCoors + fabsf(StartCoors.z) / (MaxCoors.z - MinCoors.z) * (EndCoors - StartCoors);
-                    if (BlockX == (Int32)(pPenetrationPoint->x / 500.0f + 6.0f) &&
-                        BlockY == (Int32)(pPenetrationPoint->y / 500.0f + 6.0f))
+                    if (BlockX == (Int32)WATER_BLOCK_COORD(pPenetrationPoint->x) &&
+                        BlockY == (Int32)WATER_BLOCK_COORD(pPenetrationPoint->y))
                     {
                         return true;
                     }
@@ -816,10 +820,8 @@ void CWaterLevel::ScanThroughBlocks()
 
     for (C = 0; C < 5; C++)
     {
-        // FAKEMATCH (#1679): only the doubled parentheses push ScanWorld's arguments after the third point, as the
-        // original does
-        FrustumPoints[C].x = ((frustumPoints[C].x / 500.0f) + 6.0f);
-        FrustumPoints[C].y = ((frustumPoints[C].y / 500.0f) + 6.0f);
+        FrustumPoints[C].x = WATER_BLOCK_COORD(frustumPoints[C].x);
+        FrustumPoints[C].y = WATER_BLOCK_COORD(frustumPoints[C].y);
     }
 
     CWorldScan::ScanWorld(FrustumPoints, 5, BlockHit);
@@ -1276,8 +1278,8 @@ bool CWaterLevel::GetWaterLevel(float x, float y, float z, float *pWaterZ, bool 
 
 bool CWaterLevel::GetWaterLevelNoWaves(float x, float y, float z, float *pWaterZ, float *pBigWaves, float *pSmallWaves)
 {
-    Int32 BlockX = CMaths::Floor(x / 500.0f + 6.0f);
-    Int32 BlockY = CMaths::Floor(y / 500.0f + 6.0f);
+    Int32 BlockX = CMaths::Floor(WATER_BLOCK_COORD(x));
+    Int32 BlockY = CMaths::Floor(WATER_BLOCK_COORD(y));
 
     if (BlockX < 0 || BlockX >= 12 || BlockY < 0 || BlockY >= 12)
     {
