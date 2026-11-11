@@ -5,6 +5,7 @@ _ZN20CPedGeometryAnalyser17ComputePedHitSideERK4CPedRK9CPhysical,__placed_f5f364
 _ZN20CPedGeometryAnalyser21LiesInsideBoundingBoxERK4CPedRK7CVectorR7CEntity,__placed_f5f3880,0
 _ZN20CPedGeometryAnalyser7IsInAirERK4CPed,__placed_f5f1cb0,0
 _sub_5F1320,__placed_f5f1320,0
+_sub_5F1350,__placed_f5f1350,0
 _sub_5F1370,__placed_f5f1370,0
 _sub_5F1E30,__placed_f5f1e30,0
 _sub_5F2B80,__placed_f5f2b80,0

@@ -1782,7 +1782,8 @@ CTaskComplexWaitForBus::~CTaskComplexWaitForBus()
 {
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPlayerPed::CollectBusFare's
+// out-of-line copy (62ebe0), which only it emits. Its own asm stays linked.
 // Everything matches but the end. The original returns the new CTaskComplexEnterCarAsPassenger straight from its
 // case, with a failed `new` sharing the second case's `xor eax, eax` and epilogue, while the end still returns
 // pNextSubTask from edi, zeroed before the GetTaskType call (as in CTaskComplexDie::CreateNextSubTask). Here the
@@ -1815,7 +1816,6 @@ CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
     }
     return pNextSubTask;
 }
-#endif
 
 CTask *CTaskComplexWaitForBus::ControlSubTask(CPed *pPed)
 {
