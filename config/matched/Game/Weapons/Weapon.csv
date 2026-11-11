@@ -28,7 +28,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73c1f0,src/Game/Weapons/Weapon.cpp,?TakePhotograph@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@@Z,matching,1312,90,,,,
 73c710,src/Game/Weapons/Weapon.cpp,?SetUpPelletCol@CWeapon@@QAEXHPAVCEntity@@0AAVCVector@@AAVCColPoint@@AAVCMatrix@@@Z,matching,1168,90,,,,
 73cba0,src/Game/Weapons/Weapon.cpp,?FireInstantHitFromCar2@CWeapon@@QAEXVCVector@@0PAVCVehicle@@PAVCEntity@@@Z,matching,544,90,848e60,32,cc,848e60
-73cdc0,src/Game/Weapons/Weapon.cpp,?DoDoomAiming@CWeapon@@SAXPAVCEntity@@PAVCVector@@1@Z,nonmatching,1056,90,,,,
+73cdc0,src/Game/Weapons/Weapon.cpp,?DoDoomAiming@CWeapon@@SAXPAVCEntity@@PAVCVector@@1@Z,matching,1056,90,,,,
 73d1e0,src/Game/Weapons/Weapon.cpp,?DoTankDoomAiming@CWeapon@@SAXPAVCEntity@@0PAVCVector@@1@Z,nonmatching,1344,90,,,,
 73d720,src/Game/Weapons/Weapon.cpp,?DoDriveByAutoAiming@CWeapon@@SAXPAVCEntity@@PAVCVehicle@@PAVCVector@@2_N@Z,matching,1056,90,,,,
 73db40,src/Game/Weapons/Weapon.cpp,?Update@CWeapon@@QAEXPAVCPed@@@Z,matching,944,90,,,,

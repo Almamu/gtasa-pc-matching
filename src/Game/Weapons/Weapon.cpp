@@ -2763,10 +2763,8 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
 }
 #endif
 
-#ifdef NONMATCHING
-// Differs in HorizontalDist only: the eight inlined GetMatrix calls are the original's, but cl 13 computes the ty
-// product before the tx one and gives the matrix pointers other stack slots. Tried: the two products swapped, in
-// parentheses, through a local, and HorizontalDist and VerticalDist declared where they're set.
+// The search range goes through a local: passed straight to FindObjectsInRange, cl 13 computes HorizontalDist's ty
+// product before the tx one and gives the matrix pointers other stack slots
 void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
     CEntity *ppResults[16];
@@ -2775,8 +2773,8 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
 
-    CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum, 15, ppResults,
-                               false, true, true, false, false);
+    float fRange = (*pShotTarget - *pShotOrigin).Magnitude();
+    CWorld::FindObjectsInRange(*pShotOrigin, fRange, true, &nNum, 15, ppResults, false, true, true, false, false);
 
     // BestDist is declared here, where Android declares it with the others
     float BestDist = 10000.0f;
@@ -2832,7 +2830,6 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Differs only in scheduling: the original stores ShotGoingUpPerMeter after the loop's first test and i's
