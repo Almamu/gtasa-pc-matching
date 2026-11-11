@@ -728,8 +728,9 @@ Bool8 CPed::PedIsInvolvedInConversation()
     return this == CPedToPlayerConversations::m_pPed;
 }
 
-// a near jne after GetTaskFighting, where a short one reaches: the rest is right
-bool CPed::PedIsReadyForConversation(bool bRandomConversation)
+// a near jne after GetTaskFighting, where a short one reaches: the rest is right. Bool8, like PedIsInvolvedInConversation,
+// where Android has bool: IsPlayerInPositionForConversation returns its result through test al, al; setne al
+Bool8 CPed::PedIsReadyForConversation(bool bRandomConversation)
 {
     if (m_nPedFlags.bInVehicle || GetPedIntelligence()->GetTaskFighting())
         return false;
@@ -869,9 +870,7 @@ bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversa
 
         if (!FindPlayerPed(-1)->PedIsReadyForConversation(bRandomConversation))
             return false;
-        // FAKEMATCH (#1709): the original converts this result with test al, al; setne al, as from a byte-wide
-        // return; Android has if (... == true) return m_pPed->PedIsReadyForConversation(...); return false;
-        return m_pPed->PedIsReadyForConversation(bRandomConversation) ? true : false;
+        return m_pPed->PedIsReadyForConversation(bRandomConversation);
     }
 }
 
