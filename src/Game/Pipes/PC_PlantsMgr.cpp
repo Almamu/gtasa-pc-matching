@@ -338,8 +338,12 @@ static float _CalcDistanceSqrToEntity(CEntity *pEntity, const CVector &pos)
     return colDistSqr;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _CalcDistanceSqrToEntity. The original pushes all four registers
-// ahead of the test of bQuickUpdate, and this one only esi, with the rest after the quick path, which moves all that follows.
+// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _CalcDistanceSqrToEntity. The quick path in an if/else
+// with the full update, rather than its own return, gives the original's four pushes ahead of the test of bQuickUpdate
+// (506 bytes off to 88). Left: after the inlined _ColEntityCache_Add, m_UnusedColEntListHead is reloaded into ecx here and
+// into eax in the original (one byte shorter, which moves the branches after it). Not moved by `== NULL`, a qualified
+// name, the call's result kept, the distance test without its local, other forms of _ColEntityCache_Add, 1-8 valued
+// dummy locals or either parentheses search.
 bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdate)
 {
     if (bQuickUpdate)
@@ -352,9 +356,9 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
                 pEntry->ReleaseEntry();
             pEntry = pNextEntry;
         }
-        return true;
     }
-
+    else
+    {
     {
         CPlantColEntEntry *pEntry = m_CloseColEntListHead;
         while (pEntry)
@@ -434,6 +438,7 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
                 }
             }
         }
+    }
     }
 
     return true;
