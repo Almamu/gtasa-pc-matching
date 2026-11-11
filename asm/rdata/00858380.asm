@@ -23,8 +23,8 @@ extern ??_GCTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleTogglePedThreatScanner@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleUninterruptable@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleUseAtm@@UAEPAXI@Z:near
-extern ?clone@CTaskComplexCarDriveMissionFleeScene@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskComplexCarDriveMissionKillPed@@UAEPAVCTask@@@Z:near
+extern _ZNK36CTaskComplexCarDriveMissionFleeScene5CloneEv:near
+extern _ZNK34CTaskComplexCarDriveMissionKillPed5CloneEv:near
 extern ?clone@CTaskComplexClimb@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z:near
@@ -58,8 +58,8 @@ extern ?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createNextSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed:near
 extern _ZN23CTaskComplexLeaveAnyCar17CreateNextSubTaskEP4CPed:near
-extern ?getId@CTaskComplexCarDriveMissionFleeScene@@UAEI@Z:near
-extern ?getId@CTaskComplexCarDriveMissionKillPed@@UAEI@Z:near
+extern _ZNK36CTaskComplexCarDriveMissionFleeScene11GetTaskTypeEv:near
+extern _ZNK34CTaskComplexCarDriveMissionKillPed11GetTaskTypeEv:near
 extern ?getId@CTaskComplexClimb@@UAEI@Z:near
 extern ?getId@CTaskComplexMoveSeekEntity@@UAEI@Z:near
 extern _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun11GetTaskTypeEv:near
@@ -6214,10 +6214,10 @@ dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP
 dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor14ControlSubTaskEP4CPed
 ??_7CTaskComplexCarDriveMissionFleeScene@@6B@:
 dd offset ??_GCTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z
-dd offset ?clone@CTaskComplexCarDriveMissionFleeScene@@UAEPAVCTask@@@Z
+dd offset _ZNK36CTaskComplexCarDriveMissionFleeScene5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset ?getId@CTaskComplexCarDriveMissionFleeScene@@UAEI@Z
+dd offset _ZNK36CTaskComplexCarDriveMissionFleeScene11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -6229,10 +6229,10 @@ dd offset _ZNK20CTaskComplexCarDrive27CreateSubTaskCannotGetInCarEP4CPed
 dd offset _ZN20CTaskComplexCarDrive5DriveEP4CPed
 ??_7CTaskComplexCarDriveMissionKillPed@@6B@:
 dd offset ??_GCTaskComplexCarDriveMissionKillPed@@UAEPAXI@Z
-dd offset ?clone@CTaskComplexCarDriveMissionKillPed@@UAEPAVCTask@@@Z
+dd offset _ZNK34CTaskComplexCarDriveMissionKillPed5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset ?getId@CTaskComplexCarDriveMissionKillPed@@UAEI@Z
+dd offset _ZNK34CTaskComplexCarDriveMissionKillPed11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask

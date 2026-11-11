@@ -707,19 +707,30 @@ public:
 class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission
 {
 public:
-    // out of line: CTaskComplexStealCar::CreateSubTask calls it
-    CTaskComplexCarDriveMissionFleeScene(CVehicle *pVehicle);
-    virtual ~CTaskComplexCarDriveMissionFleeScene();  // vtable 0
-    virtual CTask *Clone() const;  // vtable 1
-    virtual int GetTaskType() const;  // vtable 4
+    // inline, as in Android: Clone inlines it, and the bigger callers (CTaskComplexStealCar::CreateSubTask and
+    // EventHandler.cpp's) call its copy. 1 and 2 are CAutoPilot::MISSION_CRUISE and DRIVINGMODE_AVOIDCARS.
+    CTaskComplexCarDriveMissionFleeScene(CVehicle *pVehicle)
+        : CTaskComplexCarDriveMission(pVehicle, NULL, 1, 2, 40.0f)
+    {
+    }
+    virtual ~CTaskComplexCarDriveMissionFleeScene() {}  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexCarDriveMissionFleeScene(m_pVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_FLEE_SCENE; }  // vtable 4
 };
 
-// out of line on PC (??0CTaskComplexCarDriveMissionKillPed@@QAE@PAVCVehicle@@PAVCEntity@@@Z)
 class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission
 {
 public:
-    CTaskComplexCarDriveMissionKillPed(CVehicle *pVehicle, CEntity *pTargetEntity);
-    virtual ~CTaskComplexCarDriveMissionKillPed();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    // inline, as in Android, with a copy that the bigger callers call. 54 and 3 are
+    // CAutoPilot::MISSION_KILLPED_FARAWAY and DRIVINGMODE_PLOUGHTHROUGH.
+    CTaskComplexCarDriveMissionKillPed(CVehicle *pVehicle, CEntity *pTargetEntity)
+        : CTaskComplexCarDriveMission(pVehicle, pTargetEntity, 54, 3, 40.0f)
+    {
+    }
+    virtual ~CTaskComplexCarDriveMissionKillPed() {}  // vtable 0
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexCarDriveMissionKillPed(m_pVehicle, m_pTargetEntity);
+    }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_KILL_PED; }  // vtable 4
 };

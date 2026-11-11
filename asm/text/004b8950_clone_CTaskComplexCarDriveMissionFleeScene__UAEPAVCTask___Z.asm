@@ -7,10 +7,10 @@ extern ??0CTaskComplexCarDriveMission@@QAE@PAVCVehicle@@PAV2@IIM@Z:near
 extern ??_7CTaskComplexCarDriveMissionFleeScene@@6B@:byte
 extern _ZN5CTasknwEj:near
 extern _eh_handler_4b8950:near
-public ?clone@CTaskComplexCarDriveMissionFleeScene@@UAEPAVCTask@@@Z
+public _ZNK36CTaskComplexCarDriveMissionFleeScene5CloneEv
 public loc_4b89a1
 .text segment byte public use32 'CODE'
-?clone@CTaskComplexCarDriveMissionFleeScene@@UAEPAVCTask@@@Z:
+_ZNK36CTaskComplexCarDriveMissionFleeScene5CloneEv:
 push -1
 push offset _eh_handler_4b8950
 mov eax, dword ptr fs:[0]
