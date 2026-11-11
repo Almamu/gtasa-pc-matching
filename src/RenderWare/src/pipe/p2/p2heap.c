@@ -139,9 +139,9 @@ RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBl
     return FALSE;
 }
 
-#if 0 /* a draft (NONMATCHING) that can't be recorded yet: see the comment on RxHeapFree */
+#ifdef NONMATCHING
 /* only RxHeapAlloc's draft uses it; __forceinline as the SDK's object inlines it and cl 13 doesn't by itself */
-static rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
+static __forceinline rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
 {
     RwChar string[256];
     RwUInt32 superBlockSize;
@@ -226,9 +226,9 @@ void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size)
     }
 }
 
-#if 0 /* a draft (NONMATCHING) that can't be recorded yet: see the comment on RxHeapFree */
+#ifdef NONMATCHING
 /* only RxHeapRealloc's draft uses these; __forceinline as the SDK's object inlines them and cl 13 doesn't by itself */
-static void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
     if (blockHdr->next != NULL && blockHdr->next->freeEntry != NULL &&
         blockHdr->next->size + sizeof(rxHeapBlockHeader) >= (RwUInt32)delta)
@@ -289,7 +289,7 @@ static void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHe
     }
 }
 
-static void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
     if (-delta >= 256)
     {
@@ -320,7 +320,7 @@ static void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxH
     return block;
 }
 
-static void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
+static __forceinline void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
     rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
@@ -343,15 +343,10 @@ static void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool all
 }
 #endif
 
-#if 0 /* a draft (NONMATCHING) that can't be recorded yet: see the comment on RxHeapFree */
+#ifdef NONMATCHING
 /* Draft: everything but the first instructions matches. The original loads block into eax and makes blockHdr with
  * lea esi, [eax - 20h], reading prev through eax; cl 13 loads it into esi and adds -20h, a byte shorter. The SDK's
- * p2heap.obj (48 build 9044) has the game's bytes, so it looks like that compiler's choice, not the source's.
- * Not recorded with --draft, nor are RxHeapAlloc and RxHeapRealloc: their bytes are laid out differently, so try-func.py
- * reads the original's call targets at the wrong places, and with --all those wrong targets for HeapFreeBlocksNewEntry,
- * HeapSuperBlockReset or _rwerror are then held against the functions that match ("goes to ..., and to ... from another
- * function"). Unrecorded, they can't be under NONMATCHING either, as RxHeapAlloc and RxHeapRealloc would then be defined
- * twice in the non-matching build, here and in their asm. So the three drafts and the helpers only they use are #if 0. */
+ * p2heap.obj (48 build 9044) has the game's bytes, so it looks like that compiler's choice, not the source's. */
 void RxHeapFree(RxHeap *heap, void *block)
 {
     rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
@@ -416,12 +411,11 @@ void RxHeapFree(RxHeap *heap, void *block)
 }
 #endif
 
-#if 0 /* a draft (NONMATCHING) that can't be recorded yet: see the comment on RxHeapFree */
+#ifdef NONMATCHING
 /* Draft: with HeapGrow inlined it's the right code, but laid out differently. The original saves all four registers
  * on entry and puts HeapGrow's success path (the test of blockHdr and the second HeapAllocFrom) after the error, reached
  * by a jmp; cl 13 saves ebx and esi only once the search has failed and keeps that path in line. Some temporaries are
- * in other registers too. The SDK's p2heap.obj (48 build 9044) has the game's bytes.
- * Not recorded, as RxHeapFree's comment says. */
+ * in other registers too. The SDK's p2heap.obj (48 build 9044) has the game's bytes. */
 void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 {
     size = (size + 31) & ~31;
@@ -459,13 +453,12 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 }
 #endif
 
-#if 0 /* a draft (NONMATCHING) that can't be recorded yet: see the comment on RxHeapFree */
+#ifdef NONMATCHING
 /* Draft: with HeapRealloc, HeapReallocLarger and HeapReallocSmaller inlined it's the right code in other registers:
  * the original keeps block in ebp only at first and reloads it from the stack to return it, uses ecx for delta and ebx
  * for the merged size, and loads newSize through eax with a lea (as RxHeapFree does). The SDK's p2heap.obj (48 build
  * 9044) has the game's bytes. HeapFreeBlocksDeleteEntry is also called rather than inlined here unless it's
- * __forceinline.
- * Not recorded, as RxHeapFree's comment says. */
+ * __forceinline. */
 void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;

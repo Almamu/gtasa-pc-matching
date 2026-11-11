@@ -1,7 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+8098b0,src/RenderWare/src/pipe/p2/p2heap.c,_RxHeapFree,nonmatching,320,90,,,,
 8099f0,src/RenderWare/src/pipe/p2/p2heap.c,_HeapFreeBlocksNewEntry,nonmatching,176,90,,,,
+809aa0,src/RenderWare/src/pipe/p2/p2heap.c,_RxHeapAlloc,nonmatching,336,90,,,,
 809bf0,src/RenderWare/src/pipe/p2/p2heap.c,_HeapSuperBlockReset,matching,128,90,,,,
 809c70,src/RenderWare/src/pipe/p2/p2heap.c,_HeapAllocFrom,matching,160,90,,,,
+809d10,src/RenderWare/src/pipe/p2/p2heap.c,_RxHeapRealloc,nonmatching,432,90,,,,
 809ec0,src/RenderWare/src/pipe/p2/p2heap.c,__rxHeapReset,matching,112,90,,,,
 809f30,src/RenderWare/src/pipe/p2/p2heap.c,_RxHeapDestroy,matching,96,90,,,,
 809f90,src/RenderWare/src/pipe/p2/p2heap.c,_RxHeapCreate,matching,272,90,,,,
