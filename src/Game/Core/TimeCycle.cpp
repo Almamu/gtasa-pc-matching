@@ -475,6 +475,8 @@ CColourSet::CColourSet()
 // and a struct copy all compiled to nothing. volatile keeps them, but can't give the original's order.
 // The underwater result is in OldWeatherNewTime's slot, so that's what this uses, which gives the original's frame, and
 // `sample` and BottomRed are there for the same reason. Calling it OldWeatherNewTime isn't likely to be what it said.
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 {
     float TimeInt, TimeInt2, WInt, WInt2;

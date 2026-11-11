@@ -338,6 +338,8 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
 // - FacesUsed++ is mov al, inc al, mov where the original has inc byte ptr (++, += 1 and an index post-increment
 //   give the same).
 // The three separate early returns are what let cl save ebx and ebp after them, as the original does.
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 {
     CVector VecX, VecY, VecZ, Pos;
