@@ -174,6 +174,8 @@ void CRope::CreateHookObjectForRope()
 // pointer to it before loading z (39 bytes at +20c, scheduling only); tried OldCoors at function scope,
 // * (1.0f / GetTimeStep()) and /d2inlS0.
 #ifdef NONMATCHING
+// Also tried (#168, 2026-11-11): 1 to 7 extra valued locals, the speed as a /= on the copied difference, a Moved
+// local, parentheses round the quotient or the divisor, the timer member read directly.
 bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector *pNewWeightCoors)
 {
     Int32 i;

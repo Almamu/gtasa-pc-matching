@@ -154,6 +154,8 @@ void FindSplinePathPositionVector(CVector *pResult, float *pPath, float Timer, U
 // the Horner form of the blend starts `fld st(5); fmul pPath[ArrayMarker + 1]`, where the original has `fld
 // pPath[ArrayMarker + 1]; fmul st(6)`. Twelve bytes in all. Reordering the terms changes nothing, as cl reassociates them;
 // a copy of TimerFraction, more locals and other declaration orders didn't help
+// Also tried (#212, 2026-11-11): the call-argument parentheses search (typed declarations included), parentheses round
+// each term, each pair and triple of terms and the whole sum, and the last term's factors grouped three ways.
 void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt32 &ArrayMarker)
 {
     float TimerFraction;

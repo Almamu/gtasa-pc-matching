@@ -1428,6 +1428,7 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
 // ours, and in the last it pops a dead value later. Declaring the masses before or between the magnitudes moved the
 // loads too far or not at all. The parentheses round the dot products and magnitudes (a greedy search, as in #1706)
 // took it from 140 bytes to 70; round a lone call they'd be a FAKEMATCH like #1713's
+// Also tried (#6, 2026-11-11): 1 to 7 extra valued locals (70 bytes at best).
 bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint)
 {
     if (m_nPhysicalFlags.bPedPhysics && pPhysical->m_nPhysicalFlags.bPedPhysics)

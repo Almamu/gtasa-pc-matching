@@ -146,6 +146,7 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithTask(
 // compiler jumps past the test of m_pPed that follows, moving that block; with ms_scriptedTasks[i] there, as here, nothing
 // else differs but m_pEvent is loaded twice. Tried without change: the test spelled out, IsVacant as if/return either way
 // round, == false, a bool local, an empty if, a CPed * local and accessors.
+// Also tried (#241, 2026-11-11): the call-argument parentheses search.
 void CPedScriptedTaskRecord::Process()
 {
     for (int i = 0; i < 128; i++)

@@ -1117,6 +1117,8 @@ bool CPed::PositionAnyPedOutOfCollision()
 // float, `if (bUseNodes)` after the return, and SetMoveSpeed() for the speed copies. The logging compiler's weighted
 // cost of a call grows with how cold its block looks (about x2 inside the nodes branch, x3.4 one if deeper); this
 // call would need x5.3 to stay out of line
+// Also tried (#23, 2026-11-11): `IsEmpty() == false`, `(... < ...) == true`, a `!bNearestCoors ||` in the test and the
+// node pointer in a local; none keeps the operator- call out of line.
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;

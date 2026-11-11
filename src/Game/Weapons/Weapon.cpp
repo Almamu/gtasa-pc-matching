@@ -1386,6 +1386,8 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 // Differs only in scheduling: copying the hit ped's position into vecTarget, the original stores its y before loading
 // its z, and cl 13 loads the z first. Tried: the copy as a constructor or an assignment, CVector2D's members set one by
 // one or through CVector2D(const CVector &), the Temp local Android declares, pHitEntity in place of pHitPed.
+// Also tried (#39, 2026-11-11): the call-argument parentheses search, no Temp or vecSpatter, 1 to 7 extra valued
+// locals, vBulletPath through FromSubtract.
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;
@@ -1978,6 +1980,9 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEnt
 // seat's position first as here. Writing the box first moves the GetColModel call and breaks the other branches' shared
 // tail; parentheses round the box and 0.2f, 0.2f first or in the middle, GetBoundBox().m_vecMax and a double negation
 // didn't help.
+// Also tried (#39, 2026-11-11): the call-argument parentheses search, 1 to 8 extra valued locals, 0.2f first or in the
+// middle, `- -box`, the CVector sum's .y, a `const CVector &seat` local (with the box first), and the x and z arguments
+// written the other way round.
 bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
 {
     CVector vecShotVector, vecShotOrigin, vecFlashOrigin;
@@ -2836,6 +2841,9 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 // after the call. Tried: ShotGoingUpPerMeter declared at its assignment or in other places in the list, BestDist
 // before or after it, ShotLength for the second Magnitude, a /= split, i declared in the for, ++i, nNum > i, i set
 // before the division.
+// Also tried (#39, 2026-11-11): the call-argument parentheses search, parentheses round the division or its divisor,
+// 1 to 7 extra valued locals, a while loop, i set before the division, BestOne set after it, a ShotLength local,
+// `vecShot` through FromSubtract or declared then assigned, and leaving the file's other drafts out one at a time.
 void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
     CEntity *ppResults[16];
