@@ -7,7 +7,7 @@ round 3: the encoders) the loop scored all 810 drafts with report.py's fuzzy mea
 function's compiled bytes and relocations, and ran the full build whenever a draft rose
 (`/home/owner/.cache/gtasa-pc/helpers/nhdr/hloop.py`, `mfp.py`, variant lists `v1.py`-`v4.py`, results `r1/`-`r4/`).
 
-Six header changes help some drafts and move no matched function (seven drafts closer in all). None of them alone
+Five header changes help some drafts and move no matched function (six drafts closer in all; re-measured after merging main, where a sixth, `GetLengthFromStart`, stopped helping once #1813's train.h brackets were in). None of them alone
 matches a draft. The big movers, `DotProduct` and `MagnitudeSqr`, break matched functions: their brackets act like wrapping
 every call site, and the matched code wants them at only some sites (docs/symptoms/2026-11-11-2133-*). The one
 match they showed, `CGlass::BreakGlassPhysically`, is taken with two call-site wraps instead (FAKEMATCH #1829).

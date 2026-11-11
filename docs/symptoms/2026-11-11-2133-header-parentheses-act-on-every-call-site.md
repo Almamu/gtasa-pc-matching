@@ -17,8 +17,9 @@ A sweep of ~100 header variants over all 810 drafts and every matched function (
   (all of TaskGoTo.cpp's: its inline weights move). `CMaths::Sqr`, `DecompressNormalFloat`, `CGeneral`'s random ranges:
   mixed or break matched functions.
 - Kept (no matched function moves, only drafts rise): `CVector2D`'s `DotProduct`, `DecompressTranslationFloat8`,
-  `CTrainNode::GetLengthFromStart`, the seconds in `CClock::GetMinutesSinceMidnight`, `CVector::operator/=`'s
-  `oof`, and the product inside `FX_RAND_SIGNED`.
+  the seconds in `CClock::GetMinutesSinceMidnight`, `CVector::operator/=`'s `oof`, and the product inside
+  `FX_RAND_SIGNED`. `CTrainNode::GetLengthFromStart` bracketed helped `CTrain::ProcessControl`'s draft until #1813
+  bracketed the node's GetCoorsX/Y/Z; on top of those it takes the draft back a little, so it stays bare.
 - No effect on any draft: the setters/encoders (`x * 8.0f` into a short), audio zones, occlusion, pickups, water flow,
   TimeCycle, Timer, quaternion and font getters.
 
