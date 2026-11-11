@@ -168,8 +168,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5fc7e0,src/Game/Peds/PedGroup.cpp,?Process@CPedGroup@@QAEXXZ,matching,32,90,,,,
 5fc800,src/Game/Peds/PedGroup.cpp,?Process@CPedGroups@@SAXXZ,matching,432,90,,,,
 5fc9b0,src/Game/Peds/PedGroup.cpp,?PlaceFormationGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,matching,1232,90,83e4d0,32,90,83e4d0
-5fce80,src/Game/Peds/PedGroup.cpp,?PlaceChatGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,nonmatching,1200,90,83e4f0,32,90,83e4f0
-5fd330,src/Game/Peds/PedGroup.cpp,?PlaceRandomGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,nonmatching,1248,90,83e510,32,90,83e510
+5fce80,src/Game/Peds/PedGroup.cpp,?PlaceChatGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,matching,1200,90,83e4f0,32,90,83e4f0
+5fd330,src/Game/Peds/PedGroup.cpp,?PlaceRandomGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,matching,1248,90,83e510,32,90,83e510
 5fd810,src/Game/Peds/PedGroup.cpp,?PlaceGroup@CPedGroupPlacer@@QBE_NW4ePedType@@HABVCVector@@H@Z,matching,80,90,,,,
 8511b0,src/Game/Peds/PedGroup.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 8511d0,src/Game/Peds/PedGroup.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
