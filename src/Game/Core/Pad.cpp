@@ -1812,6 +1812,43 @@ Int16 CPad::SniperModeLookUpDown(CPed *pPed)
                                        : 0;
 }
 
+// not in Android's source: from this binary. The stick the ped walks with while aiming in first person, the one
+// SniperModeLookLeftRight doesn't look with, when he may move (or the mouse aims) and isn't attached to anything
+Int16 CPad::sub_540dc0(CPed *pPed)
+{
+    if (DisablePlayerControls)
+        return 0;
+    Int16 Stick = 0;
+    if (bSniperAllowMovement || CCamera::m_bUseMouse3rdPerson)
+    {
+        if (pPed && pPed->m_pAttachToEntity)
+            Stick = 0;
+        else if (bSniperAimWithRightStick)
+            Stick = NewState.LeftStickX;
+        else
+            Stick = NewState.RightStickX;
+    }
+    return Stick;
+}
+
+// as sub_540dc0, for SniperModeLookUpDown's axis
+Int16 CPad::sub_540e20(CPed *pPed)
+{
+    if (DisablePlayerControls)
+        return 0;
+    Int16 Stick = 0;
+    if (bSniperAllowMovement || CCamera::m_bUseMouse3rdPerson)
+    {
+        if (pPed && pPed->m_pAttachToEntity)
+            Stick = 0;
+        else if (bSniperAimWithRightStick)
+            Stick = NewState.LeftStickY;
+        else
+            Stick = NewState.RightStickY;
+    }
+    return Stick;
+}
+
 // PC only: the radio's user-track skip
 bool CPad::UserTrackSkipButtonJustPressed()
 {

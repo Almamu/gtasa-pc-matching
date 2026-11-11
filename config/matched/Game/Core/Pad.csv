@@ -81,6 +81,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 540b80,src/Game/Core/Pad.cpp,?SniperZoomOut@CPad@@QAEEXZ,matching,80,90,,,,
 540bd0,src/Game/Core/Pad.cpp,?SniperModeLookLeftRight@CPad@@QAEFPAVCPed@@@Z,matching,240,90,,,,
 540cc0,src/Game/Core/Pad.cpp,?SniperModeLookUpDown@CPad@@QAEFPAVCPed@@@Z,matching,256,90,,,,
+540dc0,src/Game/Core/Pad.cpp,?sub_540dc0@CPad@@QAEFPAVCPed@@@Z,matching,96,90,,,,
+540e20,src/Game/Core/Pad.cpp,?sub_540e20@CPad@@QAEFPAVCPed@@@Z,matching,96,90,,,,
 540e80,src/Game/Core/Pad.cpp,?LookAroundLeftRight@CPad@@QAEFXZ,matching,256,90,,,,
 540f80,src/Game/Core/Pad.cpp,?LookAroundUpDown@CPad@@QAEFXZ,matching,192,90,,,,
 541040,src/Game/Core/Pad.cpp,?AimWeaponLeftRight@CPad@@QAEFPAVCPed@@@Z,matching,128,90,,,,
