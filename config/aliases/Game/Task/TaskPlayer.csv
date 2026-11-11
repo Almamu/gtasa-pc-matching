@@ -8,6 +8,7 @@ name,label
 ??_C@_09ENGNLBCG@playidles?$AA@,aPlayidles
 ??_C@_0L@BBOAMGHE@water_swim?$AA@,aWater_swim
 ??_C@_0O@BCEONOAF@water_ripples?$AA@,aWater_ripples
+??_C@_0P@BDDIHJGN@ProcPlyrWeapon?$AA@,aProcplyrweapon
 ??_ECTaskSimplePlayerOnFoot@@UAEPAXI@Z,_ZN23CTaskSimplePlayerOnFootD0Ev
 ??_ECTaskSimpleSwim@@UAEPAXI@Z,_ZN15CTaskSimpleSwimD0Ev
 ?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
@@ -27,6 +28,7 @@ name,label
 ?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,_ZNK19CPedGroupMembership9GetLeaderEv
 ?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
+?GetTaskEventResponse@CPedIntelligence@@QBEPAVCTask@@XZ,dummy_4B85B0
 ?GetTaskFighting@CPedIntelligence@@QBEPAVCTaskSimpleFight@@XZ,_ZNK16CPedIntelligence15GetTaskFightingEv
 ?GetTaskHold@CPedIntelligence@@QBEPAVCTaskSimpleHoldEntity@@_N@Z,_ZNK16CPedIntelligence11GetTaskHoldEb
 ?GetTaskSwim@CPedIntelligence@@QBEPAVCTaskSimpleSwim@@XZ,_ZNK16CPedIntelligence11GetTaskSwimEv
@@ -81,6 +83,7 @@ __local_src_Game_Task_TaskPlayer_?lastIdlePlayed@?5??PlayIdleAnimations@CTaskSim
 __local_src_Game_Task_TaskPlayer_?timeLastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,unk_c19664
 __local_src_Game_Task_TaskPlayer__FIGHTER_LOCKON_BREAKFIGHT_DISTSQR,unk_87086c
 __local_src_Game_Task_TaskPlayer__FIGHTER_NOLOCK_BREAKFIGHT_COUNTER,unk_870870
+__local_src_Game_Task_TaskPlayer__FORCE_CROUCH_RELOAD_ANIMS,unk_8d2fe8
 __local_src_Game_Task_TaskPlayer__GAME_ACCELERATION_CONST,unk_c19694
 __local_src_Game_Task_TaskPlayer__GAME_VELOCITY_CONST,unk_c1969c
 __local_src_Game_Task_TaskPlayer__G_fGravity,unk_c19698
@@ -164,3 +167,4 @@ __real@bfb2b8c3,unk_870944
 __real@c0000000,unk_858b18
 __real@c0490fdb,_minusPi
 __real@c28a0000,_?MaxDivingDepth
+_unk_8d610c,unk_8d610c

@@ -34,6 +34,10 @@
 #include "../Weapons/WeaponEffects.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Core/localisation.h"
+#include "TaskBasic.h"
+#include "../Ragdoll/IKChain.h"
 
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
     : CTaskSimple(),
@@ -349,6 +353,565 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     DestroyFxSystem();
     return true;
 }
+
+#ifdef NONMATCHING
+// Kept out of the headers: a new declaration there moves Stats.cpp's #1259 pad and Init_overlay.cpp's ReadIniFile.
+// TheCamera's byte at 0x20 (_pad1f[1]) is unnamed for the same reason
+#define ANIM_STEALTH_READY ((AnimationId)347)
+// Android's CWeapon::ms_fExtinguisherAimAngle
+extern "C" float unk_8d610c;
+
+// .data: Android's is a local of ProcessPlayerWeapon, set to true
+static bool FORCE_CROUCH_RELOAD_ANIMS = true;
+
+// Written from Android's source and the asm. PC has no crosshair test, no target vehicle and no magnetize target: the
+// melee code finds its target from the lock-on target, or the mouse's recruit ped. Android's GetEnterTargeting is
+// TargetJustDown() or TheCamera's byte at 0x20, its keyboard tests are CCamera::m_bUseMouse3rdPerson, and its
+// CheckForTargetToPutHandsUp is inline in the aiming branch. 4 bytes longer than the original (0x1924 against 0x1920):
+// - cl keeps pWeaponInfo in edi after the fire-type switch, where the original reloads it into ebx, and colours many
+//   scratch registers differently;
+// - ControlThrow's argument converts WeaponJustDown's result to a bool (`test al, al; setne al`), where the original
+//   pushes eax as it is;
+// - the crouched reload loads the anim group into edi before it calls GetCrouchReloadAnim, and the stealth path's first
+//   BlendAnimation loads the clump before its pushes, in the original.
+void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
+{
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    CWeaponInfo *pWeaponInfo =
+        CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), pPlayerPed->GetWeaponSkill());
+
+    if (pPlayerPed->GetPlayerData()->m_bHaveTargetSelected && !pPlayerPed->m_pEntLockOnTarget)
+    {
+        TheCamera.ClearPlayerWeaponMode();
+        CWeaponEffects::ClearCrossHair(pPlayerPed->GetPedType());
+    }
+
+    if (pWeaponInfo->GetCanAim())
+        pPlayerPed->SetShootingAccuracy(95);
+    else
+        pPlayerPed->SetShootingAccuracy(100);
+
+    if (pPad->WeaponJustDown(pPlayerPed) &&
+        (pPlayerPed->GetWeaponLockOnTarget() ||
+         (CCamera::m_bUseMouse3rdPerson && pPlayerPed->m_pMouseLockOnRecruitPed)))
+        pPlayerPed->PlayerHasJustAttackedSomeone();
+
+    if (!pPlayerPed->m_pFire && pWeaponInfo->GetFirstPerson())
+    {
+        if (pPad->TargetJustDown() || TheCamera._pad1f[1] ||
+            (pPad->GetTarget() && m_nLastFrameProcessed < CTimer::m_FrameCounter - 1))
+        {
+            if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER)
+                TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER, 0, 0);
+            else if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER_HS)
+            {
+                CPlayerPedData *pPlayerPedData = pPlayerPed->GetPlayerData();
+                pPlayerPedData->m_FireHSMissilePressedTime = CTimer::GetTimeInMilliseconds();
+                pPlayerPedData->m_LastHSMissileTarget = NULL;
+                TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER_HS, 0, 0);
+            }
+            else if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_SNIPERRIFLE)
+                TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SNIPER, 0, 0);
+            else if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CAMERA)
+                TheCamera.SetNewPlayerWeaponMode(CCam::MODE_CAMERA, 0, 0);
+            else
+                TheCamera.SetNewPlayerWeaponMode(CCam::MODE_M16_1STPERSON, 0, 0);
+            pPlayerPed->SetPedState(PED_SNIPER_MODE);
+            return;
+        }
+        else if (!TheCamera.Using1stPersonWeaponMode() &&
+                 (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER ||
+                  pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER_HS ||
+                  pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_SNIPERRIFLE ||
+                  pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CAMERA))
+        {
+            if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
+                pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->PlayerPassiveControlGun();
+            pPlayerPed->GetPlayerData()->m_bHaveTargetSelected = false;
+            return;
+        }
+    }
+    else if (!pPad->GetTarget() && pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER_HS)
+    {
+        CPlayerPedData *pPlayerPedData = pPlayerPed->GetPlayerData();
+        pPlayerPedData->m_FireHSMissilePressedTime = 0;
+        pPlayerPedData->m_LastHSMissileTarget = NULL;
+    }
+
+    if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE)
+    {
+        int8 nAttackCombo = 0;
+        bool bTargeting = false;
+        CPed *pTargetPed = NULL;
+        CAnimBlendAssociation *pStealthReadyAnim;
+
+        if (pPlayerPed->GetWeaponLockOnTarget() || pPad->GetTarget() ||
+            pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+        {
+            if (pPlayerPed->GetWeaponLockOnTarget() && pPlayerPed->GetWeaponLockOnTarget()->GetIsTypePed())
+                pTargetPed = (CPed *)pPlayerPed->GetWeaponLockOnTarget();
+            if (!pPlayerPed->GetWeaponLockOnTarget() && CCamera::m_bUseMouse3rdPerson &&
+                pPlayerPed->m_pMouseLockOnRecruitPed)
+                pTargetPed = pPlayerPed->m_pMouseLockOnRecruitPed;
+
+            if (pTargetPed && pPad->GetTarget() && pPlayerPed->GetPlayerData()->m_moveBlendRatio < 1.9f &&
+                pPlayerPed->GetMoveState() != PEDMOVE_SPRINT &&
+                !pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack() && pWeaponInfo->GetAnimGroup() &&
+                CAnimManager::GetAnimBlendAssoc(pWeaponInfo->GetAnimGroup())->GetAnimBlock() &&
+                CAnimManager::GetAnimBlendAssoc(pWeaponInfo->GetAnimGroup())->GetAnimBlock()->m_loaded &&
+                pPlayerPed->GetPedIntelligence()->TestForStealthKill(pTargetPed, false))
+            {
+                if (pPlayerPed->m_nPedFlags.bIsDucking)
+                {
+                    if (pPlayerPed->GetPedIntelligence()->GetTaskDuck(true) &&
+                        pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
+                        pStealthReadyAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->m_pRwObject);
+                    else
+                        pStealthReadyAnim = CAnimManager::BlendAnimation(
+                            (RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_STEALTH_READY, 8.0f);
+                }
+                else
+                    pStealthReadyAnim = CAnimManager::BlendAnimation(
+                        (RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_STEALTH_READY, 8.0f);
+            }
+            else
+            {
+                pStealthReadyAnim =
+                    RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STEALTH_READY);
+                if (pStealthReadyAnim)
+                    pStealthReadyAnim->SetBlendAmount(-2.0f);
+            }
+
+            if (pPlayerPed->GetWeaponLockOnTarget() || pPad->GetTarget())
+                bTargeting = true;
+            int8 nButtonPress = pPad->MeleeAttackJustDown(bTargeting);
+            if (nButtonPress && pStealthReadyAnim && pStealthReadyAnim->GetBlendAmount() > 0.5f && pTargetPed &&
+                pPlayerPed->GetPedIntelligence()->TestForStealthKill(pTargetPed, true))
+                nAttackCombo = MCOMMAND_STEALTH_KILL;
+            else if (nButtonPress == 1)
+                nAttackCombo = MCOMMAND_ATTACK_1;
+            else if (nButtonPress == 4)
+                nAttackCombo = MCOMMAND_ATTACK_2;
+            else if (nButtonPress == 3)
+                nAttackCombo = MCOMMAND_BLOCK;
+            else if (pPad->GetMeleeAttack() && pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW &&
+                     pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                nAttackCombo = MCOMMAND_ATTACK_1;
+
+            if (nAttackCombo == MCOMMAND_ATTACK_2 &&
+                CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy())
+                nAttackCombo = MCOMMAND_ATTACK_1;
+        }
+        else
+        {
+            if (pPad->MeleeAttackJustDown())
+                nAttackCombo = MCOMMAND_ATTACK_1;
+            pStealthReadyAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STEALTH_READY);
+            if (pStealthReadyAnim)
+                pStealthReadyAnim->SetBlendAmount(-2.0f);
+        }
+
+        if (nAttackCombo)
+        {
+            if (nAttackCombo == MCOMMAND_STEALTH_KILL)
+            {
+                CTask *pTaskKill = new CTaskSimpleStealthKill(true, pTargetPed, pWeaponInfo->GetAnimGroup());
+                pPlayerPed->GetPedIntelligence()->AddTaskPrimary(pTaskKill, false);
+
+                CPedDamageResponseCalculator damageResponseCalculator(
+                    pPlayerPed, 0.0f, pPlayerPed->GetWeapon()->GetWeaponType(), PED_SPHERE_CHEST, false);
+                CEventDamage event(pPlayerPed, CTimer::GetTimeInMilliseconds(),
+                                   pPlayerPed->GetWeapon()->GetWeaponType(), PED_SPHERE_CHEST, 0, false,
+                                   pTargetPed->m_nPedFlags.bInVehicle);
+                if (event.AffectsPed(pTargetPed))
+                {
+                    damageResponseCalculator.ComputeDamageResponse(pTargetPed, event.GetDamageResponseData(), false);
+                    pTargetPed->GetPedIntelligence()->AddEvent(event, false);
+                    CCrime::ReportCrime(CRIME_STAB_PED, pTargetPed, pPlayerPed);
+                    pPlayerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_STEALTH_KILL);
+                }
+                pPlayerPed->ClearWeaponTarget();
+            }
+            else if (!pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                pPlayerPed->GetPedIntelligence()->AddTaskSecondaryAttack(
+                    new CTaskSimpleFight(pPlayerPed->GetWeaponLockOnTarget(), nAttackCombo, 2000));
+            else if (pPlayerPed->GetPedIntelligence()->GetTaskFighting())
+                ((CTaskSimpleFight *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                    ->ControlFight(pPlayerPed->GetWeaponLockOnTarget(), nAttackCombo);
+        }
+        else if (pPlayerPed->GetPedIntelligence()->GetTaskFighting())
+        {
+            CTaskSimpleFight *pFightTask =
+                (CTaskSimpleFight *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack();
+            if (pPlayerPed->GetMoveState() == PEDMOVE_STILL && pPad->GetSprint())
+                pFightTask->ControlFight(pPlayerPed->GetWeaponLockOnTarget(), MCOMMAND_END_QUICK);
+            else if (pPlayerPed->GetPlayerData()->m_nChosenWeapon != pPlayerPed->m_nCurrentWeapon)
+                pFightTask->ControlFight(pPlayerPed->GetWeaponLockOnTarget(), MCOMMAND_END_SLOW);
+            else
+                pFightTask->ControlFight(pPlayerPed->GetWeaponLockOnTarget(), MCOMMAND_IDLE);
+        }
+    }
+    else if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_USE)
+    {
+        if (pPad->WeaponJustDown(NULL))
+        {
+            switch (pPlayerPed->GetWeapon()->GetWeaponType())
+            {
+            case WEAPONTYPE_DETONATOR:
+                pPlayerPed->GetWeapon()->Fire(pPlayerPed, &pPlayerPed->GetPosition(), &pPlayerPed->GetPosition(), NULL,
+                                              NULL, NULL);
+                break;
+            case WEAPONTYPE_NIGHTVISION:
+            case WEAPONTYPE_INFRARED:
+                if (!pPlayerPed->GetPedIntelligence()->GetTaskPrimary())
+                {
+                    pPlayerPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexUseGoggles(), false);
+                    pPlayerPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
+                }
+                break;
+            default:
+                break;
+            }
+        }
+    }
+    else if (pPad->GetWeapon(pPlayerPed))
+    {
+        if (pPlayerPed->GetMoveState() != PEDMOVE_SPRINT &&
+            pPlayerPed->GetPlayerData()->m_nChosenWeapon == pPlayerPed->m_nCurrentWeapon)
+        {
+            switch (pWeaponInfo->GetWeaponFireType())
+            {
+            case FIRETYPE_INSTANT_HIT:
+            case FIRETYPE_AREA_EFFECT:
+            {
+                int8 nCommand = GCOMMAND_FIRE;
+                if (CTaskSimpleUseGun::RequirePistolWhip(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget()))
+                    nCommand = GCOMMAND_PISTOLWHIP;
+                else if (pPlayerPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_RELOADING)
+                {
+                    if (!pPad->GetTarget() && !pPlayerPed->GetWeaponLockOnTarget() &&
+                        !pPlayerPed->GetPlayerData()->m_bFreeAiming)
+                        break;
+                    nCommand = GCOMMAND_AIM;
+                }
+
+                if (!pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                {
+                    pPlayerPed->GetPedIntelligence()->AddTaskSecondaryAttack(new CTaskSimpleUseGun(
+                        pPlayerPed->GetWeaponLockOnTarget(), CVector(0.0f, 0.0f, 0.0f), nCommand, 1, false));
+                    pPlayerPed->GetPlayerData()->m_fAttackButtonCounter = 0.0f;
+                }
+                else if (pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack()->GetTaskType() !=
+                         CTaskTypes::TASK_SIMPLE_USE_GUN)
+                    pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(
+                        pPlayerPed, ABORT_PRIORITY_URGENT, NULL);
+                else if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
+                    ((CTaskSimpleUseGun *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                        ->ControlGun(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), nCommand);
+
+                if (!pPad->GetTarget())
+                {
+                    if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_EXTINGUISHER)
+                        pPlayerPed->GetPlayerData()->m_fLookPitch = -unk_8d610c;
+                    else
+                        pPlayerPed->GetPlayerData()->m_fLookPitch = 0.0f;
+                }
+                break;
+            }
+            case FIRETYPE_PROJECTILE:
+                if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER ||
+                    pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER_HS)
+                {
+                    int8 nCommand = GCOMMAND_FIRE;
+                    if (pPlayerPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_RELOADING)
+                        nCommand = GCOMMAND_AIM;
+                    if (!pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                        pPlayerPed->GetPedIntelligence()->AddTaskSecondaryAttack(new CTaskSimpleUseGun(
+                            pPlayerPed->GetWeaponLockOnTarget(), CVector(0.0f, 0.0f, 0.0f), nCommand, 1, false));
+                    else if (pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack()->GetTaskType() !=
+                             CTaskTypes::TASK_SIMPLE_USE_GUN)
+                        pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(
+                            pPlayerPed, ABORT_PRIORITY_URGENT, NULL);
+                    else if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
+                        ((CTaskSimpleUseGun *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                            ->ControlGun(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), nCommand);
+                }
+                else if (!pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack() &&
+                         pPad->WeaponJustDown(pPlayerPed))
+                    pPlayerPed->GetPedIntelligence()->AddTaskSecondaryAttack(
+                        new CTaskSimpleThrowProjectile(NULL, CVector(0.0f, 0.0f, 0.0f)));
+                else if (pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack() &&
+                         pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack()->GetTaskType() !=
+                             CTaskTypes::TASK_SIMPLE_THROW)
+                    pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(
+                        pPlayerPed, ABORT_PRIORITY_URGENT, NULL);
+                else if (pPlayerPed->GetPedIntelligence()->GetTaskThrow())
+                    ((CTaskSimpleThrowProjectile *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                        ->ControlThrow(pPad->WeaponJustDown(pPlayerPed), NULL, NULL);
+                break;
+            case FIRETYPE_CAMERA:
+                if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA &&
+                    CTimer::GetTimeInMilliseconds() > pPlayerPed->GetWeapon()->m_nTimer)
+                {
+                    CVector offset(0.0f, 0.0f, 0.6f);
+                    offset = pPlayerPed->GetMatrix() * offset;
+                    pPlayerPed->GetWeapon()->Fire(pPlayerPed, &offset, NULL, NULL, NULL, NULL);
+                }
+                break;
+            default:
+                break;
+            }
+        }
+    }
+    else if (pPlayerPed->GetPedIntelligence()->GetTaskThrow())
+        ((CTaskSimpleThrowProjectile *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+            ->ControlThrow(true, NULL, NULL);
+
+    if (pPlayerPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_RELOADING &&
+        pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_RELOAD))
+    {
+        if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
+            ((CTaskSimpleUseGun *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                ->ControlGun(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), GCOMMAND_RELOAD);
+        else if (pPlayerPed->m_nPedFlags.bIsDucking)
+        {
+            if (pWeaponInfo->GetCrouchReloadAnim() && FORCE_CROUCH_RELOAD_ANIMS &&
+                pPlayerPed->GetPedIntelligence()->GetTaskDuck(true) &&
+                !pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
+            {
+                if (!RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject,
+                                                    pWeaponInfo->GetCrouchReloadAnim()))
+                    CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->m_animGroup,
+                                                 pWeaponInfo->GetCrouchReloadAnim(), 4.0f);
+            }
+        }
+        else
+        {
+            if (!RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetReloadAnim()))
+                CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->m_animGroup,
+                                             pWeaponInfo->GetReloadAnim(), 4.0f);
+        }
+    }
+
+    if (pPad->GetTarget() && pPlayerPed->GetPlayerData()->m_nChosenWeapon == pPlayerPed->m_nCurrentWeapon &&
+        (pPlayerPed->GetMoveState() != PEDMOVE_SPRINT || pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE) &&
+        !TheCamera.Using1stPersonWeaponMode())
+    {
+        if (pWeaponInfo->GetCanAim() && !pPlayerPed->GetPlayerData()->m_bFreeAiming)
+        {
+            if (!pPlayerPed->GetWeaponLockOnTarget())
+            {
+                if (!CCamera::m_bUseMouse3rdPerson)
+                {
+                    if (pPad->TargetJustDown() || TheCamera._pad1f[1] ||
+                        m_nLastFrameProcessed < CTimer::m_FrameCounter - 1)
+                        pPlayerPed->FindWeaponLockOnTarget();
+                }
+                else
+                    pPlayerPed->ClearWeaponTarget();
+            }
+            else
+            {
+                if (((CMaths::Abs(pPad->AimWeaponLeftRight(pPlayerPed)) > 100.0f ||
+                      CMaths::Abs(pPad->AimWeaponUpDown(pPlayerPed)) > 100.0f) &&
+                     !CGameLogic::IsCoopGameGoingOn()) ||
+                    !pPlayerPed->GetWeaponLockOnTarget() || CCamera::m_bUseMouse3rdPerson == true ||
+                    (pPlayerPed->GetWeaponLockOnTarget() && pPlayerPed->GetWeaponLockOnTarget()->GetIsTypePed() &&
+                     (!CPlayerPed::PedCanBeTargettedVehicleWise((CPed *)pPlayerPed->GetWeaponLockOnTarget()) ||
+                      (!CLocalisation::KickingWhenDown() &&
+                       (((CPed *)pPlayerPed->GetWeaponLockOnTarget())->GetPedState() == PED_DIE ||
+                        ((CPed *)pPlayerPed->GetWeaponLockOnTarget())->GetPedState() == PED_DEAD)))) ||
+                    pPlayerPed->DoesTargetHaveToBeBroken(pPlayerPed->GetWeaponLockOnTarget(),
+                                                         pPlayerPed->GetWeapon()) ||
+                    (!pPlayerPed->m_nPedFlags.bCanPointGunAtTarget &&
+                     !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(),
+                                                 pPlayerPed->GetWeaponSkill())
+                          ->GetCanAim()))
+                {
+                    pPlayerPed->ClearWeaponTarget();
+                    pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
+                }
+
+                if (pPlayerPed->GetWeaponLockOnTarget())
+                {
+                    if (pPad->ShiftTargetLeftJustDown())
+                        pPlayerPed->FindNextWeaponLockOnTarget(pPlayerPed->GetWeaponLockOnTarget(), true);
+                    if (pPad->ShiftTargetRightJustDown())
+                        pPlayerPed->FindNextWeaponLockOnTarget(pPlayerPed->GetWeaponLockOnTarget(), false);
+                }
+
+                // Android's CheckForTargetToPutHandsUp, inline (its own function doesn't inline)
+                if (CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+                        ->GetWeaponFireType() == FIRETYPE_INSTANT_HIT)
+                {
+                    CPed *pTargetPed = (CPed *)pPlayerPed->GetWeaponLockOnTarget();
+                    if (pTargetPed && pTargetPed->GetIsTypePed() &&
+                        pTargetPed->GetPedIntelligence()->IsInSeeingRange(pPlayerPed->GetPosition()))
+                    {
+                        CTask *task = pTargetPed->GetPedIntelligence()->GetTaskEventResponse();
+                        if (!task || task->GetTaskType() != CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
+                        {
+                            if (pPlayerPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_PISTOL_SILENCED)
+                                pPlayerPed->Say(CONTEXT_GLOBAL_PULL_GUN, 0, 1.0f, false, false, false);
+                            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pTargetPed);
+                            if (pPedGroup)
+                            {
+                                if (!CPedGroups::AreInSameGroup(pTargetPed, pPlayerPed))
+                                {
+                                    CEventGroupEvent groupEvent(pTargetPed, new CEventGunAimedAt(pPlayerPed));
+                                    pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
+                                }
+                            }
+                            else
+                            {
+                                CEventGunAimedAt event(pPlayerPed);
+                                pTargetPed->GetPedIntelligence()->AddEvent(event, false);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!pPlayerPed->GetWeaponLockOnTarget())
+                pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
+        }
+        else if (pPlayerPed->GetPlayerData()->m_bFreeAiming && pWeaponInfo->GetCanAim() &&
+                 (pPad->ShiftTargetLeftJustDown() || pPad->ShiftTargetRightJustDown()) &&
+                 !CCamera::m_bUseMouse3rdPerson)
+        {
+            if (pPlayerPed->GetWeaponLockOnTarget())
+            {
+                if (pPad->ShiftTargetLeftJustDown())
+                    pPlayerPed->FindNextWeaponLockOnTarget(pPlayerPed->GetWeaponLockOnTarget(), true);
+                if (pPad->ShiftTargetRightJustDown())
+                    pPlayerPed->FindNextWeaponLockOnTarget(pPlayerPed->GetWeaponLockOnTarget(), false);
+            }
+            else
+                pPlayerPed->FindNextWeaponLockOnTarget(NULL, pPad->ShiftTargetLeftJustDown());
+        }
+        else if (!pWeaponInfo->GetOnlyFreeAim() || pPlayerPed->GetWeaponLockOnTarget() ||
+                 pPlayerPed->GetPlayerData()->m_bFreeAiming)
+        {
+            if (CCamera::m_bUseMouse3rdPerson && pPlayerPed->GetPlayerData()->m_bFreeAiming)
+            {
+                bool bUseCrosshair = true;
+                if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE)
+                    bUseCrosshair = false;
+                pPlayerPed->Compute3rdPersonMouseTarget(bUseCrosshair);
+            }
+        }
+        else
+            pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
+
+        if (!pPlayerPed->GetWeaponLockOnTarget() && (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE ||
+                                                     pWeaponInfo->GetWeaponFireType() == FIRETYPE_PROJECTILE ||
+                                                     pWeaponInfo->GetWeaponFireType() == FIRETYPE_USE))
+            goto LOOK_AT;
+
+        if (pPlayerPed->GetWeaponLockOnTarget() &&
+            (pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE || pPlayerPed->m_nPedFlags.bIsDucking))
+            pPlayerPed->GetPlayerData()->m_bFreeAiming = false;
+
+        TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON, 0, 0);
+        if (pPlayerPed->GetWeaponLockOnTarget())
+            TheCamera.UpdateAimingCoors(pPlayerPed->GetWeaponLockOnTarget()->GetPosition());
+        else
+        {
+            CVector vecTarget = pPlayerPed->GetMatrix().GetForward();
+            vecTarget.z += CMaths::Sin(pPlayerPed->GetPlayerData()->m_fLookPitch);
+            vecTarget *= 5.0f;
+            vecTarget += pPlayerPed->GetPosition();
+            TheCamera.UpdateAimingCoors(vecTarget);
+        }
+
+        if (!pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+            pPlayerPed->GetPedIntelligence()->AddTaskSecondaryAttack(new CTaskSimpleUseGun(
+                pPlayerPed->GetWeaponLockOnTarget(), CVector(0.0f, 0.0f, 0.0f), GCOMMAND_AIM, 1, false));
+        else if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
+            ((CTaskSimpleUseGun *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                ->ControlGun(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), GCOMMAND_AIM);
+    }
+    else if ((pPad->GetTarget() || pPlayerPed->m_pAttachToEntity) &&
+             pPlayerPed->GetPlayerData()->m_nChosenWeapon == pPlayerPed->m_nCurrentWeapon &&
+             pPlayerPed->GetMoveState() != PEDMOVE_SPRINT && TheCamera.Using1stPersonWeaponMode())
+    {
+        if (!pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+            pPlayerPed->GetPedIntelligence()->AddTaskSecondaryAttack(new CTaskSimpleUseGun(
+                pPlayerPed->GetWeaponLockOnTarget(), CVector(0.0f, 0.0f, 0.0f), GCOMMAND_AIM, 1, false));
+        else if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
+            ((CTaskSimpleUseGun *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                ->ControlGun(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), GCOMMAND_AIM);
+    }
+    else
+    {
+        if ((pPlayerPed->GetWeaponLockOnTarget() || pPlayerPed->GetPlayerData()->m_bFreeAiming) &&
+            pPlayerPed->GetPedIntelligence()->GetTaskFighting())
+        {
+            if (pPlayerPed->GetPlayerData()->m_vecFightMovement.y < -0.5f)
+                pPlayerPed->GetPedIntelligence()->GetTaskFighting()->ControlFight(NULL, MCOMMAND_END_RUNAWAY);
+            else
+                pPlayerPed->GetPedIntelligence()->GetTaskFighting()->ControlFight(NULL, MCOMMAND_END_QUICK);
+        }
+
+        if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
+        {
+            if (!pPad->GetWeapon(NULL) &&
+                (pPad->GetPedWalkUpDown() > 50.0f || pPad->GetPedWalkUpDown() < -50.0f ||
+                 pPad->GetPedWalkLeftRight() > 50.0f || pPad->GetPedWalkLeftRight() < -50.0f))
+                pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->ControlGun(
+                    pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), GCOMMAND_END_NOW);
+            else
+                pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->PlayerPassiveControlGun();
+
+            if (!pWeaponInfo->GetAimWithArm() && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+                pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-TheCamera.Cams[TheCamera.ActiveCam].Front.x,
+                                                              TheCamera.Cams[TheCamera.ActiveCam].Front.y);
+
+            if (pPlayerPed->GetWeaponLockOnTarget() || pPlayerPed->GetPlayerData()->m_bFreeAiming)
+                pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->AbortIK(pPlayerPed);
+        }
+
+        if (pPlayerPed->GetWeaponLockOnTarget())
+            pPlayerPed->ClearWeaponTarget();
+        pPlayerPed->Clear3rdPersonMouseTarget();
+        pPlayerPed->GetPlayerData()->m_bFreeAiming = false;
+    }
+
+LOOK_AT:
+    pPlayerPed->GetPlayerData()->m_bHaveTargetSelected = pPlayerPed->GetWeaponLockOnTarget() ? true : false;
+
+    CEntity *currTarget = pPlayerPed->GetWeaponLockOnTarget();
+    bool targetOnGround = false;
+    if (currTarget && currTarget->GetIsTypePed())
+        targetOnGround =
+            ((CPed *)currTarget)->m_nPedFlags.bFallenDown || ((CPed *)currTarget)->GetPedState() == PED_DEAD;
+
+    if (currTarget && ((pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE &&
+                        (!pPlayerPed->GetPedIntelligence()->GetTaskFighting() || targetOnGround)) ||
+                       (!pPlayerPed->m_nPedFlags.bIsDucking && pWeaponInfo->GetAimWithArm())))
+    {
+        CVector playerToTarget = currTarget->GetPosition() - pPlayerPed->GetPosition();
+        if (DotProduct(playerToTarget, pPlayerPed->GetForward()) > 0.0f)
+        {
+            if (!g_ikChainMan.IsLooking(pPlayerPed) || g_ikChainMan.GetLookAtEntity(pPlayerPed) != currTarget)
+            {
+                int32 boneTag = -1;
+                if (currTarget->GetIsTypePed())
+                    boneTag = BONETAG_HEAD;
+                g_ikChainMan.LookAt("ProcPlyrWeapon", pPlayerPed, currTarget, 9999999, boneTag, NULL, false, 0.25f, 500,
+                                    3, false);
+            }
+            goto SET_LAST;
+        }
+    }
+
+    if (m_lastLookAtEntity && g_ikChainMan.IsLooking(pPlayerPed) &&
+        g_ikChainMan.GetLookAtEntity(pPlayerPed) == m_lastLookAtEntity)
+        g_ikChainMan.AbortLookAt(pPlayerPed, 250);
+SET_LAST:
+    m_lastLookAtEntity = currTarget;
+}
+#endif
 
 #ifdef NONMATCHING
 // cl inlines CGeneral::GetRandomNumberInRange(0, 4) (weighted 49 against inlT 74, the same with the loop written as a
