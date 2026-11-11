@@ -2008,8 +2008,8 @@ void CHud::DrawSubtitles()
                 CFont::SetCentreSize(
                     (RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.8f);
                 CFont::PrintString(
-                    (RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.5f +
-                        (HUD_X(140.0f) + HUD_X(8.0f)) + HUD_X(40.0f),
+                    ((RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.5f +
+                        (HUD_X(140.0f) + HUD_X(8.0f)) + HUD_X(40.0f)),
                     RsGlobal.screenHeight - HUD_Y(105.0f) - HUD_Y(2.0f), m_Message);
             }
             else
