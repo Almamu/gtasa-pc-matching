@@ -2163,9 +2163,9 @@ void CCarCtrl::TestWhetherToFirePlaneGuns(CVehicle *pPlane, CEntity *pTargetEnti
 }
 
 #ifdef NONMATCHING
-// Register allocation: the original tests the target in edx and reloads it from its argument for AddProjectile, with
-// the plane in ebp and its matrix kept in esi (forward in edi) across the out-of-line vector operators; ours keeps the
-// target in ebp and the plane in ebx, and reloads the matrix
+// Android's text, with GetMatrix() (m_pMat directly was 122 bytes off). 5 bytes differ: the original issues the fsqrt of
+// Distance before the first timer quotient's shr (cl after). Not moved by: brackets (pg.py, pg2.py), valued locals 1 to
+// 8, the timer test turned round, CMaths::Sqrt, Distance assigned apart, any draft block left out
 void CCarCtrl::PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity)
 {
     if (pTargetEntity)
