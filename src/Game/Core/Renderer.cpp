@@ -1112,10 +1112,7 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
     }
 }
 
-#ifdef NONMATCHING
-// One instruction is out of place: the original loads pNode after the first fadd of sectorCentreX, and this loads it
-// before. Moving the load down in the source does that, but then pList goes in esi where the original has edx: any
-// other definition between pList and pNode does it. Tried pList in each position, and CPtrList and CPtrListSingleLink.
+// The parentheses round the products load pNode after the first fadd, as the original does
 void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
 {
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 30 && BlockY < 30)
@@ -1126,8 +1123,8 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
         float distance;
         bool bPrioritySector = false;
 
-        float sectorCentreX = (BlockX - 15) * 200.0f + 100.0f;
-        float sectorCentreY = (BlockY - 15) * 200.0f + 100.0f;
+        float sectorCentreX = ((BlockX - 15) * 200.0f) + 100.0f;
+        float sectorCentreY = ((BlockY - 15) * 200.0f) + 100.0f;
         float diffX = sectorCentreX - ms_vecCameraPosition.x;
         float diffY = sectorCentreY - ms_vecCameraPosition.y;
         float distSqr = diffX * diffX + diffY * diffY;
@@ -1164,7 +1161,6 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
         }
     }
 }
-#endif
 
 int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix)
 {

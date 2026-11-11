@@ -534,8 +534,7 @@ void FxInfoNoise_c::Load(int32 fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-#ifdef NONMATCHING
-// Only scheduling differs: the original loads randomVec.y's fld ahead of settings (mov esi) and its fmul ahead of the lea.
+// The parentheses round the randoms schedule them as the original does
 void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings)
 {
     float time;
@@ -548,9 +547,9 @@ void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useC
     m_interpInfo.GetVal(values, time);
 
     RwV3d randomVec;
-    randomVec.x = (rand() % 10000) * 0.0002f - 1.0f;
-    randomVec.y = (rand() % 10000) * 0.0002f - 1.0f;
-    randomVec.z = (rand() % 10000) * 0.0002f - 1.0f;
+    randomVec.x = ((rand() % 10000) * 0.0002f - 1.0f);
+    randomVec.y = ((rand() % 10000) * 0.0002f - 1.0f);
+    randomVec.z = ((rand() % 10000) * 0.0002f - 1.0f);
 
     RwV3dNormalize(&randomVec, &randomVec);
     RwV3dScale(&randomVec, &randomVec, values[0] * dt);
@@ -564,7 +563,6 @@ void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useC
 
     RwV3dScale(&((MovementInfo_t *)settings)->vel, &((MovementInfo_t *)settings)->vel, origLen);
 }
-#endif
 
 FxInfoForce_c::FxInfoForce_c()
 {
@@ -846,9 +844,7 @@ void FxInfoJitter_c::Load(int32 fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-#ifdef NONMATCHING
-// Only the first two instructions after the RwV3dNormalize call differ: the original has the fld ahead of mov eax, settings.
-// A local for settings or for its pos, += and an inline for the randoms don't change it.
+// The parentheses round the randoms schedule them as the original does
 void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings)
 {
     float time;
@@ -861,16 +857,15 @@ void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool8 use
     m_interpInfo.GetVal(values, time);
 
     RwV3d randomVec;
-    randomVec.x = (rand() % 10000) * 0.0002f - 1.0f;
-    randomVec.y = (rand() % 10000) * 0.0002f - 1.0f;
-    randomVec.z = (rand() % 10000) * 0.0002f - 1.0f;
+    randomVec.x = ((rand() % 10000) * 0.0002f - 1.0f);
+    randomVec.y = ((rand() % 10000) * 0.0002f - 1.0f);
+    randomVec.z = ((rand() % 10000) * 0.0002f - 1.0f);
 
     RwV3dNormalize(&randomVec, &randomVec);
     RwV3dScale(&randomVec, &randomVec, values[0] * dt);
 
     RwV3dAdd(&((MovementInfo_t *)settings)->pos, &((MovementInfo_t *)settings)->pos, &randomVec);
 }
-#endif
 
 FxInfoRotSpeed_c::FxInfoRotSpeed_c()
 {

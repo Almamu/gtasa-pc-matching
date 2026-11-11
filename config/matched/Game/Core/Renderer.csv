@@ -49,7 +49,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 554230,src/Game/Core/Renderer.cpp,?SetupEntityVisibility@CRenderer@@SA?AW4VisibilityState@1@PAVCEntity@@AAM@Z,matching,1056,90,,,,
 554650,src/Game/Core/Renderer.cpp,?SetupBigBuildingVisibility@CRenderer@@SA?AW4VisibilityState@1@PAVCEntity@@AAM@Z,matching,496,90,,,,
 554840,src/Game/Core/Renderer.cpp,?ScanSectorList@CRenderer@@KAXHH@Z,matching,720,90,,,,
-554b10,src/Game/Core/Renderer.cpp,?ScanBigBuildingList@CRenderer@@KAXHH@Z,nonmatching,336,90,,,,
+554b10,src/Game/Core/Renderer.cpp,?ScanBigBuildingList@CRenderer@@KAXHH@Z,matching,336,90,,,,
 554c60,src/Game/Core/Renderer.cpp,?GetObjectsInFrustum@CRenderer@@SAHPAPAVCEntity@@MPAURwMatrixTag@@@Z,matching,592,90,,,,
 554eb0,src/Game/Core/Renderer.cpp,?ShouldModelBeStreamed@CRenderer@@SA_NPAVCEntity@@ABVCVector@@M@Z,matching,240,90,,,,
 554fa0,src/Game/Core/Renderer.cpp,?SetupLighting@CObject@@UAE_NXZ,matching,64,90,,,,

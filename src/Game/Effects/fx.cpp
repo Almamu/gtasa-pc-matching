@@ -193,9 +193,7 @@ void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
     }
 }
 
-#ifdef NONMATCHING
-// Right but for the calls in the loop. The original loads g_fx.m_fxSysSpark into ecx among the pushes and overrides it with
-// m_fxSysSpark2 if !useGravity, and a ternary or a local there change the registers of the whole function.
+// The parentheses round d's initialiser give the original's registers
 void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector vecMoveSpeed, bool8 useGravity,
                      float sparkSpread, float lifeMult)
 {
@@ -218,7 +216,7 @@ void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector
 
     for (int32 j = 0; j < num; j++)
     {
-        float d = 1.0f - (float)j / (float)num;
+        float d = (1.0f - (float)j / (float)num);
 
         CVector sparkDir = dir;
         sparkDir.x += CGeneral::GetRandomNumberInRange(-sparkSpread, sparkSpread);
@@ -239,7 +237,6 @@ void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector
         }
     }
 }
-#endif
 
 void Fx_c::AddTyreBurst(CVector &pos, CVector &dir)
 {

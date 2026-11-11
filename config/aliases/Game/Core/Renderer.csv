@@ -99,12 +99,14 @@ __local_src_Game_Core_Renderer__gfLowLodScaleMinHeight,unk_8cd808
 __local_src_Game_Core_Renderer__gfMinLighting,unk_863e08
 __local_src_Game_Core_Renderer__gpEntityList,unk_b76854
 __real@00000000,fZero
+__real@3c23d70a,unk_858c58
 __real@3ca3d70a,unk_858b38
 __real@3d800000,unk_858620
 __real@3d888889,unk_863e0c
 __real@3e8e38eb,unk_858630
 __real@3eb851ec,unk_863e10
 __real@3f000000,unk_858b8c
+__real@3f333333,unk_858cb0
 __real@3f800000,fOne
 __real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
@@ -115,6 +117,7 @@ __real@42700000,unk_858b34
 __real@42c80000,unk_858628
 __real@43160000,fTrainPlaneLODDistance
 __real@43340000,unk_85a994
+__real@43480000,unk_858a48
 __real@43960000,unk_858fd8
 __real@461c4000,unk_859aa4
 __real@479c4000,unk_863e14
