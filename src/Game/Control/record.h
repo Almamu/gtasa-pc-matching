@@ -34,9 +34,10 @@ public:
     float CoorsX;
     float CoorsY;
     float CoorsZ;
-    float GetSpeedX() { return SpeedX / 16383.5f; }
-    float GetSpeedY() { return SpeedY / 16383.5f; }
-    float GetSpeedZ() { return SpeedZ / 16383.5f; }
+    // In parentheses, a product with the getter's result multiplies by the reciprocal first, as InterpolateInfoForCar does
+    float GetSpeedX() { return (SpeedX / 16383.5f); }
+    float GetSpeedY() { return (SpeedY / 16383.5f); }
+    float GetSpeedZ() { return (SpeedZ / 16383.5f); }
     void SetSpeedX(float);
     void SetSpeedY(float);
     void SetSpeedZ(float);

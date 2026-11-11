@@ -1292,10 +1292,8 @@ void CVehicleModelInfo::SetCustomCarPlateText(char *pText)
         tabCustomPlateText[0] = 0;
 }
 
-#ifdef NONMATCHING
-// Only the return 0s differ: the original keeps the first where it is, falling into it from the test for boats, with the test
-// for trailers and those for 441 and 564 jumping back to it, and the seat position's has a copy of its own. Here they all go to one
-// further down
+// The else round everything after the boat test keeps that test's return 0, which the others jump back to, and the back
+// seat's own test, written the positive way, keeps its own copy at the end
 int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index)
 {
     UInt8 num_of_doors;
@@ -1306,43 +1304,45 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
 
     if (pModelInfo->GetVehicleClass() == VEHICLE_TYPE_BOAT)
         return 0;
-
-    if (pModelInfo->GetVehicleClass() == VEHICLE_TYPE_TRAILER)
-        return 0;
-
-    if (model_index == -1)
-        num_of_doors = 3;
-    else if (model_index == 407 || model_index == 508)
-        num_of_doors = 2;
-    else if (model_index == 425)
-        num_of_doors = 1;
     else
-        num_of_doors = pModelInfo->GetNumberOfDoors();
-
-    if (num_of_doors == 0)
     {
-        if (pModelInfo->GetVehicleClass() == VEHICLE_TYPE_BIKE || pModelInfo->GetVehicleClass() == VEHICLE_TYPE_BMX ||
-            pModelInfo->GetVehicleClass() == VEHICLE_TYPE_QUADBIKE || (pHandling->mFlags & MF_TANDEM_SEATING))
-        {
-            CVector vecSeatPos = pModelInfo->GetBackSeatPosn();
-            if (vecSeatPos.x == 0.0f && vecSeatPos.y == 0.0f && vecSeatPos.z == 0.0f)
-                return 0;
-        }
-        else if (model_index == 441 || model_index == 564)
+        if (pModelInfo->GetVehicleClass() == VEHICLE_TYPE_TRAILER)
             return 0;
 
-        return 1;
+        if (model_index == -1)
+            num_of_doors = 3;
+        else if (model_index == 407 || model_index == 508)
+            num_of_doors = 2;
+        else if (model_index == 425)
+            num_of_doors = 1;
+        else
+            num_of_doors = pModelInfo->GetNumberOfDoors();
+
+        if (num_of_doors == 0)
+        {
+            if (pModelInfo->GetVehicleClass() == VEHICLE_TYPE_BIKE || pModelInfo->GetVehicleClass() == VEHICLE_TYPE_BMX ||
+                pModelInfo->GetVehicleClass() == VEHICLE_TYPE_QUADBIKE || (pHandling->mFlags & MF_TANDEM_SEATING))
+            {
+                CVector vecSeatPos = pModelInfo->GetBackSeatPosn();
+                if (vecSeatPos.x != 0.0f || vecSeatPos.y != 0.0f || vecSeatPos.z != 0.0f)
+                    return 1;
+                return 0;
+            }
+            else if (model_index == 441 || model_index == 564)
+                return 0;
+
+            return 1;
+        }
+
+        if (pHandling->mFlags & MF_TANDEM_SEATING)
+            return MAX(0, (num_of_doors - 2) / 2);
+
+        if (model_index == 437 || model_index == 431)
+            return 8;
+
+        return num_of_doors - 1;
     }
-
-    if (pHandling->mFlags & MF_TANDEM_SEATING)
-        return MAX(0, (num_of_doors - 2) / 2);
-
-    if (model_index == 431 || model_index == 437)
-        return 8;
-
-    return num_of_doors - 1;
 }
-#endif
 
 // Static in Android, and not here only as its body is a draft that ReduceMaterialsInVehicle has to reach
 RpAtomic *UseReducedMaterialListCB(RpAtomic *pAtomic, void *pData);

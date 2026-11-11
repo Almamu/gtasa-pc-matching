@@ -78,6 +78,20 @@ public:
     static CDecisionMakerTypes *GetDecisionMakerTypes();
 };
 
+// 0x4810C0: only Android's ped group case, as the original tests ArrayToUse against SCRIPT_THING_PED_GROUP alone
+int32 CTheScripts::GetUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse)
+{
+    int32 UniqueId = -1;
+
+    switch (ArrayToUse)
+    {
+    case SCRIPT_THING_PED_GROUP:
+        UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << 16) | ArrayIndex;
+        break;
+    }
+    return UniqueId;
+}
+
 void CTheScripts::DrawScriptSpheres()
 {
     UInt32 loop;

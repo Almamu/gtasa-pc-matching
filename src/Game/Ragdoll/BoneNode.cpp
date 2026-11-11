@@ -113,54 +113,59 @@ int32 BoneNode_c::GetIdFromBoneTag(int32 boneTag)
     return -1;
 }
 
-#ifdef NONMATCHING
-// the frame and everything else agree, but the first half of the matrix: the original has fld real; fmul imag.x in 2 * w * x,
-// and this gets fld imag.x; fmul real, however it's written, or the terms swapped with brackets. The degenerate branch's two
-// halves come out in the other order too
+// Android's, but for the x and z angles, which PC keeps in floats like yr: the asm multiplies all four by 180.0f and
+// 1 / PI in single precision
 void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
 {
     float matrix[3][3];
-    float cy, sy, oneOverCy;
+    float cx, sx;
+    float sy, cy, yr;
+    float xr, zr;
+    float cz, sz;
 
-    float yy = 2.0f * quat->imag.y * quat->imag.y;
-
-    matrix[0][0] = 1.0f - yy - 2.0f * quat->imag.z * quat->imag.z;
-
-    float zw = 2.0f * quat->imag.z * quat->real;
-    float xy = 2.0f * quat->imag.x * quat->imag.y;
-
-    matrix[1][0] = zw + xy;
-    matrix[2][0] = 2.0f * quat->imag.z * quat->imag.x - 2.0f * quat->real * quat->imag.y;
-
-    float yz = 2.0f * quat->imag.z * quat->imag.y;
-    float wx = 2.0f * (quat->real * quat->imag.x);
-
-    matrix[2][1] = yz + wx;
-    matrix[2][2] = 1.0f - 2.0f * quat->imag.x * quat->imag.x - yy;
+    matrix[0][0] = 1.0f - (2.0f * quat->imag.y * quat->imag.y) - (2.0f * quat->imag.z * quat->imag.z);
+    matrix[1][0] = (2.0f * quat->imag.x * quat->imag.y) + (2.0f * quat->real * quat->imag.z);
+    matrix[2][0] = (2.0f * quat->imag.x * quat->imag.z) - (2.0f * quat->real * quat->imag.y);
+    matrix[2][1] = (2.0f * quat->imag.y * quat->imag.z) + (2.0f * quat->real * quat->imag.x);
+    matrix[2][2] = 1.0f - (2.0f * quat->imag.x * quat->imag.x) - (2.0f * quat->imag.y * quat->imag.y);
 
     sy = -matrix[2][0];
-    cy = sqrtf(1.0f - sy * sy);
-    euler->y = RADTODEG(atan2f(sy, cy));
+    cy = sqrt(1 - (sy * sy));
+    yr = atan2(sy, cy);
+    euler->y = (yr * 180.0f) / PI;
 
     if (sy != 1.0f && sy != -1.0f)
     {
-        oneOverCy = 1.0f / cy;
-        euler->x = RADTODEG(atan2f(matrix[2][1] * oneOverCy, matrix[2][2] * oneOverCy));
-        euler->z = RADTODEG(atan2f(matrix[1][0] * oneOverCy, matrix[0][0] * oneOverCy));
+        cx = matrix[2][2] / cy;
+        sx = matrix[2][1] / cy;
+        xr = atan2(sx, cx);
+        euler->x = (xr * 180.0f) / PI;
+
+        cz = matrix[0][0] / cy;
+        sz = matrix[1][0] / cy;
+        zr = atan2(sz, cz);
+        euler->z = (zr * 180.0f) / PI;
     }
     else
     {
-        float cx = 1.0f - 2.0f * quat->imag.x * quat->imag.x - 2.0f * quat->imag.z * quat->imag.z;
-        float sx = -(2.0f * quat->imag.y * quat->imag.z - 2.0f * quat->real * quat->imag.x);
-        euler->x = RADTODEG(atan2f(sx, cx));
-        euler->z = RADTODEG((float)atan2(0.0, 1.0));
+        matrix[1][1] = 1.0f - (2.0f * quat->imag.x * quat->imag.x) - (2.0f * quat->imag.z * quat->imag.z);
+        matrix[1][2] = (2.0f * quat->imag.y * quat->imag.z) - (2.0f * quat->real * quat->imag.x);
+        cx = matrix[1][1];
+        sx = -matrix[1][2];
+        xr = atan2(sx, cx);
+        euler->x = (xr * 180.0f) / PI;
+
+        cz = 1.0f;
+        sz = 0.0f;
+        zr = atan2(sz, cz);
+        euler->z = (zr * 180.0f) / PI;
     }
 }
 
-#endif
-
 // A draft, and out of the #ifdef as the code of Limit, which matches, depends on seeing this.
-// the last few lines: the original holds oneOverMag in a stack slot and pops the magnitude, and this keeps it in a register
+// Android's form, written into quat and divided by the magnitude: 4 bytes off, as the original loads `quat` into eax
+// before the magnitude sum's z term (fld st(1); fmul st(2)) and cl after it. The same sum with oneOverMag locals kept
+// oneOverMag in a register (56 bytes off); writing the sum with the real part first changed nothing
 void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
 {
     float rx, ry, rz;
@@ -190,18 +195,18 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     sc = cz * sx;
     ss = sx * sz;
 
-    float qx = cy * sc - sy * cs;
-    float qy = cc * sy + cy * ss;
-    float qz = cy * cs - sy * sc;
-    float qw = cy * cc + sy * ss;
+    quat->imag.x = cy * sc - sy * cs;
+    quat->imag.y = cc * sy + cy * ss;
+    quat->imag.z = cy * cs - sy * sc;
+    quat->real = cy * cc + sy * ss;
 
-    magnitude = qx * qx + qy * qy + qz * qz + qw * qw;
-    float oneOverMag = 1.0f / magnitude;
+    magnitude = quat->imag.x * quat->imag.x + quat->imag.y * quat->imag.y + quat->imag.z * quat->imag.z +
+                quat->real * quat->real;
 
-    quat->imag.x = qx * oneOverMag;
-    quat->imag.y = qy * oneOverMag;
-    quat->imag.z = qz * oneOverMag;
-    quat->real = qw * oneOverMag;
+    quat->imag.x /= magnitude;
+    quat->imag.y /= magnitude;
+    quat->imag.z /= magnitude;
+    quat->real /= magnitude;
 }
 
 BoneNodeManager_c g_boneNodeMan;

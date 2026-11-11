@@ -75,33 +75,15 @@ void CShadows::Init()
 
     CTxdStore::PopCurrentTxd();
 
-    // FAKEMATCH (#830): Android fills this in a loop of 8, which the original has unrolled into these stores; cl keeps
-    // the loop, whether a for or a do-while, over Int32, Int16 or UInt16
     Int32 C;
-    ShadowIndexList[0] = 0;
-    ShadowIndexList[1] = 2;
-    ShadowIndexList[2] = 1;
-    ShadowIndexList[3] = 0;
-    ShadowIndexList[4] = 3;
-    ShadowIndexList[5] = 2;
-    ShadowIndexList[6] = 0;
-    ShadowIndexList[7] = 4;
-    ShadowIndexList[8] = 3;
-    ShadowIndexList[9] = 0;
-    ShadowIndexList[10] = 5;
-    ShadowIndexList[11] = 4;
-    ShadowIndexList[12] = 0;
-    ShadowIndexList[13] = 6;
-    ShadowIndexList[14] = 5;
-    ShadowIndexList[15] = 0;
-    ShadowIndexList[16] = 7;
-    ShadowIndexList[17] = 6;
-    ShadowIndexList[18] = 0;
-    ShadowIndexList[19] = 8;
-    ShadowIndexList[20] = 7;
-    ShadowIndexList[21] = 0;
-    ShadowIndexList[22] = 9;
-    ShadowIndexList[23] = 8;
+    RwImVertexIndex *pIndex = ShadowIndexList;
+    for (C = 0; C < 8; C++)
+    {
+        *pIndex++ = 0;
+        *pIndex++ = C + 2;
+        *pIndex++ = C + 1;
+    }
+
     for (C = 0; C < 48; C++)
     {
         aStaticShadows[C].ID = 0;

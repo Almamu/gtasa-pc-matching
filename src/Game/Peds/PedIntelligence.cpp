@@ -3038,7 +3038,9 @@ const uint32 CInterestingEvents::ms_iScanFrequency = 500;
 #ifdef NONMATCHING
 // Only iTop's sum differs: the original loads m_fEventRadius and adds m_ScanOrigin.y (as iRight does with x), and cl
 // gives `fld y / fadd radius` whichever way round it's written. Tried: both orders, a reference or a copy of the origin,
-// a radius local, * 0.02f, 60.0f first, int/int32 casts, no fRadiusSqr, the statements in another order.
+// a radius local, * 0.02f, 60.0f first, int/int32 casts, no fRadiusSqr, the statements in another order. Android's
+// default: case for the gangs and its pInterstingEntity = pPed before the if were 86 bytes off: the gang test after the
+// switch and the if/else are what the original's case layout and registers are.
 void CInterestingEvents::ScanForNearbyEntities()
 {
     if (!g_InterestingEvents.IsActive())
@@ -3095,9 +3097,11 @@ void CInterestingEvents::ScanForNearbyEntities()
                     if (pPed->GetPedState() == PED_DEAD)
                         continue;
 
-                    CEntity *pInterstingEntity = pPed;
+                    CEntity *pInterstingEntity;
                     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
                         pInterstingEntity = pPed->m_pMyVehicle;
+                    else
+                        pInterstingEntity = pPed;
 
                     int iPedType = pPed->GetPedType();
                     switch (iPedType)
@@ -3111,13 +3115,9 @@ void CInterestingEvents::ScanForNearbyEntities()
                     case PEDTYPE_PROSTITUTE:
                         g_InterestingEvents.Add(EProzzyNearby, pInterstingEntity);
                         break;
-                    default:
-                        if (iPedType >= PEDTYPE_GANG1 && iPedType <= PEDTYPE_GANG10)
-                        {
-                            g_InterestingEvents.Add(EGangMemberNearby, pInterstingEntity);
-                        }
-                        break;
                     }
+                    if (iPedType >= PEDTYPE_GANG1 && iPedType <= PEDTYPE_GANG10)
+                        g_InterestingEvents.Add(EGangMemberNearby, pInterstingEntity);
                 }
             }
 
