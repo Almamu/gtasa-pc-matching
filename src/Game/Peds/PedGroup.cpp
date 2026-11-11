@@ -2,8 +2,7 @@
 // only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
 // header change flips it
 struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
-struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
-struct PedGroupPad10;
+struct PedGroupPad5;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1079,7 +1078,10 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 
 #ifdef NONMATCHING
 // all but two spots match: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this
-// sets al first, and the second GetEventType comparison loads the two events in another order (#56)
+// sets al first, and the second GetEventType comparison loads the two events in another order (#56). Taking the two
+// base events into locals first (`pHighest`, `pCurrent`, then `pHighest->GetEventType() == pCurrent->GetEventType()`)
+// gives the original's comparison, but a `CPed *pMember` local in the resync loop flips it back, so it goes by symbol
+// numbers. The resync jump stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

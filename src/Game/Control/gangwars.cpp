@@ -413,10 +413,10 @@ bool CGangWars::GangWarFightingGoingOn()
 
 bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
 {
-    // FAKEMATCH (#657): the original holds the strength as an int, where Android reads the byte in each comparison
-    Int32 Strength = pZoneInfo->aGangStrengths[1];
+    Int32 PlayerStrength = pZoneInfo->aGangStrengths[1];
+    Int32 TotalEnemyStrength = pZoneInfo->aGangStrengths[2] + pZoneInfo->aGangStrengths[0];
 
-    if (Strength != 0 && Strength >= pZoneInfo->aGangStrengths[2] + pZoneInfo->aGangStrengths[0])
+    if (PlayerStrength != 0 && PlayerStrength >= TotalEnemyStrength)
         return true;
     return false;
 }

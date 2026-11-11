@@ -77,8 +77,19 @@ public:
     // out of line here (41cc70, 50e420), inline in Android's header
     CVector GetRight() const;
     CVector GetUp() const;
-    // an inline in Android that PC does not inline
-    void SetOrientation(float ax, float ay, float az);
+    // inline as in Android: the large script handlers and CTaskUtilityLineUpPedWithCar::ProcessPed call its copy at
+    // 439a80, and the other callers inline it
+    void SetOrientation(float ax, float ay, float az)
+    {
+        if (m_pMat)
+        {
+            CVector vec = GetPosition();
+            m_pMat->SetRotate(ax, ay, az);
+            m_pMat->Translate(vec.x, vec.y, vec.z);
+        }
+        else
+            m_transform.SetHeading(az);
+    }
     CVector GetForward() const
     {
         if (m_pMat)

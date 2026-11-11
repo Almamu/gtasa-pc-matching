@@ -899,11 +899,9 @@ CPlantColEntEntry *CPlantColEntEntry::AddEntry(CEntity *pEntity)
 
     if (pColData)
     {
-        // FAKEMATCH (#879): only testing a 16-bit local gets the original's movsx after the branch
-        int16 nTris = pColData->m_nNoOfTriangles;
-        if (nTris > 0)
+        if (pColData->m_nNoOfTriangles > 0)
         {
-            const int32 numTris = nTris;
+            const int32 numTris = pColData->m_nNoOfTriangles;
             m_nNumTris = numTris;
             m_LocTriArray = (CPlantLocTri **)CMemoryMgr::Malloc(numTris * sizeof(CPlantLocTri *), 0);
 
