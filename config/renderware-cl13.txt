@@ -9,4 +9,3 @@ src/RenderWare/plugin/skin2/rpskin.c
 src/RenderWare/src/baframe.c
 src/RenderWare/world/babinwor.c
 src/RenderWare/world/baclump.c
-src/RenderWare/world/bageomet.c
