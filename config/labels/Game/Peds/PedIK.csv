@@ -5,8 +5,12 @@ _eh_unwind_5fe0e0_0,__placed_x5fe0e0,0
 _eh_unwind_5fe0e0_1,__placed_x5fe0e0,8
 _eh_unwind_5fe0e0_2,__placed_x5fe0e0,19
 _eh_unwind_5fe0e0_3,__placed_x5fe0e0,30
+_sub_5FD860,__placed_f5fd860,0
+_sub_5FD890,__placed_f5fd890,0
 _sub_5FD8F0,__placed_f5fd8f0,0
 _sub_5FD930,__placed_f5fd930,0
+loc_5fd879,__placed_f5fd860,25
+loc_5fd8a9,__placed_f5fd890,25
 loc_5fd910,__placed_f5fd8f0,32
 loc_5fd926,__placed_f5fd8f0,54
 loc_5fd97f,__placed_f5fd930,79

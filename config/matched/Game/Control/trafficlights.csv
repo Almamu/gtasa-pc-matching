@@ -1,5 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 49d1e0,src/Game/Control/trafficlights.cpp,?GetNum2dEffects@CBaseModelInfo@@QAEHXZ,matching,16,90,,,,
+49d1f0,src/Game/Control/trafficlights.cpp,?GetSpriteSize@CTimeCycle@@SAMXZ,matching,16,90,,,,
+49d200,src/Game/Control/trafficlights.cpp,?GetSpriteBrightness@CTimeCycle@@SAMXZ,matching,16,90,,,,
 49d220,src/Game/Control/trafficlights.cpp,?DoesLineSegmentIntersect@@YA_NMMMMMMMM@Z,matching,176,90,,,,
 49d2d0,src/Game/Control/trafficlights.cpp,?LightForCars1@CTrafficLights@@SAEXZ,matching,64,90,,,,
 49d310,src/Game/Control/trafficlights.cpp,?LightForCars2@CTrafficLights@@SAEXZ,matching,64,90,,,,

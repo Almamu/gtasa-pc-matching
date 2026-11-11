@@ -33,6 +33,7 @@ _ZN9CIplStore9RemoveIplEi,__placed_f404b20,0
 _eh_handler_405ec0,__placed_x405ec0,22
 _eh_unwind_405ec0_0,__placed_x405ec0,0
 _eh_unwind_405ec0_1,__placed_x405ec0,11
+_getObjectPool,__placed_f404570,0
 _sub_404190,__placed_f404190,0
 _sub_4041C0,__placed_f4041c0,0
 _sub_4041E0,__placed_f4041e0,0
@@ -52,8 +53,13 @@ _sub_404490,__placed_f404490,0
 _sub_4044A0,__placed_f4044a0,0
 _sub_4044B0,__placed_f4044b0,0
 _sub_4044C0,__placed_f4044c0,0
+_sub_4044E0,__placed_f4044e0,0
 _sub_4044F0,__placed_f4044f0,0
 _sub_404510,__placed_f404510,0
+_sub_404530,__placed_f404530,0
+_sub_404550,__placed_f404550,0
+_sub_404560,__placed_f404560,0
+_sub_404580,__placed_f404580,0
 _sub_4047C0,__placed_f4047c0,0
 _sub_4047D0,__placed_f4047d0,0
 _sub_4047E0,__placed_f4047e0,0

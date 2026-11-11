@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5fd860,src/Game/Peds/PedIK.cpp,?GetAimOffsetX@CWeaponInfo@@QAEM_N@Z,matching,48,90,,,,
+5fd890,src/Game/Peds/PedIK.cpp,?GetAimOffsetZ@CWeaponInfo@@QAEM_N@Z,matching,48,90,,,,
 5fd8c0,src/Game/Peds/PedIK.cpp,??0CPedIK@@QAE@PAVCPed@@@Z,matching,48,90,,,,
 5fd8f0,src/Game/Peds/PedIK.cpp,?GetWorldMatrix@CPedIK@@SAPAURwMatrixTag@@PAURwFrame@@PAU2@@Z,matching,64,90,,,,
 5fd930,src/Game/Peds/PedIK.cpp,?ExtractYawAndPitchWorld@CPedIK@@QAEXPAURwMatrixTag@@AAM1@Z,matching,304,90,,,,

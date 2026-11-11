@@ -40,6 +40,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5421a0,src/Game/Core/Physical.cpp,?SetListPtr@CEntryInfoNode@@QAEXPAVCPtrListDoubleLink@@@Z,matching,16,90,,,,
 5421b0,src/Game/Core/Physical.cpp,?Add@CEntryInfoNode@@QAEXAAVCEntryInfoList@@@Z,matching,32,90,,,,
 5421d0,src/Game/Core/Physical.cpp,?GetWasStanding@CPed@@QBE_NXZ,matching,16,90,,,,
+5421e0,src/Game/Core/Physical.cpp,?GetPostFx1Red@CTimeCycle@@SAMXZ,matching,16,90,,,,
+5421f0,src/Game/Core/Physical.cpp,?GetPostFx1Green@CTimeCycle@@SAMXZ,matching,16,90,,,,
+542200,src/Game/Core/Physical.cpp,?GetPostFx1Blue@CTimeCycle@@SAMXZ,matching,16,90,,,,
+542210,src/Game/Core/Physical.cpp,?GetPostFx2Red@CTimeCycle@@SAMXZ,matching,16,90,,,,
+542220,src/Game/Core/Physical.cpp,?GetPostFx2Green@CTimeCycle@@SAMXZ,matching,16,90,,,,
+542230,src/Game/Core/Physical.cpp,?GetPostFx2Blue@CTimeCycle@@SAMXZ,matching,16,90,,,,
 542240,src/Game/Core/Physical.cpp,?GetSkipLegCollision@CTaskSimpleClimb@@QAE_NXZ,matching,32,90,,,,
 542260,src/Game/Core/Physical.cpp,??0CPhysical@@QAE@XZ,matching,496,90,83c960,32,90,83c960
 542450,src/Game/Core/Physical.cpp,??1CPhysical@@UAE@XZ,matching,112,90,83c980,32,90,83c980
