@@ -287,6 +287,127 @@ bool CCarAI::EntitiesGoHeadOn(CEntity *pEnt1, CEntity *pEnt2)
     return true;
 }
 
+float CCarAI::GetCarToGoToCoors(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
+                                const bool bSetCruiseSpeed)
+{
+    switch (pVehicle->AutoPilot.Mission)
+    {
+    case CAutoPilot::MISSION_PARK_PERPENDICULAR:
+    case CAutoPilot::MISSION_PARK_PARALLEL:
+    case CAutoPilot::MISSION_PARK_PERPENDICULAR_2:
+    case CAutoPilot::MISSION_PARK_PARALLEL_2:
+        return CMaths::Sqrt(
+            (pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
+            (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
+    default:
+        if ((pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_GOTOCOORDINATES &&
+             pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE) ||
+            ABS(pTargetCoors->x - pVehicle->AutoPilot.TargetCoors.x) > 5.0f ||
+            ABS(pTargetCoors->y - pVehicle->AutoPilot.TargetCoors.y) > 5.0f)
+        {
+            pVehicle->AutoPilot.DrivingMode = iDrivingStyle;
+            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            if (bSetCruiseSpeed)
+                pVehicle->AutoPilot.CruiseSpeed = 20;
+            pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+            if (pVehicle->GetStatus() != STATUS_GHOST)
+                pVehicle->SetStatus(STATUS_PHYSICS);
+            pVehicle->AutoPilot.Mission =
+                CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false)
+                    ? CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE
+                    : CAutoPilot::MISSION_GOTOCOORDINATES;
+        }
+        break;
+    }
+    return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
+                        (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
+}
+
+float CCarAI::GetCarToGoToCoorsStraightLine(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
+                                            const bool bSetCruiseSpeed)
+{
+    if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE)
+    {
+        if (ABS(pTargetCoors->x - pVehicle->AutoPilot.TargetCoors.x) > 2.0f ||
+            ABS(pTargetCoors->y - pVehicle->AutoPilot.TargetCoors.y) > 2.0f)
+            pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
+    }
+    else
+    {
+        pVehicle->AutoPilot.DrivingMode = iDrivingStyle;
+        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        if (bSetCruiseSpeed)
+            pVehicle->AutoPilot.CruiseSpeed = 20;
+        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        if (pVehicle->GetStatus() != STATUS_GHOST)
+            pVehicle->SetStatus(STATUS_PHYSICS);
+        pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
+        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE;
+    }
+    float fDistance =
+        CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
+                     (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
+    return fDistance;
+}
+
+float CCarAI::GetCarToGoToCoorsAccurate(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
+                                        const bool bSetCruiseSpeed)
+{
+    if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE ||
+        pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE)
+    {
+        if (ABS(pTargetCoors->x - pVehicle->AutoPilot.TargetCoors.x) > 2.0f ||
+            ABS(pTargetCoors->y - pVehicle->AutoPilot.TargetCoors.y) > 2.0f)
+            pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
+    }
+    else
+    {
+        pVehicle->AutoPilot.DrivingMode = iDrivingStyle;
+        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        if (bSetCruiseSpeed)
+            pVehicle->AutoPilot.CruiseSpeed = 20;
+        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        if (pVehicle->GetStatus() != STATUS_GHOST)
+            pVehicle->SetStatus(STATUS_PHYSICS);
+        pVehicle->AutoPilot.Mission = CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false)
+                                          ? CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE
+                                          : CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE;
+    }
+    float fDistance =
+        CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
+                     (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
+    return fDistance;
+}
+
+float CCarAI::GetCarToGoToCoorsRacing(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
+                                      const bool bSetCruiseSpeed)
+{
+    if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_RACING ||
+        pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE)
+    {
+        if (ABS(pTargetCoors->x - pVehicle->AutoPilot.TargetCoors.x) > 2.0f ||
+            ABS(pTargetCoors->y - pVehicle->AutoPilot.TargetCoors.y) > 2.0f)
+            pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
+    }
+    else
+    {
+        pVehicle->AutoPilot.DrivingMode = iDrivingStyle;
+        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        if (bSetCruiseSpeed)
+            pVehicle->AutoPilot.CruiseSpeed = 20;
+        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        if (pVehicle->GetStatus() != STATUS_GHOST)
+            pVehicle->SetStatus(STATUS_PHYSICS);
+        pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
+        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_RACING;
+        CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false);
+    }
+    float fDistance =
+        CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
+                     (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
+    return fDistance;
+}
+
 void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
 {
     if (pVehicle->GetIsLawEnforcer())

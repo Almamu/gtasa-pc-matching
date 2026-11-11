@@ -11,6 +11,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 41cc00,src/Game/Control/carai.cpp,?GetSize@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,16,90,,,,
 41cc10,src/Game/Control/carai.cpp,?GetSlot@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@H@Z,dual,32,90,,,,
 41cd00,src/Game/Control/carai.cpp,?EntitiesGoHeadOn@CCarAI@@SA_NPAVCEntity@@0@Z,matching,304,90,,,,
+41ce30,src/Game/Control/carai.cpp,?GetCarToGoToCoors@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,384,90,,,,
+41cfb0,src/Game/Control/carai.cpp,?GetCarToGoToCoorsStraightLine@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,304,90,,,,
+41d0e0,src/Game/Control/carai.cpp,?GetCarToGoToCoorsAccurate@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,304,90,,,,
+41d210,src/Game/Control/carai.cpp,?GetCarToGoToCoorsRacing@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,320,90,,,,
 41d3d0,src/Game/Control/carai.cpp,?MellowOutChaseSpeed@CCarAI@@SAXPAVCVehicle@@@Z,matching,656,90,,,,
 41d660,src/Game/Control/carai.cpp,?MakeWayForCarWithSiren@CCarAI@@SAXPAVCVehicle@@@Z,matching,976,90,,,,
 41da30,src/Game/Control/carai.cpp,?UpdateCarAI@CCarAI@@SAXPAVCVehicle@@@Z,nonmatching,11632,90,837330,64,cc,837330
