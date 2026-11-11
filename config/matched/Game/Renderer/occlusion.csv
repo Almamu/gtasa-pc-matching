@@ -7,6 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 71d850,src/Game/Renderer/occlusion.cpp,?SetCenterZ@COccluder@@QAEXM@Z,matching,32,90,,,,
 71d870,src/Game/Renderer/occlusion.cpp,?GetLength@COccluder@@QAEMXZ,matching,32,90,,,,
 71d890,src/Game/Renderer/occlusion.cpp,?GetWidth@COccluder@@QAEMXZ,matching,32,90,,,,
+71d8b0,src/Game/Renderer/occlusion.cpp,?GetHeight@COccluder@@QAEMXZ,matching,32,90,,,,
 71d8d0,src/Game/Renderer/occlusion.cpp,?SetLength@COccluder@@QAEXM@Z,matching,32,90,,,,
 71d8f0,src/Game/Renderer/occlusion.cpp,?SetWidth@COccluder@@QAEXM@Z,matching,32,90,,,,
 71d910,src/Game/Renderer/occlusion.cpp,?SetHeight@COccluder@@QAEXM@Z,matching,32,90,,,,

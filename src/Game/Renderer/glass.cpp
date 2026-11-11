@@ -823,10 +823,6 @@ void CGlass::Render()
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 }
 
-#ifdef NONMATCHING
-// Scheduling only, 10 bytes: in the sphere's centre the original loads RelCoors.z (fld st(0)) before it adds 0x10 to
-// m_pMat for the forward vector, and multiplies by the up vector's z through m_pMat + 0x28 before adding 0x20; this
-// adds first. Tried: the dot products' operands swapped, RelCoors declared where it's set, non-const GetRight/GetUp.
 void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 {
     static UInt32 LastTimeGlassBroken;
@@ -862,8 +858,10 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 
                 RelCoors = Coors - pObject->GetPosition();
 
-                Sphere.m_vecCentre.x = DotProduct(RelCoors, pObject->GetMatrix().GetRight());
-                Sphere.m_vecCentre.y = DotProduct(RelCoors, pObject->GetMatrix().GetForward());
+                // FAKEMATCH (#1829): parentheses round the first two calls; without them cl adds 0x10 to m_pMat for the
+                // forward vector before it loads RelCoors.z, where the original loads it first
+                Sphere.m_vecCentre.x = (DotProduct(RelCoors, pObject->GetMatrix().GetRight()));
+                Sphere.m_vecCentre.y = (DotProduct(RelCoors, pObject->GetMatrix().GetForward()));
                 Sphere.m_vecCentre.z = DotProduct(RelCoors, pObject->GetMatrix().GetUp());
 
                 CCollision::CalculateTrianglePlanes(&colModel);
@@ -933,4 +931,3 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
         }
     }
 }
-#endif
