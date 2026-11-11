@@ -257,12 +257,14 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
 }
 
 #ifdef NONMATCHING
-/* Not recorded, as there's nowhere to put it: config/functions.csv has RwMatrixOrthoNormalize at 7f1920 as one 0x3e0-byte
- * function, where the original (and the SDK's object) is two: RwMatrixOrthoNormalize, a 0x10-byte `jmp` to this, and this
- * at 7f1930 (loc_7f1930). Comparing this one needs that row split. Even then it differs: the original takes its
- * arguments on the stack (cl 13 gives a static function that's only called a register convention, which a non-static
- * one avoids), loads the other operand first in most products, and takes each fabs as a compare and fchs in memory. */
-static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
+/* 7f1930, which RwMatrixOrthoNormalize jumps to. FAKEMATCH (#457): static in the SDK's object, whose compiler still
+ * passes its arguments on the stack, where cl gives a static that's only called a register convention. Closer with the
+ * tests in the order the original has its branches (the three degenerate axes last, each test `and eax, 4100h; jne`)
+ * and each fabs as `if (!(d >= 0)) d = -d` (`and eax, 100h; je`), but 0x13 bytes short: the original keeps two more
+ * dwords of stack, the second product of the cross product's y loads the other operand first, and after the first
+ * _rwInvSqrt it scales vpW's y and z as fld [mem], fmul st(1) and keeps them on the x87 stack for the second cross
+ * product, where cl reloads them. */
+RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 {
     RwV3d right, up, at, pos;
     RwV3d *vpU, *vpV, *vpW;
@@ -290,37 +292,55 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
         RwV3dScale(&at, &at, atRecip);
     }
 
-    if (rightRecip <= 0)
+    if (rightRecip > 0)
     {
-        vpU = &up;
-        vpV = &at;
-        vpW = &right;
-    }
-    else if (upRecip <= 0)
-    {
-        vpU = &at;
-        vpV = &right;
-        vpW = &up;
-    }
-    else if (atRecip <= 0)
-    {
-        vpU = &right;
-        vpV = &up;
-        vpW = &at;
-    }
-    else
-    {
-        const RwReal dotUA = (RwReal)fabs(RwV3dDotProduct(&up, &at));
-        const RwReal dotRA = (RwReal)fabs(RwV3dDotProduct(&right, &at));
-        const RwReal dotRU = (RwReal)fabs(RwV3dDotProduct(&right, &up));
-
-        if (dotUA < dotRA)
+        if (upRecip > 0)
         {
-            if (dotUA < dotRU)
+            if (atRecip > 0)
             {
-                vpU = &up;
-                vpV = &at;
-                vpW = &right;
+                RwReal dotUA = RwV3dDotProduct(&up, &at);
+                RwReal dotRA;
+                RwReal dotRU;
+
+                if (!(dotUA >= 0))
+                    dotUA = -dotUA;
+                dotRA = RwV3dDotProduct(&right, &at);
+                if (!(dotRA >= 0))
+                    dotRA = -dotRA;
+                dotRU = RwV3dDotProduct(&right, &up);
+                if (!(dotRU >= 0))
+                    dotRU = -dotRU;
+
+                if (dotUA < dotRA)
+                {
+                    if (dotUA < dotRU)
+                    {
+                        vpU = &up;
+                        vpV = &at;
+                        vpW = &right;
+                    }
+                    else
+                    {
+                        vpU = &right;
+                        vpV = &up;
+                        vpW = &at;
+                    }
+                }
+                else
+                {
+                    if (dotRA < dotRU)
+                    {
+                        vpU = &at;
+                        vpV = &right;
+                        vpW = &up;
+                    }
+                    else
+                    {
+                        vpU = &right;
+                        vpV = &up;
+                        vpW = &at;
+                    }
+                }
             }
             else
             {
@@ -331,19 +351,16 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
         }
         else
         {
-            if (dotRA < dotRU)
-            {
-                vpU = &at;
-                vpV = &right;
-                vpW = &up;
-            }
-            else
-            {
-                vpU = &right;
-                vpV = &up;
-                vpW = &at;
-            }
+            vpU = &at;
+            vpV = &right;
+            vpW = &up;
         }
+    }
+    else
+    {
+        vpU = &up;
+        vpV = &at;
+        vpW = &right;
     }
 
     RwV3dCrossProduct(vpW, vpU, vpV);
@@ -593,15 +610,16 @@ RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *
     return dst;
 }
 
-#ifdef NONMATCHING
-/* Not recorded: see MatrixOrthoNormalize. The original is `jmp MatrixOrthoNormalize` and ten nops. */
+/* FAKEMATCH (#457): MatrixOrthoNormalize is static in the SDK's object; external, its arguments stay on the stack and
+ * this is the original's `jmp` to it */
+RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src);
+
 RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 {
-    MatrixOrthoNormalize(dst, src);
-
-    return dst;
+    return MatrixOrthoNormalize(dst, src);
 }
 
+#ifdef NONMATCHING
 /* The original loads the other operand first in some products (fld axis->y, fmul axis->z where this has fld axis->z,
  * fmul axis->y) and squares each axis component as fld, fld st(0), fmulp. The inlined RwMatrixMultiply calls also
  * differ, as in RwMatrixTransform. */
