@@ -2512,7 +2512,10 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 // Four bytes differ: in the first CalculateMapLimits, inlined, the original adds map_limit_right as MAP_OFFSET_X +
 // NEW_MAP_SCALE (fld [0x68]; fadd [0x64]) and this as NEW_MAP_SCALE + MAP_OFFSET_X; the second one, the same inline at
 // the end, comes out like the original's. The sum's operand order, the four limits written out in any order, the
-// centre's lines before the limits and an explicit reciprocal made no difference
+// centre's lines before the limits and an explicit reciprocal made no difference. It follows the amount of code further
+// down: deleting both blip-text loops of the space-bar menu (and nothing less found) gives the original's order. Also
+// tried: parentheses on every assignment and argument, dummy locals (1-16), the inline levels of the time and mouse
+// getters, the loops' index types and scope, memcpy for the strcpys, and the other draft blocks left out one at a time
 // Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
