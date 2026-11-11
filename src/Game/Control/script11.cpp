@@ -1355,16 +1355,17 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
 #endif
 
 #ifdef NONMATCHING
-// Two cases differ (62 bytes): TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM's speed is loaded and compared one instruction
-// earlier in the original, among the stores of the other parameters; and GET_CAR_CHAR_IS_USING's in-car branch keeps
-// m_pMyVehicle in edi and tests it there (je to the -1 store, then mov eax, edi), where cl keeps it in edi for the
-// test after the join. Statement orders, const-ness, scoped locals, a ternary or an if-else for the task branch and
-// for the store, and a NULL first changed nothing or moved more.
+// Only TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM differs (14 bytes): the original loads the speed and compares it one
+// instruction earlier, among the stores of the other parameters. Statement orders, const-ness, scoped locals, Android's
+// `* PI / 180.0f` for the heading, a ternary for the speed and a compare of the parameter itself changed nothing or
+// moved more.
 // Android's, with PC's differences: 2044 has no line limit or aspect correction and keeps the screen coordinates as
 // they are; 2015 and 2064 swap their bounds in place (2064 with Z too, where Android uses MIN and MAX); the compare
 // flags of 2007, 2014, 2045, 2048, 2072, 2078 to 2080 and 2099 are set and cleared around the test; 2024 goes through
 // the flag; 2037 tests m_nSpecialColModel > -1; 2069 clamps each member with two ifs; 2085 is an if-else chain;
-// 2021 and 2022 default the index to -1 first and read the next parameter into a local.
+// 2021 and 2022 default the index to -1 first and read the next parameter into a local; 2065 sets the vehicle in ifs,
+// the in-car one tested on its own (a test that only changes the code), which keeps it in edi for a test before
+// the join.
 Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -2099,7 +2100,14 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         if (pPed->m_nPedFlags.bInVehicle)
         {
-            pVehicle = pPed->m_pMyVehicle;
+            if (pPed->m_pMyVehicle)
+            {
+                pVehicle = pPed->m_pMyVehicle;
+            }
+            else
+            {
+                pVehicle = NULL;
+            }
         }
         else
         {
@@ -2109,7 +2117,14 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
                 pTask =
                     pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
             }
-            pVehicle = pTask ? ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle() : NULL;
+            if (pTask)
+            {
+                pVehicle = ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle();
+            }
+            else
+            {
+                pVehicle = NULL;
+            }
         }
         if (pVehicle)
         {
