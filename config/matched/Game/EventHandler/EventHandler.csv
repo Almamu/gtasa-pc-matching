@@ -24,6 +24,16 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b88d0,src/Game/EventHandler/EventHandler.cpp,?GetTaskType@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UBEHXZ,matching,16,90,,,,
 4b88e0,src/Game/EventHandler/EventHandler.cpp,??_GCTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z,matching,32,90,,,,
 4b8900,src/Game/EventHandler/EventHandler.cpp,??1CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAE@XZ,matching,16,90,,,,
+4b8920,src/Game/EventHandler/EventHandler.cpp,??0CTaskComplexCarDriveMissionFleeScene@@QAE@PAVCVehicle@@@Z,matching,48,90,,,,
+4b8950,src/Game/EventHandler/EventHandler.cpp,?Clone@CTaskComplexCarDriveMissionFleeScene@@UBEPAVCTask@@XZ,matching,112,90,83a850,32,cc,83a850
+4b89c0,src/Game/EventHandler/EventHandler.cpp,?GetTaskType@CTaskComplexCarDriveMissionFleeScene@@UBEHXZ,matching,16,90,,,,
+4b89d0,src/Game/EventHandler/EventHandler.cpp,??_GCTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z,matching,32,90,,,,
+4b89f0,src/Game/EventHandler/EventHandler.cpp,??1CTaskComplexCarDriveMissionFleeScene@@UAE@XZ,matching,16,90,,,,
+4b8a00,src/Game/EventHandler/EventHandler.cpp,??0CTaskComplexCarDriveMissionKillPed@@QAE@PAVCVehicle@@PAVCEntity@@@Z,matching,48,90,,,,
+4b8a30,src/Game/EventHandler/EventHandler.cpp,?Clone@CTaskComplexCarDriveMissionKillPed@@UBEPAVCTask@@XZ,matching,112,90,83a870,32,cc,83a870
+4b8aa0,src/Game/EventHandler/EventHandler.cpp,?GetTaskType@CTaskComplexCarDriveMissionKillPed@@UBEHXZ,matching,16,90,,,,
+4b8ab0,src/Game/EventHandler/EventHandler.cpp,??_GCTaskComplexCarDriveMissionKillPed@@UAEPAXI@Z,matching,32,90,,,,
+4b8ad0,src/Game/EventHandler/EventHandler.cpp,??1CTaskComplexCarDriveMissionKillPed@@UAE@XZ,matching,16,90,,,,
 4b8b90,src/Game/EventHandler/EventHandler.cpp,?IsRespondingToEvent@CEventHandlerHistory@@QBE_NH@Z,matching,96,90,,,,
 4b8bf0,src/Game/EventHandler/EventHandler.cpp,?StoreActiveEvent@CEventHandlerHistory@@AAEXXZ,matching,48,90,,,,
 4b8ca0,src/Game/EventHandler/EventHandler.cpp,?GetCurrentEvent@CEventHandlerHistory@@QBEPAVCEvent@@XZ,matching,16,90,,,,

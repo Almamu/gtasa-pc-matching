@@ -54,6 +54,8 @@ name,label
 ??_C@_0BG@PAHGOCHN@CompPlayerCollPedResp?$AA@,aCompplayercoll
 ??_C@_0BH@NJHMBEDM@CompVehiclePotCollResp?$AA@,aCompvehiclepot
 ??_C@_0BJ@OAFOEHOA@EventChatPartnerResponse?$AA@,aEventchatpartn
+??_ECTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z,??_GCTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z
+??_ECTaskComplexCarDriveMissionKillPed@@UAEPAXI@Z,??_GCTaskComplexCarDriveMissionKillPed@@UAEPAXI@Z
 ??_ECTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAXI@Z,??_GCTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAXI@Z
 ??_ECTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z,??_GCTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z
 ??_ECTaskSimpleOnEscalator@@UAEPAXI@Z,??_GCTaskSimpleOnEscalator@@UAEPAXI@Z
@@ -106,6 +108,8 @@ name,label
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetSenseRange@CPedIntelligence@@QBEMXZ,sub_4abea0
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
+?GetTaskType@CTaskComplexCarDriveMissionFleeScene@@UBEHXZ,_ZNK36CTaskComplexCarDriveMissionFleeScene11GetTaskTypeEv
+?GetTaskType@CTaskComplexCarDriveMissionKillPed@@UBEHXZ,_ZNK34CTaskComplexCarDriveMissionKillPed11GetTaskTypeEv
 ?GetTaskType@CTaskComplexUseClosestFreeScriptedAttractorRun@@UBEHXZ,_ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun11GetTaskTypeEv
 ?GetTaskType@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UBEHXZ,_ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleOnEscalator@@UBEHXZ,_ZNK22CTaskSimpleOnEscalator11GetTaskTypeEv
