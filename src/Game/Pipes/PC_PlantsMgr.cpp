@@ -222,8 +222,8 @@ static bool _IsLocTriVisible(CPlantLocTri *pLocTri)
     return false;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _IsLocTriVisible, which cl would otherwise drop. Only the third
-// colour's scheduling differs: the original has its shr ahead of the store of the second, and the loop padding follows from that.
+// The light is scaled by 255 in each term, which cl factors out: written as one product of the sum, it schedules the third
+// colour's shr after the store of the second
 void CPlantMgr::Render()
 {
     if (g_fx.GetFxQuality() == 0)
@@ -288,7 +288,7 @@ void CPlantMgr::Render()
 
                         float lightDay = (pLocTri->m_nLighting & 0xF) / 30.0f;
                         float lightNight = (pLocTri->m_nLighting >> 4) / 30.0f;
-                        uint8 light = (lightDay * (1.0f - balance) + lightNight * balance) * 255.0f;
+                        uint8 light = lightDay * (1.0f - balance) * 255.0f + lightNight * balance * 255.0f;
                         plant.color.red = (uint32)plant.color.red * light >> 8;
                         plant.color.green = (uint32)plant.color.green * light >> 8;
                         plant.color.blue = (uint32)plant.color.blue * light >> 8;
