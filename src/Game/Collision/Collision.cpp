@@ -67,16 +67,14 @@ bool CCollision::TestSphereSphere(const CColSphere &sphereA, const CColSphere &s
 
 void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &colPoint);
 
-#ifdef NONMATCHING
-// 13 bytes: after the three depths, the original copies the position (push esi; mov esi, [edx]) before it stores
-// fDepthZ, and this stores fDepthZ first. A conditional or if-else form, a local copy, SetPosition moved up or
-// down, 0.5f for 2.0f and one to seven dead locals didn't change it
+// The parentheses round the depths' differences (z's is the one that counts) make the original copy the position
+// (push esi; mov esi, [edx]) before it stores fDepthZ; without them cl stores fDepthZ first
 void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &colPoint)
 {
     CVector vecDistanceAlt = vec - (box.m_vecMax + box.m_vecMin) / 2.0f;
-    float fDepthX = vecDistanceAlt.x > 0.0f ? box.m_vecMax.x - vec.x : vec.x - box.m_vecMin.x;
-    float fDepthY = vecDistanceAlt.y > 0.0f ? box.m_vecMax.y - vec.y : vec.y - box.m_vecMin.y;
-    float fDepthZ = vecDistanceAlt.z > 0.0f ? box.m_vecMax.z - vec.z : vec.z - box.m_vecMin.z;
+    float fDepthX = vecDistanceAlt.x > 0.0f ? (box.m_vecMax.x - vec.x) : (vec.x - box.m_vecMin.x);
+    float fDepthY = vecDistanceAlt.y > 0.0f ? (box.m_vecMax.y - vec.y) : (vec.y - box.m_vecMin.y);
+    float fDepthZ = vecDistanceAlt.z > 0.0f ? (box.m_vecMax.z - vec.z) : (vec.z - box.m_vecMin.z);
 
     colPoint.SetPosition(vec);
 
@@ -105,7 +103,6 @@ void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &
         colPoint.SetDepth(fDepthZ);
     }
 }
-#endif
 
 // Parentheses round each side's sum, as written here, give the original's load order in the y test (radius first);
 // without them cl loads y first whichever way round the sum is written
@@ -1530,14 +1527,12 @@ bool CCollision::SphereCastVsBBox(CColSphere *pA, CColSphere *pB, CColBox *pBox)
     return false;
 }
 
-#ifdef NONMATCHING
-// 11 bytes: the original multiplies pNormal->z and ->y by pRD's (fld [edx + 8] before it loads pRD into esi), and
-// this loads pRD's first. DotProduct either way round, the sum written out in the original's order and s >= t made no
-// difference. Nothing calls it here: SphereCastVersusVsPoly has the same test inline
+// The parentheses round t's dot product give the original's order in s's (pNormal->z loaded before pRD), where
+// neither order of DotProduct's arguments nor the sum written out did
 int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVector *pNormal, CVector *pVert)
 {
     CVector d = *pVert - *pRS;
-    float t = DotProduct(d, *pNormal);
+    float t = (DotProduct(d, *pNormal));
 
     if (t > 0.0f)
         return false;
@@ -1551,7 +1546,6 @@ int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVect
 
     return true;
 }
-#endif
 
 int32 CCollision::GetPrincipleAxis(CVector *pNormal)
 {
