@@ -10,6 +10,7 @@ other `mov reg, imm` / `test reg, reg` pair in the game's listings has cl's orde
 same function has the crack's swapped base and index (`[esi + eax]` for `[eax + esi]`), so it's most likely the crack's
 assembler again.
 
-**Try:** nothing in the source changes it (`!= 0`, `== true`, a separate `m_pMyVehicle` test). Keep the function as a
-draft saying so; `test` is commutative, so a tools change that compares its two register operands as a set would let
-`--equivalent` take it.
+**Try:** nothing in the source changes it (`!= 0`, `== true`, a separate `m_pMyVehicle` test), and nothing needs to:
+since 2026-11-11 `--equivalent` takes a `test` of two registers either way round where SecuROM rewrote the bytes
+(docs/decompiling.md, "Where the rewritten forms come from", has the evidence), and `dual.py` says `TellGangMembersTo`
+is dual with it.
