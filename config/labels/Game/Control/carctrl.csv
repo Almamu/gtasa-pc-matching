@@ -9,6 +9,7 @@ CTask_858EB0__constructor,__placed_f421150,0
 IsCheatActive,__placed_f407400,0
 ZNK25CEventAcquaintancePedHate13CloneEditableEv,__placed_f420f50,0
 _CPool_CVehicle__handleOf,__placed_f424160,0
+_ZN6CMaths3AbsEf,__placed_f406d10,0
 _ZN8CCarCtrl11ChooseModelEPi,__placed_f424ce0,0
 _ZN8CCarCtrl12CreateConvoyEP8CVehiclei,__placed_f42c740,0
 _ZN8CCarCtrl12InitSequenceEi,__placed_f421740,0
@@ -52,6 +53,7 @@ _ZN8CCarCtrl4InitEv,__placed_f4212e0,0
 _ZN8CCarCtrl6ReInitEv,__placed_f4213b0,0
 _ZNK25CEventAcquaintancePedHate12GetEventTypeEv,__placed_f420f40,0
 _ZNK25CEventAcquaintancePedHate16GetEventPriorityEv,__placed_f420fd0,0
+__fabs,__placed_f406d10,0
 _eh_handler_420f50,__placed_x420f50,11
 _eh_handler_421440,__placed_x421440,110
 _eh_handler_425440,__placed_x425440,16

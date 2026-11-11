@@ -1,5 +1,6 @@
 label,base,offset
 ??_GCQuadTreeNode@@UAEPAXI@Z,__placed_f404590,0
+_CPool_CCollisionFile__allocate,__placed_f411030,0
 _CPool_CCollisionFile__constructor,__placed_f410f80,0
 _ZN9CColStore10AddColSlotEPKc,__placed_f411140,0
 _ZN9CColStore10InitialiseEv,__placed_f4113f0,0
@@ -102,6 +103,9 @@ loc_410f4e,__placed_f410ec0,142
 loc_410f60,__placed_f410ec0,160
 loc_410fb5,__placed_f410f80,53
 loc_410fd4,__placed_f410f80,84
+loc_411037,__placed_f411030,7
+loc_411051,__placed_f411030,33
+loc_411092,__placed_f411030,98
 loc_4110ce,__placed_f4110a0,46
 loc_4111bf,__placed_f411140,127
 loc_4111c3,__placed_f411140,131

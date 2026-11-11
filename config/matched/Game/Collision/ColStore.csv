@@ -21,6 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 410e60,src/Game/Collision/ColStore.cpp,?LoadAllCollision@CColStore@@SAXXZ,matching,96,90,,,,
 410ec0,src/Game/Collision/ColStore.cpp,?BoundingBoxesPostProcess@CColStore@@SAXXZ,matching,192,90,,,,
 410f80,src/Game/Collision/ColStore.cpp,??0?$CPool@UColDef@@U1@@@QAE@HPBD@Z,dual,96,90,,,,
+411030,src/Game/Collision/ColStore.cpp,?New@?$CPool@UColDef@@U1@@@QAEPAUColDef@@XZ,dual,112,90,,,,
 4110a0,src/Game/Collision/ColStore.cpp,?Delete@?$CPool@UColDef@@U1@@@QAEXPAUColDef@@@Z,matching,64,90,,,,
 411140,src/Game/Collision/ColStore.cpp,?AddColSlot@CColStore@@SAHPBD@Z,dual,496,90,,,,
 411330,src/Game/Collision/ColStore.cpp,?RemoveColSlot@CColStore@@SAXH@Z,dual,160,90,,,,

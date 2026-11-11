@@ -209,7 +209,7 @@ public:
     // 13: AREA_CODE_ALL
     bool IsInArea(int32 area) { return GetAreaCode() == area || GetAreaCode() == 13; }
     bool LivesInThisNonOverlapSector(Int32 x, Int32 y);
-    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == 13; }
+    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == 13 ? true : false; }
     void RegisterReference(CEntity **ppAddress);
     void ProcessLightsForEntity();
     bool GetIsOnScreen();

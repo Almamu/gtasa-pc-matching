@@ -1,6 +1,8 @@
 label,base,offset
 ??1CTaskComplexBeStill@@UAE@XZ,__placed_f5f6700,0
+??1CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAE@XZ,__placed_f5f67e0,0
 ??_GCTaskComplexBeStill@@UAEPAXI@Z,__placed_f5f66e0,0
+??_GCTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAXI@Z,__placed_f5f6880,0
 CPedGroup_related__ctor,__placed_f5fc150,0
 CPedGroup_related__dtor,__placed_f5fc190,0
 _CTaskAllocator_86C80C__constructor,__placed_f5f68c0,0
@@ -246,6 +248,7 @@ loc_5f6764,__placed_f5f6710,84
 loc_5f6774,__placed_f5f6710,100
 loc_5f677b,__placed_f5f6710,107
 loc_5f6852,__placed_f5f67f0,98
+loc_5f6898,__placed_f5f6880,24
 loc_5f6918,__placed_f5f6900,24
 loc_5f6982,__placed_f5f6950,50
 loc_5f6990,__placed_f5f6950,64

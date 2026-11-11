@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+407000,src/Game/Core/Renderer.cpp,?IsInCurrentArea@CEntity@@QAE_NXZ,matching,32,90,,,,
 4c42f0,src/Game/Core/Renderer.cpp,?SetHasBeenPreRendered@CBaseModelInfo@@QAEXI@Z,matching,32,90,,,,
 5531c0,src/Game/Core/Renderer.cpp,?Init@CRenderer@@SAXXZ,matching,16,90,,,,
 5531d0,src/Game/Core/Renderer.cpp,?Shutdown@CRenderer@@SAXXZ,matching,16,90,,,,

@@ -32,8 +32,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f66e0,src/Game/Peds/PedGroup.cpp,??_GCTaskComplexBeStill@@UAEPAXI@Z,matching,32,90,,,,
 5f6700,src/Game/Peds/PedGroup.cpp,??1CTaskComplexBeStill@@UAE@XZ,matching,16,90,,,,
 5f6710,src/Game/Peds/PedGroup.cpp,?Clone@CTaskComplexSequence@@UBEPAVCTask@@XZ,matching,160,90,83ded0,32,cc,83ded0
+5f67e0,src/Game/Peds/PedGroup.cpp,??1CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE@XZ,matching,16,90,,,,
 5f67f0,src/Game/Peds/PedGroup.cpp,?Clone@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEPAVCTask@@XZ,matching,128,90,83def0,32,cc,83def0
 5f6870,src/Game/Peds/PedGroup.cpp,?GetTaskType@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEHXZ,matching,16,90,,,,
+5f6880,src/Game/Peds/PedGroup.cpp,??_GCTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAEPAXI@Z,matching,32,90,,,,
 5f68c0,src/Game/Peds/PedGroup.cpp,??0CTaskAllocatorKillThreatsBasicRandomGroup@@QAE@PAVCPed@@@Z,matching,32,90,,,,
 5f68e0,src/Game/Peds/PedGroup.cpp,?Abort@CTaskAllocator@@UAEXXZ,matching,16,90,,,,
 5f68f0,src/Game/Peds/PedGroup.cpp,?GetType@CTaskAllocatorKillThreatsBasicRandomGroup@@UBEHXZ,matching,16,90,,,,

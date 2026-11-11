@@ -200,6 +200,7 @@ _ZN24CTaskSimpleCarDriveTimedD2Ev,__placed_f46f690,0
 _ZN7CObject15IsObjectDamagedEv,__placed_f46a2f0,0
 _ZNK12CTaskComplex10GetSubTaskEv,__placed_f421190,0
 _ZNK12CTaskComplex12IsSimpleTaskEv,__placed_f4211a0,0
+_ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector,__placed_f46a5f0,0
 _ZNK24CTaskSimpleCarDriveTimed11GetTaskTypeEv,__placed_f46f600,0
 _ZNK24CTaskSimpleCarDriveTimed5CloneEv,__placed_f46f570,0
 _ZNK32CEntitySeekPosCalculatorStandard20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector,__placed_f46af20,0
@@ -277,6 +278,8 @@ dummy_46AE00,__placed_f46ae00,0
 dummy_46AE30,__placed_f46ae30,0
 loc_4634a2,__placed_f463490,18
 loc_46a2ff,__placed_f46a2f0,15
+loc_46a34f,__placed_f46a340,15
+loc_46a362,__placed_f46a340,34
 loc_46a3b0,__placed_f46a3a0,16
 loc_46a3c4,__placed_f46a3a0,36
 loc_46a4d9,__placed_f46a490,73
@@ -664,6 +667,7 @@ loc_46ff70,__placed_f46ff20,80
 loc_46ffd0,__placed_f46ff20,176
 loc_46ffdf,__placed_f46ff20,191
 loc_46ffe0,__placed_f46ff20,192
+sub_46a340,__placed_f46a340,0
 sub_46ae80,__placed_f46ae80,0
 sub_46f1e0,__placed_f46f1e0,0
 sub_46fe60,__placed_f46fe60,0

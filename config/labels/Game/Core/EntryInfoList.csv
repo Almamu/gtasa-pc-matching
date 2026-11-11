@@ -1,4 +1,5 @@
 label,base,offset
+CPool_CEntryInfoNode__allocate,__placed_f536d10,0
 _EntryInfoNodePool__allocate,__placed_f536dc0,0
 _EntryInfoNodePool__release,__placed_f536dd0,0
 _ZN14CEntryInfoList5FlushEv,__placed_f536e10,0
@@ -6,6 +7,9 @@ _sub_536C50,__placed_f536c50,0
 loc_536c5d,__placed_f536c50,13
 loc_536c6a,__placed_f536c50,26
 loc_536c77,__placed_f536c50,39
+loc_536d17,__placed_f536d10,7
+loc_536d31,__placed_f536d10,33
+loc_536d73,__placed_f536d10,99
 loc_536dff,__placed_f536dd0,47
 loc_536e20,__placed_f536e10,16
 loc_536e31,__placed_f536e10,33

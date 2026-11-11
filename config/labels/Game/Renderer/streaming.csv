@@ -93,6 +93,7 @@ _ZN9CLinkListIP7CEntityE6InsertERKS1_,__placed_f408230,0
 _ZN9CTxdStore16GetParentTxdSlotEi,__placed_f408370,0
 _getAmbulanceModelId,__placed_f407d30,0
 _getFiretruckModelId,__placed_f407dc0,0
+_getTexDictionary,__placed_f408340,0
 _isModelExists,__placed_f407800,0
 _releaseExternalScript,__placed_f40c1c0,0
 _reloadMedicModels,__placed_f40a2a0,0
@@ -224,6 +225,7 @@ loc_408088,__placed_f408000,136
 loc_4080e0,__placed_f4080b0,48
 loc_40811f,__placed_f4080f0,47
 loc_40826b,__placed_f408230,59
+loc_408358,__placed_f408340,24
 loc_40838a,__placed_f408370,26
 loc_4083d0,__placed_f4083c0,16
 loc_4083f0,__placed_f4083c0,48
