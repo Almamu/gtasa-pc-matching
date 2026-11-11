@@ -2728,14 +2728,8 @@ CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask(const int iSubTa
     return pSubTask;
 }
 
-#ifdef NONMATCHING
-// The same code but for its layout: the original falls through from the switch's test for TASK_COMPLEX_LEAVE_CAR into
-// a `return NULL` of its own and jumps from the default to the shared `return pNextSubTask` at the end, while cl gives
-// the default its own copy of that return and sends TASK_COMPLEX_LEAVE_CAR to the tail of the GET_UP case. The order of
-// the cases, `return` in place of `break`, `return NULL` in place of CreateSubTask(TASK_FINISHED) and a `default:`
-// changed nothing, nor did (part 5) every order of the three cases with each returning directly, the death branch
-// breaking out on its own with the alive one returning, `pPed->IsPlayer(); return NULL;` for GET_UP, or an `if` with
-// a return in each arm there.
+// TASK_COMPLEX_LEAVE_CAR and TASK_SIMPLE_CAR_SET_PED_OUT as two cases, each with its own copy of the body: sharing
+// one body sent LEAVE_CAR to the GET_UP case's return and gave the default its own copy of the final return.
 CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed *pPed)
 {
     // PC asks CreateSubTask for TASK_FINISHED where Android leaves NULL (its inlined copies give the getup task's EH
@@ -2760,13 +2754,14 @@ CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed *pPed)
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     }
     return pNextSubTask;
 }
-#endif
 
 CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed *pPed)
 {

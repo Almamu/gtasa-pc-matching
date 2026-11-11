@@ -148,7 +148,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 648690,src/Game/Task/TaskCarAccessories.cpp,??1CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAE@XZ,matching,96,90,842940,32,cc,842940
 6486f0,src/Game/Task/TaskCarAccessories.cpp,?MakeAbortable@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
 648710,src/Game/Task/TaskCarAccessories.cpp,?CreateSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@AAEPAVCTask@@HPAVCPed@@@Z,matching,480,90,842960,80,cc,842960
-6488f0,src/Game/Task/TaskCarAccessories.cpp,?CreateNextSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,288,90,8429b0,32,cc,8429b0
+6488f0,src/Game/Task/TaskCarAccessories.cpp,?CreateNextSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,matching,288,90,8429b0,32,cc,8429b0
 648a10,src/Game/Task/TaskCarAccessories.cpp,?CreateFirstSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,matching,368,90,,,,
 648b80,src/Game/Task/TaskCarAccessories.cpp,?ControlSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 648b90,src/Game/Task/TaskCarAccessories.cpp,??0CTaskSimpleBikeJacked@@QAE@PAVCVehicle@@HHPAVCPed@@_N@Z,matching,160,90,8429d0,32,cc,8429d0
