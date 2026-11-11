@@ -344,6 +344,7 @@ public:
                            float SpeedVarDesired);
     void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                     float SpeedVarDesired);
+    void Process();
 #endif
     void ProcessPedsDeadBaby();
     void Process_Cam_TwoPlayer_Separate_Cars();
@@ -478,7 +479,14 @@ public:
     UInt32 m_uiTimeWeLeftIdle_StillNoInput;  // 0x70: Init
     UInt32 m_uiTimeWeEnteredIdle;  // 0x74
     UInt32 m_uiTimeTransitionStart;  // 0x78
+#ifdef NONMATCHING
+    // members only the drafts (Process, TryToStartNewCamMode, CamControl) use: any more declarations here flip
+    // Stats.cpp's and PedGroup.cpp's pad-tuned functions, so the matching build keeps the pads until they match
+    UInt32 m_uiTransitionDuration;  // 0x7c
+    UInt32 m_uiTransitionDurationTargetCoors;  // 0x80
+#else
     uint8 _pad7c[0x84 - 0x7c];  // 0x7c: not declared yet
+#endif
     int m_BlurBlue;  // 0x84
     int m_BlurGreen;  // 0x88
     int m_BlurRed;  // 0x8c
@@ -518,7 +526,16 @@ public:
     uint8 _padf8[0x100 - 0xf8];  // 0xf8: not declared yet
     float m_fAlphaDuringInterPol;  // 0x100
     float m_fBetaDuringInterPol;  // 0x104
+#ifdef NONMATCHING
+    float m_fBetaSpeedAtStartInter;  // 0x108
+    float m_fBetaWhenInterPol;  // 0x10c
+    float m_fFOVWhenInterPol;  // 0x110
+    float m_fFOVSpeedAtStartInter;  // 0x114
+    float m_fStartingBetaForInterPol;  // 0x118
+    float m_fStartingAlphaForInterPol;  // 0x11c
+#else
     uint8 _pad108[0x120 - 0x108];  // 0x108: not declared yet
+#endif
     float m_PedOrientForBehindOrInFront;  // 0x120
     float m_CameraAverageSpeed;  // 0x124: CAERadioTrackManager::CheckForStationRetune, Init
     float m_CameraSpeedSoFar;  // 0x128
@@ -540,20 +557,40 @@ public:
     int16 m_nAvoidTheGeometryProbsDirn;  // 0x168: AvoidTheGeometry
     uint8 _pad16a[0x16c - 0x16a];  // 0x16a: not declared yet
     float m_fWideScreenReductionAmount;  // 0x16c
+#ifdef NONMATCHING
+    float m_fStartingFOVForInterPol;  // 0x170
+#else
     uint8 _pad170[0x174 - 0x170];  // 0x170: not declared yet
+#endif
     CCam Cams[3];  // 0x174
     class CGarage *pToGarageWeAreIn;  // 0x81c
     class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820
     uint8 _pad824[0x830 - 0x824];  // 0x824: not declared yet
     CQueuedMode PlayerWeaponMode;  // 0x830
     CVector m_PreviousCameraPosition;  // 0x83c: Init
+#ifdef NONMATCHING
+    CVector m_RealPreviousCameraPosition;  // 0x848
+#else
     uint8 _pad848[0x854 - 0x848];  // 0x848: not declared yet
+#endif
     CVector m_cvecAimingTargetCoors;  // 0x854
     CVector m_vecFixedModeVector;  // 0x860
     CVector m_vecFixedModeSource;  // 0x86c
     CVector m_vecFixedModeUpOffSet;  // 0x878
     CVector m_vecCutSceneOffset;  // 0x884
+#ifdef NONMATCHING
+    CVector m_cvecStartingSourceForInterPol;  // 0x890
+    CVector m_cvecStartingTargetForInterPol;  // 0x89c
+    CVector m_cvecStartingUpForInterPol;  // 0x8a8
+    CVector m_cvecSourceSpeedAtStartInter;  // 0x8b4
+    CVector m_cvecTargetSpeedAtStartInter;  // 0x8c0
+    CVector m_cvecUpSpeedAtStartInter;  // 0x8cc
+    CVector m_vecSourceWhenInterPol;  // 0x8d8
+    CVector m_vecTargetWhenInterPol;  // 0x8e4
+    CVector m_vecUpWhenInterPol;  // 0x8f0
+#else
     uint8 _pad890[0x8fc - 0x890];  // 0x890: not declared yet
+#endif
     CVector m_vecClearGeometryVec;  // 0x8fc: AvoidTheGeometry
     CVector m_vecGameCamPos;  // 0x908
     CVector SourceDuringInter;  // 0x914
@@ -587,7 +624,12 @@ public:
     float m_fTimeToWaitToFadeMusic;  // 0xc0c
     float m_fFractionInterToStopMoving;  // 0xc10: Init
     float m_fFractionInterToStopCatchUp;  // 0xc14
+#ifdef NONMATCHING
+    float m_fFractionInterToStopMovingTarget;  // 0xc18
+    float m_fFractionInterToStopCatchUpTarget;  // 0xc1c
+#else
     uint8 _padc18[0xc20 - 0xc18];  // 0xc18: not declared yet
+#endif
     float m_fGaitSwayBuffer;  // 0xc20: Process_1rstPersonPedOnPC
     float m_fScriptPercentageInterToStopMoving;  // 0xc24
     float m_fScriptPercentageInterToCatchUp;  // 0xc28
@@ -680,6 +722,10 @@ public:
     void CalculateDerivedValues(bool bMirror, bool bUpdateOrientation);
     void Init();
     void Process();
+#ifdef NONMATCHING
+    // only drafts use it (see CCam's)
+    void CamControl();
+#endif
     void ProcessFade();
     void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
