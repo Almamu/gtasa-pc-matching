@@ -937,7 +937,6 @@ RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImag
 }
 #endif
 
-#ifdef NONMATCHING
 #define rwTEXTUREMIPMAPNAMELENGTH 256
 
 /* RenderWare's bounded string copy, as RwTextureSetName has it */
@@ -951,38 +950,38 @@ RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImag
         }                                                                                                              \
     }
 
-/* Inlined in both places, so a macro here: its failures skip the rest, as the result isn't used */
-#define PalettizeImage(_image, _depth)                                                                                 \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        RwRGBA palette[256];                                                                                           \
-        RwImage *palImage;                                                                                             \
-        RwPalQuant palQuant;                                                                                           \
-                                                                                                                       \
-        if (!RwPalQuantInit(&palQuant))                                                                                \
-        {                                                                                                              \
-            break;                                                                                                     \
-        }                                                                                                              \
-                                                                                                                       \
-        RwPalQuantAddImage(&palQuant, *(_image), 1.0f);                                                                \
-        RwPalQuantResolvePalette(palette, 1UL << (_depth), &palQuant);                                                 \
-                                                                                                                       \
-        palImage = RwImageCreate((*(_image))->width, (*(_image))->height, (_depth));                                   \
-        if (!palImage)                                                                                                 \
-        {                                                                                                              \
-            break;                                                                                                     \
-        }                                                                                                              \
-                                                                                                                       \
-        RwImageAllocatePixels(palImage);                                                                               \
-        RwPalQuantMatchImage(palImage->cpPixels, palImage->stride, palImage->depth, FALSE, &palQuant, *(_image));      \
-        memcpy(palImage->palette, palette, sizeof(RwRGBA) * (1UL << (_depth)));                                        \
-                                                                                                                       \
-        RwImageDestroy(*(_image));                                                                                     \
-        *(_image) = palImage;                                                                                          \
-                                                                                                                       \
-        RwPalQuantTerm(&palQuant);                                                                                     \
-                                                                                                                       \
-    } while (0)
+/* Inlined in both places */
+static RwBool PalettizeImage(RwImage **image, RwInt32 depth)
+{
+    RwRGBA palette[256];
+    RwImage *palImage;
+    RwPalQuant palQuant;
+
+    if (!RwPalQuantInit(&palQuant))
+    {
+        return FALSE;
+    }
+
+    RwPalQuantAddImage(&palQuant, *image, 1.0f);
+    RwPalQuantResolvePalette(palette, 1UL << depth, &palQuant);
+
+    palImage = RwImageCreate((*image)->width, (*image)->height, depth);
+    if (!palImage)
+    {
+        return FALSE;
+    }
+
+    RwImageAllocatePixels(palImage);
+    RwPalQuantMatchImage(palImage->cpPixels, palImage->stride, palImage->depth, FALSE, &palQuant, *image);
+    memcpy(palImage->palette, palette, sizeof(RwRGBA) * (1UL << depth));
+
+    RwImageDestroy(*image);
+    *image = palImage;
+
+    RwPalQuantTerm(&palQuant);
+
+    return TRUE;
+}
 
 /* Static in the SDK's object. The original inlines PalettizeImage in both places */
 RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwInt32 format,
@@ -1092,6 +1091,7 @@ RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwI
     return image;
 }
 
+#ifdef NONMATCHING
 /* Static in the SDK's object */
 RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
 {
