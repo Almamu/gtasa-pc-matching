@@ -4215,15 +4215,15 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
     return bAbort;
 }
 
-#ifdef NONMATCHING
-// 9 bytes short: the original tail-merges every CreateSubTask(TASK_FINISHED) call, the null entity's and the
-// sequence's included, into one, and loads the vtable into edx; here the sequence case keeps its own copy. script9.cpp's
-// RadiusAngleOffset copy of this function is a draft too
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
-    if (m_pEntity)
+    if (m_pEntity == NULL)
+    {
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    }
+    else
     {
         switch (m_pSubTask->GetTaskType())
         {
@@ -4255,15 +4255,22 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             }
             else
             {
-                m_bAchievedSeekEntity = true;
                 if (m_bFaceEntityWhenDone)
+                {
+                    m_bAchievedSeekEntity = true;
                     pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
+                }
                 else
+                {
+                    m_bAchievedSeekEntity = true;
                     pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                }
             }
             break;
         }
         case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_COMPLEX_SEQUENCE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
@@ -4291,13 +4298,8 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             break;
         }
     }
-    else
-    {
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-    }
     return pNextSubTask;
 }
-#endif
 
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
