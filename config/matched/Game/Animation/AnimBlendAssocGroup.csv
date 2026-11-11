@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4cde00,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimHashKey@CAnimBlendStaticAssociation@@QAEIXZ,matching,16,90,,,,
 4cde20,src/Game/Animation/AnimBlendAssocGroup.cpp,?IsValid@CAnimBlendStaticAssociation@@QAE_NXZ,matching,16,90,,,,
 4cde30,src/Game/Animation/AnimBlendAssocGroup.cpp,?SetAnimId@CAnimBlendStaticAssociation@@AAEXH@Z,matching,16,90,,,,
+4cde40,src/Game/Animation/AnimBlendAssocGroup.cpp,?SetAnimGrp@CAnimBlendStaticAssociation@@AAEXH@Z,matching,16,90,,,,
 4cde50,src/Game/Animation/AnimBlendAssocGroup.cpp,?GetAnimation@CAnimManager@@SAPAVCAnimBlendHierarchy@@H@Z,matching,16,90,,,,
 4cde70,src/Game/Animation/AnimBlendAssocGroup.cpp,??0CAnimBlendAssocGroup@@QAE@XZ,matching,32,90,,,,
 4cde90,src/Game/Animation/AnimBlendAssocGroup.cpp,?strcmpIgnoringDigits@@YA_NPBD0@Z,matching,160,90,,,,

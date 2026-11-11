@@ -1,6 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4ce800,src/Game/Animation/AnimBlendAssociation.cpp,?ClearListLink@@YAXPAUListLink@@@Z,matching,32,90,,,,
 4ce820,src/Game/Animation/AnimBlendAssociation.cpp,?RemoveListLink@@YAXPAUListLink@@@Z,matching,48,90,,,,
+4ce8b0,src/Game/Animation/AnimBlendAssociation.cpp,?GetBoneTag@CAnimBlendSequence@@QAEHXZ,matching,16,90,,,,
+4ce8e0,src/Game/Animation/AnimBlendAssociation.cpp,?GetNumSequences@CAnimBlendHierarchy@@QAEHXZ,matching,16,90,,,,
 4ce8f0,src/Game/Animation/AnimBlendAssociation.cpp,?GetAnimSequence@CAnimBlendHierarchy@@QAEPAVCAnimBlendSequence@@H@Z,matching,16,90,,,,
 4ce900,src/Game/Animation/AnimBlendAssociation.cpp,?IsRunningCompressed@CAnimBlendHierarchy@@QAE_NXZ,matching,16,90,,,,
 4ce940,src/Game/Animation/AnimBlendAssociation.cpp,??0CAnimBlendStaticAssociation@@QAE@XZ,matching,32,90,,,,

@@ -22,5 +22,10 @@ code after a copy, not only a run's end, says whose it is.
 `735fc0`, which has the same bytes and no callers. Each name is in the original once, so `735fc0` is another
 `mov eax, ecx; ret`, and nothing says which, so it's back in asm.
 
+**Checked:** taking a file's real code to be its functions that are `NODUPLICATES` COMDATs in its object (inlines are
+`ANY`), the file of the first real function after each copy already recorded as matching emits that copy for 3411 of
+3553 copies whose next real function is recorded. Most of the 142 others are a file's own compiler-generated
+destructors after its code (`??_GCBuilding` at `404130`), or copies our source doesn't use yet.
+
 **Try:** for a copy with no emitter nearby, follow the copies after it to the first real function, and see whether that
-function's file emits the copy.
+function's file emits the copy, and that no file before it in `.text` emits it too.
