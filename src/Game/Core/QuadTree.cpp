@@ -69,6 +69,7 @@ void CQuadTreeNode::GetAllMatching(const CVector2D &position, CPtrListSingleLink
 {
     CPtrNode *p_LinkNode;
 
+    // FAKEMATCH (#1803): Android's for; only the while keeps FindSector out of line, as the original has it
     p_LinkNode = m_DataItems.GetHeadPtr();
     while (p_LinkNode)
     {
@@ -101,6 +102,7 @@ void CQuadTreeNode::ForAllMatching(const CVector2D &posn, void (*fn)(const CVect
 {
     CPtrNode *p_LinkNode;
 
+    // FAKEMATCH (#1803): Android's for; only the while keeps FindSector out of line, as the original has it
     p_LinkNode = m_DataItems.GetHeadPtr();
     while (p_LinkNode)
     {
