@@ -10,6 +10,11 @@
 // for MIN_HORIZONTAL_ACCEL and handling.cfg's units: the original's file works them out at startup (84d410)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../Collision/ColPoint.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
 
 float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
 
@@ -183,6 +188,253 @@ void CAEWeatherAudioEntity::Service()
         }
     }
 }
+
+#ifdef NONMATCHING
+// The weather's own tags for its sounds (CAESound::SetAudioEvent), as Android's file names them
+#define AE_WEATHER_SOUND_THUNDER_NEAR 1
+#define AE_WEATHER_SOUND_THUNDER_DISTANT 2
+#define AE_WEATHER_SOUND_CITY_NOISE 3
+#define AE_WEATHER_SOUND_WIND_LEFT 4
+#define AE_WEATHER_SOUND_WIND_RIGHT 5
+
+// .data (8cc2a4 on) and .bss (b6baf8, b6bafc), in Android's order
+static float AE_WIND_MIN_VOLUME = -33.0f;
+static float AE_WIND_VOLUME_STEP_UP_SIZE = 0.6f;
+static float AE_WIND_VOLUME_STEP_DOWN_SIZE = 0.6f;
+static float AE_WIND_MAX_VOLUME = 21.0f;
+static float AE_WIND_MAX_FREQ = 1.2f;
+static float AE_WIND_FREQ_STEP_UP_SIZE = 0.1f;
+static float AE_WIND_FREQ_STEP_DOWN_SIZE = 0.1f;
+static float sfWindOffset;
+static bool sbWindOffset = true;
+static float sfWindFreq;
+static float sfOldFreqLeft = 1.0f;
+static float AE_SWITCH_PROBABILITY = 0.07f;
+static float fWindRatioLowerRange[3][2] = {{0.0f, 0.0f}, {0.3f, 0.4f}, {1.0001f, 0.5f}};
+static float fWindRatioUpperRange[3][2] = {{0.0f, 0.5f}, {0.3f, 1.0f}, {1.0001f, 1.0f}};
+
+// Written from Android's source and the asm. PC's events are tested with an if chain, each case returns, the
+// city noise's boost and frequency scaling are set at the top, and the volume steps down by
+// AE_WIND_VOLUME_STEP_DOWN_SIZE outside the main map, for the city noise too. The right side's distance is from
+// vLeftStartOffset, as in Android. Left: the thunder computes FadeInMs's multiply after the Log10, where the original
+// has it before (33 bytes).
+void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
+{
+    UInt32 FadeInMs;
+    float fCityNoiseVolumeBoost = 0.0f;
+    float fCityNoiseFrequencyScaling = 1.0f;
+    float fEventVolume, fLinearVolume, fMaxWindVolume, fOldEmittedVolume, fMaxCityNoiseVolume;
+    float fRelativeVelocity;
+    static float fCityNoiseVolumeBoostResidueLeft = 0.0f;
+    static float fCityNoiseVolumeBoostResidueRight = 0.0f;
+    CVector vLeft65(-0.906f, 0.423f, 0.0f);
+    CVector vPlayerMoveSpeed(0.0f, 0.0f, 0.0f);
+    CVector vEntityMoveSpeed(0.0f, 0.0f, 0.0f);
+    CVector vRelativeMoveSpeed;
+    static CEntity *pLastEntityLeft = NULL;
+    static CEntity *pLastEntityRight = NULL;
+    float fHeightRatio, fWindRatioLower, fWindRatioUpper, fWind, fWindRatio;
+
+    if (PlayTime <= 0)
+        return;
+
+    if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_THUNDER_NEAR)
+    {
+        fEventVolume = m_pAudioEventVolumes[141] +
+                       CMaths::Log10(CWeather::LightningDuration * 0.75f / 20.0f + 0.25) * 20.0f;
+        FadeInMs = (1 - CWeather::LightningDuration / 20) * 500 + 100;
+
+        if (PlayTime <= FadeInMs)
+            pSound->SetEmittedVolume(fEventVolume + CMaths::Log10((float)PlayTime / FadeInMs) * 20.0f);
+        else if (PlayTime <= FadeInMs + 200 && fEventVolume > 0.0f)
+        {
+            fLinearVolume = CMaths::Pow(10.0f, fEventVolume / 20.0f);
+            pSound->SetEmittedVolume(
+                CMaths::Log10(fLinearVolume + (1.0f - fLinearVolume) * (PlayTime - FadeInMs) / 200.0f) * 20.0f);
+        }
+        else
+            pSound->SetEmittedVolume(fEventVolume < 0.0f ? fEventVolume : 0.0f);
+        return;
+    }
+    else if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_WIND_LEFT ||
+             pSound->GetAudioEvent() == AE_WEATHER_SOUND_WIND_RIGHT)
+    {
+        fHeightRatio =
+            0.0f > ((TheCamera.GetPosition().z / 500.0f) > 1.0f ? 1.0f : (TheCamera.GetPosition().z / 500.0f))
+                ? 0.0f
+                : ((TheCamera.GetPosition().z / 500.0f) > 1.0f ? 1.0f : (TheCamera.GetPosition().z / 500.0f));
+        fWindRatioLower = CAEAudioUtility::GetPiecewiseLinear(fHeightRatio, 3, fWindRatioLowerRange);
+        fWindRatioUpper = CAEAudioUtility::GetPiecewiseLinear(fHeightRatio, 3, fWindRatioUpperRange);
+        fWind = 0.0f > (1.0f < CWeather::WindClipped ? 1.0f : CWeather::WindClipped)
+                    ? 0.0f
+                    : (1.0f < CWeather::WindClipped ? 1.0f : CWeather::WindClipped);
+        fWindRatio = fWindRatioLower + (fWindRatioUpper - fWindRatioLower) * fWind;
+
+        if (CAEAudioUtility::ResolveProbability(AE_SWITCH_PROBABILITY))
+            sbWindOffset = !sbWindOffset;
+
+        sfWindOffset = AE_WIND_MAX_VOLUME * sbWindOffset * fWindRatio;
+        sfWindFreq = AE_WIND_MAX_FREQ * sbWindOffset * fWindRatio;
+
+        if (CGame::currArea == AREA_MAIN_MAP)
+        {
+            fMaxWindVolume = AE_WIND_MIN_VOLUME + sfWindOffset;
+
+            fOldEmittedVolume = pSound->GetEmittedVolume();
+            if (fOldEmittedVolume < fMaxWindVolume)
+                pSound->SetEmittedVolume(MIN(fOldEmittedVolume + AE_WIND_VOLUME_STEP_UP_SIZE, fMaxWindVolume));
+            else if (fOldEmittedVolume > fMaxWindVolume)
+                pSound->SetEmittedVolume(MAX(fOldEmittedVolume - AE_WIND_VOLUME_STEP_DOWN_SIZE, fMaxWindVolume));
+
+            if (sfOldFreqLeft < sfWindFreq)
+                sfOldFreqLeft = MIN(sfOldFreqLeft + AE_WIND_FREQ_STEP_UP_SIZE, sfWindFreq);
+            else if (sfOldFreqLeft > sfWindFreq)
+                sfOldFreqLeft = MAX(sfOldFreqLeft - AE_WIND_FREQ_STEP_DOWN_SIZE, 1.0f);
+
+            pSound->SetRelativeFrequency(sfOldFreqLeft);
+            return;
+        }
+    }
+    else if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_CITY_NOISE)
+    {
+        if (CGame::currArea == AREA_MAIN_MAP)
+        {
+            fMaxCityNoiseVolume = m_pAudioEventVolumes[144];
+
+            CVector vCentre = TheCamera.GetPosition();
+            CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+            if (pPlayerPed)
+                vCentre.z = pPlayerPed->GetPosition().z;
+
+            CVector vLeftStartOffset = TheCamera.GetRight();
+            vLeftStartOffset.Normalise();
+            CVector vLeftEndOffset = vLeftStartOffset * 4.0f;
+
+            CEntity *pEntity = NULL;
+            CColPoint CamColPoint;
+
+            if (*pSound->GetpPosition() == vLeft65)
+            {
+                CWorld::ProcessLineOfSight(vCentre + vLeftStartOffset, vCentre + vLeftEndOffset, CamColPoint, pEntity,
+                                           true, true, false, true, true, false, false, false);
+
+                if (pEntity && pEntity != pLastEntityLeft &&
+                    CMaths::Abs(TheCamera.GetPosition().z - vCentre.z) < 6.0f)
+                {
+                    if (pPlayerPed && pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle)
+                        vPlayerMoveSpeed = pPlayerPed->m_pMyVehicle->GetMoveSpeed();
+
+                    if (pEntity->GetIsPhysical())
+                        vEntityMoveSpeed = ((CPhysical *)pEntity)->GetMoveSpeed();
+
+                    CVector vFront = TheCamera.GetForward();
+                    vFront.Normalise();
+                    vRelativeMoveSpeed =
+                        DotProduct(vPlayerMoveSpeed, vFront) * vFront - DotProduct(vEntityMoveSpeed, vFront) * vFront;
+                    fRelativeVelocity = vRelativeMoveSpeed.Magnitude();
+
+                    if (fRelativeVelocity > 0.35f)
+                    {
+                        float fVelocityScalingFactor = (fRelativeVelocity - 0.35f) / (1.3f - 0.35f);
+                        CVector vRelativeDistance = vCentre + vLeftStartOffset - CamColPoint.GetPosition();
+                        float fDistanceScalingFactor = 1.0f - vRelativeDistance.Magnitude() / 6.0f;
+                        fCityNoiseVolumeBoost =
+                            CMaths::Log10(fDistanceScalingFactor * fVelocityScalingFactor) * 20.0f + 30.0f;
+                        fCityNoiseFrequencyScaling = (fVelocityScalingFactor * 1.75f) + 1.75f;
+                    }
+                }
+
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume < fMaxCityNoiseVolume + fCityNoiseVolumeBoost)
+                {
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + fCityNoiseVolumeBoost + 0.3f,
+                                                 fMaxCityNoiseVolume + fCityNoiseVolumeBoost));
+                    fCityNoiseVolumeBoostResidueLeft = fCityNoiseVolumeBoost;
+                }
+                else if (fOldEmittedVolume > fMaxCityNoiseVolume + fCityNoiseVolumeBoost)
+                {
+                    if (fCityNoiseVolumeBoostResidueLeft > 0.0f)
+                    {
+                        pSound->SetEmittedVolume(
+                            MAX(fOldEmittedVolume - 0.3f - MIN(1.3f, fCityNoiseVolumeBoostResidueLeft),
+                                fMaxCityNoiseVolume - MIN(1.3f, fCityNoiseVolumeBoostResidueLeft)));
+                        fCityNoiseVolumeBoostResidueLeft -= MIN(1.3f, fCityNoiseVolumeBoostResidueLeft);
+                    }
+                    else
+                        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.3f, fMaxCityNoiseVolume));
+                }
+                pLastEntityLeft = pEntity;
+                pSound->SetRelativeFrequency(fCityNoiseFrequencyScaling);
+            }
+            else
+            {
+
+                CVector vRightStartOffset = vLeftStartOffset * -1.0f;
+                CVector vRightEndOffset = vLeftEndOffset * -1.0f;
+                CWorld::ProcessLineOfSight(vCentre + vRightStartOffset, vCentre + vRightEndOffset, CamColPoint, pEntity,
+                                           true, true, false, true, true, false, false, false);
+
+                if (pEntity && pEntity != pLastEntityRight &&
+                    CMaths::Abs(TheCamera.GetPosition().z - vCentre.z) < 6.0f)
+                {
+                    if (pPlayerPed && pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle)
+                        vPlayerMoveSpeed = pPlayerPed->m_pMyVehicle->GetMoveSpeed();
+
+                    if (pEntity->GetIsPhysical())
+                        vEntityMoveSpeed = ((CPhysical *)pEntity)->GetMoveSpeed();
+
+                    CVector vFront = TheCamera.GetForward();
+                    vFront.Normalise();
+                    vRelativeMoveSpeed =
+                        DotProduct(vPlayerMoveSpeed, vFront) * vFront - DotProduct(vEntityMoveSpeed, vFront) * vFront;
+                    fRelativeVelocity = vRelativeMoveSpeed.Magnitude();
+
+                    if (fRelativeVelocity > 0.35f)
+                    {
+                        float fVelocityScalingFactor = (fRelativeVelocity - 0.35f) / (1.3f - 0.35f);
+                        CVector vRelativeDistance = vCentre + vLeftStartOffset - CamColPoint.GetPosition();
+                        float fDistanceScalingFactor = 1.0f - vRelativeDistance.Magnitude() / 6.0f;
+                        fCityNoiseVolumeBoost =
+                            CMaths::Log10(fDistanceScalingFactor * fVelocityScalingFactor) * 20.0f + 30.0f;
+                        fCityNoiseFrequencyScaling = (fVelocityScalingFactor * 1.75f) + 1.75f;
+                    }
+                }
+
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume < fMaxCityNoiseVolume + fCityNoiseVolumeBoost)
+                {
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + fCityNoiseVolumeBoost + 0.3f,
+                                                 fMaxCityNoiseVolume + fCityNoiseVolumeBoost));
+                    fCityNoiseVolumeBoostResidueRight = fCityNoiseVolumeBoost;
+                }
+                else if (fOldEmittedVolume > fMaxCityNoiseVolume + fCityNoiseVolumeBoost)
+                {
+                    if (fCityNoiseVolumeBoostResidueRight > 0.0f)
+                    {
+                        pSound->SetEmittedVolume(
+                            MAX(fOldEmittedVolume - 0.3f - MIN(1.3f, fCityNoiseVolumeBoostResidueRight),
+                                fMaxCityNoiseVolume - MIN(1.3f, fCityNoiseVolumeBoostResidueRight)));
+                        fCityNoiseVolumeBoostResidueRight -= MIN(1.3f, fCityNoiseVolumeBoostResidueRight);
+                    }
+                    else
+                        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.3f, fMaxCityNoiseVolume));
+                }
+                pLastEntityRight = pEntity;
+                pSound->SetRelativeFrequency(fCityNoiseFrequencyScaling);
+            }
+            return;
+        }
+    }
+    else
+        return;
+
+    fOldEmittedVolume = pSound->GetEmittedVolume();
+    if (fOldEmittedVolume > -50.0f)
+        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - AE_WIND_VOLUME_STEP_DOWN_SIZE, -50.0f));
+    else
+        pSound->StopSoundAndForget();
+}
+#endif
 
 #ifdef NONMATCHING
 // the store of m_pAudioEventVolumes[141]'s temporary goes after the fadd of 0.25 here and before it in the original, and inc
