@@ -3682,7 +3682,8 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
             }
             else
             {
-                MinVal1 = MaxVal1 = 1.0f;
+                MinVal1 = 1.0f;
+                MaxVal1 = 1.0f;
             }
         }
         else if (DistFromCentralLine < -OurBBHalfWidth)
@@ -3704,7 +3705,8 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
             }
             else
             {
-                MinVal1 = MaxVal1 = 1.0f;
+                MinVal1 = 1.0f;
+                MaxVal1 = 1.0f;
             }
         }
         else
@@ -3742,7 +3744,8 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
                 }
                 else
                 {
-                    MinVal2 = MaxVal2 = 1.0f;
+                    MinVal2 = 1.0f;
+                    MaxVal2 = 1.0f;
                 }
             }
             else
