@@ -1381,9 +1381,9 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
     if (!CWorld::ProcessLineOfSight(VecPos1, VecPos2, colPoint, pHitEntity, true, false, false, true, false, false,
                                     false, true))
         return false;
-    // FAKEMATCH (#833): the local only gets the setne without a zeroed eax
-    bool bBlocked = pHitEntity != pPed2;
-    return bBlocked;
+    if (pHitEntity != pPed2)
+        return true;
+    return false;
 }
 
 float CPlayerPed::FindTargetPriority(CEntity *pTarget)
