@@ -1238,8 +1238,6 @@ RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 }
 #endif
 
-/* Draft: its bytes are the original's, but RpLightStreamWrite is still a draft (balight.c) and its label in the asm is
-   RwLightStreamWrite, so the name check refuses the call until that one matches */
 static RpLight *ClumpLightStreamWrite(RpLight *light, void *pData)
 {
     RpClumpStreamWriteStatus *status = (RpClumpStreamWriteStatus *)pData;

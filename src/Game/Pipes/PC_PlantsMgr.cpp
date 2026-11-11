@@ -338,8 +338,12 @@ static float _CalcDistanceSqrToEntity(CEntity *pEntity, const CVector &pos)
     return colDistSqr;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _CalcDistanceSqrToEntity. The original pushes all four registers
-// ahead of the test of bQuickUpdate, and this one only esi, with the rest after the quick path, which moves all that follows.
+// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _CalcDistanceSqrToEntity. The quick path in an
+// if/else with the full update, rather than its own return, gives the original's four pushes ahead of the test of
+// bQuickUpdate (506 bytes off to 88). Left: after the inlined _ColEntityCache_Add, m_UnusedColEntListHead is reloaded
+// into ecx here and into eax in the original (one byte shorter, which moves the branches after it). Not moved by `==
+// NULL`, a qualified name, the call's result kept, the distance test without its local, other forms of
+// _ColEntityCache_Add, 1-8 valued dummy locals or either parentheses search.
 bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdate)
 {
     if (bQuickUpdate)
@@ -352,9 +356,8 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
                 pEntry->ReleaseEntry();
             pEntry = pNextEntry;
         }
-        return true;
     }
-
+    else
     {
         CPlantColEntEntry *pEntry = m_CloseColEntListHead;
         while (pEntry)
@@ -372,62 +375,62 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
             }
             pEntry = pNextEntry;
         }
-    }
 
-    if (!m_UnusedColEntListHead)
-        return true;
+        if (!m_UnusedColEntListHead)
+            return true;
 
-    {
-        CVector vecCentre = camPos;
-        float Left = vecCentre.x - 340.0f;
-        float Bottom = vecCentre.y - 340.0f;
-        float Right = vecCentre.x + 340.0f;
-        float Top = vecCentre.y + 340.0f;
-
-        int32 nLeft = MAX((int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
-        int32 nBottom = MAX((int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
-        int32 nRight = MIN((int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
-        int32 nTop = MIN((int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
-
-        CWorld::AdvanceCurrentScanCode();
-
-        for (int32 Y = nBottom; Y <= nTop; Y++)
         {
-            for (int32 X = nLeft; X <= nRight; X++)
+            CVector vecCentre = camPos;
+            float Left = vecCentre.x - 340.0f;
+            float Bottom = vecCentre.y - 340.0f;
+            float Right = vecCentre.x + 340.0f;
+            float Top = vecCentre.y + 340.0f;
+
+            int32 nLeft = MAX((int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
+            int32 nBottom = MAX((int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
+            int32 nRight = MIN((int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
+            int32 nTop = MIN((int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
+
+            CWorld::AdvanceCurrentScanCode();
+
+            for (int32 Y = nBottom; Y <= nTop; Y++)
             {
-                CSector &Sector = CWorld::GetSector(X, Y);
-                CPtrList &List = Sector.GetOverlapBuildingPtrList();
-                CPtrNode *pNode = List.GetHeadPtr();
-
-                while (pNode)
+                for (int32 X = nLeft; X <= nRight; X++)
                 {
-                    CEntity *pEntity = (CEntity *)pNode->GetPtr();
-                    pNode = pNode->GetNextPtr();
+                    CSector &Sector = CWorld::GetSector(X, Y);
+                    CPtrList &List = Sector.GetOverlapBuildingPtrList();
+                    CPtrNode *pNode = List.GetHeadPtr();
 
-                    if (pEntity->m_nFlags.bIsProcObject)
-                        continue;
-
-                    if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
-                        continue;
-                    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-
-                    if (!pEntity->IsInCurrentArea())
-                        continue;
-
-                    CBaseModelInfo *pBaseModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-
-                    if (pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC &&
-                        ((CAtomicModelInfo *)pBaseModelInfo)->GetIsPlantFriendly())
+                    while (pNode)
                     {
-                        CPlantColEntEntry *pEntry = _ColEntityCache_FindInCache(pEntity);
-                        if (!pEntry)
+                        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                        pNode = pNode->GetNextPtr();
+
+                        if (pEntity->m_nFlags.bIsProcObject)
+                            continue;
+
+                        if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
+                            continue;
+                        pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+                        if (!pEntity->IsInCurrentArea())
+                            continue;
+
+                        CBaseModelInfo *pBaseModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+
+                        if (pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC &&
+                            ((CAtomicModelInfo *)pBaseModelInfo)->GetIsPlantFriendly())
                         {
-                            float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
-                            if (distSqr <= 340.0f * 340.0f)
+                            CPlantColEntEntry *pEntry = _ColEntityCache_FindInCache(pEntity);
+                            if (!pEntry)
                             {
-                                _ColEntityCache_Add(pEntity, false);
-                                if (!m_UnusedColEntListHead)
-                                    return false;
+                                float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
+                                if (distSqr <= 340.0f * 340.0f)
+                                {
+                                    _ColEntityCache_Add(pEntity, false);
+                                    if (!m_UnusedColEntListHead)
+                                        return false;
+                                }
                             }
                         }
                     }

@@ -328,6 +328,8 @@ bool sub_70f9b0();
 // PC starts with sub_70f9b0, has no realtime shadows for cars, fades the shadow its own way and has a model -2 that
 // Android doesn't. The model indices' names aren't in the headers. It only matches with StoreStaticShadow's body
 // earlier in the file
+// Also tried (nr2): both parentheses searches (call arguments and product terms too) and 1-3 levels of
+// parentheses at each site.
 void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleShadowType)
 {
     if (sub_70f9b0())
@@ -654,17 +656,12 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
     }
 }
 
-#ifdef NONMATCHING
-// 7 bytes from the original. PC's returns nothing (it never sets al), so it's void here. The unused local fixes the
-// operand order of the distance's x term (as in StoreShadowForPedObject), and the parentheses round the angles and the
-// first 2.5 product fix the scheduling round CalcPedShadowValues (43 bytes without them). What's left: copying dir into
-// the by-value argument, the original stores its y (mov [eax + 4], edx) before it loads z (mov ecx, [esp + 44h]), and
-// this after. 1 to 8 unused locals at the top or in the block, dir built five other ways (a matrix local, = at,
-// CVector(dir), a pointer), and parentheses round the other statements and the distance changed nothing
+// PC's returns nothing (it never sets al), so it's void here. The angles are bracketed as Android's RADTODEG(x) macro,
+// ((x) * 180.0f / PI), and with the parentheses round the first 2.5 product they give the scheduling round
+// CalcPedShadowValues; the scale is a literal 1.5f on PC
 void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                    float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
-    Int32 Unused1 = 0;
     CRealTimeShadow *pRealTimeShadow = pPhysical->m_pRealTimeShadow;
     if (pRealTimeShadow)
     {
@@ -697,8 +694,8 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
                 pRealTimeShadow->DrawBorderAroundTexture(borderColor);
 
                 CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
-                float azimuth = (CMaths::ATan2(sunVec.x, sunVec.y) * (180.0f / PI));
-                float elevation = (CMaths::ATan2(sunVec.y, sunVec.z) * (180.0f / PI));
+                float azimuth = ((CMaths::ATan2(sunVec.x, sunVec.y)) * 180.0f / PI);
+                float elevation = ((CMaths::ATan2(sunVec.y, sunVec.z)) * 180.0f / PI);
                 RwFrame *pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
 
                 CVector dir(RwFrameGetMatrix(pLightFrame)->at);
@@ -709,16 +706,13 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
                 ShadowPos.x -= (ShadowDisplacementX * 2.5f);
                 ShadowPos.y -= ShadowDisplacementY * 2.5f;
 
-                const float SHADOW_SCALE_FACTOR = 1.5f;
-                StoreShadowToBeRendered(SHAD_TYPE_MASKCOLOR, pTexture, &ShadowPos, ShadowFrontX * SHADOW_SCALE_FACTOR,
-                                        ShadowFrontY * SHADOW_SCALE_FACTOR, ShadowSideX * SHADOW_SCALE_FACTOR,
-                                        ShadowSideY * SHADOW_SCALE_FACTOR, ShadowStrength, ShadowStrength,
+                StoreShadowToBeRendered(SHAD_TYPE_MASKCOLOR, pTexture, &ShadowPos, ShadowFrontX * 1.5f, ShadowFrontY * 1.5f,
+                                        ShadowSideX * 1.5f, ShadowSideY * 1.5f, ShadowStrength, ShadowStrength,
                                         ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
             }
         }
     }
 }
-#endif
 
 void CShadows::StoreShadowForTree(CEntity *pTree)
 {

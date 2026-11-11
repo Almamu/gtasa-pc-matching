@@ -1485,11 +1485,9 @@ void CPlane::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, b
     }
 }
 
-// A draft: the same instructions, but for one: the `add esp, 8` after FindPlayerCoors comes right after the `fild` here,
-// and just before the arguments to GetATanOfXY in the original. Tried: the vector first, a local for the distance, one
-// expression for the target (which gives other code).
-// FAKEMATCH (#1668): it's compiled in the matching build too, out of `#ifdef NONMATCHING`, though its asm is what's
-// linked: DoPlaneGenerationAndRemoval below only matches with this body ahead of it in the file
+// GetATanOfXY's y difference is in parentheses: without them the `add esp, 8` after FindPlayerCoors comes right after
+// the `fild`, where the original has it just before the arguments to GetATanOfXY (with the x difference in parentheses
+// too, 10 bytes). DoPlaneGenerationAndRemoval below only matches with this body ahead of it in the file (#1668)
 void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, float *pPlaneOrientation,
                                     float *pFlightHeight, bool bBigPlane)
 {
@@ -1520,7 +1518,7 @@ void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, floa
         *pTargetCoors = FindPlayerCoors(-1);
         *pTargetCoors += ((CGeneral::GetRandomNumber() & 31) + 20.0f) * TheCamera.m_cameraMatrix.GetForward();
         pTargetCoors->z += *pFlightHeight;
-        *pPlaneOrientation = CGeneral::GetATanOfXY(pTargetCoors->x - pCoors->x, pTargetCoors->y - pCoors->y);
+        *pPlaneOrientation = CGeneral::GetATanOfXY(pTargetCoors->x - pCoors->x, (pTargetCoors->y - pCoors->y));
 
         CVector VecEnd = *pTargetCoors + (*pTargetCoors - *pCoors);
         CWorld::AdvanceCurrentScanCode();

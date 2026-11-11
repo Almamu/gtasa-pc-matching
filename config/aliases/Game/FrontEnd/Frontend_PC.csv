@@ -232,10 +232,12 @@ __local_src_Game_FrontEnd_Frontend_PC__HEADER_CONST_50,unk_865594
 __local_src_Game_FrontEnd_Frontend_PC__MAX_HORIZ_MOUSE_ACCEL,unk_86558c
 __local_src_Game_FrontEnd_Frontend_PC__MIN_HORIZONTAL_ACCEL,unk_ba82c0
 __local_src_Game_FrontEnd_Frontend_PC__unk_865588,unk_865588
+__real@00000000,fZero
 __real@3a83126f,unk_858cdc
 __real@3b000000,unk_863a44
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
+__real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628

@@ -1557,6 +1557,7 @@ static const float SWIM_DIVE_GO_VERT = 0.001f;
 // pad in edi, where cl swaps them, and it keeps the stick's x on the x87 stack differently through the surface
 // strokes' 2-player block (loading it before the move blend ratio test, and multiplying by the ratio from memory in
 // the dot products).
+// Also tried (2026-11-11): the dive angle's limits in DEGTORAD's brackets (folded to the same literals, no change).
 void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 {
     if (!m_bAddedIdleAnim || !m_bAnimsReferenced)

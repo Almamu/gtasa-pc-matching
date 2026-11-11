@@ -1341,6 +1341,7 @@ void CPopulation::ManagePopulation()
 // The end differs: the original tests bTestForUsedOccupations with jne to its own `or eax, -1` epilogue and returns 7 from
 // another, where cl computes the result without branches (sete; lea eax, [eax*8 - 1]) whichever way the two returns are
 // written (if/else, ?:, a local set before or in the if, == false or != true): 13 bytes short.
+// Also tried (2026-11-11): a switch on the flag, MI set in an if/else and returned, `if (MaxUsage == 7)`
 Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
                                             Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat,
                                             bool bOnlyOnFoots, bool bTestForUsedOccupations, bool bAtAttractor,

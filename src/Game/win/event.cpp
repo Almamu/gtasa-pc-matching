@@ -611,6 +611,8 @@ static RsEventStatus KeyboardHandler(RsEvent event, void *param)
 // Draft, kept out of NONMATCHING as PadHandler passes it pPadID in eax: the original lays the `else` (`xor edi, edi`)
 // out after the loop, jumping back, where this has it in line. Writing the else first, a ternary, a second test of
 // UsingDebugPad and PadID = 0 before the test didn't move it. HandlePadButtonUp differs the same way.
+// Also tried (nr2): `== true`/`!= false`, the two stores swapped, UsingDebugPad as the test, an inline getter for
+// the flag (bool and bool8), ++ButtonNum and the loop's start split off: 38 to 76 bytes.
 static RsEventStatus HandlePadButtonDown(RwInt32 *pPadID)
 {
     bool UsingDebugPad = false;

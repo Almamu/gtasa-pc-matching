@@ -1,6 +1,7 @@
 name,label
 ??0CMatrix@@QAE@ABV0@@Z,_ZN7CMatrixC2ERKS_
 ??1CMatrix@@QAE@XZ,_ZN7CMatrixD2Ev
+??3CBuilding@@SAXPAX@Z,_ZN9CBuildingdlEPv
 ?AllocateMatrix@CPlaceable@@QAEXXZ,_ZN10CPlaceable14AllocateMatrixEv
 ?CalcExitPts@Interior_c@@AAEXXZ,_ZN10Interior_c11CalcExitPtsEv
 ?FindBoundingBox@Interior_c@@QAEXHHPAH0000@Z,sub_5922c0
@@ -23,6 +24,7 @@ name,label
 ?g_interiorMan@@3VInteriorManager_c@@A,g_interiorMan
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,unk_8d22b0
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?nNoTempObjects@CObject@@2FA,_ZN7CObject14nNoTempObjectsE
 _RwMatrixRotate,_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType
 _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
@@ -36,11 +38,13 @@ __local_src_Game_Interiors_Interior__HEADER_CONST_50,unk_866d10
 __local_src_Game_Interiors_Interior__MAX_HORIZ_MOUSE_ACCEL,unk_866d08
 __local_src_Game_Interiors_Interior__MIN_HORIZONTAL_ACCEL,unk_baf5f8
 __real@38000000,unk_858b14
+__real@3c8efa35,unk_8595ec
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
 __real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
+__real@3fc90fdb,unk_858fe4
 __real@40800000,unk_858b90
 __real@41200000,unk_85862c
 __real@42480000,unk_858b40

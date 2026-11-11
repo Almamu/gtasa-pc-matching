@@ -1428,6 +1428,9 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 // One byte: vec_to_next's m_pPointRoute->Get(index) is lea edi, [edx + edi + 4] in the original (route, then index) and
 // lea edi, [edi + edx + 4] here, though CTaskComplexFollowPointRoute::CalcGoToTaskType, written the same, matches with
 // the latter. An assignment to a declared vector, as for vec_to_current, made it worse.
+// Also no change (2026-11-11): every parentheses search, 1-8 valued dummy locals, parentheses round either Get() or
+// either waypoint call, and leaving out each other draft; Android's ternary index, >= PEDMOVE_JOG and direct
+// initialisation were worse. The original FollowPointRoute's copy has [edi + edx + 4], so the two sources differ.
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -3728,6 +3731,8 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 // Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the
 // stack after the loops), where cl leaves it in ecx and saves ebx later; the second loop's unrolled body and the
 // epilogues' pops follow from that. The code is otherwise the same.
+// Also unchanged (464 bytes, 2026-11-11): 1-8 valued dummy locals, every parentheses search, N read before the size
+// test, no else after the early return, GetSubTaskType() passed directly.
 CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;

@@ -69,10 +69,8 @@ void CWanted::Reset()
     ResetPolicePursuit();
 }
 
-#ifdef NONMATCHING
-// the original loads m_pCopsInPursuit[j] into ebp to test it in the re-sorting loop, and reads it again to copy it, where this
-// compares it in memory, so it has one register less (no push ebp) and everything after differs by that. Pointer locals of
-// several shapes kept the compare in memory.
+// PC clamps the wanted points with MAX(0, x) (setl/dec/and, no branch), and the re-sorting loop has a flag of its own:
+// with Android's bHoleInList reused there, cl keeps it in memory and has a register less (no push ebp)
 void CWanted::Update()
 {
     if (m_WantedLevel >= WANTED_LEVEL5)
@@ -122,8 +120,7 @@ void CWanted::Update()
                 else
                     m_nWantedLevel -= 1;
 
-                if (m_nWantedLevel < 0)
-                    m_nWantedLevel = 0;
+                m_nWantedLevel = MAX(0, m_nWantedLevel);
 
                 UpdateWantedLevel();
 
@@ -165,6 +162,7 @@ void CWanted::Update()
         if (bHoleInList)
         {
             printf("CopPursuit pointer list messed up: re-sorting\n");
+            bool bNothingMoved = true;
             for (i = 0; i < 10; i++)
             {
                 if (m_pCopsInPursuit[i] == NULL)
@@ -176,12 +174,12 @@ void CWanted::Update()
                         {
                             m_pCopsInPursuit[i] = m_pCopsInPursuit[j];
                             m_pCopsInPursuit[j] = NULL;
-                            bHoleInList = false;
+                            bNothingMoved = false;
                             break;
                         }
                     }
 
-                    if (bHoleInList)
+                    if (bNothingMoved)
                         break;
                 }
             }
@@ -194,7 +192,6 @@ void CWanted::Update()
         m_bStoredPoliceBackOff = PoliceBackOff();
     }
 }
-#endif
 
 void CWanted::UpdateWantedLevel()
 {
