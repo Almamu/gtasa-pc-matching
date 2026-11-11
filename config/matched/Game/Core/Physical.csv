@@ -94,3 +94,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 54db10,src/Game/Core/Physical.cpp,?ProcessShift@CPhysical@@UAEXXZ,matching,944,90,83ca60,32,cc,83ca60
 54dec0,src/Game/Core/Physical.cpp,?TestCollision@CPhysical@@UAE_N_N@Z,matching,240,90,83ca80,32,cc,83ca80
 54dfb0,src/Game/Core/Physical.cpp,?ProcessCollision@CPhysical@@UAEXXZ,matching,2304,90,83caa0,32,cc,83caa0
+84e220,src/Game/Core/Physical.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84e240,src/Game/Core/Physical.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84e260,src/Game/Core/Physical.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84e280,src/Game/Core/Physical.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84e2a0,src/Game/Core/Physical.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84e2c0,src/Game/Core/Physical.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
