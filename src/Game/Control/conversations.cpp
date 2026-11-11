@@ -1177,7 +1177,8 @@ float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariatio
     }
     else
     {
-        // the original works out *pInterPol first, and Total / TWOPI as one factor
+        // FAKEMATCH (#1594): the original works out *pInterPol first, and Total / TWOPI as one factor; the order of the
+        // sine term's factors is the one that gave it
         *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
         CorrectedDist = AverageSpeed * Current;
         CorrectedDist += SpeedVariation * (Total / TWOPI) * CMaths::Sin(Current / Total * TWOPI);
