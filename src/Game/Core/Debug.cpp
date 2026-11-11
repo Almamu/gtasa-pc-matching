@@ -1,4 +1,8 @@
 #include "Debug.h"
+// not in Android's, but the original's file works out Camera.h and handlingMgr.h's constants at startup (84d9f0-84da90,
+// #383): their stores follow Debug.cpp's globals in .bss
+#include "Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 #include <stddef.h>
 

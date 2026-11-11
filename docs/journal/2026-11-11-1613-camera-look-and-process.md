@@ -18,7 +18,7 @@
   build's guard numbers for four drafts still moved by two, and got alias rows of their own.
 - The new `CCam` declarations moved three count-sensitive functions: `CEventHandler::ComputePotentialPedCollideResponse`
   (`4c27d4`, fixed by declaring Android's `AvoidWallsTopDownPed` after `LookRight`, with a comment), `CStats::ConstructStatLine`
-  (Stats.cpp's pad now 2) and `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (PedGroup.cpp's pad now 46).
+  (Stats.cpp's pad now 3) and `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (PedGroup.cpp's pad now 22), as of the merge with main at d190285a1.
 
 **Next:** `Process_FollowCar_SA` is close (see its comment): its first speed dot product has the x term's operands the other
 way round, and the original keeps `fDiffMult` on the FPU and spills the "alternative speed" magnitude where ours computes

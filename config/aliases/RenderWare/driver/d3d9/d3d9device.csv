@@ -10,6 +10,7 @@ _LastVertexStreamUsed,unk_c97bd8
 _LastWorldMatrixUsedIdentity,unk_c97c68
 _LightsCache,LightsCache
 __local_src_RenderWare_driver_d3d9_d3d9device__D3D9System,_D3D9System
+__local_src_RenderWare_driver_d3d9_d3d9device_?clearFlagsConvTable@?1??_rwD3D9CameraClear@@9@9,unk_8847e0
 __local_src_RenderWare_driver_d3d9_d3d9device_?d3dMatrix@?1??RwD3D9SetTransformWorld@@9@9,unk_8e24d0
 __local_src_RenderWare_driver_d3d9_d3d9device__IdentityMatrix,_IdentityMatrix
 __local_src_RenderWare_driver_d3d9_d3d9device_?rwD3D9DriverDevice@?1??_rwDeviceGetHandle@@9@9,?rwD3D9DriverDevice@?1??_rwDeviceGetHandle@@9@9

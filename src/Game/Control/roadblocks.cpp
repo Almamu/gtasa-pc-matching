@@ -288,16 +288,7 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
         CPedPlacement::FindZCoorForPed(&vecPositionForPed);
 
         pNewPed->SetPosition(vecPositionForPed);
-        // FAKEMATCH (#1279): CPlaceable::SetOrientation written out, as the original inlines it here and PC's header has
-        // it out of line
-        if (pNewPed->m_pMat)
-        {
-            CVector vec = pNewPed->GetPosition();
-            pNewPed->m_pMat->SetRotate(0.0f, 0.0f, -PI / 2.0f);
-            pNewPed->m_pMat->Translate(vec.x, vec.y, vec.z);
-        }
-        else
-            pNewPed->m_transform.SetHeading(-PI / 2.0f);
+        pNewPed->SetOrientation(0.0f, 0.0f, -PI / 2.0f);
 
         if (pedType == PEDTYPE_COP)
         {

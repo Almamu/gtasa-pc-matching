@@ -137,16 +137,10 @@ void CEntity::UpdateRpHAnim()
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps the tree test in 16 bits (and cx, 0x7800) and doesn't share that with the crane's 32-bit test; here
-// the crane's test reuses cx, and this is in esi with the index in dx, not edi and si. Tried a uint16 local, casts, a
-// bitfield and a union alias for m_flags
 bool CEntity::HasPreRenderEffects()
 {
-    CAtomicModelInfo *pModel = (CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
-    if (pModel->GetIsAnyTree())
-        return true;
-    if (pModel->GetIsCrane())
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree() ||
+        ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsCrane())
         return true;
 
     if (m_nModelIndex == MI_COLLECTABLE1 || m_nModelIndex == MI_MONEY || m_nModelIndex == MI_CARMINE ||
@@ -170,16 +164,13 @@ bool CEntity::HasPreRenderEffects()
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// As HasPreRenderEffects: the original's tree test is 16-bit and doesn't share its load with (flags >> 10) & 1
 bool CEntity::DoesNotCollideWithFlyers()
 {
-    CAtomicModelInfo *pModel = (CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
-    return pModel->GetIsAnyTree() || pModel->GetDontCollideWithFlyer();
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree())
+        return true;
+    return ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer();
 }
-#endif
 
 RpMaterial *MaterialUpdateUVAnimCB(RpMaterial *pMaterial, void *pData)
 {
@@ -329,7 +320,7 @@ bool IsEntityPointerValid(CEntity *pEntity)
         return IsDummyPointerValid((CDummy *)pEntity);
     case ENTITY_TYPE_NOTINPOOLS:
         return true;
-    // FAKEMATCH (#870): a statement of its own, or the table starts at 1 and not at 0
+    // a case of its own, as the original's jump table starts at 0 (Android leaves it to the default)
     case ENTITY_TYPE_NOTHING:
         return false;
     default:
@@ -1324,8 +1315,7 @@ float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
     return -GetColModel().GetBoundBoxMin().z;
 }
 
-#ifdef NONMATCHING
-// Differs only in registers: pRwMatrix is in edx in the original with nTime in ecx, and here they're swapped
+// PC masks the table index with & 15 as well (and ecx, 0Fh), where Android has only the shift
 void CEntity::ModifyMatrixForTreeInWind()
 {
     if (CTimer::m_UserPause || CTimer::m_CodePause)
@@ -1335,21 +1325,23 @@ void CEntity::ModifyMatrixForTreeInWind()
     if (!pRwMatrix)
         return;
 
-    uint32 nTime = CTimer::GetTimeInMilliseconds();
     if (CWeather::Wind < 0.5f)
     {
         if (CWeather::Wind < 0.2f)
-            pRwMatrix->at.x = CMaths::Sin(((nTime + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
+            pRwMatrix->at.x =
+                CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
         else
-            pRwMatrix->at.x = CMaths::Sin(((nTime + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
+            pRwMatrix->at.x =
+                CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
     }
     else
     {
-        uint32 TabelEntry65536 = (RandomSeed + nTime * 8) & 0xFFFF;
-        uint32 TabelEntry16 = TabelEntry65536 >> 12;
+        uint32 TabelEntry65536 = ((CTimer::GetTimeInMilliseconds() << 3) + RandomSeed) & 0xFFFF;
+        uint32 TabelEntry16 = (TabelEntry65536 >> 12) & 15;
 
         float Inter = (TabelEntry65536 & 4095) / 4096.0f;
-        float WindValue = WindTabel[TabelEntry16] * (1.0f - Inter) + 1.0f + WindTabel[(TabelEntry16 + 1) & 15] * Inter;
+        float WindValue =
+            1.0f + (1.0f - Inter) * WindTabel[TabelEntry16] + Inter * WindTabel[(TabelEntry16 + 1) & 15];
 
         pRwMatrix->at.x = WindValue * 0.015f * CWeather::Wind;
     }
@@ -1366,7 +1358,6 @@ void CEntity::ModifyMatrixForTreeInWind()
 
     UpdateRwFrame();
 }
-#endif
 
 void CEntity::ModifyMatrixForBannerInWind()
 {

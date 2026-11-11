@@ -596,7 +596,11 @@ void CTaskComplexDie::SayDeathSample(CPed *pPed) const
 // zeroed before the GetTaskType call. Returning in the cases lets cl fold pNextSubTask to 0 and drop edi; keeping an
 // assignment (`pNextSubTask = CreateFirstSubTask(pPed); break;`, with `return NULL` in the first case and `return new`
 // for the drown task) gives everything but CreateFirstSubTask's own epilogue, which goes through `mov edi, eax` to the
-// shared one. Eleven other arrangements of returns, breaks and assignments were tried.
+// shared one. Eleven other arrangements of returns, breaks and assignments were tried. The edi the end returns may be a
+// zero register rather than the variable: the original also compares the drown task's `new` with it and stores it as
+// the EH state, and returns that `new`'s result straight from esi. With `pNextSubTask = new ...; break;` for the drown
+// task only, the first case returns its own NULL and CreateFirstSubTask its own result, but the drown task's result
+// then goes through edi too.
 CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;

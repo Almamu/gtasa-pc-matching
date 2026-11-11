@@ -1562,8 +1562,8 @@ void *CCustomCarEnvMapPipeline::pluginSpecMatCopyConstructorCB(void *dstObject, 
     return dstObject;
 }
 
-#ifdef NONMATCHING
-// 13 bytes: the original keeps pStream in ebx and the slot in esi, and this the other way round
+// a return after the texture's block and one after the specularity's: that keeps pStream in ebx and the slot in esi,
+// as the original does
 RwStream *CCustomCarEnvMapPipeline::pluginSpecMatStreamReadCB(RwStream *pStream, RwInt32 len, void *pData,
                                                               RwInt32 offset, RwInt32 size)
 {
@@ -1585,12 +1585,13 @@ RwStream *CCustomCarEnvMapPipeline::pluginSpecMatStreamReadCB(RwStream *pStream,
                 pExtData->pSpecularTexture = specTex;
                 pExtData->fSpecularity = diskData.fSpecularity;
             }
+            return pStream;
         }
+        return pStream;
     }
 
     return pStream;
 }
-#endif
 
 RwStream *CCustomCarEnvMapPipeline::pluginSpecMatStreamWriteCB(RwStream *pStream, RwInt32 len, const void *pData,
                                                                RwInt32 offset, RwInt32 size)

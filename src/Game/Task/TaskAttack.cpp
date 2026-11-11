@@ -1253,11 +1253,6 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 }
 #endif
 
-#ifdef NONMATCHING
-// 23 bytes off at the end: the original sets ax from nChosenMove before the `fBestHeading > -10.0f` branch and gives
-// the m_fDesiredHeading store its own epilogue (the store after the pops); here both paths share one epilogue that
-// starts with the mov. Tried a return in the store branch, an early return for !bLookForTarget, the test inverted
-// with an early return, SetDesiredHeading and an int nChosenMove. Everything before it matches.
 int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
 {
     int16 nChosenMove = -1;
@@ -1366,12 +1361,17 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
                 }
             }
         }
+        // a return in the store's branch and one after it: the original sets ax before the test and gives the store
+        // its own epilogue
         if (fBestHeading > -10.0f)
+        {
             pPed->m_fDesiredHeading = fBestHeading;
+            return nChosenMove;
+        }
+        return nChosenMove;
     }
     return nChosenMove;
 }
-#endif
 
 int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 {
@@ -7295,6 +7295,9 @@ static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 // Only `push edi` differs: the original saves edi after the two `return true` tests, which jump forward to a shared
 // block at the end, and this saves it at entry. Separate `if (...) return true;` statements keep the save late but
 // put the return block right after the tests; nesting the body, `else`, and moving the m_bAnimAdded test don't help.
+// The first test the positive way round, with the body inside it and `return true` after (as `!a && b`, `!(a || b)`,
+// nested ifs or the first test kept as an early return), an empty `then` with the body in the `else`, and the
+// pointer test first all leave the save in the first test's block (31 bytes); a bool result local moves the return.
 bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished || m_pOtherPed == NULL)

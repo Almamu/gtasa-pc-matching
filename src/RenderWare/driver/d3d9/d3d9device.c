@@ -9,7 +9,7 @@
    have the device's own structures, so their names are ours.
 
    The game has the SDK's _rwD3D9IndexBuffer32bitsCreate (7faa00) but not its RwD3D9IndexBufferCreate, as the game has its
-   own (4c9970). _rwD3D9CameraClear (7f7730) and _rwD3D9CameraBeginUpdate (7f8f20) are still in asm */
+   own (4c9970). _rwD3D9CameraClear (7f7730) is a draft, and _rwD3D9CameraBeginUpdate (7f8f20) is still in asm */
 
 #define MAX_RENDER_TARGETS 4 /* CurrentRenderSurface's entries */
 #define MAX_VERTEX_STREAMS 4 /* LastVertexStreamUsed's entries, of which RWD3D9_MAX_VERTEX_STREAMS are set */
@@ -927,6 +927,330 @@ D3D9RestoreVideoMemory(void)
 
     return result;
 }
+
+#ifdef NONMATCHING
+/* The frame: the original keeps topRaster and then the render target's surface in color's slot, packedColor at
+   esp + 0 and clearImage above it, in 0x68 bytes, where cl gives them slots of their own in 0x54. Also, the
+   swap chain's Clear doesn't share the last one's call as the original's does (cl loads the device before the
+   arguments there), the window's new size is computed and SetWindowPos's arguments loaded in another order, and
+   StretchRect's filter is a neg/sbb where the original branches, as in _rwD3D9RasterShowRaster */
+RwBool
+_rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
+{
+    static const RwUInt32 clearFlagsConvTable[8] = {
+        0,
+        D3DCLEAR_TARGET,
+        D3DCLEAR_ZBUFFER,
+        D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER,
+        D3DCLEAR_STENCIL,
+        D3DCLEAR_TARGET | D3DCLEAR_STENCIL,
+        D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL,
+        D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL};
+
+    D3DCOLOR packedColor = 0;
+    RwBool clearImage = (clearFlags & rwCAMERACLEARIMAGE);
+    RwCamera *cam;
+    RwRaster *raster;
+    RwRaster *topRaster;
+    _rwD3D9RasterExt *topRasterExt;
+
+    if (clearImage)
+    {
+        const RwRGBA *rgba = (const RwRGBA *)color;
+
+        packedColor = D3DCOLOR_ARGB(rgba->alpha, rgba->red, rgba->green, rgba->blue);
+    }
+
+    cam = (RwCamera *)camera;
+    raster = RwCameraGetRaster(cam);
+    topRaster = RwRasterGetParent(raster);
+    topRasterExt = RASTEREXTFROMRASTER(topRaster);
+
+    if (topRasterExt->swapChain)
+    {
+        RECT rect;
+        RwRaster *zRaster;
+        D3DVIEWPORT9 viewport;
+
+        GetClientRect(topRasterExt->window, &rect);
+
+        if (!rect.right || !rect.bottom)
+        {
+            return FALSE;
+        }
+
+        if (rect.right == topRaster->originalWidth && rect.bottom == topRaster->originalHeight)
+        {
+            zRaster = RwCameraGetZRaster(cam);
+
+            if (zRaster && zRaster == RwRasterGetParent(zRaster))
+            {
+                if (rect.right != zRaster->width || rect.bottom != zRaster->height)
+                {
+                    RwCameraSetZRaster(cam, NULL);
+                    RwRasterDestroy(zRaster);
+
+                    zRaster = RwRasterCreate(rect.right, rect.bottom, 0, rwRASTERTYPEZBUFFER);
+                    if (zRaster)
+                    {
+                        RwCameraSetZRaster(cam, zRaster);
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (raster == topRaster)
+            {
+                RwD3D9CameraAttachWindow(cam, topRasterExt->window);
+
+                raster = RwCameraGetRaster(cam);
+                topRasterExt = RASTEREXTFROMRASTER(RwRasterGetParent(raster));
+            }
+
+            zRaster = RwCameraGetZRaster(cam);
+        }
+
+        _rwD3D9SetRenderTarget(0, topRasterExt->texture);
+
+        if (zRaster)
+        {
+            _rwD3D9SetDepthStencilSurface(RASTEREXTFROMRASTER(RwRasterGetParent(zRaster))->texture);
+        }
+        else
+        {
+            _rwD3D9SetDepthStencilSurface(NULL);
+        }
+
+        viewport.X = 0;
+        viewport.Y = 0;
+        viewport.Width = raster->width;
+        viewport.Height = raster->height;
+        viewport.MinZ = 0.0f;
+        viewport.MaxZ = 1.0f;
+
+        IDirect3DDevice9_SetViewport(_RwD3DDevice, &viewport);
+
+        IDirect3DDevice9_Clear(_RwD3DDevice, 0, NULL, clearFlagsConvTable[clearFlags], packedColor, 1.0f,
+                               StencilClearValue);
+
+        return TRUE;
+    }
+    else
+    {
+        RECT rect;
+        RwBool restored;
+
+        GetClientRect(WindowHandle, &rect);
+
+        if (!rect.right || !rect.bottom || IsIconic(WindowHandle))
+        {
+            return FALSE;
+        }
+
+        if ((RwUInt32)rect.right != _RwD3D9AdapterInformation.mode.Width ||
+            (RwUInt32)rect.bottom != _RwD3D9AdapterInformation.mode.Height)
+        {
+            D3D9DeviceReleaseVideoMemory();
+
+            if (SUCCEEDED(IDirect3DDevice9_TestCooperativeLevel(_RwD3DDevice)) && Present.Windowed)
+            {
+                Present.BackBufferWidth = rect.right;
+                Present.BackBufferHeight = rect.bottom;
+            }
+
+            restored = FALSE;
+            if (SUCCEEDED(IDirect3DDevice9_Reset(_RwD3DDevice, &Present)))
+            {
+                restored = D3D9RestoreVideoMemory();
+                if (!restored)
+                {
+                    D3D9DeviceReleaseVideoMemory();
+                }
+            }
+
+            if (!restored)
+            {
+                if (!Present.Windowed)
+                {
+                    return FALSE;
+                }
+
+                Present.BackBufferWidth = _RwD3D9AdapterInformation.mode.Width;
+                Present.BackBufferHeight = _RwD3D9AdapterInformation.mode.Height;
+
+                if (FAILED(IDirect3DDevice9_Reset(_RwD3DDevice, &Present)))
+                {
+                    return FALSE;
+                }
+
+                rect.right = rect.left + _RwD3D9AdapterInformation.mode.Width;
+                rect.bottom = rect.top + _RwD3D9AdapterInformation.mode.Height;
+
+                if (GetWindowLong(WindowHandle, GWL_STYLE) & WS_MAXIMIZE)
+                {
+                    SetWindowLong(WindowHandle, GWL_STYLE, GetWindowLong(WindowHandle, GWL_STYLE) & ~WS_MAXIMIZE);
+                }
+
+                AdjustWindowRectEx(&rect, GetWindowLong(WindowHandle, GWL_STYLE), GetMenu(WindowHandle) != NULL,
+                                   GetWindowLong(WindowHandle, GWL_EXSTYLE));
+
+                SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
+                             SWP_NOMOVE | SWP_NOZORDER);
+
+                D3D9RestoreVideoMemory();
+            }
+            else
+            {
+                _RwD3D9AdapterInformation.mode.Width = rect.right;
+                _RwD3D9AdapterInformation.mode.Height = rect.bottom;
+            }
+        }
+    }
+
+    if (topRaster->cType == rwRASTERTYPECAMERATEXTURE)
+    {
+        LPDIRECT3DSURFACE9 surface;
+        D3DSURFACE_DESC desc;
+        D3DVIEWPORT9 viewport;
+        RwUInt32 flags;
+        HRESULT hr;
+
+        if (topRasterExt->cube)
+        {
+            IDirect3DCubeTexture9_GetCubeMapSurface((LPDIRECT3DCUBETEXTURE9)topRasterExt->texture,
+                                                    (D3DCUBEMAP_FACES)topRasterExt->face, 0, &surface);
+        }
+        else
+        {
+            IDirect3DTexture9_GetSurfaceLevel((LPDIRECT3DTEXTURE9)topRasterExt->texture, 0, &surface);
+        }
+
+        IDirect3DSurface9_GetDesc(surface, &desc);
+
+        if (desc.Usage & D3DUSAGE_RENDERTARGET)
+        {
+            RwRaster *zRaster;
+
+            _rwD3D9SetRenderTarget(0, surface);
+
+            zRaster = RwCameraGetZRaster(cam);
+            if (zRaster)
+            {
+                const RwRaster *zTopRaster = RwRasterGetParent(zRaster);
+                const _rwD3D9RasterExt *zRasterExt = RASTEREXTFROMRASTER(zTopRaster);
+
+                if (RwRasterGetType(zTopRaster) == rwRASTERTYPEZBUFFER)
+                {
+                    _rwD3D9SetDepthStencilSurface(zRasterExt->texture);
+                }
+                else
+                {
+                    LPDIRECT3DSURFACE9 zSurface;
+
+                    IDirect3DTexture9_GetSurfaceLevel((LPDIRECT3DTEXTURE9)zRasterExt->texture, 0, &zSurface);
+
+                    _rwD3D9SetDepthStencilSurface(zSurface);
+
+                    IDirect3DSurface9_Release(zSurface);
+                }
+            }
+            else
+            {
+                _rwD3D9SetDepthStencilSurface(NULL);
+            }
+
+            hr = D3D_OK;
+        }
+        else
+        {
+            hr = E_FAIL;
+        }
+
+        viewport.X = raster->nOffsetX;
+        viewport.Y = raster->nOffsetY;
+        viewport.Width = raster->width;
+        viewport.Height = raster->height;
+        viewport.MinZ = 0.0f;
+        viewport.MaxZ = 1.0f;
+
+        IDirect3DDevice9_SetViewport(_RwD3DDevice, &viewport);
+
+        flags = clearFlagsConvTable[clearFlags];
+        if ((flags & (D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL)) && RwCameraGetZRaster(cam) == NULL)
+        {
+            flags &= ~(D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
+        }
+
+        IDirect3DDevice9_Clear(_RwD3DDevice, 0, NULL, flags, packedColor, 1.0f, StencilClearValue);
+
+        if (FAILED(hr))
+        {
+            RECT rect;
+
+            rect.left = raster->nOffsetX;
+            rect.top = raster->nOffsetY;
+            rect.right = rect.left + raster->width;
+            rect.bottom = rect.top + raster->height;
+
+            IDirect3DDevice9_StretchRect(_RwD3DDevice, _RwD3D9RenderSurface, &rect, surface, &rect,
+                                         (_RwD3D9DeviceCaps.StretchRectFilterCaps &
+                                          (D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT))
+                                             ? D3DTEXF_POINT
+                                             : D3DTEXF_NONE);
+        }
+
+        IDirect3DSurface9_Release(surface);
+
+        return TRUE;
+    }
+    else
+    {
+        D3DVIEWPORT9 viewport;
+        RwUInt32 flags;
+
+        _rwD3D9SetRenderTarget(0, _RwD3D9RenderSurface);
+        _rwD3D9SetDepthStencilSurface(_RwD3D9DepthStencilSurface);
+
+        viewport.X = raster->nOffsetX;
+        viewport.Y = raster->nOffsetY;
+        viewport.Width = raster->width;
+        viewport.Height = raster->height;
+        viewport.MinZ = 0.0f;
+        viewport.MaxZ = 1.0f;
+
+        IDirect3DDevice9_SetViewport(_RwD3DDevice, &viewport);
+
+        flags = 0;
+
+        if (clearImage)
+        {
+            flags = D3DCLEAR_TARGET;
+        }
+
+        if (clearFlags & rwCAMERACLEARZ)
+        {
+            flags |= D3DCLEAR_ZBUFFER;
+
+            if (_RwHasStencilBuffer)
+            {
+                flags |= D3DCLEAR_STENCIL;
+            }
+        }
+        else if (clearFlags & rwCAMERACLEARSTENCIL)
+        {
+            if (_RwHasStencilBuffer)
+            {
+                flags |= D3DCLEAR_STENCIL;
+            }
+        }
+
+        IDirect3DDevice9_Clear(_RwD3DDevice, 0, NULL, flags, packedColor, 1.0f, StencilClearValue);
+
+        return TRUE;
+    }
+}
+#endif
 
 #ifdef NONMATCHING
 /* only where esi is saved: the original pushes it before the render target calls, cl just before the light loop */

@@ -50,6 +50,7 @@ bool8 CStats::m_byteB794D4;
 // loads come out in the original's registers; the count that works changes with the headers
 struct D0;
 struct D1;
+struct D2;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];

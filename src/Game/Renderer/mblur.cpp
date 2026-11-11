@@ -1,5 +1,7 @@
 #include "mblur.h"
 
+// the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (854ff0, #383)
+#include "../Core/Camera.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 

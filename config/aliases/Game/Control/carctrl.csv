@@ -118,6 +118,7 @@ name,label
 ?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21PossiblyRemoveVehicleEP8CVehicle
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RemoveBadStartNode@CPathFind@@QAEXVCVector@@PAVCNodeAddress@@PAF@Z,_ZN9CPathFind18RemoveBadStartNodeE7CVectorP12CNodeAddressPs
 ?RemoveOnePathNode@CAutoPilot@@QAEXXZ,sub_41b950
@@ -136,6 +137,7 @@ name,label
 ?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,_ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent
 ?TellOccupantsToLeaveCar@CCarAI@@SAXPAVCVehicle@@@Z,sub_41c760
 ?Test2DLineAgainst2DLine@CCollision@@SA_NMMMMMMMM@Z,_ZN10CCollision23Test2DLineAgainst2DLineEffffffff
+?TestCollisionBetween2MovingRects@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,sub_425b30
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?TimeNextMadDriverChaseCreated@CCarCtrl@@2MA,_ZN8CCarCtrl29TimeNextMadDriverChaseCreatedE
@@ -149,6 +151,7 @@ name,label
 ?bCarsGeneratedAroundCamera@CCarCtrl@@2_NA,_ZN8CCarCtrl26bCarsGeneratedAroundCameraE
 ?bPlaybackPaused@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording15bPlaybackPausedE
 ?bSequenceOtherWay@@3_NA,unk_969070
+?bUseCarAI@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording9bUseCarAIE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
@@ -219,10 +222,12 @@ __real@3bc0c0c1,unk_858f94
 __real@3bcccccd,unk_859050
 __real@3c23d70a,unk_858c58
 __real@3c3da12f,unk_858eec
+__real@3c449ba6,unk_859054
 __real@3ca3d70a,unk_858b38
 __real@3ccccccd,unk_859038
 __real@3cf5c28f,unk_858b10
 __real@3d088889,unk_858f10
+__real@3d23d70a,unk_858cec
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
 __real@3d9d89d9,unk_858fa4
@@ -254,10 +259,12 @@ __real@3f733333,unk_858ef0
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
 __real@3f99999a,unk_858f08
+__real@3fa999999999999a,unk_859068
 __real@3fba9fbf,unk_859010
 __real@3fc00000,unk_858ce8
 __real@3fc90fdb,unk_858fe4
 __real@3fcccccd,unk_858fa8
+__real@3fe0000000000000,unk_859060
 __real@40000000,unk_858ca0
 __real@4007cfed,unk_858fe0
 __real@40133333,unk_858f54
@@ -304,6 +311,7 @@ __real@43200000,unk_858970
 __real@432a0000,unk_858f98
 __real@43480000,unk_858a48
 __real@43660000,unk_858f80
+__real@43870000,unk_859070
 __real@43960000,unk_858fd8
 __real@43f00000,unk_85902c
 __real@44098000,unk_858ff0
@@ -331,6 +339,7 @@ __real@bf666666,unk_858cac
 __real@bf800000,fMinusOne
 __real@bf8eb851eb851eb8,unk_858f28
 __real@bf947ae147ae147b,unk_858f38
+__real@bfe0000000000000,unk_859058
 __real@c0000000,unk_858b18
 __real@c0400000,unk_859024
 __real@c0490fdb,_minusPi

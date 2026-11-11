@@ -33,15 +33,6 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
-// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but ComputeEntityDirs has
-// Android's inline body; this file-local definition stands in for the header's inline
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
 class CCollision
 {
 public:
@@ -167,9 +158,7 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncachedAll(float fHeig
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fHeight, const CVector *corners,
                                                                   CVector &vCentre)
 {
-    // FAKEMATCH (#740): y before x, as the original writes
-    vCentre.y = 0.0f;
-    vCentre.x = 0.0f;
+    vCentre.x = vCentre.y = 0.0f;
     vCentre.z = fHeight;
     for (int i = 0; i < 4; i++)
     {
@@ -1164,21 +1153,19 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
     return false;
 }
 
-#ifdef NONMATCHING
-// 6 bytes: the original adds the forward vector's x to the position's (fld [ecx + 0x10]; fadd [eax]), and this loads
-// the position's x first. Android's FromAdd(v1, vDir) and FromAdd(vDir, v1) also flip y and z (13 bytes); operator+,
-// += and the sum written out are further off
 bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity)
 {
     if (entity.m_nFlags.bIsTempBuilding)
         return false;
 
+    // FAKEMATCH (#1684): Android has a reference to the forward vector, which adds the x components the other way
+    // round; the matrix local is what gives the original's load order
+    const CMatrix &mat = ped.GetMatrix();
     const CVector &v1 = ped.GetPosition();
     CVector v2;
-    v2.FromAdd(v1, ped.GetMatrix().GetForward());
+    v2.FromAdd(v1, mat.GetForward());
     return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
 }
-#endif
 
 bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed &ped, const CVector &vTarget, const bool bUseDirectionTest)
 {

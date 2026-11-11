@@ -2153,26 +2153,26 @@ void CVehicle::ActivateBombWhenEntered()
         m_nVehicleFlags.bDriverLastFrame = false;
 }
 
-#ifdef NONMATCHING
-// the code is the same, but the original puts the shared `return -1.0f` right after the RC models' first test, and
-// ours puts it at the end
 float CVehicle::HeightAboveCeiling(float Height, eFlightModel nType)
 {
-    if (nType != FLIGHTMODEL_RCPLANE && nType != FLIGHTMODEL_RCHELI)
+    if (nType == FLIGHTMODEL_RCPLANE || nType == FLIGHTMODEL_RCHELI)
+    {
+        if (Height < 500.0f)
+            return -1.0f;
+        else if (Height < 950.0f)
+            return Height - 500.0f;
+        else if (Height < 1500.0f)
+            return -1.0f;
+        else
+            return Height - 1000.0f + 500.0f;
+    }
+    else
     {
         if (Height < 800.0f)
             return -1.0f;
         return Height - 800.0f;
     }
-    if (Height < 500.0f)
-        return -1.0f;
-    if (Height < 950.0f)
-        return Height - 500.0f;
-    if (Height < 1500.0f)
-        return -1.0f;
-    return Height - 1000.0f + 500.0f;
 }
-#endif
 
 void CVehicle::UpdateClumpAlpha()
 {
@@ -3603,14 +3603,16 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
-// 62 bytes off, the frame and every branch the same, in three spots of scheduling:
+// 33 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
+// every branch the same, in two spots of scheduling:
 // - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first,
-//   where either order of DotProduct's arguments gives one operand first for all three; moving bBoatInWater = false
-//   or taking the local away changed nothing;
-// - the sideways drag (6dccee): the original multiplies by fVolumeUnderWater before m_fMass and 0.1, ours after; no
-//   order of the factors moves it, and brackets put the frame out;
+//   where DotProduct(m_vecMoveSpeed, forward) gives the forward first for all three; DotProduct(GetForward(),
+//   GetMoveSpeed()) gets z and y right and x wrong, and all three right only with four more valued locals in the
+//   function (dead `int dd = 0; dd++;` probes, the x-term family);
 // - the turn resistance (6dce58): the original pushes the matrix before it stores TurnResistance.x, and stores the
-//   offset's x after the add esp; a local for either or both arguments didn't help.
+//   offset's x after the add esp; a local for either or both arguments, and the product's factors in other orders
+//   or brackets, didn't help.
+// The handbrake drag matches with its factors in the original's order (speed, limit, time step, volume, mass, -0.1).
 // PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
 // angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
 // DotProduct takes the speed first.
@@ -3881,8 +3883,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             if (fForwardSpeed > 0.0f)
                 ApplyMoveForce(
                     GetMatrix().GetForward() *
-                    (fVolumeUnderWater * (m_fMass * (fForwardSpeed * pHandling->fSuspensionLowerLimit * -0.1f)) *
-                     CTimer::GetTimeStep()));
+                    (fForwardSpeed * pHandling->fSuspensionLowerLimit * CTimer::GetTimeStep() * fVolumeUnderWater * m_fMass * -0.1f));
         }
 
         if (bBoatInWater && !bBoatGrounded && !bBoatHasHitWall)
@@ -3891,7 +3892,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         if ((m_nModelIndex != 460 || m_f2ndSteerAngle == 0.0f) && !bBoatHasHitWall)
         {
             CVector TurnResistance;
-            TurnResistance.x = CMaths::Pow(pBoatHandling->vecTurnResistance.x, CTimer::GetTimeStep());
+            TurnResistance.x = (CMaths::Pow(pBoatHandling->vecTurnResistance.x, CTimer::GetTimeStep()));
             TurnResistance.y = CMaths::Pow(pBoatHandling->vecTurnResistance.y, CTimer::GetTimeStep());
             TurnResistance.z = CMaths::Pow(pBoatHandling->vecTurnResistance.z, CTimer::GetTimeStep());
 
@@ -5967,9 +5968,8 @@ static uint32 ROTOR_LAST_COL_TIME;
 int32 unk_8d34f0 = 150;
 int32 unk_8d34f4 = 250;
 
-#ifdef NONMATCHING
-// Close in structure, but the original keeps pNode in ebx (mat here) and inlines the CVector operators of the player's
-// collision sound position, which this calls out of line (cl's inline budget for the function runs out earlier here)
+// PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
+// angular velocity is negated with *= -1.0f.
 bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult)
 {
     CPtrNode *pNode = list.GetHeadPtr();
@@ -6095,6 +6095,7 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                             CMaths::Abs(fUnwantedVertOffset) > CMaths::Abs(fUnwantedHorizOffset) * ROTOR_DISGUARD_MULT)
                             continue;
 
+                        bPlayCollisionSound = true;
                         vecRotorColPos -= fUnwantedVertOffset * vecAxis;
                         vecRotorTipVel = vecRotorColPos - vecHubPos;
                         vecRotorTipVel = CrossProduct(vecRotorTurnSpeed, vecRotorTipVel);
@@ -6117,16 +6118,18 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                             else if (pCar->m_aWheelAngularVelocity[1] < 0.075f &&
                                      pCar->m_aWheelAngularVelocity[1] > 0.0f)
                             {
-                                pCar->m_aWheelAngularVelocity[1] = -pCar->m_aWheelAngularVelocity[1];
+                                pCar->m_aWheelAngularVelocity[1] *= -1.0f;
                             }
                         }
 
                         SetDamagedPieceRecord(MAX(m_fMass * ROTOR_DEFAULT_DAMAGE / 3000.0f, fImpulseMag) * fImpactMult,
                                               pEntity8, CWorld::m_aTempColPts[i], 1.0f);
-                        bPlayCollisionSound = true;
                     }
 
-                    if (bPlayCollisionSound && !pEntity8->GetIsTypePed())
+                    // FAKEMATCH (#1691): the original inlines the operators of the player's sound position below,
+                    // which cl only does with the test in a local (or compared `== true`)
+                    bool8 bDoSound = bPlayCollisionSound && !pEntity8->GetIsTypePed();
+                    if (bDoSound)
                     {
                         if (CTimer::GetTimeInMilliseconds() > ROTOR_LAST_COL_TIME ||
                             CTimer::GetTimeInMilliseconds() < ROTOR_LAST_COL_TIME - 2000)
@@ -6159,7 +6162,6 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
 
     return false;
 }
-#endif
 
 
 extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;
@@ -6223,9 +6225,11 @@ static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
 static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
 
 #ifdef NONMATCHING
-// Android's UpdateTractorLink (sub_6e0050, called where Android calls it). The original inlines NoSupportRequired here
-// (and calls it out of line in UpdateTrailerLink), where cl scores it at weighted=81 against inlT=74 and calls it. With
-// that inlined (/d2inlT85, or the member compared by hand) only the force's y load is scheduled one fmul later.
+// Android's UpdateTractorLink (sub_6e0050, called where Android calls it), 12 bytes off at the end: building the
+// force for ApplyForce, the original loads its y back from the temporary after it stores the z and pops fMass, where
+// this loads it right after the z's fld (the force as fMass * vecDeltaV, a local, FromMultiply or *= didn't move it).
+// NoSupportRequired inlines here and not in UpdateTrailerLink, as in the original, only with its body written as an
+// if (Android's `return x == -1000.0f` weighs 81 against inlT 74 here).
 void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     if (m_pVehicleBeingTowed == NULL)
@@ -6436,23 +6440,21 @@ void CVehicle::AddExhaustParticles()
     }
 }
 
-#ifdef NONMATCHING
 static const float BOAT_SPLASH_FORCE_MULT = 0.075f;
 static const float BOAT_SPLASH_FORCE_CAP = 1.0f;
 static const float SEAPLANE_SPLASH_FORCE_MULT = 3.0f;
 static const float SEAPLANE_SPLASH_FORCE_CAP = 0.5f;
 
-// 0x56a bytes against 0x5c0: the original calls the out-of-line operator- and CVector::Magnitude for camToBoat, where
-// this inlines them (the logging compiler scores both at weighted 66, against inlT 74; nesting the tests or returning
-// early leaves them at 66, and a sixth test, which cl doesn't fold, raises them to 118). With /d2inlT60 the function
-// matches up to velR, where the original copies -GetForward() * rand into velR and this builds it in place.
-// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f.
+// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned
+// after their declarations.
 void CVehicle::DoBoatSplashes(float fForceMag)
 {
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
+    // FAKEMATCH (#1691): the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
+    // inlT 74, so they're called out of line as in the original; Android's plain test weighs them at 66
     if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
-        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)))
+        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
     {
         CVector camToBoat = GetPosition() - TheCamera.GetPosition();
         camToBoat.z = 0.0f;
@@ -6513,7 +6515,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
                 CVector splashPosL(bbMin.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
                 splashPosL = GetMatrix() * splashPosL;
 
-                CVector velL = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                CVector velL;
+                velL = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velL -= GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
                 velL += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velL *= mult * 10.0f;
@@ -6523,7 +6526,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
                 CVector splashPosR(bbMax.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
                 splashPosR = GetMatrix() * splashPosR;
 
-                CVector velR = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                CVector velR;
+                velR = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velR += GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
                 velR += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velR *= mult * 10.0f;
@@ -6533,7 +6537,6 @@ void CVehicle::DoBoatSplashes(float fForceMag)
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 float fBurstTyreMod = 0.13f;
@@ -6541,12 +6544,13 @@ float fBurstSpeedMax = 0.3f;
 float WS_TRAC_FRAC_LIMIT = 0.3f;
 float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
-// 0x7a4 bytes against 0x7b0, the same code but for registers: the original keeps this in ebx and pWheelState in ebp,
-// where this has them the other way round (file-scope statics didn't change it), and its second DotProduct, for
-// fSpeedAlongRight, multiplies y, z, x where this does z, y, x (either argument order, or the sum written out, gives
-// the same); plus one store scheduled differently near the end. PC differs from Android in: both stop speeds start at
-// 0.0f with no else arms setting them; -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the forward
-// one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
+// 8 bytes off in two spots (fImpulseMagnitude's product in brackets took it from 11): its second DotProduct, for fSpeedAlongRight, multiplies y, z, x in the original where
+// this does z, y, x (either argument order, the sum written out in any order, where fSpeedAlongRight is declared or
+// extra locals give the same), and at the end the original loads the turn force's offset pointer before it stores the
+// force's y, where this stores first. PC differs from Android in: both stop speeds start at 0.0f with no else arms
+// setting them; bDriving is set by an if/else on bBraking (Android's `!bBraking && ...` puts this in ebp and
+// pWheelState in ebx, the other way round); -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the
+// forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -6561,7 +6565,10 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
     bBraking = fDriveDeceleration != 0.0f;
 
-    bDriving = !bBraking && fDriveAcceleration != 0.0f;
+    if (bBraking)
+        bDriving = false;
+    else
+        bDriving = fDriveAcceleration != 0.0f;
 
     fAdhesiveLimit *= CTimer::GetTimeStep();
 
@@ -6712,7 +6719,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         float fMassRot =
             1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
 
-        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
+        float fImpulseMagnitude = (fSpeedAlongNormal * fMass);
         float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
 
         CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
