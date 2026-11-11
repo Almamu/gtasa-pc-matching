@@ -1321,6 +1321,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
 
 #ifdef NONMATCHING
 // All but the register of offsetInObject: the original has ebp, and pushes edi only around the memcpy, where this keeps it in edi
+// (and pops esi before the store of fakeEnvMapPipeMatData). Android's text, and it with the pointers read through ppDstData, are
+// further off
 void *CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void *dstObject, const void *srcObject,
                                                               RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
@@ -1413,6 +1415,8 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 
 #ifdef NONMATCHING
 // The original has both branches of a test of the data around one call (push eax; jmp; push 0), which every form tried folds
+// (Android's text with its tempData block, *ppData ? *ppData : NULL and pData through a local included), and it loads
+// offsetInObject before object
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, RwInt32 binaryLength,
                                                               const void *object, RwInt32 offsetInObject,
                                                               RwInt32 sizeInObject)
