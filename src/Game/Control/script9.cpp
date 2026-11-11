@@ -1118,9 +1118,9 @@ void CTheScripts::RemoveScriptCheckpoint(int32 ScriptCheckpointIndex)
 // null test of the sequence task; the effect commands read the old effect's index into FXSystemIndex first and pass
 // their bool through an if/else of two calls (the original pushes 1 or 0 on two branches); 1627 sets its default
 // coordinates before the search; DETACH_OBJECT and DETACH_CAR negate y by multiplying it by -1; the GivePedScriptedTask
-// calls pass CurrCommand. Only 1666 and 1668 still differ: the original loads TempVec.y onto the x87 stack before it
-// reads ScriptParams[4] for the test (fld; mov ecx; test; fmul), and cl reads ScriptParams[4] first. Everything else
-// is the original's
+// calls pass CurrCommand; a look time of -2 is 0x7fffffff ms, not 999999. Only 1666 and 1668 still differ: the original
+// loads TempVec.y onto the x87 stack before it reads ScriptParams[4] for the test (fld; mov ecx; test; fmul), and cl
+// reads ScriptParams[4] first. Everything else is the original's
 Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -1425,7 +1425,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         }
         else if (iLookTime == -2)
         {
-            iLookTime = 999999;
+            iLookTime = 0x7fffffff;  // the PC looks for good, where Android stops at 999999 ms
         }
 
         pObj = CPools::GetObjectPool().GetAt(iObjectID);
