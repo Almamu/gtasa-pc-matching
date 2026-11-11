@@ -1,5 +1,7 @@
 #include "Accident.h"
 #include "../Peds/Ped.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84ea60-84eb00, #383)
+#include "../Vehicles/handlingMgr.h"
 #include <float.h>
 
 // An accident is free for a medic while its injured ped is still there, nobody is dealing with it, it hasn't been

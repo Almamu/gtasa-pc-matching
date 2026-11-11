@@ -1,0 +1,4 @@
+name,label
+__local_src_Game_Control_scriptdebug__MAX_HORIZ_MOUSE_ACCEL,unk_85a418
+__local_src_Game_Control_scriptdebug__MIN_HORIZONTAL_ACCEL,unk_a957f4
+__real@3d800000,unk_858620
