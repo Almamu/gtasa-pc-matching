@@ -426,6 +426,15 @@ void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
     }
 }
 
+float CCarAI::GetCarToParkAtCoors(CVehicle *pVehicle, CVector *pTargetCoors)
+{
+    GetCarToGoToCoors(pVehicle, pTargetCoors, CAutoPilot::DRIVINGMODE_STOPFORCARS, true);
+    pVehicle->m_nVehicleFlags.bParking = true;
+    pVehicle->AutoPilot.CruiseSpeed = 10;
+    return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
+                        (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
+}
+
 void CCarAI::MellowOutChaseSpeed(CVehicle *pVehicle)
 {
     float Distance;

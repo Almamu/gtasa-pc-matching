@@ -15,6 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 41cfb0,src/Game/Control/carai.cpp,?GetCarToGoToCoorsStraightLine@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,304,90,,,,
 41d0e0,src/Game/Control/carai.cpp,?GetCarToGoToCoorsAccurate@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,304,90,,,,
 41d210,src/Game/Control/carai.cpp,?GetCarToGoToCoorsRacing@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,320,90,,,,
+41d350,src/Game/Control/carai.cpp,?GetCarToParkAtCoors@CCarAI@@SAMPAVCVehicle@@PAVCVector@@@Z,matching,128,90,,,,
 41d3d0,src/Game/Control/carai.cpp,?MellowOutChaseSpeed@CCarAI@@SAXPAVCVehicle@@@Z,matching,656,90,,,,
 41d660,src/Game/Control/carai.cpp,?MakeWayForCarWithSiren@CCarAI@@SAXPAVCVehicle@@@Z,matching,976,90,,,,
 41da30,src/Game/Control/carai.cpp,?UpdateCarAI@CCarAI@@SAXPAVCVehicle@@@Z,nonmatching,11632,90,837330,64,cc,837330

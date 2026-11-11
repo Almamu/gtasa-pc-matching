@@ -1,5 +1,6 @@
 name,label
 ?Contains@CTaskComplexSequence@@QAE_NH@Z,dummy_41BF10
+?GetCarToGoToCoors@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,sub_41ce30
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetWantedLevel@CPlayerPed@@QAEHXZ,CPed__GetWantedLevel
