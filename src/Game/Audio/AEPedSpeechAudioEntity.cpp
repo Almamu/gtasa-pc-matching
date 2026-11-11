@@ -2115,7 +2115,9 @@ extern float unk_8c8138;
 
 #ifdef NONMATCHING
 // Doesn't match: the original loads the roll-off before it stores the environment. Neither order of the two setters
-// gives that
+// gives that (Android's roll-off-first order is 9 bytes, this one 7). Also tried (2026-11-11): Android's early return
+// for the missing entity, a copy of the position, a local for the roll-off (26), brackets, a comma, a reference to
+// ScratchSound, and the two globals declared const: no change
 void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
 {
     CVector vFront(0.0f, 1.0f, 0.0f);

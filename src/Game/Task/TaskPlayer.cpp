@@ -1008,7 +1008,9 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // bytes longer. Both argument orders of each DotProduct, the terms written out in every order and parentheses round
 // them were tried. The order follows the function's count of valued locals: one or three extra (`int x = 0; x++;`
 // probes) give the right size with 16-18 bytes left (another dot product's x and z terms, and the break-fight
-// distance's MagnitudeSqr terms, turned round), none or two give this.
+// distance's MagnitudeSqr terms, turned round), none or two give this. Retried 2026-11-11: two probes after
+// nBreakOutCommand give 16 bytes (that dot product's x term and the MagnitudeSqr's order); the parentheses search, with
+// and without them, the DotProduct operand orders and the distance's operand order don't move it further.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->GetPedIntelligence()->GetTaskFighting();

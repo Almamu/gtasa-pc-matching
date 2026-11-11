@@ -165,12 +165,6 @@ void CShadows::AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoo
     }
 }
 
-// A draft, though outside #ifdef NONMATCHING: StoreShadowForVehicle only matches with its body in the file (the matching
-// build compiles it but doesn't link it, as it isn't accepted).
-// 4 bytes from the original, in the x87 code that fades the shadow out: after working out ShadowStrength, the original
-// drops MaxDist * 0.75 with fxch st(1); fstp st(0) and this with fstp st(1), which moves everything after it by 2 bytes,
-// and the original pops it again at the join (fstp st(0) twice). A local for MaxDist * 0.75, the strength declared in the
-// block, the product turned round and 1 to 7 unused locals changed nothing
 bool CShadows::StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                  float ForwardY, float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green,
                                  UInt8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree,
@@ -189,7 +183,7 @@ bool CShadows::StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVe
             Dist = CMaths::Sqrt(DistSqr);
             if (!(Dist < MaxDist * 0.75f))
             {
-                ShadowStrength = 1.0f - (Dist - MaxDist * 0.75f) * (4.0f / MaxDist);
+                ShadowStrength = (1.0f - (Dist - MaxDist * 0.75f) * (4.0f / MaxDist));
                 Brightness = Brightness * ShadowStrength;
                 Red = Red * ShadowStrength;
                 Green = Green * ShadowStrength;
@@ -661,15 +655,16 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
 }
 
 #ifdef NONMATCHING
-// 66 bytes from the original. The original returns nothing (it never sets al), but the header keeps Android's bool,
-// which RealTimeShadow.cpp's accepted code is declared with. Written as void it was 45 bytes away, all scheduling: one
-// unused local at the top fixes the operand order of the distance's x term (as in StoreShadowForPedObject), and then
-// the original still copies dir into the argument and works out ShadowPos.x -= ShadowDisplacementX * 2.5f before the
-// stack is popped after CalcPedShadowValues, where this does it after. Moving the local, and writing the subtraction,
-// the 2.5 product or dir another way changed nothing
-bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
+// 7 bytes from the original. PC's returns nothing (it never sets al), so it's void here. The unused local fixes the
+// operand order of the distance's x term (as in StoreShadowForPedObject), and the parentheses round the angles and the
+// first 2.5 product fix the scheduling round CalcPedShadowValues (43 bytes without them). What's left: copying dir into
+// the by-value argument, the original stores its y (mov [eax + 4], edx) before it loads z (mov ecx, [esp + 44h]), and
+// this after. 1 to 8 unused locals at the top or in the block, dir built five other ways (a matrix local, = at,
+// CVector(dir), a pointer), and parentheses round the other statements and the distance changed nothing
+void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                    float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
+    Int32 Unused1 = 0;
     CRealTimeShadow *pRealTimeShadow = pPhysical->m_pRealTimeShadow;
     if (pRealTimeShadow)
     {
@@ -702,8 +697,8 @@ bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
                 pRealTimeShadow->DrawBorderAroundTexture(borderColor);
 
                 CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
-                float azimuth = CMaths::ATan2(sunVec.x, sunVec.y) * (180.0f / PI);
-                float elevation = CMaths::ATan2(sunVec.y, sunVec.z) * (180.0f / PI);
+                float azimuth = (CMaths::ATan2(sunVec.x, sunVec.y) * (180.0f / PI));
+                float elevation = (CMaths::ATan2(sunVec.y, sunVec.z) * (180.0f / PI));
                 RwFrame *pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
 
                 CVector dir(RwFrameGetMatrix(pLightFrame)->at);
@@ -711,7 +706,7 @@ bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
 
                 CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY,
                                     &ShadowDisplacementX, &ShadowDisplacementY);
-                ShadowPos.x -= ShadowDisplacementX * 2.5f;
+                ShadowPos.x -= (ShadowDisplacementX * 2.5f);
                 ShadowPos.y -= ShadowDisplacementY * 2.5f;
 
                 const float SHADOW_SCALE_FACTOR = 1.5f;
@@ -719,11 +714,9 @@ bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
                                         ShadowFrontY * SHADOW_SCALE_FACTOR, ShadowSideX * SHADOW_SCALE_FACTOR,
                                         ShadowSideY * SHADOW_SCALE_FACTOR, ShadowStrength, ShadowStrength,
                                         ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
-                return true;
             }
         }
     }
-    return false;
 }
 #endif
 
@@ -734,7 +727,9 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 #ifdef NONMATCHING
 // PC starts with sub_70f9b0, which Android doesn't have. 45 bytes from the original, all scheduling: the original adds
 // the displacements to ShadowPos before working out 2 * ShadowStrength / 3, where this does it after. Initialising
-// ShadowPos where it's declared and 1 to 7 unused locals changed nothing
+// ShadowPos where it's declared, 1 to 8 unused locals, parentheses round each statement's right side, Android's
+// unbracketed Length * 0.5f (125 bytes), the sums split or reordered, a HalfLength local and other forms of the
+// Int16 argument changed nothing or made it worse
 void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, float ShiftUp, float Length,
                                   float Width, UInt32 Number)
 {
@@ -797,10 +792,12 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 }
 
 #ifdef NONMATCHING
-// The same size as the original and the same code but for scheduling, 588 bytes away (mostly the shifted stack slots
-// after them): in each corner the original finishes the colour before it stores U and pops the x87 stack earlier. The
-// main pass matches. Writing U and V as CVector locals, Side and Forward as locals, the colour's alpha as a local, and
-// other orders of the four Set calls changed nothing or made it worse
+// The same size as the original and the same code but for scheduling, 89 bytes away: in each corner the original
+// finishes the colour (or edx, ecx) before it stores U and pops the x87 stack after storing the colour, and around the
+// last corner it moves the index stores earlier. The main pass matches. Parentheses round V's right side took it from
+// 588 bytes to 89 (round U's too, or round the Z + 0.06f, made it worse). Writing U and V as CVector locals, Side and
+// Forward as locals, the colour's alpha as a local, V before U, the other 23 orders of the four Set calls, parentheses
+// round parts of U and V, round ForwardSqr and SideSqr, and 1 to 8 unused locals changed nothing or made it worse
 // One corner of a quad on the water: U and V are worked out first, each with its own copy of the corner's offset from
 // the shadow's centre
 #define WATER_SHADOW_VERTEX(N, VX, VY)                                                                                 \
@@ -810,10 +807,10 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
                        (1.0f / SideSqr) +                                                                              \
                    1.0f) *                                                                                             \
                   0.5f;                                                                                                \
-        float V = 0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,       \
+        float V = (0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,       \
                                     CVector(asShadowsStored[ShadowNum].ForwardX, asShadowsStored[ShadowNum].ForwardY,  \
                                             0.0f)) *                                                                   \
-                             (1.0f / ForwardSqr) * 0.5f;                                                               \
+                             (1.0f / ForwardSqr) * 0.5f);                                                               \
         RwIm3DVertexSetRGBA(&pVertex[N], asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green,             \
                             asShadowsStored[ShadowNum].Blue, (UInt8)(asShadowsStored[ShadowNum].Brightness * 0.6f));   \
         RwIm3DVertexSetU(&pVertex[N], U);                                                                              \
@@ -933,8 +930,10 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
                 Int32 MaxX = (Int32)CMaths::Ceil((asShadowsStored[ShadowNum].Coors.x + MaxDeltaX) * 0.5f) * 2;
                 Int32 MaxY = (Int32)CMaths::Ceil((asShadowsStored[ShadowNum].Coors.y + MaxDeltaY) * 0.5f) * 2;
 
-float ForwardSqr = asShadowsStored[ShadowNum].ForwardX * asShadowsStored[ShadowNum].ForwardX + asShadowsStored[ShadowNum].ForwardY * asShadowsStored[ShadowNum].ForwardY;
-float SideSqr = asShadowsStored[ShadowNum].SideX * asShadowsStored[ShadowNum].SideX + asShadowsStored[ShadowNum].SideY * asShadowsStored[ShadowNum].SideY;
+                float ForwardSqr = asShadowsStored[ShadowNum].ForwardX * asShadowsStored[ShadowNum].ForwardX +
+                                   asShadowsStored[ShadowNum].ForwardY * asShadowsStored[ShadowNum].ForwardY;
+                float SideSqr = asShadowsStored[ShadowNum].SideX * asShadowsStored[ShadowNum].SideX +
+                                asShadowsStored[ShadowNum].SideY * asShadowsStored[ShadowNum].SideY;
 
                 RenderBuffer::ClearRenderBuffer();
 
@@ -1201,7 +1200,8 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 
 #ifdef NONMATCHING
 // Android's, but for the normal's compressed z, PointsOnToList zeroed before InOrOut, and Distance tested before InOrOut
-// when closing each edge. 0x25 bytes short of the original, all in the x87 code that interpolates a cut point: in the
+// when closing each edge. 0x15 bytes short of the original (0x25 without the parentheses round Points[0]'s two sums), a
+// local placed 4 bytes higher (esp+48h against 44h) from +4a8, and the x87 code that interpolates a cut point: in the
 // first and third edges' cases the original works out the list's x as Point's term first (fld st(1) twice), where this
 // and every texture line take Point - 1's first, and in the second edge it schedules one store pair earlier, with an
 // fxch more; the loop paddings after them then differ. Writing the terms the other way round, either factor first, or
@@ -1245,8 +1245,8 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
     const float BaseTX = BaseX * pEntity->GetMatrix().GetRight().x + BaseY * pEntity->GetMatrix().GetRight().y;
     const float BaseTY = BaseX * pEntity->GetMatrix().GetForward().x + BaseY * pEntity->GetMatrix().GetForward().y;
 
-    Points[0].x = BaseTX + ForwardTX - SideTX;
-    Points[0].y = BaseTY + ForwardTY - SideTY;
+    Points[0].x = (BaseTX + ForwardTX - SideTX);
+    Points[0].y = (BaseTY + ForwardTY - SideTY);
     Points[1].x = BaseTX + ForwardTX + SideTX;
     Points[1].y = BaseTY + ForwardTY + SideTY;
     Points[2].x = BaseTX - ForwardTX + SideTX;

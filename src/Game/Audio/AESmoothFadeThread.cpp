@@ -58,10 +58,8 @@ void CAESmoothFadeThread::CancelFade(IDirectSoundBuffer *oalSource)
     }
 }
 
-#ifdef NONMATCHING
-// cl stores volDiff (the fstp) right after the switch's first compare, where the original keeps it until currentVol and
-// startVol are stored: 3 instructions in another order. No order of the five stores, chained assignment, or the switch
-// before them gives the original's
+// volDiff's difference is bracketed: without the brackets cl stores it right after the switch's first compare, where
+// the original keeps it until currentVol and startVol are stored
 bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finishVolume, Int16 duration, bool shouldStop)
 {
     bool foundSlot;
@@ -129,7 +127,7 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
         m_fadeRequests[slot].currentVol = currentVol;
         m_fadeRequests[slot].startVol = currentVol;
         m_fadeRequests[slot].finishVol = finishVolume;
-        m_fadeRequests[slot].volDiff = finishVolume - currentVol;
+        m_fadeRequests[slot].volDiff = (finishVolume - currentVol);
         m_fadeRequests[slot].shouldStop = shouldStop;
 
         switch (duration)
@@ -155,7 +153,6 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
 
     return foundSlot;
 }
-#endif
 
 void CAESmoothFadeThread::SetBufferVolume(IDirectSoundBuffer *oalSource, float volume)
 {

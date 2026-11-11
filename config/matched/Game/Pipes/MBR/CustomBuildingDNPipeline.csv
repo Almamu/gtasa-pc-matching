@@ -21,7 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d6480,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?CustomPipeRenderCB@CCustomBuildingDNPipeline@@CAXPAURwResEntry@@PAXEI@Z,matching,720,90,,,,
 5d6750,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?CreateCustomObjPipe@CCustomBuildingDNPipeline@@CAPAURxPipeline@@XZ,matching,224,90,,,,
 5d6830,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?sub_5d6830@@YAXI@Z,matching,32,90,,,,
-5d6850,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?sub_5d6850@@YAXPAURpAtomic@@M@Z,nonmatching,1216,90,,,,
+5d6850,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?sub_5d6850@@YAXPAURpAtomic@@M@Z,matching,1216,90,,,,
 5d6d10,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?pluginExtraVertColourConstructorCB@CCustomBuildingDNPipeline@@CAPAXPAXHH@Z,matching,32,90,,,,
 5d6d30,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?pluginExtraVertColourDestructorCB@CCustomBuildingDNPipeline@@CAPAXPAXHH@Z,matching,80,90,,,,
 5d6d80,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?pluginExtraVertColourStreamWriteCB@CCustomBuildingDNPipeline@@CAPAURwStream@@PAU2@HPBXHH@Z,matching,64,90,,,,

@@ -54,12 +54,9 @@ void FxInterpInfoFloat_c::GetVal(float *values, float t)
         values[v] = m_keys[v][m_numKeys - 1];
 }
 
-#ifdef NONMATCHING
-// One instruction differs: once the first loop has interpolated val1, the original pops the dead timeLast with
-// fxch st(1); fstp st(0), where this stores val1 over it with fstp st(1). That shifts what follows by 2 bytes.
-// Declaration order, function-scope temporaries, the operand order of the interpolation and where the break goes
-// don't change it. The original uses i - 1 where Android has m_numKeys - 1, initialises count at the top (its 0.0f is
-// loaded first thing) and sets time1 before val1 in the second loop, and with those the rest is the same.
+// The original uses i - 1 where Android has m_numKeys - 1, initialises count at the top (its 0.0f is loaded first thing) and
+// sets time1 before val1 in the second loop. The parentheses round the first loop's interpolation make cl pop the dead timeLast
+// with fxch st(1); fstp st(0) as the original does, where without them it stores val1 over it with fstp st(1)
 float FxInterpInfoFloat_c::GetVal(int32 attribId, float t, float dt)
 {
     float count = 0.0f;
@@ -81,7 +78,7 @@ float FxInterpInfoFloat_c::GetVal(int32 attribId, float t, float dt)
             {
                 float timeLast = m_times[i - 1] / 256.0f;
                 float d = (time1 - timeLast) / (timeThis - timeLast);
-                val1 = m_keys[attribId][i - 1] + d * (m_keys[attribId][i] - m_keys[attribId][i - 1]);
+                val1 = (m_keys[attribId][i - 1] + d * (m_keys[attribId][i] - m_keys[attribId][i - 1]));
             }
             else
             {
@@ -124,7 +121,6 @@ float FxInterpInfoFloat_c::GetVal(int32 attribId, float t, float dt)
 
     return count;
 }
-#endif
 
 FxInterpInfoU255_c::FxInterpInfoU255_c()
 {

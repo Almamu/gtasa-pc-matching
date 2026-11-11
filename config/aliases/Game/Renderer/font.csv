@@ -34,6 +34,7 @@ name,label
 ?OpenFile@CFileMgr@@SAHPBD0@Z,_ZN8CFileMgr8OpenFileEPKcS1_
 ?PS2Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont9PS2SpriteE
 ?PS2Symbol@CFont@@1EA,_ZN5CFont9PS2SymbolE
+?ParseToken@CFont@@SAPADPADAAVCRGBA@@E0@Z,_ZN5CFont10ParseTokenEPcR5CRGBAhPc
 ?PrintChar@CFont@@SAXMME@Z,_ZN5CFont9PrintCharEffs
 ?ProcessCurrentString@CFont@@SAFEMMPAD@Z,_ZN5CFont20ProcessCurrentStringEhffPt
 ?RenderFontBuffer@CFont@@SAXXZ,_ZN5CFont16RenderFontBufferEv

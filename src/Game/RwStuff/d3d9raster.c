@@ -2954,9 +2954,8 @@ RwD3D9RasterCreate(RwUInt32 width, RwUInt32 height, RwUInt32 d3dFormat, RwUInt32
     return raster;
 }
 
-/* A draft, not linked, but compiled as the only caller of sub_4cc0c0 (matching). 6 bytes: the original loads the
-   raster's type for the A8R8G8B8 check before testing the display's depth (and again for the A4R4G4B4 one), where cl
-   loads it after. Tried: if/else in place of the conditional expressions */
+/* The depth test is an if of its own, with the A4R4G4B4 check written in both arms: cl merges the two, and loads the
+   raster's type ahead of the depth test's jump as the original does (one `&&` loads it after) */
 void
 _rwD3D9RasterConvertToNonPalettized(RwRaster *raster)
 {
@@ -2978,10 +2977,13 @@ _rwD3D9RasterConvertToNonPalettized(RwRaster *raster)
 
     if (rasExt->alpha)
     {
-        if (_RwD3D9AdapterInformation.colorDepth > 16 &&
-            sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_A8R8G8B8))
+        if (_RwD3D9AdapterInformation.colorDepth > 16)
         {
-            format = rwRASTERFORMAT8888;
+            if (sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_A8R8G8B8))
+                format = rwRASTERFORMAT8888;
+            else
+                format = sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444
+                                                                                   : rwRASTERFORMAT1555;
         }
         else
         {

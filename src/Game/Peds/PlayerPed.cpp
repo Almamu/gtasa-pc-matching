@@ -695,6 +695,8 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // local, `+=`, int32/uint32 for nGroupChoice, weaponType, requiredMotionGroup, nAnimGrp, blockIndex and the local, and the
 // declarations in other orders. nGroupChoice has no initialiser, being set in the last `else`, as that's what lets it share edi
 // with weaponType and requiredMotionGroup as the original's does, and the heading test is written as `!(>)` / `!(<)` for its jumps.
+// Also tried (#243, 2026-11-11): 1 to 7 extra valued locals, the sum as `motion + (choice - ANIM_PLAYER_PED)` and the
+// difference first.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;

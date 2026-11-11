@@ -124,6 +124,9 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 // DotProduct(n, vPedPos) - d, fDot = DotProduct(n, w)) is 15 bytes off: the original negates d and adds it, and its
 // second dot product sums x, z, y; the written-out sums here are the closest of the term orders and DotProduct forms
 // tried (#454 has the same family)
+// Also tried (#235, 2026-11-11): the call-argument parentheses search, parentheses round the dot product's terms, its
+// terms in other orders, w through FromSubtract (with DotProduct either way round), w built from its three values, and
+// 1 to 6 extra valued locals.
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)

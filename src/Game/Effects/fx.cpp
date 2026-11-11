@@ -193,9 +193,7 @@ void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
     }
 }
 
-#ifdef NONMATCHING
-// Right but for the calls in the loop. The original loads g_fx.m_fxSysSpark into ecx among the pushes and overrides it with
-// m_fxSysSpark2 if !useGravity, and a ternary or a local there change the registers of the whole function.
+// The parentheses round d's initialiser give the original's registers
 void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector vecMoveSpeed, bool8 useGravity,
                      float sparkSpread, float lifeMult)
 {
@@ -218,7 +216,8 @@ void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector
 
     for (int32 j = 0; j < num; j++)
     {
-        float d = 1.0f - (float)j / (float)num;
+        // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
+        float d = (1.0f - (float)j / (float)num);
 
         CVector sparkDir = dir;
         sparkDir.x += CGeneral::GetRandomNumberInRange(-sparkSpread, sparkSpread);
@@ -239,7 +238,6 @@ void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector
         }
     }
 }
-#endif
 
 void Fx_c::AddTyreBurst(CVector &pos, CVector &dir)
 {
@@ -397,8 +395,8 @@ void Fx_c::AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
     }
 }
 
-#ifdef NONMATCHING
-// Right but for one instruction: the original reads bInWater before its fld of ratio, and this after it.
+// The alpha is written as the size below it (0.2f + ratio * 0.2f): with (ratio + 1.0f) * 0.2f cl reads bInWater after the fld
+// of ratio, and Android's ternary and += give other code
 void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, bool8 bInWater, float lightMult)
 {
     CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
@@ -442,9 +440,9 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
             }
 
             if (bInWater)
-                fxMults.m_alpha = (ratio + 1.0f) * 0.2f;
+                fxMults.m_alpha = 0.2f + ratio * 0.2f;
             else
-                fxMults.m_alpha = (ratio + 1.0f) * 0.15f;
+                fxMults.m_alpha = 0.15f + ratio * 0.15f;
 
             fxMults.m_life = 0.08f;
             fxMults.m_size = 0.2f + ratio * 0.2f;
@@ -471,7 +469,6 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
         }
     }
 }
-#endif
 
 void Fx_c::AddWheelGrass(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {
@@ -823,8 +820,8 @@ void Fx_c::TriggerWaterHydrant(CVector &pos)
     }
 }
 
-#ifdef NONMATCHING
-// The original has pos in esi and this in edi, where this has them in edi and ebx, and doesn't push ebx.
+// Android passes CVector(offset) to Multiply3x3, sets pMatrix before zeroing offset and frees pAimMat inside the if (pMatrix);
+// each of the three gives other registers or jumps
 void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDoFlash)
 {
     CVector vec = TheCamera.GetPosition() - pos;
@@ -840,15 +837,15 @@ void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDo
     if (pEntity)
     {
         offset = pos - pEntity->GetPosition();
-        offset = Multiply3x3(CVector(offset), pEntity->GetMatrix());
+        offset = Multiply3x3(offset, pEntity->GetMatrix());
         pMatrix = pEntity->GetRwMatrix();
     }
     else
     {
         pAimMat = g_fxMan.FxRwMatrixCreate();
         CreateMatFromVec(pAimMat, &pos, &dir);
-        pMatrix = pAimMat;
         offset.x = offset.y = offset.z = 0.0f;
+        pMatrix = pAimMat;
     }
 
     FxSystem_c *fxSysPtr;
@@ -879,14 +876,13 @@ void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDo
 
             fxSysPtr->PlayAndKill();
         }
+    }
 
-        if (pAimMat)
-        {
-            g_fxMan.FxRwMatrixDestroy(pAimMat);
-        }
+    if (pAimMat)
+    {
+        g_fxMan.FxRwMatrixDestroy(pAimMat);
     }
 }
-#endif
 
 void Fx_c::TriggerTankFire(CVector &pos, CVector &dir)
 {

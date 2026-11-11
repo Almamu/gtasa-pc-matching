@@ -560,6 +560,8 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 // x: vertex + trans), and this copies trans and adds the vertex (fld st(1) / fadd st(3)). The order of RwV3dAdd's
 // operands, trans declared or set before the vertices, a CVector or scalar trans, plain member adds and += were tried:
 // cl orders the operands the same way for each, or the change moves the hoisted constants instead.
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines,
                                                     char *RoadsignText1, char *RoadsignText2, char *RoadsignText3,
                                                     char *RoadsignText4, int32 nNumLettersInLine, uint8 nPalID)

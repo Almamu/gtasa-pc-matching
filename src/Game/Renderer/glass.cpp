@@ -155,11 +155,6 @@ void CGlass::AskForObjectToBeRenderedInGlass(CEntity *pEntity)
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps LookDir.z on the x87 stack while it subtracts LookDir.z * 0.57f from the rest of the dot product
-// (fld st(1)) and drops it after; this consumes it in place (fxch), so 16 bytes differ near the end. Tried: LightDir set
-// first, the dot product's operands swapped or written out, locals initialised where they're declared, the sixth power
-// in a variable of its own.
 UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
 {
     float DotProductOnNormal, DotProductToSun;
@@ -169,13 +164,13 @@ UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
     DotProductOnNormal = DotProduct(CamForward, *pNormal);
     LookDir = CamForward - *pNormal * (2.0f * DotProductOnNormal);
     LightDir = CVector(0.57f, 0.57f, -0.57f);
-    DotProductToSun = DotProduct(LightDir, LookDir);
+    // FAKEMATCH (#1763): the parentheses keep LookDir.z on the x87 stack (fld st(1)) as the original does
+    DotProductToSun = (DotProduct(LightDir, LookDir));
 
     return DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun *
                235.0f +
            20.0f;
 }
-#endif
 
 void CGlass::RenderHiLightPolys()
 {
@@ -633,6 +628,8 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
 // Scheduling only: the original sets nMinDotProdIndex and i (xor edi, edi; mov edx, 1) in the middle of the dot
 // products, and stores Coors[4].z before it loads m_pMat for the last transform; this sets them just before the loop.
 // Tried: the dot products as a loop, nMinDotProdIndex declared before them or at the top (both further off).
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
 {
     CVector Coors[6];

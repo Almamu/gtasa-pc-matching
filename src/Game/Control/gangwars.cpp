@@ -725,12 +725,8 @@ void CGangWars::ClearTheStreets()
     }
 }
 
-#ifdef NONMATCHING
-// Everything but one instruction is cl's or a byte the crack reassembled (this function was moved): the bInVehicle test
-// before IsDriver is test eax, edi (85 f8) where cl gives test edi, eax (85 c7), the same operands the other way round.
-// cl puts the mask register first in every such test seen in the game (mov edi, 100h; test edi, eax), and the crack
-// swapped base and index in the same function, so it's likely its assembler again, but --equivalent compares the
-// operands in order
+// Dual: the compact exe's copy differs from cl's only in bytes SecuROM rewrote (this function was moved), among them
+// the bInVehicle test before IsDriver, test eax, edi (85 f8) where cl gives test edi, eax (85 c7).
 void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
 {
     CPedPool &pool = CPools::GetPedPool();
@@ -784,7 +780,6 @@ void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
         }
     }
 }
-#endif
 
 bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
 {

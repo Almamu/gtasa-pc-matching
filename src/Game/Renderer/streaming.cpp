@@ -2180,6 +2180,9 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
 // only stack slots differ: the original keeps dirX and then nEnd in [esp + 0x18], nTop and nRight in [esp + 0x1c] and the
 // loop's saved i in [esp + 0x10], where cl rotates the three. Declaration order and splitting the locals don't move them.
 // PC calls sub_40d2f0 before the last loop of the y branch, which Android doesn't
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping), the locals declared where they're set (dirX/dirY, the sector bounds, posnSector), dirY
+// read first, the Abs test turned round, and 1 to 8 valued dummy locals.
 void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 {
     float dirY, dirX;

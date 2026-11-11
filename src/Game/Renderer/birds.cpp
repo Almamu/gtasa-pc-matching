@@ -286,11 +286,6 @@ void CBirds::Update()
     }
 }
 
-#ifdef NONMATCHING
-// One x87 instruction differs: after 1.0f - (Dist - Range * 0.7f) / (Range * 0.3f), the original drops the dead
-// Range * 0.7f with fxch st(1) / fstp st(0) and cl here with fstp st(1), which shifts the rest by two bytes. Tried: MAX,
-// 255.0f on the left, 0.3f on the left, a Fade local with an if for the clamp, a FadeStart local, an else for 255,
-// Int32 Opaqueness, Diff.Magnitude() twice, Dist without Diff
 void CBirds::Render()
 {
     Int32 Bird;
@@ -372,7 +367,7 @@ void CBirds::Render()
                     // fades out over the last 30% of the bird's range
                     if (Dist > pBird->Range * 0.7f)
                         Opaqueness =
-                            CMaths::Max(0.0f, 1.0f - (Dist - pBird->Range * 0.7f) / (pBird->Range * 0.3f)) * 255.0f;
+                            CMaths::Max(0.0f, (1.0f - (Dist - pBird->Range * 0.7f) / (pBird->Range * 0.3f))) * 255.0f;
 
                     for (Int32 Vertex = 0; Vertex < 8; Vertex++)
                     {
@@ -460,7 +455,6 @@ void CBirds::Render()
         CBrightLights::RenderOutGeometryBuffer();
     }
 }
-#endif
 
 void CBirds::HandleGunShot(const CVector *pShotStart, const CVector *pShotEnd)
 {
