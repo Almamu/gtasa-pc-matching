@@ -1042,6 +1042,8 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 // last branches (its last branch's moves come First, Third, Second), and keeps the triangle count in esi (67 bytes).
 // The flags' bitfields are signed (`and eax, -3`). Every order of the last branch's three
 // assignments, of the index declarations, an array for the vertices and Android's ThirdIndex-first order changed nothing
+// (nvh2) Also unchanged: ThirdIndex set in each inner arm, the first test's operands swapped, 1 to 5 valued dummy locals;
+// Android's text verbatim is 129 bytes.
 void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                         Int32 Y3, CRenPar P3, UInt32 Flags)
 {
@@ -2464,7 +2466,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
     const int32 Corner1CoorsY = Y1;
     const float Corner1CoorsZ = P1.m_Z;
 
-    const float invXSizeInPolys = 1.0f / XSizeInPolys;
+    const float invXSizeInPolys = (1.0f / XSizeInPolys);
     const float invYSizeInPolys = 1.0f / YSizeInPolys;
 
     const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
@@ -3068,13 +3070,13 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
         // the wind factor before the sine (arm64 loads it before the call): the columns of the first copy put the
         // factor's `+` at 34 and the wind at 41, `0.4f*CWeather::WindClipped` unspaced
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = (fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1));
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], vecSegA.x, vecSegA.y, fCurrentWakeZ);
 
         fLocalX = (vecSegB.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegB.x + fLocalXAdd) / 32.0f);
         fLocalY = (vecSegB.y + fLocalYAdd) / 32.0f - CMaths::Floor((vecSegB.y + fLocalYAdd) / 32.0f);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = (fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1));
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], vecSegB.x, vecSegB.y, fCurrentWakeZ);
 
         fLocalX = (vecSegC.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegC.x + fLocalXAdd) / 32.0f);
@@ -3113,6 +3115,7 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 // render buffer's calls follow. These changed nothing or moved more: the vector copied member by member, built from
 // the forward vector's x and y, or declared in the boat's block; the loop variable declared at the top, as an int32,
 // or in a while; the count cast to int32 or int16, or compared the other way round
+// (nvh2) A parentheses search found nothing that lowers the differing instructions (31).
 void CWaterLevel::RenderBoatWakes()
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);

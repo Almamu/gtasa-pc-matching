@@ -980,8 +980,12 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
     RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), setGrassMaterial, &color);
 }
 
-// A draft, kept out of NONMATCHING's #ifdef with what calls it: see loadGrassModelSet. The instructions are the same, in another order:
-// the original copies everything through the locals it has, where this uses other registers for the source pointers.
+// A draft, kept out of NONMATCHING's #ifdef with what calls it: see loadGrassModelSet. 29 bytes differ, all in the triangles:
+// the original loads pGeometry's into eax and walks it in the loop (esi), with the new geometry's at [esp + 14h], where this
+// loads and walks the new geometry's. The counts and the texture coordinates in this order took it from 57 bytes. Tried
+// (gc7): the two triangle locals the other way round, declared ahead of either earlier memcpy or between them, the
+// triangle memcpy straight from the fields, the loop as pointers walked (one, the other or both), as pTriangles + i,
+// through a material local or reading the fields, and 1 to 7 valued dead locals ahead of everything.
 static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
 {
     RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
@@ -989,13 +993,13 @@ static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
     if (RpGeometryGetFlags(pGeometry) & rpGEOMETRYPRELIT)
         return pAtomic;
 
-    int32 numTriangles = pGeometry->numTriangles;
     int32 numVertices = pGeometry->numVertices;
+    int32 numTriangles = pGeometry->numTriangles;
     RpMorphTarget *pMorphTarget = pGeometry->morphTarget;
 
     RpGeometry *pNewGeometry = RpGeometryCreate(numVertices, numTriangles, rpGEOMETRYTRISTRIP | rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT);
-    RwTexCoords *pNewTexCoords = pNewGeometry->texCoords[0];
     RwTexCoords *pTexCoords = pGeometry->texCoords[0];
+    RwTexCoords *pNewTexCoords = pNewGeometry->texCoords[0];
 
     memcpy(pNewGeometry->morphTarget->verts, pMorphTarget->verts, numVertices * sizeof(RwV3d));
     memcpy(pNewTexCoords, pTexCoords, numVertices * sizeof(RwTexCoords));

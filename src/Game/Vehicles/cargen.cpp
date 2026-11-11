@@ -431,9 +431,8 @@ void CCarGenerator::Process()
     }
 }
 
-#ifdef NONMATCHING
-// One register and the order of a few loads differ: the original has the three likelihoods and MinDelay loaded before it
-// stores MinDelay, and the two bits in al and dl; every order of the assignments tried puts the loads elsewhere
+// bWaitUntilFarFromPlayer is cleared after NextGen is set: the original clears it with a store of its own after reading
+// the timer, where cl merges it into the other bits when it comes first
 void CCarGenerator::Setup(const float ix, const float iy, const float iz, const float new_rot, const int visible_model,
                           const Int16 remap1_for_car, const Int16 remap2_for_car, const Bool8 high_priority,
                           const UInt8 alarm_likelihood, const UInt8 locked_likelihood, const UInt16 imin_delay,
@@ -458,15 +457,15 @@ void CCarGenerator::Setup(const float ix, const float iy, const float iz, const 
     ChanceOfCarAlarm = alarm_likelihood;
     ChanceOfCarLocked = locked_likelihood;
     MinDelay = imin_delay;
-    bIgnorePopulationLimit = ignore_population_limit;
     bPlayerHasAlreadyOwnedCar = false;
     bHighPriority = high_priority;
     MaxDelay = imax_delay;
+    bIgnorePopulationLimit = ignore_population_limit;
 
     LatestCarID = -1;
 
-    bWaitUntilFarFromPlayer = false;
     NextGen = CTimer::GetTimeInMilliseconds() + 1;
+    bWaitUntilFarFromPlayer = false;
 
     GenerateCount = 0;
 
@@ -474,12 +473,6 @@ void CCarGenerator::Setup(const float ix, const float iy, const float iz, const 
     m_used = true;
 }
 
-#endif
-
-#ifdef NONMATCHING
-// The original copies the col model to ecx before reading its radius, which moves the three Coords to eax, ecx and edx
-// and changes the order of the arguments' setup; the rest is the same. A CBoundingBox base, GetBoundSphere and locals
-// didn't give the copy
 Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 {
     float BoundingRadius;
@@ -488,7 +481,7 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 
     if (pBaseModelInfo->HasColModel())
     {
-        CColModel &colModel = pBaseModelInfo->GetColModel();
+        CColModel &colModel = CModelInfo::GetColModel(CarModel);
         BoundingRadius = colModel.GetBoundRadius();
     }
     else
@@ -531,12 +524,8 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
     return false;
 }
 
-#endif
-
-// IsPositionOccluded's CVector takes the coordinates written out, each quotient in parentheses (GetX(), or the
-// quotients without them or as `* 0.125f`, put one fild two instructions late, 4 bytes; see
-// docs/symptoms/2026-11-11-1525-*). The rest is in an `else` after the height test's `return false`, which gives the
-// original's layout (104 bytes without it)
+// Everything after the height test's `return false` is in an `else`, which gives the original's layout (104 bytes
+// without it)
 Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 {
     float XDiff, YDiff, ZDiff;

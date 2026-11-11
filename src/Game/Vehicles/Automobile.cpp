@@ -8325,6 +8325,7 @@ void CAutomobile::ProcessControl()
    here. Also tried (#273, rest3): the bike's pCar = NULL first, a switch on the base type, a per-loop i, pBike declared
    first, uninitialised pCar/pBike, GetMoveSpeed()/GetMass() getters and a CPed *pPed = this; none moves `this` into
    edi */
+/* (nvh2) A parentheses search only got 98 to 96 instructions (the bike wheel's `* 0.8f` argument wrapped), not kept. */
 void CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
     CPtrNode *pNode;

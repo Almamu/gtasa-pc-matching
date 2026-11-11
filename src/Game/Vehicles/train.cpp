@@ -928,8 +928,6 @@ void CTrain::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, b
     }
 }
 
-#ifdef NONMATCHING
-// the same instructions, but for where the last few loads and stores fall: the original's z of the result shares y's slot
 void CTrain::FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector *pCoors)
 {
     for (Int32 Node = 0; Node < NumTrackNodes[Track]; Node++)
@@ -939,16 +937,12 @@ void CTrain::FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector *
         float Dist2 = pTrackNodes[Track][NextNode].GetLengthFromStart() - Position;
         if (Dist1 >= 0.0f && Dist2 >= 0.0f)
         {
-            CVector vecResult =
-                (pTrackNodes[Track][Node].GetCoors() * Dist2 + pTrackNodes[Track][NextNode].GetCoors() * Dist1) /
-                (Dist1 + Dist2);
-            *pCoors = vecResult;
+            *pCoors = (pTrackNodes[Track][Node].GetCoors() * Dist2 + pTrackNodes[Track][NextNode].GetCoors() * Dist1) /
+                      (Dist1 + Dist2);
             return;
         }
     }
 }
-
-#endif
 
 void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Size, CEntity *pException,
                                                   bool bOnlyVehicles)
