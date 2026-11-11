@@ -3116,6 +3116,9 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 // the forward vector's x and y, or declared in the boat's block; the loop variable declared at the top, as an int32,
 // or in a while; the count cast to int32 or int16, or compared the other way round
 // (nvh2) A parentheses search found nothing that lowers the differing instructions (31).
+// (n3a) The first wake points' fade is `alpha * n / 3.0f`: the original multiplies by the point number and then by the
+// constant, as this does (`*= n / 3.0f` loads the point first). Still 31 instructions: vec2dDirA stays on the x87 stack.
+// GetMatrix() for m_pMat, a member-wise dirA copy, 1-4 valued dummy locals and the parentheses search changed nothing.
 void CWaterLevel::RenderBoatWakes()
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
@@ -3199,7 +3202,7 @@ void CWaterLevel::RenderBoatWakes()
 
                 if (nWakePoint < 3)
                 {
-                    fWakeAlphaB *= nWakePoint / 3.0f;
+                    fWakeAlphaB = fWakeAlphaB * nWakePoint / 3.0f;
                 }
 
                 fWakeAlphaB *= fSpeed * 0.01f + 0.15f;
