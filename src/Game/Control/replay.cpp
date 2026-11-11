@@ -1872,3 +1872,333 @@ void CReplay::Update()
             FinishPlayback();
     }
 }
+
+#ifdef NONMATCHING
+#include "../Vehicles/Boat.h"
+#include "../Vehicles/Bmx.h"
+#include "../Vehicles/MonsterTruck.h"
+#include "../Vehicles/QuadBike.h"
+#include "../Vehicles/Trailer.h"
+
+// Draft, reversed from the asm (Android's replay.cpp is empty), with every case in the original's order and the same
+// calls. What differs: the original inlines CMatrix::ScaleAll's two calls in the camera packet (5), where cl calls the
+// out-of-line copy (the logging compiler scores them weighted=111 against inlT=74; ScaleAll's other callers call it
+// in the original too), so everything after is 0x5c bytes on; the original keeps the EH state's -1 in edi across the
+// loop, where cl keeps Interpolation there; and the original saves each placement new's pool handle for its unwind
+// funclet ([esp + 0x74]), where cl saves the packet pointer and works the handle out again.
+// FAKEMATCH (#1062): the packets that have no class are read by offset, as RecordThisFrame writes them
+bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, float Interpolation,
+                                             uint32 *pTimeAdvanced)
+{
+    CVehicle *pVehicle;
+    CBulletTraces::Init();
+    while (true)
+    {
+        uint8 *pPacket = &pAddress->field_4[pAddress->field_0];
+        if (pPacket[0] == 8)
+            break;
+        switch (pPacket[0])
+        {
+        case 1:
+        {
+            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
+            {
+                if (CStreaming::HasModelLoaded(pUpdate->field_1a))
+                {
+                    switch (pUpdate->field_30)
+                    {
+                    case VEHICLE_TYPE_TRAIN:
+                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                            CTrain(pUpdate->field_1a, MISSION_VEHICLE);
+                        break;
+                    case VEHICLE_TYPE_BOAT:
+                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                            CBoat(pUpdate->field_1a, MISSION_VEHICLE);
+                        break;
+                    case VEHICLE_TYPE_CAR:
+                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                            CAutomobile(pUpdate->field_1a, MISSION_VEHICLE, true);
+                        break;
+                    case VEHICLE_TYPE_TRAILER:
+                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                            CTrailer(pUpdate->field_1a, MISSION_VEHICLE);
+                        break;
+                    case VEHICLE_TYPE_QUADBIKE:
+                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                            CQuadBike(pUpdate->field_1a, MISSION_VEHICLE);
+                        break;
+                    case VEHICLE_TYPE_MONSTERTRUCK:
+                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                            CMonsterTruck(pUpdate->field_1a, MISSION_VEHICLE);
+                        break;
+                    }
+                    pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+                    pVehicle->m_nVehicleFlags.bUnknown59 = true;
+                    pVehicle->m_nFlags.bUsesCollision = false;
+                    pUpdate->field_4.DecompressIntoFullMatrix(*pVehicle->m_pMat);
+                    pVehicle->m_colour1 = pUpdate->field_2d;
+                    pVehicle->m_colour2 = pUpdate->field_2e;
+                    if (pVehicle->m_vehicleType == VEHICLE_TYPE_BOAT)
+                        ((CBoat *)pVehicle)->m_nBoatFlags.bLockedToXY = false;
+                    CWorld::Add(pVehicle);
+                }
+                else
+                    CStreaming::RequestModel(pUpdate->field_1a, 0);
+            }
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
+                pUpdate->Extract(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                                 Interpolation);
+            pAddress->field_0 += 0x34;
+            break;
+        }
+        case 16:
+        {
+            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
+            {
+                if (CStreaming::HasModelLoaded(pUpdate->field_1a))
+                {
+                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        CHeli(pUpdate->field_1a, MISSION_VEHICLE);
+                    pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+                    pVehicle->m_nVehicleFlags.bUnknown59 = true;
+                    pVehicle->m_nFlags.bUsesCollision = false;
+                    pUpdate->field_4.DecompressIntoFullMatrix(*pVehicle->m_pMat);
+                    pVehicle->m_colour1 = pUpdate->field_2d;
+                    pVehicle->m_colour2 = pUpdate->field_2e;
+                    CWorld::Add(pVehicle);
+                }
+                else
+                    CStreaming::RequestModel(pUpdate->field_1a, 0);
+            }
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
+                pUpdate->sub_45C1E0(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                                    Interpolation);
+            pAddress->field_0 += 0x38;
+            break;
+        }
+        case 2:
+        {
+            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
+            {
+                if (CStreaming::HasModelLoaded(pUpdate->field_1a))
+                {
+                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        CBike(pUpdate->field_1a, MISSION_VEHICLE);
+                    pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+                    pVehicle->m_nVehicleFlags.bUnknown59 = true;
+                    pVehicle->m_nFlags.bUsesCollision = false;
+                    pUpdate->field_4.DecompressIntoFullMatrix(*pVehicle->m_pMat);
+                    pVehicle->m_colour1 = pUpdate->field_2d;
+                    pVehicle->m_colour2 = pUpdate->field_2e;
+                    CWorld::Add(pVehicle);
+                }
+                else
+                    CStreaming::RequestModel(pUpdate->field_1a, 0);
+            }
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
+                pUpdate->sub_45c0d0(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                                    Interpolation);
+            pAddress->field_0 += 0x38;
+            break;
+        }
+        case 15:
+        {
+            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
+            {
+                if (CStreaming::HasModelLoaded(pUpdate->field_1a))
+                {
+                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        CBmx(pUpdate->field_1a, MISSION_VEHICLE);
+                    pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+                    pVehicle->m_nVehicleFlags.bUnknown59 = true;
+                    pVehicle->m_nFlags.bUsesCollision = false;
+                    pUpdate->field_4.DecompressIntoFullMatrix(*pVehicle->m_pMat);
+                    pVehicle->m_colour1 = pUpdate->field_2d;
+                    pVehicle->m_colour2 = pUpdate->field_2e;
+                    CWorld::Add(pVehicle);
+                }
+                else
+                    CStreaming::RequestModel(pUpdate->field_1a, 0);
+            }
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
+                pUpdate->sub_45bff0(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                                    Interpolation);
+            pAddress->field_0 += 0x38;
+            break;
+        }
+        case 17:
+        {
+            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
+            {
+                if (CStreaming::HasModelLoaded(pUpdate->field_1a))
+                {
+                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        CPlane(pUpdate->field_1a, MISSION_VEHICLE);
+                    pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+                    pVehicle->m_nVehicleFlags.bUnknown59 = true;
+                    pVehicle->m_nFlags.bUsesCollision = false;
+                    pUpdate->field_4.DecompressIntoFullMatrix(*pVehicle->m_pMat);
+                    pVehicle->m_colour1 = pUpdate->field_2d;
+                    pVehicle->m_colour2 = pUpdate->field_2e;
+                    CWorld::Add(pVehicle);
+                }
+                else
+                    CStreaming::RequestModel(pUpdate->field_1a, 0);
+            }
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
+                pUpdate->sub_45C180(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                                    Interpolation);
+            pAddress->field_0 += 0x3c;
+            break;
+        }
+        case 18:
+        {
+            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
+            {
+                if (CStreaming::HasModelLoaded(pUpdate->field_1a))
+                {
+                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        CTrain(pUpdate->field_1a, MISSION_VEHICLE);
+                    pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+                    pVehicle->m_nVehicleFlags.bUnknown59 = true;
+                    pVehicle->m_nFlags.bUsesCollision = false;
+                    pUpdate->field_4.DecompressIntoFullMatrix(*pVehicle->m_pMat);
+                    pVehicle->m_colour1 = pUpdate->field_2d;
+                    pVehicle->m_colour2 = pUpdate->field_2e;
+                    CWorld::Add(pVehicle);
+                }
+                else
+                    CStreaming::RequestModel(pUpdate->field_1a, 0);
+            }
+            if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
+                pUpdate->sub_45cdb0(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                                    Interpolation);
+            pAddress->field_0 += 0x4c;
+            break;
+        }
+        case 3:
+            DealWithNewPedPacket((CPacketNewPed *)pPacket, false, NULL);
+            pAddress->field_0 += 8;
+            break;
+        case 4:
+            ProcessPedUpdate(CPools::GetPedPool().GetSlot(m_PedPoolConversion[pPacket[1]]), Interpolation, pAddress);
+            break;
+        case 5:
+        {
+            TheCamera.m_cameraMatrix.ScaleAll(1.0f - Interpolation);
+            CMatrix NewMatrix(*(CMatrix *)&pPacket[4]);
+            NewMatrix.ScaleAll(Interpolation);
+            TheCamera.m_cameraMatrix += NewMatrix;
+            RwMatrix *pMatrix = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
+            pMatrix->pos.x = TheCamera.m_cameraMatrix.tx;
+            pMatrix->pos.y = TheCamera.m_cameraMatrix.ty;
+            pMatrix->pos.z = TheCamera.m_cameraMatrix.tz;
+            pMatrix->at.x = TheCamera.m_cameraMatrix.xy;
+            pMatrix->at.y = TheCamera.m_cameraMatrix.yy;
+            pMatrix->at.z = TheCamera.m_cameraMatrix.zy;
+            pMatrix->up.x = TheCamera.m_cameraMatrix.xz;
+            pMatrix->up.y = TheCamera.m_cameraMatrix.yz;
+            pMatrix->up.z = TheCamera.m_cameraMatrix.zz;
+            pMatrix->right.x = TheCamera.m_cameraMatrix.xx;
+            pMatrix->right.y = TheCamera.m_cameraMatrix.yx;
+            pMatrix->right.z = TheCamera.m_cameraMatrix.zx;
+            unk_97f678 = Interpolation * *(float *)&pPacket[0x4c] + unk_97f678 * (1.0f - Interpolation);
+            unk_97f674 = Interpolation * *(float *)&pPacket[0x50] + unk_97f674 * (1.0f - Interpolation);
+            unk_97f670 = Interpolation * *(float *)&pPacket[0x54] + unk_97f670 * (1.0f - Interpolation);
+            unk_97f66d = pPacket[1] != 0;
+            pAddress->field_0 += 0x58;
+            break;
+        }
+        case 6:
+            CClock::SetGameClock(pPacket[1], pPacket[2], 0);
+            pAddress->field_0 += 4;
+            break;
+        case 7:
+            CWeather::OldWeatherType = pPacket[1];
+            CWeather::NewWeatherType = pPacket[2];
+            CWeather::InterpolationValue = *(float *)&pPacket[4];
+            pAddress->field_0 += 8;
+            break;
+        case 9:
+            if (pTimeAdvanced)
+                *pTimeAdvanced = *(uint32 *)&pPacket[4];
+            CTimer::m_snTimeInMilliseconds = *(uint32 *)&pPacket[4];
+            pAddress->field_0 += 8;
+            break;
+        case 10:
+            CBulletTraces::aTraces[pPacket[3]].bIsUsed = true;
+            CBulletTraces::aTraces[pPacket[3]].Start.x = *(float *)&pPacket[4];
+            CBulletTraces::aTraces[pPacket[3]].Start.y = *(float *)&pPacket[8];
+            CBulletTraces::aTraces[pPacket[3]].Start.z = *(float *)&pPacket[0xc];
+            CBulletTraces::aTraces[pPacket[3]].End.x = *(float *)&pPacket[0x10];
+            CBulletTraces::aTraces[pPacket[3]].End.y = *(float *)&pPacket[0x14];
+            CBulletTraces::aTraces[pPacket[3]].End.z = *(float *)&pPacket[0x18];
+            pAddress->field_0 += 0x1c;
+            break;
+        case 12:
+            TheCamera.m_uiCamShakeStart = *(uint32 *)&pPacket[4];
+            TheCamera.m_fCamShakeForce = *(float *)&pPacket[8];
+            CSpecialFX::bVideoCam = pPacket[0xd] & 1;
+            CSpecialFX::bLiftCam = (pPacket[0xd] >> 1) & 1;
+            CGame::currArea = pPacket[0xc];
+            pAddress->field_0 += 0x10;
+            break;
+        case 14:
+        {
+            int32 Index = m_PedPoolConversion[*(Int16 *)&pPacket[2]];
+            if (Index >= 0)
+            {
+                CPed *pPed = CPools::GetPedPool().GetSlot(Index);
+                if (pPed)
+                {
+                    CWorld::Remove(pPed);
+                    delete pPed;
+                }
+            }
+            pAddress->field_0 += 4;
+            break;
+        }
+        case 13:
+        {
+            int32 Index = m_VehiclePoolConversion[*(Int16 *)&pPacket[2]];
+            if (Index >= 0)
+            {
+                pVehicle = CPools::GetVehiclePool().GetSlot(Index);
+                if (pVehicle)
+                {
+                    CWorld::Remove(pVehicle);
+                    delete pVehicle;
+                }
+            }
+            pAddress->field_0 += 4;
+            break;
+        }
+        case 19:
+            pAddress->field_0 += 0x78;
+            break;
+        case 8:
+            pAddress->field_0 += 4;
+            break;
+        case 0:
+            if (unk_97fb7c[pAddress->field_8] == 2)
+            {
+                FinishPlayback();
+                return true;
+            }
+            pAddress->field_8 = (pAddress->field_8 + 1) % 8;
+            pAddress->field_0 = 0;
+            pAddress->field_4 = Buffers[pAddress->field_8];
+            break;
+        }
+    }
+    pAddress->field_0 += 4;
+    sub_45d060();
+    return false;
+}
+#endif
