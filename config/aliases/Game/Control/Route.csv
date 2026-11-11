@@ -2,6 +2,8 @@ name,label
 ?New@?$CPool@VCNodeRoute@@V1@@@QAEPAVCNodeRoute@@XZ,_CPool_CNodeRoute__allocate
 ?New@?$CPool@VCPatrolRoute@@V1@@@QAEPAVCPatrolRoute@@XZ,_CPool_CPatrolRoute__allocate
 ?New@?$CPool@VCPointRoute@@V1@@@QAEPAVCPointRoute@@XZ,_CPool_CPointRoute__allocate
+?ThePaths@@3VCPathFind@@A,ThePaths
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_pNodeRoutePool@CPools@@2PAV?$CPool@VCNodeRoute@@V1@@@A,_ZN6CPools17ms_pNodeRoutePoolE
 ?ms_pPatrolRoutePool@CPools@@2PAV?$CPool@VCPatrolRoute@@V1@@@A,_ZN6CPools19ms_pPatrolRoutePoolE
 ?ms_pPointRoutePool@CPools@@2PAV?$CPool@VCPointRoute@@V1@@@A,_ZN6CPools18ms_pPointRoutePoolE
@@ -14,8 +16,13 @@ __local_src_Game_Control_Route__HEADER_CONST_3_6,unk_858c40
 __local_src_Game_Control_Route__HEADER_CONST_50,unk_858c44
 __local_src_Game_Control_Route__MAX_HORIZ_MOUSE_ACCEL,unk_858c3c
 __local_src_Game_Control_Route__MIN_HORIZONTAL_ACCEL,unk_969000
+__real@3c23d70a,unk_858c58
 __real@3d800000,unk_858620
+__real@3e000000,unk_858c48
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
+__real@40accccd,unk_858c50
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
+__real@447a0000,unk_858c4c
+__real@4f800000,unk_858c54

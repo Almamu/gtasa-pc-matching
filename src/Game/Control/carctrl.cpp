@@ -7577,8 +7577,7 @@ bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLink
     CCarPathLink *pLink2 = ThePaths.FindLinkPointer(Link2);
 
     // how far away is the bend?
-    // FAKEMATCH (#1768): without the parentheses cl stores Link1X before the first GetPosition()'s `lea`
-    float Link1X = (pLink1->GetCoorsX());
+    float Link1X = pLink1->GetCoorsX();
     float Link1Y = pLink1->GetCoorsY();
     *pDistToBend = CMaths::Sqrt((Link1X - pVehicle->GetPosition().x) * (Link1X - pVehicle->GetPosition().x) +
                                 (Link1Y - pVehicle->GetPosition().y) * (Link1Y - pVehicle->GetPosition().y));
