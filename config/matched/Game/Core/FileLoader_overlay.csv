@@ -16,6 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b3430,src/Game/Core/FileLoader_overlay.cpp,?SetTimes@CTimeInfo@@QAEXEE@Z,matching,16,90,,,,
 5b3440,src/Game/Core/FileLoader_overlay.cpp,?SetOtherTimeModel@CTimeInfo@@QAEXH@Z,matching,16,90,,,,
 5b3490,src/Game/Core/FileLoader_overlay.cpp,?SetGameName@CVehicleModelInfo@@QAEXPBD@Z,matching,32,90,,,,
+5b34b0,src/Game/Core/FileLoader_overlay.cpp,?SetVehicleClass@CVehicleModelInfo@@QAEXH@Z,matching,16,90,,,,
 5b34c0,src/Game/Core/FileLoader_overlay.cpp,?SetWheels@CVehicleModelInfo@@QAEXHMM@Z,matching,32,90,,,,
 5b34e0,src/Game/Core/FileLoader_overlay.cpp,?SetBikeVars@CVehicleModelInfo@@QAEXHMM@Z,matching,32,90,,,,
 5b3500,src/Game/Core/FileLoader_overlay.cpp,?SetHandlingId@CVehicleModelInfo@@QAEXH@Z,matching,16,90,,,,

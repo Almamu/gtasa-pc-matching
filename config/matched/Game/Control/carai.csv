@@ -5,6 +5,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 41be60,src/Game/Control/carai.cpp,?GetWantedLevel@CPlayerPed@@QAEHXZ,matching,32,90,,,,
 41be90,src/Game/Control/carai.cpp,?AddTaskPrimary@CPedIntelligence@@QAEXPAVCTask@@_N@Z,matching,32,90,,,,
 41beb0,src/Game/Control/carai.cpp,?AddTaskDefault@CPedIntelligence@@QAEXPAVCTask@@_N@Z,matching,32,90,,,,
+41bef0,src/Game/Control/carai.cpp,?SetArrivedAtDestination@CTaskComplexCopInCar@@QAEXXZ,matching,16,90,,,,
 41bf70,src/Game/Control/carai.cpp,?FindSwitchDistanceFar@CCarAI@@SAMPAVCVehicle@@@Z,matching,48,90,,,,
 41bfa0,src/Game/Control/carai.cpp,?BackToCruisingIfNoWantedLevel@CCarAI@@SAXPAVCVehicle@@@Z,dual,176,00,,,,
 41c070,src/Game/Control/carai.cpp,?AddPoliceCarOccupants@CCarAI@@SAXPAVCVehicle@@_N@Z,matching,1072,90,837250,64,cc,837250
@@ -13,6 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 41c760,src/Game/Control/carai.cpp,?TellOccupantsToLeaveCar@CCarAI@@SAXPAVCVehicle@@@Z,dual,320,00,837310,32,90,837310
 41cc00,src/Game/Control/carai.cpp,?GetSize@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,16,90,,,,
 41cc10,src/Game/Control/carai.cpp,?GetSlot@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@H@Z,dual,32,90,,,,
+41cc50,src/Game/Control/carai.cpp,?GetForward@CSimpleTransform@@QBE?AVCVector@@XZ,matching,32,90,,,,
 41cd00,src/Game/Control/carai.cpp,?EntitiesGoHeadOn@CCarAI@@SA_NPAVCEntity@@0@Z,matching,304,90,,,,
 41ce30,src/Game/Control/carai.cpp,?GetCarToGoToCoors@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,384,90,,,,
 41cfb0,src/Game/Control/carai.cpp,?GetCarToGoToCoorsStraightLine@CCarAI@@SAMPAVCVehicle@@PAVCVector@@H_N@Z,matching,304,90,,,,

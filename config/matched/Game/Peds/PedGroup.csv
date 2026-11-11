@@ -34,6 +34,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f66e0,src/Game/Peds/PedGroup.cpp,??_GCTaskComplexBeStill@@UAEPAXI@Z,matching,32,90,,,,
 5f6700,src/Game/Peds/PedGroup.cpp,??1CTaskComplexBeStill@@UAE@XZ,matching,16,90,,,,
 5f6710,src/Game/Peds/PedGroup.cpp,?Clone@CTaskComplexSequence@@UBEPAVCTask@@XZ,matching,160,90,83ded0,32,cc,83ded0
+5f67b0,src/Game/Peds/PedGroup.cpp,??0CTaskSimpleWaitUntilLeaderAreaCodesMatch@@QAE@PAVCPed@@@Z,matching,48,90,,,,
 5f67e0,src/Game/Peds/PedGroup.cpp,??1CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE@XZ,matching,16,90,,,,
 5f67f0,src/Game/Peds/PedGroup.cpp,?Clone@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEPAVCTask@@XZ,matching,128,90,83def0,32,cc,83def0
 5f6870,src/Game/Peds/PedGroup.cpp,?GetTaskType@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEHXZ,matching,16,90,,,,
