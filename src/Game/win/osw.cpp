@@ -2262,15 +2262,18 @@ void CreateVideoPlayer(int cmdShow, const char *file)
 
 HRESULT initPads();
 
-// initPads inlines here, by weighted=61 against inlT=74, where the original calls it. Otherwise only that differs
+// The loop is a while: as a for, initPads inlines (weighted=61 against inlT=74, and 84 after a while), where the
+// original calls it
 void diPadInit()
 {
     DIPROPDWORD property;
     DIDEVCAPS caps;
 
-    for (int i = 0; i < 2; i++)
+    int i = 0;
+    while (i < 2)
     {
         AllValidWinJoys.ClearJoyInfo(i);
+        i++;
     }
 
     initPads();
