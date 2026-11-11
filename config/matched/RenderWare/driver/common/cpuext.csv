@@ -3,3 +3,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 80dc40,src/RenderWare/driver/common/cpuext.c,__rwCPUHaveSSE,matching,96,90,,,,
 80dca0,src/RenderWare/driver/common/cpuext.c,__rwCPUHaveSSE2,matching,96,90,,,,
 80dd00,src/RenderWare/driver/common/cpuext.c,__rwCPUHave3DNow,nonmatching,144,90,,,,
+80dd90,src/RenderWare/driver/common/cpuext.c,__rwCPUGetOSName,nonmatching,544,90,,,,
