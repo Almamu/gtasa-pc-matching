@@ -971,7 +971,8 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CLoadMonitor::IsAmbientCrimeEnabled's
+// out-of-line copy (68b610), which only it and another draft emit. Its own asm stays linked.
 // Differs only around one dead store: where the criminal isn't a mad driver, the original keeps
 // `xor edx, edx; mov dx, [eax + 0x22]; mov [esp + 0x58], edx`, which is the zero-extended model index written to
 // pPed's stack slot and never read, and it needs m_pCriminal to stay in eax. Locals, structs, references, float
@@ -1153,7 +1154,6 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 
     return pSubTask;
 }
-#endif
 
 CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
 {

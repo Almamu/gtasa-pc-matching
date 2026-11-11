@@ -59,6 +59,8 @@ name,label
 ??_ECEventHighAngerAtPlayer@@UAEPAXI@Z,_CEvent_86CC78__scalar_destructor
 ??_ECEventLowAngerAtPlayer@@UAEPAXI@Z,_CEvent_86CC30__scalar_destructor
 ??_ECEventOnFire@@UAEPAXI@Z,_CEvent_86CCC0__scalar_destructor
+??_ECEventPedCollisionWithPlayer@@UAEPAXI@Z,CEventPedCollisionWithPlayer__scalar_dtor
+??_ECEventPlayerCollisionWithPed@@UAEPAXI@Z,CEventPlayerCollisionWithPed__scalar_dtor
 ??_ECEventScriptedAttractor@@UAEPAXI@Z,CEventScriptedAttractor__scalar_dtor
 ?AddAcquaintanceEvent@CPedAcquaintanceScanner@@IAE_NABVCPed@@HPAV2@@Z,sub_606ba0
 ?AddEffect@CAttractorScanner@@QAEXPAVC2dEffect@@PAVCEntity@@ABVCPed@@@Z,sub_5fffd0
