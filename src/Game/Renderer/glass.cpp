@@ -628,6 +628,8 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
 // Scheduling only: the original sets nMinDotProdIndex and i (xor edi, edi; mov edx, 1) in the middle of the dot
 // products, and stores Coors[4].z before it loads m_pMat for the last transform; this sets them just before the loop.
 // Tried: the dot products as a loop, nMinDotProdIndex declared before them or at the top (both further off).
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
 {
     CVector Coors[6];

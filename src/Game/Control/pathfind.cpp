@@ -1030,11 +1030,6 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
 }
 #endif
 
-#ifdef NONMATCHING
-// Differs only in when *pResult is written: the original works out all of x, y and z into a temporary and then copies
-// it, where ours copies x and y as soon as each is done (43 bytes). Going through a named Coors changed nothing. Tries
-// = 0 before FindRegionForCoors is the original's order: with the for loop's own initialiser the store comes after the
-// call.
 bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, CVector *pResult,
                                                   CNodeAddress *pFromNode, CNodeAddress *pToNode, float *pFraction)
 {
@@ -1101,13 +1096,7 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
     }
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// Differs only in scheduling (19 bytes): ours tests whether the link's region is loaded (`shr edx, 0Ah`, `cmp [ecx +
-// edx*4 + 804h], 0`) before the `fsubp` of the y difference, the original after it. The `if (pNode->NumberAdjNodes)`
-// before the link loop is the original's (its `test dl, 0Fh` / `je` ahead of the loop's own test). AdjacentLink
-// declared at the top changed nothing, and read before Length made it worse.
 float CPathFind::CalcRoadDensity(float TestX, float TestY)
 {
     float DensityCount = 0.0f;
@@ -1155,13 +1144,7 @@ float CPathFind::CalcRoadDensity(float TestX, float TestY)
 
     return DensityCount / 2500.0f;
 }
-#endif
 
-#ifdef NONMATCHING
-// Differs only in scheduling, in three places (14 bytes): the original loads pNodes[] of OtherNode's region before
-// OtherNode itself, stores Crs1.x after reading pNode's CoorsY, and pushes &Crs1 after the last `fmul`. MIN with the
-// distance in a local changed nothing, and no pOtherNode made it worse, as did Crs2 first, Crs1 before pOtherNode,
-// an `if` for the minimum and the two declared ahead of their assignments; pOtherNode by `&pNodes[..][..]` is the same.
 float CPathFind::CalcDistToAnyConnectingLinks(CPathNode *pNode, CVector SearchCoors)
 {
     float SmallestDist = 999999.9f;
@@ -1183,7 +1166,6 @@ float CPathFind::CalcDistToAnyConnectingLinks(CPathNode *pNode, CVector SearchCo
 
     return CMaths::Sqrt(SmallestDist);
 }
-#endif
 
 void CPathFind::FindNodeClosestInRegion(CNodeAddress *pNodeFound, UInt16 Region, CVector SearchCoors, UInt8 GraphType,
                                         float *pClosestDist, bool bIgnoreSwitchedOff, bool bIgnoreAlreadyFound,
@@ -1564,11 +1546,6 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoor
     return ClosestNode;
 }
 
-#ifdef NONMATCHING
-// Differs only in scheduling (28 bytes): the original adds the index for pNodeClosestOther (`add eax, ebx`) before the
-// `fild` of the first node's CoorsX, and loads pOrientation and pops the registers after the `fmul` by 180/PI where
-// ours does it before. RADTODEG * ATan2(...) changed nothing, and FindNodePointer in place of the two pointers made it
-// much worse.
 void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType, CNodeAddress *pNode1,
                                            CNodeAddress *pNode2, float *pOrientation, float MinDistApart,
                                            float CutoffDistForNodeSearch, bool bIgnoreSwitchedOff,
@@ -1642,7 +1619,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
         Diff = pNodeClosest->GetCoors() - pNodeClosestOther->GetCoors();
         Diff.z = 0.0f;
         Diff.Normalise();
-        *pOrientation = CMaths::ATan2(-Diff.x, Diff.y) * 180.0f / PI;
+        *pOrientation = (CMaths::ATan2(-Diff.x, Diff.y) * 180.0f / PI);
     }
     else
     {
@@ -1651,7 +1628,6 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
         *pOrientation = 0.0f;
     }
 }
-#endif
 
 float CPathFind::FindNodeOrientationForCarPlacement(CNodeAddress CarNode)
 {
@@ -1789,10 +1765,6 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess)
     }
 }
 
-#ifdef NONMATCHING
-// Differs only in the Width test: the original has `cmp byte ptr [esi + 16h], bl`, where ours loads Width into al first
-// and compares that (2 bytes longer). `Width == 0` gives the same as `!Width`, and so do `<= 0`, `== false`, a cast
-// to Int8 and the arms swapped; float compares make it longer. The cracked exe has the same bytes there.
 CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float *pOrientation,
                                           bool *pSuccess)
 {
@@ -1813,11 +1785,11 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
     CPathNode *pCurrentNode = FindNodePointer(CurrentNode);
     CPathNode *pNewNode = FindNodePointer(NewNode);
 
-    *pOrientation = CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x),
-                                  pNewNode->GetCoors().y - pCurrentNode->GetCoors().y) *
-                    180.0f / PI;
+    *pOrientation = (CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x),
+                                   pNewNode->GetCoors().y - pCurrentNode->GetCoors().y) *
+                     180.0f / PI);
 
-    if (!pCurrentNode->Width)
+    if (pCurrentNode->Width == 0)
     {
         return pCurrentNode->GetCoors();
     }
@@ -1830,7 +1802,6 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
         return pCurrentNode->GetCoors() + CVector(Dir.y, -Dir.x, 0.0f) * (pCurrentNode->Width / 16.0f + 2.7f);
     }
 }
-#endif
 
 // Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
 // docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 3-byte `lea esp, [esp]` where cl

@@ -1030,6 +1030,8 @@ void CFont::RenderFontBuffer()
 // 20 bytes off, all in the edge's fifth call, RenderString(x + edge, y): the original loads RsGlobal.screenWidth before
 // reloading y and the pushes, where this loads it after them. The same instructions otherwise. Its operand orders,
 // parentheses, float casts of the product or the sum and Android's form of the other calls didn't move it.
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping), and 1 to 8 valued dummy locals.
 void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharacterEnd, float PixelsToAdd)
 {
     CRGBA ColourInUse = Details.Color;

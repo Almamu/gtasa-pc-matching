@@ -73,7 +73,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 44a750,src/Game/Control/garages.cpp,?SlideDoorClosed@CGarage@@QAE_NXZ,matching,224,90,,,,
 44a830,src/Game/Control/garages.cpp,?IsStaticPlayerCarEntirelyInside@CGarage@@QAE_NXZ,matching,400,90,,,,
 44a9c0,src/Game/Control/garages.cpp,?IsGarageEmpty@CGarage@@QAE_NXZ,matching,144,90,,,,
-44aa50,src/Game/Control/garages.cpp,?Update@CGarage@@QAEXH@Z,nonmatching,7792,90,,,,
+44aa50,src/Game/Control/garages.cpp,?Update@CGarage@@QAEXH@Z,matching,7792,90,,,,
 44c8c0,src/Game/Control/garages.cpp,?Update@CGarages@@SAXXZ,matching,384,90,,,,
 849dd0,src/Game/Control/garages.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 849df0,src/Game/Control/garages.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

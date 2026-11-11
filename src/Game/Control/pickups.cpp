@@ -733,18 +733,14 @@ bool CPickup::PickUpShouldBeInvisible()
     return false;
 }
 
-#ifdef NONMATCHING
-// 8 bytes: in Distance, the original keeps the camera's and the pickup's first positions at [esp + 0x14] and [esp + 0x18]
-// and the camera's second at [esp + 0x10], and multiplies the second x difference by the first; ours keeps them at
-// 0x10, 0x14 and 0x18 and multiplies the first by the second. Sqr, sqrtf and the y term first didn't help
+// Android's bDoLightEffect (unused) and bShine (set, never read) are left out: the asm never stores them, and with
+// them cl swaps the operands of Distance's x term.
 void CPickups::DoPickUpEffects(CEntity *pEntity)
 {
     CVector Coors;
     Int16 Index;  // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
-    bool bDoLightEffect = true;
-    bool bShine = false;
 
     CPickup *pPickUp = FindPickUpForThisObject((CObject *)pEntity);
 
@@ -753,7 +749,6 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
         {
             ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = false;
-            bShine = true;
         }
         else
         {
@@ -914,7 +909,6 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     pEntity->GetMatrix().GetUp().y = 0.0f;
     pEntity->GetMatrix().GetUp().z = Scale;
 }
-#endif
 
 void CPickups::DoCollectableEffects(CEntity *pEntity)
 {
@@ -1820,7 +1814,9 @@ bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt
 // CreateDeadPedPickupCoors don't escape, keeps them in registers across its calls and matches. One difference: the
 // original copies Temp2's x after computing its y and z (mov ecx, [esp + 0x64] / mov [esp + 0x70], ecx), and ours copies
 // it as soon as it's computed, at 458c0f. Declaration orders, Temp2 initialised in place and without the dead
-// Temp2 = PickUpCoors didn't change it
+// Temp2 = PickUpCoors didn't change it. Nor did (2026-11-11) valued-locals counts 1-7 (41/51 bytes alternating), the
+// parentheses search over the loop, parentheses round the whole right-hand side or its product, Temp2 = Temp then +=,
+// Temp2 = PickUpCoors - Temp first, a block-local copy, or leaving out the other drafts
 void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, float *pResultX, float *pResultY,
                                              float *pResultZ)
 {

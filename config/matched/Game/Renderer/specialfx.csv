@@ -39,7 +39,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 722900,src/Game/Renderer/specialfx.cpp,?UpdatePos@CCheckpoints@@SAXIAAVCVector@@@Z,matching,112,90,,,,
 722970,src/Game/Renderer/specialfx.cpp,?SetHeading@CCheckpoints@@SAXIM@Z,matching,80,90,,,,
 7229c0,src/Game/Renderer/specialfx.cpp,?Update@CCheckpoints@@SAXXZ,nonmatching,640,90,,,,
-722c40,src/Game/Renderer/specialfx.cpp,?PlaceMarker@CCheckpoints@@SAPAVCCheckpoint@@IGAAVCVector@@0MEEEEGMF@Z,nonmatching,896,90,,,,
+722c40,src/Game/Renderer/specialfx.cpp,?PlaceMarker@CCheckpoints@@SAPAVCCheckpoint@@IGAAVCVector@@0MEEEEGMF@Z,matching,896,90,,,,
 722fc0,src/Game/Renderer/specialfx.cpp,?DeleteCP@CCheckpoints@@SAXIG@Z,matching,64,90,,,,
 723000,src/Game/Renderer/specialfx.cpp,?ShutDown@CMirrors@@SAXXZ,matching,80,90,,,,
 723050,src/Game/Renderer/specialfx.cpp,?Init@CMirrors@@SAXXZ,matching,80,90,,,,

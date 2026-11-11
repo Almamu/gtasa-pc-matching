@@ -106,9 +106,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42ad30,src/Game/Control/carctrl.cpp,?SteerAIHeliToLand@CCarCtrl@@SAXPAVCAutomobile@@@Z,matching,384,90,,,,
 42aeb0,src/Game/Control/carctrl.cpp,?SteerAIHeliToKeepEntityInView@CCarCtrl@@SAXPAVCAutomobile@@@Z,matching,960,90,,,,
 42b270,src/Game/Control/carctrl.cpp,?FireHeliRocketsAtTarget@CCarCtrl@@SAXPAVCAutomobile@@PAVCEntity@@@Z,matching,512,90,,,,
-42b470,src/Game/Control/carctrl.cpp,?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,864,90,,,,
+42b470,src/Game/Control/carctrl.cpp,?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,864,90,,,,
 42b7d0,src/Game/Control/carctrl.cpp,?GenerateOneEmergencyServicesCar@CCarCtrl@@SAPAVCAutomobile@@IVCVector@@@Z,nonmatching,1360,90,837450,32,cc,837450
-42bd20,src/Game/Control/carctrl.cpp,?FindNodesThisCarIsNearestTo@CCarCtrl@@SAXPAVCVehicle@@AAVCNodeAddress@@1@Z,nonmatching,1328,90,,,,
+42bd20,src/Game/Control/carctrl.cpp,?FindNodesThisCarIsNearestTo@CCarCtrl@@SAXPAVCVehicle@@AAVCNodeAddress@@1@Z,matching,1328,90,,,,
 42c250,src/Game/Control/carctrl.cpp,?IsAnyoneParking@CCarCtrl@@SA_NXZ,dual,96,90,,,,
 42c2b0,src/Game/Control/carctrl.cpp,?CreatePoliceChase@CCarCtrl@@SA_NPAVCVehicle@@HVCNodeAddress@@@Z,matching,1168,90,837470,32,90,837470
 42c740,src/Game/Control/carctrl.cpp,?CreateConvoy@CCarCtrl@@SA_NPAVCVehicle@@H@Z,nonmatching,1168,90,837490,32,cc,837490

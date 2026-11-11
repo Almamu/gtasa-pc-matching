@@ -4,7 +4,9 @@ name,label
 ?CurrentMenuInUse@CMenuSystem@@2CA,_ZN11CMenuSystem16CurrentMenuInUseE
 ?DisplayGridMenu@CMenuSystem@@CAXEE@Z,_ZN11CMenuSystem15DisplayGridMenuEhh
 ?DisplayStandardMenu@CMenuSystem@@CAXEE@Z,_ZN11CMenuSystem19DisplayStandardMenuEhh
+?DrawWindow@CMenuManager@@QAEXABVCRect@@PADEVCRGBA@@EE@Z,_ZN12CMenuManager10DrawWindowERK5CRectPch5CRGBAhh
 ?FillGridWithCarColours@CMenuSystem@@CAXE@Z,_ZN11CMenuSystem22FillGridWithCarColoursEh
+?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetAnaloguePadDown@CPad@@QAE_NXZ,_ZN4CPad18GetAnaloguePadDownEv
 ?GetAnaloguePadLeft@CPad@@QAE_NXZ,_ZN4CPad18GetAnaloguePadLeftEv
 ?GetAnaloguePadRight@CPad@@QAE_NXZ,_ZN4CPad19GetAnaloguePadRightEv
@@ -15,6 +17,7 @@ name,label
 ?MenuNumber@@3PAPAVCSelectableMenu@@A,_ZN11CMenuSystem9MenuInUseE
 ?NewKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11NewKeyStateE
 ?OldKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11OldKeyStateE
+?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
 ?ms_vehicleColourTable@CVehicleModelInfo@@2PAURwRGBA@@A,_ZN17CVehicleModelInfo21ms_vehicleColourTableE
@@ -29,9 +32,12 @@ __local_src_Game_FrontEnd_MenuSystem__HEADER_CONST_3_6,unk_8665b4
 __local_src_Game_FrontEnd_MenuSystem__HEADER_CONST_50,unk_8665b8
 __local_src_Game_FrontEnd_MenuSystem__MAX_HORIZ_MOUSE_ACCEL,unk_8665b0
 __local_src_Game_FrontEnd_MenuSystem__MIN_HORIZONTAL_ACCEL,unk_ba82e4
+__real@3acccccd,unk_859520
+__real@3b124925,unk_859524
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f051eb8,unk_8665bc
 __real@3f800000,fOne
+__real@40400000,unk_858b3c
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628

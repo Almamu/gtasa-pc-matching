@@ -363,17 +363,13 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
 }
 #endif
 
-#ifdef NONMATCHING
-// Differs only in the order of sums. For n0 + n1 + n2 + 10, n1 + n2 and n0 + n1 + C, the original loads n1 before n2 and
-// before C, and this the other way round, whichever way the source writes them or however it's bracketed, and with
-// SwitchOff before or after this. Everything else matches.
 void CEscalator::Update()
 {
     Int32 C;
 
     if (!bActive)
     {
-        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < SpriteSize + 20.0f)
+        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < (SpriteSize + 20.0f))
         {
             if (CPools::GetObjectPool().GetNoOfFreeSpaces() >
                 NumBiggerStepsNeeded1 + NumNormalStepsNeeded + NumBiggerStepsNeeded2 + 10)
@@ -495,4 +491,3 @@ void CEscalator::Update()
             SwitchOff();
     }
 }
-#endif

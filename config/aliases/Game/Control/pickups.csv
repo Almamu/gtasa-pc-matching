@@ -24,6 +24,7 @@ name,label
 ?CreatePickupCoorsCloseToCoors@CPickups@@SAXMMMPAM00@Z,_ZN8CPickups29CreatePickupCoorsCloseToCoorsEfffPfS0_S0_
 ?DisplayHelpMessage@CPickups@@2EA,_ZN8CPickups18DisplayHelpMessageE
 ?FindGroundZFor3DCoord@CWorld@@SAMMMMPA_NPAPAVCEntity@@@Z,_ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity
+?FindPickUpForThisObject@CPickups@@SAPAVCPickup@@PAVCObject@@@Z,_ZN8CPickups23FindPickUpForThisObjectEP7CObject
 ?FrenzyOnGoing@CDarkel@@SA_NXZ,_ZN7CDarkel13FrenzyOnGoingEv
 ?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
 ?GetHeading@CPlaceable@@QBEMXZ,_ZNK10CPlaceable10GetHeadingEv
@@ -63,6 +64,7 @@ name,label
 ?StoreStaticShadow@CShadows@@SA_NIEPAURwTexture@@PAVCVector@@MMMMFEEEMMM_NM@Z,_ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf
 ?TestLineSphere@CCollision@@SA_NABVCColLine@@ABVCColSphere@@@Z,_ZN10CCollision14TestLineSphereERK8CColLineRK10CColSphere
 ?TheCamera@@3VCCamera@@A,TheCamera
+?TheText@@3VCText@@A,TheText
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?Update@CPickup@@QAE_NPAVCPlayerPed@@PAVCVehicle@@H@Z,_ZN7CPickup6UpdateEP10CPlayerPedP8CVehiclei
 ?WeaponGroupSharesAmmo@CWeapon@@SA_NH@Z,dummy_454920
@@ -80,6 +82,7 @@ name,label
 ?ms_cutsceneLoadStatus@CCutsceneMgr@@0HA,_ZN12CCutsceneMgr21ms_cutsceneLoadStatusE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?pPlayerVehicle@CPickups@@2PAVCEntity@@A,unk_97861c
