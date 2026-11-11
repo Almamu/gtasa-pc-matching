@@ -3359,7 +3359,8 @@ void CPed::Render()
 bool IsEntityPointerValid(CEntity *pEntity);
 bool IsVehiclePointerValid(CVehicle *pVeh);
 
-// FAKEMATCH (#1030): Android has a switch, which compiles to a jump table; the original compares one value at a time
+// an if chain, where Android has a switch: cl gives a switch on these states a jump table, and the original compares
+// one value at a time, in this order
 void CPed::SetIdle()
 {
     if (m_nPedState == PED_IDLE || m_nPedState == PED_MUG || m_nPedState == PED_FLEE_ENTITY)
