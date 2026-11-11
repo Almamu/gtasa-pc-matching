@@ -237,8 +237,6 @@ void CTrailer::ScanForTowLink()
     }
 }
 
-#ifdef NONMATCHING
-// the same but for one pair: the original has `fstp st(0)` before `pop ebx` on the path that subtracts TWOPI
 bool CTrailer::ProcessAI(uint32 &nProcContFlags)
 {
     bool nReturnValue = CAutomobile::ProcessAI(nProcContFlags);
@@ -263,7 +261,10 @@ bool CTrailer::ProcessAI(uint32 &nProcContFlags)
                 fHeadingDiff += TWOPI;
             }
 
-            SetSteerAngle(fHeadingDiff - fThisHeading);
+            // in a local, where Android passes the difference straight in: that gives the original's `fstp st(0)` before
+            // `pop ebx`
+            float fSteer = fHeadingDiff - fThisHeading;
+            SetSteerAngle(fSteer);
         }
         else
         {
@@ -273,7 +274,6 @@ bool CTrailer::ProcessAI(uint32 &nProcContFlags)
 
     return nReturnValue;
 }
-#endif
 
 bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
 {
@@ -294,6 +294,9 @@ bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pV
 #ifdef NONMATCHING
 // the original keeps the first `return false` where it is, after the status test, and the others jump back to it. Here
 // they're merged into a later one, which moves everything after it: separate tests, one `||` and `if (a && b) else` all do
+// that, as does the whole body inside one `if` with a single `return false` after it (397 bytes). Separate early returns
+// for the hitch and bar tests come closest (248 bytes), but the first test still jumps far and the last status test is a
+// `jne`
 bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 {
     if (!pTractor)
