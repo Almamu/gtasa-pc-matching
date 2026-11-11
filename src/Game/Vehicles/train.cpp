@@ -213,11 +213,10 @@ bool CTrain::IsInTunnel()
     CColPoint TestColPoint;
     CEntity *TestEntity;
 
-    // FAKEMATCH (#851): the original turns the byte into a bool here (`test al, al; setne al`), so CWorld::ProcessVerticalLine
-    // probably returns a byte on PC
-    Bool8 bHit = CWorld::ProcessVerticalLine(GetPosition(), GetPosition().z + 100.0f, TestColPoint, TestEntity, true,
-                                             false, false, false, false, false, NULL);
-    return bHit;
+    if (CWorld::ProcessVerticalLine(GetPosition(), GetPosition().z + 100.0f, TestColPoint, TestEntity, true, false, false,
+                                    false, false, false, NULL))
+        return true;
+    return false;
 }
 
 void CTrain::PreRender()
@@ -984,14 +983,14 @@ void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Siz
     }
 }
 
-#ifdef NONMATCHING
-// the original has a slot of its own for MinDistToStation (`push ecx`), and this keeps it in pMaxSpeed's home
+// MinDistToStation is set where it's declared, ahead of the store through pMaxSpeed: set after it, it shares
+// pMaxSpeed's home, where the original gives it a slot of its own (`push ecx`)
 bool CTrain::FindMaximumSpeedToStopAtStations(float *pMaxSpeed)
 {
-    float MinDistToStation, DistToStation;
+    float MinDistToStation = 10000.0f;
+    float DistToStation;
 
     *pMaxSpeed = 50.0f;
-    MinDistToStation = 10000.0f;
     if (TrainType == 0)
     {
     for (Int32 Station = 0; Station < 6; Station++)
@@ -1032,8 +1031,6 @@ bool CTrain::FindMaximumSpeedToStopAtStations(float *pMaxSpeed)
     }
     return false;
 }
-
-#endif
 
 Int32 CTrain::FindNumCarriagesPulled()
 {

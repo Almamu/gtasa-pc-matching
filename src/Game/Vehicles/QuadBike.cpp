@@ -126,24 +126,21 @@ void CQuadBike::ProcessControl()
 }
 #endif
 
-#ifdef NONMATCHING
-// the bytes are the same but for one spot: the original has `fld y; fmul flt_871ad8` where this loads them the other way
-// round. Neither order in the source, a local, an extern const, an inline accessor, nor dead locals turn it round, and
-// moving the declarations or making it a static inside the function doesn't either. The literal `y * -0.0035f` loads y
-// first, but cl then folds the sign into `fsubr` with 0.0035f, where the original has `fadd` and reads -0.0035f here.
 // PC's mouse steering: these sit just before CQuadBike's vtable, and nothing says what they were called
 static const float flt_871ad8 = -0.0035f;
 static const float flt_871adc = 0.35f;
 static const float flt_871ae0 = 0.98f;
 
+// the mouse is read through CPad::GetAmountMouseMoved(), as in CBike's (#1207): reading NewMouseControllerState
+// directly loads the lean's product the other way round
 void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
 {
     CAutomobile::ProcessControlInputs(CtrlNum);
 
     if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
     {
-        if (CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.x != 0.0f ||
-            CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.y != 0.0f ||
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
+            CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
             (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
              CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 && CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
         {
@@ -151,7 +148,7 @@ void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
 
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
             {
-                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.y * flt_871ad8;
+                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * flt_871ad8;
             }
 
             if (CMaths::Abs(RideAnimData.m_fLeanFwd) < flt_871adc || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
@@ -181,7 +178,6 @@ void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
         RideAnimData.m_fLeanFwd = 0.0f;
     }
 }
-#endif
 
 void CQuadBike::ProcessSuspension()
 {

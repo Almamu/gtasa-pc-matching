@@ -1477,9 +1477,6 @@ bool CVehicle::CanPedEnterCar() const
     return true;
 }
 
-#ifdef NONMATCHING
-// Android's shape: the original shares the turn speed test between the upright and the speed check paths, and ours
-// keeps two copies (0x139 bytes against 0x100)
 bool CVehicle::CanPedStepOutCar(bool bIgnoreSpeedCheck) const
 {
     CVector vecUp = GetMatrix().GetUp();
@@ -1494,9 +1491,10 @@ bool CVehicle::CanPedStepOutCar(bool bIgnoreSpeedCheck) const
         return true;
     if (!bIgnoreSpeedCheck && (m_vecMoveSpeed.Magnitude2D() > 0.01f || CMaths::Abs(m_vecMoveSpeed.z) > 0.05f))
         return false;
-    return m_vecTurnSpeed.MagnitudeSqr() <= 0.02f * 0.02f;
+    if (m_vecTurnSpeed.MagnitudeSqr() > 0.02f * 0.02f)
+        return false;
+    return true;
 }
-#endif
 
 void CVehicle::ProcessCarAlarm()
 {

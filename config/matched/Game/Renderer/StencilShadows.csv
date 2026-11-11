@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+70f8d0,src/Game/Renderer/StencilShadows.cpp,??0CStencilShadowObject@@QAE@XZ,matching,16,90,,,,
+70f8e0,src/Game/Renderer/StencilShadows.cpp,??1CStencilShadowObject@@QAE@XZ,matching,16,90,,,,
 70f8f0,src/Game/Renderer/StencilShadows.cpp,?sub_70F8F0@@YAXXZ,matching,16,90,,,,
 70f900,src/Game/Renderer/StencilShadows.cpp,?sub_70F900@@YAPAGPAHH@Z,matching,48,90,,,,
 70f930,src/Game/Renderer/StencilShadows.cpp,?sub_70F930@@YAPAURxObjSpace3DVertex@@H@Z,matching,32,90,,,,
@@ -25,3 +27,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 711730,src/Game/Renderer/StencilShadows.cpp,?sub_711730@@YAXPAVCEntity@@@Z,matching,48,90,,,,
 711760,src/Game/Renderer/StencilShadows.cpp,?CStencilShadows__ListEntities@@YA_NABVCVector@@_N@Z,matching,1584,90,,,,
 711d90,src/Game/Renderer/StencilShadows.cpp,?CStencilShadows__Process@@YA_NABVCVector@@@Z,matching,288,90,,,,
+854aa0,src/Game/Renderer/StencilShadows.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+854ac0,src/Game/Renderer/StencilShadows.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+854ae0,src/Game/Renderer/StencilShadows.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+854b00,src/Game/Renderer/StencilShadows.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+854b20,src/Game/Renderer/StencilShadows.cpp,_$E[_G_fGravity],matching,32,90,,,,
+854b40,src/Game/Renderer/StencilShadows.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+854b60,src/Game/Renderer/StencilShadows.cpp,_$E[?aStencilShadowObjects@@3PAVCStencilShadowObject@@A],matching,48,90,,,,
+856ae0,src/Game/Renderer/StencilShadows.cpp,_$Ed[?aStencilShadowObjects@@3PAVCStencilShadowObject@@A],matching,32,90,,,,

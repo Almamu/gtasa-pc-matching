@@ -1002,3 +1002,222 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
     return geometry;
 }
 #endif
+
+#ifdef NONMATCHING
+/* bamateri.c's */
+void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
+
+/* Draft: the SDK's compiler (48 build 9044) inlined RpGeometryDestroy at every failure, but GeometryAnnihilate at only
+   three of them, each calling RpGeometryLock rather than inlining it, and calls GeometryAnnihilate from the fourth (the
+   _rpMaterialListStreamRead, plugin and RpGeometryUnlock failures). It also keeps four copies of the destroy where cl
+   merges every identical one: the AddMorphTargets, prelight and morph target failures share one, the texture coordinate
+   and triangle failures another, the bad material list version a third. cl with RpGeometryDestroy and
+   GeometryAnnihilate __forceinline inlines all of it (0x6c2 bytes against 0x540); without __forceinline at /d2inlS100 it
+   inlines RpGeometryDestroy and calls GeometryAnnihilate everywhere (0x3e1 bytes), and at /d2inlS200 it's 0x6c2 again.
+   #pragma inline_depth doesn't stop a __forceinline. With the destroys replaced by calls the main path is the
+   original's but for geometry in edi rather than esi. stream is copied as in RwCameraStreamRead (#563), as the
+   original keeps version in stream's argument slot. */
+RpGeometry *RpGeometryStreamRead(RwStream *streamArg)
+{
+    RwStream *stream = streamArg;
+    RpGeometry *geometry;
+    _rpGeometry geom;
+    RwSurfaceProperties surfProps;
+    RwUInt32 version;
+    RwInt32 i;
+
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, &version))
+    {
+        return NULL;
+    }
+
+    if ((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION))
+    {
+        RWERROR((E_RW_BADVERSION));
+        return NULL;
+    }
+
+    /* streams before 3.4.0.1 keep the surface properties in the geometry, for its materials' defaults */
+    if (version < 0x34001)
+    {
+        if (RwStreamRead(stream, &geom, sizeof(geom)) != sizeof(geom))
+        {
+            return NULL;
+        }
+
+        if (RwStreamRead(stream, &surfProps, sizeof(surfProps)) != sizeof(surfProps))
+        {
+            return NULL;
+        }
+    }
+    else
+    {
+        if (RwStreamRead(stream, &geom, sizeof(geom)) != sizeof(geom))
+        {
+            return NULL;
+        }
+    }
+
+    geometry = RpGeometryCreate(geom.numVertices, geom.numTriangles, geom.format);
+    if (!geometry)
+    {
+        return NULL;
+    }
+
+    if (geom.numMorphTargets > 1)
+    {
+        if (RpGeometryAddMorphTargets(geometry, geom.numMorphTargets - 1) < 0)
+        {
+            RpGeometryDestroy(geometry);
+            return NULL;
+        }
+    }
+
+    if (!(RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE))
+    {
+        if (geometry->numVertices)
+        {
+            if (geom.format & rpGEOMETRYPRELIT)
+            {
+                RwUInt32 sizeLum = sizeof(RwRGBA) * geometry->numVertices;
+
+                if (RwStreamRead(stream, geometry->preLitLum, sizeLum) != sizeLum)
+                {
+                    RpGeometryDestroy(geometry);
+                    return NULL;
+                }
+            }
+
+            if (geometry->numTexCoordSets > 0)
+            {
+                const RwUInt32 sizeTC = sizeof(RwTexCoords) * geometry->numVertices;
+
+                for (i = 0; i < geometry->numTexCoordSets; i++)
+                {
+                    if (!RwStreamReadReal(stream, (RwReal *)geometry->texCoords[i], sizeTC))
+                    {
+                        RpGeometryDestroy(geometry);
+                        return NULL;
+                    }
+                }
+            }
+
+            if (geometry->numTriangles)
+            {
+                RpTriangle *destTri = geometry->triangles;
+                RwInt32 numTris = geometry->numTriangles;
+                RwUInt32 size = sizeof(_rpTriangle) * numTris;
+
+                if (RwStreamRead(stream, destTri, size) != size)
+                {
+                    RpGeometryDestroy(geometry);
+                    return NULL;
+                }
+
+                while (numTris--)
+                {
+                    RwUInt16 hi, lo;
+                    _rpTriangle *srceTri = (_rpTriangle *)destTri;
+
+                    hi = (RwUInt16)(srceTri->vertex01 >> 16);
+                    lo = (RwUInt16)(srceTri->vertex01 & 0xffff);
+                    destTri->vertIndex[0] = hi;
+                    destTri->vertIndex[1] = lo;
+
+                    hi = (RwUInt16)(srceTri->vertex2Mat >> 16);
+                    lo = (RwUInt16)(srceTri->vertex2Mat & 0xffff);
+                    destTri->vertIndex[2] = hi;
+                    destTri->matIndex = lo;
+
+                    destTri++;
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < geometry->numMorphTargets; i++)
+    {
+        _rpMorphTarget kf;
+        RpMorphTarget *morphTarget = &geometry->morphTarget[i];
+
+        if (RwStreamRead(stream, &kf, sizeof(kf)) != sizeof(kf))
+        {
+            RpGeometryDestroy(geometry);
+            return NULL;
+        }
+
+        RpMorphTargetSetBoundingSphere(morphTarget, &kf.boundingSphere);
+
+        if (kf.pointsPresent && kf.normalsPresent)
+        {
+            if (!RwStreamReadReal(stream, (RwReal *)morphTarget->verts, sizeof(RwV3d) * geometry->numVertices * 2))
+            {
+                RpGeometryDestroy(geometry);
+                return NULL;
+            }
+        }
+        else
+        {
+            if (kf.pointsPresent)
+            {
+                if (!RwStreamReadReal(stream, (RwReal *)morphTarget->verts, sizeof(RwV3d) * geometry->numVertices))
+                {
+                    RpGeometryDestroy(geometry);
+                    return NULL;
+                }
+            }
+
+            if (kf.normalsPresent)
+            {
+                if (!RwStreamReadReal(stream, (RwReal *)morphTarget->normals, sizeof(RwV3d) * geometry->numVertices))
+                {
+                    RpGeometryDestroy(geometry);
+                    return NULL;
+                }
+            }
+        }
+    }
+
+    if (!RwStreamFindChunk(stream, rwID_MATLIST, NULL, &version))
+    {
+        return NULL;
+    }
+
+    if ((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION))
+    {
+        RpGeometryDestroy(geometry);
+        RWERROR((E_RW_BADVERSION));
+        return NULL;
+    }
+
+    if (version < 0x34001)
+    {
+        _rpMaterialSetDefaultSurfaceProperties(&surfProps);
+    }
+
+    if (!_rpMaterialListStreamRead(stream, &geometry->matList))
+    {
+        RpGeometryDestroy(geometry);
+        return NULL;
+    }
+
+    if (version < 0x34001)
+    {
+        _rpMaterialSetDefaultSurfaceProperties(NULL);
+    }
+
+    if (!_rwPluginRegistryReadDataChunks(&geometryTKList, stream, geometry))
+    {
+        RpGeometryDestroy(geometry);
+        return NULL;
+    }
+
+    if (!RpGeometryUnlock(geometry))
+    {
+        RpGeometryDestroy(geometry);
+        return NULL;
+    }
+
+    return geometry;
+}
+#endif

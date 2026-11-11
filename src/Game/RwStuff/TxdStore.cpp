@@ -62,15 +62,12 @@ bool CTxdStore::PluginAttach()
     return ms_txdPluginOffset != -1;
 }
 
-#ifdef NONMATCHING
-// The original tests a copy of the pool in eax, and keeps &m_nSize in edi for the inlined Flush. This uses esi for all of it,
-// with or without a local for the pool
+// A plain delete: its own null test keeps the pool in eax for the test and copies it for the destructor, where an if
+// round it tests the copy
 void CTxdStore::Shutdown()
 {
-    if (ms_pTxdPool)
-        delete ms_pTxdPool;
+    delete ms_pTxdPool;
 }
-#endif
 
 void CTxdStore::GameShutdown()
 {

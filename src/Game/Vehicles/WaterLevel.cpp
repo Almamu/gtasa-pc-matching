@@ -2057,9 +2057,7 @@ void CWaterLevel::RenderWater()
 
     WaterColorDebug = WaterColor;
 
-    // FAKEMATCH (#1600): Android's CTimeCycle::GetWaterAlpha(), here and below; adding it to TimeCycle.h flips
-    // CStreaming::ReadIniFile's registers
-    unk_8d380c = CTimeCycle::m_CurrentColours.m_fWaterAlpha * 0.5f;
+    unk_8d380c = CTimeCycle::GetWaterAlpha() * 0.5f;
     Int32 Alpha = (unk_8d380c << 8) / (256 - unk_8d380c);
     AlphaMain = 255;
     if (Alpha <= 255)
@@ -2095,7 +2093,7 @@ void CWaterLevel::RenderWater()
                 WaterColor.red = 255.0f * ((Quad & 15) / 16.0f);
                 WaterColor.green = 255.0f * (((Quad / 16) & 15) / 16.0f);
                 WaterColor.blue = 255.0f * (((Quad / 256) & 15) / 16.0f);
-                WaterColor.alpha = CTimeCycle::m_CurrentColours.m_fWaterAlpha;
+                WaterColor.alpha = CTimeCycle::GetWaterAlpha();
                 WaterColorDebug = WaterColor;
             }
             RenderWaterRectangle(m_aVertices[m_aQuads[Quad].Index1].m_X, m_aVertices[m_aQuads[Quad].Index2].m_X,

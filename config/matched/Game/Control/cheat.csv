@@ -52,6 +52,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 439940,src/Game/Control/cheat.cpp,?WeaponSkillsCheat@CCheat@@SAXXZ,matching,144,90,,,,
 4399d0,src/Game/Control/cheat.cpp,?VehicleSkillsCheat@CCheat@@SAXXZ,matching,64,90,,,,
 439a10,src/Game/Control/cheat.cpp,?ClearVehiclePopulationCheats@CCheat@@SAXW4eCheat@1@@Z,matching,112,90,,,,
+439a80,src/Game/Control/cheat.cpp,?SetOrientation@CPlaceable@@QAEXMMM@Z,matching,112,90,,,,
 439af0,src/Game/Control/cheat.cpp,?DoCheats@CCheat@@SAXXZ,matching,48,90,,,,
 439b20,src/Game/Control/cheat.cpp,?MayhemCheat@CCheat@@SAXXZ,matching,336,90,837550,32,cc,837550
 439c70,src/Game/Control/cheat.cpp,?EverybodyAttacksPlayerCheat@CCheat@@SAXXZ,matching,272,90,837570,32,cc,837570

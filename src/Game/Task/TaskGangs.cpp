@@ -79,14 +79,6 @@ private:
 };
 
 
-// The task's target calculation inlines Android's CPlaceable::GetRight body; keep the header out of line for other TUs.
-inline CVector CPlaceable::GetRight() const
-{
-    if (m_pMat)
-        return m_pMat->GetRight();
-    return m_transform.GetRight();
-}
-
 // defined in Entity.cpp
 bool IsEntityPointerValid(CEntity *pEntity);
 

@@ -3283,18 +3283,17 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
             pAnimWalkBack->SetBlendDelta(-4.0f);
     }
 
-    // FAKEMATCH (#1136): GetTimeStepInSecondsNonClipped() written out, as the inline's product loads the delta first
     if (pAnimStop)
         fBlendMult = 1.0f - MIN(1.0f, pAnimStop->GetBlendAmount() +
-                                          (CTimer::GetTimeStepNonClipped() / 50.0f) * pAnimStop->GetBlendDelta());
+                                          CTimer::GetTimeStepInSecondsNonClipped() * pAnimStop->GetBlendDelta());
 
     if (pAnimDriveBy)
         fBlendMult -= MIN(fBlendMult, pAnimDriveBy->GetBlendAmount() +
-                                          (CTimer::GetTimeStepNonClipped() / 50.0f) * pAnimDriveBy->GetBlendDelta());
+                                          CTimer::GetTimeStepInSecondsNonClipped() * pAnimDriveBy->GetBlendDelta());
 
     if (pAnimWalkBack)
         fBlendMult -= MIN(fBlendMult, pAnimWalkBack->GetBlendAmount() +
-                                          (CTimer::GetTimeStepNonClipped() / 50.0f) * pAnimWalkBack->GetBlendDelta());
+                                          CTimer::GetTimeStepInSecondsNonClipped() * pAnimWalkBack->GetBlendDelta());
 
     fReqLeanLeft = pRideData->m_fLeanAngle / pBikeHandData->fFullAnimAngle;
 

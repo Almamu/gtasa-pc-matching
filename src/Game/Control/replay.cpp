@@ -1526,8 +1526,7 @@ void CReplay::RestoreStuffFromMem()
         }
     }
 
-    // FAKEMATCH (#1050): 0xd78 is sizeof(CCamera), which Camera.h doesn't declare that far yet
-    memcpy(&TheCamera, pStoredCam, 0xd78);
+    memcpy(&TheCamera, pStoredCam, sizeof(CCamera));
     delete pStoredCam;
     pStoredCam = NULL;
     RestorePlayerInfoVariables();
@@ -1622,9 +1621,8 @@ void CReplay::StorePlayerInfoVariables()
 
 void CReplay::StoreStuffInMem()
 {
-    // FAKEMATCH (#1050): 0xd78 is sizeof(CCamera), which Camera.h doesn't declare that far yet
-    pStoredCam = new uint8[0xd78];
-    memcpy(pStoredCam, &TheCamera, 0xd78);
+    pStoredCam = new uint8[sizeof(CCamera)];
+    memcpy(pStoredCam, &TheCamera, sizeof(CCamera));
     StorePlayerInfoVariables();
 
     unk_97fb60 = CTimer::m_snTimeInMilliseconds;

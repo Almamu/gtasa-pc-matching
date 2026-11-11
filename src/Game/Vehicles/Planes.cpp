@@ -1484,10 +1484,11 @@ void CPlane::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, b
     }
 }
 
-#ifdef NONMATCHING
-// the same instructions, but for one: the `add esp, 8` after FindPlayerCoors comes right after the `fild` here, and just
-// before the arguments to GetATanOfXY in the original. Tried: the vector first, a local for the distance, one expression
-// for the target (which gives other code).
+// A draft: the same instructions, but for one: the `add esp, 8` after FindPlayerCoors comes right after the `fild` here,
+// and just before the arguments to GetATanOfXY in the original. Tried: the vector first, a local for the distance, one
+// expression for the target (which gives other code).
+// FAKEMATCH (#1668): it's compiled in the matching build too, out of `#ifdef NONMATCHING`, though its asm is what's
+// linked: DoPlaneGenerationAndRemoval below only matches with this body ahead of it in the file
 void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, float *pPlaneOrientation,
                                     float *pFlightHeight, bool bBigPlane)
 {
@@ -1536,8 +1537,6 @@ void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, floa
     pTargetCoors->z += 20.0f;
 }
 
-#endif
-
 Int32 CPlane::CountPlanesAndHelis()
 {
     Int32 Number = 0;
@@ -1584,16 +1583,9 @@ bool CPlane::AreWeInNoBigPlaneZone()
     return false;
 }
 
-#ifdef NONMATCHING
-// 0x948 bytes against the original's 0x940. The original reads PlaneOrientation and FlightHeight into eax and edx before
-// it stores anything through pHeli or pPlane (`mov ecx, eax` for the second store of the height, the orientation
-// pushed for SetMatrixForOrientation from the register it stored m_TakeOffDirection from), and schedules the cosine
-// above the stores, as if those stores couldn't alias the locals; cl reloads them after each store. HasModelLoaded's
-// test comes out as `mov cl, [..]; cmp cl, 1` where the original has `cmp byte ptr [..], 1`. Tried: the stores in
-// several orders, chained assignments, copies into locals (which go through the x87 stack), the locals declared at the
-// function's, the switch's and the branch's scope; for the streaming test, `== false`, a return, the info read
-// directly and the index in a local. Android's names; PC tests `< 5`, `> 3`, `< 2 && > 4`, `< 1` where Android has
-// `<= 4`, `>= 4`, `== 1 && >= 5`, `<= 0`, tests CGame::currArea first and picks the big plane with a switch.
+// FAKEMATCH (#1668): matches only with FindPlaneCreationCoors's draft compiled ahead of it.
+// Android's names and locals; PC tests `< 5`, `> 3`, `< 2 && > 4`, `< 1` where Android has `<= 4`, `>= 4`,
+// `== 1 && >= 5`, `<= 0`, tests CGame::currArea first and picks the big plane with a switch
 void CPlane::DoPlaneGenerationAndRemoval()
 {
     if ((CTimer::m_FrameCounter & 31) == 30 && GenPlane_Active)
@@ -1727,11 +1719,10 @@ void CPlane::DoPlaneGenerationAndRemoval()
             }
             else
             {
-                CVector TargetCoors;
-                float PlaneOrientation, FlightHeight;
                 if (GenPlane_ModelIndex == 497)
                 {
-                    CVector Coors;
+                    CVector Coors, TargetCoors;
+                    float PlaneOrientation, FlightHeight;
                     FindPlaneCreationCoors(&Coors, &TargetCoors, &PlaneOrientation, &FlightHeight, false);
 
                     CHeli *pHeli = new CHeli(GenPlane_ModelIndex, RANDOM_VEHICLE);
@@ -1745,7 +1736,8 @@ void CPlane::DoPlaneGenerationAndRemoval()
 
                     pHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLYINDIRECTION;
                     pHeli->m_FlightDirection = PlaneOrientation;
-                    pHeli->m_LowestFlightHeight = pHeli->m_MinHeightAboveTerrain = FlightHeight;
+                    pHeli->m_LowestFlightHeight = FlightHeight;
+                    pHeli->m_MinHeightAboveTerrain = FlightHeight;
                     float FlightSpeed = 2.0f / 3.0f;
                     pHeli->SetMoveSpeed(CMaths::Cos(PlaneOrientation) * FlightSpeed,
                                         CMaths::Sin(PlaneOrientation) * FlightSpeed, 0.0f);
@@ -1804,7 +1796,8 @@ void CPlane::DoPlaneGenerationAndRemoval()
                 }
                 else
                 {
-                    CVector Coors;
+                    CVector Coors, TargetCoors;
+                    float PlaneOrientation, FlightHeight;
                     bool bBigPlane = GenPlane_ModelIndex == 577 || GenPlane_ModelIndex == 592;
                     FindPlaneCreationCoors(&Coors, &TargetCoors, &PlaneOrientation, &FlightHeight, bBigPlane);
 
@@ -1819,7 +1812,8 @@ void CPlane::DoPlaneGenerationAndRemoval()
 
                     pPlane->AutoPilot.Mission = CAutoPilot::MISSION_PLANE_FLYINDIRECTION;
                     pPlane->m_FlightDirectionAvoidingTerrain = pPlane->m_FlightDirection = PlaneOrientation;
-                    pPlane->m_LowestFlightHeight = pPlane->m_MinHeightAboveTerrain = FlightHeight;
+                    pPlane->m_LowestFlightHeight = FlightHeight;
+                    pPlane->m_MinHeightAboveTerrain = FlightHeight;
                     float FlightSpeed = 2.0f / 3.0f;
                     pPlane->SetMoveSpeed(CMaths::Cos(PlaneOrientation) * FlightSpeed,
                                          CMaths::Sin(PlaneOrientation) * FlightSpeed, 0.0f);
@@ -1854,7 +1848,6 @@ void CPlane::DoPlaneGenerationAndRemoval()
         }
     }
 }
-#endif
 
 void CPlane::InitPlaneGenerationAndRemoval()
 {

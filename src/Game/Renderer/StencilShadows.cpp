@@ -7,6 +7,7 @@
 #include "Sprite.h"
 #include "color.h"
 #include "sprite2d.h"
+#include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Effects/fx.h"
 #include "../Maths/Vector.h"
@@ -24,6 +25,7 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
@@ -50,8 +52,17 @@ public:
     void Shutdown();
 };
 
-/* Defined with the static initializer that constructs them (unk_c6a198, in asm) */
-extern CStencilShadowObject aStencilShadowObjects[64];
+CStencilShadowObject::CStencilShadowObject()
+{
+}
+
+CStencilShadowObject::~CStencilShadowObject()
+{
+}
+
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (854aa0-854b40, #383), and then
+// constructs these (854b60)
+CStencilShadowObject aStencilShadowObjects[64];
 CStencilShadowObject *pFreeStencilShadowObjects;
 CStencilShadowObject *pStencilShadowObjects;
 

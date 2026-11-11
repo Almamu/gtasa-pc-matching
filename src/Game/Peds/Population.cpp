@@ -196,9 +196,9 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
     // the model indices are literals: the DWARF has no names for them
     if (!strcasecmp(pBrain, "COPSIT") || !strcasecmp(pBrain, "COPLOOK") || !strcasecmp(pBrain, "BROWSE"))
     {
-        // FAKEMATCH (#848): the local only gets the sete without a zeroed eax
-        bool bResult = PedType == PEDTYPE_COP;
-        return bResult;
+        if (PedType == PEDTYPE_COP)
+            return true;
+        return false;
     }
     else if (PedType == PEDTYPE_COP)
     {
@@ -393,17 +393,17 @@ bool CPopulation::CanSolicitPlayerOnFoot(const Int32 iModelID)
 bool CPopulation::CanSolicitPlayerInCar(const Int32 iModelID)
 {
     CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(iModelID);
-    // FAKEMATCH (#848): the local only gets the sete without a zeroed eax
-    bool bResult = pModelInfo->GetDefaultPedType() == PEDTYPE_PROSTITUTE;
-    return bResult;
+    if (pModelInfo->GetDefaultPedType() == PEDTYPE_PROSTITUTE)
+        return true;
+    return false;
 }
 
 bool CPopulation::CanJeerAtStripper(const Int32 iModelID)
 {
     CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(iModelID);
-    // FAKEMATCH (#848): the local only gets the sete without a zeroed eax
-    bool bResult = pModelInfo->GetDefaultPedType() == PEDTYPE_CIVMALE;
-    return bResult;
+    if (pModelInfo->GetDefaultPedType() == PEDTYPE_CIVMALE)
+        return true;
+    return false;
 }
 
 void CPopulation::PlaceGangMembers(const ePedType eGangPedType, const int iNoOfGangMembers, const CVector &vCentrePos)
