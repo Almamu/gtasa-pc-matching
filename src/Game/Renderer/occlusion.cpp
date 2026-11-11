@@ -329,7 +329,9 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
     return true;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of COccluder::GetRotX, GetRotY and GetRotZ
+// (71d930-71d970) for this function, so the matching build compiles it. Its asm is still what's linked
+// (2026-11-11-1551).
 // Everything but three places matches, and the size is 0x1398 against 0x1390:
 // - the second matrix product stores EH state 4 after its first push, where the original stores it before;
 // - the third group of face tests keeps bFaceFacingCamera[4] in al across the second group's last two (reloading it
@@ -338,6 +340,8 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
 // - FacesUsed++ is mov al, inc al, mov where the original has inc byte ptr (++, += 1 and an index post-increment
 //   give the same).
 // The three separate early returns are what let cl save ebx and ebp after them, as the original does.
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping).
 bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 {
     CVector VecX, VecY, VecZ, Pos;
@@ -497,7 +501,6 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 
     return true;
 }
-#endif
 
 bool COccluder::NearCamera()
 {

@@ -31,7 +31,8 @@ static RwModuleInfo binWorldModule;
 
 #ifdef NONMATCHING
 /* The SDK's babinwor.obj has the game's bytes. Its compiler (48 build 9044) gives the first `return NULL` its own `pop esi / ret`
-   after a `jne`, where cl 13 merges it into one block at the end, as with _rpReadAtomicRights in baclump.c */
+   after a `jne`, where cl 13 merges it into one block at the end, as with _rpReadAtomicRights in baclump.c, whose comment
+   says why the second is `s = NULL` (2 bytes left) */
 RwStream *_rpReadWorldRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size)
 {
     if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenWorldRightsPluginId, sizeof(RwInt32)))
@@ -43,7 +44,7 @@ RwStream *_rpReadWorldRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, R
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenWorldExtraData, sizeof(RwInt32)))
         {
-            return NULL;
+            s = NULL;
         }
     }
 
@@ -93,7 +94,7 @@ RwStream *_rpReadSectRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, Rw
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenSectExtraData, sizeof(RwInt32)))
         {
-            return NULL;
+            s = NULL;
         }
     }
 

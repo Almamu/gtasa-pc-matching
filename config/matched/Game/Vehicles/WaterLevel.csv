@@ -8,6 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e53b0,src/Game/Vehicles/WaterLevel.cpp,?GetSmallWaves@CRenPar@@QAEMXZ,matching,16,90,,,,
 6e53c0,src/Game/Vehicles/WaterLevel.cpp,?GetFlowX@CRenPar@@QAEMXZ,matching,32,90,,,,
 6e53e0,src/Game/Vehicles/WaterLevel.cpp,?GetFlowY@CRenPar@@QAEMXZ,matching,32,90,,,,
+6e5400,src/Game/Vehicles/WaterLevel.cpp,?GetWaterAlpha@CTimeCycle@@SAMXZ,matching,16,90,,,,
 6e5420,src/Game/Vehicles/WaterLevel.cpp,??0CWaterVertex@@QAE@XZ,matching,16,90,,,,
 6e5430,src/Game/Vehicles/WaterLevel.cpp,?FixVertexOnToLine@CWaterLevel@@SAXPAUCWaterVertex@@00PAM@Z,matching,800,90,,,,
 6e5750,src/Game/Vehicles/WaterLevel.cpp,?AddToQuadsAndTrianglesList@CWaterLevel@@SAXHHHI@Z,matching,192,90,,,,

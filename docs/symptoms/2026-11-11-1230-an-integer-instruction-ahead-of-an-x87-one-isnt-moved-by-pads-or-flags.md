@@ -27,4 +27,5 @@ Separately: compiling each game draft of score 0.85 or more (324 of them, audio 
 `#ifdef NONMATCHING` taken away, as the matching build would, matched none, so the drafts' header blocks aren't what
 holds these back.
 
-**Try:** nothing found. A function whose only difference is one of these is worth leaving as a draft.
+**Try:** see docs/symptoms/2026-11-11-1636-parentheses-move-an-integer-instruction-across-an-fmul-by-a-constant.md:
+parentheses, or a local loaded before the integer code and multiplied after it, matched three of these.

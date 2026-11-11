@@ -644,7 +644,9 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 #ifdef NONMATCHING
 // Only the sum for the second vertex's x, in both triangles, differs: the original loads the x sum on the stack (bottom.x +
 // right.x) and adds prtPos.x, this does it the other way around. Every order of the three terms compiles to the same, and the
-// order of the locals' declarations doesn't change it.
+// order of the locals' declarations doesn't change it. Nor did parentheses round any sum or argument, Render's order of
+// RenderBegin and pRaster, the colour stores, the declarations moved, or 1-7 extra valued locals (Render's copy of the same
+// tail matches).
 void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)
@@ -1149,6 +1151,8 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
 // Only two instructions differ: after the third random byte, the original stores m_randB (mov [esi+0x34], al) and then loads
 // brightness, and this loads first. Casts, 100.0f on the left, a reference, volatile and a block around the statement don't
 // change it. The two arms that both work out the scale are what moves the radius test ahead of the fsqrt, as in the original.
+// Also tried without effect: parentheses round each statement and argument, a local for the brightness, 100 and 100.0,
+// (int32) casts, other forms of the randoms (`0.0f +` dropped or moved), 1-7 extra valued locals.
 FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatrix *wldMat, RwV3d *velOverride,
                                             float timeSince, FxPrtMult_c *fxMults, float brightness, bool8 createLocal)
 {
@@ -1163,7 +1167,7 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
     if (prtPtr)
     {
         prtPtr->m_life =
-            fxMults->m_life * (emissionInfo->life.x + ((rand() % 10000) * 0.0002f - 1.0f) * emissionInfo->life.y);
+            fxMults->m_life * (emissionInfo->life.x + FX_RAND_SIGNED() * emissionInfo->life.y);
         prtPtr->m_currLife = 0.0f;
         prtPtr->m_fxSysPtr = m_fxSysPtr;
         prtPtr->m_multR = fxMults->m_red * 255.0f;
@@ -1192,9 +1196,9 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
         {
             float scale;
 
-            randX = (rand() % 10000) * 0.0002f - 1.0f;
-            randY = (rand() % 10000) * 0.0002f - 1.0f;
-            randZ = (rand() % 10000) * 0.0002f - 1.0f;
+            randX = FX_RAND_SIGNED();
+            randY = FX_RAND_SIGNED();
+            randZ = FX_RAND_SIGNED();
             if (emissionInfo->radius < 0.0f)
             {
                 scale = 1.0 / sqrt(randX * randX + randY * randY + randZ * randZ);
@@ -1270,7 +1274,7 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
 
             RotateVecIntoVec(&vecWld, &vecLcl, &wldEmissionDir);
 
-            float speed = emissionInfo->speed.x + ((rand() % 10000) * 0.0002f - 1.0f) * emissionInfo->speed.y;
+            float speed = emissionInfo->speed.x + FX_RAND_SIGNED() * emissionInfo->speed.y;
             prtPtr->m_vel.x = vecWld.x * speed;
             prtPtr->m_vel.y = vecWld.y * speed;
             prtPtr->m_vel.z = vecWld.z * speed;

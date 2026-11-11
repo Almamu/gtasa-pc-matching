@@ -22,7 +22,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5db7d0,src/Game/Pipes/PC_PlantsMgr.cpp,?AddEntry@CPlantColEntEntry@@QAEPAV1@PAVCEntity@@@Z,matching,208,90,,,,
 5db8a0,src/Game/Pipes/PC_PlantsMgr.cpp,?ReleaseEntry@CPlantColEntEntry@@QAEXXZ,matching,160,90,,,,
 5db940,src/Game/Pipes/PC_PlantsMgr.cpp,?Shutdown@CPlantMgr@@SAXXZ,matching,416,90,,,,
-5dbae0,src/Game/Pipes/PC_PlantsMgr.cpp,?Render@CPlantMgr@@SAXXZ,nonmatching,864,90,,,,
+5dbae0,src/Game/Pipes/PC_PlantsMgr.cpp,?Render@CPlantMgr@@SAXXZ,matching,864,90,,,,
 5dbe40,src/Game/Pipes/PC_PlantsMgr.cpp,?_CalcDistanceSqrToEntity@@YAMPAVCEntity@@ABVCVector@@@Z,matching,112,90,,,,
 5dbeb0,src/Game/Pipes/PC_PlantsMgr.cpp,?_ColEntityCache_Add@CPlantMgr@@CAPAVCPlantColEntEntry@@PAVCEntity@@E@Z,matching,64,90,,,,
 5dbef0,src/Game/Pipes/PC_PlantsMgr.cpp,?_ColEntityCache_Remove@CPlantMgr@@CAXPAVCEntity@@@Z,matching,48,90,,,,

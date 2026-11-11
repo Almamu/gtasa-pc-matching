@@ -31,6 +31,10 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853f30-853fd0, #383)
 #include "handlingMgr.h"
 
+// the water block a world coordinate is in, from -3000 in blocks of 500 (placeholder name). Its parentheses are what
+// ScanThroughBlocks needs (#1679), and every other block lookup here matches with it too
+#define WATER_BLOCK_COORD(a) (((a) / 500.0f) + 6.0f)
+
 // Android has these in Vector2D.h; there, they changed the matching build's code in EventHandler.cpp and Stats.cpp.
 // TaskJumpFall.cpp has its own copies too
 inline CVector2D operator*(float f, const CVector2D &v)
@@ -582,10 +586,10 @@ bool CWaterLevel::TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVe
     CVector MaxCoors(CMaths::Max(StartCoors.x, EndCoors.x), CMaths::Max(StartCoors.y, EndCoors.y),
                      CMaths::Max(StartCoors.z, EndCoors.z));
 
-    Int32 BlockMinX = MinCoors.x / 500.0f + 6.0f;
-    Int32 BlockMinY = MinCoors.y / 500.0f + 6.0f;
-    Int32 BlockMaxX = MaxCoors.x / 500.0f + 6.0f;
-    Int32 BlockMaxY = MaxCoors.y / 500.0f + 6.0f;
+    Int32 BlockMinX = WATER_BLOCK_COORD(MinCoors.x);
+    Int32 BlockMinY = WATER_BLOCK_COORD(MinCoors.y);
+    Int32 BlockMaxX = WATER_BLOCK_COORD(MaxCoors.x);
+    Int32 BlockMaxY = WATER_BLOCK_COORD(MaxCoors.y);
 
     for (Int32 BlockX = BlockMinX; BlockX <= BlockMaxX; BlockX++)
     {
@@ -597,8 +601,8 @@ bool CWaterLevel::TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVe
                 {
                     *pPenetrationPoint =
                         StartCoors + fabsf(StartCoors.z) / (MaxCoors.z - MinCoors.z) * (EndCoors - StartCoors);
-                    if (BlockX == (Int32)(pPenetrationPoint->x / 500.0f + 6.0f) &&
-                        BlockY == (Int32)(pPenetrationPoint->y / 500.0f + 6.0f))
+                    if (BlockX == (Int32)WATER_BLOCK_COORD(pPenetrationPoint->x) &&
+                        BlockY == (Int32)WATER_BLOCK_COORD(pPenetrationPoint->y))
                     {
                         return true;
                     }
@@ -816,10 +820,8 @@ void CWaterLevel::ScanThroughBlocks()
 
     for (C = 0; C < 5; C++)
     {
-        // FAKEMATCH (#1679): only the doubled parentheses push ScanWorld's arguments after the third point, as the
-        // original does
-        FrustumPoints[C].x = ((frustumPoints[C].x / 500.0f) + 6.0f);
-        FrustumPoints[C].y = ((frustumPoints[C].y / 500.0f) + 6.0f);
+        FrustumPoints[C].x = WATER_BLOCK_COORD(frustumPoints[C].x);
+        FrustumPoints[C].y = WATER_BLOCK_COORD(frustumPoints[C].y);
     }
 
     CWorldScan::ScanWorld(FrustumPoints, 5, BlockHit);
@@ -859,7 +861,8 @@ static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 // (x + y + z) * 0.577 as it does the shading's; still 4 bytes off: the original loads 0.577 before the x component
 // (`fld c; fmul [esi]`), where cl loads x first whichever way the product is written. A named light vector, a local
 // for the result, the terms in other orders, the normal built member by member and dead-local probes ahead of it
-// changed nothing
+// changed nothing; nor did (2026-11-11) every term order and factor order of the highlight, with and without brackets
+// (96 forms), DotProduct either way round, Val1 and Val2 as literals, or 0 to 8 valued-local probes at the top
 void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
                                               float *pResultHeight, float *pResultShading, float *pResultHighLight,
                                               CVector *pNormal)
@@ -1039,6 +1042,10 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 // last branches (its last branch's moves come First, Third, Second), and keeps the triangle count in esi (67 bytes).
 // The flags' bitfields are signed (`and eax, -3`). Every order of the last branch's three
 // assignments, of the index declarations, an array for the vertices and Android's ThirdIndex-first order changed nothing
+// (nvh2) Also unchanged: ThirdIndex set in each inner arm, the first test's operands swapped, 1 to 5 valued dummy locals;
+// Android's text verbatim is 129 bytes.
+// (n3a) Also unchanged: a CWaterTriangle pointer or an index local for the stores, ++/+= for the count, each inner
+// test inverted (every combination).
 void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                         Int32 Y3, CRenPar P3, UInt32 Flags)
 {
@@ -1275,8 +1282,8 @@ bool CWaterLevel::GetWaterLevel(float x, float y, float z, float *pWaterZ, bool 
 
 bool CWaterLevel::GetWaterLevelNoWaves(float x, float y, float z, float *pWaterZ, float *pBigWaves, float *pSmallWaves)
 {
-    Int32 BlockX = CMaths::Floor(x / 500.0f + 6.0f);
-    Int32 BlockY = CMaths::Floor(y / 500.0f + 6.0f);
+    Int32 BlockX = CMaths::Floor(WATER_BLOCK_COORD(x));
+    Int32 BlockY = CMaths::Floor(WATER_BLOCK_COORD(y));
 
     if (BlockX < 0 || BlockX >= 12 || BlockY < 0 || BlockY >= 12)
     {
@@ -2461,7 +2468,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
     const int32 Corner1CoorsY = Y1;
     const float Corner1CoorsZ = P1.m_Z;
 
-    const float invXSizeInPolys = 1.0f / XSizeInPolys;
+    const float invXSizeInPolys = (1.0f / XSizeInPolys);
     const float invYSizeInPolys = 1.0f / YSizeInPolys;
 
     const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
@@ -3065,13 +3072,13 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
         // the wind factor before the sine (arm64 loads it before the call): the columns of the first copy put the
         // factor's `+` at 34 and the wind at 41, `0.4f*CWeather::WindClipped` unspaced
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = (fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1));
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], vecSegA.x, vecSegA.y, fCurrentWakeZ);
 
         fLocalX = (vecSegB.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegB.x + fLocalXAdd) / 32.0f);
         fLocalY = (vecSegB.y + fLocalYAdd) / 32.0f - CMaths::Floor((vecSegB.y + fLocalYAdd) / 32.0f);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = (fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1));
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], vecSegB.x, vecSegB.y, fCurrentWakeZ);
 
         fLocalX = (vecSegC.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegC.x + fLocalXAdd) / 32.0f);
@@ -3110,6 +3117,10 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 // render buffer's calls follow. These changed nothing or moved more: the vector copied member by member, built from
 // the forward vector's x and y, or declared in the boat's block; the loop variable declared at the top, as an int32,
 // or in a while; the count cast to int32 or int16, or compared the other way round
+// (nvh2) A parentheses search found nothing that lowers the differing instructions (31).
+// (n3a) The first wake points' fade is `alpha * n / 3.0f`: the original multiplies by the point number and then by the
+// constant, as this does (`*= n / 3.0f` loads the point first). Still 31 instructions: vec2dDirA stays on the x87 stack.
+// GetMatrix() for m_pMat, a member-wise dirA copy, 1-4 valued dummy locals and the parentheses search changed nothing.
 void CWaterLevel::RenderBoatWakes()
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
@@ -3193,7 +3204,7 @@ void CWaterLevel::RenderBoatWakes()
 
                 if (nWakePoint < 3)
                 {
-                    fWakeAlphaB *= nWakePoint / 3.0f;
+                    fWakeAlphaB = fWakeAlphaB * nWakePoint / 3.0f;
                 }
 
                 fWakeAlphaB *= fSpeed * 0.01f + 0.15f;

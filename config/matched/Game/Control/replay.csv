@@ -69,7 +69,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 45e1f0,src/Game/Control/replay.cpp,?RestorePlayerInfoVariables@CReplay@@SAXXZ,matching,48,90,,,,
 45e220,src/Game/Control/replay.cpp,?Init@CReplay@@SAXXZ,matching,128,90,,,,
 45e2a0,src/Game/Control/replay.cpp,?GoToNextBlock@CReplay@@SAXXZ,matching,96,90,,,,
-45e300,src/Game/Control/replay.cpp,?RecordThisFrame@CReplay@@SAXXZ,nonmatching,2224,90,,,,
+45e300,src/Game/Control/replay.cpp,?RecordThisFrame@CReplay@@SAXXZ,matching,2224,90,,,,
 45ebb0,src/Game/Control/replay.cpp,?RecordVehicleDeleted@CReplay@@SAXPAVCVehicle@@@Z,dual,112,90,,,,
 45ec20,src/Game/Control/replay.cpp,?RecordPedDeleted@CReplay@@SAXPAVCPed@@@Z,dual,112,90,,,,
 45ec90,src/Game/Control/replay.cpp,?EmptyReplayBuffer@CReplay@@SAXXZ,matching,64,90,,,,

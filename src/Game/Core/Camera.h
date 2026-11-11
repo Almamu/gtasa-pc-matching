@@ -318,9 +318,16 @@ public:
     void SetPlayerVelocityFor1stPerson(float ThePlayersVel) { m_fPlayerVelocity = ThePlayersVel; }
     ~CCam() {}
     void Init();
+    void Process();
     void ClipBeta();
     bool GetBoatLook_L_R_HeightOffset(float &HeightOffset);
     void GetVectorsReadyForRW();
+    bool LookBehind();
+    bool LookLeft();
+    bool LookRight(bool bIsRight);
+    // Android's, unused here: declared for EventHandler.cpp, which without it moves 4c27d4
+    // (CEventHandler::ComputePotentialPedCollideResponse) with the declarations above
+    void AvoidWallsTopDownPed(const CVector &, const CVector &, float *, float *, float);
     void KeepTrackOfTheSpeed(const CVector &TheSource, const CVector &TheTargetToLookAt, const CVector &TheUpVector,
                              const float &TrueAlpha, const float &TrueBeta, const float &TheFOV);
     bool RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientation);
@@ -337,17 +344,16 @@ public:
     void Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                         bool bHeatSeeking);
     void Process_AttachedCam();
-#ifdef NONMATCHING
-    // only drafts use these: declarations change the symbol counts other files' register and slot orders depend on
-    // (#1259), so they stay out of the matching build until their functions match
     void Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                            float SpeedVarDesired);
     void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                     float SpeedVarDesired);
+#ifdef NONMATCHING
+    // only drafts use these: declarations change the symbol counts other files' register and slot orders depend on
+    // (#1259), so they stay out of the matching build until their functions match
     static Int32 CAM_BUMPED_END_TIME;
     static float CAM_BUMPED_DAMP_RATE;
     static float CAM_BUMPED_MOVE_MULT;
-    void Process();
 #endif
     // drafts (5105c0, 519810), declared here with one of the bump statics: the declaration count keeps
     // CEventHandler::ComputePotentialPedCollideResponse (4c27d4) and CStats::ConstructStatLine in their registers
@@ -356,6 +362,7 @@ public:
     void Process_Cam_TwoPlayer_InCarAndShooting();
     static Int32 CAM_BUMPED_SWING_PERIOD;
     void ProcessPedsDeadBaby();
+    void Process_Cam_TwoPlayer();
     void Process_Cam_TwoPlayer_Separate_Cars();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
     bool ProcessDWBustedCam1(class CPed *pHandyCopPointer, bool bIsFirstTime);

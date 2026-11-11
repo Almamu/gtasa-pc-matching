@@ -398,9 +398,11 @@ def field_value(i, field):
 def same_operands(a, b, relocated_fields, ours_where, theirs_where, start, end):
     """Whether two instructions do the same thing, other than where the linker fills in: the same mnemonic, prefixes,
     registers, values and branch targets, however they're encoded. The two registers of a [base + index] can be either
-    way round, as the crack's assembler turned them round."""
+    way round, as the crack's assembler turned them round, and so can a test of two registers (85 f8 for cl's 85 c7)."""
     if a.mnemonic != b.mnemonic or list(a.prefix) != list(b.prefix) or len(a.operands) != len(b.operands):
         return False
+    if a.mnemonic == "test" and all(x.type == X86_OP_REG for x in list(a.operands) + list(b.operands)):
+        return [x.reg for x in a.operands] in ([y.reg for y in b.operands], [y.reg for y in reversed(b.operands)])
     a_target, b_target = local_target(a, start, end), local_target(b, start, end)
     if "imm" not in relocated_fields and (a_target is None) != (b_target is None):
         return False

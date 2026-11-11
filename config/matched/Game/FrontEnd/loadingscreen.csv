@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5900b0,src/Game/FrontEnd/loadingscreen.cpp,?LoadSplashes@CLoadingScreen@@SAXEE@Z,matching,368,90,,,,
 590220,src/Game/FrontEnd/loadingscreen.cpp,?DisplayMessage@CLoadingScreen@@SAXPBD@Z,matching,32,90,,,,
 590240,src/Game/FrontEnd/loadingscreen.cpp,?SetLoadingBarMsg@CLoadingScreen@@SAXPBD0@Z,matching,64,90,,,,
-590280,src/Game/FrontEnd/loadingscreen.cpp,?GetClockTime@CLoadingScreen@@CAM_N@Z,nonmatching,48,90,,,,
+590280,src/Game/FrontEnd/loadingscreen.cpp,?GetClockTime@CLoadingScreen@@CAM_N@Z,matching,48,90,,,,
 5902b0,src/Game/FrontEnd/loadingscreen.cpp,?Init@CLoadingScreen@@SAX_N0@Z,matching,96,90,,,,
 590310,src/Game/FrontEnd/loadingscreen.cpp,?Pause@CLoadingScreen@@SAXXZ,matching,16,90,,,,
 590320,src/Game/FrontEnd/loadingscreen.cpp,?Continue@CLoadingScreen@@SAXXZ,matching,80,90,,,,

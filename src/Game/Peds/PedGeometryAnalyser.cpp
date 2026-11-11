@@ -433,7 +433,8 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, CE
     return ComputeRouteRoundEntityBoundingBox(ped, ped.GetPosition(), entity, vTargetPos, route, iForceDirection);
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CPointRoute::Get (5f1380) for this function,
+// so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // not gone through yet
 int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, const CVector &vStartPos, CEntity &entity,
                                                              const CVector &vTargetPos, CPointRoute &route,
@@ -797,7 +798,6 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
 
     return iChosenPath;
 }
-#endif
 
 bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed &ped, const CColSphere &sphere,
                                                    const CVector &vStartPoint, const CVector &vTarget,
@@ -924,6 +924,9 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 // and y, x, z for fDot. Written out, z + (y + x) fixes f1 and f2, but then no order of fDot's terms keeps them (the 36
 // orders of both written out are 38 to 56 bytes off). Recomputing t from the dot product, as Android does, rather
 // than from f1 is what keeps f1 on the FPU stack and gives f2 its stack slot
+// Also tried (2026-11-11): parenthesis searches, valued-locals probes at the top and in the loop, DotProduct's operands
+// swapped, ds[i] first, non-const locals, v1/v2 assigned after declaration: all 16 bytes; the products written out
+// (any grouping) are now 610+ bytes off
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {

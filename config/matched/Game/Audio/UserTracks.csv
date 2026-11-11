@@ -92,3 +92,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f4690,src/Game/Audio/UserTracks.cpp,?writeSaUtraxDat@CUserTracksStuff@@QAEHPADPAV?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@HPAHH@Z,matching,912,90,,,,
 4f4a20,src/Game/Audio/UserTracks.cpp,?writeUtraxThread@@YGKPAX@Z,matching,384,90,83c260,32,cc,83c260
 4f4ba0,src/Game/Audio/UserTracks.cpp,?startUtraxThread@CUserTracksStuff@@QAE_NXZ,matching,80,90,,,,
+84cd40,src/Game/Audio/UserTracks.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

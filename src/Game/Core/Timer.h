@@ -38,10 +38,9 @@ public:
     static uint32 GetPPPreviousTimeInMilliseconds() { return m_snPPPreviousTimeInMilliseconds; }
     static uint32 GetPPPPreviousTimeInMilliseconds() { return m_snPPPPreviousTimeInMilliseconds; }
     static uint32 GetPreviousTimeInMillisecondsNonClipped() { return m_snPreviousTimeInMillisecondsNonClipped; }
-    // FAKEMATCH (#578): the constant is on the left, or cl folds the two into one, where the original multiplies by each
-    static uint32 GetTimeElapsedInMilliseconds() { return 1000.0f * (ms_fTimeStep / 50.0f); }
+    static uint32 GetTimeElapsedInMilliseconds() { return GetTimeStepInSeconds() * 1000.0f; }
     static float GetTimeElapsedInSeconds() { return GetTimeElapsedInMilliseconds() / 1000.0f; }
-    static uint32 GetTimeElapsedInMillisecondsNonClipped() { return 1000.0f * (ms_fTimeStepNonClipped / 50.0f); }
+    static uint32 GetTimeElapsedInMillisecondsNonClipped() { return GetTimeStepInSecondsNonClipped() * 1000.0f; }
     static void SetTimeScale(float fTimeScale) { ms_fTimeScale = fTimeScale; }
     static float GetTimeScale() { return ms_fTimeScale; }
     static float GetTimeStep() { return ms_fTimeStep; }

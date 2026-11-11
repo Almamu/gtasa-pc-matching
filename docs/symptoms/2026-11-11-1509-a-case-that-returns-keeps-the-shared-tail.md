@@ -13,3 +13,10 @@ original's tail but moves the case.
 switch). ProcessAI went from 182 bytes to one scheduling difference, which a float product's grouping fixed
 (`(fRotForce * fStickY * CTimer::GetTimeStep()) * GetMatrix().GetUp()` where the roll's `fRotForce * (fStickX *
 CTimer::GetTimeStep()) * ...` scheduled a `mov edi, eax` two instructions later).
+
+**Also (`CGarage::Update`, 44aa50):** the `return` that decides it need not be in either case that shares the tail.
+There, the respray and bomb shops' GSTATE_OPENEDWAITINGTOBEREACTIVATED checks and the impound's restore were
+cross-jumped the other way round (3536 bytes off with the same instructions). Trying `return;` for each of the
+function's 73 `break;`s in turn (nothing follows the outer switch, ~6 s each) found it: the outer switch's last case,
+GARAGE_CLOSE_WHEN_EMPTY, ending in `return;` after its inner switch took it to 24 bytes. Brute force is cheap when nothing
+follows the switch.

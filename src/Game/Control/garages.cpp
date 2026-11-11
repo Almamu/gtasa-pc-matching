@@ -1833,14 +1833,6 @@ bool CGarage::IsGarageEmpty()
     return true;
 }
 
-#ifdef NONMATCHING
-// the same instructions as the original, in the same size, but for two choices cl makes on its own:
-// - cross-jumping: the original sends the respray and bomb shops' "player is outside" check (the
-//   GSTATE_OPENEDWAITINGTOBEREACTIVATED case) into the doors-opening tail at 44bcc5 and keeps the impound's
-//   "if (RestoreCarsForThisImpoundingGarage(...)) SetState(GSTATE_OPEN)" whole, where cl does it the other way round
-// - the x87 operand order of the x term's product in three of the five DistanceSqr sums (GARAGE_MISSION_KEEPCAR,
-//   GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR and GARAGE_OPEN_FOR_LOW_RIDERS): `fsubr [ebp]` then `[edi]` swapped.
-//   Rewriting the sums (0.5f first, MaxX + MinX, / 2.0f), dropping the empty cases or reordering the locals changes nothing
 void CGarage::Update(Int32 MyIndex)
 {
     UInt8 NewCol1, NewCol2, NewCol3, NewCol4;
@@ -2334,8 +2326,8 @@ void CGarage::Update(Int32 MyIndex)
         {
         case GSTATE_OPEN:
             DistanceSqr =
-                (FindPlayerCoors(-1).x - (MinX + MaxX) * 0.5f) * (FindPlayerCoors(-1).x - (MinX + MaxX) * 0.5f) +
-                (FindPlayerCoors(-1).y - (MinY + MaxY) * 0.5f) * (FindPlayerCoors(-1).y - (MinY + MaxY) * 0.5f);
+                (FindPlayerCoors(-1).x - ((MinX + MaxX) * 0.5f)) * (FindPlayerCoors(-1).x - ((MinX + MaxX) * 0.5f)) +
+                (FindPlayerCoors(-1).y - ((MinY + MaxY) * 0.5f)) * (FindPlayerCoors(-1).y - ((MinY + MaxY) * 0.5f));
 
             if (DistanceSqr > 30.0f * 30.0f)
             {
@@ -2798,8 +2790,8 @@ void CGarage::Update(Int32 MyIndex)
         {
         case GSTATE_OPEN:
             DistanceSqr =
-                (FindPlayerCoors(-1).x - (MinX + MaxX) * 0.5f) * (FindPlayerCoors(-1).x - (MinX + MaxX) * 0.5f) +
-                (FindPlayerCoors(-1).y - (MinY + MaxY) * 0.5f) * (FindPlayerCoors(-1).y - (MinY + MaxY) * 0.5f);
+                ((FindPlayerCoors(-1).x - (MinX + MaxX) * 0.5f) * (FindPlayerCoors(-1).x - (MinX + MaxX) * 0.5f)) +
+                ((FindPlayerCoors(-1).y - (MinY + MaxY) * 0.5f) * (FindPlayerCoors(-1).y - (MinY + MaxY) * 0.5f));
 
             if (DistanceSqr > 30.0f * 30.0f)
             {
@@ -2867,13 +2859,12 @@ void CGarage::Update(Int32 MyIndex)
                 SetState(GSTATE_OPEN);
             break;
         }
-        break;
+        return;  // not break: with it, cl cross-jumps the shops' and the impound's shared tails the other way round
 
     default:
         break;
     }
 }
-#endif
 
 void CGarages::Update()
 {

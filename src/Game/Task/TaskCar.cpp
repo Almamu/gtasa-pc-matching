@@ -222,6 +222,8 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 // Draft: the tests and both returns are the original's, but the original lays out the `return NULL` right after the
 // last test and `return m_pTargetVehicle` after it, where cl puts the vehicle's return first and ends the chain with a
 // `jne`; with `||`, `&&`/`!=`, a result variable, a `?:`, separate `if`s and early returns it stayed 2 bytes long
+// Also unchanged (2026-11-11): the null tests as an early return with a != chain or !(== chain) returning NULL, and
+// else/return NULL inside the outer if.
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
     if (m_pTargetVehicle && GetSubTask())
@@ -519,6 +521,8 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 // CreateFirstSubTask's result; WAIT_FOR_DOOR sets NULL when the door isn't ready; the slow-jack block of
 // OPEN_DOOR_FROM_OUTSIDE is ordered as in CreateNextSubTask_AfterSimpleCarAlign; GET_IN marks the door swinging after
 // damaging it; CLOSE_DOOR_FROM_INSIDE tests for a dead driver first.
+// Also unchanged or worse (2026-11-11): the parentheses search, and `return pNextSubTask;` for each `break;` in turn
+// (every one is thousands of bytes off).
 CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -3359,6 +3363,7 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
 // Draft: same size and instructions, but tapAnimId and pArmAnim come out in each other's registers (ebx and ebp), which
 // moves the reload of tapAnimId for BlendAnimation. Tried: int32/uint32/int16 tapAnimId, a ternary or if/else for it,
 // bool for canDoArmBop, declaring pArmAnim first, and three forms of the frame selection
+// (nearmiss3: Android's text, 1 to 7 valued dead locals and the parentheses search changed nothing)
 // Taps an arm out of the window to the beat, for a ped that isn't the player; rain closes the windows
 void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float distSqr)
 {

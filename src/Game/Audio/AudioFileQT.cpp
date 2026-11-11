@@ -4,6 +4,9 @@
 #include <stddef.h>
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
+// the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84cb50, #383): its 0.005 at 85f36c comes
+// right before CAudioFileQT's vtable, and its store, b61d74, right after g_quickTimeLoaded
+#include "../Core/Camera.h"
 
 // QuickTime 6's, as far as the decoder goes: QTML's functions are C ones
 typedef short OSErr;
@@ -293,7 +296,9 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
-// 3 bytes off: the original returns invalidTrack with mov eax, cl with mov ax
+// 3 bytes off: the original returns invalidTrack with mov eax, cl with mov ax. Not a crack rewrite (cmpexe.py: both
+// exes have it). Tried (2026-11-11): a cast, `err = invalidTrack; return err;`, a separate local, `track == NULL`, the
+// track test turned round with one shared or two returns: still mov ax
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
 {
     FSSpec file;

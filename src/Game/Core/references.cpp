@@ -40,9 +40,6 @@ Int32 CReferences::ListSize(CReference *pListHead)
     return Size;
 }
 
-#ifdef NONMATCHING
-// Differs only in where ebx, esi and edi are saved: the original pushes them after the jne for an empty list that isn't
-// NULL, so that the jump skips the block, and this pushes them before it
 void CEntity::RegisterReference(CEntity **ppAddress)
 {
     if (GetIsTypeBuilding() && !m_nFlags.bIsTempBuilding && !m_nFlags.bIsProcObject && !m_iplIndex)
@@ -110,16 +107,17 @@ void CEntity::RegisterReference(CEntity **ppAddress)
         }
     }
 
-    if (CReferences::pEmptyList)
+    // FAKEMATCH (#1807): Android tests pEmptyList and copies it inside the block, which has cl push ebx, esi and edi
+    // before the jne for a list that isn't empty; the copy ahead of the test saves them after it, as the original does
+    pNewRef = CReferences::pEmptyList;
+    if (pNewRef)
     {
-        pNewRef = CReferences::pEmptyList;
         CReferences::pEmptyList = pNewRef->pNext;
         pNewRef->pNext = pReferences;
         pReferences = pNewRef;
         pNewRef->ppReferenceAddress = (void **)ppAddress;
     }
 }
-#endif
 
 void CEntity::CleanUpOldReference(CEntity **ppAddress)
 {

@@ -431,6 +431,10 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
 // 2505 is at 0x48 and GxtString at 0x78. Ours puts NoNode, NewX, fHeading and the temporaries at 0x24 and vecDiff with
 // ZoneLabel at 0x30, which moves everything above it by 4 and changes case 2533's x87 scheduling. The order of
 // 2584's arrays, the `new`s through locals or not, fHeading and ZoneLabel at other scopes didn't change it.
+// (n3a) Converting the blue int to float in its own statement (a1_1's lead) fixes 2533's x87 order but for one fmul,
+// 93 -> 48 bytes, all the 4-byte frame now. Unchanged: 2584 without its braces and ZoneLabel at switch scope (frame
+// 0x170), ZoneLabel without pZoneName, dropping 2571's unused vecDiff, pVehicle without `= NULL` (far worse), 1-5
+// valued dummy locals.
 Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -736,7 +740,8 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         {
             float RedFloat = ScriptParams[3] / 255.0f;
             float GreenFloat = ScriptParams[4] / 255.0f;
-            float BlueFloat = ScriptParams[5] / 255.0f;
+            float BlueFloat = ScriptParams[5];
+            BlueFloat /= 255.0f;
 
             float fRange = *(float *)&ScriptParams[6];
 

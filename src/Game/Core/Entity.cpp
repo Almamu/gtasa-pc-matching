@@ -408,9 +408,8 @@ CEntity::~CEntity()
     ResolveReferences();
 }
 
-#ifdef NONMATCHING
-// Differs only in where two fadds go, for the two rotation arguments of CEntryExitManager::AddOne: the original adds just
-// before each is stored in its slot, this right after the fmul
+// The headings in degrees are bracketed as Android's RADTODEG(x) macro writes them: without, cl 13 adds the rotations
+// right after the fmuls instead of just before each is stored
 void CEntity::CreateEffects()
 {
     m_nFlags.bHasRoadsignText = false;
@@ -491,8 +490,8 @@ void CEntity::CreateEffects()
             }
 
             int32 eeIndex = CEntryExitManager::AddOne(
-                posn.x, posn.y, posn.z, ee.prot + GetHeading() * 180.0f / PI, ee.wx, ee.wy, 0.0f, spawn.x, spawn.y,
-                spawn.z, ee.spawnrot + GetHeading() * 180.0f / PI, ee.areacode, ee.flags + (ee.extraFlags << 8),
+                posn.x, posn.y, posn.z, ee.prot + (GetHeading() * 180.0f / PI), ee.wx, ee.wy, 0.0f, spawn.x, spawn.y,
+                spawn.z, ee.spawnrot + (GetHeading() * 180.0f / PI), ee.areacode, ee.flags + (ee.extraFlags << 8),
                 ee.extracol, ee.openTime, ee.shutTime, 0, ee.cTitle);
 
             if (eeIndex != -1)
@@ -522,7 +521,6 @@ void CEntity::CreateEffects()
         }
     }
 }
-#endif
 
 void CEntity::DestroyEffects()
 {
@@ -811,7 +809,9 @@ void CEntity::UpdateAnim()
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::GetHasBeenPreRendered and
+// IncreaseAlpha (5328b0, 532900) and CTimeCycle::GetShadowStrength (532a80) for this function, so the matching build
+// compiles it. Its asm is still what's linked (2026-11-11-1551).
 // The original's frame is 0x9c, here 0x6c. It calls the out-of-line CVector operators, CVector::Magnitude and max for the
 // grenade, molotov, beach ball, crane and flare branches, which inline here, and it leaves the missile's branch alone
 // during a replay (CReplay::Mode == 1). What's before those branches matches
@@ -1034,7 +1034,6 @@ void CEntity::PreRender()
         break;
     }
 }
-#endif
 
 void CEntity::RenderEffects()
 {

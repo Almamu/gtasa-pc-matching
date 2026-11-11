@@ -73,7 +73,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6847a0,src/Game/Task/TaskPartner.cpp,??_GCTaskComplexBeInCouple@@UAEPAXI@Z,matching,32,90,,,,
 6847c0,src/Game/Task/TaskPartner.cpp,?MakeAbortable@CTaskComplexBeInCouple@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,128,90,,,,
 684840,src/Game/Task/TaskPartner.cpp,?CreateNextSubTask@CTaskComplexBeInCouple@@UAEPAVCTask@@PAVCPed@@@Z,matching,240,90,846a20,32,90,846a20
-684930,src/Game/Task/TaskPartner.cpp,?ControlSubTask@CTaskComplexBeInCouple@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,992,90,846a40,32,cc,846a40
+684930,src/Game/Task/TaskPartner.cpp,?ControlSubTask@CTaskComplexBeInCouple@@UAEPAVCTask@@PAVCPed@@@Z,matching,992,90,846a40,32,cc,846a40
 684d10,src/Game/Task/TaskPartner.cpp,?Clone@CTaskComplexPartnerDeal@@UBEPAVCTask@@XZ,matching,144,90,846a60,32,cc,846a60
 684da0,src/Game/Task/TaskPartner.cpp,?Clone@CTaskComplexPartnerGreet@@UBEPAVCTask@@XZ,matching,144,90,846a80,32,cc,846a80
 684e30,src/Game/Task/TaskPartner.cpp,?Clone@CTaskComplexPartnerChat@@UBEPAVCTask@@XZ,matching,160,90,846aa0,32,cc,846aa0

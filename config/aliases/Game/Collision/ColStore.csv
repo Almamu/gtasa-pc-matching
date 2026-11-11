@@ -60,6 +60,9 @@ __local_src_Game_Collision_ColStore__MIN_HORIZONTAL_ACCEL,unk_965568
 __local_src_Game_Collision_ColStore__entityAreaCode,unk_965554
 __local_src_Game_Collision_ColStore__gCheckCollisionPosn,unk_965558
 __local_src_Game_Collision_ColStore__gCollisionPosn,unk_965580
+__real@00000000,fZero
+__real@39800000,unk_858bfc
+__real@3c000000,unk_858b88
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
@@ -69,6 +72,8 @@ __real@42a00000,unk_858a14
 __real@42c80000,unk_858628
 __real@42dc0000,unk_858ba8
 __real@42f00000,unk_858bb0
+__real@43000000,unk_858bf4
+__real@45800000,unk_858bf8
 __real@c2a00000,unk_858ba0
 __real@c2dc0000,unk_858bac
 __stricmp,strcasecmp

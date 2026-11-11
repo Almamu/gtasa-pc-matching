@@ -704,6 +704,8 @@ void BreakObject_c::Update(float timeStep)
 // int32 gives mov ecx, 0FFh and no movzx (3 instructions, the rest is the original's). Every form with a uint8 (set
 // from a separate int32 by a ternary, an if, an if/else, CMaths::Min or MIN, a cast at the call, declared at the top)
 // keeps the timer in eax, the group in edx and this in edi rather than esi, so it's all registers from there (36)
+// Also tried (#203, 2026-11-11): the call-argument parentheses search, and a uint8 alpha (if/else or ?: from an int32)
+// with 0 to 4 extra valued locals.
 void BreakObject_c::Render(bool8 renderAlphas)
 {
     if (renderAlphas != m_drawLast)

@@ -97,6 +97,8 @@ long CAEVorbisDecoder::FillBuffer(void *pBuffer, unsigned long size)
 // m_bCheckLength test and the m_bInitialised store. `return false` and `return true` inside the open's test (#1656's
 // shared-return forms), with or without `bResult = true` on the way, give those three ends but drop ebx (0x7c bytes,
 // constants pushed): cl may only give 0 a register past some count of uses
+// (nearmiss3: `return bResult` for the failed open with constant returns elsewhere, `m_bInitialised = bResult`, nested
+// length tests and an early `return bResult` all lost ebx or the third end)
 bool CAEVorbisDecoder::Initialise()
 {
     bool bResult = false;

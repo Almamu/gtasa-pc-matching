@@ -18,6 +18,10 @@ enum
     FO_FONT_STYLE_JAPAN = 2,
 };
 
+// half of a glyph's height h at scale s (placeholder name), as PrintChar's rectangles and GetHeight take it, with the
+// / 2.0f of Android's GetHeight. Its parentheses keep cl from folding the two constants into one multiply by 16 (#1143)
+#define UNK_MACRO_718A10(s, h) (((s) * (h)) / 2.0f)
+
 enum
 {
     FO_CENTRE,
@@ -120,7 +124,7 @@ public:
     static float GetStringWidth(char *pCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues);
     static float GetHeight()
     {
-        return 0.5f * (Details.ScaleY * 32.0f) + Details.ScaleY * 2.0f;
+        return UNK_MACRO_718A10(Details.ScaleY, 32.0f) + Details.ScaleY * 2.0f;
     }
     static char *GetNextSpace(char *pCharacters);
     static void FilterOutTokensFromString(char *String);

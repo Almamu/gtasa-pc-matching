@@ -130,13 +130,16 @@ float CRadar::LimitRadarPoint(CVector2D &radarPt)
     }
 }
 
-// A draft, though outside #ifdef NONMATCHING: ShowRadarTrace and ShowRadarTraceWithHeight only match with its body in
-// the file (the matching build compiles it but doesn't link it, as it isn't accepted).
-// One statement: for the second test the original computes the scale first and then the sum, and this has them the other
-// way round, in each order of the operands tried. The other three tests match.
+// ShowRadarTrace and ShowRadarTraceWithHeight only match with its body in the file.
 void CRadar::LimitToMap(float *pXPos, float *pYPos)
 {
-    int16 limit_amount = !FrontEndMenuManager.m_field78 ? 140 : (int16)FrontEndMenuManager.NEW_MAP_SCALE;
+    // FAKEMATCH (#1730): Android has a ternary, which gives the same code up to the second test and then has it compute
+    // the sum before the scale
+    int16 limit_amount;
+    if (!FrontEndMenuManager.m_field78)
+        limit_amount = 140;
+    else
+        limit_amount = FrontEndMenuManager.NEW_MAP_SCALE;
 
     if (*pXPos < (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth / 640.0f))
         *pXPos = (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth / 640.0f);
@@ -306,7 +309,10 @@ bool8 CRadar::HasThisBlipBeenRevealed(int32 nIndex)
 
 #ifdef NONMATCHING
 // The groups and tables match. The original has `mov al, 1; ret` at the first case, and each group jumps back to it, where
-// here every `return true` goes to one copy at the end.
+// here every `return true` goes to one copy at the end. Tried (gc7): each group ending in `return false;`, as
+// `if (force != n) return false; return true;`, either with a `default: return false;` in the second switch; the area
+// test turned round with the switches swapped, as an early return either way, and the first switch ending in its own
+// `return false;` with or without the `else`.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
     if (CGame::currArea == 0 && FindPlayerPed(-1)->GetAreaCode() == 0)
@@ -618,27 +624,24 @@ bool IsPointInsideRadar(const CVector2D &pt)
     return true;
 }
 
-void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts);
-
-#ifdef NONMATCHING
-// The original does each int to float conversion through the same slot (the x argument), and this uses both arguments'.
+// Android's, with the -3000 of its world coordinates folded into tx and ty (x - 6 and 5 - y, where Android has x and
+// 11 - y and subtracts 3000 from each product): Android's constants give other code, and these the original's
 void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts)
 {
     int32 tx, ty;
 
-    tx = (x - 6) * 500;
-    ty = (5 - y) * 500;
+    tx = x - 6;
+    ty = 5 - y;
 
-    pVerts[0].x = tx;
-    pVerts[0].y = ty;
-    pVerts[1].x = tx + 500;
-    pVerts[1].y = ty;
-    pVerts[2].x = tx + 500;
-    pVerts[2].y = ty + 500;
-    pVerts[3].x = tx;
-    pVerts[3].y = ty + 500;
+    pVerts[0].x = tx * 500;
+    pVerts[0].y = ty * 500;
+    pVerts[1].x = (tx + 1) * 500;
+    pVerts[1].y = ty * 500;
+    pVerts[2].x = (tx + 1) * 500;
+    pVerts[2].y = (ty + 1) * 500;
+    pVerts[3].x = tx * 500;
+    pVerts[3].y = (ty + 1) * 500;
 }
-#endif
 
 void CRadar::StreamRadarSections(const CVector &posn)
 {
@@ -1778,6 +1781,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // other way round: the same with the constant in brackets, the offset first, a cast, `x = x +` or locals for the angle.
 // PC's: the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled where Android's
 // come from the radar widget, and the airstrip transforms its point once more before moving it along the runway
+// DEGTORAD's brackets round the runway's angles (Cos/Sin, dir and the rotation) changed nothing either (nr2).
 void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 {
     CPed *pPed;
@@ -2057,7 +2061,8 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 }
 #endif
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector2D's operator+ (582780) for this
+// function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // 24 bytes off, in the two copies of LimitRadarPoint inlined for the "you are here" sprite and the players' arrows: the
 // original squares x before y for the magnitude, and keeps the reciprocal on the x87 stack after scaling y (`fld y; fmul
 // st(1)`, popped where the branches meet), where this squares y first and scales y with `fmul` from memory. Writing
@@ -2066,6 +2071,8 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // waypoint, as the original does (the first loop calls it).
 // PC's own: the map's cursor lines, drawn while the mouse is off the map or not shown, and the blips' layers passed to
 // DisplayThisBlip, which is Android's simpler version without them. The rest follows Android without the widget's alpha.
+// Also tried (nr2): seven LimitRadarPoint bodies (it stays matching), FindPlayerCentreOfWorldForMap(0) without its
+// local or as CVector2D(p.x, p.y), 1-8 valued dummy locals (34) and a parentheses search over the last part.
 void CRadar::DrawBlips()
 {
     CVector2D radarPt;
@@ -2225,7 +2232,6 @@ void CRadar::DrawBlips()
         }
     }
 }
-#endif
 
 // PC's prints the entry's name next to its icon, which Android's doesn't. Original bug: the sprites without a name (0 to
 // 2, 4 and 56) leave pText unset, and PrintString still gets it (the original reads the slot it shares with y_position).

@@ -62,20 +62,22 @@ _rpD3D9AddDynamicGeometry(RpGeometry *geometry)
 }
 
 #ifdef NONMATCHING
-/* The 9044 compiler's prologue: the original reads the list head into edx and tests it before it saves esi (only
-   around the loop that uses it, for the geometry), where cl saves esi first and keeps the head in it, so the first 12
-   bytes and the registers differ */
+/* The 9044 compiler's prologue: the original saves esi on entry, before it tests the list head, where cl sinks the
+   push past that test (docs/symptoms/2026-11-11-1114-the-sdks-idioms-dont-move-the-sunk-pushes.md), 7 bytes. With
+   D3D9DynamicGeometry read for both the start and the test, cl also kept the head in esi and the geometry in edx, the
+   other way round from the original; the head in a local gives the original's registers */
 void
 _rpD3D9RemoveDynamicGeometry(RpGeometry *geometry)
 {
+    rpD3D9DynamicGeometryEntry *head = D3D9DynamicGeometry;
     rpD3D9DynamicGeometryEntry *prev = NULL;
-    rpD3D9DynamicGeometryEntry *entry = D3D9DynamicGeometry;
+    rpD3D9DynamicGeometryEntry *entry = head;
 
     while (entry != NULL)
     {
         if (entry->geometry == geometry)
         {
-            if (entry == D3D9DynamicGeometry)
+            if (entry == head)
             {
                 D3D9DynamicGeometry = entry->next;
             }

@@ -7,7 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 556000,src/Game/Core/Ropes.cpp,?FindRope@CRopes@@SAHI@Z,matching,48,90,,,,
 556030,src/Game/Core/Ropes.cpp,?ReleasePickedUpObject@CRope@@QAEXXZ,matching,64,90,,,,
 556070,src/Game/Core/Ropes.cpp,?CreateHookObjectForRope@CRope@@QAEXXZ,matching,320,90,83cc60,32,cc,83cc60
-5561b0,src/Game/Core/Ropes.cpp,?UpdateWeightInRope@CRope@@QAE_NVCVector@@MPAV2@@Z,nonmatching,1456,90,,,,
+5561b0,src/Game/Core/Ropes.cpp,?UpdateWeightInRope@CRope@@QAE_NVCVector@@MPAV2@@Z,matching,1456,90,,,,
 556760,src/Game/Core/Ropes.cpp,?FindPickUpHeight@CRopes@@SAMPAVCEntity@@@Z,matching,32,90,,,,
 556780,src/Game/Core/Ropes.cpp,?Remove@CRope@@QAEXXZ,matching,128,90,,,,
 556800,src/Game/Core/Ropes.cpp,?Render@CRope@@QAEXXZ,matching,448,90,,,,

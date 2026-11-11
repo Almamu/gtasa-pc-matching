@@ -599,11 +599,9 @@ void sub_5d6830(uint32 index)
 
 void sub_5d6850(RpAtomic *pAtomic, float fBalance);
 
-#ifdef NONMATCHING
 // 0x5D6850: blends the night and day tables into the geometry's prelit colours. Not in Android's source, where a shader
-// does it, so it keeps its placeholder. 19 bytes differ, all scheduling inside the loop cl unrolls: in its fourth copy, the
-// original loads day[3].red before the first fild where this loads it after, and moves one store past one fmul. The
-// operand order, types and const changed nothing
+// does it, so it keeps its placeholder. Without the parentheses round the products, the fourth copy of the loop cl unrolls
+// loads day[3].red after the first fild, and moves one store past one fmul
 void sub_5d6850(RpAtomic *pAtomic, float fBalance)
 {
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
@@ -624,15 +622,14 @@ void sub_5d6850(RpAtomic *pAtomic, float fBalance)
 
     for (int32 i = 0; i < numVertices; i++)
     {
-        pPrelit[i].red = pDayTable[i].red * fInverse + pNightTable[i].red * fBalance;
-        pPrelit[i].blue = pDayTable[i].blue * fInverse + pNightTable[i].blue * fBalance;
-        pPrelit[i].green = pDayTable[i].green * fInverse + pNightTable[i].green * fBalance;
-        pPrelit[i].alpha = pDayTable[i].alpha * fInverse + pNightTable[i].alpha * fBalance;
+        pPrelit[i].red = (pDayTable[i].red * fInverse) + (pNightTable[i].red * fBalance);
+        pPrelit[i].blue = (pDayTable[i].blue * fInverse) + (pNightTable[i].blue * fBalance);
+        pPrelit[i].green = (pDayTable[i].green * fInverse) + (pNightTable[i].green * fBalance);
+        pPrelit[i].alpha = (pDayTable[i].alpha * fInverse) + (pNightTable[i].alpha * fBalance);
     }
 
     RpGeometryUnlock(pLocked);
 }
-#endif
 
 void *CCustomBuildingDNPipeline::pluginExtraVertColourConstructorCB(void *object, RwInt32 offset, RwInt32 size)
 {

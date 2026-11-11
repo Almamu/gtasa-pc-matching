@@ -23,7 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 499820,src/Game/Control/setpieces.cpp,?GetHelperPoint1@CSetPiece@@QAE?AVCVector2D@@XZ,matching,64,90,,,,
 499860,src/Game/Control/setpieces.cpp,?GetHelperPoint2@CSetPiece@@QAE?AVCVector2D@@XZ,matching,64,90,,,,
 4998a0,src/Game/Control/setpieces.cpp,?TryToGenerateCopCar@CSetPiece@@QAEPAVCAutomobile@@VCVector2D@@0@Z,matching,480,90,838dd0,32,cc,838dd0
-499a80,src/Game/Control/setpieces.cpp,?Update@CSetPiece@@QAEXXZ,nonmatching,3968,90,838df0,96,cc,838df0
+499a80,src/Game/Control/setpieces.cpp,?Update@CSetPiece@@QAEXXZ,matching,3968,90,838df0,96,cc,838df0
 49aa00,src/Game/Control/setpieces.cpp,?Update@CSetPieces@@SAXXZ,matching,112,90,,,,
 84b100,src/Game/Control/setpieces.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84b120,src/Game/Control/setpieces.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

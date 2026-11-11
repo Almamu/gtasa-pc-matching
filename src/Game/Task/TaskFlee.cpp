@@ -92,9 +92,8 @@ CTask *CTaskComplexFleePoint::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
     {
         ComputeTargetPoint(pPed);
-        // FAKEMATCH (#873): the original squares z, y, x, and an initialised local gives z, x, y
         CVector vDir;
-        vDir = m_vTargetPoint - m_vFleePos;
+        vDir.FromSubtract(m_vTargetPoint, m_vFleePos);
         if (vDir.MagnitudeSqr() > m_fSafeDistance * m_fSafeDistance)
             pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL);
         else
@@ -367,9 +366,10 @@ CTask *CTaskComplexSmartFleePoint::CreateSubTask(const int iSubTaskType, CPed *p
             pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_LOOK, 4.0f, false));
             pTaskSeq->AddTask(new CTaskSimpleTired(ms_iRecoveryTime));
             pSubTask = pTaskSeq;
-            break;
         }
-        // FAKEMATCH (#873): falls through, as the original's default lands on the xor eax, eax of TASK_FINISHED
+        else
+            pSubTask = NULL;
+        break;
     case CTaskTypes::TASK_FINISHED:
         pSubTask = NULL;
         break;
@@ -412,6 +412,9 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
 // edi for the whole function; and it squares the first vDiff z, y, x where ours gives z, x, y. Tried: an early return or
 // an inverted if for the other branch, a copy of pPed, the vDiff as an assignment, FromSubtract, a squared-distance
 // local, DotProduct and moving pTaskWander up
+// (nearmiss3: `return pReturnTask` inside the wander block with `return m_pSubTask` after it gives the original's push
+// of ebx inside the block, but pPed is still loaded once before the test, so it scores no better; with pReturnTask
+// declared inside the block too it is 36 instructions off against 35)
 CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;

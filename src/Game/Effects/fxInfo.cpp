@@ -12,6 +12,8 @@ void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt);
 #ifdef NONMATCHING
 // Only the x of the first sum differs: the original multiplies by ab.x from its stored copy (fst, then fmul [esp+0xc]) and this
 // by the copy on the x87 stack, with the size following from that. y and z are worked out again for that sum in both.
+// Also tried (nr2): Android's text (100 bytes: it recomputes nothing), the length as its own statement, the division
+// split, the dot product's terms either way round, 1-6 valued dummy locals and both parentheses searches.
 void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt)
 {
     RwV3d ab;
@@ -534,8 +536,7 @@ void FxInfoNoise_c::Load(int32 fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-#ifdef NONMATCHING
-// Only scheduling differs: the original loads randomVec.y's fld ahead of settings (mov esi) and its fmul ahead of the lea.
+// The parentheses round the randoms schedule them as the original does
 void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings)
 {
     float time;
@@ -548,9 +549,9 @@ void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useC
     m_interpInfo.GetVal(values, time);
 
     RwV3d randomVec;
-    randomVec.x = (rand() % 10000) * 0.0002f - 1.0f;
-    randomVec.y = (rand() % 10000) * 0.0002f - 1.0f;
-    randomVec.z = (rand() % 10000) * 0.0002f - 1.0f;
+    randomVec.x = FX_RAND_SIGNED();
+    randomVec.y = FX_RAND_SIGNED();
+    randomVec.z = FX_RAND_SIGNED();
 
     RwV3dNormalize(&randomVec, &randomVec);
     RwV3dScale(&randomVec, &randomVec, values[0] * dt);
@@ -564,7 +565,6 @@ void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useC
 
     RwV3dScale(&((MovementInfo_t *)settings)->vel, &((MovementInfo_t *)settings)->vel, origLen);
 }
-#endif
 
 FxInfoForce_c::FxInfoForce_c()
 {
@@ -731,7 +731,9 @@ void FxInfoGroundCollide_c::Load(int32 fileId, int32 version)
 #ifdef NONMATCHING
 // Left: the operands of the dot product and of the three twoCosTheta products are the other way around in the original
 // (groundNormal first, each time, whichever way they're written here), and with that the lea for RwV3dNormalize is scheduled
-// ahead of the last random's fild. Writing the dot out or dropping twoCosTheta is further off.
+// ahead of the last random's fild. Writing the dot out or dropping twoCosTheta is further off. Android's operand order
+// (groundNormal first) with the brackets below takes it from 33 to 21 bytes; Android's two-statement twoCosTheta, `-=`,
+// other brackets round the products and the valued-locals probe (1-8) don't move the swap.
 void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings)
 {
     float time;
@@ -773,17 +775,17 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
             inRay.x = ((MovementInfo_t *)settings)->vel.x;
             inRay.y = ((MovementInfo_t *)settings)->vel.y;
             inRay.z = ((MovementInfo_t *)settings)->vel.z;
-            float twoCosTheta = 2.0f * (RwV3dDotProduct(&inRay, &groundNormal) * values[0]);
+            float twoCosTheta = (2.0f * (RwV3dDotProduct(&groundNormal, &inRay) * values[0]));
             float speedMult = values[1];
 
-            inRay.x = inRay.x - twoCosTheta * groundNormal.x;
-            inRay.y = inRay.y - twoCosTheta * groundNormal.y;
-            inRay.z = inRay.z - twoCosTheta * groundNormal.z;
+            inRay.x = inRay.x - (groundNormal.x * twoCosTheta);
+            inRay.y = inRay.y - (groundNormal.y * twoCosTheta);
+            inRay.z = inRay.z - (groundNormal.z * twoCosTheta);
 
             RwV3d randomVec;
-            randomVec.x = (rand() % 10000) * 0.0002f - 1.0f;
-            randomVec.y = (rand() % 10000) * 0.0002f - 1.0f;
-            randomVec.z = (rand() % 10000) * 0.0002f - 1.0f;
+            randomVec.x = FX_RAND_SIGNED();
+            randomVec.y = FX_RAND_SIGNED();
+            randomVec.z = FX_RAND_SIGNED();
 
             RwV3dNormalize(&randomVec, &randomVec);
             RwV3dScale(&randomVec, &randomVec, values[2] * dt * 5.0f);
@@ -846,9 +848,7 @@ void FxInfoJitter_c::Load(int32 fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-#ifdef NONMATCHING
-// Only the first two instructions after the RwV3dNormalize call differ: the original has the fld ahead of mov eax, settings.
-// A local for settings or for its pos, += and an inline for the randoms don't change it.
+// The parentheses round the randoms schedule them as the original does
 void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings)
 {
     float time;
@@ -861,16 +861,15 @@ void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool8 use
     m_interpInfo.GetVal(values, time);
 
     RwV3d randomVec;
-    randomVec.x = (rand() % 10000) * 0.0002f - 1.0f;
-    randomVec.y = (rand() % 10000) * 0.0002f - 1.0f;
-    randomVec.z = (rand() % 10000) * 0.0002f - 1.0f;
+    randomVec.x = FX_RAND_SIGNED();
+    randomVec.y = FX_RAND_SIGNED();
+    randomVec.z = FX_RAND_SIGNED();
 
     RwV3dNormalize(&randomVec, &randomVec);
     RwV3dScale(&randomVec, &randomVec, values[0] * dt);
 
     RwV3dAdd(&((MovementInfo_t *)settings)->pos, &((MovementInfo_t *)settings)->pos, &randomVec);
 }
-#endif
 
 FxInfoRotSpeed_c::FxInfoRotSpeed_c()
 {

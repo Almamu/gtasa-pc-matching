@@ -943,6 +943,8 @@ void CPlayerPedData::DeAllocateData()
 // put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
 // with no arguments), which is read before m_bTryingToExitCar is cleared. Its stats differ too: a wheelie or stoppie
 // counts when either back (or front) wheel is down, and swimming when walk left/right or accelerate is held.
+// Also tried (#50, 2026-11-11): Android's dead `Bool8 ResetTaxiTimer = true`, and 1 to 6 extra valued locals with Score's
+// statement first: the four later places stay coloured differently.
 void CPlayerInfo::Process(Int32 PlayerNumber)
 {
     CPad *pPad;

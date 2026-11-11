@@ -24,9 +24,9 @@ public:
     void SetCoorsX(float Coor) { CoorX = (Int16)(Coor * 8.0f); }
     void SetCoorsY(float Coor) { CoorY = (Int16)(Coor * 8.0f); }
     void SetCoorsZ(float Coor) { CoorZ = (Int16)(Coor * 8.0f); }
-    float GetCoorsX() { return CoorX / 8.0f; }
-    float GetCoorsY() { return CoorY / 8.0f; }
-    float GetCoorsZ() { return CoorZ / 8.0f; }
+    float GetCoorsX() { return (CoorX / 8.0f); }
+    float GetCoorsY() { return (CoorY / 8.0f); }
+    float GetCoorsZ() { return (CoorZ / 8.0f); }
     CVector GetCoors() { return CVector(GetCoorsX(), GetCoorsY(), GetCoorsZ()); }
     void SetLengthFromStart(float Length) { LengthFromStart = (UInt16)(Length * 3.0f); }
     float GetLengthFromStart() { return LengthFromStart / 3.0f; }

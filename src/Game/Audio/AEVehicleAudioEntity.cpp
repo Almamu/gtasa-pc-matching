@@ -1,3 +1,6 @@
+// Camera.h comes before AEVehicleAudioEntity.h (and the handlingMgr.h it includes) in the original: its
+// MIN_HORIZONTAL_ACCEL initialiser (84cd70) and 0.005 (860ae0) come before handlingMgr.h's (84cd90-84ce10, 860ae4)
+#include "../Core/Camera.h"
 #include "AEVehicleAudioEntity.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"
@@ -9,7 +12,6 @@
 #include "AEWeatherAudioEntity.h"
 #include "RadioStations.h"
 #include "AudioEngine.h"
-#include "../Core/Camera.h"
 #include "../Core/Physical.h"
 #include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
@@ -1028,16 +1030,12 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
     return fFrequency;
 }
 
-// A draft, though it's compiled in every build: ProcessDummyStateTransition and ProcessDummyGolfCart inline it, as the
-// original does (NONMATCHING only decides which builds link it, through config/matched).
-// 4 bytes longer, and only the clamp of the play proportion to [0, 1] differs. The original compares 0 with the
-// proportion straight from the x87 stack (fld 0; fcomp st(1)), where this copies it first (fld st(0) ... fstp st(0)),
-// as GetVolumeForDummyIdle's original does for the same macros. Android's MIN statement and ternary, a local for the
-// proportion, MIN then MAX in two statements, CMaths::Min/Max and Clamp, the product written the other way round, explicit
-// casts and 1 to 7 dead locals were all as far off or further
+// ProcessDummyStateTransition and ProcessDummyGolfCart inline it, as the original does. The proportion is clamped in
+// its own statement through Android's local: written in one expression, cl copies it before comparing it with 0.
 void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 {
     Int16 SoundLength = -1;
+    float fPlayProportion;
 
     if (m_EngineSounds[SoundType].SoundPtr)
     {
@@ -1065,8 +1063,9 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 
         if (SoundLength > 0)
         {
-            m_ACPlayPercentWhenStopped =
-                MAX(0.0f, MIN((float)m_ACPlayPositionWhenStopped / (float)SoundLength, 1.0f)) * 100.0f;
+            fPlayProportion = (float)m_ACPlayPositionWhenStopped / (float)SoundLength;
+            fPlayProportion = MAX(0.0f, MIN(fPlayProportion, 1.0f));
+            m_ACPlayPercentWhenStopped = fPlayProportion * 100.0f;
         }
         else
         {
@@ -3209,7 +3208,9 @@ void CAEVehicleAudioEntity::PlayBicycleSound(Int16 SoundType, Int16 SlotID, Int1
 // Only the layout differs: the bell's and the horn's shared tail (environment, roll-off, doppler, RequestNewSound) is
 // kept in the bell's arm in the original, with the horn's arm jumping to it, where cl keeps it in the horn's arm. The
 // horn's arms as one else-if or nested ifs, the setters in three other orders, and the horn test before the bell's
-// didn't move it. (The fast siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
+// didn't move it, nor did (2026-11-11) the parentheses search, `if (!m_HornSoundPtr) {...}` for the horn's return,
+// the bell's bank test turned round with the tail inside it, or Android's `HornType < 1` and volume sum. (The fast
+// siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
 void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8 bFastSirenOn,
                                             cVehicleParams &VehicleParams)
 {
@@ -5031,7 +5032,8 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
 // 6 bytes of scheduling at the call: the original stores Accel's int for its fild (movsx edx, di;
 // mov [esp + 0x24], edx) before it multiplies Brake by 1/255, where this multiplies first. Locals for either ratio,
 // parentheses, casts, pPlane against vp.pVehicle and the declarations' order changed nothing or made it worse.
-// ProcessPlayerJet has the same difference
+// ProcessPlayerJet has the same difference. Also tried (2026-11-11): the parentheses search, 1-6 valued-local probes,
+// `* (1.0f / 255.0f)`, the literal reciprocal, double division, a local for the engine flag, vp.pVehicle for it
 void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -6182,7 +6184,8 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
 #ifdef NONMATCHING
 // 14 bytes of scheduling at the call: the original zeroes eax for bEngineOn (xor eax, eax) before it multiplies the
 // brake ratio, and masks it (and eax, 0xffffff01) before it stores the accel ratio, where this does both later. A local
-// or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing
+// or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing (the parentheses
+// search too, 2026-11-11)
 void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -7349,7 +7352,8 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
 // between the frequency's fadd and fmul, where this loads it right after NearVolume's AudioLog10, and in the Apache
 // branch it loads AE_DUMMY_APACHE_VOLUME before pushing the frequency, where this pushes first. ProcessPlayerHeli and
 // ProcessDummyHeli, the same code around these, match. The operands either way round, parentheses, a product the other
-// way round, pAutomobile for the health test and NearVolume after the frequency didn't help
+// way round, pAutomobile for the health test and NearVolume after the frequency didn't help. Nor did (2026-11-11) the
+// parentheses search or 1-7 valued-local probes
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 {
     CAutomobile *pAutomobile;

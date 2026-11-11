@@ -305,13 +305,16 @@ void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVe
 }
 
 #ifdef NONMATCHING
-// Registers differ from where Forward gets Normalise'd to the stores after it: the original keeps Forward.y in edx, zeroes
-// eax before it copies that to ecx, and has the bool in dl, and sets ecx for Normalise later. Every instruction is there.
-// Tried a dozen orders of the StepMatrix stores, and Forward as an initialised local.
+// 37 bytes off. Registers differ from where Forward gets Normalise'd to the stores after it: the original keeps Forward.y
+// in edx, zeroes eax before it copies that to ecx, and has the bool in dl, and sets ecx for Normalise later. Every
+// instruction is there. Android's LengthA/B/C locals took it from 41 to 37 bytes. Tried a dozen orders of the StepMatrix
+// stores (Android's too, with bGoingDown between them, `xx = yy = Forward.y`), Forward as an initialised local or built
+// with z = 0, Android's GetColModel(MI_ESCALATORSTEP) for ZShift, 1-8 valued dummy locals, and both parentheses searches
+// (only parentheses round a lone call, the ZShift or LengthB right-hand side, take it to 32)
 void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, const CVector &ArgPoint3,
                             const CVector &ArgPoint4, bool ArgGoingDown, CEntity *pOwner)
 {
-    float ZShift;
+    float ZShift, LengthA, LengthB, LengthC;
     CVector Forward;
 
     bUsed = true;
@@ -327,13 +330,13 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     Point3.z -= ZShift;
     Point4.z -= ZShift;
 
-    CVector DiffB = Point1 - Point2;
-    CVector DiffA = Point2 - Point3;
-    CVector DiffC = Point3 - Point4;
+    LengthB = (Point1 - Point2).Magnitude();
+    LengthA = (Point2 - Point3).Magnitude();
+    LengthC = (Point3 - Point4).Magnitude();
 
-    NumNormalStepsNeeded = DiffA.Magnitude() / 0.4f + 1.0f;
-    NumBiggerStepsNeeded1 = 1 - (Int32)(DiffB.Magnitude() / -3.2f);
-    NumBiggerStepsNeeded2 = 1 - (Int32)(DiffC.Magnitude() / -3.2f);
+    NumNormalStepsNeeded = LengthA / 0.4f + 1.0f;
+    NumBiggerStepsNeeded1 = 1 - (Int32)(LengthB / -3.2f);
+    NumBiggerStepsNeeded2 = 1 - (Int32)(LengthC / -3.2f);
 
     Forward = ArgPoint1 - ArgPoint2;
     Forward.z = 0.0f;
@@ -363,17 +366,13 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
 }
 #endif
 
-#ifdef NONMATCHING
-// Differs only in the order of sums. For n0 + n1 + n2 + 10, n1 + n2 and n0 + n1 + C, the original loads n1 before n2 and
-// before C, and this the other way round, whichever way the source writes them or however it's bracketed, and with
-// SwitchOff before or after this. Everything else matches.
 void CEscalator::Update()
 {
     Int32 C;
 
     if (!bActive)
     {
-        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < SpriteSize + 20.0f)
+        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < (SpriteSize + 20.0f))
         {
             if (CPools::GetObjectPool().GetNoOfFreeSpaces() >
                 NumBiggerStepsNeeded1 + NumNormalStepsNeeded + NumBiggerStepsNeeded2 + 10)
@@ -495,4 +494,3 @@ void CEscalator::Update()
             SwitchOff();
     }
 }
-#endif

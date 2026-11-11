@@ -1424,9 +1424,6 @@ void CCarCtrl::ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link
         *pTargetOrientation -= TWOPI;
 }
 
-// x87 scheduling: the original keeps a copy of the z difference in the first dot product (fld st(0), then two fstp),
-// and loads the player's forward y before the car's matrix; the rest is the same
-// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
 void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSteerAngle, float *pGas, float *pBrake,
                                                       bool *pHandBrake)
 {
@@ -1441,14 +1438,15 @@ void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSt
     PlayerSpeed += FindPlayerEntity(-1)->GetMatrix().GetForward() * 0.1f;
     PlayerSpeed.z = 0.0f;
 
-    Side = pCar->m_pMat->GetRight();
+    Side = pCar->GetMatrix().GetRight();
     Side.z = 0.0f;
     Side.Normalise();
-    Front = pCar->m_pMat->GetForward();
+    Front = pCar->GetMatrix().GetForward();
     Front.z = 0.0f;
     Front.Normalise();
 
-    Dist = DotProduct(FindPlayerCoors(-1) - pCar->GetPosition(), Side);
+    // FAKEMATCH (#1782): the brackets keep the original's copy of the z difference on the x87 stack
+    Dist = (DotProduct(FindPlayerCoors(-1) - pCar->GetPosition(), Side));
     Speed = DotProduct(PlayerSpeed, Side);
     if (Speed == 0.0f)
         Speed = 0.01f;
@@ -2165,9 +2163,9 @@ void CCarCtrl::TestWhetherToFirePlaneGuns(CVehicle *pPlane, CEntity *pTargetEnti
 }
 
 #ifdef NONMATCHING
-// Register allocation: the original tests the target in edx and reloads it from its argument for AddProjectile, with
-// the plane in ebp and its matrix kept in esi (forward in edi) across the out-of-line vector operators; ours keeps the
-// target in ebp and the plane in ebx, and reloads the matrix
+// Android's text, with GetMatrix() (m_pMat directly was 122 bytes off). 5 bytes differ: the original issues the fsqrt of
+// Distance before the first timer quotient's shr (cl after). Not moved by: brackets (pg.py, pg2.py), valued locals 1 to
+// 8, the timer test turned round, CMaths::Sqrt, Distance assigned apart, any draft block left out
 void CCarCtrl::PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity)
 {
     if (pTargetEntity)
@@ -2182,12 +2180,12 @@ void CCarCtrl::PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity)
             {
                 VecToTarget.Normalise();
 
-                if (DotProduct(VecToTarget, pPlane->m_pMat->GetForward()) > 0.8f)
+                if (DotProduct(VecToTarget, pPlane->GetMatrix().GetForward()) > 0.8f)
                 {
-                    CVector Origin = pPlane->GetPosition() + pPlane->m_pMat->GetForward() * 4.0f -
-                                     pPlane->m_pMat->GetUp() * 3.0f;
+                    CVector Origin = pPlane->GetPosition() + pPlane->GetMatrix().GetForward() * 4.0f -
+                                     pPlane->GetMatrix().GetUp() * 3.0f;
                     CProjectileInfo::AddProjectile(pPlane, WEAPONTYPE_ROCKET_HS, Origin, 1.0f,
-                                                   &pPlane->m_pMat->GetForward(), pTargetEntity);
+                                                   &pPlane->GetMatrix().GetForward(), pTargetEntity);
                 }
             }
         }
@@ -2259,14 +2257,10 @@ void CCarCtrl::GetAIPlaneToDoDogFight(CAutomobile *pVeh)
     PossiblyFireHSMissile(pVeh, pTargetPhys);
 }
 
-#ifdef NONMATCHING
-// Register allocation around the heli's matrix: from the copy of its right vector to the first side test the original
-// keeps the matrix in eax and the position in ecx (ours the other way round, 2 bytes shorter), and in the cruise
-// speed's dot product it addresses the forward row from the matrix ([ecx + 0x18]...) where ours keeps a pointer to the
-// row.
 // Unlike Android's: the whole move speed's 2D magnitude, the scan length and the throttle added to in each arm, the
 // distances to the sides starting at 1000 with no final else, !(Dist2 < 0) (test ah, 5; jnp), and the speed cheat
-// multiplied by the time step before 0.001
+// multiplied by the time step before 0.001. The matrix is read through GetMatrix() as Android does everywhere but in
+// the heading's GetATanOfXY, which reads m_pMat as it is
 void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, float Distance, bool bSlowDownAtTarget)
 {
     bool bNewsHeliIsClose = false;
@@ -2325,7 +2319,7 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
         if (CWorld::ProcessLineOfSight(Pos, TargetPos, colPoint, pHitEntity, true, false, false, false, false, false,
                                        false, true))
         {
-            CVector HeliRight = pHeli->m_pMat->GetRight();
+            CVector HeliRight = pHeli->GetMatrix().GetRight();
             float RightDist, LeftDist;
             RightDist = LeftDist = 1000.0f;
             HeliRight.z = 0.0f;
@@ -2433,7 +2427,7 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
             AngleDiff -= TWOPI;
         AngleDiff = ABS(AngleDiff);
         pHeli->m_fPitchControl *= MAX(0.0f, 1.0f - AngleDiff / (PI * 0.15f));
-        if (AngleDiff > HALFPI && DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetForward()) > 0.0f)
+        if (AngleDiff > HALFPI && DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetForward()) > 0.0f)
         {
             pHeli->m_fPitchControl = 0.3f;
         }
@@ -2446,14 +2440,14 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 
     if (pHeli->m_fPitchControl < 0.0f)
     {
-        float OurCruiseSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetForward()) * 60.0f;
+        float OurCruiseSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetForward()) * 60.0f;
         float CruiseSpeedDiff = pHeli->AutoPilot.CruiseSpeed - OurCruiseSpeed;
         float MaxPitch = MAX(0.0f, MIN(1.0f, CruiseSpeedDiff / 10.0f));
         pHeli->m_fPitchControl = MAX(pHeli->m_fPitchControl, -MaxPitch);
 
         if (pHeli->AutoPilot.SpeedCheat && pHeli->m_fPitchControl < -0.2f && !pHeli->m_bStopFlyingForAWhile)
         {
-            CVector SpeedCheat = pHeli->m_pMat->GetForward();
+            CVector SpeedCheat = pHeli->GetMatrix().GetForward();
             SpeedCheat.z = 0.0f;
             SpeedCheat *= pHeli->AutoPilot.SpeedCheat * CTimer::GetTimeStep() * 0.001f;
             pHeli->SetMoveSpeed(pHeli->GetMoveSpeed() + SpeedCheat);
@@ -2462,7 +2456,7 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 
     if (pHeli->m_bStopFlyingForAWhile)
     {
-        CVector Forward = pHeli->m_pMat->GetForward();
+        CVector Forward = pHeli->GetMatrix().GetForward();
         Forward.z = 0.0f;
         Forward.Normalise();
         float Vel = DotProduct(Forward, pHeli->m_vecMoveSpeed);
@@ -2472,7 +2466,6 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 
     pHeli->m_fPitchControl = MAX(-1.0f, MIN(pHeli->m_fPitchControl, 1.0f));
 }
-#endif
 
 // PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
 void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
@@ -2762,10 +2755,12 @@ void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget)
 }
 
 #ifdef NONMATCHING
-// 137 bytes off, scheduling only: in the CColLine/CColSphere setup (42ed6e-42ee23) cl puts the integer copies (FrontPoint
-// and the temporaries' x, y and 0) before the x87 multiplies where the original puts them after; every instruction and
-// stack slot is the same. Tried: the temporaries in locals, `CVector * 1.5f`, moving Ratio, Sphere and FrontPoint, extra
-// locals. Unlike Android: FrontPoint takes only pCoors' x and y, HighPoint is a copy of the point with its z replaced, the
+// 30 bytes off, scheduling only: with RearPoint.y's right-hand side bracketed (137 without), in the CColLine setup
+// (42ed67-42ed96) the original still puts the integer copies of FrontPoint and RearPoint ahead of the x87 loads and
+// multiplies of 1.5f * VecAlongLength, and cl after them; every instruction and stack slot is the same. Tried: the
+// temporaries in locals, `CVector * 1.5f`, the 1.5f inside the CVector, m_vecEnd built with +=, Line.m_vecStart by
+// component, brackets round each part, FrontPoint's y first, moving Ratio, Sphere and FrontPoint, 1-3 extra valued
+// locals, and a parentheses greedy over every statement. Unlike Android: FrontPoint takes only pCoors' x and y, HighPoint is a copy of the point with its z replaced, the
 // second vertical line test stores its low end in the point again, and the front's successful tests set FrontPoint.z last
 // (cl then merges them with the stored poly case as the original does). Android's ThisRoadObjectCouldMove stand-in
 // (#1184 there) has no trace here.
@@ -2794,7 +2789,7 @@ void CCarCtrl::DragCarToPoint(CVehicle *pVehicle, CVector *pCoors)
     VecAlongLength = pVehicle->GetMatrix().GetForward();
 
     RearPoint.x = pVehicle->GetPosition().x - CarLength * VecAlongLength.x * 0.5f;
-    RearPoint.y = pVehicle->GetPosition().y - CarLength * VecAlongLength.y * 0.5f;
+    RearPoint.y = (pVehicle->GetPosition().y - CarLength * VecAlongLength.y * 0.5f);
 
     FrontPoint.x = pCoors->x;
     FrontPoint.y = pCoors->y;
@@ -2999,12 +2994,13 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
     FireHeliRocketsAtTarget(pVeh, FindPlayerEntity(-1));
 }
 
-#ifdef NONMATCHING
+// A draft, kept outside NONMATCHING: GenerateOneEmergencyServicesCar's stack slots match only with it compiled.
 // Register allocation: the original keeps the chosen CurrentNode in ebp before the loop (this, esi) and stores
 // CurrentNode = NewNode to its stack slot at the loop's end where this goes through esi; the sequence loop's counters
 // are reloaded in another order. The speed test joins the big-road condition, so `= true` is stored after its compare
 // as in the original. Tried: declaration orders and scopes of the nodes and counters. With three more valued locals
 // (dummy `int x = 0; x++;`) only CurrentNode's register (esi for the original's ebp) and the loop's end differ.
+// With pathfind.h's bracketed GetCoorsX/Y: 1045 bytes off, 504 with those three locals (1, 2 and 4-7 change nothing).
 bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
                                          bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
                                          CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
@@ -3043,7 +3039,13 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
             if (ThePaths.IsRegionLoaded(FirstLink))
             {
                 CCarPathLink *pLink = ThePaths.FindLinkPointer(FirstLink);
-                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) && (pLink->GetCoors() - Center).Magnitude2D() < 40.0f &&
+                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) &&
+#ifdef NONMATCHING
+                    (pLink->GetCoors() - Center).Magnitude2D() < 40.0f &&
+#else
+                    // CCarPathLink::GetCoors() is declared only in the draft build (pathfind.h)
+                    (CVector(pLink->GetCoorsX(), pLink->GetCoorsY(), 0.0f) - Center).Magnitude2D() < 40.0f &&
+#endif
                     pNNode->Speed >= 2)
                 {
                     CPopulation::m_bMoreCarsAndFewerPeds = true;
@@ -3227,7 +3229,6 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
     }
     return false;
 }
-#endif
 
 int32 CCarCtrl::ChooseModel(int32 *CarRating)
 {
@@ -3614,10 +3615,11 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
-// One tail merge differs: the "outside and moving away" arm of the sideways test (MinVal1 = MaxVal1 = 1) keeps its
-// own copy in the original, laid out after the first arm, and the second arm's copy jumps back to it; here the second
-// arm keeps it and the first jumps forward. ReturnVal's 1.0f has to be set after OurBBHalfLengthNeg for the prologue to
-// match, and MinValN = MaxValN = 1.0f fixed the stores in the other arms.
+// 440 bytes off (612 with every arm's MinValN = MaxValN = 1.0f): two plain stores in the sideways arms for "moving
+// away" and in the lengthways first arm's "too late" fixed which copy of that arm cl keeps. Left: the second sideways
+// arm still keeps its own fstp/fld 1.0f before the jump where the original's jumps straight to the shared fld, and a
+// float that the original keeps at [esp + 0xc] is at 0x10 (each other form of each of those eight stores tried, and
+// the pg2.py brackets). ReturnVal's 1.0f has to be set after OurBBHalfLengthNeg for the prologue to match.
 // It stays outside NONMATCHING: SlowCarDownForOtherCar, which calls it, only matches with it compiled.
 float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX, float HisSpeedY,
                                                  CVector *pOurFront, CVector *pHisFront)
@@ -3681,7 +3683,8 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
             }
             else
             {
-                MinVal1 = MaxVal1 = 1.0f;
+                MinVal1 = 1.0f;
+                MaxVal1 = 1.0f;
             }
         }
         else if (DistFromCentralLine < -OurBBHalfWidth)
@@ -3703,7 +3706,8 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
             }
             else
             {
-                MinVal1 = MaxVal1 = 1.0f;
+                MinVal1 = 1.0f;
+                MaxVal1 = 1.0f;
             }
         }
         else
@@ -3741,7 +3745,8 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
                 }
                 else
                 {
-                    MinVal2 = MaxVal2 = 1.0f;
+                    MinVal2 = 1.0f;
+                    MaxVal2 = 1.0f;
                 }
             }
             else
@@ -4633,10 +4638,6 @@ void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle *pVehicle)
         pVehicle->AutoPilot.InvertDirOldLink = 1;
 }
 
-// Two instructions scheduled differently, both in building a node's coordinates: a store of x and the load of y's
-// integer swap places (42bfac), and esp's adjustment after DistToLine comes before the second node's z (42c0b1).
-// The region clamps against 0 are MAX(0, x) (setl/dec/and), those against 7 ifs.
-// It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 void CCarCtrl::FindNodesThisCarIsNearestTo(CVehicle *pVeh, CNodeAddress &BestOldNode, CNodeAddress &BestNewNode)
 {
     float ClosestDist = 99999.9f;
@@ -5245,7 +5246,8 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle,
 // the stack slot ClosestDistance uses later ([esp + 0x68], pVehicle's own slot) where this puts it in CandidateNode's
 // ([esp + 0x14]). The swap and the lanes are written as the original stores them. Tried: other declaration orders and
 // scopes (Buffer, CandidateNode and Distance in their blocks, ClosestNode declared at its call), extra locals, Android's
-// swap, separate empty/loaded tests, and setting SecondClosestNode before ClosestDistance.
+// swap, separate empty/loaded tests, and setting SecondClosestNode before ClosestDistance; also 1-7 extra valued locals,
+// Int32 counters, Android's chained lane store, Android's GetForward(), and each other draft left out in turn.
 void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
 {
     CNodeAddress ClosestNode, SecondClosestNode, CandidateNode, Buffer;
@@ -6035,10 +6037,6 @@ void CCarCtrl::GenerateEmergencyServicesCar()
     }
 }
 
-#ifdef NONMATCHING
-// x87 scheduling only (the stack layout matches now): around the road height and the first ProcessVerticalLine's
-// arguments (42ba50-42baa0) the original loads FromNode's z before ToNode's word and pushes the arguments before
-// `fld 1.0f`; the rest is the same. Tried: the height's terms swapped, split or bracketed, ClosestZ set first, extra locals.
 CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors)
 {
     CEntity *TestEntity;
@@ -6164,7 +6162,6 @@ CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVecto
     }
     return NULL;
 }
-#endif
 
 void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
                                     Bool8 bAddOffset)
@@ -7537,13 +7534,9 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEnt
     }
 }
 
-#ifdef NONMATCHING
-// 7 bytes off: in the distance to the bend cl stores Link1X (`fstp [esp+0x10]`) before the first GetPosition()'s
-// `lea ebp, [eax+0x30]`, the original after it. Tried: dropping SteerIn, Orientation1/2, DiffLength or Link2X/Y's
-// initialisers, an if/return GetPosition(), m_vehicleType, sqrtf, a DistToBend local, the link order. Unlike Android: the
-// angles are `n * PI / 180.0f` (their last bit differs from Android's literals), each IsEmpty() test returns on its own
-// (the first one before the registers are saved), the direction products are bracketed, and SteerInForBend isn't a
-// local: the original computes `2 * OrientationDiff / PI` again at each use.
+// Unlike Android: the angles are `n * PI / 180.0f` (their last bit differs from Android's literals), each IsEmpty() test
+// returns on its own (the first one before the registers are saved), the direction products are bracketed, and
+// SteerInForBend isn't a local: the original computes `2 * OrientationDiff / PI` again at each use.
 bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3,
                                    CLinkAddress Link4, Int8 InvertDirLink1, Int8 InvertDirLink2, Int8 InvertDirLink3,
                                    Int8 InvertDirLink4, float Speed, float *pTargetOrientation,
@@ -7729,7 +7722,6 @@ bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLink
     }
     return true;
 }
-#endif
 
 // Android keeps the two squared speeds in locals (SqrSpeedUs, SqrSpeedPlayer); with them, the distance's x term loads
 // its two GetPosition() factors the other way round
@@ -8170,13 +8162,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
 
 // Unlike Android's: both links' regions are checked before their directions are read, the target point is a CVector
 // (z = 0) built from the link and pulled back by 0.35 of the distance, the target entity's position is copied to
-// TargetCoors once for the RAMCAR/BLOCKCAR/ESCORT cases, and the gas and brake are MIN(limit, x) in an if/else. Same
-// instructions, stack slots and size as the original; only the x87 scheduling differs in three places (the four link
-// coordinates at the top, the Target CVector and the CarToFirstNode arguments): the original issues the next link's
-// address arithmetic and coordinate load before the faddp/fstp of the previous sum, where this finishes the sum first.
-// Not moved by: the locals' count (dummy locals 1 to 8), their declaration order, CVector or pointer locals for the
-// links, `* 0.125f` or `pLinks + GetIndex()` forms of the header accessors, dropping DotP or the orientation locals
-// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
+// TargetCoors once for the RAMCAR/BLOCKCAR/ESCORT cases, and the gas and brake are MIN(limit, x) in an if/else. The x87
+// order of the link coordinates came from the brackets in CCarPathLink::GetCoorsX/Y's returns (pathfind.h).
 void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                float *pBrakePedal, bool *pHandBrake)
 {
@@ -8514,12 +8501,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteer
 // is a `while (true)` loop with a break: Android's `for` with the test in its header makes cl inline
 // CNodeAddress::operator< and the Links/Nodes arrays' constructors, which the original calls (sub_420980 and the vector
 // constructor iterator; docs/symptoms/2026-11-09-1834-a-loop-form-sets-the-inline-weights-after-it.md). The second,
-// dead OldDirX..NewDirY set and the unused CVectors have to stay: removing either moves registers. Still differs: the
-// frame is 8 bytes bigger (0x70 against 0x68), and the x87 scheduling of the link coordinates at the top and in the
-// ClipTargetOrientationToLink interpolations is the one SteerAICarWithPhysicsFollowPath shows; writing the
-// interpolation's coordinates as `Link->CoorsX * 0.125f` by hand puts its products in the original's order (the inlined
-// GetCoorsX() lets cl move the 0.125 after the PercOldLink product)
-// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
+// dead OldDirX..NewDirY set and the unused CVectors have to stay: removing either moves registers. The
+// ClipTargetOrientationToLink interpolations bracket only some of their products, which sets cl's x87 order.
 void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                       float *pBrakePedal, bool *pHandBrake)
 {
@@ -8769,9 +8752,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
         ClipTargetOrientationToLink(
             pVehicle, pVehicle->AutoPilot.OldLink, pVehicle->AutoPilot.InvertDirOldLink, &TargetOrientation,
             (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) +
-                ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX()),
-            (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) +
-                ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY()));
+                (1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX(),
+            PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() +
+                (1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY());
     }
     else
     {
@@ -8788,7 +8771,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
             pVehicle, pVehicle->AutoPilot.OldLink, pVehicle->AutoPilot.InvertDirOldLink, &TargetOrientation,
             (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) +
                 ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX()),
-            (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) +
+            PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() +
                 ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY()));
     }
 
@@ -8878,8 +8861,10 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 #ifdef NONMATCHING
 // Unlike Android's: the time test is a 64-bit integer compare, and the wobble adds the link's whole 16-bit address (no
 // GetIndex() mask) to RandomSeed as a signed int (the cast stands for that: CLinkAddress's Address is private). Still
-// differs: the original works out the x and y wobble sums separately (cl merges ours), stores DirVec1.z and DirVec2.z
-// later, and keeps the second OneWayLaneOffset's link pointer in another register
+// differs (648 bytes, 47 instructions): the original works out the x and y wobble sums separately (cl merges ours),
+// stores DirVec1.z and DirVec2.z later, and keeps the second OneWayLaneOffset's link pointer in another register.
+// Brackets round Interp's quotient and DirVec1.x's product took it from 716 bytes; separate z stores in either
+// order and (UInt16)/(Int16)/(UInt8)/(Int32)/(UInt32) casts on either wobble sum didn't help
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;
@@ -8925,8 +8910,8 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
             return;
         }
 
-        Interp = (float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink) /
-                 (float)pVehicle->AutoPilot.TimeToGetToNextLink;
+        Interp = ((float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink) /
+                 (float)pVehicle->AutoPilot.TimeToGetToNextLink);
 
         OldDirX =
             (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
@@ -8956,7 +8941,7 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 
         {
             CVector DirVec1, DirVec2;
-            DirVec1.x = ((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) & 7) - 3) * 0.009f;
+            DirVec1.x = (((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) & 7) - 3) * 0.009f);
             DirVec1.y =
                 ((Int32)(((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) >> 3) & 7) - 3) * 0.009f;
             DirVec2.x = ((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.NewLink) & 7) - 3) * 0.009f;

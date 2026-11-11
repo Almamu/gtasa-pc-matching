@@ -67,6 +67,7 @@ name,label
 ?MI_NITRO_BOTTLE_SMALL@@3GA,MI_NITRO_BOTTLE_SMALL
 ?MI_OFFROAD_WHEEL@@3GA,MI_OFFROAD_WHEEL
 ?MI_STEREO_UPGRADE@@3GA,MI_STEREO_UPGRADE
+?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@XZ,_ZN5CPoolI8CVehicle5CHeliE3NewEv
 ?NitrousControl@CAutomobile@@QAEXC@Z,_ZN11CAutomobile14NitrousControlEa
@@ -99,6 +100,7 @@ name,label
 ?SetVehicleAtomicVisibilityCB@@YAPAURwObject@@PAU1@PAX@Z,_Z28SetVehicleAtomicVisibilityCBP8RwObjectPv
 ?SpecialEntityCalcCollisionSteps@CVehicle@@UAEEAA_N0@Z,_ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
 ?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+?TOWTRUCK_HOIST_DOWN_LIMIT@@3GA,unk_8d313c
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?UpdateCarCount@CCarCtrl@@SAXPAVCVehicle@@E@Z,_ZN8CCarCtrl14UpdateCarCountEP8CVehicleh
@@ -271,6 +273,7 @@ __real@3b23d70a,unk_86c340
 __real@3b23d70b,unk_858cd8
 __real@3b449ba6,unk_859cd8
 __real@3b808081,unk_859a3c
+__real@3ba3d70a,unk_858b4c
 __real@3bda740e,unk_862d6c
 __real@3c000000,unk_858b88
 __real@3c03126f,gravity
@@ -357,6 +360,7 @@ __real@43000000,unk_858bf4
 __real@43160000,fTrainPlaneLODDistance
 __real@433e0000,unk_858a20
 __real@43430000,unk_871fd8
+__real@43480000,unk_858a48
 __real@43520000,unk_863b34
 __real@437a0000,unk_859f80
 __real@437f0000,sniperZoomValue
@@ -370,6 +374,7 @@ __real@447a0000,unk_858c4c
 __real@44bb8000,unk_86cd80
 __real@bc000000,unk_871fa0
 __real@bca3d70a,unk_85904c
+__real@bd4ccccd,unk_85901c
 __real@bdcccccd,unk_858ef4
 __real@be4ccccd,unk_858fdc
 __real@becccccd,unk_858f0c
@@ -388,3 +393,4 @@ __real@c0a00000,unk_858fc8
 __real@c1000000,unk_85b320
 __real@c53b8000,unk_859a90
 __real@c61c3ff6,unk_871f8c
+_mod_HandlingManager,mod_HandlingManager

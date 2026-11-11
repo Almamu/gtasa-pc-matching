@@ -1,6 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-677f50,src/Game/Task/TaskJumpFall.cpp,??0CTaskSimpleGetUp@@QAE@XZ,matching,32,90,,,,
 4abe60,src/Game/Task/TaskJumpFall.cpp,?GetCurrentEventType@CPedIntelligence@@QBEHXZ,matching,16,90,,,,
+677f50,src/Game/Task/TaskJumpFall.cpp,??0CTaskSimpleGetUp@@QAE@XZ,matching,32,90,,,,
 677f70,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskSimpleGetUp@@UBEHXZ,matching,16,90,,,,
 677f80,src/Game/Task/TaskJumpFall.cpp,??1CTaskSimpleGetUp@@UAE@XZ,matching,96,90,845f00,32,cc,845f00
 678110,src/Game/Task/TaskJumpFall.cpp,?FinishAnimGetUpCB@CTaskSimpleGetUp@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,32,90,,,,
@@ -153,3 +153,18 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 680600,src/Game/Task/TaskJumpFall.cpp,?ProcessPed@CTaskSimpleInAir@@UAE_NPAVCPed@@@Z,matching,1632,90,,,,
 680c60,src/Game/Task/TaskJumpFall.cpp,?ProcessPed@CTaskSimpleJump@@UAE_NPAVCPed@@@Z,matching,352,90,846490,32,cc,846490
 680dc0,src/Game/Task/TaskJumpFall.cpp,?ProcessPed@CTaskSimpleClimb@@UAE_NPAVCPed@@@Z,matching,2272,90,8464b0,32,cc,8464b0
+852950,src/Game/Task/TaskJumpFall.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+852970,src/Game/Task/TaskJumpFall.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+852990,src/Game/Task/TaskJumpFall.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+8529b0,src/Game/Task/TaskJumpFall.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+8529d0,src/Game/Task/TaskJumpFall.cpp,_$E[_G_fGravity],matching,32,90,,,,
+8529f0,src/Game/Task/TaskJumpFall.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+852a10,src/Game/Task/TaskJumpFall.cpp,_$E[?ms_ClimbColModel@CTaskSimpleClimb@@0VCColModel@@A],matching,32,90,,,,
+852a30,src/Game/Task/TaskJumpFall.cpp,_$E[?ms_StandupColModel@CTaskSimpleClimb@@0VCColModel@@A],matching,32,90,,,,
+852a50,src/Game/Task/TaskJumpFall.cpp,_$E[?ms_VaultColModel@CTaskSimpleClimb@@0VCColModel@@A],matching,32,90,,,,
+852a70,src/Game/Task/TaskJumpFall.cpp,_$E[?ms_FindEdgeColModel@CTaskSimpleClimb@@0VCColModel@@A],matching,32,90,,,,
+856960,src/Game/Task/TaskJumpFall.cpp,_$Ed[?ms_ClimbColModel@CTaskSimpleClimb@@0VCColModel@@A],matching,16,90,,,,
+856970,src/Game/Task/TaskJumpFall.cpp,_$Ed[?ms_StandupColModel@CTaskSimpleClimb@@0VCColModel@@A],matching,16,90,,,,
+856980,src/Game/Task/TaskJumpFall.cpp,_$Ed[?ms_VaultColModel@CTaskSimpleClimb@@0VCColModel@@A],matching,16,90,,,,
+856990,src/Game/Task/TaskJumpFall.cpp,_$Ed[?ms_FindEdgeColModel@CTaskSimpleClimb@@0VCColModel@@A],matching,16,90,,,,
+8569a0,src/Game/Task/TaskJumpFall.cpp,_$Ed[?matTestForEdge@?1??ScanToGrabSectorList@CTaskSimpleClimb@@SAPAVCEntity@@AAVCPtrList@@PAVCPed@@AAVCVector@@AAMAAE_N55@Z@4VCMatrix@@A],matching,16,90,,,,

@@ -178,9 +178,8 @@ void CMenuSystem::Input(uint8 id)
     }
 }
 
-#ifdef NONMATCHING
-// Same statements, and the frame and flow match as far as the first direction test, but the original only pushes edi after
-// the do-while that goes up, and keeps the selected item in cl through it, where this needs edi and reloads.
+// Each direction steps once and then keeps stepping while the item is inactive or blank: as a do-while, cl rotates the
+// loop and keeps the item's address in edi, where the original reloads the menu each time
 void CMenuSystem::InputStandardMenu(uint8 id)
 {
     if (CurrentMenuInUse < 0)
@@ -221,12 +220,11 @@ void CMenuSystem::InputStandardMenu(uint8 id)
         ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->OldKeyState.kUP))
     {
         AudioEngine.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
-        do
-        {
+        MenuNumber[id]->CurrentSelectedItem--;
+        while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
+               MenuNumber[id]->CurrentSelectedItem >= 0)
             MenuNumber[id]->CurrentSelectedItem--;
-        } while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
-                  !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
-                 MenuNumber[id]->CurrentSelectedItem >= 0);
     }
 
     if (CPad::GetPad(0)->GetAnaloguePadDown() ||
@@ -234,12 +232,11 @@ void CMenuSystem::InputStandardMenu(uint8 id)
         ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kDOWN && !CPad::GetPad(0)->OldKeyState.kDOWN))
     {
         AudioEngine.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
-        do
-        {
+        MenuNumber[id]->CurrentSelectedItem++;
+        while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
+               MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu)
             MenuNumber[id]->CurrentSelectedItem++;
-        } while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
-                  !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
-                 MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu);
     }
 
     if (MenuNumber[id]->CurrentSelectedItem < 0)
@@ -260,7 +257,6 @@ void CMenuSystem::InputStandardMenu(uint8 id)
             MenuNumber[id]->CurrentSelectedItem++;
     }
 }
-#endif
 
 void CMenuSystem::InputGridMenu(uint8 id)
 {
@@ -497,8 +493,6 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
 }
 #endif
 
-#ifdef NONMATCHING
-// One instruction's place differs, 0x23e in: the original has an fadd before a push that this has after it.
 void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
 {
     uint8 colour_fade = 0;
@@ -538,8 +532,8 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
 
             CSprite2d::DrawRect(CRect(MenuNumber[id]->x_pos + 3.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
                                           MenuNumber[id]->ColumnSize[0] * Column,
-                                      MenuNumber[id]->y_pos + 3.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)) +
-                                          MenuNumber[id]->ColumnSize[0] * Row,
+                                      (MenuNumber[id]->y_pos + 3.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)) +
+                                       MenuNumber[id]->ColumnSize[0] * Row),
                                       MenuNumber[id]->x_pos + MenuNumber[id]->ColumnSize[0] -
                                           3.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + MenuNumber[id]->ColumnSize[0] * Column,
                                       MenuNumber[id]->y_pos + MenuNumber[id]->ColumnSize[0] -
@@ -550,7 +544,6 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
         }
     }
 }
-#endif
 
 void CMenuSystem::ActivateItems(uint8 id, bool8 active1, bool8 active2, bool8 active3, bool8 active4, bool8 active5,
                                 bool8 active6, bool8 active7, bool8 active8, bool8 active9, bool8 active10,

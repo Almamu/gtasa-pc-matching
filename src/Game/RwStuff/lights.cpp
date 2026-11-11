@@ -55,13 +55,12 @@ void SetLightsWithTimeOfDayColour(RpWorld *world)
 
     if (pDirect)
     {
-        // FAKEMATCH (#602): Android goes through GetDirectionalRed and MultNorm, which put LightsMult before the constant
         DirectionalLightColourForFrame.red =
-            CCoronas::LightsMult * (CTimeCycle::m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f);
+            CMaths::MultNorm(CTimeCycle::GetDirectionalRed(), CCoronas::LightsMult);
         DirectionalLightColourForFrame.green =
-            CCoronas::LightsMult * (CTimeCycle::m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f);
+            CMaths::MultNorm(CTimeCycle::GetDirectionalGreen(), CCoronas::LightsMult);
         DirectionalLightColourForFrame.blue =
-            CCoronas::LightsMult * (CTimeCycle::m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f);
+            CMaths::MultNorm(CTimeCycle::GetDirectionalBlue(), CCoronas::LightsMult);
 
         RpLightSetColor(pDirect, &DirectionalLightColourForFrame);
 

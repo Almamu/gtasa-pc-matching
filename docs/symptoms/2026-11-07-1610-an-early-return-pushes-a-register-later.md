@@ -8,3 +8,7 @@ push ebx`), with the early exit popping only `esi`; Android's body wrapped in `i
 
 **Try:** `if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT) return iSubTaskType;` and the body unindented. The
 prologue and epilogues then matched (one byte of a `lea`'s operand order is left).
+
+The other way round: when the original pushes all its registers before the first test and its quick path returns through
+the shared epilogue, an early `return` for the quick path shrinks the prologue to one push. `CPlantMgr::_ColEntityCache_Update`
+(5dc510) got the original's four pushes with `if (bQuickUpdate) { ... } else { ... } return true;` (506 bytes off to 88).

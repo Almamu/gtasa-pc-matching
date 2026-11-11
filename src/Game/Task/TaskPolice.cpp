@@ -134,6 +134,8 @@ void CTaskSimpleArrestPed::FinishAnimArrestPedCB(CAnimBlendAssociation *pAnim, v
 #ifdef NONMATCHING
 // 3 instructions differ: the original tests m_ArrestingOfficer and only then adds 8 for its address, where this
 // computes the address first. Seven forms tried: a local reference, a pointer to the member, accessors
+// Also 7 bytes (2026-11-11): !m_ArrestingOfficer, an empty then-branch, the reference through the officer, 1-6 valued
+// dummy locals and leaving out each other draft; GetPlayerData() at each use is 41.
 void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
 {
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ARREST, 4.0f);
@@ -975,7 +977,8 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // Differs only around one dead store: where the criminal isn't a mad driver, the original keeps
 // `xor edx, edx; mov dx, [eax + 0x22]; mov [esp + 0x58], edx`, which is the zero-extended model index written to
 // pPed's stack slot and never read, and it needs m_pCriminal to stay in eax. Locals, structs, references, float
-// conversions and volatile don't reproduce it. CreateSubTask has to be defined first, to inline here.
+// conversions and volatile don't reproduce it. CreateSubTask has to be defined first, to inline here. The parentheses
+// search (2026-11-11) changes nothing.
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -1272,8 +1275,10 @@ CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
-// Android's, with PC's event and compare order: 0x76 bytes short of the original and its layout differs. Not
-// worked through yet: start from the asm's branch shapes, as was done for the other ControlSubTasks here.
+// Android's, with PC's event and compare order: 0x42 bytes short of the original and its layout differs. Not
+// worked through yet: start from the asm's branch shapes, as was done for the other ControlSubTasks here. Its float
+// `CruiseSpeed + 10.0f` (fild / fadd / __ftol2) and the evacuate event's weapon test (neg / sbb on the criminal's
+// weapon slot) are the original's (2026-11-11); the original also keeps 0x100 (bInVehicle) in ebx for its flag tests
 CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
 {
     CTaskTypes::eTaskType newTaskType = CTaskTypes::TASK_NONE;
@@ -1453,9 +1458,13 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                 if (bEvacuateCar)
                 {
                     CEventAcquaintancePedHate event(pPed);
+                    // PC tests the criminal's weapon slot for the second choice, where Android's has only the
+                    // re-enter task
                     event.SetResponseTaskType(m_pCriminal->m_pMyVehicle->m_nHealth < 250.0f
                                                   ? CTaskTypes::TASK_COMPLEX_LEAVE_CAR
-                                                  : CTaskTypes::TASK_COMPLEX_KILL_PED_AND_REENTER_CAR);
+                                                  : (m_pCriminal->GetWeapon()
+                                                         ? CTaskTypes::TASK_COMPLEX_KILL_PED_AND_REENTER_CAR
+                                                         : CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY));
                     m_pCriminal->GetPedIntelligence()->AddEvent(event, false);
                     m_pCriminal->SetPedDefaultDecisionMaker();
                     if (m_pCriminal != m_pCriminal->m_pMyVehicle->pDriver && m_pCriminal->m_pMyVehicle->pDriver &&
@@ -1536,7 +1545,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                 {
                     pPed->m_pMyVehicle->SetStatus(STATUS_PHYSICS);
                     pPed->m_pMyVehicle->AutoPilot.Mission = 53;
-                    pPed->m_pMyVehicle->AutoPilot.CruiseSpeed = m_pCriminal->m_pMyVehicle->AutoPilot.CruiseSpeed + 10;
+                    pPed->m_pMyVehicle->AutoPilot.CruiseSpeed = m_pCriminal->m_pMyVehicle->AutoPilot.CruiseSpeed + 10.0f;
                     pPed->m_pMyVehicle->AutoPilot.ActualSpeed = pPed->m_pMyVehicle->AutoPilot.CruiseSpeed;
                     pPed->m_pMyVehicle->AutoPilot.DrivingMode = 2;
                     pPed->m_pMyVehicle->AutoPilot.pTargetEntity = m_pCriminal->m_pMyVehicle;

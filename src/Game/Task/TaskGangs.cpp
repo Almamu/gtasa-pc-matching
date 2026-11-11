@@ -157,7 +157,9 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
 // Close: the original reloads pPed from the stack in each case, and keeps the finished case's `push pPed; mov ecx,
 // this; push TASK_FINISHED` as one tail; this keeps pPed in ebx and schedules the tail differently. The rest is the
 // original's: PC calls CreateSubTask(TASK_FINISHED) where Android leaves NULL, and the tired case's stand still is
-// gone before it, so it falls through to the finished case. script9.cpp's instance of this is a draft too
+// gone before it, so it falls through to the finished case. script9.cpp's instance of this is a draft too. The
+// face-entity test is an if/else (gc7): the original branches to a push of each task type where the ternary gave
+// neg/sbb/and; the achieved store in each arm or the test turned round didn't move the rest.
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
@@ -195,9 +197,10 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             else
             {
                 m_bAchievedSeekEntity = true;
-                pNextSubTask = CreateSubTask(!m_bFaceEntityWhenDone ? CTaskTypes::TASK_FINISHED
-                                                                    : CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY,
-                                             pPed);
+                if (!m_bFaceEntityWhenDone)
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                else
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
             }
             break;
         }
@@ -1756,10 +1759,8 @@ void CTaskComplexTrackEntity::SetOffsetPos(CVector offsetPos)
     m_offsetPos = offsetPos;
 }
 
-#ifdef NONMATCHING
-// Only the epilogue differs: the original pops edi, drops one x87 value, pops esi, drops the other and pops ebx, where
-// this pops edi and esi before the first fstp. A CVector2D difference, the products written out and separate x and y
-// locals didn't change it
+// Android's pedToTarget.MagnitudeSqr() leaves the epilogue's pops and the two fstp st(0) in another order; the sum
+// written out in parentheses (z is 0) gives the original's.
 void CTaskComplexTrackEntity::CalcTargetPos(CPed *pPed)
 {
     m_targetPos = m_pEntity->GetPosition();
@@ -1790,9 +1791,8 @@ void CTaskComplexTrackEntity::CalcTargetPos(CPed *pPed)
 
     CVector pedToTarget = m_targetPos - pPed->GetPosition();
     pedToTarget.z = 0.0f;
-    m_distToTargetSq = pedToTarget.MagnitudeSqr();
+    m_distToTargetSq = (pedToTarget.x * pedToTarget.x + pedToTarget.y * pedToTarget.y);
 }
-#endif
 
 // The target blend ratio grows with the distance to the target: a fraction that is 0 up to IDLE_DIST, 0.5 at RUN_DIST
 // and 1 from SPRINT_DIST on, square-rooted and scaled to the 0..3 move blend range (capped at running unless
@@ -3450,6 +3450,8 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
 // a frame 4 bytes bigger. cl inlines this accessor here (C2LOG: early=-6) and walks the array in ebp, which moves every
 // [esp + N] and the loop's registers; making it a nested inline, as Android's header has it, scored the same. Past the
 // loop the PROS_02 and PROS_09 messages share their AddMessage call in the original and the PROS_01 one stores later
+// (nearmiss3: indexing pPedAI->GetNearbyPeds()[i] inside the loop, #1045's form, gives the out-of-line call before the
+// loop and takes it from 1415 differing bytes to 695; the frame is still 4 bytes smaller, 0x2c against 0x30)
 CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 {
     if (m_bHavingSex && !m_bSexCamModeEnabled)
@@ -3544,10 +3546,9 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             m_iNextTimeToScanForPeds = iTimeInMs + ms_iScanForPedsFreq;
 
             CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
-            CEntity **ppNearbyPeds = pPedAI->GetNearbyPeds();
             for (int i = 0; i < 16; i++)
             {
-                CPed *pNearbyPed = (CPed *)ppNearbyPeds[i];
+                CPed *pNearbyPed = (CPed *)pPedAI->GetNearbyPeds()[i];
                 if (pNearbyPed && pNearbyPed != m_pPunterPed && pNearbyPed->GetPedType() != PEDTYPE_PROSTITUTE)
                 {
                     CVector vDiff = pNearbyPed->GetPosition() - pPed->GetPosition();

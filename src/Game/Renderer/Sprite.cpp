@@ -444,6 +444,8 @@ void CSprite::RenderOneXLUSprite_Rotate_Dimension(float ScreenX, float ScreenY, 
 // 5 bytes off, all scheduling: packing the first vertex's colour, the original zero-extends its blue before the second
 // vertex's Colour1 is scaled by 0.5f, cl after. The parentheses round each Colour1's two products took it from 19 bytes;
 // other parentheses, the clamp's forms, casts, CRGBA, the alpha parameter and declaration orders didn't move it
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping), 1 to 8 valued dummy locals, and without the other draft's body.
 void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY,
                                                  UInt8 R1, UInt8 G1, UInt8 B1, UInt8 R2, UInt8 G2, UInt8 B2,
                                                  float ToColour1X, float ToColour1Y, float RecipZ, float Rotation,
@@ -558,7 +560,8 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
 // Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
 // differently.
 // Only scheduling differs: the original keeps each vertex's stores in statement order, where this interleaves the
-// colour packing with the next vertex's stores (statement orders tried: XYZRCUV, XYZRUVC, XYCZRUV, XYZURVC)
+// colour packing with the next vertex's stores (statement orders tried: XYZRCUV, XYZRUVC, XYCZRUV, XYZURVC). Android's pv++
+// form and the members read in place of the two locals are further off (n3c2)
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, const CRGBA &TopLeftrgba,
                              const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
 {
@@ -950,6 +953,9 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float S
 #ifdef NONMATCHING
 // 5 bytes off, as in RenderOneXLUSprite_Rotate_2Colours: the original zero-extends the first vertex's blue before the
 // second vertex's Colour1 is scaled by 0.5f, cl after (the parentheses round the two products took it from 25 bytes)
+// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
+// and removing each grouping), the whole Colour1 or colour right-hand sides bracketed, the casts dropped, / 2.0f,
+// 1 to 8 valued dummy locals, and without the other draft's body.
 void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
                                                          float SizeY, UInt8 R1, UInt8 G1, UInt8 B1, UInt8 R2, UInt8 G2,
                                                          UInt8 B2, float ToColour1X, float ToColour1Y, float RecipZ,

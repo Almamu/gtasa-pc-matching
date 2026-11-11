@@ -103,8 +103,8 @@ public:
     UInt8 TrafficLightsCycle : 2;
     UInt8 BridgeLights : 1;
     float OneWayLaneOffset();
-    float GetCoorsX() { return CoorsX / 8.0f; }
-    float GetCoorsY() { return CoorsY / 8.0f; }
+    float GetCoorsX() { return (CoorsX / 8.0f); }
+    float GetCoorsY() { return (CoorsY / 8.0f); }
 #ifdef NONMATCHING
     // inline in Android; PC calls an out-of-line copy (420a60). Only the GenerateCarCreationCoors2 and
     // GenerateOneRandomCar drafts use it: one more member here changes

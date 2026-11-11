@@ -6,6 +6,14 @@ struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPa
 struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
 struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
 struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
+struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
+struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
+struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
+struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
+struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
+struct PedGroupPad50; struct PedGroupPad51; struct PedGroupPad52; struct PedGroupPad53; struct PedGroupPad54;
+struct PedGroupPad55; struct PedGroupPad56; struct PedGroupPad57; struct PedGroupPad58; struct PedGroupPad59;
+struct PedGroupPad60; struct PedGroupPad61; struct PedGroupPad62;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1080,11 +1088,11 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 }
 
 #ifdef NONMATCHING
-// all but two spots match: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this
-// sets al first, and the second GetEventType comparison loads the two events in another order (#56). Taking the two
-// base events into locals first (`pHighest`, `pCurrent`, then `pHighest->GetEventType() == pCurrent->GetEventType()`)
-// gives the original's comparison, but a `CPed *pMember` local in the resync loop flips it back, so it goes by symbol
-// numbers. The resync jump stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`.
+// 2 bytes off: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this sets al
+// first (#56). The second GetEventType comparison loads the two events in the original's order with the base events
+// in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
+// stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`, `!= false`, bResync as a bool8,
+// uint8 or int32, the member test the other way round, a chained assignment and 1 to 7 extra valued locals.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();
@@ -1152,11 +1160,15 @@ void CPedGroupIntelligence::Process()
             m_pEventResponseTaskAllocator = NULL;
             m_pEventResponseTaskAllocator = ComputeEventResponseTasks();
         }
-        else if (m_pHighestPriorityEvent->GetBaseEvent()->GetEventType() ==
-                     m_pCurrentEvent->GetBaseEvent()->GetEventType() &&
+        else
+        {
+            CEvent *pHighest = m_pHighestPriorityEvent->GetBaseEvent();
+            CEvent *pCurrent = m_pCurrentEvent->GetBaseEvent();
+            if (pHighest->GetEventType() == pCurrent->GetEventType() &&
                  m_pHighestPriorityEvent->GetBaseEvent()->CanBeInterruptedBySameEvent())
         {
             pNewEvent = m_pHighestPriorityEvent->Clone();
+        }
         }
     }
 
@@ -1298,6 +1310,7 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
 // CPedGroupIntelligence::GetGroupSequenceTaskID's out-of-line copy (5f6580), which only it emits. Its own asm stays linked.
 // the code is the original's, but cl gives the locals other stack slots (iSequenceTaskID and pLeader swap, pVehicle
 // moves), and the inlined SetDefaultTask picks other registers; reordering the declarations made it worse
+// Also tried (2026-11-11): parenthesis searches and valued-locals probes: no change
 CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent &rEvent, CPedGroup *pPedGroup,
                                                                     CPed *pOriginatorPed)
 {

@@ -4,6 +4,10 @@
 #include "../Core/Physical.h"
 #include "../Core/Timer.h"
 #include "../Maths/Vector.h"
+// Android's file reaches Camera.h through Physical.h, Entity.h, ModelInfo.h and BaseModelInfo.h, and the original's works
+// out its MIN_HORIZONTAL_ACCEL at startup (84c520, #383): its 0.005 at 85f0f4 is the first .rdata after AEDataStream.cpp's
+// and its store, b612e8, the first .bss after it
+#include "../Core/Camera.h"
 
 void CAEDoorAudioEntity::Reset()
 {

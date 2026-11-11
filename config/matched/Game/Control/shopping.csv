@@ -29,7 +29,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 49b5e0,src/Game/Control/shopping.cpp,?HasPlayerBought@CShopping@@SA_NI@Z,matching,48,90,,,,
 49b610,src/Game/Control/shopping.cpp,?SetPlayerHasBought@CShopping@@SAXI@Z,matching,48,90,,,,
 49b640,src/Game/Control/shopping.cpp,?ShutdownForRestart@CShopping@@SAXXZ,matching,96,90,,,,
-49b6a0,src/Game/Control/shopping.cpp,?LoadStats@CShopping@@SAXXZ,nonmatching,560,90,,,,
+49b6a0,src/Game/Control/shopping.cpp,?LoadStats@CShopping@@SAXXZ,matching,560,90,,,,
 49b8d0,src/Game/Control/shopping.cpp,?LoadPrices@CShopping@@SAXPBD@Z,matching,784,90,,,,
 49bbe0,src/Game/Control/shopping.cpp,?LoadShop@CShopping@@SAXPBD@Z,matching,496,90,,,,
 49bdd0,src/Game/Control/shopping.cpp,?AddPriceModifier@CShopping@@SAXIH@Z,matching,128,90,,,,

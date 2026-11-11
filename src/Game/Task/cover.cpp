@@ -48,7 +48,9 @@ void CCover::Init()
 // inline in the switch above matches. Nesting the tests, a copy or a reference to the speed, a float for the magnitude,
 // CMaths::Sqrt of MagnitudeSqr, moving i and pVeh, and 0 to 63 declarations ahead of the file don't change it. The node is
 // written out because CPtrListDoubleLink::Add has a `new`, so the logging compiler has no line for it and it stays a call
-// where the original inlines it
+// where the original inlines it. Also tried (2026-11-11): the parentheses search, 1-8 valued-local probes, the squares
+// written out in all six orders (cl gives the same code for each), Android's single `if`, m_vecMoveSpeed directly, and
+// the 2D distance as a local, FromSubtract or CVector2D: still 6 bytes
 void CCover::Update()
 {
     if (CReplay::Mode == 1)

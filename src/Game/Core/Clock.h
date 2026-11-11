@@ -33,7 +33,8 @@ public:
     static bool GetIsTimeInRange(uint8 nStartHour, uint8 nEndHour);
     static float GetMinutesSinceMidnight()
     {
-        return ms_nGameClockHours * 60 + ms_nGameClockMinutes + ms_nGameClockSeconds / 60.0f;
+        // the parentheses round the seconds bring CTimeCycle::CalcColoursForPoint's draft closer (#1706)
+        return ms_nGameClockHours * 60 + ms_nGameClockMinutes + (ms_nGameClockSeconds / 60.0f);
     }
     static void StoreClock();
     static void RestoreClock();

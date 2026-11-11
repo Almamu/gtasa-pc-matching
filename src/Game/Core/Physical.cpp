@@ -1428,6 +1428,7 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
 // ours, and in the last it pops a dead value later. Declaring the masses before or between the magnitudes moved the
 // loads too far or not at all. The parentheses round the dot products and magnitudes (a greedy search, as in #1706)
 // took it from 140 bytes to 70; round a lone call they'd be a FAKEMATCH like #1713's
+// Also tried (#6, 2026-11-11): 1 to 7 extra valued locals (70 bytes at best).
 bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint)
 {
     if (m_nPhysicalFlags.bPedPhysics && pPhysical->m_nPhysicalFlags.bPedPhysics)
@@ -2047,7 +2048,10 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
 // 12 bytes higher in the original), the ped branches' dot products (the original loads the normal's x first, as in
 // ApplyCollision(CEntity *)), a negated vector scaled y, z, x (549961) where ours goes x, y, z, and one sum of
 // products in another order (549cb2). Dead locals at the top (1 to 7) moved none of it. Ignoring stack offsets only
-// 24 instructions differ (two `int x = 0; x++;` at the top make it 18, which flips the x terms' tie as in #1153);
+// 22 instructions differ (two `int x = 0; x++;` at the top take off the x terms' tie as in #1153); the infinite-mass
+// test sets bPhysicalMovingInfiniteMass before clearing bThisStandingOnPhysical, as the original stores them. The 12 bytes
+// are vecSpeedB: the original has it at the bottom of the frame (esp+34h in the ped branch), ours at the top; a
+// separate CVector for the ped branch's copy is far off (100 instructions);
 // swapping any one DotProduct's operands, or a `CVector v; v = ...;` form for vecCOMa/vecCOMb, is further off
 bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                float &fImpulseMagnitudeB)
@@ -2112,8 +2116,8 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
     if ((pPhysical->m_nPhysicalFlags.bInfiniteMass && !pPhysical->m_nPhysicalFlags.bInfiniteMassFixed) ||
         (pPhysical->m_pAttachToEntity && !pPhysical->m_nPhysicalFlags.bHangingPhysics))
     {
-        bThisStandingOnPhysical = false;
         bPhysicalMovingInfiniteMass = true;
+        bThisStandingOnPhysical = false;
     }
 
     CVector vecCOMa = Multiply3x3(GetMatrix(), m_vecCOM);
@@ -2636,6 +2640,8 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 // instructions up to the epilogue (ours schedules `mov al, 1` before the pops in the copy, as for any non-final return).
 // Swapping the ped-ped Va's operands fixes its x term but flips y and z (the original has m_vecMoveSpeed first in all
 // three): it's the locals-count tie of #1153. Sharing one report tail for the last two branches is 0x59 bytes short
+// Also tried (2026-11-11): valued-locals probes (103 differing instructions, 101 at best) and the ped-ped branch without
+// its own return false (113)
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {

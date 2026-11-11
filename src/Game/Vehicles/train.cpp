@@ -928,8 +928,6 @@ void CTrain::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, b
     }
 }
 
-#ifdef NONMATCHING
-// the same instructions, but for where the last few loads and stores fall: the original's z of the result shares y's slot
 void CTrain::FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector *pCoors)
 {
     for (Int32 Node = 0; Node < NumTrackNodes[Track]; Node++)
@@ -939,16 +937,12 @@ void CTrain::FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector *
         float Dist2 = pTrackNodes[Track][NextNode].GetLengthFromStart() - Position;
         if (Dist1 >= 0.0f && Dist2 >= 0.0f)
         {
-            CVector vecResult =
-                (pTrackNodes[Track][Node].GetCoors() * Dist2 + pTrackNodes[Track][NextNode].GetCoors() * Dist1) /
-                (Dist1 + Dist2);
-            *pCoors = vecResult;
+            *pCoors = (pTrackNodes[Track][Node].GetCoors() * Dist2 + pTrackNodes[Track][NextNode].GetCoors() * Dist1) /
+                      (Dist1 + Dist2);
             return;
         }
     }
 }
-
-#endif
 
 void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Size, CEntity *pException,
                                                   bool bOnlyVehicles)
@@ -1574,6 +1568,10 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // track's loop does here too, where cl squares y first and pops it (fld st(0); fmulp), 4 bytes shorter, which also
 // makes the loop's jnp back short. A TrackCoors or difference local in that loop, a dead PreviousNode,
 // `GenTrain_Direction == true`, a for loop, the direction stored as `!= 0`, FromSubtract and a CVector2D don't change it.
+// Nor do the SF block's own Dist, an extra scope, the tests turned round, 0 to 63 struct pads just ahead of the function,
+// moving the function in the file or dead locals. What does move it is the main track's loop: with no operator- in its
+// distance (one `Dist = Dist + 1.0f` or `Dist = x - Center.x`) the SF loop keeps y as the original does, and a dead
+// `if (false)` operator- just before the SF block makes the SF block's first distance pop y too (2026-11-11-1646).
 // SetTrainSpeed is called, not inlined, only with the station loop as a while: with Android's `for` the logging
 // compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
 // The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq

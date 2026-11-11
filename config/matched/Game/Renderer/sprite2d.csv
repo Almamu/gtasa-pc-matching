@@ -35,5 +35,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7284b0,src/Game/Renderer/sprite2d.cpp,?Draw@CSprite2d@@QAEXABVCRect@@ABVCRGBA@@111@Z,matching,112,90,,,,
 728520,src/Game/Renderer/sprite2d.cpp,?Draw@CSprite2d@@QAEXMMMMMMMMABVCRGBA@@@Z,matching,144,90,,,,
 7285b0,src/Game/Renderer/sprite2d.cpp,?Draw2DPolygon@CSprite2d@@SAXMMMMMMMMABVCRGBA@@@Z,matching,144,90,,,,
-728640,src/Game/Renderer/sprite2d.cpp,?DrawBarChart@CSprite2d@@SAXMMGEMC_N0VCRGBA@@1@Z,nonmatching,1104,90,,,,
+728640,src/Game/Renderer/sprite2d.cpp,?DrawBarChart@CSprite2d@@SAXMMGEMC_N0VCRGBA@@1@Z,matching,1104,90,,,,
 855340,src/Game/Renderer/sprite2d.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

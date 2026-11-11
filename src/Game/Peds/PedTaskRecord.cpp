@@ -140,12 +140,14 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithTask(
     return pRecord;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CPedIntelligence::HasEvent (608320) for
+// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // Three bytes long. The original keeps m_pEvent in ecx from the vacancy test and tests it again without a load, while m_pPed
 // is loaded a second time after `cmp [m_pPed], edi`. With `r` for the vacancy test as well, m_pEvent is shared but the
 // compiler jumps past the test of m_pPed that follows, moving that block; with ms_scriptedTasks[i] there, as here, nothing
 // else differs but m_pEvent is loaded twice. Tried without change: the test spelled out, IsVacant as if/return either way
 // round, == false, a bool local, an empty if, a CPed * local and accessors.
+// Also tried (#241, 2026-11-11): the call-argument parentheses search.
 void CPedScriptedTaskRecord::Process()
 {
     for (int i = 0; i < 128; i++)
@@ -197,7 +199,6 @@ void CPedScriptedTaskRecord::Process()
         }
     }
 }
-#endif
 
 int CPedScriptedTaskRecord::GetStatus(const CPed *pPed, const int iCommandType)
 {

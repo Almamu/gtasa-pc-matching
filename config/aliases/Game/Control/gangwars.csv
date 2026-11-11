@@ -57,6 +57,7 @@ name,label
 ?NavigationZoneArray@CTheZones@@2PAVCZone@@A,_ZN9CTheZones19NavigationZoneArrayE
 ?NumSpecificZones@CGangWars@@2HA,_ZN9CGangWars16NumSpecificZonesE
 ?PickZoneToAttack@CGangWars@@SA_NXZ,_ZN9CGangWars16PickZoneToAttackEv
+?PlaceOnRoadProperly@CAutomobile@@QAEXXZ,_ZN11CAutomobile19PlaceOnRoadProperlyEv
 ?PointOfAttack@CGangWars@@2VCVector@@A,_ZN9CGangWars13PointOfAttackE
 ?Provocation@CGangWars@@2MA,_ZN9CGangWars11ProvocationE
 ?RadarBlip@CGangWars@@2HA,_ZN9CGangWars9RadarBlipE

@@ -102,7 +102,8 @@ int16 CPad::GetSteeringLeftRight()
     if (DisablePlayerControls)
         return 0;
 
-    // FAKEMATCH (#884): a statement per case in this file, as stacked labels lose the original's jump table
+    // A statement per case in this file: the binary's jump tables have an entry for each mode, which stacked labels
+    // would turn into compares (as in CFont::SetScaleLang)
     switch (Mode)
     {
     case 0:
@@ -868,8 +869,7 @@ Bool8 CPad::SniperZoomIn()
     case 0:
     case 1:
     case 3:
-        // FAKEMATCH (#884): the cast is only there for mov eax, 1
-        return (Int32)(NewState.LeftShoulder2 || NewState.ButtonSquare);
+        return (NewState.LeftShoulder2 || NewState.ButtonSquare) ? TRUE : FALSE;
     case 2:
         return NewState.ButtonTriangle != 0;
     }
@@ -886,8 +886,7 @@ Bool8 CPad::SniperZoomOut()
     case 0:
     case 1:
     case 3:
-        // FAKEMATCH (#884): the cast is only there for mov eax, 1
-        return (Int32)(NewState.RightShoulder2 || NewState.ButtonCross);
+        return (NewState.RightShoulder2 || NewState.ButtonCross) ? TRUE : FALSE;
     case 2:
         return NewState.ButtonSquare != 0;
     }

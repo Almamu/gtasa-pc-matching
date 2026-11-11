@@ -1112,10 +1112,7 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
     }
 }
 
-#ifdef NONMATCHING
-// One instruction is out of place: the original loads pNode after the first fadd of sectorCentreX, and this loads it
-// before. Moving the load down in the source does that, but then pList goes in esi where the original has edx: any
-// other definition between pList and pNode does it. Tried pList in each position, and CPtrList and CPtrListSingleLink.
+// The parentheses round the products load pNode after the first fadd, as the original does
 void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
 {
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 30 && BlockY < 30)
@@ -1126,8 +1123,9 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
         float distance;
         bool bPrioritySector = false;
 
-        float sectorCentreX = (BlockX - 15) * 200.0f + 100.0f;
-        float sectorCentreY = (BlockY - 15) * 200.0f + 100.0f;
+        // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
+        float sectorCentreX = ((BlockX - 15) * 200.0f) + 100.0f;
+        float sectorCentreY = ((BlockY - 15) * 200.0f) + 100.0f;
         float diffX = sectorCentreX - ms_vecCameraPosition.x;
         float diffY = sectorCentreY - ms_vecCameraPosition.y;
         float distSqr = diffX * diffX + diffY * diffY;
@@ -1164,7 +1162,6 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
         }
     }
 }
-#endif
 
 int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix)
 {
@@ -1232,6 +1229,9 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 #ifdef NONMATCHING
 // Everything matches up to the second CWorldScan::ScanWorld, whose three pushes the original schedules among the first
 // few frustumTri stores, as it does before the first one. Here they stay after all ten, for the same statements.
+// Also tried: parenthesis searches, valued-locals probes (no change), each block in its own scope with its own array, two
+// arrays, * 0.005f, casts. Only extra IL nodes move the pushes: the product terms of the second block's first six lines in
+// parentheses give 76 bytes, nested 3-6 deep 36, so the pushes follow the node count of those lines, not a natural form
 void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;

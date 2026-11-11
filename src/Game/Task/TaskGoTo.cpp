@@ -64,6 +64,10 @@ const float g_VehicleAtRestSqr = 0.015625f;
 // the cosine of 22.5 degrees, which cl works out at startup (the file's static initializer at 852840)
 const float g_PedIkDiffDot = CMaths::Cos(PI / 8.0f);
 
+// a cosine ease from 1 down to 0 over s in [0, 1] (placeholder name), as both CalcBlendRatio functions write it.
+// Its own parentheses are what they need, as written out once cl factors it into (Cos(s * PI) + 1.0f) * 0.5f (#998)
+#define UNK_MACRO_66E710(s) ((CMaths::Cos((s) * PI) * 0.5f) + 0.5f)
+
 CTaskSimpleGoTo::CTaskSimpleGoTo(const int iMoveState, const CVector &vTarget, const float fTargetRadius)
     : CTaskSimple(),
       m_iMoveState(iMoveState),
@@ -1164,10 +1168,7 @@ float CTaskComplexFollowPointRoute::CalcBlendRatio(CPed *ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        // FAKEMATCH (#998): two statements, as in one expression cl factors Cos(s * PI) * 0.5f + 0.5f into
-        // (Cos(s * PI) + 1.0f) * 0.5f, where the original multiplies and then adds
-        m = CMaths::Cos(s * PI) * 0.5f;
-        m += 0.5f;
+        m = UNK_MACRO_66E710(s);
         if (slowing)
             m *= m_SpeedDecreaseAmt;
         else
@@ -1428,6 +1429,9 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 // One byte: vec_to_next's m_pPointRoute->Get(index) is lea edi, [edx + edi + 4] in the original (route, then index) and
 // lea edi, [edi + edx + 4] here, though CTaskComplexFollowPointRoute::CalcGoToTaskType, written the same, matches with
 // the latter. An assignment to a declared vector, as for vec_to_current, made it worse.
+// Also no change (2026-11-11): every parentheses search, 1-8 valued dummy locals, parentheses round either Get() or
+// either waypoint call, and leaving out each other draft; Android's ternary index, >= PEDMOVE_JOG and direct
+// initialisation were worse. The original FollowPointRoute's copy has [edi + edx + 4], so the two sources differ.
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -1700,9 +1704,7 @@ float CTaskComplexFollowNodeRoute::CalcBlendRatio(CPed *ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        // FAKEMATCH (#998): as in CTaskComplexFollowPointRoute::CalcBlendRatio
-        m = CMaths::Cos(s * PI) * 0.5f;
-        m += 0.5f;
+        m = UNK_MACRO_66E710(s);
         if (slowing)
             m *= m_SpeedDecreaseAmt;
         else
@@ -2257,24 +2259,26 @@ bool8 CTaskComplexWanderGang::CanJoinGang()
     return false;
 }
 
-// FAKEMATCH (#1131): the squares written out over a local, where MagnitudeSqr() on the difference sums the first
-// one's squares z, x, y (the original sums z, y, x in both)
+// FromSubtract where Android has operator-: with the difference, MagnitudeSqr() sums the first block's squares z, x, y
+// where the original sums z, y, x in both (docs/symptoms/2026-11-11-1511)
 float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
 {
     float distSqNext, distSqLast;
     if (!m_NextNode.IsEmpty() && ThePaths.IsRegionLoaded(m_NextNode))
     {
-        CVector vDiff =
-            ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition();
-        distSqNext = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+        CVector vDiff;
+        vDiff.FromSubtract(ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors(),
+                           pPed->GetPosition());
+        distSqNext = vDiff.MagnitudeSqr();
     }
     else
         distSqNext = 999999.0f;
     if (!m_LastNode.IsEmpty() && ThePaths.IsRegionLoaded(m_LastNode))
     {
-        CVector vDiff =
-            ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors() - pPed->GetPosition();
-        distSqLast = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+        CVector vDiff;
+        vDiff.FromSubtract(ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors(),
+                           pPed->GetPosition());
+        distSqLast = vDiff.MagnitudeSqr();
     }
     else
         distSqLast = 999999.0f;
@@ -2426,10 +2430,11 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 
 #ifdef NONMATCHING
 // The first loop's induction: the original keeps i in edi as a byte offset (lea esi, [esp + edi + 0x50] for
-// &nearbyPeds[i], cmp edi, 0x40) and reloads sphere from its argument after the loop, where cl walks ppNearbyPeds with
-// a pointer, counts down in a stack slot (4 more bytes of frame) and keeps sphere in ebp. An if/else, a local for the
-// ped, separate loops for accountedPeds before or after, the stores in either order and the Set after the pointer
-// didn't change it.
+// &nearbyPeds[i], cmp edi, 0x40), where cl walks ppNearbyPeds with a pointer and counts down in a stack slot (4 more
+// bytes of frame). Android's pPed local is 132 bytes off; the original's if/else storing each arm was 181. Also tried:
+// separate loops for accountedPeds before or after, the stores in either order, the Set after the pointer, and (gc7)
+// a while, a do/while and a for with no initialiser, i unsigned or declared first, a ternary (the frame comes right, 133),
+// NULL stored first, nested ifs, and the arms through a reference.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
@@ -2439,10 +2444,10 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped
     int i;
     for (i = 0; i < 16; i++)
     {
+        CPed *pPed = NULL;
         if (ppNearbyPeds[i] != m_pOtherPed && !CPedGroups::AreInSameGroup(&ped, (CPed *)ppNearbyPeds[i]))
-            nearbyPeds[i] = (CPed *)ppNearbyPeds[i];
-        else
-            nearbyPeds[i] = NULL;
+            pPed = (CPed *)ppNearbyPeds[i];
+        nearbyPeds[i] = pPed;
         accountedPeds[i] = NULL;
     }
     // start with a sphere round the other ped and grow it over every nearby ped (outside the ped's own group) it
@@ -3726,6 +3731,8 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 // Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the
 // stack after the loops), where cl leaves it in ecx and saves ebx later; the second loop's unrolled body and the
 // epilogues' pops follow from that. The code is otherwise the same.
+// Also unchanged (464 bytes, 2026-11-11): 1-8 valued dummy locals, every parentheses search, N read before the size
+// test, no else after the early return, GetSubTaskType() passed directly.
 CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -3867,7 +3874,10 @@ CTask *CTaskComplexGotoDoorAndOpen::Clone() const
 // 11 bytes long: the original stores the first target into m_target1 only after computing the second, from the same
 // stack temporary, and the two branches' stores merge; here each branch's targets get their own temporaries. Writing
 // the targets straight into the members, through locals declared before the if, or as conditionals all came out
-// further off
+// further off. (nearmiss3) The tail as `else if (m_bDoor) return NULL;` then the !m_bDoor block takes it from 41 differing
+// instructions to 14 and merges the branches' stores; left: the original loads target1.x into eax before working out
+// target2, whose x then reuses target1's slot. Targets declared before the if, written straight into m_target2, or
+// Android's `vec` copy were further off; the parentheses search found nothing
 CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->IsPlayer())
@@ -3917,13 +3927,11 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
         CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target1, 0.35f, false, false);
         return p;
     }
-    else if (!m_bDoor)
-    {
-        m_bOpenedDoor = true;
-        CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.5f, false, false);
-        return p;
-    }
-    return NULL;
+    else if (m_bDoor)
+        return NULL;
+    m_bOpenedDoor = true;
+    CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.5f, false, false);
+    return p;
 }
 #endif
 

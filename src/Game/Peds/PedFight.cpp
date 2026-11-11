@@ -159,6 +159,7 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 // bike's scale as an if. Putting nHitType = WEAPONTYPE_RAMMEDBYCAR back after the bounce's audio gives the original's
 // frame, with that one extra store, so the extra slot is probably cl's symbol numbering (unconfirmed); moving fDist's
 // declaration or using fVehicleFront for it left the slot.
+// (nearmiss3: the parentheses search over the ApplyForce block changed nothing.)
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
     int nActiveTaskType = CTaskTypes::TASK_NONE;

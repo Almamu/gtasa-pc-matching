@@ -1169,18 +1169,15 @@ void CPostEffects::InfraredVision(RwRGBA colour, RwRGBA colourMain)
     SetFilterMainColour(pDrawBuffer, colourMain);
 }
 
-#ifdef NONMATCHING
 // inlined into SetupBackBufferVertex, its one caller: there's no copy of its own
 RwRaster *CPostEffects::RasterCreatePostEffects(RwRect rect)
 {
     return RwRasterCreate(rect.w, rect.h, RwRasterGetDepth(RwCameraGetRaster(Scene.camera)), rwRASTERTYPECAMERATEXTURE);
 }
 
-// PC's front buffer is the camera raster's size rounded up to the next power of two, where Android's is 64x64.
-// Everything up to the vertices matches. The original keeps w and h in stack slots and divides by them there, four
-// fdivs; here cl takes one reciprocal of each and multiplies (or, dividing by rect.w and rect.h directly, divides by
-// registers). Tried: the four quotients in either order, (0.5f + h) and (h + 0.5f), w and h declared before u..V, and
-// rect.w and rect.h in place of w and h.
+// PC's front buffer is the camera raster's size rounded up to the next power of two, where Android's is 64x64. The
+// quotients divide by rect.w and rect.h, not by w and h: cl converts each once and divides by its stack copy, as the
+// original does, where dividing by the float locals makes it take one reciprocal of each and multiply
 void CPostEffects::SetupBackBufferVertex()
 {
     RwRect rect;
@@ -1216,10 +1213,10 @@ void CPostEffects::SetupBackBufferVertex()
     RwReal w = rect.w;
     RwReal h = rect.h;
     RwReal u, v, U, V;
-    u = 0.5f / w;
-    v = 0.5f / h;
-    U = (w + 0.5f) / w;
-    V = (0.5f + h) / h;
+    V = (0.5f + h) / rect.h;
+    v = 0.5f / rect.h;
+    U = (w + 0.5f) / rect.w;
+    u = 0.5f / rect.w;
     RwReal zero = 0.0f;
 
     RwIm2DVertexSetScreenX(&pe_vertex[0], zero);
@@ -1256,10 +1253,11 @@ void CPostEffects::SetupBackBufferVertex()
         HeatHazeFXInit();
     }
 }
-#endif
 
 static float gfFogRadius;
 static float gfFogAngle;
+
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 void CPostEffects::Fog()
 {
@@ -1296,7 +1294,7 @@ void CPostEffects::Fog()
     {
         float radX = cx * 0.5f + gfFogRadius;
         float radY = cy * 0.5f + gfFogRadius;
-        float n = (i * 36.0f + gfFogAngle) * 3.1415927f / 180.0f;
+        float n = DEGTORAD(i * 36.0f + gfFogAngle);
         float x = cx + radX * CMaths::Cos(n);
         float y = cy + radY * CMaths::Sin(n);
         DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
@@ -1306,8 +1304,7 @@ void CPostEffects::Fog()
     {
         float radX = cx * 0.7f + gfFogRadius;
         float radY = cy * 0.7f + gfFogRadius;
-        // FAKEMATCH (#875): the original negates the sum and then scales it; every plain negation folds into -pi/180
-        float n = (0.0f - (i * 36.0f + gfFogAngle)) * 3.1415927f / 180.0f;
+        float n = DEGTORAD(-(i * 36.0f + gfFogAngle));
         float x = cx + radX * CMaths::Cos(n);
         float y = cy + radY * CMaths::Sin(n);
         DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
