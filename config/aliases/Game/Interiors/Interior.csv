@@ -24,6 +24,7 @@ name,label
 ?g_interiorMan@@3VInteriorManager_c@@A,g_interiorMan
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,unk_8d22b0
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?nNoTempObjects@CObject@@2FA,_ZN7CObject14nNoTempObjectsE
 _RwMatrixRotate,_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType
 _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType

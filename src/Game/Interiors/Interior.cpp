@@ -746,9 +746,7 @@ CEntity *Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int3
     return NULL;
 }
 
-#ifdef NONMATCHING
-// Everything is in place but for -width * 0.5f + x, which has no neg here (see GetTileCentre). With float locals for the three
-// offsets the neg is there, and 14 bytes of scheduling around them are left.
+// Android's sums, with parentheses round each -size * 0.5f: without them cl makes x - size * 0.5f of it, with no neg
 CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x, float y, float z, float rot)
 {
     CColModel &colModel = CModelInfo::GetColModel(pFurn->m_modelIndex);
@@ -756,9 +754,9 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
     CVector bbMax = colModel.GetBoundBox().m_vecMax;
 
     CVector pos;
-    pos.x = x + -m_box->m_width * 0.5f;
-    pos.y = y + -m_box->m_depth * 0.5f;
-    pos.z = z + -m_box->m_height * 0.5f - bbMin.z;
+    pos.x = (-m_box->m_width * 0.5f) + x;
+    pos.y = (-m_box->m_depth * 0.5f) + y;
+    pos.z = (-m_box->m_height * 0.5f) + z - bbMin.z;
 
     if (g_furnitureMan.m_furnitureEntityPool.GetNumItems() > 0)
     {
@@ -831,7 +829,6 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
 
     return NULL;
 }
-#endif
 
 void Interior_c::ResetTiles()
 {
