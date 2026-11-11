@@ -198,6 +198,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 51d100,src/Game/Core/Camera.cpp,?Process_DW_PlaneCam3@CCam@@QAE_N_N@Z,matching,736,90,,,,
 51d3e0,src/Game/Core/Camera.cpp,?Run@CIdleCam@@QAEXXZ,matching,144,90,,,,
 51d470,src/Game/Core/Camera.cpp,?Process_Fixed@CCam@@QAEXABVCVector@@MMM@Z,matching,768,90,,,,
+51d770,src/Game/Core/Camera.cpp,?IsItTimeForNewcam@CCamera@@QAE_NHH@Z,matching,3568,90,,,,
 520190,src/Game/Core/Camera.cpp,?CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z,matching,1280,90,,,,
 522c80,src/Game/Core/Camera.cpp,?Process@CIdleCam@@QAE_NXZ,matching,192,90,,,,
 5267c0,src/Game/Core/Camera.cpp,?ProcessObbeCinemaCameraCar@CCamera@@QAEXXZ,matching,400,90,,,,

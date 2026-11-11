@@ -5817,6 +5817,304 @@ void CCamera::UpdateTargetEntity()
 
 float gRadiusScalarForLengthToVehicle = 0.2939f;
 
+bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
+{
+    CVector Diff;
+    float NearClipWheelCam = 0.6f;
+    float NearClipCarOnFloor = 0.0f;
+
+    if (MovieCamMode < 0)
+        return true;
+
+    static float maxTimeForAnyCam = 20000.0f;
+    static float aNewReasonableMaxTimeForSomeCams = 15000.0f;
+
+    float t = CTimer::GetTimeInMilliseconds();
+    float tExpired = t - TimeWhenStarted;
+
+    if (tExpired > maxTimeForAnyCam)
+        return true;
+
+    float fStickX = CPad::GetPad(0)->GetRightStickX();
+
+    // PC's flag is set while the stick is back near the middle, where Android's is set once it has switched
+    static bool gRightStickCinematicCameraSwitchReturnedToZero = true;
+    float stickXAbs = CMaths::Abs(fStickX);
+    float stickRange = 128.0f;
+    if (stickXAbs <= stickRange * 0.25f)
+    {
+        gRightStickCinematicCameraSwitchReturnedToZero = true;
+    }
+    else if (stickXAbs > stickRange * 0.75f && gRightStickCinematicCameraSwitchReturnedToZero)
+    {
+        if (fStickX > 0.0f)
+            gCinematicModeSwitchDir = 1;
+        else
+            gCinematicModeSwitchDir = -1;
+        gRightStickCinematicCameraSwitchReturnedToZero = false;
+        return true;
+    }
+
+    switch (MovieCamMode)
+    {
+    case MOVIECAM0:
+    {
+        CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+        if (pVehicle)
+        {
+            if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != 460)
+                    return true;
+            }
+
+            if (pVehicle->GetModelIndex() == 432)
+                return true;
+
+            if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false,
+                                               false, false, false, false))
+                return true;
+        }
+        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
+            return true;
+
+        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        break;
+    }
+    case MOVIECAM1:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (FindPlayerVehicle(-1, false))
+        {
+            if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != 460)
+                    return true;
+            }
+        }
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        Diff.z = 0.0f;
+        if (Diff.Magnitude() > 40.0f && DotProduct(FindPlayerSpeed(-1), Diff) > 0.0f)
+            return true;
+        if (Diff.Magnitude() < 4.5f)
+            return true;
+        break;
+    case MOVIECAM2:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (FindPlayerVehicle(-1, false))
+        {
+            if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != 460)
+                    return true;
+            }
+        }
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        Diff.z = 0.0f;
+        if (Diff.Magnitude() < 2.0f)
+        {
+            float TempNearClip = Diff.Magnitude() * 0.5f;
+            if (TempNearClip < 0.05f)
+                TempNearClip = 0.05f;
+            SetNearClipScript(TempNearClip);
+        }
+        if ((Diff.Magnitude() > 29.0f && DotProduct(FindPlayerSpeed(-1), Diff) > 0.0f) || Diff.Magnitude() < 2.0f)
+            return true;
+        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        break;
+    case MOVIECAM3:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        Diff.z = 0.0f;
+        if (Diff.Magnitude() > 48.0f && DotProduct(FindPlayerSpeed(-1), Diff) > 0.0f)
+            return true;
+        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        break;
+    case MOVIECAM4:
+        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 3000)
+            return true;
+        break;
+    case MOVIECAM5:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (FindPlayerVehicle(-1, false))
+        {
+            if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != 460)
+                    return true;
+            }
+        }
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        Diff.z = 0.0f;
+        if (Diff.Magnitude() > 38.0f && DotProduct(FindPlayerSpeed(-1), Diff) > 0.0f)
+            return true;
+        break;
+    case MOVIECAM6:
+        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 3000)
+            return true;
+        break;
+    case MOVIECAM7:
+        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 2000 && !FindPlayerVehicle(-1, false)->GetIsOnScreen())
+            return true;
+        break;
+    case MOVIECAM8:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (FindPlayerVehicle(-1, false))
+        {
+            if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != 460)
+                    return true;
+            }
+        }
+        if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false,
+                                           false, false, false, false))
+            return true;
+        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 1000)
+            return true;
+        SetNearClipScript(NearClipWheelCam);
+        break;
+    // five empty labels, from the line table's gap between case 8 and case 15 (the values are unknowable; any five
+    // the switch doesn't handle do): SimplifyCFG drops them and moves cases 29..25 into their slots, which puts case
+    // 24 (its inlined TheCamera load) first in instruction selection's order, as the literal pool has it. Six labels
+    // would move 24 too.
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        break;
+    case MOVIECAM15:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (!FindPlayerVehicle(-1, false))
+            break;
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        Diff.z = 0.0f;
+        if (Diff.Magnitude() > 44.0f && DotProduct(FindPlayerSpeed(-1), Diff) > 0.0f)
+            return true;
+        if (Diff.Magnitude() < 3.0f)
+            return true;
+        break;
+    case MOVIECAM16:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (!FindPlayerVehicle(-1, false))
+            break;
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        Diff.z = 0.0f;
+        if (Diff.Magnitude() > 50.0f)
+            return true;
+        if (Diff.Magnitude() < 3.0f)
+            return true;
+        break;
+    case MOVIECAM17:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (!FindPlayerVehicle(-1, false))
+            break;
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        Diff.z = 0.0f;
+        if (Diff.Magnitude() > 50.0f && DotProduct(FindPlayerSpeed(-1), Diff) > 0.0f)
+            return true;
+        if (Diff.Magnitude() < 2.0f)
+            return true;
+        break;
+    case MOVIECAM18:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        if (Diff.Magnitude() > 57.0f)
+            return true;
+        if (Diff.Magnitude() < 1.0f)
+            return true;
+        break;
+    case MOVIECAM19:
+        if (tExpired > aNewReasonableMaxTimeForSomeCams)
+            return true;
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(-1), m_vecFixedModeSource, true, false, false, false, false,
+                                           false, false))
+            return true;
+        Diff = FindPlayerCoors(-1) - m_vecFixedModeSource;
+        Diff.z = 0.0f;
+        if (Diff.Magnitude() > 36.0f)
+            return true;
+        if (Diff.Magnitude() < 2.0f)
+            return true;
+        break;
+    // the cinematic cams' checks pass true here, where Android's pass false
+    case MOVIECAM20:
+        if (!Cams[ActiveCam].Process_DW_HeliChaseCam(true))
+            return true;
+        break;
+    case MOVIECAM21:
+        if (!Cams[ActiveCam].Process_DW_CamManCam(true))
+            return true;
+        break;
+    case MOVIECAM22:
+        if (!Cams[ActiveCam].Process_DW_BirdyCam(true))
+            return true;
+        break;
+    case MOVIECAM23:
+        if (!Cams[ActiveCam].Process_DW_PlaneSpotterCam(true))
+            return true;
+        break;
+    case MOVIECAM24:
+        if (!Cams[ActiveCam].Process_DW_DogFightCam(true))
+            return true;
+        break;
+    case MOVIECAM25:
+        if (!Cams[ActiveCam].Process_DW_FishCam(true))
+            return true;
+        break;
+    case MOVIECAMPLANE1:
+        if (!Cams[ActiveCam].Process_DW_PlaneCam1(true))
+            return true;
+        break;
+    case MOVIECAMPLANE2:
+        if (!Cams[ActiveCam].Process_DW_PlaneCam2(true))
+            return true;
+        break;
+    case MOVIECAMPLANE3:
+        if (!Cams[ActiveCam].Process_DW_PlaneCam3(true))
+            return true;
+        break;
+    case CAM_ON_A_STRING_LAST_RESORT:
+        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
+            return true;
+        break;
+    }
+    return false;
+}
+
 // after every other function with statics, so that its guard ($S) comes after theirs. PC's gSpeedToConsiderZoomOut is
 // 0.01, compared squared, where Android's is 0.0001
 bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
