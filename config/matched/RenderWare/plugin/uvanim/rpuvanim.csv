@@ -11,7 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7cbd80,src/RenderWare/plugin/uvanim/rpuvanim.c,__rpUVAnimCreateConsistantMatrices,nonmatching,128,90,,,,
 7cbe00,src/RenderWare/plugin/uvanim/rpuvanim.c,_CreateDummyAnim,matching,288,90,,,,
 7cbf20,src/RenderWare/plugin/uvanim/rpuvanim.c,_UVAnimSize,matching,80,90,,,,
-7cbf70,src/RenderWare/plugin/uvanim/rpuvanim.c,__rpUVAnimCustomDataStreamRead,nonmatching,96,5e,,,,
+7cbf70,src/RenderWare/plugin/uvanim/rpuvanim.c,__rpUVAnimCustomDataStreamRead,matching,96,90,,,,
 7cbfd0,src/RenderWare/plugin/uvanim/rpuvanim.c,__rpUVAnimCustomDataStreamWrite,matching,64,90,,,,
 7cc010,src/RenderWare/plugin/uvanim/rpuvanim.c,__rpUVAnimCustomDataStreamGetSize,matching,16,90,,,,
 7cc020,src/RenderWare/plugin/uvanim/rpuvanim.c,_RpUVAnimCreate,nonmatching,160,5d,,,,

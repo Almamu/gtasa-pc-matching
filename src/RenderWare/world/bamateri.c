@@ -249,13 +249,6 @@ RpMaterialChunkInfo *_rpMaterialChunkInfoRead(RwStream *stream, RpMaterialChunkI
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044). That compiler inlines
- * RpMaterialCreate and RpMaterialDestroy (three times): cl inlines RpMaterialDestroy by itself at /d2inlS100, and
- * RpMaterialCreate only when it's __forceinline (early=130 against a limit of 105). With that, all that differs is the
- * frame: the original keeps the inlined RpMaterialCreate's color in stream's argument slot, as stream
- * is in ebx, which puts version and size at esp+0 and +4 and the RwError at +8; cl gives the color the RwError's slot
- * and so has version and size at +8 and +0xc. */
 RpMaterial *RpMaterialStreamRead(RwStream *stream)
 {
     RwUInt32 size, version;
@@ -321,7 +314,6 @@ RpMaterial *RpMaterialStreamRead(RwStream *stream)
         return NULL;
     }
 }
-#endif
 
 RwUInt32 RpMaterialStreamGetSize(const RpMaterial *material)
 {
@@ -335,10 +327,6 @@ RwUInt32 RpMaterialStreamGetSize(const RpMaterial *material)
     return size;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044). All that differs is the
- * four return NULLs: that compiler gives each its own epilogue right after its test, returning the failed call's 0 left
- * in eax, while cl shares one epilogue with an "xor eax, eax" between them. RpMaterialStreamGetSize is inlined by both. */
 const RpMaterial *RpMaterialStreamWrite(const RpMaterial *material, RwStream *stream)
 {
     RpMaterialChunkInfo matChunk;
@@ -370,7 +358,6 @@ const RpMaterial *RpMaterialStreamWrite(const RpMaterial *material, RwStream *st
 
     return material;
 }
-#endif
 
 #ifdef NONMATCHING
 /* As _rpReadAtomicRights in baclump.c: the original gives the first `return NULL` its own `pop esi / ret` */

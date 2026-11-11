@@ -1077,11 +1077,7 @@ RwBool RpWorldValidatePlugins(RpWorld *world)
     return valid;
 }
 
-/* static in Android: only a draft takes its address, and the matching build would drop it */
-#ifdef NONMATCHING
-static
-#endif
-void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
+static void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
 {
     if (RWWORLDGLOBAL(worldListFreeList))
     {
@@ -1096,10 +1092,6 @@ void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
- * first return NULL: that compiler returns right after the test, with the failed call's 0 left in eax, where cl jumps
- * to the second one's xor eax, eax. */
 static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldModule.globalsOffset = offset;
@@ -1122,12 +1114,7 @@ static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     return instance;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
- * returns after _rpWorldObjRegisterExtensions and _rpClumpRegisterExtensions: that compiler returns right after each
- * test, with the failed call's 0 left in eax, where cl jumps to the first one's xor eax, eax. */
 RwBool RpWorldPluginAttach(void)
 {
     RwInt32 state;
@@ -1163,4 +1150,3 @@ RwBool RpWorldPluginAttach(void)
 
     return TRUE;
 }
-#endif

@@ -96,10 +96,6 @@ RwUInt32 RwTextureStreamGetSize(const RwTexture *texture)
     return size;
 }
 
-#ifdef NONMATCHING
-/* The SDK's compiler (48 build 9044) gives each return NULL its own epilogue and returns the failed call's 0 left in
- * eax. cl shares one epilogue between them, jumping back to the first, with an xor eax, eax. Returning the call's result
- * instead drops the xor but moves the shared epilogue to the end. */
 const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream)
 {
     RwTextureStreamFlags flags;
@@ -152,12 +148,7 @@ const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream
 
     return texture;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's babintex.obj (48 build 9044) has the game's bytes. Everything matches but the failed reads of textureName
- * and textureMask: that compiler gives each its own copy of the restore-and-return, where cl jumps from the first to the
- * second's, as their code is the same. */
 RwTexture *RwTextureStreamRead(RwStream *stream)
 {
     RwUInt32 size, version;
@@ -270,7 +261,6 @@ RwTexture *RwTextureStreamRead(RwStream *stream)
         return NULL;
     }
 }
-#endif
 
 RwInt32 RwTexDictionaryRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                             RwPluginDataChunkWriteCallBack writeCB,
