@@ -2048,7 +2048,10 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
 // 12 bytes higher in the original), the ped branches' dot products (the original loads the normal's x first, as in
 // ApplyCollision(CEntity *)), a negated vector scaled y, z, x (549961) where ours goes x, y, z, and one sum of
 // products in another order (549cb2). Dead locals at the top (1 to 7) moved none of it. Ignoring stack offsets only
-// 24 instructions differ (two `int x = 0; x++;` at the top make it 18, which flips the x terms' tie as in #1153);
+// 22 instructions differ (two `int x = 0; x++;` at the top take off the x terms' tie as in #1153); the infinite-mass
+// test sets bPhysicalMovingInfiniteMass before clearing bThisStandingOnPhysical, as the original stores them. The 12 bytes
+// are vecSpeedB: the original has it at the bottom of the frame (esp+34h in the ped branch), ours at the top; a
+// separate CVector for the ped branch's copy is far off (100 instructions);
 // swapping any one DotProduct's operands, or a `CVector v; v = ...;` form for vecCOMa/vecCOMb, is further off
 bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                float &fImpulseMagnitudeB)
@@ -2113,8 +2116,8 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
     if ((pPhysical->m_nPhysicalFlags.bInfiniteMass && !pPhysical->m_nPhysicalFlags.bInfiniteMassFixed) ||
         (pPhysical->m_pAttachToEntity && !pPhysical->m_nPhysicalFlags.bHangingPhysics))
     {
-        bThisStandingOnPhysical = false;
         bPhysicalMovingInfiniteMass = true;
+        bThisStandingOnPhysical = false;
     }
 
     CVector vecCOMa = Multiply3x3(GetMatrix(), m_vecCOM);
