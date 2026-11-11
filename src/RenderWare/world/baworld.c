@@ -1092,6 +1092,10 @@ static void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
+#ifdef NONMATCHING
+/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
+ * first return NULL: that compiler returns right after the test, with the failed call's 0 left in eax, where cl jumps
+ * to the second one's xor eax, eax. */
 static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldModule.globalsOffset = offset;
@@ -1114,6 +1118,12 @@ static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     return instance;
 }
+#endif
+
+#ifndef NONMATCHING
+/* static in Android; still a draft, so the matching build takes the original's */
+void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size);
+#endif
 
 RwBool RpWorldPluginAttach(void)
 {
