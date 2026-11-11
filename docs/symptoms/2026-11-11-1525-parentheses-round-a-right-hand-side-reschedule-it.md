@@ -29,3 +29,9 @@ constructor call (`CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f))` i
 copy of its result into a by-value argument (`CWorld::RemoveFallenPeds`/`RemoveFallenCars`). Round a lone `DotProduct`
 it fixed a store's place (`ApplySpringDampening`, FAKEMATCH #1713) and a dead x87 copy (`ProcessLineOfSightSectorList`,
 #1719). The greedy search only tries single-line statements: tests, call arguments and header inlines need trying by hand.
+
+**More (#161):** round a product with a folded angle constant, with a call between it and its use
+(`float ViewWindow = (CDraw::GetFOV() * (PI / 360.0f));` then `CDraw::CalculateAspectRatio();`), they moved the next
+global's load (`CDraw::ms_fAspectRatio`) and its push to after the `fptan`, as the original has them
+(`DoRWStuffStartOfFrame_Horizon` 53d7a0). Android writes the conversion as `* (PI / 360.0f)`, not with DEGTORAD:
+`DEGTORAD(fov * 0.5f)` and `DEGTORAD(fov) / 2` gave the same single `fmul` but didn't move the load.
