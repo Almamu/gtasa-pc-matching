@@ -93,9 +93,7 @@ void CColAccel::addCacheCol(int32 iModelIndex, const CColModel &r_colModel)
     if (m_iCacheState == STATE_SAVING)
     {
         mp_caccColItems[m_iNumColItems].m_iModelIndex = iModelIndex;
-        // FAKEMATCH (#710): the original goes through a stack copy, where Android assigns r_colModel directly
-        CBoundingBox bounds = r_colModel;
-        mp_caccColItems[m_iNumColItems].m_bounds = bounds;
+        mp_caccColItems[m_iNumColItems].m_bounds = (CBoundingBox)r_colModel;
         mp_caccColItems[m_iNumColItems].m_level = r_colModel.m_level;
         mp_caccColItems[m_iNumColItems].m_hasCollisionVols = r_colModel.m_hasCollisionVolumes;
 
