@@ -1423,19 +1423,21 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
 }
 
 #ifdef NONMATCHING
-// 140 bytes, all scheduling: in each branch the original loads a mass (`mov reg, [esi + 8ch]`) or the matrix pointer
-// for Multiply3x3 a few instructions earlier, between the x87 operations of the magnitudes, than ours. Declaring the
-// masses before or between the magnitudes moved the loads too far or not at all
+// 70 bytes, all scheduling: in the first and third branches the original loads a mass (`mov reg, [esi + 8ch]`) or
+// the matrix pointer for Multiply3x3 a few instructions earlier, between the x87 operations of the magnitudes, than
+// ours, and in the last it pops a dead value later. Declaring the masses before or between the magnitudes moved the
+// loads too far or not at all. The parentheses round the dot products and magnitudes (a greedy search, as in #1706)
+// took it from 140 bytes to 70; round a lone call they'd be a FAKEMATCH like #1713's
 bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint)
 {
     if (m_nPhysicalFlags.bPedPhysics && pPhysical->m_nPhysicalFlags.bPedPhysics)
     {
-        float fSpeedAlongNormalA = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
-        float fSpeedAlongNormalB = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
+        float fSpeedAlongNormalA = (DotProduct(m_vecMoveSpeed, colPoint.GetNormal()));
+        float fSpeedAlongNormalB = (DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal()));
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = vecSpeedAlongSurfaceA.Magnitude();
+        float Va = (vecSpeedAlongSurfaceA.Magnitude());
         float Vb = vecSpeedAlongSurfaceB.Magnitude();
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
@@ -1524,13 +1526,13 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedA = GetSpeed(vecOffsetA);
 
-        float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
-        float fSpeedAlongNormalB = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
+        float fSpeedAlongNormalA = (DotProduct(vecSpeedA, colPoint.GetNormal()));
+        float fSpeedAlongNormalB = (DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal()));
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = vecSpeedAlongSurfaceA.Magnitude();
-        float Vb = vecSpeedAlongSurfaceB.Magnitude();
+        float Va = (vecSpeedAlongSurfaceA.Magnitude());
+        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 

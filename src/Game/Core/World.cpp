@@ -3979,12 +3979,7 @@ bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, c
     return false;
 }
 
-#ifdef NONMATCHING
-// sub_566ee0, Android's name: ProcessLineOfSightSector calls it for each list. One instruction from matching: in the
-// tyre test's fDotProdHit the original keeps a dead copy of the hit vector's x on the FPU stack (fld st(0), fmul
-// [right.x], faddp st(2), fstp st(0)) where cl multiplies it in place (fmul [right.x], faddp st(1)). The cracked exe
-// has the same bytes there. A named CVector for either operand, swapped operands, GetRight() of the placeable and a
-// written-out sum all change more
+// sub_566ee0, Android's name: ProcessLineOfSightSector calls it for each list.
 bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &colPoint,
                                           float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                           bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
@@ -4106,8 +4101,10 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
                             // from, and the shot comes in at least 30 degrees off the car's length
                             float fDotProdShot =
                                 DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
-                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
-                                                           pEntity8->GetMatrix().GetRight());
+                            // FAKEMATCH (#1719): without the parentheses round the call, cl multiplies the hit
+                            // vector's x in place where the original keeps a dead copy of it on the FPU stack
+                            float fDotProdHit = (DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
+                                                            pEntity8->GetMatrix().GetRight()));
                             if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) ||
                                 (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
                             {
@@ -4135,4 +4132,3 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
 
     return false;
 }
-#endif
