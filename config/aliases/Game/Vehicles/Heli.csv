@@ -98,6 +98,7 @@ name,label
 ?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@E@Z,_ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
 ?ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z,_ZN11CAutomobile22ProcessEntityCollisionEP7CEntityP9CColPoint
 ?ProcessFlyingCarStuff@CHeli@@UAEXXZ,_ZN5CHeli21ProcessFlyingCarStuffEv
+?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,_ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
 ?ProcessShift@CPhysical@@UAEXXZ,_ZN9CPhysical12ProcessShiftEv
 ?ProcessSuspension@CAutomobile@@UAEXXZ,_ZN11CAutomobile17ProcessSuspensionEv
@@ -130,6 +131,10 @@ name,label
 ?StartFire@CFireManager@@QAEPAVCFire@@PAVCEntity@@0MEIC@Z,_ZN12CFireManager9StartFireEP7CEntityS1_fhja
 ?StoreShadowForVehicle@CShadows@@SAXPAVCVehicle@@W4VEH_SHD_TYPE@@@Z,_ZN8CShadows21StoreShadowForVehicleEP8CVehicle12VEH_SHD_TYPE
 ?Teleport@CAutomobile@@UAEXVCVector@@E@Z,_ZN11CAutomobile8TeleportE7CVectorh
+?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
+?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
+?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
+?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
 ?Terminate@CAEVehicleAudioEntity@@QAEXXZ,_ZN21CAEVehicleAudioEntity9TerminateEv
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
 ?TestForNewRandomHelisTimer@CHeli@@2IA,unk_c1c960
@@ -142,8 +147,10 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
+?gpShadowExplosionTex@@3PAURwTexture@@A,gpShadowExplosionTex
 ?m_bEnableMouseFlying@CVehicle@@2_NA,_ZN8CVehicle20m_bEnableMouseFlyingE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
+?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_nLastControlInput@CVehicle@@2HA,unk_c1cc04
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
