@@ -2999,7 +2999,7 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
     FireHeliRocketsAtTarget(pVeh, FindPlayerEntity(-1));
 }
 
-#ifdef NONMATCHING
+// A draft, kept outside NONMATCHING: GenerateOneEmergencyServicesCar's stack slots match only with it compiled.
 // Register allocation: the original keeps the chosen CurrentNode in ebp before the loop (this, esi) and stores
 // CurrentNode = NewNode to its stack slot at the loop's end where this goes through esi; the sequence loop's counters
 // are reloaded in another order. The speed test joins the big-road condition, so `= true` is stored after its compare
@@ -3043,7 +3043,13 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
             if (ThePaths.IsRegionLoaded(FirstLink))
             {
                 CCarPathLink *pLink = ThePaths.FindLinkPointer(FirstLink);
-                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) && (pLink->GetCoors() - Center).Magnitude2D() < 40.0f &&
+                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) &&
+#ifdef NONMATCHING
+                    (pLink->GetCoors() - Center).Magnitude2D() < 40.0f &&
+#else
+                    // CCarPathLink::GetCoors() is declared only in the draft build (pathfind.h)
+                    (CVector(pLink->GetCoorsX(), pLink->GetCoorsY(), 0.0f) - Center).Magnitude2D() < 40.0f &&
+#endif
                     pNNode->Speed >= 2)
                 {
                     CPopulation::m_bMoreCarsAndFewerPeds = true;
@@ -3227,7 +3233,6 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
     }
     return false;
 }
-#endif
 
 int32 CCarCtrl::ChooseModel(int32 *CarRating)
 {
@@ -6035,10 +6040,6 @@ void CCarCtrl::GenerateEmergencyServicesCar()
     }
 }
 
-#ifdef NONMATCHING
-// x87 scheduling only (the stack layout matches now): around the road height and the first ProcessVerticalLine's
-// arguments (42ba50-42baa0) the original loads FromNode's z before ToNode's word and pushes the arguments before
-// `fld 1.0f`; the rest is the same. Tried: the height's terms swapped, split or bracketed, ClosestZ set first, extra locals.
 CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors)
 {
     CEntity *TestEntity;
@@ -6164,7 +6165,6 @@ CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVecto
     }
     return NULL;
 }
-#endif
 
 void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
                                     Bool8 bAddOffset)
