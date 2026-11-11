@@ -309,7 +309,10 @@ bool8 CRadar::HasThisBlipBeenRevealed(int32 nIndex)
 
 #ifdef NONMATCHING
 // The groups and tables match. The original has `mov al, 1; ret` at the first case, and each group jumps back to it, where
-// here every `return true` goes to one copy at the end.
+// here every `return true` goes to one copy at the end. Tried (gc7): each group ending in `return false;`, as
+// `if (force != n) return false; return true;`, either with a `default: return false;` in the second switch; the area
+// test turned round with the switches swapped, as an early return either way, and the first switch ending in its own
+// `return false;` with or without the `else`.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
     if (CGame::currArea == 0 && FindPlayerPed(-1)->GetAreaCode() == 0)

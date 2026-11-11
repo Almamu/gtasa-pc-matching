@@ -1102,7 +1102,9 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
 #ifdef NONMATCHING
 // Same size and slots as the original, but the scheduler orders the pushes and the float stores differently (43 bytes):
 // the original has the fld of vDir.y before the store of vDir.z. Tried: vDir *= with and without a local for the
-// factor, each axis by hand, vDir = vDir * k, a copy constructor and vDir declared before vCentre.
+// factor, each axis by hand, vDir = vDir * k, a copy constructor and vDir declared before vCentre. Also (gc7) Android's
+// return, the start point in a local, fLength or vCentre declared later, vDir assigned after its declaration, the
+// product into a new vector and 1 to 7 valued dead locals ahead of everything.
 bool CCarEnterExit::IsClearToDriveAway(const CVehicle &vehicle)
 {
     CColModel &colModel = CModelInfo::GetModelInfo(vehicle.GetModelIndex())->GetColModel();
