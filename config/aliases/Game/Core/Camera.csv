@@ -683,7 +683,6 @@ __local_src_Game_Core_Camera__DrunkRotation,unk_b6ec30
 __local_src_Game_Core_Camera_?unk_b70143@?1??Process@CCamera@@QAEXXZ@4_NA,unk_b70143
 __local_src_Game_Core_Camera_?MinDistCamAwayFromPlayWhenInter@?1??Process@CCamera@@QAEXXZ@4MA,unk_8ccf20
 ?CamControl@CCamera@@QAEXXZ,_ZN7CCamera10CamControlEv
-?Process@CCam@@QAEXXZ,_ZN4CCam7ProcessEv
 ?gbModelViewer@@3_NA,unk_ba6728
 ?unk_8cc824@@3HA,unk_8cc824
 ?unk_8cc46c@@3MA,unk_8cc46c
