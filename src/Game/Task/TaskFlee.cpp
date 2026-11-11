@@ -92,9 +92,8 @@ CTask *CTaskComplexFleePoint::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
     {
         ComputeTargetPoint(pPed);
-        // FAKEMATCH (#873): the original squares z, y, x, and an initialised local gives z, x, y
         CVector vDir;
-        vDir = m_vTargetPoint - m_vFleePos;
+        vDir.FromSubtract(m_vTargetPoint, m_vFleePos);
         if (vDir.MagnitudeSqr() > m_fSafeDistance * m_fSafeDistance)
             pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL);
         else

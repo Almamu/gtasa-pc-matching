@@ -1013,9 +1013,9 @@ void CAutomobile::ScanForCrimes()
     {
         if (FindPlayerVehicle(-1, false)->IsAlarmActivated())
         {
-            CVector Dist = FindPlayerVehicle(-1, false)->GetPosition() - GetPosition();
-            // FAKEMATCH (#891): Android has Dist.MagnitudeSqr(), and only this order of the squares gets the x87 stack
-            if (Dist.y * Dist.y + Dist.x * Dist.x + Dist.z * Dist.z < 20.0f * 20.0f)
+            CVector Dist;
+            Dist.FromSubtract(FindPlayerVehicle(-1, false)->GetPosition(), GetPosition());
+            if (Dist.MagnitudeSqr() < 20.0f * 20.0f)
             {
                 CWorld::Players[CWorld::PlayerInFocus].pPed->SetWantedLevelNoDrop(1);
             }
