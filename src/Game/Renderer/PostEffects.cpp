@@ -1261,6 +1261,8 @@ void CPostEffects::SetupBackBufferVertex()
 static float gfFogRadius;
 static float gfFogAngle;
 
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 void CPostEffects::Fog()
 {
     RwRaster *pRaster = RwTextureGetRaster(CClouds::ms_vc.pTexture[CClouds::V_CLOUD_TEXTURE_1]);
@@ -1296,7 +1298,7 @@ void CPostEffects::Fog()
     {
         float radX = cx * 0.5f + gfFogRadius;
         float radY = cy * 0.5f + gfFogRadius;
-        float n = (i * 36.0f + gfFogAngle) * 3.1415927f / 180.0f;
+        float n = DEGTORAD(i * 36.0f + gfFogAngle);
         float x = cx + radX * CMaths::Cos(n);
         float y = cy + radY * CMaths::Sin(n);
         DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
@@ -1306,8 +1308,7 @@ void CPostEffects::Fog()
     {
         float radX = cx * 0.7f + gfFogRadius;
         float radY = cy * 0.7f + gfFogRadius;
-        // FAKEMATCH (#875): the original negates the sum and then scales it; every plain negation folds into -pi/180
-        float n = (0.0f - (i * 36.0f + gfFogAngle)) * 3.1415927f / 180.0f;
+        float n = DEGTORAD(-(i * 36.0f + gfFogAngle));
         float x = cx + radX * CMaths::Cos(n);
         float y = cy + radY * CMaths::Sin(n);
         DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);

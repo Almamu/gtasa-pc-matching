@@ -3860,9 +3860,7 @@ IKChain_c *CTaskSimpleIKChain::GetIKChain()
 bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
 {
     int32 currTime = CTimer::GetTimeInMilliseconds();
-    // FAKEMATCH (#578): Android has (int32)(CTimer::GetTimeStepInSeconds() * 1000.0f), which cl folds into one multiply
-    // by 20.0f where the original multiplies by 0.02f and then 1000.0f; the inline with the constant on the left doesn't
-    int32 timeStep = CTimer::GetTimeElapsedInMilliseconds();
+    int32 timeStep = (int32)(CTimer::GetTimeStepInSeconds() * 1000.0f);
 
     if (m_pIKChain == NULL)
     {
