@@ -899,7 +899,7 @@ CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pP
 // tail after it: the original keeps the new task in ebx and gives it EH state 0x2a (the fifth copy's), cl keeps it in
 // ebp with state 0x20 and pushes the zero from ebx, and the original's tail is one byte longer (mov esi, [esi+0xc]
 // where cl uses ecx). The attach test before the boat test is as the original branches (208 bytes the other way).
-// Before that (2026-11-09) the copies inlined differed too: the original inlines CreateSubTask at four of the five calls
+// The original inlines CreateSubTask at four of the five calls
 // and its EH states (5, 0x1d, 0x2a: 1, 11, 21, 31 and 41) are those of all five inlined
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)

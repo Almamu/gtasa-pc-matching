@@ -3005,6 +3005,7 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 // are reloaded in another order. The speed test joins the big-road condition, so `= true` is stored after its compare
 // as in the original. Tried: declaration orders and scopes of the nodes and counters. With three more valued locals
 // (dummy `int x = 0; x++;`) only CurrentNode's register (esi for the original's ebp) and the loop's end differ.
+// With pathfind.h's bracketed GetCoorsX/Y: 1045 bytes off, 504 with those three locals (1, 2 and 4-7 change nothing).
 bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
                                          bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
                                          CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
@@ -5250,7 +5251,8 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle,
 // the stack slot ClosestDistance uses later ([esp + 0x68], pVehicle's own slot) where this puts it in CandidateNode's
 // ([esp + 0x14]). The swap and the lanes are written as the original stores them. Tried: other declaration orders and
 // scopes (Buffer, CandidateNode and Distance in their blocks, ClosestNode declared at its call), extra locals, Android's
-// swap, separate empty/loaded tests, and setting SecondClosestNode before ClosestDistance.
+// swap, separate empty/loaded tests, and setting SecondClosestNode before ClosestDistance; also 1-7 extra valued locals,
+// Int32 counters, Android's chained lane store, Android's GetForward(), and each other draft left out in turn.
 void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
 {
     CNodeAddress ClosestNode, SecondClosestNode, CandidateNode, Buffer;
