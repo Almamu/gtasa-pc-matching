@@ -154,12 +154,13 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
 }
 
 #ifdef NONMATCHING
-// Close: the original reloads pPed from the stack in each case, and keeps the finished case's `push pPed; mov ecx,
-// this; push TASK_FINISHED` as one tail; this keeps pPed in ebx and schedules the tail differently. The rest is the
-// original's: PC calls CreateSubTask(TASK_FINISHED) where Android leaves NULL, and the tired case's stand still is
-// gone before it, so it falls through to the finished case. script9.cpp's instance of this is a draft too. The
-// face-entity test is an if/else (gc7): the original branches to a push of each task type where the ternary gave
-// neg/sbb/and; the achieved store in each arm or the test turned round didn't move the rest.
+// Close (26 instructions): the original reloads pPed from the stack in each case, where this keeps it in ebx. The rest
+// is the original's: PC calls CreateSubTask(TASK_FINISHED) where Android leaves NULL, and the tired case's stand still
+// is gone before it, so it falls through to the turn-to-face case. The sequence case is its own copy of that body: the
+// original has a separate push of pPed for it (41 -> 32 instructions). The face-entity test is an if/else (gc7): the
+// original branches to a push of each task type where the ternary gave neg/sbb/and, and stores the achieved flag in
+// each arm, the face-entity arm first (32 -> 26). Tried (n4a): a return for each break, returns throughout (61-92),
+// 1-7 valued locals. script9.cpp's instance of this is a draft too.
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
@@ -196,11 +197,16 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             }
             else
             {
-                m_bAchievedSeekEntity = true;
-                if (!m_bFaceEntityWhenDone)
-                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-                else
+                if (m_bFaceEntityWhenDone)
+                {
+                    m_bAchievedSeekEntity = true;
                     pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
+                }
+                else
+                {
+                    m_bAchievedSeekEntity = true;
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                }
             }
             break;
         }
@@ -210,6 +216,8 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             standStill.ProcessPed(pPed);
         }
         case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_COMPLEX_SEQUENCE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
