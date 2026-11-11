@@ -13,3 +13,7 @@ caller does what the original does, so the copy stays at 439a80 (cheat.cpp's) an
 again. Copy the position with `CVector vec = GetPosition();`: inside `if (m_pMat)` its ternary folds and the three
 floats load straight off the matrix, as in the original, while `m_pMat->GetTranslate()` gives a `lea` and three loads
 through it. A header change can flip a pad count (PedGroup.cpp's, #1602), so run the full build.
+
+**Also (#1319):** `CCheat::ActivateCheat`, inlined twice by `CSimpleVariablesSaveStructure::Extract` (5d1ea0) and called by
+the script handlers in script7.cpp and script13.cpp. With Android's inline body in cheat.h the copy at 438370 is still
+cheat.cpp's, the handlers still call it, and the full build still matches.

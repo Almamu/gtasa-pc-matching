@@ -74,7 +74,14 @@ public:
         PIMP_CHEAT = 90,
         HIGHJUMP_CHEAT = 60,  // CTaskSimpleJump::Launch
     };
-    static void ActivateCheat(uint32 ch);
+    // inline as in Android: the script handlers call its copy at 438370, and the other callers inline it
+    static void ActivateCheat(uint32 ch)
+    {
+        if (m_aCheatFunctions[ch])
+            m_aCheatFunctions[ch]();
+        else
+            m_aCheatsActive[ch] = !m_aCheatsActive[ch];
+    }
     static void ClearCheat(uint32 ch) { m_aCheatsActive[ch] = false; }
     static void DoCheats();
     static void ResetCheats();

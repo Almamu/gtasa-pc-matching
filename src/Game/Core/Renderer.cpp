@@ -554,7 +554,7 @@ void CRenderer::RenderEverythingBarRoads()
             (pEntity->GetIsTypePed() &&
              CVisibilityPlugins::GetClumpAlpha((RpClump *)pEntity->GetRwObject()) != 255))
         {
-            // set from constants only: Android assigns it from bForceFullWaterCheck, which keeps it in a stack slot
+            // FAKEMATCH (#808): Android assigns bUnderwater from the flag, which keeps it in a stack slot the original hasn't
             bool bUnderwater = false;
             if (pEntity->GetIsTypeVehicle())
             {
