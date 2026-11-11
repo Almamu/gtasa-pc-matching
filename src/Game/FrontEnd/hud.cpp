@@ -1110,6 +1110,8 @@ void CHud::DrawWanted()
 // placement of the offsets, the half sizes as locals, and the model info without a local didn't change either.
 // ch_pos_x/ch_pos_y subtract the size's expression, not ch_size_x/ch_size_y, as only that keeps the original's x87
 // register use (the size stays on the FPU stack after its store); Android has the variables there
+// Also tried (gc8): Android's offsets set to 0.0f where they're declared (with and without the sniper branch's own
+// store), the offsets declared first, the texture first, each local in its own declaration and the zero stores apart.
 void CHud::DrawCrossHairs()
 {
     CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;

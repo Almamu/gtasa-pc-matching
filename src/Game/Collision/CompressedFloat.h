@@ -36,9 +36,10 @@ inline CompressedFloat8 CompressTranslationFloat8(const float f)
     return f * 8.0f;
 }
 
+// The parentheses bring the CustomCarEnvMapPipeline draft sub_5d8590 closer (#1706)
 inline float DecompressTranslationFloat8(const CompressedFloat8 i)
 {
-    return i / 8.0f;
+    return (i / 8.0f);
 }
 
 // Android doesn't compress collision vectors, and has CollisionVector as a CVector and this as an inline copy. Here
