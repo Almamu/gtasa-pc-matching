@@ -7671,3 +7671,8 @@ CIdleCam gIdleCam;
 // defined last too, for the same reason
 CHeliCamSettings gHCM[1];
 CHandShaker gHandShaker[6];
+
+// defined last too, for the same reason: TheCamera is constructed at startup (84d700), its destructor handed to atexit
+// (856410), and gpCamColVars is set at startup (84d750)
+CCamera TheCamera;
+SCamColVars *gpCamColVars = &gCamColVars[gCurCamColVars];

@@ -12,6 +12,7 @@ CCamera__transverse,__placed_f50d1d0,0
 CCamera_obj2__constructor,__placed_f50e470,0
 CCamera_obj2__destructor,__placed_f509800,0
 CamPath_ctor_dtor,__placed_f5097c0,0
+HandShaker_init,__placed_f84d6d0,0
 _Z11bIsLampPosti,__placed_f509a30,0
 _Z13CamShakeNoPosP7CCameraf,__placed_f50a970,0
 _Z26CameraObscuredByWaterLevelv,__placed_f50b830,0
@@ -172,6 +173,8 @@ _sub_50E3E0,__placed_f50e3e0,0
 _sub_50E3F0,__placed_f50e3f0,0
 _sub_516400,__placed_f516400,0
 _vectorOpPlus,__placed_f411a00,0
+camera_deinit,__placed_f856410,0
+camera_init,__placed_f84d700,0
 dummy_5097B0,__placed_f5097b0,0
 dummy_50AE10,__placed_f50ae10,0
 dummy_50AF80,__placed_f50af80,0
@@ -1370,3 +1373,16 @@ sub_51a5a0,__placed_f51a5a0,0
 sub_51a5d0,__placed_f51a5d0,0
 sub_51a6f0,__placed_f51a6f0,0
 sub_520190,__placed_f520190,0
+sub_84d610,__placed_f84d610,0
+sub_84d630,__placed_f84d630,0
+sub_84d650,__placed_f84d650,0
+sub_84d670,__placed_f84d670,0
+sub_84d690,__placed_f84d690,0
+sub_84d6b0,__placed_f84d6b0,0
+sub_84d720,__placed_f84d720,0
+sub_84d740,__placed_f84d740,0
+sub_84d750,__placed_f84d750,0
+sub_84d770,__placed_f84d770,0
+sub_8563b0,__placed_f8563b0,0
+sub_8563f0,__placed_f8563f0,0
+unknown_libname_171,__placed_f8563e0,0
