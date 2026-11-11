@@ -291,12 +291,6 @@ bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pV
     return false;
 }
 
-#ifdef NONMATCHING
-// the original keeps the first `return false` where it is, after the status test, and the others jump back to it. Here
-// they're merged into a later one, which moves everything after it: separate tests, one `||` and `if (a && b) else` all do
-// that, as does the whole body inside one `if` with a single `return false` after it (397 bytes). Separate early returns
-// for the hitch and bar tests come closest (248 bytes), but the first test still jumps far and the last status test is a
-// `jne`
 bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 {
     if (!pTractor)
@@ -304,61 +298,62 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
         return false;
     }
 
-    if (GetStatus() != STATUS_PHYSICS && GetStatus() != 10 && GetStatus() != STATUS_ABANDONED)
+    // the tow link inside the status test, with one `return false` after it: that keeps the original's copy of the
+    // return where the status test fails, which the tractor's test and the hitch and tow bar's failures jump to
+    if (GetStatus() == STATUS_PHYSICS || GetStatus() == 10 || GetStatus() == STATUS_ABANDONED)
     {
-        return false;
-    }
+        SetStatus(10);
 
-    SetStatus(10);
+        m_pTowingVehicle = pTractor;
+        m_pTowingVehicle->RegisterReference((CEntity **)&m_pTowingVehicle);
 
-    m_pTowingVehicle = pTractor;
-    m_pTowingVehicle->RegisterReference((CEntity **)&m_pTowingVehicle);
+        pTractor->m_pVehicleBeingTowed = this;
+        RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
 
-    pTractor->m_pVehicleBeingTowed = this;
-    RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
+        RemoveFromMovingList();
+        pTractor->RemoveFromMovingList();
 
-    RemoveFromMovingList();
-    pTractor->RemoveFromMovingList();
+        AddToMovingList();
+        pTractor->AddToMovingList();
 
-    AddToMovingList();
-    pTractor->AddToMovingList();
-
-    if (bWarpPosition)
-    {
-        if (m_fSupportExtension > -1000.0f)
+        if (bWarpPosition)
         {
-            m_fSupportExtension = 0.0f;
-        }
+            if (m_fSupportExtension > -1000.0f)
+            {
+                m_fSupportExtension = 0.0f;
+            }
 
-        SetHeading(pTractor->GetHeading());
+            SetHeading(pTractor->GetHeading());
 
-        CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
+            CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
 
-        if (GetTowHitchPos(vecTowHitchPos, true, this) && pTractor->GetTowBarPos(vecTowBarPos, true, this))
-        {
-            vecTowHitchPos -= GetPosition();
+            if (GetTowHitchPos(vecTowHitchPos, true, this) && pTractor->GetTowBarPos(vecTowBarPos, true, this))
+            {
+                vecTowHitchPos -= GetPosition();
 
-            SetPosition(vecTowBarPos - vecTowHitchPos);
+                SetPosition(vecTowBarPos - vecTowHitchPos);
 
-            SetMoveSpeed(pTractor->GetMoveSpeed());
+                SetMoveSpeed(pTractor->GetMoveSpeed());
 
-            PlaceOnRoadProperly();
+                PlaceOnRoadProperly();
+            }
+            else
+            {
+                return false;
+            }
         }
         else
         {
-            return false;
+            pTractor->UpdateTractorLink(true, false);
         }
-    }
-    else
-    {
-        pTractor->UpdateTractorLink(true, false);
+
+        pTractor->m_VehicleAudioEntity.AddAudioEvent(113, 0.0f);
+
+        return true;
     }
 
-    pTractor->m_VehicleAudioEntity.AddAudioEvent(113, 0.0f);
-
-    return true;
+    return false;
 }
-#endif
 
 #ifdef NONMATCHING
 // the same but for scheduling: the original stores pFrame's slot just before the `je` of the while, after loading the
