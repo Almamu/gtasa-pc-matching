@@ -1388,6 +1388,8 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 // one or through CVector2D(const CVector &), the Temp local Android declares, pHitEntity in place of pHitPed.
 // Also tried (#39, 2026-11-11): the call-argument parentheses search, no Temp or vecSpatter, 1 to 7 extra valued
 // locals, vBulletPath through FromSubtract.
+// Also tried (2026-11-11): the angle of incidence in RADTODEG(x)'s brackets and as `* RADTODEG`, and nveh's parentheses
+// search (nothing moves: the difference is at the copy above).
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;

@@ -697,6 +697,8 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // with weaponType and requiredMotionGroup as the original's does, and the heading test is written as `!(>)` / `!(<)` for its jumps.
 // Also tried (#243, 2026-11-11): 1 to 7 extra valued locals, the sum as `motion + (choice - ANIM_PLAYER_PED)` and the
 // difference first.
+// Also tried (2026-11-11, DEGTORAD sweep): the heading limits as DEGTORAD(50.0f) / -DEGTORAD(50.0f) and DEGTORAD(-50.0f)
+// (cl folds them to the same literals), the test as <= / >=, the parentheses search (nothing moves).
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;
@@ -2187,6 +2189,8 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // variables declared at the top, and the end as an early return or an else.
 // Also tried (2026-11-11): parenthesis searches, valued-locals probes, the lock-on's range test inverted, and the end as
 // one SetWeaponLockOnTarget or an early return (no change or worse)
+// Also tried (2026-11-11, DEGTORAD sweep): each cone test as DEGTORAD(cone * 0.5f), DEGTORAD(cone / 2), DEGTORAD(cone) / 2
+// and bracketed whole, in every pair: none better (the DEGTORAD forms add instructions).
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

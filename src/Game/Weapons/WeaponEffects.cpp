@@ -125,6 +125,7 @@ void CWeaponEffects::DrawCrossHair(uint32, float)
 // second triangle is the first moved by a tenth of that and scaled by 0.8; the passenger's crosshair is drawn whatever
 // the ammo, 10 wide, and the lock-on box needs only a target.
 // Also tried (2026-11-11): the triangles' angles in DEGTORAD's brackets (no change)
+// and again with the bracket closing after `+ m_fRotate`, and doubled (i * 120.0f) brackets: 5-9 more instructions off.
 void CWeaponEffects::Render()
 {
     if (TheCamera.m_WideScreenOn)

@@ -4274,6 +4274,8 @@ static float unk_8d21f0 = 5.0f;
 // before the two pushes for GetRandomNumberInRange, where this stores them after (an assignment, member by member,
 // the copy constructor with three floats, the array element, fxMults after it, `pos.x = pos.x + ...`, a cast to
 // CVector and the parentheses search don't either)
+// Also tried (2026-11-11): the gun spin as Android's `speed * step * 180.0f / PI`, in RADTODEG(x)'s brackets and bracketed
+// whole (same code; cl folds 180 / PI into one fmul either way).
 void CPed::PreRenderAfterTest()
 {
     if (GetPedIntelligence()->GetTaskSwim())
