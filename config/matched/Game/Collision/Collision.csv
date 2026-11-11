@@ -97,7 +97,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 417fd0,src/Game/Collision/Collision.cpp,?ClosestPointOnLine@CCollision@@SAXPAVCVector@@000@Z,matching,304,90,,,,
 418100,src/Game/Collision/Collision.cpp,?ClosestPointsOnPoly@CCollision@@SAXPAVCColTriangle@@PAVCVector@@11@Z,matching,80,90,,,,
 418150,src/Game/Collision/Collision.cpp,?ClosestPointOnPoly@CCollision@@SAXPAVCColTriangle@@PAVCVector@@1@Z,matching,96,90,,,,
-4181b0,src/Game/Collision/Collision.cpp,?SphereCastVsCaches@CCollision@@SA_NPAVCColSphere@@PAVCVector@@HPAVCColCacheEntry@@PAH2@Z,nonmatching,976,90,8371d0,32,cc,8371d0
+4181b0,src/Game/Collision/Collision.cpp,?SphereCastVsCaches@CCollision@@SA_NPAVCColSphere@@PAVCVector@@HPAVCColCacheEntry@@PAH2@Z,matching,976,90,8371d0,32,cc,8371d0
 418580,src/Game/Collision/Collision.cpp,?CalculateTrianglePlanes@CCollision@@SAXPAVCColModel@@@Z,matching,32,90,,,,
 4185a0,src/Game/Collision/Collision.cpp,?RemoveTrianglePlanes@CCollision@@SAXPAVCColModel@@@Z,matching,32,90,,,,
 4185c0,src/Game/Collision/Collision.cpp,?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,nonmatching,6464,90,,,,

@@ -2963,12 +2963,9 @@ void CCollision::ClosestPointOnPoly(CColTriangle *pP, CVector *pVerts, CVector *
     Closest3(cpol, pClosest);
 }
 
-#ifdef NONMATCHING
-// The loop's pointer into pTest sits at another member: the original keeps &pTest[i].pEnt (pTest + 4) and this
-// &pTest[i].boxId (pTest + 0xc), so every displacement in the loop differs, though the code is otherwise the same.
-// A pointer loop, pTest itself as the pointer, a local for the type, and all 30 mixes of pT-> and pTest[i]. for the
-// five members made no difference. The original has no NULL initialisers for the locals and works the reversed
-// triangle's index out once, as this does
+// The original has no NULL initialisers for the locals and works the reversed triangle's index out once, as this
+// does. Testing pT->pEnt before copying it (rather than Android's copy, then test) makes cl's loop pointer
+// &pTest[i].pEnt, as the original's is
 bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest, CColCacheEntry *pTest,
                                     int32 *pNumWrite, CColCacheEntry *pWrite)
 {
@@ -2991,9 +2988,9 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
     {
         CColCacheEntry *pT = &pTest[i];
 
-        pNewEntity = pT->pEnt;
-        if (pNewEntity)
+        if (pT->pEnt)
         {
+            pNewEntity = pT->pEnt;
             sphA = sphOrigA;
             sphB = sphOrigB;
             pMat = &pNewEntity->GetMatrix();
@@ -3074,7 +3071,6 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
 
     return *pNumWrite > 0;
 }
-#endif
 
 static bool gbTryDoubleSidedCollision;
 
