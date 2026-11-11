@@ -30,9 +30,15 @@ name,label
 ?MI_BRIEFCASE@@3GA,MI_BRIEFCASE
 ?MI_CARMINE@@3GA,MI_CARMINE
 ?MI_COLLECTABLE1@@3GA,MI_COLLECTABLE1
+?MI_CRANE_HARNESS@@3GA,MI_CRANE_HARNESS
+?MI_CRANE_MAGNET@@3GA,MI_CRANE_MAGNET
+?MI_FLARE@@3GA,MI_FLARE
 ?MI_JELLYFISH01@@3GA,MI_JELLYFISH01
 ?MI_JELLYFISH@@3GA,MI_JELLYFISH
+?MI_MINI_MAGNET@@3GA,MI_MINI_MAGNET
+?MI_MONEY@@3GA,MI_MONEY
 ?MI_NAUTICALMINE@@3GA,MI_NAUTICALMINE
+?MI_WRECKING_BALL@@3GA,MI_WRECKING_BALL
 ?MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded@CScriptsForBrains@@QAEXPBD@Z,_ZN17CScriptsForBrains52MarkAttractorScriptBrainWithThisNameAsNoLongerNeededEPKc
 ?PreRender@CEntity@@UAEXXZ,_ZN7CEntity9PreRenderEv
 ?RegisterStreak@CMotionBlurStreaks@@SAXHEEEEVCVector@@0@Z,_ZN18CMotionBlurStreaks14RegisterStreakEjhhhh7CVectorS0_
@@ -62,6 +68,10 @@ name,label
 ?m_bCreateDamagedVersion@CDamageAtomicModelInfo@@1_NA,_ZN22CDamageAtomicModelInfo23m_bCreateDamagedVersionE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?miBonyrdwindsock@@3GA,_miBonyrdwindsock
+?miDoublestreetlight1@@3GA,_miDoublestreetlight1
+?miLamppost1@@3GA,_miLamppost1
+?miLamppost2@@3GA,_miLamppost2
+?miLamppost3@@3GA,_miLamppost3
 ?miMagnocrane5SFS@@3GA,_miMagnocrane5SFS
 ?mp_poolEntryExits@CEntryExitManager@@2PAV?$CPool@VCEntryExit@@V1@@@A,_ZN17CEntryExitManager17mp_poolEntryExitsE
 ?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE

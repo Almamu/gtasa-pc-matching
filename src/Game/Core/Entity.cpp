@@ -137,16 +137,10 @@ void CEntity::UpdateRpHAnim()
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps the tree test in 16 bits (and cx, 0x7800) and doesn't share that with the crane's 32-bit test; here
-// the crane's test reuses cx, and this is in esi with the index in dx, not edi and si. Tried a uint16 local, casts, a
-// bitfield and a union alias for m_flags
 bool CEntity::HasPreRenderEffects()
 {
-    CAtomicModelInfo *pModel = (CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
-    if (pModel->GetIsAnyTree())
-        return true;
-    if (pModel->GetIsCrane())
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree() ||
+        ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsCrane())
         return true;
 
     if (m_nModelIndex == MI_COLLECTABLE1 || m_nModelIndex == MI_MONEY || m_nModelIndex == MI_CARMINE ||
@@ -170,16 +164,13 @@ bool CEntity::HasPreRenderEffects()
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// As HasPreRenderEffects: the original's tree test is 16-bit and doesn't share its load with (flags >> 10) & 1
 bool CEntity::DoesNotCollideWithFlyers()
 {
-    CAtomicModelInfo *pModel = (CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
-    return pModel->GetIsAnyTree() || pModel->GetDontCollideWithFlyer();
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree())
+        return true;
+    return ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer();
 }
-#endif
 
 RpMaterial *MaterialUpdateUVAnimCB(RpMaterial *pMaterial, void *pData)
 {
