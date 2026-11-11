@@ -118,9 +118,6 @@ _rpD3D9LightConstructor(void *object, RwInt32 offsetInObject __RWUNUSED__, RwInt
     return NULL;
 }
 
-/* Draft, kept compiled as _rpD3D9LightPluginAttach takes its address: register allocation. The original keeps object in esi,
-   0 in ebx and the light's data in edi, and pushes edi before the test of object, where cl has object in ebx, 0 in edi and
-   the data in esi; the rest is the same. Declaring lightData at the top changed nothing */
 static void *
 _rpD3D9LightDestructor(void *object, RwInt32 offsetInObject __RWUNUSED__, RwInt32 sizeInObject __RWUNUSED__)
 {
@@ -144,8 +141,6 @@ _rpD3D9LightDestructor(void *object, RwInt32 offsetInObject __RWUNUSED__, RwInt3
                     RwFree(LightIndexFree);
                     LightIndexFree = NULL;
                 }
-
-                return object;
             }
             else
             {
