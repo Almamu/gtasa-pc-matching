@@ -15,7 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 56e160,src/Game/Core/player.cpp,?FindPlayerTrain@@YAPAVCTrain@@H@Z,matching,176,90,,,,
 56e210,src/Game/Core/player.cpp,?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,matching,32,90,,,,
 56e230,src/Game/Core/player.cpp,?FindPlayerWanted@@YAPAVCWanted@@H@Z,matching,32,90,,,,
-56e250,src/Game/Core/player.cpp,?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,nonmatching,208,90,,,,
+56e250,src/Game/Core/player.cpp,?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,matching,208,90,,,,
 56e320,src/Game/Core/player.cpp,?FindPlayerCentreOfWorld_NoSniperShift@@YAABVCVector@@H@Z,matching,224,90,,,,
 56e400,src/Game/Core/player.cpp,?FindPlayerCentreOfWorldForMap@@YA?AVCVector@@H@Z,matching,80,90,,,,
 56e450,src/Game/Core/player.cpp,?FindPlayerHeading@@YAMH@Z,matching,208,90,,,,

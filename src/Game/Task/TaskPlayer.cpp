@@ -913,10 +913,8 @@ SET_LAST:
 }
 #endif
 
-#ifdef NONMATCHING
-// cl inlines CGeneral::GetRandomNumberInRange(0, 4) (weighted 49 against inlT 74, the same with the loop written as a
-// while or a goto, or the condition split into nested ifs), where the original calls its copy at 407180 (random). With
-// the call kept out of line everything else matches.
+// The search for a playing idle is a while loop: written as a for loop, cl inlines CGeneral::GetRandomNumberInRange(0,
+// 4) after it (weighted 45 against inlT 74), where the original calls its copy at 407180 (89 as a while).
 void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
 {
     CAnimBlendAssociation *pAnim;
@@ -948,8 +946,8 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
         if (pAnimBlock->m_loaded)
         {
             bFoundAnim = false;
-            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
-                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
+            pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject());
+            while (pAnim)
             {
                 CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
                 int32 index = pHier - CAnimManager::ms_aAnimations;
@@ -958,6 +956,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
                     bFoundAnim = true;
                     break;
                 }
+                pAnim = RpAnimBlendGetNextAssociation(pAnim);
             }
             if (!bFoundAnim)
             {
@@ -997,7 +996,6 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
         timeLastIdlePlayed = 0;
     }
 }
-#endif
 
 // .rdata, before the swim ranges
 const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
@@ -2204,15 +2202,18 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
         CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
         pPed->m_eMoveState = PEDMOVE_STILL;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+        DestroyFxSystem();
+        return true;
     }
-    else if (m_fStopTimer > SWIM_STOP_TIME || pPed->m_nPedFlags.bInVehicle)
+
+    if (m_fStopTimer > SWIM_STOP_TIME || pPed->m_nPedFlags.bInVehicle)
     {
         CAnimBlendAssociation *pAnim = NULL;
         if (m_nSwimAnim != ANIM_STD_NUM)
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
+        AnimationId nAddAnimId = ANIM_STD_IDLE;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
         pPed->m_eMoveState = PEDMOVE_STILL;
-        AnimationId nAddAnimId = ANIM_STD_IDLE;
         if (pAnim)
         {
             if (pAnim->GetAnimId() == ANIM_STD_CLIMB_GRAB)
@@ -2222,22 +2223,23 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
 
             if (m_nSwimAnim == ANIM_SWIM_BREAST)
             {
+                nAddAnimId = ANIM_STD_WALK;
                 pPed->m_eMoveStateAnim = PEDMOVE_WALK;
                 pPed->m_eMoveState = PEDMOVE_WALK;
-                nAddAnimId = ANIM_STD_WALK;
             }
             else if (m_nSwimAnim == ANIM_SWIM_CRAWL)
             {
+                nAddAnimId = ANIM_STD_RUN;
                 pPed->m_eMoveStateAnim = PEDMOVE_RUN;
                 pPed->m_eMoveState = PEDMOVE_RUN;
-                nAddAnimId = ANIM_STD_RUN;
             }
         }
         CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, nAddAnimId, 4.0f);
         pPed->RestoreHeadingRate();
+        DestroyFxSystem();
+        return true;
     }
-    else
-    {
+
     pPed->m_nPedFlags.bIsInTheAir = false;
 
     if (pPed->IsPlayer())
@@ -2308,8 +2310,5 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
     ProcessSwimmingResistance(pPed);
     ProcessEffects(pPed);
     return false;
-    }
-    DestroyFxSystem();
-    return true;
 }
 #endif

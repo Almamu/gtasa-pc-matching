@@ -354,11 +354,8 @@ CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle)
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
-    if (CWorld::Players[Player].pPed)
+    if (CWorld::Players[Player].pPed && CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle)
     {
-        if (!CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle)
-            return NULL;
-
         // the remote-controlled vehicle (an RC car or plane) counts as the player's vehicle when asked for
         if (bReturnRemoteVehicle && CWorld::Players[Player].pRemoteVehicle)
             return CWorld::Players[Player].pRemoteVehicle;
@@ -403,11 +400,6 @@ CWanted *FindPlayerWanted(Int32 Player)
     return CWorld::Players[Player].PlayerPedData.m_pWanted;
 }
 
-#ifdef NONMATCHING
-// The second inlined FindPlayerVehicle's result comes out in eax here, where the original has ecx: the vehicle's and
-// the ped's GetPosition then tail-merge into one copy, where the original keeps three. Tried else-if chains, a const
-// GetPosition for the vehicle, an inverted vehicle test, the vehicle cast to CEntity or kept in a local, and
-// FindPlayerPed for the ped. FindPlayerCentreOfWorld_NoSniperShift and FindPlayerHeading, of the same shape, match.
 const CVector &FindPlayerCentreOfWorld(Int32 Player)
 {
     if (Player < 0)
@@ -421,7 +413,6 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
         return FindPlayerVehicle(-1, false)->GetPosition();
     return CWorld::Players[Player].pPed->GetPosition();
 }
-#endif
 
 static CVector NullVec(0.0f, 0.0f, 0.0f);
 
