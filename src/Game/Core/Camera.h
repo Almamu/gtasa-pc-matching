@@ -415,7 +415,22 @@ public:
     bool m_bCameraJustRestored;  // 0x1c
     bool m_bcutsceneFinished;  // 0x1d
     bool m_bCullZoneChecksOn;  // 0x1e: Init
+#ifdef NONMATCHING
+    // PC-only, no Android counterparts: CamControl's first-person-on-foot flags (0x1f keeps the ped in MODE_1STPERSON
+    // until he moves or the input times out; 0x20 is set when he leaves it by targeting). TaskPlayer.cpp reads 0x20 as
+    // _pad1f[1], so the pad stays as the other side of a union
+    union
+    {
+        uint8 _pad1f[0x21 - 0x1f];
+        struct
+        {
+            bool field_1f;  // 0x1f
+            bool field_20;  // 0x20
+        };
+    };
+#else
     uint8 _pad1f[0x21 - 0x1f];  // 0x1f: not declared yet
+#endif
     bool m_bIdleOn;  // 0x21
     bool m_bInATunnelAndABigVehicle;  // 0x22
     bool m_bInitialNodeFound;  // 0x23: Init
@@ -429,7 +444,11 @@ public:
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
     bool m_bMoveCamToAvoidGeom;  // 0x2d
+#ifdef NONMATCHING
+    bool m_bObbeCinematicPedCamOn;  // 0x2e: CamControl
+#else
     uint8 _pad2e[0x2f - 0x2e];  // 0x2e: not declared yet
+#endif
     bool m_bObbeCinematicCarCamOn;  // 0x2f
     bool m_bRestoreByJumpCut;  // 0x30
     // two bytes on from Android's here: its bools from m_bUseNearClipScript on are two places later
@@ -437,7 +456,11 @@ public:
     bool m_bStartInterScript;  // 0x32
     bool8 m_bStartingSpline;  // 0x33
     bool m_bTargetJustBeenOnTrain;  // 0x34: UpdateTargetEntity
+#ifdef NONMATCHING
+    bool m_bTargetJustCameOffTrain;  // 0x35: CamControl
+#else
     uint8 _pad35[0x36 - 0x35];  // 0x35: not declared yet
+#endif
     bool m_bUseSpecialFovTrain;  // 0x36
     bool m_bUseTransitionBeta;  // 0x37
     bool m_bUseScriptZoomValuePed;  // 0x38
@@ -472,7 +495,11 @@ public:
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
     UInt32 m_uiCamShakeStart;  // 0x5c
+#ifdef NONMATCHING
+    UInt32 m_uiFirstPersonCamLastInputTime;  // 0x60: CamControl
+#else
     uint8 _pad60[0x64 - 0x60];  // 0x60: not declared yet
+#endif
     UInt32 m_uiLongestTimeInMill;  // 0x64: Init
     uint8 _pad68[0x6c - 0x68];  // 0x68: not declared yet
     UInt32 m_uiTimeLastChange;  // 0x6c
@@ -565,7 +592,11 @@ public:
     CCam Cams[3];  // 0x174
     class CGarage *pToGarageWeAreIn;  // 0x81c
     class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820
+#ifdef NONMATCHING
+    CQueuedMode m_PlayerMode;  // 0x824: CamControl
+#else
     uint8 _pad824[0x830 - 0x824];  // 0x824: not declared yet
+#endif
     CQueuedMode PlayerWeaponMode;  // 0x830
     CVector m_PreviousCameraPosition;  // 0x83c: Init
 #ifdef NONMATCHING
@@ -725,6 +756,12 @@ public:
 #ifdef NONMATCHING
     // only drafts use it (see CCam's)
     void CamControl();
+    void StartTransition(Int16 Mode);  // 515200, not decompiled yet
+    void StartTransitionWhenNotFinishedInter(Int16 Mode)
+    {
+        m_vecDoingSpecialInterPolation = true;
+        StartTransition(Mode);
+    }
 #endif
     void ProcessFade();
     void SetRwCamera(RwCamera *pCamera);

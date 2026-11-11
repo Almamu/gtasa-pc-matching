@@ -413,7 +413,9 @@ __real@40000000,unk_858ca0
 __real@4021f770,unk_863224
 __real@4024000000000000,unk_859ea8
 __real@40400000,unk_858b3c
+__real@40466666,unk_863268
 __real@40490fdb,_Pi
+__real@40700000,unk_86326c
 __real@40800000,unk_858b90
 __real@40900000,unk_863214
 __real@40a00000,unk_858c80
@@ -424,6 +426,7 @@ __real@41000000,unk_859000
 __real@411b3333,unk_863200
 __real@41200000,unk_85862c
 __real@41600000,unk_859030
+__real@418c0000,unk_863260
 __real@41a00000,g_blendDist_
 __real@41b00000,unk_858f8c
 __real@41e80000,unk_863210
@@ -449,6 +452,7 @@ __real@43870000,unk_859070
 __real@43b40000,unk_859e2c
 __real@447a0000,unk_858c4c
 __real@44fa0000,unk_8631f0
+__real@45322000,unk_863270
 __real@4f800000,unk_858c54
 __real@bd4ccccd,unk_85901c
 __real@be051eb8,unk_8631cc
@@ -473,3 +477,20 @@ __local_src_Game_Core_Camera_?unk_b70143@?1??Process@CCamera@@QAEXXZ@4_NA,unk_b7
 __local_src_Game_Core_Camera_?MinDistCamAwayFromPlayWhenInter@?1??Process@CCamera@@QAEXXZ@4MA,unk_8ccf20
 ?CamControl@CCamera@@QAEXXZ,_ZN7CCamera10CamControlEv
 ?Process@CCam@@QAEXXZ,_ZN4CCam7ProcessEv
+?StartTransition@CCamera@@QAEXF@Z,sub_515200
+?gbModelViewer@@3_NA,unk_ba6728
+?unk_8cc824@@3HA,unk_8cc824
+?unk_8cc46c@@3MA,unk_8cc46c
+?unk_8ccf04@@3MA,unk_8ccf04
+?unk_8ccf08@@3MA,unk_8ccf08
+?unk_b6f0fc@@3MA,unk_b6f0fc
+__local_src_Game_Core_Camera_?ReqMode@?1??CamControl@CCamera@@QAEXXZ@4FA,currentCamMode
+__local_src_Game_Core_Camera_?LastPedState@?1??CamControl@CCamera@@QAEXXZ@4HA,unk_b70138
+__local_src_Game_Core_Camera_?ThePickedArrestMode@?1??CamControl@CCamera@@QAEXXZ@4HA,unk_b70134
+__local_src_Game_Core_Camera_?PlaceForFixedWhenSniperFound@?1??CamControl@CCamera@@QAEXXZ@4_NA,unk_b7013d
+__local_src_Game_Core_Camera_?bPreviouslyArrested@?BKI@??CamControl@CCamera@@QAEXXZ@4_NA,unk_b7013c
+__local_src_Game_Core_Camera_?gLenFromDoor@?IE@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf1c
+__local_src_Game_Core_Camera_?gHeightFromDoor@?IE@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf18
+__local_src_Game_Core_Camera_?PedZoomedInVal@?OO@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf14
+__local_src_Game_Core_Camera_?gLenFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf10
+__local_src_Game_Core_Camera_?gHeightFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf0c
