@@ -8509,12 +8509,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteer
 // is a `while (true)` loop with a break: Android's `for` with the test in its header makes cl inline
 // CNodeAddress::operator< and the Links/Nodes arrays' constructors, which the original calls (sub_420980 and the vector
 // constructor iterator; docs/symptoms/2026-11-09-1834-a-loop-form-sets-the-inline-weights-after-it.md). The second,
-// dead OldDirX..NewDirY set and the unused CVectors have to stay: removing either moves registers. Still differs: the
-// frame is 8 bytes bigger (0x70 against 0x68), and the x87 scheduling of the link coordinates at the top and in the
-// ClipTargetOrientationToLink interpolations is the one SteerAICarWithPhysicsFollowPath shows; writing the
-// interpolation's coordinates as `Link->CoorsX * 0.125f` by hand puts its products in the original's order (the inlined
-// GetCoorsX() lets cl move the 0.125 after the PercOldLink product)
-// It stays outside NONMATCHING: SteerAICarWithPhysics only matches with it compiled.
+// dead OldDirX..NewDirY set and the unused CVectors have to stay: removing either moves registers. The
+// ClipTargetOrientationToLink interpolations bracket only some of their products, which sets cl's x87 order.
 void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                       float *pBrakePedal, bool *pHandBrake)
 {
@@ -8764,9 +8760,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
         ClipTargetOrientationToLink(
             pVehicle, pVehicle->AutoPilot.OldLink, pVehicle->AutoPilot.InvertDirOldLink, &TargetOrientation,
             (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) +
-                ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX()),
-            (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) +
-                ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY()));
+                (1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX(),
+            PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() +
+                (1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY());
     }
     else
     {
@@ -8783,7 +8779,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
             pVehicle, pVehicle->AutoPilot.OldLink, pVehicle->AutoPilot.InvertDirOldLink, &TargetOrientation,
             (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) +
                 ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX()),
-            (PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) +
+            PercOldLink * ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() +
                 ((1.0f - PercOldLink) * ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY()));
     }
 
