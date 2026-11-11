@@ -6972,9 +6972,11 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
 #ifdef NONMATCHING
 #include "../Core/TimeCycle.h"
 
-// 22 instructions off, all scheduling: the original loads ToCamVector.y before .x when copying it into Vec2, two of
-// the vertex decompressions load their second short before copying the first float out, and one `inc ebp` sits a
-// line earlier. Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the
+// 23 bytes off, all in one spot: the original loads ToCamVector.y before .x when copying it into Vec2 (the two
+// statements the other way round, a CVector2D constructor or assignment from ToCamVector, and Vec2 declared first
+// didn't move it). The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are:
+// without them two of them load their second short before copying the first float out and one `inc ebp` sits a line
+// earlier (44 bytes). Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the
 // `+` at 103, against inlT 74), where the original inlines both: the product written out per component inlines them
 // and gives the original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the
 // vectors' first use and pushes edi only after the early returns. PC differs from Android in: the collision vertices
@@ -7046,47 +7048,35 @@ void CVehicle::DoSunGlare()
         for (; TranglesDone <= pColData->m_nNoOfTriangles - 2; TranglesDone += 2)
         {
             TriangleIndices[0] = pColData->m_pTriangleArray[TranglesDone].m_nIndex1;
-            TriangleCoors[0] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / 128.0f,
-                                       pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / 128.0f,
-                                       pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / 128.0f);
+            TriangleCoors[0] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / 128.0f));
 
             if (TriangleCoors[0].z > 0.0f)
             {
                 TriangleIndices[1] = pColData->m_pTriangleArray[TranglesDone].m_nIndex2;
-                TriangleCoors[1] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / 128.0f,
-                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / 128.0f,
-                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / 128.0f);
+                TriangleCoors[1] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / 128.0f));
                 TriangleIndices[2] = pColData->m_pTriangleArray[TranglesDone].m_nIndex3;
-                TriangleCoors[2] = CVector(pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / 128.0f,
-                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / 128.0f,
-                                           pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / 128.0f);
+                TriangleCoors[2] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / 128.0f));
 
                 PointsNotShared = 0;
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex1;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
                     PointsNotShared++;
                 }
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex2;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
                     PointsNotShared++;
                 }
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex3;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector(pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f,
-                                               pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f);
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
                     PointsNotShared++;
                 }
 
