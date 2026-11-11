@@ -971,8 +971,11 @@ void CCheckpoints::Update()
 #endif
 
 #ifdef NONMATCHING
-// One difference, in dist's x term: the original multiplies (x - the second FindPlayerCoors) by (x - the first), as
-// if the right factor's call had been made first, where this loads the first call's term first. The rest matches
+// Two bytes: in dist's x term the original loads (x - the second FindPlayerCoors) first and then (x - the first),
+// where this loads the first call's term first. Parentheses round either factor, the product or the sum, a local for
+// dist or vecPosition.x, the declarations in other orders and the first loop's test written other ways don't move it.
+// Android returns NULL from inside the last search; the original has its failure jump to the shared epilogue that
+// returns esi, which a test of pCP round the stores gives (173 bytes off to 2)
 CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, CVector &pointDir,
                                        float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
                                        float fPulseFrac, int16 nRotRate)
@@ -1030,29 +1033,30 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
                 }
             }
 
-            if (pCP == NULL)
-                return pCP;
-
-            pCP->m_nType = 257;
+            if (pCP != NULL)
+                pCP->m_nType = 257;
         }
     }
 
-    pCP->m_fCameraRange = fCamRange;
-    pCP->m_fSize = fSize;
-    pCP->rwColour.red = r;
-    pCP->rwColour.green = g;
-    pCP->rwColour.blue = b;
-    pCP->rwColour.alpha = a;
-    pCP->m_nRotateRate = nRotRate;
-    pCP->m_pos = vecPosition;
-    pCP->m_pointDir = pointDir;
-    pCP->m_bIsUsed = true;
-    pCP->m_nIdentifier = nIdentifier;
-    pCP->m_nType = nType;
-    pCP->m_nPulsePeriod = nPeriod;
-    pCP->m_fPulseFraction = fPulseFrac;
-    pCP->m_pointDir -= pCP->m_pos;
-    pCP->m_pointDir.Normalise();
+    if (pCP != NULL)
+    {
+        pCP->m_fCameraRange = fCamRange;
+        pCP->m_fSize = fSize;
+        pCP->rwColour.red = r;
+        pCP->rwColour.green = g;
+        pCP->rwColour.blue = b;
+        pCP->rwColour.alpha = a;
+        pCP->m_nRotateRate = nRotRate;
+        pCP->m_pos = vecPosition;
+        pCP->m_pointDir = pointDir;
+        pCP->m_bIsUsed = true;
+        pCP->m_nIdentifier = nIdentifier;
+        pCP->m_nType = nType;
+        pCP->m_nPulsePeriod = nPeriod;
+        pCP->m_fPulseFraction = fPulseFrac;
+        pCP->m_pointDir -= pCP->m_pos;
+        pCP->m_pointDir.Normalise();
+    }
 
     return pCP;
 }

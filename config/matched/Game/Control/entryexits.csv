@@ -41,7 +41,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 43e650,src/Game/Control/entryexits.cpp,?GetEntryExitToDisplayNameOf@CEntryExit@@QAEPAV1@XZ,matching,64,90,,,,
 43e690,src/Game/Control/entryexits.cpp,?RequestObjectsInFrustum@CEntryExit@@QAEXXZ,matching,64,90,,,,
 43e6d0,src/Game/Control/entryexits.cpp,?RequestAmbientPeds@CEntryExit@@QAEXXZ,matching,480,90,,,,
-43e8b0,src/Game/Control/entryexits.cpp,?GenerateAmbientPeds@CEntryExit@@QAEXABVCVector@@@Z,nonmatching,224,90,,,,
+43e8b0,src/Game/Control/entryexits.cpp,?GenerateAmbientPeds@CEntryExit@@QAEXABVCVector@@@Z,matching,224,90,,,,
 43e990,src/Game/Control/entryexits.cpp,?ProcessStealableObjects@CEntryExit@@QAEXPAVCPed@@@Z,matching,112,90,,,,
 43ea00,src/Game/Control/entryexits.cpp,?GetPositionRelativeToOutsideWorld@CEntryExit@@QAEXAAVCVector@@@Z,matching,144,90,,,,
 43ea90,src/Game/Control/entryexits.cpp,?IsTeleportPointValid@@YA_NABVCVector@@0@Z,matching,96,90,,,,

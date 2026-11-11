@@ -920,15 +920,14 @@ void CEntryExit::RequestAmbientPeds()
     }
 }
 
-#ifdef NONMATCHING
-// the original has fld, mov eax, [ecx], fmul for the heading, where this has the mov after the fmul
 void CEntryExit::GenerateAmbientPeds(const CVector &spawn)
 {
     CPopulation::bInPoliceStation = false;
     if (CGame::currArea == 0)
     {
         CPopulation::NumberOfPedsInUseInterior = 0;
-        CPopulation::CreateWaitingCoppers(spawn, ms_spawnPoint->spawnrot * PI / 180.0f);
+        // FAKEMATCH (#1735): the two sets of parentheses, without which mov eax, [ecx] comes after the fmul
+        CPopulation::CreateWaitingCoppers((spawn), ((ms_spawnPoint->spawnrot) * PI / 180.0f));
     }
     else
     {
@@ -947,7 +946,6 @@ void CEntryExit::GenerateAmbientPeds(const CVector &spawn)
         CPopulation::PopulateInterior(PedsToSpawn, spawn);
     }
 }
-#endif
 
 void CEntryExit::ProcessStealableObjects(CPed *pPed)
 {

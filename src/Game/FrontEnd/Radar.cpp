@@ -130,13 +130,16 @@ float CRadar::LimitRadarPoint(CVector2D &radarPt)
     }
 }
 
-// A draft, though outside #ifdef NONMATCHING: ShowRadarTrace and ShowRadarTraceWithHeight only match with its body in
-// the file (the matching build compiles it but doesn't link it, as it isn't accepted).
-// One statement: for the second test the original computes the scale first and then the sum, and this has them the other
-// way round, in each order of the operands tried. The other three tests match.
+// ShowRadarTrace and ShowRadarTraceWithHeight only match with its body in the file.
 void CRadar::LimitToMap(float *pXPos, float *pYPos)
 {
-    int16 limit_amount = !FrontEndMenuManager.m_field78 ? 140 : (int16)FrontEndMenuManager.NEW_MAP_SCALE;
+    // FAKEMATCH (#1730): Android has a ternary, which gives the same code up to the second test and then has it compute
+    // the sum before the scale
+    int16 limit_amount;
+    if (!FrontEndMenuManager.m_field78)
+        limit_amount = 140;
+    else
+        limit_amount = FrontEndMenuManager.NEW_MAP_SCALE;
 
     if (*pXPos < (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth / 640.0f))
         *pXPos = (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth / 640.0f);

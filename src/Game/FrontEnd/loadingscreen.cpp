@@ -178,12 +178,10 @@ void CLoadingScreen::SetLoadingBarMsg(const char *pMsg, const char *pMsg2)
         m_LoadingGxtMsg2[0] = 0;
 }
 
-// Not matching on its own, only where it's inlined, which is all that uses it here. The original loads bRealTime after
-// the fmul and this before it, with every other byte the same. Tried: if with return, ?:, a double, a local for the
-// timer, a second float. It has to stay out of NONMATCHING, as Init, Continue and the others inline it.
 float CLoadingScreen::GetClockTime(bool bRealTime)
 {
-    float time = RsTimer() / 1000.0f;
+    // the parentheses load bRealTime after the fmul, as the original does
+    float time = (RsTimer() / 1000.0f);
 
     if (!bRealTime)
         time -= m_PauseTime;
