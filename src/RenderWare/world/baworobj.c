@@ -137,8 +137,6 @@ void RpLightTieSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPre
     _rpLightTieFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it gives the first failure a
- * `xor eax, eax`/`ret` of its own, where cl 13 merges the two failures' returns into one. */
 static void *WorldObjectOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldObjModule.globalsOffset = offset;
