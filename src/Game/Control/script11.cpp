@@ -43,10 +43,12 @@
 #include "../Renderer/Shadows.h"
 #include "../Renderer/birds.h"
 #include "../Renderer/specialfx.h"
+#include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskPartner.h"
 #include "../Task/TaskPlayer.h"
+#include "../Task/TaskSecondary.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Text/text.h"
 #include "../Vehicles/Automobile.h"
@@ -69,6 +71,91 @@ public:
 
 // handlingMgr.h's in Android; handlingMgr.cpp has its own
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
+
+// From Android's source. PC's TASK_PLAY_ANIM and TASK_PLAY_ANIM_SECONDARY only collect their parameters,
+// NON_INTERRUPTABLE clears its flag first, and the sequence test is >= 0. SecuROM moved it, hence equivalent.
+void CRunningScript::PlayAnimScriptCommand(Int32 CurrCommand)
+{
+    Char AnimName[24], AnimGroupName[16];
+    CTask *pTask;
+    Bool8 bRepositionWhenFinished = FALSE;
+    Bool8 bInterruptable = TRUE;
+
+    CollectParameters(1);
+    const int iPedID = ScriptParams[0];
+    ReadTextLabelFromScript(AnimName, 24);
+    ReadTextLabelFromScript(AnimGroupName, 16);
+
+    switch (CurrCommand)
+    {
+    case 1541:  // COMMAND_TASK_PLAY_ANIM
+    case 2586:  // COMMAND_TASK_PLAY_ANIM_SECONDARY
+        CollectParameters(6);
+        break;
+    case 2066:  // COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE
+        bInterruptable = FALSE;
+        CollectParameters(6);
+        break;
+    case 2186:  // COMMAND_TASK_PLAY_ANIM_WITH_FLAGS
+        CollectParameters(8);
+        bInterruptable = (ScriptParams[6] != 0);
+        bRepositionWhenFinished = (ScriptParams[7] != 0);
+        break;
+    }
+
+    // ScriptParams: blend delta, loop, lock x, lock y, hold the last frame, time
+    const float fBlendDelta = *(float *)&ScriptParams[0];
+    const int iTime = ScriptParams[5];
+
+    Int32 flags = ABA_FLAG_ISPARTIAL;
+    if (ScriptParams[1] || (iTime > 0 && ScriptParams[4] == 0))
+    {
+        flags |= ABA_FLAG_ISLOOPED;
+    }
+    if (ScriptParams[2])
+    {
+        flags |= ABA_FLAG_CANEXTRACTVELOCITY;
+    }
+    if (ScriptParams[3])
+    {
+        flags |= ABA_FLAG_CANEXTRACTXVELOCITY;
+    }
+    if (ScriptParams[4] == 0)
+    {
+        flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
+    }
+    if (CurrCommand == 2586)  // COMMAND_TASK_PLAY_ANIM_SECONDARY
+    {
+        flags |= ABA_FLAG_USER3;
+    }
+
+    bool bRunInSequence = false;
+    if (CTaskSequences::ms_iActiveSequence >= 0)
+    {
+        bRunInSequence = true;
+    }
+
+    if (iTime > 0)
+    {
+        pTask = new CTaskSimpleRunNamedAnim(AnimName, AnimGroupName, flags, fBlendDelta, iTime, !bInterruptable,
+                                            bRunInSequence, bRepositionWhenFinished, false);
+    }
+    else
+    {
+        pTask = new CTaskSimpleRunNamedAnim(AnimName, AnimGroupName, flags, fBlendDelta, -1, !bInterruptable,
+                                            bRunInSequence, bRepositionWhenFinished, false);
+    }
+
+    if (CurrCommand == 2586)  // COMMAND_TASK_PLAY_ANIM_SECONDARY
+    {
+        // run the anim as the ped's secondary partial anim task
+        CTask *pTaskSecond =
+            new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTask);
+        pTask = pTaskSecond;
+    }
+
+    GivePedScriptedTask(iPedID, pTask, CurrCommand);
+}
 
 void CTheScripts::ReinitialiseSwitchStatementData()
 {

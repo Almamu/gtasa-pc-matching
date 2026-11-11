@@ -15,6 +15,7 @@ name,label
 ?NumberOfEntriesStillToReadForSwitch@CTheScripts@@2GA,_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE
 ?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z,sub_470150
 ?ScriptConnectLodsObjects@CTheScripts@@2PAUconnect_lods_objects@@A,_ZN11CTheScripts24ScriptConnectLodsObjectsE
+?ScriptParams@@3PAHA,ScriptParams
 ?SetKindaStayInSamePlaceFlag@CPed@@QAEX_N@Z,dummy_470070
 ?StartNewScript@CTheScripts@@SAPAVCRunningScript@@PAE@Z,_ZN11CTheScripts14StartNewScriptEPh
 ?SwitchDefaultAddress@CTheScripts@@2HA,_ZN11CTheScripts20SwitchDefaultAddressE
@@ -25,6 +26,7 @@ name,label
 ?m_aSpecialHydraulicData@CVehicle@@2PAUtHydraulicData@@A,unk_c1cb60
 ?ms_fSlowDownDistance@CTaskComplexFollowPatrolRoute@@2MB,unk_86fd0c
 ?ms_fTargetRadius@CTaskComplexFollowPatrolRoute@@2MB,unk_86fd08
+?ms_iActiveSequence@CTaskSequences@@2HA,_ZN14CTaskSequences18ms_iActiveSequenceE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A,_ZN29CTaskComplexFollowPatrolRoute14ms_patrolRouteE
 __local_src_Game_Control_script11__GAME_ACCELERATION_CONST,unk_a9516c
