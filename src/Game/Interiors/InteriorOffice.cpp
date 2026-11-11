@@ -2,6 +2,9 @@
 #include "FurnitureManager.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f760-84f800, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 dir, int32 wall)
 {

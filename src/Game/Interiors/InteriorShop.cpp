@@ -1,6 +1,9 @@
 #include "Interior.h"
 #include "FurnitureManager.h"
 #include "../Core/General.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f820-84f8c0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 bool8 Interior_c::Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, int32 len)
 {
