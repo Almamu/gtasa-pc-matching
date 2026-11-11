@@ -1568,10 +1568,15 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 }
 
 #ifdef NONMATCHING
-// the same code but for two things: cl inlines SetTrainSpeed here (the logging compiler scores it weighted=49 against
-// inlT=74), where the original calls it, and the frame is 4 bytes bigger, as pEngine doesn't share
-// CamFromTrackToCreateTrain's slot as it does in the original. Declaring pEngine and MaxSpeed elsewhere, moving
-// SetTrainSpeed below this function and taking the MIN into MaxSpeed first don't change either
+// the same code but for the SF track's search loop: there the original works out the distance keeping the y
+// difference on the x87 stack (fld [x]; fmul [x]; fld st(1); fmul st(2); ...; fsqrt; fstp st(1)), as the main
+// track's loop does here too, where cl squares y first and pops it (fld st(0); fmulp), 4 bytes shorter, which also
+// makes the loop's jnp back short. A TrackCoors or difference local in that loop, a dead PreviousNode,
+// `GenTrain_Direction == true`, a for loop, the direction stored as `!= 0`, FromSubtract and a CVector2D don't change it.
+// SetTrainSpeed is called, not inlined, only with the station loop as a while: with Android's `for` the logging
+// compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
+// The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq
+// set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
 void CTrain::DoTrainGenerationAndRemoval()
 {
     float CamFromTrackToCreateTrain, Dist;
@@ -1582,23 +1587,25 @@ void CTrain::DoTrainGenerationAndRemoval()
     {
         float Dist;
         bPlayerNearStation = false;
-        for (Int32 S = 0; S < 6; S++)
+        Int32 S = 0;
+        while (S < 6)
         {
             Dist = (aStationCoors[S] - FindPlayerCoors(-1)).Magnitude2D();
             if (Dist < 60.0f)
                 bPlayerNearStation = true;
+            S++;
         }
     }
 
     if (bPlayerNearStation)
     {
-        CamFromTrackToCreateTrain = 100.0f;
         SearchFreq = 1;
+        CamFromTrackToCreateTrain = 100.0f;
     }
     else
     {
-        CamFromTrackToCreateTrain = 70.0f;
         SearchFreq = 950;
+        CamFromTrackToCreateTrain = 70.0f;
     }
 
     if (CTimer::GetTimeInMilliseconds() / SearchFreq == CTimer::GetPreviousTimeInMilliseconds() / SearchFreq)
@@ -1616,8 +1623,9 @@ void CTrain::DoTrainGenerationAndRemoval()
             ((CTrain *)pVehicle)->m_nTrainFlags.bEngine && !((CTrain *)pVehicle)->m_nTrainFlags.bMissionTrain)
         {
             bTrainPresent = true;
+            CTrain *pTrain = (CTrain *)pVehicle;
             bAllFarAway = true;
-            for (CTrain *pTrain = (CTrain *)pVehicle; pTrain; pTrain = pTrain->pLinkedToBackward)
+            for (; pTrain; pTrain = pTrain->pLinkedToBackward)
             {
                 float Dist = (TheCamera.GetPosition() - pTrain->GetPosition()).Magnitude2D();
                 if (pTrain == FindPlayerVehicle(-1, false) || Dist < 220.0f)
