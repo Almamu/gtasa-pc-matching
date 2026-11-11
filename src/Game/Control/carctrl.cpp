@@ -2180,12 +2180,12 @@ void CCarCtrl::PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity)
             {
                 VecToTarget.Normalise();
 
-                if (DotProduct(VecToTarget, pPlane->m_pMat->GetForward()) > 0.8f)
+                if (DotProduct(VecToTarget, pPlane->GetMatrix().GetForward()) > 0.8f)
                 {
-                    CVector Origin = pPlane->GetPosition() + pPlane->m_pMat->GetForward() * 4.0f -
-                                     pPlane->m_pMat->GetUp() * 3.0f;
+                    CVector Origin = pPlane->GetPosition() + pPlane->GetMatrix().GetForward() * 4.0f -
+                                     pPlane->GetMatrix().GetUp() * 3.0f;
                     CProjectileInfo::AddProjectile(pPlane, WEAPONTYPE_ROCKET_HS, Origin, 1.0f,
-                                                   &pPlane->m_pMat->GetForward(), pTargetEntity);
+                                                   &pPlane->GetMatrix().GetForward(), pTargetEntity);
                 }
             }
         }
