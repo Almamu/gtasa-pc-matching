@@ -895,13 +895,13 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 #ifdef NONMATCHING
 // 0x16c9 bytes against the original's 0x16d0. All but the Harrier's skirt (539) block matches. There the original
 // blends each skirt shear with the clamped value kept on the x87 stack (`fld [1 - fRate]; fmul st(2)`, then
-// `fstp st(0)` after the store) where cl uses it up (`fxch st(1); fmul [1 - fRate]`), sums the four suspension
-// heights as h3 + h1 + h2 + h0 where cl, from any order of a flat sum, gives h2 + h0 + h3 + h1, and loads the right
-// vector's x before the move speed's in the first two of the three DotProducts with GetRight. The jump table's
-// alignment then differs by 7 bytes. Tried: the three blends with one variable, declared at the block's or the
-// function's top, a local for 1 - fRate, every order of the sum and two groupings, the DotProduct's arguments both
-// ways. The propeller loop is written with the break the original tests (`cmp edi, 0Ch`): Android's while loop gives
-// a pointer walk.
+// `fstp st(0)` after the store) where cl uses it up (`fxch st(1); fmul [1 - fRate]`), and loads the right vector's x
+// before the move speed's in the first two of the three DotProducts with GetRight. The jump table's alignment then
+// differs by 7 bytes. Tried: the three blends with one variable, declared at the block's or the function's top, a
+// local for 1 - fRate, the second product's factors either way round, the blend first or in parentheses, `*=` then
+// `+=`, the DotProduct's arguments both ways. The suspension heights' sum is h3 + h1 + h2 + h0 only with every step in
+// parentheses (cl reorders a flat sum whatever its order, as the product in 2026-11-11-1503). The propeller loop is
+// written with the break the original tests (`cmp edi, 0Ch`): Android's while loop gives a pointer walk.
 void CPlane::PreRender()
 {
     int32 alpha = 255;
@@ -1330,8 +1330,9 @@ void CPlane::PreRender()
 
             matrix.GetRight().z = matrix.GetRight().z * fRate + (1.0f - fRate) * fAveRightDiffZ;
 
-            float fAveWheelZ = (m_aWheelSuspensionHeights[3] + m_aWheelSuspensionHeights[1] +
-                                m_aWheelSuspensionHeights[2] + m_aWheelSuspensionHeights[0]) *
+            float fAveWheelZ = (((m_aWheelSuspensionHeights[3] + m_aWheelSuspensionHeights[1]) +
+                                 m_aWheelSuspensionHeights[2]) +
+                                m_aWheelSuspensionHeights[0]) *
                                0.25f;
             fAveWheelZ = 1.0f - (fAveWheelZ - wheelPosn.z) / (pModelInfo->m_wheelScale * 0.5f);
 

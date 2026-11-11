@@ -317,10 +317,11 @@ Int32 CTrain::FindClosestTrackNode(CVector Coors, Int32 *pTrackType)
 static float BendyLimit = 0.996f;
 static float DerailSpeed = 1.0f;
 
-// 12 bytes short of the original's 0x1710, with the same calls and branches. What's left: the bend test's dot product
-// sums z, x, y in the original (written out or as DotProduct, it's z, y, x here), the node loops keep TempCurrentNode
-// and NextDist in other registers and slots, the average move and turn speeds add their operands the other way round,
-// three static-frame compares test `ah, 1` where this has `ah, 5`, and the buoyancy tail has an epilogue of its own here.
+// 12 bytes short of the original's 0x1710, with the same calls and branches. What's left: the node loops keep
+// TempCurrentNode and NextDist in other registers and slots, the average move and turn speeds add their operands the
+// other way round (written either way), and the buoyancy tail has an epilogue of its own here. The bend test's dot
+// product sums z, x, y as the original only written out as (x + z) + y, and the static-frame test takes the original's
+// flags written as CAutomobile::ProcessControl's (`<=`, `<=`, `<` and a negated damage test, not a negated `||`).
 // PC differs from Android in places the asm shows: the Gas and Brake terms keep their 1/256 factor apart (the brackets),
 // the derail speed is a static 1.0 (shake at 0.95 of it), the bend limit a static 0.996, all three turn speeds are
 // clamped to 0.1, and the buoyancy fraction is 1 - 0.05 * z / (max(step, 0.01) * mass * 0.008)
@@ -513,7 +514,7 @@ void CTrain::ProcessControl()
                     CVector Vector2 = pTrackNodes_T[OldNode].GetCoors() - pTrackNodes_T[VeryOldNode].GetCoors();
                     Vector1.Normalise();
                     Vector2.Normalise();
-                    float DotPr = DotProduct(Vector1, Vector2);
+                    float DotPr = (Vector1.x * Vector2.x + Vector1.z * Vector2.z) + Vector1.y * Vector2.y;
                     if (DotPr < BendyLimit)
                     {
                         CTrain *pNextOne = this;
@@ -768,10 +769,10 @@ void CTrain::ProcessControl()
 
             m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
             m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
-            if (!(m_vecAverageMoveSpeed.MagnitudeSqr() > CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) ||
-                  m_vecAverageTurnSpeed.MagnitudeSqr() > CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) ||
-                  GetDistanceTravelled() >= fDistanceLimit ||
-                  (GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed())))
+            if (m_vecAverageMoveSpeed.MagnitudeSqr() <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
+                m_vecAverageTurnSpeed.MagnitudeSqr() <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
+                GetDistanceTravelled() < fDistanceLimit &&
+                !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()))
             {
                 m_nNoOfStaticFrames++;
                 if (m_nNoOfStaticFrames > 10)
