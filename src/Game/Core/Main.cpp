@@ -289,13 +289,11 @@ bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 Bo
     return true;
 }
 
-#ifdef NONMATCHING
-// the original loads ViewWindow before the aspect ratio and pushes that after the fptan: here the load comes first and the
-// push before it. Tan as a statement before or after CalculateAspectRatio, or a local for the ratio, change nothing.
+// ViewWindow's product is bracketed whole: without, cl loads the aspect ratio ahead of the fld and pushes it before the fptan
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha)
 {
-    float ViewWindow = CDraw::GetFOV() * (PI / 360.0f);
+    float ViewWindow = (CDraw::GetFOV() * (PI / 360.0f));
 
     CDraw::CalculateAspectRatio();
 
@@ -318,7 +316,6 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
 
     return true;
 }
-#endif
 
 void DoRWStuffEndOfFrame()
 {
