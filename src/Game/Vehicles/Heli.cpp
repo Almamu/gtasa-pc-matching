@@ -1004,20 +1004,15 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     return pNewHeli;
 }
 
-#ifdef NONMATCHING
-// the original squares z first, from the copy of it on the FPU stack (`fld st(0)` twice), then adds x*x and y*y: neither
-// Magnitude nor that sum written out gets it
 bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
 {
     float DistZ, LineDist;
     bool bRetVal = false;
 
-    CVector Diff = *pEndCoors - *pStartCoors;
+    LineDist = (*pEndCoors - *pStartCoors).Magnitude();
+    DistZ = pEndCoors->z - pStartCoors->z;
 
-    DistZ = Diff.z;
-    LineDist = Diff.Magnitude() * 0.5f;
-
-    if (DistZ < LineDist)
+    if (DistZ < LineDist * 0.5f)
     {
         for (int32 C = 0; C < 2; C++)
         {
@@ -1027,7 +1022,9 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
 
                 if (CCollision::DistToLine(pStartCoors, pEndCoors, &Pos) < 0.8f)
                 {
-                    pHelis[C]->ZRotSpeed = CGeneral::GetRandomTrueFalse() * 0.1f - 0.05f;
+                    // FAKEMATCH (#1793): written inline, cl loads pHelis[C] before the setl where the original loads it after
+                    bool bRandom = CGeneral::GetRandomTrueFalse();
+                    pHelis[C]->ZRotSpeed = bRandom * 0.1f - 0.05f;
                     pHelis[C]->BlowUpCar(FindPlayerPed(-1), false);
                     pHelis[C]->m_nSwatOnBoard = 0;
                     bRetVal = true;
@@ -1038,7 +1035,6 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
 
     return bRetVal;
 }
-#endif
 
 // alphaTop's sum is in parentheses: without them, in the loop's vertex positions cl stores all six members first,
 // where the original loads posTop.x and subtracts position.x for stripVec between the stores of the top vertex's x and
