@@ -33,11 +33,6 @@
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
 
-#ifdef NONMATCHING
-// Android's, close but for the register allocation and block layout of a few cases: the original hoists
-// &CUserDisplay::OnscnTimer above DISPLAY_ONSCREEN_TIMER's test, keeps the headings of GET_CHAR_HEADING and the others in
-// memory between statements, passes some compare flags through a stack slot (mov [esp + 0xc], al, then a dword push)
-// and lays out GET_CAR_HEADING's and IS_CHAR_IN_ZONE's blocks in another order
 Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -59,7 +54,10 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     case 311:  // COMMAND_IS_CAR_MODEL
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = pVehicle->m_nModelIndex == ScriptParams[1];
+        if (pVehicle->m_nModelIndex == ScriptParams[1])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 331:  // COMMAND_CREATE_CAR_GENERATOR
@@ -305,15 +303,14 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         else
             pVehicle = NULL;
         if (pVehicle)
-            fHeading = pVehicle->GetHeading();
+            fHeading = pVehicle->GetHeading() * 180.0f / PI;
         else
-            fHeading = pPed->GetHeading();
-        fHeading = fHeading * 180.0f / PI;
+            fHeading = pPed->GetHeading() * 180.0f / PI;
         if (fHeading < 0.0f)
             fHeading += 360.0f;
         if (fHeading > 360.0f)
             fHeading -= 360.0f;
-        *(float *)&ScriptParams[0] = fHeading;
+        ScriptParams[0] = *(Int32 *)&fHeading;
         StoreParameters(1);
         return 0;
     case 371:  // COMMAND_SET_CHAR_HEADING
@@ -345,7 +342,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
             fHeading += 360.0f;
         if (fHeading > 360.0f)
             fHeading -= 360.0f;
-        *(float *)&ScriptParams[0] = fHeading;
+        ScriptParams[0] = *(Int32 *)&fHeading;
         StoreParameters(1);
         return 0;
     case 373:  // COMMAND_SET_CAR_HEADING
@@ -368,7 +365,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
             fHeading += 360.0f;
         if (fHeading > 360.0f)
             fHeading -= 360.0f;
-        *(float *)&ScriptParams[0] = fHeading;
+        ScriptParams[0] = *(Int32 *)&fHeading;
         StoreParameters(1);
         return 0;
     case 375:  // COMMAND_SET_OBJECT_HEADING
@@ -389,14 +386,18 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[1]);
+        LatestCmpFlagResult = FALSE;
         if (pPed->m_nPedFlags.bInVehicle)
             pVehicle = pPed->m_pMyVehicle;
         else
             pVehicle = NULL;
         if (pVehicle)
-            LatestCmpFlagResult = pVehicle->GetHasCollidedWith(pObj);
-        else
-            LatestCmpFlagResult = pPed->GetHasCollidedWith(pObj);
+        {
+            if (pVehicle->GetHasCollidedWith(pObj))
+                LatestCmpFlagResult = TRUE;
+        }
+        else if (pPed->GetHasCollidedWith(pObj))
+            LatestCmpFlagResult = TRUE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 379:  // COMMAND_SET_CHAR_AMMO
@@ -419,13 +420,19 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     case 388:  // COMMAND_IS_CHAR_HEALTH_GREATER
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = pPed->m_nHealth > ScriptParams[1];
+        if (pPed->m_nHealth > ScriptParams[1])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 389:  // COMMAND_IS_CAR_HEALTH_GREATER
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = pVehicle->m_nHealth > ScriptParams[1];
+        if (pVehicle->m_nHealth > ScriptParams[1])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 390:  // COMMAND_ADD_BLIP_FOR_CAR
@@ -495,13 +502,14 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         return 0;
     case 399:  // COMMAND_IS_CAR_STUCK_ON_ROOF
         CollectParameters(1);
-        LatestCmpFlagResult = CTheScripts::UpsideDownCars.HasCarBeenUpsideDownForAWhile(ScriptParams[0]) != FALSE;
+        LatestCmpFlagResult = FALSE;
+        if (CTheScripts::UpsideDownCars.HasCarBeenUpsideDownForAWhile(ScriptParams[0]))
+            LatestCmpFlagResult = TRUE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     }
     return -1;
 }
-#endif
 
 #ifdef NONMATCHING
 // Android's, the same size as the original's. Only SET_OBJECT_COORDINATES's registers are off: the original loads
