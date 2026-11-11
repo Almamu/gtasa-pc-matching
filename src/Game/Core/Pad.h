@@ -179,6 +179,7 @@ public:
     void StopShaking(Int16 Id);
     static void StopPadsShaking();
     static void ClearKeyBoardHistory();
+    static char *EditString(char *pString, Int32 MaxStringLength);
     Int16 GetAnalogueLeftRight();
     Int16 GetAnalogueUpDown();
     bool GetLookLeft();

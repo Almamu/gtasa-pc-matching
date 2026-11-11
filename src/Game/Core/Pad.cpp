@@ -1734,6 +1734,47 @@ void LittleTest()
     Cunt++;
 }
 
+// Android's is empty: PC's types into pString from the keyboard, and gives NULL once Enter, up or down is pressed
+char *CPad::EditString(char *pString, Int32 MaxStringLength)
+{
+    Int32 Length = strlen(pString);
+    for (Int32 C = 0; C < 26; C++)
+    {
+        if (NewKeyState.kAscii['A' + C] && !OldKeyState.kAscii['A' + C] && Length < MaxStringLength - 1)
+        {
+            pString[Length] = 'A' + C;
+            pString[++Length] = '\0';
+        }
+        if (NewKeyState.kAscii['a' + C] && !OldKeyState.kAscii['a' + C] && Length < MaxStringLength - 1)
+        {
+            pString[Length] = 'a' + C;
+            pString[++Length] = '\0';
+        }
+    }
+    for (Int32 C = 0; C < 10; C++)
+    {
+        if (NewKeyState.kAscii['0' + C] && !OldKeyState.kAscii['0' + C] && Length < MaxStringLength - 1)
+        {
+            pString[Length] = '0' + C;
+            pString[++Length] = '\0';
+        }
+    }
+    if (NewKeyState.kAscii[' '] && !OldKeyState.kAscii[' '] && Length < MaxStringLength - 1)
+    {
+        pString[Length] = ' ';
+        pString[++Length] = '\0';
+    }
+    if ((NewKeyState.kDEL && !OldKeyState.kDEL) || (NewKeyState.kBACKSP && !OldKeyState.kBACKSP))
+    {
+        if (Length > 0)
+            pString[Length - 1] = '\0';
+    }
+    if ((NewKeyState.kENTER && !OldKeyState.kENTER) || (NewKeyState.kUP && !OldKeyState.kUP) ||
+        (NewKeyState.kDOWN && !OldKeyState.kDOWN))
+        return NULL;
+    return pString;
+}
+
 void CPad::Initialise()
 {
     for (Int32 C = 0; C < 2; C++)
