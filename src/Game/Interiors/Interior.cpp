@@ -473,9 +473,8 @@ void Interior_c::Unfurnish()
     }
 }
 
-#ifdef NONMATCHING
-// Everything is in place but two things: a few CMatrix temporaries' try-level stores are scheduled the other way round, and
-// -width * 0.5f + x has no neg here where the original has one (see GetTileCentre).
+// The parentheses round trans's arguments give the try-level stores of rotMat's CMatrix temporaries the original's
+// order, and those round each (-size * 0.5f) keep its neg, where cl otherwise makes x - size * 0.5f of the sum
 CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir,
                                     int32 *w, int32 *d, bool8 force)
 {
@@ -499,7 +498,7 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
             CMatrix rotMat;
             if (pFurn->m_maxAngle > 0)
             {
-                CVector trans(0.5f - pFurn->m_width * 0.5f, 0.5f - pFurn->m_depth * 0.5f, 0.0f);
+                CVector trans((0.5f - pFurn->m_width * 0.5f), (0.5f - pFurn->m_depth * 0.5f), 0.0f);
                 CMatrix rotMat1, rotMat2, rotMat3;
                 rotMat1.SetUnity();
                 rotMat1.SetTranslate(trans);
@@ -541,13 +540,13 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
 
             if (heightInfo == 1 || heightInfo == 2)
             {
-                objMat.Translate(x + -m_box->m_width * 0.5f + xOff + 0.5f, y + -m_box->m_depth * 0.5f + yOff + 0.5f,
-                                 z + -m_box->m_height * 0.5f);
+                objMat.Translate((-m_box->m_width * 0.5f) + x + xOff + 0.5f,
+                                 (-m_box->m_depth * 0.5f) + y + yOff + 0.5f, (-m_box->m_height * 0.5f) + z);
             }
             else if (heightInfo == 0)
             {
-                objMat.Translate(x + -m_box->m_width * 0.5f + xOff + 0.5f, y + -m_box->m_depth * 0.5f + yOff + 0.5f,
-                                 m_box->m_height * 0.5f - z);
+                objMat.Translate((-m_box->m_width * 0.5f) + x + xOff + 0.5f,
+                                 (-m_box->m_depth * 0.5f) + y + yOff + 0.5f, m_box->m_height * 0.5f - z);
             }
 
             finalMat = entityMat * objMat * rotMat;
@@ -589,7 +588,6 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
 
     return NULL;
 }
-#endif
 
 CEntity *Interior_c::PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo,
                                           int32 wallId, int32 pos, int32 offset, int32 *retWallId, int32 *retPos,
