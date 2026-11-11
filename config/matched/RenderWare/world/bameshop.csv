@@ -24,7 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 75bd80,src/RenderWare/world/bameshop.c,_RpTriStripMeshQuick,nonmatching,1296,90,,,,
 75c290,src/RenderWare/world/bameshop.c,__rpTriStripEdgeFindNext,nonmatching,160,90,,,,
 75c330,src/RenderWare/world/bameshop.c,_RpTriStripPolygonFollowStrip,matching,80,90,,,,
-75c380,src/RenderWare/world/bameshop.c,_RpBuildMeshGenerateTriStrip,nonmatching,736,90,,,,
+75c380,src/RenderWare/world/bameshop.c,_RpBuildMeshGenerateTriStrip,matching,736,90,,,,
 75c660,src/RenderWare/world/bameshop.c,__rpTriStripMeshCreate,nonmatching,880,90,,,,
 75c9d0,src/RenderWare/world/bameshop.c,__rpTriStripMeshCreateOutput,nonmatching,2160,90,,,,
 75d240,src/RenderWare/world/bameshop.c,__rpTriStripGetStrip,nonmatching,640,90,,,,
