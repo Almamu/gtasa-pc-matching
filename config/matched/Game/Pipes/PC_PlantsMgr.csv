@@ -31,7 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5dbf20,src/Game/Pipes/PC_PlantsMgr.cpp,?_ProcessEntryCollisionDataSections_RemoveLocTris@CPlantMgr@@CAXPAVCPlantColEntEntry@@ABVCVector@@HHH@Z,matching,752,90,,,,
 5dc210,src/Game/Pipes/PC_PlantsMgr.cpp,?_CalcLocTriArea@@YAMPAVCPlantLocTri@@@Z,matching,128,90,,,,
 5dc290,src/Game/Pipes/PC_PlantsMgr.cpp,?Add@CPlantLocTri@@QAEPAV1@ABURwV3d@@00EEEE@Z,matching,640,90,,,,
-5dc510,src/Game/Pipes/PC_PlantsMgr.cpp,?_ColEntityCache_Update@CPlantMgr@@CAEABVCVector@@E@Z,nonmatching,928,90,,,,
+5dc510,src/Game/Pipes/PC_PlantsMgr.cpp,?_ColEntityCache_Update@CPlantMgr@@CAEABVCVector@@E@Z,matching,928,90,,,,
 5dc8b0,src/Game/Pipes/PC_PlantsMgr.cpp,?_ProcessEntryCollisionDataSections_AddLocTris@CPlantMgr@@CAXPAVCPlantColEntEntry@@ABVCVector@@HHH@Z,matching,1232,90,,,,
 5dcd80,src/Game/Pipes/PC_PlantsMgr.cpp,?_ProcessEntryCollisionDataSections@CPlantMgr@@CAEPAVCPlantColEntEntry@@ABVCVector@@H@Z,matching,384,90,,,,
 5dcf00,src/Game/Pipes/PC_PlantsMgr.cpp,?_UpdateLocTris@CPlantMgr@@CAEABVCVector@@H@Z,matching,48,90,,,,
