@@ -47,7 +47,11 @@ extern "C" sStatStruct StatsMiscList[];
 UInt32 CStats::DebugStatValue;
 bool8 CStats::m_byteB794D4;
 // FAKEMATCH (#1259): with this many declarations ahead of the stat arrays, FindCriminalRatingString's two StatTypesInt
-// loads come out in the original's registers; the count that works changes with the headers
+// loads come out in the original's registers, and ConstructStatLine (55a780) keeps its own; the count that works
+// changes with the headers
+struct D0;
+struct D1;
+struct D2;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
