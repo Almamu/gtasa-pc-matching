@@ -260,11 +260,16 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
     const RwFrustumPlane *plpPlanes;
     RpWorldCameraExt *cameraExt;
     RwBool goBackToFront;
-    RwInt32 nStack;
+    RwInt32 nStack = 0;
     RwInt32 position;
     RwStandardFunc hintRenderFront2Back;
 
     position = 0;
+    if (!world)
+    {
+        return NULL;
+    }
+
     hintRenderFront2Back = RWSRCGLOBAL(stdFunc[rwSTANDARDHINTRENDERF2B]);
 
     cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -273,7 +278,6 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
     sup = camera->frustumBoundBox.sup;
 
     goBackToFront = (world->renderOrder == rpWORLDRENDERBACK2FRONT);
-    nStack = 0;
     spSect = cameraExt->world->rootSector;
     plpPlanes = camera->frustumPlanes;
 
@@ -299,9 +303,9 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
                 vCorner.z = base[plpPlanes[i].closestZ].z;
 
                 sbSide.nReal = RwV3dDotProduct(&vCorner, &plpPlanes[i].plane.normal) - plpPlanes[i].plane.distance;
-                if (sbSide.nInt > 0)
+                outside = (sbSide.nInt > 0);
+                if (outside)
                 {
-                    outside = TRUE;
                     break;
                 }
             }
@@ -336,7 +340,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
             {
                 const RwBool viewPointIsHigher = (GETCOORD(vViewPoint, pspPlane->type) > pspPlane->value);
 
-                if (viewPointIsHigher ^ goBackToFront)
+                if ((goBackToFront && !viewPointIsHigher) || (!goBackToFront && viewPointIsHigher))
                 {
                     spSect = pspPlane->rightSubTree;
                     spaStack[++nStack] = pspPlane->leftSubTree;
@@ -364,7 +368,13 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it saves esi and edi on
  * entry and ebx after the first test, where cl 13 saves ebx and esi, and their registers and stack slots differ from
- * there on. */
+ * there on. (rw3a, VC6: 558 -> 153 bytes, 47 instructions of 206 by nd.py.) The original keeps nStack in ebx and sets it
+ * to 0 before the world test, which it compares against ebx: with WorldSyncCamera testing world itself after nStack's
+ * initialiser (Android's caller tests it) VC6 does the same; outside set from the comparison then tested (setg) and the
+ * view point's side written as an && / || pair (the original tests goBackToFront and the flag with branches, VC6 xors
+ * them for ^) are closer too. Left: position's 0 is stored before the world test (after it, VC6 loses the rest: 84),
+ * the side test's branch layout, and the RWERROR path's place. nStack/position/hint/cameraExt/goBackToFront
+ * initialised where declared (all combinations) and the loop as `!outside && i < 6` didn't help. */
 static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(object);
@@ -374,10 +384,7 @@ static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
         RwCamera *camera = (RwCamera *)object;
         RpWorld *world = cameraExt->world;
 
-        if (world)
-        {
-            WorldSyncCamera(world, camera);
-        }
+        WorldSyncCamera(world, camera);
 
         return object;
     }
