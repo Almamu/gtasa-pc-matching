@@ -42,8 +42,8 @@ Bool8 CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
     m_nCutsceneStatus = CUTSCENE_STOPPED;
     m_bStartCutscenePlayback = false;
     m_bManuallyPauseTrack = false;
-    m_RequestedSettings.TrackID = -1;
     m_RequestedSettings.TrackFlags = 0;
+    m_RequestedSettings.TrackID = -1;
     m_RequestedSettings.PlayingTrackID = -1;
     m_RequestedSettings.PlayTime = 0;
     m_RequestedSettings.TrackLengthMs = 0;
@@ -182,27 +182,27 @@ void CAEPoliceScannerAudioEntity::StaticInitialise()
 
 Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
 {
-    int ChannelsAllocated = -1;
+    // an early return when there aren't enough channels: the copy inlined into CAudioEngine::Initialise then keeps the
+    // found-a-slot block right after the loop, as the original does
+    if (NumChannels > m_nAvailableChannels || NumChannels < 1)
+        return -1;
 
-    if (NumChannels <= m_nAvailableChannels && NumChannels >= 1)
+    // PC has 64 channels, where Android has 30
+    // FAKEMATCH (#744): Android tests and steps by the array element itself, and only a local gives the original's
+    // single movzx and its jle
+    for (int Channel = 0; Channel < 64;)
     {
-        // PC has 64 channels, where Android has 30
-        // FAKEMATCH (#744): Android tests and steps by the array element itself, and only a local gives the original's
-        // single movzx and its jle
-        for (int Channel = 0; Channel < 64;)
+        int ChannelsInUse = m_ClientChannelAllocationList[Channel];
+        if (ChannelsInUse <= 0)
         {
-            int ChannelsInUse = m_ClientChannelAllocationList[Channel];
-            if (ChannelsInUse <= 0)
-            {
-                m_ClientChannelAllocationList[Channel] = NumChannels;
-                m_nAvailableChannels -= NumChannels;
-                return Channel;
-            }
-            Channel += ChannelsInUse;
+            m_ClientChannelAllocationList[Channel] = NumChannels;
+            m_nAvailableChannels -= NumChannels;
+            return Channel;
         }
+        Channel += ChannelsInUse;
     }
 
-    return ChannelsAllocated;
+    return -1;
 }
 
 Bool8 CAESoundManager::Initialise()
@@ -439,9 +439,8 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
 
 signed char *CAEAudioEntity::m_pAudioEventVolumes;
 
-#ifdef NONMATCHING
-// the inlined AllocateChannels(1) puts its found-a-slot block (the store and the dec of m_nAvailableChannels) at the
-// end of the function, where the original has it right after the loop; 213 bytes differ from there on
+// The handle is an int, as Android has it; AllocateChannels' early return and the cutscene manager's TrackFlags
+// stored before TrackID give their inlined copies the original's layout and order.
 Bool8 CAudioEngine::Initialise()
 {
     int32 hFile;
@@ -507,4 +506,3 @@ Bool8 CAudioEngine::Initialise()
 
     return true;
 }
-#endif
