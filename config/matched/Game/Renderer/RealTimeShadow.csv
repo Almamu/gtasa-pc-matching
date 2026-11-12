@@ -21,7 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 705b60,src/Game/Renderer/RealTimeShadow.cpp,?Create@CShadowCamera@@QAEPAURwCamera@@H@Z,matching,144,90,,,,
 705bf0,src/Game/Renderer/RealTimeShadow.cpp,?Update@CShadowCamera@@QAEPAURwCamera@@PAURpClump@@@Z,matching,144,90,,,,
 705c80,src/Game/Renderer/RealTimeShadow.cpp,?Update@CShadowCamera@@QAEPAURwCamera@@PAURpAtomic@@@Z,matching,160,90,,,,
-705d20,src/Game/Renderer/RealTimeShadow.cpp,?MakeGradientRaster@CShadowCamera@@QAEPAURwRaster@@XZ,nonmatching,464,90,,,,
+705d20,src/Game/Renderer/RealTimeShadow.cpp,?MakeGradientRaster@CShadowCamera@@QAEPAURwRaster@@XZ,matching,464,90,,,,
 705ef0,src/Game/Renderer/RealTimeShadow.cpp,?ApplyAlphaMapToRaster@CShadowCamera@@AAEXXZ,matching,96,90,,,,
 705f50,src/Game/Renderer/RealTimeShadow.cpp,?ShadowRasterRender@CShadowCamera@@QAEPAURwRaster@@PAURwV2d@@@Z,matching,288,90,,,,
 706070,src/Game/Renderer/RealTimeShadow.cpp,?RasterResample@CShadowCamera@@QAEPAURwRaster@@PAU2@@Z,matching,256,90,,,,

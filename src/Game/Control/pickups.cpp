@@ -1144,6 +1144,10 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 }
 
 #ifdef NONMATCHING
+// (gp3c batch) the string arm as if/else (InsertNumberInString on pGxtString, the plain pointer in the else, either arm
+// first), Android's bare `else continue;`, combinations, plus generators (sink/hoist/tail/swap/lone/probe): 50
+// normalised at best, as here (sinking the pGxtString read into the insert arm alone gives 46 but leaves StringToPrint
+// unset on the other path)
 // Two differences. When a message has neither an amount nor a string, the original stores aMessages[Index].WeaponType
 // to a stack slot nobody reads (the slot the scale's int-to-float conversion uses) unless MessageNumber is set, and goes
 // on to the next message; cl drops that store here, so ecx doesn't keep Index. And the original lays the string path

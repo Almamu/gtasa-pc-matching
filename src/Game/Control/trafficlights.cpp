@@ -385,10 +385,8 @@ Int32 CTrafficLights::FindTrafficLightTypeFromOrientation(float Orientation)
 
 float CTrafficLights::FindOrientationForTrafficLightType(CEntity *pEntity)
 {
-    // FAKEMATCH (#534): the local and the *= are what puts the fmul between add esp, 8 and pop edi
-    float Heading = CGeneral::GetATanOfXY(pEntity->GetMatrix().GetForward().x, pEntity->GetMatrix().GetForward().y);
-    Heading *= 180.0f / PI;
-    return Heading;
+    return ((180.0f / PI) *
+            (CGeneral::GetATanOfXY(pEntity->GetMatrix().GetForward().x, pEntity->GetMatrix().GetForward().y)));
 }
 
 Int32 CTrafficLights::FindTrafficLightType(CEntity *pEntity)

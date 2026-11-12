@@ -316,9 +316,4 @@ private:
 };
 
 
-// FAKEMATCH (#721): without this empty subclass, two reloads in LoadAdhesiveLimits swap
-class CSurfaceData : public SurfaceInfos_c
-{
-};
-
-extern CSurfaceData g_surfaceInfos;
+extern SurfaceInfos_c g_surfaceInfos;

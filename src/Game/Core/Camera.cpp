@@ -461,6 +461,34 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
+// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
+// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
+// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
+// gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
+// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). Here that leaves room for
+// 25 more symbols ahead of it and 17 fewer (symptom 2026-11-12-1421).
+class CHandShaker
+{
+public:
+    CVector ang;  // 0x00
+    CVector lim;  // 0x0c
+    CVector motion;  // 0x18
+    CVector vel;  // 0x24
+    CVector slow;  // 0x30
+    CMatrix resultMat;  // 0x3c
+    float scaleReactionMin;  // 0x84
+    float scaleReactionMax;  // 0x88
+    int32 twitchFreq;  // 0x8c
+    float twitchVel;  // 0x90
+    CHandShaker() { SetDefaults(); }
+    ~CHandShaker() {}
+    void Reset();
+    void SetDefaults();
+    void Process(float degree);
+};
+
+extern CHandShaker gHandShaker[6];
+
 // Android's CIdleCam lives in Camera.cpp; 0x9c bytes, at the same offsets on PC
 class CIdleCam
 {
@@ -534,33 +562,6 @@ public:
 extern CIdleCam gIdleCam;
 
 extern "C" int32 gbCineyCamProcessedOnFrame;
-
-// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
-// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
-// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
-// gHandShaker sits where Android's Camera.cpp defines it, ahead of gPlayerPedVisible: Process_DW_CamManCam (51b120) keeps
-// its stack slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240)
-class CHandShaker
-{
-public:
-    CVector ang;  // 0x00
-    CVector lim;  // 0x0c
-    CVector motion;  // 0x18
-    CVector vel;  // 0x24
-    CVector slow;  // 0x30
-    CMatrix resultMat;  // 0x3c
-    float scaleReactionMin;  // 0x84
-    float scaleReactionMax;  // 0x88
-    int32 twitchFreq;  // 0x8c
-    float twitchVel;  // 0x90
-    CHandShaker() { SetDefaults(); }
-    ~CHandShaker() {}
-    void Reset();
-    void SetDefaults();
-    void Process(float degree);
-};
-
-extern CHandShaker gHandShaker[6];
 
 bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
@@ -964,6 +965,8 @@ static TweakFloat TWOPLAYER_AIM_STICK_SENS = 0.004f;
 static TweakFloat TWOPLAYER_LOCKON_TRACKRATE = 0.85f;
 static TweakFloat TWOPLAYER_LOCKON_TRACKCAP = 0.01f;
 
+// (gpl, 2026-11-12) Also no better: the heading before the position, TargetCoors declared then assigned or
+// copy-constructed, GetPosition through CPlaceable, the heading's subtraction bracketed or split off.
 // From SalihOPP's draft (branch chunk-26-camera-big). PC's: the second player's sticks are read through
 // AimWeaponLeftRight and AimWeaponUpDown, with no dead zone for the lock-on and no switch to unarmed when the ammo runs
 // out; the targetting clamps are separate ifs, and nothing resets the current pad at the end.
@@ -2694,6 +2697,12 @@ bool CCam::ProcessArrestCamOne()
 }
 
 #ifdef NONMATCHING
+// (gp3c batch, ~120 variants) dead `= 0.0f` dropped / declared-only / initialised at declaration / `TheTarget -= ...` /
+// bracketed `(TheTarget - *TheValueToChange)`, crossed with loops on DeltaChange, on a copy, on TheTarget, through a
+// pointer, for/if+do-while forms, bracketed steps, `-PI > x`, `!(x < PI)`, `IsAnAngle` without `== true`, and
+// MakeAngleLessThan180 as a call / inline / static / __forceinline helper defined above: best stays 3 (the copy, as
+// here); the bracketed difference with Android's loops is 4 (no store, no reload). Generators
+// (sink/hoist/swap/lone/probe 1-8): nothing
 // 15 bytes off, all at the angle's wrap: the original stores DeltaChange to TheTarget's slot before the test, then
 // drops it and loads it again on entering the loops (fstp st(0); fld; fcom). Android's loops on DeltaChange keep it in
 // st(0) and store nothing; working on a copy, as here, gives the store and the load but enters the first loop with a
@@ -2940,16 +2949,10 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
     return *m_pColModel;
 }
 
-#ifdef NONMATCHING
-// 6 bytes off: the original multiplies DotPr's terms in the order x, z, y, ours z, y, x,
-// whichever order the terms are written in. Parentheses round DistApart's Magnitude() call (as a bracketed return in
-// MagnitudeSqr would give) fixed the other two places, where the original takes Source's address after loading the
-// third product for Source and Front's before its last copy (38 to 6 bytes). The DotPr order then comes right with
-// CPlaceable::GetPosition written as if/return instead of the ternary at five or more of its ten calls here (not any
-// five), which the header can't take (#1275). Not moved by: either DotProduct call bracketed, its terms written out in
-// any order with or without parentheses, its arguments turned round, MainSpeed as a reference or read in place, and 1
-// to 8 dead valued locals. The original also reads the focus rate, 0.04, from .data (unk_8cccb4), a tweak where
-// Android has a literal
+// FAKEMATCH (#1855): parentheses round DistApart's Magnitude() call (as a bracketed return in MagnitudeSqr would give);
+// without them the original's order of Source's and Front's address loads is lost (32 bytes). PC reads the focus rate,
+// 0.04, from .data (unk_8cccb4) where Android has a literal; the time step times that rate, taken into TimeS ahead of
+// the two arms, gives DotPr's terms in the original's order x, z, y
 void CCam::Process_Cam_TwoPlayer_Separate_Cars()
 {
     CVector Front0, Front1, InterSide, Source0, Source1;
@@ -3025,18 +3028,17 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
         }
     }
 
-    // the DWARF's TimeS (line 8454) has no location: the time step is read in each arm (inlined at 8457)
-    float TimeS;
+    static float unk_8cccb4 = 0.04f;
+    float TimeS = CTimer::GetTimeStep() * unk_8cccb4;
     if (CarWeAreFocussingOn)
     {
-        CarWeAreFocussingOnI = MIN(CarWeAreFocussingOnI + CTimer::GetTimeStep() * 0.04f, 1.0f);
+        CarWeAreFocussingOnI = MIN(CarWeAreFocussingOnI + TimeS, 1.0f);
     }
     else
     {
-        CarWeAreFocussingOnI = MAX(CarWeAreFocussingOnI - CTimer::GetTimeStep() * 0.04f, 0.0f);
+        CarWeAreFocussingOnI = MAX(CarWeAreFocussingOnI - TimeS, 0.0f);
     }
 }
-#endif
 
 extern bool gbFirstPersonRunThisFrame;
 
@@ -9714,6 +9716,10 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 extern CHeliCamSettings gHCM[1];
 
 #ifdef NONMATCHING
+// (gpl, 2026-11-12) It was 2 bytes (only gZoomBackOut's cl) before #1988 landed and is 6 again after, with nothing
+// changed here. Tried with no change: GetRandomTrueFalse in General.h as a plain comparison, bracketed or an if/return,
+// either random bool through a local or bracketed, Android's LOS bool tested with `!`, `== true` / `!= false` tests,
+// gbExitCam[0], the invalid branch without its return, a bool or int bIsValid, 1-8 valued locals, and pg2.py again.
 // 6 bytes off, in one place: after the search the original reloads this before curTime and sets gZoomBackOut from al
 // where ours uses cl. Parentheses round src.x's lerp fixed the source lerp's scheduling (20 to 6 bytes). Tried: Android's
 // if (!bIsValid) and a test of i, the valid arm first (which got it from 48 bytes to 20), the two random bools set

@@ -1003,6 +1003,12 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CTaskSimpleFight::GetCurrentCommand's copy (685740), which only this function uses here.
+// (gpl, 2026-11-12) The stick vector assigned from a CVector2D temporary after its declaration gives the original's
+// size without probes: 16 bytes, 12 instructions (the 2-player branch's right dot product sums y, z, x where the
+// original sums y, x, z, and the break-fight distance's MagnitudeSqr order). From there no change: either
+// DotProduct's operands turned round or the forward ones as Android has them, m_pMat, the product's operands swapped,
+// the direction assigned from a temporary, brackets round the MagnitudeSqr, Android's MIN and bool forms, 1-6 valued
+// locals, and pg2.py over the whole function.
 // One difference: in the lock-on branch, where the stick direction stays on the FPU stack, cl sums the forward dot
 // product's z term before its x term, and the original sums x first (y, x, z, as in the 2-player branch). So the
 // original's 2-player branch jumps into the lock-on branch's tail at the x term, and cl's can only join it later, 11
@@ -1029,7 +1035,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     fStickX = pPad->GetPedWalkLeftRight();
     fStickY = pPad->GetPedWalkUpDown();
-    CVector2D vec2dStickVector(fStickX, fStickY);
+    CVector2D vec2dStickVector;
+    vec2dStickVector = CVector2D(fStickX, fStickY);
     vec2dStickVector /= 128.0f;
     float maxAccel = CTimer::GetTimeStep() * 0.07f;
     uint32 nBreakOutCommand = 0;

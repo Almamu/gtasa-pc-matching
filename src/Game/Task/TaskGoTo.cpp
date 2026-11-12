@@ -1200,16 +1200,7 @@ CVector CTaskComplexFollowPointRoute::GetLastWaypoint(CPed *ped)
     return CVector(0.0f, 0.0f, 0.0f);
 }
 
-#ifdef NONMATCHING
-// Block layout: the original's TICKET_LOOP case joins its Get(0) to the size-1 return and its Get(m_iProgress + 1) to
-// the other modes' copy, where cl joins both of its returns to the size-1 copy (83 bytes with the != form, 98 as
-// here). Either order of the TICKET_LOOP test, >= in the other modes and either case first didn't change it.
-// The other modes' ternary gives them one copy, as the original has, and TICKET_LOOP's `!=` test then joins its Get(0)
-// to the size-1 copy, but its Get(m_iProgress + 1) still goes there too (the original's goes to the other modes'):
-// same size, 92 bytes off. A ternary for TICKET_LOOP either way round is a byte long, an `else` round the switch
-// worse
-// Also tried (n4b): every combination of if/return, ternary, >= and if/else forms for the two cases, in either order
-// (40 variants): 83 bytes at best
+// The other modes' test written >=, and the zero vector returned from the switch's default
 CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed *ped)
 {
     if (m_pRoute->GetSize() == 1)
@@ -1219,15 +1210,17 @@ CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed *ped)
     case TICKET_SINGLE:
     case TICKET_RETURN:
     case TICKET_SEASON:
-        return m_iProgress + 1 < m_pRoute->GetSize() ? m_pRoute->Get(m_iProgress + 1) : m_pRoute->Get(m_iProgress - 1);
+        if (m_iProgress + 1 >= m_pRoute->GetSize())
+            return m_pRoute->Get(m_iProgress - 1);
+        return m_pRoute->Get(m_iProgress + 1);
     case TICKET_LOOP:
-        if (m_iProgress + 1 != m_pRoute->GetSize())
-            return m_pRoute->Get(m_iProgress + 1);
-        return m_pRoute->Get(0);
+        if (m_iProgress + 1 == m_pRoute->GetSize())
+            return m_pRoute->Get(0);
+        return m_pRoute->Get(m_iProgress + 1);
+    default:
+        return CVector(0.0f, 0.0f, 0.0f);
     }
-    return CVector(0.0f, 0.0f, 0.0f);
 }
-#endif
 
 CTask *CTaskComplexFollowPointRoute::ControlSubTask(CPed *pPed)
 {
@@ -2454,6 +2447,10 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (na3, 2026-11-12) What takes the register: the original leaves sphere and ped on the stack until after the first loop
+// (Set's this is [esp + 0ach]) and only then loads them into esi and edi, where this holds sphere in ebp from the Set on.
+// The clearing loop first with a `CPed *&` or `CPed **` to nearbyPeds[i], or the test the other way round: 181 bytes;
+// GetNearbyPeds() through a CPedIntelligence * local: 206.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();

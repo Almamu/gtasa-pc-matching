@@ -598,6 +598,8 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 71
+// normalised
 // The frame's right with the two vecPos, but the registers differ from the first position on, where the original keeps the
 // frame in eax and the association in esi, and the rest follows from that
 // (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
