@@ -2,10 +2,10 @@
 
 A sweep of the remaining RenderWare drafts (92 on main at 11:00 UTC) for the forms #1965 and #1960/#1961 found.
 
-**Jump tables (#1965/#1727):** every draft whose original has a jump table (15 of them: ChangeVideoMode, the three DXT
+**Jump tables (#1965/#1727):** every draft whose original has a jump table (14 of them: ChangeVideoMode, the three DXT
 decompressors, InstWeights, InstV3dMorph, GenerateVertexShader, SkinInstance, Image32GetFromRaster,
-Raster24_32LinearSetFromImage, RasterSetFromImage, SubmitNode, RWSetRenderState, MatFXMaterialCopy, RxHeapRealloc's
-helper) already has the same tables, entry for entry (same pattern of shared targets), and no draft has a table where
+Raster24_32LinearSetFromImage, RasterSetFromImage, SubmitNode, RWSetRenderState and MatFXMaterialCopy) already
+has the same tables, entry for entry (same pattern of shared targets), and no draft has a table where
 the original has a compare chain. Nothing to split there. (`helpers/rw8/jt.py`, `jtall.py`: compare the tables in the
 asm with the ones in the compiled object, by relocation.)
 
