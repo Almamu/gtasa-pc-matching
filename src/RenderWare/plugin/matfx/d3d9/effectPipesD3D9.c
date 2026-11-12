@@ -2680,6 +2680,11 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 #endif
 
 #ifdef NONMATCHING
+/* (rw6b) Still 6: uvAnim and secondPass set as statements (any order, before or after matFXData) instead of at their
+   declarations, dualData before uvAnim, the matrix through a local or matFXData's path, dispatch as a statement or
+   dispatchArg passed straight, the palette test with raster locals, `dualTexture != baseTexture` or `!= 0`, and
+   `!= 0` / `0 <` numTexCoords tests, in all 864 combinations. The rotation looks like VC6's round-robin scratch choice
+   skipping eax at the matrix load, as if uvAnim were still live there */
 /* (rw5b) Reading the flags, uvAnim and dualData through MATFXMATERIALGETDATA instead of matFXData, in all 15
    combinations and with no matFXData local at all (what matched _rpMatFXD3D9AtomicMatFXDefaultRender, and Android's
    form), gives 6 to 16 instructions, none fewer */

@@ -377,6 +377,9 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
     return result;
 }
 
+/* (rw6b) result assigned in an if/else on the first test (TRUE in the else, FALSE before the error) is 28: VC6 then
+   keeps the zero in edi as the original does, but result in its argument slot instead of ebp. result = FALSE before
+   either RWERRORCORE, `&= FALSE`, `!= FALSE`/`== TRUE` tests and RwInt32 n change nothing else */
 /* (rw3b) Under VC6 (50 instructions): result = TRUE at its declaration, before the memset or first, and n initialised at
    its declaration all make it 52; VC6 keeps the 1 in a register of its own and result in eax */
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. Only the registers differ: the original keeps result in

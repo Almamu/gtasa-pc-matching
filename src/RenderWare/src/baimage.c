@@ -659,6 +659,8 @@ RwImage *RwImageRead(const RwChar *imageName)
 
 static RwUInt8 *ImageGetScratchMem(RwInt32 size);
 
+/* (rw6b) Also unchanged: fullname + pathElementLength, a cast of it, a size_t count; the memcpy's return value + the
+   length and rwstrncpy are worse */
 /* Compiled in the matching build, though not linked, so that it and ImageGetScratchMem can be static.
    The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
    adds pathElementLength to fullname (add ebp, ebx) inside the inlined memcpy, where cl 13 and VC6 (#1832) compute it
