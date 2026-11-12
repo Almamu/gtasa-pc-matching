@@ -250,15 +250,14 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
     return matrix;
 }
 
-#ifdef NONMATCHING
-/* 7f1930, which RwMatrixOrthoNormalize jumps to. FAKEMATCH (#457): static in the SDK's object, whose compiler still
- * passes its arguments on the stack, where cl gives a static that's only called a register convention. Closer with the
+/* 7f1930, which RwMatrixOrthoNormalize jumps to; a draft compiled in the matching build, though not linked, for that
+ * call to reach it as a static. Closer with the
  * tests in the order the original has its branches (the three degenerate axes last, each test `and eax, 4100h; jne`)
  * and each fabs as `if (!(d >= 0)) d = -d` (`and eax, 100h; je`), but 0x13 bytes short: the original keeps two more
  * dwords of stack, the second product of the cross product's y loads the other operand first, and after the first
  * _rwInvSqrt it scales vpW's y and z as fld [mem], fmul st(1) and keeps them on the x87 stack for the second cross
  * product, where cl reloads them. */
-RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
+static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 {
     RwV3d right, up, at, pos;
     RwV3d *vpU, *vpV, *vpW;
@@ -401,18 +400,13 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
 
     return dst;
 }
-#endif
-
-/* FAKEMATCH (#457): MatrixInvertGeneric is static in Android and in the SDK's object. It was external for cl 13's register
- * convention; under VC6 a static MatrixInvertGeneric still breaks RwMatrixQueryRotate, while it's a draft. */
-RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src);
 
 /* Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
  * it defined above. The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
  * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
  * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
  * give the same code, and writing the cross products' operands the other way round moves only some of them. */
-RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
+static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 {
     dst->right.x = src->up.y * src->at.z - src->up.z * src->at.y;
     dst->right.y = -(src->right.y * src->at.z - src->right.z * src->at.y);
@@ -594,10 +588,6 @@ RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *
     return dst;
 }
 
-/* FAKEMATCH (#457): MatrixOrthoNormalize is static in the SDK's object; external, its arguments stay on the stack and
- * this is the original's `jmp` to it. Under VC6 (#1832) it stays external while it's a draft that this calls */
-RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src);
-
 RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 {
     return MatrixOrthoNormalize(dst, src);
@@ -689,8 +679,8 @@ RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOp
     return matrix;
 }
 
-#ifdef NONMATCHING
-/* The original pushes edi only around the identity copy, loads dst after the jne rather than before it, gives the call
+/* Compiled in the matching build, though not linked: without this second caller, the static MatrixInvertGeneric breaks
+ * RwMatrixQueryRotate. The original pushes edi only around the identity copy, loads dst after the jne rather than before it, gives the call
  * to MatrixInvertGeneric an epilogue of its own (call, mov eax, esi) where cl tail-jumps with edi saved throughout, and
  * loads the other operand first in two of the position's products */
 RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
@@ -713,7 +703,6 @@ RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-#endif
 
 /* rwCOMBINEPRECONCAT is RwV3dScale; rwCOMBINEPOSTCONCAT's products are bracketed as a macro would give them, which steers
  * which operand VC6 loads first */
