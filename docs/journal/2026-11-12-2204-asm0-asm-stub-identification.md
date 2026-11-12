@@ -20,7 +20,7 @@ trafficlights.cpp's DisplayActualLight writes it out), 4ce880/4ce8a0 (`CAnimBlen
 and `HasBoneTag()` as `IsFlagSet(SEQ_HAS_BONETAG)`; the invented KeyFrames* getters must stay, as
 `CAnimBlendHierarchy::MoveMemory` only matches through a bitfield getter). 410320 is `DoesItOwnTheColModel` read as a
 bitfield. Busy units (Camera.cpp, carctrl.cpp, script.cpp, pathfind.cpp, Collision.cpp, Vehicle.cpp) were skipped; their
-copies have candidates in `build/asm0/cands2.txt` (ASin/ATan/ATan2/Max at 4207a0-420800, Tan/SetNear/FarClipZ at
+copies have candidates in `/home/owner/.cache/gtasa-pc/helpers/asm0/cands2.txt` (ASin/ATan/ATan2/Max at 4207a0-420800, Tan/SetNear/FarClipZ at
 5096f0-509750, GetSunCore* at 6d0a90-6d0ab0, GetComponentsUsed 6d0ad0, NoSupportRequired 6d0af0).
 
 **Next:** the blocked ones once 518500 gets headroom (a pad or a moved literal in Camera.cpp).
