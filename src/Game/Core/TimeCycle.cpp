@@ -174,13 +174,13 @@ float InterpColorFloat(float val1, float mult1, float val2, float mult2)
 
 float InterpValFloat(float val1, float mult1, float val2, float mult2)
 {
-    float f = val1 * mult1 + val2 * mult2;
+    float f = (val1 * mult1) + (val2 * mult2);
     return f;
 }
 
 int InterpValInt(int val1, float mult1, int val2, float mult2)
 {
-    return val1 * mult1 + val2 * mult2;
+    return (val1 * mult1) + (val2 * mult2);
 }
 
 int InterpColorInt(int val1, float mult1, int val2, float mult2)
@@ -188,11 +188,8 @@ int InterpColorInt(int val1, float mult1, int val2, float mult2)
     return val1 * mult1 + val2 * mult2;
 }
 
-#ifdef NONMATCHING
-// Two blocks are scheduled differently: m_nSunCoreRed's second load comes earlier and m_nSunCoreGreen's later than in the
-// original, which has them the other way round. Tried: the helpers with and without a local, each choice of helper for the
-// sky, the sun size and the clouds, `bSkipSky == false` and the sky written out with no helper. Which helper has the local
-// moves the same kind of difference to other members, and this is the choice that leaves the fewest.
+// The products in InterpValInt and InterpValFloat are bracketed: without that, two of the sun core colours' member loads
+// are scheduled round the other way
 void CColourSet::Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, float Mult2, bool bSkipSky)
 {
     if (!bSkipSky)
@@ -272,7 +269,6 @@ void CColourSet::Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, 
     m_fWaterBlue = InterpColorFloat(pSet1->m_fWaterBlue, Mult1, pSet2->m_fWaterBlue, Mult2);
     m_fWaterAlpha = InterpColorFloat(pSet1->m_fWaterAlpha, Mult1, pSet2->m_fWaterAlpha, Mult2);
 }
-#endif
 
 void CTimeCycle::StartExtraColour(Int32 ExtraColour, bool bFade)
 {
@@ -467,6 +463,8 @@ CColourSet::CColourSet()
 {
 }
 
+// (gpl, 2026-11-12: bracketing InterpValInt's and InterpValFloat's products for Interpolate took this from 120 to 124
+// differing instructions)
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CClock::GetGameClockSeconds (55f460) for
 // this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // All that differs is around the underwater colours, with one scheduling difference in the sun's vector, where the original
