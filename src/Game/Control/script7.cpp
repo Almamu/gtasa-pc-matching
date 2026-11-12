@@ -50,7 +50,8 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copy of
+// CStreaming::SetMissionDoesntRequireAnimations (48b570). Its asm is still what's linked.
 // hud.cpp's placeholder: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
 void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent);
 
@@ -713,7 +714,6 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
 
 Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
 {

@@ -126,6 +126,8 @@ label,base,offset
 @@opcode_nop_25,__placed_f47a760,6091
 @@opcode_table_25,__placed_f47a760,6124
 @@opcode_table_26,__placed_f479da0,2340
+CCarGenerator__Get,__placed_f479d60,0
+DisableCheat,__placed_f479d90,0
 _ZN14CRunningScript25ProcessCommands2500To2599Ei,__placed_f47a760,0
 _ZN14CRunningScript25ProcessCommands2600To2699Ei,__placed_f479da0,0
 _eh_handler_479da0,__placed_x479da0,14
@@ -135,6 +137,9 @@ _eh_unwind_47a760_0,__placed_x47a760,0
 _eh_unwind_47a760_1,__placed_x47a760,11
 _eh_unwind_47a760_2,__placed_x47a760,25
 _sub_479D20,__placed_f479d20,0
+_sub_479D30,__placed_f479d30,0
+_sub_479D40,__placed_f479d40,0
+_sub_479D70,__placed_f479d70,0
 def_479DD3,__placed_f479da0,2310
 loc_479edd,__placed_f479da0,317
 loc_479f8c,__placed_f479da0,492

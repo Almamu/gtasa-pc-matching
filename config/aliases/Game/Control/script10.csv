@@ -43,6 +43,7 @@ name,label
 ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE_NPAVCPed@@HPBVCEvent@@@Z,?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z
 ?MakeAbortable@CTaskSimpleCarDrive@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN19CTaskSimpleCarDrive13MakeAbortableEP4CPediPK6CEvent
 ?PS2Keyboard@@3VCPCKeyboard@@A,PS2Keyboard
+?PlayerControlsCrane@CRopes@@2HA,_ZN6CRopes19PlayerControlsCraneE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessPed@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z,_ZN19CTaskSimpleCarDrive10ProcessPedEP4CPed
