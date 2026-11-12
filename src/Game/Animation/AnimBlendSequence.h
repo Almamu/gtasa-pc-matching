@@ -49,19 +49,17 @@ public:
     uint32 GetDataSize(bool bAsCompressed);
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
+    bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
     // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION)
     bool KeyFramesHaveRotation() { return m_bKeyFramesHaveRotation; }
     // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION)
     bool KeyFramesHaveTranslation() { return m_bKeyFramesHaveTranslation; }
-    // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_COMPRESSED)
-    bool KeyFramesCompressed() { return m_bKeyFramesCompressed; }
     // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK)
     bool KeyFramesInBlock() { return m_bKeyFramesInBlock; }
     void SetName(const char *pName);
     void SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation, bool bCompressed, uint8 *pKeyMem);
     uint32 GetNameHashKey() { return m_nameHashKey; }
-    // the name is ours; Android has IsFlagSet(SEQ_HAS_BONETAG)
-    bool HasBoneTag() { return m_bHasBoneTag; }
+    bool HasBoneTag() { return IsFlagSet(SEQ_HAS_BONETAG); }
     int32 GetBoneTag() { return m_boneTag; }
     void SetBoneTag(int32 tag);
     int32 GetNumKeyFrames() const { return m_iNumKeyFrames; }
