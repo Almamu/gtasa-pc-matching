@@ -178,6 +178,25 @@ _rwD3D9VSGetInverseWorldMatrix(void *inverseWorldMatrix)
 }
 #endif
 
+static void
+D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
+{
+    dst->pos.x = -RwV3dDotProduct(&src->pos, &src->right);
+    dst->right.x = src->right.x;
+    dst->up.x = src->right.y;
+    dst->at.x = src->right.z;
+
+    dst->pos.y = -RwV3dDotProduct(&src->pos, &src->up);
+    dst->right.y = src->up.x;
+    dst->up.y = src->up.y;
+    dst->at.y = src->up.z;
+
+    dst->pos.z = -RwV3dDotProduct(&src->pos, &src->at);
+    dst->right.z = src->at.x;
+    dst->up.z = src->at.y;
+    dst->at.z = src->at.z;
+}
+
 void
 _rwD3D9VSGetWorldMultiplyMatrix(RwMatrix *worldMultiplyMatrix, const RwMatrix *matrix)
 {
@@ -485,23 +504,4 @@ _rwD3D9VSGetRadiusInLocalSpace(RwReal radiusWorldSpace, RwReal *radiusLocalSpace
     {
         *radiusLocalSpace = radiusWorldSpace;
     }
-}
-
-static void
-D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
-{
-    dst->pos.x = -RwV3dDotProduct(&src->pos, &src->right);
-    dst->right.x = src->right.x;
-    dst->up.x = src->right.y;
-    dst->at.x = src->right.z;
-
-    dst->pos.y = -RwV3dDotProduct(&src->pos, &src->up);
-    dst->right.y = src->up.x;
-    dst->up.y = src->up.y;
-    dst->at.y = src->up.z;
-
-    dst->pos.z = -RwV3dDotProduct(&src->pos, &src->at);
-    dst->right.z = src->at.x;
-    dst->up.z = src->at.y;
-    dst->at.z = src->at.z;
 }
