@@ -3077,9 +3077,6 @@ RwBool RpMeshGetTriStripMethod(RpTriStripMeshCallBack *callback, void **data)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It tests numTriangles > 1 and then the loop's first i < numTriangles, which cl 13
- * folds into one; registers then differ. */
 RpMeshHeader *_rpTriListMeshGenerate(RpBuildMesh *buildMesh, void *data)
 {
     RpBuildMeshTriangle **triPointers;
@@ -3103,7 +3100,7 @@ RpMeshHeader *_rpTriListMeshGenerate(RpBuildMesh *buildMesh, void *data)
         qsort(triPointers, buildMesh->numTriangles, sizeof(RpBuildMeshTriangle *), SortPolygons);
 
         numMats = 1;
-        if (buildMesh->numTriangles > 1)
+        if (buildMesh->numTriangles >= 2)
         {
             RpMaterial *lastMat = triPointers[0]->material;
 
@@ -3174,7 +3171,6 @@ RpMeshHeader *_rpTriListMeshGenerate(RpBuildMesh *buildMesh, void *data)
     RWERROR((E_RW_NOMEM, sizeof(RpBuildMeshTriangle *) * buildMesh->numTriangles));
     return NULL;
 }
-#endif
 
 RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags)
 {
