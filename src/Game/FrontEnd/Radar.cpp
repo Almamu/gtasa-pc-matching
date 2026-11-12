@@ -957,10 +957,9 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     return rt;
 }
 
-#ifdef NONMATCHING
-// The same code as the original with other registers: it has pVerts in ebx, num in edi until the first clip and afterClip
-// spilled, where this has them in edi, edx and esi. The aligned frame comes from something 8-byte aligned: only an
-// alignment on radarCorners gave it here, so that's a guess. Both CVector2Ds are aligned in the original.
+// The aligned frame comes from something 8-byte aligned: only an alignment on radarCorners gave it here, so that's a
+// guess. Both CVector2Ds are aligned in the original. Counting the corners in with num++ (rather than num = 4) and
+// prevClip set before the count keep pVerts in ebx and num in edi, as the original has them.
 int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
 {
     int32 i, j;
@@ -987,8 +986,8 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             beforeClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[before]);
             if (beforeClip != -1)
             {
-                num++;
                 prevClip = beforeClip;
+                num++;
             }
             afterClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[after]);
             if (afterClip != -1)
@@ -1032,14 +1031,12 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             (pVerts[0].x * a2 - pVerts[0].y) * (pVerts[1].x * a2 - pVerts[1].y) < 0.0f)
         {
             for (i = 0; i < 4; i++)
-                pClipVerts[i] = radarCorners[i];
-            num = 4;
+                pClipVerts[num++] = radarCorners[i];
         }
     }
 
     return num;
 }
-#endif
 
 void CRadar::CalculateCachedSinCos()
 {
