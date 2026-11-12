@@ -1398,6 +1398,10 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 // 4 bytes bigger (0x4c against 0x48: Steam puts vecTarget in the slot every other CVector shares, and vec2DPedDist in
 // one of its own). Tried there: vecTarget's address taken, assigned after declaration, a reference, Temp in its place,
 // without vecSpatter, CVector2D built from a CVector or as a difference of two.
+// (na10, 2026-11-12) The other difference is InflictDamage's arguments: the original pushes the float's slot after the
+// zero vector's z, cl before it. No change with CPlaceable::GetPosition as an if and two returns, the float as an implicit
+// conversion or a local, a named zero vector or CVector(0, 0, 0); vec2DPedDist from the CVector difference, ConvertTo2D or
+// set member by member is 338 bytes off, y first 50.
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;

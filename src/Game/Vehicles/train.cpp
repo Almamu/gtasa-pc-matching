@@ -1579,6 +1579,12 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
 // The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
+// (na9, 2026-11-12) It's a count over the whole function, not the SF block: one more CVector temporary anywhere (a dead
+// `if (false)` one at the very top or the very end) turns the SF block's first distance to the short form too, and one
+// less (the station or train loop's distance taken out) gives the original's form in the SF loop. Code-neutral ways of
+// dropping one (one Center for both cases, no second Center, the zero and 2222 vectors from globals, the inner Dist
+// locals merged, GetCoors at one or two loop sites, Magnitude2D's sum bracketed) didn't
+// (docs/symptoms/2026-11-12-1609).
 void CTrain::DoTrainGenerationAndRemoval()
 {
     float CamFromTrackToCreateTrain, Dist;

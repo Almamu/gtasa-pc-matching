@@ -11,6 +11,10 @@ register allocator, each constant and each global's address or memory operand th
 in 64 buckets by the constant's value, or the global's symbol number, mod 64. The temporaries no code ended up using are
 then let go bucket by bucket, from 0 to 63, and that order is what changes the function's registers and stack slots. A
 "constants" line names the function and a "constant" line follows for each temporary, in that order: refs=0 is one let go.
+
+And the register allocator's choices (docs/decompiling.md#the-register-allocator): a "colour" line names the function,
+a "node" line gives each live range as it's taken off the list sorted by priority, with its free registers, and a "pick"
+line the score of each, and the one chosen, or a "memory", "none" or "later" line says why it got none here.
 """
 import hashlib
 import struct
@@ -19,6 +23,7 @@ import sys
 SHA256 = "3755d22dd896ca0045b22b0478d6ad56185d0c98845e2aa2e1d2300460289ad0"
 BASE = 0x10700000           # this DLL's sections have file offset == RVA
 CAVE = 0x14b820             # zeroes at the end of .text
+TEXT_END = 0x14c000         # where .rdata starts
 SCORES = 0x10896ff0         # zeroes at the end of .data's last page: three dwords
 FILE = 0x10895f54           # FILE* of the log
 PATH = 0x108642a4           # -Fg option value
@@ -28,11 +33,25 @@ FFLUSH = 0x1084c0e4         # IAT
 INL_S = 0x1086f5a8          # -inlS value
 INL_T = 0x1086f5a4          # -inlT value
 SYM_NAME = 0x10770d48       # eax = symbol, one stack argument (0), callee cleans
+NAME_TEXT = 0x1077c653      # esi = a name, returns its text, as the listing shows it
 LOG = 0x1082d14b            # printf-like, caller cleans, does nothing without a log
 # the constant and address temporaries: the call that lets the unused ones go, esi = the function, and its loop, ebp = one
 CONSTANTS_CALL = 0x1071c9bc
 CONSTANTS_RELEASE = 0x10721e55
 CONSTANT_LOOP = 0x10721eb5
+# the register allocator (P2\color.c), 1072311b: for each register class it sorts the live ranges by priority and
+# gives each in turn the free register with the lowest score, the class's order breaking ties
+COLOUR_START = 0x10723145   # ebp = the function, once there's something to colour
+COLOUR_NODE = 0x10723016    # ebp = the live range just taken off the sorted list, [esp+1ch] = its class
+COLOUR_PICK = 0x10727f90    # ebx = the register chosen, [esp+20h] = the live range
+COLOUR_MEMORY = 0x1072346c  # ebp = a live range left in memory, its weight not being positive
+COLOUR_NONE = 0x107234a2    # ebp = a live range with no register free
+COLOUR_LATER = 0x10722eff   # ebp = a live range put back in the list
+NO_FREE = 0x107ad61d        # what COLOUR_NONE calls
+CLASS = 0x10896ffc          # the class being coloured, after SCORES
+CLASS_ORDER = 0x10853194    # per class, the registers it can have, zero-ended, in the order ties go
+REG_SCORE = 0x1086e28c      # the score of each register for the live range being given one
+REG_NAME = 0x1085e920       # the name of each register
 # the eight legality reasons' "if (mode == 2)" guards, all 2-byte jne
 REASON_GUARDS = [0x107ca499, 0x107ca4dc, 0x107ca55d, 0x107ca59b, 0x107ca5bb, 0x107ca63f, 0x107ca667, 0x107ca684]
 
@@ -243,8 +262,199 @@ def build(cave):
     c.raw(0x8b, 0x45, 0x34)                     # mov eax, [ebp+34h]    ; what was here
     c.raw(0x83, 0x78, 0x14, 0x01)               # cmp dword ptr [eax+14h], 1
     c.jmp(CONSTANT_LOOP + 7)
+
+    colour(c, site)
     c.finish()
     return c, site
+
+
+def colour(c, site):
+    """The register allocator's choices: a "colour" line names the function, a "node" line follows for each live range
+    as it's taken off the list sorted by priority, and a "pick" line with the score of each free register, or a line
+    saying why it got none."""
+    fmt_colour = c.string("C2LOG:\tcolour %s\n")
+    fmt_node = c.string("C2LOG:\tnode class=%d id=%d")
+    fmt_name = c.string(" %s")
+    fmt_tv = c.string(" tv%d")
+    fmt_numbers = c.string(" prio=%d order=%d weight=%d free:")
+    fmt_prefer = c.string(" prefer:")
+    fmt_preference = c.string(" %s:%d")
+    fmt_score = c.string(" %s=%d")
+    fmt_pick = c.string("C2LOG:\tpick id=%d")
+    fmt_chosen = c.string(" -> %s\n")
+    fmt_memory = c.string("C2LOG:\tmemory id=%d\n")
+    fmt_none = c.string("C2LOG:\tnone id=%d\n")
+    fmt_later = c.string("C2LOG:\tlater id=%d\n")
+    newline = c.string("\n")
+    while c.here() & 3:
+        c.raw(0)
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(LOG)
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    # eax = a live range: prints its symbol's name, as the listing does, or tv<n> for one of C2's own temporaries
+    site["name"] = c.here()
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]        ; its symbol
+    c.raw(0x8b, 0x48, 0x08)                     # mov ecx, [eax+8]
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "own")                   # je own
+    c.raw(0x8b, 0xc1)                           # mov eax, ecx
+    c.label("own")
+    c.raw(0x8b, 0x08)                           # mov ecx, [eax]
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "temporary")             # je temporary
+    c.raw(0x56)                                 # push esi
+    c.raw(0x8b, 0xf1)                           # mov esi, ecx
+    c.call(NAME_TEXT)
+    c.raw(0x5e)                                 # pop esi
+    c.raw(0x50)                                 # push eax
+    log(fmt_name, 1)
+    c.raw(0xc3)                                 # ret
+    c.label("temporary")
+    c.raw(0xff, 0x70, 0x1c)                     # push [eax+1Ch]
+    log(fmt_tv, 1)
+    c.raw(0xc3)                                 # ret
+
+    # esi = a live range, ebx = 0 for the names of its free registers, 1 for their scores, in the class's order
+    site["registers"] = c.here()
+    c.raw(0xa1); c.abs(CLASS)                   # mov eax, [class]
+    c.raw(0x8b, 0x3c, 0x85); c.abs(CLASS_ORDER) # mov edi, [order + eax*4]
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "registers_end")         # je
+    c.label("register")
+    c.raw(0x8b, 0x17)                           # mov edx, [edi]
+    c.raw(0x85, 0xd2)                           # test edx, edx
+    c.short_jump(0x74, "registers_end")         # je
+    c.raw(0x8b, 0x46, 0x20)                     # mov eax, [esi+20h]    ; the free set, a sorted list of 32-bit words
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.raw(0x8b, 0xca)                           # mov ecx, edx
+    c.raw(0x83, 0xe1, 0xe0)                     # and ecx, -32
+    c.label("word")
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "next_register")         # je
+    c.raw(0x39, 0x08)                           # cmp [eax], ecx
+    c.short_jump(0x74, "found")                 # je
+    c.short_jump(0x77, "next_register")         # ja
+    c.raw(0x8b, 0x40, 0x04)                     # mov eax, [eax+4]
+    c.short_jump(0xeb, "word")                  # jmp
+    c.label("found")
+    c.raw(0x8b, 0x40, 0x08)                     # mov eax, [eax+8]
+    c.raw(0x8b, 0xca)                           # mov ecx, edx
+    c.raw(0x83, 0xe1, 0x1f)                     # and ecx, 31
+    c.raw(0x0f, 0xa3, 0xc8)                     # bt eax, ecx
+    c.short_jump(0x73, "next_register")         # jnc
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "plain")                 # je
+    c.raw(0xff, 0x34, 0x95); c.abs(REG_SCORE)   # push [score + edx*4]
+    c.raw(0xff, 0x34, 0x95); c.abs(REG_NAME)    # push [name + edx*4]
+    log(fmt_score, 2)
+    c.short_jump(0xeb, "next_register")
+    c.label("plain")
+    c.raw(0xff, 0x34, 0x95); c.abs(REG_NAME)    # push [name + edx*4]
+    log(fmt_name, 1)
+    c.label("next_register")
+    c.raw(0x83, 0xc7, 0x04)                     # add edi, 4
+    c.short_jump(0xeb, "register")
+    c.label("registers_end")
+    c.raw(0xc3)                                 # ret
+
+    site["colour"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_colour")             # je
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x45, 0x00)                     # mov eax, [ebp]        ; the function's symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_colour, 1)
+    c.label("no_colour")
+    c.raw(0x61)                                 # popad
+    c.raw(0xa1); c.abs(0x1086cb68)              # what was here: mov eax, [1086cb68h]
+    c.jmp(COLOUR_START + 5)
+
+    site["node"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.je(0)                                     # je no_node, placed below
+    no_node = len(c.b)
+    c.raw(0x8b, 0x44, 0x24, 0x3c)               # mov eax, [esp+3Ch]    ; the class: its slot 1Ch, past pushad
+    c.raw(0xa3); c.abs(CLASS)                   # mov [class], eax
+    c.raw(0xff, 0x75, 0x1c)                     # push [ebp+1Ch]        ; the live range's number
+    c.raw(0x50)                                 # push eax
+    log(fmt_node, 2)
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.call(site["name"])
+    c.raw(0x8b, 0x6c, 0x24, 0x08)               # mov ebp, [esp+8]      ; pushad's, in case that changed it
+    c.raw(0xff, 0x75, 0x40)                     # push [ebp+40h]        ; weight
+    c.raw(0xff, 0x75, 0x44)                     # push [ebp+44h]        ; order, which breaks a tie in priority
+    c.raw(0xff, 0x75, 0x0c)                     # push [ebp+0Ch]        ; priority
+    log(fmt_numbers, 3)
+    c.raw(0x8b, 0xf5)                           # mov esi, ebp
+    c.raw(0x33, 0xdb)                           # xor ebx, ebx
+    c.call(site["registers"])
+    c.raw(0x8b, 0x75, 0x38)                     # mov esi, [ebp+38h]    ; the registers it would like, and how much
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "no_preference")         # je
+    log(fmt_prefer, 0)
+    c.label("preference")
+    c.raw(0xff, 0x76, 0x08)                     # push [esi+8]
+    c.raw(0x8b, 0x46, 0x04)                     # mov eax, [esi+4]      ; a register symbol
+    c.raw(0x8b, 0x40, 0x1c)                     # mov eax, [eax+1Ch]    ; its number
+    c.raw(0xff, 0x34, 0x85); c.abs(REG_NAME)    # push [name + eax*4]
+    log(fmt_preference, 2)
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x75, "preference")            # jne
+    c.label("no_preference")
+    log(newline, 0)
+    struct.pack_into("<i", c.b, no_node - 4, len(c.b) - no_node)
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0x45, 0x40)                     # what was here: mov eax, [ebp+40h]
+    c.raw(0x3b, 0xc7)                           # cmp eax, edi
+    c.jmp(COLOUR_NODE + 5)
+
+    site["pick"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_pick")               # je
+    c.raw(0x8b, 0x74, 0x24, 0x40)               # mov esi, [esp+40h]    ; the live range: its slot 20h, past pushad
+    c.raw(0xff, 0x76, 0x1c)                     # push [esi+1Ch]
+    log(fmt_pick, 1)
+    c.raw(0xbb, 1, 0, 0, 0)                     # mov ebx, 1
+    c.call(site["registers"])
+    c.raw(0x8b, 0x44, 0x24, 0x10)               # mov eax, [esp+10h]    ; the register chosen, pushad's ebx
+    c.raw(0xff, 0x34, 0x85); c.abs(REG_NAME)    # push [name + eax*4]
+    log(fmt_chosen, 1)
+    c.label("no_pick")
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0x44, 0x24, 0x20)               # what was here: mov eax, [esp+20h]
+    c.raw(0x8b, 0x50, 0x20)                     # mov edx, [eax+20h]
+    c.jmp(COLOUR_PICK + 7)
+
+    def outcome(name, fmt):
+        site[name] = c.here()
+        c.raw(0x60)                             # pushad
+        c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00)
+        c.short_jump(0x74, "no_" + name)        # je
+        c.raw(0xff, 0x75, 0x1c)                 # push [ebp+1Ch]
+        log(fmt, 1)
+        c.label("no_" + name)
+        c.raw(0x61)                             # popad
+
+    outcome("memory", fmt_memory)
+    c.raw(0x8b, 0x44, 0x24, 0x24)               # what was here: mov eax, [esp+24h]
+    c.raw(0x53)                                 # push ebx
+    c.jmp(COLOUR_MEMORY + 5)
+    outcome("none", fmt_none)
+    c.raw(0x8b, 0xc3)                           # what was here: mov eax, ebx
+    c.raw(0x8b, 0xcd)                           # mov ecx, ebp
+    c.call(NO_FREE)
+    c.jmp(COLOUR_NONE + 9)
+    outcome("later", fmt_later)
+    c.raw(0x8b, 0x3d); c.abs(0x1086e3c0)        # what was here: mov edi, [1086e3c0h]
+    c.jmp(COLOUR_LATER + 6)
 
 
 def main():
@@ -259,7 +469,7 @@ def main():
     reloc_rva, reloc_size = struct.unpack_from("<II", data, directory)
 
     cave, site = build(BASE + CAVE)
-    if any(data[CAVE:CAVE + len(cave.b)]):
+    if any(data[CAVE:CAVE + len(cave.b)]) or CAVE + len(cave.b) > TEXT_END:
         sys.exit("the cave isn't free")
     data[CAVE:CAVE + len(cave.b)] = cave.b
 
@@ -293,6 +503,12 @@ def main():
     jump(0x10771550, 0xe9, site["verdict"], b"\x85\xc0\x74\x93\x56")
     jump(CONSTANTS_CALL, 0xe8, site["constants"], b"\xe8" + struct.pack("<i", CONSTANTS_RELEASE - CONSTANTS_CALL - 5))
     jump(CONSTANT_LOOP, 0xe9, site["constant"], b"\x8b\x45\x34\x83\x78\x14\x01")
+    jump(COLOUR_START, 0xe9, site["colour"], b"\xa1" + le(0x1086cb68))
+    jump(COLOUR_NODE, 0xe9, site["node"], b"\x8b\x45\x40\x3b\xc7")
+    jump(COLOUR_PICK, 0xe9, site["pick"], b"\x8b\x44\x24\x20\x8b\x50\x20")
+    jump(COLOUR_MEMORY, 0xe9, site["memory"], b"\x8b\x44\x24\x24\x53")
+    jump(COLOUR_NONE, 0xe9, site["none"], b"\x8b\xc3\x8b\xcd\xe8" + struct.pack("<i", NO_FREE - COLOUR_NONE - 9))
+    jump(COLOUR_LATER, 0xe9, site["later"], b"\x8b\x3d" + le(0x1086e3c0))
     for va in REASON_GUARDS:
         o = va - BASE
         if data[o] != 0x75:
