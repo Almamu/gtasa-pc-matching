@@ -528,6 +528,9 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 // Also tried (2026-11-11 p2e): pointer locals for one or both speech entities, an Int16 local for either voice in its
 // own block (right call order, but no ebp and the entity address computed after the call), `!(a != b)`, `a - b == 0`,
 // int casts, brackets round either side, an empty if with an else.
+// Also tried (p3a, 2026-11-12): Android's magnitude temporaries with either side order, RelativePosition declared where
+// it's set, the || tests split, the two conversation flags merged: cl calls pPed2's GetAllocatedVoice first whichever
+// side it's on.
 Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
 {
     CVector RelativePosition;

@@ -156,6 +156,8 @@ void CHud::Shutdown()
 // the counters' (tried every order of the three, the loops next to them, the other memsets moved up, chained
 // assignments, `= 0`). Older notes: with the counters declared float the stores went to eax, but the counters are
 // 16-bit and bytes (DrawMissionTimers); also tried a memset for CounterFlashTimer, one loop or two
+// Also tried (p3a, 2026-11-12): every placement of unk_baa468 and the odd-job pair (top, after OddJob2Timer, after the
+// counters) with the BigMessageInUse loop where Android has it or here: 12 bytes at best.
 void CHud::ReInitialise()
 {
     Int32 Counter;

@@ -1363,6 +1363,8 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 // Everything else matches: PC's tuning values are loads from .data, its bike clamp has a lower bound, the skydive and
 // parachute clamps are inside their `if`s, and the 20 dB slope after 0.5 is a divide by the startup range
 // (unk_b613cc).
+// Also tried (p3a, 2026-11-12): the bike clamp in the other clamps' spelling (both arms' forms), as ifs either way
+// round, fRatio = fForwardSpeed before the BMX test or before the > 0 test: no better.
 void CAEPedAudioEntity::Service()
 {
     float fRatio = 0.0f;
