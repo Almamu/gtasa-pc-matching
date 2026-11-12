@@ -1,7 +1,7 @@
 # asm2: identifying asm-only stubs (Gangs.cpp to osw.cpp list)
 
 **Done.** Went through `nearmiss/asmleft2.txt` (112 stubs) by emitter: the source of the matched functions around each
-slot, not the unit functions.csv files it under. 28 now match, in four ways:
+slot, not the unit functions.csv files it under. 27 now match, in four ways:
 
 - Byte-identical copies our objects already emitted, missed by earlier sweeps because their units were busy then; named
   by aligning the object's order with the original's (CEventLeaderEnteredCarAsDriver::GetVehicle, CEventPlayerCommandTo-
