@@ -809,13 +809,8 @@ extern float unk_8c80fc;
 extern float unk_8c8100;
 extern float unk_8c8104;
 
-#ifdef NONMATCHING
-// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 67
-// normalised
-// Doesn't match: the original keeps bFat in dl, and its stack slots for the time and the player differ
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// The base mood gets its value in each arm of the mission-passed test, the mood its fallback in the switch's default,
+// and PC's case bodies run calm, wanted 4+, wanted 2-3, mission passed (Android's order has wanted 2-3 second)
 Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
 {
     CPlayerPed *pPlayerPed;
@@ -876,7 +871,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
         bGangBanging = true;
 
     bFat = CStats::GetStatValue(FAT) >= unk_8c8100 &&
-           CStats::GetStatValue(BODY_MUSCLE) < CStats::GetStatValue(FAT) - unk_8c8104;
+           CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - unk_8c8104);
 
     if (pPlayerPed->GetWantedLevel() > 3)
     {
@@ -888,19 +883,23 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     }
     else
     {
-        nBaseMood = MOOD_CR;
         if (CTheScripts::LastMissionPassedTime != 0xffffffff)
         {
             if (nCurrentTime >= CTheScripts::LastMissionPassedTime)
             {
                 if (nCurrentTime < CTheScripts::LastMissionPassedTime + 180000)
                     nBaseMood = MOOD_WR;
+                else
+                    nBaseMood = MOOD_CR;
             }
             else
             {
                 CTheScripts::LastMissionPassedTime = nCurrentTime;
+                nBaseMood = MOOD_CR;
             }
         }
+        else
+            nBaseMood = MOOD_CR;
     }
 
     if (s_nCJMoodOverrideTime > nCurrentTime)
@@ -918,7 +917,6 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     // CJ's mood picks his voice: MOOD_<A|C|P|W><R|G|F|D>. The first letter is the base mood (wanted level 2-3,
     // calm, wanted level 4 and up, a mission passed in the last three minutes), the second how he looks or who's
     // with him (regular, gang members or gang clothes, fat, well dressed); only a calm CJ can sound fat or dressed up.
-    nMood = MOOD_CR;
     switch (nBaseMood)
     {
     case MOOD_CR:
@@ -931,17 +929,17 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
         else
             nMood = MOOD_CR;
         break;
-    case MOOD_AR:
-        if (bGangBanging)
-            nMood = MOOD_AG;
-        else
-            nMood = MOOD_AR;
-        break;
     case MOOD_PR:
         if (bGangBanging)
             nMood = MOOD_PG;
         else
             nMood = MOOD_PR;
+        break;
+    case MOOD_AR:
+        if (bGangBanging)
+            nMood = MOOD_AG;
+        else
+            nMood = MOOD_AR;
         break;
     case MOOD_WR:
         if (bGangBanging)
@@ -949,11 +947,13 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
         else
             nMood = MOOD_WR;
         break;
+    default:
+        nMood = MOOD_CR;
+        break;
     }
 
     return nMood;
 }
-#endif
 
 void CAEPedSpeechAudioEntity::SetCJMood(Int16 nBasicMood, UInt32 nTimeInMilliseconds, Int16 nGangBanging, Int16 nFat,
                                         Int16 nWellDressed)

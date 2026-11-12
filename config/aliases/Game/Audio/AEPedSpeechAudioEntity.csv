@@ -76,6 +76,7 @@ name,label
 ?gSpeechContextLookup@@3PAY07FA,gSpeechContextLookup
 ?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,_ZN14CAEAudioEntity20m_pAudioEventVolumesE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_numModelsRequested@CStreaming@@2HA,_ZN10CStreaming21ms_numModelsRequestedE
 ?s_NextSpeechSlot@CAEPedSpeechAudioEntity@@2FA,unk_b61414
