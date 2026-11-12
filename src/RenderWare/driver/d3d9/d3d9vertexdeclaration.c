@@ -309,10 +309,8 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
 }
 #endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
-   RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
-   throughout */
+/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst; stepping mem itself,
+   VC6 loads it after testing numVerts where the original loads it before (300 instructions off) */
 RwUInt32
 _rpD3D9VertexDeclarationInstV3d(RwUInt32 type, RwUInt8 *mem, const RwV3d *src, RwInt32 numVerts, RwUInt32 stride)
 {
@@ -529,7 +527,6 @@ _rpD3D9VertexDeclarationInstV3d(RwUInt32 type, RwUInt8 *mem, const RwV3d *src, R
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
 #ifdef NONMATCHING
 /* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
@@ -1015,10 +1012,8 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 }
 #endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
-   RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
-   throughout */
+/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst; stepping mem itself,
+   VC6 loads it after testing numVerts where the original loads it before (300 instructions off) */
 RwUInt32
 _rpD3D9VertexDeclarationInstV2d(RwUInt32 type, RwUInt8 *mem, const RwV2d *src, RwInt32 numVerts, RwUInt32 stride)
 {
@@ -1238,7 +1233,6 @@ _rpD3D9VertexDeclarationInstV2d(RwUInt32 type, RwUInt8 *mem, const RwV2d *src, R
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
 /* Each colour is written through a dword pointer, which VC6 loads into esi on entry, as the original does (stepping mem
    itself, it loads it ahead of the loop and saves edi first). color is indexed, as the original walks it from its alpha
