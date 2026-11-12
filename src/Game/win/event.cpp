@@ -606,6 +606,9 @@ static RsEventStatus KeyboardHandler(RsEvent event, void *param)
     }
 }
 
+// Also tried (gp3b, 2026-11-12, batch variants compiled in place so the eax argument stays): every gen.py generator
+// (else forms, the map test flipped, sinks/hoists, tail merges, swaps, call brackets, loop forms): 4 normalised
+// instructions at best (unchanged); the `xor edi, edi` arm stays in line.
 // Android's HandlePadDown. PC's reads one row of button states, sends a button straight to the controller state
 // unless the menu is up or pad one is mapped to pad two, and uses 0 for PadID when it isn't mapped.
 // Draft, kept out of NONMATCHING as PadHandler passes it pPadID in eax: the original lays the `else` (`xor edi, edi`)
@@ -651,6 +654,9 @@ static RsEventStatus HandlePadButtonDown(RwInt32 *pPadID)
     return rsEVENTPROCESSED;
 }
 
+// Also tried (gp3b, 2026-11-12, batch variants compiled in place so the eax argument stays): every gen.py generator
+// (else forms, the map test flipped, sinks/hoists, tail merges, swaps, call brackets, loop forms): 5 normalised
+// instructions at best (unchanged); the `xor edi, edi` arm stays in line.
 // Android's HandlePadUp, with PC's tests as in HandlePadButtonDown, and none of it during a fixed or fly-by camera.
 // Draft, kept out of NONMATCHING for the same reason, and off only in where the `else` goes, as HandlePadButtonDown is.
 // Android's text has no else at all (PadID stays *pPadID): PC's `xor edi, edi` says PadID = 0 is there, out of line.

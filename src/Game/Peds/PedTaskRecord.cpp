@@ -140,6 +140,9 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithTask(
     return pRecord;
 }
 
+// Also tried (gp3b, whole-file variants): IsVacant written as `!a && !b && !c`, `!(a || b || c)`, an if/return
+// true/false, early returns, or m_pPed first, with Flush's stores in three orders: 3 off at best (the early-return
+// forms break IsVacant's or Flush's own copy).
 // Also tried (gp3b, 2026-11-12, batch variants, ~150 compiled): every gen.py generator (break/return, else forms, arm
 // flips, sinks/hoists, tail merges, swaps, brackets round every call of each callee, 1-8 valued-locals probes), `r` vs
 // the array at every subset of the m_pEvent/m_pPed sites, `continue` on a vacant slot (with `r` declared before or

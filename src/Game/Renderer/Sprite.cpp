@@ -550,6 +550,10 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// Also tried (gp3b, 2026-11-12, batch variants, ~1100 compiled): a 2-round greedy over every gen.py generator (each
+// statement moved within 10 of its place, swaps, call brackets): 9 normalised instructions at best (from 13) with
+// vertex 2's ScreenX set just before its colour; Y before X for vertices 0, 1 or 3 (with or without that), the near-
+// plane values read straight from the statics: worse.
 // Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
 // differently.
 // Only scheduling differs: the original keeps each vertex's stores in statement order, where this interleaves the

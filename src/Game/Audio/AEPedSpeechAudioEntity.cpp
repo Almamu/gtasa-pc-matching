@@ -2130,6 +2130,10 @@ extern float unk_8c8134;
 extern float unk_8c8138;
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~130 compiled): every gen.py generator with a 3-round greedy
+// (break/return, case splits, else forms, arm flips, sinks/hoists, tail merges, swaps, every statement moved within its
+// block, call brackets), and SetEnvironment/SetRollOffFactor in either order, as member stores (either or both), or
+// with the roll-off read into a local: the 0x86 store still goes before the roll-off load (2 off).
 // Doesn't match: the original loads the roll-off before it stores the environment. Neither order of the two setters
 // gives that (Android's roll-off-first order is 9 bytes, this one 7). Also tried (2026-11-11): Android's early return
 // for the missing entity, a copy of the position, a local for the roll-off (26), brackets, a comma, a reference to
