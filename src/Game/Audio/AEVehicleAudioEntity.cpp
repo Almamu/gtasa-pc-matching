@@ -3196,13 +3196,9 @@ void CAEVehicleAudioEntity::PlayBicycleSound(Int16 SoundType, Int16 SlotID, Int1
     }
 }
 
-#ifdef NONMATCHING
-// Only the layout differs: the bell's and the horn's shared tail (environment, roll-off, doppler, RequestNewSound) is
-// kept in the bell's arm in the original, with the horn's arm jumping to it, where cl keeps it in the horn's arm. The
-// horn's arms as one else-if or nested ifs, the setters in three other orders, and the horn test before the bell's
-// didn't move it, nor did (2026-11-11) the parentheses search, `if (!m_HornSoundPtr) {...}` for the horn's return,
-// the bell's bank test turned round with the tail inside it, or Android's `HornType < 1` and volume sum. (The fast
-// siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
+// The horn type is tested against each bound with its own return: with one `||` test cl keeps the shared tail
+// (environment, roll-off, doppler, RequestNewSound) in the horn's arm, where the original keeps it in the bell's.
+// (The fast siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
 void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8 bFastSirenOn,
                                             cVehicleParams &VehicleParams)
 {
@@ -3259,7 +3255,9 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
     {
         if (!m_bHornOn)
         {
-            if (m_VehicleAudioSetting.HornType <= 0 || m_VehicleAudioSetting.HornType > 9)
+            if (m_VehicleAudioSetting.HornType <= 0)
+                return;
+            if (m_VehicleAudioSetting.HornType > 9)
                 return;
 
             m_HornVolume = fEventVolumeHorn + m_VehicleAudioSetting.EngineVolumeOffset;
@@ -3352,7 +3350,6 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
         }
     }
 }
-#endif
 
 void CAEVehicleAudioEntity::UpdateBoatSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Frequency, float Volume)
 {
