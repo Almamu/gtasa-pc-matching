@@ -272,7 +272,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 670a70,src/Game/Task/TaskGoTo.cpp,?GetSubTaskType@CTaskComplexFollowPatrolRoute@@AAEHXZ,matching,144,90,,,,
 670b00,src/Game/Task/TaskGoTo.cpp,?CreateSubTask@CTaskComplexFollowPatrolRoute@@AAEPAVCTask@@H@Z,matching,640,90,845690,80,cc,845690
 670d80,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,matching,160,90,,,,
-670e20,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,976,90,,,,
+670e20,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,matching,976,90,,,,
 6711f0,src/Game/Task/TaskGoTo.cpp,??_GCTaskComplexGotoDoorAndOpen@@UAEPAXI@Z,matching,32,90,,,,
 671210,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexUseEntryExit@@UAEPAVCTask@@PAVCPed@@@Z,matching,176,90,8456e0,32,cc,8456e0
 6712c0,src/Game/Task/TaskGoTo.cpp,??_GCTaskSimpleSlideToCoord@@UAEPAXI@Z,matching,32,90,,,,

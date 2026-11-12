@@ -3746,15 +3746,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
     }
 }
 
-#ifdef NONMATCHING
-// Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the
-// stack after the loops), where cl leaves it in ecx and saves ebx later; the second loop's unrolled body and the
-// epilogues' pops follow from that. The code is otherwise the same.
-// Also unchanged (464 bytes, 2026-11-11): 1-8 valued dummy locals, every parentheses search, N read before the size
-// test, no else after the early return, GetSubTaskType() passed directly.
-// Also unchanged (p2d): N read first and tested (with or without braces), `GetSize() == 0`, a CVector copy for vPos
-// (901), p hoisted.
-// Also tried (p3b): the size test turned round with the TASK_NONE return after the body (885), one return of a local (464).
 CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -3796,9 +3787,10 @@ CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
             }
         }
 
+        // reset before the test, not inside it as Android has it: cl keeps `this` in ebx from the prologue only then
+        fMinDist = FLT_MAX;
         if (-1 == iBestProgress)
         {
-            fMinDist = FLT_MAX;
             for (i = 0; i < N; i++)
             {
                 CVector vDiff;
@@ -3827,7 +3819,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
         }
     }
 }
-#endif
 
 CTask *CTaskComplexFollowPatrolRoute::ControlSubTask(CPed *pPed)
 {
