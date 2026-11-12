@@ -599,10 +599,9 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         return 0;
     case 679:
         CollectParameters(4);
-        // FAKEMATCH (#933): Z read first, where case 667 and Android read X first
-        NewZ = *(float *)&ScriptParams[2];
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
@@ -614,10 +613,9 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         return 0;
     case 680:
         CollectParameters(4);
-        // FAKEMATCH (#933): Z read first, where case 667 and Android read X first
-        NewZ = *(float *)&ScriptParams[2];
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
