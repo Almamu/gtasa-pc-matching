@@ -187,22 +187,6 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 {
 }
 
-#ifdef NONMATCHING
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators, also scoring branch targets (only the two jumps' targets differ, so
-// plain scores are 0): nothing closer.
-// (gp3a, 2026-11-12) Also tried: each shared case label split off with its own copy of the body, and statement-level
-// batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee,
-// accessor subsets, 1-7 valued-local probes): still 2 bytes.
-// (ntiny, 2026-11-12) Also no change: each clamp written as an if on a local (4 bytes), a `return` after either or both
-// stores, or for the whole case.
-// 2 bytes differ: both swim-wake branches end in the same store and return, and the original keeps the first one's
-// (the second jumps back to it) where cl keeps the second's here. Everything else matches. Both copies of the store and
-// `ret` are there; only the targets of the two selects' jumps differ. Neither MIN's nor MAX's arguments the other way
-// round helped, nor (#1656's shared-return forms) a `return` or `break` after either store, the fade-out as an early
-// `break` or `return` with the fade-in after it, the test the other way round, `CMaths::Max`/`Min`, or a local for the
-// clamped volume. Nor (2026-11-11) the parentheses search, the swim wake's case first in the switch, the two case
-// groups swapped, or each clamp stored to fOldEmittedVolume before its setter.
 void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     float fEventVolume, fOldEmittedVolume;
@@ -247,18 +231,6 @@ void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
                 pSound->SetRelativeFrequency(1.0f);
             break;
-        case AUDIO_EVENT_PED_SWING:
-        case AUDIO_EVENT_PED_HIT_HIGH:
-        case AUDIO_EVENT_PED_HIT_LOW:
-        case AUDIO_EVENT_PED_HIT_GROUND:
-        case AUDIO_EVENT_PED_HIT_GROUND_KICK:
-        case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
-        case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
-        case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
-        case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
-            if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
-                pSound->SetRelativeFrequency(1.0f);
-            break;
         case AUDIO_EVENT_PED_SWIM_WAKE:
             fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_PED_SWIM_WAKE];
             if (CTimer::GetTimeInMilliseconds() > m_nLastSwimWakeTriggerTimeMs + 100)
@@ -284,10 +256,21 @@ void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 }
             }
             break;
+        case AUDIO_EVENT_PED_SWING:
+        case AUDIO_EVENT_PED_HIT_HIGH:
+        case AUDIO_EVENT_PED_HIT_LOW:
+        case AUDIO_EVENT_PED_HIT_GROUND:
+        case AUDIO_EVENT_PED_HIT_GROUND_KICK:
+        case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
+        case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
+            if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                pSound->SetRelativeFrequency(1.0f);
+            break;
         }
     }
 }
-#endif
 
 void CAEPedAudioEntity::Terminate()
 {

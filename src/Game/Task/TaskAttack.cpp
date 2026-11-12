@@ -7307,6 +7307,13 @@ static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 #ifdef NONMATCHING
+// (brt2, 2026-11-12) Also tried: the two tests setting a flag tested once (`if (flag) return true;`, `if (!flag) {
+// body } return true;`, the flag cleared instead of set, set by separate ifs or an else-if), Android's separate ifs as
+// an else-if chain, `if (a) return true; if (b) { body } return true;`, both tests nested the positive way with
+// `return true` after either level or both, `if (a) return true; else if (b) { body } return true;`, the test in
+// braces with the body in an else, and `== true`/`!= false` on the bool. Every form is either this one (31 bytes: one
+// shared `return true` at the end, edi saved at entry) or the separate-ifs one (308-317 bytes: edi saved late, but the
+// `return true` laid out right after the tests); the original has the late save and the block at the end.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators, also scoring branch targets: nothing closer.
 // (gp3a, 2026-11-12) Also tried: Android's whole body (two early returns, the else block, MIN, one ATan2 after the

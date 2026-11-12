@@ -1078,6 +1078,9 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 }
 
 #ifdef NONMATCHING
+// (brt2, 2026-11-12) Also no change: bResync cleared again inside its `if`, `for (bResync = false, i = 0; ...)`, an
+// `else continue;` after the member copy (2 bytes each); the flag the other way round (`bInSync = true`, cleared in
+// the loop, `if (!bInSync)`: 287 bytes), a change count (`nChanged++`, `if (nChanged)`: 617), a do-while (528).
 // (tiny6, 2026-11-12) Also no change: testing the flag twice (`if (bResync && m_pPrimaryTaskAllocator) ... else if
 // (bResync)`, the same with `&& !m_pPrimaryTaskAllocator`, a nested second test, two separate ifs: 1 to 6 off),
 // brackets round every call of each callee, and gen.py's tail/else/flip/sink/hoist/swap/move/loopinc generators.
