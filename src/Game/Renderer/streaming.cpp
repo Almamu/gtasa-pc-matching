@@ -878,6 +878,10 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
+// (gp3c) statement generators (3 greedy rounds) found 142 -> 118 normalised with the clump arm first (`!= rpATOMIC` or
+// `== rpCLUMP`) AND LoadAtomicFile written in both arms of the `if (pUVDict)` test; either alone is no better (167 /
+// 126). Not kept: the duplicated call isn't a natural form, and this draft is compiled in the matching build for its
+// copies
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::SetAlpha and
 // CAnimManager::GetAnimationBlock (406df0, 406f90) for this function, so the matching build compiles it. Its asm is
 // still what's linked
@@ -1202,6 +1206,12 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
 }
 
 #ifdef NONMATCHING
+// (gp3c) IMPROVED 327 -> 326 bytes, 32 -> 28 normalised: the anim index and the parent txd stepped in place (`animIndex
+// += RESOURCE_ID_IFP;` then used for the status read and the request), as the original reuses the sum (the model's txd
+// stepped the same way is worse, 30-32). Left: pRequest/index in edi/esi where the original has esi/edi, and the
+// original's `mov esi, ebp` (the loop step) before each RequestModel. Tried: the step in a while loop at each continue
+// (81), looping on pNextRequest (28 / 83), index after the next pointer, both status tests written out, the statement
+// generators (sink/hoist/tail/swap/lone/probe)
 // The original makes the second try a jmp back to the start (its argument set to false); cl turns Android's
 // `return GetNextFileOnCd(cdPosn, false);` into a loop round the whole body, and only makes the jmp with the result
 // assigned and returned below (429 bytes off to 327). What's left: the request pointer is in edi where the original has
@@ -1239,10 +1249,11 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 animIndex = pModelInfo->GetAnimFileIndex();
             if (animIndex != -1)
             {
-                status = ms_aInfoForModel[animIndex + RESOURCE_ID_IFP].GetStatus();
+                animIndex += RESOURCE_ID_IFP;
+                status = ms_aInfoForModel[animIndex].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
-                    RequestModel(animIndex + RESOURCE_ID_IFP, STREAMING_KEEP_IN_MEMORY);
+                    RequestModel(animIndex, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
             }
@@ -1252,10 +1263,11 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 parentTxd = CTxdStore::GetParentTxdSlot(index - RESOURCE_ID_TXD);
             if (parentTxd != -1)
             {
-                int32 status = ms_aInfoForModel[parentTxd + RESOURCE_ID_TXD].GetStatus();
+                parentTxd += RESOURCE_ID_TXD;
+                int32 status = ms_aInfoForModel[parentTxd].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
-                    RequestModel(parentTxd + RESOURCE_ID_TXD, STREAMING_KEEP_IN_MEMORY);
+                    RequestModel(parentTxd, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
             }
@@ -1357,6 +1369,8 @@ void CStreaming::ForceLayerToRead(int32 layer)
     gForcedLayer = layer;
 }
 
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 91
+// normalised
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CStreamingInfo::GetNextModelOnCd (4070d0)
 // for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // written from the asm: the code is the original's up to the loop, but in the loop the original keeps index * 20 in ebx and

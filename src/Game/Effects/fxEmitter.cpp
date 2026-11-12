@@ -242,6 +242,8 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 }
 
 #ifdef NONMATCHING
+// (gpl, 2026-11-12) Also no better: `CMaths::Min(x, 1.0f)`, Android's two ternaries, `m = CMaths::Max(0.0f, m)` or
+// Max(m, 0.0f), `if (m < 0.0f)`, brackets round the Min or its sum.
 // The frame and nearly all the code match. Left: each smoke colour's `0.0f > m_red` keeps the value on the x87 stack (fst, fcomp
 // st(1), fstp st(0)), where the original stores it and compares with memory (fstp m_red, fcomp m_red), which also moves the
 // loop padding, as ternaries, an if and a local around the Min didn't change; one fmul st(2) in the trail's speed is scheduled

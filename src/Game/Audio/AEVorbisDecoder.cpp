@@ -91,6 +91,11 @@ long CAEVorbisDecoder::FillBuffer(void *pBuffer, unsigned long size)
 }
 
 #ifdef NONMATCHING
+// (gp3c batch, ~550 variants) the open's block nested/else/early-return (`return bResult` or `return false`) x the
+// short stream's end (false or bResult stored, false/bResult/m_bInitialised returned, `return m_bInitialised = false`)
+// x the success end (return true, bResult = true, return m_bInitialised) x the length test as written, `!= false`, `==
+// true`, and turned round (`!m_bCheckLength || len >= 7000` first): none better than this; every constant return drops
+// ebx. Generators (sink/hoist/tail/else/flip/swap/probe): nothing
 // 10 bytes off: the original repeats the end for a stream that's too short, with its own xor al, al, where cl jumps to
 // the one that returns bResult. It has three ends: `xor al, al` for the short stream, `mov al, 1` before the pops for
 // success, and `mov al, bl` for a failed open, with a zero in ebx that also serves the two NULL pushes, the

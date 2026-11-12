@@ -395,8 +395,8 @@ void CBike::GetComponentWorldPosition(int32 component, CVector &posn)
 {
     if (m_aBikeNodes[component])
     {
-        // FAKEMATCH (#786): Android copies through CVector's RwV3d constructor
-        posn = *(CVector *)RwMatrixGetPos(RwFrameGetLTM(m_aBikeNodes[component]));
+        RwMatrix *pMatrix = RwFrameGetLTM(m_aBikeNodes[component]);
+        posn = pMatrix->pos;
     }
     else
         printf("BikeNode missing: %d %d\n", GetModelIndex(), component);
