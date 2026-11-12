@@ -94,7 +94,7 @@ public:
     void StopBeatTrack();
     tBeatInfo *GetBeatInfo();
     void PauseBeatTrack(Bool8 On);
-    Int32 IsBeatInfoPresent();
+    bool IsBeatInfoPresent();
     Bool8 IsAmbienceTrackActive();
     void StopAmbienceTrack(Bool8 bWaitForFinish);
     Bool8 DoesAmbienceTrackOverrideRadio();

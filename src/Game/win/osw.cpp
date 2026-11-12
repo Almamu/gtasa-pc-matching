@@ -3323,7 +3323,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     if (unk_c920e8)
                     {
                         if ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != 1 &&
-                             !(bool8)AudioEngine.IsBeatInfoPresent()) ||
+                             !AudioEngine.IsBeatInfoPresent()) ||
                             1000.0f / RsGlobal.maxFPS < ms)
                         {
                             RsEventHandler(rsIDLE, (void *)TRUE);
