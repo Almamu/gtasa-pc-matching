@@ -138,7 +138,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42d950,src/Game/Control/carctrl.cpp,?WeaveThroughObjectsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAM2@Z,matching,352,90,,,,
 42dab0,src/Game/Control/carctrl.cpp,?IsThisAnAppropriateNode@CCarCtrl@@SA_NPAVCVehicle@@VCNodeAddress@@11_N2@Z,matching,976,90,,,,
 42de80,src/Game/Control/carctrl.cpp,?PickNextNodeRandomly@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,3600,90,,,,
-42ec90,src/Game/Control/carctrl.cpp,?DragCarToPoint@CCarCtrl@@SAXPAVCVehicle@@PAVCVector@@@Z,nonmatching,1760,90,,,,
+42ec90,src/Game/Control/carctrl.cpp,?DragCarToPoint@CCarCtrl@@SAXPAVCVehicle@@PAVCVector@@@Z,matching,1760,90,,,,
 42f370,src/Game/Control/carctrl.cpp,?GetAIPlaneToDoDogFightAgainstPlayer@CCarCtrl@@SAXPAVCAutomobile@@@Z,matching,80,90,,,,
 42f3c0,src/Game/Control/carctrl.cpp,?GetAIHeliToAttackPlayer@CCarCtrl@@SAXPAVCAutomobile@@@Z,matching,480,90,,,,
 42f5a0,src/Game/Control/carctrl.cpp,?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,720,90,,,,

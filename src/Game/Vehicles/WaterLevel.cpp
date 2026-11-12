@@ -867,6 +867,8 @@ static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 // for the result, the terms in other orders, the normal built member by member and dead-local probes ahead of it
 // changed nothing; nor did (2026-11-11) every term order and factor order of the highlight, with and without brackets
 // (96 forms), DotProduct either way round, Val1 and Val2 as literals, or 0 to 8 valued-local probes at the top
+// Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
+// (nr2/pg3.py): no change.
 void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
                                               float *pResultHeight, float *pResultShading, float *pResultHighLight,
                                               CVector *pNormal)

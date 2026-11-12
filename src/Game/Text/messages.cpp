@@ -849,12 +849,8 @@ void CMessages::AddMessageJumpQWithString(char *pText, UInt32 Duration, UInt16 C
     }
 }
 
-#ifdef NONMATCHING
-// the original keeps pText in ebp and Index in edi, where this keeps pText on the stack and Index in ebp. The same code otherwise.
-// Android's text (while on a flag set first, its declaration and assignment orders) changes nothing (n3c2)
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change (29).
+// PC's own form of Android's: a do-while, and the else arm shifts the briefs with CopyIndex copied from Index (the
+// original's `mov edx, edi`), which leaves Index free of the rep movsd and keeps it in edi
 void CMessages::ClearThisPrint(char *pText)
 {
     Bool8 bAStringHasBeenCleared, bStringsMatch;
@@ -918,22 +914,21 @@ void CMessages::ClearThisPrint(char *pText)
             {
                 BriefMessages[Index].pMessage = NULL;
 
-                while (Index < 7 && BriefMessages[Index + 1].pMessage != NULL)
+                CopyIndex = Index;
+                while (CopyIndex < 7 && BriefMessages[CopyIndex + 1].pMessage != NULL)
                 {
-                    BriefMessages[Index] = BriefMessages[Index + 1];
-                    Index++;
+                    BriefMessages[CopyIndex] = BriefMessages[CopyIndex + 1];
+                    CopyIndex++;
                 }
 
-                BriefMessages[Index].pMessage = NULL;
+                BriefMessages[CopyIndex].pMessage = NULL;
             }
         }
     } while (bAStringHasBeenCleared);
 }
 
-#endif
-
-#ifdef NONMATCHING
-// the original keeps RowIndex in edx and Index in edi, where this spills RowIndex
+// PC's own form of Android's: a do-while, and the else arm shifts the row with CopyIndex copied from Index (the
+// original's `mov edx, edi`), which leaves Index free of the rep movsd and keeps RowIndex in edx
 void CMessages::ClearThisBigPrint(char *pText)
 {
     Bool8 bAStringHasBeenCleared, bStringsMatch;
@@ -942,9 +937,9 @@ void CMessages::ClearThisBigPrint(char *pText)
 
     do
     {
+        bAStringHasBeenCleared = false;
         bStringsMatch = false;
         RowIndex = 0;
-        bAStringHasBeenCleared = false;
         Index = 0;
 
         while (RowIndex < 7 && Index < 4 && !bStringsMatch)
@@ -972,8 +967,8 @@ void CMessages::ClearThisBigPrint(char *pText)
                 Index++;
                 if (Index == 4)
                 {
-                    RowIndex++;
                     Index = 0;
+                    RowIndex++;
                 }
             }
         }
@@ -999,19 +994,18 @@ void CMessages::ClearThisBigPrint(char *pText)
             {
                 BIGMessages[RowIndex][Index].pMessage = NULL;
 
-                while (Index < 3 && BIGMessages[RowIndex][Index + 1].pMessage != NULL)
+                CopyIndex = Index;
+                while (CopyIndex < 3 && BIGMessages[RowIndex][CopyIndex + 1].pMessage != NULL)
                 {
-                    BIGMessages[RowIndex][Index] = BIGMessages[RowIndex][Index + 1];
-                    Index++;
+                    BIGMessages[RowIndex][CopyIndex] = BIGMessages[RowIndex][CopyIndex + 1];
+                    CopyIndex++;
                 }
 
-                BIGMessages[RowIndex][Index].pMessage = NULL;
+                BIGMessages[RowIndex][CopyIndex].pMessage = NULL;
             }
         }
     } while (bAStringHasBeenCleared);
 }
-
-#endif
 
 void CMessages::ClearThisBigPrintNow(UInt32 Row)
 {

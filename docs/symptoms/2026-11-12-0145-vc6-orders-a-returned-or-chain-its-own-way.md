@@ -19,3 +19,8 @@ return pixOut;
 VC6 then follows the source's order, and all three match. Casting each byte to `RwUInt32` before masking also matches
 all three. The file's other converters, which already matched as a returned expression, match in either form too.
 Tagged FAKEMATCH #1891, as nothing says which of the two the original had.
+
+**Later (#1891, 2026-11-12):** it isn't the statement, it's the signedness: every order and the whole chain cast once
+to `RwUInt32` stay 18 bytes off (A8R3G3B2), while making the chain unsigned matches (each byte cast, `0xe0U` masks, or
+only the first byte cast). The casts are the form kept, as the SDK's own `RxObjSpace3DVertexSetPreLitColor` packs an
+`RwRGBA` that way: docs/symptoms/2026-11-12-2049-vc6-reassociates-a-signed-or-chain-and-keeps-an-unsigned-ones-order.md.

@@ -63,9 +63,9 @@ RwPluginRegEntry *_rpGeometryGetTKListFirstRegEntry(void)
 
 RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry);
 
-/* FAKEMATCH (#756): static in the SDK's object, which inlines it into RpGeometryDestroy and calls it from
-   RpGeometryStreamRead. That's a draft, so with nothing else calling it VC6 would drop a static copy: external here */
-RwBool GeometryAnnihilate(RpGeometry *geometry)
+/* Static, as in the SDK's object, which inlines it into RpGeometryDestroy and calls it from RpGeometryStreamRead.
+   That's a draft, compiled in the matching build too, though not linked, so VC6 keeps this copy (#756) */
+static RwBool GeometryAnnihilate(RpGeometry *geometry)
 {
     geometry->refCount++;
     RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
@@ -1012,7 +1012,7 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
     return geometry;
 }
 
-#ifdef NONMATCHING
+/* A draft, compiled in the matching build too, for GeometryAnnihilate's static copy (#756) */
 /* bamateri.c's */
 void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
 
@@ -1235,4 +1235,3 @@ RpGeometry *RpGeometryStreamRead(RwStream *streamArg)
 
     return geometry;
 }
-#endif

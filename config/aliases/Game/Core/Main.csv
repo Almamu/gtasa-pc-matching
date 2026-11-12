@@ -156,6 +156,8 @@ __local_src_Game_Core_Main_?gBufferFixAmount@?1??NewTileRendererCB@@YAPAURwCamer
 __local_src_Game_Core_Main_?lastTickTime@?1??Idle@@YAXPAX@Z@4IA,_?lastTickTime
 __local_src_Game_Core_Main_?smallestZUnit@?1??NewTileRendererCB@@YAPAURwCamera@@PAU2@HHPAX@Z@4MA,unk_8cd4d4
 __local_src_Game_Core_Main_?splashScreens@?1??GetLevelSplashScreen@@YAPADH@Z@4PAPADA,unk_8cd4dc
+__local_src_Game_Core_Main__$Ed[?gColourBottom@@3VCRGBA@@A],nullsub_126
+__local_src_Game_Core_Main__$Ed[?gColourTop@@3VCRGBA@@A],nullsub_125
 __local_src_Game_Core_Main__GAME_ACCELERATION_CONST,unk_b72c94
 __local_src_Game_Core_Main__GAME_VELOCITY_CONST,unk_b72c9c
 __local_src_Game_Core_Main__G_fGravity,unk_b72c98

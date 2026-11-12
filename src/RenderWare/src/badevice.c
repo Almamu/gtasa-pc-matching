@@ -97,8 +97,10 @@ static RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams)
     {
         void *instance = RwEngineInstance;
 
-        /* FAKEMATCH (#1852): Android copies to instance (8 bytes off under VC6, as are a struct assignment to it and
-           instance declared at the top) */
+        /* the new globals are reached through RwEngineInstance, not instance: the original reloads it after the copy for
+           the register request's &RWSRCGLOBAL(...) arguments, and fills edi (the copy's destination) from the register
+           the global was stored from before it copies that into instance's. Android's copy to instance, and its
+           arguments through instance, are 8 and over 100 bytes off under VC6 (#1852) */
         memcpy(RwEngineInstance, &staticGlobals, sizeof(RwGlobals));
 
         _rwDeviceSystemRequest(device, rwDEVICESYSTEMREGISTER, &RWSRCGLOBAL(dOpenDevice), &RWSRCGLOBAL(memoryFuncs), 0);

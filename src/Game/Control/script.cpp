@@ -955,6 +955,8 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
 // local for the result, member-wise or RwV3d copies, bSuccess at function scope and `== true` didn't change it, nor
 // did (2026-11-11) NewCoords declared in each block, an RwV3d NewCoords, the parentheses search, or leaving out the
 // file's other drafts. cl seems to treat the returned pointer as possibly aliasing NewCoords (whose address escapes).
+// Also tried (2026-11-12): passing CVector(NewCoords) to AttemptToWarpVehicle (frame 12 bytes bigger, copies unchanged)
+// and brackets round every call of each inline in turn: no change.
 void CStuckCarCheck::Process()
 {
     UInt32 TimeStep = CTimer::GetTimeInMilliseconds();

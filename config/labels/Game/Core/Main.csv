@@ -129,6 +129,8 @@ loc_53ebe4,__placed_f53e920,708
 loc_53ec09,__placed_f53e920,745
 loc_53ecd6,__placed_f53ec10,198
 loc_53ecdc,__placed_f53ec10,204
+nullsub_125,__placed_f856440,0
+nullsub_126,__placed_f856450,0
 nullsub_329,__placed_f53e160,0
 psEvent_xlat_table,__placed_f53ec10,248
 sub_53e8d0,__placed_f53e8d0,0
@@ -138,3 +140,5 @@ sub_84e070,__placed_f84e070,0
 sub_84e090,__placed_f84e090,0
 sub_84e0b0,__placed_f84e0b0,0
 sub_84e0d0,__placed_f84e0d0,0
+sub_84e0f0,__placed_f84e0f0,0
+sub_84e100,__placed_f84e100,0

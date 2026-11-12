@@ -30,6 +30,8 @@ public:
 
 bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;
+CFontDetails CFont::Details;
+CFontRenderState CFont::RenderState;
 CSprite2d CFont::Sprite[2];
 CSprite2d CFont::PS2Sprite[15];
 

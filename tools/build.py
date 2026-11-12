@@ -57,6 +57,8 @@ SDK_LIBRARIES = ["advapi32.lib", "gdi32.lib", "kernel32.lib", "ole32.lib", "user
 SCRIPT = os.path.join(BUILD, "gta_sa.ld")
 SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
+# /Od compiles, only for the keys of initialisers whose /O2 code has none (keyed_object)
+UNOPTIMISED_OBJ = os.path.join(BUILD, "src-od")
 # one file per source file, so that work on different ones can't conflict
 # objects by what they were assembled from, shared between builds. Pipelines have one, as almost no file changes per run
 OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
@@ -316,10 +318,10 @@ def compiler(source):
     return vc7.VC6, CL_FLAGS + RENDERWARE_FLAGS
 
 
-def compile_source(source, nonmatching=False, extra=()):
-    """Compiles a file of src/ into build/src, with its drafts if nonmatching and any extra flags. Returns its object's
-    path, or None if it didn't compile."""
-    output = DRAFT_OBJ if nonmatching else SRC_OBJ
+def compile_source(source, nonmatching=False, extra=(), output=None):
+    """Compiles a file of src/ into build/src, with its drafts if nonmatching and any extra flags, or into output. Returns
+    its object's path, or None if it didn't compile."""
+    output = output or (DRAFT_OBJ if nonmatching else SRC_OBJ)
     os.makedirs(output, exist_ok=True)
     stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
     toolchain, flags = compiler(source)
@@ -349,6 +351,17 @@ def compile_source(source, nonmatching=False, extra=()):
     shutil.copyfile(path, partial)
     os.replace(partial, cached)
     return path
+
+
+def keyed_object(source, path, nonmatching=False, extra=()):
+    """A compiled file of src/ read, with keys for the initialisers whose code has nothing to key them by
+    (coff.Object.keyless), from the file compiled again at /Od."""
+    obj = coff.Object(path)
+    if obj.keyless():
+        unoptimised = compile_source(source, nonmatching, list(extra) + ["/Od"], UNOPTIMISED_OBJ)
+        if unoptimised:
+            obj.borrow_keys(coff.Object(unoptimised))
+    return obj
 
 
 def frame_table(source, symbol, nonmatching=False, extra=()):
@@ -398,11 +411,12 @@ def contested_aliases(rows=None):
     return {name for name, found in labels.items() if len(found) > 1}
 
 
-def ready_object(path, rows, suffix="", aliases=None):
-    """Compiles nothing: gives each of a compiled object's functions the section name the script places it by. A link
-    that places other functions of the file than another link does gives its object a suffix of its own."""
+def ready_object(path, rows, suffix="", aliases=None, nonmatching=False):
+    """Gives each of a compiled object's functions the section name the script places it by. A link that places other
+    functions of the file than another link does gives its object a suffix of its own. Compiles nothing, but for keys
+    (keyed_object)."""
     aliases = read_rows(ALIASES) if aliases is None else aliases
-    obj = coff.Object(path)
+    obj = keyed_object(os.path.join(ROOT, rows[0]["source"]), path, nonmatching)
     functions = obj.functions()
     placed = {}
     for row in rows:
@@ -537,11 +551,13 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name=""):
     # read once, as every object would read all of them again
     aliases = read_rows(ALIASES)
     for source in sources:
-        path = paths[source, draft_compile(rows_of[source], fixed)]
+        nonmatching = draft_compile(rows_of[source], fixed)
+        path = paths[source, nonmatching]
         if not path:
             sys.exit(f"{source} didn't compile")
         suffix = f".{name}" if name and any(row["status"] == DUAL for row in rows_of[source]) else ""
-        readies[source] = os.path.relpath(ready_object(path, rows_of[source], suffix, aliases), ROOT).replace(os.sep, "/")
+        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching)
+        readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
     script = SCRIPT[:-3] + (f"_{name}" if name else "") + ".ld"
     with open(script, "w") as f:
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases)) + "\n")

@@ -46,7 +46,9 @@ name,label
 ?Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont6SpriteE
 ?gString@@3PADA,gString
 _HudColour,HudColour
+__local_src_Game_Renderer_font__$Ed[?Details@CFont@@1UCFontDetails@@A],nullsub_147
 __local_src_Game_Renderer_font__$Ed[?PS2Sprite@CFont@@1PAVCSprite2d@@A],sub_856b60
+__local_src_Game_Renderer_font__$Ed[?RenderState@CFont@@2UCFontRenderState@@A],nullsub_148
 __local_src_Game_Renderer_font__MAX_HORIZ_MOUSE_ACCEL,unk_87289c
 __local_src_Game_Renderer_font__MIN_HORIZONTAL_ACCEL,unk_c71a58
 __local_src_Game_Renderer_font__fontBuffer,unk_c716b0
