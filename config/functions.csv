@@ -2414,8 +2414,8 @@ address,size,name,unit
 49c950,80,sub_49C950,Game/Control/stuntjump.cpp
 49c9a0,64,CPool_CStuntJump__clear,Game/Control/stuntjump.cpp
 49c9e0,112,ZN5CPoolI10CStuntJumpS0_E3NewEv,Game/Clothes/OctTree.cpp
-49ca50,95,ZN17CStuntJumpManager4InitEv,Game/Control/stuntjump.cpp
-49caaf,97,sub_49CAAF,Game/Control/stuntjump.cpp
+49ca50,96,ZN17CStuntJumpManager4InitEv,Game/Control/stuntjump.cpp
+49cab0,96,sub_49CAB0,Game/Control/stuntjump.cpp
 49cb10,48,ZN17CStuntJumpManager18ShutdownForRestartEv,Game/Control/stuntjump.cpp
 49cb40,128,ZN17CStuntJumpManager6AddOneERK9CBoundBoxS2_RK7CVectori,Game/Control/stuntjump.cpp
 49cbc0,80,ZN17CStuntJumpManager8ShutdownEv,Game/Control/stuntjump.cpp
