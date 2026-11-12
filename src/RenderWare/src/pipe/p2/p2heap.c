@@ -140,7 +140,12 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
     return FALSE;
 }
 
+/* __forceinline in the non-matching build only: RxHeapRealloc's draft would otherwise keep a call to HeapGrow, which
+ * the original always inlines and has no label for (docs/decompiling.md, #373's helpers) */
 static
+#ifdef NONMATCHING
+__forceinline
+#endif
 rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
 {
     RwChar string[256];
@@ -442,13 +447,15 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 }
 
 #ifdef NONMATCHING
-/* Draft under VC6 (135 instructions of 216 off by nd.py, 0x20e bytes against 0x1b0). The helpers are plain statics
+/* Draft under VC6 (290 instructions of 293 off by nd.py, 0x2e1 bytes against 0x1b0). The helpers are plain statics
  * now (VC6 inlines HeapRealloc, HeapReallocLarger, HeapReallocSmaller and HeapFreeBlocksDeleteEntry as the original
- * does), but VC6 also inlines RxHeapAlloc, which the original calls: one more statement in RxHeapAlloc's body (a
- * dead `heap = heap + 0;` as a probe) stops that and leaves 82 of 176 off, so the original's RxHeapAlloc is likely
- * written a little bigger (docs/symptoms/2026-11-12-0018-*). What's left is registers: the original keeps delta in ecx
- * and the merged size in ebx, reuses ebp for next->size + 0x20 and reloads block from the stack to return it, and
- * works the shifted partition out from blockHdr (esi + edi + 0x20), where VC6 keeps block in ebp. */
+ * does), but VC6 also inlines RxHeapAlloc, which the original calls, and with it the __forceinline HeapGrow (with
+ * HeapGrow plain, 135 of 216 off, but the non-matching build then needs a HeapGrow the original doesn't have). One
+ * more statement in RxHeapAlloc's body (a dead `heap = heap + 0;` as a probe) stops that inlining and leaves 82 of 176
+ * off, so the original's RxHeapAlloc is likely written a little bigger (docs/symptoms/2026-11-12-0018-*). What's
+ * left then is registers: the original keeps delta in ecx and the merged size in ebx, reuses ebp for next->size + 0x20
+ * and reloads block from the stack to return it, and works the shifted partition out from blockHdr (esi + edi + 0x20),
+ * where VC6 keeps block in ebp. */
 void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
