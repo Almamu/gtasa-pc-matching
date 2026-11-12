@@ -204,7 +204,7 @@ enum eACTION_TYPE
 class CControllerConfig
 {
 public:
-    Int32 m_uiActionInitiator;
+    UInt32 m_uiActionInitiator;
     eContSetOrder m_uiSetOrder;
     CControllerConfig()
     {

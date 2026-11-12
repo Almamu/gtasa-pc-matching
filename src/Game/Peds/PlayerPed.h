@@ -91,7 +91,7 @@ public:
     void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
     CPad *GetPadFromPlayer();
-    bool CanPlayerStartMission();
+    Bool8 CanPlayerStartMission();
     void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();

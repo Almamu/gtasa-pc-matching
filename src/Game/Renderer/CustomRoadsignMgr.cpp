@@ -555,6 +555,8 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (x87a, 2026-11-12) Not #2054's case: both operands of each add are already on the x87 stack (fld st(i); fadd st(j)),
+// not in memory, and the integer stores ahead of the switch are ordered differently too. Not tried further.
 // (tiny3, 2026-11-12) The x87 stack holds the same values in the same slots as the original's at the join after the
 // switch; only which operand of each add is copied (fld) differs, so the family is cl's commutative operand order,
 // like FightHitCar's (61d0b0) products. Not worked further.

@@ -626,19 +626,6 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     return NULL;
 }
 
-// Also tried (tiny3, 2026-11-12): 0-23 valued `int` locals after HealthBefore, 1-12 before it, after fStrikeDamage or
-// after weaponType, and 1-8 valued float locals, with `mass * damage * c` and Android's `damage * (mass * c)`: always
-// 6. The operand order here doesn't follow the valued-locals count.
-// Also tried (gp3b, 2026-11-12, batch variants, ~110 compiled): every gen.py generator (else forms, arm flips,
-// sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round every call of each callee, 1-8 valued-locals
-// probes) and every combination of: a pHandling or fMass local, the damage in its own local, `mass * (damage * c)`,
-// GetStrikeDamage after weaponType, HealthBefore declared on its own: 6 normalised instructions at best (unchanged).
-// Draft, left compiled as it emits CEventVehicleDamageWeapon's inline copies (61c2e0-61c390). The one difference is
-// in both VehicleDamage impulses: the original loads the mass and multiplies it by fStrikeDamage (fld [ecx+4]; fmul
-// [esp+90h]), cl here loads fStrikeDamage first. Tried mass*damage*c, damage*mass*c, damage*(mass*c) (mass first but
-// the constant second), c*(mass*damage), a const local, the call inline and the locals swapped.
-// Also tried (p3a, 2026-11-12): brackets round mass * damage or round the damage alone, the damage declared after
-// weaponType or assigned after its declaration, the health locals apart or HealthAfter dropped: nothing moves.
 void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta,
                                    int16 nColPieceType, uint8 nColSurfaceType)
 {
@@ -654,11 +641,13 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
         CVector sparkDir(boneMat->at);
         float sparkSpeed = 5.0f;
         g_fx.AddSparks(vecHitPoint, sparkDir, sparkSpeed, 32, vecMoveSpeed, true, 0.3f, 1.0f);
-        pHitCar->VehicleDamage(pHitCar->pHandling->fMass * fStrikeDamage * 0.00075f, nColPieceType, pPed,
+        // FAKEMATCH (#2055): the parentheses round the mass (here and below) put it first, as the original loads it;
+        // a bare member through a pointer always comes after the fStrikeDamage local
+        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.00075f, nColPieceType, pPed,
                                &vecHitPoint, &vecDelta, WEAPONTYPE_CHAINSAW);
     }
     else
-        pHitCar->VehicleDamage(pHitCar->pHandling->fMass * fStrikeDamage * 0.01f, nColPieceType, pPed, &vecHitPoint,
+        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.01f, nColPieceType, pPed, &vecHitPoint,
                                &vecDelta, weaponType);
     CCrime::ReportCrime(CRIME_DAMAGE_TO_PROPERTY, pHitCar, pPed);
     if (pHitCar->pDriver)
@@ -1430,6 +1419,10 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) Unchanged at 58 normalised instructions by: the `!m_bIsInControl && (...)` early return nested
+// and split; GetAvailableComboSet's `&&`/`||` early returns nested or split (command range, idle-flag return, the
+// extra-combo test), every combination, which leave both its own copy and this one as they are; and greedy rounds of
+// gen.py's generators.
 // Two differences left. The inlined GetAvailableComboSet(pPed, MCOMMAND_IDLE): the original keeps its
 // RequestAnimations block in line and shares one `mov al, 4` between both MCOMBO_UNARMED_1 returns, where cl moves
 // that block past the m_pAnim == NULL code and gives the idle-flag return a `mov al, 4; jmp` of its own (an early
@@ -2436,6 +2429,9 @@ static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
 static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
 static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
 
+// inl2 (2026-11-12): Android's CWeaponInfo::GetAnimLoopEnd (in WeaponInfo.h under NONMATCHING) for fLoopEnd gives
+// the original's out-of-line call to its copy (608f20, as GetAnimLoopStart's 608f00), where the ternary written out
+// was inlined: 192 normalised instructions off to 92.
 // Only the block layout differs: the original lays the not-blocked path (StartAnim, then SetMoveAnim and the return)
 // straight after the blocked-position tests and moves the pistol-whip cancel and the blocked-position body past the
 // epilogue, so its tests jump the other way and many jumps are near (0x34 bytes longer); cl keeps source order. An
@@ -2586,10 +2582,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
                  m_pAnim->GetBlendDelta() >= 0.0f)
         {
             float fLoopStart = m_pWeaponInfo->GetAnimLoopStart(pPed->m_nPedFlags.bIsDucking);
-            // The original calls CWeaponInfo::GetAnimLoopEnd's out-of-line copy (sub_608f20) here, as it does
-            // GetAnimLoopStart's; declaring it in WeaponInfo.h moves CEventHandler::ComputePotentialPedCollideResponse
-            float fLoopEnd =
-                pPed->m_nPedFlags.bIsDucking ? m_pWeaponInfo->m_anim2LoopEnd : m_pWeaponInfo->m_animLoopEnd;
+            float fLoopEnd = m_pWeaponInfo->GetAnimLoopEnd(pPed->m_nPedFlags.bIsDucking);
             float fLoopFire = m_pWeaponInfo->GetAnimFireTime(pPed->m_nPedFlags.bIsDucking);
             float fLoopFire2 = fLoopFire + 0.5f * (fLoopEnd - fLoopStart);
 

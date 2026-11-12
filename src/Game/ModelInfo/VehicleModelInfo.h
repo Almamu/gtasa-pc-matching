@@ -194,7 +194,7 @@ public:
     virtual void ConvertAnimFileIndex();
     virtual int32 GetAnimFileIndex();
 
-    int16 GetHandlingId() const { return m_handlingId; }
+    int32 GetHandlingId() const { return m_handlingId; }
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
     int16 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }

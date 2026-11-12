@@ -161,84 +161,84 @@ void CCullZones::AddMirrorAttributeZone(const CVector &posn, float ArgVec1X, flo
     NumMirrorAttributeZones++;
 }
 
-Bool8 CCullZones::CamCloseInForPlayer()
+bool CCullZones::CamCloseInForPlayer()
 {
     if (CurrentFlags_Player & 0x1)
         return true;
     return false;
 }
 
-Bool8 CCullZones::CamStairsForPlayer()
+bool CCullZones::CamStairsForPlayer()
 {
     if (CurrentFlags_Player & 0x2)
         return true;
     return false;
 }
 
-Bool8 CCullZones::Cam1stPersonForPlayer()
+bool CCullZones::Cam1stPersonForPlayer()
 {
     if (CurrentFlags_Player & 0x4)
         return true;
     return false;
 }
 
-Bool8 CCullZones::NoPolice()
+bool CCullZones::NoPolice()
 {
     if (CurrentFlags_Player & 0x10)
         return true;
     return false;
 }
 
-Bool8 CCullZones::PoliceAbandonCars()
+bool CCullZones::PoliceAbandonCars()
 {
     if (CurrentFlags_Player & 0x100)
         return true;
     return false;
 }
 
-Bool8 CCullZones::InRoomForAudio()
+bool CCullZones::InRoomForAudio()
 {
     if (CurrentFlags_Camera & 0x200)
         return true;
     return false;
 }
 
-Bool8 CCullZones::FewerCars()
+bool CCullZones::FewerCars()
 {
     if (CurrentFlags_Player & 0x8000)
         return true;
     return false;
 }
 
-Bool8 CCullZones::FewerPeds()
+bool CCullZones::FewerPeds()
 {
     if (CurrentFlags_Player & 0x400)
         return true;
     return false;
 }
 
-Bool8 CCullZones::DoINeedToLoadCollision()
+bool CCullZones::DoINeedToLoadCollision()
 {
     if (CurrentFlags_Player & 0x40)
         return true;
     return false;
 }
 
-Bool8 CCullZones::CamNoRain()
+bool CCullZones::CamNoRain()
 {
     if (CurrentFlags_Camera & 0x8)
         return true;
     return false;
 }
 
-Bool8 CCullZones::PlayerNoRain()
+bool CCullZones::PlayerNoRain()
 {
     if (CurrentFlags_Player & 0x8)
         return true;
     return false;
 }
 
-Bool8 CCullZones::DoExtraAirResistanceForPlayer()
+bool CCullZones::DoExtraAirResistanceForPlayer()
 {
     if (CurrentFlags_Player & 0x4000)
         return true;

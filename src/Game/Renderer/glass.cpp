@@ -624,6 +624,11 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
 }
 
 #ifdef NONMATCHING
+// Also tried (tiny5, 2026-11-12): gen.py's swap, move, isplit, hoist, sink, else, flip and lone generators (597
+// variants, none closer); the MAX clamps as ifs or with their operands swapped, the four initialisations split from
+// their declarations or the index first, i or nMinDotProdIndex as int, i declared before the loop (211 off), the dot
+// products all ups first, sides first, in a loop, with swapped operands, or written out (bracketed or not, at one site
+// or all: 15-22 off). Still 6 instructions (xor edi; mov edx, 1; xor ecx placement) and 268 bytes from the shift.
 // Scheduling only: the original sets nMinDotProdIndex and i (xor edi, edi; mov edx, 1) in the middle of the dot
 // products, and stores Coors[4].z before it loads m_pMat for the last transform; this sets them just before the loop.
 // Tried: the dot products as a loop, nMinDotProdIndex declared before them or at the top (both further off).

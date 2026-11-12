@@ -416,8 +416,8 @@ public:
     bool DoWeHaveWeaponAvailable(eWeaponType weaponType);
     CWanted *GetPlayerWanted() const;  // defined in PlayerPed.h: needs CPlayerPedData
     void GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
-    bool CanBeDeleted();
-    bool CanBeDeletedEvenInVehicle();
+    Bool8 CanBeDeleted();
+    Bool8 CanBeDeletedEvenInVehicle();
     bool IsPointerValid();
     void SetCharCreatedBy(const UInt8 a);
     CEntity *AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,

@@ -435,6 +435,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 }
 
 #ifdef NONMATCHING
+// (x87a, 2026-11-12) Not a swapped operand pair (#2054): one store's place in the schedule. Not tried.
 // (tiny6, 2026-11-12) Also no change: nr2's pg3 parentheses search (assignments, call arguments and their product
 // terms), brackets round every call of each callee, `T x; x = e;` for both CVectors, and adjacent swaps: 4 normalised
 // instructions.

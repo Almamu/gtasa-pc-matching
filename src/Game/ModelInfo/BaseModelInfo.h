@@ -141,7 +141,7 @@ public:
     bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
     CBoundingBox &GetBoundingBox();  // defined where it's used: needs CColModel
-    int16 GetDynamicIndex() { return m_dynamicIndex; }
+    int32 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     bool IsDynamic() { return m_dynamicIndex != -1; }
     int32 GetNum2dEffects() { return m_num2dEffects; }

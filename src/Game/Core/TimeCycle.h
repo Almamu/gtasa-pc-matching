@@ -149,7 +149,7 @@ public:
     static float m_BrightnessAddedToAmbientRed;
     static float m_BrightnessAddedToAmbientGreen;
     static float m_BrightnessAddedToAmbientBlue;
-    static int32 m_CurrentStoredValue;
+    static UInt32 m_CurrentStoredValue;
     static CVector m_VectorToSun[16];
     static float m_fShadowFrontX[16];
     static float m_fShadowFrontY[16];

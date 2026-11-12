@@ -119,6 +119,11 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 }
 
 #ifdef NONMATCHING
+// (x87a, 2026-11-12) By #2054's rule (docs/symptoms/2026-11-12-1732-*) this pair can't come from reference order: n and
+// w are both stack locals and n is always referenced first (ComputeEffectForwardDir), so w loads first in all three
+// products, while the original loads n.z first in the z one. Also no change: brackets round n.z, w.z, both, or every n
+// component (2-4 bytes), DotProduct(n, w) or (w, n), w built by its constructor or component by component with w.z
+// first (13-15). Brackets don't move a stack local (only a member read through two pointers, see FightHitCar).
 // (tiny6, 2026-11-12) No change: 0 to 63 declarations inserted just ahead of the function (moves only its own params'
 // and locals' symbol numbers) all keep the 2 bytes, and the logging compiler lists only 2.0f (bucket 0) and 1 (bucket
 // 1) as unused constant temporaries, whose spellings (2, 2.0, false, 0 for 0.0f, 1 for true) fold to the same; every

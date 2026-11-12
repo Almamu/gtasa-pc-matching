@@ -408,7 +408,7 @@ void CStreaming::PurgeRequestList()
     }
 }
 
-Bool8 CStreaming::IsVeryBusy()
+bool CStreaming::IsVeryBusy()
 {
     return (CRenderer::IsLoadingPriority() || ms_numModelsRequested > 5) ? TRUE : FALSE;
 }

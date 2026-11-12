@@ -254,7 +254,7 @@ CPad *CPlayerPed::GetPadFromPlayer()
     return NULL;
 }
 
-bool CPlayerPed::CanPlayerStartMission()
+Bool8 CPlayerPed::CanPlayerStartMission()
 {
     if (CGameLogic::GameState == 0 && !CGameLogic::IsCoopGameGoingOn())
     {

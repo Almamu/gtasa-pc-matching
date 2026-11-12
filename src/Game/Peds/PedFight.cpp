@@ -147,6 +147,10 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) The boat/plane `else if (... && (A || B)) return;` nested with one return per operand, the
+// standing-on-a-boat and IsPlayer returns merged into one `||`, dropping returns, and greedy rounds of gen.py's
+// generators (isplit/ijoin, swap, flip, sink, tail, lone brackets) changed nothing: 9 normalised instructions, the
+// extra slot unchanged.
 // Draft, 0xfc4 bytes against the original's 0xfc0, the same code but for one more stack slot (sub esp, 0xcc), which
 // moves most [esp+N], and one spot of scheduling in ApplyForce's arguments (the original stores the first argument's y
 // before it loads [esp+48]). Written from Android's, with what this binary does differently: the task type is read into

@@ -9,7 +9,7 @@ name,label
 ??_C@_0L@MOOFDLGA@cloudhighm?$AA@,aCloudhighm
 ??_C@_0M@HLEAEIBO@cloudmasked?$AA@,aCloudmasked
 ?CalcScreenCoors@CSprite@@SA_NABURwV3d@@PAU2@PAM2_N3@Z,_ZN7CSprite15CalcScreenCoorsERK5RwV3dPS0_PfS4_bb
-?CamNoRain@CCullZones@@SAEXZ,_ZN10CCullZones9CamNoRainEv
+?CamNoRain@CCullZones@@SA_NXZ,_ZN10CCullZones9CamNoRainEv
 ?CanSeeOutSideFromCurrArea@CGame@@SA_NXZ,_ZN5CGame25CanSeeOutSideFromCurrAreaEv
 ?CloudCoverage@CWeather@@2MA,unk_c81304
 ?CloudRotation@CClouds@@2MA,_ZN7CClouds13CloudRotationE
@@ -30,7 +30,7 @@ name,label
 ?NewWeatherType@CWeather@@2FA,_ZN8CWeather14NewWeatherTypeE
 ?Normalise@CVector@@QAEXXZ,_ZN7CVector9NormaliseEv
 ?OldWeatherType@CWeather@@2FA,_ZN8CWeather14OldWeatherTypeE
-?PlayerNoRain@CCullZones@@SAEXZ,_ZN10CCullZones12PlayerNoRainEv
+?PlayerNoRain@CCullZones@@SA_NXZ,_ZN10CCullZones12PlayerNoRainEv
 ?Rainbow@CWeather@@2MA,unk_c812e4
 ?RenderBufferedOneXLUSprite@CSprite@@SAXMMMMMEEEFME@Z,_ZN7CSprite26RenderBufferedOneXLUSpriteEfffffhhhsfh
 ?RenderBufferedOneXLUSprite_Rotate_Dimension@CSprite@@SAXMMMMMEEEFMME@Z,_ZN7CSprite43RenderBufferedOneXLUSprite_Rotate_DimensionEfffffhhhsffh

@@ -447,7 +447,7 @@ public:
     int GetPlaneNumGuns();
     static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);
-    bool CanBeDeleted() const;
+    Bool8 CanBeDeleted() const;
     bool8 CarHasRoof() const;
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);

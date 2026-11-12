@@ -776,6 +776,13 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
     return (flags & flag) != 0;
 }
 
+// inl2 (2026-11-12, inline cost): D3D9RenderNotLit (early 77, weighted 57) and sub_5daac0 (early 20, weighted 20)
+// probably aren't in this file in the original: cl emits a caller after every callee it can see, wherever the callee is
+// defined (moving the four helpers below CustomPipeAtomicSetup still puts their sections ahead of this function), yet
+// the original has 5da640-5daac0 after CustomPipeAtomicSetup (5da610), and the building pipelines call the same two
+// render helpers. Out of line (auto_inline off round them) this function goes from 117 normalised instructions off to
+// 88, all of it the frame and bSpecMap's slot. So the natural fix is a separate source file for D3D9RenderNotLit,
+// D3D9RenderPreLit, sub_5da790 and sub_5daac0 (and D3D9Render's FAKEMATCH #837 may go with it); its name isn't known.
 // A draft, kept out of NONMATCHING's #ifdef as it's what makes cl emit D3D9GetTransScaleVector.
 // The code lines up with a different frame: fSpecular and fPower are in slots 4 higher, and the original keeps bEnvMap1
 // and bSpecMap in the argument slots of repEntry and type ([esp + 50h] and [esp + 58h] once ebp is pushed), dead by then.

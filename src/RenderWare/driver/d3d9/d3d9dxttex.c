@@ -322,6 +322,11 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     return hasAlpha;
 }
 
+/* (na15) The logging VC6 (#2047) says why: the inlined DecodeColorBlock's row counter r (_r$, prio -24, weight 56) is
+   live through the switch's case blocks (loop weight 16 each) with no reference there, which takes its priority below
+   zero, while the texel count, a C2 down-counter (tv188, prio 280), is coloured first and gets esi; r gets edi. The
+   original's pairing needs r ahead of the counter, about 300 more priority, i.e. r referenced in, or not live through,
+   those blocks, with the same code: no source form so far does that (see below). */
 /* (rw7) Also unchanged: both loops written out with the colour loop's counters reused, swapped, for the alpha loop's
    (VC6 splits them again), the alpha loop's statements reordered or merged into one store, the texel pointer as an index
    or without a local */

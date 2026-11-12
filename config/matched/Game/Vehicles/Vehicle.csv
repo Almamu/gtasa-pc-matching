@@ -21,7 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d1080,src/Game/Vehicles/Vehicle.cpp,?GetVehicleAppearance@CVehicle@@QBE?AW4eVehicleAppearance@@XZ,matching,96,90,,,,
 6d10e0,src/Game/Vehicles/Vehicle.cpp,?CustomCarPlate_TextureCreate@CVehicle@@QAEEPAVCVehicleModelInfo@@@Z,matching,112,90,,,,
 6d1150,src/Game/Vehicles/Vehicle.cpp,?CustomCarPlate_TextureDestroy@CVehicle@@QAEXXZ,matching,48,90,,,,
-6d1180,src/Game/Vehicles/Vehicle.cpp,?CanBeDeleted@CVehicle@@QBE_NXZ,matching,176,90,,,,
+6d1180,src/Game/Vehicles/Vehicle.cpp,?CanBeDeleted@CVehicle@@QBEEXZ,matching,176,90,,,,
 6d1230,src/Game/Vehicles/Vehicle.cpp,?ProcessWheelRotation@CVehicle@@QAEMW4tWheelState@@ABVCVector@@1M@Z,matching,80,90,,,,
 6d1280,src/Game/Vehicles/Vehicle.cpp,?CanVehicleBeDamaged@CVehicle@@QAEEPAVCEntity@@W4eWeaponType@@PAE@Z,matching,192,90,,,,
 6d1340,src/Game/Vehicles/Vehicle.cpp,?ProcessDelayedExplosion@CVehicle@@QAEXXZ,matching,96,90,,,,

@@ -27,7 +27,7 @@ name,label
 ?ModelToKill3@CDarkel@@2HA,_ZN7CDarkel12ModelToKill3E
 ?ModelToKill4@CDarkel@@2HA,_ZN7CDarkel12ModelToKill4E
 ?ModelToKill@CDarkel@@2HA,_ZN7CDarkel11ModelToKillE
-?PedsKilledOfThisType@CStats@@2PAHA,_ZN6CStats20PedsKilledOfThisTypeE
+?PedsKilledOfThisType@CStats@@2PAIA,_ZN6CStats20PedsKilledOfThisTypeE
 ?PlayerKilledADealer@CPopCycle@@SAXXZ,_ZN9CPopCycle19PlayerKilledADealerEv
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PreviousTime@CDarkel@@2HA,_ZN7CDarkel12PreviousTimeE

@@ -503,7 +503,7 @@ public:
     bool m_bMusicFading;  // 0x52
     bool m_bMusicFadedOut;  // 0x53
     bool m_bFailedCullZoneTestPreviously;  // 0x54: Init
-    bool8 m_FadeTargetIsSplashScreen;  // 0x55
+    bool m_FadeTargetIsSplashScreen;  // 0x55
     bool WorldViewerBeingUsed;  // 0x56
     UInt8 m_uiTransitionJUSTStarted;  // 0x57: StartTransition
     UInt8 m_uiTransitionState;  // 0x58

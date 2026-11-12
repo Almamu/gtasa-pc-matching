@@ -7,7 +7,7 @@ name,label
 ??_C@_0BP@DPIKILBB@Requested?5?$CFd?0?5memory?5size?5?$CFdK?6?$AA@,aRequestedDMemo
 ?AddModelsToRequestList@CStreaming@@SAXABVCVector@@I@Z,_ZN10CStreaming22AddModelsToRequestListERK7CVectorj
 ?CalculateGroundHeight@CCamera@@QAEMI@Z,_ZN7CCamera21CalculateGroundHeightEj
-?CanBeDeletedEvenInVehicle@CPed@@QAE_NXZ,sub_5df150
+?CanBeDeletedEvenInVehicle@CPed@@QAEEXZ,sub_5df150
 ?CdStreamGetStatus@@YAHH@Z,_Z17CdStreamGetStatusi
 ?CdStreamOpen@@YAHPBD_N@Z,_Z12CdStreamOpenPKcb
 ?CdStreamRead@@YAHHPAXII@Z,_Z12CdStreamReadiPvjj
@@ -31,7 +31,7 @@ name,label
 ?IsCarModelNeededInCurrentZone@CStreaming@@SA_NH@Z,_ZN10CStreaming29IsCarModelNeededInCurrentZoneEi
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsPopulationCheatActive@CCheat@@SA_NXZ,_ZN6CCheat23IsPopulationCheatActiveEv
-?IsVeryBusy@CStreaming@@SAEXZ,_ZN10CStreaming10IsVeryBusyEv
+?IsVeryBusy@CStreaming@@SA_NXZ,_ZN10CStreaming10IsVeryBusyEv
 ?IsVisible@CEntity@@QAE_NXZ,_ZN7CEntity9IsVisibleEv
 ?LivesInThisNonOverlapSector@CEntity@@QAE_NHH@Z,_sub_533050
 ?LoadCol@CColStore@@SA_NHPAEH@Z,_ZN9CColStore7LoadColEiPhi

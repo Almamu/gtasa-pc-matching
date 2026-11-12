@@ -646,6 +646,9 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 #endif
 
 #ifdef NONMATCHING
+// (x87a, 2026-11-12) The pair is prtPos.x against cl's own common-subexpression temporary for bottom.x + right.x (tv1036
+// in cl's listing), both on the stack, so #2054's first-reference rule says nothing about it: the temporary for
+// top.x + left.x already loads first, the y and z ones don't, and none of them has a source reference. Not tried further.
 // (tiny6, 2026-11-12) No change: every pair of forms of the two shared x sums (`prtPos.x + (bottom.x + right.x)`, its
 // terms the other way round, `(prtPos.x + bottom.x) + right.x`, the whole sum bracketed; 35 pairs), the texture arms as
 // `GetRaster(m_texturePtrN ? m_texturePtrN : m_texturePtr)` (11-20 off), the three colour stores chained, brackets

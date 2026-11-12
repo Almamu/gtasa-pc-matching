@@ -57,7 +57,7 @@ float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
 uint16 CStats::m_ThisStatIsABarChart;
-Int32 CStats::PedsKilledOfThisType[32];
+UInt32 CStats::PedsKilledOfThisType[32];
 Int32 CStats::FavoriteRadioStationList[14];
 Int32 CStats::TimesMissionAttempted[100];
 Int32 CStats::FavouriteVehicle[100];

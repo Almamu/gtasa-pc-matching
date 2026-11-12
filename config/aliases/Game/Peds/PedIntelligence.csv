@@ -178,7 +178,7 @@ name,label
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
 ?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
-?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_activeGroups@CPedGroups@@2PA_NA,unk_c098e0
 ?ms_effects@CScripted2dEffects@@2PAVC2dEffect@@A,unk_c3ab00
 ?ms_fFollowNodeThresholdDistance@CPedIntelligence@@2MB,unk_86c934
 ?ms_fMinIntersectionLength@CObjectPotentialCollisionScanner@@2MB,unk_86c900

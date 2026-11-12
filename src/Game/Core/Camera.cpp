@@ -1454,6 +1454,12 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // mouse settings; with the mouse and no lock-on target the angles are kept on reset; two PC-only statics are cleared
 // with the others; the sniper FOV is clamped with ifs (to 3 or 15, both FOV and the target); the mouse wheel and zoom
 // keys scale by products; and the 1.2 alpha limit is tested from its negative.
+// (rinl, 2026-11-12) The attach switch's GetMatrix calls: the original calls all four in cases 1-3 and in its one block
+// for case 0 and default inlines the first three and calls the fourth (13 calls), where this calls case 0's four and
+// default's last three (19). The logging compiler scores default's four at weighted 52, 80, 80, 135 (inlT 74) and each
+// case's at 190, 356, 356, 687: a switch weighs its cases by how many labels it has (no case 0: 91..290; default
+// alone stays low), so case 0's copy can't merge with default's. Case 0 falling into default without a break gives
+// default the original's 48, 72, 72, 119 but keeps case 0's calls; case 0 after default changes nothing.
 void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                  float SpeedVarDesired)
 {

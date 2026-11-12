@@ -252,7 +252,7 @@ name,label
 ?gbLARiots@@3_NA,gbLARiots
 ?gbLARiots_NoPoliceCars@@3_NA,gbLARiots_NoPoliceCars
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
-?m_CurrentStoredValue@CTimeCycle@@2HA,_ZN10CTimeCycle20m_CurrentStoredValueE
+?m_CurrentStoredValue@CTimeCycle@@2IA,_ZN10CTimeCycle20m_CurrentStoredValueE
 ?m_ListOfProcessedBuildings@CCover@@2VCPtrListDoubleLink@@A,_ZN6CCover26m_ListOfProcessedBuildingsE
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
 ?m_fShadowFrontX@CTimeCycle@@2PAMA,unk_b79f90
