@@ -6381,7 +6381,6 @@ text/00543c90_ZN9CPhysical20ApplySpringCollisionEfR7CVectorS1_ffRf.asm
 text/00543d60_ZN9CPhysical23ApplySpringCollisionAltEfR7CVectorS1_ffS1_Rf.asm
 text/00543e90_ZN9CPhysical20ApplySpringDampeningEffR7CVectorS1_S1.asm
 text/00544100_sub_544100.asm
-text/00544144_sub_544144.asm
 text/00544280_sub_544280.asm
 text/005442f0_sub_5442f0.asm
 text/005446a0_sub_5446a0.asm
