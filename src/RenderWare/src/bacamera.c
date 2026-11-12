@@ -27,14 +27,14 @@ static RwModuleInfo cameraModule;
     }
 
 static RwCamera *CameraUpdateZShiftScale(RwCamera *camera);
-/* FAKEMATCH (#458): CameraBuildPerspClipPlanes, CameraBuildParallelClipPlanes, CameraBuildParallelViewMatrix and
- * CameraSync are static in Android and the SDK's object. They're drafts, so they're external here for the matching code
- * to reach the asm's copies (a static with no body doesn't compile); CameraSync is only declared in the matching build,
- * for RwCameraCreate to take its address */
-void CameraBuildPerspClipPlanes(RwCamera *camera);
-void CameraBuildParallelClipPlanes(RwCamera *camera);
-RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera);
-RwObjectHasFrame *CameraSync(RwObjectHasFrame *type);
+/* Static, as in Android and the SDK's object. The drafts among them (CameraSync, CameraBuildPerspClipPlanes,
+ * CameraBuildParallelViewMatrix) are compiled in the matching build too, though not linked, so VC6 emits
+ * CameraBuildParallelClipPlanes, which only CameraSync calls, and RwCameraCreate reaches the asm's CameraSync through an
+ * alias (#458) */
+static void CameraBuildPerspClipPlanes(RwCamera *camera);
+static void CameraBuildParallelClipPlanes(RwCamera *camera);
+static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera);
+static RwObjectHasFrame *CameraSync(RwObjectHasFrame *type);
 
 static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 {
@@ -86,7 +86,7 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
     return camera;
 }
 
-#ifdef NONMATCHING
+/* A draft, compiled in the matching build too (see the declarations above) */
 /* (rw6a) Planes 0 and 1's statements in every order (normal, distance, closest flags) and the closest flags ahead of
    the distance in planes 2-5: none better than this order */
 /* (rw3b) A per-site search over every RwV3dDotProduct here (all six term orders, three bracket shapes, operands
@@ -95,7 +95,7 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
  * 4) are loaded the other way round, which no order of RwV3dDotProduct's arguments changes. The corners and planes
  * through locals (as CameraBuildParallelClipPlanes) and the far corner through farCorner give the original's size
  * (0x6a0, from 0x825) and its loop */
-void CameraBuildPerspClipPlanes(RwCamera *camera)
+static void CameraBuildPerspClipPlanes(RwCamera *camera)
 {
     RwMatrix *cameraLTM = RwFrameGetLTMMacro(RwCameraGetFrame(camera));
     RwInt32 i;
@@ -213,11 +213,10 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
     return camera;
 }
 
-#endif
 
 /* The corners after the transform and the planes are reached through locals, where Android writes camera->...: VC6
  * gives the original's code only with both (0x4eb and 0x47c bytes with one or the other) */
-void CameraBuildParallelClipPlanes(RwCamera *camera)
+static void CameraBuildParallelClipPlanes(RwCamera *camera)
 {
     RwReal farPlane, nearPlane;
     RwReal width, height;
@@ -298,7 +297,7 @@ void CameraBuildParallelClipPlanes(RwCamera *camera)
     rwFrustumPlaneSetClosest(&frustumPlanes[5]);
 }
 
-#ifdef NONMATCHING
+/* Drafts, compiled in the matching build too (see the declarations above) */
 /* (rw6a) The first scale as `scale = x; scale *= -0.5f;`, `-0.5f * x`, `x / -2.0f`, `-(x * 0.5f)` (adds an fchs)
    or passed straight to RwV3dScale (18): the -0.5f multiply stays ahead of the frame's loads */
 /* (rw5a) Per-term operand order and brackets in the three dot products (1728 forms each, with RwV3dDotProductMacro):
@@ -309,7 +308,7 @@ void CameraBuildParallelClipPlanes(RwCamera *camera)
  * RwV3dDotProduct(&vVector, &cameraLTM->pos) before the x term (and the at/pos dot's terms the other way round), where
  * the original takes x first. Swapping the dot product's operands, writing it out flat or bracketed, the sums' order,
  * the camera getters (RwCameraGetViewOffset) and other scale forms didn't move the dot products. */
-RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
+static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 {
     RwReal scale;
     RwV3d vVector;
@@ -356,7 +355,7 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
  * CameraBuildPerspViewMatrix). Left: the first scale's multiply by -0.5 comes after the frame's loads in the original,
  * and its three fstp st(0) come before RwBBoxCalculate's pushes; bracketing or reordering that product, or the
  * positions' right-hand sides, didn't move them. */
-RwObjectHasFrame *CameraSync(RwObjectHasFrame *type)
+static RwObjectHasFrame *CameraSync(RwObjectHasFrame *type)
 {
     RwCamera *camera = (RwCamera *)type;
 
@@ -375,7 +374,6 @@ RwObjectHasFrame *CameraSync(RwObjectHasFrame *type)
 
     return type;
 }
-#endif
 
 static RwCamera *CameraEndUpdate(RwCamera *camera)
 {

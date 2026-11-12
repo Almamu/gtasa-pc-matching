@@ -791,6 +791,8 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // other orders, Right copied by component in each order, 1-7 extra valued locals, the position copied as a CVector or
 // through GetTranslate(), or a parentheses greedy over every statement. Left outside NONMATCHING for
 // PlayBackThisFrameInterpolation.
+// Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
+// (nr2/pg3.py): no change.
 // Also tried (na9, 2026-11-12): Forward, Up and Right declared together in either order, Forward's copy into the matrix
 // straight after it's normalised (152 bytes), Up initialised at its declaration (373), and 1 to 3 dead CVector
 // temporaries ahead of the case: no change.
