@@ -204,7 +204,7 @@ void CRadar::TransformRadarPointToRealWorldSpace(CVector2D &worldPt, const CVect
 
 void CRadar::TransformRealWorldToTexCoordSpace(CVector2D &texCoord, const CVector2D &worldPt, int32 tileX, int32 tileY)
 {
-    texCoord.x = worldPt.x - (tileX * 500 - 3000.0f);
+    texCoord.x = (worldPt.x - (tileX * 500 - 3000.0f));
     texCoord.y = worldPt.y - ((12 - tileY) * 500 - 3000.0f);
     texCoord.y = -texCoord.y;
     texCoord.x /= 500.0f;
@@ -1395,12 +1395,6 @@ void CRadar::SetupAirstripBlips()
     }
 }
 
-#ifdef NONMATCHING
-// 16 bytes (10 instructions) off, all in the second loop's first inlined TransformRadarPointToRealWorldSpace: for
-// worldPt.y the original multiplies gTransformSin by radar.x first and then gTransformCos by radar.y, and cl does the
-// other product first. The tests written out (the original zeroes ebx for pTexture before GetTextureCorners and keeps
-// bOffMap on the stack), the null-texture return, Android's `temp /= m_radarRange` in the transforms and `num > 2` got
-// it this far; brackets in TransformRadarPointToRealWorldSpace and in this function (pg.py) don't move it.
 void CRadar::DrawRadarSection(int32 x, int32 y)
 {
     RwTexture *pTexture = NULL;
@@ -1461,7 +1455,6 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
     if (num > 2)
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
-#endif
 
 void CRadar::DrawRadarMap()
 {
