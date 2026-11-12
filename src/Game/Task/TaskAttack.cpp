@@ -2436,6 +2436,9 @@ static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
 static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
 static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
 
+// inl2 (2026-11-12): Android's CWeaponInfo::GetAnimLoopEnd (in WeaponInfo.h under NONMATCHING) for fLoopEnd gives
+// the original's out-of-line call to its copy (608f20, as GetAnimLoopStart's 608f00), where the ternary written out
+// was inlined: 192 normalised instructions off to 92.
 // Only the block layout differs: the original lays the not-blocked path (StartAnim, then SetMoveAnim and the return)
 // straight after the blocked-position tests and moves the pistol-whip cancel and the blocked-position body past the
 // epilogue, so its tests jump the other way and many jumps are near (0x34 bytes longer); cl keeps source order. An
@@ -2586,10 +2589,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
                  m_pAnim->GetBlendDelta() >= 0.0f)
         {
             float fLoopStart = m_pWeaponInfo->GetAnimLoopStart(pPed->m_nPedFlags.bIsDucking);
-            // The original calls CWeaponInfo::GetAnimLoopEnd's out-of-line copy (sub_608f20) here, as it does
-            // GetAnimLoopStart's; declaring it in WeaponInfo.h moves CEventHandler::ComputePotentialPedCollideResponse
-            float fLoopEnd =
-                pPed->m_nPedFlags.bIsDucking ? m_pWeaponInfo->m_anim2LoopEnd : m_pWeaponInfo->m_animLoopEnd;
+            float fLoopEnd = m_pWeaponInfo->GetAnimLoopEnd(pPed->m_nPedFlags.bIsDucking);
             float fLoopFire = m_pWeaponInfo->GetAnimFireTime(pPed->m_nPedFlags.bIsDucking);
             float fLoopFire2 = fLoopFire + 0.5f * (fLoopEnd - fLoopStart);
 

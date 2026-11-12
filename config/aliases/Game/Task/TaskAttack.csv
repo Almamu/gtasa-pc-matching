@@ -211,6 +211,7 @@ name,label
 ?FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z,_ZN17CTaskSimpleUseGun7FireGunEP4CPedb
 ?GenerateDamageEvent@CWeapon@@SAEPAVCPed@@PAVCEntity@@W4eWeaponType@@HW4ePedPieceTypes@@H@Z,_ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi
 ?GetAnimFireTime@CWeaponInfo@@QAEM_N@Z,dummy_61C150
+?GetAnimLoopEnd@CWeaponInfo@@QAEM_N@Z,sub_608f20
 ?GetAnimLoopStart@CWeaponInfo@@QAEM_N@Z,sub_608f00
 ?GetBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,_ZN4CPed15GetBonePositionER5RwV3djb
 ?GetEventType@CEventVehicleDamageWeapon@@UBEHXZ,_ZNK25CEventVehicleDamageWeapon12GetEventTypeEv
