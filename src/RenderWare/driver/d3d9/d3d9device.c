@@ -1339,13 +1339,14 @@ D3D9RestoreVideoMemory(void)
 }
 
 #ifdef NONMATCHING
-/* The frame: the original keeps topRaster and then the render target's surface in color's slot, packedColor at
-   esp + 0 and clearImage above it, in 0x68 bytes, where cl gives them slots of their own in 0x54. Also, the
-   swap chain's Clear doesn't share the last one's call as the original's does (cl loads the device before the
-   arguments there), and the window's new size is computed and SetWindowPos's arguments loaded in another order. The
-   StretchRect is written once per filter, as in _rwD3D9CameraEndUpdate, which gives the original's branch. Under VC6
-   zRasterExt's load is [raster + offset] to the original's [offset + raster]; the sum the other way round, either
-   subscript and a non-const pointer give the same bytes (nbix) */
+/* One byte off under VC6: zRasterExt's texture is loaded from [raster + offset] where the original has [offset + raster]
+   (not the protection: the cracked exe has the same bytes). The sum the other way round, either subscript, non-const
+   pointers (nbix), the locals assigned after their declarations or declared the other way round, the type read as a
+   member, the zRaster and zSurface declarations moved up, and the extension taken again in each arm don't change it. One
+   rect for the swap chain and the window (as in _rwD3D9CameraBeginUpdate) gives the original's 0x68-byte frame, the
+   last arm's flags initialised at their declaration give its registers and the shared Clear call, and SetWindowPos gets
+   rect.bottom as y, as the binary has it (SWP_NOMOVE ignores it). The StretchRect is written once per filter, as in
+   _rwD3D9CameraEndUpdate, which gives the original's branch */
 RwBool
 _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 {
