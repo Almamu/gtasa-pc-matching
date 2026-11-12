@@ -2,7 +2,7 @@
 
 **Done:** #1943's windowless comparison (every untried slot against every unaccepted function of every `build/src` and
 `build/src-nonmatching` object, keeping names whose earliest defining object is a neighbour of the slot) over the folders
-before "J", in units no open PR touches. 36 copies matching: 22 single candidates (script13, script5, script9,
+before "J", in units no open PR touches. 36 copies matching: 15 single candidates (script13, script5, script9,
 AnimBlendUpdate, AEFireAudioEntity, AERadioTrackManager, AEScriptAudioEntity, Events, EventHandler), the two
 FileLoader_overlay flag setters by Android's order of use (`SetWetRoadReflection` just before `SetIsCodeGlass`), two
 IplStore copies and Events' `log10f`/`CMaths::Log10` pair by object order, the shared-byte getters of Events.cpp and
