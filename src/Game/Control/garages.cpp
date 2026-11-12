@@ -2072,7 +2072,7 @@ void CGarage::Update(Int32 MyIndex)
                                 {
                                     FxPrtMult_c fxMults(1.0f, 0.0f, 0.0f, 0.6f, 0.7f, 1.0f, 0.4f);
 
-                                    RwRGBA col = CVehicleModelInfo::ms_vehicleColourTable[pPlayerVehicle->m_colour1];
+                                    RwRGBA col = CVehicleModelInfo::GetVehicleColour(pPlayerVehicle->m_colour1);
                                     fxMults.m_red = col.red / 255.0f;
                                     fxMults.m_green = col.green / 255.0f;
                                     fxMults.m_blue = col.blue / 255.0f;

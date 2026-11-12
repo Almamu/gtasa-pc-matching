@@ -123,6 +123,7 @@ public:
     float GetDistanceTravelled() { return m_fTrueDistanceTravelled; }
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
+    float GetTurnMass() { return m_fTurnMass; }
     void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }
     void SetElasticity(float fElasticity) { m_fElasticity = fElasticity; }
     void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
