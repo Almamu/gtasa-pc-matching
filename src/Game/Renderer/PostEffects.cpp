@@ -5,7 +5,7 @@
 #include "../skeleton/skeleton.h"
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
-#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Pipes/CustomBuildingRenderer.h"
 #include "../Vehicles/WaterLevel.h"
 #include "weather.h"
 #include "color.h"
@@ -883,15 +883,15 @@ void CPostEffects::FilterFX_StoreAndSetDayNightBalance()
 {
     if (!m_bInCutscene)
     {
-        fDayNightBalanceParamOld = CCustomBuildingDNPipeline::GetDNBalanceParam();
-        CCustomBuildingDNPipeline::SetDNBalanceParam(m_VisionFXDayNightBalance);
+        fDayNightBalanceParamOld = cbrGetDayNightBalanceParam();
+        cbrSetDayNightBalanceParam(m_VisionFXDayNightBalance);
     }
 }
 
 void CPostEffects::FilterFX_RestoreDayNightBalance()
 {
     if (!m_bInCutscene)
-        CCustomBuildingDNPipeline::SetDNBalanceParam(fDayNightBalanceParamOld);
+        cbrSetDayNightBalanceParam(fDayNightBalanceParamOld);
 }
 
 bool CPostEffects::IsVisionFXActive()

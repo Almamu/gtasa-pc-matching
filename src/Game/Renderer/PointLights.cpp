@@ -12,6 +12,7 @@
 #include "Sprite.h"
 #include "clouds.h"
 #include "weather.h"
+#include "PostEffects.h"
 
 void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float DirZ, float R, float G, float B);
 void RemoveExtraDirectionalLights(RpWorld *world);
@@ -464,4 +465,16 @@ bool CPointLights::ProcessVerticalLineUsingCache(CVector Coors, float *pResult)
     }
 
     return false;
+}
+
+// 700be0, after CPointLights::RenderFogEffect and ahead of PostEffects.cpp's inline copies, so the original has it at
+// the end of this file. Android's is an inline in PostEffects.h that only clamps below 0; PC's clamps to [0, 1].
+void CPostEffects::SpeedFXManualSpeedForThisFrame(float fSpeed)
+{
+    if (fSpeed < 0.0f)
+        m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+    else if (fSpeed > 1.0f)
+        m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
+    else
+        m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
 }

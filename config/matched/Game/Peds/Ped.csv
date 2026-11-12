@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de710,src/Game/Peds/Ped.cpp,??YCVector2D@@QAEAAV0@ABV0@@Z,matching,32,90,,,,
 5de730,src/Game/Peds/Ped.cpp,?SetBoundBoxMinZ@CBoundingBox@@QAEXM@Z,matching,16,90,,,,
 5de740,src/Game/Peds/Ped.cpp,?SetBoundBoxMaxZ@CBoundingBox@@QAEXM@Z,matching,16,90,,,,
+5de750,src/Game/Peds/Ped.cpp,?SetTypePed@CEntity@@QAEXXZ,matching,16,90,,,,
 5de760,src/Game/Peds/Ped.cpp,?GetCollisionProcessed@CEntity@@QBE_NXZ,matching,16,90,,,,
 5de770,src/Game/Peds/Ped.cpp,?GetRequiredSkillStat@CWeaponInfo@@SAHW4eWeaponType@@C@Z,matching,32,90,,,,
 5de790,src/Game/Peds/Ped.cpp,??1CAcquaintance@@QAE@XZ,matching,16,90,,,,
