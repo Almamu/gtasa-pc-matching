@@ -45,7 +45,7 @@ public:
     }
     // a strcmp with "" here, where Android tests the first char: CTaskComplexFollowPatrolRoute::CreateNextSubTask's copy
     // compares one byte with repe cmpsb against the game's empty string
-    bool IsEmpty() const { return strcmp(m_animName, "") == 0; }
+    bool IsEmpty() const { return 0 == strcmp(m_animName, ""); }
     const char *GetName() const { return m_animName; }
     const char *GetGroupName() const { return m_animGroupName; }
 private:
