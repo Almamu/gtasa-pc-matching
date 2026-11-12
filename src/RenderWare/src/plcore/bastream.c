@@ -82,9 +82,12 @@ static RwStream *StreamFileInitialize(RwStream *stream, const void *pData)
     return stream;
 }
 
+/* The result NULL at its declaration and set only once the file is open, and StreamMemoryInitialize's set in each case
+   and returned once (Android starts it at stream and sets NULL in the default case): RwStreamOpen, which inlines both,
+   keeps it in esi and clears it at the start of each case as the original does only this way */
 static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
 {
-    RwStream *result;
+    RwStream *result = NULL;
     void *fp;
     const RwChar *cpFile = (const RwChar *)pData;
 
@@ -114,7 +117,6 @@ static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType a
     {
         /* PC's says which file it couldn't open, where Android's returns NULL without a word */
         RWERRORCORE((E_RW_BADOPEN, cpFile));
-        result = NULL;
     }
 
     return result;
@@ -123,6 +125,7 @@ static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType a
 static RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
 {
     const RwMemory *mepMem = (const RwMemory *)pData;
+    RwStream *result = NULL;
 
     switch (accessType)
     {
@@ -130,22 +133,27 @@ static RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType acc
         stream->Type.memory.position = 0;
         stream->Type.memory.nSize = mepMem->length;
         stream->Type.memory.memBlock = mepMem->start;
-        return stream;
+        result = stream;
+        break;
     case rwSTREAMWRITE:
         /* the block is allocated on the first write */
         stream->Type.memory.position = 0;
         stream->Type.memory.nSize = 0;
         stream->Type.memory.memBlock = NULL;
-        return stream;
+        result = stream;
+        break;
     case rwSTREAMAPPEND:
         stream->Type.memory.position = mepMem->length;
         stream->Type.memory.nSize = mepMem->length;
         stream->Type.memory.memBlock = mepMem->start;
-        return stream;
+        result = stream;
+        break;
     default:
         RWERRORCORE((E_RW_INVSTREAMACCESSTYPE));
-        return NULL;
+        break;
     }
+
+    return result;
 }
 
 static RwStream *StreamCustomInitialize(RwStream *stream, const void *pData)
@@ -158,7 +166,8 @@ static RwStream *StreamCustomInitialize(RwStream *stream, const void *pData)
 RwStream *_rwStreamInitialize(RwStream *stream, RwBool rwOwned, RwStreamType type, RwStreamAccessType accessType,
                               const void *pData)
 {
-    /* FAKEMATCH (#438): Android sets it to NULL in the default case instead */
+    /* FAKEMATCH (#438): Android sets it to NULL in the default case instead. Under VC6 Android's forms of this and of
+       the two helpers above (one result local each, a return from the bad access type) still don't match */
     RwStream *result = NULL;
 
     if (!stream)
@@ -309,12 +318,8 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length)
     }
 }
 
-#ifdef NONMATCHING
-/* The original pushes esi before the offset test and edi only in the file case, popping it before that case's returns.
-   cl 13 pushes edi (for fp) before the test and esi after it, so the pushes and pops differ and the rest moves by a
-   byte. Reading fpFile twice instead of keeping fp drops edi, but also the early push of esi. That's the 9044 tool's
-   register saving (#425). VC6 (#1832) pushes edi on entry too, with fp declared in the case, at the top, or not at all
-   (stream->Type.file.fpFile read twice), and with the file case's tests inverted. */
+/* The file case keeps its result in a local, returned once: VC6 then saves edi only in that case, as the original
+   does (with a return in each branch it pushes edi on entry) */
 RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
 {
     if (offset == 0)
@@ -328,6 +333,7 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
     case rwSTREAMFILENAME:
     {
         void *fp = stream->Type.file.fpFile;
+        RwStream *result;
 
         if (RwFseek(fp, offset, SEEK_CUR))
         {
@@ -336,10 +342,14 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
                 RWERRORCORE((E_RW_ENDOFSTREAM));
             }
 
-            return NULL;
+            result = NULL;
+        }
+        else
+        {
+            result = stream;
         }
 
-        return stream;
+        return result;
     }
     case rwSTREAMMEMORY:
     {
@@ -368,7 +378,6 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
         return NULL;
     }
 }
-#endif
 
 RwBool RwStreamClose(RwStream *stream, void *pData)
 {
@@ -419,15 +428,6 @@ RwBool RwStreamClose(RwStream *stream, void *pData)
     return result;
 }
 
-#ifdef NONMATCHING
-/* The original has all of _rwStreamInitialize inlined, in a 0x20 frame with four RwError slots, where cl 13 keeps the
-   call (early=434 against a limit of 105 at /d2inlS100). __forceinline on _rwStreamInitialize gets the inlining and the frame, but not the registers: the original
-   keeps the result in esi, clearing it again at the start of each case, and 1 in ebp, where cl swaps the roles of
-   eax/ecx, edi/ebp and esi. Testing the call's result the other way round made it worse. That's the 9044 tool's
-   inlining and register allocation (#438). Under VC6 it inlines _rwStreamInitialize by itself (350 bytes off, the same
-   size); the original clears esi at the start of the memory case, but StreamMemoryInitialize with a result set to NULL
-   first (348, 0x1e8 bytes against 0x200) or in its default case (292, but _rwStreamInitialize stops matching), and
-   Android's NULL in _rwStreamInitialize's default case, didn't get there */
 RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData)
 {
     RwStream *stream = (RwStream *)RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList),
@@ -441,4 +441,3 @@ RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const v
 
     return stream;
 }
-#endif

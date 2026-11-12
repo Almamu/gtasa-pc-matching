@@ -1839,6 +1839,9 @@ UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 // Also tried (nr2): the colour after the position, a vertex pointer local, each product's operands swapped, 1-8
 // valued dummy locals, an extern for TrafficLightsUp ahead of the arrays, and the parentheses searches incl. 1-4 levels.
 // Also tried (p2d): a CBrightLight * for the light, the two table values in float locals (either order): 62 to 664 bytes.
+// Also tried (p3a, 2026-11-12): a loop counter of its own for each of the four loops (any combination), and
+// CurrentLight, FlickerMin and CurrentType declared where they're set: no change. The original's pattern is vertices 0
+// and 1 Up, Side, Up and vertices 2-5 Side, Up, Side (first product loaded per component).
 void CBrightLights::Render()
 {
     UInt8 CurrentType;
@@ -1973,6 +1976,9 @@ void CBrightLights::Render()
 // What still differs: some of the camera-space values get other stack slots, the product order in Point1's forward
 // dot product, and Dist, which the original keeps in a stack slot after the 2.0f test where this keeps it on the x87
 // stack. The traces part (the counting, the lifetime scaling and the slot search) matches
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
 {
     Int32 C;

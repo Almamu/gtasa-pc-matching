@@ -1,7 +1,18 @@
 // FAKEMATCH (#1602): CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks reloads its locals in the original's order
 // only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
 // header change flips it
-struct PedGroupPad0; struct PedGroupPad1;
+struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
+struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
+struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
+struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
+struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
+struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
+struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
+struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
+struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
+struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
+struct PedGroupPad50; struct PedGroupPad51; struct PedGroupPad52; struct PedGroupPad53; struct PedGroupPad54;
+struct PedGroupPad55; struct PedGroupPad56; struct PedGroupPad57; struct PedGroupPad58;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -985,9 +996,6 @@ bool CPedGroupIntelligence::IsCurrentEventValid() const
     return true;
 }
 
-#ifdef NONMATCHING
-// the original keeps the membership walk in ebx and the script pairs in edi, with a frame 4 bytes smaller, where this
-// keeps a pointer on the stack (#56)
 void CPedGroupIntelligence::ComputeScriptCommandTasks()
 {
     const CPedGroupMembership &membership = *m_pPedGroup->GetGroupMembership();
@@ -999,7 +1007,7 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         scriptCommandPedTaskPairs[i].m_pPed = m_scriptCommandPedTaskPairs[i].m_pPed;
         scriptCommandPedTaskPairs[i].m_pTask = m_scriptCommandPedTaskPairs[i].m_pTask;
 
-        if (membership.GetMember(i) != scriptCommandPedTaskPairs[i].m_pPed)
+        if (membership.GetMember(i) != m_scriptCommandPedTaskPairs[i].m_pPed)
         {
             scriptCommandPedTaskPairs[i].m_pPed = membership.GetMember(i);
 
@@ -1014,8 +1022,8 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
             if (GetTask(m_scriptCommandPedTaskPairs[i].m_pPed, scriptCommandPedTaskPairs) == NULL)
             {
                 delete m_scriptCommandPedTaskPairs[i].m_pTask;
-                m_scriptCommandPedTaskPairs[i].m_pTask = NULL;
                 m_scriptCommandPedTaskPairs[i].m_pPed = NULL;
+                m_scriptCommandPedTaskPairs[i].m_pTask = NULL;
             }
         }
     }
@@ -1026,7 +1034,6 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         m_scriptCommandPedTaskPairs[i].m_pTask = scriptCommandPedTaskPairs[i].m_pTask;
     }
 }
-#endif
 
 void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 {
@@ -1081,6 +1088,8 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
 // stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`, `!= false`, bResync as a bool8,
 // uint8 or int32, the member test the other way round, a chained assignment and 1 to 7 extra valued locals.
+// Also tried (p3a, 2026-11-12): Android's `== true` on the three event tests (any combination), membership declared
+// after the first if, bResync declared at the top or after membership: 5 bytes or worse.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

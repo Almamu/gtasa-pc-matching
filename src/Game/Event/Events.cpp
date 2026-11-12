@@ -264,7 +264,8 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
-#ifdef NONMATCHING
+// Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
+// CEventAcquaintancePed::GetAcquaintancePed's copy (4abd00), which only this function uses here.
 // The original keeps the slot in ebp, pPedWhoInformed on the stack and iTime in ebx, with `return false` left in the
 // loop and the check after it jumping back there. This keeps pPedWhoInformed in ebp and the slot in ebx, with the check
 // falling into `return false`. Moving iTime's declaration to the top didn't change that.
@@ -305,7 +306,6 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
     ms_informGroupEvents[iFreeSlot].Set(pPedWhoInformed, pPedGroup, pEvent, iTime);
     return true;
 }
-#endif
 
 void CInformGroupEventQueue::Flush()
 {
@@ -1254,7 +1254,7 @@ bool CEventDamage::TakesPriorityOver(const CEvent &otherEvent) const
 
 bool CEventDamage::IsSameEventForAI(CEventDamage *pOther)
 {
-    if (m_pInflictor == pOther->m_pInflictor && m_eWeaponUsed == pOther->m_eWeaponUsed)
+    if (m_pInflictor == pOther->GetInflictor() && m_eWeaponUsed == pOther->GetWeaponUsed())
         return true;
     return false;
 }
@@ -1607,7 +1607,8 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
     }
 }
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80).
+// Its asm is still what's linked.
 // 0x89d bytes against the original's 0x870. The original keeps pPed in ebx up to the head test and reloads it into edi
 // at the join after the chest block, with the fight task in ebp; this keeps pPed in ebp throughout and 0 in ebx, and
 // lays the join out after the head test's block, before the chest block. The fight accessors are calls in the
@@ -1888,7 +1889,6 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
         }
     }
 }
-#endif
 
 void CEventDamage::ComputeBodyPartToRemove(int &iBodyPartToRemove) const
 {

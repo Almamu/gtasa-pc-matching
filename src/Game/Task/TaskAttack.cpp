@@ -627,6 +627,8 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
 // in both VehicleDamage impulses: the original loads the mass and multiplies it by fStrikeDamage (fld [ecx+4]; fmul
 // [esp+90h]), cl here loads fStrikeDamage first. Tried mass*damage*c, damage*mass*c, damage*(mass*c) (mass first but
 // the constant second), c*(mass*damage), a const local, the call inline and the locals swapped.
+// Also tried (p3a, 2026-11-12): brackets round mass * damage or round the damage alone, the damage declared after
+// weaponType or assigned after its declaration, the health locals apart or HealthAfter dropped: nothing moves.
 void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta,
                                    int16 nColPieceType, uint8 nColSurfaceType)
 {
@@ -1095,10 +1097,18 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
     m_nNextCommand = MCOMMAND_IDLE;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector::Magnitude2DSqr (61c0f0) for this
+// function, so the matching build compiles it. Its asm is still what's linked
 // Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj, the
 // pedestrian's m_pMat). Not close yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
 // have slots of their own, at 68h and 74h), and it keeps this in ebp and currentCombo in ebx where cl swaps them.
+// Android's Magnitude2DSqr for the ped's bound-centre distance (Vector.h has it now) took it from 1067 bytes
+// differing to 988. The frame's order is the rest: the original has ppCloseObjects lowest (about 44h), then the
+// temporaries, eventNoise (88h), matTestStrike (ACh) and matTestPoint (F4h), where cl puts eventNoise lowest and
+// ppCloseObjects above both matrices.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 {
     CVector vecDelta;
@@ -1163,11 +1173,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
             (pHitCar && pHitCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR) || (pHitObj && pHitObj->GetUsesCollision()))
         {
             if (pHitPed)
-            {
-                // Android's Magnitude2DSqr: a new inline in Vector.h changes CAEPoliceScannerAudioEntity's code
-                CVector vecBoundDist = pCloseEntity->GetBoundCentre() - vec;
-                fBoundCentreDist = vecBoundDist.x * vecBoundDist.x + vecBoundDist.y * vecBoundDist.y;
-            }
+                fBoundCentreDist = (pCloseEntity->GetBoundCentre() - vec).Magnitude2DSqr();
             else
                 fBoundCentreDist = (pCloseEntity->GetBoundCentre() - vec).MagnitudeSqr();
 
@@ -1254,7 +1260,6 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
     pPed->m_vecWeaponPrevPos = vec;
     return false;
 }
-#endif
 
 int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
 {
@@ -1786,11 +1791,9 @@ bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
     return false;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CWeaponInfo::GetMoveSpeed's
-// out-of-line copy (61c140), which only it emits. Its own asm stays linked.
 // Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
-// of fMoveLength). The block layout matches; the original keeps fMoveLength on the FP stack from its sum to the
-// 1.0f / fMoveLength (fcom, no store), where cl spills it to [esp+20h] and reloads it, which shifts the rest.
+// of fMoveLength). The blend amount's clamp is the MAX macro: CMaths::Max stays a call, and across it cl spills
+// fMoveLength, which the original keeps on the FP stack.
 void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
 {
     float fMoveLength, fRealMoveLength;
@@ -1892,7 +1895,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         {
             pAnimStance->SetBlendDelta(0.0f);
             pAnimStance->SetBlendAmount(
-                CMaths::Max(0.0f, pAnimStance->GetBlendAmount() - CTimer::GetTimeStep() * (8.0f / 50.0f)));
+                MAX(0.0f, pAnimStance->GetBlendAmount() - CTimer::GetTimeStep() * (8.0f / 50.0f)));
         }
         fBlendAmountForMovement =
             1.0f - MAX(0.0f, MIN(1.0f, pAnimStance->GetBlendAmount() +
@@ -5484,6 +5487,12 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
 // (no `mov ecx, esi`) and picks edx where this picks ecx in the drag case and the ground test (and ecx/eax for the
 // ped argument and the player data). A local for the drag task, the switch in the `then` arm, and the case order
 // don't change it.
+// Also tried (p3b): the target-less case as an early return, and Android's returns in every case (all worse).
+// The original makes 10 CreateSubTask calls to this's 9: cl merges the target-less TASK_FINISHED call with the
+// DESTROY_CAR/NONE/STAND_STILL one, which the original keeps apart (each with its `mov edi, eax`). A `return` in that
+// case unmerges them (676 bytes to 54) but drops that store; an early `return p` for the target-less case unmerges them
+// with every store in place but saves ebx after the test. Every combination of `return` and `p = ...; break;` over the
+// cases, and the case order, leave the temporaries rotated one register through the whole function (nlead).
 CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;
@@ -7091,6 +7100,9 @@ CTask *CTaskComplexDestroyCarMelee::ControlSubTask(CPed *pPed)
 // Only register allocation differs: the original loads the ped into ecx for the TASK_SIMPLE_GUN_CTRL case and uses
 // edx for the weapon slot and eax for the vector temporary, where this uses eax, ecx and edx. Moving that case
 // first, swapping the arms of the pause case's `if` and inlining the vector into the test don't change it.
+// Also tried (p3b): Android's returns in every case with its ternary, the if/else or returns in the pause case, with
+// and without TASK_FINISHED (34-57 instructions off); `CVector v; v = ...`, the range or squared distance in a local,
+// brackets round either side of the test (7-10 bytes).
 CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
 {
     if (m_pTargetVehicle == NULL)
@@ -7295,6 +7307,9 @@ static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 // The first test the positive way round, with the body inside it and `return true` after (as `!a && b`, `!(a || b)`,
 // nested ifs or the first test kept as an early return), an empty `then` with the body in the `else`, and the
 // pointer test first all leave the save in the first test's block (31 bytes); a bool result local moves the return.
+// Also tried (p3a, 2026-11-12): two separate early returns keep the save late but put the return block after the tests
+// (309 bytes); `!m_pOtherPed`, brackets, the rest of the body inside `if (m_pOtherPed)` or `if (!m_bIsFinished &&
+// m_pOtherPed)`, the anim test nested or inside the first if: 31.
 bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished || m_pOtherPed == NULL)

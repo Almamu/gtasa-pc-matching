@@ -2851,6 +2851,10 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
 // gives the single copy, but loads x into edx and reloads it). PC has no division-by-zero test in DIV_INT_LVAR_BY_INT_LVAR,
 // no SaveGameStateType test in CREATE_CAR, no mission replay or WUZ1_DA/GAR2_10 tests in the PRINT commands, and its
 // subtitle test reads FrontEndMenuManager.
+// Also tried (nslot, 2026-11-12): braces round CREATE_CHAR's or CREATE_CAR's case, TempCoors set by component, the
+// compare flag assigned straight from IsSphereVisible: the frame stays 0x44. The extra 12 bytes are
+// IS_POINT_ON_SCREEN's temporary: passing TempCoors there (assigned first) gives the original's 0x38 frame, but then
+// CREATE_CHAR's NewX and NewY change slots and the copies differ, so the original's temporary is a different one.
 Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

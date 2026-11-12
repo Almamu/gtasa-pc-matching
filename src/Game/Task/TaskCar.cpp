@@ -3361,7 +3361,9 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
-#ifdef NONMATCHING
+// Compiled in the matching build too, though it's a draft: it's what emits the file's copies of
+// CVehicleAnimGroup::UseTruckDriveAnims and CVehicleAnimGroupData::UseTruckDriveAnims (639fb0, 639fe0). Its asm stays
+// what's linked.
 // Draft: same size and instructions, but tapAnimId and pArmAnim come out in each other's registers (ebx and ebp), which
 // moves the reload of tapAnimId for BlendAnimation. Tried: int32/uint32/int16 tapAnimId, a ternary or if/else for it,
 // bool for canDoArmBop, declaring pArmAnim first, and three forms of the frame selection
@@ -3487,7 +3489,6 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float dist
         m_isArmBopActive = false;
     }
 }
-#endif
 
 void CTaskSimpleCarDrive::ProcessBopping(CPed *pPed, bool8 active)
 {

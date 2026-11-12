@@ -28,8 +28,7 @@ public:
     static uint8 Mode;
 };
 
-// CRope has CVector members, whose constructor makes aRopes need a dynamic initialiser, which can't be placed yet:
-// CRope CRopes::aRopes[8];
+CRope CRopes::aRopes[8];
 Int32 CRopes::PlayerControlsCrane;
 
 RwImVertexIndex RopeIndices[64] = {

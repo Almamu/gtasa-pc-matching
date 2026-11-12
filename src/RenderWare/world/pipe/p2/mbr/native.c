@@ -275,15 +275,21 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
     return stream;
 }
 
-#ifdef NONMATCHING
-/* The SDK's native.obj (48 build 9044) has the game's bytes. Under VC6 (#1832) only four pairs of the frame's slots
-   differ (12 bytes): the original has version below numElements and vertices below n, VC6 the other way round. The
-   declarations' order or scope, or the file's symbol numbers, didn't move them; _rpWorldSectorNativeRead, written the
-   same way, matches. */
 RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 {
     RwUInt32 size;
     RwUInt32 version;
+    RxD3D9ResEntryHeader *resEntryHeader;
+    RxD3D9InstanceData *instancedData;
+    RxD3D9VertexStream *vertexStream;
+    D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
+    RwUInt32 id;
+    RwUInt32 resEntrySize;
+    RwUInt32 numElements;
+    RwUInt32 numStreams;
+    RwUInt32 numMeshes;
+    RwBool failed;
+    RwUInt32 n;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
     {
@@ -292,18 +298,6 @@ RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 
     if ((version >= rwLIBRARYBASEVERSION) && (version <= rwLIBRARYCURRENTVERSION))
     {
-        RxD3D9ResEntryHeader *resEntryHeader;
-        RxD3D9InstanceData *instancedData;
-        RxD3D9VertexStream *vertexStream;
-        D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
-        RwUInt32 id;
-        RwUInt32 resEntrySize;
-        RwUInt32 numElements;
-        RwUInt32 numStreams;
-        RwUInt32 numMeshes;
-        RwBool failed;
-        RwUInt32 n;
-
         if (RwStreamRead(stream, &id, sizeof(RwUInt32)) != sizeof(RwUInt32))
         {
             return NULL;
@@ -528,7 +522,6 @@ RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 
     return NULL;
 }
-#endif
 
 RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry)
 {

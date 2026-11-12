@@ -38,17 +38,6 @@ public:
 };
 class CCollisionPlugin { public: static bool PluginAttach(); };
 class CCoronas { public: static void Render(); static void RenderReflections(); static void RenderSunReflection(); };
-class CCredits
-{
-public:
-    static bool bCreditsGoing;
-    static void RenderCredits();
-    static void Render()
-    {
-        if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
-            RenderCredits();
-    }
-};
 class CCustomBuildingRenderer { public: static RwBool PluginAttach(); };
 class CDarkel { public: static void DrawMessages(); };
 class CDebug { public: static void DebugDisplayTextBuffer(); };
@@ -59,6 +48,7 @@ class CHeli
 {
 public:
     static int32 NumberOfSearchLights;
+    static UInt32 GetNumberOfHeliSearchLights() { return NumberOfSearchLights; }
     static void Pre_SearchLightCone();
     static void Post_SearchLightCone();
     static void RenderAllHeliSearchLights();
@@ -106,7 +96,20 @@ class CTheScripts
 {
 public:
     static UInt16 NumberOfScriptSearchLights;
+    static UInt16 GetNumberOfSearchLights() { return NumberOfScriptSearchLights; }
     static void RenderAllSearchLights();
+};
+// after CHeli and CTheScripts: the original emits their inline copies first (Heli.h and script.h before credits.h)
+class CCredits
+{
+public:
+    static bool bCreditsGoing;
+    static void RenderCredits();
+    static void Render()
+    {
+        if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
+            RenderCredits();
+    }
 };
 class CTxdStore { public: static bool PluginAttach(); };
 class CUserDisplay { public: static COnscreenTimer OnscnTimer; };
@@ -118,6 +121,7 @@ public:
     static RwBool PluginAttach();
     static void RenderReallyDrawLastObjects();
     static void RenderWeaponPedsForPC();
+    static void ResetWeaponPedsForPC() { ms_weaponPedsForPC.Clear(); }
     static void SetRenderWareCamera(RwCamera *pCamera);
 };
 class CWaterCannons { public: static void Render(); };
@@ -247,6 +251,12 @@ RwBool RwGrabScreen(RwCamera *camera, RwChar *filename)
         return rt;
     }
     return FALSE;
+}
+
+// Android returns ms_bTakePhoto as it is; the original normalises it (test al, al / setne al), as this form does
+bool TakeJPegPhoto(RwCamera *pCamera)
+{
+    return CWeapon::ms_bTakePhoto ? true : false;
 }
 
 bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
@@ -420,8 +430,8 @@ gColourBottom.alpha = 255;
 
     DefinedState();
 
-    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
-    Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+    Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
     CMovingThings::Render_BeforeClouds();
 
@@ -433,8 +443,8 @@ gColourBottom.alpha = 255;
 
     DefinedState();
 
-    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
-    Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+    Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void *)rwFOGTYPELINEAR);
@@ -475,7 +485,7 @@ gColourBottom.alpha = 255;
     CRopes::Render();
     CVehicleRecording::Render();
 
-    if (CHeli::NumberOfSearchLights || CTheScripts::NumberOfScriptSearchLights)
+    if (CHeli::GetNumberOfHeliSearchLights() || CTheScripts::GetNumberOfSearchLights())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
@@ -718,7 +728,7 @@ void RenderEffects()
     CClouds::MovingFogRender();
     CClouds::VolumetricCloudsRender();
 
-    if (CHeli::NumberOfSearchLights || CTheScripts::NumberOfScriptSearchLights)
+    if (CHeli::GetNumberOfHeliSearchLights() || CTheScripts::GetNumberOfSearchLights())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
@@ -1019,15 +1029,15 @@ void Idle(void *param)
 
         DefinedState();
 
-        RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
-        Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+        RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+        Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
         CMirrors::RenderMirrorBuffer();
 
         RenderScene();
 
         CVisibilityPlugins::RenderWeaponPedsForPC();
-        CVisibilityPlugins::ms_weaponPedsForPC.Clear();
+        CVisibilityPlugins::ResetWeaponPedsForPC();
 
         RenderEffects();
 

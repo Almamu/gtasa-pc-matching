@@ -919,6 +919,9 @@ void CPathFind::CheckGrid()
 // against 0x510). Tries = 0 before FindRegionForCoors and the `if (adj)` before the link loop are the original's order
 // and test (the same in GeneratePedCreationCoors_Interior, where they're all that differed but one copy). A Coors
 // declared in the inner loop made it worse.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float MinRad, float MaxRad, float MinRadClose,
                                           float MaxRadClose, CVector *pResult, CNodeAddress *pFromNode,
                                           CNodeAddress *pToNode, float *pFraction, bool bIncludeSwitchedOffs,

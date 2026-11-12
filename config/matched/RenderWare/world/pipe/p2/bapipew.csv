@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 75d9d0,src/RenderWare/world/pipe/p2/bapipew.c,_RpGeometryIsCorrectlySorted,matching,272,90,,,,
 75dae0,src/RenderWare/world/pipe/p2/bapipew.c,_RpGeometrySortByMaterial,nonmatching,1872,90,,,,
-75e230,src/RenderWare/world/pipe/p2/bapipew.c,_SortVertsByMaterialCB,nonmatching,64,00,,,,
+75e230,src/RenderWare/world/pipe/p2/bapipew.c,_SortVertsByMaterialCB,matching,64,90,,,,
 75e270,src/RenderWare/world/pipe/p2/bapipew.c,_RpWorldSetDefaultSectorPipeline,matching,48,90,,,,
 75e2a0,src/RenderWare/world/pipe/p2/bapipew.c,_RpAtomicSetDefaultPipeline,matching,48,90,,,,
 75e2d0,src/RenderWare/world/pipe/p2/bapipew.c,_RpMaterialSetDefaultPipeline,matching,48,90,,,,

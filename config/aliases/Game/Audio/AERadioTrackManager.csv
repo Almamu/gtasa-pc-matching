@@ -21,6 +21,7 @@ name,label
 ?TrackRadioStation@CAERadioTrackManager@@AAEECE@Z,sub_4eac30
 ?UpdateRadioVolumes@CAERadioTrackManager@@AAEXXZ,_ZN20CAERadioTrackManager18UpdateRadioVolumesEv
 ?UserTrackSkipButtonJustPressed@CPad@@QAE_NXZ,CPad__UserTrackSkipButtonJustPressed
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?daysInMonth@CClock@@2PAEA,_ZN6CClock11daysInMonthE
 ?gRadioAdverts@@3PAHA,gRadioAdverts
 ?gRadioDJBanterBC@@3PAY01HA,unk_8c8bf0

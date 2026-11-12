@@ -331,6 +331,11 @@ public:
     static void Update();
     static void Render();
     static void Render2DFXs();
+    static void TriggerCameraFlash()
+    {
+        bSnapShotActive = true;
+        SnapShotFrames = 0;
+    }
     static void AddWeaponStreak(int32 nWeaponType);
 };
 

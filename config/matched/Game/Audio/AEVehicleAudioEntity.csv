@@ -1,5 +1,13 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4043e0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetStatus@CEntity@@QBEHXZ,matching,16,90,,,,
+4f4bf0,src/Game/Audio/AEVehicleAudioEntity.cpp,?SetDoppler@CAESound@@QAEXM@Z,matching,16,90,,,,
+4f4c10,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetGearChangeUpVel@cTransmission@@QAEME@Z,matching,16,90,,,,
+4f4c20,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetGearChangeDownVel@cTransmission@@QAEME@Z,matching,16,90,,,,
+4f4c30,src/Game/Audio/AEVehicleAudioEntity.cpp,??0cVehicleParams@@QAE@XZ,matching,80,90,,,,
+4f4c80,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetTimeACStopped@CAEVehicleAudioEntity@@QAEIXZ,matching,16,90,,,,
+4f4c90,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetACPlayPercentWhenStopped@CAEVehicleAudioEntity@@QAEFXZ,matching,16,90,,,,
+4f4cc0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetGasPedal@CVehicle@@QBEMXZ,matching,16,90,,,,
+4f4cd0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetBrakePedal@CVehicle@@QBEMXZ,matching,16,90,,,,
 4f4d10,src/Game/Audio/AEVehicleAudioEntity.cpp,?RequestBankSlot@CAEVehicleAudioEntity@@SAFF@Z,matching,224,90,,,,
 4f4df0,src/Game/Audio/AEVehicleAudioEntity.cpp,?StoppedUsingBankSlot@CAEVehicleAudioEntity@@SAXF@Z,matching,64,90,,,,
 4f4e30,src/Game/Audio/AEVehicleAudioEntity.cpp,?DoesBankSlotContainThisBank@CAEVehicleAudioEntity@@SAEFF@Z,matching,48,90,,,,

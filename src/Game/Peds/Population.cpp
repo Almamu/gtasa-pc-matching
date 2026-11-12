@@ -2417,13 +2417,19 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
 
 // Draft, 0xe0d bytes against the original's 0x1250. The original inlines PlaceCouple (613d60, whose out-of-line copy
 // nothing calls), and cl won't here: the logging compiler turns it down before scoring (early=-1), probably for its
-// exception handling. With __forceinline on PlaceCouple it inlines and this is 0x1272 bytes, a stack slot bigger
-// (sub esp, 124h), but that drops the out-of-line copy the matching build needs. Android's, with PC's differences read
+// exception handling. (gd1: it's its size. A test file shows a plain 800-cost function with no EH turned down the
+// same way, early=-1, where a 390-cost one is scored, and a CVector by value is scored too. A callee with a `new` is
+// scored once the caller has EH of its own, and gets no line at all otherwise. So only __forceinline, a call cycle or
+// the body written in place gets the original's code here.) With __forceinline on PlaceCouple it inlines and this
+// is 0x1272 bytes, a stack slot bigger (sub esp, 124h), but that drops the out-of-line copy the matching build needs. Android's, with PC's differences read
 // off the asm: no look-ahead along the player's car's speed, the wanted test as > 2, both flags and pFirstPed set at
 // their declarations, no mobile visuals setting or hospital multiplier, and a sunbather out of hours stops the ped being
 // placed rather than returning. Not yet compared past the prologue: the original keeps PlayerPos.x in ebp, and its
 // group loop tests PedInGroup < NumPedsInGroup again around the offset from the first ped and ends with
 // PedInGroup + 1 > NumPedsInGroup, NumPedsInGroup <= 1 and PedInGroup >= NumPedsInGroup tests.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClose, float fMaxRadClose)
 {
     ePedType NewPedType;

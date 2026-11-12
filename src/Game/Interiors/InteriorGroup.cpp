@@ -19,6 +19,8 @@
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskInterior.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f440-84f4e0, #383)
+#include "../Vehicles/handlingMgr.h"
 #include <stddef.h>
 
 void InteriorGroup_c::Init(CEntity *pEntity, int32 groupId)
@@ -336,6 +338,9 @@ bool8 InteriorGroup_c::ArePathsLoaded()
 // the door's address has to be assigned, not initialised, to reach a register (ebp). What's left: the original has this in esi
 // and node - 1 in ebx, where this has this in ebx and node - 1 in ebp, and the stack slots follow from that. Declaration order
 // doesn't change it.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void InteriorGroup_c::SetupPaths()
 {
     if (!ArePathsLoaded())

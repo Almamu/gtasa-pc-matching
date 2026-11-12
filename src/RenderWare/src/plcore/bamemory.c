@@ -316,6 +316,9 @@ RwInt32 RwFreeListPurge(RwFreeList *freeList)
 
 
 #ifdef NONMATCHING
+/* (rw5a) A batch of ~250 forms of the aligned entry (link + 1, (RwUInt8 *)link + sizeof(RwLLLink), sizeof first,
+   every order and grouping of the terms, the mask inside or outside the cast, heap/aligned locals, signed counters)
+   all give the same 4 instructions: VC6 reassociates the sum its own way. */
 /* The SDK's bamemory.obj (48 build 9044) has the game's bytes. The only difference is the order of the sum for the
    aligned entry: the original adds alignment to link first (lea ecx, [eax + edx]) and heapEntries + 7 after it, where
    VC6 (#1832), like cl 13, adds alignment to heapEntries first and link after, however the sum is written or bracketed */

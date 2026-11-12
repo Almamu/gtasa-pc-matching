@@ -825,6 +825,9 @@ bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, flo
 // Walks the sectors under the line until one blocks it. A line within a row or a column of sectors is a plain loop;
 // otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
 // tested. ProcessLineOfSight walks the same way.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                    bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                    bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
@@ -2482,7 +2485,11 @@ void CWorld::RemoveStaticObjects()
 // `list` argument slot), and never reads them: something that took their addresses was compiled out after the stores
 // were placed. Here every copy is dead and goes, leaving 0x2e bytes against 0x80. An empty comparison, a sprintf and
 // a squared distance didn't bring them back, nor did `__assume` of the comparison, an empty inline taking the positions
-// and model index by value, or `CVector posn; posn = ...;`.
+// and model index by value, or `CVector posn; posn = ...;`. The stores do come back once the locals' addresses are
+// taken in code cl only drops later (`bool bDebug = false;` and `if (bDebug) CDebug::DebugLine3D(posn, posn2, ...)`:
+// 0x77 bytes), and both positions share one slot only when they're one variable (`posn = pEntity2->GetPosition();` in
+// the inner loop, with `&mi` handed to the same dead call: 0x81 bytes, the stores still after the next pointer's load
+// and the model index zero-extended with movzx inside the loop). Neither is a form anyone would write, so it stays.
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();
@@ -3126,6 +3133,9 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
 // original copies a zero vector through registers; its three components set one by one schedule differently). No order
 // of the four objects' declarations, nor the scalars after them or SetTranslate's three-float form, gives the
 // original's frame (orders with OurMat after OurColModel are further off), and nor do the locals' names.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
                                              bool bCamIgnoreCertainObjects)
 {

@@ -1792,7 +1792,7 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
-#ifdef NONMATCHING
+// Draft, compiled in the matching build: ProcessColModels only matches with its body compiled (#17)
 // Android's TestSphereTriangle is another algorithm: this is ProcessSphereTriangle's (Android's), with no colpoint,
 // which is what the asm does (835 bytes differ). The original pushes CrossProduct's arguments before the square root
 // of the magnitude, and sums the dot products with the axes y, x, z; writing them that way got from 908 to 884 bytes
@@ -1925,7 +1925,6 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
         return true;
     return false;
 }
-#endif
 // FAKEMATCH (#1692): the parentheses round fMagnitude's and c's calls are only there for the match: they set which values
 // cl keeps on the x87 stack (the centre and radius, with the start copied to the frame) and the order of the dot
 // product's terms. fMagSqr gives the frame its extra float, and the negated test the original's test ah, 1
@@ -1977,7 +1976,7 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
         return 0.0f;
     return CMaths::Sqrt(fDistSqr);
 }
-#ifdef NONMATCHING
+// Draft, compiled in the matching build: ProcessColModels only matches with its body compiled (#17)
 // Android's, without its default case (the original's switch goes straight to the test after it when no case is
 // taken). The original's frame is 12 bytes smaller (0x138 against 0x144) and the function 0x5a bytes longer: it gives
 // each (centre - vertex) temporary of the edge and corner cases a slot of its own, so its calls to the out-of-line
@@ -1985,6 +1984,14 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
 // squared and vec2 - vec1 from the start. It also sums the axis's magnitude x, z, y and the dot products with it the
 // same way, where this sums z, y, x. Brackets round each DotProduct and Magnitude call (or round DotProduct's return in
 // Vector.h) only take it from 247 to 211 differing instructions (ignoring stack offsets); the structure is what's left.
+// (nslot, 2026-11-12) vec declared and then assigned (as it is assigned again below) takes it from 247 to 211 differing
+// instructions (stack offsets aside) and 0x87b bytes. vecAxisB declared and then assigned gives the original's 0x138
+// frame, but not its slots, and is further off with vec's form; vecAxisA's or vecNormal's form, scalar declarations'
+// placement and blocks don't help.
+// (nall, 2026-11-12) Brackets round the whole right-hand side of each edge/corner case's
+// `fFinalDistance = (sphere.m_vecCentre - vecN).Magnitude();` (a lone call, so a FAKEMATCH if it ever matched) take it
+// from 211 to 132 differing instructions; a third pair at the first such site gives 123. Bracketing every call of one
+// inline at once (each callee in turn, then a second on top) moved nothing.
 bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                        const CColTriangle &triangle, const CColTrianglePlane &plane,
                                        CColPoint &colPoint, float &fDistanceSqr)
@@ -2011,7 +2018,8 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     float fCoorVec1A = fMagnitude;
     float fCoorVec1B = 0.0f;
 
-    CVector vec = vec3 - vec1;
+    CVector vec;
+    vec = vec3 - vec1;
     float fCoorVec2A = DotProduct(vec, vecAxisA);
     float fCoorVec2B = DotProduct(vec, vecAxisB);
 
@@ -2059,12 +2067,12 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             if (fOnAxis <= 0.0f)
             {
                 vecFinalPoint = vec1;
-                fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec1).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {
                 vecFinalPoint = vec2;
-                fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec2).Magnitude());
             }
             else
             {
@@ -2081,12 +2089,12 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             if (fOnAxis <= 0.0f)
             {
                 vecFinalPoint = vec1;
-                fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec1).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {
                 vecFinalPoint = vec3;
-                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec3).Magnitude());
             }
             else
             {
@@ -2105,7 +2113,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             if (fOnAxis <= 0.0f)
             {
                 vecFinalPoint = vec2;
-                fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec2).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {
@@ -2158,7 +2166,6 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
 
     return false;
 }
-#endif
 
 
 bool CCollision::ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
@@ -2299,24 +2306,20 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
     return false;
 }
 
-#ifdef NONMATCHING
 // Defined before TestLineOfSight (a draft with a static of its own), so that its statics' guard ($S6) and atexit
 // thunks ($E7, $E8) are numbered the same in both builds.
 // Android's, with PC's tests: the triangle caps are >= 599, the disk test is m_nNoOfDisks != 0, the early exit tests
 // the sphere, box and triangle counts in that order, bCollided is set in an else and cleared before pSphere, and the
-// sections' and the second model's triangle tests read m_pTrianglePlaneArray, not pPlanesB. Compiled with the drafts'
-// bodies (try-func --draft), the frame and every instruction are the original's but 7 bytes: the disk loops address
-// pDiskArray[i] as [base + index] where the original has [index + base] (418f6d, 418fa3, 418fd7, 4196f3, the same
-// bytes in the cracked exe), and the wheel test loads the radius before 0.35f. The parentheses round TestSphereBox's
-// sums and round 0.35f * m_fRadius fixed the inlined TestSphereBox copies' load order (29 bytes before); further
-// parentheses in the disk loops move the inlined copies back, so these orders follow cl's numbering of the
-// function's expressions. Whether the callees' bodies are compiled matters too: without ProcessSphereTriangle's the
-// first disk loop's y and z flip, and without TestSphereTriangle's the frame is 12 bytes bigger (the line and final
-// loops' temporaries get a slot of their own). The guard's bits 1, 2 and 4 are the two sphere arrays and the line
-// array, which is why CColSphere has a constructor here
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping), and for the wheel test 0.35f or the radius first, with and without parentheses,
-// pSphere's radius, the comparison reversed or negated: none loads 0.35f first.
+// sections' and the second model's triangle tests read m_pTrianglePlaneArray, not pPlanesB. The first disk loop has a
+// counter of its own (with `i` the disk loops address pDiskArray[i] as [base + index] where the original has
+// [index + base]), the wheel test brackets both sides and reads its 0.35 from a constant (a literal loads the radius
+// first). The parentheses round TestSphereBox's sums give the inlined copies' load order. Whether the callees' bodies
+// are compiled matters too: without ProcessSphereTriangle's the first disk loop's y and z flip, and without
+// TestSphereTriangle's the frame is 12 bytes bigger (the line and final loops' temporaries get a slot of their own).
+// The guard's bits 1, 2 and 4 are the two sphere arrays and the line array, which is why CColSphere has a constructor
+// here
+static const float WHEEL_LIFT_LIMIT = 0.35f;
+
 int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                    CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                    bool bReturnAllCollisions)
@@ -2563,8 +2566,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
         CVector vecTempColPt, vecTempColNorm;
         float fWheelOffsetCalc;
 
-        for (i = 0; i < pColDataA->m_nNoOfDisks; i++)
-            pColDataA->m_pDiskArray[i].m_vecCentre.z = aLineRatios[i];
+        for (int32 k = 0; k < pColDataA->m_nNoOfDisks; k++)
+            pColDataA->m_pDiskArray[k].m_vecCentre.z = aLineRatios[k];
 
         for (i = 0; i < pColDataA->m_nNoOfDisks; i++)
         {
@@ -2630,7 +2633,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                             if (fWheelOffsetCalc >= aLineRatios[i])
                             {
-                                if (fWheelOffsetCalc - aLineRatios[i] > (0.35f * pColDataA->m_pDiskArray[i].m_fRadius))
+                                if ((fWheelOffsetCalc - aLineRatios[i]) >
+                                    (pColDataA->m_pDiskArray[i].m_fRadius * WHEEL_LIFT_LIMIT))
                                 {
                                     fCollisionDistSqr = fDistanceSqr;
                                     bCollided = true;
@@ -2862,8 +2866,6 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
     return nNoOfCollisions;
 }
-
-#endif
 
 // Equivalent: defined after ProcessLineOfSight and ProcessVerticalLine (at 417730, before them), so that its static matrix
 // doesn't renumber their statics' guards and atexit thunks between the two builds

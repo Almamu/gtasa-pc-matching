@@ -131,46 +131,49 @@ struct _rpTriStripEdge
 
 #define RwMin(a, b) (((a) > (b)) ? (b) : (a))
 
-/* FAKEMATCH (#850): these are static in Android and in the SDK's bameshop.obj, whose compiler passes their arguments on
- * the stack; cl gives a static function that's only called a register convention of its own. SortPolygonsInTriListMesh
- * would keep the stack, but only the _rpTriListMeshGenerate draft refers to it, and a static only a draft uses isn't
- * compiled. */
-RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding);
-RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList, RwBool preprocess);
-TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge **edgelist,
-                                          RpBuildMeshTriangle *triList);
-Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RwUInt16 v1, RwUInt16 v2, RwUInt32 tri,
-                      TriBinEntry **binEntryArray);
-void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt);
-RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
-                        RpBuildMeshTriangle *triList, RwInt32 currentAttempt);
-RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding);
-RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding);
+/* The drafts are compiled in the matching build too, though not linked: the static helpers here are only kept, out of
+ * line as in the original, while their callers are compiled.
+ * FAKEMATCH (#850): _rpTriStripTunnelEdges, _rpTriStripPolygonNumStripEdges and _rpTriStripTunnelCheckStrips are static
+ * in Android and in the SDK's bameshop.obj. As statics, VC6 inlines all three into the drafts that call them
+ * (RpTriStripMeshTunnel's), even defined after those, where the original calls them. */
+static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding);
+static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
+                                RwBool preprocess);
+static TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge **edgelist,
+                                                 RpBuildMeshTriangle *triList);
+static Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RwUInt16 v1, RwUInt16 v2, RwUInt32 tri,
+                             TriBinEntry **binEntryArray);
+static void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt);
+static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
+                               RpBuildMeshTriangle *triList, RwInt32 currentAttempt);
+static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding);
+static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding);
 void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel);
 RwUInt32 _rpTriStripPolygonNumStripEdges(RpTriStripPolygon *polygon);
 RwBool _rpTriStripTunnelCheckStrips(_rpTriStripTunnel *tunnel);
-RwUInt32 _rpTriStripTunnelCost(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData);
-RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon, RxVertexIndex otherIndex,
-                                        RwUInt32 testFrame);
-RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles);
-void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriStripData *data);
-void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStripPolygon **polygon2,
-                         RpTriStripPolygon **polygon3, RxVertexIndex *index1, RxVertexIndex *index2, RxVertexIndex *index3);
-RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader, void *pData);
+static RwUInt32 _rpTriStripTunnelCost(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData);
+static RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon,
+                                               RxVertexIndex otherIndex, RwUInt32 testFrame);
+static RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles);
+static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriStripData *data);
+static void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStripPolygon **polygon2,
+                                RpTriStripPolygon **polygon3, RxVertexIndex *index1, RxVertexIndex *index2,
+                                RxVertexIndex *index3);
+static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader, void *pData);
 RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags);
-#ifndef NONMATCHING
-/* SortPolygons is a static draft below; RpBuildMeshGenerateTriStrip passes the asm's to qsort */
-int SortPolygons(const void *pA, const void *pB);
-#endif
 
 static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
-#ifdef NONMATCHING
+/* (rw6b) Nor: every order of the mtp, material and order assignments as statements after plain declarations (210
+ * variants, orderA = orderB = 0 chained or not), or neighbouring order |= lines swapped. */
+/* (rw5a) Nor: the rasters NULL where declared, `orderA = orderB = 0` after the test, `!= NULL` tests, the materials
+ * read after the orders, in any combination. */
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only registers differ, under VC6 as under cl 13: it keeps
  * the 0 in edi (then rasterA) and materialB in ebp, where we have them the other way round. Android's text, which
  * compares the pointers, is 302 bytes off (PC compares the indices); orderA and orderB set after the equality test,
  * Android's pointer-to-pointer mtpA, texture locals, rasters set to NULL first and if statements for the ternaries
- * don't move it. */
+ * don't move it, nor (rwp2a) literal or enum bits, the rasters declared in their blocks or not at all, the materials
+ * read the other way round, or orderA and orderB set after the test. */
 static int SortPolygons(const void *pA, const void *pB)
 {
     const RwUInt32 transBIT = 16;
@@ -245,9 +248,8 @@ static int SortPolygons(const void *pA, const void *pB)
 
     return orderA - orderB;
 }
-#endif
 
-RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader, void *pData)
+static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader, void *pData)
 {
     RwUInt32 *vertexTagBuffer;
     RwUInt32 maxVertex, i, numTriangles;
@@ -325,7 +327,7 @@ RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader, void *
     return mesh;
 }
 
-Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RwUInt16 v1, RwUInt16 v2, RwUInt32 tri,
+static Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RwUInt16 v1, RwUInt16 v2, RwUInt32 tri,
                              TriBinEntry **binEntryArray)
 {
     Edge *temp;
@@ -355,7 +357,6 @@ Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RwUInt16 v1, Rw
     return newEdge;
 }
 
-#ifdef NONMATCHING
 /* inlined into drafts only, in the SDK's object as here */
 static TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge *edge,
                                                   TriBinEntry **binEntryArray)
@@ -383,9 +384,8 @@ static TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris, MeshOpFreeLi
 
     return NULL;
 }
-#endif
 
-TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge **edgelist,
+static TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge **edgelist,
                                                  RpBuildMeshTriangle *triList)
 {
     TriBinEntry **binEntryArray;
@@ -442,7 +442,7 @@ static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RwUInt16 v1, RwUInt16 v2)
     return NULL;
 }
 
-void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt)
+static void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt)
 {
     RwUInt8 i;
     TriBinEntry *newTri;
@@ -523,8 +523,8 @@ void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 cur
     }
 }
 
-RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
-                        RpBuildMeshTriangle *triList, RwInt32 currentAttempt)
+static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
+                               RpBuildMeshTriangle *triList, RwInt32 currentAttempt)
 {
     RwUInt32 addedTris;
     Edge *prevEdge;
@@ -661,7 +661,7 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
     return addedTris;
 }
 
-RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
+static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
 {
     RwUInt32 i;
     TriStripListEntry *newStrip;
@@ -789,9 +789,12 @@ RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x4c bytes to cl 13's 0x48, and registers differ throughout. */
-RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
+/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x4c bytes to cl 13's 0x48, and registers differ throughout.
+ * (rw5a, VC6) 186 -> 124 instructions by nd.py with the edge counts tested `>= 2` (the original's cmp 2; jl) and
+ * currentAttempt set from preprocess with a ?: at the top of each pass (the original works it out there with neg/sbb
+ * into its own slot, before bestOffset). Left: the frame (0x48 against 0x4c), a zero register (ecx) the original
+ * keeps through the bin tests, and the attempt switch's `% 3`, which the original shares between its cases. */
+static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
     Edge *edgelist = NULL;
@@ -846,6 +849,7 @@ RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStri
 
     while (trisUsed < numTris)
     {
+        currentAttempt = preprocess ? 0 : 3;
         bestOffset = 0;
         if (binListArray[0].head)
         {
@@ -880,15 +884,15 @@ RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStri
                 i++;
             }
 
-            if (EDGEAVAIL(binListArray[i].head->edge[2]) > 1 && EDGEAVAIL(binListArray[i].head->edge[1]) > 1)
+            if (EDGEAVAIL(binListArray[i].head->edge[2]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[1]) >= 2)
             {
                 bestOffset = 1;
             }
-            else if (EDGEAVAIL(binListArray[i].head->edge[0]) > 1 && EDGEAVAIL(binListArray[i].head->edge[2]) > 1)
+            else if (EDGEAVAIL(binListArray[i].head->edge[0]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[2]) >= 2)
             {
                 bestOffset = 2;
             }
-            else if (EDGEAVAIL(binListArray[i].head->edge[1]) > 1 && EDGEAVAIL(binListArray[i].head->edge[0]) > 1)
+            else if (EDGEAVAIL(binListArray[i].head->edge[1]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[0]) >= 2)
             {
                 bestOffset = 0;
             }
@@ -921,14 +925,6 @@ RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStri
             cacheOffset = bestOffset;
             bestSize = 0;
             trisUsedTemp = trisUsed;
-            if (preprocess)
-            {
-                currentAttempt = 0;
-            }
-            else
-            {
-                currentAttempt = 3;
-            }
         nextAttempt:
             trisUsed = trisUsedTemp;
             for (j = 0; j < numTris; j++)
@@ -1069,10 +1065,9 @@ RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStri
     return TRUE;
 }
 
-/* Not matching, 379 bytes (774 with `> 1`): written `>= 2`, VC6 keeps the original's two tests of numTriangles. Left:
- * the original keeps stripList.head in mesh's argument slot (esp + 0x30) and every other local one slot higher; the
- * order of the declarations and of the first stores doesn't move it. */
-RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding)
+/* Written `>= 2`, VC6 keeps the original's two tests of numTriangles (774 bytes off with `> 1`). meshEl steps before
+ * the RwFree call: VC6 doesn't move the step across it */
+static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding)
 {
     RpMeshHeader *result;
     RpBuildMeshTriangle **triPointers;
@@ -1114,8 +1109,8 @@ RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool 
         {
             if (triPointers[i]->material != lastMat)
             {
-                numMats++;
                 lastMat = triPointers[i]->material;
+                numMats++;
             }
         }
     }
@@ -1225,9 +1220,9 @@ RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool 
         meshSize = (sizeof(RxVertexIndex) * outMeshes[i]->numIndices);
         memcpy(stripMeshInds, outMeshes[i]->indices, meshSize);
         stripMeshInds += meshEl->numIndices;
+        meshEl++;
         RwFree(outMeshes[i]);
         outMeshes[i] = NULL;
-        meshEl++;
     }
 
     RwFree(triPointers);
@@ -1237,7 +1232,6 @@ RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool 
     return result;
 }
 
-#endif
 
 /* compiled in the matching build too, for RpTriStripDefaultCost, which inlines it (it has no address of its own) */
 static RwBool _rpTriStripPolygonSharedVertex4(RpTriStripPolygon *poly1, RpTriStripPolygon *poly2,
@@ -1400,7 +1394,6 @@ RwUInt32 _rpTriStripPolygonNumStripEdges(RpTriStripPolygon *polygon)
     return numStripEdges;
 }
 
-#ifdef NONMATCHING
 /* inlined into drafts only, in the SDK's object as here */
 static void _rpTriStripMeshComplementTunnel(RpTriStripMesh *mesh, _rpTriStripTunnel *tunnel)
 {
@@ -1429,7 +1422,6 @@ static void _rpTriStripMeshComplementTunnel(RpTriStripMesh *mesh, _rpTriStripTun
         }
     }
 }
-#endif
 
 RwBool _rpTriStripTunnelCheckStrips(_rpTriStripTunnel *tunnel)
 {
@@ -1458,7 +1450,7 @@ RwBool _rpTriStripTunnelCheckStrips(_rpTriStripTunnel *tunnel)
     return TRUE;
 }
 
-RwUInt32 _rpTriStripTunnelCost(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData)
+static RwUInt32 _rpTriStripTunnelCost(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData)
 {
     static RwUInt32 testFrame = 1;
     RwUInt32 i;
@@ -1488,7 +1480,6 @@ RwUInt32 _rpTriStripTunnelCost(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *
     return cost;
 }
 
-#ifdef NONMATCHING
 /* inlined into drafts only, in the SDK's object as here */
 static RwBool _rpTriStripTunnelValid(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData)
 {
@@ -1649,7 +1640,6 @@ static RwBool _rpTriStripPolygonStripIndex(RpTriStripPolygon *polygon, RxVertexI
 }
 
 /* inlined into drafts only, in the SDK's object as here */
-#endif
 
 /* compiled in the matching build too, for _rpTriStripMeshCreate and RpTriStripDefaultCost, which inline it (it has no
    address of its own) */
@@ -1673,7 +1663,6 @@ static RwUInt32 _rpTriStripPolygonSharedVertices(RpTriStripPolygon *polygon1, Rp
     return numShared;
 }
 
-#ifdef NONMATCHING
 
 /* inlined into drafts only, in the SDK's object as here */
 static RwUInt32 _rpTriStripPolygonAdjCount(RpTriStripPolygon *polygon)
@@ -1685,8 +1674,8 @@ static RwUInt32 _rpTriStripPolygonAdjCount(RpTriStripPolygon *polygon)
     {
         RpTriStripEdge *edge = polygon->edges[i];
 
-        if ((edge->poly1 && edge->poly1 != polygon && edge->poly1->inFreeLink.next) ||
-            (edge->poly2 && edge->poly2 != polygon && edge->poly2->inFreeLink.next))
+        if ((edge->poly1 && polygon != edge->poly1 && edge->poly1->inFreeLink.next) ||
+            (edge->poly2 && polygon != edge->poly2 && edge->poly2->inFreeLink.next))
         {
             adj++;
         }
@@ -1695,9 +1684,8 @@ static RwUInt32 _rpTriStripPolygonAdjCount(RpTriStripPolygon *polygon)
     return adj;
 }
 
-#endif
 
-RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon,
+static RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon,
                                                RxVertexIndex otherIndex, RwUInt32 testFrame)
 {
     RwUInt32 i;
@@ -1743,7 +1731,7 @@ RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon 
     return testEdge;
 }
 
-RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles)
+static RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles)
 {
     RwUInt32 i, j;
     RpTriStripMesh *mesh;
@@ -1863,7 +1851,7 @@ RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 
     return mesh;
 }
 
-void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStripPolygon **polygon2,
+static void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStripPolygon **polygon2,
                                 RpTriStripPolygon **polygon3, RxVertexIndex *index1, RxVertexIndex *index2,
                                 RxVertexIndex *index3)
 {
@@ -1894,13 +1882,12 @@ void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStri
     }
 }
 
-#ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x28 bytes to cl 13's 0x24, it sets winding with sete, and registers
- * differ throughout. */
-void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriStripData *data)
+/* The polygons aren't initialised, the indices copied at fixed offsets before one step of the pointer, and winding
+ * tested before curr in the second search: VC6 then gives the original's code */
+static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriStripData *data)
 {
     RwLLLink *curr, *end;
-    RpTriStripPolygon *polygon1 = NULL, *polygon2 = NULL, *polygon3 = NULL;
+    RpTriStripPolygon *polygon1, *polygon2, *polygon3;
     RwUInt32 winding;
     RxVertexIndex *indices;
     RxVertexIndex index1, index2, index3;
@@ -1926,9 +1913,9 @@ void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriS
 
                     if (indices != outMesh->indices)
                     {
-                        *indices = indices[-1];
-                        indices++;
-                        *indices++ = index1;
+                        indices[0] = indices[-1];
+                        indices[1] = index1;
+                        indices += 2;
                     }
 
                     break;
@@ -1947,9 +1934,9 @@ void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriS
             _rpTriStripGetStrip(curr, &polygon1, &polygon2, &polygon3, &index1, &index2, &index3);
             if (indices != outMesh->indices)
             {
-                *indices = indices[-1];
-                indices++;
-                *indices++ = index1;
+                indices[0] = indices[-1];
+                indices[1] = index1;
+                indices += 2;
             }
             *indices++ = index1;
         }
@@ -1980,12 +1967,10 @@ void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriS
                     }
                     else
                     {
-                        *indices = indices[-2];
-                        indices++;
-                        *indices = indices[-1];
-                        indices++;
-                        *indices = indices[-3];
-                        indices++;
+                        indices[0] = indices[-2];
+                        indices[1] = indices[-2];
+                        indices[2] = indices[-1];
+                        indices += 3;
                     }
                 }
                 *indices++ = index;
@@ -2073,7 +2058,7 @@ void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriS
             }
         }
 
-        if (curr == end && winding)
+        if (winding && curr == end)
         {
             for (curr = rwLinkListGetFirstLLLink(&inMesh->polygonEndList); curr != end; curr = rwLLLinkGetNext(curr))
             {
@@ -2137,7 +2122,6 @@ void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriS
 
     outMesh->numIndices = indices - outMesh->indices;
 }
-#endif
 
 RpMeshHeader *RpBuildMeshGenerateTrivialTriStrip(RpBuildMesh *buildMesh, void *data)
 {
@@ -2202,7 +2186,6 @@ RpMeshHeader *RpBuildMeshGeneratePreprocessIgnoreWindingTriStrip(RpBuildMesh *bu
     return TriStripMeshGenerate(buildMesh, TRUE, FALSE);
 }
 
-#ifdef NONMATCHING
 /* inlined into drafts only, in the SDK's object as here */
 /* __forceinline: the SDK's object has it inlined, so a call left by cl has nowhere to go in a non-matching build */
 static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList)
@@ -2431,8 +2414,13 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
     return TRUE;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has TriStripStripTrisExhaustive inlined (a 0x6c frame), which cl 13 calls. */
-RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding)
+/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has TriStripStripTrisExhaustive inlined (a 0x6c frame), which cl 13 calls.
+ * (rw5a) Closer with TriStripMeshGenerate's fixes (`>= 2`, lastMat set before numMats++, meshEl stepped before the
+ * RwFree). Left: most of the inlined TriStripStripTrisExhaustive's stack slots are 4 bytes off and the trial's score
+ * is worked out as `lea eax, [eax + ecx + 1]; sub eax, ecx; add eax, eax` with ecx a stack local, which suggests a
+ * variable added and taken away again (Android declares an unused `startTrisUsed` in that block); writing the score
+ * through trisUsed or a startTrisUsed (block or function level) gives that arithmetic but moves other slots. */
+static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding)
 {
     RpMeshHeader *result;
     RpBuildMeshTriangle **triPointers;
@@ -2466,7 +2454,7 @@ RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *
     qsort(triPointers, buildMesh->numTriangles, sizeof(RpBuildMeshTriangle *), SortPolygons);
 
     numMats = 1;
-    if (buildMesh->numTriangles > 1)
+    if (buildMesh->numTriangles >= 2)
     {
         RpMaterial *lastMat = triPointers[0]->material;
 
@@ -2474,8 +2462,8 @@ RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *
         {
             if (triPointers[i]->material != lastMat)
             {
-                numMats++;
                 lastMat = triPointers[i]->material;
+                numMats++;
             }
         }
     }
@@ -2488,7 +2476,7 @@ RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *
     outMeshInfo[0].material = triPointers[0]->material;
     outMeshInfo[0].numIndices = 0;
     outMeshInfo[0].indices = NULL;
-    if (buildMesh->numTriangles > 1)
+    if (buildMesh->numTriangles >= 2)
     {
         for (i = 0; i < buildMesh->numTriangles - 1; i++)
         {
@@ -2586,9 +2574,9 @@ RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *
         meshSize = (sizeof(RxVertexIndex) * outMeshes[i]->numIndices);
         memcpy(stripMeshInds, outMeshes[i]->indices, meshSize);
         stripMeshInds += meshEl->numIndices;
+        meshEl++;
         RwFree(outMeshes[i]);
         outMeshes[i] = NULL;
-        meshEl++;
     }
 
     RwFree(triPointers);
@@ -2597,7 +2585,6 @@ RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *
 
     return result;
 }
-#endif
 
 RpMeshHeader *RpBuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data)
 {
@@ -2668,7 +2655,6 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
     return cost + RwMin(afterFan, beforeFan);
 }
 
-#ifdef NONMATCHING
 
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has _rpTriStripTunnelFind (with _rpTriStripTunnelValid) and
  * _rpTriStripMeshComplementTunnel inlined, which cl 13 calls, and stores coeff's 0.0f as an integer 0. */
@@ -2730,7 +2716,8 @@ RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
     return mesh;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It initialises adjList in another order, and registers differ throughout. */
+/* adjList initialised list by list, edge stepped to next before the test polygon is taken from it, and bestDir set
+ * before bestLength: VC6 then gives the original's order and registers */
 RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
 {
     RwLLLink *end, *curr;
@@ -2740,10 +2727,10 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
     RwUInt32 bestLength, bestDir;
     RwUInt32 testFrame;
 
-    for (i = 0; i < 4; i++)
-    {
-        rwLinkListInitialize(&adjList[i]);
-    }
+    rwLinkListInitialize(&adjList[0]);
+    rwLinkListInitialize(&adjList[1]);
+    rwLinkListInitialize(&adjList[2]);
+    rwLinkListInitialize(&adjList[3]);
 
     curr = rwLinkListGetFirstLLLink(&mesh->polygonUsedList);
     end = rwLinkListGetTerminator(&mesh->polygonUsedList);
@@ -2758,7 +2745,7 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
         {
             edge = polygon->edges[i];
 
-            if ((NULL != edge->poly1 && edge->poly1 != polygon) || (NULL != edge->poly2 && edge->poly2 != polygon))
+            if ((NULL != edge->poly1 && polygon != edge->poly1) || (NULL != edge->poly2 && polygon != edge->poly2))
             {
                 adj++;
             }
@@ -2821,8 +2808,8 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
                                 oldIndex = edge->vert2;
                             }
 
-                            test = test == next->poly1 ? next->poly2 : next->poly1;
                             edge = next;
+                            test = test == edge->poly1 ? edge->poly2 : edge->poly1;
                         }
                         else
                         {
@@ -2833,8 +2820,8 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
 
                 if (length > bestLength)
                 {
-                    bestLength = length;
                     bestDir = j;
+                    bestLength = length;
                 }
             }
 
@@ -2868,10 +2855,10 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
                             oldIndex = edge->vert2;
                         }
 
+                        edge = next;
                         rwLinkListRemoveLLLink(&test->inEndLink);
                         rwLLLinkInitialize(&test->inEndLink);
-                        test = test == next->poly1 ? next->poly2 : next->poly1;
-                        edge = next;
+                        test = test == edge->poly1 ? edge->poly2 : edge->poly1;
                     }
                     else
                     {
@@ -2883,8 +2870,8 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
             {
                 RpTriStripPolygon *prev, *curr, *next;
 
-                prev = NULL;
                 curr = polygon;
+                prev = NULL;
                 next = RpTriStripPolygonFollowStrip(curr, prev);
                 while (next)
                 {
@@ -2924,7 +2911,6 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
 
     return mesh;
 }
-#endif
 
 RpTriStripPolygon *RpTriStripPolygonFollowStrip(RpTriStripPolygon *curr, RpTriStripPolygon *prev)
 {

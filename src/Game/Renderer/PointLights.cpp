@@ -16,6 +16,12 @@
 void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float DirZ, float R, float G, float B);
 void RemoveExtraDirectionalLights(RpWorld *world);
 
+Int32 CPointLights::NumLights;
+CRegisteredPointLight CPointLights::aLights[32];
+CVector CPointLights::aCachedMapReads[32];
+float CPointLights::aCachedMapReadResults[32];
+Int32 CPointLights::NextCachedValue;
+
 void CPointLights::Init()
 {
     Int32 C;

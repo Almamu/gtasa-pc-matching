@@ -31,7 +31,7 @@ extern _ZN9CPhysical8GetSpeedE7CVector:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern __CIpow:near
-extern _controlledCraneNumber:byte
+extern _ZN6CRopes19PlayerControlsCraneE:byte
 extern _eh_handler_557530:near
 extern _max_0:near
 extern MI_OBJECTFORMAGNOCRANE4:byte
@@ -498,7 +498,7 @@ db 0Fh,085h,04Ch,013h,00h,00h ; jne 0x558ca3
 loc_557957:
 cmp al, 4
 loc_557959:
-mov ecx, dword ptr ds:[_controlledCraneNumber]
+mov ecx, dword ptr ds:[_ZN6CRopes19PlayerControlsCraneE]
 jne short loc_557966
 cmp ecx, 1
 je short loc_557995
@@ -1133,7 +1133,7 @@ mov dword ptr [esp + 048h], ecx
 je near ptr loc_5582d4
 mov al, byte ptr [esi + 0325h]
 cmp al, 4
-mov ecx, dword ptr ds:[_controlledCraneNumber]
+mov ecx, dword ptr ds:[_ZN6CRopes19PlayerControlsCraneE]
 jne short loc_558207
 cmp ecx, 1
 je short loc_55822e

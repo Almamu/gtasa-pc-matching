@@ -664,8 +664,8 @@ inline bool CRenderer::SetupVehiclePedLights(CPhysical *pEntity)
         CVector Temp = pEntity->GetPosition();
         pEntity->m_lightingFromPointLights = 0.0f;
         LightMult = CPointLights::GenerateLightsAffectingObject(&Temp, &pEntity->m_lightingFromPointLights, pEntity);
-        float Range = 1.0f - gfMinLighting;
-        LightMult = (Range * pEntity->GetLightingFromCol(true) + gfMinLighting) * LightMult;
+        LightMult = CMaths::MultNorm(LightMult,
+                                     gfMinLighting + CMaths::MultNorm(pEntity->GetLightingFromCol(true), 1.0f - gfMinLighting));
     }
 
     CCarFXRenderer::SetFxEnvMapLightMult(LightMult);

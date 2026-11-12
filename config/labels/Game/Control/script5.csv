@@ -1,4 +1,5 @@
 label,base,offset
+CRunningScript__GetBaseIP,__placed_f4859c0,0
 CScriptEngine__cleanUpThisObject,__placed_f4866c0,0
 CTheScripts__IsVehicleStopped,__placed_f4861f0,0
 _ZN11CTheScripts12IsPedStoppedEP4CPed,__placed_f486110,0

@@ -750,6 +750,9 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) Also no change: *m_pMat for either Multiply3x3's matrix (580-700 bytes), m_pMat->GetTranslate()
+// for either sum, tiltAngle declared where it's used (678), TempLookAt dropped, fCamWaterLevel without its 0 (255), and
+// the sums written as `x = x + pos` or in one statement with the product.
 // 4 bytes off: in Source += and Front += the entity's position the original loads Source's (Front's) x first, where
 // ours loads the position's. DEGTORAD's brackets fixed tiltAngle's store (12 to 4 bytes). Binding the position to a
 // const reference, an extra pointer local, or 1 or 5 dead valued locals fix the first sum but not the second (a
@@ -809,84 +812,6 @@ void CCam::Process_AttachedCam()
     Up = TempUp * CMaths::Cos(tiltAngle) + TempRight * CMaths::Sin(tiltAngle);
 
     CWorld::pIgnoreEntity = NULL;
-}
-#endif
-
-#ifdef NONMATCHING
-// 2 bytes off: in LookAtCoors the original loads the second car's x before the first's (fld [edx]; fadd [eax]) and
-// ours the other way round; y and z, and the distance below, come out the same. Swapping the operands, scaling first
-// (0.5f * (...)), an operator*= after, other types for pCar0 and pCar1 and declaring LookAtCoors at the top changed
-// nothing or made it worse
-void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
-{
-    CVector TopDownVec;
-
-    FOV = 80.0f;
-
-    CPhysical *pCar0, *pCar1;
-
-    if (CWorld::Players[0].pPed->m_pMyVehicle)
-    {
-        pCar0 = CWorld::Players[0].pPed->m_pMyVehicle;
-    }
-    else
-    {
-        pCar0 = CWorld::Players[0].pPed;
-    }
-
-    if (CWorld::Players[1].pPed->m_pMyVehicle)
-    {
-        pCar1 = CWorld::Players[1].pPed->m_pMyVehicle;
-    }
-    else
-    {
-        pCar1 = CWorld::Players[1].pPed;
-    }
-
-    CVector LookAtCoors = (pCar0->GetPosition() + pCar1->GetPosition()) * 0.5f;
-    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
-    const float MINHEIGHT = 30.0f;
-    float WantedCameraHeightMultiplier, CameraHeight;
-
-    if (CWorld::Players[0].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
-    {
-        WantedCameraHeightMultiplier = 1.0f;
-    }
-    else if (!CWorld::Players[0].pPed->m_pMyVehicle && !CWorld::Players[1].pPed->m_pMyVehicle)
-    {
-        WantedCameraHeightMultiplier = 0.45f;
-    }
-    else
-    {
-        WantedCameraHeightMultiplier = 0.75f;
-    }
-
-    float HeightMultDiff = WantedCameraHeightMultiplier - m_fCameraHeightMultiplier;
-    float MaxChange = CTimer::GetTimeStep() * 0.005f;
-    if (ABS(HeightMultDiff) < MaxChange)
-    {
-        m_fCameraHeightMultiplier = WantedCameraHeightMultiplier;
-    }
-    else if (HeightMultDiff < 0.0f)
-    {
-        m_fCameraHeightMultiplier -= MaxChange;
-    }
-    else
-    {
-        m_fCameraHeightMultiplier += MaxChange;
-    }
-
-    CameraHeight = MAX(MINHEIGHT, DistApart + 10.0f);
-    CameraHeight *= m_fCameraHeightMultiplier;
-
-    static float TOPDOWNANGLE = 0.4f;
-    TopDownVec = CVector(0.0f, CMaths::Sin(TOPDOWNANGLE), -CMaths::Cos(TOPDOWNANGLE));
-    Source = LookAtCoors - CameraHeight * TopDownVec;
-    Front = TopDownVec;
-    // the original works sine and cosine out once: Up is TopDownVec turned a quarter turn about x
-    Up = CVector(0.0f, -TopDownVec.z, TopDownVec.y);
-
-    m_cvecTargetCoorsForFudgeInter = Source;
 }
 #endif
 
@@ -1964,6 +1889,9 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 // stored), where cl here moves both into their uses; the stick arm's fStickX, fStickY and fFOVScale also get each
 // other's stack slots. Everything from ClipBeta on matches. Tried: either arm first, the test as || or && or through a
 // bool, the Beta/Alpha updates in each arm, compound assignments, and block or function scope for the stick locals.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                           bool bHeatSeeking)
 {
@@ -8654,6 +8582,9 @@ static TweakFloat AIMWEAPON_EXTRA_MELEE_ANGLE_RATE = 0.96f;
 // (FREEAIM_INCAR_TARGET_TAP_TIME, which Android's DWARF has without a location); the lock-on turn rate is a global set to
 // 1000 on reset; the melee statics start from the tweak values; and the camera is put to the side with the ped's right
 // vector when TEST_POSITION_AIM_CAM_USING_CAM is off
+// Also tried (nslot, 2026-11-12): block-scope locals declared at the top, function-scope ones moved into their blocks,
+// class locals declared and then assigned: only vecDelta or vecCamTargetPosZ declared at the function's top moves it,
+// 53 to 51 differing instructions, whatever the order of the vectors.
 void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                              float SpeedVarDesired)
 {
@@ -9578,6 +9509,9 @@ static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 // && and with &), and the mouse arm first. PC's input is Process_Rocket's (the mouse, or else the pad's look, squared
 // and signed), it clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps
 // none of Android's dead locals. After every other function with statics, for its guard ($S)
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
 {
@@ -10041,6 +9975,9 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 // their names are guesses), compares the lamp posts' up.z with a constant 0.9, tests a height tolerance against the zero
 // CamManCam has, checks bOK at the top of the inner loop too, eases the source with the eased t written out (the t it
 // passes on stays linear), scales toOther by toOtherScale for both ends (twice for goingTo) and passes 0.3 as the near clip
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -14009,4 +13946,79 @@ void CCam::Process()
         GetVectorsReadyForRW();
         TheCamera.m_bVectorTrackScript = false;
     }
+}
+
+// The minimum height is a literal where Android has a `const float MINHEIGHT = 30.0f;` local: with the local, cl loads
+// the first car's x before the second's in LookAtCoors (the valued-locals count, docs/symptoms/2026-11-09-1505-*).
+// At the end of the file, as its static TOPDOWNANGLE ahead of Process_DW_CamManCam moves that function's stack slots
+// (109 bytes), as static CVectors do to guards (#1737)
+void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
+{
+    CVector TopDownVec;
+
+    FOV = 80.0f;
+
+    CPhysical *pCar0, *pCar1;
+
+    if (CWorld::Players[0].pPed->m_pMyVehicle)
+    {
+        pCar0 = CWorld::Players[0].pPed->m_pMyVehicle;
+    }
+    else
+    {
+        pCar0 = CWorld::Players[0].pPed;
+    }
+
+    if (CWorld::Players[1].pPed->m_pMyVehicle)
+    {
+        pCar1 = CWorld::Players[1].pPed->m_pMyVehicle;
+    }
+    else
+    {
+        pCar1 = CWorld::Players[1].pPed;
+    }
+
+    CVector LookAtCoors = (pCar0->GetPosition() + pCar1->GetPosition()) * 0.5f;
+    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
+    float WantedCameraHeightMultiplier, CameraHeight;
+
+    if (CWorld::Players[0].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
+    {
+        WantedCameraHeightMultiplier = 1.0f;
+    }
+    else if (!CWorld::Players[0].pPed->m_pMyVehicle && !CWorld::Players[1].pPed->m_pMyVehicle)
+    {
+        WantedCameraHeightMultiplier = 0.45f;
+    }
+    else
+    {
+        WantedCameraHeightMultiplier = 0.75f;
+    }
+
+    float HeightMultDiff = WantedCameraHeightMultiplier - m_fCameraHeightMultiplier;
+    float MaxChange = CTimer::GetTimeStep() * 0.005f;
+    if (ABS(HeightMultDiff) < MaxChange)
+    {
+        m_fCameraHeightMultiplier = WantedCameraHeightMultiplier;
+    }
+    else if (HeightMultDiff < 0.0f)
+    {
+        m_fCameraHeightMultiplier -= MaxChange;
+    }
+    else
+    {
+        m_fCameraHeightMultiplier += MaxChange;
+    }
+
+    CameraHeight = MAX(30.0f, DistApart + 10.0f);
+    CameraHeight *= m_fCameraHeightMultiplier;
+
+    static float TOPDOWNANGLE = 0.4f;
+    TopDownVec = CVector(0.0f, CMaths::Sin(TOPDOWNANGLE), -CMaths::Cos(TOPDOWNANGLE));
+    Source = LookAtCoors - CameraHeight * TopDownVec;
+    Front = TopDownVec;
+    // the original works sine and cosine out once: Up is TopDownVec turned a quarter turn about x
+    Up = CVector(0.0f, -TopDownVec.z, TopDownVec.y);
+
+    m_cvecTargetCoorsForFudgeInter = Source;
 }

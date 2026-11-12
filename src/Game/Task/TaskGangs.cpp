@@ -3456,6 +3456,9 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
 // loop the PROS_02 and PROS_09 messages share their AddMessage call in the original and the PROS_01 one stores later
 // (nearmiss3: indexing pPedAI->GetNearbyPeds()[i] inside the loop, #1045's form, gives the out-of-line call before the
 // loop and takes it from 1415 differing bytes to 695; the frame is still 4 bytes smaller, 0x2c against 0x30)
+// (ncall: the original calls CMaths::Min and CMaths::Max out of line (404330, 420800) for the shake's force, as Android's
+// CMaths::Max(CMaths::Min(...)) gives; the ternaries this had were inlined. 166 differing instructions to 90, ignoring
+// stack offsets; the frame is still 4 bytes smaller, and passing fRand * fForceVal straight to ApplyTurnForce gives 75)
 CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 {
     if (m_bHavingSex && !m_bSexCamModeEnabled)
@@ -3676,9 +3679,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
                     float fVehicleMass = m_pPunterPed->m_pMyVehicle->m_fMass;
                     float fPunterMass = m_pPunterPed->m_fMass;
-                    const float fVehicleForce = fVehicleMass / 15.0f;
-                    float fForceVal = fVehicleForce < 150.0f ? fVehicleForce : 150.0f;
-                    fForceVal = fForceVal > fPunterMass ? fForceVal : fPunterMass;
+                    float fForceVal = CMaths::Max(CMaths::Min(150.0f, fVehicleMass / 15.0f), fPunterMass);
 
                     fForceVal = fRand * fForceVal;
 

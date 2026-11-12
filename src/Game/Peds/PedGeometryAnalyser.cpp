@@ -176,6 +176,9 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 
 #ifdef NONMATCHING
 // the setup of the object branch differs: the original keeps the FLT_MAX vectors in stack slots and has a word test in ax
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
                                                                    CVector *corners)
 {
@@ -435,7 +438,11 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, CE
 
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CPointRoute::Get (5f1380) for this function,
 // so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// not gone through yet
+// Not gone through yet. (gd1) 0x1c35 bytes against 0x1c60, with every call in place: what's off from +34 on is the
+// frame (fInitialPedRadius at 74h where cl puts it at A0h, the ped's z kept at 58h where cl has 2Ch, ds one slot
+// lower in ours), and the first loop's start-side DotProduct summed x, y, z where the original sums z, y, x
+// (bracketing that call gives z, y, x but leaves the x term's operands swapped). The first loop is written as
+// Android has it, which gives the same bytes as the draft's ds[i] first.
 int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, const CVector &vStartPos, CEntity &entity,
                                                              const CVector &vTargetPos, CPointRoute &route,
                                                              int iForceDirection)
@@ -455,8 +462,8 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
 
     for (i = 0; i < 4; i++)
     {
-        const float fStartDist = ds[i] + DotProduct(normals[i], vStartPos);
-        const float fTargetDist = ds[i] + DotProduct(normals[i], vTargetPos);
+        const float fStartDist = DotProduct(normals[i], vStartPos) + ds[i];
+        const float fTargetDist = DotProduct(normals[i], vTargetPos) + ds[i];
         if (fStartDist > 0.0f && fTargetDist > 0.0f)
             return 0;
     }
@@ -929,6 +936,7 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 // (any grouping) are now 610+ bytes off
 // Also unchanged (p2d): every DotProduct call bracketed (all, each, f1 and f2's sums), a reference for normals[i], 9-24
 // valued dummy locals, the dead bStartIsInside/bEndIsInside and fTolerance/fStartLength dropped (any mix), wt hoisted.
+// Also tried (p3b): v1/v2 assigned whole after declaration or member by member, w as `v2 - v1` (16 bytes or worse).
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {

@@ -17,12 +17,13 @@ static RwModuleInfo cameraModule;
 
 /* RenderWare's (macros, not in the SDK headers) */
 #define RwFrameGetLTMMacro(_f) (&(_f)->ltm)
-/* Android tests normal < 0.0f; PC takes the sign bit (sar 31, inc), so -0.0f is 0 here */
+/* Android tests normal < 0.0f; PC takes the sign bit (sar 31, inc), so -0.0f is 0 here. Read as an RwInt32, VC6 uses
+ * the value just stored to the normal where an RwSplitBits read loads it again */
 #define rwFrustumPlaneSetClosest(p) \
     { \
-        (p)->closestX = (RwUInt8)(1 + (((const RwSplitBits *)&(p)->plane.normal.x)->nInt >> 31)); \
-        (p)->closestY = (RwUInt8)(1 + (((const RwSplitBits *)&(p)->plane.normal.y)->nInt >> 31)); \
-        (p)->closestZ = (RwUInt8)(1 + (((const RwSplitBits *)&(p)->plane.normal.z)->nInt >> 31)); \
+        (p)->closestX = (RwUInt8)(1 + (*(const RwInt32 *)&(p)->plane.normal.x >> 31)); \
+        (p)->closestY = (RwUInt8)(1 + (*(const RwInt32 *)&(p)->plane.normal.y >> 31)); \
+        (p)->closestZ = (RwUInt8)(1 + (*(const RwInt32 *)&(p)->plane.normal.z >> 31)); \
     }
 
 static RwCamera *CameraUpdateZShiftScale(RwCamera *camera);
@@ -44,7 +45,9 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
     zOutSup = RwIm2DGetFarScreenZ();
 
     /* FAKEMATCH (#459): Android has if (projectionType == rwPARALLEL) with both planes loaded in each arm; only a
-     * switch gives the original's sub/je, and only an already loaded plane its fld/fdivr */
+     * switch gives the original's sub/je, and only an already loaded plane its fld/fdivr. Same under VC6 (#1832): Android's
+     * if/else is 96 bytes off, its divisions in this switch 87; a switch loading both planes in each arm then taking the
+     * reciprocals in place (zInSup = 1.0f / zInSup) matches too */
     zInSup = camera->farPlane;
 
     switch (camera->projectionType)
@@ -84,8 +87,14 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 }
 
 #ifdef NONMATCHING
-/* The original (the SDK's own object, stamped 48 build 9044, has the same bytes) is 0x6a0 bytes against cl's 0xadd: its
- * own x87 scheduling, copies of the corners through ebp and the frame, which cl doesn't reproduce */
+/* (rw6a) Planes 0 and 1's statements in every order (normal, distance, closest flags) and the closest flags ahead of
+   the distance in planes 2-5: none better than this order */
+/* (rw3b) A per-site search over every RwV3dDotProduct here (all six term orders, three bracket shapes, operands
+   swapped) leaves the 23 bytes unchanged: VC6 orders these terms itself */
+/* 23 bytes off under VC6: the operands of three products in the dot products (plane 0's x and z terms, and one in plane
+ * 4) are loaded the other way round, which no order of RwV3dDotProduct's arguments changes. The corners and planes
+ * through locals (as CameraBuildParallelClipPlanes) and the far corner through farCorner give the original's size
+ * (0x6a0, from 0x825) and its loop */
 void CameraBuildPerspClipPlanes(RwCamera *camera)
 {
     RwMatrix *cameraLTM = RwFrameGetLTMMacro(RwCameraGetFrame(camera));
@@ -93,6 +102,8 @@ void CameraBuildPerspClipPlanes(RwCamera *camera)
     RwV3d vRight, vUp;
     RwV3d vTmp, vCOP, vTmp2;
     RwReal recip;
+    RwV3d *frustumCorners = camera->frustumCorners;
+    RwFrustumPlane *frustumPlanes = camera->frustumPlanes;
 
     RwV3dScale(&vCOP, &cameraLTM->right, -camera->viewOffset.x);
     RwV3dIncrementScaled(&vCOP, &cameraLTM->up, camera->viewOffset.y);
@@ -105,61 +116,63 @@ void CameraBuildPerspClipPlanes(RwCamera *camera)
     RwV3dScale(&vRight, &vRight, 2.0f);
     RwV3dScale(&vUp, &vUp, 2.0f);
 
-    camera->frustumCorners[0] = vTmp;
+    frustumCorners[0] = vTmp;
     RwV3dSub(&vTmp, &vTmp, &vRight);
-    camera->frustumCorners[1] = vTmp;
+    frustumCorners[1] = vTmp;
     RwV3dSub(&vTmp, &vTmp, &vUp);
-    camera->frustumCorners[2] = vTmp;
+    frustumCorners[2] = vTmp;
     RwV3dAdd(&vTmp, &vTmp, &vRight);
-    camera->frustumCorners[3] = vTmp;
+    frustumCorners[3] = vTmp;
 
     for (i = 0; i < 4; i++)
     {
-        RwV3dSub(&vTmp, &camera->frustumCorners[i], &vCOP);
-        RwV3dAdd(&camera->frustumCorners[i], &vCOP, &cameraLTM->pos);
-        RwV3dIncrementScaled(&camera->frustumCorners[i], &vTmp, camera->nearPlane);
-        RwV3dAdd(&camera->frustumCorners[i + 4], &vCOP, &cameraLTM->pos);
-        RwV3dIncrementScaled(&camera->frustumCorners[i + 4], &vTmp, camera->farPlane);
+        RwV3d *farCorner = &frustumCorners[i + 4];
+
+        RwV3dSub(&vTmp, &frustumCorners[i], &vCOP);
+        RwV3dAdd(&frustumCorners[i], &vCOP, &cameraLTM->pos);
+        RwV3dIncrementScaled(&frustumCorners[i], &vTmp, camera->nearPlane);
+        RwV3dAdd(farCorner, &vCOP, &cameraLTM->pos);
+        RwV3dIncrementScaled(farCorner, &vTmp, camera->farPlane);
     }
 
-    camera->frustumPlanes[0].plane.normal = cameraLTM->at;
-    camera->frustumPlanes[0].plane.distance = RwV3dDotProduct(&camera->frustumCorners[4], &cameraLTM->at);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[0]);
+    frustumPlanes[0].plane.normal = cameraLTM->at;
+    frustumPlanes[0].plane.distance = RwV3dDotProduct(&frustumCorners[4], &cameraLTM->at);
+    rwFrustumPlaneSetClosest(&frustumPlanes[0]);
 
-    RwV3dNegate(&camera->frustumPlanes[1].plane.normal, &camera->frustumPlanes[0].plane.normal);
-    camera->frustumPlanes[1].plane.distance =
-        RwV3dDotProduct(&camera->frustumCorners[0], &camera->frustumPlanes[1].plane.normal);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[1]);
+    RwV3dNegate(&frustumPlanes[1].plane.normal, &frustumPlanes[0].plane.normal);
+    frustumPlanes[1].plane.distance =
+        RwV3dDotProduct(&frustumCorners[0], &frustumPlanes[1].plane.normal);
+    rwFrustumPlaneSetClosest(&frustumPlanes[1]);
 
-    RwV3dSub(&vTmp, &camera->frustumCorners[1], &camera->frustumCorners[5]);
-    RwV3dSub(&vTmp2, &camera->frustumCorners[6], &camera->frustumCorners[5]);
-    RwV3dCrossProduct(&camera->frustumPlanes[2].plane.normal, &vTmp, &vTmp2);
-    _rwV3dNormalizeMacro(recip, &camera->frustumPlanes[2].plane.normal, &camera->frustumPlanes[2].plane.normal);
-    camera->frustumPlanes[2].plane.distance =
-        RwV3dDotProduct(&camera->frustumPlanes[2].plane.normal, &camera->frustumCorners[1]);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[2]);
+    RwV3dSub(&vTmp, &frustumCorners[1], &frustumCorners[5]);
+    RwV3dSub(&vTmp2, &frustumCorners[6], &frustumCorners[5]);
+    RwV3dCrossProduct(&frustumPlanes[2].plane.normal, &vTmp, &vTmp2);
+    _rwV3dNormalizeMacro(recip, &frustumPlanes[2].plane.normal, &frustumPlanes[2].plane.normal);
+    frustumPlanes[2].plane.distance =
+        RwV3dDotProduct(&frustumPlanes[2].plane.normal, &frustumCorners[1]);
+    rwFrustumPlaneSetClosest(&frustumPlanes[2]);
 
-    RwV3dSub(&vTmp2, &camera->frustumCorners[4], &camera->frustumCorners[5]);
-    RwV3dCrossProduct(&camera->frustumPlanes[3].plane.normal, &vTmp2, &vTmp);
-    _rwV3dNormalizeMacro(recip, &camera->frustumPlanes[3].plane.normal, &camera->frustumPlanes[3].plane.normal);
-    camera->frustumPlanes[3].plane.distance =
-        RwV3dDotProduct(&camera->frustumPlanes[3].plane.normal, &camera->frustumCorners[1]);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[3]);
+    RwV3dSub(&vTmp2, &frustumCorners[4], &frustumCorners[5]);
+    RwV3dCrossProduct(&frustumPlanes[3].plane.normal, &vTmp2, &vTmp);
+    _rwV3dNormalizeMacro(recip, &frustumPlanes[3].plane.normal, &frustumPlanes[3].plane.normal);
+    frustumPlanes[3].plane.distance =
+        RwV3dDotProduct(&frustumPlanes[3].plane.normal, &frustumCorners[1]);
+    rwFrustumPlaneSetClosest(&frustumPlanes[3]);
 
-    RwV3dSub(&vTmp, &camera->frustumCorners[3], &camera->frustumCorners[7]);
-    RwV3dSub(&vTmp2, &camera->frustumCorners[4], &camera->frustumCorners[7]);
-    RwV3dCrossProduct(&camera->frustumPlanes[4].plane.normal, &vTmp, &vTmp2);
-    _rwV3dNormalizeMacro(recip, &camera->frustumPlanes[4].plane.normal, &camera->frustumPlanes[4].plane.normal);
-    camera->frustumPlanes[4].plane.distance =
-        RwV3dDotProduct(&camera->frustumPlanes[4].plane.normal, &camera->frustumCorners[3]);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[4]);
+    RwV3dSub(&vTmp, &frustumCorners[3], &frustumCorners[7]);
+    RwV3dSub(&vTmp2, &frustumCorners[4], &frustumCorners[7]);
+    RwV3dCrossProduct(&frustumPlanes[4].plane.normal, &vTmp, &vTmp2);
+    _rwV3dNormalizeMacro(recip, &frustumPlanes[4].plane.normal, &frustumPlanes[4].plane.normal);
+    frustumPlanes[4].plane.distance =
+        RwV3dDotProduct(&frustumPlanes[4].plane.normal, &frustumCorners[3]);
+    rwFrustumPlaneSetClosest(&frustumPlanes[4]);
 
-    RwV3dSub(&vTmp2, &camera->frustumCorners[6], &camera->frustumCorners[7]);
-    RwV3dCrossProduct(&camera->frustumPlanes[5].plane.normal, &vTmp2, &vTmp);
-    _rwV3dNormalizeMacro(recip, &camera->frustumPlanes[5].plane.normal, &camera->frustumPlanes[5].plane.normal);
-    camera->frustumPlanes[5].plane.distance =
-        RwV3dDotProduct(&camera->frustumPlanes[5].plane.normal, &camera->frustumCorners[3]);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[5]);
+    RwV3dSub(&vTmp2, &frustumCorners[6], &frustumCorners[7]);
+    RwV3dCrossProduct(&frustumPlanes[5].plane.normal, &vTmp2, &vTmp);
+    _rwV3dNormalizeMacro(recip, &frustumPlanes[5].plane.normal, &frustumPlanes[5].plane.normal);
+    frustumPlanes[5].plane.distance =
+        RwV3dDotProduct(&frustumPlanes[5].plane.normal, &frustumCorners[3]);
+    rwFrustumPlaneSetClosest(&frustumPlanes[5]);
 }
 
 /* Not in the SDK's object, which has it inlined into CameraSync, as cl now does (early=101 at /d2inlS100) */
@@ -172,7 +185,7 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
 
     scale = camera->recipViewWindow.x * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->right, scale);
-    scale = 0.5f - camera->viewOffset.x * scale;
+    scale = 0.5f - ((camera->viewOffset.x) * (scale));
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.x = vVector.x;
@@ -182,7 +195,7 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
 
     scale = camera->recipViewWindow.y * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->up, scale);
-    scale = camera->viewOffset.y * scale + 0.5f;
+    scale = ((camera->viewOffset.y) * (scale)) + 0.5f;
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.y = vVector.x;
@@ -190,7 +203,7 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
     viewMatrix->at.y = vVector.z;
     viewMatrix->pos.y = 0.5f - (scale + RwV3dDotProduct(&vVector, &cameraLTM->pos));
 
-    viewMatrix->right.z = cameraLTM->at.x;
+    viewMatrix->right.z = (cameraLTM->at.x);
     viewMatrix->up.z = cameraLTM->at.y;
     viewMatrix->at.z = cameraLTM->at.z;
     viewMatrix->pos.z = -RwV3dDotProduct(&cameraLTM->pos, &cameraLTM->at);
@@ -200,7 +213,10 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
     return camera;
 }
 
-/* As CameraBuildPerspClipPlanes: 0x410 bytes in the original against cl's 0x562 */
+#endif
+
+/* The corners after the transform and the planes are reached through locals, where Android writes camera->...: VC6
+ * gives the original's code only with both (0x4eb and 0x47c bytes with one or the other) */
 void CameraBuildParallelClipPlanes(RwCamera *camera)
 {
     RwReal farPlane, nearPlane;
@@ -210,9 +226,8 @@ void CameraBuildParallelClipPlanes(RwCamera *camera)
     RwReal offset;
     RwV3d vTmp, vTmp2;
     RwReal recip;
-    RwV3d *frustumVerts;
-
-    frustumVerts = camera->frustumCorners;
+    RwV3d *frustumVerts = camera->frustumCorners;
+    RwFrustumPlane *frustumPlanes = camera->frustumPlanes;
 
     cameraLTM = RwFrameGetLTMMacro(RwCameraGetFrame(camera));
 
@@ -247,45 +262,53 @@ void CameraBuildParallelClipPlanes(RwCamera *camera)
 
     RwV3dTransformPoints(frustumVerts, frustumVerts, 8, cameraLTM);
 
-    camera->frustumPlanes[0].plane.normal = cameraLTM->at;
-    camera->frustumPlanes[0].plane.distance =
-        RwV3dDotProduct(&camera->frustumCorners[4], &camera->frustumPlanes[0].plane.normal);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[0]);
+    frustumPlanes[0].plane.normal = cameraLTM->at;
+    frustumPlanes[0].plane.distance =
+        RwV3dDotProduct(&frustumVerts[4], &frustumPlanes[0].plane.normal);
+    rwFrustumPlaneSetClosest(&frustumPlanes[0]);
 
-    RwV3dNegate(&camera->frustumPlanes[1].plane.normal, &camera->frustumPlanes[0].plane.normal);
-    camera->frustumPlanes[1].plane.distance =
-        RwV3dDotProduct(&camera->frustumCorners[0], &camera->frustumPlanes[1].plane.normal);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[1]);
+    RwV3dNegate(&frustumPlanes[1].plane.normal, &frustumPlanes[0].plane.normal);
+    frustumPlanes[1].plane.distance =
+        RwV3dDotProduct(&frustumVerts[0], &frustumPlanes[1].plane.normal);
+    rwFrustumPlaneSetClosest(&frustumPlanes[1]);
 
-    RwV3dSub(&vTmp, &camera->frustumCorners[1], &camera->frustumCorners[5]);
-    RwV3dSub(&vTmp2, &camera->frustumCorners[6], &camera->frustumCorners[5]);
-    RwV3dCrossProduct(&camera->frustumPlanes[2].plane.normal, &vTmp, &vTmp2);
-    _rwV3dNormalizeMacro(recip, &camera->frustumPlanes[2].plane.normal, &camera->frustumPlanes[2].plane.normal);
-    camera->frustumPlanes[2].plane.distance =
-        RwV3dDotProduct(&camera->frustumPlanes[2].plane.normal, &camera->frustumCorners[1]);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[2]);
+    RwV3dSub(&vTmp, &frustumVerts[1], &frustumVerts[5]);
+    RwV3dSub(&vTmp2, &frustumVerts[6], &frustumVerts[5]);
+    RwV3dCrossProduct(&frustumPlanes[2].plane.normal, &vTmp, &vTmp2);
+    _rwV3dNormalizeMacro(recip, &frustumPlanes[2].plane.normal, &frustumPlanes[2].plane.normal);
+    frustumPlanes[2].plane.distance =
+        RwV3dDotProduct(&frustumPlanes[2].plane.normal, &frustumVerts[1]);
+    rwFrustumPlaneSetClosest(&frustumPlanes[2]);
 
-    RwV3dSub(&vTmp2, &camera->frustumCorners[4], &camera->frustumCorners[5]);
-    RwV3dCrossProduct(&camera->frustumPlanes[3].plane.normal, &vTmp2, &vTmp);
-    _rwV3dNormalizeMacro(recip, &camera->frustumPlanes[3].plane.normal, &camera->frustumPlanes[3].plane.normal);
-    camera->frustumPlanes[3].plane.distance =
-        RwV3dDotProduct(&camera->frustumPlanes[3].plane.normal, &camera->frustumCorners[1]);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[3]);
+    RwV3dSub(&vTmp2, &frustumVerts[4], &frustumVerts[5]);
+    RwV3dCrossProduct(&frustumPlanes[3].plane.normal, &vTmp2, &vTmp);
+    _rwV3dNormalizeMacro(recip, &frustumPlanes[3].plane.normal, &frustumPlanes[3].plane.normal);
+    frustumPlanes[3].plane.distance =
+        RwV3dDotProduct(&frustumPlanes[3].plane.normal, &frustumVerts[1]);
+    rwFrustumPlaneSetClosest(&frustumPlanes[3]);
 
-    RwV3dNegate(&camera->frustumPlanes[4].plane.normal, &camera->frustumPlanes[2].plane.normal);
-    camera->frustumPlanes[4].plane.distance =
-        RwV3dDotProduct(&camera->frustumPlanes[4].plane.normal, &camera->frustumCorners[3]);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[4]);
+    RwV3dNegate(&frustumPlanes[4].plane.normal, &frustumPlanes[2].plane.normal);
+    frustumPlanes[4].plane.distance =
+        RwV3dDotProduct(&frustumPlanes[4].plane.normal, &frustumVerts[3]);
+    rwFrustumPlaneSetClosest(&frustumPlanes[4]);
 
-    RwV3dNegate(&camera->frustumPlanes[5].plane.normal, &camera->frustumPlanes[3].plane.normal);
-    camera->frustumPlanes[5].plane.distance =
-        RwV3dDotProduct(&camera->frustumPlanes[5].plane.normal, &camera->frustumCorners[3]);
-    rwFrustumPlaneSetClosest(&camera->frustumPlanes[5]);
+    RwV3dNegate(&frustumPlanes[5].plane.normal, &frustumPlanes[3].plane.normal);
+    frustumPlanes[5].plane.distance =
+        RwV3dDotProduct(&frustumPlanes[5].plane.normal, &frustumVerts[3]);
+    rwFrustumPlaneSetClosest(&frustumPlanes[5]);
 }
 
-/* The 9044 compiler's x87 code: it loads the member before multiplying it by the scale on the stack (fld [viewOffset.x],
- * fmul st, st(2)), reloads the scale from memory and pops three registers at the end, where cl keeps the product on
- * the stack and multiplies by the member (fmul [esi + 0x78]); 0x150 bytes against cl's 0x12e */
+#ifdef NONMATCHING
+/* (rw6a) The first scale as `scale = x; scale *= -0.5f;`, `-0.5f * x`, `x / -2.0f`, `-(x * 0.5f)` (adds an fchs)
+   or passed straight to RwV3dScale (18): the -0.5f multiply stays ahead of the frame's loads */
+/* (rw5a) Per-term operand order and brackets in the three dot products (1728 forms each, with RwV3dDotProductMacro):
+ * the vVector dots don't react; only the at/pos dot's z term can be moved (19 -> 16 instructions with arbitrary
+ * brackets, not kept). */
+/* Draft, 33 bytes under VC6 (#1832) with redundant brackets round three members (from 222 without them; Android's
+ * text): VC6 still multiplies the -0.5f a few instructions earlier, and works out the y term of both
+ * RwV3dDotProduct(&vVector, &cameraLTM->pos) before the x term (and the at/pos dot's terms the other way round), where
+ * the original takes x first. Swapping the dot product's operands, writing it out flat or bracketed, the sums' order,
+ * the camera getters (RwCameraGetViewOffset) and other scale forms didn't move the dot products. */
 RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 {
     RwReal scale;
@@ -293,9 +316,9 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
     const RwMatrix *cameraLTM = RwFrameGetLTMMacro(RwCameraGetFrame(camera));
     RwMatrix *viewMatrix = &camera->viewMatrix;
 
-    scale = camera->recipViewWindow.x * -0.5f;
+    scale = (camera->recipViewWindow.x) * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->right, scale);
-    scale = -(camera->viewOffset.x * scale);
+    scale = -((camera->viewOffset.x) * scale);
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.x = vVector.x;
@@ -305,7 +328,7 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 
     scale = camera->recipViewWindow.y * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->up, scale);
-    scale = scale * camera->viewOffset.y;
+    scale = ((camera->viewOffset.y) * scale);
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.y = vVector.x;
@@ -323,7 +346,14 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
     return camera;
 }
 
-/* As CameraBuildParallelViewMatrix, in the inlined CameraBuildPerspViewMatrix: 0x1a0 bytes against cl's 0x175 */
+/* (rw6a) CameraBuildPerspViewMatrix's declarations and first statements in every order (scale, cameraLTM, viewMatrix;
+   initialised or assigned), at.x unbracketed (11) and pos.z first (22): no change (9) */
+/* As CameraBuildParallelViewMatrix, in the inlined CameraBuildPerspViewMatrix: 0x1a0 bytes against cl's 0x175.
+ * (rw3a, VC6) 40 -> 9 instructions by nd.py with the view offsets' products written with each operand bracketed, as an
+ * SDK macro expands them, and at.x bracketed where it's copied to right.z (both FAKEMATCH-style brackets, in
+ * CameraBuildPerspViewMatrix). Left: the first scale's multiply by -0.5 comes after the frame's loads in the original,
+ * and its three fstp st(0) come before RwBBoxCalculate's pushes; bracketing or reordering that product, or the
+ * positions' right-hand sides, didn't move them. */
 RwObjectHasFrame *CameraSync(RwObjectHasFrame *type)
 {
     RwCamera *camera = (RwCamera *)type;

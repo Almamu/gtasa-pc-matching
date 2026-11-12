@@ -23,7 +23,9 @@ _sub_4C4DC0,__placed_f4c4dc0,0
 _sub_4C4DF0,__placed_f4c4df0,0
 _sub_4C4E00,__placed_f4c4e00,0
 _sub_4C4E10,__placed_f4c4e10,0
+_sub_4C4E30,__placed_f4c4e30,0
 j__setType0ForAllAtomicsInClump,__placed_f4c4da0,0
+j__stricmp,__placed_f4c4e20,0
 loc_4c4de4,__placed_f4c4dc0,36
 loc_4c4e9b,__placed_f4c4e70,43
 loc_4c4e9d,__placed_f4c4e70,45

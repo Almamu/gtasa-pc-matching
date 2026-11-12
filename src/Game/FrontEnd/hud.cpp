@@ -156,6 +156,8 @@ void CHud::Shutdown()
 // the counters' (tried every order of the three, the loops next to them, the other memsets moved up, chained
 // assignments, `= 0`). Older notes: with the counters declared float the stores went to eax, but the counters are
 // 16-bit and bytes (DrawMissionTimers); also tried a memset for CounterFlashTimer, one loop or two
+// Also tried (p3a, 2026-11-12): every placement of unk_baa468 and the odd-job pair (top, after OddJob2Timer, after the
+// counters) with the BigMessageInUse loop where Android has it or here: 12 bytes at best.
 void CHud::ReInitialise()
 {
     Int32 Counter;
@@ -1105,7 +1107,8 @@ void CHud::DrawWanted()
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTaskSimpleUseGun::GetSkipAim (588840) for
+// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // 93 bytes off, same size. Branches 1 and 2 match but for the order of the stores of the third CRect (cl stores its right
 // before the pushes, the original after them); in branch 3 the original keeps fOffsetx in the stack slot cl gives the
 // CSE'd fSizey * 0.5f and vice versa, and holds the model info in eax where cl takes ecx. Declaration order and
@@ -1115,6 +1118,12 @@ void CHud::DrawWanted()
 // Also tried (gc8): Android's offsets set to 0.0f where they're declared (with and without the sniper branch's own
 // store), the offsets declared first, the texture first, each local in its own declaration and the zero stores apart.
 // Also tried (p2c, 2026-11-12): each repeated half-size or half-screen product bracketed at all its sites at once.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
+// (nall, 2026-11-12) Every HUD_X and HUD_Y use bracketed at once (a second pair round the macro's own) takes it from 69
+// to 61 differing instructions (stack offsets aside), and the whole of ch_pos_x's right-hand side in the third branch to
+// 57. Bracketing every call of each other inline found nothing.
 void CHud::DrawCrossHairs()
 {
     CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
@@ -1185,12 +1194,12 @@ void CHud::DrawCrossHairs()
                     CRect(f3rdPersonAimX - 1.0f, f3rdPersonAimY - 1.0f, f3rdPersonAimX + 1.0f, f3rdPersonAimY + 1.0f),
                     CRGBA(255, 255, 255, 255));
 
-            float ch_size_x = HUD_X(64.0f) * fScopeSizeMult;
-            float ch_size_y = HUD_Y(64.0f) * fScopeSizeMult;
+            float ch_size_x = (HUD_X(64.0f)) * fScopeSizeMult;
+            float ch_size_y = (HUD_Y(64.0f)) * fScopeSizeMult;
 
             // the crosshair sprite is one quarter, drawn four times mirrored around the aim point
-            float ch_pos_x = f3rdPersonAimX + ch_size_x * 0.5f - HUD_X(64.0f) * fScopeSizeMult;
-            float ch_pos_y = f3rdPersonAimY + ch_size_y * 0.5f - HUD_Y(64.0f) * fScopeSizeMult;
+            float ch_pos_x = f3rdPersonAimX + ch_size_x * 0.5f - (HUD_X(64.0f)) * fScopeSizeMult;
+            float ch_pos_y = f3rdPersonAimY + ch_size_y * 0.5f - (HUD_Y(64.0f)) * fScopeSizeMult;
 
             Sprites[HUD_STANDARD_CROSSHAIR].Draw(
                 CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
@@ -1211,11 +1220,11 @@ void CHud::DrawCrossHairs()
                   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
                   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON))
         {
-            float ch_size_x = HUD_X(64.0f);
-            float ch_size_y = HUD_Y(64.0f);
+            float ch_size_x = (HUD_X(64.0f));
+            float ch_size_y = (HUD_Y(64.0f));
 
-            float ch_pos_x = RsGlobal.screenWidth / 2 - HUD_X(64.0f) * 0.5f;
-            float ch_pos_y = RsGlobal.screenHeight / 2 - HUD_Y(64.0f) * 0.5f;
+            float ch_pos_x = (RsGlobal.screenWidth / 2 - (HUD_X(64.0f)) * 0.5f);
+            float ch_pos_y = RsGlobal.screenHeight / 2 - (HUD_Y(64.0f)) * 0.5f;
 
             Sprites[HUD_STANDARD_CROSSHAIR].Draw(
                 CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
@@ -1245,13 +1254,13 @@ void CHud::DrawCrossHairs()
                 if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA ||
                     CTheScripts::bDrawCrossHair == SCRIPT_CROSSHAIR_CAMERA)
                 {
-                    fSizex = HUD_X(256.0f);
-                    fSizey = HUD_Y(192.0f);
+                    fSizex = (HUD_X(256.0f));
+                    fSizey = (HUD_Y(192.0f));
                 }
                 else
                 {
-                    fSizex = HUD_X(210.0f);
-                    fSizey = HUD_Y(210.0f);
+                    fSizex = (HUD_X(210.0f));
+                    fSizey = (HUD_Y(210.0f));
                 }
 
                 fOffsetx = fOffsety = 0.0f;
@@ -1275,10 +1284,10 @@ void CHud::DrawCrossHairs()
                      TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
                      TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
             {
-                fSizex = HUD_X(24.0f);
-                fSizey = HUD_Y(24.0f);
-                fOffsetx = HUD_X(20.0f);
-                fOffsety = HUD_Y(20.0f);
+                fSizex = (HUD_X(24.0f));
+                fSizey = (HUD_Y(24.0f));
+                fOffsetx = (HUD_X(20.0f));
+                fOffsety = (HUD_Y(20.0f));
                 pTexture = Sprites[HUD_ROCKET_CROSSHAIR].mpTexture;
             }
 
@@ -1315,7 +1324,6 @@ void CHud::DrawCrossHairs()
     }
 }
 
-#endif
 
 void CHud::DrawPlayerInfo()
 {
@@ -1716,6 +1724,9 @@ void CHud::DrawVitalStats()
 // altimeter bar's rect left first, then calls CMaths::Min for the bottom and adds 2 for the top; assigning a named CRect
 // field by field gives that order, but cl then doesn't share its slot with verts and the frame grows to 0x44.
 // (3) Register choices around the four disc quarters' rects follow from those
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CHud::DrawRadar()
 {
     if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
@@ -2226,6 +2237,9 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
 // Close but not matching: the original has a 0xf0 frame where this has 0xec, pushes ebp only before the counter loop
 // (cl here pushes it first and keeps 1 in it), and its loop clearing CounterOnLastFrame walks pointers without the
 // lea padding
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CHud::DrawMissionTimers()
 {
     char string[200];

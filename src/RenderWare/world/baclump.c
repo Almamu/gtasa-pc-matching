@@ -14,13 +14,6 @@ static RwUInt32 lastSeenRightsPluginId;
 
 static RwUInt32 lastSeenExtraData;
 
-#ifdef NONMATCHING
-/* The SDK's baclump.obj has the game's bytes. Its compiler (48 build 9044) gives each `return NULL` its own `pop esi / ret`
-   in line after a `jne`, returning the failed read's 0, where cl 13 merges the two into one block at the end, reached
-   with `je` (docs/symptoms/2026-11-06-1805-renderwares-compiler-doesnt-merge-identical-tails.md). With the second as
-   `s = NULL` (docs/symptoms/2026-11-11-2007-*), the first gets its own epilogue and only 2 bytes are left: cl clears esi
-   (`xor esi, esi`) and falls into the `return s`, where the original has a second `pop esi / ret`. Joining the second
-   test into one condition, an `else if`, a return of `s` in the arm, or `?:` are further off. */
 RwStream *_rpReadAtomicRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size)
 {
     if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenRightsPluginId, sizeof(RwInt32)))
@@ -32,13 +25,12 @@ RwStream *_rpReadAtomicRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, 
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenExtraData, sizeof(RwInt32)))
         {
-            s = NULL;
+            return NULL;
         }
     }
 
     return s;
 }
-#endif
 
 RwStream *_rpWriteAtomicRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size)
 {
@@ -92,9 +84,8 @@ extern RwInt32 _rpAtomicFreeListPreallocBlocks;
 extern RwInt32 _rpClumpFreeListBlockSize;
 extern RwInt32 _rpClumpFreeListPreallocBlocks;
 
-/* FAKEMATCH (#774): static in the SDK's object, but cl loads a static later than the original does */
-extern RwInt32 _rpClumpCameraExtOffset;
-extern RwInt32 _rpClumpLightExtOffset;
+static RwInt32 _rpClumpCameraExtOffset;
+static RwInt32 _rpClumpLightExtOffset;
 
 /* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
 typedef struct rpClumpGlobals rpClumpGlobals;
@@ -152,8 +143,6 @@ static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
-/* Draft, left out of #ifdef NONMATCHING as AtomicSync is only referenced from here: 0x14 bytes short. The original cleans the
-   stack straight after each call and interleaves the stores, the RenderWare compiler's scheduling */
 RpAtomic *RpAtomicCreate(void)
 {
     RpAtomic *atomic;
@@ -174,23 +163,23 @@ RpAtomic *RpAtomicCreate(void)
 
     atomic->geometry = NULL;
 
+    atomic->boundingSphere.radius = 0.0f;
     atomic->boundingSphere.center.x = 0.0f;
     atomic->boundingSphere.center.y = 0.0f;
     atomic->boundingSphere.center.z = 0.0f;
-    atomic->boundingSphere.radius = 0.0f;
+    atomic->worldBoundingSphere.radius = 0.0f;
     atomic->worldBoundingSphere.center.x = 0.0f;
     atomic->worldBoundingSphere.center.y = 0.0f;
     atomic->worldBoundingSphere.center.z = 0.0f;
-    atomic->worldBoundingSphere.radius = 0.0f;
 
-    atomic->renderCallBack = AtomicDefaultRenderCallBack;
+    RpAtomicSetRenderCallBack(atomic, AtomicDefaultRenderCallBack);
 
     atomic->interpolator.time = 1.0f;
     atomic->interpolator.recipTime = 1.0f;
-    atomic->interpolator.position = 0.0f;
-    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
     atomic->interpolator.startMorphTarget = 0;
     atomic->interpolator.endMorphTarget = 0;
+    atomic->interpolator.position = 0.0f;
+    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
 
     rwLLLinkInitialize(&atomic->inClumpLink);
     atomic->clump = NULL;
@@ -241,8 +230,6 @@ RpAtomic *RpAtomicSetGeometry(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 f
     return atomic;
 }
 
-/* Draft: the original inlines RpAtomicSetGeometry(atomic, NULL, 0) and saves edi up front. cl keeps the call, and
-   with __forceinline it inlines but still saves edi later */
 RwBool RpAtomicDestroy(RpAtomic *atomic)
 {
     _rwPluginRegistryDeInitObject(&atomicTKList, atomic);
@@ -718,7 +705,6 @@ static void ClumpTidyDestroyAtomic(void *object, void *data)
     RpAtomicDestroy((RpAtomic *)object);
 }
 
-/* Draft: 8 bytes short, with the same tests and arithmetic in another register allocation */
 void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
 {
     RpGeometry *geom;
@@ -748,13 +734,13 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
             RpMorphTarget *endMorphTarget;
             RwReal scale;
 
+            scale = interpolator->recipTime * interpolator->position;
             startMorphTarget = &geom->morphTarget[interpolator->startMorphTarget];
             endMorphTarget = &geom->morphTarget[interpolator->endMorphTarget];
 
-            scale = interpolator->recipTime * interpolator->position;
-
+            /* FAKEMATCH (#1877): brackets round the end radius keep VC6's lea of endMorphTarget before the fsub */
             atomic->boundingSphere.radius =
-                (endMorphTarget->boundingSphere.radius - startMorphTarget->boundingSphere.radius) * scale +
+                ((endMorphTarget->boundingSphere.radius) - startMorphTarget->boundingSphere.radius) * scale +
                 startMorphTarget->boundingSphere.radius;
 
             RwV3dSub(&atomic->boundingSphere.center, &endMorphTarget->boundingSphere.center,
@@ -770,7 +756,6 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
     }
 }
 
-/* Draft: 0x2f bytes short. The original computes the scale differently around the orthonormal test */
 const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
 {
     RwMatrix *matrix;
@@ -793,7 +778,7 @@ const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
         RwV3d *right, *up, *at;
 
         matrix = RwFrameGetLTM(frame);
-        RwV3dTransformPoints(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, 1, matrix);
+        RwV3dTransformPoint(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, matrix);
 
         if (rwMatrixTestFlags(matrix, rwMATRIXTYPEORTHONORMAL) != rwMATRIXTYPEORTHONORMAL)
         {
@@ -805,18 +790,15 @@ const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
             atomicYScale2 = RwV3dDotProduct(up, up);
             atomicZScale2 = RwV3dDotProduct(at, at);
 
-            atomicScale2 = (atomicYScale2 >= atomicZScale2) ? atomicYScale2 : atomicZScale2;
-            atomicScale2 = (atomicXScale2 >= atomicScale2) ? atomicXScale2 : atomicScale2;
+            atomicScale2 = RwRealMax3(atomicXScale2, atomicYScale2, atomicZScale2);
             rwSqrt(&atomicScale, atomicScale2);
 
-            atomicScale = atomicScale * atomic->boundingSphere.radius;
+            atomic->worldBoundingSphere.radius = atomicScale * atomic->boundingSphere.radius;
         }
         else
         {
-            atomicScale = atomic->boundingSphere.radius;
+            atomic->worldBoundingSphere.radius = atomic->boundingSphere.radius;
         }
-
-        atomic->worldBoundingSphere.radius = atomicScale;
 
         rwObjectSetPrivateFlags(atomic, rwObjectGetPrivateFlags(atomic) & ~rpATOMICPRIVATEWORLDBOUNDDIRTY);
     }
@@ -962,8 +944,7 @@ do                                                      \
 }                                                       \
 while (0)
 
-/* FAKEMATCH (#457): static in the SDK's object, and external here as the asm of the RpClumpStreamRead draft calls it */
-rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
+static rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
 {
     RwInt32 i;
 
@@ -1126,8 +1107,7 @@ RwUInt32 RpClumpStreamGetSize(RpClump *clump)
     return size;
 }
 
-/* Static in the SDK's object, and external here as the asm of the RpClumpStreamRead draft calls it */
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
 
 static RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 {
@@ -1360,7 +1340,7 @@ RpAtomic *RpAtomicStreamWrite(RpAtomic *atomic, RwStream *stream)
     return ClumpAtomicStreamWrite(atomic, &streamStatus);
 }
 
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
 {
     RwBool status;
     RwUInt32 size;
@@ -1736,12 +1716,6 @@ RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clum
     return clumpChunkInfo;
 }
 
-#ifdef NONMATCHING
-/* Draft: the original inlines RpAtomicDestroy here (cl doesn't, early=124 against 105 at /d2inlS100, where RpClumpCreate's
-   112 mustn't inline), pushes all four registers on entry and keeps the inlined RpAtomicSetGeometry's frame in radius's
-   argument slot. With RpAtomicDestroy __forceinline the body is the original's, but cl gives frame a slot of its own (push
-   ecx) and pushes ebp, esi and edi only after the first return; nesting the rest in if (geometry) moves the pushes to the
-   entry but shares the first two returns' epilogue. */
 RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 {
     RpClump *clump;
@@ -1785,6 +1759,8 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 
     RpAtomicSetFrame(atomic, frame);
     RpAtomicSetGeometry(atomic, geometry, 0);
+    /* Not in Android: PC hides the space atomic from rendering */
+    RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     RpGeometryDestroy(geometry);
 
     RpClumpAddAtomic(clump, atomic);
@@ -1792,7 +1768,6 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 
     return clump;
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../src/baframe.h"

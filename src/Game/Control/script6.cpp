@@ -566,7 +566,8 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
     return -1;
 }
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copy of CEntityScanner::GetEntitiesInRange
+// (4893d0). Its asm is still what's linked.
 // Android's, the same size as the original's. IS_ANY_PICKUP_AT_COORDS only inlines operator- with the pickup's
 // position in a local, so it subtracts from the stack where the original reads through GetCoors's pointer (fld [eax])
 // and puts its vectors one slot higher. ATTACH_CHAR_TO_CAR pushes the weapon type before storing the vector's x, not
@@ -1131,4 +1132,3 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
