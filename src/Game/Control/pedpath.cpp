@@ -194,6 +194,9 @@ void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNod
 // as separate `if`s (their failures return before the pushes), pCurrentNode = pStartNode after the search (it reads
 // pStartNode's register), the back walk testing `pCurrentNode != pTargetNode` first, `pNextNode = NULL` ahead of the
 // tests, and pCurrentNode set before the point is written.
+// The logging compiler (nlead) scores the eight PossiblyAddThisNode calls early=83, weighted=55-56 against inlT=74, so
+// they inline; Android's order (the three as inlines after CalcPedRoute), Android's `DistanceToTarget > Distance`, a
+// do-while or `for (;;)` outer loop and a while inner loop leave them inlined (0x990 bytes against 0x740).
 // A route for a ped round vehicles and objects (not with PPFLG_CANJUMPCARS) over a 40x40 grid of 0.7 m cells, centred
 // halfway between the two points; the target has to be within 85% of the grid's 28 m. aNodes[x][y]: a node pointer's
 // +-40 is the next cell in x and +-1 in y. The search spreads out from the target with a queue bucketed by distance

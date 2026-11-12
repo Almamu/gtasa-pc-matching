@@ -1384,10 +1384,9 @@ Int8 CAERadioTrackManager::ChooseMusicTrackIndex(Int8 Station)
     return MusicTrackIndex;
 }
 
-#ifdef NONMATCHING
-// Doesn't match (registers): the original keeps DJBanterIndex in esi until the 0.6 test fails and returns it from there
-// (mov eax, esi), with CurrentGameHours in bl and Station read from the stack each time; cl knows DJBanterIndex is -1
-// on that path, returns the constant and keeps Station in ebx and the hours on the stack instead
+// The banter after a special one is tried under `DJBanterIndex == -1`, ending in the one `return DJBanterIndex` the
+// 0.6 test's failure shares, and each group's lists set DJBanterIndex for one test after the group: the original
+// shares one ChooseDJBanterIndexFromList call per group.
 Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
 {
     UInt8 CurrentGameHours;
@@ -1404,14 +1403,9 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
         if (m_nSpecialDJBanterIndex == 0 ||
             (m_nSpecialDJBanterIndex == 1 && gRadioDJBanterBO[Station][0] != gRadioDJBanterBO[Station][1]))
             DJBanterIndex = gRadioDJBanterBO[Station][m_nSpecialDJBanterIndex];
-        else
-            DJBanterIndex = -1;
         break;
     case DJ_BANTER_TYPE_NEWS:
         DJBanterIndex = gnRadioStationSpecificNewsLookup[Station][m_nSpecialDJBanterIndex];
-        break;
-    default:
-        DJBanterIndex = -1;
         break;
     }
 
@@ -1429,85 +1423,65 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
             }
         }
     }
-    if (DJBanterIndex != -1)
-        return DJBanterIndex;
-
-    if (Station == RS_POLICE_BAND)
+    if (DJBanterIndex == -1)
     {
-        if (CGameLogic::LaRiotsActiveHere())
-            return ChooseDJBanterIndexFromList(RS_POLICE_BAND, gRadioDJBanterTN);
-        return ChooseDJBanterIndexFromList(RS_POLICE_BAND, gRadioDJBanterGN);
-    }
-
-    if (!CAEAudioUtility::ResolveProbability(0.6f) || CGame::currArea != AREA_MAIN_MAP)
-        return DJBanterIndex;
-
-    // Then weather banter (rain, sun, fog), banter for the time of day, and general banter
-    CurrentGameHours = CClock::GetGameClockHours();
-
-    if (CWeather::ForecastWeather(WEATHER_RAINY_COUNTRYSIDE, 3) || CWeather::ForecastWeather(WEATHER_RAINY_SF, 3))
-    {
-        if (CAEAudioUtility::ResolveProbability(0.5f))
+        if (Station == RS_POLICE_BAND)
         {
-            DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterWR);
+            if (CGameLogic::LaRiotsActiveHere())
+                return ChooseDJBanterIndexFromList(RS_POLICE_BAND, gRadioDJBanterTN);
+            return ChooseDJBanterIndexFromList(RS_POLICE_BAND, gRadioDJBanterGN);
+        }
+
+        if (CAEAudioUtility::ResolveProbability(0.6f) && CGame::currArea == AREA_MAIN_MAP)
+        {
+            // Then weather banter (rain, sun, fog), banter for the time of day, and general banter
+            CurrentGameHours = CClock::GetGameClockHours();
+
+            if (CWeather::ForecastWeather(WEATHER_RAINY_COUNTRYSIDE, 3) || CWeather::ForecastWeather(WEATHER_RAINY_SF, 3))
+            {
+                if (CAEAudioUtility::ResolveProbability(0.5f))
+                    DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterWR);
+            }
+            // the sunny banter's hours can never be true, so it never plays
+            else if ((CWeather::ForecastWeather(WEATHER_EXTRASUNNY_LA, 3) ||
+                      CWeather::ForecastWeather(WEATHER_EXTRASUNNY_SMOG_LA, 3) ||
+                      CWeather::ForecastWeather(WEATHER_EXTRASUNNY_COUNTRYSIDE, 3) ||
+                      CWeather::ForecastWeather(WEATHER_EXTRASUNNY_SF, 3) ||
+                      CWeather::ForecastWeather(WEATHER_EXTRASUNNY_VEGAS, 3) ||
+                      CWeather::ForecastWeather(WEATHER_EXTRASUNNY_DESERT, 3)) &&
+                     CurrentGameHours >= 8 && CurrentGameHours < 6)
+            {
+                if (CAEAudioUtility::ResolveProbability(0.5f))
+                    DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterWS);
+            }
+            else if (CWeather::ForecastWeather(WEATHER_FOGGY_SF, 3) && CAEAudioUtility::ResolveProbability(0.5f))
+                DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterWF);
             if (DJBanterIndex != -1)
                 return DJBanterIndex;
-        }
-    }
-    // the sunny banter's hours can never be true, so it never plays
-    else if ((CWeather::ForecastWeather(WEATHER_EXTRASUNNY_LA, 3) ||
-              CWeather::ForecastWeather(WEATHER_EXTRASUNNY_SMOG_LA, 3) ||
-              CWeather::ForecastWeather(WEATHER_EXTRASUNNY_COUNTRYSIDE, 3) ||
-              CWeather::ForecastWeather(WEATHER_EXTRASUNNY_SF, 3) ||
-              CWeather::ForecastWeather(WEATHER_EXTRASUNNY_VEGAS, 3) ||
-              CWeather::ForecastWeather(WEATHER_EXTRASUNNY_DESERT, 3)) &&
-             CurrentGameHours >= 8 && CurrentGameHours < 6)
-    {
-        if (CAEAudioUtility::ResolveProbability(0.5f))
-        {
-            DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterWS);
-            if (DJBanterIndex != -1)
-                return DJBanterIndex;
-        }
-    }
-    else if (CWeather::ForecastWeather(WEATHER_FOGGY_SF, 3) && CAEAudioUtility::ResolveProbability(0.5f))
-    {
-        DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterWF);
-        if (DJBanterIndex != -1)
-            return DJBanterIndex;
-    }
 
-    if (CurrentGameHours >= 6 && CurrentGameHours < 9)
-    {
-        if (CAEAudioUtility::ResolveProbability(0.3f))
-        {
-            DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterTM);
+            if (CurrentGameHours >= 6 && CurrentGameHours < 9)
+            {
+                if (CAEAudioUtility::ResolveProbability(0.3f))
+                    DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterTM);
+            }
+            else if (CurrentGameHours >= 18 && CurrentGameHours < 21)
+            {
+                if (CAEAudioUtility::ResolveProbability(0.3f))
+                    DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterTE);
+            }
+            else if (CurrentGameHours >= 22 || CurrentGameHours < 3)
+            {
+                if (CAEAudioUtility::ResolveProbability(0.3f))
+                    DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterTN);
+            }
             if (DJBanterIndex != -1)
                 return DJBanterIndex;
-        }
-    }
-    else if (CurrentGameHours >= 18 && CurrentGameHours < 21)
-    {
-        if (CAEAudioUtility::ResolveProbability(0.3f))
-        {
-            DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterTE);
-            if (DJBanterIndex != -1)
-                return DJBanterIndex;
-        }
-    }
-    else if (CurrentGameHours >= 22 || CurrentGameHours < 3)
-    {
-        if (CAEAudioUtility::ResolveProbability(0.3f))
-        {
-            DJBanterIndex = ChooseDJBanterIndexFromList(Station, gRadioDJBanterTN);
-            if (DJBanterIndex != -1)
-                return DJBanterIndex;
-        }
-    }
 
-    return ChooseDJBanterIndexFromList(Station, gRadioDJBanterGN);
+            return ChooseDJBanterIndexFromList(Station, gRadioDJBanterGN);
+        }
+    }
+    return DJBanterIndex;
 }
-#endif
 
 void CAERadioTrackManager::CheckForPause()
 {

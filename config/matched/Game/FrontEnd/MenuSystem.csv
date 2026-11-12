@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5807e0,src/Game/FrontEnd/MenuSystem.cpp,?CheckForSelected@CMenuSystem@@SACE@Z,matching,32,90,,,,
 580800,src/Game/FrontEnd/MenuSystem.cpp,?InputStandardMenu@CMenuSystem@@CAXE@Z,matching,976,90,,,,
 580bd0,src/Game/FrontEnd/MenuSystem.cpp,?InputGridMenu@CMenuSystem@@CAXE@Z,matching,560,90,,,,
-580e00,src/Game/FrontEnd/MenuSystem.cpp,?DisplayStandardMenu@CMenuSystem@@CAXEE@Z,nonmatching,2272,90,,,,
+580e00,src/Game/FrontEnd/MenuSystem.cpp,?DisplayStandardMenu@CMenuSystem@@CAXEE@Z,matching,2272,90,,,,
 5816e0,src/Game/FrontEnd/MenuSystem.cpp,?DisplayGridMenu@CMenuSystem@@CAXEE@Z,matching,688,90,,,,
 581990,src/Game/FrontEnd/MenuSystem.cpp,?ActivateItems@CMenuSystem@@SAXEEEEEEEEEEEEE@Z,matching,416,90,,,,
 581b30,src/Game/FrontEnd/MenuSystem.cpp,?ActivateOneItem@CMenuSystem@@SAXEEE@Z,matching,224,90,,,,

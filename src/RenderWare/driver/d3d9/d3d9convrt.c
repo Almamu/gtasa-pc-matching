@@ -260,8 +260,8 @@ _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
     return TRUE;
 }
 
-/* The original keeps TRUE in edi for the lock flags and the result and pushes ebx and edi only once past the compressed
-   check (9044's late saves); cl keeps the flags in other registers */
+/* The original tests the lock flags against TRUE (VC6 keeps it in edi, with the result), and the image depths in an
+   if chain, 32 first */
 RwBool
 _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
 {
@@ -289,13 +289,12 @@ _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
         unlockPalette = TRUE;
     }
 
-    switch (image->depth)
+    if (image->depth == 32)
     {
-    case 32:
         D3D9Image32GetFromRaster(image, raster);
-        break;
-
-    case 8:
+    }
+    else if (image->depth == 8)
+    {
         if (raster->depth == 8 && (raster->cFormat & (rwRASTERFORMATPIXELFORMATMASK >> 8)))
         {
             if (image->stride == raster->stride && raster->width == raster->stride)
@@ -331,21 +330,20 @@ _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
         }
         else
         {
-            RWERROR((E_RW_DEVICEERROR, "Conversion from non palettised rasters to 8bit images is not supported."));
+            RWERROR((E_RW_DEVICEERROR, "Conversion from non palettised rasters to 8bit images is not supported"));
         }
-        break;
-
-    default:
-        RWERROR((E_RW_DEVICEERROR, "Conversion from rasters to 4bit images is not supported."));
-        break;
+    }
+    else
+    {
+        RWERROR((E_RW_DEVICEERROR, "Conversion from rasters to 4bit images is not supported"));
     }
 
-    if (unlockPalette)
+    if (unlockPalette == TRUE)
     {
         RwRasterUnlockPalette(raster);
     }
 
-    if (unlockPixels)
+    if (unlockPixels == TRUE)
     {
         RwRasterUnlock(raster);
     }
