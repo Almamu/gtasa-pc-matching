@@ -1621,7 +1621,7 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
     else
     {
         D3DVIEWPORT9 viewport;
-        RwUInt32 flags;
+        RwUInt32 flags = 0;
 
         _rwD3D9SetRenderTarget(0, _RwD3D9RenderSurface);
         _rwD3D9SetDepthStencilSurface(_RwD3D9DepthStencilSurface);
@@ -1634,8 +1634,6 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
         viewport.MaxZ = 1.0f;
 
         IDirect3DDevice9_SetViewport(_RwD3DDevice, &viewport);
-
-        flags = 0;
 
         if (clearImage)
         {
