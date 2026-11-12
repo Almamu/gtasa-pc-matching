@@ -3103,8 +3103,8 @@ void CAutomobile::SetupSuspensionLines()
 
         posn.z += pHandling->fSuspensionUpperLimit;
         pColData->m_pLineArray[i].m_vecStart = posn;
-        posn.z += pHandling->fSuspensionLowerLimit - pHandling->fSuspensionUpperLimit -
-                  pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f;
+        posn.z += (pHandling->fSuspensionLowerLimit - pHandling->fSuspensionUpperLimit -
+                   pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f);
         pColData->m_pLineArray[i].m_vecEnd = posn;
 
         m_fSuspensionLength[i] = pHandling->fSuspensionUpperLimit - pHandling->fSuspensionLowerLimit;

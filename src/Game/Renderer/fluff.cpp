@@ -373,7 +373,7 @@ void CEscalator::Update()
 
     if (!bActive)
     {
-        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < (SpriteSize + 20.0f))
+        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < SpriteSize + 20.0f)
         {
             if (CPools::GetObjectPool().GetNoOfFreeSpaces() >
                 NumBiggerStepsNeeded1 + NumNormalStepsNeeded + NumBiggerStepsNeeded2 + 10)

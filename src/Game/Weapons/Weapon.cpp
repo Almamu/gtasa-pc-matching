@@ -2797,7 +2797,9 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
 
-    float fRange = (*pShotTarget - *pShotOrigin).Magnitude();
+    // FAKEMATCH (#2011): the brackets round the lone Magnitude() call (20 bytes off without them since Vector.h's
+    // Magnitude goes through the bracketed DotProduct; HorizontalDist's loads are scheduled differently)
+    float fRange = ((*pShotTarget - *pShotOrigin).Magnitude());
     CWorld::FindObjectsInRange(*pShotOrigin, fRange, true, &nNum, 15, ppResults, false, true, true, false, false);
 
     // BestDist is declared here, where Android declares it with the others

@@ -25,7 +25,12 @@ public:
     float NormaliseAndMag();
     void FromMultiply3X3(const class CMatrix &m, const CVector &v);
 
-    float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
+    // The squared length goes into Sqrt in parentheses, as Sqrt(DotProduct(*this, *this)) with the bracketed DotProduct
+    // below gives it (that spelling compiles the same, but as an out-of-class definition it adds a declaration and
+    // flips count-fragile functions). With them Android's text matches in CPickups::CreatePickupCoorsCloseToCoors,
+    // CPhysical::ApplyFriction and CEscalator::Update, and lone (v.Magnitude()) brackets aren't needed
+    // (docs/symptoms, "a bracketed sum inside Magnitude")
+    float Magnitude() const { return CMaths::Sqrt((MagnitudeSqr())); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
     float Magnitude2DSqr() const { return x * x + y * y; }

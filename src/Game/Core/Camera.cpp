@@ -2942,9 +2942,9 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 
 #ifdef NONMATCHING
 // 6 bytes off: the original multiplies DotPr's terms in the order x, z, y, ours z, y, x,
-// whichever order the terms are written in. Parentheses round DistApart's Magnitude() call (as a bracketed return in
-// MagnitudeSqr would give) fixed the other two places, where the original takes Source's address after loading the
-// third product for Source and Front's before its last copy (38 to 6 bytes). The DotPr order then comes right with
+// whichever order the terms are written in. Vector.h's bracketed sum inside Magnitude fixed the other two places,
+// where the original takes Source's address after loading the third product for Source and Front's before its last
+// copy (38 to 6 bytes). The DotPr order then comes right with
 // CPlaceable::GetPosition written as if/return instead of the ternary at five or more of its ten calls here (not any
 // five), which the header can't take (#1275). Not moved by: either DotProduct call bracketed, its terms written out in
 // any order with or without parentheses, its arguments turned round, MainSpeed as a reference or read in place, and 1
@@ -2986,7 +2986,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     float InterVal = CMaths::Sin(CarWeAreFocussingOnI * PI);
     float InterVal2 = CMaths::Cos(CarWeAreFocussingOnI * PI) * 0.5f + 0.5f;
 
-    float DistApart = ((pCar0->GetPosition() - pCar1->GetPosition()).Magnitude());
+    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
     Source = Source0 * InterVal2 + Source1 * (1.0f - InterVal2) - InterSide * InterVal * DistApart * 0.75f;
     Front = (Front0 * InterVal2 + Front1 * (1.0f - InterVal2)) * (1.0f - InterVal) + InterSide * InterVal;
     Front.Normalise();
@@ -6882,8 +6882,11 @@ void CCamera::UpdateSoundDistances()
 
 // PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the ceiling) where Android clamps
 // furthestClip, and inlines GetRoughDistanceToGround for vehicles only.
-// FAKEMATCH (#1855): parentheses round the three Magnitude calls (each is 26-33 bytes off without them; a bracketed
-// return in Magnitude or MagnitudeSqr breaks other matched functions)
+// FAKEMATCH (#1855): parentheses round the first lone Magnitude call. Without them the planes' DotProducts in the
+// standing-ped loop multiply x and z the other way round (26 bytes); round any one of the three calls they match, round
+// two 33 bytes, all three 7, so they work like a count rather than as the original's text. Not moved by: 1 to 4 extra
+// valued locals, a difference turned round, Android's gNonVerticalNearClipTarget * gCurDistForCam, the distance read
+// straight into the test or the product
 void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, CVector *pTarget)
 {
     static float gDistToImproveNonVerticalClip = 10.0f;
@@ -6918,7 +6921,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
                 if (h > gDist2GroundHeightTrigger)
                 {
                     float curClip = RwCameraGetNearClipPlane(Scene.camera);
-                    float dist = ((*pSource - *pTarget).Magnitude());
+                    float dist = (*pSource - *pTarget).Magnitude();
                     float proposedClip = gCurDistForCam * gFlyingVehicleNearClip;
                     float distToVehicleClip = dist * gScaleOfDistToVehicleClip;
                     proposedClip = CMaths::Min(distToVehicleClip, proposedClip);
@@ -6965,7 +6968,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
                 if (h > gDist2GroundHeightTrigger)
                 {
                     float curClip = RwCameraGetNearClipPlane(Scene.camera);
-                    float dist = ((*pSource - *pTarget).Magnitude());
+                    float dist = (*pSource - *pTarget).Magnitude();
                     float proposedClip = gCurDistForCam * gFlyingPedNearClip;
                     float distToPedClip = dist * gScaleOfDistToPedClip;
                     proposedClip = CMaths::Min(distToPedClip, proposedClip);
