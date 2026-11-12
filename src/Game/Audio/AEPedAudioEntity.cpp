@@ -299,8 +299,8 @@ void CAEPedAudioEntity::Terminate()
 #ifdef NONMATCHING
 // (gp3a, 2026-11-12) Also tried: Android's shared `case` labels (range test) alone or with a NOT_PLAYING case or a
 // `default`, the labels the other way round, a `return` in the first case, and statement-level batch variants (adjacent
-// swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-
-// local probes): still 18 bytes.
+// swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee, accessor subsets, 1-7
+// valued-local probes): still 18 bytes.
 // 18 bytes differ, 3 in each of the six bank switches: where the slot is still playing, the original pushes both of
 // CancelSoundsInBankSlot's arguments before loading `this`, and here `this` is loaded between them. The two cases have
 // a block each and are merged (the original's `dec`/`je`/`dec`/`jne`; one case label for both gives a range test
