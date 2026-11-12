@@ -716,7 +716,6 @@ static void ClumpTidyDestroyAtomic(void *object, void *data)
     RpAtomicDestroy((RpAtomic *)object);
 }
 
-/* Draft: 8 bytes short, with the same tests and arithmetic in another register allocation */
 void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
 {
     RpGeometry *geom;
@@ -746,13 +745,13 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
             RpMorphTarget *endMorphTarget;
             RwReal scale;
 
+            scale = interpolator->recipTime * interpolator->position;
             startMorphTarget = &geom->morphTarget[interpolator->startMorphTarget];
             endMorphTarget = &geom->morphTarget[interpolator->endMorphTarget];
 
-            scale = interpolator->recipTime * interpolator->position;
-
+            /* FAKEMATCH (#1877): brackets round the end radius keep VC6's lea of endMorphTarget before the fsub */
             atomic->boundingSphere.radius =
-                (endMorphTarget->boundingSphere.radius - startMorphTarget->boundingSphere.radius) * scale +
+                ((endMorphTarget->boundingSphere.radius) - startMorphTarget->boundingSphere.radius) * scale +
                 startMorphTarget->boundingSphere.radius;
 
             RwV3dSub(&atomic->boundingSphere.center, &endMorphTarget->boundingSphere.center,
