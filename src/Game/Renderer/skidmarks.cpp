@@ -119,7 +119,9 @@ void CSkidmarks::Update()
 // Everything lines up but the registers: the original walks the marks with esi on RemoveTime, 0xc79bf4, and keeps NumPoints
 // in bp, where this walks them with ebp on FadeOutTime and rereads NumPoints. Reading each of Status, NumPoints, Type,
 // FadeOutTime and RemoveTime through pSkidmark or through aSkidmarks[C] moves the walking offset between 0x148 and 0x150, but none of 128
-// combinations started the loop with the right register
+// combinations started the loop with the right register. The cases are in the original's order (its blocks run bloody, muddy,
+// sandy, default, which the data check confirms by the colour each block reads); Android's order reads the colours
+// crossed.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -140,8 +142,8 @@ void CSkidmarks::Render()
 
             switch (pSkidmark->Type)
             {
-            case SKIDMARKTYPE_DEFAULT:
-                skidColor = SKID_COLOR_DEFAULT;
+            case SKIDMARKTYPE_BLOODY:
+                skidColor = SKID_COLOR_BLOOD;
                 break;
             case SKIDMARKTYPE_MUDDY:
                 skidColor = SKID_COLOR_MUD;
@@ -149,8 +151,8 @@ void CSkidmarks::Render()
             case SKIDMARKTYPE_SANDY:
                 skidColor = SKID_COLOR_SAND;
                 break;
-            case SKIDMARKTYPE_BLOODY:
-                skidColor = SKID_COLOR_BLOOD;
+            case SKIDMARKTYPE_DEFAULT:
+                skidColor = SKID_COLOR_DEFAULT;
                 break;
             }
 
