@@ -968,6 +968,8 @@ CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed 
 // eax, and copies vDiff's y before its x. The assignment to vDiff is what gets the temporary the original has
 // (FromSubtract or an initialised vDiff are 892 bytes off). The parentheses search and 1-3 valued-local probes didn't
 // move it (2026-11-11)
+// Also tried (pass 2, 2026-11-11): the seven const float locals replaced by literals, all and one at a time: no
+// change.
 CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 {
     if (!m_pTargetPed)

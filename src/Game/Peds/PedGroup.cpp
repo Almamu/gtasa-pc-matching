@@ -1093,6 +1093,8 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
 // stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`, `!= false`, bResync as a bool8,
 // uint8 or int32, the member test the other way round, a chained assignment and 1 to 7 extra valued locals.
+// Also tried (pass 2, 2026-11-11): the loop body as `== ... continue`, an empty else, `bool bResync; bResync = false;`,
+// the bound as MAX_NUM_MEMBERS, `<= 7` or unsigned, and leaving the other draft out: no change.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();
