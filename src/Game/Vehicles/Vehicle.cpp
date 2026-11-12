@@ -3258,17 +3258,9 @@ void CVehicle::SetDriver(CPed *pPed)
                        pPed->GetMatrix().GetTranslate().y - GetMatrix().GetTranslate().y, 0.0f);
 }
 
-#ifdef NONMATCHING
-// (ntiny, 2026-11-12) A small test of this shape gives the same: cl puts `mov ecx, offset g_fx` ahead of `push this`
-// only for AddWheelSpray, the callee it can share between two branches (it merged them into one call there), and push
-// then mov for the calls made once, as with CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask's
-// constructor (TaskBasic.cpp).
-// 4 bytes: before both AddWheelSpray calls the original pushes `this` and then sets ecx to g_fx, where this sets ecx
-// first (the other AddWheel* calls come out in the original's order)
-// Also tried (2026-11-11): TRUE, 1 or bWheelInWater for the spray's `true`, a cast on this or bWheelsSpinning: no
-// change.
-// Also tried (2026-11-12): the spray's position as a CVector copy or a named local, this->m_lightingFromCollision, and
-// brackets round every call of each inline in turn: no change.
+// The first spray returns at once (Android lets it fall through to the final return): with Android's fall-through cl sets
+// ecx to g_fx before pushing `this` at both AddWheelSpray calls (the order it gives a call shared between branches),
+// where the original pushes `this` first
 bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                       bool8 bWheelInWater)
 {
@@ -3282,7 +3274,10 @@ bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceW
     if (bProduceWheelDrops || g_surfaceInfos.IsSand(WheelColPoint.GetSurfaceTypeB()))
     {
         if (bWheelInWater)
+        {
             g_fx.AddWheelSpray(this, WheelColPoint.GetPosition(), bWheelsSpinning, true, m_lightingFromCollision);
+            return NO_BURNING_RUBBER;
+        }
         else if (g_surfaceInfos.CreatesWheelGrass(WheelColPoint.GetSurfaceTypeB()))
             g_fx.AddWheelGrass(this, WheelColPoint.GetPosition(), bWheelsSpinning, m_lightingFromCollision);
         else if (g_surfaceInfos.CreatesWheelGravel(WheelColPoint.GetSurfaceTypeB()))
@@ -3310,7 +3305,6 @@ bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceW
     }
     return NO_BURNING_RUBBER;
 }
-#endif
 
 void CVehicle::AddWaterSplashParticles()
 {
