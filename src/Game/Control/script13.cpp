@@ -424,7 +424,8 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     return -1;
 }
 
-#ifdef NONMATCHING
+// (compiled in the matching build too: its copies 479d30-479d70 come out of it)
+#if 1
 // Every case's code is the original's but for the frame: ours is 0x164 bytes against the original's 0x168. The
 // original keeps vecDiff (2522) with vStartPos, CustomPlateString and the TextLabels at [esp+0x24], NoNode, NewX,
 // fHeading and the `new` temporaries at 0x30, YesNode and NewY at 0x38 and ZoneLabel alone at 0x40, so the task of
