@@ -31,9 +31,6 @@ void _rpDestroyPlatformMaterialPipelines(void);
 void _rpDestroyPlatformAtomicPipelines(void);
 void _rpDestroyPlatformWorldSectorPipelines(void);
 
-#ifdef NONMATCHING
-/* The SDK's bapipew.obj (48 build 9044) has the game's bytes, with a mov eax, 1 / pop esi / ret for each return 1; cl 13
- * merges the second into the first. */
 static int SortVertsByMaterialCB(const void *data1, const void *data2)
 {
     const SortVert *vert1 = (const SortVert *)data1;
@@ -57,7 +54,6 @@ static int SortVertsByMaterialCB(const void *data1, const void *data2)
     }
     return 0;
 }
-#endif
 
 const RpGeometry *RpGeometryIsCorrectlySorted(const RpGeometry *geometry, RwBool *result)
 {
@@ -120,8 +116,9 @@ const RpGeometry *RpGeometryIsCorrectlySorted(const RpGeometry *geometry, RwBool
     return geometry;
 }
 
-#ifdef NONMATCHING
-/* Calls, hints and branches are the SDK object's (48 build 9044), which inlines SortVertsByMaterialCB's tests in the
+/* Draft, compiled in the matching build too, though not linked: SortVertsByMaterialCB is only kept, out of line as in
+ * the original, while its caller is compiled.
+ * Calls, hints and branches are the SDK object's (48 build 9044), which inlines SortVertsByMaterialCB's tests in the
  * loops; registers and the frame differ throughout. */
 RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByMaterialCallBack callback)
 {
@@ -368,7 +365,6 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
 
     return newGeom;
 }
-#endif
 
 RxPipeline *RpWorldSetDefaultSectorPipeline(RxPipeline *pipeline)
 {
