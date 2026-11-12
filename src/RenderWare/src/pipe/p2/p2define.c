@@ -7,8 +7,6 @@
 
 static P2MemoryLimits gMemoryLimits;
 
-/* FAKEMATCH (#475): static in Android and the SDK's p2define.obj, but a draft, and the matching build can't declare a
- * static it doesn't define */
 static RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
 
 void *StalacTiteAlloc(RwUInt32 size)
@@ -88,8 +86,10 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
 }
 
 /* FAKEMATCH (#475): ReallocAndFixupSuperBlock, _NodeCreate and PipelineTopSort are static in Android and in the SDK's
- * p2define.obj. _NodeCreate is a draft, and the others are only called from drafts (RxLockedPipeUnlock), so as statics
- * the matching build would drop them. LockPipelineExpandData is static again: RxPipelineLock and RxPipelineClone call it */
+ * p2define.obj. _NodeCreate is a draft, and PipelineTopSort is only called from a draft, so as a static the matching
+ * build would drop it. As a static, VC6 inlines ReallocAndFixupSuperBlock into RxPipelineLock while RxLockedPipeUnlock,
+ * its other caller, is a draft (with the draft compiled, it matches). LockPipelineExpandData and _NodeClone are static
+ * again: matched functions call them */
 RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 {
     void *oldBlock, *newBlock;
