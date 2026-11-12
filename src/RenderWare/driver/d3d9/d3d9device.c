@@ -780,7 +780,8 @@ D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 i
 
         /* Flush to zero off. FAKEMATCH (#993): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), or inline asm
            like this. VC6 makes the C and a byte one (and ch, 7Fh, or and ah, 7Fh between two one-line __asm statements),
-           with the mask written either way, the value volatile or signed, where the original's is a dword one */
+           with the mask written either way or the value signed, where the original's is a dword one (a volatile local
+           doesn't match either) */
         __asm
         {
             stmxcsr mxcsr
