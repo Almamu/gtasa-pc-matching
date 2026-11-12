@@ -793,6 +793,8 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // other orders, Right copied by component in each order, 1-7 extra valued locals, the position copied as a CVector or
 // through GetTranslate(), or a parentheses greedy over every statement. Left outside NONMATCHING for
 // PlayBackThisFrameInterpolation.
+// Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
+// (nr2/pg3.py): no change.
 void sub_45d060()
 {
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);

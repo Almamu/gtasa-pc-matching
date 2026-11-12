@@ -361,6 +361,9 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 // where it's set or set to NULL at its declaration, the parent read before the matrix copy, a for loop, `!= NULL` and
 // 0 to 8 valued-local probes didn't move it. The Abs's sum in parentheses puts `pop edi` after `fsub st(3)` and
 // `mov ecx, 4` after the `fld` of m_fTrailerSuspensionForce, as the original has them (38 bytes without)
+// Also tried (2026-11-12): the loop with a break, as a for, as a do-while inside an if, with the pFrame test in its
+// condition; pFrame set after the matrix copy or ahead of the if and tested there; brackets round every call of each
+// inline in turn; a parentheses search with product terms (nr2/pg3.py): no change.
 void CTrailer::SetupSuspensionLines()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());

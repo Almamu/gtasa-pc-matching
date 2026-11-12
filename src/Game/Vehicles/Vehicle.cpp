@@ -3266,6 +3266,8 @@ void CVehicle::SetDriver(CPed *pPed)
 // first (the other AddWheel* calls come out in the original's order)
 // Also tried (2026-11-11): TRUE, 1 or bWheelInWater for the spray's `true`, a cast on this or bWheelsSpinning: no
 // change.
+// Also tried (2026-11-12): the spray's position as a CVector copy or a named local, this->m_lightingFromCollision, and
+// brackets round every call of each inline in turn: no change.
 bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                       bool8 bWheelInWater)
 {
@@ -3607,6 +3609,8 @@ static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 // PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
 // angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
 // DotProduct takes the speed first.
+// Also tried (2026-11-12): brackets round every Pow call (21 bytes) then a parentheses search with product terms
+// (nr2/pg3.py) from there, and (*m_pMat) for GetMatrix() at each single site: nothing better.
 void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
                                   bool bBoatGrounded)
 {
@@ -6169,6 +6173,10 @@ static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
 // round the product or the Max, and the magnitude divided by the Max don't give it
 // Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
 // and fMass's quotients or right-hand side in parentheses, as UpdateTractorLink matches with them: no change.
+// Also tried (2026-11-12): the Max's factors swapped, TOW_TRAILER_MAX_POS_DIFF as a function-local static const, MAX(),
+// the magnitude or the Max in brackets, CTimer::ms_fTimeStep read directly, (*m_pMat) for GetMatrix() at each subset of
+// the sites, brackets round every call of each inline in turn and a parentheses search with product terms (nr2/pg3.py):
+// no change.
 void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
@@ -6736,6 +6744,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 // QUADBIKE; vel.z's two factors stay apart and there's no + 0.0f; the particle count is MAX(1, ...).
 // Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a
 // time): no change.
+// Also tried (2026-11-12): brackets round every call of each inline in turn, a parentheses search with product terms
+// (nr2/pg3.py), and (*m_pMat) for GetMatrix() at each one or two of the 17 sites: no change.
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
@@ -6980,6 +6990,9 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
 // vectors' first use and pushes edi only after the early returns. PC differs from Android in: the collision vertices
 // are compressed (1/128 to a unit) and each is decompressed into a temporary that's copied; CenterCoors is declared
 // where it's built.
+// Also tried (2026-11-12): brackets round both DotProduct calls plus `ToCamVector *= (2.0f / DistToCar);` give 21 bytes
+// (from a parentheses search, nr2/pg3.py; no closer from there); (*m_pMat) for GetMatrix() at each subset of the six
+// sites: no change.
 void CVehicle::DoSunGlare()
 {
     if (m_nPhysicalFlags.bRenderScorched)

@@ -1576,6 +1576,8 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
 // The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
+// Also tried (2026-11-12): CTrainNode::GetCoors() at each distance, brackets round each Magnitude2D statement and round
+// every call of each inline in turn, and a parentheses search with product terms (nr2/pg3.py): no change.
 void CTrain::DoTrainGenerationAndRemoval()
 {
     float CamFromTrackToCreateTrain, Dist;
