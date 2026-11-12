@@ -111,9 +111,9 @@ public:
     bool DoOpenDoorBeforeGettingIn() const { return (m_specialFlags & 0x40) == 0; }
     bool RunSpecialLockedDoor() const { return (m_specialFlags & 0x20) ? true : false; }
     // from ProcessDrivingAnims's inlined copy (CVehicle)
-    bool UseKartDriveAnims() const { return (m_specialFlags & 0x4) != 0; }
+    bool UseKartDriveAnims() const { return (m_specialFlags & 0x4) ? true : false; }
     // the body is from its inlined copy (CTaskSimpleCarDrive::ProcessArmBopping)
-    bool UseTruckDriveAnims() const { return (m_specialFlags & 0x8) != 0; }
+    bool UseTruckDriveAnims() const { return (m_specialFlags & 0x8) ? true : false; }
 };
 
 class CVehicleAnimGroupData

@@ -34,6 +34,7 @@ _ZN4CHud4DrawEv,__placed_f58fae0,0
 _ZN4CHud8ShutdownEv,__placed_f588850,0
 _ZN4CHud9DrawRadarEv,__placed_f58a330,0
 _sub_588820,__placed_f588820,0
+_sub_588840,__placed_f588840,0
 drawTripSkipText,__placed_f58a160,0
 loc_588856,__placed_f588850,6
 loc_588b00,__placed_f588a50,176

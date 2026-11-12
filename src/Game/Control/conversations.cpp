@@ -738,13 +738,13 @@ Bool8 CPed::PedIsReadyForConversation(bool bRandomConversation)
     if (bRandomConversation && FindPlayerPed(-1)->GetWantedLevel())
         return false;
 
-    if (m_eMoveState == 5 || m_eMoveState == 6 || m_eMoveState == 7)
+    if (GetMoveState() == PEDMOVE_JOG || GetMoveState() == PEDMOVE_RUN || GetMoveState() == PEDMOVE_SPRINT)
         return false;
 
     if (CharCreatedBy != MISSION_CHAR)
     {
         if (GetPedIntelligence()->FindTaskByType(1204) ||
-            GetPedIntelligence()->GetEventGroup().GetEventOfType(19))
+            GetPedIntelligence()->GetEventOfType(19))
             return false;
     }
 

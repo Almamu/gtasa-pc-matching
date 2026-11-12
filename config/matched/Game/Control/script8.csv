@@ -1,5 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 470030,src/Game/Control/script8.cpp,?GetTurnSpeed@CPhysical@@QBEABVCVector@@XZ,matching,16,90,,,,
+48de40,src/Game/Control/script8.cpp,_acosf,matching,16,90,,,,
+48de50,src/Game/Control/script8.cpp,?ACos@CMaths@@SAMM@Z,matching,16,90,,,,
 48de60,src/Game/Control/script8.cpp,??1CTaskSimpleRunAnim@@UAE@XZ,matching,16,90,,,,
 48dea0,src/Game/Control/script8.cpp,?GetTaskType@CTaskSimpleRunAnim@@UBEHXZ,matching,16,90,,,,
 48deb0,src/Game/Control/script8.cpp,?Clone@CTaskSimpleCower@@UBEPAVCTask@@XZ,matching,112,90,8384d0,32,cc,8384d0

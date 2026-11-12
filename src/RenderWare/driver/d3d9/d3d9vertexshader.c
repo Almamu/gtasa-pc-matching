@@ -247,6 +247,877 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
 }
 #endif
 
+#ifdef NONMATCHING
+/* D3DX's shader assembler, for the draft below only */
+#include "../../../../deps/dx90bsdk/sdk/Include/d3dx9shader.h"
+
+/* Writes a vertex shader for the descriptor in assembly, works out where its constants go (dispatch) and assembles
+   it. Written from the asm: the SDK's d3d9vertexshader.obj doesn't have the game's bytes for it, so it's only a
+   guide to the names of the statics (TextArray, elements, maskelements, replicateelements). Draft under VC6: the
+   same statements in the same order, its code ending 0x27 bytes before the original's (0x1bf0 to 0x1bc9, jump
+   tables after both). The frame's slots and the prologue's order differ from the start (the original sets the
+   -1 offsets between its pushes), the skinning loops' mul and mad arms share their tail calls in the original, and
+   the effect switch's arms and the normal map path's colour outputs are laid out differently; in that path the
+   original also tests a slot that holds effect - 1 where this has normalizeNormals, which is worth checking */
+void *
+_rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
+{
+    static RwChar TextArray[4096];
+    static const RwChar elements[4] = {'x', 'y', 'z', 'w'};
+    static const RwChar *maskelements[4] = {"x", "xy", "xyz", "xyzw"};
+    static const RwChar *replicateelements[4] = {"xxx", "yyy", "zzz", "www"};
+
+    const RwChar *normalReg = NULL;
+    const RwChar *posReg;
+    RwChar *pText;
+    RwBool useNormals = FALSE;
+    RwBool useTangents = FALSE;
+    LPD3DXBUFFER code = NULL;
+    void *shader = NULL;
+    RwUInt32 numWeights, normalizeNormals, modulateMaterial, effect, fogMode;
+    RwUInt32 constant, offsetPointLights, offsetSpotLights;
+    RwUInt32 numLights, base, numLightsGroup, i;
+    RwUInt32 offset;
+
+    numWeights = desc->numWeights;
+    normalizeNormals = desc->normalizeNormals;
+    modulateMaterial = desc->modulateMaterial;
+    effect = desc->effect;
+    fogMode = desc->fogMode;
+
+    offsetPointLights = (RwUInt32)-1;
+    offsetSpotLights = (RwUInt32)-1;
+
+    /* Lighting and the effects that need normals */
+    if (desc->numDirectionalLights || desc->numPointLights || desc->numSpotLights ||
+        effect == rwD3D9VERTEXSHADEREFFECT_BUMPMAP || effect == rwD3D9VERTEXSHADEREFFECT_ENVMAP ||
+        effect == rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP || effect == rwD3D9VERTEXSHADEREFFECT_NORMALMAP ||
+        effect == rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP || effect == rwD3D9VERTEXSHADEREFFECT_CUBEMAP ||
+        effect == rwD3D9VERTEXSHADEREFFECT_BUMPCUBEMAP)
+    {
+        if (desc->normals)
+        {
+            useNormals = TRUE;
+
+            if (effect == rwD3D9VERTEXSHADEREFFECT_NORMALMAP || effect == rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP)
+            {
+                useTangents = TRUE;
+            }
+        }
+    }
+
+    /* Where the constants go */
+    memset(dispatch, 0xFF, sizeof(_rpD3D9VertexShaderDispatchDescriptor));
+
+    constant = RWD3D9VSCONST_LIGHTS_OFFSET;
+
+    if (desc->numDirectionalLights)
+    {
+        constant = RWD3D9VSCONST_LIGHTS_OFFSET + desc->numDirectionalLights * 2;
+    }
+
+    if (desc->numPointLights)
+    {
+        offsetPointLights = constant;
+        constant += ((RwInt32)(desc->numPointLights + 3)) / 4 + desc->numPointLights * 2;
+    }
+
+    if (desc->numSpotLights)
+    {
+        offsetSpotLights = constant;
+        constant += ((RwInt32)(desc->numSpotLights + 3)) / 4 + desc->numSpotLights * 4;
+    }
+
+    if (modulateMaterial)
+    {
+        dispatch->offsetMaterialColor = (RwUInt8)constant;
+        constant++;
+    }
+
+    if ((RwInt32)fogMode > 0)
+    {
+        dispatch->offsetFogRange = (RwUInt8)constant;
+        constant++;
+    }
+
+    if (desc->morphing)
+    {
+        dispatch->offsetMorphingCoef = (RwUInt8)constant;
+        constant++;
+    }
+
+    if (numWeights > 0)
+    {
+        dispatch->offsetBoneMatrices = (RwUInt8)constant;
+    }
+
+    if (effect != rwD3D9VERTEXSHADEREFFECT_NONE && D3D9NumConstantsEffect[effect] != 0)
+    {
+        if (numWeights > 0)
+        {
+            dispatch->offsetEffect = (RwUInt8)(_rwD3D9VertexShaderMaxConstants - D3D9NumConstantsEffect[effect]);
+        }
+        else
+        {
+            dispatch->offsetEffect = (RwUInt8)constant;
+            constant += D3D9NumConstantsEffect[effect];
+        }
+    }
+
+    /* The version */
+    switch (D3D9UseVersion)
+    {
+        case 0x0a:
+            pText = TextArray + rwsprintf(TextArray, "vs_1_1\n");
+            break;
+
+        case 0x14:
+            pText = TextArray + rwsprintf(TextArray, "vs_2_0\n");
+            break;
+
+        case 0x19:
+            pText = TextArray + rwsprintf(TextArray, "vs_2_x\n");
+            break;
+
+        default:
+            return NULL;
+    }
+
+    /* The declarations */
+    pText += rwsprintf(pText, "dcl_position0 v0\n");
+
+    if (numWeights > 0)
+    {
+        if (numWeights > 1)
+        {
+            pText += rwsprintf(pText, "dcl_blendweight0 v1\n");
+        }
+
+        pText += rwsprintf(pText, "dcl_blendindices0 v2\n");
+    }
+
+    if (desc->prelit)
+    {
+        pText += rwsprintf(pText, "dcl_color0 v4\n");
+    }
+
+    if (useNormals)
+    {
+        pText += rwsprintf(pText, "dcl_normal0 v3\n");
+    }
+
+    if (useTangents)
+    {
+        pText += rwsprintf(pText, "dcl_tangent0 v13\n");
+    }
+
+    switch (effect)
+    {
+        case rwD3D9VERTEXSHADEREFFECT_BUMPMAP:
+        case rwD3D9VERTEXSHADEREFFECT_ENVMAP:
+        case rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP:
+        case rwD3D9VERTEXSHADEREFFECT_DUALREPLICATE:
+        case rwD3D9VERTEXSHADEREFFECT_UVANIM:
+        case rwD3D9VERTEXSHADEREFFECT_CUBEMAP:
+        case rwD3D9VERTEXSHADEREFFECT_BUMPCUBEMAP:
+            if (desc->numTexCoords)
+            {
+                pText += rwsprintf(pText, "dcl_texcoord0 v5\n");
+            }
+            break;
+
+        case rwD3D9VERTEXSHADEREFFECT_DUAL:
+        case rwD3D9VERTEXSHADEREFFECT_DUALUVANIM:
+            if (desc->numTexCoords > 1)
+            {
+                pText += rwsprintf(pText, "dcl_texcoord1 v6\n");
+            }
+            break;
+
+        default:
+            for (i = 0; i < desc->numTexCoords; i++)
+            {
+                pText += rwsprintf(pText, "dcl_texcoord%u v%u\n", i, i + 5);
+            }
+            break;
+    }
+
+    if (desc->morphing)
+    {
+        pText += rwsprintf(pText, "dcl_position1 v14\n");
+
+        if (useNormals)
+        {
+            pText += rwsprintf(pText, "dcl_normal1 v15\n");
+        }
+    }
+
+    /* The position (and normal): morphed, skinned, or as they are */
+    posReg = "v0";
+
+    if (useNormals)
+    {
+        normalReg = "v3";
+    }
+
+    if (!desc->morphing && numWeights == 0)
+    {
+        pText += rwsprintf(pText, "m4x4 oPos.xyzw, v0, c[0]\n");
+    }
+    else
+    {
+        if (desc->morphing)
+        {
+            offset = dispatch->offsetMorphingCoef;
+
+            if (numWeights == 0)
+            {
+                pText += rwsprintf(pText, "mul r3, v0, c[%d].x\n", offset);
+                pText += rwsprintf(pText, "mad r3, v14, c[%d].y, r3\n", offset);
+                posReg = "r3";
+
+                if (useNormals)
+                {
+                    pText += rwsprintf(pText, "mul r5, v3, c[%d].x\n", offset);
+                    pText += rwsprintf(pText, "mad r5, v15, c[%d].y, r5\n", offset);
+                    normalReg = "r5";
+                }
+            }
+            else
+            {
+                pText += rwsprintf(pText, "mul r2, v0, c[%d].x\n", offset);
+                pText += rwsprintf(pText, "mad r2, v14, c[%d].y, r2\n", offset);
+                posReg = "r2";
+
+                if (useNormals)
+                {
+                    pText += rwsprintf(pText, "mul r4, v3, c[%d].x\n", offset);
+                    pText += rwsprintf(pText, "mad r4, v15, c[%d].y, r4\n", offset);
+                    normalReg = "r4";
+                }
+            }
+        }
+
+        if (numWeights > 0)
+        {
+            if (numWeights == 1)
+            {
+                if (D3D9UseVersion == 0x0a)
+                {
+                    pText += rwsprintf(pText, "mov a0.x, v2.x\n");
+                }
+                else
+                {
+                    pText += rwsprintf(pText, "mova a0.x, v2.x\n");
+                }
+
+                pText += rwsprintf(pText, "m4x3 r3.xyz, %s, c[a0.x + %d]\n", posReg, constant);
+
+                if (useNormals)
+                {
+                    pText += rwsprintf(pText, "m3x3 r5.xyz, %s, c[a0.x + %d]\n", normalReg, constant);
+                }
+            }
+            else if (useNormals)
+            {
+                /* Blend the bone matrices first, then transform both */
+                if (D3D9UseVersion >= 0x14)
+                {
+                    pText += rwsprintf(pText, "mova a0.%s, v2\n", maskelements[numWeights - 1]);
+
+                    for (i = 0; i < numWeights; i++)
+                    {
+                        if (i == 0)
+                        {
+                            pText += rwsprintf(pText, "mul r8, v1.%c, c[a0.%c + %d]\n", elements[i], elements[i],
+                                               constant);
+                            pText += rwsprintf(pText, "mul r9, v1.%c, c[a0.%c + %d]\n", elements[i], elements[i],
+                                               constant + 1);
+                            pText += rwsprintf(pText, "mul r10, v1.%c, c[a0.%c + %d]\n", elements[i], elements[i],
+                                               constant + 2);
+                        }
+                        else
+                        {
+                            pText += rwsprintf(pText, "mad r8, v1.%c, c[a0.%c + %d], r8\n", elements[i], elements[i],
+                                               constant);
+                            pText += rwsprintf(pText, "mad r9, v1.%c, c[a0.%c + %d], r9\n", elements[i], elements[i],
+                                               constant + 1);
+                            pText += rwsprintf(pText, "mad r10, v1.%c, c[a0.%c + %d], r10\n", elements[i],
+                                               elements[i], constant + 2);
+                        }
+                    }
+                }
+                else
+                {
+                    for (i = 0; i < numWeights; i++)
+                    {
+                        pText += rwsprintf(pText, "mov a0.x, v2.%c\n", elements[i]);
+
+                        if (i == 0)
+                        {
+                            pText += rwsprintf(pText, "mul r8, v1.%c, c[a0.x + %d]\n", elements[i], constant);
+                            pText += rwsprintf(pText, "mul r9, v1.%c, c[a0.x + %d]\n", elements[i], constant + 1);
+                            pText += rwsprintf(pText, "mul r10, v1.%c, c[a0.x + %d]\n", elements[i], constant + 2);
+                        }
+                        else
+                        {
+                            pText += rwsprintf(pText, "mad r8, v1.%c, c[a0.x + %d], r8\n", elements[i], constant);
+                            pText += rwsprintf(pText, "mad r9, v1.%c, c[a0.x + %d], r9\n", elements[i], constant + 1);
+                            pText += rwsprintf(pText, "mad r10, v1.%c, c[a0.x + %d], r10\n", elements[i],
+                                               constant + 2);
+                        }
+                    }
+                }
+
+                pText += rwsprintf(pText, "m4x3 r3.xyz, %s, r8\n", posReg);
+                pText += rwsprintf(pText, "m3x3 r5.xyz, %s, r8\n", normalReg);
+            }
+            else
+            {
+                /* Transform by each bone and blend the results */
+                if (D3D9UseVersion >= 0x14)
+                {
+                    pText += rwsprintf(pText, "mova a0.%s, v2\n", maskelements[numWeights - 1]);
+
+                    for (i = 0; i < numWeights; i++)
+                    {
+                        pText += rwsprintf(pText, "m4x3 r5.xyz, %s, c[a0.%c + %d]\n", posReg, elements[i], constant);
+
+                        if (i == 0)
+                        {
+                            pText += rwsprintf(pText, "mul r3.xyz, v1.%c, r5.xyz\n", elements[i]);
+                        }
+                        else
+                        {
+                            pText += rwsprintf(pText, "mad r3.xyz, v1.%c, r5.xyz, r3.xyz\n", elements[i]);
+                        }
+                    }
+                }
+                else
+                {
+                    for (i = 0; i < numWeights; i++)
+                    {
+                        pText += rwsprintf(pText, "mov a0.x, v2.%c\n", elements[i]);
+                        pText += rwsprintf(pText, "m4x3 r5.xyz, %s, c[a0.x + %d]\n", posReg, constant);
+
+                        if (i == 0)
+                        {
+                            pText += rwsprintf(pText, "mul r3.xyz, v1.%c, r5.xyz\n", elements[i]);
+                        }
+                        else
+                        {
+                            pText += rwsprintf(pText, "mad r3.xyz, v1.%c, r5.xyz, r3.xyz\n", elements[i]);
+                        }
+                    }
+                }
+            }
+
+            posReg = "r3";
+
+            if (useNormals)
+            {
+                normalReg = "r5";
+            }
+        }
+
+        pText += rwsprintf(pText, "mov r3.w, v0.w\n");
+        pText += rwsprintf(pText, "m4x4 oPos.xyzw, r3, c[0]\n");
+    }
+
+    /* Fog */
+    if ((RwInt32)fogMode > 0)
+    {
+        offset = dispatch->offsetFogRange;
+
+        pText += rwsprintf(pText, "dp4 r0.w, %s, c[3]\n", posReg);
+
+        switch (fogMode)
+        {
+            case rwD3D9VERTEXSHADERFOG_LINEAR:
+                pText += rwsprintf(pText, "mad oFog, r0.w, c[%d].x, c[%d].y\n", offset, offset);
+                break;
+
+            case rwD3D9VERTEXSHADERFOG_EXP:
+                pText += rwsprintf(pText, "mul r0.w, r0.w, c[%d].x\n", offset);
+                pText += rwsprintf(pText, "expp r0.w, r0.w\n");
+                pText += rwsprintf(pText, "rcp oFog, r0.w\n");
+                break;
+
+            case rwD3D9VERTEXSHADERFOG_EXP2:
+                pText += rwsprintf(pText, "mul r0.w, r0.w, c[%d].x\n", offset);
+                pText += rwsprintf(pText, "mul r0.w, r0.w, r0.w\n");
+                pText += rwsprintf(pText, "expp r0.w, r0.w\n");
+                pText += rwsprintf(pText, "rcp oFog, r0.w\n");
+                break;
+        }
+    }
+
+    if (useNormals && normalizeNormals)
+    {
+        pText += rwsprintf(pText, "dp3 r5.w, %s, %s\n", normalReg, normalReg);
+        pText += rwsprintf(pText, "rsq r5.w, r5.w\n");
+        pText += rwsprintf(pText, "mul r5.xyz, %s, r5.w\n", normalReg);
+        normalReg = "r5";
+    }
+
+    if (!useTangents)
+    {
+        /* Vertex lighting */
+        numLights = desc->numDirectionalLights + desc->numPointLights + desc->numSpotLights;
+
+        if (useNormals && numLights > 0)
+        {
+            if (desc->prelit)
+            {
+                pText += rwsprintf(pText, "add r11, v4, c[4]\n");
+            }
+            else
+            {
+                pText += rwsprintf(pText, "mov r11, c[4]\n");
+            }
+
+            /* Directional lights, four at a time */
+            constant = RWD3D9VSCONST_LIGHTS_OFFSET + 1;
+
+            for (base = 0; base < desc->numDirectionalLights; base += 4)
+            {
+                numLightsGroup = desc->numDirectionalLights - base;
+                if (numLightsGroup > 4)
+                {
+                    numLightsGroup = 4;
+                }
+
+                for (i = 0; i < numLightsGroup; i++)
+                {
+                    pText += rwsprintf(pText, "dp3 r6.%c, c[%d], %s\n", elements[i], constant - 1 + i * 2, normalReg);
+                }
+
+                pText += rwsprintf(pText, "max r6.%s, c[5].w, -r6.%s\n", maskelements[numLightsGroup - 1],
+                                   maskelements[numLightsGroup - 1]);
+
+                for (i = 0; i < numLightsGroup; i++)
+                {
+                    if (numLights <= 1 && !modulateMaterial)
+                    {
+                        pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n", constant + i * 2, elements[i]);
+                    }
+                    else
+                    {
+                        pText += rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n", constant + i * 2,
+                                           replicateelements[i]);
+                    }
+
+                    numLights--;
+                }
+
+                constant += 8;
+            }
+
+            /* Point lights, four at a time, each group with its ranges in a constant of its own */
+            for (base = 0; base < desc->numPointLights; base += 4)
+            {
+                const RwChar *mask;
+
+                numLightsGroup = desc->numPointLights - base;
+                if (numLightsGroup > 4)
+                {
+                    numLightsGroup = 4;
+                }
+
+                for (i = 0; i < numLightsGroup; i++)
+                {
+                    pText += rwsprintf(pText, "add r7.xyz, -c[%d].xyz, %s.xyz\n", offsetPointLights + 1 + i * 2,
+                                       posReg);
+                    pText += rwsprintf(pText, "dp3 r1.%c, r7, r7\n", elements[i]);
+                    pText += rwsprintf(pText, "rsq r1.%c, r1.%c\n", elements[i], elements[i]);
+                    pText += rwsprintf(pText, "dp3 r6.%c, %s, r7\n", elements[i], normalReg);
+                }
+
+                mask = maskelements[numLightsGroup - 1];
+
+                pText += rwsprintf(pText, "max r8.%s, c[%d].%s, r1.%s\n", mask, offsetPointLights, mask, mask);
+                pText += rwsprintf(pText, "max r6.%s, c[%d].wwww, -r6.%s\n", mask, offsetPointLights + 1, mask);
+                pText += rwsprintf(pText, "add r8.%s, -c[%d].%s, r8.%s\n", mask, offsetPointLights, mask, mask);
+                pText += rwsprintf(pText, "mul r6.%s, r6.%s, r8.%s\n", mask, mask, mask);
+
+                for (i = 0; i < numLightsGroup; i++)
+                {
+                    if (numLights <= 1 && !modulateMaterial)
+                    {
+                        pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n", offsetPointLights + 2 + i * 2,
+                                           elements[i]);
+                    }
+                    else
+                    {
+                        pText += rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n",
+                                           offsetPointLights + 2 + i * 2, replicateelements[i]);
+                    }
+
+                    numLights--;
+                }
+
+                offsetPointLights += numLightsGroup * 2 + 1;
+            }
+
+            /* Spot lights, four at a time */
+            for (base = 0; base < desc->numSpotLights; base += 4)
+            {
+                const RwChar *mask;
+
+                numLightsGroup = desc->numSpotLights - base;
+                if (numLightsGroup > 4)
+                {
+                    numLightsGroup = 4;
+                }
+
+                for (i = 0; i < numLightsGroup; i++)
+                {
+                    pText += rwsprintf(pText, "add r7.xyz, -c[%d].xyz, %s.xyz\n", offsetSpotLights + 1 + i * 4,
+                                       posReg);
+                    pText += rwsprintf(pText, "dp3 r1.%c, r7, r7\n", elements[i]);
+                    pText += rwsprintf(pText, "rsq r1.%c, r1.%c\n", elements[i], elements[i]);
+                    pText += rwsprintf(pText, "dp3 r6.%c, %s, r7\n", elements[i], normalReg);
+                    pText += rwsprintf(pText, "mul r7.xyz, r7.xyz, r1.%c\n", elements[i]);
+                    pText += rwsprintf(pText, "dp3 r7.w, r7, c[%d]\n", offsetSpotLights + 2 + i * 4);
+                    pText += rwsprintf(pText, "mad r9.%c, r7.w, c[%d].x, c[%d].y\n", elements[i],
+                                       offsetSpotLights + 3 + i * 4, offsetSpotLights + 3 + i * 4);
+                }
+
+                mask = maskelements[numLightsGroup - 1];
+
+                pText += rwsprintf(pText, "max r8.%s, c[%d].%s, r1.%s\n", mask, offsetSpotLights, mask, mask);
+                pText += rwsprintf(pText, "max r9.%s, c[%d].wwww, r9.%s\n", mask, offsetSpotLights + 1, mask);
+                pText += rwsprintf(pText, "max r6.%s, c[%d].wwww, -r6.%s\n", mask, offsetSpotLights + 1, mask);
+                pText += rwsprintf(pText, "add r8.%s, -c[%d].%s, r8.%s\n", mask, offsetSpotLights, mask, mask);
+                pText += rwsprintf(pText, "mul r6.%s, r6.%s, r8.%s\n", mask, mask, mask);
+                pText += rwsprintf(pText, "mul r6.%s, r6.%s, r9.%s\n", mask, mask, mask);
+
+                for (i = 0; i < numLightsGroup; i++)
+                {
+                    if (numLights <= 1 && !modulateMaterial)
+                    {
+                        pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n", offsetSpotLights + 4 + i * 4,
+                                           elements[i]);
+                    }
+                    else
+                    {
+                        pText += rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n",
+                                           offsetSpotLights + 4 + i * 4, replicateelements[i]);
+                    }
+
+                    numLights--;
+                }
+
+                offsetSpotLights += numLightsGroup * 4 + 1;
+            }
+
+            if (modulateMaterial)
+            {
+                pText += rwsprintf(pText, "mul oD0, r11, c[%d]\n", dispatch->offsetMaterialColor);
+            }
+        }
+        else if (modulateMaterial)
+        {
+            if (desc->prelit)
+            {
+                pText += rwsprintf(pText, "add r11, v4, c[4]\n");
+            }
+            else
+            {
+                pText += rwsprintf(pText, "mov r11, c[4]\n");
+            }
+
+            pText += rwsprintf(pText, "mul oD0, r11, c[%d]\n", dispatch->offsetMaterialColor);
+        }
+        else if (desc->prelit)
+        {
+            pText += rwsprintf(pText, "add oD0, v4, c[4]\n");
+        }
+        else
+        {
+            pText += rwsprintf(pText, "mov oD0, c[4]\n");
+        }
+    }
+    else
+    {
+        /* Normal maps: the light in tangent space, into a texture coordinate (or the colours) */
+        if (numWeights > 0)
+        {
+            if (numWeights == 1)
+            {
+                pText += rwsprintf(pText, "m3x3 r4.xyz, v13, c[a0.x + %d]\n", constant);
+            }
+            else
+            {
+                pText += rwsprintf(pText, "m3x3 r4.xyz, v13, r8\n");
+            }
+
+            if (normalizeNormals)
+            {
+                pText += rwsprintf(pText, "dp3 r4.w, r4, r4\n");
+                pText += rwsprintf(pText, "rsq r4.w, r4.w\n");
+                pText += rwsprintf(pText, "mul r4.xyz, r4, r4.w\n");
+            }
+
+            pText += rwsprintf(pText, "slt r4.w, v13.w, v13.w\n");
+        }
+        else
+        {
+            pText += rwsprintf(pText, "mov r4, v13\n");
+        }
+
+        if (desc->morphing || numWeights > 0)
+        {
+            pText += rwsprintf(pText, "mov %s.w, v3.w\n", normalReg);
+        }
+
+        pText += rwsprintf(pText, "mul r2, r4.zxyw, %s.yzxw\n", normalReg);
+        pText += rwsprintf(pText, "mad r2, r4.yzxw, %s.zxyw, -r2\n", normalReg);
+
+        if (normalizeNormals)
+        {
+            pText += rwsprintf(pText, "dp3 r2.w, r2, r2\n");
+            pText += rwsprintf(pText, "rsq r2.w, r2.w\n");
+            pText += rwsprintf(pText, "mul r2.xyz, r2, r2.w\n");
+        }
+
+        if (desc->prelit)
+        {
+            pText += rwsprintf(pText, "mov oD0, v4\n");
+        }
+
+        if (desc->numDirectionalLights)
+        {
+            pText += rwsprintf(pText, "dp3 r1.x, c[5], r4\n");
+            pText += rwsprintf(pText, "dp3 r1.y, c[5], r2\n");
+            pText += rwsprintf(pText, "dp3 r1.z, c[5], %s\n", normalReg);
+            pText += rwsprintf(pText, "dp3 r1.w, r1, r1\n");
+            pText += rwsprintf(pText, "rsq r1.w, r1.w\n");
+            pText += rwsprintf(pText, "mul r1.xyz, r1, r1.w\n");
+
+            if (effect != rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP)
+            {
+                pText += rwsprintf(pText, "mad oT2.xyz, r1, c[5].w, c[5].w\n");
+            }
+            else if (desc->prelit)
+            {
+                pText += rwsprintf(pText, "mad oD1.xyz, r1, c[5].w, c[5].w\n");
+            }
+            else
+            {
+                pText += rwsprintf(pText, "mad oD0.xyz, r1, c[5].w, c[5].w\n");
+            }
+        }
+        else if (desc->numPointLights)
+        {
+            pText += rwsprintf(pText, "add r7.xyz, -c[1 + 5].xyz, %s.xyz\n", posReg);
+            pText += rwsprintf(pText, "dp3 r7.w, r7, r7\n");
+            pText += rwsprintf(pText, "rsq r7.w, r7.w\n");
+            pText += rwsprintf(pText, "mul r7.xyz, r7, r7.w\n");
+            pText += rwsprintf(pText, "rcp r7.w, r7.w\n");
+            pText += rwsprintf(pText, "mad r7.w, r7.w, c[5].x, c[5].y\n");
+            pText += rwsprintf(pText, "max r7.w, r7.w, c[5].w\n");
+            pText += rwsprintf(pText, "dp3 r1.x, r7, r4\n");
+            pText += rwsprintf(pText, "dp3 r1.y, r7, r2\n");
+            pText += rwsprintf(pText, "dp3 r1.z, r7, %s\n", normalReg);
+            pText += rwsprintf(pText, "dp3 r1.w, r1, r1\n");
+            pText += rwsprintf(pText, "rsq r1.w, r1.w\n");
+            pText += rwsprintf(pText, "mul r1.xyz, r1, r1.w\n");
+            pText += rwsprintf(pText, "mul r1.xyz, r1, r7.w\n");
+
+            if (effect != rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP)
+            {
+                pText += rwsprintf(pText, "mad oT2.xyz, r1, c[5].z, c[5].z\n");
+            }
+            else if (desc->prelit)
+            {
+                pText += rwsprintf(pText, "mad oD1.xyz, r1, c[5].z, c[5].z\n");
+            }
+            else
+            {
+                pText += rwsprintf(pText, "mad oD0.xyz, r1, c[5].z, c[5].z\n");
+            }
+        }
+        else if (desc->numSpotLights)
+        {
+            pText += rwsprintf(pText, "add r7.xyz, -c[1 + 5].xyz, %s.xyz\n", posReg);
+            pText += rwsprintf(pText, "dp3 r7.w, r7, r7\n");
+            pText += rwsprintf(pText, "rsq r7.w, r7.w\n");
+            pText += rwsprintf(pText, "mul r7.xyz, r7, r7.w\n");
+            pText += rwsprintf(pText, "dp3 r9.w, r7, c[2 + 5]\n");
+            pText += rwsprintf(pText, "mad r9.w, r9.w, c[3 + 5].x, c[3 + 5].y\n");
+            pText += rwsprintf(pText, "rcp r7.w, r7.w\n");
+            pText += rwsprintf(pText, "mad r7.w, r7.w, c[5].x, c[5].y\n");
+            pText += rwsprintf(pText, "max r7.w, r7.w, c[5].w\n");
+            pText += rwsprintf(pText, "max r9.w, r9.w, c[5].w\n");
+            pText += rwsprintf(pText, "dp3 r1.x, r7, r4\n");
+            pText += rwsprintf(pText, "dp3 r1.y, r7, r2\n");
+            pText += rwsprintf(pText, "dp3 r1.z, r7, %s\n", normalReg);
+            pText += rwsprintf(pText, "dp3 r1.w, r1, r1\n");
+            pText += rwsprintf(pText, "rsq r1.w, r1.w\n");
+            pText += rwsprintf(pText, "mul r1.xyz, r1, r1.w\n");
+            pText += rwsprintf(pText, "mul r1.xyz, r1, r7.w\n");
+            pText += rwsprintf(pText, "mul r1.xyz, r1, r9.w\n");
+
+            if (effect != rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP)
+            {
+                pText += rwsprintf(pText, "mad oT2.xyz, r1, c[5].z, c[5].z\n");
+            }
+            else if (desc->prelit)
+            {
+                pText += rwsprintf(pText, "mad oD1.xyz, r1, c[5].z, c[5].z\n");
+            }
+            else
+            {
+                pText += rwsprintf(pText, "mad oD0.xyz, r1, c[5].z, c[5].z\n");
+            }
+        }
+
+        if (effect == rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP)
+        {
+            offset = dispatch->offsetEffect;
+
+            pText += rwsprintf(pText, "dp3 oT2.x, c[%d], r4\n", offset);
+            pText += rwsprintf(pText, "dp3 oT2.y, c[%d], r2\n", offset);
+            pText += rwsprintf(pText, "dp3 oT2.z, c[%d], %s\n", offset, normalReg);
+            offset++;
+            pText += rwsprintf(pText, "dp3 oT3.x, c[%d], r4\n", offset);
+            pText += rwsprintf(pText, "dp3 oT3.y, c[%d], r2\n", offset);
+            pText += rwsprintf(pText, "dp3 oT3.z, c[%d], %s\n", offset, normalReg);
+        }
+
+        pText += rwsprintf(pText, "mov oT0.xy, v%d\n", desc->numTexCoords + 4);
+        pText += rwsprintf(pText, "mov oT1.xy, v5\n");
+    }
+
+    /* The texture coordinates for the effect */
+    if (effect != rwD3D9VERTEXSHADEREFFECT_NONE)
+    {
+        offset = dispatch->offsetEffect;
+
+        switch (effect)
+        {
+            case rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP:
+                pText += rwsprintf(pText, "dp4 oT2.x, %s, c[%d]\n", normalReg, offset + 2);
+                pText += rwsprintf(pText, "dp4 oT2.y, %s, c[%d]\n", normalReg, offset + 3);
+                /* and the bump map's */
+
+            case rwD3D9VERTEXSHADEREFFECT_BUMPMAP:
+                pText += rwsprintf(pText, "dp3 r9.x, %s, c[%d]\n", normalReg, offset);
+                pText += rwsprintf(pText, "dp3 r9.y, %s, c[%d]\n", normalReg, offset + 1);
+                pText += rwsprintf(pText, "mov oT0.xy, v5\n");
+                pText += rwsprintf(pText, "add oT1.xy, r9.xy, v5.xy\n");
+                break;
+
+            case rwD3D9VERTEXSHADEREFFECT_ENVMAP:
+                if (desc->numTexCoords)
+                {
+                    pText += rwsprintf(pText, "mov oT0.xy, v5\n");
+                    pText += rwsprintf(pText, "dp4 oT1.x, %s, c[%d]\n", normalReg, offset);
+                    pText += rwsprintf(pText, "dp4 oT1.y, %s, c[%d]\n", normalReg, offset + 1);
+                }
+                else
+                {
+                    pText += rwsprintf(pText, "dp4 oT0.x, %s, c[%d]\n", normalReg, offset);
+                    pText += rwsprintf(pText, "dp4 oT0.y, %s, c[%d]\n", normalReg, offset + 1);
+                }
+                break;
+
+            case rwD3D9VERTEXSHADEREFFECT_DUAL:
+                pText += rwsprintf(pText, "mov oT0.xy, v6\n");
+                break;
+
+            case rwD3D9VERTEXSHADEREFFECT_DUALREPLICATE:
+                pText += rwsprintf(pText, "mov oT0.xy, v5\n");
+                pText += rwsprintf(pText, "mov oT1.xy, v5\n");
+                break;
+
+            case rwD3D9VERTEXSHADEREFFECT_UVANIM:
+                pText += rwsprintf(pText, "dp4 oT0.x, v5, c[%d]\n", offset);
+                pText += rwsprintf(pText, "dp4 oT0.y, v5, c[%d]\n", offset + 1);
+                break;
+
+            case rwD3D9VERTEXSHADEREFFECT_DUALUVANIM:
+                pText += rwsprintf(pText, "dp4 oT0.x, v6, c[%d]\n", offset);
+                pText += rwsprintf(pText, "dp4 oT0.y, v6, c[%d]\n", offset + 1);
+                break;
+
+            case rwD3D9VERTEXSHADEREFFECT_NORMALMAP:
+            case rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP:
+                break;
+
+            case rwD3D9VERTEXSHADEREFFECT_CUBEMAP:
+                pText += rwsprintf(pText, "add r7.xyz, c[%d].xyz, -%s.xyz\n", offset, posReg);
+                pText += rwsprintf(pText, "dp3 r7.w, r7, r7\n");
+                pText += rwsprintf(pText, "rsq r7.w, r7.w\n");
+                pText += rwsprintf(pText, "mul r7.xyz, r7, r7.w\n");
+                pText += rwsprintf(pText, "dp3 r7.w, r7, %s\n", normalReg);
+                pText += rwsprintf(pText, "add r7.w, r7.w, r7.w\n");
+                pText += rwsprintf(pText, "mad r7, r7.w, %s, -r7\n", normalReg);
+
+                if (desc->numTexCoords)
+                {
+                    pText += rwsprintf(pText, "mov oT0.xy, v5\n");
+                    pText += rwsprintf(pText, "dp3 oT1.x, r7, c[%d]\n", offset + 1);
+                    pText += rwsprintf(pText, "dp3 oT1.y, r7, c[%d]\n", offset + 2);
+                    pText += rwsprintf(pText, "dp3 oT1.z, r7, c[%d]\n", offset + 3);
+                }
+                else
+                {
+                    pText += rwsprintf(pText, "dp3 oT0.x, r7, c[%d]\n", offset + 1);
+                    pText += rwsprintf(pText, "dp3 oT0.y, r7, c[%d]\n", offset + 2);
+                    pText += rwsprintf(pText, "dp3 oT0.z, r7, c[%d]\n", offset + 3);
+                }
+                break;
+
+            case rwD3D9VERTEXSHADEREFFECT_BUMPCUBEMAP:
+                pText += rwsprintf(pText, "dp3 r9.x, %s, c[%d]\n", normalReg, offset);
+                pText += rwsprintf(pText, "dp3 r9.y, %s, c[%d]\n", normalReg, offset + 1);
+                pText += rwsprintf(pText, "mov oT0.xy, v5\n");
+                pText += rwsprintf(pText, "add oT1.xy, r9.xy, v5.xy\n");
+                pText += rwsprintf(pText, "add r7.xyz, c[%d].xyz, -%s.xyz\n", offset + 2, posReg);
+                pText += rwsprintf(pText, "dp3 r7.w, r7, r7\n");
+                pText += rwsprintf(pText, "rsq r7.w, r7.w\n");
+                pText += rwsprintf(pText, "mul r7.xyz, r7, r7.w\n");
+                pText += rwsprintf(pText, "dp3 r7.w, r7, %s\n", normalReg);
+                pText += rwsprintf(pText, "add r7.w, r7.w, r7.w\n");
+                pText += rwsprintf(pText, "mad r7, r7.w, %s, -r7\n", normalReg);
+                pText += rwsprintf(pText, "dp3 oT2.x, r7, c[%d]\n", offset + 3);
+                pText += rwsprintf(pText, "dp3 oT2.y, r7, c[%d]\n", offset + 4);
+                pText += rwsprintf(pText, "dp3 oT2.z, r7, c[%d]\n", offset + 5);
+                break;
+
+            default:
+                for (i = 0; i < desc->numTexCoords; i++)
+                {
+                    pText += rwsprintf(pText, "mov oT%u.xy, v%u\n", i, i + 5);
+                }
+                break;
+        }
+    }
+    else
+    {
+        for (i = 0; i < desc->numTexCoords; i++)
+        {
+            pText += rwsprintf(pText, "mov oT%u.xy, v%u\n", i, i + 5);
+        }
+    }
+
+    /* Assemble it */
+    if (SUCCEEDED(D3DXAssembleShader(TextArray, pText - TextArray, NULL, NULL, D3DXSHADER_SKIPVALIDATION, &code, NULL)))
+    {
+        RwD3D9CreateVertexShader((const RwUInt32 *)code->lpVtbl->GetBufferPointer(code), &shader);
+    }
+
+    if (code != NULL)
+    {
+        code->lpVtbl->Release(code);
+    }
+
+    return shader;
+}
+#endif
+
 /* How many constants the vertex shaders can use, at most 256 */
 #define D3D9VERTEXSHADERSETMAXCONSTANTS()                                                                              \
     do                                                                                                                 \

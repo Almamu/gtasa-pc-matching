@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+470010,src/Game/Control/script11.cpp,?SetTurnSpeed@CPhysical@@QAEXABVCVector@@@Z,matching,32,90,,,,
 470040,src/Game/Control/script11.cpp,?GetTotalTime@CAnimBlendHierarchy@@QBEMXZ,matching,16,90,,,,
 470050,src/Game/Control/script11.cpp,?GetTotalTime@CAnimBlendAssociation@@QAEMXZ,matching,16,90,,,,
 470060,src/Game/Control/script11.cpp,?GetPointerToStreamedScriptMemory@CStreamedScripts@@QAEPAEH@Z,matching,16,90,,,,

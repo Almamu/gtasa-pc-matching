@@ -21,6 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 485990,src/Game/Control/script5.cpp,?GetShockButtonR@CPad@@QAEHXZ,matching,16,90,,,,
 4859a0,src/Game/Control/script5.cpp,?GetOldTimeStep@CTimer@@SAMXZ,matching,16,90,,,,
 4859b0,src/Game/Control/script5.cpp,?GetDistanceTravelled@CPhysical@@QAEMXZ,matching,16,90,,,,
+4859c0,src/Game/Control/script5.cpp,?GetTask@CEventScriptCommand@@QBEPAVCTask@@XZ,matching,16,90,,,,
 4859d0,src/Game/Control/script5.cpp,?UpdateCompareFlag@CRunningScript@@QAEXE@Z,matching,128,90,,,,
 485a50,src/Game/Control/script5.cpp,?DoDeatharrestCheck@CRunningScript@@QAEXXZ,matching,192,90,,,,
 485b10,src/Game/Control/script5.cpp,?GetPadState@CRunningScript@@QAEFGG@Z,matching,272,90,,,,

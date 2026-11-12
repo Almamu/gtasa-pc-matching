@@ -19,6 +19,8 @@
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskInterior.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f440-84f4e0, #383)
+#include "../Vehicles/handlingMgr.h"
 #include <stddef.h>
 
 void InteriorGroup_c::Init(CEntity *pEntity, int32 groupId)
