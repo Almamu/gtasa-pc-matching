@@ -1978,10 +1978,8 @@ void CStreaming::RemoveUnusedModelsInLoadedList()
 {
 }
 
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of
-// CStreamedScripts::GetNumUsersOfStreamedScript (407060) for this function, so the matching build compiles it. Its asm
-// is still what's linked (2026-11-11-1551).
-// written from the asm: it follows the original closely, and bytes still differ
+// the only user of CStreamedScripts::GetNumUsersOfStreamedScript's inline copy (407060). PC tests for TXDs (with
+// sub_409a90) where Android doesn't, and steps the index down in place for each kind
 bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 {
     CStreamingInfo *pToDelete;
@@ -1991,42 +1989,44 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
     while (pToDelete != ms_pStartLoadedList)
     {
         index = pToDelete - ms_aInfoForModel;
-        if (!pToDelete->IsFlagSet(ignoreFlags))
+        if (pToDelete->IsFlagSet(ignoreFlags))
         {
-            if (index < RESOURCE_ID_TXD)
+            pToDelete = pToDelete->GetPrev();
+            continue;
+        }
+        if (index < RESOURCE_ID_TXD)
+        {
+            if (CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
             {
-                if (CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
-                {
-                    RemoveModel(index);
-                    return true;
-                }
+                RemoveModel(index);
+                return true;
             }
-            else if (index < RESOURCE_ID_COL)
+        }
+        else if (index < RESOURCE_ID_COL)
+        {
+            index -= RESOURCE_ID_TXD;
+            if (CTxdStore::GetNumRefs(index) == 0 && !sub_409a90(index))
             {
-                int32 txd = index - RESOURCE_ID_TXD;
-                if (CTxdStore::GetNumRefs(txd) == 0 && !sub_409a90(txd))
-                {
-                    RemoveModel(txd + RESOURCE_ID_TXD);
-                    return true;
-                }
+                RemoveModel(index + RESOURCE_ID_TXD);
+                return true;
             }
-            else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
+        }
+        else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
+        {
+            index -= RESOURCE_ID_IFP;
+            if (CAnimManager::GetNumRefsToAnimBlock(index) == 0 && !AreAnimsUsedByRequestedModels(index))
             {
-                int32 anim = index - RESOURCE_ID_IFP;
-                if (CAnimManager::GetNumRefsToAnimBlock(anim) == 0 && !AreAnimsUsedByRequestedModels(anim))
-                {
-                    RemoveModel(anim + RESOURCE_ID_IFP);
-                    return true;
-                }
+                RemoveModel(index + RESOURCE_ID_IFP);
+                return true;
             }
-            else if (index >= RESOURCE_ID_SCM)
+        }
+        else if (index >= RESOURCE_ID_SCM)
+        {
+            index -= RESOURCE_ID_SCM;
+            if (CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(index) == 0)
             {
-                int32 script = index - RESOURCE_ID_SCM;
-                if (CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(script) == 0)
-                {
-                    RemoveModel(script + RESOURCE_ID_SCM);
-                    return true;
-                }
+                RemoveModel(index + RESOURCE_ID_SCM);
+                return true;
             }
         }
         pToDelete = pToDelete->GetPrev();

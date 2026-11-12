@@ -721,10 +721,7 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
     return bAbort;
 }
 
-// a draft, compiled outside NONMATCHING as it and ControlSubTask are what emit ComputeSeekPos's and
-// CTaskComplexGoToPointAndStandStill::SetTarget's copies: as script9.cpp's copy, cl inlines CreateSubTask at some of
-// the calls (0x20f bytes against 0x1f0), and the original calls it at each and inlines ComputeSeekPos. The rest is the
-// original's: PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL
+// PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
@@ -765,21 +762,31 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             }
             else
             {
-                m_bAchievedSeekEntity = true;
-                pNextSubTask = CreateSubTask(!m_bFaceEntityWhenDone ? CTaskTypes::TASK_FINISHED
-                                                                    : CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY,
-                                             pPed);
+                if (m_bFaceEntityWhenDone)
+                {
+                    m_bAchievedSeekEntity = true;
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
+                }
+                else
+                {
+                    m_bAchievedSeekEntity = true;
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                }
             }
             break;
         }
         case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_COMPLEX_SEQUENCE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_SIMPLE_TIRED:
         {
-            CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
-            standStill.ProcessPed(pPed);
+            {
+                CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
+                standStill.ProcessPed(pPed);
+            }
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         }

@@ -270,6 +270,8 @@ void CInformGroupEventQueue::Init()
 // The original keeps the slot in ebp, pPedWhoInformed on the stack and iTime in ebx, with `return false` left in the
 // loop and the check after it jumping back there. This keeps pPedWhoInformed in ebp and the slot in ebx, with the check
 // falling into `return false`. Moving iTime's declaration to the top didn't change that.
+// Also tried (n4b): Android's text (block-scoped time, i outside the loop), the type compare turned round, the free
+// slot test first, the rest inside if (iFreeSlot != -1), 1 to 6 valued locals: no change
 bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent)
 {
     int iFreeSlot = -1;
