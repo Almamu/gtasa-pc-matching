@@ -3259,6 +3259,10 @@ void CVehicle::SetDriver(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) A small test of this shape gives the same: cl puts `mov ecx, offset g_fx` ahead of `push this`
+// only for AddWheelSpray, the callee it can share between two branches (it merged them into one call there), and push
+// then mov for the calls made once, as with CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask's
+// constructor (TaskBasic.cpp).
 // 4 bytes: before both AddWheelSpray calls the original pushes `this` and then sets ecx to g_fx, where this sets ecx
 // first (the other AddWheel* calls come out in the original's order)
 // Also tried (2026-11-11): TRUE, 1 or bWheelInWater for the spray's `true`, a cast on this or bWheelsSpinning: no
