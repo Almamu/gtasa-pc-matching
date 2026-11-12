@@ -595,7 +595,7 @@ RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *
 }
 
 /* FAKEMATCH (#457): MatrixOrthoNormalize is static in the SDK's object; external, its arguments stay on the stack and
- * this is the original's `jmp` to it */
+ * this is the original's `jmp` to it. Under VC6 (#1832) it stays external while it's a draft that this calls */
 RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src);
 
 RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)

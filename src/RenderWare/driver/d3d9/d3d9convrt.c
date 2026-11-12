@@ -51,7 +51,8 @@ static void D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image);
 static void D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image);
 #endif
 /* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives a
-   static that's only called a register of its own */
+   static that's only called a register of its own. Under VC6 (#1832) the matching build would drop it as a static, as
+   every caller is a draft */
 D3D9ConvFromRGBAFn D3D9SelectConvertFn(D3DFORMAT format);
 
 RwInt32
@@ -775,7 +776,8 @@ D3D9ConvL16ToR8G8B8A8(RwRGBA *rgbOut, RwUInt32 pixIn)
 }
 
 /* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
-   a static that's only called registers of its own (the raster in ebx) */
+   a static that's only called registers of its own (the raster in ebx). Under VC6 (#1832) the matching build would drop
+   it as a static, as both callers are drafts */
 void
 D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
 {

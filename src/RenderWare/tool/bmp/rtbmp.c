@@ -54,7 +54,8 @@ struct RwBmpHeader
 
 /* FAKEMATCH (#457): BMPImageSetSpan and BMPWriteRow are static in Android and in the SDK's rtbmp.obj, whose compiler
  * still passes their arguments on the stack. cl 13 gives a static function that's only called a register convention of
- * its own, so they're external here. */
+ * its own, so they're external here. Under VC6 (#1832) the matching build would drop them as statics while their only
+ * callers, RtBMPImageRead and RtBMPImageWrite, are drafts. */
 RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB);
 RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer);
 

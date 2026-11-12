@@ -1002,7 +1002,8 @@ D3D9FormatRasterFormat(D3DFORMAT format)
 /* the original loads FullScreenRefreshRateInHz first and compares the refresh rate it already has in a register, where
    cl reads mode->RefreshRate again; the rest is register allocation */
 /* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
-   a static function registers for them */
+   a static function registers for them. Under VC6 (#1832) it stays external while it's a draft that matched functions
+   call */
 void
 D3D9SetPresentParameters(const D3DDISPLAYMODE *mode, RwUInt32 flags, D3DFORMAT adapterFormat)
 {
