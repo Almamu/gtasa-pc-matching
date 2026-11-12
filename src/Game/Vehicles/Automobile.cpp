@@ -4144,6 +4144,11 @@ void CAutomobile::Render()
 }
 
 #ifdef NONMATCHING
+// (tinyV, 2026-11-12) What the original does: in the rear's second test it loads HeightFound onto the x87 stack first
+// (`fld [HeightFound]; fld RearPoint.z; fsub st(1)`) and, when the new height wins, pops it and loads the new z (`fld`)
+// without storing HeightFound, so RearPoint.z is stored from the x87 stack where the three paths join; ours copies the
+// new z into HeightFound's slot with integer moves and reloads it. The front's test compiles through memory in both.
+// The statement generators (all but swap/move) and #2019's bracketed Magnitude: no change.
 // exact up to the rear wheels' second test: the original keeps HeightFound on the x87 stack there and stores RearPoint.z
 // from it, where ours copies it through memory as for the front wheels. A separate local for the rear (or the front, or
 // in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order, the
@@ -6453,6 +6458,10 @@ void CAutomobile::PreRender()
 #endif
 
 #ifdef NONMATCHING
+// (tinyV, 2026-11-12) No change to the slots from: the suck-down force in a named CVector (copy-initialised: 6
+// instructions worse; assigned: the same), its factors reordered or bracketed, the wheel speed through a CVector copy
+// or constructor, the wheel position as one bracketed sum, or the statement generators (gp3b gen.py, all but
+// swap/move).
 /* 75 bytes off, the same size as the original. PC computes the splash colour and throws it away, so only the three
    CTimeCycle calls and the rand are left: no conversion of the colours to bytes, and no dummyColor; nor do Android's two
    splash colours in the dry branch leave any code (done). Bike.cpp's forms (MAX(0.01f, time step), the mass ratio

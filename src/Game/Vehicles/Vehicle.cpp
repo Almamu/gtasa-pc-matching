@@ -3590,6 +3590,8 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
+// (tinyV, 2026-11-12) The statement generators (gp3b gen.py, all but move) only found brackets round all three Pow
+// calls (a FAKEMATCH form): 6 -> 4 differing instructions. #2019's bracketed Magnitude: no change.
 // 16 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
 // every branch the same, in two spots of scheduling:
 // - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first;
@@ -6725,6 +6727,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 #ifdef NONMATCHING
 #include "../Renderer/skidmarks.h"
 
+// (tinyV, 2026-11-12) The statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
+// tailout, else, flip, lone, loopinc) and #2019's bracketed Magnitude: no change.
 // 24 bytes off, all in one spot of the WS_SPINNING case: after the GetRandomNumberInRange call for m_blue the original
 // stores it (`fst`) before loading m_lightingFromCollision and stores m_green before pushing it, where this loads it
 // first. Splitting the colour assignments, a local for the blue, a local for the lighting, declaring vel or absGasPedal

@@ -3608,6 +3608,8 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
+// (tinyV, 2026-11-12) The statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
+// tailout, else, flip, lone, loopinc; three greedy rounds): no change.
 // 440 bytes off (612 with every arm's MinValN = MaxValN = 1.0f): two plain stores in the sideways arms for "moving
 // away" and in the lengthways first arm's "too late" fixed which copy of that arm cl keeps. Left: the second sideways
 // arm still keeps its own fstp/fld 1.0f before the jump where the original's jumps straight to the shared fld, and a
