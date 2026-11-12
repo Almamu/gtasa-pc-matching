@@ -82,9 +82,12 @@ static RwStream *StreamFileInitialize(RwStream *stream, const void *pData)
     return stream;
 }
 
+/* The result NULL at its declaration and set only once the file is open, and StreamMemoryInitialize's set in each case
+   and returned once (Android starts it at stream and sets NULL in the default case): RwStreamOpen, which inlines both,
+   keeps it in esi and clears it at the start of each case as the original does only this way */
 static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
 {
-    RwStream *result;
+    RwStream *result = NULL;
     void *fp;
     const RwChar *cpFile = (const RwChar *)pData;
 
@@ -114,7 +117,6 @@ static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType a
     {
         /* PC's says which file it couldn't open, where Android's returns NULL without a word */
         RWERRORCORE((E_RW_BADOPEN, cpFile));
-        result = NULL;
     }
 
     return result;
@@ -123,6 +125,7 @@ static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType a
 static RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
 {
     const RwMemory *mepMem = (const RwMemory *)pData;
+    RwStream *result = NULL;
 
     switch (accessType)
     {
@@ -130,22 +133,27 @@ static RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType acc
         stream->Type.memory.position = 0;
         stream->Type.memory.nSize = mepMem->length;
         stream->Type.memory.memBlock = mepMem->start;
-        return stream;
+        result = stream;
+        break;
     case rwSTREAMWRITE:
         /* the block is allocated on the first write */
         stream->Type.memory.position = 0;
         stream->Type.memory.nSize = 0;
         stream->Type.memory.memBlock = NULL;
-        return stream;
+        result = stream;
+        break;
     case rwSTREAMAPPEND:
         stream->Type.memory.position = mepMem->length;
         stream->Type.memory.nSize = mepMem->length;
         stream->Type.memory.memBlock = mepMem->start;
-        return stream;
+        result = stream;
+        break;
     default:
         RWERRORCORE((E_RW_INVSTREAMACCESSTYPE));
-        return NULL;
+        break;
     }
+
+    return result;
 }
 
 static RwStream *StreamCustomInitialize(RwStream *stream, const void *pData)
@@ -420,15 +428,6 @@ RwBool RwStreamClose(RwStream *stream, void *pData)
     return result;
 }
 
-#ifdef NONMATCHING
-/* The original has all of _rwStreamInitialize inlined, in a 0x20 frame with four RwError slots, where cl 13 keeps the
-   call (early=434 against a limit of 105 at /d2inlS100). __forceinline on _rwStreamInitialize gets the inlining and the frame, but not the registers: the original
-   keeps the result in esi, clearing it again at the start of each case, and 1 in ebp, where cl swaps the roles of
-   eax/ecx, edi/ebp and esi. Testing the call's result the other way round made it worse. That's the 9044 tool's
-   inlining and register allocation (#438). Under VC6 it inlines _rwStreamInitialize by itself (350 bytes off, the same
-   size); the original clears esi at the start of the memory case, but StreamMemoryInitialize with a result set to NULL
-   first (348, 0x1e8 bytes against 0x200) or in its default case (292, but _rwStreamInitialize stops matching), and
-   Android's NULL in _rwStreamInitialize's default case, didn't get there */
 RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData)
 {
     RwStream *stream = (RwStream *)RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList),
@@ -442,4 +441,3 @@ RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const v
 
     return stream;
 }
-#endif
