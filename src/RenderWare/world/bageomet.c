@@ -768,9 +768,9 @@ RwBool RpGeometryValidatePlugins(const RpGeometry *geometry)
 }
 
 #ifdef NONMATCHING
-/* The original saves esi and edi on entry, before the test of rpGEOMETRYNATIVE, where cl saves them in the branch that
-   uses them, as in docs/symptoms/2026-11-06-1549-renderwares-compiler-saves-registers-and-returns-differently.md. Static in
-   the SDK's object, but on the stack, so it's left external. */
+/* Matches by itself under VC6, but compiled in the matching build VC6 inlines it into RpGeometryStreamGetSize below (also
+   when defined after it), which the original calls (121 bytes). Static in the SDK's object, but on the stack, so it's
+   left external. */
 RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry)
 {
     RwUInt32 size = sizeof(_rpGeometry);
