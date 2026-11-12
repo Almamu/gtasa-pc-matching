@@ -37,7 +37,6 @@
 #include "../Animation/AnimManagerData.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include <math.h>
-#include "../Text/text.h"
 #include "../Peds/PedType.h"
 #include "../Audio/AudioEngine.h"
 #include "../Maths/Rect.h"
@@ -49,6 +48,11 @@
 #include "../Text/messages.h"
 #include "../Renderer/zonecull.h"
 #include "../Renderer/PostEffects.h"
+// FAKEMATCH (#2062): text.h after these three, as Android's Camera.cpp has it after them, but ahead of the rest of the
+// run, which Android also has before it: here TheText's symbol number keeps CCam::ProcessArrestCamOne's constant
+// temporaries in the original's order with room for 18 more symbols ahead of this block and 4 fewer
+// (docs/symptoms/2026-11-12-1651)
+#include "../Text/text.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Control/script.h"
 #include "../Task/TaskAttack.h"
@@ -5818,15 +5822,6 @@ float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
     return fGroundHeightBase;
 }
 
-// Android's CCamera enum (camera.h): m_vecFrustumNormals' rows
-enum
-{
-    FRUSTUM_LEFT,
-    FRUSTUM_RIGHT,
-    FRUSTUM_BOTTOM,
-    FRUSTUM_TOP,
-};
-
 void CCamera::CalculateFrustumPlanes(bool bMirrored)
 {
     float fov = CDraw::GetFOV() * (3.1415f / 180.0f) * 0.5f;
@@ -6803,28 +6798,6 @@ void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
         m_cameraMatrixOld.UpdateMatrix(cameraMatrix);
         m_bResetOldMatrix = false;
     }
-}
-
-// out of line here, where Android's header has it inline; its copy (420c40) sits in carctrl.cpp's run of inline copies
-// next to the two-argument form's, so it may well be a header inline on PC too that nothing inlines (unconfirmed)
-bool CCamera::IsSphereVisible(const CVector &posn, float radius, const CMatrix *pMat)
-{
-    CVector vecCentre(posn.x, posn.y, posn.z);
-    RwV3dTransformPoints(&vecCentre, &vecCentre, 1, (const RwMatrix *)pMat);
-    if (vecCentre.y + radius < CDraw::GetNearClipZ())
-        return false;
-    if (vecCentre.y - radius > CDraw::GetFarClipZ())
-        return false;
-    if (vecCentre.x * m_vecFrustumNormals[FRUSTUM_LEFT].x + vecCentre.y * m_vecFrustumNormals[FRUSTUM_LEFT].y > radius)
-        return false;
-    if (vecCentre.x * m_vecFrustumNormals[FRUSTUM_RIGHT].x + vecCentre.y * m_vecFrustumNormals[FRUSTUM_RIGHT].y > radius)
-        return false;
-    if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_BOTTOM].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_BOTTOM].z >
-        radius)
-        return false;
-    if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_TOP].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_TOP].z > radius)
-        return false;
-    return true;
 }
 
 // PC tests the modes in another order than Android, and works ScanStart out in each arm where Android multiplies by
