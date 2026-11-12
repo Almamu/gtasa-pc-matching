@@ -637,7 +637,6 @@ RwInt32 RpHAnimIDGetIndex(RpHAnimHierarchy *hierarchy, RwInt32 ID)
     return result;
 }
 
-#ifdef NONMATCHING
 /* inlined into RpHAnimHierarchyUpdateMatrices, its only caller */
 static RwBool HAnimHierarchyUpdateFramesOnly(RpHAnimHierarchy *hierarchy)
 {
@@ -761,12 +760,11 @@ static RwBool HAnimHierarchyUpdateFramesOnly(RpHAnimHierarchy *hierarchy)
     return TRUE;
 }
 
-/* The PC SDK's version doesn't reset the node matrices to the identity in the loops, as Android's does. What's left is
- * RenderWare's compiler's: it threads needHierarchyLTM away, with one copy of the hierarchy LTM code that the three
- * cases jump into, where cl keeps the flag in a register and tests it (esi, which moves the registers and slots of
- * the rest). Writing the LTM code out in each case instead doesn't tail-merge: cl keeps the three copies. The frames-only
- * path matches. The SDK's rphanim.obj (48 build 9044) has the game's bytes. VC6 keeps the flag too (65 instructions
- * differ); setting it FALSE in each branch's else instead of up front makes it worse. */
+/* The PC SDK's version doesn't reset the node matrices to the identity in the loops, as Android's does. The SDK's
+ * rphanim.obj (48 build 9044) has the game's bytes. The hierarchy's root frame is only read where the LTM is needed,
+ * in each branch that sets needHierarchyLTM (ahead of the parent matrix in the last), so VC6 threads the flag away and
+ * each branch jumps into the one copy of the LTM code, as in the original; the loop steps its frame, matrix and node
+ * info in that order at the end of the body */
 RwBool RpHAnimHierarchyUpdateMatrices(RpHAnimHierarchy *hierarchy)
 {
     RwUInt32 flags;
@@ -794,10 +792,12 @@ RwBool RpHAnimHierarchyUpdateMatrices(RpHAnimHierarchy *hierarchy)
     if ((flags & rpHANIMHIERARCHYSUBHIERARCHY) && (hierarchy->rootParentOffset != -1))
     {
         parentMatrix = &hierarchy->parentHierarchy->pMatrixArray[hierarchy->rootParentOffset];
-        hierarchyRootFrame = hierarchy->parentHierarchy->parentFrame;
 
         if ((flags & rpHANIMHIERARCHYUPDATELTMS) && (flags & rpHANIMHIERARCHYLOCALSPACEMATRICES))
+        {
+            hierarchyRootFrame = hierarchy->parentHierarchy->parentFrame;
             needHierarchyLTM = TRUE;
+        }
     }
     else
     {
@@ -807,15 +807,17 @@ RwBool RpHAnimHierarchyUpdateMatrices(RpHAnimHierarchy *hierarchy)
             parentMatrix = &identity;
 
             if (flags & rpHANIMHIERARCHYUPDATELTMS)
+            {
+                hierarchyRootFrame = hierarchy->parentFrame;
                 needHierarchyLTM = TRUE;
+            }
         }
         else
         {
+            hierarchyRootFrame = hierarchy->parentFrame;
             parentMatrix = &hierarchyLTM;
             needHierarchyLTM = TRUE;
         }
-
-        hierarchyRootFrame = hierarchy->parentFrame;
     }
 
     if (needHierarchyLTM)
@@ -926,10 +928,9 @@ RwBool RpHAnimHierarchyUpdateMatrices(RpHAnimHierarchy *hierarchy)
         }
 
         nodeInterpFrame = (void *)((RwUInt8 *)nodeInterpFrame + keyFrameSize);
-        nodeInfo++;
         nodeMatrix++;
+        nodeInfo++;
     }
 
     return TRUE;
 }
-#endif
