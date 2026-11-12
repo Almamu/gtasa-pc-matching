@@ -166,8 +166,11 @@ int SortPolygons(const void *pA, const void *pB);
 static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
 #ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only registers differ: it keeps the 0 in edi and materialB in ebp, where cl 13 has them the
- * other way round, so each raster is loaded through another register. */
+/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only registers differ, under VC6 as under cl 13: it keeps
+ * the 0 in edi (then rasterA) and materialB in ebp, where we have them the other way round. Android's text, which
+ * compares the pointers, is 302 bytes off (PC compares the indices); orderA and orderB set after the equality test,
+ * Android's pointer-to-pointer mtpA, texture locals, rasters set to NULL first and if statements for the ternaries
+ * don't move it. */
 static int SortPolygons(const void *pA, const void *pB)
 {
     const RwUInt32 transBIT = 16;

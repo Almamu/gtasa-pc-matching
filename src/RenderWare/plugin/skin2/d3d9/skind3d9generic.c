@@ -348,10 +348,6 @@ _rwD3D9SkinPrepareMatrix(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hiera
     return _rpSkinGlobals.matrixCache.aligned;
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which push ebx, ebp and edi before
-   the hierarchy test and swap ebx and ebp in the second loop; cl 13 pushes them only once the hierarchy isn't NULL, and
-   puts the temporary matrices in the other order (`*renderwares-compiler-saves-registers-and-returns-differently*`) */
 RwMatrix *
 _rwD3D9SkinPrepareMatrixTransposed(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy)
 {
@@ -364,17 +360,18 @@ _rwD3D9SkinPrepareMatrixTransposed(RpAtomic *atomic, RpSkin *skin, RpHAnimHierar
             D3DMATRIX *matrixArray = (D3DMATRIX *)_rpSkinGlobals.matrixCache.aligned;
             const RwMatrix *skinToBone = RpSkinGetSkinToBoneMatrices(skin);
             RwInt32 i;
+            RwMatrix inverseAtomicLTM;
+            RwMatrix temmatrix;
 
             if (hierarchy->flags & rpHANIMHIERARCHYNOMATRICES)
             {
-                RwMatrix inverseAtomicLTM;
-                RwMatrix temmatrix;
-
                 RwMatrixInvert(&inverseAtomicLTM, RwFrameGetLTM(RpAtomicGetFrame(atomic)));
 
                 for (i = 0; i < hierarchy->numNodes; i++)
                 {
-                    RwMatrixMultiply(&temmatrix, &skinToBone[i], RwFrameGetLTM(hierarchy->pNodeInfo[i].pFrame));
+                    RwMatrix *ltm = RwFrameGetLTM(hierarchy->pNodeInfo[i].pFrame);
+
+                    RwMatrixMultiply(&temmatrix, &skinToBone[i], ltm);
                     _rwD3D9MatrixMultiplyTranspose(&matrixArray[i], &temmatrix, &inverseAtomicLTM);
                 }
             }
@@ -387,9 +384,6 @@ _rwD3D9SkinPrepareMatrixTransposed(RpAtomic *atomic, RpSkin *skin, RpHAnimHierar
             }
             else
             {
-                RwMatrix inverseAtomicLTM;
-                RwMatrix temmatrix;
-
                 RwMatrixInvert(&inverseAtomicLTM, RwFrameGetLTM(RpAtomicGetFrame(atomic)));
 
                 for (i = 0; i < hierarchy->numNodes; i++)
@@ -407,4 +401,3 @@ _rwD3D9SkinPrepareMatrixTransposed(RpAtomic *atomic, RpSkin *skin, RpHAnimHierar
 
     return _rpSkinGlobals.matrixCache.aligned;
 }
-#endif

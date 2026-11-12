@@ -228,10 +228,6 @@ static RwStream *HAnimWrite(RwStream *stream, RwInt32 binaryLength, const void *
     return stream;
 }
 
-/* Draft (#349): RenderWare's compiler's frame: the game keeps streamVersion in binaryLength's argument slot (a 0xc
- * frame where cl makes it 0x10), pushes edi on entry, and gives each failed read's NULL an epilogue of its own, with
- * the 0 the call left in eax; cl shares one. The SDK's rphanim.obj (48 build 9044) has the game's bytes. Not in
- * #ifdef NONMATCHING, as RpHAnimPluginAttach registers it. */
 static RwStream *HAnimRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                            RwInt32 sizeInObject)
 {
@@ -279,16 +275,17 @@ static RwStream *HAnimRead(RwStream *stream, RwInt32 binaryLength, void *object,
             pHierarchy->numNodes = numNodes;
             pHierarchy->parentHierarchy = pHierarchy;
 
-            if (!(pHierarchy->flags & rpHANIMHIERARCHYNOMATRICES))
+            /* the game's NULL branch is laid out first: Android tests !(flags & ...) and allocates first */
+            if (pHierarchy->flags & rpHANIMHIERARCHYNOMATRICES)
+            {
+                pHierarchy->pMatrixArray = NULL;
+                pHierarchy->pMatrixArrayUnaligned = NULL;
+            }
+            else
             {
                 ptr = RwMalloc(sizeof(RwMatrix) * numNodes + 15, rwMEMHINTDUR_EVENT | rwID_HANIMPLUGIN);
                 pHierarchy->pMatrixArray = (RwMatrix *)(((RwUInt32)ptr + 15) & ~15);
                 pHierarchy->pMatrixArrayUnaligned = ptr;
-            }
-            else
-            {
-                pHierarchy->pMatrixArray = NULL;
-                pHierarchy->pMatrixArrayUnaligned = NULL;
             }
 
             pHierarchy->pNodeInfo = (RpHAnimNodeInfo *)RwMalloc(sizeof(RpHAnimNodeInfo) * numNodes,

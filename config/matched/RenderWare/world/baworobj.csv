@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74ffa0,src/RenderWare/world/baworobj.c,__rpLightTieDestroy,matching,80,90,,,,
 74fff0,src/RenderWare/world/baworobj.c,__rpTieDestroy,matching,96,90,,,,
 750050,src/RenderWare/world/baworobj.c,__rpWorldObjRegisterExtensions,matching,560,90,,,,
-750280,src/RenderWare/world/baworobj.c,_WorldObjectOpen,nonmatching,240,24,,,,
+750280,src/RenderWare/world/baworobj.c,_WorldObjectOpen,matching,240,90,,,,
 750370,src/RenderWare/world/baworobj.c,_WorldObjectClose,matching,112,90,,,,
 7503e0,src/RenderWare/world/baworobj.c,_WorldInitCameraExt,matching,80,90,,,,
 750430,src/RenderWare/world/baworobj.c,_WorldCameraBeginUpdate,matching,48,90,,,,

@@ -7,7 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7c4770,src/RenderWare/plugin/hanim/rphanim.c,_HAnimDestructor,matching,192,90,,,,
 7c4830,src/RenderWare/plugin/hanim/rphanim.c,_HAnimCopy,matching,160,90,,,,
 7c48d0,src/RenderWare/plugin/hanim/rphanim.c,_HAnimWrite,matching,304,90,,,,
-7c4a00,src/RenderWare/plugin/hanim/rphanim.c,_HAnimRead,nonmatching,496,90,,,,
+7c4a00,src/RenderWare/plugin/hanim/rphanim.c,_HAnimRead,matching,496,90,,,,
 7c4bf0,src/RenderWare/plugin/hanim/rphanim.c,_HAnimSize,matching,64,90,,,,
 7c4c30,src/RenderWare/plugin/hanim/rphanim.c,_RpHAnimHierarchyCreate,matching,256,90,,,,
 7c4d30,src/RenderWare/plugin/hanim/rphanim.c,_RpHAnimHierarchyDestroy,matching,128,90,,,,

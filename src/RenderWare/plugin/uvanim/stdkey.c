@@ -19,11 +19,6 @@ RpUVAnimKeyFrame *RpUVAnimKeyFrameInit(const RtAnimAnimation *animation, RpUVAni
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's frame: the game pushes ebx, ebp, esi and edi on entry and returns the first failed read's
- * NULL through an epilogue of its own, with the 0 left in eax; cl pushes ebx, ebp and edi only after the two early
- * returns and sends the loop's failures to a separate epilogue at the end. The SDK's stdkey.obj (48 build 9044) has
- * the game's bytes. */
 RtAnimAnimation *RpUVAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *pAnimation)
 {
     RwUInt32 version;
@@ -57,8 +52,6 @@ RtAnimAnimation *RpUVAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *p
 
     return pAnimation;
 }
-
-#endif
 
 RwBool RpUVAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *stream)
 {

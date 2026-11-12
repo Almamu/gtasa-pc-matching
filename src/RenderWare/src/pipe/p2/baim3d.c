@@ -319,11 +319,6 @@ RxPipeline *RwIm3DSetTransformPipeline(RxPipeline *pipeline)
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's own baim3d.obj has the game's bytes. Going back to the platform's pipeline, each case tests it and stores
- * NULL itself when it's NULL (`cmp eax, esi`, `je`, `mov [...], esi`, with esi zeroed at the top for this and the test of
- * `pipeline`). cl 13 folds that test and store into a plain copy, written as an if/else (here), a ternary, or with
- * `pipeline` (NULL there) in place of NULL, so the zero register and every branch after it differ */
 RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwPrimitiveType primType)
 {
     if (pipeline != NULL)
@@ -459,7 +454,6 @@ RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwPrimitiveType primTy
 
     return pipeline;
 }
-#endif
 
 rwIm3DPool *_rwIm3DGetPool(void)
 {

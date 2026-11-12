@@ -23,9 +23,8 @@ struct _rwStreamTexture
     RwUInt32 filterAndAddress;
 };
 
-/* All four are static in Android. writeNativeTexture is a draft, so its caller needs the asm's in the matching build;
- * countTexturesInDictionary and destroyTexture are only called by drafts, and there the matching build would drop a
- * static. */
+/* All four are static in Android. countTexturesInDictionary, writeNativeTexture and destroyTexture are only called by
+ * drafts, and there the matching build would drop a static. */
 static RwTexture *addNativeTextureSize(RwTexture *texture, void *data);
 #ifdef NONMATCHING
 static
@@ -333,10 +332,9 @@ RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
 }
 
 #ifdef NONMATCHING
-/* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps length in texture's argument slot
- * (cl pushes ecx for one), pushes esi on entry where cl pushes it after the first failure, and gives each failure its
- * own epilogue, returning the 0 left in eax; cl jumps back to one with an xor eax, eax. */
-static RwTexture *writeNativeTexture(RwTexture *texture, void *data)
+static
+#endif
+RwTexture *writeNativeTexture(RwTexture *texture, void *data)
 {
     nativeTextureWriteInfo *info = (nativeTextureWriteInfo *)data;
     RwUInt32 length;
@@ -369,7 +367,6 @@ static RwTexture *writeNativeTexture(RwTexture *texture, void *data)
 
     return texture;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler inlines RwTexDictionaryStreamGetSize (with
