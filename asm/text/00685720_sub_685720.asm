@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _sub_4ABCD0
+public _sub_685720
 .text segment byte public use32 'CODE'
-_sub_4ABCD0:
+_sub_685720:
 mov eax, dword ptr [ecx + 01Ch]
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

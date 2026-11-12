@@ -71,9 +71,9 @@ public:
     }
     static bool CheckDataNotCorrupt(int SlotNumber, char *FileName);
     static char *GetNameOfSavedGame(int SlotNumber);
-    // inline (GenericGameStorage.h:140). PC's returns a reference: PCSave.cpp's out-of-line copy (619020) returns
-    // &ms_Slots[i], where a copy of Android's would load it
-    static int32 &GetSlot(int32 i) { return ms_Slots[i]; }
+    // inline (GenericGameStorage.h:140): by value, as Android's; Frontend.cpp's out-of-line copy is 572eb0 (PCSave.cpp's
+    // 619020 returns &ms_Slots[i] and is another accessor, not this one)
+    static int GetSlot(int32 i) { return ms_Slots[i]; }
     // inline (GenericGameStorage.h:203)
     static char *GetSlotFileNamePC(int slotNum) { return ms_SlotFileName[slotNum]; }
     static bool RestoreForStartLoad();
