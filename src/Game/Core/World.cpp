@@ -825,6 +825,9 @@ bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, flo
 // Walks the sectors under the line until one blocks it. A line within a row or a column of sectors is a plain loop;
 // otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
 // tested. ProcessLineOfSight walks the same way.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                    bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                    bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
@@ -3130,6 +3133,9 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
 // original copies a zero vector through registers; its three components set one by one schedule differently). No order
 // of the four objects' declarations, nor the scalars after them or SetTranslate's three-float form, gives the
 // original's frame (orders with OurMat after OurColModel are further off), and nor do the locals' names.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
                                              bool bCamIgnoreCertainObjects)
 {

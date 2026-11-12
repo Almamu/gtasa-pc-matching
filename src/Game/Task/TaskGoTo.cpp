@@ -1428,6 +1428,9 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) The base is picked by cl's own operand order (see ProcessAnimGroups in PlayerPed.cpp): the
+// index*12 kept from the first Get goes first whatever the source says. Also no change: the route through a CPointRoute
+// * local, (*m_pPointRoute).Get(index), a const reference to the point (3 bytes).
 // One byte: vec_to_next's m_pPointRoute->Get(index) is lea edi, [edx + edi + 4] in the original (route, then index) and
 // lea edi, [edi + edx + 4] here, though CTaskComplexFollowPointRoute::CalcGoToTaskType, written the same, matches with
 // the latter. An assignment to a declared vector, as for vec_to_current, made it worse.
@@ -2446,6 +2449,9 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 // memory (0xf6 bytes, 181 differing) with i as int, int16 or uint8, the arrays declared the other way round, i declared
 // in the for, a memset, or ppNearbyPeds as CPed **. Reading GetNearbyPeds() each time steps an offset into the
 // intelligence instead, and the frame comes right (0x80), but it reloads the intelligence pointer every time.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();

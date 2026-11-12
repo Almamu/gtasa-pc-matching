@@ -1976,6 +1976,9 @@ void CBrightLights::Render()
 // What still differs: some of the camera-space values get other stack slots, the product order in Point1's forward
 // dot product, and Dist, which the original keeps in a stack slot after the 2.0f test where this keeps it on the x87
 // stack. The traces part (the counting, the lifetime scaling and the slot search) matches
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
 {
     Int32 C;

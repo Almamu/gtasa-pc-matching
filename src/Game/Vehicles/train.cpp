@@ -325,6 +325,9 @@ static float DerailSpeed = 1.0f;
 // PC differs from Android in places the asm shows: the Gas and Brake terms keep their 1/256 factor apart (the brackets),
 // the derail speed is a static 1.0 (shake at 0.95 of it), the bend limit a static 0.996, all three turn speeds are
 // clamped to 0.1, and the buoyancy fraction is 1 - 0.05 * z / (max(step, 0.01) * mass * 0.008)
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CTrain::ProcessControl()
 {
     float CurrentDist, NextDist, SegmentLength;

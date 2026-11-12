@@ -13,10 +13,9 @@ static RwBool ToonPluginIsAttached(void)
     return RwEngineGetPluginOffset(rwID_TOONPLUGIN) != -1;
 }
 
-/* FAKEMATCH (#527): SkinAtomicAttachBestPipeForAttachedPlugins and SkinAtomicSetup are plain statics in Android. The SDK's
-   rpskin.obj has no copy of either, as its compiler inlined them into SkinAtomicAlways, SkinAtomicRights and
-   RpSkinAtomicSetType; cl 13 only does that when they're __forceinline */
-static __forceinline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RpSkinType type)
+/* The SDK's rpskin.obj has no copy of these two: VC6 inlines them into SkinAtomicAlways, SkinAtomicRights and
+   RpSkinAtomicSetType */
+static RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RpSkinType type)
 {
     if (!MatfxPluginIsAttached() && type == rpSKINTYPEMATFX)
         type = rpSKINTYPEGENERIC;
@@ -26,7 +25,7 @@ static __forceinline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtom
     return _rpSkinPipelinesAttach(atomic, type);
 }
 
-static __forceinline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type)
+static RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type)
 {
     RpGeometry *geometry;
 
@@ -49,11 +48,9 @@ static __forceinline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type
     return atomic;
 }
 
-/* SkinFindMaxWeights and SkinCreate have no copy of their own in the SDK's rpskin.obj (48 build 9044, the game's bytes):
-   its compiler inlined them into every caller. SkinFindMaxWeights is __forceinline so that VC6 does the same, as a
-   compiled static the original doesn't have would have nowhere to go; SkinCreate is a plain static, which VC6 inlines
-   while calling SkinCreateSkinData out of line from it, as the original does in SkinAtomicRead */
-static __forceinline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeights, RwUInt32 numVertices)
+/* SkinFindMaxWeights and SkinCreate have no copy of their own in the SDK's rpskin.obj: VC6 inlines them into every
+   caller, as the SDK's compiler did */
+static void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeights, RwUInt32 numVertices)
 {
     RwUInt32 i;
 
@@ -77,7 +74,7 @@ static __forceinline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matr
     }
 }
 
-/* VC6 gives the SDK's rpskin.obj's bytes (the game's), and calls it out of line from SkinCreate, as the original does */
+/* VC6 calls it out of line from the inlined SkinCreate, as the original does */
 static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeights *weights, RwUInt8 *usedBoneList,
                                  RwUInt32 *numUsedBones, RwUInt32 numVertices)
 {
@@ -123,6 +120,7 @@ static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeight
     }
 }
 
+/* Called out of line from the SkinCreates inlined into SkinGeometryRead and SkinAtomicRead */
 static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUsedBones, RwUInt32 numVertices,
                                  RwUInt8 *usedBoneList, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
                                  RwMatrix *inverseMatrices)
@@ -302,7 +300,7 @@ static void *SkinAtomicConstructor(void *object, RwInt32 offset, RwInt32 size)
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
     /* FAKEMATCH (#529): Android sets hierarchy to NULL, which cl stores at [ecx + eax]; the original adds the offset once
-       (add ecx, eax, then [ecx]), which only clearing the whole struct gets */
+       (add ecx, eax, then [ecx]), which only clearing the whole struct gets (VC6 too stores Android's at [ecx + eax]) */
     memset(atomicData, 0, sizeof(SkinAtomicData));
 
     return object;
@@ -459,7 +457,6 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const
     return stream;
 }
 
-/* The older layout (no maxWeights) is the first arm, as the original lays its SkinCreate copy out first */
 static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                   RwInt32 sizeInObject)
 {

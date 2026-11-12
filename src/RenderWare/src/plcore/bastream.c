@@ -158,7 +158,8 @@ static RwStream *StreamCustomInitialize(RwStream *stream, const void *pData)
 RwStream *_rwStreamInitialize(RwStream *stream, RwBool rwOwned, RwStreamType type, RwStreamAccessType accessType,
                               const void *pData)
 {
-    /* FAKEMATCH (#438): Android sets it to NULL in the default case instead */
+    /* FAKEMATCH (#438): Android sets it to NULL in the default case instead. Under VC6 Android's forms of this and of
+       the two helpers above (one result local each, a return from the bad access type) still don't match */
     RwStream *result = NULL;
 
     if (!stream)

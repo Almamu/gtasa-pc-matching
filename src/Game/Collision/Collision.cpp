@@ -1984,6 +1984,10 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
 // squared and vec2 - vec1 from the start. It also sums the axis's magnitude x, z, y and the dot products with it the
 // same way, where this sums z, y, x. Brackets round each DotProduct and Magnitude call (or round DotProduct's return in
 // Vector.h) only take it from 247 to 211 differing instructions (ignoring stack offsets); the structure is what's left.
+// (nslot, 2026-11-12) vec declared and then assigned (as it is assigned again below) takes it from 247 to 211 differing
+// instructions (stack offsets aside) and 0x87b bytes. vecAxisB declared and then assigned gives the original's 0x138
+// frame, but not its slots, and is further off with vec's form; vecAxisA's or vecNormal's form, scalar declarations'
+// placement and blocks don't help.
 bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                        const CColTriangle &triangle, const CColTrianglePlane &plane,
                                        CColPoint &colPoint, float &fDistanceSqr)
@@ -2010,7 +2014,8 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     float fCoorVec1A = fMagnitude;
     float fCoorVec1B = 0.0f;
 
-    CVector vec = vec3 - vec1;
+    CVector vec;
+    vec = vec3 - vec1;
     float fCoorVec2A = DotProduct(vec, vecAxisA);
     float fCoorVec2B = DotProduct(vec, vecAxisB);
 

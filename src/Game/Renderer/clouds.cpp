@@ -350,6 +350,9 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
 // is Min(1.0f, ...) and Max(0.0f, ...), Android's arguments the other way round: the original stores the height ratio
 // and compares the constant with it (fld 1.0; fcomp [esp+10]), as cl does for this order. The grey and fog sums,
 // as MultNorm either way round or written as products, all compile alike
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CClouds::RenderSkyPolys()
 {
     // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
@@ -434,6 +437,9 @@ void CClouds::RenderSkyPolys()
 // did the offsets declared in the block, every order of the four sums' operands, parentheses round each of the eight
 // coordinates, Android's zero members written as + 0.0f or 1 to 8 unused locals. The parentheses round Offset1's right
 // side take it from 366 bytes to 360
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CClouds::RenderBottomFromHeight()
 {
     float Offset1, Offset2;  // Android's Offset1.x and Offset2.y: their other members are 0

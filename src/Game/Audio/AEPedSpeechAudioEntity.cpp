@@ -803,6 +803,9 @@ extern float unk_8c8104;
 
 #ifdef NONMATCHING
 // Doesn't match: the original keeps bFat in dl, and its stack slots for the time and the player differ
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
 {
     CPlayerPed *pPlayerPed;

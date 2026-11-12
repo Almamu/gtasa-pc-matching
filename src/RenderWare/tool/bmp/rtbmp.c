@@ -52,14 +52,13 @@ struct RwBmpHeader
 #define BMPCOREHEADERSIZE 12 /* an OS/2 BITMAPCOREHEADER: 16-bit fields, 3-byte palette entries */
 #define BMPMAGIC 0x4d42      /* "BM", read as a little-endian word */
 
-/* FAKEMATCH (#457): BMPImageSetSpan and BMPWriteRow are static in Android and in the SDK's rtbmp.obj, whose compiler
- * still passes their arguments on the stack. cl 13 gives a static function that's only called a register convention of
- * its own, so they're external here. */
-RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB);
+static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB);
+/* FAKEMATCH (#457): BMPWriteRow is static in Android and in the SDK's rtbmp.obj. External for cl 13's register
+ * convention; under VC6 (#1832) a static BMPWriteRow is inlined into RtBMPImageWrite's draft, where the original calls it */
 RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer);
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's rtbmp.obj (48 build 9044) has the game's bytes, and that compiler gives each early
+/* Compiled in the matching build, though not linked, so that it keeps the static BMPImageSetSpan.
+ * Not matching: the SDK's rtbmp.obj (48 build 9044) has the game's bytes, and that compiler gives each early
  * `RwStreamClose(stream, NULL); return NULL;` its own epilogue where cl 13 jumps to one shared copy
  * (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*), and keeps one local fewer on the
  * stack (0x454 bytes of frame where cl has 0x458). The header is read field by field, not with Android's memcpy: the
@@ -345,9 +344,8 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
 
     return NULL;
 }
-#endif
 
-RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB)
+static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB)
 {
     RwUInt8 cCur;
     RwInt32 shift;

@@ -499,6 +499,9 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // pass's map along as the vehicle moves
 // Tried (n4a): a parentheses search (scored by instruction count) found nothing; WIDTH/DEPTH not const, without the
 // TransScl locals, in the other order, and both inverses ahead of the ftols are no better (36-44 instructions).
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
@@ -782,6 +785,9 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // copies the dword; and this keeps bSpecMap in bl. noLighting set before the if, and moving the loop's declarations,
 // didn't change any of it
 // PC's D3D9 render callback: Android's is OpenGL's, so only the name and signature carry over and the body is the asm's
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;

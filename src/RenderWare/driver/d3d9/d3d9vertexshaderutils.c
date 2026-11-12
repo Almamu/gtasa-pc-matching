@@ -62,9 +62,7 @@ static const void *D3D9ActiveNormalizedTransform = NULL;
 
 #define D3D9MATRIXISORTHONORMAL(matrix) ((rwMatrixGetFlags(matrix) & rwMATRIXTYPEMASK) == rwMATRIXTYPEORTHONORMAL)
 
-/* FAKEMATCH (#457): static in the SDK's object, which still passes its arguments on the stack; cl gives a static that's
-   only called a register convention of its own */
-void D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src);
+static void D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src);
 
 void
 _rwD3D9VSSetActiveWorldMatrix(const RwMatrix *worldMatrix)
@@ -174,6 +172,25 @@ _rwD3D9VSGetInverseWorldMatrix(void *inverseWorldMatrix)
     }
 
     memcpy(inverseWorldMatrix, D3D9ActiveInverseTransform, sizeof(D3DMATRIX));
+}
+
+static void
+D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
+{
+    dst->pos.x = -RwV3dDotProduct(&src->pos, &src->right);
+    dst->right.x = src->right.x;
+    dst->up.x = src->right.y;
+    dst->at.x = src->right.z;
+
+    dst->pos.y = -RwV3dDotProduct(&src->pos, &src->up);
+    dst->right.y = src->up.x;
+    dst->up.y = src->up.y;
+    dst->at.y = src->up.z;
+
+    dst->pos.z = -RwV3dDotProduct(&src->pos, &src->at);
+    dst->right.z = src->at.x;
+    dst->up.z = src->at.y;
+    dst->at.z = src->at.z;
 }
 
 void
@@ -483,23 +500,4 @@ _rwD3D9VSGetRadiusInLocalSpace(RwReal radiusWorldSpace, RwReal *radiusLocalSpace
     {
         *radiusLocalSpace = radiusWorldSpace;
     }
-}
-
-void
-D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
-{
-    dst->pos.x = -RwV3dDotProduct(&src->pos, &src->right);
-    dst->right.x = src->right.x;
-    dst->up.x = src->right.y;
-    dst->at.x = src->right.z;
-
-    dst->pos.y = -RwV3dDotProduct(&src->pos, &src->up);
-    dst->right.y = src->up.x;
-    dst->up.y = src->up.y;
-    dst->at.y = src->up.z;
-
-    dst->pos.z = -RwV3dDotProduct(&src->pos, &src->at);
-    dst->right.z = src->at.x;
-    dst->up.z = src->at.y;
-    dst->at.z = src->at.z;
 }

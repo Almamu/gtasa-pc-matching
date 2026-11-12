@@ -99,11 +99,12 @@ RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
     return n;
 }
 
-/* FAKEMATCH (#1649): assignindex, addvolume, StatsAdd, FindBestCut and CalcNodeWeights are static in the SDK's object,
-   and only called from RwPalQuantResolvePalette and each other, like AllocateToLeaf */
+/* FAKEMATCH (#1649): assignindex, addvolume, FindBestCut and CalcNodeWeights are static in the SDK's object, and only
+   called from RwPalQuantResolvePalette (a draft) and each other: as statics VC6 drops them from the matching build.
+   StatsAdd, which CalcNodeWeights and addvolume's draft both call, is static as in the SDK */
 void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
                _rwPalQuantLeafNode *volume);
-void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
+static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
 #ifdef NONMATCHING
 /* Drafts. assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
@@ -232,7 +233,7 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 }
 
 /* dst = a + b: the weights and colours add, and the variance gains the spread of the two means */
-void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b)
+static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b)
 {
     RwReal var;
 
@@ -284,7 +285,7 @@ static void sub_80ba30_inline(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, 
 
 /* Halves cube along dir until the two sides' variances balance, keeping the cut with the least total in cut[dir].
    FAKEMATCH (#1649): matches only with addvolume's draft compiled ahead of it in this file; without a body for
-   addvolume cl gives it another frame and registers */
+   addvolume cl gives it another frame and registers (VC6 too) */
 RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, RwInt32 dir, RwInt32 *cut,
                    _rwPalQuantLeafNode *whole)
 {
@@ -502,9 +503,8 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
     }
 }
 
-/* FAKEMATCH (#1649): static in the SDK's object, like AllocateToLeaf. It matches only while RepresentativeColor is a
-   draft: once cl has compiled that in this file, it keeps nodeIndex in edx across the call, as it knows which registers
-   the callee uses, where the original saves ebx and keeps it there */
+/* FAKEMATCH (#1649): static in the SDK's object, like AllocateToLeaf, but only called from RwPalQuantResolvePalette, a
+   draft (under VC6 it also matches with RepresentativeColor compiled, which cl 13 didn't) */
 RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 nodeIndex, RwInt32 depth)
 {
     if (root)

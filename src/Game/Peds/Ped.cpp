@@ -2873,6 +2873,9 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 // the top or the block, vecLandSpeed declared before pAnim, and inline getters in place of members (GetModelIndex,
 // GetMoveSpeed, GetRwObject, GetPosition for fOldZPos, m_nPedState for GetPedState)
 // Also tried (2026-11-11): valued-locals probes and a parenthesis search (the x term of mag2d's sum in parentheses: 108)
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     float aLegLineRatios[2] = {1.0f, 1.0f};

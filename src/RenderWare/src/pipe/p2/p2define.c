@@ -7,9 +7,7 @@
 
 static P2MemoryLimits gMemoryLimits;
 
-/* FAKEMATCH (#475): static in Android and the SDK's p2define.obj, but a draft, and the matching build can't declare a
- * static it doesn't define */
-RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
+static RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
 
 void *StalacTiteAlloc(RwUInt32 size)
 {
@@ -87,10 +85,10 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
     return numUniqueClusters;
 }
 
-/* FAKEMATCH (#475): ReallocAndFixupSuperBlock, _NodeCreate and PipelineTopSort are static in Android and in the SDK's
- * p2define.obj. _NodeCreate is a draft, and the others are only called from drafts (RxLockedPipeUnlock), so as statics
- * the matching build would drop them. LockPipelineExpandData is static again: RxPipelineLock and RxPipelineClone call it */
-RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
+/* The drafts here (RxLockedPipeUnlock and its inlined helpers, _NodeCreate, RxLockedPipeAddFragment) are compiled in the
+ * matching build too, though not linked: the static helpers are only kept out of line, as in the original, while all
+ * their callers are compiled */
+static RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 {
     void *oldBlock, *newBlock;
     RwUInt32 i;
@@ -199,7 +197,6 @@ static RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
     return TRUE;
 }
 
-#ifdef NONMATCHING
 /* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
 static RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline)
 {
@@ -214,9 +211,7 @@ static RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline)
 
     return size;
 }
-#endif
 
-#ifdef NONMATCHING
 /* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
 static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numClusters)
 {
@@ -247,9 +242,8 @@ static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numCl
 
     return blockSize;
 }
-#endif
 
-RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add)
+static RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
     RxNodeDefinition *result;
     RxNodeDefinition *source;
@@ -383,12 +377,11 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
     return result;
 }
 
-#ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. Only the registers differ: the original keeps result in
  * ebp and a zero in edi, storing ebp (still TRUE) as the first RwError's pluginID and an immediate 1 for the others, where
  * cl keeps a 1 in edi for all three. Testing result before the body (`if (result) { ... } return result;`, as here)
  * gives the original's branch to the shared return; Android's `if (!result) return FALSE;` doesn't. */
-RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec)
+static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec)
 {
     RxPipelineNodeTopSortData *topSortData;
     RwUInt32 *outputs;
@@ -452,9 +445,7 @@ RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition 
 
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
 /* Inlined into PipelineUnlockTopSort, so it goes with it */
 static void PipelineTallyInputs(RxPipeline *pipeline)
 {
@@ -497,11 +488,10 @@ static void PipelineTallyInputs(RxPipeline *pipeline)
         nodes++;
     }
 }
-#endif
 
 /* The `curNode->numOutputs != 0` test around the last loop, which Android doesn't have, gives the original's extra test
  * and jump */
-void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
+static void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
 {
     RxPipelineNode *curNode;
     RwUInt32 i;
@@ -596,7 +586,6 @@ static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
     return (RwUInt32)-1;
 }
 
-#ifdef NONMATCHING
 /* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. __forceinline, as cl scores it early=106 against a
  * limit of 105 at /d2inlS100 and keeps a call, and a static that isn't in the original has nowhere to go */
 static __forceinline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
@@ -639,7 +628,6 @@ static __forceinline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
 
     return pipeline;
 }
-#endif
 
 RxNodeDefinition *RxPipelineNodeCloneDefinition(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
@@ -655,7 +643,8 @@ RxNodeDefinition *RxPipelineNodeCloneDefinition(RxPipelineNode *node, RxClusterD
         {
             RwUInt32 clusterindex = IoSpecSearchForCluster(&node->nodeDef->io, cluster2add);
 
-            /* FAKEMATCH (#1876): Android sets the flag from the compare */
+            /* FAKEMATCH (#1876): Android sets the flag from the compare (still off with _NodeClone static, as is an
+               explicit second _NodeClone call in an else) */
             if (clusterindex != (RwUInt32)-1)
             {
                 clusteralreadypresent = TRUE;
@@ -801,7 +790,6 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
-#ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. It inlines PipelineCalcNumUniqueClusters (itself a draft
  * for its scheduling), and the original's register allocation differs from the start: it keeps a zero in edi for the
  * tests and stores, and pipeline->numNodes in esi, through the whole size computation, where cl uses memory operands
@@ -1034,7 +1022,6 @@ failed:
 
     return NULL;
 }
-#endif
 
 RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 {
@@ -1207,7 +1194,6 @@ RxPipelineNode *RxPipelineFindNodeByIndex(RxPipeline *pipeline, RwUInt32 nodeind
     return NULL;
 }
 
-#ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. The original inlines RxLockedPipeAddPath, as cl does at
  * /d2inlS100, but the register allocation differs (the original keeps pipeline in
  * ebp throughout and n in a stack slot), and the NULL pipeline's error has its own epilogue where cl jumps into the
@@ -1300,7 +1286,6 @@ RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex, 
 
     return NULL;
 }
-#endif
 
 RxPipeline *RxLockedPipeReplaceNode(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodeDef)
 {

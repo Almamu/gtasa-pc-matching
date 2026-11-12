@@ -149,10 +149,6 @@ _rwD3D9AtomicDefaultLightingCallback(void *object)
     }
 }
 
-/* Draft, kept compiled as the node definition refers to it: register allocation. The original keeps the geometry in
-   edi and the resource entry in esi, where cl swaps them, and after freeing a stale entry it reloads the number of morph
-   targets and the mesh header for _rxD3D9Instance's arguments; the rest is the same. Declaring the locals in another
-   order changed nothing */
 static RwBool
 D3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
 {
@@ -227,6 +223,8 @@ D3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
                     void *owner;
                     RwResEntry **resEntryPointer;
 
+                    /* FAKEMATCH (#1926): the mesh header read again, for _rxD3D9Instance */
+                    meshHeader = geometry->mesh;
                     if (RpGeometryGetNumMorphTargets(geometry) != 1)
                     {
                         owner = (void *)atomic;
@@ -239,7 +237,7 @@ D3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
                     }
 
                     /* Create vertex buffers and instance */
-                    resEntry = _rxD3D9Instance(atomic, owner, rpATOMIC, resEntryPointer, geometry->mesh,
+                    resEntry = _rxD3D9Instance(atomic, owner, rpATOMIC, resEntryPointer, meshHeader,
                                                privateData->instanceCallback,
                                                (geomFlags & rpGEOMETRYNATIVEINSTANCE) != 0);
                     if (!resEntry)
@@ -549,6 +547,8 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
                     void *owner;
                     RwResEntry **resEntryPointer;
 
+                    /* FAKEMATCH (#1926): the mesh header read again, for _rxD3D9Instance */
+                    meshHeader = geometry->mesh;
                     if (RpGeometryGetNumMorphTargets(geometry) != 1)
                     {
                         owner = (void *)atomic;
@@ -561,7 +561,7 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
                     }
 
                     /* Create vertex buffers and instance */
-                    resEntry = _rxD3D9Instance(atomic, owner, rpATOMIC, resEntryPointer, geometry->mesh,
+                    resEntry = _rxD3D9Instance(atomic, owner, rpATOMIC, resEntryPointer, meshHeader,
                                                privateData->instanceCallback,
                                                (geomFlags & rpGEOMETRYNATIVEINSTANCE) != 0);
                     if (!resEntry)

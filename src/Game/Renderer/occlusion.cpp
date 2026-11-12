@@ -527,6 +527,9 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 // and OnScreenCoors.y in ebx across the first two calls, and spills the model info to the stack (a frame of 0xac);
 // this keeps the occluder in edi, the col model in ebx and the model info in ebp, reloading both coordinates (0xa8).
 // The order of the declarations, a second named OnScreenCoors, MAX and the operand orders of the first tests were tried.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 bool CEntity::IsEntityOccluded()
 {
     COccVector OnScreenCoors;

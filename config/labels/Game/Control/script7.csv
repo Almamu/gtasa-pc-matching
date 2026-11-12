@@ -115,6 +115,7 @@ _eh_handler_48b590,__placed_x48b590,42
 _eh_unwind_48b590_0,__placed_x48b590,0
 _eh_unwind_48b590_1,__placed_x48b590,14
 _eh_unwind_48b590_2,__placed_x48b590,28
+_sub_48B560,__placed_f48b560,0
 loc_48b8b0,__placed_f48b590,800
 loc_48b8df,__placed_f48b590,847
 loc_48b8e6,__placed_f48b590,854

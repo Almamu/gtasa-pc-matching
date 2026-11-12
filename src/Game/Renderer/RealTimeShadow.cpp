@@ -286,6 +286,9 @@ void CShadowCamera::InvertRaster()
 
 #ifdef NONMATCHING
 // As Android has it, and this binary's isn't the same: 0x1b5 bytes against 0x1d0, in another register and frame.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 RwRaster *CShadowCamera::MakeGradientRaster()
 {
     if (!m_pShadowCamera)
