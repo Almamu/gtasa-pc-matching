@@ -525,6 +525,9 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 // (2026-11-11) With the sides swapped (pPed2's == pPed1's) the cmp matches and only the three address registers
 // differ (3 bytes); Android's dead RelativePosition block, Int16 locals for the voices, merged tests, parentheses round
 // either call, 1-6 valued dummy locals and leaving out each other draft were worse or unchanged.
+// Also tried (2026-11-11 p2e): pointer locals for one or both speech entities, an Int16 local for either voice in its
+// own block (right call order, but no ebp and the entity address computed after the call), `!(a != b)`, `a - b == 0`,
+// int casts, brackets round either side, an empty if with an else.
 Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
 {
     CVector RelativePosition;

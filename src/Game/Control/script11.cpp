@@ -1454,6 +1454,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
 // 2021 and 2022 default the index to -1 first and read the next parameter into a local; 2065 sets the vehicle in ifs,
 // the in-car one tested on its own (a test that only changes the code), which keeps it in edi for a test before
 // the join.
+// Also tried (2026-11-11 p2e): the end box built from its two CVector temporaries in place of locals, `vEndRadius +
+// vEnd`, `-vEndRadius + vEnd`.
 Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

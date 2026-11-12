@@ -953,8 +953,7 @@ void CFireManager::Update()
             {
                 if (bGroundFound && Coors.z > 0.5f)
                 {
-                    // FAKEMATCH (#1261): GetRandomTrueFalse() written out; called, cl doesn't inline it here
-                    if (dot > 0.2 || CGeneral::GetRandomNumber() < RAND_MAX / 2)
+                    if (dot > 0.2 || CGeneral::GetRandomTrueFalse())
                     {
                         FxSystem_c *pFxSys = g_fxMan.CreateFxSystem("riot_smoke", &Coors, NULL, true);
                         if (pFxSys)

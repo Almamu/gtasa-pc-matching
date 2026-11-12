@@ -130,15 +130,6 @@ RtDictSchema *RtDictSchemaSetCurrentDict(RtDictSchema *schema, RtDict *dict)
     return schema;
 }
 
-/* Not matching on its own: the SDK's rtdict.obj (48 build 9044) has the game's bytes, which return from the first
- * failure with the list's NULL still in eax and an epilogue of their own, where cl 13 jumps to the last failure's
- * `xor eax, eax` (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*). RtDictSchemaCreateDict
- * has it inlined, so it's in the matching build as a static.
- * FAKEMATCH (#685): static in the matching build only, so it's inlined and the asm's copy is the one that's linked
- * (docs/symptoms/*inline-a-function-whose-own-copy-cant-match*). */
-#ifndef NONMATCHING
-static
-#endif
 RtDict *_rtDictSchemaInitDict(RtDictSchema *schema, RtDict *dict)
 {
     dict->entries = _rwSListCreate(sizeof(RtDictEntryType), schema->dictChunkType | rtDICTSLISTHINT);
@@ -181,10 +172,6 @@ RtDictEntryType RtDictAddEntry(RtDict *dict, RtDictEntryType entry)
     return (RtDictEntryType)dict;
 }
 
-#ifdef NONMATCHING
-/* Not matching: one register differs. The SDK's compiler loads name into ecx and RwEngineInstance into eax for
- * `lea ebx, [eax + 0x114]` (rwstrcmp's pointer), where cl 13 loads name into eax and RwEngineInstance straight into
- * ebx (`mov ebx, [RwEngineInstance]` / `add ebx, 0x114`). The entry pointer moves on after the test, not before. */
 RtDictEntryType RtDictFindNamedEntry(RtDict *dict, const RwChar *name)
 {
     Iterator iter;
@@ -206,7 +193,6 @@ RtDictEntryType RtDictFindNamedEntry(RtDict *dict, const RwChar *name)
 
     return NULL;
 }
-#endif
 
 /* returning in the loop, not breaking out of it: the original has a return of its own there */
 const RtDict *RtDictForAllEntries(const RtDict *dict, RtDictEntryCallBack *callBack, void *data)
@@ -280,11 +266,6 @@ RwUInt32 RtDictStreamGetSize(const RtDict *dict)
     return size;
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's compiler inlines RtDictSchemaCreateDict (with _rtDictSchemaInitDict and
- * RtDictSchemaAddDict), RtDictAddEntry and RtDictDestroy (with RtDictSchemaRemoveDict and _rtDictDestruct) here, which
- * cl 13 doesn't, keeps binDict in stream's argument slot, and gives each early return its own epilogue
- * (docs/symptoms/*renderwares-compiler-inlines-what-cl-wont*, *saves-registers-and-returns-differently*). */
 RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream)
 {
     RwUInt32 size, version;
@@ -324,9 +305,11 @@ RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream)
     return dict;
 }
 
-/* Not matching: the SDK's compiler gives each early `return NULL` its own epilogue, where cl 13 jumps to one shared
- * copy (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*). The rest is the same,
- * RtDictStreamGetSize inlined included. */
+#ifdef NONMATCHING
+/* Not matching, 21 bytes: under VC6 the epilogues are the original's, and stepping the iterator after the callback (not
+ * Android's `*iter.cur++`) gives its loop. Left: before the second loop's _rwSListGetBegin, the original moves the end
+ * into ebx and then loads dict->entries into eax, where VC6 loads it into ecx first (and the schema into edx, not ecx).
+ * A for loop, a second Iterator, a schema local or braces don't move it. */
 const RtDict *RtDictStreamWrite(const RtDict *dict, RwStream *stream)
 {
     RwUInt32 length;
@@ -360,9 +343,9 @@ const RtDict *RtDictStreamWrite(const RtDict *dict, RwStream *stream)
     iter.cur = (void **)_rwSListGetBegin(dict->entries);
     while (iter.cur != iter.end)
     {
-        RtDictEntryConstType entry = *iter.cur++;
-        if (!dict->schema->streamWriteCB(entry, stream))
+        if (!dict->schema->streamWriteCB(*iter.cur, stream))
             return NULL;
+        iter.cur++;
     }
 
     return dict;

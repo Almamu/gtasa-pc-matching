@@ -3621,6 +3621,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
 // float that the original keeps at [esp + 0xc] is at 0x10 (each other form of each of those eight stores tried, and
 // the pg2.py brackets). ReturnVal's 1.0f has to be set after OurBBHalfLengthNeg for the prologue to match.
 // It stays outside NONMATCHING: SlowCarDownForOtherCar, which calls it, only matches with it compiled.
+// Also unchanged (p2d): every order of the five declaration lines and of the names within them.
 float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX, float HisSpeedY,
                                                  CVector *pOurFront, CVector *pHisFront)
 {
@@ -8120,11 +8121,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
     if (AngleDiff > MaxSteerAngle)
         AngleDiff = MaxSteerAngle;
 
-    // FAKEMATCH (#1084): the original loads the y speed first; two locals, y declared first, as #691
-    float SpeedY = pVehState->GetSpeedY();
-    float SpeedX = pVehState->GetSpeedX();
     float RecordingSpeed =
-        CVehicleRecording::PlaybackSpeed[Recording] * 60.0f * CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY);
+        CVehicleRecording::PlaybackSpeed[Recording] * 60.0f *
+        CMaths::Sqrt(pVehState->GetSpeedX() * pVehState->GetSpeedX() + pVehState->GetSpeedY() * pVehState->GetSpeedY());
 
     if (CVehicleRecording::PlaybackIndex[Recording] <= 25 * sizeof(CVehicleStateEachFrame))
     {
@@ -8865,6 +8864,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // stores DirVec1.z and DirVec2.z later, and keeps the second OneWayLaneOffset's link pointer in another register.
 // Brackets round Interp's quotient and DirVec1.x's product took it from 716 bytes; separate z stores in either
 // order and (UInt16)/(Int16)/(UInt8)/(Int32)/(UInt32) casts on either wobble sum didn't help
+// Also unchanged (p2d): the link written before RandomSeed in either or both wobble sums of either link (cl still
+// shares one sum), and each CVector local hoisted.
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;
