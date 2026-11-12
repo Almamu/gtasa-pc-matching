@@ -212,7 +212,10 @@ static RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline)
     return size;
 }
 
-/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
+/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. Where Android adds each node's private data
+ * size unconditionally and the packet only for a non-zero cluster count, PC's inlined copy tests the size and adds it
+ * (`mov esi, [ecx+34h]; test esi, esi; je; add eax, esi`) and adds the packet with no test (lea eax, [eax + edx*4]
+ * then the 14h of sizeof(RxPacket) - sizeof(RxCluster), straight into the block size) */
 static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numClusters)
 {
     RwUInt32 i;
@@ -230,15 +233,15 @@ static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numCl
 
     for (i = 0; i < pipeline->numNodes; i++)
     {
-        blockSize += pipeline->nodes[i].nodeDef->pipelineNodePrivateDataSize;
+        if (pipeline->nodes[i].nodeDef->pipelineNodePrivateDataSize)
+        {
+            blockSize += pipeline->nodes[i].nodeDef->pipelineNodePrivateDataSize;
+        }
 
         blockSize += pipeline->nodes[i].nodeDef->io.numClustersOfInterest * sizeof(RwUInt32);
     }
 
-    if (numClusters != 0)
-    {
-        blockSize += sizeof(RxPacket) + (numClusters - 1) * sizeof(RxCluster);
-    }
+    blockSize += sizeof(RxPacket) + (numClusters - 1) * sizeof(RxCluster);
 
     return blockSize;
 }
@@ -382,22 +385,26 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
    either RWERRORCORE, `&= FALSE`, `!= FALSE`/`== TRUE` tests and RwInt32 n change nothing else */
 /* (rw3b) Under VC6 (50 instructions): result = TRUE at its declaration, before the memset or first, and n initialised at
    its declaration all make it 52; VC6 keeps the 1 in a register of its own and result in eax */
+/* (rw29) result = TRUE at its declaration with Android's `if (!result) return FALSE;` gives the original's registers
+   throughout (result in ebp, the zero in edi, ebp stored as the first pluginID): 132 bytes from 228, all of it the end.
+   Left: the original branches from the result test to the shared epilogue (`cmp ebp, edi; je` to `mov eax, ebp`),
+   where VC6 gives the early return its own `xor eax, eax` epilogue (`return result;` there too). With the body in
+   `if (result) { ... } return result;` VC6 does branch to the shared return, but then keeps result in a slot (the
+   RwError's) and nodespec in ebp, whichever order or initialiser the four declarations have (144 forms, 228 or 257
+   bytes). Android's result = FALSE ahead of the second RWERRORCORE is 155. */
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. Only the registers differ: the original keeps result in
  * ebp and a zero in edi, storing ebp (still TRUE) as the first RwError's pluginID and an immediate 1 for the others, where
- * cl keeps a 1 in edi for all three. Testing result before the body (`if (result) { ... } return result;`, as here)
- * gives the original's branch to the shared return; Android's `if (!result) return FALSE;` doesn't. */
+ * cl keeps a 1 in edi for all three. */
 static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec)
 {
     RxPipelineNodeTopSortData *topSortData;
     RwUInt32 *outputs;
-    RwBool result;
+    RwBool result = TRUE;
     RwUInt32 n;
 
     n = nodespec->io.numOutputs;
 
     memset(node, 0, sizeof(RxPipelineNode));
-
-    result = TRUE;
 
     if (n > RXNODEMAXOUTPUTS)
     {
@@ -418,35 +425,37 @@ static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefi
         return FALSE;
     }
 
-    if (result)
+    if (!result)
     {
-        outputs = (RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)];
-        outputs += pipeline->numNodes * RXNODEMAXOUTPUTS;
-
-        node->outputs = outputs;
-        node->numOutputs = n;
-
-        for (n = 0; n < node->numOutputs; n++)
-        {
-            *outputs++ = (RwUInt32)-1;
-        }
-
-        topSortData = (RxPipelineNodeTopSortData *)((RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)] +
-                                                    RXPIPELINEGLOBAL(maxNodesPerPipe) * RXNODEMAXOUTPUTS);
-        topSortData += pipeline->numNodes;
-
-        topSortData->numIns = 0;
-        topSortData->numInsVisited = 0;
-        topSortData->req = NULL;
-
-        node->topSortData = topSortData;
-        node->initializationData = NULL;
-        node->initializationDataSize = 0;
-
-        node->nodeDef = nodespec;
-
-        pipeline->numNodes++;
+        return FALSE;
     }
+
+    outputs = (RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)];
+    outputs += pipeline->numNodes * RXNODEMAXOUTPUTS;
+
+    node->outputs = outputs;
+    node->numOutputs = n;
+
+    for (n = 0; n < node->numOutputs; n++)
+    {
+        *outputs++ = (RwUInt32)-1;
+    }
+
+    topSortData = (RxPipelineNodeTopSortData *)((RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)] +
+                                                RXPIPELINEGLOBAL(maxNodesPerPipe) * RXNODEMAXOUTPUTS);
+    topSortData += pipeline->numNodes;
+
+    topSortData->numIns = 0;
+    topSortData->numInsVisited = 0;
+    topSortData->req = NULL;
+
+    node->topSortData = topSortData;
+    node->initializationData = NULL;
+    node->initializationDataSize = 0;
+
+    node->nodeDef = nodespec;
+
+    pipeline->numNodes++;
 
     return result;
 }
@@ -795,6 +804,13 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* (rw29) 886 bytes from 1287, with totalOutputs = 0 at its declaration (the original's zero store into its slot
+   ahead of the entry point test) and CalcUnlockPersistentMemSize's two forms above: the code is the original's
+   through the size computation, the realloc and the clean-up of the outputs, but for the frame (0x20 against 0x14).
+   VC6 gives each RWERRORCORE inlined from PipelineUnlockTopSort its own RwError slot, where the original puts every
+   RwError of the function in one slot (overlapping its other short-lived locals, as it does TopSortData with the
+   unique-cluster count's loop counter), and so can cross-jump the entry point error into the cyclic one (push 24h;
+   jmp); the stack offsets differ from there on. */
 /* (rw8) PipelineUnlockTopSort plain static or static __inline (it was __forceinline), error/doneNodes assigned
    before the entry point test or after it instead of at their declarations: byte-identical (210) */
 /* (rw7) 210 instructions off: the original's frame is 0x14 against VC6's 0x20, and it stores a zero local before the
@@ -817,7 +833,7 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
             RwUInt32 unlockEndBlockSize;
             RwUInt32 topSortBlockSize;
             RwUInt32 depChaseBlockSize;
-            RwUInt32 totalOutputs;
+            RwUInt32 totalOutputs = 0;
             RwUInt32 *newOutputs;
             RwUInt32 *outputs;
             RwBool error = FALSE;
@@ -884,7 +900,6 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
             }
 
             newOutputs = (RwUInt32 *)&pipeline->nodes[pipeline->numNodes];
-            totalOutputs = 0;
             for (i = 0; (RwUInt32)i < pipeline->numNodes; i++)
             {
                 if (pipeline->nodes[i].numOutputs != 0)
