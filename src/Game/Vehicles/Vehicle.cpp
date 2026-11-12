@@ -6974,22 +6974,17 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
 }
 #endif
 
-#ifdef NONMATCHING
 #include "../Core/TimeCycle.h"
 
-// 23 bytes off, all in one spot: the original loads ToCamVector.y before .x when copying it into Vec2 (the two
-// statements the other way round, a CVector2D constructor or assignment from ToCamVector, and Vec2 declared first
-// didn't move it). The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are:
-// without them two of them load their second short before copying the first float out and one `inc ebp` sits a line
-// earlier (44 bytes). Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the
-// `+` at 103, against inlT 74), where the original inlines both: the product written out per component inlines them
-// and gives the original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the
-// vectors' first use and pushes edi only after the early returns. PC differs from Android in: the collision vertices
+// The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are: without them two of
+// them load their second short before copying the first float out and one `inc ebp` sits a line earlier (44 bytes).
+// Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the `+` at 103,
+// against inlT 74), where the original inlines both: the product written out per component inlines them and gives the
+// original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the vectors' first use
+// and pushes edi only after the early returns. Both 2D vectors are filled before either is normalised (the original
+// copies ToCamVector's y and x ahead of the first Normalise call). PC differs from Android in: the collision vertices
 // are compressed (1/128 to a unit) and each is decompressed into a temporary that's copied; CenterCoors is declared
 // where it's built.
-// Also tried (2026-11-12): brackets round both DotProduct calls plus `ToCamVector *= (2.0f / DistToCar);` give 21 bytes
-// (from a parentheses search, nr2/pg3.py; no closer from there); (*m_pMat) for GetMatrix() at each subset of the six
-// sites: no change.
 void CVehicle::DoSunGlare()
 {
     if (m_nPhysicalFlags.bRenderScorched)
@@ -7011,8 +7006,10 @@ void CVehicle::DoSunGlare()
         UInt8 ColourR, ColourG, ColourB;
 
         ToCamVector = TheCamera.GetPosition() - GetPosition();
-        DistToCar = ToCamVector.Magnitude();
-        ToCamVector *= 2.0f / DistToCar;
+        // FAKEMATCH (#2081): ToCamVector.Magnitude() as PR #2019's Vector.h writes it (the squared length bracketed);
+        // with #2019 on main, Android's ToCamVector.Magnitude() matches here
+        DistToCar = CMaths::Sqrt((ToCamVector.MagnitudeSqr()));
+        ToCamVector *= (2.0f / DistToCar);
         SunCoors = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue] + ToCamVector;
         ToSunVector.x = DotProduct(GetMatrix().GetRight(), SunCoors);
         ToSunVector.y = DotProduct(GetMatrix().GetForward(), SunCoors);
@@ -7022,9 +7019,9 @@ void CVehicle::DoSunGlare()
         CVector2D Vec1, Vec2;
         Vec1.x = GetMatrix().GetForward().x;
         Vec1.y = GetMatrix().GetForward().y;
-        Vec1.Normalise();
         Vec2.x = ToCamVector.x;
         Vec2.y = ToCamVector.y;
+        Vec1.Normalise();
         Vec2.Normalise();
         float Strength = ABS(Vec1.x * Vec2.x + Vec1.y * Vec2.y);
         if (Strength > 0.995f)
@@ -7110,4 +7107,3 @@ void CVehicle::DoSunGlare()
         }
     }
 }
-#endif
