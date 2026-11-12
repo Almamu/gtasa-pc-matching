@@ -96,6 +96,7 @@ name,label
 ?m_nPercTypeGroup@CPopCycle@@2PAY21BE@BC@EA,unk_c0bc78
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE

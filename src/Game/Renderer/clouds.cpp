@@ -31,7 +31,6 @@ static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f
 static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
 
-#ifdef NONMATCHING
 // only RenderBottomFromHeight's draft uses it so far. 8d5658, in .data here
 static float RandomArray[80] = {
     0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
@@ -39,7 +38,6 @@ static float RandomArray[80] = {
     0.38f, 0.03f, 0.26f, 0.96f, 0.74f, 0.66f, 0.99f, 0.11f, 0.85f, 0.29f, 0.58f, 0.3f,  0.3f,  0.36f, 0.39f, 0.08f,
     0.58f, 0.33f, 0.16f, 0.76f, 0.34f, 0.96f, 0.69f, 0.71f, 0.75f, 0.39f, 0.48f, 0.9f,  0.8f,  0.76f, 0.69f, 0.28f,
     0.23f, 0.29f, 0.75f, 0.72f, 0.14f, 0.73f, 0.59f, 0.35f, 0.9f,  0.18f, 0.77f, 0.04f, 0.48f, 0.37f, 0.81f, 0.67f};
-#endif
 
 static float fgMovingFogAlphaFader = 1.0f;
 
@@ -424,7 +422,9 @@ void CClouds::RenderSkyPolys()
     CBrightLights::RenderOutGeometryBuffer();
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetFluffyCloudsBottomRed, Green,
+// Blue and GetCloudAlpha (712f10-712f40) for this function, so the matching build compiles it. Its asm is still what's
+// linked
 // Android's, but this build's clouds are the time cycle's colour unscaled, the alpha unscaled, 28 of them and not 16,
 // the random array is read modulo its size, the first loop's Coors is assigned from a temporary (the original builds it
 // at esp+3c and copies it to esp+48), the height alpha is an if/else, and the highlights are MIN(255.0f, c). The lift
@@ -638,7 +638,6 @@ void CClouds::RenderBottomFromHeight()
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
 }
-#endif
 
 void CClouds::VolumetricCloudsInit()
 {
