@@ -241,7 +241,8 @@ public:
     bool GetOnlyFreeAim() { return bOnlyFreeAim; }
     bool GetFirstPerson() { return bFirstPerson; }
     bool GetHeavy() { return bHeavy; }
-    bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
+    // ?: rather than != 0: pickups.cpp's copy (454910) tests and setne's, where != 0 gives neg/sbb
+    bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) ? true : false; }
     AnimationId GetReloadAnim() { return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK; }
     AnimationId GetCrouchReloadAnim()
     {
