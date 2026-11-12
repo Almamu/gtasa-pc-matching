@@ -3,8 +3,8 @@
 **Done:** listed the 2737 game functions with no row in `config/matched` (not Unknown or Static initializers), and kept
 the units whose chunk issue had no claim, release or PR activity in the six hours before 2026-11-12 00:49 UTC and no open
 PR touching the file: 95 of 236. In those, compared every untried function's bytes (relocations masked) with the
-functions the objects of the files around it emit, then ran `try-func.py` on each candidate pair. 87 functions match: 77
-inline copies accepted from the file whose run they sit in, and ten that needed the source written as Android has it (see
+functions the objects of the files around it emit, then ran `try-func.py` on each candidate pair. 83 functions match: 75
+inline copies accepted from the file whose run they sit in, and eight that needed the source written as Android has it (see
 the 0243 symptom): `CBaseModelInfo::Init2dEffects`, `CModelInfo::ReInit2dEffects`, `CDoor::Init`'s copy,
 `CMatrix::SetTranslate(const CVector &)`'s copy, `CColPoint::operator=` (a new `ColPoint.cpp`), CAEAudioHardware's
 implicit destructor, and `CVehicleAnimGroup::From` and `Set`'s copies.

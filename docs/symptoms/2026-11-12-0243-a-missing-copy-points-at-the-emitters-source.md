@@ -7,7 +7,7 @@ body and Android's headers, but no object in the build emits a symbol with its b
 (2026-11-11-0641, 2026-11-11-2121) pass it by.
 
 **Try:** compare the body with Android's form of the inline and with how the file of that run uses it, and write that file
-or header as Android does. Six matched this way (2026-11-12, `untried-quiet-chunks-zsrv`):
+or header as Android does. Eight matched this way (2026-11-12, `untried-quiet-chunks-zsrv`):
 
 - `54f070`, `CMatrix::SetTranslate(const CVector &)`: Placeable.cpp's `CSimpleTransform::UpdateMatrix` passed the three
   components; Android's `pMatrix->SetTranslate(m_translate);` emits the copy and UpdateMatrix still matches.
