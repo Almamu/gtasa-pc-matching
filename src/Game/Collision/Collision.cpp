@@ -1519,8 +1519,6 @@ bool CCollision::SphereCastVsBBox(CColSphere *pA, CColSphere *pB, CColBox *pBox)
     return false;
 }
 
-// The parentheses round t's dot product give the original's order in s's (pNormal->z loaded before pRD), where
-// neither order of DotProduct's arguments nor the sum written out did
 int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVector *pNormal, CVector *pVert)
 {
     CVector d = *pVert - *pRS;

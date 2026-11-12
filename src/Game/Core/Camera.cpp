@@ -5766,9 +5766,6 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
         vecTarget.Normalise();
     }
 
-    // FAKEMATCH (#1855): without the parentheses round the call, the terms come out in the order z, y, x where the
-    // original has x, z, y and pops a spare copy of the difference's z (the same in any argument order, through a
-    // local, or written out in any order of terms)
     float fGunVec = DotProduct(vecGunMuzzle - vecSource, vecTarget);
     vecSource += fGunVec * vecTarget;
 
@@ -6669,9 +6666,6 @@ bool CCam::ProcessArrestCamTwo()
     return true;
 }
 
-// FAKEMATCH (#1855): parentheses round both DotProduct calls (as a bracketed return in DotProduct would give), as in
-// ImproveNearClip's copy of the loop; without them the unrolled loop's dot products load x (or y) first and z second
-// where the original loads z first
 float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 {
     float nearestDist = 999999.0f;
@@ -6698,8 +6692,6 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 
 // OldAt and OldUp have to be built with CVector's constructor to stay on the FPU, as the original keeps them (a copy
 // goes through integer registers).
-// FAKEMATCH (#1855): parentheses round every DotProduct call (as a bracketed return in DotProduct would give); without
-// them the original copies NewAt.x into pResult through edx after working out NewAt.z, ours straight after NewAt.x
 void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix *pMat, CMatrix *pResult)
 {
     CVector CamPos = pMat->GetTranslate();
@@ -6888,9 +6880,8 @@ void CCamera::UpdateSoundDistances()
 
 // PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the ceiling) where Android clamps
 // furthestClip, and inlines GetRoughDistanceToGround for vehicles only.
-// FAKEMATCH (#1855): parentheses round every DotProduct and Magnitude call (as bracketed returns in DotProduct and
-// MagnitudeSqr would give); without them the unrolled sphere loop adds its dot products' terms in another order in
-// five of its six copies (y, z, x where the original goes z, x, y)
+// FAKEMATCH (#1855): parentheses round the three Magnitude calls (each is 26-33 bytes off without them; a bracketed
+// return in Magnitude or MagnitudeSqr breaks other matched functions)
 void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, CVector *pTarget)
 {
     static float gDistToImproveNonVerticalClip = 10.0f;
@@ -9176,9 +9167,6 @@ bool bAvoidTest1;
 // storing it, reads the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio does, #391),
 // multiplies the aspect ratio before fAvoidTweakFOV, and sets AvoidTheWallTargetFraction to 0 before the test and to 1
 // after the normal's flip.
-// FAKEMATCH (#1855): parentheses round every DotProduct call (as a bracketed return in DotProduct would give); without
-// them the original keeps a copy of -ColPointSphereOuter.z on the FPU (fld st(2)) in m_vecClearGeometryVec's dot
-// product and drops it after the sum, where ours exchanges it in (fxch st(2))
 void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                                float fFOV)
 {

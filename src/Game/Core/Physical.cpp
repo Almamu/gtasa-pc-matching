@@ -767,8 +767,6 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
 bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                      CVector &vecOffset, CVector &vecSpeed)
 {
-    // FAKEMATCH (#1713): without the parentheses round the call cl stores the dot product before pushing GetSpeed's
-    // return slot, where the original stores it after
     float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
 
@@ -812,8 +810,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     return true;
 }
 
-// FAKEMATCH (#1713): the parentheses round the first DotProduct, as in ApplySpringDampening. `(timeStep * m_fMass)`
-// gives the original's order for the impulse's product
+// `(timeStep * m_fMass)` gives the original's order for the impulse's product
 bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                         CVector &vecOffset, CVector &vecSpeed)
 {
@@ -1420,8 +1417,8 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
 
 #ifdef NONMATCHING
 // 13 bytes, 4 instructions, all scheduling: in the first branch the original loads Mb (`mov eax, [edi + 8ch]`) and
-// stores it before it pops the two magnitudes' dead copies, where this pops first. Every DotProduct and every
-// Magnitude bracketed at once (p2c, 2026-11-12) took it from 70 bytes to 13; one branch at a time, the greedy search
+// stores it before it pops the two magnitudes' dead copies, where this pops first. Every DotProduct (now bracketed in
+// Vector.h) and every Magnitude bracketed at once (p2c, 2026-11-12) took it from 70 bytes to 13; one branch at a time, the greedy search
 // (#1706) only reached 70. Round a lone call the brackets would be a FAKEMATCH like #1713's if this matched.
 // Also tried: 1 to 8 extra valued locals, the masses declared before, between or after the magnitudes, Mb declared
 // then assigned, the masses swapped, vecNormalAlongSurface after Vcog, the MagnitudeSqr and Multiply3x3 calls
