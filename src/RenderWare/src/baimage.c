@@ -217,10 +217,6 @@ RwBool RwImageDestroy(RwImage *image)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* VC6 (#1832) gives this the original's code but for the order of its blocks: the original puts the palette arm of the
-   depth test after the function's returns and jumps back from it, where VC6 lays it out in line. A switch, an
-   inverted test, and the original arms set before the test didn't move it */
 RwImage *RwImageAllocatePixels(RwImage *image)
 {
     RwBool hasPalette;
@@ -228,16 +224,8 @@ RwImage *RwImageAllocatePixels(RwImage *image)
     RwInt32 pixelsSize;
     RwInt32 total;
 
-    if (image->depth == 4 || image->depth == 8)
-    {
-        hasPalette = TRUE;
-        paletteSize = (1 << image->depth) * sizeof(RwRGBA);
-    }
-    else
-    {
-        hasPalette = FALSE;
-        paletteSize = 0;
-    }
+    hasPalette = (image->depth == 4 || image->depth == 8);
+    paletteSize = hasPalette ? (1 << image->depth) * sizeof(RwRGBA) : 0;
 
     image->stride = (((image->depth + 7) >> 3) * image->width + 3) & ~3;
     pixelsSize = image->height * image->stride;
@@ -256,7 +244,6 @@ RwImage *RwImageAllocatePixels(RwImage *image)
 
     return image;
 }
-#endif
 
 const RwChar *RwImageSetPath(const RwChar *path)
 {
