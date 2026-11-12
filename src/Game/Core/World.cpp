@@ -1821,10 +1821,6 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const
     }
 }
 
-#ifdef NONMATCHING
-// 64 bytes off, all frame layout: the original's frame is 4 bytes bigger (0x24), keeps pResult and x in it and
-// NearestDist in Coors's dead argument slot, where this keeps NearestDist in the frame and pResult in that slot. Tried
-// the two locals the other way round, at the top of the function, and declared apart from their values
 CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors, float Range, bool Dist2D,
                                          bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                          bool bCheckDummies)
@@ -1848,8 +1844,10 @@ CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors,
 
             if (bCheckBuildings)
             {
-                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapBuildingPtrList(), Coors, Range, Dist2D,
-                                                  &pResult, &NearestDist);
+                // the buildings' search is the one that passes the nearest distance so far as its range (the original
+                // pushes NearestDist here, Range in the other four)
+                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapBuildingPtrList(), Coors, NearestDist,
+                                                  Dist2D, &pResult, &NearestDist);
             }
             if (bCheckVehicles)
             {
@@ -1876,7 +1874,6 @@ CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors,
 
     return pResult;
 }
-#endif
 
 void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list, const CVector &Coors, float Range,
                                                bool Dist2D, CEntity **ppResult, float *pNearestDist)
@@ -2485,7 +2482,11 @@ void CWorld::RemoveStaticObjects()
 // `list` argument slot), and never reads them: something that took their addresses was compiled out after the stores
 // were placed. Here every copy is dead and goes, leaving 0x2e bytes against 0x80. An empty comparison, a sprintf and
 // a squared distance didn't bring them back, nor did `__assume` of the comparison, an empty inline taking the positions
-// and model index by value, or `CVector posn; posn = ...;`.
+// and model index by value, or `CVector posn; posn = ...;`. The stores do come back once the locals' addresses are
+// taken in code cl only drops later (`bool bDebug = false;` and `if (bDebug) CDebug::DebugLine3D(posn, posn2, ...)`:
+// 0x77 bytes), and both positions share one slot only when they're one variable (`posn = pEntity2->GetPosition();` in
+// the inner loop, with `&mi` handed to the same dead call: 0x81 bytes, the stores still after the next pointer's load
+// and the model index zero-extended with movzx inside the loop). Neither is a form anyone would write, so it stays.
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();

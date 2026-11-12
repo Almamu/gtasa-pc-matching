@@ -3,7 +3,10 @@
 // change flips it
 struct EventHandlerPad0; struct EventHandlerPad1; struct EventHandlerPad2; struct EventHandlerPad3; struct EventHandlerPad4;
 struct EventHandlerPad5; struct EventHandlerPad6; struct EventHandlerPad7; struct EventHandlerPad8; struct EventHandlerPad9;
-struct EventHandlerPad10; struct EventHandlerPad11; struct EventHandlerPad12;
+struct EventHandlerPad10; struct EventHandlerPad11; struct EventHandlerPad12; struct EventHandlerPad13; struct EventHandlerPad14;
+struct EventHandlerPad15; struct EventHandlerPad16; struct EventHandlerPad17; struct EventHandlerPad18; struct EventHandlerPad19;
+struct EventHandlerPad20; struct EventHandlerPad21; struct EventHandlerPad22; struct EventHandlerPad23; struct EventHandlerPad24;
+struct EventHandlerPad25; struct EventHandlerPad26; struct EventHandlerPad27;
 #include "EventHandler.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"

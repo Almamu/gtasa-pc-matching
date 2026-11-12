@@ -125,6 +125,9 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayT
 // 23 bytes differ: the original keeps its one tail call of FinishedPlayingScannerDialogue at the top of the last case, and this has
 // it after that case's other arm. The case tests in either order, an early return or break and a test of the stop flag either
 // way round were tried, and the rest is the same.
+// Tried (n4a): a return for each break (all 8), WAITING_TO_PLAY in four forms with the last case in seven (Finished
+// first, with && or nested, an early return or break, the time test inverted), and all 24 case orders with two last-
+// case forms. With Finished first, WAITING_TO_PLAY's copy survives instead (111 bytes).
 void CAEPoliceScannerAudioEntity::Service()
 {
     if (TheCamera.m_WideScreenOn)

@@ -23,7 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7cd760,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorSubAnimTime,nonmatching,368,90,,,,
 7cd8d0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorAddAnimTime,nonmatching,480,90,,,,
 7cdab0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorSetCurrentTime,matching,80,90,,,,
-7cdb00,src/RenderWare/tool/anim/rtanim.c,_RtAnimAnimationMakeDelta,nonmatching,240,90,,,,
+7cdb00,src/RenderWare/tool/anim/rtanim.c,_RtAnimAnimationMakeDelta,matching,240,90,,,,
 7cdbf0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorBlend,matching,96,90,,,,
 7cdc50,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorAddTogether,matching,96,90,,,,
 7cdcb0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorCreateSubInterpolator,matching,64,90,,,,

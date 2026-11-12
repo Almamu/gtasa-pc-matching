@@ -262,7 +262,7 @@ Run it with your file and its flags. The log path is relative to where you run i
 python3 tools/logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 ```
 
-For RenderWare files still on `cl` 13 (`config/renderware-cl13.txt`), use `/O2 /G5 /d2inlS100`. Each decision is a line:
+It's a copy of cl 13's code generator, so it logs the game's code only: RenderWare's VC6 rejects the `/d2inl` options (`C1007`). Each decision is a line:
 
 ```
 C2LOG: caller test1 callee add1 go=1 cost78=2 size68=17 flags64=106a final=-1 early=-11 weighted=-1 inlS=9 inlT=74
@@ -315,9 +315,8 @@ The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT`. RenderWare: VC6
   C++), which is VC6 SP5's `cl` 12.00.8804 in front of the Processor Pack's `C2.DLL` 13.00.9044, and `rwplcore.h` defines
   `RW_MSC_VER` as 1200. Nearly all of the game's RenderWare is those objects unchanged: 1,618 of the 1,678 functions found
   by name in both are the same bytes. `/Ob2` lets it inline what it sees fit, as the original does, and `/G6` is far worse.
-- Before VC6 was found, RenderWare was matched with `cl` 13 at `/O2 /G5 /d2inlS100`. The files in
-  `config/renderware-cl13.txt` still are, as some of their matching code loses under VC6: rewrite it for VC6 and take the
-  file off the list. Many of the RenderWare rows below are about `cl` 13, so check what VC6 does before following one.
+- Before VC6 was found, RenderWare was matched with `cl` 13 at `/O2 /G5 /d2inlS100`, and its files moved to VC6 one by one
+  until #1901. Many of the RenderWare rows below are about `cl` 13, so check what VC6 does before following one.
 - `/Gy` gives each function a section of its own, and hasn't been seen changing code.
 - RenderWare wasn't built with `/GF`: its strings are in writable `.data` in the original, where `/O2` puts them in `.rdata`.
   `/Ox` or `/O2 /GF-` give that, and neither changes any code.

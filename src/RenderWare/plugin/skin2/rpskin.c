@@ -404,14 +404,8 @@ static RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 byte
     return size;
 }
 
-#ifdef NONMATCHING
-/* SkinGeometryWrite, SkinGeometryRead and SkinAtomicRead are the SDK's rpskin.obj's bytes (48 build 9044), which cl 13
-   doesn't reproduce:
-   - SkinGeometryWrite: only in that each failed write returns through an epilogue of its own (#425), where cl shares
-     one. Android tests for the native geometry first and casts the bone count to RwUInt8; this order and the mask are
-     the original's code layout and its and eax, 0xff;
-   - SkinGeometryRead and SkinAtomicRead: SkinCreate is inlined with a usedBoneList of its own each time (0x214 bytes of
-     frame against cl's 0x110, which shares one), and each failure returns through an epilogue of its own */
+/* Android tests for the native geometry first and casts the bone count to RwUInt8; this order and the mask are the
+   original's code layout and its and eax, 0xff */
 static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                                    RwInt32 sizeInObject)
 {
@@ -453,18 +447,25 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const
                 return NULL;
 
             success = _rpSkinSplitDataStreamWrite(stream, skin);
+
+            /* FAKEMATCH (#1902): Android tests success once, after the if/else, which VC6 compiles as one test the
+               two branches share; the original has a test and an epilogue in each */
+            if (!success)
+                return NULL;
         }
         else
         {
             success = _rpSkinGeometryNativeWrite(stream, geometry);
-        }
 
-        if (!success)
-            return NULL;
+            if (!success)
+                return NULL;
+        }
     }
 
     return stream;
 }
+
+#ifdef NONMATCHING
 
 static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                   RwInt32 sizeInObject)
@@ -625,8 +626,6 @@ static RwStream *SkinAtomicRead(RwStream *stream, RwInt32 binaryLength, void *ob
 }
 
 #else
-extern RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
-                                   RwInt32 sizeInObject);
 extern RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                   RwInt32 sizeInObject);
 extern RwStream *SkinAtomicRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,

@@ -1011,6 +1011,8 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // distance's MagnitudeSqr terms, turned round), none or two give this. Retried 2026-11-11: two probes after
 // nBreakOutCommand give 16 bytes (that dot product's x term and the MagnitudeSqr's order); the parentheses search, with
 // and without them, the DotProduct operand orders and the distance's operand order don't move it further.
+// Also tried (p2c, 2026-11-12): every DotProduct, the MagnitudeSqr or every Magnitude bracketed at once, with 0-3
+// probes: 2 probes give 16 bytes as before, nothing lower.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->GetPedIntelligence()->GetTaskFighting();

@@ -130,13 +130,13 @@ void CInformFriendsEvent::Set(CPed *pPed, CEvent *pEvent, const int iTime)
 
 void CInformFriendsEvent::Process()
 {
-    if (m_pPedToInform)
+    if (!m_pPedToInform)
+        Flush();
+    else if ((uint32)m_informTime < CTimer::GetTimeInMilliseconds())
     {
-        if ((uint32)m_informTime >= CTimer::GetTimeInMilliseconds())
-            return;
         m_pPedToInform->GetPedIntelligence()->AddEvent(*m_pEvent, false);
+        Flush();
     }
-    Flush();
 }
 
 CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[8];
@@ -181,15 +181,13 @@ void CInformFriendsEventQueue::Flush()
         ms_informFriendsEvents[i].Flush();
 }
 
-#ifdef NONMATCHING
-// CInformFriendsEvent::Process is inlined on both sides, but the original walks a pointer to m_pEvent, with a second one
-// to m_pPedToInform, and keeps the -1 in ebx. This walks one pointer to the element and stores an immediate.
+// CInformFriendsEvent::Process is inlined here: Android's shape of it (Flush written in both arms) gives the original's
+// two pointers and the -1 kept in ebx
 void CInformFriendsEventQueue::Process()
 {
     for (int i = 0; i < 8; i++)
         ms_informFriendsEvents[i].Process();
 }
-#endif
 
 CInformGroupEvent::CInformGroupEvent()
 {
@@ -270,6 +268,8 @@ void CInformGroupEventQueue::Init()
 // The original keeps the slot in ebp, pPedWhoInformed on the stack and iTime in ebx, with `return false` left in the
 // loop and the check after it jumping back there. This keeps pPedWhoInformed in ebp and the slot in ebx, with the check
 // falling into `return false`. Moving iTime's declaration to the top didn't change that.
+// Also tried (n4b): Android's text (block-scoped time, i outside the loop), the type compare turned round, the free
+// slot test first, the rest inside if (iFreeSlot != -1), 1 to 6 valued locals: no change
 bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent)
 {
     int iFreeSlot = -1;
@@ -2056,13 +2056,11 @@ CEventDeadPed::~CEventDeadPed()
         m_pDeadPed->CleanUpOldReference((CEntity **)&m_pDeadPed);
 }
 
-#ifdef NONMATCHING
-// The original has no frame: vDiff stays on the FPU stack and f2 goes in the pPed argument's slot.
 bool CEventDeadPed::AffectsPed(CPed *pPed) const
 {
     if (!m_pDeadPed)
         return false;
-    if (m_pDeadPed == pPed)
+    if (pPed == m_pDeadPed)
         return false;
     if (!pPed->IsAlive())
         return false;
@@ -2076,12 +2074,11 @@ bool CEventDeadPed::AffectsPed(CPed *pPed) const
     if (m_pDeadPed->m_nPedFlags.bKilledByStealth)
     {
         const float fDot = DotProduct(vDiff, pPed->GetMatrix().GetForward());
-        if (f2 > 8.0f * 8.0f || fDot < 0.0f)
+        if (fDot < 0.0f || f2 > ms_fNoticeStealthDeadPedRange * ms_fNoticeStealthDeadPedRange)
             return false;
     }
-    return f2 < 400.0f;
+    return f2 < ms_fNoticeDeadPedRange * ms_fNoticeDeadPedRange;
 }
-#endif
 
 CEventPotentialGetRunOver::CEventPotentialGetRunOver(CVehicle *pThreatVehicle)
 {

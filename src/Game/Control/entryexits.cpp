@@ -1240,12 +1240,7 @@ void CEntryExitManager::Update()
                 pEntryExit->rect.GetCentre(posn.x, posn.y);
                 posn.z = pEntryExit->pz;
 
-                // FAKEMATCH (#745): the original inlines CCamera::IsSphereVisible(posn, 1.0f), the body of 420d40, here, yet
-                // CSkidmarks::RegisterOne and CCarGenerator's call it, so it can't be inline in the header
-                if ((TheCamera.IsSphereVisible(posn, 1.0f, &TheCamera.m_matInverse) ||
-                     (TheCamera.m_bMirrorActive &&
-                      TheCamera.IsSphereVisible(posn, 1.0f, &TheCamera.m_matMirrorInverse))) &&
-                    !bDisabled &&
+                if (TheCamera.IsSphereVisible(posn, 1.0f) && !bDisabled &&
                     CClock::GetIsTimeInRange(pEntryExit->openTime, pEntryExit->shutTime))
                 {
                     CVector camToEE = posn - TheCamera.GetPosition();

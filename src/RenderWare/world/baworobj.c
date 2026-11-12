@@ -649,7 +649,9 @@ static void LightDestroyTies(RpLight *light)
 
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it keeps the world and the
  * frame in stack slots (a 0x128 frame) and saves ebx and edi later, where cl 13 and VC6 keep the world in ebx (0x11c).
- * Under VC6, testing RpLightGetType without the type local or assigning world and lightFrame in the if don't move it. */
+ * Under VC6, testing RpLightGetType without the type local or assigning world and lightFrame in the if don't move it,
+ * nor (rwp2a) world and lightFrame initialised where they're declared, radius initialised, or every block's locals
+ * declared at the top. */
 static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
 {
     RpLight *light = (RpLight *)object;
@@ -1317,9 +1319,6 @@ RpWorld *RpWorldRemoveClump(RpWorld *world, RpClump *clump)
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it gives the early return an
- * epilogue of its own and calls the callback from ebp, where cl 13 shares one and calls it from the stack. */
 RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack callback, void *data)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -1332,14 +1331,14 @@ RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack
     {
         if (!callback(*frustumSectors, data))
         {
-            break;
+            /* PC returns here, from an epilogue of its own (Android breaks) */
+            return camera;
         }
         frustumSectors++;
     }
 
     return camera;
 }
-#endif
 
 RpWorld *RpClumpGetWorld(const RpClump *clump)
 {
@@ -1352,10 +1351,13 @@ RpWorld *RpClumpGetWorld(const RpClump *clump)
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads worldObjModule
  * before RwEngineInstance and has a single return after the loop, where cl 13 returns early for an empty frustum. */
 /* PC's steps a frame count of its own, which the clumps keep in their extension, rather than the engine's and the
- * camera's, and doesn't check the camera's in a world */
+ * camera's, and doesn't check the camera's in a world. Under VC6 (193 bytes, from 254): the camera's extension read
+ * after the count's increment gives the original's first loads, and `i > 0` its one shared return, though as a jle
+ * where the original has je (with `i` VC6 gives the empty frustum its own epilogue; RwUInt32 changes nothing). Left:
+ * the original computes end before cur (end first in the source doesn't do it) */
 RwCamera *RwCameraForAllClumpsInFrustum(RwCamera *camera, void *data)
 {
-    RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
+    RpWorldCameraExt *cameraExt;
     RpWorldSector **frustumSectors;
     RwInt32 i;
     RwInt32 renderFrame;
@@ -1363,8 +1365,9 @@ RwCamera *RwCameraForAllClumpsInFrustum(RwCamera *camera, void *data)
     RWWORLDOBJGLOBAL(unk8)++;
     renderFrame = RWWORLDOBJGLOBAL(unk8);
 
+    cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
     frustumSectors = cameraExt->frustumSectors;
-    for (i = cameraExt->position; i; i--)
+    for (i = cameraExt->position; i > 0; i--)
     {
         RwLLLink *cur, *end;
         RpTie dummyTie;

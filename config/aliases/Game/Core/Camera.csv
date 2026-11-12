@@ -49,6 +49,7 @@ name,label
 ?CalculateGroundHeight@CCamera@@QAEMI@Z,_ZN7CCamera21CalculateGroundHeightEj
 ?CalculateMirroredMatrix@CCamera@@QAEXVCVector@@MPAVCMatrix@@1@Z,sub_50b380
 ?CameraConeCastVsWorldCollision@CCollision@@SA_NPAVCColSphere@@0PAMM@Z,sub_41b000
+?CheckPeds@CCollision@@SA_NPAVCVector@@0PAM@Z,sub_4154a0
 ?ConeCastCollisionResolve@CCamera@@QAE_NPAVCVector@@00MMPAM@Z,sub_51a5d0
 ?CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z,sub_50afa0
 ?DEADCAM_HEIGHT_RATE@@3MA,unk_8cc808
@@ -62,6 +63,7 @@ name,label
 ?DWCineyCamLastPos@@3VCVector@@A,unk_b6fe8c
 ?DWCineyCamLastRight@@3VCVector@@A,unk_b6fea4
 ?DWCineyCamLastUp@@3VCVector@@A,unk_b6fe98
+?Drunkness@CMBlur@@2MA,_ZN6CMBlur9DrunknessE
 ?FadeBlue@CDraw@@2EA,unk_c3efaa
 ?FadeGreen@CDraw@@2EA,unk_c3efa9
 ?FadeRed@CDraw@@2EA,_ZN5CDraw7FadeRedE
@@ -146,6 +148,8 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TheText@@3VCText@@A,TheText
 ?TryToStartNewCamMode@CCamera@@QAE_NH@Z,_ZN7CCamera20TryToStartNewCamModeEi
+?UnderWaterness@CWeather@@2MA,_ZN8CWeather14UnderWaternessE
+?WaterDepth@CWeather@@2MA,unk_c81330
 ?WellBufferMe@@YAXMPAM0MM_N@Z,sub_509ae0
 ?ZOOM_ONE_DISTANCE@@3PAMA,unk_8cc3e0
 ?ZOOM_THREE_DISTANCE@@3PAMA,unk_8cc408
@@ -228,7 +232,10 @@ name,label
 ?ms_fNearClipZ@CDraw@@1MA,_ZN5CDraw13ms_fNearClipZE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
+?ms_lodDistScale@CRenderer@@2MA,_ZN9CRenderer15ms_lodDistScaleE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
+?ms_useLodMultiplier@CCutsceneMgr@@0_NA,unk_b5f853
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?nFadeControlThreshhold@@3GA,unk_8cc7d4
 ?nUsingWhichCamera@@3HA,unk_b6ec58
@@ -252,6 +259,7 @@ __local_src_Game_Core_Camera_?$S21@?EA@??CameraColDetAndReact@CCamera@@QAE_NPAVC
 __local_src_Game_Core_Camera_?$S22@?1??CalculateGroundHeight@CCamera@@QAEMI@Z@4IA,unk_b70040
 __local_src_Game_Core_Camera_?$S22@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,unk_b70078
 __local_src_Game_Core_Camera_?$S23@?3??CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z@4IA,unk_b6ffc0
+__local_src_Game_Core_Camera_?$S24@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,unk_b70078
 __local_src_Game_Core_Camera_?$S24@?EA@??CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z@4IA,unk_b700e8
 __local_src_Game_Core_Camera_?$S25@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,unk_b70078
 __local_src_Game_Core_Camera_?$S27@?1??Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_b70110
@@ -597,6 +605,7 @@ __real@3f266666,unk_858f50
 __real@3f2b851f,unk_8631c8
 __real@3f400000,unk_858f34
 __real@3f490fdb,unk_859ab0
+__real@3f555555,unk_863278
 __real@3f651eb8,unk_863250
 __real@3f666666,unk_858c20
 __real@3f75be0c,unk_8631e0
@@ -648,6 +657,7 @@ __real@42480000,unk_858b40
 __real@42640000,unk_863208
 __real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
+__real@42b40000,unk_85991c
 __real@42c00000,unk_863218
 __real@42c80000,unk_858628
 __real@42e60000,unk_863194
@@ -699,3 +709,7 @@ __local_src_Game_Core_Camera_?gHeightFromDoor@?IE@??CamControl@CCamera@@QAEXXZ@4
 __local_src_Game_Core_Camera_?PedZoomedInVal@?OO@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf14
 __local_src_Game_Core_Camera_?gLenFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf10
 __local_src_Game_Core_Camera_?gHeightFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf0c
+__real@bca3d70a,unk_85904c
+__real@bdcccccd,unk_858ef4
+__real@c37f0000,unk_86327c
+_gaTempSphereColPoints,unk_b9b250

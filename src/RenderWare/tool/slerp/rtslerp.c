@@ -109,9 +109,12 @@ void RtSlerpDestroy(RtSlerp *spSlerp)
 }
 
 #ifdef NONMATCHING
-/* Not matching: the SDK's rtslerp.obj (48 build 9044) has the game's bytes, which push ebx on entry and return straight
- * after the first copy, where cl 13 pushes ebx only in the interpolating branches and jumps to a copy shared by both
- * ends (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*). */
+/* Not matching: the SDK's rtslerp.obj (48 build 9044) has the game's bytes. Under VC6 a return in each end's branch
+ * gives the original's shared copy and register saves (666 bytes off to 176). The original then computes the position
+ * component by component, (end - start) * nDelta + start with nothing stored between, which the three statements here
+ * give (151 bytes, 0x2c6 against 0x2d0) where Android's RwV3dSub, RwV3dScale and RwV3dAdd store each step. What's left
+ * is in the slerp branch's start: the original loads the angle and multiplies by nDelta after the pushes, VC6 loads
+ * nDelta before them, in either operand order or through a local. */
 RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelta)
 {
     if (nDelta <= ((RwReal)0))
@@ -120,6 +123,8 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
         {
             RwMatrixCopy(mpResultMat, spSlerp->startMat);
         }
+
+        return mpResultMat;
     }
     else if (nDelta >= ((RwReal)1))
     {
@@ -127,6 +132,8 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
         {
             RwMatrixCopy(mpResultMat, spSlerp->endMat);
         }
+
+        return mpResultMat;
     }
     else if (spSlerp->useLerp)
     {
@@ -166,9 +173,9 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
 
         RwMatrixRotate(mpResultMat, &spSlerp->axis, spSlerp->angle * nDelta, rwCOMBINEPOSTCONCAT);
 
-        RwV3dSub(&vEndPos, &vEndPos, &vStartPos);
-        RwV3dScale(&vEndPos, &vEndPos, nDelta);
-        RwV3dAdd(&mpResultMat->pos, &vStartPos, &vEndPos);
+        mpResultMat->pos.x = (vEndPos.x - vStartPos.x) * nDelta + vStartPos.x;
+        mpResultMat->pos.y = (vEndPos.y - vStartPos.y) * nDelta + vStartPos.y;
+        mpResultMat->pos.z = (vEndPos.z - vStartPos.z) * nDelta + vStartPos.z;
     }
 
     return mpResultMat;

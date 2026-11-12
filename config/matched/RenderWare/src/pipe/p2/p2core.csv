@@ -2,7 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 804f60,src/RenderWare/src/pipe/p2/p2core.c,__rxPipelineClose,matching,96,90,,,,
 804fc0,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineSetFreeListCreateParams,matching,32,90,,,,
 804fe0,src/RenderWare/src/pipe/p2/p2core.c,__rxPipelineOpen,matching,224,90,,,,
-8050c0,src/RenderWare/src/pipe/p2/p2core.c,_PipelineNodeDestroy,nonmatching,560,90,,,,
+8050c0,src/RenderWare/src/pipe/p2/p2core.c,_PipelineNodeDestroy,matching,560,90,,,,
 8052f0,src/RenderWare/src/pipe/p2/p2core.c,_RxHeapGetGlobalHeap,matching,16,90,,,,
 805300,src/RenderWare/src/pipe/p2/p2core.c,_RxPacketCreate,matching,48,90,,,,
 805330,src/RenderWare/src/pipe/p2/p2core.c,_RxClusterSetStride,matching,16,90,,,,

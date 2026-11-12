@@ -319,7 +319,8 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 
 /* Six bytes under VC6: the inlined DecodeColorBlock keeps its row counter in esi and its texel count in edi, where
    the original has them the other way round (DecodeAlphaExplicit's are right). Declaration order, unsigned counters,
-   while and count-down forms of either loop and an index or pointer read of the row change nothing. The increments in
+   while and count-down forms of either loop and an index or pointer read of the row change nothing, nor plain static
+   or __inline for DecodeColorBlock, the texel step and shift in the inner for statement, or bits read in its init. The increments in
    the three for statements give the original's order of the counter and pointer updates (27 bytes without them). */
 void
 _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)
@@ -365,7 +366,8 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 
 /* Two bytes: the original reloads the row stride from its slot into edx at the end of the last loop, VC6 into ebx. It's
    static in the SDK object (storage class 3), but VC6 inlines a static into _rwD3D9DecompressDXT5, so it's external
-   here. for loops, a stride local, pImPos[i] and splitting the store don't move the register */
+   here. for loops, a stride local, pImPos[i] and splitting the store don't move the register; nor do (rwp2a) the
+   store's operands swapped, the stride step as += (width - 4), two steps or pImPos + width - 4, or &= then |= */
 void
 DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width, RwUInt32 alphazero)
 {

@@ -451,7 +451,13 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
  * the original keeps block in ebp only at first and reloads it from the stack to return it, uses ecx for delta and ebx
  * for the merged size, and loads newSize through eax with a lea (as RxHeapFree does). The SDK's p2heap.obj (48 build
  * 9044) has the game's bytes. HeapFreeBlocksDeleteEntry is also called rather than inlined here unless it's
- * __forceinline. */
+ * __forceinline.
+ * Under VC6 (322 instructions of 306 off by nd.py): VC6 inlines the three helpers and HeapFreeBlocksDeleteEntry as
+ * plain statics, but also inlines RxHeapAlloc, which the original calls (and with it HeapGrow, __forceinline here). One
+ * more statement in RxHeapAlloc's body (a dead `heap = heap + 0;` as a probe) stops that and, with the helpers plain,
+ * leaves 82 of 176 off: the original's RxHeapAlloc is likely written a little bigger
+ * (docs/symptoms/2026-11-12-0018-*). Plain helpers without that leave calls to HeapGrow or HeapSuperBlockCreate, which
+ * the original has no labels for, so the non-matching build doesn't link; they stay __forceinline. */
 void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
