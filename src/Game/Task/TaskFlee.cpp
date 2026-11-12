@@ -415,6 +415,9 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
 // (nearmiss3: `return pReturnTask` inside the wander block with `return m_pSubTask` after it gives the original's push
 // of ebx inside the block, but pPed is still loaded once before the test, so it scores no better; with pReturnTask
 // declared inside the block too it is 36 instructions off against 35)
+// (p2f) Also unchanged or worse: the non-wander branch as an early return (inverted test, at the top or the bottom,
+// pReturnTask declared before or after it), brackets round the first MagnitudeSqr or the squared radius, a const
+// squared-radius local, 1 to 7 valued dummy locals
 CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;

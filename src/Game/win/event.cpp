@@ -613,6 +613,7 @@ static RsEventStatus KeyboardHandler(RsEvent event, void *param)
 // UsingDebugPad and PadID = 0 before the test didn't move it. HandlePadButtonUp differs the same way.
 // Also tried (nr2): `== true`/`!= false`, the two stores swapped, UsingDebugPad as the test, an inline getter for
 // the flag (bool and bool8), ++ButtonNum and the loop's start split off: 38 to 76 bytes.
+// Also tried (p3b): UpdateJoyButtonState called in each arm (so the else's copy could cross-jump), either test sense: 76.
 static RsEventStatus HandlePadButtonDown(RwInt32 *pPadID)
 {
     bool UsingDebugPad = false;

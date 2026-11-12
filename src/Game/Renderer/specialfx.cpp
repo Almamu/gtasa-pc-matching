@@ -168,11 +168,8 @@ void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, I
     ms_directionArrows[n].bActive = true;
 }
 
-#ifdef NONMATCHING
-// The original has matrix below aMat in the frame (0x50 and 0x98, here the other way round), and indexes matrix's
-// rows from esp in both Scale loops ([esp + eax*4 + 0x40], counting eax up to 12), where this walks a pointer with a
-// down-counter. Everything else is the same. Tried: Scale as one loop (unrolls), a 16-bit counter, a 2D array, aMat's
-// stores through GetRight/GetForward/GetUp, matrix = matrix * aMat, and swapping the two declarations
+// Both Scale loops index matrix's rows from esp ([esp + eax*4 + 0x40], counting eax up to 12): CMatrix::Scale steps its
+// row index by 4, which also gives the original's frame (matrix below aMat)
 void C3dMarkers::DirectionArrowsDraw()
 {
     bool bRenderStatesWereChanged = false;
@@ -286,7 +283,6 @@ void C3dMarkers::DirectionArrowsDraw()
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)CPostEffects::ms_imf.bVertexAlpha);
     }
 }
-#endif
 
 static RwImVertexIndex StreakIndexList[12];
 

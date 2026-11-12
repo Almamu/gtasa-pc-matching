@@ -20,3 +20,7 @@ original's address order: 6ed6d0 comes after 6ec5d0) and move it. `__forceinline
 by hand are the forms this makes unnecessary. It solves
 [2026-11-08-1159](2026-11-08-1159-callee-body-in-place-with-its-calls-out-of-line.md); #1685 had noted that moving the
 definition changed nothing, but on current main, with the call as Android writes it, it does.
+
+**Only in a cycle (2026-11-12, fm14):** the two functions here call each other. Outside a call cycle cl compiles the
+callee first whatever the order, so moving it changes nothing:
+[2026-11-12-0146](2026-11-12-0146-definition-order-only-counts-inside-a-call-cycle.md).

@@ -12,6 +12,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 43e1f0,src/Game/Event/Events.cpp,?GetSourceEntity@CEvent@@UBEPAVCEntity@@XZ,matching,16,90,,,,
 43e2c0,src/Game/Event/Events.cpp,?GetEventPriority@CEventAreaCodes@@UBEHXZ,matching,16,90,,,,
 4893e0,src/Game/Event/Events.cpp,?GetNearbyPeds@CPedIntelligence@@QAEPAPAVCEntity@@XZ,matching,16,90,,,,
+4abb60,src/Game/Event/Events.cpp,?GetForward@CMatrix@@QBEABVCVector@@XZ,matching,16,90,,,,
 4abba0,src/Game/Event/Events.cpp,?ApplyMoveForce@CPhysical@@QAEXMMM@Z,matching,64,90,,,,
 4abc20,src/Game/Event/Events.cpp,?GetHealth@CPed@@QBEMXZ,matching,16,90,,,,
 4abc30,src/Game/Event/Events.cpp,?TakesPriorityOver@CEvent@@UBE_NABV1@@Z,matching,48,90,,,,

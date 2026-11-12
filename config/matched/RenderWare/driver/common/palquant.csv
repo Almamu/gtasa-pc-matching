@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 80aa60,src/RenderWare/driver/common/palquant.c,_RwPalQuantSetMaxDepth,matching,16,90,,,,
 80aa70,src/RenderWare/driver/common/palquant.c,_RwPalQuantGetMaxDepth,matching,16,90,,,,
-80aa80,src/RenderWare/driver/common/palquant.c,_RwPalQuantAddImage,nonmatching,784,90,,,,
+80aa80,src/RenderWare/driver/common/palquant.c,_RwPalQuantAddImage,matching,784,90,,,,
 80ad90,src/RenderWare/driver/common/palquant.c,_LeafAddPixel,matching,320,90,,,,
 80aed0,src/RenderWare/driver/common/palquant.c,_AllocateToLeaf,matching,144,90,,,,
 80af60,src/RenderWare/driver/common/palquant.c,_RwPalQuantResolvePalette,nonmatching,1328,90,,,,

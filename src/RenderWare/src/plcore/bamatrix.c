@@ -22,22 +22,22 @@ void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB
 #ifdef NONMATCHING
 /* 89 bytes differ, in which operand of each multiply the x87 code loads first. static in the SDK, but the matching
    functions here need its label. Still 89 under VC6 (#1832): the source's order of each sum's terms and of each
-   product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help */
+   product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help.
+   Bracketing each product and choosing each element's term order (a per-element search over orders, bracket shapes and
+   operand swaps) takes it to 32 bytes, below: up.y and up.z still add the z product before the x one, at's x products
+   load matB first and pos.y/pos.z keep their order */
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
-    dstMat->right.x = matA->right.x * matB->right.x + matA->right.y * matB->up.x + matA->right.z * matB->at.x;
+    dstMat->right.x = ((matA->right.x * matB->right.x) + (matA->right.z * matB->at.x)) + (matA->right.y * matB->up.x);
     dstMat->right.y = matA->right.x * matB->right.y + matA->right.y * matB->up.y + matA->right.z * matB->at.y;
     dstMat->right.z = matA->right.x * matB->right.z + matA->right.y * matB->up.z + matA->right.z * matB->at.z;
-
-    dstMat->up.x = matA->up.x * matB->right.x + matA->up.y * matB->up.x + matA->up.z * matB->at.x;
-    dstMat->up.y = matA->up.x * matB->right.y + matA->up.y * matB->up.y + matA->up.z * matB->at.y;
-    dstMat->up.z = matA->up.x * matB->right.z + matA->up.y * matB->up.z + matA->up.z * matB->at.z;
-
-    dstMat->at.x = matA->at.x * matB->right.x + matA->at.y * matB->up.x + matA->at.z * matB->at.x;
-    dstMat->at.y = matA->at.x * matB->right.y + matA->at.y * matB->up.y + matA->at.z * matB->at.y;
-    dstMat->at.z = matA->at.x * matB->right.z + matA->at.y * matB->up.z + matA->at.z * matB->at.z;
-
-    dstMat->pos.x = matB->pos.x + (matA->pos.x * matB->right.x + matA->pos.y * matB->up.x + matA->pos.z * matB->at.x);
+    dstMat->up.x = ((matA->up.x * matB->right.x) + (matA->up.z * matB->at.x)) + (matA->up.y * matB->up.x);
+    dstMat->up.y = ((matA->up.x * matB->right.y) + (matA->up.z * matB->at.y)) + (matA->up.y * matB->up.y);
+    dstMat->up.z = ((matA->up.x * matB->right.z) + (matA->up.z * matB->at.z)) + (matA->up.y * matB->up.z);
+    dstMat->at.x = ((matA->at.y * matB->up.x) + (matA->at.z * matB->at.x)) + (matA->at.x * matB->right.x);
+    dstMat->at.y = ((matA->at.y * matB->up.y) + (matA->at.z * matB->at.y)) + (matA->at.x * matB->right.y);
+    dstMat->at.z = ((matA->at.y * matB->up.z) + (matA->at.z * matB->at.z)) + (matA->at.x * matB->right.z);
+    dstMat->pos.x = matB->pos.x + ((matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x));
     dstMat->pos.y = matB->pos.y + (matA->pos.x * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y);
     dstMat->pos.z = matB->pos.z + (matA->pos.x * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z);
 }
@@ -408,8 +408,8 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
  * a register convention of its own (eax and ecx, or esi and edi), so they're external here. */
 RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src);
 
-#ifdef NONMATCHING
-/* The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
+/* Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
+ * it defined above. The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
  * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
  * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
  * give the same code, and writing the cross products' operands the other way round moves only some of them. */
@@ -449,7 +449,6 @@ RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 
     return dst;
 }
-#endif
 
 const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3d *unitAxis)
 {
@@ -501,7 +500,6 @@ const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3
     return matrix;
 }
 
-#ifdef NONMATCHING
 /* PC subtracts the matrix from the identity with RwV3dSub, and divides the angle by rwPI / 180: the original's
  * constant is that reciprocal folded at full precision, 0x42652ee1, where 180 / rwPI gives 0x42652ee0 */
 static const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle, RwV3d *center)
@@ -563,7 +561,6 @@ static const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis
 
     return matrix;
 }
-#endif
 
 RwMatrix *RwMatrixUpdate(RwMatrix *matrix)
 {
@@ -608,9 +605,10 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 }
 
 #ifdef NONMATCHING
-/* The original loads the other operand first in some products (fld axis->y, fmul axis->z where this has fld axis->z,
- * fmul axis->y) and squares each axis component as fld, fld st(0), fmulp. The inlined RwMatrixMultiply calls also
- * differ, as in RwMatrixTransform. */
+/* Under VC6, 96 bytes (279 before): each concatenation returns after its copy (the original gives each its own
+ * epilogue), and vCrossed's products are bracketed. Left: those products still load the other operand first (the
+ * original's y * z, z * x, y * x), and the original stores mRotate's zero position and flags in among the axis stores;
+ * moving those statements anywhere earlier is worse (230+). */
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwReal oneMinusCosine, RwReal sine,
                                            RwOpCombineType combineOp)
 {
@@ -624,9 +622,9 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     vLeading.y = ((RwReal)1) - unitAxis->y * unitAxis->y;
     vLeading.z = ((RwReal)1) - unitAxis->z * unitAxis->z;
     RwV3dScale(&vLeading, &vLeading, oneMinusCosine);
-    vCrossed.x = unitAxis->y * unitAxis->z;
-    vCrossed.y = unitAxis->z * unitAxis->x;
-    vCrossed.z = unitAxis->x * unitAxis->y;
+    vCrossed.x = (unitAxis->y * unitAxis->z);
+    vCrossed.y = (unitAxis->z * unitAxis->x);
+    vCrossed.z = (unitAxis->x * unitAxis->y);
     RwV3dScale(&vCrossed, &vCrossed, oneMinusCosine);
     RwV3dScale(&vScaled, unitAxis, sine);
 
@@ -655,11 +653,11 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     case rwCOMBINEPRECONCAT:
         RwMatrixMultiply(&mLocal, &mRotate, matrix);
         RwMatrixCopy(matrix, &mLocal);
-        break;
+        return matrix;
     case rwCOMBINEPOSTCONCAT:
         RwMatrixMultiply(&mLocal, matrix, &mRotate);
         RwMatrixCopy(matrix, &mLocal);
-        break;
+        return matrix;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
         return NULL;
@@ -717,10 +715,10 @@ RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-/* Only which operand four products of rwCOMBINEPOSTCONCAT load first differs under VC6 (12 bytes): the original loads
- * the matrix first for right.y and right.z and scale first for up.y and pos.y, and VC6 the other way round.
- * rwCOMBINEPRECONCAT matches with RwV3dScale's brackets. Writing each product swapped, bracketed, as *= or in
- * RwV3dScaleMacro's brackets, one at a time or all at once, got no closer. */
+#endif
+
+/* rwCOMBINEPRECONCAT is RwV3dScale; rwCOMBINEPOSTCONCAT's products are bracketed as a macro would give them, which steers
+ * which operand VC6 loads first */
 RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combineOp)
 {
     switch (combineOp)
@@ -737,18 +735,18 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
         RwV3dScale(&matrix->at, &matrix->at, scale->z);
         break;
     case rwCOMBINEPOSTCONCAT:
-        matrix->right.x = matrix->right.x * scale->x;
-        matrix->right.y = matrix->right.y * scale->y;
-        matrix->right.z = matrix->right.z * scale->z;
-        matrix->up.x = matrix->up.x * scale->x;
-        matrix->up.y = matrix->up.y * scale->y;
-        matrix->up.z = matrix->up.z * scale->z;
-        matrix->at.x = matrix->at.x * scale->x;
-        matrix->at.y = matrix->at.y * scale->y;
-        matrix->at.z = matrix->at.z * scale->z;
-        matrix->pos.x = matrix->pos.x * scale->x;
-        matrix->pos.y = matrix->pos.y * scale->y;
-        matrix->pos.z = matrix->pos.z * scale->z;
+        matrix->right.x = ((matrix->right.x) * (scale->x));
+        matrix->right.y = ((matrix->right.y) * (scale->y));
+        matrix->right.z = ((matrix->right.z) * (scale->z));
+        matrix->up.x = ((matrix->up.x) * (scale->x));
+        matrix->up.y = ((matrix->up.y) * (scale->y));
+        matrix->up.z = ((matrix->up.z) * (scale->z));
+        matrix->at.x = ((matrix->at.x) * (scale->x));
+        matrix->at.y = ((matrix->at.y) * (scale->y));
+        matrix->at.z = ((matrix->at.z) * (scale->z));
+        matrix->pos.x = ((matrix->pos.x) * (scale->x));
+        matrix->pos.y = ((matrix->pos.y) * (scale->y));
+        matrix->pos.z = ((matrix->pos.z) * (scale->z));
         break;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
@@ -760,8 +758,6 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
 
     return matrix;
 }
-
-#endif
 
 /* The up and at products are summed first, and rwCOMBINEPOSTCONCAT is the SDK's RwV3dAddMacro (Android writes both
  * out flat, which VC6 schedules otherwise) */
@@ -829,17 +825,13 @@ RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCom
     return matrix;
 }
 
-#ifdef NONMATCHING
-/* MatrixQueryRotate inlined. It matches with VC6 in the NONMATCHING build, but only while MatrixInvertGeneric (a draft)
- * is defined above it: with it only declared, VC6 stores mISubMatInverse's flags later (9 instructions differ). Accept
- * it once MatrixInvertGeneric is compiled. */
+/* MatrixQueryRotate inlined; VC6 only gives the original's code with MatrixInvertGeneric defined above */
 const RwMatrix *RwMatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle, RwV3d *center)
 {
     MatrixQueryRotate(matrix, unitAxis, angle, center);
 
     return matrix;
 }
-#endif
 
 RwBool RwMatrixDestroy(RwMatrix *matrix)
 {

@@ -10,7 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 721100,src/Game/Renderer/specialfx.cpp,?DirectionArrowsInit@C3dMarkers@@SAXXZ,matching,32,90,,,,
 721120,src/Game/Renderer/specialfx.cpp,?DirectionArrowFindFirstFreeSlot@C3dMarkers@@SAHXZ,matching,32,90,,,,
 721140,src/Game/Renderer/specialfx.cpp,?DirectionArrowSet@C3dMarkers@@SAXVCVector@@MHHHHMMM@Z,matching,176,90,,,,
-7211f0,src/Game/Renderer/specialfx.cpp,?DirectionArrowsDraw@C3dMarkers@@SAXXZ,nonmatching,1136,90,848c80,64,cc,848c80
+7211f0,src/Game/Renderer/specialfx.cpp,?DirectionArrowsDraw@C3dMarkers@@SAXXZ,matching,1136,90,848c80,64,cc,848c80
 721660,src/Game/Renderer/specialfx.cpp,?Render2DFXs@CSpecialFX@@SAXXZ,matching,1744,90,,,,
 721d30,src/Game/Renderer/specialfx.cpp,?sub_721d30@@YAXXZ,matching,32,90,,,,
 721d50,src/Game/Renderer/specialfx.cpp,?Init@CBulletTraces@@SAXXZ,matching,32,90,,,,

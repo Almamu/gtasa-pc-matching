@@ -343,8 +343,13 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetBelowHorizonGreyRed, Green
 // and Blue (712f50-712f70) for this function, so the matching build compiles it. Its asm is still what's linked
 // (2026-11-11-1551).
-// Draft: the first 0x60 bytes match; then the original builds each vertex with a smaller frame (0x64 against 0x84) and
-// longer code (0xe60 against 0xcfd), so the CVector arithmetic of the five polys is written differently from Android's
+// Draft: the frame is 0x84 against the original's 0x64, and the code 0xcfa against 0xe60. The original keeps Right * 1.4f
+// in two x87 registers (its z folded) and Forward.z in a third for the whole function, across the calls, and writes
+// each sum it scales by 30 to a slot and loads it back (Right's own slots, at esp+5c, once Right is dead); cl keeps
+// Right * 1.4f in two new slots here. Right *= 1.4f, or its x and y scaled one by one, came out further off. The clamp
+// is Min(1.0f, ...) and Max(0.0f, ...), Android's arguments the other way round: the original stores the height ratio
+// and compares the constant with it (fld 1.0; fcomp [esp+10]), as cl does for this order. The grey and fog sums,
+// as MultNorm either way round or written as products, all compile alike
 void CClouds::RenderSkyPolys()
 {
     // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
@@ -357,7 +362,7 @@ void CClouds::RenderSkyPolys()
     CVector Center = TheCamera.GetPosition();
 
     CRGBA InterpolatedGreyColour;
-    float I = CMaths::Max(CMaths::Min((TheCamera.GetPosition().z - 25.0f) / 80.0f, 1.0f), 0.0f);
+    float I = CMaths::Max(0.0f, CMaths::Min(1.0f, (TheCamera.GetPosition().z - 25.0f) / 80.0f));
     I = CMaths::Max(I, CWeather::Foggyness);
     InterpolatedGreyColour.red = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyRed(), (1.0f - I)) +
                                  CMaths::MultNorm(CTimeCycle::GetFogRed(), I);
@@ -902,6 +907,10 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 // for the next randomf here, and the sky colour sum loads the bottom colours first in the original. The ternary
 // GetPosition (or an if/return one) gives 1007 bytes; braces, the test turned round or a CMatrix local don't move the
 // lea, nor do parentheses round any single-line assignment
+// (p2f) The original's arms both put the position's address in esi (lea esi, [edi + 4] in the else) before their own
+// push / lea ecx / call: a pointer or reference local for it, set by a ternary or an if/else, or GetPosition() gives one
+// call after the join (1007 bytes); the pointer set and used in each arm, a CMatrix local, the test turned round: 592.
+// A parentheses search found nothing
 void CClouds::VolumetricCloudsRender()
 {
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
@@ -1501,6 +1510,8 @@ void CClouds::RenderHorizon()
 // forward to a shared return 0 and gives a plain and eax, 1. Not tried: the three flags as an inlined helper's arguments.
 // Also tried (n3c2): the tests as separate ifs, one && chain, nested; the last flag as (UInt8)/(bool) casts, `!= 0`, a fourth
 // struct member or a UInt8 local: cl folds the movzx every time
+// (p2f) The last flag as (UInt8)(ShadeCaps >> 9) & 1 or through a bool8 local, `(ShadeCaps & 0x200) != 0` with plain
+// bool locals (42 bytes), the && test positive around the flag's return: no change
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();

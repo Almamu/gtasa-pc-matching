@@ -534,32 +534,42 @@ bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed *pPed) const
         return false;
 }
 
-#ifdef NONMATCHING
-// the original tail-merges the four cases in pairs (right/forward, negated or not) and lays them out as cases 1, 2,
-// 3, 0, 0xd0 bytes; every case order tried gives 0xd4 or 0xe8 bytes with other merges.
+// FAKEMATCH (#1897): Android reads pVehicle->m_pMat->GetRight() directly; only a reference to the matrix in each case
+// keeps its pointer in esi, so cl tail-merges the cases in pairs as the original does
 CVector CTaskComplexHitPedWithCar::ComputeEvasiveStepMoveDir(const CPed &ped, CVehicle *pVehicle)
 {
     CVector vMoveDir;
     switch (CPedGeometryAnalyser::ComputeEntityHitSide(ped, *pVehicle))
     {
     case 1:
-        vMoveDir = pVehicle->m_pMat->GetRight();
+    {
+        const CMatrix &mat = *pVehicle->m_pMat;
+        vMoveDir = mat.GetRight();
         vMoveDir *= -1.0f;
         break;
+    }
     case 2:
-        vMoveDir = pVehicle->m_pMat->GetForward();
+    {
+        const CMatrix &mat = *pVehicle->m_pMat;
+        vMoveDir = mat.GetForward();
         vMoveDir *= -1.0f;
         break;
+    }
     case 3:
-        vMoveDir = pVehicle->m_pMat->GetRight();
+    {
+        const CMatrix &mat = *pVehicle->m_pMat;
+        vMoveDir = mat.GetRight();
         break;
+    }
     case 0:
-        vMoveDir = pVehicle->m_pMat->GetForward();
+    {
+        const CMatrix &mat = *pVehicle->m_pMat;
+        vMoveDir = mat.GetForward();
         break;
+    }
     }
     return vMoveDir;
 }
-#endif
 
 const float CTaskSimpleKillPedWithCar::ms_fDamage = 1000.0f;
 

@@ -206,8 +206,11 @@ CAEWMADecoder::~CAEWMADecoder()
 }
 
 #ifdef NONMATCHING
-// the original's loop has its test at the top, with the total on the stack and the size in ebp; cl's has it at the
-// bottom, with the total in ebp
+// With left computed before GetBufferAndLength the prologue and the loop's registers are the original's, but where the
+// second branch sets total = size cl skips the loop and returns size at once, and lays that branch out after the
+// loop; the original goes through the loop test (the total stays on the stack) and shares the m_nBufferedBytes store
+// between the two branches. Tried: for (;;) with a break, the branches' statement orders, total's type and place,
+// testing m_nBufferedBytes without > 0 (n5a)
 long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
 {
     INSSBuffer *pSample = NULL;
@@ -240,8 +243,8 @@ long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
         if (m_wAudioStreamNum != wStreamNum)
             continue;
 
-        pSample->GetBufferAndLength(&pSampleData, &cbSample);
         unsigned long left = size - total;
+        pSample->GetBufferAndLength(&pSampleData, &cbSample);
         memcpy((uint8 *)pBuffer + total, pSampleData, cbSample < left ? cbSample : left);
         if (cbSample > left)
         {
