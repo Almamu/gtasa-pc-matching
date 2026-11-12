@@ -1,6 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 446fc0,src/Game/Control/garages.cpp,?GetPointer@cHandlingDataMgr@@QAEPAUtHandlingData@@E@Z,matching,32,90,,,,
 446ff0,src/Game/Control/garages.cpp,??0CAEAudioEntity@@QAE@XZ,matching,16,90,,,,
+447060,src/Game/Control/garages.cpp,?SetState@CGarage@@QAEXE@Z,matching,16,90,,,,
+447070,src/Game/Control/garages.cpp,?GetState@CGarage@@QAEEXZ,matching,16,90,,,,
+4470a0,src/Game/Control/garages.cpp,?SetComponentsToUse@CVehicleModelInfo@@SAXCC@Z,matching,32,90,,,,
+4470c0,src/Game/Control/garages.cpp,?GetIsGarageDoor@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
 4470e0,src/Game/Control/garages.cpp,??0CGarage@@QAE@XZ,matching,48,90,,,,
 447110,src/Game/Control/garages.cpp,??1CGarage@@QAE@XZ,matching,16,90,,,,
 447120,src/Game/Control/garages.cpp,?Init@CGarages@@SAXXZ,matching,144,90,,,,

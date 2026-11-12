@@ -1097,7 +1097,8 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
     m_nNextCommand = MCOMMAND_IDLE;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector::Magnitude2DSqr (61c0f0) for this
+// function, so the matching build compiles it. Its asm is still what's linked
 // Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj, the
 // pedestrian's m_pMat). Not close yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
 // have slots of their own, at 68h and 74h), and it keeps this in ebp and currentCombo in ebx where cl swaps them.
@@ -1259,7 +1260,6 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
     pPed->m_vecWeaponPrevPos = vec;
     return false;
 }
-#endif
 
 int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
 {

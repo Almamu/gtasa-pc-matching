@@ -1,4 +1,5 @@
 name,label
+?CarGeneratorArray@CTheCarGenerators@@0PAVCCarGenerator@@A,_ZN17CTheCarGenerators17CarGeneratorArrayE
 ?DoneSettingUpConversation@CConversations@@SAX_N@Z,sub_43adb0
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetIndex@?$CPool@VCPed@@VCCopPed@@@@QAEHPAVCPed@@@Z,_CPool_CPed__handleOf
@@ -19,6 +20,7 @@ name,label
 ?bDrawSubtitlesBeforeFade@CTheScripts@@2EA,_ZN11CTheScripts24bDrawSubtitlesBeforeFadeE
 ?bScriptCoopGameGoingOn@CGameLogic@@2_NA,_ZN10CGameLogic22bScriptCoopGameGoingOnE
 ?m_HelpMessageToPrint@CHud@@2PADA,_ZN4CHud20m_HelpMessageToPrintE
+?m_SpecialPlateHandler@CTheCarGenerators@@2VCSpecialPlateHandler@@A,unk_c279d8
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bSavePhotoFromScript@CPostEffects@@2_NA,_ZN12CPostEffects22m_bSavePhotoFromScriptE
 ?ms_fFollowNodeThresholdHeightChange@CTaskComplexFollowNodeRoute@@2MB,unk_86fca8

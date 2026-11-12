@@ -1,5 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 479d20,src/Game/Control/script13.cpp,?SetSwimSpeed@CTaskSimpleSwim@@QAEXM@Z,matching,16,90,,,,
+479d30,src/Game/Control/script13.cpp,?DisableAmbientCrime@CLoadMonitor@@QAEXXZ,matching,16,90,,,,
+479d40,src/Game/Control/script13.cpp,?SetPlayerHasAlreadyOwnedCar@CCarGenerator@@QAEX_N@Z,matching,32,90,,,,
+479d60,src/Game/Control/script13.cpp,?GetCarGenerator@CTheCarGenerators@@SAPAVCCarGenerator@@G@Z,matching,16,90,,,,
+479d70,src/Game/Control/script13.cpp,?AddSpecialPlate@CTheCarGenerators@@SAXHPAD@Z,matching,32,90,,,,
+479d90,src/Game/Control/script13.cpp,?ClearCheat@CCheat@@SAXI@Z,matching,16,90,,,,
 479da0,src/Game/Control/script13.cpp,?ProcessCommands2600To2699@CRunningScript@@QAECH@Z,matching,2496,90,8382a0,32,cc,8382a0
 47a760,src/Game/Control/script13.cpp,?ProcessCommands2500To2599@CRunningScript@@QAECH@Z,nonmatching,6528,90,8382c0,64,cc,8382c0
 84aa20,src/Game/Control/script13.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

@@ -878,7 +878,9 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::SetAlpha and
+// CAnimManager::GetAnimationBlock (406df0, 406f90) for this function, so the matching build compiles it. Its asm is
+// still what's linked
 // written from the asm: the code is the original's, but the original keeps pStream in edi and pModelInfo (and size before
 // it) in ebp, where this swaps them, and two of its failure blocks are merged. The `index >= RESOURCE_ID_TXD &&` that
 // vanishes from the bytes is what keeps the parent's CTxdStore::GetTxd a call (the copy at 408340), as in the original:
@@ -1069,7 +1071,6 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 
     return true;
 }
-#endif
 
 bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
 {
