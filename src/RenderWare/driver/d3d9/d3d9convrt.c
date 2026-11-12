@@ -909,6 +909,8 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
     }
 }
 
+/* (rw27, VC6) alphaBits is unsigned: the original tests it with `cmp ebp, 8; jae`. The registers are unchanged (image
+   in ebp here, ebx in the original, the depth in ebp there); the last return as `if (depth == 4)` changes nothing */
 /* Draft, 84 instructions off under VC6 (from 135; rw3b): the true-colour images' arm written first (`depth != 4 &&
    depth != 8`) gives the original's layout, with the palette arm at the end, and the true-colour arm's code; the
    palette arm's last return as an if gives its two returns. Left: the original keeps the image in ebx and the depth in
@@ -925,7 +927,7 @@ _rwD3D9ImageFindFormat(RwImage *image)
 
     if (depth != 4 && depth != 8)
     {
-        RwInt32 alphaBits = 0;
+        RwUInt32 alphaBits = 0;
         RwUInt8 *pixels = image->cpPixels;
 
         width = image->width;
@@ -1198,6 +1200,10 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
     }
 }
 
+/* (rw27, VC6) The original loads image from imageIn's slot only after the compressed test (`mov ebx, [esp+238h]`):
+   `image = (RwImage *)imageIn;` after that test gives that load (1274 bytes off against 1286), but the original also
+   works rasExt out once into edi (`lea edi, [eax + esi]`) where VC6 here keeps the offset in edi and adds raster at
+   each use; the two flags declared first or rasExt assigned as a statement don't change that. Not kept */
 /* Under VC6 the frame (0x220) and the size are the original's, with D3D9Raster16LinearSetFromImage inlined and
    D3D9Raster24_32LinearSetFromImage called; the registers differ from the start (the original zeroes the two lock
    flags before loading the raster extension's offset) */

@@ -1385,6 +1385,12 @@ _rxD3D9VertexShaderDefaultMeshRenderCallBack(RxD3D9ResEntryHeader *resEntryHeade
 }
 
 #ifdef NONMATCHING
+/* (rw27, VC6) The spot cone's test is the spot-or-narrow case first, `== rpLIGHTSPOT || cosAngle >= 0.999f`: the
+   original tests C0 alone (`and eax, 100h; je`), so a NaN takes the invRange arm, where `!= rpLIGHTSPOT && cosAngle <
+   0.999f` gives `test ah, 5; jp`. The two -cosAngle products: the original negates first (`fchs; fmul`), VC6 here
+   multiplies and negates, or folds the sign into 1/0.001f; only `x * (-cosAngle)` (brackets that change nothing in C)
+   gives the original's, so it's not kept. Android's `sphere->radius + light->radius` compiles the same as ours. Still
+   the zero in ebx (edx in the original) from the start */
 /* Draft, from the asm, with nodeD3D9AtomicAllInOne.c's _rwD3D9AtomicDefaultLightingCallback for the light walks. The
    frame keeps each count just before its 15 lights, three times, so they're a struct here; that brought it to 0x5a6
    bytes of the original's 0x5b0. What's left is the 9044 compiler's allocation: the original keeps the counts in
@@ -1722,17 +1728,17 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
 
                     cosAngle = (RwReal)RwCos(RpLightGetConeAngle(light));
 
-                    if (RpLightGetType(light) != rpLIGHTSPOT && cosAngle < 0.999f)
+                    if (RpLightGetType(light) == rpLIGHTSPOT || cosAngle >= 0.999f)
+                    {
+                        shaderConstantPtr->x = 1.0f / 0.001f;
+                        shaderConstantPtr->y = -cosAngle * (1.0f / 0.001f);
+                    }
+                    else
                     {
                         const RwReal invRange = 1.0f / (1.0f - cosAngle);
 
                         shaderConstantPtr->x = invRange;
                         shaderConstantPtr->y = -cosAngle * invRange;
-                    }
-                    else
-                    {
-                        shaderConstantPtr->x = 1.0f / 0.001f;
-                        shaderConstantPtr->y = -cosAngle * (1.0f / 0.001f);
                     }
                     shaderConstantPtr->z = 0.5f;
                     shaderConstantPtr->w = 0.0f;
