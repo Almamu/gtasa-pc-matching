@@ -54,6 +54,10 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 }
 
 #ifdef NONMATCHING
+/* (rw5a) SHORT4N/USHORT4N match with the remainder (dst[0]) stored after the three others. D3DCOLOR matches written
+   `dst[2] = 0xff - dst[3]; dst[2] -= dst[1]; dst[2] -= dst[0];` (not kept: UBYTE4N, the one byte case left, matched no
+   such split, order of terms, casts or store order in a batch of ~1000 forms: the original subtracts dst[2] from
+   memory, then dst[3] from al, then loads dst[1]; VC6 picks dst[1] first whatever the source says). */
 /* (rw4) 300 -> 55 instructions under VC6 with each loop walking a copy of mem, as the matched InstV3d does (FAKEMATCH
    #563). Left: D3DCOLOR's and UBYTE4N's 0xff - ... remainder, where the original loads each byte into al and
    subtracts it and VC6 subtracts them from memory, and the SHORT4N/USHORT4N remainders' register order. Unchanged:
@@ -228,10 +232,10 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
             const RwUInt32 z = RwFastRealToUInt32(src->z * 32767.0f);
             const RwUInt32 w = RwFastRealToUInt32(src->w * 32767.0f);
 
-            ((RwInt16 *)dst)[0] = (RwInt16)(32767 - w - z - y);
             ((RwInt16 *)dst)[1] = (RwInt16)y;
             ((RwInt16 *)dst)[2] = (RwInt16)z;
             ((RwInt16 *)dst)[3] = (RwInt16)w;
+            ((RwInt16 *)dst)[0] = (RwInt16)(32767 - w - z - y);
 
             src++;
             dst += stride;
@@ -260,10 +264,10 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
             const RwUInt32 z = RwFastRealToUInt32(src->z * 65535.0f);
             const RwUInt32 w = RwFastRealToUInt32(src->w * 65535.0f);
 
-            ((RwUInt16 *)dst)[0] = (RwUInt16)(65535 - w - z - y);
             ((RwUInt16 *)dst)[1] = (RwUInt16)y;
             ((RwUInt16 *)dst)[2] = (RwUInt16)z;
             ((RwUInt16 *)dst)[3] = (RwUInt16)w;
+            ((RwUInt16 *)dst)[0] = (RwUInt16)(65535 - w - z - y);
 
             src++;
             dst += stride;
