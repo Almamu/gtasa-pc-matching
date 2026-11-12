@@ -1418,13 +1418,12 @@ RwCamera *RwCameraForAllClumpsInFrustum(RwCamera *camera, void *data)
 }
 #endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads worldObjModule
- * before RwEngineInstance, keeps the count in ebp and the camera on the stack, where cl 13 swaps them. */
-/* Not in Android: as RwCameraForAllClumpsInFrustum, for the atomics, which keep the frame count in their renderFrame */
+/* Not in Android: as RwCameraForAllClumpsInFrustum, for the atomics, which keep the frame count in their renderFrame.
+ * VC6 gives the original's code only with the camera's extension read after the count's increment, the sector's list
+ * in a local, and the sector pointer stepped in the for statement's increment */
 RwCamera *RwCameraForAllAtomicsInFrustum(RwCamera *camera, RpAtomicCallBack callback, void *data)
 {
-    RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
+    RpWorldCameraExt *cameraExt;
     RpWorldSector **frustumSectors;
     RwInt32 i;
     RwInt32 renderFrame;
@@ -1432,17 +1431,20 @@ RwCamera *RwCameraForAllAtomicsInFrustum(RwCamera *camera, RpAtomicCallBack call
     RWWORLDOBJGLOBAL(unk8)++;
     renderFrame = RWWORLDOBJGLOBAL(unk8);
 
+    cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
     frustumSectors = cameraExt->frustumSectors;
-    for (i = cameraExt->position; i; i--)
+    for (i = cameraExt->position; i; i--, frustumSectors++)
     {
+        RwLinkList *list;
         RwLLLink *cur, *end;
         RpTie dummyTie;
 
         dummyTie.apAtom = NULL;
         dummyTie.worldSector = NULL;
 
-        cur = rwLinkListGetFirstLLLink(&(*frustumSectors)->collAtomicsInWorldSector);
-        end = rwLinkListGetTerminator(&(*frustumSectors)->collAtomicsInWorldSector);
+        list = &(*frustumSectors)->collAtomicsInWorldSector;
+        cur = rwLinkListGetFirstLLLink(list);
+        end = rwLinkListGetTerminator(list);
         while (cur != end)
         {
             RpTie *tie = rwLLLinkGetData(cur, RpTie, lAtomicInWorldSector);
@@ -1471,13 +1473,10 @@ RwCamera *RwCameraForAllAtomicsInFrustum(RwCamera *camera, RpAtomicCallBack call
             cur = dummyTie.lAtomicInWorldSector.next;
             rwLinkListRemoveLLLink(&dummyTie.lAtomicInWorldSector);
         }
-
-        frustumSectors++;
     }
 
     return camera;
 }
-#endif
 
 RpWorld *RpLightGetWorld(const RpLight *light)
 {

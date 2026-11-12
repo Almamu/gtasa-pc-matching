@@ -127,6 +127,9 @@ static
 RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 
 #ifdef NONMATCHING
+/* (rw3b) Under VC6 (VectorMultPoint 80 bytes): the original loads each matrix member and multiplies by scale (in
+   memory from the second row on); swapping every product's or sum's operands and the parentheses search (pg2, every
+   assignment and product) change nothing */
 /* VectorMultPoint and VectorMultVector differ where the original multiplies scale by a member of matrix with scale
  * held on the FPU stack: the first product is fld st(0), fmul right.x, as here, but the next ones load the member and
  * multiply it by scale (fld right.y, fmul st(2)), where this cl does fld st(1), fmul right.y whichever way round the
