@@ -445,7 +445,8 @@ RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *i
 /* The SDK's rtanim.obj (48 build 9044) has the game's bytes. Under VC6 the loop is right, and what's left is the start:
  * the original works triggered out in eax and only pushes ebp to move it there, after currentTime -= time, where VC6
  * works it out in ebp, pushed on entry, so every later offset is 2 bytes off. Ternary and if/else forms, brackets,
- * declaration order and setting looped later don't move it. */
+ * declaration order and setting looped later don't move it, nor anim read before the subtraction or the locals
+ * initialised where declared. */
 RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 {
     RtAnimAnimation *anim;

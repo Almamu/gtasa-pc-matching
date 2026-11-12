@@ -108,7 +108,9 @@ void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafN
 #ifdef NONMATCHING
 /* Drafts. assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
    lea [edx + eax] (width + origin, node.col0 + width, static, and origin used straight from the argument don't change
-   it). The node's corners as a box and the corner copied from origin before width is worked out got the rest.
+   it). The node's corners as a box and the corner copied from origin before width is worked out got the rest. Also
+   unchanged: width worked out first, col0 and col1 interleaved, width + origin in some of the four, a loop for the
+   corners, and col1 summed from col0.
 
    Gives every leaf under root inside region the palette index palIndex. origin is the node's corner, in the colour
    space of QuantDepth bits a channel, and the node is 1 << depth wide */
