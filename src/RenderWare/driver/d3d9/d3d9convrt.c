@@ -47,6 +47,7 @@ static RwUInt32 D3D9ConvR8G8B8A8ToA8L8(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToL16(const RwRGBA *rgbIn);
 #ifdef NONMATCHING
 static void D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image);
+static void D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image);
 static void D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image);
 #endif
 /* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives a
@@ -617,8 +618,6 @@ D3D9ConvL6V5U5ToR8G8B8A8(RwRGBA *rgbOut, RwUInt32 pixIn)
     rgbOut->alpha = 0xff;
 }
 
-/* cl makes the alpha branchless (and, neg, sbb) where the original tests ah and branches; the sign test, (x >> 15) & 1
-   and == 0x8000 forms all came out branchless or longer */
 static void
 D3D9ConvA1R5G5B5ToR8G8B8A8(RwRGBA *rgbOut, RwUInt32 pixIn)
 {
@@ -1078,8 +1077,127 @@ _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
 #endif
 
 #ifdef NONMATCHING
-/* The original inlines the 16-bit converters with 9044's registers and keeps the result of the lock tests in other
-   slots; cl's frame and registers differ throughout */
+/* Placeholder name: the SDK's object has no symbol for it, as it's inlined into its one caller, _rwD3D9RasterSetFromImage,
+   where the 24- and 32-bit one isn't */
+static void
+D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
+{
+    _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
+    RwUInt16 palette[256];
+    RwInt32 x, y;
+
+    if (image->depth == 4 || image->depth == 8)
+    {
+        D3D9ConvFromRGBAFn convFn = D3D9SelectConvertFn(rasExt->d3dFormat);
+        RwInt32 i;
+
+        if (image->depth == 4)
+        {
+            for (i = 0; i < 16; i++)
+            {
+                palette[i] = (RwUInt16)convFn(&image->palette[i]);
+            }
+        }
+        else
+        {
+            for (i = 0; i < 256; i++)
+            {
+                palette[i] = (RwUInt16)convFn(&image->palette[i]);
+            }
+        }
+
+        for (y = 0; y < raster->height; y++)
+        {
+            RwUInt8 *srcPixel = image->cpPixels + image->stride * y;
+            RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
+
+            for (x = 0; x < raster->width; x++)
+            {
+                *dstPixel++ = palette[*srcPixel++];
+            }
+        }
+    }
+    else if (image->depth == 32)
+    {
+        switch (rasExt->d3dFormat)
+        {
+        case D3DFMT_R5G6B5:
+            for (y = 0; y < raster->height; y++)
+            {
+                RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
+                RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
+
+                for (x = 0; x < raster->width; x++)
+                {
+                    *dstPixel++ = (RwUInt16)D3D9ConvR8G8B8A8ToR5G6B5(srcPixel++);
+                }
+            }
+            break;
+
+        case D3DFMT_X1R5G5B5:
+            for (y = 0; y < raster->height; y++)
+            {
+                RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
+                RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
+
+                for (x = 0; x < raster->width; x++)
+                {
+                    *dstPixel++ = (RwUInt16)D3D9ConvR8G8B8A8ToR5G5B5(srcPixel++);
+                }
+            }
+            break;
+
+        case D3DFMT_A1R5G5B5:
+            for (y = 0; y < raster->height; y++)
+            {
+                RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
+                RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
+
+                for (x = 0; x < raster->width; x++)
+                {
+                    *dstPixel++ = (RwUInt16)D3D9ConvR8G8B8A8ToA1R5G5B5(srcPixel++);
+                }
+            }
+            break;
+
+        case D3DFMT_A4R4G4B4:
+            for (y = 0; y < raster->height; y++)
+            {
+                RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
+                RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
+
+                for (x = 0; x < raster->width; x++)
+                {
+                    *dstPixel++ = (RwUInt16)D3D9ConvR8G8B8A8ToA4R4G4B4(srcPixel++);
+                }
+            }
+            break;
+
+        default:
+        {
+            D3D9ConvFromRGBAFn convFn = D3D9SelectConvertFn(rasExt->d3dFormat);
+
+            for (y = 0; y < raster->height; y++)
+            {
+                RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
+                RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
+
+                for (x = 0; x < raster->width; x++)
+                {
+                    *dstPixel++ = (RwUInt16)convFn(srcPixel++);
+                }
+            }
+            break;
+        }
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+/* Under VC6 the frame (0x220) and the size are the original's, with D3D9Raster16LinearSetFromImage inlined and
+   D3D9Raster24_32LinearSetFromImage called; the registers differ from the start (the original zeroes the two lock
+   flags before loading the raster extension's offset) */
 RwBool
 _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
 {
@@ -1090,8 +1208,6 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
     RwInt32 palettised;
     RwBool pixelsLocked = FALSE;
     RwBool paletteLocked = FALSE;
-    RwUInt16 palette[256];
-    RwInt32 x, y;
 
     if (rasExt->compressed)
     {
@@ -1162,119 +1278,7 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
         break;
 
     case 16:
-        if (image->depth == 4 || image->depth == 8)
-        {
-            D3D9ConvFromRGBAFn convFn = D3D9SelectConvertFn(rasExt->d3dFormat);
-            RwInt32 i;
-
-            if (image->depth == 4)
-            {
-                for (i = 0; i < 16; i++)
-                {
-                    palette[i] = (RwUInt16)convFn(&image->palette[i]);
-                }
-            }
-            else
-            {
-                for (i = 0; i < 256; i++)
-                {
-                    palette[i] = (RwUInt16)convFn(&image->palette[i]);
-                }
-            }
-
-            for (y = 0; y < raster->height; y++)
-            {
-                RwUInt8 *srcPixel = image->cpPixels + image->stride * y;
-                RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-
-                for (x = 0; x < raster->width; x++)
-                {
-                    *dstPixel++ = palette[*srcPixel++];
-                }
-            }
-        }
-        else if (image->depth == 32)
-        {
-            switch (rasExt->d3dFormat)
-            {
-            case D3DFMT_R5G6B5:
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
-                    RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *dstPixel++ = (RwUInt16)(((srcPixel->red & 0xf8) << 8) | ((srcPixel->green & 0xfc) << 3) |
-                                                 (srcPixel->blue >> 3));
-                        srcPixel++;
-                    }
-                }
-                break;
-
-            case D3DFMT_X1R5G5B5:
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
-                    RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *dstPixel++ = (RwUInt16)(((srcPixel->red & 0xf8) << 7) | ((srcPixel->green & 0xf8) << 2) |
-                                                 (srcPixel->blue >> 3));
-                        srcPixel++;
-                    }
-                }
-                break;
-
-            case D3DFMT_A1R5G5B5:
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
-                    RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *dstPixel++ = (RwUInt16)(((srcPixel->alpha & 0x80) << 8) | ((srcPixel->red & 0xf8) << 7) |
-                                                 ((srcPixel->green & 0xf8) << 2) | (srcPixel->blue >> 3));
-                        srcPixel++;
-                    }
-                }
-                break;
-
-            case D3DFMT_A4R4G4B4:
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
-                    RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *dstPixel++ = (RwUInt16)(((srcPixel->alpha & 0xf0) << 8) | ((srcPixel->red & 0xf0) << 4) |
-                                                 (srcPixel->green & 0xf0) | (srcPixel->blue >> 4));
-                        srcPixel++;
-                    }
-                }
-                break;
-
-            default:
-            {
-                D3D9ConvFromRGBAFn convFn = D3D9SelectConvertFn(rasExt->d3dFormat);
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
-                    RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *dstPixel++ = (RwUInt16)convFn(srcPixel++);
-                    }
-                }
-                break;
-            }
-            }
-        }
+        D3D9Raster16LinearSetFromImage(raster, image);
         break;
 
     case 24:
@@ -1451,21 +1455,18 @@ D3D9ConvR8G8B8A8ToV8U8(const RwRGBA *rgbIn)
     return (rgbIn->green << 8) | rgbIn->red;
 }
 
-/* The original holds rgbIn in esi (pushing it) where cl uses ecx */
 static RwUInt32
 D3D9ConvR8G8B8A8ToL8(const RwRGBA *rgbIn)
 {
     return (RwUInt32)D3D9LUMINANCE(rgbIn) * rgbIn->alpha / 255;
 }
 
-/* The original holds rgbIn in esi (pushing it) where cl uses ecx */
 static RwUInt32
 D3D9ConvR8G8B8A8ToA8L8(const RwRGBA *rgbIn)
 {
     return (rgbIn->alpha << 8) | D3D9LUMINANCE(rgbIn);
 }
 
-/* The original computes the luminance's terms in other registers (esi for the blue term) */
 static RwUInt32
 D3D9ConvR8G8B8A8ToL16(const RwRGBA *rgbIn)
 {
@@ -1690,8 +1691,8 @@ D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image)
 #endif
 
 #ifdef NONMATCHING
-/* cl gives this static, which is only called, register arguments; the original inlines D3D9SelectConvertFn twice and
-   has 9044's registers */
+/* The original inlines D3D9SelectConvertFn twice. Under VC6 the frame (0x410) is the original's and the registers
+   differ from the first instructions */
 static void
 D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image)
 {
