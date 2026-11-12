@@ -237,6 +237,8 @@ _eh_unwind_496e00_9,__placed_x496e00,123
 _sub_492CF0,__placed_f492cf0,0
 _sub_492D00,__placed_f492d00,0
 _sub_493710,__placed_f493710,0
+_sub_493720,__placed_f493720,0
+_sub_495F90,__placed_f495f90,0
 _sub_496060,__placed_f496060,0
 def_4983D5,__placed_f496e00,7828
 jpt_4983D5,__placed_f496e00,8864
