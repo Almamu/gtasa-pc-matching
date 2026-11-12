@@ -153,6 +153,16 @@ void CStats::Init()
     m_RunningCounter = 0;
 }
 
+char *CStats::GetStatID(UInt16 index)
+{
+    if (index < 82)
+        sprintf(gString, "stat_f_%d", index);
+    else
+        sprintf(gString, "stat_i_%d", index);
+
+    return gString;
+}
+
 bool8 CStats::GetStatType(UInt16 index)
 {
     if (index < 82)
