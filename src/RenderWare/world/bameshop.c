@@ -2415,7 +2415,12 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
     return TRUE;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has TriStripStripTrisExhaustive inlined (a 0x6c frame), which cl 13 calls. */
+/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has TriStripStripTrisExhaustive inlined (a 0x6c frame), which cl 13 calls.
+ * (rw5a) Closer with TriStripMeshGenerate's fixes (`>= 2`, lastMat set before numMats++, meshEl stepped before the
+ * RwFree). Left: most of the inlined TriStripStripTrisExhaustive's stack slots are 4 bytes off and the trial's score
+ * is worked out as `lea eax, [eax + ecx + 1]; sub eax, ecx; add eax, eax` with ecx a stack local, which suggests a
+ * variable added and taken away again (Android declares an unused `startTrisUsed` in that block); writing the score
+ * through trisUsed or a startTrisUsed (block or function level) gives that arithmetic but moves other slots. */
 static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding)
 {
     RpMeshHeader *result;
@@ -2450,7 +2455,7 @@ static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh,
     qsort(triPointers, buildMesh->numTriangles, sizeof(RpBuildMeshTriangle *), SortPolygons);
 
     numMats = 1;
-    if (buildMesh->numTriangles > 1)
+    if (buildMesh->numTriangles >= 2)
     {
         RpMaterial *lastMat = triPointers[0]->material;
 
@@ -2458,8 +2463,8 @@ static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh,
         {
             if (triPointers[i]->material != lastMat)
             {
-                numMats++;
                 lastMat = triPointers[i]->material;
+                numMats++;
             }
         }
     }
@@ -2472,7 +2477,7 @@ static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh,
     outMeshInfo[0].material = triPointers[0]->material;
     outMeshInfo[0].numIndices = 0;
     outMeshInfo[0].indices = NULL;
-    if (buildMesh->numTriangles > 1)
+    if (buildMesh->numTriangles >= 2)
     {
         for (i = 0; i < buildMesh->numTriangles - 1; i++)
         {
@@ -2570,9 +2575,9 @@ static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh,
         meshSize = (sizeof(RxVertexIndex) * outMeshes[i]->numIndices);
         memcpy(stripMeshInds, outMeshes[i]->indices, meshSize);
         stripMeshInds += meshEl->numIndices;
+        meshEl++;
         RwFree(outMeshes[i]);
         outMeshes[i] = NULL;
-        meshEl++;
     }
 
     RwFree(triPointers);
