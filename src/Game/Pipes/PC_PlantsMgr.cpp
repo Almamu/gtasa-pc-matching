@@ -983,6 +983,9 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
+// (al1, 2026-11-12) Not the allocator: both loops walk one pointer in esi (C2's tv271, prio 84, coloured third) and
+// reach the other as walked + (other - walked) in edi. The original walks pTriangles, this walks pNewTriangles, so what
+// differs is which pointer the loop optimiser makes the induction variable, before any register is given out.
 // A draft, kept out of NONMATCHING's #ifdef as loadGrassModelSet calls it. 29 bytes differ, all in the triangles:
 // the original loads pGeometry's into eax and walks it in the loop (esi), with the new geometry's at [esp + 14h], where this
 // loads and walks the new geometry's. The counts and the texture coordinates in this order took it from 57 bytes. Tried

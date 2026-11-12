@@ -12,6 +12,12 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
 static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
 #ifdef NONMATCHING
+/* (al1, 2026-11-12) The logging VC6 (#2047): freeBlocks (prio 65, order 13) is coloured before heap (61, order 10) and
+   takes esi; the original's pairing needs heap first, 4 more (a tie goes to heap's lower order). heap's lead is in the
+   entry block (weight 5, 6 refs against 2) and the error arm (weight 2, 6 against 2); freeBlocks' in the realloc block
+   (weight 5, 6 refs against 2). `!freeBlocks` for either NULL test, `entriesUsed != 0` or bare for the counter tests and
+   the size test turned round leave every number as it is; Android's `return &freeBlocks[...]` / `return NULL` (or a
+   `return NULL` in the error arm) give heap 47-51 and freeBlocks 51-65, so the order stays (138-150 bytes). */
 /* (rw6a) Indexing heap->freeBlocks at the end (`&heap->freeBlocks[heap->entriesUsed++]`) gives the original's
    registers (heap in esi, freeBlocks in edi) but reloads the pointer (4 instructions; `heap->entriesUsed++;` then
    `[heap->entriesUsed - 1]` also swaps them, 8). A batch of 4752 forms (declaration and load orders, initialised
