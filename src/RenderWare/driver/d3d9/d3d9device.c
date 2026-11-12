@@ -599,7 +599,7 @@ D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
             RwUInt32 mxcsr;
 
             /* Flush to zero. FAKEMATCH (#993): as in D3D9DeviceSystemStop, the intrinsics give a byte or (or ah, 80h)
-               where the original's is a dword one */
+               where the original's is a dword one, under VC6 too */
             __asm
             {
                 stmxcsr mxcsr
@@ -778,8 +778,9 @@ D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 i
     {
         RwUInt32 mxcsr;
 
-        /* Flush to zero off. FAKEMATCH (#993): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), but cl
-           makes the and a byte one (and ch, 7Fh) where the original's is a dword one */
+        /* Flush to zero off. FAKEMATCH (#993): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), or inline asm
+           like this. VC6 makes the C and a byte one (and ch, 7Fh, or and ah, 7Fh between two one-line __asm statements),
+           with the mask written either way, the value volatile or signed, where the original's is a dword one */
         __asm
         {
             stmxcsr mxcsr
@@ -927,12 +928,12 @@ D3D9DeviceSystemStandards(void *out, void *inOut __RWUNUSED__, RwInt32 numStanda
         standardFunctions[i] = D3D9NullStandard;
     }
 
-    /* Fill in all of the standards. FAKEMATCH (#993): the original tests numStandardsFunctions > 1 each time round, which
-       is this with the first entry's standard folded in, where the natural rwStandards[numDriverFunctions].nStandard reads
-       the table */
+    /* Fill in all of the standards. Android's test (bastdogl.cpp's standards->nStandard, where its pointer steps through
+       the table): here nothing steps it, so it reads the first entry each time round, and the binary tests
+       numStandardsFunctions > 1 */
     while (numDriverFunctions--)
     {
-        if (rwStandards[0].nStandard < numStandardsFunctions)
+        if ((rwStandards->nStandard < numStandardsFunctions) && (rwStandards->nStandard >= 0))
         {
             standardFunctions[rwStandards[numDriverFunctions].nStandard] =
                 rwStandards[numDriverFunctions].fpStandard;
