@@ -12,6 +12,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61c210,src/Game/Task/TaskAttack.cpp,?SetBurstLength@CTaskSimpleUseGun@@QAEXF@Z,matching,16,90,,,,
 61c220,src/Game/Task/TaskAttack.cpp,?GetDoneFiring@CTaskSimpleUseGun@@QBE_NXZ,matching,32,90,,,,
 61c240,src/Game/Task/TaskAttack.cpp,?GetIsFinished@CTaskSimpleUseGun@@QBE_NXZ,matching,16,90,,,,
+61c250,src/Game/Task/TaskAttack.cpp,?IsLineOfSightBlocked@CTaskSimpleUseGun@@QAEEXZ,matching,16,90,,,,
 61c260,src/Game/Task/TaskAttack.cpp,?SetAimImmediate@CTaskSimpleGunControl@@QAEX_N@Z,matching,16,90,,,,
 61c270,src/Game/Task/TaskAttack.cpp,?IsLineOfSightBlocked@CTaskSimpleGunControl@@QAE_NXZ,matching,16,90,,,,
 61c280,src/Game/Task/TaskAttack.cpp,?SetShotFiredByPlayerFlag@CTaskComplexKillPedOnFoot@@QAEX_N@Z,matching,32,90,,,,

@@ -479,7 +479,9 @@ public:
     bool GetIsReloading() const { return m_nLastCommand == GCOMMAND_RELOAD && m_pAnim; }
     CAnimBlendAssociation *GetAnim() { return m_pAnim; }
     bool GetIsFinished() const { return m_bIsFinished; }
-    bool IsLineOfSightBlocked() { return m_bBlockedLOS; }
+    // a byte as on Android's bool, but its copy (61c250) returns it as it is, and CTaskSimpleGunControl::ProcessPed
+    // turns it into a bool
+    bool8 IsLineOfSightBlocked() { return m_bBlockedLOS; }
     void StartCountDown(uint8 nNumIdleFrames, bool bMax);
     void ClearAnim(CPed *pPed);
     static bool RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt);
