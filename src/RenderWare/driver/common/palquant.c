@@ -430,11 +430,16 @@ void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
 }
 
 
-#ifdef NONMATCHING
-/* The code and frame are the original's in shape, with AllocateToLeaf's first level inlined, but the original computes
-   the shift with mov eax, 8 / sub eax, edx and loads each pixel's red first, where cl 13 gave mov al, 8 / sub al, dl and
-   loaded green first, so the registers differed (588 bytes). A shift local (RwUInt8 or int), & 0xff, temporaries for
-   the four channels, a depth local, the Octs in one expression or four statements, and a helper for it didn't help */
+/* The pixel's octant address at every level of the tree (Android's GetOctAdr), inlined into RwPalQuantAddImage */
+static OctantMap GetOctAdr(RwRGBA *c)
+{
+    int cs = 8 - QuantDepth;
+
+    return (splice[c->red >> cs] << 3) | (splice[c->green >> cs] << 2) | (splice[c->blue >> cs] << 1) |
+           splice[c->alpha >> cs];
+}
+
+/* AllocateToLeaf's first level is inlined */
 void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
 {
     RwInt32 stride = img->stride;
@@ -460,10 +465,7 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
                     OctantMap Octs;
                     _rwPalQuantOctNode *leaf;
 
-                    Octs = splice[color->red >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->green >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->blue >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->alpha >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = GetOctAdr(color);
                     leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
 
                     LeafAddPixel(&leaf->Leaf, color, weight);
@@ -487,10 +489,7 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
                     OctantMap Octs;
                     _rwPalQuantOctNode *leaf;
 
-                    Octs = splice[color->red >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->green >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->blue >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->alpha >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = GetOctAdr(color);
                     leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
 
                     LeafAddPixel(&leaf->Leaf, color, weight);
@@ -503,7 +502,6 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
         }
     }
 }
-#endif
 
 /* FAKEMATCH (#1649): static in the SDK's object, like AllocateToLeaf. It matches only while RepresentativeColor is a
    draft: once cl has compiled that in this file, it keeps nodeIndex in edx across the call, as it knows which registers
