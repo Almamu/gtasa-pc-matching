@@ -161,6 +161,8 @@ extern Int32 gnRadioStationRestrictedAdverts[14][23];
 extern Int32 gnRadioStationSpecificNewsLookup[13][22];
 extern Int32 gnTalkRadioShowLengthsMs[NUM_TALK_SHOWS];
 
+CAERadioTrackManager AERadioTrackManager;
+
 void CAERadioTrackManager::Reset()
 {
     int i, i2;
