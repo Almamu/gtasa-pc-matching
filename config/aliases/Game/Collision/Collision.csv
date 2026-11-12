@@ -35,7 +35,7 @@ name,label
 ?gLimitPrecisionOfBinarySearch@@3MA,unk_8a5b10
 ?gNumColCacheEntries@@3HA,unk_9655d8
 ?gNumEntitiesSetInvisible@@3HA,unk_9655dc
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gnBottom@@3HA,unk_965598
 ?gnLeft@@3HA,unk_96559c
 ?gnRight@@3HA,unk_965594

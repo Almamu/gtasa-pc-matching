@@ -70,7 +70,7 @@ name,label
 ?Using1stPersonWeaponMode@CCamera@@QAE_NXZ,_ZN7CCamera24Using1stPersonWeaponModeEv
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE

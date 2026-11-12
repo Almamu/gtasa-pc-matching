@@ -97,7 +97,7 @@ name,label
 ?WeatherRegion@CWeather@@2FA,_ZN8CWeather13WeatherRegionE
 ?bInPoliceStation@CPopulation@@2_NA,_ZN11CPopulation16bInPoliceStationE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_AllRandomPedsThisType@CPopulation@@2HA,_ZN11CPopulation23m_AllRandomPedsThisTypeE
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
 ?m_CountDownToPedsAtStart@CPopulation@@2EA,_ZN11CPopulation24m_CountDownToPedsAtStartE

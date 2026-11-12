@@ -293,7 +293,7 @@ name,label
 ?ValidNodes@CTaskComplexWander@@ABE_NXZ,dummy_669F30
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?g_interiorMan@@3VInteriorManager_c@@A,g_interiorMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE

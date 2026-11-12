@@ -41,7 +41,7 @@ name,label
 ?UnderWaterness@CWeather@@2MA,_ZN8CWeather14UnderWaternessE
 ?UpdateParameters@CAEVehicleAudioEntity@@UAEXPAVCAESound@@F@Z,_ZN21CAEVehicleAudioEntity16UpdateParametersEP8CAESounds
 ?UsesSiren@CVehicle@@QBE_NXZ,_ZNK8CVehicle9UsesSirenEv
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gfCarriageFrequencyVariations@@3PAMA,unk_8cbf54
 ?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,_ZN14CAEAudioEntity20m_pAudioEventVolumesE
 ?m_sfRainVolume@CAEWeatherAudioEntity@@2MA,unk_8cc30c

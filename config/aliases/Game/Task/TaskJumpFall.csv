@@ -126,7 +126,7 @@ name,label
 ?ZaxisIK@CPedIK@@2URwV3d@@A,unk_8d2344
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
