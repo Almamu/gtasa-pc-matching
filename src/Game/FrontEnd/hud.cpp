@@ -149,30 +149,9 @@ void CHud::Shutdown()
     CTxdStore::RemoveTxdSlot(hudTxdId);
 }
 
-#ifdef NONMATCHING
-// Also tried (gp3b, 2026-11-12, batch variants, ~10000 compiled): every simple statement moved to every other position
-// in the function (two greedy rounds), then unk_baa468 and the odd-job pair each at every position (3400 pairs): 4
-// normalised instructions at best (from 6), only with a float zeroing moved above `Int32 Counter;` or the first memsets
-// (that gives the original's `xor edx` first but stores one zero late); nothing gets both stores after the
-// BigMessageInUse rep stosd.
-// 12 bytes off (2026-11-11 p2e; was 158): the three float zeroings written right after the help-message memsets
-// get stored from eax, as in the original (anywhere else cl stores them from edx); left, cl zeroes eax before edx
-// and stores the odd-job offsets before the BigMessageInUse loop's rep stosd where the original stores them after
-// the counters' (tried every order of the three, the loops next to them, the other memsets moved up, chained
-// assignments, `= 0`). Older notes: with the counters declared float the stores went to eax, but the counters are
-// 16-bit and bytes (DrawMissionTimers); also tried a memset for CounterFlashTimer, one loop or two
-// Also tried (p3a, 2026-11-12): every placement of unk_baa468 and the odd-job pair (top, after OddJob2Timer, after the
-// counters) with the BigMessageInUse loop where Android has it or here: 12 bytes at best.
 void CHud::ReInitialise()
 {
     Int32 Counter;
-
-    memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
-    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
-    memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
-    unk_baa468 = 0.0f;
-    OddJob2XOffset = 0.0f;
-    OddJob2OffTimer = 0.0f;
 
     m_Wants_To_Draw_Hud = true;
     m_Wants_To_Draw_3dMarkers = true;
@@ -182,12 +161,16 @@ void CHud::ReInitialise()
     m_pLastZoneName = NULL;
     m_ZoneState = ZONE_OFF;
 
+    memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
+    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
+    memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
     m_HelpMessageQuick = 0;
     m_HelpMessageTimer = 0;
     m_HelpMessageState = 0;
     CHud__HelpMessageSound = false;
     statid = 0;
     unk_baa46c = 1000;
+    unk_baa468 = 0.0f;
     CHud__HelpMessagePermanence = false;
     CHud__HelpMessageDisplayTime = 1.0f;
     textBoxWidth = 200.0f;
@@ -224,6 +207,8 @@ void CHud::ReInitialise()
 
     OddJob2On = 0;
     OddJob2Timer = 0;
+    OddJob2XOffset = 0.0f;
+    OddJob2OffTimer = 0.0f;
 
     m_LastTimeEnergyLost = CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost;
     m_EnergyLostTimer = 0;
@@ -244,7 +229,6 @@ void CHud::ReInitialise()
     m_ClockState = 1;
     m_LastBreathTime = 0;
 }
-#endif
 
 void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
 {
