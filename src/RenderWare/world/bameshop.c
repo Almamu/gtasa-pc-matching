@@ -164,6 +164,8 @@ RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags);
 
 static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
+/* (rw5a) Nor: the rasters NULL where declared, `orderA = orderB = 0` after the test, `!= NULL` tests, the materials
+ * read after the orders, in any combination. */
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only registers differ, under VC6 as under cl 13: it keeps
  * the 0 in edi (then rasterA) and materialB in ebp, where we have them the other way round. Android's text, which
  * compares the pointers, is 302 bytes off (PC compares the indices); orderA and orderB set after the equality test,

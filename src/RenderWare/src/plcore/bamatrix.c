@@ -20,6 +20,9 @@ static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
 
 #ifdef NONMATCHING
+/* (rw5a) A batched per-element search (six term orders, three groupings, each product bare, (a * b) or
+   ((a) * (b)), operands swapped; 10368 forms for up.y alone) finds nothing below the 22 instructions below: up.y and
+   up.z don't react to their own statement's form at all. */
 /* 89 bytes differ, in which operand of each multiply the x87 code loads first. static in the SDK, but the matching
    functions here need its label. Still 89 under VC6 (#1832): the source's order of each sum's terms and of each
    product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help.

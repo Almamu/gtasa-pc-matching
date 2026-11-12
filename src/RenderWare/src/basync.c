@@ -36,6 +36,8 @@ static void FrameSyncHierarchyRecurse(RwFrame *frame, RwInt32 flags)
     }
 }
 
+/* (rw5a) Nor (480 combinations): privateFlags cleared directly, a guarded do-while object loop, object at function
+   level, the next link read before the callback, the child read before the step, RwFrameGetChild/RwFrameGetNext. */
 /* (rw3a, VC6) Also no change: if/do-while, a for loop stepping frame, `!= NULL`, the child read into a local before
    the step, the object list through a local or a for loop, the terminator in the loop's condition, end declared first. */
 /* A draft, compiled in the matching build too, as _rwFrameSyncDirty only matches with it there (as a static).

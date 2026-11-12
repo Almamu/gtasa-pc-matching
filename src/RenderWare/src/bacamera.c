@@ -297,6 +297,9 @@ void CameraBuildParallelClipPlanes(RwCamera *camera)
 }
 
 #ifdef NONMATCHING
+/* (rw5a) Per-term operand order and brackets in the three dot products (1728 forms each, with RwV3dDotProductMacro):
+ * the vVector dots don't react; only the at/pos dot's z term can be moved (19 -> 16 instructions with arbitrary
+ * brackets, not kept). */
 /* Draft, 33 bytes under VC6 (#1832) with redundant brackets round three members (from 222 without them; Android's
  * text): VC6 still multiplies the -0.5f a few instructions earlier, and works out the y term of both
  * RwV3dDotProduct(&vVector, &cameraLTM->pos) before the x term (and the at/pos dot's terms the other way round), where
