@@ -180,13 +180,9 @@ RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, Rw
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* Draft, 4 instructions off under VC6 (185 bytes from the shift): the search for the stride's list jumps, when
-   StrideList is NULL, to the new free part's epilogue in the original, where VC6 shares the not-found return's (so the
-   original's je is long, and each of the two blocks schedules its last store against pop edi the other way round).
-   Writing next before prev as RwD3D9CreateVertexBuffer does fixed the new part's stores (rw3b); a for loop, the
-   search's test in the while, StrideList at the declaration, and the rest under `if (strideList != NULL)` (with the
-   new part's return or an else) change nothing */
+/* The search for the stride's list jumps, when StrideList is NULL, to the new free part's epilogue: the joins are
+   written under a positive test with the new free part in the else, so the new part and the end of the joins share
+   one epilogue and the not-found return keeps its own. next is written before prev as RwD3D9CreateVertexBuffer does */
 void
 RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, RwUInt32 offset)
 {
@@ -225,7 +221,67 @@ RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, Rw
         freelist = nextFreelist;
     }
 
-    if (freelist == NULL)
+    if (freelist != NULL)
+    {
+        /* Join it, then join the result to the others it now touches, as long as there are some */
+        for (;;)
+        {
+            _rwD3D9FreeVBEntry *oldFreelist;
+
+            if (freelist->offset + freelist->size == offset)
+            {
+                freelist->size += size;
+            }
+            else if (offset + size == freelist->offset)
+            {
+                freelist->offset = offset;
+                freelist->size += size;
+            }
+
+            offset = freelist->offset;
+            size = freelist->size;
+
+            oldFreelist = freelist;
+
+            freelist = strideList->freelist;
+            while (freelist != NULL)
+            {
+                nextFreelist = freelist->next;
+
+                if (freelist->vertexBuffer == (LPDIRECT3DVERTEXBUFFER9)vertexBuffer &&
+                    (freelist->offset + freelist->size == offset || offset + size == freelist->offset))
+                {
+                    break;
+                }
+
+                freelist = nextFreelist;
+            }
+
+            if (freelist == NULL)
+            {
+                break;
+            }
+
+            /* Take the one it joined out of the list */
+            if (oldFreelist->prev)
+            {
+                oldFreelist->prev->next = oldFreelist->next;
+            }
+
+            if (oldFreelist->next)
+            {
+                oldFreelist->next->prev = oldFreelist->prev;
+            }
+
+            if (strideList->freelist == oldFreelist)
+            {
+                strideList->freelist = oldFreelist->next;
+            }
+
+            RwFreeListFree(FreeVBFreeList, oldFreelist);
+        }
+    }
+    else
     {
         /* A new free part */
         freelist = (_rwD3D9FreeVBEntry *)RwFreeListAlloc(FreeVBFreeList, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
@@ -243,69 +299,8 @@ RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, Rw
         }
 
         strideList->freelist = freelist;
-
-        return;
-    }
-
-    /* Join it, then join the result to the others it now touches, as long as there are some */
-    for (;;)
-    {
-        _rwD3D9FreeVBEntry *oldFreelist;
-
-        if (freelist->offset + freelist->size == offset)
-        {
-            freelist->size += size;
-        }
-        else if (offset + size == freelist->offset)
-        {
-            freelist->offset = offset;
-            freelist->size += size;
-        }
-
-        offset = freelist->offset;
-        size = freelist->size;
-
-        oldFreelist = freelist;
-
-        freelist = strideList->freelist;
-        while (freelist != NULL)
-        {
-            nextFreelist = freelist->next;
-
-            if (freelist->vertexBuffer == (LPDIRECT3DVERTEXBUFFER9)vertexBuffer &&
-                (freelist->offset + freelist->size == offset || offset + size == freelist->offset))
-            {
-                break;
-            }
-
-            freelist = nextFreelist;
-        }
-
-        if (freelist == NULL)
-        {
-            break;
-        }
-
-        /* Take the one it joined out of the list */
-        if (oldFreelist->prev)
-        {
-            oldFreelist->prev->next = oldFreelist->next;
-        }
-
-        if (oldFreelist->next)
-        {
-            oldFreelist->next->prev = oldFreelist->prev;
-        }
-
-        if (strideList->freelist == oldFreelist)
-        {
-            strideList->freelist = oldFreelist->next;
-        }
-
-        RwFreeListFree(FreeVBFreeList, oldFreelist);
     }
 }
-#endif
 
 void
 RwD3D9VertexBufferManagerChangeDefaultSize(RwUInt32 defaultSize)
