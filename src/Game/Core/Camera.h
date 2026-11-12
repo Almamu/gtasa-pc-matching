@@ -747,6 +747,7 @@ public:
     void ProcessFade();
     void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
+    int32 GetBlurType() { return m_BlurType; }
     int GetLookDirection();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);
@@ -800,7 +801,15 @@ public:
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
     bool IsSphereVisible(const CVector &Centre, float Radius, const CMatrix *pMat);
-    bool IsSphereVisible(const CVector &Centre, float Radius);
+    // PC has no sphere map test
+    bool IsSphereVisible(const CVector &posn, float radius)
+    {
+        if (IsSphereVisible(posn, radius, &m_matInverse))
+            return true;
+        if (m_bMirrorActive)
+            return IsSphereVisible(posn, radius, &m_matMirrorInverse);
+        return false;
+    }
     bool IsSphereVisible2d(const CVector &posn, float radius) { return IsSphereVisible(posn, radius, &m_matInverse); }
     void SetCameraUpForMirror();
     void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,

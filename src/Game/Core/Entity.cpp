@@ -1120,13 +1120,7 @@ bool CEntity::GetIsOnScreen()
 {
     CVector centre;
     GetBoundCentre(centre);
-    float radius = GetBoundRadius();
-    // FAKEMATCH (#745): CCamera::IsSphereVisible(centre, radius) written out, as the original inlines it here
-    if (TheCamera.IsSphereVisible(centre, radius, &TheCamera.m_matInverse))
-        return true;
-    if (TheCamera.m_bMirrorActive)
-        return TheCamera.IsSphereVisible(centre, radius, &TheCamera.m_matMirrorInverse);
-    return false;
+    return TheCamera.IsSphereVisible(centre, GetBoundRadius());
 }
 
 bool CEntity::GetIsBoundingBoxOnScreen()

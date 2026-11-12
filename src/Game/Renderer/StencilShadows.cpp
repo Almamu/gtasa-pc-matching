@@ -718,6 +718,9 @@ static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, 
 
 /* Builds a vehicle's shadow volume from its collision model's shadow mesh: the triangles facing the light as they are,
    the others pushed away from it, and the silhouette's edges joining the two */
+// Tried (n4a): dropping the vecA/B/C, vecWorldA/B/C or vec1/vec2 copies, vecOrigin and vecTip initialised from the
+// products, and declaring vecLocalLight, vecFar* or vecAB/AC apart from their values: the frame stays 12 bytes bigger,
+// or worse.
 bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
 {
     CEntity *pEntity = pObject->m_pOwner;

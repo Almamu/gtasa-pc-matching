@@ -20,7 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ef350,src/Game/Audio/AESoundManager.cpp,?GetRelativePosition@CAESound@@QAEXPAVCVector@@@Z,matching,64,90,,,,
 4ef390,src/Game/Audio/AESoundManager.cpp,?CalculateFrequency@CAESound@@QAEXXZ,matching,80,90,,,,
 4ef3e0,src/Game/Audio/AESoundManager.cpp,?UpdateFrequency@CAESound@@QAEXXZ,matching,32,90,,,,
-4ef400,src/Game/Audio/AESoundManager.cpp,?GetRelativePlaybackFrequencyWithDoppler@CAESound@@QAEMXZ,nonmatching,64,90,,,,
+4ef400,src/Game/Audio/AESoundManager.cpp,?GetRelativePlaybackFrequencyWithDoppler@CAESound@@QAEMXZ,matching,64,90,,,,
 4ef440,src/Game/Audio/AESoundManager.cpp,?GetSlowMoFrequencyScalingFactor@CAESound@@QAEMXZ,matching,64,90,,,,
 4ef4d0,src/Game/Audio/AESoundManager.cpp,?Reset@CAESoundManager@@QAEXXZ,matching,64,90,,,,
 4ef510,src/Game/Audio/AESoundManager.cpp,?PauseManually@CAESoundManager@@QAEXE@Z,matching,16,90,,,,

@@ -164,6 +164,9 @@ UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
 // across the call, which only works with the callee defined earlier in the file. It isn't linked, as it's still in asm.
 // The map's half matches. The radar's has the right operations and constants, but the original keeps the scale on the x87
 // stack for HUD_X(40.0f) after 0.5f * width, where this reloads or reorders it. Tried it in one expression and with locals.
+// Tried (n4a): centreX in every order and bracketing (0.5f * width, width * 0.5f, width / 2, HUD_X(40.0f) first or
+// last, in one statement, HUD_X(94.0f) written out at each use) and HUD_X spelled scale-first, (W * v) / 640 or W / 640
+// * v: cl gives the same code for all, 40 * scale before 0.5 * width (16 instructions).
 void CRadar::TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector2D &radarPt)
 {
     if (FrontEndMenuManager.DisplayingMap)
@@ -313,6 +316,8 @@ bool8 CRadar::HasThisBlipBeenRevealed(int32 nIndex)
 // `if (force != n) return false; return true;`, either with a `default: return false;` in the second switch; the area
 // test turned round with the switches swapped, as an early return either way, and the first switch ending in its own
 // `return false;` with or without the `else`.
+// Tried (n4a): each of the three groups ending in break, return false, `if (force != n) return false; return true;` or
+// `if (force != n) break; return true;` (all 64 combinations): the shared return true stays at the end.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
     if (CGame::currArea == 0 && FindPlayerPed(-1)->GetAreaCode() == 0)
