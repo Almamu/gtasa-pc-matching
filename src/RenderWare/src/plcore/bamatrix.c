@@ -405,38 +405,41 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
  * it defined above. The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
  * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
  * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
- * give the same code, and writing the cross products' operands the other way round moves only some of them. */
+ * give the same code, and writing the cross products' operands the other way round moves only some of them.
+ * (rw3a) With each product's operands bracketed as an SDK macro writes them, ((a) * (b)), and a per-product search of
+ * forms (bare, one side bracketed, swapped), 12 instructions of 125 are left (45 bare): three products of the first
+ * rows still load the other operand first and the position's z terms come in another order. */
 static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 {
-    dst->right.x = src->up.y * src->at.z - src->up.z * src->at.y;
-    dst->right.y = -(src->right.y * src->at.z - src->right.z * src->at.y);
-    dst->right.z = src->right.y * src->up.z - src->right.z * src->up.y;
+    dst->right.x = ((src->up.y) * (src->at.z)) - ((src->up.z) * (src->at.y));
+    dst->right.y = -(((src->right.y) * (src->at.z)) - ((src->right.z) * (src->at.y)));
+    dst->right.z = ((src->right.y) * (src->up.z)) - ((src->right.z) * (src->up.y));
 
     {
         RwSplitBits determinant;
 
-        determinant.nReal = dst->right.x * src->right.x + dst->right.y * src->up.x + dst->right.z * src->at.x;
+        determinant.nReal = ((dst->right.x) * (src->right.x)) + ((dst->right.y) * (src->up.x)) + ((dst->right.z) * (src->at.x));
 
         {
             const RwReal normalize = (determinant.nInt != 0) ? (((RwReal)1) / determinant.nReal) : ((RwReal)1);
 
-            dst->right.x = normalize * dst->right.x;
+            dst->right.x = ((normalize) * (dst->right.x));
             dst->right.y = normalize * dst->right.y;
-            dst->right.z = normalize * dst->right.z;
+            dst->right.z = (normalize * dst->right.z);
 
-            dst->up.x = normalize * -(src->up.x * src->at.z - src->up.z * src->at.x);
-            dst->up.y = normalize * (src->right.x * src->at.z - src->right.z * src->at.x);
-            dst->up.z = normalize * -(src->right.x * src->up.z - src->right.z * src->up.x);
+            dst->up.x = normalize * -(((src->up.x) * (src->at.z)) - ((src->up.z) * (src->at.x)));
+            dst->up.y = normalize * (((src->right.x) * (src->at.z)) - ((src->right.z) * (src->at.x)));
+            dst->up.z = normalize * -(((src->right.x) * (src->up.z)) - ((src->right.z) * (src->up.x)));
 
-            dst->at.x = normalize * (src->up.x * src->at.y - src->up.y * src->at.x);
-            dst->at.y = normalize * -(src->right.x * src->at.y - src->right.y * src->at.x);
-            dst->at.z = normalize * (src->right.x * src->up.y - src->right.y * src->up.x);
+            dst->at.x = normalize * (((src->up.x) * (src->at.y)) - ((src->up.y) * (src->at.x)));
+            dst->at.y = normalize * -(((src->right.x) * (src->at.y)) - ((src->right.y) * (src->at.x)));
+            dst->at.z = normalize * (((src->right.x) * (src->up.y)) - ((src->right.y) * (src->up.x)));
         }
     }
 
-    dst->pos.x = -(src->pos.x * dst->right.x + src->pos.y * dst->up.x + src->pos.z * dst->at.x);
-    dst->pos.y = -(src->pos.x * dst->right.y + src->pos.y * dst->up.y + src->pos.z * dst->at.y);
-    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + src->pos.z * dst->at.z);
+    dst->pos.x = -(((src->pos.x) * (dst->right.x)) + ((src->pos.y) * (dst->up.x)) + ((src->pos.z) * (dst->at.x)));
+    dst->pos.y = -(((src->pos.x) * (dst->right.y)) + ((src->pos.y) * (dst->up.y)) + ((src->pos.z) * (dst->at.y)));
+    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + ((src->pos.z) * (dst->at.z)));
 
     rwMatrixSetFlags(dst, 0);
 
