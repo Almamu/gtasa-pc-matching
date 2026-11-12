@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 53bad0,src/Game/Core/Game.cpp,?GetCurrentTimeInMilleseconds@CTimer@@SAIXZ,matching,32,90,,,,
 53baf0,src/Game/Core/Game.cpp,?SetLODDistance@CDraw@@SAXM@Z,matching,16,90,,,,
+53bb00,src/Game/Core/Game.cpp,?Shutdown@CTheScripts@@SAXXZ,matching,16,90,,,,
 53bb10,src/Game/Core/Game.cpp,?Shutdown@CTaskSimpleFight@@SAXXZ,matching,16,90,,,,
 53bb20,src/Game/Core/Game.cpp,?IsActive@CInterestingEvents@@QAE_NXZ,matching,16,90,,,,
 53bb30,src/Game/Core/Game.cpp,?Update@CWindModifiers@@SAXXZ,matching,16,90,,,,
