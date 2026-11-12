@@ -34,6 +34,8 @@ static void *VertexDeclIm2D;
 void _rwD3D9Im2DRenderClose(void);
 
 #ifdef NONMATCHING
+/* (rw5a) Also no change: the index buffer's result in an hr local (== D3D_OK or SUCCEEDED), result = TRUE after the
+   declaration, result = FALSE in the else, the test turned round with Close first; returns in the arms are worse. */
 /* (rw3b) Also no change: _rwD3D9Im2DRenderClose defined above (9), a return in Close's last if or an early return
    for a NULL buffer (9), the declaration array hoisted (9); result left uninitialised and set in the else (235) */
 /* Two differences, both the 9044 compiler's. The original stores IB2DOffset among CreateIndexBuffer's pushes, where cl

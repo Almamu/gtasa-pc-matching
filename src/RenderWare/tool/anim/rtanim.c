@@ -524,6 +524,11 @@ RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 #endif
 
 #ifdef NONMATCHING
+/* (rw5a) 31 -> 6 instructions by nd.py with triggered and looped initialised at their declarations, in that order:
+ * triggered then takes ebp and numNodes a stack slot, as in the original, and no zero register is kept. Left: the
+ * original stores looped's FALSE before testing triggered's first comparison and evaluates triggered into eax before
+ * copying it to ebp; looped = FALSE anywhere before triggered (or either at function level, or numNodes read later)
+ * brings back the zero register in edi (30 off). */
 /* Not matching, 281 bytes (422 with Android's text): under VC6 the wrap-around loop on a local, the SDK's
  * RtAnimKeyFrameInterpolateMacro (which passes the time through the x87 stack) and keyFrame1 taken from keyFrame2 give the
  * original's code and size. Left: VC6 keeps numNodes in ebp and triggered on the stack, where the original keeps
@@ -536,14 +541,12 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
         RtAnimAnimation *anim = interp->pCurrentAnim;
         RwReal duration = anim->duration;
         RwInt32 numNodes = interp->numNodes;
-        RwBool triggered;
+        RwBool triggered = (interp->currentTime < interp->animCallBackTime) &&
+                           (interp->currentTime + time >= interp->animCallBackTime);
         RwBool looped = FALSE;
         RwInt32 interpFrameIndex;
         RtAnimInterpFrameHeader *interpFrame;
         void *endGuard;
-
-        triggered = (interp->currentTime < interp->animCallBackTime) &&
-                    (interp->currentTime + time >= interp->animCallBackTime);
 
         interp->currentTime += time;
 

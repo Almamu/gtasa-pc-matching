@@ -1339,6 +1339,9 @@ D3D9RestoreVideoMemory(void)
 }
 
 #ifdef NONMATCHING
+/* (rw5a) Also no change: the texture read into a local, the extension taken from RwRasterGetParent(zRaster) inline
+   or before the parent local, zRaster reassigned to its parent with zRasterExt at function level, and the sum as an
+   integer (RwUInt32/RwInt32 casts, either order). */
 /* One byte off under VC6: zRasterExt's texture is loaded from [raster + offset] where the original has [offset + raster]
    (not the protection: the cracked exe has the same bytes). The sum the other way round, either subscript, non-const
    pointers (nbix), the locals assigned after their declarations or declared the other way round, the type read as a

@@ -310,12 +310,8 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length)
     }
 }
 
-#ifdef NONMATCHING
-/* The original pushes esi before the offset test and edi only in the file case, popping it before that case's returns.
-   cl 13 pushes edi (for fp) before the test and esi after it, so the pushes and pops differ and the rest moves by a
-   byte. Reading fpFile twice instead of keeping fp drops edi, but also the early push of esi. That's the 9044 tool's
-   register saving (#425). VC6 (#1832) pushes edi on entry too, with fp declared in the case, at the top, or not at all
-   (stream->Type.file.fpFile read twice), and with the file case's tests inverted. */
+/* The file case keeps its result in a local, returned once: VC6 then saves edi only in that case, as the original
+   does (with a return in each branch it pushes edi on entry) */
 RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
 {
     if (offset == 0)
@@ -329,6 +325,7 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
     case rwSTREAMFILENAME:
     {
         void *fp = stream->Type.file.fpFile;
+        RwStream *result;
 
         if (RwFseek(fp, offset, SEEK_CUR))
         {
@@ -337,10 +334,14 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
                 RWERRORCORE((E_RW_ENDOFSTREAM));
             }
 
-            return NULL;
+            result = NULL;
+        }
+        else
+        {
+            result = stream;
         }
 
-        return stream;
+        return result;
     }
     case rwSTREAMMEMORY:
     {
@@ -369,7 +370,6 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
         return NULL;
     }
 }
-#endif
 
 RwBool RwStreamClose(RwStream *stream, void *pData)
 {

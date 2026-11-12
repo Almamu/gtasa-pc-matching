@@ -105,20 +105,14 @@ RwBool RwResourcesFreeResEntry(RwResEntry *entry)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* (rw3b) Under VC6 (86 bytes): the lists initialised at their declarations in either order, a rwResources pointer,
-   the two reads the other way round and a temporary for the swap don't stop VC6 keeping RwEngineInstance and the
-   offset in esi/edi across the empty-list path; the two last stores the other way round are 84 */
-/* The original loads RwEngineInstance and the module's offset into scratch registers and loads them again where the
-   two paths join. cl 13 keeps them in esi and edi, loading them again only on the path that writes the lists, so the
-   prologue and the registers differ. The order of the reads, a pointer to the globals and the shape of the ifs made
-   no difference */
+/* The free list is initialised again at the end of each arm, and the used list read first: VC6 then reloads
+   RwEngineInstance and the offset where the paths join, as the original does */
 void _rwResourcesPurge(void)
 {
     RwLinkList *freeEntries, *usedEntries;
 
-    freeEntries = RWRESOURCESGLOBAL(res.freeEntries);
     usedEntries = RWRESOURCESGLOBAL(res.usedEntries);
+    freeEntries = RWRESOURCESGLOBAL(res.freeEntries);
 
     /* move the free entries to the end of the used list, then swap the lists: everything ends up free again */
     if (!rwLinkListEmpty(freeEntries))
@@ -129,6 +123,8 @@ void _rwResourcesPurge(void)
             usedEntries->link.next->prev = &usedEntries->link;
             usedEntries->link.prev = freeEntries->link.prev;
             usedEntries->link.prev->next = &usedEntries->link;
+
+            rwLinkListInitialize(freeEntries);
         }
         else
         {
@@ -144,17 +140,15 @@ void _rwResourcesPurge(void)
 
             last->next = &usedEntries->link;
             usedEntries->link.prev = last;
-        }
 
-        rwLinkListInitialize(freeEntries);
+            rwLinkListInitialize(freeEntries);
+        }
     }
 
     RWRESOURCESGLOBAL(res.usedEntries) = freeEntries;
     RWRESOURCESGLOBAL(res.freeEntries) = usedEntries;
     RWRESOURCESGLOBAL(res.reusageSize) = 0;
 }
-
-#endif
 
 RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwInt32 size,
                                         RwResEntryDestroyNotify destroyNotify)
