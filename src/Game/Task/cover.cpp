@@ -51,6 +51,8 @@ void CCover::Init()
 // where the original inlines it. Also tried (2026-11-11): the parentheses search, 1-8 valued-local probes, the squares
 // written out in all six orders (cl gives the same code for each), Android's single `if`, m_vecMoveSpeed directly, and
 // the 2D distance as a local, FromSubtract or CVector2D: still 6 bytes
+// Also tried (p2c, 2026-11-12): each subset of the three Magnitude/Magnitude2D calls bracketed, `0.005f > ...`, a
+// double 0.005, m_vecMoveSpeed, a CPhysical cast, a CVector copy: still 6 bytes.
 void CCover::Update()
 {
     if (CReplay::Mode == 1)

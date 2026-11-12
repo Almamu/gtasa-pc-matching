@@ -589,6 +589,9 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
 // the original loads NumberOfUsedObjects through [JumpTo + ScriptSpace + 8] in ax before it makes the pointer in ecx,
 // where cl makes the pointer first and reads through it (JumpTo in eax): direct reads, pointer steps and a single
 // lea didn't change that. Its padding also has a stray 0xee after the ret
+// dual.py --nonmatching (n4b): VC10 matches Steam's 48bc30 (certain), so the source is right; cl 13 still loads JumpTo
+// into eax and reads through the pointer. ScriptSpace + JumpTo, CopyUnalignedInt16 or a direct read for the count and
+// skipping the dead reads didn't change it
 void CTheScripts::ReadObjectNamesFromScript()
 {
     UInt8 *pCurrentProgramCounter;

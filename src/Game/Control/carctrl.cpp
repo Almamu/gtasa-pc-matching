@@ -7288,6 +7288,8 @@ bool CCarCtrl::CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddres
 // pushed false arguments), so the frame has one more saved register, and it builds the new position and the speed
 // clamp at the end in other registers and stack slots. Only Android's form has been tried, with the ProcessVerticalLine
 // test written without == true as CreatePoliceChase's matched.
+// Also tried (n4b): veh initialised at its declaration (the zero register is the hoisted 0 of a counter in
+// docs/symptoms/2026-11-09-1657), 1 to 6 valued locals: no change
 bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
 {
     int32 numVehiclesInConvoy;

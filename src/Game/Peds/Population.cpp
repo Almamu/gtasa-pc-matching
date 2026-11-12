@@ -2355,11 +2355,6 @@ CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating
     return pPed;
 }
 
-#ifdef NONMATCHING
-// The original inlines TheCamera.IsSphereVisible(vPedPos, 2.0f): two calls of the three-argument form (the inverse matrix,
-// then the mirror's when it's active), where PC's Camera.h declares the two-argument form only and this calls the
-// out-of-line copy (420d40). GeneratePedsAtAttractors and PlaceCouple call that copy, so it is an inline that this site
-// alone takes; making it one in the contested Camera.h was left alone. The rest is Android's code.
 CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVehicle)
 {
     const float fRadius = 2.0f;
@@ -2416,7 +2411,6 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
     CVisibilityPlugins::SetClumpAlpha((RpClump *)pPed->GetRwObject(), 0);
     return pPed;
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../Vehicles/WaterLevel.h"

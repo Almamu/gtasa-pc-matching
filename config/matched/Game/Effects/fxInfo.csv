@@ -163,7 +163,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a7040,src/Game/Effects/fxInfo.cpp,??1FxInfoAttractLine_c@@UAE@XZ,matching,80,90,839450,32,cc,839450
 4a7090,src/Game/Effects/fxInfo.cpp,??_GFxInfoGroundCollide_c@@UAEPAXI@Z,matching,32,90,,,,
 4a70b0,src/Game/Effects/fxInfo.cpp,??1FxInfoGroundCollide_c@@UAE@XZ,matching,80,90,839470,32,cc,839470
-4a7100,src/Game/Effects/fxInfo.cpp,?GetValue@FxInfoGroundCollide_c@@EAEXMMMMEPAX@Z,nonmatching,656,90,,,,
+4a7100,src/Game/Effects/fxInfo.cpp,?GetValue@FxInfoGroundCollide_c@@EAEXMMMMEPAX@Z,matching,656,90,,,,
 4a7390,src/Game/Effects/fxInfo.cpp,??_GFxInfoWind_c@@UAEPAXI@Z,matching,32,90,,,,
 4a73b0,src/Game/Effects/fxInfo.cpp,??1FxInfoWind_c@@UAE@XZ,matching,80,90,839490,32,cc,839490
 4a7400,src/Game/Effects/fxInfo.cpp,??_GFxInfoJitter_c@@UAEPAXI@Z,matching,32,90,,,,

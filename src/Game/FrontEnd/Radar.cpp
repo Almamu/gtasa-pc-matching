@@ -164,6 +164,9 @@ UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
 // across the call, which only works with the callee defined earlier in the file. It isn't linked, as it's still in asm.
 // The map's half matches. The radar's has the right operations and constants, but the original keeps the scale on the x87
 // stack for HUD_X(40.0f) after 0.5f * width, where this reloads or reorders it. Tried it in one expression and with locals.
+// Tried (n4a): centreX in every order and bracketing (0.5f * width, width * 0.5f, width / 2, HUD_X(40.0f) first or
+// last, in one statement, HUD_X(94.0f) written out at each use) and HUD_X spelled scale-first, (W * v) / 640 or W / 640
+// * v: cl gives the same code for all, 40 * scale before 0.5 * width (16 instructions).
 void CRadar::TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector2D &radarPt)
 {
     if (FrontEndMenuManager.DisplayingMap)
@@ -187,8 +190,8 @@ void CRadar::TransformRealWorldPointToRadarSpace(CVector2D &radarPt, const CVect
     CVector2D temp;
     temp.x = worldPt.x - vec2DRadarOrigin.x;
     temp.y = worldPt.y - vec2DRadarOrigin.y;
-    temp.x /= m_radarRange;
-    temp.y /= m_radarRange;
+    temp /= m_radarRange;
+
     radarPt.x = gTransformCos * temp.x + gTransformSin * temp.y;
     radarPt.y = -gTransformSin * temp.x + gTransformCos * temp.y;
 }
@@ -204,7 +207,7 @@ void CRadar::TransformRadarPointToRealWorldSpace(CVector2D &worldPt, const CVect
 
 void CRadar::TransformRealWorldToTexCoordSpace(CVector2D &texCoord, const CVector2D &worldPt, int32 tileX, int32 tileY)
 {
-    texCoord.x = worldPt.x - (tileX * 500 - 3000.0f);
+    texCoord.x = (worldPt.x - (tileX * 500 - 3000.0f));
     texCoord.y = worldPt.y - ((12 - tileY) * 500 - 3000.0f);
     texCoord.y = -texCoord.y;
     texCoord.x /= 500.0f;
@@ -313,6 +316,8 @@ bool8 CRadar::HasThisBlipBeenRevealed(int32 nIndex)
 // `if (force != n) return false; return true;`, either with a `default: return false;` in the second switch; the area
 // test turned round with the switches swapped, as an early return either way, and the first switch ending in its own
 // `return false;` with or without the `else`.
+// Tried (n4a): each of the three groups ending in break, return false, `if (force != n) return false; return true;` or
+// `if (force != n) break; return true;` (all 64 combinations): the shared return true stays at the end.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
     if (CGame::currArea == 0 && FindPlayerPed(-1)->GetAreaCode() == 0)
@@ -1174,10 +1179,6 @@ void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
     }
 }
 
-#ifdef NONMATCHING
-// The original's frame is 4 bytes bigger and the first two inlined TransformRealWorldPointToRadarSpace calls load and multiply
-// in another order, so everything from there on differs in slots. The calls, the constants and the loop agree. Next I'd try
-// the rectangle test written out, and pt[] set in another order.
 void CRadar::DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap)
 {
     CVector2D pt[8];
@@ -1212,20 +1213,19 @@ void CRadar::DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap
         TransformRadarPointToScreenSpace(sc[i], cliprd[i]);
         if (FrontEndMenuManager.DisplayingMap)
         {
-            sc[i].x *= RsGlobal.screenWidth / 640.0f;
-            tc[i].x *= RsGlobal.screenWidth / 640.0f;
-            sc[i].y *= RsGlobal.screenHeight / 448.0f;
-            tc[i].y *= RsGlobal.screenHeight / 448.0f;
+            sc[i].x *= (RsGlobal.screenWidth / 640.0f);
+            tc[i].x *= (RsGlobal.screenWidth / 640.0f);
+            sc[i].y *= (RsGlobal.screenHeight / 448.0f);
+            tc[i].y *= (RsGlobal.screenHeight / 448.0f);
         }
     }
 
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     CSprite2d::SetVertices(num, (float *)sc, (float *)tc, rgba);
-    if (num >= 3)
+    if (num > 2)
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
-#endif
 
 // COLMISSIONMARKER (Android: 255, 0, 0) is written out for the contact marker: it has no PC definition yet
 void CRadar::Draw3dMarkers()
@@ -1400,12 +1400,9 @@ void CRadar::SetupAirstripBlips()
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps bOffMap in a stack byte, and tests x and y one after the other with a jump past the texture lookup,
-// where here it's in bl and the inlined ClipRadarTileCoords is shorter. The rest follows from that register, so nothing
-// past the first test lines up. Next I'd write the tests out instead of calling ClipRadarTileCoords.
 void CRadar::DrawRadarSection(int32 x, int32 y)
 {
+    RwTexture *pTexture = NULL;
     CVector2D pt[8];
     GetTextureCorners(x, y, pt);
 
@@ -1413,7 +1410,6 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
     Int32 yTemp = y;
     bool bOffMap = ClipRadarTileCoords(xTemp, yTemp);
 
-    RwTexture *pTexture = NULL;
     if (!bOffMap && !CTheScripts::bPlayerIsOffTheMap)
     {
         int32 tex = x + y * 12;
@@ -1423,6 +1419,8 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
         if (pTxd == NULL)
             return;
         pTexture = GetFirstTexture(pTxd);
+        if (pTexture == NULL)
+            return;
     }
 
     CVector2D rd[4];
@@ -1459,10 +1457,9 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
         CSprite2d::SetVertices(num, (float *)sc, (float *)tc, CRGBA(255, 255, 255, 255));
     }
 
-    if (num >= 3)
+    if (num > 2)
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
-#endif
 
 void CRadar::DrawRadarMap()
 {
@@ -2073,6 +2070,9 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // DisplayThisBlip, which is Android's simpler version without them. The rest follows Android without the widget's alpha.
 // Also tried (nr2): seven LimitRadarPoint bodies (it stays matching), FindPlayerCentreOfWorldForMap(0) without its
 // local or as CVector2D(p.x, p.y), 1-8 valued dummy locals (34) and a parentheses search over the last part.
+// Also tried (2026-11-11 p2e): brackets round LimitRadarPoint's returns, dist and recip, `*= 1.0f / dist`, `/=`,
+// `x = x * (1.0f / dist)` (no change at all), brackets round each sum or product of
+// TransformRealWorldPointToRadarSpace (no better).
 void CRadar::DrawBlips()
 {
     CVector2D radarPt;

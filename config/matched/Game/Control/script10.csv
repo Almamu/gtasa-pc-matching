@@ -8,6 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a330,src/Game/Control/script10.cpp,?GetVehicleTowedByThisOne@CVehicle@@QAEPAV1@XZ,matching,16,90,,,,
 46a340,src/Game/Control/script10.cpp,??0CAnimNameDescriptor@@QAE@PBD0@Z,dual,64,90,,,,
 46a3a0,src/Game/Control/script10.cpp,?From@CAnimNameDescriptor@@AAEXABV1@@Z,matching,64,90,,,,
+46a3e0,src/Game/Control/script10.cpp,?GetTargetEntity@CTaskSimpleGangDriveBy@@QBEPBVCEntity@@XZ,matching,16,90,,,,
 46a3f0,src/Game/Control/script10.cpp,?SetFromScriptCommand@CTaskSimpleGangDriveBy@@QAEX_N@Z,matching,16,90,,,,
 46a400,src/Game/Control/script10.cpp,?SetInformRespectedFriends@CPedIntelligence@@QAEXMH@Z,matching,32,90,,,,
 46a420,src/Game/Control/script10.cpp,?AddTaskSecondaryAttack@CPedIntelligence@@QAEXPAVCTask@@@Z,matching,32,90,,,,
@@ -80,7 +81,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46cf00,src/Game/Control/script10.cpp,?ProcessWaitingForScriptBrainArray@CTheScripts@@SAXXZ,matching,336,90,,,,
 46d050,src/Game/Control/script10.cpp,?ProcessCommands1800To1899@CRunningScript@@QAECH@Z,nonmatching,7936,90,837f60,128,cc,837f60
 46ef50,src/Game/Control/script10.cpp,?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UBEPAVCTask@@XZ,matching,160,90,837fe0,32,cc,837fe0
-46eff0,src/Game/Control/script10.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,496,90,838000,32,cc,838000
+46eff0,src/Game/Control/script10.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,838000,32,cc,838000
 46f1e0,src/Game/Control/script10.cpp,?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@IBEPAVCTask@@HPAVCPed@@@Z,matching,912,90,838020,128,cc,838020
 46f570,src/Game/Control/script10.cpp,?Clone@CTaskSimpleCarDriveTimed@@UBEPAVCTask@@XZ,matching,144,90,8380a0,32,cc,8380a0
 46f600,src/Game/Control/script10.cpp,?GetTaskType@CTaskSimpleCarDriveTimed@@UBEHXZ,matching,16,90,,,,

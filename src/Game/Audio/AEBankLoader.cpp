@@ -270,6 +270,9 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 // reads [+0x20], [+0x14] and [+0x1c] from it, so that it's in ecx on both sides. Everything past the first call matches. A
 // tSound pointer takes the 0x14 with it, and array expressions compute it in each arm. It also has the base in edx
 // where this has edi.
+// Tried (n4a): the next offset through a local or an if, the size through a local (45 instructions), the subtraction
+// turned round, Sounds[curSound + 1] through the current entry's address: the entry's address still isn't worked out
+// ahead of the ternary.
 void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, Int16 *pSoundLengths, Int16 *pLoopTimes)
 {
     for (int VirtualChannel = 0; VirtualChannel < 300; VirtualChannel++)
