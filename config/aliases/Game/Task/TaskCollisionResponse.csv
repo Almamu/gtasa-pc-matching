@@ -49,6 +49,7 @@ name,label
 ??_ECTaskSimpleHitWall@@UAEPAXI@Z,CTaskSimpleHitWall__scalar_dtor
 ??_ECTaskSimpleHurtPedWithCar@@UAEPAXI@Z,_ZN25CTaskSimpleHurtPedWithCarD0Ev
 ??_ECTaskSimpleKillPedWithCar@@UAEPAXI@Z,_ZN25CTaskSimpleKillPedWithCarD0Ev
+??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?Clone@CTaskComplexEvasiveCower@@UBEPAVCTask@@XZ,CTask_86F3BC__clone
 ?Clone@CTaskComplexEvasiveDiveAndGetUp@@UBEPAVCTask@@XZ,_ZNK31CTaskComplexEvasiveDiveAndGetUp5CloneEv

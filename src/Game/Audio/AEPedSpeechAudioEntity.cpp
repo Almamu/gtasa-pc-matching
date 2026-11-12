@@ -2131,21 +2131,13 @@ void CAEPedlessSpeechAudioEntity::Terminate()
     }
 }
 
-// the pedless speech's volume and roll-off, which PC reads from data where Android has constants (12, 3.5)
-extern float unk_8c8134;
-extern float unk_8c8138;
-
-#ifdef NONMATCHING
-// Also tried (gp3b, 2026-11-12, batch variants, ~130 compiled): every gen.py generator with a 3-round greedy
-// (break/return, case splits, else forms, arm flips, sinks/hoists, tail merges, swaps, every statement moved within its
-// block, call brackets), and SetEnvironment/SetRollOffFactor in either order, as member stores (either or both), or
-// with the roll-off read into a local: the 0x86 store still goes before the roll-off load (2 off).
-// Doesn't match: the original loads the roll-off before it stores the environment. Neither order of the two setters
-// gives that (Android's roll-off-first order is 9 bytes, this one 7). Also tried (2026-11-11): Android's early return
-// for the missing entity, a copy of the position, a local for the roll-off (26), brackets, a comma, a reference to
-// ScratchSound, and the two globals declared const: no change
+// Android's, with the volume and roll-off (Android's constants 12 and 3.5) in function-local statics, which PC reads from
+// .data: cl knows a store through `this` can't change them, so it loads the roll-off ahead of the environment's store,
+// as the original does (an extern global, even const, is loaded after it).
 void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
 {
+    static float fVolume = 12.0f;
+    static float fRollOffFactor = 3.5f;
     CVector vFront(0.0f, 1.0f, 0.0f);
 
     if (m_pEntityAttachedTo)
@@ -2160,10 +2152,10 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
         }
         else
         {
-            ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, unk_8c8138,
+            ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, fVolume,
                                     1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             ScratchSound.SetEnvironment(0x86);
-            ScratchSound.SetRollOffFactor(unk_8c8134);
+            ScratchSound.SetRollOffFactor(fRollOffFactor);
         }
 
         if (m_bForceAudible)
@@ -2197,7 +2189,6 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
         StopCurrentSpeech();
     }
 }
-#endif
 
 void CAEPedlessSpeechAudioEntity::StopCurrentSpeech()
 {

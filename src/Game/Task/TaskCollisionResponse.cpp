@@ -1790,11 +1790,6 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed *pPed)
     return CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(pPed);
 }
 
-#ifdef NONMATCHING
-// the same size as the original's 0x1d0 once the distances use CMaths::Abs (ABS evaluated each twice) and the side
-// test is `== 2` first; the prologue saves one register fewer, ComputeEntityBoundingBoxPlanes' z goes through a
-// register, and the two dive-direction copies are laid out after the return instead of before it.
-// Also tried (n4b): the left/right test as >= or a ternary, either side order, ABS: no better
 CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->m_pAttachToEntity)
@@ -1810,10 +1805,10 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed
             {
                 CVector normals[4];
                 float ds[4];
-                CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(pPed->GetPosition().z, *pVehicle, normals, ds);
-                const float fDistLeft = CMaths::Abs(DotProduct(normals[1], pPed->GetPosition()) + ds[1]);
-                const float fDistRight = CMaths::Abs(DotProduct(normals[3], pPed->GetPosition()) + ds[3]);
-                if (fDistLeft < fDistRight)
+                CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(pPed->GetPosition().z, *pPed->m_pAttachToEntity,
+                                                                     normals, ds);
+                if (CMaths::Abs(DotProduct(normals[1], pPed->GetPosition()) + ds[1]) <
+                    CMaths::Abs(DotProduct(normals[3], pPed->GetPosition()) + ds[3]))
                     m_vDiveDir = dirs[1];
                 else
                     m_vDiveDir = dirs[3];
@@ -1826,7 +1821,6 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed
         pPed->m_fAttachHeadingLimit = TWOPI;
     return CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask(pPed);
 }
-#endif
 
 CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::ControlSubTask(CPed *pPed)
 {

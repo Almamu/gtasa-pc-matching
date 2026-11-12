@@ -1339,6 +1339,15 @@ D3D9RestoreVideoMemory(void)
 }
 
 #ifdef NONMATCHING
+/* (na15) The byte is VC6 writing [base + index] with the higher-numbered live range as the base (logging VC6, #2047):
+   the hoisted zRasterExt->texture load's two ranges are zTopRaster and the offset's temporary. In the draft
+   zTopRaster is range 72, after the ~30 locals numbered ahead of the globals' temporaries, so it's the base; with the
+   swap-chain branch's first four viewport stores (or its viewport and Clear) deleted it's range 30, inside that first
+   block, and the original's [ecx + eax] comes out. So the original has fewer ranges ahead of zTopRaster than this
+   source, with the same code. Not the constants' buckets (the same constant lines either way), nor symbol numbers (0-63
+   pads ahead of the function or of d3d9raster.h change nothing), nor extra stores to globals (1-4 at the end of the
+   swap-chain branch). No change: one function-level viewport for the three, the camera's cast in place of cam, and
+   zTopRaster and zRasterExt assigned after their declarations. */
 /* (rw6a) Also no change: the zRaster block's arms turned round (85 bytes), the extension without a zTopRaster local
    or taken inline (543), _rwD3D9SetRenderTarget after reading the z raster (35), the sum as `offset + raster`,
    `&raster[offset]` or `&offset[raster]` (1). */

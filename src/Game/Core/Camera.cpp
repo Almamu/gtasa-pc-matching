@@ -778,6 +778,9 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 }
 
 #ifdef NONMATCHING
+// (na7, 2026-11-12) It matches with CPlaceable::GetPosition written as an if and two returns instead of its ?:
+// (docs/symptoms/2026-11-12-1513), but that flips 21 to 23 matching functions elsewhere, whichever overload changes,
+// so the ?: is the form the game's other callers had and this one reads its position some other way.
 // (ntiny, 2026-11-12) Also no change: *m_pMat for either Multiply3x3's matrix (580-700 bytes), m_pMat->GetTranslate()
 // for either sum, tiltAngle declared where it's used (678), TempLookAt dropped, fCamWaterLevel without its 0 (255), and
 // the sums written as `x = x + pos` or in one statement with the product.
@@ -2696,18 +2699,9 @@ bool CCam::ProcessArrestCamOne()
     return true;
 }
 
-#ifdef NONMATCHING
-// (gp3c batch, ~120 variants) dead `= 0.0f` dropped / declared-only / initialised at declaration / `TheTarget -= ...` /
-// bracketed `(TheTarget - *TheValueToChange)`, crossed with loops on DeltaChange, on a copy, on TheTarget, through a
-// pointer, for/if+do-while forms, bracketed steps, `-PI > x`, `!(x < PI)`, `IsAnAngle` without `== true`, and
-// MakeAngleLessThan180 as a call / inline / static / __forceinline helper defined above: best stays 3 (the copy, as
-// here); the bracketed difference with Android's loops is 4 (no store, no reload). Generators
-// (sink/hoist/swap/lone/probe 1-8): nothing
-// 15 bytes off, all at the angle's wrap: the original stores DeltaChange to TheTarget's slot before the test, then
-// drops it and loads it again on entering the loops (fstp st(0); fld; fcom). Android's loops on DeltaChange keep it in
-// st(0) and store nothing; working on a copy, as here, gives the store and the load but enters the first loop with a
-// popping test and a jmp. Inlining MakeAngleLessThan180 (`inline`, `/d2inlS100`, `__forceinline`), a by-value helper,
-// a reference, a pointer, TheTarget itself, do-while and for forms of the loops changed nothing or made it worse
+// FAKEMATCH (#2006): the angle branch computes DeltaChange a second time (Android computes it once): the original
+// stores it to TheTarget's slot, drops the register copy and loads it again at the first loop's test, and only the
+// repeated subtraction gives that (Android's text is 2 instructions off with `== true`, 18 without; a copy `a` 3 off)
 void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
                   bool IsAnAngle)
 {
@@ -2718,12 +2712,11 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 
     if (IsAnAngle == true)
     {
-        float a = DeltaChange;
-        while (a >= PI)
-            a -= TWOPI;
-        while (a < -PI)
-            a += TWOPI;
-        DeltaChange = a;
+        DeltaChange = TheTarget - *TheValueToChange;
+        while (DeltaChange >= PI)
+            DeltaChange -= TWOPI;
+        while (DeltaChange < -PI)
+            DeltaChange += TWOPI;
     }
 
     ReqSpeed = DeltaChange * TopSpeed;
@@ -2740,10 +2733,6 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 
     *TheValueToChange += *ValueSpeedSoFar * MIN(10.0f, CTimer::GetTimeStep());
 }
-#else
-void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
-                  bool IsAnAngle);
-#endif
 
 void MakeAngleLessThan180(float &AngleToChange)
 {
@@ -3556,6 +3545,10 @@ float WaveFunc(float val, float min, float max, float freq)
 // the last `src +=` (the wave's), where ours pushes them later; the instructions and the frame are the same. Without
 // waveHeight, without newFOV, with colPoint after the ignore entity, other forms of WaveFunc (`__forceinline`, `static`,
 // one expression, not inline) and the product turned round changed nothing
+// (na13, 2026-11-12) Also unchanged at 68: brackets round the wave's product (either way), the wave's offset as a local,
+// the product folded into the call, the declarations of newFOV, colPoint and pHitEntity ahead of the sums. Setting
+// CWorld::pIgnoreEntity ahead of the wave's sum or of all the sums is 246 to 402 bytes off, `src = src + ...` 263 and
+// brackets round the pitch's scalars 344 to 684
 // PC flips dirMove with a multiply by -1, leaves the camera when TheCamera is less than unk_8ccdb8 (a tweak of its own,
 // 30) above the ground, works t out with an integer divisor and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
@@ -5077,13 +5070,6 @@ void CCamera::Restore()
     m_fAvoidTheGeometryProbsTimer = 0.0f;
 }
 
-#ifdef NONMATCHING
-// Differs only in the cooperative two-player arms: the original keeps a full copy of the tail (the target's
-// RegisterReference and the two zoom flags) in all four arms, each loading CWorld::Players[0].pPed into eax and the mode
-// into dx. Android's form (one RegisterReference after the arms) has cl cross-jump the separate-cars arm into the
-// shooting-not-allowed one; with a RegisterReference in every arm, as here, cl hoists the arms' common push of
-// &pTargetEntity above the m_bAllowShootingWith2PlayersInCar test, which moves the second arm's registers (85 bytes).
-// A ?: for the mode and the RegisterReference after the inner if/else were further off.
 void CCamera::RestoreWithJumpCut()
 {
     m_bRestoreByJumpCut = true;
@@ -5148,39 +5134,35 @@ void CCamera::RestoreWithJumpCut()
         {
             if (CWorld::Players[0].pPed->m_pMyVehicle == CWorld::Players[1].pPed->m_pMyVehicle)
             {
-                // each arm registers its own target, as the original has a copy of the tail in all four
                 if (m_bAllowShootingWith2PlayersInCar)
                 {
                     m_iModeToGoTo = m_ModeForTwoPlayersSameCarShootingAllowed;
                     pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
-                    pTargetEntity->RegisterReference(&pTargetEntity);
                 }
                 else
                 {
                     m_iModeToGoTo = m_ModeForTwoPlayersSameCarShootingNotAllowed;
                     pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
-                    pTargetEntity->RegisterReference(&pTargetEntity);
                 }
             }
             else
             {
                 m_iModeToGoTo = m_ModeForTwoPlayersSeparateCars;
                 pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
-                pTargetEntity->RegisterReference(&pTargetEntity);
             }
         }
         else
         {
             m_iModeToGoTo = m_ModeForTwoPlayersNotBothInCar;
             pTargetEntity = CWorld::Players[0].pPed;
-            pTargetEntity->RegisterReference(&pTargetEntity);
         }
+
+        pTargetEntity->RegisterReference(&pTargetEntity);
     }
 
     m_bUseScriptZoomValuePed = false;
     m_bUseScriptZoomValueCar = false;
 }
-#endif
 
 void CCamera::SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPed)
 {
@@ -9726,6 +9708,9 @@ extern CHeliCamSettings gHCM[1];
 // inside the loop, and the exit test joined to the block. PC reads zoomFOVEnd afresh in the zoom-in ease, keeps
 // gFramesBeenOutOfSight under its default with an if, works t out with an integer divisor and passes heliClip as the
 // near clip. Android's nearClip is uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
+// (na10, 2026-11-12) 0 to 63 extern declarations just ahead of it change nothing. The allocator log (#2036) has this
+// in ebx and curTime in edi, as the original does: what differs is the order of their reloads after the call and the
+// register of the setl, not the colouring.
 bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -10323,6 +10308,9 @@ static TweakFloat fTweakFOV = 1.1f;
 static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
 
 #ifdef NONMATCHING
+// (gpl2, 2026-11-12) Still 21 differing instructions (nd.py). In the mouse arm, StickAlphaOffset's statement before
+// StickBetaOffset's gives 13 (but splits the join from the keyboard arm's), the scale as a local 17; a parentheses search
+// over the function's top (pg2) and 1-8 valued-local probes changed nothing.
 // Only the mouse arm differs: the original works out fStickX and fStickY first and keeps them on the x87 stack while it
 // multiplies the FOV scale in, where cl computes the FOV scale first and each stick value at its use. Tried: the scale as
 // a local, written out, as FOV / 80, in other groupings and orders, the two offsets the other way round and the sticks

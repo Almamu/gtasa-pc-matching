@@ -27,6 +27,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 72f580,src/Game/RwStuff/MemoryMgr.cpp,?GetBlocksUsed@CMemoryMgr@@SAHH@Z,matching,16,90,,,,
 72f590,src/Game/RwStuff/MemoryMgr.cpp,?mallocAlignPC@@YAPAXHH@Z,matching,48,90,,,,
 72f5c0,src/Game/RwStuff/MemoryMgr.cpp,?freeAlignPC@@YAXPAX@Z,matching,16,90,,,,
+72f5d0,src/Game/RwStuff/MemoryMgr.cpp,??0?$CStack@H$0BA@@@QAE@XZ,matching,16,90,,,,
 72f5e0,src/Game/RwStuff/MemoryMgr.cpp,?push@?$CStack@H$0BA@@@QAEXABH@Z,matching,32,90,,,,
 72f600,src/Game/RwStuff/MemoryMgr.cpp,?pop@?$CStack@H$0BA@@@QAEABHXZ,matching,16,90,,,,
 72f610,src/Game/RwStuff/MemoryMgr.cpp,?GetMemorySize@CMemoryHeap@@SAHPAX@Z,matching,16,90,,,,

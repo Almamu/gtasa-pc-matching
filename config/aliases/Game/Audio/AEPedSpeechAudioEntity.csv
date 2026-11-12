@@ -107,10 +107,10 @@ name,label
 ?unk_8c8100@@3MA,unk_8c8100
 ?unk_8c8104@@3MA,unk_8c8104
 ?unk_8c8120@@3PAMA,unk_8c8120
-?unk_8c8134@@3MA,unk_8c8134
-?unk_8c8138@@3MA,unk_8c8138
 ?unk_b61c14@@3MA,unk_b61c14
 ?unk_b61c18@@3MA,unk_b61c18
+__local_src_Game_Audio_AEPedSpeechAudioEntity_?fRollOffFactor@?1??PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ@4MA,unk_8c8134
+__local_src_Game_Audio_AEPedSpeechAudioEntity_?fVolume@?1??PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ@4MA,unk_8c8138
 __local_src_Game_Audio_AEPedSpeechAudioEntity__$Ed[?s_PedSpeechSlots@CAEPedSpeechAudioEntity@@2PAVCAEPedSpeechSlot@@A],sub_856330
 __local_src_Game_Audio_AEPedSpeechAudioEntity__GAME_ACCELERATION_CONST,unk_b61c28
 __local_src_Game_Audio_AEPedSpeechAudioEntity__GAME_VELOCITY_CONST,unk_b61c30

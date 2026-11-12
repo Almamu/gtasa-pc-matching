@@ -41,19 +41,10 @@ CWeaponInfo *CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel
     return &aWeaponInfo[WeaponTypeSlot];
 }
 
-#ifdef NONMATCHING
-// The same but for the switch's default: the original switches in eax, with sub and dec, and reloads WeaponType from its
-// argument slot for a return of its own (mov eax, [esp + 4]; add eax, 45h; ret), which comes after the else. This keeps a copy
-// in ecx and shares the else's return. Tried: if/else chains, the switch outside the if, the test inverted around all of
-// it, the local set from WeaponType first, and switching on a cast or on WeaponType - WEAPONTYPE_TEC9
-// The test the positive way round, with the body inside it and `return -1` after, gives the original's blocks but for
-// the default, which still jumps into the else's `add`. Only a volatile read of WeaponType in the default reloads it
-// from the argument slot, and then the default is the dispatch's fall-through (31 bytes) in any case order, with its
-// return inside or after the switch. Also tried (n3c2): Android's line layout (the range test positive around the rest,
-// `return -1` last), the default first or as its own return, switching on a local copy with no default (9 instructions off)
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no natural change. WeaponType reassigned in the cases (7), the copy taken up front (10), every case returning (11). The only full match found leaves the default without a value and adds a dead `nWeaponIndex = WeaponType;` in the TEC9 case, so the original likely lets cl reuse the argument slot. Not kept.
+// The switch has no default, so nWeaponIndex has no value there (no weapon in the range reaches it): cl gives the undefined
+// value WeaponType's argument slot, and the dead default's return reloads it (mov eax, [esp + 4]). With
+// `default: nWeaponIndex = WeaponType;` cl switches on a copy in ecx and shares the else's return (40 bytes). The skill
+// stats are from the pistol's (69): the TEC9 uses the micro uzi's and the country rifle the sniper rifle's
 int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
 {
     if (WeaponType < WEAPONTYPE_PISTOL || WeaponType > WEAPONTYPE_TEC9)
@@ -65,24 +56,19 @@ int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
     {
         switch (WeaponType)
         {
-        case WEAPONTYPE_COUNTRYRIFLE:
-            nWeaponIndex = 12;
-            break;
         case WEAPONTYPE_TEC9:
-            nWeaponIndex = 6;
+            nWeaponIndex = WEAPONTYPE_MICRO_UZI - WEAPONTYPE_PISTOL;
             break;
-        default:
-            nWeaponIndex = WeaponType;
+        case WEAPONTYPE_COUNTRYRIFLE:
+            nWeaponIndex = WEAPONTYPE_SNIPERRIFLE - WEAPONTYPE_PISTOL;
             break;
         }
     }
     else
         nWeaponIndex = WeaponType - WEAPONTYPE_PISTOL;
 
-    // 69: the pistol's skill stat
-    return nWeaponIndex + 69;
+    return nWeaponIndex + 69; // WEAPONTYPE_PISTOL_SKILL (Stats.h)
 }
-#endif
 
 eWeaponType CWeaponInfo::FindWeaponType(const char *pString)
 {

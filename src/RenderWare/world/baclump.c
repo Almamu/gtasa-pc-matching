@@ -1819,7 +1819,15 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
    VC6 the other way round. No change from: the status's stores in either order or at the top, newClump in a local,
    oldClump read for the loop, the purge or the callback, `(void)`/`clump =` on the loop, the purge's frame in a local,
    `== FALSE`, the callback's tests nested or its status through pData, and the draft placed ahead of RpClumpDestroy
-   or RpClumpCreate as the SDK's object orders them. */
+   or RpClumpCreate as the SDK's object orders them.
+   (na8, 2026-11-12) A scratch model (symptom 2026-11-12-1543-vc6-...) gets either order from the contents of the
+   callback's no-frame arm alone: RWERROR's shape there gives this order, a plain call or RWERROR's two stores the other
+   way round give the original's. Here the swapped stores move the plugin ID's store after the _rwerror call (the
+   original stores it first) and leave the reloads; `break` in RpClumpForAllAtomics and the clone local declared first
+   don't move them either.
+   (na12, 2026-11-12) Also unchanged in the real file: `frame == NULL` with `return (RpAtomic *)NULL`, the frame tested
+   and read straight through RpAtomicGetFrame, `newAtomic == NULL`; the callback's tests inverted round the success path
+   (either test) or the arm as an if/else with one return change the inlining and the whole layout. */
 RpClump *RpClumpClone(RpClump *clump)
 {
     RpClumpCloneStatus clumpCloneStatus;

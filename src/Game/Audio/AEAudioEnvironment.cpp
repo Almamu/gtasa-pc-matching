@@ -59,6 +59,10 @@ float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float
     }
 }
 
+// (gp3e, 2026-11-12) Compiled in place (the function's static constants make the batch copies differ): generators
+// (case, sink, hoist, tail, else, flip, brackets) found nothing; TranslatedPosition computed in each case (with or
+// without MikePosition), TranslatedPosition initialised at its use, and = then -= : 73-122 normalised against 74.
+// Android's text is the same as this.
 // A draft, but not in NONMATCHING: it's the only reader of the three static mike constants above, which cl would
 // otherwise drop.
 // Android's source. The original keeps the mike position on the x87 stack across the end of the switch and starts the

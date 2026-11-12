@@ -646,6 +646,13 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 #endif
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) No change: every pair of forms of the two shared x sums (`prtPos.x + (bottom.x + right.x)`, its
+// terms the other way round, `(prtPos.x + bottom.x) + right.x`, the whole sum bracketed; 35 pairs), the texture arms as
+// `GetRaster(m_texturePtrN ? m_texturePtrN : m_texturePtr)` (11-20 off), the three colour stores chained, brackets
+// round the rotation product, brackets round every call of each callee, valued-locals probes 1-6,
+// case/else/flip/sink/hoist/swap generators. Its unused constant temporaries (logging compiler) are only the render-
+// state numbers 5, 10, 11 and 12, so this isn't a symbol-number window; it looks like the store-count family of
+// docs/symptoms/2026-11-12-1543-cl13-*.
 // Only the sum for the second vertex's x, in both triangles, differs: the original loads the x sum on the stack (bottom.x +
 // right.x) and adds prtPos.x, this does it the other way around. Every order of the three terms compiles to the same, and the
 // order of the locals' declarations doesn't change it. Nor did parentheses round any sum or argument, Render's order of
@@ -653,6 +660,9 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 // tail matches).
 // Also tried (p3a, 2026-11-12): every combination of Android's pNewRaster = NULL (adds a slot), the (float) cast, its
 // size and multiplier forms and `!= 255`: no better.
+// Also tried (na7, 2026-11-12): all 24 orders of the four RwV3dScale statements (this one is the closest, the rest
+// 34-727 bytes). In cl's listing the x sum is prtPos.x plus a temporary of bottom.x + right.x shared by both
+// triangles, and its prtPos.x + (top.x + left.x) already comes out temporary first as the original's both do.
 void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)

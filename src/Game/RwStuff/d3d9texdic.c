@@ -35,6 +35,10 @@ struct _rwD3D9NativeRaster
 
 RwBool _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3);
 
+/* (gp3e, 2026-11-12) The aligned frame doesn't come from lockedRect or desc: both replaced by plain structs of the
+   same fields (as a test) keep the 'and esp, -8', and lockedRect declared first, last, before desc or in each loop
+   changes nothing (59 normalised). The format read into a local first is 55. The original reads the format with 'xor
+   ecx, ecx; mov ch, [eax + 23h]'. */
 /* A draft, not linked, but compiled for _rwD3D9NativeTextureWrite (matching), which calls it. cl gives the 8-byte
    D3DLOCKED_RECT local 8-byte alignment, so its frame is ebp-based and aligned (and esp, 0FFFFFFF8h); the original has
    a plain 0x28-byte frame with the locked rectangle at its bottom. The body is otherwise the same */

@@ -31,7 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7304b0,src/Game/RwStuff/RwCam.cpp,?Resize@IntStack@@QAEXH@Z,matching,96,90,,,,
 730510,src/Game/RwStuff/RwCam.cpp,_gtaD3D9CreateTexture,matching,208,90,,,,
 7305e0,src/Game/RwStuff/RwCam.cpp,?sub_7305e0@@YAXH@Z,matching,128,90,,,,
-730660,src/Game/RwStuff/RwCam.cpp,?GetTexturePoolsMemoryUsed@@YAHXZ,nonmatching,64,90,,,,
+730660,src/Game/RwStuff/RwCam.cpp,?GetTexturePoolsMemoryUsed@@YAHXZ,matching,64,90,,,,
 7306a0,src/Game/RwStuff/RwCam.cpp,_gtaD3D9IndexBufferCreate,matching,160,90,,,,
 730740,src/Game/RwStuff/RwCam.cpp,?sub_730740@@YAXH@Z,matching,176,90,,,,
 7307f0,src/Game/RwStuff/RwCam.cpp,?GetIndexBufferPoolsMemoryUsed@@YAHXZ,matching,64,90,,,,

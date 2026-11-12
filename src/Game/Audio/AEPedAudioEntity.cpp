@@ -1360,6 +1360,10 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// Also tried (tiny3, 2026-11-12): `fRatio = fForwardSpeed;` in both arms of the BMX test (cl hoists the store and still
+// compares against st(1)), the bike clamp as ifs either way round or as Android's MAX(MIN(x, 1), 0), and
+// CMaths::Max/Min/Clamp forms (all four mixes) for the bike clamp, the other four clamps or all five: 5 at best.
+// The original pops fForwardSpeed when it stores fRatio and compares from memory; cl keeps it in st(0).
 // Also tried (gp3b, 2026-11-12, statement-level batch variants, ~180 compiled): every generator in helpers/gp3b/gen.py
 // (break/return, else wrap/unwrap, arm flips, sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round
 // every call of each callee) and 1-8 valued-locals probes: nothing moves the bike clamp; fRatio from fForwardSpeed in

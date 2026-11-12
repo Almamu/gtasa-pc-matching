@@ -128,6 +128,7 @@ name,label
 ?m_WantedState@CHud@@2HA,unk_baa414
 ?m_WantedTimer@CHud@@2HA,unk_baa41c
 ?m_Wants_To_Draw_3dMarkers@CHud@@2_NA,_ZN4CHud25m_Wants_To_Draw_3dMarkersE
+?m_Wants_To_Draw_Hud@CHud@@2_NA,_ZN4CHud19m_Wants_To_Draw_HudE
 ?m_WeaponFadeTimer@CHud@@2HA,unk_baa408
 ?m_WeaponState@CHud@@2HA,unk_baa404
 ?m_WeaponTimer@CHud@@2HA,unk_baa40c
