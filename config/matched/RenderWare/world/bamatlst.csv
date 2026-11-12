@@ -8,5 +8,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74e350,src/RenderWare/world/bamatlst.c,__rpMaterialListAppendMaterial,matching,208,90,,,,
 74e420,src/RenderWare/world/bamatlst.c,__rpMaterialListFindMaterialIndex,matching,48,90,,,,
 74e450,src/RenderWare/world/bamatlst.c,__rpMaterialListStreamGetSize,matching,96,90,,,,
-74e4b0,src/RenderWare/world/bamatlst.c,__rpMaterialListStreamWrite,nonmatching,336,f6,,,,
-74e600,src/RenderWare/world/bamatlst.c,__rpMaterialListStreamRead,nonmatching,880,87,,,,
+74e4b0,src/RenderWare/world/bamatlst.c,__rpMaterialListStreamWrite,matching,336,90,,,,
+74e600,src/RenderWare/world/bamatlst.c,__rpMaterialListStreamRead,matching,880,90,,,,

@@ -852,29 +852,24 @@ void CCheat::LoveConquersAllCheat()
     }
 }
 
-// FAKEMATCH (#1517): the cheat goes through a local. The original calls ClearVehiclePopulationCheats here and inlines it in
-// NinjaCheat; given the constant, cl scores the call early=-85 and inlines it, and through a local it's early=104, a call
 void CCheat::AllCarsAreShitCheat()
 {
     m_aCheatsActive[ALLCARSARESHIT_CHEAT] = !m_aCheatsActive[ALLCARSARESHIT_CHEAT];
 
     if (m_aCheatsActive[ALLCARSARESHIT_CHEAT])
     {
-        eCheat thisCheat = ALLCARSARESHIT_CHEAT;
-        ClearVehiclePopulationCheats(thisCheat);
+        ClearVehiclePopulationCheats(ALLCARSARESHIT_CHEAT);
         CStreaming::ReclassifyLoadedCars();
     }
 }
 
-// FAKEMATCH (#1517): as AllCarsAreShitCheat
 void CCheat::AllCarsAreGreatCheat()
 {
     m_aCheatsActive[ALLCARSAREGREAT_CHEAT] = !m_aCheatsActive[ALLCARSAREGREAT_CHEAT];
 
     if (m_aCheatsActive[ALLCARSAREGREAT_CHEAT])
     {
-        eCheat thisCheat = ALLCARSAREGREAT_CHEAT;
-        ClearVehiclePopulationCheats(thisCheat);
+        ClearVehiclePopulationCheats(ALLCARSAREGREAT_CHEAT);
         CStreaming::ReclassifyLoadedCars();
     }
 }

@@ -69,8 +69,7 @@ RwInt32 _rpSizeAtomicRights(const void *obj, RwInt32 off, RwInt32 size)
     return 0;
 }
 
-/* Reversed from this binary, with names of statics from the SDK's baclump.obj. Those of its statics that only functions still
-   in asm use, as AtomicSync or DestroyClumpLight, stay in asm with them. */
+/* Reversed from this binary, with names of statics from the SDK's baclump.obj */
 
 typedef struct rpClumpFrameExt rpClumpFrameExt;
 
@@ -82,6 +81,8 @@ struct rpClumpFrameExt
 
 #define CLUMPCAMERAEXT(_camera) ((rpClumpFrameExt *)((RwUInt8 *)(_camera) + _rpClumpCameraExtOffset))
 #define CLUMPLIGHTEXT(_light) ((rpClumpFrameExt *)((RwUInt8 *)(_light) + _rpClumpLightExtOffset))
+#define RPCAMERAFROMCLUMPCAMERAEXT(ext) ((RwCamera *)((RwUInt8 *)(ext) - _rpClumpCameraExtOffset))
+#define RPLIGHTFROMCLUMPLIGHTEXT(ext) ((RpLight *)((RwUInt8 *)(ext) - _rpClumpLightExtOffset))
 
 /* These stay declared only, as a C global defined here would have the same symbol as its asm label */
 extern RwPluginRegistry atomicTKList;
@@ -144,9 +145,6 @@ static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data)
     return camera;
 }
 
-/* Draft, needed by RpClumpDestroy: the original (0x80 bytes) has RpAtomicDestroy inlined, with its RpAtomicSetGeometry.
-   With both __forceinline the bytes are RpAtomicDestroy's own draft's: cl saves edi only round the geometry's block,
-   where the original saves it on entry (the 9044 sunk-push family), so the keyword buys nothing yet */
 static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *pData)
 {
     RpAtomicDestroy(atomic);
@@ -386,9 +384,6 @@ static RwCamera *CountCamera(RwCamera *camera, void *pData)
     return camera;
 }
 
-/* Drafts, left out of #ifdef NONMATCHING as CountLight is only referenced from here. They inline the RpClumpForAll* below
-   and the Count* callbacks as the original does, but cl keeps clump in edx and adds 8 to it for the list's end, where the
-   original keeps clump in ecx (lea edx, [ecx + 8]; mov ecx, [ecx + 8]). Loops written out by hand did the same. */
 RwInt32 RpClumpGetNumAtomics(RpClump *clump)
 {
     RwInt32 nNumAtomics = 0;
@@ -445,11 +440,6 @@ RpClump *RpClumpRender(RpClump *clump)
     return result;
 }
 
-/* Drafts, left out of #ifdef NONMATCHING for the RpClumpGetNum* above to inline: the original loads clump into eax, which
-   becomes the first link, and returns clump from its argument slot on both paths. cl keeps clump in ecx and gives the
-   empty list its own epilogue (mov eax, ecx), which is what the SDK's batextur.obj does for RwTexDictionaryForAllTextures
-   from the same loop. A pointer to the list, a result local, a for loop, const links, every /G and the /O flags changed
-   nothing. */
 RpClump *RpClumpForAllAtomics(RpClump *clump, RpAtomicCallBack callback, void *pData)
 {
     RwLLLink *end, *cur, *next;
@@ -464,7 +454,7 @@ RpClump *RpClumpForAllAtomics(RpClump *clump, RpAtomicCallBack callback, void *p
 
         if (!callback(atomic, pData))
         {
-            break;
+            return clump;
         }
 
         cur = next;
@@ -475,20 +465,19 @@ RpClump *RpClumpForAllAtomics(RpClump *clump, RpAtomicCallBack callback, void *p
 
 RpClump *RpClumpForAllCameras(RpClump *clump, RwCameraCallBack callback, void *pData)
 {
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwLLLink *end, *cur, *next;
 
     cur = rwLinkListGetFirstLLLink(&clump->cameraList);
     end = rwLinkListGetTerminator(&clump->cameraList);
-
     while (cur != end)
     {
-        RwLLLink *next = rwLLLinkGetNext(cur);
-        RwCamera *camera = (RwCamera *)((RwUInt8 *)cur - _rpClumpCameraExtOffset - offsetof(rpClumpFrameExt, inClumpLink));
+        RwCamera *camera = RPCAMERAFROMCLUMPCAMERAEXT(rwLLLinkGetData(cur, rpClumpFrameExt, inClumpLink));
+
+        next = rwLLLinkGetNext(cur);
 
         if (!callback(camera, pData))
         {
-            break;
+            return clump;
         }
 
         cur = next;
@@ -499,20 +488,19 @@ RpClump *RpClumpForAllCameras(RpClump *clump, RwCameraCallBack callback, void *p
 
 RpClump *RpClumpForAllLights(RpClump *clump, RpLightCallBack callback, void *pData)
 {
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwLLLink *end, *cur, *next;
 
     cur = rwLinkListGetFirstLLLink(&clump->lightList);
     end = rwLinkListGetTerminator(&clump->lightList);
-
     while (cur != end)
     {
-        RwLLLink *next = rwLLLinkGetNext(cur);
-        RpLight *light = (RpLight *)((RwUInt8 *)cur - _rpClumpLightExtOffset - offsetof(rpClumpFrameExt, inClumpLink));
+        RpLight *light = RPLIGHTFROMCLUMPLIGHTEXT(rwLLLinkGetData(cur, rpClumpFrameExt, inClumpLink));
+
+        next = rwLLLinkGetNext(cur);
 
         if (!callback(light, pData))
         {
-            break;
+            return clump;
         }
 
         cur = next;
@@ -720,14 +708,11 @@ RwBool RpAtomicInstance(RpAtomic *atomic)
     return TRUE;
 }
 
-/* Draft, needed by _rpClumpClose: the original (0x180 bytes) has RpClumpDestroy inlined, with its three ForAll loops */
 static void ClumpTidyDestroyClump(void *object, void *data)
 {
     RpClumpDestroy((RpClump *)object);
 }
 
-/* Draft, needed by _rpClumpClose: the original (0x80 bytes) has RpAtomicDestroy inlined, and differs as
-   DestroyClumpAtomic does */
 static void ClumpTidyDestroyAtomic(void *object, void *data)
 {
     RpAtomicDestroy((RpAtomic *)object);
@@ -912,8 +897,6 @@ RpAtomic *RpAtomicClone(RpAtomic *atomic)
     return newAtomic;
 }
 
-/* Draft, needed for DestroyClumpLight and DestroyClumpCamera: the original (0x180 bytes) has the three ForAll loops
-   and their callbacks inlined */
 RwBool RpClumpDestroy(RpClump *clump)
 {
     RwFrame *frame;
@@ -979,8 +962,7 @@ do                                                      \
 }                                                       \
 while (0)
 
-/* FAKEMATCH (#457): static in the SDK's object, whose compiler passes its arguments on the stack, where cl gives a static's
-   arguments registers */
+/* FAKEMATCH (#457): static in the SDK's object, and external here as the asm of the RpClumpStreamRead draft calls it */
 rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
 {
     RwInt32 i;
@@ -1034,12 +1016,7 @@ static RwUInt32 GeometryListStreamGetSize(const rpGeometryList *geomList)
     return size;
 }
 
-/* Draft, kept compiled for RpClumpStreamGetSize below. FAKEMATCH (#457): static in the SDK's object, whose compiler
-   passes its arguments on the stack. The inlined RpClumpGetNumAtomics keeps clump in edx and adds 8 to it, where the
-   original loads clump into eax and takes lea ebp, [eax + 8], as in the RpClumpGetNum* drafts; the original also keeps
-   fppCur in geomList's argument slot where cl uses clump's, and keeps numGeoms in ecx through the inlined search, where
-   cl loads it again on each pass. Declaration orders changed nothing. */
-rpGeometryList *GeometryListInitialize(rpGeometryList *geomList, RpClump *clump)
+static rpGeometryList *GeometryListInitialize(rpGeometryList *geomList, RpClump *clump)
 {
     RwInt32 numGeoms;
     RpGeometry **fppCur;
@@ -1115,11 +1092,6 @@ static RpAtomic *ClumpAtomicAddSize(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
-/* Draft, left out of #ifdef NONMATCHING as the three *AddSize callbacks are only referenced from here. Everything but the
-   prologue is the original's: it pushes ebx, ebp and esi on entry, and edi after the second return, where cl pushes ebp
-   and esi only after the first return. Nesting the rest in if (_rwFrameListInitialize(...)), with or without the second
-   test nested too, an else around the rest or a size of 0 returned once at the end, pushes them on entry, but the two
-   returns then share one epilogue at the end, where the original gives each its own in place. */
 RwUInt32 RpClumpStreamGetSize(RpClump *clump)
 {
     RwUInt32 size;
@@ -1154,18 +1126,10 @@ RwUInt32 RpClumpStreamGetSize(RpClump *clump)
     return size;
 }
 
-/* Static in the SDK's object; still in asm (ClumpAtomicStreamWrite is a draft), so declared here as externs until
-   they're written. The draft stays external too: cl passes a static's arguments in registers, which the SDK's compiler
-   never does (docs/symptoms/2026-11-09-0710-renderware-built-with-the-games-compiler.md). */
-RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData);
+/* Static in the SDK's object, and external here as the asm of the RpClumpStreamRead draft calls it */
 RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
 
-#ifdef NONMATCHING
-/* Draft: the code is the original's, with GeometryListFindGeometry and RpAtomicStreamGetSize inlined, and the prologue
-   and blocks up to the first failure match. The original gives each failure a pops-and-ret of its own (with
-   status->success cleared), as the SDK's 48 build 9044 compiler does, where cl merges them. Computing the second chunk
-   size in a local gets the original's order of call and pushes. */
-RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
+static RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 {
     RpClumpStreamWriteStatus *status = (RpClumpStreamWriteStatus *)pData;
     _rpAtomicBinary a;
@@ -1238,7 +1202,6 @@ RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 
     return atomic;
 }
-#endif
 
 static RpLight *ClumpLightStreamWrite(RpLight *light, void *pData)
 {
@@ -1307,11 +1270,6 @@ static const rpGeometryList *GeometryListStreamWrite(const rpGeometryList *geomL
     return geomList;
 }
 
-/* Draft, left out of #ifdef NONMATCHING as ClumpLightStreamWrite and ClumpCameraStreamWrite are only referenced from
-   here: 0x35e bytes against 0x430, from what's inlined. The original inlines RpClumpStreamGetSize, with its three ForAll
-   loops left as calls, RpClumpGetNumAtomics and RpClumpGetNumCameras, but RpClumpGetNumLights only as far as a call of
-   RpClumpForAllLights with CountLight. cl keeps the call of RpClumpStreamGetSize (early=385 at /d2inlS100) and inlines
-   all three counts, as their own drafts. */
 RpClump *RpClumpStreamWrite(RpClump *clump, RwStream *stream)
 {
     _rpClump cl;
@@ -1402,9 +1360,6 @@ RpAtomic *RpAtomicStreamWrite(RpAtomic *atomic, RwStream *stream)
     return ClumpAtomicStreamWrite(atomic, &streamStatus);
 }
 
-#ifdef NONMATCHING
-/* Draft, Android's code: the original pushes ebp on entry too, inlines RpAtomicDestroy and its RpAtomicSetGeometry, and
-   lays the failures out after the work, sharing the RWERROR calls through jumps, where cl keeps the first one in line. */
 RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
 {
     RwBool status;
@@ -1503,9 +1458,7 @@ RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryLis
     }
 }
 
-#endif
 
-#ifdef NONMATCHING
 static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *geomList)
 {
     RwInt32 gl;
@@ -1574,7 +1527,10 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
 
 
 /* Draft, Android's code, not compared closely: the original inlines GeometryListStreamRead and RpClumpDestroy (three
-   times) and gives each failure its own RWERROR and epilogue in place. */
+   times) and gives each failure its own RWERROR and epilogue in place. It's compiled in the matching build, with
+   GeometryListStreamRead above, though its asm is what's linked: it calls DestroyClumpLight and DestroyClumpCamera out of
+   line, as the original does, and the original's other such caller is the RpClumpClone draft. VC6 inlines both into
+   everything else and would drop them. */
 RpClump *RpClumpStreamRead(RwStream *stream)
 {
     RwBool status;
@@ -1748,7 +1704,6 @@ RpClump *RpClumpStreamRead(RwStream *stream)
     }
 }
 
-#endif
 
 RpAtomic *RpAtomicStreamRead(RwStream *stream)
 {
@@ -1761,11 +1716,7 @@ RpAtomic *RpAtomicStreamRead(RwStream *stream)
     return ClumpAtomicStreamRead(stream, &fl, &gl);
 }
 
-#ifdef NONMATCHING
-/* Not Android's: PC reads the three counts whatever the version, with no RwMemNative32. The original keeps size in
-   stream's argument slot (a one-word frame) and saves esi on entry, as the other chunk-info readers' drafts say; cl
-   gives size and version a frame of their own and saves esi after the first return. The declaration order and a local
-   copy of stream change nothing of that. */
+/* Not Android's: PC reads the three counts whatever the version, with no RwMemNative32 */
 RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clumpChunkInfo, RwInt32 *bytesRead)
 {
     RwUInt32 size, version;
@@ -1784,7 +1735,6 @@ RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clum
 
     return clumpChunkInfo;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Draft: the original inlines RpAtomicDestroy here (cl doesn't, early=124 against 105 at /d2inlS100, where RpClumpCreate's
