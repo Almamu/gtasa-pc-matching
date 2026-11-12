@@ -2,7 +2,7 @@
 
 **Done**
 - Took the RenderWare drafts scoring at least 0.95 under VC6 that rw14 hadn't claimed (rw14's #1839 took the 1.0000
-  ones). 14 matched with `/DNONMATCHING` as they were and match out of their `#ifdef`: `RwTextureStreamRead`,
+  ones). 13 matched with `/DNONMATCHING` as they were and match out of their `#ifdef`: `RwTextureStreamRead`,
   `RwTextureStreamWrite`, `_rpSkinSplitDataStreamRead/Write`, `_rpMaterialListStreamRead/Write`, `RpWorldPluginAttach`,
   `_rpUVAnimCustomDataStreamRead`, `RpMaterialStreamRead/Write`, `RxPipelineClone`, `RpLightGetConeAngle`,
   `_rwPluginRegistryWriteDataChunks` (and `WorldClose` is `static` again, as RpWorldPluginAttach takes its address).
