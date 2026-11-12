@@ -789,6 +789,8 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+/* (rw29) Byte-identical: bestOffset = 0 ahead of currentAttempt, or both declared in the loop body with initialisers,
+ * in either order. The original stores bestOffset's 0 at the loop's top, ahead of the head test. */
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x4c bytes to cl 13's 0x48, and registers differ throughout.
  * (rw5a, VC6) 186 -> 124 instructions by nd.py with the edge counts tested `>= 2` (the original's cmp 2; jl) and
  * currentAttempt set from preprocess with a ?: at the top of each pass (the original works it out there with neg/sbb

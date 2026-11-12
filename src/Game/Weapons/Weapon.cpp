@@ -2714,6 +2714,10 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer but bracketing
+// the DotProduct call (a lone-call FAKEMATCH, not kept: 42 to 36 instructions, the bFiredByPlayer register difference
+// stays).
 // The original keeps bFiredByPlayer in bl (cleared at the start and set before the camera-mode tests), though nothing
 // reads it afterwards; cl 13 drops the dead variable, so `this` goes to ebx instead of ebp and every register after it
 // differs, and the dot product with the moon's direction is scheduled slightly differently. Tried: the test as one
@@ -2856,6 +2860,9 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes); every variant stays 2
+// instructions (the one fstp) off.
 // Differs only in scheduling: the original stores ShotGoingUpPerMeter after the loop's first test and i's
 // initialisation, and cl 13 stores it before them. The rest matches with vecShot kept for the second Magnitude (the
 // original recomputes it from the stack after FindObjectsInRange, so it isn't Android's ShotLength) and BestDist set

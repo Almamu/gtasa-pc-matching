@@ -61,6 +61,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/explosion.h"
 #include <string.h>
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // Camera.cpp
 extern bool gPlayerPedVisible;
@@ -570,8 +571,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
             if (ScriptParams[3])
             {
                 TempCoors = pObj->GetPosition();
-                // FAKEMATCH (#1103): without the cast cl loads temp_mat's address before it stores the argument
-                temp_mat.SetRotateZ((float)(temp_float * (PI / 180.0f)));
+                temp_mat.SetRotateZ(DEGTORAD(temp_float));
                 temp_mat.Translate(TempCoors);
                 BBoxVMin = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox().m_vecMin;
                 BBoxVMax = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox().m_vecMax;
@@ -1280,10 +1280,9 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        // FAKEMATCH (#1103): without the cast cl adds x before it copies y and z
-        CurrentObjectSpeed.x += (float)(NewX / 50.0f);
-        CurrentObjectSpeed.y += NewY / 50.0f;
-        CurrentObjectSpeed.z += NewZ / 50.0f;
+        CurrentObjectSpeed.x += (NewX / 50.0f);
+        CurrentObjectSpeed.y += (NewY / 50.0f);
+        CurrentObjectSpeed.z += (NewZ / 50.0f);
         pObj->SetMoveSpeed(CurrentObjectSpeed);
         return 0;
     case 909:  // COMMAND_DRAW_SPRITE
@@ -1296,13 +1295,12 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
             WINDOW_SPRITE_NO_ROTATION;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptSpriteIndex =
             ScriptParams[0] - 1;
-        // FAKEMATCH (#1103): without the cast cl clears ecx for the colour's byte earlier
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinX =
-            (float)((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
+            ((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinY =
             (CentreY - Height) * (RsGlobal.screenHeight * (1.0f / 448.0f));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxX =
-            (CentreX + Width) * (RsGlobal.screenWidth * (1.0f / 640.0f));
+            ((CentreX + Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxY =
             (CentreY + Height) * (RsGlobal.screenHeight * (1.0f / 448.0f));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectRotation = 0.0f;
@@ -1319,13 +1317,12 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         Height = *(float *)&ScriptParams[3] * 0.5f;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].eWindowType = WINDOW_SOLID_COLOUR;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptSpriteIndex = -1;
-        // FAKEMATCH (#1103): without the cast cl clears ecx for the colour's byte earlier
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinX =
-            (float)((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
+            ((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinY =
             (CentreY - Height) * (RsGlobal.screenHeight * (1.0f / 448.0f));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxX =
-            (CentreX + Width) * (RsGlobal.screenWidth * (1.0f / 640.0f));
+            ((CentreX + Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxY =
             (CentreY + Height) * (RsGlobal.screenHeight * (1.0f / 448.0f));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectRotation = 0.0f;

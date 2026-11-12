@@ -49,6 +49,7 @@
 #include "../Renderer/color.h"
 #include "../Task/TaskAttack.h"
 #include <string.h>
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // Android's is in PedIntelligence.h, and only this much is needed here (as in script9.cpp)
 class CDecisionMakerTypesFileLoader
@@ -1541,14 +1542,14 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
             CVector vPos(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1], *(float *)&ScriptParams[2]);
             CVector vUse;
             float fUse = *(float *)&ScriptParams[3];
-            fUse = (float)(fUse * (PI / 180.0f));  // FAKEMATCH (#1129): a no-op cast, as in #1103
+            fUse = DEGTORAD(fUse);
             vUse.x = -CMaths::Sin(fUse);
             vUse.y = CMaths::Cos(fUse);
             vUse.z = 0.0f;
             vUse.Normalise();
             CVector vForward;
             float fForward = *(float *)&ScriptParams[4];
-            fForward = fForward * (PI / 180.0f);
+            fForward = DEGTORAD(fForward);
             vForward.x = -CMaths::Sin(fForward);
             vForward.y = CMaths::Cos(fForward);
             vForward.z = 0.0f;

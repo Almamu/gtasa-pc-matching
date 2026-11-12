@@ -124,6 +124,7 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
 ?gpShadowPedTex@@3PAURwTexture@@A,gpShadowPedTex
+?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
@@ -206,6 +207,7 @@ __real@3f19999a,unk_858cc8
 __real@3f22f983,unk_858fb8
 __real@3f28f5c3,unk_85ba50
 __real@3f490fdb,unk_859ab0
+__real@3f7f0000,unk_86c2f4
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
 __real@3f99999a,unk_858f08

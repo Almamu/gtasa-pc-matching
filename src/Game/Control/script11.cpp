@@ -268,6 +268,8 @@ void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRun
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // the original tests found_index with push eax / mov eax, -1 / cmp esi, eax / lea ecx, [ecx] / pop eax where cl has
 // cmp esi, -1: protection-rewritten, and the rest (the loop unrolled five times) is the same
 Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type,

@@ -60,6 +60,7 @@ name,label
 ??_ECTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z,??_GCTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z
 ??_ECTaskSimpleOnEscalator@@UAEPAXI@Z,??_GCTaskSimpleOnEscalator@@UAEPAXI@Z
 ??_ECTaskSimpleSay@@UAEPAXI@Z,??_GCTaskSimpleSay@@UAEPAXI@Z
+??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?AddBlood@Fx_c@@QAEXAAVCVector@@0HM@Z,_ZN4Fx_c8AddBloodER7CVectorS1_if
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
@@ -153,6 +154,7 @@ name,label
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_fMaxPlayerImpulse@CEventVehicleCollision@@2MB,unk_85aad4
 ?ms_fMinAvoidScaredSpeed@CVehiclePotentialCollisionScanner@@2MB,unk_86c8d0
+?ms_fMinAvoidSpeed@CVehiclePotentialCollisionScanner@@2MB,unk_86c8cc
 ?ms_fMinForStretchGrab@CTaskSimpleClimb@@2MA,unk_8d2f34
 ?ms_fNormalZThreshold@CBuildingPotentialCollisionScanner@@2MB,unk_86c8f4
 ?ms_fPedBrushKnockdown@CEventPedCollisionWithPed@@2MB,unk_85aae0
@@ -176,8 +178,10 @@ name,label
 ?ms_iFleeTime@CTaskComplexSmartFleePoint@@2HB,unk_86f66c
 ?ms_iShootRecoverTime@CTaskComplexFleeAnyMeans@@2HB,unk_86f688
 ?ms_iShootTime@CTaskComplexFleeAnyMeans@@2HB,unk_86f684
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nUseClimbing@CTaskComplexGangFollower@@2IA,unk_8d2edc
 ?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE
+__local_src_Game_EventHandler_EventHandler_?sEdgeClipDist@?7??ComputeVehiclePotentialCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z@4MB,unk_85bab4
 __local_src_Game_EventHandler_EventHandler__GAME_ACCELERATION_CONST,unk_a9b0a4
 __local_src_Game_EventHandler_EventHandler__GAME_VELOCITY_CONST,unk_a9b0ac
 __local_src_Game_EventHandler_EventHandler__G_fGravity,unk_a9b0a8
