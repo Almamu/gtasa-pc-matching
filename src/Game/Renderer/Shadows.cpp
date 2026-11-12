@@ -1547,12 +1547,12 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                 pToTexture[PointsOnToList].y =
                                                     pFromTexture[0].y * Interp +
                                                     pFromTexture[PointsOnFromList - 1].y * (1.0f - Interp);
-                                                pToList[PointsOnToList].x =
-                                                    pFromList[0].x * Interp +
-                                                    pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
-                                                pToList[PointsOnToList++].y =
+                                                pToList[PointsOnToList].y =
                                                     pFromList[0].y * Interp +
                                                     pFromList[PointsOnFromList - 1].y * (1.0f - Interp);
+                                                pToList[PointsOnToList++].x =
+                                                    pFromList[0].x * Interp +
+                                                    pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
                                             }
 
                                             PointsOnFromList = PointsOnToList;
