@@ -2,6 +2,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 572e70,src/Game/FrontEnd/Frontend_PC.cpp,?GetRightMouseButtonJustDown@CPad@@QAEEXZ,matching,32,90,,,,
 57c330,src/Game/FrontEnd/Frontend_PC.cpp,?GetReturnJustUp@CPad@@QAEEXZ,matching,48,90,,,,
 57c360,src/Game/FrontEnd/Frontend_PC.cpp,?GetBackspaceJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
+57c380,src/Game/FrontEnd/Frontend_PC.cpp,?DPadLeftDown@CPad@@QAE_NXZ,matching,16,90,,,,
+57c390,src/Game/FrontEnd/Frontend_PC.cpp,?DPadRightDown@CPad@@QAE_NXZ,matching,16,90,,,,
 57c3a0,src/Game/FrontEnd/Frontend_PC.cpp,?ButtonCrossJustUp@CPad@@QAE_NXZ,matching,32,90,,,,
 57c3c0,src/Game/FrontEnd/Frontend_PC.cpp,?GetLeftMouseButtonJustUp@CPad@@QAEEXZ,matching,32,90,,,,
 57c3e0,src/Game/FrontEnd/Frontend_PC.cpp,?GetMiddleMouseButtonJustDown@CPad@@QAEEXZ,matching,32,90,,,,

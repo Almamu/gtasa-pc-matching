@@ -739,6 +739,8 @@ public:
     operator RwCamera *() { return m_pRwCamera; }
     // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
     const CMatrix &GetViewMatrix() const { return m_viewMatrix; }
+    // inline: defined in Main.cpp, which has its copy (53d490)
+    void UpdateViewMatrix();
     CVector *GetGameCamPosition();
     void CalculateDerivedValues(bool bMirror, bool bUpdateOrientation);
     void Init();

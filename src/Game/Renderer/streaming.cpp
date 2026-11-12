@@ -2215,8 +2215,8 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     posnSectorX = CMaths::Floor(TheCamera.GetPosition().x / 50.0f + 60.0f);
     posnSectorY = CMaths::Floor(TheCamera.GetPosition().y / 50.0f + 60.0f);
 
-    dirX = TheCamera.m_cameraMatrix.GetForward().x;
-    dirY = TheCamera.m_cameraMatrix.GetForward().y;
+    dirX = TheCamera.GetMatrix().GetForward().x;
+    dirY = TheCamera.GetMatrix().GetForward().y;
 
     if (CMaths::Abs(dirX) > CMaths::Abs(dirY))
     {
