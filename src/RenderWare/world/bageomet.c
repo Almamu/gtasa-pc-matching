@@ -514,6 +514,9 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 #endif
 
 #ifdef NONMATCHING
+/* (rw8) numTexCoordSets or the flags' texture bits set with if/else statements (28, 36), gsize's first assignment
+   sunk to just before the sizes (19), flags taken from format where used (38), the texture coordinate product's
+   order or brackets (18, same) */
 /* Draft, 18 instructions off under VC6 (rw3a): with the three tests nested and the RWERROR in the vertex count's else,
  * the body and its failure returns lay out as the original's (the shared return NULL after the RWERROR at the end,
  * which the malloc failures reach too). Left: the original reads numVerts into eax for the tests and from its slot

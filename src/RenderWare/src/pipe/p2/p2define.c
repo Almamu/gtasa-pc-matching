@@ -795,6 +795,8 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* (rw8) PipelineUnlockTopSort plain static or static __inline (it was __forceinline), error/doneNodes assigned
+   before the entry point test or after it instead of at their declarations: byte-identical (210) */
 /* (rw7) 210 instructions off: the original's frame is 0x14 against VC6's 0x20, and it stores a zero local before the
    entry point test. Hoisting every declaration to the top, without or with initialisers, and nodeDef/node declared once
    for the three loops give byte-identical code */

@@ -173,6 +173,9 @@ D3D9VertexShaderCacheFind(RwUInt32 desc)
     return -1 - low;
 }
 
+/* (rw8) D3D9VertexShaderCacheFind's last-element arm as if/else-if/else returns (same), or stepping low and breaking
+   to the shared -1 - low return (worse, 30/42); the cached arm setting shader and one return at the end (same);
+   *desc read into a local at the top (same; used for every store, 87) */
 void *
 _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
