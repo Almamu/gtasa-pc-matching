@@ -47,6 +47,9 @@ _ZN6CStats31ProcessReactionStatsOnDecrementEh,__placed_f559730,0
 _ZN6CStats31ProcessReactionStatsOnIncrementEh,__placed_f55b900,0
 _ZN6CStats32PopulateFavoriteRadioStationListEv,__placed_f558ec0,0
 _ZN6CStats4InitEv,__placed_f55c0c0,0
+_sub_558DB0,__placed_f558db0,0
+_sub_558DC0,__placed_f558dc0,0
+_sub_558DD0,__placed_f558dd0,0
 _sub_558E30,__placed_f558e30,0
 loc_558e56,__placed_f558e40,22
 loc_558e99,__placed_f558e80,25
