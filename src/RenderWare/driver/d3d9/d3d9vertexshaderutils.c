@@ -141,10 +141,6 @@ _rwD3D9VSGetWorldViewMatrix(void *worldViewMatrix)
     }
 }
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original tests rwMATRIXINTERNALIDENTITY with and/cmp on a copy of the
-   flags, where cl always folds a one-bit test into `test`; it also keeps the flags in esi for the orthonormal test and
-   stores D3D9ActiveInverseTransform in each branch, so the registers and the blocks after the test differ */
 void
 _rwD3D9VSGetInverseWorldMatrix(void *inverseWorldMatrix)
 {
@@ -156,16 +152,17 @@ _rwD3D9VSGetInverseWorldMatrix(void *inverseWorldMatrix)
             {
                 D3D9MatrixInvertOrthoNormalized((RwMatrix *)&D3D9InverseTransform, D3D9ActiveTransform);
 
-                D3D9ActiveInverseNormalizedTransform = &D3D9InverseTransform;
+                D3D9ActiveInverseTransform = &D3D9InverseTransform;
+                D3D9ActiveInverseNormalizedTransform = D3D9ActiveInverseTransform;
             }
             else
             {
                 RwMatrixInvert((RwMatrix *)&D3D9InverseTransform, D3D9ActiveTransform);
 
                 D3D9MATRIXSETLASTCOLUMN(D3D9InverseTransform);
-            }
 
-            D3D9ActiveInverseTransform = &D3D9InverseTransform;
+                D3D9ActiveInverseTransform = &D3D9InverseTransform;
+            }
         }
         else
         {
@@ -176,7 +173,6 @@ _rwD3D9VSGetInverseWorldMatrix(void *inverseWorldMatrix)
 
     memcpy(inverseWorldMatrix, D3D9ActiveInverseTransform, sizeof(D3DMATRIX));
 }
-#endif
 
 static void
 D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)

@@ -144,8 +144,6 @@ static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
-/* Draft, left out of #ifdef NONMATCHING as AtomicSync is only referenced from here: 0x14 bytes short. The original cleans the
-   stack straight after each call and interleaves the stores, the RenderWare compiler's scheduling */
 RpAtomic *RpAtomicCreate(void)
 {
     RpAtomic *atomic;
@@ -166,23 +164,23 @@ RpAtomic *RpAtomicCreate(void)
 
     atomic->geometry = NULL;
 
+    atomic->boundingSphere.radius = 0.0f;
     atomic->boundingSphere.center.x = 0.0f;
     atomic->boundingSphere.center.y = 0.0f;
     atomic->boundingSphere.center.z = 0.0f;
-    atomic->boundingSphere.radius = 0.0f;
+    atomic->worldBoundingSphere.radius = 0.0f;
     atomic->worldBoundingSphere.center.x = 0.0f;
     atomic->worldBoundingSphere.center.y = 0.0f;
     atomic->worldBoundingSphere.center.z = 0.0f;
-    atomic->worldBoundingSphere.radius = 0.0f;
 
-    atomic->renderCallBack = AtomicDefaultRenderCallBack;
+    RpAtomicSetRenderCallBack(atomic, AtomicDefaultRenderCallBack);
 
     atomic->interpolator.time = 1.0f;
     atomic->interpolator.recipTime = 1.0f;
-    atomic->interpolator.position = 0.0f;
-    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
     atomic->interpolator.startMorphTarget = 0;
     atomic->interpolator.endMorphTarget = 0;
+    atomic->interpolator.position = 0.0f;
+    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
 
     rwLLLinkInitialize(&atomic->inClumpLink);
     atomic->clump = NULL;
@@ -759,7 +757,6 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
     }
 }
 
-/* Draft: 0x2f bytes short. The original computes the scale differently around the orthonormal test */
 const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
 {
     RwMatrix *matrix;
@@ -782,7 +779,7 @@ const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
         RwV3d *right, *up, *at;
 
         matrix = RwFrameGetLTM(frame);
-        RwV3dTransformPoints(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, 1, matrix);
+        RwV3dTransformPoint(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, matrix);
 
         if (rwMatrixTestFlags(matrix, rwMATRIXTYPEORTHONORMAL) != rwMATRIXTYPEORTHONORMAL)
         {
@@ -794,18 +791,15 @@ const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
             atomicYScale2 = RwV3dDotProduct(up, up);
             atomicZScale2 = RwV3dDotProduct(at, at);
 
-            atomicScale2 = (atomicYScale2 >= atomicZScale2) ? atomicYScale2 : atomicZScale2;
-            atomicScale2 = (atomicXScale2 >= atomicScale2) ? atomicXScale2 : atomicScale2;
+            atomicScale2 = RwRealMax3(atomicXScale2, atomicYScale2, atomicZScale2);
             rwSqrt(&atomicScale, atomicScale2);
 
-            atomicScale = atomicScale * atomic->boundingSphere.radius;
+            atomic->worldBoundingSphere.radius = atomicScale * atomic->boundingSphere.radius;
         }
         else
         {
-            atomicScale = atomic->boundingSphere.radius;
+            atomic->worldBoundingSphere.radius = atomic->boundingSphere.radius;
         }
-
-        atomic->worldBoundingSphere.radius = atomicScale;
 
         rwObjectSetPrivateFlags(atomic, rwObjectGetPrivateFlags(atomic) & ~rpATOMICPRIVATEWORLDBOUNDDIRTY);
     }
@@ -1725,12 +1719,6 @@ RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clum
     return clumpChunkInfo;
 }
 
-#ifdef NONMATCHING
-/* Draft: the original inlines RpAtomicDestroy here (cl doesn't, early=124 against 105 at /d2inlS100, where RpClumpCreate's
-   112 mustn't inline), pushes all four registers on entry and keeps the inlined RpAtomicSetGeometry's frame in radius's
-   argument slot. With RpAtomicDestroy __forceinline the body is the original's, but cl gives frame a slot of its own (push
-   ecx) and pushes ebp, esi and edi only after the first return; nesting the rest in if (geometry) moves the pushes to the
-   entry but shares the first two returns' epilogue. */
 RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 {
     RpClump *clump;
@@ -1774,6 +1762,8 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 
     RpAtomicSetFrame(atomic, frame);
     RpAtomicSetGeometry(atomic, geometry, 0);
+    /* Not in Android: PC hides the space atomic from rendering */
+    RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     RpGeometryDestroy(geometry);
 
     RpClumpAddAtomic(clump, atomic);
@@ -1781,7 +1771,6 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 
     return clump;
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../src/baframe.h"

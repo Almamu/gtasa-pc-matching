@@ -73,7 +73,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 543c90,src/Game/Core/Physical.cpp,?ApplySpringCollision@CPhysical@@QAE_NMAAVCVector@@0MMAAM@Z,matching,208,90,,,,
 543d60,src/Game/Core/Physical.cpp,?ApplySpringCollisionAlt@CPhysical@@QAE_NMAAVCVector@@0MM0AAM@Z,matching,304,90,,,,
 543e90,src/Game/Core/Physical.cpp,?ApplySpringDampening@CPhysical@@QAE_NMMAAVCVector@@00@Z,matching,624,90,,,,
-544100,src/Game/Core/Physical.cpp,?ApplySpringDampeningOld@CPhysical@@QAE_NMMAAVCVector@@00@Z,nonmatching,384,90,,,,
+544100,src/Game/Core/Physical.cpp,?ApplySpringDampeningOld@CPhysical@@QAE_NMMAAVCVector@@00@Z,matching,384,90,,,,
 544280,src/Game/Core/Physical.cpp,?RemoveRefsToEntity@CPhysical@@QAEXPAVCEntity@@@Z,matching,112,90,,,,
 5442f0,src/Game/Core/Physical.cpp,?DettachEntityFromEntity@CPhysical@@QAEXMMM_N@Z,matching,944,90,83c9a0,32,cc,83c9a0
 5446a0,src/Game/Core/Physical.cpp,?DettachAutoAttachedEntity@CPhysical@@QAEXXZ,matching,272,90,,,,

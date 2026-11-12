@@ -2685,20 +2685,20 @@ void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int
     RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_SECOND);
 }
 
-#ifdef NONMATCHING
-// PC draws the second layer too. The original has SplitWaterRectangleAlongYLine's body in place, calling
-// CRenPar::Interpolate out of line, which cl gives with that function defined after this one, as it is; the frame is
-// still 0x18 bytes bigger (0x6ef bytes against 0x6b0), and the size and poly counts go to memory where the original
-// keeps XSizeInPolys in ebp
+// PC draws the second layer too, counts the polys as triangles and splits at a whole number of polys; the visibility
+// test's locals are in a block of their own (their stack slots are shared with the rest). SplitWaterRectangleAlongYLine's
+// body is in place, calling CRenPar::Interpolate out of line, which cl gives with that function defined after this one
 void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
                                                  CRenPar P3, CRenPar P4)
 {
-    CVector CenterPos((MinX + MaxX) * 0.5f, (Y1 + Y2) * 0.5f, P1.m_Z);
-    float dX = (MaxX - MinX) * 0.5f;
-    float dY = (Y1 - Y2) * 0.5f;
-    float Radius = CMaths::Sqrt(dX * dX + dY * dY);
-    if (!TheCamera.IsSphereVisible(CenterPos, Radius))
-        return;
+    {
+        CVector CenterPos((MinX + MaxX) * 0.5f, (Y1 + Y2) * 0.5f, P1.m_Z);
+        float dX = (MaxX - MinX) * 0.5f;
+        float dY = (Y1 - Y2) * 0.5f;
+        float Radius = CMaths::Sqrt(dX * dX + dY * dY);
+        if (!TheCamera.IsSphereVisible(CenterPos, Radius))
+            return;
+    }
 
     Int32 MinY, MaxY;
 
@@ -2716,18 +2716,18 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
     Int32 XSizeInPolys = (MaxX - MinX) / 2;
     Int32 YSizeInPolys = (MaxY - MinY) / 2;
 
-    Int32 PolysNeeded = XSizeInPolys * YSizeInPolys;
+    Int32 PolysNeeded = XSizeInPolys * YSizeInPolys * 2;
     Int32 VerticesNeeded = (XSizeInPolys + 1) * (YSizeInPolys + 1);
 
-    if (PolysNeeded * 6 >= TEMPBUFFERINDEXSIZE || VerticesNeeded >= TEMPBUFFERVERTSIZE)
+    if (PolysNeeded * 3 >= TEMPBUFFERINDEXSIZE || VerticesNeeded >= TEMPBUFFERVERTSIZE)
     {
         if (XSizeInPolys > YSizeInPolys)
         {
-            SplitWaterRectangleAlongXLine(MinX + ((MaxX - MinX) / 4) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+            SplitWaterRectangleAlongXLine(MinX + (XSizeInPolys / 2) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
         }
         else
         {
-            SplitWaterRectangleAlongYLine(MinY + ((MaxY - MinY) / 4) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+            SplitWaterRectangleAlongYLine(MinY + (YSizeInPolys / 2) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
         }
     }
     else
@@ -2739,7 +2739,65 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
                                                 VerticesNeeded, XSizeInPolys, YSizeInPolys);
     }
 }
-#endif
+
+
+// Defined before RenderWaterRectangle and SplitWaterTriangleAlongXLine, with SplitWaterRectangleAlongYLine after them
+// all, as Android orders them: otherwise cl compiles SplitWaterRectangleAlongYLine before RenderWaterRectangle, which
+// then can't inline it
+void CWaterLevel::RenderWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
+                                      Int32 Y3, CRenPar P3)
+{
+    if (X1 >= CameraRangeMaxX || X2 <= CameraRangeMinX)
+    {
+        RenderFlatWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    Int32 MinY, MaxY;
+
+    if (Y1 < Y3)
+    {
+        MinY = Y1;
+        MaxY = Y3;
+    }
+    else
+    {
+        MinY = Y3;
+        MaxY = Y1;
+    }
+
+    if (MinY >= CameraRangeMaxY || MaxY <= CameraRangeMinY)
+    {
+        RenderFlatWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    if (X2 > CameraRangeMaxX && X1 < CameraRangeMaxX)
+    {
+        SplitWaterTriangleAlongXLine(CameraRangeMaxX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    if (X1 < CameraRangeMinX && X2 > CameraRangeMinX)
+    {
+        SplitWaterTriangleAlongXLine(CameraRangeMinX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    if (MaxY > CameraRangeMaxY && MinY < CameraRangeMaxY)
+    {
+        SplitWaterTriangleAlongYLine(CameraRangeMaxY, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    if (MinY < CameraRangeMinY && MaxY > CameraRangeMinY)
+    {
+        SplitWaterTriangleAlongYLine(CameraRangeMinY, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    RenderHighDetailWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+}
 
 void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3,
                                        CRenPar P4)
@@ -2798,24 +2856,8 @@ void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y
     RenderHighDetailWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
 }
 
-// nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
-// with CRenPar::Interpolate called out of line there. Defined after them, as Android has it, cl inlines it there before
-// compiling it (cost78=0), and leaves the Interpolates inside it as calls; defined before them, its cost with the
-// Interpolates inlined (706) is over the limit and it stays a call, as SplitWaterRectangleAlongXLine does
-void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                                CRenPar P2, CRenPar P3, CRenPar P4)
-{
-    float I = (float)(SplitY - Y1) / (float)(Y2 - Y1);
-
-    RenderWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, I),
-                         CRenPar::Interpolate(P2, P4, I));
-    RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
-                         P4);
-}
-
-#ifdef NONMATCHING
-// register allocation and scheduling differ throughout (the original keeps X2 - X1 in a slot of its own and swaps
-// esi and edi); moving I before SplitPointY or swapping their declarations changes nothing
+// Android's, but the first case's last vertex is X3 (equal to X1 there): X3 staying live gives X2 - X1 a slot of its
+// own, as in the original
 void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
                                                CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
 {
@@ -2825,9 +2867,9 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     if (X1 == X3)
     {
         SplitPointY = (Y1 - Y3) * (SplitX - X1) / (X2 - X1) + Y3;
-        I = (float)(SplitX - X1) / (float)(X2 - X1);
+        I = ((float)(SplitX - X1)) / (X2 - X1);
         RenderWaterTriangle(X1, SplitPointY, CRenPar::Interpolate(P3, P1, I), SplitX, SplitPointY,
-                            CRenPar::Interpolate(P3, P2, I), X1, Y3, P3);
+                            CRenPar::Interpolate(P3, P2, I), X3, Y3, P3);
         RenderWaterRectangle(X1, SplitX, Y1, SplitPointY, P1, CRenPar::Interpolate(P1, P2, I),
                              CRenPar::Interpolate(P3, P1, I), CRenPar::Interpolate(P3, P2, I));
         RenderWaterTriangle(SplitX, Y1, CRenPar::Interpolate(P1, P2, I), X2, Y1, P2, SplitX, SplitPointY,
@@ -2836,7 +2878,7 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     else
     {
         SplitPointY = (Y3 - Y1) * (SplitX - X1) / (X2 - X1) + Y1;
-        I = (float)(SplitX - X1) / (float)(X2 - X1);
+        I = ((float)(SplitX - X1)) / (X2 - X1);
         RenderWaterTriangle(SplitX, SplitPointY, CRenPar::Interpolate(P1, P3, I), X2, SplitPointY,
                             CRenPar::Interpolate(P2, P3, I), X2, Y3, P3);
         RenderWaterRectangle(SplitX, X2, Y1, SplitPointY, CRenPar::Interpolate(P1, P2, I), P2,
@@ -2845,7 +2887,6 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
                             CRenPar::Interpolate(P1, P3, I));
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // the original calls CRenPar::Interpolate out of line (26 calls), where cl inlines some of them here (0x1110
@@ -2909,60 +2950,19 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
 }
 #endif
 
-
-void CWaterLevel::RenderWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
-                                      Int32 Y3, CRenPar P3)
+// nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
+// with CRenPar::Interpolate called out of line there. Defined after them, as Android has it, cl inlines it there before
+// compiling it (cost78=0), and leaves the Interpolates inside it as calls; defined before them, its cost with the
+// Interpolates inlined (706) is over the limit and it stays a call, as SplitWaterRectangleAlongXLine does
+void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
+                                                CRenPar P2, CRenPar P3, CRenPar P4)
 {
-    if (X1 >= CameraRangeMaxX || X2 <= CameraRangeMinX)
-    {
-        RenderFlatWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
+    float I = (float)(SplitY - Y1) / (float)(Y2 - Y1);
 
-    Int32 MinY, MaxY;
-
-    if (Y1 < Y3)
-    {
-        MinY = Y1;
-        MaxY = Y3;
-    }
-    else
-    {
-        MinY = Y3;
-        MaxY = Y1;
-    }
-
-    if (MinY >= CameraRangeMaxY || MaxY <= CameraRangeMinY)
-    {
-        RenderFlatWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
-
-    if (X2 > CameraRangeMaxX && X1 < CameraRangeMaxX)
-    {
-        SplitWaterTriangleAlongXLine(CameraRangeMaxX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
-
-    if (X1 < CameraRangeMinX && X2 > CameraRangeMinX)
-    {
-        SplitWaterTriangleAlongXLine(CameraRangeMinX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
-
-    if (MaxY > CameraRangeMaxY && MinY < CameraRangeMaxY)
-    {
-        SplitWaterTriangleAlongYLine(CameraRangeMaxY, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
-
-    if (MinY < CameraRangeMinY && MaxY > CameraRangeMinY)
-    {
-        SplitWaterTriangleAlongYLine(CameraRangeMinY, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
-
-    RenderHighDetailWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+    RenderWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, I),
+                         CRenPar::Interpolate(P2, P4, I));
+    RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
+                         P4);
 }
 
 // the wake texture's shifts (Android adds 0.0f there); nothing in this file writes them, names unknown

@@ -682,6 +682,9 @@ CVector *pointOut;
 // numEdges as the edge loop's bound (otherwise cl unrolls it four times) all got it there.
 // someShittyCrash_afterCarBlownUp is the same code for type 1 shadows, 0x7fd bytes against 0x7e0: it keeps pEntity
 // in ebp where the original has ebx, and pColData in a register where the original keeps it on the stack
+// Also tried (n5a): 0 to 8 valued-local probes, a matrix reference instead of the pointer, the globals pointIn and
+// pointOut read directly (that gives the original's size, 0x7e0, but more registers differ), the two early tests
+// joined, the collision model through a reference, and the owner read at each use: none moves pEntity out of ebp
 /* The cross product. The PC has it as a CVector member (70f890), which stays in asm: a member CVector doesn't have
    yet, even only declared, moves registers around in CAEPoliceScannerAudioEntity::PlayLoadedDialogue */
 inline void FromCross(CVector &out, const CVector &a, const CVector &b)

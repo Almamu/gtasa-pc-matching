@@ -127,6 +127,9 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 // Also tried (#235, 2026-11-11): the call-argument parentheses search, parentheses round the dot product's terms, its
 // terms in other orders, w through FromSubtract (with DotProduct either way round), w built from its three values, and
 // 1 to 6 extra valued locals.
+// Also tried (p3a, 2026-11-12): the dot product written in the if (DotProduct either way round, bracketed),
+// `ms_fInfluenceCosTheta < fDot`, fDot not const, a reference to w, w by `-=` or assigned after its declaration: no
+// better.
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)

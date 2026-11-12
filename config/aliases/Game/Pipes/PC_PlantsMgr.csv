@@ -73,6 +73,7 @@ _RwStreamOpen,_Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv
 _RwTextureRead,_Z13RwTextureReadPKcS0_
 __local_src_Game_Pipes_PC_PlantsMgr_?$S12@?1??CalculateWindBending@CPlantMgr@@CAMXZ@4IA,unk_c0916c
 __local_src_Game_Pipes_PC_PlantsMgr_?RandomSeed@?1??CalculateWindBending@CPlantMgr@@CAMXZ@4IA,unk_c09168
+__local_src_Game_Pipes_PC_PlantsMgr_?copyAtomicGeometry@@YAPAURpAtomic@@PAU1@@Z,copyAtomicGeometry_
 __local_src_Game_Pipes_PC_PlantsMgr_?loadGrassModelSet@@YAEPAPAURpAtomic@@PAPBD@Z,loadGrassModelSet_
 __local_src_Game_Pipes_PC_PlantsMgr_?nLocTriSkipCounter@?1??Update@CPlantMgr@@SAEABVCVector@@@Z@4EA,unk_c09170
 __local_src_Game_Pipes_PC_PlantsMgr_?nUpdateEntCache@?1??Update@CPlantMgr@@SAEABVCVector@@@Z@4EA,unk_c09171
@@ -101,3 +102,4 @@ __real@461c4000,unk_859aa4
 __real@47e1c800,unk_86bf20
 __real@4f800000,unk_858c54
 __real@c37f0000,unk_86327c
+_sprintf,sprintf
