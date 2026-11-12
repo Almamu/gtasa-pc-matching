@@ -48,6 +48,96 @@ CTaskAllocatorPool *CPools::ms_pTaskAllocatorPool;
 CPedIntelligencePool *CPools::ms_pPedIntelligencePool;
 CPedAttractorPool *CPools::ms_pPedAttractorPool;
 
+// In Android's order: with Initialise first, cl writes the CPool copies class by class in Initialise's order, as the
+// original's object has them (54f6d0-54ff10, 550180-550ef0)
+void CPools::Initialise()
+{
+    ms_pPtrNodeSingleLinkPool = new CPtrNodeSingleLinkPool(70000, "PtrNode Single");
+    ms_pPtrNodeDoubleLinkPool = new CPtrNodeDoubleLinkPool(3200, "PtrNode Double");
+    ms_pEntryInfoNodePool = new CEntryInfoNodePool(500, "EntryInfoNode");
+    ms_pPedPool = new CPedPool(140, "Peds");
+    ms_pVehiclePool = new CVehiclePool(110, "Vehicles");
+    ms_pBuildingPool = new CBuildingPool(13000, "Buildings");
+    ms_pObjectPool = new CObjectPool(350, "Objects");
+    ms_pDummyPool = new CDummyPool(2500, "Dummys");
+    ms_pColModelPool = new CColModelPool(10150, "ColModel");
+    ms_pTaskPool = new CTaskPool(500, "Task");
+    ms_pEventPool = new CEventPool(200, "Event");
+    ms_pPointRoutePool = new CPointRoutePool(64, "PointRoute");
+    ms_pPatrolRoutePool = new CPatrolRoutePool(32, "PatrolRoute");
+    ms_pNodeRoutePool = new CNodeRoutePool(64, "NodeRoute");
+    ms_pTaskAllocatorPool = new CTaskAllocatorPool(16, "TaskAllocator");
+    ms_pPedIntelligencePool = new CPedIntelligencePool(140, "PedIntelligence");
+    ms_pPedAttractorPool = new CPedAttractorPool(64, "PedAttractors");
+}
+
+void CPools::ShutDown()
+{
+    int32 spaces = ms_pPtrNodeSingleLinkPool->GetNoOfUsedSpaces();
+
+    printf("Shutdown pool started\n");
+
+    delete ms_pPtrNodeSingleLinkPool;
+    delete ms_pPtrNodeDoubleLinkPool;
+    delete ms_pEntryInfoNodePool;
+    delete ms_pPedPool;
+    delete ms_pVehiclePool;
+    delete ms_pBuildingPool;
+    delete ms_pObjectPool;
+    delete ms_pDummyPool;
+    delete ms_pColModelPool;
+    delete ms_pTaskPool;
+    delete ms_pEventPool;
+    delete ms_pPointRoutePool;
+    delete ms_pPatrolRoutePool;
+    delete ms_pNodeRoutePool;
+    delete ms_pTaskAllocatorPool;
+    delete ms_pPedIntelligencePool;
+    delete ms_pPedAttractorPool;
+
+    printf("Shutdown pool done\n");
+}
+
+void CPools::CheckPoolsEmpty()
+{
+    // FAKEMATCH (#2018): the original's object emits every pool's GetNoOfUsedSpaces right after its constructor and
+    // destructor (550300-550ef0), and writes this function after the pools' deleting destructors, both only when this
+    // function uses them; how it used them (checks compiled out of this build?) is unknown, so the calls stand alone
+    ms_pPtrNodeSingleLinkPool->GetNoOfUsedSpaces();
+    ms_pPtrNodeDoubleLinkPool->GetNoOfUsedSpaces();
+    ms_pEntryInfoNodePool->GetNoOfUsedSpaces();
+    ms_pPedPool->GetNoOfUsedSpaces();
+    ms_pVehiclePool->GetNoOfUsedSpaces();
+    ms_pBuildingPool->GetNoOfUsedSpaces();
+    ms_pObjectPool->GetNoOfUsedSpaces();
+    ms_pDummyPool->GetNoOfUsedSpaces();
+    ms_pColModelPool->GetNoOfUsedSpaces();
+    ms_pTaskPool->GetNoOfUsedSpaces();
+    ms_pEventPool->GetNoOfUsedSpaces();
+    ms_pPointRoutePool->GetNoOfUsedSpaces();
+    ms_pPatrolRoutePool->GetNoOfUsedSpaces();
+    ms_pNodeRoutePool->GetNoOfUsedSpaces();
+    ms_pTaskAllocatorPool->GetNoOfUsedSpaces();
+    ms_pPedIntelligencePool->GetNoOfUsedSpaces();
+    ms_pPedAttractorPool->GetNoOfUsedSpaces();
+
+    CObjectPool &pool = GetObjectPool();
+    CObject *pObject;
+    int32 i = pool.GetSize();
+
+    while (i--)
+    {
+        pObject = pool.GetSlot(i);
+        if (pObject && pObject->ObjectCreatedBy == 5)
+        {
+            printf("Offending object: MI:%d Coors:%f %f %f\n", pObject->GetModelIndex(), pObject->GetPosition().x,
+                   pObject->GetPosition().y, pObject->GetPosition().z);
+        }
+    }
+
+    printf("pools have been cleared \n");
+}
+
 int32 CPools::GetPedRef(CPed *pPed)
 {
     return GetPedPool().GetIndex(pPed);
@@ -92,7 +182,9 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
         {
             CObject *pNewObject = new CObject(pOldObject->GetModelIndex(), false);
             CWorld::Remove(pOldObject);
-            memcpy((void *)pNewObject, (void *)pOldObject, sizeof(CCutsceneObject));
+            // a whole pool slot (CCutsceneObject's size): the original's object has GetStorageSize's copy (54f690,
+            // mov eax, 19Ch) first in the object pool's run, so the size is read through it
+            memcpy((void *)pNewObject, (void *)pOldObject, CObjectPool::GetStorageSize());
             CWorld::Add(pNewObject);
             pOldObject->m_pRwObject = NULL;
             delete pOldObject;
@@ -104,71 +196,4 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
 Int32 CPools::CheckBuildingAtomics()
 {
     return -1;
-}
-
-void CPools::Initialise()
-{
-    ms_pPtrNodeSingleLinkPool = new CPtrNodeSingleLinkPool(70000, "PtrNode Single");
-    ms_pPtrNodeDoubleLinkPool = new CPtrNodeDoubleLinkPool(3200, "PtrNode Double");
-    ms_pEntryInfoNodePool = new CEntryInfoNodePool(500, "EntryInfoNode");
-    ms_pPedPool = new CPedPool(140, "Peds");
-    ms_pVehiclePool = new CVehiclePool(110, "Vehicles");
-    ms_pBuildingPool = new CBuildingPool(13000, "Buildings");
-    ms_pObjectPool = new CObjectPool(350, "Objects");
-    ms_pDummyPool = new CDummyPool(2500, "Dummys");
-    ms_pColModelPool = new CColModelPool(10150, "ColModel");
-    ms_pTaskPool = new CTaskPool(500, "Task");
-    ms_pEventPool = new CEventPool(200, "Event");
-    ms_pPointRoutePool = new CPointRoutePool(64, "PointRoute");
-    ms_pPatrolRoutePool = new CPatrolRoutePool(32, "PatrolRoute");
-    ms_pNodeRoutePool = new CNodeRoutePool(64, "NodeRoute");
-    ms_pTaskAllocatorPool = new CTaskAllocatorPool(16, "TaskAllocator");
-    ms_pPedIntelligencePool = new CPedIntelligencePool(140, "PedIntelligence");
-    ms_pPedAttractorPool = new CPedAttractorPool(64, "PedAttractors");
-}
-
-void CPools::CheckPoolsEmpty()
-{
-    CObjectPool &pool = GetObjectPool();
-    CObject *pObject;
-    int32 i = pool.GetSize();
-
-    while (i--)
-    {
-        pObject = pool.GetSlot(i);
-        if (pObject && pObject->ObjectCreatedBy == 5)
-        {
-            printf("Offending object: MI:%d Coors:%f %f %f\n", pObject->GetModelIndex(), pObject->GetPosition().x,
-                   pObject->GetPosition().y, pObject->GetPosition().z);
-        }
-    }
-
-    printf("pools have been cleared \n");
-}
-
-void CPools::ShutDown()
-{
-    int32 spaces = ms_pPtrNodeSingleLinkPool->GetNoOfUsedSpaces();
-
-    printf("Shutdown pool started\n");
-
-    delete ms_pPtrNodeSingleLinkPool;
-    delete ms_pPtrNodeDoubleLinkPool;
-    delete ms_pEntryInfoNodePool;
-    delete ms_pPedPool;
-    delete ms_pVehiclePool;
-    delete ms_pBuildingPool;
-    delete ms_pObjectPool;
-    delete ms_pDummyPool;
-    delete ms_pColModelPool;
-    delete ms_pTaskPool;
-    delete ms_pEventPool;
-    delete ms_pPointRoutePool;
-    delete ms_pPatrolRoutePool;
-    delete ms_pNodeRoutePool;
-    delete ms_pTaskAllocatorPool;
-    delete ms_pPedIntelligencePool;
-    delete ms_pPedAttractorPool;
-
-    printf("Shutdown pool done\n");
 }

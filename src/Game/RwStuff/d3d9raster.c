@@ -318,6 +318,9 @@ _rwD3D9RasterIsCubeRaster(const RwRaster *raster)
 }
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~480 compiled): every gen.py generator (break/return, case splits, else
+// forms, arm flips, sinks/hoists, tail merges, swaps, every statement moved within 10 of its place, call brackets): no
+// variant below 39 normalised instructions.
 /* The original lays the camera case out with its GetSurfaceLevel and swap chain blocks after the main path, returning
    FALSE through one shared epilogue, and loads the locked surface before the test for a sub-raster in both LockRect
    pairs; cl keeps those blocks in place and its own epilogues, so it's 0x2f0 bytes against 0x300. Tried: the swap
@@ -537,6 +540,9 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
 #endif
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~450 compiled): every gen.py generator (break/return, case splits, else
+// forms, arm flips, sinks/hoists, tail merges, swaps, every statement moved within 10 of its place, call brackets): no
+// variant below 28 normalised instructions.
 /* The original pushes ebp with esi and edi before the switch; cl pushes it only in the camera case, the one that uses
    it, and then picks other registers for the update rectangle's temporaries */
 RwBool

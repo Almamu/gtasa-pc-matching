@@ -23,6 +23,10 @@
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
 
+// a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
+#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
+#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
+
 // What Main.cpp only calls, for classes whose own headers don't have these yet
 class C2dEffect { public: static bool PluginAttach(); };
 class CBirds { public: static void Render(); };
@@ -751,13 +755,8 @@ void RenderEffects()
     CPostEffects::Render();
 }
 
-#ifdef NONMATCHING
-// 27 bytes off: in the three `screen / 2 + distance * scale` sums the original does its fiadd before pushing
-// DrawRect's arguments (and for the last one its fmul by 210 before storing the half width), where cl pushes the first
-// argument ahead of it. `distance * (screen / 448.0f)` keeps the scale and the distance apart as the original does
-// (`screen * scale * distance` folds them into one constant), `* (1.0f / 448.0f)` gives the same, and the rects as
-// CRect temporaries give the original's slots and stores, where one rect assigned field by field was 62 bytes off.
-// Unchanged: the sums the other way round, a cast of the half to float, the rect's fields in other orders.
+// the scaled sizes go through HUD_X and HUD_Y: written out as `h / 2 + 170.0f * (h / 448.0f)`, cl does each sum's fiadd
+// after the first argument's push, and the macro's brackets round the product put it where the original has it
 void Render2dStuff()
 {
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
@@ -797,25 +796,25 @@ void Render2dStuff()
         if (weaponType == 19)
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - 180.0f * (RsGlobal.screenHeight / 448.0f)),
+                                      RsGlobal.screenHeight / 2 - HUD_Y(180.0f)),
                                 black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + 170.0f * (RsGlobal.screenHeight / 448.0f),
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(170.0f),
                                       RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 black);
         }
         else
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - 210.0f * (RsGlobal.screenHeight / 448.0f)),
+                                      RsGlobal.screenHeight / 2 - HUD_Y(210.0f)),
                                 black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + 210.0f * (RsGlobal.screenHeight / 448.0f),
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(210.0f),
                                       RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 black);
         }
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - 210.0f * (RsGlobal.screenWidth / 640.0f),
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - HUD_X(210.0f),
                                   RsGlobal.screenHeight),
                             black);
-        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + 210.0f * (RsGlobal.screenWidth / 640.0f), 0.0f,
+        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + HUD_X(210.0f), 0.0f,
                                   RsGlobal.screenWidth, RsGlobal.screenHeight),
                             black);
     }
@@ -831,7 +830,6 @@ void Render2dStuff()
     CGarages::PrintMessages();
     RenderFontBuffer();
 }
-#endif
 
 void drawMenu()
 {

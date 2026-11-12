@@ -140,6 +140,14 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithTask(
     return pRecord;
 }
 
+// Also tried (gp3b, whole-file variants): IsVacant written as `!a && !b && !c`, `!(a || b || c)`, an if/return
+// true/false, early returns, or m_pPed first, with Flush's stores in three orders: 3 off at best (the early-return
+// forms break IsVacant's or Flush's own copy).
+// Also tried (gp3b, 2026-11-12, batch variants, ~150 compiled): every gen.py generator (break/return, else forms, arm
+// flips, sinks/hoists, tail merges, swaps, brackets round every call of each callee, 1-8 valued-locals probes), `r` vs
+// the array at every subset of the m_pEvent/m_pPed sites, `continue` on a vacant slot (with `r` declared before or
+// after), a pointer local, the vacancy test spelled out on `r` or on the array, `!r.m_pPed`, the m_pPed test as `!=
+// NULL` with Flush in the else, and the event test first: 3 off at best (the same), 14+ otherwise.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CPedIntelligence::HasEvent (608320) for
 // this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // Three bytes long. The original keeps m_pEvent in ecx from the vacancy test and tests it again without a load, while m_pPed

@@ -81,6 +81,11 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
 }
 
 #ifdef NONMATCHING
+// (tiny2) The slot order (original Range, Multiplier, Distance, Delta, LightMult from the bottom) didn't move for: 0-63
+// extern declarations ahead of the function (not a symbol-count effect), 1-19 unused float locals or 1-8 unused CVectors,
+// Distance/RDistance/DotPr/Range/Multiplier/Delta in their own blocks, LightMult initialised at its declaration, sqrtf,
+// `LightMult = LightMult * DistScaled`, `(1.0f - DistScaled)` written out at each use or in its own local; all 44 bytes.
+// Floats DeltaX/Y/Z (any declaration order) give DeltaZ, DeltaY, DeltaX, Multiplier, Range, Distance, LightMult (48)
 // (gp3c batch) generators (sink/hoist/tail/else/flip/swap/isplit/lone/probe 1-8; ~30) and combinations of: Multiplier =
 // 1 - DistScaled before the pPointLightsTotal test (Android) or in its own local, LightMult initialised at its
 // declaration, a separate Dir vector for the normalised delta, Delta.Magnitude(), a bracketed return: the frame never

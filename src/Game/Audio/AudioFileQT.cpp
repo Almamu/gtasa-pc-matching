@@ -296,6 +296,11 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants): every gen.py generator (else wrap/unwrap, swaps, call brackets, 1-8
+// valued-locals probes) and ten more return spellings (`return err = invalidTrack;`, -2009, -2009L, 0xFFFFF827,
+// unsigned short/char casts, a block-scope OSErr or int local, `invalidTrack + (long)track`): all `mov ax`. `if
+// (!track) err = invalidTrack; else {...} return err;` gives `mov esi, 0xfffff827; mov ax, si` (2 off): cl tail-
+// duplicates the shared return but doesn't fold the constant into eax as the original does.
 // 3 bytes off: the original returns invalidTrack with mov eax, cl with mov ax. Not a crack rewrite (cmpexe.py: both
 // exes have it). Tried (2026-11-11): a cast, `err = invalidTrack; return err;`, a separate local, `track == NULL`, the
 // track test turned round with one shared or two returns: still mov ax

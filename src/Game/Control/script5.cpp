@@ -592,6 +592,9 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
 // dual.py --nonmatching (n4b): VC10 matches Steam's 48bc30 (certain), so the source is right; cl 13 still loads JumpTo
 // into eax and reads through the pointer. ScriptSpace + JumpTo, CopyUnalignedInt16 or a direct read for the count and
 // skipping the dead reads didn't change it
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change (5).
 void CTheScripts::ReadObjectNamesFromScript()
 {
     UInt8 *pCurrentProgramCounter;
