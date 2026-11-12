@@ -517,7 +517,7 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 // eax/ecx/edx rotation through most later blocks, but the original stores the door first there, so it isn't the source;
 // the rotation depends on something before 0x261. The FINISHED cross-jump (je 63eb5b against 63f89c) is the same
 // rotation: its stub loads [esp+74h] into eax here and edx in the original. A CVector local (or CVector(...)) for the
-// door position scores the same 29, but copies through two more registers and makes the function 2 bytes longer.
+// door position scores the same 29 instructions, but copies through more registers and shifts everything after it.
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
 // CTaskComplexGoToCarDoorAndStandStill::HasAchievedDoor's out-of-line copy (63a0d0), which only it emits. Its own asm
 // stays linked.
