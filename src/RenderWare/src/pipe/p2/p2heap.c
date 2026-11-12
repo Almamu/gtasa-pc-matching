@@ -140,12 +140,7 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
     return FALSE;
 }
 
-/* __forceinline in the non-matching build only: RxHeapRealloc's draft would otherwise keep a call to
- * HeapSuperBlockCreate, which the original always inlines and has no label for (docs/decompiling.md, #373's helpers) */
 static
-#ifdef NONMATCHING
-__forceinline
-#endif
 rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
 {
     RwChar string[256];
@@ -231,8 +226,8 @@ static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 si
 }
 
 #ifdef NONMATCHING
-/* only RxHeapRealloc's draft uses these; __forceinline as the SDK's object inlines them and cl 13 doesn't by itself */
-static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+/* only RxHeapRealloc's draft uses these; VC6 inlines them as the SDK's object does */
+static void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
     if (blockHdr->next != NULL && blockHdr->next->freeEntry != NULL &&
         blockHdr->next->size + sizeof(rxHeapBlockHeader) >= (RwUInt32)delta)
@@ -293,7 +288,7 @@ static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32
     }
 }
 
-static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+static void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
     if (-delta >= 256)
     {
@@ -324,7 +319,7 @@ static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt3
     return block;
 }
 
-static __forceinline void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
+static void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
     rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
@@ -447,11 +442,13 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 }
 
 #ifdef NONMATCHING
-/* Draft: with HeapRealloc, HeapReallocLarger and HeapReallocSmaller inlined it's the right code in other registers:
- * the original keeps block in ebp only at first and reloads it from the stack to return it, uses ecx for delta and ebx
- * for the merged size, and loads newSize through eax with a lea (as RxHeapFree does). The SDK's p2heap.obj (48 build
- * 9044) has the game's bytes. HeapFreeBlocksDeleteEntry is also called rather than inlined here unless it's
- * __forceinline. */
+/* Draft under VC6 (135 instructions of 216 off by nd.py, 0x20e bytes against 0x1b0). The helpers are plain statics
+ * now (VC6 inlines HeapRealloc, HeapReallocLarger, HeapReallocSmaller and HeapFreeBlocksDeleteEntry as the original
+ * does), but VC6 also inlines RxHeapAlloc, which the original calls: one more statement in RxHeapAlloc's body (a
+ * dead `heap = heap + 0;` as a probe) stops that and leaves 82 of 176 off, so the original's RxHeapAlloc is likely
+ * written a little bigger (docs/symptoms/2026-11-12-0018-*). What's left is registers: the original keeps delta in ecx
+ * and the merged size in ebx, reuses ebp for next->size + 0x20 and reloads block from the stack to return it, and
+ * works the shifted partition out from blockHdr (esi + edi + 0x20), where VC6 keeps block in ebp. */
 void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
