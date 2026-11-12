@@ -964,6 +964,8 @@ static TweakFloat TWOPLAYER_AIM_STICK_SENS = 0.004f;
 static TweakFloat TWOPLAYER_LOCKON_TRACKRATE = 0.85f;
 static TweakFloat TWOPLAYER_LOCKON_TRACKCAP = 0.01f;
 
+// (gpl, 2026-11-12) Also no better: the heading before the position, TargetCoors declared then assigned or
+// copy-constructed, GetPosition through CPlaceable, the heading's subtraction bracketed or split off.
 // From SalihOPP's draft (branch chunk-26-camera-big). PC's: the second player's sticks are read through
 // AimWeaponLeftRight and AimWeaponUpDown, with no dead zone for the lock-on and no switch to unarmed when the ammo runs
 // out; the targetting clamps are separate ifs, and nothing resets the current pad at the end.
@@ -9707,6 +9709,10 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 extern CHeliCamSettings gHCM[1];
 
 #ifdef NONMATCHING
+// (gpl, 2026-11-12) It was 2 bytes (only gZoomBackOut's cl) before #1988 landed and is 6 again after, with nothing
+// changed here. Tried with no change: GetRandomTrueFalse in General.h as a plain comparison, bracketed or an if/return,
+// either random bool through a local or bracketed, Android's LOS bool tested with `!`, `== true` / `!= false` tests,
+// gbExitCam[0], the invalid branch without its return, a bool or int bIsValid, 1-8 valued locals, and pg2.py again.
 // 6 bytes off, in one place: after the search the original reloads this before curTime and sets gZoomBackOut from al
 // where ours uses cl. Parentheses round src.x's lerp fixed the source lerp's scheduling (20 to 6 bytes). Tried: Android's
 // if (!bIsValid) and a test of i, the valid arm first (which got it from 48 bytes to 20), the two random bools set
