@@ -255,11 +255,6 @@ static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numCl
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its compiler gives each strlen a repne scasb, where cl
- * 13 (/O2 /G5) writes a byte loop, so the function comes out 0x301 bytes against 0x2f0 and nothing lines up after the
- * first strlen. The other differences are in register choice: it saves edi with the others on entry and keeps the
- * malloc's result in edx before the test. */
 RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
     RxNodeDefinition *result;
@@ -269,10 +264,13 @@ RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2
 
     source = node->nodeDef;
 
-    destnumcli = source->io.numClustersOfInterest;
-    if (cluster2add != NULL)
+    if (cluster2add == NULL)
     {
-        destnumcli++;
+        destnumcli = source->io.numClustersOfInterest;
+    }
+    else
+    {
+        destnumcli = source->io.numClustersOfInterest + 1;
     }
 
     size = (sizeof(RxNodeDefinition) + rxP2ALIGN(strlen(source->name) + 1) +
@@ -373,7 +371,6 @@ RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2
     RWERRORCORE((E_RW_NOMEM, size));
     return NULL;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Inlined into RxPipelineNodeCloneDefinition, its only caller, so it goes with it */
