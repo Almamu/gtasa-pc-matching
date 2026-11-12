@@ -16,11 +16,8 @@ void _rwFreeListEnable(RwBool enabled)
     FreeListsEnabled = enabled;
 }
 
-/* FAKEMATCH (#497): static in the SDK's bamemory.obj (storage class 3) and in Android. cl 13 gives a static
-   function that's only called arguments in registers of its own choosing, where the original pushes them, and
-   RwFreeListCreateAndPreallocateSpace jumps to it with its own arguments */
-RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
-                           RwFreeList *freeList, RwUInt32 hint);
+static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
+                                  RwFreeList *freeList, RwUInt32 hint);
 
 RwFreeList *RwFreeListCreate(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment, RwUInt32 hint)
 {
@@ -55,8 +52,8 @@ static void _RwFreeListFree(RwFreeList *freeList)
     }
 }
 
-RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
-                           RwFreeList *freeList, RwUInt32 hint)
+static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
+                                  RwFreeList *freeList, RwUInt32 hint)
 {
     RwUInt32 alignedBlockSize;
     RwUInt32 heapSize;
