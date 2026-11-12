@@ -14,4 +14,4 @@ declarations they broke 518500, 55a780, 5f8180 and 49b6a0 together.
 
 **Try:** shopping.cpp now includes `../Audio/AERadioTrackManager.h` where Android's file does, which takes LoadStats out of
 its bad window with no pad. Keep the bodies in the header when the declaration-only form flips more; then re-tune the
-maintainer's pads (PedGroup to 42, Stats' D1/D2 dropped) and check 518500 with a full build after every header change.
+maintainer's pads (PedGroup to 42, Stats gains D3) and check 518500 with a full build after every header change.
