@@ -2641,9 +2641,6 @@ RwD3D9SetStreamSource(RwUInt32 streamNumber, void *streamData, RwUInt32 offset, 
     }
 }
 
-#ifdef NONMATCHING
-/* the original walks LastVertexStreamUsed and the streams with one pointer each and their difference, cl with three
-   induction variables */
 void
 _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
 {
@@ -2653,16 +2650,18 @@ _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
     {
         for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
-            if (streams[n].vertexBuffer != NULL)
+            void *vertexBuffer = streams[n].vertexBuffer;
+
+            if (vertexBuffer != NULL)
             {
-                if (LastVertexStreamUsed[n].vertexBuffer != streams[n].vertexBuffer ||
+                if (LastVertexStreamUsed[n].vertexBuffer != vertexBuffer ||
                     LastVertexStreamUsed[n].offset != 0 || LastVertexStreamUsed[n].stride != streams[n].stride)
                 {
-                    LastVertexStreamUsed[n].vertexBuffer = streams[n].vertexBuffer;
+                    LastVertexStreamUsed[n].vertexBuffer = vertexBuffer;
                     LastVertexStreamUsed[n].offset = 0;
                     LastVertexStreamUsed[n].stride = streams[n].stride;
 
-                    IDirect3DDevice9_SetStreamSource(_RwD3DDevice, n, streams[n].vertexBuffer, 0, streams[n].stride);
+                    IDirect3DDevice9_SetStreamSource(_RwD3DDevice, n, vertexBuffer, 0, streams[n].stride);
                 }
             }
             else if (LastVertexStreamUsed[n].vertexBuffer != NULL)
@@ -2679,17 +2678,19 @@ _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
     {
         for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
-            if (streams[n].vertexBuffer != NULL)
+            void *vertexBuffer = streams[n].vertexBuffer;
+
+            if (vertexBuffer != NULL)
             {
-                if (LastVertexStreamUsed[n].vertexBuffer != streams[n].vertexBuffer ||
+                if (LastVertexStreamUsed[n].vertexBuffer != vertexBuffer ||
                     LastVertexStreamUsed[n].offset != streams[n].offset ||
                     LastVertexStreamUsed[n].stride != streams[n].stride)
                 {
-                    LastVertexStreamUsed[n].vertexBuffer = streams[n].vertexBuffer;
+                    LastVertexStreamUsed[n].vertexBuffer = vertexBuffer;
                     LastVertexStreamUsed[n].offset = streams[n].offset;
                     LastVertexStreamUsed[n].stride = streams[n].stride;
 
-                    IDirect3DDevice9_SetStreamSource(_RwD3DDevice, n, streams[n].vertexBuffer, streams[n].offset,
+                    IDirect3DDevice9_SetStreamSource(_RwD3DDevice, n, vertexBuffer, streams[n].offset,
                                                      streams[n].stride);
                 }
             }
@@ -2704,7 +2705,6 @@ _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
         }
     }
 }
-#endif
 
 void
 _rwD3D9SetIndices(void *indexBuffer)
