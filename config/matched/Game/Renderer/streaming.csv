@@ -31,6 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 406ff0,src/Game/Renderer/streaming.cpp,?GetLod@CEntity@@QAEPAV1@XZ,matching,16,90,,,,
 407020,src/Game/Renderer/streaming.cpp,?IsInArea@CEntity@@QAE_NH@Z,matching,32,90,,,,
 407040,src/Game/Renderer/streaming.cpp,?IsDVDDualLayer@CFileMgr@@SAHXZ,matching,16,90,,,,
+407050,src/Game/Renderer/streaming.cpp,?GetDVDLayer1Start@CFileMgr@@SAIXZ,matching,16,90,,,,
 407060,src/Game/Renderer/streaming.cpp,?GetNumUsersOfStreamedScript@CStreamedScripts@@QAEEH@Z,matching,16,90,,,,
 407070,src/Game/Renderer/streaming.cpp,?SetStatus@CStreamingInfo@@QAEXH@Z,matching,16,90,,,,
 407080,src/Game/Renderer/streaming.cpp,?ClearFlags@CStreamingInfo@@QAEXXZ,matching,16,90,,,,

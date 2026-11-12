@@ -17,6 +17,7 @@ _ZN12CPostEffects23ScriptNightVisionSwitchEb,__placed_f701120,0
 _ZN12CPostEffects26ScriptDarknessFilterSwitchEbi,__placed_f701170,0
 _ZN12CPostEffects28ImmediateModeRenderStatesSetEv,__placed_f700d70,0
 _ZN12CPostEffects30ImmediateModeRenderStatesStoreEv,__placed_f700cc0,0
+_ZN12CPostEffects30SpeedFXManualSpeedForThisFrameEf,__placed_f700be0,0
 _ZN12CPostEffects31FilterFX_RestoreDayNightBalanceEv,__placed_f7034d0,0
 _ZN12CPostEffects32ImmediateModeRenderStatesReStoreEv,__placed_f700e00,0
 _ZN12CPostEffects34ImmediateModeFilterStuffInitializeEv,__placed_f703cc0,0
@@ -36,15 +37,19 @@ _ZN12CPostEffects7SpeedFXEf,__placed_f7030a0,0
 _ZN12CPostEffects8DrawQuadEffffhhhhP8RwRaster,__placed_f700ec0,0
 _ZN12CPostEffects9RadiosityEiiii,__placed_f702080,0
 _enableThermalVision,__placed_f701140,0
+_setBlurLevel,__placed_f700be0,0
 _setHeatVisuals,__placed_f701160,0
 _sub_700C30,__placed_f700c30,0
 _sub_700C40,__placed_f700c40,0
 _sub_700C50,__placed_f700c50,0
 _sub_700C60,__placed_f700c60,0
+_sub_700C80,__placed_f700c80,0
 _sub_700C90,__placed_f700c90,0
 _sub_700F90,__placed_f700f90,0
 _sub_700FE0,__placed_f700fe0,0
 _sub_701060,__placed_f701060,0
+loc_700bfc,__placed_f700be0,28
+loc_700c18,__placed_f700be0,56
 loc_7010ea,__placed_f7010c0,42
 loc_701137,__placed_f701120,23
 loc_701157,__placed_f701140,23

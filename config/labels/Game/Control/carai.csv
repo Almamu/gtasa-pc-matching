@@ -1,4 +1,5 @@
 label,base,offset
+?setCopVehicleSpeedForPersuit,__placed_f41cb70,0
 CPed__GetWantedLevel,__placed_f41be60,0
 _CPool_CVehicle__atIndex,__placed_f41cc10,0
 _ZN10CPlayerPed14GetWantedLevelEv,__placed_f41be60,0
@@ -115,6 +116,15 @@ loc_41c855,__placed_f41c760,245
 loc_41c857,__placed_f41c760,247
 loc_41c879,__placed_f41c760,281
 loc_41c88c,__placed_f41c760,300
+loc_41cb89,__placed_f41cb70,25
+loc_41cb95,__placed_f41cb70,37
+loc_41cba1,__placed_f41cb70,49
+loc_41cbad,__placed_f41cb70,61
+loc_41cbb9,__placed_f41cb70,73
+loc_41cbc5,__placed_f41cb70,85
+loc_41cbd1,__placed_f41cb70,97
+loc_41cbdc,__placed_f41cb70,108
+loc_41cbe0,__placed_f41cb70,112
 loc_41cc22,__placed_f41cc10,18
 loc_41cd15,__placed_f41cd00,21
 loc_41cd26,__placed_f41cd00,38

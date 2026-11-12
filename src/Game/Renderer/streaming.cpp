@@ -1325,8 +1325,8 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
                 else
                     dist = cdPosn - ms_imageOffsets[i] - ms_imageSize;
 
-                if (!(cdPosn < CFileMgr::ms_layerStart && ms_imageOffsets[i] > CFileMgr::ms_layerStart) &&
-                    !(cdPosn > CFileMgr::ms_layerStart && ms_imageOffsets[i] < CFileMgr::ms_layerStart))
+                if (!(cdPosn < CFileMgr::GetDVDLayer1Start() && ms_imageOffsets[i] > CFileMgr::GetDVDLayer1Start()) &&
+                    !(cdPosn > CFileMgr::GetDVDLayer1Start() && ms_imageOffsets[i] < CFileMgr::GetDVDLayer1Start()))
                 {
                     if (dist < nearestDist)
                     {
