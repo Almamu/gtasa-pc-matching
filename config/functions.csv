@@ -81,7 +81,7 @@ address,size,name,unit
 403da0,16,ZN10CModelInfo12GetModelInfoE,Game/ModelInfo/ModelInfo.cpp
 403db0,16,sub_403DB0,Game/ModelInfo/ModelInfo.cpp
 403dc0,32,sub_403DC0,Game/ModelInfo/ModelInfo.cpp
-403de0,16,sub_403DE0,Game/ModelInfo/ModelInfo.cpp
+403de0,16,sub_403DE0,Game/Buildings/Building.cpp
 403df0,16,sub_403DF0,Game/ModelInfo/ModelInfo.cpp
 403e00,32,ZN9CBuildingC2Ev,Game/Buildings/Building.cpp
 403e20,32,ZN7CEntity11SetIsStaticEb,Game/Buildings/Building.cpp
@@ -114,7 +114,7 @@ address,size,name,unit
 404260,48,sub_404260,Game/Collision/ColStore.cpp
 404290,64,sub_404290,Game/Collision/ColStore.cpp
 4042d0,80,sub_4042d0,Game/Collision/ColStore.cpp
-404320,16,dummy_404320,Game/Collision/ColStore.cpp
+404320,16,dummy_404320,Game/Buildings/IplStore.cpp
 404330,32,max,Game/Collision/ColStore.cpp
 404350,16,dummy_404350,Game/Collision/ColStore.cpp
 404360,32,sub_404360,Game/Collision/ColStore.cpp
@@ -462,7 +462,7 @@ address,size,name,unit
 40eec0,80,ColBox__copyFrom,Game/Collision/ColBox.cpp
 40ef10,64,ZN8CColLine3SetERK7CVectorS2,Game/Collision/ColLine.cpp
 40ef50,64,ZN8CColLineC2ERK7CVectorS2,Game/Collision/ColLine.cpp
-40ef90,32,sub_40EF90,Game/Collision/ColLine.cpp
+40ef90,32,sub_40EF90,Game/Collision/ColModel.cpp
 40efb0,16,sub_40EFB0,Game/Collision/ColLine.cpp
 40efc0,16,sub_40EFC0,Game/Collision/ColLine.cpp
 40efd0,16,sub_40EFD0,Game/Collision/ColLine.cpp
@@ -516,7 +516,7 @@ address,size,name,unit
 410090,80,sub_410090,Game/Collision/ColSphere.cpp
 4100e0,528,sub_4100e0,Game/Collision/ColSphere.cpp
 4102f0,16,sub_4102F0,Game/Collision/ColStore.cpp
-410300,16,sub_410300,Game/Collision/ColSphere.cpp
+410300,16,sub_410300,Game/Collision/ColStore.cpp
 410310,16,sub_410310,Game/Collision/ColSphere.cpp
 410320,16,sub_410320,Game/Collision/ColStore.cpp
 410330,16,sub_410330,Game/Collision/ColStore.cpp
@@ -561,7 +561,7 @@ address,size,name,unit
 4113d0,32,ZN9CColStore20LoadAllBoundingBoxesEv,Game/Collision/ColStore.cpp
 4113f0,224,ZN9CColStore10InitialiseEv,Game/Collision/ColStore.cpp
 4114d0,176,freeCollisionFilePool,Game/Collision/ColStore.cpp
-411580,16,sub_411580,Game/Collision/ColStore.cpp
+411580,16,sub_411580,Game/Collision/Collision.cpp
 411590,80,sub_411590,Game/Collision/ColStore.cpp
 4115e0,16,sub_4115E0,Game/Collision/ColStore.cpp
 4115f0,32,sub_4115F0,Game/Collision/ColStore.cpp
@@ -613,7 +613,7 @@ address,size,name,unit
 411de0,16,sub_411DE0,Game/Core/Placeable.cpp
 411df0,16,sub_411DF0,Game/Core/Placeable.cpp
 411e00,16,sub_411E00,Game/Core/Placeable.cpp
-411e10,16,sub_411E10,Game/Core/Placeable.cpp
+411e10,16,sub_411E10,Game/Collision/Collision.cpp
 411e20,16,ZN10CCollision6UpdateEv,Game/Collision/Collision.cpp
 411e30,64,ZN10CCollision25SortOutCollisionAfterLoadEv,Game/Collision/Collision.cpp
 411e70,80,sub_411e70,Game/Collision/Collision.cpp
@@ -4137,7 +4137,7 @@ address,size,name,unit
 4cd250,272,rwD3D9RasterConvertToNonPalettized,Game/ModelInfo/WeaponModelInfo.cpp
 4cd360,368,rwD3D9NativeTextureGetSize,Game/ModelInfo/WeaponModelInfo.cpp
 4cd4d0,848,rwD3D9NativeTextureWrite,Game/ModelInfo/WeaponModelInfo.cpp
-4cd820,1472,rwD3D9NativeTextureRead,Game/ModelInfo/WeaponModelInfo.cpp
+4cd820,1472,rwD3D9NativeTextureRead,Game/RwStuff/d3d9texdic.c
 4cdde0,16,sub_4CDDE0,Game/ModelInfo/WeaponModelInfo.cpp
 4cddf0,16,sub_4CDDF0,Game/ModelInfo/WeaponModelInfo.cpp
 4cde00,16,sub_4CDE00,Game/ModelInfo/WeaponModelInfo.cpp
@@ -14584,8 +14584,8 @@ address,size,name,unit
 70f900,48,sub_70F900,Game/Renderer/Sprite.cpp
 70f930,32,sub_70F930,Game/Renderer/Sprite.cpp
 70f950,64,sub_70F950,Game/Renderer/Sprite.cpp
-70f990,16,sub_70F990,Game/Renderer/Sprite.cpp
-70f9a0,16,nullsub_449,Game/Renderer/Sprite.cpp
+70f990,16,sub_70F990,Game/Renderer/StencilShadows.cpp
+70f9a0,16,nullsub_449,Game/Renderer/StencilShadows.cpp
 70f9b0,48,sub_70f9b0,Game/Renderer/Sprite.cpp
 70f9e0,144,InitUnknownRenderingSubsystem,Game/Renderer/Sprite.cpp
 70fa70,112,sub_70fa70,Game/Renderer/Sprite.cpp

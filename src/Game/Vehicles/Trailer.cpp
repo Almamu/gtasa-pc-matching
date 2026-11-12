@@ -356,6 +356,10 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 }
 
 #ifdef NONMATCHING
+// (tinyV, 2026-11-12) Also no change: pFrame set after the parent is read (just ahead of the while), the matrix copy-
+// initialised, the copy or the parent read through m_aCarNodes[20], a for with pFrame set in its init, #2019's
+// bracketed Magnitude, and the statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
+// tailout, else, flip, swap, lone, loopinc, move).
 // the same but for one store's place (25 bytes): the original stores pFrame's slot just before the `je` of the while,
 // after loading the parent, where this does it in the `if` above. A separate copy of pFrame, pParentFrame declared
 // where it's set or set to NULL at its declaration, the parent read before the matrix copy, a for loop, `!= NULL` and

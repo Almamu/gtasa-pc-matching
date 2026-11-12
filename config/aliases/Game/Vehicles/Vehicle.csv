@@ -15,6 +15,7 @@ name,label
 ??_C@_0N@MEEOMCKM@overheat_car?$AA@,aOverheat_car
 ??_C@_0P@IDLINIAG@ReactToVhclDam?$AA@,aReacttovhcldam
 ??_ECVehicle@@UAEPAXI@Z,_ZN8CVehicleD0Ev
+??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ??_U@YAPAXI@Z,_Znaj
@@ -100,6 +101,7 @@ name,label
 ?SetVehicleAtomicVisibilityCB@@YAPAURwObject@@PAU1@PAX@Z,_Z28SetVehicleAtomicVisibilityCBP8RwObjectPv
 ?SpecialEntityCalcCollisionSteps@CVehicle@@UAEEAA_N0@Z,_ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
 ?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+?SunGlare@CWeather@@2MA,unk_c812e0
 ?TOWTRUCK_HOIST_DOWN_LIMIT@@3GA,unk_8d313c
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
@@ -133,7 +135,10 @@ name,label
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gpShadowHeadLightsTex2@@3PAURwTexture@@A,gpShadowHeadLightsTex2
 ?gpShadowHeadLightsTex@@3PAURwTexture@@A,gpShadowHeadLightsTex
+?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
+?m_CurrentStoredValue@CTimeCycle@@2IA,_ZN10CTimeCycle20m_CurrentStoredValueE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
+?m_VectorToSun@CTimeCycle@@2PAVCVector@@A,_ZN10CTimeCycle13m_VectorToSunE
 ?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A,_ZN8CVehicle18m_aSpecialColModelE
 ?m_aSpecialColVehicle@CVehicle@@2PAPAV1@A,_ZN8CVehicle20m_aSpecialColVehicleE
 ?m_aSpecialHydraulicData@CVehicle@@2PAUtHydraulicData@@A,unk_c1cb60
@@ -301,6 +306,7 @@ __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
 __real@3ea3d70b,unk_871e30
+__real@3eaaaaab,unk_859040
 __real@3eb33333,unk_858f9c
 __real@3ecccccd,unk_858ee8
 __real@3ee66666,unk_8631d0
@@ -315,12 +321,14 @@ __real@3f50624dd2f1a9fc,unk_871fb0
 __real@3f59999a,unk_862e1c
 __real@3f666666,unk_858c20
 __real@3f689374bc6a7efa,unk_871fa8
+__real@3f7d70a4,unk_862cd0
 __real@3f7d7dbf60000000,unk_871f90
 __real@3f7eb852,unk_871fc4
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
 __real@3fa00000,unk_8595f0
 __real@3fa999999999999a,unk_859068
+__real@3fb33333,unk_859994
 __real@3fc00000,unk_858ce8
 __real@3fc90fdb,unk_858fe4
 __real@3fd1d608,unk_871fd4
@@ -342,6 +350,7 @@ __real@40d55555,unk_866fbc
 __real@40f851ec,unk_871f88
 __real@41000000,unk_859000
 __real@41200000,unk_85862c
+__real@41500000,unk_858ce4
 __real@41700000,unk_858b48
 __real@417f0000,unk_871e64
 __real@41800000,unk_8599d0
@@ -377,6 +386,7 @@ __real@bca3d70a,unk_85904c
 __real@bd4ccccd,unk_85901c
 __real@bdcccccd,unk_858ef4
 __real@be4ccccd,unk_858fdc
+__real@be99999a,unk_858ee4
 __real@becccccd,unk_858f0c
 __real@bf266666,unk_863274
 __real@bf490fdb,unk_86daf8

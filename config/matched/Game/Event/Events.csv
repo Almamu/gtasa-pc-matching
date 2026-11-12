@@ -23,6 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4abc60,src/Game/Event/Events.cpp,?GetBuilding@CEventBuildingCollision@@QBEPAVCBuilding@@XZ,matching,16,90,,,,
 4abc70,src/Game/Event/Events.cpp,??0CPedDamageResponse@@QAE@XZ,matching,32,90,,,,
 4abcc0,src/Game/Event/Events.cpp,?GetInflictor@CEventDamage@@QBEPAVCEntity@@XZ,matching,16,90,,,,
+4abcd0,src/Game/Event/Events.cpp,?GetWeaponUsed@CEventDamage@@QBE?AW4eWeaponType@@XZ,matching,16,90,,,,
 4abce0,src/Game/Event/Events.cpp,?GetDamageApplied@CEventDamage@@QBEMXZ,matching,16,90,,,,
 4abcf0,src/Game/Event/Events.cpp,?GetBaseEvent@CEventGroupEvent@@QBEPAVCEvent@@XZ,matching,16,90,,,,
 4abd00,src/Game/Event/Events.cpp,?GetAcquaintancePed@CEventAcquaintancePed@@QBEPAVCPed@@XZ,matching,16,90,,,,

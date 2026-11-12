@@ -1706,26 +1706,8 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
         return true;
 }
 
-#ifdef NONMATCHING
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) 55 bytes, all in the coach/bus block's tail: the original places its `return false` after the
-// `return true` (the door tests jump forward to it), and here it comes first (the last test jumps over it). The tandem
-// branch's back left test written like the back right one (bRequireSeatNotBeingUsed twice) gives the original's jump
-// into the second test's re-test (855 bytes before). Tried for the coach block: the test negated with an early
-// `return false`, two separate early returns, nested ifs, an `else` before the `return false`, the rest of the
-// function in an `else` with `return false` last, the coach block moved to the end behind the negated test, Android's
-// constant-first comparisons; for the back right door, Android's nested ifs with the 999 re-stores and one nested if;
-// plus a batch of statement swaps, sinks, tail-merge shapes, call brackets and 1-7 valued-local probes (none closer).
-// Returning bFreeDoor from the coach block scores closer (8 instructions) but loses the original's `mov al, 1`.
-// The code is right but for the stack slots (922 bytes): the original has the front right position at 0x3c, the back
-// left at 0x24 and the back right at 0x30, with the calls' temporaries overlapping them, and ours has them the other
-// way round with one temporary. The order of the declarations and of the branches changes nothing. The rear door
-// test also still differs at its seat test, where the original jumps into the second test's last branch. The
-// parentheses search (2026-11-11) changes nothing.
-// (nslot, 2026-11-12) On current main the stack slots match the original's; what's left is the rear right door's seat
-// test (the original jumps into the second test's re-test of bRequireSeatNotBeingUsed, al kept from the first), 0x50f
-// bytes against 0x520. Declaration placement (hoisting, sinking, blocks) changes nothing.
+// The coach and bus block sets bFreeDoor and tests it once: with the door returned straight from the test, cl lays
+// out its `return false` ahead of the `return true`
 bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
                                                const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
                                                const bool bRequireDoorNotBlocked)
@@ -1747,6 +1729,8 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
     {
         if ((!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
             (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
+            bFreeDoor = true;
+        if (bFreeDoor)
         {
             vDoorPos = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
             iDoor = CAR_DOOR_RF;
@@ -1842,7 +1826,6 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
 
     return bFreeDoor;
 }
-#endif
 
 bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor)
 {
