@@ -160,18 +160,6 @@ UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
     return FadeVal;
 }
 
-// (gp3c batch, ~220 variants) HUD_X as (v)*(W/640), with a (float) cast, scale first, unbracketed, `v * W / 640`,
-// crossed with centreX forms (each operand order, bracketed halves, `/ 2`, a half local, centreX built in two
-// statements, a left-edge local before/after width, width written out at each use, everything in one statement, the x
-// term's factors in each order or bracketed): 40 * scale still comes before 0.5 * width; the one-statement form is 5
-// (factors width out), all others 7-8 vs this 7
-// Not under NONMATCHING, unlike the file's other drafts, so that cl sees its body: DrawRadarMask holds a loop counter in edx
-// across the call, which only works with the callee defined earlier in the file. It isn't linked, as it's still in asm.
-// The map's half matches. The radar's has the right operations and constants, but the original keeps the scale on the x87
-// stack for HUD_X(40.0f) after 0.5f * width, where this reloads or reorders it. Tried it in one expression and with locals.
-// Tried (n4a): centreX in every order and bracketing (0.5f * width, width * 0.5f, width / 2, HUD_X(40.0f) first or
-// last, in one statement, HUD_X(94.0f) written out at each use) and HUD_X spelled scale-first, (W * v) / 640 or W / 640
-// * v: cl gives the same code for all, 40 * scale before 0.5 * width (16 instructions).
 void CRadar::TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector2D &radarPt)
 {
     if (FrontEndMenuManager.DisplayingMap)
@@ -181,9 +169,8 @@ void CRadar::TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector
     }
     else
     {
-        float width = HUD_X(94.0f);
-        float centreX = 0.5f * width + HUD_X(40.0f);
-        screenPt.x = centreX + width * radarPt.x * 0.5f;
+        float centreX = (0.5f * HUD_X(94.0f)) + HUD_X(40.0f);
+        screenPt.x = centreX + HUD_X(94.0f) * radarPt.x * 0.5f;
         float height = HUD_Y(76.0f);
         float centreY = (RsGlobal.screenHeight - HUD_Y(104.0f)) + height * 0.5f;
         screenPt.y = centreY - height * radarPt.y * 0.5f;
@@ -962,10 +949,8 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     return rt;
 }
 
-#ifdef NONMATCHING
-// The same code as the original with other registers: it has pVerts in ebx, num in edi until the first clip and afterClip
-// spilled, where this has them in edi, edx and esi. The aligned frame comes from something 8-byte aligned: only an
-// alignment on radarCorners gave it here, so that's a guess. Both CVector2Ds are aligned in the original.
+// Two statements differ from Android's: prevClip is set before num's increment after the first clip, and the corners
+// are copied with pClipVerts[num++] where Android copies pClipVerts[i] and sets num = 4 after the loop
 int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
 {
     int32 i, j;
@@ -973,7 +958,7 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
     int32 num = 0;
     bool bInsideRadar[4];
     int32 prevClip = -1, beforeClip, afterClip;
-    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
+    CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
                                  CVector2D(-1.0f, -1.0f)};
 
     for (i = 0; i < 4; i++)
@@ -992,8 +977,8 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             beforeClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[before]);
             if (beforeClip != -1)
             {
-                num++;
                 prevClip = beforeClip;
+                num++;
             }
             afterClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[after]);
             if (afterClip != -1)
@@ -1037,14 +1022,12 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             (pVerts[0].x * a2 - pVerts[0].y) * (pVerts[1].x * a2 - pVerts[1].y) < 0.0f)
         {
             for (i = 0; i < 4; i++)
-                pClipVerts[i] = radarCorners[i];
-            num = 4;
+                pClipVerts[num++] = radarCorners[i];
         }
     }
 
     return num;
 }
-#endif
 
 void CRadar::CalculateCachedSinCos()
 {

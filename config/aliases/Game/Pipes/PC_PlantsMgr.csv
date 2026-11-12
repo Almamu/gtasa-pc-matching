@@ -51,6 +51,7 @@ name,label
 ?WindTabel@@3PAMA,unk_8ccf30
 ?_ColEntityCache_Update@CPlantMgr@@CAEABVCVector@@E@Z,_ZN9CPlantMgr22_ColEntityCache_UpdateERK7CVectorh
 ?_ProcessEntryCollisionDataSections@CPlantMgr@@CAEPAVCPlantColEntEntry@@ABVCVector@@H@Z,_ZN9CPlantMgr34_ProcessEntryCollisionDataSectionsEP17CPlantColEntEntryRK7CVectori
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_procObjMan@@3VProcObjectMan_c@@A,g_procObjMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
@@ -64,6 +65,9 @@ name,label
 ?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_scanCode@CPlantMgr@@0GA,_ZN9CPlantMgr10m_scanCodeE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _RpAtomicDestroy,_Z15RpAtomicDestroyP8RpAtomic
 _RpClumpStreamRead,_Z17RpClumpStreamReadP8RwStream
 _RpGeometryUnlock,_Z16RpGeometryUnlockP10RpGeometry
@@ -89,6 +93,7 @@ __real@3ac8f5c3,unk_863988
 __real@3ba3d70a,unk_858b4c
 __real@3c03126f,gravity
 __real@3c75c28f,unk_859f00
+__real@3ca3d70a,unk_858b38
 __real@3d088889,unk_858f10
 __real@3d800000,unk_858620
 __real@3e4ccccd,unk_858cc4
@@ -97,7 +102,9 @@ __real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@3fe00000,unk_862e2c
 __real@40200000,unk_858fa0
+__real@42700000,unk_858b34
 __real@437f0000,sniperZoomValue
+__real@43aa0000,unk_85f074
 __real@461c4000,unk_859aa4
 __real@47e1c800,unk_86bf20
 __real@4f800000,unk_858c54

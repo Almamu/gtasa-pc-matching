@@ -23,6 +23,10 @@
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
 
+// a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
+#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
+#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
+
 // What Main.cpp only calls, for classes whose own headers don't have these yet
 class C2dEffect { public: static bool PluginAttach(); };
 class CBirds { public: static void Render(); };
@@ -751,16 +755,10 @@ void RenderEffects()
     CPostEffects::Render();
 }
 
-#ifdef NONMATCHING
-// cl folds the scale and the distance into one constant, where the original multiplies by 1/448 (or 1/640) and then by
-// 180, 170 or 210 with both left apart. A division by 448.0f and locals for the distances fold just the same, and the
-// layout of the two weapons' branches can't be judged until they don't.
+// the scaled sizes go through HUD_X and HUD_Y: written out as `h / 2 + 170.0f * (h / 448.0f)`, cl does each sum's fiadd
+// after the first argument's push, and the macro's brackets round the product put it where the original has it
 void Render2dStuff()
 {
-    // volatile as the constant cl would fold them into isn't in the binary, and a draft has no constants of its own
-    volatile float fScaleY = 1.0f / 448.0f;
-    volatile float fScaleX = 1.0f / 640.0f;
-
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
@@ -794,39 +792,31 @@ void Render2dStuff()
     if ((weaponType == 34 || weaponType == 19) && bFirstPersonWeapon)
     {
         CRGBA black(0, 0, 0, 255);
-        CRect rect;
 
-        rect.right = RsGlobal.screenWidth;
-        rect.bottom = 0.0f;
-        rect.left = 0.0f;
         if (weaponType == 19)
         {
-            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight * fScaleY * 180.0f;
-            CSprite2d::DrawRect(rect, black);
-            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight * fScaleY * 170.0f;
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
+                                      RsGlobal.screenHeight / 2 - HUD_Y(180.0f)),
+                                black);
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(170.0f),
+                                      RsGlobal.screenWidth, RsGlobal.screenHeight),
+                                black);
         }
         else
         {
-            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight * fScaleY * 210.0f;
-            CSprite2d::DrawRect(rect, black);
-            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight * fScaleY * 210.0f;
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
+                                      RsGlobal.screenHeight / 2 - HUD_Y(210.0f)),
+                                black);
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(210.0f),
+                                      RsGlobal.screenWidth, RsGlobal.screenHeight),
+                                black);
         }
-        rect.left = 0.0f;
-        rect.right = RsGlobal.screenWidth;
-        rect.top = RsGlobal.screenHeight;
-        CSprite2d::DrawRect(rect, black);
-
-        rect.left = 0.0f;
-        rect.bottom = 0.0f;
-        rect.right = RsGlobal.screenWidth / 2 - RsGlobal.screenWidth * fScaleX * 210.0f;
-        rect.top = RsGlobal.screenHeight;
-        CSprite2d::DrawRect(rect, black);
-
-        rect.bottom = 0.0f;
-        rect.left = RsGlobal.screenWidth / 2 + RsGlobal.screenWidth * fScaleX * 210.0f;
-        rect.right = RsGlobal.screenWidth;
-        rect.top = RsGlobal.screenHeight;
-        CSprite2d::DrawRect(rect, black);
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - HUD_X(210.0f),
+                                  RsGlobal.screenHeight),
+                            black);
+        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + HUD_X(210.0f), 0.0f,
+                                  RsGlobal.screenWidth, RsGlobal.screenHeight),
+                            black);
     }
 
     AudioEngine.DisplayRadioStationName();
@@ -840,7 +830,6 @@ void Render2dStuff()
     CGarages::PrintMessages();
     RenderFontBuffer();
 }
-#endif
 
 void drawMenu()
 {

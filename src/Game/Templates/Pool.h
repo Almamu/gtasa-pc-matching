@@ -41,7 +41,7 @@ public:
     ~CPool() { Flush(); }
     void SavePool();
     void LoadPool();
-    static int32 GetStorageSize();
+    static int32 GetStorageSize() { return sizeof(S); }
     int32 GetSize() { return m_nSize; }
     int32 GetFreeIndex();
     int32 GetNoOfUsedSpaces()

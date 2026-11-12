@@ -273,7 +273,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62a0a0,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleFightingControl@@UAE_NPAVCPed@@@Z,matching,736,90,840070,32,cc,840070
 62a380,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,nonmatching,3024,90,840090,32,cc,840090
 62af50,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,matching,512,90,,,,
-62b150,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,832,90,,,,
+62b150,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,matching,832,90,,,,
 62b490,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,matching,768,90,,,,
 62b790,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,128,90,,,,
 62b810,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,48,90,,,,
@@ -290,7 +290,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62db20,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexDestroyCarMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,256,90,,,,
 62dc20,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCarMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,400,90,,,,
 62ddb0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexDestroyCarMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,368,90,,,,
-62df20,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCarArmed@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,384,90,,,,
+62df20,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCarArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,384,90,,,,
 62e0a0,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexDestroyCarArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,
 62e170,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,256,90,,,,
 62e270,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,384,90,,,,

@@ -2785,6 +2785,11 @@ CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+// Also tried (gp3b, 2026-11-12, batch variants, ~70 compiled): every gen.py generator that applies (else forms, call
+// brackets, 1-8 valued-locals probes) and the walk or the default case's arguments spelled 28 ways (the effect cast,
+// `&*`, `+ 0`; NULL, 0, `(CPed *)`/`(CEntity *)` NULL or 0): cl canonicalises them all, still `mov ecx, eax` before
+// `push esi` (2 off). The original numbers the `new`s' EH states walk 0, run 1, sprint 2, default 3, so the source
+// order is the draft's.
 // (ntiny, 2026-11-12) What decides it, from small tests: cl puts `mov ecx, eax` ahead of the last push only in a
 // constructor call it shares between two identical `new A(p, 0)` blocks; a lone call, or two calls whose first argument
 // differs, get the original's `push esi; mov ecx, eax`. The original shares the block yet has the lone call's order.

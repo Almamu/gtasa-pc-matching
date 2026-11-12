@@ -1993,18 +1993,6 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEnt
         testMat.GetTranslate() += -fRad * testMat.GetForward() * DotProduct(colPoint.GetNormal(), testMat.GetForward());
 }
 
-#ifdef NONMATCHING
-// Differs only in one sum: in the bike's forward shot without a driver, the original adds the front seat's y to the
-// bounding box's (fld [ebx + 10h]; fadd [edx + 4]) and cl 13 does it the other way round, though both evaluate the
-// seat's position first as here. Writing the box first moves the GetColModel call and breaks the other branches' shared
-// tail; parentheses round the box and 0.2f, 0.2f first or in the middle, GetBoundBox().m_vecMax and a double negation
-// didn't help.
-// Also tried (#39, 2026-11-11): the call-argument parentheses search, 1 to 8 extra valued locals, 0.2f first or in the
-// middle, `- -box`, the CVector sum's .y, a `const CVector &seat` local (with the box first), and the x and z arguments
-// written the other way round.
-// Also tried (p2c, 2026-11-12): the seat and box sum grouped either way, 0.2f first or second, `(seat + box).y` CVector
-// sums, `[1]` indexing, and every random term, seat term, range product and move-speed product bracketed at all its
-// sites at once: still 4 bytes.
 bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
 {
     CVector vecShotVector, vecShotOrigin, vecFlashOrigin;
@@ -2106,7 +2094,6 @@ bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsR
 
     return true;
 }
-#endif
 
 void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle *pVehicle,
                                      CEntity *pShotOwner)

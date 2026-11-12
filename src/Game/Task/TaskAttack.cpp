@@ -365,6 +365,9 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
 // Also tried (n4b): Android's text, else-if chains, a target local, 1 to 5 valued locals. A CPedIntelligence local for
 // the last two calls gives the original's prologue registers (ebp, edi) but then keeps the pointer where the original
 // reads it again (6 instructions off)
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change that keeps the meaning (59).
 bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_LEISURE)
@@ -623,6 +626,10 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     return NULL;
 }
 
+// Also tried (gp3b, 2026-11-12, batch variants, ~110 compiled): every gen.py generator (else forms, arm flips,
+// sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round every call of each callee, 1-8 valued-locals
+// probes) and every combination of: a pHandling or fMass local, the damage in its own local, `mass * (damage * c)`,
+// GetStrikeDamage after weaponType, HealthBefore declared on its own: 6 normalised instructions at best (unchanged).
 // Draft, left compiled as it emits CEventVehicleDamageWeapon's inline copies (61c2e0-61c390). The one difference is
 // in both VehicleDamage impulses: the original loads the mass and multiplies it by fStrikeDamage (fld [ecx+4]; fmul
 // [esp+90h]), cl here loads fStrikeDamage first. Tried mass*damage*c, damage*mass*c, damage*(mass*c) (mass first but
@@ -5482,17 +5489,8 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
     m_bAnimAdded = true;
 }
 
-#ifdef NONMATCHING
-// Only register allocation differs: the original keeps `this` in ecx for the TASK_FINISHED call of a target-less task
-// (no `mov ecx, esi`) and picks edx where this picks ecx in the drag case and the ground test (and ecx/eax for the
-// ped argument and the player data). A local for the drag task, the switch in the `then` arm, and the case order
-// don't change it.
-// Also tried (p3b): the target-less case as an early return, and Android's returns in every case (all worse).
-// The original makes 10 CreateSubTask calls to this's 9: cl merges the target-less TASK_FINISHED call with the
-// DESTROY_CAR/NONE/STAND_STILL one, which the original keeps apart (each with its `mov edi, eax`). A `return` in that
-// case unmerges them (676 bytes to 54) but drops that store; an early `return p` for the target-less case unmerges them
-// with every store in place but saves ebx after the test. Every combination of `return` and `p = ...; break;` over the
-// cases, and the case order, leave the temporaries rotated one register through the whole function (nlead).
+// TASK_COMPLEX_DESTROY_CAR is its own case after TASK_NONE/TASK_SIMPLE_STAND_STILL: sharing their body lets cl merge
+// the target-less TASK_FINISHED call with it and rotates the temporaries through the whole function.
 CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;
@@ -5564,9 +5562,11 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
             else
                 p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
-        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
         case CTaskTypes::TASK_NONE:
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
             p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_MELEE:
@@ -5580,7 +5580,6 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
     }
     return p;
 }
-#endif
 
 CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
 {
@@ -6604,6 +6603,9 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 // case, computes the angle's atan2 before the heading, keeps ANIM_STD_NUM in edi for the style switch and assigns the
 // side as a constant where it tested it; this pushes edi later, so every stack slot is 4 bytes off. Merging the
 // END_NOW returns into one condition (as the original's single block has them) got it this far.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: one statement move gets 39 to 38 at best.
 void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
 {
     float GANG_DRIVEBY_RANGE = m_pWeaponInfo->GetWeaponRange();
@@ -7093,13 +7095,8 @@ CTask *CTaskComplexDestroyCarMelee::ControlSubTask(CPed *pPed)
     return pNewSubtask;
 }
 
-#ifdef NONMATCHING
-// Only register allocation differs: the original loads the ped into ecx for the TASK_SIMPLE_GUN_CTRL case and uses
-// edx for the weapon slot and eax for the vector temporary, where this uses eax, ecx and edx. Moving that case
-// first, swapping the arms of the pause case's `if` and inlining the vector into the test don't change it.
-// Also tried (p3b): Android's returns in every case with its ternary, the if/else or returns in the pause case, with
-// and without TASK_FINISHED (34-57 instructions off); `CVector v; v = ...`, the range or squared distance in a local,
-// brackets round either side of the test (7-10 bytes).
+// TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL and TASK_COMPLEX_SEEK_ENTITY each have their own copy of the body: sharing
+// one moved the ped, the weapon slot and the vector temporary to other registers through the function.
 CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
 {
     if (m_pTargetVehicle == NULL)
@@ -7136,6 +7133,8 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
         }
         break;
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+        break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
         break;
@@ -7145,7 +7144,6 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
     }
     return p;
 }
-#endif
 
 CTask *CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed *pPed)
 {

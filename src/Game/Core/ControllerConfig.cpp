@@ -1645,6 +1645,9 @@ void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAct
 // The original stores AsciiText[0] in an 8-byte frame and reloads it with mov ecx, [esp + 0] for character_code, where this
 // keeps it in eax with no frame. Taking its address in dead code or a volatile read keep it in memory, but a volatile read
 // zero-extends and a plain one gets push eax. The cracked exe has a jmp inside this function, so it's the rewritten code.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change. The original reloads the char argument as a dword (`mov ecx, [esp+N]; push ecx`), so AsciiText really lives in the frame. AsciiText[1] = 0, char, sizes 2 and 8, and a (UInt8) cast change nothing.
 char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action,
                                                                     eControllerType ArrayToEnter)
 {

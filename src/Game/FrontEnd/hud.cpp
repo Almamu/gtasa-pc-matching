@@ -150,6 +150,11 @@ void CHud::Shutdown()
 }
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~10000 compiled): every simple statement moved to every other position
+// in the function (two greedy rounds), then unk_baa468 and the odd-job pair each at every position (3400 pairs): 4
+// normalised instructions at best (from 6), only with a float zeroing moved above `Int32 Counter;` or the first memsets
+// (that gives the original's `xor edx` first but stores one zero late); nothing gets both stores after the
+// BigMessageInUse rep stosd.
 // 12 bytes off (2026-11-11 p2e; was 158): the three float zeroings written right after the help-message memsets
 // get stored from eax, as in the original (anywhere else cl stores them from edx); left, cl zeroes eax before edx
 // and stores the odd-job offsets before the BigMessageInUse loop's rep stosd where the original stores them after
@@ -2244,6 +2249,9 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (gp3d, statement-level batch variants) The counter's display test turned round (`!= 1`, the text arm first) takes
+// it from 173 to 105 differing instructions (nd.py); no single sink, hoist, swap, move, tail or break/return variant
+// of that improves it further.
 void CHud::DrawMissionTimers()
 {
     char string[200];
@@ -2339,7 +2347,12 @@ void CHud::DrawMissionTimers()
 
                     float y = CounterY + HUD_Y(HUD_Y(20.0f) * i);
 
-                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterDisplayMethod == 1)
+                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterDisplayMethod != 1)
+                    {
+                        AsciiToGxtChar(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString, string);
+                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
+                    }
+                    else
                     {
                         Int16 value = atoi(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString);
 
@@ -2347,11 +2360,6 @@ void CHud::DrawMissionTimers()
                                                 HUD_X(61.0f), HUD_Y(9.0f), 100.0f * (value / 100.0f), 0, false, true,
                                                 HudColour.GetRGBA(CUserDisplay::OnscnTimer.CounterEntry[i].GetColourID()),
                                                 CRGBA(0, 0, 0, 0));
-                    }
-                    else
-                    {
-                        AsciiToGxtChar(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString, string);
-                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
                     }
 
                     if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterTextKey[0])
@@ -2369,6 +2377,8 @@ void CHud::DrawMissionTimers()
 // in ebx only for case ZONE_OFF of the first switch and in ebp from the second switch on (mov al, [x] / test al, al), and
 // takes edi for m_HelpMessageQuick's sum where the original has ebx; 0x20 bytes shorter. An early return instead of
 // the else, and the order of the case bodies, didn't change it
+// (na4, 2026-11-12) The flag tests follow from the zero's register alone: ebp has no byte form, so with 0 in ebp the
+// original can't compare a flag with it and loads it into al instead; getting cl to pick ebp for 0 is what's left
 void CHud::DrawHelpText()
 {
     if (m_HelpMessage[0])

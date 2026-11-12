@@ -461,6 +461,34 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
+// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
+// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
+// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
+// gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
+// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). Here that leaves room for
+// 25 more symbols ahead of it and 17 fewer (symptom 2026-11-12-1421).
+class CHandShaker
+{
+public:
+    CVector ang;  // 0x00
+    CVector lim;  // 0x0c
+    CVector motion;  // 0x18
+    CVector vel;  // 0x24
+    CVector slow;  // 0x30
+    CMatrix resultMat;  // 0x3c
+    float scaleReactionMin;  // 0x84
+    float scaleReactionMax;  // 0x88
+    int32 twitchFreq;  // 0x8c
+    float twitchVel;  // 0x90
+    CHandShaker() { SetDefaults(); }
+    ~CHandShaker() {}
+    void Reset();
+    void SetDefaults();
+    void Process(float degree);
+};
+
+extern CHandShaker gHandShaker[6];
+
 // Android's CIdleCam lives in Camera.cpp; 0x9c bytes, at the same offsets on PC
 class CIdleCam
 {
@@ -534,33 +562,6 @@ public:
 extern CIdleCam gIdleCam;
 
 extern "C" int32 gbCineyCamProcessedOnFrame;
-
-// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
-// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
-// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
-// gHandShaker sits where Android's Camera.cpp defines it, ahead of gPlayerPedVisible: Process_DW_CamManCam (51b120) keeps
-// its stack slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240)
-class CHandShaker
-{
-public:
-    CVector ang;  // 0x00
-    CVector lim;  // 0x0c
-    CVector motion;  // 0x18
-    CVector vel;  // 0x24
-    CVector slow;  // 0x30
-    CMatrix resultMat;  // 0x3c
-    float scaleReactionMin;  // 0x84
-    float scaleReactionMax;  // 0x88
-    int32 twitchFreq;  // 0x8c
-    float twitchVel;  // 0x90
-    CHandShaker() { SetDefaults(); }
-    ~CHandShaker() {}
-    void Reset();
-    void SetDefaults();
-    void Process(float degree);
-};
-
-extern CHandShaker gHandShaker[6];
 
 bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
@@ -2695,18 +2696,9 @@ bool CCam::ProcessArrestCamOne()
     return true;
 }
 
-#ifdef NONMATCHING
-// (gp3c batch, ~120 variants) dead `= 0.0f` dropped / declared-only / initialised at declaration / `TheTarget -= ...` /
-// bracketed `(TheTarget - *TheValueToChange)`, crossed with loops on DeltaChange, on a copy, on TheTarget, through a
-// pointer, for/if+do-while forms, bracketed steps, `-PI > x`, `!(x < PI)`, `IsAnAngle` without `== true`, and
-// MakeAngleLessThan180 as a call / inline / static / __forceinline helper defined above: best stays 3 (the copy, as
-// here); the bracketed difference with Android's loops is 4 (no store, no reload). Generators
-// (sink/hoist/swap/lone/probe 1-8): nothing
-// 15 bytes off, all at the angle's wrap: the original stores DeltaChange to TheTarget's slot before the test, then
-// drops it and loads it again on entering the loops (fstp st(0); fld; fcom). Android's loops on DeltaChange keep it in
-// st(0) and store nothing; working on a copy, as here, gives the store and the load but enters the first loop with a
-// popping test and a jmp. Inlining MakeAngleLessThan180 (`inline`, `/d2inlS100`, `__forceinline`), a by-value helper,
-// a reference, a pointer, TheTarget itself, do-while and for forms of the loops changed nothing or made it worse
+// FAKEMATCH (#2006): the angle branch computes DeltaChange a second time (Android computes it once): the original
+// stores it to TheTarget's slot, drops the register copy and loads it again at the first loop's test, and only the
+// repeated subtraction gives that (Android's text is 2 instructions off with `== true`, 18 without; a copy `a` 3 off)
 void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
                   bool IsAnAngle)
 {
@@ -2717,12 +2709,11 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 
     if (IsAnAngle == true)
     {
-        float a = DeltaChange;
-        while (a >= PI)
-            a -= TWOPI;
-        while (a < -PI)
-            a += TWOPI;
-        DeltaChange = a;
+        DeltaChange = TheTarget - *TheValueToChange;
+        while (DeltaChange >= PI)
+            DeltaChange -= TWOPI;
+        while (DeltaChange < -PI)
+            DeltaChange += TWOPI;
     }
 
     ReqSpeed = DeltaChange * TopSpeed;
@@ -2739,10 +2730,6 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 
     *TheValueToChange += *ValueSpeedSoFar * MIN(10.0f, CTimer::GetTimeStep());
 }
-#else
-void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
-                  bool IsAnAngle);
-#endif
 
 void MakeAngleLessThan180(float &AngleToChange)
 {

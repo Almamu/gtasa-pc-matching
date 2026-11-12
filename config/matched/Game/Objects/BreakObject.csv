@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 59d180,src/Game/Objects/BreakObject.cpp,??1BreakObject_c@@QAE@XZ,matching,16,90,,,,
 59d190,src/Game/Objects/BreakObject.cpp,?CalcGroupCenter@BreakObject_c@@QAEXPAUBreakGroup_t@@@Z,matching,992,90,,,,
 59d570,src/Game/Objects/BreakObject.cpp,?SetGroupData@BreakObject_c@@QAEXPAURwMatrixTag@@PAURwV3d@@M@Z,matching,640,90,,,,
-59d7f0,src/Game/Objects/BreakObject.cpp,?SetBreakInfo@BreakObject_c@@QAEXPAUBreakInfo_t@@H@Z,nonmatching,1504,90,,,,
+59d7f0,src/Game/Objects/BreakObject.cpp,?SetBreakInfo@BreakObject_c@@QAEXPAUBreakInfo_t@@H@Z,matching,1504,90,,,,
 59ddd0,src/Game/Objects/BreakObject.cpp,?Exit@BreakObject_c@@QAEXXZ,matching,112,90,,,,
 59de40,src/Game/Objects/BreakObject.cpp,?DoCollisionResponse@BreakObject_c@@QAEXPAUBreakGroup_t@@MPAURwV3d@@M@Z,matching,944,90,,,,
 59e1f0,src/Game/Objects/BreakObject.cpp,?DoCollision@BreakObject_c@@QAEXPAUBreakGroup_t@@M@Z,matching,48,90,,,,
