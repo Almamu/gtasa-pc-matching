@@ -5482,17 +5482,8 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
     m_bAnimAdded = true;
 }
 
-#ifdef NONMATCHING
-// Only register allocation differs: the original keeps `this` in ecx for the TASK_FINISHED call of a target-less task
-// (no `mov ecx, esi`) and picks edx where this picks ecx in the drag case and the ground test (and ecx/eax for the
-// ped argument and the player data). A local for the drag task, the switch in the `then` arm, and the case order
-// don't change it.
-// Also tried (p3b): the target-less case as an early return, and Android's returns in every case (all worse).
-// The original makes 10 CreateSubTask calls to this's 9: cl merges the target-less TASK_FINISHED call with the
-// DESTROY_CAR/NONE/STAND_STILL one, which the original keeps apart (each with its `mov edi, eax`). A `return` in that
-// case unmerges them (676 bytes to 54) but drops that store; an early `return p` for the target-less case unmerges them
-// with every store in place but saves ebx after the test. Every combination of `return` and `p = ...; break;` over the
-// cases, and the case order, leave the temporaries rotated one register through the whole function (nlead).
+// TASK_COMPLEX_DESTROY_CAR is its own case after TASK_NONE/TASK_SIMPLE_STAND_STILL: sharing their body lets cl merge
+// the target-less TASK_FINISHED call with it and rotates the temporaries through the whole function.
 CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;
@@ -5564,9 +5555,11 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
             else
                 p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
-        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
         case CTaskTypes::TASK_NONE:
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
             p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_MELEE:
@@ -5580,7 +5573,6 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
     }
     return p;
 }
-#endif
 
 CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
 {
