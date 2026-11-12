@@ -4,6 +4,7 @@
 #include "../Collision/ColModel.h"
 #include "../Control/entryexits.h"
 #include "../Control/pickups.h"
+#include "../Control/replay.h"
 #include "../Control/script.h"
 #include "../Effects/fx.h"
 #include "../ModelInfo/ClumpModelInfo.h"
@@ -809,9 +810,14 @@ void CEntity::UpdateAnim()
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::GetHasBeenPreRendered and
 // IncreaseAlpha (5328b0, 532900) and CTimeCycle::GetShadowStrength (532a80) for this function, so the matching build
 // compiles it. Its asm is still what's linked (2026-11-11-1551).
-// The original's frame is 0x9c, here 0x6c. It calls the out-of-line CVector operators, CVector::Magnitude and max for the
-// grenade, molotov, beach ball, crane and flare branches, which inline here, and it leaves the missile's branch alone
-// during a replay (CReplay::Mode == 1). What's before those branches matches
+// (rinl, 2026-11-12) 17 bytes off (was 2487): the camera's right vector read through TheCamera.GetMatrix() raises
+// operator*(CVector, float)'s early score from 11 to 14 (inlS + 5), so it's no longer inlined unconditionally and its
+// weighted score (16396) keeps it a call as in the original; that gives the original's frame and every out-of-line call.
+// The missile's branch now skips a replay's playback (PC only). Left: the tree distance's two x87 terms are loaded the
+// other way round (fld [ebx]; fsub [ebp] comes second here), unmoved by brackets, MIN, sqrtf or Magnitude2D, and one
+// `push 1` of the flare's RegisterCorona is scheduled ahead of the fmul where the original has it after.
+// Before that the frame was 0x6c against the original's 0x9c, with the grenade, molotov, beach ball, crane and flare
+// branches' CVector operators, Magnitude and max inlined where the original calls them.
 // Also tried (nslot, 2026-11-12): each branch's TempCoors or Temp declared at the function's top adds its 12 bytes to
 // the frame (0x78), with no closer code; the other placements and forms of the locals change nothing.
 void CEntity::PreRender()
@@ -889,14 +895,19 @@ void CEntity::PreRender()
         }
         else if (m_nModelIndex == 345)  // the missile
         {
-            CVector TempCoors = GetPosition();
-            float I = (CGeneral::GetRandomNumber() & 15) * 0.0625f;
-            CShadows::StoreShadowToBeRendered(2, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255,
-                                              I * 200.0f, I * 160.0f, I * 120.0f, 20.0f, false, 1.0f, NULL, false);
-            CPointLights::AddLight(0, TempCoors, CVector(0.0f, 0.0f, 0.0f), 8.0f, I, I * 0.8f, I * 0.6f, 0, true, NULL);
-            CCoronas::RegisterCorona((int32)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors, I * 6.0f,
-                                     300.0f, gpCoronaTexture[0], 0, 1, 0, 0, 0.0f, false, 1.5f, false, 15.0f, false,
-                                     false);
+            // PC only: nothing during a replay's playback
+            if (CReplay::Mode != 1)
+            {
+                CVector TempCoors = GetPosition();
+                float I = (CGeneral::GetRandomNumber() & 15) * 0.0625f;
+                CShadows::StoreShadowToBeRendered(2, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255,
+                                                  I * 200.0f, I * 160.0f, I * 120.0f, 20.0f, false, 1.0f, NULL, false);
+                CPointLights::AddLight(0, TempCoors, CVector(0.0f, 0.0f, 0.0f), 8.0f, I, I * 0.8f, I * 0.6f, 0, true,
+                                       NULL);
+                CCoronas::RegisterCorona((int32)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors,
+                                         I * 6.0f, 300.0f, gpCoronaTexture[0], 0, 1, 0, 0, 0.0f, false, 1.5f, false,
+                                         15.0f, false, false);
+            }
         }
         else if (m_nModelIndex == MI_FLARE)
         {
@@ -924,16 +935,16 @@ void CEntity::PreRender()
             if (m_nModelIndex == 342)  // the grenade
             {
                 CVector PointLeft, PointRight;
-                PointLeft = GetPosition() - TheCamera.m_cameraMatrix.GetRight() * 0.07f;
-                PointRight = GetPosition() + TheCamera.m_cameraMatrix.GetRight() * 0.07f;
+                PointLeft = GetPosition() - TheCamera.GetMatrix().GetRight() * 0.07f;
+                PointRight = GetPosition() + TheCamera.GetMatrix().GetRight() * 0.07f;
                 if (((CPhysical *)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
                     CMotionBlurStreaks::RegisterStreak((int32)this, 100, 100, 100, 255, PointLeft, PointRight);
             }
             else if (m_nModelIndex == 344)  // the molotov
             {
                 CVector PointLeft, PointRight;
-                PointLeft = GetPosition() - TheCamera.m_cameraMatrix.GetRight() * 0.07f;
-                PointRight = GetPosition() + TheCamera.m_cameraMatrix.GetRight() * 0.07f;
+                PointLeft = GetPosition() - TheCamera.GetMatrix().GetRight() * 0.07f;
+                PointRight = GetPosition() + TheCamera.GetMatrix().GetRight() * 0.07f;
                 if (((CPhysical *)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
                 {
                     bool8 doStreak = true;
