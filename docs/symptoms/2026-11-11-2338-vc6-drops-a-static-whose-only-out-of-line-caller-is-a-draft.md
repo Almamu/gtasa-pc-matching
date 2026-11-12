@@ -15,4 +15,6 @@ a static helper's section comes right after its first out-of-line caller's). If 
 keep that and drop only the `__forceinline` cl 13 needed: `GeometryAnnihilate` and `RpGeometryDestroy` as plain
 functions matched in `bageomet.c`. A `static` one can only come back once its caller matches, or with that caller's draft
 compiled in the matching build if VC6 then keeps the call (the `RpClumpStreamRead` draft does for `DestroyClumpLight`
-and `DestroyClumpCamera`; the `RpClumpStreamWrite` draft doesn't for `CountLight`).
+and `DestroyClumpCamera`, and baclump.c compiles it for them now). `CountLight` came back with no extra compiled draft:
+once `RpClumpForAll*` had their real bodies, `RpClumpStreamWrite` matched and keeps the call itself
+([2026-11-12-0030](2026-11-12-0030-vc6-list-walk-returns-from-inside-the-loop.md)).
