@@ -12,4 +12,4 @@ Family: loops
 the same. Also seen: VC6 inlines a plain `static` where cl 13 needed `__forceinline` (both helpers gave the same bytes
 without it), and `_rwD3D9SkinPrepareMatrixTransposed` (7ca850) needed its two `RwMatrix` temporaries declared once for
 the three branches (each branch's own pair got the slots the other way round in the last one) and the node's LTM in a
-local before `RwMatrixMultiply`, as Android's x86matbl.c has it.
+local before `RwMatrixMultiply` (Android's x86matbl.c has an `ltm` local there too).
