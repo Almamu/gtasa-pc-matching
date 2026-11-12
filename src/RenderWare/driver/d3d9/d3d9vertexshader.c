@@ -103,9 +103,12 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
-/* Not matching: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the descriptor in esi and
-   the search's low bound in edi, and work out memmove's size as two products; cl 13 swaps the two registers and
-   subtracts first (`(n - position) * 20`, whatever form the source has). The flow is the same */
+/* Not matching, 29 bytes under VC6: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the
+   descriptor in esi and the search's low bound in edi, where VC6 swaps the two (and works out the high bound before
+   the count's first test, where the original does it after). The found arm falls into the shared tail as in the
+   original once the tail is under a test of index after the search (index = 0 when the last shader is the one asked
+   for). Declaration and assignment orders in the search, the descriptor in a local, the helper taking the descriptor
+   and swapped comparison sides don't move the registers */
 /* Where desc is in the cache, or -1 - where it would go */
 static RwInt32
 D3D9VertexShaderCacheFind(RwUInt32 desc)
@@ -163,73 +166,77 @@ D3D9VertexShaderCacheFind(RwUInt32 desc)
 void *
 _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
+    RwInt32 index = 0;
+    void *shader;
+
     if (LastVertexShaderDesc->desc != *(const RwUInt32 *)desc)
     {
-        const RwInt32 index = D3D9VertexShaderCacheFind(*(const RwUInt32 *)desc);
+        index = D3D9VertexShaderCacheFind(*(const RwUInt32 *)desc);
 
         if (index >= 0)
         {
             LastVertexShaderDesc = &VertexShaderCache[index];
         }
-        else
-        {
-            void *shader = _rpD3D9GenerateVertexShader(desc, dispatch);
-
-            if (NumShadersInCache >= VERTEXSHADERCACHESIZE)
-            {
-                /* The cache is full: the shader takes the place of the one used longest ago */
-                _rpD3D9VertexShaderCacheEntry *oldest = &VertexShaderCache[0];
-                RwInt32 n;
-
-                for (n = 1; n < NumShadersInCache; n++)
-                {
-                    if (VertexShaderCache[n].lastUsed < oldest->lastUsed)
-                    {
-                        oldest = &VertexShaderCache[n];
-                    }
-                }
-
-                oldest->desc = *(const RwUInt32 *)desc;
-                oldest->lastUsed = RWSRCGLOBAL(renderFrame);
-
-                if (oldest->shader)
-                {
-                    RwD3D9DeleteVertexShader(oldest->shader);
-                }
-
-                oldest->shader = shader;
-                oldest->dispatch = *dispatch;
-
-                LastVertexShaderDesc = oldest;
-            }
-            else
-            {
-                const RwInt32 position = -1 - index;
-
-                if (position < NumShadersInCache)
-                {
-                    memmove(&VertexShaderCache[position + 1], &VertexShaderCache[position],
-                            (RwUInt8 *)&VertexShaderCache[NumShadersInCache] - (RwUInt8 *)&VertexShaderCache[position]);
-                }
-
-                LastVertexShaderDesc = &VertexShaderCache[position];
-                LastVertexShaderDesc->desc = *(const RwUInt32 *)desc;
-                LastVertexShaderDesc->lastUsed = RWSRCGLOBAL(renderFrame);
-                LastVertexShaderDesc->shader = shader;
-                LastVertexShaderDesc->dispatch = *dispatch;
-
-                NumShadersInCache++;
-            }
-
-            return shader;
-        }
     }
 
-    LastVertexShaderDesc->lastUsed = RWSRCGLOBAL(renderFrame);
+    if (index >= 0)
+    {
+        LastVertexShaderDesc->lastUsed = RWSRCGLOBAL(renderFrame);
 
-    *dispatch = LastVertexShaderDesc->dispatch;
+        *dispatch = LastVertexShaderDesc->dispatch;
 
-    return LastVertexShaderDesc->shader;
+        return LastVertexShaderDesc->shader;
+    }
+
+    shader = _rpD3D9GenerateVertexShader(desc, dispatch);
+
+    if (NumShadersInCache >= VERTEXSHADERCACHESIZE)
+    {
+        /* The cache is full: the shader takes the place of the one used longest ago */
+        _rpD3D9VertexShaderCacheEntry *oldest = &VertexShaderCache[0];
+        RwInt32 n;
+
+        for (n = 1; n < NumShadersInCache; n++)
+        {
+            if (VertexShaderCache[n].lastUsed < oldest->lastUsed)
+            {
+                oldest = &VertexShaderCache[n];
+            }
+        }
+
+        oldest->desc = *(const RwUInt32 *)desc;
+        oldest->lastUsed = RWSRCGLOBAL(renderFrame);
+
+        if (oldest->shader)
+        {
+            RwD3D9DeleteVertexShader(oldest->shader);
+        }
+
+        oldest->shader = shader;
+        oldest->dispatch = *dispatch;
+
+        LastVertexShaderDesc = oldest;
+    }
+    else
+    {
+        const RwInt32 position = -1 - index;
+
+        if (position < NumShadersInCache)
+        {
+            memmove(&VertexShaderCache[position + 1], &VertexShaderCache[position],
+                    (RwUInt8 *)&VertexShaderCache[NumShadersInCache] - (RwUInt8 *)&VertexShaderCache[position]);
+        }
+
+        LastVertexShaderDesc = &VertexShaderCache[position];
+        LastVertexShaderDesc->desc = *(const RwUInt32 *)desc;
+        LastVertexShaderDesc->lastUsed = RWSRCGLOBAL(renderFrame);
+        LastVertexShaderDesc->shader = shader;
+        LastVertexShaderDesc->dispatch = *dispatch;
+
+        NumShadersInCache++;
+    }
+
+    return shader;
 }
 #endif
 
