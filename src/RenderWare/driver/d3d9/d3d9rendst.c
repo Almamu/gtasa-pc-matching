@@ -315,6 +315,10 @@ RwD3D9SetClipPlane(RwUInt32 index, const RwV4d *plane)
 }
 
 #ifdef NONMATCHING
+/* (rw27, VC6) In the original the byte-to-float conversions' temporary is the register that ends up holding 0 (ebx,
+   `xor ebx, ebx; mov bl, [eax]` each time), where VC6 here uses ecx and so needs surfaceProps elsewhere (esi); the
+   original also reloads surfaceProps->diffuse for the cache update, which VC6 here reuses from the test. No form
+   tried */
 /* (rw4) Under VC6: 181 of 351 instructions off. The original keeps surfaceProps in ecx and does the cache tests with
    esi and edi only (no ebx pushed); VC6 here keeps surfaceProps in esi and pushes ebx */
 /* The 9044 compiler's prologue: the original saves ebx only once it gets past the early return (`push ebx` after the

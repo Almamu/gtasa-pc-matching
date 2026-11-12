@@ -186,6 +186,10 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
     }
 }
 
+/* (rw27, VC6) hasAlpha set after the two divides, where the original zeroes edx (`xor edx, edx` between the second
+   `add eax, edx` and the shifts), gives the original's first 20 instructions (272 diff lines to 260). Still 0x374
+   bytes against 0x350, with a 0x38 frame against 0x34; the DXT3-style address sums for pBlock and pImPos compile the
+   same */
 /* The frame: the original keeps col_2, col_3 and the block's first texel in the slots of the dead destPixels, height
    and srcPixels arguments (0x34 bytes of locals against cl's 0x40); cl doesn't put a local whose address is taken in
    an argument slot, so it spills the texel pointer in the four-colour loop, and its registers differ throughout. The
@@ -195,10 +199,11 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 {
     RwInt32 xblocks, yblocks;
     RwInt32 i, j, r, n;
-    RwBool hasAlpha = FALSE;
+    RwBool hasAlpha;
 
     xblocks = width / 4;
     yblocks = height / 4;
+    hasAlpha = FALSE;
 
     for (j = 0; j < yblocks; j++)
     {

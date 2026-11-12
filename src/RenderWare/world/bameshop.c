@@ -2419,7 +2419,13 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
  * RwFree). Left: most of the inlined TriStripStripTrisExhaustive's stack slots are 4 bytes off and the trial's score
  * is worked out as `lea eax, [eax + ecx + 1]; sub eax, ecx; add eax, eax` with ecx a stack local, which suggests a
  * variable added and taken away again (Android declares an unused `startTrisUsed` in that block); writing the score
- * through trisUsed or a startTrisUsed (block or function level) gives that arithmetic but moves other slots. */
+ * through trisUsed or a startTrisUsed (block or function level) gives that arithmetic but moves other slots.
+ * (rw26) The original's else arm starts by copying trisUsed into a slot of its own ([esp+48h], Android's unused
+ * startTrisUsed) and reuses trisUsed's slot for bestTri; the trial's score is (F + start + 1 - start) * 2 - stripLen
+ * with F TriStripFollow's result, and the real strip sets trisUsed = F + start + 1. trisUsed reset from startTrisUsed
+ * before each trial and before the real strip (or startTrisUsed + 1 written out) gives the last but folds the trial's
+ * subtraction (inc, add, sub) and keeps startTrisUsed in trisUsed's slot; restoring it after each trial grows the frame
+ * to 0x74. */
 static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding)
 {
     RpMeshHeader *result;
@@ -2662,7 +2668,10 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
  * calls the original inlines the first in _rpTriStripTunnelValid and the complement's, and calls the two in Valid's
  * if/else; VC6 inlines one of those two as well (whichever comes first in the source: Valid's test turned round moves
  * it to the other arm). Making Edges, NumStripEdges and CheckStrips static (#850), or defining this function ahead of
- * its helpers, changes nothing. The registers differ throughout: VC6 keeps a zero in ebp, which the original doesn't. */
+ * its helpers, changes nothing. The registers differ throughout: VC6 keeps a zero in ebp, which the original doesn't.
+ * (rw26) The loop's test is the original's `!(coeff < minCoeff)` (test ah, 5 / jnp, which continues for a NaN), not
+ * Android's `>=` (and eax, 100h): 0x3a3 bytes. Still inlined: one of Valid's arm _rpTriStripTunnelEdges calls; an edge
+ * local in Edges, returns in each arm of Valid and coeff set before pow change nothing. */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 {
     RpTriStripTunnelData *tunnelData;
@@ -2712,7 +2721,7 @@ RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 
             coeff = coeff * 0.5f + (RwReal)numTunnels / (RwReal)mesh->numPolygons;
             tunnel->maxLength++;
-        } while (coeff >= minCoeff && tunnel->maxLength < tunnelData->lengthLimit);
+        } while (!(coeff < minCoeff) && tunnel->maxLength < tunnelData->lengthLimit);
 
         RwFree(stack);
         RwFree(tunnel);
