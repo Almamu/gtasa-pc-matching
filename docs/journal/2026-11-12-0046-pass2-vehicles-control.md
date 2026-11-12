@@ -12,11 +12,10 @@
   `GetPosition().y - (CarLength * VecAlongLength.y * 0.5f)` (found by pg3's product-term candidates as a doubled
   bracket round the whole right-hand side; the product-term form is the natural one and also matches). The old
   draft's comment had it down as pure int/x87 scheduling in the CColLine setup 15 lines further down.
-  `CAutoPilot::FramesFloating` is now declared in the matching build. One pad after it flips
-  CGangWars::UpdateTerritoryUnderControlPercentage and CStats::ConstructStatLine; three pads (split where Android's
-  ConstrainArea members lie) flip only CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks, which PedGroup.cpp's pad
-  (63 -> 60, helpers/c26a/pgpad.py) restores.
-
+  `CAutoPilot::FramesFloating` is now declared in the matching build. The extra member flips CStats::ConstructStatLine
+  and CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks (they follow the count of symbols declared); dropping
+  `_pad8a`, an alignment pad the compiler adds anyway (Int16 NumPathNodes at 0x88, a pointer at 0x8c), keeps the count
+  as it was and both match again with no pad re-tuned.
 - `CQuadBike::ProcessControl` (6cdcc0, #280): the second turn force's offset as `m_pMat->GetForward() +
   Multiply3x3(GetMatrix(), m_vecCOM)` (#1817's GetMatrix-subset sweep over the last four statements' six sites: only
   that one site matters). The valued-locals count had turned one of the two sums but never both; with the accessor

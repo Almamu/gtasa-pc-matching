@@ -176,13 +176,10 @@ public:
     uint8 TargetReachedDist;  // 0x4f
     Int8 LaneChangeCounter;  // 0x50
     Int8 FramesFloating;  // 0x51
-    uint8 _pad52[0x4];  // 0x52: not declared yet
-    uint8 _pad56[0x4];  // 0x56: not declared yet
-    uint8 _pad5a[0x2];  // 0x5a: not declared yet
+    uint8 _pad52[0x8];  // 0x52: not declared yet
     CVector TargetCoors;  // 0x5c
     CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD];  // 0x68
     Int16 NumPathNodes;  // 0x88
-    uint8 _pad8a[0x2];  // 0x8a: not declared yet
     CEntity *pTargetEntity;  // 0x8c
     CEntity *pObstructingEntity;  // 0x90
     Int8 RecordingNumber;  // 0x94
