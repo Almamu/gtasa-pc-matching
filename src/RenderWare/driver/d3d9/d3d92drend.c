@@ -34,6 +34,9 @@ static void *VertexDeclIm2D;
 void _rwD3D9Im2DRenderClose(void);
 
 #ifdef NONMATCHING
+/* (rw6a) Also no change (9 bytes): result set at the end of the success arm or before the declaration call,
+   uninitialised and set in each arm, IB2DOffset = 0 first, Close's body in other forms (nested tests, `!= NULL`, an
+   early return, `__inline`), and a test of result after the if (`if (!result) _rwD3D9Im2DRenderClose();`). */
 /* (rw5a) Also no change: the index buffer's result in an hr local (== D3D_OK or SUCCEEDED), result = TRUE after the
    declaration, result = FALSE in the else, the test turned round with Close first; returns in the arms are worse. */
 /* (rw3b) Also no change: _rwD3D9Im2DRenderClose defined above (9), a return in Close's last if or an early return

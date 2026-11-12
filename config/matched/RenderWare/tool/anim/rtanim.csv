@@ -20,7 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7cd6f0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorSetAnimLoopCallBack,matching,32,90,,,,
 7cd710,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorSetAnimCallBack,matching,32,90,,,,
 7cd730,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorCopy,matching,48,90,,,,
-7cd760,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorSubAnimTime,nonmatching,368,90,,,,
+7cd760,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorSubAnimTime,matching,368,90,,,,
 7cd8d0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorAddAnimTime,nonmatching,480,90,,,,
 7cdab0,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorSetCurrentTime,matching,80,90,,,,
 7cdb00,src/RenderWare/tool/anim/rtanim.c,_RtAnimAnimationMakeDelta,matching,240,90,,,,

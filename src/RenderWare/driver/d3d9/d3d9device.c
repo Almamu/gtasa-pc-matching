@@ -1339,6 +1339,9 @@ D3D9RestoreVideoMemory(void)
 }
 
 #ifdef NONMATCHING
+/* (rw6a) Also no change: the zRaster block's arms turned round (85 bytes), the extension without a zTopRaster local
+   or taken inline (543), _rwD3D9SetRenderTarget after reading the z raster (35), the sum as `offset + raster`,
+   `&raster[offset]` or `&offset[raster]` (1). */
 /* (rw5a) Also no change: the texture read into a local, the extension taken from RwRasterGetParent(zRaster) inline
    or before the parent local, zRaster reassigned to its parent with zRasterExt at function level, and the sum as an
    integer (RwUInt32/RwInt32 casts, either order). */

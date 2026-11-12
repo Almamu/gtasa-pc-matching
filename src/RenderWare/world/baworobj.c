@@ -340,15 +340,15 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
             {
                 const RwBool viewPointIsHigher = (GETCOORD(vViewPoint, pspPlane->type) > pspPlane->value);
 
-                if ((goBackToFront && !viewPointIsHigher) || (!goBackToFront && viewPointIsHigher))
-                {
-                    spSect = pspPlane->rightSubTree;
-                    spaStack[++nStack] = pspPlane->leftSubTree;
-                }
-                else
+                if ((goBackToFront && viewPointIsHigher) || (!goBackToFront && !viewPointIsHigher))
                 {
                     spSect = pspPlane->leftSubTree;
                     spaStack[++nStack] = pspPlane->rightSubTree;
+                }
+                else
+                {
+                    spSect = pspPlane->rightSubTree;
+                    spaStack[++nStack] = pspPlane->leftSubTree;
                 }
             }
             else
@@ -374,7 +374,14 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
  * view point's side written as an && / || pair (the original tests goBackToFront and the flag with branches, VC6 xors
  * them for ^) are closer too. Left: position's 0 is stored before the world test (after it, VC6 loses the rest: 84),
  * the side test's branch layout, and the RWERROR path's place. nStack/position/hint/cameraExt/goBackToFront
- * initialised where declared (all combinations) and the loop as `!outside && i < 6` didn't help. */
+ * initialised where declared (all combinations) and the loop as `!outside && i < 6` didn't help.
+ * (rw6a) 47 -> 34 instructions with the side test turned round (the arm that pushes the right subtree first): VC6
+ * then lays out and tail-merges the two arms as the original does. Left: position's 0 is stored before the world test
+ * (set after it, or after the hint's load, VC6 moves world into ebx and adds a slot: 73), and the RWERROR path is
+ * laid out inline before the position store, where the original puts it after the return with its own copy of the
+ * store. Tried with it: either statement order in each arm, if/else for the ternary, a positive test in
+ * SectorsInFrustumAddSpace, the space test and the call in one condition, nNum as a literal, nStack and position
+ * initialised before/after the world test or where declared (all combinations). */
 static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(object);

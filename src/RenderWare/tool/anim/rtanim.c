@@ -441,19 +441,17 @@ RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *i
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes. Under VC6 the loop is right, and what's left is the start:
- * the original works triggered out in eax and only pushes ebp to move it there, after currentTime -= time, where VC6
- * works it out in ebp, pushed on entry, so every later offset is 2 bytes off. Ternary and if/else forms, brackets,
- * declaration order and setting looped later don't move it, nor anim read before the subtraction or the locals
- * initialised where declared. */
+/* triggered starts FALSE and takes the first test with |=, as the loop arm adds the second: VC6 then works it out in
+ * eax and only pushes ebp to keep it, as the original does (with triggered assigned directly, ebp is pushed on entry).
+ * The key frames are interpolated through the SDK's RtAnimKeyFrameInterpolateMacro, which passes the time on the x87
+ * stack. */
 RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 {
     RtAnimAnimation *anim;
-    RwBool triggered;
+    RwBool triggered = FALSE;
     RwBool looped = FALSE;
 
-    triggered =
+    triggered |=
         (interp->currentTime > interp->animCallBackTime) && (interp->currentTime - time <= interp->animCallBackTime);
 
     interp->currentTime -= time;
@@ -494,8 +492,8 @@ RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
                 interpFrameHdr->keyFrame1 = (RtAnimKeyFrameHeader *)interpFrameHdr->keyFrame1->prevFrame;
             }
 
-            interp->keyFrameInterpolateCB(interpFrameHdr, interpFrameHdr->keyFrame1, interpFrameHdr->keyFrame2,
-                                          interp->currentTime, interp->pCurrentAnim->customData);
+            RtAnimKeyFrameInterpolateMacro(interp, interpFrameHdr, interpFrameHdr->keyFrame1, interpFrameHdr->keyFrame2,
+                                           interp->currentTime);
 
             interpFrameHdr = (RtAnimInterpFrameHeader *)((RwUInt8 *)interpFrameHdr + interp->currentInterpKeyFrameSize);
         }
@@ -521,7 +519,6 @@ RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
 /* (rw5a) 31 -> 6 instructions by nd.py with triggered and looped initialised at their declarations, in that order:

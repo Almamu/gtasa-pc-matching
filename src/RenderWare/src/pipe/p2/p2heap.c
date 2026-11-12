@@ -12,6 +12,11 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
 static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
 #ifdef NONMATCHING
+/* (rw6a) Indexing heap->freeBlocks at the end (`&heap->freeBlocks[heap->entriesUsed++]`) gives the original's
+   registers (heap in esi, freeBlocks in edi) but reloads the pointer (4 instructions; `heap->entriesUsed++;` then
+   `[heap->entriesUsed - 1]` also swaps them, 8). A batch of 4752 forms (declaration and load orders, initialised
+   declarations, the realloc's argument, the size test's form, the error arm first or returning, three loop forms,
+   three comparison orders, five end forms, the entries' add apart) leaves the rest at 20. */
 /* (rw3b) Also no change: a while or indexed loop for the fix-up, a ternary or `return &freeBlocks[...]` at the end */
 /* Draft: the code is the original's, but heap and freeBlocks swap registers (esi and edi here, edi and esi in the
  * original). The SDK's p2heap.obj (48 build 9044) has the game's bytes; changing the declarations, the loop, the tests'
