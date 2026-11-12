@@ -504,7 +504,7 @@ float CAESound::GetRelativePlaybackFrequencyWithDoppler()
     if (GetFrontEnd())
         return GetRelativePlaybackFrequency();
 
-    // FAKEMATCH (#FM): the parentheses round each float member give the original's fld/fstp argument copies; bare
+    // FAKEMATCH (#1873): the parentheses round each float member give the original's fld/fstp argument copies; bare
     // members go by mov, and Android's getters spill
     return CAEAudioEnvironment::GetDopplerRelativeFrequency((m_fDistanceFromCameraLastFrame), (m_fDistanceFromCamera),
                                                             m_TimeLastPositionUpdated, m_TimePositionUpdated,

@@ -592,8 +592,8 @@ void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
     CPad::GetPad(0)->StartShake(40000 / nTime, nTime, 0);
 }
 
-#ifdef NONMATCHING
-// not worked through: the frame and the order of the constants differ (data at 31bb).
+// PC sets the push direction and the hit type at the top of each branch (the run-over test's at the top of its block),
+// with the rammed type as the default, and the hit-zone cases run head, midsection, left and right arm
 bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
 {
     const CVector &vPedPos = pPed->GetPosition();
@@ -606,7 +606,8 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     const float fDistLong = DotProduct(vDiff, mat.GetForward());
     const float fDistVert = DotProduct(vDiff, mat.GetUp());
 
-    const float fForwardSpeed = DotProduct(mat.GetForward(), m_pVehicle->m_vecMoveSpeed);
+    // FAKEMATCH (#1873): parentheses round the lone DotProduct call order the stores of the car's dimensions
+    const float fForwardSpeed = (DotProduct(mat.GetForward(), m_pVehicle->m_vecMoveSpeed));
 
     const float fCarWidth = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().x;
     const float fCarLengthToFront = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().y;
@@ -742,7 +743,6 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     m_pVehicle->ApplyMoveForce(vForce);
     return true;
 }
-#endif
 
 // PC's assigns the bonnet's speed in each branch, with no local
 void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
