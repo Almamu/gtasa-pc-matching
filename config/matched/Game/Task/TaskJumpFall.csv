@@ -3,6 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 677f50,src/Game/Task/TaskJumpFall.cpp,??0CTaskSimpleGetUp@@QAE@XZ,matching,32,90,,,,
 677f70,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskSimpleGetUp@@UBEHXZ,matching,16,90,,,,
 677f80,src/Game/Task/TaskJumpFall.cpp,??1CTaskSimpleGetUp@@UAE@XZ,matching,96,90,845f00,32,cc,845f00
+677fe0,src/Game/Task/TaskJumpFall.cpp,?MakeAbortable@CTaskSimpleGetUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,304,90,,,,
 678110,src/Game/Task/TaskJumpFall.cpp,?FinishAnimGetUpCB@CTaskSimpleGetUp@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,32,90,,,,
 678130,src/Game/Task/TaskJumpFall.cpp,??0CTaskComplexGetUpAndStandStill@@QAE@XZ,matching,32,90,,,,
 678150,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskComplexGetUpAndStandStill@@UBEHXZ,matching,16,90,,,,

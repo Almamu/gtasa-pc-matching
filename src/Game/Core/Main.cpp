@@ -118,6 +118,7 @@ public:
     static RwBool PluginAttach();
     static void RenderReallyDrawLastObjects();
     static void RenderWeaponPedsForPC();
+    static void ResetWeaponPedsForPC() { ms_weaponPedsForPC.Clear(); }
     static void SetRenderWareCamera(RwCamera *pCamera);
 };
 class CWaterCannons { public: static void Render(); };
@@ -1027,7 +1028,7 @@ void Idle(void *param)
         RenderScene();
 
         CVisibilityPlugins::RenderWeaponPedsForPC();
-        CVisibilityPlugins::ms_weaponPedsForPC.Clear();
+        CVisibilityPlugins::ResetWeaponPedsForPC();
 
         RenderEffects();
 

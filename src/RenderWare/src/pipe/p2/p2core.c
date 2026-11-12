@@ -511,7 +511,8 @@ RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset
         RwUInt32 exitCode = nodeDef->nodeMethods.nodeBody(node, &_rxExecCtxGlobal.params);
 
         /* FAKEMATCH (#446): Android stores FALSE; the original compares the result with the edi that holds 0 and
-         * stores that, which cl does only when the store is the result itself */
+         * stores that, which cl does only when the store is the result itself. VC6 too: Android's = FALSE (with or
+         * without the local) gives test eax, eax, 2 bytes off */
         if (!exitCode)
         {
             _rxExecCtxGlobal.exitCode = exitCode;

@@ -206,7 +206,6 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed *pPed, const int iPriority, const CEve
             pPed->m_nPedFlags.bStuckUnderCar = false;
             return true;
         }
-        return false;
     }
     return false;
 }

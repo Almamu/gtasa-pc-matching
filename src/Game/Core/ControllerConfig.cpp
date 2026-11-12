@@ -2301,7 +2301,7 @@ void CControllerConfigManager::AffectPadFromKeyBoard()
 
     gtaTranslateShiftKey(&ks, 0);
 
-    if (!CPad::m_bMapPadOneToPadTwo)
+    if (!CPad::GetMapPadOneToPadTwo())
     {
         if (!FrontEndMenuManager.m_field5c)
             ProcessKeyDown = true;
@@ -2330,7 +2330,7 @@ void CControllerConfigManager::AffectPadFromMouse()
     RwInt32 KeyFromArrayMouse;
     bool ProcessMouseDown = false;
 
-    if (!CPad::m_bMapPadOneToPadTwo)
+    if (!CPad::GetMapPadOneToPadTwo())
     {
         if (!FrontEndMenuManager.m_field5c)
             ProcessMouseDown = true;

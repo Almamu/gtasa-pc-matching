@@ -197,6 +197,7 @@ public:
     static void Init();
     static void Process();
     static void RemoveScriptTextureDictionary();
+    static void Shutdown() { RemoveScriptTextureDictionary(); }
     static void StartTestScript();
     static void UndoBuildingSwaps();
     static void UndoEntityInvisibilitySettings();
@@ -1040,7 +1041,7 @@ bool CGame::Shutdown()
     CTaskSimpleFight::Shutdown();
     CTaskSimpleClimb::Shutdown();
     CPedAttractor::Shutdown();
-    CTheScripts::RemoveScriptTextureDictionary();
+    CTheScripts::Shutdown();
 
     CMBlur::MotionBlurClose();
     CdStreamRemoveImages();

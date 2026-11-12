@@ -5243,6 +5243,11 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle,
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) The original's [esp + 0x68] is also the hidden return slot the call is given, so its ClosestNode
+// copy shares the return temporary's slot (and ClosestDistance's); ours gets a slot of its own. Initialising
+// ClosestNode at its declaration makes cl construct the result straight into it (357 bytes). Also no change: NeighLoop
+// declared in its for, CarFrontX/Y, Distance, ClosestDistance or Buffer declared where they're set, the float
+// declarations first.
 // One byte differs: the closest node FindNodeClosestToCoorsFavourDirection returns is also stored, never to be read, in
 // the stack slot ClosestDistance uses later ([esp + 0x68], pVehicle's own slot) where this puts it in CandidateNode's
 // ([esp + 0x14]). The swap and the lanes are written as the original stores them. Tried: other declaration orders and
