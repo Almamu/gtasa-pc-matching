@@ -126,18 +126,18 @@ void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float fTimeStep, bool bOn
     AnimBlendUpdateData animBlendUpdateData;
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
     CAnimBlendAssociation *pAssociation;
+    int32 index;
     float averageTime = 0.0f;
     float blendSum = 0.0f;
 
     gpAnimBlendClump = pAnimBlendClump;
 
-    // FAKEMATCH (#664): index after pList, so the floats' zeros stay immediates and the null test can use ebx
     ListLink *pList = pAnimBlendClump->m_list.pNext;
-    int32 index = 0;
     if (pList == NULL)
         return;
 
     animBlendUpdateData.includePartial = FALSE;
+    index = 0;
 
     do
     {
