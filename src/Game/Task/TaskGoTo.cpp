@@ -1428,6 +1428,8 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the lea stays.
 // (ntiny, 2026-11-12) The base is picked by cl's own operand order (see ProcessAnimGroups in PlayerPed.cpp): the
 // index*12 kept from the first Get goes first whatever the source says. Also no change: the route through a CPointRoute
 // * local, (*m_pPointRoute).Get(index), a const reference to the point (3 bytes).
@@ -3744,15 +3746,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
     }
 }
 
-#ifdef NONMATCHING
-// Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the
-// stack after the loops), where cl leaves it in ecx and saves ebx later; the second loop's unrolled body and the
-// epilogues' pops follow from that. The code is otherwise the same.
-// Also unchanged (464 bytes, 2026-11-11): 1-8 valued dummy locals, every parentheses search, N read before the size
-// test, no else after the early return, GetSubTaskType() passed directly.
-// Also unchanged (p2d): N read first and tested (with or without braces), `GetSize() == 0`, a CVector copy for vPos
-// (901), p hoisted.
-// Also tried (p3b): the size test turned round with the TASK_NONE return after the body (885), one return of a local (464).
 CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -3794,9 +3787,10 @@ CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
             }
         }
 
+        // reset before the test, not inside it as Android has it: cl keeps `this` in ebx from the prologue only then
+        fMinDist = FLT_MAX;
         if (-1 == iBestProgress)
         {
-            fMinDist = FLT_MAX;
             for (i = 0; i < N; i++)
             {
                 CVector vDiff;
@@ -3825,7 +3819,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
         }
     }
 }
-#endif
 
 CTask *CTaskComplexFollowPatrolRoute::ControlSubTask(CPed *pPed)
 {
@@ -3891,6 +3884,9 @@ CTask *CTaskComplexGotoDoorAndOpen::Clone() const
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: every combination of posn, target1 and target2 (both arms) declared then assigned, and
+// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
+// callee, accessor subsets, 1-7 valued-local probes): none closer.
 // 11 bytes long: the original stores the first target into m_target1 only after computing the second, from the same
 // stack temporary, and the two branches' stores merge; here each branch's targets get their own temporaries. Writing
 // the targets straight into the members, through locals declared before the if, or as conditionals all came out

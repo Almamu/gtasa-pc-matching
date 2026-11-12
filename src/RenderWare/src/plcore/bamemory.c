@@ -144,6 +144,7 @@ RwUInt32 RwFreeListGetFlags(RwFreeList *freeList)
 }
 
 #ifdef NONMATCHING
+/* (rw29) Nor heapEntries and link initialised at their declarations. */
 /* The SDK's bamemory.obj (48 build 9044) has the game's bytes. That compiler keeps checkEntries in freeList's argument
    slot and heapEntries in a slot of its own (push ecx), where cl 13 gives it a frame of two locals (sub esp, 8), so the
    registers are allocated differently throughout; it also moves the checkEntries -= 8 of a full byte to the end. VC6

@@ -368,17 +368,21 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     return true;
 }
 
-// Draft: the same calls in the same order, but a frame 0x18 bytes larger (two CVectors: the original keeps BoundBoxMax
-// in the slot Diff had), which moves every stack offset, and the registers and scheduling around the Multiply3x3s,
-// the car flags (the original reads byte 0x42c before 0x428) and the barrier loop (it keeps MI in ebp). From Android's
-// source, the original's order is ModelIndex == 433 before bGangRoadBlock, AlongLine += at the top of each placing
-// branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f), SetTotalDamage before the
-// blow-up, bStartFire cleared before the gang test, and if/else for NumPedsForRoadBlock and PedsPositionForRoadBlock.
-// Diff as a temporary or a block-scoped local, and other flag orders, didn't change the frame.
-// VC10 (Steam's 466360, certain) gives Steam's bytes up to the barrier loop with Android's `z += 0.3f - BoundBoxMin.x`
-// and bNeverUseSmallerRemovalRange set before the two flags that are cleared (the cl 13 original also reads byte 0x42c
-// first); from there Steam keeps the barriers' Gap in bGangRoadBlock's dead slot and NumObjects in edi, where VC10 gives
-// Gap a slot of its own (a frame 4 bytes larger) and NumObjects esi, as if the barriers' Gap were a variable of its own
+// Draft. Both frames are right (0x10c with cl 13, 0x108 with VC10, Steam's 466360, certain) once the barriers' matrix
+// is written member by member, as the cars' is (Android assigns CVector temporaries to its forward and up rows, which
+// cl 13 and VC10 both give 0x18 and 4 more bytes of frame for, and VC10 copies through integer registers outside the
+// loop). With the AutoPilot lanes stored OldLane first (`NewLane = OldLane = 0`, the compact exe's store order: the
+// right-hand one is stored first, as with CruiseSpeed and ActualSpeed) and bNeverUseSmallerRemovalRange set after the
+// AutoPilot fields, as Android has it, VC10 is 48 bytes off Steam, all the operand order of an fadd: z of
+// BoxMinTrans/BoxMaxTrans += GetTranslate() and the barriers' Point1 + AlongLine * DiffUnit + 5.0f * TowardPlayerUnit.
+// cl 13 is 549 to 646 bytes off, 87 to 97 instructions: the dot product with TowardPlayerUnit, every += of
+// GetTranslate() (the compact exe loads the box first) and the cars' z adjustment. There the two compilers disagree:
+// cl 13 gives the compact exe's `fld z; fsub min; fadd 0.3` only for `z = z - BoundBoxMin.x + 0.3f`, which takes VC10
+// from Steam's `fld min; fsubr 0.3; fadd z` (Android's `z += 0.3f - BoundBoxMin.x`), so Android's stays.
+// From Android's source, the original's order is ModelIndex == 433 before bGangRoadBlock, AlongLine += at the top of
+// each placing branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f), SetTotalDamage
+// before the blow-up, bStartFire cleared before the gang test, and if/else for NumPedsForRoadBlock and
+// PedsPositionForRoadBlock.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CMatrix::SetTranslateOnly (460c50) for this
 // function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, Bool bGangRoadBlock)
@@ -652,12 +656,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
                 CCarCtrl::JoinCarWithRoadSystem(pNewCar);
 
-                pNewCar->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
                 pNewCar->m_nVehicleFlags.bEngineOn = false;
                 pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
                 pNewCar->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-                pNewCar->AutoPilot.OldLane = pNewCar->AutoPilot.NewLane = 0;
+                pNewCar->AutoPilot.NewLane = pNewCar->AutoPilot.OldLane = 0;
                 pNewCar->AutoPilot.CruiseSpeed = pNewCar->AutoPilot.ActualSpeed = 0;
+                pNewCar->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
                 pNewCar->m_nVehicleFlags.bIsLocked = false;
 
                 bStartFire = false;
@@ -779,11 +783,15 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
             OurMat.SetUnity();
             OurMat.SetTranslate(0.0f, 0.0f, 0.0f);
-            OurMat.GetForward() = CVector(DiffUnit.y, -DiffUnit.x, 0.0f);
-            OurMat.GetRight().x = DiffUnit.x;
-            OurMat.GetRight().y = DiffUnit.y;
-            OurMat.GetRight().z = DiffUnit.z;
-            OurMat.GetUp() = CVector(0.0f, 0.0f, 1.0f);
+            OurMat.xy = DiffUnit.y;
+            OurMat.yy = -DiffUnit.x;
+            OurMat.zy = 0.0f;
+            OurMat.xx = DiffUnit.x;
+            OurMat.yx = DiffUnit.y;
+            OurMat.zx = DiffUnit.z;
+            OurMat.xz = 0.0f;
+            OurMat.yz = 0.0f;
+            OurMat.zz = 1.0f;
 
             RandomRot = ((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.003f;
             OurMat.RotateZ(RandomRot);
@@ -823,9 +831,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 }
 
 // Draft: the same code, laid out differently. The original puts the code after the node loop (bGenerateDynamicRoadBlocks
-// = false and the script road blocks) straight after the pNode->Width branch, and the paired-node search and the
-// InOrOut = false blocks after it; cl keeps them in source order, and ListNode lands in edi rather than ebp. The
-// branches inverted, or the Width branch ending in continue, didn't change it
+// = false and the script road blocks) straight after the pNode->Width branch, and the paired-node search and one
+// InOrOut = false block, which all five failed distance tests jump to, after it; cl keeps them in source order. VC10 lays
+// Steam's 467280 (certain) out the same way as the compact exe, so it's the source's. Both compilers test the two
+// GetRoadBlockNodeInfo results with `test al, al` (Android's `== true` gives `cmp al, 1` and cost cl 13 250 more
+// instructions) and compare ListNode with ListNode2 that way round (du5). The branches inverted (again without
+// `== true`: 350 instructions worse on cl 13), or the Width branch ending in continue, didn't change the layout
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
@@ -885,7 +896,7 @@ void CRoadBlocks::GenerateRoadBlocks()
 
                             if ((CGeneral::GetRandomNumber() & 127) < FindPlayerWanted(-1)->m_nChanceOnRoadBlock)
                             {
-                                if (GetRoadBlockNodeInfo(Node, Width, VecAlongRoadBlock) == true)
+                                if (GetRoadBlockNodeInfo(Node, Width, VecAlongRoadBlock))
                                 {
                                     if (pNode->Width)
                                     {
@@ -905,7 +916,7 @@ void CRoadBlocks::GenerateRoadBlocks()
                                         {
                                             Node2 = RoadBlockNodes[ListNode2];
 
-                                            if (ListNode2 != ListNode && !InOrOut[ListNode2] &&
+                                            if (ListNode != ListNode2 && !InOrOut[ListNode2] &&
                                                 ThePaths.IsRegionLoaded(Node2))
                                             {
                                                 pNode2 = ThePaths.FindNodePointer(Node2);
@@ -918,8 +929,7 @@ void CRoadBlocks::GenerateRoadBlocks()
 
                                                     if (DiffY > -30.0f && DiffY < 30.0f)
                                                     {
-                                                        if (GetRoadBlockNodeInfo(Node2, Width2, VecAlongRoadBlock2) ==
-                                                                true &&
+                                                        if (GetRoadBlockNodeInfo(Node2, Width2, VecAlongRoadBlock2) &&
                                                             Width == Width2 &&
                                                             CMaths::Abs(DotProduct(VecAlongRoadBlock,
                                                                                    VecAlongRoadBlock2)) > 0.7f)

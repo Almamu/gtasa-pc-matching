@@ -557,6 +557,10 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 }
 
+/* (rw27, VC6) The original's numStreams sits in memory through the declaration code (loaded into edx at each use)
+   and in ebx after RwD3D9CreateVertexDeclaration. Counting the empty streams off in a second variable from there
+   (numUsed = numStreams) puts numStreams in memory, but grows the code to 0x737 bytes and moves the other slots; not
+   kept */
 /* (rw25, VC6) The destroy loop as a for with the stream pointer set at the top of each pass gives the original's loop
    exactly (a pointer to the streams' stride, counted down from 2; the do/while, written for cl 13, or the streams
    indexed in a for give a pointer to the stream and the frame's slots one place off): 0x721 bytes against 0x720, 1547

@@ -250,7 +250,8 @@ static RwCamera *WorldCameraEndUpdate(RwCamera *camera)
     return cameraExt->oldEndUpdate(camera);
 }
 
-/* inlined into WorldCameraSync (a draft), so it has no address of its own */
+/* inlined into WorldCameraSync (a draft), so it has no address of its own. (rw29) position = 0 at its declaration
+   (first or after nStack) and the sector stored at the index with position++ on its own line: byte-identical */
 static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];

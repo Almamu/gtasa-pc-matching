@@ -1094,6 +1094,10 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // first test, and the else's two GetEventType calls come out in the first test's order (pHighest's first, compared as
 // `cmp [ebp - 4], eax`), where VC10 calls pCurrent's first. Tried in VC10: membership after the first if, `!= NULL`,
 // `== false`, Android's else-if, its operands swapped, `!(a != b)`, a nested if, CanBeInterruptedBySameEvent first.
+// (du6, 2026-11-12) The compact exe's else calls pCurrent's GetEventType first, as this does, so on that the two exes
+// disagree. Android's else-if, without the locals, gives VC10 the same bytes as this; with the operands swapped VC10
+// calls in Steam's order but loads pCurrent's base first and compares `cmp eax, [ebp - 4]`. GetCurrentEvent() in the
+// first test and membership after it are worse on both sides.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

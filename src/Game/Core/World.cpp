@@ -3127,6 +3127,8 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the frame stays.
 // Frame layout only: the original has OurColData at esp+0x64 and OurMat at 0x94, this has them the other way round, so
 // every reference to either is a disp32 where the original has a disp8 (or the reverse), 0xf bytes of size in all. The
 // code is otherwise the same instruction for instruction (the bound sphere's centre set from a CVector temporary, as the
@@ -4105,10 +4107,8 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
                             // from, and the shot comes in at least 30 degrees off the car's length
                             float fDotProdShot =
                                 DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
-                            // FAKEMATCH (#1719): without the parentheses round the call, cl multiplies the hit
-                            // vector's x in place where the original keeps a dead copy of it on the FPU stack
-                            float fDotProdHit = (DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
-                                                            pEntity8->GetMatrix().GetRight()));
+                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
+                                                            pEntity8->GetMatrix().GetRight());
                             if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) ||
                                 (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
                             {

@@ -534,39 +534,25 @@ bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed *pPed) const
         return false;
 }
 
-// FAKEMATCH (#1897): Android reads pVehicle->m_pMat->GetRight() directly; only a reference to the matrix in each case
-// keeps its pointer in esi, so cl tail-merges the cases in pairs as the original does
 CVector CTaskComplexHitPedWithCar::ComputeEvasiveStepMoveDir(const CPed &ped, CVehicle *pVehicle)
 {
     CVector vMoveDir;
     switch (CPedGeometryAnalyser::ComputeEntityHitSide(ped, *pVehicle))
     {
     case 1:
-    {
-        const CMatrix &mat = *pVehicle->m_pMat;
-        vMoveDir = mat.GetRight();
+        vMoveDir = pVehicle->GetMatrix().GetRight();
         vMoveDir *= -1.0f;
         break;
-    }
     case 2:
-    {
-        const CMatrix &mat = *pVehicle->m_pMat;
-        vMoveDir = mat.GetForward();
+        vMoveDir = pVehicle->GetMatrix().GetForward();
         vMoveDir *= -1.0f;
         break;
-    }
     case 3:
-    {
-        const CMatrix &mat = *pVehicle->m_pMat;
-        vMoveDir = mat.GetRight();
+        vMoveDir = pVehicle->GetMatrix().GetRight();
         break;
-    }
     case 0:
-    {
-        const CMatrix &mat = *pVehicle->m_pMat;
-        vMoveDir = mat.GetForward();
+        vMoveDir = pVehicle->GetMatrix().GetForward();
         break;
-    }
     }
     return vMoveDir;
 }
@@ -612,8 +598,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     const float fDistLong = DotProduct(vDiff, mat.GetForward());
     const float fDistVert = DotProduct(vDiff, mat.GetUp());
 
-    // FAKEMATCH (#1873): parentheses round the lone DotProduct call order the stores of the car's dimensions
-    const float fForwardSpeed = (DotProduct(mat.GetForward(), m_pVehicle->m_vecMoveSpeed));
+    const float fForwardSpeed = DotProduct(mat.GetForward(), m_pVehicle->m_vecMoveSpeed);
 
     const float fCarWidth = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().x;
     const float fCarLengthToFront = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().y;
@@ -1059,8 +1044,7 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
 
     int side = CPedGeometryAnalyser::ComputeEntityHitSide(*pPed, *m_pVehicle);
     if (side != -1)
-        // FAKEMATCH (#1784): parentheses round the call; without them dists[side] is added before the x term
-        distToClosestSide = (DotProduct(normals[side], pPed->GetPosition())) + dists[side];
+        distToClosestSide = DotProduct(normals[side], pPed->GetPosition()) + dists[side];
     else
         distToClosestSide = 0.0f;
 
@@ -1068,9 +1052,7 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
     {
         for (s = 0; s < 4; s++)
         {
-            // FAKEMATCH (#1784): a local only for the count of valued locals (the x term's operand order)
-            float fDot = DotProduct(normals[s], m_vTargetPos);
-            dot_dists[s] = fDot + dists[s];
+            dot_dists[s] = DotProduct(normals[s], m_vTargetPos) + dists[s];
             if (dot_dists[s] >= 0.0f)
                 break;
         }

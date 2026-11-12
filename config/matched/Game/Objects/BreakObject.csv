@@ -14,7 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 59de40,src/Game/Objects/BreakObject.cpp,?DoCollisionResponse@BreakObject_c@@QAEXPAUBreakGroup_t@@MPAURwV3d@@M@Z,matching,944,90,,,,
 59e1f0,src/Game/Objects/BreakObject.cpp,?DoCollision@BreakObject_c@@QAEXPAUBreakGroup_t@@M@Z,matching,48,90,,,,
 59e220,src/Game/Objects/BreakObject.cpp,?Update@BreakObject_c@@QAEXM@Z,matching,608,90,,,,
-59e480,src/Game/Objects/BreakObject.cpp,?Render@BreakObject_c@@QAEXE@Z,nonmatching,416,00,,,,
+59e480,src/Game/Objects/BreakObject.cpp,?Render@BreakObject_c@@QAEXE@Z,matching,416,90,,,,
 59e620,src/Game/Objects/BreakObject.cpp,??0BreakManager_c@@QAE@XZ,matching,32,90,,,,
 59e640,src/Game/Objects/BreakObject.cpp,??1BreakManager_c@@QAE@XZ,matching,16,90,,,,
 59e650,src/Game/Objects/BreakObject.cpp,?Init@BreakManager_c@@QAEEXZ,matching,16,90,,,,

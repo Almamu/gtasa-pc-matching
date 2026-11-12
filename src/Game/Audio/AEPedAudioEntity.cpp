@@ -188,6 +188,9 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: each shared case label split off with its own copy of the body, and statement-level
+// batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee,
+// accessor subsets, 1-7 valued-local probes): still 2 bytes.
 // (ntiny, 2026-11-12) Also no change: each clamp written as an if on a local (4 bytes), a `return` after either or both
 // stores, or for the whole case.
 // 2 bytes differ: both swim-wake branches end in the same store and return, and the original keeps the first one's
@@ -294,6 +297,10 @@ void CAEPedAudioEntity::Terminate()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: Android's shared `case` labels (range test) alone or with a NOT_PLAYING case or a
+// `default`, the labels the other way round, a `return` in the first case, and statement-level batch variants (adjacent
+// swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee, accessor subsets, 1-7
+// valued-local probes): still 18 bytes.
 // 18 bytes differ, 3 in each of the six bank switches: where the slot is still playing, the original pushes both of
 // CancelSoundsInBankSlot's arguments before loading `this`, and here `this` is loaded between them. The two cases have
 // a block each and are merged (the original's `dec`/`je`/`dec`/`jne`; one case label for both gives a range test

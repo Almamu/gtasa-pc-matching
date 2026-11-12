@@ -1968,6 +1968,8 @@ void CHud::DrawAreaName()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // 43 bytes off. The instructions are the original's but some are scheduled differently: push ecx before or after the
 // fild of the screen width for SetScale's first argument, the cdq and the push of m_Message in the widescreen
 // PrintString, and the vital-stats branch's x (the parentheses round that x took it from 177 bytes to 43; a greedy
