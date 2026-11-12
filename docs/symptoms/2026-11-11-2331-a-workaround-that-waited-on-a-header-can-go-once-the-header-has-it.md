@@ -24,4 +24,4 @@ workaround's register or operand-order tie having moved with header changes sinc
 (45ba90) and `CReplay::ProcessPedUpdate` (45ca70) match copying `pVehicle->GetMatrix()` / `pPed->GetMatrix()` without
 #1066's `(const CVehicle *)` cast, and `CVehicle::PossiblyDropFreeFallBombForPlayer` (6e07e0) matches Android's text
 outright (#1161's matrix reference, x-offset local and per-component sums gone). Retrying each tag's Android form on
-current main, before any new lever, is cheap: of 22 such retries that day these three were the only ones to come right.
+current main, before any new lever, is cheap: of about twenty such retries that day these three functions were the only ones to come right.
