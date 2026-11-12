@@ -340,10 +340,9 @@ CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pP
     return pSubTask;
 }
 
-// A draft, compiled outside NONMATCHING as the only out-of-line caller of ComputeSeekPos, whose copy (496dc0) matches;
-// its asm is still what's linked. Now that ProcessCommands1700To1799's new instantiates it, it's in the state of
-// script10.cpp's copy (46f800), with the attach test before the boat test as that copy found: 202 bytes off, the first
-// at +f4 (a jump over code that ends up a byte shorter), and 0x654 bytes against 0x660
+// Matches as script10.cpp's copy (46f800) does: the in-water test sets pBoatStandingOn to NULL again, and the tired arm's
+// else is CreateSubTask(TASK_FINISHED) (inlined to NULL, it gives the original's ten extra unwind states). Compiled
+// outside NONMATCHING as the only out-of-line caller of ComputeSeekPos, whose copy (496dc0) matches
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {
@@ -354,7 +353,9 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
         CPed *pTargetPed = (CPed *)m_pEntity;
         if (CPedGroups::AreInSameGroup(pPed, pTargetPed))
         {
-            if (!pTargetPed->m_nPhysicalFlags.bIsInWater)
+            if (pTargetPed->m_nPhysicalFlags.bIsInWater)
+                pBoatStandingOn = NULL;
+            else
             {
                 if (pTargetPed->m_pGroundPhysical && pTargetPed->m_pGroundPhysical->GetIsTypeVehicle() &&
                     (pPed->m_pGroundPhysical == pTargetPed->m_pGroundPhysical ||
@@ -427,7 +428,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
                 if (m_bPlayTiredAnim)
                     pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_TIRED, pPed);
                 else
-                    pReturnTask = NULL;
+                    pReturnTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             }
         }
         else if (m_scanTimer.IsOutOfTime())

@@ -712,6 +712,12 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // (cl folds them to the same literals), the test as <= / >=, the parentheses search (nothing moves).
 // Also tried (pass 2, 2026-11-11): the sum as `choice - 54 + motion`, `motion - 54 + choice`, an offset local, `+=` on
 // the local, an AssocGroupId local and int32 casts on the operands: the lea keeps eax as its base.
+// (na6, 2026-11-12) Not a count: 0 to 64 `struct ZzPadN;` lines at the top of the file leave the byte. In small tests
+// the base is the operand cl computes later when both are named locals (`int m = g(); int x = gx; ... m + x` gives
+// [x + m], with x loaded after the call), but a local held across the call always becomes the index, in over 40 spellings
+// (member or plain function, sum in a return, a store, a compare or an argument, `+=`/`-=` chains, a ternary, unsigned,
+// an inline's parameters, valued dead locals 0 to 69 ahead of it). In the whole original exe this is the only
+// `call; lea r, [callee-saved + eax + k]` of cl 13's code where the callee-saved register isn't a second call's result.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;

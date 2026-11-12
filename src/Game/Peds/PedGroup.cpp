@@ -1098,6 +1098,11 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // disagree. Android's else-if, without the locals, gives VC10 the same bytes as this; with the operands swapped VC10
 // calls in Steam's order but loads pCurrent's base first and compares `cmp eax, [ebp - 4]`. GetCurrentEvent() in the
 // first test and membership after it are worse on both sides.
+// (na6, 2026-11-12) Not the valued-locals count: 0 to 40 `int zzN = 0;` probes at the top of the body keep the 2 bytes
+// (every 8th count, 1, 9, 17, ..., is 11 bytes). Both sides compare bResync with the zero kept in ebx (`cmp al, bl`),
+// so the zero was already a register when the original threaded its last unrolled pass past the test. In a cut-down
+// copy (scratch), with or without a block ahead of the loop, cl keeps all eight `mov reg, 1` and tests the register
+// with `test`, not against a zero register: no copy threads the last pass.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

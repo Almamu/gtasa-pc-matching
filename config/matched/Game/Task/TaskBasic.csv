@@ -509,7 +509,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6394d0,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleTriggerLookAt@@UAEPAXI@Z,matching,32,90,,,,
 6394f0,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleClearLookAt@@UAEPAXI@Z,matching,32,90,,,,
 639510,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseClosestFreeScriptedAttractor@@UAEPAXI@Z,matching,32,90,,,,
-639530,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,304,90,8412c0,64,cc,8412c0
+639530,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,matching,304,90,8412c0,64,cc,8412c0
 639660,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseMobilePhone@@UAEPAXI@Z,matching,32,90,,,,
 639680,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseGoggles@@UAEPAXI@Z,matching,32,90,,,,
 6396a0,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexInWater@@UAEPAXI@Z,matching,32,90,,,,

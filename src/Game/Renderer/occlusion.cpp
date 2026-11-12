@@ -528,6 +528,11 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 }
 
 #ifdef NONMATCHING
+// (gp3e, 2026-11-12) Statement generators: the last corner's vTest sunk into both arms of the if (!bVisible) after it
+// (a dead copy in an added else) is 51 normalised against 152 (most registers become the original's, but the end loses
+// bVisible's flag in bl and the frame is 0xc4): not kept, it isn't natural. The three corner blocks after the first,
+// each as now, with vTest inside the if, or as one if (!bVisible && (...)) (all 27 combinations): 152 or worse.
+// Android's text is this.
 // The same instructions, in another register allocation: the original keeps the occluder in ebp, the col model in edi
 // and OnScreenCoors.y in ebx across the first two calls, and spills the model info to the stack (a frame of 0xac);
 // this keeps the occluder in edi, the col model in ebx and the model info in ebp, reloading both coordinates (0xa8).

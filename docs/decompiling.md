@@ -253,8 +253,9 @@ limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compile
 `cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no switch or
 environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the normal inliner,
 with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
-on first use and runs it. Its output for ordinary compiles was the same as the stock compiler's in 32 test builds without debug
-info, but it's only for finding things out: the build never uses it, and a result has to come from `try-func.py`.
+on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps for the twelve
+files tried last (the build's flags with `/DNONMATCHING`), but it's only for finding things out: the build never uses it, and
+a result has to come from `try-func.py`.
 
 Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
 
@@ -278,8 +279,47 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
-It also logs the constant temporaries behind the symbol-number windows, as in the next section. It doesn't cover the register
-allocator itself or block layout, which have no trace to turn on.
+It also logs the constant temporaries behind the symbol-number windows, as in the next section, and the register
+allocator's choices for the integer registers. It doesn't cover block layout or the x87 stack.
+
+### The register allocator
+
+For each function the allocator (`P2\color.c`, `1072311b` in `C2.DLL`) sorts the live ranges of each register class by a
+priority, takes them off one at a time, and gives each the free register with the lowest score. A `colour` line names the
+function, then each live range gets a `node` line as it's taken off and a `pick` line with the score of each register
+still free for it:
+
+```
+C2LOG:	colour GetTexturePoolsMemoryUsed
+C2LOG:	node class=0 id=5 _pPool$61702 prio=51 order=16 weight=18 free: esi edi ebx ebp prefer: ecx:1
+C2LOG:	pick id=5 esi=0 edi=0 ebx=0 ebp=0 -> esi
+C2LOG:	node class=0 id=4 _i$ prio=31 order=12 weight=10 free: edi ebx ebp
+C2LOG:	pick id=4 edi=0 ebx=0 ebp=0 -> edi
+C2LOG:	node class=0 id=2 _total$ prio=23 order=13 weight=10 free: ebx ebp prefer: eax:2
+C2LOG:	pick id=2 ebx=0 ebp=0 -> ebx
+C2LOG:	node class=0 id=1 tv0 prio=0 order=0 weight=-1 free: eax ecx edx esi ebx ebp prefer: ebx:1
+C2LOG:	memory id=1
+```
+
+- Names are the listing's: `_i$` is a local or parameter, `$T<n>` a front-end temporary, `tv<n>` one of C2's own.
+- The order is `prio`, highest first, and a tie goes to the lower `order` (the place of the range's last reference, counted
+  in instructions). `prio` is the sum, over the blocks where the range is referenced, of the block's weight times its
+  references (a read and a write each count), less the weight of each block it's live through without a reference. Block
+  weights grow with loop depth (8 in a simple loop against 1 to 4 outside), so a reference in a loop counts several times one
+  outside, and a parameter or a `this` that's only used late, after many tests, can end up negative.
+- `free` is what's left of the class's registers once the ranges it interferes with have theirs, in the class's order:
+  `eax ecx edx esi edi ebx ebp` for class 0. A range that lives across a call has no `eax ecx edx`.
+- The scores start at 0. `prefer` lowers them: copies to or from a fixed register, like `this` arriving in `ecx` or a value
+  returned in `eax`, give that register `-weight`. A range not yet coloured with only one register free adds 100 times its
+  weight to that one, to keep it for it. The pick is the lowest score, and a tie goes to the register first in the order,
+  which is why, with nothing else in play, the first range across calls gets `esi`, the next `edi`, then `ebx` and `ebp`.
+- `memory` means the range stays in memory, its `weight` not being positive; `none` means no register was free (and C2
+  splits or spills it and colours the function again); `later` that it went back into the list.
+
+So two registers swapped between two ranges is two ranges taken off in the other order: compare their `prio` and `order`.
+What moves `prio` is a reference in another block, or one fewer: the same instructions can come from IL with more or fewer
+references to a variable, as when its value is reused from the copy of a global it was loaded from. The integer allocation
+doesn't depend on symbol numbers, and floating-point operand order isn't decided here.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.

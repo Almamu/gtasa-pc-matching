@@ -10312,6 +10312,9 @@ static TweakFloat fTweakFOV = 1.1f;
 static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
 
 #ifdef NONMATCHING
+// (gpl2, 2026-11-12) Still 21 differing instructions (nd.py). In the mouse arm, StickAlphaOffset's statement before
+// StickBetaOffset's gives 13 (but splits the join from the keyboard arm's), the scale as a local 17; a parentheses search
+// over the function's top (pg2) and 1-8 valued-local probes changed nothing.
 // Only the mouse arm differs: the original works out fStickX and fStickY first and keeps them on the x87 stack while it
 // multiplies the FOV scale in, where cl computes the FOV scale first and each stick value at its use. Tried: the scale as
 // a local, written out, as FOV / 80, in other groupings and orders, the two offsets the other way round and the sticks

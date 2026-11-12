@@ -555,6 +555,9 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (tiny3, 2026-11-12) The x87 stack holds the same values in the same slots as the original's at the join after the
+// switch; only which operand of each add is copied (fld) differs, so the family is cl's commutative operand order,
+// like FightHitCar's (61d0b0) products. Not worked further.
 // Also tried (gp3b, 2026-11-12, batch variants, ~400 compiled): every gen.py generator with a 3-round greedy
 // (break/return, else forms, arm flips, sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round every
 // call of each callee, case splits, 1-8 valued-locals probes): no variant below 13 normalised instructions. With every

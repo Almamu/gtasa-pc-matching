@@ -24,7 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4416c0,src/Game/Control/gamelogic.cpp,?IsSkipWaitingForScriptToFadeIn@CGameLogic@@SA_NXZ,matching,32,90,,,,
 4416e0,src/Game/Control/gamelogic.cpp,?IsPointWithinLineArea@CGameLogic@@SA_NPAVCVector@@HV2@@Z,matching,144,90,,,,
 441770,src/Game/Control/gamelogic.cpp,?SetPlayerWantedLevelForForbiddenTerritories@CGameLogic@@SAX_N@Z,matching,368,90,,,,
-4418e0,src/Game/Control/gamelogic.cpp,?CalcDistanceToForbiddenTrainCrossing@CGameLogic@@SAMVCVector@@0_NPAV2@@Z,nonmatching,656,90,,,,
+4418e0,src/Game/Control/gamelogic.cpp,?CalcDistanceToForbiddenTrainCrossing@CGameLogic@@SAMVCVector@@0_NPAV2@@Z,matching,656,90,,,,
 441b70,src/Game/Control/gamelogic.cpp,?FindCityClosestToPoint@CGameLogic@@SAHVCVector@@@Z,matching,160,90,,,,
 441c10,src/Game/Control/gamelogic.cpp,?LaRiotsActiveHere@CGameLogic@@SA_NXZ,matching,240,90,,,,
 441d00,src/Game/Control/gamelogic.cpp,?StorePedsWeapons@CGameLogic@@SAXPAVCPed@@@Z,matching,48,90,,,,

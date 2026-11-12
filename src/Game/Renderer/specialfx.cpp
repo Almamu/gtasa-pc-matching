@@ -885,6 +885,16 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 // m_pointDir, and m_pointDir += CVector(m, m, m)
 // Also tried (p2c, 2026-11-12): a CCheckpoint pointer local for the type-5 block, `(m_multiSize)`, `(m_pointDir).y`,
 // and x as `(m + x)` with y as `y + m`: still 2 bytes.
+// (na8, 2026-11-12) The three adds' orders follow a count over the whole function, period 4 (symptom
+// 2026-11-12-1543-cl13-...): stores of a global after the loop change them as much as statements ahead. Android's
+// three += give x m-first, y y-first, z z-first, and no form of the three statements gives the original's mix (the
+// 125 forms only give mmm, mvv, vvv). Three stores after the loop with the brackets, or the type-6 and type-7 if/elses as
+// one select store each (`m = rot ? m + c : m - c`) with plain +=, give the original's adds, but the select changes
+// those blocks (fst with no reload, where the original reloads after fstp). Tried and unchanged: 0 to 60 struct
+// declarations ahead of the file (every fourth count), `playerPos` assigned after its declaration, x and y declared then assigned, `x = x * -1.0f` and
+// `x = -1.0f * x`, the printf arm without the else or with the test inverted, `== true`/`== false` for the flag tests.
+// Android's form with z's brackets dropped is the natural one; what the original has elsewhere to give the count isn't
+// found
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
@@ -1975,6 +1985,11 @@ void CBrightLights::Render()
 #endif
 
 
+// (tiny4, 2026-11-12) 32 normalised instructions to 19 (in place) with fLinearVolumeScalingFactor worked out in each
+// arm of the IntersectionPoint.x test, after it, as the original does (it keeps Dist in a stack slot for that), not
+// before it. Left: the product order of Point1's z and y dot products and three pairs of swapped stack slots. Not
+// moved by: every order of each point's three dot products (36), every declaration order of the three CVectors and the
+// float locals, brackets round every assignment's right side, comparison side and product (pg2.py, greedy).
 // A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
 // (the matching build compiles it but doesn't link it, as it isn't accepted).
 // The original works out each point's camera-space x, z and y in that order, as here (Android's order is x, y, z).
@@ -2037,10 +2052,9 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
 
             if (Dist < 2.0f)
             {
-                fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
-
                 if (IntersectionPoint.x < 0.0f)
                 {
+                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
                     if (fLinearVolumeScalingFactor == 0.0f)
                         fVolumeScalingFactorDB = -100.0f;
                     else
@@ -2055,6 +2069,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
                 }
                 else
                 {
+                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
                     if (fLinearVolumeScalingFactor == 0.0f)
                         fVolumeScalingFactorDB = -100.0f;
                     else

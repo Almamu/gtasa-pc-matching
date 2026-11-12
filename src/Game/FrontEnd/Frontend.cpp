@@ -2525,6 +2525,9 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 // down: deleting both blip-text loops of the space-bar menu (and nothing less found) gives the original's order. Also
 // tried: parentheses on every assignment and argument, dummy locals (1-16), the inline levels of the time and mouse
 // getters, the loops' index types and scope, memcpy for the strcpys, and the other draft blocks left out one at a time
+// (na8, 2026-11-12) That's the mechanism of symptom 2026-11-12-1543-cl13-...: a commutative x87 add's load order follows
+// a count over the whole function (stores to distinct places, branches), period 4, wherever the statements are, so the
+// difference that gives the original's order can be anywhere in the function's code that compiles the same
 // Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu

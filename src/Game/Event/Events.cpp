@@ -264,6 +264,9 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
+// (gp3e, 2026-11-12) Generators and hand variants (with combinations): iTime declared at the top with no 'else iTime =
+// 0' is 63 normalised against 72 (not kept: the original stores the zero in the else); also a break out of the loop,
+// the free-slot tests nested, == NULL, the pPedWhoInformed test turned round, the rest inside if (iFreeSlot != -1).
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CEventAcquaintancePed::GetAcquaintancePed's copy (4abd00), which only this function uses here.
 // The original keeps the slot in ebp, pPedWhoInformed on the stack and iTime in ebx, with `return false` left in the
