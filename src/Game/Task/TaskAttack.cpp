@@ -7092,13 +7092,8 @@ CTask *CTaskComplexDestroyCarMelee::ControlSubTask(CPed *pPed)
     return pNewSubtask;
 }
 
-#ifdef NONMATCHING
-// Only register allocation differs: the original loads the ped into ecx for the TASK_SIMPLE_GUN_CTRL case and uses
-// edx for the weapon slot and eax for the vector temporary, where this uses eax, ecx and edx. Moving that case
-// first, swapping the arms of the pause case's `if` and inlining the vector into the test don't change it.
-// Also tried (p3b): Android's returns in every case with its ternary, the if/else or returns in the pause case, with
-// and without TASK_FINISHED (34-57 instructions off); `CVector v; v = ...`, the range or squared distance in a local,
-// brackets round either side of the test (7-10 bytes).
+// TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL and TASK_COMPLEX_SEEK_ENTITY each have their own copy of the body: sharing
+// one moved the ped, the weapon slot and the vector temporary to other registers through the function.
 CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
 {
     if (m_pTargetVehicle == NULL)
@@ -7135,6 +7130,8 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
         }
         break;
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+        break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
         break;
@@ -7144,7 +7141,6 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
     }
     return p;
 }
-#endif
 
 CTask *CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed *pPed)
 {
