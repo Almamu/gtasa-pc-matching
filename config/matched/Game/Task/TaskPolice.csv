@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 68b5c0,src/Game/Task/TaskPolice.cpp,?IAmDriver@CCopPed@@QAE_NXZ,matching,16,90,,,,
 68b5d0,src/Game/Task/TaskPolice.cpp,?GetPartner@CCopPed@@QAEPAV1@XZ,matching,16,90,,,,
 68b5e0,src/Game/Task/TaskPolice.cpp,?GetCriminalToKill@CCopPed@@QAEPAVCPed@@H@Z,matching,16,90,,,,
+68b610,src/Game/Task/TaskPolice.cpp,?IsAmbientCrimeEnabled@CLoadMonitor@@QAE_NXZ,matching,16,90,,,,
 68b620,src/Game/Task/TaskPolice.cpp,??0CTaskSimpleArrestPed@@QAE@PAVCPed@@@Z,matching,96,90,846ce0,32,cc,846ce0
 68b680,src/Game/Task/TaskPolice.cpp,?GetTaskType@CTaskSimpleArrestPed@@UBEHXZ,matching,16,90,,,,
 68b690,src/Game/Task/TaskPolice.cpp,??1CTaskSimpleArrestPed@@UAE@XZ,matching,176,90,846d00,32,cc,846d00

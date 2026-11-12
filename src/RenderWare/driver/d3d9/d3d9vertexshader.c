@@ -103,6 +103,9 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
+/* (rw5b) The search written out in _rpD3D9GetVertexShader with low, high and count as its own function-level locals
+   (no helper) keeps the same swap and is worse (48 instructions); the generic sweep (block locals hoisted, locals
+   initialised at their declarations) changes nothing */
 /* Not matching, 24 bytes under VC6: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the
    descriptor in esi and the search's low bound in edi, where VC6 swaps the two. The high bound is worked out after the
    count's first test, as in the original, only with that test written ahead of a do-while (29 bytes with a while loop

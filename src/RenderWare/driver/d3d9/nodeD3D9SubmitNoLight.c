@@ -82,6 +82,13 @@ void _rwD3D9Im3DRenderClose(void)
 }
 
 #ifdef NONMATCHING
+/* (rw6b) A return of result in the success branch (result = TRUE at its top or end, with or without the else) folds it
+   to a constant; the failure tested first (an early return or an else) is worse (189-191 against 137 by nd). The
+   original keeps two values of result in two registers (FALSE in esi, TRUE in ebp, each returned on its own path) */
+/* (rw5b) With result = TRUE at the top of the success branch VC6 keeps it in esi (one register for both values,
+   as one variable) and the 0xFF in an immediate, where the original has 0xFF in esi and TRUE in ebp: 23 instructions.
+   A flag test (`if (!result) close`) after the if, or a return in the branch (VC6 then folds both returns to
+   constants, 29), don't give two registers either */
 /* Draft, 20 instructions off under VC6 (from 38; rw3b): a result flag returned once, as _rwD3D9Im2DRenderOpen has
    it, and the pool worked out into a local ahead of the call give the original's first loads, its esi for 0xFF (the end
    elements' Stream) and its shared failure path. Left: the original keeps TRUE in ebp, pushed in the success branch,

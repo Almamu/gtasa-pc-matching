@@ -1,5 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 43ce70,src/Game/Audio/AERadioTrackManager.cpp,??1CRGBA@@QAE@XZ,matching,16,90,,,,
+4e7ee0,src/Game/Audio/AERadioTrackManager.cpp,?GetGameClockMonths@CClock@@SAEXZ,matching,16,90,,,,
+4e7ef0,src/Game/Audio/AERadioTrackManager.cpp,?GetGameClockDays@CClock@@SAEXZ,matching,16,90,,,,
+4e7f00,src/Game/Audio/AERadioTrackManager.cpp,??0CAERadioTrackManager@@QAE@XZ,matching,16,90,,,,
+4e7f10,src/Game/Audio/AERadioTrackManager.cpp,??1CAERadioTrackManager@@QAE@XZ,matching,16,90,,,,
+4e7f40,src/Game/Audio/AERadioTrackManager.cpp,?GetCurrentTimeInPauseMode@CTimer@@SAIXZ,matching,16,90,,,,
 4e7f50,src/Game/Audio/AERadioTrackManager.cpp,?GetAverageCameraSpeed@CCamera@@QAEMXZ,matching,16,90,,,,
 4e7f80,src/Game/Audio/AERadioTrackManager.cpp,?Reset@CAERadioTrackManager@@QAEXXZ,matching,640,90,,,,
 4e8200,src/Game/Audio/AERadioTrackManager.cpp,?ResetStatistics@CAERadioTrackManager@@QAEXXZ,matching,144,90,,,,

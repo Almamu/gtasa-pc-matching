@@ -606,6 +606,10 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 }
 
 #ifdef NONMATCHING
+/* (rw6b) With the position's three stores and the flags at every pair of places among the axis statements (17550
+ * variants, chained either way, z-y-x, rwMatrixInitialize), the best is 3 instructions closer (position first, flags
+ * after up.x: the flags store lands right) but the switch's combineOp load still comes one x87 latency slot late.
+ * Deleting later axis statements moves the integer block later: VC6 places it from the block's end, not by source. */
 /* Under VC6, 13 instructions off by nd.py (279 bytes before): each concatenation returns after its copy (the original
  * gives each its own epilogue), and vLeading's and vCrossed's products are written with each operand bracketed, as an
  * SDK macro expands them, which gives every float instruction of the original (rw3a; bare, 20 off). Left: the

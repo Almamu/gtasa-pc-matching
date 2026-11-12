@@ -164,6 +164,8 @@ RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags);
 
 static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
+/* (rw6b) Nor: every order of the mtp, material and order assignments as statements after plain declarations (210
+ * variants, orderA = orderB = 0 chained or not), or neighbouring order |= lines swapped. */
 /* (rw5a) Nor: the rasters NULL where declared, `orderA = orderB = 0` after the test, `!= NULL` tests, the materials
  * read after the orders, in any combination. */
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only registers differ, under VC6 as under cl 13: it keeps

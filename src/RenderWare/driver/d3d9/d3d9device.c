@@ -1831,6 +1831,11 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
 }
 
 #ifdef NONMATCHING
+/* (rw6b) Also unchanged: result = SUCCEEDED(Reset), result = D3D9RestoreVideoMemory() with the release under
+   `if (!result)`, an else setting it FALSE, a FAILED arm first with result set in each arm, the restore in the
+   condition (`&& !(result = ...)`), the Reset compared with result or an hr = D3D_OK local (VC6 propagates the 0 and
+   still tests), and every swap of neighbouring statements. In the original edi (the light loop's offset, 0) is live
+   before the Reset's test; here it's cleared after the jump */
 /* 13 bytes off under VC6: the original clears edi before testing the first Reset's result and compares with it (xor edi,
    edi / cmp eax, edi), where VC6 tests eax and clears edi after the jump. The way back to the old mode tested through
    result, with the window changes last, gives the original's block order; written with the window changes in the

@@ -116,14 +116,9 @@ static void ApplyAnimTextureMatrix(RwUInt32 stage, const RwMatrix *matrix)
     RwD3D9SetTransform(D3DTS_TEXTURE0 + stage, &texMat);
 }
 
-#ifdef NONMATCHING
-/* (ntiny, 2026-11-12) Also no change: uvAnim set to NULL in each branch instead of at its declaration (293-299
-   bytes), matFXData declared at the top, either way round. */
-/* One instruction's place, still so under VC6: the original copies the effect data to ebx (uvAnim) before reading the
-   base transform through it, where cl reads the transform through eax first and copies after. Loading the transform
-   into a local, nested ifs, testing uvAnim in an if of its own, or initialising uvAnim apart give the same; so do
-   (rwp2a) assigning uvAnim inside the test, reaching the transform through matFXData, matFXData declared at the top,
-   and testing the flags bit by hand */
+/* The default render: the base texture modulated by the vertex colours, through its UV animation's base transform if
+   it has one. The effect data is read through MATFXMATERIALGETDATA each time, not through a local, so VC6 copies it
+   to uvAnim before reading the transform through it, as the original does */
 void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture)
 {
@@ -131,14 +126,12 @@ void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, 
 
     if (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2))
     {
-        const rpMatFXMaterialData *matFXData;
-
         RwD3D9SetTexture(baseTexture, 0);
 
-        matFXData = *MATFXMATERIALGETDATA(instancedData->material);
-        if (matFXData != NULL && matFXData->flags == rpMATFXEFFECTUVTRANSFORM)
+        if (*MATFXMATERIALGETDATA(instancedData->material) != NULL &&
+            (*MATFXMATERIALGETDATA(instancedData->material))->flags == rpMATFXEFFECTUVTRANSFORM)
         {
-            uvAnim = &matFXData->data[rpSECONDPASS].data.uvAnim;
+            uvAnim = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.uvAnim;
 
             if (uvAnim->baseTransform != NULL && !rwMatrixTestFlags(uvAnim->baseTransform, rwMATRIXINTERNALIDENTITY))
             {
@@ -183,8 +176,6 @@ void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, 
     }
 }
 
-#endif
-
 void _rpMatFXD3D9AtomicMatFXRenderBlack(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
 {
     RwD3D9SetPixelShader(NULL);
@@ -201,9 +192,6 @@ void _rpMatFXD3D9AtomicMatFXRenderBlack(RxD3D9ResEntryHeader *resEntryHeader, Rx
         RwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
     }
 }
-
-void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
-                                          RwUInt32 flags, RwTexture *baseTexture);
 
 /* Sets a texture stage to an environment map: a cube map from the camera's reflection vectors, or a sphere map from
    the camera-space normals, turned by the map's frame if it has one. Matches under VC6 as it was written; it's only
@@ -1617,6 +1605,10 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
 }
 #endif
 
+/* (rw5b) 29 instructions: the environment map is the second effect's, data[rpTHIRDPASS] (add ebx, 0x18 in the original),
+   not data[rpSECONDPASS] as this draft had it. Still: the DefaultRender fallback (an else after the lock, the test
+   written as one `bumpTexture != NULL || ((bumpTexture = baseTexture) != NULL && ...)`, a goto to the end, a return at
+   the end of the lock's body all give VC6 the same layout) and the frame */
 /* Under VC6, 30 instructions off (59 before): the shinyness test in a local of its own after the envMapData pointer,
    the four shader constants as one chained store (fld once, fst four times) and RwD3D9SetPixelShader in each branch
    give the original's code there. Left: the original puts the DefaultRender fallback at the end of the function,
@@ -1684,7 +1676,7 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
 
         if (envMapTexture != NULL && BumpEnvMapPixelShader != NULL)
         {
-            envMapData = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.envMap;
+            envMapData = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpTHIRDPASS].data.envMap;
             shinyness = (RwUInt8)RwFastRealToUInt32(envMapData->coef * 255.0f);
         }
 
@@ -2688,6 +2680,14 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 #endif
 
 #ifdef NONMATCHING
+/* (rw6b) Still 6: uvAnim and secondPass set as statements (any order, before or after matFXData) instead of at their
+   declarations, dualData before uvAnim, the matrix through a local or matFXData's path, dispatch as a statement or
+   dispatchArg passed straight, the palette test with raster locals, `dualTexture != baseTexture` or `!= 0`, and
+   `!= 0` / `0 <` numTexCoords tests, in all 864 combinations. The rotation looks like VC6's round-robin scratch choice
+   skipping eax at the matrix load, as if uvAnim were still live there */
+/* (rw5b) Reading the flags, uvAnim and dualData through MATFXMATERIALGETDATA instead of matFXData, in all 15
+   combinations and with no matFXData local at all (what matched _rpMatFXD3D9AtomicMatFXDefaultRender, and Android's
+   form), gives 6 to 16 instructions, none fewer */
 /* (rw3a, VC6) Still 6 instructions: the three register choices are one rotation (eax->ecx->edx), as if the original
    had one more temporary before the uvAnim call. No change from: the matrix through matFXData or a local, dualData set
    first, a positive flags test, matFXData initialised where declared, no dispatch copy, secondPass/uvAnim set apart,

@@ -236,7 +236,8 @@ CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
     return new CTaskSimplePause(5000);
 }
 
-#ifdef NONMATCHING
+// Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
+// CTaskSimpleFacial::GetFacialType's copy (690b00), which only this function uses here.
 // The code and its layout are the original's, but for registers: the original keeps 1 in ebx from after the IsAlive
 // branch (ABORT_PRIORITY_URGENT, m_talkingLastFrame = true and the EH state) and pushes and stores its zeros as
 // immediates, where cl keeps 0 in ebx from the start; that also sends the inlined pause's failed `new` to a shared
@@ -285,7 +286,6 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
 
     return m_pSubTask;
 }
-#endif
 
 void CTaskComplexFacial::SetRequest(int32 type, int32 time, int32 type2, int32 time2)
 {

@@ -317,6 +317,12 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     return hasAlpha;
 }
 
+/* (rw6b) Also unchanged (60 + 48 variants): DecodeColorBlock's declarations in four orders with three outer-loop forms
+   (step in the for, in the body, do-while) and five inner ones (for, while (n--), steps in the for, shift first, count
+   down), and both loops written out here with r, n, row and pix at function level in all 24 orders. The original pairs
+   r with pix (esi) and n with row (edi); VC6 gives both inner counters esi */
+/* (rw5b) Also unchanged: DecodeColorBlock walking a copy of pImPos, the four colours read into function-level locals,
+   the two bits in a local of their own; `default:` for case 3 is worse (40) */
 /* Six bytes under VC6: the inlined DecodeColorBlock keeps its row counter in esi and its texel count in edi, where
    the original has them the other way round (DecodeAlphaExplicit's are right). Declaration order, unsigned counters,
    while and count-down forms of either loop and an index or pointer read of the row change nothing, nor plain static

@@ -1,5 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-812ac0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXDefaultRender,nonmatching,464,90,,,,
+812ac0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXDefaultRender,matching,464,90,,,,
 812c90,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXRenderBlack,matching,176,90,,,,
 812d40,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXDualPassRender,matching,3280,90,,,,
 813a10,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXEnvRender,nonmatching,2144,90,,,,
