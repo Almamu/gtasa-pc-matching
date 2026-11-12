@@ -66,7 +66,9 @@ void CAEWaveDecoder::SetCursor(long unsigned int ms)
 {
     if (m_bInitialised)
     {
-        long int pos = (long int)(((float)ms / 1000.0f) * (float)(m_header.dwSRate * 4) + sizeof(WaveHeader));
+        // FAKEMATCH (#410): Android has no such local, but the original reuses ms's stack slot and this gets that
+        float secs = (float)ms / 1000.0f;
+        long int pos = (long int)(secs * (float)(m_header.dwSRate * 4) + sizeof(WaveHeader));
         pos += pos % 2;
 
         m_pStream->Seek(pos, SEEK_SET);
