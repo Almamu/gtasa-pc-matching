@@ -1239,10 +1239,11 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 animIndex = pModelInfo->GetAnimFileIndex();
             if (animIndex != -1)
             {
-                status = ms_aInfoForModel[animIndex + RESOURCE_ID_IFP].GetStatus();
+                animIndex += RESOURCE_ID_IFP;
+                status = ms_aInfoForModel[animIndex].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
-                    RequestModel(animIndex + RESOURCE_ID_IFP, STREAMING_KEEP_IN_MEMORY);
+                    RequestModel(animIndex, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
             }
@@ -1252,10 +1253,11 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 parentTxd = CTxdStore::GetParentTxdSlot(index - RESOURCE_ID_TXD);
             if (parentTxd != -1)
             {
-                int32 status = ms_aInfoForModel[parentTxd + RESOURCE_ID_TXD].GetStatus();
+                parentTxd += RESOURCE_ID_TXD;
+                int32 status = ms_aInfoForModel[parentTxd].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
-                    RequestModel(parentTxd + RESOURCE_ID_TXD, STREAMING_KEEP_IN_MEMORY);
+                    RequestModel(parentTxd, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
             }
