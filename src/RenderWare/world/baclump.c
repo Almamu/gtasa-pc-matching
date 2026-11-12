@@ -14,13 +14,6 @@ static RwUInt32 lastSeenRightsPluginId;
 
 static RwUInt32 lastSeenExtraData;
 
-#ifdef NONMATCHING
-/* The SDK's baclump.obj has the game's bytes. Its compiler (48 build 9044) gives each `return NULL` its own `pop esi / ret`
-   in line after a `jne`, returning the failed read's 0, where cl 13 merges the two into one block at the end, reached
-   with `je` (docs/symptoms/2026-11-06-1805-renderwares-compiler-doesnt-merge-identical-tails.md). With the second as
-   `s = NULL` (docs/symptoms/2026-11-11-2007-*), the first gets its own epilogue and only 2 bytes are left: cl clears esi
-   (`xor esi, esi`) and falls into the `return s`, where the original has a second `pop esi / ret`. Joining the second
-   test into one condition, an `else if`, a return of `s` in the arm, or `?:` are further off. */
 RwStream *_rpReadAtomicRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size)
 {
     if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenRightsPluginId, sizeof(RwInt32)))
@@ -32,13 +25,12 @@ RwStream *_rpReadAtomicRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, 
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenExtraData, sizeof(RwInt32)))
         {
-            s = NULL;
+            return NULL;
         }
     }
 
     return s;
 }
-#endif
 
 RwStream *_rpWriteAtomicRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size)
 {
