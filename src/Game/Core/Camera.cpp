@@ -6739,13 +6739,9 @@ bool CCam::ProcessArrestCamTwo()
     return true;
 }
 
-#ifdef NONMATCHING
-// 4 bytes off, in the first of the unrolled loop's six dot products: the original multiplies z before x there as in
-// the other five, ours x before z. Writing the subtraction of planeD as a statement of its own brought it from 27 to 20,
-// and the dot product written out with each product in parentheses (in any order of terms or operands) from 20 to 4.
-// No better: parentheses round planeD's dot product or its terms, the subtractions in one or two statements, an if
-// for MIN, a reference or copy of Front or the centre, the sphere indexed directly or through a stepped pointer,
-// pdtp declared outside the loop, and 1 to 8 dead valued locals
+// FAKEMATCH (#1855): parentheses round both DotProduct calls (as a bracketed return in DotProduct would give), as in
+// ImproveNearClip's copy of the loop; without them the unrolled loop's dot products load x (or y) first and z second
+// where the original loads z first
 float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 {
     float nearestDist = 999999.0f;
@@ -6756,13 +6752,12 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 
     CCam *pCam = &TheCamera.Cams[TheCamera.ActiveCam];
 
-    float planeD = DotProduct(pCam->Front, pCam->Source);
+    float planeD = (DotProduct(pCam->Front, pCam->Source));
     float nearClip = RwCameraGetNearClipPlane(Scene.camera);
     for (int32 i = 0; i < 12; i++)
     {
         CColSphere *pSphere = &pColData->m_pSphereArray[i];
-        float pdtp = (pSphere->m_vecCentre.x * pCam->Front.x) + (pSphere->m_vecCentre.y * pCam->Front.y) + (pSphere->m_vecCentre.z * pCam->Front.z);
-        pdtp -= planeD;
+        float pdtp = (DotProduct(pSphere->m_vecCentre, pCam->Front)) - planeD;
         pdtp -= pSphere->m_fRadius;
         pdtp -= nearClip;
         nearestDist = MIN(pdtp, nearestDist);
@@ -6770,7 +6765,6 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 
     return nearestDist;
 }
-#endif
 
 // OldAt and OldUp have to be built with CVector's constructor to stay on the FPU, as the original keeps them (a copy
 // goes through integer registers).

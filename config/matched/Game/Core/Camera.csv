@@ -114,7 +114,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50d350,src/Game/Core/Camera.cpp,?ProcessVectorTrackLinear@CCamera@@QAEXM@Z,matching,224,90,,,,
 50d430,src/Game/Core/Camera.cpp,?ProcessVectorMoveLinear@CCamera@@QAEXM@Z,matching,224,90,,,,
 50d510,src/Game/Core/Camera.cpp,?ProcessFOVLerp@CCamera@@QAEXM@Z,matching,128,90,,,,
-50d590,src/Game/Core/Camera.cpp,?GetNearestDistanceOfPedSphereToCameraNearClip@@YAMPAVCPed@@@Z,nonmatching,528,90,,,,
+50d590,src/Game/Core/Camera.cpp,?GetNearestDistanceOfPedSphereToCameraNearClip@@YAMPAVCPed@@@Z,matching,528,90,,,,
 50d7a0,src/Game/Core/Camera.cpp,?CacheLastSettingsDWCineyCam@CCam@@QAEXXZ,matching,192,90,,,,
 50d860,src/Game/Core/Camera.cpp,?Reset@CHandShaker@@QAEXXZ,matching,208,90,,,,
 50d930,src/Game/Core/Camera.cpp,?Process@CHandShaker@@QAEXM@Z,matching,1088,90,,,,
