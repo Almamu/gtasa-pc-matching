@@ -43,6 +43,7 @@ name,label
 ?NumLights@CPointLights@@2HA,_ZN12CPointLights9NumLightsE
 ?NumberOfScriptSearchLights@CTheScripts@@2GA,_ZN11CTheScripts26NumberOfScriptSearchLightsE
 ?NumberOfSearchLights@CHeli@@2HA,_ZN5CHeli20NumberOfSearchLightsE
+?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A,_ZN12CUserDisplay10OnscnTimerE
 ?PluginAttach@C2dEffect@@SA_NXZ,_ZN9C2dEffect12PluginAttachEv
 ?PluginAttach@CCustomBuildingRenderer@@SAHXZ,_ZN23CCustomBuildingRenderer12PluginAttachEv
 ?PluginAttach@CVisibilityPlugins@@SAHXZ,_ZN18CVisibilityPlugins12PluginAttachEv
@@ -168,6 +169,8 @@ __local_src_Game_Core_Main__TimeStartedCountingForFade,unk_c16ee0
 __local_src_Game_Core_Main__gBufferFixAmount,unk_8cd4f0
 __local_src_Game_Core_Main__smallestZUnit,unk_8cd4ec
 __real@00000000,fZero
+__real@3acccccd,unk_859520
+__real@3b124925,unk_859524
 __real@3c0efa35,unk_8631d4
 __real@3d800000,unk_858620
 __real@3e800000,unk_858c84
@@ -177,4 +180,6 @@ __real@3f800000,fOne
 __real@40800000,unk_858b90
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
+__real@432a0000,unk_858f98
+__real@43340000,unk_85a994
 __real@43520000,unk_863b34
