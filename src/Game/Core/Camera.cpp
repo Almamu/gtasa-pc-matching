@@ -3758,10 +3758,11 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
 #endif
 
 #ifdef NONMATCHING
-// 71 bytes off, all scheduling, as in Process_DW_PlaneCam1: the second line-of-sight test's pushes come later among the
-// last `src +=`'s instructions than the original's, and one load of the copies of targetForward and targetRight comes in
-// another place. Declaring right first, comparing the result with false, assigning waveHeight apart and one sum for src
-// changed nothing or made it worse
+// 18 bytes off, all scheduling: the second line-of-sight test's pushes come later among the last `src +=`'s
+// instructions than the original's (as in Process_DW_PlaneCam1), and the original drops and reloads one sum where ours
+// keeps it. Parentheses round the two scale factors (`right *= (1.0f - t); fwd *= (1.0f - 2.0f * t);`) fixed the load of
+// the copies of targetForward and targetRight (71 to 18 bytes). Declaring right first, comparing the result with
+// false, assigning waveHeight apart and one sum for src changed nothing or made it worse
 // PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
 // to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
@@ -3840,8 +3841,8 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     fwd.Normalise();
     right.Normalise();
 
-    right *= 1.0f - t;
-    fwd *= 1.0f - 2.0f * t;
+    right *= (1.0f - t);
+    fwd *= (1.0f - 2.0f * t);
     fwd *= dirMove3;
 
     right *= randSign2;
@@ -9798,10 +9799,10 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 extern CHeliCamSettings gHCM[1];
 
 #ifdef NONMATCHING
-// 20 bytes off, in two places: after the search the original reloads this before curTime and sets gZoomBackOut from al
-// where ours uses cl, and it schedules one load of the source lerp a line earlier. Tried: Android's if (!bIsValid) and
-// a test of i, the valid arm first (which got it from 48 bytes to this), the two random bools set inside the loop, and
-// the exit test joined to the block. PC reads zoomFOVEnd afresh in the zoom-in ease, keeps
+// 6 bytes off, in one place: after the search the original reloads this before curTime and sets gZoomBackOut from al
+// where ours uses cl. Parentheses round src.x's lerp fixed the source lerp's scheduling (20 to 6 bytes). Tried: Android's
+// if (!bIsValid) and a test of i, the valid arm first (which got it from 48 bytes to 20), the two random bools set
+// inside the loop, and the exit test joined to the block. PC reads zoomFOVEnd afresh in the zoom-in ease, keeps
 // gFramesBeenOutOfSight under its default with an if, works t out with an integer divisor and passes heliClip as the
 // near clip. Android's nearClip is uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
 bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
@@ -9903,7 +9904,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 
     float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
 
-    src = CVector(pS->heliMoveFrom.x + (pS->heliMoveTo.x - pS->heliMoveFrom.x) * t,
+    src = CVector((pS->heliMoveFrom.x + (pS->heliMoveTo.x - pS->heliMoveFrom.x) * t),
                   pS->heliMoveFrom.y + (pS->heliMoveTo.y - pS->heliMoveFrom.y) * t,
                   pS->heliMoveFrom.z + (pS->heliMoveTo.z - pS->heliMoveFrom.z) * t);
 
