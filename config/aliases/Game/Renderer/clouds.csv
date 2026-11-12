@@ -72,7 +72,7 @@ name,label
 ?unk_c02cb0@@3U_D3DLIGHT9@@A,unk_c02cb0
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
-__local_src_Game_Renderer_clouds_?$S13@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4IA,unk_c6e974
+__local_src_Game_Renderer_clouds_?$S19@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4IA,unk_c6e974
 __local_src_Game_Renderer_clouds_?FluffyCloudsX@?DB@??RenderBottomFromHeight@CClouds@@SAXXZ@4PAMA,unk_8d5818
 __local_src_Game_Renderer_clouds_?FluffyCloudsY@?DB@??RenderBottomFromHeight@CClouds@@SAXXZ@4PAMA,unk_8d57a0
 __local_src_Game_Renderer_clouds_?LTrailIndices@?1??Render@CClouds@@SAXXZ@4PAGA,unk_8d579c
@@ -80,6 +80,8 @@ __local_src_Game_Renderer_clouds_?WindShift@?6??RenderBottomFromHeight@CClouds@@
 __local_src_Game_Renderer_clouds_?gPosLastCamera@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4VCVector@@A,unk_c6e964
 __local_src_Game_Renderer_clouds_?gPosLastPlayer@?BL@??VolumetricCloudsRender@CClouds@@SAXXZ@4VCVector@@A,unk_c6e958
 __local_src_Game_Renderer_clouds_?gfVolumetricCloudFader@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4MA,unk_c6e970
+__local_src_Game_Renderer_clouds__$Ed[?ms_colourBottom@CClouds@@2VCRGBA@@A],nullsub_146
+__local_src_Game_Renderer_clouds__$Ed[?ms_colourTop@CClouds@@2VCRGBA@@A],nullsub_145
 __local_src_Game_Renderer_clouds__BowBlue,unk_8d5380
 __local_src_Game_Renderer_clouds__BowGreen,unk_8d5378
 __local_src_Game_Renderer_clouds__BowRed,unk_8d5370

@@ -35,7 +35,8 @@ gets the label of the one address its asm reads that holds the same bytes, unles
 
 cl names a dynamic initialiser and what it hands atexit _$E<n>, counting through the file, headers included, so
 they're recorded by the global they're for, which doesn't change: _$E[?g@@3HA] for the initialiser whose last reference
-to data is g, _$Ed[?g@@3HA] for the function it hands atexit (coff.Object.initialiser_keys). Either name works for
+to data is g, _$Ed[?g@@3HA] for the function it hands atexit (coff.Object.initialiser_keys; one with no data either
+way, as an empty destructor's bare ret, by the file compiled at /Od, build.keyed_object). Either name works for
 --symbol, and accepting one writes the key. The function an initialiser hands atexit can have a label named after the
 global or its class (_ZN8CIdleCamD2Ev for gIdleCam's), which the name check takes, and one recorded under a name already
 is that function, whatever its label.
@@ -843,7 +844,7 @@ def main():
                 path = build.compile_source(os.path.join(build.ROOT, source), nonmatching, extra)
                 if not path:
                     sys.exit(f"{source} didn't compile, so nothing was compared")
-                objects[nonmatching] = coff.Object(path)
+                objects[nonmatching] = build.keyed_object(os.path.join(build.ROOT, source), path, nonmatching, extra)
             return objects[nonmatching]
 
         jobs = [(int(r["address"], 16), r["symbol"], r["status"]) for r in matched if r["source"] == source]

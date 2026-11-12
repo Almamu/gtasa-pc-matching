@@ -486,7 +486,9 @@ header renumbers the rest. `config/matched/` names them by the global they're fo
 
 - `_$E[<decorated global>]` is the initialiser whose last reference to data is that global, as what it builds or stores
   to comes last. One with no reference to data (a trivial constructor and a real destructor) goes by its `atexit`
-  function's.
+  function's. Where that has none either, as an empty inline destructor (`~CRGBA() {}`) leaves it a bare `ret`, the
+  tools compile the file again at `/Od`, where the `atexit` function calls the destructor on the global, and take the
+  key from there: the front end numbers `_$E<n>` the same at any `/O`.
 - `_$Ed[<decorated global>]` is the function `_$E[<global>]` hands to `atexit`. One no initialiser hands over, the
   destructor of a function's `static` object, goes by its own last reference to data.
 
