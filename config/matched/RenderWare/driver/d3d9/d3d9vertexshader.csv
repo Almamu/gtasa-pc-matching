@@ -3,7 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 75ee60,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rpD3D9VertexShaderCachePurge,matching,112,90,,,,
 75eed0,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rpD3D9GetVertexShader,nonmatching,480,90,,,,
 760cf0,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rpD3D9VertexShaderCacheOpen,nonmatching,256,90,,,,
-760df0,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultBeginCallBack,nonmatching,528,90,,,,
+760df0,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultBeginCallBack,matching,528,90,,,,
 761000,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultEndCallBack,matching,16,90,,,,
 761010,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultGetMaterialShaderCallBack,matching,32,90,,,,
 761030,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderDefaultMeshRenderCallBack,matching,320,90,,,,

@@ -1390,6 +1390,8 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 // locals, vBulletPath through FromSubtract.
 // Also tried (2026-11-11): the angle of incidence in RADTODEG(x)'s brackets and as `* RADTODEG`, and nveh's parentheses
 // search (nothing moves: the difference is at the copy above).
+// Also tried (p3a, 2026-11-12): Android's dead koBaseAnim, vecTarget declared at the top or in its block and assigned
+// in place, Temp in its place: nothing moves.
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;

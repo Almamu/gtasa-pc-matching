@@ -250,8 +250,8 @@ static RwCamera *WorldCameraEndUpdate(RwCamera *camera)
     return cameraExt->oldEndUpdate(camera);
 }
 
-/* FAKEMATCH (#473): the original always has this inlined, so it has no address, and WorldCameraSync's draft needs it */
-static __forceinline RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
+/* inlined into WorldCameraSync (a draft), so it has no address of its own */
+static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];
     RpSector *spSect;

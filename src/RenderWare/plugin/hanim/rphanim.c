@@ -638,9 +638,8 @@ RwInt32 RpHAnimIDGetIndex(RpHAnimHierarchy *hierarchy, RwInt32 ID)
 }
 
 #ifdef NONMATCHING
-/* __forceinline: the SDK's compiler inlines it into RpHAnimHierarchyUpdateMatrices, its only caller, which cl 13 only
- * does with __forceinline */
-static __forceinline RwBool HAnimHierarchyUpdateFramesOnly(RpHAnimHierarchy *hierarchy)
+/* inlined into RpHAnimHierarchyUpdateMatrices, its only caller */
+static RwBool HAnimHierarchyUpdateFramesOnly(RpHAnimHierarchy *hierarchy)
 {
     RwMatrix parentStack[rpHANIMMAXSTACKDEPTH];
     RwUInt32 flags;

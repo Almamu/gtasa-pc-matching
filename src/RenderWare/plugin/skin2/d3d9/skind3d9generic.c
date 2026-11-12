@@ -19,31 +19,26 @@ void _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, con
    its own driver, so only the names and signatures come from the SDK, and the bodies come from the asm. The matrices
    the vertex shaders are given are D3D ones, transposed: three rows of four, a row per output coordinate */
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each element's three
-   products in another order, and load the other operand of some of them first; cl 13 puts the terms of a float sum in
-   an order of its own whatever order the source has them in (written in the SDK's order, nothing changed). VC6 (#1832)
-   does the same: the twelve sums written in the original's exact order of terms and operands still give 109 bytes */
+/* Each product bracketed: VC6 orders the terms of the sums as the original does only then */
 void
 _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
-    dstMat->_11 = matA->right.x * matB->right.x + matA->right.y * matB->up.x + matA->right.z * matB->at.x;
-    dstMat->_21 = matA->right.x * matB->right.y + matA->right.y * matB->up.y + matA->right.z * matB->at.y;
-    dstMat->_31 = matA->right.x * matB->right.z + matA->right.y * matB->up.z + matA->right.z * matB->at.z;
+    dstMat->_11 = (matA->right.x * matB->right.x) + (matA->right.y * matB->up.x) + (matA->right.z * matB->at.x);
+    dstMat->_21 = (matA->right.x * matB->right.y) + (matA->right.y * matB->up.y) + (matA->right.z * matB->at.y);
+    dstMat->_31 = (matA->right.x * matB->right.z) + (matA->right.y * matB->up.z) + (matA->right.z * matB->at.z);
 
-    dstMat->_12 = matA->up.x * matB->right.x + matA->up.y * matB->up.x + matA->up.z * matB->at.x;
-    dstMat->_22 = matA->up.x * matB->right.y + matA->up.y * matB->up.y + matA->up.z * matB->at.y;
-    dstMat->_32 = matA->up.x * matB->right.z + matA->up.y * matB->up.z + matA->up.z * matB->at.z;
+    dstMat->_12 = (matA->up.x * matB->right.x) + (matA->up.y * matB->up.x) + (matA->up.z * matB->at.x);
+    dstMat->_22 = (matA->up.x * matB->right.y) + (matA->up.y * matB->up.y) + (matA->up.z * matB->at.y);
+    dstMat->_32 = (matA->up.x * matB->right.z) + (matA->up.y * matB->up.z) + (matA->up.z * matB->at.z);
 
-    dstMat->_13 = matA->at.x * matB->right.x + matA->at.y * matB->up.x + matA->at.z * matB->at.x;
-    dstMat->_23 = matA->at.x * matB->right.y + matA->at.y * matB->up.y + matA->at.z * matB->at.y;
-    dstMat->_33 = matA->at.x * matB->right.z + matA->at.y * matB->up.z + matA->at.z * matB->at.z;
+    dstMat->_13 = (matA->at.x * matB->right.x) + (matA->at.y * matB->up.x) + (matA->at.z * matB->at.x);
+    dstMat->_23 = (matA->at.x * matB->right.y) + (matA->at.y * matB->up.y) + (matA->at.z * matB->at.y);
+    dstMat->_33 = (matA->at.x * matB->right.z) + (matA->at.y * matB->up.z) + (matA->at.z * matB->at.z);
 
-    dstMat->_14 = matA->pos.x * matB->right.x + matA->pos.y * matB->up.x + matA->pos.z * matB->at.x + matB->pos.x;
-    dstMat->_24 = matA->pos.x * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y + matB->pos.y;
-    dstMat->_34 = matA->pos.x * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z + matB->pos.z;
+    dstMat->_14 = (matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x) + matB->pos.x;
+    dstMat->_24 = (matA->pos.x * matB->right.y) + (matA->pos.y * matB->up.y) + (matA->pos.z * matB->at.y) + matB->pos.y;
+    dstMat->_34 = (matA->pos.x * matB->right.z) + (matA->pos.y * matB->up.z) + (matA->pos.z * matB->at.z) + matB->pos.z;
 }
-#endif
 
 void
 _rwD3D9MatrixCopyTranspose(D3DMATRIX *dstMat, const RwMatrix *mat)
@@ -189,7 +184,10 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
 #ifdef NONMATCHING
 /* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each coordinate's
    products in another order and load the other operand of some of them first; cl 13 orders the terms of a float sum
-   its own way whatever the source says (see _rwD3D9MatrixMultiplyTranspose). It also keeps another argument in edx */
+   its own way whatever the source says. It also keeps another argument in edx. Under VC6, bracketing each product in
+   D3D9SKINBLENDPOINT/NORMAL (what matched _rwD3D9MatrixMultiplyTranspose) and a per-line search of term orders and
+   bracket shapes take this and the other one-bone blend from 71 + 64 to 78 bytes together, but not the argument
+   registers (vertices in esi where the original has edx) */
 void
 _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray,
                                      RwUInt8 *vertices, const RwV3d *originalVertices, RwUInt8 *normals,
@@ -218,7 +216,10 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #ifdef NONMATCHING
 /* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each coordinate's
    products in another order and load the other operand of some of them first; cl 13 orders the terms of a float sum
-   its own way whatever the source says (see _rwD3D9MatrixMultiplyTranspose). It also keeps another argument in edx */
+   its own way whatever the source says. It also keeps another argument in edx. Under VC6, bracketing each product in
+   D3D9SKINBLENDPOINT/NORMAL (what matched _rwD3D9MatrixMultiplyTranspose) and a per-line search of term orders and
+   bracket shapes take this and the other one-bone blend from 71 + 64 to 78 bytes together, but not the argument
+   registers (vertices in esi where the original has edx) */
 void
 _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matrix, RwUInt8 *vertices,
                                      const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,

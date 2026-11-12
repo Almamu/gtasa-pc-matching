@@ -890,25 +890,24 @@ Int8 CAERadioTrackManager::ChooseTalkRadioShow()
     return SelectedShow;
 }
 
-#ifdef NONMATCHING
-// Doesn't match: the original reads the tables through Station * 8 every time round, with Station kept in bl for
-// the RS_MODERN_HIP_HOP test, where cl hoists both addresses out of the loop
 Int32 CAERadioTrackManager::ChooseIdentIndex(Int8 Station)
 {
     Bool8 bDuplicateTrack;
     Int32 IdentIndex = -1, i;
 
-    // unlike Android's, there's no cap on the retries and no removed-track test
+    // unlike Android's, there's no cap on the retries and no removed-track test, and the hip-hop ident is retried in
+    // the same loop
     if (gRadioIdents[Station][0] != NUM_AUDIO_TRACKS)
     {
         do
         {
-            do
+            IdentIndex = CAEAudioUtility::GetRandomNumberInRange(gRadioIdents[Station][0], gRadioIdents[Station][1]);
+            if (Station == RS_MODERN_HIP_HOP && IdentIndex == AUDIO_TRACK_MH_ID_MH_001 &&
+                CStats::GetStatValue(STAT_PASSED_TRUTH2) == 0.0f)
             {
-                IdentIndex =
-                    CAEAudioUtility::GetRandomNumberInRange(gRadioIdents[Station][0], gRadioIdents[Station][1]);
-            } while (Station == RS_MODERN_HIP_HOP && IdentIndex == AUDIO_TRACK_MH_ID_MH_001 &&
-                     CStats::GetStatValue(STAT_PASSED_TRUTH2) == 0.0f);
+                bDuplicateTrack = TRUE;
+                continue;
+            }
 
             bDuplicateTrack = FALSE;
             for (i = 0; i < MIN(8, gRadioIdents[Station][1] - gRadioIdents[Station][0] - 1); i++)
@@ -924,7 +923,6 @@ Int32 CAERadioTrackManager::ChooseIdentIndex(Int8 Station)
 
     return IdentIndex;
 }
-#endif
 
 Int32 CAERadioTrackManager::ChooseAdvertIndex(Int8 Station)
 {

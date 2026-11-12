@@ -248,7 +248,10 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
 /* Not matching, 64 bytes under VC6 (#1832): with LastVertexShaderDesc set before the constants' memset, its store and
    the constants' come in the original's order. Left: the original pops edi right after the stores and loads
    DynamicFlowControlDepth and DeclTypes into eax (so `and al, 0C1h`), where VC6 keeps edi for the first and uses edx
-   for the second (`and edx, -3Fh`). A ternary for D3D9UseVersion, no vertexShaderVersion local, or RwInt32 don't move it */
+   for the second (`and edx, -3Fh`). A ternary for D3D9UseVersion, no vertexShaderVersion local, or RwInt32 don't move it;
+   nor does the max-constants code as a static function, a braced block or a ternary. One D3D9VERTEXSHADERSETMAXCONSTANTS
+   after the chain (the else returning) gives the original's registers and early pop edi, but puts that code after the
+   chain instead of in the first branch (57 bytes) */
 void
 _rpD3D9VertexShaderCacheOpen(void)
 {
@@ -310,11 +313,6 @@ _rpD3D9VertexShaderCacheOpen(void)
 #define D3D9LENGTHSQOUTSIDE(v, minBits, maxBits)                                                                       \
     (*(const RwInt32 *)&(v) > (maxBits) || *(const RwInt32 *)&(v) < (minBits))
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the 1.1f and 0.9f
-   limits and the length in argument slots and its one local for fogEnabled; cl 13 uses the slots for other locals and
-   a frame of 8. It also inserts numTexCoords with xor/and/xor where cl has and/or, and sets normals after
-   RpD3D9GeometryGetUsageFlags, where cl sets it before the call */
 void
 _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9VertexShaderDescriptor *desc)
 {
@@ -348,9 +346,11 @@ _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9Vert
 
         if (flags & rpGEOMETRYNORMALS)
         {
+            const RwUInt32 usageFlags = RpD3D9GeometryGetUsageFlags(geometry);
+
             desc->normals = 1;
 
-            if (RpD3D9GeometryGetUsageFlags(geometry) & 0xfff)
+            if (usageFlags & 0xfff)
             {
                 desc->normalizeNormals = 1;
             }
@@ -447,7 +447,6 @@ _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9Vert
         }
     }
 }
-#endif
 
 void
 _rxD3D9VertexShaderDefaultEndCallBack(void *object, RwUInt32 type, _rpD3D9VertexShaderDescriptor *desc)

@@ -627,6 +627,8 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
 // in both VehicleDamage impulses: the original loads the mass and multiplies it by fStrikeDamage (fld [ecx+4]; fmul
 // [esp+90h]), cl here loads fStrikeDamage first. Tried mass*damage*c, damage*mass*c, damage*(mass*c) (mass first but
 // the constant second), c*(mass*damage), a const local, the call inline and the locals swapped.
+// Also tried (p3a, 2026-11-12): brackets round mass * damage or round the damage alone, the damage declared after
+// weaponType or assigned after its declaration, the health locals apart or HealthAfter dropped: nothing moves.
 void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta,
                                    int16 nColPieceType, uint8 nColSurfaceType)
 {
@@ -7301,6 +7303,9 @@ static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 // The first test the positive way round, with the body inside it and `return true` after (as `!a && b`, `!(a || b)`,
 // nested ifs or the first test kept as an early return), an empty `then` with the body in the `else`, and the
 // pointer test first all leave the save in the first test's block (31 bytes); a bool result local moves the return.
+// Also tried (p3a, 2026-11-12): two separate early returns keep the save late but put the return block after the tests
+// (309 bytes); `!m_pOtherPed`, brackets, the rest of the body inside `if (m_pOtherPed)` or `if (!m_bIsFinished &&
+// m_pOtherPed)`, the anim test nested or inside the first if: 31.
 bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished || m_pOtherPed == NULL)

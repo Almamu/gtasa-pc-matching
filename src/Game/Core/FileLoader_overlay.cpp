@@ -2349,6 +2349,8 @@ void CVehicleModelInfo::LoadVehicleColours()
 // DFF arm's test the other way round didn't move it.
 // Also tried (#152, 2026-11-11): `_strnicmp(...) == 0` on every arm or on SCM's only, prevModel set before `*pDot`, the
 // name check's two statements swapped, and the loop body in that check's else.
+// Also tried (p3a, 2026-11-12): the unknown extension's arm setting index to -1 with the test before GetCdPosnAndSize
+// (169 bytes), and prevModel set before `*pDot`: no better.
 void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
 {
     int32 fid;

@@ -812,10 +812,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     return true;
 }
 
-#ifdef NONMATCHING
-// Matches the original's bytes in full (0x180), but functions.csv splits it in two at the fstp of fSpeedAlongDirection
-// (544100, 0x44, and sub_544144, 0x13c), so it can't be accepted until those two rows are merged into one. The
-// parentheses round the first DotProduct are ApplySpringDampening's FAKEMATCH (#1713); `(timeStep * m_fMass)`
+// FAKEMATCH (#1713): the parentheses round the first DotProduct, as in ApplySpringDampening. `(timeStep * m_fMass)`
 // gives the original's order for the impulse's product
 bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                         CVector &vecOffset, CVector &vecSpeed)
@@ -842,7 +839,6 @@ bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringFor
     ApplyForce(vecForce, vecOffset, true);
     return true;
 }
-#endif
 
 void CPhysical::RemoveRefsToEntity(CEntity *pEntity)
 {

@@ -649,6 +649,8 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 // order of the locals' declarations doesn't change it. Nor did parentheses round any sum or argument, Render's order of
 // RenderBegin and pRaster, the colour stores, the declarations moved, or 1-7 extra valued locals (Render's copy of the same
 // tail matches).
+// Also tried (p3a, 2026-11-12): every combination of Android's pNewRaster = NULL (adds a slot), the (float) cast, its
+// size and multiplier forms and `!= 255`: no better.
 void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)
