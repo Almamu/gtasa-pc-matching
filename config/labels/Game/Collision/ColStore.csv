@@ -6,6 +6,7 @@ _ZN9CColStore10AddColSlotEPKc,__placed_f411140,0
 _ZN9CColStore10InitialiseEv,__placed_f4113f0,0
 _ZN9CColStore11FindColSlotEPKc,__placed_f410390,0
 _ZN9CColStore13LoadCollisionE7CVectorb,__placed_f410860,0
+_ZN9CColStore14GetBoundingBoxEi,__placed_f410800,0
 _ZN9CColStore16LoadAllCollisionEv,__placed_f410e60,0
 _ZN9CColStore17IncludeModelIndexEii,__placed_f410820,0
 _ZN9CColStore18HasCollisionLoadedERK7CVectori,__placed_f410ce0,0
@@ -68,6 +69,7 @@ loc_41078b,__placed_f410730,91
 loc_410794,__placed_f410730,100
 loc_4107ba,__placed_f4107a0,26
 loc_4107ea,__placed_f4107d0,26
+loc_410816,__placed_f410800,22
 loc_410837,__placed_f410820,23
 loc_41083e,__placed_f410820,30
 loc_41084e,__placed_f410820,46
