@@ -11,6 +11,9 @@ _LastMatrixUsed,unk_c97c70
 _LastVertexStreamUsed,unk_c97bd8
 _LastWorldMatrixUsedIdentity,unk_c97c68
 _LightsCache,LightsCache
+_RwMatrixInvert,_Z14RwMatrixInvertP11RwMatrixTagPKS_
+__RwD3D9ActiveViewProjTransform,unk_c97c64
+__RwD3D9D3D9ViewTransform,unk_c9bc80
 __local_src_RenderWare_driver_d3d9_d3d9device__D3D9System,_D3D9System
 __local_src_RenderWare_driver_d3d9_d3d9device_?clearFlagsConvTable@?1??_rwD3D9CameraClear@@9@9,unk_8847e0
 __local_src_RenderWare_driver_d3d9_d3d9device_?d3dMatrix@?1??RwD3D9SetTransformWorld@@9@9,unk_8e24d0
@@ -28,6 +31,7 @@ __rwD3D9Im3DRenderClose,sub_80dfb0
 __RwD3D9RenderSurface,unk_c97c30
 __RwD3D9ZBufferDepth,unk_c9befc
 __RwHasStencilBuffer,unk_c97c3c
+__real@3f800000,fOne
 __rwProcessorRelease,sub_85742b
 _StencilClearValue,unk_c97c44
 _VertexDeclarations,unk_c97c60

@@ -2044,16 +2044,12 @@ RwD3D9CameraAttachWindow(void *camera, void *hwnd)
     return result;
 }
 
-#ifdef NONMATCHING
-/* only _rwD3D9CameraBeginUpdate's draft uses it */
 void _rwProcessorForceSinglePrecision(void);
 
-/* Written from the asm, with _rwD3D9CameraClear's draft for the window and the camera texture. Draft: the original
-   inlines _rwD3D9TestState in _rwD3D9BeginScene at the end, where cl inlines only _rwD3D9BeginScene, which is most of
-   the 0x187 bytes it's short by. Also, the view matrix's zeros are stored as integers where cl loads 0.0f once and
-   stores it with fst, the original divides the projection's z scale straight from the subtraction where cl keeps the
-   range on the x87 stack, the original keeps the surface in camera's argument slot, and SetWindowPos's arguments are
-   loaded in another order, as in _rwD3D9CameraClear */
+/* Written from the asm, with _rwD3D9CameraClear's draft for the window and the camera texture. The projection's z scale
+   divides straight from the subtraction, without a range local; the brackets round _31's product put _32's in the
+   original's operand order; one rect for the whole function gives the original's frame; and SetWindowPos gets
+   rect.bottom as y, as the binary has it (SWP_NOMOVE ignores it) */
 RwBool
 _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RWUNUSED__)
 {
@@ -2062,7 +2058,7 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
     RwRaster *topRaster;
     _rwD3D9RasterExt *topRasterExt;
     D3DVIEWPORT9 viewport;
-    RwReal zRange;
+    RECT rect;
 
     _rwProcessorForceSinglePrecision();
 
@@ -2087,23 +2083,21 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
     _RwD3D9D3D9ProjTransform._11 = camera->recipViewWindow.x;
     _RwD3D9D3D9ProjTransform._22 = camera->recipViewWindow.y;
 
-    _RwD3D9D3D9ProjTransform._31 = camera->viewOffset.x * camera->recipViewWindow.x;
+    _RwD3D9D3D9ProjTransform._31 = (camera->viewOffset.x * camera->recipViewWindow.x);
     _RwD3D9D3D9ProjTransform._32 = camera->viewOffset.y * camera->recipViewWindow.y;
 
     _RwD3D9D3D9ProjTransform._41 = -(camera->viewOffset.x * camera->recipViewWindow.x);
     _RwD3D9D3D9ProjTransform._42 = -(camera->viewOffset.y * camera->recipViewWindow.y);
 
-    zRange = camera->farPlane - camera->nearPlane;
-
     if (camera->projectionType == rwPARALLEL)
     {
-        _RwD3D9D3D9ProjTransform._33 = 1.0f / zRange;
+        _RwD3D9D3D9ProjTransform._33 = 1.0f / (camera->farPlane - camera->nearPlane);
         _RwD3D9D3D9ProjTransform._34 = 0.0f;
         _RwD3D9D3D9ProjTransform._44 = 1.0f;
     }
     else
     {
-        _RwD3D9D3D9ProjTransform._33 = camera->farPlane / zRange;
+        _RwD3D9D3D9ProjTransform._33 = camera->farPlane / (camera->farPlane - camera->nearPlane);
         _RwD3D9D3D9ProjTransform._34 = 1.0f;
         _RwD3D9D3D9ProjTransform._44 = 0.0f;
     }
@@ -2120,7 +2114,6 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
 
     if (topRasterExt->swapChain)
     {
-        RECT rect;
         RwRaster *zRaster;
 
         GetClientRect(topRasterExt->window, &rect);
@@ -2175,8 +2168,6 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
     }
     else
     {
-        RECT rect;
-
         GetClientRect(WindowHandle, &rect);
 
         if (!rect.right || !rect.bottom || IsIconic(WindowHandle))
@@ -2233,8 +2224,8 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
                 AdjustWindowRectEx(&rect, GetWindowLong(WindowHandle, GWL_STYLE), GetMenu(WindowHandle) != NULL,
                                    GetWindowLong(WindowHandle, GWL_EXSTYLE));
 
-                SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
-                             SWP_NOMOVE | SWP_NOZORDER);
+                SetWindowPos(WindowHandle, NULL, rect.left, rect.bottom, rect.right - rect.left,
+                             rect.bottom - rect.top, SWP_NOMOVE | SWP_NOZORDER);
 
                 D3D9RestoreVideoMemory();
             }
@@ -2323,7 +2314,6 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
 
     return _rwD3D9BeginScene();
 }
-#endif
 
 /* A StretchRect for each filter: cl merges the two calls up to the filter's push (push 1 or push edi), as the original
    has it, where one call with the filter as a ?: gives a neg/sbb */
