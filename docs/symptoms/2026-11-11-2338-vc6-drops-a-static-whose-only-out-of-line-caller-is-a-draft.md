@@ -1,0 +1,18 @@
+# VC6 drops a static helper whose only out-of-line caller is a draft
+
+Family: calls
+
+**Symptom:** `try-func.py` says a matched static helper "isn't in" a RenderWare file built with VC6 ("cl drops a static
+function nothing here calls"), where cl 13 kept it. The SDK's object for the file keeps the helper because some large
+function calls it out of line; VC6 emits a static's body after that first caller, not where it's defined. When that
+caller is a draft, only the matching callers are compiled, and VC6 inlines the helper into all of them. Seen with
+`GeometryAnnihilate` (74d6d0, called from the `RpGeometryStreamRead` draft), `DestroyClumpLight` and
+`DestroyClumpCamera` (from the `RpClumpClone` and `RpClumpStreamRead` drafts), `CountLight` (from `RpClumpStreamWrite`),
+and the three `d3d9device.c` helpers (from `D3D9System`).
+
+**Try:** look up who calls the helper in the SDK's object (`objdump -dr` on the member of `rwcore.lib` or `rpworld.lib`;
+a static helper's section comes right after its first out-of-line caller's). If it's already external with a FAKEMATCH,
+keep that and drop only the `__forceinline` cl 13 needed: `GeometryAnnihilate` and `RpGeometryDestroy` as plain
+functions matched in `bageomet.c`. A `static` one can only come back once its caller matches, or with that caller's draft
+compiled in the matching build if VC6 then keeps the call (the `RpClumpStreamRead` draft does for `DestroyClumpLight`
+and `DestroyClumpCamera`; the `RpClumpStreamWrite` draft doesn't for `CountLight`).

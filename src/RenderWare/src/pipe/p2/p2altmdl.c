@@ -4,7 +4,6 @@ extern RxHeap *_rxHeapGlobal; /* p2core.c */
 
 void _rxPacketDestroy(RxPacket *packet);
 
-#ifdef NONMATCHING
 /* Moves the clusters the next pipeline needs from the old packet into its own (Android's p2altmdl.cpp, with the cluster
    count read once per requirement as PC's asm does) */
 static void rxPacketCrossPipelineAlignClusters(RxPacket *packet, RxPipeline *toPipeline, RxPacket *oldPacket)
@@ -36,10 +35,6 @@ static void rxPacketCrossPipelineAlignClusters(RxPacket *packet, RxPipeline *toP
     }
 }
 
-/* Differs only in its frame: the original (and the SDK's p2altmdl.obj, whose bytes it has) keeps newPacket in
-   toPipeline's argument slot, which is free as toPipeline stays in ebp, so it needs only 8 bytes of locals; cl gives
-   newPacket a local of its own (sub esp, 0xc) and every slot after it moves by 4. Writing the helper out by hand gives
-   the same */
 void _rxEmbeddedPacketBetweenPipelines(RxPipeline *fromPipeline, RxPipeline *toPipeline)
 {
     if (fromPipeline->embeddedPacketState > rxPKST_UNUSED)
@@ -58,7 +53,6 @@ void _rxEmbeddedPacketBetweenPipelines(RxPipeline *fromPipeline, RxPipeline *toP
         toPipeline->embeddedPacketState = rxPKST_PENDING;
     }
 }
-#endif
 
 RxPipelineNode *_rxEmbeddedPacketBetweenNodes(RxPipeline *pipeline, RxPipelineNode *nodeFrom, RwUInt32 whichOutput)
 {

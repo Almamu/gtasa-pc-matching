@@ -8,6 +8,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 755d80,src/RenderWare/driver/d3d9/D3D9lights.c,__rwD3D9LightsOpen,matching,608,90,,,,
 755fe0,src/RenderWare/driver/d3d9/D3D9lights.c,__rwD3D9LightsClose,matching,144,90,,,,
 756070,src/RenderWare/driver/d3d9/D3D9lights.c,__rwD3D9LightsGlobalEnable,matching,496,90,,,,
-756260,src/RenderWare/driver/d3d9/D3D9lights.c,__rwD3D9LightDirectionalEnable,nonmatching,304,90,,,,
+756260,src/RenderWare/driver/d3d9/D3D9lights.c,__rwD3D9LightDirectionalEnable,matching,304,90,,,,
 756390,src/RenderWare/driver/d3d9/D3D9lights.c,__rwD3D9LightLocalEnable,matching,624,90,,,,
 756600,src/RenderWare/driver/d3d9/D3D9lights.c,__rwD3D9LightsEnable,matching,272,90,,,,

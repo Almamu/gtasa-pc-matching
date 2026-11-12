@@ -1432,6 +1432,8 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 // Also no change (2026-11-11): every parentheses search, 1-8 valued dummy locals, parentheses round either Get() or
 // either waypoint call, and leaving out each other draft; Android's ternary index, >= PEDMOVE_JOG and direct
 // initialisation were worse. The original FollowPointRoute's copy has [edi + edx + 4], so the two sources differ.
+// Also unchanged (p2d): a const CVector & for the point (3 bytes), vec_to_next built from a copy of GetNextWaypoint or
+// with -=, brackets round Get() or the whole difference, vec_to_next declared at the top.
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -3733,6 +3735,8 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 // epilogues' pops follow from that. The code is otherwise the same.
 // Also unchanged (464 bytes, 2026-11-11): 1-8 valued dummy locals, every parentheses search, N read before the size
 // test, no else after the early return, GetSubTaskType() passed directly.
+// Also unchanged (p2d): N read first and tested (with or without braces), `GetSize() == 0`, a CVector copy for vPos
+// (901), p hoisted.
 CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;

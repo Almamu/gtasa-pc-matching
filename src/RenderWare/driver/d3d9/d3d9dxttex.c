@@ -368,9 +368,9 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     }
 }
 
-/* Two bytes: the original reloads the row stride from its slot into edx at the end of the last loop, cl into ebx. It's
-   static in the SDK object (storage class 3), but cl 13 gives a static that's only called a register convention of its
-   own, so it's external here; and the original keeps its loops, which cl unrolls as for loops, so they're do/while */
+/* Two bytes: the original reloads the row stride from its slot into edx at the end of the last loop, VC6 into ebx. It's
+   static in the SDK object (storage class 3), but VC6 inlines a static into _rwD3D9DecompressDXT5, so it's external
+   here. for loops, a stride local, pImPos[i] and splitting the store don't move the register */
 void
 DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width, RwUInt32 alphazero)
 {
@@ -514,10 +514,6 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 /* Still in asm (sub_81f360) */
 RwRaster *RwD3D9RasterStreamReadDDS(RwStream *stream);
 
-#ifdef NONMATCHING
-/* The frame: cl gives fullPathName 8-byte alignment for the inlined memcpy into it (the variable-length rep movsd), with
-   an ebp frame and and esp, -8, where the original has a plain sub esp, 108h. Without the memcpy (rwstrncpy or memmove
-   instead) the frame is the original's, so the rest can't be compared until that's solved */
 RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 {
     RwChar fullPathName[256];
@@ -645,7 +641,6 @@ RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 
     return NULL;
 }
-#endif
 
 RwBool RwD3D9RasterIsCompressed(const RwRaster *raster)
 {

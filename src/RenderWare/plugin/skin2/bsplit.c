@@ -64,12 +64,6 @@ RwBool _rpSkinSplitDataDestroy(RpSkin *skin)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's bsplit.obj in rpskin.lib (stamped 48 build 9044) has the game's bytes, and the body here is the same, but that
-   compiler pushes all four registers on entry and gives each failed call its own epilogue, returning the 0 it left in eax,
-   where cl pushes ebx and ebp only after the first call and sends the later failures to one epilogue with an xor eax, eax.
-   Android tests skinSplitData->numMeshes, which cl reads through the pointer it keeps for the write; the original reads it
-   from the skin */
 RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin)
 {
     RwInt32 streamSize;
@@ -86,6 +80,7 @@ RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin)
     if (!RwStreamWriteInt32(stream, (const RwInt32 *)&skinSplitData->numRLE, sizeof(RwInt32)))
         return NULL;
 
+    /* Android tests skinSplitData->numMeshes; the original reads it from the skin */
     if (skin->skinSplitData.numMeshes > 0)
     {
         streamSize = skin->boneData.numBones + (skinSplitData->numMeshes + skinSplitData->numRLE) * 2;
@@ -95,13 +90,7 @@ RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin)
 
     return stream;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's bsplit.obj in rpskin.lib (stamped 48 build 9044) has the game's bytes, and it inlines _rpSkinSplitDataCreate
-   here, which cl 13 doesn't (early=147 against a limit of 105 at /d2inlS100). __forceinline on it gets the body, but that compiler pushes all four registers on entry and gives
-   each failed read its own epilogue, while cl pushes ebx and edi only after the third read and shares one, which also
-   moves the loads around the RwMalloc call */
 RwStream *_rpSkinSplitDataStreamRead(RwStream *stream, RpSkin *skin)
 {
     RwInt32 streamSize, numMeshes, numRLE, boneLimit;
@@ -134,7 +123,6 @@ RwStream *_rpSkinSplitDataStreamRead(RwStream *stream, RpSkin *skin)
 
     return stream;
 }
-#endif
 
 RwInt32 _rpSkinSplitDataStreamGetSize(const RpSkin *skin)
 {

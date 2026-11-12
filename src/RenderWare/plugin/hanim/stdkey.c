@@ -164,9 +164,6 @@ RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *pA
     return pAnimation;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's frame: the game keeps temp in stream's argument slot (with stream in ebx), where cl gives it
- * a slot of its own (push ecx). The SDK's stdkey.obj (48 build 9044) has the game's bytes. */
 RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *stream)
 {
     RwInt32 i;
@@ -189,18 +186,12 @@ RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *s
 
     return TRUE;
 }
-#endif
 
 RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation)
 {
     return animation->numFrames * (sizeof(RwReal) * 8 + sizeof(RwInt32));
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's operand order: in RtQuatReciprocalMacro's scale the game loads each component and multiplies
- * by the scale on the x87 stack (fld [ecx + 8] / fmul st, st(1)), cl the other way round (fld st(0) / fmul [ecx + 8]),
- * as in #431; and in RwV3dSub it loads pAnimFrame's t first (fld / fsub), cl pStartFrame's (fld / fsubr). The SDK's
- * stdkey.obj (48 build 9044) has the game's bytes. */
 void RpHAnimKeyFrameMulRecip(void *pVoidFrame, void *pVoidStart)
 {
     RpHAnimKeyFrame *pAnimFrame = (RpHAnimKeyFrame *)pVoidFrame;
@@ -214,12 +205,7 @@ void RpHAnimKeyFrameMulRecip(void *pVoidFrame, void *pVoidStart)
 
     RwV3dSub(&pAnimFrame->t, &pAnimFrame->t, &pStartFrame->t);
 }
-#endif
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's operand order: in RtQuatMultiplyMacro's last RwV3dIncrementScaledMacro the game loads the
- * scale (pIn2's real) before pIn1's x and y, cl after, as in #431. The SDK's stdkey.obj (48 build 9044) has the
- * game's bytes. */
 void RpHAnimKeyFrameAdd(void *pVoidOut, void *pVoidIn1, void *pVoidIn2)
 {
     RpHAnimInterpFrame *pOut = (RpHAnimInterpFrame *)pVoidOut;
@@ -230,4 +216,3 @@ void RpHAnimKeyFrameAdd(void *pVoidOut, void *pVoidIn1, void *pVoidIn2)
 
     RwV3dAdd(&pOut->t, &pIn1->t, &pIn2->t);
 }
-#endif

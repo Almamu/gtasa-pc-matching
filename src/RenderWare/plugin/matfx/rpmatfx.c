@@ -11,10 +11,6 @@ void RpMatFXMaterialDataSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBl
     _rpMatFXMaterialDataFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-#ifdef NONMATCHING
-/* Draft: the code is the original's, but the SDK's rpmatfx.obj (48 build 9044, the game's bytes) gives each failed
- * call a `pop`s-and-`ret` of its own that returns the 0 left in eax, where cl keeps one epilogue with an `xor eax, eax`
- * (docs/symptoms/*saves-registers-and-returns-differently*, as RwTextureStreamWrite) */
 RwStream *_rpMatFXStreamWriteTexture(RwStream *stream, const RwTexture *texture)
 {
     RwBool present;
@@ -32,12 +28,7 @@ RwStream *_rpMatFXStreamWriteTexture(RwStream *stream, const RwTexture *texture)
 
     return stream;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: as _rpMatFXStreamWriteTexture, the original returns the failed calls' 0 through epilogues of their own, and
- * it keeps present in stream's argument slot where cl gives it a slot of its own (an 8-byte frame, not 12)
- * (docs/symptoms/*keeps-locals-in-argument-slots*) */
 RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture)
 {
     RwBool present;
@@ -75,7 +66,6 @@ RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture)
 
     return stream;
 }
-#endif
 
 RwUInt32 _rpMatFXStreamSizeTexture(const RwTexture *texture)
 {
@@ -117,17 +107,14 @@ static void GenBumpedTextureName(RwChar *bumpedTexName, const RwTexture *baseTex
         if (!*oldName[0] && !*oldName[1])
             break;
 
-        /* FAKEMATCH (#823): a do-while where Android has `for (j = 0; j < 2; j++)`, which cl unrolls and the
-         * original keeps as a loop (docs/symptoms/*cl-unrolls-a-two-iteration-loop*) */
-        j = 0;
-        do
+        for (j = 0; j < 2; j++)
         {
             if (*oldName[j])
             {
                 *newPtr++ = *oldName[j]++;
                 i++;
             }
-        } while (++j < 2);
+        }
     }
 
     *newPtr = '\0';
@@ -239,7 +226,7 @@ RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTextu
     RwImageDestroy(maskImage);
 
     {
-        RwChar newName[rwTEXTUREBASENAMELENGTH] = "";
+        RwChar newName[rwTEXTUREBASENAMELENGTH] = { 0 };
 
         GenBumpedTextureName(newName, baseTexture, maskTexture);
         RwTextureSetName(result, newName);
@@ -312,10 +299,6 @@ static RwStream *MatFXWorldSectorStreamWrite(RwStream *stream, RwInt32 binaryLen
                                              RwInt32 offsetInObject, RwInt32 sizeInObject);
 static RwInt32 MatFXWorldSectorStreamGetSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
 
-/* Draft: the SDK's rpmatfx.obj (48 build 9044) has the game's bytes. cl 13 merges the six `return FALSE` tails into the
- * first one, reached with `jl`, where that compiler gives each failure its own `xor eax, eax / ret` after a `jge`
- * (docs/symptoms/*renderwares-compiler-doesnt-merge-identical-tails*, as RpAnisotPluginAttach). Not in
- * #ifdef NONMATCHING, as it keeps the plugin's static callbacks in the matching build. */
 RwBool RpMatFXPluginAttach(void)
 {
     RwInt32 offset;
@@ -373,9 +356,6 @@ static void *MatFXClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-/* Draft: the SDK's object has the game's bytes, which return the NULL just tested in eax with a `ret` in line after
- * each failure (`jne` over it), where cl jumps to one `xor eax, eax / ret`
- * (docs/symptoms/*saves-registers-and-returns-differently*). Not in #ifdef NONMATCHING: RpMatFXPluginAttach registers it. */
 static void *MatFXOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     if (MatFXInfo.Module.numInstances == 0)
@@ -403,9 +383,7 @@ static void *MatFXMaterialConstructor(void *object, RwInt32 offset, RwInt32 size
     return object;
 }
 
-/* FAKEMATCH (#846): static in Android and the SDK's rpmatfx.obj, whose compiler still passes its argument on the stack;
-   cl 13 gives a static that's only called directly a register convention of its own, so it's external here */
-rpMatFXMaterialData *MatFXMaterialDataClean(rpMatFXMaterialData *materialData);
+static rpMatFXMaterialData *MatFXMaterialDataClean(rpMatFXMaterialData *materialData);
 
 static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size)
 {
@@ -423,10 +401,7 @@ static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-/* FAKEMATCH (#846): kept out of line, as the SDK's compiler and the game call it from MatFXMaterialDestructor and
-   RpMatFXMaterialSetEffects, and cl inlines it into both */
-#pragma auto_inline(off)
-rpMatFXMaterialData *MatFXMaterialDataClean(rpMatFXMaterialData *materialData)
+static rpMatFXMaterialData *MatFXMaterialDataClean(rpMatFXMaterialData *materialData)
 {
     RwUInt8 pass;
 
@@ -481,7 +456,6 @@ rpMatFXMaterialData *MatFXMaterialDataClean(rpMatFXMaterialData *materialData)
     /* Android's returns NULL */
     return materialData;
 }
-#pragma auto_inline(on)
 
 static rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material)
 {
@@ -617,12 +591,8 @@ static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 o
     return dstObject;
 }
 
-/* FAKEMATCH (#846): static in Android and the SDK's object, external here for the stack convention (as
-   MatFXMaterialDataClean). materialArg is copied, as the original keeps pass in its argument slot, where cl otherwise
-   gives it a slot of its own */
-MatFXEffectUnion *MatFXGetData(RpMaterial *materialArg, RpMatFXMaterialFlags flags)
+static MatFXEffectUnion *MatFXGetData(RpMaterial *material, RpMatFXMaterialFlags flags)
 {
-    RpMaterial *material = materialArg;
     rpMatFXMaterialData *materialData;
     RwUInt8 pass;
 
@@ -637,10 +607,8 @@ MatFXEffectUnion *MatFXGetData(RpMaterial *materialArg, RpMatFXMaterialFlags fla
     return NULL;
 }
 
-/* FAKEMATCH (#846): as MatFXGetData */
-const MatFXEffectUnion *MatFXGetConstData(const RpMaterial *materialArg, RpMatFXMaterialFlags flags)
+static const MatFXEffectUnion *MatFXGetConstData(const RpMaterial *material, RpMatFXMaterialFlags flags)
 {
-    const RpMaterial *material = materialArg;
     const rpMatFXMaterialData *materialData;
     RwUInt8 pass;
 
@@ -655,9 +623,6 @@ const MatFXEffectUnion *MatFXGetConstData(const RpMaterial *materialArg, RpMatFX
     return NULL;
 }
 
-/* Draft: the SDK's object inlines _rpMatFXStreamWriteTexture three times, which is itself a draft (#381), so the
- * matching build can't; with it (the draft build) cl gets 0x210 bytes against 0x220, with other registers. Not in
- * #ifdef NONMATCHING: RpMatFXPluginAttach registers it. */
 static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 binaryLength, const void *object,
                                           RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
@@ -986,10 +951,6 @@ static RwStream *MatFXAtomicStreamWrite(RwStream *stream, RwInt32 binaryLength, 
     return streamOut;
 }
 
-/* Draft: the SDK's object (the game's bytes) keeps enabled in stream's argument slot, where cl adds a `push ecx`
- * (docs/symptoms/*keeps-locals-in-argument-slots*), and pushes esi before testing enabled, where cl pushes it after.
- * Copying stream into a local fixes the frame but not the push. Not in #ifdef NONMATCHING: RpMatFXPluginAttach
- * registers it. */
 static RwStream *MatFXAtomicStreamRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                        RwInt32 sizeInObject)
 {
@@ -1060,7 +1021,6 @@ static RwStream *MatFXWorldSectorStreamWrite(RwStream *stream, RwInt32 binaryLen
     return streamOut;
 }
 
-/* Draft: as MatFXAtomicStreamRead. Not in #ifdef NONMATCHING: RpMatFXPluginAttach registers it. */
 static RwStream *MatFXWorldSectorStreamRead(RwStream *stream, RwInt32 binaryLength, void *object,
                                             RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
@@ -1134,10 +1094,6 @@ RwBool RpMatFXWorldSectorQueryEffects(RpWorldSector *worldSector)
     return worldSectorData->enabled;
 }
 
-#ifdef NONMATCHING
-/* Draft: one push differs. The SDK's object (the game's bytes) pushes ebx, which only the two inlined
- * RpMatFXMaterialSetDualBlendModes use, before the switch's range check, so the default case pops it too; cl pushes it
- * after the check (docs/symptoms/*saves-registers-and-returns-differently*). */
 RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RpMatFXMaterialFlags flags)
 {
     rpMatFXMaterialData *materialData;
@@ -1182,12 +1138,7 @@ RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RpMatFXMaterialFlags
 
     return material;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's object (the game's bytes) pushes ebx and esi on entry and keeps the inlined MatFXGetData's pass in
- * texture's argument slot; cl pushes them after the first `return NULL` and adds a `push ecx` for pass. Copying texture
- * into a local fixes the frame, not the pushes (docs/symptoms/*registers-saved-after-an-early-return*). */
 RpMaterial *RpMatFXMaterialSetupBumpMap(RpMaterial *material, RwTexture *texture, RwFrame *frame, RwReal coef)
 {
     if (!RpMatFXMaterialSetBumpMapTexture(material, texture))
@@ -1201,12 +1152,7 @@ RpMaterial *RpMatFXMaterialSetupBumpMap(RpMaterial *material, RwTexture *texture
 
     return material;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: with the four setters inlined (__forceinline on them gets that), the SDK's compiler puts the blocks for the
- * second and third inlined MatFXGetData's found case after the third's loop, where cl puts them at the end. Testing
- * each result, as PC does, brought it from 261 bytes differing to 188. */
 RpMaterial *RpMatFXMaterialSetupEnvMap(RpMaterial *material, RwTexture *texture, RwFrame *frame,
                                        RwBool useFrameBufferAlpha, RwReal coef)
 {
@@ -1225,7 +1171,6 @@ RpMaterial *RpMatFXMaterialSetupEnvMap(RpMaterial *material, RwTexture *texture,
 
     return material;
 }
-#endif
 
 RpMaterial *RpMatFXMaterialSetupDualTexture(RpMaterial *material, RwTexture *texture, RwBlendFunction srcBlendMode,
                                             RwBlendFunction dstBlendMode)
@@ -1297,7 +1242,7 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bu
 
         if (!dummyTextures)
         {
-            RwChar bumpedName[rwTEXTUREBASENAMELENGTH] = "";
+            RwChar bumpedName[rwTEXTUREBASENAMELENGTH] = { 0 };
             RwTexDictionary *dict;
             RwRaster *bumpedRaster;
 
@@ -1489,9 +1434,7 @@ RwReal RpMatFXMaterialGetEnvMapCoefficient(const RpMaterial *material)
     return envMapData->coef;
 }
 
-/* FAKEMATCH (#846): __forceinline, as the SDK's compiler inlines it into RpMatFXMaterialSetupDualTexture and cl only
-   does that with it */
-__forceinline RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *texture)
+RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *texture)
 {
     MatFXDualData *dualData;
 
@@ -1513,8 +1456,7 @@ __forceinline RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, Rw
     return material;
 }
 
-/* FAKEMATCH (#846): as RpMatFXMaterialSetDualTexture */
-__forceinline RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwBlendFunction srcBlendMode,
+RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwBlendFunction srcBlendMode,
                                              RwBlendFunction dstBlendMode)
 {
     MatFXDualData *dualData;

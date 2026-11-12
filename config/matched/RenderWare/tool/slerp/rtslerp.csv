@@ -4,5 +4,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7ebf00,src/RenderWare/tool/slerp/rtslerp.c,_RtSlerpDestroy,matching,64,90,,,,
 7ebf40,src/RenderWare/tool/slerp/rtslerp.c,_RtSlerpGetMatrix,nonmatching,720,90,,,,
 7ec210,src/RenderWare/tool/slerp/rtslerp.c,_RtSlerpSetLerp,matching,16,90,,,,
-7ec220,src/RenderWare/tool/slerp/rtslerp.c,_RtQuatSetupSlerpCache,nonmatching,960,90,,,,
-7ec5e0,src/RenderWare/tool/slerp/rtslerp.c,_RtQuatSetupSlerpArgandCache,nonmatching,384,90,,,,
+7ec220,src/RenderWare/tool/slerp/rtslerp.c,_RtQuatSetupSlerpCache,matching,960,90,,,,
+7ec5e0,src/RenderWare/tool/slerp/rtslerp.c,_RtQuatSetupSlerpArgandCache,matching,384,90,,,,

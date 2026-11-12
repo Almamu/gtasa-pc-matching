@@ -20,15 +20,9 @@ struct __rwMark
     RwUInt32 libraryID;
 };
 
-/* FAKEMATCH (#458): static in Android. cl gives a static function that's only called directly a register convention of
-   its own, where the original passes the argument on the stack */
-RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo);
+static RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo);
 
-#ifdef NONMATCHING
-/* PC fills in a whole RwChunkHeaderInfo here, unlike Android, and calls ChunkIsComplex for it, throwing the answer away.
-   cl drops that call, as it can see ChunkIsComplex changes nothing, and the RwChunkHeaderInfo with it: a 0x14 frame where
-   the original's is 0x28, with the outputs written straight from registers. Defining ChunkIsComplex after this function
-   and under auto_inline(off) didn't keep the call either */
+/* PC fills in a whole RwChunkHeaderInfo here, unlike Android, and calls ChunkIsComplex for it, throwing the answer away */
 RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *length, RwUInt32 *version,
                                 RwUInt32 *buildNum)
 {
@@ -78,7 +72,6 @@ RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *leng
 
     return TRUE;
 }
-#endif
 
 /* The chunk types that hold other chunks: camera, texture, material, material list, atomic sector, plane sector, world,
    frame list, geometry, clump, light, atomic and geometry list. Each case returns on its own, as the original's jump table
@@ -86,7 +79,7 @@ RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *leng
    table of two */
 /* auto_inline(off) is only for the drafts that call it: cl inlines it into them, where the original calls it */
 #pragma auto_inline(off)
-RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo)
+static RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo)
 {
     switch (chunkHeaderInfo->type)
     {
@@ -160,10 +153,6 @@ RwStream *_rwStreamWriteVersionedChunkHeader(RwStream *stream, RwInt32 type, RwI
     return streamRet;
 }
 
-#ifdef NONMATCHING
-/* Only the frame differs: the original keeps readLength in stream's argument slot, as stream is in esi, where cl gives it
-   a slot of its own (0x10 against 0xc), so every esp offset is 4 out. The declaration order of the locals doesn't
-   change it */
 RwBool RwStreamFindChunk(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut, RwUInt32 *versionOut)
 {
     RwUInt32 readType;
@@ -209,6 +198,7 @@ RwBool RwStreamFindChunk(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut, R
     return FALSE;
 }
 
+#ifdef NONMATCHING
 /* cl aligns the frame for the inlined memcpy into convertBuffer (push ebp; mov ebp, esp; and esp, -8, with the arguments
    read from ebp), where the original has a plain sub esp, 0x100 and keeps numBytes in ebp. It's the copy: without it, or
    with a 16-byte buffer, cl doesn't align. RwUInt32, RwInt32 or RwReal [64], &convertBuffer[0] and casts on memcpy's
@@ -292,10 +282,6 @@ RwStream *RwStreamReadInt32(RwStream *stream, RwInt32 *ints, RwUInt32 numBytes)
     return stream;
 }
 
-#ifdef NONMATCHING
-/* Only the frame differs, as in RwStreamFindChunk: the original keeps readType in stream's argument slot (a 0xc frame,
-   against cl's 0x10). That it uses ecx again after calling ChunkIsComplex is cl's too, as it has compiled ChunkIsComplex
-   by then */
 RwStream *RwStreamReadChunkHeaderInfo(RwStream *stream, RwChunkHeaderInfo *chunkHeaderInfo)
 {
     RwUInt32 readType, readLength, readVersion, readBuildNum;
@@ -313,4 +299,3 @@ RwStream *RwStreamReadChunkHeaderInfo(RwStream *stream, RwChunkHeaderInfo *chunk
 
     return stream;
 }
-#endif

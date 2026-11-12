@@ -789,10 +789,6 @@ int BonesUsedSort(const void *a, const void *b)
     return *(const RwUInt8 *)a - *(const RwUInt8 *)b;
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's skind3d9.obj (48 build 9044) has the game's bytes, which push esi on entry and ebx only once
-   the loop is known to run; cl 13 pushes esi and ebx together just before the loop and pops esi after it
-   (`*renderwares-compiler-saves-registers-and-returns-differently*`). Everything else is the same */
 RpGeometry *_rpSkinInitialize(RpGeometry *geometry)
 {
     RpSkin *skin;
@@ -870,7 +866,6 @@ RpGeometry *_rpSkinInitialize(RpGeometry *geometry)
 
     return geometry;
 }
-#endif
 
 RpGeometry *_rpSkinDeinitialize(RpGeometry *geometry)
 {
@@ -909,10 +904,6 @@ RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *geometr
 }
 #endif
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's skind3d9.obj (48 build 9044) has the game's bytes, which keep version in stream's argument
-   slot once stream is in ebx (a 0x10-byte frame); cl 13 gives it a slot of its own (0x14), which moves every other
-   local (`*keeps-locals-in-argument-slots*`). Everything else is the same */
 RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 {
     RwUInt32 version;
@@ -945,4 +936,3 @@ RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 
     return stream;
 }
-#endif

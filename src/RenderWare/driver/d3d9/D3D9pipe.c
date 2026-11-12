@@ -26,10 +26,7 @@ void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 RwBool _rwD3D9RenderStateIsVertexAlphaEnable(void);
 RwBool _rwD3D9TextureHasAlpha(const RwTexture *texture);
 
-#ifdef NONMATCHING
-/* The original zero-extends each index with mov ax / and eax, 0FFFFh inside the loop, where cl hoists an xor eax, eax
-   out of it, and it keeps the minimum in ecx and the maximum in edx, which cl swaps; the comparisons and the rest are
-   the same. Tried: index <= minVert / index >= maxVert, and the locals declared and set apart */
+/* index is an RxVertexIndex: its zero extension at each use is the original's mov ax / and eax, 0FFFFh in the loop */
 void
 _rwD3D9MeshGetNumVerticesMinIndex(const RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numVertices,
                                   RwUInt32 *minVertex)
@@ -43,7 +40,7 @@ _rwD3D9MeshGetNumVerticesMinIndex(const RxVertexIndex *indices, RwUInt32 numIndi
 
         do
         {
-            RwUInt32 index;
+            RxVertexIndex index;
 
             index = *indices;
 
@@ -69,7 +66,6 @@ _rwD3D9MeshGetNumVerticesMinIndex(const RxVertexIndex *indices, RwUInt32 numIndi
         *minVertex = 0;
     }
 }
-#endif
 
 static int
 SortTriangles(const void *pA, const void *pB)
@@ -149,9 +145,6 @@ _rwD3D9SortTriListIndices(RxVertexIndex *indices, RwUInt32 numIndices)
     qsort(indices, numIndices / 3, 3 * sizeof(RxVertexIndex), SortTriangles);
 }
 
-#ifdef NONMATCHING
-/* Scheduling: the original loads numIndices into eax and takes numTriangles with lea ecx, [eax - 2], where cl loads it
-   into ecx and subtracts; the rest is the same. Setting the locals apart only moved the stores of them */
 RwUInt32
 _rwD3D9ConvertToTriList(RxVertexIndex *indexDst, const RxVertexIndex *indexSrc, RwUInt32 numIndices,
                         RwUInt32 minVert)
@@ -217,13 +210,8 @@ _rwD3D9ConvertToTriList(RxVertexIndex *indexDst, const RxVertexIndex *indexSrc, 
 
     return numNewIndices;
 }
-#endif
 
-#ifdef NONMATCHING
-/* It inlines _rwD3D9MeshGetNumVerticesMinIndex, with that draft's zero extension in its loop; otherwise the frame: the
-   original keeps the index buffer pointer, the start index and the current instance data in the slots of the dead
-   owner, resEntryPoint and type arguments (0x1c bytes of locals against cl's 0x28), and the stores of an instance's
-   material, vertexAlpha and vertexShader are in another order */
+/* It inlines _rwD3D9MeshGetNumVerticesMinIndex */
 RwResEntry *
 _rxD3D9Instance(void *object, void *owner, RwUInt8 type, RwResEntry **resEntryPoint, RpMeshHeader *meshHeader,
                 RxD3D9AllInOneInstanceCallBack instanceCallback, RwBool allocateNative)
@@ -369,11 +357,11 @@ _rxD3D9Instance(void *object, void *owner, RwUInt8 type, RwResEntry **resEntryPo
         /* Material */
         instancedData->material = mesh->material;
 
-        /* Vertex alpha */
-        instancedData->vertexAlpha = FALSE;
-
         /* Vertex shader */
         instancedData->vertexShader = NULL;
+
+        /* Vertex alpha */
+        instancedData->vertexAlpha = FALSE;
 
         /* Set the index buffer */
         if (indexBuffer)
@@ -392,7 +380,9 @@ _rxD3D9Instance(void *object, void *owner, RwUInt8 type, RwResEntry **resEntryPo
 
                 while (n--)
                 {
-                    *indexDst++ = (RxVertexIndex)(*indexSrc++ - instancedData->minVert);
+                    *indexDst = (RxVertexIndex)(*indexSrc - instancedData->minVert);
+                    indexSrc++;
+                    indexDst++;
                 }
             }
             else
@@ -473,7 +463,6 @@ _rxD3D9Instance(void *object, void *owner, RwUInt8 type, RwResEntry **resEntryPo
 
     return resEntry;
 }
-#endif
 
 void
 _rwD3D9EnableClippingIfNeeded(void *object, RwUInt32 type)

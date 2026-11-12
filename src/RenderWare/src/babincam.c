@@ -92,11 +92,8 @@ const RwCamera *RwCameraStreamWrite(const RwCamera *camera, RwStream *stream)
 }
 #endif
 
-/* FAKEMATCH (#563): stream is copied for nothing but to free its argument slot for size, which is where the original
- * (and the SDK's babincam.obj) keeps it, and cl gives it a slot of its own otherwise (sub esp, 0x30 against 0x2c) */
-RwCamera *RwCameraStreamRead(RwStream *streamArg)
+RwCamera *RwCameraStreamRead(RwStream *stream)
 {
-    RwStream *stream = streamArg;
     RwCamera *camera;
     rwStreamCamera cam;
     RwUInt32 size, version;
@@ -150,11 +147,6 @@ RwCamera *RwCameraStreamRead(RwStream *streamArg)
     }
 }
 
-#ifdef NONMATCHING
-/* The SDK's babincam.obj has the game's bytes. Its compiler keeps size in stream's stack slot, once stream is in ebx,
- * where cl adds a push ecx for it, and pushes esi on entry where cl pushes it after the first return
- * (docs/symptoms/*keeps-locals-in-argument-slots*)
- * Copying stream into a local, as RpLightStreamRead does, frees its slot for size and gets the frame, but esi still goes on after the first return. */
 RwCameraChunkInfo *RwCameraChunkInfoRead(RwStream *stream, RwCameraChunkInfo *cameraChunkInfo, RwInt32 *bytesRead)
 {
     RwUInt32 size, readSize;
@@ -184,4 +176,3 @@ RwCameraChunkInfo *RwCameraChunkInfoRead(RwStream *stream, RwCameraChunkInfo *ca
 
     return cameraChunkInfo;
 }
-#endif
