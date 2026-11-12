@@ -392,10 +392,6 @@ RwUInt32 RxPipelineNodeSendConfigMsg(RxPipelineNode *dest, RwUInt32 msg, RwUInt3
     return (RwUInt32)-1;
 }
 
-#ifdef NONMATCHING
-/* The SDK's p2core.obj (48 build 9044) has the game's bytes. Its compiler pushes ebp before testing node->numOutputs
- * and pops it on the way out of an empty loop too; cl pushes it after the test, so an empty loop skips it. The rest is
- * the same. Merging the two ifs in the loop changes nothing. */
 RxPipelineNode *RxPipelineNodeForAllConnectedOutputs(RxPipelineNode *node, RxPipeline *pipeline,
                                                      RxPipelineNodeOutputCallBack callbackfn, void *callbackdata)
 {
@@ -424,7 +420,6 @@ RxPipelineNode *RxPipelineNodeForAllConnectedOutputs(RxPipelineNode *node, RxPip
 
     return NULL;
 }
-#endif
 
 void _rwPipelineCheckForTramplingOfNodePrivateSpace(RxPipeline *pipeline)
 {
