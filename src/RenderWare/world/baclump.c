@@ -944,8 +944,7 @@ do                                                      \
 }                                                       \
 while (0)
 
-/* FAKEMATCH (#457): static in the SDK's object, and external here as the asm of the RpClumpStreamRead draft calls it */
-rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
+static rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
 {
     RwInt32 i;
 
@@ -1108,8 +1107,7 @@ RwUInt32 RpClumpStreamGetSize(RpClump *clump)
     return size;
 }
 
-/* Static in the SDK's object, and external here as the asm of the RpClumpStreamRead draft calls it */
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
 
 static RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 {
@@ -1342,7 +1340,7 @@ RpAtomic *RpAtomicStreamWrite(RpAtomic *atomic, RwStream *stream)
     return ClumpAtomicStreamWrite(atomic, &streamStatus);
 }
 
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
 {
     RwBool status;
     RwUInt32 size;
