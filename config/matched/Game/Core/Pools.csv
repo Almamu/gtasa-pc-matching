@@ -9,6 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 550170,src/Game/Core/Pools.cpp,?CheckBuildingAtomics@CPools@@SAHXZ,matching,16,90,,,,
 550180,src/Game/Core/Pools.cpp,??0?$CPool@VCPtrNodeSingleLink@@V1@@@QAE@HPBD@Z,matching,96,90,,,,
 5501e0,src/Game/Core/Pools.cpp,?Flush@?$CPool@VCPtrNodeSingleLink@@V1@@@QAEXXZ,matching,80,90,,,,
+550230,src/Game/Core/Pools.cpp,?GetNoOfUsedSpaces@?$CPool@VCPtrNodeSingleLink@@V1@@@QAEHXZ,matching,32,90,,,,
 550250,src/Game/Core/Pools.cpp,??0?$CPool@VCPtrNodeDoubleLink@@V1@@@QAE@HPBD@Z,matching,96,90,,,,
 5502b0,src/Game/Core/Pools.cpp,?Flush@?$CPool@VCPtrNodeDoubleLink@@V1@@@QAEXXZ,matching,80,90,,,,
 550320,src/Game/Core/Pools.cpp,??0?$CPool@VCEntryInfoNode@@V1@@@QAE@HPBD@Z,matching,96,90,,,,

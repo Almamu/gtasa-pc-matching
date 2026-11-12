@@ -1440,7 +1440,9 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     return -1;
 }
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copies of CPed::SetKindaStayInSamePlaceFlag,
+// CTaskComplexEnterCar::GetTargetVehicle and CTaskSimpleSwim::SetTargetPos (470070, 4700b0, 470130). Its asm is still
+// what's linked.
 // Only ADD_STUNT_JUMP differs (2 bytes): for the end box's first sum the original copies the radius's x on the x87 stack
 // and adds the end's (fld st(0); fadd st(3)), as it does for the start box, where cl copies the end's x and adds the
 // radius's (fld st(2); fadd st(1)). Brackets round each vector, the radius first in the sum, the box or the camera
@@ -2510,4 +2512,3 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
     }
     return -1;
 }
-#endif

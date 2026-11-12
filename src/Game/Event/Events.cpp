@@ -1607,7 +1607,8 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
     }
 }
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80).
+// Its asm is still what's linked.
 // 0x89d bytes against the original's 0x870. The original keeps pPed in ebx up to the head test and reloads it into edi
 // at the join after the chest block, with the fight task in ebp; this keeps pPed in ebp throughout and 0 in ebx, and
 // lays the join out after the head test's block, before the chest block. The fight accessors are calls in the
@@ -1888,7 +1889,6 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
         }
     }
 }
-#endif
 
 void CEventDamage::ComputeBodyPartToRemove(int &iBodyPartToRemove) const
 {
