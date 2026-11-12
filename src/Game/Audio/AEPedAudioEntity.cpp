@@ -1360,6 +1360,8 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (x87a, 2026-11-12) Not a swapped operand pair (#2054): the difference is fRatio's store and compare from memory, and
+// a compare's operands are never turned round. Not tried.
 // Also tried (tiny3, 2026-11-12): `fRatio = fForwardSpeed;` in both arms of the BMX test (cl hoists the store and still
 // compares against st(1)), the bike clamp as ifs either way round or as Android's MAX(MIN(x, 1), 0), and
 // CMaths::Max/Min/Clamp forms (all four mixes) for the bike clamp, the other four clamps or all five: 5 at best.
