@@ -922,6 +922,12 @@ void CPedIntelligence::SetPedDecisionMakerTypeInGroup(const int iType)
     m_iDecisionMakerTypeInGroup = iType;
 }
 
+// 5feca0: among this file's inline copies, after CDecisionMakerTypes::GetEventIndex; Android declares it here
+int CPedIntelligence::GetPedDecisionMakerTypeInGroup() const
+{
+    return m_iDecisionMakerTypeInGroup;
+}
+
 void CPedIntelligence::RestorePedDecisionMakerType()
 {
     if (m_iDecisionMakerType == CDecisionMakerTypes::DECISION_MAKER_PED_GROUPMEMBER)

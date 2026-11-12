@@ -24,6 +24,18 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
 
+// CCollisionEventScanner's inline (Android's PedIntelligence.h), defined where its copy is (5f0030)
+inline void CCollisionEventScanner::SetHitByCar()
+{
+    m_bAlreadyHitByCar = true;
+}
+
+// CPedIntelligence's (Android's PedIntelligence.h declares it), defined where its copy is (5f0040)
+inline CCollisionEventScanner *CPedIntelligence::GetCollisionScanner()
+{
+    return &m_collisionEventScanner;
+}
+
 class CVisibilityPlugins
 {
 public:
@@ -423,7 +435,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             else
                 m_nPedFlags.bKnockedUpIntoAir = false;
 
-            GetPedIntelligence()->m_collisionEventScanner.SetHitByCar();
+            GetPedIntelligence()->GetCollisionScanner()->SetHitByCar();
         }
         else
             m_nPedFlags.bKnockedUpIntoAir = false;
@@ -464,7 +476,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             if (!IsPlayer() || m_nFlags.bHasHitWall || pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN ||
                 m_vecDamageNormal.z < -0.8f)
                 m_pNOCollisionVehicle = pVehicle;
-            GetPedIntelligence()->m_collisionEventScanner.SetHitByCar();
+            GetPedIntelligence()->GetCollisionScanner()->SetHitByCar();
         }
 
         m_nPedFlags.bKnockedUpIntoAir = false;

@@ -44,6 +44,17 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 
+// CPedIntelligence's inlines (Android's PedIntelligence.h), defined in the files that use them
+inline uint16 CPedIntelligence::IsPedStuckInAir()
+{
+    return m_stuckChecker.IsPedStuck();
+}
+
+inline int CPedIntelligence::GetNumEventsInQueue() const
+{
+    return m_eventGroup.GetNumEventsInQueue();
+}
+
 class CDecisionMakerTypes
 {
 public:

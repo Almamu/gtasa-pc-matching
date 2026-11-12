@@ -520,7 +520,7 @@ public:
     void UpdatePosition();
     void CalculateNewVelocity();
     void TakeOffGoggles();
-    bool IsWearingGoggles() { return m_pGogglesClump != NULL; }
+    bool IsWearingGoggles();  // inline in Android; defined in script13.cpp, where its copy is
     void ClearWeapon(eWeaponType weaponType);
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();

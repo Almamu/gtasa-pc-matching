@@ -370,7 +370,7 @@ public:
     static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
     ~CCollisionEventScanner() {}
-    void SetHitByCar() { m_bAlreadyHitByCar = true; }
+    void SetHitByCar();  // inline, defined where its copy is (PedFight.cpp)
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
 
@@ -452,14 +452,6 @@ extern CInterestingEvents g_InterestingEvents;
 class CPedIntelligence
 {
     friend class CRunningScript;
-    // Nothing needs these two any more (the task and the event use IsPedStuckInAir, ClearPedStuckInAir and
-    // GetNumEventsInQueue as Android does), but they count as symbols: CCam::ProcessArrestCamOne (518500) keeps its
-    // registers only while the literal "BUSTED"'s number mod 64 stays in its window (symptom 2026-11-12-1240), and
-    // without them it's 2 short. A pad, for the maintainer to re-tune
-    friend class CTaskComplexStuckInAir;
-    friend class CEventStuckInAir;
-    // CPed::KillPedWithCar, a draft, calls m_collisionEventScanner.SetHitByCar()
-    friend class CPed;
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34
@@ -527,8 +519,10 @@ public:
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
-    uint16 IsPedStuckInAir() { return m_stuckChecker.IsPedStuck(); }
-    void ClearPedStuckInAir() { m_stuckChecker.ClearPedStuck(); }
+    // inline in Android; defined in the files that use them (Events.cpp, TaskJumpFall.cpp), as bodies here move the
+    // count-fragile functions (symptom 2026-11-12-2152)
+    uint16 IsPedStuckInAir();
+    void ClearPedStuckInAir();
     bool IsPedGoingForCarDoor();
     void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
@@ -554,6 +548,7 @@ public:
     }
     void SetPedDecisionMakerType(const int iType);
     int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
+    int GetPedDecisionMakerTypeInGroup() const;
     void AddTaskSecondaryFacialComplex(CTask *pTask)
     {
         m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
@@ -627,6 +622,10 @@ public:
     bool IsInHearingRange(const CVector &vTarget) const;
     bool IsInSeeingRange(const CVector &vTarget) const;
     int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
+    // Android's declaration; with it, CCam::ProcessArrestCamOne (518500) stays in its symbol-number window
+    // (symptom 2026-11-12-1240)
+    int GetMaxNumVehiclesInRange() const;
+    CCollisionEventScanner *GetCollisionScanner();  // inline, defined where its copy is (PedFight.cpp, 5f0040)
     float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     bool FindRespectedFriendInInformRange();
     bool IsRespondingToEvent(const int iEventType) const;
@@ -642,7 +641,7 @@ public:
     void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
-    int GetNumEventsInQueue() const { return m_eventGroup.GetNumEventsInQueue(); }
+    int GetNumEventsInQueue() const;  // inline, defined in Events.cpp
     void ProcessAfterProcCol();
     bool Respects(const CPed &otherPed) const;
     static bool8 AreFriends(const CPed &ped1, const CPed &ped2);

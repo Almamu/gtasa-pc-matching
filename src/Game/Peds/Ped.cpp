@@ -80,6 +80,12 @@
 #include "../Collision/ColTriangle.h"
 #include "../Task/TaskAttack.h"
 
+// CEntity's inline (Android's Entity.h), defined where its copy is (5de750)
+inline void CEntity::SetTypePed()
+{
+    m_info.nType = ENTITY_TYPE_PED;
+}
+
 // Android's PedIntelligence.h declares it; no header here does yet
 class CDecisionMakerTypes
 {

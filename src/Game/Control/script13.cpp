@@ -58,6 +58,12 @@
 #include "../Weapons/Weapon.h"
 #include "../skeleton/skeleton.h"
 
+// CPed's inline (Android's Ped.h), defined where its copy is (479d10)
+inline bool CPed::IsWearingGoggles()
+{
+    return m_pGogglesClump != NULL;
+}
+
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
