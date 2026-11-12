@@ -131,11 +131,8 @@ void CTaskSimpleArrestPed::FinishAnimArrestPedCB(CAnimBlendAssociation *pAnim, v
     pTask->m_pAnim = NULL;
 }
 
-#ifdef NONMATCHING
-// 3 instructions differ: the original tests m_ArrestingOfficer and only then adds 8 for its address, where this
-// computes the address first. Seven forms tried: a local reference, a pointer to the member, accessors
-// Also 7 bytes (2026-11-11): !m_ArrestingOfficer, an empty then-branch, the reference through the officer, 1-6 valued
-// dummy locals and leaving out each other draft; GetPlayerData() at each use is 41.
+// The null test reads the officer through GetPlayerData() itself and the local is taken inside the block: with the
+// test on the local, cl adds 8 for the member's address ahead of the test
 void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
 {
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ARREST, 4.0f);
@@ -151,9 +148,9 @@ void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
     if (pPed->GetPedType() == PEDTYPE_COP &&
         (m_pArrestedPed->GetPedType() == PEDTYPE_PLAYER1 || m_pArrestedPed->GetPedType() == PEDTYPE_PLAYER2))
     {
-        CPlayerPedData *pPlayerData = m_pArrestedPed->GetPlayerData();
-        if (pPlayerData->m_ArrestingOfficer == NULL)
+        if (m_pArrestedPed->GetPlayerData()->m_ArrestingOfficer == NULL)
         {
+            CPlayerPedData *pPlayerData = m_pArrestedPed->GetPlayerData();
             pPlayerData->m_ArrestingOfficer = (CCopPed *)pPed;
             pPed->RegisterReference((CEntity **)&pPlayerData->m_ArrestingOfficer);
         }
@@ -163,7 +160,6 @@ void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
 
     pPed->SetPedState(PED_ARREST_PLAYER);
 }
-#endif
 
 bool CTaskSimpleArrestPed::ProcessPed(CPed *pPed)
 {

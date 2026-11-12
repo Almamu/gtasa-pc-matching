@@ -107,11 +107,9 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
 #ifdef NONMATCHING
-/* Drafts. assignindex, 20 bytes off: the original saves its four registers on entry, before the NULL test, where cl
-   saves them after it and sends the test to the epilogue's add esp (the sunk pushes of
-   2026-11-11-1048), and it adds width to each origin component as lea [eax + edx] where cl has lea [edx + eax]. The
-   node's corners as a box, the corner copied from origin before width is worked out, and origin copied to a local
-   (which lets cl keep origin[2] in its slot, as the original does) got the rest.
+/* Drafts. assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
+   lea [edx + eax] (width + origin, node.col0 + width, static, and origin used straight from the argument don't change
+   it). The node's corners as a box and the corner copied from origin before width is worked out got the rest.
 
    Gives every leaf under root inside region the palette index palIndex. origin is the node's corner, in the colour
    space of QuantDepth bits a channel, and the node is 1 << depth wide */
@@ -343,17 +341,9 @@ RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, RwInt32 d
     return best;
 }
 
-#ifdef NONMATCHING
-/* Draft, 31 bytes off, at the end: the original adds the scaled colour to the leaf's by loading each of the leaf's
-   channels and adding the scaled one to it (fld [esi + 8] / fadd st(2)), popping the leftover copies after, where cl
-   adds the leaf's channel in memory to the scaled one, as in LeafAddPixel. RwRGBARealAdd either way round, the four
-   adds written out, the leaf's colour through a pointer and the scale through another local didn't move it. Copying
-   origin and depth to locals gets the original's slots for suborigin and the fild temporaries (they're kept in the
-   dead slots of origin and depth). The NULL result in a local set at the top gets the original's xor eax, eax on entry
-   and the shared epilogue.
-
-   Sums the leaves' stats up the tree, turning each leaf's from its low bits to the whole colour on the way, and
-   returns root's, or NULL */
+/* Sums the leaves' stats up the tree, turning each leaf's from its low bits to the whole colour on the way, and
+   returns root's, or NULL. The NULL result in a local set at the top gets the original's xor eax, eax on entry and the
+   shared epilogue, where returning NULL straight away doesn't */
 _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, RwInt32 depth)
 {
     _rwPalQuantLeafNode *result = NULL;
@@ -413,23 +403,11 @@ _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, R
 
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
-/* LeafAddPixel: external, as the SDK's compiler passes a static's arguments on the stack where cl 13 uses registers,
-   with color copied as in RpLightStreamRead (FAKEMATCH #563), which frees its argument slot for the fild temporaries as
-   the original has them. Only the last adds differ (28 bytes): the original loads each accumulated channel and adds the
-   scaled one to it (fld [eax + 8] / fadd st(2)), popping the leftover copies after, where cl adds the channel in memory
-   to the scaled one (fxch / fadd [eax + 8]). RwRGBARealAdd with its operands either way round, the scale into another
-   local, the products and sums written out, and the variance into a local first changed nothing.
-   RwPalQuantAddImage: the code and frame are the original's in shape, with AllocateToLeaf's first level inlined, but the
-   original computes the shift with mov eax, 8 / sub eax, edx and loads each pixel's red first, where cl gives
-   mov al, 8 / sub al, dl and loads green first, so the registers differ (588 bytes). A shift local (RwUInt8 or int),
-   & 0xff, temporaries for the four channels, a depth local, the Octs in one expression or four statements, and a helper
-   for it didn't help. */
-void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *colorArg, RwReal weight)
+/* FAKEMATCH (#1649): static in the SDK's object (as the rest of #1649's helpers), but its only caller, RwPalQuantAddImage,
+   is a draft, and a static that only drafts call is dropped from the matching build */
+void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
 {
-    RwRGBA *color = colorArg;
     RwUInt8 mask;
     RwRGBA low;
     RwRGBAReal c;
@@ -452,6 +430,11 @@ void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *colorArg, RwReal weight)
 }
 
 
+#ifdef NONMATCHING
+/* The code and frame are the original's in shape, with AllocateToLeaf's first level inlined, but the original computes
+   the shift with mov eax, 8 / sub eax, edx and loads each pixel's red first, where cl 13 gave mov al, 8 / sub al, dl and
+   loaded green first, so the registers differed (588 bytes). A shift local (RwUInt8 or int), & 0xff, temporaries for
+   the four channels, a depth local, the Octs in one expression or four statements, and a helper for it didn't help */
 void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
 {
     RwInt32 stride = img->stride;
@@ -683,9 +666,8 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
 #ifdef NONMATCHING
 /* Drafts. RepresentativeColor: the original loads each channel and multiplies it by the scale on the stack (fld [mem];
    fmul st(1)), where cl 13 copies the scale and multiplies it by the channel (fld st; fmul [mem]), whichever way round the
-   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp].
-   GetIndex: the original's recursion is a tail call (a jmp back to its start through the argument slots), where cl 13
-   makes it a loop */
+   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp]. VC6 (#1832) has the
+   slot right but still copies the scale (fld st(0); fmul [mem]), whichever way round the product is written */
 void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
 {
     RwReal scale;
@@ -713,16 +695,26 @@ void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
     color->alpha = (RwUInt8)((alpha < 255) ? alpha : 255);
 }
 
+#endif
+
+/* FAKEMATCH (#1649): static in the SDK's object, like the rest of #1649's helpers, but its only caller,
+   RwPalQuantMatchImage, is a draft. Android's form, with a result local; VC6 makes the recursion a tail call as the
+   original does */
 RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
+    RwUInt8 result;
+
     if (depth == 0)
     {
-        return root->Leaf.palIndex;
+        result = root->Leaf.palIndex;
+    }
+    else
+    {
+        result = GetIndex(root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
     }
 
-    return GetIndex(root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
+    return result;
 }
-#endif
 
 #ifdef NONMATCHING
 #define PALQUANTOCTS(_color) \

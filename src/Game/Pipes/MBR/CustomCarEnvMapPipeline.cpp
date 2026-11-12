@@ -1481,6 +1481,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmDestructorCB(void *object, RwInt32 o
 
 #ifdef NONMATCHING
 // As pluginEnvMatCopyConstructorCB: the register of offsetInObject
+// Also tried (n4b): Android's text (pointer-to-pointer locals, chained store), the store split, an early return for the
+// failed New, and the offset added on the left: no change
 void *CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void *dstObject, const void *srcObject,
                                                               RwInt32 offsetInObject, RwInt32 sizeInObject)
 {

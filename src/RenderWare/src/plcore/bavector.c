@@ -286,10 +286,7 @@ RwBool _rwVectorSetMultFn(rwVectorMultFn multPoint, rwVectorsMultFn multPoints, 
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* Both differ only in scaling: the original does x as fld recip, fmul in->x, and y and z as fld in->y, fmul recip,
- * where this cl loads recip first for all three, as in RwV2dNormalize. The test is length <= 0 (test ah, 41h; jp),
- * where Android has !(length > 0). */
+/* The test is length <= 0 (test ah, 41h; jp), where Android has !(length > 0) */
 RwReal _rwV3dNormalize(RwV3d *out, const RwV3d *in)
 {
     RwReal recip;
@@ -312,7 +309,6 @@ RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in)
 
     return length;
 }
-#endif
 
 RwReal RwV3dLength(const RwV3d *in)
 {
@@ -366,11 +362,7 @@ RwReal RwV2dLength(const RwV2d *in)
     return length;
 }
 
-#ifdef NONMATCHING
-/* All but one instruction pair matches: the original scales y as fld in->y, fmul recip, and x the other way round
- * (fld recip, fmul in->x). This cl loads recip first for both, whichever way round the source writes the products, and
- * the SDK's bavector.obj has the game's bytes, so it's code generation. _rwV3dNormalize and RwV3dNormalize have the
- * same pattern. The test is length <= 0 (test ah, 41h; jp), where Android has !(length > 0). */
+/* The test is length <= 0 (test ah, 41h; jp), where Android has !(length > 0) */
 RwReal RwV2dNormalize(RwV2d *out, const RwV2d *in)
 {
     RwReal length;
@@ -384,7 +376,6 @@ RwReal RwV2dNormalize(RwV2d *out, const RwV2d *in)
 
     return length;
 }
-#endif
 
 RwV3d *RwV3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix)
 {

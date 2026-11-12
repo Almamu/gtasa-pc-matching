@@ -48,9 +48,7 @@ static RwGlobals staticGlobals;
 
 /* _rwMsbBit follows engineTKList in the SDK object's .data (and in the game's), but has no label of its own there yet */
 
-/* FAKEMATCH (#501): a plain static function in Android, inlined into RwEngineInit by the SDK's compiler; cl only does that
-   as __forceinline. Only RwEngineInit, a draft, uses it */
-static __forceinline RwBool CorePluginAttach(void)
+static RwBool CorePluginAttach(void)
 {
     RwInt32 state = 0;
 
@@ -79,7 +77,6 @@ static __forceinline RwBool CorePluginAttach(void)
     return state >= 0;
 }
 
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance before fl->entrySize, cl 13 after it */
 static void *MallocWrapper(RwFreeList *fl, RwUInt32 hint)
 {
     return RwMalloc(fl->entrySize, hint);
@@ -92,17 +89,16 @@ static RwFreeList *FreeWrapper(RwFreeList *fl, void *pData)
     return fl;
 }
 
-#ifdef NONMATCHING
-/* FAKEMATCH (#501): a plain static function in Android, inlined into RwEngineOpen by the SDK's compiler; cl only does that
-   as __forceinline. Only RwEngineOpen, a draft, uses it */
-static __forceinline RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams)
+/* inlined into RwEngineOpen, with no address of its own */
+static RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams)
 {
     RwEngineInstance = RwMalloc(engineTKList.sizeOfStruct, rwMEMHINTDUR_GLOBAL);
     if (RwEngineInstance)
     {
         void *instance = RwEngineInstance;
 
-        memcpy(instance, &staticGlobals, sizeof(RwGlobals));
+        /* FAKEMATCH (#1852): Android copies to instance */
+        memcpy(RwEngineInstance, &staticGlobals, sizeof(RwGlobals));
 
         _rwDeviceSystemRequest(device, rwDEVICESYSTEMREGISTER, &RWSRCGLOBAL(dOpenDevice), &RWSRCGLOBAL(memoryFuncs), 0);
 
@@ -132,10 +128,7 @@ static __forceinline RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *ini
 
     return FALSE;
 }
-#endif
 
-/* FAKEMATCH (#501): cl inlines this into every caller in the file, the SDK's compiler and the game don't */
-#pragma auto_inline(off)
 RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, void *pInOut, RwInt32 numIn)
 {
     RwBool result;
@@ -187,7 +180,6 @@ RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, v
 
     return result;
 }
-#pragma auto_inline(on)
 
 RwUInt32 _rwGetNumEngineInstances(void)
 {
@@ -348,9 +340,6 @@ RwMetrics *RwEngineGetMetrics(void)
     return RWSRCGLOBAL(metrics);
 }
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance into eax and keeps lea esi, [eax + 0x10], and
-   rotates eax, ecx, edx for the later loads, where cl 13 loads straight into esi (add esi, 0x10) */
 RwBool RwEngineStop(void)
 {
     RwBool result;
@@ -368,11 +357,7 @@ RwBool RwEngineStop(void)
 
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance into eax and keeps lea esi, [eax + 0x10], and
-   rotates eax, ecx, edx for the later loads, where cl 13 loads straight into esi (add esi, 0x10) */
 RwBool RwEngineStart(void)
 {
     RwDevice *const device = &RWSRCGLOBAL(dOpenDevice);
@@ -395,11 +380,7 @@ RwBool RwEngineStart(void)
 
     return FALSE;
 }
-#endif
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance for engineStatus into ecx before the
-   decrement, cl 13 into eax after it (a byte shorter); swapping the two statements moves the store too */
 RwBool RwEngineClose(void)
 {
     RwBool result = FALSE;
@@ -422,12 +403,7 @@ RwBool RwEngineClose(void)
 
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it pushes ebx with the other three registers on entry, where cl 13
-   pushes it only before _rwDeviceGetHandle, so the frame offsets and epilogues differ (also with device declared at the top).
-   With EngineOpen inlined, the rest is the same */
 RwBool RwEngineOpen(RwEngineOpenParams *initParams)
 {
     RwBool result = FALSE;
@@ -467,7 +443,6 @@ RwBool RwEngineOpen(RwEngineOpenParams *initParams)
 
     return result;
 }
-#endif
 
 RwBool RwEngineTerm(void)
 {
@@ -485,11 +460,6 @@ RwBool RwEngineTerm(void)
     return result;
 }
 
-/* A draft, and out of the #ifdef for the FreeWrapper it brings, which is static and matches. CorePluginAttach and MallocWrapper
-   are out for it too */
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it keeps one of the inlined CorePluginAttach's spilled results in
-   memFuncs' argument slot, where cl 13 gives it a slot of its own (sub esp, 0x1c against 0x18). Everything else matches,
-   docs/symptoms/*keeps-locals-in-argument-slots* */
 RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags, RwUInt32 resArenaSize)
 {
     RwBool result = FALSE;

@@ -9,28 +9,22 @@ static RwBool FreeListsEnabled = TRUE;
 static RwLinkList _freeListList;
 static RwFreeList _masterFreeList;
 static RwBool _freeListModuleOpen;
-/* FAKEMATCH (#497): static in the SDK's bamemory.obj (storage class 3), as in Android. cl 13 knows a static whose
-   address is never taken can't change through a pointer, so it keeps it in a register across the stores of
-   rwLinkListRemoveLLLink in _rwMemoryOpen and _rwMemoryClose, where the original loads it again */
-RwFreeList *_masterFreeListPtr;
+static RwFreeList *_masterFreeListPtr;
 
 void _rwFreeListEnable(RwBool enabled)
 {
     FreeListsEnabled = enabled;
 }
 
-/* FAKEMATCH (#497): static in the SDK's bamemory.obj (storage class 3) and in Android. cl 13 gives a static
-   function that's only called arguments in registers of its own choosing, where the original pushes them, and
-   RwFreeListCreateAndPreallocateSpace jumps to it with its own arguments */
-RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
-                           RwFreeList *freeList, RwUInt32 hint);
+static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
+                                  RwFreeList *freeList, RwUInt32 hint);
 
 RwFreeList *RwFreeListCreate(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment, RwUInt32 hint)
 {
     return FreeListCreate(entrySize, entriesPerBlock, alignment, 1, NULL, hint);
 }
 
-static __forceinline void _RwFreeListFree(RwFreeList *freeList)
+static void _RwFreeListFree(RwFreeList *freeList)
 {
     RwLLLink *link;
     RwLLLink *lastLink;
@@ -58,12 +52,8 @@ static __forceinline void _RwFreeListFree(RwFreeList *freeList)
     }
 }
 
-#ifdef NONMATCHING
-/* The SDK's bamemory.obj (48 build 9044) has the game's bytes. It pushes all four of ebx, ebp, esi and edi together
-   after the FreeListsEnabled test, where cl 13 pushes ebx and edi there and ebp and esi only after the early return,
-   which moves every argument's offset in between and the order of the pops: the code is otherwise the same */
-RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
-                           RwFreeList *freeList, RwUInt32 hint)
+static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
+                                  RwFreeList *freeList, RwUInt32 hint)
 {
     RwUInt32 alignedBlockSize;
     RwUInt32 heapSize;
@@ -126,7 +116,6 @@ RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt3
 
     return freeList;
 }
-#endif
 
 RwFreeList *RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
                                                 RwInt32 numBlocksToPreallocate,
@@ -136,9 +125,7 @@ RwFreeList *RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entri
                           hint);
 }
 
-/* FAKEMATCH (#497): a plain function in Android; the original has it inlined into _rwMemoryClose, which cl only does with
-   __forceinline */
-__forceinline RwBool RwFreeListDestroy(RwFreeList *freeList)
+RwBool RwFreeListDestroy(RwFreeList *freeList)
 {
     rwLinkListRemoveLLLink(&freeList->link);
     _RwFreeListFree(freeList);
@@ -234,7 +221,7 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint)
 }
 #endif
 
-static __forceinline RwBool FreeListBlockIsEmpty(RwUInt8 *heap, RwUInt32 heapEntries)
+static RwBool FreeListBlockIsEmpty(RwUInt8 *heap, RwUInt32 heapEntries)
 {
     RwUInt32 i;
     RwUInt32 sum;
@@ -327,8 +314,8 @@ RwInt32 RwFreeListPurge(RwFreeList *freeList)
 
 #ifdef NONMATCHING
 /* The SDK's bamemory.obj (48 build 9044) has the game's bytes. The only difference is the order of the sum for the
-   aligned entry: that compiler adds alignment to link first (lea ecx, [eax + edx]) and heapEntries + 7 after it, where
-   cl 13 adds alignment to heapEntries first and link after, however the sum is written or bracketed */
+   aligned entry: the original adds alignment to link first (lea ecx, [eax + edx]) and heapEntries + 7 after it, where
+   VC6 (#1832), like cl 13, adds alignment to heapEntries first and link after, however the sum is written or bracketed */
 RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, RwFreeListCallBack fpCallBack, void *pData)
 {
     RwUInt32 heapEntries;
@@ -406,7 +393,7 @@ RwInt32 RwFreeListPurgeAllFreeLists(void)
     return memoryFreed;
 }
 
-static __forceinline RwBool _rwFreeListModuleOpen(void)
+static RwBool _rwFreeListModuleOpen(void)
 {
     rwLinkListInitialize(&_freeListList);
     _freeListModuleOpen = TRUE;
@@ -424,7 +411,7 @@ static __forceinline RwBool _rwFreeListModuleOpen(void)
     return TRUE;
 }
 
-static __forceinline void _rwFreeListModuleClose(void)
+static void _rwFreeListModuleClose(void)
 {
     while (rwLinkListGetFirstLLLink(&_freeListList) != rwLinkListGetTerminator(&_freeListList))
     {

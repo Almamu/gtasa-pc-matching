@@ -25,7 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 493900,src/Game/Control/script9.cpp,?IsEntityWithinSearchLight@CTheScripts@@SAEHPAVCEntity@@@Z,dual,96,90,,,,
 493960,src/Game/Control/script9.cpp,?IsEntityWithinAnySearchLight@CTheScripts@@SAEPAVCEntity@@PAH@Z,matching,144,90,,,,
 4939f0,src/Game/Control/script9.cpp,?ProcessAllSearchLights@CTheScripts@@SAXXZ,matching,1088,90,,,,
-493e30,src/Game/Control/script9.cpp,?RenderAllSearchLights@CTheScripts@@SAXXZ,nonmatching,432,90,,,,
+493e30,src/Game/Control/script9.cpp,?RenderAllSearchLights@CTheScripts@@SAXXZ,matching,432,90,,,,
 493fe0,src/Game/Control/script9.cpp,?ProcessCommands1600To1699@CRunningScript@@QAECH@Z,matching,8112,90,838ae0,192,cc,838ae0
 495fb0,src/Game/Control/script9.cpp,?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UBEPAVCTask@@XZ,matching,176,90,838ba0,32,cc,838ba0
 496060,src/Game/Control/script9.cpp,?SetEntitySeekPosCalculator@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXABVCEntitySeekPosCalculatorRadiusAngleOffset@@@Z,matching,32,90,,,,

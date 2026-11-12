@@ -7,15 +7,10 @@
 
 static P2MemoryLimits gMemoryLimits;
 
-/* FAKEMATCH (#475): static in Android and the SDK's p2define.obj. cl gives a static function that's only called directly a
- * register convention of its own, where the original and the asm still calling it pass everything on the stack */
+/* FAKEMATCH (#475): static in Android and the SDK's p2define.obj, but a draft, and the matching build can't declare a
+ * static it doesn't define */
 RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its compiler loads size into eax and StalacMiteBase into
- * edx first and aligns with lea ecx, [eax + 3], where cl loads size into ecx and adds 3; the RwError's address goes
- * through ecx and is taken before _rwerror's result is stored. Writing the alignment through a separate local, or the
- * subtraction as an assignment, changes nothing. */
 void *StalacTiteAlloc(RwUInt32 size)
 {
     size = (size + rxSTALACMASK) & ~rxSTALACMASK;
@@ -32,10 +27,7 @@ void *StalacTiteAlloc(RwUInt32 size)
 
     return gMemoryLimits.StalacTiteBase;
 }
-#endif
 
-#ifdef NONMATCHING
-/* As StalacTiteAlloc: the same loads and lea, in the 9044 compiler's order */
 void *StalacMiteAlloc(RwUInt32 size)
 {
     size = (size + rxSTALACMASK) & ~rxSTALACMASK;
@@ -52,14 +44,9 @@ void *StalacMiteAlloc(RwUInt32 size)
 
     return gMemoryLimits.StalacMiteBase - size;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. With lastAddress taken from newAddress at the top of
- * the loop (Android sets it at the bottom, which gives other registers), only one load is left out of place: the
- * original reads numUniqueClusters from its stack slot before the newAddress == -1 test, and the break goes past the
- * load the numNodes == 0 path has; cl reads it after the test. Returning from the test, or testing for != -1 with an
- * else, changes nothing. */
+/* FAKEMATCH (#1838): lastAddress is taken from newAddress at the top of the loop, where Android sets it at the
+ * bottom, after the count; Android's order gives other registers under VC6 (72 bytes) */
 RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
 {
     RxClusterDefinition *newAddress, *lastAddress;
@@ -99,11 +86,10 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
 
     return numUniqueClusters;
 }
-#endif
 
 /* FAKEMATCH (#475): ReallocAndFixupSuperBlock, LockPipelineExpandData, _NodeCreate and PipelineTopSort are static in
- * Android and in the SDK's p2define.obj, whose compiler (48 build 9044) still passes their arguments on the stack; cl
- * gives a static function that's only called a register convention of its own */
+ * Android and in the SDK's p2define.obj. LockPipelineExpandData and _NodeCreate are drafts, and the others are only
+ * called from drafts (RxLockedPipeUnlock and RxPipelineLock), so as statics the matching build would drop them */
 RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 {
     void *oldBlock, *newBlock;
@@ -154,9 +140,11 @@ RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 }
 
 #ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The only difference is in the address operands' order:
- * the original writes dstPipe->nodes[i]'s fields through [nodes + offset] (mov [eax + ebx + 0xc], esi) where cl gives
- * [offset + nodes], five times in the first loop and twice after it. Writing i[nodes] changes nothing. */
+/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The only difference, under VC6 as under cl 13, is in the
+ * address operands' order: the original writes dstPipe->nodes[i]'s fields through [nodes + offset]
+ * (mov [eax + ebx + 0xc], esi) where VC6 gives [offset + nodes], five times in the first loop and twice in each of the
+ * others. i[nodes], (dstPipe->nodes)[i], (&dstPipe->nodes[i])->, *(dstPipe->nodes + i), static and != 0 change
+ * nothing. */
 RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
 {
     RwInt32 i;
@@ -387,8 +375,7 @@ RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2
 }
 #endif
 
-#ifdef NONMATCHING
-/* Inlined into RxPipelineNodeCloneDefinition, its only caller, so it goes with it */
+/* Inlined into RxPipelineNodeCloneDefinition, its only caller */
 static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *clusterDef)
 {
     RwUInt32 n, result = (RwUInt32)-1;
@@ -404,7 +391,6 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
 
     return result;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. Only the registers differ: the original keeps result in
@@ -522,12 +508,8 @@ static void PipelineTallyInputs(RxPipeline *pipeline)
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The `curNode->numOutputs != 0` test around the last loop
- * gives the original's extra test and jump; what's left is in the loop that renumbers the outputs: the original loads
- * data->pipeline into eax before the loop and reuses it at the loop's top (mov eax, [eax + 8]), and reads
- * node->outputs into edx with the lea before the load, where cl reloads data->pipeline and does the load first. A
- * pointer to the output, or indexing data->pipeline->nodes[k] without the node local, doesn't get closer. */
+/* The `curNode->numOutputs != 0` test around the last loop, which Android doesn't have, gives the original's extra test
+ * and jump */
 void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
 {
     RxPipelineNode *curNode;
@@ -610,7 +592,6 @@ void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
         }
     }
 }
-#endif
 
 static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
 {
@@ -669,34 +650,35 @@ static __forceinline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its compiler keeps cluster2add in ebx and node in edi,
- * pushing ebx, esi and edi, and duplicates the _NodeClone call into the end of the search loop; cl uses esi and edi
- * only and shares one call. Testing the search's result in the if, or a clusteralreadypresent flag tested after the
- * search, doesn't get closer. It's 0x19 bytes short. */
 RxNodeDefinition *RxPipelineNodeCloneDefinition(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
     RxNodeDefinition *result = NULL;
 
     if (node != NULL)
     {
+        /* PC tests the flag after the search, where Android returns NULL from in it: the original's NULL comes from
+           result */
+        RwBool clusteralreadypresent = FALSE;
+
         if (cluster2add != NULL)
         {
             RwUInt32 clusterindex = IoSpecSearchForCluster(&node->nodeDef->io, cluster2add);
-            RwBool clusteralreadypresent = (clusterindex != (RwUInt32)-1);
 
-            if (clusteralreadypresent)
+            /* FAKEMATCH (#1876): Android sets the flag from the compare */
+            if (clusterindex != (RwUInt32)-1)
             {
-                return NULL;
+                clusteralreadypresent = TRUE;
             }
         }
 
-        result = _NodeClone(node, cluster2add);
+        if (!clusteralreadypresent)
+        {
+            result = _NodeClone(node, cluster2add);
+        }
     }
 
     return result;
 }
-#endif
 
 RwUInt32 *RxPipelineNodeFindOutputByName(RxPipelineNode *node, const RwChar *outputname)
 {
@@ -1063,10 +1045,6 @@ failed:
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. That compiler pushes ebp in the prologue and gives the
- * failed ReallocAndFixupSuperBlock its own epilogue (jne over it), where cl pushes ebp only before the termination loop
- * and sends that return to another return's epilogue: the 9044 prologue and epilogue difference (#425). */
 RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 {
     if (!pipeline->locked)
@@ -1138,12 +1116,7 @@ RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 
     return pipeline;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its two `return clonePipe;` (no nodes, and the unlock
- * done) each have their own epilogue, and the no-nodes one comes first (jne over it); cl merges them into one at the
- * end. Writing the lock part as an `if (pipeline->numNodes != 0)` block with an `else` return doesn't stop that. */
 RxPipeline *RxPipelineClone(RxPipeline *pipeline)
 {
     if (pipeline != NULL && !pipeline->locked)
@@ -1184,7 +1157,6 @@ RxPipeline *RxPipelineClone(RxPipeline *pipeline)
 
     return NULL;
 }
-#endif
 
 RxPipelineNode *RxPipelineFindNodeByName(RxPipeline *pipeline, const RwChar *name, RxPipelineNode *start,
                                          RwInt32 *nodeIndex)
@@ -1465,13 +1437,9 @@ RxPipeline *RxLockedPipeDeletePath(RxPipeline *pipeline, RwUInt32 *out, RxPipeli
     return NULL;
 }
 
-/* FAKEMATCH (#563): debugNodeDef is copied for nothing but to free its argument slot for lpipe, which is where the
- * original (and the SDK's p2define.obj, 48 build 9044) keeps it ([esp + 0x40] at RxLockedPipeAddFragment's return), and cl
- * gives it a slot of its own otherwise (a 0x14 frame against 0x10) */
 RxPipeline *RxPipelineInsertDebugNode(RxPipeline *pipeline, RxPipelineNode *before, RxPipelineNode *after,
-                                      RxNodeDefinition *debugNodeDefArg)
+                                      RxNodeDefinition *debugNodeDef)
 {
-    RxNodeDefinition *debugNodeDef = debugNodeDefArg;
     if (pipeline != NULL && (before != NULL || after != NULL) && debugNodeDef != NULL)
     {
         RxLockedPipe *lpipe;

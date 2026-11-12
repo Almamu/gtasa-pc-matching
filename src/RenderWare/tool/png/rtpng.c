@@ -166,12 +166,7 @@ static void PNGFree(png_structp png_ptr, png_voidp memPtr)
     RwFree(memPtr);
 }
 
-/* RtPNGImageWrite, PNGWrite's and PNGFlush's only caller, is a draft: they're external in the matching build, or cl would
-   drop them (docs/symptoms/*a-static-only-drafts-call-is-dropped*). The original has them static. */
-#ifdef NONMATCHING
-static
-#endif
-void PNGWrite(png_structp png_ptr, png_bytep data, png_size_t length)
+static void PNGWrite(png_structp png_ptr, png_bytep data, png_size_t length)
 {
     RwStream *stream;
 
@@ -187,19 +182,12 @@ void PNGWrite(png_structp png_ptr, png_bytep data, png_size_t length)
     }
 }
 
-#ifdef NONMATCHING
-static
-#endif
-void PNGFlush(png_structp png_ptr)
+static void PNGFlush(png_structp png_ptr)
 {
 }
 
-#ifdef NONMATCHING
-/* Not matching: one byte differs. The SDK's rtpng.obj (48 build 9044) has the game's bytes, which store the palette's
-   alpha with `mov [edi + eax - 1], dl` (trans as the base) where cl 13 has `mov [eax + edi - 1], dl`; `trans[i]`,
-   `*(trans + i)`, `i[trans]` and a cast all compile the same. palette starts out NULL only so cl gives it a stack slot of
-   its own: without it, cl shares width's. PC tests imageName before image and returns NULL straight away when the
-   stream doesn't open. */
+/* PC tests imageName before image and returns NULL straight away when the stream doesn't open.
+   palette starts out NULL, as the locals after it do: without that, VC6 gives it width's stack slot (3 bytes) */
 RwImage *RtPNGImageWrite(RwImage *image, const RwChar *imageName)
 {
     if (imageName && image)
@@ -341,7 +329,6 @@ RwImage *RtPNGImageWrite(RwImage *image, const RwChar *imageName)
 
     return image;
 }
-#endif
 
 RwImage *RtPNGImageRead(const RwChar *imageName)
 {
