@@ -809,7 +809,11 @@ public:
             return IsSphereVisible(posn, radius, &m_matMirrorInverse);
         return false;
     }
-    bool IsSphereVisible2d(const CVector &posn, float radius) { return IsSphereVisible(posn, radius, &m_matInverse); }
+    // specialfx.cpp's copy (720f00) tests the result again, so it goes through ?:
+    bool IsSphereVisible2d(const CVector &posn, float radius)
+    {
+        return IsSphereVisible(posn, radius, &m_matInverse) ? true : false;
+    }
     void SetCameraUpForMirror();
     void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
                                                  CMatrix *pMat);
