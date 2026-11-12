@@ -90,7 +90,7 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
  * build would drop it. As a static, VC6 inlines ReallocAndFixupSuperBlock into RxPipelineLock while RxLockedPipeUnlock,
  * its other caller, is a draft (with the draft compiled, it matches). LockPipelineExpandData and _NodeClone are static
  * again: matched functions call them */
-RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
+static RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 {
     void *oldBlock, *newBlock;
     RwUInt32 i;
@@ -501,7 +501,7 @@ static void PipelineTallyInputs(RxPipeline *pipeline)
 
 /* The `curNode->numOutputs != 0` test around the last loop, which Android doesn't have, gives the original's extra test
  * and jump */
-void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
+static void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
 {
     RxPipelineNode *curNode;
     RwUInt32 i;
@@ -596,7 +596,6 @@ static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
     return (RwUInt32)-1;
 }
 
-#ifdef NONMATCHING
 /* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. __forceinline, as cl scores it early=106 against a
  * limit of 105 at /d2inlS100 and keeps a call, and a static that isn't in the original has nowhere to go */
 static __forceinline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
@@ -639,7 +638,6 @@ static __forceinline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
 
     return pipeline;
 }
-#endif
 
 RxNodeDefinition *RxPipelineNodeCloneDefinition(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
@@ -801,7 +799,6 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
-#ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. It inlines PipelineCalcNumUniqueClusters (itself a draft
  * for its scheduling), and the original's register allocation differs from the start: it keeps a zero in edi for the
  * tests and stores, and pipeline->numNodes in esi, through the whole size computation, where cl uses memory operands
@@ -1034,7 +1031,6 @@ failed:
 
     return NULL;
 }
-#endif
 
 RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 {
