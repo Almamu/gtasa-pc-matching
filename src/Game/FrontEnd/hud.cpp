@@ -2367,6 +2367,8 @@ void CHud::DrawMissionTimers()
 // in ebx only for case ZONE_OFF of the first switch and in ebp from the second switch on (mov al, [x] / test al, al), and
 // takes edi for m_HelpMessageQuick's sum where the original has ebx; 0x20 bytes shorter. An early return instead of
 // the else, and the order of the case bodies, didn't change it
+// (na4, 2026-11-12) The flag tests follow from the zero's register alone: ebp has no byte form, so with 0 in ebp the
+// original can't compare a flag with it and loads it into al instead; getting cl to pick ebp for 0 is what's left
 void CHud::DrawHelpText()
 {
     if (m_HelpMessage[0])
