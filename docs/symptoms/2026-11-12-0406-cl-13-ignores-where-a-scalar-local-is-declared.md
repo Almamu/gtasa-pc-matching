@@ -12,10 +12,10 @@ never gave the original's layout.
 
 **Try:** the class-type locals instead (`CVector`, `CVector2D`). Their form decides the frame: `CVector v; v = a - b;`
 builds the result in a temporary and copies it, where `CVector v = a - b;` builds it in place (#1290's note), and where
-the declaration sits changes which slot it shares. In `CWeaponEffects::Render` (742cf0) the co-op arrow's
-`CVector vecCamOffset;` followed by the assignment took the draft from 0xf16 bytes and 144 differing instructions to
-0xf24 bytes and 89, two such vectors took `CBike::ProcessControl` (6b9250) from 40 to 31, and in
-`CCollision::ProcessSphereTriangle` (416ba0) the form for `vec` took 247 to 211 while the same for `vecAxisB` gives the
-original's 0x138 frame (but not its slots). Moving a scalar into a block only helped by accident: `fAnimPlaySpeed` in `CPed::KillPedWithCar`'s
-AffectsPed block gives the original's frame size but drops a store the original makes. Helper:
+the declaration sits changes which slot it shares. In `CWeaponEffects::Render` (742cf0) the co-op arrow's `CVector
+vecCamOffset;` followed by the assignment took the draft from 0xf16 bytes and 144 differing instructions to 0xf24 bytes
+and 89, two such vectors took `CBike::ProcessControl` (6b9250) from 40 to 31, and in `CCollision::ProcessSphereTriangle`
+(416ba0) the form for `vec` took 247 to 211 while the same for `vecAxisB` gives the original's 0x138 frame (but not its
+slots). Moving a scalar into a block only helped by accident: `fAnimPlaySpeed` in `CPed::KillPedWithCar`'s AffectsPed
+block gives the original's frame size but drops a store the original makes. Helper:
 `/home/owner/.cache/gtasa-pc/helpers/nslot/slots.py` (read it first).
