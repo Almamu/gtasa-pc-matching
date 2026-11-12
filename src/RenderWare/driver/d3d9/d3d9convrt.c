@@ -165,8 +165,7 @@ _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
     return TRUE;
 }
 
-/* cl makes 1555's alpha branchless (neg, sbb) where the original tests ah and branches, and merges 555's and 1555's
-   identical tails, which the original keeps apart */
+/* 555's alpha is set last, as 888's: with it first, VC6 merges 1555's tail into 555's, which the original keeps apart */
 RwBool
 _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
 {
@@ -199,10 +198,10 @@ _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
 
     case rwRASTERFORMAT555:
         pixel = *(RwUInt32 *)pixelIn;
-        rgb->alpha = 0xff;
         rgb->red = (RwUInt8)((pixel >> 7) & 0xf8);
         rgb->green = (RwUInt8)((pixel >> 2) & 0xf8);
         rgb->blue = (RwUInt8)(pixel << 3);
+        rgb->alpha = 0xff;
         break;
 
     case rwRASTERFORMAT565:
