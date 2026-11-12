@@ -2054,13 +2054,11 @@ CEventDeadPed::~CEventDeadPed()
         m_pDeadPed->CleanUpOldReference((CEntity **)&m_pDeadPed);
 }
 
-#ifdef NONMATCHING
-// The original has no frame: vDiff stays on the FPU stack and f2 goes in the pPed argument's slot.
 bool CEventDeadPed::AffectsPed(CPed *pPed) const
 {
     if (!m_pDeadPed)
         return false;
-    if (m_pDeadPed == pPed)
+    if (pPed == m_pDeadPed)
         return false;
     if (!pPed->IsAlive())
         return false;
@@ -2074,12 +2072,11 @@ bool CEventDeadPed::AffectsPed(CPed *pPed) const
     if (m_pDeadPed->m_nPedFlags.bKilledByStealth)
     {
         const float fDot = DotProduct(vDiff, pPed->GetMatrix().GetForward());
-        if (f2 > 8.0f * 8.0f || fDot < 0.0f)
+        if (fDot < 0.0f || f2 > ms_fNoticeStealthDeadPedRange * ms_fNoticeStealthDeadPedRange)
             return false;
     }
-    return f2 < 400.0f;
+    return f2 < ms_fNoticeDeadPedRange * ms_fNoticeDeadPedRange;
 }
-#endif
 
 CEventPotentialGetRunOver::CEventPotentialGetRunOver(CVehicle *pThreatVehicle)
 {
