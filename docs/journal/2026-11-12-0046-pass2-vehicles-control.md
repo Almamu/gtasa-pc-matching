@@ -7,7 +7,8 @@
   original's order (FAKEMATCH #1848). A parentheses search from there kept `fAdhesiveLimit *= (1.0f - ...)`; then the
   old draft's `(fSpeedAlongNormal * fMass)` had to come OUT again and fMassRot's second quotient go in
   (`1.0f / (1.0f / m_fMass + (CrossProduct(...).MagnitudeSqr() / m_fTurnMass))`, as ProcessBikeWheel). The greedy
-  couldn't take those last two steps alone: each on its own was no better.
+  couldn't take those last two steps alone: each on its own was no better. After merging main with #1988 (DotProduct
+  returns its sum in parentheses), the lone-call bracket is no longer needed and is gone: it still matches.
 - `CCarCtrl::DragCarToPoint` (42ec90, #27): RearPoint's x and y with their product terms bracketed,
   `GetPosition().y - (CarLength * VecAlongLength.y * 0.5f)` (found by pg3's product-term candidates as a doubled
   bracket round the whole right-hand side; the product-term form is the natural one and also matches). The old

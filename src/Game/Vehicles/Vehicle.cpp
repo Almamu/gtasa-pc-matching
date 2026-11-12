@@ -6565,8 +6565,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     static bool bDriving = false;
     float fStopSpeedAlongForward = 0.0f, fStopSpeedAlongRight = 0.0f;
 
-    // FAKEMATCH (#1848): the brackets round the lone call put the second DotProduct's products in the original's order
-    float fSpeedAlongForward = (DotProduct(vecSpeed, vecForward));
+    float fSpeedAlongForward = DotProduct(vecSpeed, vecForward);
 
     bBraking = fDriveDeceleration != 0.0f;
 
