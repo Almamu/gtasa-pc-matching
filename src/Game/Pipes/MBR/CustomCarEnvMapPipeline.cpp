@@ -1320,6 +1320,12 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
 }
 
 #ifdef NONMATCHING
+// (tiny2) Also tried, all leaving offsetInObject in edi (34 bytes or worse): ppSrcData/ppDstData locals in either order
+// with the memcpy through them, a chained `*ppDstData = pDstData = New()`, `== NULL`, explicit casts on the memcpy,
+// memmove, the memcpy's size or the offset in a local, a result local, the fake data stored through a pointer local,
+// pSrcData/pDstData re-read before the memcpy, pDstData read inside the block, pSrcData read in the test, an early
+// return on a NULL source. The sibling pluginEnvAtmCopyConstructorCB's original also leaves edi to the memcpy alone
+// (offsetInObject in ebx, dstObject in ebp there), so the cause is likely shared
 // (gp3c batch, ~70 variants) pDstData read at the top / inside the block / through ppSrcData+ppDstData locals, x memcpy
 // plain, in its own block, with casts, writing through the slot, or through a static / inline / __forceinline copy
 // helper, x a return inside the block: offsetInObject stays in edi (13 normalised, same as this). Generators
