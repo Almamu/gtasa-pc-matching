@@ -2813,7 +2813,13 @@ void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 
                          P4);
 }
 
-// Android's, but the first case's last vertex is X3 (equal to X1 there), as PC has it
+#ifdef NONMATCHING
+// Matches on its own (try-func): Android's text, with X3 (equal to X1 there) as the first case's last vertex, which
+// keeps X3 live and gives X2 - X1 a slot of its own. But compiling it, wherever it's defined in the file, makes cl
+// compile SplitWaterRectangleAlongYLine before RenderWaterRectangle (the logging compiler shows it), so
+// RenderWaterRectangle (matching) no longer inlines it (cost 706 instead of 0) and shrinks from 0x930 to 0x2d8 bytes.
+// It can be linked once the file's compile order is understood (the original's is RenderHighDetailWaterRectangle,
+// RenderFlatWaterRectangle, RenderWaterRectangle, this, SplitWaterRectangleAlongYLine, by address)
 void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
                                                CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
 {
@@ -2843,6 +2849,7 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
                             CRenPar::Interpolate(P1, P3, I));
     }
 }
+#endif
 
 #ifdef NONMATCHING
 // the original calls CRenPar::Interpolate out of line (26 calls), where cl inlines some of them here (0x1110
