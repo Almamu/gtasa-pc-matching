@@ -1,6 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4e7f20,src/Game/Core/Pad.cpp,?UserTrackSkipButtonJustPressed@CPad@@QAE_NXZ,matching,32,90,,,,
 509840,src/Game/Core/Pad.cpp,?LeftShockJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
+53ed40,src/Game/Core/Pad.cpp,?GetLeftAndRightInverted@CMousePointerStateHelper@@QAE_NXZ,matching,16,90,,,,
+53ed50,src/Game/Core/Pad.cpp,?GetUpAndDownInverted@CMousePointerStateHelper@@QAE_NXZ,matching,16,90,,,,
 53ed60,src/Game/Core/Pad.cpp,??1CPad@@QAE@XZ,matching,16,90,,,,
 53ed70,src/Game/Core/Pad.cpp,?SetMapPadOneToPadTwo@CPad@@SAX_N@Z,matching,16,90,,,,
 53ed80,src/Game/Core/Pad.cpp,?SetDebugCamPC@CPad@@SAX_N@Z,matching,16,90,,,,

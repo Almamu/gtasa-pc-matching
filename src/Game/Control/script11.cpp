@@ -546,6 +546,8 @@ void CTheScripts::InitialiseAllConnectLodObjects()
 // one loop on PC, where Android looks for the pair and for a free slot in two
 // dual.py --nonmatching (n4b): Steam's copy keeps both loop and free_index in memory ([ebp - 4], [ebp - 8]) where VC10
 // keeps them in registers, so something kept the two locals off registers in the original too
+// (md1, 2026-11-12) The allocator log has loop coloured before the loaded Object1ID and given ecx, where the original's
+// loop is in ebp with ecx, edx, esi and edi all taken; GetIndex read in the loop's tests (for cl to hoist) is 205 bytes.
 void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pObject2)
 {
     int32 free_index, loop;

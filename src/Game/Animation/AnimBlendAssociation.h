@@ -64,7 +64,7 @@ public:
     bool IsMovement() { return (m_bitsFlag & ASSOC_MOVEMENT) != 0; }
     bool IsPartial() { return (m_bitsFlag & ASSOC_PARTIAL) != 0; }
     bool IsFacial() { return (m_bitsFlag & ASSOC_FACIAL) != 0; }
-    bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) != 0; }
+    bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
 
 private:
     void SetAnimId(int32 id) { m_animId = id; }

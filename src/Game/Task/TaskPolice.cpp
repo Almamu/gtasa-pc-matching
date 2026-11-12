@@ -239,12 +239,12 @@ CTask *CTaskComplexArrestPed::CreateNextSubTask(CPed *pPed)
         switch (m_pSubTask->GetTaskType())
         {
         case CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR:
-            if (((CTaskComplexOpenDriverDoor *)m_pSubTask)->AchievedOpenDriverDoor() && m_pTargetPed->m_pMyVehicle &&
+            if (!((CTaskComplexOpenDriverDoor *)m_pSubTask)->AchievedOpenDriverDoor() && m_pTargetPed->m_pMyVehicle &&
                 !m_pTargetPed->m_pMyVehicle->CanPedOpenLocks(pPed))
                 m_pVehicleAttemptedWithLockedDoor = m_pTargetPed->m_pMyVehicle;
             if (!m_pTargetPed->IsAlive())
                 p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-            else if (m_pTargetPed->m_nPedFlags.bInVehicle && !((CTaskComplexOpenDriverDoor *)m_pSubTask)->AchievedOpenDriverDoor())
+            else if (m_pTargetPed->m_nPedFlags.bInVehicle && ((CTaskComplexOpenDriverDoor *)m_pSubTask)->AchievedOpenDriverDoor())
             {
                 if (m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
                     p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
@@ -255,12 +255,12 @@ CTask *CTaskComplexArrestPed::CreateNextSubTask(CPed *pPed)
                 p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
             break;
         case CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR:
-            if (((CTaskComplexOpenPassengerDoor *)m_pSubTask)->AchievedOpenPassengerDoor() && m_pTargetPed->m_pMyVehicle &&
+            if (!((CTaskComplexOpenPassengerDoor *)m_pSubTask)->AchievedOpenPassengerDoor() && m_pTargetPed->m_pMyVehicle &&
                 !m_pTargetPed->m_pMyVehicle->CanPedOpenLocks(pPed))
                 m_pVehicleAttemptedWithLockedDoor = m_pTargetPed->m_pMyVehicle;
             if (!m_pTargetPed->IsAlive())
                 p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-            else if (m_pTargetPed->m_nPedFlags.bInVehicle && !((CTaskComplexOpenPassengerDoor *)m_pSubTask)->AchievedOpenPassengerDoor())
+            else if (m_pTargetPed->m_nPedFlags.bInVehicle && ((CTaskComplexOpenPassengerDoor *)m_pSubTask)->AchievedOpenPassengerDoor())
             {
                 if (m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
                     p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
@@ -276,7 +276,7 @@ CTask *CTaskComplexArrestPed::CreateNextSubTask(CPed *pPed)
                 (CTaskComplexFallAndGetUp *)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(
                     CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
             if (pTaskFallAndGetUp && pTaskFallAndGetUp->IsFalling() &&
-                !((CTaskComplexDragPedFromCar *)m_pSubTask)->AchievedDragPedFromCar())
+                ((CTaskComplexDragPedFromCar *)m_pSubTask)->AchievedDragPedFromCar())
             {
                 CVector vDiff;
                 vDiff.FromSubtract(m_pTargetPed->GetPosition(), pPed->GetPosition());

@@ -60,6 +60,8 @@ public:
     uint8 GetAlpha() { return m_alpha; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
+    // inline: defined in AtomicModelInfo.cpp, which has its copy (4c4310)
+    bool IsVisibleFromDistance(float dist);
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
     uint32 GetDrawLast() { return m_flags & MI_DRAW_LAST; }
@@ -126,7 +128,7 @@ public:
         else
             m_flags &= ~MI_OWNS_COLMODEL;
     }
-    bool DoesItOwnTheColModel() { return (m_flags & MI_OWNS_COLMODEL) != 0; }
+    bool DoesItOwnTheColModel() { return (m_flags & MI_OWNS_COLMODEL) ? true : false; }
     uint32 GetIsBackFaceCulled() { return m_flags & MI_IS_BACKFACE_CULLED; }
     void SetIsBackFaceCulled(uint32 coll)
     {

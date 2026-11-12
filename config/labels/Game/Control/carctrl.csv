@@ -10,6 +10,7 @@ IsCheatActive,__placed_f407400,0
 ZNK25CEventAcquaintancePedHate13CloneEditableEv,__placed_f420f50,0
 _CPool_CVehicle__handleOf,__placed_f424160,0
 _ZN6CMaths3AbsEf,__placed_f406d10,0
+_ZN6CMaths3MaxEff,__placed_f420800,0
 _ZN8CCarCtrl11ChooseModelEPi,__placed_f424ce0,0
 _ZN8CCarCtrl12CreateConvoyEP8CVehiclei,__placed_f42c740,0
 _ZN8CCarCtrl12InitSequenceEi,__placed_f421740,0
@@ -85,9 +86,21 @@ _eh_unwind_433ba0_0,__placed_x433ba0,0
 _eh_unwind_433ba0_1,__placed_x433ba0,11
 _eh_unwind_433ea0_0,__placed_x433ea0,0
 _eh_unwind_433ea0_1,__placed_x433ea0,11
+_max_0,__placed_f420800,0
 _sub_4083A0,__placed_f4083a0,0
+_sub_4207A0,__placed_f4207a0,0
+_sub_4207B0,__placed_f4207b0,0
+_sub_4207C0,__placed_f4207c0,0
+_sub_4207E0,__placed_f4207e0,0
+_sub_4207F0,__placed_f4207f0,0
+_sub_420880,__placed_f420880,0
+_sub_420890,__placed_f420890,0
 _sub_4208A0,__placed_f4208a0,0
 _sub_4208B0,__placed_f4208b0,0
+_sub_420900,__placed_f420900,0
+_sub_420910,__placed_f420910,0
+_sub_4209B0,__placed_f4209b0,0
+_sub_4209C0,__placed_f4209c0,0
 _sub_4209D0,__placed_f4209d0,0
 _sub_4209F0,__placed_f4209f0,0
 _sub_420AE0,__placed_f420ae0,0
@@ -118,6 +131,7 @@ _sub_423F80,__placed_f423f80,0
 _sub_4240F0,__placed_f4240f0,0
 _sub_424110,__placed_f424110,0
 _sub_424190,__placed_f424190,0
+_sub_424200,__placed_f424200,0
 _sub_42CBD0,__placed_f42cbd0,0
 _sub_42CCF0,__placed_f42ccf0,0
 _sub_430030,__placed_f430030,0
@@ -130,6 +144,7 @@ dummy_4241A0,__placed_f4241a0,0
 dummy_4241B0,__placed_f4241b0,0
 jpt_42146E,__placed_f421440,716
 jpt_42BBDF,__placed_f42b7d0,1148
+loc_420814,__placed_f420800,20
 loc_42093e,__placed_f420920,30
 loc_42096b,__placed_f420950,27
 loc_42099c,__placed_f420980,28

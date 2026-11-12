@@ -1,5 +1,6 @@
 #include "shopping.h"
 #include "../Animation/AnimManager.h"
+#include "../Audio/AERadioTrackManager.h"
 #include "../Clothes/clothes.h"
 #include "../Core/FileLoader.h"
 #include "../Core/KeyGen.h"

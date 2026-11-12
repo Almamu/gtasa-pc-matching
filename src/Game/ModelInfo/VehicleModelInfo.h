@@ -231,8 +231,10 @@ public:
         comp2 = ms_compsUsed[1];
     }
     static void DeleteVehicleColourTextures();
+    static RwRGBA &GetVehicleColour(int32 col) { return ms_vehicleColourTable[col]; }
     void FindEditableMaterialList();
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
+    uint8 GetNumPossibleColours() { return m_numPossibleColours; }
     void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
     void DisableEnvMap();
     void SetEnvMapCoeff(float coeff);

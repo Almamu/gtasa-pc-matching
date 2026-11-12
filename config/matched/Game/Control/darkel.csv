@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 43ce60,src/Game/Control/darkel.cpp,?GetModelId@CWeaponInfo@@QAEHXZ,matching,16,90,,,,
+43ce80,src/Game/Control/darkel.cpp,?GetWeaponType@CWeapon@@QBE?AW4eWeaponType@@XZ,matching,16,90,,,,
 43ce90,src/Game/Control/darkel.cpp,?GetWeapon@CPed@@QAEPAVCWeapon@@XZ,matching,32,90,,,,
 43ceb0,src/Game/Control/darkel.cpp,?Init@CDarkel@@SAXXZ,matching,16,90,,,,
 43cec0,src/Game/Control/darkel.cpp,?DrawMessages@CDarkel@@SAXXZ,nonmatching,800,90,,,,

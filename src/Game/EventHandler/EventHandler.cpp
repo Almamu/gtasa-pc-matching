@@ -52,6 +52,18 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Collision/ColModel.h"
 
+// Android's inline getters, defined here where their copies are (4b85d0, 4b8600) rather than in PedIntelligence.h: as
+// header inlines they move the count-fragile CCam::ProcessArrestCamOne (518500), declarations alone don't
+inline CTask *CPedIntelligence::GetTempTaskEventResponse() const
+{
+    return m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_TEMP);
+}
+
+inline CTask *CPedIntelligence::GetTaskSecondarySay() const
+{
+    return m_taskManager.GetTaskSecondary(TASK_SECONDARY_SAY);
+}
+
 CEventHandlerHistory::~CEventHandlerHistory()
 {
     Flush();
@@ -1522,7 +1534,7 @@ void CEventHandler::HandleEvents()
     CPedIntelligence *pPedIntelligence = m_pPed->GetPedIntelligence();
     CTask *pAbortedTaskEventResponse = m_history.GetAbortedTask();
     CTask *pTaskEventResponse = pPedIntelligence->GetTaskEventResponse();
-    CTask *pTempTaskEventResponse = pPedIntelligence->GetTaskManager().GetTask(TASK_PRIMARY_EVENT_RESPONSE_TEMP);
+    CTask *pTempTaskEventResponse = pPedIntelligence->GetTempTaskEventResponse();
     CTask *pNonTempTaskEventResponse = pPedIntelligence->GetNonTempTaskEventResponse();
     CEvent *pHighestPriorityEvent = pPedIntelligence->GetHighestPriorityEvent();
     pPedIntelligence->TickEvents();
@@ -3324,7 +3336,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent *pEvent, CTask *pTas
                                                         NULL, true, 0.25f, 500, 3, false);
                                 }
                                 // the test is left with no body (a Say that was taken out?)
-                                if (m_pPed->GetPedIntelligence()->GetTaskSecondary(TASK_SECONDARY_SAY))
+                                if (m_pPed->GetPedIntelligence()->GetTaskSecondarySay())
                                 {
                                 }
                             }

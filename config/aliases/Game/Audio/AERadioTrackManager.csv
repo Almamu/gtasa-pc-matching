@@ -89,6 +89,7 @@ name,label
 _AudioEngine,AudioEngine
 _HudColour,HudColour
 __local_src_Game_Audio_AERadioTrackManager_?OldPlayTime@?1??Service@CAERadioTrackManager@@QAEXH@Z@4HA,unk_8cba68
+__local_src_Game_Audio_AERadioTrackManager__$Ed[?AERadioTrackManager@@3VCAERadioTrackManager@@A],nullsub_120
 __local_src_Game_Audio_AERadioTrackManager__GAME_ACCELERATION_CONST,unk_b62c7c
 __local_src_Game_Audio_AERadioTrackManager__GAME_VELOCITY_CONST,unk_b62c84
 __local_src_Game_Audio_AERadioTrackManager__G_fGravity,unk_b62c80

@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de710,src/Game/Peds/Ped.cpp,??YCVector2D@@QAEAAV0@ABV0@@Z,matching,32,90,,,,
 5de730,src/Game/Peds/Ped.cpp,?SetBoundBoxMinZ@CBoundingBox@@QAEXM@Z,matching,16,90,,,,
 5de740,src/Game/Peds/Ped.cpp,?SetBoundBoxMaxZ@CBoundingBox@@QAEXM@Z,matching,16,90,,,,
+5de750,src/Game/Peds/Ped.cpp,?SetTypePed@CEntity@@QAEXXZ,matching,16,90,,,,
 5de760,src/Game/Peds/Ped.cpp,?GetCollisionProcessed@CEntity@@QBE_NXZ,matching,16,90,,,,
 5de770,src/Game/Peds/Ped.cpp,?GetRequiredSkillStat@CWeaponInfo@@SAHW4eWeaponType@@C@Z,matching,32,90,,,,
 5de790,src/Game/Peds/Ped.cpp,??1CAcquaintance@@QAE@XZ,matching,16,90,,,,
@@ -20,6 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de830,src/Game/Peds/Ped.cpp,?GetWeaponAmmoTotal@CWeapon@@QAEHXZ,matching,16,90,,,,
 5de840,src/Game/Peds/Ped.cpp,?SetFlag@CPedIK@@QAEXI@Z,matching,16,90,,,,
 5de850,src/Game/Peds/Ped.cpp,?ClearFlag@CPedIK@@QAEXI@Z,matching,32,90,,,,
+5de870,src/Game/Peds/Ped.cpp,?IsFlagSet@CPedIK@@QAE_NI@Z,matching,16,90,,,,
 5de880,src/Game/Peds/Ped.cpp,?GetSlopeAngle@CPedIK@@QAEMXZ,matching,16,90,,,,
 5de890,src/Game/Peds/Ped.cpp,?SetSlopeAngle@CPedIK@@QAEXM@Z,matching,16,90,,,,
 5de8a0,src/Game/Peds/Ped.cpp,?GetSlopeRollAngle@CPedIK@@QAEMXZ,matching,16,90,,,,
@@ -27,6 +29,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de8c0,src/Game/Peds/Ped.cpp,?SetBodyRollAngle@CPedIK@@QAEXM@Z,matching,16,90,,,,
 5de8d0,src/Game/Peds/Ped.cpp,??0CAEPedAudioEntity@@QAE@XZ,matching,80,90,,,,
 5de920,src/Game/Peds/Ped.cpp,??1CAEPedAudioEntity@@QAE@XZ,matching,96,90,83d7e0,32,cc,83d7e0
+5de980,src/Game/Peds/Ped.cpp,?IsInitialised@CAEPedAudioEntity@@QAEEXZ,matching,16,90,,,,
 5de990,src/Game/Peds/Ped.cpp,??0CAEPedWeaponAudioEntity@@QAE@XZ,matching,80,90,,,,
 5de9e0,src/Game/Peds/Ped.cpp,??1CAEPedWeaponAudioEntity@@QAE@XZ,matching,16,90,,,,
 5de9f0,src/Game/Peds/Ped.cpp,?DoesRenderAndPreRenderThroughVehicle@CPed@@QAE_NXZ,matching,16,90,,,,

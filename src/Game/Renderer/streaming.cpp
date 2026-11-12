@@ -1325,8 +1325,8 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
                 else
                     dist = cdPosn - ms_imageOffsets[i] - ms_imageSize;
 
-                if (!(cdPosn < CFileMgr::ms_layerStart && ms_imageOffsets[i] > CFileMgr::ms_layerStart) &&
-                    !(cdPosn > CFileMgr::ms_layerStart && ms_imageOffsets[i] < CFileMgr::ms_layerStart))
+                if (!(cdPosn < CFileMgr::GetDVDLayer1Start() && ms_imageOffsets[i] > CFileMgr::GetDVDLayer1Start()) &&
+                    !(cdPosn > CFileMgr::GetDVDLayer1Start() && ms_imageOffsets[i] < CFileMgr::GetDVDLayer1Start()))
                 {
                     if (dist < nearestDist)
                     {
@@ -2215,8 +2215,8 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     posnSectorX = CMaths::Floor(TheCamera.GetPosition().x / 50.0f + 60.0f);
     posnSectorY = CMaths::Floor(TheCamera.GetPosition().y / 50.0f + 60.0f);
 
-    dirX = TheCamera.m_cameraMatrix.GetForward().x;
-    dirY = TheCamera.m_cameraMatrix.GetForward().y;
+    dirX = TheCamera.GetMatrix().GetForward().x;
+    dirY = TheCamera.GetMatrix().GetForward().y;
 
     if (CMaths::Abs(dirX) > CMaths::Abs(dirY))
     {

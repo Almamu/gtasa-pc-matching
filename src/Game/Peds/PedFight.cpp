@@ -8,8 +8,7 @@
 #include "../Core/localisation.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851030-8510d0, #383)
 #include "../Vehicles/handlingMgr.h"
-#ifdef NONMATCHING
-// for KillPedWithCar, a draft
+// for KillPedWithCar, a draft compiled for its inline copies
 #include "PedIntelligence.h"
 #include "../Collision/ColModel.h"
 #include "../Core/Crime.h"
@@ -24,7 +23,18 @@
 #include "../Task/TaskAttack.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
-#endif
+
+// CCollisionEventScanner's inline (Android's PedIntelligence.h), defined where its copy is (5f0030)
+inline void CCollisionEventScanner::SetHitByCar()
+{
+    m_bAlreadyHitByCar = true;
+}
+
+// CPedIntelligence's (Android's PedIntelligence.h declares it), defined where its copy is (5f0040)
+inline CCollisionEventScanner *CPedIntelligence::GetCollisionScanner()
+{
+    return &m_collisionEventScanner;
+}
 
 class CVisibilityPlugins
 {
@@ -146,7 +156,8 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
         CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, -fBlendDelta);
 }
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING (its asm is still what links) so that this file emits the inline copies only
+// it uses, as the original does: CTaskComplexDestroyCarMelee::GetVehicle (5f0020) and CCollisionEventScanner::SetHitByCar (5f0030).
 // (orret, 2026-11-12) The boat/plane `else if (... && (A || B)) return;` nested with one return per operand, the
 // standing-on-a-boat and IsPlayer returns merged into one `||`, dropping returns, and greedy rounds of gen.py's
 // generators (isplit/ijoin, swap, flip, sink, tail, lone brackets) changed nothing: 9 normalised instructions, the
@@ -424,7 +435,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             else
                 m_nPedFlags.bKnockedUpIntoAir = false;
 
-            GetPedIntelligence()->m_collisionEventScanner.SetHitByCar();
+            GetPedIntelligence()->GetCollisionScanner()->SetHitByCar();
         }
         else
             m_nPedFlags.bKnockedUpIntoAir = false;
@@ -465,7 +476,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             if (!IsPlayer() || m_nFlags.bHasHitWall || pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN ||
                 m_vecDamageNormal.z < -0.8f)
                 m_pNOCollisionVehicle = pVehicle;
-            GetPedIntelligence()->m_collisionEventScanner.SetHitByCar();
+            GetPedIntelligence()->GetCollisionScanner()->SetHitByCar();
         }
 
         m_nPedFlags.bKnockedUpIntoAir = false;
@@ -516,4 +527,3 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
                              vecDelta * fScaleOffset, true);
     }
 }
-#endif

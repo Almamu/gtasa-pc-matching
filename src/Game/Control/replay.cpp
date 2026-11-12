@@ -1844,7 +1844,7 @@ void PlayReplayFromHD()
 void CReplay::Update()
 {
     if (CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->DisablePlayerControls ||
-        FrontEndMenuManager.m_field5c || CEntryExitManager::ms_exitEnterState)
+        FrontEndMenuManager.m_field5c || CEntryExitManager::GetEnterState())
     {
         Init();
         return;

@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6856f0,src/Game/Task/TaskPlayer.cpp,?GetPedWalk@CPad@@QAE_NXZ,matching,16,90,,,,
 685720,src/Game/Task/TaskPlayer.cpp,?GetWeaponUsed@CEventDamage@@QBE?AW4eWeaponType@@XZ,matching,16,90,,,,
 685730,src/Game/Task/TaskPlayer.cpp,?GetIsFinished@CTaskSimpleDuck@@QBE_NXZ,matching,16,90,,,,
 685740,src/Game/Task/TaskPlayer.cpp,?GetCurrentCommand@CTaskSimpleFight@@QBECXZ,matching,16,90,,,,

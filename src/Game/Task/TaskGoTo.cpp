@@ -2816,7 +2816,7 @@ void CTaskComplexWanderStandard::ScanForStuff(CPed *pPed)
         m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
     if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextScanTime && m_timer.IsOutOfTime())
     {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        m_timer.AddTime(ms_iScanPeriod);
         if (!LookForGangMembers(pPed) && !LookForChatPartners(pPed))
             LookForSexyCars(pPed);
     }
@@ -3068,7 +3068,7 @@ void CTaskComplexWanderCop::ScanForStuff(CPed *pPed)
         m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
     if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT && m_timer.IsOutOfTime())
     {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        m_timer.AddTime(ms_iScanPeriod);
         if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCrimeScanTime)
         {
             LookForCarAlarms(pPed);
@@ -3151,7 +3151,7 @@ void CTaskComplexWanderCriminal::ScanForStuff(CPed *pPed)
     }
     if (m_timer.IsOutOfTime())
     {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        m_timer.AddTime(ms_iScanPeriod);
         if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextStealCarScanTime)
             LookForCarsToSteal(pPed);
     }
@@ -3721,8 +3721,8 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
     return p;
 }
 
-// the strcmp written out with the constant first, as the task type tests are: IsEmpty()'s `== 0` and `!strcmp`
-// fold the compare into repe cmpsb's flags, where the original keeps strcmp's int (sbb eax, eax / sbb eax, -1)
+// IsEmpty() as Android has it: its body tests the strcmp with the constant first (`0 == strcmp`, TaskAnims.h), which
+// keeps strcmp's int (sbb eax, eax / sbb eax, -1) here as the original does, and gives its copy (667460)
 CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 {
     if (CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE == m_pSubTask->GetTaskType())
@@ -3735,7 +3735,7 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
         return CreateSubTask(CTaskTypes::TASK_FINISHED);
     }
     else if (CTaskTypes::TASK_SIMPLE_NAMED_ANIM == m_pSubTask->GetTaskType() ||
-             0 == strcmp(m_pRoute->GetAnim(m_iProgress).GetName(), ""))
+             m_pRoute->GetAnim(m_iProgress).IsEmpty())
     {
         m_iProgress++;
         const int iSubTaskType = GetSubTaskType();

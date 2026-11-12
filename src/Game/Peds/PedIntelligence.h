@@ -370,10 +370,7 @@ public:
     static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
     ~CCollisionEventScanner() {}
-#ifdef NONMATCHING
-    // only CPed::KillPedWithCar, a draft, uses it
-    void SetHitByCar() { m_bAlreadyHitByCar = true; }
-#endif
+    void SetHitByCar();  // inline, defined where its copy is (PedFight.cpp)
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
 
@@ -455,15 +452,6 @@ extern CInterestingEvents g_InterestingEvents;
 class CPedIntelligence
 {
     friend class CRunningScript;
-    // Android's IsPedStuckInAir and ClearPedStuckInAir are inline members here, but any inline member added to this
-    // class changes cl's code for CEventHandler::ComputePotentialPedCollideResponse (its two stack loads swap), so the
-    // task and the event read m_stuckChecker themselves
-    friend class CTaskComplexStuckInAir;
-    friend class CEventStuckInAir;
-#ifdef NONMATCHING
-    // CPed::KillPedWithCar, a draft, calls m_collisionEventScanner.SetHitByCar()
-    friend class CPed;
-#endif
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34
@@ -531,6 +519,10 @@ public:
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
+    // inline in Android; defined in the files that use them (Events.cpp, TaskJumpFall.cpp), as bodies here move the
+    // count-fragile functions (symptom 2026-11-12-2152)
+    uint16 IsPedStuckInAir();
+    void ClearPedStuckInAir();
     bool IsPedGoingForCarDoor();
     void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
@@ -554,6 +546,7 @@ public:
             p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP);
         return p;
     }
+    CTask *GetTempTaskEventResponse() const;
     void SetPedDecisionMakerType(const int iType);
     int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
     void AddTaskSecondaryFacialComplex(CTask *pTask)
@@ -584,6 +577,7 @@ public:
     CTask *GetTaskSecondary(const int iType) const { return m_taskManager.GetTaskSecondary(iType); }
     CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
+    CTask *GetTaskSecondarySay() const;
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTaskSimpleFight *GetTaskFighting() const;
@@ -629,6 +623,7 @@ public:
     bool IsInHearingRange(const CVector &vTarget) const;
     bool IsInSeeingRange(const CVector &vTarget) const;
     int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
+    CCollisionEventScanner *GetCollisionScanner();  // inline, defined where its copy is (PedFight.cpp, 5f0040)
     float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     bool FindRespectedFriendInInformRange();
     bool IsRespondingToEvent(const int iEventType) const;
@@ -644,6 +639,7 @@ public:
     void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
+    int GetNumEventsInQueue() const;  // inline, defined in Events.cpp
     void ProcessAfterProcCol();
     bool Respects(const CPed &otherPed) const;
     static bool8 AreFriends(const CPed &ped1, const CPed &ped2);

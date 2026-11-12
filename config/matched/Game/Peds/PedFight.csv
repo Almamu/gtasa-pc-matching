@@ -1,4 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5f0020,src/Game/Peds/PedFight.cpp,?GetVehicle@CTaskComplexDestroyCarMelee@@QAEPAVCVehicle@@XZ,matching,16,90,,,,
+5f0030,src/Game/Peds/PedFight.cpp,?SetHitByCar@CCollisionEventScanner@@QAEXXZ,matching,16,90,,,,
+5f0040,src/Game/Peds/PedFight.cpp,?GetCollisionScanner@CPedIntelligence@@QAEPAVCCollisionEventScanner@@XZ,matching,16,90,,,,
 5f0060,src/Game/Peds/PedFight.cpp,?SetPedAtomicVisibilityCB@@YAPAURwObject@@PAU1@PAX@Z,matching,32,90,,,,
 5f0080,src/Game/Peds/PedFight.cpp,?RecurseFrameChildrenVisibilityCB@@YAPAURwFrame@@PAU1@PAX@Z,matching,48,90,,,,
 5f00b0,src/Game/Peds/PedFight.cpp,?CloneAtomicToFrameCB@@YAPAURwObject@@PAU1@PAX@Z,matching,64,90,,,,

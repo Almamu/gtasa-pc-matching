@@ -6,6 +6,7 @@
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Pipes/CustomBuildingRenderer.h"
 #include "../Vehicles/WaterLevel.h"
 #include "weather.h"
 #include "color.h"
@@ -883,15 +884,15 @@ void CPostEffects::FilterFX_StoreAndSetDayNightBalance()
 {
     if (!m_bInCutscene)
     {
-        fDayNightBalanceParamOld = CCustomBuildingDNPipeline::GetDNBalanceParam();
-        CCustomBuildingDNPipeline::SetDNBalanceParam(m_VisionFXDayNightBalance);
+        fDayNightBalanceParamOld = cbrGetDayNightBalanceParam();
+        cbrSetDayNightBalanceParam(m_VisionFXDayNightBalance);
     }
 }
 
 void CPostEffects::FilterFX_RestoreDayNightBalance()
 {
     if (!m_bInCutscene)
-        CCustomBuildingDNPipeline::SetDNBalanceParam(fDayNightBalanceParamOld);
+        cbrSetDayNightBalanceParam(fDayNightBalanceParamOld);
 }
 
 bool CPostEffects::IsVisionFXActive()
@@ -1398,6 +1399,17 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRISTRIP, TempVertexBuffer.m_2d, TempBufferVerticesStored);
 
     ImmediateModeRenderStatesReStore();
+}
+
+// Android's is an inline that only clamps below; PC's is this, out of line (700be0)
+void CPostEffects::SpeedFXManualSpeedForThisFrame(float fSpeed)
+{
+    if (fSpeed < 0.0f)
+        m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+    else if (fSpeed > 1.0f)
+        m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
+    else
+        m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
 }
 
 void CPostEffects::SpeedFX(float speed)

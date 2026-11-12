@@ -839,7 +839,9 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         PedType = (ePedType)ScriptParams[1];
-        const int N = CEntityScanner::MAX_NUM_ENTITIES;
+        // Android has CEntityScanner::MAX_NUM_ENTITIES here; the getter (PedIntelligence.cpp's form) brings out this
+        // file's copy of it (4893f0), right after GetNearbyPeds' as in the header
+        const int N = pPed->GetPedIntelligence()->GetMaxNumPedsInRange();
         CEntity **ppNearbyEntities = pPed->GetPedIntelligence()->GetNearbyPeds();
         LatestCmpFlagResult = FALSE;
         for (loop = 0; loop < N; loop++)

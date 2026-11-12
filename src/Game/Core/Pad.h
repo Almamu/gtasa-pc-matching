@@ -32,6 +32,12 @@ public:
     bool m_bUpAndDownInverted;
     uint8 _pad2[2];  // 0x2: UpdateMouse reads all four bytes
     CMouseControllerState GetMouseSetUp();
+    // Android's declarations (it also has Init and SetLeftAndRightInverted, which nothing here uses). They're inline:
+    // Pad.cpp has the getters' copies (53ed40, 53ed50) and Frontend.cpp the setter's (572da0), so each is defined there;
+    // as header inlines they move the count-fragile CCam::ProcessArrestCamOne (518500) and CStats::ConstructStatLine
+    bool GetLeftAndRightInverted();
+    bool GetUpAndDownInverted();
+    void SetUpAndDownInverted(bool InvertedOrNot);
 };
 
 extern CMousePointerStateHelper MousePointerStateHelper;
@@ -243,7 +249,7 @@ public:
     int16 GetSteeringUpDown();
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
-    bool GetPedWalk() { return NewState.m_bPedWalk != 0; }
+    bool GetPedWalk() { return NewState.m_bPedWalk ? true : false; }
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
     Int8 GetMeleeAttack(bool bAllAttacks = false);
@@ -401,8 +407,8 @@ public:
     bool GetDownArrowJustDown() { return NewKeyState.kDOWN && !OldKeyState.kDOWN; }
     bool GetLeftArrowJustDown() { return NewKeyState.kLEFT && !OldKeyState.kLEFT; }
     bool GetRightArrowJustDown() { return NewKeyState.kRIGHT && !OldKeyState.kRIGHT; }
-    bool DPadLeftDown() { return NewState.DPadLeft != 0; }
-    bool DPadRightDown() { return NewState.DPadRight != 0; }
+    bool DPadLeftDown() { return NewState.DPadLeft ? true : false; }
+    bool DPadRightDown() { return NewState.DPadRight ? true : false; }
     bool ButtonCrossJustUp() { return !NewState.ButtonCross && OldState.ButtonCross; }
     // Android's reads its touch library: PC's reads the keyboard state (DealWithTxdWriteError, 0x731520)
     bool GetEscapeJustDown()

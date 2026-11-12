@@ -279,10 +279,12 @@ _sub_474590,__placed_f474590,0
 _sub_4745A0,__placed_f4745a0,0
 _sub_4745B0,__placed_f4745b0,0
 _sub_4745C0,__placed_f4745c0,0
+_sub_4745D0,__placed_f4745d0,0
 _sub_4745E0,__placed_f4745e0,0
 _sub_4745F0,__placed_f4745f0,0
 _sub_474600,__placed_f474600,0
 _sub_4746C0,__placed_f4746c0,0
+_sub_4746D0,__placed_f4746d0,0
 _sub_4746E0,__placed_f4746e0,0
 _sub_4746F0,__placed_f4746f0,0
 _sub_474700,__placed_f474700,0
@@ -292,6 +294,7 @@ def_478343,__placed_f478000,1233
 dummy_4700E0,__placed_f4700e0,0
 jpt_478343,__placed_f478000,7308
 loc_47468b,__placed_f474640,75
+loc_4746de,__placed_f4746d0,14
 loc_47473f,__placed_f474730,15
 loc_47476c,__placed_f474750,28
 loc_47477b,__placed_f474750,43
