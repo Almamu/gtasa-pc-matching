@@ -48,6 +48,11 @@ static void MakeSaveNameSave(char *pName);
 // The rest, layout included, is the original's. Tried: the failure check as a `break` and a test after the loop, the
 // final test as `!`, `== false` and `!= true`, the padding's sums in either order, a signed diff, bCloseSuccess declared
 // first, the tag save's test as `!= true`
+// (na13, 2026-11-12) In the original the final failure's copy is cross-jumped into the loop's shared one at its CloseFile
+// call (`push edx; jmp 5d164b`), and the ms_bFailed copy is left whole; here ms_bFailed's is jumped into the final one's
+// after its hoisted `mov eax, ms_WorkBuffer`. `!ms_bFailed` in the for's condition (either order) with the test after
+// the loop is 382 to 393 bytes off, a do-while ending in `block < BLOCK_NUMBLOCKS && !ms_bFailed` 163 but with CloseFile
+// no longer inlined in the failure exits, so not the original's either
 // Can't be dual: Steam's 5ece00 is another source. Its switch has two calls more (one case calls a function, tests
 // its bool and calls another, and a case empty here calls one), which 1.0's bytes don't have (du4, 2026-11-12).
 bool CGenericGameStorage::GenericSave(int SlotNum)
