@@ -10,3 +10,7 @@ helper as Android does, with `RwScopeTrace *proot, *qroot;` and then `proot = p;
 `RwScopeTrace *prootfinalpage = proot;`) matched `_TraceClusterScopes` with Android's `_ScopeTraceMerge` otherwise
 unchanged. Walking `q` itself (no local) was the 1-instruction draft; a `qroot` declared and then assigned was 217 off
 again. So try both placements of each initialiser, not only the one Android writes.
+
+- Not only inlined helpers: in `_rpMeshRead` (758ec0, bamesh.c) `RwInt32 *source = (RwInt32 *)IndexBuffer;` at the
+  declaration, where the draft assigned it after the read, moved the copy loop's source into esi and the current mesh
+  into a stack slot (the 0x420 frame) and matched the whole function, which was 49 instructions off (nrw5).
