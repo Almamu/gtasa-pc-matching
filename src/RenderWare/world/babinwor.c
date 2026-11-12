@@ -469,9 +469,9 @@ static const RpPlaneSector *PlaneSectorStreamWrite(const RpPlaneSector *planeSec
     return planeSector;
 }
 
-#ifdef NONMATCHING
-/* Drafts: the three reads differ from the SDK's babinwor.obj (the game's bytes) under VC6 in how they lay out and share
-   their failure paths */
+/* WorldSectorStreamRead and PlaneSectorStreamRead are drafts: they differ from the SDK's babinwor.obj (the game's
+   bytes) under VC6 in how they lay out and share their failure paths. They're compiled in the matching build all the
+   same, for RpWorldStreamRead, which matches calling them (VC6 would otherwise have nothing to call) */
 #define RWMEMORYBLOCK(_ptr, _block, _size)                                                                              \
     do                                                                                                                  \
     {                                                                                                                   \
@@ -957,6 +957,12 @@ RpWorld *RpWorldStreamRead(RwStream *stream)
         }
 
         world->rootSector = (RpSector *)WorldSectorStreamRead(stream, &memory, world, format);
+
+        if (!world->rootSector)
+        {
+            RpWorldDestroy(world);
+            return NULL;
+        }
     }
     else
     {
@@ -974,12 +980,12 @@ RpWorld *RpWorldStreamRead(RwStream *stream)
         }
 
         world->rootSector = (RpSector *)PlaneSectorStreamRead(stream, &memory, world, format);
-    }
 
-    if (!world->rootSector)
-    {
-        RpWorldDestroy(world);
-        return NULL;
+        if (!world->rootSector)
+        {
+            RpWorldDestroy(world);
+            return NULL;
+        }
     }
 
     world->numClumpsInWorld = 0;
@@ -1031,8 +1037,6 @@ RpWorld *RpWorldStreamRead(RwStream *stream)
 
     return world;
 }
-
-#endif
 
 _rpWorldSector *_rpWorldSectorChunkInfoRead(RwStream *stream, _rpWorldSector *worldSectorChunkInfo, RwInt32 *bytesRead)
 {
