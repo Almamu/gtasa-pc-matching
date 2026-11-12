@@ -12,3 +12,7 @@ rpHANIMHIERARCHYNOMATRICES) { NULLs } else { RwMalloc... }` matched. The same in
 `_rwStreamReadSingleUVAnim`'s `if (*anim) RpUVAnimAddRef(*anim); else *anim = CreateDummyAnim(name);` (Android tests
 `!*anim` first) was half of `UVAnimRead` (7cbc20) matching, the other half being its two reads nested, as in
 docs/symptoms/2026-11-11-2318-vc6-gives-an-early-null-return-its-own-epilogue.md.
+
+- `RpGeometryStreamWrite` (74ced0): its morph target loop's `if (RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE)
+  { FALSE, FALSE } else { verts/normals ? TRUE : FALSE }` matched, where Android's `!(... & rpGEOMETRYNATIVE)` first was
+  38 bytes off; the same for the discard case first in `RwD3D9DynamicVertexBufferLock`'s draft (nrw5).

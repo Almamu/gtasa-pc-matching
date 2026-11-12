@@ -3087,6 +3087,8 @@ RwBool RpMeshGetTriStripMethod(RpTriStripMeshCallBack *callback, void **data)
     return TRUE;
 }
 
+/* The material count's test is `>= 2`, where Android has `> 1`: VC6 then keeps the original's two tests of
+ * numTriangles (cmp 2 and the loop's first i < numTriangles), where `> 1` folds them into one */
 RpMeshHeader *_rpTriListMeshGenerate(RpBuildMesh *buildMesh, void *data)
 {
     RpBuildMeshTriangle **triPointers;

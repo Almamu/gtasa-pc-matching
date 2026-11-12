@@ -1,7 +1,9 @@
 name,label
+??_C@_04KBPJ@D3D9?$AA@,aD3d9
 _CurrentDepthStencilSurface,unk_c9808c
 _CurrentRenderSurface,unk_c98090
 _DesktopDisplayMode,unk_c97bc8
+_Direct3DCreate9@4,Direct3DCreate9
 _EnableMultithreadSafe,unk_c97c4c
 _EnableSoftwareVertexProcessing,unk_c97c50
 _InsideScene,unk_c97c54

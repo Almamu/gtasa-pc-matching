@@ -243,6 +243,422 @@ _rwDeviceRegisterPlugin(void)
     return _rwD3D9RasterPluginAttach();
 }
 
+/* D3D9System and the requests it hands to helpers come here, ahead of the statics they call: the SDK's object has
+   D3D9System straight after _rwDeviceRegisterPlugin, followed by the statics it calls out of line in their order here
+   (D3D9ClearCacheShaders, D3D9ClearCacheMatrix, D3D9CalculateMaxMultisamplingLevels, ...). Defined below its caller,
+   each of those is a call where VC6 runs out of inlining for D3D9System, as in the original */
+static void D3D9ClearCacheShaders(void);
+static void D3D9ClearCacheMatrix(void);
+static void D3D9ClearCacheLights(void);
+static void D3D9CalculateMaxMultisamplingLevels(void);
+static RwBool D3D9DeviceSystemStop(void *out, void *inOut, RwInt32 in);
+static RwBool D3D9DeviceSystemStandards(void *out, void *inOut, RwInt32 numStandardsFunctions);
+static RwInt32 D3D9FormatDepth(D3DFORMAT format);
+static RwInt32 D3D9FormatRasterFormat(D3DFORMAT format);
+static void D3D9CreateDisplayModesList(void);
+
+/* rwDEVICESYSTEMOPEN, START, CLOSE and FOCUS are helpers like D3D9DeviceSystemStop and D3D9DeviceSystemStandards, which
+   the SDK's object has out of line; these four are inlined into D3D9System, so it has no copy of them and their names
+   are ours. Without them VC6 inlines D3D9CalculateMaxMultisamplingLevels for rwDEVICESYSTEMOPEN, and D3D9ClearCacheShaders
+   and D3D9ClearCacheMatrix for START, where the original calls them */
+static RwBool
+D3D9DeviceSystemOpen(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
+{
+    RwUInt32 numAdapters;
+    RwInt32 format;
+
+    WindowHandle = (HWND)((RwEngineOpenParams *)inOut)->displayID;
+
+    _RwDirect3DObject = Direct3DCreate9(D3D_SDK_VERSION);
+
+    if (_RwDirect3DObject == NULL)
+    {
+        return FALSE;
+    }
+
+    rwstrcpy(_RwD3D9AdapterInformation.name, RWSTRING("D3D9"));
+
+    numAdapters = IDirect3D9_GetAdapterCount(_RwDirect3DObject);
+
+    _RwD3DAdapterIndex = 0;
+    _RwD3DAdapterType = D3DDEVTYPE_HAL;
+
+    while (_RwD3DAdapterIndex < numAdapters)
+    {
+        if (SUCCEEDED(IDirect3D9_GetDeviceCaps(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType,
+                                               &_RwD3D9DeviceCaps)))
+        {
+            break;
+        }
+
+        _RwD3DAdapterIndex++;
+    }
+
+    if (_RwD3DAdapterIndex >= numAdapters)
+    {
+        IDirect3D9_Release(_RwDirect3DObject);
+        _RwDirect3DObject = NULL;
+
+        return FALSE;
+    }
+
+    _RwD3D9AdapterInformation.modeCount = 0;
+
+    for (format = 0; format < 3; format++)
+    {
+        _RwD3D9AdapterInformation.modeCount +=
+            IDirect3D9_GetAdapterModeCount(_RwDirect3DObject, _RwD3DAdapterIndex, BackBufferFormats[format]);
+    }
+
+    IDirect3D9_GetAdapterDisplayMode(_RwDirect3DObject, _RwD3DAdapterIndex, &_RwD3D9AdapterInformation.mode);
+
+    _RwD3D9AdapterInformation.colorDepth = D3D9FormatDepth(_RwD3D9AdapterInformation.mode.Format);
+    _RwD3D9AdapterInformation.flags = 0;
+
+    DesktopDisplayMode = _RwD3D9AdapterInformation.mode;
+
+    _RwD3D9CurrentModeIndex = 0;
+
+    D3D9CalculateMaxMultisamplingLevels();
+
+    _rwD3D9CPUSupportsMMX = _rwCPUHaveMMX();
+    _rwD3D9CPUSupportsSSE = _rwCPUHaveSSE();
+    _rwD3D9CPUSupportsSSE2 = _rwCPUHaveSSE2();
+    _rwD3D9CPUSupports3DNow = _rwCPUHave3DNow();
+
+    return TRUE;
+}
+
+static RwBool
+D3D9DeviceSystemStart(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
+{
+    D3DDISPLAYMODE adapterDisplayMode;
+    RwUInt32 behaviorFlags;
+
+    IDirect3D9_GetAdapterDisplayMode(_RwDirect3DObject, _RwD3DAdapterIndex, &adapterDisplayMode);
+
+    memset(&Present, 0, sizeof(Present));
+
+    D3D9SetPresentParameters(&_RwD3D9AdapterInformation.mode, _RwD3D9AdapterInformation.flags,
+                             adapterDisplayMode.Format);
+
+    Present.hDeviceWindow = WindowHandle;
+    Present.Flags = 0;
+
+    IDirect3D9_GetDeviceCaps(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, &_RwD3D9DeviceCaps);
+
+    behaviorFlags = 0;
+
+    if (EnableMultithreadSafe)
+    {
+        behaviorFlags = D3DCREATE_MULTITHREADED;
+    }
+
+    if (EnableSoftwareVertexProcessing)
+    {
+        behaviorFlags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+
+        _RwD3D9DeviceCaps.DevCaps &= ~D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+        _RwD3D9DeviceCaps.DeclTypes = 0;
+    }
+    else if (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
+    {
+        if (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_PUREDEVICE)
+        {
+            behaviorFlags |= D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
+        }
+        else
+        {
+            behaviorFlags |= D3DCREATE_HARDWARE_VERTEXPROCESSING;
+        }
+    }
+    else
+    {
+        behaviorFlags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+    }
+
+    if (FAILED(IDirect3D9_CreateDevice(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, WindowHandle,
+                                       behaviorFlags, &Present, &_RwD3DDevice)))
+    {
+        return FALSE;
+    }
+
+    if (WindowHandle != NULL)
+    {
+        RECT rect;
+
+        GetClientRect(WindowHandle, &rect);
+
+        _RwD3D9AdapterInformation.mode.Width = rect.right;
+        _RwD3D9AdapterInformation.mode.Height = rect.bottom;
+    }
+
+    IDirect3DDevice9_GetRenderTarget(_RwD3DDevice, 0, &_RwD3D9RenderSurface);
+    IDirect3DSurface9_Release(_RwD3D9RenderSurface);
+
+    IDirect3DDevice9_GetDepthStencilSurface(_RwD3DDevice, &_RwD3D9DepthStencilSurface);
+    IDirect3DSurface9_Release(_RwD3D9DepthStencilSurface);
+
+    CurrentDepthStencilSurface = NULL;
+    memset(CurrentRenderSurface, 0, sizeof(CurrentRenderSurface));
+
+    D3D9ClearCacheShaders();
+    D3D9ClearCacheMatrix();
+    D3D9ClearCacheLights();
+
+    _rwD3D9RasterOpen();
+    _rwD3D9Im2DRenderOpen();
+    _rwD3D9RenderStateOpen();
+    _rwD3D9VertexBufferManagerOpen();
+
+    return TRUE;
+}
+
+static RwBool
+D3D9DeviceSystemClose(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
+{
+    if (DisplayModes != NULL)
+    {
+        RwFree(DisplayModes);
+        DisplayModes = NULL;
+        NumDisplayModes = 0;
+    }
+
+    if (_RwDirect3DObject != NULL)
+    {
+        IDirect3D9_Release(_RwDirect3DObject);
+        _RwDirect3DObject = NULL;
+    }
+
+    return TRUE;
+}
+
+static RwBool
+D3D9DeviceSystemFocus(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
+{
+    if (_RwD3DDevice != NULL)
+    {
+        if (!Present.Windowed)
+        {
+            if (in)
+            {
+                ShowWindow(WindowHandle, SW_RESTORE);
+            }
+            else
+            {
+                ShowWindow(WindowHandle, SW_HIDE);
+            }
+        }
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+/* rwDEVICESYSTEMSTART's result is stored in SystemStarted here, as the original sets it from the value it returns (the
+   same eax) on both paths. behaviorFlags cleared before the multithread test gives the original's xor, cmp, je and
+   mov eax, 4, where an if/else of the two stores came out as neg, sbb, and */
+static RwBool
+D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
+{
+    switch (request)
+    {
+    case rwDEVICESYSTEMUSEMODE:
+        if (!SystemStarted && in >= 0 && in < NumDisplayModes)
+        {
+            _RwD3D9CurrentModeIndex = in;
+
+            _RwD3D9AdapterInformation.mode = DisplayModes[in].mode;
+            _RwD3D9AdapterInformation.flags = DisplayModes[in].flags;
+            _RwD3D9AdapterInformation.colorDepth = D3D9FormatDepth(DisplayModes[in].mode.Format);
+
+            D3D9CalculateMaxMultisamplingLevels();
+
+            return TRUE;
+        }
+        return FALSE;
+
+    case rwDEVICESYSTEMGETNUMMODES:
+        if (DisplayModes == NULL)
+        {
+            D3D9CreateDisplayModesList();
+        }
+
+        *((RwInt32 *)out) = NumDisplayModes;
+
+        return TRUE;
+
+    case rwDEVICESYSTEMGETMODEINFO:
+    {
+        RwVideoMode *videoMode = (RwVideoMode *)out;
+
+        if (DisplayModes == NULL)
+        {
+            D3D9CreateDisplayModesList();
+        }
+
+        if (in >= 0 && in < NumDisplayModes)
+        {
+            videoMode->width = DisplayModes[in].mode.Width;
+            videoMode->height = DisplayModes[in].mode.Height;
+            videoMode->depth = D3D9FormatDepth(DisplayModes[in].mode.Format);
+            videoMode->flags = (RwVideoModeFlag)DisplayModes[in].flags;
+            videoMode->refRate = DisplayModes[in].mode.RefreshRate;
+            videoMode->format = D3D9FormatRasterFormat(DisplayModes[in].mode.Format);
+
+            return TRUE;
+        }
+        break;
+    }
+
+    case rwDEVICESYSTEMGETMODE:
+        *((RwInt32 *)out) = _RwD3D9CurrentModeIndex;
+
+        return TRUE;
+
+    case rwDEVICESYSTEMFOCUS:
+        return D3D9DeviceSystemFocus(out, inOut, in);
+
+    case rwDEVICESYSTEMREGISTER:
+        *((RwDevice *)out) = *_rwDeviceGetHandle();
+        dgGGlobals.memFuncs = (RwMemoryFunctions *)inOut;
+
+        return TRUE;
+
+    case rwDEVICESYSTEMOPEN:
+        return D3D9DeviceSystemOpen(out, inOut, in);
+
+    case rwDEVICESYSTEMCLOSE:
+        return D3D9DeviceSystemClose(out, inOut, in);
+
+    case rwDEVICESYSTEMGETNUMSUBSYSTEMS:
+        *((RwInt32 *)out) = IDirect3D9_GetAdapterCount(_RwDirect3DObject);
+
+        return TRUE;
+
+    case rwDEVICESYSTEMGETSUBSYSTEMINFO:
+    {
+        D3DADAPTER_IDENTIFIER9 identifier;
+
+        IDirect3D9_GetAdapterIdentifier(_RwDirect3DObject, in, 0, &identifier);
+
+        rwstrcpy(((RwSubSystemInfo *)out)->name, identifier.Description);
+
+        return TRUE;
+    }
+
+    case rwDEVICESYSTEMGETCURRENTSUBSYSTEM:
+        *((RwInt32 *)out) = _RwD3DAdapterIndex;
+
+        return TRUE;
+
+    case rwDEVICESYSTEMSETSUBSYSTEM:
+    {
+        RwInt32 format;
+
+        _RwD3DAdapterIndex = in;
+
+        _RwD3D9AdapterInformation.modeCount = 0;
+
+        for (format = 0; format < 3; format++)
+        {
+            _RwD3D9AdapterInformation.modeCount +=
+                IDirect3D9_GetAdapterModeCount(_RwDirect3DObject, _RwD3DAdapterIndex, BackBufferFormats[format]);
+        }
+
+        IDirect3D9_GetAdapterDisplayMode(_RwDirect3DObject, _RwD3DAdapterIndex, &_RwD3D9AdapterInformation.mode);
+
+        D3D9CreateDisplayModesList();
+
+        D3D9CalculateMaxMultisamplingLevels();
+
+        return TRUE;
+    }
+
+    case rwDEVICESYSTEMSTART:
+        SystemStarted = D3D9DeviceSystemStart(out, inOut, in);
+
+        return SystemStarted;
+
+    case rwDEVICESYSTEMSTOP:
+        return D3D9DeviceSystemStop(out, inOut, in);
+
+    case rwDEVICESYSTEMSTANDARDS:
+        return D3D9DeviceSystemStandards(out, inOut, in);
+
+    case rwDEVICESYSTEMGETTEXMEMSIZE:
+        *((RwInt32 *)out) = IDirect3DDevice9_GetAvailableTextureMem(_RwD3DDevice);
+
+        return TRUE;
+
+    case rwDEVICESYSTEMFINALIZESTART:
+        _rwProcessorInitialize();
+
+        if (_rwD3D9CPUSupportsSSE)
+        {
+            RwUInt32 mxcsr;
+
+            /* Flush to zero. FAKEMATCH (#993): as in D3D9DeviceSystemStop, the intrinsics give a byte or (or ah, 80h)
+               where the original's is a dword one */
+            __asm
+            {
+                stmxcsr mxcsr
+                mov eax, mxcsr
+                or eax, 8000h
+                mov mxcsr, eax
+                ldmxcsr mxcsr
+            }
+        }
+
+        _rwMatrixSetMultFn(_rwIntelx86AsmMatrixMultiply);
+
+        if (_rwD3D9CPUSupportsSSE)
+        {
+            if (_rwD3D9CPUSupportsSSE2 && !_rwD3D9CPUSupports3DNow)
+            {
+                _rwVectorSetMultFn(_rwIntelSSEP4V3dTransformPoint, _rwIntelSSEP4V3dTransformPoints,
+                                   _rwIntelSSEP4V3dTransformVector, _rwIntelSSEP4V3dTransformVectors);
+            }
+            else
+            {
+                _rwVectorSetMultFn(_rwIntelSSEV3dTransformPoint, _rwIntelSSEV3dTransformPoints,
+                                   _rwIntelSSEV3dTransformVector, _rwIntelSSEV3dTransformVectors);
+            }
+        }
+        else
+        {
+            _rwVectorSetMultFn(_rwIntelx86AsmV3dTransformPoint, _rwIntelx86AsmV3dTransformPoints,
+                               _rwIntelx86AsmV3dTransformVector, _rwIntelx86AsmV3dTransformVectors);
+        }
+
+        return TRUE;
+
+    case rwDEVICESYSTEMGETMAXTEXTURESIZE:
+        if (_RwD3D9DeviceCaps.MaxTextureWidth >= _RwD3D9DeviceCaps.MaxTextureHeight)
+        {
+            *((RwInt32 *)out) = _RwD3D9DeviceCaps.MaxTextureWidth;
+        }
+        else
+        {
+            *((RwInt32 *)out) = _RwD3D9DeviceCaps.MaxTextureHeight;
+        }
+
+        return TRUE;
+
+    case rwDEVICESYSTEMGETID:
+        *((RwUInt16 *)out) = rwDEVICE_D3D9;
+
+        return TRUE;
+
+    default:
+        break;
+    }
+
+    return FALSE;
+}
+
+
 
 static void
 D3D9ClearCacheShaders(void)
@@ -263,9 +679,7 @@ D3D9ClearCacheShaders(void)
     }
 }
 
-/* FAKEMATCH (#1755): static in the SDK's object; __forceinline so D3D9DeviceReleaseVideoMemory inlines it as the original
-   does (cl scores it early=140 against 105), and external so the copy D3D9System calls is still emitted */
-__forceinline void
+static void
 D3D9ClearCacheMatrix(void)
 {
     RwUInt32 n;
@@ -345,9 +759,7 @@ D3D9CalculateMaxMultisamplingLevels(void)
     }
 }
 
-/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
-   a static function registers for them */
-RwBool
+static RwBool
 D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
 {
     RwUInt32 n;
@@ -449,9 +861,7 @@ D3D9NullStandard(void *pOut, void *pInOut, RwInt32 nI)
     return FALSE;
 }
 
-/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
-   a static function registers for them */
-RwBool
+static RwBool
 D3D9DeviceSystemStandards(void *out, void *inOut __RWUNUSED__, RwInt32 numStandardsFunctions)
 {
     RwInt32 i;
@@ -844,8 +1254,7 @@ D3D9CreateDisplayModesList(void)
     }
 }
 
-/* FAKEMATCH (#1755): static in the SDK's object, external as only drafts call it */
-RwBool
+static RwBool
 D3D9DeviceReleaseVideoMemory(void)
 {
     RwUInt32 n;
@@ -888,7 +1297,7 @@ D3D9DeviceReleaseVideoMemory(void)
 }
 
 /* What a reset device needs back after D3D9DeviceReleaseVideoMemory (inlined everywhere: the SDK's object has no copy of
-   it, so its name is ours). Only drafts use it, and __forceinline because cl calls it otherwise */
+   it, so its name is ours). FAKEMATCH (#1755): __forceinline because VC6 calls it otherwise */
 static __forceinline RwBool
 D3D9RestoreVideoMemory(void)
 {
@@ -1255,8 +1664,6 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 }
 #endif
 
-#ifdef NONMATCHING
-/* only where esi is saved: the original pushes it before the render target calls, cl just before the light loop */
 RwBool
 _rwD3D9TestState(void)
 {
@@ -1296,10 +1703,7 @@ _rwD3D9TestState(void)
 
     return SUCCEEDED(hr);
 }
-#endif
 
-#ifdef NONMATCHING
-/* the original inlines _rwD3D9TestState, where cl calls it */
 RwBool
 _rwD3D9BeginScene(void)
 {
@@ -1320,381 +1724,6 @@ _rwD3D9BeginScene(void)
 
     return InsideScene;
 }
-#endif
-
-/* A draft, but not in NONMATCHING: _rwDeviceGetHandle's device (which matches) points to it, and the static helpers it calls
-   (which match) are only emitted for it. What differs: the original inlines D3D9CalculateMaxMultisamplingLevels for
-   rwDEVICESYSTEMUSEMODE and rwDEVICESYSTEMSETSUBSYSTEM but calls it for rwDEVICESYSTEMOPEN, where cl calls it every time,
-   and it calls D3D9ClearCacheShaders and D3D9ClearCacheMatrix for rwDEVICESYSTEMSTART, where cl inlines them; registers
-   differ throughout. behaviorFlags cleared before the multithread test gives the original's xor, cmp, je and mov eax, 4,
-   where an if/else of the two stores came out as neg, sbb, and */
-static RwBool
-D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
-{
-    switch (request)
-    {
-    case rwDEVICESYSTEMUSEMODE:
-        if (!SystemStarted && in >= 0 && in < NumDisplayModes)
-        {
-            _RwD3D9CurrentModeIndex = in;
-
-            _RwD3D9AdapterInformation.mode = DisplayModes[in].mode;
-            _RwD3D9AdapterInformation.flags = DisplayModes[in].flags;
-            _RwD3D9AdapterInformation.colorDepth = D3D9FormatDepth(DisplayModes[in].mode.Format);
-
-            D3D9CalculateMaxMultisamplingLevels();
-
-            return TRUE;
-        }
-        break;
-
-    case rwDEVICESYSTEMGETNUMMODES:
-        if (DisplayModes == NULL)
-        {
-            D3D9CreateDisplayModesList();
-        }
-
-        *((RwInt32 *)out) = NumDisplayModes;
-
-        return TRUE;
-
-    case rwDEVICESYSTEMGETMODEINFO:
-    {
-        RwVideoMode *videoMode = (RwVideoMode *)out;
-
-        if (DisplayModes == NULL)
-        {
-            D3D9CreateDisplayModesList();
-        }
-
-        if (in >= 0 && in < NumDisplayModes)
-        {
-            videoMode->width = DisplayModes[in].mode.Width;
-            videoMode->height = DisplayModes[in].mode.Height;
-            videoMode->depth = D3D9FormatDepth(DisplayModes[in].mode.Format);
-            videoMode->flags = (RwVideoModeFlag)DisplayModes[in].flags;
-            videoMode->refRate = DisplayModes[in].mode.RefreshRate;
-            videoMode->format = D3D9FormatRasterFormat(DisplayModes[in].mode.Format);
-
-            return TRUE;
-        }
-        break;
-    }
-
-    case rwDEVICESYSTEMGETMODE:
-        *((RwInt32 *)out) = _RwD3D9CurrentModeIndex;
-
-        return TRUE;
-
-    case rwDEVICESYSTEMFOCUS:
-        if (_RwD3DDevice != NULL)
-        {
-            if (!Present.Windowed)
-            {
-                if (in)
-                {
-                    ShowWindow(WindowHandle, SW_RESTORE);
-                }
-                else
-                {
-                    ShowWindow(WindowHandle, SW_HIDE);
-                }
-            }
-
-            return TRUE;
-        }
-        break;
-
-    case rwDEVICESYSTEMREGISTER:
-        *((RwDevice *)out) = *_rwDeviceGetHandle();
-        dgGGlobals.memFuncs = (RwMemoryFunctions *)inOut;
-
-        return TRUE;
-
-    case rwDEVICESYSTEMOPEN:
-    {
-        RwUInt32 numAdapters;
-        RwInt32 format;
-
-        WindowHandle = (HWND)((RwEngineOpenParams *)inOut)->displayID;
-
-        _RwDirect3DObject = Direct3DCreate9(D3D_SDK_VERSION);
-
-        if (_RwDirect3DObject == NULL)
-        {
-            return FALSE;
-        }
-
-        rwstrcpy(_RwD3D9AdapterInformation.name, RWSTRING("D3D9"));
-
-        numAdapters = IDirect3D9_GetAdapterCount(_RwDirect3DObject);
-
-        _RwD3DAdapterIndex = 0;
-        _RwD3DAdapterType = D3DDEVTYPE_HAL;
-
-        while (_RwD3DAdapterIndex < numAdapters)
-        {
-            if (SUCCEEDED(IDirect3D9_GetDeviceCaps(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType,
-                                                   &_RwD3D9DeviceCaps)))
-            {
-                break;
-            }
-
-            _RwD3DAdapterIndex++;
-        }
-
-        if (_RwD3DAdapterIndex >= numAdapters)
-        {
-            IDirect3D9_Release(_RwDirect3DObject);
-            _RwDirect3DObject = NULL;
-
-            return FALSE;
-        }
-
-        _RwD3D9AdapterInformation.modeCount = 0;
-
-        for (format = 0; format < 3; format++)
-        {
-            _RwD3D9AdapterInformation.modeCount +=
-                IDirect3D9_GetAdapterModeCount(_RwDirect3DObject, _RwD3DAdapterIndex, BackBufferFormats[format]);
-        }
-
-        IDirect3D9_GetAdapterDisplayMode(_RwDirect3DObject, _RwD3DAdapterIndex, &_RwD3D9AdapterInformation.mode);
-
-        _RwD3D9AdapterInformation.colorDepth = D3D9FormatDepth(_RwD3D9AdapterInformation.mode.Format);
-        _RwD3D9AdapterInformation.flags = 0;
-
-        DesktopDisplayMode = _RwD3D9AdapterInformation.mode;
-
-        _RwD3D9CurrentModeIndex = 0;
-
-        D3D9CalculateMaxMultisamplingLevels();
-
-        _rwD3D9CPUSupportsMMX = _rwCPUHaveMMX();
-        _rwD3D9CPUSupportsSSE = _rwCPUHaveSSE();
-        _rwD3D9CPUSupportsSSE2 = _rwCPUHaveSSE2();
-        _rwD3D9CPUSupports3DNow = _rwCPUHave3DNow();
-
-        return TRUE;
-    }
-
-    case rwDEVICESYSTEMCLOSE:
-        if (DisplayModes != NULL)
-        {
-            RwFree(DisplayModes);
-            DisplayModes = NULL;
-            NumDisplayModes = 0;
-        }
-
-        if (_RwDirect3DObject != NULL)
-        {
-            IDirect3D9_Release(_RwDirect3DObject);
-            _RwDirect3DObject = NULL;
-        }
-
-        return TRUE;
-
-    case rwDEVICESYSTEMGETNUMSUBSYSTEMS:
-        *((RwInt32 *)out) = IDirect3D9_GetAdapterCount(_RwDirect3DObject);
-
-        return TRUE;
-
-    case rwDEVICESYSTEMGETSUBSYSTEMINFO:
-    {
-        D3DADAPTER_IDENTIFIER9 identifier;
-
-        IDirect3D9_GetAdapterIdentifier(_RwDirect3DObject, in, 0, &identifier);
-
-        rwstrcpy(((RwSubSystemInfo *)out)->name, identifier.Description);
-
-        return TRUE;
-    }
-
-    case rwDEVICESYSTEMGETCURRENTSUBSYSTEM:
-        *((RwInt32 *)out) = _RwD3DAdapterIndex;
-
-        return TRUE;
-
-    case rwDEVICESYSTEMSETSUBSYSTEM:
-    {
-        RwInt32 format;
-
-        _RwD3DAdapterIndex = in;
-
-        _RwD3D9AdapterInformation.modeCount = 0;
-
-        for (format = 0; format < 3; format++)
-        {
-            _RwD3D9AdapterInformation.modeCount +=
-                IDirect3D9_GetAdapterModeCount(_RwDirect3DObject, _RwD3DAdapterIndex, BackBufferFormats[format]);
-        }
-
-        IDirect3D9_GetAdapterDisplayMode(_RwDirect3DObject, _RwD3DAdapterIndex, &_RwD3D9AdapterInformation.mode);
-
-        D3D9CreateDisplayModesList();
-
-        D3D9CalculateMaxMultisamplingLevels();
-
-        return TRUE;
-    }
-
-    case rwDEVICESYSTEMSTART:
-    {
-        D3DDISPLAYMODE adapterDisplayMode;
-        RwUInt32 behaviorFlags;
-
-        IDirect3D9_GetAdapterDisplayMode(_RwDirect3DObject, _RwD3DAdapterIndex, &adapterDisplayMode);
-
-        memset(&Present, 0, sizeof(Present));
-
-        D3D9SetPresentParameters(&_RwD3D9AdapterInformation.mode, _RwD3D9AdapterInformation.flags,
-                                 adapterDisplayMode.Format);
-
-        Present.hDeviceWindow = WindowHandle;
-        Present.Flags = 0;
-
-        IDirect3D9_GetDeviceCaps(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, &_RwD3D9DeviceCaps);
-
-        behaviorFlags = 0;
-
-        if (EnableMultithreadSafe)
-        {
-            behaviorFlags = D3DCREATE_MULTITHREADED;
-        }
-
-        if (EnableSoftwareVertexProcessing)
-        {
-            behaviorFlags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
-
-            _RwD3D9DeviceCaps.DevCaps &= ~D3DDEVCAPS_HWTRANSFORMANDLIGHT;
-            _RwD3D9DeviceCaps.DeclTypes = 0;
-        }
-        else if (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
-        {
-            if (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_PUREDEVICE)
-            {
-                behaviorFlags |= D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
-            }
-            else
-            {
-                behaviorFlags |= D3DCREATE_HARDWARE_VERTEXPROCESSING;
-            }
-        }
-        else
-        {
-            behaviorFlags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
-        }
-
-        if (FAILED(IDirect3D9_CreateDevice(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, WindowHandle,
-                                           behaviorFlags, &Present, &_RwD3DDevice)))
-        {
-            SystemStarted = FALSE;
-
-            return FALSE;
-        }
-
-        if (WindowHandle != NULL)
-        {
-            RECT rect;
-
-            GetClientRect(WindowHandle, &rect);
-
-            _RwD3D9AdapterInformation.mode.Width = rect.right;
-            _RwD3D9AdapterInformation.mode.Height = rect.bottom;
-        }
-
-        IDirect3DDevice9_GetRenderTarget(_RwD3DDevice, 0, &_RwD3D9RenderSurface);
-        IDirect3DSurface9_Release(_RwD3D9RenderSurface);
-
-        IDirect3DDevice9_GetDepthStencilSurface(_RwD3DDevice, &_RwD3D9DepthStencilSurface);
-        IDirect3DSurface9_Release(_RwD3D9DepthStencilSurface);
-
-        CurrentDepthStencilSurface = NULL;
-        CurrentRenderSurface[0] = NULL;
-        CurrentRenderSurface[1] = NULL;
-        CurrentRenderSurface[2] = NULL;
-        CurrentRenderSurface[3] = NULL;
-
-        D3D9ClearCacheShaders();
-        D3D9ClearCacheMatrix();
-        D3D9ClearCacheLights();
-
-        _rwD3D9RasterOpen();
-        _rwD3D9Im2DRenderOpen();
-        _rwD3D9RenderStateOpen();
-        _rwD3D9VertexBufferManagerOpen();
-
-        SystemStarted = TRUE;
-
-        return TRUE;
-    }
-
-    case rwDEVICESYSTEMSTOP:
-        return D3D9DeviceSystemStop(out, inOut, in);
-
-    case rwDEVICESYSTEMSTANDARDS:
-        return D3D9DeviceSystemStandards(out, inOut, in);
-
-    case rwDEVICESYSTEMGETTEXMEMSIZE:
-        *((RwInt32 *)out) = IDirect3DDevice9_GetAvailableTextureMem(_RwD3DDevice);
-
-        return TRUE;
-
-    case rwDEVICESYSTEMFINALIZESTART:
-        _rwProcessorInitialize();
-
-        if (_rwD3D9CPUSupportsSSE)
-        {
-            /* Flush to zero */
-            _mm_setcsr(_mm_getcsr() | 0x8000);
-        }
-
-        _rwMatrixSetMultFn(_rwIntelx86AsmMatrixMultiply);
-
-        if (_rwD3D9CPUSupportsSSE)
-        {
-            if (_rwD3D9CPUSupportsSSE2 && !_rwD3D9CPUSupports3DNow)
-            {
-                _rwVectorSetMultFn(_rwIntelSSEP4V3dTransformPoint, _rwIntelSSEP4V3dTransformPoints,
-                                   _rwIntelSSEP4V3dTransformVector, _rwIntelSSEP4V3dTransformVectors);
-            }
-            else
-            {
-                _rwVectorSetMultFn(_rwIntelSSEV3dTransformPoint, _rwIntelSSEV3dTransformPoints,
-                                   _rwIntelSSEV3dTransformVector, _rwIntelSSEV3dTransformVectors);
-            }
-        }
-        else
-        {
-            _rwVectorSetMultFn(_rwIntelx86AsmV3dTransformPoint, _rwIntelx86AsmV3dTransformPoints,
-                               _rwIntelx86AsmV3dTransformVector, _rwIntelx86AsmV3dTransformVectors);
-        }
-
-        return TRUE;
-
-    case rwDEVICESYSTEMGETMAXTEXTURESIZE:
-        if (_RwD3D9DeviceCaps.MaxTextureWidth >= _RwD3D9DeviceCaps.MaxTextureHeight)
-        {
-            *((RwInt32 *)out) = _RwD3D9DeviceCaps.MaxTextureWidth;
-        }
-        else
-        {
-            *((RwInt32 *)out) = _RwD3D9DeviceCaps.MaxTextureHeight;
-        }
-
-        return TRUE;
-
-    case rwDEVICESYSTEMGETID:
-        *((RwUInt16 *)out) = rwDEVICE_D3D9;
-
-        return TRUE;
-
-    default:
-        break;
-    }
-
-    return FALSE;
-}
 
 RwUInt32
 RwD3D9EngineGetMaxMultiSamplingLevels(void)
@@ -1702,9 +1731,7 @@ RwD3D9EngineGetMaxMultiSamplingLevels(void)
     return MaxMultisamplingLevels;
 }
 
-/* FAKEMATCH (#1755): __forceinline so RwD3D9ChangeMultiSamplingLevels inlines it as the original does (cl scores it
-   early=132 against 105); it's external, so the copy the game calls is still emitted */
-__forceinline void
+void
 RwD3D9EngineSetMultiSamplingLevels(RwUInt32 numLevels)
 {
     if (numLevels > MaxMultisamplingLevels)
@@ -1740,9 +1767,6 @@ RwD3D9EngineSetMultiSamplingLevels(RwUInt32 numLevels)
     }
 }
 
-#ifdef NONMATCHING
-/* only the prologue and epilogue: the original saves ebx before the first test and pops edi before esi, where cl saves
-   ebx after it and esi last */
 void
 RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate)
 {
@@ -1786,7 +1810,6 @@ RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate)
         }
     }
 }
-#endif
 
 void
 RwD3D9EngineSetMultiThreadSafe(RwBool enable)
@@ -1889,7 +1912,7 @@ RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
 {
     if (SystemStarted && SelectedMultisamplingLevels != numLevels)
     {
-        /* FAKEMATCH (#1755): declared ahead of the two saved levels, which cl otherwise gives each other's registers */
+        /* FAKEMATCH (#1755): declared ahead of the two saved levels, which VC6 otherwise gives each other's registers */
         D3DPRESENT_PARAMETERS oldPresent = Present;
         const RwUInt32 oldSelectedMultisamplingLevels = SelectedMultisamplingLevels;
         const RwUInt32 oldSelectedMultisamplingLevelsNonMask = SelectedMultisamplingLevelsNonMask;
@@ -2780,9 +2803,6 @@ RwD3D9SetTransform(RwUInt32 state, const void *matrix)
 }
 #endif
 
-#ifdef NONMATCHING
-/* the original saves esi after edi, only around the copy, where cl saves it first (the ebp frame both have comes from
-   IdentityMatrix's 16-byte alignment) */
 void
 RwD3D9GetTransform(RwUInt32 state, void *matrix)
 {
@@ -2798,7 +2818,6 @@ RwD3D9GetTransform(RwUInt32 state, void *matrix)
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 /* the original compares the matrices with a dword loop, where cl uses repe cmpsd, and keeps the last matrix used in edi
@@ -3125,8 +3144,6 @@ RwD3D9CreateVertexDeclaration(const void *elements, void **vertexdeclaration)
 }
 #endif
 
-#ifdef NONMATCHING
-/* only where esi and edi are saved: the original pushes them before the first test, cl after it */
 void
 RwD3D9DeleteVertexDeclaration(void *vertexdeclaration)
 {
@@ -3145,7 +3162,6 @@ RwD3D9DeleteVertexDeclaration(void *vertexdeclaration)
         }
     }
 }
-#endif
 
 RwBool
 RwD3D9CreateVertexShader(const RwUInt32 *function, void **shader)
@@ -3227,8 +3243,6 @@ RwD3D9CameraIsSphereFullyInsideFrustum(const void *camera, const void *sphere)
 }
 #endif
 
-#ifdef NONMATCHING
-/* scheduling: the original loads camera into eax and takes the planes with lea, cl loads it into ecx and adds */
 RwBool
 RwD3D9CameraIsBBoxFullyInsideFrustum(const void *camera, const void *boundingBox)
 {
@@ -3254,7 +3268,6 @@ RwD3D9CameraIsBBoxFullyInsideFrustum(const void *camera, const void *boundingBox
 
     return TRUE;
 }
-#endif
 
 void
 _rwD3D9DeviceSetRestoreCallback(rwD3D9DeviceRestoreCallBack callback)
