@@ -2864,6 +2864,12 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CEntity::GetCollisionProcessed's
 // out-of-line copy (5de760), which only it emits. Its own asm stays linked.
+// tiny5 (2026-11-12): 48 bytes off now, from 110, with three statement changes gp3b's gen.py found: bUseUpperPoints
+// declared before bUseBlockedPoints (one of the flags' cl/dl swaps), and vecNormal.Normalise() written in each arm of
+// the head-stuck test rather than after it (the funclet's slot and most stack slots). Left: the other two flags
+// (xor cl/dl swapped), the 2D magnitude's x and y slots, and the slots sharing fTopOfCol's. Further gen.py rounds
+// (swap, move, flip, else, sink, hoist, tail) and the flags' declaration orders, && orders and the ped test's store
+// order found nothing closer.
 // PC: the ground line offset is negative and added, the idle ped's hurt speeds are the tweak values times 2 and 1.5,
 // the soft landing scales the vertical threshold by 1.5, the midriff test leaves out bUseBlockedPoints, it keeps the
 // landing speed's 2D magnitude for the damage. 110 bytes differ, all in which stack slot a local gets: the original has fTopOfCol at the frame's
@@ -3156,8 +3162,8 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         if (m_nPedFlags.bTestForBlockedPositions && GetUsesCollision() &&
             aColPoints[i].GetPieceTypeA() > PED_COL_SPHERE_HEAD)
         {
-            bool bUseBlockedPoints = true;
             bool bUseUpperPoints = true;
+            bool bUseBlockedPoints = true;
             bool bUseLowerPoints = true;
             if (pEntity->GetIsTypePed())
             {
@@ -3217,6 +3223,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 GetMatrix().GetTranslate().z -= 0.05f;
                 m_nPedFlags.bHeadStuckInCollision = true;
                 m_nPedFlags.bHitSteepSlope = true;
+                vecNormal.Normalise();
             }
             else
             {
@@ -3226,9 +3233,9 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     vecNormal.x *= 1.0f / mag2d;
                     vecNormal.y *= 1.0f / mag2d;
                 }
+                vecNormal.Normalise();
             }
 
-            vecNormal.Normalise();
             aColPoints[i].SetNormal(vecNormal);
 
             if (g_surfaceInfos.IsSteepSlope(aColPoints[i].GetSurfaceTypeB()))
