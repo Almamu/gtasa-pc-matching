@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4893c0,src/Game/Control/script6.cpp,?DisableControlsCutscenes@CPad@@QAEXXZ,matching,16,90,,,,
 4893d0,src/Game/Control/script6.cpp,?GetEntitiesInRange@CEntityScanner@@QAEPAPAVCEntity@@XZ,matching,16,90,,,,
+4893f0,src/Game/Control/script6.cpp,?GetMaxNumPedsInRange@CPedIntelligence@@QBEHXZ,matching,16,90,,,,
 489400,src/Game/Control/script6.cpp,?SetProcessingCutscene@CCutsceneMgr@@SAXXZ,matching,16,90,,,,
 489410,src/Game/Control/script6.cpp,?AreCreditsDone@CCredits@@SA_NXZ,matching,16,90,,,,
 489420,src/Game/Control/script6.cpp,?ThisIsAValidRandomCop@CRunningScript@@QAE_NIHHHHH@Z,matching,112,90,,,,
