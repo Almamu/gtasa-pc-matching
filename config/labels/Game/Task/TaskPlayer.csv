@@ -62,6 +62,7 @@ _eh_unwind_68b1c0_0,__placed_x68b1c0,0
 _eh_unwind_68b1c0_1,__placed_x68b1c0,8
 _sub_685720,__placed_f685720,0
 _sub_685730,__placed_f685730,0
+_sub_685740,__placed_f685740,0
 def_6862CD,__placed_f6859a0,1805
 jpt_6862CD,__placed_f6859a0,6416
 loc_685824,__placed_f6857e0,68
