@@ -482,7 +482,7 @@ CColModel::CColModel()
 
 void *CColModel::operator new(size_t nSize)
 {
-    return CPools::ms_pColModelPool->New();
+    return CPools::GetColModelPool().New();
 }
 
 // A draft, and out of the #ifdef for the CPool::Delete it brings, which matches and is at 40fbf0.

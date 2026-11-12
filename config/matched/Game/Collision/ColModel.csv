@@ -1,5 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+40efb0,src/Game/Collision/ColModel.cpp,?GetBoundSphere@CBoundingBox@@QBEABVCSphere@@XZ,matching,16,90,,,,
+40efc0,src/Game/Collision/ColModel.cpp,?GetBoundSphere@CBoundingBox@@QAEAAVCSphere@@XZ,matching,16,90,,,,
+40efd0,src/Game/Collision/ColModel.cpp,?GetBoundBox@CBoundingBox@@QBEABVCBox@@XZ,matching,16,90,,,,
+40efe0,src/Game/Collision/ColModel.cpp,?GetBoundBox@CBoundingBox@@QAEAAVCBox@@XZ,matching,16,90,,,,
 40eff0,src/Game/Collision/ColModel.cpp,?align4bytes@@YAHH@Z,matching,16,90,,,,
+40f000,src/Game/Collision/ColModel.cpp,?GetColModelPool@CPools@@SAAAV?$CPool@VCColModel@@V1@@@XZ,matching,16,90,,,,
 40f030,src/Game/Collision/ColModel.cpp,??0CCollisionData@@QAE@XZ,matching,64,90,,,,
 40f070,src/Game/Collision/ColModel.cpp,?RemoveCollisionVolumes@CCollisionData@@QAEXXZ,matching,176,90,,,,
 40f120,src/Game/Collision/ColModel.cpp,?Copy@CCollisionData@@QAEAAV1@ABV1@@Z,dual,1136,90,,,,

@@ -7,6 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5080f0,src/Game/Audio/audiozones.cpp,?GetMaxZ@CAudioBox@@QAEMXZ,matching,32,90,,,,
 508110,src/Game/Audio/audiozones.cpp,?SetMinCoors@CAudioBox@@QAEXVCVector@@@Z,matching,64,90,,,,
 508150,src/Game/Audio/audiozones.cpp,?SetMaxCoors@CAudioBox@@QAEXVCVector@@@Z,matching,64,90,,,,
+508190,src/Game/Audio/audiozones.cpp,??0CAudioSphere@@QAE@XZ,matching,16,90,,,,
 5081a0,src/Game/Audio/audiozones.cpp,?Init@CAudioZones@@SAXXZ,matching,32,90,,,,
 5081c0,src/Game/Audio/audiozones.cpp,?RegisterAudioSphere@CAudioZones@@SAXPADH_NMMMM@Z,matching,128,90,,,,
 508240,src/Game/Audio/audiozones.cpp,?RegisterAudioBox@CAudioZones@@SAXPADH_NMMMMMM@Z,matching,224,90,,,,

@@ -553,7 +553,7 @@ void CAESoundManager::PauseManually(Bool8 On)
     m_bManualPause = On;
 }
 
-#ifdef NONMATCHING
+// A draft, compiled in the matching build (its asm is still linked) for the CAESound getter copies it brings, 4eef80-4ef090
 // 0x46 bytes short of the original; the first differences are at the head, and it hasn't been worked through
 void CAESoundManager::Service()
 {
@@ -878,7 +878,6 @@ void CAESoundManager::Service()
         }
     }
 }
-#endif
 
 // Equivalent: the original's [ecx + eax + 0x5c] in the loop's test, where cl gives [eax + ecx + 0x5c], is in the bytes
 // the crack rewrote (4efb1a-4efb20)
