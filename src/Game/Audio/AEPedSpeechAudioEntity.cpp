@@ -806,6 +806,8 @@ extern float unk_8c8100;
 extern float unk_8c8104;
 
 #ifdef NONMATCHING
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 67
+// normalised
 // Doesn't match: the original keeps bFat in dl, and its stack slots for the time and the player differ
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,

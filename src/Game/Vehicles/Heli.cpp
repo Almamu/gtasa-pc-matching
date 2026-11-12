@@ -657,11 +657,10 @@ void CHeli::PreRender()
         m_fMainRotorAngle += 2.0f * PI;
 
     // FAKEMATCH (#871): Android has one statement with `?:`, which tests before it multiplies
-    float fRearRotorStep = CTimer::GetTimeStep() * m_aWheelAngularVelocity[1];
     if (GetModelIndex() == 417)
-        m_fRearRotorAngle -= fRearRotorStep * 2.0f;
+        m_fRearRotorAngle -= CTimer::GetTimeStep() * m_aWheelAngularVelocity[1] * 2.0f;
     else
-        m_fRearRotorAngle -= fRearRotorStep * 2.3f;
+        m_fRearRotorAngle -= CTimer::GetTimeStep() * m_aWheelAngularVelocity[1] * 2.3f;
     while (m_fRearRotorAngle > 2.0f * PI)
         m_fRearRotorAngle -= 2.0f * PI;
 

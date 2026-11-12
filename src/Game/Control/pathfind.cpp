@@ -914,6 +914,8 @@ void CPathFind::CheckGrid()
 }
 
 #ifdef NONMATCHING
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 64
+// normalised
 // Differs in register allocation: the original keeps this in edi and pNode1 in ebx where ours has them the other way
 // round, and copies the new Coors' x and y through edi and ebp, so its frame is laid out differently (0x507 bytes
 // against 0x510). Tries = 0 before FindRegionForCoors and the `if (adj)` before the link loop are the original's order

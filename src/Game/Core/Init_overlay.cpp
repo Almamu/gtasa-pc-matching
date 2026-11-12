@@ -1,5 +1,6 @@
-// FAKEMATCH (#1600): with this many declarations ahead of the includes, ReadIniFile's loads come out in
-// the original's registers; the count that works changes with the headers, as with Stats.cpp's #1259
+// FAKEMATCH (#1600): with this many declarations ahead of the includes, LoadHandlingData's two reloads come out in
+// the original's registers. They follow the symbol number of its "DATA" literal mod 64 (first seen there): 21 more
+// symbols ahead of it or 34 fewer still match (ReadIniFile no longer depends on it; docs/symptoms/2026-11-12-1349-*)
 struct R0; struct R1; struct R2; struct R3; struct R4;
 struct R5; struct R6; struct R7; struct R8; struct R9;
 struct R10; struct R11; struct R12; struct R13; struct R14;

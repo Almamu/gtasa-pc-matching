@@ -53,7 +53,7 @@ name,label
 ?_ProcessEntryCollisionDataSections@CPlantMgr@@CAEPAVCPlantColEntEntry@@ABVCVector@@H@Z,_ZN9CPlantMgr34_ProcessEntryCollisionDataSectionsEP17CPlantColEntEntryRK7CVectori
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_procObjMan@@3VProcObjectMan_c@@A,g_procObjMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_AmbientColor@CPlantMgr@@0VCRGBA@@A,_ZN9CPlantMgr14m_AmbientColorE
 ?m_CloseColEntListHead@CPlantMgr@@0PAVCPlantColEntEntry@@A,_ZN9CPlantMgr21m_CloseColEntListHeadE
 ?m_CloseLocTriListHead@CPlantMgr@@0PAPAVCPlantLocTri@@A,unk_c03988

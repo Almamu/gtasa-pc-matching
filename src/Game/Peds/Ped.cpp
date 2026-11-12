@@ -4268,6 +4268,9 @@ static float unk_8d1380 = 0.2f;
 // and after aStdBonePosisions
 static float unk_8d21f0 = 5.0f;
 
+// (gpl, 2026-11-12) Also no change: pos declared before fxMults, as an RwV3d, copy-constructed or from its three
+// floats, assigned after a declaration at the switch's, loop's or block's top, the sphere through a reference or `+ i`,
+// the random added on the left, the radius in a local, the z line first, and 1-6 valued locals there or at the top.
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
 // bleeds four frames in eight, and the rain splashes have no sniper distance. The splash's velocity is assigned (its
 // temporary is the frame's 12 extra bytes), the piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the
