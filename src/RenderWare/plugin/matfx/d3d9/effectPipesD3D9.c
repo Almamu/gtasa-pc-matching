@@ -1699,13 +1699,13 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 /* The vertex shader pipeline's dual pass: the second texture in stage 1 (stage 0 without a base texture) where its
    blend functions have a texture stage equivalent and there's no UV animation, or else a second pass blended over the
    first, with a vertex shader of its own.
-   Draft, 8 bytes short: the original tests uvAnim against NULL before setting its base transform (test eax, eax), and
-   cl drops the test, as uvAnim is the effect data it has just read the flags through (a cast of matFXData instead of
-   the member's address, or the test after the if, drop it too). That also leaves desc in ecx for the numTexCoords test
-   where the original has edx, and the base raster in edx for the palette test where it has eax; the rest is the
-   original's. dispatch is copied so that cl keeps dualDesc in its dead argument slot, as the original does, and the
-   second pass's locals are declared at the top, where they get the original's slots: in their block cl put zWriteEnable
-   and fogColor in the dead slots of instancedData and resEntryHeader */
+   Draft, 6 bytes off under VC6: the flags are read through the material's data pointer again, not through matFXData
+   (VC6 drops the uvAnim != NULL test, as the original keeps it, once matFXData has been dereferenced: 1448 bytes
+   otherwise). What's left is registers: the original loads uvAnim->baseTransform into ecx and desc into edx for the
+   numTexCoords test (VC6: eax and ecx), and the base raster into eax for the palette test (VC6: edx). The uvAnim test
+   after the if/else, a positive flags test, no dispatch copy, the second pass's locals in their block (frame 0x10),
+   nested palette tests and != 0 / > 0 numTexCoords tests didn't move them. dispatch is copied so that dualDesc keeps
+   its dead argument slot, and the second pass's locals are declared at the top for the original's frame */
 void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                               RwTexture *baseTexture, RwTexture *dualTexture,
                                               const _rpD3D9VertexShaderDescriptor *desc,
@@ -1725,7 +1725,7 @@ void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHead
 
     matFXData = *MATFXMATERIALGETDATA(instancedData->material);
 
-    if (matFXData->flags != rpMATFXEFFECTDUALUVTRANSFORM)
+    if ((*MATFXMATERIALGETDATA(instancedData->material))->flags != rpMATFXEFFECTDUALUVTRANSFORM)
     {
         dualData = &matFXData->data[rpSECONDPASS].data.dual;
     }
