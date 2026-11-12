@@ -757,62 +757,56 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
     }
 }
 
-#ifdef NONMATCHING
-// the original has a frame of 0x18, keeps x on the x87 stack and copies y and z through memory. A Dist vector and a
-// Bridge float, the DWARF's names, don't get that
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
 float CGameLogic::CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed,
                                                        CVector *pVecToBarrier)
 {
-    float MinDistance = 100000.0f;
+    float MinDistance = 100000.0f, Dist;
+    CVector Bridge;
 
-    if (CStats::GetStatValue(181) == 0.0f)
+    if (CStats::GetStatValue(CITIES_PASSED) == 0.0f)
     {
-        CVector Dist = CVector(82.0f, -1021.0f, 0.0f) - Point;
-        if (DotProduct(Dist, Forward) > 0.0f || bIgnoreSpeed)
+        Bridge = CVector(82.0f, -1021.0f, 0.0f);
+        if (DotProduct(Bridge - Point, Forward) > 0.0f || bIgnoreSpeed)
         {
-            float Bridge = (Point - CVector(82.0f, -1021.0f, 0.0f)).Magnitude2D();
-            if (Bridge < MinDistance)
+            Dist = (Point - Bridge).Magnitude2D();
+            if (Dist < MinDistance)
             {
-                MinDistance = Bridge;
-                *pVecToBarrier = Dist;
+                MinDistance = Dist;
+                *pVecToBarrier = Bridge - Point;
             }
         }
     }
 
-    if (CStats::GetStatValue(181) == 1.0f)
+    if (CStats::GetStatValue(CITIES_PASSED) == 1.0f)
     {
-        CVector Dist = CVector(-1568.0f, 537.0f, 0.0f) - Point;
-        if (DotProduct(Dist, Forward) > 0.0f || bIgnoreSpeed)
+        Bridge = CVector(-1568.0f, 537.0f, 0.0f);
+        if (DotProduct(Bridge - Point, Forward) > 0.0f || bIgnoreSpeed)
         {
-            float Bridge = (Point - CVector(-1568.0f, 537.0f, 0.0f)).Magnitude2D();
-            if (Bridge < MinDistance)
+            Dist = (Point - Bridge).Magnitude2D();
+            if (Dist < MinDistance)
             {
-                MinDistance = Bridge;
-                *pVecToBarrier = Dist;
+                MinDistance = Dist;
+                *pVecToBarrier = Bridge - Point;
             }
         }
     }
 
-    if (CStats::GetStatValue(181) <= 1.0f)
+    if (CStats::GetStatValue(CITIES_PASSED) <= 1.0f)
     {
-        CVector Dist = CVector(2770.0f, 277.0f, 0.0f) - Point;
-        if (DotProduct(Dist, Forward) > 0.0f || bIgnoreSpeed)
+        Bridge = CVector(2770.0f, 277.0f, 0.0f);
+        if (DotProduct(Bridge - Point, Forward) > 0.0f || bIgnoreSpeed)
         {
-            float Bridge = (Point - CVector(2770.0f, 277.0f, 0.0f)).Magnitude2D();
-            if (Bridge < MinDistance)
+            Dist = (Point - Bridge).Magnitude2D();
+            if (Dist < MinDistance)
             {
-                MinDistance = Bridge;
-                *pVecToBarrier = Dist;
+                MinDistance = Dist;
+                *pVecToBarrier = Bridge - Point;
             }
         }
     }
 
     return MinDistance;
 }
-#endif
 
 Int32 CGameLogic::FindCityClosestToPoint(CVector Point)
 {

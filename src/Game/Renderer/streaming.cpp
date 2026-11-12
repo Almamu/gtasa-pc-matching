@@ -1205,19 +1205,6 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
     return true;
 }
 
-#ifdef NONMATCHING
-// (gp3c) IMPROVED 327 -> 326 bytes, 32 -> 28 normalised: the anim index and the parent txd stepped in place (`animIndex
-// += RESOURCE_ID_IFP;` then used for the status read and the request), as the original reuses the sum (the model's txd
-// stepped the same way is worse, 30-32). Left: pRequest/index in edi/esi where the original has esi/edi, and the
-// original's `mov esi, ebp` (the loop step) before each RequestModel. Tried: the step in a while loop at each continue
-// (81), looping on pNextRequest (28 / 83), index after the next pointer, both status tests written out, the statement
-// generators (sink/hoist/tail/swap/lone/probe)
-// The original makes the second try a jmp back to the start (its argument set to false); cl turns Android's
-// `return GetNextFileOnCd(cdPosn, false);` into a loop round the whole body, and only makes the jmp with the result
-// assigned and returned below (429 bytes off to 327). What's left: the request pointer is in edi where the original has
-// esi, the original moves pNextRequest into esi before each RequestModel call, and it adds RESOURCE_ID_IFP to the anim
-// index before the status read, reusing the sum for the call. Android's while loop with the steps written out was 423
-// bytes off, and the order of the declarations changed nothing
 int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 {
     CStreamingInfo *pRequest, *pNextRequest;
@@ -1228,13 +1215,17 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
     int32 index;
     uint32 posn;
 
-    for (pRequest = ms_pStartRequestedList->GetNext(); pRequest != ms_pEndRequestedList; pRequest = pNextRequest)
+    pRequest = ms_pStartRequestedList->GetNext();
+    while (pRequest != ms_pEndRequestedList)
     {
         index = pRequest - ms_aInfoForModel;
         pNextRequest = pRequest->GetNext();
 
         if (bUsePriority && ms_numPriorityRequests != 0 && !pRequest->IsFlagSet(STREAMING_PRIORITY_REQUEST))
+        {
+            pRequest = pNextRequest;
             continue;
+        }
 
         if (index < RESOURCE_ID_TXD)
         {
@@ -1243,6 +1234,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 status = ms_aInfoForModel[txd + RESOURCE_ID_TXD].GetStatus();
             if (status != STREAMING_LOADED && status != STREAMING_READING)
             {
+                pRequest = pNextRequest;
                 RequestModel(txd + RESOURCE_ID_TXD, ms_aInfoForModel[index].GetFlags());
                 continue;
             }
@@ -1253,6 +1245,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
                 status = ms_aInfoForModel[animIndex].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
+                    pRequest = pNextRequest;
                     RequestModel(animIndex, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
@@ -1267,6 +1260,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
                 int32 status = ms_aInfoForModel[parentTxd].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
+                    pRequest = pNextRequest;
                     RequestModel(parentTxd, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
@@ -1276,7 +1270,10 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
         {
             // model 7: its anims wait for it (unnamed)
             if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[7].GetStatus() != STREAMING_LOADED)
+            {
+                pRequest = pNextRequest;
                 continue;
+            }
         }
 
         posn = ms_aInfoForModel[index].GetCdPosn();
@@ -1290,6 +1287,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             nextPosnOnCd = posn;
             nextOnCdIndex = index;
         }
+        pRequest = pNextRequest;
     }
 
     if (nextOnCdIndex == -1)
@@ -1303,7 +1301,6 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 
     return nextOnCdIndex;
 }
-#endif
 
 int32 CStreaming::GetCdImageOffset(int32 cdPosn)
 {

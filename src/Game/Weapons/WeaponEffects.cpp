@@ -111,6 +111,8 @@ void CWeaponEffects::DrawCrossHair(uint32, float)
 #include "Weapon.h"
 #include "WeaponInfo.h"
 
+// (gpl2, 2026-11-12) The co-op arrow's four dot products written out (x, y, z or x, z, y; bracketed or not) are 31-36
+// instructions worse than DotProduct (39).
 // 0xf24 bytes against 0xf30. The flight lock-on and the two-player block are the original's; what's left is in the
 // standard crosshair (the co-op arrow's vecCamOffset declared and then assigned, so the difference goes through a
 // temporary as in the original, took it from 0xf16 bytes and 144 differing instructions to 89):

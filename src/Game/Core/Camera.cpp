@@ -778,6 +778,9 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 }
 
 #ifdef NONMATCHING
+// (na7, 2026-11-12) It matches with CPlaceable::GetPosition written as an if and two returns instead of its ?:
+// (docs/symptoms/2026-11-12-1513), but that flips 21 to 23 matching functions elsewhere, whichever overload changes,
+// so the ?: is the form the game's other callers had and this one reads its position some other way.
 // (ntiny, 2026-11-12) Also no change: *m_pMat for either Multiply3x3's matrix (580-700 bytes), m_pMat->GetTranslate()
 // for either sum, tiltAngle declared where it's used (678), TempLookAt dropped, fCamWaterLevel without its 0 (255), and
 // the sums written as `x = x + pos` or in one statement with the product.
@@ -2696,18 +2699,9 @@ bool CCam::ProcessArrestCamOne()
     return true;
 }
 
-#ifdef NONMATCHING
-// (gp3c batch, ~120 variants) dead `= 0.0f` dropped / declared-only / initialised at declaration / `TheTarget -= ...` /
-// bracketed `(TheTarget - *TheValueToChange)`, crossed with loops on DeltaChange, on a copy, on TheTarget, through a
-// pointer, for/if+do-while forms, bracketed steps, `-PI > x`, `!(x < PI)`, `IsAnAngle` without `== true`, and
-// MakeAngleLessThan180 as a call / inline / static / __forceinline helper defined above: best stays 3 (the copy, as
-// here); the bracketed difference with Android's loops is 4 (no store, no reload). Generators
-// (sink/hoist/swap/lone/probe 1-8): nothing
-// 15 bytes off, all at the angle's wrap: the original stores DeltaChange to TheTarget's slot before the test, then
-// drops it and loads it again on entering the loops (fstp st(0); fld; fcom). Android's loops on DeltaChange keep it in
-// st(0) and store nothing; working on a copy, as here, gives the store and the load but enters the first loop with a
-// popping test and a jmp. Inlining MakeAngleLessThan180 (`inline`, `/d2inlS100`, `__forceinline`), a by-value helper,
-// a reference, a pointer, TheTarget itself, do-while and for forms of the loops changed nothing or made it worse
+// FAKEMATCH (#2006): the angle branch computes DeltaChange a second time (Android computes it once): the original
+// stores it to TheTarget's slot, drops the register copy and loads it again at the first loop's test, and only the
+// repeated subtraction gives that (Android's text is 2 instructions off with `== true`, 18 without; a copy `a` 3 off)
 void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
                   bool IsAnAngle)
 {
@@ -2718,12 +2712,11 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 
     if (IsAnAngle == true)
     {
-        float a = DeltaChange;
-        while (a >= PI)
-            a -= TWOPI;
-        while (a < -PI)
-            a += TWOPI;
-        DeltaChange = a;
+        DeltaChange = TheTarget - *TheValueToChange;
+        while (DeltaChange >= PI)
+            DeltaChange -= TWOPI;
+        while (DeltaChange < -PI)
+            DeltaChange += TWOPI;
     }
 
     ReqSpeed = DeltaChange * TopSpeed;
@@ -2740,10 +2733,6 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 
     *TheValueToChange += *ValueSpeedSoFar * MIN(10.0f, CTimer::GetTimeStep());
 }
-#else
-void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
-                  bool IsAnAngle);
-#endif
 
 void MakeAngleLessThan180(float &AngleToChange)
 {
@@ -10323,6 +10312,9 @@ static TweakFloat fTweakFOV = 1.1f;
 static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
 
 #ifdef NONMATCHING
+// (gpl2, 2026-11-12) Still 21 differing instructions (nd.py). In the mouse arm, StickAlphaOffset's statement before
+// StickBetaOffset's gives 13 (but splits the join from the keyboard arm's), the scale as a local 17; a parentheses search
+// over the function's top (pg2) and 1-8 valued-local probes changed nothing.
 // Only the mouse arm differs: the original works out fStickX and fStickY first and keeps them on the x87 stack while it
 // multiplies the FOV scale in, where cl computes the FOV scale first and each stick value at its use. Tried: the scale as
 // a local, written out, as FOV / 80, in other groupings and orders, the two offsets the other way round and the sticks

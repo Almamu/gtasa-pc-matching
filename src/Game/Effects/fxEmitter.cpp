@@ -653,6 +653,9 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 // tail matches).
 // Also tried (p3a, 2026-11-12): every combination of Android's pNewRaster = NULL (adds a slot), the (float) cast, its
 // size and multiplier forms and `!= 255`: no better.
+// Also tried (na7, 2026-11-12): all 24 orders of the four RwV3dScale statements (this one is the closest, the rest
+// 34-727 bytes). In cl's listing the x sum is prtPos.x plus a temporary of bottom.x + right.x shared by both
+// triangles, and its prtPos.x + (top.x + left.x) already comes out temporary first as the original's both do.
 void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)

@@ -1084,6 +1084,14 @@ float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &en
 }
 
 #ifdef NONMATCHING
+// (na5, 2026-11-12) Still 11 bytes. The `add esp, 10h` is the call's argument pop, which cl defers and the scheduler
+// places: a scratch file with this function alone gives the same two swaps, so nothing else in conversations.cpp is
+// involved, and 1-11 extern or 1-6 function declarations at the top don't move it. No change: parentheses round each of
+// the 17 operands of the last arm in turn, the zero stores chained or in five other places (all others 300-1000 bytes
+// off), the CoorsOnLine1/2 sums in all 16 operand orders, `BendDist_Time * Time`, `CCurves::CalcCorrectedDist`, the
+// locals' declaration order (CoorsOnLine1/2 first or swapped, Interpol last or alone, Android's unused OurTime). Worse:
+// Android's zero initialisers (852), CoorsOnLine2 first (809), the sums or the blend as `+=` (807-872), the blend in
+// Android's order with any zero placement (805-873).
 // (na2, 2026-11-12) 11 bytes, two scheduling swaps in the last arm: after the call to CalcCorrectedDist the original
 // has `fld st(0); fmul [edi]; add esp, 10h` where this pops the arguments first, and it loads resultCoor's pointer
 // (`mov edx, [esp + 60h]`) one fmul earlier. What got it from 815 bytes: the blends written with the b term first

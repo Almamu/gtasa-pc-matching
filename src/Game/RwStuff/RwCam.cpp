@@ -531,6 +531,9 @@ void sub_7305e0(RwInt32 count)
 }
 
 #ifdef NONMATCHING
+// (gp3e, 2026-11-12) An index do-while (either declaration order), the step before the add, total = x + total, an early
+// return 0 with total declared after it, i > 0 with --i in the test, the pointer set before a while: 10 to 17
+// normalised against 9; generators found nothing.
 // 11 bytes off: the original keeps i in ebx and total in edi, where this has them the other way round. A for or while loop
 // (counting down, with i - 1 or a decrement first, signed or unsigned) loads the count into eax and copies it into ebx
 // before the loop; this do-while gets the original's code with the registers swapped, whichever of the two is declared

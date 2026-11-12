@@ -821,6 +821,10 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
         RwIm3DVertexSetPos(&pVertex[N], (float)(VX), (float)(VY), Z + 0.06f);                                          \
     }
 
+// (gpl2, 2026-11-12) 80 differing instructions (nd.py), all in WATER_SHADOW_VERTEX: the original multiplies each dot
+// product's y term first, then x, then z. 2, 3 or 6-8 valued locals at the top take it from 1121 bytes to 786 but to 91
+// instructions; DotProduct's arguments swapped in U, V or both, U and/or V written straight into the setters, a CVector
+// local for the difference, and the dot products written out (xyz or yxz, bracketed or not) are all far worse.
 // PC has no skipDraw or useFullAlpha: renderAdditive isn't read, every shadow is drawn and the list is always emptied.
 // It adds a pass that draws each shadow stored OnWater onto the water's waves, in 2 by 2 quads
 void CShadows::RenderStoredShadows(bool renderAdditive)
