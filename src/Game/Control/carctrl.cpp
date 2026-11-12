@@ -5237,21 +5237,9 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle,
     }
 }
 
-#ifdef NONMATCHING
-// (ntiny, 2026-11-12) The original's [esp + 0x68] is also the hidden return slot the call is given, so its ClosestNode
-// copy shares the return temporary's slot (and ClosestDistance's); ours gets a slot of its own. Initialising
-// ClosestNode at its declaration makes cl construct the result straight into it (357 bytes). Also no change: NeighLoop
-// declared in its for, CarFrontX/Y, Distance, ClosestDistance or Buffer declared where they're set, the float
-// declarations first.
-// One byte differs: the closest node FindNodeClosestToCoorsFavourDirection returns is also stored, never to be read, in
-// the stack slot ClosestDistance uses later ([esp + 0x68], pVehicle's own slot) where this puts it in CandidateNode's
-// ([esp + 0x14]). The swap and the lanes are written as the original stores them. Tried: other declaration orders and
-// scopes (Buffer, CandidateNode and Distance in their blocks, ClosestNode declared at its call), extra locals, Android's
-// swap, separate empty/loaded tests, and setting SecondClosestNode before ClosestDistance; also 1-7 extra valued locals,
-// Int32 counters, Android's chained lane store, Android's GetForward(), and each other draft left out in turn.
-// Also tried (2026-11-12): the test's IsRegionLoaded written as the pNodes read, ClosestDistance declared where it's
-// set, m_pMat in place of GetMatrix() at each subset of the four forward reads, brackets round every call of each
-// inline in turn, and a parentheses search with product terms and comparisons (nr2/pg3.py): no change.
+// PC counts the closest node's neighbours before it sets ClosestDistance and SecondClosestNode (Android after): in
+// Android's order the node FindNodeClosestToCoorsFavourDirection returns gets a stack slot of its own, where the
+// original's shares ClosestDistance's
 void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
 {
     CNodeAddress ClosestNode, SecondClosestNode, CandidateNode, Buffer;
@@ -5279,9 +5267,9 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
         return;
     }
 
+    Neighbours = ThePaths.FindNodePointer(ClosestNode)->NumberAdjNodes;
     ClosestDistance = 999999.9f;
     SecondClosestNode.SetEmpty();
-    Neighbours = ThePaths.FindNodePointer(ClosestNode)->NumberAdjNodes;
 
     for (NeighLoop = 0; NeighLoop < Neighbours; NeighLoop++)
     {
@@ -5342,7 +5330,6 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
     pVehicle->AutoPilot.OldLane = 0;
     pVehicle->AutoPilot.NewLane = 0;
 }
-#endif
 
 UInt8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector &TargetCoors, bool bUseClosestLane,
                                                bool bBoat)
