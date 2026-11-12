@@ -392,9 +392,9 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
     dst->at.y = src->up.z;
     dst->at.z = src->at.z;
 
-    dst->pos.x = -(src->pos.x * src->right.x + src->pos.y * src->right.y + src->pos.z * src->right.z);
-    dst->pos.y = -(src->pos.x * src->up.x + src->pos.y * src->up.y + src->pos.z * src->up.z);
-    dst->pos.z = -(src->pos.x * src->at.x + src->pos.y * src->at.y + src->pos.z * src->at.z);
+    dst->pos.x = -RwV3dDotProduct(&src->pos, &src->right);
+    dst->pos.y = -RwV3dDotProduct(&src->pos, &src->up);
+    dst->pos.z = -RwV3dDotProduct(&src->pos, &src->at);
 
     rwMatrixSetFlags(dst, rwMATRIXTYPEORTHONORMAL);
 
@@ -680,10 +680,8 @@ RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOp
     return matrix;
 }
 
-/* Compiled in the matching build, though not linked: without this second caller, the static MatrixInvertGeneric breaks
- * RwMatrixQueryRotate. The original pushes edi only around the identity copy, loads dst after the jne rather than before it, gives the call
- * to MatrixInvertGeneric an epilogue of its own (call, mov eax, esi) where cl tail-jumps with edi saved throughout, and
- * loads the other operand first in two of the position's products */
+/* Matches under VC6 with a return after each inversion; the inlined MatrixInvertOrthoNormalized takes its position
+ * from RwV3dDotProduct (the SDK macro's brackets set the products' load order) */
 RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
 {
     if (rwMatrixGetFlags(src) & RWMATRIXGLOBAL(matrixOptimizations) & rwMATRIXINTERNALIDENTITY)
@@ -695,12 +693,10 @@ RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
     if (rwMatrixTestFlags(src, rwMATRIXTYPEMASK) == rwMATRIXTYPEORTHONORMAL)
     {
         MatrixInvertOrthoNormalized(dst, src);
-    }
-    else
-    {
-        MatrixInvertGeneric(dst, src);
+        return dst;
     }
 
+    MatrixInvertGeneric(dst, src);
     return dst;
 }
 
