@@ -5,7 +5,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4abed0,src/Game/Peds/PedIntelligence.cpp,?GetMaxNumRespectedFriendsToInform@CPedIntelligence@@QBEHXZ,matching,16,90,,,,
 4abf00,src/Game/Peds/PedIntelligence.cpp,?GetTaskSecondaryPartialAnim@CPedIntelligence@@QBEPAVCTask@@XZ,matching,16,90,,,,
 4abf50,src/Game/Peds/PedIntelligence.cpp,?IsRaining@CWeather@@SA_NXZ,matching,32,90,,,,
-5f1360,src/Game/Peds/PedIntelligence.cpp,?GetMaxNumPedsInRange@CPedIntelligence@@QBEHXZ,matching,16,90,,,,
 5fe8c0,src/Game/Peds/PedIntelligence.cpp,?IsSet@CTaskTimer@@QBE_NXZ,matching,16,90,,,,
 5fe8d0,src/Game/Peds/PedIntelligence.cpp,??0CTickCounter@@QAE@XZ,matching,16,90,,,,
 5fe8e0,src/Game/Peds/PedIntelligence.cpp,??1CTickCounter@@QAE@XZ,matching,16,90,,,,
