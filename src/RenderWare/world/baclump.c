@@ -84,9 +84,8 @@ extern RwInt32 _rpAtomicFreeListPreallocBlocks;
 extern RwInt32 _rpClumpFreeListBlockSize;
 extern RwInt32 _rpClumpFreeListPreallocBlocks;
 
-/* FAKEMATCH (#774): static in the SDK's object, but cl loads a static later than the original does */
-extern RwInt32 _rpClumpCameraExtOffset;
-extern RwInt32 _rpClumpLightExtOffset;
+static RwInt32 _rpClumpCameraExtOffset;
+static RwInt32 _rpClumpLightExtOffset;
 
 /* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
 typedef struct rpClumpGlobals rpClumpGlobals;
