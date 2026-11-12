@@ -1202,10 +1202,9 @@ RxPipelineNode *RxPipelineFindNodeByIndex(RxPipeline *pipeline, RwUInt32 nodeind
     return NULL;
 }
 
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The original inlines RxLockedPipeAddPath, as cl does at
- * /d2inlS100, but the register allocation differs (the original keeps pipeline in
- * ebp throughout and n in a stack slot), and the NULL pipeline's error has its own epilogue where cl jumps into the
- * other error's. */
+/* The original inlines RxLockedPipeAddPath. prevnode is NULL from its declaration (the original zeroes it, in esi,
+ * ahead of the too-many-nodes test; Android sets it after va_start): set after va_start, VC6 kept pipeline out of ebp
+ * and merged the NULL pipeline's error into the other errors' code, where the original gives it its own. */
 RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex, RxNodeDefinition *nodeDef0, ...)
 {
     if (pipeline != NULL && pipeline->locked)
@@ -1225,7 +1224,7 @@ RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex, 
         if (fragLength != 0)
         {
             RwUInt32 oldnumnodes, n;
-            RxPipelineNode *prevnode;
+            RxPipelineNode *prevnode = NULL;
 
             oldnumnodes = pipeline->numNodes;
 
@@ -1236,7 +1235,6 @@ RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex, 
             }
 
             va_start(va, nodeDef0);
-            prevnode = NULL;
             n = 0;
             for (nodeDef = nodeDef0; nodeDef != NULL; nodeDef = va_arg(va, RxNodeDefinition *))
             {
