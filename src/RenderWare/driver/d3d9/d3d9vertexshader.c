@@ -248,7 +248,10 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
 /* Not matching, 64 bytes under VC6 (#1832): with LastVertexShaderDesc set before the constants' memset, its store and
    the constants' come in the original's order. Left: the original pops edi right after the stores and loads
    DynamicFlowControlDepth and DeclTypes into eax (so `and al, 0C1h`), where VC6 keeps edi for the first and uses edx
-   for the second (`and edx, -3Fh`). A ternary for D3D9UseVersion, no vertexShaderVersion local, or RwInt32 don't move it */
+   for the second (`and edx, -3Fh`). A ternary for D3D9UseVersion, no vertexShaderVersion local, or RwInt32 don't move it;
+   nor does the max-constants code as a static function, a braced block or a ternary. One D3D9VERTEXSHADERSETMAXCONSTANTS
+   after the chain (the else returning) gives the original's registers and early pop edi, but puts that code after the
+   chain instead of in the first branch (57 bytes) */
 void
 _rpD3D9VertexShaderCacheOpen(void)
 {
