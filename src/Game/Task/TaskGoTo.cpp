@@ -1428,6 +1428,8 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the lea stays.
 // (ntiny, 2026-11-12) The base is picked by cl's own operand order (see ProcessAnimGroups in PlayerPed.cpp): the
 // index*12 kept from the first Get goes first whatever the source says. Also no change: the route through a CPointRoute
 // * local, (*m_pPointRoute).Get(index), a const reference to the point (3 bytes).

@@ -520,6 +520,8 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 4 bytes.
 // the original calls pPed1's GetAllocatedVoice before pPed2's; cl calls pPed2's first, whichever side of the ==
 // each is on, so two registers swap (3 bytes)
 // (2026-11-11) With the sides swapped (pPed2's == pPed1's) the cmp matches and only the three address registers

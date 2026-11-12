@@ -1836,6 +1836,8 @@ float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 2 bytes.
 // Two bytes differ: in the unrolled traffic-light loop, vertex 2's y is worked out as Side * Side.y + Up * Up.y where
 // the original takes Up's product first (its other components alternate the same way, and match). Swapping the two
 // terms in the source moves the difference to other vertices
