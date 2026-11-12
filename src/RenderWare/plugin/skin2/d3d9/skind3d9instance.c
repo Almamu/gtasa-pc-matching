@@ -19,7 +19,6 @@ void _rwD3D9MeshGetNumVerticesMinIndex(const RxVertexIndex *indices, RwUInt32 nu
                                        RwUInt32 *minVertex);
 void _rwD3D9SortTriListIndices(RxVertexIndex *indices, RwUInt32 numIndices);
 
-#ifdef NONMATCHING
 /* RenderWare's primitive types (RwPrimitiveType) as D3D's */
 static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {
     (D3DPRIMITIVETYPE)0, /* rwPRIMTYPENAPRIMTYPE */
@@ -31,12 +30,12 @@ static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {
     D3DPT_POINTLIST,
 };
 
-/* (rw4) Under VC6: 177 of 289 instructions off, same 0x10 frame; the original pushes ebp ahead of its first
-   argument load */
-/* The frame and registers: the original keeps the resource entry, its header and the index buffer pointer in the
-   dead owner, resEntryPoint and meshHeader argument slots (0x10 bytes of locals against cl's 0x18), adds each mesh's
-   index count to totalNumIndex in memory where cl keeps the sum in a register, and tests the geometry's flags with
-   and/cmp where cl has test. The flow and the calls are the original's */
+/* The header is worked out from resEntry again after the vertex stream loop and before the triangle list test, as
+   the original reloads it there (its slot holds the index copy's count in between). numMeshes is a RwUInt16, as the
+   mesh header's count: the original tests it as a word. FAKEMATCH (#1973): the original unlocks the index buffer through
+   the address of the header's indexBuffer it worked out when clearing it, kept in a slot of its own through the mesh
+   loop; reading it through a copy of the header from before the reassignments is one form that gives that, and reading
+   it through resEntry + 1 is 4 bytes of frame and 2 instructions off, and through resEntryHeader 50 */
 RwResEntry *
 _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, RpMeshHeader *meshHeader)
 {
@@ -44,11 +43,12 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     RpHAnimHierarchy *hierarchy;
     RpSkin *skin;
     RxD3D9ResEntryHeader *resEntryHeader;
+    RxD3D9ResEntryHeader *firstHeader;
     RxD3D9InstanceData *instancedData;
     RwResEntry *resEntry;
     const RpMesh *mesh;
     RxVertexIndex *indexBuffer;
-    RwUInt32 numMeshes;
+    RwUInt16 numMeshes;
     RwUInt32 startIndex;
     RwUInt32 size;
     RwUInt32 lockFlags;
@@ -62,6 +62,7 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     /* Blank the RxD3D9ResEntryHeader & RxD3D9InstanceData's to '0' */
     resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
     memset(resEntryHeader, 0, size);
+    firstHeader = resEntryHeader;
 
     /* Set the serial number */
     resEntryHeader->serialNumber = meshHeader->serialNum;
@@ -95,9 +96,8 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     /* Primitive type */
     resEntryHeader->primType = _RwD3D9PrimConvTable[RpMeshHeaderGetPrimType(meshHeader)];
 
-    /* Initialize the vertex buffers pointers. FAKEMATCH (#XXXX): a do/while, which cl 13 doesn't unroll */
-    i = 0;
-    do
+    /* Initialize the vertex buffers pointers */
+    for (i = 0; i < RWD3D9_MAX_VERTEX_STREAMS; i++)
     {
         resEntryHeader->vertexStream[i].vertexBuffer = NULL;
         resEntryHeader->vertexStream[i].offset = 0;
@@ -105,9 +105,9 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
         resEntryHeader->vertexStream[i].managed = FALSE;
         resEntryHeader->vertexStream[i].geometryFlags = 0;
     }
-    while (++i < RWD3D9_MAX_VERTEX_STREAMS);
 
     /* Vertex Declaration */
+    resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
     resEntryHeader->vertexDeclaration = NULL;
 
     /* Get the first RxD3D9InstanceData pointer */
@@ -190,6 +190,7 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
                 memcpy(indexBuffer, mesh->indices, sizeof(RxVertexIndex) * numIndices);
             }
 
+            resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
             if (resEntryHeader->primType == D3DPT_TRIANGLELIST)
             {
                 _rwD3D9SortTriListIndices(indexBuffer, numIndices);
@@ -210,7 +211,7 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
 
     if (indexBuffer)
     {
-        IDirect3DIndexBuffer9_Unlock((LPDIRECT3DINDEXBUFFER9)resEntryHeader->indexBuffer);
+        IDirect3DIndexBuffer9_Unlock((LPDIRECT3DINDEXBUFFER9)firstHeader->indexBuffer);
     }
 
     geometry = RpAtomicGetGeometry(atomic);
@@ -281,6 +282,8 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
 
     return resEntry;
 }
+
+#ifdef NONMATCHING
 
 /* The declaration element of a usage, which has to be there */
 #define D3D9FINDELEMENT(_n, _usage, _usageIndex)                                                                       \
