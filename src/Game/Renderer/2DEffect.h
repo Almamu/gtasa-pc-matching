@@ -275,14 +275,18 @@ public:
     {
         if (!m_bUseList)
             return true;
+        bool b = false;
         for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
         {
             // the model index first: CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect
             // compares `cmp ecx, [esi + eax*4]`
             if (iModelIndex == m_userTypes[i])
-                return true;
+            {
+                b = true;
+                break;
+            }
         }
-        return false;
+        return b;
     }
     // !m_bUseList first, as in IsUserModel: CAttractorScanner::GetNearestPedNotUsingAttractor tests it again after
     // IsUserModel's loop (cmp byte ptr [eax + 20h]), where Android's has no test. The result in a local, as PC's copy

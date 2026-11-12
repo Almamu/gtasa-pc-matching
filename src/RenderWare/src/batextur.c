@@ -1343,7 +1343,8 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
    TextureDefaultMipmapRead is kept. Android's form, with TextureDefaultNormalRead inlined, gives the original's frame
    (0x61c) under VC6, but the original calls RwTextureSetMaskName for "" where VC6 inlines it here too (0x3f0 bytes
    against 0x3d0), keeps its zero in esi and the image only in memory. A plain return in each arm, the arms swapped and
-   the helpers static (TextureDefaultMipmapRead stays out of line either way) didn't change it. */
+   the helpers static (TextureDefaultMipmapRead stays out of line either way) didn't change it. Nor did (nlead) the mask
+   arms swapped, a ternary or a local for the mask name, or a return in either arm. */
 RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName)
 {
     RwTexture *texture;

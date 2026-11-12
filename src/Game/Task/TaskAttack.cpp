@@ -1791,13 +1791,9 @@ bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
     return false;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CWeaponInfo::GetMoveSpeed's
-// out-of-line copy (61c140), which only it emits. Its own asm stays linked.
 // Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
-// of fMoveLength). The block layout matches; the original keeps fMoveLength on the FP stack from its sum to the
-// 1.0f / fMoveLength (fcom, no store), where cl spills it to [esp+20h] and reloads it, which shifts the rest.
-// Also tried (p3b): the zeroes stored before the test with no else, the else's or the then-arm's two stores swapped, a
-// chained `= 0.0f`, brackets round the sum (no change or worse).
+// of fMoveLength). The blend amount's clamp is the MAX macro: CMaths::Max stays a call, and across it cl spills
+// fMoveLength, which the original keeps on the FP stack.
 void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
 {
     float fMoveLength, fRealMoveLength;
@@ -1899,7 +1895,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         {
             pAnimStance->SetBlendDelta(0.0f);
             pAnimStance->SetBlendAmount(
-                CMaths::Max(0.0f, pAnimStance->GetBlendAmount() - CTimer::GetTimeStep() * (8.0f / 50.0f)));
+                MAX(0.0f, pAnimStance->GetBlendAmount() - CTimer::GetTimeStep() * (8.0f / 50.0f)));
         }
         fBlendAmountForMovement =
             1.0f - MAX(0.0f, MIN(1.0f, pAnimStance->GetBlendAmount() +
@@ -5492,6 +5488,11 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
 // ped argument and the player data). A local for the drag task, the switch in the `then` arm, and the case order
 // don't change it.
 // Also tried (p3b): the target-less case as an early return, and Android's returns in every case (all worse).
+// The original makes 10 CreateSubTask calls to this's 9: cl merges the target-less TASK_FINISHED call with the
+// DESTROY_CAR/NONE/STAND_STILL one, which the original keeps apart (each with its `mov edi, eax`). A `return` in that
+// case unmerges them (676 bytes to 54) but drops that store; an early `return p` for the target-less case unmerges them
+// with every store in place but saves ebx after the test. Every combination of `return` and `p = ...; break;` over the
+// cases, and the case order, leave the temporaries rotated one register through the whole function (nlead).
 CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;

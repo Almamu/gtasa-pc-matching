@@ -58,6 +58,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 43ee60,src/Game/Control/entryexits.cpp,?SetIsFree@?$CPool@VCEntryExit@@V1@@@IAEXH_N@Z,matching,48,90,,,,
 43ee90,src/Game/Control/entryexits.cpp,?SetReference@?$CPool@VCEntryExit@@V1@@@IAEXHH@Z,matching,32,90,,,,
 43eeb0,src/Game/Control/entryexits.cpp,?Flush@?$CPool@VCEntryExit@@V1@@@QAEXXZ,matching,80,90,,,,
+43ef00,src/Game/Control/entryexits.cpp,?GetEntryExit@CEntryExitManager@@SAPAVCEntryExit@@H@Z,dual,32,90,,,,
 43ef20,src/Game/Control/entryexits.cpp,?SetEntryExitFlag@CEntryExitManager@@SAXPBDI_N@Z,dual,112,90,,,,
 43ef90,src/Game/Control/entryexits.cpp,?SetEntryExitFlagWithIndex@CEntryExitManager@@SAXHI_N@Z,dual,64,90,,,,
 43efd0,src/Game/Control/entryexits.cpp,?GetEntryExitIndex@CEntryExitManager@@SAHPBDEE@Z,matching,128,90,,,,
