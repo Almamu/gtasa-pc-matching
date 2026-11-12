@@ -455,11 +455,6 @@ extern CInterestingEvents g_InterestingEvents;
 class CPedIntelligence
 {
     friend class CRunningScript;
-    // Android's IsPedStuckInAir and ClearPedStuckInAir are inline members here, but any inline member added to this
-    // class changes cl's code for CEventHandler::ComputePotentialPedCollideResponse (its two stack loads swap), so the
-    // task and the event read m_stuckChecker themselves
-    friend class CTaskComplexStuckInAir;
-    friend class CEventStuckInAir;
 #ifdef NONMATCHING
     // CPed::KillPedWithCar, a draft, calls m_collisionEventScanner.SetHitByCar()
     friend class CPed;
@@ -531,6 +526,8 @@ public:
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
+    uint16 IsPedStuckInAir() { return m_stuckChecker.IsPedStuck(); }
+    void ClearPedStuckInAir() { m_stuckChecker.ClearPedStuck(); }
     bool IsPedGoingForCarDoor();
     void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
@@ -644,6 +641,7 @@ public:
     void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
+    int GetNumEventsInQueue() const { return m_eventGroup.GetNumEventsInQueue(); }
     void ProcessAfterProcCol();
     bool Respects(const CPed &otherPed) const;
     static bool8 AreFriends(const CPed &ped1, const CPed &ped2);

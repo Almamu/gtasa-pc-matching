@@ -3218,7 +3218,7 @@ CEventStuckInAir::CEventStuckInAir(CPed *pPed)
 int CEventStuckInAir::GetEventPriority() const
 {
     if (m_pPed && m_pPed->GetPedIntelligence()->GetCurrentEventType() != CEventTypes::EVENT_STUCK_IN_AIR &&
-        m_pPed->GetPedIntelligence()->m_eventGroup.GetNumEventsInQueue() > 1)
+        m_pPed->GetPedIntelligence()->GetNumEventsInQueue() > 1)
         return E_PRIORITY_MAX;
     return E_PRIORITY_STUCK_IN_AIR;
 }
@@ -4218,7 +4218,7 @@ bool CEventStuckInAir::AffectsPed(CPed *pPed) const
 {
     if (pPed->GetIsStanding())
         return false;
-    return pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck();
+    return pPed->GetPedIntelligence()->IsPedStuckInAir();
 }
 
 void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDamageResponse &damageResponse,
