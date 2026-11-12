@@ -4,14 +4,14 @@
 
 #include "../../plcore/baerr.h"
 
-/* FAKEMATCH (#458): HeapFreeBlocksNewEntry is static in Android and the SDK's p2heap.obj, but it's a draft, and the
- * matching build can't declare a static it doesn't define */
-rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
+/* Static, as in Android and the SDK's p2heap.obj. HeapFreeBlocksNewEntry is a draft, compiled in the matching build
+ * too, though not linked, and the matched callers reach the asm's copy through an alias (#458) */
+static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
 static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
                            RxHeap *heap);
 static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
-#ifdef NONMATCHING
+/* A draft, compiled in the matching build too (see the declarations above) */
 /* (al1, 2026-11-12) The logging VC6 (#2047): freeBlocks (prio 65, order 13) is coloured before heap (61, order 10) and
    takes esi; the original's pairing needs heap first, 4 more (a tie goes to heap's lower order). heap's lead is in the
    entry block (weight 5, 6 refs against 2) and the error arm (weight 2, 6 against 2); freeBlocks' in the realloc block
@@ -29,7 +29,7 @@ static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 si
  * order or the returns didn't move cl 13's choice. Still 23 bytes under VC6 (#1832): the declarations' and the first
  * loads' order, Android's test order and return, the loop's forms, a separate add of entriesAlloced and a local for
  * the realloc's result change nothing; nor do locals initialised at their declaration or a static definition. */
-rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
+static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
 {
     RwUInt32 entriesUsed;
     rxHeapFreeBlock *freeBlocks;
@@ -70,7 +70,6 @@ rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
 
     return freeBlocks;
 }
-#endif
 
 static void HeapFreeBlocksDeleteEntry(RxHeap *heap, rxHeapFreeBlock *freeEntry)
 {
