@@ -14,7 +14,8 @@ with a dummy one-pass inner loop around its three statements, so its real shape 
 `459350`, `5a2e60`, filed under other files), and `DirectionArrowsDraw` inlines `*=` and `Scale(float)`.
 
 **Later (2026-11-12, dc4):** `Scale(sx, sy, sz)` (`5a2e60`, ProcObjects.cpp's copy) matches with `Scale(float)`'s current
-form, `for (int32 i = 0; i < 12; i += 4) { (&xx)[i + 0] *= sx; (&xx)[i + 1] *= sy; (&xx)[i + 2] *= sz; }`. Giving it a
-body changes three functions elsewhere, as header additions do through symbol numbers: `CStats::ConstructStatLine` (the #1259 pad),
-`CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask` (the #1602 pad) and `CCam::Process_DW_CamManCam` (51b120) change,
-and nothing else does.
+form, `for (int32 i = 0; i < 12; i += 4) { (&xx)[i + 0] *= sx; (&xx)[i + 1] *= sy; (&xx)[i + 2] *= sz; }`. But giving it a
+body changes three functions elsewhere, as header additions do through symbol numbers: `CStats::ConstructStatLine` (the
+#1259 pad), `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask` (the #1602 pad) and `CCam::Process_DW_CamManCam`
+(51b120, 113 bytes, which has no pad: see 2026-11-12-0805-any-declaration-camera-cpp-gains-flips-process-dw-cammancam).
+So it stays declared without a body and the copy stays in asm (backed out of #1955 at the maintainer's request).

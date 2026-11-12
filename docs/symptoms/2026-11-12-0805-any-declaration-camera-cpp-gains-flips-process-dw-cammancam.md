@@ -12,3 +12,6 @@ the header, as Camera.cpp includes both well ahead of the function.
 its slot order only came right at the declaration count it has. A getter that's already declared (`CCutsceneMgr::UsesLodMultiplier`,
 `5099f0`) costs nothing and goes in. When scanning for functions with no row in `config/matched`, count the addresses in its
 `funclets` column as matched too: the `eh_unwind_*` slots of matched functions are recorded there, not as rows of their own.
+
+**Also (2026-11-12, dc4):** a body for matrix.h's `CMatrix::Scale(float, float, float)`, which only had a declaration, flips
+it the same way (113 bytes), with the #1259 and #1602 pads. Its copy (`5a2e60`) stays in asm.
