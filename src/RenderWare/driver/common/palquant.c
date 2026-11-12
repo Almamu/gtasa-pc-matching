@@ -50,10 +50,7 @@ static _rwPalQuantOctNode *CreateCube(RwPalQuant *pq)
     return (_rwPalQuantOctNode *)RwFreeListAlloc(pq->cubefreelist, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
 }
 
-/* FAKEMATCH (#1649): AllocateToLeaf and CountLeafs are static in the SDK's object, and only called from
-   RwPalQuantAddImage and RwPalQuantResolvePalette, which are still asm or drafts: cl only emits a static once its caller is
-   compiled, and gives it a register convention the SDK's compiler doesn't */
-_rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
+static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
     if (depth == 0)
     {
@@ -76,6 +73,8 @@ _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, Oct
     return AllocateToLeaf(pq, root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
 }
 
+/* FAKEMATCH (#1649): static in the SDK's object, but only called from RwPalQuantResolvePalette, a draft: a static that
+   only drafts call is dropped from the matching build */
 RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
 {
     RwInt32 n = 0;
@@ -404,9 +403,7 @@ _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, R
     return result;
 }
 
-/* FAKEMATCH (#1649): static in the SDK's object (as the rest of #1649's helpers), but its only caller, RwPalQuantAddImage,
-   is a draft, and a static that only drafts call is dropped from the matching build */
-void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
+static void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
 {
     RwUInt8 mask;
     RwRGBA low;
