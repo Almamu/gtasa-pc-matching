@@ -104,6 +104,8 @@ _rwD3D9CheckRasterSize(RwInt32 *width, RwInt32 *height, RwUInt32 rasterFlags)
     }
 }
 
+/* (rw3a, VC6) 111 instructions of 179: the original pushes esi on entry because its 4444 case also uses esi (three
+   bytes loaded at once); 4444's terms grouped any way give the same code. */
 /* The original (48 build 9044) saves esi on entry for the LUM8 case and jumps from 555 into 1555's tail; cl saves no
    esi and lays the cases out with other registers */
 RwBool

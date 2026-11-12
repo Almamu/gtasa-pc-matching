@@ -109,6 +109,8 @@ RwReal _rwMatrixNormalError(const RwMatrix *matrix)
 }
 
 #ifdef NONMATCHING
+/* (rw3a, VC6) A per-line search of term orders and bracket shapes (every sum), brackets round lone operands,
+   SDK-style bracketed products, and error vectors through RwV3dDotProduct didn't move it (42 instructions of 66). */
 /* 82 bytes differ, in the order the error terms are loaded and summed */
 RwReal _rwMatrixIdentityError(const RwMatrix *matrix)
 {
@@ -250,6 +252,10 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
     return matrix;
 }
 
+/* (rw3a, VC6) Only the frame is left (2 instructions by nd.py): the original gives rightRecip and upRecip slots of
+   their own (0x3c frame) where VC6 puts them in shared/argument slots (0x34). length2 hoisted (shared or one per
+   axis), the recips inline, Android's vInner/vOuter, the dots or recip at function level, pos copied at the end
+   (much worse) didn't move it. */
 /* 7f1930, which RwMatrixOrthoNormalize jumps to; a draft compiled in the matching build, though not linked, for that
  * call to reach it as a static. Closer with the
  * tests in the order the original has its branches (the three degenerate axes last, each test `and eax, 4100h; jne`)

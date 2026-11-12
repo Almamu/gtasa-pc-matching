@@ -1695,6 +1695,10 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 #endif
 
 #ifdef NONMATCHING
+/* (rw3a, VC6) Still 6 instructions: the three register choices are one rotation (eax->ecx->edx), as if the original
+   had one more temporary before the uvAnim call. No change from: the matrix through matFXData or a local, dualData set
+   first, a positive flags test, matFXData initialised where declared, no dispatch copy, secondPass/uvAnim set apart,
+   dead int probes at the top or after the call, a material local, an effect-type local, `numTexCoords != 0`. */
 /* The vertex shader pipeline's dual pass: the second texture in stage 1 (stage 0 without a base texture) where its
    blend functions have a texture stage equivalent and there's no UV animation, or else a second pass blended over the
    first, with a vertex shader of its own.
