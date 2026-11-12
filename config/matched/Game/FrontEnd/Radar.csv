@@ -20,7 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5839a0,src/Game/FrontEnd/Radar.cpp,?SetEntityBlip@CRadar@@SAHW4eBlipType@@HIW4eBlipDisplay@@PAD@Z,matching,272,90,,,,
 583ab0,src/Game/FrontEnd/Radar.cpp,?ChangeBlipColour@CRadar@@SAXHI@Z,matching,64,90,,,,
 583af0,src/Game/FrontEnd/Radar.cpp,?HasThisBlipBeenRevealed@CRadar@@SAEH@Z,matching,80,90,,,,
-583b40,src/Game/FrontEnd/Radar.cpp,?DisplayThisBlip@CRadar@@SAEHC@Z,nonmatching,304,90,,,,
+583b40,src/Game/FrontEnd/Radar.cpp,?DisplayThisBlip@CRadar@@SAEHC@Z,matching,304,90,,,,
 583c70,src/Game/FrontEnd/Radar.cpp,?ChangeBlipBrightness@CRadar@@SAXHH@Z,matching,80,90,,,,
 583cc0,src/Game/FrontEnd/Radar.cpp,?ChangeBlipScale@CRadar@@SAXHH@Z,matching,96,90,,,,
 583d20,src/Game/FrontEnd/Radar.cpp,?ChangeBlipDisplay@CRadar@@SAXHW4eBlipDisplay@@@Z,matching,80,90,,,,

@@ -302,14 +302,8 @@ bool8 CRadar::HasThisBlipBeenRevealed(int32 nIndex)
     return true;
 }
 
-#ifdef NONMATCHING
-// The groups and tables match. The original has `mov al, 1; ret` at the first case, and each group jumps back to it, where
-// here every `return true` goes to one copy at the end. Tried (gc7): each group ending in `return false;`, as
-// `if (force != n) return false; return true;`, either with a `default: return false;` in the second switch; the area
-// test turned round with the switches swapped, as an early return either way, and the first switch ending in its own
-// `return false;` with or without the `else`.
-// Tried (n4a): each of the three groups ending in break, return false, `if (force != n) return false; return true;` or
-// `if (force != n) break; return true;` (all 64 combinations): the shared return true stays at the end.
+// Android's `default: return false;` inside the interior switch (no return after the if/else) keeps the first case's
+// `return true` where the original has it, and each group's tests in one `||` stop cl turning the last into a setcc.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
     if (CGame::currArea == 0 && FindPlayerPed(-1)->GetAreaCode() == 0)
@@ -348,11 +342,9 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 54:
         case 55:
         case 63:
-            if (FrontEndMenuManager.m_field45[0] && force < 0)
+            if ((FrontEndMenuManager.m_field45[0] && force < 0) || force == 1)
                 return true;
-            if (force == 1)
-                return true;
-            break;
+            return false;
         case 8:
         case 12:
         case 13:
@@ -379,20 +371,15 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 60:
         case 61:
         case 62:
-            if (FrontEndMenuManager.m_field45[1] && force < 0)
+            if ((FrontEndMenuManager.m_field45[1] && force < 0) || force == 3)
                 return true;
-            if (force == 3)
-                return true;
-            break;
+            return false;
         default:
-            if (FrontEndMenuManager.m_field45[3] && force < 0)
+            if ((FrontEndMenuManager.m_field45[3] && force < 0) || force == 2)
                 return true;
-            if (force == 2)
-                return true;
-            break;
+            return false;
         }
     }
-
     else
     {
         switch (nIndex)
@@ -408,12 +395,11 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 44:
         case 52:
             return true;
+        default:
+            return false;
         }
     }
-
-    return false;
 }
-#endif
 
 void CRadar::ChangeBlipBrightness(int32 nIndex, int32 OnOrOff)
 {

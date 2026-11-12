@@ -1515,7 +1515,8 @@ void CClouds::RenderHorizon()
 // jump back to it; cl keeps it at the end for every layout tried: nested ifs, a positive && test, one test per if, an
 // else-if chain, a ternary, a result local (67-70 bytes), the flags worked out before the blend test (56). Folding the
 // tests into one flag first (`f.a = f.a && f.c && f.b;` or `if (f.a) f.a = f.c && f.b;`, then `if (!f.a) return FALSE;`)
-// brings the return in line, but after the LAST test (18 bytes, the movzx still missing).
+// brings the return in line, but after the LAST test (18 bytes, the movzx still missing). A bool flag the count test sets
+// and a second test of it (four forms, which moved CAEStreamingChannel::Service's arms) changes nothing here.
 // Draft, 23 bytes off: the original works out the three tests of the caps into byte registers before testing any of them
 // (cmp, sbb, inc for the texture count). Plain bool8 locals get folded into the tests (48 bytes off); the made-up struct
 // below stops that and gives the original's first 0x33 bytes exactly. Still different: the original puts its return 0
