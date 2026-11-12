@@ -1,10 +1,13 @@
 name,label
+?ControlsManager@@3VCControllerConfigManager@@A,ControlsManager
+?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?HandleKeyDown@@YA?AW4RsEventStatus@@PAURsKeyStatus@@@Z,_HandleKeyDown
 ?HandleKeyUp@@YA?AW4RsEventStatus@@PAURsKeyStatus@@@Z,_HandleKeyUp
 ?KeyboardHandler@@YA?AW4RsEventStatus@@W4RsEvent@@PAX@Z,_Z15KeyboardHandler7RsEventPv
 ?PadHandler@@YA?AW4RsEventStatus@@W4RsEvent@@PAX@Z,_Z10PadHandler7RsEventPv
 ?RsInputDeviceAttach@@YAHW4RsInputDeviceType@@P6A?AW4RsEventStatus@@W4RsEvent@@PAX@Z@Z,_Z19RsInputDeviceAttach17RsInputDeviceTypePF13RsEventStatus7RsEventPvE
 ?TempKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad12TempKeyStateE
+?TheCamera@@3VCCamera@@A,TheCamera
 ?m_bMapPadOneToPadTwo@CPad@@2EA,_ZN4CPad20m_bMapPadOneToPadTwoE
 __local_src_Game_win_event_?HandlePadButtonDown@@YA?AW4RsEventStatus@@PAH@Z,_HandlePadButtonDown
 __local_src_Game_win_event_?HandlePadButtonUp@@YA?AW4RsEventStatus@@PAH@Z,_HandlePadButtonUp

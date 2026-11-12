@@ -606,17 +606,10 @@ static RsEventStatus KeyboardHandler(RsEvent event, void *param)
     }
 }
 
-// Also tried (gp3b, 2026-11-12, batch variants compiled in place so the eax argument stays): every gen.py generator
-// (else forms, the map test flipped, sinks/hoists, tail merges, swaps, call brackets, loop forms): 4 normalised
-// instructions at best (unchanged); the `xor edi, edi` arm stays in line.
 // Android's HandlePadDown. PC's reads one row of button states, sends a button straight to the controller state
-// unless the menu is up or pad one is mapped to pad two, and uses 0 for PadID when it isn't mapped.
-// Draft, kept out of NONMATCHING as PadHandler passes it pPadID in eax: the original lays the `else` (`xor edi, edi`)
-// out after the loop, jumping back, where this has it in line. Writing the else first, a ternary, a second test of
-// UsingDebugPad and PadID = 0 before the test didn't move it. HandlePadButtonUp differs the same way.
-// Also tried (nr2): `== true`/`!= false`, the two stores swapped, UsingDebugPad as the test, an inline getter for
-// the flag (bool and bool8), ++ButtonNum and the loop's start split off: 38 to 76 bytes.
-// Also tried (p3b): UpdateJoyButtonState called in each arm (so the else's copy could cross-jump), either test sense: 76.
+// unless the menu is up or pad one is mapped to pad two, and uses 0 for PadID when it isn't mapped. The flag is
+// tested twice, once for PadID and once for UsingDebugPad: cl threads the second test, which lays the `PadID = 0`
+// arm out after the loop's first call and jumps back from it, as the original does (one if/else for both doesn't).
 static RsEventStatus HandlePadButtonDown(RwInt32 *pPadID)
 {
     bool UsingDebugPad = false;
@@ -628,14 +621,12 @@ static RsEventStatus HandlePadButtonDown(RwInt32 *pPadID)
     CPad::GetPad(PadID);
 
     if (CPad::m_bMapPadOneToPadTwo)
-    {
         PadID = 1;
-        UsingDebugPad = true;
-    }
     else
-    {
         PadID = 0;
-    }
+
+    if (CPad::m_bMapPadOneToPadTwo)
+        UsingDebugPad = true;
 
     ControlsManager.UpdateJoyButtonState(PadID);
 
@@ -654,12 +645,8 @@ static RsEventStatus HandlePadButtonDown(RwInt32 *pPadID)
     return rsEVENTPROCESSED;
 }
 
-// Also tried (gp3b, 2026-11-12, batch variants compiled in place so the eax argument stays): every gen.py generator
-// (else forms, the map test flipped, sinks/hoists, tail merges, swaps, call brackets, loop forms): 5 normalised
-// instructions at best (unchanged); the `xor edi, edi` arm stays in line.
-// Android's HandlePadUp, with PC's tests as in HandlePadButtonDown, and none of it during a fixed or fly-by camera.
-// Draft, kept out of NONMATCHING for the same reason, and off only in where the `else` goes, as HandlePadButtonDown is.
-// Android's text has no else at all (PadID stays *pPadID): PC's `xor edi, edi` says PadID = 0 is there, out of line.
+// Android's HandlePadUp, with PC's tests as in HandlePadButtonDown (the flag tested twice), and none of it during a
+// fixed or fly-by camera.
 static RsEventStatus HandlePadButtonUp(RwInt32 *pPadID)
 {
     bool UsingDebugPad = false;
@@ -672,14 +659,12 @@ static RsEventStatus HandlePadButtonUp(RwInt32 *pPadID)
     CPad::GetPad(PadID);
 
     if (CPad::m_bMapPadOneToPadTwo)
-    {
         PadID = 1;
-        UsingDebugPad = true;
-    }
     else
-    {
         PadID = 0;
-    }
+
+    if (CPad::m_bMapPadOneToPadTwo)
+        UsingDebugPad = true;
 
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FLYBY ||
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FIXED)
