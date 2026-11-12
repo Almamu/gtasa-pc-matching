@@ -13,4 +13,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 804b70,src/RenderWare/src/babintex.c,_writeNativeTexture,nonmatching,192,5e,,,,
 804c30,src/RenderWare/src/babintex.c,_RwTexDictionaryStreamRead,nonmatching,528,90,,,,
 804e40,src/RenderWare/src/babintex.c,_destroyTexture,matching,32,90,,,,
-804e60,src/RenderWare/src/babintex.c,__rwTextureChunkInfoRead,nonmatching,144,90,,,,
+804e60,src/RenderWare/src/babintex.c,__rwTextureChunkInfoRead,matching,144,90,,,,

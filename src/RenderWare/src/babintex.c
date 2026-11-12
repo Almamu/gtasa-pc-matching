@@ -282,11 +282,8 @@ RwInt32 RwTexDictionarySetStreamAlwaysCallBack(RwUInt32 pluginID, RwPluginDataCh
     return plug;
 }
 
-/* FAKEMATCH (#563): texture is copied for nothing but to free its argument slot for length, which is where the
- * original (and the SDK's babintex.obj, 48 build 9044) keeps it, and cl pushes ecx for one otherwise */
-static RwTexture *addNativeTextureSize(RwTexture *textureArg, void *data)
+static RwTexture *addNativeTextureSize(RwTexture *texture, void *data)
 {
-    RwTexture *texture = textureArg;
     nativeTextureWriteInfo *info = (nativeTextureWriteInfo *)data;
     RwUInt32 length;
 
@@ -556,7 +553,6 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 }
 #endif
 
-#ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps texFiltAddr in stream's argument slot,
  * with a push ecx for size where cl subtracts 8, and returns the failed RwStreamFindChunk's 0 through an epilogue of its
  * own. The rest is the same code.
@@ -590,4 +586,3 @@ RwTextureChunkInfo *_rwTextureChunkInfoRead(RwStream *stream, RwTextureChunkInfo
 
     return textureChunkInfo;
 }
-#endif

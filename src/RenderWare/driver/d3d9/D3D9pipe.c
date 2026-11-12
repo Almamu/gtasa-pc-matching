@@ -149,9 +149,6 @@ _rwD3D9SortTriListIndices(RxVertexIndex *indices, RwUInt32 numIndices)
     qsort(indices, numIndices / 3, 3 * sizeof(RxVertexIndex), SortTriangles);
 }
 
-#ifdef NONMATCHING
-/* Scheduling: the original loads numIndices into eax and takes numTriangles with lea ecx, [eax - 2], where cl loads it
-   into ecx and subtracts; the rest is the same. Setting the locals apart only moved the stores of them */
 RwUInt32
 _rwD3D9ConvertToTriList(RxVertexIndex *indexDst, const RxVertexIndex *indexSrc, RwUInt32 numIndices,
                         RwUInt32 minVert)
@@ -217,7 +214,6 @@ _rwD3D9ConvertToTriList(RxVertexIndex *indexDst, const RxVertexIndex *indexSrc, 
 
     return numNewIndices;
 }
-#endif
 
 #ifdef NONMATCHING
 /* It inlines _rwD3D9MeshGetNumVerticesMinIndex, with that draft's zero extension in its loop; otherwise the frame: the

@@ -264,7 +264,7 @@ void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
 
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 120 && BlockY < 120)
     {
-        CSector *pSector = CWorld::GetSectorOutOfLine(BlockX, BlockY);
+        CSector *pSector = &CWorld::GetSector(BlockX, BlockY);
         ppPtrList[0] = &pSector->GetOverlapBuildingPtrList();
         ppPtrList[1] = &pRSector->GetOverlapObjectPtrList();
         ppPtrList[2] = &pRSector->GetOverlapVehiclePtrList();
@@ -1387,7 +1387,7 @@ void CRenderer::ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY)
 {
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 120 && BlockY < 120)
     {
-        CSector *pSector = CWorld::GetSectorOutOfLine(BlockX, BlockY);
+        CSector *pSector = &CWorld::GetSector(BlockX, BlockY);
         CRepeatSector *pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
         ScanPtrList_RequestModels(pSector->GetOverlapBuildingPtrList());
         ScanPtrList_RequestModels(pSector->GetOverlapDummyPtrList());

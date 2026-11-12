@@ -339,13 +339,7 @@ private:
 public:
     static const int ms_minGangSize;
     static const int ms_maxGangSize;
-    // FAKEMATCH (#849): CGeneral's int32 overload subtracts, and the original adds
-    static int RandomInRange(int min, int max)
-    {
-        float num = CGeneral::GetRandomNumber16() * (1.0f / 32768.0f);
-        return (int32)(num * (max - min)) + min;
-    }
-    static int ComputeRandomisedGangSize() { return RandomInRange(ms_minGangSize, ms_maxGangSize); }
+    static int ComputeRandomisedGangSize() { return CGeneral::GetRandomNumberInRange(ms_minGangSize, ms_maxGangSize); }
 };
 
 class CPedGroups
