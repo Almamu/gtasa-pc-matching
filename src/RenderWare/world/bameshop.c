@@ -1673,8 +1673,8 @@ static RwUInt32 _rpTriStripPolygonAdjCount(RpTriStripPolygon *polygon)
     {
         RpTriStripEdge *edge = polygon->edges[i];
 
-        if ((edge->poly1 && edge->poly1 != polygon && edge->poly1->inFreeLink.next) ||
-            (edge->poly2 && edge->poly2 != polygon && edge->poly2->inFreeLink.next))
+        if ((edge->poly1 && polygon != edge->poly1 && edge->poly1->inFreeLink.next) ||
+            (edge->poly2 && polygon != edge->poly2 && edge->poly2->inFreeLink.next))
         {
             adj++;
         }
@@ -2717,7 +2717,8 @@ RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
     return mesh;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It initialises adjList in another order, and registers differ throughout. */
+/* adjList initialised list by list, edge stepped to next before the test polygon is taken from it, and bestDir set
+ * before bestLength: VC6 then gives the original's order and registers */
 RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
 {
     RwLLLink *end, *curr;
@@ -2727,10 +2728,10 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
     RwUInt32 bestLength, bestDir;
     RwUInt32 testFrame;
 
-    for (i = 0; i < 4; i++)
-    {
-        rwLinkListInitialize(&adjList[i]);
-    }
+    rwLinkListInitialize(&adjList[0]);
+    rwLinkListInitialize(&adjList[1]);
+    rwLinkListInitialize(&adjList[2]);
+    rwLinkListInitialize(&adjList[3]);
 
     curr = rwLinkListGetFirstLLLink(&mesh->polygonUsedList);
     end = rwLinkListGetTerminator(&mesh->polygonUsedList);
@@ -2745,7 +2746,7 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
         {
             edge = polygon->edges[i];
 
-            if ((NULL != edge->poly1 && edge->poly1 != polygon) || (NULL != edge->poly2 && edge->poly2 != polygon))
+            if ((NULL != edge->poly1 && polygon != edge->poly1) || (NULL != edge->poly2 && polygon != edge->poly2))
             {
                 adj++;
             }
@@ -2808,8 +2809,8 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
                                 oldIndex = edge->vert2;
                             }
 
-                            test = test == next->poly1 ? next->poly2 : next->poly1;
                             edge = next;
+                            test = test == edge->poly1 ? edge->poly2 : edge->poly1;
                         }
                         else
                         {
@@ -2820,8 +2821,8 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
 
                 if (length > bestLength)
                 {
-                    bestLength = length;
                     bestDir = j;
+                    bestLength = length;
                 }
             }
 
@@ -2855,10 +2856,10 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
                             oldIndex = edge->vert2;
                         }
 
+                        edge = next;
                         rwLinkListRemoveLLLink(&test->inEndLink);
                         rwLLLinkInitialize(&test->inEndLink);
-                        test = test == next->poly1 ? next->poly2 : next->poly1;
-                        edge = next;
+                        test = test == edge->poly1 ? edge->poly2 : edge->poly1;
                     }
                     else
                     {
@@ -2870,8 +2871,8 @@ RpTriStripMesh *RpTriStripMeshQuick(RpTriStripMesh *mesh, void *data)
             {
                 RpTriStripPolygon *prev, *curr, *next;
 
-                prev = NULL;
                 curr = polygon;
+                prev = NULL;
                 next = RpTriStripPolygonFollowStrip(curr, prev);
                 while (next)
                 {
