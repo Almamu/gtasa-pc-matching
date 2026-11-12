@@ -1517,6 +1517,9 @@ void CClouds::RenderHorizon()
 // struct member or a UInt8 local: cl folds the movzx every time
 // (p2f) The last flag as (UInt8)(ShadeCaps >> 9) & 1 or through a bool8 local, `(ShadeCaps & 0x200) != 0` with plain
 // bool locals (42 bytes), the && test positive around the flag's return: no change
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change. Also the three flags as an in-function helper's UInt8/bool8/bool/RwBool arguments (21-32), as 1-bit bitfields, and the last test positive around the return: all 6 or worse.
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();

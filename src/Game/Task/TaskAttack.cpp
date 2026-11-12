@@ -365,6 +365,9 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
 // Also tried (n4b): Android's text, else-if chains, a target local, 1 to 5 valued locals. A CPedIntelligence local for
 // the last two calls gives the original's prologue registers (ebp, edi) but then keeps the pointer where the original
 // reads it again (6 instructions off)
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change that keeps the meaning (59).
 bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_LEISURE)
@@ -6607,6 +6610,9 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 // case, computes the angle's atan2 before the heading, keeps ANIM_STD_NUM in edi for the style switch and assigns the
 // side as a constant where it tested it; this pushes edi later, so every stack slot is 4 bytes off. Merging the
 // END_NOW returns into one condition (as the original's single block has them) got it this far.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: one statement move gets 39 to 38 at best.
 void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
 {
     float GANG_DRIVEBY_RANGE = m_pWeaponInfo->GetWeaponRange();

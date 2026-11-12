@@ -356,6 +356,9 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // flags with mov ecx / and ecx, 1 / test cl, cl, and its two rwsprintf calls load their arguments in other registers
 // Also tried (n4b): the aspect tests as == chains in either order, (RwUInt8) or (RwBool) casts on the flag test: cl
 // gives the same code for all of them
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33).
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();

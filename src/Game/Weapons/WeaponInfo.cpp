@@ -51,6 +51,9 @@ CWeaponInfo *CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel
 // from the argument slot, and then the default is the dispatch's fall-through (31 bytes) in any case order, with its
 // return inside or after the switch. Also tried (n3c2): Android's line layout (the range test positive around the rest,
 // `return -1` last), the default first or as its own return, switching on a local copy with no default (9 instructions off)
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no natural change. WeaponType reassigned in the cases (7), the copy taken up front (10), every case returning (11). The only full match found leaves the default without a value and adds a dead `nWeaponIndex = WeaponType;` in the TEC9 case, so the original likely lets cl reuse the argument slot. Not kept.
 int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
 {
     if (WeaponType < WEAPONTYPE_PISTOL || WeaponType > WEAPONTYPE_TEC9)

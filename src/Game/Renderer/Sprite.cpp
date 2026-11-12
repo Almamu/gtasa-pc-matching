@@ -598,6 +598,9 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
 // differently.
 // Only scheduling differs: the original stores the first vertex's y before its x and keeps each vertex's stores in
 // statement order, where this interleaves the colour packing with the next vertex's stores
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: 35 -> 31 only by declaring fRecipCameraZ after vertex 0's screen y and setting vertex 2's colour before its RecipCameraZ. Not kept.
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
                              float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
                              const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
