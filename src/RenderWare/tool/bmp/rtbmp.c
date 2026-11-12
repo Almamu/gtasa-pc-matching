@@ -648,11 +648,8 @@ RwImage *RtBMPImageWrite(RwImage *image, const RwChar *imageName)
 }
 #endif
 
-/* FAKEMATCH (#674): image is copied to a local only so its argument slot is free for the padding byte, as the
- * original has it (docs/symptoms/*copying-an-argument-frees-its-slot*) */
-RwInt32 BMPWriteRow(RwStream *stream, RwImage *imageArg, RwInt32 y, RwInt32 depth, RwUInt8 *buffer)
+RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer)
 {
-    RwImage *image = imageArg;
     RwInt32 nbyte;
     RwInt32 x;
 

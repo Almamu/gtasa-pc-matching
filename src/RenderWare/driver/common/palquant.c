@@ -668,9 +668,8 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
 #ifdef NONMATCHING
 /* Drafts. RepresentativeColor: the original loads each channel and multiplies it by the scale on the stack (fld [mem];
    fmul st(1)), where cl 13 copies the scale and multiplies it by the channel (fld st; fmul [mem]), whichever way round the
-   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp].
-   GetIndex: the original's recursion is a tail call (a jmp back to its start through the argument slots), where cl 13
-   makes it a loop */
+   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp]. VC6 (#1832) has the
+   slot right but still copies the scale (fld st(0); fmul [mem]), whichever way round the product is written */
 void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
 {
     RwReal scale;
@@ -698,16 +697,26 @@ void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
     color->alpha = (RwUInt8)((alpha < 255) ? alpha : 255);
 }
 
+#endif
+
+/* FAKEMATCH (#1649): static in the SDK's object, like the rest of #1649's helpers, but its only caller,
+   RwPalQuantMatchImage, is a draft. Android's form, with a result local; VC6 makes the recursion a tail call as the
+   original does */
 RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
+    RwUInt8 result;
+
     if (depth == 0)
     {
-        return root->Leaf.palIndex;
+        result = root->Leaf.palIndex;
+    }
+    else
+    {
+        result = GetIndex(root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
     }
 
-    return GetIndex(root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
+    return result;
 }
-#endif
 
 #ifdef NONMATCHING
 #define PALQUANTOCTS(_color) \

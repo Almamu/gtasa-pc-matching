@@ -494,9 +494,7 @@ static void AtomicDestroyTies(RpAtomic *atomic)
 }
 
 /* Ties the atomic to every world sector its bounding sphere's box reaches (PC's sectors have only the one list of
- * atomics).
- * FAKEMATCH (#473): the SDK's compiler inlines this into WorldAtomicSync, and cl 13 only does when it's __forceinline
- * */
+ * atomics) */
 static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
 {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];
@@ -1015,9 +1013,7 @@ RpWorld *RpWorldAddAtomic(RpWorld *world, RpAtomic *atomic)
     return world;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldRemoveClumpAtomic, and cl 13 only does when it's
- * __forceinline */
-__forceinline RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic)
+RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic)
 {
     RpWorldAtomicExt *atomicExt = WORLDATOMICEXTFROMATOMIC(atomic);
 
@@ -1259,9 +1255,7 @@ static RpAtomic *WorldRemoveClumpAtomic(RpAtomic *atomic, void *data)
     return atomic;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldRemoveClumpLight, and cl 13 only does when it's
- * __forceinline */
-__forceinline RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light)
+RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light)
 {
     RpWorldLightExt *lightExt = WORLDLIGHTEXTFROMLIGHT(light);
 

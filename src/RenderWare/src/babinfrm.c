@@ -69,10 +69,8 @@ static RwBool breadthFirst(RwFrame ***frameListPos, RwFrame *frame)
     return TRUE;
 }
 
-/* FAKEMATCH (#642): frameArg is copied to a local so that cl keeps fppCur in its argument slot, as the original does */
-rwFrameList *_rwFrameListInitialize(rwFrameList *frameList, RwFrame *frameArg)
+rwFrameList *_rwFrameListInitialize(rwFrameList *frameList, RwFrame *frame)
 {
-    RwFrame *frame = frameArg;
     RwInt32 numFrames;
     RwFrame **fppFrames;
     RwFrame **fppCur;

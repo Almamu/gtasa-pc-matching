@@ -84,11 +84,8 @@ static void *BumpModulatedEnvMapPixelShader;
 static void *BumpModulatedEnvMapNoAlphaPixelShader;
 
 /* What the video card can do, from its caps */
-/* FAKEMATCH (#1055): these two are static in the SDK's object. As statics cl knows their stores in
-   _rpMatFXPipelinesCreate can't change the caps, and reads TextureOpCaps once for the two tests after them, where the
-   original reads it again for each */
-RwBool VideoCardSupportsMultitexture;
-RwBool VideoCardSupportsMultiplyAdd;
+static RwBool VideoCardSupportsMultitexture;
+static RwBool VideoCardSupportsMultiplyAdd;
 static RwBool VideoCardSupportsModulate2X;
 static RwBool VideoCardSupportsDiffuseInStage0;
 static RwUInt32 VideoCardMaxTextureBlendStages;
@@ -988,13 +985,13 @@ static RwBool D3D9AtomicMatFXInstanceCallback(void *object, RxD3D9ResEntryHeader
 static RwBool D3D9WorldSectorMatFXInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader,
                                                    RwBool reinstance);
 
-RwBool _rpMatFXPipelinesCreate(void)
+/* Android's openglMatFXWorldSectorPipelineCreate and _rpMatFXOpenGLAtomicPipelineCreate, in the D3D9 driver's shape. Both
+   are static here (the SDK's object has neither) and inlined into _rpMatFXPipelinesCreate; the names are ours */
+static RxPipeline *
+D3D9MatFXAtomicPipelineCreate(void)
 {
     RxPipeline *pipe;
-    RxPipelineNode *node;
-    const D3DCAPS9 *d3dCaps;
 
-    /* The atomic pipeline */
     pipe = RxPipelineCreate();
     if (pipe != NULL)
     {
@@ -1008,30 +1005,21 @@ RwBool _rpMatFXPipelinesCreate(void)
             RxNodeDefinition *nodeDef = RxNodeDefinitionGetD3D9AtomicAllInOne();
 
             RxLockedPipeUnlock(RxLockedPipeAddFragment(lpipe, NULL, nodeDef, NULL));
+
+            return pipe;
         }
-        else
-        {
-            RxPipelineDestroy(pipe);
-            pipe = NULL;
-        }
+
+        RxPipelineDestroy(pipe);
     }
-    else
-    {
-        /* FAKEMATCH (#1055): pipe is already NULL; the original has the zeroing on both failure paths, as from an
-           inlined helper returning NULL */
-        pipe = NULL;
-    }
-    MatFXAtomicPipe = pipe;
 
-    node = RxPipelineFindNodeByName(MatFXAtomicPipe, RxNodeDefinitionGetD3D9AtomicAllInOne()->name, NULL, NULL);
+    return NULL;
+}
 
-    D3D9DefaultInstanceCallbackAtomic = RxD3D9AllInOneGetInstanceCallBack(node);
+static RxPipeline *
+D3D9MatFXWorldSectorPipelineCreate(void)
+{
+    RxPipeline *pipe;
 
-    RxD3D9AllInOneSetInstanceCallBack(node, D3D9AtomicMatFXInstanceCallback);
-
-    RxD3D9AllInOneSetRenderCallBack(node, _rwD3D9AtomicMatFXRenderCallback);
-
-    /* The world sector pipeline */
     pipe = RxPipelineCreate();
     if (pipe != NULL)
     {
@@ -1045,20 +1033,35 @@ RwBool _rpMatFXPipelinesCreate(void)
             RxNodeDefinition *nodeDef = RxNodeDefinitionGetD3D9WorldSectorAllInOne();
 
             RxLockedPipeUnlock(RxLockedPipeAddFragment(lpipe, NULL, nodeDef, NULL));
+
+            return pipe;
         }
-        else
-        {
-            RxPipelineDestroy(pipe);
-            pipe = NULL;
-        }
+
+        RxPipelineDestroy(pipe);
     }
-    else
-    {
-        /* FAKEMATCH (#1055): pipe is already NULL; the original has the zeroing on both failure paths, as from an
-           inlined helper returning NULL */
-        pipe = NULL;
-    }
-    MatFXWorldSectorPipe = pipe;
+
+    return NULL;
+}
+
+RwBool _rpMatFXPipelinesCreate(void)
+{
+    RxPipeline *pipe;
+    RxPipelineNode *node;
+    const D3DCAPS9 *d3dCaps;
+
+    /* The atomic pipeline */
+    MatFXAtomicPipe = D3D9MatFXAtomicPipelineCreate();
+
+    node = RxPipelineFindNodeByName(MatFXAtomicPipe, RxNodeDefinitionGetD3D9AtomicAllInOne()->name, NULL, NULL);
+
+    D3D9DefaultInstanceCallbackAtomic = RxD3D9AllInOneGetInstanceCallBack(node);
+
+    RxD3D9AllInOneSetInstanceCallBack(node, D3D9AtomicMatFXInstanceCallback);
+
+    RxD3D9AllInOneSetRenderCallBack(node, _rwD3D9AtomicMatFXRenderCallback);
+
+    /* The world sector pipeline */
+    MatFXWorldSectorPipe = D3D9MatFXWorldSectorPipelineCreate();
 
     node = RxPipelineFindNodeByName(MatFXWorldSectorPipe, RxNodeDefinitionGetD3D9WorldSectorAllInOne()->name, NULL,
                                     NULL);

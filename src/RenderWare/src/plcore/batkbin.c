@@ -83,14 +83,9 @@ RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *reg, RwUInt32 plu
     return entry->offset;
 }
 
-/* FAKEMATCH (#563): stream and object are copied for nothing but to free their argument slots for readLength and
- * readType, which is where the original (and the SDK's batkbin.obj) keeps them, and cl gives them slots of their own
- * otherwise (sub esp, 0x14 against 0x10). Android also sets a ChunkError global when the extension chunk is missing; PC
- * has no such store */
-const RwPluginRegistry *_rwPluginRegistryReadDataChunks(const RwPluginRegistry *reg, RwStream *streamArg, void *objectArg)
+/* Android also sets a ChunkError global when the extension chunk is missing; PC has no such store */
+const RwPluginRegistry *_rwPluginRegistryReadDataChunks(const RwPluginRegistry *reg, RwStream *stream, void *object)
 {
-    RwStream *stream = streamArg;
-    void *object = objectArg;
     RwUInt32 length, version;
 
     if (!RwStreamFindChunk(stream, rwID_EXTENSION, &length, &version))
