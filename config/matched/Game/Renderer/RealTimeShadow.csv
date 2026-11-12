@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 705660,src/Game/Renderer/RealTimeShadow.cpp,?InvertRaster@CShadowCamera@@AAEXXZ,matching,272,90,,,,
 705770,src/Game/Renderer/RealTimeShadow.cpp,?GetRwRenderRaster@CShadowCamera@@QAEPAURwRaster@@XZ,matching,16,90,,,,
 705780,src/Game/Renderer/RealTimeShadow.cpp,?GetRwRenderTexture@CShadowCamera@@QAEPAURwTexture@@XZ,matching,16,90,,,,
-705790,src/Game/Renderer/RealTimeShadow.cpp,?DrawOutlineBorder@CShadowCamera@@QAEPAURwRaster@@ABURwRGBA@@@Z,nonmatching,368,90,,,,
+705790,src/Game/Renderer/RealTimeShadow.cpp,?DrawOutlineBorder@CShadowCamera@@QAEPAURwRaster@@ABURwRGBA@@@Z,matching,368,90,,,,
 705900,src/Game/Renderer/RealTimeShadow.cpp,?SetLightProperties@CRealTimeShadow@@QAEPAURwFrame@@MM_N@Z,matching,144,90,,,,
 705990,src/Game/Renderer/RealTimeShadow.cpp,?Destroy@CRealTimeShadow@@QAEXXZ,matching,80,90,,,,
 7059e0,src/Game/Renderer/RealTimeShadow.cpp,?GetShadowCamera@CRealTimeShadow@@QAEPAVCShadowCamera@@XZ,matching,16,90,,,,

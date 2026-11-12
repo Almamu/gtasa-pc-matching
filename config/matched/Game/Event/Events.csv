@@ -43,7 +43,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ac1d0,src/Game/Event/Events.cpp,??1CInformFriendsEventQueue@@QAE@XZ,matching,16,90,,,,
 4ac1e0,src/Game/Event/Events.cpp,?Add@CInformFriendsEventQueue@@SA_NPAVCPed@@PAVCEvent@@@Z,matching,192,90,,,,
 4ac2a0,src/Game/Event/Events.cpp,?Flush@CInformFriendsEventQueue@@SAXXZ,matching,64,90,,,,
-4ac2e0,src/Game/Event/Events.cpp,?Process@CInformFriendsEventQueue@@SAXXZ,nonmatching,112,90,,,,
+4ac2e0,src/Game/Event/Events.cpp,?Process@CInformFriendsEventQueue@@SAXXZ,matching,112,90,,,,
 4ac350,src/Game/Event/Events.cpp,??0CInformGroupEvent@@QAE@XZ,matching,32,90,,,,
 4ac370,src/Game/Event/Events.cpp,?Flush@CInformGroupEvent@@QAEXXZ,matching,64,90,,,,
 4ac3b0,src/Game/Event/Events.cpp,?Set@CInformGroupEvent@@QAEXPAVCPed@@PAVCPedGroup@@PAVCEvent@@H@Z,matching,64,90,,,,
@@ -451,7 +451,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b3a20,src/Game/Event/Events.cpp,?ProcessDamage@CEventDamage@@QBEXPAVCPed@@@Z,matching,64,90,,,,
 4b3a60,src/Game/Event/Events.cpp,?ComputeDeathAnim@CEventDamage@@QAEXPAVCPed@@_N@Z,matching,1376,90,,,,
 4b3fc0,src/Game/Event/Events.cpp,?ComputeDamageAnim@CEventDamage@@QAEXPAVCPed@@_N@Z,nonmatching,2160,90,,,,
-4b4830,src/Game/Event/Events.cpp,?AffectsPed@CEventDeadPed@@UBE_NPAVCPed@@@Z,nonmatching,288,90,,,,
+4b4830,src/Game/Event/Events.cpp,?AffectsPed@CEventDeadPed@@UBE_NPAVCPed@@@Z,matching,288,90,,,,
 4b4950,src/Game/Event/Events.cpp,?AffectsPed@CEventPotentialWalkIntoObject@@UBE_NPAVCPed@@@Z,matching,256,90,,,,
 4b4a50,src/Game/Event/Events.cpp,??0CEventKnockOffBike@@QAE@ABV0@@Z,matching,80,90,83a330,32,cc,83a330
 4b4aa0,src/Game/Event/Events.cpp,??4CEventKnockOffBike@@QAEAAV0@ABV0@@Z,matching,32,90,,,,

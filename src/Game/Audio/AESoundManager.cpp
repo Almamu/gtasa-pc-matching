@@ -499,19 +499,18 @@ void CAESound::UpdateFrequency()
         m_RelativePlaybackFrequency = m_RelativeFrequency;
 }
 
-#ifdef NONMATCHING
-// the original passes the three floats through fld and fstp, and these fields go by mov; the accessors spill too much
 float CAESound::GetRelativePlaybackFrequencyWithDoppler()
 {
     if (GetFrontEnd())
         return GetRelativePlaybackFrequency();
 
-    return CAEAudioEnvironment::GetDopplerRelativeFrequency(m_fDistanceFromCameraLastFrame, m_fDistanceFromCamera,
+    // FAKEMATCH (#1873): the parentheses round each float member give the original's fld/fstp argument copies; bare
+    // members go by mov, and Android's getters spill
+    return CAEAudioEnvironment::GetDopplerRelativeFrequency((m_fDistanceFromCameraLastFrame), (m_fDistanceFromCamera),
                                                             m_TimeLastPositionUpdated, m_TimePositionUpdated,
-                                                            m_Doppler) *
+                                                            (m_Doppler)) *
            m_RelativePlaybackFrequency;
 }
-#endif
 
 float CAESound::GetSlowMoFrequencyScalingFactor()
 {

@@ -2630,10 +2630,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, 
                                                 Int32 X3, Int32 Y3, CRenPar P3)
 {
     CVector CenterPos = CVector((X1 + X2 + X3) * 0.3333333f, (Y1 + Y2 + Y3) * 0.3333333f, P1.m_Z);
-    float Radius = (X2 - X1) * 0.71f;
-    // FAKEMATCH (#745): CCamera::IsSphereVisible(CenterPos, Radius) written out, as the original inlines it here
-    if (!TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matInverse) &&
-        (!TheCamera.m_bMirrorActive || !TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matMirrorInverse)))
+    if (!TheCamera.IsSphereVisible(CenterPos, (X2 - X1) * 0.71f))
         return;
 
     Int32 SizeInPolys = (X2 - X1) / 2;
@@ -2700,9 +2697,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
     float dX = (MaxX - MinX) * 0.5f;
     float dY = (Y1 - Y2) * 0.5f;
     float Radius = CMaths::Sqrt(dX * dX + dY * dY);
-    // FAKEMATCH (#745): CCamera::IsSphereVisible(CenterPos, Radius) written out, as the original inlines it here
-    if (!TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matInverse) &&
-        (!TheCamera.m_bMirrorActive || !TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matMirrorInverse)))
+    if (!TheCamera.IsSphereVisible(CenterPos, Radius))
         return;
 
     Int32 MinY, MaxY;

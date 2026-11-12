@@ -344,6 +344,8 @@ static float _CalcDistanceSqrToEntity(CEntity *pEntity, const CVector &pos)
 // into ecx here and into eax in the original (one byte shorter, which moves the branches after it). Not moved by `==
 // NULL`, a qualified name, the call's result kept, the distance test without its local, other forms of
 // _ColEntityCache_Add, 1-8 valued dummy locals or either parentheses search.
+// Also tried (p2c, 2026-11-12): Android's pAtomicModelInfo ternary, the Add's result tested with the reload, a
+// qualified name, `== NULL` with braces and a `continue` form: still 88 bytes.
 bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdate)
 {
     if (bQuickUpdate)

@@ -2355,22 +2355,10 @@ CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating
     return pPed;
 }
 
-// FAKEMATCH (#1858): the original has TheCamera.IsSphereVisible(vPedPos, 2.0f)'s body here, two calls of the
-// three-argument form (the inverse matrix, then the mirror's when it's active), where the other callers
-// (GeneratePedsAtAttractors, PlaceCouple) call its out-of-line copy (420d40). PC's Camera.h declares the two-argument
-// form only, so its body is written out here, its result through bVisible as an inlined return would be (a plain `||`
-// is 336 bytes off). The rest is Android's code.
 CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVehicle)
 {
     const float fRadius = 2.0f;
-    bool bVisible;
-    if (TheCamera.IsSphereVisible(vPedPos, fRadius, &TheCamera.m_matInverse))
-        bVisible = true;
-    else if (TheCamera.m_bMirrorActive)
-        bVisible = TheCamera.IsSphereVisible(vPedPos, fRadius, &TheCamera.m_matMirrorInverse);
-    else
-        bVisible = false;
-    if (bVisible)
+    if (TheCamera.IsSphereVisible(vPedPos, fRadius))
     {
         if ((vPedPos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
             return NULL;
