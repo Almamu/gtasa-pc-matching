@@ -660,11 +660,10 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
 }
 #endif
 
-#ifdef NONMATCHING
-/* Drafts. RepresentativeColor: the original loads each channel and multiplies it by the scale on the stack (fld [mem];
-   fmul st(1)), where cl 13 copies the scale and multiplies it by the channel (fld st; fmul [mem]), whichever way round the
-   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp]. VC6 (#1832) has the
-   slot right but still copies the scale (fld st(0); fmul [mem]), whichever way round the product is written */
+/* RepresentativeColor matches under VC6 with the scale applied by RwRGBARealScale (the SDK macro's brackets make VC6 load
+   each channel and multiply it by the scale on the stack, as the original does), and each channel clamped by storing
+   255 and then storing the value if it's below that. FAKEMATCH (#1649): static in the SDK's object, but as a static VC6
+   inlines it into its callers */
 void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
 {
     RwReal scale;
@@ -672,10 +671,7 @@ void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
     RwInt32 red, green, blue, alpha;
 
     scale = 1.0f / Leaf->weight;
-    ac.red = scale * Leaf->ac.red;
-    ac.green = scale * Leaf->ac.green;
-    ac.blue = scale * Leaf->ac.blue;
-    ac.alpha = scale * Leaf->ac.alpha;
+    RwRGBARealScale(&ac, &Leaf->ac, scale);
 
     /* undo the weighting of red and blue that LeafAddPixel applied */
     ac.red *= 1.9632107f;
@@ -686,13 +682,19 @@ void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
     blue = RwInt32FromRealMacro(ac.blue * 255.99f);
     alpha = RwInt32FromRealMacro(ac.alpha * 255.99f);
 
-    color->red = (RwUInt8)((red < 255) ? red : 255);
-    color->green = (RwUInt8)((green < 255) ? green : 255);
-    color->blue = (RwUInt8)((blue < 255) ? blue : 255);
-    color->alpha = (RwUInt8)((alpha < 255) ? alpha : 255);
+    color->red = 255;
+    if (red < 255)
+        color->red = (RwUInt8)red;
+    color->green = 255;
+    if (green < 255)
+        color->green = (RwUInt8)green;
+    color->blue = 255;
+    if (blue < 255)
+        color->blue = (RwUInt8)blue;
+    color->alpha = 255;
+    if (alpha < 255)
+        color->alpha = (RwUInt8)alpha;
 }
-
-#endif
 
 /* FAKEMATCH (#1649): static in the SDK's object, like the rest of #1649's helpers, but its only caller,
    RwPalQuantMatchImage, is a draft. Android's form, with a result local; VC6 makes the recursion a tail call as the
