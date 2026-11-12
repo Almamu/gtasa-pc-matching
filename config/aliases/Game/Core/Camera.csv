@@ -49,6 +49,7 @@ name,label
 ?CalculateGroundHeight@CCamera@@QAEMI@Z,_ZN7CCamera21CalculateGroundHeightEj
 ?CalculateMirroredMatrix@CCamera@@QAEXVCVector@@MPAVCMatrix@@1@Z,sub_50b380
 ?CameraConeCastVsWorldCollision@CCollision@@SA_NPAVCColSphere@@0PAMM@Z,sub_41b000
+?CheckPeds@CCollision@@SA_NPAVCVector@@0PAM@Z,sub_4154a0
 ?ConeCastCollisionResolve@CCamera@@QAE_NPAVCVector@@00MMPAM@Z,sub_51a5d0
 ?CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z,sub_50afa0
 ?DEADCAM_HEIGHT_RATE@@3MA,unk_8cc808
@@ -649,6 +650,7 @@ __real@42480000,unk_858b40
 __real@42640000,unk_863208
 __real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
+__real@42b40000,unk_85991c
 __real@42c00000,unk_863218
 __real@42c80000,unk_858628
 __real@42e60000,unk_863194

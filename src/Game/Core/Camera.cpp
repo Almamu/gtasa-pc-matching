@@ -6971,13 +6971,11 @@ void CCamera::UpdateSoundDistances()
     SoundDistUp = Inter * SoundDistUpAsRead + (1.0f - Inter) * SoundDistUpAsReadOld;
 }
 
-#ifdef NONMATCHING
-// 46 bytes off, all in the unrolled sphere loop's dot products: the original adds the terms in another order in
-// five of its six copies (z, x, y where ours goes y, z, x), the thing that keeps GetNearestDistanceOfPedSphereToCameraNearClip
-// a draft. cl gives the same code for all six orders of the three products written out, and for DotProduct either way
-// round; indexing m_pSphereArray directly, a reference to the sphere, and reading Front through TheCamera didn't help.
-// Everything else matches: PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the
-// ceiling) where Android clamps furthestClip, and inlines GetRoughDistanceToGround for vehicles only
+// PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the ceiling) where Android clamps
+// furthestClip, and inlines GetRoughDistanceToGround for vehicles only.
+// FAKEMATCH (#1855): parentheses round every DotProduct and Magnitude call (as bracketed returns in DotProduct and
+// MagnitudeSqr would give); without them the unrolled sphere loop adds its dot products' terms in another order in
+// five of its six copies (y, z, x where the original goes z, x, y)
 void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, CVector *pTarget)
 {
     static float gDistToImproveNonVerticalClip = 10.0f;
@@ -6991,7 +6989,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
     static float gDist2GroundHeightTrigger = 10.0f;
 
     // the camera is far enough from its target: no need for a close near clip
-    float dist = (*pSource - *pTarget).Magnitude();
+    float dist = ((*pSource - *pTarget).Magnitude());
     if (dist > gDistToImproveNonVerticalClip)
     {
         float curClip = RwCameraGetNearClipPlane(Scene.camera);
@@ -7012,7 +7010,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
                 if (h > gDist2GroundHeightTrigger)
                 {
                     float curClip = RwCameraGetNearClipPlane(Scene.camera);
-                    float dist = (*pSource - *pTarget).Magnitude();
+                    float dist = ((*pSource - *pTarget).Magnitude());
                     float proposedClip = gCurDistForCam * gFlyingVehicleNearClip;
                     float distToVehicleClip = dist * gScaleOfDistToVehicleClip;
                     proposedClip = CMaths::Min(distToVehicleClip, proposedClip);
@@ -7059,7 +7057,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
                 if (h > gDist2GroundHeightTrigger)
                 {
                     float curClip = RwCameraGetNearClipPlane(Scene.camera);
-                    float dist = (*pSource - *pTarget).Magnitude();
+                    float dist = ((*pSource - *pTarget).Magnitude());
                     float proposedClip = gCurDistForCam * gFlyingPedNearClip;
                     float distToPedClip = dist * gScaleOfDistToPedClip;
                     proposedClip = CMaths::Min(distToPedClip, proposedClip);
@@ -7083,11 +7081,11 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
 
             CCam *pCam = &TheCamera.Cams[ActiveCam];
 
-            float planeD = DotProduct(pCam->Front, pCam->Source);
+            float planeD = (DotProduct(pCam->Front, pCam->Source));
             for (int32 i = 0; i < 12; i++)
             {
                 CColSphere *pSphere = &pColData->m_pSphereArray[i];
-                float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front) - planeD;
+                float pdtp = (DotProduct(pSphere->m_vecCentre, pCam->Front)) - planeD;
                 pdtp -= pSphere->m_fRadius;
 
                 if (pSphere->m_data.m_nPieceType == 9)
@@ -7124,7 +7122,6 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
         CCollision::CheckPeds(pSource, &Cams[ActiveCam].Front, &nearestDist);
     }
 }
-#endif
 
 // PC's USE_BIKE_TRANSITION_SPEED is a static, read from memory, where Android's is a local. The asm's layout gives the
 // rest: the cinema camera sets InObbeCamCanGoIntoUpdateLoop first and clears it unless the player is arrested, testing
