@@ -504,11 +504,12 @@ float CAESound::GetRelativePlaybackFrequencyWithDoppler()
     if (GetFrontEnd())
         return GetRelativePlaybackFrequency();
 
-    // FAKEMATCH (#1873): the parentheses round each float member give the original's fld/fstp argument copies; bare
-    // members go by mov, and Android's getters spill
-    return CAEAudioEnvironment::GetDopplerRelativeFrequency((m_fDistanceFromCameraLastFrame), (m_fDistanceFromCamera),
+    // Android's getters, whose returns are in brackets (AESoundManager.h): the original copies each float argument
+    // through the x87 (fld/fstp), as an inline's bracketed return gives, where a bare member is copied with mov.
+    // m_fDistanceFromCamera goes through its getter too, and the product is the other way round from Android's
+    return CAEAudioEnvironment::GetDopplerRelativeFrequency(GetDistanceFromCameraLastFrame(), GetDistanceFromCamera(),
                                                             m_TimeLastPositionUpdated, m_TimePositionUpdated,
-                                                            (m_Doppler)) *
+                                                            GetDoppler()) *
            m_RelativePlaybackFrequency;
 }
 

@@ -68,9 +68,10 @@ public:
     CVector *GetpPosition() { return &m_Position; }
     void SetPosition(CVector position);
     CVector *GetpPositionLastFrame() { return &m_PositionLastFrame; }
-    float GetDistanceFromCamera() { return m_fDistanceFromCamera; }
-    float GetDistanceFromCameraLastFrame() { return m_fDistanceFromCameraLastFrame; }
-    float GetDoppler() { return m_Doppler; }
+    // returns in brackets: inlined, they reach GetRelativePlaybackFrequencyWithDoppler's arguments through the x87
+    float GetDistanceFromCamera() { return (m_fDistanceFromCamera); }
+    float GetDistanceFromCameraLastFrame() { return (m_fDistanceFromCameraLastFrame); }
+    float GetDoppler() { return (m_Doppler); }
     void SetDoppler(float doppler) { m_Doppler = doppler; }
     UInt8 GetFrameDelay() { return m_FrameDelay; }
     void SetFrameDelay(UInt8 frameDelay) { m_FrameDelay = frameDelay; }

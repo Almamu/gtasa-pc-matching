@@ -233,9 +233,9 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
 
 float CRopes::FindPickUpHeight(CEntity *pCarried)
 {
-    // FAKEMATCH (#1878): the brackets round the returned value decide where cl schedules its inlined copies' loads
-    // (PickUpObject, Update)
-    return (CModelInfo::GetModelInfo(pCarried->GetModelIndex())->GetColModel().GetBoundBoxMax().z);
+    // Android's text with its return in brackets, which its inlined copies keep: they decide where cl schedules the
+    // loads in PickUpObject and Update, as the brackets of a getter's own return do (docs/symptoms 2026-11-11-1435)
+    return (CModelInfo::GetColModel(pCarried->GetModelIndex()).GetBoundBoxMax().z);
 }
 
 void CRope::Remove()
