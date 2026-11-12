@@ -2844,6 +2844,9 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes); every variant stays 2
+// instructions (the one fstp) off.
 // Differs only in scheduling: the original stores ShotGoingUpPerMeter after the loop's first test and i's
 // initialisation, and cl 13 stores it before them. The rest matches with vecShot kept for the second Magnitude (the
 // original recomputes it from the stack after FindObjectsInRange, so it isn't Android's ShotLength) and BestDist set

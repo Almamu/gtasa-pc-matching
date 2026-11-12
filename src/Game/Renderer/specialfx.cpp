@@ -875,6 +875,9 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes), the arm statements swapped:
+// still 2 bytes.
 // Two bytes: the original adds m_multiSize to m_pointDir.y as fld y, fadd m_multiSize, and this as fld m_multiSize,
 // fadd y (x matches, with m_multiSize first). The parentheses round z's sum fixed z (4 bytes before), which had the same
 // swap. Tried: every combination of +=, a = (a + m), a = (m + a) and the same without parentheses for the three

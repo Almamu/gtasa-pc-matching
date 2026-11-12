@@ -44,6 +44,8 @@ void CCover::Init()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 6 bytes.
 // 6 bytes differ: the vehicle loop's Magnitude sums its squares y, z, x where the original sums x, y, z, though the same
 // inline in the switch above matches. Nesting the tests, a copy or a reference to the speed, a float for the magnitude,
 // CMaths::Sqrt of MagnitudeSqr, moving i and pVeh, and 0 to 63 declarations ahead of the file don't change it. The node is
