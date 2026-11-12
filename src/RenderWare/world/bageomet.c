@@ -105,10 +105,6 @@ RwBool RpGeometryDestroy(RpGeometry *geometry)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* One schedule: the original has `push ebp` before `mov [esp + 0x14], edi` (i's byte offset, kept in geometry's slot) and cl
-   the other way round, which changes those 5 bytes only. A pointer for the morph target, other loop forms and an unused
-   local changed nothing. */
 RpGeometry *RpGeometryTransform(RpGeometry *geometry, const RwMatrix *matrix)
 {
     RwInt32 i;
@@ -148,7 +144,6 @@ RpGeometry *RpGeometryTransform(RpGeometry *geometry, const RwMatrix *matrix)
 
     return geometry;
 }
-#endif
 
 RpGeometry *RpGeometryCreateSpace(RwReal radius)
 {
