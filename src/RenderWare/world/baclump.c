@@ -1736,12 +1736,6 @@ RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clum
     return clumpChunkInfo;
 }
 
-#ifdef NONMATCHING
-/* Draft: the original inlines RpAtomicDestroy here (cl doesn't, early=124 against 105 at /d2inlS100, where RpClumpCreate's
-   112 mustn't inline), pushes all four registers on entry and keeps the inlined RpAtomicSetGeometry's frame in radius's
-   argument slot. With RpAtomicDestroy __forceinline the body is the original's, but cl gives frame a slot of its own (push
-   ecx) and pushes ebp, esi and edi only after the first return; nesting the rest in if (geometry) moves the pushes to the
-   entry but shares the first two returns' epilogue. */
 RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 {
     RpClump *clump;
@@ -1785,6 +1779,8 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 
     RpAtomicSetFrame(atomic, frame);
     RpAtomicSetGeometry(atomic, geometry, 0);
+    /* Not in Android: PC hides the space atomic from rendering */
+    RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     RpGeometryDestroy(geometry);
 
     RpClumpAddAtomic(clump, atomic);
@@ -1792,7 +1788,6 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 
     return clump;
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../src/baframe.h"
