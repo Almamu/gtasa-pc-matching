@@ -313,11 +313,6 @@ _rpD3D9VertexShaderCacheOpen(void)
 #define D3D9LENGTHSQOUTSIDE(v, minBits, maxBits)                                                                       \
     (*(const RwInt32 *)&(v) > (maxBits) || *(const RwInt32 *)&(v) < (minBits))
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the 1.1f and 0.9f
-   limits and the length in argument slots and its one local for fogEnabled; cl 13 uses the slots for other locals and
-   a frame of 8. It also inserts numTexCoords with xor/and/xor where cl has and/or, and sets normals after
-   RpD3D9GeometryGetUsageFlags, where cl sets it before the call */
 void
 _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9VertexShaderDescriptor *desc)
 {
@@ -351,9 +346,11 @@ _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9Vert
 
         if (flags & rpGEOMETRYNORMALS)
         {
+            const RwUInt32 usageFlags = RpD3D9GeometryGetUsageFlags(geometry);
+
             desc->normals = 1;
 
-            if (RpD3D9GeometryGetUsageFlags(geometry) & 0xfff)
+            if (usageFlags & 0xfff)
             {
                 desc->normalizeNormals = 1;
             }
@@ -450,7 +447,6 @@ _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9Vert
         }
     }
 }
-#endif
 
 void
 _rxD3D9VertexShaderDefaultEndCallBack(void *object, RwUInt32 type, _rpD3D9VertexShaderDescriptor *desc)
