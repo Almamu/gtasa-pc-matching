@@ -1881,12 +1881,12 @@ static void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, Rp
     }
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x28 bytes to cl 13's 0x24, it sets winding with sete, and registers
- * differ throughout. */
+/* The polygons aren't initialised, the indices copied at fixed offsets before one step of the pointer, and winding
+ * tested before curr in the second search: VC6 then gives the original's code */
 static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriStripData *data)
 {
     RwLLLink *curr, *end;
-    RpTriStripPolygon *polygon1 = NULL, *polygon2 = NULL, *polygon3 = NULL;
+    RpTriStripPolygon *polygon1, *polygon2, *polygon3;
     RwUInt32 winding;
     RxVertexIndex *indices;
     RxVertexIndex index1, index2, index3;
@@ -1912,9 +1912,9 @@ static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh,
 
                     if (indices != outMesh->indices)
                     {
-                        *indices = indices[-1];
-                        indices++;
-                        *indices++ = index1;
+                        indices[0] = indices[-1];
+                        indices[1] = index1;
+                        indices += 2;
                     }
 
                     break;
@@ -1933,9 +1933,9 @@ static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh,
             _rpTriStripGetStrip(curr, &polygon1, &polygon2, &polygon3, &index1, &index2, &index3);
             if (indices != outMesh->indices)
             {
-                *indices = indices[-1];
-                indices++;
-                *indices++ = index1;
+                indices[0] = indices[-1];
+                indices[1] = index1;
+                indices += 2;
             }
             *indices++ = index1;
         }
@@ -1966,12 +1966,10 @@ static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh,
                     }
                     else
                     {
-                        *indices = indices[-2];
-                        indices++;
-                        *indices = indices[-1];
-                        indices++;
-                        *indices = indices[-3];
-                        indices++;
+                        indices[0] = indices[-2];
+                        indices[1] = indices[-2];
+                        indices[2] = indices[-1];
+                        indices += 3;
                     }
                 }
                 *indices++ = index;
@@ -2059,7 +2057,7 @@ static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh,
             }
         }
 
-        if (curr == end && winding)
+        if (winding && curr == end)
         {
             for (curr = rwLinkListGetFirstLLLink(&inMesh->polygonEndList); curr != end; curr = rwLLLinkGetNext(curr))
             {
