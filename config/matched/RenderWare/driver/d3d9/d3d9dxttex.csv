@@ -2,6 +2,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 81e720,src/RenderWare/driver/d3d9/d3d9dxttex.c,__rwD3D9DecompressDXT1,nonmatching,848,90,,,,
 81ea70,src/RenderWare/driver/d3d9/d3d9dxttex.c,__rwD3D9DecompressDXT3,nonmatching,848,90,,,,
 81edc0,src/RenderWare/driver/d3d9/d3d9dxttex.c,__rwD3D9DecompressDXT5,nonmatching,768,90,,,,
-81f0c0,src/RenderWare/driver/d3d9/d3d9dxttex.c,_DecodeAlpha3BitLinear,nonmatching,672,90,,,,
+81f0c0,src/RenderWare/driver/d3d9/d3d9dxttex.c,_DecodeAlpha3BitLinear,matching,672,90,,,,
 820a10,src/RenderWare/driver/d3d9/d3d9dxttex.c,_RwD3D9DDSTextureRead,matching,640,90,,,,
 820c90,src/RenderWare/driver/d3d9/d3d9dxttex.c,_RwD3D9RasterIsCompressed,matching,32,90,,,,
