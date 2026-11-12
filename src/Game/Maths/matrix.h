@@ -80,7 +80,16 @@ public:
             (&xx)[i + 2] *= s;
         }
     }
-    void Scale(float sx, float sy, float sz);
+    // the same loop with each axis's x, y and z scaled by its own factor (5a2e60, ProcObjects.cpp's copy)
+    void Scale(float sx, float sy, float sz)
+    {
+        for (int32 i = 0; i < 12; i += 4)
+        {
+            (&xx)[i + 0] *= sx;
+            (&xx)[i + 1] *= sy;
+            (&xx)[i + 2] *= sz;
+        }
+    }
     // Scale's loop over all four rows, position included: an inline, as replay.cpp's copy of it (45af40) sits before
     // that file's functions and its callers keep registers across the call
     void ScaleAll(float s)
