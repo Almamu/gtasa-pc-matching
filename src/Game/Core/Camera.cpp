@@ -466,7 +466,7 @@ inline float CEntity::GetBoundRadius() const
 // CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
 // gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
 // slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). Here that leaves room for
-// 25 more symbols ahead of it and 17 fewer (symptom 2026-11-12-1415).
+// 25 more symbols ahead of it and 17 fewer (symptom 2026-11-12-1421).
 class CHandShaker
 {
 public:
