@@ -750,15 +750,16 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 }
 
 #ifdef NONMATCHING
-// 12 bytes off: the original stores tiltAngle after pushing edi where ours stores it before, and in Source += and
-// Front += the entity's position it loads Source's (Front's) component first, where ours loads the position's. Binding
-// the position to a const reference first fixes the first sum, but declaring Android's unused debugSource, debugFront
-// and debugUp undoes it again, so it isn't the reason
+// 4 bytes off: in Source += and Front += the entity's position the original loads Source's (Front's) x first, where
+// ours loads the position's. DEGTORAD's brackets fixed tiltAngle's store (12 to 4 bytes). Binding the position to a
+// const reference, an extra pointer local, or 1 or 5 dead valued locals fix the first sum but not the second (a
+// valued-locals count effect, as in #1275's GetPosition drafts), and declaring Android's unused debugSource, debugFront
+// and debugUp undoes it again
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
     FOV = 70.0f;
-    float tiltAngle = TheCamera.m_fAttachedCamAngle * PI / 180.0f;
+    float tiltAngle = DEGTORAD(TheCamera.m_fAttachedCamAngle);
 
     Source = Multiply3x3(TheCamera.pAttachedEntity->GetMatrix(), TheCamera.m_vecAttachedCamOffset);
 
