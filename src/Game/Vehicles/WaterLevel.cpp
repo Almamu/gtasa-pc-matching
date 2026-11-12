@@ -2813,9 +2813,7 @@ void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 
                          P4);
 }
 
-#ifdef NONMATCHING
-// register allocation and scheduling differ throughout (the original keeps X2 - X1 in a slot of its own and swaps
-// esi and edi); moving I before SplitPointY or swapping their declarations changes nothing
+// Android's, but the first case's last vertex is X3 (equal to X1 there), as PC has it
 void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
                                                CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
 {
@@ -2825,9 +2823,9 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     if (X1 == X3)
     {
         SplitPointY = (Y1 - Y3) * (SplitX - X1) / (X2 - X1) + Y3;
-        I = (float)(SplitX - X1) / (float)(X2 - X1);
+        I = ((float)(SplitX - X1)) / (X2 - X1);
         RenderWaterTriangle(X1, SplitPointY, CRenPar::Interpolate(P3, P1, I), SplitX, SplitPointY,
-                            CRenPar::Interpolate(P3, P2, I), X1, Y3, P3);
+                            CRenPar::Interpolate(P3, P2, I), X3, Y3, P3);
         RenderWaterRectangle(X1, SplitX, Y1, SplitPointY, P1, CRenPar::Interpolate(P1, P2, I),
                              CRenPar::Interpolate(P3, P1, I), CRenPar::Interpolate(P3, P2, I));
         RenderWaterTriangle(SplitX, Y1, CRenPar::Interpolate(P1, P2, I), X2, Y1, P2, SplitX, SplitPointY,
@@ -2836,7 +2834,7 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     else
     {
         SplitPointY = (Y3 - Y1) * (SplitX - X1) / (X2 - X1) + Y1;
-        I = (float)(SplitX - X1) / (float)(X2 - X1);
+        I = ((float)(SplitX - X1)) / (X2 - X1);
         RenderWaterTriangle(SplitX, SplitPointY, CRenPar::Interpolate(P1, P3, I), X2, SplitPointY,
                             CRenPar::Interpolate(P2, P3, I), X2, Y3, P3);
         RenderWaterRectangle(SplitX, X2, Y1, SplitPointY, CRenPar::Interpolate(P1, P2, I), P2,
@@ -2845,7 +2843,6 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
                             CRenPar::Interpolate(P1, P3, I));
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // the original calls CRenPar::Interpolate out of line (26 calls), where cl inlines some of them here (0x1110
