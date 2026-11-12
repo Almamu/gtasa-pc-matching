@@ -25,7 +25,7 @@ name,label
 ?MI_WONG_DISH@@3GA,MI_WONG_DISH
 ?MI_WRECKING_BALL@@3GA,MI_WRECKING_BALL
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
-?PlayerControlsCrane@CRopes@@2HA,_controlledCraneNumber
+?PlayerControlsCrane@CRopes@@2HA,_ZN6CRopes19PlayerControlsCraneE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RopeIndices@@3PAGA,RopeIndices

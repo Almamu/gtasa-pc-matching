@@ -23,6 +23,8 @@ _ZN9CKeyArray12BinarySearchEjP9CKeyEntryss,__placed_f69f570,0
 _ZN9CKeyArray4LoadEjiPjh,__placed_f69f490,0
 _ZN9CKeyArray6SearchEPKcPh,__placed_f6a0000,0
 _ZN9CKeyArray6UnloadEv,__placed_f69ffd0,0
+_sub_69F460,__placed_f69f460,0
+_sub_69F470,__placed_f69f470,0
 _sub_69F640,__placed_f69f640,0
 loc_69f4c0,__placed_f69f490,48
 loc_69f4dc,__placed_f69f490,76

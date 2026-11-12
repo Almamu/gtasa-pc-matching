@@ -148,6 +148,8 @@ void CPools::CheckPoolsEmpty()
 
 void CPools::ShutDown()
 {
+    int32 spaces = ms_pPtrNodeSingleLinkPool->GetNoOfUsedSpaces();
+
     printf("Shutdown pool started\n");
 
     delete ms_pPtrNodeSingleLinkPool;

@@ -1071,7 +1071,7 @@ void CCustomCarEnvMapPipeline::DestroyPipe()
 }
 
 // the material's MatFX environment map texture (its second pass's)
-inline RwTexture *GetFXMatEnvTexture(RpMaterial *pMaterial)
+static RwTexture *GetFXMatEnvTexture(RpMaterial *pMaterial)
 {
     if (!pMaterial)
         return NULL;

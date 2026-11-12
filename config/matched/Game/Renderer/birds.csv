@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+711eb0,src/Game/Renderer/birds.cpp,??0CBird@@QAE@XZ,matching,16,90,,,,
 711ec0,src/Game/Renderer/birds.cpp,?Init@CBirds@@SAXXZ,matching,48,90,,,,
 711ef0,src/Game/Renderer/birds.cpp,?CreateNumberOfBirds@CBirds@@SAXVCVector@@0HH_N@Z,matching,1040,90,,,,
 712300,src/Game/Renderer/birds.cpp,?Shutdown@CBirds@@SAXXZ,matching,48,90,,,,

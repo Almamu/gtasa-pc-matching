@@ -1107,7 +1107,8 @@ void CHud::DrawWanted()
     }
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTaskSimpleUseGun::GetSkipAim (588840) for
+// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // 93 bytes off, same size. Branches 1 and 2 match but for the order of the stores of the third CRect (cl stores its right
 // before the pushes, the original after them); in branch 3 the original keeps fOffsetx in the stack slot cl gives the
 // CSE'd fSizey * 0.5f and vice versa, and holds the model info in eax where cl takes ecx. Declaration order and
@@ -1323,7 +1324,6 @@ void CHud::DrawCrossHairs()
     }
 }
 
-#endif
 
 void CHud::DrawPlayerInfo()
 {

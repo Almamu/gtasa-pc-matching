@@ -2467,7 +2467,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 }
 
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copies of CVehicleModelInfo::GetVehicleUpgrade,
+// CEntitySeekPosCalculatorRadiusAngleOffset(float, float), CAtomicModelInfo::GetIsReplacementUpgrade and GetUpgradeId
+// (492e10, 492f40, 492f70, 492f80). Its asm is still what's linked.
 // Android's, with PC's changes: the GivePedScriptedTask calls pass CurrCommand; the seek tasks take their radii from
 // the template's static members; the compare commands set LatestCmpFlagResult to FALSE first and to TRUE in an if;
 // GET_CHAR_SPEED calls Magnitude in two branches; DISABLE_PLAYER_SPRINT reads the player's ped in each branch;
@@ -3820,4 +3822,3 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
     }
     return -1;
 }
-#endif

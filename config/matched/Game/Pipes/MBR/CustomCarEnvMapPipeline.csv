@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d8490,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?CustomPipeInstanceCB@CCustomCarEnvMapPipeline@@CAHPAXPAURwResEntry@@P6AH0PAURxD3D9ResEntryHeader@@H@Z@Z,matching,48,90,,,,
 5d84c0,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?D3D9GetTransScaleVector@@YAHPAUCustomEnvMapPipeMaterialData@@PAURpAtomic@@PAURwV2d@@@Z,matching,208,90,,,,
 5d8590,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?sub_5d8590@@YA_NPAURpAtomic@@PAUCustomEnvMapPipeMaterialData@@PAUCustomEnvMapPipeAtomicData@@PAURwV2d@@@Z,nonmatching,736,90,,,,
+5d89d0,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?GetFXMatEnvTexture@@YAPAURwTexture@@PAURpMaterial@@@Z,matching,32,90,,,,
 5d89f0,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?GetFxEnvTexture@CCustomCarEnvMapPipeline@@SAPAURwTexture@@PAURpMaterial@@@Z,matching,32,90,,,,
 5d8a10,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?GetFxEnvScaleX@CCustomCarEnvMapPipeline@@SAMPAURpMaterial@@@Z,matching,48,90,,,,
 5d8a40,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?GetFxEnvScaleY@CCustomCarEnvMapPipeline@@SAMPAURpMaterial@@@Z,matching,48,90,,,,

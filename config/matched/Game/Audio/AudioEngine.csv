@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 506b20,src/Game/Audio/AudioEngine.cpp,??1CAEFrontendAudioEntity@@QAE@XZ,matching,112,90,83c560,32,90,83c560
 506b90,src/Game/Audio/AudioEngine.cpp,??1CAEExplosionAudioEntity@@QAE@XZ,matching,16,90,,,,
 506ba0,src/Game/Audio/AudioEngine.cpp,??1CAEScriptAudioEntity@@QAE@XZ,matching,128,90,83c580,32,90,83c580
+506c20,src/Game/Audio/AudioEngine.cpp,??0tMissionSlotSettings@@QAE@XZ,matching,16,90,,,,
 506c30,src/Game/Audio/AudioEngine.cpp,??1CAECollisionAudioEntity@@QAE@XZ,matching,16,90,,,,
 506cc0,src/Game/Audio/AudioEngine.cpp,??1CAEPedlessSpeechAudioEntity@@QAE@XZ,matching,16,90,,,,
 506cd0,src/Game/Audio/AudioEngine.cpp,??1CAudioEngine@@QAE@XZ,matching,176,90,83c5c0,80,cc,83c5c0

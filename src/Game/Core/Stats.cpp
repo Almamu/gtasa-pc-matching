@@ -48,7 +48,17 @@ UInt32 CStats::DebugStatValue;
 bool8 CStats::m_byteB794D4;
 // FAKEMATCH (#1259): with this many declarations ahead of the stat arrays, FindCriminalRatingString's two StatTypesInt
 // loads come out in the original's registers; the count that works changes with the headers
-struct D0; struct D1; struct D2; struct D3; struct D4;
+struct D0; struct D1; struct D2; struct D3; struct D0;
+struct D1;
+struct D2;
+struct D3;
+struct D4;
+struct D5;
+struct D6;
+struct D7;
+struct D8;
+struct D9;
+struct D10;
 struct D5; struct D6; struct D7; struct D8; struct D9;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
@@ -151,6 +161,16 @@ void CStats::Init()
     m_BikeCounter = 0;
     m_FatCounter = 0;
     m_RunningCounter = 0;
+}
+
+char *CStats::GetStatID(UInt16 index)
+{
+    if (index < 82)
+        sprintf(gString, "stat_f_%d", index);
+    else
+        sprintf(gString, "stat_i_%d", index);
+
+    return gString;
 }
 
 bool8 CStats::GetStatType(UInt16 index)

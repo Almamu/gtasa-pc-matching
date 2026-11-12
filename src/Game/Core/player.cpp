@@ -930,7 +930,8 @@ void CPlayerPedData::DeAllocateData()
     m_pClothes = NULL;
 }
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copy of CTaskSimpleSwim::SetPlayerSwimToTarget
+// (56da50). Its asm is still what's linked.
 // Draft: only the taxi fare differs (12 bytes short). The original loads Score into ebx ahead of the division, adds to
 // TaxiTimer in edi, stores Score first and then reloads ebx with 0x100; cl puts Score in eax after the division and
 // stores TaxiTimer first. With Score's statement first, as Android has it, cl stores in the original's order but colours
@@ -1592,4 +1593,3 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     Score = MIN(Score, 999999999);
     DisplayScore = MIN(DisplayScore, 999999999);
 }
-#endif
