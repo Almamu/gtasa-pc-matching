@@ -30,7 +30,7 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 
-extern "C" const float unk_872184;  // 1000.0f, in .rdata apart from the literals: a literal becomes a multiply
+static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 extern "C" RwRaster *unk_c228a8;  // the water's raster: Android gets it from gpWaterTex
 
@@ -90,8 +90,7 @@ CBoat::CBoat(int nModelIndex, UInt8 CreatedBy)
     m_fBuoyancyConstant = pHandling->fBuoyancyConstant;
 
     if (pHandling->fDragCoeff > 0.01f)
-        // FAKEMATCH (#877): unk_872184 has no name, and Android multiplies first
-        m_fAirResistance = pHandling->fDragCoeff / unk_872184 * 0.5f;
+        m_fAirResistance = pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f;
     else
         m_fAirResistance = pHandling->fDragCoeff;
 
