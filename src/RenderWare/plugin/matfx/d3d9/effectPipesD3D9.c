@@ -612,6 +612,10 @@ void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3
 void CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                            RwUInt8 *vertexData);
 
+/* (rw5b) 29 instructions: the environment map is the second effect's, data[rpTHIRDPASS] (add ebx, 0x18 in the original),
+   not data[rpSECONDPASS] as this draft had it. Still: the DefaultRender fallback (an else after the lock, the test
+   written as one `bumpTexture != NULL || ((bumpTexture = baseTexture) != NULL && ...)`, a goto to the end, a return at
+   the end of the lock's body all give VC6 the same layout) and the frame */
 /* Under VC6, 30 instructions off (59 before): the shinyness test in a local of its own after the envMapData pointer,
    the four shader constants as one chained store (fld once, fst four times) and RwD3D9SetPixelShader in each branch
    give the original's code there. Left: the original puts the DefaultRender fallback at the end of the function,
@@ -679,7 +683,7 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
 
         if (envMapTexture != NULL && BumpEnvMapPixelShader != NULL)
         {
-            envMapData = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.envMap;
+            envMapData = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpTHIRDPASS].data.envMap;
             shinyness = (RwUInt8)RwFastRealToUInt32(envMapData->coef * 255.0f);
         }
 
@@ -1683,6 +1687,9 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 #endif
 
 #ifdef NONMATCHING
+/* (rw5b) Reading the flags, uvAnim and dualData through MATFXMATERIALGETDATA instead of matFXData, in all 15
+   combinations and with no matFXData local at all (what matched _rpMatFXD3D9AtomicMatFXDefaultRender, and Android's
+   form), gives 6 to 16 instructions, none fewer */
 /* (rw3a, VC6) Still 6 instructions: the three register choices are one rotation (eax->ecx->edx), as if the original
    had one more temporary before the uvAnim call. No change from: the matrix through matFXData or a local, dualData set
    first, a positive flags test, matFXData initialised where declared, no dispatch copy, secondPass/uvAnim set apart,
