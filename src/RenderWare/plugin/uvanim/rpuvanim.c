@@ -253,10 +253,10 @@ static RwStream *_rwStreamReadSingleUVAnim(RwStream *stream, RpUVAnim **anim)
         if (dict)
         {
             *anim = (RpUVAnim *)RtDictFindNamedEntry(dict, name);
-            if (!*anim)
-                *anim = CreateDummyAnim(name);
-            else
+            if (*anim)
                 RpUVAnimAddRef(*anim);
+            else
+                *anim = CreateDummyAnim(name);
         }
         else
             *anim = CreateDummyAnim(name);
@@ -268,10 +268,8 @@ static RwStream *_rwStreamReadSingleUVAnim(RwStream *stream, RpUVAnim **anim)
     return stream;
 }
 
-/* Draft (#353): RenderWare's compiler's frame: the game pushes ebx and edi on entry where cl pushes them after the two
- * early returns, it gives those returns no epilogue of their own, and it lays out the dictionary lookup with the
- * AddRef arm first; cl inlines _rwStreamReadSingleUVAnim and RpUVAnimDestroy as the game does. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. Not in #ifdef NONMATCHING,
- * as RpUVAnimPluginAttach registers it and only it calls CreateDummyAnim. */
+/* Not in #ifdef NONMATCHING, as RpUVAnimPluginAttach registers it and only it calls CreateDummyAnim. The reads are
+ * nested (Android returns NULL after each), which gives the original's one failure tail under VC6. */
 static RwStream *UVAnimRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                             RwInt32 sizeInObject)
 {
@@ -279,39 +277,41 @@ static RwStream *UVAnimRead(RwStream *stream, RwInt32 binaryLength, void *object
     RpUVAnimMaterialExtension *matExt = MATERIALUVANIMEXTFROMMATERIAL(object);
     RwUInt32 i;
 
-    if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL))
-        return NULL;
-
-    if (!RwStreamReadInt32(stream, &flags, sizeof(RwInt32)))
-        return NULL;
-
-    for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
+    if (RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL))
     {
-        if (flags & (1 << i))
+        if (RwStreamReadInt32(stream, &flags, sizeof(RwInt32)))
         {
-            RpUVAnim *anim;
-
-            if (!_rwStreamReadSingleUVAnim(stream, &anim))
-                return NULL;
-
-            if (anim)
+            for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
             {
-                RtAnimInterpolator **interp = &matExt->interp[i];
-
-                *interp =
-                    RtAnimInterpolatorCreate(RtAnimAnimationGetNumNodes(anim), anim->interpInfo->interpKeyFrameSize);
-                if (!*interp || !RtAnimInterpolatorSetCurrentAnim(*interp, anim))
+                if (flags & (1 << i))
                 {
-                    RpUVAnimDestroy(anim);
-                    return NULL;
+                    RpUVAnim *anim;
+
+                    if (!_rwStreamReadSingleUVAnim(stream, &anim))
+                        return NULL;
+
+                    if (anim)
+                    {
+                        RtAnimInterpolator **interp = &matExt->interp[i];
+
+                        *interp = RtAnimInterpolatorCreate(RtAnimAnimationGetNumNodes(anim),
+                                                           anim->interpInfo->interpKeyFrameSize);
+                        if (!*interp || !RtAnimInterpolatorSetCurrentAnim(*interp, anim))
+                        {
+                            RpUVAnimDestroy(anim);
+                            return NULL;
+                        }
+                    }
                 }
             }
+
+            matExt = _rpUVAnimCreateConsistantMatrices(matExt);
+
+            return matExt ? stream : NULL;
         }
     }
 
-    matExt = _rpUVAnimCreateConsistantMatrices(matExt);
-
-    return matExt ? stream : NULL;
+    return NULL;
 }
 
 /* Draft (#353): one instruction differs: the game reloads matExt for the slot pointer as mov eax, [esp + 14h] /
