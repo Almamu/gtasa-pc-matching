@@ -1,5 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 470000,src/Game/Core/Init_overlay.cpp,?Pow@CMaths@@SAMMM@Z,matching,16,90,,,,
+5b9e40,src/Game/Core/Init_overlay.cpp,?From@CVehicleAnimGroup@@QAEXABV1@@Z,matching,112,90,,,,
+5b9eb0,src/Game/Core/Init_overlay.cpp,?Set@CVehicleAnimGroup@@QAEXCCHHPBM00@Z,matching,128,90,,,,
 5b9f30,src/Game/Core/Init_overlay.cpp,?SetPedGroupPed@CPopulation@@SAXHHH@Z,matching,32,90,,,,
 5b9f50,src/Game/Core/Init_overlay.cpp,?SetPedGroupPedIsEmpty@CPopulation@@SAXHH@Z,matching,32,90,,,,
 5b9f70,src/Game/Core/Init_overlay.cpp,?SetCarGroupCar@CPopulation@@SAXHHH@Z,matching,32,90,,,,
