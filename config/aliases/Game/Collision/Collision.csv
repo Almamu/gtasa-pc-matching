@@ -18,6 +18,7 @@ name,label
 ?IsThisVehicleSittingOnMe@CCollision@@SA_NPAVCVehicle@@0@Z,sub_4152c0
 ?LoadCollision@CColStore@@SAXVCVector@@_N@Z,_ZN9CColStore13LoadCollisionE7CVectorb
 ?ProcessLineTriangle@CCollision@@SA_NABVCColLine@@PBUCompressedVector@@ABVCColTriangle@@ABVCColTrianglePlane@@AAVCColPoint@@AAMPAVCStoredCollPoly@@@Z,sub_4140f0
+?ProcessSphereTriangle@CCollision@@SA_NABVCColSphere@@PBUCompressedVector@@ABVCColTriangle@@ABVCColTrianglePlane@@AAVCColPoint@@AAM@Z,sub_416ba0
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Shutdown@CColStore@@SAXXZ,_ZN9CColStore8ShutdownEv
 ?SphereCastVersusVsPoly@CCollision@@SA_NPAVCColSphere@@0PAVCColTriangle@@PAVCColTrianglePlane@@PAUCompressedVector@@@Z,sub_415cf0
@@ -88,6 +89,7 @@ __local_src_Game_Collision_Collision__HEADER_CONST_3_6,unk_858c04
 __local_src_Game_Collision_Collision__HEADER_CONST_50,unk_858c08
 __local_src_Game_Collision_Collision__MAX_HORIZ_MOUSE_ACCEL,unk_858c00
 __local_src_Game_Collision_Collision__MIN_HORIZONTAL_ACCEL,unk_9655e8
+__local_src_Game_Collision_Collision__WHEEL_LIFT_LIMIT,unk_858c0c
 __local_src_Game_Collision_Collision__gbTryDoubleSidedCollision,unk_9655e4
 __real@00000000,fZero
 __real@358637bd,unk_858c18

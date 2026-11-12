@@ -100,7 +100,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4181b0,src/Game/Collision/Collision.cpp,?SphereCastVsCaches@CCollision@@SA_NPAVCColSphere@@PAVCVector@@HPAVCColCacheEntry@@PAH2@Z,matching,976,90,8371d0,32,cc,8371d0
 418580,src/Game/Collision/Collision.cpp,?CalculateTrianglePlanes@CCollision@@SAXPAVCColModel@@@Z,matching,32,90,,,,
 4185a0,src/Game/Collision/Collision.cpp,?RemoveTrianglePlanes@CCollision@@SAXPAVCColModel@@@Z,matching,32,90,,,,
-4185c0,src/Game/Collision/Collision.cpp,?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,nonmatching,6464,90,,,,
+4185c0,src/Game/Collision/Collision.cpp,?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,matching,6464,90,,,,
 419f00,src/Game/Collision/Collision.cpp,?SphereCastVsEntity@CCollision@@SA_NPAVCColSphere@@0PAVCEntity@@@Z,matching,1696,90,8371f0,32,cc,8371f0
 41a5a0,src/Game/Collision/Collision.cpp,?SphereVsEntity@CCollision@@SA_NPAVCColSphere@@PAVCEntity@@@Z,matching,640,90,837210,32,cc,837210
 41a820,src/Game/Collision/Collision.cpp,?CheckCameraCollisionBuildings@CCollision@@SA_NHHPAVCColBox@@PAVCColSphere@@11@Z,matching,368,90,,,,
