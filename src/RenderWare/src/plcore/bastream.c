@@ -424,7 +424,10 @@ RwBool RwStreamClose(RwStream *stream, void *pData)
    call (early=434 against a limit of 105 at /d2inlS100). __forceinline on _rwStreamInitialize gets the inlining and the frame, but not the registers: the original
    keeps the result in esi, clearing it again at the start of each case, and 1 in ebp, where cl swaps the roles of
    eax/ecx, edi/ebp and esi. Testing the call's result the other way round made it worse. That's the 9044 tool's
-   inlining and register allocation (#438) */
+   inlining and register allocation (#438). Under VC6 it inlines _rwStreamInitialize by itself (350 bytes off, the same
+   size); the original clears esi at the start of the memory case, but StreamMemoryInitialize with a result set to NULL
+   first (348, 0x1e8 bytes against 0x200) or in its default case (292, but _rwStreamInitialize stops matching), and
+   Android's NULL in _rwStreamInitialize's default case, didn't get there */
 RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData)
 {
     RwStream *stream = (RwStream *)RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList),

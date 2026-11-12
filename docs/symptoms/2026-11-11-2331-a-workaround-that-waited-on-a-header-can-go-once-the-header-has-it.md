@@ -18,3 +18,10 @@ recording's speed in two locals, y declared first, so that the y speed loaded fi
 `CMaths::Sqrt(pVehState->GetSpeedX() * pVehState->GetSpeedX() + pVehState->GetSpeedY() * pVehState->GetSpeedY())`,
 loads y first by itself and matches. The other carctrl.cpp locals-count tags (#1328's 422620 and 42f3c0, #1696's
 42aeb0) didn't move with the pathfind.h getters' parentheses.
+
+**Two more with no named cause (2026-11-12, fm13):** some tags' natural forms just compare clean on a later main, the
+workaround's register or operand-order tie having moved with header changes since. `CPacketVehicleUpdate::Extract`
+(45ba90) and `CReplay::ProcessPedUpdate` (45ca70) match copying `pVehicle->GetMatrix()` / `pPed->GetMatrix()` without
+#1066's `(const CVehicle *)` cast, and `CVehicle::PossiblyDropFreeFallBombForPlayer` (6e07e0) matches Android's text
+outright (#1161's matrix reference, x-offset local and per-component sums gone). Retrying each tag's Android form on
+current main, before any new lever, is cheap: of about twenty such retries that day these three functions were the only ones to come right.

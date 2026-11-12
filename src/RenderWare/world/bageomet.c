@@ -392,10 +392,15 @@ RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTarge
 #ifdef NONMATCHING
 /* Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the geometry's distinct textures,
  * rasters and pipelines, which this counts in three lists as big as its material list, as RpWorldUnlock does.
- * Draft: the same code but for registers and the frame. The original keeps geometry in ebx, the build mesh in ebp
- * until the loop, then the texture index in edi and the raster in ebp, with all three counts in stack slots (a 0x24
- * frame); cl keeps geometry in ebp, the build mesh in ebx and the texture count in edi, and spills the raster (0x28).
- * The order of the declarations, and a static helper for the loop as RpWorldUnlock's draft has, change nothing useful. */
+ * Draft under VC6 (100 instructions of 203 off, by nd.py). The nested `if (buildMesh)` and `if (newMesh)` with one
+ * `return NULL` at the end give the original's layout: the failures share the NULL epilogue at the end, the mesh store
+ * falls into the `return geometry` one (an early `return NULL` for the build mesh got its own epilogue: 117 off).
+ * What's left is registers and the frame: the original keeps geometry in ebx, the build mesh in ebp until the loop,
+ * then the texture index in edi and the raster in ebp, with all three counts in stack slots (a 0x24 frame); VC6 keeps
+ * geometry in ebp, the build mesh in ebx and the texture count in edi, and spills the raster (0x28). VC6 gives the same
+ * bytes whatever the declaration order or place, with a static find-or-add helper for the three loops, and with an
+ * early `return geometry`; `raster = texture ? texture->raster : NULL` keeps the raster in a register but drops the
+ * original's `xor ebp, ebp` (88 off, 14 bytes short); Android's ?: for the strip flag is branchless (98 off). */
 RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 {
     RwUInt16 numTextures = 0;
@@ -408,11 +413,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
         RpMeshHeader *newMesh;
 
         buildMesh = _rpBuildMeshCreate(geometry->numTriangles);
-        if (!buildMesh)
+        if (buildMesh)
         {
-            return NULL;
-        }
-
         if (geometry->matList.numMaterials > 0)
         {
             RwInt32 size = geometry->matList.numMaterials * sizeof(void *);
@@ -493,13 +495,17 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
         {
             newMesh = _rpMeshOptimise(buildMesh, 0);
         }
-        if (!newMesh)
+        if (newMesh)
         {
-            _rpBuildMeshDestroy(buildMesh);
-            return NULL;
+            geometry->mesh = newMesh;
+
+            return geometry;
         }
 
-        geometry->mesh = newMesh;
+        _rpBuildMeshDestroy(buildMesh);
+        }
+
+        return NULL;
     }
 
     return geometry;
@@ -767,44 +773,44 @@ RwBool RpGeometryValidatePlugins(const RpGeometry *geometry)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* Matches by itself under VC6, but compiled in the matching build VC6 inlines it into RpGeometryStreamGetSize below (also
-   when defined after it), which the original calls (121 bytes). Static in the SDK's object, but on the stack, so it's
-   left external. */
+/* Static in the SDK's object, but on the stack, so it's left external. Android's text with the flags in a local: VC6
+   inlines the old draft's smaller body, and Android's own text, into RpGeometryStreamGetSize, where the original calls it */
 RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry)
 {
-    RwUInt32 size = sizeof(_rpGeometry);
-    RwUInt32 flags = geometry->flags;
+    RwInt32 size;
+    RwUInt32 flags;
+    RwInt32 i;
+
+    size = sizeof(_rpGeometry);
+    flags = RpGeometryGetFlags(geometry);
 
     if (!(flags & rpGEOMETRYNATIVE))
     {
-        RwInt32 numVertices = geometry->numVertices;
-        RwInt32 i;
-
-        if (numVertices)
+        if (geometry->numVertices)
         {
             if (flags & rpGEOMETRYPRELIT)
             {
-                size += numVertices * sizeof(RwRGBA);
+                size += geometry->numVertices * sizeof(RwRGBA);
             }
 
-            size += (geometry->numTexCoordSets * numVertices + geometry->numTriangles) * sizeof(RpTriangle);
+            size += sizeof(RwTexCoords) * geometry->numVertices * geometry->numTexCoordSets;
+            size += geometry->numTriangles * sizeof(RpTriangle);
         }
 
         for (i = 0; i < geometry->numMorphTargets; i++)
         {
-            const RpMorphTarget *morphTarget = &geometry->morphTarget[i];
+            RpMorphTarget *morphTarget = &geometry->morphTarget[i];
 
             size += sizeof(RwSphere) + sizeof(RwBool) * 2;
 
             if (morphTarget->verts)
             {
-                size += numVertices * sizeof(RwV3d);
+                size += geometry->numVertices * sizeof(RwV3d);
             }
 
             if (morphTarget->normals)
             {
-                size += numVertices * sizeof(RwV3d);
+                size += geometry->numVertices * sizeof(RwV3d);
             }
         }
     }
@@ -815,7 +821,6 @@ RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry)
 
     return size;
 }
-#endif
 
 RwUInt32 RpGeometryStreamGetSize(const RpGeometry *geometry)
 {
@@ -851,7 +856,6 @@ RpGeometryChunkInfo *_rpGeometryChunkInfoRead(RwStream *stream, RpGeometryChunkI
     return geometryChunkInfo;
 }
 
-#ifdef NONMATCHING
 /* Static in the SDK's object: how a triangle and a morph target are streamed */
 typedef struct _rpTriangle _rpTriangle;
 struct _rpTriangle
@@ -868,8 +872,8 @@ struct _rpMorphTarget
     RwBool normalsPresent;
 };
 
-/* Draft: the original gives each failure after the first its own pops-and-ret, returning the 0 left in eax, where cl
-   sends them to the first one's xor eax, eax (docs/decompiling.md, RwTextureStreamWrite) */
+/* Under VC6 each failure gets its own pops-and-ret as in the original. The native test of the morph target loop comes
+   first, as the original lays it out (Android tests !rpGEOMETRYNATIVE, which puts the zeros second) */
 const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *stream)
 {
     _rpGeometry geom;
@@ -952,15 +956,15 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 
         kf.boundingSphere = geometry->morphTarget[i].boundingSphere;
 
-        if (!(RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE))
-        {
-            kf.pointsPresent = geometry->morphTarget[i].verts ? TRUE : FALSE;
-            kf.normalsPresent = geometry->morphTarget[i].normals ? TRUE : FALSE;
-        }
-        else
+        if (RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE)
         {
             kf.pointsPresent = FALSE;
             kf.normalsPresent = FALSE;
+        }
+        else
+        {
+            kf.pointsPresent = geometry->morphTarget[i].verts ? TRUE : FALSE;
+            kf.normalsPresent = geometry->morphTarget[i].normals ? TRUE : FALSE;
         }
 
         RwMemRealToFloat32(&kf.boundingSphere, sizeof(kf.boundingSphere));
@@ -1001,7 +1005,6 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 
     return geometry;
 }
-#endif
 
 #ifdef NONMATCHING
 /* bamateri.c's */

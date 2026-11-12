@@ -212,10 +212,6 @@ _rwD3D9VSGetWorldMultiplyTransposeMatrix(void *worldMultiplyMatrix, const RwMatr
     D3D9MATRIXSETLASTROW(*(D3DMATRIX *)worldMultiplyMatrix);
 }
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original tests rwMATRIXINTERNALIDENTITY with and/cmp on a copy of the
-   flags, where cl always folds a one-bit test into `test`; it also pushes the transpose's arguments in each branch and stores
-   the last column from _44 down to _14 after them */
 void
 _rwD3D9VSGetWorldViewMultiplyTransposeMatrix(void *worldViewMultiplyMatrix, const RwMatrix *matrix)
 {
@@ -227,18 +223,21 @@ _rwD3D9VSGetWorldViewMultiplyTransposeMatrix(void *worldViewMultiplyMatrix, cons
         RwMatrixMultiply((RwMatrix *)&worldViewMatrix, D3D9ActiveTransform,
                          (const RwMatrix *)&_RwD3D9D3D9ViewTransform);
 
-        RwMatrixMultiply((RwMatrix *)&tmpMatrix, matrix, (const RwMatrix *)&worldViewMatrix);
+        RwMatrixMultiply((RwMatrix *)&tmpMatrix, (const RwMatrix *)&worldViewMatrix, matrix);
+
+        D3D9MATRIXSETLASTCOLUMN(tmpMatrix);
+
+        D3DXMatrixTranspose(worldViewMultiplyMatrix, &tmpMatrix);
     }
     else
     {
-        RwMatrixMultiply((RwMatrix *)&tmpMatrix, matrix, (const RwMatrix *)&_RwD3D9D3D9ViewTransform);
+        RwMatrixMultiply((RwMatrix *)&tmpMatrix, (const RwMatrix *)&_RwD3D9D3D9ViewTransform, matrix);
+
+        D3D9MATRIXSETLASTCOLUMN(tmpMatrix);
+
+        D3DXMatrixTranspose(worldViewMultiplyMatrix, &tmpMatrix);
     }
-
-    D3D9MATRIXSETLASTCOLUMN(tmpMatrix);
-
-    D3DXMatrixTranspose(worldViewMultiplyMatrix, &tmpMatrix);
 }
-#endif
 
 void
 _rwD3D9VSGetWorldNormalizedMultiplyTransposeMatrix(void *worldMultiplyMatrix, const RwMatrix *matrix)
@@ -275,18 +274,15 @@ _rwD3D9VSGetWorldNormalizedMultiplyTransposeMatrix(void *worldMultiplyMatrix, co
     D3D9MATRIXSETLASTROW(*(D3DMATRIX *)worldMultiplyMatrix);
 }
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original tests rwMATRIXINTERNALIDENTITY with and/cmp on a copy of the
-   flags, where cl always folds a one-bit test into `test`; it also pushes the transpose's arguments in each branch and
-   stores the last column from _44 down to _14 after them */
 void
 _rwD3D9VSGetWorldNormalizedViewMultiplyTransposeMatrix(void *worldViewMultiplyMatrix, const RwMatrix *matrix)
 {
-    __declspec(align(16)) D3DXMATRIX worldViewMatrix;
     __declspec(align(16)) D3DXMATRIX tmpMatrix;
 
     if (D3D9ActiveTransform != NULL && !D3D9MATRIXISIDENTITY(D3D9ActiveTransform))
     {
+        __declspec(align(16)) D3DXMATRIX worldViewMatrix;
+
         if (D3D9MATRIXISORTHONORMAL(D3D9ActiveTransform))
         {
             RwMatrixMultiply((RwMatrix *)&worldViewMatrix, D3D9ActiveTransform,
@@ -307,18 +303,21 @@ _rwD3D9VSGetWorldNormalizedViewMultiplyTransposeMatrix(void *worldViewMultiplyMa
                              (const RwMatrix *)&_RwD3D9D3D9ViewTransform);
         }
 
-        RwMatrixMultiply((RwMatrix *)&tmpMatrix, matrix, (const RwMatrix *)&worldViewMatrix);
+        RwMatrixMultiply((RwMatrix *)&tmpMatrix, (const RwMatrix *)&worldViewMatrix, matrix);
+
+        D3D9MATRIXSETLASTCOLUMN(tmpMatrix);
+
+        D3DXMatrixTranspose(worldViewMultiplyMatrix, &tmpMatrix);
     }
     else
     {
-        RwMatrixMultiply((RwMatrix *)&tmpMatrix, matrix, (const RwMatrix *)&_RwD3D9D3D9ViewTransform);
+        RwMatrixMultiply((RwMatrix *)&tmpMatrix, (const RwMatrix *)&_RwD3D9D3D9ViewTransform, matrix);
+
+        D3D9MATRIXSETLASTCOLUMN(tmpMatrix);
+
+        D3DXMatrixTranspose(worldViewMultiplyMatrix, &tmpMatrix);
     }
-
-    D3D9MATRIXSETLASTCOLUMN(tmpMatrix);
-
-    D3DXMatrixTranspose(worldViewMultiplyMatrix, &tmpMatrix);
 }
-#endif
 
 void
 _rwD3D9VSGetWorldNormalizedTransposeMatrix(void *worldMatrix)
@@ -413,10 +412,6 @@ _rwD3D9VSGetNormalInLocalSpace(const RwV3d *normalWorldSpace, RwV3d *normalLocal
     }
 }
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original tests rwMATRIXINTERNALIDENTITY with and/cmp on a copy of the
-   flags, where cl always folds a one-bit test into `test`; it also keeps the flags in esi and gives each way through its own call
-   to D3DXVec3TransformCoord and its own epilogue, where cl merges them */
 void
 _rwD3D9VSGetPointInLocalSpace(const RwV3d *pointWorldSpace, RwV3d *pointLocalSpace)
 {
@@ -427,15 +422,17 @@ _rwD3D9VSGetPointInLocalSpace(const RwV3d *pointWorldSpace, RwV3d *pointLocalSpa
             if (D3D9MATRIXISORTHONORMAL(D3D9ActiveTransform))
             {
                 D3D9MatrixInvertOrthoNormalized((RwMatrix *)&D3D9InverseTransform, D3D9ActiveTransform);
+
+                D3D9ActiveInverseTransform = &D3D9InverseTransform;
             }
             else
             {
                 RwMatrixInvert((RwMatrix *)&D3D9InverseTransform, D3D9ActiveTransform);
 
                 D3D9MATRIXSETLASTCOLUMN(D3D9InverseTransform);
-            }
 
-            D3D9ActiveInverseTransform = &D3D9InverseTransform;
+                D3D9ActiveInverseTransform = &D3D9InverseTransform;
+            }
         }
         else
         {
@@ -450,10 +447,11 @@ _rwD3D9VSGetPointInLocalSpace(const RwV3d *pointWorldSpace, RwV3d *pointLocalSpa
     }
     else
     {
-        *pointLocalSpace = *pointWorldSpace;
+        pointLocalSpace->x = pointWorldSpace->x;
+        pointLocalSpace->y = pointWorldSpace->y;
+        pointLocalSpace->z = pointWorldSpace->z;
     }
 }
-#endif
 
 void
 _rwD3D9VSGetRadiusInLocalSpace(RwReal radiusWorldSpace, RwReal *radiusLocalSpace)

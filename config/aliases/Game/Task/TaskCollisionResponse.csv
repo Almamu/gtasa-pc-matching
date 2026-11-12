@@ -165,6 +165,7 @@ name,label
 ?ms_fVehiclePosChangedThresholdSq@CTaskComplexWalkRoundCar@@2MB,unk_86f140
 ?ms_iDownTime@CTaskComplexHitPedWithCar@@2MB,unk_86f118
 ?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 __local_src_Game_Task_TaskCollisionResponse_?min_dot@?7??CreateFirstSubTask@CTaskComplexWalkRoundObject@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_86f420
 __real@00000000,fZero
 __real@322bcc77,unk_86f360
@@ -178,6 +179,9 @@ __real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
 __real@3f333333,unk_858cb0
 __real@3f400000,unk_858f34
+__real@3f59999a,unk_862e1c
+__real@3f666666,unk_858c20
+__real@3f7d70a4,unk_862cd0
 __real@3f800000,fOne
 __real@3ff921fb60000000,unk_86f418
 __real@40000000,unk_858ca0
@@ -187,5 +191,7 @@ __real@41200000,unk_85862c
 __real@42a00000,unk_858a14
 __real@437a0000,unk_859f80
 __real@48435000,unk_86c688
+__real@be4ccccd,unk_858fdc
 __real@bf4ccccd,unk_858c9c
 __real@c2700000,unk_86ebc4
+__real@c2c80000,unk_859014

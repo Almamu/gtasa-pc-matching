@@ -375,8 +375,7 @@ RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2
 }
 #endif
 
-#ifdef NONMATCHING
-/* Inlined into RxPipelineNodeCloneDefinition, its only caller, so it goes with it */
+/* Inlined into RxPipelineNodeCloneDefinition, its only caller */
 static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *clusterDef)
 {
     RwUInt32 n, result = (RwUInt32)-1;
@@ -392,7 +391,6 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
 
     return result;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. Only the registers differ: the original keeps result in
@@ -652,34 +650,35 @@ static __forceinline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its compiler keeps cluster2add in ebx and node in edi,
- * pushing ebx, esi and edi, and duplicates the _NodeClone call into the end of the search loop; cl uses esi and edi
- * only and shares one call. Testing the search's result in the if, or a clusteralreadypresent flag tested after the
- * search, doesn't get closer. It's 0x19 bytes short. */
 RxNodeDefinition *RxPipelineNodeCloneDefinition(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
     RxNodeDefinition *result = NULL;
 
     if (node != NULL)
     {
+        /* PC tests the flag after the search, where Android returns NULL from in it: the original's NULL comes from
+           result */
+        RwBool clusteralreadypresent = FALSE;
+
         if (cluster2add != NULL)
         {
             RwUInt32 clusterindex = IoSpecSearchForCluster(&node->nodeDef->io, cluster2add);
-            RwBool clusteralreadypresent = (clusterindex != (RwUInt32)-1);
 
-            if (clusteralreadypresent)
+            /* FAKEMATCH (#1876): Android sets the flag from the compare */
+            if (clusterindex != (RwUInt32)-1)
             {
-                return NULL;
+                clusteralreadypresent = TRUE;
             }
         }
 
-        result = _NodeClone(node, cluster2add);
+        if (!clusteralreadypresent)
+        {
+            result = _NodeClone(node, cluster2add);
+        }
     }
 
     return result;
 }
-#endif
 
 RwUInt32 *RxPipelineNodeFindOutputByName(RxPipelineNode *node, const RwChar *outputname)
 {

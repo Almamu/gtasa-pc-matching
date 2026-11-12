@@ -902,6 +902,10 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 // for the next randomf here, and the sky colour sum loads the bottom colours first in the original. The ternary
 // GetPosition (or an if/return one) gives 1007 bytes; braces, the test turned round or a CMatrix local don't move the
 // lea, nor do parentheses round any single-line assignment
+// (p2f) The original's arms both put the position's address in esi (lea esi, [edi + 4] in the else) before their own
+// push / lea ecx / call: a pointer or reference local for it, set by a ternary or an if/else, or GetPosition() gives one
+// call after the join (1007 bytes); the pointer set and used in each arm, a CMatrix local, the test turned round: 592.
+// A parentheses search found nothing
 void CClouds::VolumetricCloudsRender()
 {
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
@@ -1501,6 +1505,8 @@ void CClouds::RenderHorizon()
 // forward to a shared return 0 and gives a plain and eax, 1. Not tried: the three flags as an inlined helper's arguments.
 // Also tried (n3c2): the tests as separate ifs, one && chain, nested; the last flag as (UInt8)/(bool) casts, `!= 0`, a fourth
 // struct member or a UInt8 local: cl folds the movzx every time
+// (p2f) The last flag as (UInt8)(ShadeCaps >> 9) & 1 or through a bool8 local, `(ShadeCaps & 0x200) != 0` with plain
+// bool locals (42 bytes), the && test positive around the flag's return: no change
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();

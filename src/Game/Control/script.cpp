@@ -882,11 +882,7 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
     float MaxX, MaxY, MaxZ;
     Int16 NumberOfEnts;
 
-    // FAKEMATCH (#745): CCamera::IsSphereVisible(NewCoords, fRadiusForOffScreenChecks) written out, as the original
-    // inlines it here
-    if (TheCamera.IsSphereVisible(NewCoords, fRadiusForOffScreenChecks, &TheCamera.m_matInverse) ||
-        (TheCamera.m_bMirrorActive &&
-         TheCamera.IsSphereVisible(NewCoords, fRadiusForOffScreenChecks, &TheCamera.m_matMirrorInverse)))
+    if (TheCamera.IsSphereVisible(NewCoords, fRadiusForOffScreenChecks))
         return false;
 
     MinX = NewCoords.x - fRadiusForOffScreenChecks;
@@ -901,12 +897,15 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
     CWorld::FindMissionEntitiesIntersectingCube(CVector(MinX, MinY, MinZ), CVector(MaxX, MaxY, MaxZ), &NumberOfEnts, 2,
                                                 NULL, true, true, true);
 
-    if (NumberOfEnts != 0)
-        return false;
-
-    CCarCtrl::SetCoordsOfScriptCar(pVehicle, NewCoords.x, NewCoords.y, NewCoords.z, true, true);
-    pVehicle->SetHeading(NewHeading * PI / 180.0f);
-    return true;
+    // FAKEMATCH (#1883): the last test turned round, where Android returns false early, so that the inlined
+    // IsSphereVisible's return false shares the copy at the end as in the original
+    if (NumberOfEnts == 0)
+    {
+        CCarCtrl::SetCoordsOfScriptCar(pVehicle, NewCoords.x, NewCoords.y, NewCoords.z, true, true);
+        pVehicle->SetHeading(NewHeading * PI / 180.0f);
+        return true;
+    }
+    return false;
 }
 
 // Equivalent: the protection rewrote the original: the pool's flag test is `cmp byte ptr [edx + eax], bl` with base and index

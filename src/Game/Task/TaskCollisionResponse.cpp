@@ -429,9 +429,6 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
-#ifdef NONMATCHING
-// the original puts the TASK_FINISHED block right after the first compares and the hurt case last; this puts the
-// default return first, whatever order the cases are written in.
 CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pTask = NULL;
@@ -440,7 +437,7 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_HURT_PED_WITH_CAR:
         if (!((CTaskSimpleHurtPedWithCar *)m_pSubTask)->WillKillPed())
             pTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
-        break;
+        return pTask;
 
     case CTaskTypes::TASK_NONE:
     case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
@@ -452,7 +449,6 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
     }
     return pTask;
 }
-#endif
 
 CTask *CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
 {
@@ -592,8 +588,8 @@ void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
     CPad::GetPad(0)->StartShake(40000 / nTime, nTime, 0);
 }
 
-#ifdef NONMATCHING
-// not worked through: the frame and the order of the constants differ (data at 31bb).
+// PC sets the push direction and the hit type at the top of each branch (the run-over test's at the top of its block),
+// with the rammed type as the default, and the hit-zone cases run head, midsection, left and right arm
 bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
 {
     const CVector &vPedPos = pPed->GetPosition();
@@ -606,7 +602,8 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     const float fDistLong = DotProduct(vDiff, mat.GetForward());
     const float fDistVert = DotProduct(vDiff, mat.GetUp());
 
-    const float fForwardSpeed = DotProduct(m_pVehicle->m_vecMoveSpeed, mat.GetForward());
+    // FAKEMATCH (#1873): parentheses round the lone DotProduct call order the stores of the car's dimensions
+    const float fForwardSpeed = (DotProduct(mat.GetForward(), m_pVehicle->m_vecMoveSpeed));
 
     const float fCarWidth = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().x;
     const float fCarLengthToFront = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().y;
@@ -616,7 +613,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     int iPedHitSide = CPedGeometryAnalyser::ComputePedHitSide(*pPed, *m_pVehicle);
 
     int iPedPushDir;
-    eWeaponType eHitType;
+    eWeaponType eHitType = WEAPONTYPE_RAMMEDBYCAR;
     if (CMaths::Abs(fDistLat) > fCarWidth * 0.99f)
     {
         if (fDistLat > 0.0f)
@@ -627,19 +624,19 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
         const float fCarLength = fForwardSpeed > 0.0f ? fCarLengthToFront : fCarLengthToBack;
         if (CMaths::Abs(fDistLong) < CMaths::Abs(fCarLength * 0.85f))
         {
+            eHitType = WEAPONTYPE_RUNOVERBYCAR;
             pPed->m_vecMoveSpeed = m_pVehicle->m_vecMoveSpeed * 0.9f;
             pPed->m_vecMoveSpeed.z = 0.0f;
             if (CLocalisation::KnockDownPeds())
                 m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(119, 0.0f);
             if (iPedHitSide == 1 || iPedHitSide == 3)
                 iPedHitSide = 0;
-            eHitType = WEAPONTYPE_RUNOVERBYCAR;
         }
-        else
-            eHitType = WEAPONTYPE_RAMMEDBYCAR;
     }
     else if (fDistVert > 0.1f)
     {
+        iPedPushDir = 4;
+        eHitType = WEAPONTYPE_RAMMEDBYCAR;
         const CMatrix &mat = m_pVehicle->GetMatrix();
         const CVector &vForward = mat.GetForward();
         const CVector &vUp = mat.GetUp();
@@ -691,19 +688,17 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
         pPed->m_vecMoveSpeed = vRiseVelocity;
 
         DamageCarBonnet(pPed);
-        iPedPushDir = 4;
-        eHitType = WEAPONTYPE_RAMMEDBYCAR;
     }
     else
     {
+        iPedPushDir = 5;
+        eHitType = WEAPONTYPE_RUNOVERBYCAR;
         pPed->m_vecMoveSpeed = m_pVehicle->m_vecMoveSpeed * 0.9f;
         pPed->m_vecMoveSpeed.z = 0.0f;
         if (iPedHitSide == 1 || iPedHitSide == 3)
             iPedHitSide = 0;
         if (CLocalisation::KnockDownPeds())
             m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(119, 0.0f);
-        iPedPushDir = 5;
-        eHitType = WEAPONTYPE_RUNOVERBYCAR;
     }
 
     CEventVehicleHitAndRun globalEvent(pPed, m_pVehicle);
@@ -716,14 +711,14 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     case 5:
         event.SetHitZone(PED_SPHERE_HEAD);
         break;
+    case 4:
+        event.SetHitZone(PED_SPHERE_MIDSECTION);
+        break;
     case 1:
         event.SetHitZone(PED_SPHERE_UPPERARM_L);
         break;
     case 3:
         event.SetHitZone(PED_SPHERE_UPPERARM_R);
-        break;
-    case 4:
-        event.SetHitZone(PED_SPHERE_MIDSECTION);
         break;
     }
     if (event.AffectsPed(pPed))
@@ -744,7 +739,6 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     m_pVehicle->ApplyMoveForce(vForce);
     return true;
 }
-#endif
 
 // PC's assigns the bonnet's speed in each branch, with no local
 void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
@@ -1808,6 +1802,7 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed *pPed)
 // the same size as the original's 0x1d0 once the distances use CMaths::Abs (ABS evaluated each twice) and the side
 // test is `== 2` first; the prologue saves one register fewer, ComputeEntityBoundingBoxPlanes' z goes through a
 // register, and the two dive-direction copies are laid out after the return instead of before it.
+// Also tried (n4b): the left/right test as >= or a ternary, either side order, ABS: no better
 CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->m_pAttachToEntity)

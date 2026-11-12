@@ -1821,10 +1821,6 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const
     }
 }
 
-#ifdef NONMATCHING
-// 64 bytes off, all frame layout: the original's frame is 4 bytes bigger (0x24), keeps pResult and x in it and
-// NearestDist in Coors's dead argument slot, where this keeps NearestDist in the frame and pResult in that slot. Tried
-// the two locals the other way round, at the top of the function, and declared apart from their values
 CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors, float Range, bool Dist2D,
                                          bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                          bool bCheckDummies)
@@ -1848,8 +1844,10 @@ CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors,
 
             if (bCheckBuildings)
             {
-                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapBuildingPtrList(), Coors, Range, Dist2D,
-                                                  &pResult, &NearestDist);
+                // the buildings' search is the one that passes the nearest distance so far as its range (the original
+                // pushes NearestDist here, Range in the other four)
+                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapBuildingPtrList(), Coors, NearestDist,
+                                                  Dist2D, &pResult, &NearestDist);
             }
             if (bCheckVehicles)
             {
@@ -1876,7 +1874,6 @@ CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors,
 
     return pResult;
 }
-#endif
 
 void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list, const CVector &Coors, float Range,
                                                bool Dist2D, CEntity **ppResult, float *pNearestDist)

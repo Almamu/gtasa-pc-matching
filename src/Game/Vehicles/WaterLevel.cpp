@@ -2630,10 +2630,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, 
                                                 Int32 X3, Int32 Y3, CRenPar P3)
 {
     CVector CenterPos = CVector((X1 + X2 + X3) * 0.3333333f, (Y1 + Y2 + Y3) * 0.3333333f, P1.m_Z);
-    float Radius = (X2 - X1) * 0.71f;
-    // FAKEMATCH (#745): CCamera::IsSphereVisible(CenterPos, Radius) written out, as the original inlines it here
-    if (!TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matInverse) &&
-        (!TheCamera.m_bMirrorActive || !TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matMirrorInverse)))
+    if (!TheCamera.IsSphereVisible(CenterPos, (X2 - X1) * 0.71f))
         return;
 
     Int32 SizeInPolys = (X2 - X1) / 2;
@@ -2690,9 +2687,9 @@ void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int
 
 #ifdef NONMATCHING
 // PC draws the second layer too. The original has SplitWaterRectangleAlongYLine's body in place, calling
-// CRenPar::Interpolate out of line; cl won't inline it (its cost is 703 with its Interpolates inlined), and writing the
-// body out by hand as RenderWaterRectangle has it (FAKEMATCH #1685) gives the right calls and registers but a frame
-// 0x18 bytes bigger, and the size and poly counts go to memory where the original keeps XSizeInPolys in ebp
+// CRenPar::Interpolate out of line, which cl gives with that function defined after this one, as it is; the frame is
+// still 0x18 bytes bigger (0x6ef bytes against 0x6b0), and the size and poly counts go to memory where the original
+// keeps XSizeInPolys in ebp
 void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
                                                  CRenPar P3, CRenPar P4)
 {
@@ -2700,9 +2697,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
     float dX = (MaxX - MinX) * 0.5f;
     float dY = (Y1 - Y2) * 0.5f;
     float Radius = CMaths::Sqrt(dX * dX + dY * dY);
-    // FAKEMATCH (#745): CCamera::IsSphereVisible(CenterPos, Radius) written out, as the original inlines it here
-    if (!TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matInverse) &&
-        (!TheCamera.m_bMirrorActive || !TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matMirrorInverse)))
+    if (!TheCamera.IsSphereVisible(CenterPos, Radius))
         return;
 
     Int32 MinY, MaxY;
@@ -2745,19 +2740,6 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
     }
 }
 #endif
-
-// nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
-// with CRenPar::Interpolate called out of line there
-void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                                CRenPar P2, CRenPar P3, CRenPar P4)
-{
-    float I = (float)(SplitY - Y1) / (float)(Y2 - Y1);
-
-    RenderWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, I),
-                         CRenPar::Interpolate(P2, P4, I));
-    RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
-                         P4);
-}
 
 void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3,
                                        CRenPar P4)
@@ -2803,34 +2785,32 @@ void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y
 
     if (MinY < CameraRangeMinY && MaxY > CameraRangeMinY)
     {
-        // FAKEMATCH (#1685): SplitWaterRectangleAlongYLine(CameraRangeMinY, ...) written out. The original has its body
-        // here with CRenPar::Interpolate called out of line, which cl won't do from the call (its cost is over the
-        // limit); the split line is read from the global until the first call and from a local after it, as the
-        // inlined parameter would be
-        Int32 SplitY = CameraRangeMinY;
-        float I = ((float)(CameraRangeMinY - Y1)) / (Y2 - Y1);
-
-        RenderWaterRectangle(MinX, MaxX, Y1, CameraRangeMinY, P1, P2, CRenPar::Interpolate(P1, P3, I),
-                             CRenPar::Interpolate(P2, P4, I));
-        RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I),
-                             CRenPar::Interpolate(P2, P4, I), P3, P4);
+        SplitWaterRectangleAlongYLine(CameraRangeMinY, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
         return;
     }
 
     if (MaxY > CameraRangeMaxY && MinY < CameraRangeMaxY)
     {
-        // FAKEMATCH (#1685): as above
-        Int32 SplitY = CameraRangeMaxY;
-        float I = ((float)(CameraRangeMaxY - Y1)) / (Y2 - Y1);
-
-        RenderWaterRectangle(MinX, MaxX, Y1, CameraRangeMaxY, P1, P2, CRenPar::Interpolate(P1, P3, I),
-                             CRenPar::Interpolate(P2, P4, I));
-        RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I),
-                             CRenPar::Interpolate(P2, P4, I), P3, P4);
+        SplitWaterRectangleAlongYLine(CameraRangeMaxY, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
         return;
     }
 
     RenderHighDetailWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+}
+
+// nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
+// with CRenPar::Interpolate called out of line there. Defined after them, as Android has it, cl inlines it there before
+// compiling it (cost78=0), and leaves the Interpolates inside it as calls; defined before them, its cost with the
+// Interpolates inlined (706) is over the limit and it stays a call, as SplitWaterRectangleAlongXLine does
+void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
+                                                CRenPar P2, CRenPar P3, CRenPar P4)
+{
+    float I = (float)(SplitY - Y1) / (float)(Y2 - Y1);
+
+    RenderWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, I),
+                         CRenPar::Interpolate(P2, P4, I));
+    RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
+                         P4);
 }
 
 #ifdef NONMATCHING
@@ -2998,6 +2978,7 @@ extern "C"
 // the same instructions, with RenderAndEmptyRenderBuffer inlined as in the original, but the original keeps TimeAngle
 // in another stack slot and loads fAlphaA before aAlphaFade[nCurrentSlice + 1] for the second vertex; swapping the
 // product's operands or the declarations changes nothing
+// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
 void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fWidthA,
                                     float &fWidthB, float &fAlphaA, float &fAlphaB, float &fWakeZ)
 {
