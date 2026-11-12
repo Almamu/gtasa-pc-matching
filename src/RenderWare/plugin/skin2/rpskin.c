@@ -13,10 +13,9 @@ static RwBool ToonPluginIsAttached(void)
     return RwEngineGetPluginOffset(rwID_TOONPLUGIN) != -1;
 }
 
-/* FAKEMATCH (#527): SkinAtomicAttachBestPipeForAttachedPlugins and SkinAtomicSetup are plain statics in Android. The SDK's
-   rpskin.obj has no copy of either, as its compiler inlined them into SkinAtomicAlways, SkinAtomicRights and
-   RpSkinAtomicSetType; cl 13 only does that when they're __forceinline */
-static __forceinline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RpSkinType type)
+/* The SDK's rpskin.obj has no copy of these two: VC6 inlines them into SkinAtomicAlways, SkinAtomicRights and
+   RpSkinAtomicSetType */
+static RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RpSkinType type)
 {
     if (!MatfxPluginIsAttached() && type == rpSKINTYPEMATFX)
         type = rpSKINTYPEGENERIC;
@@ -26,7 +25,7 @@ static __forceinline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtom
     return _rpSkinPipelinesAttach(atomic, type);
 }
 
-static __forceinline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type)
+static RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type)
 {
     RpGeometry *geometry;
 
