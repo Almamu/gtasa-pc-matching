@@ -287,10 +287,8 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
     return stream;
 }
 
-#ifdef NONMATCHING
-/* The SDK's bamesh.obj has the game's bytes. Its compiler (48 build 9044) pushes ebx, ebp, esi and edi on entry with a
- * 0x420 frame, keeps the current mesh in a stack slot and gives the first failed read its own epilogue; cl 13 pushes them
- * after the first read with a 0x41c frame, keeps the mesh in ebp and shares one failure epilogue at the end. */
+/* source is set at its declaration: assigned after the read, VC6 keeps the mesh in ebp and copies through eax (0x41c
+ * frame) where the original copies through esi and keeps the mesh in a stack slot (0x420) */
 RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterialList *matList)
 {
     binMeshHeader bmh;
@@ -343,7 +341,7 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
                 while (remainingIndices > 0)
                 {
                     RpIndexBuffer IndexBuffer;
-                    RwInt32 *source;
+                    RwInt32 *source = (RwInt32 *)IndexBuffer;
                     RwUInt32 readIndices =
                         remainingIndices < rpINDEXBUFFERLENGTH ? remainingIndices : rpINDEXBUFFERLENGTH;
                     RwUInt32 i;
@@ -353,7 +351,6 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
 
                     remainingIndices -= readIndices;
 
-                    source = (RwInt32 *)IndexBuffer;
                     for (i = 0; i < readIndices; i++)
                         *meshIndices++ = (RxVertexIndex)*source++;
                 }
@@ -365,7 +362,6 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
 
     return meshHeader;
 }
-#endif
 
 RwInt32 _rpMeshSize(const RpMeshHeader *meshHeader, const void *object)
 {
