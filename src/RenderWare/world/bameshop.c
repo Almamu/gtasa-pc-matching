@@ -785,7 +785,11 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x4c bytes to cl 13's 0x48, and registers differ throughout. */
+/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x4c bytes to cl 13's 0x48, and registers differ throughout.
+ * (rw5a, VC6) 186 -> 124 instructions by nd.py with the edge counts tested `>= 2` (the original's cmp 2; jl) and
+ * currentAttempt set from preprocess with a ?: at the top of each pass (the original works it out there with neg/sbb
+ * into its own slot, before bestOffset). Left: the frame (0x48 against 0x4c), a zero register (ecx) the original
+ * keeps through the bin tests, and the attempt switch's `% 3`, which the original shares between its cases. */
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
@@ -841,6 +845,7 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
 
     while (trisUsed < numTris)
     {
+        currentAttempt = preprocess ? 0 : 3;
         bestOffset = 0;
         if (binListArray[0].head)
         {
@@ -875,15 +880,15 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
                 i++;
             }
 
-            if (EDGEAVAIL(binListArray[i].head->edge[2]) > 1 && EDGEAVAIL(binListArray[i].head->edge[1]) > 1)
+            if (EDGEAVAIL(binListArray[i].head->edge[2]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[1]) >= 2)
             {
                 bestOffset = 1;
             }
-            else if (EDGEAVAIL(binListArray[i].head->edge[0]) > 1 && EDGEAVAIL(binListArray[i].head->edge[2]) > 1)
+            else if (EDGEAVAIL(binListArray[i].head->edge[0]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[2]) >= 2)
             {
                 bestOffset = 2;
             }
-            else if (EDGEAVAIL(binListArray[i].head->edge[1]) > 1 && EDGEAVAIL(binListArray[i].head->edge[0]) > 1)
+            else if (EDGEAVAIL(binListArray[i].head->edge[1]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[0]) >= 2)
             {
                 bestOffset = 0;
             }
@@ -916,14 +921,6 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
             cacheOffset = bestOffset;
             bestSize = 0;
             trisUsedTemp = trisUsed;
-            if (preprocess)
-            {
-                currentAttempt = 0;
-            }
-            else
-            {
-                currentAttempt = 3;
-            }
         nextAttempt:
             trisUsed = trisUsedTemp;
             for (j = 0; j < numTris; j++)
