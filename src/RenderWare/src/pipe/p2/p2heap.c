@@ -416,12 +416,10 @@ void RxHeapFree(RxHeap *heap, void *block)
     }
 }
 
-/* FAKEMATCH (#1967): Android returns HeapAllocFrom's result directly; the result local makes the body big enough that
- * VC6 calls RxHeapAlloc from RxHeapRealloc, as the original does */
+/* The count is tested as --n != 0: VC6's /Ob2 weighs the explicit compare, and with it RxHeapAlloc is big enough that
+ * RxHeapRealloc calls it, as the original does (Android's bare --n is inlined there, #1967) */
 void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 {
-    void *result;
-
     size = (size + 31) & ~31;
 
     {
@@ -435,12 +433,11 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
             if (freeEntry->size >= size)
             {
                 heap->dirty = TRUE;
-                result = HeapAllocFrom(heap, freeEntry, size);
-                return result;
+                return HeapAllocFrom(heap, freeEntry, size);
             }
 
             freeEntry--;
-        } while (--n);
+        } while (--n != 0);
 
         {
             rxHeapBlockHeader *blockHdr = HeapGrow(heap, size);
@@ -448,8 +445,7 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
             if (blockHdr != NULL)
             {
                 heap->dirty = TRUE;
-                result = HeapAllocFrom(heap, blockHdr->freeEntry, size);
-                return result;
+                return HeapAllocFrom(heap, blockHdr->freeEntry, size);
             }
         }
     }
@@ -459,7 +455,7 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 }
 
 /* The SDK's p2heap.obj (48 build 9044) has the game's bytes. It calls RxHeapAlloc, which VC6 inlines here unless its
- * body is a little bigger than Android's (RxHeapAlloc's result local); it builds the shrunk or shifted part from
+ * body is a little bigger than Android's (RxHeapAlloc's --n != 0); it builds the shrunk or shifted part from
  * blockHdr + 1, as HeapAllocFrom does, and HeapReallocSmaller negates delta once, where Android writes -delta twice
  * (VC6 then folds the size to 0xffffffe0 - delta) */
 void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)

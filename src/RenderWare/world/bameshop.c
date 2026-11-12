@@ -1748,7 +1748,8 @@ static RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, Rw
     {
         for (j = 0; j < 3; j++)
         {
-            /* FAKEMATCH (#1854): Android tests numVertices < vertIndex[j] */
+            /* the index first, as the original's cmp eax, esi has it: VC6 keeps a compare's operands in the source's
+               order (Android's numVertices < vertIndex[j] gives cmp esi, eax, #1854) */
             if (triangles[i]->vertIndex[j] > numVertices)
             {
                 numVertices = triangles[i]->vertIndex[j];
@@ -1765,7 +1766,8 @@ static RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, Rw
 
     edges = (_rpTriStripEdge *)RwMalloc(numTriangles * 3 * sizeof(_rpTriStripEdge),
                                         rwMEMHINTDUR_FUNCTION | rwID_MESHMODULE);
-    /* FAKEMATCH (#1854): Android sets nextEdge after poly and edge */
+    /* set here, between the two RwMallocs, where the original stores it; VC6 doesn't move the store across a call, and
+       Android's, after poly and edge, is stored after the mesh's RwMalloc in another slot (#1854) */
     nextEdge = edges;
 
     mesh = (RpTriStripMesh *)RwMalloc(
