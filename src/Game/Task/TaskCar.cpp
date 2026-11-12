@@ -216,22 +216,12 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
     // PC has no branch for TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE, where Android reads the pad and does nothing
 }
 
-#ifdef NONMATCHING
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators, also scoring branch targets: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 2 bytes.
 // The vehicle the camera has to keep clear of, while the ped is at or in it. PC tests the types one by one in this
-// order, where Android has a switch
-// Draft: the tests and both returns are the original's, but the original lays out the `return NULL` right after the
-// last test and `return m_pTargetVehicle` after it, where cl puts the vehicle's return first and ends the chain with a
-// `jne`; with `||`, `&&`/`!=`, a result variable, a `?:`, separate `if`s and early returns it stayed 2 bytes long
-// Also unchanged (2026-11-11): the null tests as an early return with a != chain or !(== chain) returning NULL, and
-// else/return NULL inside the outer if.
-// Also tried (2026-11-11 p2e): an else-if chain of returns (with or without a final else), if/else returns at both
-// levels, `if (!(...)) return NULL;` before the vehicle's return, a flag set in the chain, and a switch (a search tree).
+// order, where Android has a switch; a flag set by the tests and checked once gives the original's layout (the
+// `return NULL` right after the last test, the vehicle's return after it)
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
+    bool bAvoid = false;
     if (m_pTargetVehicle && GetSubTask())
     {
         const int nSubTaskType = GetSubTask()->GetTaskType();
@@ -247,14 +237,16 @@ CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_GET_IN ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE ||
-            nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_ALIGN ||
+            nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE ||
+            nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_ALIGN ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER)
-            return m_pTargetVehicle;
+            bAvoid = true;
     }
-    return NULL;
+    if (!bAvoid)
+        return NULL;
+    return m_pTargetVehicle;
 }
-#endif
 
 bool CTaskComplexEnterCar::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
