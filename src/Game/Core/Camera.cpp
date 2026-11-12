@@ -1,3 +1,13 @@
+// FAKEMATCH: CCam::Process_DW_CamManCam (51b120) keeps the original's stack slots, and ProcessArrestCamOne (518500)
+// its code, only with this many declarations ahead of the includes (24 to 40 work for both); the count that
+// works changes with the headers Camera.cpp reads (symptoms 2026-11-12-1009 and 1052), as with Stats.cpp's #1259 pad
+struct CameraPad0; struct CameraPad1; struct CameraPad2; struct CameraPad3; struct CameraPad4;
+struct CameraPad5; struct CameraPad6; struct CameraPad7; struct CameraPad8; struct CameraPad9;
+struct CameraPad10; struct CameraPad11; struct CameraPad12; struct CameraPad13; struct CameraPad14;
+struct CameraPad15; struct CameraPad16; struct CameraPad17; struct CameraPad18; struct CameraPad19;
+struct CameraPad20; struct CameraPad21; struct CameraPad22; struct CameraPad23; struct CameraPad24;
+struct CameraPad25; struct CameraPad26; struct CameraPad27; struct CameraPad28; struct CameraPad29;
+struct CameraPad30; struct CameraPad31;
 #include "Camera.h"
 #include "General.h"
 #include "Timer.h"
