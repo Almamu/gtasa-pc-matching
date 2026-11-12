@@ -2482,7 +2482,11 @@ void CWorld::RemoveStaticObjects()
 // `list` argument slot), and never reads them: something that took their addresses was compiled out after the stores
 // were placed. Here every copy is dead and goes, leaving 0x2e bytes against 0x80. An empty comparison, a sprintf and
 // a squared distance didn't bring them back, nor did `__assume` of the comparison, an empty inline taking the positions
-// and model index by value, or `CVector posn; posn = ...;`.
+// and model index by value, or `CVector posn; posn = ...;`. The stores do come back once the locals' addresses are
+// taken in code cl only drops later (`bool bDebug = false;` and `if (bDebug) CDebug::DebugLine3D(posn, posn2, ...)`:
+// 0x77 bytes), and both positions share one slot only when they're one variable (`posn = pEntity2->GetPosition();` in
+// the inner loop, with `&mi` handed to the same dead call: 0x81 bytes, the stores still after the next pointer's load
+// and the model index zero-extended with movzx inside the loop). Neither is a form anyone would write, so it stays.
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();

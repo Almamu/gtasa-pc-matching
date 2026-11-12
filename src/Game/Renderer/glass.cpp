@@ -630,6 +630,7 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
 // Tried: the dot products as a loop, nMinDotProdIndex declared before them or at the top (both further off).
 // Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
 // and removing each grouping).
+// Also tried (p3b): nMinDotProdIndex's declaration at each of the 13 places among the dot products (6 instructions at best).
 void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
 {
     CVector Coors[6];

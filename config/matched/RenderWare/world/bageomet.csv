@@ -2,7 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74bfa0,src/RenderWare/world/bageomet.c,__rpGeometryOpen,matching,32,90,,,,
 74bfc0,src/RenderWare/world/bageomet.c,__rpGeometryClose,matching,16,90,,,,
 74bfd0,src/RenderWare/world/bageomet.c,__rpGeometryGetTKListFirstRegEntry,matching,16,90,,,,
-74bfe0,src/RenderWare/world/bageomet.c,_RpGeometryTransform,nonmatching,336,90,,,,
+74bfe0,src/RenderWare/world/bageomet.c,_RpGeometryTransform,matching,336,90,,,,
 74c130,src/RenderWare/world/bageomet.c,_RpGeometryCreateSpace,matching,208,90,,,,
 74c200,src/RenderWare/world/bageomet.c,_RpMorphTargetCalcBoundingSphere,matching,272,90,,,,
 74c310,src/RenderWare/world/bageomet.c,_RpGeometryAddMorphTargets,matching,448,90,,,,

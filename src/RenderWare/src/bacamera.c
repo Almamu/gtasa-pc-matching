@@ -283,9 +283,11 @@ void CameraBuildParallelClipPlanes(RwCamera *camera)
     rwFrustumPlaneSetClosest(&camera->frustumPlanes[5]);
 }
 
-/* The 9044 compiler's x87 code: it loads the member before multiplying it by the scale on the stack (fld [viewOffset.x],
- * fmul st, st(2)), reloads the scale from memory and pops three registers at the end, where cl keeps the product on
- * the stack and multiplies by the member (fmul [esi + 0x78]); 0x150 bytes against cl's 0x12e */
+/* Draft, 33 bytes under VC6 (#1832) with redundant brackets round three members (from 222 without them; Android's
+ * text): VC6 still multiplies the -0.5f a few instructions earlier, and works out the y term of both
+ * RwV3dDotProduct(&vVector, &cameraLTM->pos) before the x term (and the at/pos dot's terms the other way round), where
+ * the original takes x first. Swapping the dot product's operands, writing it out flat or bracketed, the sums' order,
+ * the camera getters (RwCameraGetViewOffset) and other scale forms didn't move the dot products. */
 RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 {
     RwReal scale;
@@ -293,9 +295,9 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
     const RwMatrix *cameraLTM = RwFrameGetLTMMacro(RwCameraGetFrame(camera));
     RwMatrix *viewMatrix = &camera->viewMatrix;
 
-    scale = camera->recipViewWindow.x * -0.5f;
+    scale = (camera->recipViewWindow.x) * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->right, scale);
-    scale = -(camera->viewOffset.x * scale);
+    scale = -((camera->viewOffset.x) * scale);
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.x = vVector.x;
@@ -305,7 +307,7 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 
     scale = camera->recipViewWindow.y * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->up, scale);
-    scale = scale * camera->viewOffset.y;
+    scale = ((camera->viewOffset.y) * scale);
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.y = vVector.x;

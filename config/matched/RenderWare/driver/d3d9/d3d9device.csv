@@ -30,7 +30,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f9c30,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9DeviceSupportsDXTTexture,matching,256,90,,,,
 7f9d30,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9SetStencilClear,matching,16,90,,,,
 7f9d40,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9GetStencilClear,matching,16,90,,,,
-7f9d50,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9GetCurrentD3DDevice,nonmatching,304,90,,,,
+7f9d50,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9GetCurrentD3DDevice,matching,304,90,,,,
 7f9e80,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9GetCurrentD3DRenderTarget,matching,16,90,,,,
 7f9e90,src/RenderWare/driver/d3d9/d3d9device.c,_RwD3D9SetRenderTarget,matching,160,90,,,,
 7f9f30,src/RenderWare/driver/d3d9/d3d9device.c,__rwD3D9SetFVF,matching,64,90,,,,

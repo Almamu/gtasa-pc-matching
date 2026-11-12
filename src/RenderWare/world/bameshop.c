@@ -170,7 +170,8 @@ static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaul
  * the 0 in edi (then rasterA) and materialB in ebp, where we have them the other way round. Android's text, which
  * compares the pointers, is 302 bytes off (PC compares the indices); orderA and orderB set after the equality test,
  * Android's pointer-to-pointer mtpA, texture locals, rasters set to NULL first and if statements for the ternaries
- * don't move it. */
+ * don't move it, nor (rwp2a) literal or enum bits, the rasters declared in their blocks or not at all, the materials
+ * read the other way round, or orderA and orderB set after the test. */
 static int SortPolygons(const void *pA, const void *pB)
 {
     const RwUInt32 transBIT = 16;
