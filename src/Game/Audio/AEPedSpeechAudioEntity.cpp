@@ -528,6 +528,8 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 4 bytes.
+// (al1, 2026-11-12) Not the allocator: pPed1 is in ebx and pPed2 in edi in both (the stores to s_pConversationPed1 and 2
+// agree), and the log colours pPed2 (4) before pPed1 (0) as the original's registers need. Only the calls' order differs.
 // the original calls pPed1's GetAllocatedVoice before pPed2's; cl calls pPed2's first, whichever side of the ==
 // each is on, so two registers swap (3 bytes)
 // (2026-11-11) With the sides swapped (pPed2's == pPed1's) the cmp matches and only the three address registers

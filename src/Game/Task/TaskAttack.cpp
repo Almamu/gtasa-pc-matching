@@ -359,6 +359,9 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
 }
 
 #ifdef NONMATCHING
+// (al1, 2026-11-12) The allocator log (#2036): pEvent 51 (esi), pPed 12 (edi), iPriority -3 (ebx), this -5 (ebp). The
+// original's registers need this coloured second, above pPed's 12: it's referenced only at entry and in the target
+// block and is live through every event-type test unreferenced. Android's text gives the same four numbers.
 // Only register allocation differs: the original keeps iPriority in ebp, this in edi, pPed in ebx and pEvent in esi
 // (pushing ebp and edi on entry), where this picks ebx, ebp, edi and esi. The negated dot product, testing the fighting
 // task before the secondary one and an else-if chain for the priorities don't change it.
