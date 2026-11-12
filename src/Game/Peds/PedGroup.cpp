@@ -985,9 +985,6 @@ bool CPedGroupIntelligence::IsCurrentEventValid() const
     return true;
 }
 
-#ifdef NONMATCHING
-// the original keeps the membership walk in ebx and the script pairs in edi, with a frame 4 bytes smaller, where this
-// keeps a pointer on the stack (#56)
 void CPedGroupIntelligence::ComputeScriptCommandTasks()
 {
     const CPedGroupMembership &membership = *m_pPedGroup->GetGroupMembership();
@@ -999,7 +996,7 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         scriptCommandPedTaskPairs[i].m_pPed = m_scriptCommandPedTaskPairs[i].m_pPed;
         scriptCommandPedTaskPairs[i].m_pTask = m_scriptCommandPedTaskPairs[i].m_pTask;
 
-        if (membership.GetMember(i) != scriptCommandPedTaskPairs[i].m_pPed)
+        if (membership.GetMember(i) != m_scriptCommandPedTaskPairs[i].m_pPed)
         {
             scriptCommandPedTaskPairs[i].m_pPed = membership.GetMember(i);
 
@@ -1014,8 +1011,8 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
             if (GetTask(m_scriptCommandPedTaskPairs[i].m_pPed, scriptCommandPedTaskPairs) == NULL)
             {
                 delete m_scriptCommandPedTaskPairs[i].m_pTask;
-                m_scriptCommandPedTaskPairs[i].m_pTask = NULL;
                 m_scriptCommandPedTaskPairs[i].m_pPed = NULL;
+                m_scriptCommandPedTaskPairs[i].m_pTask = NULL;
             }
         }
     }
@@ -1026,7 +1023,6 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         m_scriptCommandPedTaskPairs[i].m_pTask = scriptCommandPedTaskPairs[i].m_pTask;
     }
 }
-#endif
 
 void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 {
@@ -1081,6 +1077,8 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
 // stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`, `!= false`, bResync as a bool8,
 // uint8 or int32, the member test the other way round, a chained assignment and 1 to 7 extra valued locals.
+// Also tried (p3a, 2026-11-12): Android's `== true` on the three event tests (any combination), membership declared
+// after the first if, bResync declared at the top or after membership: 5 bytes or worse.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

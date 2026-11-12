@@ -562,6 +562,8 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 // cl orders the operands the same way for each, or the change moves the hoisted constants instead.
 // Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
 // and removing each grouping).
+// Also tried (p3a, 2026-11-12): one function-level counter for every loop, the cleanup loops with their own `j`, the
+// vertex loop with its own name: no change.
 RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines,
                                                     char *RoadsignText1, char *RoadsignText2, char *RoadsignText3,
                                                     char *RoadsignText4, int32 nNumLettersInLine, uint8 nPalID)

@@ -188,6 +188,8 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) Also no change: each clamp written as an if on a local (4 bytes), a `return` after either or both
+// stores, or for the whole case.
 // 2 bytes differ: both swim-wake branches end in the same store and return, and the original keeps the first one's
 // (the second jumps back to it) where cl keeps the second's here. Everything else matches. Both copies of the store and
 // `ret` are there; only the targets of the two selects' jumps differ. Neither MIN's nor MAX's arguments the other way
@@ -1363,6 +1365,8 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 // Everything else matches: PC's tuning values are loads from .data, its bike clamp has a lower bound, the skydive and
 // parachute clamps are inside their `if`s, and the 20 dB slope after 0.5 is a divide by the startup range
 // (unk_b613cc).
+// Also tried (p3a, 2026-11-12): the bike clamp in the other clamps' spelling (both arms' forms), as ifs either way
+// round, fRatio = fForwardSpeed before the BMX test or before the > 0 test: no better.
 void CAEPedAudioEntity::Service()
 {
     float fRatio = 0.0f;

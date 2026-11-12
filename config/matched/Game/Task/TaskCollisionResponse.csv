@@ -42,7 +42,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 653a90,src/Game/Task/TaskCollisionResponse.cpp,?ControlSubTask@CTaskComplexHitPedWithCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 653aa0,src/Game/Task/TaskCollisionResponse.cpp,?HitKillsPed@CTaskComplexHitPedWithCar@@ABE_NPAVCPed@@@Z,matching,64,90,,,,
 653ae0,src/Game/Task/TaskCollisionResponse.cpp,?HitHurtsPed@CTaskComplexHitPedWithCar@@ABE_NPAVCPed@@@Z,matching,96,90,,,,
-653b40,src/Game/Task/TaskCollisionResponse.cpp,?ComputeEvasiveStepMoveDir@CTaskComplexHitPedWithCar@@SA?AVCVector@@ABVCPed@@PAVCVehicle@@@Z,nonmatching,208,90,,,,
+653b40,src/Game/Task/TaskCollisionResponse.cpp,?ComputeEvasiveStepMoveDir@CTaskComplexHitPedWithCar@@SA?AVCVector@@ABVCPed@@PAVCVehicle@@@Z,matching,208,90,,,,
 653c10,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskSimpleKillPedWithCar@@AAE@PAVCVehicle@@M@Z,matching,96,90,843510,32,cc,843510
 653c70,src/Game/Task/TaskCollisionResponse.cpp,?GetTaskType@CTaskSimpleKillPedWithCar@@UBEHXZ,matching,16,90,,,,
 653c80,src/Game/Task/TaskCollisionResponse.cpp,?MakeAbortable@CTaskSimpleKillPedWithCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,

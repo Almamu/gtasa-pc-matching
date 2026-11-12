@@ -214,8 +214,8 @@ RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, 
     return TRUE;
 }
 
-/* Draft (zsrv's rwp2a holds its row), compiled in the matching build, though its asm is what's linked, as the original
-   inlines it into TextureDefaultMipmapRead and TextureDefaultRead. It matches in this form, standalone and inlined. */
+/* The original also inlines it into TextureDefaultMipmapRead and TextureDefaultRead. It matches in this form, standalone
+   and inlined. */
 RwTexture *RwTextureCreate(RwRaster *raster)
 {
     RwTexture *texture;
@@ -546,7 +546,9 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
 /* A draft, kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which cl would otherwise
    drop. Under VC6 one byte is left: for the texDictList's prev store, the original loads the module's offset into ecx and
    RwEngineInstance into edx (lea eax, [edx + ecx]), VC6 the other way round. Swapping the sum, a local for the list, the
-   list's two stores written out, the numInstances++ moved above it and == NULL tests didn't move it */
+   list's two stores written out, the numInstances++ moved above it and == NULL tests didn't move it, nor (rwp2b) the
+   SDK's RWPLUGINOFFSET form of RWTEXTUREGLOBAL, the stores reversed or chained, the free list test as if/else,
+   ++numInstances or += 1, or the dummy dictionary assigned in one statement */
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     textureModule.globalsOffset = offset;

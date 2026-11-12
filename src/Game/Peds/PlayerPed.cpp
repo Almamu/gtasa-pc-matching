@@ -691,6 +691,16 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CWeaponInfo::GetMeleeCombo (608f40) for
 // this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
+// (ntiny, 2026-11-12) Why the lea won't turn: cl orders an add's operands itself before it picks the lea's base. In
+// small tests (/O2) `x + g() - 54` with x a local always gives `lea eax, [eax + reg - 54]`, the call's result as the
+// base, whatever the source order, with x set in branches or through a copy, a member, a ternary or an inline's
+// parameter; two named locals give the one defined later as the base; only two call results keep the source order (the
+// first call's as the base). So the original's [edi + eax] says nGroupChoice wasn't a plain local at the add, or the
+// call's result was kept in a local defined before nGroupChoice's last value. The logging compiler logs only inlining,
+// and nothing inlines here. Also no change: weaponType, pModelInfo or motionGroup declared at the top,
+// requiredMotionGroup declared first, its own nAnimGrp for the extra combo, the sum through requiredMotionGroup or
+// nGroupChoice in two statements, the offset folded into the call's local, and `nGroupChoice = m_motionAnimGroup` (767
+// bytes).
 // one byte off: the original adds the default motion group as `lea eax, [edi + eax - 36h]`, with nGroupChoice as the base, and
 // this gives `[eax + edi - 36h]`. Both exes have it, so it isn't the crack. Tried: every order of the sum, with and without the
 // local, `+=`, int32/uint32 for nGroupChoice, weaponType, requiredMotionGroup, nAnimGrp, blockIndex and the local, and the

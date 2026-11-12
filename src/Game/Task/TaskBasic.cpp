@@ -2781,6 +2781,11 @@ CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+// (ntiny, 2026-11-12) What decides it, from small tests: cl puts `mov ecx, eax` ahead of the last push only in a
+// constructor call it shares between two identical `new A(p, 0)` blocks; a lone call, or two calls whose first argument
+// differs, get the original's `push esi; mov ecx, eax`. The original shares the block yet has the lone call's order.
+// Also no change: a cast on either effect, (CEntity *)NULL in the walk case, the walk case's task in a local, the walk
+// case dropped or put with the default (136 bytes).
 // Draft, but outside #ifdef NONMATCHING: cl only emits CTaskComplexUseEffectRunning/Sprinting's out-of-line copies
 // (636780-636930) for this function's `new`s, so the matching build has to compile it. It differs only in the block
 // the walk and default cases share, where the original pushes pClosestFreeScriptedEffect before `mov ecx, eax` and

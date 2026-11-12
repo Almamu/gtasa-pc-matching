@@ -464,15 +464,13 @@ D3D9DynamicVertexBufferManagerCreate(void)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* Two places: the pool argument is `not`, `shr 15`, `and 2` in the original and `shr 15`, `not`, `and 2` here (the
-   condition either way round), with eax and ecx swapped around it, and cl stores the new entry as
-   DynamicVertexBufferList before setting its next, where the original sets next first */
+/* The pool is worked out in a local of its own, just before the call */
 RwBool
 RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
 {
     _rwD3D9DynamicVertexBuffer *currentVertexBuffer;
     _rwD3D9DynamicVertexBuffer *freeVertexBuffer = NULL;
+    D3DPOOL pool;
 
     /* An unused one of this size, or the biggest unused one smaller than it */
     currentVertexBuffer = DynamicVertexBufferList;
@@ -514,9 +512,16 @@ RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
         DynamicVertexBufferList = freeVertexBuffer;
     }
 
-    if (D3D_OK != IDirect3DDevice9_CreateVertexBuffer(_RwD3DDevice, size, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, 0,
-                                                      !(_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ?
-                                                          D3DPOOL_SYSTEMMEM : D3DPOOL_DEFAULT,
+    if (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
+    {
+        pool = D3DPOOL_DEFAULT;
+    }
+    else
+    {
+        pool = D3DPOOL_SYSTEMMEM;
+    }
+
+    if (D3D_OK != IDirect3DDevice9_CreateVertexBuffer(_RwD3DDevice, size, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, 0, pool,
                                                       (LPDIRECT3DVERTEXBUFFER9 *)vertexBuffer, NULL))
     {
         return FALSE;
@@ -529,7 +534,6 @@ RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
 
     return TRUE;
 }
-#endif
 
 void
 RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
