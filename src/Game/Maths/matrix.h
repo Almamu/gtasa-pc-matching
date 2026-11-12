@@ -67,15 +67,17 @@ public:
     void SetRotate(float ax, float ay, float az);
     void SetRotate(const CQuaternion &q);
 
-    // Loops over the three axes (right, forward, up), scaling each one's x, y and z. The inner loop is what keeps the
-    // outer one from unrolling, as in the original's out-of-line copy (459350) and C3dMarkers::DirectionArrowsDraw.
-    // How the original indexed the axes is unconfirmed
+    // Loops over the three axes (right, forward, up), scaling each one's x, y and z. The row index steps by 4 up to 12,
+    // as C3dMarkers::DirectionArrowsDraw's inlined copies count it ([esp + eax*4 + 0x40]); a loop over i < 3 with
+    // i * 4 unrolls, and an inner loop over the columns walks a pointer with a down-counter there. The original's
+    // out-of-line copy (459350) comes out the same either way
     void Scale(float s)
     {
-        for (int32 i = 0; i < 3; i++)
+        for (int32 i = 0; i < 12; i += 4)
         {
-            for (int32 j = 0; j < 3; j++)
-                (&xx)[i * 4 + j] *= s;
+            (&xx)[i + 0] *= s;
+            (&xx)[i + 1] *= s;
+            (&xx)[i + 2] *= s;
         }
     }
     void Scale(float sx, float sy, float sz);
