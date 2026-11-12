@@ -557,6 +557,13 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 }
 
+/* (rw25, VC6) The destroy loop as a for with the stream pointer set at the top of each pass gives the original's loop
+   exactly (a pointer to the streams' stride, counted down from 2; the do/while, written for cl 13, or the streams
+   indexed in a for give a pointer to the stream and the frame's slots one place off): 0x721 bytes against 0x720, 1547
+   bytes differ (1613 before). Still off: numStreams is in edi here where the original keeps it in memory and loads it
+   into edx where it's used, which leaves the original edi and ecx for the constants 4 and 12 (`add esi, edi`, `or
+   word ptr [eax + 0ch], di`) where VC6 here writes them as immediates; and the slots of geometryFlags, usageFlags and
+   numTextureCoords. RwInt32 for numStreams, stream or declarationIndex changes nothing */
 /* (rw4) Under VC6: 154 of 569 instructions off (0x732 bytes against 0x720); not tried further */
 /* Registers and slots: the original walks the old vertex streams with a pointer to their stride, keeps the resource
    entry header in edi and loads each stream's offset before testing managed; cl uses a pointer to the stream and ebp.
@@ -589,11 +596,11 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
 
     numTextureCoords = RpGeometryGetNumTexCoordSets(geometry);
 
-    /* Destroy the old vertex buffers. A do/while, as the original doesn't unroll it */
-    vertexStream = &resEntryHeader->vertexStream[0];
-    n = RWD3D9_MAX_VERTEX_STREAMS;
-    do
+    /* Destroy the old vertex buffers */
+    for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
     {
+        vertexStream = &resEntryHeader->vertexStream[n];
+
         if (vertexStream->vertexBuffer != NULL)
         {
             if (vertexStream->managed)
@@ -614,10 +621,7 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         vertexStream->geometryFlags = 0;
         vertexStream->managed = FALSE;
         vertexStream->dynamicLock = FALSE;
-
-        vertexStream++;
     }
-    while (--n);
 
     vertexStream = &resEntryHeader->vertexStream[0];
 
