@@ -612,11 +612,8 @@ void _MyEnumPipelineClustersCallBack(RxClusterDefinition *clusterdef, RwUInt32 p
     pipelineCluster->creationAttributes = clusterdef->defaultAttributes;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's p2dep.obj (48 build 9044, the game's bytes) inlines _EnumPipelineClusters with the callback it's
- * given, and then the callback itself (keeping a `mov eax, offset _MyEnumPipelineClustersCallBack` / `test eax, eax`
- * for its NULL test); cl 13 inlines _EnumPipelineClusters but calls the callback through the pointer, which moves every
- * register after it. The packet is sized for packetNumClusterSlots - 1 clusters with no test for 0, as PC does. */
+/* The packet is sized for packetNumClusterSlots - 1 clusters with no test for 0, as PC does. The counts are tested
+ * > 0, and pipelineCluster and reqEntry are initialised where declared (VC6 keeps reqEntry's bounds test then) */
 RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace *stHead)
 {
     RwUInt32 numPipelineRequiresClusters;
@@ -652,7 +649,7 @@ RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace 
     {
         node = &pipeline->nodes[i];
 
-        if (pipeline->packetNumClusterSlots)
+        if (pipeline->packetNumClusterSlots > 0)
         {
             node->slotClusterRefs =
                 (RxPipelineCluster **)StalacMiteAlloc(pipeline->packetNumClusterSlots * sizeof(RxPipelineCluster *));
@@ -661,7 +658,7 @@ RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace 
         node->slotsContinue =
             (RwUInt32 *)StalacMiteAlloc(rxSTALACUNIT + pipeline->packetNumClusterSlots * rxSTALACUNIT);
 
-        if (node->nodeDef->io.numClustersOfInterest)
+        if (node->nodeDef->io.numClustersOfInterest > 0)
         {
             node->inputToClusterSlot =
                 (RwUInt32 *)StalacMiteAlloc(node->nodeDef->io.numClustersOfInterest * rxSTALACUNIT);
@@ -677,12 +674,10 @@ RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace 
 
         for (j = 0; j < node->topSortData->req->numused; j++)
         {
-            RxPipelineCluster *pipelineCluster;
-            RwReqEntry *reqEntry;
+            RxPipelineCluster *pipelineCluster = NULL;
+            RwReqEntry *reqEntry =
+                (j < node->topSortData->req->numused) ? &node->topSortData->req->reqentries[j] : NULL;
 
-            reqEntry = (j < node->topSortData->req->numused) ? &node->topSortData->req->reqentries[j] : NULL;
-
-            pipelineCluster = NULL;
             for (k = 0; k < numPipelineClusters; k++)
             {
                 if (pipelineClusters[k].clusterRef == reqEntry->clusterDef)
@@ -716,7 +711,7 @@ RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace 
         }
     }
 
-    if (numPipelineRequiresClusters)
+    if (numPipelineRequiresClusters > 0)
     {
         pipeline->inputRequirements = (RxPipelineRequiresCluster *)StalacMiteAlloc(numPipelineRequiresClusters *
                                                                                    sizeof(RxPipelineRequiresCluster));
@@ -726,7 +721,6 @@ RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace 
 
     return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Draft: the original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and

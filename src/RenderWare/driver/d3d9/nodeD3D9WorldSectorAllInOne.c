@@ -157,7 +157,9 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
 /* Registers: from the vertex buffer's creation on, the original keeps the buffer's size in ebp and
    &vertexStream->offset in ebx, then the sector in ebx and the instancing offset in ebp, where cl swaps both pairs;
    the vertex declaration and everything else is the same. Declaration orders, the size's operand order, a separate
-   offset for the instancing and setting managed first didn't change it */
+   offset for the instancing and setting managed first didn't change it. Under VC6 the same pairs are swapped, and
+   declaration orders, sector read through object, a while loop, the instancing data set before the count, and
+   managed or vbSize set in the other order don't change them either */
 RwBool
 D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {

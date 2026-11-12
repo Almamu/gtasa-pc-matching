@@ -950,7 +950,9 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
 
 /* A draft, not linked: the original takes the raster in eax and keeps it in edi, the target's top raster in ebp and
    a 0x34-byte frame; cl keeps the raster in ebp, so it can't pass it in a register and takes all three arguments on
-   the stack. It stays compiled for rwD3D9RasterRenderGeneric, which rwD3D9RasterRenderQuad (matching) needs */
+   the stack. It stays compiled for rwD3D9RasterRenderGeneric, which rwD3D9RasterRenderQuad (matching) needs. The
+   original also pushes ebx and ebp only once the source surface is fetched. Computing srcRect first or giving the
+   target its own extension pointer doesn't move the raster out of ebp (n5a) */
 static RwBool
 rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
 {

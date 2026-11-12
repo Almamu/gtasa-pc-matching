@@ -629,10 +629,13 @@ void CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceD
                            RwUInt8 *vertexData);
 
 #ifdef NONMATCHING
-/* The frame: the original keeps the dynamic vertex buffer, its base index and the saved alpha blend and alpha test
-   states in the slots of the dead arguments (bumpTexture, instancedData, resEntryHeader and envMapTexture), which cl
-   doesn't do for a local whose address is taken, so its frame is bigger and every slot differs. The flow and the calls
-   are the original's */
+/* Under VC6, 30 instructions off (59 before): the shinyness test in a local of its own after the envMapData pointer,
+   the four shader constants as one chained store (fld once, fst four times) and RwD3D9SetPixelShader in each branch
+   give the original's code there. Left: the original puts the DefaultRender fallback at the end of the function,
+   falling into the epilogue the failed lock shares (VC6 puts it right after the tests, with an epilogue of its own,
+   whether written as an early return, an else after the body, an inverted if, or with a return after the EnvRender
+   pass); it keeps envMapData as a pointer to the second pass (add ebx, 0x18), where VC6 folds the 0x18 into each
+   offset; and its frame is 0x20 to VC6's 0x1c (the RwFastRealToUInt32 temporaries) */
 void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture, RwTexture *bumpTexture,
                                           RwTexture *envMapTexture)
@@ -676,6 +679,8 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
     {
         RwUInt32 alphaBlend;
         RwUInt32 alphaTest;
+        const MatFXEnvMapData *envMapData;
+        RwUInt8 shinyness = 0;
 
         _rwD3D9RenderStateVertexAlphaEnable(FALSE);
 
@@ -687,19 +692,17 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
         RwD3D9SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
         RwD3D9SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
 
-        if (envMapTexture != NULL && BumpEnvMapPixelShader != NULL &&
-            (RwUInt8)RwFastRealToUInt32((*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS]
-                                              .data.envMap.coef * 255.0f))
+        if (envMapTexture != NULL && BumpEnvMapPixelShader != NULL)
         {
-            const MatFXEnvMapData *envMapData =
-                &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.envMap;
-            RwReal shaderConstant[4];
-            void *pixelShader;
+            envMapData = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.envMap;
+            shinyness = (RwUInt8)RwFastRealToUInt32(envMapData->coef * 255.0f);
+        }
 
-            shaderConstant[0] = envMapData->coef;
-            shaderConstant[1] = envMapData->coef;
-            shaderConstant[2] = envMapData->coef;
-            shaderConstant[3] = envMapData->coef;
+        if (shinyness)
+        {
+            RwReal shaderConstant[4];
+
+            shaderConstant[0] = shaderConstant[1] = shaderConstant[2] = shaderConstant[3] = envMapData->coef;
 
             ApplyEnvMapTextureMatrix(envMapTexture, 2, envMapData->frame);
 
@@ -707,19 +710,17 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
             {
                 if (_rwD3D9TextureHasAlpha(envMapTexture))
                 {
-                    pixelShader = BumpModulatedEnvMapPixelShader;
+                    RwD3D9SetPixelShader(BumpModulatedEnvMapPixelShader);
                 }
                 else
                 {
-                    pixelShader = BumpModulatedEnvMapNoAlphaPixelShader;
+                    RwD3D9SetPixelShader(BumpModulatedEnvMapNoAlphaPixelShader);
                 }
             }
             else
             {
-                pixelShader = BumpEnvMapPixelShader;
+                RwD3D9SetPixelShader(BumpEnvMapPixelShader);
             }
-
-            RwD3D9SetPixelShader(pixelShader);
 
             IDirect3DDevice9_SetPixelShaderConstantF(_RwD3DDevice, 0, shaderConstant, 1);
 
@@ -1701,13 +1702,13 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 /* The vertex shader pipeline's dual pass: the second texture in stage 1 (stage 0 without a base texture) where its
    blend functions have a texture stage equivalent and there's no UV animation, or else a second pass blended over the
    first, with a vertex shader of its own.
-   Draft, 8 bytes short: the original tests uvAnim against NULL before setting its base transform (test eax, eax), and
-   cl drops the test, as uvAnim is the effect data it has just read the flags through (a cast of matFXData instead of
-   the member's address, or the test after the if, drop it too). That also leaves desc in ecx for the numTexCoords test
-   where the original has edx, and the base raster in edx for the palette test where it has eax; the rest is the
-   original's. dispatch is copied so that cl keeps dualDesc in its dead argument slot, as the original does, and the
-   second pass's locals are declared at the top, where they get the original's slots: in their block cl put zWriteEnable
-   and fogColor in the dead slots of instancedData and resEntryHeader */
+   Draft, 6 bytes off under VC6: the flags are read through the material's data pointer again, not through matFXData
+   (VC6 drops the uvAnim != NULL test, as the original keeps it, once matFXData has been dereferenced: 1448 bytes
+   otherwise). What's left is registers: the original loads uvAnim->baseTransform into ecx and desc into edx for the
+   numTexCoords test (VC6: eax and ecx), and the base raster into eax for the palette test (VC6: edx). The uvAnim test
+   after the if/else, a positive flags test, no dispatch copy, the second pass's locals in their block (frame 0x10),
+   nested palette tests and != 0 / > 0 numTexCoords tests didn't move them. dispatch is copied so that dualDesc keeps
+   its dead argument slot, and the second pass's locals are declared at the top for the original's frame */
 void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                               RwTexture *baseTexture, RwTexture *dualTexture,
                                               const _rpD3D9VertexShaderDescriptor *desc,
@@ -1727,7 +1728,7 @@ void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHead
 
     matFXData = *MATFXMATERIALGETDATA(instancedData->material);
 
-    if (matFXData->flags != rpMATFXEFFECTDUALUVTRANSFORM)
+    if ((*MATFXMATERIALGETDATA(instancedData->material))->flags != rpMATFXEFFECTDUALUVTRANSFORM)
     {
         dualData = &matFXData->data[rpSECONDPASS].data.dual;
     }

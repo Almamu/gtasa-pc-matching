@@ -508,16 +508,14 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 #endif
 
 #ifdef NONMATCHING
-/* Draft: the same code and frame but for numVerts and its first test. The original reads numVerts into eax for its two
- * first tests only and from its slot afterwards, and tests it with cmp eax, 10000h / jge, jumping straight to the
- * RWERROR; cl keeps it in edx up to the size computation (so the constant 1 goes to ecx), and either tests it with
- * cmp edx, 0FFFFh / jg (numVerts > 65535, which jumps straight to the RWERROR as the original does) or, written
- * numVerts >= 65536, with the original's cmp but testing it again before the RWERROR. Three separate ifs, else ifs and
- * return (NULL) didn't help. format is copied as in RpLightStreamRead (FAKEMATCH #563), which puts flags in its argument
- * slot as the original does. */
-RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 formatArg)
+/* Draft, 19 instructions off under VC6 (26 with numVerts > 65535): the original jumps from the numVerts < 0 and
+ * numTriangles < 0 tests straight to the shared return NULL and from numVerts >= 65536 straight to the RWERROR, where
+ * VC6 tests numVerts >= 65536 again before the RWERROR (three separate ifs and else ifs give each return an epilogue of
+ * its own instead). The original also reads numVerts into eax for those tests and from its slot afterwards, where VC6
+ * keeps it in edx, which moves the registers of the size computation. (cl 13 needed format copied to a local, as in
+ * FAKEMATCH #563; VC6 gives the same code without the copy.) */
+RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 format)
 {
-    RwUInt32 format = formatArg;
     RpGeometry *geometry;
     RwUInt8 *goffset;
     RwUInt32 gsize;
@@ -525,9 +523,9 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
     RwInt32 flags;
 
     /* triangles index their vertices with 16 bits */
-    if ((numVerts < 0) || (numVerts > 65535) || (numTriangles < 0))
+    if ((numVerts < 0) || (numVerts >= 65536) || (numTriangles < 0))
     {
-        if (numVerts > 65535)
+        if (numVerts >= 65536)
         {
             RWERROR((E_RP_WORLD_TOOMANYVERTICES));
         }

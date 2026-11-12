@@ -1584,10 +1584,10 @@ _rpD3D9VertexDeclarationUnInstV3d(RwUInt32 type, RwV3d *dst, const RwUInt8 *src)
 #endif
 
 #ifdef NONMATCHING
-/* With dst and src copied to locals (as in #563), cl keeps the integer-to-float temporaries where the original does,
-   and only the UDEC3 case differs (43 bytes): the original masks both fields of value into eax and ecx ahead of the
-   first fild, where cl masks y after it. Two locals for the fields, in either order, changed nothing. Without the
-   copies cl uses type's dead argument slot, where the original uses src's and then dst's (73 bytes) */
+/* Only the UDEC3 case differs (43 bytes): the original masks both fields of value into eax and ecx ahead of the
+   first fild, where cl 13 and VC6 mask y after it. Under VC6 the dst/src copies (as in #563) no longer matter, and
+   locals for the fields (either order, at the declaration or not), a signed value, two reads of src, (value >> 0) or
+   a temporary RwV2d change nothing */
 void
 _rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dstArg, const RwUInt8 *srcArg)
 {

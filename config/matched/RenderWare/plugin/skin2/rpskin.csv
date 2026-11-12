@@ -12,7 +12,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7c6ac0,src/RenderWare/plugin/skin2/rpskin.c,_SkinAtomicCopy,matching,32,90,,,,
 7c6ae0,src/RenderWare/plugin/skin2/rpskin.c,_SkinAtomicAlways,matching,144,90,,,,
 7c6b70,src/RenderWare/plugin/skin2/rpskin.c,_SkinAtomicRights,matching,112,90,,,,
-7c6be0,src/RenderWare/plugin/skin2/rpskin.c,_SkinGeometrySize,nonmatching,80,c3,,,,
+7c6be0,src/RenderWare/plugin/skin2/rpskin.c,_SkinGeometrySize,matching,80,90,,,,
 7c6c30,src/RenderWare/plugin/skin2/rpskin.c,_SkinGeometryWrite,matching,240,90,,,,
 7c6d20,src/RenderWare/plugin/skin2/rpskin.c,_SkinGeometryRead,nonmatching,928,75,,,,
 7c70c0,src/RenderWare/plugin/skin2/rpskin.c,_SkinFindNumUsedBones,nonmatching,208,69,,,,
