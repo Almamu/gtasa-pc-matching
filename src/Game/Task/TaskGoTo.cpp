@@ -1436,6 +1436,8 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 // initialisation were worse. The original FollowPointRoute's copy has [edi + edx + 4], so the two sources differ.
 // Also unchanged (p2d): a const CVector & for the point (3 bytes), vec_to_next built from a copy of GetNextWaypoint or
 // with -=, brackets round Get() or the whole difference, vec_to_next declared at the top.
+// Also tried (p3b): Android's single `if (iSubTaskType == TASK_SIMPLE_GO_TO_POINT)` round the body instead of the early
+// return, with either order of the slowing-down stores (45 bytes; the lea stays).
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -3739,6 +3741,7 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 // test, no else after the early return, GetSubTaskType() passed directly.
 // Also unchanged (p2d): N read first and tested (with or without braces), `GetSize() == 0`, a CVector copy for vPos
 // (901), p hoisted.
+// Also tried (p3b): the size test turned round with the TASK_NONE return after the body (885), one return of a local (464).
 CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -4354,6 +4357,8 @@ CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
 // new task goes to ebp. The rest is the original's, which differs from Android's in testing the bools without
 // == true, checking m_pAttachToEntity before pBoatStandingOn, and creating TASK_FINISHED's (NULL) subtask where
 // Android sets NULL
+// Also tried (p3b): Android's `== true` on either abort test, CreateSubTask returning from each case, the new task in a
+// local, an explicit `return m_pSubTask` after the abort test (201 bytes or worse).
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {

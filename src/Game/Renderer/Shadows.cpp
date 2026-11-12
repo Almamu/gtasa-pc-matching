@@ -727,6 +727,8 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 // Int16 argument changed nothing or made it worse
 // Also tried (2026-11-11 p2e): `p = d + p` and `p = p + d` for the displacement sums, y before x, ShiftUp's sum after
 // them, the sums as one CVector +=, and DisplacementY worked out after ShadowPos.x's sum.
+// Also tried (p3b): `ShadowStrength * 2 / 3`, no Int16 cast, the intensity in a local or in ShadowStrength after the
+// sums (all 45 bytes), and the displacements' negation bracketed elsewhere (worse).
 void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, float ShiftUp, float Length,
                                   float Width, UInt32 Number)
 {
