@@ -161,7 +161,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 512ef0,src/Game/Core/Camera.cpp,?ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z,matching,816,90,,,,
 513220,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_TestLOSs@CCam@@QAE_NVCVector@@@Z,matching,176,90,,,,
 5132d0,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_CalcSource@CCam@@QAEXMPAVCVector@@00@Z,matching,576,90,,,,
-513510,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_Separate_Cars@CCam@@QAEXXZ,nonmatching,1744,90,,,,
+513510,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_Separate_Cars@CCam@@QAEXXZ,matching,1744,90,,,,
 513be0,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_Separate_Cars_TopDown@CCam@@QAEXXZ,matching,608,90,,,,
 513e40,src/Game/Core/Camera.cpp,?Get_TwoPlayer_AimVector@CCam@@QAEPAVCEntity@@AAVCVector@@@Z,matching,464,90,,,,
 514010,src/Game/Core/Camera.cpp,??_GCCamera@@UAEPAXI@Z,matching,32,90,,,,
