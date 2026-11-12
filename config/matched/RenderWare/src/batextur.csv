@@ -44,6 +44,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f40f0,src/RenderWare/src/batextur.c,_TextureDefaultRead,nonmatching,976,00,,,,
 7f44c0,src/RenderWare/src/batextur.c,_PalettizeMipmaps,matching,464,90,,,,
 7f4690,src/RenderWare/src/batextur.c,_TextureImageReadAndSize,matching,1104,90,,,,
-7f4ae0,src/RenderWare/src/batextur.c,_TextureDefaultMipmapRead,nonmatching,1632,90,,,,
-7f5140,src/RenderWare/src/batextur.c,_TextureRasterDefaultBuildMipmaps,nonmatching,656,90,,,,
+7f4ae0,src/RenderWare/src/batextur.c,_TextureDefaultMipmapRead,matching,1632,90,,,,
+7f5140,src/RenderWare/src/batextur.c,_TextureRasterDefaultBuildMipmaps,matching,656,90,,,,
 7f53d0,src/RenderWare/src/batextur.c,_TextureDefaultFind,matching,304,90,,,,

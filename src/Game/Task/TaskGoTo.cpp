@@ -1436,6 +1436,8 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 // initialisation were worse. The original FollowPointRoute's copy has [edi + edx + 4], so the two sources differ.
 // Also unchanged (p2d): a const CVector & for the point (3 bytes), vec_to_next built from a copy of GetNextWaypoint or
 // with -=, brackets round Get() or the whole difference, vec_to_next declared at the top.
+// Also tried (p3b): Android's single `if (iSubTaskType == TASK_SIMPLE_GO_TO_POINT)` round the body instead of the early
+// return, with either order of the slowing-down stores (45 bytes; the lea stays).
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -2438,7 +2440,12 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 // bytes of frame). Android's pPed local is 132 bytes off; the original's if/else storing each arm was 181. Also tried:
 // separate loops for accountedPeds before or after, the stores in either order, the Set after the pointer, and (gc7)
 // a while, a do/while and a for with no initialiser, i unsigned or declared first, a ternary (the frame comes right, 133),
-// NULL stored first, nested ifs, and the arms through a reference.
+// NULL stored first, nested ifs, and the arms through a reference. (gd1) The original's whole shape (accountedPeds
+// cleared first with rep stosd, then each arm storing nearbyPeds[i] and ppNearbyPeds[i] read again after the call)
+// comes from a clearing loop ahead of an if/else one, but cl still steps a pointer into ppNearbyPeds with a counter in
+// memory (0xf6 bytes, 181 differing) with i as int, int16 or uint8, the arrays declared the other way round, i declared
+// in the for, a memset, or ppNearbyPeds as CPed **. Reading GetNearbyPeds() each time steps an offset into the
+// intelligence instead, and the frame comes right (0x80), but it reloads the intelligence pointer every time.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
@@ -3739,6 +3746,7 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 // test, no else after the early return, GetSubTaskType() passed directly.
 // Also unchanged (p2d): N read first and tested (with or without braces), `GetSize() == 0`, a CVector copy for vPos
 // (901), p hoisted.
+// Also tried (p3b): the size test turned round with the TASK_NONE return after the body (885), one return of a local (464).
 CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -4354,6 +4362,8 @@ CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
 // new task goes to ebp. The rest is the original's, which differs from Android's in testing the bools without
 // == true, checking m_pAttachToEntity before pBoatStandingOn, and creating TASK_FINISHED's (NULL) subtask where
 // Android sets NULL
+// Also tried (p3b): Android's `== true` on either abort test, CreateSubTask returning from each case, the new task in a
+// local, an explicit `return m_pSubTask` after the abort test (201 bytes or worse).
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {

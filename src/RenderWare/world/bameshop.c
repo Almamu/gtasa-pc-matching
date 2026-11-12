@@ -170,7 +170,8 @@ static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaul
  * the 0 in edi (then rasterA) and materialB in ebp, where we have them the other way round. Android's text, which
  * compares the pointers, is 302 bytes off (PC compares the indices); orderA and orderB set after the equality test,
  * Android's pointer-to-pointer mtpA, texture locals, rasters set to NULL first and if statements for the ternaries
- * don't move it. */
+ * don't move it, nor (rwp2a) literal or enum bits, the rasters declared in their blocks or not at all, the materials
+ * read the other way round, or orderA and orderB set after the test. */
 static int SortPolygons(const void *pA, const void *pB)
 {
     const RwUInt32 transBIT = 16;
@@ -3086,9 +3087,8 @@ RwBool RpMeshGetTriStripMethod(RpTriStripMeshCallBack *callback, void **data)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It tests numTriangles > 1 and then the loop's first i < numTriangles, which cl 13
- * folds into one; registers then differ. */
+/* The material count's test is `>= 2`, where Android has `> 1`: VC6 then keeps the original's two tests of
+ * numTriangles (cmp 2 and the loop's first i < numTriangles), where `> 1` folds them into one */
 RpMeshHeader *_rpTriListMeshGenerate(RpBuildMesh *buildMesh, void *data)
 {
     RpBuildMeshTriangle **triPointers;
@@ -3112,7 +3112,7 @@ RpMeshHeader *_rpTriListMeshGenerate(RpBuildMesh *buildMesh, void *data)
         qsort(triPointers, buildMesh->numTriangles, sizeof(RpBuildMeshTriangle *), SortPolygons);
 
         numMats = 1;
-        if (buildMesh->numTriangles > 1)
+        if (buildMesh->numTriangles >= 2)
         {
             RpMaterial *lastMat = triPointers[0]->material;
 
@@ -3183,7 +3183,6 @@ RpMeshHeader *_rpTriListMeshGenerate(RpBuildMesh *buildMesh, void *data)
     RWERROR((E_RW_NOMEM, sizeof(RpBuildMeshTriangle *) * buildMesh->numTriangles));
     return NULL;
 }
-#endif
 
 RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags)
 {

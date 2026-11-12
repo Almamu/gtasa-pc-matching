@@ -256,10 +256,7 @@ void CRope::Render()
 {
     Int32 C;
 
-    // FAKEMATCH (#745): CCamera::IsSphereVisible(Centre, Radius) written out: the original inlines it here, but an
-    // inline definition in Camera.h makes CSkidmarks::RegisterOne inline it too, where the original calls 0x420d40
-    if (TheCamera.IsSphereVisible(aCoors[16], 20.0f, &TheCamera.m_matInverse) ||
-        (TheCamera.m_bMirrorActive && TheCamera.IsSphereVisible(aCoors[16], 20.0f, &TheCamera.m_matMirrorInverse)))
+    if (TheCamera.IsSphereVisible(aCoors[16], 20.0f))
     {
         float Dist = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
         if (Dist < 120.0f)

@@ -130,13 +130,13 @@ void CInformFriendsEvent::Set(CPed *pPed, CEvent *pEvent, const int iTime)
 
 void CInformFriendsEvent::Process()
 {
-    if (m_pPedToInform)
+    if (!m_pPedToInform)
+        Flush();
+    else if ((uint32)m_informTime < CTimer::GetTimeInMilliseconds())
     {
-        if ((uint32)m_informTime >= CTimer::GetTimeInMilliseconds())
-            return;
         m_pPedToInform->GetPedIntelligence()->AddEvent(*m_pEvent, false);
+        Flush();
     }
-    Flush();
 }
 
 CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[8];
@@ -181,15 +181,13 @@ void CInformFriendsEventQueue::Flush()
         ms_informFriendsEvents[i].Flush();
 }
 
-#ifdef NONMATCHING
-// CInformFriendsEvent::Process is inlined on both sides, but the original walks a pointer to m_pEvent, with a second one
-// to m_pPedToInform, and keeps the -1 in ebx. This walks one pointer to the element and stores an immediate.
+// CInformFriendsEvent::Process is inlined here: Android's shape of it (Flush written in both arms) gives the original's
+// two pointers and the -1 kept in ebx
 void CInformFriendsEventQueue::Process()
 {
     for (int i = 0; i < 8; i++)
         ms_informFriendsEvents[i].Process();
 }
-#endif
 
 CInformGroupEvent::CInformGroupEvent()
 {
@@ -2058,13 +2056,11 @@ CEventDeadPed::~CEventDeadPed()
         m_pDeadPed->CleanUpOldReference((CEntity **)&m_pDeadPed);
 }
 
-#ifdef NONMATCHING
-// The original has no frame: vDiff stays on the FPU stack and f2 goes in the pPed argument's slot.
 bool CEventDeadPed::AffectsPed(CPed *pPed) const
 {
     if (!m_pDeadPed)
         return false;
-    if (m_pDeadPed == pPed)
+    if (pPed == m_pDeadPed)
         return false;
     if (!pPed->IsAlive())
         return false;
@@ -2078,12 +2074,11 @@ bool CEventDeadPed::AffectsPed(CPed *pPed) const
     if (m_pDeadPed->m_nPedFlags.bKilledByStealth)
     {
         const float fDot = DotProduct(vDiff, pPed->GetMatrix().GetForward());
-        if (f2 > 8.0f * 8.0f || fDot < 0.0f)
+        if (fDot < 0.0f || f2 > ms_fNoticeStealthDeadPedRange * ms_fNoticeStealthDeadPedRange)
             return false;
     }
-    return f2 < 400.0f;
+    return f2 < ms_fNoticeDeadPedRange * ms_fNoticeDeadPedRange;
 }
-#endif
 
 CEventPotentialGetRunOver::CEventPotentialGetRunOver(CVehicle *pThreatVehicle)
 {

@@ -445,7 +445,8 @@ RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *i
 /* The SDK's rtanim.obj (48 build 9044) has the game's bytes. Under VC6 the loop is right, and what's left is the start:
  * the original works triggered out in eax and only pushes ebp to move it there, after currentTime -= time, where VC6
  * works it out in ebp, pushed on entry, so every later offset is 2 bytes off. Ternary and if/else forms, brackets,
- * declaration order and setting looped later don't move it. */
+ * declaration order and setting looped later don't move it, nor anim read before the subtraction or the locals
+ * initialised where declared. */
 RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 {
     RtAnimAnimation *anim;
@@ -651,11 +652,7 @@ RwBool RtAnimInterpolatorSetCurrentTime(RtAnimInterpolator *anim, RwReal time)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes. It calls RtAnimInterpolatorCreate, as this does now; the
- * rest is the 9044 compiler's frame and loop: the original saves ebp, esi and edi on entry with no frame of its own and
- * keeps animation in ebp and the new interpolator in edi, where cl makes an 8-byte frame, keeps them in ebx and esi and
- * lays out the search loop over the key frames differently (0x10b bytes against 0xf0). */
+/* The key frame walk is a while (TRUE), where Android has for (;;): VC6 rotates the for but not the while */
 RwBool RtAnimAnimationMakeDelta(RtAnimAnimation *animation, RwInt32 numNodes, RwReal time)
 {
     RtAnimInterpolator *pAnim;
@@ -685,7 +682,7 @@ RwBool RtAnimAnimationMakeDelta(RtAnimAnimation *animation, RwInt32 numNodes, Rw
     {
         pNextAnimFrame = pAnimationNodeFrame;
 
-        for (;;)
+        while (TRUE)
         {
             animation->interpInfo->keyFrameMulRecipCB(pNextAnimFrame, pAnimNodeFrame);
 
@@ -711,7 +708,6 @@ RwBool RtAnimAnimationMakeDelta(RtAnimAnimation *animation, RwInt32 numNodes, Rw
 
     return TRUE;
 }
-#endif
 
 RwBool RtAnimInterpolatorBlend(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim1, RtAnimInterpolator *inAnim2,
                                RwReal alpha)

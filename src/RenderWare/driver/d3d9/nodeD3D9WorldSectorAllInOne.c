@@ -157,7 +157,9 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
 /* Registers: from the vertex buffer's creation on, the original keeps the buffer's size in ebp and
    &vertexStream->offset in ebx, then the sector in ebx and the instancing offset in ebp, where cl swaps both pairs;
    the vertex declaration and everything else is the same. Declaration orders, the size's operand order, a separate
-   offset for the instancing and setting managed first didn't change it */
+   offset for the instancing and setting managed first didn't change it. Under VC6 the same pairs are swapped, and
+   declaration orders, sector read through object, a while loop, the instancing data set before the count, and
+   managed or vbSize set in the other order don't change them either */
 RwBool
 D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
@@ -429,10 +431,7 @@ RxNodeDefinitionGetD3D9WorldSectorAllInOne(void)
     return &nodeD3D9WorldSectorAllInOneCSL;
 }
 
-#ifdef NONMATCHING
-/* Under VC6 only the stack slots of meshHeader and flags differ (5 bytes: the original has meshHeader at 0x20 and flags at
-   0x38, VC6 0x38 and 0x34), whatever the declaration order or block they're declared in. The original compares the
-   surface properties as integers, so they're compared through their bits here */
+/* The original compares the surface properties as integers, so they're compared through their bits here */
 RwBool
 _rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
 {
@@ -441,6 +440,8 @@ _rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelin
     RpMeshHeader *meshHeader;
     RwResEntry *resEntry;
     RwUInt32 flags;
+    _rpD3D9VertexShaderDescriptor desc;
+    _rpD3D9VertexShaderDispatchDescriptor dispatch;
     RwReal lastAmbient = 1.0f;
     RwReal lastDiffuse = 1.0f;
     RwUInt8 lastOffsetMaterialColor = 0xff;
@@ -494,8 +495,6 @@ _rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelin
             /* Native instancing only instances: there's nothing to render */
             if (!(flags & rpWORLDNATIVEINSTANCE))
             {
-                _rpD3D9VertexShaderDescriptor desc;
-                _rpD3D9VertexShaderDispatchDescriptor dispatch;
                 RxD3D9ResEntryHeader *resEntryHeader;
                 RxD3D9InstanceData *instancedData;
                 RwV4d *shaderConstantPtr;
@@ -619,4 +618,3 @@ _rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelin
 
     return TRUE;
 }
-#endif

@@ -11,3 +11,8 @@ after the store of the second. No order of the operands or parentheses round the
 **Try:** write it out unfactored and let `cl` factor it (see `*cl-factors-a-constant-out-of-x-times-c-plus-c*`):
 `0.2f + ratio * 0.2f` (as the next line of AddWheelSpray writes the size) and `lightDay * (1.0f - balance) * 255.0f +
 lightNight * balance * 255.0f` both matched, giving the same instructions as the factored source in the original's order.
+
+Also `CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours` (70ede0): the draft's `(sum + 1.0f) * 0.5f` for each vertex's
+`Colour1` zero-extended the previous vertex's blue after the `fmul 0.5`, where the original does it before; Android's
+`sum * 0.5f + 0.5f` (which cl factors into the same `fadd 1.0; fmul 0.5`) matched. Its twin
+`RenderOneXLUSprite_Rotate_2Colours` (70db60) has the same 5-byte draft comment.
