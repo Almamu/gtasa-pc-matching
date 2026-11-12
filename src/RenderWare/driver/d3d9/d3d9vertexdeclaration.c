@@ -1160,30 +1160,31 @@ _rpD3D9VertexDeclarationInstV2d(RwUInt32 type, RwUInt8 *mem, const RwV2d *src, R
 }
 #endif
 
-/* FAKEMATCH (#563): mem is copied to a local, which has cl load it into esi on entry and save esi first, as the original
-   does; with mem itself cl only loads it ahead of the loop and saves edi first. color is indexed, as the original walks
-   it from its alpha byte (color + 3), where cl walks a stepped pointer from its start */
+/* Each colour is written through a dword pointer, which VC6 loads into esi on entry, as the original does (stepping mem
+   itself, it loads it ahead of the loop and saves edi first). color is indexed, as the original walks it from its alpha
+   byte (color + 3), where a stepped pointer is walked from its start */
 RwBool
-_rpD3D9VertexDeclarationInstColor(RwUInt8 *memArg, const RwRGBA *color, RwInt32 numVerts, RwUInt32 stride)
+_rpD3D9VertexDeclarationInstColor(RwUInt8 *mem, const RwRGBA *color, RwInt32 numVerts, RwUInt32 stride)
 {
-    RwUInt8 *mem = memArg;
+    RwUInt32 *dst = (RwUInt32 *)mem;
     RwUInt8 alpha = 0xff;
     RwInt32 i;
 
     for (i = 0; i < numVerts; i++)
     {
-        *((RwUInt32 *)mem) = D3DCOLOR_ARGB(color[i].alpha, color[i].red, color[i].green, color[i].blue);
+        *dst = D3DCOLOR_ARGB(color[i].alpha, color[i].red, color[i].green, color[i].blue);
 
         alpha &= color[i].alpha;
 
-        mem += stride;
+        dst = (RwUInt32 *)((RwUInt8 *)dst + stride);
     }
 
     return (alpha != 0xff);
 }
 
 /* FAKEMATCH (#563): each loop walks a copy of mem, dst, which gets the original's mem + 2 base (mem + 4 for SHORT4);
-   stepping mem itself, cl walks it from its start. Each case returns, as the original gives each its own epilogue */
+   stepping mem itself, cl walks it from its start. Each case returns, as the original gives each its own epilogue. Under
+   VC6 (#1832) stepping mem is still 44 instructions off (no +2 base), as are mem + i * stride forms */
 RwUInt32
 _rpD3D9VertexDeclarationInstIndices(RwUInt32 type, RwUInt8 *mem, const RwUInt32 *indices, RwInt32 numVerts,
                                     RwUInt32 stride)
