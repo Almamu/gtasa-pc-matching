@@ -211,12 +211,6 @@ RwInt32 _rwPluginRegistryGetSize(const RwPluginRegistry *reg, const void *object
     return size;
 }
 
-#ifdef NONMATCHING
-/* The SDK's batkbin.obj has the game's bytes. Its compiler inlines _rwPluginRegistryGetSize here, as cl does at /d2inlS100,
- * and a difference stays: the original
- * puts the failed header write's return (its own pops, xor eax, eax and ret) straight after the test, where the later
- * failures jump back to it, and cl puts that epilogue at the end. Neither a single test of the header's write wrapping
- * the rest nor a local for the size changed that */
 const RwPluginRegistry *_rwPluginRegistryWriteDataChunks(const RwPluginRegistry *reg, RwStream *stream,
                                                          const void *object)
 {
@@ -253,7 +247,6 @@ const RwPluginRegistry *_rwPluginRegistryWriteDataChunks(const RwPluginRegistry 
 
     return reg;
 }
-#endif
 
 const RwPluginRegistry *_rwPluginRegistrySkipDataChunks(const RwPluginRegistry *reg, RwStream *stream)
 {

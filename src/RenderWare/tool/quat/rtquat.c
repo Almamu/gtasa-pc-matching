@@ -219,16 +219,15 @@ const RtQuat *RtQuatQueryRotate(const RtQuat *quat, RwV3d *unitAxis, RwReal *ang
 
     return quat;
 }
+#endif
 
-/* Not matching: cl 13 unrolls the loop (0x44e bytes against 0x160), and the SDK's compiler loads its products'
- * operands in the other order (#431's float operand order). */
 RwV3d *RtQuatTransformVectors(RwV3d *vectorsOut, const RwV3d *vectorsIn, const RwInt32 numPoints, const RtQuat *quat)
 {
     RwV3d *target = vectorsOut;
     const RwV3d *source = vectorsIn;
 
     {
-        const RwReal CosTwoTheta = quat->real * quat->real - RwV3dDotProduct(&quat->imag, &quat->imag);
+        const RwReal CosTwoTheta = (quat->real * quat->real) - RwV3dDotProduct(&quat->imag, &quat->imag);
         RwV3d TwoSinThetaAxis;
         RwV3d SinTwoThetaAxis;
         RwInt32 i;
@@ -254,7 +253,6 @@ RwV3d *RtQuatTransformVectors(RwV3d *vectorsOut, const RwV3d *vectorsIn, const R
 
     return vectorsOut;
 }
-#endif
 
 RwReal RtQuatModulus(RtQuat *q)
 {

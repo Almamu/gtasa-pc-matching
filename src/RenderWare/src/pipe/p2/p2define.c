@@ -1121,10 +1121,6 @@ RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its two `return clonePipe;` (no nodes, and the unlock
- * done) each have their own epilogue, and the no-nodes one comes first (jne over it); cl merges them into one at the
- * end. Writing the lock part as an `if (pipeline->numNodes != 0)` block with an `else` return doesn't stop that. */
 RxPipeline *RxPipelineClone(RxPipeline *pipeline)
 {
     if (pipeline != NULL && !pipeline->locked)
@@ -1165,7 +1161,6 @@ RxPipeline *RxPipelineClone(RxPipeline *pipeline)
 
     return NULL;
 }
-#endif
 
 RxPipelineNode *RxPipelineFindNodeByName(RxPipeline *pipeline, const RwChar *name, RxPipelineNode *start,
                                          RwInt32 *nodeIndex)

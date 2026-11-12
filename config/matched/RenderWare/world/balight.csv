@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 751a70,src/RenderWare/world/balight.c,_RpLightSetRadius,matching,32,90,,,,
 751a90,src/RenderWare/world/balight.c,_RpLightSetColor,matching,80,90,,,,
-751ae0,src/RenderWare/world/balight.c,_RpLightGetConeAngle,nonmatching,576,59,,,,
+751ae0,src/RenderWare/world/balight.c,_RpLightGetConeAngle,matching,576,90,,,,
 751d20,src/RenderWare/world/balight.c,_RpLightSetConeAngle,matching,64,90,,,,
 751d60,src/RenderWare/world/balight.c,_RpLightRegisterPlugin,matching,48,90,,,,
 751d90,src/RenderWare/world/balight.c,_RpLightRegisterPluginStream,matching,48,90,,,,

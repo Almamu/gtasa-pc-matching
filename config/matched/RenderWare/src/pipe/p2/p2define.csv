@@ -16,7 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8065e0,src/RenderWare/src/pipe/p2/p2define.c,_LockPipelineExpandData,nonmatching,464,90,,,,
 8067b0,src/RenderWare/src/pipe/p2/p2define.c,_PipelineTopSort,matching,480,90,,,,
 806990,src/RenderWare/src/pipe/p2/p2define.c,_RxPipelineLock,nonmatching,304,8b,,,,
-806ac0,src/RenderWare/src/pipe/p2/p2define.c,_RxPipelineClone,nonmatching,112,5f,,,,
+806ac0,src/RenderWare/src/pipe/p2/p2define.c,_RxPipelineClone,matching,112,90,,,,
 806b30,src/RenderWare/src/pipe/p2/p2define.c,_RxPipelineFindNodeByName,matching,144,90,,,,
 806bc0,src/RenderWare/src/pipe/p2/p2define.c,_RxPipelineFindNodeByIndex,matching,32,90,,,,
 806be0,src/RenderWare/src/pipe/p2/p2define.c,_RxLockedPipeAddFragment,nonmatching,512,83,,,,

@@ -650,9 +650,8 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
 
     return addedTris;
 }
+#endif
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It lays out the found-on-the-last and found-on-the-second-to-last cases after both
- * searches, where cl 13 puts them after the third case; Android's form, with the cases inside the searches, is the same. */
 RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
 {
     RwUInt32 i;
@@ -761,6 +760,7 @@ RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
         if (stripPtr == tempStrip)
         {
             stripPtr = stripPtr->next;
+            RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
         }
         else
         {
@@ -770,8 +770,8 @@ RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
             {
             }
             tempStrip2->next = tempStrip->next;
+            RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
         }
-        RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
     }
 
     stripList->head = newStrip;
@@ -780,6 +780,7 @@ RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+#ifdef NONMATCHING
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x4c bytes to cl 13's 0x48, and registers differ throughout. */
 RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
@@ -1226,7 +1227,9 @@ RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool 
     return result;
 }
 
-/* inlined into drafts only, in the SDK's object as here */
+#endif
+
+/* compiled in the matching build too, for RpTriStripDefaultCost, which inlines it (it has no address of its own) */
 static RwBool _rpTriStripPolygonSharedVertex4(RpTriStripPolygon *poly1, RpTriStripPolygon *poly2,
                                               RpTriStripPolygon *poly3, RpTriStripPolygon *poly4)
 {
@@ -1273,7 +1276,7 @@ static RwBool _rpTriStripPolygonSharedVertex4(RpTriStripPolygon *poly1, RpTriStr
     return FALSE;
 }
 
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined into _rpTriStripGetStrip, in the SDK's object as here */
 static RxVertexIndex _rpTriStripPolygonSharedVertex3(RpTriStripPolygon *polygon1, RpTriStripPolygon *polygon2,
                                                      RpTriStripPolygon *polygon3)
 {
@@ -1300,7 +1303,7 @@ found:
     return polygon1->vertIndex[i];
 }
 
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined into _rpTriStripGetStrip, in the SDK's object as here */
 static RxVertexIndex _rpTriStripPolygonSharedVertex2(RpTriStripPolygon *polygon1, RpTriStripPolygon *polygon2)
 {
     RwUInt32 i, j;
@@ -1320,7 +1323,7 @@ found:
     return polygon1->vertIndex[i];
 }
 
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined into _rpTriStripGetStrip, in the SDK's object as here */
 static RxVertexIndex _rpTriStripPolygonOtherSharedVertex2(RpTriStripPolygon *polygon1, RpTriStripPolygon *polygon2,
                                                           RxVertexIndex index)
 {
@@ -1328,7 +1331,7 @@ static RxVertexIndex _rpTriStripPolygonOtherSharedVertex2(RpTriStripPolygon *pol
 
     for (i = 0; i < polygon1->numEdges; i++)
     {
-        if (polygon1->vertIndex[i] != index)
+        if (index != polygon1->vertIndex[i])
         {
             for (j = 0; j < polygon2->numEdges; j++)
             {
@@ -1344,7 +1347,7 @@ found:
     return polygon1->vertIndex[i];
 }
 
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined into _rpTriStripGetStrip, in the SDK's object as here */
 static RxVertexIndex _rpTriStripPolygonOtherVertex(RpTriStripPolygon *polygon, RxVertexIndex index1,
                                                    RxVertexIndex index2)
 {
@@ -1352,7 +1355,7 @@ static RxVertexIndex _rpTriStripPolygonOtherVertex(RpTriStripPolygon *polygon, R
 
     for (i = 0; i < polygon->numEdges; i++)
     {
-        if (polygon->vertIndex[i] != index1 && polygon->vertIndex[i] != index2)
+        if (index1 != polygon->vertIndex[i] && index2 != polygon->vertIndex[i])
         {
             break;
         }
@@ -1360,7 +1363,6 @@ static RxVertexIndex _rpTriStripPolygonOtherVertex(RpTriStripPolygon *polygon, R
 
     return polygon->vertIndex[i];
 }
-#endif
 
 void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel)
 {
@@ -1637,6 +1639,10 @@ static RwBool _rpTriStripPolygonStripIndex(RpTriStripPolygon *polygon, RxVertexI
 }
 
 /* inlined into drafts only, in the SDK's object as here */
+#endif
+
+/* compiled in the matching build too, for _rpTriStripMeshCreate and RpTriStripDefaultCost, which inline it (it has no
+   address of its own) */
 static RwUInt32 _rpTriStripPolygonSharedVertices(RpTriStripPolygon *polygon1, RpTriStripPolygon *polygon2)
 {
     RwUInt32 numShared = 0;
@@ -1656,6 +1662,8 @@ static RwUInt32 _rpTriStripPolygonSharedVertices(RpTriStripPolygon *polygon1, Rp
 
     return numShared;
 }
+
+#ifdef NONMATCHING
 
 /* inlined into drafts only, in the SDK's object as here */
 static RwUInt32 _rpTriStripPolygonAdjCount(RpTriStripPolygon *polygon)
@@ -1715,8 +1723,8 @@ RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon 
     return NULL;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It keeps the loop over each triangle's three indices, which cl 13 unrolls, and
- * registers differ throughout. */
+#endif
+
 RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles)
 {
     RwUInt32 i, j;
@@ -1732,7 +1740,8 @@ RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 
     {
         for (j = 0; j < 3; j++)
         {
-            if (numVertices < triangles[i]->vertIndex[j])
+            /* FAKEMATCH (#1854): Android tests numVertices < vertIndex[j] */
+            if (triangles[i]->vertIndex[j] > numVertices)
             {
                 numVertices = triangles[i]->vertIndex[j];
             }
@@ -1748,6 +1757,8 @@ RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 
 
     edges = (_rpTriStripEdge *)RwMalloc(numTriangles * 3 * sizeof(_rpTriStripEdge),
                                         rwMEMHINTDUR_FUNCTION | rwID_MESHMODULE);
+    /* FAKEMATCH (#1854): Android sets nextEdge after poly and edge */
+    nextEdge = edges;
 
     mesh = (RpTriStripMesh *)RwMalloc(
         sizeof(RpTriStripMesh) + numTriangles * (sizeof(RpTriStripPolygon) + 3 * sizeof(RpTriStripEdge)),
@@ -1761,7 +1772,6 @@ RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 
 
     poly = (RpTriStripPolygon *)(mesh + 1);
     edge = (RpTriStripEdge *)(poly + numTriangles);
-    nextEdge = edges;
 
     for (i = 0; i < numTriangles; i++)
     {
@@ -1835,8 +1845,6 @@ RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 
     return mesh;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It keeps a local in an argument slot (a 0xc frame) where cl 13 gives it one of its own
- * (0x10). */
 void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStripPolygon **polygon2,
                                 RpTriStripPolygon **polygon3, RxVertexIndex *index1, RxVertexIndex *index2,
                                 RxVertexIndex *index3)
@@ -1868,6 +1876,7 @@ void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStri
     }
 }
 
+#ifdef NONMATCHING
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x28 bytes to cl 13's 0x24, it sets winding with sete, and registers
  * differ throughout. */
 void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriStripData *data)
@@ -2582,9 +2591,6 @@ RpMeshHeader *RpBuildMeshGenerateExhaustiveIgnoreWindingTriStrip(RpBuildMesh *bu
     return BuildMeshGenerateExhaustiveTriStrip(buildMesh, data, FALSE);
 }
 
-#ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It keeps cost and beforeFan in stack slots (a 0x20 frame to cl 13's 0x18), and
- * registers differ throughout. */
 RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFrame, void *data)
 {
     RwUInt32 cost;
@@ -2643,6 +2649,8 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
 
     return cost + RwMin(afterFan, beforeFan);
 }
+
+#ifdef NONMATCHING
 
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has _rpTriStripTunnelFind (with _rpTriStripTunnelValid) and
  * _rpTriStripMeshComplementTunnel inlined, which cl 13 calls, and stores coeff's 0.0f as an integer 0. */

@@ -107,11 +107,9 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
 #ifdef NONMATCHING
-/* Drafts. assignindex, 20 bytes off: the original saves its four registers on entry, before the NULL test, where cl
-   saves them after it and sends the test to the epilogue's add esp (the sunk pushes of
-   2026-11-11-1048), and it adds width to each origin component as lea [eax + edx] where cl has lea [edx + eax]. The
-   node's corners as a box, the corner copied from origin before width is worked out, and origin copied to a local
-   (which lets cl keep origin[2] in its slot, as the original does) got the rest.
+/* Drafts. assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
+   lea [edx + eax] (width + origin, node.col0 + width, static, and origin used straight from the argument don't change
+   it). The node's corners as a box and the corner copied from origin before width is worked out got the rest.
 
    Gives every leaf under root inside region the palette index palIndex. origin is the node's corner, in the colour
    space of QuantDepth bits a channel, and the node is 1 << depth wide */
@@ -668,9 +666,8 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
 #ifdef NONMATCHING
 /* Drafts. RepresentativeColor: the original loads each channel and multiplies it by the scale on the stack (fld [mem];
    fmul st(1)), where cl 13 copies the scale and multiplies it by the channel (fld st; fmul [mem]), whichever way round the
-   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp].
-   GetIndex: the original's recursion is a tail call (a jmp back to its start through the argument slots), where cl 13
-   makes it a loop */
+   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp]. VC6 (#1832) has the
+   slot right but still copies the scale (fld st(0); fmul [mem]), whichever way round the product is written */
 void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
 {
     RwReal scale;
@@ -698,16 +695,26 @@ void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
     color->alpha = (RwUInt8)((alpha < 255) ? alpha : 255);
 }
 
+#endif
+
+/* FAKEMATCH (#1649): static in the SDK's object, like the rest of #1649's helpers, but its only caller,
+   RwPalQuantMatchImage, is a draft. Android's form, with a result local; VC6 makes the recursion a tail call as the
+   original does */
 RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
+    RwUInt8 result;
+
     if (depth == 0)
     {
-        return root->Leaf.palIndex;
+        result = root->Leaf.palIndex;
+    }
+    else
+    {
+        result = GetIndex(root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
     }
 
-    return GetIndex(root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
+    return result;
 }
-#endif
 
 #ifdef NONMATCHING
 #define PALQUANTOCTS(_color) \
