@@ -227,11 +227,8 @@ bool CEntity::LivesInThisNonOverlapSector(Int32 x, Int32 y)
     int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
     int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
 
-    // FAKEMATCH (#869): locals, so that 0.5 and 1 / 50 stay two constants
-    float fMiddleX = (rect.right + rect.left) * 0.5f;
-    int32 nMiddleX = CMaths::Floor(fMiddleX / 50.0f + 60.0f);
-    float fMiddleY = (rect.top + rect.bottom) * 0.5f;
-    int32 nMiddleY = CMaths::Floor(fMiddleY / 50.0f + 60.0f);
+    int32 nMiddleX = CMaths::Floor(((rect.left + rect.right) * 0.5f) / 50.0f + 60.0f);
+    int32 nMiddleY = CMaths::Floor(((rect.bottom + rect.top) * 0.5f) / 50.0f + 60.0f);
 
     return x == nMiddleX && y == nMiddleY;
 }
