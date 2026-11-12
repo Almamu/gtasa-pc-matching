@@ -34,6 +34,9 @@ void CLines::RenderLineNoClipping(float StartX, float StartY, float StartZ, floa
 static RwImVertexIndex LIndices[21] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes), including swaps of the
+// vertex macro calls: still 23 bytes.
 // 23 bytes differ, all scheduling at the end of the loop: the original reloads Segment and steps the vertex pointer
 // (add esi, 0x48; dec edi) before storing the second vertex's y, at [esi - 0x20], where this stores it first, at
 // [esi + 0x28]. Everything else matches. Tried without effect: Int32 Segment or NumSegments, statement and declaration

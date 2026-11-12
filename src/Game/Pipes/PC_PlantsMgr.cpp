@@ -982,6 +982,8 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
     RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), setGrassMaterial, &color);
 }
 
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // A draft, kept out of NONMATCHING's #ifdef as loadGrassModelSet calls it. 29 bytes differ, all in the triangles:
 // the original loads pGeometry's into eax and walks it in the loop (esi), with the new geometry's at [esp + 14h], where this
 // loads and walks the new geometry's. The counts and the texture coordinates in this order took it from 57 bytes. Tried

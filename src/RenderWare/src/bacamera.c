@@ -346,6 +346,8 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
     return camera;
 }
 
+/* (rw8) every swap of neighbouring statements (up to 3 apart) in CameraBuildPerspViewMatrix, scored on the inlined
+   copy: none better (9 -> 9..15) */
 /* (rw6a) CameraBuildPerspViewMatrix's declarations and first statements in every order (scale, cameraLTM, viewMatrix;
    initialised or assigned), at.x unbracketed (11) and pos.z first (22): no change (9) */
 /* As CameraBuildParallelViewMatrix, in the inlined CameraBuildPerspViewMatrix: 0x1a0 bytes against cl's 0x175.

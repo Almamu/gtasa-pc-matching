@@ -11,8 +11,6 @@ struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGrou
 struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
 struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
 struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
-struct PedGroupPad50; struct PedGroupPad51; struct PedGroupPad52; struct PedGroupPad53; struct PedGroupPad54;
-struct PedGroupPad55; struct PedGroupPad56;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1092,6 +1090,14 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // the bound as MAX_NUM_MEMBERS, `<= 7` or unsigned, and leaving the other draft out: no change.
 // Also tried (p3a, 2026-11-12): Android's `== true` on the three event tests (any combination), membership declared
 // after the first if, bResync declared at the top or after membership: 5 bytes or worse.
+// VC10 against Steam's 618100 (du4, 2026-11-12): two spots. Steam loads m_pCurrentEvent before m_pPedGroup for the
+// first test, and the else's two GetEventType calls come out in the first test's order (pHighest's first, compared as
+// `cmp [ebp - 4], eax`), where VC10 calls pCurrent's first. Tried in VC10: membership after the first if, `!= NULL`,
+// `== false`, Android's else-if, its operands swapped, `!(a != b)`, a nested if, CanBeInterruptedBySameEvent first.
+// (du6, 2026-11-12) The compact exe's else calls pCurrent's GetEventType first, as this does, so on that the two exes
+// disagree. Android's else-if, without the locals, gives VC10 the same bytes as this; with the operands swapped VC10
+// calls in Steam's order but loads pCurrent's base first and compares `cmp eax, [ebp - 4]`. GetCurrentEvent() in the
+// first test and membership after it are worse on both sides.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

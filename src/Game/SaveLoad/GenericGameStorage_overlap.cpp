@@ -48,6 +48,8 @@ static void MakeSaveNameSave(char *pName);
 // The rest, layout included, is the original's. Tried: the failure check as a `break` and a test after the loop, the
 // final test as `!`, `== false` and `!= true`, the padding's sums in either order, a signed diff, bCloseSuccess declared
 // first, the tag save's test as `!= true`
+// Can't be dual: Steam's 5ece00 is another source. Its switch has two calls more (one case calls a function, tests
+// its bool and calls another, and a case empty here calls one), which 1.0's bytes don't have (du4, 2026-11-12).
 bool CGenericGameStorage::GenericSave(int SlotNum)
 {
     CSimpleVariablesSaveStructure simpleVars;
