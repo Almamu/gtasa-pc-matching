@@ -370,10 +370,7 @@ public:
     static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
     ~CCollisionEventScanner() {}
-#ifdef NONMATCHING
-    // only CPed::KillPedWithCar, a draft, uses it
     void SetHitByCar() { m_bAlreadyHitByCar = true; }
-#endif
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
 
@@ -461,10 +458,8 @@ class CPedIntelligence
     // without them it's 2 short. A pad, for the maintainer to re-tune
     friend class CTaskComplexStuckInAir;
     friend class CEventStuckInAir;
-#ifdef NONMATCHING
     // CPed::KillPedWithCar, a draft, calls m_collisionEventScanner.SetHitByCar()
     friend class CPed;
-#endif
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34

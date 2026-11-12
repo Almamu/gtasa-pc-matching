@@ -20,6 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de830,src/Game/Peds/Ped.cpp,?GetWeaponAmmoTotal@CWeapon@@QAEHXZ,matching,16,90,,,,
 5de840,src/Game/Peds/Ped.cpp,?SetFlag@CPedIK@@QAEXI@Z,matching,16,90,,,,
 5de850,src/Game/Peds/Ped.cpp,?ClearFlag@CPedIK@@QAEXI@Z,matching,32,90,,,,
+5de870,src/Game/Peds/Ped.cpp,?IsFlagSet@CPedIK@@QAE_NI@Z,matching,16,90,,,,
 5de880,src/Game/Peds/Ped.cpp,?GetSlopeAngle@CPedIK@@QAEMXZ,matching,16,90,,,,
 5de890,src/Game/Peds/Ped.cpp,?SetSlopeAngle@CPedIK@@QAEXM@Z,matching,16,90,,,,
 5de8a0,src/Game/Peds/Ped.cpp,?GetSlopeRollAngle@CPedIK@@QAEMXZ,matching,16,90,,,,
