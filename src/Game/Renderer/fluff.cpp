@@ -304,14 +304,7 @@ void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVe
     }
 }
 
-#ifdef NONMATCHING
-// 37 bytes off. Registers differ from where Forward gets Normalise'd to the stores after it: the original keeps Forward.y
-// in edx, zeroes eax before it copies that to ecx, and has the bool in dl, and sets ecx for Normalise later. Every
-// instruction is there. Android's LengthA/B/C locals took it from 41 to 37 bytes. Tried a dozen orders of the StepMatrix
-// stores (Android's too, with bGoingDown between them, `xx = yy = Forward.y`), Forward as an initialised local or built
-// with z = 0, Android's GetColModel(MI_ESCALATORSTEP) for ZShift, 1-8 valued dummy locals, and both parentheses searches
-// (only parentheses round a lone call, the ZShift or LengthB right-hand side, take it to 32)
-// Also tried (2026-11-11 p2e): bGoingDown = ArgGoingDown at each of 13 other places (37 at best).
+// StepMatrix.xz is stored between yx and xy, as the original schedules it.
 void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, const CVector &ArgPoint3,
                             const CVector &ArgPoint4, bool ArgGoingDown, CEntity *pOwner)
 {
@@ -331,9 +324,10 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     Point3.z -= ZShift;
     Point4.z -= ZShift;
 
-    LengthB = (Point1 - Point2).Magnitude();
-    LengthA = (Point2 - Point3).Magnitude();
-    LengthC = (Point3 - Point4).Magnitude();
+    // FAKEMATCH (#1989): brackets round the three lone Magnitude calls
+    LengthB = ((Point1 - Point2).Magnitude());
+    LengthA = ((Point2 - Point3).Magnitude());
+    LengthC = ((Point3 - Point4).Magnitude());
 
     NumNormalStepsNeeded = LengthA / 0.4f + 1.0f;
     NumBiggerStepsNeeded1 = 1 - (Int32)(LengthB / -3.2f);
@@ -344,13 +338,13 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     Forward.Normalise();
 
     StepMatrix.yx = -Forward.x;
+    StepMatrix.xz = 0.0f;
     StepMatrix.xy = Forward.x;
     StepMatrix.yy = Forward.y;
     StepMatrix.xx = Forward.y;
 
     bGoingDown = ArgGoingDown;
 
-    StepMatrix.xz = 0.0f;
     StepMatrix.yz = 0.0f;
     StepMatrix.zz = 1.0f;
     StepMatrix.zy = 0.0f;
@@ -360,12 +354,11 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     StepMatrix.tx = 0.0f;
 
     SpriteCenter = (Point1 + Point4) * 0.5f;
-    SpriteSize = (Point1 - SpriteCenter).Magnitude();
+    SpriteSize = ((Point1 - SpriteCenter).Magnitude());
 
     pOwnerEntity = pOwner;
     pOwner->RegisterReference(&pOwnerEntity);
 }
-#endif
 
 void CEscalator::Update()
 {

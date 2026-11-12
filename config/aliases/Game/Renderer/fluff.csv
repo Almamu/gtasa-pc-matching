@@ -22,6 +22,7 @@ name,label
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 __local_src_Game_Renderer_fluff__GAME_ACCELERATION_CONST,unk_c6e99c
@@ -42,7 +43,9 @@ __real@3d23d70a,unk_858cec
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3ecccccd,unk_858ee8
+__real@3f000000,unk_858b8c
 __real@3f800000,fOne
+__real@40200000,unk_858fa0
 __real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
 __real@41b80000,unk_858f84
