@@ -461,8 +461,8 @@ void CBoat::SetupModelNodes()
 
 void CBoat::GetComponentWorldPosition(int32 component, CVector &posn)
 {
-    // FAKEMATCH (#786): Android copies through CVector's RwV3d constructor
-    posn = *(CVector *)RwMatrixGetPos(RwFrameGetLTM(m_aBoatNodes[component]));
+    RwMatrix *pMatrix = RwFrameGetLTM(m_aBoatNodes[component]);
+    posn = pMatrix->pos;
 }
 
 // PC's: no ReduceVehicleDamage, the player's boat takes half the damage at 100% progress, and the fire's offsets are
