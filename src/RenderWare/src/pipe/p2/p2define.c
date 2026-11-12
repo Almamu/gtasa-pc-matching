@@ -643,7 +643,8 @@ RxNodeDefinition *RxPipelineNodeCloneDefinition(RxPipelineNode *node, RxClusterD
         {
             RwUInt32 clusterindex = IoSpecSearchForCluster(&node->nodeDef->io, cluster2add);
 
-            /* FAKEMATCH (#1876): Android sets the flag from the compare */
+            /* FAKEMATCH (#1876): Android sets the flag from the compare (still off with _NodeClone static, as is an
+               explicit second _NodeClone call in an else) */
             if (clusterindex != (RwUInt32)-1)
             {
                 clusteralreadypresent = TRUE;
