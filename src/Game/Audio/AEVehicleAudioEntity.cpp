@@ -1879,9 +1879,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
         }
         if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
         {
-            // FAKEMATCH (#1276): Android has no cast, which stores the volume before cl copies the position
             LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_COLSOLIDWOOD, this,
-                                  m_pGameEntity->GetPosition(), (float)(fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
+                                  m_pGameEntity->GetPosition(), (fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
                                   0.0f, 0);
             LocalSound.SetRelativeFrequency(1.0f);
             LocalSound.SetFrequencyVariance(0.060000002f);
@@ -1943,9 +1942,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
         }
         if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
         {
-            // FAKEMATCH (#1276): Android has no cast, which stores the volume before cl copies the position
             LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_COLGRASS, this,
-                                  m_pGameEntity->GetPosition(), (float)(fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
+                                  m_pGameEntity->GetPosition(), (fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
                                   0.0f, 0);
             LocalSound.SetRelativeFrequency(1.0f);
             LocalSound.SetFrequencyVariance(0.060000002f);
@@ -2144,9 +2142,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEnti
         {
             fBonnetVolume = GetFlyingMetalVolume((CPhysical *)pEntity);
             // SND_GENRL_VEHICLE_GEN_HOOD_FLY
-            // FAKEMATCH (#1276): Android has no cast, which stores the sum before cl copies the position
             ScratchSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, 12, this, pEntity->GetPosition(),
-                                    (float)(fEventVolume + fBonnetVolume), 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                                    (fEventVolume + fBonnetVolume), 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             ScratchSound.SetRollOffFactor(0.85f);
             ScratchSound.SetEnvironment(0x84);  // SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY
             ScratchSound.RegisterWithPhysicalEntity(pEntity);
