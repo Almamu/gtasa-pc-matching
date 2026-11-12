@@ -85,11 +85,9 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
     return numUniqueClusters;
 }
 
-/* FAKEMATCH (#475): ReallocAndFixupSuperBlock, _NodeCreate and PipelineTopSort are static in Android and in the SDK's
- * p2define.obj. _NodeCreate is a draft, and PipelineTopSort is only called from a draft, so as a static the matching
- * build would drop it. As a static, VC6 inlines ReallocAndFixupSuperBlock into RxPipelineLock while RxLockedPipeUnlock,
- * its other caller, is a draft (with the draft compiled, it matches). LockPipelineExpandData and _NodeClone are static
- * again: matched functions call them */
+/* The drafts here (RxLockedPipeUnlock and its inlined helpers, _NodeCreate, RxLockedPipeAddFragment) are compiled in the
+ * matching build too, though not linked: the static helpers are only kept out of line, as in the original, while all
+ * their callers are compiled */
 static RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 {
     void *oldBlock, *newBlock;
@@ -199,7 +197,6 @@ static RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
     return TRUE;
 }
 
-#ifdef NONMATCHING
 /* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
 static RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline)
 {
@@ -214,9 +211,7 @@ static RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline)
 
     return size;
 }
-#endif
 
-#ifdef NONMATCHING
 /* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
 static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numClusters)
 {
@@ -247,7 +242,6 @@ static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numCl
 
     return blockSize;
 }
-#endif
 
 static RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
@@ -383,12 +377,11 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
     return result;
 }
 
-#ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. Only the registers differ: the original keeps result in
  * ebp and a zero in edi, storing ebp (still TRUE) as the first RwError's pluginID and an immediate 1 for the others, where
  * cl keeps a 1 in edi for all three. Testing result before the body (`if (result) { ... } return result;`, as here)
  * gives the original's branch to the shared return; Android's `if (!result) return FALSE;` doesn't. */
-RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec)
+static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec)
 {
     RxPipelineNodeTopSortData *topSortData;
     RwUInt32 *outputs;
@@ -452,9 +445,7 @@ RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition 
 
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
 /* Inlined into PipelineUnlockTopSort, so it goes with it */
 static void PipelineTallyInputs(RxPipeline *pipeline)
 {
@@ -497,7 +488,6 @@ static void PipelineTallyInputs(RxPipeline *pipeline)
         nodes++;
     }
 }
-#endif
 
 /* The `curNode->numOutputs != 0` test around the last loop, which Android doesn't have, gives the original's extra test
  * and jump */
@@ -1203,7 +1193,6 @@ RxPipelineNode *RxPipelineFindNodeByIndex(RxPipeline *pipeline, RwUInt32 nodeind
     return NULL;
 }
 
-#ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. The original inlines RxLockedPipeAddPath, as cl does at
  * /d2inlS100, but the register allocation differs (the original keeps pipeline in
  * ebp throughout and n in a stack slot), and the NULL pipeline's error has its own epilogue where cl jumps into the
@@ -1296,7 +1285,6 @@ RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex, 
 
     return NULL;
 }
-#endif
 
 RxPipeline *RxLockedPipeReplaceNode(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodeDef)
 {
