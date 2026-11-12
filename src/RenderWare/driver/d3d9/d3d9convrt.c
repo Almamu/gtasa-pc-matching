@@ -1397,26 +1397,34 @@ D3D9ConvR8G8B8A8ToA1R5G5B5(const RwRGBA *rgbIn)
            (rgbIn->blue >> 3);
 }
 
-/* The original holds rgbIn in esi (pushing it) where cl uses ecx and no save */
 static RwUInt32
 D3D9ConvR8G8B8A8ToA4R4G4B4(const RwRGBA *rgbIn)
 {
-    return (((rgbIn->alpha & 0xf0) << 8) | ((rgbIn->red & 0xf0) << 4) | (rgbIn->green & 0xf0)) | (rgbIn->blue >> 4);
+    /* FAKEMATCH (#1891): returned as one expression, VC6 orders the ORs and their loads its own way */
+    RwUInt32 pixOut;
+
+    pixOut = ((rgbIn->alpha & 0xf0) << 8) | ((rgbIn->red & 0xf0) << 4) | (rgbIn->green & 0xf0) | (rgbIn->blue >> 4);
+    return pixOut;
 }
 
-/* cl ORs red in before alpha whatever order the source gives; the original loads alpha into dh first */
 static RwUInt32
 D3D9ConvR8G8B8A8ToA8R3G3B2(const RwRGBA *rgbIn)
 {
-    return (rgbIn->red & 0xe0) | (rgbIn->alpha << 8) | ((rgbIn->green & 0xe0) >> 3) | (rgbIn->blue >> 6);
+    /* FAKEMATCH (#1891): returned as one expression, VC6 orders the ORs and their loads its own way */
+    RwUInt32 pixOut;
+
+    pixOut = (rgbIn->alpha << 8) | (rgbIn->red & 0xe0) | ((rgbIn->green & 0xe0) >> 3) | (rgbIn->blue >> 6);
+    return pixOut;
 }
 
-/* The original ORs 0xf00 into red before the shift (or ah, 0xf); cl folds the constant in last, whatever order the
-   source gives */
 static RwUInt32
 D3D9ConvR8G8B8A8ToR4G4B4(const RwRGBA *rgbIn)
 {
-    return 0xf000 | ((rgbIn->red & 0xf0) << 4) | (rgbIn->green & 0xf0) | (rgbIn->blue >> 4);
+    /* FAKEMATCH (#1891): returned as one expression, VC6 orders the ORs and their loads its own way */
+    RwUInt32 pixOut;
+
+    pixOut = 0xf000 | ((rgbIn->red & 0xf0) << 4) | (rgbIn->green & 0xf0) | (rgbIn->blue >> 4);
+    return pixOut;
 }
 
 static RwUInt32
