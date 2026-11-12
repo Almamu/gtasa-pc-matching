@@ -111,8 +111,9 @@ void CWeaponEffects::DrawCrossHair(uint32, float)
 #include "Weapon.h"
 #include "WeaponInfo.h"
 
-// 0xf16 bytes against 0xf30. The flight lock-on and the two-player block are the original's; what's left is in the
-// standard crosshair:
+// 0xf24 bytes against 0xf30. The flight lock-on and the two-player block are the original's; what's left is in the
+// standard crosshair (the co-op arrow's vecCamOffset declared and then assigned, so the difference goes through a
+// temporary as in the original, took it from 0xf16 bytes and 144 differing instructions to 89):
 // - fOuterRadius and the loop's pointer into CWorld::Players have each other's stack slots ([esp+18h], [esp+1Ch]);
 //   unused locals at the top didn't move them;
 // - the co-op arrow: the original's inline dot products go x, z, y (both orders of DotProduct's arguments give the same
@@ -228,7 +229,8 @@ void CWeaponEffects::Render()
                     {
                         // PC's: one size, 15 (8d6140), where Android has 15, 7.5 and 1.5
                         static float TEST_EXTRA_TRI_SIZE = 15.0f;
-                        CVector vecCamOffset = gCrossHair[C].m_vecTargetPos - TheCamera.GetMatrix().GetTranslate();
+                        CVector vecCamOffset;
+                        vecCamOffset = gCrossHair[C].m_vecTargetPos - TheCamera.GetMatrix().GetTranslate();
                         float fOffsetRight = DotProduct(TheCamera.GetMatrix().GetRight(), vecCamOffset);
                         float fOffsetUp = DotProduct(TheCamera.GetMatrix().GetUp(), vecCamOffset);
                         float fRadialAngle = CMaths::ATan2(fOffsetUp, fOffsetRight);
