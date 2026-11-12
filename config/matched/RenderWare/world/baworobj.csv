@@ -53,7 +53,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 751500,src/RenderWare/world/baworobj.c,_WorldRemoveClumpAtomic,matching,160,90,,,,
 7515a0,src/RenderWare/world/baworobj.c,_WorldRemoveClumpLight,matching,144,90,,,,
 751630,src/RenderWare/world/baworobj.c,_WorldRemoveClumpCamera,matching,48,90,,,,
-751660,src/RenderWare/world/baworobj.c,_RwCameraForAllSectorsInFrustum,nonmatching,80,5e,,,,
+751660,src/RenderWare/world/baworobj.c,_RwCameraForAllSectorsInFrustum,matching,80,90,,,,
 7516b0,src/RenderWare/world/baworobj.c,_RpClumpGetWorld,matching,16,90,,,,
 7516c0,src/RenderWare/world/baworobj.c,_RwCameraForAllClumpsInFrustum,nonmatching,304,90,,,,
 7517f0,src/RenderWare/world/baworobj.c,_RwCameraForAllAtomicsInFrustum,nonmatching,288,90,,,,

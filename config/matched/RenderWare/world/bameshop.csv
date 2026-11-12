@@ -7,7 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 75a090,src/RenderWare/world/bameshop.c,_TriStripBinEntryArrayCreate,matching,288,90,,,,
 75a1b0,src/RenderWare/world/bameshop.c,_TriStripAddEdge,matching,160,90,,,,
 75a250,src/RenderWare/world/bameshop.c,_TriStripMarkTriUsed,matching,288,90,,,,
-75a370,src/RenderWare/world/bameshop.c,_TriStripFollow,nonmatching,752,90,,,,
+75a370,src/RenderWare/world/bameshop.c,_TriStripFollow,matching,752,90,,,,
 75a660,src/RenderWare/world/bameshop.c,_TriStripJoin,matching,640,90,,,,
 75a8e0,src/RenderWare/world/bameshop.c,_RpBuildMeshGenerateDefaultIgnoreWindingTriStrip,matching,32,90,,,,
 75a900,src/RenderWare/world/bameshop.c,_RpBuildMeshGeneratePreprocessTriStrip,matching,32,90,,,,

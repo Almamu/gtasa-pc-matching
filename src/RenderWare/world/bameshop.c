@@ -418,8 +418,7 @@ TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *mes
     return binEntryArray;
 }
 
-#ifdef NONMATCHING
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined, in the SDK's object as here */
 static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RwUInt16 v1, RwUInt16 v2)
 {
     if ((binEntry->edge[0]->v1 == v1 && binEntry->edge[0]->v2 == v2) ||
@@ -442,7 +441,6 @@ static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RwUInt16 v1, RwUInt16 v2)
 
     return NULL;
 }
-#endif
 
 void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt)
 {
@@ -525,18 +523,16 @@ void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 cur
     }
 }
 
-#ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. addedTris and otherEdge have each other's stack slots, whichever order they're declared
- * or set in, and the last store of v3 loads stripLen before strip. */
 RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
                         RpBuildMeshTriangle *triList, RwInt32 currentAttempt)
 {
     RwUInt32 addedTris;
     Edge *prevEdge;
     Edge *otherEdge;
+    RwBool turnResult;
 
-    otherEdge = NULL;
     addedTris = 0;
+    otherEdge = NULL;
 
     while (nextEdge)
     {
@@ -610,6 +606,8 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
 
         if ((currentAttempt < 4) ? (!nextEdge || !EDGEFREE2(nextEdge)) : (!nextEdge || !EDGEFREE(nextEdge)))
         {
+            turnResult = FALSE;
+
             if (bestTri->edge[0] != prevEdge && bestTri->edge[0] != nextEdge)
             {
                 otherEdge = bestTri->edge[0];
@@ -623,22 +621,34 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
                 otherEdge = bestTri->edge[2];
             }
 
-            /* A turn onto the third edge costs a repeated vertex, and is only taken at an even length */
-            if (((currentAttempt < 4) ? (otherEdge && EDGEFREE2(otherEdge)) : (otherEdge && EDGEFREE(otherEdge))) &&
-                !(strip->stripLen & 1))
+            if (!((currentAttempt < 4) ? (!otherEdge || !EDGEFREE2(otherEdge)) : (!otherEdge || !EDGEFREE(otherEdge))))
             {
-                strip->strip[strip->stripLen] = strip->strip[strip->stripLen - 2];
-                strip->stripLen++;
+                turnResult = TRUE;
+            }
 
-                strip->strip[strip->stripLen] = v3;
-                strip->stripLen++;
-                nextEdge = otherEdge;
+            if (turnResult)
+            {
+                if (strip->stripLen & 1)
+                {
+                    strip->strip[strip->stripLen] = v3;
+                    strip->stripLen++;
+                    nextEdge = NULL;
+                }
+                else
+                {
+                    strip->strip[strip->stripLen] = strip->strip[strip->stripLen - 2];
+                    strip->stripLen++;
+
+                    strip->strip[strip->stripLen] = v3;
+                    strip->stripLen++;
+                    nextEdge = otherEdge;
+                }
             }
             else
             {
                 strip->strip[strip->stripLen] = v3;
                 strip->stripLen++;
-                return addedTris;
+                nextEdge = NULL;
             }
         }
         else
@@ -650,7 +660,6 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
 
     return addedTris;
 }
-#endif
 
 RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
 {
