@@ -1035,9 +1035,6 @@ RpWorld *RpAtomicGetWorld(const RpAtomic *atomic)
     return atomicExt->world;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads the atomic into eax
- * and reloads it for the return, where cl 13 keeps it in ecx and gives the empty list a return of its own. */
 RpAtomic *RpAtomicForAllWorldSectors(RpAtomic *atomic, RpWorldSectorCallBack callback, void *data)
 {
     RwLLLink *cur, *end;
@@ -1051,14 +1048,13 @@ RpAtomic *RpAtomicForAllWorldSectors(RpAtomic *atomic, RpWorldSectorCallBack cal
 
         if (!callback(tie->worldSector, data))
         {
-            break;
+            return atomic;
         }
         cur = next;
     }
 
     return atomic;
 }
-#endif
 
 /* PC's sectors have only the one list of atomics, so this is RpWorldSectorForAllCollisionAtomics */
 RpWorldSector *RpWorldSectorForAllAtomics(RpWorldSector *sector, RpAtomicCallBack callback, void *data)
@@ -1321,9 +1317,6 @@ RpWorld *RpWorldRemoveClump(RpWorld *world, RpClump *clump)
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it gives the early return an
- * epilogue of its own and calls the callback from ebp, where cl 13 shares one and calls it from the stack. */
 RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack callback, void *data)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -1336,14 +1329,14 @@ RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack
     {
         if (!callback(*frustumSectors, data))
         {
-            break;
+            /* PC returns here, from an epilogue of its own (Android breaks) */
+            return camera;
         }
         frustumSectors++;
     }
 
     return camera;
 }
-#endif
 
 RpWorld *RpClumpGetWorld(const RpClump *clump)
 {
@@ -1487,9 +1480,6 @@ RpWorld *RpLightGetWorld(const RpLight *light)
     return lightExt->world;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it saves all four registers
- * on entry, where cl 13 saves ebx, ebp and edi only around the tie loop. */
 RpLight *RpLightForAllWorldSectors(RpLight *light, RpWorldSectorCallBack callback, void *data)
 {
     if (RpLightGetType(light) < rpLIGHTPOINT)
@@ -1517,7 +1507,7 @@ RpLight *RpLightForAllWorldSectors(RpLight *light, RpWorldSectorCallBack callbac
             next = rwLLLinkGetNext(cur);
             if (!callback(tie->sect, data))
             {
-                break;
+                return light;
             }
             cur = next;
         }
@@ -1525,4 +1515,3 @@ RpLight *RpLightForAllWorldSectors(RpLight *light, RpWorldSectorCallBack callbac
 
     return light;
 }
-#endif

@@ -156,6 +156,8 @@ void FindSplinePathPositionVector(CVector *pResult, float *pPath, float Timer, U
 // a copy of TimerFraction, more locals and other declaration orders didn't help
 // Also tried (#212, 2026-11-11): the call-argument parentheses search (typed declarations included), parentheses round
 // each term, each pair and triple of terms and the whole sum, and the last term's factors grouped three ways.
+// Also tried (p2c, 2026-11-12): the last term's and the middle terms' factors in other orders (cl canonicalises them),
+// `TimerFraction * 3.0f`, a TSq local, a SingleP4 local for pPath[ArrayMarker + 1], and the last term as a `+=`.
 void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt32 &ArrayMarker)
 {
     float TimerFraction;

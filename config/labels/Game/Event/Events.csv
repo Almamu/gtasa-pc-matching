@@ -399,6 +399,7 @@ _ZNK12CEventDamage23ComputeBodyPartToRemoveERi,__placed_f4adc10,0
 _ZNK12CEventDamage24DoInformVehicleOccupantsEP4CPed,__placed_f4adae0,0
 _ZNK12CEventDamage27CanBeInterruptedBySameEventEv,__placed_f4ad940,0
 _ZNK12CEventDanger10AffectsPedEv,__placed_f4b5470,0
+_ZNK13CEventDeadPed10AffectsPedEv,__placed_f4b4830,0
 _ZNK13CEventGunShot10AffectsPedEv,__placed_f4b2cd0,0
 _ZNK13CEventGunShot17TakesPriorityOverEv,__placed_f4ac780,0
 _ZNK13CEventSexyPed10AffectsPedEv,__placed_f4aef00,0
@@ -739,6 +740,7 @@ _eh_unwind_4b7ac0_0,__placed_x4b7ac0,0
 _eh_unwind_4b7b30_0,__placed_x4b7b30,0
 _eh_unwind_4b7ba0_0,__placed_x4b7ba0,0
 _eh_unwind_4b7c10_0,__placed_x4b7c10,0
+_sub_4ABB60,__placed_f4abb60,0
 _sub_4ABC20,__placed_f4abc20,0
 _sub_4ABC70,__placed_f4abc70,0
 _sub_4ABD20,__placed_f4abd20,0

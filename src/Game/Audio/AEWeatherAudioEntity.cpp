@@ -441,6 +441,9 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 // locals. The 0.25 is a double in the original. Also tried (2026-11-11): the parentheses search over the whole function,
 // brackets inside the argument, 0.25f/double literals, the index's statement forms (chained, split, %= 3), local order,
 // 1-7 valued-local probes and the volume's term forms: none moves it below 12.
+// Also tried (p2c, 2026-11-12): seven forms of the Log10 argument (factor orders, 0.0375f, `(x * 0.75f + 5) / 20`)
+// each with the volume sum in three orders, and the frequency products or the clamp ternaries bracketed at all their
+// sites at once: none below 12 bytes.
 void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {
     Int8 ThunderFrequencyIndex;

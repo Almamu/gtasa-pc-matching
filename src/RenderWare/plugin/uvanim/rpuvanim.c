@@ -478,10 +478,6 @@ static RwBool _rpUVAnimDestruct(RpUVAnim *anim)
     return FALSE;
 }
 
-/* Draft (#353): RenderWare's compiler's epilogues: the game sends a failed RtAnimAnimationCreate to the default case's
- * return at the end and returns a failed free list alloc through an epilogue of its own, with the 0 left in eax; cl
- * does it the other way round. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. Not in #ifdef NONMATCHING,
- * as CreateDummyAnim has it inlined. */
 RpUVAnim *RpUVAnimCreate(const RwChar *name, RwUInt32 numNodes, RwUInt32 numFrames, RwReal duration,
                          RwUInt32 *nodeIndexToUVChannelMap, RpUVAnimKeyFrameType keyframeType)
 {
@@ -499,13 +495,12 @@ RpUVAnim *RpUVAnimCreate(const RwChar *name, RwUInt32 numNodes, RwUInt32 numFram
         return NULL;
     }
 
-    if (!anim)
-        return NULL;
+    if (anim)
+    {
+        return _rpUVAnimInit(anim, name, numNodes, nodeIndexToUVChannelMap);
+    }
 
-    if (!_rpUVAnimInit(anim, name, numNodes, nodeIndexToUVChannelMap))
-        return NULL;
-
-    return anim;
+    return NULL;
 }
 
 RwBool RpUVAnimDestroy(RpUVAnim *anim)

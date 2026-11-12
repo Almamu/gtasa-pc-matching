@@ -2095,6 +2095,8 @@ CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
 // blocks' pointers in ecx and eax, their indexes in edx and ecx, where cl here uses ecx, then edx and ecx, eax and
 // edx (an `add eax, imm32` one byte shorter). Tried: no local for the unused rand, `m_nPedType` and `m_nModelIndex`
 // directly, GetRandomTrueFalse as a ternary or written out, RequestModel for RequestAnimations, a const flag.
+// (p2f) Also unchanged: GetRandomTrueFalse() ? SUNBATHER_MALE_2 : SUNBATHER_MALE_1, the comparison written out,
+// SUNBATHER_MALE_1 + or an int32 cast on it, `m_loaded == false` for the anim block tests
 CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
 {
     int32 rand = CGeneral::GetRandomNumber();
@@ -2785,6 +2787,7 @@ CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
 // this has them the other way round; a result local with breaks and a CEntity local for NULL changed nothing.
 // (nearmiss3) Nor did dropping the default, `default: break;` with the return after the switch, `(CEntity *)NULL`, a
 // local for m_iMoveState, or the walk case's task in a local.
+// (p2f) Nor the default's task through a local, `default: break;` then the return, 0 for the entity in both
 CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed *pPed)
 {
     C2dEffect *pClosestFreeScriptedEffect = ComputeClosestFreeScriptedEffect(*pPed);

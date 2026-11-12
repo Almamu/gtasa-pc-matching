@@ -11,3 +11,7 @@ parameter slot that's reloaded for the second call. Written out with a local eve
 the first call, `SplitY` after it. `RenderWaterRectangle` matched that way (FAKEMATCH #1685, as the original had the call
 inlined, docs/symptoms/2026-11-08-1159-callee-body-in-place-*). In `RenderHighDetailWaterRectangle` (6eb810) the same
 gets its registers right but a frame 0x18 bytes bigger.
+
+**Update (2026-11-12, fm13):** RenderWaterRectangle now calls SplitWaterRectangleAlongYLine, defined after it, and cl's
+inlined parameter gives the same global-then-slot reads by itself
+([2026-11-12-0102](2026-11-12-0102-a-callee-defined-after-its-caller-is-inlined-before-its-own-inlines.md)).

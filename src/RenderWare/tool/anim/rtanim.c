@@ -523,9 +523,11 @@ RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 #endif
 
 #ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler copies animCallBackTime into interp's home
- * and keeps it and currentTime on the x87 stack through the wrap-around loop, where cl 13 compares with memory, with
- * another frame and other registers. */
+/* Not matching, 281 bytes (422 with Android's text): under VC6 the wrap-around loop on a local, the SDK's
+ * RtAnimKeyFrameInterpolateMacro (which passes the time through the x87 stack) and keyFrame1 taken from keyFrame2 give the
+ * original's code and size. Left: VC6 keeps numNodes in ebp and triggered on the stack, where the original keeps
+ * triggered in ebp and numNodes on the stack, and uses a zero register for looped and triggered's stores. The order of
+ * the declarations doesn't move it. */
 RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
 {
     if (time > 0.0f)
@@ -535,7 +537,7 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
         RwInt32 numNodes = interp->numNodes;
         RwBool triggered;
         RwBool looped = FALSE;
-        RwInt32 interpFrameIndex = 0;
+        RwInt32 interpFrameIndex;
         RtAnimInterpFrameHeader *interpFrame;
         void *endGuard;
 
@@ -546,19 +548,19 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
 
         if (interp->currentTime > duration)
         {
-            RwReal saveTime;
-
-            while (interp->currentTime > duration)
-            {
-                interp->currentTime -= duration;
-                triggered |= (interp->currentTime >= interp->animCallBackTime);
-            }
-
-            saveTime = interp->currentTime;
-            RtAnimInterpolatorSetCurrentAnim(interp, anim);
-            interp->currentTime = saveTime;
+            RwReal saveTime = interp->currentTime;
 
             looped = TRUE;
+
+            do
+            {
+                saveTime -= duration;
+                triggered |= (saveTime >= interp->animCallBackTime);
+            } while (saveTime > duration);
+
+            interp->currentTime = saveTime;
+            RtAnimInterpolatorSetCurrentAnim(interp, anim);
+            interp->currentTime = saveTime;
         }
 
         if (!interp->pNextFrame)
@@ -572,6 +574,7 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
         endGuard = (RwUInt8 *)anim->pFrames + anim->numFrames * interp->currentAnimKeyFrameSize;
 
         /* Android tests its RunUVAnim here: PC always moves to the next key frames */
+        interpFrameIndex = 0;
         while (interp->pNextFrame < endGuard)
         {
             RtAnimKeyFrameHeader *prevFrame;
@@ -594,7 +597,7 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
                 }
             } while (interpFrame->keyFrame2 != prevFrame);
 
-            interpFrame->keyFrame1 = prevFrame;
+            interpFrame->keyFrame1 = interpFrame->keyFrame2;
             interpFrame->keyFrame2 = (RtAnimKeyFrameHeader *)interp->pNextFrame;
 
             interp->pNextFrame = (RwUInt8 *)interp->pNextFrame + interp->currentAnimKeyFrameSize;
@@ -603,8 +606,8 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
         interpFrame = (RtAnimInterpFrameHeader *)rtANIMGETINTERPFRAME(interp, 0);
         for (interpFrameIndex = 0; interpFrameIndex < numNodes; interpFrameIndex++)
         {
-            interp->keyFrameInterpolateCB(interpFrame, interpFrame->keyFrame1, interpFrame->keyFrame2,
-                                          interp->currentTime, interp->pCurrentAnim->customData);
+            RtAnimKeyFrameInterpolateMacro(interp, interpFrame, interpFrame->keyFrame1, interpFrame->keyFrame2,
+                                           interp->currentTime);
 
             interpFrame = (RtAnimInterpFrameHeader *)((RwUInt8 *)interpFrame + interp->currentInterpKeyFrameSize);
         }
@@ -648,11 +651,7 @@ RwBool RtAnimInterpolatorSetCurrentTime(RtAnimInterpolator *anim, RwReal time)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes. It calls RtAnimInterpolatorCreate, as this does now; the
- * rest is the 9044 compiler's frame and loop: the original saves ebp, esi and edi on entry with no frame of its own and
- * keeps animation in ebp and the new interpolator in edi, where cl makes an 8-byte frame, keeps them in ebx and esi and
- * lays out the search loop over the key frames differently (0x10b bytes against 0xf0). */
+/* The key frame walk is a while (TRUE), where Android has for (;;): VC6 rotates the for but not the while */
 RwBool RtAnimAnimationMakeDelta(RtAnimAnimation *animation, RwInt32 numNodes, RwReal time)
 {
     RtAnimInterpolator *pAnim;
@@ -682,7 +681,7 @@ RwBool RtAnimAnimationMakeDelta(RtAnimAnimation *animation, RwInt32 numNodes, Rw
     {
         pNextAnimFrame = pAnimationNodeFrame;
 
-        for (;;)
+        while (TRUE)
         {
             animation->interpInfo->keyFrameMulRecipCB(pNextAnimFrame, pAnimNodeFrame);
 
@@ -708,7 +707,6 @@ RwBool RtAnimAnimationMakeDelta(RtAnimAnimation *animation, RwInt32 numNodes, Rw
 
     return TRUE;
 }
-#endif
 
 RwBool RtAnimInterpolatorBlend(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim1, RtAnimInterpolator *inAnim2,
                                RwReal alpha)

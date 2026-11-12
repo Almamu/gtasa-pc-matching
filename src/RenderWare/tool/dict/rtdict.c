@@ -306,9 +306,10 @@ RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream)
 }
 
 #ifdef NONMATCHING
-/* Not matching: the SDK's compiler gives each early `return NULL` its own epilogue, where cl 13 jumps to one shared
- * copy (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*). The rest is the same,
- * RtDictStreamGetSize inlined included. */
+/* Not matching, 21 bytes: under VC6 the epilogues are the original's, and stepping the iterator after the callback (not
+ * Android's `*iter.cur++`) gives its loop. Left: before the second loop's _rwSListGetBegin, the original moves the end
+ * into ebx and then loads dict->entries into eax, where VC6 loads it into ecx first (and the schema into edx, not ecx).
+ * A for loop, a second Iterator, a schema local or braces don't move it. */
 const RtDict *RtDictStreamWrite(const RtDict *dict, RwStream *stream)
 {
     RwUInt32 length;
@@ -342,9 +343,9 @@ const RtDict *RtDictStreamWrite(const RtDict *dict, RwStream *stream)
     iter.cur = (void **)_rwSListGetBegin(dict->entries);
     while (iter.cur != iter.end)
     {
-        RtDictEntryConstType entry = *iter.cur++;
-        if (!dict->schema->streamWriteCB(entry, stream))
+        if (!dict->schema->streamWriteCB(*iter.cur, stream))
             return NULL;
+        iter.cur++;
     }
 
     return dict;

@@ -313,7 +313,8 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length)
 /* The original pushes esi before the offset test and edi only in the file case, popping it before that case's returns.
    cl 13 pushes edi (for fp) before the test and esi after it, so the pushes and pops differ and the rest moves by a
    byte. Reading fpFile twice instead of keeping fp drops edi, but also the early push of esi. That's the 9044 tool's
-   register saving (#425) */
+   register saving (#425). VC6 (#1832) pushes edi on entry too, with fp declared in the case, at the top, or not at all
+   (stream->Type.file.fpFile read twice), and with the file case's tests inverted. */
 RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset)
 {
     if (offset == 0)
@@ -423,7 +424,10 @@ RwBool RwStreamClose(RwStream *stream, void *pData)
    call (early=434 against a limit of 105 at /d2inlS100). __forceinline on _rwStreamInitialize gets the inlining and the frame, but not the registers: the original
    keeps the result in esi, clearing it again at the start of each case, and 1 in ebp, where cl swaps the roles of
    eax/ecx, edi/ebp and esi. Testing the call's result the other way round made it worse. That's the 9044 tool's
-   inlining and register allocation (#438) */
+   inlining and register allocation (#438). Under VC6 it inlines _rwStreamInitialize by itself (350 bytes off, the same
+   size); the original clears esi at the start of the memory case, but StreamMemoryInitialize with a result set to NULL
+   first (348, 0x1e8 bytes against 0x200) or in its default case (292, but _rwStreamInitialize stops matching), and
+   Android's NULL in _rwStreamInitialize's default case, didn't get there */
 RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData)
 {
     RwStream *stream = (RwStream *)RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList),

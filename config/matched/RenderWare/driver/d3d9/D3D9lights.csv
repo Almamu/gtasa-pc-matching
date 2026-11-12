@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 755b90,src/RenderWare/driver/d3d9/D3D9lights.c,__rpD3D9LightPluginAttach,matching,48,90,,,,
 755bc0,src/RenderWare/driver/d3d9/D3D9lights.c,__rpD3D9LightConstructor,matching,48,90,,,,
-755bf0,src/RenderWare/driver/d3d9/D3D9lights.c,__rpD3D9LightDestructor,nonmatching,240,90,,,,
+755bf0,src/RenderWare/driver/d3d9/D3D9lights.c,__rpD3D9LightDestructor,matching,240,90,,,,
 755ce0,src/RenderWare/driver/d3d9/D3D9lights.c,__rpD3D9LightCopy,matching,64,90,,,,
 755d20,src/RenderWare/driver/d3d9/D3D9lights.c,_RpD3D9LightSetAttenuationParams,matching,48,90,,,,
 755d50,src/RenderWare/driver/d3d9/D3D9lights.c,_RpD3D9LightGetAttenuationParams,matching,48,90,,,,

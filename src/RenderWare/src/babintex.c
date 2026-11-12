@@ -368,17 +368,14 @@ RwTexture *writeNativeTexture(RwTexture *texture, void *data)
     return texture;
 }
 
-#ifdef NONMATCHING
-/* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler inlines RwTexDictionaryStreamGetSize (with
- * RWSRCGLOBAL(dOpenDevice)'s address loaded into ebx up front), keeps binTexDict in texDict's argument slot, and gives
- * each failure its own epilogue; cl calls RwTexDictionaryStreamGetSize, gives binTexDict a slot of its own and shares one
- * epilogue. The rest is the same code. */
+/* The device's address is loaded before anything is called (into ebx), so it's taken at the top */
 const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict, RwStream *stream)
 {
     rwStreamTexDictionary binTexDict;
     nativeTextureWriteInfo info;
     RwUInt32 length;
     RwUInt32 count;
+    RwDevice *device = &RWSRCGLOBAL(dOpenDevice);
 
     length = RwTexDictionaryStreamGetSize(texDict);
     if (!length)
@@ -408,7 +405,7 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
 
     binTexDict.numTextures = (RwUInt16)count;
     binTexDict.deviceId = 0;
-    _rwDeviceSystemRequest(&RWSRCGLOBAL(dOpenDevice), rwDEVICESYSTEMGETID, &binTexDict.deviceId, NULL, 0);
+    _rwDeviceSystemRequest(device, rwDEVICESYSTEMGETID, &binTexDict.deviceId, NULL, 0);
     binTexDict.deviceId &= 0xFF;
 
     RwMemLittleEndian32(&binTexDict, sizeof(binTexDict));
@@ -424,7 +421,6 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
     if (!_rwPluginRegistryWriteDataChunks(&texDictTKList, stream, texDict))
     {
         info.allOK = FALSE;
-        return NULL;
     }
 
     if (!info.allOK)
@@ -434,7 +430,6 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
 
     return texDict;
 }
-#endif
 
 #ifdef NONMATCHING
 static

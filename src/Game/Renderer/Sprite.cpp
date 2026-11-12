@@ -950,12 +950,6 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float S
     CheckSpriteBufferLoad();
 }
 
-#ifdef NONMATCHING
-// 5 bytes off, as in RenderOneXLUSprite_Rotate_2Colours: the original zero-extends the first vertex's blue before the
-// second vertex's Colour1 is scaled by 0.5f, cl after (the parentheses round the two products took it from 25 bytes)
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping), the whole Colour1 or colour right-hand sides bracketed, the casts dropped, / 2.0f,
-// 1 to 8 valued dummy locals, and without the other draft's body.
 void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
                                                          float SizeY, UInt8 R1, UInt8 G1, UInt8 B1, UInt8 R2, UInt8 G2,
                                                          UInt8 B2, float ToColour1X, float ToColour1Y, float RecipZ,
@@ -1025,7 +1019,7 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float Sc
     RwRGBA col;
     col.alpha = Alpha;
 
-    float Colour1 = (((-CosRot - SinRot) * ToColour1X + (SinRot - CosRot) * ToColour1Y) + 1.0f) * 0.5f;
+    float Colour1 = ((-CosRot - SinRot) * ToColour1X + (SinRot - CosRot) * ToColour1Y) * 0.5f + 0.5f;
     Colour1 = CMaths::Min(1.0f, CMaths::Max(Colour1, 0.0f));
     float Colour2 = 1.0f - Colour1;
     col.red = (Int32)(Colour1 * R1 + Colour2 * R2);
@@ -1033,7 +1027,7 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float Sc
     col.blue = (Int32)(Colour1 * B1 + Colour2 * B2);
     RwIm2DVertexSetIntRGBA(&verts[0], col.red, col.green, col.blue, col.alpha);
 
-    Colour1 = (((SinRot - CosRot) * ToColour1X + (SinRot + CosRot) * ToColour1Y) + 1.0f) * 0.5f;
+    Colour1 = ((SinRot - CosRot) * ToColour1X + (SinRot + CosRot) * ToColour1Y) * 0.5f + 0.5f;
     Colour1 = CMaths::Min(1.0f, CMaths::Max(Colour1, 0.0f));
     Colour2 = 1.0f - Colour1;
     col.red = (Int32)(Colour1 * R1 + Colour2 * R2);
@@ -1041,7 +1035,7 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float Sc
     col.blue = (Int32)(Colour1 * B1 + Colour2 * B2);
     RwIm2DVertexSetIntRGBA(&verts[1], col.red, col.green, col.blue, col.alpha);
 
-    Colour1 = (((SinRot + CosRot) * ToColour1X + (CosRot - SinRot) * ToColour1Y) + 1.0f) * 0.5f;
+    Colour1 = ((SinRot + CosRot) * ToColour1X + (CosRot - SinRot) * ToColour1Y) * 0.5f + 0.5f;
     Colour1 = CMaths::Min(1.0f, CMaths::Max(Colour1, 0.0f));
     Colour2 = 1.0f - Colour1;
     col.red = (Int32)(Colour1 * R1 + Colour2 * R2);
@@ -1049,7 +1043,7 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float Sc
     col.blue = (Int32)(Colour1 * B1 + Colour2 * B2);
     RwIm2DVertexSetIntRGBA(&verts[2], col.red, col.green, col.blue, col.alpha);
 
-    Colour1 = (((CosRot - SinRot) * ToColour1X + (-CosRot - SinRot) * ToColour1Y) + 1.0f) * 0.5f;
+    Colour1 = ((CosRot - SinRot) * ToColour1X + (-CosRot - SinRot) * ToColour1Y) * 0.5f + 0.5f;
     Colour1 = CMaths::Min(1.0f, CMaths::Max(Colour1, 0.0f));
     Colour2 = 1.0f - Colour1;
     col.red = (Int32)(Colour1 * R1 + Colour2 * R2);
@@ -1072,7 +1066,6 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float Sc
 
     CheckSpriteBufferLoad();
 }
-#endif
 
 void CSprite::RenderBufferedOneXLUSprite2D(float ScreenX, float ScreenY, float SizeX, float SizeY,
                                            const RwRGBA &rgbaColor, int16 Intensity16, uint8 Alpha)
