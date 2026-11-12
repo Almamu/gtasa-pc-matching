@@ -1322,20 +1322,13 @@ RxPipeline *RpMatFXGetD3D9Pipeline(RpMatFXD3D9Pipeline d3d9Pipeline)
     return pipeline;
 }
 
-#ifdef NONMATCHING
-/* The vertex shader pipeline's bump map pass, with the environment map in stage 2 when there's one.
-   Draft: one load's place, as in _rpMatFXD3D9AtomicMatFXBumpMapRender. Where the three pixel shaders meet, the
-   original loads _rwD3D9LastPixelShaderUsed into ecx in each of the paths before (straight after
-   _rwD3D9TextureHasAlpha, and after BumpEnvMapPixelShader's load) and compares registers; cl compares the global in
-   memory after they meet, so the branches there are 8 bytes shorter. Ternaries, a local for the test's result and the
-   macro taking the whole selection didn't move it. The rest is the original's: bumpTextureArg is copied so that cl
-   keeps alphaBlend in its argument slot, as in RwCameraStreamRead (#563), and the constant is assigned in a chain from
-   [3] down to [0], as the original keeps coef on the FPU stack and stores it with fst from [0] up (four separate
-   assignments are copied through integer registers, a chain from [0] stores [3] first). */
+/* The vertex shader pipeline's bump map pass, with the environment map in stage 2 when there's one. Each of the three
+   pixel shaders is set with its own RwD3D9SetPixelShader, which VC6 merges, loading _rwD3D9LastPixelShaderUsed in
+   each path as the original does. The constant is assigned in a chain from [3] down to [0], as the original keeps
+   coef on the FPU stack and stores it with fst from [0] up. */
 void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
-                                                 RwUInt32 flags, RwTexture *bumpTextureArg, RwTexture *envMapTexture)
+                                                 RwUInt32 flags, RwTexture *bumpTexture, RwTexture *envMapTexture)
 {
-    RwTexture *bumpTexture = bumpTextureArg;
     RwUInt32 alphaBlend;
     RwUInt32 alphaTest;
 
@@ -1360,7 +1353,6 @@ void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryH
         if ((RwUInt8)RwFastRealToUInt32(envMapData->coef * 255.0f))
         {
             RwReal shaderConstant[4];
-            void *pixelShader;
 
             shaderConstant[3] = shaderConstant[2] = shaderConstant[1] = shaderConstant[0] = envMapData->coef;
 
@@ -1370,19 +1362,17 @@ void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryH
             {
                 if (_rwD3D9TextureHasAlpha(envMapTexture))
                 {
-                    pixelShader = BumpModulatedEnvMapPixelShader;
+                    RwD3D9SetPixelShader(BumpModulatedEnvMapPixelShader);
                 }
                 else
                 {
-                    pixelShader = BumpModulatedEnvMapNoAlphaPixelShader;
+                    RwD3D9SetPixelShader(BumpModulatedEnvMapNoAlphaPixelShader);
                 }
             }
             else
             {
-                pixelShader = BumpEnvMapPixelShader;
+                RwD3D9SetPixelShader(BumpEnvMapPixelShader);
             }
-
-            RwD3D9SetPixelShader(pixelShader);
 
             IDirect3DDevice9_SetPixelShaderConstantF(_RwD3DDevice, 0, shaderConstant, 1);
         }
@@ -1412,7 +1402,6 @@ void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryH
     RwD3D9SetTexture(NULL, 1);
     RwD3D9SetTexture(NULL, 2);
 }
-#endif
 
 
 #ifdef NONMATCHING

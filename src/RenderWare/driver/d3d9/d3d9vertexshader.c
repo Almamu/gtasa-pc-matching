@@ -245,9 +245,10 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
     } while (0)
 
 #ifdef NONMATCHING
-/* Not matching: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which pop edi right after the
-   memset's rep stosd and store LastVertexShaderDesc before the last three constants; cl 13 pops it at each return and
-   stores it after them. It also clears DeclTypes' bits with a dword `and`, where the original has `and al, 0C1h` */
+/* Not matching, 64 bytes under VC6 (#1832): with LastVertexShaderDesc set before the constants' memset, its store and
+   the constants' come in the original's order. Left: the original pops edi right after the stores and loads
+   DynamicFlowControlDepth and DeclTypes into eax (so `and al, 0C1h`), where VC6 keeps edi for the first and uses edx
+   for the second (`and edx, -3Fh`). A ternary for D3D9UseVersion, no vertexShaderVersion local, or RwInt32 don't move it */
 void
 _rpD3D9VertexShaderCacheOpen(void)
 {
@@ -256,6 +257,7 @@ _rpD3D9VertexShaderCacheOpen(void)
     memset(&VertexShaderCache[0], 0xff, sizeof(_rpD3D9VertexShaderCacheEntry));
 
     NumShadersInCache = 0;
+    LastVertexShaderDesc = &VertexShaderCache[0];
 
     memset(D3D9NumConstantsEffect, 0, sizeof(D3D9NumConstantsEffect));
     D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_BUMPMAP] = 2;
@@ -266,8 +268,6 @@ _rpD3D9VertexShaderCacheOpen(void)
     D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP] = 2;
     D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_CUBEMAP] = 4;
     D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_BUMPCUBEMAP] = 6;
-
-    LastVertexShaderDesc = &VertexShaderCache[0];
 
     vertexShaderVersion = _RwD3D9DeviceCaps.VertexShaderVersion & 0xffff;
 

@@ -1069,8 +1069,9 @@ RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStri
     return TRUE;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It tests numTriangles > 1 and then the loop's first i < numTriangles, which cl 13 folds
- * into one, and keeps stripList.head in mesh's argument slot; registers then differ. */
+/* Not matching, 379 bytes (774 with `> 1`): written `>= 2`, VC6 keeps the original's two tests of numTriangles. Left:
+ * the original keeps stripList.head in mesh's argument slot (esp + 0x30) and every other local one slot higher; the
+ * order of the declarations and of the first stores doesn't move it. */
 RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding)
 {
     RpMeshHeader *result;
@@ -1105,7 +1106,7 @@ RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool 
     qsort(triPointers, mesh->numTriangles, sizeof(RpBuildMeshTriangle *), SortPolygons);
 
     numMats = 1;
-    if (mesh->numTriangles > 1)
+    if (mesh->numTriangles >= 2)
     {
         RpMaterial *lastMat = triPointers[0]->material;
 
@@ -1127,7 +1128,7 @@ RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool 
     outMeshInfo[0].material = triPointers[0]->material;
     outMeshInfo[0].numIndices = 0;
     outMeshInfo[0].indices = NULL;
-    if (mesh->numTriangles > 1)
+    if (mesh->numTriangles >= 2)
     {
         for (i = 0; i < mesh->numTriangles - 1; i++)
         {
@@ -1694,8 +1695,8 @@ static RwUInt32 _rpTriStripPolygonAdjCount(RpTriStripPolygon *polygon)
     return adj;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It breaks out of each loop and tests i != 3 after it; cl 13 unrolls that form, and
- * returning from the loop instead leaves registers different. */
+#endif
+
 RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon,
                                                RxVertexIndex otherIndex, RwUInt32 testFrame)
 {
@@ -1711,9 +1712,14 @@ RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon 
             testPolygon = polygon == testEdge->poly1 ? testEdge->poly2 : testEdge->poly1;
             if (testPolygon && testFrame != testPolygon->testFrame && testPolygon->inFreeLink.next)
             {
-                return testEdge;
+                break;
             }
         }
+    }
+
+    if (i != 3)
+    {
+        return testEdge;
     }
 
     for (i = 0; i < 3; i++)
@@ -1724,15 +1730,18 @@ RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon 
             testPolygon = polygon == testEdge->poly1 ? testEdge->poly2 : testEdge->poly1;
             if (testPolygon && testFrame != testPolygon->testFrame && testPolygon->inFreeLink.next)
             {
-                return testEdge;
+                break;
             }
         }
     }
 
-    return NULL;
-}
+    if (i == 3)
+    {
+        testEdge = NULL;
+    }
 
-#endif
+    return testEdge;
+}
 
 RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles)
 {

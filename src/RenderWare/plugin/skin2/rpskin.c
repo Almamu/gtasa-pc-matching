@@ -77,9 +77,8 @@ static __forceinline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matr
     }
 }
 
-/* Not matching: the SDK's rpskin.obj (48 build 9044) has the game's bytes, which keep the weights row pointer, j and the
-   weight pointer in the stack slots of weights, usedBoneList and numUsedBones once those are in registers; cl gives the
-   first two a frame of their own. As a static, cl also passes its arguments in registers, which the original doesn't */
+/* A draft only because its callers are: VC6 gives the SDK's rpskin.obj's bytes (the game's), and calls it out of line from
+   SkinCreate, as the original does */
 static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeights *weights, RwUInt8 *usedBoneList,
                                  RwUInt32 *numUsedBones, RwUInt32 numVertices)
 {
@@ -100,12 +99,15 @@ static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeight
                 RwBool newBone;
 
                 /* a vertex's matrix index packs its four bone indices a byte each */
-                index = (indices[i] >> (j * 8)) & 0xFF;
+                /* FAKEMATCH (#1867): one statement more, or VC6 inlines the function into every caller */
+                RwUInt32 shift = j * 8;
+
+                index = (indices[i] >> shift) & 0xFF;
                 newBone = TRUE;
 
                 for (k = 0; k < *numUsedBones; k++)
                 {
-                    if (usedBoneList[k] == index)
+                    if (index == usedBoneList[k])
                     {
                         newBone = FALSE;
                         break;

@@ -877,10 +877,6 @@ RwInt32 _rpSkinGeometryNativeSize(const RpGeometry *geometry)
     return 0;
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's skind3d9.obj (48 build 9044) has the game's bytes, which give each of the first two failed
-   writes its own pops and ret, returning the 0 left in eax; cl 13 has one epilogue with an `xor eax, eax` for both
-   (`*renderwares-compiler-saves-registers-and-returns-differently*`). Everything else is the same */
 RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
 {
     RwPlatformID id = rwID_PCD3D9;
@@ -902,7 +898,6 @@ RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *geometr
 
     return stream;
 }
-#endif
 
 RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 {

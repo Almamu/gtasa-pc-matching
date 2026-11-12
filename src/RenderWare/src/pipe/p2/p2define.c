@@ -140,9 +140,11 @@ RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 }
 
 #ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The only difference is in the address operands' order:
- * the original writes dstPipe->nodes[i]'s fields through [nodes + offset] (mov [eax + ebx + 0xc], esi) where cl gives
- * [offset + nodes], five times in the first loop and twice after it. Writing i[nodes] changes nothing. */
+/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The only difference, under VC6 as under cl 13, is in the
+ * address operands' order: the original writes dstPipe->nodes[i]'s fields through [nodes + offset]
+ * (mov [eax + ebx + 0xc], esi) where VC6 gives [offset + nodes], five times in the first loop and twice in each of the
+ * others. i[nodes], (dstPipe->nodes)[i], (&dstPipe->nodes[i])->, *(dstPipe->nodes + i), static and != 0 change
+ * nothing. */
 RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
 {
     RwInt32 i;
@@ -1044,10 +1046,6 @@ failed:
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. That compiler pushes ebp in the prologue and gives the
- * failed ReallocAndFixupSuperBlock its own epilogue (jne over it), where cl pushes ebp only before the termination loop
- * and sends that return to another return's epilogue: the 9044 prologue and epilogue difference (#425). */
 RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 {
     if (!pipeline->locked)
@@ -1119,7 +1117,6 @@ RxPipeline *RxPipelineLock(RxPipeline *pipeline)
 
     return pipeline;
 }
-#endif
 
 RxPipeline *RxPipelineClone(RxPipeline *pipeline)
 {
