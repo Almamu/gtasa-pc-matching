@@ -169,6 +169,7 @@ CTask_85A388__m24,__placed_f496600,0
 CTask_85A388__m28,__placed_f496760,0
 CTask_85A388__scalar_destructor,__placed_f493870,0
 _859DC4__destructor_2,__placed_f492f60,0
+_85A384__constructor,__placed_f492f40,0
 _85A384__constructor2,__placed_f492f20,0
 _CTask_85A388__destructor,__placed_f493890,0
 _ZN11CTheScripts19AddScriptCheckpointEfffffffi,__placed_f4935a0,0
@@ -242,6 +243,9 @@ _eh_unwind_496e00_8,__placed_x496e00,109
 _eh_unwind_496e00_9,__placed_x496e00,123
 _sub_492CF0,__placed_f492cf0,0
 _sub_492D00,__placed_f492d00,0
+_sub_492E10,__placed_f492e10,0
+_sub_492F70,__placed_f492f70,0
+_sub_492F80,__placed_f492f80,0
 _sub_493710,__placed_f493710,0
 _sub_493720,__placed_f493720,0
 _sub_495F90,__placed_f495f90,0
