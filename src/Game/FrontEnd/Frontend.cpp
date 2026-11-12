@@ -2528,6 +2528,10 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 // (na8, 2026-11-12) That's the mechanism of symptom 2026-11-12-1543-cl13-...: a commutative x87 add's load order follows
 // a count over the whole function (stores to distinct places, branches), period 4, wherever the statements are, so the
 // difference that gives the original's order can be anywhere in the function's code that compiles the same
+// (na12, 2026-11-12) But not a count of 4 here: 1-4 stores to globals or 1-6 to members at the end turn the second copy
+// round too (both 0x64-first) and never fix the first; single-use locals (amount_to_adjust folded, the axes initialised
+// where declared, an unused float, the limits declared first) change nothing. With the loops' deletion above it looks
+// like a size limit, so the original has less IL somewhere (symptom 2026-11-12-1612-cl13-additionaloptioninput-...)
 // Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
