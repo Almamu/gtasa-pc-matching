@@ -157,7 +157,8 @@ void CColStore::RemoveCol(int32 index)
             if (pModelInfo->HasColModel() && pModelInfo->DoesItOwnTheColModel())
             {
                 CColModel &pColModel = pModelInfo->GetColModel();
-                if (pColModel.m_level == index)
+                // GetLevel where Android reads m_level: this file has its copy (4102f0), and this is its only read
+                if (pColModel.GetLevel() == index)
                     pColModel.RemoveCollisionVolumes();
             }
         }

@@ -69,6 +69,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 747000,src/Game/win/osw.cpp,?diRelease@@YAXXZ,matching,32,90,,,,
 747020,src/Game/win/osw.cpp,?diPadEnum@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z,matching,160,90,,,,
 7470c0,src/Game/win/osw.cpp,?sub_7470C0@@YA_NPAW4RsKeyCodes@@I_N@Z,matching,112,90,,,,
+747160,src/Game/win/osw.cpp,??0CGamma@@QAE@XZ,matching,16,90,,,,
+747170,src/Game/win/osw.cpp,??1CGamma@@QAE@XZ,matching,16,90,,,,
 747180,src/Game/win/osw.cpp,?init@CGamma@@QAEXXZ,matching,128,90,,,,
 747200,src/Game/win/osw.cpp,?setGamma@CGamma@@QAEXM_N@Z,matching,256,90,,,,
 747300,src/Game/win/osw.cpp,?getDvdGamePath@@YAPADXZ,matching,240,90,,,,

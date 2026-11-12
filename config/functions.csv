@@ -371,7 +371,7 @@ address,size,name,unit
 408270,48,sub_408270,Game/Renderer/streaming.cpp
 4082a0,32,CPool_CPed__atIndex,Game/Renderer/streaming.cpp
 4082c0,48,CVector__Magnitude,Game/Maths/Vector.cpp
-4082f0,16,sub_4082F0,Game/Maths/Vector.cpp
+4082f0,16,sub_4082F0,Game/Renderer/streaming.cpp
 408300,64,sub_408300,Game/Maths/Vector.cpp
 408340,48,getTexDictionary,Game/Maths/Vector.cpp
 408370,48,getTXDEntryParentIndex,Game/Maths/Vector.cpp
@@ -515,11 +515,11 @@ address,size,name,unit
 410040,80,sub_410040,Game/Collision/ColSphere.cpp
 410090,80,sub_410090,Game/Collision/ColSphere.cpp
 4100e0,528,sub_4100e0,Game/Collision/ColSphere.cpp
-4102f0,16,sub_4102F0,Game/Collision/ColSphere.cpp
+4102f0,16,sub_4102F0,Game/Collision/ColStore.cpp
 410300,16,sub_410300,Game/Collision/ColSphere.cpp
 410310,16,sub_410310,Game/Collision/ColSphere.cpp
 410320,16,sub_410320,Game/Collision/ColStore.cpp
-410330,16,sub_410330,Game/Collision/ColSphere.cpp
+410330,16,sub_410330,Game/Collision/ColStore.cpp
 410340,32,sub_410340,Game/Collision/ColSphere.cpp
 410360,32,sub_410360,Game/Collision/ColSphere.cpp
 410380,16,sub_410380,Game/Collision/ColSphere.cpp
