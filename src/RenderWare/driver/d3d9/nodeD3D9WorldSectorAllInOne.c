@@ -154,6 +154,8 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
 }
 
 #ifdef NONMATCHING
+/* (rw27, VC6) vbSize written out in both calls (no local) changes the registers from the function's start (911 bytes
+   off) */
 /* Registers: from the vertex buffer's creation on, the original keeps the buffer's size in ebp and
    &vertexStream->offset in ebx, then the sector in ebx and the instancing offset in ebp, where cl swaps both pairs;
    the vertex declaration and everything else is the same. Declaration orders, the size's operand order, a separate

@@ -7301,6 +7301,10 @@ static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: Android's whole body (two early returns, the else block, MIN, one ATan2 after the
+// arms), with the first two tests merged and/or the clamp as an if (43-58 instructions off, base 4), and
+// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
+// callee, accessor subsets, 1-7 valued-local probes): none closer.
 // Only `push edi` differs: the original saves edi after the two `return true` tests, which jump forward to a shared
 // block at the end, and this saves it at entry. Separate `if (...) return true;` statements keep the save late but
 // put the return block right after the tests; nesting the body, `else`, and moving the m_bAnimAdded test don't help.

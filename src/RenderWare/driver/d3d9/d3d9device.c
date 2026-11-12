@@ -1831,6 +1831,8 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
 }
 
 #ifdef NONMATCHING
+/* (rw27, VC6) D3D9RestoreVideoMemory's result FALSE at its declaration, with the else dropped, is far worse (594
+   bytes); its hr initialised at the top, the same 13 */
 /* (rw6b) Also unchanged: result = SUCCEEDED(Reset), result = D3D9RestoreVideoMemory() with the release under
    `if (!result)`, an else setting it FALSE, a FAILED arm first with result set in each arm, the restore in the
    condition (`&& !(result = ...)`), the Reset compared with result or an hr = D3D_OK local (VC6 propagates the 0 and

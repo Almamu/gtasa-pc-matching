@@ -1247,7 +1247,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
         if (nWheelDamage == 1)
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstBikeSpeedMax) *
-                                    CGeneral::GetRandomNumberInRange(fBurstBikeTyreMod * -1.0f, fBurstBikeTyreMod);
+                                    CGeneral::GetRandomNumberInRange((fBurstBikeTyreMod * -1.0f), fBurstBikeTyreMod);
     }
 
     if (bDriving)

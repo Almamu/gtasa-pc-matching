@@ -20,10 +20,9 @@ typedef struct
 static float AE_COS_CONE_ANGLE = 0.707f;
 static float AE_COS_REAR_CONE_ANGLE = -0.707f;
 static float AE_MAX_DIRNL_MIKE_ATTN = -6.0f;
-// FAKEMATCH (#557): static in Android, but nothing compiled reads these three yet, and statics would be dropped
-float AE_BOOM_MIKE_LENGTH = 0.5f;
-float AE_MIN_MIKE_DIST_TO_PLAYER = 0.5f;
-float AE_1ST_PERSON_PULLBACK_DIST = 2.0f;
+static float AE_BOOM_MIKE_LENGTH = 0.5f;
+static float AE_MIN_MIKE_DIST_TO_PLAYER = 0.5f;
+static float AE_1ST_PERSON_PULLBACK_DIST = 2.0f;
 
 float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float fNewDistance,
                                                        UInt32 TimeOldDistanceUpdated, UInt32 TimeNewDistanceUpdated,
@@ -60,7 +59,8 @@ float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float
     }
 }
 
-#ifdef NONMATCHING
+// A draft, but not in NONMATCHING: it's the only reader of the three static mike constants above, which cl would
+// otherwise drop.
 // Android's source. The original keeps the mike position on the x87 stack across the end of the switch and starts the
 // first dot product in each case, while this copies `MikePosition` out of the operator's temporary through memory (a frame
 // 12 bytes bigger) and uses edi for pOriginalPosition. Writing the rest out in each case gives the right frame, but cl
@@ -111,7 +111,6 @@ void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition
         pRelativePosition->z = DotProduct(TranslatedPosition, CameraMatrix.GetUp());
     }
 }
-#endif
 
 void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition, CPlaceable *pPlaceableObject)
 {
