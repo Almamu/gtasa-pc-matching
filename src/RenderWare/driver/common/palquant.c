@@ -343,17 +343,9 @@ RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, RwInt32 d
     return best;
 }
 
-#ifdef NONMATCHING
-/* Draft, 31 bytes off, at the end: the original adds the scaled colour to the leaf's by loading each of the leaf's
-   channels and adding the scaled one to it (fld [esi + 8] / fadd st(2)), popping the leftover copies after, where cl
-   adds the leaf's channel in memory to the scaled one, as in LeafAddPixel. RwRGBARealAdd either way round, the four
-   adds written out, the leaf's colour through a pointer and the scale through another local didn't move it. Copying
-   origin and depth to locals gets the original's slots for suborigin and the fild temporaries (they're kept in the
-   dead slots of origin and depth). The NULL result in a local set at the top gets the original's xor eax, eax on entry
-   and the shared epilogue.
-
-   Sums the leaves' stats up the tree, turning each leaf's from its low bits to the whole colour on the way, and
-   returns root's, or NULL */
+/* Sums the leaves' stats up the tree, turning each leaf's from its low bits to the whole colour on the way, and
+   returns root's, or NULL. The NULL result in a local set at the top gets the original's xor eax, eax on entry and the
+   shared epilogue, where returning NULL straight away doesn't */
 _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, RwInt32 depth)
 {
     _rwPalQuantLeafNode *result = NULL;
@@ -413,23 +405,11 @@ _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, R
 
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
-/* LeafAddPixel: external, as the SDK's compiler passes a static's arguments on the stack where cl 13 uses registers,
-   with color copied as in RpLightStreamRead (FAKEMATCH #563), which frees its argument slot for the fild temporaries as
-   the original has them. Only the last adds differ (28 bytes): the original loads each accumulated channel and adds the
-   scaled one to it (fld [eax + 8] / fadd st(2)), popping the leftover copies after, where cl adds the channel in memory
-   to the scaled one (fxch / fadd [eax + 8]). RwRGBARealAdd with its operands either way round, the scale into another
-   local, the products and sums written out, and the variance into a local first changed nothing.
-   RwPalQuantAddImage: the code and frame are the original's in shape, with AllocateToLeaf's first level inlined, but the
-   original computes the shift with mov eax, 8 / sub eax, edx and loads each pixel's red first, where cl gives
-   mov al, 8 / sub al, dl and loads green first, so the registers differ (588 bytes). A shift local (RwUInt8 or int),
-   & 0xff, temporaries for the four channels, a depth local, the Octs in one expression or four statements, and a helper
-   for it didn't help. */
-void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *colorArg, RwReal weight)
+/* FAKEMATCH (#1649): static in the SDK's object (as the rest of #1649's helpers), but its only caller, RwPalQuantAddImage,
+   is a draft, and a static that only drafts call is dropped from the matching build */
+void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
 {
-    RwRGBA *color = colorArg;
     RwUInt8 mask;
     RwRGBA low;
     RwRGBAReal c;
@@ -452,6 +432,11 @@ void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *colorArg, RwReal weight)
 }
 
 
+#ifdef NONMATCHING
+/* The code and frame are the original's in shape, with AllocateToLeaf's first level inlined, but the original computes
+   the shift with mov eax, 8 / sub eax, edx and loads each pixel's red first, where cl 13 gave mov al, 8 / sub al, dl and
+   loaded green first, so the registers differed (588 bytes). A shift local (RwUInt8 or int), & 0xff, temporaries for
+   the four channels, a depth local, the Octs in one expression or four statements, and a helper for it didn't help */
 void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
 {
     RwInt32 stride = img->stride;

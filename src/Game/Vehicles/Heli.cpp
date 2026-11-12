@@ -44,15 +44,6 @@
 // defined in Weapon.cpp (the DWARF declares it there)
 void FireOneInstantHitRound(CVector *pStart, CVector *pEnd, Int32 Damage);
 
-// FAKEMATCH (#791): this is CVector::Set, which can't go in Vector.h yet: one more member there changes the registers of
-// CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue (#693)
-inline void SetVector(CVector &Vector, float x, float y, float z)
-{
-    Vector.x = x;
-    Vector.y = y;
-    Vector.z = z;
-}
-
 CHeli *CHeli::pHelis[2];
 HeliSearchLight CHeli::HeliSearchLights[4];
 UInt32 CHeli::NumberOfSearchLights;
@@ -785,8 +776,8 @@ void CHeli::InitHelis()
 
     for (C = 0; C < 2; C++)
     {
-        SetVector(HeliSearchLights[C].vecSourcePosition, 0.0f, 0.0f, 0.0f);
-        SetVector(HeliSearchLights[C].vecTargetPosition, 0.0f, 0.0f, 0.0f);
+        HeliSearchLights[C].vecSourcePosition.Set(0.0f, 0.0f, 0.0f);
+        HeliSearchLights[C].vecTargetPosition.Set(0.0f, 0.0f, 0.0f);
         HeliSearchLights[C].radius = 0.0f;
         HeliSearchLights[C].brightness = 0.0f;
     }
@@ -899,8 +890,8 @@ void CHeli::UpdateHelis()
 void CHeli::AddHeliSearchLight(const CVector &vecSource, const CVector &vecDest, const float radius,
                                const float brightness, UInt32 UniqueID, bool8 clipIfColliding, bool8 bRenderGroundLight)
 {
-    SetVector(HeliSearchLights[NumberOfSearchLights].vecSourcePosition, vecSource.x, vecSource.y, vecSource.z);
-    SetVector(HeliSearchLights[NumberOfSearchLights].vecTargetPosition, vecDest.x, vecDest.y, vecDest.z);
+    HeliSearchLights[NumberOfSearchLights].vecSourcePosition.Set(vecSource.x, vecSource.y, vecSource.z);
+    HeliSearchLights[NumberOfSearchLights].vecTargetPosition.Set(vecDest.x, vecDest.y, vecDest.z);
     HeliSearchLights[NumberOfSearchLights].radius = radius;
     HeliSearchLights[NumberOfSearchLights].brightness = brightness;
     HeliSearchLights[NumberOfSearchLights].UniqueID = UniqueID;

@@ -174,10 +174,6 @@ static void *UVAnimDestructor(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-/* Draft (#353): cl unrolls the loop over the slots, which the game keeps (dec esi / jne). Written as a do-while it
- * keeps the loop too, and then differs only in scheduling: the game steps the extension pointer to interp
- * (add edx, 8) before the rep movsd, cl after it (lea ecx, [edx + 8]). The SDK's rpuvanim.obj (48 build 9044) has the
- * game's bytes. Not in #ifdef NONMATCHING, as RpUVAnimPluginAttach registers it. */
 static void *UVAnimCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size)
 {
     RpUVAnimMaterialExtension *dstMaterialExt = MATERIALUVANIMEXTFROMMATERIAL(dstObject);
@@ -405,13 +401,11 @@ static RwInt32 UVAnimSize(const void *object, RwInt32 offsetInObject, RwInt32 si
         return 0;
 
     size = rwCHUNKHEADERSIZE + sizeof(RwUInt32);
-    /* FAKEMATCH (#521): a for loop, which cl unrolls where the game keeps the loop */
-    i = 0;
-    do
+    for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
     {
         if (matExt->interp[i])
             size += RP_UVANIM_MAXNAME;
-    } while (++i < RP_UVANIM_MAXSLOTS);
+    }
 
     return size;
 }
@@ -546,14 +540,12 @@ RpMaterial *RpMaterialUVAnimApplyUpdate(RpMaterial *material)
     RpUVAnimMaterialExtension *matExt = MATERIALUVANIMEXTFROMMATERIAL(material);
     RwUInt32 channel;
 
-    /* FAKEMATCH (#521): a for loop, which cl unrolls where the game keeps the loop */
-    channel = 0;
-    do
+    for (channel = 0; channel < RP_UVANIM_APPLIEDCHANNELS; channel++)
     {
         RwMatrix *matrix = matExt->uv[channel];
         if (matrix)
             RwMatrixSetIdentityMacro(matrix);
-    } while (++channel < RP_UVANIM_APPLIEDCHANNELS);
+    }
 
     {
         RwInt32 iSlot;

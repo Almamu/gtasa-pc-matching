@@ -51,16 +51,15 @@ RwInt8 RpAnisotTextureGetMaxAnisotropy(RwTexture *tex)
     return 0;
 }
 
-/* static in the SDK's object (storage class 3), as Android writes its plugins' callbacks */
 static void *anisotOpen(void *instance, RwInt32 offset, RwInt32 size);
 static void *anisotClose(void *instance, RwInt32 offset, RwInt32 size);
 static void *anisotConstruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
 static void *anisotDestruct(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
 static void *anisotCopy(void *dstObject, const void *srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject);
 static RwStream *anisotRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
-                     RwInt32 sizeInObject);
+                            RwInt32 sizeInObject);
 static RwStream *anisotWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
-                      RwInt32 sizeInObject);
+                             RwInt32 sizeInObject);
 static RwInt32 anisotGetSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
 
 RwBool RpAnisotPluginAttach(void)
@@ -118,7 +117,7 @@ static void *anisotCopy(void *dstObject, const void *srcObject, RwInt32 offsetIn
 }
 
 static RwStream *anisotRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
-                     RwInt32 sizeInObject)
+                            RwInt32 sizeInObject)
 {
     RwInt32 val;
 
@@ -135,7 +134,7 @@ static RwStream *anisotRead(RwStream *stream, RwInt32 binaryLength, void *object
 }
 
 static RwStream *anisotWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
-                      RwInt32 sizeInObject)
+                             RwInt32 sizeInObject)
 {
     const RwTexture *tex = (const RwTexture *)object;
     RwInt32 val;

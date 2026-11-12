@@ -232,11 +232,6 @@ RpMeshHeader *_rpMeshHeaderForAllMeshes(RpMeshHeader *meshHeader, RpMeshCallBack
     return meshHeader;
 }
 
-#ifdef NONMATCHING
-/* The SDK's bamesh.obj has the game's bytes. Its compiler (48 build 9044) pushes ebx, ebp, esi and edi on entry and gives
- * each failed write its own epilogue with an xor eax, eax; cl 13 pushes ebx, ebp and edi only after the first write and
- * jumps to one shared failure epilogue at the end. Its first mesh is also computed before numMeshes is loaded, whichever
- * order the source has. */
 RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStream *stream,
                        const RpMaterialList *matList)
 {
@@ -291,7 +286,6 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
 
     return stream;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The SDK's bamesh.obj has the game's bytes. Its compiler (48 build 9044) pushes ebx, ebp, esi and edi on entry with a
@@ -373,10 +367,6 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
 }
 #endif
 
-#ifdef NONMATCHING
-/* Only one register differs: the SDK's object (48 build 9044) computes the last sum as lea ecx, [eax + 2*edx], then
- * lea eax, [4*ecx + 0xc], where cl 13 uses eax for both. Splitting the sum, a size local and other operand orders didn't
- * change it. */
 RwInt32 _rpMeshSize(const RpMeshHeader *meshHeader, const void *object)
 {
     if ((((const RwObject *)object)->type == rpGEOMETRY && (((const RpGeometry *)object)->flags & rpGEOMETRYNATIVE)) ||
@@ -386,7 +376,6 @@ RwInt32 _rpMeshSize(const RpMeshHeader *meshHeader, const void *object)
     return sizeof(binMeshHeader) + sizeof(binMesh) * meshHeader->numMeshes +
            sizeof(RwUInt32) * meshHeader->totalIndicesInMesh;
 }
-#endif
 
 RwInt16 _rpMeshGetNextSerialNumber(void)
 {

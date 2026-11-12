@@ -10,10 +10,6 @@
    (mbr/x86matbl.cpp); _rpSkinIntelx86MatrixBlend is x86 assembly, which Android doesn't have, so it's the asm, as inline
    assembly */
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's x86matbl.obj (48 build 9044) has the game's bytes, which push ebx, ebp, esi and edi before the
-   hierarchy test; cl 13 pushes esi first and the others only once the hierarchy isn't NULL, so each of the four
-   epilogues pops them in another order (`*renderwares-compiler-saves-registers-and-returns-differently*`) */
 RwMatrix *
 _rpSkinPrepareAtomicMatrix(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy)
 {
@@ -70,11 +66,7 @@ _rpSkinPrepareAtomicMatrix(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hie
 
     return matrixArray;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Not matching: as _rpSkinPrepareAtomicMatrix, the SDK's object pushes all four registers before the hierarchy test;
-   it also keeps a local in an argument's slot, where cl 13 makes its frame 8 bytes larger */
 RwMatrix *
 _rpSkinPrepareAtomicMatrixWorldSpace(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy)
 {
@@ -119,7 +111,6 @@ _rpSkinPrepareAtomicMatrixWorldSpace(RpAtomic *atomic, RpSkin *skin, RpHAnimHier
 
     return matrixArray;
 }
-#endif
 
 /* With _rpSkinGenericMatrixBlend's arguments. It calls two routines of its own, a point's blend and a normal's, which
    end in the block's own rets */
