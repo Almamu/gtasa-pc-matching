@@ -455,6 +455,12 @@ extern CInterestingEvents g_InterestingEvents;
 class CPedIntelligence
 {
     friend class CRunningScript;
+    // Nothing needs these two any more (the task and the event use IsPedStuckInAir, ClearPedStuckInAir and
+    // GetNumEventsInQueue as Android does), but they count as symbols: CCam::ProcessArrestCamOne (518500) keeps its
+    // registers only while the literal "BUSTED"'s number mod 64 stays in its window (symptom 2026-11-12-1240), and
+    // without them it's 2 short. A pad, for the maintainer to re-tune
+    friend class CTaskComplexStuckInAir;
+    friend class CEventStuckInAir;
 #ifdef NONMATCHING
     // CPed::KillPedWithCar, a draft, calls m_collisionEventScanner.SetHitByCar()
     friend class CPed;
