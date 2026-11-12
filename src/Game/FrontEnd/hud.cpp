@@ -1120,6 +1120,9 @@ void CHud::DrawWanted()
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (nall, 2026-11-12) Every HUD_X and HUD_Y use bracketed at once (a second pair round the macro's own) takes it from 69
+// to 61 differing instructions (stack offsets aside), and the whole of ch_pos_x's right-hand side in the third branch to
+// 57. Bracketing every call of each other inline found nothing.
 void CHud::DrawCrossHairs()
 {
     CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
@@ -1190,12 +1193,12 @@ void CHud::DrawCrossHairs()
                     CRect(f3rdPersonAimX - 1.0f, f3rdPersonAimY - 1.0f, f3rdPersonAimX + 1.0f, f3rdPersonAimY + 1.0f),
                     CRGBA(255, 255, 255, 255));
 
-            float ch_size_x = HUD_X(64.0f) * fScopeSizeMult;
-            float ch_size_y = HUD_Y(64.0f) * fScopeSizeMult;
+            float ch_size_x = (HUD_X(64.0f)) * fScopeSizeMult;
+            float ch_size_y = (HUD_Y(64.0f)) * fScopeSizeMult;
 
             // the crosshair sprite is one quarter, drawn four times mirrored around the aim point
-            float ch_pos_x = f3rdPersonAimX + ch_size_x * 0.5f - HUD_X(64.0f) * fScopeSizeMult;
-            float ch_pos_y = f3rdPersonAimY + ch_size_y * 0.5f - HUD_Y(64.0f) * fScopeSizeMult;
+            float ch_pos_x = f3rdPersonAimX + ch_size_x * 0.5f - (HUD_X(64.0f)) * fScopeSizeMult;
+            float ch_pos_y = f3rdPersonAimY + ch_size_y * 0.5f - (HUD_Y(64.0f)) * fScopeSizeMult;
 
             Sprites[HUD_STANDARD_CROSSHAIR].Draw(
                 CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
@@ -1216,11 +1219,11 @@ void CHud::DrawCrossHairs()
                   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
                   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON))
         {
-            float ch_size_x = HUD_X(64.0f);
-            float ch_size_y = HUD_Y(64.0f);
+            float ch_size_x = (HUD_X(64.0f));
+            float ch_size_y = (HUD_Y(64.0f));
 
-            float ch_pos_x = RsGlobal.screenWidth / 2 - HUD_X(64.0f) * 0.5f;
-            float ch_pos_y = RsGlobal.screenHeight / 2 - HUD_Y(64.0f) * 0.5f;
+            float ch_pos_x = (RsGlobal.screenWidth / 2 - (HUD_X(64.0f)) * 0.5f);
+            float ch_pos_y = RsGlobal.screenHeight / 2 - (HUD_Y(64.0f)) * 0.5f;
 
             Sprites[HUD_STANDARD_CROSSHAIR].Draw(
                 CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
@@ -1250,13 +1253,13 @@ void CHud::DrawCrossHairs()
                 if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA ||
                     CTheScripts::bDrawCrossHair == SCRIPT_CROSSHAIR_CAMERA)
                 {
-                    fSizex = HUD_X(256.0f);
-                    fSizey = HUD_Y(192.0f);
+                    fSizex = (HUD_X(256.0f));
+                    fSizey = (HUD_Y(192.0f));
                 }
                 else
                 {
-                    fSizex = HUD_X(210.0f);
-                    fSizey = HUD_Y(210.0f);
+                    fSizex = (HUD_X(210.0f));
+                    fSizey = (HUD_Y(210.0f));
                 }
 
                 fOffsetx = fOffsety = 0.0f;
@@ -1280,10 +1283,10 @@ void CHud::DrawCrossHairs()
                      TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
                      TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
             {
-                fSizex = HUD_X(24.0f);
-                fSizey = HUD_Y(24.0f);
-                fOffsetx = HUD_X(20.0f);
-                fOffsety = HUD_Y(20.0f);
+                fSizex = (HUD_X(24.0f));
+                fSizey = (HUD_Y(24.0f));
+                fOffsetx = (HUD_X(20.0f));
+                fOffsety = (HUD_Y(20.0f));
                 pTexture = Sprites[HUD_ROCKET_CROSSHAIR].mpTexture;
             }
 

@@ -1988,6 +1988,10 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
 // instructions (stack offsets aside) and 0x87b bytes. vecAxisB declared and then assigned gives the original's 0x138
 // frame, but not its slots, and is further off with vec's form; vecAxisA's or vecNormal's form, scalar declarations'
 // placement and blocks don't help.
+// (nall, 2026-11-12) Brackets round the whole right-hand side of each edge/corner case's
+// `fFinalDistance = (sphere.m_vecCentre - vecN).Magnitude();` (a lone call, so a FAKEMATCH if it ever matched) take it
+// from 211 to 132 differing instructions; a third pair at the first such site gives 123. Bracketing every call of one
+// inline at once (each callee in turn, then a second on top) moved nothing.
 bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                        const CColTriangle &triangle, const CColTrianglePlane &plane,
                                        CColPoint &colPoint, float &fDistanceSqr)
@@ -2063,12 +2067,12 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             if (fOnAxis <= 0.0f)
             {
                 vecFinalPoint = vec1;
-                fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec1).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {
                 vecFinalPoint = vec2;
-                fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec2).Magnitude());
             }
             else
             {
@@ -2085,12 +2089,12 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             if (fOnAxis <= 0.0f)
             {
                 vecFinalPoint = vec1;
-                fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec1).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {
                 vecFinalPoint = vec3;
-                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec3).Magnitude());
             }
             else
             {
@@ -2109,7 +2113,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             if (fOnAxis <= 0.0f)
             {
                 vecFinalPoint = vec2;
-                fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+                fFinalDistance = ((sphere.m_vecCentre - vec2).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {

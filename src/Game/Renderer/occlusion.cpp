@@ -342,6 +342,9 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
 // The three separate early returns are what let cl save ebx and ebp after them, as the original does.
 // Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
 // and removing each grouping).
+// (nall, 2026-11-12) Every DotProduct call bracketed at once, plus the GetRotX argument, takes it from 88 to 71 differing
+// instructions (stack offsets aside); round lone calls, so a FAKEMATCH if it ever matched. A parentheses search from
+// there found nothing more.
 bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 {
     CVector VecX, VecY, VecZ, Pos;
@@ -364,7 +367,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
     pActive->DistToCam = gCenterOnScreen.z - CVector(GetLength(), GetWidth(), GetHeight()).Magnitude();
 
     CMatrix XRot, YRot, ZRot, Full;
-    XRot.SetRotateX(GetRotX());
+    XRot.SetRotateX((GetRotX()));
     YRot.SetRotateY(GetRotY());
     ZRot.SetRotateZ(GetRotZ());
     Full = YRot * XRot * ZRot;
@@ -417,7 +420,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
         CVector Coors = Pos;
 
         pActive->FaceNormals[0] = Normal;
-        pActive->FaceOffset[0] = DotProduct(Coors, Normal);
+        pActive->FaceOffset[0] = (DotProduct(Coors, Normal));
 
         pActive->FacesUsed = 1;
     }
@@ -436,7 +439,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 
         for (Face = 0; Face < 6; Face++)
             bFaceFacingCamera[Face] =
-                DotProduct(FaceNormal[Face], Pos + FaceNormal[Face] - TheCamera.GetPosition()) < 0.0f;
+                (DotProduct(FaceNormal[Face], Pos + FaceNormal[Face] - TheCamera.GetPosition())) < 0.0f;
 
         gOccluderCoors[0] = Pos + VecX + VecY + VecZ;
         gOccluderCoors[1] = Pos - VecX + VecY + VecZ;
@@ -492,7 +495,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
                 Normal.Normalise();
 
                 pActive->FaceNormals[pActive->FacesUsed] = Normal;
-                pActive->FaceOffset[pActive->FacesUsed] = DotProduct(Coors, Normal);
+                pActive->FaceOffset[pActive->FacesUsed] = (DotProduct(Coors, Normal));
 
                 pActive->FacesUsed++;
             }
