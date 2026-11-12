@@ -3,7 +3,8 @@
 **Done**
 - Matched: `CPedGroupIntelligence::ComputeScriptCommandTasks` (5f7800), `CTaskComplexHitPedWithCar::ComputeEvasiveStepMoveDir`
   (653b40, FAKEMATCH #1897), `CMenuSystem::FillGridWithCarColours` (5820e0), `CAERadioTrackManager::ChooseIdentIndex`
-  (4e94c0), `CWaterLevel::SplitWaterTriangleAlongXLine` (6ecf00), `CWaterLevel::RenderHighDetailWaterRectangle` (6eb810).
+  (4e94c0), `CWaterLevel::SplitWaterTriangleAlongXLine` (6ecf00), `CWaterLevel::RenderHighDetailWaterRectangle` (6eb810),
+  and `CPhysical::ApplySpringDampeningOld` (544100, as it was, once #1913 merged its two functions.csv rows).
 - WaterLevel.cpp: `RenderWaterTriangle` now comes before `RenderWaterRectangle`, and `SplitWaterRectangleAlongYLine` after
   the triangle splits, as in Android, so the two drafts above can be compiled without breaking `RenderWaterRectangle`.
 - Closer: `CAEWMADecoder::FillBuffer` (5027d0) 159 -> 104 instructions.
@@ -15,7 +16,6 @@
   outer loop (4e94c0), a parameter named differently (6ecf00), PC's poly count and split point (6eb810).
 - PC's `RenderHighDetailWaterRectangle` counts triangles: `PolysNeeded = XSizeInPolys * YSizeInPolys * 2`, tested
   `PolysNeeded * 3 >= TEMPBUFFERINDEXSIZE`, and splits at `MinX + (XSizeInPolys / 2) * 2`.
-- `CPhysical::ApplySpringDampeningOld` (544100) already matches; only functions.csv's split row keeps it a draft.
 
 **Next**
 - `SplitWaterTriangleAlongYLine` (6ee5a0) may now take the same forms (the third vertex named by the equal parameter).
