@@ -150,6 +150,11 @@ void CHud::Shutdown()
 }
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~10000 compiled): every simple statement moved to every other position
+// in the function (two greedy rounds), then unk_baa468 and the odd-job pair each at every position (3400 pairs): 4
+// normalised instructions at best (from 6), only with a float zeroing moved above `Int32 Counter;` or the first memsets
+// (that gives the original's `xor edx` first but stores one zero late); nothing gets both stores after the
+// BigMessageInUse rep stosd.
 // 12 bytes off (2026-11-11 p2e; was 158): the three float zeroings written right after the help-message memsets
 // get stored from eax, as in the original (anywhere else cl stores them from edx); left, cl zeroes eax before edx
 // and stores the odd-job offsets before the BigMessageInUse loop's rep stosd where the original stores them after

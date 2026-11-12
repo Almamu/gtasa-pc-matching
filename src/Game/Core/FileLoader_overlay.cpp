@@ -2342,6 +2342,12 @@ void CVehicleModelInfo::LoadVehicleColours()
 }
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~90 compiled): every gen.py generator (else forms, arm flips,
+// sinks/hoists, tail merges, swaps, call brackets) and every combination of: the GetCdPosnAndSize test turned round
+// (early `continue` or if/else), the name check without `continue` (rest in its else), the unknown arm jumping to a
+// shared `prevModel = -1` with a goto, prevModel set first, the loop as `for`/`--n >= 0`/`n-- > 0`/a decrement in the
+// body. Closest: the unknown arm as `*pDot = '.'; index = -1;` with `if (index == -1) prevModel = -1; else if
+// (!GetCdPosnAndSize...)`: the arm lands in place but stores and tests the -1 (3 normalised instructions against 4).
 // The same code but for where one block goes: the original keeps the unknown extension's `*pDot = '.'` arm in place,
 // after the SCM arm, with a near jmp to the loop's `prevModel = -1`; cl moves it down to just before the name check's
 // failure block (a short jmp), which shifts everything after the SCM arm by 4 bytes. Writing the name check as

@@ -88,6 +88,10 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 extern float unk_8c80e8;
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~630 compiled): every gen.py generator (two greedy rounds: else forms,
+// arm flips, sinks/hoists, tail merges, swaps, call brackets, 1-8 valued-locals probes) and every statement moved to
+// every position within 40 statements (566 variants, StartTimeDelay's += included): the prologue still pushes ebx and
+// ebp at the start (27-28 normalised instructions at best).
 // The same instructions and registers but for the prologue: the original pushes only esi at the start and ebx, ebp and
 // edi together after the first three early returns, where this pushes ebx and ebp at the start and edi there, so every
 // return block's pops and stack offsets differ. Tried the three tests in one if, the whole body inside one if, a local

@@ -435,6 +435,12 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 }
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~180 compiled): every gen.py generator (else forms, arm flips,
+// sinks/hoists, tail merges, `T x; x = e;` for both CVectors, adjacent swaps of every statement pair, brackets round
+// every call of each callee, 1-8 valued-locals probes), and every combination of: the index statements before the
+// volume or around it, the log in its own local, the volume split into `= log*20; +=` or `= member; +=`, the index as
+// `+1` then `%= 3`, the member updated first, `fEventVolume = 0.0f`, an int index: 4 normalised instructions at best
+// (unchanged).
 // the store of m_pAudioEventVolumes[141]'s temporary goes after the fadd of 0.25 here and before it in the original, and inc
 // and cdq go with it. It's one schedule: everything else is the same. The (float) on Log10's argument, or the brackets
 // round it that matched UpdateParameters, got closest (12 bytes), of about 25 tries at that expression, its order, and

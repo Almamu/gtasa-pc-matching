@@ -623,6 +623,10 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     return NULL;
 }
 
+// Also tried (gp3b, 2026-11-12, batch variants, ~110 compiled): every gen.py generator (else forms, arm flips,
+// sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round every call of each callee, 1-8 valued-locals
+// probes) and every combination of: a pHandling or fMass local, the damage in its own local, `mass * (damage * c)`,
+// GetStrikeDamage after weaponType, HealthBefore declared on its own: 6 normalised instructions at best (unchanged).
 // Draft, left compiled as it emits CEventVehicleDamageWeapon's inline copies (61c2e0-61c390). The one difference is
 // in both VehicleDamage impulses: the original loads the mass and multiplies it by fStrikeDamage (fld [ecx+4]; fmul
 // [esp+90h]), cl here loads fStrikeDamage first. Tried mass*damage*c, damage*mass*c, damage*(mass*c) (mass first but
