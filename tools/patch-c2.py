@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes a logging copy of VC7 C2.DLL (13.00.9466): usage patch-c2.py <clean C2.DLL> <output C2.DLL>
+"""Makes a logging copy of VC7 C2.DLL (13.00.9466) or VC6's: usage patch-c2.py <clean C2.DLL> <output C2.DLL>
 
 C2 has a log behind its option -Fg<file> (cl: /d2Fg<file>), but only opens it for profile-guided modes, which need
 pogodb70.dll, and its messages are behind PGO-only paths. This opens that file in a normal compile, flushes after each
@@ -15,6 +15,10 @@ then let go bucket by bucket, from 0 to 63, and that order is what changes the f
 And the register allocator's choices (docs/decompiling.md#the-register-allocator): a "colour" line names the function,
 a "node" line gives each live range as it's taken off the list sorted by priority, with its free registers, and a "pick"
 line the score of each, and the one chosen, or a "memory", "none" or "later" line says why it got none here.
+
+It takes VC6's C2.DLL (13.00.9044, RenderWare's) too, told apart by its hash: that copy logs the same constants and register
+allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" lines a "block" line for each block's weight
+with a "uses" or "live" line for each priority it changes. It has no inliner lines.
 """
 import hashlib
 import struct
@@ -457,44 +461,447 @@ def colour(c, site):
     c.jmp(COLOUR_LATER + 6)
 
 
-def main():
-    src, dst = sys.argv[1:3]
-    data = bytearray(open(src, "rb").read())
-    have = hashlib.sha256(data).hexdigest()
-    if have != SHA256:
-        sys.exit(f"unexpected C2.DLL: {have}, wanted {SHA256}")
-    pe = struct.unpack_from("<I", data, 0x3c)[0]
-    sections = pe + 24 + struct.unpack_from("<H", data, pe + 20)[0]
-    directory = pe + 24 + 96 + 5 * 8
-    reloc_rva, reloc_size = struct.unpack_from("<II", data, directory)
+# VC6's C2.DLL (13.00.9044, which says 12.00.9044 in its banner), RenderWare's: the same back end two years earlier, with
+# the same live range and temporary layouts, at other addresses. It has no -Fg and no PGO log, so the log's path comes in
+# its -db option (cl: /d2db<file>), which it parses and never reads, and the hooks print with a vfprintf of their own.
+# Its .text has no room, so they go in a section added at the end.
+VC6_SHA256 = "6c8e3988a5ccd69a9f9829b5c7512848d71c018b8d24be3928d7b00b5f79f231"
+VC6_SECTION = 0x107d6000     # the added section, at the old end of the image
+VC6_SECTION_SIZE = 0x2000
+VC6_FILE = VC6_SECTION + VC6_SECTION_SIZE - 0x10    # FILE* of the log
+VC6_CLASS = VC6_FILE + 4     # the class being coloured
+VC6_PATH = 0x107c4824        # -db option value
+VC6_FOPEN = 0x107b2068       # IAT
+VC6_FFLUSH = 0x107b2094      # IAT
+VC6_VFPRINTF = 0x107b20d0    # IAT
+VC6_SYM_NAME = 0x1071add9    # ecx = a front end symbol, returns its name, undecorated
+VC6_NAME_TEXT = 0x1071af13   # ecx = a front end symbol, returns its text as the listing shows it
+VC6_IN_SET = 0x10703306      # ecx = a bit set, edx = a bit: eax nonzero if it's in it
+# the constant and address temporaries (P2's 1072e93b makes them, 64 buckets at 107ad868): the call that lets the unused
+# ones go, esi = the function, and its loop, esi = one, ebp = its bucket times 4
+VC6_CONSTANTS_CALL = 0x1071bf48
+VC6_CONSTANTS_RELEASE = 0x1073053e
+VC6_CONSTANT_LOOP = 0x10730586
+# the register allocator, 1073122d, for each of four classes 3 down to 0; its list sorted by priority is at 107ac5b4
+# (10708a6e inserts), and 10709937 gives a live range the register with the lowest score
+VC6_COLOUR_START = 0x10731257   # ebp = the function, once there's something to colour
+VC6_COLOUR_NODE = 0x107314f7    # esi = the live range just taken off the sorted list, edi = its class
+VC6_COLOUR_PICK = 0x10709a8e    # edi = the register chosen, ebp = the live range, ebx = its class
+VC6_COLOUR_MEMORY = 0x107314c0  # esi = a live range left in memory
+VC6_COLOUR_NONE = 0x107739e9    # esi = a live range with no register free
+VC6_COLOUR_LATER = 0x107739d2   # esi = a live range put back in the list
+VC6_NO_FREE = 0x107739f7        # what VC6_COLOUR_NONE calls
+VC6_NEXT_NODE = 0x107314ca      # where it returns to
+VC6_LIST = 0x107ac5b4           # the sorted list
+VC6_CLASS_ORDER = 0x107b690c    # per class, the registers it can have, zero-ended, in the order ties go
+VC6_REG_SCORE = 0x107ac480      # the score of each register for the live range being given one
+VC6_REG_NAME = 0x107bbce8       # the name of each register
+# where 10707a0b works out the priorities, block by block: a block's weight is 2 to the power of its loop depth times
+# the number of live ranges it refers to, and each live range gains its references there times that, or loses it
+VC6_BLOCK = 0x10707b6e          # esi = the number of live ranges, [esp+24h] = 2 to the power of the loop depth
+VC6_USES = 0x10708374           # eax = a live range referred to in the block, [eax+18h] = how many times
+VC6_USES_AGAIN = 0x10708393     # the same, in the loop over all of them
+VC6_LIVE = 0x107083bd           # eax = a live range live through the block, unreferred to
+VC6_LIVE_NEXT = 0x107083aa      # the loop it goes back to
 
+
+def build_vc6(cave):
+    c = Code(cave)
+    site = {}
+
+    mode_a = c.string("a")
+    fmt_constants = c.string("C2LOG:\tconstants %s\n")
+    fmt_constant = c.string("C2LOG:\tconstant bucket=%d id=%d refs=%d kind=%d key=%d %s\n")
+    fmt_colour = c.string("C2LOG:\tcolour %s\n")
+    fmt_node = c.string("C2LOG:\tnode class=%d id=%d")
+    fmt_name = c.string(" %s")
+    fmt_tv = c.string(" tv%d")
+    fmt_numbers = c.string(" prio=%d order=%d weight=%d free:")
+    fmt_prefer = c.string(" prefer:")
+    fmt_preference = c.string(" %s:%d")
+    fmt_score = c.string(" %s=%d")
+    fmt_pick = c.string("C2LOG:\tpick id=%d")
+    fmt_chosen = c.string(" -> %s\n")
+    fmt_memory = c.string("C2LOG:\tmemory id=%d\n")
+    fmt_none = c.string("C2LOG:\tnone id=%d\n")
+    fmt_later = c.string("C2LOG:\tlater id=%d\n")
+    fmt_block = c.string("C2LOG:\tblock ranges=%d loop=%d weight=%d\n")
+    fmt_uses = c.string("C2LOG:\tuses id=%d")
+    fmt_refs = c.string(" refs=%d\n")
+    fmt_live = c.string("C2LOG:\tlive id=%d")
+    empty = c.string("")
+    newline = c.string("\n")
+    while c.here() & 15:
+        c.raw(0)
+
+    # eax = the log, opened on first use if -db gave one, or 0
+    site["opened"] = c.here()
+    c.raw(0xa1); c.abs(VC6_FILE)                # mov eax, [file]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x75, "opened")                # jne opened
+    c.raw(0xa1); c.abs(VC6_PATH)                # mov eax, [path]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "opened")                # je opened
+    c.raw(0x68); c.abs(mode_a)                  # push "a"
+    c.raw(0x50)                                 # push eax
+    c.raw(0xff, 0x15); c.abs(VC6_FOPEN)         # call [fopen]
+    c.raw(0x83, 0xc4, 0x08)                     # add esp, 8
+    c.raw(0xa3); c.abs(VC6_FILE)                # mov [file], eax
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x75, "opened")                # jne opened
+    c.raw(0xa3); c.abs(VC6_PATH)                # mov [path], eax    ; don't try again
+    c.label("opened")
+    c.raw(0xc3)                                 # ret
+
+    # printf to the log, then flush it: cdecl, does nothing without a log
+    site["log"] = c.here()
+    c.call(site["opened"])
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "no_log")                # je
+    c.raw(0x8d, 0x4c, 0x24, 0x08)               # lea ecx, [esp+8]      ; the arguments
+    c.raw(0x51)                                 # push ecx
+    c.raw(0xff, 0x74, 0x24, 0x08)               # push [esp+8]          ; the format
+    c.raw(0x50)                                 # push eax
+    c.raw(0xff, 0x15); c.abs(VC6_VFPRINTF)      # call [vfprintf]
+    c.raw(0x83, 0xc4, 0x0c)                     # add esp, 0Ch
+    c.raw(0xff, 0x35); c.abs(VC6_FILE)          # push [file]
+    c.raw(0xff, 0x15); c.abs(VC6_FFLUSH)        # call [fflush]
+    c.raw(0x59)                                 # pop ecx
+    c.label("no_log")
+    c.raw(0xc3)                                 # ret
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(site["log"])
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    def start(skip):
+        c.raw(0x60)                             # pushad
+        c.call(site["opened"])
+        c.raw(0x85, 0xc0)                       # test eax, eax
+        c.short_jump(0x74, skip)                # je skip
+
+    # the function whose temporaries follow, in place of the call that lets them go
+    site["constants"] = c.here()
+    start("no_constants")
+    c.raw(0x8b, 0x0e)                           # mov ecx, [esi]        ; the function's symbol
+    c.call(VC6_SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_constants, 1)
+    c.label("no_constants")
+    c.raw(0x61)                                 # popad
+    c.jmp(VC6_CONSTANTS_RELEASE)                # which returns past the call
+
+    # one temporary: esi = it, [esi+28h] = the operand it stands for, [esi+30h] = its id and use count
+    site["constant"] = c.here()
+    start("no_constant")
+    c.raw(0x8b, 0x4e, 0x28)                     # mov ecx, [esi+28h]    ; the operand
+    c.raw(0x0f, 0xb6, 0x51, 0x08)               # movzx edx, byte ptr [ecx+8]   ; its kind
+    c.raw(0x83, 0xfa, 0x07)                     # cmp edx, 7
+    c.short_jump(0x75, "symbol")                # jne symbol
+    c.raw(0x68); c.abs(empty)                   # push ""
+    c.raw(0xff, 0x71, 0x18)                     # push [ecx+18h]        ; the key is the value
+    c.short_jump(0xeb, "print")                 # jmp print
+    c.label("symbol")
+    c.raw(0x8b, 0x41, 0x14)                     # mov eax, [ecx+14h]
+    c.raw(0x83, 0xfa, 0x03)                     # cmp edx, 3
+    c.short_jump(0x75, "named")                 # jne named
+    c.raw(0x8b, 0x40, 0x08)                     # mov eax, [eax+8]
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.label("named")
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax          ; which the name call keeps
+    c.raw(0x52)                                 # push edx
+    c.raw(0x8b, 0xc8)                           # mov ecx, eax
+    c.call(VC6_SYM_NAME)
+    c.raw(0x5a)                                 # pop edx
+    c.raw(0x50)                                 # push eax              ; the name
+    c.raw(0xff, 0x73, 0x28)                     # push [ebx+28h]        ; the key is its symbol number
+    c.label("print")
+    c.raw(0x52)                                 # push edx              ; kind
+    c.raw(0x8b, 0x46, 0x30)                     # mov eax, [esi+30h]
+    c.raw(0xff, 0x70, 0x14)                     # push [eax+14h]        ; uses
+    c.raw(0xff, 0x30)                           # push [eax]            ; id
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.raw(0xc1, 0xe8, 0x02)                     # shr eax, 2
+    c.raw(0x50)                                 # push eax              ; the bucket
+    log(fmt_constant, 6)
+    c.label("no_constant")
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0x46, 0x30)                     # what was here: mov eax, [esi+30h]
+    c.raw(0x39, 0x58, 0x14)                     # cmp [eax+14h], ebx
+    c.jmp(VC6_CONSTANT_LOOP + 6)
+
+    # eax = a live range: prints its symbol's name, as the listing does, or tv<n> for one of C2's own temporaries
+    site["name"] = c.here()
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]        ; its symbol
+    c.raw(0x8b, 0x48, 0x08)                     # mov ecx, [eax+8]
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "own")                   # je own
+    c.raw(0x8b, 0xc1)                           # mov eax, ecx
+    c.label("own")
+    c.raw(0x8b, 0x08)                           # mov ecx, [eax]        ; the front end's
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "temporary")             # je temporary
+    c.call(VC6_NAME_TEXT)
+    c.raw(0x50)                                 # push eax
+    log(fmt_name, 1)
+    c.raw(0xc3)                                 # ret
+    c.label("temporary")
+    c.raw(0xff, 0x70, 0x1c)                     # push [eax+1Ch]
+    log(fmt_tv, 1)
+    c.raw(0xc3)                                 # ret
+
+    # esi = a live range, ebx = 0 for the names of its free registers, 1 for their scores, in the class's order
+    site["registers"] = c.here()
+    c.raw(0xa1); c.abs(VC6_CLASS)               # mov eax, [class]
+    c.raw(0x8b, 0x3c, 0x85); c.abs(VC6_CLASS_ORDER)  # mov edi, [order + eax*4]
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "registers_end")         # je
+    c.label("register")
+    c.raw(0x8b, 0x17)                           # mov edx, [edi]
+    c.raw(0x85, 0xd2)                           # test edx, edx
+    c.short_jump(0x74, "registers_end")         # je
+    c.raw(0x8b, 0x4e, 0x20)                     # mov ecx, [esi+20h]    ; the free set
+    c.call(VC6_IN_SET)
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "next_register")         # je
+    c.raw(0x8b, 0x17)                           # mov edx, [edi]
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "plain")                 # je
+    c.raw(0xff, 0x34, 0x95); c.abs(VC6_REG_SCORE)    # push [score + edx*4]
+    c.raw(0xff, 0x34, 0x95); c.abs(VC6_REG_NAME)     # push [name + edx*4]
+    log(fmt_score, 2)
+    c.short_jump(0xeb, "next_register")
+    c.label("plain")
+    c.raw(0xff, 0x34, 0x95); c.abs(VC6_REG_NAME)     # push [name + edx*4]
+    log(fmt_name, 1)
+    c.label("next_register")
+    c.raw(0x83, 0xc7, 0x04)                     # add edi, 4
+    c.short_jump(0xeb, "register")
+    c.label("registers_end")
+    c.raw(0xc3)                                 # ret
+
+    site["colour"] = c.here()
+    start("no_colour")
+    c.raw(0x8b, 0x4d, 0x00)                     # mov ecx, [ebp]        ; the function's symbol
+    c.call(VC6_SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_colour, 1)
+    c.label("no_colour")
+    c.raw(0x61)                                 # popad
+    c.raw(0xb9, 0x09, 0x00, 0x00, 0x00)         # what was here: mov ecx, 9
+    c.jmp(VC6_COLOUR_START + 5)
+
+    site["node"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.call(site["opened"])
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.je(0)                                     # je no_node, placed below
+    no_node = len(c.b)
+    c.raw(0x89, 0x3d); c.abs(VC6_CLASS)         # mov [class], edi
+    c.raw(0xff, 0x76, 0x1c)                     # push [esi+1Ch]        ; the live range's number
+    c.raw(0x57)                                 # push edi
+    log(fmt_node, 2)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["name"])
+    c.raw(0xff, 0x76, 0x40)                     # push [esi+40h]        ; weight
+    c.raw(0xff, 0x76, 0x44)                     # push [esi+44h]        ; order, which breaks a tie in priority
+    c.raw(0xff, 0x76, 0x0c)                     # push [esi+0Ch]        ; priority
+    log(fmt_numbers, 3)
+    c.raw(0x33, 0xdb)                           # xor ebx, ebx
+    c.call(site["registers"])
+    c.raw(0x8b, 0x7e, 0x38)                     # mov edi, [esi+38h]    ; the registers it would like, and how much
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "no_preference")         # je
+    log(fmt_prefer, 0)
+    c.label("preference")
+    c.raw(0xff, 0x77, 0x08)                     # push [edi+8]
+    c.raw(0x8b, 0x47, 0x04)                     # mov eax, [edi+4]      ; a register symbol
+    c.raw(0x8b, 0x40, 0x1c)                     # mov eax, [eax+1Ch]    ; its number
+    c.raw(0xff, 0x34, 0x85); c.abs(VC6_REG_NAME)     # push [name + eax*4]
+    log(fmt_preference, 2)
+    c.raw(0x8b, 0x3f)                           # mov edi, [edi]
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x75, "preference")            # jne
+    c.label("no_preference")
+    log(newline, 0)
+    struct.pack_into("<i", c.b, no_node - 4, len(c.b) - no_node)
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0x46, 0x40)                     # what was here: mov eax, [esi+40h]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.jmp(VC6_COLOUR_NODE + 5)
+
+    site["pick"] = c.here()
+    start("no_pick")
+    c.raw(0x89, 0x1d); c.abs(VC6_CLASS)         # mov [class], ebx
+    c.raw(0x8b, 0xf5)                           # mov esi, ebp
+    c.raw(0xff, 0x76, 0x1c)                     # push [esi+1Ch]
+    log(fmt_pick, 1)
+    c.raw(0xbb, 1, 0, 0, 0)                     # mov ebx, 1
+    c.call(site["registers"])
+    c.raw(0x8b, 0x04, 0x24)                     # mov eax, [esp]        ; the register chosen, pushad's edi
+    c.raw(0xff, 0x34, 0x85); c.abs(VC6_REG_NAME)     # push [name + eax*4]
+    log(fmt_chosen, 1)
+    c.label("no_pick")
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0xcf)                           # what was here: mov ecx, edi
+    c.raw(0x6b, 0xc9, 0x58)                     # imul ecx, ecx, 58h
+    c.jmp(VC6_COLOUR_PICK + 5)
+
+    def outcome(name, fmt):
+        site[name] = c.here()
+        start("no_" + name)
+        c.raw(0xff, 0x76, 0x1c)                 # push [esi+1Ch]
+        log(fmt, 1)
+        c.label("no_" + name)
+        c.raw(0x61)                             # popad
+
+    outcome("memory", fmt_memory)
+    c.raw(0x57)                                 # what was here: push edi
+    c.raw(0x8b, 0xd5)                           # mov edx, ebp
+    c.raw(0x8b, 0xce)                           # mov ecx, esi
+    c.jmp(VC6_COLOUR_MEMORY + 5)
+    outcome("none", fmt_none)
+    c.raw(0x8b, 0xd7)                           # what was here: mov edx, edi
+    c.raw(0x8b, 0xce)                           # mov ecx, esi
+    c.call(VC6_NO_FREE)
+    c.jmp(VC6_NEXT_NODE)
+    outcome("later", fmt_later)
+    c.raw(0x8b, 0x15); c.abs(VC6_LIST)          # what was here: mov edx, [list]
+    c.jmp(VC6_COLOUR_LATER + 6)
+
+    # a block's weight, before the priorities change by it
+    site["block"] = c.here()
+    start("no_block")
+    c.raw(0x8b, 0x44, 0x24, 0x44)               # mov eax, [esp+44h]    ; 2 ** depth: its slot 24h, past pushad
+    c.raw(0x8b, 0xc8)                           # mov ecx, eax
+    c.raw(0x0f, 0xaf, 0xce)                     # imul ecx, esi
+    c.raw(0x51)                                 # push ecx
+    c.raw(0x50)                                 # push eax
+    c.raw(0x56)                                 # push esi
+    log(fmt_block, 3)
+    c.label("no_block")
+    c.raw(0x61)                                 # popad
+    c.raw(0x0f, 0xaf, 0x74, 0x24, 0x24)         # what was here: imul esi, [esp+24h]
+    c.jmp(VC6_BLOCK + 5)
+
+    def change(name, fmt, refs):
+        """eax = the live range whose priority changes"""
+        site[name] = c.here()
+        start("no_" + name)
+        c.raw(0x8b, 0x44, 0x24, 0x1c)           # mov eax, [esp+1Ch]    ; pushad's eax
+        c.raw(0xff, 0x70, 0x1c)                 # push [eax+1Ch]
+        log(fmt, 1)
+        c.raw(0x8b, 0x44, 0x24, 0x1c)           # mov eax, [esp+1Ch]
+        c.call(site["name"])
+        c.raw(0x8b, 0x44, 0x24, 0x1c)           # mov eax, [esp+1Ch]
+        if refs:
+            c.raw(0xff, 0x70, 0x18)             # push [eax+18h]
+            log(fmt_refs, 1)
+        else:
+            log(newline, 0)
+        c.label("no_" + name)
+        c.raw(0x61)                             # popad
+
+    change("uses", fmt_uses, True)
+    c.raw(0x8b, 0x48, 0x18)                     # what was here: mov ecx, [eax+18h]
+    c.raw(0x8b, 0x58, 0x0c)                     # mov ebx, [eax+0Ch]
+    c.jmp(VC6_USES + 6)
+    change("uses_again", fmt_uses, True)
+    c.raw(0x8b, 0x78, 0x0c)                     # what was here: mov edi, [eax+0Ch]
+    c.raw(0x80, 0xe1, 0xef)                     # and cl, 0EFh
+    c.jmp(VC6_USES_AGAIN + 6)
+    change("live", fmt_live, False)
+    c.raw(0x29, 0x70, 0x0c)                     # what was here: sub [eax+0Ch], esi
+    c.jmp(VC6_LIVE_NEXT)                        # where the jmp after it went
+
+    c.finish()
+    return c, site
+
+
+class Image:
+    """A DLL being patched: its sections, and its relocations, which a patched instruction's operands lose and the
+    added code needs."""
+
+    def __init__(self, data):
+        self.data = data
+        self.pe = struct.unpack_from("<I", data, 0x3c)[0]
+        self.optional = self.pe + 24
+        self.base = struct.unpack_from("<I", data, self.optional + 28)[0]
+        self.directory = self.optional + 96 + 5 * 8
+
+    def sections(self):
+        count = struct.unpack_from("<H", self.data, self.pe + 6)[0]
+        first = self.optional + struct.unpack_from("<H", self.data, self.pe + 20)[0]
+        return [first + i * 40 for i in range(count)]
+
+    def section(self, name):
+        for header in self.sections():
+            if self.data[header:header + 8].rstrip(b"\0") == name:
+                return header
+
+    def offset(self, va):
+        rva = va - self.base
+        for header in self.sections():
+            size, start, raw_size, raw = struct.unpack_from("<IIII", self.data, header + 8)
+            if start <= rva < start + raw_size:
+                return rva - start + raw
+        sys.exit(f"{va:x} isn't in the file")
+
+    def relocation_off(self, va):
+        reloc_rva, reloc_size = struct.unpack_from("<II", self.data, self.directory)
+        at = self.offset(self.base + reloc_rva)
+        end = at + reloc_size
+        while at < end:
+            page, size = struct.unpack_from("<II", self.data, at)
+            for item in range(at + 8, at + size, 2):
+                entry = struct.unpack_from("<H", self.data, item)[0]
+                if entry >> 12 == 3 and self.base + page + (entry & 0xfff) == va:
+                    struct.pack_into("<H", self.data, item, 0)
+                    return
+            at += size
+
+    def jump(self, va, op, target, expect):
+        o = self.offset(va)
+        if bytes(self.data[o:o + len(expect)]) != expect:
+            sys.exit(f"bytes at {va:x} aren't what's expected")
+        for at in range(va + 1, va + len(expect) - 3):
+            self.relocation_off(at)
+        self.data[o:o + len(expect)] = (bytes([op]) + struct.pack("<i", target - va - 5)).ljust(len(expect), b"\x90")
+
+    def add_relocations(self, fixes):
+        """relocations for the added code, in case the DLL isn't loaded at its preferred base: in .reloc's slack"""
+        reloc_rva, reloc_size = struct.unpack_from("<II", self.data, self.directory)
+        header = self.section(b".reloc")
+        raw_size = struct.unpack_from("<I", self.data, header + 16)[0]
+        pages = sorted({(v - self.base) & ~0xfff for v in fixes})
+        at = self.offset(self.base + reloc_rva) + reloc_size
+        start = at - reloc_size
+        for page in pages:
+            items = [0x3000 | ((v - self.base) & 0xfff) for v in fixes if (v - self.base) & ~0xfff == page]
+            if len(items) & 1:
+                items.append(0)
+            block = struct.pack("<II", page, 8 + 2 * len(items)) + struct.pack(f"<{len(items)}H", *items)
+            if at + len(block) - start > raw_size:
+                sys.exit(".reloc has no room")
+            self.data[at:at + len(block)] = block
+            at += len(block)
+        struct.pack_into("<I", self.data, self.directory + 4, at - start)
+        size = struct.unpack_from("<I", self.data, header + 8)[0]
+        struct.pack_into("<I", self.data, header + 8, max(size, at - start))
+
+
+def patch_vc7(data):
+    image = Image(data)
     cave, site = build(BASE + CAVE)
     if any(data[CAVE:CAVE + len(cave.b)]) or CAVE + len(cave.b) > TEXT_END:
         sys.exit("the cave isn't free")
     data[CAVE:CAVE + len(cave.b)] = cave.b
 
-    def relocation_off(rva):
-        at = reloc_rva
-        while at < reloc_rva + reloc_size:
-            page, size = struct.unpack_from("<II", data, at)
-            for item in range(at + 8, at + size, 2):
-                entry = struct.unpack_from("<H", data, item)[0]
-                if entry >> 12 == 3 and page + (entry & 0xfff) == rva:
-                    struct.pack_into("<H", data, item, 0)
-                    return
-            at += size
-
-    def jump(va, op, target, expect):
-        o = va - BASE
-        if bytes(data[o:o + len(expect)]) != expect:
-            sys.exit(f"bytes at {va:x} aren't what's expected")
-        for rva in range(o + 1, o + len(expect) - 3):
-            relocation_off(rva)
-        data[o:o + len(expect)] = (bytes([op]) + struct.pack("<i", target - va - 5)).ljust(len(expect), b"\x90")
-
     def le(v):
         return struct.pack("<I", v)
 
+    jump = image.jump
     jump(0x107ba628, 0xe8, site["open"], b"\xe8\x27\x00\x00\x00")
     jump(0x1082d1cb, 0xe9, site["flush"], b"\x83\xc4\x0c\x5e\xc3")
     jump(0x1077178a, 0xe9, site["early"], b"\xa1" + le(INL_S))
@@ -516,32 +923,73 @@ def main():
         data[o:o + 2] = b"\x90\x90"
 
     # the mapped sizes have to cover what's been added
-    for i in range(8):
-        header = sections + i * 40
+    for header in image.sections():
         name = data[header:header + 8].rstrip(b"\0")
         if name == b".text":
             struct.pack_into("<I", data, header + 8, 0x14b000)
         elif name == b".data":
             struct.pack_into("<I", data, header + 8, 0x33000)
+    image.add_relocations(cave.fix)
+    return f"cave ends at {cave.here():x}"
 
-    # relocations for the cave, in case the DLL's not loaded at its preferred base
-    pages = sorted({(v - BASE) & ~0xfff for v in cave.fix})
-    at = reloc_rva + reloc_size
-    for page in pages:
-        items = [0x3000 | ((v - BASE) & 0xfff) for v in cave.fix if (v - BASE) & ~0xfff == page]
-        if len(items) & 1:
-            items.append(0)
-        block = struct.pack("<II", page, 8 + 2 * len(items)) + struct.pack(f"<{len(items)}H", *items)
-        data[at:at + len(block)] = block
-        at += len(block)
-    struct.pack_into("<I", data, directory + 4, at - reloc_rva)
-    for i in range(8):
-        header = sections + i * 40
-        if data[header:header + 8].rstrip(b"\0") == b".reloc":
-            struct.pack_into("<I", data, header + 8, max(struct.unpack_from("<I", data, header + 8)[0], at - reloc_rva))
 
+def patch_vc6(data):
+    image = Image(data)
+    # a section for the hooks, code and data, after the last
+    headers = image.sections()
+    last = headers[-1]
+    new = last + 40
+    if any(data[new:new + 40]) or new + 40 > struct.unpack_from("<I", data, image.optional + 60)[0]:
+        sys.exit("no room for a section header")
+    image_size = struct.unpack_from("<I", data, image.optional + 56)[0]
+    if image.base + image_size != VC6_SECTION:
+        sys.exit("the image doesn't end where it should")
+    file_align = struct.unpack_from("<I", data, image.optional + 36)[0]
+    raw = -(-len(data) // file_align) * file_align
+    cave, site = build_vc6(VC6_SECTION)
+    if len(cave.b) > VC6_FILE - VC6_SECTION:
+        sys.exit("the hooks don't fit")
+    data.extend(bytes(raw + VC6_SECTION_SIZE - len(data)))
+    data[raw:raw + len(cave.b)] = cave.b
+    data[new:new + 40] = struct.pack("<8sIIIIIIHHI", b".c2log", VC6_SECTION_SIZE, VC6_SECTION - image.base,
+                                     VC6_SECTION_SIZE, raw, 0, 0, 0, 0, 0xe0000020)
+    struct.pack_into("<H", data, image.pe + 6, len(headers) + 1)
+    struct.pack_into("<I", data, image.optional + 56, image_size + VC6_SECTION_SIZE)
+
+    def le(v):
+        return struct.pack("<I", v)
+
+    jump = image.jump
+    jump(VC6_CONSTANTS_CALL, 0xe8, site["constants"],
+         b"\xe8" + struct.pack("<i", VC6_CONSTANTS_RELEASE - VC6_CONSTANTS_CALL - 5))
+    jump(VC6_CONSTANT_LOOP, 0xe9, site["constant"], b"\x8b\x46\x30\x39\x58\x14")
+    jump(VC6_COLOUR_START, 0xe9, site["colour"], b"\xb9\x09\x00\x00\x00")
+    jump(VC6_COLOUR_NODE, 0xe9, site["node"], b"\x8b\x46\x40\x85\xc0")
+    jump(VC6_COLOUR_PICK, 0xe9, site["pick"], b"\x8b\xcf\x6b\xc9\x58")
+    jump(VC6_COLOUR_MEMORY, 0xe9, site["memory"], b"\x57\x8b\xd5\x8b\xce")
+    jump(VC6_COLOUR_NONE, 0xe9, site["none"],
+         b"\x8b\xd7\x8b\xce\xe8" + struct.pack("<i", VC6_NO_FREE - VC6_COLOUR_NONE - 9))
+    jump(VC6_COLOUR_LATER, 0xe9, site["later"], b"\x8b\x15" + le(VC6_LIST))
+    jump(VC6_BLOCK, 0xe9, site["block"], b"\x0f\xaf\x74\x24\x24")
+    jump(VC6_USES, 0xe9, site["uses"], b"\x8b\x48\x18\x8b\x58\x0c")
+    jump(VC6_USES_AGAIN, 0xe9, site["uses_again"], b"\x8b\x78\x0c\x80\xe1\xef")
+    jump(VC6_LIVE, 0xe9, site["live"], b"\x29\x70\x0c\xeb\xe8")
+    image.add_relocations(cave.fix)
+    return f"{len(cave.b):x} bytes of hooks at {VC6_SECTION:x}"
+
+
+def main():
+    src, dst = sys.argv[1:3]
+    data = bytearray(open(src, "rb").read())
+    have = hashlib.sha256(data).hexdigest()
+    if have == SHA256:
+        done = patch_vc7(data)
+    elif have == VC6_SHA256:
+        done = patch_vc6(data)
+    else:
+        sys.exit(f"unexpected C2.DLL: {have}, wanted VC7's {SHA256} or VC6's {VC6_SHA256}")
     open(dst, "wb").write(data)
-    print(f"{dst}: sha256 {hashlib.sha256(data).hexdigest()}, cave ends at {cave.here():x}")
+    print(f"{dst}: sha256 {hashlib.sha256(data).hexdigest()}, {done}")
 
 
 main()

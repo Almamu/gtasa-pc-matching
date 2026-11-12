@@ -36,6 +36,12 @@ static void FrameSyncHierarchyRecurse(RwFrame *frame, RwInt32 flags)
     }
 }
 
+/* (il3, 2026-11-12, VC6's logging C2) frame's priority is 75 against the list end's 60, so frame is coloured first and
+   takes edi. 72 of the 75 come from the outer loop's last block (flags, child, next, test), weighing 2 x 3 as it refers to
+   frame and to the temporaries of the constants 0 and 0F7h. At 59 or less (C2 patched in a scratch copy) the end takes edi,
+   frame ebp (ebx carries 100 from the 0F7h temporary, which has only ebx), and this is the original byte for byte. All 25
+   forms tried (do-whiles, a goto, recursion on next, for loops, locals, register, casts) gave the same blocks and numbers:
+   the optimiser has made them one before the allocator. */
 /* (na8, 2026-11-12) In a scratch file under VC6 the frame stays in edi with the child read into a local, the next
    frame read before the recursive call, a non-static, a guarded do-while, recursion on frame->next in place of the
    loop, and the first link read as frame->objectList.link.next. */

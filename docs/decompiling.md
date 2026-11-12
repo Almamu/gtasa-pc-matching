@@ -263,7 +263,19 @@ Run it with your file and its flags. The log path is relative to where you run i
 python3 tools/logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 ```
 
-It's a copy of cl 13's code generator, so it logs the game's code only: RenderWare's VC6 rejects the `/d2inl` options (`C1007`). Each decision is a line:
+A source under a `RenderWare` folder (or `--vc6`) runs a logging copy of VC6's `C2.DLL` instead, in `build/logging-cl/VC6`,
+with the same `/d2Fg` (passed to it as `/d2db`, an option VC6's C2 parses and never uses, as it has no `-Fg`). The
+build's flags aren't added, so give RenderWare's `/G5 /Ob2`, and an absolute path for the source works too:
+
+```sh
+python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Graphics/rwsdk/include/d3d9 /d2Fgout.log \
+    src/RenderWare/src/basync.c
+```
+
+VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, but not the
+inliner. VC6 spells its limits in lower case, `/d2inls<n>` and `/d2inlt<n>` (`/d2inlS` is `C1007`), though neither changed
+basync.c. Its objects, logging, were the same as stock VC6's but for their timestamps for twelve RenderWare files. The
+inliner's lines, cl 13 only, look like this:
 
 ```
 C2LOG: caller test1 callee add1 go=1 cost78=2 size68=17 flags64=106a final=-1 early=-11 weighted=-1 inlS=9 inlT=74
@@ -321,6 +333,30 @@ What moves `prio` is a reference in another block, or one fewer: the same instru
 references to a variable, as when its value is reused from the copy of a global it was loaded from. The integer allocation
 doesn't depend on symbol numbers, and floating-point operand order isn't decided here.
 
+VC6's `C2.DLL` (RenderWare's) has the same allocator, with four register classes, 3 down to 0, at `1073122d`: the sorted
+list is at `107ac5b4`, the pick at `10709937`, and the lines are the same. Its log also says where each priority comes
+from, block by block (`10707a0b`), before the `node` lines:
+
+```
+C2LOG:	block ranges=3 loop=2 weight=6
+C2LOG:	uses id=3 _frame$ refs=12
+C2LOG:	uses id=2 tv0 refs=1
+C2LOG:	uses id=1 tv0 refs=0
+```
+
+A block's weight is its `loop` factor, 2 to the power of its loop depth, times the number of live ranges it refers to
+(`ranges`). A `uses` line adds `refs` times the weight to that range's `prio` (`refs` is C2's own count, which looks like
+two per read or write), a `live` line takes the weight off one live through the block without a reference, and the `prio` a
+`node` line shows is the sum. So one more range referred to in a block, even a constant's, raises the priority of every
+other range used there. The `tv0` ranges are the constant temporaries of the next section that are kept: C2 keeps them as
+live ranges, and they're coloured too, though no code ends up in their registers. `FrameSyncHierarchyRecurseNoLTM`
+(809780, basync.c) shows both effects: the temporary for the `0F7h` mask has only `ebx` free, which adds 100 to `ebx` for
+everyone else, and the outer loop's last block refers to `frame` and both constants' temporaries (0 and `0F7h`), so it
+weighs 6, `frame`'s `refs=12` there give it 72 of its 75, and it's coloured before the list's end (60) and takes `edi`. With
+`frame` at 59 (the allocator patched, in a scratch copy) the end takes `edi`, `frame` `ebp`, and the function is the
+original's byte for byte. Every source form tried (twenty-five) gave the same blocks and numbers, as the optimiser has made
+them one by then.
+
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.
 
@@ -363,6 +399,10 @@ C2LOG:	constant bucket=62 id=6 refs=0 kind=3 key=93630 gHandShaker
 temporary can go without passing another's: `gHandShaker` matches while it's let go after the constant 21, at 21 to 63
 (at 21 itself it's older than the 21, so it comes after it). Not every crossing matters, so to find the one that does,
 log a count that matches and one that doesn't and compare the order. Only lines with `refs=0` move anything.
+
+VC6 does the same (made at `1072e93b`, 64 buckets at `107ad868`, let go at `1073053e`, newest first, buckets 0 to 63), so
+RenderWare's drafts have the same windows, and its log has the same lines. The temporaries kept are live ranges in the
+allocator's log, as `tv0`.
 
 ## Workarounds
 
