@@ -12,5 +12,5 @@ branches, copied from another local, a member, a ternary or an inline's paramete
 later in the base, whatever their declaration order. Two call results (`h(a) + g() + 2`) are the only case seen to give
 the other register the base: the first call's result, kept across the second call. So when the original's base is the
 local, it wasn't a plain local at that add in its source, or the call's result was in a local defined earlier.
-`CTaskComplexFollowNodeRoute::CalcGoToTaskType` (66ebe0) is the same kind of one-byte draft. PR #1917's fix (one loop given
-its own counter) is the place to start on loops; neither draft moved with it.
+`CTaskComplexFollowNodeRoute::CalcGoToTaskType` (66ebe0) is the same kind of one-byte draft. In loops, PR #1917 turned
+four such swaps by giving one loop its own counter.
