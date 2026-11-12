@@ -246,6 +246,8 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 // st(1), fstp st(0)), where the original stores it and compares with memory (fstp m_red, fcomp m_red), which also moves the
 // loop padding, as ternaries, an if and a local around the Min didn't change; one fmul st(2) in the trail's speed is scheduled
 // later; and colour range blue loads the random before the difference. pos and the vecPos local are what gives this frame.
+// Also tried (p2c, 2026-11-12): the clamps as `CMaths::Max(0.0f, m_red)`, MAX, Max(m_red, 0), `m_red < 0.0f`,
+// one nested Max(Min), an if/else-if chain on the stored value, an explicit else, a local with the store in the else.
 void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness, bool8 doHeatHaze)
 {
     bool8 hasHeatHazeInfo = IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
