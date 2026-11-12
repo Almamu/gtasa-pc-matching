@@ -36,11 +36,7 @@ void RwImageFormatSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksTo
     _rwImageFormatFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-#ifdef NONMATCHING
-/* Original bug, as in Android: the image formats' free list takes the images' block size.
-   The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is the first failure's return NULL:
-   that compiler gives it its own epilogue in line (jne over xor eax, eax / pop ebx / ret), where cl 13 jumps to the
-   identical tail of the last failure at the end of the function (docs/symptoms/*doesnt-merge-identical-tails*) */
+/* Original bug, as in Android: the image formats' free list takes the images' block size */
 void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     imageModule.globalsOffset = offset;
@@ -100,7 +96,6 @@ void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     return instance;
 }
-#endif
 
 void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size)
 {
@@ -223,12 +218,13 @@ RwBool RwImageDestroy(RwImage *image)
 }
 
 #ifdef NONMATCHING
-/* The original gives each arm of the palette test its own copy of the tail, and doesn't set the palette's size to 0 until after
-   the pushes, as in docs/symptoms/2026-11-06-1805-renderwares-compiler-doesnt-merge-identical-tails.md */
+/* VC6 (#1832) gives this the original's code but for the order of its blocks: the original puts the palette arm of the
+   depth test after the function's returns and jumps back from it, where VC6 lays it out in line. A switch, an
+   inverted test, and the original arms set before the test didn't move it */
 RwImage *RwImageAllocatePixels(RwImage *image)
 {
-    RwBool hasPalette = FALSE;
-    RwInt32 paletteSize = 0;
+    RwBool hasPalette;
+    RwInt32 paletteSize;
     RwInt32 pixelsSize;
     RwInt32 total;
 
@@ -236,6 +232,11 @@ RwImage *RwImageAllocatePixels(RwImage *image)
     {
         hasPalette = TRUE;
         paletteSize = (1 << image->depth) * sizeof(RwRGBA);
+    }
+    else
+    {
+        hasPalette = FALSE;
+        paletteSize = 0;
     }
 
     image->stride = (((image->depth + 7) >> 3) * image->width + 3) & ~3;
@@ -249,14 +250,7 @@ RwImage *RwImageAllocatePixels(RwImage *image)
         return NULL;
     }
 
-    if (hasPalette)
-    {
-        image->palette = (RwRGBA *)(image->cpPixels + pixelsSize);
-    }
-    else
-    {
-        image->palette = NULL;
-    }
+    image->palette = hasPalette ? (RwRGBA *)(image->cpPixels + pixelsSize) : NULL;
 
     image->flags |= rwIMAGEALLOCATED;
 
@@ -369,12 +363,13 @@ RwReal RwImageGetGamma(void)
     return RWIMAGEGLOBAL(gammaVal);
 }
 
-#ifdef NONMATCHING
-/* Both keep the pixel in an argument's slot: pixelValue's, which the original copies to itself first, and rasterFormat's in
-   RwRGBAToPixel, as in docs/symptoms/2026-11-06-1628-renderwares-compiler-keeps-locals-in-argument-slots.md */
+/* VC6 keeps nInPixel in pixelValue's argument slot (docs/symptoms/2026-11-06-1628-renderwares-compiler-keeps-locals-in-
+   argument-slots.md) */
 RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat)
 {
-    RWSRCGLOBAL(stdFunc[rwSTANDARDPIXELTORGB])(rgbOut, &pixelValue, rasterFormat);
+    RwUInt32 nInPixel = pixelValue;
+
+    RWSRCGLOBAL(stdFunc[rwSTANDARDPIXELTORGB])(rgbOut, &nInPixel, rasterFormat);
 
     return rgbOut;
 }
@@ -387,7 +382,6 @@ RwUInt32 RwRGBAToPixel(RwRGBA *rgbIn, RwInt32 rasterFormat)
 
     return pixelValue;
 }
-#endif
 
 RwImage *RwImageResize(RwImage *image, RwInt32 width, RwInt32 height)
 {
@@ -524,10 +518,6 @@ RwImage *RwImageMakeMask(RwImage *image)
     return image;
 }
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler inlines both RwImageCopy calls (the
-   first still calling ImageStraightCopy/ImageConvertDepth, the second with them inlined too), along with
-   RwImageCreate, RwImageDestroy and RwImageFreePixels; cl 13 calls RwImageCopy */
 RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
 {
     if ((image->width != mask->width) || (image->height != mask->height))
@@ -625,7 +615,6 @@ RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
     }
     }
 }
-#endif
 
 /* external in the matching build only, as its definition is a draft: a static with no body doesn't compile, and the
    calls have to reach the asm's label */
@@ -690,10 +679,10 @@ RwImage *RwImageRead(const RwChar *imageName)
 RwUInt8 *ImageGetScratchMem(RwInt32 size);
 
 #ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: that
-   compiler adds pathElementLength to fullname (add ebp, ebx) inside the inlined memcpy, where cl 13 computes it
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
+   adds pathElementLength to fullname (add ebp, ebx) inside the inlined memcpy, where cl 13 and VC6 (#1832) compute it
    with a lea after it, which also rotates the registers of the next RwEngineInstance loads. A pointer local or
-   adding to the length beforehand didn't move it */
+   adding to the length beforehand didn't move it under cl 13 */
 static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
                                               void *data)
 {
@@ -911,10 +900,6 @@ RwBool RwImageRegisterImageFormat(const RwChar *extension, RwImageCallBackRead i
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler pushes edi on entry and sends the first
-   return NULL to a shared epilogue at the end, while cl 13 returns in line before pushing edi
-   (docs/symptoms/*saves-registers-and-returns-differently*) */
 RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
 {
     RwImage *image;
@@ -955,12 +940,7 @@ RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
 
     return image;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler keeps i in ipDestin's argument slot (a
-   4-byte frame, push ecx); cl 13 gives it a slot of its own (sub esp, 8) (docs/symptoms/*keeps-locals-in-argument-
-   slots*) */
 static RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource)
 {
     RwInt32 i;
@@ -986,11 +966,8 @@ static RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource)
 
     return TRUE;
 }
-#endif
 
-/* FAKEMATCH (#794): static in Android and in the SDK's object; as a static, cl passes ipDestin in ebx (and drops it
-   from the matching build while its callers are drafts) */
-RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource)
+static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource)
 {
     RwBool result = FALSE;
     RwInt32 i, j;
@@ -1050,14 +1027,16 @@ RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler inlines ImageConvertDepth here too and
-   keeps two locals in the argument slots (a 0xc frame); cl 13 calls it */
 RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage)
 {
+    /* PC tests ImageStraightCopy's result too (RwImageApplyMask's call of it, not inlined, is tested), where Android
+       ignores it */
     if (destImage->depth == sourceImage->depth)
     {
-        ImageStraightCopy(destImage, sourceImage);
+        if (!ImageStraightCopy(destImage, sourceImage))
+        {
+            destImage = NULL;
+        }
     }
     else
     {
@@ -1072,12 +1051,7 @@ RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage)
 
     return destImage;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is the frame: that compiler keeps
-   a copy of imageDesc.width, then y, in stream's argument slot (a 0x18 frame), where cl 13 gives them a slot of
-   their own (0x1c) (docs/symptoms/*keeps-locals-in-argument-slots*) */
 RwImage *RwImageStreamRead(RwStream *stream)
 {
     RwImage *image;
@@ -1128,12 +1102,7 @@ RwImage *RwImageStreamRead(RwStream *stream)
 
     return image;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is the first failed chunk header:
-   that compiler gives its return its own epilogue, returning the 0 left in eax, while cl 13 jumps to the second
-   failure's, with an xor eax, eax (docs/symptoms/*saves-registers-and-returns-differently*) */
 const RwImage *RwImageStreamWrite(const RwImage *image, RwStream *stream)
 {
     _rwImage imageDesc;
@@ -1164,7 +1133,6 @@ const RwImage *RwImageStreamWrite(const RwImage *image, RwStream *stream)
 
     return image;
 }
-#endif
 
 RwImage *RwImageGammaCorrect(RwImage *image)
 {
@@ -1217,9 +1185,8 @@ RwImage *RwImageGammaCorrect(RwImage *image)
     return image;
 }
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler converts to RwInt32 in line (fnstcw, or
-   ah, 0xc, fldcw, fistp) where cl 13 calls _ftol2, which also changes the frame (0x1c against 0xc) */
+/* The conversions are rwplcore.h's RwInt32FromRealMacro (int32fromreal's fnstcw, or ah, 0xc, fldcw, fistp), where
+   Android casts */
 RwBool RwImageSetGamma(RwReal gammaValue)
 {
     RwReal nGammaExp;
@@ -1241,14 +1208,13 @@ RwBool RwImageSetGamma(RwReal gammaValue)
         RwInt32 quantize;
 
         scaled = (RwReal)pow(nT, nGammaInv) * ((RwReal)255);
-        quantize = (RwInt32)(scaled + ((RwReal)0.5));
+        quantize = RwInt32FromRealMacro(scaled + ((RwReal)0.5));
         RWIMAGEGLOBAL(gammaTable)[i] = (RwUInt8)quantize;
 
         scaled = (RwReal)pow(nT, nGammaExp) * ((RwReal)255);
-        quantize = (RwInt32)(scaled + ((RwReal)0.5));
+        quantize = RwInt32FromRealMacro(scaled + ((RwReal)0.5));
         RWIMAGEGLOBAL(invGammaTable)[i] = (RwUInt8)quantize;
     }
 
     return TRUE;
 }
-#endif

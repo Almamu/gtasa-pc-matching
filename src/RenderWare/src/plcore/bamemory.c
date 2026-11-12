@@ -9,10 +9,7 @@ static RwBool FreeListsEnabled = TRUE;
 static RwLinkList _freeListList;
 static RwFreeList _masterFreeList;
 static RwBool _freeListModuleOpen;
-/* FAKEMATCH (#497): static in the SDK's bamemory.obj (storage class 3), as in Android. cl 13 knows a static whose
-   address is never taken can't change through a pointer, so it keeps it in a register across the stores of
-   rwLinkListRemoveLLLink in _rwMemoryOpen and _rwMemoryClose, where the original loads it again */
-RwFreeList *_masterFreeListPtr;
+static RwFreeList *_masterFreeListPtr;
 
 void _rwFreeListEnable(RwBool enabled)
 {
@@ -30,7 +27,7 @@ RwFreeList *RwFreeListCreate(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32
     return FreeListCreate(entrySize, entriesPerBlock, alignment, 1, NULL, hint);
 }
 
-static __forceinline void _RwFreeListFree(RwFreeList *freeList)
+static void _RwFreeListFree(RwFreeList *freeList)
 {
     RwLLLink *link;
     RwLLLink *lastLink;
@@ -136,9 +133,7 @@ RwFreeList *RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entri
                           hint);
 }
 
-/* FAKEMATCH (#497): a plain function in Android; the original has it inlined into _rwMemoryClose, which cl only does with
-   __forceinline */
-__forceinline RwBool RwFreeListDestroy(RwFreeList *freeList)
+RwBool RwFreeListDestroy(RwFreeList *freeList)
 {
     rwLinkListRemoveLLLink(&freeList->link);
     _RwFreeListFree(freeList);
@@ -234,7 +229,7 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint)
 }
 #endif
 
-static __forceinline RwBool FreeListBlockIsEmpty(RwUInt8 *heap, RwUInt32 heapEntries)
+static RwBool FreeListBlockIsEmpty(RwUInt8 *heap, RwUInt32 heapEntries)
 {
     RwUInt32 i;
     RwUInt32 sum;
@@ -406,7 +401,7 @@ RwInt32 RwFreeListPurgeAllFreeLists(void)
     return memoryFreed;
 }
 
-static __forceinline RwBool _rwFreeListModuleOpen(void)
+static RwBool _rwFreeListModuleOpen(void)
 {
     rwLinkListInitialize(&_freeListList);
     _freeListModuleOpen = TRUE;
@@ -424,7 +419,7 @@ static __forceinline RwBool _rwFreeListModuleOpen(void)
     return TRUE;
 }
 
-static __forceinline void _rwFreeListModuleClose(void)
+static void _rwFreeListModuleClose(void)
 {
     while (rwLinkListGetFirstLLLink(&_freeListList) != rwLinkListGetTerminator(&_freeListList))
     {

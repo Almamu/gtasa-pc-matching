@@ -159,10 +159,7 @@ static RwRGBAReal LastMaterialAmbientSaturated;
 static RwInt32 D3D9AnisotTextureOffset;
 static RwUInt32 NumRenderStateChanges;
 static RwUInt32 NumTextureStageStateChanges;
-/* FAKEMATCH (#967): static in the SDK's object. As a file static, cl moves RwD3D9SetMaterial's store of 0 past the
-   pushes for SetMaterial, where the original has it straight after the copy of the material. Declared, not defined, as
-   a defined C global would be allocated a second time (unk_c9a5f4, 0 at start) */
-extern RwUInt32 LastMaterialFlags;
+static RwUInt32 LastMaterialFlags;
 static RwUInt32 LastMaterialColor;
 static RwUInt32 LastMaterialDiffuse;
 static RwUInt32 LastMaterialAmbient;
@@ -798,11 +795,6 @@ _rwD3D9RenderStateReset(void)
 }
 #endif
 
-#ifdef NONMATCHING
-/* Registers only: every case is the same instructions, but cl gives the first case eax for param and ecx for the value
-   and rotates through the three from there, where the original starts with ecx and edx, so each case's pair is
-   renamed (ours eax, edx, ecx where the original has ecx, eax, edx). Returning from a common `return TRUE` after a
-   `break` in each case, or RwD3D9GetRenderState for the alpha reference, didn't move it */
 RwBool
 _rwD3D9RWGetRenderState(RwRenderState state, void *param)
 {
@@ -928,7 +920,6 @@ _rwD3D9RWGetRenderState(RwRenderState state, void *param)
 
     return FALSE;
 }
-#endif
 
 RwBool
 _rwD3D9RenderStateTextureAddress(RwTextureAddressMode addressMode)
