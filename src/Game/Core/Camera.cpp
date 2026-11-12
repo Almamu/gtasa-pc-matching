@@ -461,6 +461,34 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
+// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
+// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
+// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
+// gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
+// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). Here that leaves room for
+// 25 more symbols ahead of it and 17 fewer (symptom 2026-11-12-1415).
+class CHandShaker
+{
+public:
+    CVector ang;  // 0x00
+    CVector lim;  // 0x0c
+    CVector motion;  // 0x18
+    CVector vel;  // 0x24
+    CVector slow;  // 0x30
+    CMatrix resultMat;  // 0x3c
+    float scaleReactionMin;  // 0x84
+    float scaleReactionMax;  // 0x88
+    int32 twitchFreq;  // 0x8c
+    float twitchVel;  // 0x90
+    CHandShaker() { SetDefaults(); }
+    ~CHandShaker() {}
+    void Reset();
+    void SetDefaults();
+    void Process(float degree);
+};
+
+extern CHandShaker gHandShaker[6];
+
 // Android's CIdleCam lives in Camera.cpp; 0x9c bytes, at the same offsets on PC
 class CIdleCam
 {
@@ -534,33 +562,6 @@ public:
 extern CIdleCam gIdleCam;
 
 extern "C" int32 gbCineyCamProcessedOnFrame;
-
-// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
-// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
-// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
-// gHandShaker sits where Android's Camera.cpp defines it, ahead of gPlayerPedVisible: Process_DW_CamManCam (51b120) keeps
-// its stack slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240)
-class CHandShaker
-{
-public:
-    CVector ang;  // 0x00
-    CVector lim;  // 0x0c
-    CVector motion;  // 0x18
-    CVector vel;  // 0x24
-    CVector slow;  // 0x30
-    CMatrix resultMat;  // 0x3c
-    float scaleReactionMin;  // 0x84
-    float scaleReactionMax;  // 0x88
-    int32 twitchFreq;  // 0x8c
-    float twitchVel;  // 0x90
-    CHandShaker() { SetDefaults(); }
-    ~CHandShaker() {}
-    void Reset();
-    void SetDefaults();
-    void Process(float degree);
-};
-
-extern CHandShaker gHandShaker[6];
 
 bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
