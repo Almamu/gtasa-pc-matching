@@ -278,11 +278,51 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
-It doesn't cover register allocation or block layout, which have no trace to turn on. It hasn't been tried on game code yet, so
-say what you find in `docs/symptoms/`.
+It also logs the constant temporaries behind the symbol-number windows, as in the next section. It doesn't cover the register
+allocator itself or block layout, which have no trace to turn on.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.
+
+## Symbol numbers
+
+The front end numbers every symbol it declares, headers included, in order: globals, functions, members, string literals,
+statics, parameters and locals. These are the numbers a listing's locals end in (`_TempRight$93749`, `$T108682`).
+`tools/il-dump.py` prints them, from the front end's own output, which a copy of `CL.EXE` keeps:
+
+```sh
+python3 tools/il-dump.py src/Game/Core/Camera.cpp --function '?Process_DW_CamManCam@CCam@@QAE_N_N@Z'
+python3 tools/il-dump.py src/Game/EventHandler/EventHandler.cpp --grep CompPotPedCollResp
+```
+
+```
+  number mod  kind       name
+   93630  62  data       ?gHandShaker@@3PAVCHandShaker@@A
+   96675  35  param      this  [-196]
+```
+
+A number goes up by one for each declaration ahead of it, so that replaces the sweeps of 0 to 64 pads for finding where a
+symbol is: it's one compile. It works for RenderWare's VC6 too.
+
+Why mod 64: before register allocation, cl gives each constant and each global's address or memory operand that a function
+uses a temporary, kept in 64 buckets by the constant's value or the global's symbol number, mod 64. The temporaries no
+code ended up using are then let go bucket by bucket, from 0 to 63, newest first within a bucket, and that order is what
+moves registers and stack slots. The logging compiler prints them, a `constants` line with the function and a `constant`
+line per temporary in the order they're let go, `refs=0` being those:
+
+```
+C2LOG:	constants CCam::Process_DW_CamManCam
+C2LOG:	constant bucket=7 id=2 refs=0 kind=7 key=7
+C2LOG:	constant bucket=15 id=7 refs=0 kind=7 key=15
+C2LOG:	constant bucket=21 id=10 refs=0 kind=7 key=21
+C2LOG:	constant bucket=57 id=5 refs=2 kind=7 key=57
+C2LOG:	constant bucket=62 id=6 refs=0 kind=3 key=93630 gHandShaker
+```
+
+`kind=7` is a constant, whose key is its value, and 3 or 4 a symbol, whose key is its number. A window is where a symbol's
+temporary can go without passing another's: `gHandShaker` matches while it's let go after the constant 21, at 21 to 63
+(at 21 itself it's older than the 21, so it comes after it). Not every crossing matters, so to find the one that does,
+log a count that matches and one that doesn't and compare the order. Only lines with `refs=0` move anything.
 
 ## Workarounds
 
