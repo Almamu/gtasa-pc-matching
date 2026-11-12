@@ -16,6 +16,8 @@ _eh_unwind_4df210_0,__placed_x4df210,0
 _eh_unwind_506c50_0,__placed_x506c50,0
 _eh_unwind_5075b0_0,__placed_x5075b0,0
 _eh_unwind_5075b0_1,__placed_x5075b0,8
+_sub_4DEF60,__placed_f4def60,0
+_sub_4DEF70,__placed_f4def70,0
 def_4DF349,__placed_f4df210,2111
 jpt_4DF349,__placed_f4df210,2156
 loc_4241e5,__placed_f4241c0,37

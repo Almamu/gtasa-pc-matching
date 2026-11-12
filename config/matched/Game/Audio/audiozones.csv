@@ -1,4 +1,12 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+508050,src/Game/Audio/audiozones.cpp,?GetMinX@CAudioBox@@QAEMXZ,matching,32,90,,,,
+508070,src/Game/Audio/audiozones.cpp,?GetMinY@CAudioBox@@QAEMXZ,matching,32,90,,,,
+508090,src/Game/Audio/audiozones.cpp,?GetMinZ@CAudioBox@@QAEMXZ,matching,32,90,,,,
+5080b0,src/Game/Audio/audiozones.cpp,?GetMaxX@CAudioBox@@QAEMXZ,matching,32,90,,,,
+5080d0,src/Game/Audio/audiozones.cpp,?GetMaxY@CAudioBox@@QAEMXZ,matching,32,90,,,,
+5080f0,src/Game/Audio/audiozones.cpp,?GetMaxZ@CAudioBox@@QAEMXZ,matching,32,90,,,,
+508110,src/Game/Audio/audiozones.cpp,?SetMinCoors@CAudioBox@@QAEXVCVector@@@Z,matching,64,90,,,,
+508150,src/Game/Audio/audiozones.cpp,?SetMaxCoors@CAudioBox@@QAEXVCVector@@@Z,matching,64,90,,,,
 5081a0,src/Game/Audio/audiozones.cpp,?Init@CAudioZones@@SAXXZ,matching,32,90,,,,
 5081c0,src/Game/Audio/audiozones.cpp,?RegisterAudioSphere@CAudioZones@@SAXPADH_NMMMM@Z,matching,128,90,,,,
 508240,src/Game/Audio/audiozones.cpp,?RegisterAudioBox@CAudioZones@@SAXPADH_NMMMMMM@Z,matching,224,90,,,,

@@ -937,6 +937,8 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 // Also unchanged (p2d): every DotProduct call bracketed (all, each, f1 and f2's sums), a reference for normals[i], 9-24
 // valued dummy locals, the dead bStartIsInside/bEndIsInside and fTolerance/fStartLength dropped (any mix), wt hoisted.
 // Also tried (p3b): v1/v2 assigned whole after declaration or member by member, w as `v2 - v1` (16 bytes or worse).
+// Can't be dual: Steam's 610fd0 is another source, comparing fabs of the plane dot product with 0.001 (`fld st(0)`,
+// `fabs`), where 1.0 compares the dot product itself (du4, 2026-11-12).
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {

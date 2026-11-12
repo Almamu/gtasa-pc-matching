@@ -309,6 +309,9 @@ static RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream, R
     return baseString;
 }
 
+/* (rw8) one result local in the caller with a break per case (235), an else-if chain (same), a switch on the type
+   (212), StringStreamRead's buffer test reordered (132) or the NULL test after the malloc arm (same), the helpers'
+   loop locals at function level and the caller's declarations split or reordered (all byte-identical) */
 RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream)
 {
     RwUInt32 type, length, version;

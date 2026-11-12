@@ -3917,6 +3917,10 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
 // one keeps that branch in line, folds the test away and puts the epilogue after the no-avoid NULL. Tried: the chances'
 // initial values and order (these match the stores), an else-return, the test inside the branch, a wrapping
 // if (fCentreWidth > 0), double and folded literals, and Android's dead !bAchieveHeading branch (FakeRefGet).
+// VC10 is 4 bytes off Steam's 4ca0b0 (certain), in bCanPedSeeCar's dot product, where Steam loads the forward vector's x
+// before the difference's as it does for y and z (the forward vector first, or the difference in a local, cost 100
+// instructions on both sides), once the min-avoid branch sets the step and no-avoid chances before the dive chance, as
+// both originals store them (du5): Android sets the dive chance first.
 void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTask *pTaskActive,
                                                              CTask *pTaskActiveSimplest)
 {
@@ -4003,9 +4007,9 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
         else if (CMaths::Abs(fForwardSpeed) > CVehiclePotentialCollisionScanner::ms_fMinAvoidSpeed)
         {
             fCentreWidth = 0.7f;
-            fDiveChance = 0.1f;
             fStepChance = 0.02f;
             fNoAvoidChance = 0.05f;
+            fDiveChance = 0.1f;
         }
         if (fCentreWidth <= 0.0f)
             return;
