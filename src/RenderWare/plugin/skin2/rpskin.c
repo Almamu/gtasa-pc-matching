@@ -371,26 +371,14 @@ static RwBool SkinAtomicRights(void *object, RwInt32 offset, RwInt32 size, RwUIn
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* SkinGeometrySize, SkinGeometryWrite, SkinGeometryRead and SkinAtomicRead are the SDK's rpskin.obj's bytes (48 build
-   9044), which cl 13 doesn't reproduce:
-   - SkinGeometrySize: that compiler loads the plugin offset into ecx and zeroes eax before the skin's load, and makes
-     numVertices * 5 before numBones << 6; cl uses eax for the offset and zeroes it after;
-   - SkinGeometryWrite: only in that each failed write returns through an epilogue of its own (#425), where cl shares
-     one. Android tests for the native geometry first and casts the bone count to RwUInt8; this order and the mask are
-     the original's code layout and its and eax, 0xff;
-   - SkinGeometryRead and SkinAtomicRead: SkinCreate is inlined with a usedBoneList of its own each time (0x214 bytes of
-     frame against cl's 0x110, which shares one), and each failure returns through an epilogue of its own */
 static RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 bytes)
 {
     const RpGeometry *geometry;
     const RpSkin *skin;
-    RwInt32 size;
+    RwInt32 size = 0;
 
     geometry = (const RpGeometry *)object;
     skin = *RPSKINGEOMETRYGETCONSTDATA(geometry);
-
-    size = 0;
 
     if (skin != NULL)
     {
@@ -400,8 +388,10 @@ static RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 byte
 
             numVertices = RpGeometryGetNumVertices(geometry);
 
-            size = sizeof(RwUInt32) + skin->boneData.numUsedBones + sizeof(RwUInt32) * numVertices +
-                   sizeof(RwMatrixWeights) * numVertices + sizeof(RwMatrix) * skin->boneData.numBones;
+            size = sizeof(RwUInt32) + skin->boneData.numUsedBones;
+            size += sizeof(RwUInt32) * numVertices;
+            size += sizeof(RwMatrixWeights) * numVertices;
+            size += sizeof(RwMatrix) * skin->boneData.numBones;
 
             size += _rpSkinSplitDataStreamGetSize(skin);
         }
@@ -414,6 +404,14 @@ static RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 byte
     return size;
 }
 
+#ifdef NONMATCHING
+/* SkinGeometryWrite, SkinGeometryRead and SkinAtomicRead are the SDK's rpskin.obj's bytes (48 build 9044), which cl 13
+   doesn't reproduce:
+   - SkinGeometryWrite: only in that each failed write returns through an epilogue of its own (#425), where cl shares
+     one. Android tests for the native geometry first and casts the bone count to RwUInt8; this order and the mask are
+     the original's code layout and its and eax, 0xff;
+   - SkinGeometryRead and SkinAtomicRead: SkinCreate is inlined with a usedBoneList of its own each time (0x214 bytes of
+     frame against cl's 0x110, which shares one), and each failure returns through an epilogue of its own */
 static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                                    RwInt32 sizeInObject)
 {
@@ -627,7 +625,6 @@ static RwStream *SkinAtomicRead(RwStream *stream, RwInt32 binaryLength, void *ob
 }
 
 #else
-extern RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 bytes);
 extern RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                                    RwInt32 sizeInObject);
 extern RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
