@@ -205,13 +205,10 @@ void _rpMatFXD3D9AtomicMatFXRenderBlack(RxD3D9ResEntryHeader *resEntryHeader, Rx
 void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture);
 
-#ifdef NONMATCHING
 /* Sets a texture stage to an environment map: a cube map from the camera's reflection vectors, or a sphere map from
-   the camera-space normals, turned by the map's frame if it has one. A draft, compiled with its callers
-   _rpMatFXD3D9AtomicMatFXBumpMapRender and _rpMatFXD3D9AtomicMatFXEnvRender. As a static
-   that's only called, cl gives it a register convention of its own; made external to compare it, it differs in its
-   prologue: the original pushes ebx with esi and edi on entry, where cl pushes it only on the sphere map path, which
-   moves the cube map path's slots by 4 */
+   the camera-space normals, turned by the map's frame if it has one. Matches under VC6 as it was written; it's only
+   emitted while its callers (the EnvRender and BumpMapRender drafts below) are compiled, so they're kept out of
+   #ifdef NONMATCHING (still drafts, their asm is linked) */
 static RwBool ApplyEnvMapTextureMatrix(RwTexture *texture, RwUInt32 stage, RwFrame *frame)
 {
     static const RwMatrix texMat = {{0.5f, 0.0f, 0.0f}, 0, {0.0f, -0.5f, 0.0f}, 0,
@@ -286,9 +283,7 @@ static RwBool ApplyEnvMapTextureMatrix(RwTexture *texture, RwUInt32 stage, RwFra
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
 /* The environment map pass of the fixed function pipeline: in the base pass one pass with the environment map's pixel
    shader or the map in stage 1 where the card can, or else (and in a later pass) the map blended over what's drawn.
    Draft, compiled with ApplyEnvMapTextureMatrix's draft: the flow and calls are the original's (5 bytes short), but
@@ -617,7 +612,6 @@ void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3
         _rpMatFXD3D9AtomicMatFXDefaultRender(resEntryHeader, instancedData, flags, baseTexture);
     }
 }
-#endif
 
 /* The dual pass is still in asm; the environment map pass's draft is above */
 void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
@@ -630,7 +624,6 @@ void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3
 void CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                            RwUInt8 *vertexData);
 
-#ifdef NONMATCHING
 /* Under VC6, 30 instructions off (59 before): the shinyness test in a local of its own after the envMapData pointer,
    the four shader constants as one chained store (fld once, fst four times) and RwD3D9SetPixelShader in each branch
    give the original's code there. Left: the original puts the DefaultRender fallback at the end of the function,
@@ -842,7 +835,6 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
         _rpMatFXD3D9AtomicMatFXEnvRender(resEntryHeader, instancedData, flags, 1, baseTexture, envMapTexture);
     }
 }
-#endif
 
 void _rwD3D9AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -1703,6 +1695,10 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 #endif
 
 #ifdef NONMATCHING
+/* (rw3a, VC6) Still 6 instructions: the three register choices are one rotation (eax->ecx->edx), as if the original
+   had one more temporary before the uvAnim call. No change from: the matrix through matFXData or a local, dualData set
+   first, a positive flags test, matFXData initialised where declared, no dispatch copy, secondPass/uvAnim set apart,
+   dead int probes at the top or after the call, a material local, an effect-type local, `numTexCoords != 0`. */
 /* The vertex shader pipeline's dual pass: the second texture in stage 1 (stage 0 without a base texture) where its
    blend functions have a texture stage equivalent and there's no UV animation, or else a second pass blended over the
    first, with a vertex shader of its own.

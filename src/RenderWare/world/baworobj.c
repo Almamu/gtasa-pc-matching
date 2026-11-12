@@ -260,11 +260,16 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
     const RwFrustumPlane *plpPlanes;
     RpWorldCameraExt *cameraExt;
     RwBool goBackToFront;
-    RwInt32 nStack;
+    RwInt32 nStack = 0;
     RwInt32 position;
     RwStandardFunc hintRenderFront2Back;
 
     position = 0;
+    if (!world)
+    {
+        return NULL;
+    }
+
     hintRenderFront2Back = RWSRCGLOBAL(stdFunc[rwSTANDARDHINTRENDERF2B]);
 
     cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -273,7 +278,6 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
     sup = camera->frustumBoundBox.sup;
 
     goBackToFront = (world->renderOrder == rpWORLDRENDERBACK2FRONT);
-    nStack = 0;
     spSect = cameraExt->world->rootSector;
     plpPlanes = camera->frustumPlanes;
 
@@ -299,9 +303,9 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
                 vCorner.z = base[plpPlanes[i].closestZ].z;
 
                 sbSide.nReal = RwV3dDotProduct(&vCorner, &plpPlanes[i].plane.normal) - plpPlanes[i].plane.distance;
-                if (sbSide.nInt > 0)
+                outside = (sbSide.nInt > 0);
+                if (outside)
                 {
-                    outside = TRUE;
                     break;
                 }
             }
@@ -336,7 +340,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
             {
                 const RwBool viewPointIsHigher = (GETCOORD(vViewPoint, pspPlane->type) > pspPlane->value);
 
-                if (viewPointIsHigher ^ goBackToFront)
+                if ((goBackToFront && !viewPointIsHigher) || (!goBackToFront && viewPointIsHigher))
                 {
                     spSect = pspPlane->rightSubTree;
                     spaStack[++nStack] = pspPlane->leftSubTree;
@@ -364,7 +368,13 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it saves esi and edi on
  * entry and ebx after the first test, where cl 13 saves ebx and esi, and their registers and stack slots differ from
- * there on. */
+ * there on. (rw3a, VC6: 558 -> 153 bytes, 47 instructions of 206 by nd.py.) The original keeps nStack in ebx and sets it
+ * to 0 before the world test, which it compares against ebx: with WorldSyncCamera testing world itself after nStack's
+ * initialiser (Android's caller tests it) VC6 does the same; outside set from the comparison then tested (setg) and the
+ * view point's side written as an && / || pair (the original tests goBackToFront and the flag with branches, VC6 xors
+ * them for ^) are closer too. Left: position's 0 is stored before the world test (after it, VC6 loses the rest: 84),
+ * the side test's branch layout, and the RWERROR path's place. nStack/position/hint/cameraExt/goBackToFront
+ * initialised where declared (all combinations) and the loop as `!outside && i < 6` didn't help. */
 static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(object);
@@ -374,10 +384,7 @@ static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
         RwCamera *camera = (RwCamera *)object;
         RpWorld *world = cameraExt->world;
 
-        if (world)
-        {
-            WorldSyncCamera(world, camera);
-        }
+        WorldSyncCamera(world, camera);
 
         return object;
     }
@@ -647,11 +654,8 @@ static void LightDestroyTies(RpLight *light)
     }
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it keeps the world and the
- * frame in stack slots (a 0x128 frame) and saves ebx and edi later, where cl 13 and VC6 keep the world in ebx (0x11c).
- * Under VC6, testing RpLightGetType without the type local or assigning world and lightFrame in the if don't move it,
- * nor (rwp2a) world and lightFrame initialised where they're declared, radius initialised, or every block's locals
- * declared at the top. */
+/* nStack is initialised where it's declared: VC6 then keeps it in ebx from before LightDestroyTies, with the world and
+ * the frame in stack slots, as the original */
 static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
 {
     RpLight *light = (RpLight *)object;
@@ -673,7 +677,7 @@ static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
             {
                 RpSector *sect;
                 RpSector *spaStack[rpWORLDMAXBSPDEPTH];
-                RwInt32 nStack;
+                RwInt32 nStack = 0;
                 RwV3d inf, sup;
                 RwReal radius;
 
@@ -690,7 +694,6 @@ static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
                 inf.z -= radius;
 
                 sect = world->rootSector;
-                nStack = 0;
 
                 do
                 {
@@ -1347,14 +1350,10 @@ RpWorld *RpClumpGetWorld(const RpClump *clump)
     return clumpExt->world;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads worldObjModule
- * before RwEngineInstance and has a single return after the loop, where cl 13 returns early for an empty frustum. */
 /* PC's steps a frame count of its own, which the clumps keep in their extension, rather than the engine's and the
- * camera's, and doesn't check the camera's in a world. Under VC6 (193 bytes, from 254): the camera's extension read
- * after the count's increment gives the original's first loads, and `i > 0` its one shared return, though as a jle
- * where the original has je (with `i` VC6 gives the empty frustum its own epilogue; RwUInt32 changes nothing). Left:
- * the original computes end before cur (end first in the source doesn't do it) */
+ * camera's, and doesn't check the camera's in a world. The camera's extension is read after the count's increment, the
+ * sector's list is reached through a local (the original computes its end before its first link), and the sector
+ * pointer steps in the for statement with the count */
 RwCamera *RwCameraForAllClumpsInFrustum(RwCamera *camera, void *data)
 {
     RpWorldCameraExt *cameraExt;
@@ -1367,16 +1366,17 @@ RwCamera *RwCameraForAllClumpsInFrustum(RwCamera *camera, void *data)
 
     cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
     frustumSectors = cameraExt->frustumSectors;
-    for (i = cameraExt->position; i > 0; i--)
+    for (i = cameraExt->position; i != 0; i--, frustumSectors++)
     {
         RwLLLink *cur, *end;
         RpTie dummyTie;
+        RwLinkList *list = &(*frustumSectors)->collAtomicsInWorldSector;
 
         dummyTie.apAtom = NULL;
         dummyTie.worldSector = NULL;
 
-        cur = rwLinkListGetFirstLLLink(&(*frustumSectors)->collAtomicsInWorldSector);
-        end = rwLinkListGetTerminator(&(*frustumSectors)->collAtomicsInWorldSector);
+        cur = rwLinkListGetFirstLLLink(list);
+        end = rwLinkListGetTerminator(list);
         while (cur != end)
         {
             RpTie *tie = rwLLLinkGetData(cur, RpTie, lAtomicInWorldSector);
@@ -1410,13 +1410,10 @@ RwCamera *RwCameraForAllClumpsInFrustum(RwCamera *camera, void *data)
             cur = dummyTie.lAtomicInWorldSector.next;
             rwLinkListRemoveLLLink(&dummyTie.lAtomicInWorldSector);
         }
-
-        frustumSectors++;
     }
 
     return camera;
 }
-#endif
 
 /* Not in Android: as RwCameraForAllClumpsInFrustum, for the atomics, which keep the frame count in their renderFrame.
  * VC6 gives the original's code only with the camera's extension read after the count's increment, the sector's list

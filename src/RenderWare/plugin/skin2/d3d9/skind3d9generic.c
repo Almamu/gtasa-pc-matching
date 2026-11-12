@@ -214,6 +214,9 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rw3a, VC6) The two macros written out in this function alone, with each product's operands bracketed as an SDK
+   macro does and a per-line search of term order and grouping, come to 25 bytes (each line a different shape, so not
+   kept); bare, per line, 33. */
 /* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each coordinate's
    products in another order and load the other operand of some of them first; cl 13 orders the terms of a float sum
    its own way whatever the source says. It also keeps another argument in edx. Under VC6, bracketing each product in

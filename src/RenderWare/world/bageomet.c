@@ -508,12 +508,13 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 #endif
 
 #ifdef NONMATCHING
-/* Draft, 19 instructions off under VC6 (26 with numVerts > 65535): the original jumps from the numVerts < 0 and
- * numTriangles < 0 tests straight to the shared return NULL and from numVerts >= 65536 straight to the RWERROR, where
- * VC6 tests numVerts >= 65536 again before the RWERROR (three separate ifs and else ifs give each return an epilogue of
- * its own instead). The original also reads numVerts into eax for those tests and from its slot afterwards, where VC6
- * keeps it in edx, which moves the registers of the size computation. (cl 13 needed format copied to a local, as in
- * FAKEMATCH #563; VC6 gives the same code without the copy.) */
+/* Draft, 18 instructions off under VC6 (rw3a): with the three tests nested and the RWERROR in the vertex count's else,
+ * the body and its failure returns lay out as the original's (the shared return NULL after the RWERROR at the end,
+ * which the malloc failures reach too). Left: the original reads numVerts into eax for the tests and from its slot
+ * afterwards, where VC6 keeps it in edx into the size computation, which moves that computation's registers and the
+ * flags' `mov edx, 1` (VC6: ecx). Android's flags expression (from format), gsize initialised where declared and
+ * `<= 65535` are worse. (cl 13 needed format copied to a local, as in FAKEMATCH #563; VC6 gives the same code
+ * without the copy.) */
 RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 format)
 {
     RpGeometry *geometry;
@@ -523,112 +524,118 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
     RwInt32 flags;
 
     /* triangles index their vertices with 16 bits */
-    if ((numVerts < 0) || (numVerts >= 65536) || (numTriangles < 0))
+    if (numVerts >= 0)
     {
-        if (numVerts >= 65536)
+        if (numVerts < 65536)
+        {
+            if (numTriangles >= 0)
+            {
+                gsize = geometryTKList.sizeOfStruct;
+                flags = format & rpGEOMETRYFLAGSMASK;
+
+                /* the number of sets from the format's bits 16 to 23, or from the flags of older streams */
+                numTexCoordSets = (format & 0xff0000) ? ((format & 0xff0000) >> 16)
+                                                      : ((format & rpGEOMETRYTEXTURED2) ? 2 : ((format & rpGEOMETRYTEXTURED) ? 1 : 0));
+
+                flags = (flags & ~(rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) |
+                        ((numTexCoordSets == 1) ? rpGEOMETRYTEXTURED : ((numTexCoordSets > 1) ? rpGEOMETRYTEXTURED2 : 0));
+
+                if (!(format & rpGEOMETRYNATIVE))
+                {
+                    if (flags & rpGEOMETRYPRELIT)
+                    {
+                        gsize += numVerts * sizeof(RwRGBA);
+                    }
+
+                    if (numTexCoordSets > 0)
+                    {
+                        gsize += numVerts * numTexCoordSets * sizeof(RwTexCoords);
+                    }
+
+                    gsize += numTriangles * sizeof(RpTriangle);
+                }
+
+                geometry = (RpGeometry *)RwMalloc(gsize, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+                if (!geometry)
+                {
+                    return NULL;
+                }
+
+                if (!_rpMaterialListInitialize(&geometry->matList))
+                {
+                    return NULL;
+                }
+
+                geometry->morphTarget = NULL;
+                geometry->numMorphTargets = 0;
+
+                rwObjectInitialize(geometry, rpGEOMETRY, 0);
+                geometry->repEntry = NULL;
+                geometry->lockedSinceLastInst = 0;
+                geometry->refCount = 1;
+
+                geometry->mesh = NULL;
+                geometry->numTexCoordSets = numTexCoordSets;
+                memset(geometry->texCoords, 0, sizeof(geometry->texCoords));
+                geometry->preLitLum = NULL;
+                geometry->triangles = NULL;
+                geometry->numTriangles = numTriangles;
+                RpGeometrySetFlags(geometry, flags | (format & rpGEOMETRYNATIVEFLAGSMASK));
+                geometry->numVertices = numVerts;
+
+                if (!(format & rpGEOMETRYNATIVE))
+                {
+                    goffset = (RwUInt8 *)geometry + geometryTKList.sizeOfStruct;
+
+                    if ((flags & rpGEOMETRYPRELIT) && numVerts)
+                    {
+                        geometry->preLitLum = (RwRGBA *)goffset;
+                        goffset += numVerts * sizeof(RwRGBA);
+                    }
+
+                    if ((numTexCoordSets > 0) && numVerts)
+                    {
+                        RwUInt32 i;
+
+                        for (i = 0; i < numTexCoordSets; i++)
+                        {
+                            geometry->texCoords[i] = (RwTexCoords *)goffset;
+                            goffset += numVerts * sizeof(RwTexCoords);
+                        }
+                    }
+
+                    if (numTriangles)
+                    {
+                        RwInt32 i;
+
+                        geometry->triangles = (RpTriangle *)goffset;
+
+                        for (i = 0; i < numTriangles; i++)
+                        {
+                            geometry->triangles[i].matIndex = 0xFFFF;
+                        }
+                    }
+                }
+
+                if (RpGeometryAddMorphTarget(geometry) < 0)
+                {
+                    _rpMaterialListDeinitialize(&geometry->matList);
+                    RwFree(geometry);
+                    return NULL;
+                }
+
+                _rwPluginRegistryInitObject(&geometryTKList, geometry);
+
+                return geometry;
+            }
+        }
+        else
         {
             RWERROR((E_RP_WORLD_TOOMANYVERTICES));
         }
-        return NULL;
     }
 
-    gsize = geometryTKList.sizeOfStruct;
-    flags = format & rpGEOMETRYFLAGSMASK;
-
-    /* the number of sets from the format's bits 16 to 23, or from the flags of older streams */
-    numTexCoordSets = (format & 0xff0000) ? ((format & 0xff0000) >> 16)
-                                          : ((format & rpGEOMETRYTEXTURED2) ? 2 : ((format & rpGEOMETRYTEXTURED) ? 1 : 0));
-
-    flags = (flags & ~(rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) |
-            ((numTexCoordSets == 1) ? rpGEOMETRYTEXTURED : ((numTexCoordSets > 1) ? rpGEOMETRYTEXTURED2 : 0));
-
-    if (!(format & rpGEOMETRYNATIVE))
-    {
-        if (flags & rpGEOMETRYPRELIT)
-        {
-            gsize += numVerts * sizeof(RwRGBA);
-        }
-
-        if (numTexCoordSets > 0)
-        {
-            gsize += numVerts * numTexCoordSets * sizeof(RwTexCoords);
-        }
-
-        gsize += numTriangles * sizeof(RpTriangle);
-    }
-
-    geometry = (RpGeometry *)RwMalloc(gsize, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
-    if (!geometry)
-    {
-        return NULL;
-    }
-
-    if (!_rpMaterialListInitialize(&geometry->matList))
-    {
-        return NULL;
-    }
-
-    geometry->morphTarget = NULL;
-    geometry->numMorphTargets = 0;
-
-    rwObjectInitialize(geometry, rpGEOMETRY, 0);
-    geometry->repEntry = NULL;
-    geometry->lockedSinceLastInst = 0;
-    geometry->refCount = 1;
-
-    geometry->mesh = NULL;
-    geometry->numTexCoordSets = numTexCoordSets;
-    memset(geometry->texCoords, 0, sizeof(geometry->texCoords));
-    geometry->preLitLum = NULL;
-    geometry->triangles = NULL;
-    geometry->numTriangles = numTriangles;
-    RpGeometrySetFlags(geometry, flags | (format & rpGEOMETRYNATIVEFLAGSMASK));
-    geometry->numVertices = numVerts;
-
-    if (!(format & rpGEOMETRYNATIVE))
-    {
-        goffset = (RwUInt8 *)geometry + geometryTKList.sizeOfStruct;
-
-        if ((flags & rpGEOMETRYPRELIT) && numVerts)
-        {
-            geometry->preLitLum = (RwRGBA *)goffset;
-            goffset += numVerts * sizeof(RwRGBA);
-        }
-
-        if ((numTexCoordSets > 0) && numVerts)
-        {
-            RwUInt32 i;
-
-            for (i = 0; i < numTexCoordSets; i++)
-            {
-                geometry->texCoords[i] = (RwTexCoords *)goffset;
-                goffset += numVerts * sizeof(RwTexCoords);
-            }
-        }
-
-        if (numTriangles)
-        {
-            RwInt32 i;
-
-            geometry->triangles = (RpTriangle *)goffset;
-
-            for (i = 0; i < numTriangles; i++)
-            {
-                geometry->triangles[i].matIndex = 0xFFFF;
-            }
-        }
-    }
-
-    if (RpGeometryAddMorphTarget(geometry) < 0)
-    {
-        _rpMaterialListDeinitialize(&geometry->matList);
-        RwFree(geometry);
-        return NULL;
-    }
-
-    _rwPluginRegistryInitObject(&geometryTKList, geometry);
-
-    return geometry;
+    return NULL;
 }
 #endif
 

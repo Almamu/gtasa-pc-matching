@@ -183,7 +183,7 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
 
     scale = camera->recipViewWindow.x * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->right, scale);
-    scale = 0.5f - camera->viewOffset.x * scale;
+    scale = 0.5f - ((camera->viewOffset.x) * (scale));
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.x = vVector.x;
@@ -193,7 +193,7 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
 
     scale = camera->recipViewWindow.y * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->up, scale);
-    scale = camera->viewOffset.y * scale + 0.5f;
+    scale = ((camera->viewOffset.y) * (scale)) + 0.5f;
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.y = vVector.x;
@@ -201,7 +201,7 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
     viewMatrix->at.y = vVector.z;
     viewMatrix->pos.y = 0.5f - (scale + RwV3dDotProduct(&vVector, &cameraLTM->pos));
 
-    viewMatrix->right.z = cameraLTM->at.x;
+    viewMatrix->right.z = (cameraLTM->at.x);
     viewMatrix->up.z = cameraLTM->at.y;
     viewMatrix->at.z = cameraLTM->at.z;
     viewMatrix->pos.z = -RwV3dDotProduct(&cameraLTM->pos, &cameraLTM->at);
@@ -339,7 +339,12 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
     return camera;
 }
 
-/* As CameraBuildParallelViewMatrix, in the inlined CameraBuildPerspViewMatrix: 0x1a0 bytes against cl's 0x175 */
+/* As CameraBuildParallelViewMatrix, in the inlined CameraBuildPerspViewMatrix: 0x1a0 bytes against cl's 0x175.
+ * (rw3a, VC6) 40 -> 9 instructions by nd.py with the view offsets' products written with each operand bracketed, as an
+ * SDK macro expands them, and at.x bracketed where it's copied to right.z (both FAKEMATCH-style brackets, in
+ * CameraBuildPerspViewMatrix). Left: the first scale's multiply by -0.5 comes after the frame's loads in the original,
+ * and its three fstp st(0) come before RwBBoxCalculate's pushes; bracketing or reordering that product, or the
+ * positions' right-hand sides, didn't move them. */
 RwObjectHasFrame *CameraSync(RwObjectHasFrame *type)
 {
     RwCamera *camera = (RwCamera *)type;

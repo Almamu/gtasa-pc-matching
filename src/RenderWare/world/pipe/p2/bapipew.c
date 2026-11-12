@@ -404,6 +404,8 @@ void _rpWorldPipelineClose(void)
 }
 
 #ifdef NONMATCHING
+/* (rw3a, VC6) Also no change: Android's success local, nested ifs, a success flag set to FALSE first, `!= FALSE` on
+   each create. The original also loads RwEngineInstance before the offset for the last store only. */
 /* The SDK's object (48 build 9044) keeps the 0 it stores in esi and tests each create's result against it
  * (cmp eax, esi); cl 13 stores eax and tests with test eax, eax. */
 RwBool _rpWorldPipelineOpen(void)

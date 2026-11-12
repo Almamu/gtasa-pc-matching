@@ -104,6 +104,8 @@ _rwD3D9CheckRasterSize(RwInt32 *width, RwInt32 *height, RwUInt32 rasterFlags)
     }
 }
 
+/* (rw3a, VC6) 111 instructions of 179: the original pushes esi on entry because its 4444 case also uses esi (three
+   bytes loaded at once); 4444's terms grouped any way give the same code. */
 /* The original (48 build 9044) saves esi on entry for the LUM8 case and jumps from 555 into 1555's tail; cl saves no
    esi and lays the cases out with other registers */
 RwBool
@@ -165,8 +167,7 @@ _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
     return TRUE;
 }
 
-/* cl makes 1555's alpha branchless (neg, sbb) where the original tests ah and branches, and merges 555's and 1555's
-   identical tails, which the original keeps apart */
+/* 555's alpha is set last, as 888's: with it first, VC6 merges 1555's tail into 555's, which the original keeps apart */
 RwBool
 _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
 {
@@ -199,10 +200,10 @@ _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
 
     case rwRASTERFORMAT555:
         pixel = *(RwUInt32 *)pixelIn;
-        rgb->alpha = 0xff;
         rgb->red = (RwUInt8)((pixel >> 7) & 0xf8);
         rgb->green = (RwUInt8)((pixel >> 2) & 0xf8);
         rgb->blue = (RwUInt8)(pixel << 3);
+        rgb->alpha = 0xff;
         break;
 
     case rwRASTERFORMAT565:
@@ -1022,33 +1023,30 @@ _rwD3D9ImageFindFormat(RwImage *image)
     }
 }
 
-/* Register allocation: the original keeps the raster in ebx and the type in edi, cl the other way round, whatever order
-   type is computed in */
 RwBool
 _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
 {
     RwRaster *raster = (RwRaster *)rasterIn;
     RwImage *image = (RwImage *)imageIn;
-    RwInt32 type = flags & rwRASTERTYPEMASK;
-    RwInt32 format;
+    RwInt32 type;
 
     raster->width = image->width;
-    raster->depth = 0;
     raster->height = image->height;
+    type = flags & rwRASTERTYPEMASK;
+    raster->depth = 0;
 
     switch (type)
     {
     case rwRASTERTYPENORMAL:
         _rwD3D9CheckRasterSize(&raster->width, &raster->height, flags);
-        format = _rwD3D9ImageFindFormat(image);
-        return _rwD3D9CheckRasterFormat(raster, (flags & ~(rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) | format);
+        return _rwD3D9CheckRasterFormat(raster, (flags & ~(rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) |
+                                                    _rwD3D9ImageFindFormat(image));
 
     case rwRASTERTYPETEXTURE:
     case rwRASTERTYPECAMERATEXTURE:
         _rwD3D9CheckRasterSize(&raster->width, &raster->height, flags);
-        format = _rwD3D9ImageFindFormat(image);
-        return _rwD3D9CheckRasterFormat(raster,
-                                        type | format | (flags & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)));
+        type |= _rwD3D9ImageFindFormat(image) | (flags & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP));
+        return _rwD3D9CheckRasterFormat(raster, type);
 
     case rwRASTERTYPEZBUFFER:
     case rwRASTERTYPECAMERA:

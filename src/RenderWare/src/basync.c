@@ -36,6 +36,8 @@ static void FrameSyncHierarchyRecurse(RwFrame *frame, RwInt32 flags)
     }
 }
 
+/* (rw3a, VC6) Also no change: if/do-while, a for loop stepping frame, `!= NULL`, the child read into a local before
+   the step, the object list through a local or a for loop, the terminator in the loop's condition, end declared first. */
 /* A draft, compiled in the matching build too, as _rwFrameSyncDirty only matches with it there (as a static).
  * The SDK's basync.obj has the game's bytes. Its compiler keeps frame in ebp (pushed first) and the list's end in edi,
  * where cl 13 and VC6 swap them (frame in edi, end in ebp); the order of the end's and the first link's loads, or

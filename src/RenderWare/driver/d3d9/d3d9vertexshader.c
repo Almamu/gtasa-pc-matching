@@ -259,6 +259,9 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
     } while (0)
 
 #ifdef NONMATCHING
+/* (rw3a, VC6) `DynamicFlowControlDepth != 0` gives the original's early pop edi and register for that branch but a
+   neg/sbb where it has setle (24 against 29 instructions); no local for the version, the depth in a local, `>= 1`,
+   `0 <`, the max constants as a static __inline/__forceinline function, and a return in the last else didn't help. */
 /* Not matching, 64 bytes under VC6 (#1832): with LastVertexShaderDesc set before the constants' memset, its store and
    the constants' come in the original's order. Left: the original pops edi right after the stores and loads
    DynamicFlowControlDepth and DeclTypes into eax (so `and al, 0C1h`), where VC6 keeps edi for the first and uses edx
