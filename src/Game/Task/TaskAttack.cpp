@@ -5485,6 +5485,11 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
 // ped argument and the player data). A local for the drag task, the switch in the `then` arm, and the case order
 // don't change it.
 // Also tried (p3b): the target-less case as an early return, and Android's returns in every case (all worse).
+// The original makes 10 CreateSubTask calls to this's 9: cl merges the target-less TASK_FINISHED call with the
+// DESTROY_CAR/NONE/STAND_STILL one, which the original keeps apart (each with its `mov edi, eax`). A `return` in that
+// case unmerges them (676 bytes to 54) but drops that store; an early `return p` for the target-less case unmerges them
+// with every store in place but saves ebx after the test. Every combination of `return` and `p = ...; break;` over the
+// cases, and the case order, leave the temporaries rotated one register through the whole function (nlead).
 CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;
