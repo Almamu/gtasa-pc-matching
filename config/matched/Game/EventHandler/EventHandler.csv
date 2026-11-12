@@ -110,6 +110,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b85a0,src/Game/EventHandler/EventHandler.cpp,?GetTaskPhysResponse@CPedIntelligence@@QBEPAVCTask@@XZ,matching,16,90,,,,
 4b85b0,src/Game/EventHandler/EventHandler.cpp,?GetTaskEventResponse@CPedIntelligence@@QBEPAVCTask@@XZ,matching,32,90,,,,
 4b85e0,src/Game/EventHandler/EventHandler.cpp,?GetNonTempTaskEventResponse@CPedIntelligence@@QBEPAVCTask@@XZ,matching,16,90,,,,
+4b85f0,src/Game/EventHandler/EventHandler.cpp,?GetTaskDefault@CPedIntelligence@@QBEPAVCTask@@XZ,matching,16,90,,,,
 4b8610,src/Game/EventHandler/EventHandler.cpp,?ClearTaskEventResponse@CPedIntelligence@@QAEXXZ,matching,16,90,,,,
 4b8620,src/Game/EventHandler/EventHandler.cpp,?RemoveEvent@CPedIntelligence@@QAEXPAVCEvent@@@Z,matching,16,90,,,,
 4b8630,src/Game/EventHandler/EventHandler.cpp,?TickEvents@CPedIntelligence@@QAEXXZ,matching,16,90,,,,
