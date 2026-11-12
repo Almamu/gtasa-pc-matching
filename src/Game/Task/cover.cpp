@@ -377,13 +377,6 @@ void CCover::Find2HighestPoints(CColTriangle *pTriangle, CVector *pVertices, Int
     }
 }
 
-// FAKEMATCH (#907): the original sums y, x, then z in this function's dot products, and of every order and bracketing of
-// the three products only z + (x + y) gets that; Android calls DotProduct
-inline float DotProductZFirst(const CVector &v1, const CVector &v2)
-{
-    return v1.z * v2.z + (v1.x * v2.x + v1.y * v2.y);
-}
-
 bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangles, CVector *pVertices,
                                      CVector *pNormals, CVector Point1, CVector Point2)
 {
@@ -395,8 +388,8 @@ bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangle
     {
         pTriangle = &pTriangles[C];
 
-        Dot1 = DotProductZFirst(Point1 - pVertices[pTriangle->m_nIndex1], pNormals[C]);
-        Dot2 = DotProductZFirst(Point2 - pVertices[pTriangle->m_nIndex1], pNormals[C]);
+        Dot1 = DotProduct(Point1 - pVertices[pTriangle->m_nIndex1], pNormals[C]);
+        Dot2 = DotProduct(Point2 - pVertices[pTriangle->m_nIndex1], pNormals[C]);
 
         if (Dot1 * Dot2 < 0.0f)
         {
@@ -405,17 +398,17 @@ bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangle
 
             Cross1 = CrossProduct(Point - pVertices[pTriangle->m_nIndex1],
                                   pVertices[pTriangle->m_nIndex2] - pVertices[pTriangle->m_nIndex1]);
-            Side1 = DotProductZFirst(Cross1, pNormals[C]);
+            Side1 = DotProduct(Cross1, pNormals[C]);
 
             Cross2 = CrossProduct(Point - pVertices[pTriangle->m_nIndex2],
                                   pVertices[pTriangle->m_nIndex3] - pVertices[pTriangle->m_nIndex2]);
-            Side2 = DotProductZFirst(Cross2, pNormals[C]);
+            Side2 = DotProduct(Cross2, pNormals[C]);
 
             if (Side1 * Side2 > 0.0f)
             {
                 Cross3 = CrossProduct(Point - pVertices[pTriangle->m_nIndex3],
                                       pVertices[pTriangle->m_nIndex1] - pVertices[pTriangle->m_nIndex3]);
-                Side3 = DotProductZFirst(Cross3, pNormals[C]);
+                Side3 = DotProduct(Cross3, pNormals[C]);
 
                 if (Side1 * Side3 > 0.0f)
                     return true;
