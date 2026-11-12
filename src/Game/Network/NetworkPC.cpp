@@ -91,8 +91,10 @@ int CNetworkPC::RecvBytes(int socket_id, void *buffer, long unsigned int size)
     while (left > 0)
     {
         received = recv(socket_id, (char *)buffer, left, 0);
-        // FAKEMATCH (#491): written to get the original's jl then je; received <= 0 gives a single jle
-        if (received < 0 || received == 0)
+        // an error is returned as it is; a closed connection ends the loop
+        if (received < 0)
+            return received;
+        if (received == 0)
             break;
         left -= received;
         buffer = (char *)buffer + received;
