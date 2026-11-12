@@ -1,12 +1,3 @@
-// FAKEMATCH (#1157): ComputePotentialPedCollideResponse loads its two task pointers in the original's order only with
-// this many symbols (mod 64) declared ahead of the inline task bodies it sees, so re-tune the count when a header
-// change flips it
-struct EventHandlerPad0; struct EventHandlerPad1; struct EventHandlerPad2; struct EventHandlerPad3; struct EventHandlerPad4;
-struct EventHandlerPad5; struct EventHandlerPad6; struct EventHandlerPad7; struct EventHandlerPad8; struct EventHandlerPad9;
-struct EventHandlerPad10; struct EventHandlerPad11; struct EventHandlerPad12; struct EventHandlerPad13; struct EventHandlerPad14;
-struct EventHandlerPad15; struct EventHandlerPad16; struct EventHandlerPad17; struct EventHandlerPad18; struct EventHandlerPad19;
-struct EventHandlerPad20; struct EventHandlerPad21; struct EventHandlerPad22; struct EventHandlerPad23; struct EventHandlerPad24;
-struct EventHandlerPad25; struct EventHandlerPad26; struct EventHandlerPad27;
 #include "EventHandler.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
@@ -1965,6 +1956,9 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent *pEvent, CTask *pTas
 }
 
 
+// Its two task pointer loads follow the symbol number of the "CompPotPedCollResp" literal (first seen here) mod 64: 9
+// buckets out of 64 swap them. With no pad, 35 more symbols ahead of it (any header this file reads) or 19 fewer still
+// match (docs/symptoms/2026-11-12-1349-*; measure with helpers/cntfrag/nsweep.py)
 void CEventHandler::ComputePotentialPedCollideResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     const CEventPotentialWalkIntoPed *pEventWalkIntoPed = (const CEventPotentialWalkIntoPed *)pEvent;
