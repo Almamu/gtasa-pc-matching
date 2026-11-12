@@ -174,44 +174,43 @@ extern RwBool _rwD3D9CPUSupports3DNow;
 extern D3DPRESENT_PARAMETERS Present;
 extern RwUInt32 _RwD3D9ZBufferDepth;
 
-/* FAKEMATCH (#993): static in the SDK's object (initial values in comments). As file statics, cl moves their loads and
-   stores where the 9044 compiler keeps them in order, as it does an extern's */
-extern RwUInt32 MaxMultisamplingLevels; /* = 1 */
-extern RwUInt32 SelectedMultisamplingLevels; /* = 1 */
-extern RwUInt32 MaxMultisamplingLevelsNonMask; /* = 1 */
-extern RwUInt32 SelectedMultisamplingLevelsNonMask; /* = 1 */
-extern RwUInt32 FullScreenRefreshRateInHz; /* = 0xffffffff */
+/* Static, as in the SDK's object */
+static RwUInt32 MaxMultisamplingLevels = 1;
+static RwUInt32 SelectedMultisamplingLevels = 1;
+static RwUInt32 MaxMultisamplingLevelsNonMask = 1;
+static RwUInt32 SelectedMultisamplingLevelsNonMask = 1;
+static RwUInt32 FullScreenRefreshRateInHz = 0xffffffff;
 
-extern const D3DFORMAT BackBufferFormats[]; /* = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10} */
+static const D3DFORMAT BackBufferFormats[3] = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10};
 
 /* 16-byte aligned, as at 8847a0 (a D3DXMATRIXA16 in the SDK, probably): cl gives the functions that use it an ebp frame,
    as the original has */
 static const __declspec(align(16)) D3DMATRIX IdentityMatrix = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                                          0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
-extern D3DDISPLAYMODE DesktopDisplayMode;
-extern RxD3D9VertexStream LastVertexStreamUsed[MAX_VERTEX_STREAMS];
-extern RwInt32 _RwD3D9CurrentModeIndex;
-extern RwBool NeedToCopyFromBackBuffer;
-extern RwBool SystemStarted;
-extern RwBool _RwHasStencilBuffer;
-extern RwInt32 NumDisplayModes;
-extern RwUInt32 StencilClearValue;
-extern _rwD3D9DisplayMode *DisplayModes;
-extern RwBool EnableMultithreadSafe;
-extern RwBool EnableSoftwareVertexProcessing;
-extern RwBool InsideScene;
-extern RwUInt32 NumVertexDeclarations;
-extern RwUInt32 MaxVertexDeclarations;
-extern _rwD3D9VertexDeclarationItem *VertexDeclarations;
-extern RwBool LastWorldMatrixUsedIdentity;
-extern D3DMATRIX *LastMatrixUsed[MAX_TRANSFORMS];
-extern RwFreeList *MatrixFreeList;
-extern RwInt32 MaxNumLights;
-extern _rwD3D9LightCacheEntry *LightsCache;
-extern LPDIRECT3DSURFACE9 CurrentDepthStencilSurface;
-extern LPDIRECT3DSURFACE9 CurrentRenderSurface[MAX_RENDER_TARGETS];
-extern rwD3D9DeviceRestoreCallBack D3D9RestoreDeviceCallback;
+static D3DDISPLAYMODE DesktopDisplayMode;
+static RxD3D9VertexStream LastVertexStreamUsed[MAX_VERTEX_STREAMS];
+static RwInt32 _RwD3D9CurrentModeIndex;
+static RwBool NeedToCopyFromBackBuffer;
+static RwBool SystemStarted;
+static RwBool _RwHasStencilBuffer;
+static RwInt32 NumDisplayModes;
+static RwUInt32 StencilClearValue;
+static _rwD3D9DisplayMode *DisplayModes;
+static RwBool EnableMultithreadSafe;
+static RwBool EnableSoftwareVertexProcessing;
+static RwBool InsideScene;
+static RwUInt32 NumVertexDeclarations;
+static RwUInt32 MaxVertexDeclarations;
+static _rwD3D9VertexDeclarationItem *VertexDeclarations;
+static RwBool LastWorldMatrixUsedIdentity;
+static D3DMATRIX *LastMatrixUsed[MAX_TRANSFORMS];
+static RwFreeList *MatrixFreeList;
+static RwInt32 MaxNumLights;
+static _rwD3D9LightCacheEntry *LightsCache;
+static LPDIRECT3DSURFACE9 CurrentDepthStencilSurface;
+static LPDIRECT3DSURFACE9 CurrentRenderSurface[MAX_RENDER_TARGETS];
+static rwD3D9DeviceRestoreCallBack D3D9RestoreDeviceCallback;
 
 void
 _rwD3D9SetDepthStencilSurface(void *surface)
