@@ -33,6 +33,11 @@ enum
     AE_SOUND_PHYSICALLY_PLAYING,
 };
 
+void CAEFrontendAudioEntity::Terminate()
+{
+    AESoundManager.CancelSoundsOwnedByAudioEntity(this, false);
+}
+
 void CAEFrontendAudioEntity::Reset()
 {
     m_LastPickupEventFrame = 0;
