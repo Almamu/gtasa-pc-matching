@@ -81,6 +81,10 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
 }
 
 #ifdef NONMATCHING
+// (gp3c batch) generators (sink/hoist/tail/else/flip/swap/isplit/lone/probe 1-8; ~30) and combinations of: Multiplier =
+// 1 - DistScaled before the pPointLightsTotal test (Android) or in its own local, LightMult initialised at its
+// declaration, a separate Dir vector for the normalised delta, Delta.Magnitude(), a bracketed return: the frame never
+// moves (all still 64 stack-offset differences); a Dir vector or Magnitude() change the code (29+)
 // 44 bytes differ, all of them stack offsets: the original has Range at 0x10, Multiplier at 0x14, Delta at 0x1c and
 // LightMult at 0x28, and this has Multiplier at 0x10, Range at 0x14, LightMult at 0x1c and Delta at 0x20. The order of the
 // declarations, their scope and the names don't change it. Delta has to be a CVector, as x, y and z go up in memory

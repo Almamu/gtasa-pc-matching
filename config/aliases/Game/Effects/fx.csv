@@ -44,7 +44,7 @@ name,label
 ?WindDir@CWeather@@2VCVector@@A,_ZN8CWeather7WindDirE
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE

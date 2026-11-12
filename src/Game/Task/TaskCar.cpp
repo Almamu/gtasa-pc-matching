@@ -217,6 +217,8 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 2 bytes.
 // The vehicle the camera has to keep clear of, while the ped is at or in it. PC tests the types one by one in this
 // order, where Android has a switch
 // Draft: the tests and both returns are the original's, but the original lays out the `return NULL` right after the
@@ -3361,6 +3363,11 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
+// (gp3a, 2026-11-12) On current main this draft is 52 normalised instructions off, not just the register swap below:
+// `canDoArmBop = true;` set at the top of the car arm and in an `else` (declared without a value) brings it back to the
+// 16 of the ebx/ebp swap (not kept, as it isn't natural). Also tried: Android's single initialisation split, the
+// non-car test first, and statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm
+// swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes).
 // Compiled in the matching build too, though it's a draft: it's what emits the file's copies of
 // CVehicleAnimGroup::UseTruckDriveAnims and CVehicleAnimGroupData::UseTruckDriveAnims (639fb0, 639fe0). Its asm stays
 // what's linked.

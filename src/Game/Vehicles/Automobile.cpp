@@ -6687,6 +6687,14 @@ public:
 
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
+// FAKEMATCH (#1985): DotProduct without the parentheses round Vector.h's return, for the roll test below: with them
+// the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] * m_fLineLength[i], where
+// the original loads the member first (any one of the function's two dot products unbracketed gives it)
+inline float DotProductUnbracketed(const CVector &v1, const CVector &v2)
+{
+    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
+
 /* PC's: the rhino's three passes are skipped during a replay; the hydraulics test checks its three flags one at a time,
    the geometry flag first; the hydraulic force is multiplied in both arms; the speed tests take CMaths::Abs of the
    forward speed again (an out-of-line call); the wheel ratio loops compare with BILLS_EXTENSION_LIMIT and the roll's
@@ -6846,7 +6854,7 @@ void CAutomobile::ProcessSuspension()
     if (fRoll != -1111.1f)
     {
         CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        if (CMaths::Abs(DotProduct(GetMatrix().GetRight(), vecTempRight)) < 0.6f)
+        if (CMaths::Abs(DotProductUnbracketed(GetMatrix().GetRight(), vecTempRight)) < 0.6f)
         {
             CVector vecRollForce = fRollForce * fRoll * m_fTurnMass * GetMatrix().GetUp();
             CVector vecRollPoint =
@@ -8191,8 +8199,7 @@ void CAutomobile::ProcessControl()
             float fYRotationResistance = CMaths::Pow(HYDRAULIC_Y_ROTATION_DAMPING, CTimer::GetTimeStep());
             float fYRotationSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
             float fYRotationDampForce =
-                (fYRotationResistance /
-                 (1.0f + HYDRAULIC_Y_ROTATION_SPEED_DAMPING * fYRotationSpeed * fYRotationSpeed));
+                fYRotationResistance / (1.0f + HYDRAULIC_Y_ROTATION_SPEED_DAMPING * fYRotationSpeed * fYRotationSpeed);
             fYRotationDampForce = CMaths::Pow(fYRotationDampForce, CTimer::GetTimeStep());
             fYRotationDampForce = fYRotationSpeed * fYRotationDampForce - fYRotationSpeed;
 

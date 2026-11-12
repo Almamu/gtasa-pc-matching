@@ -160,6 +160,11 @@ UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
     return FadeVal;
 }
 
+// (gp3c batch, ~220 variants) HUD_X as (v)*(W/640), with a (float) cast, scale first, unbracketed, `v * W / 640`,
+// crossed with centreX forms (each operand order, bracketed halves, `/ 2`, a half local, centreX built in two
+// statements, a left-edge local before/after width, width written out at each use, everything in one statement, the x
+// term's factors in each order or bracketed): 40 * scale still comes before 0.5 * width; the one-statement form is 5
+// (factors width out), all others 7-8 vs this 7
 // Not under NONMATCHING, unlike the file's other drafts, so that cl sees its body: DrawRadarMask holds a loop counter in edx
 // across the call, which only works with the callee defined earlier in the file. It isn't linked, as it's still in asm.
 // The map's half matches. The radar's has the right operations and constants, but the original keeps the scale on the x87
@@ -957,10 +962,8 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     return rt;
 }
 
-#ifdef NONMATCHING
-// The same code as the original with other registers: it has pVerts in ebx, num in edi until the first clip and afterClip
-// spilled, where this has them in edi, edx and esi. The aligned frame comes from something 8-byte aligned: only an
-// alignment on radarCorners gave it here, so that's a guess. Both CVector2Ds are aligned in the original.
+// Two statements differ from Android's: prevClip is set before num's increment after the first clip, and the corners
+// are copied with pClipVerts[num++] where Android copies pClipVerts[i] and sets num = 4 after the loop
 int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
 {
     int32 i, j;
@@ -968,7 +971,7 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
     int32 num = 0;
     bool bInsideRadar[4];
     int32 prevClip = -1, beforeClip, afterClip;
-    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
+    CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
                                  CVector2D(-1.0f, -1.0f)};
 
     for (i = 0; i < 4; i++)
@@ -987,8 +990,8 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             beforeClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[before]);
             if (beforeClip != -1)
             {
-                num++;
                 prevClip = beforeClip;
+                num++;
             }
             afterClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[after]);
             if (afterClip != -1)
@@ -1032,14 +1035,12 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             (pVerts[0].x * a2 - pVerts[0].y) * (pVerts[1].x * a2 - pVerts[1].y) < 0.0f)
         {
             for (i = 0; i < 4; i++)
-                pClipVerts[i] = radarCorners[i];
-            num = 4;
+                pClipVerts[num++] = radarCorners[i];
         }
     }
 
     return num;
 }
-#endif
 
 void CRadar::CalculateCachedSinCos()
 {
@@ -1084,9 +1085,8 @@ void CRadar::CalculateCachedSinCos()
 
 void CRadar::DrawRadarMask()
 {
-    // FAKEMATCH (#916): the original's frame is aligned to 8 bytes, and this is the only way found to get that
-    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f),
-                                                      CVector2D(1.0f, -1.0f), CVector2D(-1.0f, -1.0f)};
+    CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f), CVector2D(1.0f, -1.0f),
+                                 CVector2D(-1.0f, -1.0f)};
     CVector2D screenPt[8];
     CVector2D radarPt;
     int32 i, j;
@@ -1770,12 +1770,15 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 }
 
 #ifdef NONMATCHING
-// 81 bytes off, in two places. The map's runway copies its direction into dir with `fld`/`fstp`, where this copies it
-// through edx, and every register cl picks after that moves along by one (the same code, the other registers); `-=`, `= dir
-// -`, `+= -90.0f`, an assignment after the declaration, an empty `if` with the `-=` in its `else` and a local for the location
-// give the same, and Android's select or a select inside the subtraction cost 400 bytes. And the runway lights convert
-// offset_pos before multiplying the angle by PI / 180, and push the two arguments before `fld st(1)`, where this has them the
-// other way round: the same with the constant in brackets, the offset first, a cast, `x = x +` or locals for the angle.
+// 15 bytes off, in one place: the runway lights convert offset_pos before multiplying the angle by PI / 180, and push
+// the two arguments before `fld st(1)`, where this has them the other way round: the same with the constant in
+// brackets, the offset first, a cast, `x = x +` or locals for the angle (du3 also: brackets round the direction, which
+// undoes the angle's CSE, cosf/sinf for CMaths's, and (float)(int32) on the offset). The map's runway copies its
+// direction into dir with `fld`/`fstp` once it's bracketed, as #1873's arguments are (a FAKEMATCH to tag on accepting);
+// without them it goes through edx and every later register moves along by one, as with `-=`, `= dir -`, `+= -90.0f`,
+// an assignment after the declaration, an empty `if` with the `-=` in its `else`, a local for the location or an
+// if/else of the two assignments; Android's select or a select inside the subtraction cost 400 bytes. VC10 gives
+// Steam's 5a44b0 (certain) either way.
 // PC's: the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled where Android's
 // come from the radar widget, and the airstrip transforms its point once more before moving it along the runway
 // DEGTORAD's brackets round the runway's angles (Cos/Sin, dir and the rotation) changed nothing either (nr2).
@@ -2008,7 +2011,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                         if (FrontEndMenuManager.DisplayingMap)
                         {
                             // San Fierro's runway isn't turned (Android has it as a select)
-                            float dir = airstrip_table[airstrip_location].direction;
+                            float dir = (airstrip_table[airstrip_location].direction);
                             if (airstrip_location != 1)
                                 dir -= 90.0f;
                             DrawRotatingRadarSprite(&RadarBlipSprites[57], screenPt.x, screenPt.y, dir * PI / 180.0f,

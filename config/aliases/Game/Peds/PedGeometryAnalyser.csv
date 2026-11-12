@@ -20,7 +20,7 @@ name,label
 ?TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z,sub_417730
 ?TestSphereAgainstWorld@CWorld@@SAPAVCEntity@@VCVector@@MPAV2@_N22222@Z,_ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb
 ?UpdateMatrix@CSimpleTransform@@QBEXPAVCMatrix@@@Z,_ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?ms_fClearTargetSearchDistance@CPedGeometryAnalyser@@2MB,unk_86c6a4
 ?ms_fInAirOffset@CPedGeometryAnalyser@@2MB,unk_86c6a0
 ?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,unk_8d22b0

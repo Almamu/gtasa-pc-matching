@@ -1,9 +1,6 @@
 name,label
 ??1CMatrix@@QAE@XZ,_ZN7CMatrixD2Ev
 ??4CMatrix@@QAEAAV0@ABV0@@Z,_ZN7CMatrixaSERKS_
-?AE_1ST_PERSON_PULLBACK_DIST@@3MA,unk_8ac26c
-?AE_BOOM_MIKE_LENGTH@@3MA,unk_8ac264
-?AE_MIN_MIKE_DIST_TO_PLAYER@@3MA,unk_8ac268
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?GetPositionRelativeToCamera@CAEAudioEnvironment@@SAXPAVCVector@@0@Z,_ZN19CAEAudioEnvironment27GetPositionRelativeToCameraEP7CVectorS1_
 ?Get_Just_Switched_Status@CCamera@@QAEEXZ,dummy_50AE10
@@ -18,9 +15,12 @@ name,label
 ?m_aActiveSpheres@CAudioZones@@2PAHA,unk_b6dc94
 ?m_aBoxes@CAudioZones@@2PAVCAudioBox@@A,unk_b6dcd0
 ?m_aSpheres@CAudioZones@@2PAVCAudioSphere@@A,unk_b6eba8
+__local_src_Game_Audio_AEAudioEnvironment__AE_1ST_PERSON_PULLBACK_DIST,unk_8ac26c
+__local_src_Game_Audio_AEAudioEnvironment__AE_BOOM_MIKE_LENGTH,unk_8ac264
 __local_src_Game_Audio_AEAudioEnvironment__AE_COS_CONE_ANGLE,unk_8ac258
 __local_src_Game_Audio_AEAudioEnvironment__AE_COS_REAR_CONE_ANGLE,unk_8ac25c
 __local_src_Game_Audio_AEAudioEnvironment__AE_MAX_DIRNL_MIKE_ATTN,unk_8ac260
+__local_src_Game_Audio_AEAudioEnvironment__AE_MIN_MIKE_DIST_TO_PLAYER,unk_8ac268
 __local_src_Game_Audio_AEAudioEnvironment__GAME_ACCELERATION_CONST,unk_b5f8a8
 __local_src_Game_Audio_AEAudioEnvironment__GAME_VELOCITY_CONST,unk_b5f8b0
 __local_src_Game_Audio_AEAudioEnvironment__G_fGravity,unk_b5f8ac

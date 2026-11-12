@@ -1247,6 +1247,9 @@ CPedAttractorManager *GetPedAttractorManager()
     return p;
 }
 
+// (gp3c batch, ~65 variants) `continue` on a NULL slot, `== NULL`, the type in a local, the pool through a pointer, the
+// slot pointer declared in the loop, a count-down or forward for loop (up to 3 at once) and generators
+// (sink/hoist/tail/swap/lone/probe): GetSlot's NULL is still jump-threaded (5 normalised, as here)
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPool<CPedAttractor>::GetSlot's
 // out-of-line copy (5e9d70), which only it emits. Its own asm stays linked.
 // the original works out GetSlot's NULL into ecx (jns / xor ecx, ecx / jmp) and then tests it (cmp ecx, esi) before the

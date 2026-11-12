@@ -250,7 +250,8 @@ static RwCamera *WorldCameraEndUpdate(RwCamera *camera)
     return cameraExt->oldEndUpdate(camera);
 }
 
-/* inlined into WorldCameraSync (a draft), so it has no address of its own */
+/* inlined into WorldCameraSync (a draft), so it has no address of its own. (rw29) position = 0 at its declaration
+   (first or after nStack) and the sector stored at the index with position++ on its own line: byte-identical */
 static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];
@@ -366,6 +367,9 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
     return world;
 }
 
+/* (rw8) SectorsInFrustumAddSpace with one result local (FALSE at its declaration, TRUE in a positive arm, the
+   RWERROR in the else), WorldSyncCamera with one (NULL, world at the end of a positive if (world) arm), both:
+   byte-identical; WorldCameraSync itself with a result local: worse (100) */
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it saves esi and edi on
  * entry and ebx after the first test, where cl 13 saves ebx and esi, and their registers and stack slots differ from
  * there on. (rw3a, VC6: 558 -> 153 bytes, 47 instructions of 206 by nd.py.) The original keeps nStack in ebx and sets it

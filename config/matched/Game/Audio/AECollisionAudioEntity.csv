@@ -1,9 +1,13 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4d9fa0,src/Game/Audio/AECollisionAudioEntity.cpp,?GetEmittedVolume@CAESound@@QAEMXZ,matching,16,90,,,,
+4d9fb0,src/Game/Audio/AECollisionAudioEntity.cpp,?SetEmittedVolume@CAESound@@QAEXM@Z,matching,16,90,,,,
 4d9fc0,src/Game/Audio/AECollisionAudioEntity.cpp,?GetRelativeFrequency@CAESound@@QAEMXZ,matching,16,90,,,,
 4d9fd0,src/Game/Audio/AECollisionAudioEntity.cpp,?SetRelativeFrequency@CAESound@@QAEXM@Z,matching,16,90,,,,
 4d9fe0,src/Game/Audio/AECollisionAudioEntity.cpp,?SetEnvironment@CAESound@@QAEXG@Z,matching,16,90,,,,
+4d9ff0,src/Game/Audio/AECollisionAudioEntity.cpp,?GetAudioEvent@CAESound@@QAEHXZ,matching,16,90,,,,
+4da000,src/Game/Audio/AECollisionAudioEntity.cpp,?SetAudioEvent@CAESound@@QAEXH@Z,matching,16,90,,,,
 4da010,src/Game/Audio/AECollisionAudioEntity.cpp,?GetClientVariable@CAESound@@QAEMXZ,matching,16,90,,,,
+4da020,src/Game/Audio/AECollisionAudioEntity.cpp,?SetClientVariable@CAESound@@QAEXM@Z,matching,16,90,,,,
 4da030,src/Game/Audio/AECollisionAudioEntity.cpp,?GetIsPhysical@CEntity@@QBE_NXZ,matching,32,90,,,,
 4da050,src/Game/Audio/AECollisionAudioEntity.cpp,?InitialisePostLoading@CAECollisionAudioEntity@@QAEXXZ,matching,32,90,,,,
 4da070,src/Game/Audio/AECollisionAudioEntity.cpp,?ReportGlassCollisionEvent@CAECollisionAudioEntity@@QAEXHAAVCVector@@I@Z,matching,288,90,,,,

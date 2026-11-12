@@ -1445,8 +1445,7 @@ void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSt
     Front.z = 0.0f;
     Front.Normalise();
 
-    // FAKEMATCH (#1782): the brackets keep the original's copy of the z difference on the x87 stack
-    Dist = (DotProduct(FindPlayerCoors(-1) - pCar->GetPosition(), Side));
+    Dist = DotProduct(FindPlayerCoors(-1) - pCar->GetPosition(), Side);
     Speed = DotProduct(PlayerSpeed, Side);
     if (Speed == 0.0f)
         Speed = 0.01f;

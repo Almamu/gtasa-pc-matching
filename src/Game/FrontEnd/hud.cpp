@@ -1968,6 +1968,8 @@ void CHud::DrawAreaName()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // 43 bytes off. The instructions are the original's but some are scheduled differently: push ecx before or after the
 // fild of the screen width for SetScale's first argument, the cdq and the push of m_Message in the widescreen
 // PrintString, and the vital-stats branch's x (the parentheses round that x took it from 177 bytes to 43; a greedy
@@ -2368,6 +2370,8 @@ void CHud::DrawMissionTimers()
 // in ebx only for case ZONE_OFF of the first switch and in ebp from the second switch on (mov al, [x] / test al, al), and
 // takes edi for m_HelpMessageQuick's sum where the original has ebx; 0x20 bytes shorter. An early return instead of
 // the else, and the order of the case bodies, didn't change it
+// (na4, 2026-11-12) The flag tests follow from the zero's register alone: ebp has no byte form, so with 0 in ebp the
+// original can't compare a flag with it and loads it into al instead; getting cl to pick ebp for 0 is what's left
 void CHud::DrawHelpText()
 {
     if (m_HelpMessage[0])

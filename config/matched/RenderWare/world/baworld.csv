@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74f0c0,src/RenderWare/world/baworld.c,__rpWorldRegisterWorld,matching,128,90,,,,
 74f140,src/RenderWare/world/baworld.c,__rpWorldUnregisterWorld,matching,96,90,,,,
 74f1a0,src/RenderWare/world/baworld.c,_RpWorldLock,matching,112,90,,,,
-74f210,src/RenderWare/world/baworld.c,_RpWorldUnlock,nonmatching,720,90,,,,
+74f210,src/RenderWare/world/baworld.c,_RpWorldUnlock,matching,720,90,,,,
 74f4e0,src/RenderWare/world/baworld.c,_RpWorldSectorGetWorld,matching,144,90,,,,
 74f570,src/RenderWare/world/baworld.c,_RpWorldRender,matching,32,90,,,,
 74f590,src/RenderWare/world/baworld.c,_WorldSectorRender,matching,128,90,,,,

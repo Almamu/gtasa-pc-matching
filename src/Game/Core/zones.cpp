@@ -194,19 +194,21 @@ void CTheZones::FillZonesWithGangColours(bool bSwitchOff)
 
     for (I = 0; I < TotalNumberOfZoneInfos; I++)
     {
-        // FAKEMATCH (#619): the pointer here but the array for the radar mode and alpha is what places the loop's register
-        CZoneInfo *pZoneInfo = &ZoneInfoArray[I];
         Int32 ResultR = 0, ResultG = 0, ResultB = 0;
         Int32 TotalGangStrength = 0;
 
-        for (Int32 Gang = 0; Gang < 3; Gang++)
+        for (Int32 Gang = 0; Gang < 10; Gang++)
         {
-            Int32 StrengthOfThisGang = pZoneInfo->aGangStrengths[Gang];
+            // only the first three gangs (PEDTYPE_GANG1-3: the Ballas, the Families and the Vagos) colour the map
+            if (Gang == 0 || Gang == 1 || Gang == 2)
+            {
+                Int32 StrengthOfThisGang = ZoneInfoArray[I].aGangStrengths[Gang];
 
-            TotalGangStrength += StrengthOfThisGang;
-            ResultR += StrengthOfThisGang * gaGangColoursR[Gang];
-            ResultG += StrengthOfThisGang * gaGangColoursG[Gang];
-            ResultB += StrengthOfThisGang * gaGangColoursB[Gang];
+                TotalGangStrength += StrengthOfThisGang;
+                ResultR += StrengthOfThisGang * gaGangColoursR[Gang];
+                ResultG += StrengthOfThisGang * gaGangColoursG[Gang];
+                ResultB += StrengthOfThisGang * gaGangColoursB[Gang];
+            }
         }
 
         if (TotalGangStrength != 0 && !bSwitchOff && CGangWars::CanPlayerStartAGangWarHere(&ZoneInfoArray[I]))
@@ -218,9 +220,9 @@ void CTheZones::FillZonesWithGangColours(bool bSwitchOff)
         if (TotalGangStrength)
             ZoneInfoArray[I].RadarAlpha = MAX(ZoneInfoArray[I].RadarAlpha, 55);
         TotalGangStrength = MAX(TotalGangStrength, 1);
-        pZoneInfo->RadarRed = ResultR / TotalGangStrength;
-        pZoneInfo->RadarGreen = ResultG / TotalGangStrength;
-        pZoneInfo->RadarBlue = ResultB / TotalGangStrength;
+        ZoneInfoArray[I].RadarRed = ResultR / TotalGangStrength;
+        ZoneInfoArray[I].RadarGreen = ResultG / TotalGangStrength;
+        ZoneInfoArray[I].RadarBlue = ResultB / TotalGangStrength;
     }
 }
 

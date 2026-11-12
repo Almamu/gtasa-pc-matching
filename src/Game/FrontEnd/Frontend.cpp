@@ -891,6 +891,8 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (gpl, 2026-11-12) Also worse: StretchX/StretchY's scaled return bracketed whole, as `(w * x) / 640.0f` or `w * (x /
+// 640.0f)`, or written as one return of the parameter.
 // Everything but the x87 stack in the four tests of the full map's section loop agrees: the original loads each
 // converted index (float(i), float(j), i + 1, j + 1) onto the stack and multiplies it by the stretched scale there
 // (fld; fmul st(2), or fild; fst; fmul st(2)), and pops one more copy after the compare, where this exchanges and

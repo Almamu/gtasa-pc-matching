@@ -406,6 +406,10 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes). The second vDiff through
+// m_pMat->GetTranslate() or GetMatrix().GetTranslate() scores 16 instructions against 37, but only because it drops the
+// null test the original has there; the first one so is 91.
 // 76 bytes differ. The original tests m_timer.IsSet() and then calls IsOutOfTime out of line (420e30), which the
 // IsSet() && gives (Android has IsOutOfTime alone, inlined). Left: it keeps pReturnTask in edi and pPed in ebx, loaded
 // and pushed only inside the wander block (the other branch loads pPed into edi again), where ours keeps them in ebx and
