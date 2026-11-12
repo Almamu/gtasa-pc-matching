@@ -27,6 +27,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de8c0,src/Game/Peds/Ped.cpp,?SetBodyRollAngle@CPedIK@@QAEXM@Z,matching,16,90,,,,
 5de8d0,src/Game/Peds/Ped.cpp,??0CAEPedAudioEntity@@QAE@XZ,matching,80,90,,,,
 5de920,src/Game/Peds/Ped.cpp,??1CAEPedAudioEntity@@QAE@XZ,matching,96,90,83d7e0,32,cc,83d7e0
+5de980,src/Game/Peds/Ped.cpp,?IsInitialised@CAEPedAudioEntity@@QAEEXZ,matching,16,90,,,,
 5de990,src/Game/Peds/Ped.cpp,??0CAEPedWeaponAudioEntity@@QAE@XZ,matching,80,90,,,,
 5de9e0,src/Game/Peds/Ped.cpp,??1CAEPedWeaponAudioEntity@@QAE@XZ,matching,16,90,,,,
 5de9f0,src/Game/Peds/Ped.cpp,?DoesRenderAndPreRenderThroughVehicle@CPed@@QAE_NXZ,matching,16,90,,,,
