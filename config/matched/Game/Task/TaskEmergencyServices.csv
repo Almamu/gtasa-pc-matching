@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 460cd0,src/Game/Task/TaskEmergencyServices.cpp,?GetTaskType@CTaskComplexWander@@UBEHXZ,matching,16,90,,,,
+658680,src/Game/Task/TaskEmergencyServices.cpp,?SetTarget@CTaskComplexDriveToPoint@@QAEXABVCVector@@@Z,matching,32,90,,,,
 6586a0,src/Game/Task/TaskEmergencyServices.cpp,??0CTaskSimpleAbseil@@QAE@XZ,matching,48,90,,,,
 6586d0,src/Game/Task/TaskEmergencyServices.cpp,?Clone@CTaskSimpleAbseil@@UBEPAVCTask@@XZ,matching,112,90,843ac0,32,cc,843ac0
 658740,src/Game/Task/TaskEmergencyServices.cpp,?IsInterruptable@CTaskSimpleAbseil@@UBE_NPBVCPed@@@Z,matching,16,90,,,,
