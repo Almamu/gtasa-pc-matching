@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+40eff0,src/Game/Collision/ColModel.cpp,?align4bytes@@YAHH@Z,matching,16,90,,,,
 40f030,src/Game/Collision/ColModel.cpp,??0CCollisionData@@QAE@XZ,matching,64,90,,,,
 40f070,src/Game/Collision/ColModel.cpp,?RemoveCollisionVolumes@CCollisionData@@QAEXXZ,matching,176,90,,,,
 40f120,src/Game/Collision/ColModel.cpp,?Copy@CCollisionData@@QAEAAV1@ABV1@@Z,dual,1136,90,,,,
