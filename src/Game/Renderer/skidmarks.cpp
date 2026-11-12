@@ -240,12 +240,16 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
     if (CReplay::Mode == 1)
         return;
 
-    for (i = 0; i < 32; i++)
+    // FAKEMATCH (#1803): both searches written as whiles, where Android has fors, only so that cl calls the out-of-line
+    // CCamera::IsSphereVisible further down as the original does (its weight goes from 47 to 116, against inlT 74)
+    i = 0;
+    while (i < 32)
     {
         if (aSkidmarks[i].Status == 1 && aSkidmarks[i].ID == ID)
         {
             break;
         }
+        i++;
     }
 
     if (i < 32)
@@ -335,10 +339,13 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
     }
     else
     {
-        for (i = 0; i < 32; i++)
+        // FAKEMATCH (#1803): a while, as above
+        i = 0;
+        while (i < 32)
         {
             if (aSkidmarks[i].Status == 0)
                 break;
+            i++;
         }
 
         if (i >= 32)

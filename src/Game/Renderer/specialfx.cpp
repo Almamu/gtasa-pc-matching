@@ -2179,23 +2179,15 @@ void CMirrors::BeforeConstructRenderList()
             for (Int32 S = 0; S < 2; S++)
             {
                 TheCamera.m_bMirrorActive = false;
-                CVector centre((Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
-                                   0.25f,
-                               (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
-                                   0.25f,
-                               (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
-                                   0.25f);
-                // FAKEMATCH (#909): the original inlines CCamera::IsSphereVisible(centre, 8.0f), the body of 420d40,
-                // here, as CEntryExitManager::Update does (#745), but other files call it out of line
-                bool bVisible;
-                if (TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matInverse))
-                    bVisible = true;
-                else if (TheCamera.m_bMirrorActive)
-                    bVisible = TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matMirrorInverse);
-                else
-                    bVisible = false;
-
-                if (bVisible)
+                if (TheCamera.IsSphereVisible(
+                        CVector(
+                            (Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
+                                0.25f,
+                            (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
+                                0.25f,
+                            (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
+                                0.25f),
+                        8.0f))
                 {
                     bMirrorsGoingOn = true;
                 }

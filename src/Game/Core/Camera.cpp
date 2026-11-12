@@ -6893,7 +6893,8 @@ void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
     }
 }
 
-// out of line on PC, where Android's header has it inline
+// out of line here, where Android's header has it inline; its copy (420c40) sits in carctrl.cpp's run of inline copies
+// next to the two-argument form's, so it may well be a header inline on PC too that nothing inlines (unconfirmed)
 bool CCamera::IsSphereVisible(const CVector &posn, float radius, const CMatrix *pMat)
 {
     CVector vecCentre(posn.x, posn.y, posn.z);
@@ -6912,16 +6913,6 @@ bool CCamera::IsSphereVisible(const CVector &posn, float radius, const CMatrix *
     if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_TOP].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_TOP].z > radius)
         return false;
     return true;
-}
-
-// PC has no sphere map test
-bool CCamera::IsSphereVisible(const CVector &posn, float radius)
-{
-    if (IsSphereVisible(posn, radius, &m_matInverse))
-        return true;
-    if (m_bMirrorActive)
-        return IsSphereVisible(posn, radius, &m_matMirrorInverse);
-    return false;
 }
 
 // PC tests the modes in another order than Android, and works ScanStart out in each arm where Android multiplies by
