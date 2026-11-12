@@ -18,3 +18,16 @@ compiled in the matching build if VC6 then keeps the call (the `RpClumpStreamRea
 and `DestroyClumpCamera`, and baclump.c compiles it for them now). `CountLight` came back with no extra compiled draft:
 once `RpClumpForAll*` had their real bodies, `RpClumpStreamWrite` matched and keeps the call itself
 ([2026-11-12-0030](2026-11-12-0030-vc6-list-walk-returns-from-inside-the-loop.md)).
+
+**More (2026-11-12, FAKEMATCH cleanup b):** compiling the callers' drafts in the matching build brought back as statics
+`ReallocAndFixupSuperBlock`, `PipelineTopSort` and `_NodeCreate` (p2define.c), `MatrixInvertGeneric` and
+`MatrixOrthoNormalize` (bamatrix.c), `BMPImageSetSpan` (rtbmp.c), `D3D9SelectConvertFn` and
+`D3D9Image32GetFromD3D9Raster` (d3d9convrt.c), `ImageGetScratchMem` and `ImagePathForAllFullNames` (baimage.c),
+`TextureDefaultMipmapRead` (batextur.c) and eleven bameshop.c helpers. Whether VC6 keeps a static out of line can depend
+on how many callers it sees: `ReallocAndFixupSuperBlock` is inlined into the matched `RxPipelineLock` until the
+`RxLockedPipeUnlock` draft is compiled too, `_NodeCreate` into `RxLockedPipeReplaceNode` until `RxLockedPipeAddFragment`
+is, and `MatrixInvertGeneric` breaks `RwMatrixQueryRotate` until `RwMatrixInvert` is. A compiled static draft that a
+matched function calls needs a `__local_<unit>_<name>,<label>` alias row. It didn't help where VC6 inlines the helper
+into the draft itself: `BMPWriteRow` into `RtBMPImageWrite`, bameshop's `_rpTriStripTunnelEdges`,
+`_rpTriStripPolygonNumStripEdges` and `_rpTriStripTunnelCheckStrips` (even defined at the end of the file), and
+d3d9rendst.c's five setters.
