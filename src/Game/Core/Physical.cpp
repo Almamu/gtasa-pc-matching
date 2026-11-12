@@ -1439,7 +1439,7 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
         float Va = (vecSpeedAlongSurfaceA.Magnitude());
-        float Vb = vecSpeedAlongSurfaceB.Magnitude();
+        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 
@@ -1478,13 +1478,13 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedB = pPhysical->GetSpeed(vecOffsetB);
 
-        float fSpeedAlongNormalA = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
-        float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
+        float fSpeedAlongNormalA = (DotProduct(m_vecMoveSpeed, colPoint.GetNormal()));
+        float fSpeedAlongNormalB = (DotProduct(vecSpeedB, colPoint.GetNormal()));
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = vecSpeedB - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = vecSpeedAlongSurfaceA.Magnitude();
-        float Vb = vecSpeedAlongSurfaceB.Magnitude();
+        float Va = (vecSpeedAlongSurfaceA.Magnitude());
+        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 
@@ -1574,8 +1574,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         CVector vecSpeedA = GetSpeed(vecOffsetA);
         CVector vecSpeedB = pPhysical->GetSpeed(vecOffsetB);
 
-        float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
-        float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
+        float fSpeedAlongNormalA = (DotProduct(vecSpeedA, colPoint.GetNormal()));
+        float fSpeedAlongNormalB = (DotProduct(vecSpeedB, colPoint.GetNormal()));
 
         // static here, and the bound is worked out at run time from two of them, which Android folds into
         // TEST_FRICTION_SIDE_LIMIT_DOTPROD (0.1414). MULT's value is Android's; the other two keep their labels, as
@@ -1588,8 +1588,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = vecSpeedB - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = vecSpeedAlongSurfaceA.Magnitude();
-        float Vb = vecSpeedAlongSurfaceB.Magnitude();
+        float Va = (vecSpeedAlongSurfaceA.Magnitude());
+        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 
