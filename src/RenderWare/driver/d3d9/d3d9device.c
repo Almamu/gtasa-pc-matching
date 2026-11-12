@@ -1365,6 +1365,7 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
     RwRaster *raster;
     RwRaster *topRaster;
     _rwD3D9RasterExt *topRasterExt;
+    RECT rect;
 
     if (clearImage)
     {
@@ -1380,7 +1381,6 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 
     if (topRasterExt->swapChain)
     {
-        RECT rect;
         RwRaster *zRaster;
         D3DVIEWPORT9 viewport;
 
@@ -1450,7 +1450,6 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
     }
     else
     {
-        RECT rect;
         RwBool restored;
 
         GetClientRect(WindowHandle, &rect);
@@ -1507,8 +1506,8 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
                 AdjustWindowRectEx(&rect, GetWindowLong(WindowHandle, GWL_STYLE), GetMenu(WindowHandle) != NULL,
                                    GetWindowLong(WindowHandle, GWL_EXSTYLE));
 
-                SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
-                             SWP_NOMOVE | SWP_NOZORDER);
+                SetWindowPos(WindowHandle, NULL, rect.left, rect.bottom, rect.right - rect.left,
+                             rect.bottom - rect.top, SWP_NOMOVE | SWP_NOZORDER);
 
                 D3D9RestoreVideoMemory();
             }
