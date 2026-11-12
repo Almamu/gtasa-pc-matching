@@ -5542,7 +5542,7 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
         }
         case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
         {
-            if (!((CTaskComplexDragPedFromCar *)m_pSubTask)->AchievedDragPedFromCar())
+            if (((CTaskComplexDragPedFromCar *)m_pSubTask)->AchievedDragPedFromCar())
             {
                 if (pPed->GetWeapon()->IsTypeMelee())
                     p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_MELEE, pPed);

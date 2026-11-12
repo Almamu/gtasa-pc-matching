@@ -23,6 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61c320,src/Game/Task/TaskAttack.cpp,?GetEventType@CEventVehicleDamageWeapon@@UBEHXZ,matching,16,90,,,,
 61c330,src/Game/Task/TaskAttack.cpp,?CloneEditable@CEventVehicleDamageWeapon@@UBEPAVCEvent@@XZ,matching,96,90,83f2f0,32,cc,83f2f0
 61c390,src/Game/Task/TaskAttack.cpp,??_GCEventVehicleDamageWeapon@@UAEPAXI@Z,matching,32,90,,,,
+61c3b0,src/Game/Task/TaskAttack.cpp,?AchievedDragPedFromCar@CTaskComplexDragPedFromCar@@QBE_NXZ,matching,16,90,,,,
 61c3c0,src/Game/Task/TaskAttack.cpp,?PassiveControlDuck@CTaskSimpleDuck@@QAEXXZ,matching,16,90,,,,
 61c3d0,src/Game/Task/TaskAttack.cpp,?StopAimGun@CTaskSimpleDuck@@QAE_NXZ,matching,80,90,,,,
 61c420,src/Game/Task/TaskAttack.cpp,?StopFireGun@CTaskSimpleDuck@@QAE_NXZ,matching,64,90,,,,
