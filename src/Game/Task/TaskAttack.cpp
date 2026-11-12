@@ -1788,13 +1788,9 @@ bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
     return false;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CWeaponInfo::GetMoveSpeed's
-// out-of-line copy (61c140), which only it emits. Its own asm stays linked.
 // Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
-// of fMoveLength). The block layout matches; the original keeps fMoveLength on the FP stack from its sum to the
-// 1.0f / fMoveLength (fcom, no store), where cl spills it to [esp+20h] and reloads it, which shifts the rest.
-// Also tried (p3b): the zeroes stored before the test with no else, the else's or the then-arm's two stores swapped, a
-// chained `= 0.0f`, brackets round the sum (no change or worse).
+// of fMoveLength). The blend amount's clamp is the MAX macro: CMaths::Max stays a call, and across it cl spills
+// fMoveLength, which the original keeps on the FP stack.
 void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
 {
     float fMoveLength, fRealMoveLength;
@@ -1896,7 +1892,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         {
             pAnimStance->SetBlendDelta(0.0f);
             pAnimStance->SetBlendAmount(
-                CMaths::Max(0.0f, pAnimStance->GetBlendAmount() - CTimer::GetTimeStep() * (8.0f / 50.0f)));
+                MAX(0.0f, pAnimStance->GetBlendAmount() - CTimer::GetTimeStep() * (8.0f / 50.0f)));
         }
         fBlendAmountForMovement =
             1.0f - MAX(0.0f, MIN(1.0f, pAnimStance->GetBlendAmount() +

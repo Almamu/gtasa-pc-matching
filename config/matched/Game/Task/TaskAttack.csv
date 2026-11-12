@@ -56,7 +56,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61e160,src/Game/Task/TaskAttack.cpp,?StartCountDown@CTaskSimpleUseGun@@QAEXE_N@Z,matching,48,90,,,,
 61e190,src/Game/Task/TaskAttack.cpp,?ClearAnim@CTaskSimpleUseGun@@QAEXPAVCPed@@@Z,matching,112,90,,,,
 61e200,src/Game/Task/TaskAttack.cpp,?RequirePistolWhip@CTaskSimpleUseGun@@SA_NPAVCPed@@PAVCEntity@@@Z,matching,496,90,,,,
-61e3f0,src/Game/Task/TaskAttack.cpp,?SetMoveAnim@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,nonmatching,1264,90,,,,
+61e3f0,src/Game/Task/TaskAttack.cpp,?SetMoveAnim@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,matching,1264,90,,,,
 61e8e0,src/Game/Task/TaskAttack.cpp,?RemoveStanceAnims@CTaskSimpleUseGun@@AAEXPAVCPed@@M@Z,matching,560,90,,,,
 61eb10,src/Game/Task/TaskAttack.cpp,?FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z,matching,512,90,,,,
 61ed10,src/Game/Task/TaskAttack.cpp,?AimGun@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,matching,1680,90,,,,
