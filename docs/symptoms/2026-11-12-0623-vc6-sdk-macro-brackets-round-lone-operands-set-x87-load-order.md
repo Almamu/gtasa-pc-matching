@@ -15,3 +15,9 @@ RwMatrixRotateOneMinusCosineSine. Where the SDK has a macro for the whole expres
 `-RwV3dDotProduct(&src->pos, &src->right)` matched RwMatrixInvert's inlined MatrixInvertOrthoNormalized with no
 FAKEMATCH. `helpers/rw3a/allprod.py` brackets every product of a region at once; `unwrap.py` then searches each
 product's form.
+
+**Division too (fmrw):** a lone bracketed divisor flips a reciprocal's order the same way. In CameraUpdateZShiftScale
+(7ee200), `1.0f / camera->farPlane` gives `fld [1.0f]; fdiv [farPlane]`, and `1.0f / (camera->farPlane)` gives the
+original's `fld [farPlane]; fdivr [1.0f]`, as does dividing a value already loaded (`zInSup = 1.0f / zInSup`). Bracketing
+the whole quotient, a `(RwReal)1` cast or an integer `1` changes nothing. Both are workarounds
+(FAKEMATCH #459).

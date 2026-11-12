@@ -520,6 +520,8 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 4 bytes.
 // the original calls pPed1's GetAllocatedVoice before pPed2's; cl calls pPed2's first, whichever side of the ==
 // each is on, so two registers swap (3 bytes)
 // (2026-11-11) With the sides swapped (pPed2's == pPed1's) the cmp matches and only the three address registers
@@ -627,6 +629,8 @@ void CAEPedSpeechAudioEntity::ReleasePedConversation()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // the original pops each GetRandomNumberInRange's arguments right after the call, where cl defers them, and keeps
 // the greeting contexts in the other two registers; if/else or an inverted test make no difference
 void CAEPedSpeechAudioEntity::SetUpConversation()
