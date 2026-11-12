@@ -2705,6 +2705,8 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer but bracketing
 // the DotProduct call (a lone-call FAKEMATCH, not kept: 42 to 36 instructions, the bFiredByPlayer register difference
@@ -2851,6 +2853,8 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes); every variant stays 2
 // instructions (the one fstp) off.

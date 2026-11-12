@@ -1260,6 +1260,8 @@ CPedAttractorManager *GetPedAttractorManager()
     return p;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3c batch, ~65 variants) `continue` on a NULL slot, `== NULL`, the type in a local, the pool through a pointer, the
 // slot pointer declared in the loop, a count-down or forward for loop (up to 3 at once) and generators
 // (sink/hoist/tail/swap/lone/probe): GetSlot's NULL is still jump-threaded (5 normalised, as here)

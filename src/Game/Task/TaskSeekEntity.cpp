@@ -689,6 +689,8 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 62
 // normalised
 // the original keeps i, which starts at 1, in ebx and tests m_bLastLosClear with it, while pNewSubTask stays on the stack;

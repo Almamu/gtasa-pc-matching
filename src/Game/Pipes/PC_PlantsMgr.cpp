@@ -979,6 +979,8 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
     RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), setGrassMaterial, &color);
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // A draft, kept out of NONMATCHING's #ifdef as loadGrassModelSet calls it. 29 bytes differ, all in the triangles:

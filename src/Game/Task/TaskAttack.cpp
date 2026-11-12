@@ -6107,6 +6107,9 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: m_nTimeOfLastRoll stored before ControlDuckMove is 81 against 91, but
+// the original stores it after the call.
 // (gp3c) IMPROVED 851 -> 840 bytes, 134 -> 107 normalised: an early `return NULL` for a missing or dead target, and the
 // roll timer's test turned round (`<=`, the zero move first); either alone does nothing (statement generators found the
 // pair)
@@ -7308,6 +7311,8 @@ static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators, also scoring branch targets: nothing closer.
 // (gp3a, 2026-11-12) Also tried: Android's whole body (two early returns, the else block, MIN, one ATan2 after the
 // arms), with the first two tests merged and/or the clamp as an if (43-58 instructions off, base 4), and
 // statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per

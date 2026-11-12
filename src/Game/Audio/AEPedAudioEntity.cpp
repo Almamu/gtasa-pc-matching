@@ -188,6 +188,9 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators, also scoring branch targets (only the two jumps' targets differ, so
+// plain scores are 0): nothing closer.
 // (gp3a, 2026-11-12) Also tried: each shared case label split off with its own copy of the body, and statement-level
 // batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee,
 // accessor subsets, 1-7 valued-local probes): still 2 bytes.
@@ -297,6 +300,8 @@ void CAEPedAudioEntity::Terminate()
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: Android's shared `case` labels (range test) alone or with a NOT_PLAYING case or a
 // `default`, the labels the other way round, a `return` in the first case, and statement-level batch variants (adjacent
 // swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee, accessor subsets, 1-7

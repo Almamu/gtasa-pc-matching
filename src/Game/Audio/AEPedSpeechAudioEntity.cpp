@@ -524,6 +524,8 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 4 bytes.
 // the original calls pPed1's GetAllocatedVoice before pPed2's; cl calls pPed2's first, whichever side of the ==
@@ -633,6 +635,8 @@ void CAEPedSpeechAudioEntity::ReleasePedConversation()
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // the original pops each GetRandomNumberInRange's arguments right after the call, where cl defers them, and keeps

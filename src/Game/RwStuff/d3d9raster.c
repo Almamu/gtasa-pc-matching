@@ -2477,6 +2477,9 @@ _rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags)
 /* A draft, not linked, but compiled for _rwD3D9RasterCreate (matching), which takes it in registers (the raster in
    edi, the flags in eax). The original stores the depth separately in each branch where cl merges the two stores of 8
    and of 16, and lays out the A1R5G5B5 fallbacks before their A4R4G4B4 and X8R8G8B8 checks */
+/* (swp, 2026-11-12) Closer, 29 -> 20 normalised instructions in place: cFlags stored after the format is read, the depth
+   of 8 stored once after the palette test, and the A4R4G4B4 test written the positive way round (found by gp3b's gen.py
+   with its swap, move, tailout and flip generators). */
 /* (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
    if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the closest (a shared
    trailing statement moved out of both arms, then the format assignment ahead of the cType store) is 60 normalised
@@ -2489,9 +2492,8 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
     RwUInt32 pixelFormat;
 
     raster->cType = (RwUInt8)(flags & rwRASTERTYPEMASK);
-    raster->cFlags = (RwUInt8)(flags & ~rwRASTERTYPEMASK);
-
     format = flags & rwRASTERFORMATMASK;
+    raster->cFlags = (RwUInt8)(flags & ~rwRASTERTYPEMASK);
 
     switch (raster->cType)
     {
@@ -2511,27 +2513,26 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
                 if (_RwD3D9DeviceCaps.TextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE)
                 {
                     format |= rwRASTERFORMAT8888;
-                    raster->depth = 8;
                 }
                 else
                 {
                     format |= rwRASTERFORMAT888;
-                    raster->depth = 8;
                 }
+                raster->depth = 8;
             }
             else if (_RwD3D9AdapterInformation.colorDepth > 16 && _rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
             {
                 format |= rwRASTERFORMAT8888;
                 raster->depth = 32;
             }
-            else if (!_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+            else if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
             {
-                format |= rwRASTERFORMAT1555;
+                format |= rwRASTERFORMAT4444;
                 raster->depth = 16;
             }
             else
             {
-                format |= rwRASTERFORMAT4444;
+                format |= rwRASTERFORMAT1555;
                 raster->depth = 16;
             }
         }
@@ -2687,6 +2688,9 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
    and shifts it by 7. Casts, a local for the format in each case, `!= 0`/`== 0` and `* 256` gave the same; one local
    ahead of the switch is widened with `mov dh`, but once, before the parent test.
    It's in config/rewritten.csv (SecuROM patched 4cc973-4cc978), and config/steam.csv doesn't map it */
+/* (swp, 2026-11-12) The first spot below is fixed: reading next after the raster and its extension (as the original's
+   loop head has them) gives the original's edx/ecx, 14 -> 10 normalised instructions (gp3b's gen.py, move generator).
+   The cFormat widening is what's left. */
 /* (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
    if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer. */
 /* Gives every raster in video memory back what _rxD3D9VideoMemoryRasterListRelease took, after a device reset */
@@ -2699,9 +2703,10 @@ _rxD3D9VideoMemoryRasterListRestore(void)
 
     while (videoRaster != NULL)
     {
-        _rxD3D9VideoMemoryRaster *next = videoRaster->next;
         RwRaster *raster = videoRaster->raster;
         _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
+
+        _rxD3D9VideoMemoryRaster *next = videoRaster->next;
 
         if (raster->parent == raster)
         {

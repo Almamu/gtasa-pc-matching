@@ -538,6 +538,9 @@ void CSprite2d::DrawAnyRect(float X1, float Y1, float X2, float Y2, float X3, fl
 #define DEGTORAD(x) ((x) * (PI / 180.0f))
 #define RADTOTABLE(x) ((x) * (SIN_TABLE_SIZE / TWOPI))
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: vertex 1's SetRecipCameraZ moved among vertex 2's is 18 against 19, not
+// kept.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radius, const CRGBA &rgba,

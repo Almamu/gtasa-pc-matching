@@ -718,6 +718,9 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 {
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: DisplacementY worked out after ShadowPos.x's sum scores 12 against 19 in
+// the batch, but in place it is 104 bytes against 45 (it reads the sun vector in another order).
 // (gp3a, 2026-11-12) Also tried: every order of the seven ShadowPos/Displacement statements that keeps their
 // dependencies and x before y (154), each displacement sum as +=, p = p + d, p = d + p or bracketed, and
 // statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per

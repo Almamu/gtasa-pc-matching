@@ -239,6 +239,8 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 326 bytes.
 // Same instructions, 326 bytes off: the original stores each vertex's colour right after its position, where cl sinks

@@ -217,6 +217,8 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators, also scoring branch targets: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 2 bytes.
 // The vehicle the camera has to keep clear of, while the ped is at or in it. PC tests the types one by one in this
@@ -3363,6 +3365,10 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: reading m_bopStartTime before StartBopping (23 normalised instructions
+// against 48) and setting m_isArmBopActive before BlendAnimation (37) score closer, but the first changes meaning and
+// the original stores the flag after the call.
 // (gp3a, 2026-11-12) On current main this draft is 52 normalised instructions off, not just the register swap below:
 // `canDoArmBop = true;` set at the top of the car arm and in an `else` (declared without a value) brings it back to the
 // 16 of the ebx/ebp swap (not kept, as it isn't natural). Also tried: Android's single initialisation split, the

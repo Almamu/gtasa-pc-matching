@@ -2091,6 +2091,8 @@ CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3c batch, ~90 variants) Android's `IsSunbather(...) == true` and its PAUSE block (`if (bShouldLoadSunbatheAnims)
 // return PAUSE; return NULL;`), no rand local, the type chain as nested if/else, m_bBathing after
 // ShouldLoadSunbatheAnims, RequestModel(index + 25575) with `== false`, all combinations, plus generators: registers

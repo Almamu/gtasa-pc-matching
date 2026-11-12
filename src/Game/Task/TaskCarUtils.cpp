@@ -1707,6 +1707,8 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) 55 bytes, all in the coach/bus block's tail: the original places its `return false` after the
 // `return true` (the door tests jump forward to it), and here it comes first (the last test jumps over it). The tandem
 // branch's back left test written like the back right one (bRequireSeatNotBeingUsed twice) gives the original's jump

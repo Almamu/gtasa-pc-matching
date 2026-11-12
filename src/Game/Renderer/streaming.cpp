@@ -878,6 +878,8 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: only reordered or dropped calls score closer (67-100 against 142).
 // (gp3c) statement generators (3 greedy rounds) found 142 -> 118 normalised with the clump arm first (`!= rpATOMIC` or
 // `== rpCLUMP`) AND LoadAtomicFile written in both arms of the `if (pUVDict)` test; either alone is no better (167 /
 // 126). Not kept: the duplicated call isn't a natural form, and this draft is compiled in the matching build for its
@@ -1366,6 +1368,10 @@ void CStreaming::ForceLayerToRead(int32 layer)
     gForcedLayer = layer;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: RemoveFromList moved above the loop's tests scores 27 against 91, and
+// currentLoading[i] set before them 32, but the first changes meaning and the original stores currentLoading[i] after
+// the tests.
 // (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 91
 // normalised
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CStreamingInfo::GetNextModelOnCd (4070d0)

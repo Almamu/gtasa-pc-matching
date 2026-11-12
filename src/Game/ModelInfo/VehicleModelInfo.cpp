@@ -603,6 +603,9 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: SetAtomicRenderCallback before the frame collapse is 70 against 71, but
+// it reorders calls.
 // (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 71
 // normalised
 // The frame's right with the two vecPos, but the registers differ from the first position on, where the original keeps the
