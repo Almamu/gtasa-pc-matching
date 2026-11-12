@@ -355,7 +355,7 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 }
 
 #ifdef NONMATCHING
-// Kept out of the headers: a new declaration there moves Stats.cpp's #1259 pad and Init_overlay.cpp's ReadIniFile.
+// Kept out of the headers: a new declaration there moves Stats.cpp's #1259 pad and Init_overlay.cpp's #1600 pad.
 // TheCamera's byte at 0x20 (_pad1f[1]) is unnamed for the same reason
 #define ANIM_STEALTH_READY ((AnimationId)347)
 // Android's CWeapon::ms_fExtinguisherAimAngle
