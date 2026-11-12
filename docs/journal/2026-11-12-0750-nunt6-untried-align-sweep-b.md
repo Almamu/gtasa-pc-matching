@@ -1,9 +1,9 @@
 # Untried copies, round 5 b (folders from M on)
 
 **Done:** the alignment sweep of #1939 over units under src/Game folders from "M" on, then the same comparison without the
-window and over the `--nonmatching` objects. 59 copies matching: 34 the strict alignment named, 15 more already emitted
-out of the original's order (symptom 0750), 2 from a source change (PostEffects.cpp calls Android's
-`CSpecialFX::TriggerCameraFlash`, plus `RasterCreatePostEffects`'s own copy) and 8 that only a draft emitted, brought out by
+window and over the `--nonmatching` objects. 58 copies matching: 34 the strict alignment named, 15 more already emitted
+out of the original's order (symptom 0750, `RasterCreatePostEffects`'s own copy among them), 1 from a source change
+(PostEffects.cpp calls Android's `CSpecialFX::TriggerCameraFlash`) and 8 that only a draft emitted, brought out by
 taking four drafts out of `#ifdef NONMATCHING` (streaming's ConvertBufferToObject, clouds' RenderBottomFromHeight,
 TaskAttack's FightStrike, TaskCarUtils' CTaskUtilityLineUpPedWithCar::ProcessPed with its includes): they stay drafts.
 
