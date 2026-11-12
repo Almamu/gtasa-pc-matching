@@ -2,9 +2,9 @@
 
 The list was 65 RenderWare drafts scoring at least 0.60 that no running agent held. Several were taken in the meantime
 by other agents (d3d9device.c and d3d9convrt.c moving to VC6, batextur.c, rtslerp.c, baframe.c), so this pass worked
-on 21 of them.
+on about 20 of them.
 
-Matched (9): `RpClumpCreateSpace` (749970), `RpAtomicCreate` (749c50), `RpAtomicGetWorldBoundingSphere` (749330),
+Matched (8): `RpClumpCreateSpace` (749970), `RpAtomicCreate` (749c50), `RpAtomicGetWorldBoundingSphere` (749330),
 `RtDictStreamWrite` (7cf490), `SkinGeometrySize` (7c6be0), `_rwD3D9VSGetInverseWorldMatrix` (7647b0),
 `_rxD3D9VertexShaderDefaultBeginCallBack` (760df0), `_rwD3D9MatrixMultiplyTranspose` (7ca6c0). The forms that did it are
 in the two symptom files of this time. Most came from reading the original's code for a statement Android doesn't have
