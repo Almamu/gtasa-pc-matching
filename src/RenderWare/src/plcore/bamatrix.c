@@ -403,9 +403,8 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
 }
 #endif
 
-/* FAKEMATCH (#457): MatrixInvertGeneric and MatrixQueryRotateDegenerateUnitAxis are static in Android and in the SDK's
- * object, whose compiler still passes their arguments on the stack. cl 13 gives a static function that's only called
- * a register convention of its own (eax and ecx, or esi and edi), so they're external here. */
+/* FAKEMATCH (#457): MatrixInvertGeneric is static in Android and in the SDK's object. It was external for cl 13's register
+ * convention; under VC6 a static MatrixInvertGeneric still breaks RwMatrixQueryRotate, while it's a draft. */
 RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src);
 
 /* Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
@@ -450,7 +449,7 @@ RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3d *unitAxis)
+static const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3d *unitAxis)
 {
     RwV3d vTwoSinThetaAxis;
     RwReal recip;
