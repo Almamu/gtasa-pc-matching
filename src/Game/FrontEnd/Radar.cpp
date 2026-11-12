@@ -1084,9 +1084,8 @@ void CRadar::CalculateCachedSinCos()
 
 void CRadar::DrawRadarMask()
 {
-    // FAKEMATCH (#916): the original's frame is aligned to 8 bytes, and this is the only way found to get that
-    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f),
-                                                      CVector2D(1.0f, -1.0f), CVector2D(-1.0f, -1.0f)};
+    CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f), CVector2D(1.0f, -1.0f),
+                                 CVector2D(-1.0f, -1.0f)};
     CVector2D screenPt[8];
     CVector2D radarPt;
     int32 i, j;
