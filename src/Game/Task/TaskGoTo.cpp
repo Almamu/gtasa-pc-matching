@@ -2816,7 +2816,7 @@ void CTaskComplexWanderStandard::ScanForStuff(CPed *pPed)
         m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
     if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextScanTime && m_timer.IsOutOfTime())
     {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        m_timer.AddTime(ms_iScanPeriod);
         if (!LookForGangMembers(pPed) && !LookForChatPartners(pPed))
             LookForSexyCars(pPed);
     }
@@ -3068,7 +3068,7 @@ void CTaskComplexWanderCop::ScanForStuff(CPed *pPed)
         m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
     if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT && m_timer.IsOutOfTime())
     {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        m_timer.AddTime(ms_iScanPeriod);
         if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCrimeScanTime)
         {
             LookForCarAlarms(pPed);
@@ -3151,7 +3151,7 @@ void CTaskComplexWanderCriminal::ScanForStuff(CPed *pPed)
     }
     if (m_timer.IsOutOfTime())
     {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        m_timer.AddTime(ms_iScanPeriod);
         if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextStealCarScanTime)
             LookForCarsToSteal(pPed);
     }
