@@ -102,7 +102,7 @@ public:
     CLink<CCollisionData *> *GetLinkPtr();
     // a static function taking the data in Android (GetNumOfShadTriangleVerts); here it takes it in ecx
     uint32 GetNumOfShadTriangleVerts() const;
-    int16 GetNoOfSpheres() const { return m_nNoOfSpheres; }
+    int32 GetNoOfSpheres() { return m_nNoOfSpheres; }
     CColSphere &GetSphere(int32 i) { return m_pSphereArray[i]; }
 };
 

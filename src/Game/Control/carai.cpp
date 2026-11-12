@@ -500,6 +500,34 @@ Int8 CCarAI::FindPoliceBikeMissionForWantedLevel()
     return CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY;
 }
 
+void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
+{
+    switch (FindPlayerWanted(-1)->m_WantedLevel)
+    {
+    case WANTED_CLEAN:
+        pVehicle->AutoPilot.CruiseSpeed = 8;
+        break;
+    case WANTED_LEVEL1:
+        pVehicle->AutoPilot.CruiseSpeed = 10;
+        break;
+    case WANTED_LEVEL2:
+        pVehicle->AutoPilot.CruiseSpeed = 15;
+        break;
+    case WANTED_LEVEL3:
+        pVehicle->AutoPilot.CruiseSpeed = 20;
+        break;
+    case WANTED_LEVEL4:
+        pVehicle->AutoPilot.CruiseSpeed = 25;
+        break;
+    case WANTED_LEVEL5:
+        pVehicle->AutoPilot.CruiseSpeed = 30;
+        break;
+    case WANTED_LEVEL6:
+        pVehicle->AutoPilot.CruiseSpeed = 40;
+        break;
+    }
+}
+
 // A draft, compiled outside NONMATCHING as it is what emits this file's copies at 41bd20-41bf50 and 41cc30. Its asm is
 // still what's linked.
 // Same size and instructions as the original (0x2d70 bytes), 139 bytes off, all in the Sqrt distances of the
