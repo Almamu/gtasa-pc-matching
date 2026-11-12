@@ -1,6 +1,12 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+720f20,src/Game/Renderer/specialfx.cpp,??0CBulletTrace@@QAE@XZ,matching,16,90,,,,
+720f30,src/Game/Renderer/specialfx.cpp,??0CRegisteredMotionBlurStreak@@QAE@XZ,matching,16,90,,,,
+720f40,src/Game/Renderer/specialfx.cpp,??0CBrightLight@@QAE@XZ,matching,16,90,,,,
+720f50,src/Game/Renderer/specialfx.cpp,??0CShinyText@@QAE@XZ,matching,16,90,,,,
 720f60,src/Game/Renderer/specialfx.cpp,??0C3dMarker@@QAE@XZ,matching,16,90,,,,
 720f70,src/Game/Renderer/specialfx.cpp,??1C3dMarker@@QAE@XZ,matching,16,90,,,,
+720f80,src/Game/Renderer/specialfx.cpp,??0CCheckpoint@@QAE@XZ,matching,16,90,,,,
+720fa0,src/Game/Renderer/specialfx.cpp,??0user3dMarkers@C3dMarkers@@QAE@XZ,matching,16,90,,,,
 720fb0,src/Game/Renderer/specialfx.cpp,?User3dMarkerFindFirstFreeSlot@C3dMarkers@@SAHXZ,matching,32,90,,,,
 720fd0,src/Game/Renderer/specialfx.cpp,?User3dMarkerSet@C3dMarkers@@SAHMMMH@Z,matching,192,90,,,,
 721090,src/Game/Renderer/specialfx.cpp,?User3dMarkerDelete@C3dMarkers@@SAXH@Z,matching,32,90,,,,
