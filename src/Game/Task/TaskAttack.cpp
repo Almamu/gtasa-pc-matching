@@ -5795,13 +5795,10 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
-// CTaskSimpleGunControl::IsLineOfSightBlocked's out-of-line copy (61c270), which only it emits. Its own asm stays linked.
-// 36 bytes short (0xb2c against 0xb50), the compare tree and cases otherwise in the original's order: the original
-// threads bNeedToMoveInCloser into each case, so every case that leaves it false ends with its own
-// `mov [esi + 58h], 0` and jumps to the shared return (and the seek-after-a-blocked-line case tests and sets the time
-// itself), where this joins them all at one test of the flag. The TASK_FINISHED case and the untested cover
-// coordinates (as in CreateFirstSubTask) got it this far.
+// Also the only emitter of CTaskSimpleGunControl::IsLineOfSightBlocked's out-of-line copy (61c270). The final test
+// written as `if (!bNeedToMoveInCloser) ... else if (...)` is what lets cl thread each case's known flag into its own
+// `m_iNeedToMoveInCloserTime = 0` (Android tests the flag the other way round with a nested if). The TASK_FINISHED case
+// and the untested cover coordinates (as in CreateFirstSubTask) are as the original has them
 CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
 {
     if (m_pTargetPed == NULL)
@@ -6042,13 +6039,10 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
         p = NULL;
         break;
     }
-    if (bNeedToMoveInCloser)
-    {
-        if (m_iNeedToMoveInCloserTime == 0)
-            m_iNeedToMoveInCloserTime = CTimer::GetTimeInMilliseconds();
-    }
-    else
+    if (!bNeedToMoveInCloser)
         m_iNeedToMoveInCloserTime = 0;
+    else if (m_iNeedToMoveInCloserTime == 0)
+        m_iNeedToMoveInCloserTime = CTimer::GetTimeInMilliseconds();
     return p;
 }
 

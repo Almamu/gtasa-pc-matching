@@ -2,7 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5023f0,src/Game/Audio/AEVorbisDecoder.cpp,??1CAEVorbisDecoder@@UAE@XZ,matching,112,90,83c4e0,32,cc,83c4e0
 502460,src/Game/Audio/AEVorbisDecoder.cpp,?GetStreamID@CAEVorbisDecoder@@UAEHXZ,matching,16,90,,,,
 502470,src/Game/Audio/AEVorbisDecoder.cpp,?FillBuffer@CAEVorbisDecoder@@UAEJPAXK@Z,matching,96,90,,,,
-5024d0,src/Game/Audio/AEVorbisDecoder.cpp,?Initialise@CAEVorbisDecoder@@UAE_NXZ,nonmatching,144,90,,,,
+5024d0,src/Game/Audio/AEVorbisDecoder.cpp,?Initialise@CAEVorbisDecoder@@UAE_NXZ,matching,144,90,,,,
 502560,src/Game/Audio/AEVorbisDecoder.cpp,?GetSampleRate@CAEVorbisDecoder@@UAEJXZ,matching,32,90,,,,
 502580,src/Game/Audio/AEVorbisDecoder.cpp,?vorbisReadCB@@YAIPAXII0@Z,matching,48,90,,,,
 5025b0,src/Game/Audio/AEVorbisDecoder.cpp,?vorbisSeekCB@@YAHPAX_JH@Z,matching,32,90,,,,

@@ -270,6 +270,7 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 #ifdef NONMATCHING
+// (gp3e, 2026-11-12) Statement generators found nothing (42 normalised).
 // The original works out base + slot + sound * 12 before the comparison with NumSounds - 1, without the 0x14 of Sounds, and
 // reads [+0x20], [+0x14] and [+0x1c] from it, so that it's in ecx on both sides. Everything past the first call matches. A
 // tSound pointer takes the 0x14 with it, and array expressions compute it in each arm. It also has the base in edx

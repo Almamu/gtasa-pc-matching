@@ -205,10 +205,13 @@ public:
     static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
     int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
     int32 GetWheelModelId() { return m_wheelId; }
-    // a boat's front seat is in its first position slot (the slots' names are Android's)
+    // a boat's front seat is in its first position slot (the slots' names are Android's). An if and two returns, where
+    // Android has a ?:, as CWeapon::FireInstantHitFromCar's `seat.y + box.y` loads the box first only this way
     const CVector &GetFrontSeatPosn()
     {
-        return m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */ ? m_pStructure->m_positions[0] : m_pStructure->m_positions[4];
+        if (m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */)
+            return m_pStructure->m_positions[0];
+        return m_pStructure->m_positions[4];
     }
     int32 GetNumberOfDoors() { return m_numDoors; }
     const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }

@@ -529,6 +529,10 @@ void CTheScripts::InitialiseAllConnectLodObjects()
 }
 
 #ifdef NONMATCHING
+// (gp3e, 2026-11-12) Statement generators (swap, else, lone brackets) and hand variants with combinations: free_index
+// initialised at its declaration (18 normalised against 21; free_index still in a register, not the original's stack
+// slot), Android's two loops (62), else-if for the free-slot test, int16 free_index or loop, a reference to the entry,
+// an early return when no slot is free, a while loop: none keeps free_index in memory.
 // the original keeps free_index on the stack (push ecx) and the loop counter in ebp, reading each Object1ID into ecx,
 // where cl keeps it in edx; its pool flag reads are [edi + edx] where cl's are [edx + edi], and its loop padding is a
 // 2-byte lea ebx, [ebx], both protection-rewritten
