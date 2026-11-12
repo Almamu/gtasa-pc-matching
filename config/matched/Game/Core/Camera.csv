@@ -74,7 +74,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50b890,src/Game/Core/Camera.cpp,?ProcessWideScreenOn@CCamera@@QAEXXZ,matching,96,90,,,,
 50b8f0,src/Game/Core/Camera.cpp,?RenderMotionBlur@CCamera@@QAEXXZ,matching,64,90,,,,
 50b930,src/Game/Core/Camera.cpp,?Restore@CCamera@@QAEXXZ,matching,384,90,,,,
-50bab0,src/Game/Core/Camera.cpp,?RestoreWithJumpCut@CCamera@@QAEXXZ,nonmatching,624,90,,,,
+50bab0,src/Game/Core/Camera.cpp,?RestoreWithJumpCut@CCamera@@QAEXXZ,matching,624,90,,,,
 50bd20,src/Game/Core/Camera.cpp,?SetCamCutSceneOffSet@CCamera@@QAEXABVCVector@@@Z,matching,32,90,,,,
 50bd40,src/Game/Core/Camera.cpp,?SetCameraDirectlyBehindForFollowPed_CamOnAString@CCamera@@QAEXXZ,matching,48,90,,,,
 50bd70,src/Game/Core/Camera.cpp,?SetCameraDirectlyInFrontForFollowPed_CamOnAString@CCamera@@QAEXXZ,matching,48,90,,,,

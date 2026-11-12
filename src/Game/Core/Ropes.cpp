@@ -458,6 +458,9 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
 // squares its distance z, y, x keeping the three differences on the stack (tried Android's Dist local, a Diff local,
 // the vector the other way round, brackets round it, PickUpCoors assigned apart). pg2.py over the whole function found
 // nothing else. Android's flags and pickup code otherwise carry over.
+// (na13, 2026-11-12) Not the function-wide count of docs/symptoms/2026-11-12-1543: one or two stores to distinct globals
+// after the loop leave all four spots as they are (88 and 89 bytes, the stores' own), and three or four move the frame.
+// In `DotPr * Diff` the original loads DotPr first for z and y but Diff first for x, so it isn't one operand order.
 #ifdef NONMATCHING
 void CRope::Update()
 {

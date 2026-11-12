@@ -874,27 +874,13 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
     }
 }
 
-#ifdef NONMATCHING
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes), the arm statements swapped:
-// still 2 bytes.
-// Two bytes: the original adds m_multiSize to m_pointDir.y as fld y, fadd m_multiSize, and this as fld m_multiSize,
-// fadd y (x matches, with m_multiSize first). The parentheses round z's sum fixed z (4 bytes before), which had the same
-// swap. Tried: every combination of +=, a = (a + m), a = (m + a) and the same without parentheses for the three
-// components, Android's ternary for m_multiSize, 1 to 8 valued dummy locals, the parentheses searches, a reference to
-// m_pointDir, and m_pointDir += CVector(m, m, m)
-// Also tried (p2c, 2026-11-12): a CCheckpoint pointer local for the type-5 block, `(m_multiSize)`, `(m_pointDir).y`,
-// and x as `(m + x)` with y as `y + m`: still 2 bytes.
-// (na8, 2026-11-12) The three adds' orders follow a count over the whole function, period 4 (symptom
-// 2026-11-12-1543-cl13-...): stores of a global after the loop change them as much as statements ahead. Android's
-// three += give x m-first, y y-first, z z-first, and no form of the three statements gives the original's mix (the
-// 125 forms only give mmm, mvv, vvv). Three stores after the loop with the brackets, or the type-6 and type-7 if/elses as
-// one select store each (`m = rot ? m + c : m - c`) with plain +=, give the original's adds, but the select changes
-// those blocks (fst with no reload, where the original reloads after fstp). Tried and unchanged: 0 to 60 struct
-// declarations ahead of the file (every fourth count), `playerPos` assigned after its declaration, x and y declared then assigned, `x = x * -1.0f` and
-// `x = -1.0f * x`, the printf arm without the else or with the test inverted, `== true`/`== false` for the flag tests.
-// Android's form with z's brackets dropped is the natural one; what the original has elsewhere to give the count isn't
-// found
+// FAKEMATCH (#2038): distSq, sizeSq and minZ are locals only for cl. The three adds' x87 load order follows a count
+// over the whole function, period 4 (symptoms 2026-11-12-1543-cl13-... and the na12 one): Android's form (three plain
+// +=) gives y's and z's adds the other way round, and these five locals, which compile to the same code, give the
+// original's. Of the 32 subsets of the five (with plain += or z's sum bracketed), these match: distSq in both blocks
+// and minZ, with sizeSq in one block or both; and, with the bracket, distSq in both blocks and minZ alone. None without
+// minZ does. What the original has in their place isn't known. Before (na8, gp3a, p2c): every form of the adds, 1 to 8
+// dummy locals, struct pads, selects for the if/elses and brackets round z's sum (2 bytes left)
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
@@ -914,7 +900,7 @@ void CCheckpoints::Update()
 
             m_aCheckPtArray[i].m_pointDir.x += m_aCheckPtArray[i].m_multiSize;
             m_aCheckPtArray[i].m_pointDir.y += m_aCheckPtArray[i].m_multiSize;
-            m_aCheckPtArray[i].m_pointDir.z = (m_aCheckPtArray[i].m_pointDir.z + m_aCheckPtArray[i].m_multiSize);
+            m_aCheckPtArray[i].m_pointDir.z += m_aCheckPtArray[i].m_multiSize;
             m_aCheckPtArray[i].m_pointDir.Normalise();
         }
 
@@ -940,7 +926,9 @@ void CCheckpoints::Update()
                 x *= -1.0f;
             if (y < 0.0f)
                 y *= -1.0f;
-            if (x * x + y * y <= m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize)
+            float distSq = x * x + y * y;
+            float sizeSq = m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize;
+            if (distSq <= sizeSq)
             {
                 m_aCheckPtArray[i].m_nType = 8;
                 m_aCheckPtArray[i].m_multiSize = -0.1f;
@@ -952,9 +940,9 @@ void CCheckpoints::Update()
                 if (m_aCheckPtArray[i].m_multiSize < -0.2f && !m_aCheckPtArray[i].m_rotFlag)
                     m_aCheckPtArray[i].m_rotFlag = true;
                 if (m_aCheckPtArray[i].m_rotFlag)
-                m_aCheckPtArray[i].m_multiSize += 0.02f;
-            else
-                m_aCheckPtArray[i].m_multiSize -= 0.02f;
+                    m_aCheckPtArray[i].m_multiSize += 0.02f;
+                else
+                    m_aCheckPtArray[i].m_multiSize -= 0.02f;
 
                 m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
             }
@@ -967,21 +955,23 @@ void CCheckpoints::Update()
                 x *= -1.0f;
             if (y < 0.0f)
                 y *= -1.0f;
-            if (x * x + y * y > m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize)
+            float distSq = x * x + y * y;
+            float sizeSq = m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize;
+            if (distSq > sizeSq)
             {
                 m_aCheckPtArray[i].m_nType = 7;
                 m_aCheckPtArray[i].m_rotFlag = true;
                 m_aCheckPtArray[i].m_multiSize = 0.02f;
             }
 
-            if (m_aCheckPtArray[i].m_pos.z > playerPos.z - 0.75f)
+            float minZ = playerPos.z - 0.75f;
+            if (m_aCheckPtArray[i].m_pos.z > minZ)
                 m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
             else
                 printf("Done");
         }
     }
 }
-#endif
 
 // Android returns NULL from inside the last search; the original has its failure jump to the shared epilogue that
 // returns esi, which a test of pCP round the stores gives

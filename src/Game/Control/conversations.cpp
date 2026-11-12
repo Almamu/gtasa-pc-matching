@@ -1083,22 +1083,10 @@ float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &en
     return TotalDist_Time;
 }
 
-#ifdef NONMATCHING
-// (na5, 2026-11-12) Still 11 bytes. The `add esp, 10h` is the call's argument pop, which cl defers and the scheduler
-// places: a scratch file with this function alone gives the same two swaps, so nothing else in conversations.cpp is
-// involved, and 1-11 extern or 1-6 function declarations at the top don't move it. No change: parentheses round each of
-// the 17 operands of the last arm in turn, the zero stores chained or in five other places (all others 300-1000 bytes
-// off), the CoorsOnLine1/2 sums in all 16 operand orders, `BendDist_Time * Time`, `CCurves::CalcCorrectedDist`, the
-// locals' declaration order (CoorsOnLine1/2 first or swapped, Interpol last or alone, Android's unused OurTime). Worse:
-// Android's zero initialisers (852), CoorsOnLine2 first (809), the sums or the blend as `+=` (807-872), the blend in
-// Android's order with any zero placement (805-873).
-// (na2, 2026-11-12) 11 bytes, two scheduling swaps in the last arm: after the call to CalcCorrectedDist the original
-// has `fld st(0); fmul [edi]; add esp, 10h` where this pops the arguments first, and it loads resultCoor's pointer
-// (`mov edx, [esp + 60h]`) one fmul earlier. What got it from 815 bytes: the blends written with the b term first
-// (`B * t + A * (1 - t)`, as cl evaluates operator+'s right operand first and the original works out the (1 - t)
-// product first), and the bend arm's two sides assigned to CoorsOnLine1 and CoorsOnLine2 before the blend, which is
-// why they're function-scope locals. Tried without change: the draft after CalcCorrectedDist; worse: CoorsOnLine1/2
-// block-scoped in the last arm (21), the float-first products there (181), the two zero stores the other way (1037).
+// The blends are written with the b term first (`B * t + A * (1 - t)`), as cl evaluates operator+'s right operand first
+// and the original works out the (1 - t) product first, and the bend arm's two sides go to CoorsOnLine1 and CoorsOnLine2
+// before the blend, which is why they're function-scope locals. The brackets round CalcCorrectedDist's first argument
+// place the call's argument pop and resultCoor's pointer load as the original schedules them (tiny6)
 void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors, const CVector &startDir,
                              const CVector &endDir, float Time, Int32 TraverselTimeInMillis, CVector &resultCoor,
                              CVector &resultSpeed)
@@ -1157,7 +1145,7 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
         BendDist = (startCoors - endCoors).Magnitude2D();
         BendDist_Time = BendDist / (1.0f - SpeedVariation);
 
-        CurrentDist_Time = CalcCorrectedDist(Time * BendDist_Time, BendDist_Time, SpeedVariation, &Interpol);
+        CurrentDist_Time = CalcCorrectedDist((Time * BendDist_Time), BendDist_Time, SpeedVariation, &Interpol);
 
         CoorsOnLine1 = startDir * CurrentDist_Time + startCoors;
         CoorsOnLine2 = endDir * (CurrentDist_Time - BendDist) + endCoors;
@@ -1173,7 +1161,6 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
                     (TraverselTimeInMillis * 0.001f);
     resultSpeed.z = 0.0f;
 }
-#endif
 
 float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariation, float *pInterPol)
 {

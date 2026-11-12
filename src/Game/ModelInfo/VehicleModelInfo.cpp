@@ -244,6 +244,8 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: nothing moves the two swapped slots (every variant 0 instructions, 9 stack offsets off).
+// (na10, 2026-11-12) 0 to 56 extern declarations just ahead of it (shifting every local's symbol number) leave the two
+// slots as they are, so it isn't a symbol-number order.
 RwObject *CVehicleModelInfo::CreateInstance()
 {
     RpClump *pClump = (RpClump *)CClumpModelInfo::CreateInstance();

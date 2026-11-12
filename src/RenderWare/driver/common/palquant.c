@@ -107,6 +107,7 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
 #ifdef NONMATCHING
+/* (na12, 2026-11-12) Also unchanged: width as RwUInt32 (the original's lea is width + origin, VC6's origin + width) */
 /* (rw6a) A batch over every order of the col0 and col1 statements, width set where declared, at the top or after the
    root test, `width = 1; width <<= depth;`, the sums as origin + width, width + origin or from col0, and origin used
    as the parameter: the same 2 instructions */

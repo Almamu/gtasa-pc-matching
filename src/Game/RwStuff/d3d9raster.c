@@ -1176,6 +1176,10 @@ rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, Rw
 }
 
 /* _rwD3D9RasterRender, ...Fast and ...Scaled are drafts only for rwD3D9RasterRenderGeneric's registers */
+/* (tiny6, 2026-11-12) Each is 3 instructions off and nothing in them can move it: the original passes Generic raster,
+   rect and scale in eax, edx and ecx (alpha on the stack), cl here edx, ecx and eax. Generic takes the raster in eax only
+   if rwD3D9RasterCopyQuad takes it in eax, as the original's CopyQuad does (its RenderQuad call already matches with
+   esi), so these wait on CopyQuad (4caae0, 177 normalised instructions off). Not worked further. */
 RwBool
 _rwD3D9RasterRender(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED__)
 {

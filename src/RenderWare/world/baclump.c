@@ -1824,7 +1824,10 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
    callback's no-frame arm alone: RWERROR's shape there gives this order, a plain call or RWERROR's two stores the other
    way round give the original's. Here the swapped stores move the plugin ID's store after the _rwerror call (the
    original stores it first) and leave the reloads; `break` in RpClumpForAllAtomics and the clone local declared first
-   don't move them either. */
+   don't move them either.
+   (na12, 2026-11-12) Also unchanged in the real file: `frame == NULL` with `return (RpAtomic *)NULL`, the frame tested
+   and read straight through RpAtomicGetFrame, `newAtomic == NULL`; the callback's tests inverted round the success path
+   (either test) or the arm as an if/else with one return change the inlining and the whole layout. */
 RpClump *RpClumpClone(RpClump *clump)
 {
     RpClumpCloneStatus clumpCloneStatus;
