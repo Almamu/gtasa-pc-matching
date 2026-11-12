@@ -540,9 +540,8 @@ RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
     return gradientRaster;
 }
 
-#ifdef NONMATCHING
 // From the binary: Android's has another shape, four quads drawn with no camera update, which faults here as nothing's being rendered to.
-// The stores of the vertices come in another order.
+// Each vertex is set in full (position, depth, colour, then its 1/z), and the indices only after them
 RwRaster *CShadowCamera::DrawOutlineBorder(const RwRGBA &color)
 {
     RwRaster *pRaster = RwCameraGetRaster(m_pShadowCamera);
@@ -551,23 +550,32 @@ RwRaster *CShadowCamera::DrawOutlineBorder(const RwRGBA &color)
     const float recipCamZ = 1.0f / RwCameraGetNearClipPlane(m_pShadowCamera);
 
     RwIm2DVertex verts[4];
-    RwImVertexIndex indices[5] = {0, 1, 2, 3, 0};
-
-    for (int32 i = 0; i < 4; i++)
-    {
-        RwIm2DVertexSetScreenZ(&verts[i], screenZ);
-        RwIm2DVertexSetRecipCameraZ(&verts[i], recipCamZ);
-        RwIm2DVertexSetIntRGBA(&verts[i], color.red, color.green, color.blue, color.alpha);
-    }
 
     RwIm2DVertexSetScreenX(&verts[0], 0.0f);
     RwIm2DVertexSetScreenY(&verts[0], 0.0f);
+    RwIm2DVertexSetScreenZ(&verts[0], screenZ);
+    RwIm2DVertexSetIntRGBA(&verts[0], color.red, color.green, color.blue, color.alpha);
+    RwIm2DVertexSetRecipCameraZ(&verts[0], recipCamZ);
+
     RwIm2DVertexSetScreenX(&verts[1], size);
     RwIm2DVertexSetScreenY(&verts[1], 0.0f);
+    RwIm2DVertexSetScreenZ(&verts[1], screenZ);
+    RwIm2DVertexSetIntRGBA(&verts[1], color.red, color.green, color.blue, color.alpha);
+    RwIm2DVertexSetRecipCameraZ(&verts[1], recipCamZ);
+
     RwIm2DVertexSetScreenX(&verts[2], size);
     RwIm2DVertexSetScreenY(&verts[2], size);
+    RwIm2DVertexSetScreenZ(&verts[2], screenZ);
+    RwIm2DVertexSetIntRGBA(&verts[2], color.red, color.green, color.blue, color.alpha);
+    RwIm2DVertexSetRecipCameraZ(&verts[2], recipCamZ);
+
     RwIm2DVertexSetScreenX(&verts[3], 0.0f);
     RwIm2DVertexSetScreenY(&verts[3], size);
+    RwIm2DVertexSetScreenZ(&verts[3], screenZ);
+    RwIm2DVertexSetIntRGBA(&verts[3], color.red, color.green, color.blue, color.alpha);
+    RwIm2DVertexSetRecipCameraZ(&verts[3], recipCamZ);
+
+    RwImVertexIndex indices[5] = {0, 1, 2, 3, 0};
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
     {
@@ -585,7 +593,6 @@ RwRaster *CShadowCamera::DrawOutlineBorder(const RwRGBA &color)
 
     return pRaster;
 }
-#endif
 
 CRealTimeShadow::CRealTimeShadow()
 {
