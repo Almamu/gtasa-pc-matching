@@ -126,6 +126,7 @@ label,base,offset
 @@opcode_nop_25,__placed_f47a760,6091
 @@opcode_table_25,__placed_f47a760,6124
 @@opcode_table_26,__placed_f479da0,2340
+DisableCheat,__placed_f479d90,0
 _ZN14CRunningScript25ProcessCommands2500To2599Ei,__placed_f47a760,0
 _ZN14CRunningScript25ProcessCommands2600To2699Ei,__placed_f479da0,0
 _eh_handler_479da0,__placed_x479da0,14
