@@ -606,7 +606,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     const float fDistLong = DotProduct(vDiff, mat.GetForward());
     const float fDistVert = DotProduct(vDiff, mat.GetUp());
 
-    const float fForwardSpeed = DotProduct(m_pVehicle->m_vecMoveSpeed, mat.GetForward());
+    const float fForwardSpeed = DotProduct(mat.GetForward(), m_pVehicle->m_vecMoveSpeed);
 
     const float fCarWidth = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().x;
     const float fCarLengthToFront = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().y;
@@ -616,7 +616,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     int iPedHitSide = CPedGeometryAnalyser::ComputePedHitSide(*pPed, *m_pVehicle);
 
     int iPedPushDir;
-    eWeaponType eHitType;
+    eWeaponType eHitType = WEAPONTYPE_RAMMEDBYCAR;
     if (CMaths::Abs(fDistLat) > fCarWidth * 0.99f)
     {
         if (fDistLat > 0.0f)
@@ -627,19 +627,19 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
         const float fCarLength = fForwardSpeed > 0.0f ? fCarLengthToFront : fCarLengthToBack;
         if (CMaths::Abs(fDistLong) < CMaths::Abs(fCarLength * 0.85f))
         {
+            eHitType = WEAPONTYPE_RUNOVERBYCAR;
             pPed->m_vecMoveSpeed = m_pVehicle->m_vecMoveSpeed * 0.9f;
             pPed->m_vecMoveSpeed.z = 0.0f;
             if (CLocalisation::KnockDownPeds())
                 m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(119, 0.0f);
             if (iPedHitSide == 1 || iPedHitSide == 3)
                 iPedHitSide = 0;
-            eHitType = WEAPONTYPE_RUNOVERBYCAR;
         }
-        else
-            eHitType = WEAPONTYPE_RAMMEDBYCAR;
     }
     else if (fDistVert > 0.1f)
     {
+        iPedPushDir = 4;
+        eHitType = WEAPONTYPE_RAMMEDBYCAR;
         const CMatrix &mat = m_pVehicle->GetMatrix();
         const CVector &vForward = mat.GetForward();
         const CVector &vUp = mat.GetUp();
@@ -691,19 +691,17 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
         pPed->m_vecMoveSpeed = vRiseVelocity;
 
         DamageCarBonnet(pPed);
-        iPedPushDir = 4;
-        eHitType = WEAPONTYPE_RAMMEDBYCAR;
     }
     else
     {
+        iPedPushDir = 5;
+        eHitType = WEAPONTYPE_RUNOVERBYCAR;
         pPed->m_vecMoveSpeed = m_pVehicle->m_vecMoveSpeed * 0.9f;
         pPed->m_vecMoveSpeed.z = 0.0f;
         if (iPedHitSide == 1 || iPedHitSide == 3)
             iPedHitSide = 0;
         if (CLocalisation::KnockDownPeds())
             m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(119, 0.0f);
-        iPedPushDir = 5;
-        eHitType = WEAPONTYPE_RUNOVERBYCAR;
     }
 
     CEventVehicleHitAndRun globalEvent(pPed, m_pVehicle);
@@ -716,14 +714,14 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     case 5:
         event.SetHitZone(PED_SPHERE_HEAD);
         break;
+    case 4:
+        event.SetHitZone(PED_SPHERE_MIDSECTION);
+        break;
     case 1:
         event.SetHitZone(PED_SPHERE_UPPERARM_L);
         break;
     case 3:
         event.SetHitZone(PED_SPHERE_UPPERARM_R);
-        break;
-    case 4:
-        event.SetHitZone(PED_SPHERE_MIDSECTION);
         break;
     }
     if (event.AffectsPed(pPed))
