@@ -177,10 +177,6 @@ RtQuat *RtQuatRotate(RtQuat *quat, const RwV3d *axis, RwReal angle, RwOpCombineT
     return quat;
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's compiler keeps _rwSqrt's result and factor in other places (a stack slot where cl 13 keeps
- * the x87 stack, and the other way round) and loads its products' operands in the other order (#431's float operand
- * order). */
 const RtQuat *RtQuatQueryRotate(const RtQuat *quat, RwV3d *unitAxis, RwReal *angle)
 {
     if ((NULL != quat) && (NULL != unitAxis) && (NULL != angle))
@@ -202,14 +198,13 @@ const RtQuat *RtQuatQueryRotate(const RtQuat *quat, RwV3d *unitAxis, RwReal *ang
             const RwReal invert = -factor;
 
             RwV3dScale(unitAxis, &quat->imag, invert);
-            radians = rwPI - radians;
+            *angle = (rwPI - radians) * (((RwReal)360) / rwPI);
         }
         else
         {
             RwV3dScale(unitAxis, &quat->imag, factor);
+            *angle = radians * (((RwReal)360) / rwPI);
         }
-
-        *angle = radians * (((RwReal)360) / rwPI);
     }
     else
     {
@@ -219,7 +214,6 @@ const RtQuat *RtQuatQueryRotate(const RtQuat *quat, RwV3d *unitAxis, RwReal *ang
 
     return quat;
 }
-#endif
 
 RwV3d *RtQuatTransformVectors(RwV3d *vectorsOut, const RwV3d *vectorsIn, const RwInt32 numPoints, const RtQuat *quat)
 {

@@ -14,7 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8054f0,src/RenderWare/src/pipe/p2/p2core.c,_RxClusterLockWrite,matching,208,90,,,,
 8055c0,src/RenderWare/src/pipe/p2/p2core.c,_RxClusterUnlock,matching,16,90,,,,
 8055d0,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineNodeSendConfigMsg,matching,32,90,,,,
-8055f0,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineNodeForAllConnectedOutputs,nonmatching,128,90,,,,
+8055f0,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineNodeForAllConnectedOutputs,matching,128,90,,,,
 805670,src/RenderWare/src/pipe/p2/p2core.c,__rwPipelineCheckForTramplingOfNodePrivateSpace,matching,16,90,,,,
 805680,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineNodeGetPipelineCluster,matching,48,90,,,,
 8056b0,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineClusterGetCreationAttributes,matching,16,90,,,,

@@ -137,8 +137,6 @@ void RpLightTieSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPre
     _rpLightTieFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it gives the first failure a
- * `xor eax, eax`/`ret` of its own, where cl 13 merges the two failures' returns into one. */
 static void *WorldObjectOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldObjModule.globalsOffset = offset;
@@ -503,6 +501,8 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     RpSector *spSect;
     RwV3d inf, sup;
 
+    nStack = 0;
+
     worldSphere = RpAtomicGetWorldBoundingSphere(atomic);
     inf = worldSphere->center;
     sup = worldSphere->center;
@@ -514,7 +514,6 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     sup.z += worldSphere->radius;
 
     spSect = world->rootSector;
-    nStack = 0;
 
     do
     {
@@ -554,19 +553,12 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     } while (nStack >= 0);
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it keeps the world in a
- * stack slot (a 0x11c frame) and puts the failed sync's return at the end, where cl 13 keeps it in ebx (0x118) and
- * returns early. */
 static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type)
 {
     RpAtomic *atomic = (RpAtomic *)type;
     RpWorldAtomicExt *atomicExt = WORLDATOMICEXTFROMATOMIC(atomic);
 
-    if (!atomicExt->oldSync(type))
-    {
-        return NULL;
-    }
-
+    if (atomicExt->oldSync(type))
     {
         RpWorld *world = atomicExt->world;
 
@@ -575,9 +567,11 @@ static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type)
             AtomicDestroyTies(atomic);
             WorldAttachAtomicSphere(world, atomic);
         }
+
+        return type;
     }
 
-    return type;
+    return NULL;
 }
 
 static void *WorldInitAtomicExt(void *object, RwInt32 offset, RwInt32 size)
@@ -654,7 +648,8 @@ static void LightDestroyTies(RpLight *light)
 }
 
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it keeps the world and the
- * frame in stack slots (a 0x128 frame) and saves ebx and edi later, where cl 13 keeps the world in ebx (0x11c). */
+ * frame in stack slots (a 0x128 frame) and saves ebx and edi later, where cl 13 and VC6 keep the world in ebx (0x11c).
+ * Under VC6, testing RpLightGetType without the type local or assigning world and lightFrame in the if don't move it. */
 static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
 {
     RpLight *light = (RpLight *)object;

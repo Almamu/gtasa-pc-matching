@@ -13,3 +13,10 @@ the file moved to VC6. Seen in `RwRasterCreate` (7fb230, 98 bytes off) and `_rxP
 with the inner failure keeping its own `return` (with it in the `if` and success after, not the reverse: putting success in
 the `if` moved it before the failure tail). `RwRasterSubRaster`, just before `RwRasterCreate` in `baraster.c`, already
 has that shape.
+
+More under VC6 (#1832), all matched: `WorldAtomicSync` (7507e0) as `if (oldSync(type)) { ...; return type; } return NULL;`;
+`_rpReadMaterialRights` (74d7d0) with `return NULL;` for the second failed read, where cl 13 needed `s = NULL;` (VC6 gives
+it its own `pop; ret`, returning the call's 0); `RpGeometryIsCorrectlySorted` (75d9d0) with
+`if (sum > numVertices) { *result = FALSE; return geometry; } *result = TRUE;` for the original's two epilogues, where
+`*result = (sum <= numVertices);` gives `setle`; and `RtQuatQueryRotate` (7eba80) with `*angle` stored in each branch of
+its last `if`, so each has its own epilogue.

@@ -17,4 +17,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8162f0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,_RpMatFXGetD3D9Pipeline,matching,32,90,,,,
 816310,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9VertexShaderAtomicEnvRender,nonmatching,1904,90,,,,
 816a80,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9VertexShaderAtomicDualRender,nonmatching,2160,90,,,,
-8172f0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9VertexShaderAtomicBumpMapRender,nonmatching,512,90,,,,
+8172f0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9VertexShaderAtomicBumpMapRender,matching,512,90,,,,

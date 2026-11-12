@@ -442,9 +442,10 @@ RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *i
 }
 
 #ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler keeps currentTime on the x87 stack through
- * the wrap-around loop, without testing it again first, and puts duration in time's home, where cl 13 tests before
- * the loop and goes through memory. */
+/* The SDK's rtanim.obj (48 build 9044) has the game's bytes. Under VC6 the loop is right, and what's left is the start:
+ * the original works triggered out in eax and only pushes ebp to move it there, after currentTime -= time, where VC6
+ * works it out in ebp, pushed on entry, so every later offset is 2 bytes off. Ternary and if/else forms, brackets,
+ * declaration order and setting looped later don't move it. */
 RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 {
     RtAnimAnimation *anim;

@@ -37,11 +37,6 @@ RwUInt32 RwCameraStreamGetSize(const RwCamera *camera)
     return size;
 }
 
-#ifdef NONMATCHING
-/* The SDK's babincam.obj has the game's bytes. Its compiler copies the three RwReal planes through the FPU (fld, fstp),
- * where cl moves them through integer registers, and gives each failed call its own epilogue returning the 0 it left
- * in eax, where cl jumps to a shared one with an xor eax, eax
- * (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*) */
 const RwCamera *RwCameraStreamWrite(const RwCamera *camera, RwStream *stream)
 {
     rwStreamCamera cam;
@@ -64,9 +59,9 @@ const RwCamera *RwCameraStreamWrite(const RwCamera *camera, RwStream *stream)
     v2d = &camera->viewOffset;
     cam.viewOffset = *v2d;
 
-    cam.nearPlane = camera->nearPlane;
-    cam.farPlane = camera->farPlane;
-    cam.fogPlane = camera->fogPlane;
+    cam.nearPlane = RwCameraGetNearClipPlane(camera);
+    cam.farPlane = RwCameraGetFarClipPlane(camera);
+    cam.fogPlane = RwCameraGetFogDistance(camera);
     projection = camera->projectionType;
     cam.projection = projection;
 
@@ -90,7 +85,6 @@ const RwCamera *RwCameraStreamWrite(const RwCamera *camera, RwStream *stream)
 
     return camera;
 }
-#endif
 
 RwCamera *RwCameraStreamRead(RwStream *stream)
 {

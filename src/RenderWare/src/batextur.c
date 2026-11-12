@@ -229,8 +229,9 @@ RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, 
 }
 
 #ifdef NONMATCHING
-/* The stores' order: the original has the filter mode's byte last, sharing a register with refCount's 1, then the push of the
-   registry straight after the addressing's. Fifteen orders of these statements got no closer than 11 bytes. */
+/* The stores' order: the original has the filter mode's byte last, after mask[0] and refCount (sharing a register with
+   refCount's 1). Under VC6 this order is 4 bytes off (the filter mode's byte goes before refCount and mask[0]); all 360
+   orders of the stores after the addressing, and the filter mode set before it, got no closer. */
 RwTexture *RwTextureCreate(RwRaster *raster)
 {
     RwTexture *texture;
@@ -241,11 +242,11 @@ RwTexture *RwTextureCreate(RwRaster *raster)
         texture->filterAddressing = 0;
         texture->raster = raster;
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);
-        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         texture->dict = NULL;
         texture->name[0] = 0;
-        texture->mask[0] = 0;
+        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         texture->refCount = 1;
+        texture->mask[0] = 0;
         _rwPluginRegistryInitObject(&textureTKList, texture);
     }
 

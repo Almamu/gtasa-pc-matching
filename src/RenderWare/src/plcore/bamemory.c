@@ -16,11 +16,8 @@ void _rwFreeListEnable(RwBool enabled)
     FreeListsEnabled = enabled;
 }
 
-/* FAKEMATCH (#497): static in the SDK's bamemory.obj (storage class 3) and in Android. cl 13 gives a static
-   function that's only called arguments in registers of its own choosing, where the original pushes them, and
-   RwFreeListCreateAndPreallocateSpace jumps to it with its own arguments */
-RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
-                           RwFreeList *freeList, RwUInt32 hint);
+static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
+                                  RwFreeList *freeList, RwUInt32 hint);
 
 RwFreeList *RwFreeListCreate(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment, RwUInt32 hint)
 {
@@ -55,12 +52,8 @@ static void _RwFreeListFree(RwFreeList *freeList)
     }
 }
 
-#ifdef NONMATCHING
-/* The SDK's bamemory.obj (48 build 9044) has the game's bytes. It pushes all four of ebx, ebp, esi and edi together
-   after the FreeListsEnabled test, where cl 13 pushes ebx and edi there and ebp and esi only after the early return,
-   which moves every argument's offset in between and the order of the pops: the code is otherwise the same */
-RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
-                           RwFreeList *freeList, RwUInt32 hint)
+static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment, RwUInt32 blocks,
+                                  RwFreeList *freeList, RwUInt32 hint)
 {
     RwUInt32 alignedBlockSize;
     RwUInt32 heapSize;
@@ -123,7 +116,6 @@ RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt3
 
     return freeList;
 }
-#endif
 
 RwFreeList *RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
                                                 RwInt32 numBlocksToPreallocate,
