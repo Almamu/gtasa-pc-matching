@@ -1118,28 +1118,9 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 }
 #endif
 
-/* How many constants the vertex shaders can use, at most 256 */
-#define D3D9VERTEXSHADERSETMAXCONSTANTS()                                                                              \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        _rwD3D9VertexShaderMaxConstants = _RwD3D9DeviceCaps.MaxVertexShaderConst;                                     \
-        if (_rwD3D9VertexShaderMaxConstants >= 256)                                                                    \
-        {                                                                                                              \
-            _rwD3D9VertexShaderMaxConstants = 256;                                                                     \
-        }                                                                                                              \
-    } while (0)
-
-#ifdef NONMATCHING
-/* (rw3a, VC6) `DynamicFlowControlDepth != 0` gives the original's early pop edi and register for that branch but a
-   neg/sbb where it has setle (24 against 29 instructions); no local for the version, the depth in a local, `>= 1`,
-   `0 <`, the max constants as a static __inline/__forceinline function, and a return in the last else didn't help. */
-/* Not matching, 64 bytes under VC6 (#1832): with LastVertexShaderDesc set before the constants' memset, its store and
-   the constants' come in the original's order. Left: the original pops edi right after the stores and loads
-   DynamicFlowControlDepth and DeclTypes into eax (so `and al, 0C1h`), where VC6 keeps edi for the first and uses edx
-   for the second (`and edx, -3Fh`). A ternary for D3D9UseVersion, no vertexShaderVersion local, or RwInt32 don't move it;
-   nor does the max-constants code as a static function, a braced block or a ternary. One D3D9VERTEXSHADERSETMAXCONSTANTS
-   after the chain (the else returning) gives the original's registers and early pop edi, but puts that code after the
-   chain instead of in the first branch (57 bytes) */
+/* The version chain only picks D3D9UseVersion, and the constants' limit is set once after it, under a test of the
+   version picked: VC6 threads the jumps (the 0 arm straight to the return, the others into the first arm's copy of
+   the limit), which gives the original's layout and registers. With the limit written in each arm it's 64 bytes off. */
 void
 _rpD3D9VertexShaderCacheOpen(void)
 {
@@ -1165,8 +1146,6 @@ _rpD3D9VertexShaderCacheOpen(void)
     if (vertexShaderVersion >= 0x300)
     {
         D3D9UseVersion = 25;
-
-        D3D9VERTEXSHADERSETMAXCONSTANTS();
     }
     else if (vertexShaderVersion >= 0x200)
     {
@@ -1178,8 +1157,6 @@ _rpD3D9VertexShaderCacheOpen(void)
         {
             D3D9UseVersion = 20;
         }
-
-        D3D9VERTEXSHADERSETMAXCONSTANTS();
     }
     else if (vertexShaderVersion >= 0x100)
     {
@@ -1187,15 +1164,22 @@ _rpD3D9VertexShaderCacheOpen(void)
 
         _RwD3D9DeviceCaps.DeclTypes &= ~(D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT2N | D3DDTCAPS_SHORT4N |
                                           D3DDTCAPS_USHORT2N | D3DDTCAPS_USHORT4N);
-
-        D3D9VERTEXSHADERSETMAXCONSTANTS();
     }
     else
     {
         D3D9UseVersion = 0;
     }
+
+    /* How many constants the vertex shaders can use, at most 256 */
+    if (D3D9UseVersion)
+    {
+        _rwD3D9VertexShaderMaxConstants = _RwD3D9DeviceCaps.MaxVertexShaderConst;
+        if (_rwD3D9VertexShaderMaxConstants >= 256)
+        {
+            _rwD3D9VertexShaderMaxConstants = 256;
+        }
+    }
 }
-#endif
 
 /* Whether a vector's squared length (a float, compared by its bits) is outside [min, max] */
 #define D3D9LENGTHSQOUTSIDE(v, minBits, maxBits)                                                                       \
