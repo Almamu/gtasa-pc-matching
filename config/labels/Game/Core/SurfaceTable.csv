@@ -49,6 +49,7 @@ _ZN14SurfaceInfos_c20GetSurfaceIdFromNameEPc,__placed_f55d220,0
 _ZN14SurfaceInfos_c21LoadSurfaceAudioInfosEv,__placed_f55f2b0,0
 _ZN14SurfaceInfos_c4InitEv,__placed_f55f420,0
 _ZN14SurfaceInfos_c7IsWaterEj,__placed_f55e710,0
+_sub_55D0C0,__placed_f55d0c0,0
 loc_55d130,__placed_f55d0e0,80
 loc_55d160,__placed_f55d0e0,128
 loc_55d16c,__placed_f55d0e0,140
@@ -265,4 +266,5 @@ loc_55f2e0,__placed_f55f2b0,48
 loc_55f3f8,__placed_f55f2b0,328
 loc_55f409,__placed_f55f2b0,345
 nullsub_128,__placed_f8564a0,0
+nullsub_334,__placed_f55d0d0,0
 sub_84e6e0,__placed_f84e6e0,0

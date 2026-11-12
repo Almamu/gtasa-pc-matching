@@ -1400,6 +1400,17 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
     ImmediateModeRenderStatesReStore();
 }
 
+// Android's is an inline that only clamps below; PC's is this, out of line (700be0)
+void CPostEffects::SpeedFXManualSpeedForThisFrame(float fSpeed)
+{
+    if (fSpeed < 0.0f)
+        m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+    else if (fSpeed > 1.0f)
+        m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
+    else
+        m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
+}
+
 void CPostEffects::SpeedFX(float speed)
 {
     bool bLeftView = false;

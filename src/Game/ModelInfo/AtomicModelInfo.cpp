@@ -16,6 +16,11 @@
 
 bool CDamageAtomicModelInfo::m_bCreateDamagedVersion;
 
+inline bool CBaseModelInfo::IsVisibleFromDistance(float dist)
+{
+    return m_lodDistance * TheCamera.LODDistMultiplier > dist;
+}
+
 void CAtomicModelInfo::SetAtomic(RpAtomic *pAtomic)
 {
     RpGeometry *pGeom;
@@ -78,7 +83,7 @@ void CAtomicModelInfo::DeleteRwObject()
 
 RpAtomic *CAtomicModelInfo::GetAtomicFromDistance(float dist)
 {
-    if (GetLodDistance() > dist)
+    if (IsVisibleFromDistance(dist))
         return (RpAtomic *)m_pRwObject;
 
     return NULL;

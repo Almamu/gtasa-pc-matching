@@ -23,6 +23,11 @@
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
 
+inline void CCamera::UpdateViewMatrix()
+{
+    m_viewMatrix.Update();
+}
+
 // a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
 #define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
@@ -324,11 +329,15 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
         return false;
 
     DefinedState();
-    TheCamera.m_viewMatrix.Update();
+    TheCamera.UpdateViewMatrix();
 
     CClouds::RenderSkyPolys();
 
     return true;
+}
+
+void PrintMetrics()
+{
 }
 
 void DoRWStuffEndOfFrame()
