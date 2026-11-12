@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4dbe50,src/Game/Audio/AECutsceneTrackManager.cpp,??0CAECutsceneTrackManager@@QAE@XZ,matching,16,90,,,,
+4dbe60,src/Game/Audio/AECutsceneTrackManager.cpp,??1CAECutsceneTrackManager@@QAE@XZ,matching,16,90,,,,
 4dbe70,src/Game/Audio/AECutsceneTrackManager.cpp,?PlayPreloadedCutsceneTrack@CAECutsceneTrackManager@@QAEXXZ,matching,16,90,,,,
 4dbe80,src/Game/Audio/AECutsceneTrackManager.cpp,?StopCutsceneTrack@CAECutsceneTrackManager@@QAEXXZ,matching,48,90,,,,
 4dbeb0,src/Game/Audio/AECutsceneTrackManager.cpp,?IsCutsceneTrackActive@CAECutsceneTrackManager@@QAEEXZ,matching,16,90,,,,

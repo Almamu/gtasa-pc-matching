@@ -7,6 +7,7 @@ _ZN23CAECutsceneTrackManager21IsCutsceneTrackActiveEv,__placed_f4dbeb0,0
 _ZN23CAECutsceneTrackManager22GetCutsceneTrackStatusEv,__placed_f4dbec0,0
 _ZN23CAECutsceneTrackManager26PlayPreloadedCutsceneTrackEv,__placed_f4dbe70,0
 _ZN23CAECutsceneTrackManager7ServiceEi,__placed_f4dbfb0,0
+_sub_4DBE50,__placed_f4dbe50,0
 loc_4dbe98,__placed_f4dbe80,24
 loc_4dbe9f,__placed_f4dbe80,31
 loc_4dbecf,__placed_f4dbec0,15
@@ -31,6 +32,7 @@ loc_4dc0b4,__placed_f4dbfb0,260
 loc_4dc100,__placed_f4dc0e0,32
 loc_4dc122,__placed_f4dc0e0,66
 nullsub_117,__placed_f856310,0
+nullsub_264,__placed_f4dbe60,0
 sub_4dbf60,__placed_f4dbf60,0
 sub_4dc0e0,__placed_f4dc0e0,0
 sub_84c4f0,__placed_f84c4f0,0

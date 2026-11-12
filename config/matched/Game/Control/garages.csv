@@ -6,6 +6,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 447020,src/Game/Control/garages.cpp,?SetBodyDirtLevel@CVehicle@@QAEXM@Z,matching,16,90,,,,
 447060,src/Game/Control/garages.cpp,?SetState@CGarage@@QAEXE@Z,matching,16,90,,,,
 447070,src/Game/Control/garages.cpp,?GetState@CGarage@@QAEEXZ,matching,16,90,,,,
+447080,src/Game/Control/garages.cpp,?GetHandlingId@CVehicleModelInfo@@QBEHXZ,matching,16,90,,,,
+447090,src/Game/Control/garages.cpp,?GetVehicleColour@CVehicleModelInfo@@SAAAURwRGBA@@H@Z,matching,16,90,,,,
 4470a0,src/Game/Control/garages.cpp,?SetComponentsToUse@CVehicleModelInfo@@SAXCC@Z,matching,32,90,,,,
 4470c0,src/Game/Control/garages.cpp,?GetIsGarageDoor@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
 4470e0,src/Game/Control/garages.cpp,??0CGarage@@QAE@XZ,matching,48,90,,,,

@@ -41,5 +41,6 @@ mov byte ptr ds:[_ZN17CStuntJumpManager9m_bActiveE], 1
 mov dword ptr fs:[0], ecx
 add esp, 010h
 ret
+db 051h
 .text ends
 end

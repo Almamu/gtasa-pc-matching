@@ -1053,10 +1053,9 @@ inline void CCamera::PersistFOV(bool bSet)
 }
 
 // this is what emits this file's copies of CCamera's PersistLookAt, PersistPosition, PersistFOV,
-// IsCamTrackScriptRunning and IsCamMoveScriptRunning, CPhysical's SetMass, GetMass and SetTurnMass and
-// CDoor::RetDoorAngle (474560 to 474580, 4745a0 to 4745c0, 4745f0, 474870, 4748a0). 2313 reads m_fTurnMass itself:
-// Android's GetTurnMass in Physical.h flipped CStats::ConstructStatLine (see CCamera's helpers above), so its copy
-// (4745d0) stays in asm.
+// IsCamTrackScriptRunning and IsCamMoveScriptRunning, CPhysical's SetMass, GetMass, SetTurnMass and GetTurnMass,
+// CVehicleModelInfo::GetNumPossibleColours and CDoor::RetDoorAngle (474560 to 474580, 4745a0 to 4745d0, 4745f0, 4746d0,
+// 474870, 4748a0)
 // Android's, with PC's differences: 2302 asks CHud::HelpMessageShown (Android asks the touch interface's help widget)
 // and 2381 goes through LatestCmpFlagResult; 2303 sets the flag only when CheckDamagedWeaponType says so; 2305, 2369
 // and 2395 assign per branch; 2363 and 2374 convert to bool; 2380 zeroes the position and heading before testing for
@@ -1176,7 +1175,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
     case 2313:  // COMMAND_GET_OBJECT_TURN_MASS
         CollectParameters(1);
         pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        *(float *)&ScriptParams[0] = pObject->m_fTurnMass;
+        *(float *)&ScriptParams[0] = pObject->GetTurnMass();
         StoreParameters(1);
         return 0;
     case 2314:  // COMMAND_IS_PLAYBACK_FOR_CAR_PAUSED
@@ -2273,7 +2272,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
-        ScriptParams[0] = pModelInfo->m_numPossibleColours;
+        ScriptParams[0] = pModelInfo->GetNumPossibleColours();
         StoreParameters(1);
     }
         return 0;
