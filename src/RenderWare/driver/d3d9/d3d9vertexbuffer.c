@@ -65,16 +65,12 @@ static RwUInt32 OffSetDynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAG
 static RwUInt32 SizeDynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER];
 static LPDIRECT3DVERTEXBUFFER9 DynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER];
 
-#ifdef NONMATCHING
-/* Order: cl moves the loads and stores of the file statics (StrideList's new head, DefaultVBSize) where the 9044
-   compiler keeps them in source order. As externs they come in order, but the free part's update still differs: the
-   original re-reads freelist->offset after the store through `offset` and takes size as size + old offset - new
-   offset, where cl subtracts size, and its test of the new size is `ja` where cl has `jne` */
 RwBool
 RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, RwUInt32 *offset)
 {
     _rwD3D9StrideEntry *strideList;
     _rwD3D9FreeVBEntry *freelist;
+    RwUInt32 newOffset;
 
     /* Find the list of this stride */
     strideList = StrideList;
@@ -135,8 +131,8 @@ RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, Rw
         }
 
         /* At the start of the free list */
-        freelist->prev = NULL;
         freelist->next = strideList->freelist;
+        freelist->prev = NULL;
 
         if (strideList->freelist)
         {
@@ -157,8 +153,9 @@ RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, Rw
     *vertexBuffer = freelist->vertexBuffer;
     *offset = freelist->offset;
 
-    freelist->offset += size;
-    freelist->size -= size;
+    newOffset = *offset + size;
+    freelist->size -= newOffset - freelist->offset;
+    freelist->offset = newOffset;
 
     if (freelist->size <= 0)
     {
@@ -182,11 +179,14 @@ RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, Rw
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
-/* The 9044 compiler's prologue: the original pushes ebx, esi and edi on entry, before the search for the stride's list
-   and its early return, where cl only pushes them past it, so the frame offsets differ */
+/* Draft, 4 instructions off under VC6 (185 bytes from the shift): the search for the stride's list jumps, when
+   StrideList is NULL, to the new free part's epilogue in the original, where VC6 shares the not-found return's (so the
+   original's je is long, and each of the two blocks schedules its last store against pop edi the other way round).
+   Writing next before prev as RwD3D9CreateVertexBuffer does fixed the new part's stores (rw3b); a for loop, the
+   search's test in the while, StrideList at the declaration, and the rest under `if (strideList != NULL)` (with the
+   new part's return or an else) change nothing */
 void
 RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, RwUInt32 offset)
 {
@@ -234,8 +234,8 @@ RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, Rw
         freelist->size = size;
         freelist->vertexBuffer = (LPDIRECT3DVERTEXBUFFER9)vertexBuffer;
 
-        freelist->prev = NULL;
         freelist->next = strideList->freelist;
+        freelist->prev = NULL;
 
         if (strideList->freelist)
         {
