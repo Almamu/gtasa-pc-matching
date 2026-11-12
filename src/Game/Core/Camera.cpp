@@ -3057,12 +3057,12 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     CVector FrontHor = Front;
     FrontHor.z = 0.0f;
     FrontHor.Normalise();
-    float DotPr = DotProduct(MainSpeed, FrontHor);
+    float DotPr = (DotProduct(MainSpeed, FrontHor));
     if (DotPr < -0.13f)
     {
         CVector OtherSpeed = p2ndCar->m_vecMoveSpeed;
         FrontHor = -FrontHor;
-        float DotPr2 = DotProduct(OtherSpeed, FrontHor);
+        float DotPr2 = (DotProduct(OtherSpeed, FrontHor));
         if (DotPr < DotPr2)
         {
             CarWeAreFocussingOn = (CarWeAreFocussingOn + 1) & 1;
@@ -12610,7 +12610,6 @@ void CCamera::CamControl()
 }
 #endif
 
-#ifdef NONMATCHING
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
 #include "../Animation/CutsceneMgr.h"
@@ -12623,8 +12622,6 @@ static float DrunkRotation;
 // PC's differences from Android's: fades are only processed while they run, the LOD and generation distances aren't
 // scaled further, the shake's force is scaled in place, the closest the camera may come to the player while
 // interpolating is a static (8ccf20, 1.3) and PC clears a flag of its own (b70143) when it isn't interpolating
-// 9 bytes off: in the first interpolation branch the original loads FinalSource.z one instruction before the FOV's
-// fadd, cl after it
 void CCamera::Process()
 {
     ResetMadeInvisibleObjects();
@@ -12802,7 +12799,7 @@ void CCamera::Process()
                 }
             }
             m_vecUpWhenInterPol = m_cvecStartingUpForInterPol + m_cvecUpSpeedAtStartInter * InterValue;
-            m_fFOVWhenInterPol = m_fStartingFOVForInterPol + InterValue * m_fFOVSpeedAtStartInter;
+            m_fFOVWhenInterPol = m_fStartingFOVForInterPol + (InterValue * m_fFOVSpeedAtStartInter);
 
             FinalSource = m_vecSourceWhenInterPol;
             FinalFront = TempTargetWhenInterPol - FinalSource;
@@ -13073,7 +13070,6 @@ void CCamera::Process()
     else
         CWeather::UnderWaterness = 0.0f;
 }
-#endif
 
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
 CIdleCam gIdleCam;
