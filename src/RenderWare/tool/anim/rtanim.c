@@ -154,9 +154,6 @@ RwBool RtAnimAnimationDestroy(RtAnimAnimation *animation)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler inlines RtAnimAnimationStreamRead here,
- * with RtAnimGetInterpolatorInfo and RtAnimAnimationCreate in it, where cl 13 calls it. */
 RtAnimAnimation *RtAnimAnimationRead(const RwChar *filename)
 {
     RtAnimAnimation *pAnimation;
@@ -179,11 +176,7 @@ RtAnimAnimation *RtAnimAnimationRead(const RwChar *filename)
 
     return pAnimation;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler inlines RtAnimAnimationStreamWrite here,
- * where cl 13 calls it. */
 RwBool RtAnimAnimationWrite(const RtAnimAnimation *animation, const RwChar *filename)
 {
     RwStream *pStream;
@@ -200,11 +193,7 @@ RwBool RtAnimAnimationWrite(const RtAnimAnimation *animation, const RwChar *file
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler saves the four registers at the top and
- * gives each early return its own epilogue, where cl 13 saves them late and shares one. */
 RtAnimAnimation *RtAnimAnimationStreamRead(RwStream *stream)
 {
     RwInt32 streamVersion;
@@ -261,11 +250,7 @@ RtAnimAnimation *RtAnimAnimationStreamRead(RwStream *stream)
 
     return pAnimation;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler gives each early return its own epilogue
- * and returns the failed write's 0 as it is, where cl 13 joins them on one `xor eax, eax`. */
 RwBool RtAnimAnimationStreamWrite(const RtAnimAnimation *animation, RwStream *stream)
 {
     RwInt32 streamVersion = rtANIMSTREAMCURRENTVERSION;
@@ -301,7 +286,6 @@ RwBool RtAnimAnimationStreamWrite(const RtAnimAnimation *animation, RwStream *st
 
     return TRUE;
 }
-#endif
 
 RwInt32 RtAnimAnimationStreamGetSize(const RtAnimAnimation *animation)
 {
@@ -331,9 +315,6 @@ RwUInt32 RtAnimAnimationGetNumNodes(const RtAnimAnimation *animation)
     return numNodes;
 }
 
-/* FAKEMATCH (#1771): cl 13 inlines this into RtAnimInterpolatorCreateSubInterpolator and RtAnimAnimationMakeDelta,
- * where the SDK's rtanim.obj (48 build 9044) and the game call it */
-#pragma auto_inline(off)
 RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize)
 {
     void *ptr;
@@ -368,17 +349,12 @@ RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterp
 
     return anim;
 }
-#pragma auto_inline(on)
 
 void RtAnimInterpolatorDestroy(RtAnimInterpolator *anim)
 {
     RwFree(anim);
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler stores currentTime's 0.0f from the loop
- * counter's zero register and reuses the numNodes it loaded for the loop test in the next (i + numNodes), where cl
- * 13 stores an immediate and loads numNodes again. */
 RwBool RtAnimInterpolatorSetCurrentAnim(RtAnimInterpolator *animI, RtAnimAnimation *anim)
 {
     RtAnimInterpolatorInfo *interpInfo;
@@ -425,7 +401,6 @@ RwBool RtAnimInterpolatorSetCurrentAnim(RtAnimInterpolator *animI, RtAnimAnimati
 
     return TRUE;
 }
-#endif
 
 RwBool RtAnimInterpolatorSetKeyFrameCallBacks(RtAnimInterpolator *anim, RwInt32 keyFrameTypeID)
 {
@@ -458,9 +433,6 @@ void RtAnimInterpolatorSetAnimCallBack(RtAnimInterpolator *anim, RtAnimCallBack 
     anim->pAnimCallBackData = data;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler loads inAnim into edx before the pushes
- * and takes esi with a lea, where cl 13 loads esi itself. Registers only. */
 RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim)
 {
     memcpy(rtANIMGETINTERPFRAME(outAnim, 0), rtANIMGETINTERPFRAME(inAnim, 0),
@@ -468,12 +440,12 @@ RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *i
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler keeps currentTime on the x87 stack through
- * the wrap-around loop, without testing it again first, and puts duration in time's home, where cl 13 tests before
- * the loop and goes through memory. */
+/* The SDK's rtanim.obj (48 build 9044) has the game's bytes. Under VC6 the loop is right, and what's left is the start:
+ * the original works triggered out in eax and only pushes ebp to move it there, after currentTime -= time, where VC6
+ * works it out in ebp, pushed on entry, so every later offset is 2 bytes off. Ternary and if/else forms, brackets,
+ * declaration order and setting looped later don't move it. */
 RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 {
     RtAnimAnimation *anim;
@@ -551,9 +523,11 @@ RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *interp, RwReal time)
 #endif
 
 #ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; its compiler copies animCallBackTime into interp's home
- * and keeps it and currentTime on the x87 stack through the wrap-around loop, where cl 13 compares with memory, with
- * another frame and other registers. */
+/* Not matching, 281 bytes (422 with Android's text): under VC6 the wrap-around loop on a local, the SDK's
+ * RtAnimKeyFrameInterpolateMacro (which passes the time through the x87 stack) and keyFrame1 taken from keyFrame2 give the
+ * original's code and size. Left: VC6 keeps numNodes in ebp and triggered on the stack, where the original keeps
+ * triggered in ebp and numNodes on the stack, and uses a zero register for looped and triggered's stores. The order of
+ * the declarations doesn't move it. */
 RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
 {
     if (time > 0.0f)
@@ -563,7 +537,7 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
         RwInt32 numNodes = interp->numNodes;
         RwBool triggered;
         RwBool looped = FALSE;
-        RwInt32 interpFrameIndex = 0;
+        RwInt32 interpFrameIndex;
         RtAnimInterpFrameHeader *interpFrame;
         void *endGuard;
 
@@ -574,19 +548,19 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
 
         if (interp->currentTime > duration)
         {
-            RwReal saveTime;
-
-            while (interp->currentTime > duration)
-            {
-                interp->currentTime -= duration;
-                triggered |= (interp->currentTime >= interp->animCallBackTime);
-            }
-
-            saveTime = interp->currentTime;
-            RtAnimInterpolatorSetCurrentAnim(interp, anim);
-            interp->currentTime = saveTime;
+            RwReal saveTime = interp->currentTime;
 
             looped = TRUE;
+
+            do
+            {
+                saveTime -= duration;
+                triggered |= (saveTime >= interp->animCallBackTime);
+            } while (saveTime > duration);
+
+            interp->currentTime = saveTime;
+            RtAnimInterpolatorSetCurrentAnim(interp, anim);
+            interp->currentTime = saveTime;
         }
 
         if (!interp->pNextFrame)
@@ -600,6 +574,7 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
         endGuard = (RwUInt8 *)anim->pFrames + anim->numFrames * interp->currentAnimKeyFrameSize;
 
         /* Android tests its RunUVAnim here: PC always moves to the next key frames */
+        interpFrameIndex = 0;
         while (interp->pNextFrame < endGuard)
         {
             RtAnimKeyFrameHeader *prevFrame;
@@ -622,7 +597,7 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
                 }
             } while (interpFrame->keyFrame2 != prevFrame);
 
-            interpFrame->keyFrame1 = prevFrame;
+            interpFrame->keyFrame1 = interpFrame->keyFrame2;
             interpFrame->keyFrame2 = (RtAnimKeyFrameHeader *)interp->pNextFrame;
 
             interp->pNextFrame = (RwUInt8 *)interp->pNextFrame + interp->currentAnimKeyFrameSize;
@@ -631,8 +606,8 @@ RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *interp, RwReal time)
         interpFrame = (RtAnimInterpFrameHeader *)rtANIMGETINTERPFRAME(interp, 0);
         for (interpFrameIndex = 0; interpFrameIndex < numNodes; interpFrameIndex++)
         {
-            interp->keyFrameInterpolateCB(interpFrame, interpFrame->keyFrame1, interpFrame->keyFrame2,
-                                          interp->currentTime, interp->pCurrentAnim->customData);
+            RtAnimKeyFrameInterpolateMacro(interp, interpFrame, interpFrame->keyFrame1, interpFrame->keyFrame2,
+                                           interp->currentTime);
 
             interpFrame = (RtAnimInterpFrameHeader *)((RwUInt8 *)interpFrame + interp->currentInterpKeyFrameSize);
         }
@@ -785,10 +760,7 @@ RtAnimInterpolator *RtAnimInterpolatorCreateSubInterpolator(RtAnimInterpolator *
     return anim;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rtanim.obj (48 build 9044) has the game's bytes; only the frame differs: its compiler spills two values
- * into outAnim's and inAnim1's homes, where cl 13 takes outAnim's and a slot of its own (push ecx). `== TRUE` is
- * what gives the original's `mov eax, 1` and `cmp`. */
+/* `== TRUE` is what gives the original's `mov eax, 1` and `cmp` */
 RwBool RtAnimInterpolatorBlendSubInterpolator(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim1,
                                               RtAnimInterpolator *inAnim2, RwReal alpha)
 {
@@ -843,7 +815,6 @@ RwBool RtAnimInterpolatorBlendSubInterpolator(RtAnimInterpolator *outAnim, RtAni
 
     return TRUE;
 }
-#endif
 
 RwBool RtAnimInterpolatorAddSubInterpolator(RtAnimInterpolator *outAnim, RtAnimInterpolator *mainAnim,
                                             RtAnimInterpolator *subAnim)

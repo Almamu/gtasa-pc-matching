@@ -11,3 +11,7 @@ Interpolates too.
 **Try:** unsolved. Writing the body out by hand gives the right calls: `RenderWaterRectangle` then comes within 5 bytes,
 the original keeping the split line in a local it reloads for the second `RenderWaterRectangle` (a local in the source
 makes cl merge the two branches instead). Both stay drafts.
+
+**Solved (2026-11-12, fm13):** define the callee after its caller, as Android does: see
+[2026-11-12-0102](2026-11-12-0102-a-callee-defined-after-its-caller-is-inlined-before-its-own-inlines.md).
+RenderWaterRectangle matches that way; RenderHighDetailWaterRectangle gets the calls but stays a draft for its frame.

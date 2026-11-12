@@ -150,10 +150,12 @@ void CHud::Shutdown()
 }
 
 #ifdef NONMATCHING
-// The same instructions as the original, but cl stores unk_baa468 and the odd-job offsets (0.0f) from edx where they
-// are stored with eax right after the rep stosd blocks, and puts xor edx, edx ahead of push edi. With the counters
-// declared float the stores went to eax and only the prologue differed, but the counters are 16-bit and bytes
-// (DrawMissionTimers). Tried: the statement order, memsets first, a memset for CounterFlashTimer, one loop or two
+// 12 bytes off (2026-11-11 p2e; was 158): the three float zeroings written right after the help-message memsets
+// get stored from eax, as in the original (anywhere else cl stores them from edx); left, cl zeroes eax before edx
+// and stores the odd-job offsets before the BigMessageInUse loop's rep stosd where the original stores them after
+// the counters' (tried every order of the three, the loops next to them, the other memsets moved up, chained
+// assignments, `= 0`). Older notes: with the counters declared float the stores went to eax, but the counters are
+// 16-bit and bytes (DrawMissionTimers); also tried a memset for CounterFlashTimer, one loop or two
 void CHud::ReInitialise()
 {
     Int32 Counter;
@@ -161,6 +163,9 @@ void CHud::ReInitialise()
     memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
     memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
     memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
+    unk_baa468 = 0.0f;
+    OddJob2XOffset = 0.0f;
+    OddJob2OffTimer = 0.0f;
 
     m_Wants_To_Draw_Hud = true;
     m_Wants_To_Draw_3dMarkers = true;
@@ -176,7 +181,6 @@ void CHud::ReInitialise()
     CHud__HelpMessageSound = false;
     statid = 0;
     unk_baa46c = 1000;
-    unk_baa468 = 0.0f;
     CHud__HelpMessagePermanence = false;
     CHud__HelpMessageDisplayTime = 1.0f;
     textBoxWidth = 200.0f;
@@ -213,8 +217,6 @@ void CHud::ReInitialise()
 
     OddJob2On = 0;
     OddJob2Timer = 0;
-    OddJob2XOffset = 0.0f;
-    OddJob2OffTimer = 0.0f;
 
     m_LastTimeEnergyLost = CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost;
     m_EnergyLostTimer = 0;

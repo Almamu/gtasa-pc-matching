@@ -137,8 +137,6 @@ void RpLightTieSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPre
     _rpLightTieFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it gives the first failure a
- * `xor eax, eax`/`ret` of its own, where cl 13 merges the two failures' returns into one. */
 static void *WorldObjectOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldObjModule.globalsOffset = offset;
@@ -233,9 +231,6 @@ static RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *cameraExt, RwInt32 nNum
     return TRUE;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and its compiler adds the
- * extension's offset to the object once and addresses the members from the sum, where cl 13 folds the offset into each
- * address, and it stores the camera back into its argument's slot before the tail call. */
 static RwCamera *WorldCameraBeginUpdate(RwCamera *camera)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -246,8 +241,6 @@ static RwCamera *WorldCameraBeginUpdate(RwCamera *camera)
     return cameraExt->oldBeginUpdate(camera);
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads RwEngineInstance
- * first and adds the extension's offset to the camera, where cl 13 folds the offset into the jump's address. */
 static RwCamera *WorldCameraEndUpdate(RwCamera *camera)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -499,9 +492,7 @@ static void AtomicDestroyTies(RpAtomic *atomic)
 }
 
 /* Ties the atomic to every world sector its bounding sphere's box reaches (PC's sectors have only the one list of
- * atomics).
- * FAKEMATCH (#473): the SDK's compiler inlines this into WorldAtomicSync, and cl 13 only does when it's __forceinline
- * */
+ * atomics) */
 static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
 {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];
@@ -509,6 +500,8 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     const RwSphere *worldSphere;
     RpSector *spSect;
     RwV3d inf, sup;
+
+    nStack = 0;
 
     worldSphere = RpAtomicGetWorldBoundingSphere(atomic);
     inf = worldSphere->center;
@@ -521,7 +514,6 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     sup.z += worldSphere->radius;
 
     spSect = world->rootSector;
-    nStack = 0;
 
     do
     {
@@ -561,19 +553,12 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
     } while (nStack >= 0);
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it keeps the world in a
- * stack slot (a 0x11c frame) and puts the failed sync's return at the end, where cl 13 keeps it in ebx (0x118) and
- * returns early. */
 static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type)
 {
     RpAtomic *atomic = (RpAtomic *)type;
     RpWorldAtomicExt *atomicExt = WORLDATOMICEXTFROMATOMIC(atomic);
 
-    if (!atomicExt->oldSync(type))
-    {
-        return NULL;
-    }
-
+    if (atomicExt->oldSync(type))
     {
         RpWorld *world = atomicExt->world;
 
@@ -582,9 +567,11 @@ static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type)
             AtomicDestroyTies(atomic);
             WorldAttachAtomicSphere(world, atomic);
         }
+
+        return type;
     }
 
-    return type;
+    return NULL;
 }
 
 static void *WorldInitAtomicExt(void *object, RwInt32 offset, RwInt32 size)
@@ -661,7 +648,8 @@ static void LightDestroyTies(RpLight *light)
 }
 
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it keeps the world and the
- * frame in stack slots (a 0x128 frame) and saves ebx and edi later, where cl 13 keeps the world in ebx (0x11c). */
+ * frame in stack slots (a 0x128 frame) and saves ebx and edi later, where cl 13 and VC6 keep the world in ebx (0x11c).
+ * Under VC6, testing RpLightGetType without the type local or assigning world and lightFrame in the if don't move it. */
 static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
 {
     RpLight *light = (RpLight *)object;
@@ -1024,9 +1012,7 @@ RpWorld *RpWorldAddAtomic(RpWorld *world, RpAtomic *atomic)
     return world;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldRemoveClumpAtomic, and cl 13 only does when it's
- * __forceinline */
-__forceinline RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic)
+RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic)
 {
     RpWorldAtomicExt *atomicExt = WORLDATOMICEXTFROMATOMIC(atomic);
 
@@ -1049,9 +1035,6 @@ RpWorld *RpAtomicGetWorld(const RpAtomic *atomic)
     return atomicExt->world;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads the atomic into eax
- * and reloads it for the return, where cl 13 keeps it in ecx and gives the empty list a return of its own. */
 RpAtomic *RpAtomicForAllWorldSectors(RpAtomic *atomic, RpWorldSectorCallBack callback, void *data)
 {
     RwLLLink *cur, *end;
@@ -1065,18 +1048,14 @@ RpAtomic *RpAtomicForAllWorldSectors(RpAtomic *atomic, RpWorldSectorCallBack cal
 
         if (!callback(tie->worldSector, data))
         {
-            break;
+            return atomic;
         }
         cur = next;
     }
 
     return atomic;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads the sector before
- * saving the registers and takes the list's address with lea, where cl 13 loads it after and adds. */
 /* PC's sectors have only the one list of atomics, so this is RpWorldSectorForAllCollisionAtomics */
 RpWorldSector *RpWorldSectorForAllAtomics(RpWorldSector *sector, RpAtomicCallBack callback, void *data)
 {
@@ -1112,11 +1091,7 @@ RpWorldSector *RpWorldSectorForAllAtomics(RpWorldSector *sector, RpAtomicCallBac
 
     return sector;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads the sector before
- * saving the registers and takes the list's address with lea, where cl 13 loads it after and adds. */
 RpWorldSector *RpWorldSectorForAllCollisionAtomics(RpWorldSector *sector, RpAtomicCallBack callback, void *data)
 {
     RwLLLink *cur, *end;
@@ -1151,11 +1126,7 @@ RpWorldSector *RpWorldSectorForAllCollisionAtomics(RpWorldSector *sector, RpAtom
 
     return sector;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it unlinks the dummy tie
- * before restoring the registers on the sector loop's early return, where cl 13 interleaves them. */
 RpWorldSector *RpWorldSectorForAllLights(RpWorldSector *sector, RpLightCallBack callback, void *data)
 {
     RwLLLink *cur, *end;
@@ -1219,7 +1190,6 @@ RpWorldSector *RpWorldSectorForAllLights(RpWorldSector *sector, RpLightCallBack 
 
     return sector;
 }
-#endif
 
 static RpAtomic *WorldAddClumpAtomic(RpAtomic *atomic, void *data)
 {
@@ -1280,9 +1250,7 @@ static RpAtomic *WorldRemoveClumpAtomic(RpAtomic *atomic, void *data)
     return atomic;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldRemoveClumpLight, and cl 13 only does when it's
- * __forceinline */
-__forceinline RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light)
+RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light)
 {
     RpWorldLightExt *lightExt = WORLDLIGHTEXTFROMLIGHT(light);
 
@@ -1349,9 +1317,6 @@ RpWorld *RpWorldRemoveClump(RpWorld *world, RpClump *clump)
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it gives the early return an
- * epilogue of its own and calls the callback from ebp, where cl 13 shares one and calls it from the stack. */
 RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack callback, void *data)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -1364,14 +1329,14 @@ RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack
     {
         if (!callback(*frustumSectors, data))
         {
-            break;
+            /* PC returns here, from an epilogue of its own (Android breaks) */
+            return camera;
         }
         frustumSectors++;
     }
 
     return camera;
 }
-#endif
 
 RpWorld *RpClumpGetWorld(const RpClump *clump)
 {
@@ -1515,9 +1480,6 @@ RpWorld *RpLightGetWorld(const RpLight *light)
     return lightExt->world;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it saves all four registers
- * on entry, where cl 13 saves ebx, ebp and edi only around the tie loop. */
 RpLight *RpLightForAllWorldSectors(RpLight *light, RpWorldSectorCallBack callback, void *data)
 {
     if (RpLightGetType(light) < rpLIGHTPOINT)
@@ -1545,7 +1507,7 @@ RpLight *RpLightForAllWorldSectors(RpLight *light, RpWorldSectorCallBack callbac
             next = rwLLLinkGetNext(cur);
             if (!callback(tie->sect, data))
             {
-                break;
+                return light;
             }
             cur = next;
         }
@@ -1553,4 +1515,3 @@ RpLight *RpLightForAllWorldSectors(RpLight *light, RpWorldSectorCallBack callbac
 
     return light;
 }
-#endif

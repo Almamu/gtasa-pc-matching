@@ -10,19 +10,19 @@
    48 build 9044, which has the game's bytes). Android's OpenGL driver has its own, so only the names and signatures
    come from the SDK, and the bodies come from the asm */
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's skind3d9pipesshared.obj (48 build 9044) has the game's bytes, which insert numTexCoords with
-   xor/and/xor where cl 13 has and/or, and keep fogEnabled in desc's argument slot and fogType in object's, where cl swaps
-   the two slots. The flow is the same */
 void
 _rpD3D9SkinVertexShaderBeginCallBack(void *object, RwUInt32 type, _rpD3D9VertexShaderDescriptor *desc)
 {
-    const RpAtomic *atomic = (const RpAtomic *)object;
-    const RpGeometry *geometry = atomic->geometry;
-    const RwUInt32 flags = geometry->flags;
+    const RpAtomic *atomic;
+    const RpGeometry *geometry;
+    RwUInt32 flags;
     RwBool fogEnabled;
 
     *(RwUInt32 *)desc = 0;
+
+    atomic = (const RpAtomic *)object;
+    geometry = atomic->geometry;
+    flags = geometry->flags;
 
     desc->numTexCoords = geometry->numTexCoordSets;
 
@@ -66,7 +66,6 @@ _rpD3D9SkinVertexShaderBeginCallBack(void *object, RwUInt32 type, _rpD3D9VertexS
         }
     }
 }
-#endif
 
 static RwBool
 _rxSkinD3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)

@@ -432,7 +432,24 @@ public:
     bool m_bCameraJustRestored;  // 0x1c
     bool m_bcutsceneFinished;  // 0x1d
     bool m_bCullZoneChecksOn;  // 0x1e: Init
+#ifdef NONMATCHING
+    // members only the drafts (Process, TryToStartNewCamMode, CamControl) use: any more declarations here flip
+    // Stats.cpp's and PedGroup.cpp's pad-tuned functions, so the matching build keeps the pads until they match
+    // PC-only, no Android counterparts: CamControl's first-person-on-foot flags (0x1f keeps the ped in MODE_1STPERSON
+    // until he moves or the input times out; 0x20 is set when he leaves it by targeting). TaskPlayer.cpp reads 0x20 as
+    // _pad1f[1], so the pad stays as the other side of a union
+    union
+    {
+        uint8 _pad1f[0x21 - 0x1f];
+        struct
+        {
+            bool field_1f;  // 0x1f
+            bool field_20;  // 0x20
+        };
+    };
+#else
     uint8 _pad1f[0x21 - 0x1f];  // 0x1f: not declared yet
+#endif
     bool m_bIdleOn;  // 0x21
     bool m_bInATunnelAndABigVehicle;  // 0x22
     bool m_bInitialNodeFound;  // 0x23: Init
@@ -446,7 +463,11 @@ public:
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
     bool m_bMoveCamToAvoidGeom;  // 0x2d
+#ifdef NONMATCHING
+    bool m_bObbeCinematicPedCamOn;  // 0x2e: CamControl
+#else
     uint8 _pad2e[0x2f - 0x2e];  // 0x2e: not declared yet
+#endif
     bool m_bObbeCinematicCarCamOn;  // 0x2f
     bool m_bRestoreByJumpCut;  // 0x30
     // two bytes on from Android's here: its bools from m_bUseNearClipScript on are two places later
@@ -489,7 +510,11 @@ public:
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
     UInt32 m_uiCamShakeStart;  // 0x5c
+#ifdef NONMATCHING
+    UInt32 m_uiFirstPersonCamLastInputTime;  // 0x60: CamControl
+#else
     uint8 _pad60[0x64 - 0x60];  // 0x60: not declared yet
+#endif
     UInt32 m_uiLongestTimeInMill;  // 0x64: Init
     uint8 _pad68[0x6c - 0x68];  // 0x68: not declared yet
     UInt32 m_uiTimeLastChange;  // 0x6c
@@ -539,7 +564,12 @@ public:
     float m_fAlphaDuringInterPol;  // 0x100
     float m_fBetaDuringInterPol;  // 0x104
     float m_fBetaSpeedAtStartInter;  // 0x108: StartTransition
+#ifdef NONMATCHING
+    float m_fBetaWhenInterPol;  // 0x10c
+    float m_fFOVWhenInterPol;  // 0x110: Process
+#else
     uint8 _pad10c[0x114 - 0x10c];  // 0x10c: not declared yet
+#endif
     float m_fFOVSpeedAtStartInter;  // 0x114: StartTransition
     float m_fStartingBetaForInterPol;  // 0x118
     float m_fStartingAlphaForInterPol;  // 0x11c
@@ -568,10 +598,18 @@ public:
     CCam Cams[3];  // 0x174
     class CGarage *pToGarageWeAreIn;  // 0x81c
     class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820
+#ifdef NONMATCHING
+    CQueuedMode m_PlayerMode;  // 0x824: CamControl
+#else
     uint8 _pad824[0x830 - 0x824];  // 0x824: not declared yet
+#endif
     CQueuedMode PlayerWeaponMode;  // 0x830
     CVector m_PreviousCameraPosition;  // 0x83c: Init
+#ifdef NONMATCHING
+    CVector m_RealPreviousCameraPosition;  // 0x848: Process
+#else
     uint8 _pad848[0x854 - 0x848];  // 0x848: not declared yet
+#endif
     CVector m_cvecAimingTargetCoors;  // 0x854
     CVector m_vecFixedModeVector;  // 0x860
     CVector m_vecFixedModeSource;  // 0x86c
@@ -583,7 +621,13 @@ public:
     CVector m_cvecSourceSpeedAtStartInter;  // 0x8b4
     CVector m_cvecTargetSpeedAtStartInter;  // 0x8c0
     CVector m_cvecUpSpeedAtStartInter;  // 0x8cc
+#ifdef NONMATCHING
+    CVector m_vecSourceWhenInterPol;  // 0x8d8: Process
+    CVector m_vecTargetWhenInterPol;  // 0x8e4
+    CVector m_vecUpWhenInterPol;  // 0x8f0
+#else
     uint8 _pad8d8[0x8fc - 0x8d8];  // 0x8d8: not declared yet
+#endif
     CVector m_vecClearGeometryVec;  // 0x8fc: AvoidTheGeometry
     CVector m_vecGameCamPos;  // 0x908
     CVector SourceDuringInter;  // 0x914
@@ -711,6 +755,10 @@ public:
     void CalculateDerivedValues(bool bMirror, bool bUpdateOrientation);
     void Init();
     void Process();
+#ifdef NONMATCHING
+    // only drafts use it (see CCam's)
+    void CamControl();
+#endif
     void ProcessFade();
     void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();

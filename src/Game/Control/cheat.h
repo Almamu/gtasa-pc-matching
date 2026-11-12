@@ -159,10 +159,10 @@ public:
             BeachPartyCheat();
 
         if (m_aCheatsActive[ALLCARSARESHIT_CHEAT] && exception != ALLCARSARESHIT_CHEAT)
-            m_aCheatsActive[ALLCARSARESHIT_CHEAT] = false;
+            AllCarsAreShitCheat();
 
         if (m_aCheatsActive[ALLCARSAREGREAT_CHEAT] && exception != ALLCARSAREGREAT_CHEAT)
-            m_aCheatsActive[ALLCARSAREGREAT_CHEAT] = false;
+            AllCarsAreGreatCheat();
 
         if (m_aCheatsActive[FUNHOUSE_CHEAT] && exception != FUNHOUSE_CHEAT)
             FunhouseCheat();

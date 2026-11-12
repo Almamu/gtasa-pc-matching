@@ -37,11 +37,6 @@ _rpD3D9VertexDeclarationGetSize(RwUInt32 type)
     return D3D9VertexTypeSize[type];
 }
 
-#ifdef NONMATCHING
-/* The 9044 compiler's registers: the original keeps the declaration in ecx and reaches the first Type with
-   lea edx, [ecx + 4] and mov cl, [ecx + 4], where cl loads it into edx and adds 4. An index (element[i].Type), a
-   copy of the pointer, a pointer to Type, the loop rotated by hand (an if round a do/while) and a for loop all gave
-   cl's bytes */
 RwUInt32
 _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 {
@@ -57,7 +52,6 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 
     return stride;
 }
-#endif
 
 #ifdef NONMATCHING
 /* The 9044 compiler, as _rpD3D9VertexDeclarationInstV2d: the original keeps the temporaries of the inlined
@@ -1725,8 +1719,11 @@ _rpD3D9GetMinMaxValuesV3d(const RwV3d *src, RwInt32 numElements, RwV3d *min, RwV
 void
 _rpD3D9GetMinMaxValuesV2d(const RwV2d *src, RwInt32 numElements, RwV2d *min, RwV2d *max)
 {
-    *min = *src;
-    *max = *src;
+    min->x = src->x;
+    min->y = src->y;
+
+    max->x = src->x;
+    max->y = src->y;
 
     while (numElements-- > 1)
     {
@@ -1752,9 +1749,6 @@ _rpD3D9GetMinMaxValuesV2d(const RwV2d *src, RwInt32 numElements, RwV2d *min, RwV
     }
 }
 
-#ifdef NONMATCHING
-/* Tail merging: cl merges the two identical format = D3DDECLTYPE_DEC3N returns into one block, where
-   the original keeps both */
 RwUInt32
 _rpD3D9FindFormatV3d(const RwV3d *src, RwInt32 numElements)
 {
@@ -1793,7 +1787,6 @@ _rpD3D9FindFormatV3d(const RwV3d *src, RwInt32 numElements)
 
     return format;
 }
-#endif
 
 RwUInt32
 _rpD3D9FindFormatV2d(const RwV2d *src, RwInt32 numElements)

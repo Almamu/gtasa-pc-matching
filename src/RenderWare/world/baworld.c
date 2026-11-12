@@ -294,12 +294,6 @@ RwBool _rpWorldForAllGlobalLights(RpLightCallBack callBack, void *pData)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* Only the prologue differs: the original loads sector into eax before saving ebx, ebp, esi and edi, then takes the
- * list's end with lea edi, [eax + 40h] and its first link with mov eax, [eax + 40h]; cl loads sector into edi after the
- * pushes and adds 40h to it. The epilogue matches with return sector in the loop (a break gives a second one). The
- * terminator in the loop's test or in a local, a for loop, the declaration order and a local for the light all
- * compile the same. */
 RpWorldSector *_rpWorldSectorForAllLocalLights(RpWorldSector *sector, RpLightCallBack callBack, void *pData)
 {
     RwLLLink *cur, *end, *next;
@@ -323,7 +317,6 @@ RpWorldSector *_rpWorldSectorForAllLocalLights(RpWorldSector *sector, RpLightCal
 
     return sector;
 }
-#endif
 
 RwBool _rpWorldFindBBox(RpWorld *world, RwBBox *boundingBox)
 {
@@ -420,9 +413,6 @@ void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize)
     }
 }
 
-#ifndef NONMATCHING
-static
-#endif
 void _rpWorldUnregisterWorld(RpWorld *world)
 {
     RwLLLink *cur, *end;
@@ -787,19 +777,10 @@ RpWorldSectorCallBackRender RpWorldGetSectorRenderCallBack(const RpWorld *world)
     return world->renderCallBack;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044), and it differs from them only
- * in what's that compiler's: it saves ebx, ebp, esi and edi on entry, where cl saves ebx and esi on entry and ebp and edi
- * after the first return, which also changes the order of the pops and puts the rep stosd's count ahead of the store to
- * the sector's collAtomicsInWorldSector.prev, where cl has it after. The inlined _rpWorldRegisterWorld and RpWorldDestroy (with its _rpWorldUnregisterWorld
- * and RpWorldLock) are the same. That's with both __forceinline, which comes to the original's 0x3a0 with 729 bytes differing:
- * their FAKEMATCH went when /d2inlS100 came in, and without it cl keeps both calls (0x224 bytes), as _rpWorldRegisterWorld
- * scores early=117 weighted=109 and RpWorldDestroy early=285 weighted=385, against limits of 105 and 74. */
 RpWorld *RpWorldCreate(RwBBox *boundingBox)
 {
     RpWorld *world;
     RpWorldSector *worldSector;
-    RwInt32 i;
 
     world = (RpWorld *)RwMalloc(worldTKList.sizeOfStruct, rwMEMHINTDUR_EVENT | rwID_WORLD);
     if (!world)
@@ -833,10 +814,7 @@ RpWorld *RpWorldCreate(RwBBox *boundingBox)
     worldSector->vertices = NULL;
     worldSector->triangles = NULL;
     worldSector->normals = NULL;
-    for (i = 0; i < rwMAXTEXTURECOORDS; i++)
-    {
-        worldSector->texCoords[i] = NULL;
-    }
+    memset(worldSector->texCoords, 0, sizeof(worldSector->texCoords));
     worldSector->preLitLum = NULL;
     worldSector->boundingBox.inf = boundingBox->inf;
     worldSector->boundingBox.sup = boundingBox->sup;
@@ -870,7 +848,6 @@ RpWorld *RpWorldCreate(RwBBox *boundingBox)
 
     return world;
 }
-#endif
 
 static RpWorldSector *WorldSectorInstance(RpWorldSector *sector, void *data)
 {
@@ -898,10 +875,6 @@ RwBool RpWorldInstance(RpWorld *world)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). That compiler keeps world in
- * eax and returns it from one epilogue, reloading it from its argument; cl keeps it in ecx and gives the empty list an
- * epilogue of its own. Android's simpler while loop compiles the same here. */
 RpWorld *RpWorldForAllClumps(RpWorld *world, RpClumpCallBack fpCallBack, void *pData)
 {
     if (rwLinkListGetFirstLLLink(&world->clumpList) != rwLinkListGetTerminator(&world->clumpList))
@@ -917,7 +890,7 @@ RpWorld *RpWorldForAllClumps(RpWorld *world, RpClumpCallBack fpCallBack, void *p
             next = rwLLLinkGetNext(cur);
             if (!fpCallBack(clump, pData))
             {
-                break;
+                return world;
             }
             cur = next;
         }
@@ -925,7 +898,6 @@ RpWorld *RpWorldForAllClumps(RpWorld *world, RpClumpCallBack fpCallBack, void *p
 
     return world;
 }
-#endif
 
 RpWorld *RpWorldForAllMaterials(RpWorld *world, RpMaterialCallBack fpCallBack, void *pData)
 {
@@ -945,10 +917,6 @@ RpWorld *RpWorldForAllMaterials(RpWorld *world, RpMaterialCallBack fpCallBack, v
     return world;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). That compiler loads world
- * into eax (ecx for the second list) and takes each list's address with a lea, loading the callback and its data before
- * saving edi; cl loads world into edi and adds the list's offset to it. The rest is the same. */
 RpWorld *RpWorldForAllLights(RpWorld *world, RpLightCallBack fpCallBack, void *pData)
 {
     RwLLLink *cur, *next, *term;
@@ -989,7 +957,6 @@ RpWorld *RpWorldForAllLights(RpWorld *world, RpLightCallBack fpCallBack, void *p
 
     return world;
 }
-#endif
 
 RpWorld *RpWorldForAllWorldSectors(RpWorld *world, RpWorldSectorCallBack fpCallBack, void *pData)
 {
@@ -1077,11 +1044,7 @@ RwBool RpWorldValidatePlugins(RpWorld *world)
     return valid;
 }
 
-/* static in Android: only a draft takes its address, and the matching build would drop it */
-#ifdef NONMATCHING
-static
-#endif
-void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
+static void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
 {
     if (RWWORLDGLOBAL(worldListFreeList))
     {
@@ -1096,10 +1059,6 @@ void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
- * first return NULL: that compiler returns right after the test, with the failed call's 0 left in eax, where cl jumps
- * to the second one's xor eax, eax. */
 static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldModule.globalsOffset = offset;
@@ -1122,12 +1081,7 @@ static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     return instance;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
- * returns after _rpWorldObjRegisterExtensions and _rpClumpRegisterExtensions: that compiler returns right after each
- * test, with the failed call's 0 left in eax, where cl jumps to the first one's xor eax, eax. */
 RwBool RpWorldPluginAttach(void)
 {
     RwInt32 state;
@@ -1163,4 +1117,3 @@ RwBool RpWorldPluginAttach(void)
 
     return TRUE;
 }
-#endif

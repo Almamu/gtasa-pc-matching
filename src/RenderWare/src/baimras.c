@@ -87,12 +87,6 @@ RwRGBA *RwRGBAGetRasterPixel(RwRGBA *rgbOut, RwRaster *raster, RwInt32 x, RwInt3
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* The SDK's compiler (48 build 9044) allocates registers differently: it pushes esi and edi on entry and ebx and ebp
- * only around width and height, popping them before the test of raster, and keeps one of the locals in filename's
- * argument slot, for a 0x38-byte frame. cl pushes edi on entry and ebx, ebp and esi after the first return, with a
- * 0x3c-byte frame. Nesting the function in an if (ipImage) pushes esi and edi on entry but moves the first return to
- * the end. */
 RwRaster *RwRasterRead(const RwChar *filename)
 {
     RwImage *ipImage;
@@ -128,11 +122,7 @@ RwRaster *RwRasterRead(const RwChar *filename)
 
     return raster;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's compiler pushes esi and edi on entry; cl pushes edi only after the first return. Nesting the rest in an
- * if (ipImage) gets both pushed on entry, but moves the first return to the end. */
 RwRaster *RwRasterReadMaskedRaster(const RwChar *filename, const RwChar *maskname)
 {
     RwRaster *raster;
@@ -161,4 +151,3 @@ RwRaster *RwRasterReadMaskedRaster(const RwChar *filename, const RwChar *masknam
 
     return raster;
 }
-#endif

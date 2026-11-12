@@ -23,14 +23,10 @@ struct rpD3D9DynamicGeometryEntry
 
 #define WRLDPIPE_MEMHINT (rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE)
 
-/* FAKEMATCH (#967): all static in the SDK's object (zero at start, in .bss). As file statics, cl keeps their values in
-   registers across stores through pointers and calls, where the 9044 compiler reloads them as it does an extern's.
-   Declared, not defined, as a defined C global would be allocated a second time */
-
 /* the restore callback that was set before this one, which D3D9WorldRestoreCallback calls first */
-extern rwD3D9DeviceRestoreCallBack D3D9OldRestoreDeviceCallback;
-extern rpD3D9DynamicGeometryEntry *D3D9DynamicGeometry;
-extern RwFreeList *D3D9DynamicGeometryFreeList;
+static rwD3D9DeviceRestoreCallBack D3D9OldRestoreDeviceCallback;
+static rpD3D9DynamicGeometryEntry *D3D9DynamicGeometry;
+static RwFreeList *D3D9DynamicGeometryFreeList;
 
 void
 _rpD3D9AddDynamicGeometry(RpGeometry *geometry)
@@ -61,11 +57,8 @@ _rpD3D9AddDynamicGeometry(RpGeometry *geometry)
     D3D9DynamicGeometry = entry;
 }
 
-#ifdef NONMATCHING
-/* The 9044 compiler's prologue: the original saves esi on entry, before it tests the list head, where cl sinks the
-   push past that test (docs/symptoms/2026-11-11-1114-the-sdks-idioms-dont-move-the-sunk-pushes.md), 7 bytes. With
-   D3D9DynamicGeometry read for both the start and the test, cl also kept the head in esi and the geometry in edx, the
-   other way round from the original; the head in a local gives the original's registers */
+/* The head in a local gives the original's registers: with D3D9DynamicGeometry read for both the start and the test,
+   VC6 keeps them the other way round (12 bytes) */
 void
 _rpD3D9RemoveDynamicGeometry(RpGeometry *geometry)
 {
@@ -97,7 +90,6 @@ _rpD3D9RemoveDynamicGeometry(RpGeometry *geometry)
         entry = entry->next;
     }
 }
-#endif
 
 static void D3D9WorldRestoreCallback(void);
 
