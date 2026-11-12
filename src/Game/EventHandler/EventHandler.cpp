@@ -3909,18 +3909,13 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
     }
 }
 
-// A draft, but outside #ifdef NONMATCHING, as ComputeEventResponseTask(const CPed &, const CEvent &) (4c4220), which
-// matches, only does with this function compiled in the file: without it, the inlined destructor of its local
-// CEventHandler keeps a NULL store the original doesn't have.
-// Draft: the code is all there, but the original lays out the min-avoid-speed branch after the shake-fist block (it jumps
-// back), keeps the centre-width test (0.175 <= 0) in the scared-speed path, and jumps to one epilogue at the end; this
-// one keeps that branch in line, folds the test away and puts the epilogue after the no-avoid NULL. Tried: the chances'
-// initial values and order (these match the stores), an else-return, the test inside the branch, a wrapping
-// if (fCentreWidth > 0), double and folded literals, and Android's dead !bAchieveHeading branch (FakeRefGet).
-// VC10 is 4 bytes off Steam's 4ca0b0 (certain), in bCanPedSeeCar's dot product, where Steam loads the forward vector's x
-// before the difference's as it does for y and z (the forward vector first, or the difference in a local, cost 100
-// instructions on both sides), once the min-avoid branch sets the step and no-avoid chances before the dive chance, as
-// both originals store them (du5): Android sets the dive chance first.
+// ComputeEventResponseTask(const CPed &, const CEvent &) (4c4220) only matches with this function compiled in the file:
+// without it, the inlined destructor of its local CEventHandler keeps a NULL store the original doesn't have.
+// The scared-speed centre width is sEdgeClipDist, a static: the original loads its 0.175 from its own copy in the
+// file's constants (85bab4, not the shared literal at 85a5c8), so cl keeps the centre test in that path only and lays
+// the min-avoid branch out after the shake-fist block. The test is `> 0` round the rest (`test ah, 41h; jne`), as
+// `<= 0` gives `jnp`. VC10 is 4 bytes off Steam's 4ca0b0 (certain), in bCanPedSeeCar's dot product, where Steam loads
+// the forward vector's x before the difference's as it does for y and z.
 void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTask *pTaskActive,
                                                              CTask *pTaskActiveSimplest)
 {
@@ -3942,8 +3937,8 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
     const bool bCanPedSeeCar =
         DotProduct(pVehicle->GetPosition() - m_pPed->GetPosition(), m_pPed->GetMatrix().GetForward()) > 0.0f;
 
-    bool bAchieveHeading = true;  // the DWARF has it as a constant 1; only tested by the dead branch below
-    static const float sEdgeClipDist = 0.25f;  // static: the DWARF has no location or constant for it
+    bool bAchieveHeading = true;  // the DWARF has it as a constant 1; Android tests it in a dead branch
+    static const float sEdgeClipDist = 0.175f;  // Android's 0.25 is a guess: the DWARF has no constant for it
 
     CVector corners[4];
     CVector normals[4];
@@ -3995,14 +3990,14 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
              CMaths::Abs(fForwardSpeed * 50.0f * CVehiclePotentialCollisionScanner::ms_fVehicleThreatMultiplier))
     {
         randNum = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-        // PC starts the chances at the scared values and writes the centre test as <= 0
+        // PC starts the chances at the scared values
         float fCentreWidth = -100.0f;
         float fStepChance = 0.05f;
         float fNoAvoidChance = 0.1f;
         float fDiveChance = 0.2f;
         if (CMaths::Abs(fForwardSpeed) > CVehiclePotentialCollisionScanner::ms_fMinAvoidScaredSpeed)
         {
-            fCentreWidth = 0.175f;
+            fCentreWidth = sEdgeClipDist;
         }
         else if (CMaths::Abs(fForwardSpeed) > CVehiclePotentialCollisionScanner::ms_fMinAvoidSpeed)
         {
@@ -4011,59 +4006,59 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
             fNoAvoidChance = 0.05f;
             fDiveChance = 0.1f;
         }
-        if (fCentreWidth <= 0.0f)
-            return;
-
-        if (bCanPedSeeCar)
+        if (fCentreWidth > 0.0f)
         {
-            if (CMaths::Abs(fLatDiff) > fCarWidth - fCentreWidth)
+            if (bCanPedSeeCar)
             {
-                if (randNum < 0.5f * fDiveChance)
+                if (CMaths::Abs(fLatDiff) > fCarWidth - fCentreWidth)
                 {
-                    float fHeading =
-                        CGeneral::GetRadianAngleBetweenPoints(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
-                                                              m_pPed->GetPosition().x, m_pPed->GetPosition().y);
-                    fHeading = CGeneral::LimitRadianAngle(fHeading);
-                    m_pPed->m_fDesiredHeading = fHeading;
-                    m_pTaskEventResponse = new CTaskSimpleShakeFist();
+                    if (randNum < 0.5f * fDiveChance)
+                    {
+                        float fHeading =
+                            CGeneral::GetRadianAngleBetweenPoints(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
+                                                                  m_pPed->GetPosition().x, m_pPed->GetPosition().y);
+                        fHeading = CGeneral::LimitRadianAngle(fHeading);
+                        m_pPed->m_fDesiredHeading = fHeading;
+                        m_pTaskEventResponse = new CTaskSimpleShakeFist();
+                    }
+                    else
+                    {
+                        m_pTaskEventResponse = new CTaskComplexEvasiveStep(pVehicle, vMoveDir);
+                    }
                 }
                 else
                 {
-                    m_pTaskEventResponse = new CTaskComplexEvasiveStep(pVehicle, vMoveDir);
+                    if (randNum < fDiveChance)
+                    {
+                        float fHeading =
+                            CGeneral::GetRadianAngleBetweenPoints(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
+                                                                  m_pPed->GetPosition().x, m_pPed->GetPosition().y);
+                        fHeading = CGeneral::LimitRadianAngle(fHeading);
+                        m_pPed->m_fDesiredHeading = fHeading;
+                        m_pPed->m_fCurrentHeading = fHeading;
+                        m_pPed->SetHeading(fHeading);
+                        m_pTaskEventResponse = new CTaskSimpleHandsUp(3000);
+                    }
+                    else
+                    {
+                        m_pTaskEventResponse = new CTaskComplexEvasiveDiveAndGetUp(pVehicle, 0, vMoveDir, true);
+                    }
                 }
             }
             else
             {
-                if (randNum < fDiveChance)
+                if (randNum > fNoAvoidChance && pVehicle->m_cHorn <= 0)
                 {
-                    float fHeading =
-                        CGeneral::GetRadianAngleBetweenPoints(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
-                                                              m_pPed->GetPosition().x, m_pPed->GetPosition().y);
-                    fHeading = CGeneral::LimitRadianAngle(fHeading);
-                    m_pPed->m_fDesiredHeading = fHeading;
-                    m_pPed->m_fCurrentHeading = fHeading;
-                    m_pPed->SetHeading(fHeading);
-                    m_pTaskEventResponse = new CTaskSimpleHandsUp(3000);
+                    m_pTaskEventResponse = NULL;
+                }
+                else if (randNum > fStepChance)
+                {
+                    m_pTaskEventResponse = new CTaskComplexEvasiveStep(pVehicle, vMoveDir);
                 }
                 else
                 {
                     m_pTaskEventResponse = new CTaskComplexEvasiveDiveAndGetUp(pVehicle, 0, vMoveDir, true);
                 }
-            }
-        }
-        else
-        {
-            if (randNum > fNoAvoidChance && pVehicle->m_cHorn <= 0)
-            {
-                m_pTaskEventResponse = NULL;
-            }
-            else if (randNum > fStepChance)
-            {
-                m_pTaskEventResponse = new CTaskComplexEvasiveStep(pVehicle, vMoveDir);
-            }
-            else
-            {
-                m_pTaskEventResponse = new CTaskComplexEvasiveDiveAndGetUp(pVehicle, 0, vMoveDir, true);
             }
         }
     }
