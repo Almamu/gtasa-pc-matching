@@ -1208,6 +1208,8 @@ CVector CTaskComplexFollowPointRoute::GetLastWaypoint(CPed *ped)
 // to the size-1 copy, but its Get(m_iProgress + 1) still goes there too (the original's goes to the other modes'):
 // same size, 92 bytes off. A ternary for TICKET_LOOP either way round is a byte long, an `else` round the switch
 // worse
+// Also tried (n4b): every combination of if/return, ternary, >= and if/else forms for the two cases, in either order
+// (40 variants): 83 bytes at best
 CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed *ped)
 {
     if (m_pRoute->GetSize() == 1)

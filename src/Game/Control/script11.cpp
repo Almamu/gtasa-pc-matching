@@ -528,6 +528,8 @@ void CTheScripts::InitialiseAllConnectLodObjects()
 // where cl keeps it in edx; its pool flag reads are [edi + edx] where cl's are [edx + edi], and its loop padding is a
 // 2-byte lea ebx, [ebx], both protection-rewritten
 // one loop on PC, where Android looks for the pair and for a free slot in two
+// dual.py --nonmatching (n4b): Steam's copy keeps both loop and free_index in memory ([ebp - 4], [ebp - 8]) where VC10
+// keeps them in registers, so something kept the two locals off registers in the original too
 void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pObject2)
 {
     int32 free_index, loop;

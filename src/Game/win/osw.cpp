@@ -354,6 +354,8 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 
 // Not accepted, and not in NONMATCHING as sub_745cc0 and sub_745dc0 need its register argument: the original reads the
 // flags with mov ecx / and ecx, 1 / test cl, cl, and its two rwsprintf calls load their arguments in other registers
+// Also tried (n4b): the aspect tests as == chains in either order, (RwUInt8) or (RwBool) casts on the flag test: cl
+// gives the same code for all of them
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();

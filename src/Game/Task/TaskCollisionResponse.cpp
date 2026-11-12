@@ -1804,6 +1804,7 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed *pPed)
 // the same size as the original's 0x1d0 once the distances use CMaths::Abs (ABS evaluated each twice) and the side
 // test is `== 2` first; the prologue saves one register fewer, ComputeEntityBoundingBoxPlanes' z goes through a
 // register, and the two dive-direction copies are laid out after the return instead of before it.
+// Also tried (n4b): the left/right test as >= or a ternary, either side order, ABS: no better
 CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->m_pAttachToEntity)
