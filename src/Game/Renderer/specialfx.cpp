@@ -1975,6 +1975,11 @@ void CBrightLights::Render()
 #endif
 
 
+// (tiny4, 2026-11-12) 32 normalised instructions to 19 (in place) with fLinearVolumeScalingFactor worked out in each
+// arm of the IntersectionPoint.x test, after it, as the original does (it keeps Dist in a stack slot for that), not
+// before it. Left: the product order of Point1's z and y dot products and three pairs of swapped stack slots. Not
+// moved by: every order of each point's three dot products (36), every declaration order of the three CVectors and the
+// float locals, brackets round every assignment's right side, comparison side and product (pg2.py, greedy).
 // A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
 // (the matching build compiles it but doesn't link it, as it isn't accepted).
 // The original works out each point's camera-space x, z and y in that order, as here (Android's order is x, y, z).
@@ -2037,10 +2042,9 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
 
             if (Dist < 2.0f)
             {
-                fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
-
                 if (IntersectionPoint.x < 0.0f)
                 {
+                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
                     if (fLinearVolumeScalingFactor == 0.0f)
                         fVolumeScalingFactorDB = -100.0f;
                     else
@@ -2055,6 +2059,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
                 }
                 else
                 {
+                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
                     if (fLinearVolumeScalingFactor == 0.0f)
                         fVolumeScalingFactorDB = -100.0f;
                     else

@@ -378,6 +378,11 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 }
 
 #ifdef NONMATCHING
+// (tiny4, 2026-11-12) VC10 gives Steam's bytes for this source exactly (`dual.py --nonmatching`, a certain pair), so
+// only cl 13's register choice for the three jumps is off (it isn't dual while cl 13 differs). Not moved (all 12) by:
+// 1-8 valued-locals probes, `T x; x = e;` splits and joins, a copy of `this` first, the jumps as `ScriptSpace + JumpTo
+// + 3`, the program counter initialised at its declaration, JumpTo declared first or UInt32, the size read into a
+// local, name and index at function scope, Android's unused locals, the num read as Pad16, FindStreamedScriptQuiet.
 // Also tried (gp3b, 2026-11-12, batch variants, ~770 compiled): a 2-round greedy over every gen.py generator (each
 // statement moved within 10 of its place, swaps, call brackets, loop forms): nothing below 12 normalised instructions
 // that keeps the reads in stream order (moving the Pad32 read ahead of the name gives 6 but reads the file wrongly).
