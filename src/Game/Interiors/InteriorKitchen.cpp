@@ -48,14 +48,11 @@ void Interior_c::FurnishKitchen()
 
 void Interior_c::Kitchen_FurnishEdges()
 {
-    // FAKEMATCH (#537): these two locals only get the loads, the subtractions and the registers into the original's order
-    int32 depth = m_box->m_depth;
-    int32 width = m_box->m_width;
     int32 left = 0;
-    int32 right = width - 1;
+    int32 right = m_box->m_width - 1;
 
     int32 bottom = 0;
-    int32 top = depth - 1;
+    int32 top = m_box->m_depth - 1;
 
     int32 w, d;
     bool8 topLeftCornerUnitValid = false;
