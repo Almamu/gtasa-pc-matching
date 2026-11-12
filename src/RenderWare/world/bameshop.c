@@ -132,10 +132,9 @@ struct _rpTriStripEdge
 #define RwMin(a, b) (((a) > (b)) ? (b) : (a))
 
 /* The drafts are compiled in the matching build too, though not linked: the static helpers here are only kept, out of
- * line as in the original, while their callers are compiled.
- * FAKEMATCH (#850): _rpTriStripTunnelEdges, _rpTriStripPolygonNumStripEdges and _rpTriStripTunnelCheckStrips are static
- * in Android and in the SDK's bameshop.obj. As statics, VC6 inlines all three into the drafts that call them
- * (RpTriStripMeshTunnel's), even defined after those, where the original calls them. */
+ * line as in the original, while their callers are compiled. All are static, as in Android and in the SDK's
+ * bameshop.obj (#850): _rpTriStripTunnelEdges, _rpTriStripPolygonNumStripEdges and _rpTriStripTunnelCheckStrips match
+ * as statics too, and RpTriStripMeshTunnel's draft is the same either way (0x3a3 bytes against 0x3a0). */
 static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding);
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess);
@@ -148,9 +147,9 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
                                RpBuildMeshTriangle *triList, RwInt32 currentAttempt);
 static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding);
 static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding);
-void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel);
-RwUInt32 _rpTriStripPolygonNumStripEdges(RpTriStripPolygon *polygon);
-RwBool _rpTriStripTunnelCheckStrips(_rpTriStripTunnel *tunnel);
+static void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel);
+static RwUInt32 _rpTriStripPolygonNumStripEdges(RpTriStripPolygon *polygon);
+static RwBool _rpTriStripTunnelCheckStrips(_rpTriStripTunnel *tunnel);
 static RwUInt32 _rpTriStripTunnelCost(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData);
 static RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon,
                                                RxVertexIndex otherIndex, RwUInt32 testFrame);
@@ -1370,7 +1369,7 @@ static RxVertexIndex _rpTriStripPolygonOtherVertex(RpTriStripPolygon *polygon, R
     return polygon->vertIndex[i];
 }
 
-void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel)
+static void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel)
 {
     RwUInt32 i;
 
@@ -1380,7 +1379,7 @@ void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel)
     }
 }
 
-RwUInt32 _rpTriStripPolygonNumStripEdges(RpTriStripPolygon *polygon)
+static RwUInt32 _rpTriStripPolygonNumStripEdges(RpTriStripPolygon *polygon)
 {
     RwUInt32 i;
     RwUInt32 numStripEdges = 0;
@@ -1425,7 +1424,7 @@ static void _rpTriStripMeshComplementTunnel(RpTriStripMesh *mesh, _rpTriStripTun
     }
 }
 
-RwBool _rpTriStripTunnelCheckStrips(_rpTriStripTunnel *tunnel)
+static RwBool _rpTriStripTunnelCheckStrips(_rpTriStripTunnel *tunnel)
 {
     RpTriStripPolygon *curr, *polygon, *next, *temp;
     RwUInt32 i;

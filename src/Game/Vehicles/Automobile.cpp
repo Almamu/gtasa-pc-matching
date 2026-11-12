@@ -4150,6 +4150,9 @@ void CAutomobile::Render()
 // lighting stored first, the second test's operands either way round and the new height in a named local don't change it,
 // nor do Android's nested if/else for the rear, fabsf, the old height's Abs in a local, 1 to 7 extra valued locals or an
 // if/return CPlaceable::GetPosition(), Android's unused pModelInfo, or /Ob2, /G6 and /Ox
+// Also tried (2026-11-12): a separate HeightFound (and bHeightFound) for the rear declared there, `bHeightFound ==
+// true`, brackets round every call of each inline in turn, a parentheses search with product terms (nr2/pg3.py), and
+// (*m_pMat) for GetMatrix() at each one or two of the 14 sites: no change.
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
@@ -6459,6 +6462,8 @@ void CAutomobile::PreRender()
    record and the second at [esp+0x3c], with the event objects 12 bytes lower. Where vecWheelSpeed and vecWheelPos are
    declared (or whether they're named at all) and Android's unused vecOldMoveSpeed don't move them, nor does the GetSpeed
    result in a named local, the main test inverted (dry branch first) or Android's CRGBAs (those leave stores) */
+// Also tried (2026-11-12): brackets round every call of each inline in turn, a parentheses search with product terms
+// (nr2/pg3.py), and (*m_pMat) for GetMatrix() at each subset of the four sites: no change.
 void CAutomobile::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;

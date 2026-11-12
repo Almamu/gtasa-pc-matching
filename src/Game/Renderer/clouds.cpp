@@ -27,6 +27,9 @@ float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
 float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
+CRGBA CClouds::ms_colourTop;
+CRGBA CClouds::ms_colourBottom;
+
 static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f};
 static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};

@@ -217,8 +217,10 @@ bool8 CPlantMgr::ReloadConfig()
         for (int32 n = 0; n < 3; n++)
             pLocTri->m_nMaxNumPlants[n] = 0;
 
-        // FAKEMATCH (#636): Android sets both links through pLocTri with ternaries, and only the array and an if
-        // each give the original's stores
+        // The links are set through the array with an if each, where Android has ternaries through pLocTri: the
+        // original stores the next link at [i * 54h + m_LocTrisTab + 4Ch] where pLocTri's fields above go through its
+        // register, and the i == 0 arm stores straight to m_LocTrisTab[0].m_pPrevTri, which only a store of its own
+        // in that arm, written through the array, gives (cl folds the index there)
         if (i == 0)
             m_LocTrisTab[i].m_pPrevTri = NULL;
         else
@@ -233,13 +235,15 @@ bool8 CPlantMgr::ReloadConfig()
     m_CloseColEntListHead = NULL;
     m_UnusedColEntListHead = &m_ColEntCacheTab[0];
 
-    // FAKEMATCH (#636): Android goes through a pointer to the entry here too
     for (int32 i = 0; i < 40; i++)
     {
-        m_ColEntCacheTab[i].m_pEntity = NULL;
-        m_ColEntCacheTab[i].m_LocTriArray = NULL;
-        m_ColEntCacheTab[i].m_nNumTris = 0;
+        CPlantColEntEntry *pEntry = &m_ColEntCacheTab[i];
 
+        pEntry->m_pEntity = NULL;
+        pEntry->m_LocTriArray = NULL;
+        pEntry->m_nNumTris = 0;
+
+        // the links through the array with an if each, as above: the i == 0 arm stores straight to m_ColEntCacheTab[0]
         if (i == 0)
             m_ColEntCacheTab[i].m_pPrevEntry = NULL;
         else

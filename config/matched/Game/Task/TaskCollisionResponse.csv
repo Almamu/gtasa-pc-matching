@@ -160,3 +160,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 658200,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexWalkRoundCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,736,90,843a80,32,cc,843a80
 6584e0,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexWalkRoundFire@@UAEPAVCTask@@PAVCPed@@@Z,matching,224,90,843aa0,32,cc,843aa0
 6585c0,src/Game/Task/TaskCollisionResponse.cpp,?ControlSubTask@CTaskComplexWalkRoundFire@@UAEPAVCTask@@PAVCPed@@@Z,matching,192,90,,,,
+852380,src/Game/Task/TaskCollisionResponse.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+8523a0,src/Game/Task/TaskCollisionResponse.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+8523c0,src/Game/Task/TaskCollisionResponse.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+8523e0,src/Game/Task/TaskCollisionResponse.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+852400,src/Game/Task/TaskCollisionResponse.cpp,_$E[_G_fGravity],matching,32,90,,,,
+852420,src/Game/Task/TaskCollisionResponse.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

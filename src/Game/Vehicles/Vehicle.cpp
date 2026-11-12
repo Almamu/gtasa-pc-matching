@@ -3267,6 +3267,8 @@ void CVehicle::SetDriver(CPed *pPed)
 // first (the other AddWheel* calls come out in the original's order)
 // Also tried (2026-11-11): TRUE, 1 or bWheelInWater for the spray's `true`, a cast on this or bWheelsSpinning: no
 // change.
+// Also tried (2026-11-12): the spray's position as a CVector copy or a named local, this->m_lightingFromCollision, and
+// brackets round every call of each inline in turn: no change.
 bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                       bool8 bWheelInWater)
 {
@@ -3608,6 +3610,8 @@ static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 // PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
 // angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
 // DotProduct takes the speed first.
+// Also tried (2026-11-12): brackets round every Pow call (21 bytes) then a parentheses search with product terms
+// (nr2/pg3.py) from there, and (*m_pMat) for GetMatrix() at each single site: nothing better.
 void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
                                   bool bBoatGrounded)
 {
@@ -6173,6 +6177,10 @@ static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
 // round the product or the Max, and the magnitude divided by the Max don't give it
 // Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
 // and fMass's quotients or right-hand side in parentheses, as UpdateTractorLink matches with them: no change.
+// Also tried (2026-11-12): the Max's factors swapped, TOW_TRAILER_MAX_POS_DIFF as a function-local static const, MAX(),
+// the magnitude or the Max in brackets, CTimer::ms_fTimeStep read directly, (*m_pMat) for GetMatrix() at each subset of
+// the sites, brackets round every call of each inline in turn and a parentheses search with product terms (nr2/pg3.py):
+// no change.
 void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
@@ -6536,22 +6544,17 @@ void CVehicle::DoBoatSplashes(float fForceMag)
     }
 }
 
-#ifdef NONMATCHING
 float fBurstTyreMod = 0.13f;
 float fBurstSpeedMax = 0.3f;
 float WS_TRAC_FRAC_LIMIT = 0.3f;
 float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
-// 8 bytes off in two spots (fImpulseMagnitude's product in brackets took it from 11): its second DotProduct, for fSpeedAlongRight, multiplies y, z, x in the original where
-// this does z, y, x (either argument order, the sum written out in any order, where fSpeedAlongRight is declared or
-// extra locals give the same, as do the first DotProduct written out or with its arguments swapped, and the second
-// as `(y + z) + x` or `x + (y + z)`), and at the end the original loads the turn force's offset pointer before it stores the
-// force's y, where this stores first. PC differs from Android in: both stop speeds start at 0.0f with no else arms
-// setting them; bDriving is set by an if/else on bBraking (Android's `!bBraking && ...` puts this in ebp and
-// pWheelState in ebx, the other way round); -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the
-// forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
-// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
-// and fMassRot's quotients in parentheses, as ProcessBikeWheel matches with them (8 to 24 bytes).
+// fMassRot's second quotient and the traction loss's factor are in parentheses (as in ProcessBikeWheel, they decide
+// the x87 scheduling round ApplyMoveForce's argument and the order of the second DotProduct's products). PC differs
+// from Android in: both stop speeds start at 0.0f with no else arms setting them; bDriving is set by an if/else on
+// bBraking (Android's `!bBraking && ...` puts this in ebp and pWheelState in ebx, the other way round); -fBurstTyreMod
+// is fBurstTyreMod * -1.0f; the stop speed test takes the forward one first; the normalising test is <= 0.0f with the
+// 1.0f arm first; fMassRot divides by m_fMass itself.
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -6579,7 +6582,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         fAdhesiveLimit *= pHandling->fTractionLoss;
         if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
         {
-            fAdhesiveLimit *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
+            fAdhesiveLimit *= (1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS);
         }
     }
 
@@ -6718,9 +6721,9 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
+            1.0f / (1.0f / m_fMass + (CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass));
 
-        float fImpulseMagnitude = (fSpeedAlongNormal * fMass);
+        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
 
         CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
@@ -6730,7 +6733,6 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         ApplyTurnForce(vecForceRot, vecOffset);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../Renderer/skidmarks.h"
@@ -6745,6 +6747,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 // QUADBIKE; vel.z's two factors stay apart and there's no + 0.0f; the particle count is MAX(1, ...).
 // Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a
 // time): no change.
+// Also tried (2026-11-12): brackets round every call of each inline in turn, a parentheses search with product terms
+// (nr2/pg3.py), and (*m_pMat) for GetMatrix() at each one or two of the 17 sites: no change.
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
@@ -6989,6 +6993,9 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
 // vectors' first use and pushes edi only after the early returns. PC differs from Android in: the collision vertices
 // are compressed (1/128 to a unit) and each is decompressed into a temporary that's copied; CenterCoors is declared
 // where it's built.
+// Also tried (2026-11-12): brackets round both DotProduct calls plus `ToCamVector *= (2.0f / DistToCar);` give 21 bytes
+// (from a parentheses search, nr2/pg3.py; no closer from there); (*m_pMat) for GetMatrix() at each subset of the six
+// sites: no change.
 void CVehicle::DoSunGlare()
 {
     if (m_nPhysicalFlags.bRenderScorched)

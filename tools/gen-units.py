@@ -32,6 +32,8 @@ EXCEPTION_FUNCLETS = 0x837170
 STATIC_INITIALIZERS = 0x849580
 # whatever isn't here is the game's
 RANGES = [
+    # Aladdin's HASP dongle API, linked first and never called (docs/symptoms/2026-11-12-2053-*)
+    (0x401000, 0x403d60, f"{LIBRARIES}/HASP"),
     (0x5c26b0, 0x5d0250, f"{LIBRARIES}/libjpeg"),
     (0x748f20, 0x765030, RENDERWARE),
     (0x765030, 0x7c45e0, f"{LIBRARIES}/D3DX"),

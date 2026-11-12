@@ -96,6 +96,8 @@ void cTransmission::DisplayGearRatios()
 // The product keeps the original's order of factors only as one statement per factor (or fully parenthesised): cl
 // reorders a plain chain. Android's CLAMP, with the comparisons written constant first, gives the original's clamp.
 #define CLAMP(x, lo, hi) ((lo) > ((hi) < (x) ? (hi) : (x)) ? (lo) : ((hi) < (x) ? (hi) : (x)))
+// Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
+// (nr2/pg3.py): no change.
 float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,
                                                 float &fGearChangeCount, const float &v, float *pEngineRevs,
                                                 float *pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)

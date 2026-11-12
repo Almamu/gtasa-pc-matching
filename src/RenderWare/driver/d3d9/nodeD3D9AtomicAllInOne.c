@@ -224,7 +224,9 @@ D3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
                     void *owner;
                     RwResEntry **resEntryPointer;
 
-                    /* FAKEMATCH (#1926): the mesh header read again, for _rxD3D9Instance */
+                    /* The mesh header is read from the geometry again: the original loads geometry->mesh here,
+                       after RwResourcesFreeResEntry (mov edx, [edi+54h]), and a compiler can't turn a reuse of
+                       the local into that load, as the call may have changed the field (#1926) */
                     meshHeader = geometry->mesh;
                     if (RpGeometryGetNumMorphTargets(geometry) != 1)
                     {
@@ -1080,7 +1082,8 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
                     void *owner;
                     RwResEntry **resEntryPointer;
 
-                    /* FAKEMATCH (#1926): the mesh header read again, for _rxD3D9Instance */
+                    /* The mesh header is read from the geometry again: the original loads geometry->mesh into edx
+                       here although ebx still holds it from the top (#1926) */
                     meshHeader = geometry->mesh;
                     if (RpGeometryGetNumMorphTargets(geometry) != 1)
                     {

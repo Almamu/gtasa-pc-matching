@@ -76,7 +76,9 @@ void CSkidmarks::Update()
 {
     for (int32 C = 0; C < 32; C++)
     {
-        // FAKEMATCH (#583): the two NumPoints tests need one read through each name, or they share a register
+        // pSkidmark is Android's (unused there). The original reads NumPoints through both names: its first test is
+        // scheduled above the Status store, as only a read through aSkidmarks[C] (the store's own name) can be, and the
+        // second is a separate memory compare, where a second read through the same name would share the first's load
         CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
         switch (aSkidmarks[C].Status)
