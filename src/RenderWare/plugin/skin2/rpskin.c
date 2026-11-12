@@ -308,7 +308,7 @@ static void *SkinAtomicConstructor(void *object, RwInt32 offset, RwInt32 size)
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
     /* FAKEMATCH (#529): Android sets hierarchy to NULL, which cl stores at [ecx + eax]; the original adds the offset once
-       (add ecx, eax, then [ecx]), which only clearing the whole struct gets */
+       (add ecx, eax, then [ecx]), which only clearing the whole struct gets (VC6 too stores Android's at [ecx + eax]) */
     memset(atomicData, 0, sizeof(SkinAtomicData));
 
     return object;
