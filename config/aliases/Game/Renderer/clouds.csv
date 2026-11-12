@@ -80,6 +80,8 @@ __local_src_Game_Renderer_clouds_?WindShift@?6??RenderBottomFromHeight@CClouds@@
 __local_src_Game_Renderer_clouds_?gPosLastCamera@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4VCVector@@A,unk_c6e964
 __local_src_Game_Renderer_clouds_?gPosLastPlayer@?BL@??VolumetricCloudsRender@CClouds@@SAXXZ@4VCVector@@A,unk_c6e958
 __local_src_Game_Renderer_clouds_?gfVolumetricCloudFader@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4MA,unk_c6e970
+__local_src_Game_Renderer_clouds__$Ed[?ms_colourBottom@CClouds@@2VCRGBA@@A],nullsub_146
+__local_src_Game_Renderer_clouds__$Ed[?ms_colourTop@CClouds@@2VCRGBA@@A],nullsub_145
 __local_src_Game_Renderer_clouds__BowBlue,unk_8d5380
 __local_src_Game_Renderer_clouds__BowGreen,unk_8d5378
 __local_src_Game_Renderer_clouds__BowRed,unk_8d5370

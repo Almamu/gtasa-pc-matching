@@ -338,6 +338,7 @@ __local_src_Game_Task_TaskGoTo_?fMinAvoidDistAndABit@?BL@??ControlSubTask@CTaskC
 __local_src_Game_Task_TaskGoTo_?fSmallVelAmountSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870144
 __local_src_Game_Task_TaskGoTo_?fTooCloseToQuitDistSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870140
 __local_src_Game_Task_TaskGoTo__$Ed[?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A],unknown_libname_196
+__local_src_Game_Task_TaskGoTo__$Ed[?ms_pointRoute@CTaskComplexFollowPointRoute@@2VCPointRoute@@A],nullsub_137
 __local_src_Game_Task_TaskGoTo__GAME_ACCELERATION_CONST,unk_c18d3c
 __local_src_Game_Task_TaskGoTo__GAME_VELOCITY_CONST,unk_c18d44
 __local_src_Game_Task_TaskGoTo__G_fGravity,unk_c18d40

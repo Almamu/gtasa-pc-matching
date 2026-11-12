@@ -12,6 +12,8 @@ enum eCutsceneStreams
 // PC's fifth entry is 177, where Android's is 178
 Int16 gBeatTrackLookup[14] = {180, 175, 178, 179, 177, 175, 175, 175, 175, 176, 184, 183, 182, 181};
 
+CAECutsceneTrackManager AECutsceneTrackManager;
+
 void CAECutsceneTrackManager::PlayPreloadedCutsceneTrack()
 {
     m_bStartCutscenePlayback = true;

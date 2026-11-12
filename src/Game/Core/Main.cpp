@@ -212,8 +212,8 @@ void SetLightsWithTimeOfDayColour(RpWorld *pWorld);
 void sub_7113b0();
 
 extern uint16 version_number;
-extern CRGBA gColourTop;
-extern CRGBA gColourBottom;
+CRGBA gColourTop;
+CRGBA gColourBottom;
 extern float gHorZ;
 extern uint32 TimeToStayFadedBeforeFadeOut;
 extern bool JustLoadedDontFadeInYet;
