@@ -993,15 +993,13 @@ void CTheScripts::ProcessAllSearchLights()
     }
 }
 
-#ifdef NONMATCHING
-// the original stores the source's x, y and z before reading pLightSource's matrix pointer; cl stores z, reads
-// it and then stores x and y. The rest is the same. Not moved by: the copy assigned apart or built from its three
-// floats, a CMatrix & local, *m_pMat, Android's branch order, the copy hoisted above the test, valued locals 1 to 8,
-// the bracket searches
+// The source vector is declared with the other locals: declared in its block, cl stores its z before reading
+// pLightSource's matrix pointer and x and y after it
 void CTheScripts::RenderAllSearchLights()
 {
     UInt8 loop;
     CEntity *pLightSource;
+    CVector vecSearchLightSource;
 
     for (loop = 0; loop < 8; loop++)
     {
@@ -1025,7 +1023,7 @@ void CTheScripts::RenderAllSearchLights()
             }
             else
             {
-                CVector vecSearchLightSource = ScriptSearchLightArray[loop].SearchLightSource;
+                vecSearchLightSource = ScriptSearchLightArray[loop].SearchLightSource;
                 vecSearchLightSource = Multiply3x3(pLightSource->GetMatrix(), vecSearchLightSource);
                 vecSearchLightSource += pLightSource->GetPosition();
 
@@ -1039,7 +1037,6 @@ void CTheScripts::RenderAllSearchLights()
         }
     }
 }
-#endif
 
 int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float PointAtX, float PointAtY,
                                        float PointAtZ, float Size, int32 CheckpointType)

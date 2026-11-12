@@ -309,7 +309,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 672c90,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexFollowNodeRouteShooting@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
 672cb0,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@CTaskComplexFollowNodeRouteShooting@@UAEPAVCTask@@PAVCPed@@@Z,matching,432,90,845830,32,cc,845830
 672e60,src/Game/Task/TaskGoTo.cpp,?SetEntitySeekPosCalculator@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@QAEXABVCEntitySeekPosCalculatorFixedPos@@@Z,matching,32,90,,,,
-672e80,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,496,90,845850,32,cc,845850
+672e80,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,845850,32,cc,845850
 673070,src/Game/Task/TaskGoTo.cpp,?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@IBEPAVCTask@@HPAVCPed@@@Z,matching,880,90,845870,128,cc,845870
 6733e0,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
 673540,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1632,90,8458f0,64,cc,8458f0

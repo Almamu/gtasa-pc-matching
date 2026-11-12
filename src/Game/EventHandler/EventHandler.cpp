@@ -2,7 +2,8 @@
 // this many symbols (mod 64) declared ahead of the inline task bodies it sees, so re-tune the count when a header
 // change flips it
 struct EventHandlerPad0; struct EventHandlerPad1; struct EventHandlerPad2; struct EventHandlerPad3; struct EventHandlerPad4;
-struct EventHandlerPad5; struct EventHandlerPad6; struct EventHandlerPad7;
+struct EventHandlerPad5; struct EventHandlerPad6; struct EventHandlerPad7; struct EventHandlerPad8; struct EventHandlerPad9;
+struct EventHandlerPad10; struct EventHandlerPad11; struct EventHandlerPad12;
 #include "EventHandler.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"

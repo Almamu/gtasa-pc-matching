@@ -168,7 +168,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 40c6b0,src/Game/Renderer/streaming.cpp,?ConvertBufferToObject@CStreaming@@SA_NPADHH@Z,nonmatching,1264,00,,,,
 40cba0,src/Game/Renderer/streaming.cpp,?RequestModelStream@CStreaming@@SAXH@Z,nonmatching,992,90,,,,
 40cf80,src/Game/Renderer/streaming.cpp,?RemoveAllUnusedModels@CStreaming@@SAXXZ,dual,80,90,,,,
-40cfd0,src/Game/Renderer/streaming.cpp,?RemoveLeastUsedModel@CStreaming@@SA_NI@Z,nonmatching,672,90,,,,
+40cfd0,src/Game/Renderer/streaming.cpp,?RemoveLeastUsedModel@CStreaming@@SA_NI@Z,matching,672,90,,,,
 40d270,src/Game/Renderer/streaming.cpp,?sub_40D270@CStreaming@@SA_NH@Z,matching,128,90,,,,
 40d2f0,src/Game/Renderer/streaming.cpp,?sub_40d2f0@CStreaming@@SA_NH@Z,matching,224,90,,,,
 40d3d0,src/Game/Renderer/streaming.cpp,?LoadInitialPeds@CStreaming@@SAXXZ,matching,32,90,,,,

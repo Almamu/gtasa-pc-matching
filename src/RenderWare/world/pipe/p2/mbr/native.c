@@ -130,11 +130,6 @@ extern void _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry);
    same name as the asm's label (_Id), so it's only declared: its value is rwID_PCD3D9 (9). */
 extern RwUInt32 Id;
 
-#ifdef NONMATCHING
-/* The SDK's native.obj (48 build 9044) has the game's bytes, and what's left is that compiler's: it gives each early
-   return after a failed write its own epilogue, returning the 0 the call left in eax, where cl sends them all to one
-   epilogue with an xor eax, eax, and it schedules the loads of the material loops' arguments into other registers
-   (mov ecx, [geometry]; push eax; lea eax, [ecx + 20h] against cl's push eax; mov eax, [geometry]; add eax, 20h). */
 RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
 {
     if (RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE)
@@ -162,9 +157,7 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
             size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
         }
 
-        /* FAKEMATCH (#440): a for loop, as in the Size functions */
-        n = 0;
-        do
+        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
             size += sizeof(RxD3D9VertexStream);
 
@@ -173,7 +166,6 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
                 size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
             }
         }
-        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
 
         /* the materials are written as their indices in the geometry's list */
         instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
@@ -223,14 +215,13 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
             IDirect3DIndexBuffer9_Lock((IDirect3DIndexBuffer9 *)resEntryHeader->indexBuffer, 0, 0, (void **)&indices,
                                        0);
 
-            if (indices == NULL)
+            written = NULL;
+            if (indices != NULL)
             {
-                return NULL;
+                written = RwStreamWrite(stream, indices, resEntryHeader->totalNumIndex * sizeof(RwUInt16));
+
+                IDirect3DIndexBuffer9_Unlock((IDirect3DIndexBuffer9 *)resEntryHeader->indexBuffer);
             }
-
-            written = RwStreamWrite(stream, indices, resEntryHeader->totalNumIndex * sizeof(RwUInt16));
-
-            IDirect3DIndexBuffer9_Unlock((IDirect3DIndexBuffer9 *)resEntryHeader->indexBuffer);
 
             if (written == NULL)
             {
@@ -283,13 +274,12 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
 
     return stream;
 }
-#endif
 
 #ifdef NONMATCHING
-/* The SDK's native.obj (48 build 9044) has the game's bytes, and what's left is that compiler's: it puts the shared
-   failure return of the index buffer's creation and reading inline after the creation, where cl puts it after the
-   reading, it schedules the loads of the material loop's arguments into other registers, as in the writes, and it has
-   a few of the frame's locals in other slots. */
+/* The SDK's native.obj (48 build 9044) has the game's bytes. Under VC6 (#1832) only four pairs of the frame's slots
+   differ (12 bytes): the original has version below numElements and vertices below n, VC6 the other way round. The
+   declarations' order or scope, or the file's symbol numbers, didn't move them; _rpWorldSectorNativeRead, written the
+   same way, matches. */
 RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 {
     RwUInt32 size;
@@ -353,13 +343,10 @@ RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 
         /* none of the pointers that were written are any good */
         resEntryHeader->indexBuffer = NULL;
-        /* FAKEMATCH (#440): a for loop, as in the Size functions */
-        n = 0;
-        do
+        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
             resEntryHeader->vertexStream[n].vertexBuffer = NULL;
         }
-        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
         resEntryHeader->vertexDeclaration = NULL;
 
         if (RwStreamRead(stream, &numElements, sizeof(RwUInt32)) != sizeof(RwUInt32))
@@ -406,13 +393,15 @@ RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
                 IDirect3DIndexBuffer9_Unlock((IDirect3DIndexBuffer9 *)resEntryHeader->indexBuffer);
             }
 
-            if (bytesRead != indicesSize)
+            if (bytesRead == indicesSize)
+            {
+                size -= bytesRead;
+            }
+            else
             {
                 _rwD3D9ResourceEntryInstanceDataDestroy(geometry->repEntry);
                 return NULL;
             }
-
-            size -= bytesRead;
         }
 
         numStreams = 0;
@@ -423,8 +412,8 @@ RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
 
             if (RwStreamRead(stream, vertexStream, sizeof(RxD3D9VertexStream)) != sizeof(RxD3D9VertexStream))
             {
-                _rwD3D9ResourceEntryInstanceDataDestroy(geometry->repEntry);
-                return NULL;
+                failed = TRUE;
+                break;
             }
 
             size -= sizeof(RxD3D9VertexStream);
@@ -563,9 +552,7 @@ RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry)
 
         size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
 
-        /* FAKEMATCH (#440): a for loop, which the original's compiler keeps as a loop and cl 13 unrolls */
-        n = 0;
-        do
+        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
             size += sizeof(RxD3D9VertexStream);
 
@@ -574,17 +561,11 @@ RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry)
                 size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
             }
         }
-        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
     }
 
     return size;
 }
 
-#ifdef NONMATCHING
-/* The SDK's native.obj (48 build 9044) has the game's bytes, and what's left is that compiler's: it gives each early
-   return after a failed write its own epilogue, returning the 0 the call left in eax, where cl sends them all to one
-   epilogue with an xor eax, eax, and it schedules the loads of the material loops' arguments into other registers
-   (mov ecx, [world]; push eax; lea eax, [ecx + 10h] against cl's push eax; mov eax, [world]; add eax, 10h). */
 RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *sector)
 {
     RpWorld *world;
@@ -616,9 +597,7 @@ RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *secto
             size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
         }
 
-        /* FAKEMATCH (#440): a for loop, as in the Size functions */
-        n = 0;
-        do
+        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
             size += sizeof(RxD3D9VertexStream);
 
@@ -627,7 +606,6 @@ RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *secto
                 size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
             }
         }
-        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
 
         /* the materials are written as their indices in the world's list */
         instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
@@ -704,21 +682,20 @@ RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *secto
                 RwUInt8 *vertices;
                 RwStream *written;
 
+                /* a buffer that won't lock is skipped, not a failure */
                 if (IDirect3DVertexBuffer9_Lock((IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer,
                                                 vertexStream->offset,
                                                 vertexStream->stride * resEntryHeader->totalNumVertex,
-                                                (void **)&vertices, D3DLOCK_NOSYSLOCK) != D3D_OK)
+                                                (void **)&vertices, D3DLOCK_NOSYSLOCK) == D3D_OK)
                 {
-                    return NULL;
-                }
+                    written = RwStreamWrite(stream, vertices, vertexStream->stride * resEntryHeader->totalNumVertex);
 
-                written = RwStreamWrite(stream, vertices, vertexStream->stride * resEntryHeader->totalNumVertex);
+                    IDirect3DVertexBuffer9_Unlock((IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer);
 
-                IDirect3DVertexBuffer9_Unlock((IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer);
-
-                if (written == NULL)
-                {
-                    return NULL;
+                    if (written == NULL)
+                    {
+                        return NULL;
+                    }
                 }
             }
         }
@@ -735,7 +712,6 @@ RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *secto
 
     return stream;
 }
-#endif
 
 RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector)
 {
@@ -759,9 +735,7 @@ RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector)
 
         size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
 
-        /* FAKEMATCH (#440): a for loop, which the original's compiler keeps as a loop and cl 13 unrolls */
-        n = 0;
-        do
+        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
             size += sizeof(RxD3D9VertexStream);
 
@@ -770,16 +744,11 @@ RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector)
                 size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
             }
         }
-        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
     }
 
     return size;
 }
 
-#ifdef NONMATCHING
-/* The SDK's native.obj (48 build 9044) has the game's bytes, and what's left is that compiler's: it puts the shared
-   failure return of the index buffer's creation and reading inline after the creation, where cl puts it after the
-   reading, and it schedules the loads of the material loop's arguments into other registers, as in the writes. */
 RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector)
 {
     RpWorld *world;
@@ -846,13 +815,10 @@ RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector)
 
         /* none of the pointers that were written are any good */
         resEntryHeader->indexBuffer = NULL;
-        /* FAKEMATCH (#440): a for loop, as in the Size functions */
-        n = 0;
-        do
+        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
             resEntryHeader->vertexStream[n].vertexBuffer = NULL;
         }
-        while (++n < RWD3D9_MAX_VERTEX_STREAMS);
         resEntryHeader->vertexDeclaration = NULL;
 
         if (RwStreamRead(stream, &numElements, sizeof(RwUInt32)) != sizeof(RwUInt32))
@@ -899,13 +865,15 @@ RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector)
                 IDirect3DIndexBuffer9_Unlock((IDirect3DIndexBuffer9 *)resEntryHeader->indexBuffer);
             }
 
-            if (bytesRead != indicesSize)
+            if (bytesRead == indicesSize)
+            {
+                size -= bytesRead;
+            }
+            else
             {
                 _rwD3D9ResourceEntryInstanceDataDestroy(sector->repEntry);
                 return NULL;
             }
-
-            size -= bytesRead;
         }
 
         numStreams = 0;
@@ -916,8 +884,8 @@ RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector)
 
             if (RwStreamRead(stream, vertexStream, sizeof(RxD3D9VertexStream)) != sizeof(RxD3D9VertexStream))
             {
-                _rwD3D9ResourceEntryInstanceDataDestroy(sector->repEntry);
-                return NULL;
+                failed = TRUE;
+                break;
             }
 
             /* unlike the geometry's, size isn't kept up to date here */
@@ -1013,4 +981,3 @@ RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector)
 
     return NULL;
 }
-#endif

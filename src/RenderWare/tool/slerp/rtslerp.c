@@ -182,11 +182,7 @@ RtSlerp *RtSlerpSetLerp(RtSlerp *spSlerp, RwBool useLerp)
     return spSlerp;
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's compiler keeps the acos and sine polynomials' terms in another order (RwIEEEACosfMacro's and
- * RwSinMinusPiToPiMacro's constants are added and subtracted in a different sequence, and its _rwSqrt result is copied
- * before it's stored), and sets nearlyZeroOm's 0 before the test where cl 13 sets it after. The rest is the same.
- * The clamp to 1 is written `cosOm > 1`, not Android's RwRealMin2(cosOm, 1): the original compares that way round. */
+/* The clamp to 1 is written `cosOm > 1`, not Android's RwRealMin2(cosOm, 1): the original compares that way round */
 void RtQuatSetupSlerpCache(RtQuat *qpFrom, RtQuat *qpTo, RtQuatSlerpCache *sCache)
 {
     RwReal cosOm;
@@ -226,8 +222,6 @@ void RtQuatSetupSlerpCache(RtQuat *qpFrom, RtQuat *qpTo, RtQuatSlerpCache *sCach
     }
 }
 
-/* Not matching: the SDK's compiler loads qpTo before making its frame and starts the dot product with x, where cl 13
- * starts it with y (as it does, like the original, in RtQuatSetupSlerpCache). The rest is the same. */
 void RtQuatSetupSlerpArgandCache(RtQuat *qpFrom, RtQuat *qpTo, RtQuatSlerpArgandCache *sArgandCache)
 {
     RwReal cosOm;
@@ -251,4 +245,3 @@ void RtQuatSetupSlerpArgandCache(RtQuat *qpFrom, RtQuat *qpTo, RtQuatSlerpArgand
     RtQuatUnitLogMacro(&sArgandCache->logBase, qpFrom);
     RtQuatSubMacro(&sArgandCache->logBase, &sArgandCache->logTo, &sArgandCache->logBase);
 }
-#endif

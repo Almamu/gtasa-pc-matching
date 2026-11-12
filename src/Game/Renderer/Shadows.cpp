@@ -725,6 +725,8 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 // ShadowPos where it's declared, 1 to 8 unused locals, parentheses round each statement's right side, Android's
 // unbracketed Length * 0.5f (125 bytes), the sums split or reordered, a HalfLength local and other forms of the
 // Int16 argument changed nothing or made it worse
+// Also tried (2026-11-11 p2e): `p = d + p` and `p = p + d` for the displacement sums, y before x, ShiftUp's sum after
+// them, the sums as one CVector +=, and DisplacementY worked out after ShadowPos.x's sum.
 void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, float ShiftUp, float Length,
                                   float Width, UInt32 Number)
 {

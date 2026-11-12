@@ -927,6 +927,8 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 // Also tried (2026-11-11): parenthesis searches, valued-locals probes at the top and in the loop, DotProduct's operands
 // swapped, ds[i] first, non-const locals, v1/v2 assigned after declaration: all 16 bytes; the products written out
 // (any grouping) are now 610+ bytes off
+// Also unchanged (p2d): every DotProduct call bracketed (all, each, f1 and f2's sums), a reference for normals[i], 9-24
+// valued dummy locals, the dead bStartIsInside/bEndIsInside and fTolerance/fStartLength dropped (any mix), wt hoisted.
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {

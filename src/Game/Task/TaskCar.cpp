@@ -224,6 +224,8 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 // `jne`; with `||`, `&&`/`!=`, a result variable, a `?:`, separate `if`s and early returns it stayed 2 bytes long
 // Also unchanged (2026-11-11): the null tests as an early return with a != chain or !(== chain) returning NULL, and
 // else/return NULL inside the outer if.
+// Also tried (2026-11-11 p2e): an else-if chain of returns (with or without a final else), if/else returns at both
+// levels, `if (!(...)) return NULL;` before the vehicle's return, a flag set in the chain, and a switch (a search tree).
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
     if (m_pTargetVehicle && GetSubTask())

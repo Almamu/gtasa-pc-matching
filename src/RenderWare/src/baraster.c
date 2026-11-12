@@ -258,11 +258,7 @@ RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 f
     RwRaster *raster;
 
     raster = (RwRaster *)RwFreeListAlloc(RWRASTERGLOBAL(rasterFreeList), rwMEMHINTDUR_EVENT | rwID_RASTERMODULE);
-    if (!raster)
-    {
-        return NULL;
-    }
-
+    if (raster)
     {
         const RwStandardFunc RasterCreateFunc = RWSRCGLOBAL(stdFunc[rwSTANDARDRASTERCREATE]);
 
@@ -282,11 +278,13 @@ RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 f
             RwFreeListFree(RWRASTERGLOBAL(rasterFreeList), raster);
             return NULL;
         }
+
+        _rwPluginRegistryInitObject(&rasterTKList, raster);
+
+        return raster;
     }
 
-    _rwPluginRegistryInitObject(&rasterTKList, raster);
-
-    return raster;
+    return NULL;
 }
 
 RwUInt8 *RwRasterLock(RwRaster *raster, RwUInt8 level, RwInt32 lockMode)

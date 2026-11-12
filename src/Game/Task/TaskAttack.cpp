@@ -362,6 +362,9 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
 // Only register allocation differs: the original keeps iPriority in ebp, this in edi, pPed in ebx and pEvent in esi
 // (pushing ebp and edi on entry), where this picks ebx, ebp, edi and esi. The negated dot product, testing the fighting
 // task before the secondary one and an else-if chain for the priorities don't change it.
+// Also tried (n4b): Android's text, else-if chains, a target local, 1 to 5 valued locals. A CPedIntelligence local for
+// the last two calls gives the original's prologue registers (ebp, edi) but then keeps the pointer where the original
+// reads it again (6 instructions off)
 bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_LEISURE)
@@ -7244,45 +7247,42 @@ CTask *CTaskComplexRoadRage::CreateNextSubTask(CPed *pPed)
     return pNewSubTask;
 }
 
-#ifdef NONMATCHING
-// Only register allocation differs: the original keeps pNewSubTask in ebx and the ped it's looking at in edi, and
-// this swaps them. Case order, inlining the distance test, a local for the target, returning from each case and an
-// if/else around the switch don't change it.
 CTask *CTaskComplexRoadRage::ControlSubTask(CPed *pPed)
 {
     CTask *pNewSubTask = m_pSubTask;
     if (m_pTargetPed == NULL)
     {
         m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-        return pNewSubTask;
     }
-    switch (m_pSubTask->GetTaskType())
+    else
     {
-    case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-        // too far from the target on foot: go back to the car
-        if (pPed->m_pMyVehicle)
+        switch (m_pSubTask->GetTaskType())
         {
-            CVector targetDir = m_pTargetPed->GetPosition() - pPed->GetPosition();
-            float targetDist = targetDir.MagnitudeSqr();
-            if (targetDist > 20.0f * 20.0f)
-                pNewSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+        case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
+            // too far from the target on foot: go back to the car
+            if (pPed->m_pMyVehicle)
+            {
+                CVector targetDir = m_pTargetPed->GetPosition() - pPed->GetPosition();
+                float targetDist = targetDir.MagnitudeSqr();
+                if (targetDist > 20.0f * 20.0f)
+                    pNewSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+            }
+            break;
+        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
+            if (!m_pTargetPed->m_nPedFlags.bInVehicle)
+                pNewSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+            else if (pPed->m_pMyVehicle)
+            {
+                CVector targetDir = m_pTargetPed->GetPosition() - pPed->GetPosition();
+                float targetDist = targetDir.MagnitudeSqr();
+                if (targetDist > 20.0f * 20.0f)
+                    pNewSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+            }
+            break;
         }
-        break;
-    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
-        if (!m_pTargetPed->m_nPedFlags.bInVehicle)
-            pNewSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-        else if (pPed->m_pMyVehicle)
-        {
-            CVector targetDir = m_pTargetPed->GetPosition() - pPed->GetPosition();
-            float targetDist = targetDir.MagnitudeSqr();
-            if (targetDist > 20.0f * 20.0f)
-                pNewSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
-        }
-        break;
     }
     return pNewSubTask;
 }
-#endif
 
 static const float STEALTH_KILL_RANGE_OFFSET = 1.0f;
 static const float STEALTH_KILL_RANGE_ERROR = 0.02f;

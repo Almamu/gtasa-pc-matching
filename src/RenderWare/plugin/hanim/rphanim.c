@@ -43,35 +43,6 @@ void RpHAnimHierarchySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlock
     _rpHAnimHierarchyFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-/* FAKEMATCH (#805): __forceinline, and defined ahead of the plugin's callbacks: the SDK's compiler (rphanim.obj, 48
- * build 9044) inlines it into HAnimDestructor from further down the file, which cl 13 doesn't do, from above or below,
- * or as __inline */
-__forceinline RpHAnimHierarchy *RpHAnimHierarchyDestroy(RpHAnimHierarchy *hierarchy)
-{
-    RwFrame *parentFrame = hierarchy->parentFrame;
-
-    if (!(hierarchy->flags & rpHANIMHIERARCHYSUBHIERARCHY))
-    {
-        if (!(hierarchy->flags & rpHANIMHIERARCHYNOMATRICES))
-            RwFree(hierarchy->pMatrixArrayUnaligned);
-
-        RwFree(hierarchy->pNodeInfo);
-    }
-
-    hierarchy->pMatrixArrayUnaligned = NULL;
-    hierarchy->pMatrixArray = NULL;
-    hierarchy->pNodeInfo = NULL;
-
-    RtAnimInterpolatorDestroy(hierarchy->currentAnim);
-
-    RwFreeListFree(RpHAnimAtomicGlobals.HAnimFreeList, hierarchy);
-
-    if (parentFrame)
-        FRAMEEXT(parentFrame)->hierarchy = NULL;
-
-    return NULL;
-}
-
 RwBool RpHAnimPluginAttach(void)
 {
     RwInt32 success;
@@ -163,9 +134,6 @@ static void *HAnimDestructor(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-/* Draft (#349): one instruction's place differs: before the loop the game pushes ebp and then clears ecx, cl the other
- * way round (RpHAnimHierarchyCreateFromHierarchy, with the same loop, matches). The SDK's rphanim.obj (48 build 9044)
- * has the game's bytes. Not in #ifdef NONMATCHING, as RpHAnimPluginAttach registers it. */
 static void *HAnimCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size)
 {
     const RpHAnimFrameExtension *srcFrameExt;
@@ -203,11 +171,6 @@ static void *HAnimCopy(void *dstObject, const void *srcObject, RwInt32 offset, R
     return dstObject;
 }
 
-/* Draft (#349): RenderWare's compiler's frame: the game pushes ebx, ebp, esi and edi on entry, keeps the else arm's
- * numNodes in stream's argument slot (push ecx, where cl makes the frame 8 bytes, sub esp, 8), and gives each failed
- * write's NULL an epilogue of its own, with the 0 the call left in eax; cl pushes ebx, ebp and esi after the first
- * return and shares one epilogue with an xor eax, eax. The SDK's rphanim.obj (48 build 9044) has the game's bytes. Not
- * in #ifdef NONMATCHING, as RpHAnimPluginAttach registers it. */
 static RwStream *HAnimWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                             RwInt32 sizeInObject)
 {
@@ -265,10 +228,6 @@ static RwStream *HAnimWrite(RwStream *stream, RwInt32 binaryLength, const void *
     return stream;
 }
 
-/* Draft (#349): RenderWare's compiler's frame: the game keeps streamVersion in binaryLength's argument slot (a 0xc
- * frame where cl makes it 0x10), pushes edi on entry, and gives each failed read's NULL an epilogue of its own, with
- * the 0 the call left in eax; cl shares one. The SDK's rphanim.obj (48 build 9044) has the game's bytes. Not in
- * #ifdef NONMATCHING, as RpHAnimPluginAttach registers it. */
 static RwStream *HAnimRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                            RwInt32 sizeInObject)
 {
@@ -316,16 +275,17 @@ static RwStream *HAnimRead(RwStream *stream, RwInt32 binaryLength, void *object,
             pHierarchy->numNodes = numNodes;
             pHierarchy->parentHierarchy = pHierarchy;
 
-            if (!(pHierarchy->flags & rpHANIMHIERARCHYNOMATRICES))
+            /* the game's NULL branch is laid out first: Android tests !(flags & ...) and allocates first */
+            if (pHierarchy->flags & rpHANIMHIERARCHYNOMATRICES)
+            {
+                pHierarchy->pMatrixArray = NULL;
+                pHierarchy->pMatrixArrayUnaligned = NULL;
+            }
+            else
             {
                 ptr = RwMalloc(sizeof(RwMatrix) * numNodes + 15, rwMEMHINTDUR_EVENT | rwID_HANIMPLUGIN);
                 pHierarchy->pMatrixArray = (RwMatrix *)(((RwUInt32)ptr + 15) & ~15);
                 pHierarchy->pMatrixArrayUnaligned = ptr;
-            }
-            else
-            {
-                pHierarchy->pMatrixArray = NULL;
-                pHierarchy->pMatrixArrayUnaligned = NULL;
             }
 
             pHierarchy->pNodeInfo = (RpHAnimNodeInfo *)RwMalloc(sizeof(RpHAnimNodeInfo) * numNodes,
@@ -380,9 +340,6 @@ static RwInt32 HAnimSize(const void *object, RwInt32 offsetInObject, RwInt32 siz
     return 0;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's frame: in the loop the game keeps nodeIDs - nodeFlags in maxInterpKeyFrameSize's argument
- * slot, cl in numNodes's. The SDK's rphanim.obj (48 build 9044) has the game's bytes. */
 RpHAnimHierarchy *RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
                                          RpHAnimHierarchyFlag flags, RwInt32 maxInterpKeyFrameSize)
 {
@@ -430,7 +387,32 @@ RpHAnimHierarchy *RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32 *nodeFlags, 
 
     return pHierarchy;
 }
-#endif
+
+RpHAnimHierarchy *RpHAnimHierarchyDestroy(RpHAnimHierarchy *hierarchy)
+{
+    RwFrame *parentFrame = hierarchy->parentFrame;
+
+    if (!(hierarchy->flags & rpHANIMHIERARCHYSUBHIERARCHY))
+    {
+        if (!(hierarchy->flags & rpHANIMHIERARCHYNOMATRICES))
+            RwFree(hierarchy->pMatrixArrayUnaligned);
+
+        RwFree(hierarchy->pNodeInfo);
+    }
+
+    hierarchy->pMatrixArrayUnaligned = NULL;
+    hierarchy->pMatrixArray = NULL;
+    hierarchy->pNodeInfo = NULL;
+
+    RtAnimInterpolatorDestroy(hierarchy->currentAnim);
+
+    RwFreeListFree(RpHAnimAtomicGlobals.HAnimFreeList, hierarchy);
+
+    if (parentFrame)
+        FRAMEEXT(parentFrame)->hierarchy = NULL;
+
+    return NULL;
+}
 
 RpHAnimHierarchy *RpHAnimHierarchyCreateSubHierarchy(RpHAnimHierarchy *parentHierarchy, RwInt32 startNode,
                                                      RpHAnimHierarchyFlag flags, RwInt32 maxInterpKeyFrameSize)
@@ -558,10 +540,7 @@ RpHAnimHierarchy *RpHAnimHierarchyDetach(RpHAnimHierarchy *hierarchy)
     return hierarchy;
 }
 
-/* Draft (#349): RenderWare's compiler's frame: the game pushes esi on entry, where cl pushes it only in the if, around
- * the loop that uses it. pHierarchy is read before the test, as the game does (Android reads it in the if). The SDK's
- * rphanim.obj (48 build 9044) has the game's bytes. Not in #ifdef NONMATCHING, as
- * RpHAnimHierarchyAttachFrameIndex calls it. */
+/* pHierarchy is read before the test, as the game does (Android reads it in the if) */
 static RwFrame *HAnimFrameLinkToHierarchy(RwFrame *rootFrame, void *pData)
 {
     FrameLinkToHierarchyData *fdata = (FrameLinkToHierarchyData *)pData;
@@ -787,7 +766,8 @@ static __forceinline RwBool HAnimHierarchyUpdateFramesOnly(RpHAnimHierarchy *hie
  * RenderWare's compiler's: it threads needHierarchyLTM away, with one copy of the hierarchy LTM code that the three
  * cases jump into, where cl keeps the flag in a register and tests it (esi, which moves the registers and slots of
  * the rest). Writing the LTM code out in each case instead doesn't tail-merge: cl keeps the three copies. The frames-only
- * path matches. The SDK's rphanim.obj (48 build 9044) has the game's bytes. */
+ * path matches. The SDK's rphanim.obj (48 build 9044) has the game's bytes. VC6 keeps the flag too (65 instructions
+ * differ); setting it FALSE in each branch's else instead of up front makes it worse. */
 RwBool RpHAnimHierarchyUpdateMatrices(RpHAnimHierarchy *hierarchy)
 {
     RwUInt32 flags;

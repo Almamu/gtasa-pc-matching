@@ -11,7 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7fc4d0,src/RenderWare/driver/d3d9/d3d9rendst.c,_RwD3D9SetSurfaceProperties,nonmatching,1520,90,,,,
 7fcac0,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RenderStateOpen,nonmatching,1600,90,,,,
 7fd100,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RenderStateReset,nonmatching,1808,90,,,,
-7fd810,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RWGetRenderState,nonmatching,640,90,,,,
+7fd810,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RWGetRenderState,matching,640,90,,,,
 7fda90,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RenderStateTextureAddress,matching,112,90,,,,
 7fdb00,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RenderStateTextureAddressU,matching,64,90,,,,
 7fdb40,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RenderStateTextureAddressV,matching,64,90,,,,

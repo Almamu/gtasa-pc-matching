@@ -537,6 +537,8 @@ void sub_7305e0(RwInt32 count)
 // first. GetIndexBufferPoolsMemoryUsed's loop, with a constant count, matches as a for loop
 // Also tried (gc8): 1 to 5 valued locals ahead of both, a for loop over the count with the pointer set first, and
 // while (i--) on the array: 11 bytes or worse.
+// Also tried (n4b): GetIndexBufferPoolsMemoryUsed's `for (i = n; i != 0;) { i--; ... }`, a while with the step first,
+// --i in the do-while's test, the count read in the if, unsigned total or count: 11 bytes or worse
 RwInt32 GetTexturePoolsMemoryUsed()
 {
     RwInt32 total = 0;
