@@ -1016,7 +1016,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     CPostEffects::m_waterEnable = false;
 
     CTimeCycle::StopExtraColour(false);
-    CPostEffects::ScriptResetForEffects();  // where Android has EffectsOff
+    CPostEffects::EffectsOff();
 
     CPedClothesDesc *pClothes = pPlayerPed->GetPlayerData()->m_pClothes;
 
