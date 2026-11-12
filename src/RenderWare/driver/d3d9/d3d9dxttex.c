@@ -128,7 +128,7 @@ DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width
     RwUInt32 bits;
     RwInt32 r, n;
 
-    for (r = 0; r < 4; r++)
+    for (r = 0; r < 4; r++, pImPos += width - 4)
     {
         bits = pColorBlock->row[r];
 
@@ -153,8 +153,6 @@ DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width
             pImPos++;
             bits >>= 2;
         }
-
-        pImPos += width - 4;
     }
 }
 
@@ -167,7 +165,7 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
 
     col.r = col.g = col.b = 0;
 
-    for (row = 0; row < 4; row++)
+    for (row = 0; row < 4; row++, pImPos += width - 4)
     {
         wrd = pAlphaBlock->row[row];
 
@@ -185,8 +183,6 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
             wrd >>= 4;
             pImPos++;
         }
-
-        pImPos += width - 4;
     }
 }
 
@@ -321,9 +317,10 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     return hasAlpha;
 }
 
-/* The frame, as in _rwD3D9DecompressDXT1: the original keeps col_2, col_3 and the explicit alpha's colour in the dead
-   argument slots (0x40 bytes of locals against cl's 0x48), which cl doesn't for a local whose address is taken. The
-   instructions are otherwise the original's, with only those slots' offsets differing (124 bytes) */
+/* Six bytes under VC6: the inlined DecodeColorBlock keeps its row counter in esi and its texel count in edi, where
+   the original has them the other way round (DecodeAlphaExplicit's are right). Declaration order, unsigned counters,
+   while and count-down forms of either loop and an index or pointer read of the row change nothing. The increments in
+   the three for statements give the original's order of the counter and pointer updates (27 bytes without them). */
 void
 _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)
 {
@@ -349,7 +346,7 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
         /* 16 bytes a block: the explicit alpha, then the colours */
         pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * 16);
 
-        for (i = 0; i < xblocks; i++)
+        for (i = 0; i < xblocks; i++, pBlock++)
         {
             pAlphaBlock = (const DXTAlphaBlockExplicit *)pBlock;
             pBlock++;
@@ -362,15 +359,13 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
                              (RwUInt32 *)&col_3);
 
             DecodeAlphaExplicit(pImPos, pAlphaBlock, width, alphazero);
-
-            pBlock++;
         }
     }
 }
 
-/* Two bytes: the original reloads the row stride from its slot into edx at the end of the last loop, cl into ebx. It's
-   static in the SDK object (storage class 3), but cl 13 gives a static that's only called a register convention of its
-   own, so it's external here; and the original keeps its loops, which cl unrolls as for loops, so they're do/while */
+/* Two bytes: the original reloads the row stride from its slot into edx at the end of the last loop, VC6 into ebx. It's
+   static in the SDK object (storage class 3), but VC6 inlines a static into _rwD3D9DecompressDXT5, so it's external
+   here. for loops, a stride local, pImPos[i] and splitting the store don't move the register */
 void
 DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width, RwUInt32 alphazero)
 {
@@ -514,10 +509,6 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 /* Still in asm (sub_81f360) */
 RwRaster *RwD3D9RasterStreamReadDDS(RwStream *stream);
 
-#ifdef NONMATCHING
-/* The frame: cl gives fullPathName 8-byte alignment for the inlined memcpy into it (the variable-length rep movsd), with
-   an ebp frame and and esp, -8, where the original has a plain sub esp, 108h. Without the memcpy (rwstrncpy or memmove
-   instead) the frame is the original's, so the rest can't be compared until that's solved */
 RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 {
     RwChar fullPathName[256];
@@ -645,7 +636,6 @@ RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 
     return NULL;
 }
-#endif
 
 RwBool RwD3D9RasterIsCompressed(const RwRaster *raster)
 {

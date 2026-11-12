@@ -234,7 +234,9 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
 
 float CRopes::FindPickUpHeight(CEntity *pCarried)
 {
-    return CModelInfo::GetModelInfo(pCarried->GetModelIndex())->GetColModel().GetBoundBoxMax().z;
+    // FAKEMATCH (#1878): the brackets round the returned value decide where cl schedules its inlined copies' loads
+    // (PickUpObject, Update)
+    return (CModelInfo::GetModelInfo(pCarried->GetModelIndex())->GetColModel().GetBoundBoxMax().z);
 }
 
 void CRope::Remove()
@@ -298,11 +300,6 @@ void CRope::Render()
     }
 }
 
-// The inlined SetPosition loads m_pWinchHookObject before the hook's z coordinate, where the original loads it just
-// after it (14 bytes at +6d, scheduling only); tried the position in a local first.
-#ifdef NONMATCHING
-// Also tried (2026-11-11): the height or offset vector in a local, SetPosition(x, y, z) from a local, parentheses round
-// the product or the height, valued-locals probes, `return` for each `break`
 void CRope::PickUpObject(CEntity *pToBePickedUp)
 {
     if (m_pWinchCarriedObject == pToBePickedUp)
@@ -337,7 +334,6 @@ void CRope::PickUpObject(CEntity *pToBePickedUp)
         break;
     }
 }
-#endif
 
 void CRopes::Render()
 {
@@ -457,14 +453,16 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
-// The pointer to the next rope point is stepped mid-loop rather than at the end of the first loop; the ped search sums
-// its distance's squares in another order (and keeps the three differences on the FPU stack); the object search's
-// temporaries for the crates' other sides take other stack slots; DotPr * Diff and WeightSpeed += RopeBaseSpeed load
-// their operands the other way round; the hook's SetPosition loads m_pWinchHookObject before the first coordinate
-// where the original loads it after (as in PickUpObject). Same length to within 4 bytes; tried a local for the link,
-// the offset as a temporary, Diff * DotPr and reordered cases. Android's flags and pickup code otherwise carry over.
+// 70 bytes off (2026-11-11 p2e; was 635): brackets round FindPickUpHeight's return fixed the hook's SetPosition loads,
+// brackets round the segment's Magnitude() (a lone call) fixed where the loop steps its point pointer, and the hook
+// branch's RelHookWeight before SetUsesCollision fixed a store order. Left: DotPr * Diff and WeightSpeed += RopeBaseSpeed
+// load their operands the other way round (tried Diff * DotPr, the subtraction written out per member or as `a = a - b`,
+// `a = a + b` / `b + a`, DotPr declared before Diff, Android's DotProduct either way round); the blend's
+// `lea ecx` for the matrices is scheduled a line earlier in the original (only double brackets moved it); the ped search
+// squares its distance z, y, x keeping the three differences on the stack (tried Android's Dist local, a Diff local,
+// the vector the other way round, brackets round it, PickUpCoors assigned apart). pg2.py over the whole function found
+// nothing else. Android's flags and pickup code otherwise carry over.
 #ifdef NONMATCHING
-// Parenthesis search (2026-11-11): only fake ones round the forward z blend moved it (635 to 625 bytes)
 void CRope::Update()
 {
     Int32 Point;
@@ -507,7 +505,7 @@ void CRope::Update()
             if (bSitOnGround)
                 aCoors[Point].z = MAX(aCoors[Point].z, GroundHeight + 0.3f);
             aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) *
-                                                    (m_SegmentLength / (aCoors[Point] - aCoors[Point - 1]).Magnitude());
+                                                    (m_SegmentLength / ((aCoors[Point] - aCoors[Point - 1]).Magnitude()));
             aSpeeds[Point] = (aCoors[Point] - OldCoors) / CTimer::GetTimeStep();
         }
 
@@ -576,8 +574,8 @@ void CRope::Update()
             else
             {
                 pWeightPhys = m_pWinchHookObject;
-                m_pWinchHookObject->SetUsesCollision(true);
                 RelHookWeight = RelHookWeightHook;
+                m_pWinchHookObject->SetUsesCollision(true);
             }
 
             if (pWeightPhys)

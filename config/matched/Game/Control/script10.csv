@@ -80,7 +80,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46cf00,src/Game/Control/script10.cpp,?ProcessWaitingForScriptBrainArray@CTheScripts@@SAXXZ,matching,336,90,,,,
 46d050,src/Game/Control/script10.cpp,?ProcessCommands1800To1899@CRunningScript@@QAECH@Z,nonmatching,7936,90,837f60,128,cc,837f60
 46ef50,src/Game/Control/script10.cpp,?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UBEPAVCTask@@XZ,matching,160,90,837fe0,32,cc,837fe0
-46eff0,src/Game/Control/script10.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,496,90,838000,32,cc,838000
+46eff0,src/Game/Control/script10.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,838000,32,cc,838000
 46f1e0,src/Game/Control/script10.cpp,?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@IBEPAVCTask@@HPAVCPed@@@Z,matching,912,90,838020,128,cc,838020
 46f570,src/Game/Control/script10.cpp,?Clone@CTaskSimpleCarDriveTimed@@UBEPAVCTask@@XZ,matching,144,90,8380a0,32,cc,8380a0
 46f600,src/Game/Control/script10.cpp,?GetTaskType@CTaskSimpleCarDriveTimed@@UBEHXZ,matching,16,90,,,,

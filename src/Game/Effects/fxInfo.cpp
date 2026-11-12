@@ -14,6 +14,8 @@ void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt);
 // by the copy on the x87 stack, with the size following from that. y and z are worked out again for that sum in both.
 // Also tried (nr2): Android's text (100 bytes: it recomputes nothing), the length as its own statement, the division
 // split, the dot product's terms either way round, 1-6 valued dummy locals and both parentheses searches.
+// Also tried (p2d): Android's dot product in both term orders and operand orders, with RwV3dDotProduct or written out,
+// in one statement or with the length first (all 100 bytes); an RwV3dSub'd ap or CVector differences (166 to 308).
 void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt)
 {
     RwV3d ab;
@@ -728,12 +730,6 @@ void FxInfoGroundCollide_c::Load(int32 fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-#ifdef NONMATCHING
-// Left: the operands of the dot product and of the three twoCosTheta products are the other way around in the original
-// (groundNormal first, each time, whichever way they're written here), and with that the lea for RwV3dNormalize is scheduled
-// ahead of the last random's fild. Writing the dot out or dropping twoCosTheta is further off. Android's operand order
-// (groundNormal first) with the brackets below takes it from 33 to 21 bytes; Android's two-statement twoCosTheta, `-=`,
-// other brackets round the products and the valued-locals probe (1-8) don't move the swap.
 void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings)
 {
     float time;
@@ -759,9 +755,7 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
     if (isCollision)
     {
         groundLevel = testColPoint.GetPosition().z;
-        groundNormal.x = testColPoint.GetNormal().x;
-        groundNormal.y = testColPoint.GetNormal().y;
-        groundNormal.z = testColPoint.GetNormal().z;
+        groundNormal = testColPoint.GetNormal();
 
         if (groundLevel > testCoords.z)
             return;
@@ -775,12 +769,12 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
             inRay.x = ((MovementInfo_t *)settings)->vel.x;
             inRay.y = ((MovementInfo_t *)settings)->vel.y;
             inRay.z = ((MovementInfo_t *)settings)->vel.z;
-            float twoCosTheta = (2.0f * (RwV3dDotProduct(&groundNormal, &inRay) * values[0]));
+            float twoCosTheta = 2.0f * RwV3dDotProduct(&groundNormal, &inRay) * values[0];
             float speedMult = values[1];
 
-            inRay.x = inRay.x - (groundNormal.x * twoCosTheta);
-            inRay.y = inRay.y - (groundNormal.y * twoCosTheta);
-            inRay.z = inRay.z - (groundNormal.z * twoCosTheta);
+            inRay.x = inRay.x - groundNormal.x * twoCosTheta;
+            inRay.y = inRay.y - groundNormal.y * twoCosTheta;
+            inRay.z = inRay.z - groundNormal.z * twoCosTheta;
 
             RwV3d randomVec;
             randomVec.x = FX_RAND_SIGNED();
@@ -804,7 +798,6 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
         }
     }
 }
-#endif
 
 FxInfoWind_c::FxInfoWind_c()
 {

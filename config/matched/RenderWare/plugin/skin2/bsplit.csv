@@ -4,6 +4,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7c8a60,src/RenderWare/plugin/skin2/bsplit.c,__rpSkinGetMeshBoneRLE,matching,16,90,,,,
 7c8a70,src/RenderWare/plugin/skin2/bsplit.c,__rpSkinSplitDataCreate,matching,160,90,,,,
 7c8b10,src/RenderWare/plugin/skin2/bsplit.c,__rpSkinSplitDataDestroy,matching,64,90,,,,
-7c8b50,src/RenderWare/plugin/skin2/bsplit.c,__rpSkinSplitDataStreamWrite,nonmatching,144,5d,,,,
-7c8be0,src/RenderWare/plugin/skin2/bsplit.c,__rpSkinSplitDataStreamRead,nonmatching,352,7e,,,,
+7c8b50,src/RenderWare/plugin/skin2/bsplit.c,__rpSkinSplitDataStreamWrite,matching,144,90,,,,
+7c8be0,src/RenderWare/plugin/skin2/bsplit.c,__rpSkinSplitDataStreamRead,matching,352,90,,,,
 7c8d40,src/RenderWare/plugin/skin2/bsplit.c,__rpSkinSplitDataStreamGetSize,matching,32,90,,,,

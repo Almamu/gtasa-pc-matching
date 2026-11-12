@@ -25,17 +25,17 @@ static RwModuleInfo cameraModule;
         (p)->closestZ = (RwUInt8)(1 + (((const RwSplitBits *)&(p)->plane.normal.z)->nInt >> 31)); \
     }
 
-/* FAKEMATCH (#458): CameraUpdateZShiftScale, CameraBuildPerspClipPlanes, CameraBuildParallelClipPlanes,
- * CameraBuildParallelViewMatrix and CameraSync are static in Android and the SDK's object. cl gives a static function
- * that's only called directly a register convention of its own, where the original passes the camera on the stack;
- * CameraSync is a draft, only declared in the matching build, for RwCameraCreate to take its address */
-RwCamera *CameraUpdateZShiftScale(RwCamera *camera);
+static RwCamera *CameraUpdateZShiftScale(RwCamera *camera);
+/* FAKEMATCH (#458): CameraBuildPerspClipPlanes, CameraBuildParallelClipPlanes, CameraBuildParallelViewMatrix and
+ * CameraSync are static in Android and the SDK's object. They're drafts, so they're external here for the matching code
+ * to reach the asm's copies (a static with no body doesn't compile); CameraSync is only declared in the matching build,
+ * for RwCameraCreate to take its address */
 void CameraBuildPerspClipPlanes(RwCamera *camera);
 void CameraBuildParallelClipPlanes(RwCamera *camera);
 RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera);
 RwObjectHasFrame *CameraSync(RwObjectHasFrame *type);
 
-RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
+static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 {
     RwReal zOutInf, zOutSup;
     RwReal zInInf, zInSup;
@@ -481,9 +481,6 @@ RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farClip)
     return camera;
 }
 
-#ifdef NONMATCHING
-/* The original loads camera in eax and takes the planes with lea ecx, [eax + 0x94] after the mov edi, 2; cl loads it
- * in ecx and adds 0x94 to it. The SDK's object (48 build 9044) has the original's bytes */
 RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere)
 {
     const RwFrustumPlane *frustumPlane;
@@ -516,7 +513,6 @@ RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSp
 
     return result;
 }
-#endif
 
 RwCamera *RwCameraClear(RwCamera *camera, RwRGBA *color, RwInt32 clearMode)
 {

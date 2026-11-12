@@ -84,11 +84,8 @@ static void *BumpModulatedEnvMapPixelShader;
 static void *BumpModulatedEnvMapNoAlphaPixelShader;
 
 /* What the video card can do, from its caps */
-/* FAKEMATCH (#1055): these two are static in the SDK's object. As statics cl knows their stores in
-   _rpMatFXPipelinesCreate can't change the caps, and reads TextureOpCaps once for the two tests after them, where the
-   original reads it again for each */
-RwBool VideoCardSupportsMultitexture;
-RwBool VideoCardSupportsMultiplyAdd;
+static RwBool VideoCardSupportsMultitexture;
+static RwBool VideoCardSupportsMultiplyAdd;
 static RwBool VideoCardSupportsModulate2X;
 static RwBool VideoCardSupportsDiffuseInStage0;
 static RwUInt32 VideoCardMaxTextureBlendStages;
@@ -120,9 +117,9 @@ static void ApplyAnimTextureMatrix(RwUInt32 stage, const RwMatrix *matrix)
 }
 
 #ifdef NONMATCHING
-/* One instruction's place: the original copies the effect data to ebx (uvAnim) before reading the base transform
-   through it, where cl reads the transform through eax first and copies after. Loading the transform into a local, or
-   testing uvAnim in an if of its own, gives the same */
+/* One instruction's place, still so under VC6: the original copies the effect data to ebx (uvAnim) before reading the
+   base transform through it, where cl reads the transform through eax first and copies after. Loading the transform
+   into a local, nested ifs, testing uvAnim in an if of its own, or initialising uvAnim apart give the same */
 void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture)
 {
@@ -840,11 +837,6 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
 }
 #endif
 
-#ifdef NONMATCHING
-/* The frame: the original keeps lighting in object's argument slot and forceBlack in type's, both dead after
-   _rwD3D9EnableClippingIfNeeded, so it has no locals; cl doesn't put a local whose address is taken in an argument slot,
-   and gives lighting one of its own (push ecx), which moves every slot by 4. The rest is the same but for repEntry's
-   header being loaded into edi before its index buffer is read */
 void _rwD3D9AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;
@@ -970,7 +962,6 @@ void _rwD3D9AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt
     }
 }
 
-#endif
 
 RwBool _rwD3D9MaterialMatFXHasBumpMap(const RpMaterial *material)
 {
@@ -994,13 +985,13 @@ static RwBool D3D9AtomicMatFXInstanceCallback(void *object, RxD3D9ResEntryHeader
 static RwBool D3D9WorldSectorMatFXInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader,
                                                    RwBool reinstance);
 
-RwBool _rpMatFXPipelinesCreate(void)
+/* Android's openglMatFXWorldSectorPipelineCreate and _rpMatFXOpenGLAtomicPipelineCreate, in the D3D9 driver's shape. Both
+   are static here (the SDK's object has neither) and inlined into _rpMatFXPipelinesCreate; the names are ours */
+static RxPipeline *
+D3D9MatFXAtomicPipelineCreate(void)
 {
     RxPipeline *pipe;
-    RxPipelineNode *node;
-    const D3DCAPS9 *d3dCaps;
 
-    /* The atomic pipeline */
     pipe = RxPipelineCreate();
     if (pipe != NULL)
     {
@@ -1014,30 +1005,21 @@ RwBool _rpMatFXPipelinesCreate(void)
             RxNodeDefinition *nodeDef = RxNodeDefinitionGetD3D9AtomicAllInOne();
 
             RxLockedPipeUnlock(RxLockedPipeAddFragment(lpipe, NULL, nodeDef, NULL));
+
+            return pipe;
         }
-        else
-        {
-            RxPipelineDestroy(pipe);
-            pipe = NULL;
-        }
+
+        RxPipelineDestroy(pipe);
     }
-    else
-    {
-        /* FAKEMATCH (#1055): pipe is already NULL; the original has the zeroing on both failure paths, as from an
-           inlined helper returning NULL */
-        pipe = NULL;
-    }
-    MatFXAtomicPipe = pipe;
 
-    node = RxPipelineFindNodeByName(MatFXAtomicPipe, RxNodeDefinitionGetD3D9AtomicAllInOne()->name, NULL, NULL);
+    return NULL;
+}
 
-    D3D9DefaultInstanceCallbackAtomic = RxD3D9AllInOneGetInstanceCallBack(node);
+static RxPipeline *
+D3D9MatFXWorldSectorPipelineCreate(void)
+{
+    RxPipeline *pipe;
 
-    RxD3D9AllInOneSetInstanceCallBack(node, D3D9AtomicMatFXInstanceCallback);
-
-    RxD3D9AllInOneSetRenderCallBack(node, _rwD3D9AtomicMatFXRenderCallback);
-
-    /* The world sector pipeline */
     pipe = RxPipelineCreate();
     if (pipe != NULL)
     {
@@ -1051,20 +1033,35 @@ RwBool _rpMatFXPipelinesCreate(void)
             RxNodeDefinition *nodeDef = RxNodeDefinitionGetD3D9WorldSectorAllInOne();
 
             RxLockedPipeUnlock(RxLockedPipeAddFragment(lpipe, NULL, nodeDef, NULL));
+
+            return pipe;
         }
-        else
-        {
-            RxPipelineDestroy(pipe);
-            pipe = NULL;
-        }
+
+        RxPipelineDestroy(pipe);
     }
-    else
-    {
-        /* FAKEMATCH (#1055): pipe is already NULL; the original has the zeroing on both failure paths, as from an
-           inlined helper returning NULL */
-        pipe = NULL;
-    }
-    MatFXWorldSectorPipe = pipe;
+
+    return NULL;
+}
+
+RwBool _rpMatFXPipelinesCreate(void)
+{
+    RxPipeline *pipe;
+    RxPipelineNode *node;
+    const D3DCAPS9 *d3dCaps;
+
+    /* The atomic pipeline */
+    MatFXAtomicPipe = D3D9MatFXAtomicPipelineCreate();
+
+    node = RxPipelineFindNodeByName(MatFXAtomicPipe, RxNodeDefinitionGetD3D9AtomicAllInOne()->name, NULL, NULL);
+
+    D3D9DefaultInstanceCallbackAtomic = RxD3D9AllInOneGetInstanceCallBack(node);
+
+    RxD3D9AllInOneSetInstanceCallBack(node, D3D9AtomicMatFXInstanceCallback);
+
+    RxD3D9AllInOneSetRenderCallBack(node, _rwD3D9AtomicMatFXRenderCallback);
+
+    /* The world sector pipeline */
+    MatFXWorldSectorPipe = D3D9MatFXWorldSectorPipelineCreate();
 
     node = RxPipelineFindNodeByName(MatFXWorldSectorPipe, RxNodeDefinitionGetD3D9WorldSectorAllInOne()->name, NULL,
                                     NULL);
@@ -1271,9 +1268,6 @@ RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwRenderState nStat
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The prologue: the original pushes edi with the others, before effectTexture's test, where cl pushes it after,
-   and the early return of baseTexture then has no pop edi */
 RwTexture *_rpMatFXSetupBumpMapTexture(const RwTexture *baseTexture, const RwTexture *effectTexture)
 {
     RwTexture *texture = NULL;
@@ -1305,7 +1299,6 @@ RwTexture *_rpMatFXSetupBumpMapTexture(const RwTexture *baseTexture, const RwTex
     return texture;
 }
 
-#endif
 
 RxPipeline *RpMatFXGetD3D9Pipeline(RpMatFXD3D9Pipeline d3d9Pipeline)
 {
@@ -1329,20 +1322,13 @@ RxPipeline *RpMatFXGetD3D9Pipeline(RpMatFXD3D9Pipeline d3d9Pipeline)
     return pipeline;
 }
 
-#ifdef NONMATCHING
-/* The vertex shader pipeline's bump map pass, with the environment map in stage 2 when there's one.
-   Draft: one load's place, as in _rpMatFXD3D9AtomicMatFXBumpMapRender. Where the three pixel shaders meet, the
-   original loads _rwD3D9LastPixelShaderUsed into ecx in each of the paths before (straight after
-   _rwD3D9TextureHasAlpha, and after BumpEnvMapPixelShader's load) and compares registers; cl compares the global in
-   memory after they meet, so the branches there are 8 bytes shorter. Ternaries, a local for the test's result and the
-   macro taking the whole selection didn't move it. The rest is the original's: bumpTextureArg is copied so that cl
-   keeps alphaBlend in its argument slot, as in RwCameraStreamRead (#563), and the constant is assigned in a chain from
-   [3] down to [0], as the original keeps coef on the FPU stack and stores it with fst from [0] up (four separate
-   assignments are copied through integer registers, a chain from [0] stores [3] first). */
+/* The vertex shader pipeline's bump map pass, with the environment map in stage 2 when there's one. Each of the three
+   pixel shaders is set with its own RwD3D9SetPixelShader, which VC6 merges, loading _rwD3D9LastPixelShaderUsed in
+   each path as the original does. The constant is assigned in a chain from [3] down to [0], as the original keeps
+   coef on the FPU stack and stores it with fst from [0] up. */
 void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
-                                                 RwUInt32 flags, RwTexture *bumpTextureArg, RwTexture *envMapTexture)
+                                                 RwUInt32 flags, RwTexture *bumpTexture, RwTexture *envMapTexture)
 {
-    RwTexture *bumpTexture = bumpTextureArg;
     RwUInt32 alphaBlend;
     RwUInt32 alphaTest;
 
@@ -1367,7 +1353,6 @@ void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryH
         if ((RwUInt8)RwFastRealToUInt32(envMapData->coef * 255.0f))
         {
             RwReal shaderConstant[4];
-            void *pixelShader;
 
             shaderConstant[3] = shaderConstant[2] = shaderConstant[1] = shaderConstant[0] = envMapData->coef;
 
@@ -1377,19 +1362,17 @@ void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryH
             {
                 if (_rwD3D9TextureHasAlpha(envMapTexture))
                 {
-                    pixelShader = BumpModulatedEnvMapPixelShader;
+                    RwD3D9SetPixelShader(BumpModulatedEnvMapPixelShader);
                 }
                 else
                 {
-                    pixelShader = BumpModulatedEnvMapNoAlphaPixelShader;
+                    RwD3D9SetPixelShader(BumpModulatedEnvMapNoAlphaPixelShader);
                 }
             }
             else
             {
-                pixelShader = BumpEnvMapPixelShader;
+                RwD3D9SetPixelShader(BumpEnvMapPixelShader);
             }
-
-            RwD3D9SetPixelShader(pixelShader);
 
             IDirect3DDevice9_SetPixelShaderConstantF(_RwD3DDevice, 0, shaderConstant, 1);
         }
@@ -1419,7 +1402,6 @@ void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryH
     RwD3D9SetTexture(NULL, 1);
     RwD3D9SetTexture(NULL, 2);
 }
-#endif
 
 
 #ifdef NONMATCHING

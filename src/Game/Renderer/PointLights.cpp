@@ -78,6 +78,8 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
 // 44 bytes differ, all of them stack offsets: the original has Range at 0x10, Multiplier at 0x14, Delta at 0x1c and
 // LightMult at 0x28, and this has Multiplier at 0x10, Range at 0x14, LightMult at 0x1c and Delta at 0x20. The order of the
 // declarations, their scope and the names don't change it. Delta has to be a CVector, as x, y and z go up in memory
+// Also tried (n4b): Android's separate DeltaX/Y/Z floats put LightMult in the original's slot but reverse the deltas;
+// Multiplier hoisted, LightMult initialised at its declaration, Delta *= RDistance, Range in the loop: no better
 float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *pPointLightsTotal, CEntity *pEntity)
 {
     CVector Delta;

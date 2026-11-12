@@ -1351,18 +1351,18 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
-// 77 bytes differ, all in the clamps to [0, 1]. The original compares the constant with the value (`fld 1.0; fcomp x`,
-// `test ah, 5`) where these compare the value with the constant, and its skydive, parachute and air-speed clamps test
-// the upper bound a second time on the way out (`MAX(lo, MIN(hi, x))`'s shape), while the bike's tests it once. Those
-// forms (and CMaths::Min/Max/Clamp, either nesting, either argument order) give either the right shape or the right
-// comparisons, not both; this is the closest with Maths.h's macros. The bike's also keeps the speed in st(0) where the
-// original stores it first. Everything else matches: PC's tuning values are loads from .data, its bike clamp has a
-// lower bound, the skydive and parachute clamps are inside their `if`s, and the 20 dB slope after 0.5 is a divide by
-// the startup range (unk_b613cc).
-// (2026-11-11) The clamps' doubled upper test follows when the two MIN expansions are spelled differently (cl then
-// can't thread them): `x = 0.0f > (1.0f >= x ? x : 1.0f) ? 0.0f : (1.0f < x ? 1.0f : x);` for the skydive,
-// parachute, air-speed and final clamps takes it from 36 to 13 differing instructions, left in the first test of
-// each (test ah, 1 / jne where the original has test ah, 5 / jnp) and the bike's. Not kept: it's a guessed macro.
+// 35 bytes differ (7 instructions), all in the bike's clamp, which keeps the speed in st(0) and compares against it
+// where the original stores it to fRatio first and compares from memory (tried Android's dead fForwardSpeed = 0.0f and
+// bOnBike, the clamp in one expression, in two statements, as ifs, through another local, brackets).
+// The other four clamps are written out by hand: the original compares the constant with the value (`fld 1.0;
+// fcomp x`, test ah, 5 / jnp) and tests the upper bound a second time on the way out, the shape of
+// `MAX(0.0f, MIN(1.0f, x))` when cl can't thread its two MIN expansions; the macro itself threads them (or, with
+// the value first, compares the wrong way round). Spelling the first expansion `!(1.0f < x) ? x : 1.0f` and the second
+// `1.0f < x ? 1.0f : x` gives the original's code (2026-11-11 p2e; `1.0f >= x` instead gives test ah, 1 / jne). This
+// is surely not the original's text: probably a macro or inline not known yet.
+// Everything else matches: PC's tuning values are loads from .data, its bike clamp has a lower bound, the skydive and
+// parachute clamps are inside their `if`s, and the 20 dB slope after 0.5 is a divide by the startup range
+// (unk_b613cc).
 void CAEPedAudioEntity::Service()
 {
     float fRatio = 0.0f;
@@ -1420,7 +1420,7 @@ void CAEPedAudioEntity::Service()
             else
             {
                 fRatio = (fRatio - unk_8ae69c) / unk_b613cc;
-                fRatio = MAX(0.0f, MIN(fRatio, 1.0f));
+                fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (1.0f < fRatio ? 1.0f : fRatio);
             }
         }
         else
@@ -1432,17 +1432,17 @@ void CAEPedAudioEntity::Service()
             if (pAnim)
             {
                 fSkydiveRatio = pAnim->GetBlendAmount();
-                fSkydiveRatio = MAX(0.0f, MIN(fSkydiveRatio, 1.0f));
+                fSkydiveRatio = 0.0f > (!(1.0f < fSkydiveRatio) ? fSkydiveRatio : 1.0f) ? 0.0f : (1.0f < fSkydiveRatio ? 1.0f : fSkydiveRatio);
             }
 
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pParentPed->m_pRwObject, "Para_decel");
             if (pAnim)
             {
                 fParaDecelRatio = pAnim->GetBlendAmount();
-                fParaDecelRatio = MAX(0.0f, MIN(fParaDecelRatio, 1.0f));
+                fParaDecelRatio = 0.0f > (!(1.0f < fParaDecelRatio) ? fParaDecelRatio : 1.0f) ? 0.0f : (1.0f < fParaDecelRatio ? 1.0f : fParaDecelRatio);
             }
 
-            fRatio = MAX(0.0f, MIN(fRatio, 1.0f));
+            fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (1.0f < fRatio ? 1.0f : fRatio);
         }
 
         fLogRatio = CAEAudioUtility::AudioLog10(fRatio);

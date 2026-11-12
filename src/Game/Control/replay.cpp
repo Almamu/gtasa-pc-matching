@@ -321,8 +321,7 @@ void CPacketVehicleUpdate::Extract(CVehicle *pVehicle, float Interpolation)
 
     CMatrix NewMatrix;
     field_4.DecompressIntoFullMatrix(NewMatrix);
-    // FAKEMATCH (#1066): the cast reaches the const GetMatrix, which doesn't allocate
-    CMatrix OldMatrix(((const CVehicle *)pVehicle)->GetMatrix());
+    CMatrix OldMatrix(pVehicle->GetMatrix());
     OldMatrix.ScaleAll(1.0f - Interpolation);
     NewMatrix.ScaleAll(Interpolation);
     OldMatrix += NewMatrix;
@@ -642,8 +641,7 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
         pPed->m_fDesiredHeading = (int8)pPacket[2] * 0.02453125f;
         CMatrix NewMatrix;
         ((CCompressedMatrixNotAligned *)&pPacket[0x18])->DecompressIntoFullMatrix(NewMatrix);
-        // FAKEMATCH (#1066): the cast reaches the const GetMatrix, which doesn't allocate
-        CMatrix OldMatrix(((const CPed *)pPed)->GetMatrix());
+        CMatrix OldMatrix(pPed->GetMatrix());
         OldMatrix.ScaleAll(1.0f - Interpolation);
         NewMatrix.ScaleAll(Interpolation);
         OldMatrix += NewMatrix;
@@ -1165,6 +1163,8 @@ bool CReplay::IsThisPedUsedInRecording(int32 Index)
 // int offset, the declarations' order (in or out of the loops), nested ifs, Buffers[i] with no pBuffer, the type and
 // index read through pBuffer with no pPacket, and a local vehicle index compared once didn't change it.
 #ifdef NONMATCHING
+// Also tried (n4b): case 4 first, the vehicle case through pPacket, switch on *pPacket, nested ifs for case 4, 1 to 7
+// valued locals: no change
 bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
 {
     for (int32 i = 0; i < 8; i++)

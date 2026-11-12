@@ -73,6 +73,7 @@ name,label
 ?ArrowBlipColour@CRadar@@2PAVCRGBA@@A,_ZN6CRadar15ArrowBlipColourE
 ?CalculateCachedSinCos@CRadar@@SAXXZ,_ZN6CRadar21CalculateCachedSinCosEv
 ?CanPlayerStartAGangWarHere@CGangWars@@SAEPAVCZoneInfo@@@Z,_ZN9CGangWars26CanPlayerStartAGangWarHereEP9CZoneInfo
+?ClipRadarPoly@CRadar@@SAHPAVCVector2D@@PBV2@@Z,_ZN6CRadar13ClipRadarPolyEP9CVector2DPKS0_
 ?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
 ?DisplayThisBlip@CRadar@@SAEHC@Z,_ZN6CRadar15DisplayThisBlipEia
 ?DrawAreaOnRadar@CRadar@@SAXABVCRect@@ABVCRGBA@@_N@Z,_ZN6CRadar15DrawAreaOnRadarERK5CRectRK5CRGBAb
@@ -221,5 +222,6 @@ __real@447a0000,unk_858c4c
 __real@44fa0000,unk_8631f0
 __real@453b8000,unk_859a94
 __real@4f800000,unk_858c54
+__real@bb03126f,unk_866b7c
 __real@bf800000,fMinusOne
 _sprintf,sprintf
