@@ -52,7 +52,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50af80,src/Game/Core/Camera.cpp,?GetPositionAlongSpline@CCamera@@QAEMXZ,matching,16,90,,,,
 50af90,src/Game/Core/Camera.cpp,?InitialiseCameraForDebugMode@CCamera@@QAEXXZ,matching,16,90,,,,
 50afa0,src/Game/Core/Camera.cpp,?CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z,matching,992,90,,,,
-50b380,src/Game/Core/Camera.cpp,?CalculateMirroredMatrix@CCamera@@QAEXVCVector@@MPAVCMatrix@@1@Z,nonmatching,400,90,,,,
+50b380,src/Game/Core/Camera.cpp,?CalculateMirroredMatrix@CCamera@@QAEXVCVector@@MPAVCMatrix@@1@Z,matching,400,90,,,,
 50b510,src/Game/Core/Camera.cpp,?DealWithMirrorBeforeConstructRenderList@CCamera@@QAEX_NVCVector@@MPAVCMatrix@@@Z,matching,192,90,83c750,32,cc,83c750
 50b5d0,src/Game/Core/Camera.cpp,?ProcessFade@CCamera@@QAEXXZ,matching,256,90,,,,
 50b6d0,src/Game/Core/Camera.cpp,?ProcessMusicFade@CCamera@@QAEXXZ,matching,352,90,,,,

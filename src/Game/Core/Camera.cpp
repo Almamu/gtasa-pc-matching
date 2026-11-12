@@ -6772,14 +6772,14 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 }
 #endif
 
-#ifdef NONMATCHING
-// 17 bytes off, one scheduling difference: the original copies NewAt.x into pResult through edx after working out
-// NewAt.z, ours straight after NewAt.x. OldAt and OldUp have to be built with CVector's constructor to stay on the FPU,
-// as the original keeps them (a copy goes through integer registers); the parentheses in NewAt brought it from 25 to 17
+// OldAt and OldUp have to be built with CVector's constructor to stay on the FPU, as the original keeps them (a copy
+// goes through integer registers).
+// FAKEMATCH (#1855): parentheses round every DotProduct call (as a bracketed return in DotProduct would give); without
+// them the original copies NewAt.x into pResult through edx after working out NewAt.z, ours straight after NewAt.x
 void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix *pMat, CMatrix *pResult)
 {
     CVector CamPos = pMat->GetTranslate();
-    float DistanceOut = DotProduct(CamPos, MirrorNormal) - MirrorV;
+    float DistanceOut = ((DotProduct(CamPos, MirrorNormal)) - MirrorV);
     CVector NewCameraPos = CamPos - 2.0f * DistanceOut * MirrorNormal;
 
     pResult->GetTranslate().x = NewCameraPos.x;
@@ -6787,7 +6787,7 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->GetTranslate().z = NewCameraPos.z;
 
     CVector OldAt(pMat->GetForward().x, pMat->GetForward().y, pMat->GetForward().z);
-    float InMirrorDir = DotProduct(OldAt, MirrorNormal);
+    float InMirrorDir = (DotProduct(OldAt, MirrorNormal));
     CVector NewAt = OldAt - (2.0f * InMirrorDir) * MirrorNormal;
 
     pResult->GetForward().x = NewAt.x;
@@ -6795,7 +6795,7 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->GetForward().z = NewAt.z;
 
     CVector OldUp(pMat->GetUp().x, pMat->GetUp().y, pMat->GetUp().z);
-    float InMirrorDirUp = DotProduct(OldUp, MirrorNormal);
+    float InMirrorDirUp = (DotProduct(OldUp, MirrorNormal));
     CVector NewUp = OldUp - 2.0f * InMirrorDirUp * MirrorNormal;
 
     pResult->GetUp().x = NewUp.x;
@@ -6806,7 +6806,6 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->yx = pResult->GetForward().x * pResult->GetUp().z - pResult->GetForward().z * pResult->GetUp().x;
     pResult->zx = pResult->GetForward().y * pResult->GetUp().x - pResult->GetForward().x * pResult->GetUp().y;
 }
-#endif
 
 void CCamera::DealWithMirrorBeforeConstructRenderList(bool bMirrorActive, CVector MirrorNormal, float MirrorV,
                                                       CMatrix *pMatrix)
