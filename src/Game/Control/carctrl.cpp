@@ -2754,13 +2754,9 @@ void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget)
     }
 }
 
-#ifdef NONMATCHING
-// 30 bytes off, scheduling only: with RearPoint.y's right-hand side bracketed (137 without), in the CColLine setup
-// (42ed67-42ed96) the original still puts the integer copies of FrontPoint and RearPoint ahead of the x87 loads and
-// multiplies of 1.5f * VecAlongLength, and cl after them; every instruction and stack slot is the same. Tried: the
-// temporaries in locals, `CVector * 1.5f`, the 1.5f inside the CVector, m_vecEnd built with +=, Line.m_vecStart by
-// component, brackets round each part, FrontPoint's y first, moving Ratio, Sphere and FrontPoint, 1-3 extra valued
-// locals, and a parentheses greedy over every statement. Unlike Android: FrontPoint takes only pCoors' x and y, HighPoint is a copy of the point with its z replaced, the
+// The product terms of RearPoint's x and y are in parentheses: without them the original's CColLine setup puts the
+// integer copies of FrontPoint and RearPoint in another order against the x87 loads (30 to 137 bytes). Unlike Android:
+// FrontPoint takes only pCoors' x and y, HighPoint is a copy of the point with its z replaced, the
 // second vertical line test stores its low end in the point again, and the front's successful tests set FrontPoint.z last
 // (cl then merges them with the stored poly case as the original does). Android's ThisRoadObjectCouldMove stand-in
 // (#1184 there) has no trace here.
@@ -2788,8 +2784,8 @@ void CCarCtrl::DragCarToPoint(CVehicle *pVehicle, CVector *pCoors)
 
     VecAlongLength = pVehicle->GetMatrix().GetForward();
 
-    RearPoint.x = pVehicle->GetPosition().x - CarLength * VecAlongLength.x * 0.5f;
-    RearPoint.y = (pVehicle->GetPosition().y - CarLength * VecAlongLength.y * 0.5f);
+    RearPoint.x = pVehicle->GetPosition().x - (CarLength * VecAlongLength.x * 0.5f);
+    RearPoint.y = pVehicle->GetPosition().y - (CarLength * VecAlongLength.y * 0.5f);
 
     FrontPoint.x = pCoors->x;
     FrontPoint.y = pCoors->y;
@@ -2936,7 +2932,6 @@ void CCarCtrl::DragCarToPoint(CVehicle *pVehicle, CVector *pCoors)
     SteerAngle = MAX(SteerAngle, -0.5f);
     pVehicle->SetSteerAngle(SteerAngle);
 }
-#endif
 
 void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
 {
