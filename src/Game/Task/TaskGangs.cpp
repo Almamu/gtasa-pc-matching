@@ -153,19 +153,16 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
     return bAbort;
 }
 
-#ifdef NONMATCHING
-// Close (26 instructions): the original reloads pPed from the stack in each case, where this keeps it in ebx. The rest
-// is the original's: PC calls CreateSubTask(TASK_FINISHED) where Android leaves NULL, and the tired case's stand still
-// is gone before it, so it falls through to the turn-to-face case. The sequence case is its own copy of that body: the
-// original has a separate push of pPed for it (41 -> 32 instructions). The face-entity test is an if/else (gc7): the
-// original branches to a push of each task type where the ternary gave neg/sbb/and, and stores the achieved flag in
-// each arm, the face-entity arm first (32 -> 26). Tried (n4a): a return for each break, returns throughout (61-92),
-// 1-7 valued locals. script9.cpp's instance of this is a draft too.
+// PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL; the same text as script10.cpp's instance
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
-    if (m_pEntity)
+    if (m_pEntity == NULL)
+    {
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    }
+    else
     {
         switch (m_pSubTask->GetTaskType())
         {
@@ -210,17 +207,21 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             }
             break;
         }
-        case CTaskTypes::TASK_SIMPLE_TIRED:
-        {
-            CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
-            standStill.ProcessPed(pPed);
-        }
         case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_COMPLEX_SEQUENCE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
+        case CTaskTypes::TASK_SIMPLE_TIRED:
+        {
+            {
+                CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
+                standStill.ProcessPed(pPed);
+            }
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        }
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
             if (pPed->m_pAttachToEntity)
             {
@@ -236,13 +237,8 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             break;
         }
     }
-    else
-    {
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-    }
     return pNextSubTask;
 }
-#endif
 
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
