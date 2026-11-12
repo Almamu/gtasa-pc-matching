@@ -90,7 +90,8 @@ public:
         m_fOpenAngle = fOpen;
         m_fClosedAngle = fClosed;
         m_nAxis = nAxis;
-        m_nDirn = nDirn | nExtraFlags;
+        // its out-of-line copy (6a0540) adds the flags, where Android ors them
+        m_nDirn = nDirn + nExtraFlags;
     }
     bool Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);
     bool ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);

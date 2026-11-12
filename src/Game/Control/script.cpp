@@ -941,6 +941,14 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
 }
 
 #ifdef NONMATCHING
+// (na5, 2026-11-12) Why: in scratch files cl only loads all three members before storing them when the destination's
+// address never reaches an unknown function. `NewCoords = Find(n, &ok); if (ok) Warp(v, NewCoords, h);` gives this
+// draft's interleaved copy with Warp declared only (by reference or const reference), and the original's order, z
+// stored first and x and y after the test of ok, when Warp is defined earlier in the same file and passes on only the
+// members. Here AttemptToWarpVehicle, defined above, hands NewCoords to TheCamera.IsSphereVisible, which is in
+// Camera.cpp, as the original's 463a60 does (push esi), so it isn't clear how the original's compile knew better. Also
+// interleaved, in scratch: the destination a POD, an RwV3d or a ctor-less CVector, the result through `CVector(...)`,
+// `ok == true`.
 // The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, z first,
 // and keeps x and y in ecx/edx across the read of bSuccess; cl stores each member as it loads it, before the read.
 // Everything else is the same (with ClosestNodeIndex zeroed before bFound, which the original stores from bl). A
@@ -2853,6 +2861,10 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
 // gives the single copy, but loads x into edx and reloads it). PC has no division-by-zero test in DIV_INT_LVAR_BY_INT_LVAR,
 // no SaveGameStateType test in CREATE_CAR, no mission replay or WUZ1_DA/GAR2_10 tests in the PRINT commands, and its
 // subtitle test reads FrontEndMenuManager.
+// Also tried (nslot, 2026-11-12): braces round CREATE_CHAR's or CREATE_CAR's case, TempCoors set by component, the
+// compare flag assigned straight from IsSphereVisible: the frame stays 0x44. The extra 12 bytes are
+// IS_POINT_ON_SCREEN's temporary: passing TempCoors there (assigned first) gives the original's 0x38 frame, but then
+// CREATE_CHAR's NewX and NewY change slots and the copies differ, so the original's temporary is a different one.
 Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

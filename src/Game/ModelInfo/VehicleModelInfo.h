@@ -194,7 +194,7 @@ public:
     virtual void ConvertAnimFileIndex();
     virtual int32 GetAnimFileIndex();
 
-    int16 GetHandlingId() const { return m_handlingId; }
+    int32 GetHandlingId() const { return m_handlingId; }
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
     int16 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
@@ -205,10 +205,13 @@ public:
     static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
     int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
     int32 GetWheelModelId() { return m_wheelId; }
-    // a boat's front seat is in its first position slot (the slots' names are Android's)
+    // a boat's front seat is in its first position slot (the slots' names are Android's). An if and two returns, where
+    // Android has a ?:, as CWeapon::FireInstantHitFromCar's `seat.y + box.y` loads the box first only this way
     const CVector &GetFrontSeatPosn()
     {
-        return m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */ ? m_pStructure->m_positions[0] : m_pStructure->m_positions[4];
+        if (m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */)
+            return m_pStructure->m_positions[0];
+        return m_pStructure->m_positions[4];
     }
     int32 GetNumberOfDoors() { return m_numDoors; }
     const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
@@ -281,7 +284,7 @@ public:
     // one more inline here changes CEventHandler::ComputePotentialPedCollideResponse (4c27d4) in the matching build
     void IncreaseNumTimesUsed() { m_NumTimesUsed = MIN(m_NumTimesUsed + 1, 120); }
 #endif
-    bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) != 0; }
+    bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) ? true : false; }
     void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
     RpClump *GetClump() { return (RpClump *)m_pRwObject; }
     bool IsCompDamageModelAvailable(uint32 nCompIndex)

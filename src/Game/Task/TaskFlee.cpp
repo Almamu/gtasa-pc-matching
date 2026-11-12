@@ -406,6 +406,12 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes). The second vDiff through
+// m_pMat->GetTranslate() or GetMatrix().GetTranslate() scores 16 instructions against 37, but only because it drops the
+// null test the original has there; the first one so is 91.
 // 76 bytes differ. The original tests m_timer.IsSet() and then calls IsOutOfTime out of line (420e30), which the
 // IsSet() && gives (Android has IsOutOfTime alone, inlined). Left: it keeps pReturnTask in edi and pPed in ebx, loaded
 // and pushed only inside the wander block (the other branch loads pPed into edi again), where ours keeps them in ebx and
@@ -415,6 +421,9 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
 // (nearmiss3: `return pReturnTask` inside the wander block with `return m_pSubTask` after it gives the original's push
 // of ebx inside the block, but pPed is still loaded once before the test, so it scores no better; with pReturnTask
 // declared inside the block too it is 36 instructions off against 35)
+// (p2f) Also unchanged or worse: the non-wander branch as an early return (inverted test, at the top or the bottom,
+// pReturnTask declared before or after it), brackets round the first MagnitudeSqr or the squared radius, a const
+// squared-radius local, 1 to 7 valued dummy locals
 CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;

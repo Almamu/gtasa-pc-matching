@@ -70,7 +70,7 @@ public:
     AssocGroupId GetMotionAnimGroup() { return m_motionAnimGroup; }
     CColModel *GetHitColModel() { return m_pHitColModel; }
     void SetCanDriveCars(uint32 drives) { m_drivesWhichCars = drives; }
-    bool CanPedDriveCars(uint32 type) { return (m_drivesWhichCars & (1 << type)) != 0; }
+    bool CanPedDriveCars(uint32 type) { return (m_drivesWhichCars & (1 << type)) ? true : false; }
     // Android's is inline here; script12.cpp defines it (see CCamera::IsCamTrackScriptRunning there)
     bool GetFlag(uint32 type);
     void SetFlags(uint32 flags) { m_flags = flags; }

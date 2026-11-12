@@ -255,7 +255,7 @@ name,label
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A,_ZN8CVehicle18m_aSpecialColModelE

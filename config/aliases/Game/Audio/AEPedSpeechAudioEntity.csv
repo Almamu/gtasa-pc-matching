@@ -39,7 +39,7 @@ name,label
 ?GetSoundAndBankIDs@CAEPedSpeechAudioEntity@@QAEFFPAF@Z,_ZN23CAEPedSpeechAudioEntity18GetSoundAndBankIDsEsPs
 ?Initialise@CAEPedSpeechSlot@@QAEXXZ,sub_4e3350
 ?IsPedFemaleForAudio@CAEPedlessSpeechAudioEntity@@UAEEXZ,_ZN27CAEPedlessSpeechAudioEntity19IsPedFemaleForAudioEv
-?IsVeryBusy@CStreaming@@SAEXZ,_ZN10CStreaming10IsVeryBusyEv
+?IsVeryBusy@CStreaming@@SA_NXZ,_ZN10CStreaming10IsVeryBusyEv
 ?LastMissionPassedTime@CTheScripts@@2IA,_ZN11CTheScripts21LastMissionPassedTimeE
 ?PlayLoadedSound@CAEPedSpeechAudioEntity@@UAEXXZ,_ZN23CAEPedSpeechAudioEntity15PlayLoadedSoundEv
 ?PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ,_ZN27CAEPedlessSpeechAudioEntity15PlayLoadedSoundEv
@@ -76,6 +76,7 @@ name,label
 ?gSpeechContextLookup@@3PAY07FA,gSpeechContextLookup
 ?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,_ZN14CAEAudioEntity20m_pAudioEventVolumesE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_numModelsRequested@CStreaming@@2HA,_ZN10CStreaming21ms_numModelsRequestedE
 ?s_NextSpeechSlot@CAEPedSpeechAudioEntity@@2FA,unk_b61414
@@ -107,10 +108,10 @@ name,label
 ?unk_8c8100@@3MA,unk_8c8100
 ?unk_8c8104@@3MA,unk_8c8104
 ?unk_8c8120@@3PAMA,unk_8c8120
-?unk_8c8134@@3MA,unk_8c8134
-?unk_8c8138@@3MA,unk_8c8138
 ?unk_b61c14@@3MA,unk_b61c14
 ?unk_b61c18@@3MA,unk_b61c18
+__local_src_Game_Audio_AEPedSpeechAudioEntity_?fRollOffFactor@?1??PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ@4MA,unk_8c8134
+__local_src_Game_Audio_AEPedSpeechAudioEntity_?fVolume@?1??PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ@4MA,unk_8c8138
 __local_src_Game_Audio_AEPedSpeechAudioEntity__$Ed[?s_PedSpeechSlots@CAEPedSpeechAudioEntity@@2PAVCAEPedSpeechSlot@@A],sub_856330
 __local_src_Game_Audio_AEPedSpeechAudioEntity__GAME_ACCELERATION_CONST,unk_b61c28
 __local_src_Game_Audio_AEPedSpeechAudioEntity__GAME_VELOCITY_CONST,unk_b61c30

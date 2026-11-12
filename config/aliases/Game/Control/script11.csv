@@ -21,6 +21,7 @@ name,label
 ?NumberOfEntriesStillToReadForSwitch@CTheScripts@@2GA,_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE
 ?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A,_ZN12CUserDisplay10OnscnTimerE
 ?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z,sub_470150
+?PlayerControlsCrane@CRopes@@2HA,_ZN6CRopes19PlayerControlsCraneE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ScriptConnectLodsObjects@CTheScripts@@2PAUconnect_lods_objects@@A,_ZN11CTheScripts24ScriptConnectLodsObjectsE
 ?ScriptEffectSystemArray@CTheScripts@@2PAUscript_effect_struct@@A,_ZN11CTheScripts23ScriptEffectSystemArrayE

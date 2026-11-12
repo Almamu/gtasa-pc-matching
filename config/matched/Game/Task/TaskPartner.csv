@@ -56,7 +56,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 683950,src/Game/Task/TaskPartner.cpp,?Clone@CTaskComplexWaitForPed@@UBEPAVCTask@@XZ,matching,112,90,846870,32,cc,846870
 6839c0,src/Game/Task/TaskPartner.cpp,?Clone@CTaskComplexBeInCouple@@UBEPAVCTask@@XZ,matching,128,90,846890,32,cc,846890
 683a40,src/Game/Task/TaskPartner.cpp,??1CTaskComplexPartner@@UAE@XZ,matching,144,90,8468b0,32,cc,8468b0
-683ad0,src/Game/Task/TaskPartner.cpp,?CreateNextSubTask@CTaskComplexPartner@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1536,90,8468d0,176,cc,8468d0
+683ad0,src/Game/Task/TaskPartner.cpp,?CreateNextSubTask@CTaskComplexPartner@@UAEPAVCTask@@PAVCPed@@@Z,matching,1536,90,8468d0,176,cc,8468d0
 6840d0,src/Game/Task/TaskPartner.cpp,?ControlSubTask@CTaskComplexPartner@@UAEPAVCTask@@PAVCPed@@@Z,matching,192,90,,,,
 684190,src/Game/Task/TaskPartner.cpp,??0CTaskComplexPartnerDeal@@QAE@PADPAVCPed@@EMVCVector@@@Z,matching,112,90,,,,
 684200,src/Game/Task/TaskPartner.cpp,??1CTaskComplexPartnerDeal@@UAE@XZ,matching,16,90,,,,

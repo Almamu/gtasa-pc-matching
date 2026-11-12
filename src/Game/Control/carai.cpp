@@ -28,8 +28,8 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
-#ifdef NONMATCHING
-// only the UpdateCarAI draft uses these: FindSwitchDistanceClose is inlined everywhere it's called
+// only UpdateCarAI (a draft, compiled in the matching build) uses these: FindSwitchDistanceClose is inlined everywhere
+// it's called, and its out-of-line copy is 41bf50
 const float CCarAI::ms_fAchievePointRadius = 3.0f;
 const float CCarAI::ms_fAccurateAchievePointRadius = 1.0f;
 
@@ -37,7 +37,6 @@ float CCarAI::FindSwitchDistanceClose(CVehicle *pVehicle)
 {
     return pVehicle->AutoPilot.AISwitchToStraightLineDistance;
 }
-#endif
 
 float CCarAI::FindSwitchDistanceFar(CVehicle *pVehicle)
 {
@@ -495,13 +494,14 @@ void CCarAI::MellowOutChaseSpeed(CVehicle *pVehicle)
         pVehicle->AutoPilot.CruiseSpeed = MIN(pVehicle->AutoPilot.CruiseSpeed, 10);
 }
 
-#ifdef NONMATCHING
-// Inlined into UpdateCarAI, which is all this definition is here for (41ca40 is left to its claim)
+// Inlined into UpdateCarAI, which is all this definition is here for; its out-of-line copy is 41ca40
 Int8 CCarAI::FindPoliceBikeMissionForWantedLevel()
 {
     return CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY;
 }
 
+// A draft, compiled outside NONMATCHING as it is what emits this file's copies at 41bd20-41bf50 and 41cc30. Its asm is
+// still what's linked.
 // Same size and instructions as the original (0x2d70 bytes), 139 bytes off, all in the Sqrt distances of the
 // mission switch: which of the four inlined GetPosition() pointers pairs with which FindPlayerCoors/TargetCoors
 // term, and which spill slot ([esp+10/14/1c]) each pointer gets. The same source gives the original's pairing in
@@ -1444,4 +1444,3 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
         pVehicle->AutoPilot.CruiseSpeed = MAX(1, 10 - GangMembers);
     }
 }
-#endif

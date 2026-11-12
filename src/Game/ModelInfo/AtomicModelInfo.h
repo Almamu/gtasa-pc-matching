@@ -134,7 +134,7 @@ public:
     }
     uint32 GetIsReplacementUpgrade() const { return m_flags & MI_REPLACEMENT_UPGRADE; }
     uint32 GetUpgradeId() const { return (m_flags & 0x7c00) >> MI_UPGRADE_ID_SHIFT; }
-    uint32 GetIsUpgrade() const { return (m_flags & MI_IS_UPGRADE) != 0; }
+    uint32 GetIsUpgrade() const { return m_flags & MI_IS_UPGRADE; }
     void SetupVehicleUpgradeFlags(const char *pName);
 };
 

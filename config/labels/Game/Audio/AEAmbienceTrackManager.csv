@@ -5,6 +5,7 @@ _ZN23CAEAmbienceTrackManager21IsAmbienceRadioActiveEv,__placed_f4d6d40,0
 _ZN23CAEAmbienceTrackManager21IsAmbienceTrackActiveEv,__placed_f4d6cf0,0
 _ZN23CAEAmbienceTrackManager28UpdateAmbienceTrackAndVolumeEv,__placed_f4d6e60,0
 _ZN23CAEAmbienceTrackManager7ServiceEi,__placed_f4d76c0,0
+_sub_4D6C70,__placed_f4d6c70,0
 _sub_4D6D00,__placed_f4d6d00,0
 dummy_4D6D50,__placed_f4d6d50,0
 loc_4d6cd8,__placed_f4d6cc0,24
@@ -128,6 +129,7 @@ loc_4d7838,__placed_f4d76c0,376
 loc_4d7842,__placed_f4d76c0,386
 loc_4d784c,__placed_f4d76c0,396
 loc_4d7854,__placed_f4d76c0,404
+nullsub_263,__placed_f4d6c90,0
 sub_4d6ca0,__placed_f4d6ca0,0
 sub_4d6d60,__placed_f4d6d60,0
 sub_4d6df0,__placed_f4d6df0,0

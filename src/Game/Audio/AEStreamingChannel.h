@@ -24,7 +24,7 @@ class CAEStreamingChannel : public CAEAudioChannel
     bool m_bSilenced;  // 0x63
     bool m_bNeedToFinish;  // 0x64
     bool m_bEQEnabled;  // 0x65
-    char m_lastSlot;  // 0x66
+    UInt8 m_lastSlot;  // 0x66
     char m_lastWrittenSlot;  // 0x67: PC has no numBuffered after it
     void *m_pReadBuffer;  // 0x68
     char m_ReadBuffer[0x60000];  // 0x6c

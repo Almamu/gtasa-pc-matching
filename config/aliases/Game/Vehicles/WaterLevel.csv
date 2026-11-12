@@ -24,6 +24,7 @@ name,label
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?RenderBoatWakes@CWaterLevel@@SAXXZ,_ZN11CWaterLevel15RenderBoatWakesEv
 ?RenderHighDetailWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,sub_6eb810
+?RenderHighDetailWaterRectangle_OneLayer@CWaterLevel@@SAXHHHHVCRenPar@@000HHHHH@Z,sub_6e91d0
 ?RenderWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,_ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?ScanThroughBlocks@CWaterLevel@@SAXXZ,_ZN11CWaterLevel17ScanThroughBlocksEv

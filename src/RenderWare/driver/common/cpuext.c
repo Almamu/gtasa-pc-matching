@@ -8,14 +8,10 @@
    as the game). Android's cpuext.cpp has the names and signatures, with no x86 to ask; the bodies are inline cpuid from
    the asm */
 
-#ifdef NONMATCHING
 /* The processor's name, as text: the brand string where cpuid has one, or else a name from the vendor, family and
-   model. Android's cpuext.cpp has the signature, with no x86 to ask; the body is from the asm, and the SDK's
-   cpuext.obj (48 build 9044) has the game's bytes.
-   Draft: everything but AMD's family 6 is the original's. The SDK object's labels show `case 4:` and `default:` share
-   one block ($L20467), but its compiler still gives case 4 a jump table entry (cases 1 to 4), where cl drops it and
-   makes a dec/je chain of cases 1 to 3. Giving case 4 a body of its own (the same strcpy) brings back the table and the
-   function's size, but the three blocks there then load the string with ecx and edx swapped */
+   model. Android's cpuext.cpp has the signature, with no x86 to ask; the body is from the asm. AMD's family 6 model 4
+   has a case of its own with the same strcpy as the default (the SDK object's labels share one block for them, but the
+   jump table keeps an entry for 4): with `case 4: default:` on one body VC6 makes a compare chain of cases 1 to 3 */
 void _rwCPUGetCPUName(RwChar *cpuName)
 {
     RwInt32 result;
@@ -268,6 +264,8 @@ void _rwCPUGetCPUName(RwChar *cpuName)
                                 strcpy(cpuName, "AMD Duron");
                                 break;
                             case 4:
+                                strcpy(cpuName, "AMD Athlon");
+                                break;
                             default:
                                 strcpy(cpuName, "AMD Athlon");
                                 break;
@@ -278,7 +276,6 @@ void _rwCPUGetCPUName(RwChar *cpuName)
         }
     }
 }
-#endif
 
 RwBool _rwCPUHaveMMX(void)
 {
@@ -419,7 +416,8 @@ RwBool _rwCPUHaveSSE2(void)
 
 /* FAKEMATCH (#1772): features signed and bit 31 as (1 << 31), where the other three tests have an RwUInt32 and a hex
    mask. With those, cl 13 makes the test of bit 31 a shr by 31, where the original (and the SDK's cpuext.obj) makes it
-   and/neg/sbb/neg as for the other bits; a signed and keeps that */
+   and/neg/sbb/neg as for the other bits; a signed and keeps that. VC6 (#1832) does the same: the unsigned forms (!= 0,
+   ?:, an if, 1UL << 31) all give a shr, 0x7a bytes against 0x90 */
 RwBool _rwCPUHave3DNow(void)
 {
     RwInt32 features = 0;

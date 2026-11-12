@@ -7,5 +7,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 80f690,src/RenderWare/src/pipe/p2/p2dep.c,__ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields,matching,736,90,,,,
 80f970,src/RenderWare/src/pipe/p2/p2dep.c,__TraceClusterScopes,matching,560,90,,,,
 80fba0,src/RenderWare/src/pipe/p2/p2dep.c,__AssignClusterSlots,matching,144,90,,,,
-80fc30,src/RenderWare/src/pipe/p2/p2dep.c,__ForAllNodesWriteClusterAllocations,nonmatching,896,90,,,,
+80fc30,src/RenderWare/src/pipe/p2/p2dep.c,__ForAllNodesWriteClusterAllocations,matching,896,90,,,,
 80ffb0,src/RenderWare/src/pipe/p2/p2dep.c,__MyEnumPipelineClustersCallBack,matching,48,90,,,,

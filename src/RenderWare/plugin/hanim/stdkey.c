@@ -34,21 +34,15 @@ void RpHAnimKeyFrameApply(void *pMatrix, void *pVoidIFrame)
     ((RwMatrix *)pMatrix)->pos.z = iFrame->t.z;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's: it loads pIn2's x before pIn1's in the dot product's first term and sums the result's x
- * products the other way round; it tests bNearlyZeroTheta without setting a register to it, where cl sets eax to 0 or
- * 1 and tests that; and in RwIEEEACosfMacro's x > 0.5 branch it stores a copy of st(0) (fld st(0) / fstp) where cl
- * uses fst (#345's). The SDK's stdkey.obj (48 build 9044) has the game's bytes. */
 void RpHAnimKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal time, void *customData)
 {
     RpHAnimInterpFrame *pOut = (RpHAnimInterpFrame *)pVoidOut;
     RpHAnimKeyFrame *pIn1 = (RpHAnimKeyFrame *)pVoidIn1;
     RpHAnimKeyFrame *pIn2 = (RpHAnimKeyFrame *)pVoidIn2;
     RwReal fAlpha;
-    RwReal fCosTheta = (RwV3dDotProduct(&pIn1->q.imag, &pIn2->q.imag) + pIn1->q.real * pIn2->q.real);
+    RwReal fCosTheta = (RwV3dDotProduct(&pIn1->q.imag, &pIn2->q.imag) + (pIn1->q.real * pIn2->q.real));
     RwReal fBeta;
     RwBool bObtuseTheta;
-    RwBool bNearlyZeroTheta;
 
     fAlpha = ((time - pIn1->time) / (pIn2->time - pIn1->time));
 
@@ -62,11 +56,9 @@ void RpHAnimKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, 
         RtQuatNegate(&pIn2->q, &pIn2->q);
     }
 
-    bNearlyZeroTheta = (fCosTheta >= (((RwReal)1) - ((RwReal)0.001)));
-
     fBeta = ((RwReal)1) - fAlpha;
 
-    if (!bNearlyZeroTheta)
+    if (!(fCosTheta >= (((RwReal)1) - ((RwReal)0.001))))
     {
         RwReal fTheta;
         RwReal fCosecTheta;
@@ -88,13 +80,7 @@ void RpHAnimKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, 
     pOut->q.imag.z = fBeta * pIn1->q.imag.z + fAlpha * pIn2->q.imag.z;
     pOut->q.real = fBeta * pIn1->q.real + fAlpha * pIn2->q.real;
 }
-#endif
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's: it tests bNearlyZeroTheta without setting a register to it, where cl sets eax to 0 or 1 and
- * tests that, and in RwIEEEACosfMacro's x > 0.5 branch it stores a copy of st(0) (fld st(0) / fstp) where cl uses fst
- * (#345's). Testing fCosTheta directly instead of the flag makes it worse (cl then reorders the dot product). The SDK's
- * stdkey.obj (48 build 9044) has the game's bytes. */
 void RpHAnimKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal fAlpha)
 {
     RpHAnimInterpFrame *pOut = (RpHAnimInterpFrame *)pVoidOut;
@@ -103,7 +89,6 @@ void RpHAnimKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal
     RwReal fBeta, fTheta;
     RwReal fCosTheta = (RwV3dDotProduct(&pIn1->q.imag, &pIn2->q.imag) + pIn1->q.real * pIn2->q.real);
     RwBool bObtuseTheta;
-    RwBool bNearlyZeroTheta;
 
     RpV3dInterpolate(&pOut->t, &pIn1->t, fAlpha, &pIn2->t);
 
@@ -115,11 +100,9 @@ void RpHAnimKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal
         RtQuatNegate(&pIn2->q, &pIn2->q);
     }
 
-    bNearlyZeroTheta = (fCosTheta >= (((RwReal)1) - ((RwReal)0.001)));
-
     fBeta = ((RwReal)1) - fAlpha;
 
-    if (!bNearlyZeroTheta)
+    if (!(fCosTheta >= (((RwReal)1) - ((RwReal)0.001))))
     {
         RwReal fCosecTheta;
 
@@ -140,7 +123,6 @@ void RpHAnimKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal
     pOut->q.imag.z = fBeta * pIn1->q.imag.z + fAlpha * pIn2->q.imag.z;
     pOut->q.real = fBeta * pIn1->q.real + fAlpha * pIn2->q.real;
 }
-#endif
 
 RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *pAnimation)
 {

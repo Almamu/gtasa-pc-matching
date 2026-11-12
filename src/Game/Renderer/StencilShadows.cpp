@@ -239,6 +239,10 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 326 bytes.
 // Same instructions, 326 bytes off: the original stores each vertex's colour right after its position, where cl sinks
 // the six colour stores below the positions, with the counters' updates in other places. Setting the colour before the
 // position, all positions before all colours, writing the buffers without sub_70F900 and sub_70F930, and moving i += 6
@@ -674,14 +678,18 @@ CStencilShadowEdge *pStencilShadowEdges;
 CVector *pointIn;
 CVector *pointOut;
 
-#ifdef NONMATCHING
-// sub_70fa70 matches, but as a static it's only compiled with a caller in the file, and both of them are drafts.
+// sub_70fae0 and someShittyCrash_afterCarBlownUp are drafts, but outside #ifdef NONMATCHING: sub_70fa70 is a static
+// that cl only compiles (with its first two arguments in ecx and edx, as the original has them) while a caller in this
+// file is compiled. Their own asm is still what's linked.
 // sub_70fae0 has the original's instructions, 0x83c bytes against 0x830: its frame is 12 bytes bigger, so the stack
 // offsets differ, and the triangle loop adds 3 to the vertex count in edi where the original uses eax. The two
 // copies (vecOrigin, vecTip), the pointer walked through the stores, vecLight * fExtrude written out in each sum and
 // numEdges as the edge loop's bound (otherwise cl unrolls it four times) all got it there.
 // someShittyCrash_afterCarBlownUp is the same code for type 1 shadows, 0x7fd bytes against 0x7e0: it keeps pEntity
 // in ebp where the original has ebx, and pColData in a register where the original keeps it on the stack
+// Also tried (n5a): 0 to 8 valued-local probes, a matrix reference instead of the pointer, the globals pointIn and
+// pointOut read directly (that gives the original's size, 0x7e0, but more registers differ), the two early tests
+// joined, the collision model through a reference, and the owner read at each use: none moves pEntity out of ebp
 /* The cross product. The PC has it as a CVector member (70f890), which stays in asm: a member CVector doesn't have
    yet, even only declared, moves registers around in CAEPoliceScannerAudioEntity::PlayLoadedDialogue */
 inline void FromCross(CVector &out, const CVector &a, const CVector &b)
@@ -691,8 +699,6 @@ inline void FromCross(CVector &out, const CVector &a, const CVector &b)
     out.z = a.x * b.y - a.y * b.x;
 }
 
-// sub_70fa70 compares clean with /DNONMATCHING, but cl passes its first two arguments in ecx and edx only while a
-// caller in this file is compiled; non-static and without a compiled caller it takes them on the stack (p2d).
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
 static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, UInt16 b)
@@ -959,10 +965,6 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
     return true;
 }
 
-#else
-bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre);
-bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVector &vecCentre);
-#endif
 
 UInt8 nStencilShadowSlot;
 UInt8 nStencilShadowFrame;

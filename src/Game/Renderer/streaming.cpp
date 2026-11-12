@@ -408,7 +408,7 @@ void CStreaming::PurgeRequestList()
     }
 }
 
-Bool8 CStreaming::IsVeryBusy()
+bool CStreaming::IsVeryBusy()
 {
     return (CRenderer::IsLoadingPriority() || ms_numModelsRequested > 5) ? TRUE : FALSE;
 }
@@ -878,11 +878,21 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
-#ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: only reordered or dropped calls score closer (67-100 against 142).
+// (gp3c) statement generators (3 greedy rounds) found 142 -> 118 normalised with the clump arm first (`!= rpATOMIC` or
+// `== rpCLUMP`) AND LoadAtomicFile written in both arms of the `if (pUVDict)` test; either alone is no better (167 /
+// 126). Not kept: the duplicated call isn't a natural form, and this draft is compiled in the matching build for its
+// copies
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::SetAlpha and
+// CAnimManager::GetAnimationBlock (406df0, 406f90) for this function, so the matching build compiles it. Its asm is
+// still what's linked
 // written from the asm: the code is the original's, but the original keeps pStream in edi and pModelInfo (and size before
 // it) in ebp, where this swaps them, and two of its failure blocks are merged. The `index >= RESOURCE_ID_TXD &&` that
 // vanishes from the bytes is what keeps the parent's CTxdStore::GetTxd a call (the copy at 408340), as in the original:
-// the logging compiler scores that call site weighted=100 with it and 64 without, against inlT=74
+// the logging compiler scores that call site weighted=100 with it and 64 without, against inlT=74. The TXD case's pool
+// byte map read is [index + map] to the original's [map + index]: GetParentTxdSlot(index - RESOURCE_ID_TXD) in place
+// of txd, the two locals the other way round and no txd local at all give the same bytes (nbix)
 bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo *pModelInfo;
@@ -1067,7 +1077,6 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 
     return true;
 }
-#endif
 
 bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
 {
@@ -1198,13 +1207,6 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
     return true;
 }
 
-#ifdef NONMATCHING
-// The original makes the second try a jmp back to the start (its argument set to false); cl turns Android's
-// `return GetNextFileOnCd(cdPosn, false);` into a loop round the whole body, and only makes the jmp with the result
-// assigned and returned below (429 bytes off to 327). What's left: the request pointer is in edi where the original has
-// esi, the original moves pNextRequest into esi before each RequestModel call, and it adds RESOURCE_ID_IFP to the anim
-// index before the status read, reusing the sum for the call. Android's while loop with the steps written out was 423
-// bytes off, and the order of the declarations changed nothing
 int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 {
     CStreamingInfo *pRequest, *pNextRequest;
@@ -1215,13 +1217,17 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
     int32 index;
     uint32 posn;
 
-    for (pRequest = ms_pStartRequestedList->GetNext(); pRequest != ms_pEndRequestedList; pRequest = pNextRequest)
+    pRequest = ms_pStartRequestedList->GetNext();
+    while (pRequest != ms_pEndRequestedList)
     {
         index = pRequest - ms_aInfoForModel;
         pNextRequest = pRequest->GetNext();
 
         if (bUsePriority && ms_numPriorityRequests != 0 && !pRequest->IsFlagSet(STREAMING_PRIORITY_REQUEST))
+        {
+            pRequest = pNextRequest;
             continue;
+        }
 
         if (index < RESOURCE_ID_TXD)
         {
@@ -1230,16 +1236,19 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 status = ms_aInfoForModel[txd + RESOURCE_ID_TXD].GetStatus();
             if (status != STREAMING_LOADED && status != STREAMING_READING)
             {
+                pRequest = pNextRequest;
                 RequestModel(txd + RESOURCE_ID_TXD, ms_aInfoForModel[index].GetFlags());
                 continue;
             }
             int32 animIndex = pModelInfo->GetAnimFileIndex();
             if (animIndex != -1)
             {
-                status = ms_aInfoForModel[animIndex + RESOURCE_ID_IFP].GetStatus();
+                animIndex += RESOURCE_ID_IFP;
+                status = ms_aInfoForModel[animIndex].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
-                    RequestModel(animIndex + RESOURCE_ID_IFP, STREAMING_KEEP_IN_MEMORY);
+                    pRequest = pNextRequest;
+                    RequestModel(animIndex, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
             }
@@ -1249,10 +1258,12 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 parentTxd = CTxdStore::GetParentTxdSlot(index - RESOURCE_ID_TXD);
             if (parentTxd != -1)
             {
-                int32 status = ms_aInfoForModel[parentTxd + RESOURCE_ID_TXD].GetStatus();
+                parentTxd += RESOURCE_ID_TXD;
+                int32 status = ms_aInfoForModel[parentTxd].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
-                    RequestModel(parentTxd + RESOURCE_ID_TXD, STREAMING_KEEP_IN_MEMORY);
+                    pRequest = pNextRequest;
+                    RequestModel(parentTxd, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
             }
@@ -1261,7 +1272,10 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
         {
             // model 7: its anims wait for it (unnamed)
             if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[7].GetStatus() != STREAMING_LOADED)
+            {
+                pRequest = pNextRequest;
                 continue;
+            }
         }
 
         posn = ms_aInfoForModel[index].GetCdPosn();
@@ -1275,6 +1289,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             nextPosnOnCd = posn;
             nextOnCdIndex = index;
         }
+        pRequest = pNextRequest;
     }
 
     if (nextOnCdIndex == -1)
@@ -1288,7 +1303,6 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 
     return nextOnCdIndex;
 }
-#endif
 
 int32 CStreaming::GetCdImageOffset(int32 cdPosn)
 {
@@ -1354,6 +1368,12 @@ void CStreaming::ForceLayerToRead(int32 layer)
     gForcedLayer = layer;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: RemoveFromList moved above the loop's tests scores 27 against 91, and
+// currentLoading[i] set before them 32, but the first changes meaning and the original stores currentLoading[i] after
+// the tests.
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 91
+// normalised
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CStreamingInfo::GetNextModelOnCd (4070d0)
 // for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // written from the asm: the code is the original's up to the loop, but in the loop the original keeps index * 20 in ebx and

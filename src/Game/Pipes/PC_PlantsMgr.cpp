@@ -338,12 +338,9 @@ static float _CalcDistanceSqrToEntity(CEntity *pEntity, const CVector &pos)
     return colDistSqr;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _CalcDistanceSqrToEntity. The quick path in an
-// if/else with the full update, rather than its own return, gives the original's four pushes ahead of the test of
-// bQuickUpdate (506 bytes off to 88). Left: after the inlined _ColEntityCache_Add, m_UnusedColEntListHead is reloaded
-// into ecx here and into eax in the original (one byte shorter, which moves the branches after it). Not moved by `==
-// NULL`, a qualified name, the call's result kept, the distance test without its local, other forms of
-// _ColEntityCache_Add, 1-8 valued dummy locals or either parentheses search.
+// The quick path in an if/else with the full update, rather than its own return, gives the original's four pushes
+// ahead of the test of bQuickUpdate. _ColEntityCache_Add's shape decides the register the head is reloaded into after
+// its inlined copy (see there).
 bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdate)
 {
     if (bQuickUpdate)
@@ -464,9 +461,11 @@ CPlantColEntEntry *CPlantMgr::_ColEntityCache_Add(CEntity *pEntity, bool8 bCheck
             return pEntry;
     }
 
-    pEntry = m_UnusedColEntListHead;
-    if (pEntry)
+    // the list head tested before it's taken (Android takes it first): the copy inlined into _ColEntityCache_Update
+    // then reloads the head into eax afterwards, as the original does
+    if (m_UnusedColEntListHead)
     {
+        pEntry = m_UnusedColEntListHead;
         if (pEntry->AddEntry(pEntity))
             return pEntry;
     }
@@ -980,7 +979,14 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
     RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), setGrassMaterial, &color);
 }
 
-// A draft, kept out of NONMATCHING's #ifdef with what calls it: see loadGrassModelSet. 29 bytes differ, all in the triangles:
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
+// (al1, 2026-11-12) Not the allocator: both loops walk one pointer in esi (C2's tv271, prio 84, coloured third) and
+// reach the other as walked + (other - walked) in edi. The original walks pTriangles, this walks pNewTriangles, so what
+// differs is which pointer the loop optimiser makes the induction variable, before any register is given out.
+// A draft, kept out of NONMATCHING's #ifdef as loadGrassModelSet calls it. 29 bytes differ, all in the triangles:
 // the original loads pGeometry's into eax and walks it in the loop (esi), with the new geometry's at [esp + 14h], where this
 // loads and walks the new geometry's. The counts and the texture coordinates in this order took it from 57 bytes. Tried
 // (gc7): the two triangle locals the other way round, declared ahead of either earlier memcpy or between them, the
@@ -1023,7 +1029,9 @@ static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
     return pAtomic;
 }
 
-static bool8 setGeometryPreLitLum(RpGeometry *pGeometry, RwRGBA color)
+// The colour is a CRGBA by value: a parameter of a class with a destructor keeps cl from inlining this into
+// loadGrassModelSet, which calls it as the original does (with an RwRGBA it inlines it)
+static bool8 setGeometryPreLitLum(RpGeometry *pGeometry, CRGBA color)
 {
     if (!(RpGeometryGetFlags(pGeometry) & rpGEOMETRYPRELIT))
         return false;
@@ -1044,9 +1052,8 @@ static bool8 setGeometryPreLitLum(RpGeometry *pGeometry, RwRGBA color)
     return true;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as CPlantMgr::Initialise, which matches, has to see it to pass ppAtomics and ppNames in
-// ecx and eax. It's what calls the static functions above it too. The original keeps ppAtomics in ebx and has a frame 4 bytes smaller,
-// as it copies ppAtomics into no slot, and inlines the rest: this is 0x3d bytes longer.
+// CPlantMgr::Initialise passes ppAtomics and ppNames in ecx and eax. The geometry keeps its prelit colours (set to white
+// here) and drops its normals and lighting, as the mask the original clears (0x30) says.
 static bool8 loadGrassModelSet(RpAtomic **ppAtomics, const char **ppNames)
 {
     char path[128];
@@ -1064,7 +1071,7 @@ static bool8 loadGrassModelSet(RpAtomic **ppAtomics, const char **ppNames)
 
         RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
         RpGeometryLock(pGeometry, rpGEOMETRYLOCKALL);
-        RpGeometrySetFlags(pGeometry, (RpGeometryGetFlags(pGeometry) & ~(rpGEOMETRYMODULATEMATERIALCOLOR | rpGEOMETRYPRELIT)) | rpGEOMETRYMODULATEMATERIALCOLOR);
+        RpGeometrySetFlags(pGeometry, (RpGeometryGetFlags(pGeometry) & ~(rpGEOMETRYNORMALS | rpGEOMETRYLIGHT)) | rpGEOMETRYMODULATEMATERIALCOLOR);
         RpGeometryUnlock(pGeometry);
 
         setGeometryPreLitLum(pGeometry, CRGBA(255, 255, 255, 255));

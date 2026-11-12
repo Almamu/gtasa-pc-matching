@@ -4,9 +4,11 @@ _ZN19CAESmoothFadeThread11RequestFadeEP9OALSourcefsb,__placed_f4eeaa0,0
 _ZN19CAESmoothFadeThread14SmoothFadeProcEPv,__placed_f4eee90,0
 _ZN19CAESmoothFadeThread5StartEv,__placed_f4eea10,0
 _ZN19CAESmoothFadeThread7ServiceEv,__placed_f4eed10,0
+_sub_4EE9F0,__placed_f4ee9f0,0
 dummy_4EEA30,__placed_f4eea30,0
 dummy_4EEA40,__placed_f4eea40,0
 dummy_4EEA80,__placed_f4eea80,0
+loc_4eea00,__placed_f4ee9f0,16
 loc_4eea66,__placed_f4eea50,22
 loc_4eea76,__placed_f4eea50,38
 loc_4eea7c,__placed_f4eea50,44

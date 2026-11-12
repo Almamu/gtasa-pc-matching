@@ -5,6 +5,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c4df0,src/Game/ModelInfo/ClumpModelInfo.cpp,?GetIsAnimated@CClumpModelInfo@@QBEIXZ,matching,16,90,,,,
 4c4e00,src/Game/ModelInfo/ClumpModelInfo.cpp,?GetHasComplexHierarchy@CClumpModelInfo@@QBEIXZ,matching,16,90,,,,
 4c4e10,src/Game/ModelInfo/ClumpModelInfo.cpp,?GetWasCollisionStreamedWithModel@CClumpModelInfo@@QAEIXZ,matching,16,90,,,,
+4c4e20,src/Game/ModelInfo/ClumpModelInfo.cpp,?faststricmp@CGeneral@@SAHPBD0@Z,matching,16,90,,,,
+4c4e30,src/Game/ModelInfo/ClumpModelInfo.cpp,?CheckBones@@YAXPAURpHAnimHierarchy@@@Z,matching,16,90,,,,
 4c4e40,src/Game/ModelInfo/ClumpModelInfo.cpp,?Init@CClumpModelInfo@@UAEXXZ,matching,32,90,,,,
 4c4e60,src/Game/ModelInfo/ClumpModelInfo.cpp,?Shutdown@CClumpModelInfo@@UAEXXZ,matching,16,90,,,,
 4c4e70,src/Game/ModelInfo/ClumpModelInfo.cpp,?DeleteRwObject@CClumpModelInfo@@UAEXXZ,matching,128,90,,,,

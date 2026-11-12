@@ -64,7 +64,8 @@ CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
 DOESNT_MATCH = os.path.join(BUILD, "doesnt-match")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
-FRAME_SLOT = re.compile(r"^(\S+\$\S*)\s+= (-?\d+)")
+# a listing's frame line: _name$ or _name$<n> for a local, $T<n> for a front end temporary and tv<n> for one of C2's
+FRAME_SLOT = re.compile(r"^(\S+\$\S*|\$T\d+|tv\d+)\s+= (-?\d+)")
 INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 MATCHED = os.path.join(ROOT, "config", "matched")
 ALIASES = os.path.join(ROOT, "config", "aliases")
@@ -76,10 +77,6 @@ CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
 # function it sees fit as the original does
 RENDERWARE_FLAGS = ["/G5", "/Ob2"]
 RENDERWARE = "RenderWare"
-# RenderWare files whose matching code was written for cl 13 before VC6 was found, and still loses functions under VC6
-RENDERWARE_CL13 = os.path.join(ROOT, "config", "renderware-cl13.txt")
-# /d2inlS100: cl 13's stand-in for VC6's inlining, for those
-RENDERWARE_CL13_FLAGS = ["/G5", "/d2inlS100"]
 LINKER = "i686-w64-mingw32-ld"
 CODE_START = 0x401000
 LAUNCH_ATTEMPTS = 3
@@ -316,9 +313,6 @@ def compiler(source):
     relative = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "/")
     if RENDERWARE not in relative.split("/"):
         return vc7.VC7, CL_FLAGS
-    with open(RENDERWARE_CL13) as f:
-        if relative in {line.strip() for line in f}:
-            return vc7.VC7, CL_FLAGS + RENDERWARE_CL13_FLAGS
     return vc7.VC6, CL_FLAGS + RENDERWARE_FLAGS
 
 

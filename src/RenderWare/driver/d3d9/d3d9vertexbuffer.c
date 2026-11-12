@@ -65,16 +65,12 @@ static RwUInt32 OffSetDynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAG
 static RwUInt32 SizeDynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER];
 static LPDIRECT3DVERTEXBUFFER9 DynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER];
 
-#ifdef NONMATCHING
-/* Order: cl moves the loads and stores of the file statics (StrideList's new head, DefaultVBSize) where the 9044
-   compiler keeps them in source order. As externs they come in order, but the free part's update still differs: the
-   original re-reads freelist->offset after the store through `offset` and takes size as size + old offset - new
-   offset, where cl subtracts size, and its test of the new size is `ja` where cl has `jne` */
 RwBool
 RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, RwUInt32 *offset)
 {
     _rwD3D9StrideEntry *strideList;
     _rwD3D9FreeVBEntry *freelist;
+    RwUInt32 newOffset;
 
     /* Find the list of this stride */
     strideList = StrideList;
@@ -135,8 +131,8 @@ RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, Rw
         }
 
         /* At the start of the free list */
-        freelist->prev = NULL;
         freelist->next = strideList->freelist;
+        freelist->prev = NULL;
 
         if (strideList->freelist)
         {
@@ -157,8 +153,9 @@ RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, Rw
     *vertexBuffer = freelist->vertexBuffer;
     *offset = freelist->offset;
 
-    freelist->offset += size;
-    freelist->size -= size;
+    newOffset = *offset + size;
+    freelist->size -= newOffset - freelist->offset;
+    freelist->offset = newOffset;
 
     if (freelist->size <= 0)
     {
@@ -182,11 +179,10 @@ RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, Rw
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler's prologue: the original pushes ebx, esi and edi on entry, before the search for the stride's list
-   and its early return, where cl only pushes them past it, so the frame offsets differ */
+/* The search for the stride's list jumps, when StrideList is NULL, to the new free part's epilogue: the joins are
+   written under a positive test with the new free part in the else, so the new part and the end of the joins share
+   one epilogue and the not-found return keeps its own. next is written before prev as RwD3D9CreateVertexBuffer does */
 void
 RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, RwUInt32 offset)
 {
@@ -225,7 +221,67 @@ RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, Rw
         freelist = nextFreelist;
     }
 
-    if (freelist == NULL)
+    if (freelist != NULL)
+    {
+        /* Join it, then join the result to the others it now touches, as long as there are some */
+        for (;;)
+        {
+            _rwD3D9FreeVBEntry *oldFreelist;
+
+            if (freelist->offset + freelist->size == offset)
+            {
+                freelist->size += size;
+            }
+            else if (offset + size == freelist->offset)
+            {
+                freelist->offset = offset;
+                freelist->size += size;
+            }
+
+            offset = freelist->offset;
+            size = freelist->size;
+
+            oldFreelist = freelist;
+
+            freelist = strideList->freelist;
+            while (freelist != NULL)
+            {
+                nextFreelist = freelist->next;
+
+                if (freelist->vertexBuffer == (LPDIRECT3DVERTEXBUFFER9)vertexBuffer &&
+                    (freelist->offset + freelist->size == offset || offset + size == freelist->offset))
+                {
+                    break;
+                }
+
+                freelist = nextFreelist;
+            }
+
+            if (freelist == NULL)
+            {
+                break;
+            }
+
+            /* Take the one it joined out of the list */
+            if (oldFreelist->prev)
+            {
+                oldFreelist->prev->next = oldFreelist->next;
+            }
+
+            if (oldFreelist->next)
+            {
+                oldFreelist->next->prev = oldFreelist->prev;
+            }
+
+            if (strideList->freelist == oldFreelist)
+            {
+                strideList->freelist = oldFreelist->next;
+            }
+
+            RwFreeListFree(FreeVBFreeList, oldFreelist);
+        }
+    }
+    else
     {
         /* A new free part */
         freelist = (_rwD3D9FreeVBEntry *)RwFreeListAlloc(FreeVBFreeList, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
@@ -234,8 +290,8 @@ RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, Rw
         freelist->size = size;
         freelist->vertexBuffer = (LPDIRECT3DVERTEXBUFFER9)vertexBuffer;
 
-        freelist->prev = NULL;
         freelist->next = strideList->freelist;
+        freelist->prev = NULL;
 
         if (strideList->freelist)
         {
@@ -243,69 +299,8 @@ RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void *vertexBuffer, Rw
         }
 
         strideList->freelist = freelist;
-
-        return;
-    }
-
-    /* Join it, then join the result to the others it now touches, as long as there are some */
-    for (;;)
-    {
-        _rwD3D9FreeVBEntry *oldFreelist;
-
-        if (freelist->offset + freelist->size == offset)
-        {
-            freelist->size += size;
-        }
-        else if (offset + size == freelist->offset)
-        {
-            freelist->offset = offset;
-            freelist->size += size;
-        }
-
-        offset = freelist->offset;
-        size = freelist->size;
-
-        oldFreelist = freelist;
-
-        freelist = strideList->freelist;
-        while (freelist != NULL)
-        {
-            nextFreelist = freelist->next;
-
-            if (freelist->vertexBuffer == (LPDIRECT3DVERTEXBUFFER9)vertexBuffer &&
-                (freelist->offset + freelist->size == offset || offset + size == freelist->offset))
-            {
-                break;
-            }
-
-            freelist = nextFreelist;
-        }
-
-        if (freelist == NULL)
-        {
-            break;
-        }
-
-        /* Take the one it joined out of the list */
-        if (oldFreelist->prev)
-        {
-            oldFreelist->prev->next = oldFreelist->next;
-        }
-
-        if (oldFreelist->next)
-        {
-            oldFreelist->next->prev = oldFreelist->prev;
-        }
-
-        if (strideList->freelist == oldFreelist)
-        {
-            strideList->freelist = oldFreelist->next;
-        }
-
-        RwFreeListFree(FreeVBFreeList, oldFreelist);
     }
 }
-#endif
 
 void
 RwD3D9VertexBufferManagerChangeDefaultSize(RwUInt32 defaultSize)
@@ -313,23 +308,23 @@ RwD3D9VertexBufferManagerChangeDefaultSize(RwUInt32 defaultSize)
     DefaultVBSize = defaultSize;
 }
 
-#ifdef NONMATCHING
-/* The original reads CurrentDynamicVertexBufferManager after the four stores of 0 and resets it with an immediate 0,
-   where cl loads and increments it ahead of the stores (static or extern) and stores the 0 it keeps in eax */
+/* A loop over the offsets: written out as four stores, VC6 loads and increments CurrentDynamicVertexBufferManager ahead
+   of them and resets it with the 0 it keeps in eax */
 void
 _rwD3D9DynamicVertexBufferManagerForceDiscard(void)
 {
-    OffSetDynamicVertexBufferManager[0] = 0;
-    OffSetDynamicVertexBufferManager[1] = 0;
-    OffSetDynamicVertexBufferManager[2] = 0;
-    OffSetDynamicVertexBufferManager[3] = 0;
+    RwUInt32 n;
+
+    for (n = 0; n < MAX_DYNAMIC_VERTEX_BUFFER_MANAGER; n++)
+    {
+        OffSetDynamicVertexBufferManager[n] = 0;
+    }
 
     if (++CurrentDynamicVertexBufferManager >= MAX_DYNAMIC_VERTEX_BUFFER_MANAGER)
     {
         CurrentDynamicVertexBufferManager = 0;
     }
 }
-#endif
 
 void
 RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer);
@@ -464,15 +459,13 @@ D3D9DynamicVertexBufferManagerCreate(void)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* Two places: the pool argument is `not`, `shr 15`, `and 2` in the original and `shr 15`, `not`, `and 2` here (the
-   condition either way round), with eax and ecx swapped around it, and cl stores the new entry as
-   DynamicVertexBufferList before setting its next, where the original sets next first */
+/* The pool is worked out in a local of its own, just before the call */
 RwBool
 RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
 {
     _rwD3D9DynamicVertexBuffer *currentVertexBuffer;
     _rwD3D9DynamicVertexBuffer *freeVertexBuffer = NULL;
+    D3DPOOL pool;
 
     /* An unused one of this size, or the biggest unused one smaller than it */
     currentVertexBuffer = DynamicVertexBufferList;
@@ -514,9 +507,16 @@ RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
         DynamicVertexBufferList = freeVertexBuffer;
     }
 
-    if (D3D_OK != IDirect3DDevice9_CreateVertexBuffer(_RwD3DDevice, size, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, 0,
-                                                      !(_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ?
-                                                          D3DPOOL_SYSTEMMEM : D3DPOOL_DEFAULT,
+    if (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
+    {
+        pool = D3DPOOL_DEFAULT;
+    }
+    else
+    {
+        pool = D3DPOOL_SYSTEMMEM;
+    }
+
+    if (D3D_OK != IDirect3DDevice9_CreateVertexBuffer(_RwD3DDevice, size, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, 0, pool,
                                                       (LPDIRECT3DVERTEXBUFFER9 *)vertexBuffer, NULL))
     {
         return FALSE;
@@ -529,7 +529,6 @@ RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
 
     return TRUE;
 }
-#endif
 
 void
 RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
@@ -554,7 +553,9 @@ RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
 #ifdef NONMATCHING
 /* Registers: the original loads CurrentDynamicVertexBufferManager into ebp on entry and vertexSize into ecx, and keeps
    them, where cl keeps vertexSize in ebp and reloads the manager's index where it's used, so the registers and the
-   order differ throughout */
+   order differ throughout. Under VC6 it's the same (62 instructions of 118 off by nd.py); the discard case first gives
+   the original's branch order (88 off the other way round). A non-static index, n declared at the top, a while loop
+   and lockSize assigned apart change nothing */
 RwBool
 RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **vertexBufferOut,
                               void **vertexDataOut, RwUInt32 *baseIndexOut)
@@ -625,16 +626,7 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
 
     vertexBuffer = DynamicVertexBufferManager[CurrentDynamicVertexBufferManager];
 
-    if (offset)
-    {
-        hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, offset, lockSize, vertexDataOut,
-                                         D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
-
-        OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = newOffset;
-
-        *baseIndexOut = offset / vertexSize;
-    }
-    else
+    if (offset == 0)
     {
         hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, 0, lockSize, vertexDataOut,
                                          D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
@@ -642,6 +634,15 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
         OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = lockSize;
 
         *baseIndexOut = 0;
+    }
+    else
+    {
+        hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, offset, lockSize, vertexDataOut,
+                                         D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
+
+        OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = newOffset;
+
+        *baseIndexOut = offset / vertexSize;
     }
 
     *vertexBufferOut = DynamicVertexBufferManager[CurrentDynamicVertexBufferManager];

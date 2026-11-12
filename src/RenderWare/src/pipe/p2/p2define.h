@@ -66,11 +66,6 @@ struct RwScopeTrace
 void *StalacTiteAlloc(RwUInt32 size);
 void *StalacMiteAlloc(RwUInt32 size);
 RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline);
-/* static in Android, external here (FAKEMATCH #475, in p2define.c) */
-RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize);
-RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe);
-RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec);
-void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex);
 
 /* defined in p2core.c */
 RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline);

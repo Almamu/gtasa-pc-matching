@@ -164,8 +164,7 @@ UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
     DotProductOnNormal = DotProduct(CamForward, *pNormal);
     LookDir = CamForward - *pNormal * (2.0f * DotProductOnNormal);
     LightDir = CVector(0.57f, 0.57f, -0.57f);
-    // FAKEMATCH (#1763): the parentheses keep LookDir.z on the x87 stack (fld st(1)) as the original does
-    DotProductToSun = (DotProduct(LightDir, LookDir));
+    DotProductToSun = DotProduct(LightDir, LookDir);
 
     return DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun *
                235.0f +
@@ -625,11 +624,17 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
 }
 
 #ifdef NONMATCHING
+// Also tried (tiny5, 2026-11-12): gen.py's swap, move, isplit, hoist, sink, else, flip and lone generators (597
+// variants, none closer); the MAX clamps as ifs or with their operands swapped, the four initialisations split from
+// their declarations or the index first, i or nMinDotProdIndex as int, i declared before the loop (211 off), the dot
+// products all ups first, sides first, in a loop, with swapped operands, or written out (bracketed or not, at one site
+// or all: 15-22 off). Still 6 instructions (xor edi; mov edx, 1; xor ecx placement) and 268 bytes from the shift.
 // Scheduling only: the original sets nMinDotProdIndex and i (xor edi, edi; mov edx, 1) in the middle of the dot
 // products, and stores Coors[4].z before it loads m_pMat for the last transform; this sets them just before the loop.
 // Tried: the dot products as a loop, nMinDotProdIndex declared before them or at the top (both further off).
 // Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
 // and removing each grouping).
+// Also tried (p3b): nMinDotProdIndex's declaration at each of the 13 places among the dot products (6 instructions at best).
 void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
 {
     CVector Coors[6];
@@ -858,10 +863,8 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 
                 RelCoors = Coors - pObject->GetPosition();
 
-                // FAKEMATCH (#1829): parentheses round the first two calls; without them cl adds 0x10 to m_pMat for the
-                // forward vector before it loads RelCoors.z, where the original loads it first
-                Sphere.m_vecCentre.x = (DotProduct(RelCoors, pObject->GetMatrix().GetRight()));
-                Sphere.m_vecCentre.y = (DotProduct(RelCoors, pObject->GetMatrix().GetForward()));
+                Sphere.m_vecCentre.x = DotProduct(RelCoors, pObject->GetMatrix().GetRight());
+                Sphere.m_vecCentre.y = DotProduct(RelCoors, pObject->GetMatrix().GetForward());
                 Sphere.m_vecCentre.z = DotProduct(RelCoors, pObject->GetMatrix().GetUp());
 
                 CCollision::CalculateTrianglePlanes(&colModel);

@@ -1,7 +1,16 @@
 // FAKEMATCH (#1602): CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks reloads its locals in the original's order
 // only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
 // header change flips it
-struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3;
+struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
+struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
+struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
+struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
+struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
+struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
+struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
+struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
+struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
+struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -985,9 +994,6 @@ bool CPedGroupIntelligence::IsCurrentEventValid() const
     return true;
 }
 
-#ifdef NONMATCHING
-// the original keeps the membership walk in ebx and the script pairs in edi, with a frame 4 bytes smaller, where this
-// keeps a pointer on the stack (#56)
 void CPedGroupIntelligence::ComputeScriptCommandTasks()
 {
     const CPedGroupMembership &membership = *m_pPedGroup->GetGroupMembership();
@@ -999,7 +1005,7 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         scriptCommandPedTaskPairs[i].m_pPed = m_scriptCommandPedTaskPairs[i].m_pPed;
         scriptCommandPedTaskPairs[i].m_pTask = m_scriptCommandPedTaskPairs[i].m_pTask;
 
-        if (membership.GetMember(i) != scriptCommandPedTaskPairs[i].m_pPed)
+        if (membership.GetMember(i) != m_scriptCommandPedTaskPairs[i].m_pPed)
         {
             scriptCommandPedTaskPairs[i].m_pPed = membership.GetMember(i);
 
@@ -1014,8 +1020,8 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
             if (GetTask(m_scriptCommandPedTaskPairs[i].m_pPed, scriptCommandPedTaskPairs) == NULL)
             {
                 delete m_scriptCommandPedTaskPairs[i].m_pTask;
-                m_scriptCommandPedTaskPairs[i].m_pTask = NULL;
                 m_scriptCommandPedTaskPairs[i].m_pPed = NULL;
+                m_scriptCommandPedTaskPairs[i].m_pTask = NULL;
             }
         }
     }
@@ -1026,7 +1032,6 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         m_scriptCommandPedTaskPairs[i].m_pTask = scriptCommandPedTaskPairs[i].m_pTask;
     }
 }
-#endif
 
 void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 {
@@ -1076,11 +1081,31 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 }
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) Also no change: testing the flag twice (`if (bResync && m_pPrimaryTaskAllocator) ... else if
+// (bResync)`, the same with `&& !m_pPrimaryTaskAllocator`, a nested second test, two separate ifs: 1 to 6 off),
+// brackets round every call of each callee, and gen.py's tail/else/flip/sink/hoist/swap/move/loopinc generators.
 // 2 bytes off: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this sets al
 // first (#56). The second GetEventType comparison loads the two events in the original's order with the base events
 // in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
 // stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`, `!= false`, bResync as a bool8,
 // uint8 or int32, the member test the other way round, a chained assignment and 1 to 7 extra valued locals.
+// Also tried (pass 2, 2026-11-11): the loop body as `== ... continue`, an empty else, `bool bResync; bResync = false;`,
+// the bound as MAX_NUM_MEMBERS, `<= 7` or unsigned, and leaving the other draft out: no change.
+// Also tried (p3a, 2026-11-12): Android's `== true` on the three event tests (any combination), membership declared
+// after the first if, bResync declared at the top or after membership: 5 bytes or worse.
+// VC10 against Steam's 618100 (du4, 2026-11-12): two spots. Steam loads m_pCurrentEvent before m_pPedGroup for the
+// first test, and the else's two GetEventType calls come out in the first test's order (pHighest's first, compared as
+// `cmp [ebp - 4], eax`), where VC10 calls pCurrent's first. Tried in VC10: membership after the first if, `!= NULL`,
+// `== false`, Android's else-if, its operands swapped, `!(a != b)`, a nested if, CanBeInterruptedBySameEvent first.
+// (du6, 2026-11-12) The compact exe's else calls pCurrent's GetEventType first, as this does, so on that the two exes
+// disagree. Android's else-if, without the locals, gives VC10 the same bytes as this; with the operands swapped VC10
+// calls in Steam's order but loads pCurrent's base first and compares `cmp eax, [ebp - 4]`. GetCurrentEvent() in the
+// first test and membership after it are worse on both sides.
+// (na6, 2026-11-12) Not the valued-locals count: 0 to 40 `int zzN = 0;` probes at the top of the body keep the 2 bytes
+// (every 8th count, 1, 9, 17, ..., is 11 bytes). Both sides compare bResync with the zero kept in ebx (`cmp al, bl`),
+// so the zero was already a register when the original threaded its last unrolled pass past the test. In a cut-down
+// copy (scratch), with or without a block ahead of the loop, cl keeps all eight `mov reg, 1` and tests the register
+// with `test`, not against a zero register: no copy threads the last pass.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

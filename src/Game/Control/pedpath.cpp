@@ -183,6 +183,15 @@ void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNod
 }
 
 #ifdef NONMATCHING
+// inl2 (2026-11-12, inline cost): PossiblyAddThisNode's early cost (83) moves with nothing tried (Android's `>`, nested
+// or early-return bodies, a pList local in AddNodeToList, `&aDistList[0]`, `&pCurrentNode[-40]`, `(Int16)` arguments),
+// so only the sites' weight (55/56 against inlT 74) can keep it a call. Of 144 loop-form combinations (the node clear,
+// the sector and aDistList loops as for/while/do, the search's outer while/for(;;)/do and inner for/while) and the
+// Done/break forms, only these lift every site to 74 or more: all three loops ahead of the search written as `while`
+// (91/111; the function goes from 583 normalised instructions off to 47), but the node-clear loop as a while doubles
+// AdvanceCurrentScanCode's weight (38 to 78) and it's called where the original inlines it; any form that leaves
+// AdvanceCurrentScanCode at 38 keeps four or more sites at 64. A loop condition `pCurrentNode && !Done` with the
+// sites in an `else` reaches 74/87 too, but makes Done a real flag where the original threads the break.
 // Differs in block layout and register allocation (0x72f bytes against 0x740), and cl inlines PossiblyAddThisNode
 // where the original calls it (`#pragma auto_inline(off)` around PossiblyAddThisNode stops that, and leaves only the
 // rest): the original jumps from the StartX/TargetX test to one `return false` at the end, which the exhausted search
@@ -194,6 +203,9 @@ void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNod
 // as separate `if`s (their failures return before the pushes), pCurrentNode = pStartNode after the search (it reads
 // pStartNode's register), the back walk testing `pCurrentNode != pTargetNode` first, `pNextNode = NULL` ahead of the
 // tests, and pCurrentNode set before the point is written.
+// The logging compiler (nlead) scores the eight PossiblyAddThisNode calls early=83, weighted=55-56 against inlT=74, so
+// they inline; Android's order (the three as inlines after CalcPedRoute), Android's `DistanceToTarget > Distance`, a
+// do-while or `for (;;)` outer loop and a while inner loop leave them inlined (0x990 bytes against 0x740).
 // A route for a ped round vehicles and objects (not with PPFLG_CANJUMPCARS) over a 40x40 grid of 0.7 m cells, centred
 // halfway between the two points; the target has to be within 85% of the grid's 28 m. aNodes[x][y]: a node pointer's
 // +-40 is the next cell in x and +-1 in y. The search spreads out from the target with a queue bucketed by distance

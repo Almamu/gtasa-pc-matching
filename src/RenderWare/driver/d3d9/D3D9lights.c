@@ -307,32 +307,7 @@ _rwD3D9LightsClose(void)
     MaxLightsToDisable = 0;
 }
 
-/* FAKEMATCH (#1032): __forceinline, as the SDK's compiler inlines it into _rwD3D9LightsGlobalEnable, which comes first
-   in its object; without it _rwD3D9LightsGlobalEnable differs under VC6 too (120 bytes) */
-__forceinline RwBool
-_rwD3D9LightDirectionalEnable(RpLight *light)
-{
-    _rpD3D9LightData *lightData = D3D9LIGHTDATAFROMLIGHT(light);
-    const RwV3d *at;
-
-    D3D9LIGHTGETINDEX(lightData);
-
-    DirectionalLight.Diffuse.r = light->color.red;
-    DirectionalLight.Diffuse.g = light->color.green;
-    DirectionalLight.Diffuse.b = light->color.blue;
-
-    at = RwMatrixGetAt(RwFrameGetLTM(RpLightGetFrame(light)));
-
-    DirectionalLight.Direction.x = at->x;
-    DirectionalLight.Direction.y = at->y;
-    DirectionalLight.Direction.z = at->z;
-
-    RwD3D9SetLight(lightData->index, &DirectionalLight);
-
-    D3D9LIGHTADDTOENABLE(lightData->index);
-
-    return TRUE;
-}
+RwBool _rwD3D9LightDirectionalEnable(RpLight *light);
 
 RwBool
 _rwD3D9LightsGlobalEnable(RpLightFlag flags)
@@ -384,6 +359,33 @@ _rwD3D9LightsGlobalEnable(RpLightFlag flags)
     }
 
     return lighting;
+}
+
+/* FAKEMATCH (#1032): __inline, as the original inlines it into _rwD3D9LightsGlobalEnable above; plain, VC6 calls it there
+   (120 bytes off) */
+__inline RwBool
+_rwD3D9LightDirectionalEnable(RpLight *light)
+{
+    _rpD3D9LightData *lightData = D3D9LIGHTDATAFROMLIGHT(light);
+    const RwV3d *at;
+
+    D3D9LIGHTGETINDEX(lightData);
+
+    DirectionalLight.Diffuse.r = light->color.red;
+    DirectionalLight.Diffuse.g = light->color.green;
+    DirectionalLight.Diffuse.b = light->color.blue;
+
+    at = RwMatrixGetAt(RwFrameGetLTM(RpLightGetFrame(light)));
+
+    DirectionalLight.Direction.x = at->x;
+    DirectionalLight.Direction.y = at->y;
+    DirectionalLight.Direction.z = at->z;
+
+    RwD3D9SetLight(lightData->index, &DirectionalLight);
+
+    D3D9LIGHTADDTOENABLE(lightData->index);
+
+    return TRUE;
 }
 
 RwBool
@@ -483,7 +485,8 @@ _rwD3D9LightsEnable(RwBool enable, RwUInt32 type __RWUNUSED__)
         }
 
         /* Disable the lights that were on and aren't any more. FAKEMATCH (#1032): the 9044 compiler tests a for loop's
-           first n < NumLightsToDisable as != 0 (je), where cl keeps jbe; the if and do-while give the same code */
+           first n < NumLightsToDisable as != 0 (je), where cl keeps jbe; the if and do-while give the same code. Under
+           VC6 (#1832) the for loop and a while loop are still 7 bytes off */
         if (NumLightsToDisable)
         {
             n = 0;

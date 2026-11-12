@@ -242,10 +242,14 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 }
 
 #ifdef NONMATCHING
+// (gpl, 2026-11-12) Also no better: `CMaths::Min(x, 1.0f)`, Android's two ternaries, `m = CMaths::Max(0.0f, m)` or
+// Max(m, 0.0f), `if (m < 0.0f)`, brackets round the Min or its sum.
 // The frame and nearly all the code match. Left: each smoke colour's `0.0f > m_red` keeps the value on the x87 stack (fst, fcomp
 // st(1), fstp st(0)), where the original stores it and compares with memory (fstp m_red, fcomp m_red), which also moves the
 // loop padding, as ternaries, an if and a local around the Min didn't change; one fmul st(2) in the trail's speed is scheduled
 // later; and colour range blue loads the random before the difference. pos and the vecPos local are what gives this frame.
+// Also tried (p2c, 2026-11-12): the clamps as `CMaths::Max(0.0f, m_red)`, MAX, Max(m_red, 0), `m_red < 0.0f`,
+// one nested Max(Min), an if/else-if chain on the stored value, an explicit else, a local with the store in the else.
 void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness, bool8 doHeatHaze)
 {
     bool8 hasHeatHazeInfo = IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
@@ -642,11 +646,26 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 #endif
 
 #ifdef NONMATCHING
+// (x87a, 2026-11-12) The pair is prtPos.x against cl's own common-subexpression temporary for bottom.x + right.x (tv1036
+// in cl's listing), both on the stack, so #2054's first-reference rule says nothing about it: the temporary for
+// top.x + left.x already loads first, the y and z ones don't, and none of them has a source reference. Not tried further.
+// (tiny6, 2026-11-12) No change: every pair of forms of the two shared x sums (`prtPos.x + (bottom.x + right.x)`, its
+// terms the other way round, `(prtPos.x + bottom.x) + right.x`, the whole sum bracketed; 35 pairs), the texture arms as
+// `GetRaster(m_texturePtrN ? m_texturePtrN : m_texturePtr)` (11-20 off), the three colour stores chained, brackets
+// round the rotation product, brackets round every call of each callee, valued-locals probes 1-6,
+// case/else/flip/sink/hoist/swap generators. Its unused constant temporaries (logging compiler) are only the render-
+// state numbers 5, 10, 11 and 12, so this isn't a symbol-number window; it looks like the store-count family of
+// docs/symptoms/2026-11-12-1543-cl13-*.
 // Only the sum for the second vertex's x, in both triangles, differs: the original loads the x sum on the stack (bottom.x +
 // right.x) and adds prtPos.x, this does it the other way around. Every order of the three terms compiles to the same, and the
 // order of the locals' declarations doesn't change it. Nor did parentheses round any sum or argument, Render's order of
 // RenderBegin and pRaster, the colour stores, the declarations moved, or 1-7 extra valued locals (Render's copy of the same
 // tail matches).
+// Also tried (p3a, 2026-11-12): every combination of Android's pNewRaster = NULL (adds a slot), the (float) cast, its
+// size and multiplier forms and `!= 255`: no better.
+// Also tried (na7, 2026-11-12): all 24 orders of the four RwV3dScale statements (this one is the closest, the rest
+// 34-727 bytes). In cl's listing the x sum is prtPos.x plus a temporary of bottom.x + right.x shared by both
+// triangles, and its prtPos.x + (top.x + left.x) already comes out temporary first as the original's both do.
 void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)
@@ -1147,12 +1166,6 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     g_fxMan.FxRwMatrixDestroy(pWldMat);
 }
 
-#ifdef NONMATCHING
-// Only two instructions differ: after the third random byte, the original stores m_randB (mov [esi+0x34], al) and then loads
-// brightness, and this loads first. Casts, 100.0f on the left, a reference, volatile and a block around the statement don't
-// change it. The two arms that both work out the scale are what moves the radius test ahead of the fsqrt, as in the original.
-// Also tried without effect: parentheses round each statement and argument, a local for the brightness, 100 and 100.0,
-// (int32) casts, other forms of the randoms (`0.0f +` dropped or moved), 1-7 extra valued locals.
 FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatrix *wldMat, RwV3d *velOverride,
                                             float timeSince, FxPrtMult_c *fxMults, float brightness, bool8 createLocal)
 {
@@ -1291,4 +1304,3 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
 
     return prtPtr;
 }
-#endif

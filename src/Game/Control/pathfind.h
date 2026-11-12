@@ -169,9 +169,9 @@ public:
         CoorsZ = Z * 8.0f;
     }
     // The parentheses round each coordinate: CWorld::RemoveFallenPeds and RemoveFallenCars only store the copy of the
-    // position in the original's order with them
+    // position in the original's order with them, and the CVector & form's copy (667310) only gives its order with them
     CVector GetCoors() { return CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f)); }
-    void GetCoors(CVector &v) const { v = CVector(CoorsX / 8.0f, CoorsY / 8.0f, CoorsZ / 8.0f); }
+    void GetCoors(CVector &v) const { v = CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f)); }
 };
 
 class CPathFind

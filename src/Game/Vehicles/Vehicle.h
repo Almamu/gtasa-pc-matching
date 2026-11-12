@@ -447,7 +447,7 @@ public:
     int GetPlaneNumGuns();
     static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);
-    bool CanBeDeleted() const;
+    Bool8 CanBeDeleted() const;
     bool8 CarHasRoof() const;
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
@@ -533,7 +533,7 @@ public:
     bool AddPassenger(CPed *pPed);
     bool AddPassenger(CPed *pPed, uint8 nSeat);
     void SetDriver(CPed *pPed);
-    bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
+    bool UsesTandemSeating() const { return pHandling->bTandemSeating ? true : false; }
     void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;
@@ -544,6 +544,7 @@ public:
     float GetGasPedal() const { return m_fGasPedal; }
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
+    uint8 GetCurrentGear() const { return m_nCurrentGear; }
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
     void DoDriveByShootings();
     void ActivateBomb();

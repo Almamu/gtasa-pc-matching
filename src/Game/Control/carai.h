@@ -10,13 +10,12 @@ class CVehicle;
 class CCarAI
 {
 public:
-#ifdef NONMATCHING
+    // UpdateCarAI (a draft, compiled in the matching build) is all that uses these
     // only the UpdateCarAI draft uses these
     static const float ms_fAchievePointRadius;
     static const float ms_fAccurateAchievePointRadius;
     static float FindSwitchDistanceClose(CVehicle *pVehicle);
     static void MellowOutChaseSpeedBoat(CVehicle *pVehicle);  // 41cb70
-#endif
     static float FindSwitchDistanceFar(CVehicle *pVehicle);  // 41bf70
     static bool EntitiesGoHeadOn(CEntity *pEnt1, CEntity *pEnt2);  // 41cd00
     static void BackToCruisingIfNoWantedLevel(CVehicle *pVehicle);  // 41bfa0

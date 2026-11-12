@@ -53,6 +53,9 @@ SkinGlobals _rpSkinGlobals;
     (_dst)[2].w = (_m)->pos.z
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6: 185 of 219 instructions off, same 0xc4 frame. The original keeps skinToBone in ebx without storing it,
+   reads hierarchy->pNodeInfo into esi before _rwD3D9VSGetInverseWorldMatrix and uses ebp for the zero; VC6 here
+   stores skinToBone to a slot and uses ebx for the zero */
 /* Not matching: the SDK's skind3d9.obj (48 build 9044) has the game's bytes, which push all four registers on entry,
    keep the hierarchy test's zero in ebp and give each of the three loops its own epilogue; cl 13 pushes ebp and esi
    after the first test, uses ebx for the zero and lays the locals out in another order
@@ -155,6 +158,8 @@ void _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *m
 extern RwBool _rwD3D9CPUSupportsSSE;
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6: 256 of 445 instructions off, same 0x20 frame; registers differ from the first load (params into edx
+   in the original, eax here) */
 /* Registers: the original keeps the atomic in ebp and the resource entry in ebx, where cl swaps them, and with them
    the slots of the CPU skinning path's locals; declaring the locals in another order changed nothing. The flow and the
    calls are the original's (0x4c4 bytes against 0x4d0) */
@@ -476,6 +481,8 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 /* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
 static RwV4d _rpD3D9SkinVertexShaderConstants[128];
 
+/* (rw4) Under VC6: 351 of 468 instructions off (0x564 bytes against 0x550); the locals are laid out differently from
+   the start (the second 1.0f store goes to [esp+30h] in the original, [esp+2ch] here) */
 /* The 9044 compiler's bitfield arithmetic: it decrements numPointLights with and/not/dec/xor on the whole byte, where
    cl shifts the nibble down and back, and inserts numWeights in another register; and the frame: the original keeps
    the resource entry header in a local and the material colour's pointer in geometry's dead argument slot, which cl

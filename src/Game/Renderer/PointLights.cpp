@@ -16,6 +16,12 @@
 void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float DirZ, float R, float G, float B);
 void RemoveExtraDirectionalLights(RpWorld *world);
 
+Int32 CPointLights::NumLights;
+CRegisteredPointLight CPointLights::aLights[32];
+CVector CPointLights::aCachedMapReads[32];
+float CPointLights::aCachedMapReadResults[32];
+Int32 CPointLights::NextCachedValue;
+
 void CPointLights::Init()
 {
     Int32 C;
@@ -75,6 +81,15 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
 }
 
 #ifdef NONMATCHING
+// (tiny2) The slot order (original Range, Multiplier, Distance, Delta, LightMult from the bottom) didn't move for: 0-63
+// extern declarations ahead of the function (not a symbol-count effect), 1-19 unused float locals or 1-8 unused CVectors,
+// Distance/RDistance/DotPr/Range/Multiplier/Delta in their own blocks, LightMult initialised at its declaration, sqrtf,
+// `LightMult = LightMult * DistScaled`, `(1.0f - DistScaled)` written out at each use or in its own local; all 44 bytes.
+// Floats DeltaX/Y/Z (any declaration order) give DeltaZ, DeltaY, DeltaX, Multiplier, Range, Distance, LightMult (48)
+// (gp3c batch) generators (sink/hoist/tail/else/flip/swap/isplit/lone/probe 1-8; ~30) and combinations of: Multiplier =
+// 1 - DistScaled before the pPointLightsTotal test (Android) or in its own local, LightMult initialised at its
+// declaration, a separate Dir vector for the normalised delta, Delta.Magnitude(), a bracketed return: the frame never
+// moves (all still 64 stack-offset differences); a Dir vector or Magnitude() change the code (29+)
 // 44 bytes differ, all of them stack offsets: the original has Range at 0x10, Multiplier at 0x14, Delta at 0x1c and
 // LightMult at 0x28, and this has Multiplier at 0x10, Range at 0x14, LightMult at 0x1c and Delta at 0x20. The order of the
 // declarations, their scope and the names don't change it. Delta has to be a CVector, as x, y and z go up in memory
@@ -224,6 +239,7 @@ extern float FogSizes[8];
 // Y it's loaded from, and Size, MinX, MaxX and the inner loop's start one slot higher. The order of the declarations
 // doesn't change that. Without fX and fY, or with the second differences in DiffX and DiffY, the first dot product keeps DiffY on the
 // FPU stack, and the frame is 4 bytes smaller
+// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
 void CPointLights::RenderFogEffect()
 {
     Int32 Light, X, Y;

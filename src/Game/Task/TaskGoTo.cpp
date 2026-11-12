@@ -1200,16 +1200,7 @@ CVector CTaskComplexFollowPointRoute::GetLastWaypoint(CPed *ped)
     return CVector(0.0f, 0.0f, 0.0f);
 }
 
-#ifdef NONMATCHING
-// Block layout: the original's TICKET_LOOP case joins its Get(0) to the size-1 return and its Get(m_iProgress + 1) to
-// the other modes' copy, where cl joins both of its returns to the size-1 copy (83 bytes with the != form, 98 as
-// here). Either order of the TICKET_LOOP test, >= in the other modes and either case first didn't change it.
-// The other modes' ternary gives them one copy, as the original has, and TICKET_LOOP's `!=` test then joins its Get(0)
-// to the size-1 copy, but its Get(m_iProgress + 1) still goes there too (the original's goes to the other modes'):
-// same size, 92 bytes off. A ternary for TICKET_LOOP either way round is a byte long, an `else` round the switch
-// worse
-// Also tried (n4b): every combination of if/return, ternary, >= and if/else forms for the two cases, in either order
-// (40 variants): 83 bytes at best
+// The other modes' test written >=, and the zero vector returned from the switch's default
 CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed *ped)
 {
     if (m_pRoute->GetSize() == 1)
@@ -1219,15 +1210,17 @@ CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed *ped)
     case TICKET_SINGLE:
     case TICKET_RETURN:
     case TICKET_SEASON:
-        return m_iProgress + 1 < m_pRoute->GetSize() ? m_pRoute->Get(m_iProgress + 1) : m_pRoute->Get(m_iProgress - 1);
+        if (m_iProgress + 1 >= m_pRoute->GetSize())
+            return m_pRoute->Get(m_iProgress - 1);
+        return m_pRoute->Get(m_iProgress + 1);
     case TICKET_LOOP:
-        if (m_iProgress + 1 != m_pRoute->GetSize())
-            return m_pRoute->Get(m_iProgress + 1);
-        return m_pRoute->Get(0);
+        if (m_iProgress + 1 == m_pRoute->GetSize())
+            return m_pRoute->Get(0);
+        return m_pRoute->Get(m_iProgress + 1);
+    default:
+        return CVector(0.0f, 0.0f, 0.0f);
     }
-    return CVector(0.0f, 0.0f, 0.0f);
 }
-#endif
 
 CTask *CTaskComplexFollowPointRoute::ControlSubTask(CPed *pPed)
 {
@@ -1428,6 +1421,13 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 }
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) Also no change: all gen.py generators (176 variants: tail shapes, else wraps, swaps, moves, call
+// brackets) and the second Get written as `m_pPointRoute->m_routePoints[index]` at any subset of sites: the lea stays.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the lea stays.
+// (ntiny, 2026-11-12) The base is picked by cl's own operand order (see ProcessAnimGroups in PlayerPed.cpp): the
+// index*12 kept from the first Get goes first whatever the source says. Also no change: the route through a CPointRoute
+// * local, (*m_pPointRoute).Get(index), a const reference to the point (3 bytes).
 // One byte: vec_to_next's m_pPointRoute->Get(index) is lea edi, [edx + edi + 4] in the original (route, then index) and
 // lea edi, [edi + edx + 4] here, though CTaskComplexFollowPointRoute::CalcGoToTaskType, written the same, matches with
 // the latter. An assignment to a declared vector, as for vec_to_current, made it worse.
@@ -1436,6 +1436,11 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 // initialisation were worse. The original FollowPointRoute's copy has [edi + edx + 4], so the two sources differ.
 // Also unchanged (p2d): a const CVector & for the point (3 bytes), vec_to_next built from a copy of GetNextWaypoint or
 // with -=, brackets round Get() or the whole difference, vec_to_next declared at the top.
+// Also tried (p3b): Android's single `if (iSubTaskType == TASK_SIMPLE_GO_TO_POINT)` round the body instead of the early
+// return, with either order of the slowing-down stores (45 bytes; the lea stays).
+// (na6, 2026-11-12) Not the valued-locals count: 0 to 40 `int zzN = 0;` probes at the top of the body all leave this
+// one byte (the same probes move float operand orders elsewhere). The original's second Get reloads m_pPointRoute
+// (edx, after Normalise) and makes it the base, where its first Get, [edi + ebx + 4], has the cached index*12 first.
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -2438,7 +2443,19 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 // bytes of frame). Android's pPed local is 132 bytes off; the original's if/else storing each arm was 181. Also tried:
 // separate loops for accountedPeds before or after, the stores in either order, the Set after the pointer, and (gc7)
 // a while, a do/while and a for with no initialiser, i unsigned or declared first, a ternary (the frame comes right, 133),
-// NULL stored first, nested ifs, and the arms through a reference.
+// NULL stored first, nested ifs, and the arms through a reference. (gd1) The original's whole shape (accountedPeds
+// cleared first with rep stosd, then each arm storing nearbyPeds[i] and ppNearbyPeds[i] read again after the call)
+// comes from a clearing loop ahead of an if/else one, but cl still steps a pointer into ppNearbyPeds with a counter in
+// memory (0xf6 bytes, 181 differing) with i as int, int16 or uint8, the arrays declared the other way round, i declared
+// in the for, a memset, or ppNearbyPeds as CPed **. Reading GetNearbyPeds() each time steps an offset into the
+// intelligence instead, and the frame comes right (0x80), but it reloads the intelligence pointer every time.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
+// (na3, 2026-11-12) What takes the register: the original leaves sphere and ped on the stack until after the first loop
+// (Set's this is [esp + 0ach]) and only then loads them into esi and edi, where this holds sphere in ebp from the Set on.
+// The clearing loop first with a `CPed *&` or `CPed **` to nearbyPeds[i], or the test the other way round: 181 bytes;
+// GetNearbyPeds() through a CPedIntelligence * local: 206.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
@@ -3731,14 +3748,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
     }
 }
 
-#ifdef NONMATCHING
-// Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the
-// stack after the loops), where cl leaves it in ecx and saves ebx later; the second loop's unrolled body and the
-// epilogues' pops follow from that. The code is otherwise the same.
-// Also unchanged (464 bytes, 2026-11-11): 1-8 valued dummy locals, every parentheses search, N read before the size
-// test, no else after the early return, GetSubTaskType() passed directly.
-// Also unchanged (p2d): N read first and tested (with or without braces), `GetSize() == 0`, a CVector copy for vPos
-// (901), p hoisted.
 CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -3780,9 +3789,10 @@ CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
             }
         }
 
+        // reset before the test, not inside it as Android has it: cl keeps `this` in ebx from the prologue only then
+        fMinDist = FLT_MAX;
         if (-1 == iBestProgress)
         {
-            fMinDist = FLT_MAX;
             for (i = 0; i < N; i++)
             {
                 CVector vDiff;
@@ -3811,7 +3821,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
         }
     }
 }
-#endif
 
 CTask *CTaskComplexFollowPatrolRoute::ControlSubTask(CPed *pPed)
 {
@@ -3877,6 +3886,11 @@ CTask *CTaskComplexGotoDoorAndOpen::Clone() const
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: every combination of posn, target1 and target2 (both arms) declared then assigned, and
+// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
+// callee, accessor subsets, 1-7 valued-local probes): none closer.
 // 11 bytes long: the original stores the first target into m_target1 only after computing the second, from the same
 // stack temporary, and the two branches' stores merge; here each branch's targets get their own temporaries. Writing
 // the targets straight into the members, through locals declared before the if, or as conditionals all came out
@@ -4348,12 +4362,10 @@ CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-// A draft, left outside NONMATCHING: it's what calls ComputeSeekPos out of line, so the matching build needs it for
-// that copy (673ba0). 12 bytes short: where the follow-node-route subtask is created after an abort, the original keeps
-// the new task in ebx and pushes a literal 0, and keeps m_pEntity in esi for the last block; here ebx stays 0 and the
-// new task goes to ebp. The rest is the original's, which differs from Android's in testing the bools without
-// == true, checking m_pAttachToEntity before pBoatStandingOn, and creating TASK_FINISHED's (NULL) subtask where
-// Android sets NULL
+// Matches with cl 13 and with VC10 against Steam's 69e480 once the in-water test sets pBoatStandingOn to NULL again
+// rather than skipping the search (du4): the same in TaskGangs.cpp's copy. It's also what calls ComputeSeekPos out of
+// line (673ba0). The original differs from Android's in that, in testing the bools without == true, checking
+// m_pAttachToEntity before pBoatStandingOn, and creating TASK_FINISHED's (NULL) subtask where Android sets NULL
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {
@@ -4364,7 +4376,9 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
         CPed *pTargetPed = (CPed *)m_pEntity;
         if (CPedGroups::AreInSameGroup(pPed, pTargetPed))
         {
-            if (!pTargetPed->m_nPhysicalFlags.bIsInWater)
+            if (pTargetPed->m_nPhysicalFlags.bIsInWater)
+                pBoatStandingOn = NULL;
+            else
             {
                 if (pTargetPed->m_pGroundPhysical && pTargetPed->m_pGroundPhysical->GetIsTypeVehicle() &&
                     (pPed->m_pGroundPhysical == pTargetPed->m_pGroundPhysical ||

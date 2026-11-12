@@ -4,20 +4,32 @@
 
 #include "../../plcore/baerr.h"
 
-/* FAKEMATCH (#458): HeapFreeBlocksNewEntry is static in Android and the SDK's p2heap.obj, but it's a draft, and the
- * matching build can't declare a static it doesn't define */
-rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
+/* Static, as in Android and the SDK's p2heap.obj. HeapFreeBlocksNewEntry is a draft, compiled in the matching build
+ * too, though not linked, and the matched callers reach the asm's copy through an alias (#458) */
+static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
 static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
                            RxHeap *heap);
 static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
-#ifdef NONMATCHING
+/* A draft, compiled in the matching build too (see the declarations above) */
+/* (al1, 2026-11-12) The logging VC6 (#2047): freeBlocks (prio 65, order 13) is coloured before heap (61, order 10) and
+   takes esi; the original's pairing needs heap first, 4 more (a tie goes to heap's lower order). heap's lead is in the
+   entry block (weight 5, 6 refs against 2) and the error arm (weight 2, 6 against 2); freeBlocks' in the realloc block
+   (weight 5, 6 refs against 2). `!freeBlocks` for either NULL test, `entriesUsed != 0` or bare for the counter tests and
+   the size test turned round leave every number as it is; Android's `return &freeBlocks[...]` / `return NULL` (or a
+   `return NULL` in the error arm) give heap 47-51 and freeBlocks 51-65, so the order stays (138-150 bytes). */
+/* (rw6a) Indexing heap->freeBlocks at the end (`&heap->freeBlocks[heap->entriesUsed++]`) gives the original's
+   registers (heap in esi, freeBlocks in edi) but reloads the pointer (4 instructions; `heap->entriesUsed++;` then
+   `[heap->entriesUsed - 1]` also swaps them, 8). A batch of 4752 forms (declaration and load orders, initialised
+   declarations, the realloc's argument, the size test's form, the error arm first or returning, three loop forms,
+   three comparison orders, five end forms, the entries' add apart) leaves the rest at 20. */
+/* (rw3b) Also no change: a while or indexed loop for the fix-up, a ternary or `return &freeBlocks[...]` at the end */
 /* Draft: the code is the original's, but heap and freeBlocks swap registers (esi and edi here, edi and esi in the
  * original). The SDK's p2heap.obj (48 build 9044) has the game's bytes; changing the declarations, the loop, the tests'
  * order or the returns didn't move cl 13's choice. Still 23 bytes under VC6 (#1832): the declarations' and the first
  * loads' order, Android's test order and return, the loop's forms, a separate add of entriesAlloced and a local for
- * the realloc's result change nothing. */
-rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
+ * the realloc's result change nothing; nor do locals initialised at their declaration or a static definition. */
+static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
 {
     RwUInt32 entriesUsed;
     rxHeapFreeBlock *freeBlocks;
@@ -58,7 +70,6 @@ rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
 
     return freeBlocks;
 }
-#endif
 
 static void HeapFreeBlocksDeleteEntry(RxHeap *heap, rxHeapFreeBlock *freeEntry)
 {
@@ -140,13 +151,7 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
     return FALSE;
 }
 
-/* __forceinline in the non-matching build only: RxHeapRealloc's draft would otherwise keep a call to
- * HeapSuperBlockCreate, which the original always inlines and has no label for (docs/decompiling.md, #373's helpers) */
-static
-#ifdef NONMATCHING
-__forceinline
-#endif
-rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
+static rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
 {
     RwChar string[256];
     RwUInt32 superBlockSize;
@@ -230,9 +235,8 @@ static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 si
     }
 }
 
-#ifdef NONMATCHING
-/* only RxHeapRealloc's draft uses these; __forceinline as the SDK's object inlines them and cl 13 doesn't by itself */
-static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+/* RxHeapRealloc's helpers, which the SDK's object has inlined into it: plain statics, VC6 inlines them itself */
+static void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
     if (blockHdr->next != NULL && blockHdr->next->freeEntry != NULL &&
         blockHdr->next->size + sizeof(rxHeapBlockHeader) >= (RwUInt32)delta)
@@ -254,7 +258,7 @@ static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32
         }
         else
         {
-            rxHeapBlockHeader *shiftedPartition = (rxHeapBlockHeader *)((RwUInt8 *)block + newSize);
+            rxHeapBlockHeader *shiftedPartition = (rxHeapBlockHeader *)((RwUInt8 *)(blockHdr + 1) + newSize);
 
             shiftedPartition->freeEntry = blockHdr->next->freeEntry;
             shiftedPartition->size = blockHdr->next->size - delta;
@@ -293,17 +297,19 @@ static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32
     }
 }
 
-static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+static void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
-    if (-delta >= 256)
+    delta = -delta;
+
+    if (delta >= 256)
     {
         rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(heap);
 
         if (freeEntry != NULL)
         {
-            rxHeapBlockHeader *newBlock = (rxHeapBlockHeader *)((RwUInt8 *)block + newSize);
+            rxHeapBlockHeader *newBlock = (rxHeapBlockHeader *)((RwUInt8 *)(blockHdr + 1) + newSize);
 
-            newBlock->size = -delta - sizeof(rxHeapBlockHeader);
+            newBlock->size = delta - sizeof(rxHeapBlockHeader);
             newBlock->prev = blockHdr;
             newBlock->next = blockHdr->next;
             newBlock->freeEntry = freeEntry;
@@ -324,7 +330,7 @@ static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt3
     return block;
 }
 
-static __forceinline void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
+static void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
     rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
@@ -345,7 +351,6 @@ static __forceinline void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSi
 
     return result;
 }
-#endif
 
 void RxHeapFree(RxHeap *heap, void *block)
 {
@@ -410,6 +415,8 @@ void RxHeapFree(RxHeap *heap, void *block)
     }
 }
 
+/* The count is tested as --n != 0: VC6's /Ob2 weighs the explicit compare, and with it RxHeapAlloc is big enough that
+ * RxHeapRealloc calls it, as the original does (Android's bare --n is inlined there, #1967) */
 void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 {
     size = (size + 31) & ~31;
@@ -429,7 +436,7 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
             }
 
             freeEntry--;
-        } while (--n);
+        } while (--n != 0);
 
         {
             rxHeapBlockHeader *blockHdr = HeapGrow(heap, size);
@@ -446,12 +453,10 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* Draft: with HeapRealloc, HeapReallocLarger and HeapReallocSmaller inlined it's the right code in other registers:
- * the original keeps block in ebp only at first and reloads it from the stack to return it, uses ecx for delta and ebx
- * for the merged size, and loads newSize through eax with a lea (as RxHeapFree does). The SDK's p2heap.obj (48 build
- * 9044) has the game's bytes. HeapFreeBlocksDeleteEntry is also called rather than inlined here unless it's
- * __forceinline. */
+/* The SDK's p2heap.obj (48 build 9044) has the game's bytes. It calls RxHeapAlloc, which VC6 inlines here unless its
+ * body is a little bigger than Android's (RxHeapAlloc's --n != 0); it builds the shrunk or shifted part from
+ * blockHdr + 1, as HeapAllocFrom does, and HeapReallocSmaller negates delta once, where Android writes -delta twice
+ * (VC6 then folds the size to 0xffffffe0 - delta) */
 void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
@@ -460,7 +465,6 @@ void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCop
 
     return result;
 }
-#endif
 
 RwBool _rxHeapReset(RxHeap *heap)
 {

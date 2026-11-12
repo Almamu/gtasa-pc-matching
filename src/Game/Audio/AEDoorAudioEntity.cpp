@@ -17,13 +17,6 @@ void CAEDoorAudioEntity::Reset()
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
 }
 
-#ifdef NONMATCHING
-// 120 bytes differ, and it's 0xd bytes short. The original has this in ebp, AudioEvent in edi and the position's z in esi,
-// which takes all four saved registers, so its zero is only in eax until the first call. Here the zero gets ebp for the
-// whole function, z falls to ecx and ebp is what points at the arguments. Three orders of the locals and an early return
-// made no difference.
-// Tried (n4a): Android's text (44 instructions), it with bFrontend false at the top (42), fEventVolume initialised
-// where declared, 1-7 valued locals: the zero keeps ebp.
 void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
                                        float fFrequencyScaling)
 {
@@ -41,8 +34,8 @@ void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CV
 
         if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
         {
-            bFrontend = true;
             vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
+            bFrontend = true;
         }
         else
             vSoundPosition = vPosition;
@@ -54,8 +47,6 @@ void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CV
         AESoundManager.RequestNewSound(&LocalSound);
     }
 }
-
-#endif
 
 void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
                                        float fFrequencyScaling)

@@ -70,6 +70,9 @@ CAEAudioHardware::CAEAudioHardware()
 }
 
 #ifdef NONMATCHING
+// Also tried (tiny5, 2026-11-12): gen.py's swap and move of every statement (609 variants, none closer), the GUID
+// copied with memcpy, through a reference, bracketed or as DS3DALG_DEFAULT, sizeof(BufferDesc) or 36 for dwSize, the
+// GUID's assignment after dwSize or last (23-25 instructions off). It stays 2 instructions (the edx store) off.
 // 27 bytes differ: the original stores the third dword of guid3DAlgorithm after dwSize, where this stores it before
 // dwFlags. Ordering the assignments any other way, or initialising the wave format as an aggregate, moved more (the
 // GUID's assignment at each of the 12 other places is 388-398 bytes off; DS3DALG_DEFAULT for GUID_NULL and the

@@ -15,5 +15,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7cf130,src/RenderWare/tool/dict/rtdict.c,_RtDictDestroy,matching,192,90,,,,
 7cf1f0,src/RenderWare/tool/dict/rtdict.c,_RtDictStreamGetSize,matching,80,90,,,,
 7cf240,src/RenderWare/tool/dict/rtdict.c,_RtDictSchemaStreamReadDict,matching,592,90,,,,
-7cf490,src/RenderWare/tool/dict/rtdict.c,_RtDictStreamWrite,nonmatching,288,90,,,,
+7cf490,src/RenderWare/tool/dict/rtdict.c,_RtDictStreamWrite,matching,288,90,,,,
 7cf5b0,src/RenderWare/tool/dict/rtdict.c,_RtDictSchemaForAllDictionaries,matching,80,90,,,,

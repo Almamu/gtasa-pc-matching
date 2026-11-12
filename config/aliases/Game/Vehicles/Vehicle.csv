@@ -130,7 +130,7 @@ name,label
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gpShadowHeadLightsTex2@@3PAURwTexture@@A,gpShadowHeadLightsTex2
 ?gpShadowHeadLightsTex@@3PAURwTexture@@A,gpShadowHeadLightsTex
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE

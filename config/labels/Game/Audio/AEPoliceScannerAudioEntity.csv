@@ -14,6 +14,7 @@ _eh_handler_4e6e00,__placed_x4e6e00,8
 _eh_handler_4e6f60,__placed_x4e6f60,8
 _eh_unwind_4e6e00_0,__placed_x4e6e00,0
 _eh_unwind_4e6f60_0,__placed_x4e6f60,0
+_sub_4E6B50,__placed_f4e6b50,0
 loc_4e6b90,__placed_f4e6b60,48
 loc_4e6bb2,__placed_f4e6b60,82
 loc_4e6bd3,__placed_f4e6bc0,19

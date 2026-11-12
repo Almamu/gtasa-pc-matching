@@ -34,11 +34,19 @@ static void *VertexDeclIm2D;
 void _rwD3D9Im2DRenderClose(void);
 
 #ifdef NONMATCHING
+/* (rw6a) Also no change (9 bytes): result set at the end of the success arm or before the declaration call,
+   uninitialised and set in each arm, IB2DOffset = 0 first, Close's body in other forms (nested tests, `!= NULL`, an
+   early return, `__inline`), and a test of result after the if (`if (!result) _rwD3D9Im2DRenderClose();`). */
+/* (rw5a) Also no change: the index buffer's result in an hr local (== D3D_OK or SUCCEEDED), result = TRUE after the
+   declaration, result = FALSE in the else, the test turned round with Close first; returns in the arms are worse. */
+/* (rw3b) Also no change: _rwD3D9Im2DRenderClose defined above (9), a return in Close's last if or an early return
+   for a NULL buffer (9), the declaration array hoisted (9); result left uninitialised and set in the else (235) */
 /* Two differences, both the 9044 compiler's. The original stores IB2DOffset among CreateIndexBuffer's pushes, where cl
    hoists the store of the file static above the first test (as an extern it stays in place). And the inlined
    _rwD3D9Im2DRenderClose ends differently: the original has edx for the first Release's vtable and ecx for the second,
    and puts the epilogue inside the last `if`, with the NULL test jumping to the success path's epilogue, where cl uses
-   ecx then edx and shares one epilogue after the `if` */
+   ecx then edx and shares one epilogue after the `if`. Under VC6 (#1832) only the second remains (9 bytes); a return
+   in either arm (263 bytes) or Close's body written out in the else (the same 9) didn't fix it */
 RwBool
 _rwD3D9Im2DRenderOpen(void)
 {
@@ -411,19 +419,15 @@ _rwD3D9Im2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts, RwInt3
     return FALSE;
 }
 
-#ifdef NONMATCHING
-/* The frame, as in _rwD3D9Im2DRenderPrimitive: the original keeps primCount in numIndices' stack slot and offsetY in
-   numVerts', where cl gives them slots of their own (0x10 bytes against 8). And cl unrolls the loop that copies the
-   indexed vertices with the raster's offset added four times, where the original keeps it a plain loop; an index
-   local, or no vertex pointer, didn't change that */
+/* The index buffer is locked through bufferMem as well: with a pointer of its own VC6 gives it a stack slot of its own,
+   where the original's frame has the one */
 RwBool
 _rwD3D9Im2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts, RwInt32 numVerts,
                                   RwImVertexIndex *indices, RwInt32 numIndices)
 {
-    RwRaster *raster = RwCameraGetRaster(dgGGlobals.curCamera);
     RwIm2DVertex *bufferMem = NULL;
+    RwRaster *raster = RwCameraGetRaster(dgGGlobals.curCamera);
     RwInt32 primCount;
-    HRESULT hr;
 
     switch (primType)
     {
@@ -477,53 +481,54 @@ _rwD3D9Im2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
                                           (void **)&bufferMem, &CurrentBaseIndex);
         }
 
-        if (bufferMem == NULL)
+        if (bufferMem != NULL)
         {
-            return FALSE;
-        }
+            HRESULT hr;
 
-        if (raster->nOffsetX == 0 && raster->nOffsetY == 0)
-        {
-            RwInt32 i;
-
-            for (i = 0; i < numIndices; i++)
+            if (raster->nOffsetX == 0 && raster->nOffsetY == 0)
             {
-                bufferMem[i] = verts[indices[i]];
-            }
-        }
-        else
-        {
-            const RwReal offsetX = raster->nOffsetX;
-            const RwReal offsetY = raster->nOffsetY;
-            RwInt32 i;
+                RwInt32 i;
 
-            for (i = 0; i < numIndices; i++)
+                for (i = 0; i < numIndices; i++)
+                {
+                    bufferMem[i] = verts[indices[i]];
+                }
+            }
+            else
             {
-                const RwIm2DVertex *vert = &verts[indices[i]];
+                const RwReal offsetX = raster->nOffsetX;
+                const RwReal offsetY = raster->nOffsetY;
+                RwInt32 i;
 
-                bufferMem[i].x = vert->x + offsetX;
-                bufferMem[i].y = vert->y + offsetY;
-                bufferMem[i].z = vert->z;
-                bufferMem[i].rhw = vert->rhw;
-                bufferMem[i].emissiveColor = vert->emissiveColor;
-                bufferMem[i].u = vert->u;
-                bufferMem[i].v = vert->v;
+                for (i = 0; i < numIndices; i++)
+                {
+                    const RwIm2DVertex *vert = &verts[indices[i]];
+
+                    bufferMem[i].x = vert->x + offsetX;
+                    bufferMem[i].y = vert->y + offsetY;
+                    bufferMem[i].z = vert->z;
+                    bufferMem[i].rhw = vert->rhw;
+                    bufferMem[i].emissiveColor = vert->emissiveColor;
+                    bufferMem[i].u = vert->u;
+                    bufferMem[i].v = vert->v;
+                }
             }
+
+            IDirect3DVertexBuffer9_Unlock(CurrentVertexBuffer);
+
+            rxD3D9Im2DRenderFlush();
+
+            hr = IDirect3DDevice9_DrawPrimitive(_RwD3DDevice, _RwD3D9PrimConvTable[primType], CurrentBaseIndex,
+                                                primCount);
+
+            CurrentBaseIndex += numIndices;
+
+            return SUCCEEDED(hr);
         }
-
-        IDirect3DVertexBuffer9_Unlock(CurrentVertexBuffer);
-
-        rxD3D9Im2DRenderFlush();
-
-        hr = IDirect3DDevice9_DrawPrimitive(_RwD3DDevice, _RwD3D9PrimConvTable[primType], CurrentBaseIndex,
-                                            primCount);
-
-        CurrentBaseIndex += numIndices;
     }
     else
     {
         /* The vertices as they are, and the indices in the index buffer */
-        RwImVertexIndex *indexMem;
 
         if (UseOwnVertexBuffer)
         {
@@ -547,73 +552,72 @@ _rwD3D9Im2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
                                           &CurrentBaseIndex);
         }
 
-        if (bufferMem == NULL)
+        if (bufferMem != NULL)
         {
-            return FALSE;
-        }
-
-        if (raster->nOffsetX == 0 && raster->nOffsetY == 0)
-        {
-            memcpy(bufferMem, verts, numVerts * sizeof(RwIm2DVertex));
-        }
-        else
-        {
-            const RwReal offsetX = raster->nOffsetX;
-            const RwReal offsetY = raster->nOffsetY;
-            RwInt32 i;
-
-            for (i = 0; i < numVerts; i++)
+            if (raster->nOffsetX == 0 && raster->nOffsetY == 0)
             {
-                bufferMem[i].x = verts[i].x + offsetX;
-                bufferMem[i].y = verts[i].y + offsetY;
-                bufferMem[i].z = verts[i].z;
-                bufferMem[i].rhw = verts[i].rhw;
-                bufferMem[i].emissiveColor = verts[i].emissiveColor;
-                bufferMem[i].u = verts[i].u;
-                bufferMem[i].v = verts[i].v;
+                memcpy(bufferMem, verts, numVerts * sizeof(RwIm2DVertex));
+            }
+            else
+            {
+                const RwReal offsetX = raster->nOffsetX;
+                const RwReal offsetY = raster->nOffsetY;
+                RwInt32 i;
+
+                for (i = 0; i < numVerts; i++)
+                {
+                    bufferMem[i].x = verts[i].x + offsetX;
+                    bufferMem[i].y = verts[i].y + offsetY;
+                    bufferMem[i].z = verts[i].z;
+                    bufferMem[i].rhw = verts[i].rhw;
+                    bufferMem[i].emissiveColor = verts[i].emissiveColor;
+                    bufferMem[i].u = verts[i].u;
+                    bufferMem[i].v = verts[i].v;
+                }
+            }
+
+            IDirect3DVertexBuffer9_Unlock(CurrentVertexBuffer);
+
+            if (IndexBuffer2D != NULL && numIndices <= IM2DMAXINDICES)
+            {
+                HRESULT hr;
+
+                if (IB2DOffset + numIndices > IM2DMAXINDICES)
+                {
+                    IB2DOffset = 0;
+
+                    hr = IDirect3DIndexBuffer9_Lock(IndexBuffer2D, 0, numIndices * sizeof(RwImVertexIndex), (void **)&bufferMem,
+                                                    D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
+                }
+                else
+                {
+                    hr = IDirect3DIndexBuffer9_Lock(IndexBuffer2D, IB2DOffset * sizeof(RwImVertexIndex),
+                                                    numIndices * sizeof(RwImVertexIndex), (void **)&bufferMem,
+                                                    D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
+                }
+
+                if (SUCCEEDED(hr))
+                {
+                    memcpy(bufferMem, indices, numIndices * sizeof(RwImVertexIndex));
+
+                    IDirect3DIndexBuffer9_Unlock(IndexBuffer2D);
+
+                    rxD3D9Im2DRenderFlush();
+
+                    _rwD3D9SetIndices(IndexBuffer2D);
+
+                    hr = IDirect3DDevice9_DrawIndexedPrimitive(_RwD3DDevice, _RwD3D9PrimConvTable[primType], CurrentBaseIndex,
+                                                               0, numVerts, IB2DOffset, primCount);
+
+                    IB2DOffset += numIndices;
+                }
+
+                CurrentBaseIndex += numVerts;
+
+                return SUCCEEDED(hr);
             }
         }
-
-        IDirect3DVertexBuffer9_Unlock(CurrentVertexBuffer);
-
-        if (IndexBuffer2D == NULL || numIndices > IM2DMAXINDICES)
-        {
-            return FALSE;
-        }
-
-        if (IB2DOffset + numIndices > IM2DMAXINDICES)
-        {
-            IB2DOffset = 0;
-
-            hr = IDirect3DIndexBuffer9_Lock(IndexBuffer2D, 0, numIndices * sizeof(RwImVertexIndex), (void **)&indexMem,
-                                            D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
-        }
-        else
-        {
-            hr = IDirect3DIndexBuffer9_Lock(IndexBuffer2D, IB2DOffset * sizeof(RwImVertexIndex),
-                                            numIndices * sizeof(RwImVertexIndex), (void **)&indexMem,
-                                            D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
-        }
-
-        if (SUCCEEDED(hr))
-        {
-            memcpy(indexMem, indices, numIndices * sizeof(RwImVertexIndex));
-
-            IDirect3DIndexBuffer9_Unlock(IndexBuffer2D);
-
-            rxD3D9Im2DRenderFlush();
-
-            _rwD3D9SetIndices(IndexBuffer2D);
-
-            hr = IDirect3DDevice9_DrawIndexedPrimitive(_RwD3DDevice, _RwD3D9PrimConvTable[primType], CurrentBaseIndex,
-                                                       0, numVerts, IB2DOffset, primCount);
-
-            IB2DOffset += numIndices;
-        }
-
-        CurrentBaseIndex += numVerts;
     }
 
-    return SUCCEEDED(hr);
+    return FALSE;
 }
-#endif

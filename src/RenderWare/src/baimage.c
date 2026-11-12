@@ -217,10 +217,6 @@ RwBool RwImageDestroy(RwImage *image)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* VC6 (#1832) gives this the original's code but for the order of its blocks: the original puts the palette arm of the
-   depth test after the function's returns and jumps back from it, where VC6 lays it out in line. A switch, an
-   inverted test, and the original arms set before the test didn't move it */
 RwImage *RwImageAllocatePixels(RwImage *image)
 {
     RwBool hasPalette;
@@ -228,16 +224,8 @@ RwImage *RwImageAllocatePixels(RwImage *image)
     RwInt32 pixelsSize;
     RwInt32 total;
 
-    if (image->depth == 4 || image->depth == 8)
-    {
-        hasPalette = TRUE;
-        paletteSize = (1 << image->depth) * sizeof(RwRGBA);
-    }
-    else
-    {
-        hasPalette = FALSE;
-        paletteSize = 0;
-    }
+    hasPalette = (image->depth == 4 || image->depth == 8);
+    paletteSize = hasPalette ? (1 << image->depth) * sizeof(RwRGBA) : 0;
 
     image->stride = (((image->depth + 7) >> 3) * image->width + 3) & ~3;
     pixelsSize = image->height * image->stride;
@@ -256,7 +244,6 @@ RwImage *RwImageAllocatePixels(RwImage *image)
 
     return image;
 }
-#endif
 
 const RwChar *RwImageSetPath(const RwChar *path)
 {
@@ -616,13 +603,8 @@ RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
     }
 }
 
-/* external in the matching build only, as its definition is a draft: a static with no body doesn't compile, and the
-   calls have to reach the asm's label */
-#ifdef NONMATCHING
-static
-#endif
-    const RwChar *
-    ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack, void *data);
+static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
+                                              void *data);
 static RwChar *ImageAttempRead(RwChar *pathname, void *data);
 
 RwImage *RwImageRead(const RwChar *imageName)
@@ -675,14 +657,16 @@ RwImage *RwImageRead(const RwChar *imageName)
     return NULL;
 }
 
-/* FAKEMATCH (#794): static in Android and in the SDK's object; as a static, cl passes size in esi */
-RwUInt8 *ImageGetScratchMem(RwInt32 size);
+static RwUInt8 *ImageGetScratchMem(RwInt32 size);
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
+/* (rw6b) Also unchanged: fullname + pathElementLength, a cast of it, a size_t count; the memcpy's return value + the
+   length and rwstrncpy are worse */
+/* Compiled in the matching build, though not linked, so that it and ImageGetScratchMem can be static.
+   The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
    adds pathElementLength to fullname (add ebp, ebx) inside the inlined memcpy, where cl 13 and VC6 (#1832) compute it
    with a lea after it, which also rotates the registers of the next RwEngineInstance loads. A pointer local or
-   adding to the length beforehand didn't move it under cl 13 */
+   adding to the length beforehand didn't move it under cl 13, nor under VC6 (141 bytes) a destination pointer set
+   before or after the memcpy, Android's nextPathElement = NULL, or the loop's locals declared at the top (rwp2a) */
 static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
                                               void *data)
 {
@@ -748,10 +732,8 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 ex
 
     return filename;
 }
-#endif
 
-/* FAKEMATCH (#794): static in Android and in the SDK's object; as a static, cl passes size in esi */
-RwUInt8 *ImageGetScratchMem(RwInt32 size)
+static RwUInt8 *ImageGetScratchMem(RwInt32 size)
 {
     if (size > RWIMAGEGLOBAL(scratchMemSize))
     {

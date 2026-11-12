@@ -342,6 +342,9 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
 // The three separate early returns are what let cl save ebx and ebp after them, as the original does.
 // Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
 // and removing each grouping).
+// (nall, 2026-11-12) Every DotProduct call bracketed at once, plus the GetRotX argument, takes it from 88 to 71 differing
+// instructions (stack offsets aside); round lone calls, so a FAKEMATCH if it ever matched. A parentheses search from
+// there found nothing more.
 bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 {
     CVector VecX, VecY, VecZ, Pos;
@@ -364,7 +367,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
     pActive->DistToCam = gCenterOnScreen.z - CVector(GetLength(), GetWidth(), GetHeight()).Magnitude();
 
     CMatrix XRot, YRot, ZRot, Full;
-    XRot.SetRotateX(GetRotX());
+    XRot.SetRotateX((GetRotX()));
     YRot.SetRotateY(GetRotY());
     ZRot.SetRotateZ(GetRotZ());
     Full = YRot * XRot * ZRot;
@@ -513,8 +516,10 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 {
     for (Int32 Face = 0; Face < FacesUsed; Face++)
     {
-        float DotPr = DotProduct(Pos, FaceNormals[Face]) - FaceOffset[Face];
-        float DotPrCam = DotProduct(TheCamera.GetPosition(), FaceNormals[Face]) - FaceOffset[Face];
+        float DotPr = DotProduct(Pos, FaceNormals[Face]);
+        DotPr -= FaceOffset[Face];
+        float DotPrCam = DotProduct(TheCamera.GetPosition(), FaceNormals[Face]);
+        DotPrCam -= FaceOffset[Face];
 
         if (DotPr * DotPrCam >= 0.0f || CMaths::Abs(DotPr) < Radius)
             return false;
@@ -523,10 +528,18 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 }
 
 #ifdef NONMATCHING
+// (gp3e, 2026-11-12) Statement generators: the last corner's vTest sunk into both arms of the if (!bVisible) after it
+// (a dead copy in an added else) is 51 normalised against 152 (most registers become the original's, but the end loses
+// bVisible's flag in bl and the frame is 0xc4): not kept, it isn't natural. The three corner blocks after the first,
+// each as now, with vTest inside the if, or as one if (!bVisible && (...)) (all 27 combinations): 152 or worse.
+// Android's text is this.
 // The same instructions, in another register allocation: the original keeps the occluder in ebp, the col model in edi
 // and OnScreenCoors.y in ebx across the first two calls, and spills the model info to the stack (a frame of 0xac);
 // this keeps the occluder in edi, the col model in ebx and the model info in ebp, reloading both coordinates (0xa8).
 // The order of the declarations, a second named OnScreenCoors, MAX and the operand orders of the first tests were tried.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 bool CEntity::IsEntityOccluded()
 {
     COccVector OnScreenCoors;

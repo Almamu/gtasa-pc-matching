@@ -253,8 +253,9 @@ limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compile
 `cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no switch or
 environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the normal inliner,
 with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
-on first use and runs it. Its output for ordinary compiles was the same as the stock compiler's in 32 test builds without debug
-info, but it's only for finding things out: the build never uses it, and a result has to come from `try-func.py`.
+on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps for the twelve
+files tried last (the build's flags with `/DNONMATCHING`), but it's only for finding things out: the build never uses it, and
+a result has to come from `try-func.py`.
 
 Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
 
@@ -262,7 +263,19 @@ Run it with your file and its flags. The log path is relative to where you run i
 python3 tools/logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 ```
 
-For RenderWare files still on `cl` 13 (`config/renderware-cl13.txt`), use `/O2 /G5 /d2inlS100`. Each decision is a line:
+A source under a `RenderWare` folder (or `--vc6`) runs a logging copy of VC6's `C2.DLL` instead, in `build/logging-cl/VC6`,
+with the same `/d2Fg` (passed to it as `/d2db`, an option VC6's C2 parses and never uses, as it has no `-Fg`). The
+build's flags aren't added, so give RenderWare's `/G5 /Ob2`, and an absolute path for the source works too:
+
+```sh
+python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Graphics/rwsdk/include/d3d9 /d2Fgout.log \
+    src/RenderWare/src/basync.c
+```
+
+VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, but not the
+inliner. VC6 spells its limits in lower case, `/d2inls<n>` and `/d2inlt<n>` (`/d2inlS` is `C1007`), though neither changed
+basync.c. Its objects, logging, were the same as stock VC6's but for their timestamps for twelve RenderWare files. The
+inliner's lines, cl 13 only, look like this:
 
 ```
 C2LOG: caller test1 callee add1 go=1 cost78=2 size68=17 flags64=106a final=-1 early=-11 weighted=-1 inlS=9 inlT=74
@@ -278,11 +291,118 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
-It doesn't cover register allocation or block layout, which have no trace to turn on. It hasn't been tried on game code yet, so
-say what you find in `docs/symptoms/`.
+It also logs the constant temporaries behind the symbol-number windows, as in the next section, and the register
+allocator's choices for the integer registers. It doesn't cover block layout or the x87 stack.
+
+### The register allocator
+
+For each function the allocator (`P2\color.c`, `1072311b` in `C2.DLL`) sorts the live ranges of each register class by a
+priority, takes them off one at a time, and gives each the free register with the lowest score. A `colour` line names the
+function, then each live range gets a `node` line as it's taken off and a `pick` line with the score of each register
+still free for it:
+
+```
+C2LOG:	colour GetTexturePoolsMemoryUsed
+C2LOG:	node class=0 id=5 _pPool$61702 prio=51 order=16 weight=18 free: esi edi ebx ebp prefer: ecx:1
+C2LOG:	pick id=5 esi=0 edi=0 ebx=0 ebp=0 -> esi
+C2LOG:	node class=0 id=4 _i$ prio=31 order=12 weight=10 free: edi ebx ebp
+C2LOG:	pick id=4 edi=0 ebx=0 ebp=0 -> edi
+C2LOG:	node class=0 id=2 _total$ prio=23 order=13 weight=10 free: ebx ebp prefer: eax:2
+C2LOG:	pick id=2 ebx=0 ebp=0 -> ebx
+C2LOG:	node class=0 id=1 tv0 prio=0 order=0 weight=-1 free: eax ecx edx esi ebx ebp prefer: ebx:1
+C2LOG:	memory id=1
+```
+
+- Names are the listing's: `_i$` is a local or parameter, `$T<n>` a front-end temporary, `tv<n>` one of C2's own.
+- The order is `prio`, highest first, and a tie goes to the lower `order` (the place of the range's last reference, counted
+  in instructions). `prio` is the sum, over the blocks where the range is referenced, of the block's weight times its
+  references (a read and a write each count), less the weight of each block it's live through without a reference. Block
+  weights grow with loop depth (8 in a simple loop against 1 to 4 outside), so a reference in a loop counts several times one
+  outside, and a parameter or a `this` that's only used late, after many tests, can end up negative.
+- `free` is what's left of the class's registers once the ranges it interferes with have theirs, in the class's order:
+  `eax ecx edx esi edi ebx ebp` for class 0. A range that lives across a call has no `eax ecx edx`.
+- The scores start at 0. `prefer` lowers them: copies to or from a fixed register, like `this` arriving in `ecx` or a value
+  returned in `eax`, give that register `-weight`. A range not yet coloured with only one register free adds 100 times its
+  weight to that one, to keep it for it. The pick is the lowest score, and a tie goes to the register first in the order,
+  which is why, with nothing else in play, the first range across calls gets `esi`, the next `edi`, then `ebx` and `ebp`.
+- `memory` means the range stays in memory, its `weight` not being positive; `none` means no register was free (and C2
+  splits or spills it and colours the function again); `later` that it went back into the list.
+
+So two registers swapped between two ranges is two ranges taken off in the other order: compare their `prio` and `order`.
+What moves `prio` is a reference in another block, or one fewer: the same instructions can come from IL with more or fewer
+references to a variable, as when its value is reused from the copy of a global it was loaded from. The integer allocation
+doesn't depend on symbol numbers, and floating-point operand order isn't decided here.
+
+VC6's `C2.DLL` (RenderWare's) has the same allocator, with four register classes, 3 down to 0, at `1073122d`: the sorted
+list is at `107ac5b4`, the pick at `10709937`, and the lines are the same. Its log also says where each priority comes
+from, block by block (`10707a0b`), before the `node` lines:
+
+```
+C2LOG:	block ranges=3 loop=2 weight=6
+C2LOG:	uses id=3 _frame$ refs=12
+C2LOG:	uses id=2 tv0 refs=1
+C2LOG:	uses id=1 tv0 refs=0
+```
+
+A block's weight is its `loop` factor, 2 to the power of its loop depth, times the number of live ranges it refers to
+(`ranges`). A `uses` line adds `refs` times the weight to that range's `prio` (`refs` is C2's own count, which looks like
+two per read or write), a `live` line takes the weight off one live through the block without a reference, and the `prio` a
+`node` line shows is the sum. So one more range referred to in a block, even a constant's, raises the priority of every
+other range used there. The `tv0` ranges are the constant temporaries of the next section that are kept: C2 keeps them as
+live ranges, and they're coloured too, though no code ends up in their registers. `FrameSyncHierarchyRecurseNoLTM`
+(809780, basync.c) shows both effects: the temporary for the `0F7h` mask has only `ebx` free, which adds 100 to `ebx` for
+everyone else, and the outer loop's last block refers to `frame` and both constants' temporaries (0 and `0F7h`), so it
+weighs 6, `frame`'s `refs=12` there give it 72 of its 75, and it's coloured before the list's end (60) and takes `edi`. With
+`frame` at 59 (the allocator patched, in a scratch copy) the end takes `edi`, `frame` `ebp`, and the function is the
+original's byte for byte. Every source form tried (twenty-five) gave the same blocks and numbers, as the optimiser has made
+them one by then.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.
+
+## Symbol numbers
+
+The front end numbers every symbol it declares, headers included, in order: globals, functions, members, string literals,
+statics, parameters and locals. These are the numbers a listing's locals end in (`_TempRight$93749`, `$T108682`).
+`tools/il-dump.py` prints them, from the front end's own output, which a copy of `CL.EXE` keeps:
+
+```sh
+python3 tools/il-dump.py src/Game/Core/Camera.cpp --function '?Process_DW_CamManCam@CCam@@QAE_N_N@Z'
+python3 tools/il-dump.py src/Game/EventHandler/EventHandler.cpp --grep CompPotPedCollResp
+```
+
+```
+  number mod  kind       name
+   93630  62  data       ?gHandShaker@@3PAVCHandShaker@@A
+   96675  35  param      this  [-196]
+```
+
+A number goes up by one for each declaration ahead of it, so that replaces the sweeps of 0 to 64 pads for finding where a
+symbol is: it's one compile. It works for RenderWare's VC6 too.
+
+Why mod 64: before register allocation, cl gives each constant and each global's address or memory operand that a function
+uses a temporary, kept in 64 buckets by the constant's value or the global's symbol number, mod 64. The temporaries no
+code ended up using are then let go bucket by bucket, from 0 to 63, newest first within a bucket, and that order is what
+moves registers and stack slots. The logging compiler prints them, a `constants` line with the function and a `constant`
+line per temporary in the order they're let go, `refs=0` being those:
+
+```
+C2LOG:	constants CCam::Process_DW_CamManCam
+C2LOG:	constant bucket=7 id=2 refs=0 kind=7 key=7
+C2LOG:	constant bucket=15 id=7 refs=0 kind=7 key=15
+C2LOG:	constant bucket=21 id=10 refs=0 kind=7 key=21
+C2LOG:	constant bucket=57 id=5 refs=2 kind=7 key=57
+C2LOG:	constant bucket=62 id=6 refs=0 kind=3 key=93630 gHandShaker
+```
+
+`kind=7` is a constant, whose key is its value, and 3 or 4 a symbol, whose key is its number. A window is where a symbol's
+temporary can go without passing another's: `gHandShaker` matches while it's let go after the constant 21, at 21 to 63
+(at 21 itself it's older than the 21, so it comes after it). Not every crossing matters, so to find the one that does,
+log a count that matches and one that doesn't and compare the order. Only lines with `refs=0` move anything.
+
+VC6 does the same (made at `1072e93b`, 64 buckets at `107ad868`, let go at `1073053e`, newest first, buckets 0 to 63), so
+RenderWare's drafts have the same windows, and its log has the same lines. The temporaries kept are live ranges in the
+allocator's log, as `tv0`.
 
 ## Workarounds
 
@@ -315,9 +435,8 @@ The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT`. RenderWare: VC6
   C++), which is VC6 SP5's `cl` 12.00.8804 in front of the Processor Pack's `C2.DLL` 13.00.9044, and `rwplcore.h` defines
   `RW_MSC_VER` as 1200. Nearly all of the game's RenderWare is those objects unchanged: 1,618 of the 1,678 functions found
   by name in both are the same bytes. `/Ob2` lets it inline what it sees fit, as the original does, and `/G6` is far worse.
-- Before VC6 was found, RenderWare was matched with `cl` 13 at `/O2 /G5 /d2inlS100`. The files in
-  `config/renderware-cl13.txt` still are, as some of their matching code loses under VC6: rewrite it for VC6 and take the
-  file off the list. Many of the RenderWare rows below are about `cl` 13, so check what VC6 does before following one.
+- Before VC6 was found, RenderWare was matched with `cl` 13 at `/O2 /G5 /d2inlS100`, and its files moved to VC6 one by one
+  until #1901. Many of the RenderWare rows below are about `cl` 13, so check what VC6 does before following one.
 - `/Gy` gives each function a section of its own, and hasn't been seen changing code.
 - RenderWare wasn't built with `/GF`: its strings are in writable `.data` in the original, where `/O2` puts them in `.rdata`.
   `/Ox` or `/O2 /GF-` give that, and neither changes any code.

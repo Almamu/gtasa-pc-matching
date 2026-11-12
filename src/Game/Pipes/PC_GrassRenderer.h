@@ -35,8 +35,6 @@ public:
     static void SetCurrentScanCode(uint16 currScanCode);
 };
 
-// the constructor and destructor stay out while a global's dynamic initialiser would have nowhere to go: the original's is
-// in asm
 class CPPTriPlantBuffer
 {
     int32 m_currentIndex;
@@ -45,9 +43,12 @@ class CPPTriPlantBuffer
     RpAtomic **m_pPlantModelsTab[4];
 
 public:
-    // inline on PC: the static initialiser (8508c0) has the stores, and only these
+    // inline on PC, with a copy at 5db090: the static initialiser (8508c0) inlines it with only the table's stores, as cl
+    // drops the two zero stores to the static there
     CPPTriPlantBuffer()
     {
+        m_currentIndex = 0;
+        SetPlantModelsSet(0);
         for (int32 i = 0; i < 4; i++)
             m_pPlantModelsTab[i] = NULL;
     }

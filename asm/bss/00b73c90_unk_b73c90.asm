@@ -133,7 +133,7 @@ public unk_b76888
 public unk_b7688c
 public unk_b76890
 public unk_b76894
-public _controlledCraneNumber
+public _ZN6CRopes19PlayerControlsCraneE
 public unk_b7689c
 public unk_b768a0
 public unk_b768a4
@@ -621,7 +621,7 @@ unk_b76890:
 db 4 dup (?)
 unk_b76894:
 db 4 dup (?)
-_controlledCraneNumber:
+_ZN6CRopes19PlayerControlsCraneE:
 db 4 dup (?)
 unk_b7689c:
 db 4 dup (?)

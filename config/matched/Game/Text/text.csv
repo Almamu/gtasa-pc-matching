@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+69f460,src/Game/Text/text.cpp,??0CKeyArray@@QAE@XZ,matching,16,90,,,,
+69f470,src/Game/Text/text.cpp,??0CData@@QAE@XZ,matching,16,90,,,,
 69f480,src/Game/Text/text.cpp,??0CMissionTextOffsets@@QAE@XZ,matching,16,90,,,,
 69f490,src/Game/Text/text.cpp,?Load@CKeyArray@@QAEEIHPAIE@Z,matching,128,90,,,,
 69f510,src/Game/Text/text.cpp,??1CKeyArray@@QAE@XZ,matching,48,90,,,,

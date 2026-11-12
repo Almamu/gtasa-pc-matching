@@ -20,7 +20,7 @@ name,label
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-?gaExplosion@@3PAVCExplosion@@A,unk_c88950
+__local_src_Game_Weapons_Explosion__gaExplosion,unk_c88950
 ?gpShadowHeliTex@@3PAURwTexture@@A,gpShadowHeliTex
 ?m_ExplosionAudioEntity@CExplosion@@2VCAEExplosionAudioEntity@@A,_ZN10CExplosion22m_ExplosionAudioEntityE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE

@@ -69,16 +69,16 @@ public:
                                        float ArgMirrorNormalX, float ArgMirrorNormalY, float ArgMirrorNormalZ);
     static void AddTunnelAttributeZone(const CVector &posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ,
                                        float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags);
-    static Bool8 CamCloseInForPlayer();
-    static Bool8 CamStairsForPlayer();
-    static Bool8 Cam1stPersonForPlayer();
-    static Bool8 NoPolice();
-    static Bool8 PoliceAbandonCars();
-    static Bool8 InRoomForAudio();
-    static Bool8 FewerCars();
-    static Bool8 FewerPeds();
-    static Bool8 CamNoRain();
-    static Bool8 PlayerNoRain();
-    static Bool8 DoINeedToLoadCollision();
-    static Bool8 DoExtraAirResistanceForPlayer();
+    static bool CamCloseInForPlayer();
+    static bool CamStairsForPlayer();
+    static bool Cam1stPersonForPlayer();
+    static bool NoPolice();
+    static bool PoliceAbandonCars();
+    static bool InRoomForAudio();
+    static bool FewerCars();
+    static bool FewerPeds();
+    static bool CamNoRain();
+    static bool PlayerNoRain();
+    static bool DoINeedToLoadCollision();
+    static bool DoExtraAirResistanceForPlayer();
 };

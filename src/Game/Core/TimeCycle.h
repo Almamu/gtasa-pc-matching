@@ -149,7 +149,7 @@ public:
     static float m_BrightnessAddedToAmbientRed;
     static float m_BrightnessAddedToAmbientGreen;
     static float m_BrightnessAddedToAmbientBlue;
-    static int32 m_CurrentStoredValue;
+    static UInt32 m_CurrentStoredValue;
     static CVector m_VectorToSun[16];
     static float m_fShadowFrontX[16];
     static float m_fShadowFrontY[16];
@@ -228,4 +228,6 @@ public:
     static float GetAmbientBlue_BeforeBrightness();
     static Int16 GetLightShadowStrength() { return m_CurrentColours.m_nLightShadowStrength; }
     static Int16 GetPoleShadowStrength() { return m_CurrentColours.m_nPoleShadowStrength; }
+    static float GetFarClip() { return m_CurrentColours.m_fFarClip; }
+    static float GetFogStart() { return m_CurrentColours.m_fFogStart; }
 };

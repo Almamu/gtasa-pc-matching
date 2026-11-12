@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 48e910,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleScratchHead@@UAEPAXI@Z,matching,32,90,,,,
 608f00,src/Game/Task/TaskAttack.cpp,?GetAnimLoopStart@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
+61c0f0,src/Game/Task/TaskAttack.cpp,?Magnitude2DSqr@CVector@@QBEMXZ,matching,32,90,,,,
 61c110,src/Game/Task/TaskAttack.cpp,?GetAnimGroup@CWeaponInfo@@QAE?AW4AssocGroupId@@XZ,matching,16,90,,,,
 61c120,src/Game/Task/TaskAttack.cpp,?GetWeaponFireOffset@CWeaponInfo@@QAE?AVCVector@@XZ,matching,32,90,,,,
 61c140,src/Game/Task/TaskAttack.cpp,?GetMoveSpeed@CWeaponInfo@@QAEMXZ,matching,16,90,,,,
@@ -36,7 +37,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61c7f0,src/Game/Task/TaskAttack.cpp,?GetAvailableComboSet@CTaskSimpleFight@@AAECPAVCPed@@C@Z,matching,448,90,,,,
 61c9b0,src/Game/Task/TaskAttack.cpp,?SetPlayerMoveAnim@CTaskSimpleFight@@AAEXPAVCPlayerPed@@@Z,matching,496,90,,,,
 61cba0,src/Game/Task/TaskAttack.cpp,?FightHitPed@CTaskSimpleFight@@AAEPAVCPed@@PAV2@0AAVCVector@@1F@Z,matching,1296,90,83f350,32,cc,83f350
-61d0b0,src/Game/Task/TaskAttack.cpp,?FightHitCar@CTaskSimpleFight@@QAEXPAVCPed@@PAVCVehicle@@AAVCVector@@2FE@Z,nonmatching,848,90,83f370,32,cc,83f370
+61d0b0,src/Game/Task/TaskAttack.cpp,?FightHitCar@CTaskSimpleFight@@QAEXPAVCPed@@PAVCVehicle@@AAVCVector@@2FE@Z,matching,848,90,83f370,32,cc,83f370
 61d400,src/Game/Task/TaskAttack.cpp,?FightHitObj@CTaskSimpleFight@@AAEXPAVCPed@@PAVCObject@@AAVCVector@@2FE@Z,matching,496,90,,,,
 61d5f0,src/Game/Task/TaskAttack.cpp,?FightSetUpCol@CTaskSimpleFight@@QAEXM@Z,matching,256,90,,,,
 61d6f0,src/Game/Task/TaskAttack.cpp,?FindTargetOnGround@CTaskSimpleFight@@AAE_NPAVCPed@@@Z,matching,1008,90,,,,
@@ -56,7 +57,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61e160,src/Game/Task/TaskAttack.cpp,?StartCountDown@CTaskSimpleUseGun@@QAEXE_N@Z,matching,48,90,,,,
 61e190,src/Game/Task/TaskAttack.cpp,?ClearAnim@CTaskSimpleUseGun@@QAEXPAVCPed@@@Z,matching,112,90,,,,
 61e200,src/Game/Task/TaskAttack.cpp,?RequirePistolWhip@CTaskSimpleUseGun@@SA_NPAVCPed@@PAVCEntity@@@Z,matching,496,90,,,,
-61e3f0,src/Game/Task/TaskAttack.cpp,?SetMoveAnim@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,nonmatching,1264,90,,,,
+61e3f0,src/Game/Task/TaskAttack.cpp,?SetMoveAnim@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,matching,1264,90,,,,
 61e8e0,src/Game/Task/TaskAttack.cpp,?RemoveStanceAnims@CTaskSimpleUseGun@@AAEXPAVCPed@@M@Z,matching,560,90,,,,
 61eb10,src/Game/Task/TaskAttack.cpp,?FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z,matching,512,90,,,,
 61ed10,src/Game/Task/TaskAttack.cpp,?AimGun@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,matching,1680,90,,,,
@@ -272,7 +273,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62a0a0,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleFightingControl@@UAE_NPAVCPed@@@Z,matching,736,90,840070,32,cc,840070
 62a380,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,nonmatching,3024,90,840090,32,cc,840090
 62af50,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,matching,512,90,,,,
-62b150,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,832,90,,,,
+62b150,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,matching,832,90,,,,
 62b490,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,matching,768,90,,,,
 62b790,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,128,90,,,,
 62b810,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,48,90,,,,
@@ -280,7 +281,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62bc10,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,544,90,,,,
 62be30,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,
 62bf00,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,656,90,840100,32,cc,840100
-62c190,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,2896,90,840120,80,cc,840120
+62c190,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,2896,90,840120,80,cc,840120
 62cce0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1456,90,,,,
 62d290,src/Game/Task/TaskAttack.cpp,?MakeAbortable@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,288,90,,,,
 62d3b0,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@@Z,matching,1584,90,,,,
@@ -289,7 +290,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62db20,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexDestroyCarMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,256,90,,,,
 62dc20,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCarMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,400,90,,,,
 62ddb0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexDestroyCarMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,368,90,,,,
-62df20,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCarArmed@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,384,90,,,,
+62df20,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCarArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,384,90,,,,
 62e0a0,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexDestroyCarArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,
 62e170,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,256,90,,,,
 62e270,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,384,90,,,,

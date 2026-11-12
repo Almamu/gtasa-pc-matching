@@ -124,15 +124,11 @@ void COnscreenTimer::Init()
     }
 }
 
-#ifdef NONMATCHING
 // Both helpers inline at the default limits once the one timer is processed in a loop of one, as Process does: that brings
-// their weighted scores from 88 and 95 down to 57 and 73, against 74. What's left is the same in cl 13 and VC10: both
-// originals keep a pointer to the counter entry for the CounterIndex test (ebp in cl 13's, ebx in Steam's) beside the one
-// to CounterString, where this has only the one, and with that register free, the constant 1 goes in ebx and the stores
-// of true, the cmp with 1 and the loop's decrement use it. Indexing the array instead of pTempCounter, for the test, the
-// call or all of it, didn't change that.
-// Tried (n4a): Android's text (the timer outside a loop: the helpers stop inlining, 0x63 bytes), and truthy or != 0
-// index tests for either loop: the counter loop keeps one pointer and 1 in ebx.
+// their weighted scores from 88 and 95 down to 57 and 73, against 74. The counters are walked with a pointer that steps
+// over the array, where Android's text takes &CounterEntry[loop] each time: with that, cl 13 and VC10 both keep one
+// pointer, put the constant 1 in ebx and differ from both originals, and with the stepping pointer both compilers give
+// their original's bytes (the compact exe's and Steam's 4503a0)
 void COnscreenTimer::ProcessForDisplay()
 {
     UInt16 loop;
@@ -155,9 +151,9 @@ void COnscreenTimer::ProcessForDisplay()
             }
         }
 
-        for (loop = 0; loop < 4; loop++)
+        pTempCounter = CounterEntry;
+        for (loop = 0; loop < 4; loop++, pTempCounter++)
         {
-            pTempCounter = &CounterEntry[loop];
             pTempCounter->Counter = false;
             if (pTempCounter->CounterIndex > 0)
             {
@@ -168,7 +164,6 @@ void COnscreenTimer::ProcessForDisplay()
         }
     }
 }
-#endif
 
 void COnscreenTimer::Process()
 {

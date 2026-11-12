@@ -68,3 +68,8 @@ extern const _rwRasterConvData _rwRasterConvTable[];
 RwBool _rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags);
 
 RwBool _rwD3D9CheckValidTextureFormat(D3DFORMAT format);
+
+#ifdef NONMATCHING
+/* Only RwD3D9RasterStreamReadDDS's draft calls it so far */
+RwBool _rwD3D9CheckValidCubeTextureFormat(D3DFORMAT format);
+#endif

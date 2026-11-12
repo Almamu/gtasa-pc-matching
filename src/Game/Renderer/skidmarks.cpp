@@ -76,7 +76,9 @@ void CSkidmarks::Update()
 {
     for (int32 C = 0; C < 32; C++)
     {
-        // FAKEMATCH (#583): the two NumPoints tests need one read through each name, or they share a register
+        // pSkidmark is Android's (unused there). The original reads NumPoints through both names: its first test is
+        // scheduled above the Status store, as only a read through aSkidmarks[C] (the store's own name) can be, and the
+        // second is a separate memory compare, where a second read through the same name would share the first's load
         CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
         switch (aSkidmarks[C].Status)
@@ -122,6 +124,9 @@ void CSkidmarks::Update()
 // combinations started the loop with the right register. The cases are in the original's order (its blocks run bloody, muddy,
 // sandy, default, which the data check confirms by the colour each block reads); Android's order reads the colours
 // crossed.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: 54 -> 48 only by setting the second vertex's U and V before its position (the first keeps position first). Not kept.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);

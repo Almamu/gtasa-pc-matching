@@ -16,12 +16,14 @@ name,label
 ??1?$CStore@VCWeaponModelInfo@@$0DD@@@QAE@XZ,_ZN6CStoreI16CWeaponModelInfoLi51EED2Ev
 ??1CPedModelInfo@@UAE@XZ,_ZN13CPedModelInfoD2Ev
 ??3@YAXPAX@Z,_ZdlPv
+??3CColModel@@SAXPAX@Z,_ZN9CColModeldlEPv
 ??_7CAtomicModelInfo@@6B@,_ZTV16CAtomicModelInfo
 ??_7CBaseModelInfo@@6B@,_ZTV14CBaseModelInfo
 ??_7CClumpModelInfo@@6B@,_ZTV15CClumpModelInfo
 ??_7CDamageAtomicModelInfo@@6B@,_ZTV22CDamageAtomicModelInfo
 ??_7CLodAtomicModelInfo@@6B@,_ZTV19CLodAtomicModelInfo
 ??_7CLodTimeModelInfo@@6B@,_ZTV17CLodTimeModelInfo
+??_7CPedModelInfo@@6B@,_ZTV13CPedModelInfo
 ??_7CTimeModelInfo@@6B@,_ZTV14CTimeModelInfo
 ??_7CWeaponModelInfo@@6B@,_ZTV16CWeaponModelInfo
 ??_C@_07DCLBNMLN@generic?$AA@,aGeneric

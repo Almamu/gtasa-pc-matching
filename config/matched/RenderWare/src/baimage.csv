@@ -7,7 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 802680,src/RenderWare/src/baimage.c,__rwImageGammaCorrectArrayOfRGBA,matching,96,90,,,,
 8026e0,src/RenderWare/src/baimage.c,_RwImageCreate,matching,96,90,,,,
 802740,src/RenderWare/src/baimage.c,_RwImageDestroy,matching,96,90,,,,
-8027a0,src/RenderWare/src/baimage.c,_RwImageAllocatePixels,nonmatching,192,90,,,,
+8027a0,src/RenderWare/src/baimage.c,_RwImageAllocatePixels,matching,192,90,,,,
 802860,src/RenderWare/src/baimage.c,_RwImageFreePixels,matching,48,90,,,,
 802890,src/RenderWare/src/baimage.c,_RwImageResize,matching,400,90,,,,
 802a20,src/RenderWare/src/baimage.c,_RwImageMakeMask,matching,208,90,,,,

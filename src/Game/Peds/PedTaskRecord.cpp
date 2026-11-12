@@ -140,61 +140,53 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithTask(
     return pRecord;
 }
 
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CPedIntelligence::HasEvent (608320) for
-// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// Three bytes long. The original keeps m_pEvent in ecx from the vacancy test and tests it again without a load, while m_pPed
-// is loaded a second time after `cmp [m_pPed], edi`. With `r` for the vacancy test as well, m_pEvent is shared but the
-// compiler jumps past the test of m_pPed that follows, moving that block; with ms_scriptedTasks[i] there, as here, nothing
-// else differs but m_pEvent is loaded twice. Tried without change: the test spelled out, IsVacant as if/return either way
-// round, == false, a bool local, an empty if, a CPed * local and accessors.
-// Also tried (#241, 2026-11-11): the call-argument parentheses search.
 void CPedScriptedTaskRecord::Process()
 {
     for (int i = 0; i < 128; i++)
     {
-        if (!ms_scriptedTasks[i].IsVacant())
-        {
-            CPedScriptedTaskRecordData &r = ms_scriptedTasks[i];
+        CPedScriptedTaskRecordData &r = ms_scriptedTasks[i];
 
-            if (r.m_pPed == NULL)
-            {
+        if (r.IsVacant())
+            continue;
+
+        if (NULL == r.m_pPed)
+        {
+            r.Flush();
+        }
+        else if (r.m_pEvent)
+        {
+            CPedIntelligence *pPedIntelligence = r.m_pPed->GetPedIntelligence();
+            r.m_iStage = 0;
+            if (!pPedIntelligence->HasEvent((const CEvent *)r.m_pEvent))
                 r.Flush();
-            }
-            else if (r.m_pEvent)
+        }
+        else if (r.m_pTask)
+        {
+            if (r.m_iStage == 5)
             {
-                CPedIntelligence *pPedIntelligence = r.m_pPed->GetPedIntelligence();
-                r.m_iStage = 0;
-                if (!pPedIntelligence->HasEvent((const CEvent *)r.m_pEvent))
+                if (CScriptedBrainTaskStore::GetTask(r.m_pPed) != r.m_pTask)
                     r.Flush();
             }
-            else if (r.m_pTask)
+            else if (r.m_iStage == 4)
             {
-                if (r.m_iStage == 5)
-                {
-                    if (CScriptedBrainTaskStore::GetTask(r.m_pPed) != r.m_pTask)
-                        r.Flush();
-                }
-                else if (r.m_iStage == 4)
-                {
-                    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(r.m_pPed);
-                    if (pPedGroup == NULL ||
-                        pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(r.m_pPed) != r.m_pTask)
-                        r.Flush();
-                }
+                CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(r.m_pPed);
+                if (pPedGroup == NULL ||
+                    pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(r.m_pPed) != r.m_pTask)
+                    r.Flush();
+            }
+            else
+            {
+                CPedIntelligence *pPedIntelligence = r.m_pPed->GetPedIntelligence();
+                if (pPedIntelligence->GetTaskActive() == r.m_pTask)
+                    r.m_iStage = 1;
+                else if (pPedIntelligence->GetTaskEventResponse() == r.m_pTask ||
+                         pPedIntelligence->GetTaskPrimary() == r.m_pTask ||
+                         pPedIntelligence->GetTaskDefault() == r.m_pTask)
+                    r.m_iStage = 2;
+                else if (pPedIntelligence->HasTaskSecondary(r.m_pTask))
+                    r.m_iStage = 6;
                 else
-                {
-                    CPedIntelligence *pPedIntelligence = r.m_pPed->GetPedIntelligence();
-                    if (pPedIntelligence->GetTaskActive() == r.m_pTask)
-                        r.m_iStage = 1;
-                    else if (pPedIntelligence->GetTaskEventResponse() == r.m_pTask ||
-                             pPedIntelligence->GetTaskPrimary() == r.m_pTask ||
-                             pPedIntelligence->GetTaskDefault() == r.m_pTask)
-                        r.m_iStage = 2;
-                    else if (pPedIntelligence->HasTaskSecondary(r.m_pTask))
-                        r.m_iStage = 6;
-                    else
-                        r.Flush();
-                }
+                    r.Flush();
             }
         }
     }

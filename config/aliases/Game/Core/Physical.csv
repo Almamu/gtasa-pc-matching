@@ -75,7 +75,7 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_fAirResistanceMult@CVehicle@@2MA,unk_8d34a8

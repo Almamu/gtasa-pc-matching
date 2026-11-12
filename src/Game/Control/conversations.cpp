@@ -738,13 +738,13 @@ Bool8 CPed::PedIsReadyForConversation(bool bRandomConversation)
     if (bRandomConversation && FindPlayerPed(-1)->GetWantedLevel())
         return false;
 
-    if (m_eMoveState == 5 || m_eMoveState == 6 || m_eMoveState == 7)
+    if (GetMoveState() == PEDMOVE_JOG || GetMoveState() == PEDMOVE_RUN || GetMoveState() == PEDMOVE_SPRINT)
         return false;
 
     if (CharCreatedBy != MISSION_CHAR)
     {
         if (GetPedIntelligence()->FindTaskByType(1204) ||
-            GetPedIntelligence()->GetEventGroup().GetEventOfType(19))
+            GetPedIntelligence()->GetEventOfType(19))
             return false;
     }
 
@@ -1083,11 +1083,10 @@ float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &en
     return TotalDist_Time;
 }
 
-#ifdef NONMATCHING
-// 815 bytes differ, all from the bend's arm on: the original works out both sides of the blend before multiplying either,
-// keeps BendInter on the x87 stack and puts some temporaries in other slots. Writing the two terms of resultCoor the other
-// way round gives the bend's instructions but still other slots (619 bytes). Unused locals and the order of declarations
-// change nothing. The stores of 0 to StraightDist1 and StraightDist2 come at the end of the last arm, as here.
+// The blends are written with the b term first (`B * t + A * (1 - t)`), as cl evaluates operator+'s right operand first
+// and the original works out the (1 - t) product first, and the bend arm's two sides go to CoorsOnLine1 and CoorsOnLine2
+// before the blend, which is why they're function-scope locals. The brackets round CalcCorrectedDist's first argument
+// place the call's argument pop and resultCoor's pointer load as the original schedules them (tiny6)
 void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors, const CVector &startDir,
                              const CVector &endDir, float Time, Int32 TraverselTimeInMillis, CVector &resultCoor,
                              CVector &resultSpeed)
@@ -1132,8 +1131,9 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
             CVector BendStartCoors = startDir * StraightDist1 + startCoors;
             CVector BendEndCoors = endCoors - endDir * StraightDist2;
 
-            resultCoor = (BendStartCoors + startDir * BendInter * BendDistOneSegment) * (1.0f - BendInter) +
-                         (BendEndCoors - endDir * (1.0f - BendInter) * BendDistOneSegment) * BendInter;
+            CoorsOnLine1 = BendStartCoors + startDir * BendInter * BendDistOneSegment;
+            CoorsOnLine2 = BendEndCoors - endDir * (1.0f - BendInter) * BendDistOneSegment;
+            resultCoor = CoorsOnLine2 * BendInter + CoorsOnLine1 * (1.0f - BendInter);
         }
         else
         {
@@ -1145,12 +1145,12 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
         BendDist = (startCoors - endCoors).Magnitude2D();
         BendDist_Time = BendDist / (1.0f - SpeedVariation);
 
-        CurrentDist_Time = CalcCorrectedDist(Time * BendDist_Time, BendDist_Time, SpeedVariation, &Interpol);
+        CurrentDist_Time = CalcCorrectedDist((Time * BendDist_Time), BendDist_Time, SpeedVariation, &Interpol);
 
         CoorsOnLine1 = startDir * CurrentDist_Time + startCoors;
         CoorsOnLine2 = endDir * (CurrentDist_Time - BendDist) + endCoors;
 
-        resultCoor = CoorsOnLine1 * (1.0f - Interpol) + CoorsOnLine2 * Interpol;
+        resultCoor = CoorsOnLine2 * Interpol + CoorsOnLine1 * (1.0f - Interpol);
         StraightDist2 = 0.0f;
         StraightDist1 = 0.0f;
     }
@@ -1161,7 +1161,6 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
                     (TraverselTimeInMillis * 0.001f);
     resultSpeed.z = 0.0f;
 }
-#endif
 
 float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariation, float *pInterPol)
 {

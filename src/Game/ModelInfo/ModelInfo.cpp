@@ -85,6 +85,17 @@ void CModelInfo::Initialise()
     pModelInfo8->SetLodDistance(80.0f);
 }
 
+void CModelInfo::ReInit2dEffects()
+{
+    d2fxModels.Init();
+
+    for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
+    {
+        if (ms_modelInfoPtrs[i])
+            ms_modelInfoPtrs[i]->Init2dEffects();
+    }
+}
+
 void CModelInfo::ShutDown()
 {
     ms_atomicModelStore.ForAllItemsUsed(&CAtomicModelInfo::Shutdown);

@@ -217,6 +217,10 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators, also scoring branch targets: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 2 bytes.
 // The vehicle the camera has to keep clear of, while the ped is at or in it. PC tests the types one by one in this
 // order, where Android has a switch
 // Draft: the tests and both returns are the original's, but the original lays out the `return NULL` right after the
@@ -509,6 +513,13 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (orret, 2026-11-12) Splitting the unhealthy-vehicle `||` early return into two (else-if) returns is 440 normalised
+// instructions off (from 54); valued-locals probes 1-8 change nothing. gen.py's greedy found one gain, the
+// GO_TO_CAR_DOOR case storing m_vTargetDoorPos before m_iTargetDoor (54 -> 29, 68 -> 53 bytes): it fixes the
+// eax/ecx/edx rotation through most later blocks, but the original stores the door first there, so it isn't the source;
+// the rotation depends on something before 0x261. The FINISHED cross-jump (je 63eb5b against 63f89c) is the same
+// rotation: its stub loads [esp+74h] into eax here and edx in the original. A CVector local (or CVector(...)) for the
+// door position scores the same 29 instructions, but copies through more registers and shifts everything after it.
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
 // CTaskComplexGoToCarDoorAndStandStill::HasAchievedDoor's out-of-line copy (63a0d0), which only it emits. Its own asm
 // stays linked.
@@ -3361,7 +3372,18 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
-#ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: reading m_bopStartTime before StartBopping (23 normalised instructions
+// against 48) and setting m_isArmBopActive before BlendAnimation (37) score closer, but the first changes meaning and
+// the original stores the flag after the call.
+// (gp3a, 2026-11-12) On current main this draft is 52 normalised instructions off, not just the register swap below:
+// `canDoArmBop = true;` set at the top of the car arm and in an `else` (declared without a value) brings it back to the
+// 16 of the ebx/ebp swap (not kept, as it isn't natural). Also tried: Android's single initialisation split, the
+// non-car test first, and statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm
+// swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes).
+// Compiled in the matching build too, though it's a draft: it's what emits the file's copies of
+// CVehicleAnimGroup::UseTruckDriveAnims and CVehicleAnimGroupData::UseTruckDriveAnims (639fb0, 639fe0). Its asm stays
+// what's linked.
 // Draft: same size and instructions, but tapAnimId and pArmAnim come out in each other's registers (ebx and ebp), which
 // moves the reload of tapAnimId for BlendAnimation. Tried: int32/uint32/int16 tapAnimId, a ternary or if/else for it,
 // bool for canDoArmBop, declaring pArmAnim first, and three forms of the frame selection
@@ -3487,7 +3509,6 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float dist
         m_isArmBopActive = false;
     }
 }
-#endif
 
 void CTaskSimpleCarDrive::ProcessBopping(CPed *pPed, bool8 active)
 {

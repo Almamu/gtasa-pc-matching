@@ -36,9 +36,8 @@ extern RwInt32 _rwTexDictionaryFreeListPreallocBlocks;
 
 static RwModuleInfo textureModule;
 
-/* Declared only, with alias rows, as the freelists and the dummy dictionary have no names in the asm */
-extern RwFreeList _rwTextureFreeList;
-extern RwFreeList _rwTexDictionaryFreeList;
+/* Declared only, with alias rows, as the freelists and the dummy dictionary have no names in the asm (the freelists
+   ahead of _rwTextureOpen) */
 extern RwTexDictionary *dummyTexDict;
 
 static RwTexture *TextureDefaultFind(const RwChar *name);
@@ -47,10 +46,10 @@ static RwTexture *TextureDefaultFind(const RwChar *name);
 extern RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName);
 extern RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwInt32 format, RwInt32 *width,
                                         RwInt32 *height, RwInt32 *depth, RwInt32 *flags);
-extern RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName);
+static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName);
 extern RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipArray, RwInt32 totalMipLevels,
                                RwInt32 depth);
-extern RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage);
+static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage);
 
 RwBool RwTextureSetFindCallBack(RwTextureCallBackFind fpCallBack)
 {
@@ -214,10 +213,8 @@ RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, 
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The stores' order: the original has the filter mode's byte last, after mask[0] and refCount (sharing a register with
-   refCount's 1). Under VC6 this order is 4 bytes off (the filter mode's byte goes before refCount and mask[0]); all 360
-   orders of the stores after the addressing, and the filter mode set before it, got no closer. */
+/* The original also inlines it into TextureDefaultMipmapRead and TextureDefaultRead. It matches in this form, standalone
+   and inlined. */
 RwTexture *RwTextureCreate(RwRaster *raster)
 {
     RwTexture *texture;
@@ -225,20 +222,20 @@ RwTexture *RwTextureCreate(RwRaster *raster)
     texture = (RwTexture *)RwFreeListAlloc(RWTEXTUREGLOBAL(textureFreeList), rwMEMHINTDUR_EVENT | rwID_TEXTURE);
     if (texture)
     {
-        texture->filterAddressing = 0;
-        texture->raster = raster;
-        RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);
         texture->dict = NULL;
-        texture->name[0] = 0;
-        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
+        texture->name[0] = '\0';
+        texture->mask[0] = '\0';
+        texture->raster = raster;
+        /* FAKEMATCH (#1893): Android sets refCount after filterAddressing, which matches only the inlined copies */
         texture->refCount = 1;
-        texture->mask[0] = 0;
+        texture->filterAddressing = 0;
+        RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);
+        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         _rwPluginRegistryInitObject(&textureTKList, texture);
     }
 
     return texture;
 }
-#endif
 
 RwBool RwTextureDestroy(RwTexture *texture)
 {
@@ -448,7 +445,8 @@ RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName)
     return texture;
 }
 
-/* FAKEMATCH (#1875): Android returns *cpA == *cpB */
+/* The last test returns TRUE or FALSE from an if, as the original branches on the compare (cmp cl, dl / je to the found
+   return in its inlined copies); Android's return *cpA == *cpB, or a ?:, gives VC6's sete and a test (#1875) */
 static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB)
 {
     while (*cpA && *cpB)
@@ -492,7 +490,9 @@ RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *
 
     while (cur != end)
     {
-        /* FAKEMATCH (#1875): Android passes rwLLLinkGetData(...)->name and returns it again, without the local */
+        /* the texture in a local: the original works it out first (lea eax, [ebx - 8]), returns it and takes the name
+           from it (lea ecx, [eax + 10h]), where Android's rwLLLinkGetData(...)->name in the call and again in the
+           return gives VC6's lea ecx, [ebx + 8] (#1875) */
         RwTexture *texture = rwLLLinkGetData(cur, RwTexture, lInDictionary);
 
         /* PC tests the name's address (Android doesn't) */
@@ -545,10 +545,16 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
     return TRUE;
 }
 
-/* A draft, kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which cl would otherwise
-   drop. Under VC6 one byte is left: for the texDictList's prev store, the original loads the module's offset into ecx and
-   RwEngineInstance into edx (lea eax, [edx + ecx]), VC6 the other way round. Swapping the sum, a local for the list, the
-   list's two stores written out, the numInstances++ moved above it and == NULL tests didn't move it */
+/* FAKEMATCH (#2045): the two freelists are declared here, by their only user, for their symbol numbers. VC6's C2 keeps
+   cl 13's buckets mod 64 (docs/decompiling.md#symbol-numbers), and their pushed addresses' buckets decide which
+   register RwEngineInstance and the module's offset load into where their sum is kept: _rwTextureFreeList's for the
+   list's lea, _rwTexDictionaryFreeList's for the second free list test. With the other globals at the top of the file
+   both come out the other way round (the draft's last byte, which forty-odd forms of the sum, the list init and the
+   tests didn't move). It's kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which
+   cl would otherwise drop */
+extern RwFreeList _rwTextureFreeList;
+extern RwFreeList _rwTexDictionaryFreeList;
+
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     textureModule.globalsOffset = offset;
@@ -765,12 +771,9 @@ RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipA
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* 0x17 bytes short, in the register saves and epilogues: the original saves ebx, ebp, esi and edi on entry, keeps
-   mipArray[0] in edi and gives each RwImageAllocatePixels failure its own epilogue, with no xor as eax is already 0.
-   cl saves ebx and ebp only past those tests, which share one epilogue. Testing with ! or with the work inside the if
-   doesn't change it. Static in the SDK's object */
-RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage)
+/* Static in the SDK's object. The cleanup loop pre-decrements, as the original's layout has it (Android has
+   `while (mipLevel-- > 0)`) */
+static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage)
 {
     RwInt32 mipLevel, totalMipLevels;
     RwImage *mipArray[16];
@@ -840,7 +843,7 @@ RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImag
 
         if (!mipArray[mipLevel])
         {
-            while (mipLevel-- > 0)
+            while (--mipLevel >= 0)
             {
                 if (mipArray[mipLevel] != sourceImage)
                 {
@@ -917,7 +920,6 @@ RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImag
 
     return raster;
 }
-#endif
 
 #define rwTEXTUREMIPMAPNAMELENGTH 256
 
@@ -1073,9 +1075,10 @@ RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwI
     return image;
 }
 
-#ifdef NONMATCHING
-/* Static in the SDK's object */
-RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
+/* Static in the SDK's object; TextureDefaultRead, its only caller, is a draft compiled in the matching build for it. The
+   automatic mipmaps' arm comes first and the cleanup loop pre-decrements, as the original's layout has them (Android
+   has the arms the other way round and `while (mipLevel-- > 0)`). */
+static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
 {
     RwImage *mipArray[16];
     RwRGBA MipPalette[256];
@@ -1125,7 +1128,18 @@ RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
 
     if (rasterFlags & rwRASTERFORMATMIPMAP)
     {
-        if (!(rasterFlags & rwRASTERFORMATAUTOMIPMAP))
+        if (rasterFlags & rwRASTERFORMATAUTOMIPMAP)
+        {
+            if (!RwRasterSetFromImage(raster, mipArray[0]))
+            {
+                RwRasterDestroy(raster);
+                RwImageDestroy(mipArray[0]);
+                return NULL;
+            }
+
+            RwImageDestroy(mipArray[0]);
+        }
+        else
         {
             RwInt32 mipLevel;
             RwInt32 totalMipLevels;
@@ -1155,7 +1169,7 @@ RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
                                                              &rasterDepth, &rasterFlags);
                 if (!mipArray[mipLevel])
                 {
-                    while (mipLevel-- > 0)
+                    while (--mipLevel >= 0)
                     {
                         RwImageDestroy(mipArray[mipLevel]);
                     }
@@ -1208,17 +1222,6 @@ RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
                 RwImageDestroy(mipArray[mipLevel]);
             }
         }
-        else
-        {
-            if (!RwRasterSetFromImage(raster, mipArray[0]))
-            {
-                RwRasterDestroy(raster);
-                RwImageDestroy(mipArray[0]);
-                return NULL;
-            }
-
-            RwImageDestroy(mipArray[0]);
-        }
     }
     else
     {
@@ -1256,95 +1259,111 @@ RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
 }
 
 
-/* Static in the SDK's object. The original inlines TextureDefaultNormalRead (written out here, as cl doesn't, __inline or not) and, in it, RwTextureCreate (a draft) and
-   RwTextureSetName */
-RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName)
+/* Static in the SDK's object, as Android's: the original inlines it into TextureDefaultRead, and in it
+   RwTextureCreate (a draft) and RwTextureSetName */
+static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *maskName)
 {
-    if (RWTEXTUREGLOBAL(mipmapping))
+    RwRGBA MipPalette[256];
+    RwChar mipName[rwTEXTUREMIPMAPNAMELENGTH];
+    RwChar mipmaskName[rwTEXTUREMIPMAPNAMELENGTH];
+    RwImage *image;
+    RwInt32 rasterWidth, rasterHeight, rasterDepth, rasterFlags;
+    RwRaster *raster;
+    RwTexture *texture;
+
+    rwstrncpyChecked(mipName, name, rwTEXTUREMIPMAPNAMELENGTH);
+
+    mipmaskName[0] = '\0';
+    if (maskName && maskName[0])
     {
-        return TextureDefaultMipmapRead(name, maskName);
+        rwstrncpyChecked(mipmaskName, maskName, rwTEXTUREMIPMAPNAMELENGTH);
     }
-    else
+
+    RwTextureGenerateMipmapName(mipName, mipmaskName, 0, rwRASTERTYPETEXTURE);
+
+    rasterWidth = 0;
+    rasterHeight = 0;
+    image = TextureImageReadAndSize(mipName, mipmaskName, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight,
+                                    &rasterDepth, &rasterFlags);
+    if (!image)
     {
-        /* TextureDefaultNormalRead, inlined */
-        RwRGBA MipPalette[256];
-        RwChar mipName[rwTEXTUREMIPMAPNAMELENGTH];
-        RwChar mipmaskName[rwTEXTUREMIPMAPNAMELENGTH];
-        RwImage *image;
-        RwInt32 rasterWidth, rasterHeight, rasterDepth, rasterFlags;
-        RwRaster *raster;
-        RwTexture *texture;
+        return NULL;
+    }
 
-        rwstrncpyChecked(mipName, name, rwTEXTUREMIPMAPNAMELENGTH);
-
-        mipmaskName[0] = '\0';
-        if (maskName && maskName[0])
-        {
-            rwstrncpyChecked(mipmaskName, maskName, rwTEXTUREMIPMAPNAMELENGTH);
-        }
-
-        RwTextureGenerateMipmapName(mipName, mipmaskName, 0, rwRASTERTYPETEXTURE);
-
-        rasterWidth = 0;
-        rasterHeight = 0;
-        image = TextureImageReadAndSize(mipName, mipmaskName, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight,
-                                        &rasterDepth, &rasterFlags);
-        if (!image)
-        {
-            return NULL;
-        }
-
-        raster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFlags);
-        if (!raster)
-        {
-            RwImageDestroy(image);
-            return NULL;
-        }
-
-        if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
-        {
-            if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4)
-            {
-                PalettizeMipmaps(MipPalette, NULL, &image, 1, 4);
-            }
-            else
-            {
-                PalettizeMipmaps(MipPalette, NULL, &image, 1, 8);
-            }
-
-            image->palette = MipPalette;
-        }
-
-        RwImageGammaCorrect(image);
-
-        if (!RwRasterSetFromImage(raster, image))
-        {
-            RwRasterDestroy(raster);
-            RwImageDestroy(image);
-            return NULL;
-        }
-
+    raster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFlags);
+    if (!raster)
+    {
         RwImageDestroy(image);
+        return NULL;
+    }
 
-        texture = RwTextureCreate(raster);
-        if (!texture)
+    if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+    {
+        if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4)
         {
-            RwRasterDestroy(raster);
-            return NULL;
-        }
-
-        RwTextureSetName(texture, name);
-
-        if (maskName)
-        {
-            RwTextureSetMaskName(texture, maskName);
+            PalettizeMipmaps(MipPalette, NULL, &image, 1, 4);
         }
         else
         {
-            RwTextureSetMaskName(texture, "");
+            PalettizeMipmaps(MipPalette, NULL, &image, 1, 8);
         }
 
-        return texture;
+        image->palette = MipPalette;
     }
+
+    RwImageGammaCorrect(image);
+
+    if (!RwRasterSetFromImage(raster, image))
+    {
+        RwRasterDestroy(raster);
+        RwImageDestroy(image);
+        return NULL;
+    }
+
+    RwImageDestroy(image);
+
+    texture = RwTextureCreate(raster);
+    if (!texture)
+    {
+        RwRasterDestroy(raster);
+        return NULL;
+    }
+
+    RwTextureSetName(texture, name);
+
+    if (maskName)
+    {
+        RwTextureSetMaskName(texture, maskName);
+    }
+    else
+    {
+        RwTextureSetMaskName(texture, "");
+    }
+
+    return texture;
 }
-#endif
+
+/* (rw8) TextureDefaultNormalRead with one result local (NULL at its declaration, the success path nested, each
+   failure freeing in its else: 232), returning texture once after a positive RwTextureCreate test (132), the nested
+   form returning texture (182), TextureDefaultRead returning each call (155): all worse than 119 */
+/* Static in the SDK's object. Draft, compiled in the matching build, though not linked, so that the static
+   TextureDefaultMipmapRead is kept. Android's form, with TextureDefaultNormalRead inlined, gives the original's frame
+   (0x61c) under VC6, but the original calls RwTextureSetMaskName for "" where VC6 inlines it here too (0x3f0 bytes
+   against 0x3d0), keeps its zero in esi and the image only in memory. A plain return in each arm, the arms swapped and
+   the helpers static (TextureDefaultMipmapRead stays out of line either way) didn't change it. Nor did (nlead) the mask
+   arms swapped, a ternary or a local for the mask name, or a return in either arm. */
+RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName)
+{
+    RwTexture *texture;
+
+    if (RWTEXTUREGLOBAL(mipmapping))
+    {
+        texture = TextureDefaultMipmapRead(name, maskName);
+    }
+    else
+    {
+        texture = TextureDefaultNormalRead(name, maskName);
+    }
+
+    return texture;
+}

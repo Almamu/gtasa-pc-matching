@@ -31,9 +31,6 @@ void _rpDestroyPlatformMaterialPipelines(void);
 void _rpDestroyPlatformAtomicPipelines(void);
 void _rpDestroyPlatformWorldSectorPipelines(void);
 
-#ifdef NONMATCHING
-/* The SDK's bapipew.obj (48 build 9044) has the game's bytes, with a mov eax, 1 / pop esi / ret for each return 1; cl 13
- * merges the second into the first. */
 static int SortVertsByMaterialCB(const void *data1, const void *data2)
 {
     const SortVert *vert1 = (const SortVert *)data1;
@@ -57,7 +54,6 @@ static int SortVertsByMaterialCB(const void *data1, const void *data2)
     }
     return 0;
 }
-#endif
 
 const RpGeometry *RpGeometryIsCorrectlySorted(const RpGeometry *geometry, RwBool *result)
 {
@@ -120,9 +116,11 @@ const RpGeometry *RpGeometryIsCorrectlySorted(const RpGeometry *geometry, RwBool
     return geometry;
 }
 
-#ifdef NONMATCHING
-/* Calls, hints and branches are the SDK object's (48 build 9044), which inlines SortVertsByMaterialCB's tests in the
- * loops; registers and the frame differ throughout. */
+/* The SDK object (48 build 9044) inlines SortVertsByMaterialCB's tests in the loops and keeps it out of line for qsort.
+ * Where this differs from Android's text, the binary shows it: the prelit pointers are cleared at the top (two stores
+ * before the first RwMalloc), the flag tests compare with the flag (and/cmp 10h, and/cmp dl 8), RpGeometryLock's
+ * rpGEOMETRYLOCKALL is pushed ahead of RpGeometryCreate's arguments (a nested call), and the failed unlock shares the
+ * first failure's RpGeometryDestroy (three copies, not four) with the success return written first. */
 RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByMaterialCallBack callback)
 {
     RpGeometry *newGeom;
@@ -134,7 +132,7 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
     RwUInt16 *vertexMap;
     RwInt32 i, j;
     RwInt32 currentIndex;
-    RwRGBA *preLitDest, *preLitSrc;
+    RwRGBA *preLitSrc = NULL, *preLitDest = NULL;
     RwTexCoords *uvDest, *uvSrc;
     RwV3d **normalsSrc, **normalsDest;
     RwV3d **posSrc, **posDest;
@@ -146,8 +144,8 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
     posSrc = (RwV3d **)RwMalloc(source->numMorphTargets * sizeof(RwV3d *), rwMEMHINTDUR_FUNCTION | rwID_WORLDPIPEMODULE);
     posDest = (RwV3d **)RwMalloc(source->numMorphTargets * sizeof(RwV3d *), rwMEMHINTDUR_FUNCTION | rwID_WORLDPIPEMODULE);
     sortVerts = (SortVert *)RwMalloc(source->numTriangles * 3 * sizeof(SortVert), rwMEMHINTDUR_FUNCTION | rwID_WORLDPIPEMODULE);
-    if (((flags & rpGEOMETRYNORMALS) && ((normalsSrc == NULL) || (normalsDest == NULL))) || (posSrc == NULL) ||
-        (posDest == NULL) || (sortVerts == NULL))
+    if (((flags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS && ((normalsSrc == NULL) || (normalsDest == NULL))) ||
+        (posSrc == NULL) || (posDest == NULL) || (sortVerts == NULL))
     {
         if (sortVerts)
         {
@@ -202,8 +200,7 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
 
     vertexMap = (RwUInt16 *)RwMalloc((RwUInt32)(numNewVerts * sizeof(RwUInt16)), rwMEMHINTDUR_FUNCTION | rwID_WORLDPIPEMODULE);
     format = flags | rpGEOMETRYTEXCOORDSETS(source->numTexCoordSets);
-    newGeom = RpGeometryCreate(numNewVerts, source->numTriangles, format);
-    newGeom = RpGeometryLock(newGeom, rpGEOMETRYLOCKALL);
+    newGeom = RpGeometryLock(RpGeometryCreate(numNewVerts, source->numTriangles, format), rpGEOMETRYLOCKALL);
 
     if ((vertexMap == NULL) || (newGeom == NULL))
     {
@@ -266,7 +263,7 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
         posDest[i] = newGeom->morphTarget[i].verts;
     }
 
-    if (flags & rpGEOMETRYNORMALS)
+    if ((flags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS)
     {
         normals = TRUE;
         for (i = 0; i < source->numMorphTargets; i++)
@@ -280,7 +277,7 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
         normals = FALSE;
     }
 
-    if (flags & rpGEOMETRYPRELIT)
+    if ((flags & rpGEOMETRYPRELIT) == rpGEOMETRYPRELIT)
     {
         preLit = TRUE;
         preLitSrc = source->preLitLum;
@@ -289,8 +286,6 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
     else
     {
         preLit = FALSE;
-        preLitSrc = NULL;
-        preLitDest = NULL;
     }
 
     for (i = 0; i < numNewVerts; i++)
@@ -360,15 +355,14 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
 
     RwFree(vertexMap);
 
-    if (!RpGeometryUnlock(newGeom))
+    if (RpGeometryUnlock(newGeom))
     {
-        RpGeometryDestroy(newGeom);
-        return NULL;
+        return newGeom;
     }
 
-    return newGeom;
+    RpGeometryDestroy(newGeom);
+    return NULL;
 }
-#endif
 
 RxPipeline *RpWorldSetDefaultSectorPipeline(RxPipeline *pipeline)
 {
@@ -408,6 +402,9 @@ void _rpWorldPipelineClose(void)
 }
 
 #ifdef NONMATCHING
+/* (rw29) Nor a return of FALSE after each create or `== FALSE` tests. */
+/* (rw3a, VC6) Also no change: Android's success local, nested ifs, a success flag set to FALSE first, `!= FALSE` on
+   each create. The original also loads RwEngineInstance before the offset for the last store only. */
 /* The SDK's object (48 build 9044) keeps the 0 it stores in esi and tests each create's result against it
  * (cmp eax, esi); cl 13 stores eax and tests with test eax, eax. */
 RwBool _rpWorldPipelineOpen(void)

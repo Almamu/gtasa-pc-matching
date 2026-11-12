@@ -8,9 +8,13 @@
 #define rwFIXEDONE 0x10000 /* 1 in 16.16 fixed point (Android's name, not the original's (unconfirmed)) */
 
 #ifdef NONMATCHING
+/* (rw6a) ImageResampleGetSpan: nArea const or initialised where declared, nScale = nArea = ..., nScale declared
+   first, the reciprocal scale written directly or with a return at the end of the first arm, rrAdd and nPos at
+   function level, nScale = nArea before the first arm's read: VC6 still keeps nArea on the x87 stack (16). */
 /* Drafts. ImageResampleGetSpan: VC6 (#1832) gives the original's code but for nArea, which the original also stores
    in a stack slot (fst) and reloads for the last scale, where VC6 keeps it on the x87 stack, so the else arm's x87 code
-   is laid out differently.
+   is laid out differently. Scaling by nArea and 1 / nArea directly, nArea after rpSpan, initialised declarations and
+   the reciprocal kept in nArea don't change it (rwp2a).
    RwImageResample: with rwplcore.h's RwRealToFixed and RwRGBAFromRwRGBAReal it's 0x40a bytes against 0x420, its frame
    0x6c against 0x70 and the registers of the first loads differ. */
 static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixed _nEndX, RwFixed _nY,

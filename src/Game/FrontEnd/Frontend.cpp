@@ -891,6 +891,8 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (gpl, 2026-11-12) Also worse: StretchX/StretchY's scaled return bracketed whole, as `(w * x) / 640.0f` or `w * (x /
+// 640.0f)`, or written as one return of the parameter.
 // Everything but the x87 stack in the four tests of the full map's section loop agrees: the original loads each
 // converted index (float(i), float(j), i + 1, j + 1) onto the stack and multiplies it by the stretched scale there
 // (fld; fmul st(2), or fild; fst; fmul st(2)), and pops one more copy after the compare, where this exchanges and
@@ -899,6 +901,8 @@ void CMenuManager::PrintStats()
 // PC only: Android's is empty (its map is MobileMenuMap.cpp's Menu_MapRender, whose names these are). Until the menu
 // is open (m_field78) the map is a small frame round the player; then the whole map, with the zones not yet visited
 // shaded, the blips, the place under the cursor and the legend. Z hides the menu
+// Also tried (p2c, 2026-11-12): the section loop's products, sums, right-hand sides and CRect arguments bracketed at
+// all sites at once (alone and in pairs): 658 bytes at best, the same 115-odd instructions off.
 void CMenuManager::PrintMap()
 {
     static bool8 status;
@@ -2521,6 +2525,13 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 // down: deleting both blip-text loops of the space-bar menu (and nothing less found) gives the original's order. Also
 // tried: parentheses on every assignment and argument, dummy locals (1-16), the inline levels of the time and mouse
 // getters, the loops' index types and scope, memcpy for the strcpys, and the other draft blocks left out one at a time
+// (na8, 2026-11-12) That's the mechanism of symptom 2026-11-12-1543-cl13-...: a commutative x87 add's load order follows
+// a count over the whole function (stores to distinct places, branches), period 4, wherever the statements are, so the
+// difference that gives the original's order can be anywhere in the function's code that compiles the same
+// (na12, 2026-11-12) But not a count of 4 here: 1-4 stores to globals or 1-6 to members at the end turn the second copy
+// round too (both 0x64-first) and never fix the first; single-use locals (amount_to_adjust folded, the axes initialised
+// where declared, an unused float, the limits declared first) change nothing. With the loops' deletion above it looks
+// like a size limit, so the original has less IL somewhere (symptom 2026-11-12-1612-cl13-additionaloptioninput-...)
 // Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
@@ -2977,6 +2988,9 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
 // (n3c2): Android's dead locals (action_done, DeleteSuccessFull), both locals at function scope, SaveSucessFull declared
 // uninitialised or tested with `!`, the fid test the other way round, 1 to 7 valued locals. The original also keeps the load
 // case's two `true`s in bl (ebx is saved for the whole function there)
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33). The batch compile scored `m_field32 = true;` before DoSettingsBeforeStartingAGame at 14, but its copies have their own function statics, so that score doesn't hold.
 void CMenuManager::ProcessFileActions()
 {
     // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts

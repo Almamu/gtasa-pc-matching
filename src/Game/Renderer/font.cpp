@@ -424,6 +424,12 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 // declaration-time zeroes for NumberLines and NumberSpaces (the original zeroes both first) didn't change that. The
 // original sets fCurrentX in an if/else (a store of 0 in the else); that form alone takes 94 to 92 instructions. 1 to 6
 // valued locals: no change (n3c2)
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
+// (gp3d, statement-level batch variants) 76 -> 61 differing instructions (nd.py): LineCharStart set before the fCurrentX
+// test, LastCharOfLine set in an if/else on NewLine, and GetNextSpace called after the width is added. Moving
+// LastWordEndx's zeroing out of the function's top also helps (to 48) but changes its meaning, so it isn't kept.
 Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
 {
     char *pNewStringChars = NewStringChars;
@@ -440,12 +446,12 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
     CRGBA original_colour = Details.Color;
 
     float fCurrentX = 0.0f;
+    LineCharStart = pNewStringChars;
     if (!Details.Centre && !Details.RightJustify)
         fCurrentX = x;
 
     float fCurrentY = y;
 
-    LineCharStart = pNewStringChars;
     FirstWord = true;
     LastWordEndx = 0.0f;
 
@@ -479,10 +485,10 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
             if (PS2Symbol)
                 pNewStringChars -= 3;
 
-            LastCharOfLine = pNewStringChars;
-
             if (NewLine)
-                LastCharOfLine -= 3;
+                LastCharOfLine = pNewStringChars - 3;
+            else
+                LastCharOfLine = pNewStringChars;
 
             if (Details.Justify && !Details.Centre)
                 PixelsToAdd = (Details.WrapEnd - LastWordEndx) / NumberSpaces;
@@ -534,8 +540,8 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
         }
         else
         {
-            pNewStringChars = GetNextSpace(pNewStringChars);
             fCurrentX += WordWidth;
+            pNewStringChars = GetNextSpace(pNewStringChars);
 
             if (*pNewStringChars == '\0')
             {
@@ -1031,12 +1037,8 @@ void CFont::RenderFontBuffer()
     pFontBufferPosn = fontBuffer;
 }
 
-#ifdef NONMATCHING
-// 20 bytes off, all in the edge's fifth call, RenderString(x + edge, y): the original loads RsGlobal.screenWidth before
-// reloading y and the pushes, where this loads it after them. The same instructions otherwise. Its operand orders,
-// parentheses, float casts of the product or the sum and Android's form of the other calls didn't move it.
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping), and 1 to 8 valued dummy locals.
+// Every screen-scaled offset is bracketed whole, `(edgeAmount * (RsGlobal.screenWidth / 640.0f))`, as a scaling
+// macro would expand: without the outer brackets the fifth edge call loads RsGlobal.screenWidth after reloading y
 void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharacterEnd, float PixelsToAdd)
 {
     CRGBA ColourInUse = Details.Color;
@@ -1059,12 +1061,12 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
 
         if (Details.Slope != 0.0f)
         {
-            Details.SlopeRefX += dropAmount * (RsGlobal.screenWidth / 640.0f);
-            Details.SlopeRefY += dropAmount * (RsGlobal.screenHeight / 448.0f);
+            Details.SlopeRefX += (dropAmount * (RsGlobal.screenWidth / 640.0f));
+            Details.SlopeRefY += (dropAmount * (RsGlobal.screenHeight / 448.0f));
         }
 
-        RenderString(x + dropAmount * (RsGlobal.screenWidth / 640.0f), y + dropAmount * (RsGlobal.screenHeight / 448.0f),
-                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + (dropAmount * (RsGlobal.screenWidth / 640.0f)),
+                     y + (dropAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
         Details.Color = colour;
         Details.DropAmount = dropAmount;
@@ -1082,23 +1084,27 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
 
         if (Details.Slope != 0.0f)
         {
-            Details.SlopeRefX += edgeAmount * (RsGlobal.screenWidth / 640.0f);
-            Details.SlopeRefY += edgeAmount * (RsGlobal.screenHeight / 448.0f);
+            Details.SlopeRefX += (edgeAmount * (RsGlobal.screenWidth / 640.0f));
+            Details.SlopeRefY += (edgeAmount * (RsGlobal.screenHeight / 448.0f));
         }
 
-        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y - edgeAmount * (RsGlobal.screenHeight / 448.0f),
-                     pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y - edgeAmount * (RsGlobal.screenHeight / 448.0f),
-                     pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y + edgeAmount * (RsGlobal.screenHeight / 448.0f),
-                     pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y + edgeAmount * (RsGlobal.screenHeight / 448.0f),
-                     pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + (edgeAmount * (RsGlobal.screenWidth / 640.0f)),
+                     y - (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - (edgeAmount * (RsGlobal.screenWidth / 640.0f)),
+                     y - (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + (edgeAmount * (RsGlobal.screenWidth / 640.0f)),
+                     y + (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - (edgeAmount * (RsGlobal.screenWidth / 640.0f)),
+                     y + (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
-        RenderString(x + edgeAmount * (RsGlobal.screenWidth / 640.0f), y, pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - edgeAmount * (RsGlobal.screenWidth / 640.0f), y, pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x, y + edgeAmount * (RsGlobal.screenHeight / 448.0f), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x, y - edgeAmount * (RsGlobal.screenHeight / 448.0f), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + (edgeAmount * (RsGlobal.screenWidth / 640.0f)), y, pCharacterStart, pCharacterEnd,
+                     PixelsToAdd);
+        RenderString(x - (edgeAmount * (RsGlobal.screenWidth / 640.0f)), y, pCharacterStart, pCharacterEnd,
+                     PixelsToAdd);
+        RenderString(x, y + (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd,
+                     PixelsToAdd);
+        RenderString(x, y - (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd,
+                     PixelsToAdd);
 
         Details.Color = colour;
         Details.EdgeAmount = edgeAmount;
@@ -1159,7 +1165,6 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
     if (!Details.Shadow)
         Details.Color = ColourInUse;
 }
-#endif
 
 void RenderFontBuffer()
 {

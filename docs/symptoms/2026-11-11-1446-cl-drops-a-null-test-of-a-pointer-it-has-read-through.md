@@ -11,3 +11,8 @@ gone in cl's code. That function's SDK object is stamped 48 build 9044.
 **Try:** nothing found. A cast of `matFXData` in place of the member's address, the `if` written the other way round,
 and the test moved after the `if`/`else` that sets `uvAnim` all lost the test the same way. It's 4 bytes, and the
 registers just after it differ as a result; the rest of the function matched.
+
+**Under VC6 (rwp2b, 2026-11-12):** VC6 drops the test too, and the fix is to read the flags through the material's
+data pointer again instead of through `matFXData`: `if ((*MATFXMATERIALGETDATA(instancedData->material))->flags !=
+rpMATFXEFFECTDUALUVTRANSFORM)`. VC6 still shares the load with `matFXData`, but no longer treats `matFXData` as
+dereferenced, so the `uvAnim != NULL` test stays, and the draft went from 1448 bytes to 6 (registers).

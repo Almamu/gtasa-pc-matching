@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 460ce0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexWanderCop@@UBEPAVCTask@@XZ,matching,112,90,837b60,32,cc,837b60
 460d60,src/Game/Task/TaskGoTo.cpp,??_GCTaskComplexWanderCop@@UAEPAXI@Z,matching,32,90,,,,
 46a380,src/Game/Task/TaskGoTo.cpp,??1CAnimNameDescriptor@@QAE@XZ,matching,16,90,,,,
+46a390,src/Game/Task/TaskGoTo.cpp,?Clear@CAnimNameDescriptor@@QAEXXZ,matching,16,90,,,,
 5ff010,src/Game/Task/TaskGoTo.cpp,??0CEventAcquaintancePedRespect@@QAE@PAVCPed@@@Z,matching,32,90,,,,
 5ff030,src/Game/Task/TaskGoTo.cpp,??1CEventAcquaintancePedRespect@@UAE@XZ,matching,16,90,,,,
 5ff040,src/Game/Task/TaskGoTo.cpp,?GetEventType@CEventAcquaintancePedRespect@@UBEHXZ,matching,16,90,,,,
@@ -14,10 +15,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ff230,src/Game/Task/TaskGoTo.cpp,??_GCEventAcquaintancePedDislike@@UAEPAXI@Z,matching,32,90,,,,
 5ff8b0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedRespect@@UBEHXZ,matching,16,90,,,,
 5ff8d0,src/Game/Task/TaskGoTo.cpp,?GetEventPriority@CEventAcquaintancePedDislike@@UBEHXZ,matching,16,90,,,,
+667310,src/Game/Task/TaskGoTo.cpp,?GetCoors@CPathNode@@QBEXAAVCVector@@@Z,matching,112,90,,,,
 667380,src/Game/Task/TaskGoTo.cpp,?GetDesireadHeading@CPed@@QBEMXZ,matching,16,90,,,,
 667390,src/Game/Task/TaskGoTo.cpp,?SetHeadingChangeRate@CPed@@QAEXM@Z,matching,16,90,,,,
 6673a0,src/Game/Task/TaskGoTo.cpp,?GetHeadingChangeRate@CPed@@QBEMXZ,matching,16,90,,,,
 6673b0,src/Game/Task/TaskGoTo.cpp,??8CAnimNameDescriptor@@QBE_NABV0@@Z,matching,144,90,,,,
+667440,src/Game/Task/TaskGoTo.cpp,??9CAnimNameDescriptor@@QBE_NABV0@@Z,matching,32,90,,,,
 667490,src/Game/Task/TaskGoTo.cpp,?GetName@CAnimNameDescriptor@@QBEPBDXZ,matching,16,90,,,,
 6674a0,src/Game/Task/TaskGoTo.cpp,?GetGroupName@CAnimNameDescriptor@@QBEPBDXZ,matching,16,90,,,,
 6674b0,src/Game/Task/TaskGoTo.cpp,??0CTaskSimpleRunNamedAnim@@IAE@XZ,matching,48,90,,,,
@@ -91,7 +94,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 668fe0,src/Game/Task/TaskGoTo.cpp,?GetSubTaskType@CTaskComplexFollowPointRoute@@AAEHXZ,matching,176,90,,,,
 669090,src/Game/Task/TaskGoTo.cpp,?CreateSubTask@CTaskComplexFollowPointRoute@@AAEPAVCTask@@HPAVCPed@@@Z,matching,688,90,844f90,80,cc,844f90
 669340,src/Game/Task/TaskGoTo.cpp,?GetLastWaypoint@CTaskComplexFollowPointRoute@@AAE?AVCVector@@PAVCPed@@@Z,matching,224,90,,,,
-669420,src/Game/Task/TaskGoTo.cpp,?GetNextWaypoint@CTaskComplexFollowPointRoute@@AAE?AVCVector@@PAVCPed@@@Z,nonmatching,160,90,,,,
+669420,src/Game/Task/TaskGoTo.cpp,?GetNextWaypoint@CTaskComplexFollowPointRoute@@AAE?AVCVector@@PAVCPed@@@Z,matching,160,90,,,,
 6694c0,src/Game/Task/TaskGoTo.cpp,??_GCNodeRoute@@QAEPAXI@Z,matching,32,90,,,,
 6694e0,src/Game/Task/TaskGoTo.cpp,?StopTimer@CTaskComplexFollowNodeRoute@@UAEXPBVCEvent@@@Z,matching,64,90,,,,
 669520,src/Game/Task/TaskGoTo.cpp,?MakeAbortable@CTaskComplexFollowNodeRoute@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,288,90,,,,
@@ -269,7 +272,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 670a70,src/Game/Task/TaskGoTo.cpp,?GetSubTaskType@CTaskComplexFollowPatrolRoute@@AAEHXZ,matching,144,90,,,,
 670b00,src/Game/Task/TaskGoTo.cpp,?CreateSubTask@CTaskComplexFollowPatrolRoute@@AAEPAVCTask@@H@Z,matching,640,90,845690,80,cc,845690
 670d80,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,matching,160,90,,,,
-670e20,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,976,90,,,,
+670e20,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,matching,976,90,,,,
 6711f0,src/Game/Task/TaskGoTo.cpp,??_GCTaskComplexGotoDoorAndOpen@@UAEPAXI@Z,matching,32,90,,,,
 671210,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexUseEntryExit@@UAEPAVCTask@@PAVCPed@@@Z,matching,176,90,8456e0,32,cc,8456e0
 6712c0,src/Game/Task/TaskGoTo.cpp,??_GCTaskSimpleSlideToCoord@@UAEPAXI@Z,matching,32,90,,,,
@@ -312,7 +315,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 672e80,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,845850,32,cc,845850
 673070,src/Game/Task/TaskGoTo.cpp,?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@IBEPAVCTask@@HPAVCPed@@@Z,matching,880,90,845870,128,cc,845870
 6733e0,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
-673540,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1632,90,8458f0,64,cc,8458f0
+673540,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,1632,90,8458f0,64,cc,8458f0
 673ba0,src/Game/Task/TaskGoTo.cpp,?ComputeSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@IBE?AVCVector@@PBVCPed@@@Z,matching,64,90,,,,
 673be0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexFollowPointRoute@@UBEPAVCTask@@XZ,matching,160,90,845930,32,cc,845930
 673c80,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexWanderProstitute@@UBEPAVCTask@@XZ,matching,128,90,845950,32,cc,845950

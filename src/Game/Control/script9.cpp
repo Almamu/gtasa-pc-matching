@@ -158,10 +158,8 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
     return bAbort;
 }
 
-#ifdef NONMATCHING
-// cl inlines CreateSubTask at the calls whose constant type folds its switch (the logging compiler scores them -76 to
-// 9), and the original calls it at each; the original inlines ComputeSeekPos here, which cl's default limits refuse
-// (weighted 102). The rest is the original's: PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL
+// script10.cpp's form, which matches here too now that CreateSubTask does. PC creates TASK_FINISHED's (NULL) subtask
+// where Android leaves NULL
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
@@ -202,21 +200,31 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             }
             else
             {
-                m_bAchievedSeekEntity = true;
-                pNextSubTask = CreateSubTask(!m_bFaceEntityWhenDone ? CTaskTypes::TASK_FINISHED
-                                                                    : CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY,
-                                             pPed);
+                if (m_bFaceEntityWhenDone)
+                {
+                    m_bAchievedSeekEntity = true;
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
+                }
+                else
+                {
+                    m_bAchievedSeekEntity = true;
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                }
             }
             break;
         }
         case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_COMPLEX_SEQUENCE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_SIMPLE_TIRED:
         {
-            CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
-            standStill.ProcessPed(pPed);
+            {
+                CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
+                standStill.ProcessPed(pPed);
+            }
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         }
@@ -237,7 +245,6 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
     }
     return pNextSubTask;
 }
-#endif
 
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
@@ -280,9 +287,8 @@ CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-#ifdef NONMATCHING
-// matches with /d2inlS100: the original inlines CTaskSimpleCarDriveTimed's constructor and ComputeSeekPos, which the
-// default limits refuse (weighted 80 and 393 against 74); it then needs ebx for 0 and a bigger frame
+// it inlines CTaskSimpleCarDriveTimed's constructor and ComputeSeekPos as the original does, now that it's instantiated
+// by ProcessCommands1700To1799's new rather than by explicit instantiations, as script10.cpp's copy is
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
@@ -333,14 +339,10 @@ CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pP
     }
     return pSubTask;
 }
-#endif
 
-#ifdef NONMATCHING
-// the original inlines CreateSubTask at four of the five calls and calls it for TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL,
-// though its EH states (5, 0x1d, 0x2a: 1, 11, 21, 31 and 41 for the five copies) and its frame (0xa0, 12 bytes more:
-// that copy's ComputeSeekPos result) are those of all five inlined; cl inlines that one too (early=6). It also inlines
-// the first boat FromSubtract and m_seekTimer's IsOutOfTime, and calls the scan's FromSubtract and m_scanTimer's
-// IsOutOfTime, where cl does the opposite of each (early 15 against 12)
+// Matches as script10.cpp's copy (46f800) does: the in-water test sets pBoatStandingOn to NULL again, and the tired arm's
+// else is CreateSubTask(TASK_FINISHED) (inlined to NULL, it gives the original's ten extra unwind states). Compiled
+// outside NONMATCHING as the only out-of-line caller of ComputeSeekPos, whose copy (496dc0) matches
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {
@@ -351,7 +353,9 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
         CPed *pTargetPed = (CPed *)m_pEntity;
         if (CPedGroups::AreInSameGroup(pPed, pTargetPed))
         {
-            if (!pTargetPed->m_nPhysicalFlags.bIsInWater)
+            if (pTargetPed->m_nPhysicalFlags.bIsInWater)
+                pBoatStandingOn = NULL;
+            else
             {
                 if (pTargetPed->m_pGroundPhysical && pTargetPed->m_pGroundPhysical->GetIsTypeVehicle() &&
                     (pPed->m_pGroundPhysical == pTargetPed->m_pGroundPhysical ||
@@ -380,7 +384,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
             {
                 pPed->DettachPedFromEntity();
             }
-            else if (pBoatStandingOn && pPed->m_pAttachToEntity == NULL &&
+            else if (pPed->m_pAttachToEntity == NULL && pBoatStandingOn &&
                      m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL &&
                      m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {
@@ -424,7 +428,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
                 if (m_bPlayTiredAnim)
                     pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_TIRED, pPed);
                 else
-                    pReturnTask = NULL;
+                    pReturnTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             }
         }
         else if (m_scanTimer.IsOutOfTime())
@@ -477,7 +481,6 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
     }
     return pReturnTask;
 }
-#endif
 
 template <typename T>
 CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
@@ -486,25 +489,6 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     m_entitySeekPosCalculator.ComputeEntitySeekPos(*pPed, *m_pEntity, vSeekPos);
     return vSeekPos;
 }
-
-// stand-ins for ProcessCommands1700To1799's uses, while that's in asm: its new instantiates the vtable's members, and
-// it calls these two inlines. The constructor also brings CEntitySeekPosCalculatorRadiusAngleOffset's default
-// constructor and destructor out of line, as the original's copies at 492f20 and 492f60 are
-template CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CTaskComplexSeekEntity(
-    CEntity *, const int, const int, const float, const float, const float, const bool8, const bool8);
-template CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::~CTaskComplexSeekEntity();
-template CTask *CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Clone() const;
-template int CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::GetTaskType() const;
-template bool CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::MakeAbortable(CPed *, const int,
-                                                                                                const CEvent *);
-#ifdef NONMATCHING
-template CTask *CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateNextSubTask(CPed *);
-template CTask *CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(CPed *);
-#endif
-template CTask *CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed *);
-template void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMoveState(const int);
-template void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetEntitySeekPosCalculator(
-    const CEntitySeekPosCalculatorRadiusAngleOffset &);
 
 // Equivalent: the original pads the loop with the 3-byte lea esp, [esp] (8d 24 24) where cl writes the 4-byte form (8d 64 24 00),
 // one of the copy protection's rewrites, so every later byte is one off. The rest is the same
@@ -2467,7 +2451,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 }
 
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copies of CVehicleModelInfo::GetVehicleUpgrade,
+// CEntitySeekPosCalculatorRadiusAngleOffset(float, float), CAtomicModelInfo::GetIsReplacementUpgrade and GetUpgradeId
+// (492e10, 492f40, 492f70, 492f80). Its asm is still what's linked.
 // Android's, with PC's changes: the GivePedScriptedTask calls pass CurrCommand; the seek tasks take their radii from
 // the template's static members; the compare commands set LatestCmpFlagResult to FALSE first and to TRUE in an if;
 // GET_CHAR_SPEED calls Magnitude in two branches; DISABLE_PLAYER_SPRINT reads the player's ped in each branch;
@@ -2478,6 +2464,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 // their angles with DEGTORAD, whose outer brackets have cl multiply straight after the fld as the original does. It has
 // the original's size and instructions but for stack slots (1704, 1713, 1722, 1723, 1729 to 1731, 1749, 1761, 1784
 // and 1791 put their locals and temporaries in other slots of the same frame: 68 bytes)
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -3817,4 +3806,3 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
     }
     return -1;
 }
-#endif

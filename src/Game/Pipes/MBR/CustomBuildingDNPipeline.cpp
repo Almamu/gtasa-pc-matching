@@ -135,6 +135,14 @@ RwBool CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
 // 0xC02C28: a texture transform for the environment map's stage, which CustomPipeRenderCB fills in and nothing reads
 extern RwReal unk_c02c28[4][4];
 
+CCustomBuildingDNPipeline::CCustomBuildingDNPipeline()
+{
+}
+
+CCustomBuildingDNPipeline::~CCustomBuildingDNPipeline()
+{
+}
+
 RwBool CCustomBuildingDNPipeline::CreatePipe()
 {
     ObjPipeline = CreateCustomObjPipe();
@@ -507,9 +515,7 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
 
             RwD3D9SetTexture(pData->pEnvTexture, 1);
 
-            // FAKEMATCH (#800): a local only to get the 1/255 multiplied first
-            float fShininess = pData->GetfShininess();
-            int32 shininess = fShininess * unk_86be90;
+            int32 shininess = pData->GetfShininess() * unk_86be90;
             if (shininess > 255)
                 shininess = 255;
 

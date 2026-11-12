@@ -3,7 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7646e0,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,__rwD3D9VSGetComposedTransformMatrix,matching,80,90,,,,
 764730,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,__rwD3D9VSGetWorldViewTransposedMatrix,matching,48,90,,,,
 764760,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,__rwD3D9VSGetWorldViewMatrix,matching,80,90,,,,
-7647b0,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,__rwD3D9VSGetInverseWorldMatrix,nonmatching,224,90,,,,
+7647b0,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,__rwD3D9VSGetInverseWorldMatrix,matching,224,90,,,,
 764890,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,_D3D9MatrixInvertOrthoNormalized,matching,144,90,,,,
 764920,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,__rwD3D9VSGetWorldMultiplyMatrix,matching,64,90,,,,
 764960,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,__rwD3D9VSGetWorldMultiplyTransposeMatrix,matching,112,90,,,,

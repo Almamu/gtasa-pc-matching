@@ -175,7 +175,8 @@ void *_rwSListToArray(RwSList *sList)
         {
             RwFree(sList->listElements);
             sList->listElements = NULL;
-            /* FAKEMATCH (#496): cpNew is already NULL; the game clears it again here (a second xor edi, edi) */
+            /* FAKEMATCH (#496): cpNew is already NULL; the game clears it again here (a second xor edi, edi). VC6 needs it
+               too: Android's cpNew = NULL at the start of the else is 34 bytes off, without this one 19 */
             cpNew = NULL;
         }
     }

@@ -83,6 +83,11 @@ void cTransmission::DisplayGearRatios()
 }
 
 #ifdef NONMATCHING
+// (na5, 2026-11-12) A memory home for fMult is what gives `mov [esp + 30h], 3f800000h`: initialising it in its
+// declaration (`float fMult = 1.0f, fScale;`, without the later assignment) stores 1.0f there, but once, ahead of the
+// gear test, and loads it after the join (490 bytes, same as the other declaration orders). Also no change: double
+// literals for it or fCheat, assigned in each branch with float or double literals, before fCheat, two ifs on
+// nFasterCheat, the 1.0f set in an else arm; a switch is 483.
 // The structure is right, and the original's tail recursion comes out as a loop. What differs is only how fMult's 1.0f is
 // loaded: the original duplicates the load into each branch of the gear test, and in the one-gear and reverse branches
 // stores 1.0f into nFasterCheat's dead slot and loads it from there (mov [esp + 30h], imm / fld), where cl 13 loads the

@@ -1144,11 +1144,21 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 }
 
 #ifdef NONMATCHING
+// (gp3c batch) the string arm as if/else (InsertNumberInString on pGxtString, the plain pointer in the else, either arm
+// first), Android's bare `else continue;`, combinations, plus generators (sink/hoist/tail/swap/lone/probe): 50
+// normalised at best, as here (sinking the pGxtString read into the insert arm alone gives 46 but leaves StringToPrint
+// unset on the other path)
 // Two differences. When a message has neither an amount nor a string, the original stores aMessages[Index].WeaponType
 // to a stack slot nobody reads (the slot the scale's int-to-float conversion uses) unless MessageNumber is set, and goes
 // on to the next message; cl drops that store here, so ecx doesn't keep Index. And the original lays the string path
 // out after the start of the shared code (A, shared head, B, C, shared tail), where ours keeps source order. The scale
 // computed into a variable shared with that store, as an int or a float, didn't keep it
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
+// Also tried (na9, 2026-11-12): WeaponType initialised at its declaration (as eWeaponType or Int32), declared in the
+// else's block, its address passed to an empty inline (so it has a memory home), and one float shared with the scale:
+// cl still drops the store.
 void CPickups::RenderPickUpText()
 {
     Int16 Index;

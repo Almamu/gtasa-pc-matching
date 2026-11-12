@@ -20,3 +20,9 @@ or a static defined after its caller, and moving the helper above its callers ch
   the size just stored, in place of the constant `DYNAMIC_VERTEX_BUFFER_MANAGER_SIZE` again. VC6 still pushes `0x40000`.
 
 Both files then matched whole under `/Ob2`, with four drafts written for cl 13 matching as they were.
+
+- `GeometryStreamGetSizeActual` (74ce60, bageomet.c): the cl 13 draft and Android's text were both inlined into
+  `RpGeometryStreamGetSize`; Android's text with the flags read once into a local (`flags = RpGeometryGetFlags(geometry);`,
+  used by both tests) is called, and both match (nrw5). A local the asm never needs is the natural padding to try first.
+- `RxHeapRealloc` (809d10, p2heap.c) is still a draft partly for this: VC6 inlines `RxHeapAlloc`, an external function
+  defined above it, where the original calls it. A one-statement probe in `RxHeapAlloc`'s body stops that (nrw5).

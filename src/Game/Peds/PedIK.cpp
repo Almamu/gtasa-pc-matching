@@ -202,11 +202,8 @@ bool CPedIK::PointGunAtPosition(const CVector &pos, float fBlendAmount)
         CWeaponInfo::GetWeaponInfo(m_pPed->GetWeapon()->GetWeaponType(), m_pPed->GetWeaponSkill());
 
     CVector vecAimFrom = m_pPed->GetPosition();
-    // FAKEMATCH (#729): Android reads both in place, which gives other registers
-    CMatrix *pMat = m_pPed->m_pMat;
-    bool bDucking = m_pPed->m_nPedFlags.bIsDucking;
-    vecAimFrom += pWeaponInfo->GetAimOffsetX(bDucking) * pMat->GetRight();
-    vecAimFrom += pWeaponInfo->GetAimOffsetZ(bDucking) * pMat->GetUp();
+    vecAimFrom += pWeaponInfo->GetAimOffsetX(m_pPed->m_nPedFlags.bIsDucking) * m_pPed->GetMatrix().GetRight();
+    vecAimFrom += pWeaponInfo->GetAimOffsetZ(m_pPed->m_nPedFlags.bIsDucking) * m_pPed->GetMatrix().GetUp();
 
     desiredYaw = CGeneral::GetRadianAngleBetweenPoints(pos.x, pos.y, vecAimFrom.x, vecAimFrom.y);
 
@@ -471,9 +468,7 @@ void CPedIK::PitchForSlope()
                 rotMat.RotateX(-(fConst_86c894 * m_fSlopePitch));
                 bodyMat *= rotMat;
 
-                // FAKEMATCH (#729): without the local the address of the forward vector goes in a register
-                const CMatrix *pPedMat = m_pPed->m_pMat;
-                bodyMat.Translate(fConst_86c88c * CMaths::Sin(m_fSlopePitch) * pPedMat->GetForward());
+                bodyMat.Translate(fConst_86c88c * CMaths::Sin(m_fSlopePitch) * m_pPed->GetMatrix().GetForward());
                 bodyMat.Translate(0.0f, 0.0f, fConst_86c890 / CMaths::Cos(m_fSlopeRoll) - fConst_86c890);
                 bodyMat.UpdateRW();
                 m_pPed->UpdateRwFrame();

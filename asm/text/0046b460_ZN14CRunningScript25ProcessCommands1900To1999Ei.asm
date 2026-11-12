@@ -87,7 +87,7 @@ extern _ZN9CShopping3BuyEji:near
 extern _ZN9CTheZones13ZoneInfoArrayE:byte
 extern _ZNK11CQuaternion3GetEP11RwMatrixTag:near
 extern __ftol2:near
-extern _controlledCraneNumber:byte
+extern _ZN6CRopes19PlayerControlsCraneE:byte
 extern _eh_handler_46b460:near
 extern _radToDeg:byte
 extern _ZN16CPedIntelligence20ms_iDesiredMoveStateE:byte
@@ -1026,17 +1026,17 @@ call near ptr _ZN7CObject28ReleaseObjectCarriedWithRopeEv
 xor al, al
 jmp near ptr loc_46cbd1
 @@opcode_079D:
-mov dword ptr ds:[_controlledCraneNumber], 1
+mov dword ptr ds:[_ZN6CRopes19PlayerControlsCraneE], 1
 mov byte ptr ds:[_ZN11CWaterLevel17m_bWaterFogScriptE], 0
 xor al, al
 jmp near ptr loc_46cbd1
 @@opcode_079E:
-mov dword ptr ds:[_controlledCraneNumber], 2
+mov dword ptr ds:[_ZN6CRopes19PlayerControlsCraneE], 2
 mov byte ptr ds:[_ZN11CWaterLevel17m_bWaterFogScriptE], 0
 xor al, al
 jmp near ptr loc_46cbd1
 @@opcode_079F:
-mov dword ptr ds:[_controlledCraneNumber], 0
+mov dword ptr ds:[_ZN6CRopes19PlayerControlsCraneE], 0
 mov byte ptr ds:[_ZN11CWaterLevel17m_bWaterFogScriptE], 1
 xor al, al
 jmp near ptr loc_46cbd1

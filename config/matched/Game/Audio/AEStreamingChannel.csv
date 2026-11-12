@@ -22,5 +22,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f2200,src/Game/Audio/AEStreamingChannel.cpp,??1CAEStreamingChannel@@UAE@XZ,matching,240,90,83c130,32,cc,83c130
 4f22f0,src/Game/Audio/AEStreamingChannel.cpp,?Initialise@CAEStreamingChannel@@QAE_NXZ,matching,224,90,,,,
 4f23d0,src/Game/Audio/AEStreamingChannel.cpp,?PrepareStream@CAEStreamingChannel@@QAEHPAVCAEStreamingDecoder@@C_N@Z,matching,384,90,,,,
-4f2550,src/Game/Audio/AEStreamingChannel.cpp,?Service@CAEStreamingChannel@@UAEXXZ,nonmatching,672,90,,,,
+4f2550,src/Game/Audio/AEStreamingChannel.cpp,?Service@CAEStreamingChannel@@UAEXXZ,matching,672,90,,,,
 4f27f0,src/Game/Audio/AEStreamingChannel.cpp,??_GCAEStreamingChannel@@UAEPAXI@Z,matching,32,90,,,,

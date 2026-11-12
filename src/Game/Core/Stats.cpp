@@ -46,17 +46,18 @@ extern "C" sStatStruct StatsMiscList[];
 
 UInt32 CStats::DebugStatValue;
 bool8 CStats::m_byteB794D4;
-// FAKEMATCH (#1259): with this many declarations ahead of the stat arrays, FindCriminalRatingString's two StatTypesInt
-// loads come out in the original's registers; the count that works changes with the headers
-struct D0;
+// FAKEMATCH (#1259): with this many declarations ahead of the stat arrays, ConstructStatLine comes out in the original's
+// registers (FindCriminalRatingString no longer depends on it). Several of its string literals' symbol numbers mod 64
+// decide it, so only 25 of 64 counts work, scattered, and the next one up or down usually breaks it: re-tune by sweeping
+// (docs/symptoms/2026-11-12-1349-*)
+struct D0; struct D0;
 struct D1;
 struct D2;
-struct D3;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
 uint16 CStats::m_ThisStatIsABarChart;
-Int32 CStats::PedsKilledOfThisType[32];
+UInt32 CStats::PedsKilledOfThisType[32];
 Int32 CStats::FavoriteRadioStationList[14];
 Int32 CStats::TimesMissionAttempted[100];
 Int32 CStats::FavouriteVehicle[100];
@@ -153,6 +154,16 @@ void CStats::Init()
     m_BikeCounter = 0;
     m_FatCounter = 0;
     m_RunningCounter = 0;
+}
+
+char *CStats::GetStatID(UInt16 index)
+{
+    if (index < 82)
+        sprintf(gString, "stat_f_%d", index);
+    else
+        sprintf(gString, "stat_i_%d", index);
+
+    return gString;
 }
 
 bool8 CStats::GetStatType(UInt16 index)
@@ -808,13 +819,11 @@ char *CStats::FindCriminalRatingString()
 
 Int32 CStats::FindCriminalRatingNumber()
 {
-    // PC sums these in another order than Android. 1 and 0 are TOTAL_PROGRESS and PROGRESS_MADE, the float stats
     Int32 CriminalRating = GetStatValue(TOTAL_LEGITIMATE_KILLS) - GetStatValue(TIMES_ARRESTED) * 3 -
-                           GetStatValue(TIMES_DIED) * 3 +
-                           (GetStatValue(AMBULANCE_LEVEL) + GetStatValue(FIREFIGHTER_LEVEL)) * 10 +
-                           CWorld::Players[CWorld::PlayerInFocus].Score / 5000 +
-                           GetStatValue(HELICOPTORS_DESTROYED) * 30 + GetStatValue(LIVES_SAVED) +
-                           GetStatValue(CRIMINALS_CAUGHT) + GetStatValue(FIRES_EXTINGUISHED);
+                           GetStatValue(TIMES_DIED) * 3 + GetStatValue(HELICOPTORS_DESTROYED) * 30 +
+                           GetStatValue(LIVES_SAVED) + GetStatValue(CRIMINALS_CAUGHT) +
+                           GetStatValue(AMBULANCE_LEVEL) * 10 + GetStatValue(FIREFIGHTER_LEVEL) * 10 +
+                           GetStatValue(FIRES_EXTINGUISHED) + CWorld::Players[CWorld::PlayerInFocus].Score / 5000;
 
     if (CCheat::m_bHasPlayerCheated || GetStatValue(TIMES_CHEATED) > 0)
     {
@@ -827,8 +836,8 @@ Int32 CStats::FindCriminalRatingNumber()
     if (GetStatValue(ROUNDS_FIRED) > 100)
         CriminalRating += GetStatValue(BULLETS_HIT) / GetStatValue(ROUNDS_FIRED) * 500.0f;
 
-    if (GetStatValue(1) != 0)
-        CriminalRating += GetStatValue(0) / GetStatValue(1) * 1000.0f;
+    if (GetStatValue(TOTAL_PROGRESS) != 0)
+        CriminalRating += GetStatValue(PROGRESS_MADE) / GetStatValue(TOTAL_PROGRESS) * 1000.0f;
 
     return CriminalRating;
 }

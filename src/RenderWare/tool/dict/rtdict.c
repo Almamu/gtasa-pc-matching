@@ -259,7 +259,9 @@ RwUInt32 RtDictStreamGetSize(const RtDict *dict)
     iter.cur = (void **)_rwSListGetBegin(dict->entries);
     while (iter.cur != iter.end)
     {
-        size += dict->schema->streamGetSizeCB(*iter.cur) + rwCHUNKHEADERSIZE;
+        RtDictEntryConstType entry = *iter.cur;
+
+        size += dict->schema->streamGetSizeCB(entry) + rwCHUNKHEADERSIZE;
         iter.cur++;
     }
 
@@ -305,11 +307,6 @@ RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream)
     return dict;
 }
 
-#ifdef NONMATCHING
-/* Not matching, 21 bytes: under VC6 the epilogues are the original's, and stepping the iterator after the callback (not
- * Android's `*iter.cur++`) gives its loop. Left: before the second loop's _rwSListGetBegin, the original moves the end
- * into ebx and then loads dict->entries into eax, where VC6 loads it into ecx first (and the schema into edx, not ecx).
- * A for loop, a second Iterator, a schema local or braces don't move it. */
 const RtDict *RtDictStreamWrite(const RtDict *dict, RwStream *stream)
 {
     RwUInt32 length;
@@ -343,14 +340,15 @@ const RtDict *RtDictStreamWrite(const RtDict *dict, RwStream *stream)
     iter.cur = (void **)_rwSListGetBegin(dict->entries);
     while (iter.cur != iter.end)
     {
-        if (!dict->schema->streamWriteCB(*iter.cur, stream))
+        RtDictEntryConstType entry = *iter.cur;
+
+        if (!dict->schema->streamWriteCB(entry, stream))
             return NULL;
         iter.cur++;
     }
 
     return dict;
 }
-#endif
 
 RwBool RtDictSchemaForAllDictionaries(RtDictSchema *schema, RtDictCallBack *callBack, void *data)
 {

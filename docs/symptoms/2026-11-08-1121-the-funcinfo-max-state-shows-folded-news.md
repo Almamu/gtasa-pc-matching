@@ -19,3 +19,8 @@ The empty state can also come last, after every `new` the code still has: `CEven
 one has the highest number, so the removed `new` stood after the function's last one. Android's source declares a
 `pPersonalityResponse` that it never uses; a dead `if (pPersonalityResponse) { new CTaskComplexSequence ... }` at the end
 gives the 14th state and no code. What the original had there is unknown, so it's marked `FAKEMATCH (#1233)`.
+
+Such a folded `new` leaves its state with no unwind action (0 in the unwind map; 4be7d0's state 13). A local with an empty
+inline destructor at the same place doesn't give that (still differs), so the extra state is a `new` cl removed, not an
+object. Both `if (pPersonalityResponse)` and `if (pPhysicalResponse && pPersonalityResponse)` give it, as would any other
+dead `new` after the last one, so the bytes can't say which the original had (2026-11-12, #1233 stays open).

@@ -137,16 +137,17 @@ public:
     }
     void SetColModel(CColModel *pColModel, bool bOwnColModel);
     void DeleteCollisionModel();
+    void Init2dEffects();
     bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
     CBoundingBox &GetBoundingBox();  // defined where it's used: needs CColModel
-    int16 GetDynamicIndex() { return m_dynamicIndex; }
+    int32 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     bool IsDynamic() { return m_dynamicIndex != -1; }
     int32 GetNum2dEffects() { return m_num2dEffects; }
     C2dEffect *Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect *pEffect);
-    int16 GetNumRefs() { return m_numRefs; }
+    int32 GetNumRefs() { return m_numRefs; }
     void AddRef();
     void RemoveRef();
     void SetTexDictionary(const char *pName);

@@ -314,9 +314,8 @@ void CMenuSystem::Display(uint8 id, bool8 selected)
     }
 }
 
-#ifdef NONMATCHING
-// PC's. Differs from the first float on: the original keeps the height scale in a register. The width scale of the text
-// (0.52) and the way it shrinks are from the constants, and the shrinking loop hasn't been compared closely.
+// Android's with PC's scales (the text's 0.52 width, a 0.05 shrinking step) and PC's InsertPlayerControlKeysInString
+// call; the HudColour indexes are PC's (no NEWBLUE).
 void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
 {
     uint8 colour_fade = 0;
@@ -347,13 +346,13 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
             CRect(MenuNumber[id]->x_pos, MenuNumber[id]->y_pos,
                   MenuNumber[id]->x_pos + 20.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_col_size,
                   MenuNumber[id]->y_pos +
-                      16.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)) * MenuNumber[id]->TotalItemsInThisMenu +
-                      RsGlobal.screenHeight / 448.0f * adjust_value),
+                      ((16.0f * (RsGlobal.screenHeight * (1.0f / 448.0f))) * MenuNumber[id]->TotalItemsInThisMenu) +
+                      (RsGlobal.screenHeight * (1.0f / 448.0f)) * adjust_value),
             MenuNumber[id]->MainHeader, colour_fade, CRGBA(0, 0, 0, 190), false, true);
     }
 
     CFont::SetFontStyle(1);
-    CFont::SetScale(0.52f * (RsGlobal.screenWidth * (1.0f / 640.0f)), RsGlobal.screenHeight * (1.0f / 448.0f));
+    CFont::SetScale(0.52f * (RsGlobal.screenWidth * (1.0f / 640.0f)), (RsGlobal.screenHeight * (1.0f / 448.0f)));
     CFont::SetDropShadowPosition(2);
     CFont::SetDropColor(CRGBA(0, 0, 0, 255));
     CFont::SetOrientation(0);
@@ -408,36 +407,36 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
                 if (MenuNumber[id]->InputEnabled)
                 {
                     if (count == MenuNumber[id]->CurrentSelectedItem && MenuNumber[id]->ItemActive[count])
-                        CFont::SetColor(CRGBA(HudColour.value[3].red - colour_fade,
-                                              HudColour.value[3].green - colour_fade,
-                                              HudColour.value[3].blue - colour_fade, 255));
+                        CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_LIGHTBLUE].red - colour_fade,
+                                              HudColour.value[HUD_COLOUR_LIGHTBLUE].green - colour_fade,
+                                              HudColour.value[HUD_COLOUR_LIGHTBLUE].blue - colour_fade, 255));
                     else if (MenuNumber[id]->ItemHighlight[count])
-                        CFont::SetColor(CRGBA(HudColour.value[1].red - colour_fade,
-                                              HudColour.value[1].green - colour_fade,
-                                              HudColour.value[1].blue - colour_fade, 255));
+                        CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_GREEN].red - colour_fade,
+                                              HudColour.value[HUD_COLOUR_GREEN].green - colour_fade,
+                                              HudColour.value[HUD_COLOUR_GREEN].blue - colour_fade, 255));
                     else if (MenuNumber[id]->ItemActive[count])
-                        CFont::SetColor(CRGBA(HudColour.value[13].red - colour_fade,
-                                              HudColour.value[13].green - colour_fade,
-                                              HudColour.value[13].blue - colour_fade, 255));
+                        CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_DARKBLUE_FRONTEND].red - colour_fade,
+                                              HudColour.value[HUD_COLOUR_DARKBLUE_FRONTEND].green - colour_fade,
+                                              HudColour.value[HUD_COLOUR_DARKBLUE_FRONTEND].blue - colour_fade, 255));
                     else
-                        CFont::SetColor(CRGBA(HudColour.value[9].red - colour_fade,
-                                              HudColour.value[9].green - colour_fade,
-                                              HudColour.value[9].blue - colour_fade, 255));
+                        CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_GREY].red - colour_fade,
+                                              HudColour.value[HUD_COLOUR_GREY].green - colour_fade,
+                                              HudColour.value[HUD_COLOUR_GREY].blue - colour_fade, 255));
                 }
                 else
                 {
                     if (MenuNumber[id]->ItemHighlight[count])
-                        CFont::SetColor(CRGBA(HudColour.value[1].red - colour_fade,
-                                              HudColour.value[1].green - colour_fade,
-                                              HudColour.value[1].blue - colour_fade, 255));
+                        CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_GREEN].red - colour_fade,
+                                              HudColour.value[HUD_COLOUR_GREEN].green - colour_fade,
+                                              HudColour.value[HUD_COLOUR_GREEN].blue - colour_fade, 255));
                     else if (MenuNumber[id]->ItemActive[count])
-                        CFont::SetColor(CRGBA(HudColour.value[3].red - colour_fade,
-                                              HudColour.value[3].green - colour_fade,
-                                              HudColour.value[3].blue - colour_fade, 255));
+                        CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_LIGHTBLUE].red - colour_fade,
+                                              HudColour.value[HUD_COLOUR_LIGHTBLUE].green - colour_fade,
+                                              HudColour.value[HUD_COLOUR_LIGHTBLUE].blue - colour_fade, 255));
                     else
-                        CFont::SetColor(CRGBA(HudColour.value[13].red - colour_fade,
-                                              HudColour.value[13].green - colour_fade,
-                                              HudColour.value[13].blue - colour_fade, 255));
+                        CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_DARKBLUE_FRONTEND].red - colour_fade,
+                                              HudColour.value[HUD_COLOUR_DARKBLUE_FRONTEND].green - colour_fade,
+                                              HudColour.value[HUD_COLOUR_DARKBLUE_FRONTEND].blue - colour_fade, 255));
                 }
 
                 if (MenuNumber[id]->Item[Column][count][0])
@@ -449,6 +448,7 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
                                                     TempString);
 
                     CFont::SetOrientation(MenuNumber[id]->ItemOrientation[Column]);
+                    CMessages::InsertPlayerControlKeysInString(TempString);
 
                     float adptsize = 0.52f;
                     CFont::SetScale(0.52f * (RsGlobal.screenWidth * (1.0f / 640.0f)), RsGlobal.screenHeight * (1.0f / 448.0f));
@@ -456,7 +456,7 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
                     float width = CFont::GetStringWidth(TempString, true, false);
                     while (width > MenuNumber[id]->ColumnSize[Column])
                     {
-                        adptsize -= 0.01f;
+                        adptsize -= 0.05f;
                         CFont::SetScale(adptsize * (RsGlobal.screenWidth * (1.0f / 640.0f)), RsGlobal.screenHeight * (1.0f / 448.0f));
                         width = CFont::GetStringWidth(TempString, true, false);
                     }
@@ -491,7 +491,6 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
         y += 16.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
     }
 }
-#endif
 
 void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
 {
@@ -781,9 +780,7 @@ void CMenuSystem::SetActiveMenuItem(uint8 id, int8 item)
     MenuNumber[id]->CurrentSelectedItem = item;
 }
 
-#ifdef NONMATCHING
-// The original keeps colour_count + 1 in a byte of its own for the loop's limit, and its frame is 4 smaller. This has
-// Android's <= and reloads colour_count. The rest is the same in substance, but the registers are all different.
+// Android's, with each colour test written the other way round
 void CMenuSystem::FillGridWithCarColours(uint8 id)
 {
     CRGBA TempCarCols[64];
@@ -794,40 +791,46 @@ void CMenuSystem::FillGridWithCarColours(uint8 id)
     uint8 colour_count = 0;
     uint8 num = 0;
 
-    while (colour_count < 64)
+    while (num < 64)
     {
-        RwRGBA col = CVehicleModelInfo::ms_vehicleColourTable[num];
-        uint8 temp_col_num = num;
+        RwRGBA col = CVehicleModelInfo::ms_vehicleColourTable[colour_count];
+        uint8 temp_col_num = colour_count;
         CRGBA temp_col(col.red, col.green, col.blue, 255);
 
         bool8 found = false;
 
-        for (uint8 cc = 0; cc <= colour_count; cc++)
+        for (uint8 cc = 0; cc <= num; cc++)
         {
-            if (colour_count > 0)
+            if (num > 0)
             {
-                if (TempCarCols[cc].red - 15 < temp_col.red && TempCarCols[cc].green - 15 < temp_col.green &&
-                    TempCarCols[cc].blue - 15 < temp_col.blue && TempCarCols[cc].red + 15 > temp_col.red &&
-                    TempCarCols[cc].green + 15 > temp_col.green && TempCarCols[cc].blue + 15 > temp_col.blue)
+                if (temp_col.red > TempCarCols[cc].red - 15 && temp_col.green > TempCarCols[cc].green - 15 &&
+                    temp_col.blue > TempCarCols[cc].blue - 15 && temp_col.red < TempCarCols[cc].red + 15 &&
+                    temp_col.green < TempCarCols[cc].green + 15 && temp_col.blue < TempCarCols[cc].blue + 15)
                     found = true;
             }
         }
 
-        if (found)
+        if (!found)
         {
+            TempCarCols[num] = temp_col;
+            MenuNumber[id]->CarColsNum[num] = temp_col_num;
             num++;
-
-            if (num < 128)
-                continue;
+            colour_count = 0;
         }
+        else
+        {
+            colour_count++;
 
-        TempCarCols[colour_count] = temp_col;
-        MenuNumber[id]->CarColsNum[colour_count] = temp_col_num;
-        colour_count++;
-        num = 0;
+            if (colour_count >= 128)
+            {
+                TempCarCols[num] = temp_col;
+                MenuNumber[id]->CarColsNum[num] = temp_col_num;
+                num++;
+                colour_count = 0;
+            }
+        }
     }
 }
-#endif
 
 uint8 CMenuSystem::GetCarColourFromGrid(uint8 id, uint8 col_id)
 {

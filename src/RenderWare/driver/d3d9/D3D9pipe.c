@@ -482,10 +482,8 @@ _rwD3D9EnableClippingIfNeeded(void *object, RwUInt32 type)
     RwD3D9SetRenderState(D3DRS_CLIPPING, (inside == FALSE));
 }
 
-#ifdef NONMATCHING
-/* Frame and registers: the original keeps 0 in edi from the pixel shader test on (for the pushes of 0, and as the unlit
-   path's alpha flag), and keeps the dither and shade mode in the slots of the flags and object arguments (8 bytes of
-   locals against cl's 0xc); the code is otherwise the same */
+/* The unlit path's alpha flag is cleared just before its loop, which leaves the zero VC6 keeps in edi free for the
+   pushes of 0 before it; renderFlags is set before the calls that go with it */
 void
 _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -523,7 +521,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
         /* Nothing to light it with: draw it black, with the textures' alpha */
         RwUInt32 ditherEnable;
         RwUInt32 shadeMode;
-        RwBool alphaBlend = FALSE;
+        RwBool alphaBlend;
 
         RwD3D9GetRenderState(D3DRS_DITHERENABLE, &ditherEnable);
         RwD3D9GetRenderState(D3DRS_SHADEMODE, &shadeMode);
@@ -542,6 +540,8 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
         RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
 
         RwD3D9SetTexture(NULL, 0);
+
+        alphaBlend = FALSE;
 
         /* Get the instanced data */
         instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
@@ -638,19 +638,19 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
         }
         else if ((flags & rxGEOMETRY_MODULATE) && *((const RwUInt32 *)matcolor) != 0xffffffff)
         {
+            renderFlags = 2;
+
             RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR, ((((RwUInt32)matcolor->alpha) << 24) |
                                                        (((RwUInt32)matcolor->red) << 16) |
                                                        (((RwUInt32)matcolor->green) << 8) |
                                                        ((RwUInt32)matcolor->blue)));
-
-            renderFlags = 2;
         }
 
         if (material->texture && (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2)))
         {
-            RwD3D9SetTexture(material->texture, 0);
-
             renderFlags |= 1;
+
+            RwD3D9SetTexture(material->texture, 0);
         }
         else
         {
@@ -740,7 +740,6 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
         RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
     }
 }
-#endif
 
 void
 RxD3D9AllInOneSetInstanceCallBack(RxPipelineNode *node, RxD3D9AllInOneInstanceCallBack callback)

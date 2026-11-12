@@ -161,11 +161,9 @@ RwInt32 RwRasterRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectCo
     return plug;
 }
 
-/* FAKEMATCH (#563): lockMode is copied for nothing but to free its argument slot for palettePtr, which is where the
- * original (and the SDK's baraster.obj, stamped 48 build 9044) keeps it, and cl gives it a slot of its own otherwise */
-RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockModeArg)
+/* VC6 keeps palettePtr in lockMode's argument slot */
+RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode)
 {
-    RwInt32 lockMode = lockModeArg;
     RwUInt8 *palettePtr;
 
     if (RWSRCGLOBAL(stdFunc[rwSTANDARDRASTERLOCKPALETTE])(&palettePtr, raster, lockMode))

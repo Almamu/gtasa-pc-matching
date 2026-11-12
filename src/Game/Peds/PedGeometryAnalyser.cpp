@@ -176,6 +176,9 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 
 #ifdef NONMATCHING
 // the setup of the object branch differs: the original keeps the FLT_MAX vectors in stack slots and has a word test in ax
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
                                                                    CVector *corners)
 {
@@ -403,9 +406,9 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const C
         CVector vDir;
         vDir.FromSubtract(in_corners[i], in_center);
         normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
-        // FAKEMATCH (#1092): Android has -DotProduct(in_corners[i], normals[i]); without the parentheses the unrolled
-        // third round reloads ds after its fchs, where the original reloads it before the x term's faddp
-        ds[i] = -(DotProduct(normals[i], in_corners[i]));
+        // FAKEMATCH (#1092): Android has -DotProduct(in_corners[i], normals[i]), 40 bytes off here (the parentheses
+        // round the call this tag was first for are now DotProduct's own, in Vector.h)
+        ds[i] = -DotProduct(normals[i], in_corners[i]);
     }
 }
 
@@ -435,7 +438,11 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, CE
 
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CPointRoute::Get (5f1380) for this function,
 // so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// not gone through yet
+// Not gone through yet. (gd1) 0x1c35 bytes against 0x1c60, with every call in place: what's off from +34 on is the
+// frame (fInitialPedRadius at 74h where cl puts it at A0h, the ped's z kept at 58h where cl has 2Ch, ds one slot
+// lower in ours), and the first loop's start-side DotProduct summed x, y, z where the original sums z, y, x
+// (bracketing that call gives z, y, x but leaves the x term's operands swapped). The first loop is written as
+// Android has it, which gives the same bytes as the draft's ds[i] first.
 int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, const CVector &vStartPos, CEntity &entity,
                                                              const CVector &vTargetPos, CPointRoute &route,
                                                              int iForceDirection)
@@ -455,8 +462,8 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
 
     for (i = 0; i < 4; i++)
     {
-        const float fStartDist = ds[i] + DotProduct(normals[i], vStartPos);
-        const float fTargetDist = ds[i] + DotProduct(normals[i], vTargetPos);
+        const float fStartDist = DotProduct(normals[i], vStartPos) + ds[i];
+        const float fTargetDist = DotProduct(normals[i], vTargetPos) + ds[i];
         if (fStartDist > 0.0f && fTargetDist > 0.0f)
             return 0;
     }
@@ -929,6 +936,14 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 // (any grouping) are now 610+ bytes off
 // Also unchanged (p2d): every DotProduct call bracketed (all, each, f1 and f2's sums), a reference for normals[i], 9-24
 // valued dummy locals, the dead bStartIsInside/bEndIsInside and fTolerance/fStartLength dropped (any mix), wt hoisted.
+// Also tried (p3b): v1/v2 assigned whole after declaration or member by member, w as `v2 - v1` (16 bytes or worse).
+// Can't be dual: Steam's 610fd0 is another source, comparing fabs of the plane dot product with 0.001 (`fld st(0)`,
+// `fabs`), where 1.0 compares the dot product itself (du4, 2026-11-12).
+// (na3, 2026-11-12) #1988's parentheses round DotProduct's return took this to 50 bytes: every dot product then sums
+// z, y, x. The two fDot calls in parentheses of their own bring it back to the 16 above (f1 and f2 still z, y, x
+// against the original's x, y, z); swapping or bracketing f1, f2 or t's calls, or f1 and f2 written out in three
+// orders with fDot in five forms (610+), are no better.
+// (na6, 2026-11-12) Not the valued-locals count: 0 to 63 `int zzN = 0;` probes at the top of the body all stay 16 bytes.
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {
@@ -980,7 +995,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
 
         if (iSide1 > 0)
         {
-            const float fDot = DotProduct(normals[i], w);
+            const float fDot = (DotProduct(normals[i], w));
             if (fDot > 0.001f)
             {
                 const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
@@ -991,7 +1006,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
         }
         else if (iSide2 > 0)
         {
-            const float fDot = DotProduct(normals[i], w);
+            const float fDot = (DotProduct(normals[i], w));
             if (fDot > 0.001f)
             {
                 const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
@@ -1250,13 +1265,9 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
     return pNearestPed;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPedIntelligence::GetNearbyVehicles'
-// out-of-line copy (5f1350), which only it emits. Its own asm stays linked.
-// The two scanner loops match but for registers: the original keeps vStart in ebx and the counters in ebp, and this
-// swaps them because bClear takes bl. The original has no flag left in the last loop: it tests the counter at the top
-// against (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1 and leaves straight from each failed test.
-// Writing those tests as returns in a for loop fixes the registers (190-238 bytes off), but cl then rotates the loop
-// behind a guard. The fRadius local loads the radius once, as the original does
+// The last loop counts at its top against (int)(...) + 1, as the original does: with Android's `<=` and the count at
+// the bottom, cl keeps bClear in bl and swaps vStart's and the counters' registers through the whole function. The
+// fRadius local loads the radius once, as the original does
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
 {
     vClearTarget = vTarget;
@@ -1327,9 +1338,10 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     const float fRadius = ms_fPedNominalRadius;
     wInitial *= fRadius;
     int nCountLoops = 0;
-    const int iMaxCountLoops = (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius);
-    while (!bClear && nCountLoops <= iMaxCountLoops)
+    const int iMaxCountLoops = (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1;
+    while (!bClear && nCountLoops < iMaxCountLoops)
     {
+        nCountLoops++;
         CVector w;
         w.FromSubtract(vStart, vClearTarget);
         const float f2 = w.MagnitudeSqr();
@@ -1343,13 +1355,13 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
         }
         else
             bClear = true;
-        nCountLoops++;
     }
 }
 
 bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
 {
-    CVector vDiff = vPos - entity.GetPosition();
+    CVector vDiff;
+    vDiff.FromSubtract(vPos, entity.GetPosition());
     // FAKEMATCH (#454): Android has vDiff.MagnitudeSqr(), which cl sums z, x, y here; written out (the same sum as the
     // inline's body) it sums z, y, x as the original does
     const float f2 = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
@@ -1361,8 +1373,7 @@ bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector 
         ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
         for (int i = 0; i < 4; i++)
         {
-            float f = DotProduct(normals[i], vPos);
-            f += ds[i];
+            const float f = DotProduct(vPos, normals[i]) + ds[i];
             if (f < 0.0f)
                 return true;
         }

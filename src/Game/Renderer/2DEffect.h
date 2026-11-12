@@ -275,14 +275,18 @@ public:
     {
         if (!m_bUseList)
             return true;
+        bool b = false;
         for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
         {
             // the model index first: CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect
             // compares `cmp ecx, [esi + eax*4]`
             if (iModelIndex == m_userTypes[i])
-                return true;
+            {
+                b = true;
+                break;
+            }
         }
-        return false;
+        return b;
     }
     // !m_bUseList first, as in IsUserModel: CAttractorScanner::GetNearestPedNotUsingAttractor tests it again after
     // IsUserModel's loop (cmp byte ptr [eax + 20h]), where Android's has no test. The result in a local, as PC's copy
@@ -419,6 +423,6 @@ inline uint32 RpGeometryGetNum2dEffects(RpGeometry *pGeom)
 
 inline C2dEffect *RpGeometryGet2dEffect(RpGeometry *pGeom, uint32 index)
 {
-    uint8 *pData = *RWPLUGINOFFSET(uint8 *, pGeom, g2dEffectPluginOffset);
-    return &((C2dEffect *)(pData + 4))[index];
+    C2dEffect *pEffects = (C2dEffect *)(*RWPLUGINOFFSET(uint8 *, pGeom, g2dEffectPluginOffset) + 4);
+    return &pEffects[index];
 }

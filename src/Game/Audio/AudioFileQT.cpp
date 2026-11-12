@@ -296,9 +296,24 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) Also no change: `long err` for the whole function (8 off), `track == NULL`, and an if/else for
+// the media test (19 off).
+// Also tried (tiny3, 2026-11-12): what gives `mov eax, 0xfffff827` is a returned variable merged from two arms
+// (`if (!track) result = invalidTrack; else {...; result = err;} return result;`), but then the last return becomes
+// `mov eax, esi` where the original has `mov ax, si` (8 off). Also no change: `OSErr err = noErr`, Track/Media
+// locals declared at the top (Apple's sample style), a positive track test with the error last, `if (!track) err =
+// invalidTrack; if (err != noErr) return err;`, and the success path nested under `if (err == noErr)`.
+// Also tried (gp3b, 2026-11-12, batch variants): every gen.py generator (else wrap/unwrap, swaps, call brackets, 1-8
+// valued-locals probes) and ten more return spellings (`return err = invalidTrack;`, -2009, -2009L, 0xFFFFF827,
+// unsigned short/char casts, a block-scope OSErr or int local, `invalidTrack + (long)track`): all `mov ax`. `if
+// (!track) err = invalidTrack; else {...} return err;` gives `mov esi, 0xfffff827; mov ax, si` (2 off): cl tail-
+// duplicates the shared return but doesn't fold the constant into eax as the original does.
 // 3 bytes off: the original returns invalidTrack with mov eax, cl with mov ax. Not a crack rewrite (cmpexe.py: both
 // exes have it). Tried (2026-11-11): a cast, `err = invalidTrack; return err;`, a separate local, `track == NULL`, the
 // track test turned round with one shared or two returns: still mov ax
+// Also tried (p2c, 2026-11-12): a `long` local, `(long)`/`(int)` casts, `-2009L`, `invalidTrack + 0`, a ternary, and
+// a shared `bail:` return (`err = invalidTrack; goto bail;`) or if/else forms that return err once: the goto keeps
+// esi and returns through `mov ax, si` (63 bytes), the others are worse.
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
 {
     FSSpec file;

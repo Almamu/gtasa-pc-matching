@@ -1141,7 +1141,7 @@ void CVehicle::CustomCarPlate_TextureDestroy()
     }
 }
 
-bool CVehicle::CanBeDeleted() const
+Bool8 CVehicle::CanBeDeleted() const
 {
     if (m_nNumGettingIn != 0)
         return false;
@@ -1247,7 +1247,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
         if (nWheelDamage == 1)
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstBikeSpeedMax) *
-                                    CGeneral::GetRandomNumberInRange(fBurstBikeTyreMod * -1.0f, fBurstBikeTyreMod);
+                                    CGeneral::GetRandomNumberInRange((fBurstBikeTyreMod * -1.0f), fBurstBikeTyreMod);
     }
 
     if (bDriving)
@@ -3259,6 +3259,10 @@ void CVehicle::SetDriver(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) A small test of this shape gives the same: cl puts `mov ecx, offset g_fx` ahead of `push this`
+// only for AddWheelSpray, the callee it can share between two branches (it merged them into one call there), and push
+// then mov for the calls made once, as with CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask's
+// constructor (TaskBasic.cpp).
 // 4 bytes: before both AddWheelSpray calls the original pushes `this` and then sets ecx to g_fx, where this sets ecx
 // first (the other AddWheel* calls come out in the original's order)
 // Also tried (2026-11-11): TRUE, 1 or bWheelInWater for the spray's `true`, a cast on this or bWheelsSpinning: no
@@ -4532,6 +4536,9 @@ static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): A
 // original stores 0 before the `je`). Still off (0x14 bytes short): pPad is in ebx in the original (edi here), some
 // products are in another order (DODO's rudder force: time step, magnitude, turn mass) and several CVector
 // temporaries sit at other stack slots.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                              float fThrottleControl)
 {

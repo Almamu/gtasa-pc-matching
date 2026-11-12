@@ -5760,6 +5760,9 @@ static float CEMENT_ROT_SPEED_MULT = 0.02f;
    operand order that neither order of the source changes). PC's
    data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
    21, 0 and 22 where Android has CAR_MISC_B, C and D */
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CAutomobile::PreRender()
 {
     CVector SirenCoors, SirenCoorsL, SirenCoorsR;
@@ -6689,6 +6692,14 @@ public:
 
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
+// FAKEMATCH (#1985): DotProduct without the parentheses round Vector.h's return, for the roll test below: with them
+// the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] * m_fLineLength[i], where
+// the original loads the member first (any one of the function's two dot products unbracketed gives it)
+inline float DotProductUnbracketed(const CVector &v1, const CVector &v2)
+{
+    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
+
 /* PC's: the rhino's three passes are skipped during a replay; the hydraulics test checks its three flags one at a time,
    the geometry flag first; the hydraulic force is multiplied in both arms; the speed tests take CMaths::Abs of the
    forward speed again (an out-of-line call); the wheel ratio loops compare with BILLS_EXTENSION_LIMIT and the roll's
@@ -6848,7 +6859,7 @@ void CAutomobile::ProcessSuspension()
     if (fRoll != -1111.1f)
     {
         CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        if (CMaths::Abs(DotProduct(GetMatrix().GetRight(), vecTempRight)) < 0.6f)
+        if (CMaths::Abs(DotProductUnbracketed(GetMatrix().GetRight(), vecTempRight)) < 0.6f)
         {
             CVector vecRollForce = fRollForce * fRoll * m_fTurnMass * GetMatrix().GetUp();
             CVector vecRollPoint =
@@ -8193,8 +8204,7 @@ void CAutomobile::ProcessControl()
             float fYRotationResistance = CMaths::Pow(HYDRAULIC_Y_ROTATION_DAMPING, CTimer::GetTimeStep());
             float fYRotationSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
             float fYRotationDampForce =
-                (fYRotationResistance /
-                 (1.0f + HYDRAULIC_Y_ROTATION_SPEED_DAMPING * fYRotationSpeed * fYRotationSpeed));
+                fYRotationResistance / (1.0f + HYDRAULIC_Y_ROTATION_SPEED_DAMPING * fYRotationSpeed * fYRotationSpeed);
             fYRotationDampForce = CMaths::Pow(fYRotationDampForce, CTimer::GetTimeStep());
             fYRotationDampForce = fYRotationSpeed * fYRotationDampForce - fYRotationSpeed;
 

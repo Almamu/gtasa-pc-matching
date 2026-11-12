@@ -12,7 +12,7 @@ static RwUInt32 QuantDepth = 6;
 /* splice[v] spreads v's QuantDepth bits one per nibble, most significant bit in the lowest nibble */
 static OctantMap splice[256];
 
-void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf);
+static void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf);
 
 void RwPalQuantSetMaxDepth(RwUInt32 depth)
 {
@@ -50,10 +50,7 @@ static _rwPalQuantOctNode *CreateCube(RwPalQuant *pq)
     return (_rwPalQuantOctNode *)RwFreeListAlloc(pq->cubefreelist, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
 }
 
-/* FAKEMATCH (#1649): AllocateToLeaf and CountLeafs are static in the SDK's object, and only called from
-   RwPalQuantAddImage and RwPalQuantResolvePalette, which are still asm or drafts: cl only emits a static once its caller is
-   compiled, and gives it a register convention the SDK's compiler doesn't */
-_rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
+static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
     if (depth == 0)
     {
@@ -76,7 +73,7 @@ _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, Oct
     return AllocateToLeaf(pq, root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
 }
 
-RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
+static RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
 {
     RwInt32 n = 0;
 
@@ -100,20 +97,30 @@ RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
     return n;
 }
 
-/* FAKEMATCH (#1649): assignindex, addvolume, StatsAdd, FindBestCut and CalcNodeWeights are static in the SDK's object,
-   and only called from RwPalQuantResolvePalette and each other, like AllocateToLeaf */
-void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
+/* The helpers are all static, as in the SDK's object. Their callers' drafts (assignindex, addvolume,
+   RwPalQuantResolvePalette, RwPalQuantMatchImage) are compiled in the matching build too, though not linked, so that
+   VC6 emits the statics only they call (#1649); FindBestCut also needs addvolume's body ahead of it, see there */
+static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
                _rwPalQuantLeafNode *volume);
-void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
+static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
-#ifdef NONMATCHING
-/* Drafts. assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
+/* (na12, 2026-11-12) Also unchanged: width as RwUInt32 (the original's lea is width + origin, VC6's origin + width) */
+/* (rw6a) A batch over every order of the col0 and col1 statements, width set where declared, at the top or after the
+   root test, `width = 1; width <<= depth;`, the sums as origin + width, width + origin or from col0, and origin used
+   as the parameter: the same 2 instructions */
+/* (rw5b) Also unchanged: (1 << depth) written into each sum (either side) instead of width, bracketed sums, the
+   corners read as *(origin + n); width worked out before the corners are copied makes the frame 0x20 */
+/* (rw4) Under VC6 still the two lea base/index swaps (2 instructions); left, as #1928 found VC6's swaps follow the
+   function's registers rather than the address form */
+/* Drafts, compiled in the matching build too (see above). assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
    lea [edx + eax] (width + origin, node.col0 + width, static, and origin used straight from the argument don't change
-   it). The node's corners as a box and the corner copied from origin before width is worked out got the rest.
+   it). The node's corners as a box and the corner copied from origin before width is worked out got the rest. Also
+   unchanged: width worked out first, col0 and col1 interleaved, width + origin in some of the four, a loop for the
+   corners, and col1 summed from col0.
 
    Gives every leaf under root inside region the palette index palIndex. origin is the node's corner, in the colour
    space of QuantDepth bits a channel, and the node is 1 << depth wide */
-void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 depth, _rwPalQuantRGBABox *region,
+static void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 depth, _rwPalQuantRGBABox *region,
                  RwInt32 palIndex)
 {
     RwInt32 *origin = originArg;
@@ -168,46 +175,60 @@ void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 depth, _r
     }
 }
 
-#endif
-
+/* (rw4) Under VC6: 148 instructions off, frame 0x20 against the original's 0x28 (Android's addvolume is another
+   version, with dr..dA locals and a depth test, so it doesn't carry over) */
+/* (rw24) With the node as a box, col0 copied from origin and col1 = origin + width, as assignindex's draft has it,
+   every instruction is the original's but where the corners are summed (12 instructions): the original sums the
+   first three with lea [width + origin] and the last with add on width, VC6 sums the third onto origin's register
+   first and the others with lea [origin + width]. width + origin, width worked out before the copies, col1 from col0,
+   col1 first, the copies interleaved or origin[3] first don't do better. With the corner and origin's components in
+   scalars the frame is right too, but 69 instructions are off. FindBestCut still matches with the box under VC6. */
 /* A draft, but outside NONMATCHING: FindBestCut matches only while this body is compiled in the file, as cl then
-   knows which registers addvolume uses (FAKEMATCH #1649, as ExtractNodes). It differs from the original in its frame
+   knows which registers addvolume uses. It differs from the original in its frame
    and registers: the original keeps the node's far corner in locals and three of region->col1 in the slots of depth,
    region and a local, and cl the reverse (398 bytes). Writing the node's corners as a box, with origin copied to a
    local as in assignindex, gets closer to the original's slots but not its registers, and FindBestCut doesn't match
    with that body.
 
    Adds the stats of the leaves under root inside region to volume */
-void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
+static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
                _rwPalQuantLeafNode *volume)
 {
     RwInt32 width;
     RwInt32 i;
+    _rwPalQuantRGBABox node;
 
     if (!root)
     {
         return;
     }
 
+    node.col0[0] = origin[0];
+    node.col0[1] = origin[1];
+    node.col0[2] = origin[2];
+    node.col0[3] = origin[3];
     width = 1 << depth;
+    node.col1[0] = origin[0] + width;
+    node.col1[1] = origin[1] + width;
+    node.col1[2] = origin[2] + width;
+    node.col1[3] = origin[3] + width;
 
-    if (origin[0] + width - region->col0[0] <= 0 || origin[1] + width - region->col0[1] <= 0 ||
-        origin[2] + width - region->col0[2] <= 0 || origin[3] + width - region->col0[3] <= 0)
+    if (node.col1[0] - region->col0[0] <= 0 || node.col1[1] - region->col0[1] <= 0 || node.col1[2] - region->col0[2] <= 0 ||
+        node.col1[3] - region->col0[3] <= 0)
     {
         return;
     }
 
-    if (origin[0] - region->col1[0] >= 0 || origin[1] - region->col1[1] >= 0 || origin[2] - region->col1[2] >= 0 ||
-        origin[3] - region->col1[3] >= 0)
+    if (node.col0[0] - region->col1[0] >= 0 || node.col0[1] - region->col1[1] >= 0 || node.col0[2] - region->col1[2] >= 0 ||
+        node.col0[3] - region->col1[3] >= 0)
     {
         return;
     }
 
     /* All of the node is inside: its stats are its branch's sum */
-    if (origin[0] - region->col0[0] >= 0 && origin[1] - region->col0[1] >= 0 && origin[2] - region->col0[2] >= 0 &&
-        origin[3] - region->col0[3] >= 0 && region->col1[0] - (origin[0] + width) >= 0 &&
-        region->col1[1] - (origin[1] + width) >= 0 && region->col1[2] - (origin[2] + width) >= 0 &&
-        region->col1[3] - (origin[3] + width) >= 0)
+    if (node.col0[0] - region->col0[0] >= 0 && node.col0[1] - region->col0[1] >= 0 && node.col0[2] - region->col0[2] >= 0 &&
+        node.col0[3] - region->col0[3] >= 0 && region->col1[0] - node.col1[0] >= 0 && region->col1[1] - node.col1[1] >= 0 &&
+        region->col1[2] - node.col1[2] >= 0 && region->col1[3] - node.col1[3] >= 0)
     {
         StatsAdd(volume, volume, &root->Leaf);
         return;
@@ -231,7 +252,7 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 }
 
 /* dst = a + b: the weights and colours add, and the variance gains the spread of the two means */
-void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b)
+static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b)
 {
     RwReal var;
 
@@ -282,9 +303,9 @@ static void sub_80ba30_inline(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, 
 }
 
 /* Halves cube along dir until the two sides' variances balance, keeping the cut with the least total in cut[dir].
-   FAKEMATCH (#1649): matches only with addvolume's draft compiled ahead of it in this file; without a body for
-   addvolume cl gives it another frame and registers */
-RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, RwInt32 dir, RwInt32 *cut,
+   It matches only with addvolume's draft compiled ahead of it in this file; without a body for addvolume VC6 gives it
+   another frame and registers */
+static RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, RwInt32 dir, RwInt32 *cut,
                    _rwPalQuantLeafNode *whole)
 {
     _rwPalQuantRGBABox infcube;
@@ -344,7 +365,7 @@ RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, RwInt32 d
 /* Sums the leaves' stats up the tree, turning each leaf's from its low bits to the whole colour on the way, and
    returns root's, or NULL. The NULL result in a local set at the top gets the original's xor eax, eax on entry and the
    shared epilogue, where returning NULL straight away doesn't */
-_rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, RwInt32 depth)
+static _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, RwInt32 depth)
 {
     _rwPalQuantLeafNode *result = NULL;
 
@@ -404,9 +425,7 @@ _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *origin, R
     return result;
 }
 
-/* FAKEMATCH (#1649): static in the SDK's object (as the rest of #1649's helpers), but its only caller, RwPalQuantAddImage,
-   is a draft, and a static that only drafts call is dropped from the matching build */
-void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
+static void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
 {
     RwUInt8 mask;
     RwRGBA low;
@@ -430,11 +449,16 @@ void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
 }
 
 
-#ifdef NONMATCHING
-/* The code and frame are the original's in shape, with AllocateToLeaf's first level inlined, but the original computes
-   the shift with mov eax, 8 / sub eax, edx and loads each pixel's red first, where cl 13 gave mov al, 8 / sub al, dl and
-   loaded green first, so the registers differed (588 bytes). A shift local (RwUInt8 or int), & 0xff, temporaries for
-   the four channels, a depth local, the Octs in one expression or four statements, and a helper for it didn't help */
+/* The pixel's octant address at every level of the tree (Android's GetOctAdr), inlined into RwPalQuantAddImage */
+static OctantMap GetOctAdr(RwRGBA *c)
+{
+    int cs = 8 - QuantDepth;
+
+    return (splice[c->red >> cs] << 3) | (splice[c->green >> cs] << 2) | (splice[c->blue >> cs] << 1) |
+           splice[c->alpha >> cs];
+}
+
+/* AllocateToLeaf's first level is inlined */
 void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
 {
     RwInt32 stride = img->stride;
@@ -460,10 +484,7 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
                     OctantMap Octs;
                     _rwPalQuantOctNode *leaf;
 
-                    Octs = splice[color->red >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->green >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->blue >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->alpha >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = GetOctAdr(color);
                     leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
 
                     LeafAddPixel(&leaf->Leaf, color, weight);
@@ -487,10 +508,7 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
                     OctantMap Octs;
                     _rwPalQuantOctNode *leaf;
 
-                    Octs = splice[color->red >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->green >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->blue >> (RwUInt8)(8 - QuantDepth)];
-                    Octs = (Octs << 1) | splice[color->alpha >> (RwUInt8)(8 - QuantDepth)];
+                    Octs = GetOctAdr(color);
                     leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
 
                     LeafAddPixel(&leaf->Leaf, color, weight);
@@ -503,12 +521,8 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight)
         }
     }
 }
-#endif
 
-/* FAKEMATCH (#1649): static in the SDK's object, like AllocateToLeaf. It matches only while RepresentativeColor is a
-   draft: once cl has compiled that in this file, it keeps nodeIndex in edx across the call, as it knows which registers
-   the callee uses, where the original saves ebx and keeps it there */
-RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 nodeIndex, RwInt32 depth)
+static RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 nodeIndex, RwInt32 depth)
 {
     if (root)
     {
@@ -532,7 +546,8 @@ RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 nodeInde
     return nodeIndex;
 }
 
-#ifdef NONMATCHING
+/* A draft, compiled in the matching build for the statics only it calls (#1649) */
+/* (rw4) Under VC6: 370 of 386 instructions off, frame 0x5c against the original's 0x68; not tried further */
 /* Picks at most maxcols colours: every leaf's, if there are few enough, or else the means of maxcols boxes cut out of
    the colour space, each cut taken from the box with the most variance, along the channel that leaves the least.
    Returns the number of colours.
@@ -661,24 +676,18 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
 
     return maxcols;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Drafts. RepresentativeColor: the original loads each channel and multiplies it by the scale on the stack (fld [mem];
-   fmul st(1)), where cl 13 copies the scale and multiplies it by the channel (fld st; fmul [mem]), whichever way round the
-   product is written (#431's float product order), and its fnstcw slot is at [esp+2], not [esp]. VC6 (#1832) has the
-   slot right but still copies the scale (fld st(0); fmul [mem]), whichever way round the product is written */
-void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
+/* RepresentativeColor matches under VC6 with the scale applied by RwRGBARealScale (the SDK macro's brackets make VC6 load
+   each channel and multiply it by the scale on the stack, as the original does), and each channel clamped by storing
+   255 and then storing the value if it's below that */
+static void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
 {
     RwReal scale;
     RwRGBAReal ac;
     RwInt32 red, green, blue, alpha;
 
     scale = 1.0f / Leaf->weight;
-    ac.red = scale * Leaf->ac.red;
-    ac.green = scale * Leaf->ac.green;
-    ac.blue = scale * Leaf->ac.blue;
-    ac.alpha = scale * Leaf->ac.alpha;
+    RwRGBARealScale(&ac, &Leaf->ac, scale);
 
     /* undo the weighting of red and blue that LeafAddPixel applied */
     ac.red *= 1.9632107f;
@@ -689,18 +698,22 @@ void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
     blue = RwInt32FromRealMacro(ac.blue * 255.99f);
     alpha = RwInt32FromRealMacro(ac.alpha * 255.99f);
 
-    color->red = (RwUInt8)((red < 255) ? red : 255);
-    color->green = (RwUInt8)((green < 255) ? green : 255);
-    color->blue = (RwUInt8)((blue < 255) ? blue : 255);
-    color->alpha = (RwUInt8)((alpha < 255) ? alpha : 255);
+    color->red = 255;
+    if (red < 255)
+        color->red = (RwUInt8)red;
+    color->green = 255;
+    if (green < 255)
+        color->green = (RwUInt8)green;
+    color->blue = 255;
+    if (blue < 255)
+        color->blue = (RwUInt8)blue;
+    color->alpha = 255;
+    if (alpha < 255)
+        color->alpha = (RwUInt8)alpha;
 }
 
-#endif
-
-/* FAKEMATCH (#1649): static in the SDK's object, like the rest of #1649's helpers, but its only caller,
-   RwPalQuantMatchImage, is a draft. Android's form, with a result local; VC6 makes the recursion a tail call as the
-   original does */
-RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
+/* Android's form, with a result local; VC6 makes the recursion a tail call as the original does */
+static RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
     RwUInt8 result;
 
@@ -716,18 +729,12 @@ RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
     return result;
 }
 
-#ifdef NONMATCHING
-#define PALQUANTOCTS(_color) \
-    (Octs = splice[(_color)->red >> (RwUInt8)(8 - QuantDepth)], \
-     Octs = (Octs << 1) | splice[(_color)->green >> (RwUInt8)(8 - QuantDepth)], \
-     Octs = (Octs << 1) | splice[(_color)->blue >> (RwUInt8)(8 - QuantDepth)], \
-     Octs = (Octs << 1) | splice[(_color)->alpha >> (RwUInt8)(8 - QuantDepth)])
-
+/* A draft, compiled in the matching build for GetIndex, the static only it calls (#1649) */
 #define MATCHPACKED(_color) \
     { \
         RwRGBA *color = _color; \
 \
-        PALQUANTOCTS(color); \
+        Octs = GetOctAdr(color); \
         nodeIndex = GetIndex(pq->root, Octs, QuantDepth); \
         if (x & 1) \
         { \
@@ -740,11 +747,19 @@ RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
         } \
     }
 
+/* (rw7) 30 instructions off: the unpacked 32-bit loop passes srcLinePixels++ to GetOctAdr directly (its red/green loads
+   were swapped through a color local). Left: the packed store, where the original loads *dstLinePixels before the
+   x & 1 test and loads it again in the else; the byte read into a local first hoists it but VC6 then reuses it in the
+   else (36 forms of both arms with the local, *p or p[0], tried) */
+/* (rw4) 34 instructions off (from 100) with GetOctAdr inlined as Android writes it (as RwPalQuantAddImage does): left is
+   the packed branch, where the original loads *dstLinePixels into bl ahead of the x & 1 test and reloads it in the
+   else, and the 32-bit loops' register choice. Unchanged: the test negated, a pointer local for dstLinePixels, the
+   else written as an xor, a ?: store, the step as += x & 1, `dstPacked` without == TRUE, Android's unused maxcol */
 /* Gives each of img's pixels the palette index of its colour's leaf, into dstpixels, two to a byte if dstPacked.
    Draft, from Android's _rwPalQuantMatchImage with PC's QuantDepth (0x4f4 bytes against 0x510): the flow is the
-   original's, with GetIndex inlined one level, but as in RwPalQuantAddImage the original works out the shift with
-   mov edx, 8 / sub edx, edi from QuantDepth loaded for each pixel, where cl has mov bl, 8 / sub bl, cl, and the
-   registers differ from there; the original also keeps x and dstLinePixels in the slots of dstPacked and dstdepth */
+   original's, with GetIndex inlined one level; the original works out the shift with mov edx, 8 / sub edx, edi from
+   QuantDepth loaded for each pixel (GetOctAdr's int cs gives that), and keeps x and dstLinePixels in the slots of
+   dstPacked and dstdepth */
 void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdepth, RwBool dstPacked, RwPalQuant *pq,
                           RwImage *img)
 {
@@ -819,7 +834,7 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
                     {
                         RwRGBA *color = &palette[*srcLinePixels++];
 
-                        PALQUANTOCTS(color);
+                        Octs = GetOctAdr(color);
                         nodeIndex = GetIndex(pq->root, Octs, QuantDepth);
                         *dstLinePixels++ = nodeIndex;
                     }
@@ -840,9 +855,7 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
                     width = img->width;
                     while (width--)
                     {
-                        RwRGBA *color = srcLinePixels++;
-
-                        PALQUANTOCTS(color);
+                        Octs = GetOctAdr(srcLinePixels++);
                         nodeIndex = GetIndex(pq->root, Octs, QuantDepth);
                         *dstLinePixels++ = nodeIndex;
                     }
@@ -855,7 +868,6 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
         }
     }
 }
-#endif
 
 RwBool RwPalQuantInit(RwPalQuant *pq)
 {

@@ -130,6 +130,7 @@ public:
     Int16 m_LastUsedGlobalSpeechContext;
     UInt32 m_NextTimeCanSayPain[19];
     CAEPedSpeechAudioEntity();
+    ~CAEPedSpeechAudioEntity() {}
     void AddAudioEvent(tAudioEvent);
     Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay, float Probability,
                       Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);

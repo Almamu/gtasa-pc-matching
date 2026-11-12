@@ -9,20 +9,14 @@
 
 void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt);
 
-#ifdef NONMATCHING
-// Only the x of the first sum differs: the original multiplies by ab.x from its stored copy (fst, then fmul [esp+0xc]) and this
-// by the copy on the x87 stack, with the size following from that. y and z are worked out again for that sum in both.
-// Also tried (nr2): Android's text (100 bytes: it recomputes nothing), the length as its own statement, the division
-// split, the dot product's terms either way round, 1-6 valued dummy locals and both parentheses searches.
-// Also tried (p2d): Android's dot product in both term orders and operand orders, with RwV3dDotProduct or written out,
-// in one statement or with the length first (all 100 bytes); an RwV3dSub'd ap or CVector differences (166 to 308).
+// The dot product works each difference out again (cl reuses ab's x from its stored copy, as the original does).
 void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt)
 {
     RwV3d ab;
     RwV3dSub(&ab, lineB, lineA);
 
     float d = ((pt->z - lineA->z) * (lineB->z - lineA->z) + (pt->y - lineA->y) * (lineB->y - lineA->y) +
-               (pt->x - lineA->x) * ab.x) /
+               (pt->x - lineA->x) * (lineB->x - lineA->x)) /
               (ab.z * ab.z + ab.y * ab.y + ab.x * ab.x);
 
     if (d < 0.0f)
@@ -34,7 +28,6 @@ void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt)
     res->y = lineA->y + (lineB->y - lineA->y) * d;
     res->z = lineA->z + (lineB->z - lineA->z) * d;
 }
-#endif
 
 FxInfo_c::~FxInfo_c()
 {

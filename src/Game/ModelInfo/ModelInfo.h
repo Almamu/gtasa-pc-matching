@@ -66,6 +66,7 @@ public:
     static Bool8 IsBmxModel(int32 index);
     static Bool8 IsTrailerModel(int32 index);
     static int32 IsVehicleModelType(int32 index);
+    static void ReInit2dEffects();
     static void ShutDown();
     static CColModel &GetColModel(int32 i);  // defined after the class: needs CBaseModelInfo
     static CBoundingBox &GetBoundingBox(int32 i);  // defined after the class: needs CBaseModelInfo

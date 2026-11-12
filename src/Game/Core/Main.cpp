@@ -23,6 +23,10 @@
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
 
+// a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
+#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
+#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
+
 // What Main.cpp only calls, for classes whose own headers don't have these yet
 class C2dEffect { public: static bool PluginAttach(); };
 class CBirds { public: static void Render(); };
@@ -38,17 +42,6 @@ public:
 };
 class CCollisionPlugin { public: static bool PluginAttach(); };
 class CCoronas { public: static void Render(); static void RenderReflections(); static void RenderSunReflection(); };
-class CCredits
-{
-public:
-    static bool bCreditsGoing;
-    static void RenderCredits();
-    static void Render()
-    {
-        if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
-            RenderCredits();
-    }
-};
 class CCustomBuildingRenderer { public: static RwBool PluginAttach(); };
 class CDarkel { public: static void DrawMessages(); };
 class CDebug { public: static void DebugDisplayTextBuffer(); };
@@ -59,6 +52,7 @@ class CHeli
 {
 public:
     static int32 NumberOfSearchLights;
+    static UInt32 GetNumberOfHeliSearchLights() { return NumberOfSearchLights; }
     static void Pre_SearchLightCone();
     static void Post_SearchLightCone();
     static void RenderAllHeliSearchLights();
@@ -106,7 +100,20 @@ class CTheScripts
 {
 public:
     static UInt16 NumberOfScriptSearchLights;
+    static UInt16 GetNumberOfSearchLights() { return NumberOfScriptSearchLights; }
     static void RenderAllSearchLights();
+};
+// after CHeli and CTheScripts: the original emits their inline copies first (Heli.h and script.h before credits.h)
+class CCredits
+{
+public:
+    static bool bCreditsGoing;
+    static void RenderCredits();
+    static void Render()
+    {
+        if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
+            RenderCredits();
+    }
 };
 class CTxdStore { public: static bool PluginAttach(); };
 class CUserDisplay { public: static COnscreenTimer OnscnTimer; };
@@ -118,6 +125,7 @@ public:
     static RwBool PluginAttach();
     static void RenderReallyDrawLastObjects();
     static void RenderWeaponPedsForPC();
+    static void ResetWeaponPedsForPC() { ms_weaponPedsForPC.Clear(); }
     static void SetRenderWareCamera(RwCamera *pCamera);
 };
 class CWaterCannons { public: static void Render(); };
@@ -247,6 +255,12 @@ RwBool RwGrabScreen(RwCamera *camera, RwChar *filename)
         return rt;
     }
     return FALSE;
+}
+
+// Android returns ms_bTakePhoto as it is; the original normalises it (test al, al / setne al), as this form does
+bool TakeJPegPhoto(RwCamera *pCamera)
+{
+    return CWeapon::ms_bTakePhoto ? true : false;
 }
 
 bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
@@ -420,8 +434,8 @@ gColourBottom.alpha = 255;
 
     DefinedState();
 
-    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
-    Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+    Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
     CMovingThings::Render_BeforeClouds();
 
@@ -433,8 +447,8 @@ gColourBottom.alpha = 255;
 
     DefinedState();
 
-    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
-    Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+    Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void *)rwFOGTYPELINEAR);
@@ -475,7 +489,7 @@ gColourBottom.alpha = 255;
     CRopes::Render();
     CVehicleRecording::Render();
 
-    if (CHeli::NumberOfSearchLights || CTheScripts::NumberOfScriptSearchLights)
+    if (CHeli::GetNumberOfHeliSearchLights() || CTheScripts::GetNumberOfSearchLights())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
@@ -718,7 +732,7 @@ void RenderEffects()
     CClouds::MovingFogRender();
     CClouds::VolumetricCloudsRender();
 
-    if (CHeli::NumberOfSearchLights || CTheScripts::NumberOfScriptSearchLights)
+    if (CHeli::GetNumberOfHeliSearchLights() || CTheScripts::GetNumberOfSearchLights())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
@@ -741,16 +755,10 @@ void RenderEffects()
     CPostEffects::Render();
 }
 
-#ifdef NONMATCHING
-// cl folds the scale and the distance into one constant, where the original multiplies by 1/448 (or 1/640) and then by
-// 180, 170 or 210 with both left apart. A division by 448.0f and locals for the distances fold just the same, and the
-// layout of the two weapons' branches can't be judged until they don't.
+// the scaled sizes go through HUD_X and HUD_Y: written out as `h / 2 + 170.0f * (h / 448.0f)`, cl does each sum's fiadd
+// after the first argument's push, and the macro's brackets round the product put it where the original has it
 void Render2dStuff()
 {
-    // volatile as the constant cl would fold them into isn't in the binary, and a draft has no constants of its own
-    volatile float fScaleY = 1.0f / 448.0f;
-    volatile float fScaleX = 1.0f / 640.0f;
-
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
@@ -784,39 +792,31 @@ void Render2dStuff()
     if ((weaponType == 34 || weaponType == 19) && bFirstPersonWeapon)
     {
         CRGBA black(0, 0, 0, 255);
-        CRect rect;
 
-        rect.right = RsGlobal.screenWidth;
-        rect.bottom = 0.0f;
-        rect.left = 0.0f;
         if (weaponType == 19)
         {
-            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight * fScaleY * 180.0f;
-            CSprite2d::DrawRect(rect, black);
-            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight * fScaleY * 170.0f;
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
+                                      RsGlobal.screenHeight / 2 - HUD_Y(180.0f)),
+                                black);
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(170.0f),
+                                      RsGlobal.screenWidth, RsGlobal.screenHeight),
+                                black);
         }
         else
         {
-            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight * fScaleY * 210.0f;
-            CSprite2d::DrawRect(rect, black);
-            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight * fScaleY * 210.0f;
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
+                                      RsGlobal.screenHeight / 2 - HUD_Y(210.0f)),
+                                black);
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(210.0f),
+                                      RsGlobal.screenWidth, RsGlobal.screenHeight),
+                                black);
         }
-        rect.left = 0.0f;
-        rect.right = RsGlobal.screenWidth;
-        rect.top = RsGlobal.screenHeight;
-        CSprite2d::DrawRect(rect, black);
-
-        rect.left = 0.0f;
-        rect.bottom = 0.0f;
-        rect.right = RsGlobal.screenWidth / 2 - RsGlobal.screenWidth * fScaleX * 210.0f;
-        rect.top = RsGlobal.screenHeight;
-        CSprite2d::DrawRect(rect, black);
-
-        rect.bottom = 0.0f;
-        rect.left = RsGlobal.screenWidth / 2 + RsGlobal.screenWidth * fScaleX * 210.0f;
-        rect.right = RsGlobal.screenWidth;
-        rect.top = RsGlobal.screenHeight;
-        CSprite2d::DrawRect(rect, black);
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - HUD_X(210.0f),
+                                  RsGlobal.screenHeight),
+                            black);
+        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + HUD_X(210.0f), 0.0f,
+                                  RsGlobal.screenWidth, RsGlobal.screenHeight),
+                            black);
     }
 
     AudioEngine.DisplayRadioStationName();
@@ -830,7 +830,6 @@ void Render2dStuff()
     CGarages::PrintMessages();
     RenderFontBuffer();
 }
-#endif
 
 void drawMenu()
 {
@@ -1019,15 +1018,15 @@ void Idle(void *param)
 
         DefinedState();
 
-        RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
-        Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+        RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+        Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
         CMirrors::RenderMirrorBuffer();
 
         RenderScene();
 
         CVisibilityPlugins::RenderWeaponPedsForPC();
-        CVisibilityPlugins::ms_weaponPedsForPC.Clear();
+        CVisibilityPlugins::ResetWeaponPedsForPC();
 
         RenderEffects();
 

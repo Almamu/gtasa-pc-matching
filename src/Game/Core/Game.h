@@ -58,7 +58,9 @@ public:
     static bool Init3(const char *pDatFile);
     static bool Initialise(const char *pDatFile);
     static void ReInitGameObjectVariables();
+    static void ReloadIPLs();
     static void Process();
+    static void GenerateTempPedAtStartOfNetworkGame();
     static bool CanSeeOutSideFromCurrArea();
     static bool CanSeeWaterFromCurrArea();
     static void TidyUpMemory(bool bMoveTextures, bool bWait);

@@ -3,7 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 743c40,src/Game/Weapons/WeaponInfo.cpp,??1CWeaponInfo@@QAE@XZ,matching,16,90,,,,
 743c50,src/Game/Weapons/WeaponInfo.cpp,?Shutdown@CWeaponInfo@@SAXXZ,matching,16,90,,,,
 743c60,src/Game/Weapons/WeaponInfo.cpp,?GetWeaponInfo@CWeaponInfo@@SAPAV1@W4eWeaponType@@C@Z,matching,112,90,,,,
-743cd0,src/Game/Weapons/WeaponInfo.cpp,?GetSkillStatIndex@CWeaponInfo@@SAHW4eWeaponType@@@Z,nonmatching,64,90,,,,
+743cd0,src/Game/Weapons/WeaponInfo.cpp,?GetSkillStatIndex@CWeaponInfo@@SAHW4eWeaponType@@@Z,matching,64,90,,,,
 743d10,src/Game/Weapons/WeaponInfo.cpp,?FindWeaponType@CWeaponInfo@@SA?AW4eWeaponType@@PBD@Z,matching,64,90,,,,
 743d50,src/Game/Weapons/WeaponInfo.cpp,?GetTargetHeadRange@CWeaponInfo@@QAEMXZ,matching,32,90,,,,
 743d70,src/Game/Weapons/WeaponInfo.cpp,?GetWeaponReloadTime@CWeaponInfo@@QAEHXZ,matching,128,90,,,,

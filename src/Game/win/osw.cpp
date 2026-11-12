@@ -356,6 +356,9 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // flags with mov ecx / and ecx, 1 / test cl, cl, and its two rwsprintf calls load their arguments in other registers
 // Also tried (n4b): the aspect tests as == chains in either order, (RwUInt8) or (RwBool) casts on the flag test: cl
 // gives the same code for all of them
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33).
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
@@ -3006,7 +3009,8 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     return DefWindowProcA(window, message, wParam, lParam);
 }
 
-// The original has the instance in esi, which WinMain decides: see there
+// The original has the instance in esi, which WinMain decides: see there. In the original LoadIconA is called first,
+// and esi is used without being saved (only edi is pushed)
 static BOOL InitApplication(HANDLE instance)
 {
     WNDCLASSA windowClass;
@@ -3035,7 +3039,10 @@ void InitialiseGame();
 void nullsub_58();
 
 // Not in NONMATCHING as CommandLineToArgv, which matches, is only emitted for it and takes its string in a register. The
-// frame is 0x10 bytes bigger here, and instance and argc are in each other's registers
+// frame is 0x10 bytes bigger here, and instance and argc are in each other's registers. The original calls SetWindowLongA
+// in two places (one for a full screen with unk_c92118 set, one with it clear) sharing one SetWindowPos call, as the
+// if/else below gives (211 differing instructions to 145, ignoring stack offsets); it also shares the title movie's
+// CreateVideoPlayer call between the two languages' arms, which this if/else doesn't (a ?: for the name gives a select)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 {
     int argc;
@@ -3096,7 +3103,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         return FALSE;
     }
 
-    if (unk_c92118 == 0 || PSGLOBAL(fullScreen))
+    if (unk_c92118)
+    {
+        if (PSGLOBAL(fullScreen))
+        {
+            SetWindowLongA((HWND)PSGLOBAL(m_field0), GWL_STYLE, WS_POPUP);
+            SetWindowPos((HWND)PSGLOBAL(m_field0), NULL, 0, 0, 0, 0,
+                         SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
+        }
+    }
+    else
     {
         SetWindowLongA((HWND)PSGLOBAL(m_field0), GWL_STYLE, WS_POPUP);
         SetWindowPos((HWND)PSGLOBAL(m_field0), NULL, 0, 0, 0, 0,
@@ -3310,7 +3326,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     if (unk_c920e8)
                     {
                         if ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != 1 &&
-                             !(bool8)AudioEngine.IsBeatInfoPresent()) ||
+                             !AudioEngine.IsBeatInfoPresent()) ||
                             1000.0f / RsGlobal.maxFPS < ms)
                         {
                             RsEventHandler(rsIDLE, (void *)TRUE);

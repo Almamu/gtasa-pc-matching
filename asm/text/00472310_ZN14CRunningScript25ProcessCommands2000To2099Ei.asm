@@ -93,7 +93,7 @@ extern __CIpow:near
 extern __addScriptObject:near
 extern __ftol2:near
 extern _carFollowCar:near
-extern _controlledCraneNumber:byte
+extern _ZN6CRopes19PlayerControlsCraneE:byte
 extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_472310:near
 extern _isModelExists:near
@@ -1354,11 +1354,11 @@ add esp, 0Ch
 xor al, al
 db 0E9h,0F5h,012h,00h,00h ; jmp 0x474374
 @@opcode_07F9:
-mov dword ptr ds:[_controlledCraneNumber], 4
+mov dword ptr ds:[_ZN6CRopes19PlayerControlsCraneE], 4
 xor al, al
 db 0E9h,0E4h,012h,00h,00h ; jmp 0x474374
 @@opcode_07FA:
-mov dword ptr ds:[_controlledCraneNumber], 3
+mov dword ptr ds:[_ZN6CRopes19PlayerControlsCraneE], 3
 mov byte ptr ds:[_ZN11CWaterLevel17m_bWaterFogScriptE], 0
 xor al, al
 db 0E9h,0CCh,012h,00h,00h ; jmp 0x474374

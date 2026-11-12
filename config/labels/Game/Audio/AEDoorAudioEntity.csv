@@ -6,6 +6,7 @@ _ZN18CAEDoorAudioEntity16UpdateParametersEP8CAESounds,__placed_f4dca60,0
 _ZN18CAEDoorAudioEntity5ResetEv,__placed_f4dc6b0,0
 _eh_handler_4dc6d0,__placed_x4dc6d0,8
 _eh_unwind_4dc6d0_0,__placed_x4dc6d0,0
+_sub_4DC660,__placed_f4dc660,0
 loc_4dc725,__placed_f4dc6d0,85
 loc_4dc764,__placed_f4dc6d0,148
 loc_4dc793,__placed_f4dc6d0,195

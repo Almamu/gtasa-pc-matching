@@ -414,7 +414,7 @@ public:
     static float StatTypesFloat[82];
     static Int32 StatTypesInt[223];
     static float StatReactionValue[59];
-    static Int32 PedsKilledOfThisType[32];
+    static UInt32 PedsKilledOfThisType[32];
     static Int32 FavoriteRadioStationList[14];
     static Int32 TimesMissionAttempted[100];
     static Int32 FavouriteVehicle[100];

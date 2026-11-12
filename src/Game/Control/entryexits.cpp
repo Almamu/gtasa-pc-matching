@@ -191,7 +191,7 @@ void CEntryExitManager::SetEnabled(int32 index, bool enabled)
 // Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::SetEntryExitFlagWithIndex(const int32 index, uint32 flag, bool bSet)
 {
-    CEntryExit *pEE = mp_poolEntryExits->GetSlot(index);
+    CEntryExit *pEE = GetEntryExit(index);
 
     if (bSet)
         pEE->flags |= flag;

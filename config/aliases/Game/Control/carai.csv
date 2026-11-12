@@ -6,9 +6,11 @@ name,label
 ?GetWantedLevel@CPlayerPed@@QAEHXZ,CPed__GetWantedLevel
 ?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle
 ?MellowOutChaseSpeedBoat@CCarAI@@SAXPAVCVehicle@@@Z,?setCopVehicleSpeedForPersuit
+?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fAccurateAchievePointRadius@CCarAI@@2MB,unk_858c78
 ?ms_fAchievePointRadius@CCarAI@@2MB,unk_858c74
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 __local_src_Game_Control_carai__GAME_ACCELERATION_CONST,unk_969064

@@ -147,6 +147,10 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) The boat/plane `else if (... && (A || B)) return;` nested with one return per operand, the
+// standing-on-a-boat and IsPlayer returns merged into one `||`, dropping returns, and greedy rounds of gen.py's
+// generators (isplit/ijoin, swap, flip, sink, tail, lone brackets) changed nothing: 9 normalised instructions, the
+// extra slot unchanged.
 // Draft, 0xfc4 bytes against the original's 0xfc0, the same code but for one more stack slot (sub esp, 0xcc), which
 // moves most [esp+N], and one spot of scheduling in ApplyForce's arguments (the original stores the first argument's y
 // before it loads [esp+48]). Written from Android's, with what this binary does differently: the task type is read into
@@ -160,6 +164,11 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 // frame, with that one extra store, so the extra slot is probably cl's symbol numbering (unconfirmed); moving fDist's
 // declaration or using fVehicleFront for it left the slot.
 // (nearmiss3: the parentheses search over the ApplyForce block changed nothing.)
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the top (all at once and one at a time),
+// function-scope locals moved into the blocks that use them, class-type locals declared and then assigned, and named or
+// inlined forms of the shake's frequency: no change. Moving fAnimPlaySpeed into the AffectsPed block gives the
+// original's 0xc8 frame and 0xfc0 size, but loses the 1.0f the original stores up front (at [esp+0x70], next to
+// vecDelta's setup), so it stays at function scope.
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
     int nActiveTaskType = CTaskTypes::TASK_NONE;

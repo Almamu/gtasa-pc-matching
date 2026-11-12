@@ -50,7 +50,8 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copy of
+// CStreaming::SetMissionDoesntRequireAnimations (48b570). Its asm is still what's linked.
 // hud.cpp's placeholder: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
 void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent);
 
@@ -63,6 +64,9 @@ void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent);
 // 1289 the original squares y first and pops it (fld st(0); fmulp st(1)) where ours squares x first and keeps y
 // (fld st(1); fmul st(2) ... fstp st(1)), which makes it 2 bytes longer. In a test function with only 1289 and 1290 it
 // comes out as the original's.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -710,7 +714,6 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
 
 Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
 {

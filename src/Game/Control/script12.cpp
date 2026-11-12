@@ -172,6 +172,9 @@ Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *p
 // NewY and NewZ at 0x14, 0x18 and 0x38 where the original has 0x24, 0x48 and 0x64, TextLabel at 0x54 against 0x58),
 // so every big array is 8 bytes lower too. Declaration order, and not going through NewX/NewY/NewZ in 2206, 2271,
 // 2272 and 2277, changed nothing.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 {
     CPed *pPed;

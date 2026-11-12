@@ -124,7 +124,9 @@ name,label
 ??_C@_08JKJCGEFA@ST_GNG?$CFd?$AA@,aSt_gngD
 ??_C@_08NOHEBOID@morethan?$AA@,aMorethan
 ??_C@_08OIMFCOO@?$CFd?5?$CFs?5?$CFf?$AA@,aDSF
+??_C@_09GNKBPFJE@stat_i_?$CFd?$AA@,aStat_i_D
 ??_C@_09HGGEEPGE@?5?$CFd?5?$CFs?5?$CFd?$AA@,aDSD
+??_C@_09OPPBGCEF@stat_f_?$CFd?$AA@,aStat_f_D
 ??_C@_0BC@MKIIJLON@DATA?2AR_STATS?4DAT?$AA@,aDataAr_stats_d
 ??_C@_0BC@NDKEMMMM@DATA?2STATDISP?4DAT?$AA@,aDataStatdisp_d
 ??_C@_0N@LHOKGLCA@?$CF?42f?5?$CFs?5?$CF?42f?$AA@,a_2fS_2f_0
@@ -158,7 +160,7 @@ name,label
 ?MOTORBIKE_STD_STAT_SPEED_MIN@@3MB,unk_863e98
 ?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
-?PedsKilledOfThisType@CStats@@2PAHA,_ZN6CStats20PedsKilledOfThisTypeE
+?PedsKilledOfThisType@CStats@@2PAIA,_ZN6CStats20PedsKilledOfThisTypeE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_

@@ -116,6 +116,12 @@ void CDarkel::Update()
 }
 
 #ifdef NONMATCHING
+// (na5, 2026-11-12) Also no change: parentheses round each of the 51 variables and literals of the HUD block, one at a
+// time; the kills sum as `(148.0f * scale) + (20.0f * scale)` or either product alone bracketed; HUD_Y with a `(float)`
+// cast, the scale first, or both. Without the macro's parentheses round its argument cl factors the sum (236).
+// (ntiny, 2026-11-12) Also no change: `HUD_Y(148.0f) + 20.0f * (screenHeight / 448.0f)`, casts on
+// GetYPosBasedOnHealth's constant arguments, PlayerInFocus in a local (381 bytes), fTimeY's inner HUD_Y bracketed (7
+// bytes).
 // The same but for one swap: for the kills line, the original has faddp and then the push ecx that makes room for the
 // float argument, where this has push ecx first. Writing the scale as RsGlobal.screenHeight / 448.0f instead of HUD_Y(1.0f)
 // moves the faddp ahead of the mov dl of PlayerInFocus instead, so it's scheduling. Tried a local for the sum, the terms

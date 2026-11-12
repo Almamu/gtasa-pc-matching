@@ -15,12 +15,14 @@ _eh_handler_552520,__placed_x552520,11
 _eh_handler_552c00,__placed_x552c00,11
 _eh_unwind_552520_0,__placed_x552520,0
 _eh_unwind_552c00_0,__placed_x552c00,0
+_sub_5524E0,__placed_f5524e0,0
 _sub_5525A0,__placed_f5525a0,0
 _sub_5527B0,__placed_f5527b0,0
 _sub_5527C0,__placed_f5527c0,0
 _sub_5527E0,__placed_f5527e0,0
 _sub_552810,__placed_f552810,0
 _sub_552870,__placed_f552870,0
+loc_55251b,__placed_f5524e0,59
 loc_552550,__placed_f552520,48
 loc_552569,__placed_f552520,73
 loc_5525df,__placed_f5525a0,63

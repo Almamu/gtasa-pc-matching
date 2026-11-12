@@ -252,7 +252,7 @@ name,label
 ?gbLARiots@@3_NA,gbLARiots
 ?gbLARiots_NoPoliceCars@@3_NA,gbLARiots_NoPoliceCars
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
-?m_CurrentStoredValue@CTimeCycle@@2HA,_ZN10CTimeCycle20m_CurrentStoredValueE
+?m_CurrentStoredValue@CTimeCycle@@2IA,_ZN10CTimeCycle20m_CurrentStoredValueE
 ?m_ListOfProcessedBuildings@CCover@@2VCPtrListDoubleLink@@A,_ZN6CCover26m_ListOfProcessedBuildingsE
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
 ?m_fShadowFrontX@CTimeCycle@@2PAMA,unk_b79f90
@@ -268,7 +268,7 @@ name,label
 ?ms_forceVehicleLightsOff@CVehicle@@2EA,_ZN8CVehicle24ms_forceVehicleLightsOffE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
-?ms_tasks@CPedAttractor@@2V?$SArray@PBVCTask@@@@A,unk_c0985c
+?ms_tasks@CPedAttractor@@1V?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@A,unk_c0985c
 ?replayNotInProgress@@YA_NXZ,_replayNotInProgress
 ?startCache@CColAccel@@SAXXZ,_ZN9CColAccel10startCacheEv
 ?sub_710b50@@YA_NABVCVector@@@Z,sub_710b50

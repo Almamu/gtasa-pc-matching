@@ -168,11 +168,8 @@ void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, I
     ms_directionArrows[n].bActive = true;
 }
 
-#ifdef NONMATCHING
-// The original has matrix below aMat in the frame (0x50 and 0x98, here the other way round), and indexes matrix's
-// rows from esp in both Scale loops ([esp + eax*4 + 0x40], counting eax up to 12), where this walks a pointer with a
-// down-counter. Everything else is the same. Tried: Scale as one loop (unrolls), a 16-bit counter, a 2D array, aMat's
-// stores through GetRight/GetForward/GetUp, matrix = matrix * aMat, and swapping the two declarations
+// Both Scale loops index matrix's rows from esp ([esp + eax*4 + 0x40], counting eax up to 12): CMatrix::Scale steps its
+// row index by 4, which also gives the original's frame (matrix below aMat)
 void C3dMarkers::DirectionArrowsDraw()
 {
     bool bRenderStatesWereChanged = false;
@@ -286,7 +283,6 @@ void C3dMarkers::DirectionArrowsDraw()
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)CPostEffects::ms_imf.bVertexAlpha);
     }
 }
-#endif
 
 static RwImVertexIndex StreakIndexList[12];
 
@@ -878,12 +874,13 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
     }
 }
 
-#ifdef NONMATCHING
-// Two bytes: the original adds m_multiSize to m_pointDir.y as fld y, fadd m_multiSize, and this as fld m_multiSize,
-// fadd y (x matches, with m_multiSize first). The parentheses round z's sum fixed z (4 bytes before), which had the same
-// swap. Tried: every combination of +=, a = (a + m), a = (m + a) and the same without parentheses for the three
-// components, Android's ternary for m_multiSize, 1 to 8 valued dummy locals, the parentheses searches, a reference to
-// m_pointDir, and m_pointDir += CVector(m, m, m)
+// FAKEMATCH (#2038): distSq, sizeSq and minZ are locals only for cl. The three adds' x87 load order follows a count
+// over the whole function, period 4 (symptoms 2026-11-12-1543-cl13-... and the na12 one): Android's form (three plain
+// +=) gives y's and z's adds the other way round, and these five locals, which compile to the same code, give the
+// original's. Of the 32 subsets of the five (with plain += or z's sum bracketed), these match: distSq in both blocks
+// and minZ, with sizeSq in one block or both; and, with the bracket, distSq in both blocks and minZ alone. None without
+// minZ does. What the original has in their place isn't known. Before (na8, gp3a, p2c): every form of the adds, 1 to 8
+// dummy locals, struct pads, selects for the if/elses and brackets round z's sum (2 bytes left)
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
@@ -903,7 +900,7 @@ void CCheckpoints::Update()
 
             m_aCheckPtArray[i].m_pointDir.x += m_aCheckPtArray[i].m_multiSize;
             m_aCheckPtArray[i].m_pointDir.y += m_aCheckPtArray[i].m_multiSize;
-            m_aCheckPtArray[i].m_pointDir.z = (m_aCheckPtArray[i].m_pointDir.z + m_aCheckPtArray[i].m_multiSize);
+            m_aCheckPtArray[i].m_pointDir.z += m_aCheckPtArray[i].m_multiSize;
             m_aCheckPtArray[i].m_pointDir.Normalise();
         }
 
@@ -929,7 +926,9 @@ void CCheckpoints::Update()
                 x *= -1.0f;
             if (y < 0.0f)
                 y *= -1.0f;
-            if (x * x + y * y <= m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize)
+            float distSq = x * x + y * y;
+            float sizeSq = m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize;
+            if (distSq <= sizeSq)
             {
                 m_aCheckPtArray[i].m_nType = 8;
                 m_aCheckPtArray[i].m_multiSize = -0.1f;
@@ -941,9 +940,9 @@ void CCheckpoints::Update()
                 if (m_aCheckPtArray[i].m_multiSize < -0.2f && !m_aCheckPtArray[i].m_rotFlag)
                     m_aCheckPtArray[i].m_rotFlag = true;
                 if (m_aCheckPtArray[i].m_rotFlag)
-                m_aCheckPtArray[i].m_multiSize += 0.02f;
-            else
-                m_aCheckPtArray[i].m_multiSize -= 0.02f;
+                    m_aCheckPtArray[i].m_multiSize += 0.02f;
+                else
+                    m_aCheckPtArray[i].m_multiSize -= 0.02f;
 
                 m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
             }
@@ -956,21 +955,23 @@ void CCheckpoints::Update()
                 x *= -1.0f;
             if (y < 0.0f)
                 y *= -1.0f;
-            if (x * x + y * y > m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize)
+            float distSq = x * x + y * y;
+            float sizeSq = m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize;
+            if (distSq > sizeSq)
             {
                 m_aCheckPtArray[i].m_nType = 7;
                 m_aCheckPtArray[i].m_rotFlag = true;
                 m_aCheckPtArray[i].m_multiSize = 0.02f;
             }
 
-            if (m_aCheckPtArray[i].m_pos.z > playerPos.z - 0.75f)
+            float minZ = playerPos.z - 0.75f;
+            if (m_aCheckPtArray[i].m_pos.z > minZ)
                 m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
             else
                 printf("Done");
         }
     }
 }
-#endif
 
 // Android returns NULL from inside the last search; the original has its failure jump to the shared epilogue that
 // returns esi, which a test of pCP round the stores gives
@@ -1835,12 +1836,20 @@ float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: the only closer variants (2 against 4) change meaning (a case's store
+// moved above the next label, the counters' steps past the break).
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 2 bytes.
 // Two bytes differ: in the unrolled traffic-light loop, vertex 2's y is worked out as Side * Side.y + Up * Up.y where
 // the original takes Up's product first (its other components alternate the same way, and match). Swapping the two
 // terms in the source moves the difference to other vertices
 // Also tried (nr2): the colour after the position, a vertex pointer local, each product's operands swapped, 1-8
 // valued dummy locals, an extern for TrafficLightsUp ahead of the arrays, and the parentheses searches incl. 1-4 levels.
 // Also tried (p2d): a CBrightLight * for the light, the two table values in float locals (either order): 62 to 664 bytes.
+// Also tried (p3a, 2026-11-12): a loop counter of its own for each of the four loops (any combination), and
+// CurrentLight, FlickerMin and CurrentType declared where they're set: no change. The original's pattern is vertices 0
+// and 1 Up, Side, Up and vertices 2-5 Side, Up, Side (first product loaded per component).
 void CBrightLights::Render()
 {
     UInt8 CurrentType;
@@ -1969,12 +1978,20 @@ void CBrightLights::Render()
 #endif
 
 
+// (tiny4, 2026-11-12) 32 normalised instructions to 19 (in place) with fLinearVolumeScalingFactor worked out in each
+// arm of the IntersectionPoint.x test, after it, as the original does (it keeps Dist in a stack slot for that), not
+// before it. Left: the product order of Point1's z and y dot products and three pairs of swapped stack slots. Not
+// moved by: every order of each point's three dot products (36), every declaration order of the three CVectors and the
+// float locals, brackets round every assignment's right side, comparison side and product (pg2.py, greedy).
 // A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
 // (the matching build compiles it but doesn't link it, as it isn't accepted).
 // The original works out each point's camera-space x, z and y in that order, as here (Android's order is x, y, z).
 // What still differs: some of the camera-space values get other stack slots, the product order in Point1's forward
 // dot product, and Dist, which the original keeps in a stack slot after the 2.0f test where this keeps it on the x87
 // stack. The traces part (the counting, the lifetime scaling and the slot search) matches
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
 {
     Int32 C;
@@ -2028,10 +2045,9 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
 
             if (Dist < 2.0f)
             {
-                fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
-
                 if (IntersectionPoint.x < 0.0f)
                 {
+                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
                     if (fLinearVolumeScalingFactor == 0.0f)
                         fVolumeScalingFactorDB = -100.0f;
                     else
@@ -2046,6 +2062,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
                 }
                 else
                 {
+                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
                     if (fLinearVolumeScalingFactor == 0.0f)
                         fVolumeScalingFactorDB = -100.0f;
                     else

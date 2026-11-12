@@ -236,6 +236,16 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
 // if/else, with RpClumpGetFrame in both arms, gets the slots right but puts the else first and doesn't merge the two copies.
 // Also tried (n3c2): pParentFrame NULL in an else, set in the test (`&& (p = ...) != NULL`), from a ternary, declared at
 // the top before or after pClump; pClump through a RwObject local; two index locals or a block each; 1 to 5 valued locals
+// (p2f) Also no better: Android's if/else with the test inverted (212 bytes), `else pParentFrame = NULL;`, pClump
+// assigned after its declaration
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: nothing moves the two swapped slots (every variant 0 instructions, 9 stack offsets off).
+// (na10, 2026-11-12) 0 to 56 extern declarations just ahead of it (shifting every local's symbol number) leave the two
+// slots as they are, so it isn't a symbol-number order.
 RwObject *CVehicleModelInfo::CreateInstance()
 {
     RpClump *pClump = (RpClump *)CClumpModelInfo::CreateInstance();
@@ -593,8 +603,14 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: SetAtomicRenderCallback before the frame collapse is 70 against 71, but
+// it reorders calls.
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 71
+// normalised
 // The frame's right with the two vecPos, but the registers differ from the first position on, where the original keeps the
 // frame in eax and the association in esi, and the rest follows from that
+// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
 void CVehicleModelInfo::PreprocessHierarchy()
 {
     VehicleDesc *pVehicle = &ms_vehicleDescs[m_vehicleType];

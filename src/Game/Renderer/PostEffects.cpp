@@ -1169,7 +1169,8 @@ void CPostEffects::InfraredVision(RwRGBA colour, RwRGBA colourMain)
     SetFilterMainColour(pDrawBuffer, colourMain);
 }
 
-// inlined into SetupBackBufferVertex, its one caller: there's no copy of its own
+// inlined into SetupBackBufferVertex, its one caller; its own copy (700c90) sits among the file's inline copies, so the
+// original probably defined it in the class
 RwRaster *CPostEffects::RasterCreatePostEffects(RwRect rect)
 {
     return RwRasterCreate(rect.w, rect.h, RwRasterGetDepth(RwCameraGetRaster(Scene.camera)), rwRASTERTYPECAMERATEXTURE);
@@ -1810,8 +1811,7 @@ void CPostEffects::Render()
         CTimer::Resume();
         if (!FrontEndMenuManager.m_field33)
         {
-            CSpecialFX::bSnapShotActive = true;
-            CSpecialFX::SnapShotFrames = 0;
+            CSpecialFX::TriggerCameraFlash();
         }
         m_SavePhotoInGallery = false;
         CWeapon::ms_bTakePhoto = false;

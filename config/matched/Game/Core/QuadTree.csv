@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5524e0,src/Game/Core/QuadTree.cpp,?DoesIntersect@CRect@@QBE_NABV1@@Z,matching,64,90,,,,
 552520,src/Game/Core/QuadTree.cpp,??1CQuadTreeNode@@QAE@XZ,matching,128,90,83cc20,32,cc,83cc20
 5525a0,src/Game/Core/QuadTree.cpp,?FindSector@CQuadTreeNode@@IAEHABVCRect@@@Z,matching,160,90,,,,
 552640,src/Game/Core/QuadTree.cpp,?FindSector@CQuadTreeNode@@IAEHABVCVector2D@@@Z,matching,96,90,,,,

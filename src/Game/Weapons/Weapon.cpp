@@ -1390,6 +1390,18 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 // locals, vBulletPath through FromSubtract.
 // Also tried (2026-11-11): the angle of incidence in RADTODEG(x)'s brackets and as `* RADTODEG`, and nveh's parentheses
 // search (nothing moves: the difference is at the copy above).
+// Also tried (p3a, 2026-11-12): Android's dead koBaseAnim, vecTarget declared at the top or in its block and assigned
+// in place, Temp in its place: nothing moves.
+// VC10 against Steam's 770fe0 (du4, 2026-11-12): the same y-before-z store order is there in Steam's too, so it's the
+// source's. The position read through pHitEntity, not pHitPed (Android's), gives Steam's `cmp [ecx + 0x14], 0` and
+// reload, taking VC10's side from 363 bytes to 50; cl 13's is unchanged. What's left in VC10 is that order and a frame
+// 4 bytes bigger (0x4c against 0x48: Steam puts vecTarget in the slot every other CVector shares, and vec2DPedDist in
+// one of its own). Tried there: vecTarget's address taken, assigned after declaration, a reference, Temp in its place,
+// without vecSpatter, CVector2D built from a CVector or as a difference of two.
+// (na10, 2026-11-12) The other difference is InflictDamage's arguments: the original pushes the float's slot after the
+// zero vector's z, cl before it. No change with CPlaceable::GetPosition as an if and two returns, the float as an implicit
+// conversion or a local, a named zero vector or CVector(0, 0, 0); vec2DPedDist from the CVector difference, ConvertTo2D or
+// set member by member is 338 bytes off, y first 50.
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;
@@ -1418,7 +1430,7 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
             if (!(nPedState == PED_DIE || nPedState == PED_DEAD))
             {
                 CVector vecSpatter;
-                CVector vecTarget = pHitPed->GetPosition();
+                CVector vecTarget = pHitEntity->GetPosition();
                 CVector2D vec2DPedDist(pStartCoors->x - vecTarget.x, pStartCoors->y - vecTarget.y);
                 int32 dir = pHitPed->GetLocalDirection(vec2DPedDist);
                 CAnimBlendAssociation *pNewAnim;
@@ -1473,6 +1485,15 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 // in an argument's home: it packs those block locals into the slots of this, pWeaponInfo and pPlayerPed, which the
 // original keeps to themselves. Copying all or some of the arguments into locals, 4 to 60 struct declarations ahead
 // of it and compiling it with each other draft of the file all gave the same bytes.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
+// VC10 against Steam's 76e1d0 (du6, 2026-11-12): from 1,590 bytes to 993 with three changes the compact exe's bytes
+// agree with too: the lock-on target read first with the hit entity as the fallback (`mov ebp, [ebx + 71Ch]` /
+// `test` / `jne` / `mov ebp, esi`), `pHitPed == pThisPed` (`cmp esi, ebp`), and Android's `* 180.0f / PI` for both
+// angles of incidence, which VC10 keeps as fmul and fdiv where cl 13 folds them into radToDeg either way. What's left in
+// VC10: CMaths::Min inlined in Steam's (called in ours and in the compact exe), and fShootForce * the normal loading
+// fShootForce first. cl 13's frame is unchanged.
 void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
                              CColPoint *pColPoint, int nIncrementalHit)
 {
@@ -1516,9 +1537,9 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 if (pEntity->GetIsTypePed())
                 {
                     CPed *pPed = (CPed *)pEntity;
-                    CEntity *pTestEntityHealth = pHitEntity;
-                    if (pPed->GetWeaponLockOnTarget())
-                        pTestEntityHealth = pPed->GetWeaponLockOnTarget();
+                    CEntity *pTestEntityHealth = pPed->GetWeaponLockOnTarget();
+                    if (pTestEntityHealth == NULL)
+                        pTestEntityHealth = pHitEntity;
 
                     if (pTestEntityHealth->GetIsTypePed() && ((CPed *)pTestEntityHealth)->m_nHealth > 0.0f)
                         bValidShot = true;
@@ -1564,7 +1585,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 !pThisPed->IsPlayer())
                 return;
 
-            if (pThisPed == pHitPed)
+            if (pHitPed == pThisPed)
                 return;
 
             bool8 damageEventAccepted = true;
@@ -1575,7 +1596,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * RADTODEG;
+                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1766,7 +1787,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * RADTODEG;
+                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1976,15 +1997,6 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEnt
         testMat.GetTranslate() += -fRad * testMat.GetForward() * DotProduct(colPoint.GetNormal(), testMat.GetForward());
 }
 
-#ifdef NONMATCHING
-// Differs only in one sum: in the bike's forward shot without a driver, the original adds the front seat's y to the
-// bounding box's (fld [ebx + 10h]; fadd [edx + 4]) and cl 13 does it the other way round, though both evaluate the
-// seat's position first as here. Writing the box first moves the GetColModel call and breaks the other branches' shared
-// tail; parentheses round the box and 0.2f, 0.2f first or in the middle, GetBoundBox().m_vecMax and a double negation
-// didn't help.
-// Also tried (#39, 2026-11-11): the call-argument parentheses search, 1 to 8 extra valued locals, 0.2f first or in the
-// middle, `- -box`, the CVector sum's .y, a `const CVector &seat` local (with the box first), and the x and z arguments
-// written the other way round.
 bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
 {
     CVector vecShotVector, vecShotOrigin, vecFlashOrigin;
@@ -2086,7 +2098,6 @@ bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsR
 
     return true;
 }
-#endif
 
 void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle *pVehicle,
                                      CEntity *pShotOwner)
@@ -2694,6 +2705,12 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer but bracketing
+// the DotProduct call (a lone-call FAKEMATCH, not kept: 42 to 36 instructions, the bFiredByPlayer register difference
+// stays).
 // The original keeps bFiredByPlayer in bl (cleared at the start and set before the camera-mode tests), though nothing
 // reads it afterwards; cl 13 drops the dead variable, so `this` goes to ebx instead of ebp and every register after it
 // differs, and the dot product with the moon's direction is scheduled slightly differently. Tried: the test as one
@@ -2836,6 +2853,11 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes); every variant stays 2
+// instructions (the one fstp) off.
 // Differs only in scheduling: the original stores ShotGoingUpPerMeter after the loop's first test and i's
 // initialisation, and cl 13 stores it before them. The rest matches with vecShot kept for the second Magnitude (the
 // original recomputes it from the stack after FindObjectsInRange, so it isn't Android's ShotLength) and BestDist set
@@ -2845,6 +2867,9 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 // Also tried (#39, 2026-11-11): the call-argument parentheses search, parentheses round the division or its divisor,
 // 1 to 7 extra valued locals, a while loop, i set before the division, BestOne set after it, a ShotLength local,
 // `vecShot` through FromSubtract or declared then assigned, and leaving the file's other drafts out one at a time.
+// Also tried (p2c, 2026-11-12): the second Magnitude, the whole quotient or both Magnitudes bracketed, vecShot for
+// FindObjectsInRange's radius, `i = 0` as its own statement before or after the division, `++i`, an `if (nNum > 0)`
+// guard, `* (1.0f / ...)` and `vecShot.z /`: still 10 bytes.
 void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
     CEntity *ppResults[16];

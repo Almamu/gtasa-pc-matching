@@ -39,9 +39,7 @@ bool CColSphere::IntersectRay(const CVector &v, const CVector &w, CVector &v1, C
     const CVector vp = v - p;
 
     const float a = 1.0f;
-    // FAKEMATCH (#454): Android has 2.0f * DotProduct(vp, w), which sums x, y, z here where the original sums x, z, y;
-    // only the terms written out in this order give the original's
-    const float b = 2.0f * (vp.y * w.y + vp.x * w.x + vp.z * w.z);
+    const float b = 2.0f * DotProduct(vp, w);
     const float c = vp.MagnitudeSqr() - r * r;
 
     float tMinus;

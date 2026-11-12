@@ -6381,8 +6381,7 @@ address,size,name,unit
 543c90,208,ZN9CPhysical20ApplySpringCollisionEfR7CVectorS1_ffRf,Game/Core/Physical.cpp
 543d60,304,ZN9CPhysical23ApplySpringCollisionAltEfR7CVectorS1_ffS1_Rf,Game/Core/Physical.cpp
 543e90,624,ZN9CPhysical20ApplySpringDampeningEffR7CVectorS1_S1,Game/Core/Physical.cpp
-544100,68,sub_544100,Game/Core/Physical.cpp
-544144,316,sub_544144,Game/Core/Physical.cpp
+544100,384,sub_544100,Game/Core/Physical.cpp
 544280,112,sub_544280,Game/Core/Physical.cpp
 5442f0,944,sub_5442f0,Game/Core/Physical.cpp
 5446a0,272,sub_5446a0,Game/Core/Physical.cpp

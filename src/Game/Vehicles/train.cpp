@@ -325,6 +325,9 @@ static float DerailSpeed = 1.0f;
 // PC differs from Android in places the asm shows: the Gas and Brake terms keep their 1/256 factor apart (the brackets),
 // the derail speed is a static 1.0 (shake at 0.95 of it), the bend limit a static 0.996, all three turn speeds are
 // clamped to 0.1, and the buoyancy fraction is 1 - 0.05 * z / (max(step, 0.01) * mass * 0.008)
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CTrain::ProcessControl()
 {
     float CurrentDist, NextDist, SegmentLength;
@@ -1578,6 +1581,12 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
 // Also tried (2026-11-12): CTrainNode::GetCoors() at each distance, brackets round each Magnitude2D statement and round
 // every call of each inline in turn, and a parentheses search with product terms (nr2/pg3.py): no change.
+// (na9, 2026-11-12) It's a count over the whole function, not the SF block: one more CVector temporary anywhere (a dead
+// `if (false)` one at the very top or the very end) turns the SF block's first distance to the short form too, and one
+// less (the station or train loop's distance taken out) gives the original's form in the SF loop. Code-neutral ways of
+// dropping one (one Center for both cases, no second Center, the zero and 2222 vectors from globals, the inner Dist
+// locals merged, GetCoors at one or two loop sites, Magnitude2D's sum bracketed) didn't
+// (docs/symptoms/2026-11-12-1609).
 void CTrain::DoTrainGenerationAndRemoval()
 {
     float CamFromTrackToCreateTrain, Dist;

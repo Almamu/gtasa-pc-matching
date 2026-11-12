@@ -135,6 +135,10 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 // 131 bytes differ, at the same size. The original has pSound in eax and the size in ecx in the else of the case 2
 // branch, and reuses ecx for the bank slot in case 3. About 8 forms of the size computation tried, and each moved
 // registers around the function.
+// (gp3d, statement-level batch variants) 117 -> 19 differing instructions (nd.py): the next sound's offset read as
+// Sounds[Sound + 1] and first in its arm, the Offset update after NumSectors and the NumBytes store after Sector.
+// Left: pSound and NextOffset swap eax/ecx in that arm, so the size lands in eax and BankOffset isn't reread. The
+// original's own order (NumBytes stored right after Size, then Offset) is 40-113 off in every combination with these.
 void CAEBankLoader::readAudioStreams()
 {
     for (int i = 0; i < 50; i++)
@@ -196,8 +200,8 @@ void CAEBankLoader::readAudioStreams()
 
                     if (pRequest->Sound < pHeader->NumSounds - 1)
                     {
+                        NextOffset = pHeader->Sounds[pRequest->Sound + 1].BankOffset;
                         pSound = &pHeader->Sounds[pRequest->Sound];
-                        NextOffset = pSound[1].BankOffset;
                     }
                     else
                     {
@@ -206,12 +210,12 @@ void CAEBankLoader::readAudioStreams()
                     }
 
                     UInt32 Size = NextOffset - pSound->BankOffset;
-                    pRequest->NumBytes = Size;
-                    pRequest->Offset += pSound->BankOffset + sizeof(tBankHeader);
 
                     UInt32 NumSectors = (Size >> 11) + 2;
+                    pRequest->Offset += pSound->BankOffset + sizeof(tBankHeader);
                     UInt32 Sector = pRequest->Offset >> 11;
 
+                    pRequest->NumBytes = Size;
                     CMemoryMgr::Free(pRequest->pBuffer);
                     pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
                     pRequest->pData = (char *)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
@@ -266,6 +270,7 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 #ifdef NONMATCHING
+// (gp3e, 2026-11-12) Statement generators found nothing (42 normalised).
 // The original works out base + slot + sound * 12 before the comparison with NumSounds - 1, without the 0x14 of Sounds, and
 // reads [+0x20], [+0x14] and [+0x1c] from it, so that it's in ecx on both sides. Everything past the first call matches. A
 // tSound pointer takes the 0x14 with it, and array expressions compute it in each arm. It also has the base in edx
