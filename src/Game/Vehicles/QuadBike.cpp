@@ -58,7 +58,6 @@ void CQuadBike::ResetSuspension()
     CAutomobile::ResetSuspension();
 }
 
-#ifdef NONMATCHING
 CVector vecQuadResistance(0.995f, 0.995f, 1.0f);
 
 bool bDoQuadDamping = true;
@@ -69,11 +68,8 @@ static const float flt_871ac0 = 0.5f;
 static const float flt_871ac4 = 1.0f;
 static const float flt_871ac8 = 1.0f;
 
-// all but 4 bytes: the second ApplyTurnForce's sum has `fld [edi + 0x10]; fadd [eax]` for x and this has them the other
-// way round. Five dead locals turn it, and the first sum's x with it, however the two sums and forces are split up.
-// Also tried (2026-11-11): the valued-locals count is modular: without the two fTemp locals three probes turn the
-// second sum (and Android's TurnResistance reuse and TurnOffset local need three too), but the first sum's x then turns
-// the other way whatever its form (operands swapped, FromAdd, parentheses); a parentheses search moved nothing.
+// The second offset reads the forward vector through m_pMat, not GetMatrix(): with GetMatrix() there cl adds its x the
+// other way round (`fld [eax]; fadd [edi + 0x10]`), and the valued-locals count could turn only one of the two sums.
 void CQuadBike::ProcessControl()
 {
     if (GetStatus() == STATUS_PLAYER && bDoQuadDamping)
@@ -104,8 +100,9 @@ void CQuadBike::ProcessControl()
 
             if (GetMatrix().GetForward().z < 0.0f)
             {
-                float fTemp = 0.3f * CMaths::Abs(pBikeHandling->fStoppieBalancePoint - GetMatrix().GetForward().z);
-                TurnResistance.x *= MIN(0.1f, fTemp) + 0.9f;
+                TurnResistance.x *=
+                    MIN(0.1f, 0.3f * CMaths::Abs(pBikeHandling->fStoppieBalancePoint - GetMatrix().GetForward().z)) +
+                    0.9f;
             }
         }
 
@@ -122,12 +119,11 @@ void CQuadBike::ProcessControl()
         ApplyTurnForce(vecForce, GetMatrix().GetRight() + Multiply3x3(GetMatrix(), m_vecCOM));
 
         vecForce = fTempTurnForceX * GetMatrix().GetUp() * m_fTurnMass;
-        ApplyTurnForce(vecForce, GetMatrix().GetForward() + Multiply3x3(GetMatrix(), m_vecCOM));
+        ApplyTurnForce(vecForce, m_pMat->GetForward() + Multiply3x3(GetMatrix(), m_vecCOM));
     }
 
     CAutomobile::ProcessControl();
 }
-#endif
 
 // PC's mouse steering: these sit just before CQuadBike's vtable, and nothing says what they were called
 static const float flt_871ad8 = -0.0035f;

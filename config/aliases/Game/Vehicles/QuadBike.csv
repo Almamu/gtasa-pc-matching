@@ -134,9 +134,13 @@ __real@3c000000,unk_858b88
 __real@3c8efa35,unk_8595ec
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
+__real@3d8f5c29,unk_858ca8
 __real@3dcccccd,unk_858b1c
 __real@3e4ccccd,unk_858cc4
+__real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
+__real@3e99999a,unk_858c24
+__real@3f666666,unk_858c20
 __real@3f800000,fOne
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
