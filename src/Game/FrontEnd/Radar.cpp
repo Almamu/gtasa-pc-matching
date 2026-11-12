@@ -187,8 +187,8 @@ void CRadar::TransformRealWorldPointToRadarSpace(CVector2D &radarPt, const CVect
     CVector2D temp;
     temp.x = worldPt.x - vec2DRadarOrigin.x;
     temp.y = worldPt.y - vec2DRadarOrigin.y;
-    temp.x /= m_radarRange;
-    temp.y /= m_radarRange;
+    temp /= m_radarRange;
+
     radarPt.x = gTransformCos * temp.x + gTransformSin * temp.y;
     radarPt.y = -gTransformSin * temp.x + gTransformCos * temp.y;
 }
@@ -204,7 +204,7 @@ void CRadar::TransformRadarPointToRealWorldSpace(CVector2D &worldPt, const CVect
 
 void CRadar::TransformRealWorldToTexCoordSpace(CVector2D &texCoord, const CVector2D &worldPt, int32 tileX, int32 tileY)
 {
-    texCoord.x = worldPt.x - (tileX * 500 - 3000.0f);
+    texCoord.x = (worldPt.x - (tileX * 500 - 3000.0f));
     texCoord.y = worldPt.y - ((12 - tileY) * 500 - 3000.0f);
     texCoord.y = -texCoord.y;
     texCoord.x /= 500.0f;
@@ -1174,10 +1174,6 @@ void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
     }
 }
 
-#ifdef NONMATCHING
-// The original's frame is 4 bytes bigger and the first two inlined TransformRealWorldPointToRadarSpace calls load and multiply
-// in another order, so everything from there on differs in slots. The calls, the constants and the loop agree. Next I'd try
-// the rectangle test written out, and pt[] set in another order.
 void CRadar::DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap)
 {
     CVector2D pt[8];
@@ -1212,20 +1208,19 @@ void CRadar::DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap
         TransformRadarPointToScreenSpace(sc[i], cliprd[i]);
         if (FrontEndMenuManager.DisplayingMap)
         {
-            sc[i].x *= RsGlobal.screenWidth / 640.0f;
-            tc[i].x *= RsGlobal.screenWidth / 640.0f;
-            sc[i].y *= RsGlobal.screenHeight / 448.0f;
-            tc[i].y *= RsGlobal.screenHeight / 448.0f;
+            sc[i].x *= (RsGlobal.screenWidth / 640.0f);
+            tc[i].x *= (RsGlobal.screenWidth / 640.0f);
+            sc[i].y *= (RsGlobal.screenHeight / 448.0f);
+            tc[i].y *= (RsGlobal.screenHeight / 448.0f);
         }
     }
 
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     CSprite2d::SetVertices(num, (float *)sc, (float *)tc, rgba);
-    if (num >= 3)
+    if (num > 2)
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
-#endif
 
 // COLMISSIONMARKER (Android: 255, 0, 0) is written out for the contact marker: it has no PC definition yet
 void CRadar::Draw3dMarkers()
@@ -1400,12 +1395,9 @@ void CRadar::SetupAirstripBlips()
     }
 }
 
-#ifdef NONMATCHING
-// The original keeps bOffMap in a stack byte, and tests x and y one after the other with a jump past the texture lookup,
-// where here it's in bl and the inlined ClipRadarTileCoords is shorter. The rest follows from that register, so nothing
-// past the first test lines up. Next I'd write the tests out instead of calling ClipRadarTileCoords.
 void CRadar::DrawRadarSection(int32 x, int32 y)
 {
+    RwTexture *pTexture = NULL;
     CVector2D pt[8];
     GetTextureCorners(x, y, pt);
 
@@ -1413,7 +1405,6 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
     Int32 yTemp = y;
     bool bOffMap = ClipRadarTileCoords(xTemp, yTemp);
 
-    RwTexture *pTexture = NULL;
     if (!bOffMap && !CTheScripts::bPlayerIsOffTheMap)
     {
         int32 tex = x + y * 12;
@@ -1423,6 +1414,8 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
         if (pTxd == NULL)
             return;
         pTexture = GetFirstTexture(pTxd);
+        if (pTexture == NULL)
+            return;
     }
 
     CVector2D rd[4];
@@ -1459,10 +1452,9 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
         CSprite2d::SetVertices(num, (float *)sc, (float *)tc, CRGBA(255, 255, 255, 255));
     }
 
-    if (num >= 3)
+    if (num > 2)
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
-#endif
 
 void CRadar::DrawRadarMap()
 {

@@ -293,7 +293,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62e0a0,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexDestroyCarArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,
 62e170,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,256,90,,,,
 62e270,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,384,90,,,,
-62e3f0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,336,90,,,,
+62e3f0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,336,90,,,,
 62e540,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleStealthKill@@UAE_NPAVCPed@@@Z,nonmatching,384,90,,,,
 62e6c0,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,840170,64,cc,840170
 62e8b0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,matching,704,90,8401b0,96,cc,8401b0

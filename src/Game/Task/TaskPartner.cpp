@@ -402,16 +402,16 @@ void CTaskComplexPartner::StreamRequiredAnims()
     m_animsReferenced = true;
 }
 
-// A draft with no #ifdef, as ~CTaskComplexPartner, which matches, inlines it. The original has ebp where this has ebx,
-// though StreamRequiredAnims, which has the same start, gets ebp. Early returns and locals don't change it
 void CTaskComplexPartner::RemoveStreamedAnims()
 {
     if (m_animsReferenced)
     {
-        if (strcmp(m_animString, "") != 0)
+        if (strcmp(m_animString, "") == 0)
         {
-            CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animString));
+            m_animsReferenced = false;
+            return;
         }
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animString));
         m_animsReferenced = false;
     }
 }
