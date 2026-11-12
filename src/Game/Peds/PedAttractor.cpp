@@ -119,6 +119,12 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 }
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) No change: 0 to 63 declarations inserted just ahead of the function (moves only its own params'
+// and locals' symbol numbers) all keep the 2 bytes, and the logging compiler lists only 2.0f (bucket 0) and 1 (bucket
+// 1) as unused constant temporaries, whose spellings (2, 2.0, false, 0 for 0.0f, 1 for true) fold to the same; every
+// combination of fDist's forms (current, Android's `DotProduct(n, vPedPos) - d`, `+ d`, `d +`), fDot's (written out,
+// DotProduct(n, w), DotProduct(w, n)), an early `return false` on fDist, one `&&` for the two tests, `CVector n, vv;`
+// and `CVector w; w = ...;` (192 compiled, none below 2); gen.py's generators and call brackets.
 // 2 bytes: the last dot product's z term loads w.z and multiplies by n.z, where the original loads n.z first (fld
 // [esp + 0xc]; fmul [esp + 0x18]), whichever way round it's written. Android's (d = DotProduct(n, vv), fDist =
 // DotProduct(n, vPedPos) - d, fDot = DotProduct(n, w)) is 15 bytes off: the original negates d and adds it, and its
@@ -133,6 +139,13 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 // Also tried (p3a, 2026-11-12): the dot product written in the if (DotProduct either way round, bracketed),
 // `ms_fInfluenceCosTheta < fDot`, fDot not const, a reference to w, w by `-=` or assigned after its declaration: no
 // better.
+// (na6, 2026-11-12) The original's fDot is w.y*n.y, n.z*w.z, w.x*n.x: the y and x products load w first and the z one
+// n first. That is the valued-locals family (docs/symptoms/2026-11-09-1505), but no count reaches it: 0 to 40 `int
+// zzN = 0;` probes at the top of the body give 2, 4, 6, 13 or 17 bytes, and 0 to 63 just before fDot repeat 2, 4, 8 and
+// 15 with a period of 8. Android's plane form (`d + DotProduct(n, vPedPos)` or `DotProduct(n, vPedPos) + d`) keeps fDist
+// right, but with DotProduct for fDot the fDist terms move (15 bytes), and 0 to 40 probes on that form give 4, 11 or
+// 15. vPedPos declared ahead of n or of vv changes the frame (232 bytes or more). In a cut-down copy (scratch) DotProduct(n, w)
+// with the plane form gives exactly the original's fDot at +7 to +9 valued locals, so the term order is the count's.
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)

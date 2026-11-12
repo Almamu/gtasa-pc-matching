@@ -150,18 +150,6 @@ void FindSplinePathPositionVector(CVector *pResult, float *pPath, float Timer, U
     *pResult += TheCamera.m_vecCutSceneOffset;
 }
 
-// (gp3a, 2026-11-12) Also tried: Android's MIN/MAX clamps, two ifs, its unused NoOfPoints, no VectorDiff, the blend
-// accumulated into *pResult in all 24 term orders or into a local, split in two statements, and statement-level batch
-// variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee, accessor
-// subsets, 1-7 valued-local probes): still 12 bytes.
-// A draft, and out of the #ifdef as Process_FlyBy, which matches, calls it.
-// the Horner form of the blend starts `fld st(5); fmul pPath[ArrayMarker + 1]`, where the original has `fld
-// pPath[ArrayMarker + 1]; fmul st(6)`. Twelve bytes in all. Reordering the terms changes nothing, as cl reassociates them;
-// a copy of TimerFraction, more locals and other declaration orders didn't help
-// Also tried (#212, 2026-11-11): the call-argument parentheses search (typed declarations included), parentheses round
-// each term, each pair and triple of terms and the whole sum, and the last term's factors grouped three ways.
-// Also tried (p2c, 2026-11-12): the last term's and the middle terms' factors in other orders (cl canonicalises them),
-// `TimerFraction * 3.0f`, a TSq local, a SingleP4 local for pPath[ArrayMarker + 1], and the last term as a `+=`.
 void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt32 &ArrayMarker)
 {
     float TimerFraction;
@@ -212,9 +200,12 @@ void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt
 
     if (UseConstantVelocity == false)
     {
+        // FAKEMATCH (#1766): the parentheses round the last factor only change cl's evaluation order: without them cl
+        // sorts TimerFraction ahead of it (`fld st(5); fmul [pPath + ...]`), with them it loads the point first, as the
+        // original does
         *pResult = OneMinusTCubed * pPath[ArrayMarker - 3] + 3.0f * TimerFraction * OneMinusTSquared * SingleP2 +
                    3.0f * TimerFraction * TimerFraction * SingleP3 * OneMinusT +
-                   TimerFraction * TimerFraction * TimerFraction * pPath[ArrayMarker + 1];
+                   TimerFraction * TimerFraction * TimerFraction * (pPath[ArrayMarker + 1]);
     }
     else
     {

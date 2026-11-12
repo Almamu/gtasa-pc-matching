@@ -943,6 +943,7 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 // z, y, x. The two fDot calls in parentheses of their own bring it back to the 16 above (f1 and f2 still z, y, x
 // against the original's x, y, z); swapping or bracketing f1, f2 or t's calls, or f1 and f2 written out in three
 // orders with fDot in five forms (610+), are no better.
+// (na6, 2026-11-12) Not the valued-locals count: 0 to 63 `int zzN = 0;` probes at the top of the body all stay 16 bytes.
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {

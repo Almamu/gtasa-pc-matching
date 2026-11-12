@@ -146,7 +146,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6577c0,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexMoveBackAndJump@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 6577d0,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskComplexEvasiveCower@@UAEPAXI@Z,matching,32,90,,,,
 6577f0,src/Game/Task/TaskCollisionResponse.cpp,?CreateNextSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z,matching,48,90,,,,
-657820,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,464,90,,,,
+657820,src/Game/Task/TaskCollisionResponse.cpp,?CreateFirstSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z,matching,464,90,,,,
 6579f0,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskComplexWalkRoundFire@@UAEPAXI@Z,matching,32,90,,,,
 657a10,src/Game/Task/TaskCollisionResponse.cpp,?ProcessPed@CTaskSimpleHitHead@@UAE_NPAVCPed@@@Z,matching,80,90,,,,
 657a60,src/Game/Task/TaskCollisionResponse.cpp,?ProcessPed@CTaskSimpleEvasiveStep@@UAE_NPAVCPed@@@Z,matching,96,90,,,,

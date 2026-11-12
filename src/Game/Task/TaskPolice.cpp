@@ -1274,6 +1274,15 @@ CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (andr, 2026-11-12) Android's own text scores 155 normalised instructions off (156 with stack offsets) with `== true`
+// dropped, against this draft's 241 (243), but only because it adds CruiseSpeed as an int: with the original's float `+
+// 10.0f` (fild / fadd / __ftol2 in the asm) and the evacuate event's weapon test, Android's text is this draft exactly
+// (241). The float add alone costs ~130 (Android + weapon test 112, + both 241): the original's shape around that
+// CruiseSpeed store is still to be found. `== true` on CanCopJoinPursuit / MakeAbortable: 2-4 worse. Statement
+// generators (safe ones, greedy 2) found nothing; swapping a `DirToTarget = a - b;` with the Magnitude/MagnitudeSqr
+// line after it (wrong meaning) scores 100-189 at any of five sites: the original calls CVector's operator- out of
+// line (push, push, call, then copies the result with three integer moves) where cl inlines it, so this looks like
+// the original running out of inline budget part-way through the function, and the swaps only move that point.
 // Android's, with PC's event and compare order: 0x42 bytes short of the original and its layout differs. Not
 // worked through yet: start from the asm's branch shapes, as was done for the other ControlSubTasks here. Its float
 // `CruiseSpeed + 10.0f` (fild / fadd / __ftol2) and the evacuate event's weapon test (neg / sbb on the criminal's

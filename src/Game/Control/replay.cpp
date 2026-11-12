@@ -791,6 +791,9 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // other orders, Right copied by component in each order, 1-7 extra valued locals, the position copied as a CVector or
 // through GetTranslate(), or a parentheses greedy over every statement. Left outside NONMATCHING for
 // PlayBackThisFrameInterpolation.
+// Also tried (na9, 2026-11-12): Forward, Up and Right declared together in either order, Forward's copy into the matrix
+// straight after it's normalised (152 bytes), Up initialised at its declaration (373), and 1 to 3 dead CVector
+// temporaries ahead of the case: no change.
 void sub_45d060()
 {
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
@@ -1165,6 +1168,11 @@ bool CReplay::IsThisPedUsedInRecording(int32 Index)
 #ifdef NONMATCHING
 // Also tried (n4b): case 4 first, the vehicle case through pPacket, switch on *pPacket, nested ifs for case 4, 1 to 7
 // valued locals: no change
+// (na9, 2026-11-12) The allocator log: pPacket's range has priority 100, ahead of the buffer (86) and Offset (72), so it
+// takes ecx first; the original needs it below 72, and Index ahead of the switch value. It stays at 100 with pPacket
+// declared anywhere, typed as a packet class, `pBuffer + Offset`, a Type local, the comparisons turned round, case 4's
+// byte in a local, the buffer stepped by hand, or a for loop; without pPacket the rest is the original's but there's
+// no pointer (docs/symptoms/2026-11-12-1610). Not symbol numbers (declarations ahead, Buffers' number moved).
 bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
 {
     for (int32 i = 0; i < 8; i++)

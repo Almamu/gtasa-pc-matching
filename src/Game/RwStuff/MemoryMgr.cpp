@@ -14,9 +14,10 @@ static CMemoryHeap gSmallHeap;
 static CMemoryHeap gScratchPadHeap;
 
 int32 CMemoryMgr::m_memUsed;
+// cl folds m_idStack's initialiser into zero data (no _$E for it, as in the original) but still writes the CStack
+// constructor's copy, before push and pop (72f5d0)
+CStack<int32, 16> CMemoryMgr::m_idStack;
 // Android's m_bMallocHintDebugging, m_minLargeAllocation and m_largeAllocation have no reference here, nor m_idCapture below.
-// m_idStack isn't defined, as its dynamic initialiser would have nowhere to go: the original's is in asm, with the CStack
-// constructor it calls
 int32 CMemoryMgr::m_id;
 int32 *CMemoryMgr::m_pMemUsedArray;
 int32 CMemoryMgr::m_blocksUsed;

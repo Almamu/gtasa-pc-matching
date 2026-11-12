@@ -11,7 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 443aa0,src/Game/Control/gangwars.cpp,?GangWarGoingOn@CGangWars@@SA_NXZ,matching,32,90,,,,
 443ac0,src/Game/Control/gangwars.cpp,?GangWarFightingGoingOn@CGangWars@@SA_NXZ,matching,32,90,,,,
 443ae0,src/Game/Control/gangwars.cpp,?DoesPlayerControlThisZone@CGangWars@@SA_NPAVCZoneInfo@@@Z,matching,32,90,,,,
-443b00,src/Game/Control/gangwars.cpp,?PickZoneToAttack@CGangWars@@SA_NXZ,nonmatching,592,90,,,,
+443b00,src/Game/Control/gangwars.cpp,?PickZoneToAttack@CGangWars@@SA_NXZ,matching,592,90,,,,
 443d50,src/Game/Control/gangwars.cpp,?TellStreamingWhichGangsAreNeeded@CGangWars@@SAXPAH@Z,matching,96,90,,,,
 443db0,src/Game/Control/gangwars.cpp,?CalculateTimeTillNextAttack@CGangWars@@SAIXZ,matching,48,90,,,,
 443de0,src/Game/Control/gangwars.cpp,?UpdateTerritoryUnderControlPercentage@CGangWars@@SAXXZ,matching,416,90,,,,

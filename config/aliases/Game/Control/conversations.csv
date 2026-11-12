@@ -59,6 +59,7 @@ __local_src_Game_Control_conversations__MAX_HORIZ_MOUSE_ACCEL,unk_8594a0
 __local_src_Game_Control_conversations__MIN_HORIZONTAL_ACCEL,unk_969a24
 __real@00000000,fZero
 __real@3727c5ac,unk_858c14
+__real@3a83126f,unk_858cdc
 __real@3c23d70a,unk_858c58
 __real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c

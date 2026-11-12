@@ -530,23 +530,18 @@ void sub_7305e0(RwInt32 count)
     }
 }
 
-#ifdef NONMATCHING
-// 11 bytes off: the original keeps i in ebx and total in edi, where this has them the other way round. A for or while loop
-// (counting down, with i - 1 or a decrement first, signed or unsigned) loads the count into eax and copies it into ebx
-// before the loop; this do-while gets the original's code with the registers swapped, whichever of the two is declared
-// first. GetIndexBufferPoolsMemoryUsed's loop, with a constant count, matches as a for loop
-// Also tried (gc8): 1 to 5 valued locals ahead of both, a for loop over the count with the pointer set first, and
-// while (i--) on the array: 11 bytes or worse.
-// Also tried (n4b): GetIndexBufferPoolsMemoryUsed's `for (i = n; i != 0;) { i--; ... }`, a while with the step first,
-// --i in the do-while's test, the count read in the if, unsigned total or count: 11 bytes or worse
+// FAKEMATCH (#2035): the count read from the global three times, the pointer before the counter. cl loads the global
+// once, straight into the register of the local initialised from it last, so the counter gets ebx and total edi as in
+// the original. Read once into i (`if (i != 0) { pPool = &gTexturePools[i]; ...`), or with the counter first, the
+// registers swap (11 bytes); the for and while loops tried (gc8, n4b, gp3e) copy the count through eax.
 RwInt32 GetTexturePoolsMemoryUsed()
 {
     RwInt32 total = 0;
-    RwInt32 i = gNumTexturePools;
 
-    if (i != 0)
+    if (gNumTexturePools != 0)
     {
-        D3DTexturePool *pPool = &gTexturePools[i];
+        D3DTexturePool *pPool = &gTexturePools[gNumTexturePools];
+        RwInt32 i = gNumTexturePools;
 
         do
         {
@@ -557,7 +552,6 @@ RwInt32 GetTexturePoolsMemoryUsed()
     }
     return total;
 }
-#endif
 
 extern "C" HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, IDirect3DIndexBuffer9 **indexBuffer)
 {

@@ -421,21 +421,9 @@ bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
     return false;
 }
 
-#ifdef NONMATCHING
-// Also tried (gp3b, 2026-11-12, batch variants, ~120 compiled): every gen.py generator (two greedy rounds: else forms,
-// the Gang1 test flipped, sinks/hoists, tail merges, swaps, every statement moved to every position in its block, call
-// brackets, 1-8 valued-locals probes), and every combination of: the point built in a CVector local (initialised or
-// assigned) then copied, the distance through that local, a CVector or float local for the distance, FindPlayerCoors
-// into a local (before the point or after): 13 normalised instructions at best (unchanged).
-// 81 bytes differ, all scheduling round the stores after the distance test: the original stores pZoneToFightOver
-// first (cl last) and builds the CVector's z and the FindPlayerCoors argument before Gang1. A CZone * local got it from
-// 341 bytes to 111, reading ZoneInfoIndex through the array (test and copy) to 86 (the inner loop then steps a pointer
-// to x1 as the original does), brackets round the x term to 81. Android's >= 16 is > 15 here. Not moved by: every
-// order of the Gang1, pZoneInfoToFightOver and pZoneToFightOver statements with every mix of array and pointer
-// accesses, UInt16 counters, x2 + x1, the parentheses greedies (pg.py, pg2.py)
-// (n3a) Also unchanged: Gang1 as a ?: or with the test inverted, PointOfAttack set member by member (worse), the
-// distance through a CVector or float local, Magnitude2D's call or sum bracketed (here or in Vector.h), DotProduct or
-// MagnitudeSqr bracketed in Vector.h, 1-8 valued dummy locals.
+// Android's, but for the zone tests against floats, `> 15` for Android's `>= 16`, and the point of attack worked out
+// from pZoneToFightOver, just stored, where Android reads the array again: that read is what puts the original's
+// pZoneToFightOver store first, ahead of the point's arithmetic.
 bool CGangWars::PickZoneToAttack()
 {
     CCarCtrl::InitSequence(CTheZones::TotalNumberOfNavigationZones);
@@ -455,14 +443,13 @@ bool CGangWars::PickZoneToAttack()
             {
                 for (Int32 PlayerZone = 0; PlayerZone < CTheZones::TotalNumberOfNavigationZones; PlayerZone++)
                 {
-                    CZone *pPlayerZone = &CTheZones::NavigationZoneArray[PlayerZone];
                     if (CTheZones::NavigationZoneArray[PlayerZone].ZoneInfoIndex)
                     {
                         // float constants here (fild and fcomp), where Android compares the Int16s with ints
-                        if (pPlayerZone->x1 > 2500.0f ||
-                            pPlayerZone->x2 < 2500.0f ||
-                            pPlayerZone->y1 > -1666.0f ||
-                            pPlayerZone->y2 < -1666.0f)
+                        if (CTheZones::NavigationZoneArray[PlayerZone].x1 > 2500.0f ||
+                            CTheZones::NavigationZoneArray[PlayerZone].x2 < 2500.0f ||
+                            CTheZones::NavigationZoneArray[PlayerZone].y1 > -1666.0f ||
+                            CTheZones::NavigationZoneArray[PlayerZone].y2 < -1666.0f)
                         {
                             UInt32 PlayerInfoZoneToTry = CTheZones::NavigationZoneArray[PlayerZone].ZoneInfoIndex;
 
@@ -470,7 +457,7 @@ bool CGangWars::PickZoneToAttack()
                             {
                                 if (CTheZones::Calc2DDistanceBetween2Zones(
                                         &CTheZones::NavigationZoneArray[ZoneToTry],
-                                        pPlayerZone) < 10.0f)
+                                        &CTheZones::NavigationZoneArray[PlayerZone]) < 10.0f)
                                 {
                                     if (CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[0] >
                                         CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[2])
@@ -479,11 +466,9 @@ bool CGangWars::PickZoneToAttack()
                                         Gang1 = 2;
 
                                     pZoneInfoToFightOver = &CTheZones::ZoneInfoArray[PlayerInfoZoneToTry];
-                                    pZoneToFightOver = pPlayerZone;
-                                    PointOfAttack = CVector(((pPlayerZone->x1 + pPlayerZone->x2) * 0.5f),
-                                                            (pPlayerZone->y1 +
-                                                             pPlayerZone->y2) *
-                                                                0.5f,
+                                    pZoneToFightOver = &CTheZones::NavigationZoneArray[PlayerZone];
+                                    PointOfAttack = CVector((pZoneToFightOver->x1 + pZoneToFightOver->x2) * 0.5f,
+                                                            (pZoneToFightOver->y1 + pZoneToFightOver->y2) * 0.5f,
                                                             10.0f);
 
                                     if ((PointOfAttack - FindPlayerCoors(-1)).Magnitude2D() > 60.0f)
@@ -498,7 +483,6 @@ bool CGangWars::PickZoneToAttack()
     }
     return false;
 }
-#endif
 
 void CGangWars::TellStreamingWhichGangsAreNeeded(Int32 *pRequiredGangs)
 {

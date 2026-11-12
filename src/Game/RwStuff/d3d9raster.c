@@ -954,6 +954,8 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* (gp3e, 2026-11-12) Statement generators compiled in place (break/return, case splits, sink, hoist, tails, else,
+   flipped arms; 175 normalised) found nothing: the raster stays in ebp. */
 /* A draft, not linked: the original takes the raster in eax and keeps it in edi, the target's top raster in ebp and
    a 0x34-byte frame; cl keeps the raster in ebp, so it can't pass it in a register and takes all three arguments on
    the stack. It stays compiled for rwD3D9RasterRenderGeneric, which rwD3D9RasterRenderQuad (matching) needs. The
@@ -1174,6 +1176,10 @@ rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, Rw
 }
 
 /* _rwD3D9RasterRender, ...Fast and ...Scaled are drafts only for rwD3D9RasterRenderGeneric's registers */
+/* (tiny6, 2026-11-12) Each is 3 instructions off and nothing in them can move it: the original passes Generic raster,
+   rect and scale in eax, edx and ecx (alpha on the stack), cl here edx, ecx and eax. Generic takes the raster in eax only
+   if rwD3D9RasterCopyQuad takes it in eax, as the original's CopyQuad does (its RenderQuad call already matches with
+   esi), so these wait on CopyQuad (4caae0, 177 normalised instructions off). Not worked further. */
 RwBool
 _rwD3D9RasterRender(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED__)
 {
