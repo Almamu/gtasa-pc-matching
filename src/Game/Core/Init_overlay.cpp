@@ -1,13 +1,7 @@
 // FAKEMATCH (#1600): with this many declarations ahead of the includes, LoadHandlingData's two reloads come out in
-// the original's registers. They follow the symbol number of its "DATA" literal mod 64 (first seen there): 21 more
-// symbols ahead of it or 34 fewer still match (ReadIniFile no longer depends on it; docs/symptoms/2026-11-12-1349-*)
+// the original's registers. They follow the symbol number of its "DATA" literal mod 64 (first seen there): 27 more
+// symbols ahead of it or 28 fewer still match (ReadIniFile no longer depends on it; docs/symptoms/2026-11-12-1349-*)
 struct R0; struct R1; struct R2; struct R3; struct R4;
-struct R5; struct R6; struct R7; struct R8; struct R9;
-struct R10; struct R11; struct R12; struct R13; struct R14;
-struct R15; struct R16; struct R17; struct R18; struct R19;
-struct R20; struct R21; struct R22; struct R23; struct R24;
-struct R25; struct R26; struct R27; struct R28; struct R29;
-struct R30; struct R31; struct R32;
 #include "Game.h"
 #include "Camera.h"
 #include "General.h"

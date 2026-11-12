@@ -6972,14 +6972,8 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
 }
 #endif
 
-#ifdef NONMATCHING
 #include "../Core/TimeCycle.h"
 
-// (tinyV, 2026-11-12) MATCHES as written here (try-func --flags /DNONMATCHING), but stays a draft: compiling it needs
-// DoSunGlare's declaration in Vehicle.h taken out of NONMATCHING, and that one more symbol ahead of Camera.cpp's
-// gHandShaker flips Process_DW_CamManCam (51b120): on main after #2082 it matches only with 1-4 symbols fewer ahead of
-// gHandShaker (and PedGroup's pad then wants 34). Re-tune Camera.cpp (move the CHandShaker block one symbol earlier) and
-// this can be accepted as it is.
 // The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are: without them two of
 // them load their second short before copying the first float out and one `inc ebp` sits a line earlier (44 bytes).
 // Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the `+` at 103,
@@ -7111,4 +7105,3 @@ void CVehicle::DoSunGlare()
         }
     }
 }
-#endif
