@@ -11,48 +11,6 @@ static RwInt32 _rwFrameFreeListPreallocBlocks = 1;
 
 static RwModuleInfo frameModule;
 
-/* Written out in every function that has it here, as cl 13 won't inline these two, defined before or after */
-#define rwFrameUpdateObjectsMacro(_f) \
-    { \
-        RwUInt32 _oldFlags = rwObjectGetPrivateFlags(RwFrameGetRootMacro(_f)); \
-        if (!(_oldFlags & (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ))) \
-        { \
-            rwLinkListAddLLLink(&RWSRCGLOBAL(dirtyFrameList), &RwFrameGetRootMacro(_f)->inDirtyListLink); \
-        } \
-        rwObjectSetPrivateFlags(RwFrameGetRootMacro(_f), \
-                                _oldFlags | rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ); \
-        rwObjectSetPrivateFlags((_f), rwObjectGetPrivateFlags(_f) | rwFRAMEPRIVATESUBTREESYNCLTM | \
-                                          rwFRAMEPRIVATESUBTREESYNCOBJ); \
-    }
-
-#define rwFrameRemoveChildMacro(_child) \
-    { \
-        RwFrame *_parent = RwFrameGetParent(_child); \
-        RwFrame *_cur = _parent->child; \
-        RwFrame *_sub; \
-        if (_cur == (_child)) \
-        { \
-            _parent->child = (_child)->next; \
-        } \
-        else \
-        { \
-            for (; _cur->next != (_child); _cur = _cur->next) \
-            { \
-            } \
-            _cur->next = (_child)->next; \
-        } \
-        rwObjectSetParent((_child), NULL); \
-        (_child)->next = NULL; \
-        (_child)->root = (_child); \
-        _sub = (_child)->child; \
-        while (_sub) \
-        { \
-            rwSetHierarchyRoot(_sub, (_child)); \
-            _sub = _sub->next; \
-        } \
-        rwFrameUpdateObjectsMacro(_child); \
-    }
-
 void RwFrameSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
 {
     _rwFrameFreeListBlockSize = blockSize;
@@ -94,9 +52,6 @@ void *_rwFrameClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-/* FAKEMATCH (#418): the pragma stops cl 13 inlining a level of this into the loops that call it, which the SDK's compiler
- * doesn't do */
-#pragma auto_inline(off)
 static void rwSetHierarchyRoot(RwFrame *frame, RwFrame *root)
 {
     frame->root = root;
@@ -108,13 +63,7 @@ static void rwSetHierarchyRoot(RwFrame *frame, RwFrame *root)
         frame = frame->next;
     }
 }
-#pragma auto_inline(on)
 
-#ifdef NONMATCHING
-/* The SDK's own baframe.obj has the game's bytes. Its compiler inlines RwFrameDestroyHierarchy here, and with it the
- * first level of the recursive rwFrameDestroyRecurse (#418), which cl 13 doesn't. With that level written out by hand
- * the code is the same but for where ebp, esi and edi are saved and restored: that compiler pushes ebp and esi before the
- * allocation and pops edi before the loop over the children, cl 13 only around the code that uses them */
 static RwFrame *rwFrameCloneRecurse(RwFrame *oldFrame, RwFrame *newRoot)
 {
     RwFrame *newFrame;
@@ -176,8 +125,6 @@ static RwFrame *rwFrameCloneRecurse(RwFrame *oldFrame, RwFrame *newRoot)
     return newFrame;
 }
 
-/* The SDK's own baframe.obj has the game's bytes. Its compiler inlines RwFrameUpdateObjects (#361's, defined later in
- * the file), which cl 13 won't, defined before or after, or `__inline` */
 RwFrame *_rwFrameCloneAndLinkClones(RwFrame *root)
 {
     RwFrame *newFrame;
@@ -194,14 +141,6 @@ RwFrame *_rwFrameCloneAndLinkClones(RwFrame *root)
     return newFrame;
 }
 
-#endif
-
-/* A draft, and out of the #ifdef for the rwSetHierarchyRoot it brings, which is static and matches */
-/* The SDK's own baframe.obj has the game's bytes. Its compiler inlines the first level of the recursive
- * rwSetHierarchyRoot here (#418), which cl 13 doesn't. Written out by hand, cl 13 inlines the next level too, at the
- * calls in the loops, and kept from that (`#pragma auto_inline(off)` on rwSetHierarchyRoot) it keeps the child and the
- * root in ecx and edx across the calls, as it knows which registers rwSetHierarchyRoot uses, where the SDK's object saves
- * ebx, esi and edi for them */
 RwFrame *_rwFramePurgeClone(RwFrame *root)
 {
     RwFrame *parent;
@@ -219,9 +158,6 @@ RwFrame *_rwFramePurgeClone(RwFrame *root)
     return root;
 }
 
-#ifdef NONMATCHING
-/* The SDK's own baframe.obj has the game's bytes. It inlines _rwFrameCloneAndLinkClones and _rwFramePurgeClone, and
- * so differs as they do */
 RwFrame *RwFrameCloneHierarchy(RwFrame *root)
 {
     RwFrame *newFrame;
@@ -232,7 +168,6 @@ RwFrame *RwFrameCloneHierarchy(RwFrame *root)
 
     return newFrame;
 }
-#endif
 
 RwBool RwFrameDirty(const RwFrame *frame)
 {
@@ -283,9 +218,7 @@ RwBool RwFrameInit(RwFrame *frame)
     return TRUE;
 }
 
-/* FAKEMATCH (#1752): the original inlines this into RwFrameDestroy and RwFrameDeInit, where cl 13 scores it early=297
- * against /d2inlS100's 105, so it's __forceinline (Android calls _rwFrameDeInit, a function, from both) */
-__forceinline void _rwFrameInternalDeInit(RwFrame *frame)
+void _rwFrameInternalDeInit(RwFrame *frame)
 {
     RwFrame *child;
 
@@ -293,7 +226,7 @@ __forceinline void _rwFrameInternalDeInit(RwFrame *frame)
 
     if (RwFrameGetParent(frame))
     {
-        rwFrameRemoveChildMacro(frame);
+        RwFrameRemoveChild(frame);
     }
 
     if (rwObjectTestPrivateFlags(frame, rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ))
@@ -360,7 +293,19 @@ RwBool RwFrameDestroyHierarchy(RwFrame *frame)
 
 RwFrame *RwFrameUpdateObjects(RwFrame *frame)
 {
-    rwFrameUpdateObjectsMacro(frame);
+    RwUInt32 oldFlags;
+
+    oldFlags = rwObjectGetPrivateFlags(RwFrameGetRootMacro(frame));
+    if (!(oldFlags & (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ)))
+    {
+        rwLinkListAddLLLink(&RWSRCGLOBAL(dirtyFrameList), &RwFrameGetRootMacro(frame)->inDirtyListLink);
+    }
+
+    rwObjectSetPrivateFlags(RwFrameGetRootMacro(frame),
+                            oldFlags | (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ));
+
+    rwObjectSetPrivateFlags(frame, rwObjectGetPrivateFlags(frame) |
+                                       (rwFRAMEPRIVATESUBTREESYNCLTM | rwFRAMEPRIVATESUBTREESYNCOBJ));
 
     return frame;
 }
@@ -382,54 +327,32 @@ RwFrame *(RwFrameGetRoot)(const RwFrame *frame)
 
 RwFrame *RwFrameAddChildNoUpdate(RwFrame *parent, RwFrame *child)
 {
-    RwFrame *grandChild;
-    RwFrame *root;
-
     if (RwFrameGetParent(child))
     {
-        rwFrameRemoveChildMacro(child);
+        RwFrameRemoveChild(child);
     }
 
     child->next = parent->child;
     parent->child = child;
     rwObjectSetParent(child, parent);
 
-    /* rwSetHierarchyRoot(child, parent->root), its first level written out (#418) */
-    root = parent->root;
-    child->root = root;
-    grandChild = child->child;
-    while (grandChild)
-    {
-        rwSetHierarchyRoot(grandChild, root);
-        grandChild = grandChild->next;
-    }
+    rwSetHierarchyRoot(child, parent->root);
 
     return parent;
 }
 
 RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child)
 {
-    RwFrame *grandChild;
-    RwFrame *root;
-
     if (RwFrameGetParent(child))
     {
-        rwFrameRemoveChildMacro(child);
+        RwFrameRemoveChild(child);
     }
 
     child->next = parent->child;
     parent->child = child;
     rwObjectSetParent(child, parent);
 
-    /* rwSetHierarchyRoot(child, parent->root), its first level written out (#418) */
-    root = parent->root;
-    child->root = root;
-    grandChild = child->child;
-    while (grandChild)
-    {
-        rwSetHierarchyRoot(grandChild, root);
-        grandChild = grandChild->next;
-    }
+    rwSetHierarchyRoot(child, parent->root);
 
     if (rwObjectTestPrivateFlags(child, rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ))
     {
@@ -438,14 +361,37 @@ RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child)
                                                                           rwFRAMEPRIVATEHIERARCHYSYNCOBJ));
     }
 
-    rwFrameUpdateObjectsMacro(child);
+    RwFrameUpdateObjects(child);
 
     return parent;
 }
 
 RwFrame *RwFrameRemoveChild(RwFrame *child)
 {
-    rwFrameRemoveChildMacro(child);
+    RwFrame *curFrame;
+
+    curFrame = RwFrameGetParent(child)->child;
+
+    if (curFrame == child)
+    {
+        RwFrameGetParent(child)->child = child->next;
+    }
+    else
+    {
+        while (curFrame->next != child)
+        {
+            curFrame = curFrame->next;
+        }
+
+        curFrame->next = child->next;
+    }
+
+    rwObjectSetParent(child, NULL);
+    child->next = NULL;
+
+    rwSetHierarchyRoot(child, child);
+
+    RwFrameUpdateObjects(child);
 
     return child;
 }
@@ -488,7 +434,7 @@ RwInt32 RwFrameCount(RwFrame *frame)
 RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *v, RwOpCombineType combine)
 {
     RwMatrixTranslate(&frame->modelling, v, combine);
-    rwFrameUpdateObjectsMacro(frame);
+    RwFrameUpdateObjects(frame);
 
     return frame;
 }
@@ -496,7 +442,7 @@ RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *v, RwOpCombineType combin
 RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *v, RwOpCombineType combine)
 {
     RwMatrixScale(&frame->modelling, v, combine);
-    rwFrameUpdateObjectsMacro(frame);
+    RwFrameUpdateObjects(frame);
 
     return frame;
 }
@@ -504,7 +450,7 @@ RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *v, RwOpCombineType combine)
 RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *m, RwOpCombineType combine)
 {
     RwMatrixTransform(&frame->modelling, m, combine);
-    rwFrameUpdateObjectsMacro(frame);
+    RwFrameUpdateObjects(frame);
 
     return frame;
 }
@@ -512,7 +458,7 @@ RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *m, RwOpCombineType com
 RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwOpCombineType combine)
 {
     RwMatrixRotate(&frame->modelling, axis, angle, combine);
-    rwFrameUpdateObjectsMacro(frame);
+    RwFrameUpdateObjects(frame);
 
     return frame;
 }
@@ -520,7 +466,7 @@ RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwOpComb
 RwFrame *RwFrameSetIdentity(RwFrame *frame)
 {
     RwMatrixSetIdentityMacro(&frame->modelling);
-    rwFrameUpdateObjectsMacro(frame);
+    RwFrameUpdateObjects(frame);
 
     return frame;
 }
@@ -528,14 +474,11 @@ RwFrame *RwFrameSetIdentity(RwFrame *frame)
 RwFrame *RwFrameOrthoNormalize(RwFrame *frame)
 {
     RwMatrixOrthoNormalize(&frame->modelling, &frame->modelling);
-    rwFrameUpdateObjectsMacro(frame);
+    RwFrameUpdateObjects(frame);
 
     return frame;
 }
 
-/* The original loads frame before saving the registers, in eax, with the early exit going to a shared mov eax, [esp + 14h].
- * A while keeps frame in ecx for the early exit, and a for loads it after the pushes */
-#ifdef NONMATCHING
 RwFrame *RwFrameForAllObjects(RwFrame *frame, RwObjectCallBack callBack, void *data)
 {
     RwLLLink *cur, *end, *next;
@@ -556,7 +499,6 @@ RwFrame *RwFrameForAllObjects(RwFrame *frame, RwObjectCallBack callBack, void *d
 
     return frame;
 }
-#endif
 
 RwInt32 _rwFrameSetStaticPluginsSize(RwInt32 size)
 {
