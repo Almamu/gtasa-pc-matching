@@ -476,18 +476,16 @@ bool8 BreakObject_c::Init(CObject *pObj, RwV3d *vel, float error, int32 breakSty
             if ((*ppBreakInfo)->version == 0)
             {
                 objPos = CVector(*origPos);
-                objPos.z += CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBoxMin().z + 0.25f;
+                objPos.z += CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox().m_vecMin.z + 0.25f;
             }
             else
             {
-                CVector bbMin = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBoxMin();
-                CVector bbMax = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBoxMax();
+                CVector bbMin = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox().m_vecMin;
+                CVector bbMax = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox().m_vecMax;
                 objPos.x = bbMin.x + (bbMax.x - bbMin.x) * 0.5f;
                 objPos.y = bbMin.y + (bbMax.y - bbMin.y) * 0.5f;
                 objPos.z = bbMin.z + (bbMax.z - bbMin.z) * 0.5f + 0.25f;
-                // FAKEMATCH (#647): the original keeps pObj in the register this loads into
-                CMatrix *pMat = pObj->m_pMat;
-                objPos = *pMat * objPos;
+                objPos = pObj->GetMatrix() * objPos;
             }
 
             if (CWorld::ProcessVerticalLine(objPos, -1000.0f, testColPoint, testEntity, true, false, false, false,
