@@ -12,7 +12,7 @@ name,label
 ?StoreRealTimeShadow@CShadows@@SAXPAVCPhysical@@MMMMMM@Z,_ZN8CShadows19StoreRealTimeShadowEP9CPhysicalffffff
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
-?m_CurrentStoredValue@CTimeCycle@@2HA,_ZN10CTimeCycle20m_CurrentStoredValueE
+?m_CurrentStoredValue@CTimeCycle@@2IA,_ZN10CTimeCycle20m_CurrentStoredValueE
 ?m_fShadowDisplacementX@CTimeCycle@@2PAMA,_ZN10CTimeCycle22m_fShadowDisplacementXE
 ?m_fShadowDisplacementY@CTimeCycle@@2PAMA,_ZN10CTimeCycle22m_fShadowDisplacementYE
 ?m_fShadowFrontX@CTimeCycle@@2PAMA,unk_b79f90

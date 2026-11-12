@@ -76,7 +76,7 @@ name,label
 ?g_fx@@3VFx_c@@A,g_fx
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
-?m_CurrentStoredValue@CTimeCycle@@2HA,_ZN10CTimeCycle20m_CurrentStoredValueE
+?m_CurrentStoredValue@CTimeCycle@@2IA,_ZN10CTimeCycle20m_CurrentStoredValueE
 ?m_FogReduction@CTimeCycle@@2HA,unk_b79e48
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_HeatHazeFXHourOfDayEnd@CPostEffects@@2HA,_ZN12CPostEffects24m_HeatHazeFXHourOfDayEndE

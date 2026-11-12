@@ -27,7 +27,7 @@ name,label
 ?AllocateMatrix@CPlaceable@@QAEXXZ,_ZN10CPlaceable14AllocateMatrixEv
 ?BankVansCollected@CGarages@@2HA,_ZN8CGarages17BankVansCollectedE
 ?BombsAreFree@CGarages@@2_NA,_ZN8CGarages12BombsAreFreeE
-?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
+?CanBeDeleted@CVehicle@@QBEEXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?CancelPlayerEnteringCars@CPlayerInfo@@QAEXPAVCVehicle@@@Z,_ZN11CPlayerInfo24CancelPlayerEnteringCarsEP8CVehicle
 ?CarTypesCollected@CGarages@@2PAIA,_ZN8CGarages17CarTypesCollectedE
 ?CarsCollected@CGarages@@2HA,_ZN8CGarages13CarsCollectedE

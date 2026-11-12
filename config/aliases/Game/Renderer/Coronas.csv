@@ -46,7 +46,7 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gpCoronaTexture@@3PAPAURwTexture@@A,gpCoronaTexture
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
-?m_CurrentStoredValue@CTimeCycle@@2HA,_ZN10CTimeCycle20m_CurrentStoredValueE
+?m_CurrentStoredValue@CTimeCycle@@2IA,_ZN10CTimeCycle20m_CurrentStoredValueE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_VectorToSun@CTimeCycle@@2PAVCVector@@A,_ZN10CTimeCycle13m_VectorToSunE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE

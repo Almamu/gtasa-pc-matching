@@ -1141,7 +1141,7 @@ void CVehicle::CustomCarPlate_TextureDestroy()
     }
 }
 
-bool CVehicle::CanBeDeleted() const
+Bool8 CVehicle::CanBeDeleted() const
 {
     if (m_nNumGettingIn != 0)
         return false;

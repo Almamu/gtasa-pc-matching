@@ -7,7 +7,7 @@ name,label
 ?AESoundManager@@3VCAESoundManager@@A,AESoundManager
 ?Initialise@CAESound@@QAEXFFPAVCAEAudioEntity@@VCVector@@MMMMEGMF@Z,_ZN8CAESound10InitialiseEssP14CAEAudioEntity7CVectorffffhtfs
 ?IsSoundLoaded@CAEAudioHardware@@QAEEGGF@Z,sub_4d8ef0
-?IsVeryBusy@CStreaming@@SAEXZ,_ZN10CStreaming10IsVeryBusyEv
+?IsVeryBusy@CStreaming@@SA_NXZ,_ZN10CStreaming10IsVeryBusyEv
 ?LoadSound@CAEAudioHardware@@QAEXGGF@Z,_ZN16CAEAudioHardware9LoadSoundEtts
 ?PlayLoadedDialogue@CAEPoliceScannerAudioEntity@@AAEXXZ,sub_4e6f60
 ?ReportFrontendAudioEvent@CAudioEngine@@QAEXHMM@Z,_ZN12CAudioEngine24ReportFrontendAudioEventEiff

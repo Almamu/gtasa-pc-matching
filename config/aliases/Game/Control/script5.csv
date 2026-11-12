@@ -1,6 +1,6 @@
 name,label
-?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
-?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
+?CanBeDeleted@CPed@@QAEEXZ,_ZN4CPed12CanBeDeletedEv
+?CanBeDeleted@CVehicle@@QBEEXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?CollectParameters@CRunningScript@@QAEXF@Z,_ZN14CRunningScript17CollectParametersEs
 ?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
 ?FindGroundZForCoord@CWorld@@SAMMM@Z,_ZN6CWorld19FindGroundZForCoordEff

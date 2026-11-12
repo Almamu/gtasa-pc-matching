@@ -160,7 +160,7 @@ name,label
 ?MOTORBIKE_STD_STAT_SPEED_MIN@@3MB,unk_863e98
 ?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
-?PedsKilledOfThisType@CStats@@2PAHA,_ZN6CStats20PedsKilledOfThisTypeE
+?PedsKilledOfThisType@CStats@@2PAIA,_ZN6CStats20PedsKilledOfThisTypeE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_

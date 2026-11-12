@@ -3,8 +3,8 @@ name,label
 ??_C@_02JDPG@rb?$AA@,mode
 ??_C@_0BI@GFOBLPGJ@data?2paths?2roadblox?4dat?$AA@,aDataPathsRoadb
 ?CanBeDeleted@CObject@@QAEEXZ,_ZN7CObject12CanBeDeletedEv
-?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
-?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
+?CanBeDeleted@CPed@@QAEEXZ,_ZN4CPed12CanBeDeletedEv
+?CanBeDeleted@CVehicle@@QBEEXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?FindObjectsIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N3333@Z,_ZN6CWorld27FindObjectsIntersectingCubeERK7CVectorS2_PssPP7CEntitybbbbb
 ?Gang@CGangs@@2PAVCGangInfo@@A,_ZN6CGangs4GangE
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
@@ -16,7 +16,7 @@ name,label
 ?RoadBlockNodes@CRoadBlocks@@2PAVCNodeAddress@@A,_ZN11CRoadBlocks14RoadBlockNodesE
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?aScriptRoadBlocks@CRoadBlocks@@2PAVCScriptRoadBlock@@A,_ZN11CRoadBlocks17aScriptRoadBlocksE
-?bGenerateDynamicRoadBlocks@CRoadBlocks@@2EA,_ZN11CRoadBlocks26bGenerateDynamicRoadBlocksE
+?bGenerateDynamicRoadBlocks@CRoadBlocks@@2_NA,_ZN11CRoadBlocks26bGenerateDynamicRoadBlocksE
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE

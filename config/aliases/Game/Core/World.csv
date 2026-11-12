@@ -26,8 +26,8 @@ name,label
 ?ApplyMoveSpeed@CPhysical@@QAEXXZ,sub_542dd0
 ?ApplyTurnForce@CPhysical@@QAEXVCVector@@0@Z,_ZN9CPhysical14ApplyTurnForceE7CVectorS0_
 ?ApplyTurnSpeed@CPhysical@@QAEXXZ,sub_542e20
-?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
-?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
+?CanBeDeleted@CPed@@QAEEXZ,_ZN4CPed12CanBeDeletedEv
+?CanBeDeleted@CVehicle@@QBEEXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?DeAllocateData@CPlayerPedData@@QAEXXZ,_ZN14CPlayerPedData14DeAllocateDataEv
 ?DeleteAllTempObjectsInArea@CObject@@SAXVCVector@@M@Z,_ZN7CObject26DeleteAllTempObjectsInAreaE7CVectorf
@@ -148,7 +148,7 @@ name,label
 ?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
-?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_activeGroups@CPedGroups@@2PA_NA,unk_c098e0
 ?ms_cutsceneLoadStatus@CCutsceneMgr@@0HA,_ZN12CCutsceneMgr21ms_cutsceneLoadStatusE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE

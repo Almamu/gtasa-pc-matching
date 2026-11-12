@@ -8,7 +8,7 @@ name,label
 ?AddPedInCar@CPopulation@@SAPAVCPed@@PAVCVehicle@@_NHH11@Z,_ZN11CPopulation11AddPedInCarEP8CVehiclebiibb
 ?AttachPedToEntity@CPed@@QAEPAVCEntity@@PAV2@VCVector@@GMW4eWeaponType@@@Z,_ZN4CPed17AttachPedToEntityEP7CEntity7CVectortf11eWeaponType
 ?BlowUpRCBuggy@CPlayerInfo@@QAEX_N@Z,_ZN11CPlayerInfo13BlowUpRCBuggyEb
-?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
+?CanBeDeleted@CVehicle@@QBEEXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?ClearWeapon@CPed@@QAEXW4eWeaponType@@@Z,CPed__ClearWeapon
 ?FindGroundZForCoord@CWorld@@SAMMM@Z,_ZN6CWorld19FindGroundZForCoordEff
 ?FindNodeCoorsForScript@CPathFind@@QAE?AVCVector@@VCNodeAddress@@PA_N@Z,_ZN9CPathFind22FindNodeCoorsForScriptE12CNodeAddressPb

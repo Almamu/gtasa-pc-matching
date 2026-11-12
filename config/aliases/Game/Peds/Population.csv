@@ -26,7 +26,7 @@ name,label
 ?AddToMovingList@CPhysical@@QAEXXZ,_ZN9CPhysical15AddToMovingListEv
 ?AddToPopulation@CPopulation@@SA_NMMMM@Z,_ZN11CPopulation15AddToPopulationEffff
 ?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
-?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
+?CanBeDeleted@CPed@@QAEEXZ,_ZN4CPed12CanBeDeletedEv
 ?ChooseCivilianOccupation@CPopulation@@SAH_N0HHH000PAD@Z,_ZN11CPopulation24ChooseCivilianOccupationEbbiiibbbPc
 ?CloneEditable@CEventAcquaintancePedHate@@UBEPAVCEvent@@XZ,ZNK25CEventAcquaintancePedHate13CloneEditableEv
 ?ComputeRandomisedGangSize@CPedGroupPlacer@@SAHXZ,dummy_610DB0

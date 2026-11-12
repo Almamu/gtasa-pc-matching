@@ -67,7 +67,7 @@ UInt8 CTimeCycle::m_nWaterFogAlpha[8][23];
 UInt8 CTimeCycle::m_nDirectionalMult[8][23];
 CTimeCycleBox CTimeCycle::m_aBoxes[32];
 Int32 CTimeCycle::m_NumBoxes;
-int32 CTimeCycle::m_CurrentStoredValue;
+UInt32 CTimeCycle::m_CurrentStoredValue;
 CVector CTimeCycle::m_VectorToSun[16];
 float CTimeCycle::m_fShadowFrontX[16];
 float CTimeCycle::m_fShadowFrontY[16];

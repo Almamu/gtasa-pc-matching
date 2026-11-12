@@ -144,7 +144,7 @@ public:
     static char *GetStreamingBuffer() { return ms_pStreamingBuffer[0]; }
     static int32 GetStreamingBufferSize() { return ms_streamingBufferSize; }
     static const char *GetObjectName(int32);
-    static Bool8 IsVeryBusy();
+    static bool IsVeryBusy();
     static void DeleteFarAwayRwObjects(const CVector &posn);
     static void DeleteVeryFarAwayRwObjects(const CVector &);
     static void DeleteAllRwObjects();

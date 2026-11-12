@@ -306,7 +306,7 @@ RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data)
 
 // Android repeats CanBeDeletedEvenInVehicle's switch here as a Bool8 function; the original's code is that switch
 // inlined from a bool function, as its last case falls through to the shared `return false`
-bool CPed::CanBeDeleted()
+Bool8 CPed::CanBeDeleted()
 {
     if (m_nPedFlags.bInVehicle)
         return false;
@@ -317,7 +317,7 @@ bool CPed::CanBeDeleted()
     return CanBeDeletedEvenInVehicle();
 }
 
-bool CPed::CanBeDeletedEvenInVehicle()
+Bool8 CPed::CanBeDeletedEvenInVehicle()
 {
     switch (CharCreatedBy)
     {

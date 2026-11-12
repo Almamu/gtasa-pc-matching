@@ -85,7 +85,7 @@ name,label
 ?OldWeatherType@CWeather@@2FA,_ZN8CWeather14OldWeatherTypeE
 ?OnAMissionFlag@CTheScripts@@2IA,_ZN11CTheScripts14OnAMissionFlagE
 ?OverridePosition@CRestart@@2VCVector@@A,_ZN8CRestart16OverridePositionE
-?PedsKilledOfThisType@CStats@@2PAHA,_ZN6CStats20PedsKilledOfThisTypeE
+?PedsKilledOfThisType@CStats@@2PAIA,_ZN6CStats20PedsKilledOfThisTypeE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PointOfAttack@CGangWars@@2VCVector@@A,_ZN9CGangWars13PointOfAttackE
 ?PoliceCarsCollected@CGarages@@2HA,_ZN8CGarages19PoliceCarsCollectedE

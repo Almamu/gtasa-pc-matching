@@ -18,7 +18,7 @@ name,label
 ?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
 ?CalcCurvePoint@CCurves@@SAXABVCVector@@000MHAAV2@1@Z,sub_43c900
 ?CalcSpeedScaleFactor@CCurves@@SAMABVCVector@@0MMMM@Z,sub_43c710
-?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
+?CanBeDeleted@CVehicle@@QBEEXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?CarDensityMultiplier@CCarCtrl@@2MA,_ZN8CCarCtrl20CarDensityMultiplierE
 ?CarHasReasonToStop@CCarAI@@SAXPAVCVehicle@@@Z,dummy_41C050
 ?ClearScanCodes@CWorld@@SAXXZ,_ZN6CWorld14ClearScanCodesEv
