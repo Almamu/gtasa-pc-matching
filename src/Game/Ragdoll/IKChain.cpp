@@ -495,10 +495,7 @@ bool8 IKChainManager_c::CanAcceptLookAt(CPed *pPed)
     return true;
 }
 
-#ifdef NONMATCHING
-// pPed in esi and the task in edi, the other way round from the original, and 5 bytes short where the UpdateLookAtInfo
-// call's arguments are loaded. Tried (2026-11-11): the manager task declared first, one `&&` for the fromScript test, a
-// copy of pPed and a CPedIntelligence local: no change
+// PC tests its bTestReturnFromLookAt global only for a call that isn't from a script
 void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int32 time, int32 offsetBoneTag,
                               RwV3d *pOffsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority,
                               bool8 fromScript)
@@ -507,10 +504,9 @@ void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int3
     {
         if (!CanAcceptLookAt(pPed))
             return;
+        if (bTestReturnFromLookAt)
+            return;
     }
-
-    if (bTestReturnFromLookAt)
-        return;
 
     CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
     if (!pIKManagerTask)
@@ -529,14 +525,20 @@ void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int3
     CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(0);
     if (pTaskIKLookAt)
     {
-        if (pTaskIKLookAt->m_priority > priority)
+        if (priority < pTaskIKLookAt->m_priority)
             return;
 
-        if (useTorso || !pTaskIKLookAt->m_useTorso)
-            pTaskIKLookAt->UpdateLookAtInfo(idString, pPed, pEntity, time, offsetBoneTag, offsetPos,
-                                            pTaskIKLookAt->m_useTorso ? useTorso : false, speed, blendTime, priority);
-        else
+        if (useTorso && !pTaskIKLookAt->m_useTorso)
+        {
+            useTorso = false;
+        }
+        else if (!useTorso && pTaskIKLookAt->m_useTorso)
+        {
             AbortLookAt(pPed);
+            return;
+        }
+        pTaskIKLookAt->UpdateLookAtInfo(idString, pPed, pEntity, time, offsetBoneTag, offsetPos, useTorso, speed,
+                                        blendTime, priority);
     }
     else
     {
@@ -545,7 +547,6 @@ void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int3
         pIKManagerTask->AddIKChainTask(pTaskIKLookAt, 0);
     }
 }
-#endif
 
 bool8 IKChainManager_c::IsLooking(CPed *pPed)
 {

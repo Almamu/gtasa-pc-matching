@@ -1317,9 +1317,6 @@ RpWorld *RpWorldRemoveClump(RpWorld *world, RpClump *clump)
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it gives the early return an
- * epilogue of its own and calls the callback from ebp, where cl 13 shares one and calls it from the stack. */
 RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack callback, void *data)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
@@ -1332,14 +1329,14 @@ RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack
     {
         if (!callback(*frustumSectors, data))
         {
-            break;
+            /* PC returns here, from an epilogue of its own (Android breaks) */
+            return camera;
         }
         frustumSectors++;
     }
 
     return camera;
 }
-#endif
 
 RpWorld *RpClumpGetWorld(const RpClump *clump)
 {

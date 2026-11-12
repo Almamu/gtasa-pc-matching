@@ -314,8 +314,8 @@ RwInt32 RwFreeListPurge(RwFreeList *freeList)
 
 #ifdef NONMATCHING
 /* The SDK's bamemory.obj (48 build 9044) has the game's bytes. The only difference is the order of the sum for the
-   aligned entry: that compiler adds alignment to link first (lea ecx, [eax + edx]) and heapEntries + 7 after it, where
-   cl 13 adds alignment to heapEntries first and link after, however the sum is written or bracketed */
+   aligned entry: the original adds alignment to link first (lea ecx, [eax + edx]) and heapEntries + 7 after it, where
+   VC6 (#1832), like cl 13, adds alignment to heapEntries first and link after, however the sum is written or bracketed */
 RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, RwFreeListCallBack fpCallBack, void *pData)
 {
     RwUInt32 heapEntries;

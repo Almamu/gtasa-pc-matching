@@ -131,6 +131,8 @@ void COnscreenTimer::Init()
 // to CounterString, where this has only the one, and with that register free, the constant 1 goes in ebx and the stores
 // of true, the cmp with 1 and the loop's decrement use it. Indexing the array instead of pTempCounter, for the test, the
 // call or all of it, didn't change that.
+// Tried (n4a): Android's text (the timer outside a loop: the helpers stop inlining, 0x63 bytes), and truthy or != 0
+// index tests for either loop: the counter loop keeps one pointer and 1 in ebx.
 void COnscreenTimer::ProcessForDisplay()
 {
     UInt16 loop;

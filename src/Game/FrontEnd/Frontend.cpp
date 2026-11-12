@@ -899,6 +899,8 @@ void CMenuManager::PrintStats()
 // PC only: Android's is empty (its map is MobileMenuMap.cpp's Menu_MapRender, whose names these are). Until the menu
 // is open (m_field78) the map is a small frame round the player; then the whole map, with the zones not yet visited
 // shaded, the blips, the place under the cursor and the legend. Z hides the menu
+// Also tried (p2c, 2026-11-12): the section loop's products, sums, right-hand sides and CRect arguments bracketed at
+// all sites at once (alone and in pairs): 658 bytes at best, the same 115-odd instructions off.
 void CMenuManager::PrintMap()
 {
     static bool8 status;

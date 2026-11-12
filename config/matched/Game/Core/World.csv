@@ -78,7 +78,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 568dd0,src/Game/Core/World.cpp,?FindObjectsIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N3333@Z,matching,544,90,,,,
 568ff0,src/Game/Core/World.cpp,?FindObjectsIntersectingAngledCollisionBox@CWorld@@SAXABVCBox@@ABVCMatrix@@ABVCVector@@MMMMPAFFPAPAVCEntity@@_N5555@Z,matching,592,90,,,,
 569240,src/Game/Core/World.cpp,?FindMissionEntitiesIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N33@Z,matching,432,90,,,,
-5693f0,src/Game/Core/World.cpp,?FindNearestObjectOfType@CWorld@@SAPAVCEntity@@HABVCVector@@M_N11111@Z,nonmatching,624,90,,,,
+5693f0,src/Game/Core/World.cpp,?FindNearestObjectOfType@CWorld@@SAPAVCEntity@@HABVCVector@@M_N11111@Z,matching,624,90,,,,
 569660,src/Game/Core/World.cpp,?FindGroundZForCoord@CWorld@@SAMMM@Z,matching,96,90,,,,
 5696c0,src/Game/Core/World.cpp,?FindGroundZFor3DCoord@CWorld@@SAMMMMPA_NPAPAVCEntity@@@Z,matching,144,90,,,,
 569750,src/Game/Core/World.cpp,?FindRoofZFor3DCoord@CWorld@@SAMMMMPA_N@Z,matching,160,90,,,,

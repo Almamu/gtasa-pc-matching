@@ -311,6 +311,7 @@ void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVe
 // stores (Android's too, with bGoingDown between them, `xx = yy = Forward.y`), Forward as an initialised local or built
 // with z = 0, Android's GetColModel(MI_ESCALATORSTEP) for ZShift, 1-8 valued dummy locals, and both parentheses searches
 // (only parentheses round a lone call, the ZShift or LengthB right-hand side, take it to 32)
+// Also tried (2026-11-11 p2e): bGoingDown = ArgGoingDown at each of 13 other places (37 at best).
 void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, const CVector &ArgPoint3,
                             const CVector &ArgPoint4, bool ArgGoingDown, CEntity *pOwner)
 {
