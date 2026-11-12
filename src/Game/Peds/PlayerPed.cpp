@@ -994,12 +994,6 @@ bool CPlayerPed::PedCanBeTargettedVehicleWise(CPed *pPed)
     return false;
 }
 
-// 609dd0: a bool stub between PedCanBeTargettedVehicleWise and FindTargetPriority, where Android's file has this one
-bool CPlayerPed::MovementDisabledBecauseOfTargeting()
-{
-    return false;
-}
-
 void CPlayerPed::Clear3rdPersonMouseTarget()
 {
     if (m_pMouseLockOnRecruitPed)

@@ -82,7 +82,6 @@ public:
     void ProcessAnimGroups();
     void ProcessWeaponSwitch(CPad *pPad);
     bool FindWeaponLockOnTarget();
-    bool MovementDisabledBecauseOfTargeting();
     bool FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     void ProcessPlayerWeapon(CPad *pPad);
