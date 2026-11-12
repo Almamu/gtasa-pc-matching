@@ -5,6 +5,12 @@ C2 has a log behind its option -Fg<file> (cl: /d2Fg<file>), but only opens it fo
 pogodb70.dll, and its messages are behind PGO-only paths. This opens that file in a normal compile, flushes after each
 message, lets the compiler's own eight inline legality reasons print ("ERR: Pogo wants to inline..."), and adds one line of
 our own, marked C2LOG, for each verdict of the non-PGO inline heuristic, which has no message. Without /d2Fg no log is written.
+
+It also logs the table behind the "symbol number mod 64" symptoms (docs/decompiling.md#symbol-numbers): before the
+register allocator, each constant and each global's address or memory operand that a function uses gets a temporary, kept
+in 64 buckets by the constant's value, or the global's symbol number, mod 64. The temporaries no code ended up using are
+then let go bucket by bucket, from 0 to 63, and that order is what changes the function's registers and stack slots. A
+"constants" line names the function and a "constant" line follows for each temporary, in that order: refs=0 is one let go.
 """
 import hashlib
 import struct
@@ -23,6 +29,10 @@ INL_S = 0x1086f5a8          # -inlS value
 INL_T = 0x1086f5a4          # -inlT value
 SYM_NAME = 0x10770d48       # eax = symbol, one stack argument (0), callee cleans
 LOG = 0x1082d14b            # printf-like, caller cleans, does nothing without a log
+# the constant and address temporaries: the call that lets the unused ones go, esi = the function, and its loop, ebp = one
+CONSTANTS_CALL = 0x1071c9bc
+CONSTANTS_RELEASE = 0x10721e55
+CONSTANT_LOOP = 0x10721eb5
 # the eight legality reasons' "if (mode == 2)" guards, all 2-byte jne
 REASON_GUARDS = [0x107ca499, 0x107ca4dc, 0x107ca55d, 0x107ca59b, 0x107ca5bb, 0x107ca63f, 0x107ca667, 0x107ca684]
 
@@ -77,6 +87,9 @@ def build(cave):
 
     fmt_caller = c.string("C2LOG:\tcaller %s")
     fmt_verdict = c.string(" callee %s go=%d cost78=%d size68=%d flags64=%x final=%d early=%d weighted=%d inlS=%d inlT=%d\n")
+    fmt_constants = c.string("C2LOG:\tconstants %s\n")
+    fmt_constant = c.string("C2LOG:\tconstant bucket=%d id=%d refs=%d kind=%d key=%d %s\n")
+    empty = c.string("")
     while c.here() & 3:
         c.raw(0)
 
@@ -171,6 +184,65 @@ def build(cave):
     c.je(0x107714e7)
     c.raw(0x56)                                 # push esi
     c.jmp(0x10771555)
+
+    # the function whose temporaries follow
+    site["constants"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_constants")          # je
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x06)                           # mov eax, [esi]        ; the function's symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    c.raw(0x68); c.abs(fmt_constants)           # push fmt
+    c.call(LOG)
+    c.raw(0x83, 0xc4, 0x08)                     # add esp, 8
+    c.label("no_constants")
+    c.raw(0x61)                                 # popad
+    c.jmp(CONSTANTS_RELEASE)                    # what was called here, which returns past the call
+
+    # one temporary: ebp = it, [ebp+28h] = the operand it stands for, [ebp+34h] = its id and use count
+    site["constant"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_constant")           # je
+    c.raw(0x8b, 0x4d, 0x28)                     # mov ecx, [ebp+28h]    ; the operand
+    c.raw(0x8b, 0x41, 0x18)                     # mov eax, [ecx+18h]    ; a constant's value, or a symbol
+    c.raw(0x0f, 0xb6, 0x51, 0x08)               # movzx edx, byte ptr [ecx+8]   ; its kind
+    c.raw(0x83, 0xfa, 0x07)                     # cmp edx, 7
+    c.short_jump(0x75, "symbol")                # jne symbol
+    c.raw(0x68); c.abs(empty)                   # push ""
+    c.raw(0x50)                                 # push eax              ; the key is the value
+    c.short_jump(0xeb, "print")                 # jmp print
+    c.label("symbol")
+    c.raw(0x83, 0xfa, 0x03)                     # cmp edx, 3
+    c.short_jump(0x75, "named")                 # jne named
+    c.raw(0x8b, 0x40, 0x08)                     # mov eax, [eax+8]
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.label("named")
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax          ; which the name call keeps
+    c.raw(0x52)                                 # push edx
+    c.raw(0x6a, 0x00)                           # push 0
+    c.call(SYM_NAME)
+    c.raw(0x5a)                                 # pop edx
+    c.raw(0x50)                                 # push eax              ; the name
+    c.raw(0xff, 0x73, 0x28)                     # push [ebx+28h]        ; the key is its symbol number
+    c.label("print")
+    c.raw(0x52)                                 # push edx              ; kind
+    c.raw(0x8b, 0x45, 0x34)                     # mov eax, [ebp+34h]
+    c.raw(0xff, 0x70, 0x14)                     # push [eax+14h]        ; uses
+    c.raw(0xff, 0x30)                           # push [eax]            ; id
+    c.raw(0x8b, 0x44, 0x24, 0x44)               # mov eax, [esp+44h]    ; the bucket's offset: its slot 10h, past pushad and four
+    c.raw(0xc1, 0xe8, 0x02)                     # shr eax, 2
+    c.raw(0x50)                                 # push eax
+    c.raw(0x68); c.abs(fmt_constant)            # push fmt
+    c.call(LOG)
+    c.raw(0x83, 0xc4, 0x1c)                     # add esp, 1Ch
+    c.label("no_constant")
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0x45, 0x34)                     # mov eax, [ebp+34h]    ; what was here
+    c.raw(0x83, 0x78, 0x14, 0x01)               # cmp dword ptr [eax+14h], 1
+    c.jmp(CONSTANT_LOOP + 7)
     c.finish()
     return c, site
 
@@ -219,6 +291,8 @@ def main():
     jump(0x1077181c, 0xe9, site["weighted"], b"\x3b\x05" + le(INL_T))
     jump(0x10771a39, 0xe9, site["final"], b"\x8b\x0d" + le(INL_S))
     jump(0x10771550, 0xe9, site["verdict"], b"\x85\xc0\x74\x93\x56")
+    jump(CONSTANTS_CALL, 0xe8, site["constants"], b"\xe8" + struct.pack("<i", CONSTANTS_RELEASE - CONSTANTS_CALL - 5))
+    jump(CONSTANT_LOOP, 0xe9, site["constant"], b"\x8b\x45\x34\x83\x78\x14\x01")
     for va in REASON_GUARDS:
         o = va - BASE
         if data[o] != 0x75:
