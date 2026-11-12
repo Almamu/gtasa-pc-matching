@@ -374,7 +374,11 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
 // source, the original's order is ModelIndex == 433 before bGangRoadBlock, AlongLine += at the top of each placing
 // branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f), SetTotalDamage before the
 // blow-up, bStartFire cleared before the gang test, and if/else for NumPedsForRoadBlock and PedsPositionForRoadBlock.
-// Diff as a temporary or a block-scoped local, and other flag orders, didn't change the frame
+// Diff as a temporary or a block-scoped local, and other flag orders, didn't change the frame.
+// VC10 (Steam's 466360, certain) gives Steam's bytes up to the barrier loop with Android's `z += 0.3f - BoundBoxMin.x`
+// and bNeverUseSmallerRemovalRange set before the two flags that are cleared (the cl 13 original also reads byte 0x42c
+// first); from there Steam keeps the barriers' Gap in bGangRoadBlock's dead slot and NumObjects in edi, where VC10 gives
+// Gap a slot of its own (a frame 4 bytes larger) and NumObjects esi, as if the barriers' Gap were a variable of its own
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CMatrix::SetTranslateOnly (460c50) for this
 // function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, Bool bGangRoadBlock)
@@ -593,11 +597,11 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
         if (bPlaceOnSide)
         {
-            OurMat.GetTranslate().z = OurMat.GetTranslate().z - BoundBoxMin.x + 0.3f;
+            OurMat.GetTranslate().z += 0.3f - BoundBoxMin.x;
         }
         else
         {
-            OurMat.GetTranslate().z = OurMat.GetTranslate().z - BoundBoxMin.z + 0.3f;
+            OurMat.GetTranslate().z += 0.3f - BoundBoxMin.z;
         }
 
         AlongLine += CarLength * 0.5f + Gap;
@@ -648,13 +652,13 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
                 CCarCtrl::JoinCarWithRoadSystem(pNewCar);
 
+                pNewCar->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
                 pNewCar->m_nVehicleFlags.bEngineOn = false;
                 pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
                 pNewCar->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
                 pNewCar->AutoPilot.OldLane = pNewCar->AutoPilot.NewLane = 0;
                 pNewCar->AutoPilot.CruiseSpeed = pNewCar->AutoPilot.ActualSpeed = 0;
                 pNewCar->m_nVehicleFlags.bIsLocked = false;
-                pNewCar->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
 
                 bStartFire = false;
 

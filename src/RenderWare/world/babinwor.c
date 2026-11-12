@@ -469,25 +469,34 @@ static const RpPlaneSector *PlaneSectorStreamWrite(const RpPlaneSector *planeSec
     return planeSector;
 }
 
-/* WorldSectorStreamRead and PlaneSectorStreamRead are drafts: they differ from the SDK's babinwor.obj (the game's
-   bytes) under VC6 in how they lay out and share their failure paths. They're compiled in the matching build all the
-   same, for RpWorldStreamRead, which matches calling them (VC6 would otherwise have nothing to call). In
-   PlaneSectorStreamRead, writing each left arm's store and test (if (!leftSubTree) goto fail) in the arm, with an
-   RWERROR and goto fail for each bad version, still has VC6 merge the two left arms' store and test into one tail
-   (328 bytes, 0x2a9 against 0x2a0), where the original keeps them apart */
-#define RWMEMORYBLOCK(_ptr, _block, _size)                                                                              \
-    do                                                                                                                  \
-    {                                                                                                                   \
-        (_ptr) = *(_block);                                                                                             \
-        *(_block) = (_ptr) + (_size);                                                                                   \
-    } while (0)
+/* PlaneSectorStreamRead is a draft: it differs from the SDK's babinwor.obj (the game's bytes) under VC6 in how it
+   lays out and shares its failure paths. It's compiled in the matching build all the same, for RpWorldStreamRead,
+   which matches calling it (VC6 would otherwise have nothing to call). In PlaneSectorStreamRead, writing each left
+   arm's store and test (if (!leftSubTree) goto fail) in the arm, with an RWERROR and goto fail for each bad version,
+   still has VC6 merge the two left arms' store and test into one tail (328 bytes, 0x2a9 against 0x2a0), where the
+   original keeps them apart.
+   (rw24) Every combination of the left and right arms' tests in each arm or once after them gives the same bytes.
+   The original pushes the NULL and &version that both arms' RwStreamFindChunk calls share ahead of the test of
+   leftIsWorldSector (and again for the right), which VC6 does only when both arms load &version into the same
+   register; here it picks eax in one arm and edx in the other.
+   WorldSectorStreamRead matches with Android's BinaryWorldMalloc and a size local per array: VC6 then pushes each
+   size once, ahead of the null test, for both the RWERROR and the read. */
+/* Android's: the world's single allocation handed out in order */
+static void *BinaryWorldMalloc(RwUInt8 **binaryWorldMallocAddr, RwInt32 size)
+{
+    void *pMemory;
+
+    pMemory = *binaryWorldMallocAddr;
+    *binaryWorldMallocAddr += size;
+
+    return pMemory;
+}
 
 static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, RpWorld *world, RwUInt32 flags)
 {
     RwUInt32 version;
     _rpWorldSector ws;
     RpWorldSector *worldSector;
-    RwUInt8 *block;
     RwInt32 i;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, &version))
@@ -506,8 +515,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
         return NULL;
     }
 
-    RWMEMORYBLOCK(block, memory, sectorTKList.sizeOfStruct);
-    worldSector = (RpWorldSector *)block;
+    worldSector = (RpWorldSector *)BinaryWorldMalloc(memory, sectorTKList.sizeOfStruct);
     if (!worldSector)
     {
         RWERROR((E_RW_NOMEM, sectorTKList.sizeOfStruct));
@@ -535,31 +543,32 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
     {
         if (ws.numVertices)
         {
-            RWMEMORYBLOCK(block, memory, ws.numVertices * sizeof(RwV3d));
-            worldSector->vertices = (RwV3d *)block;
-            if (!block)
+            RwInt32 vertexSize = sizeof(RwV3d) * ws.numVertices;
+
+            worldSector->vertices = (RwV3d *)BinaryWorldMalloc(memory, vertexSize);
+            if (!worldSector->vertices)
             {
-                RWERROR((E_RW_NOMEM, ws.numVertices * sizeof(RwV3d)));
+                RWERROR((E_RW_NOMEM, vertexSize));
                 goto fail;
             }
 
-            if (!RwStreamReadReal(stream, (RwReal *)worldSector->vertices, ws.numVertices * sizeof(RwV3d)))
+            if (!RwStreamReadReal(stream, (RwReal *)worldSector->vertices, vertexSize))
             {
                 goto fail;
             }
 
             if (flags & rpWORLDNORMALS)
             {
-                RWMEMORYBLOCK(block, memory, ws.numVertices * sizeof(RpVertexNormal));
-                worldSector->normals = (RpVertexNormal *)block;
-                if (!block)
+                RwInt32 normalSize = sizeof(RpVertexNormal) * ws.numVertices;
+
+                worldSector->normals = (RpVertexNormal *)BinaryWorldMalloc(memory, normalSize);
+                if (!worldSector->normals)
                 {
-                    RWERROR((E_RW_NOMEM, ws.numVertices * sizeof(RpVertexNormal)));
+                    RWERROR((E_RW_NOMEM, normalSize));
                     goto fail;
                 }
 
-                if (RwStreamRead(stream, worldSector->normals, ws.numVertices * sizeof(RpVertexNormal)) !=
-                    ws.numVertices * sizeof(RpVertexNormal))
+                if (RwStreamRead(stream, worldSector->normals, normalSize) != (RwUInt32)normalSize)
                 {
                     goto fail;
                 }
@@ -567,15 +576,16 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
 
             if (flags & rpWORLDPRELIT)
             {
-                RWMEMORYBLOCK(block, memory, ws.numVertices * sizeof(RwRGBA));
-                worldSector->preLitLum = (RwRGBA *)block;
-                if (!block)
+                RwInt32 preLitLumSize = sizeof(RwRGBA) * ws.numVertices;
+
+                worldSector->preLitLum = (RwRGBA *)BinaryWorldMalloc(memory, preLitLumSize);
+                if (!worldSector->preLitLum)
                 {
-                    RWERROR((E_RW_NOMEM, ws.numVertices * sizeof(RwRGBA)));
+                    RWERROR((E_RW_NOMEM, preLitLumSize));
                     goto fail;
                 }
 
-                if (!RwStreamRead(stream, worldSector->preLitLum, ws.numVertices * sizeof(RwRGBA)))
+                if (!RwStreamRead(stream, worldSector->preLitLum, preLitLumSize))
                 {
                     goto fail;
                 }
@@ -583,19 +593,18 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
 
             if (world->numTexCoordSets > 0)
             {
-                RwInt32 texCoordsSize = worldSector->numVertices * sizeof(RwTexCoords);
+                RwInt32 texCoordSize = sizeof(RwTexCoords) * worldSector->numVertices;
 
                 for (i = 0; i < world->numTexCoordSets; i++)
                 {
-                    RWMEMORYBLOCK(block, memory, texCoordsSize);
-                    worldSector->texCoords[i] = (RwTexCoords *)block;
-                    if (!block)
+                    worldSector->texCoords[i] = (RwTexCoords *)BinaryWorldMalloc(memory, texCoordSize);
+                    if (!worldSector->texCoords[i])
                     {
-                        RWERROR((E_RW_NOMEM, texCoordsSize));
+                        RWERROR((E_RW_NOMEM, texCoordSize));
                         goto fail;
                     }
 
-                    if (!RwStreamReadReal(stream, (RwReal *)worldSector->texCoords[i], texCoordsSize))
+                    if (!RwStreamReadReal(stream, (RwReal *)worldSector->texCoords[i], texCoordSize))
                     {
                         goto fail;
                     }
@@ -605,15 +614,16 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
 
         if (ws.numTriangles)
         {
-            RWMEMORYBLOCK(block, memory, ws.numTriangles * sizeof(RpTriangle));
-            worldSector->triangles = (RpTriangle *)block;
-            if (!block)
+            RwInt32 triangleSize = sizeof(RpTriangle) * ws.numTriangles;
+
+            worldSector->triangles = (RpTriangle *)BinaryWorldMalloc(memory, triangleSize);
+            if (!worldSector->triangles)
             {
-                RWERROR((E_RW_NOMEM, ws.numTriangles * sizeof(RpTriangle)));
+                RWERROR((E_RW_NOMEM, triangleSize));
                 goto fail;
             }
 
-            if (!RwStreamReadInt16(stream, (RwInt16 *)worldSector->triangles, ws.numTriangles * sizeof(RpTriangle)))
+            if (!RwStreamReadInt16(stream, (RwInt16 *)worldSector->triangles, triangleSize))
             {
                 goto fail;
             }
@@ -686,8 +696,7 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
         return NULL;
     }
 
-    planeSector = (RpPlaneSector *)*memory;
-    *memory = (RwUInt8 *)planeSector + sizeof(RpPlaneSector);
+    planeSector = (RpPlaneSector *)BinaryWorldMalloc(memory, sizeof(RpPlaneSector));
     if (!planeSector)
     {
         RWERROR((E_RW_NOMEM, sizeof(RpPlaneSector)));

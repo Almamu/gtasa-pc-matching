@@ -239,7 +239,7 @@ void CSimpleTransform::UpdateRwMatrix(RwMatrix *pMatrix) const
 
 void CSimpleTransform::UpdateMatrix(CMatrix *pMatrix) const
 {
-    pMatrix->SetTranslate(m_translate.x, m_translate.y, m_translate.z);
+    pMatrix->SetTranslate(m_translate);
     pMatrix->SetRotateZOnly(m_heading);
 }
 

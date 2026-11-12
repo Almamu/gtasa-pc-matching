@@ -1782,8 +1782,11 @@ struct RpClumpCloneStatus
     RwBool success;
 };
 
-/* Always inlined in the original, so it has no address: __forceinline keeps the draft linking (as #473) */
-static __forceinline RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
+/* Always inlined in the original, so it has no address. A plain static, as Android has it: VC6 inlines it into its one
+   caller and then runs out of budget for the second RpClumpDestroy as the original does (calling RpAtomicDestroy,
+   DestroyClumpLight and RpClumpForAllCameras, and cross-jumping the first copy into it). With __forceinline (cl 13's
+   need) VC6 inlined all three, 0x309 bytes against 0x250. */
+static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
 {
     RpClumpCloneStatus *cloneStatus = (RpClumpCloneStatus *)pData;
     RpAtomic *newAtomic;
@@ -1811,10 +1814,12 @@ static __forceinline RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void 
     return atomic;
 }
 
-/* Draft: the original inlines RpClumpDestroy twice, the first time with RpClumpForAllLights and DestroyClumpLight
-   inlined down to RpClumpRemoveLight and RpLightDestroy calls, jumping into the second copy's RpClumpForAllCameras, and
-   inlines RpClumpForAllAtomics with ClumpAtomicCloneAndAttach (whose RpAtomicDestroy keeps RpAtomicSetGeometry as a
-   call) and RpClumpAddAtomic left a call. cl keeps RpClumpDestroy a call. */
+/* Draft, 4 bytes off under VC6 (rw24): every instruction is the original's but for the two reloads where the atomic
+   loop's exits join (before _rwFramePurgeClone), which the original does as clump into esi then newClump into ebp and
+   VC6 the other way round. No change from: the status's stores in either order or at the top, newClump in a local,
+   oldClump read for the loop, the purge or the callback, `(void)`/`clump =` on the loop, the purge's frame in a local,
+   `== FALSE`, the callback's tests nested or its status through pData, and the draft placed ahead of RpClumpDestroy
+   or RpClumpCreate as the SDK's object orders them. */
 RpClump *RpClumpClone(RpClump *clump)
 {
     RpClumpCloneStatus clumpCloneStatus;

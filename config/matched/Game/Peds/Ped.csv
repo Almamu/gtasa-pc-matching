@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de710,src/Game/Peds/Ped.cpp,??YCVector2D@@QAEAAV0@ABV0@@Z,matching,32,90,,,,
 5de760,src/Game/Peds/Ped.cpp,?GetCollisionProcessed@CEntity@@QBE_NXZ,matching,16,90,,,,
 5de770,src/Game/Peds/Ped.cpp,?GetRequiredSkillStat@CWeaponInfo@@SAHW4eWeaponType@@C@Z,matching,32,90,,,,
+5de790,src/Game/Peds/Ped.cpp,??1CAcquaintance@@QAE@XZ,matching,16,90,,,,
 5de7a0,src/Game/Peds/Ped.cpp,?Initialise@CAcquaintance@@QAEXXZ,matching,32,90,,,,
 5de7c0,src/Game/Peds/Ped.cpp,?GetPedStatInfo@CPedStats@@SAPAV1@H@Z,matching,16,90,,,,
 5de7d0,src/Game/Peds/Ped.cpp,?GetMotionAnimGroup@CPedModelInfo@@QAE?AW4AssocGroupId@@XZ,matching,16,90,,,,
@@ -21,6 +22,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5de920,src/Game/Peds/Ped.cpp,??1CAEPedAudioEntity@@QAE@XZ,matching,96,90,83d7e0,32,cc,83d7e0
 5de990,src/Game/Peds/Ped.cpp,??0CAEPedWeaponAudioEntity@@QAE@XZ,matching,80,90,,,,
 5de9e0,src/Game/Peds/Ped.cpp,??1CAEPedWeaponAudioEntity@@QAE@XZ,matching,16,90,,,,
+5de9f0,src/Game/Peds/Ped.cpp,?DoesRenderAndPreRenderThroughVehicle@CPed@@QAE_NXZ,matching,16,90,,,,
 5dea00,src/Game/Peds/Ped.cpp,??1CEventSoundQuiet@@UAE@XZ,matching,96,90,83d800,32,cc,83d800
 5dea60,src/Game/Peds/Ped.cpp,?GetEventType@CEventSoundQuiet@@UBEHXZ,matching,16,90,,,,
 5dea70,src/Game/Peds/Ped.cpp,?GetLifeTime@CEventSoundQuiet@@UBEHXZ,matching,16,90,,,,

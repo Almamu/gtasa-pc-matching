@@ -4,6 +4,14 @@ _ZN11CAudioZones19RegisterAudioSphereEPcibffff,__placed_f5081c0,0
 _ZN11CAudioZones4InitEv,__placed_f5081a0,0
 _ZN11CAudioZones6UpdateEb7CVector,__placed_f5083c0,0
 _audioZoneEnableSound,__placed_f508320,0
+_sub_508050,__placed_f508050,0
+_sub_508070,__placed_f508070,0
+_sub_508090,__placed_f508090,0
+_sub_5080B0,__placed_f5080b0,0
+_sub_5080D0,__placed_f5080d0,0
+_sub_5080F0,__placed_f5080f0,0
+_sub_508110,__placed_f508110,0
+_sub_508150,__placed_f508150,0
 loc_5081d5,__placed_f5081c0,21
 loc_508260,__placed_f508240,32
 loc_508340,__placed_f508320,32

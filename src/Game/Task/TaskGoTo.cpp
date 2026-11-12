@@ -4362,14 +4362,10 @@ CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-// A draft, left outside NONMATCHING: it's what calls ComputeSeekPos out of line, so the matching build needs it for
-// that copy (673ba0). 12 bytes short: where the follow-node-route subtask is created after an abort, the original keeps
-// the new task in ebx and pushes a literal 0, and keeps m_pEntity in esi for the last block; here ebx stays 0 and the
-// new task goes to ebp. The rest is the original's, which differs from Android's in testing the bools without
-// == true, checking m_pAttachToEntity before pBoatStandingOn, and creating TASK_FINISHED's (NULL) subtask where
-// Android sets NULL
-// Also tried (p3b): Android's `== true` on either abort test, CreateSubTask returning from each case, the new task in a
-// local, an explicit `return m_pSubTask` after the abort test (201 bytes or worse).
+// Matches with cl 13 and with VC10 against Steam's 69e480 once the in-water test sets pBoatStandingOn to NULL again
+// rather than skipping the search (du4): the same in TaskGangs.cpp's copy. It's also what calls ComputeSeekPos out of
+// line (673ba0). The original differs from Android's in that, in testing the bools without == true, checking
+// m_pAttachToEntity before pBoatStandingOn, and creating TASK_FINISHED's (NULL) subtask where Android sets NULL
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {
@@ -4380,7 +4376,9 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
         CPed *pTargetPed = (CPed *)m_pEntity;
         if (CPedGroups::AreInSameGroup(pPed, pTargetPed))
         {
-            if (!pTargetPed->m_nPhysicalFlags.bIsInWater)
+            if (pTargetPed->m_nPhysicalFlags.bIsInWater)
+                pBoatStandingOn = NULL;
+            else
             {
                 if (pTargetPed->m_pGroundPhysical && pTargetPed->m_pGroundPhysical->GetIsTypeVehicle() &&
                     (pPed->m_pGroundPhysical == pTargetPed->m_pGroundPhysical ||

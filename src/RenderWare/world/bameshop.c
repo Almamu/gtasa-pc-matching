@@ -1511,9 +1511,9 @@ static RwBool _rpTriStripTunnelValid(_rpTriStripTunnel *tunnel, RpTriStripTunnel
     return result;
 }
 
-/* inlined into drafts only, in the SDK's object as here */
-/* __forceinline: the SDK's object has it inlined, so a call left by cl has nowhere to go in a non-matching build */
-static __forceinline RwBool _rpTriStripTunnelFind(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData,
+/* inlined into drafts only, in the SDK's object as here. A plain static, as Android has it: VC6 inlines it into
+   RpTriStripMeshTunnel by itself, and __forceinline (cl 13's need) took that draft from 0x3a5 bytes to 0x42c */
+static RwBool _rpTriStripTunnelFind(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData,
                                     _rpTriStripTunnelStack *stack)
 {
     _rpTriStripTunnelStack *top;
@@ -2657,7 +2657,12 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
 
 
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has _rpTriStripTunnelFind (with _rpTriStripTunnelValid) and
- * _rpTriStripMeshComplementTunnel inlined, which cl 13 calls, and stores coeff's 0.0f as an integer 0. */
+ * _rpTriStripMeshComplementTunnel inlined, which cl 13 calls, and stores coeff's 0.0f as an integer 0.
+ * (rw24, VC6) 0x3a5 bytes against 0x3a0, with _rpTriStripTunnelFind a plain static. Of the four _rpTriStripTunnelEdges
+ * calls the original inlines the first in _rpTriStripTunnelValid and the complement's, and calls the two in Valid's
+ * if/else; VC6 inlines one of those two as well (whichever comes first in the source: Valid's test turned round moves
+ * it to the other arm). Making Edges, NumStripEdges and CheckStrips static (#850), or defining this function ahead of
+ * its helpers, changes nothing. The registers differ throughout: VC6 keeps a zero in ebp, which the original doesn't. */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 {
     RpTriStripTunnelData *tunnelData;

@@ -146,13 +146,7 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
     return FALSE;
 }
 
-/* __forceinline in the non-matching build only: RxHeapRealloc's draft would otherwise keep a call to
- * HeapSuperBlockCreate, which the original always inlines and has no label for (docs/decompiling.md, #373's helpers) */
-static
-#ifdef NONMATCHING
-__forceinline
-#endif
-rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
+static rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
 {
     RwChar string[256];
     RwUInt32 superBlockSize;
@@ -236,9 +230,8 @@ static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 si
     }
 }
 
-#ifdef NONMATCHING
-/* only RxHeapRealloc's draft uses these; __forceinline as the SDK's object inlines them and cl 13 doesn't by itself */
-static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+/* RxHeapRealloc's helpers, which the SDK's object has inlined into it: plain statics, VC6 inlines them itself */
+static void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
     if (blockHdr->next != NULL && blockHdr->next->freeEntry != NULL &&
         blockHdr->next->size + sizeof(rxHeapBlockHeader) >= (RwUInt32)delta)
@@ -260,7 +253,7 @@ static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32
         }
         else
         {
-            rxHeapBlockHeader *shiftedPartition = (rxHeapBlockHeader *)((RwUInt8 *)block + newSize);
+            rxHeapBlockHeader *shiftedPartition = (rxHeapBlockHeader *)((RwUInt8 *)(blockHdr + 1) + newSize);
 
             shiftedPartition->freeEntry = blockHdr->next->freeEntry;
             shiftedPartition->size = blockHdr->next->size - delta;
@@ -299,17 +292,19 @@ static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32
     }
 }
 
-static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+static void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
-    if (-delta >= 256)
+    delta = -delta;
+
+    if (delta >= 256)
     {
         rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(heap);
 
         if (freeEntry != NULL)
         {
-            rxHeapBlockHeader *newBlock = (rxHeapBlockHeader *)((RwUInt8 *)block + newSize);
+            rxHeapBlockHeader *newBlock = (rxHeapBlockHeader *)((RwUInt8 *)(blockHdr + 1) + newSize);
 
-            newBlock->size = -delta - sizeof(rxHeapBlockHeader);
+            newBlock->size = delta - sizeof(rxHeapBlockHeader);
             newBlock->prev = blockHdr;
             newBlock->next = blockHdr->next;
             newBlock->freeEntry = freeEntry;
@@ -330,7 +325,7 @@ static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt3
     return block;
 }
 
-static __forceinline void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
+static void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
     rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
@@ -351,7 +346,6 @@ static __forceinline void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSi
 
     return result;
 }
-#endif
 
 void RxHeapFree(RxHeap *heap, void *block)
 {
@@ -416,8 +410,12 @@ void RxHeapFree(RxHeap *heap, void *block)
     }
 }
 
+/* FAKEMATCH (#1967): Android returns HeapAllocFrom's result directly; the result local makes the body big enough that
+ * VC6 calls RxHeapAlloc from RxHeapRealloc, as the original does */
 void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 {
+    void *result;
+
     size = (size + 31) & ~31;
 
     {
@@ -431,7 +429,8 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
             if (freeEntry->size >= size)
             {
                 heap->dirty = TRUE;
-                return HeapAllocFrom(heap, freeEntry, size);
+                result = HeapAllocFrom(heap, freeEntry, size);
+                return result;
             }
 
             freeEntry--;
@@ -443,7 +442,8 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
             if (blockHdr != NULL)
             {
                 heap->dirty = TRUE;
-                return HeapAllocFrom(heap, blockHdr->freeEntry, size);
+                result = HeapAllocFrom(heap, blockHdr->freeEntry, size);
+                return result;
             }
         }
     }
@@ -452,18 +452,10 @@ void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* Draft: with HeapRealloc, HeapReallocLarger and HeapReallocSmaller inlined it's the right code in other registers:
- * the original keeps block in ebp only at first and reloads it from the stack to return it, uses ecx for delta and ebx
- * for the merged size, and loads newSize through eax with a lea (as RxHeapFree does). The SDK's p2heap.obj (48 build
- * 9044) has the game's bytes. HeapFreeBlocksDeleteEntry is also called rather than inlined here unless it's
- * __forceinline.
- * Under VC6 (322 instructions of 306 off by nd.py): VC6 inlines the three helpers and HeapFreeBlocksDeleteEntry as
- * plain statics, but also inlines RxHeapAlloc, which the original calls (and with it HeapGrow, __forceinline here). One
- * more statement in RxHeapAlloc's body (a dead `heap = heap + 0;` as a probe) stops that and, with the helpers plain,
- * leaves 82 of 176 off: the original's RxHeapAlloc is likely written a little bigger
- * (docs/symptoms/2026-11-12-0018-*). Plain helpers without that leave calls to HeapGrow or HeapSuperBlockCreate, which
- * the original has no labels for, so the non-matching build doesn't link; they stay __forceinline. */
+/* The SDK's p2heap.obj (48 build 9044) has the game's bytes. It calls RxHeapAlloc, which VC6 inlines here unless its
+ * body is a little bigger than Android's (RxHeapAlloc's result local); it builds the shrunk or shifted part from
+ * blockHdr + 1, as HeapAllocFrom does, and HeapReallocSmaller negates delta once, where Android writes -delta twice
+ * (VC6 then folds the size to 0xffffffe0 - delta) */
 void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
@@ -472,7 +464,6 @@ void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCop
 
     return result;
 }
-#endif
 
 RwBool _rxHeapReset(RxHeap *heap)
 {
