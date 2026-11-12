@@ -1297,8 +1297,8 @@ D3D9DeviceReleaseVideoMemory(void)
 }
 
 /* What a reset device needs back after D3D9DeviceReleaseVideoMemory (inlined everywhere: the SDK's object has no copy of
-   it, so its name is ours). FAKEMATCH (#1755): __forceinline because VC6 calls it otherwise */
-static __forceinline RwBool
+   it, so its name is ours). __inline, as the SDK writes its inline helpers (rwplcore.h): VC6 calls it otherwise */
+static __inline RwBool
 D3D9RestoreVideoMemory(void)
 {
     RwBool result;
@@ -1922,10 +1922,13 @@ RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
 {
     if (SystemStarted && SelectedMultisamplingLevels != numLevels)
     {
-        /* FAKEMATCH (#1755): declared ahead of the two saved levels, which VC6 otherwise gives each other's registers */
-        D3DPRESENT_PARAMETERS oldPresent = Present;
-        const RwUInt32 oldSelectedMultisamplingLevels = SelectedMultisamplingLevels;
-        const RwUInt32 oldSelectedMultisamplingLevelsNonMask = SelectedMultisamplingLevelsNonMask;
+        RwUInt32 oldSelectedMultisamplingLevels;
+        RwUInt32 oldSelectedMultisamplingLevelsNonMask;
+        D3DPRESENT_PARAMETERS oldPresent;
+
+        oldPresent = Present;
+        oldSelectedMultisamplingLevels = SelectedMultisamplingLevels;
+        oldSelectedMultisamplingLevelsNonMask = SelectedMultisamplingLevelsNonMask;
 
         RwD3D9EngineSetMultiSamplingLevels(numLevels);
 
