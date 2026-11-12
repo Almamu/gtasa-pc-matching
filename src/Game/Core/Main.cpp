@@ -331,6 +331,10 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
     return true;
 }
 
+void PrintMetrics()
+{
+}
+
 void DoRWStuffEndOfFrame()
 {
     CDebug::DebugDisplayTextBuffer();

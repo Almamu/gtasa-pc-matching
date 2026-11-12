@@ -9,6 +9,14 @@
 
 SurfaceInfos_c g_surfaceInfos;
 
+SurfaceInfos_c::SurfaceInfos_c()
+{
+}
+
+SurfaceInfos_c::~SurfaceInfos_c()
+{
+}
+
 void SurfaceInfos_c::Init()
 {
     LoadAdhesiveLimits();

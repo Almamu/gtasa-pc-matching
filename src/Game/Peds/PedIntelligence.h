@@ -554,6 +554,7 @@ public:
             p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP);
         return p;
     }
+    CTask *GetTempTaskEventResponse() const;
     void SetPedDecisionMakerType(const int iType);
     int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
     void AddTaskSecondaryFacialComplex(CTask *pTask)
@@ -584,6 +585,7 @@ public:
     CTask *GetTaskSecondary(const int iType) const { return m_taskManager.GetTaskSecondary(iType); }
     CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
+    CTask *GetTaskSecondarySay() const;
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTaskSimpleFight *GetTaskFighting() const;
