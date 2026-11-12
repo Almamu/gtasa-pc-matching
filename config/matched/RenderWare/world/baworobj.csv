@@ -56,7 +56,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 751660,src/RenderWare/world/baworobj.c,_RwCameraForAllSectorsInFrustum,matching,80,90,,,,
 7516b0,src/RenderWare/world/baworobj.c,_RpClumpGetWorld,matching,16,90,,,,
 7516c0,src/RenderWare/world/baworobj.c,_RwCameraForAllClumpsInFrustum,nonmatching,304,90,,,,
-7517f0,src/RenderWare/world/baworobj.c,_RwCameraForAllAtomicsInFrustum,nonmatching,288,90,,,,
+7517f0,src/RenderWare/world/baworobj.c,_RwCameraForAllAtomicsInFrustum,matching,288,90,,,,
 751910,src/RenderWare/world/baworobj.c,_RpWorldAddLight,matching,80,90,,,,
 751960,src/RenderWare/world/baworobj.c,_RpWorldRemoveLight,matching,128,90,,,,
 7519e0,src/RenderWare/world/baworobj.c,_RpLightGetWorld,matching,16,90,,,,
