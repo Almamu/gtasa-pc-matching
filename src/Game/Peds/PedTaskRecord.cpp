@@ -148,6 +148,8 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithTask(
 // else differs but m_pEvent is loaded twice. Tried without change: the test spelled out, IsVacant as if/return either way
 // round, == false, a bool local, an empty if, a CPed * local and accessors.
 // Also tried (#241, 2026-11-11): the call-argument parentheses search.
+// Also tried (p3a, 2026-11-12): `r` for the vacancy test with the array for the m_pPed test, and the array for the
+// m_pEvent test and argument: 202 bytes or worse.
 void CPedScriptedTaskRecord::Process()
 {
     for (int i = 0; i < 128; i++)

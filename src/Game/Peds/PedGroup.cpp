@@ -1077,6 +1077,8 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
 // stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`, `!= false`, bResync as a bool8,
 // uint8 or int32, the member test the other way round, a chained assignment and 1 to 7 extra valued locals.
+// Also tried (p3a, 2026-11-12): Android's `== true` on the three event tests (any combination), membership declared
+// after the first if, bResync declared at the top or after membership: 5 bytes or worse.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();
