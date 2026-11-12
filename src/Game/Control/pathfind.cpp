@@ -924,6 +924,12 @@ void CPathFind::CheckGrid()
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// The cause (na14, 2026-11-12): the original reads Coors back after the IsSphereVisible calls from operator+'s
+// temporary (x and y kept in edi and ebp, z from the temporary's slot), so cl knew the call can't change Coors. It does
+// when the three-argument CCamera::IsSphereVisible is the header inline Android's Camera.h has (its body only copies
+// posn's members). Moved there, with Android's FRUSTUM enum in the class and Draw.h included by Camera.h, this is 2
+// bytes off: the two GetCoors pointers of DistNode2's x term swap spill slots ([esp+10h] and [esp+1Ch]). That header
+// change can't go in yet: it flips CCam::ProcessArrestCamOne, which has no pad (docs/symptoms/2026-11-12-1651).
 UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float MinRad, float MaxRad, float MinRadClose,
                                           float MaxRadClose, CVector *pResult, CNodeAddress *pFromNode,
                                           CNodeAddress *pToNode, float *pFraction, bool bIncludeSwitchedOffs,

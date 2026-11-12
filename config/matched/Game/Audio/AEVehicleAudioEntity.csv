@@ -78,7 +78,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f93c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?PlayAircraftSound@CAEVehicleAudioEntity@@AAEXFFFMM@Z,matching,736,90,83c360,32,cc,83c360
 4f96a0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GetAircraftNearPosition@CAEVehicleAudioEntity@@AAE?AVCVector@@XZ,matching,112,90,,,,
 4f9710,src/Game/Audio/AEVehicleAudioEntity.cpp,?PlayBicycleSound@CAEVehicleAudioEntity@@AAEXFFFMM@Z,matching,704,90,83c380,32,cc,83c380
-4f99d0,src/Game/Audio/AEVehicleAudioEntity.cpp,?PlayHornOrSiren@CAEVehicleAudioEntity@@AAEXEEEAAVcVehicleParams@@@Z,nonmatching,1216,90,,,,
+4f99d0,src/Game/Audio/AEVehicleAudioEntity.cpp,?PlayHornOrSiren@CAEVehicleAudioEntity@@AAEXEEEAAVcVehicleParams@@@Z,matching,1216,90,,,,
 4f9e90,src/Game/Audio/AEVehicleAudioEntity.cpp,?UpdateBoatSound@CAEVehicleAudioEntity@@AAEXFFFMM@Z,matching,560,90,,,,
 4fa0c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessBoatMovingOverWater@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,256,90,,,,
 4fa1c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?UpdateTrainSound@CAEVehicleAudioEntity@@AAEXFFFMM@Z,matching,560,90,,,,
