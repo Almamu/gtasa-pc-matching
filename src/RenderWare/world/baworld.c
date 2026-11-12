@@ -474,17 +474,20 @@ RpWorld *RpWorldLock(RpWorld *world)
 }
 
 #ifdef NONMATCHING
-/* RpWorldUnlock's draft, with its helper. The original inlines WorldBuildMeshAtomicSector, which cl doesn't without
- * __forceinline (the helper isn't in the game, so it has to be inlined here to link). The code is then the same but for
- * registers and saves: the original keeps world in ebp and the build mesh in
+/* RpWorldUnlock's draft, with its helper. The original inlines WorldBuildMeshAtomicSector, which VC6 does by itself
+ * with the helper a plain static, as Android has it (cl 13 needed __forceinline; the bytes are the same either way under
+ * VC6). (rw26, VC6) 0x2f8 bytes against 0x2d0: VC6 keeps a zero in ebx, world in ecx and then only in its argument slot,
+ * and pipelines in a slot of its own (a 0x134 frame against 0x130), where the original keeps world in ebp until the
+ * pipelines take it and tests with test; stack = 0 after the null test changes nothing. Under cl 13 the code was the
+ * same but for registers and saves: the original keeps world in ebp and the build mesh in
  * edi and saves all four registers on entry, where cl keeps world in edi and the build mesh in ebp and saves ebp after
  * the test for a world without sectors (632 bytes differ). Wrapping the loop in if (sector) saves them all on entry but
  * moves the NULL return to the end; the declaration order, a do-while loop and matBase assigned apart change nothing.
  *
  * Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the sector's distinct textures,
  * rasters and pipelines, which this counts in three lists as big as the world's material list */
-static __forceinline RpWorld *WorldBuildMeshAtomicSector(RpWorld *world, RpBuildMesh *buildMesh,
-                                                         RpWorldSector *worldSector, RpMaterial **matBase)
+static RpWorld *WorldBuildMeshAtomicSector(RpWorld *world, RpBuildMesh *buildMesh,
+                                           RpWorldSector *worldSector, RpMaterial **matBase)
 {
     RpMeshHeader *mesh;
     RwUInt16 numTextures = 0;
