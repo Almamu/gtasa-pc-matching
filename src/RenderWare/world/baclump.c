@@ -241,8 +241,6 @@ RpAtomic *RpAtomicSetGeometry(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 f
     return atomic;
 }
 
-/* Draft: the original inlines RpAtomicSetGeometry(atomic, NULL, 0) and saves edi up front. cl keeps the call, and
-   with __forceinline it inlines but still saves edi later */
 RwBool RpAtomicDestroy(RpAtomic *atomic)
 {
     _rwPluginRegistryDeInitObject(&atomicTKList, atomic);
