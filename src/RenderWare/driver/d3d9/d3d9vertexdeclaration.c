@@ -1542,12 +1542,14 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
         field |= 0xfffffc00;                                                                                           \
     }
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original saves esi ahead of the switch, for the zero it stores, and pops it
-   early in each case; cl has no esi and a 12-byte frame, and keeps the integer-to-float temporaries in other slots */
+/* The UDEC3 case matches under VC6 with the fields in function-level locals, each read from src: VC6 then masks
+   every field into a register ahead of the first fild, as the original does, and keeps the conversions' zero high
+   word in esi (pushed ahead of the switch) */
 void
 _rpD3D9VertexDeclarationUnInstV3d(RwUInt32 type, RwV3d *dst, const RwUInt8 *src)
 {
+    RwUInt32 x, y, z;
+
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
@@ -1625,13 +1627,12 @@ _rpD3D9VertexDeclarationUnInstV3d(RwUInt32 type, RwV3d *dst, const RwUInt8 *src)
         break;
 
     case D3DDECLTYPE_UDEC3:
-        {
-            const RwUInt32 value = *((const RwUInt32 *)src);
-
-            dst->x = (RwReal)(value & 0x3ff);
-            dst->y = (RwReal)((value >> 10) & 0x3ff);
-            dst->z = (RwReal)((value >> 20) & 0x3ff);
-        }
+        x = *((const RwUInt32 *)src) & 0x3ff;
+        y = (*((const RwUInt32 *)src) >> 10) & 0x3ff;
+        z = (*((const RwUInt32 *)src) >> 20) & 0x3ff;
+        dst->x = (RwReal)x;
+        dst->y = (RwReal)y;
+        dst->z = (RwReal)z;
         break;
 
     case D3DDECLTYPE_DEC3N:
@@ -1656,20 +1657,14 @@ _rpD3D9VertexDeclarationUnInstV3d(RwUInt32 type, RwV3d *dst, const RwUInt8 *src)
         break;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-/* (rw3b) Also 43: the parameters used directly (no dst/src copies), with or without field locals, (value & 0xffc00) >> 10,
-   RwReal locals; a bitfield struct or two reads of src are 46 */
-/* Only the UDEC3 case differs (43 bytes): the original masks both fields of value into eax and ecx ahead of the
-   first fild, where cl 13 and VC6 mask y after it. Under VC6 the dst/src copies (as in #563) no longer matter, and
-   locals for the fields (either order, at the declaration or not), a signed value, two reads of src, (value >> 0) or
-   a temporary RwV2d change nothing */
+/* The UDEC3 case matches under VC6 with the fields in function-level locals, each read from src: VC6 then masks
+   both fields into eax and ecx ahead of the first fild, as the original does (block-scope locals, one read of src
+   into a value local, a temporary RwV2d or a bitfield struct don't) */
 void
-_rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dstArg, const RwUInt8 *srcArg)
+_rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dst, const RwUInt8 *src)
 {
-    RwV2d *dst = dstArg;
-    const RwUInt8 *src = srcArg;
+    RwUInt32 x, y;
 
     switch (type)
     {
@@ -1720,12 +1715,10 @@ _rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dstArg, const RwUInt8 *s
         break;
 
     case D3DDECLTYPE_UDEC3:
-        {
-            const RwUInt32 value = *((const RwUInt32 *)src);
-
-            dst->x = (RwReal)(value & 0x3ff);
-            dst->y = (RwReal)((value >> 10) & 0x3ff);
-        }
+        x = *((const RwUInt32 *)src) & 0x3ff;
+        y = (*((const RwUInt32 *)src) >> 10) & 0x3ff;
+        dst->x = (RwReal)x;
+        dst->y = (RwReal)y;
         break;
 
     case D3DDECLTYPE_DEC3N:
@@ -1747,7 +1740,6 @@ _rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dstArg, const RwUInt8 *s
         break;
     }
 }
-#endif
 
 void
 _rpD3D9GetMinMaxValuesV3d(const RwV3d *src, RwInt32 numElements, RwV3d *min, RwV3d *max)
