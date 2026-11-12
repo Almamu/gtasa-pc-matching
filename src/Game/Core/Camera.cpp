@@ -1,13 +1,3 @@
-// FAKEMATCH: CCam::Process_DW_CamManCam (51b120) keeps the original's stack slots, and ProcessArrestCamOne (518500)
-// its code, only with this many declarations ahead of the includes (24 to 40 work for both); the count that
-// works changes with the headers Camera.cpp reads (symptoms 2026-11-12-1009 and 1052), as with Stats.cpp's #1259 pad
-struct CameraPad0; struct CameraPad1; struct CameraPad2; struct CameraPad3; struct CameraPad4;
-struct CameraPad5; struct CameraPad6; struct CameraPad7; struct CameraPad8; struct CameraPad9;
-struct CameraPad10; struct CameraPad11; struct CameraPad12; struct CameraPad13; struct CameraPad14;
-struct CameraPad15; struct CameraPad16; struct CameraPad17; struct CameraPad18; struct CameraPad19;
-struct CameraPad20; struct CameraPad21; struct CameraPad22; struct CameraPad23; struct CameraPad24;
-struct CameraPad25; struct CameraPad26; struct CameraPad27; struct CameraPad28; struct CameraPad29;
-struct CameraPad30; struct CameraPad31;
 #include "Camera.h"
 #include "General.h"
 #include "Timer.h"
@@ -544,6 +534,33 @@ public:
 extern CIdleCam gIdleCam;
 
 extern "C" int32 gbCineyCamProcessedOnFrame;
+
+// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
+// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
+// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
+// gHandShaker sits where Android's Camera.cpp defines it, ahead of gPlayerPedVisible: Process_DW_CamManCam (51b120) keeps
+// its stack slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240)
+class CHandShaker
+{
+public:
+    CVector ang;  // 0x00
+    CVector lim;  // 0x0c
+    CVector motion;  // 0x18
+    CVector vel;  // 0x24
+    CVector slow;  // 0x30
+    CMatrix resultMat;  // 0x3c
+    float scaleReactionMin;  // 0x84
+    float scaleReactionMax;  // 0x88
+    int32 twitchFreq;  // 0x8c
+    float twitchVel;  // 0x90
+    CHandShaker() { SetDefaults(); }
+    ~CHandShaker() {}
+    void Reset();
+    void SetDefaults();
+    void Process(float degree);
+};
+
+extern CHandShaker gHandShaker[6];
 
 bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
@@ -3253,31 +3270,6 @@ void CCam::GetCoreDataForDWCineyCamMode(CEntity **pEntity, CVehicle **pVehicle, 
 
     sph->Set((*pVehicle)->GetBoundRadius(), (*pVehicle)->GetBoundCentre(), 0, 0, 255);
 }
-
-// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
-// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
-// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here
-class CHandShaker
-{
-public:
-    CVector ang;  // 0x00
-    CVector lim;  // 0x0c
-    CVector motion;  // 0x18
-    CVector vel;  // 0x24
-    CVector slow;  // 0x30
-    CMatrix resultMat;  // 0x3c
-    float scaleReactionMin;  // 0x84
-    float scaleReactionMax;  // 0x88
-    int32 twitchFreq;  // 0x8c
-    float twitchVel;  // 0x90
-    CHandShaker() { SetDefaults(); }
-    ~CHandShaker() {}
-    void Reset();
-    void SetDefaults();
-    void Process(float degree);
-};
-
-extern CHandShaker gHandShaker[6];
 
 // PC sets Front.x before Front.y, where Android's chains them y first; the near clip is 0.4 whatever nearClip is
 void CCam::Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake)
