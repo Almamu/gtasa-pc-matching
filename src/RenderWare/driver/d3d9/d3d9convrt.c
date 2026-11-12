@@ -1017,33 +1017,30 @@ _rwD3D9ImageFindFormat(RwImage *image)
     }
 }
 
-/* Register allocation: the original keeps the raster in ebx and the type in edi, cl the other way round, whatever order
-   type is computed in */
 RwBool
 _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
 {
     RwRaster *raster = (RwRaster *)rasterIn;
     RwImage *image = (RwImage *)imageIn;
-    RwInt32 type = flags & rwRASTERTYPEMASK;
-    RwInt32 format;
+    RwInt32 type;
 
     raster->width = image->width;
-    raster->depth = 0;
     raster->height = image->height;
+    type = flags & rwRASTERTYPEMASK;
+    raster->depth = 0;
 
     switch (type)
     {
     case rwRASTERTYPENORMAL:
         _rwD3D9CheckRasterSize(&raster->width, &raster->height, flags);
-        format = _rwD3D9ImageFindFormat(image);
-        return _rwD3D9CheckRasterFormat(raster, (flags & ~(rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) | format);
+        return _rwD3D9CheckRasterFormat(raster, (flags & ~(rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) |
+                                                    _rwD3D9ImageFindFormat(image));
 
     case rwRASTERTYPETEXTURE:
     case rwRASTERTYPECAMERATEXTURE:
         _rwD3D9CheckRasterSize(&raster->width, &raster->height, flags);
-        format = _rwD3D9ImageFindFormat(image);
-        return _rwD3D9CheckRasterFormat(raster,
-                                        type | format | (flags & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)));
+        type |= _rwD3D9ImageFindFormat(image) | (flags & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP));
+        return _rwD3D9CheckRasterFormat(raster, type);
 
     case rwRASTERTYPEZBUFFER:
     case rwRASTERTYPECAMERA:
