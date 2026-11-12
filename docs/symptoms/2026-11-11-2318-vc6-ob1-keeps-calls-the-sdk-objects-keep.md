@@ -12,8 +12,9 @@ dropped, and `_rwD3D9DynamicVertexBufferRestore` and `_rwD3D9VertexBufferManager
 `d3d9vertexbuffer.c` matches at `/Ob1`, with no source changed. Neither file has a `__forceinline`, `__inline` or
 `auto_inline` pragma, so nothing in their SDK objects is inlined across functions, which is what `/Ob1` gives. It isn't
 the whole SDK: `/Ob1` makes `d3d9device.c` (11 failed), `rpmatfx.c` (24), `rpskin.c` (7), `bageomet.c` (4) and
-`baframe.c` (2) worse. So these two look built at `/Ob1`, which takes a per-file flag in `tools/build.py`; until then they
-stay on `config/renderware-cl13.txt`.
+`baframe.c` (2) worse. `/Ob1` is only a clue, not the fix: the build has no per-file flags. Both files came off the list at `/Ob2` with a
+helper written a little bigger in the source
+([2026-11-12-0018](2026-11-12-0018-vc6-inlines-a-helper-whose-body-is-a-few-statements-smaller.md)).
 
 `babinwor.c` also has no failures at `/Ob1`, but only because its one failure at `/Ob2` is a draft's
 (`WorldSectorStreamGetSizeActual`, which VC6 inlines away): its notes say the SDK's object inlines that static into

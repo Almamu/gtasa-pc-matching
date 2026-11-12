@@ -243,6 +243,8 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 // the six colour stores below the positions, with the counters' updates in other places. Setting the colour before the
 // position, all positions before all colours, writing the buffers without sub_70F900 and sub_70F930, and moving i += 6
 // all came out further off
+// Also unchanged (p2d): RxObjSpace3DVertexSetPreLitColor or RWRGBALONG for the colour, the positions as an objVertex
+// copy, colourArg read directly, and v0-v5 declared at the top of the function.
 bool sub_710d50(const CRGBA &colourArg)
 {
     CRGBA colour = colourArg;
@@ -689,6 +691,8 @@ inline void FromCross(CVector &out, const CVector &a, const CVector &b)
     out.z = a.x * b.y - a.y * b.x;
 }
 
+// sub_70fa70 compares clean with /DNONMATCHING, but cl passes its first two arguments in ecx and edx only while a
+// caller in this file is compiled; non-static and without a compiled caller it takes them on the stack (p2d).
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
 static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, UInt16 b)
