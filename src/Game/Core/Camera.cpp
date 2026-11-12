@@ -3545,6 +3545,10 @@ float WaveFunc(float val, float min, float max, float freq)
 // the last `src +=` (the wave's), where ours pushes them later; the instructions and the frame are the same. Without
 // waveHeight, without newFOV, with colPoint after the ignore entity, other forms of WaveFunc (`__forceinline`, `static`,
 // one expression, not inline) and the product turned round changed nothing
+// (na13, 2026-11-12) Also unchanged at 68: brackets round the wave's product (either way), the wave's offset as a local,
+// the product folded into the call, the declarations of newFOV, colPoint and pHitEntity ahead of the sums. Setting
+// CWorld::pIgnoreEntity ahead of the wave's sum or of all the sums is 246 to 402 bytes off, `src = src + ...` 263 and
+// brackets round the pitch's scalars 344 to 684
 // PC flips dirMove with a multiply by -1, leaves the camera when TheCamera is less than unk_8ccdb8 (a tweak of its own,
 // 30) above the ground, works t out with an integer divisor and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
@@ -5066,13 +5070,6 @@ void CCamera::Restore()
     m_fAvoidTheGeometryProbsTimer = 0.0f;
 }
 
-#ifdef NONMATCHING
-// Differs only in the cooperative two-player arms: the original keeps a full copy of the tail (the target's
-// RegisterReference and the two zoom flags) in all four arms, each loading CWorld::Players[0].pPed into eax and the mode
-// into dx. Android's form (one RegisterReference after the arms) has cl cross-jump the separate-cars arm into the
-// shooting-not-allowed one; with a RegisterReference in every arm, as here, cl hoists the arms' common push of
-// &pTargetEntity above the m_bAllowShootingWith2PlayersInCar test, which moves the second arm's registers (85 bytes).
-// A ?: for the mode and the RegisterReference after the inner if/else were further off.
 void CCamera::RestoreWithJumpCut()
 {
     m_bRestoreByJumpCut = true;
@@ -5137,39 +5134,35 @@ void CCamera::RestoreWithJumpCut()
         {
             if (CWorld::Players[0].pPed->m_pMyVehicle == CWorld::Players[1].pPed->m_pMyVehicle)
             {
-                // each arm registers its own target, as the original has a copy of the tail in all four
                 if (m_bAllowShootingWith2PlayersInCar)
                 {
                     m_iModeToGoTo = m_ModeForTwoPlayersSameCarShootingAllowed;
                     pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
-                    pTargetEntity->RegisterReference(&pTargetEntity);
                 }
                 else
                 {
                     m_iModeToGoTo = m_ModeForTwoPlayersSameCarShootingNotAllowed;
                     pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
-                    pTargetEntity->RegisterReference(&pTargetEntity);
                 }
             }
             else
             {
                 m_iModeToGoTo = m_ModeForTwoPlayersSeparateCars;
                 pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
-                pTargetEntity->RegisterReference(&pTargetEntity);
             }
         }
         else
         {
             m_iModeToGoTo = m_ModeForTwoPlayersNotBothInCar;
             pTargetEntity = CWorld::Players[0].pPed;
-            pTargetEntity->RegisterReference(&pTargetEntity);
         }
+
+        pTargetEntity->RegisterReference(&pTargetEntity);
     }
 
     m_bUseScriptZoomValuePed = false;
     m_bUseScriptZoomValueCar = false;
 }
-#endif
 
 void CCamera::SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPed)
 {
