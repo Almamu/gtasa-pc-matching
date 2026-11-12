@@ -50,8 +50,6 @@ public:
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
-    // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION)
-    bool KeyFramesHaveTranslation() { return m_bKeyFramesHaveTranslation; }
     // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK)
     bool KeyFramesInBlock() { return m_bKeyFramesInBlock; }
     void SetName(const char *pName);
@@ -73,7 +71,7 @@ public:
 
 inline CAnimBlendKeyFrame &CAnimBlendSequence::GetKeyFrame(int32 i)
 {
-    if (KeyFramesHaveTranslation())
+    if (IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
         return *(CAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CAnimBlendKeyFrame));
     else
         return *(CAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CAnimBlendKeyFrameNoTrans));
@@ -81,7 +79,7 @@ inline CAnimBlendKeyFrame &CAnimBlendSequence::GetKeyFrame(int32 i)
 
 inline CCompressedAnimBlendKeyFrame &CAnimBlendSequence::GetCompressedKeyFrame(int32 i)
 {
-    if (KeyFramesHaveTranslation())
+    if (IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
         return *(CCompressedAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CCompressedAnimBlendKeyFrame));
     else
         return *(CCompressedAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CCompressedAnimBlendKeyFrameNoTrans));

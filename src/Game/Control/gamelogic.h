@@ -67,6 +67,7 @@ public:
     static bool IsCoopGameGoingOn();
     static bool IsScriptCoopGameGoingOn();
     static void Remove2ndPlayerIfPresent();
+    static bool Disable2ndControllerForDebug();
     static void SortOutStreamingAndMemory(const CVector &posn, float heading);
     static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector Posn, float Orientation);
     static void UpdateSkip();
