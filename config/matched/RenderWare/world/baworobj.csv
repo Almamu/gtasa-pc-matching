@@ -20,7 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 750a60,src/RenderWare/world/baworobj.c,_WorldCopyClumpExt,matching,48,90,,,,
 750a90,src/RenderWare/world/baworobj.c,_WorldDeInitClumpExt,matching,16,90,,,,
 750aa0,src/RenderWare/world/baworobj.c,_WorldInitLightExt,matching,32,90,,,,
-750ac0,src/RenderWare/world/baworobj.c,_WorldLightSync,nonmatching,528,5d,,,,
+750ac0,src/RenderWare/world/baworobj.c,_WorldLightSync,matching,528,90,,,,
 750cd0,src/RenderWare/world/baworobj.c,_WorldCopyLightExt,matching,96,90,,,,
 750d30,src/RenderWare/world/baworobj.c,_WorldDeInitLightExt,matching,96,90,,,,
 750d90,src/RenderWare/world/baworobj.c,_writeGeometryMesh,matching,32,90,,,,
