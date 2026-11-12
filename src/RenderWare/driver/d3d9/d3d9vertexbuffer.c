@@ -313,23 +313,23 @@ RwD3D9VertexBufferManagerChangeDefaultSize(RwUInt32 defaultSize)
     DefaultVBSize = defaultSize;
 }
 
-#ifdef NONMATCHING
-/* The original reads CurrentDynamicVertexBufferManager after the four stores of 0 and resets it with an immediate 0,
-   where cl loads and increments it ahead of the stores (static or extern) and stores the 0 it keeps in eax */
+/* A loop over the offsets: written out as four stores, VC6 loads and increments CurrentDynamicVertexBufferManager ahead
+   of them and resets it with the 0 it keeps in eax */
 void
 _rwD3D9DynamicVertexBufferManagerForceDiscard(void)
 {
-    OffSetDynamicVertexBufferManager[0] = 0;
-    OffSetDynamicVertexBufferManager[1] = 0;
-    OffSetDynamicVertexBufferManager[2] = 0;
-    OffSetDynamicVertexBufferManager[3] = 0;
+    RwUInt32 n;
+
+    for (n = 0; n < MAX_DYNAMIC_VERTEX_BUFFER_MANAGER; n++)
+    {
+        OffSetDynamicVertexBufferManager[n] = 0;
+    }
 
     if (++CurrentDynamicVertexBufferManager >= MAX_DYNAMIC_VERTEX_BUFFER_MANAGER)
     {
         CurrentDynamicVertexBufferManager = 0;
     }
 }
-#endif
 
 void
 RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer);
