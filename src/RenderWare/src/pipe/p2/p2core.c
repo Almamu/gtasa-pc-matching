@@ -41,41 +41,39 @@ void RxPipelineSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPre
 
 RwBool _rxPipelineOpen(void)
 {
-    if (RxPipelineInstanced)
+    if (!RxPipelineInstanced)
     {
-        return FALSE;
+        _rxHeapGlobal = RxHeapCreate(_rxHeapInitialSize);
+
+        if (_rxHeapGlobal != NULL)
+        {
+            RXPIPELINEGLOBAL(pipesFreeList) =
+                RwFreeListCreateAndPreallocateSpace(sizeof(RxPipeline), _rxPipesFreeListBlockSize, sizeof(RwUInt32),
+                                                    _rxPipesFreeListPreallocBlocks, &_rxPipesFreeList,
+                                                    rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
+
+            if (RXPIPELINEGLOBAL(pipesFreeList) == NULL)
+            {
+                RxHeapDestroy(_rxHeapGlobal);
+                _rxHeapGlobal = NULL;
+
+                return FALSE;
+            }
+
+            RXPIPELINEGLOBAL(maxNodesPerPipe) = _rxPipelineMaxNodes;
+
+            RxRenderStateVectorSetDefaultRenderStateVector(&RXPIPELINEGLOBAL(defaultRenderState));
+
+            RXPIPELINEGLOBAL(allPipelines).link.prev = NULL;
+            RXPIPELINEGLOBAL(allPipelines).link.next = NULL;
+
+            RxPipelineInstanced = TRUE;
+
+            return TRUE;
+        }
     }
 
-    _rxHeapGlobal = RxHeapCreate(_rxHeapInitialSize);
-
-    if (_rxHeapGlobal == NULL)
-    {
-        return FALSE;
-    }
-
-    RXPIPELINEGLOBAL(pipesFreeList) =
-        RwFreeListCreateAndPreallocateSpace(sizeof(RxPipeline), _rxPipesFreeListBlockSize, sizeof(RwUInt32),
-                                            _rxPipesFreeListPreallocBlocks, &_rxPipesFreeList,
-                                            rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
-
-    if (RXPIPELINEGLOBAL(pipesFreeList) == NULL)
-    {
-        RxHeapDestroy(_rxHeapGlobal);
-        _rxHeapGlobal = NULL;
-
-        return FALSE;
-    }
-
-    RXPIPELINEGLOBAL(maxNodesPerPipe) = _rxPipelineMaxNodes;
-
-    RxRenderStateVectorSetDefaultRenderStateVector(&RXPIPELINEGLOBAL(defaultRenderState));
-
-    RXPIPELINEGLOBAL(allPipelines).link.prev = NULL;
-    RXPIPELINEGLOBAL(allPipelines).link.next = NULL;
-
-    RxPipelineInstanced = TRUE;
-
-    return TRUE;
+    return FALSE;
 }
 
 #ifdef NONMATCHING
@@ -394,10 +392,6 @@ RwUInt32 RxPipelineNodeSendConfigMsg(RxPipelineNode *dest, RwUInt32 msg, RwUInt3
     return (RwUInt32)-1;
 }
 
-#ifdef NONMATCHING
-/* The SDK's p2core.obj (48 build 9044) has the game's bytes. Its compiler pushes ebp before testing node->numOutputs
- * and pops it on the way out of an empty loop too; cl pushes it after the test, so an empty loop skips it. The rest is
- * the same. Merging the two ifs in the loop changes nothing. */
 RxPipelineNode *RxPipelineNodeForAllConnectedOutputs(RxPipelineNode *node, RxPipeline *pipeline,
                                                      RxPipelineNodeOutputCallBack callbackfn, void *callbackdata)
 {
@@ -426,7 +420,6 @@ RxPipelineNode *RxPipelineNodeForAllConnectedOutputs(RxPipelineNode *node, RxPip
 
     return NULL;
 }
-#endif
 
 void _rwPipelineCheckForTramplingOfNodePrivateSpace(RxPipeline *pipeline)
 {

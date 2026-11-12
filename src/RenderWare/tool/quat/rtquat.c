@@ -24,7 +24,6 @@ while (0)
 
 typedef RtQuat *(*RwQuatFromDiagDomMatrixFunc)(RtQuat *const, const RwMatrix *const);
 
-#ifdef NONMATCHING
 static RtQuat *QuatFromPositiveDiagMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMatrix, RwReal rTR)
 {
     RwReal rS;
@@ -39,14 +38,8 @@ static RtQuat *QuatFromPositiveDiagMatrix(RtQuat *const qpQuat, const RwMatrix *
 
     return qpQuat;
 }
-#endif
 
-/* RtQuatConvertFromMatrix, their only caller, is a draft: they're external in the matching build, or cl would drop them
- * (docs/symptoms/*a-static-only-drafts-call-is-dropped*). The original has them static. */
-#ifdef NONMATCHING
-static
-#endif
-RtQuat *QuatFromXDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMatrix)
+static RtQuat *QuatFromXDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMatrix)
 {
     RwReal rS;
 
@@ -63,10 +56,7 @@ RtQuat *QuatFromXDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMat
     return qpQuat;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-RtQuat *QuatFromYDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMatrix)
+static RtQuat *QuatFromYDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMatrix)
 {
     RwReal rS;
 
@@ -83,10 +73,7 @@ RtQuat *QuatFromYDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMat
     return qpQuat;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-RtQuat *QuatFromZDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMatrix)
+static RtQuat *QuatFromZDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMatrix)
 {
     RwReal rS;
 
@@ -103,10 +90,6 @@ RtQuat *QuatFromZDiagDomMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMat
     return qpQuat;
 }
 
-#ifdef NONMATCHING
-/* Not matching: only where ebx is saved differs. The SDK's rtquat.obj (48 build 9044) has the game's bytes, which push
- * ebx with esi and edi on entry; cl 13 pushes it only once both pointers are known not to be NULL, and pops it first
- * (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*). */
 RwBool RtQuatConvertFromMatrix(RtQuat *const qpQuat, const RwMatrix *const mpMatrix)
 {
     RwBool result;
@@ -150,9 +133,6 @@ static RtQuat *QuatRotate(RtQuat *quat, const RwV3d *axis, RwReal angle)
     return quat;
 }
 
-/* Not matching: the SDK's compiler loads the non-shared operand first in RwV3dScale's products (`fld imag.y` /
- * `fmul sin`, where cl 13 has `fld sin` / `fmul imag.y`), and keeps sin_radians 8 bytes higher in the frame
- * (#431's float operand order). */
 RtQuat *RtQuatRotate(RtQuat *quat, const RwV3d *axis, RwReal angle, RwOpCombineType combineOp)
 {
     if ((NULL != quat) && (NULL != axis))
@@ -197,6 +177,7 @@ RtQuat *RtQuatRotate(RtQuat *quat, const RwV3d *axis, RwReal angle, RwOpCombineT
     return quat;
 }
 
+#ifdef NONMATCHING
 /* Not matching: the SDK's compiler keeps _rwSqrt's result and factor in other places (a stack slot where cl 13 keeps
  * the x87 stack, and the other way round) and loads its products' operands in the other order (#431's float operand
  * order). */
@@ -238,16 +219,15 @@ const RtQuat *RtQuatQueryRotate(const RtQuat *quat, RwV3d *unitAxis, RwReal *ang
 
     return quat;
 }
+#endif
 
-/* Not matching: cl 13 unrolls the loop (0x44e bytes against 0x160), and the SDK's compiler loads its products'
- * operands in the other order (#431's float operand order). */
 RwV3d *RtQuatTransformVectors(RwV3d *vectorsOut, const RwV3d *vectorsIn, const RwInt32 numPoints, const RtQuat *quat)
 {
     RwV3d *target = vectorsOut;
     const RwV3d *source = vectorsIn;
 
     {
-        const RwReal CosTwoTheta = quat->real * quat->real - RwV3dDotProduct(&quat->imag, &quat->imag);
+        const RwReal CosTwoTheta = (quat->real * quat->real) - RwV3dDotProduct(&quat->imag, &quat->imag);
         RwV3d TwoSinThetaAxis;
         RwV3d SinTwoThetaAxis;
         RwInt32 i;
@@ -273,7 +253,6 @@ RwV3d *RtQuatTransformVectors(RwV3d *vectorsOut, const RwV3d *vectorsIn, const R
 
     return vectorsOut;
 }
-#endif
 
 RwReal RtQuatModulus(RtQuat *q)
 {

@@ -207,14 +207,6 @@ RwBool RpMaterialValidatePlugins(const RpMaterial *material)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044). That compiler keeps size
- * in stream's argument slot, as stream is in ebx, saves ebx and esi on entry and edi only around the memset and read; cl
- * gives size a slot of its own (push ecx), saves ebx on entry and esi and edi after the first return, and pops edi after
- * the size test rather than before it. It also stores the default surface properties as
- * ambient, diffuse, specular (+0x10, +0x18, +0x14), as its _rpMaterialSetDefaultSurfaceProperties does for the same
- * source, where cl keeps the source's order. Android's color save around RwMemNative32 compiles to nothing here.
- * Copying stream into a local, as RpLightStreamRead does, frees its slot for size and gets the frame, but esi still goes on after the first return. */
 RpMaterialChunkInfo *_rpMaterialChunkInfoRead(RwStream *stream, RpMaterialChunkInfo *materialChunkInfo,
                                               RwInt32 *bytesRead)
 {
@@ -238,24 +230,17 @@ RpMaterialChunkInfo *_rpMaterialChunkInfoRead(RwStream *stream, RpMaterialChunkI
 
     if (size <= offsetof(RpMaterialChunkInfo, surfaceProps))
     {
+        /* in _rpMaterialSetDefaultSurfaceProperties' order (Android has specular before diffuse) */
         materialChunkInfo->surfaceProps.ambient = 1.0f;
-        materialChunkInfo->surfaceProps.specular = 1.0f;
         materialChunkInfo->surfaceProps.diffuse = 1.0f;
+        materialChunkInfo->surfaceProps.specular = 1.0f;
     }
     else
         RwMemFloat32ToReal(&materialChunkInfo->surfaceProps, sizeof(materialChunkInfo->surfaceProps));
 
     return materialChunkInfo;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044). That compiler inlines
- * RpMaterialCreate and RpMaterialDestroy (three times): cl inlines RpMaterialDestroy by itself at /d2inlS100, and
- * RpMaterialCreate only when it's __forceinline (early=130 against a limit of 105). With that, all that differs is the
- * frame: the original keeps the inlined RpMaterialCreate's color in stream's argument slot, as stream
- * is in ebx, which puts version and size at esp+0 and +4 and the RwError at +8; cl gives the color the RwError's slot
- * and so has version and size at +8 and +0xc. */
 RpMaterial *RpMaterialStreamRead(RwStream *stream)
 {
     RwUInt32 size, version;
@@ -321,7 +306,6 @@ RpMaterial *RpMaterialStreamRead(RwStream *stream)
         return NULL;
     }
 }
-#endif
 
 RwUInt32 RpMaterialStreamGetSize(const RpMaterial *material)
 {
@@ -335,10 +319,6 @@ RwUInt32 RpMaterialStreamGetSize(const RpMaterial *material)
     return size;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044). All that differs is the
- * four return NULLs: that compiler gives each its own epilogue right after its test, returning the failed call's 0 left
- * in eax, while cl shares one epilogue with an "xor eax, eax" between them. RpMaterialStreamGetSize is inlined by both. */
 const RpMaterial *RpMaterialStreamWrite(const RpMaterial *material, RwStream *stream)
 {
     RpMaterialChunkInfo matChunk;
@@ -370,7 +350,6 @@ const RpMaterial *RpMaterialStreamWrite(const RpMaterial *material, RwStream *st
 
     return material;
 }
-#endif
 
 #ifdef NONMATCHING
 /* As _rpReadAtomicRights in baclump.c: the original gives the first `return NULL` its own `pop esi / ret` */

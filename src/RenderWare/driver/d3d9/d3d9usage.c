@@ -55,9 +55,6 @@ _rpD3D9UsageFlagClose(void *instance, RwInt32 offset __RWUNUSED__, RwInt32 size 
 /* 0x50f, the plugin ID all three registrations use */
 #define D3D9USAGEFLAGSPLUGINID rwID_RXWORLDDEVICEMODULE
 
-/* Draft, kept compiled as the plugin callbacks above are only emitted for it: the original gives each failed
-   registration its own xor eax, eax / ret after a jge over it, where cl merges them into one at the end (#425's
-   per-return epilogues); nested ifs with else returns merge the same way */
 RwBool
 _rpD3D9UsageFlagPluginAttach(void)
 {

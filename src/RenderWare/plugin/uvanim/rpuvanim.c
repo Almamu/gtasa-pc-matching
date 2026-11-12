@@ -174,10 +174,6 @@ static void *UVAnimDestructor(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-/* Draft (#353): cl unrolls the loop over the slots, which the game keeps (dec esi / jne). Written as a do-while it
- * keeps the loop too, and then differs only in scheduling: the game steps the extension pointer to interp
- * (add edx, 8) before the rep movsd, cl after it (lea ecx, [edx + 8]). The SDK's rpuvanim.obj (48 build 9044) has the
- * game's bytes. Not in #ifdef NONMATCHING, as RpUVAnimPluginAttach registers it. */
 static void *UVAnimCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size)
 {
     RpUVAnimMaterialExtension *dstMaterialExt = MATERIALUVANIMEXTFROMMATERIAL(dstObject);
@@ -199,11 +195,6 @@ static void *UVAnimCopy(void *dstObject, const void *srcObject, RwInt32 offset, 
     return dstObject;
 }
 
-/* Draft (#353): cl unrolls the first loop, which the game keeps, and keeps flags in binaryLength's stack slot where
- * the game gives it one of its own (push ecx). Written as a do-while, the loop and frame match, and what's left is
- * RenderWare's compiler's epilogues: the game returns each failed call's NULL through an epilogue of its own, with the
- * 0 the call left in eax, where cl shares one with an xor eax, eax. The SDK's rpuvanim.obj (48 build 9044) has the
- * game's bytes. Not in #ifdef NONMATCHING, as RpUVAnimPluginAttach registers it. */
 static RwStream *UVAnimWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                              RwInt32 sizeInObject)
 {
@@ -212,8 +203,9 @@ static RwStream *UVAnimWrite(RwStream *stream, RwInt32 binaryLength, const void 
     RwInt32 flags;
     RwUInt32 i;
 
-    size = sizeof(RwUInt32);
+    /* flags first: Android sets size first, which stores flags after the two registers */
     flags = 0;
+    size = sizeof(RwUInt32);
     for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
     {
         RtAnimInterpolator *interp = materialExt->interp[i];
@@ -261,10 +253,10 @@ static RwStream *_rwStreamReadSingleUVAnim(RwStream *stream, RpUVAnim **anim)
         if (dict)
         {
             *anim = (RpUVAnim *)RtDictFindNamedEntry(dict, name);
-            if (!*anim)
-                *anim = CreateDummyAnim(name);
-            else
+            if (*anim)
                 RpUVAnimAddRef(*anim);
+            else
+                *anim = CreateDummyAnim(name);
         }
         else
             *anim = CreateDummyAnim(name);
@@ -276,10 +268,8 @@ static RwStream *_rwStreamReadSingleUVAnim(RwStream *stream, RpUVAnim **anim)
     return stream;
 }
 
-/* Draft (#353): RenderWare's compiler's frame: the game pushes ebx and edi on entry where cl pushes them after the two
- * early returns, it gives those returns no epilogue of their own, and it lays out the dictionary lookup with the
- * AddRef arm first; cl inlines _rwStreamReadSingleUVAnim and RpUVAnimDestroy as the game does. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. Not in #ifdef NONMATCHING,
- * as RpUVAnimPluginAttach registers it and only it calls CreateDummyAnim. */
+/* Not in #ifdef NONMATCHING, as RpUVAnimPluginAttach registers it and only it calls CreateDummyAnim. The reads are
+ * nested (Android returns NULL after each), which gives the original's one failure tail under VC6. */
 static RwStream *UVAnimRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                             RwInt32 sizeInObject)
 {
@@ -287,44 +277,43 @@ static RwStream *UVAnimRead(RwStream *stream, RwInt32 binaryLength, void *object
     RpUVAnimMaterialExtension *matExt = MATERIALUVANIMEXTFROMMATERIAL(object);
     RwUInt32 i;
 
-    if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL))
-        return NULL;
-
-    if (!RwStreamReadInt32(stream, &flags, sizeof(RwInt32)))
-        return NULL;
-
-    for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
+    if (RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL))
     {
-        if (flags & (1 << i))
+        if (RwStreamReadInt32(stream, &flags, sizeof(RwInt32)))
         {
-            RpUVAnim *anim;
-
-            if (!_rwStreamReadSingleUVAnim(stream, &anim))
-                return NULL;
-
-            if (anim)
+            for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
             {
-                RtAnimInterpolator **interp = &matExt->interp[i];
-
-                *interp =
-                    RtAnimInterpolatorCreate(RtAnimAnimationGetNumNodes(anim), anim->interpInfo->interpKeyFrameSize);
-                if (!*interp || !RtAnimInterpolatorSetCurrentAnim(*interp, anim))
+                if (flags & (1 << i))
                 {
-                    RpUVAnimDestroy(anim);
-                    return NULL;
+                    RpUVAnim *anim;
+
+                    if (!_rwStreamReadSingleUVAnim(stream, &anim))
+                        return NULL;
+
+                    if (anim)
+                    {
+                        RtAnimInterpolator **interp = &matExt->interp[i];
+
+                        *interp = RtAnimInterpolatorCreate(RtAnimAnimationGetNumNodes(anim),
+                                                           anim->interpInfo->interpKeyFrameSize);
+                        if (!*interp || !RtAnimInterpolatorSetCurrentAnim(*interp, anim))
+                        {
+                            RpUVAnimDestroy(anim);
+                            return NULL;
+                        }
+                    }
                 }
             }
+
+            matExt = _rpUVAnimCreateConsistantMatrices(matExt);
+
+            return matExt ? stream : NULL;
         }
     }
 
-    matExt = _rpUVAnimCreateConsistantMatrices(matExt);
-
-    return matExt ? stream : NULL;
+    return NULL;
 }
 
-/* Draft (#353): one instruction differs: the game reloads matExt for the slot pointer as mov eax, [esp + 14h] /
- * lea edx, [eax + 8], cl as mov edx, [esp + 14h] / add edx, 8. The SDK's rpuvanim.obj (48 build 9044) has the game's
- * bytes. Not in #ifdef NONMATCHING, as UVAnimRead calls it. */
 static RpUVAnimMaterialExtension *_rpUVAnimCreateConsistantMatrices(RpUVAnimMaterialExtension *matExt)
 {
     RwUInt32 channel;
@@ -409,21 +398,15 @@ static RwInt32 UVAnimSize(const void *object, RwInt32 offsetInObject, RwInt32 si
         return 0;
 
     size = rwCHUNKHEADERSIZE + sizeof(RwUInt32);
-    /* FAKEMATCH (#521): a for loop, which cl unrolls where the game keeps the loop */
-    i = 0;
-    do
+    for (i = 0; i < RP_UVANIM_MAXSLOTS; i++)
     {
         if (matExt->interp[i])
             size += RP_UVANIM_MAXNAME;
-    } while (++i < RP_UVANIM_MAXSLOTS);
+    }
 
     return size;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's frame: the game pushes edi on entry, before the first return, and returns each failed
- * call's NULL through an epilogue of its own with the 0 the call left in eax; cl pushes edi after the first return and
- * shares one epilogue with an xor eax, eax. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. */
 _rpUVAnimCustomData *_rpUVAnimCustomDataStreamRead(RwStream *stream)
 {
     _rpUVAnimCustomData *customData =
@@ -441,7 +424,6 @@ _rpUVAnimCustomData *_rpUVAnimCustomDataStreamRead(RwStream *stream)
 
     return customData;
 }
-#endif
 
 const _rpUVAnimCustomData *_rpUVAnimCustomDataStreamWrite(const _rpUVAnimCustomData *customData, RwStream *stream)
 {
@@ -550,14 +532,12 @@ RpMaterial *RpMaterialUVAnimApplyUpdate(RpMaterial *material)
     RpUVAnimMaterialExtension *matExt = MATERIALUVANIMEXTFROMMATERIAL(material);
     RwUInt32 channel;
 
-    /* FAKEMATCH (#521): a for loop, which cl unrolls where the game keeps the loop */
-    channel = 0;
-    do
+    for (channel = 0; channel < RP_UVANIM_APPLIEDCHANNELS; channel++)
     {
         RwMatrix *matrix = matExt->uv[channel];
         if (matrix)
             RwMatrixSetIdentityMacro(matrix);
-    } while (++channel < RP_UVANIM_APPLIEDCHANNELS);
+    }
 
     {
         RwInt32 iSlot;
@@ -621,10 +601,6 @@ const RwChar *RpUVAnimGetName(const RpUVAnim *anim)
     return data->name;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's epilogues: the game returns a failed RtAnimInterpolatorCreate's NULL through an epilogue of
- * its own with the 0 left in eax, where cl jumps to the other failure's, and it clears eax before the pops where cl
- * does it after three of them. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. */
 RpMaterial *RpMaterialSetUVAnim(RpMaterial *material, RpUVAnim *anim, RwUInt32 slot)
 {
     RpUVAnimMaterialExtension *materialExt = MATERIALUVANIMEXTFROMMATERIAL(material);
@@ -649,7 +625,6 @@ RpMaterial *RpMaterialSetUVAnim(RpMaterial *material, RpUVAnim *anim, RwUInt32 s
 
     return material;
 }
-#endif
 
 RpUVAnimInterpolator *RpMaterialUVAnimGetInterpolator(RpMaterial *material, RwUInt32 slot)
 {

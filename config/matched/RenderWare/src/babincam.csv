@@ -4,4 +4,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 808ce0,src/RenderWare/src/babincam.c,_RwCameraStreamGetSize,matching,32,90,,,,
 808d00,src/RenderWare/src/babincam.c,_RwCameraStreamWrite,nonmatching,224,1b,,,,
 808de0,src/RenderWare/src/babincam.c,_RwCameraStreamRead,matching,272,90,,,,
-808ef0,src/RenderWare/src/babincam.c,_RwCameraChunkInfoRead,nonmatching,112,90,,,,
+808ef0,src/RenderWare/src/babincam.c,_RwCameraChunkInfoRead,matching,112,90,,,,
