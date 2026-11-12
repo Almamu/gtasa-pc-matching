@@ -528,16 +528,16 @@ _rpD3D9VertexDeclarationInstV3d(RwUInt32 type, RwUInt8 *mem, const RwV3d *src, R
     return D3D9VertexTypeSize[type];
 }
 
-#ifdef NONMATCHING
-/* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
-   RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
-   throughout */
+/* Each normal is unpacked with the SDK's RPV3DFROMVERTEXNORMAL, into a local (the original's 12-byte frame) or, for
+   FLOAT3 and FLOAT4, straight into the vertex; FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks
+   a copy of mem */
 RwUInt32
 _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexNormal *src, RwInt32 numVerts,
                                     RwUInt32 stride)
 {
     RwUInt8 *dst;
     RwInt32 i;
+    RwV3d normal;
 
     switch (type)
     {
@@ -545,7 +545,9 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            *((RwReal *)dst) = (src->x * (1.0f / 128.0f));
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            *((RwReal *)dst) = normal.x;
 
             src++;
             dst += stride;
@@ -556,8 +558,10 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)dst)[0] = (src->x * (1.0f / 128.0f));
-            ((RwReal *)dst)[1] = (src->y * (1.0f / 128.0f));
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwReal *)dst)[0] = normal.x;
+            ((RwReal *)dst)[1] = normal.y;
 
             src++;
             dst += stride;
@@ -568,9 +572,7 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)dst)[0] = (src->x * (1.0f / 128.0f));
-            ((RwReal *)dst)[1] = (src->y * (1.0f / 128.0f));
-            ((RwReal *)dst)[2] = (src->z * (1.0f / 128.0f));
+            RPV3DFROMVERTEXNORMAL(*((RwV3d *)dst), *src);
 
             src++;
             dst += stride;
@@ -581,9 +583,7 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)dst)[0] = (src->x * (1.0f / 128.0f));
-            ((RwReal *)dst)[1] = (src->y * (1.0f / 128.0f));
-            ((RwReal *)dst)[2] = (src->z * (1.0f / 128.0f));
+            RPV3DFROMVERTEXNORMAL(*((RwV3d *)dst), *src);
             ((RwReal *)dst)[3] = 1.0f;
 
             src++;
@@ -595,9 +595,11 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            dst[2] = (RwUInt8)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 255.0f);
-            dst[1] = (RwUInt8)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 255.0f);
-            dst[0] = (RwUInt8)RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 255.0f);
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            dst[2] = (RwUInt8)RwFastRealToUInt32(normal.x * 255.0f);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(normal.y * 255.0f);
+            dst[0] = (RwUInt8)RwFastRealToUInt32(normal.z * 255.0f);
             dst[3] = 0xff;
 
             src++;
@@ -609,9 +611,11 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            dst[0] = (RwUInt8)RwFastRealToUInt32((src->x * (1.0f / 128.0f)));
-            dst[1] = (RwUInt8)RwFastRealToUInt32((src->y * (1.0f / 128.0f)));
-            dst[2] = (RwUInt8)RwFastRealToUInt32((src->z * (1.0f / 128.0f)));
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            dst[0] = (RwUInt8)RwFastRealToUInt32(normal.x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(normal.y);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(normal.z);
             dst[3] = 1;
 
             src++;
@@ -623,8 +627,10 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)));
-            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)));
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(normal.x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(normal.y);
 
             src++;
             dst += stride;
@@ -635,9 +641,11 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)));
-            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)));
-            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32((src->z * (1.0f / 128.0f)));
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(normal.x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(normal.y);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(normal.z);
             ((RwInt16 *)dst)[3] = 1;
 
             src++;
@@ -649,9 +657,11 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            dst[0] = (RwUInt8)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 255.0f);
-            dst[1] = (RwUInt8)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 255.0f);
-            dst[2] = (RwUInt8)RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 255.0f);
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            dst[0] = (RwUInt8)RwFastRealToUInt32(normal.x * 255.0f);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(normal.y * 255.0f);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(normal.z * 255.0f);
             dst[3] = 0xff;
 
             src++;
@@ -663,8 +673,10 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 32767.0f);
-            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 32767.0f);
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(normal.x * 32767.0f);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(normal.y * 32767.0f);
 
             src++;
             dst += stride;
@@ -675,9 +687,11 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 32767.0f);
-            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 32767.0f);
-            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 32767.0f);
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(normal.x * 32767.0f);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(normal.y * 32767.0f);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(normal.z * 32767.0f);
             ((RwInt16 *)dst)[3] = 32767;
 
             src++;
@@ -689,8 +703,10 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 65535.0f);
-            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 65535.0f);
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(normal.x * 65535.0f);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(normal.y * 65535.0f);
 
             src++;
             dst += stride;
@@ -701,9 +717,11 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 65535.0f);
-            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 65535.0f);
-            ((RwUInt16 *)dst)[2] = (RwUInt16)RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 65535.0f);
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(normal.x * 65535.0f);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(normal.y * 65535.0f);
+            ((RwUInt16 *)dst)[2] = (RwUInt16)RwFastRealToUInt32(normal.z * 65535.0f);
             ((RwUInt16 *)dst)[3] = 65535;
 
             src++;
@@ -715,10 +733,12 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
             {
-                const RwUInt32 x = RwFastRealToUInt32((src->x * (1.0f / 128.0f)));
-                const RwUInt32 y = RwFastRealToUInt32((src->y * (1.0f / 128.0f)));
-                const RwUInt32 z = RwFastRealToUInt32((src->z * (1.0f / 128.0f)));
+                const RwUInt32 x = RwFastRealToUInt32(normal.x);
+                const RwUInt32 y = RwFastRealToUInt32(normal.y);
+                const RwUInt32 z = RwFastRealToUInt32(normal.z);
             
                 *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
             }
@@ -732,10 +752,12 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
             {
-                const RwUInt32 x = RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 511.0f);
-                const RwUInt32 y = RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 511.0f);
-                const RwUInt32 z = RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 511.0f);
+                const RwUInt32 x = RwFastRealToUInt32(normal.x * 511.0f);
+                const RwUInt32 y = RwFastRealToUInt32(normal.y * 511.0f);
+                const RwUInt32 z = RwFastRealToUInt32(normal.z * 511.0f);
             
                 *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
             }
@@ -748,7 +770,6 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
 #ifdef NONMATCHING
 /* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
