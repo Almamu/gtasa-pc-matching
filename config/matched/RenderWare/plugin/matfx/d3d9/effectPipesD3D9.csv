@@ -2,7 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 812ac0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXDefaultRender,nonmatching,464,90,,,,
 812c90,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXRenderBlack,matching,176,90,,,,
 813a10,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXEnvRender,nonmatching,2144,90,,,,
-814270,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,_ApplyEnvMapTextureMatrix,nonmatching,496,90,,,,
+814270,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,_ApplyEnvMapTextureMatrix,matching,496,90,,,,
 814460,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rpMatFXD3D9AtomicMatFXBumpMapRender,nonmatching,1408,90,,,,
 815c20,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rwD3D9AtomicMatFXRenderCallback,matching,528,90,,,,
 815e30,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,__rwD3D9MaterialMatFXHasBumpMap,matching,48,90,,,,

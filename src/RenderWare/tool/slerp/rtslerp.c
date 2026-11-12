@@ -108,13 +108,9 @@ void RtSlerpDestroy(RtSlerp *spSlerp)
     RwFree(spSlerp);
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's rtslerp.obj (48 build 9044) has the game's bytes. Under VC6 a return in each end's branch
- * gives the original's shared copy and register saves (666 bytes off to 176). The original then computes the position
- * component by component, (end - start) * nDelta + start with nothing stored between, which the three statements here
- * give (151 bytes, 0x2c6 against 0x2d0) where Android's RwV3dSub, RwV3dScale and RwV3dAdd store each step. What's left
- * is in the slerp branch's start: the original loads the angle and multiplies by nDelta after the pushes, VC6 loads
- * nDelta before them, in either operand order or through a local. */
+/* Under VC6 a return in each end's branch gives the original's shared copy and register saves, and the position is
+ * computed component by component, (end - start) * nDelta + start with nothing stored between, where Android's
+ * RwV3dSub, RwV3dScale and RwV3dAdd store each step */
 RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelta)
 {
     if (nDelta <= ((RwReal)0))
@@ -171,7 +167,8 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
         mpResultMat->pos.y = ((RwReal)0);
         mpResultMat->pos.z = ((RwReal)0);
 
-        RwMatrixRotate(mpResultMat, &spSlerp->axis, spSlerp->angle * nDelta, rwCOMBINEPOSTCONCAT);
+        /* FAKEMATCH (#1936): the brackets make VC6 load the angle after the copy, as the original does */
+        RwMatrixRotate(mpResultMat, &spSlerp->axis, (spSlerp->angle) * nDelta, rwCOMBINEPOSTCONCAT);
 
         mpResultMat->pos.x = (vEndPos.x - vStartPos.x) * nDelta + vStartPos.x;
         mpResultMat->pos.y = (vEndPos.y - vStartPos.y) * nDelta + vStartPos.y;
@@ -180,7 +177,6 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
 
     return mpResultMat;
 }
-#endif
 
 RtSlerp *RtSlerpSetLerp(RtSlerp *spSlerp, RwBool useLerp)
 {

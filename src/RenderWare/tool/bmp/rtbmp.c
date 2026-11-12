@@ -498,15 +498,105 @@ static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt3
     return TRUE;
 }
 
-#ifdef NONMATCHING
 /* the palette's size in the file: 4-byte entries for a 4- or 8-bit image, none for a 24-bit one */
 #define BMPLENPALETTE(_depth) (((_depth) <= 8) ? (1 << (_depth)) * 4 : 0)
 
-/* Not matching: the frame differs. The original gives the header fields' locals 0x30 bytes of their own and keeps 'B',
- * 'M', the palette pointer and one palette entry in the arguments' slots, where cl 13 packs the locals into a few bytes
- * (docs/symptoms/*renderwares-compiler-keeps-locals-in-argument-slots*); Android's helpers (BMPWriteFileHeader,
- * BMPWriteInfoHeader, BMPWriteBits, BMPEncode) written out as static functions pack the same way. PC writes a 4- or
- * 8-bit image with its palette, which Android's toolkit doesn't. */
+/* Android's BMPWriteFileHeader and BMPWriteInfoHeader with PC's arguments (PC writes a 4- or 8-bit image with its
+ * palette, which Android's toolkit doesn't), a local for each field. VC6 inlines both into RtBMPImageWrite, gives the
+ * second one's first locals the first one's slots, and keeps 'B', 'M', the palette pointer and one palette entry in the
+ * arguments' slots, as the original does.
+ * FAKEMATCH (#1934): the 24-bit branch's noClrImportant is declared with the function's locals and noClrUsed in the
+ * branch; that's the only placement found that gives the original's frame (a slot short, or one too many, otherwise) */
+static void BMPWriteFileHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
+{
+    RwUInt8 typeB;
+    RwUInt8 typeM;
+    RwUInt32 fileSize;
+    RwInt16 reserved1;
+    RwInt16 reserved2;
+    RwUInt32 offBits;
+
+    typeB = 'B';
+    RwStreamWrite(stream, &typeB, sizeof(typeB));
+    typeM = 'M';
+    RwStreamWrite(stream, &typeM, sizeof(typeM));
+    fileSize = BMPFILEHEADERSIZE + BMPINFOHEADERSIZE + BMPLENPALETTE(depth) +
+               (((image->width * depth + 31) & ~31) / 8) * image->height;
+    RwStreamWriteInt32(stream, (RwInt32 *)&fileSize, sizeof(fileSize));
+    reserved1 = 0;
+    RwStreamWriteInt16(stream, &reserved1, sizeof(reserved1));
+    reserved2 = 0;
+    RwStreamWriteInt16(stream, &reserved2, sizeof(reserved2));
+    offBits = BMPFILEHEADERSIZE + BMPINFOHEADERSIZE + BMPLENPALETTE(depth);
+    RwStreamWriteInt32(stream, (RwInt32 *)&offBits, sizeof(offBits));
+}
+
+static void BMPWriteInfoHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
+{
+    RwUInt8 quad[4];
+    RwUInt32 headerSize;
+    RwUInt32 width;
+    RwUInt32 height;
+    RwInt16 planes;
+    RwInt16 bitCount;
+    RwUInt32 compression;
+    RwUInt32 sizeImage;
+    RwUInt32 xPelsPerMeter;
+    RwUInt32 yPelsPerMeter;
+    RwUInt32 noClrImportant;
+    RwUInt32 clrUsed;
+    RwUInt32 clrImportant;
+
+    headerSize = BMPINFOHEADERSIZE;
+    RwStreamWriteInt32(stream, (RwInt32 *)&headerSize, sizeof(headerSize));
+    width = image->width;
+    RwStreamWriteInt32(stream, (RwInt32 *)&width, sizeof(width));
+    height = image->height;
+    RwStreamWriteInt32(stream, (RwInt32 *)&height, sizeof(height));
+    planes = 1;
+    RwStreamWriteInt16(stream, &planes, sizeof(planes));
+    bitCount = depth;
+    RwStreamWriteInt16(stream, &bitCount, sizeof(bitCount));
+    compression = 0;
+    RwStreamWriteInt32(stream, (RwInt32 *)&compression, sizeof(compression));
+    sizeImage = 0;
+    RwStreamWriteInt32(stream, (RwInt32 *)&sizeImage, sizeof(sizeImage));
+    xPelsPerMeter = 0;
+    RwStreamWriteInt32(stream, (RwInt32 *)&xPelsPerMeter, sizeof(xPelsPerMeter));
+    yPelsPerMeter = 0;
+    RwStreamWriteInt32(stream, (RwInt32 *)&yPelsPerMeter, sizeof(yPelsPerMeter));
+
+    if (depth <= 8)
+    {
+        RwInt32 numColors = 1 << depth;
+        RwRGBA *rpPal = image->palette;
+        RwInt32 i;
+
+        clrUsed = numColors;
+        RwStreamWriteInt32(stream, (RwInt32 *)&clrUsed, sizeof(clrUsed));
+        clrImportant = numColors;
+        RwStreamWriteInt32(stream, (RwInt32 *)&clrImportant, sizeof(clrImportant));
+
+        for (i = 0; i < numColors; i++)
+        {
+            quad[0] = rpPal[i].blue;
+            quad[1] = rpPal[i].green;
+            quad[2] = rpPal[i].red;
+            quad[3] = 0xff;
+            RwStreamWrite(stream, quad, sizeof(quad));
+        }
+    }
+    else
+    {
+        RwUInt32 noClrUsed;
+
+        noClrUsed = 0;
+        RwStreamWriteInt32(stream, (RwInt32 *)&noClrUsed, sizeof(noClrUsed));
+        noClrImportant = 0;
+        RwStreamWriteInt32(stream, (RwInt32 *)&noClrImportant, sizeof(noClrImportant));
+    }
+}
+
 RwImage *RtBMPImageWrite(RwImage *image, const RwChar *imageName)
 {
     RwStream *stream;
@@ -523,109 +613,8 @@ RwImage *RtBMPImageWrite(RwImage *image, const RwChar *imageName)
             depth = image->depth;
         }
 
-        /* the file header */
-        {
-            RwUInt8 v = 'B';
-            RwStreamWrite(stream, &v, sizeof(v));
-        }
-        {
-            RwUInt8 v = 'M';
-            RwStreamWrite(stream, &v, sizeof(v));
-        }
-        {
-            RwUInt32 v = BMPFILEHEADERSIZE + BMPINFOHEADERSIZE + BMPLENPALETTE(depth) +
-                         ((image->width * depth + 31) / 32) * 4 * image->height;
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-        {
-            RwInt16 v = 0;
-            RwStreamWriteInt16(stream, &v, sizeof(v));
-        }
-        {
-            RwInt16 v = 0;
-            RwStreamWriteInt16(stream, &v, sizeof(v));
-        }
-        {
-            RwUInt32 v = BMPFILEHEADERSIZE + BMPINFOHEADERSIZE + BMPLENPALETTE(depth);
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-
-        /* the info header */
-        {
-            RwUInt32 v = BMPINFOHEADERSIZE;
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-        {
-            RwUInt32 v = image->width;
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-        {
-            RwUInt32 v = image->height;
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-        {
-            RwInt16 v = 1;
-            RwStreamWriteInt16(stream, &v, sizeof(v));
-        }
-        {
-            RwInt16 v = depth;
-            RwStreamWriteInt16(stream, &v, sizeof(v));
-        }
-        {
-            RwUInt32 v = 0;
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-        {
-            RwUInt32 v = 0;
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-        {
-            RwUInt32 v = 0;
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-        {
-            RwUInt32 v = 0;
-            RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-        }
-
-        if (depth <= 8)
-        {
-            RwInt32 numColors = 1 << depth;
-            RwRGBA *rpPal = image->palette;
-            RwInt32 i;
-
-            {
-                RwUInt32 v = numColors;
-                RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-            }
-            {
-                RwUInt32 v = numColors;
-                RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-            }
-
-            for (i = 0; i < numColors; i++)
-            {
-                RwUInt8 quad[4];
-
-                quad[0] = rpPal->blue;
-                quad[1] = rpPal->green;
-                quad[2] = rpPal->red;
-                quad[3] = 0xff;
-                RwStreamWrite(stream, quad, sizeof(quad));
-                rpPal++;
-            }
-        }
-        else
-        {
-            {
-                RwUInt32 v = 0;
-                RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-            }
-            {
-                RwUInt32 v = 0;
-                RwStreamWriteInt32(stream, (RwInt32 *)&v, sizeof(v));
-            }
-        }
+        BMPWriteFileHeader(stream, image, depth);
+        BMPWriteInfoHeader(stream, image, depth);
 
         /* the rows, bottom-up */
         buffer = (RwUInt8 *)RwMalloc(image->width * 3, rwMEMHINTDUR_FUNCTION);
@@ -644,7 +633,6 @@ RwImage *RtBMPImageWrite(RwImage *image, const RwChar *imageName)
 
     return NULL;
 }
-#endif
 
 RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer)
 {

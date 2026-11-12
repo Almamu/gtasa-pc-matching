@@ -377,6 +377,8 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
     return result;
 }
 
+/* (rw3b) Under VC6 (50 instructions): result = TRUE at its declaration, before the memset or first, and n initialised at
+   its declaration all make it 52; VC6 keeps the 1 in a register of its own and result in eax */
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. Only the registers differ: the original keeps result in
  * ebp and a zero in edi, storing ebp (still TRUE) as the first RwError's pluginID and an immediate 1 for the others, where
  * cl keeps a 1 in edi for all three. Testing result before the body (`if (result) { ... } return result;`, as here)

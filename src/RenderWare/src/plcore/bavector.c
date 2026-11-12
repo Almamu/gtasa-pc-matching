@@ -117,16 +117,16 @@ RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoin
 static
 #endif
 RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
-#ifdef NONMATCHING
-static
-#endif
-RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix);
+static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix);
 #ifdef NONMATCHING
 static
 #endif
 RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 
 #ifdef NONMATCHING
+/* (rw3b) Under VC6 (VectorMultPoint 80 bytes): the original loads each matrix member and multiplies by scale (in
+   memory from the second row on); swapping every product's or sum's operands and the parentheses search (pg2, every
+   assignment and product) change nothing */
 /* VectorMultPoint and VectorMultVector differ where the original multiplies scale by a member of matrix with scale
  * held on the FPU stack: the first product is fld st(0), fmul right.x, as here, but the next ones load the member and
  * multiply it by scale (fld right.y, fmul st(2)), where this cl does fld st(1), fmul right.y whichever way round the
@@ -197,30 +197,36 @@ static RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMat
     return pointOut;
 }
 
+#endif
+
+/* VectorMultVectors matches under VC6 with the count decremented before its test and each product written as the SDK's
+ * RwV3dScaleMacro/RwV3dIncrementScaledMacro expand it, ((member) * (scale)): VC6 then loads each member and multiplies
+ * by scale on the FPU stack, as the original does (FAKEMATCH #1937) */
 static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
 {
     RwV3d *cachedOut = pointsOut;
 
-    while (numPoints-- > 0)
+    while (--numPoints >= 0)
     {
         RwReal scale;
         RwReal imageX, imageY, imageZ;
 
         scale = pointsIn->x;
-        imageX = scale * matrix->right.x;
-        imageY = scale * matrix->right.y;
-        imageZ = scale * matrix->right.z;
+        /* FAKEMATCH (#1937): the SDK macros' brackets round each operand set VC6's load order */
+        imageX = ((matrix->right.x) * (scale));
+        imageY = ((matrix->right.y) * (scale));
+        imageZ = ((matrix->right.z) * (scale));
 
         scale = pointsIn->y;
-        imageX += scale * matrix->up.x;
-        imageY += scale * matrix->up.y;
-        imageZ += scale * matrix->up.z;
+        imageX += ((matrix->up.x) * (scale));
+        imageY += ((matrix->up.y) * (scale));
+        imageZ += ((matrix->up.z) * (scale));
 
         scale = pointsIn->z;
 
-        pointsOut->x = imageX + scale * matrix->at.x;
-        pointsOut->y = imageY + scale * matrix->at.y;
-        pointsOut->z = imageZ + scale * matrix->at.z;
+        pointsOut->x = imageX + ((matrix->at.x) * (scale));
+        pointsOut->y = imageY + ((matrix->at.y) * (scale));
+        pointsOut->z = imageZ + ((matrix->at.z) * (scale));
 
         pointsIn++;
         pointsOut++;
@@ -229,6 +235,7 @@ static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32
     return cachedOut;
 }
 
+#ifdef NONMATCHING
 static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix)
 {
     RwReal scale;
