@@ -557,7 +557,7 @@ void CAEStreamingChannel::Service()
 
     DWORD playPos;
     m_pDirectSoundBuffer->GetCurrentPosition(&playPos, NULL);
-    char playSlot = (char)(playPos / 0x60000);
+    UInt8 playSlot = (UInt8)(playPos / 0x60000);
 
     if (playSlot == m_lastSlot)
         return;
@@ -605,7 +605,7 @@ void CAEStreamingChannel::Service()
     DWORD dwBytes;
     if (m_pDirectSoundBuffer->Lock(m_lastSlot * 0x60000, 0x60000, &pAudio, &dwBytes, NULL, NULL, 0) >= 0)
     {
-        if (read)
+        if (read > 0)
             memcpy(pAudio, m_pReadBuffer, read < dwBytes ? read : dwBytes);
         memset((char *)pAudio + read, 0, 0x60000 - read);
 

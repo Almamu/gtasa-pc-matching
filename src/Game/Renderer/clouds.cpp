@@ -1511,6 +1511,11 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (brt, 2026-11-12) The original's one `return FALSE` sits right after the texture-count test, and the other two tests
+// jump back to it; cl keeps it at the end for every layout tried: nested ifs, a positive && test, one test per if, an
+// else-if chain, a ternary, a result local (67-70 bytes), the flags worked out before the blend test (56). Folding the
+// tests into one flag first (`f.a = f.a && f.c && f.b;` or `if (f.a) f.a = f.c && f.b;`, then `if (!f.a) return FALSE;`)
+// brings the return in line, but after the LAST test (18 bytes, the movzx still missing).
 // Draft, 23 bytes off: the original works out the three tests of the caps into byte registers before testing any of them
 // (cmp, sbb, inc for the texture count). Plain bool8 locals get folded into the tests (48 bytes off); the made-up struct
 // below stops that and gives the original's first 0x33 bytes exactly. Still different: the original puts its return 0
