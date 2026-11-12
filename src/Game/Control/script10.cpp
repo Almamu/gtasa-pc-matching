@@ -2697,15 +2697,14 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
             WINDOW_SPRITE_WITH_ROTATION;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptSpriteIndex =
             ScriptParams[0] - 1;
-        // FAKEMATCH (#1166): without the cast cl clears ecx for the colour's byte earlier, as in script4.cpp's 909
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinX =
-            (float)((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
+            ((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinY =
-            (CentreY - Height) * (RsGlobal.screenHeight * (1.0f / 448.0f));
+            ((CentreY - Height) * (RsGlobal.screenHeight * (1.0f / 448.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxX =
-            (CentreX + Width) * (RsGlobal.screenWidth * (1.0f / 640.0f));
+            ((CentreX + Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxY =
-            (CentreY + Height) * (RsGlobal.screenHeight * (1.0f / 448.0f));
+            ((CentreY + Height) * (RsGlobal.screenHeight * (1.0f / 448.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectRotation =
             *(float *)&ScriptParams[5] * PI / 180.0f;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectColour =
