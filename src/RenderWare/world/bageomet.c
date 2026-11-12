@@ -384,18 +384,13 @@ RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTarge
     return geometry;
 }
 
-#ifdef NONMATCHING
 /* Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the geometry's distinct textures,
  * rasters and pipelines, which this counts in three lists as big as its material list, as RpWorldUnlock does.
- * Draft under VC6 (100 instructions of 203 off, by nd.py). The nested `if (buildMesh)` and `if (newMesh)` with one
- * `return NULL` at the end give the original's layout: the failures share the NULL epilogue at the end, the mesh store
- * falls into the `return geometry` one (an early `return NULL` for the build mesh got its own epilogue: 117 off).
- * What's left is registers and the frame: the original keeps geometry in ebx, the build mesh in ebp until the loop,
- * then the texture index in edi and the raster in ebp, with all three counts in stack slots (a 0x24 frame); VC6 keeps
- * geometry in ebp, the build mesh in ebx and the texture count in edi, and spills the raster (0x28). VC6 gives the same
- * bytes whatever the declaration order or place, with a static find-or-add helper for the three loops, and with an
- * early `return geometry`; `raster = texture ? texture->raster : NULL` keeps the raster in a register but drops the
- * original's `xor ebp, ebp` (88 off, 14 bytes short); Android's ?: for the strip flag is branchless (98 off). */
+ * The nested `if (buildMesh)` and `if (newMesh)` with one `return NULL` at the end give the original's layout. Under
+ * VC6 two forms decide the registers and the frame: each new entry is stored at the search's index
+ * (`textures[textureIndex] = texture; numTextures++;`, where `textures[numTextures++]` keeps the count in a register
+ * and grows the frame), and the raster's NULL is the loop body's first declaration (the original's `xor ebp, ebp`
+ * ahead of the material lookup; declared after the texture, VC6 keeps it in eax). */
 RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 {
     RwUInt16 numTextures = 0;
@@ -420,10 +415,10 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 
             for (i = 0; i < geometry->numTriangles; i++)
             {
+                RwRaster *raster = NULL;
                 RpTriangle *triangle = &geometry->triangles[i];
                 RpMaterial *material = _rpMaterialListGetMaterial(&geometry->matList, triangle->matIndex);
                 RwTexture *texture = material->texture;
-                RwRaster *raster = NULL;
                 RxPipeline *pipeline;
                 RwUInt16 textureIndex, rasterIndex, pipelineIndex;
 
@@ -436,7 +431,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
                 }
                 if (textureIndex == numTextures)
                 {
-                    textures[numTextures++] = texture;
+                    textures[textureIndex] = texture;
+                    numTextures++;
                 }
 
                 if (texture)
@@ -453,7 +449,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
                 }
                 if (rasterIndex == numRasters)
                 {
-                    rasters[numRasters++] = raster;
+                    rasters[rasterIndex] = raster;
+                    numRasters++;
                 }
 
                 pipeline = material->pipeline;
@@ -467,7 +464,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
                 }
                 if (pipelineIndex == numPipelines)
                 {
-                    pipelines[numPipelines++] = pipeline;
+                    pipelines[pipelineIndex] = pipeline;
+                    numPipelines++;
                 }
 
                 _rpBuildMeshAddTriangle(buildMesh, material, triangle->vertIndex[0], triangle->vertIndex[1],
@@ -505,7 +503,6 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 
     return geometry;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Draft, 18 instructions off under VC6 (rw3a): with the three tests nested and the RWERROR in the vertex count's else,

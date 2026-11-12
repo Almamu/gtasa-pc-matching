@@ -473,16 +473,11 @@ RpWorld *RpWorldLock(RpWorld *world)
     return world;
 }
 
-#ifdef NONMATCHING
-/* RpWorldUnlock's draft, with its helper. The original inlines WorldBuildMeshAtomicSector, which VC6 does by itself
- * with the helper a plain static, as Android has it (cl 13 needed __forceinline; the bytes are the same either way under
- * VC6). (rw26, VC6) 0x2f8 bytes against 0x2d0: VC6 keeps a zero in ebx, world in ecx and then only in its argument slot,
- * and pipelines in a slot of its own (a 0x134 frame against 0x130), where the original keeps world in ebp until the
- * pipelines take it and tests with test; stack = 0 after the null test changes nothing. Under cl 13 the code was the
- * same but for registers and saves: the original keeps world in ebp and the build mesh in
- * edi and saves all four registers on entry, where cl keeps world in edi and the build mesh in ebp and saves ebp after
- * the test for a world without sectors (632 bytes differ). Wrapping the loop in if (sector) saves them all on entry but
- * moves the NULL return to the end; the declaration order, a do-while loop and matBase assigned apart change nothing.
+/* RpWorldUnlock, with its helper. The original inlines WorldBuildMeshAtomicSector, which VC6 does by itself with the
+ * helper a plain static, as Android has it. As in RpGeometryUnlock, VC6 gives the original's registers and frame once
+ * each new entry is stored at the search's index (`textures[textureIndex] = texture; numTextures++;`) and the raster's
+ * NULL is the loop body's first declaration; with `textures[numTextures++]` and the raster declared after the texture
+ * it kept a zero in ebx and world in a slot (0x2f8 bytes against 0x2d0).
  *
  * Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the sector's distinct textures,
  * rasters and pipelines, which this counts in three lists as big as the world's material list */
@@ -504,10 +499,10 @@ static RpWorld *WorldBuildMeshAtomicSector(RpWorld *world, RpBuildMesh *buildMes
 
         for (i = 0; i < worldSector->numTriangles; i++)
         {
+            RwRaster *raster = NULL;
             RpTriangle *triangle = &worldSector->triangles[i];
             RpMaterial *material = matBase[triangle->matIndex];
             RwTexture *texture = material->texture;
-            RwRaster *raster = NULL;
             RxPipeline *pipeline;
             RwUInt16 textureIndex, rasterIndex, pipelineIndex;
 
@@ -520,7 +515,8 @@ static RpWorld *WorldBuildMeshAtomicSector(RpWorld *world, RpBuildMesh *buildMes
             }
             if (textureIndex == numTextures)
             {
-                textures[numTextures++] = texture;
+                textures[textureIndex] = texture;
+                numTextures++;
             }
 
             if (texture)
@@ -537,7 +533,8 @@ static RpWorld *WorldBuildMeshAtomicSector(RpWorld *world, RpBuildMesh *buildMes
             }
             if (rasterIndex == numRasters)
             {
-                rasters[numRasters++] = raster;
+                rasters[rasterIndex] = raster;
+                numRasters++;
             }
 
             pipeline = material->pipeline;
@@ -551,7 +548,8 @@ static RpWorld *WorldBuildMeshAtomicSector(RpWorld *world, RpBuildMesh *buildMes
             }
             if (pipelineIndex == numPipelines)
             {
-                pipelines[numPipelines++] = pipeline;
+                pipelines[pipelineIndex] = pipeline;
+                numPipelines++;
             }
 
             _rpBuildMeshAddTriangle(buildMesh, material, triangle->vertIndex[0], triangle->vertIndex[1],
@@ -635,7 +633,6 @@ RpWorld *RpWorldUnlock(RpWorld *world)
 
     return world;
 }
-#endif
 
 RpWorld *RpWorldSectorGetWorld(const RpWorldSector *sector)
 {
