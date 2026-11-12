@@ -31,6 +31,8 @@ static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {
     D3DPT_POINTLIST,
 };
 
+/* (rw4) Under VC6: 177 of 289 instructions off, same 0x10 frame; the original pushes ebp ahead of its first
+   argument load */
 /* The frame and registers: the original keeps the resource entry, its header and the index buffer pointer in the
    dead owner, resEntryPoint and meshHeader argument slots (0x10 bytes of locals against cl's 0x18), adds each mesh's
    index count to totalNumIndex in memory where cl keeps the sum in a register, and tests the geometry's flags with
@@ -292,6 +294,9 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     }                                                                                                                  \
     while (0)
 
+/* (rw4) Under VC6 the frame is now the original's (ebp frame aligned to 8, 0x1bc bytes), but 322 of 476 instructions
+   still differ: the resource entry header is in esi in the original (edi here), atomic in ebx (esi here), and the
+   locals' slots differ (a lea of [esp+0ch] against [esp+0c4h]) */
 /* The frame: the original has an ebp frame aligned to 8 bytes (push ebp / mov ebp, esp / and esp, -8, 0x1bc bytes of
    locals), where cl gives it a plain esp frame of 0x1b4 bytes, so every slot and register differs. The flow and the
    calls are the original's */
@@ -549,6 +554,7 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 }
 
+/* (rw4) Under VC6: 154 of 569 instructions off (0x732 bytes against 0x720); not tried further */
 /* Registers and slots: the original walks the old vertex streams with a pointer to their stride, keeps the resource
    entry header in edi and loads each stream's offset before testing managed; cl uses a pointer to the stream and ebp.
    The flow and the calls are the original's (0x727 bytes against 0x720) */

@@ -315,6 +315,8 @@ RwD3D9SetClipPlane(RwUInt32 index, const RwV4d *plane)
 }
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6: 181 of 351 instructions off. The original keeps surfaceProps in ecx and does the cache tests with
+   esi and edi only (no ebx pushed); VC6 here keeps surfaceProps in esi and pushes ebx */
 /* The 9044 compiler's prologue: the original saves ebx only once it gets past the early return (`push ebx` after the
    cache is updated), and loads surfaceProps into ecx, where cl pushes ebx on entry and gives surfaceProps esi, so the
    registers differ all through */
@@ -439,6 +441,11 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
 #endif
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6 (/Ob2) every RwD3D9SetRenderState, SetSamplerState and SetTextureStageState call is inlined (0x737
+   bytes against 0x640). The original calls 18 of the 34 SetRenderState calls (it inlines the first 16), 8 of the 9
+   SetSamplerState calls and all 6 SetTextureStageState calls: an inline budget running out. With
+   #pragma auto_inline(off) round the setters nothing is inlined (0x3c6 bytes), so the budget, not the setters'
+   inlinability, is what differs: the setters' or this function's source form likely costs more in the original */
 /* Inlining: the original inlines RwD3D9SetRenderState into its first fifteen or so calls and calls it for the rest
    (from D3DRS_STENCILMASK on), where cl inlines it everywhere (0xaf0 bytes against 0x640). Before that the registers
    differ too (ebp for the zero, and an extra `push ecx`) */
@@ -619,6 +626,9 @@ _rwD3D9RenderStateOpen(void)
 #endif
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6 as _rwD3D9RenderStateOpen: every setter call is inlined (0x84a bytes against 0x710), where the original
+   calls RwD3D9SetRenderState 21 times, RwD3D9SetTextureStageState 6 and RwD3D9SetSamplerState 7 (auto_inline(off)
+   round the setters: 0x464 bytes) */
 /* Inlining, as in _rwD3D9RenderStateOpen: the original inlines RwD3D9SetRenderState only up to D3DRS_STENCILPASS and
    calls it after, where cl inlines it everywhere (0xc30 bytes against 0x710) */
 void
@@ -1448,6 +1458,8 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
 }
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6 everything is inlined (0x93c bytes against 0x650): the original calls RwD3D9SetRenderState twice and
+   about fifteen of the _rwD3D9RenderState* setters */
 /* Inlining: the original inlines _rwD3D9RenderStateTextureAddress, U and V, SrcBlend and DestBlend into their cases
    and calls the rest of the setters, where cl inlines more of them (0x920 bytes against 0x650); it also reads its
    arguments through slots of its own frame differently (fogStart and fogEnd in the argument slots) */

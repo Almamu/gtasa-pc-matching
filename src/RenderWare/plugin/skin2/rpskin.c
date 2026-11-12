@@ -703,6 +703,8 @@ RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin)
 }
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6: 29 instructions off. The original keeps the size in numUsedBones' slot ([esp+10h], free once
+   SkinFindNumUsedBones has filled it) and reloads it for the memset, where VC6 keeps it in edi */
 /* Not matching under VC6, 14 bytes short: SkinCreate and SkinCreateSkinData are inlined as in the original, but the
    original keeps the allocation size in a stack slot for the memset and still tests the local usedBoneList's address
    (lea eax, [esp+14h]; test eax, eax) before copying it, which VC6 folds away here. Writing the test as != NULL, nesting

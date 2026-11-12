@@ -54,6 +54,10 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 }
 
 #ifdef NONMATCHING
+/* (rw4) 300 -> 55 instructions under VC6 with each loop walking a copy of mem, as the matched InstV3d does (FAKEMATCH
+   #563). Left: D3DCOLOR's and UBYTE4N's 0xff - ... remainder, where the original loads each byte into al and
+   subtracts it and VC6 subtracts them from memory, and the SHORT4N/USHORT4N remainders' register order. Unchanged:
+   a cast, the three summed in brackets, other orders, each bracketed, and the fields as function-level locals */
 /* The 9044 compiler, as _rpD3D9VertexDeclarationInstV2d: the original keeps the temporaries of the inlined
    RwFastRealToUInt32 in the dead argument slots and a 16-byte frame, where cl gives them a 32-byte frame of their own;
    the loops and the D3DCOLOR and UBYTE4N cases' constants also take other registers. Each case returning on its own
@@ -61,230 +65,246 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 RwUInt32
 _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *src, RwInt32 numVerts, RwUInt32 stride)
 {
+    RwUInt8 *dst;
     RwInt32 i;
 
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            *((RwReal *)mem) = src->x;
+            *((RwReal *)dst) = src->x;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = src->x;
-            ((RwReal *)mem)[1] = src->y;
+            ((RwReal *)dst)[0] = src->x;
+            ((RwReal *)dst)[1] = src->y;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            *((RwV4d *)mem) = *src;
+            *((RwV4d *)dst) = *src;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = src->x;
-            ((RwReal *)mem)[1] = src->y;
-            ((RwReal *)mem)[2] = src->z;
-            ((RwReal *)mem)[3] = src->w;
+            ((RwReal *)dst)[0] = src->x;
+            ((RwReal *)dst)[1] = src->y;
+            ((RwReal *)dst)[2] = src->z;
+            ((RwReal *)dst)[3] = src->w;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_D3DCOLOR:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             if (src->x >= 1.0f)
             {
-                mem[2] = 0xff;
-                mem[1] = 0;
-                mem[0] = 0;
-                mem[3] = 0;
+                dst[2] = 0xff;
+                dst[1] = 0;
+                dst[0] = 0;
+                dst[3] = 0;
             }
             else
             {
-                mem[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
-                mem[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
-                mem[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                mem[2] = 0xff - mem[3] - mem[1] - mem[0];
+                dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+                dst[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
+                dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
+                dst[2] = 0xff - dst[3] - dst[1] - dst[0];
             }
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32(src->x);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(src->y);
-            mem[2] = (RwUInt8)RwFastRealToUInt32(src->z);
-            mem[3] = (RwUInt8)RwFastRealToUInt32(src->w);
+            dst[0] = (RwUInt8)RwFastRealToUInt32(src->x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(src->y);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(src->z);
+            dst[3] = (RwUInt8)RwFastRealToUInt32(src->w);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y);
-            ((RwInt16 *)mem)[2] = (RwInt16)RwFastRealToUInt32(src->z);
-            ((RwInt16 *)mem)[3] = (RwInt16)RwFastRealToUInt32(src->w);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(src->z);
+            ((RwInt16 *)dst)[3] = (RwInt16)RwFastRealToUInt32(src->w);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             if (src->x >= 1.0f)
             {
-                mem[0] = 0xff;
-                mem[1] = 0;
-                mem[2] = 0;
-                mem[3] = 0;
+                dst[0] = 0xff;
+                dst[1] = 0;
+                dst[2] = 0;
+                dst[3] = 0;
             }
             else
             {
-                mem[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
-                mem[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
-                mem[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                mem[0] = 0xff - mem[2] - mem[3] - mem[1];
+                dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+                dst[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
+                dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
+                dst[0] = 0xff - dst[2] - dst[3] - dst[1];
             }
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             const RwUInt32 x = RwFastRealToUInt32(src->x * 32767.0f);
 
-            ((RwInt16 *)mem)[0] = (RwInt16)x;
-            ((RwInt16 *)mem)[1] = (RwInt16)(32767 - x);
+            ((RwInt16 *)dst)[0] = (RwInt16)x;
+            ((RwInt16 *)dst)[1] = (RwInt16)(32767 - x);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             const RwUInt32 y = RwFastRealToUInt32(src->y * 32767.0f);
             const RwUInt32 z = RwFastRealToUInt32(src->z * 32767.0f);
             const RwUInt32 w = RwFastRealToUInt32(src->w * 32767.0f);
 
-            ((RwInt16 *)mem)[0] = (RwInt16)(32767 - w - z - y);
-            ((RwInt16 *)mem)[1] = (RwInt16)y;
-            ((RwInt16 *)mem)[2] = (RwInt16)z;
-            ((RwInt16 *)mem)[3] = (RwInt16)w;
+            ((RwInt16 *)dst)[0] = (RwInt16)(32767 - w - z - y);
+            ((RwInt16 *)dst)[1] = (RwInt16)y;
+            ((RwInt16 *)dst)[2] = (RwInt16)z;
+            ((RwInt16 *)dst)[3] = (RwInt16)w;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_USHORT2N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             const RwUInt32 x = RwFastRealToUInt32(src->x * 65535.0f);
 
-            ((RwUInt16 *)mem)[0] = (RwUInt16)x;
-            ((RwUInt16 *)mem)[1] = (RwUInt16)(65535 - x);
+            ((RwUInt16 *)dst)[0] = (RwUInt16)x;
+            ((RwUInt16 *)dst)[1] = (RwUInt16)(65535 - x);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_USHORT4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             const RwUInt32 y = RwFastRealToUInt32(src->y * 65535.0f);
             const RwUInt32 z = RwFastRealToUInt32(src->z * 65535.0f);
             const RwUInt32 w = RwFastRealToUInt32(src->w * 65535.0f);
 
-            ((RwUInt16 *)mem)[0] = (RwUInt16)(65535 - w - z - y);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)y;
-            ((RwUInt16 *)mem)[2] = (RwUInt16)z;
-            ((RwUInt16 *)mem)[3] = (RwUInt16)w;
+            ((RwUInt16 *)dst)[0] = (RwUInt16)(65535 - w - z - y);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)y;
+            ((RwUInt16 *)dst)[2] = (RwUInt16)z;
+            ((RwUInt16 *)dst)[3] = (RwUInt16)w;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UDEC3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             const RwUInt32 x = RwFastRealToUInt32(src->x);
             const RwUInt32 y = RwFastRealToUInt32(src->y);
             const RwUInt32 z = RwFastRealToUInt32(src->z);
 
-            *((RwUInt32 *)mem) = D3D9PACKDEC3(x, y, z);
+            *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_DEC3N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             if (src->z < (1.0f / 511.0f))
             {
                 const RwUInt32 x = RwFastRealToUInt32(src->x * 511.0f) & 0x3ff;
 
-                *((RwUInt32 *)mem) = ((511 - x) << 10) | x;
+                *((RwUInt32 *)dst) = ((511 - x) << 10) | x;
             }
             else
             {
                 const RwUInt32 y = RwFastRealToUInt32(src->y * 511.0f) & 0x3ff;
                 const RwUInt32 z = RwFastRealToUInt32(src->z * 511.0f) & 0x3ff;
 
-                *((RwUInt32 *)mem) = (((z << 10) | y) << 10) | (511 - z - y);
+                *((RwUInt32 *)dst) = (((z << 10) | y) << 10) | (511 - z - y);
             }
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
     }
@@ -293,35 +313,36 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
 }
 #endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
-   RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
-   throughout */
+/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst; stepping mem itself,
+   VC6 loads it after testing numVerts where the original loads it before (300 instructions off) */
 RwUInt32
 _rpD3D9VertexDeclarationInstV3d(RwUInt32 type, RwUInt8 *mem, const RwV3d *src, RwInt32 numVerts, RwUInt32 stride)
 {
+    RwUInt8 *dst;
     RwInt32 i;
 
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            *((RwReal *)mem) = src->x;
+            *((RwReal *)dst) = src->x;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = src->x;
-            ((RwReal *)mem)[1] = src->y;
+            ((RwReal *)dst)[0] = src->x;
+            ((RwReal *)dst)[1] = src->y;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -332,380 +353,433 @@ _rpD3D9VertexDeclarationInstV3d(RwUInt32 type, RwUInt8 *mem, const RwV3d *src, R
         }
         else
         {
+            dst = mem;
             for (i = 0; i < numVerts; i++)
             {
-                *((RwV3d *)mem) = *src;
+                *((RwV3d *)dst) = *src;
 
                 src++;
-                mem += stride;
+                dst += stride;
             }
         }
         break;
 
     case D3DDECLTYPE_FLOAT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = src->x;
-            ((RwReal *)mem)[1] = src->y;
-            ((RwReal *)mem)[2] = src->z;
-            ((RwReal *)mem)[3] = 1.0f;
+            ((RwReal *)dst)[0] = src->x;
+            ((RwReal *)dst)[1] = src->y;
+            ((RwReal *)dst)[2] = src->z;
+            ((RwReal *)dst)[3] = 1.0f;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_D3DCOLOR:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[2] = (RwUInt8)RwFastRealToUInt32(src->x * 255.0f);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
-            mem[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
-            mem[3] = 0xff;
+            dst[2] = (RwUInt8)RwFastRealToUInt32(src->x * 255.0f);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+            dst[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
+            dst[3] = 0xff;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32(src->x);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(src->y);
-            mem[2] = (RwUInt8)RwFastRealToUInt32(src->z);
-            mem[3] = 1;
+            dst[0] = (RwUInt8)RwFastRealToUInt32(src->x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(src->y);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(src->z);
+            dst[3] = 1;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y);
-            ((RwInt16 *)mem)[2] = (RwInt16)RwFastRealToUInt32(src->z);
-            ((RwInt16 *)mem)[3] = 1;
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(src->z);
+            ((RwInt16 *)dst)[3] = 1;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32(src->x * 255.0f);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
-            mem[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
-            mem[3] = 0xff;
+            dst[0] = (RwUInt8)RwFastRealToUInt32(src->x * 255.0f);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
+            dst[3] = 0xff;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x * 32767.0f);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y * 32767.0f);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x * 32767.0f);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y * 32767.0f);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x * 32767.0f);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y * 32767.0f);
-            ((RwInt16 *)mem)[2] = (RwInt16)RwFastRealToUInt32(src->z * 32767.0f);
-            ((RwInt16 *)mem)[3] = 32767;
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x * 32767.0f);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y * 32767.0f);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(src->z * 32767.0f);
+            ((RwInt16 *)dst)[3] = 32767;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_USHORT2N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)mem)[0] = (RwUInt16)RwFastRealToUInt32(src->x * 65535.0f);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)RwFastRealToUInt32(src->y * 65535.0f);
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(src->x * 65535.0f);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(src->y * 65535.0f);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_USHORT4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)mem)[0] = (RwUInt16)RwFastRealToUInt32(src->x * 65535.0f);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)RwFastRealToUInt32(src->y * 65535.0f);
-            ((RwUInt16 *)mem)[2] = (RwUInt16)RwFastRealToUInt32(src->z * 65535.0f);
-            ((RwUInt16 *)mem)[3] = 65535;
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(src->x * 65535.0f);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(src->y * 65535.0f);
+            ((RwUInt16 *)dst)[2] = (RwUInt16)RwFastRealToUInt32(src->z * 65535.0f);
+            ((RwUInt16 *)dst)[3] = 65535;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UDEC3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             const RwUInt32 x = RwFastRealToUInt32(src->x);
             const RwUInt32 y = RwFastRealToUInt32(src->y);
             const RwUInt32 z = RwFastRealToUInt32(src->z);
 
-            *((RwUInt32 *)mem) = D3D9PACKDEC3(x, y, z);
+            *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_DEC3N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             const RwUInt32 x = RwFastRealToUInt32(src->x * 511.0f);
             const RwUInt32 y = RwFastRealToUInt32(src->y * 511.0f);
             const RwUInt32 z = RwFastRealToUInt32(src->z * 511.0f);
 
-            *((RwUInt32 *)mem) = D3D9PACKDEC3(x, y, z);
+            *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
     }
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
-   RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
-   throughout */
+/* Each normal is unpacked with the SDK's RPV3DFROMVERTEXNORMAL, into a local (the original's 12-byte frame) or, for
+   FLOAT3 and FLOAT4, straight into the vertex; FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks
+   a copy of mem */
 RwUInt32
 _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexNormal *src, RwInt32 numVerts,
                                     RwUInt32 stride)
 {
+    RwUInt8 *dst;
     RwInt32 i;
+    RwV3d normal;
 
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            *((RwReal *)mem) = (src->x * (1.0f / 128.0f));
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            *((RwReal *)dst) = normal.x;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = (src->x * (1.0f / 128.0f));
-            ((RwReal *)mem)[1] = (src->y * (1.0f / 128.0f));
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwReal *)dst)[0] = normal.x;
+            ((RwReal *)dst)[1] = normal.y;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = (src->x * (1.0f / 128.0f));
-            ((RwReal *)mem)[1] = (src->y * (1.0f / 128.0f));
-            ((RwReal *)mem)[2] = (src->z * (1.0f / 128.0f));
+            RPV3DFROMVERTEXNORMAL(*((RwV3d *)dst), *src);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = (src->x * (1.0f / 128.0f));
-            ((RwReal *)mem)[1] = (src->y * (1.0f / 128.0f));
-            ((RwReal *)mem)[2] = (src->z * (1.0f / 128.0f));
-            ((RwReal *)mem)[3] = 1.0f;
+            RPV3DFROMVERTEXNORMAL(*((RwV3d *)dst), *src);
+            ((RwReal *)dst)[3] = 1.0f;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_D3DCOLOR:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[2] = (RwUInt8)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 255.0f);
-            mem[1] = (RwUInt8)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 255.0f);
-            mem[0] = (RwUInt8)RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 255.0f);
-            mem[3] = 0xff;
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            dst[2] = (RwUInt8)RwFastRealToUInt32(normal.x * 255.0f);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(normal.y * 255.0f);
+            dst[0] = (RwUInt8)RwFastRealToUInt32(normal.z * 255.0f);
+            dst[3] = 0xff;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32((src->x * (1.0f / 128.0f)));
-            mem[1] = (RwUInt8)RwFastRealToUInt32((src->y * (1.0f / 128.0f)));
-            mem[2] = (RwUInt8)RwFastRealToUInt32((src->z * (1.0f / 128.0f)));
-            mem[3] = 1;
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            dst[0] = (RwUInt8)RwFastRealToUInt32(normal.x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(normal.y);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(normal.z);
+            dst[3] = 1;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)));
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)));
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(normal.x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(normal.y);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)));
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)));
-            ((RwInt16 *)mem)[2] = (RwInt16)RwFastRealToUInt32((src->z * (1.0f / 128.0f)));
-            ((RwInt16 *)mem)[3] = 1;
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(normal.x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(normal.y);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(normal.z);
+            ((RwInt16 *)dst)[3] = 1;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 255.0f);
-            mem[1] = (RwUInt8)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 255.0f);
-            mem[2] = (RwUInt8)RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 255.0f);
-            mem[3] = 0xff;
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            dst[0] = (RwUInt8)RwFastRealToUInt32(normal.x * 255.0f);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(normal.y * 255.0f);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(normal.z * 255.0f);
+            dst[3] = 0xff;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 32767.0f);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 32767.0f);
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(normal.x * 32767.0f);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(normal.y * 32767.0f);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 32767.0f);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 32767.0f);
-            ((RwInt16 *)mem)[2] = (RwInt16)RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 32767.0f);
-            ((RwInt16 *)mem)[3] = 32767;
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(normal.x * 32767.0f);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(normal.y * 32767.0f);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(normal.z * 32767.0f);
+            ((RwInt16 *)dst)[3] = 32767;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_USHORT2N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)mem)[0] = (RwUInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 65535.0f);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 65535.0f);
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(normal.x * 65535.0f);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(normal.y * 65535.0f);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_USHORT4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)mem)[0] = (RwUInt16)RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 65535.0f);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 65535.0f);
-            ((RwUInt16 *)mem)[2] = (RwUInt16)RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 65535.0f);
-            ((RwUInt16 *)mem)[3] = 65535;
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(normal.x * 65535.0f);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(normal.y * 65535.0f);
+            ((RwUInt16 *)dst)[2] = (RwUInt16)RwFastRealToUInt32(normal.z * 65535.0f);
+            ((RwUInt16 *)dst)[3] = 65535;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UDEC3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
             {
-                const RwUInt32 x = RwFastRealToUInt32((src->x * (1.0f / 128.0f)));
-                const RwUInt32 y = RwFastRealToUInt32((src->y * (1.0f / 128.0f)));
-                const RwUInt32 z = RwFastRealToUInt32((src->z * (1.0f / 128.0f)));
+                const RwUInt32 x = RwFastRealToUInt32(normal.x);
+                const RwUInt32 y = RwFastRealToUInt32(normal.y);
+                const RwUInt32 z = RwFastRealToUInt32(normal.z);
             
-                *((RwUInt32 *)mem) = D3D9PACKDEC3(x, y, z);
+                *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
             }
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_DEC3N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
+            RPV3DFROMVERTEXNORMAL(normal, *src);
+
             {
-                const RwUInt32 x = RwFastRealToUInt32((src->x * (1.0f / 128.0f)) * 511.0f);
-                const RwUInt32 y = RwFastRealToUInt32((src->y * (1.0f / 128.0f)) * 511.0f);
-                const RwUInt32 z = RwFastRealToUInt32((src->z * (1.0f / 128.0f)) * 511.0f);
+                const RwUInt32 x = RwFastRealToUInt32(normal.x * 511.0f);
+                const RwUInt32 y = RwFastRealToUInt32(normal.y * 511.0f);
+                const RwUInt32 z = RwFastRealToUInt32(normal.z * 511.0f);
             
-                *((RwUInt32 *)mem) = D3D9PACKDEC3(x, y, z);
+                *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
             }
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
     }
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
 #ifdef NONMATCHING
+/* (rw4) 373 -> 90 instructions under VC6 with each loop walking a copy of mem (FAKEMATCH #563). Left: the normalized
+   formats' y and z blends, where the original loads invScaleK first (ahead of the previous byte store) and VC6
+   scaleK. A per-site search over bracket forms of invScaleK * src1->x + scaleK * src2->x (each operand, each product)
+   reaches 64 with a mix of forms and no single one (not kept); swapping the products changes nothing */
 /* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
    RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
    throughout.
@@ -717,57 +791,62 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 {
     /* the normalized formats blend with both weights scaled to the format's range first */
     RwReal invScaleK, scaleK;
+    RwUInt8 *dst;
     RwInt32 i;
 
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            *((RwReal *)mem) = (src1->x + (src2->x - src1->x) * scale);
+            *((RwReal *)dst) = (src1->x + (src2->x - src1->x) * scale);
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = (src1->x + (src2->x - src1->x) * scale);
-            ((RwReal *)mem)[1] = (src1->y + (src2->y - src1->y) * scale);
+            ((RwReal *)dst)[0] = (src1->x + (src2->x - src1->x) * scale);
+            ((RwReal *)dst)[1] = (src1->y + (src2->y - src1->y) * scale);
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = (src1->x + (src2->x - src1->x) * scale);
-            ((RwReal *)mem)[1] = (src1->y + (src2->y - src1->y) * scale);
-            ((RwReal *)mem)[2] = (src1->z + (src2->z - src1->z) * scale);
+            ((RwReal *)dst)[0] = (src1->x + (src2->x - src1->x) * scale);
+            ((RwReal *)dst)[1] = (src1->y + (src2->y - src1->y) * scale);
+            ((RwReal *)dst)[2] = (src1->z + (src2->z - src1->z) * scale);
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = (src1->x + (src2->x - src1->x) * scale);
-            ((RwReal *)mem)[1] = (src1->y + (src2->y - src1->y) * scale);
-            ((RwReal *)mem)[2] = (src1->z + (src2->z - src1->z) * scale);
-            ((RwReal *)mem)[3] = 1.0f;
+            ((RwReal *)dst)[0] = (src1->x + (src2->x - src1->x) * scale);
+            ((RwReal *)dst)[1] = (src1->y + (src2->y - src1->y) * scale);
+            ((RwReal *)dst)[2] = (src1->z + (src2->z - src1->z) * scale);
+            ((RwReal *)dst)[3] = 1.0f;
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -775,56 +854,60 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         invScaleK = (1.0f - scale) * 255.0f;
         scaleK = scale * 255.0f;
 
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[2] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-            mem[0] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
-            mem[3] = 0xff;
+            dst[2] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
+            dst[0] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+            dst[3] = 0xff;
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32((src1->x + (src2->x - src1->x) * scale));
-            mem[1] = (RwUInt8)RwFastRealToUInt32((src1->y + (src2->y - src1->y) * scale));
-            mem[2] = (RwUInt8)RwFastRealToUInt32((src1->z + (src2->z - src1->z) * scale));
-            mem[3] = 1;
+            dst[0] = (RwUInt8)RwFastRealToUInt32((src1->x + (src2->x - src1->x) * scale));
+            dst[1] = (RwUInt8)RwFastRealToUInt32((src1->y + (src2->y - src1->y) * scale));
+            dst[2] = (RwUInt8)RwFastRealToUInt32((src1->z + (src2->z - src1->z) * scale));
+            dst[3] = 1;
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32((src1->x + (src2->x - src1->x) * scale));
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32((src1->y + (src2->y - src1->y) * scale));
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32((src1->x + (src2->x - src1->x) * scale));
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32((src1->y + (src2->y - src1->y) * scale));
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32((src1->x + (src2->x - src1->x) * scale));
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32((src1->y + (src2->y - src1->y) * scale));
-            ((RwInt16 *)mem)[2] = (RwInt16)RwFastRealToUInt32((src1->z + (src2->z - src1->z) * scale));
-            ((RwInt16 *)mem)[3] = 1;
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32((src1->x + (src2->x - src1->x) * scale));
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32((src1->y + (src2->y - src1->y) * scale));
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32((src1->z + (src2->z - src1->z) * scale));
+            ((RwInt16 *)dst)[3] = 1;
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -832,16 +915,17 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         invScaleK = (1.0f - scale) * 255.0f;
         scaleK = scale * 255.0f;
 
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-            mem[2] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
-            mem[3] = 0xff;
+            dst[0] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+            dst[3] = 0xff;
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -849,14 +933,15 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         invScaleK = (1.0f - scale) * 32767.0f;
         scaleK = scale * 32767.0f;
 
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -864,16 +949,17 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         invScaleK = (1.0f - scale) * 32767.0f;
         scaleK = scale * 32767.0f;
 
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-            ((RwInt16 *)mem)[2] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
-            ((RwInt16 *)mem)[3] = 32767;
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+            ((RwInt16 *)dst)[3] = 32767;
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -881,14 +967,15 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         invScaleK = (1.0f - scale) * 65535.0f;
         scaleK = scale * 65535.0f;
 
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)mem)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -896,20 +983,22 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         invScaleK = (1.0f - scale) * 65535.0f;
         scaleK = scale * 65535.0f;
 
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)mem)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-            ((RwUInt16 *)mem)[2] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
-            ((RwUInt16 *)mem)[3] = 65535;
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
+            ((RwUInt16 *)dst)[2] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+            ((RwUInt16 *)dst)[3] = 65535;
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UDEC3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             {
@@ -917,12 +1006,12 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
                 const RwUInt32 y = RwFastRealToUInt32((src1->y + (src2->y - src1->y) * scale));
                 const RwUInt32 z = RwFastRealToUInt32((src1->z + (src2->z - src1->z) * scale));
             
-                *((RwUInt32 *)mem) = D3D9PACKDEC3(x, y, z);
+                *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
             }
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -930,6 +1019,7 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         invScaleK = (1.0f - scale) * 511.0f;
         scaleK = scale * 511.0f;
 
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             {
@@ -937,12 +1027,12 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
                 const RwUInt32 y = RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
                 const RwUInt32 z = RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
             
-                *((RwUInt32 *)mem) = D3D9PACKDEC3(x, y, z);
+                *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
             }
 
             src1++;
             src2++;
-            mem += stride;
+            dst += stride;
         }
         break;
     }
@@ -951,24 +1041,24 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 }
 #endif
 
-#ifdef NONMATCHING
-/* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
-   RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
-   throughout */
+/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst; stepping mem itself,
+   VC6 loads it after testing numVerts where the original loads it before (300 instructions off) */
 RwUInt32
 _rpD3D9VertexDeclarationInstV2d(RwUInt32 type, RwUInt8 *mem, const RwV2d *src, RwInt32 numVerts, RwUInt32 stride)
 {
+    RwUInt8 *dst;
     RwInt32 i;
 
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            *((RwReal *)mem) = src->x;
+            *((RwReal *)dst) = src->x;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
@@ -979,186 +1069,199 @@ _rpD3D9VertexDeclarationInstV2d(RwUInt32 type, RwUInt8 *mem, const RwV2d *src, R
         }
         else
         {
+            dst = mem;
             for (i = 0; i < numVerts; i++)
             {
-                *((RwV2d *)mem) = *src;
+                *((RwV2d *)dst) = *src;
 
                 src++;
-                mem += stride;
+                dst += stride;
             }
         }
         break;
 
     case D3DDECLTYPE_FLOAT3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = src->x;
-            ((RwReal *)mem)[1] = src->y;
-            ((RwReal *)mem)[2] = 0.0f;
+            ((RwReal *)dst)[0] = src->x;
+            ((RwReal *)dst)[1] = src->y;
+            ((RwReal *)dst)[2] = 0.0f;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_FLOAT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)mem)[0] = src->x;
-            ((RwReal *)mem)[1] = src->y;
-            ((RwReal *)mem)[2] = 0.0f;
-            ((RwReal *)mem)[3] = 1.0f;
+            ((RwReal *)dst)[0] = src->x;
+            ((RwReal *)dst)[1] = src->y;
+            ((RwReal *)dst)[2] = 0.0f;
+            ((RwReal *)dst)[3] = 1.0f;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_D3DCOLOR:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[2] = (RwUInt8)RwFastRealToUInt32(src->x * 255.0f);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
-            mem[0] = 0;
-            mem[3] = 0xff;
+            dst[2] = (RwUInt8)RwFastRealToUInt32(src->x * 255.0f);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+            dst[0] = 0;
+            dst[3] = 0xff;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32(src->x);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(src->y);
-            mem[2] = 0;
-            mem[3] = 1;
+            dst[0] = (RwUInt8)RwFastRealToUInt32(src->x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(src->y);
+            dst[2] = 0;
+            dst[3] = 1;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y);
-            ((RwInt16 *)mem)[2] = 0;
-            ((RwInt16 *)mem)[3] = 1;
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+            ((RwInt16 *)dst)[2] = 0;
+            ((RwInt16 *)dst)[3] = 1;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UBYTE4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            mem[0] = (RwUInt8)RwFastRealToUInt32(src->x * 255.0f);
-            mem[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
-            mem[2] = 0;
-            mem[3] = 0xff;
+            dst[0] = (RwUInt8)RwFastRealToUInt32(src->x * 255.0f);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+            dst[2] = 0;
+            dst[3] = 0xff;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT2N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x * 32767.0f);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y * 32767.0f);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x * 32767.0f);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y * 32767.0f);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_SHORT4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)mem)[0] = (RwInt16)RwFastRealToUInt32(src->x * 32767.0f);
-            ((RwInt16 *)mem)[1] = (RwInt16)RwFastRealToUInt32(src->y * 32767.0f);
-            ((RwInt16 *)mem)[2] = 0;
-            ((RwInt16 *)mem)[3] = 32767;
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x * 32767.0f);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y * 32767.0f);
+            ((RwInt16 *)dst)[2] = 0;
+            ((RwInt16 *)dst)[3] = 32767;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_USHORT2N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)mem)[0] = (RwUInt16)RwFastRealToUInt32(src->x * 65535.0f);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)RwFastRealToUInt32(src->y * 65535.0f);
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(src->x * 65535.0f);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(src->y * 65535.0f);
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_USHORT4N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)mem)[0] = (RwUInt16)RwFastRealToUInt32(src->x * 65535.0f);
-            ((RwUInt16 *)mem)[1] = (RwUInt16)RwFastRealToUInt32(src->y * 65535.0f);
-            ((RwUInt16 *)mem)[2] = 0;
-            ((RwUInt16 *)mem)[3] = 65535;
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(src->x * 65535.0f);
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(src->y * 65535.0f);
+            ((RwUInt16 *)dst)[2] = 0;
+            ((RwUInt16 *)dst)[3] = 65535;
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_UDEC3:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             {
                 const RwUInt32 x = RwFastRealToUInt32(src->x);
                 const RwUInt32 y = RwFastRealToUInt32(src->y);
             
-                *((RwUInt32 *)mem) = ((y & 0x3ff) << 10) | (x & 0x3ff);
+                *((RwUInt32 *)dst) = ((y & 0x3ff) << 10) | (x & 0x3ff);
             }
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
 
     case D3DDECLTYPE_DEC3N:
+        dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             {
                 const RwUInt32 x = RwFastRealToUInt32(src->x * 511.0f);
                 const RwUInt32 y = RwFastRealToUInt32(src->y * 511.0f);
             
-                *((RwUInt32 *)mem) = ((y & 0x3ff) << 10) | (x & 0x3ff);
+                *((RwUInt32 *)dst) = ((y & 0x3ff) << 10) | (x & 0x3ff);
             }
 
             src++;
-            mem += stride;
+            dst += stride;
         }
         break;
     }
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
 /* Each colour is written through a dword pointer, which VC6 loads into esi on entry, as the original does (stepping mem
    itself, it loads it ahead of the loop and saves edi first). color is indexed, as the original walks it from its alpha
@@ -1323,6 +1426,8 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
 }
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50, meshHeader in ebx where the
+   original has ebp; InstV3d now compiled and hoisting the loop-scope declarations change nothing */
 /* The 9044 compiler: the original keeps the mesh header in ebp and walks indices[n + 1] and indices[n + 2] with
    pointers of their own, reloading minVert in each branch, where cl indexes them and keeps minVert in ebx; in the
    tangent sums it keeps the edges' x and the cross product's y in memory where cl keeps them on the FPU stack, and its
@@ -1468,12 +1573,14 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
         field |= 0xfffffc00;                                                                                           \
     }
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original saves esi ahead of the switch, for the zero it stores, and pops it
-   early in each case; cl has no esi and a 12-byte frame, and keeps the integer-to-float temporaries in other slots */
+/* The UDEC3 case matches under VC6 with the fields in function-level locals, each read from src: VC6 then masks
+   every field into a register ahead of the first fild, as the original does, and keeps the conversions' zero high
+   word in esi (pushed ahead of the switch) */
 void
 _rpD3D9VertexDeclarationUnInstV3d(RwUInt32 type, RwV3d *dst, const RwUInt8 *src)
 {
+    RwUInt32 x, y, z;
+
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
@@ -1551,13 +1658,12 @@ _rpD3D9VertexDeclarationUnInstV3d(RwUInt32 type, RwV3d *dst, const RwUInt8 *src)
         break;
 
     case D3DDECLTYPE_UDEC3:
-        {
-            const RwUInt32 value = *((const RwUInt32 *)src);
-
-            dst->x = (RwReal)(value & 0x3ff);
-            dst->y = (RwReal)((value >> 10) & 0x3ff);
-            dst->z = (RwReal)((value >> 20) & 0x3ff);
-        }
+        x = *((const RwUInt32 *)src) & 0x3ff;
+        y = (*((const RwUInt32 *)src) >> 10) & 0x3ff;
+        z = (*((const RwUInt32 *)src) >> 20) & 0x3ff;
+        dst->x = (RwReal)x;
+        dst->y = (RwReal)y;
+        dst->z = (RwReal)z;
         break;
 
     case D3DDECLTYPE_DEC3N:
@@ -1582,20 +1688,14 @@ _rpD3D9VertexDeclarationUnInstV3d(RwUInt32 type, RwV3d *dst, const RwUInt8 *src)
         break;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-/* (rw3b) Also 43: the parameters used directly (no dst/src copies), with or without field locals, (value & 0xffc00) >> 10,
-   RwReal locals; a bitfield struct or two reads of src are 46 */
-/* Only the UDEC3 case differs (43 bytes): the original masks both fields of value into eax and ecx ahead of the
-   first fild, where cl 13 and VC6 mask y after it. Under VC6 the dst/src copies (as in #563) no longer matter, and
-   locals for the fields (either order, at the declaration or not), a signed value, two reads of src, (value >> 0) or
-   a temporary RwV2d change nothing */
+/* The UDEC3 case matches under VC6 with the fields in function-level locals, each read from src: VC6 then masks
+   both fields into eax and ecx ahead of the first fild, as the original does (block-scope locals, one read of src
+   into a value local, a temporary RwV2d or a bitfield struct don't) */
 void
-_rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dstArg, const RwUInt8 *srcArg)
+_rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dst, const RwUInt8 *src)
 {
-    RwV2d *dst = dstArg;
-    const RwUInt8 *src = srcArg;
+    RwUInt32 x, y;
 
     switch (type)
     {
@@ -1646,12 +1746,10 @@ _rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dstArg, const RwUInt8 *s
         break;
 
     case D3DDECLTYPE_UDEC3:
-        {
-            const RwUInt32 value = *((const RwUInt32 *)src);
-
-            dst->x = (RwReal)(value & 0x3ff);
-            dst->y = (RwReal)((value >> 10) & 0x3ff);
-        }
+        x = *((const RwUInt32 *)src) & 0x3ff;
+        y = (*((const RwUInt32 *)src) >> 10) & 0x3ff;
+        dst->x = (RwReal)x;
+        dst->y = (RwReal)y;
         break;
 
     case D3DDECLTYPE_DEC3N:
@@ -1673,7 +1771,6 @@ _rpD3D9VertexDeclarationUnInstV2d(RwUInt32 type, RwV2d *dstArg, const RwUInt8 *s
         break;
     }
 }
-#endif
 
 void
 _rpD3D9GetMinMaxValuesV3d(const RwV3d *src, RwInt32 numElements, RwV3d *min, RwV3d *max)
