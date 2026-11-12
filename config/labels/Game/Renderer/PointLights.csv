@@ -6,8 +6,6 @@ _ZN12CPointLights29GenerateLightsAffectingObjectEPK7CVectorPfP7CEntity,__placed_
 _ZN12CPointLights29ProcessVerticalLineUsingCacheE7CVectorPf,__placed_f6ffff0,0
 _ZN12CPointLights4InitEv,__placed_f6ffb40,0
 _ZN12CPointLights8AddLightEh7CVectorS0_ffffhbP7CEntity,__placed_f7000e0,0
-_ZN12CPostEffects30SpeedFXManualSpeedForThisFrameEf,__placed_f700be0,0
-_setBlurLevel,__placed_f700be0,0
 _sub_6FFB30,__placed_f6ffb30,0
 loc_6ffb86,__placed_f6ffb40,70
 loc_6ffbe0,__placed_f6ffbb0,48
@@ -69,6 +67,4 @@ loc_700ba7,__placed_f7002d0,2263
 loc_700ba9,__placed_f7002d0,2265
 loc_700bc3,__placed_f7002d0,2291
 loc_700bd2,__placed_f7002d0,2306
-loc_700bfc,__placed_f700be0,28
-loc_700c18,__placed_f700be0,56
 sub_854730,__placed_f854730,0

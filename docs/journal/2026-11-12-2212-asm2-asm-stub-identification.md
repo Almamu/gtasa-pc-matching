@@ -1,7 +1,7 @@
 # asm2: identifying asm-only stubs (Gangs.cpp to osw.cpp list)
 
 **Done.** Went through `nearmiss/asmleft2.txt` (112 stubs) by emitter: the source of the matched functions around each
-slot, not the unit functions.csv files it under. 27 now match, in four ways:
+slot, not the unit functions.csv files it under. 26 now match, in four ways:
 
 - Byte-identical copies our objects already emitted, missed by earlier sweeps because their units were busy then; named
   by aligning the object's order with the original's (CEventLeaderEnteredCarAsDriver::GetVehicle, CEventPlayerCommandTo-
@@ -14,9 +14,8 @@ slot, not the unit functions.csv files it under. 27 now match, in four ways:
   outside NONMATCHING), CAnimNameDescriptor::IsEmpty.
 - A body changed to the original's: CPedIK::IsFlagSet and CPad::GetPedWalk as `? true : false`, the three Achieved*
   getters negated (symptom 2212), IsEmpty as `0 == strcmp` (symptom 2212).
-- Real functions: CPostEffects::SpeedFXManualSpeedForThisFrame (700be0, PC clamps to [0, 1]; it sits at the end of
-  PointLights.cpp's range, so it's defined there), CPedIntelligence::GetPedDecisionMakerTypeInGroup (5feca0, Android's
-  declaration).
+- A real function: CPedIntelligence::GetPedDecisionMakerTypeInGroup (5feca0, Android's declaration).
+  (CPostEffects::SpeedFXManualSpeedForThisFrame, 700be0, matched here too, but #2076 landed it first; dropped.)
 
 New header members are declarations with `inline` definitions in the .cpp that has the copy (asm1's symptom 2152). The
 count-fragile functions still moved: one more Android declaration (GetMaxNumVehiclesInRange) keeps 518500, the Stats pad
