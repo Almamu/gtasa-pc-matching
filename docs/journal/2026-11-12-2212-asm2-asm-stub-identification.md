@@ -1,14 +1,14 @@
 # asm2: identifying asm-only stubs (Gangs.cpp to osw.cpp list)
 
 **Done.** Went through `nearmiss/asmleft2.txt` (112 stubs) by emitter: the source of the matched functions around each
-slot, not the unit functions.csv files it under. 24 now match, in four ways:
+slot, not the unit functions.csv files it under. 23 now match, in four ways:
 
 - Byte-identical copies our objects already emitted, missed by earlier sweeps because their units were busy then; named
   by aligning the object's order with the original's (CEventLeaderEnteredCarAsDriver::GetVehicle, CEventPlayerCommandTo-
   Group::GetCommandType, CPedGroupIntelligence::SetPedGroup, CPedList::~CPedList, CTask::GetParent,
   CTaskSimpleGoTo::GetMoveState, CWeapon::SetFirstPersonWeaponMode, CWeaponInfo::GetReloadAnim).
 - Android's inline used where Android uses it: CPostEffects::EffectsOff (gamelogic), CTaskTimer::AddTime (TaskGoTo's
-  wander scans), cbrSetDayNightBalanceParam (PostEffects' FilterFX pair), CPedIntelligence::IsPedStuckInAir /
+  wander scans), CPedIntelligence::IsPedStuckInAir /
   ClearPedStuckInAir / GetNumEventsInQueue, CEntity::SetTypePed (CPed's constructor), CPedIntelligence::GetCollisionScanner
   and CCollisionEventScanner::SetHitByCar (through the KillPedWithCar draft, now compiled outside NONMATCHING; Android
   reads m_collisionEventScanner directly, the original goes through GetCollisionScanner, whose copy is 5f0040),
@@ -26,7 +26,8 @@ Both matched before the merge. The Stats and PedGroup pads are re-tuned.
 
 **Learned.** Friend declarations count in the symbol buckets (symptom 2212). Copies that main lands meanwhile can take a
 name first: GetMaxNumPedsInRange (accepted here at 5f1360) went to 4893f0 in #2078, and SpeedFXManualSpeedForThisFrame
-(700be0) to #2076, so both were dropped; check for a symbol accepted twice after every merge.
+(700be0) and cbrSetDayNightBalanceParam (700c80) to #2076, so they were dropped; check for a symbol accepted twice
+after every merge.
 
 **Next.** Leads left in the release comments: 479d10 and 5feca0 above (need room in the count windows), 609dd0
 CPlayerPed::MovementDisabledBecauseOfTargeting (the only bool stub between PedCanBeTargettedVehicleWise and

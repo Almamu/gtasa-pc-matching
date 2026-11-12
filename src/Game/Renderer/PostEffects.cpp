@@ -5,6 +5,7 @@
 #include "../skeleton/skeleton.h"
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Vehicles/WaterLevel.h"
 #include "weather.h"
