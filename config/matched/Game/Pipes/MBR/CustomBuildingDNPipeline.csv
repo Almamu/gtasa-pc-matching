@@ -13,6 +13,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d5f20,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?SetfEnvTransSclY@CustomEnvMapPipeMaterialData@@QAEXM@Z,matching,32,90,,,,
 5d5f40,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?GetfShininess@CustomEnvMapPipeMaterialData@@QAEMXZ,matching,32,90,,,,
 5d5f60,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?SetfShininess@CustomEnvMapPipeMaterialData@@QAEXM@Z,matching,32,90,,,,
+5d5f80,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,??0CCustomBuildingDNPipeline@@QAE@XZ,matching,16,90,,,,
+5d5f90,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,??1CCustomBuildingDNPipeline@@QAE@XZ,matching,16,90,,,,
 5d5fa0,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?DestroyPipe@CCustomBuildingDNPipeline@@SAXXZ,matching,32,90,,,,
 5d5fc0,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?UsesThisPipeline@CCustomBuildingDNPipeline@@SAHPAURpAtomic@@@Z,matching,32,90,,,,
 5d5fe0,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?DNInstance@@YAHPAXPAURxD3D9ResEntryHeader@@H@Z,matching,1024,90,,,,

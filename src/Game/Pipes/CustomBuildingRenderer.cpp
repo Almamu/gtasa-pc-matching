@@ -3,6 +3,14 @@
 #include "../Core/Clock.h"
 #include "../RwStuff/PipelinePlugin.h"
 
+CCustomBuildingRenderer::CCustomBuildingRenderer()
+{
+}
+
+CCustomBuildingRenderer::~CCustomBuildingRenderer()
+{
+}
+
 RwBool CCustomBuildingRenderer::Initialise()
 {
     if (!CCustomBuildingPipeline::CreatePipe())
