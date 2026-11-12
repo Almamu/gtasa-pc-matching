@@ -131,31 +131,34 @@ struct _rpTriStripEdge
 
 #define RwMin(a, b) (((a) > (b)) ? (b) : (a))
 
-/* FAKEMATCH (#850): these are static in Android and in the SDK's bameshop.obj, whose compiler passes their arguments on
- * the stack; cl gives a static function that's only called a register convention of its own. SortPolygonsInTriListMesh
- * would keep the stack, but only the _rpTriListMeshGenerate draft refers to it, and a static only a draft uses isn't
- * compiled. */
+/* The drafts are compiled in the matching build too, though not linked: the static helpers here are only kept, out of
+ * line as in the original, while their callers are compiled.
+ * FAKEMATCH (#850): _rpTriStripTunnelEdges, _rpTriStripPolygonNumStripEdges and _rpTriStripTunnelCheckStrips are static
+ * in Android and in the SDK's bameshop.obj. As statics, VC6 inlines all three into the drafts that call them
+ * (RpTriStripMeshTunnel's), even defined after those, where the original calls them. */
 static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding);
-static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList, RwBool preprocess);
+static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
+                                RwBool preprocess);
 static TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge **edgelist,
-                                          RpBuildMeshTriangle *triList);
+                                                 RpBuildMeshTriangle *triList);
 static Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RwUInt16 v1, RwUInt16 v2, RwUInt32 tri,
-                      TriBinEntry **binEntryArray);
+                             TriBinEntry **binEntryArray);
 static void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt);
 static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
-                        RpBuildMeshTriangle *triList, RwInt32 currentAttempt);
+                               RpBuildMeshTriangle *triList, RwInt32 currentAttempt);
 static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding);
 static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding);
 void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel);
 RwUInt32 _rpTriStripPolygonNumStripEdges(RpTriStripPolygon *polygon);
 RwBool _rpTriStripTunnelCheckStrips(_rpTriStripTunnel *tunnel);
 static RwUInt32 _rpTriStripTunnelCost(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData);
-static RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon, RxVertexIndex otherIndex,
-                                        RwUInt32 testFrame);
+static RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon,
+                                               RxVertexIndex otherIndex, RwUInt32 testFrame);
 static RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles);
 static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh, RpTriStripData *data);
 static void _rpTriStripGetStrip(RwLLLink *link, RpTriStripPolygon **polygon1, RpTriStripPolygon **polygon2,
-                         RpTriStripPolygon **polygon3, RxVertexIndex *index1, RxVertexIndex *index2, RxVertexIndex *index3);
+                                RpTriStripPolygon **polygon3, RxVertexIndex *index1, RxVertexIndex *index2,
+                                RxVertexIndex *index3);
 static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader, void *pData);
 RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags);
 
@@ -517,7 +520,7 @@ static void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwIn
 }
 
 static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
-                        RpBuildMeshTriangle *triList, RwInt32 currentAttempt)
+                               RpBuildMeshTriangle *triList, RwInt32 currentAttempt)
 {
     RwUInt32 addedTris;
     Edge *prevEdge;
