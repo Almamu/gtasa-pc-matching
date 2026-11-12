@@ -184,7 +184,10 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
 #ifdef NONMATCHING
 /* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each coordinate's
    products in another order and load the other operand of some of them first; cl 13 orders the terms of a float sum
-   its own way whatever the source says (see _rwD3D9MatrixMultiplyTranspose). It also keeps another argument in edx */
+   its own way whatever the source says. It also keeps another argument in edx. Under VC6, bracketing each product in
+   D3D9SKINBLENDPOINT/NORMAL (what matched _rwD3D9MatrixMultiplyTranspose) and a per-line search of term orders and
+   bracket shapes take this and the other one-bone blend from 71 + 64 to 78 bytes together, but not the argument
+   registers (vertices in esi where the original has edx) */
 void
 _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray,
                                      RwUInt8 *vertices, const RwV3d *originalVertices, RwUInt8 *normals,
@@ -213,7 +216,10 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #ifdef NONMATCHING
 /* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each coordinate's
    products in another order and load the other operand of some of them first; cl 13 orders the terms of a float sum
-   its own way whatever the source says (see _rwD3D9MatrixMultiplyTranspose). It also keeps another argument in edx */
+   its own way whatever the source says. It also keeps another argument in edx. Under VC6, bracketing each product in
+   D3D9SKINBLENDPOINT/NORMAL (what matched _rwD3D9MatrixMultiplyTranspose) and a per-line search of term orders and
+   bracket shapes take this and the other one-bone blend from 71 + 64 to 78 bytes together, but not the argument
+   registers (vertices in esi where the original has edx) */
 void
 _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matrix, RwUInt8 *vertices,
                                      const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
