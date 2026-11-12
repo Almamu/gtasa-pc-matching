@@ -497,6 +497,8 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // inverses in other slots, and fst where this has fstp
 // 0x5D8590: not in Android's source, which only has one environment map pass, so it keeps its placeholder. Slides the second
 // pass's map along as the vehicle moves
+// Tried (n4a): a parentheses search (scored by instruction count) found nothing; WIDTH/DEPTH not const, without the
+// TransScl locals, in the other order, and both inverses ahead of the ftols are no better (36-44 instructions).
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
@@ -1315,6 +1317,9 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
 // All but the register of offsetInObject: the original has ebp, and pushes edi only around the memcpy, where this keeps it in edi
 // (and pops esi before the store of fakeEnvMapPipeMatData). Android's text, and it with the pointers read through ppDstData, are
 // further off
+// Tried (n4a): Android's text (16 instructions), a ppDstData local (15), == NULL, a return inside the block, the memcpy
+// in an if/else (31), int parameters, an early return on !pSrcData, the memcpy re-reading the slot (18), the slot
+// stored from New() in a chain or re-read after it (16), 1-7 valued locals: none moves offsetInObject out of edi.
 void *CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void *dstObject, const void *srcObject,
                                                               RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
