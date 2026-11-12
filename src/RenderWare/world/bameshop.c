@@ -1064,9 +1064,8 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
     return TRUE;
 }
 
-/* Not matching, 379 bytes (774 with `> 1`): written `>= 2`, VC6 keeps the original's two tests of numTriangles. Left:
- * the original keeps stripList.head in mesh's argument slot (esp + 0x30) and every other local one slot higher; the
- * order of the declarations and of the first stores doesn't move it. */
+/* Written `>= 2`, VC6 keeps the original's two tests of numTriangles (774 bytes off with `> 1`). meshEl steps before
+ * the RwFree call: VC6 doesn't move the step across it */
 static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding)
 {
     RpMeshHeader *result;
@@ -1109,8 +1108,8 @@ static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, 
         {
             if (triPointers[i]->material != lastMat)
             {
-                numMats++;
                 lastMat = triPointers[i]->material;
+                numMats++;
             }
         }
     }
@@ -1220,9 +1219,9 @@ static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, 
         meshSize = (sizeof(RxVertexIndex) * outMeshes[i]->numIndices);
         memcpy(stripMeshInds, outMeshes[i]->indices, meshSize);
         stripMeshInds += meshEl->numIndices;
+        meshEl++;
         RwFree(outMeshes[i]);
         outMeshes[i] = NULL;
-        meshEl++;
     }
 
     RwFree(triPointers);
