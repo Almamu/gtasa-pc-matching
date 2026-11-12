@@ -4105,10 +4105,8 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
                             // from, and the shot comes in at least 30 degrees off the car's length
                             float fDotProdShot =
                                 DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
-                            // FAKEMATCH (#1719): without the parentheses round the call, cl multiplies the hit
-                            // vector's x in place where the original keeps a dead copy of it on the FPU stack
-                            float fDotProdHit = (DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
-                                                            pEntity8->GetMatrix().GetRight()));
+                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
+                                                            pEntity8->GetMatrix().GetRight());
                             if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) ||
                                 (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
                             {

@@ -4,7 +4,9 @@ CLodTimeModelInfo_init2,__placed_f84bc70,0
 CModelBase__clear_0,__placed_f4c6200,0
 CPedsModels__constructor,__placed_f4c67d0,0
 ModelCarsData__constructor,__placed_f4c5f50,0
+ModelCarsData__destructor,__placed_f4c6370,0
 ModelHierData__constructor,__placed_f4c5ef0,0
+ModelPedsData__destructor,__placed_f4c6390,0
 ModelTobjData__constructor,__placed_f4c5dd0,0
 ModelWeapData__constructor,__placed_f4c5e90,0
 _ZN10CModelInfo10InitialiseEv,__placed_f4c6810,0
@@ -35,6 +37,10 @@ _ZN10CModelInfo19IsMonsterTruckModelEi,__placed_f4c5bc0,0
 _ZN10CModelInfo20AddDamageAtomicModelEi,__placed_f4c6650,0
 _ZN10CModelInfo23GetModelInfoFromHashKeyEjPi,__placed_f4c59b0,0
 _ZN10CModelInfo8ShutDownEv,__placed_f4c63e0,0
+_ZN13CPedModelInfo12GetModelTypeEv,__placed_f4c57c0,0
+_ZN13CPedModelInfoC2Ev,__placed_f4c57a0,0
+_ZN13CPedModelInfoD0Ev,__placed_f4c6350,0
+_ZN13CPedModelInfoD2Ev,__placed_f4c62f0,0
 _ZN14CBaseModelInfoD2Ev,__placed_f4c5510,0
 _ZN14CTimeModelInfo11GetTimeInfoEv,__placed_f4c5670,0
 _ZN14CTimeModelInfo12GetModelTypeEv,__placed_f4c5660,0
@@ -81,6 +87,8 @@ _ZN6CStoreI17CLodTimeModelInfoLi1EED2Ev,__placed_f4c58c0,0
 _ZN6CStoreI19CLodAtomicModelInfoLi1EED2Ev,__placed_f4c5880,0
 _ZN6CStoreI22CDamageAtomicModelInfoLi70EEC2Ev,__placed_f4c5d10,0
 _ZN6CStoreI22CDamageAtomicModelInfoLi70EED2Ev,__placed_f4c5860,0
+_eh_handler_4c62f0,__placed_x4c62f0,8
+_eh_unwind_4c62f0_0,__placed_x4c62f0,0
 _sub_4C5520,__placed_f4c5520,0
 _sub_4C5530,__placed_f4c5530,0
 _sub_4C5630,__placed_f4c5630,0
@@ -121,6 +129,7 @@ _sub_4C6140,__placed_f4c6140,0
 _sub_4C6170,__placed_f4c6170,0
 _sub_4C61A0,__placed_f4c61a0,0
 _sub_4C61D0,__placed_f4c61d0,0
+_sub_4C63B0,__placed_f4c63b0,0
 _sub_4C6800,__placed_f4c6800,0
 atomicModels_init,__placed_f84bbf0,0
 clumpModels_init,__placed_f84bcb0,0
@@ -183,6 +192,10 @@ loc_4c6288,__placed_f4c6270,24
 loc_4c62a8,__placed_f4c6290,24
 loc_4c62c8,__placed_f4c62b0,24
 loc_4c62e8,__placed_f4c62d0,24
+loc_4c6333,__placed_f4c62f0,67
+loc_4c6368,__placed_f4c6350,24
+loc_4c63c0,__placed_f4c63b0,16
+loc_4c63cb,__placed_f4c63b0,27
 loc_4c63f6,__placed_f4c63e0,22
 loc_4c640a,__placed_f4c63e0,42
 loc_4c6420,__placed_f4c63e0,64

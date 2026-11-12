@@ -477,7 +477,12 @@ static rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material)
     return materialData;
 }
 
-/* Draft: the SDK's compiler inlines the getters and setters here, each calling MatFXGetData or MatFXGetConstData out of
+/* (rw8) Under VC6, 106 instructions off (from 223) with a result local in RpMatFXMaterialSetBumpMapFrame: VC6 then
+ * calls MatFXGetConstData out of line seven times and MatFXGetData six, against the original's seven and five (VC6 also
+ * calls the UV transform setter's MatFXGetData, which the original inlines). Result locals in the other setters (the
+ * env map ones and the bump map coefficient's put more calls out of line: 192), in the getters (one-off register
+ * changes) and one-statement getters and setters change nothing else. The frame is still 0x2c against 0x34.
+ * Draft: the SDK's compiler inlines the getters and setters here, each calling MatFXGetData or MatFXGetConstData out of
  * line (12 calls), and RpMatFXMaterialSetEffects stays a call; cl inlines the helpers too (0x63c bytes against
  * 0x430). Not in #ifdef NONMATCHING: RpMatFXPluginAttach registers it. */
 static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size)
@@ -1292,14 +1297,18 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bu
     return material;
 }
 
+/* The result local makes no difference to this function's own code, but it changes what VC6 inlines into
+   MatFXMaterialCopy (a draft): with it the copy calls MatFXGetConstData out of line seven times, as the original does
+   (223 -> 106 instructions off). Drop it if that draft goes another way */
 RpMaterial *RpMatFXMaterialSetBumpMapFrame(RpMaterial *material, RwFrame *frame)
 {
+    RpMaterial *result = material;
     MatFXBumpMapData *bumpMapData;
 
     bumpMapData = &MatFXGetData(material, rpMATFXEFFECTBUMPMAP)->bumpMap;
     bumpMapData->frame = frame;
 
-    return material;
+    return result;
 }
 
 RpMaterial *RpMatFXMaterialSetBumpMapCoefficient(RpMaterial *material, RwReal coef)

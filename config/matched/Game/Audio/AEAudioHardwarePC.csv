@@ -1,6 +1,11 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4d8370,src/Game/Audio/AEAudioHardwarePC.cpp,?SetFlags@CAEAudioChannel@@QAEXI@Z,matching,16,90,,,,
+4d83a0,src/Game/Audio/AEAudioHardwarePC.cpp,??1CAEAudioHardware@@QAE@XZ,matching,16,90,,,,
+4d83d0,src/Game/Audio/AEAudioHardwarePC.cpp,?SetSmoothFadeLimit@CAESmoothFadeThread@@QAEXH@Z,matching,16,90,,,,
 4d83e0,src/Game/Audio/AEAudioHardwarePC.cpp,??0CAEAudioHardware@@QAE@XZ,matching,176,90,,,,
 4d8490,src/Game/Audio/AEAudioHardwarePC.cpp,?sub_4d8490@CAEAudioHardware@@AAEXXZ,nonmatching,480,90,,,,
+4d8670,src/Game/Audio/AEAudioHardwarePC.cpp,??_GCAEMP3BankLoader@@QAEPAXI@Z,matching,32,90,,,,
+4d8690,src/Game/Audio/AEAudioHardwarePC.cpp,??_GCAETrackLoader@@QAEPAXI@Z,matching,32,90,,,,
 4d86b0,src/Game/Audio/AEAudioHardwarePC.cpp,?PlaySound@CAEAudioHardware@@QAEXFGGGFFM@Z,matching,352,90,,,,
 4d8810,src/Game/Audio/AEAudioHardwarePC.cpp,?GetNumAvailableChannels@CAEAudioHardware@@QAEGXZ,matching,16,90,,,,
 4d8820,src/Game/Audio/AEAudioHardwarePC.cpp,?GetChannelPlayTimes@CAEAudioHardware@@QAEXFPAF@Z,matching,80,90,,,,

@@ -901,13 +901,11 @@ CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pP
     return pSubTask;
 }
 
-// a draft, compiled outside NONMATCHING (see CreateNextSubTask). 202 bytes off, 21 of 505 instructions once the jump
-// offsets are ignored, all in the last inlined CreateSubTask (TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, 46fd42) and the
-// tail after it: the original keeps the new task in ebx and gives it EH state 0x2a (the fifth copy's), cl keeps it in
-// ebp with state 0x20 and pushes the zero from ebx, and the original's tail is one byte longer (mov esi, [esi+0xc]
-// where cl uses ecx). The attach test before the boat test is as the original branches (208 bytes the other way).
-// The original inlines CreateSubTask at four of the five calls
-// and its EH states (5, 0x1d, 0x2a: 1, 11, 21, 31 and 41) are those of all five inlined
+// Matches with cl 13, and VC10 gives Steam's 474f90 (du5), once the in-water
+// test sets pBoatStandingOn to NULL again (du4's change in TaskGoTo.cpp's and TaskGangs.cpp's copies) and the tired
+// branch's else creates TASK_FINISHED's subtask, as TaskGoTo.cpp's copy does: that fifth inlined CreateSubTask is what
+// gives the go-to-point task its EH state 0x2a. Compiled outside NONMATCHING too (see CreateNextSubTask). The attach
+// test before the boat test is as the original branches
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {
@@ -918,7 +916,9 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
         CPed *pTargetPed = (CPed *)m_pEntity;
         if (CPedGroups::AreInSameGroup(pPed, pTargetPed))
         {
-            if (!pTargetPed->m_nPhysicalFlags.bIsInWater)
+            if (pTargetPed->m_nPhysicalFlags.bIsInWater)
+                pBoatStandingOn = NULL;
+            else
             {
                 if (pTargetPed->m_pGroundPhysical && pTargetPed->m_pGroundPhysical->GetIsTypeVehicle() &&
                     (pPed->m_pGroundPhysical == pTargetPed->m_pGroundPhysical ||
@@ -991,7 +991,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
                 if (m_bPlayTiredAnim)
                     pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_TIRED, pPed);
                 else
-                    pReturnTask = NULL;
+                    pReturnTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             }
         }
         else if (m_scanTimer.IsOutOfTime())

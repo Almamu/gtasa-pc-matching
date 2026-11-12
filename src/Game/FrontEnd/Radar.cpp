@@ -1770,12 +1770,15 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 }
 
 #ifdef NONMATCHING
-// 81 bytes off, in two places. The map's runway copies its direction into dir with `fld`/`fstp`, where this copies it
-// through edx, and every register cl picks after that moves along by one (the same code, the other registers); `-=`, `= dir
-// -`, `+= -90.0f`, an assignment after the declaration, an empty `if` with the `-=` in its `else` and a local for the location
-// give the same, and Android's select or a select inside the subtraction cost 400 bytes. And the runway lights convert
-// offset_pos before multiplying the angle by PI / 180, and push the two arguments before `fld st(1)`, where this has them the
-// other way round: the same with the constant in brackets, the offset first, a cast, `x = x +` or locals for the angle.
+// 15 bytes off, in one place: the runway lights convert offset_pos before multiplying the angle by PI / 180, and push
+// the two arguments before `fld st(1)`, where this has them the other way round: the same with the constant in
+// brackets, the offset first, a cast, `x = x +` or locals for the angle (du3 also: brackets round the direction, which
+// undoes the angle's CSE, cosf/sinf for CMaths's, and (float)(int32) on the offset). The map's runway copies its
+// direction into dir with `fld`/`fstp` once it's bracketed, as #1873's arguments are (a FAKEMATCH to tag on accepting);
+// without them it goes through edx and every later register moves along by one, as with `-=`, `= dir -`, `+= -90.0f`,
+// an assignment after the declaration, an empty `if` with the `-=` in its `else`, a local for the location or an
+// if/else of the two assignments; Android's select or a select inside the subtraction cost 400 bytes. VC10 gives
+// Steam's 5a44b0 (certain) either way.
 // PC's: the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled where Android's
 // come from the radar widget, and the airstrip transforms its point once more before moving it along the runway
 // DEGTORAD's brackets round the runway's angles (Cos/Sin, dir and the rotation) changed nothing either (nr2).
@@ -2008,7 +2011,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                         if (FrontEndMenuManager.DisplayingMap)
                         {
                             // San Fierro's runway isn't turned (Android has it as a select)
-                            float dir = airstrip_table[airstrip_location].direction;
+                            float dir = (airstrip_table[airstrip_location].direction);
                             if (airstrip_location != 1)
                                 dir -= 90.0f;
                             DrawRotatingRadarSprite(&RadarBlipSprites[57], screenPt.x, screenPt.y, dir * PI / 180.0f,

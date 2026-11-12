@@ -504,9 +504,7 @@ static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt3
 /* Android's BMPWriteFileHeader and BMPWriteInfoHeader with PC's arguments (PC writes a 4- or 8-bit image with its
  * palette, which Android's toolkit doesn't), a local for each field. VC6 inlines both into RtBMPImageWrite, gives the
  * second one's first locals the first one's slots, and keeps 'B', 'M', the palette pointer and one palette entry in the
- * arguments' slots, as the original does.
- * FAKEMATCH (#1934): the 24-bit branch's noClrImportant is declared with the function's locals and noClrUsed in the
- * branch; that's the only placement found that gives the original's frame (a slot short, or one too many, otherwise) */
+ * arguments' slots, as the original does. */
 static void BMPWriteFileHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
 {
     RwUInt8 typeB;
@@ -543,7 +541,6 @@ static void BMPWriteInfoHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
     RwUInt32 sizeImage;
     RwUInt32 xPelsPerMeter;
     RwUInt32 yPelsPerMeter;
-    RwUInt32 noClrImportant;
     RwUInt32 clrUsed;
     RwUInt32 clrImportant;
 
@@ -589,6 +586,7 @@ static void BMPWriteInfoHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
     else
     {
         RwUInt32 noClrUsed;
+        RwUInt32 noClrImportant;
 
         noClrUsed = 0;
         RwStreamWriteInt32(stream, (RwInt32 *)&noClrUsed, sizeof(noClrUsed));
