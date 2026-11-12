@@ -1289,7 +1289,8 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
         {
             for (int32 Tri = StartTri; Tri < EndTri; Tri++)
             {
-                if (CMaths::Abs(DecompressNormalFloat(pColData->m_pTrianglePlaneArray[Tri].m_compressedNormal.z)) > 0.1f)
+                CColTrianglePlane &plane = pColData->m_pTrianglePlaneArray[Tri];
+                if (CMaths::Abs(DecompressNormalFloat(plane.m_compressedNormal.z)) > 0.1f)
                 {
                     CColTriangle &tri = pColData->m_pTriangleArray[Tri];
                     pColData->GetTrianglePoint(Vtx1, tri.m_nIndex1);
