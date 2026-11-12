@@ -6170,17 +6170,10 @@ extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;
 static const float TOW_TRAILER_MAX_POS_DIFF = 1.0f;
 static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
 
-#ifdef NONMATCHING
-// Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it), off by two instructions: the original
-// loads TOW_TRAILER_MAX_POS_DIFF and multiplies it by the time step's Max still on the x87 stack (popping that after
-// the compare), where this multiplies the Max in place. The Max first, the compare turned round, Android's MAX, parentheses
-// round the product or the Max, and the magnitude divided by the Max don't give it
-// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
-// and fMass's quotients or right-hand side in parentheses, as UpdateTractorLink matches with them: no change.
-// Also tried (2026-11-12): the Max's factors swapped, TOW_TRAILER_MAX_POS_DIFF as a function-local static const, MAX(),
-// the magnitude or the Max in brackets, CTimer::ms_fTimeStep read directly, (*m_pMat) for GetMatrix() at each subset of
-// the sites, brackets round every call of each inline in turn and a parentheses search with product terms (nr2/pg3.py):
-// no change.
+// Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it). The squared length and the time step's Max
+// are taken into locals ahead of the test: only then does cl keep the Max on the x87 stack and multiply
+// TOW_TRAILER_MAX_POS_DIFF into it there, as the original does (Android's single test leaves it nowhere to keep it).
+// PC's forward test is against -0.3f (Android's -0.4f)
 void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
@@ -6195,8 +6188,10 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
 
     CVector vecDelta = vecTowBarPos - vecTowHitchPos;
 
-    if (vecDelta.Magnitude() > TOW_TRAILER_MAX_POS_DIFF * CMaths::Max(CTimer::GetTimeStep(), 0.7f) ||
-        DotProduct(m_pTowingVehicle->GetMatrix().GetForward(), GetMatrix().GetForward()) < -0.4f ||
+    float fDistSq = vecDelta.MagnitudeSqr();
+    float fTimeStep = CMaths::Max(CTimer::GetTimeStep(), 0.7f);
+    if (CMaths::Sqrt(fDistSq) > TOW_TRAILER_MAX_POS_DIFF * fTimeStep ||
+        DotProduct(m_pTowingVehicle->GetMatrix().GetForward(), GetMatrix().GetForward()) < -0.3f ||
         DotProduct(m_pTowingVehicle->GetMatrix().GetUp(), GetMatrix().GetUp()) < 0.0f)
     {
         BreakTowLink();
@@ -6227,7 +6222,6 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
         1.0f / (1.0f / m_fMass + CrossProduct(vecTowHitchPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
     ApplyForce(vecDeltaV * fMass, vecTowHitchPos, true);
 }
-#endif
 
 static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
 static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
