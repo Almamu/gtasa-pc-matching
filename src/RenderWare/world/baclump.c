@@ -152,8 +152,6 @@ static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
-/* Draft, left out of #ifdef NONMATCHING as AtomicSync is only referenced from here: 0x14 bytes short. The original cleans the
-   stack straight after each call and interleaves the stores, the RenderWare compiler's scheduling */
 RpAtomic *RpAtomicCreate(void)
 {
     RpAtomic *atomic;
@@ -174,23 +172,23 @@ RpAtomic *RpAtomicCreate(void)
 
     atomic->geometry = NULL;
 
+    atomic->boundingSphere.radius = 0.0f;
     atomic->boundingSphere.center.x = 0.0f;
     atomic->boundingSphere.center.y = 0.0f;
     atomic->boundingSphere.center.z = 0.0f;
-    atomic->boundingSphere.radius = 0.0f;
+    atomic->worldBoundingSphere.radius = 0.0f;
     atomic->worldBoundingSphere.center.x = 0.0f;
     atomic->worldBoundingSphere.center.y = 0.0f;
     atomic->worldBoundingSphere.center.z = 0.0f;
-    atomic->worldBoundingSphere.radius = 0.0f;
 
-    atomic->renderCallBack = AtomicDefaultRenderCallBack;
+    RpAtomicSetRenderCallBack(atomic, AtomicDefaultRenderCallBack);
 
     atomic->interpolator.time = 1.0f;
     atomic->interpolator.recipTime = 1.0f;
-    atomic->interpolator.position = 0.0f;
-    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
     atomic->interpolator.startMorphTarget = 0;
     atomic->interpolator.endMorphTarget = 0;
+    atomic->interpolator.position = 0.0f;
+    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
 
     rwLLLinkInitialize(&atomic->inClumpLink);
     atomic->clump = NULL;

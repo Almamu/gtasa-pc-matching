@@ -24,7 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 749b70,src/RenderWare/world/baclump.c,_RpClumpForAllAtomics,matching,64,90,,,,
 749bb0,src/RenderWare/world/baclump.c,_RpClumpForAllCameras,matching,80,90,,,,
 749c00,src/RenderWare/world/baclump.c,_RpClumpForAllLights,matching,80,90,,,,
-749c50,src/RenderWare/world/baclump.c,_RpAtomicCreate,nonmatching,208,90,,,,
+749c50,src/RenderWare/world/baclump.c,_RpAtomicCreate,matching,208,90,,,,
 749d20,src/RenderWare/world/baclump.c,_AtomicSync,matching,32,90,,,,
 749d40,src/RenderWare/world/baclump.c,_RpAtomicSetGeometry,matching,128,90,,,,
 749dc0,src/RenderWare/world/baclump.c,_RpAtomicDestroy,nonmatching,128,90,,,,
