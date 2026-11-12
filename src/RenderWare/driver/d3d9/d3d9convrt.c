@@ -104,6 +104,9 @@ _rwD3D9CheckRasterSize(RwInt32 *width, RwInt32 *height, RwUInt32 rasterFlags)
     }
 }
 
+/* (rw7) 104 instructions off. VC6 flattens 4444's ORs whatever the grouping, order or casts; the original ORs green
+   and blue on their own and then into the alpha/red part (that's what needs esi). Only `+` between green and blue keeps
+   the group (96). The order of the cases and a return in each case (116) change nothing for the better */
 /* (rw3a, VC6) 111 instructions of 179: the original pushes esi on entry because its 4444 case also uses esi (three
    bytes loaded at once); 4444's terms grouped any way give the same code. */
 /* The original (48 build 9044) saves esi on entry for the LUM8 case and jumps from 555 into 1555's tail; cl saves no

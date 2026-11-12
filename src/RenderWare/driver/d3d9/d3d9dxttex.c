@@ -317,6 +317,9 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     return hasAlpha;
 }
 
+/* (rw7) Also unchanged: both loops written out with the colour loop's counters reused, swapped, for the alpha loop's
+   (VC6 splits them again), the alpha loop's statements reordered or merged into one store, the texel pointer as an index
+   or without a local */
 /* (rw6b) Also unchanged (60 + 48 variants): DecodeColorBlock's declarations in four orders with three outer-loop forms
    (step in the for, in the body, do-while) and five inner ones (for, while (n--), steps in the for, shift first, count
    down), and both loops written out here with r, n, row and pix at function level in all 24 orders. The original pairs
@@ -468,6 +471,10 @@ DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlo
 
 #ifdef NONMATCHING
 
+/* (rw7) 42 instructions off: the original keeps the texel pointer in the srcPixels slot and col_3 in ebp for the colour
+   loop; VC6 gives ebp to the pointer and reads col_3 from memory, with the row counters swapped as in DXT3. Unchanged:
+   pBlock's step in the for statement (41) or before the call, a copy of pImPos for the colour loop, the pointer as a row
+   pointer stepped by 4 or an index, the colours passed by value, the alpha call first (58) */
 /* The frame and registers, as in _rwD3D9DecompressDXT3 */
 void
 _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)

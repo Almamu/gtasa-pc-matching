@@ -703,6 +703,8 @@ RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin)
 }
 
 #ifdef NONMATCHING
+/* (rw7) Unchanged: the size not in a local (written out in RwMalloc and memset), initialised at its declaration, the
+   NULL test in braces */
 /* (rw4) Under VC6: 29 instructions off. The original keeps the size in numUsedBones' slot ([esp+10h], free once
    SkinFindNumUsedBones has filled it) and reloads it for the memset, where VC6 keeps it in edi */
 /* Not matching under VC6, 14 bytes short: SkinCreate and SkinCreateSkinData are inlined as in the original, but the

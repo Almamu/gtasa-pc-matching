@@ -743,6 +743,10 @@ RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
         } \
     }
 
+/* (rw7) 30 instructions off: the unpacked 32-bit loop passes srcLinePixels++ to GetOctAdr directly (its red/green loads
+   were swapped through a color local). Left: the packed store, where the original loads *dstLinePixels before the
+   x & 1 test and loads it again in the else; the byte read into a local first hoists it but VC6 then reuses it in the
+   else (36 forms of both arms with the local, *p or p[0], tried) */
 /* (rw4) 34 instructions off (from 100) with GetOctAdr inlined as Android writes it (as RwPalQuantAddImage does): left is
    the packed branch, where the original loads *dstLinePixels into bl ahead of the x & 1 test and reloads it in the
    else, and the 32-bit loops' register choice. Unchanged: the test negated, a pointer local for dstLinePixels, the
@@ -847,9 +851,7 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
                     width = img->width;
                     while (width--)
                     {
-                        RwRGBA *color = srcLinePixels++;
-
-                        Octs = GetOctAdr(color);
+                        Octs = GetOctAdr(srcLinePixels++);
                         nodeIndex = GetIndex(pq->root, Octs, QuantDepth);
                         *dstLinePixels++ = nodeIndex;
                     }

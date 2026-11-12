@@ -795,6 +795,9 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* (rw7) 210 instructions off: the original's frame is 0x14 against VC6's 0x20, and it stores a zero local before the
+   entry point test. Hoisting every declaration to the top, without or with initialisers, and nodeDef/node declared once
+   for the three loops give byte-identical code */
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. It inlines PipelineCalcNumUniqueClusters (itself a draft
  * for its scheduling), and the original's register allocation differs from the start: it keeps a zero in edi for the
  * tests and stores, and pipeline->numNodes in esi, through the whole size computation, where cl uses memory operands

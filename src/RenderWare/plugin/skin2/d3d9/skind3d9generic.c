@@ -182,6 +182,9 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rw7) 45 instructions off. Each product of D3D9SKINBLENDPOINT bracketed: 40 here and 22 in Blend1Matrix, but the
+   two drafts sharing the macros get worse (MatrixBlend 531 -> 575); term order never changes VC6's code, and the
+   matrix read as m[r][c] or as a float array compiles the same */
 /* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each coordinate's
    products in another order and load the other operand of some of them first; cl 13 orders the terms of a float sum
    its own way whatever the source says. It also keeps another argument in edx. Under VC6, bracketing each product in
@@ -214,6 +217,10 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rw7) 42 instructions off; 20 with the points' products bracketed and the normals' first line bare and second line
+   with each operand bracketed (no consistent form); with every product bracketed the point's x and z lines are the
+   original's and its y line and the normals are not. Statement order: stepping the normal pointers before the macro
+   (wrong, but telling) gives 15, so the operand order follows the addresses' offsets */
 /* (rw3a, VC6) The two macros written out in this function alone, with each product's operands bracketed as an SDK
    macro does and a per-line search of term order and grouping, come to 25 bytes (each line a different shape, so not
    kept); bare, per line, 33. */
