@@ -676,8 +676,9 @@ CStencilShadowEdge *pStencilShadowEdges;
 CVector *pointIn;
 CVector *pointOut;
 
-#ifdef NONMATCHING
-// sub_70fa70 matches, but as a static it's only compiled with a caller in the file, and both of them are drafts.
+// sub_70fae0 and someShittyCrash_afterCarBlownUp are drafts, but outside #ifdef NONMATCHING: sub_70fa70 is a static
+// that cl only compiles (with its first two arguments in ecx and edx, as the original has them) while a caller in this
+// file is compiled. Their own asm is still what's linked.
 // sub_70fae0 has the original's instructions, 0x83c bytes against 0x830: its frame is 12 bytes bigger, so the stack
 // offsets differ, and the triangle loop adds 3 to the vertex count in edi where the original uses eax. The two
 // copies (vecOrigin, vecTip), the pointer walked through the stores, vecLight * fExtrude written out in each sum and
@@ -696,8 +697,6 @@ inline void FromCross(CVector &out, const CVector &a, const CVector &b)
     out.z = a.x * b.y - a.y * b.x;
 }
 
-// sub_70fa70 compares clean with /DNONMATCHING, but cl passes its first two arguments in ecx and edx only while a
-// caller in this file is compiled; non-static and without a compiled caller it takes them on the stack (p2d).
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
 static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, UInt16 b)
@@ -964,10 +963,6 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
     return true;
 }
 
-#else
-bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre);
-bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVector &vecCentre);
-#endif
 
 UInt8 nStencilShadowSlot;
 UInt8 nStencilShadowFrame;

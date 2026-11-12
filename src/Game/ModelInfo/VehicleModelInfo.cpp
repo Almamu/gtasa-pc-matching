@@ -241,6 +241,9 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: nothing moves the two swapped slots (every variant 0 instructions, 9 stack offsets off).
 RwObject *CVehicleModelInfo::CreateInstance()
 {
     RpClump *pClump = (RpClump *)CClumpModelInfo::CreateInstance();

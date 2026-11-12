@@ -45,7 +45,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 584d40,src/Game/FrontEnd/Radar.cpp,?IsPointInsideRadar@@YA_NABVCVector2D@@@Z,matching,80,90,,,,
 584d90,src/Game/FrontEnd/Radar.cpp,?GetTextureCorners@@YAXHHPAVCVector2D@@@Z,matching,112,90,,,,
 584e00,src/Game/FrontEnd/Radar.cpp,?LineRadarBoxCollision@@YAHAAVCVector2D@@ABV1@1@Z,matching,576,90,,,,
-585040,src/Game/FrontEnd/Radar.cpp,?ClipRadarPoly@CRadar@@SAHPAVCVector2D@@PBV2@@Z,nonmatching,912,90,,,,
+585040,src/Game/FrontEnd/Radar.cpp,?ClipRadarPoly@CRadar@@SAHPAVCVector2D@@PBV2@@Z,matching,912,90,,,,
 5853d0,src/Game/FrontEnd/Radar.cpp,?DrawAreaOnRadar@CRadar@@SAXABVCRect@@ABVCRGBA@@_N@Z,matching,816,90,,,,
 585700,src/Game/FrontEnd/Radar.cpp,?DrawRadarMask@CRadar@@SAXXZ,matching,464,90,,,,
 5858d0,src/Game/FrontEnd/Radar.cpp,?StreamRadarSections@CRadar@@SAXABVCVector@@@Z,matching,112,90,,,,

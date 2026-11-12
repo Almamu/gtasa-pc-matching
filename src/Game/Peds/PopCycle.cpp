@@ -576,10 +576,7 @@ void CPopCycle::UpdateIsGangArea()
 
 bool CPopCycle::PedIsAcceptableInCurrentZone(Int32 MI)
 {
-    // FAKEMATCH (#616): the original keeps the global in a register across the call, where Android reads it again
-    CZoneInfo *pZoneInfo = m_pCurrZoneInfo;
-
-    if (pZoneInfo == NULL)
+    if (m_pCurrZoneInfo == NULL)
         return false;
 
     if (CCheat::IsPopulationCheatActive())
@@ -587,7 +584,7 @@ bool CPopCycle::PedIsAcceptableInCurrentZone(Int32 MI)
 
     Int32 PedRace = ((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetRace();
 
-    if (PedRace != 0 && !(pZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
+    if (PedRace != 0 && !(m_pCurrZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
         return false;
 
     return true;

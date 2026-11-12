@@ -214,9 +214,6 @@ void Interior_c::CalcMatrix(RwV3d *pos)
     RwMatrixMultiply(&m_mat, &m_mat, m_pInteriorGroup->GetEntity()->GetRwMatrix());
 }
 
-#ifdef NONMATCHING
-// The structure's right, but this keeps -1 in bl for its compares and link stores, with an extra saved register, where the
-// original has the immediates, so it's 0x32 bytes short. The links are stored as here in the original.
 void Interior_c::CalcExitPts()
 {
     RwV3d internalPos;
@@ -327,7 +324,14 @@ void Interior_c::CalcExitPts()
                     break;
             }
 
-            if (i == m_numGotoPts)
+            // i starts at 1, so this never happens, but the original has it (with 1 where Android's copy has 0), and
+            // without it cl keeps -1 in a register for the whole function
+            if (i == 0)
+            {
+                m_exitPts[4].link1 = 1;
+                m_exitPts[4].link2 = -1;
+            }
+            else if (i == m_numGotoPts)
             {
                 m_exitPts[4].link1 = m_numGotoPts - 1;
                 m_exitPts[4].link2 = -1;
@@ -402,7 +406,6 @@ void Interior_c::CalcExitPts()
         m_exitPts[7].pos.z = doorPos.z;
     }
 }
-#endif
 
 bool8 Interior_c::IsVisible()
 {

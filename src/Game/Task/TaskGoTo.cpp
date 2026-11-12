@@ -2447,6 +2447,10 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (na3, 2026-11-12) What takes the register: the original leaves sphere and ped on the stack until after the first loop
+// (Set's this is [esp + 0ach]) and only then loads them into esi and edi, where this holds sphere in ebp from the Set on.
+// The clearing loop first with a `CPed *&` or `CPed **` to nearbyPeds[i], or the test the other way round: 181 bytes;
+// GetNearbyPeds() through a CPedIntelligence * local: 206.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();

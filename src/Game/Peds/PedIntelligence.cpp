@@ -3451,6 +3451,9 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
 // pushes esi and edi after the switch's range test, giving the out-of-range case an epilogue of its own, where the
 // original pushes them first and shares the end. Tried: default: break, the cop test as an early break, bAdded set in a
 // statement of its own.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change (46).
 bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iAcquaintanceType, CPed *pAcquaintancePed)
 {
     bool bAdded = false;

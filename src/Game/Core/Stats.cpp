@@ -817,13 +817,11 @@ char *CStats::FindCriminalRatingString()
 
 Int32 CStats::FindCriminalRatingNumber()
 {
-    // PC sums these in another order than Android. 1 and 0 are TOTAL_PROGRESS and PROGRESS_MADE, the float stats
     Int32 CriminalRating = GetStatValue(TOTAL_LEGITIMATE_KILLS) - GetStatValue(TIMES_ARRESTED) * 3 -
-                           GetStatValue(TIMES_DIED) * 3 +
-                           (GetStatValue(AMBULANCE_LEVEL) + GetStatValue(FIREFIGHTER_LEVEL)) * 10 +
-                           CWorld::Players[CWorld::PlayerInFocus].Score / 5000 +
-                           GetStatValue(HELICOPTORS_DESTROYED) * 30 + GetStatValue(LIVES_SAVED) +
-                           GetStatValue(CRIMINALS_CAUGHT) + GetStatValue(FIRES_EXTINGUISHED);
+                           GetStatValue(TIMES_DIED) * 3 + GetStatValue(HELICOPTORS_DESTROYED) * 30 +
+                           GetStatValue(LIVES_SAVED) + GetStatValue(CRIMINALS_CAUGHT) +
+                           GetStatValue(AMBULANCE_LEVEL) * 10 + GetStatValue(FIREFIGHTER_LEVEL) * 10 +
+                           GetStatValue(FIRES_EXTINGUISHED) + CWorld::Players[CWorld::PlayerInFocus].Score / 5000;
 
     if (CCheat::m_bHasPlayerCheated || GetStatValue(TIMES_CHEATED) > 0)
     {
@@ -836,8 +834,8 @@ Int32 CStats::FindCriminalRatingNumber()
     if (GetStatValue(ROUNDS_FIRED) > 100)
         CriminalRating += GetStatValue(BULLETS_HIT) / GetStatValue(ROUNDS_FIRED) * 500.0f;
 
-    if (GetStatValue(1) != 0)
-        CriminalRating += GetStatValue(0) / GetStatValue(1) * 1000.0f;
+    if (GetStatValue(TOTAL_PROGRESS) != 0)
+        CriminalRating += GetStatValue(PROGRESS_MADE) / GetStatValue(TOTAL_PROGRESS) * 1000.0f;
 
     return CriminalRating;
 }

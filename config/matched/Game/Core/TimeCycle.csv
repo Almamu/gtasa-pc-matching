@@ -6,7 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 55f810,src/Game/Core/TimeCycle.cpp,?InterpValFloat@@YAMMMMM@Z,matching,32,90,,,,
 55f830,src/Game/Core/TimeCycle.cpp,?InterpValInt@@YAHHMHM@Z,matching,32,90,,,,
 55f850,src/Game/Core/TimeCycle.cpp,?InterpColorInt@@YAHHMHM@Z,matching,32,90,,,,
-55f870,src/Game/Core/TimeCycle.cpp,?Interpolate@CColourSet@@QAEXPAV1@0MM_N@Z,nonmatching,1616,90,,,,
+55f870,src/Game/Core/TimeCycle.cpp,?Interpolate@CColourSet@@QAEXPAV1@0MM_N@Z,matching,1616,90,,,,
 55fec0,src/Game/Core/TimeCycle.cpp,?StartExtraColour@CTimeCycle@@SAXH_N@Z,matching,96,90,,,,
 55ff20,src/Game/Core/TimeCycle.cpp,?StopExtraColour@CTimeCycle@@SAX_N@Z,matching,32,90,,,,
 55ff40,src/Game/Core/TimeCycle.cpp,?AddOne@CTimeCycle@@SAXAAVCBox@@FHMMM@Z,matching,144,90,,,,

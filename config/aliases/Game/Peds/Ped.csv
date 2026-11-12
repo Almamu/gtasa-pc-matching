@@ -121,7 +121,7 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
 ?gpShadowPedTex@@3PAURwTexture@@A,gpShadowPedTex
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE

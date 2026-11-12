@@ -136,6 +136,7 @@ CFollowLeaderOffSets::CFollowLeaderOffSets()
 }
 
 const CFollowLeaderOffSets CTaskComplexFollowLeaderInFormation::ms_offsets;
+const float CTaskComplexFollowLeaderInFormation::ms_fMaxDistanceToLeader = -1.0f;
 
 CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGroup *pPedGroup, CPed *pLeader,
                                                                          const int x, const int y,
@@ -562,6 +563,14 @@ CTask *CTaskComplexSeekEntityAiming::ControlSubTask(CPed *pPed)
 }
 
 
+const float CTaskComplexFollowPedFootsteps::ms_fKeepWithinRadius = 1.4f;
+const float CTaskComplexFollowPedFootsteps::ms_fTooCloseRadius = 0.35f;
+const float CTaskComplexFollowPedFootsteps::ms_fGotoPointRadius = 0.01f;
+const float CTaskComplexFollowPedFootsteps::ms_fRunToKeepUpRadius = 3.5f;
+const uint32 CTaskComplexFollowPedFootsteps::ms_iMsecsInterval = 166;
+const uint32 CTaskComplexFollowPedFootsteps::ms_iLosFreq = 500;
+const float CTaskComplexFollowPedFootsteps::ms_fSeekEntityRadius = 8.0f;
+
 CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed *pTargetPed)
     : m_pTargetPed(pTargetPed),
       m_MoveState(PEDMOVE_WALK),
@@ -815,12 +824,3 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
 }
 #endif
 
-// defined after their users, as the original's load them from memory
-const float CTaskComplexFollowLeaderInFormation::ms_fMaxDistanceToLeader = -1.0f;
-const float CTaskComplexFollowPedFootsteps::ms_fKeepWithinRadius = 1.4f;
-const float CTaskComplexFollowPedFootsteps::ms_fTooCloseRadius = 0.35f;
-const float CTaskComplexFollowPedFootsteps::ms_fGotoPointRadius = 0.01f;
-const float CTaskComplexFollowPedFootsteps::ms_fRunToKeepUpRadius = 3.5f;
-const uint32 CTaskComplexFollowPedFootsteps::ms_iMsecsInterval = 166;
-const uint32 CTaskComplexFollowPedFootsteps::ms_iLosFreq = 500;
-const float CTaskComplexFollowPedFootsteps::ms_fSeekEntityRadius = 8.0f;

@@ -12,7 +12,7 @@ name,label
 ?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
 ?OpenFile@CFileMgr@@SAHPBD0@Z,_ZN8CFileMgr8OpenFileEPKcS1_
 ?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_CloseColEntListHead@CPlantMgr@@0PAVCPlantColEntEntry@@A,_ZN9CPlantMgr21m_CloseColEntListHeadE
 ?m_CloseLocTriListHead@CPlantMgr@@0PAPAVCPlantLocTri@@A,unk_c03988
 ?m_ColEntCacheTab@CPlantMgr@@0PAVCPlantColEntEntry@@A,unk_c08e48

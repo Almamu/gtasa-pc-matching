@@ -422,6 +422,11 @@ bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
 }
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~120 compiled): every gen.py generator (two greedy rounds: else forms,
+// the Gang1 test flipped, sinks/hoists, tail merges, swaps, every statement moved to every position in its block, call
+// brackets, 1-8 valued-locals probes), and every combination of: the point built in a CVector local (initialised or
+// assigned) then copied, the distance through that local, a CVector or float local for the distance, FindPlayerCoors
+// into a local (before the point or after): 13 normalised instructions at best (unchanged).
 // 81 bytes differ, all scheduling round the stores after the distance test: the original stores pZoneToFightOver
 // first (cl last) and builds the CVector's z and the FindPlayerCoors argument before Gang1. A CZone * local got it from
 // 341 bytes to 111, reading ZoneInfoIndex through the array (test and copy) to 86 (the inner loop then steps a pointer
