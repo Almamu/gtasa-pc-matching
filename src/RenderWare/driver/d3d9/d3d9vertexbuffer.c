@@ -554,7 +554,9 @@ RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
 #ifdef NONMATCHING
 /* Registers: the original loads CurrentDynamicVertexBufferManager into ebp on entry and vertexSize into ecx, and keeps
    them, where cl keeps vertexSize in ebp and reloads the manager's index where it's used, so the registers and the
-   order differ throughout */
+   order differ throughout. Under VC6 it's the same (62 instructions of 118 off by nd.py); the discard case first gives
+   the original's branch order (88 off the other way round). A non-static index, n declared at the top, a while loop
+   and lockSize assigned apart change nothing */
 RwBool
 RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **vertexBufferOut,
                               void **vertexDataOut, RwUInt32 *baseIndexOut)
@@ -625,16 +627,7 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
 
     vertexBuffer = DynamicVertexBufferManager[CurrentDynamicVertexBufferManager];
 
-    if (offset)
-    {
-        hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, offset, lockSize, vertexDataOut,
-                                         D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
-
-        OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = newOffset;
-
-        *baseIndexOut = offset / vertexSize;
-    }
-    else
+    if (offset == 0)
     {
         hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, 0, lockSize, vertexDataOut,
                                          D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
@@ -642,6 +635,15 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
         OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = lockSize;
 
         *baseIndexOut = 0;
+    }
+    else
+    {
+        hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, offset, lockSize, vertexDataOut,
+                                         D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
+
+        OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = newOffset;
+
+        *baseIndexOut = offset / vertexSize;
     }
 
     *vertexBufferOut = DynamicVertexBufferManager[CurrentDynamicVertexBufferManager];
