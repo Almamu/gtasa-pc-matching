@@ -778,6 +778,9 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 }
 
 #ifdef NONMATCHING
+// (na7, 2026-11-12) It matches with CPlaceable::GetPosition written as an if and two returns instead of its ?:
+// (docs/symptoms/2026-11-12-1513), but that flips 21 to 23 matching functions elsewhere, whichever overload changes,
+// so the ?: is the form the game's other callers had and this one reads its position some other way.
 // (ntiny, 2026-11-12) Also no change: *m_pMat for either Multiply3x3's matrix (580-700 bytes), m_pMat->GetTranslate()
 // for either sum, tiltAngle declared where it's used (678), TempLookAt dropped, fCamWaterLevel without its 0 (255), and
 // the sums written as `x = x + pos` or in one statement with the product.
