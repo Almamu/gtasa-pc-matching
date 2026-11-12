@@ -994,6 +994,11 @@ bool CPlayerPed::PedCanBeTargettedVehicleWise(CPed *pPed)
     return false;
 }
 
+bool CPlayerPed::MovementDisabledBecauseOfTargeting()
+{
+    return false;
+}
+
 void CPlayerPed::Clear3rdPersonMouseTarget()
 {
     if (m_pMouseLockOnRecruitPed)

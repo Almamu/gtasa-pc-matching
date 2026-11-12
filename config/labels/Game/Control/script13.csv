@@ -127,6 +127,7 @@ label,base,offset
 @@opcode_table_25,__placed_f47a760,6124
 @@opcode_table_26,__placed_f479da0,2340
 CCarGenerator__Get,__placed_f479d60,0
+CPed__IsWearingGoggles,__placed_f479d10,0
 DisableCheat,__placed_f479d90,0
 _ZN14CRunningScript25ProcessCommands2500To2599Ei,__placed_f47a760,0
 _ZN14CRunningScript25ProcessCommands2600To2699Ei,__placed_f479da0,0
