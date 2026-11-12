@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 48e910,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleScratchHead@@UAEPAXI@Z,matching,32,90,,,,
 608f00,src/Game/Task/TaskAttack.cpp,?GetAnimLoopStart@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
+61c0f0,src/Game/Task/TaskAttack.cpp,?Magnitude2DSqr@CVector@@QBEMXZ,matching,32,90,,,,
 61c110,src/Game/Task/TaskAttack.cpp,?GetAnimGroup@CWeaponInfo@@QAE?AW4AssocGroupId@@XZ,matching,16,90,,,,
 61c120,src/Game/Task/TaskAttack.cpp,?GetWeaponFireOffset@CWeaponInfo@@QAE?AVCVector@@XZ,matching,32,90,,,,
 61c140,src/Game/Task/TaskAttack.cpp,?GetMoveSpeed@CWeaponInfo@@QAEMXZ,matching,16,90,,,,

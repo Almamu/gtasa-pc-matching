@@ -31,12 +31,10 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Vehicles/handlingMgr.h"
-#ifdef NONMATCHING
 // for CTaskUtilityLineUpPedWithCar::ProcessPed's draft
 #include "../Peds/pedplacement.h"
 #include <rtquat.h>
 #include <rtslerp.h>
-#endif
 
 class CCollision
 {
@@ -1195,7 +1193,8 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the copy of CVehicleAnimGroupData::ComputeCriticalBlendTime
+// (64e4b0) for this function, so the matching build compiles it. Its asm is still what's linked
 // From Android's. Every block lines up with the original's, but cl gives this ebp and pAnim ebx where the original has
 // them the other way round (and so uses ebx for the inlined ComputeCriticalBlendTime's group and the exception state 4,
 // and reloads pPed into esi in the GETOUT branch), which shifts the code from there on by the longer [ebp] forms. The
@@ -1589,7 +1588,6 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
 
     return false;
 }
-#endif
 
 bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset)
 {
