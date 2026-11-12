@@ -142,8 +142,6 @@ void CAECutsceneTrackManager::Service(int TrackPlayTime)
         break;
     case CUTSCENE_PLAYING:
         CheckForPause();
-        // FAKEMATCH (#532): Android has a switch here, which cl compiles to compares in value order, where the
-        // original tests STOPPED, READY and then PAUSED
         if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
             m_nCutsceneStatus = CUTSCENE_STOPPED;
         break;
