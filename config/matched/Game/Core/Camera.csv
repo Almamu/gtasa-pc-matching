@@ -155,7 +155,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 514030,src/Game/Core/Camera.cpp,?AvoidTheGeometry@CCamera@@QAEXABVCVector@@0AAV2@M@Z,nonmatching,2096,90,,,,
 514860,src/Game/Core/Camera.cpp,?DrawBordersForWideScreen@CCamera@@QAEXXZ,matching,240,90,,,,
 514950,src/Game/Core/Camera.cpp,?FinishCutscene@CCamera@@QAEXXZ,matching,32,90,,,,
-514970,src/Game/Core/Camera.cpp,?Find3rdPersonCamTargetVector@CCamera@@QAE_NMVCVector@@AAV2@1@Z,nonmatching,528,90,,,,
+514970,src/Game/Core/Camera.cpp,?Find3rdPersonCamTargetVector@CCamera@@QAE_NMVCVector@@AAV2@1@Z,matching,528,90,,,,
 514b80,src/Game/Core/Camera.cpp,?CalculateGroundHeight@CCamera@@QAEMI@Z,matching,480,90,,,,
 514d60,src/Game/Core/Camera.cpp,?CalculateFrustumPlanes@CCamera@@QAEX_N@Z,matching,896,90,,,,
 5150e0,src/Game/Core/Camera.cpp,?CalculateDerivedValues@CCamera@@QAEX_N0@Z,matching,288,90,83c770,32,cc,83c770

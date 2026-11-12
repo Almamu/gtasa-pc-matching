@@ -2985,10 +2985,15 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 }
 
 #ifdef NONMATCHING
-// 38 bytes off, in three places: the original takes Source's address after loading the third product for Source and
-// Front's before its last copy, and sums DotPr as x, z, y (the x term's operands the other way round); ours always sums
-// z last, whichever order the terms are written in. The original also reads the focus rate, 0.04, from .data
-// (unk_8cccb4), a tweak where Android has a literal
+// 6 bytes off: the original multiplies DotPr's terms in the order x, z, y, ours z, y, x,
+// whichever order the terms are written in. Parentheses round DistApart's Magnitude() call (as a bracketed return in
+// MagnitudeSqr would give) fixed the other two places, where the original takes Source's address after loading the
+// third product for Source and Front's before its last copy (38 to 6 bytes). The DotPr order then comes right with
+// CPlaceable::GetPosition written as if/return instead of the ternary at five or more of its ten calls here (not any
+// five), which the header can't take (#1275). Not moved by: either DotProduct call bracketed, its terms written out in
+// any order with or without parentheses, its arguments turned round, MainSpeed as a reference or read in place, and 1
+// to 8 dead valued locals. The original also reads the focus rate, 0.04, from .data (unk_8cccb4), a tweak where
+// Android has a literal
 void CCam::Process_Cam_TwoPlayer_Separate_Cars()
 {
     CVector Front0, Front1, InterSide, Source0, Source1;
@@ -3025,7 +3030,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     float InterVal = CMaths::Sin(CarWeAreFocussingOnI * PI);
     float InterVal2 = CMaths::Cos(CarWeAreFocussingOnI * PI) * 0.5f + 0.5f;
 
-    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
+    float DistApart = ((pCar0->GetPosition() - pCar1->GetPosition()).Magnitude());
     Source = Source0 * InterVal2 + Source1 * (1.0f - InterVal2) - InterSide * InterVal * DistApart * 0.75f;
     Front = (Front0 * InterVal2 + Front1 * (1.0f - InterVal2)) * (1.0f - InterVal) + InterSide * InterVal;
     Front.Normalise();
@@ -5806,10 +5811,6 @@ void CCamera::TakeControlAttachToEntity(CEntity *NewTarget, CEntity *AttachEntit
     }
 }
 
-#ifdef NONMATCHING
-// Differs in the gun's dot product: the original multiplies its terms in the order x, z, y and pops a spare copy of the
-// difference's z, where DotProduct(vecGunMuzzle - vecSource, vecTarget) gives z, y, x (the same in any argument order,
-// or through a local), which also moves one fptan. Process_Cam_TwoPlayer_Separate_Cars' draft has the same.
 bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector &vecSource, CVector &vecTarget)
 {
     float fScreenAngle, fScreenPosMult;
@@ -5835,14 +5836,16 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
         vecTarget.Normalise();
     }
 
-    float fGunVec = DotProduct(vecGunMuzzle - vecSource, vecTarget);
+    // FAKEMATCH (#1855): without the parentheses round the call, the terms come out in the order z, y, x where the
+    // original has x, z, y and pops a spare copy of the difference's z (the same in any argument order, through a
+    // local, or written out in any order of terms)
+    float fGunVec = (DotProduct(vecGunMuzzle - vecSource, vecTarget));
     vecSource += fGunVec * vecTarget;
 
     vecTarget = vecSource + fRange * vecTarget;
 
     return true;
 }
-#endif
 
 float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
 {
@@ -6737,10 +6740,12 @@ bool CCam::ProcessArrestCamTwo()
 }
 
 #ifdef NONMATCHING
-// 20 bytes off, in the unrolled loop's dot products: the original loads the z term first in each of its six copies,
-// where ours loads x (or y) first and z second. Writing the subtraction of planeD as a statement of its own brought it
-// from 27 to 20; the products written out in any order, DotProduct's arguments turned round, CMaths::Min, an if and
-// indexing m_pSphereArray directly didn't help
+// 4 bytes off, in the first of the unrolled loop's six dot products: the original multiplies z before x there as in
+// the other five, ours x before z. Writing the subtraction of planeD as a statement of its own brought it from 27 to 20,
+// and the dot product written out with each product in parentheses (in any order of terms or operands) from 20 to 4.
+// No better: parentheses round planeD's dot product or its terms, the subtractions in one or two statements, an if
+// for MIN, a reference or copy of Front or the centre, the sphere indexed directly or through a stepped pointer,
+// pdtp declared outside the loop, and 1 to 8 dead valued locals
 float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 {
     float nearestDist = 999999.0f;
@@ -6756,7 +6761,7 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
     for (int32 i = 0; i < 12; i++)
     {
         CColSphere *pSphere = &pColData->m_pSphereArray[i];
-        float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front);
+        float pdtp = (pSphere->m_vecCentre.x * pCam->Front.x) + (pSphere->m_vecCentre.y * pCam->Front.y) + (pSphere->m_vecCentre.z * pCam->Front.z);
         pdtp -= planeD;
         pdtp -= pSphere->m_fRadius;
         pdtp -= nearClip;
