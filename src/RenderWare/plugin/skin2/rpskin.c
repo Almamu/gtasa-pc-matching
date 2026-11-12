@@ -459,9 +459,7 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const
     return stream;
 }
 
-/* A draft, but outside NONMATCHING: SkinAtomicRead matches only while this body is compiled in the file, as VC6 then
-   calls SkinCreateSkinData out of line from SkinCreate. Not matching: 0x38d bytes against 0x3ea (91 instructions off):
-   the original calls SkinCreateSkinData from both SkinCreate copies and keeps different registers and slots */
+/* The older layout (no maxWeights) is the first arm, as the original lays its SkinCreate copy out first */
 static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                   RwInt32 sizeInObject)
 {
@@ -490,19 +488,19 @@ static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *
 
         /* a zero maxWeights marks the older layout: no used-bone list, each bone's matrix after a word to skip, and the
            weight and used-bone counts worked out after reading */
-        if (maxWeights)
+        if (!maxWeights)
+        {
+            skin = SkinCreate(numVertices, numBones, numBones, 4, NULL, NULL, NULL);
+            if (!skin)
+                return NULL;
+        }
+        else
         {
             skin = SkinCreate(numVertices, numBones, numUsedBones, maxWeights, NULL, NULL, NULL);
             if (!skin)
                 return NULL;
 
             if (RwStreamRead(stream, skin->boneData.usedBoneList, numUsedBones) != numUsedBones)
-                return NULL;
-        }
-        else
-        {
-            skin = SkinCreate(numVertices, numBones, numBones, 4, NULL, NULL, NULL);
-            if (!skin)
                 return NULL;
         }
 
