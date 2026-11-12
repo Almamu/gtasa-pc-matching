@@ -94,7 +94,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 668fe0,src/Game/Task/TaskGoTo.cpp,?GetSubTaskType@CTaskComplexFollowPointRoute@@AAEHXZ,matching,176,90,,,,
 669090,src/Game/Task/TaskGoTo.cpp,?CreateSubTask@CTaskComplexFollowPointRoute@@AAEPAVCTask@@HPAVCPed@@@Z,matching,688,90,844f90,80,cc,844f90
 669340,src/Game/Task/TaskGoTo.cpp,?GetLastWaypoint@CTaskComplexFollowPointRoute@@AAE?AVCVector@@PAVCPed@@@Z,matching,224,90,,,,
-669420,src/Game/Task/TaskGoTo.cpp,?GetNextWaypoint@CTaskComplexFollowPointRoute@@AAE?AVCVector@@PAVCPed@@@Z,nonmatching,160,90,,,,
+669420,src/Game/Task/TaskGoTo.cpp,?GetNextWaypoint@CTaskComplexFollowPointRoute@@AAE?AVCVector@@PAVCPed@@@Z,matching,160,90,,,,
 6694c0,src/Game/Task/TaskGoTo.cpp,??_GCNodeRoute@@QAEPAXI@Z,matching,32,90,,,,
 6694e0,src/Game/Task/TaskGoTo.cpp,?StopTimer@CTaskComplexFollowNodeRoute@@UAEXPBVCEvent@@@Z,matching,64,90,,,,
 669520,src/Game/Task/TaskGoTo.cpp,?MakeAbortable@CTaskComplexFollowNodeRoute@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,288,90,,,,
