@@ -857,18 +857,16 @@ static float MultX[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f};
 static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 
 #ifdef NONMATCHING
+// (tinyV, 2026-11-12) MATCHES on its own now with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since
+// Vector.h brackets DotProduct's sum, #1988; `(0.577f * pNormal->x) + ...` per term was 4 bytes off), but it can't be
+// compiled: with any body of this function in the file (this one, the per-term one, any highlight form), its caller
+// RenderHighDetailWaterTriangle_OneLayer (6e8780, and the build's other differences after it) packs its stack
+// differently (frame 4 bytes smaller; Shading and HighLight no longer share the slots of the earlier CVector2D
+// temporaries at [esp + 0x90] / [esp + 0xa0]). A 0-63 declaration pad ahead of the callers doesn't change that, so it
+// isn't the symbol count; the callers' source (where Shading and HighLight live, Shading = 0.577f after the call) is
+// the lead.
 // (ntiny, 2026-11-12) The original reads 0.577 at 872004 in the file's own .rdata, which the shading's factored
-// multiply reads too. A function-local `static const float` for it loads it first in the x term as the original does,
-// but then in y and z too (8 bytes): cl gives the three terms one order, literal or static const, in any factor order,
-// where the original has z * c and y * c, then c * x. Mixing literal and static const terms was worse (8-16).
-// the highlight's dot product written out with its products in parentheses, as otherwise cl factors it into
-// (x + y + z) * 0.577 as it does the shading's; still 4 bytes off: the original loads 0.577 before the x component
-// (`fld c; fmul [esi]`), where cl loads x first whichever way the product is written. A named light vector, a local
-// for the result, the terms in other orders, the normal built member by member and dead-local probes ahead of it
-// changed nothing; nor did (2026-11-11) every term order and factor order of the highlight, with and without brackets
-// (96 forms), DotProduct either way round, Val1 and Val2 as literals, or 0 to 8 valued-local probes at the top
-// Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
-// (nr2/pg3.py): no change.
+// multiply reads too.
 void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
                                               float *pResultHeight, float *pResultShading, float *pResultHighLight,
                                               CVector *pNormal)
@@ -905,7 +903,7 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
     pNormal->Normalise();
 
     *pResultShading = CMaths::Max(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
-    *pResultHighLight = (0.577f * pNormal->x) + (0.577f * pNormal->y) + (0.577f * pNormal->z);
+    *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;
     *pResultHighLight = CWeather::SunGlare * MAX(0.0f, MIN(0.99f, *pResultHighLight * Val1 - Val2));
