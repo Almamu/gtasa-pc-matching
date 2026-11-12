@@ -471,7 +471,9 @@ static const RpPlaneSector *PlaneSectorStreamWrite(const RpPlaneSector *planeSec
 
 #ifdef NONMATCHING
 /* Drafts: the three reads differ from the SDK's babinwor.obj (the game's bytes) under VC6 in how they lay out and share
-   their failure paths */
+   their failure paths. In PlaneSectorStreamRead, writing each left arm's store and test (if (!leftSubTree) goto fail)
+   in the arm, with an RWERROR and goto fail for each bad version, still has VC6 merge the two left arms' store and
+   test into one tail (328 bytes, 0x2a9 against 0x2a0), where the original keeps them apart */
 #define RWMEMORYBLOCK(_ptr, _block, _size)                                                                              \
     do                                                                                                                  \
     {                                                                                                                   \
