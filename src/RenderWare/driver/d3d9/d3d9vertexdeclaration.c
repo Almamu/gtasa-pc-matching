@@ -54,6 +54,10 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 }
 
 #ifdef NONMATCHING
+/* (rw4) 300 -> 55 instructions under VC6 with each loop walking a copy of mem, as the matched InstV3d does (FAKEMATCH
+   #563). Left: D3DCOLOR's and UBYTE4N's 0xff - ... remainder, where the original loads each byte into al and
+   subtracts it and VC6 subtracts them from memory, and the SHORT4N/USHORT4N remainders' register order. Unchanged:
+   a cast, the three summed in brackets, other orders, each bracketed, and the fields as function-level locals */
 /* The 9044 compiler, as _rpD3D9VertexDeclarationInstV2d: the original keeps the temporaries of the inlined
    RwFastRealToUInt32 in the dead argument slots and a 16-byte frame, where cl gives them a 32-byte frame of their own;
    the loops and the D3DCOLOR and UBYTE4N cases' constants also take other registers. Each case returning on its own
@@ -772,6 +776,10 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
 }
 
 #ifdef NONMATCHING
+/* (rw4) 373 -> 90 instructions under VC6 with each loop walking a copy of mem (FAKEMATCH #563). Left: the normalized
+   formats' y and z blends, where the original loads invScaleK first (ahead of the previous byte store) and VC6
+   scaleK. A per-site search over bracket forms of invScaleK * src1->x + scaleK * src2->x (each operand, each product)
+   reaches 64 with a mix of forms and no single one (not kept); swapping the products changes nothing */
 /* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
    RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
    throughout.
@@ -1418,6 +1426,8 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
 }
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50, meshHeader in ebx where the
+   original has ebp; InstV3d now compiled and hoisting the loop-scope declarations change nothing */
 /* The 9044 compiler: the original keeps the mesh header in ebp and walks indices[n + 1] and indices[n + 2] with
    pointers of their own, reloading minVert in each branch, where cl indexes them and keeps minVert in ebx; in the
    tangent sums it keeps the edges' x and the cross product's y in memory where cl keeps them on the FPU stack, and its

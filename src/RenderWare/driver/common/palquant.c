@@ -107,6 +107,8 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6 still the two lea base/index swaps (2 instructions); left, as #1928 found VC6's swaps follow the
+   function's registers rather than the address form */
 /* Drafts. assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
    lea [edx + eax] (width + origin, node.col0 + width, static, and origin used straight from the argument don't change
    it). The node's corners as a box and the corner copied from origin before width is worked out got the rest. Also
@@ -172,6 +174,8 @@ void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 depth, _r
 
 #endif
 
+/* (rw4) Under VC6: 148 instructions off, frame 0x20 against the original's 0x28 (Android's addvolume is another
+   version, with dr..dA locals and a depth test, so it doesn't carry over) */
 /* A draft, but outside NONMATCHING: FindBestCut matches only while this body is compiled in the file, as cl then
    knows which registers addvolume uses (FAKEMATCH #1649, as ExtractNodes). It differs from the original in its frame
    and registers: the original keeps the node's far corner in locals and three of region->col1 in the slots of depth,
@@ -530,6 +534,7 @@ RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 nodeInde
 }
 
 #ifdef NONMATCHING
+/* (rw4) Under VC6: 370 of 386 instructions off, frame 0x5c against the original's 0x68; not tried further */
 /* Picks at most maxcols colours: every leaf's, if there are few enough, or else the means of maxcols boxes cut out of
    the colour space, each cut taken from the box with the most variance, along the channel that leaves the least.
    Returns the number of colours.
