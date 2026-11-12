@@ -21,7 +21,7 @@ What matched, and why:
 
 Closer: WorldCameraSync (558 -> 153 bytes), RpGeometryCreate (nested tests, the original's flow; 18 instructions),
 RwMatrixRotateOneMinusCosineSine (every float instruction right; only the scheduling of four integer stores left),
-MatrixInvertGeneric (macro-style brackets, 45 -> 12 instructions).
+MatrixInvertGeneric (macro-style brackets, 45 -> 12 instructions), CameraSync (40 -> 9 instructions, the same).
 
 The searches that paid: per-line and per-product bracket forms (`helpers/rw3a/allprod.py`, `unwrap.py`, `lone.py`,
 `cd.py`), statement order inside a case, and initialisation at declaration. Register-only differences (DXT3's two
