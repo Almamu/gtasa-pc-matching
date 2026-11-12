@@ -368,9 +368,9 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     }
 }
 
-/* Two bytes: the original reloads the row stride from its slot into edx at the end of the last loop, cl into ebx. It's
-   static in the SDK object (storage class 3), but cl 13 gives a static that's only called a register convention of its
-   own, so it's external here; and the original keeps its loops, which cl unrolls as for loops, so they're do/while */
+/* Two bytes: the original reloads the row stride from its slot into edx at the end of the last loop, VC6 into ebx. It's
+   static in the SDK object (storage class 3), but VC6 inlines a static into _rwD3D9DecompressDXT5, so it's external
+   here. for loops, a stride local, pImPos[i] and splitting the store don't move the register */
 void
 DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width, RwUInt32 alphazero)
 {

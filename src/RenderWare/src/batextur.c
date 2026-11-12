@@ -557,8 +557,9 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
 }
 
 /* A draft, kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which cl would otherwise
-   drop. The original's size, 7 bytes off: the first failure's return NULL jumps to the last failure's copy, where the
-   original keeps its own in place, as with RwTextureStreamRead (docs/decompiling.md's 9044 rows) */
+   drop. Under VC6 one byte is left: for the texDictList's prev store, the original loads the module's offset into ecx and
+   RwEngineInstance into edx (lea eax, [edx + ecx]), VC6 the other way round. Swapping the sum, a local for the list, the
+   list's two stores written out, the numInstances++ moved above it and == NULL tests didn't move it */
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     textureModule.globalsOffset = offset;
