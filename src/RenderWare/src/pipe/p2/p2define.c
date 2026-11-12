@@ -87,9 +87,9 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
     return numUniqueClusters;
 }
 
-/* FAKEMATCH (#475): ReallocAndFixupSuperBlock, LockPipelineExpandData, _NodeCreate and PipelineTopSort are static in
- * Android and in the SDK's p2define.obj. LockPipelineExpandData and _NodeCreate are drafts, and the others are only
- * called from drafts (RxLockedPipeUnlock and RxPipelineLock), so as statics the matching build would drop them */
+/* FAKEMATCH (#475): ReallocAndFixupSuperBlock, _NodeCreate and PipelineTopSort are static in Android and in the SDK's
+ * p2define.obj. _NodeCreate is a draft, and the others are only called from drafts (RxLockedPipeUnlock), so as statics
+ * the matching build would drop them. LockPipelineExpandData is static again: RxPipelineLock and RxPipelineClone call it */
 RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 {
     void *oldBlock, *newBlock;
@@ -139,13 +139,8 @@ RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
     return FALSE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The only difference, under VC6 as under cl 13, is in the
- * address operands' order: the original writes dstPipe->nodes[i]'s fields through [nodes + offset]
- * (mov [eax + ebx + 0xc], esi) where VC6 gives [offset + nodes], five times in the first loop and twice in each of the
- * others. i[nodes], (dstPipe->nodes)[i], (&dstPipe->nodes[i])->, *(dstPipe->nodes + i), static and != 0 change
- * nothing. */
-RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
+/* The node copy is a memcpy: with a structure assignment VC6 writes the fields after it through [offset + nodes] */
+static RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
 {
     RwInt32 i;
     RwUInt32 *outputs;
@@ -155,7 +150,7 @@ RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
     {
         for (i = srcPipe->numNodes - 1; i >= 0; i--)
         {
-            dstPipe->nodes[i] = srcPipe->nodes[i];
+            memcpy(&dstPipe->nodes[i], &srcPipe->nodes[i], sizeof(RxPipelineNode));
 
             dstPipe->nodes[i].slotClusterRefs = NULL;
             dstPipe->nodes[i].slotsContinue = NULL;
@@ -203,7 +198,6 @@ RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
@@ -255,11 +249,6 @@ static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numCl
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Its compiler gives each strlen a repne scasb, where cl
- * 13 (/O2 /G5) writes a byte loop, so the function comes out 0x301 bytes against 0x2f0 and nothing lines up after the
- * first strlen. The other differences are in register choice: it saves edi with the others on entry and keeps the
- * malloc's result in edx before the test. */
 RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
     RxNodeDefinition *result;
@@ -269,10 +258,13 @@ RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2
 
     source = node->nodeDef;
 
-    destnumcli = source->io.numClustersOfInterest;
-    if (cluster2add != NULL)
+    if (cluster2add == NULL)
     {
-        destnumcli++;
+        destnumcli = source->io.numClustersOfInterest;
+    }
+    else
+    {
+        destnumcli = source->io.numClustersOfInterest + 1;
     }
 
     size = (sizeof(RxNodeDefinition) + rxP2ALIGN(strlen(source->name) + 1) +
@@ -373,7 +365,6 @@ RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2
     RWERRORCORE((E_RW_NOMEM, size));
     return NULL;
 }
-#endif
 
 /* Inlined into RxPipelineNodeCloneDefinition, its only caller */
 static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *clusterDef)

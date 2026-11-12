@@ -159,11 +159,12 @@ static void _insertionsort(RwUInt8 *elements, RwUInt32 numElements, RwUInt32 ele
 }
 
 #ifdef NONMATCHING
-/* Draft: the SDK's p2resort.obj (48 build 9044, the game's bytes) pushes ebx, ebp, esi and edi on entry, where cl
- * pushes esi first for the elements test and the rest after it
- * (docs/symptoms/*saves-registers-and-returns-differently*); and it holds the 4 that caps minKeyIndex in a register and
- * the index in other registers than cl's. PC's _msbitpos returns -1 for 0, it sorts more than 5 elements (Android: 6 or
- * more) and more than 1, and the pop reads the bit first: those match. */
+/* Draft, 182 bytes under VC6 (#1832; 0x254 bytes against 0x260): with the cap on minKeyIndex written as 4 lowered to
+ * numElements - 1 (232 bytes as numElements - 1 raised to 4), VC6 still keeps minKeyIndex in ecx and i in esi where
+ * the original has eax and esi, and the inlined _repartition and _insertionsort differ in a few registers and in the
+ * order of a base and an index. Android's >= 6 / >= 2 tests, the order of the declarations or of i's and minKey's
+ * assignments didn't help. PC's _msbitpos returns -1 for 0, it sorts more than 5 elements (Android: 6 or more) and more
+ * than 1, and the pop reads the bit first: those match. */
 void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elementSize, RwUInt32 elementKeyOffset,
                              RwUInt32 keyLo, RwUInt32 keyHi)
 {
@@ -184,10 +185,10 @@ void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elem
             RwUInt32 i;
             RwUInt32 minKeyIndex, minKey;
 
-            minKeyIndex = numElements - 1;
-            if (minKeyIndex > 4)
+            minKeyIndex = 4;
+            if (numElements - 1 < minKeyIndex)
             {
-                minKeyIndex = 4;
+                minKeyIndex = numElements - 1;
             }
 
             minKey = KEY((RwUInt8 *)elements + minKeyIndex * elementSize);

@@ -1114,6 +1114,7 @@ void CHud::DrawWanted()
 // register use (the size stays on the FPU stack after its store); Android has the variables there
 // Also tried (gc8): Android's offsets set to 0.0f where they're declared (with and without the sniper branch's own
 // store), the offsets declared first, the texture first, each local in its own declaration and the zero stores apart.
+// Also tried (p2c, 2026-11-12): each repeated half-size or half-screen product bracketed at all its sites at once.
 void CHud::DrawCrossHairs()
 {
     CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;

@@ -5034,6 +5034,8 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
 // parentheses, casts, pPlane against vp.pVehicle and the declarations' order changed nothing or made it worse.
 // ProcessPlayerJet has the same difference. Also tried (2026-11-11): the parentheses search, 1-6 valued-local probes,
 // `* (1.0f / 255.0f)`, the literal reciprocal, double division, a local for the engine flag, vp.pVehicle for it
+// Also tried (p2c, 2026-11-12): `(float)` casts on either ratio, `* (1 / 255.0f)`, the engine test as
+// `bRecording || ...`, bracketed, `== TRUE` or a ternary, and every `/ 255.0f` (or every argument) bracketed at once.
 void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -6186,6 +6188,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
 // brake ratio, and masks it (and eax, 0xffffff01) before it stores the accel ratio, where this does both later. A local
 // or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing (the parentheses
 // search too, 2026-11-11)
+// Also tried (p2c, 2026-11-12): every `/ 255.0f` (or every argument quotient) bracketed at once: still 14 bytes.
 void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 {
     CPlane *pPlane;

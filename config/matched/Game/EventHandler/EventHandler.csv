@@ -33,6 +33,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b8190,src/Game/EventHandler/EventHandler.cpp,?GetMoveState@CEventPotentialWalkIntoPed@@QBE?BHXZ,matching,16,90,,,,
 4b8270,src/Game/EventHandler/EventHandler.cpp,?GetTargetPosAtSpotTime@CEventAcquaintancePedHateBadlyLit@@QBEABVCVector@@XZ,matching,16,90,,,,
 4b8280,src/Game/EventHandler/EventHandler.cpp,?GetVehicle@CEventKnockOffBike@@QBEPBVCVehicle@@XZ,matching,16,90,,,,
+4b82a0,src/Game/EventHandler/EventHandler.cpp,?GetDraggingPed@CEventKnockOffBike@@QBEPAVCPed@@XZ,matching,16,90,,,,
 4b82b0,src/Game/EventHandler/EventHandler.cpp,?GetWasDriver@CEventKnockOffBike@@QBE_NXZ,matching,16,90,,,,
 4b82c0,src/Game/EventHandler/EventHandler.cpp,?GetWeaponUsed@CEventKnockOffBike@@QAE?AW4eWeaponType@@XZ,matching,16,90,,,,
 4b8480,src/Game/EventHandler/EventHandler.cpp,?GetFireRadius@CEventPotentialWalkIntoFire@@QBEMXZ,matching,16,90,,,,

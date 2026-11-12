@@ -211,99 +211,107 @@ const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream)
 }
 
 #ifdef NONMATCHING
-/* Draft: the SDK's rwstring.obj has the game's bytes, and the code is the same, but its compiler gives the frame one more
-   slot (0x9c against 0x94..0x98, with the length, the result and the error structure each on their own) and places the
-   bad-version error block straight after the loop, before the two string readers, where cl 13 puts it last */
-#define rwSTRINGBUFFERSIZE 64
-
-static RwChar *StringStreamReadAscii(RwChar *string, RwStream *stream, RwUInt32 length)
+/* Draft: the SDK's rwstring.obj has the game's bytes. Android's StringStreamRead and UnicodeStringStreamRead, which the
+   original inlines, with PC's version check: under VC6 that's the original's size (0x270), but its frame is one slot
+   short (0x98 against 0x9c). The original gives the bad version's error structure a slot of its own, shared with the
+   reader's baseString, and the readers' errors another; VC6 shares one between all three. It also places the
+   bad-version block straight after the loop, before the readers, where VC6 puts it last. Android's switch (sub, not
+   cmp), the version test with the arms the other way round and the three locals in any order didn't change that */
+static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length)
 {
-    RwChar buffer[rwSTRINGBUFFERSIZE];
-    RwChar *result = string;
-    RwChar *dst;
+    char multiByteString[64];
+    RwChar *baseString;
 
-    if (!result)
+    if (!nativeString)
     {
-        result = (RwChar *)RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
-        if (!result)
+        nativeString = (RwChar *)RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
+        if (!nativeString)
         {
             RWERRORCORE((E_RW_NOMEM, length));
             return NULL;
         }
     }
 
-    dst = result;
+    baseString = nativeString;
+
     while (length > 0)
     {
-        RwUInt32 size = length > rwSTRINGBUFFERSIZE ? rwSTRINGBUFFERSIZE : length;
+        RwUInt32 bytesToRead;
         RwUInt32 i;
 
-        if (RwStreamRead(stream, buffer, size) != size)
+        bytesToRead = (length > (RwUInt32)sizeof(multiByteString)) ? (RwUInt32)sizeof(multiByteString) : length;
+
+        if (RwStreamRead(stream, multiByteString, bytesToRead) != bytesToRead)
         {
             return NULL;
         }
 
-        length -= size;
-        for (i = 0; i < size; i++)
+        length -= bytesToRead;
+
+        for (i = 0; i < bytesToRead; i++)
         {
-            dst[i] = buffer[i];
+            nativeString[i] = multiByteString[i];
         }
-        dst += size;
+
+        nativeString += bytesToRead;
     }
 
-    return result;
+    return baseString;
 }
 
-static RwChar *StringStreamReadUnicode(RwChar *string, RwStream *stream, RwUInt32 length)
+static RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length)
 {
-    RwUInt16 buffer[rwSTRINGBUFFERSIZE];
-    RwBool allocated = FALSE;
-    RwChar *result = string;
-    RwChar *dst;
+    RwUInt16 uniCodeString[64];
+    RwBool mallocced = FALSE;
+    RwChar *baseString;
 
-    if (!result)
+    if (!nativeString)
     {
-        result = (RwChar *)RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
-        if (!result)
+        nativeString = (RwChar *)RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
+        if (!nativeString)
         {
             RWERRORCORE((E_RW_NOMEM, length));
             return NULL;
         }
-        allocated = TRUE;
+        mallocced = TRUE;
     }
 
-    dst = result;
+    baseString = nativeString;
+
     while (length > 0)
     {
-        RwUInt32 size = length > sizeof(buffer) ? sizeof(buffer) : length;
+        RwUInt32 bytesToRead;
         RwUInt32 i;
+        RwUInt32 CharCount;
 
-        if (RwStreamRead(stream, buffer, size) != size)
+        bytesToRead = (length > (RwUInt32)sizeof(uniCodeString)) ? (RwUInt32)sizeof(uniCodeString) : length;
+
+        if (RwStreamRead(stream, uniCodeString, bytesToRead) != bytesToRead)
         {
-            if (allocated)
+            if (mallocced)
             {
-                RwFree(result);
+                RwFree(baseString);
             }
             return NULL;
         }
 
-        length -= size;
-        size >>= 1;
-        for (i = 0; i < size; i++)
+        length -= bytesToRead;
+
+        CharCount = bytesToRead >> 1;
+        for (i = 0; i < CharCount; i++)
         {
-            dst[i] = (RwChar)buffer[i];
+            nativeString[i] = (RwChar)uniCodeString[i];
         }
-        dst += size;
+
+        nativeString += CharCount;
     }
 
-    return result;
+    return baseString;
 }
 
 RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream)
 {
-    RwUInt32 type;
-    RwUInt32 length;
-    RwUInt32 version;
+    RwUInt32 type, length, version;
 
     while (_rwStreamReadChunkHeader(stream, &type, &length, &version, NULL))
     {
@@ -315,12 +323,12 @@ RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream)
 
         if (type == rwID_STRING)
         {
-            return StringStreamReadAscii(string, stream, length);
+            return StringStreamRead(string, stream, length);
         }
 
         if (type == rwID_UNICODESTRING)
         {
-            return StringStreamReadUnicode(string, stream, length);
+            return UnicodeStringStreamRead(string, stream, length);
         }
 
         if (!RwStreamSkip(stream, length))

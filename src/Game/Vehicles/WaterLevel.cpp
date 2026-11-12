@@ -2978,6 +2978,7 @@ extern "C"
 // the same instructions, with RenderAndEmptyRenderBuffer inlined as in the original, but the original keeps TimeAngle
 // in another stack slot and loads fAlphaA before aAlphaFade[nCurrentSlice + 1] for the second vertex; swapping the
 // product's operands or the declarations changes nothing
+// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
 void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fWidthA,
                                     float &fWidthB, float &fAlphaA, float &fAlphaB, float &fWakeZ)
 {

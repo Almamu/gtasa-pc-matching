@@ -313,23 +313,23 @@ RwD3D9VertexBufferManagerChangeDefaultSize(RwUInt32 defaultSize)
     DefaultVBSize = defaultSize;
 }
 
-#ifdef NONMATCHING
-/* The original reads CurrentDynamicVertexBufferManager after the four stores of 0 and resets it with an immediate 0,
-   where cl loads and increments it ahead of the stores (static or extern) and stores the 0 it keeps in eax */
+/* A loop over the offsets: written out as four stores, VC6 loads and increments CurrentDynamicVertexBufferManager ahead
+   of them and resets it with the 0 it keeps in eax */
 void
 _rwD3D9DynamicVertexBufferManagerForceDiscard(void)
 {
-    OffSetDynamicVertexBufferManager[0] = 0;
-    OffSetDynamicVertexBufferManager[1] = 0;
-    OffSetDynamicVertexBufferManager[2] = 0;
-    OffSetDynamicVertexBufferManager[3] = 0;
+    RwUInt32 n;
+
+    for (n = 0; n < MAX_DYNAMIC_VERTEX_BUFFER_MANAGER; n++)
+    {
+        OffSetDynamicVertexBufferManager[n] = 0;
+    }
 
     if (++CurrentDynamicVertexBufferManager >= MAX_DYNAMIC_VERTEX_BUFFER_MANAGER)
     {
         CurrentDynamicVertexBufferManager = 0;
     }
 }
-#endif
 
 void
 RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer);
@@ -464,15 +464,13 @@ D3D9DynamicVertexBufferManagerCreate(void)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* Two places: the pool argument is `not`, `shr 15`, `and 2` in the original and `shr 15`, `not`, `and 2` here (the
-   condition either way round), with eax and ecx swapped around it, and cl stores the new entry as
-   DynamicVertexBufferList before setting its next, where the original sets next first */
+/* The pool is worked out in a local of its own, just before the call */
 RwBool
 RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
 {
     _rwD3D9DynamicVertexBuffer *currentVertexBuffer;
     _rwD3D9DynamicVertexBuffer *freeVertexBuffer = NULL;
+    D3DPOOL pool;
 
     /* An unused one of this size, or the biggest unused one smaller than it */
     currentVertexBuffer = DynamicVertexBufferList;
@@ -514,9 +512,16 @@ RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
         DynamicVertexBufferList = freeVertexBuffer;
     }
 
-    if (D3D_OK != IDirect3DDevice9_CreateVertexBuffer(_RwD3DDevice, size, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, 0,
-                                                      !(_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ?
-                                                          D3DPOOL_SYSTEMMEM : D3DPOOL_DEFAULT,
+    if (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
+    {
+        pool = D3DPOOL_DEFAULT;
+    }
+    else
+    {
+        pool = D3DPOOL_SYSTEMMEM;
+    }
+
+    if (D3D_OK != IDirect3DDevice9_CreateVertexBuffer(_RwD3DDevice, size, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, 0, pool,
                                                       (LPDIRECT3DVERTEXBUFFER9 *)vertexBuffer, NULL))
     {
         return FALSE;
@@ -529,7 +534,6 @@ RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void **vertexBuffer)
 
     return TRUE;
 }
-#endif
 
 void
 RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
@@ -554,7 +558,9 @@ RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
 #ifdef NONMATCHING
 /* Registers: the original loads CurrentDynamicVertexBufferManager into ebp on entry and vertexSize into ecx, and keeps
    them, where cl keeps vertexSize in ebp and reloads the manager's index where it's used, so the registers and the
-   order differ throughout */
+   order differ throughout. Under VC6 it's the same (62 instructions of 118 off by nd.py); the discard case first gives
+   the original's branch order (88 off the other way round). A non-static index, n declared at the top, a while loop
+   and lockSize assigned apart change nothing */
 RwBool
 RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **vertexBufferOut,
                               void **vertexDataOut, RwUInt32 *baseIndexOut)
@@ -625,16 +631,7 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
 
     vertexBuffer = DynamicVertexBufferManager[CurrentDynamicVertexBufferManager];
 
-    if (offset)
-    {
-        hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, offset, lockSize, vertexDataOut,
-                                         D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
-
-        OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = newOffset;
-
-        *baseIndexOut = offset / vertexSize;
-    }
-    else
+    if (offset == 0)
     {
         hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, 0, lockSize, vertexDataOut,
                                          D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
@@ -642,6 +639,15 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
         OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = lockSize;
 
         *baseIndexOut = 0;
+    }
+    else
+    {
+        hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, offset, lockSize, vertexDataOut,
+                                         D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
+
+        OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = newOffset;
+
+        *baseIndexOut = offset / vertexSize;
     }
 
     *vertexBufferOut = DynamicVertexBufferManager[CurrentDynamicVertexBufferManager];

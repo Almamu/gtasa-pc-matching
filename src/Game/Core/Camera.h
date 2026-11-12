@@ -564,12 +564,8 @@ public:
     float m_fAlphaDuringInterPol;  // 0x100
     float m_fBetaDuringInterPol;  // 0x104
     float m_fBetaSpeedAtStartInter;  // 0x108: StartTransition
-#ifdef NONMATCHING
     float m_fBetaWhenInterPol;  // 0x10c
     float m_fFOVWhenInterPol;  // 0x110: Process
-#else
-    uint8 _pad10c[0x114 - 0x10c];  // 0x10c: not declared yet
-#endif
     float m_fFOVSpeedAtStartInter;  // 0x114: StartTransition
     float m_fStartingBetaForInterPol;  // 0x118
     float m_fStartingAlphaForInterPol;  // 0x11c
@@ -605,11 +601,7 @@ public:
 #endif
     CQueuedMode PlayerWeaponMode;  // 0x830
     CVector m_PreviousCameraPosition;  // 0x83c: Init
-#ifdef NONMATCHING
     CVector m_RealPreviousCameraPosition;  // 0x848: Process
-#else
-    uint8 _pad848[0x854 - 0x848];  // 0x848: not declared yet
-#endif
     CVector m_cvecAimingTargetCoors;  // 0x854
     CVector m_vecFixedModeVector;  // 0x860
     CVector m_vecFixedModeSource;  // 0x86c
@@ -621,13 +613,9 @@ public:
     CVector m_cvecSourceSpeedAtStartInter;  // 0x8b4
     CVector m_cvecTargetSpeedAtStartInter;  // 0x8c0
     CVector m_cvecUpSpeedAtStartInter;  // 0x8cc
-#ifdef NONMATCHING
     CVector m_vecSourceWhenInterPol;  // 0x8d8: Process
     CVector m_vecTargetWhenInterPol;  // 0x8e4
     CVector m_vecUpWhenInterPol;  // 0x8f0
-#else
-    uint8 _pad8d8[0x8fc - 0x8d8];  // 0x8d8: not declared yet
-#endif
     CVector m_vecClearGeometryVec;  // 0x8fc: AvoidTheGeometry
     CVector m_vecGameCamPos;  // 0x908
     CVector SourceDuringInter;  // 0x914
@@ -755,10 +743,7 @@ public:
     void CalculateDerivedValues(bool bMirror, bool bUpdateOrientation);
     void Init();
     void Process();
-#ifdef NONMATCHING
-    // only drafts use it (see CCam's)
     void CamControl();
-#endif
     void ProcessFade();
     void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();

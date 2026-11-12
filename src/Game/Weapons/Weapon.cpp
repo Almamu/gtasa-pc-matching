@@ -1985,6 +1985,9 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEnt
 // Also tried (#39, 2026-11-11): the call-argument parentheses search, 1 to 8 extra valued locals, 0.2f first or in the
 // middle, `- -box`, the CVector sum's .y, a `const CVector &seat` local (with the box first), and the x and z arguments
 // written the other way round.
+// Also tried (p2c, 2026-11-12): the seat and box sum grouped either way, 0.2f first or second, `(seat + box).y` CVector
+// sums, `[1]` indexing, and every random term, seat term, range product and move-speed product bracketed at all its
+// sites at once: still 4 bytes.
 bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
 {
     CVector vecShotVector, vecShotOrigin, vecFlashOrigin;
@@ -2845,6 +2848,9 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 // Also tried (#39, 2026-11-11): the call-argument parentheses search, parentheses round the division or its divisor,
 // 1 to 7 extra valued locals, a while loop, i set before the division, BestOne set after it, a ShotLength local,
 // `vecShot` through FromSubtract or declared then assigned, and leaving the file's other drafts out one at a time.
+// Also tried (p2c, 2026-11-12): the second Magnitude, the whole quotient or both Magnitudes bracketed, vecShot for
+// FindObjectsInRange's radius, `i = 0` as its own statement before or after the division, `++i`, an `if (nNum > 0)`
+// guard, `* (1.0f / ...)` and `vecShot.z /`: still 10 bytes.
 void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
     CEntity *ppResults[16];
