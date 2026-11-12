@@ -1828,7 +1828,10 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
    edi / cmp eax, edi), where VC6 tests eax and clears edi after the jump. The way back to the old mode tested through
    result, with the window changes last, gives the original's block order; written with the window changes in the
    restore's success arm, VC6 lays them out first. Both SetWindowPos calls pass rect.bottom as y, as the original does
-   (SWP_NOMOVE ignores it) */
+   (SWP_NOMOVE ignores it). Tried without a change: result initialised apart from its declaration, set FALSE in each
+   failing arm, set from D3D9RestoreVideoMemory's value, tested as == FALSE or != TRUE, or TRUE at first; the Reset's
+   result in an hr local, or tested as !FAILED, >= D3D_OK; the window changes under if (result); oldPresent copied apart
+   from its declaration; the restore __inline or __forceinline, with its hr initialised apart or at its top */
 RwBool
 RwD3D9ChangeVideoMode(RwInt32 modeIndex)
 {
