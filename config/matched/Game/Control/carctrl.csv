@@ -109,7 +109,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 429090,src/Game/Control/carctrl.cpp,?SteerAIBoatWithPhysicsCirclingPlayer@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,624,90,,,,
 429300,src/Game/Control/carctrl.cpp,?TriggerDogFightMoves@CCarCtrl@@SAXPAVCVehicle@@0@Z,matching,544,90,,,,
 429520,src/Game/Control/carctrl.cpp,?TestWhetherToFirePlaneGuns@CCarCtrl@@SAXPAVCVehicle@@PAVCEntity@@@Z,matching,224,90,,,,
-429600,src/Game/Control/carctrl.cpp,?PossiblyFireHSMissile@CCarCtrl@@SAXPAVCVehicle@@PAVCEntity@@@Z,nonmatching,384,90,,,,
+429600,src/Game/Control/carctrl.cpp,?PossiblyFireHSMissile@CCarCtrl@@SAXPAVCVehicle@@PAVCEntity@@@Z,matching,384,90,,,,
 429780,src/Game/Control/carctrl.cpp,?GetAIPlaneToAttackPlayer@CCarCtrl@@SAXPAVCAutomobile@@@Z,matching,272,90,,,,
 429890,src/Game/Control/carctrl.cpp,?GetAIPlaneToDoDogFight@CCarCtrl@@SAXPAVCAutomobile@@@Z,matching,480,90,,,,
 429a70,src/Game/Control/carctrl.cpp,?FlyAIHeliInCertainDirection@CCarCtrl@@SAXPAVCHeli@@MM_N@Z,matching,3008,90,,,,

@@ -2161,17 +2161,16 @@ void CCarCtrl::TestWhetherToFirePlaneGuns(CVehicle *pPlane, CEntity *pTargetEnti
     }
 }
 
-#ifdef NONMATCHING
-// Android's text, with GetMatrix() (m_pMat directly was 122 bytes off). 5 bytes differ: the original issues the fsqrt of
-// Distance before the first timer quotient's shr (cl after). Not moved by: brackets (pg.py, pg2.py), valued locals 1 to
-// 8, the timer test turned round, CMaths::Sqrt, Distance assigned apart, any draft block left out
+// Android's text, with GetMatrix() (m_pMat directly was 122 bytes off)
 void CCarCtrl::PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity)
 {
     if (pTargetEntity)
     {
         CVector VecToTarget = pTargetEntity->GetPosition() - pPlane->GetPosition();
 
-        float Distance = VecToTarget.Magnitude();
+        // FAKEMATCH (#2081): VecToTarget.Magnitude() as PR #2019's Vector.h writes it (the squared length bracketed);
+        // with #2019 on main, Android's VecToTarget.Magnitude() matches here
+        float Distance = CMaths::Sqrt((VecToTarget.MagnitudeSqr()));
 
         if (CTimer::GetTimeInMilliseconds() / 2000 != CTimer::GetPreviousTimeInMilliseconds() / 2000)
         {
@@ -2190,7 +2189,6 @@ void CCarCtrl::PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity)
         }
     }
 }
-#endif
 
 void CCarCtrl::GetAIPlaneToAttackPlayer(CAutomobile *pVeh)
 {
