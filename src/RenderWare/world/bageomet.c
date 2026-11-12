@@ -86,8 +86,12 @@ RwBool GeometryAnnihilate(RpGeometry *geometry)
     return TRUE;
 }
 
+/* One result local, returned once: its own copy is the same either way, but with a return in each arm VC6 inlines
+   it into RpGeometryStreamRead's failures differently (0x5a0 bytes against the original's 0x540; 0x4fa like this) */
 RwBool RpGeometryDestroy(RpGeometry *geometry)
 {
+    RwBool result = TRUE;
+
     if (geometry->refCount - 1 <= 0)
     {
         if (geometry->repEntry)
@@ -97,12 +101,14 @@ RwBool RpGeometryDestroy(RpGeometry *geometry)
 
         geometry->refCount--;
 
-        return GeometryAnnihilate(geometry);
+        result = GeometryAnnihilate(geometry);
+    }
+    else
+    {
+        geometry->refCount--;
     }
 
-    geometry->refCount--;
-
-    return TRUE;
+    return result;
 }
 
 RpGeometry *RpGeometryTransform(RpGeometry *geometry, const RwMatrix *matrix)
@@ -1010,7 +1016,13 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 /* bamateri.c's */
 void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
 
-/* Draft: the SDK's compiler (48 build 9044) inlined RpGeometryDestroy at every failure, but GeometryAnnihilate at only
+/* (rw8) Under VC6, with RpGeometryDestroy returning one result local: 0x4fa bytes against 0x540 (0x5a0 before), 55
+   instructions off (from 236). Only the bad material list version's failure differs: the original inlines
+   GeometryAnnihilate there and shares the RWERROR's RwErrorSet with the first version check; VC6 calls it (as at the
+   RpGeometryUnlock failure, where the original calls it too). GeometryAnnihilate static, __inline or static
+   __inline, RpGeometryDestroy with the result set in each arm, and the version test written positively change
+   nothing. The older notes below are cl 13's and 9044's.
+   Draft: the SDK's compiler (48 build 9044) inlined RpGeometryDestroy at every failure, but GeometryAnnihilate at only
    three of them, each calling RpGeometryLock rather than inlining it, and calls GeometryAnnihilate from the fourth (the
    _rpMaterialListStreamRead, plugin and RpGeometryUnlock failures). It also keeps four copies of the destroy where cl
    merges every identical one: the AddMorphTargets, prelight and morph target failures share one, the texture coordinate
