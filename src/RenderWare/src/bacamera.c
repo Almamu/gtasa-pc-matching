@@ -87,6 +87,8 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 }
 
 #ifdef NONMATCHING
+/* (rw6a) Planes 0 and 1's statements in every order (normal, distance, closest flags) and the closest flags ahead of
+   the distance in planes 2-5: none better than this order */
 /* (rw3b) A per-site search over every RwV3dDotProduct here (all six term orders, three bracket shapes, operands
    swapped) leaves the 23 bytes unchanged: VC6 orders these terms itself */
 /* 23 bytes off under VC6: the operands of three products in the dot products (plane 0's x and z terms, and one in plane
@@ -297,6 +299,8 @@ void CameraBuildParallelClipPlanes(RwCamera *camera)
 }
 
 #ifdef NONMATCHING
+/* (rw6a) The first scale as `scale = x; scale *= -0.5f;`, `-0.5f * x`, `x / -2.0f`, `-(x * 0.5f)` (adds an fchs)
+   or passed straight to RwV3dScale (18): the -0.5f multiply stays ahead of the frame's loads */
 /* (rw5a) Per-term operand order and brackets in the three dot products (1728 forms each, with RwV3dDotProductMacro):
  * the vVector dots don't react; only the at/pos dot's z term can be moved (19 -> 16 instructions with arbitrary
  * brackets, not kept). */
@@ -342,6 +346,8 @@ RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
     return camera;
 }
 
+/* (rw6a) CameraBuildPerspViewMatrix's declarations and first statements in every order (scale, cameraLTM, viewMatrix;
+   initialised or assigned), at.x unbracketed (11) and pos.z first (22): no change (9) */
 /* As CameraBuildParallelViewMatrix, in the inlined CameraBuildPerspViewMatrix: 0x1a0 bytes against cl's 0x175.
  * (rw3a, VC6) 40 -> 9 instructions by nd.py with the view offsets' products written with each operand bracketed, as an
  * SDK macro expands them, and at.x bracketed where it's copied to right.z (both FAKEMATCH-style brackets, in

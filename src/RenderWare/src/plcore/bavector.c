@@ -118,6 +118,9 @@ static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32
 static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 
 #ifdef NONMATCHING
+/* (rw6a) A batch over the loop (while, for, a guarded do-while, `numPoints-- > 0`), the steps' order, the locals at
+   function level and four forms of the pos sums (accumulated then stored, in the stores, pos first, added into the
+   images): VC6 keeps the steps in the body (10) */
 /* (rw4) VectorMultPoints is 10 instructions off with VectorMultVectors' form (products bracketed as the SDK macros write
    them, `while (--numPoints >= 0)`) and VectorMultPoint's bracketed sums: everything matches except that VC6 schedules
    the two pointer steps and the count's dec into the middle of the body, where the original has them after the last
