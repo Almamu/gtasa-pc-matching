@@ -2438,7 +2438,12 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 // bytes of frame). Android's pPed local is 132 bytes off; the original's if/else storing each arm was 181. Also tried:
 // separate loops for accountedPeds before or after, the stores in either order, the Set after the pointer, and (gc7)
 // a while, a do/while and a for with no initialiser, i unsigned or declared first, a ternary (the frame comes right, 133),
-// NULL stored first, nested ifs, and the arms through a reference.
+// NULL stored first, nested ifs, and the arms through a reference. (gd1) The original's whole shape (accountedPeds
+// cleared first with rep stosd, then each arm storing nearbyPeds[i] and ppNearbyPeds[i] read again after the call)
+// comes from a clearing loop ahead of an if/else one, but cl still steps a pointer into ppNearbyPeds with a counter in
+// memory (0xf6 bytes, 181 differing) with i as int, int16 or uint8, the arrays declared the other way round, i declared
+// in the for, a memset, or ppNearbyPeds as CPed **. Reading GetNearbyPeds() each time steps an offset into the
+// intelligence instead, and the frame comes right (0x80), but it reloads the intelligence pointer every time.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
