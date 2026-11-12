@@ -2091,6 +2091,10 @@ CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (gp3c batch, ~90 variants) Android's `IsSunbather(...) == true` and its PAUSE block (`if (bShouldLoadSunbatheAnims)
+// return PAUSE; return NULL;`), no rand local, the type chain as nested if/else, m_bBathing after
+// ShouldLoadSunbatheAnims, RequestModel(index + 25575) with `== false`, all combinations, plus generators: registers
+// unchanged (27 normalised) or worse
 // Register allocation only (1 byte short): the original keeps GetRandomTrueFalse's result in eax and the anim
 // blocks' pointers in ecx and eax, their indexes in edx and ecx, where cl here uses ecx, then edx and ecx, eax and
 // edx (an `add eax, imm32` one byte shorter). Tried: no local for the unused rand, `m_nPedType` and `m_nModelIndex`

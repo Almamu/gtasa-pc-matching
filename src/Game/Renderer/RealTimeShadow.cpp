@@ -284,11 +284,8 @@ void CShadowCamera::InvertRaster()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 }
 
-#ifdef NONMATCHING
-// As Android has it, and this binary's isn't the same: 0x1b5 bytes against 0x1d0, in another register and frame.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// PC's differs from Android's: the two colours are statics (8d5218, 8d521c), the step is (end - start) / Height added
+// each line, the lines stop short of Height and the right end is at Width - 1
 RwRaster *CShadowCamera::MakeGradientRaster()
 {
     if (!m_pShadowCamera)
@@ -305,7 +302,7 @@ RwRaster *CShadowCamera::MakeGradientRaster()
     const int Width = RwRasterGetWidth(pRaster);
     const int Height = RwRasterGetHeight(pRaster);
 
-    if (Height <= 0)
+    if (Height < 1)
         return NULL;
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
@@ -317,14 +314,14 @@ RwRaster *CShadowCamera::MakeGradientRaster()
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
 
-        int startColor = 128;
-        int endColor = 64;
+        static int startColor = 128;
+        static int endColor = 64;
 
-        const float stepColor = (startColor - endColor) / (float)Height;
+        const float stepColor = (float)(endColor - startColor) / Height;
 
         float currColor = startColor;
 
-        for (int y = 0; y <= Height; y++)
+        for (int y = 0; y < Height; y++)
         {
             const int col = currColor;
 
@@ -334,7 +331,7 @@ RwRaster *CShadowCamera::MakeGradientRaster()
             RwIm2DVertexSetRecipCameraZ(v0, RecipCamZ);
             RwIm2DVertexSetIntRGBA(v0, col, col, col, col);
 
-            RwIm2DVertexSetScreenX(v1, Width);
+            RwIm2DVertexSetScreenX(v1, Width - 1);
             RwIm2DVertexSetScreenY(v1, y);
             RwIm2DVertexSetScreenZ(v1, VertZ);
             RwIm2DVertexSetRecipCameraZ(v1, RecipCamZ);
@@ -342,7 +339,7 @@ RwRaster *CShadowCamera::MakeGradientRaster()
 
             RwIm2DRenderLine_BUGFIX(vertex, 2, 0, 1);
 
-            currColor -= stepColor;
+            currColor += stepColor;
         }
 
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
@@ -355,7 +352,6 @@ RwRaster *CShadowCamera::MakeGradientRaster()
 
     return pRaster;
 }
-#endif
 
 void CShadowCamera::ApplyAlphaMapToRaster()
 {

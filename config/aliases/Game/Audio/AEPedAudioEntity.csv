@@ -9,7 +9,7 @@ name,label
 ?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,_ZN15CAESoundManager15RequestNewSoundEP8CAESound
 ?StopSoundAndForget@CAETwinLoopSoundEntity@@QAEXXZ,_ZN22CAETwinLoopSoundEntity18StopSoundAndForgetEv
 ?UpdateTwinLoopSound@CAETwinLoopSoundEntity@@QAEXVCVector@@MM@Z,sub_4f29a0
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,_ZN14CAEAudioEntity20m_pAudioEventVolumesE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 _AudioEngine,AudioEngine

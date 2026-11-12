@@ -17,7 +17,7 @@ name,label
 ?ResolveProbability@CAEAudioUtility@@SAEM@Z,_ZN15CAEAudioUtility18ResolveProbabilityEf
 ?StopSoundAndForget@CAESound@@QAEXXZ,_ZN8CAESound18StopSoundAndForgetEv
 ?gCollisionLookup@@3PAY03HA,unk_8ad908
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,_ZN14CAEAudioEntity20m_pAudioEventVolumesE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?miBballCol@@3GA,_miBballCol

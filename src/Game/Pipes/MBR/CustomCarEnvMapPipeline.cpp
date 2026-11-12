@@ -1320,6 +1320,10 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
 }
 
 #ifdef NONMATCHING
+// (gp3c batch, ~70 variants) pDstData read at the top / inside the block / through ppSrcData+ppDstData locals, x memcpy
+// plain, in its own block, with casts, writing through the slot, or through a static / inline / __forceinline copy
+// helper, x a return inside the block: offsetInObject stays in edi (13 normalised, same as this). Generators
+// (sink/hoist/tail/else/swap/lone/probe 1-8): nothing
 // All but the register of offsetInObject: the original has ebp, and pushes edi only around the memcpy, where this keeps it in edi
 // (and pops esi before the store of fakeEnvMapPipeMatData). Android's text, and it with the pointers read through ppDstData, are
 // further off

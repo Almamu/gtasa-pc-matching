@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+403d60,src/Game/Buildings/Building.cpp,??_H@YGXPAXIHP6EPAX0@Z@Z,equivalent,48,90,,,,
+403d90,src/Game/Buildings/Building.cpp,?GetNumRefs@CBaseModelInfo@@QAEHXZ,matching,16,90,,,,
 403db0,src/Game/Buildings/Building.cpp,?SetTypeBuilding@CEntity@@QAEXXZ,matching,16,90,,,,
 403dc0,src/Game/Buildings/Building.cpp,?SetUsesCollision@CEntity@@QAEX_N@Z,matching,32,90,,,,
 403df0,src/Game/Buildings/Building.cpp,?GetBuildingPool@CPools@@SAAAV?$CPool@VCBuilding@@V1@@@XZ,matching,16,90,,,,

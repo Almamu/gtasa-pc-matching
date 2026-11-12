@@ -160,6 +160,11 @@ UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
     return FadeVal;
 }
 
+// (gp3c batch, ~220 variants) HUD_X as (v)*(W/640), with a (float) cast, scale first, unbracketed, `v * W / 640`,
+// crossed with centreX forms (each operand order, bracketed halves, `/ 2`, a half local, centreX built in two
+// statements, a left-edge local before/after width, width written out at each use, everything in one statement, the x
+// term's factors in each order or bracketed): 40 * scale still comes before 0.5 * width; the one-statement form is 5
+// (factors width out), all others 7-8 vs this 7
 // Not under NONMATCHING, unlike the file's other drafts, so that cl sees its body: DrawRadarMask holds a loop counter in edx
 // across the call, which only works with the callee defined earlier in the file. It isn't linked, as it's still in asm.
 // The map's half matches. The radar's has the right operations and constants, but the original keeps the scale on the x87
@@ -957,9 +962,8 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     return rt;
 }
 
-// The aligned frame comes from something 8-byte aligned: only an alignment on radarCorners gave it here, so that's a
-// guess. Both CVector2Ds are aligned in the original. Counting the corners in with num++ (rather than num = 4) and
-// prevClip set before the count keep pVerts in ebx and num in edi, as the original has them.
+// Two statements differ from Android's: prevClip is set before num's increment after the first clip, and the corners
+// are copied with pClipVerts[num++] where Android copies pClipVerts[i] and sets num = 4 after the loop
 int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
 {
     int32 i, j;
@@ -967,7 +971,7 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
     int32 num = 0;
     bool bInsideRadar[4];
     int32 prevClip = -1, beforeClip, afterClip;
-    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
+    CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
                                  CVector2D(-1.0f, -1.0f)};
 
     for (i = 0; i < 4; i++)
@@ -1081,9 +1085,8 @@ void CRadar::CalculateCachedSinCos()
 
 void CRadar::DrawRadarMask()
 {
-    // FAKEMATCH (#916): the original's frame is aligned to 8 bytes, and this is the only way found to get that
-    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f),
-                                                      CVector2D(1.0f, -1.0f), CVector2D(-1.0f, -1.0f)};
+    CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f), CVector2D(1.0f, -1.0f),
+                                 CVector2D(-1.0f, -1.0f)};
     CVector2D screenPt[8];
     CVector2D radarPt;
     int32 i, j;

@@ -587,9 +587,7 @@ void CHeli::ProcessFlyingCarStuff()
             fMag = CMaths::Sqrt(vecCameraOffset.MagnitudeSqr());
             vecCameraOffset /= CMaths::Max(0.01f, fMag);
 
-            // FAKEMATCH (#1776): without the parentheses round the call, the dot product's dead values go `fstp st(1)`
-            // where the original has `fxch st(1); fstp st(0)`
-            if (CMaths::Abs((DotProduct(vecCameraOffset, vecRotorRight))) > 0.95f)
+            if (CMaths::Abs(DotProduct(vecCameraOffset, vecRotorRight)) > 0.95f)
             {
                 m_VehicleAudioEntity.AddAudioEvent(94, 0.0f);
                 PropRotate = m_aWheelPitchAngles[1];
@@ -659,11 +657,10 @@ void CHeli::PreRender()
         m_fMainRotorAngle += 2.0f * PI;
 
     // FAKEMATCH (#871): Android has one statement with `?:`, which tests before it multiplies
-    float fRearRotorStep = CTimer::GetTimeStep() * m_aWheelAngularVelocity[1];
     if (GetModelIndex() == 417)
-        m_fRearRotorAngle -= fRearRotorStep * 2.0f;
+        m_fRearRotorAngle -= CTimer::GetTimeStep() * m_aWheelAngularVelocity[1] * 2.0f;
     else
-        m_fRearRotorAngle -= fRearRotorStep * 2.3f;
+        m_fRearRotorAngle -= CTimer::GetTimeStep() * m_aWheelAngularVelocity[1] * 2.3f;
     while (m_fRearRotorAngle > 2.0f * PI)
         m_fRearRotorAngle -= 2.0f * PI;
 

@@ -87,9 +87,12 @@ public:
     }
 };
 
+// The returned sum is in parentheses (as RenderWare's RwV3dDotProductMacro has it): with them eighteen matched functions
+// no longer need parentheses round their DotProduct calls, and Android's own text matches in LiesInsideBoundingBox,
+// ComputeRouteRoundSmallCar and CAutomobile::ProcessControl (docs/symptoms, "a bracketed DotProduct")
 inline float DotProduct(const CVector &v1, const CVector &v2)
 {
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
 }
 
 inline bool operator==(const CVector &v1, const CVector &v2)
