@@ -852,6 +852,9 @@ void CMessages::AddMessageJumpQWithString(char *pText, UInt32 Duration, UInt16 C
 #ifdef NONMATCHING
 // the original keeps pText in ebp and Index in edi, where this keeps pText on the stack and Index in ebp. The same code otherwise.
 // Android's text (while on a flag set first, its declaration and assignment orders) changes nothing (n3c2)
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change (29).
 void CMessages::ClearThisPrint(char *pText)
 {
     Bool8 bAStringHasBeenCleared, bStringsMatch;

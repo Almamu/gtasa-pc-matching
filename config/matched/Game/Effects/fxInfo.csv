@@ -31,7 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a4820,src/Game/Effects/fxInfo.cpp,??2FxInfoSelfLit_c@@SAPAXI@Z,matching,32,90,,,,
 4a4840,src/Game/Effects/fxInfo.cpp,??2FxInfoColourBright_c@@SAPAXI@Z,matching,32,90,,,,
 4a4860,src/Game/Effects/fxInfo.cpp,??2FxInfoSmoke_c@@SAPAXI@Z,matching,32,90,,,,
-4a4880,src/Game/Effects/fxInfo.cpp,?FindClosestPtOnLine@@YAXPAURwV3d@@000@Z,nonmatching,192,90,,,,
+4a4880,src/Game/Effects/fxInfo.cpp,?FindClosestPtOnLine@@YAXPAURwV3d@@000@Z,matching,192,90,,,,
 4a4940,src/Game/Effects/fxInfo.cpp,??1FxInfo_c@@MAE@XZ,matching,16,90,,,,
 4a4950,src/Game/Effects/fxInfo.cpp,??1FxInfoManager_c@@QAE@XZ,matching,16,90,,,,
 4a4960,src/Game/Effects/fxInfo.cpp,?ProcessEmissionInfo@FxInfoManager_c@@QAEXMMMEPAUEmissionInfo_t@@@Z,matching,176,90,,,,

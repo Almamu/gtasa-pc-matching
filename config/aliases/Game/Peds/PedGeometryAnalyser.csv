@@ -10,6 +10,7 @@ name,label
 ?ComputeEntityHitSide@CPedGeometryAnalyser@@SAHABVCVector@@PBV2@PBM@Z,sub_5f1450
 ?ComputeRouteRoundEntityBoundingBox@CPedGeometryAnalyser@@SAHABVCPed@@ABVCVector@@AAVCEntity@@1AAVCPointRoute@@H@Z,sub_5f3dd0
 ?FromMultiply@CVector@@QAEXABVCMatrix@@ABV1@@Z,_ZN7CVector12FromMultiplyERK7CMatrixRKS_
+?GetIsLineOfSightClear@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCVector@@AAVCEntity@@AAM@Z,sub_5f5a30
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?IsInPlayersGroup@CPedGroups@@SA_NPBVCPed@@@Z,sub_5f7f10
 ?IsShallowWater@SurfaceInfos_c@@QAEEI@Z,CSurfaceData__IsSWater

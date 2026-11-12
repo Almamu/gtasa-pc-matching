@@ -378,6 +378,9 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 }
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~770 compiled): a 2-round greedy over every gen.py generator (each
+// statement moved within 10 of its place, swaps, call brackets, loop forms): nothing below 12 normalised instructions
+// that keeps the reads in stream order (moving the Pad32 read ahead of the name gives 6 but reads the file wrongly).
 // the original's loop padding is lea ecx, [ecx] and lea esp, [esp] in 2 and 3 bytes (protection-rewritten), and it saves
 // esi and edi and copies this before following the three jumps, in eax, ecx and esi, where cl follows them all in eax
 // first. With the FindStreamedScript inlined, the rest is the same

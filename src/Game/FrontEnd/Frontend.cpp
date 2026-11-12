@@ -2981,6 +2981,9 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
 // (n3c2): Android's dead locals (action_done, DeleteSuccessFull), both locals at function scope, SaveSucessFull declared
 // uninitialised or tested with `!`, the fid test the other way round, 1 to 7 valued locals. The original also keeps the load
 // case's two `true`s in bl (ebx is saved for the whole function there)
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33). The batch compile scored `m_field32 = true;` before DoSettingsBeforeStartingAGame at 14, but its copies have their own function statics, so that score doesn't hold.
 void CMenuManager::ProcessFileActions()
 {
     // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts

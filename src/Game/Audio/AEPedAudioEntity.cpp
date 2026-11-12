@@ -1360,6 +1360,11 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, statement-level batch variants, ~180 compiled): every generator in helpers/gp3b/gen.py
+// (break/return, else wrap/unwrap, arm flips, sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round
+// every call of each callee) and 1-8 valued-locals probes: nothing moves the bike clamp; fRatio from fForwardSpeed in
+// every order, fRatio as the speed itself, fForwardSpeed at function level (with or without `= 0.0f`), the clamp on
+// fForwardSpeed, MIN then MAX in two statements, `0.0f < x`: all 5 to 27 instructions.
 // 35 bytes differ (7 instructions), all in the bike's clamp, which keeps the speed in st(0) and compares against it
 // where the original stores it to fRatio first and compares from memory (tried Android's dead fForwardSpeed = 0.0f and
 // bOnBike, the clamp in one expression, in two statements, as ifs, through another local, brackets).

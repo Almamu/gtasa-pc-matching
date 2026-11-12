@@ -2153,10 +2153,6 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEnti
     }
 }
 
-#ifdef NONMATCHING
-// Only the switch on the audio type differs: the original tail-merges each case's bank request (the car's, boat's and
-// train's into one copy, the bike's, BMX's and special's into another) and tests m_bInitialised in memory, where cl
-// keeps more copies and loads m_bInitialised into a register first. Android's case order and two others were tried
 void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
 {
     Int16 i;
@@ -2249,34 +2245,34 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
     switch (m_VehicleAudioSetting.VehicleAudioType)
     {
     case AE_CAR:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
-        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         }
         break;
     case AE_BIKE:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
-        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         if (!m_bInitialised && m_DummyEngineBank != -1)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         }
         break;
     case AE_BMX:
-        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         if (!m_bInitialised && m_DummyEngineBank != -1)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         }
         break;
     case AE_BOAT:
-        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
@@ -2301,17 +2297,17 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
     case AE_ONE_GEAR:
         return;
     case AE_TRAIN:
-        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         }
         break;
     case AE_SPECIAL:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
-        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         if (!m_bInitialised && m_DummyEngineBank != -1)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
@@ -2323,7 +2319,6 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
 
     m_bInitialised = TRUE;
 }
-#endif
 
 Int16 CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(Int16 SoundType, float Frequency,
                                                             float VehicleRelativeVolume)

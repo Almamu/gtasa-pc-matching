@@ -1264,13 +1264,9 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
     return pNearestPed;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPedIntelligence::GetNearbyVehicles'
-// out-of-line copy (5f1350), which only it emits. Its own asm stays linked.
-// The two scanner loops match but for registers: the original keeps vStart in ebx and the counters in ebp, and this
-// swaps them because bClear takes bl. The original has no flag left in the last loop: it tests the counter at the top
-// against (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1 and leaves straight from each failed test.
-// Writing those tests as returns in a for loop fixes the registers (190-238 bytes off), but cl then rotates the loop
-// behind a guard. The fRadius local loads the radius once, as the original does
+// The last loop counts at its top against (int)(...) + 1, as the original does: with Android's `<=` and the count at
+// the bottom, cl keeps bClear in bl and swaps vStart's and the counters' registers through the whole function. The
+// fRadius local loads the radius once, as the original does
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
 {
     vClearTarget = vTarget;
@@ -1341,9 +1337,10 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     const float fRadius = ms_fPedNominalRadius;
     wInitial *= fRadius;
     int nCountLoops = 0;
-    const int iMaxCountLoops = (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius);
-    while (!bClear && nCountLoops <= iMaxCountLoops)
+    const int iMaxCountLoops = (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1;
+    while (!bClear && nCountLoops < iMaxCountLoops)
     {
+        nCountLoops++;
         CVector w;
         w.FromSubtract(vStart, vClearTarget);
         const float f2 = w.MagnitudeSqr();
@@ -1357,7 +1354,6 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
         }
         else
             bClear = true;
-        nCountLoops++;
     }
 }
 

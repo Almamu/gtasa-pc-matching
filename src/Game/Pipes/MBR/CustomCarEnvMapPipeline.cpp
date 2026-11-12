@@ -1426,6 +1426,9 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 // offsetInObject before object. Ten more spellings of the ternary in the argument (!=, ==, negated, casts, 0) all fold.
 // An if/else with a call in each arm keeps the branch and the offsetInObject-first loads (with pData as a local), but
 // only the call is merged, not the &diskData push the original makes ahead of the test (45 bytes).
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change (6).
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, RwInt32 binaryLength,
                                                               const void *object, RwInt32 offsetInObject,
                                                               RwInt32 sizeInObject)
@@ -1498,6 +1501,9 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmDestructorCB(void *object, RwInt32 o
 // As pluginEnvMatCopyConstructorCB: the register of offsetInObject
 // Also tried (n4b): Android's text (pointer-to-pointer locals, chained store), the store split, an early return for the
 // failed New, and the offset added on the left: no change
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: one statement move gets 9 of 10 at best; also Android's text, the dst slot read inside the test, the memcpy in an if, re-reading the slot for the memcpy, a size_t size, the store chained, and all their combinations: offsetInObject stays in edi.
 void *CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void *dstObject, const void *srcObject,
                                                               RwInt32 offsetInObject, RwInt32 sizeInObject)
 {

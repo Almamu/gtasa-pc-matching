@@ -338,14 +338,9 @@ static float _CalcDistanceSqrToEntity(CEntity *pEntity, const CVector &pos)
     return colDistSqr;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as it's all that calls _CalcDistanceSqrToEntity. The quick path in an
-// if/else with the full update, rather than its own return, gives the original's four pushes ahead of the test of
-// bQuickUpdate (506 bytes off to 88). Left: after the inlined _ColEntityCache_Add, m_UnusedColEntListHead is reloaded
-// into ecx here and into eax in the original (one byte shorter, which moves the branches after it). Not moved by `==
-// NULL`, a qualified name, the call's result kept, the distance test without its local, other forms of
-// _ColEntityCache_Add, 1-8 valued dummy locals or either parentheses search.
-// Also tried (p2c, 2026-11-12): Android's pAtomicModelInfo ternary, the Add's result tested with the reload, a
-// qualified name, `== NULL` with braces and a `continue` form: still 88 bytes.
+// The quick path in an if/else with the full update, rather than its own return, gives the original's four pushes
+// ahead of the test of bQuickUpdate. _ColEntityCache_Add's shape decides the register the head is reloaded into after
+// its inlined copy (see there).
 bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdate)
 {
     if (bQuickUpdate)
@@ -466,9 +461,11 @@ CPlantColEntEntry *CPlantMgr::_ColEntityCache_Add(CEntity *pEntity, bool8 bCheck
             return pEntry;
     }
 
-    pEntry = m_UnusedColEntListHead;
-    if (pEntry)
+    // the list head tested before it's taken (Android takes it first): the copy inlined into _ColEntityCache_Update
+    // then reloads the head into eax afterwards, as the original does
+    if (m_UnusedColEntListHead)
     {
+        pEntry = m_UnusedColEntListHead;
         if (pEntry->AddEntry(pEntity))
             return pEntry;
     }
