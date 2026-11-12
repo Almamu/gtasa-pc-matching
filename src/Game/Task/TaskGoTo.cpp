@@ -3884,6 +3884,9 @@ CTask *CTaskComplexGotoDoorAndOpen::Clone() const
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: every combination of posn, target1 and target2 (both arms) declared then assigned, and
+// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
+// callee, accessor subsets, 1-7 valued-local probes): none closer.
 // 11 bytes long: the original stores the first target into m_target1 only after computing the second, from the same
 // stack temporary, and the two branches' stores merge; here each branch's targets get their own temporaries. Writing
 // the targets straight into the members, through locals declared before the if, or as conditionals all came out
