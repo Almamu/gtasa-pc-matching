@@ -1,4 +1,3 @@
 src/RenderWare/driver/d3d9/d3d9convrt.c
 src/RenderWare/driver/d3d9/d3d9device.c
-src/RenderWare/src/baframe.c
 src/RenderWare/world/babinwor.c
