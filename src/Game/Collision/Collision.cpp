@@ -1524,7 +1524,7 @@ bool CCollision::SphereCastVsBBox(CColSphere *pA, CColSphere *pB, CColBox *pBox)
 int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVector *pNormal, CVector *pVert)
 {
     CVector d = *pVert - *pRS;
-    float t = (DotProduct(d, *pNormal));
+    float t = DotProduct(d, *pNormal);
 
     if (t > 0.0f)
         return false;

@@ -408,7 +408,7 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const C
         normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
         // FAKEMATCH (#1092): Android has -DotProduct(in_corners[i], normals[i]); without the parentheses the unrolled
         // third round reloads ds after its fchs, where the original reloads it before the x term's faddp
-        ds[i] = -(DotProduct(normals[i], in_corners[i]));
+        ds[i] = -DotProduct(normals[i], in_corners[i]);
     }
 }
 

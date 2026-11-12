@@ -613,7 +613,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     const float fDistVert = DotProduct(vDiff, mat.GetUp());
 
     // FAKEMATCH (#1873): parentheses round the lone DotProduct call order the stores of the car's dimensions
-    const float fForwardSpeed = (DotProduct(mat.GetForward(), m_pVehicle->m_vecMoveSpeed));
+    const float fForwardSpeed = DotProduct(mat.GetForward(), m_pVehicle->m_vecMoveSpeed);
 
     const float fCarWidth = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().x;
     const float fCarLengthToFront = CModelInfo::GetColModel(m_pVehicle->GetModelIndex()).GetBoundBoxMax().y;
@@ -1060,7 +1060,7 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
     int side = CPedGeometryAnalyser::ComputeEntityHitSide(*pPed, *m_pVehicle);
     if (side != -1)
         // FAKEMATCH (#1784): parentheses round the call; without them dists[side] is added before the x term
-        distToClosestSide = (DotProduct(normals[side], pPed->GetPosition())) + dists[side];
+        distToClosestSide = DotProduct(normals[side], pPed->GetPosition()) + dists[side];
     else
         distToClosestSide = 0.0f;
 

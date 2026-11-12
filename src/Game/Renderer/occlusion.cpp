@@ -420,7 +420,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
         CVector Coors = Pos;
 
         pActive->FaceNormals[0] = Normal;
-        pActive->FaceOffset[0] = (DotProduct(Coors, Normal));
+        pActive->FaceOffset[0] = DotProduct(Coors, Normal);
 
         pActive->FacesUsed = 1;
     }
@@ -439,7 +439,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 
         for (Face = 0; Face < 6; Face++)
             bFaceFacingCamera[Face] =
-                (DotProduct(FaceNormal[Face], Pos + FaceNormal[Face] - TheCamera.GetPosition())) < 0.0f;
+                DotProduct(FaceNormal[Face], Pos + FaceNormal[Face] - TheCamera.GetPosition()) < 0.0f;
 
         gOccluderCoors[0] = Pos + VecX + VecY + VecZ;
         gOccluderCoors[1] = Pos - VecX + VecY + VecZ;
@@ -495,7 +495,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
                 Normal.Normalise();
 
                 pActive->FaceNormals[pActive->FacesUsed] = Normal;
-                pActive->FaceOffset[pActive->FacesUsed] = (DotProduct(Coors, Normal));
+                pActive->FaceOffset[pActive->FacesUsed] = DotProduct(Coors, Normal);
 
                 pActive->FacesUsed++;
             }

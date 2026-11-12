@@ -769,7 +769,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
 {
     // FAKEMATCH (#1713): without the parentheses round the call cl stores the dot product before pushing GetSpeed's
     // return slot, where the original stores it after
-    float fSpeedAlongDirection = (DotProduct(vecSpeed, vecDirection));
+    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
 
     float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
@@ -817,7 +817,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
 bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                         CVector &vecOffset, CVector &vecSpeed)
 {
-    float fSpeedAlongDirection = (DotProduct(vecSpeed, vecDirection));
+    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
     fSpeedAlongDirection = (fSpeedAlongDirection + trueSpeed) * 0.5f;
 
@@ -1431,8 +1431,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 {
     if (m_nPhysicalFlags.bPedPhysics && pPhysical->m_nPhysicalFlags.bPedPhysics)
     {
-        float fSpeedAlongNormalA = (DotProduct(m_vecMoveSpeed, colPoint.GetNormal()));
-        float fSpeedAlongNormalB = (DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal()));
+        float fSpeedAlongNormalA = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
+        float fSpeedAlongNormalB = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
@@ -1476,8 +1476,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedB = pPhysical->GetSpeed(vecOffsetB);
 
-        float fSpeedAlongNormalA = (DotProduct(m_vecMoveSpeed, colPoint.GetNormal()));
-        float fSpeedAlongNormalB = (DotProduct(vecSpeedB, colPoint.GetNormal()));
+        float fSpeedAlongNormalA = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
+        float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = vecSpeedB - colPoint.GetNormal() * fSpeedAlongNormalB;
@@ -1525,8 +1525,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedA = GetSpeed(vecOffsetA);
 
-        float fSpeedAlongNormalA = (DotProduct(vecSpeedA, colPoint.GetNormal()));
-        float fSpeedAlongNormalB = (DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal()));
+        float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
+        float fSpeedAlongNormalB = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
@@ -1572,8 +1572,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         CVector vecSpeedA = GetSpeed(vecOffsetA);
         CVector vecSpeedB = pPhysical->GetSpeed(vecOffsetB);
 
-        float fSpeedAlongNormalA = (DotProduct(vecSpeedA, colPoint.GetNormal()));
-        float fSpeedAlongNormalB = (DotProduct(vecSpeedB, colPoint.GetNormal()));
+        float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
+        float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
         // static here, and the bound is worked out at run time from two of them, which Android folds into
         // TEST_FRICTION_SIDE_LIMIT_DOTPROD (0.1414). MULT's value is Android's; the other two keep their labels, as

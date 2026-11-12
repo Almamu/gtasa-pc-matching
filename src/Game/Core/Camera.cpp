@@ -2986,12 +2986,12 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     CVector FrontHor = Front;
     FrontHor.z = 0.0f;
     FrontHor.Normalise();
-    float DotPr = (DotProduct(MainSpeed, FrontHor));
+    float DotPr = DotProduct(MainSpeed, FrontHor);
     if (DotPr < -0.13f)
     {
         CVector OtherSpeed = p2ndCar->m_vecMoveSpeed;
         FrontHor = -FrontHor;
-        float DotPr2 = (DotProduct(OtherSpeed, FrontHor));
+        float DotPr2 = DotProduct(OtherSpeed, FrontHor);
         if (DotPr < DotPr2)
         {
             CarWeAreFocussingOn = (CarWeAreFocussingOn + 1) & 1;
@@ -5769,7 +5769,7 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
     // FAKEMATCH (#1855): without the parentheses round the call, the terms come out in the order z, y, x where the
     // original has x, z, y and pops a spare copy of the difference's z (the same in any argument order, through a
     // local, or written out in any order of terms)
-    float fGunVec = (DotProduct(vecGunMuzzle - vecSource, vecTarget));
+    float fGunVec = DotProduct(vecGunMuzzle - vecSource, vecTarget);
     vecSource += fGunVec * vecTarget;
 
     vecTarget = vecSource + fRange * vecTarget;
@@ -6682,12 +6682,12 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 
     CCam *pCam = &TheCamera.Cams[TheCamera.ActiveCam];
 
-    float planeD = (DotProduct(pCam->Front, pCam->Source));
+    float planeD = DotProduct(pCam->Front, pCam->Source);
     float nearClip = RwCameraGetNearClipPlane(Scene.camera);
     for (int32 i = 0; i < 12; i++)
     {
         CColSphere *pSphere = &pColData->m_pSphereArray[i];
-        float pdtp = (DotProduct(pSphere->m_vecCentre, pCam->Front)) - planeD;
+        float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front) - planeD;
         pdtp -= pSphere->m_fRadius;
         pdtp -= nearClip;
         nearestDist = MIN(pdtp, nearestDist);
@@ -6703,7 +6703,7 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix *pMat, CMatrix *pResult)
 {
     CVector CamPos = pMat->GetTranslate();
-    float DistanceOut = ((DotProduct(CamPos, MirrorNormal)) - MirrorV);
+    float DistanceOut = (DotProduct(CamPos, MirrorNormal) - MirrorV);
     CVector NewCameraPos = CamPos - 2.0f * DistanceOut * MirrorNormal;
 
     pResult->GetTranslate().x = NewCameraPos.x;
@@ -6711,7 +6711,7 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->GetTranslate().z = NewCameraPos.z;
 
     CVector OldAt(pMat->GetForward().x, pMat->GetForward().y, pMat->GetForward().z);
-    float InMirrorDir = (DotProduct(OldAt, MirrorNormal));
+    float InMirrorDir = DotProduct(OldAt, MirrorNormal);
     CVector NewAt = OldAt - (2.0f * InMirrorDir) * MirrorNormal;
 
     pResult->GetForward().x = NewAt.x;
@@ -6719,7 +6719,7 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->GetForward().z = NewAt.z;
 
     CVector OldUp(pMat->GetUp().x, pMat->GetUp().y, pMat->GetUp().z);
-    float InMirrorDirUp = (DotProduct(OldUp, MirrorNormal));
+    float InMirrorDirUp = DotProduct(OldUp, MirrorNormal);
     CVector NewUp = OldUp - 2.0f * InMirrorDirUp * MirrorNormal;
 
     pResult->GetUp().x = NewUp.x;
@@ -6996,11 +6996,11 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
 
             CCam *pCam = &TheCamera.Cams[ActiveCam];
 
-            float planeD = (DotProduct(pCam->Front, pCam->Source));
+            float planeD = DotProduct(pCam->Front, pCam->Source);
             for (int32 i = 0; i < 12; i++)
             {
                 CColSphere *pSphere = &pColData->m_pSphereArray[i];
-                float pdtp = (DotProduct(pSphere->m_vecCentre, pCam->Front)) - planeD;
+                float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front) - planeD;
                 pdtp -= pSphere->m_fRadius;
 
                 if (pSphere->m_data.m_nPieceType == 9)
@@ -9268,7 +9268,7 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
         CVector CentreToCol = gaTempSphereColPoints[0].GetPosition() - CenterOfCircle;
         CVector CameraSphereEdgeToCol = gaTempSphereColPoints[0].GetPosition() - ResultantCameraPos;
 
-        float NearClipDepthForNoClip = (DotProduct(CameraSphereEdgeToCol, Front));
+        float NearClipDepthForNoClip = DotProduct(CameraSphereEdgeToCol, Front);
 
         if (NearClipDepthForNoClip > fCloseNearClipLimit && NearClipDepthForNoClip < 0.9f)
         {
@@ -9286,24 +9286,24 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
         ColNormal.Normalise();
         CVector ColPointSphereOuter = DistOuterSphereToColPoint * CentreToCol;
 
-        if ((DotProduct(ColNormal, -CentreToCol)) < 0.0f)
+        if (DotProduct(ColNormal, -CentreToCol) < 0.0f)
         {
             ColNormal = -ColNormal;
         }
         AvoidTheWallTargetFraction = 1.0f;
 
-        m_vecClearGeometryVec = ColNormal * (DotProduct(-ColPointSphereOuter, ColNormal));
+        m_vecClearGeometryVec = ColNormal * DotProduct(-ColPointSphereOuter, ColNormal);
 
         if (pTargetEntity && pTargetEntity->GetIsTypePed() &&
             RwCameraGetNearClipPlane(Scene.camera) < fCloseNearClipLimit * 2.0f)
         {
-            if ((DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward())) < 0.0f)
+            if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) < 0.0f)
             {
                 if (m_fAvoidTheGeometryProbsTimer < 0.0f)
                     m_fAvoidTheGeometryProbsTimer = 0.0f;
                 m_fAvoidTheGeometryProbsTimer += CTimer::GetTimeStep();
             }
-            else if ((DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward())) > 0.5f)
+            else if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) > 0.5f)
             {
                 if (m_fAvoidTheGeometryProbsTimer > 0.0f)
                     m_fAvoidTheGeometryProbsTimer = 0.0f;

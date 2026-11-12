@@ -89,7 +89,7 @@ public:
 
 inline float DotProduct(const CVector &v1, const CVector &v2)
 {
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
 }
 
 inline bool operator==(const CVector &v1, const CVector &v2)
