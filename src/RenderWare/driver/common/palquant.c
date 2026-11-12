@@ -716,17 +716,11 @@ RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 }
 
 #ifdef NONMATCHING
-#define PALQUANTOCTS(_color) \
-    (Octs = splice[(_color)->red >> (RwUInt8)(8 - QuantDepth)], \
-     Octs = (Octs << 1) | splice[(_color)->green >> (RwUInt8)(8 - QuantDepth)], \
-     Octs = (Octs << 1) | splice[(_color)->blue >> (RwUInt8)(8 - QuantDepth)], \
-     Octs = (Octs << 1) | splice[(_color)->alpha >> (RwUInt8)(8 - QuantDepth)])
-
 #define MATCHPACKED(_color) \
     { \
         RwRGBA *color = _color; \
 \
-        PALQUANTOCTS(color); \
+        Octs = GetOctAdr(color); \
         nodeIndex = GetIndex(pq->root, Octs, QuantDepth); \
         if (x & 1) \
         { \
@@ -739,11 +733,15 @@ RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
         } \
     }
 
+/* (rw4) 34 instructions off (from 100) with GetOctAdr inlined as Android writes it (as RwPalQuantAddImage does): left is
+   the packed branch, where the original loads *dstLinePixels into bl ahead of the x & 1 test and reloads it in the
+   else, and the 32-bit loops' register choice. Unchanged: the test negated, a pointer local for dstLinePixels, the
+   else written as an xor, a ?: store, the step as += x & 1, `dstPacked` without == TRUE, Android's unused maxcol */
 /* Gives each of img's pixels the palette index of its colour's leaf, into dstpixels, two to a byte if dstPacked.
    Draft, from Android's _rwPalQuantMatchImage with PC's QuantDepth (0x4f4 bytes against 0x510): the flow is the
-   original's, with GetIndex inlined one level, but as in RwPalQuantAddImage the original works out the shift with
-   mov edx, 8 / sub edx, edi from QuantDepth loaded for each pixel, where cl has mov bl, 8 / sub bl, cl, and the
-   registers differ from there; the original also keeps x and dstLinePixels in the slots of dstPacked and dstdepth */
+   original's, with GetIndex inlined one level; the original works out the shift with mov edx, 8 / sub edx, edi from
+   QuantDepth loaded for each pixel (GetOctAdr's int cs gives that), and keeps x and dstLinePixels in the slots of
+   dstPacked and dstdepth */
 void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdepth, RwBool dstPacked, RwPalQuant *pq,
                           RwImage *img)
 {
@@ -818,7 +816,7 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
                     {
                         RwRGBA *color = &palette[*srcLinePixels++];
 
-                        PALQUANTOCTS(color);
+                        Octs = GetOctAdr(color);
                         nodeIndex = GetIndex(pq->root, Octs, QuantDepth);
                         *dstLinePixels++ = nodeIndex;
                     }
@@ -841,7 +839,7 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
                     {
                         RwRGBA *color = srcLinePixels++;
 
-                        PALQUANTOCTS(color);
+                        Octs = GetOctAdr(color);
                         nodeIndex = GetIndex(pq->root, Octs, QuantDepth);
                         *dstLinePixels++ = nodeIndex;
                     }
