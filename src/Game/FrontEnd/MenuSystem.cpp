@@ -449,6 +449,7 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
                                                     TempString);
 
                     CFont::SetOrientation(MenuNumber[id]->ItemOrientation[Column]);
+                    CMessages::InsertPlayerControlKeysInString(TempString);
 
                     float adptsize = 0.52f;
                     CFont::SetScale(0.52f * (RsGlobal.screenWidth * (1.0f / 640.0f)), RsGlobal.screenHeight * (1.0f / 448.0f));
