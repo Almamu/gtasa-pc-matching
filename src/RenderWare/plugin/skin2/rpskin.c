@@ -721,8 +721,10 @@ RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin)
 }
 
 #ifdef NONMATCHING
-/* The SDK's rpskin.obj (48 build 9044, the game's bytes) inlines SkinCreateSkinData here as well as SkinCreate, and
-   gives the failure its own epilogue */
+/* Not matching under VC6, 14 bytes short: SkinCreate and SkinCreateSkinData are inlined as in the original, but the
+   original keeps the allocation size in a stack slot for the memset and still tests the local usedBoneList's address
+   (lea eax, [esp+14h]; test eax, eax) before copying it, which VC6 folds away here. Writing the test as != NULL, nesting
+   it, one size local for the memcpys or a pointer to the buffer change nothing */
 RpSkin *RpSkinCreate(RwUInt32 numVertices, RwUInt32 numBones, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
                      RwMatrix *inverseMatrices)
 {
