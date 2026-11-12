@@ -446,6 +446,13 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
    SetSamplerState calls and all 6 SetTextureStageState calls: an inline budget running out. With
    #pragma auto_inline(off) round the setters nothing is inlined (0x3c6 bytes), so the budget, not the setters'
    inlinability, is what differs: the setters' or this function's source form likely costs more in the original */
+/* (rw24) Counted again on main: VC6 calls RwD3D9SetRenderState 16 times here (the original 18), SetSamplerState once
+   (8) and SetTextureStageState 6 times (6); in _rwD3D9RenderStateReset 17 (21), 1 (7) and 6 (6). Padding
+   RwD3D9SetRenderState with dead statements moves both towards the original, but no one size gives both: Open
+   needs five (18, 8, 6) where Reset needs four (21, 7, 6) with the body through RENDERSTATESETCHANGED, and six and
+   five without it. So more than RwD3D9SetRenderState's size differs (this function's own, or Reset's). An explicit
+   `return;` closing the setters, an early return or `!= value` turned round change little; a pointer to the cache
+   entry, or the change count's increment split off, make VC6 inline more */
 /* Inlining: the original inlines RwD3D9SetRenderState into its first fifteen or so calls and calls it for the rest
    (from D3DRS_STENCILMASK on), where cl inlines it everywhere (0xaf0 bytes against 0x640). Before that the registers
    differ too (ebp for the zero, and an extra `push ecx`) */
