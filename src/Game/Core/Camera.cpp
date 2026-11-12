@@ -9258,14 +9258,13 @@ float fAvoidProbTimerDamp = 0.9f;
 float fAvoidTweakFOV = 1.15f;
 bool bAvoidTest1;
 
-#ifdef NONMATCHING
-// one copy off, in m_vecClearGeometryVec's dot product: the original keeps a copy of -ColPointSphereOuter.z on the FPU
-// (fld st(2)) and drops it after the sum, where ours exchanges it in (fxch st(2)); the sum's order is the same. The
-// operands either way round, a named negated vector, the dot product in a local of its own and the product the other
-// way round give the same code. PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward
-// vector to GetATanOfXY rather than storing it, reads the widescreen setting in an if whose arms are the same (as
-// CDraw::CalculateAspectRatio does, #391), multiplies the aspect ratio before fAvoidTweakFOV, and sets
-// AvoidTheWallTargetFraction to 0 before the test and to 1 after the normal's flip
+// PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward vector to GetATanOfXY rather than
+// storing it, reads the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio does, #391),
+// multiplies the aspect ratio before fAvoidTweakFOV, and sets AvoidTheWallTargetFraction to 0 before the test and to 1
+// after the normal's flip.
+// FAKEMATCH (#1855): parentheses round every DotProduct call (as a bracketed return in DotProduct would give); without
+// them the original keeps a copy of -ColPointSphereOuter.z on the FPU (fld st(2)) in m_vecClearGeometryVec's dot
+// product and drops it after the sum, where ours exchanges it in (fxch st(2))
 void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                                float fFOV)
 {
@@ -9355,7 +9354,7 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
         CVector CentreToCol = gaTempSphereColPoints[0].GetPosition() - CenterOfCircle;
         CVector CameraSphereEdgeToCol = gaTempSphereColPoints[0].GetPosition() - ResultantCameraPos;
 
-        float NearClipDepthForNoClip = DotProduct(CameraSphereEdgeToCol, Front);
+        float NearClipDepthForNoClip = (DotProduct(CameraSphereEdgeToCol, Front));
 
         if (NearClipDepthForNoClip > fCloseNearClipLimit && NearClipDepthForNoClip < 0.9f)
         {
@@ -9373,24 +9372,24 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
         ColNormal.Normalise();
         CVector ColPointSphereOuter = DistOuterSphereToColPoint * CentreToCol;
 
-        if (DotProduct(ColNormal, -CentreToCol) < 0.0f)
+        if ((DotProduct(ColNormal, -CentreToCol)) < 0.0f)
         {
             ColNormal = -ColNormal;
         }
         AvoidTheWallTargetFraction = 1.0f;
 
-        m_vecClearGeometryVec = ColNormal * DotProduct(-ColPointSphereOuter, ColNormal);
+        m_vecClearGeometryVec = ColNormal * (DotProduct(-ColPointSphereOuter, ColNormal));
 
         if (pTargetEntity && pTargetEntity->GetIsTypePed() &&
             RwCameraGetNearClipPlane(Scene.camera) < fCloseNearClipLimit * 2.0f)
         {
-            if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) < 0.0f)
+            if ((DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward())) < 0.0f)
             {
                 if (m_fAvoidTheGeometryProbsTimer < 0.0f)
                     m_fAvoidTheGeometryProbsTimer = 0.0f;
                 m_fAvoidTheGeometryProbsTimer += CTimer::GetTimeStep();
             }
-            else if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) > 0.5f)
+            else if ((DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward())) > 0.5f)
             {
                 if (m_fAvoidTheGeometryProbsTimer > 0.0f)
                     m_fAvoidTheGeometryProbsTimer = 0.0f;
@@ -9413,7 +9412,6 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
     m_vecClearGeometryVec = AvoidTheWallsFraction * m_vecClearGeometryVec;
     m_bMoveCamToAvoidGeom = true;
 }
-#endif
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
