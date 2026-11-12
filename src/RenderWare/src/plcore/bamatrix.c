@@ -408,8 +408,8 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
  * a register convention of its own (eax and ecx, or esi and edi), so they're external here. */
 RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src);
 
-#ifdef NONMATCHING
-/* The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
+/* Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
+ * it defined above. The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
  * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
  * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
  * give the same code, and writing the cross products' operands the other way round moves only some of them. */
@@ -449,7 +449,6 @@ RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 
     return dst;
 }
-#endif
 
 const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3d *unitAxis)
 {
@@ -501,7 +500,6 @@ const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3
     return matrix;
 }
 
-#ifdef NONMATCHING
 /* PC subtracts the matrix from the identity with RwV3dSub, and divides the angle by rwPI / 180: the original's
  * constant is that reciprocal folded at full precision, 0x42652ee1, where 180 / rwPI gives 0x42652ee0 */
 static const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle, RwV3d *center)
@@ -563,7 +561,6 @@ static const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis
 
     return matrix;
 }
-#endif
 
 RwMatrix *RwMatrixUpdate(RwMatrix *matrix)
 {
@@ -829,17 +826,13 @@ RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCom
     return matrix;
 }
 
-#ifdef NONMATCHING
-/* MatrixQueryRotate inlined. It matches with VC6 in the NONMATCHING build, but only while MatrixInvertGeneric (a draft)
- * is defined above it: with it only declared, VC6 stores mISubMatInverse's flags later (9 instructions differ). Accept
- * it once MatrixInvertGeneric is compiled. */
+/* MatrixQueryRotate inlined; VC6 only gives the original's code with MatrixInvertGeneric defined above */
 const RwMatrix *RwMatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle, RwV3d *center)
 {
     MatrixQueryRotate(matrix, unitAxis, angle, center);
 
     return matrix;
 }
-#endif
 
 RwBool RwMatrixDestroy(RwMatrix *matrix)
 {
