@@ -1,4 +1,5 @@
 #include "EventHandler.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
 #include "../Event/EventTypes.h"
@@ -337,7 +338,7 @@ void CEventHandler::ComputePedToFleeResponse(CEvent *pEvent, CTask *pTaskActive,
     CPed *pPedToFlee = pEventPedToFlee->GetPedToFlee();
     if (pPedToFlee)
     {
-        m_pPed->Say(69, 0, 1.0f, false, false, false);
+        m_pPed->Say(CONTEXT_GLOBAL_CRIMINAL_PLEAD, 0, 1.0f, false, false, false);
         m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
             pPedToFlee, true, 100.0f, -1, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
             CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
@@ -368,7 +369,7 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent *pEvent, CTask *pTaskActiv
     const CVector &vPos = pEventWaterCannon->GetPosition();
     const CVector &vVel = pEventWaterCannon->GetVelocity();
 
-    m_pPed->Say(344, 0, 1.0f, false, false, false);
+    m_pPed->Say(CONTEXT_GLOBAL_PAIN_HIGH, 0, 1.0f, false, false, false);
 
     const int iPedHitDir = CPedGeometryAnalyser::ComputePedHitSide(*m_pPed, vVel);
     m_pTaskEventResponse = new CTaskComplexFallAndGetUp(iPedHitDir, 0);
@@ -659,7 +660,7 @@ void CEventHandler::ComputeReviveResponse(CEvent *pEvent, CTask *pTaskActive, CT
 
     m_pTaskEventResponse = new CTaskComplexGetUpAndStandStill();
 
-    m_pTaskSecondarySay = new CTaskSimpleSay(179, -1);
+    m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_SAVED, -1);
 
     if (m_pPed->GetPedIntelligence()->GetTaskPrimary() == NULL &&
         m_pPed->GetPedIntelligence()->GetTaskDefault() == NULL)
@@ -1969,8 +1970,9 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent *pEvent, CTask *pTas
 
 
 // Its two task pointer loads follow the symbol number of the "CompPotPedCollResp" literal (first seen here) mod 64: 9
-// buckets out of 64 swap them. With no pad, 35 more symbols ahead of it (any header this file reads) or 19 fewer still
-// match (docs/symptoms/2026-11-12-1349-*; measure with helpers/cntfrag/nsweep.py)
+// buckets out of 64 (55-63) swap them. At /J, with GlobalSpeechContexts.h included as Android's file has it, 5 more
+// symbols ahead of it (any header this file reads) or 49 fewer still match (docs/symptoms/2026-11-12-1349-*,
+// docs/symptoms/2026-11-12-2326-*)
 void CEventHandler::ComputePotentialPedCollideResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     const CEventPotentialWalkIntoPed *pEventWalkIntoPed = (const CEventPotentialWalkIntoPed *)pEvent;
@@ -2490,7 +2492,7 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent *pEvent, CTask *pTaskAct
                 pSeq->AddTask(new CTaskComplexKillPedOnFoot(pDraggingPed, -1, 0, 0, 0, true));
                 if (m_pPed)
                 {
-                    m_pPed->Say(120 /* CONTEXT_GLOBAL_JACKED_ON_STREET */, 0, 1.0f, false, false, false);
+                    m_pPed->Say(CONTEXT_GLOBAL_JACKED_ON_STREET, 0, 1.0f, false, false, false);
                 }
                 if (bWasDriver)
                 {
@@ -2566,7 +2568,7 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent *pEvent, CTask *pTaskAct
         }
         if (m_pPed)
         {
-            m_pPed->Say(120 /* CONTEXT_GLOBAL_JACKED_ON_STREET */, 0, 1.0f, false, false, false);
+            m_pPed->Say(CONTEXT_GLOBAL_JACKED_ON_STREET, 0, 1.0f, false, false, false);
         }
         if (bWasDriver)
         {
@@ -2670,7 +2672,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
 
         if (pOtherPed->IsPlayer())
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         }
         else if (pOtherPedGroup)
         {
@@ -2689,7 +2691,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
                         }
                         else if (fRandom2 < 0.66f)
                         {
-                            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+                            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
                         }
                     }
                 }
@@ -2772,13 +2774,13 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
                     PEDMOVE_WALK, pointRoute, 0, CTaskComplexFollowPointRoute::ms_fTargetRadius,
                     CTaskComplexFollowPointRoute::ms_fSlowDownDistance, false, true, true);
             }
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         }
         else
         {
             g_ikChainMan.LookAt("CompPedCollPedResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
                                 false);
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         }
     }
     else if (ePedMoveState == PEDMOVE_WALK && eOtherPedMoveState == PEDMOVE_WALK)
@@ -2797,13 +2799,13 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
             }
             g_ikChainMan.LookAt("CompPedCollPedResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
                                 false);
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         }
         else if (bOtherPedCanSeePed)
         {
             g_ikChainMan.LookAt("CompPedCollPedResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
                                 false);
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         }
     }
     else if ((ePedMoveState == PEDMOVE_RUN || ePedMoveState == PEDMOVE_SPRINT) &&
@@ -2830,7 +2832,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
             }
             else
             {
-                m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+                m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
                 g_ikChainMan.LookAt("CompPedCollPedResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500,
                                     3, false);
                 const int iPedHitSide = CPedGeometryAnalyser::ComputeEntityHitSide(*pOtherPed, *m_pPed);
@@ -2839,13 +2841,13 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
         }
         else if (bPedCanSeeOtherPed)
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPedCollPedResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
                                 false);
         }
         else if (bOtherPedCanSeePed)
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPedCollPedResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
                                 false);
         }
@@ -2877,7 +2879,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
         }
         else
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPedCollPedResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
                                 false);
             if (eOtherPedMoveState != PEDMOVE_WALK)
@@ -2891,7 +2893,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent *pEvent, CTask *pT
              (ePedMoveState == PEDMOVE_WALK || ePedMoveState == PEDMOVE_RUN || ePedMoveState == PEDMOVE_SPRINT) &&
              bOtherPedCanSeePed)
     {
-        m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+        m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         g_ikChainMan.LookAt("CompPedCollPedResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
                             false);
         if (ePedMoveState != PEDMOVE_WALK)
@@ -2971,13 +2973,13 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask 
         bPedShouldAvoidOtherPed = true;
     }
 
-    m_pPed->Say(28 /* CONTEXT_GLOBAL_BUMP */, 0, 1.0f, false, false, false);
+    m_pPed->Say(CONTEXT_GLOBAL_BUMP, 0, 1.0f, false, false, false);
 
     if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_IN_FORMATION)
     {
         if (pOtherPed->IsPlayer())
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         }
         else if (pOtherPed->GetPedIntelligence()->GetTaskActive() &&
                  pOtherPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() ==
@@ -2994,7 +2996,7 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask 
                 }
                 else if (fRandom2 < 0.66)
                 {
-                    m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+                    m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
                 }
             }
         }
@@ -3044,13 +3046,13 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask 
                 bPedShouldAvoidOtherPed = false;
             }
 
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPedCollPlayerResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500,
                                 3, false);
         }
         else
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPedCollPlayerResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500,
                                 3, false);
             if (!bPedShouldAvoidOtherPed)
@@ -3064,7 +3066,7 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask 
     }
     else if (bOtherPedCanSeePed)
     {
-        m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+        m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         g_ikChainMan.LookAt("CompPedCollPlayerResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
                             false);
         if (!bPedShouldAvoidOtherPed)
@@ -3114,13 +3116,13 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask 
                 bPedShouldAvoidOtherPed = false;
             }
 
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPedCollPlayerResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500,
                                 3, false);
         }
         else
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPedCollPlayerResp", m_pPed, pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500,
                                 3, false);
             if (!bPedShouldAvoidOtherPed)
@@ -3488,7 +3490,7 @@ void CEventHandler::ComputePersonalityResponseToDamage(CEventDamage *pEventDamag
                 CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
                 CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
         }
-        m_pPed->Say(178 /* CONTEXT_GLOBAL_RUN_FROM_FIGHT */, 0, 1.0f, false, false, false);
+        m_pPed->Say(CONTEXT_GLOBAL_RUN_FROM_FIGHT, 0, 1.0f, false, false, false);
         break;
     case CTaskTypes::TASK_COMPLEX_FLEE_ENTITY:
         if (m_pPed->m_nPedFlags.bWantedByPolice)
@@ -3506,7 +3508,7 @@ void CEventHandler::ComputePersonalityResponseToDamage(CEventDamage *pEventDamag
                 pInflictor, false, CTaskComplexFleeEntity::ms_fSafeDistance, CTaskComplexFleeEntity::ms_iFleeTime,
                 CTaskComplexFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexFleeEntity::ms_fEntityPosChangeThreshold);
         }
-        m_pPed->Say(178 /* CONTEXT_GLOBAL_RUN_FROM_FIGHT */, 0, 1.0f, false, false, false);
+        m_pPed->Say(CONTEXT_GLOBAL_RUN_FROM_FIGHT, 0, 1.0f, false, false, false);
         break;
     case CTaskTypes::TASK_COMPLEX_DIVE_FROM_ATTACHED_ENTITY_AND_GET_UP:
         m_pTaskEventResponse = new CTaskComplexDiveFromAttachedEntityAndGetUp(0);
@@ -3533,7 +3535,7 @@ void CEventHandler::ComputePersonalityResponseToDamage(CEventDamage *pEventDamag
             CTaskComplexFleeAnyMeans::ms_iShootTime, CTaskComplexFleeAnyMeans::ms_iShootRecoverTime,
             CTaskComplexFleeAnyMeans::ms_fStealCarDist, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
             CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
-        m_pPed->Say(178 /* CONTEXT_GLOBAL_RUN_FROM_FIGHT */, 0, 1.0f, false, false, false);
+        m_pPed->Say(CONTEXT_GLOBAL_RUN_FROM_FIGHT, 0, 1.0f, false, false, false);
         break;
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_FLEE_SCENE:
         if (m_pPed->m_pMyVehicle && m_pPed->m_pMyVehicle->IsDriver(m_pPed))
@@ -4725,7 +4727,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
         pOtherPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() ==
             CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_IN_FORMATION)
     {
-        m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+        m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
     }
     else if (ePedMoveState == PEDMOVE_WALK && eOtherPedMoveState == PEDMOVE_WALK)
     {
@@ -4733,13 +4735,13 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
         {
             g_ikChainMan.LookAt("CompPlayerCollPedResp", m_pPed, (CPed *)pOtherPed, 2000, BONETAG_HEAD, NULL, true,
                                 0.25f, 500, 3, false);
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         }
         else if (bOtherPedCanSeePed)
         {
             g_ikChainMan.LookAt("CompPlayerCollPedResp", m_pPed, (CPed *)pOtherPed, 2000, BONETAG_HEAD, NULL, true,
                                 0.25f, 500, 3, false);
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             pPlayerPed->AnnoyPlayerPed(false);
         }
     }
@@ -4768,7 +4770,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
             }
             else
             {
-                m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+                m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
                 g_ikChainMan.LookAt("CompPlayerCollPedResp", m_pPed, (CPed *)pOtherPed, 2000, BONETAG_HEAD, NULL, true,
                                     0.25f, 500, 3, false);
                 if (ePedMoveState == PEDMOVE_SPRINT)
@@ -4781,13 +4783,13 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
         }
         else if (bPedCanSeeOtherPed)
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPlayerCollPedResp", m_pPed, (CPed *)pOtherPed, 2000, BONETAG_HEAD, NULL, true,
                                 0.25f, 500, 3, false);
         }
         else if (bOtherPedCanSeePed)
         {
-            m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+            m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
             g_ikChainMan.LookAt("CompPlayerCollPedResp", m_pPed, (CPed *)pOtherPed, 2000, BONETAG_HEAD, NULL, true,
                                 0.25f, 500, 3, false);
             pPlayerPed->AnnoyPlayerPed(false);
@@ -4803,7 +4805,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
         {
             pPhysicalResponse = new CTaskComplexHitResponse(iPedHitSide);
         }
-        m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+        m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
         g_ikChainMan.LookAt("CompPlayerCollPedResp", m_pPed, (CPed *)pOtherPed, 2000, BONETAG_HEAD, NULL, true, 0.25f,
                             500, 3, false);
         pPlayerPed->AnnoyPlayerPed(false);
@@ -4814,7 +4816,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
     {
         g_ikChainMan.LookAt("CompPlayerCollPedResp", m_pPed, (CPed *)pOtherPed, 1000, BONETAG_HEAD, NULL, true, 0.25f,
                             500, 3, false);
-        m_pTaskSecondarySay = new CTaskSimpleSay(28 /* CONTEXT_GLOBAL_BUMP */, -1);
+        m_pTaskSecondarySay = new CTaskSimpleSay(CONTEXT_GLOBAL_BUMP, -1);
     }
 
     m_pTaskEventResponse = pPhysicalResponse;

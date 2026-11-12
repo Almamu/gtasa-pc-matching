@@ -97,7 +97,7 @@ char *GxtCharOvrStr(char *Base, char *Tail, int place)
 char *GxtCharMakeUpperCase(char *Dest, const char *Src)
 {
     char *dest = Dest;
-    const UInt8 *src = (const UInt8 *)Src;
+    char *src = (char *)Src;
     while (*src)
     {
         if (*src >= 'a' && *src <= 'z')
@@ -113,23 +113,21 @@ char *GxtCharMakeUpperCase(char *Dest, const char *Src)
 
 void MakeUpperCase(char *pString)
 {
-    UInt8 *pStr = (UInt8 *)pString;
-    while (*pStr)
+    while (*pString)
     {
-        if (*pStr >= 'a' && *pStr <= 'z')
-            *pStr -= 'a' - 'A';
-        pStr++;
+        if (*pString >= 'a' && *pString <= 'z')
+            *pString -= 'a' - 'A';
+        pString++;
     }
 }
 
 void MakeLowerCase(char *pString)
 {
-    UInt8 *pStr = (UInt8 *)pString;
-    while (*pStr)
+    while (*pString)
     {
-        if (*pStr >= 'A' && *pStr <= 'Z')
-            *pStr += 'a' - 'A';
-        pStr++;
+        if (*pString >= 'A' && *pString <= 'Z')
+            *pString += 'a' - 'A';
+        pString++;
     }
 }
 
@@ -1177,7 +1175,7 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
 {
     pCharacters++;
 
-    switch ((uint8)*pCharacters)
+    switch (*pCharacters)
     {
     case 'R':
     case 'r':

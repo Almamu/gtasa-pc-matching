@@ -662,8 +662,7 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         ReadTextLabelFromScript(FileName, 8);
         for (CharLoop = 0; CharLoop < 8; CharLoop++)
         {
-            // FAKEMATCH (#900): the original compares the characters unsigned
-            if ((UInt8)FileName[CharLoop] >= 'A' && (UInt8)FileName[CharLoop] <= 'Z')
+            if (FileName[CharLoop] >= 'A' && FileName[CharLoop] <= 'Z')
                 FileName[CharLoop] += 'a' - 'A';
         }
         pCurrent = CTheScripts::pActiveScripts;

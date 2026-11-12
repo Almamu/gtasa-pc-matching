@@ -409,8 +409,7 @@ RwBool RsSetModelTexturePath(const RwChar *objectPathName)
         }
     }
 
-    // FAKEMATCH (#859): the original widens the separator with movzx; the cast gets it, as /J does with none
-    rwsprintf(temp, "textures%c", (RwUInt8)separator);
+    rwsprintf(temp, "textures%c", separator);
 
     rwstrcat(imagePath, texturesPath);
     rwstrcat(imagePath, temp);
@@ -540,8 +539,7 @@ RwBool RsLoadPresetViews()
                 src = dst = line;
                 while (*src)
                 {
-                    // isprint takes an unsigned char's value, so the cast (Android's char is unsigned and has none)
-                    if (isprint((RwUInt8)*src))
+                    if (isprint(*src))
                         *dst++ = *src;
                     src++;
                 }

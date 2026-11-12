@@ -1494,9 +1494,7 @@ RwTexture *CreateCarColourTexture(uint8 r, uint8 g, uint8 b)
 
 Int32 CPopulation::FindPedRaceFromName(char *NameString)
 {
-    // FAKEMATCH (#900): the original compares the character unsigned (jb/ja, and movzx for the switch), so it's a
-    // uint8 here where the DWARF has char
-    uint8 CharToInspect;
+    char CharToInspect;
 
     for (Int32 C = 0; C < 2; C++)
     {
@@ -2248,8 +2246,7 @@ void CVehicleModelInfo::LoadVehicleColours()
 
     while (CFileMgr::ReadLine(fd, line, 1024))
     {
-        // the original compares unsigned here (ja/jbe), so characters from 0x80 up aren't skipped as blanks
-        for (lineStart = 0; (uint8)line[lineStart] <= ' ' && line[lineStart] != '\0' && line[lineStart] != '\n';
+        for (lineStart = 0; line[lineStart] <= ' ' && line[lineStart] != '\0' && line[lineStart] != '\n';
              lineStart++)
             ;
 

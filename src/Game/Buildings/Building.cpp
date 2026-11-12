@@ -5,6 +5,10 @@
 #include "../Renderer/Streaming.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (848f10-848fb0, #383)
 #include "../Vehicles/handlingMgr.h"
+// The original's first object to read LOCALE.H, which at /J defines the inline __dummy and emits it in every C++ file
+// that includes it, used or not: Building.cpp's comes first, at 403de0 (docs/symptoms/2026-11-12-2252-*). Which header
+// of the original's brought LOCALE.H in isn't known
+#include <locale.h>
 
 CBuilding::CBuilding()
 {

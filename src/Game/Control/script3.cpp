@@ -380,8 +380,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         ReadTextLabelFromScript(ModelFilename, 8);
         for (CharLoop = 0; CharLoop < 8; CharLoop++)
         {
-            // FAKEMATCH (#900): the original compares unsigned
-            if ((UInt8)ModelFilename[CharLoop] >= 'A' && (UInt8)ModelFilename[CharLoop] <= 'Z')
+            if (ModelFilename[CharLoop] >= 'A' && ModelFilename[CharLoop] <= 'Z')
                 ModelFilename[CharLoop] += 'a' - 'A';
         }
         CStreaming::RequestSpecialChar(ScriptParams[0], ModelFilename, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);

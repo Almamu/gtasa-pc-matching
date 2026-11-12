@@ -405,9 +405,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
                 loop = 0;
                 while (loop < strlen(cName))
                 {
-                    // FAKEMATCH (#887): the original compares unsigned (Android's char is unsigned), and the casts are
-                    // one way of getting that, as in CTheZones::CreateZone (#619)
-                    if (((UInt8)cName[loop] >= 'a') && ((UInt8)cName[loop] <= 'z'))
+                    if ((cName[loop] >= 'a') && (cName[loop] <= 'z'))
                         cName[loop] -= 32;
 
                     loop++;
