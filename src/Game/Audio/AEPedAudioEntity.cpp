@@ -188,6 +188,8 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) Also no change: each clamp written as an if on a local (4 bytes), a `return` after either or both
+// stores, or for the whole case.
 // 2 bytes differ: both swim-wake branches end in the same store and return, and the original keeps the first one's
 // (the second jumps back to it) where cl keeps the second's here. Everything else matches. Both copies of the store and
 // `ret` are there; only the targets of the two selects' jumps differ. Neither MIN's nor MAX's arguments the other way

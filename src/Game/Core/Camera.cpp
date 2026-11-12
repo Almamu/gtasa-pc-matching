@@ -750,6 +750,9 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) Also no change: *m_pMat for either Multiply3x3's matrix (580-700 bytes), m_pMat->GetTranslate()
+// for either sum, tiltAngle declared where it's used (678), TempLookAt dropped, fCamWaterLevel without its 0 (255), and
+// the sums written as `x = x + pos` or in one statement with the product.
 // 4 bytes off: in Source += and Front += the entity's position the original loads Source's (Front's) x first, where
 // ours loads the position's. DEGTORAD's brackets fixed tiltAngle's store (12 to 4 bytes). Binding the position to a
 // const reference, an extra pointer local, or 1 or 5 dead valued locals fix the first sum but not the second (a

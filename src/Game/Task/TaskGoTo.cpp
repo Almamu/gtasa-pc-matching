@@ -1428,6 +1428,9 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) The base is picked by cl's own operand order (see ProcessAnimGroups in PlayerPed.cpp): the
+// index*12 kept from the first Get goes first whatever the source says. Also no change: the route through a CPointRoute
+// * local, (*m_pPointRoute).Get(index), a const reference to the point (3 bytes).
 // One byte: vec_to_next's m_pPointRoute->Get(index) is lea edi, [edx + edi + 4] in the original (route, then index) and
 // lea edi, [edi + edx + 4] here, though CTaskComplexFollowPointRoute::CalcGoToTaskType, written the same, matches with
 // the latter. An assignment to a declared vector, as for vec_to_current, made it worse.
