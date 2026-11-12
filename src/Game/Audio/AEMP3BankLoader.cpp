@@ -284,36 +284,42 @@ bool CAETrackLoader::Initialise()
 
     int32 hFile = CFileMgr::OpenFile(fileName, "r");
 
+    bool bFound = false;
+
     if (hFile > 0)
     {
         m_bStreamsOnDvd = false;
         CFileMgr::CloseFile(hFile);
-        // FAKEMATCH (#629): the original merges the two closes, and nothing else tried gets this layout
-        goto found;
+        bFound = true;
+    }
+    else
+    {
+        m_pDvdGamePath = getDvdGamePath();
+
+        if (m_pDvdGamePath)
+        {
+            lstrcpyA(fileName, m_pDvdGamePath);
+            lstrcatA(fileName, "AUDIO\\STREAMS\\");
+            lstrcatA(fileName, m_pStreamPackTable->BaseFilename);
+
+            hFile = CFileMgr::OpenFile(fileName, "r");
+
+            if (hFile > 0)
+            {
+                m_bStreamsOnDvd = true;
+                CFileMgr::CloseFile(hFile);
+                bFound = true;
+            }
+        }
     }
 
-    m_pDvdGamePath = getDvdGamePath();
-
-    if (m_pDvdGamePath)
+    if (bFound)
     {
-        lstrcpyA(fileName, m_pDvdGamePath);
-        lstrcatA(fileName, "AUDIO\\STREAMS\\");
-        lstrcatA(fileName, m_pStreamPackTable->BaseFilename);
+        delete[] fileName;
 
-        hFile = CFileMgr::OpenFile(fileName, "r");
+        m_bInitialised = true;
 
-        if (hFile > 0)
-        {
-            m_bStreamsOnDvd = true;
-            CFileMgr::CloseFile(hFile);
-
-        found:
-            delete[] fileName;
-
-            m_bInitialised = true;
-
-            return true;
-        }
+        return true;
     }
 
     delete[] fileName;
