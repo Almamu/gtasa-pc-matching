@@ -2240,6 +2240,9 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (gp3d, statement-level batch variants) The counter's display test turned round (`!= 1`, the text arm first) takes
+// it from 173 to 105 differing instructions (nd.py); no single sink, hoist, swap, move, tail or break/return variant
+// of that improves it further.
 void CHud::DrawMissionTimers()
 {
     char string[200];
@@ -2335,7 +2338,12 @@ void CHud::DrawMissionTimers()
 
                     float y = CounterY + HUD_Y(HUD_Y(20.0f) * i);
 
-                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterDisplayMethod == 1)
+                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterDisplayMethod != 1)
+                    {
+                        AsciiToGxtChar(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString, string);
+                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
+                    }
+                    else
                     {
                         Int16 value = atoi(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString);
 
@@ -2343,11 +2351,6 @@ void CHud::DrawMissionTimers()
                                                 HUD_X(61.0f), HUD_Y(9.0f), 100.0f * (value / 100.0f), 0, false, true,
                                                 HudColour.GetRGBA(CUserDisplay::OnscnTimer.CounterEntry[i].GetColourID()),
                                                 CRGBA(0, 0, 0, 0));
-                    }
-                    else
-                    {
-                        AsciiToGxtChar(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString, string);
-                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
                     }
 
                     if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterTextKey[0])
