@@ -107,6 +107,8 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
 #ifdef NONMATCHING
+/* (rw5b) Also unchanged: (1 << depth) written into each sum (either side) instead of width, bracketed sums, the
+   corners read as *(origin + n); width worked out before the corners are copied makes the frame 0x20 */
 /* (rw4) Under VC6 still the two lea base/index swaps (2 instructions); left, as #1928 found VC6's swaps follow the
    function's registers rather than the address form */
 /* Drafts. assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
