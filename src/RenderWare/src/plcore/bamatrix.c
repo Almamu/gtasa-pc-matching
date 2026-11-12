@@ -608,9 +608,10 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 }
 
 #ifdef NONMATCHING
-/* The original loads the other operand first in some products (fld axis->y, fmul axis->z where this has fld axis->z,
- * fmul axis->y) and squares each axis component as fld, fld st(0), fmulp. The inlined RwMatrixMultiply calls also
- * differ, as in RwMatrixTransform. */
+/* Under VC6, 96 bytes (279 before): each concatenation returns after its copy (the original gives each its own
+ * epilogue), and vCrossed's products are bracketed. Left: those products still load the other operand first (the
+ * original's y * z, z * x, y * x), and the original stores mRotate's zero position and flags in among the axis stores;
+ * moving those statements anywhere earlier is worse (230+). */
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwReal oneMinusCosine, RwReal sine,
                                            RwOpCombineType combineOp)
 {
@@ -624,9 +625,9 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     vLeading.y = ((RwReal)1) - unitAxis->y * unitAxis->y;
     vLeading.z = ((RwReal)1) - unitAxis->z * unitAxis->z;
     RwV3dScale(&vLeading, &vLeading, oneMinusCosine);
-    vCrossed.x = unitAxis->y * unitAxis->z;
-    vCrossed.y = unitAxis->z * unitAxis->x;
-    vCrossed.z = unitAxis->x * unitAxis->y;
+    vCrossed.x = (unitAxis->y * unitAxis->z);
+    vCrossed.y = (unitAxis->z * unitAxis->x);
+    vCrossed.z = (unitAxis->x * unitAxis->y);
     RwV3dScale(&vCrossed, &vCrossed, oneMinusCosine);
     RwV3dScale(&vScaled, unitAxis, sine);
 
@@ -655,11 +656,11 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     case rwCOMBINEPRECONCAT:
         RwMatrixMultiply(&mLocal, &mRotate, matrix);
         RwMatrixCopy(matrix, &mLocal);
-        break;
+        return matrix;
     case rwCOMBINEPOSTCONCAT:
         RwMatrixMultiply(&mLocal, matrix, &mRotate);
         RwMatrixCopy(matrix, &mLocal);
-        break;
+        return matrix;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
         return NULL;
