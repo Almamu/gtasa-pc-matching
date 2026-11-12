@@ -357,10 +357,6 @@ _rwD3D9VSGetProjectionTransposedMatrix(void *projectionMatrix)
     D3DXMatrixTranspose(projectionMatrix, &_RwD3D9D3D9ProjTransform);
 }
 
-#ifdef NONMATCHING
-/* The 9044 compiler: the original tests rwMATRIXINTERNALIDENTITY with and/cmp on a copy of the
-   flags, where cl always folds a one-bit test into `test`; it also gives each way through its own call to D3DXVec3TransformNormal
-   and its own epilogue, where cl merges them */
 void
 _rwD3D9VSGetNormalInLocalSpace(const RwV3d *normalWorldSpace, RwV3d *normalLocalSpace)
 {
@@ -411,10 +407,11 @@ _rwD3D9VSGetNormalInLocalSpace(const RwV3d *normalWorldSpace, RwV3d *normalLocal
     }
     else
     {
-        *normalLocalSpace = *normalWorldSpace;
+        normalLocalSpace->x = normalWorldSpace->x;
+        normalLocalSpace->y = normalWorldSpace->y;
+        normalLocalSpace->z = normalWorldSpace->z;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 /* The 9044 compiler: the original tests rwMATRIXINTERNALIDENTITY with and/cmp on a copy of the
