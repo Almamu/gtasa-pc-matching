@@ -954,6 +954,8 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* (gp3e, 2026-11-12) Statement generators compiled in place (break/return, case splits, sink, hoist, tails, else,
+   flipped arms; 175 normalised) found nothing: the raster stays in ebp. */
 /* A draft, not linked: the original takes the raster in eax and keeps it in edi, the target's top raster in ebp and
    a 0x34-byte frame; cl keeps the raster in ebp, so it can't pass it in a register and takes all three arguments on
    the stack. It stays compiled for rwD3D9RasterRenderGeneric, which rwD3D9RasterRenderQuad (matching) needs. The

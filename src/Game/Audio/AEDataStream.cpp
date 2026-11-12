@@ -100,7 +100,7 @@ bool CAEDataStream::Initialise()
 
 HRESULT CAEDataStream::QueryInterface(REFIID riid, void **ppvObject)
 {
-    if (IsEqualIID(IID_IUnknown, riid) || IsEqualIID(IID_IStream, riid))
+    if (IID_IUnknown == riid || IID_IStream == riid)
     {
         *ppvObject = this;
         AddRef();

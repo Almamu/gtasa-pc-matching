@@ -90,23 +90,6 @@ long CAEVorbisDecoder::FillBuffer(void *pBuffer, unsigned long size)
     return total;
 }
 
-#ifdef NONMATCHING
-// (gp3c batch, ~550 variants) the open's block nested/else/early-return (`return bResult` or `return false`) x the
-// short stream's end (false or bResult stored, false/bResult/m_bInitialised returned, `return m_bInitialised = false`)
-// x the success end (return true, bResult = true, return m_bInitialised) x the length test as written, `!= false`, `==
-// true`, and turned round (`!m_bCheckLength || len >= 7000` first): none better than this; every constant return drops
-// ebx. Generators (sink/hoist/tail/else/flip/swap/probe): nothing
-// 10 bytes off: the original repeats the end for a stream that's too short, with its own xor al, al, where cl jumps to
-// the one that returns bResult. It has three ends: `xor al, al` for the short stream, `mov al, 1` before the pops for
-// success, and `mov al, bl` for a failed open, with a zero in ebx that also serves the two NULL pushes, the
-// m_bCheckLength test and the m_bInitialised store. `return false` and `return true` inside the open's test (#1656's
-// shared-return forms), with or without `bResult = true` on the way, give those three ends but drop ebx (0x7c bytes,
-// constants pushed): cl may only give 0 a register past some count of uses
-// (nearmiss3: `return bResult` for the failed open with constant returns elsewhere, `m_bInitialised = bResult`, nested
-// length tests and an early `return bResult` all lost ebx or the third end)
-// (p2f) The short stream's own end with bResult still kept in ebx: `{ m_bInitialised = false; return false; }` with
-// `bResult = true` after it or in an else turns the success store into mov bl, 1 (80 bytes); with `return true` instead
-// bResult is a constant and ebx goes (104); `m_bCheckLength == true` 13
 bool CAEVorbisDecoder::Initialise()
 {
     bool bResult = false;
@@ -117,13 +100,17 @@ bool CAEVorbisDecoder::Initialise()
         m_pInfo = ov_info(m_pOggFile, -1);
         m_bInitialised = true;
         if (m_bCheckLength && GetStreamLengthMs() < 7000)
+        {
+            bResult = false;
             m_bInitialised = false;
+        }
         else
+        {
             bResult = true;
+        }
     }
     return bResult;
 }
-#endif
 
 long CAEVorbisDecoder::GetSampleRate()
 {

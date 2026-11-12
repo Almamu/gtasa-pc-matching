@@ -50,7 +50,9 @@ bool8 CStats::m_byteB794D4;
 // registers (FindCriminalRatingString no longer depends on it). Several of its string literals' symbol numbers mod 64
 // decide it, so only 25 of 64 counts work, scattered, and the next one up or down usually breaks it: re-tune by sweeping
 // (docs/symptoms/2026-11-12-1349-*)
-struct D0; struct D1;
+struct D0; struct D0;
+struct D1;
+struct D2;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];

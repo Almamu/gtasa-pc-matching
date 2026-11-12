@@ -1112,6 +1112,8 @@ void CHud::DrawWanted()
     }
 }
 
+// (gpl2, 2026-11-12) The weapon texture's suffix is "CROSSHAIR" in capitals (the original pushes 866c68, which holds
+// that); code unchanged, 58 bytes off.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTaskSimpleUseGun::GetSkipAim (588840) for
 // this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // 93 bytes off, same size. Branches 1 and 2 match but for the order of the stores of the third CRect (cl stores its right
@@ -1280,7 +1282,7 @@ void CHud::DrawCrossHairs()
 
                     if (pTxd)
                         pTexture = RwTexDictionaryFindHashNamedTexture(
-                            pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "crosshair"));
+                            pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "CROSSHAIR"));
                 }
             }
             else if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||

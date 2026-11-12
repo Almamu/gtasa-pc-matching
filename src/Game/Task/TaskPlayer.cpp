@@ -1003,6 +1003,12 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CTaskSimpleFight::GetCurrentCommand's copy (685740), which only this function uses here.
+// (tiny2, 2026-11-12) 16 -> 6 bytes: the 2-player branch's vecDesiredDirection built component by component fixes its
+// right dot product's term order. Left: the break-fight distance's MagnitudeSqr sums x, z, y where the original sums
+// z, y, x. Tried from there: that vector built from a temporary or with `=` (worse), components in other orders, the
+// lock-on branch's vector component-wise (1150+), sin in a local, brackets round the MagnitudeSqr or the constant, 16.0f,
+// the comparison turned round, a CVector temporary, the lock-on target in a local, 1-3 valued locals, and gp3a's sv.py
+// (acc/isplit/callbr/swap/sink): nothing below 6
 // (gpl, 2026-11-12) The stick vector assigned from a CVector2D temporary after its declaration gives the original's
 // size without probes: 16 bytes, 12 instructions (the 2-player branch's right dot product sums y, z, x where the
 // original sums y, x, z, and the break-fight distance's MagnitudeSqr order). From there no change: either
@@ -1050,7 +1056,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
                 CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
                 TheCamera.Orientation;
             fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
+            CVector vecDesiredDirection;
+            vecDesiredDirection.x = -CMaths::Sin(fStickAngle);
+            vecDesiredDirection.y = CMaths::Cos(fStickAngle);
+            vecDesiredDirection.z = 0.0f;
             if (CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
             {
                 vec2dStickVector.x =

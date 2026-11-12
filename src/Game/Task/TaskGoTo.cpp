@@ -1436,6 +1436,9 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 // with -=, brackets round Get() or the whole difference, vec_to_next declared at the top.
 // Also tried (p3b): Android's single `if (iSubTaskType == TASK_SIMPLE_GO_TO_POINT)` round the body instead of the early
 // return, with either order of the slowing-down stores (45 bytes; the lea stays).
+// (na6, 2026-11-12) Not the valued-locals count: 0 to 40 `int zzN = 0;` probes at the top of the body all leave this
+// one byte (the same probes move float operand orders elsewhere). The original's second Get reloads m_pPointRoute
+// (edx, after Normalise) and makes it the base, where its first Get, [edi + ebx + 4], has the cached index*12 first.
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
