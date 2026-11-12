@@ -907,6 +907,9 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) The area test's `||` early return split into two ifs (#2052's PlayHornOrSiren form), dropping
+// each `return;`, and three greedy rounds of gen.py's generators (else, flip, swap, sink/hoist, tail, lone brackets,
+// isplit/ijoin) changed nothing: 57 normalised instructions.
 // Draft: matches up to the vehicle's position (+0x20f), where the original calls CVector::operator+= in each arm of
 // GetPosition with its own lea ecx, where this hoists it; after that, the random offsets' stores come before the pushes
 // for the next randomf here, and the sky colour sum loads the bottom colours first in the original. The ternary

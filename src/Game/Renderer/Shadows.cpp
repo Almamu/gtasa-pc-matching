@@ -1206,6 +1206,12 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) 488 -> 229 bytes (28 -> 14 normalised instructions): the second of the three cut points that
+// close an edge's loop (Points[] edges two and three) stores the list's y before its x, with the ++ on the x (meaning
+// unchanged). y first at the other two, either order at all three, the list lines before the texture ones or the step
+// on its own line are worse. Left: the slot pair (esp+48h/44h against 44h/40h), the [eax+edx] vs [edx+eax] order and
+// the fld st(1)/st(0) choice in the world transform. Splitting `!pColData || ... == 0` into two returns, dropping
+// returns, and gen.py's other generators (one greedy round from here) changed nothing else.
 // Android's, but for the normal's compressed z, PointsOnToList zeroed before InOrOut, and Distance tested before InOrOut
 // when closing each edge. 0x15 bytes short of the original (0x25 without the parentheses round Points[0]'s two sums), a
 // local placed 4 bytes higher (esp+48h against 44h) from +4a8, and the x87 code that interpolates a cut point: in the

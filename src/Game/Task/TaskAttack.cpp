@@ -1430,6 +1430,10 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) Unchanged at 58 normalised instructions by: the `!m_bIsInControl && (...)` early return nested
+// and split; GetAvailableComboSet's `&&`/`||` early returns nested or split (command range, idle-flag return, the
+// extra-combo test), every combination, which leave both its own copy and this one as they are; and greedy rounds of
+// gen.py's generators.
 // Two differences left. The inlined GetAvailableComboSet(pPed, MCOMMAND_IDLE): the original keeps its
 // RequestAnimations block in line and shares one `mov al, 4` between both MCOMBO_UNARMED_1 returns, where cl moves
 // that block past the m_pAnim == NULL code and gives the idle-flag return a `mov al, 4; jmp` of its own (an early

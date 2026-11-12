@@ -1709,6 +1709,9 @@ void CHud::DrawVitalStats()
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) The GetEnterState `||` early return split into two ifs, the flash test nested, the two first
+// returns merged into one `||`, dropping returns, and greedy rounds of gen.py's generators changed nothing: 71
+// normalised instructions.
 // Close, but 0x6f0 bytes against 0x710: (1) the original evaluates the roll's two matrix reads, then constructs
 // verts, then does the fpatan from the spilled values, where cl constructs verts first (or, with the angle first, does
 // the fpatan before it); local copies of zz and zx put the matrix loads in the wrong place. (2) The original fills the
