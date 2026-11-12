@@ -79,7 +79,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 676d10,src/Game/Task/TaskInterior.cpp,??_GCTaskInteriorSitInChair@@UAEPAXI@Z,matching,32,90,,,,
 676d30,src/Game/Task/TaskInterior.cpp,?ProcessPed@CTaskInteriorSitInChair@@UAE_NPAVCPed@@@Z,matching,1424,90,,,,
 6772c0,src/Game/Task/TaskInterior.cpp,??_GCTaskInteriorLieInBed@@UAEPAXI@Z,matching,32,90,,,,
-6772e0,src/Game/Task/TaskInterior.cpp,?ProcessPed@CTaskInteriorLieInBed@@UAE_NPAVCPed@@@Z,nonmatching,1152,90,,,,
+6772e0,src/Game/Task/TaskInterior.cpp,?ProcessPed@CTaskInteriorLieInBed@@UAE_NPAVCPed@@@Z,matching,1152,90,,,,
 677760,src/Game/Task/TaskInterior.cpp,??_GCTaskInteriorSitAtDesk@@UAEPAXI@Z,matching,32,90,,,,
 677780,src/Game/Task/TaskInterior.cpp,?StartRandomLoopAnim@CTaskInteriorSitAtDesk@@AAEXPAVCPed@@M@Z,matching,256,90,,,,
 677880,src/Game/Task/TaskInterior.cpp,?StartRandomOneOffAnim@CTaskInteriorSitAtDesk@@AAEXPAVCPed@@@Z,matching,160,90,,,,

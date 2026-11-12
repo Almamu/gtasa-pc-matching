@@ -525,6 +525,12 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 // (2026-11-11) With the sides swapped (pPed2's == pPed1's) the cmp matches and only the three address registers
 // differ (3 bytes); Android's dead RelativePosition block, Int16 locals for the voices, merged tests, parentheses round
 // either call, 1-6 valued dummy locals and leaving out each other draft were worse or unchanged.
+// Also tried (2026-11-11 p2e): pointer locals for one or both speech entities, an Int16 local for either voice in its
+// own block (right call order, but no ebp and the entity address computed after the call), `!(a != b)`, `a - b == 0`,
+// int casts, brackets round either side, an empty if with an else.
+// Also tried (p3a, 2026-11-12): Android's magnitude temporaries with either side order, RelativePosition declared where
+// it's set, the || tests split, the two conversation flags merged: cl calls pPed2's GetAllocatedVoice first whichever
+// side it's on.
 Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
 {
     CVector RelativePosition;
@@ -797,6 +803,9 @@ extern float unk_8c8104;
 
 #ifdef NONMATCHING
 // Doesn't match: the original keeps bFat in dl, and its stack slots for the time and the player differ
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
 {
     CPlayerPed *pPlayerPed;

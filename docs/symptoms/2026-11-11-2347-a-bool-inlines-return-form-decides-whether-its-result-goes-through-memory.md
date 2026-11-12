@@ -16,3 +16,16 @@ Camera.cpp's run from 420da0 (plus the Stats.cpp and PedGroup.cpp pads), and the
 43ee60, Update and SetupPaths. So the body form is a lever on every caller at once
 ([2026-11-11-2133](2026-11-11-2133-header-parentheses-act-on-every-call-site.md)): look at what those three need under
 it before taking it.
+
+**Update (2026-11-12, fm12):** on current main the if/return and bool-local forms move different functions: both break
+the ternaries `return CGeneral::GetRandomTrueFalse() ? 433 : 432;` in `CCarCtrl::ChoosePoliceCarModel` (421980, 32
+bytes: `setl al; test al, al; setne cl` where the original folds to `setl cl`) and `numPedsToCreate =
+GetRandomTrueFalse() ? 3 : 4;` in `InteriorGroup_c::SetupHousePeds` (5965e0, `setl; neg; sbb` against `setge cl; add
+ecx, 3`), the if/return form also flips the #1259 and #1602 pads. Of sixteen bodies tried at those two sites,
+Shop_PlaceFixedUnits (#544), TestSniperCollision (#1793) and `CFireManager::Update` (53af00, #1261) with Android's calls:
+every form that keeps the ternaries (the bare comparison, parentheses, `!(>=)`, `!!`, `!= 0`, `? 1 : 0`, an int local)
+leaves #544 and #1793 off, and every form that fixes those two breaks the ternaries. But `return ... ? true : false;`
+and `return (bool)(...);` keep the ternaries and make Fire.cpp's `dot > 0.2 || CGeneral::GetRandomTrueFalse()` inline as
+the original does (318 bytes off with the bare comparison, which calls an out-of-line copy there), so the ternary is now
+General.h's form: the full build matches with it and Fire.cpp's written-out comparison gone. #544 and #1793 still want
+something at their own call sites.

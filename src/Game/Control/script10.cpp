@@ -721,10 +721,7 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
     return bAbort;
 }
 
-// a draft, compiled outside NONMATCHING as it and ControlSubTask are what emit ComputeSeekPos's and
-// CTaskComplexGoToPointAndStandStill::SetTarget's copies: as script9.cpp's copy, cl inlines CreateSubTask at some of
-// the calls (0x20f bytes against 0x1f0), and the original calls it at each and inlines ComputeSeekPos. The rest is the
-// original's: PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL
+// PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
@@ -765,21 +762,31 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             }
             else
             {
-                m_bAchievedSeekEntity = true;
-                pNextSubTask = CreateSubTask(!m_bFaceEntityWhenDone ? CTaskTypes::TASK_FINISHED
-                                                                    : CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY,
-                                             pPed);
+                if (m_bFaceEntityWhenDone)
+                {
+                    m_bAchievedSeekEntity = true;
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
+                }
+                else
+                {
+                    m_bAchievedSeekEntity = true;
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                }
             }
             break;
         }
         case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_COMPLEX_SEQUENCE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_SIMPLE_TIRED:
         {
-            CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
-            standStill.ProcessPed(pPed);
+            {
+                CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
+                standStill.ProcessPed(pPed);
+            }
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         }
@@ -1973,6 +1980,9 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
 // two flags, 1867's screen-height factor and 1873's two distances. Declaration order and block scope changed
 // nothing; which variables are shared between cases moves them all (1854's own CentreVec put every frame-sized
 // local where the original has it)
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

@@ -760,6 +760,9 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
 #ifdef NONMATCHING
 // the original has a frame of 0x18, keeps x on the x87 stack and copies y and z through memory. A Dist vector and a
 // Bridge float, the DWARF's names, don't get that
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 float CGameLogic::CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed,
                                                        CVector *pVecToBarrier)
 {

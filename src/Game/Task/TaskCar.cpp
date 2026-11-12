@@ -224,6 +224,8 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 // `jne`; with `||`, `&&`/`!=`, a result variable, a `?:`, separate `if`s and early returns it stayed 2 bytes long
 // Also unchanged (2026-11-11): the null tests as an early return with a != chain or !(== chain) returning NULL, and
 // else/return NULL inside the outer if.
+// Also tried (2026-11-11 p2e): an else-if chain of returns (with or without a final else), if/else returns at both
+// levels, `if (!(...)) return NULL;` before the vehicle's return, a flag set in the chain, and a switch (a search tree).
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
     if (m_pTargetVehicle && GetSubTask())
@@ -3359,7 +3361,9 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
-#ifdef NONMATCHING
+// Compiled in the matching build too, though it's a draft: it's what emits the file's copies of
+// CVehicleAnimGroup::UseTruckDriveAnims and CVehicleAnimGroupData::UseTruckDriveAnims (639fb0, 639fe0). Its asm stays
+// what's linked.
 // Draft: same size and instructions, but tapAnimId and pArmAnim come out in each other's registers (ebx and ebp), which
 // moves the reload of tapAnimId for BlendAnimation. Tried: int32/uint32/int16 tapAnimId, a ternary or if/else for it,
 // bool for canDoArmBop, declaring pArmAnim first, and three forms of the frame selection
@@ -3485,7 +3489,6 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float dist
         m_isArmBopActive = false;
     }
 }
-#endif
 
 void CTaskSimpleCarDrive::ProcessBopping(CPed *pPed, bool8 active)
 {

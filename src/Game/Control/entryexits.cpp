@@ -191,7 +191,7 @@ void CEntryExitManager::SetEnabled(int32 index, bool enabled)
 // Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::SetEntryExitFlagWithIndex(const int32 index, uint32 flag, bool bSet)
 {
-    CEntryExit *pEE = mp_poolEntryExits->GetSlot(index);
+    CEntryExit *pEE = GetEntryExit(index);
 
     if (bSet)
         pEE->flags |= flag;
@@ -1240,12 +1240,7 @@ void CEntryExitManager::Update()
                 pEntryExit->rect.GetCentre(posn.x, posn.y);
                 posn.z = pEntryExit->pz;
 
-                // FAKEMATCH (#745): the original inlines CCamera::IsSphereVisible(posn, 1.0f), the body of 420d40, here, yet
-                // CSkidmarks::RegisterOne and CCarGenerator's call it, so it can't be inline in the header
-                if ((TheCamera.IsSphereVisible(posn, 1.0f, &TheCamera.m_matInverse) ||
-                     (TheCamera.m_bMirrorActive &&
-                      TheCamera.IsSphereVisible(posn, 1.0f, &TheCamera.m_matMirrorInverse))) &&
-                    !bDisabled &&
+                if (TheCamera.IsSphereVisible(posn, 1.0f) && !bDisabled &&
                     CClock::GetIsTimeInRange(pEntryExit->openTime, pEntryExit->shutTime))
                 {
                     CVector camToEE = posn - TheCamera.GetPosition();

@@ -115,6 +115,8 @@ CTask *CTaskInteriorBeInHouse::ControlSubTask(CPed *pPed)
 // A draft, but outside NONMATCHING, as the two CreateSubTasks above it only match with its definition in the file. 7 bytes
 // short, with `this` and &m_pCurrInteriorInfo in each other's registers: the original keeps &m_pCurrInterior in ebp for
 // the bed block and only then loads pTime into it, in each arm of that block
+// Tried (n4a): Android's probability set-up (51 instructions), *pTime in each bed arm (48), an else-if bed arm (40, the
+// same), early returns between the blocks (107), 1-6 valued locals: this and &m_pCurrInteriorInfo stay swapped.
 void CTaskInteriorBeInHouse::GetInfoForPedToUse(CPed *pPed, int32 *pTime)
 {
     int32 probInBed;
@@ -777,11 +779,6 @@ bool CTaskInteriorLieInBed::MakeAbortable(CPed *pPed, const int iPriority, const
     return false;
 }
 
-#ifdef NONMATCHING
-// The rest is right, but where the original's tail merge keeps the BlendAnimation of the aborting m_animOffset + 2 arm
-// and jumps to it from the other two, this keeps the m_animOffset + 1 one's. Dropping either `return false` doesn't help
-// Also unchanged or worse (2026-11-11): Android's ternary for currAnimId, the m_doInstantly arms swapped, the
-// m_updatePedPos test folded into the else-if or written with an empty then-branch.
 bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
 {
     int32 currAnimId = -1;
@@ -837,7 +834,6 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
                                                        (AnimationId)(m_animOffset + 1), 1000.0f);
                 m_pAnim->SetFinishCallback(FinishAnimCB, this);
                 m_updatePedPos = true;
-                return false;
             }
             else
             {
@@ -854,7 +850,6 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
                                                    (AnimationId)(m_animOffset + 1), 1000.0f);
             m_pAnim->SetFinishCallback(FinishAnimCB, this);
             m_updatePedPos = true;
-            return false;
         }
     }
     else
@@ -911,7 +906,6 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
 
     return false;
 }
-#endif
 
 void CTaskInteriorLieInBed::FinishAnimCB(CAnimBlendAssociation *pAnim, void *pData)
 {

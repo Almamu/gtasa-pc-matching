@@ -528,6 +528,8 @@ void CTheScripts::InitialiseAllConnectLodObjects()
 // where cl keeps it in edx; its pool flag reads are [edi + edx] where cl's are [edx + edi], and its loop padding is a
 // 2-byte lea ebx, [ebx], both protection-rewritten
 // one loop on PC, where Android looks for the pair and for a free slot in two
+// dual.py --nonmatching (n4b): Steam's copy keeps both loop and free_index in memory ([ebp - 4], [ebp - 8]) where VC10
+// keeps them in registers, so something kept the two locals off registers in the original too
 void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pObject2)
 {
     int32 free_index, loop;
@@ -1438,7 +1440,9 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     return -1;
 }
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copies of CPed::SetKindaStayInSamePlaceFlag,
+// CTaskComplexEnterCar::GetTargetVehicle and CTaskSimpleSwim::SetTargetPos (470070, 4700b0, 470130). Its asm is still
+// what's linked.
 // Only ADD_STUNT_JUMP differs (2 bytes): for the end box's first sum the original copies the radius's x on the x87 stack
 // and adds the end's (fld st(0); fadd st(3)), as it does for the start box, where cl copies the end's x and adds the
 // radius's (fld st(2); fadd st(1)). Brackets round each vector, the radius first in the sum, the box or the camera
@@ -1454,6 +1458,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
 // 2021 and 2022 default the index to -1 first and read the next parameter into a local; 2065 sets the vehicle in ifs,
 // the in-car one tested on its own (a test that only changes the code), which keeps it in edi for a test before
 // the join.
+// Also tried (2026-11-11 p2e): the end box built from its two CVector temporaries in place of locals, `vEndRadius +
+// vEnd`, `-vEndRadius + vEnd`.
 Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -2506,4 +2512,3 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
     }
     return -1;
 }
-#endif

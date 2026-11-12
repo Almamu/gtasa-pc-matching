@@ -31,6 +31,7 @@
 #include "../Renderer/pointlights.h"
 
 CAEExplosionAudioEntity CExplosion::m_ExplosionAudioEntity;
+static CExplosion gaExplosion[16];
 
 void CExplosion::Initialise()
 {

@@ -20,23 +20,27 @@ static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
 
 #ifdef NONMATCHING
+/* (rw5a) A batched per-element search (six term orders, three groupings, each product bare, (a * b) or
+   ((a) * (b)), operands swapped; 10368 forms for up.y alone) finds nothing below the 22 instructions below: up.y and
+   up.z don't react to their own statement's form at all. */
 /* 89 bytes differ, in which operand of each multiply the x87 code loads first. static in the SDK, but the matching
-   functions here need its label */
+   functions here need its label. Still 89 under VC6 (#1832): the source's order of each sum's terms and of each
+   product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help.
+   Bracketing each product and choosing each element's term order (a per-element search over orders, bracket shapes and
+   operand swaps) takes it to 32 bytes, below: up.y and up.z still add the z product before the x one, at's x products
+   load matB first and pos.y/pos.z keep their order */
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
-    dstMat->right.x = matA->right.x * matB->right.x + matA->right.y * matB->up.x + matA->right.z * matB->at.x;
+    dstMat->right.x = ((matA->right.x * matB->right.x) + (matA->right.z * matB->at.x)) + (matA->right.y * matB->up.x);
     dstMat->right.y = matA->right.x * matB->right.y + matA->right.y * matB->up.y + matA->right.z * matB->at.y;
     dstMat->right.z = matA->right.x * matB->right.z + matA->right.y * matB->up.z + matA->right.z * matB->at.z;
-
-    dstMat->up.x = matA->up.x * matB->right.x + matA->up.y * matB->up.x + matA->up.z * matB->at.x;
-    dstMat->up.y = matA->up.x * matB->right.y + matA->up.y * matB->up.y + matA->up.z * matB->at.y;
-    dstMat->up.z = matA->up.x * matB->right.z + matA->up.y * matB->up.z + matA->up.z * matB->at.z;
-
-    dstMat->at.x = matA->at.x * matB->right.x + matA->at.y * matB->up.x + matA->at.z * matB->at.x;
-    dstMat->at.y = matA->at.x * matB->right.y + matA->at.y * matB->up.y + matA->at.z * matB->at.y;
-    dstMat->at.z = matA->at.x * matB->right.z + matA->at.y * matB->up.z + matA->at.z * matB->at.z;
-
-    dstMat->pos.x = matB->pos.x + (matA->pos.x * matB->right.x + matA->pos.y * matB->up.x + matA->pos.z * matB->at.x);
+    dstMat->up.x = ((matA->up.x * matB->right.x) + (matA->up.z * matB->at.x)) + (matA->up.y * matB->up.x);
+    dstMat->up.y = ((matA->up.x * matB->right.y) + (matA->up.z * matB->at.y)) + (matA->up.y * matB->up.y);
+    dstMat->up.z = ((matA->up.x * matB->right.z) + (matA->up.z * matB->at.z)) + (matA->up.y * matB->up.z);
+    dstMat->at.x = ((matA->at.y * matB->up.x) + (matA->at.z * matB->at.x)) + (matA->at.x * matB->right.x);
+    dstMat->at.y = ((matA->at.y * matB->up.y) + (matA->at.z * matB->at.y)) + (matA->at.x * matB->right.y);
+    dstMat->at.z = ((matA->at.y * matB->up.z) + (matA->at.z * matB->at.z)) + (matA->at.x * matB->right.z);
+    dstMat->pos.x = matB->pos.x + ((matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x));
     dstMat->pos.y = matB->pos.y + (matA->pos.x * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y);
     dstMat->pos.z = matB->pos.z + (matA->pos.x * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z);
 }
@@ -108,6 +112,8 @@ RwReal _rwMatrixNormalError(const RwMatrix *matrix)
 }
 
 #ifdef NONMATCHING
+/* (rw3a, VC6) A per-line search of term orders and bracket shapes (every sum), brackets round lone operands,
+   SDK-style bracketed products, and error vectors through RwV3dDotProduct didn't move it (42 instructions of 66). */
 /* 82 bytes differ, in the order the error terms are loaded and summed */
 RwReal _rwMatrixIdentityError(const RwMatrix *matrix)
 {
@@ -249,15 +255,18 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
     return matrix;
 }
 
-#ifdef NONMATCHING
-/* 7f1930, which RwMatrixOrthoNormalize jumps to. FAKEMATCH (#457): static in the SDK's object, whose compiler still
- * passes its arguments on the stack, where cl gives a static that's only called a register convention. Closer with the
+/* (rw3a, VC6) Only the frame is left (2 instructions by nd.py): the original gives rightRecip and upRecip slots of
+   their own (0x3c frame) where VC6 puts them in shared/argument slots (0x34). length2 hoisted (shared or one per
+   axis), the recips inline, Android's vInner/vOuter, the dots or recip at function level, pos copied at the end
+   (much worse) didn't move it. */
+/* 7f1930, which RwMatrixOrthoNormalize jumps to; a draft compiled in the matching build, though not linked, for that
+ * call to reach it as a static. Closer with the
  * tests in the order the original has its branches (the three degenerate axes last, each test `and eax, 4100h; jne`)
  * and each fabs as `if (!(d >= 0)) d = -d` (`and eax, 100h; je`), but 0x13 bytes short: the original keeps two more
  * dwords of stack, the second product of the cross product's y loads the other operand first, and after the first
  * _rwInvSqrt it scales vpW's y and z as fld [mem], fmul st(1) and keeps them on the x87 stack for the second cross
  * product, where cl reloads them. */
-RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
+static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 {
     RwV3d right, up, at, pos;
     RwV3d *vpU, *vpV, *vpW;
@@ -392,64 +401,61 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
     dst->at.y = src->up.z;
     dst->at.z = src->at.z;
 
-    dst->pos.x = -(src->pos.x * src->right.x + src->pos.y * src->right.y + src->pos.z * src->right.z);
-    dst->pos.y = -(src->pos.x * src->up.x + src->pos.y * src->up.y + src->pos.z * src->up.z);
-    dst->pos.z = -(src->pos.x * src->at.x + src->pos.y * src->at.y + src->pos.z * src->at.z);
+    dst->pos.x = -RwV3dDotProduct(&src->pos, &src->right);
+    dst->pos.y = -RwV3dDotProduct(&src->pos, &src->up);
+    dst->pos.z = -RwV3dDotProduct(&src->pos, &src->at);
 
     rwMatrixSetFlags(dst, rwMATRIXTYPEORTHONORMAL);
 
     return dst;
 }
-#endif
 
-/* FAKEMATCH (#457): MatrixInvertGeneric and MatrixQueryRotateDegenerateUnitAxis are static in Android and in the SDK's
- * object, whose compiler still passes their arguments on the stack. cl 13 gives a static function that's only called
- * a register convention of its own (eax and ecx, or esi and edi), so they're external here. */
-RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src);
-
-#ifdef NONMATCHING
-/* The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
+/* Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
+ * it defined above. The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
  * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
- * determinant and the position's products in another order. */
-RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
+ * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
+ * give the same code, and writing the cross products' operands the other way round moves only some of them.
+ * (rw3a) With each product's operands bracketed as an SDK macro writes them, ((a) * (b)), and a per-product search of
+ * forms (bare, one side bracketed, swapped), 12 instructions of 125 are left (45 bare): three products of the first
+ * rows still load the other operand first and the position's z terms come in another order. */
+static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 {
-    dst->right.x = src->up.y * src->at.z - src->up.z * src->at.y;
-    dst->right.y = -(src->right.y * src->at.z - src->right.z * src->at.y);
-    dst->right.z = src->right.y * src->up.z - src->right.z * src->up.y;
+    dst->right.x = ((src->up.y) * (src->at.z)) - ((src->up.z) * (src->at.y));
+    dst->right.y = -(((src->right.y) * (src->at.z)) - ((src->right.z) * (src->at.y)));
+    dst->right.z = ((src->right.y) * (src->up.z)) - ((src->right.z) * (src->up.y));
 
     {
         RwSplitBits determinant;
 
-        determinant.nReal = dst->right.x * src->right.x + dst->right.y * src->up.x + dst->right.z * src->at.x;
+        determinant.nReal = ((dst->right.x) * (src->right.x)) + ((dst->right.y) * (src->up.x)) + ((dst->right.z) * (src->at.x));
 
         {
             const RwReal normalize = (determinant.nInt != 0) ? (((RwReal)1) / determinant.nReal) : ((RwReal)1);
 
-            dst->right.x = normalize * dst->right.x;
+            dst->right.x = ((normalize) * (dst->right.x));
             dst->right.y = normalize * dst->right.y;
-            dst->right.z = normalize * dst->right.z;
+            dst->right.z = (normalize * dst->right.z);
 
-            dst->up.x = normalize * -(src->up.x * src->at.z - src->up.z * src->at.x);
-            dst->up.y = normalize * (src->right.x * src->at.z - src->right.z * src->at.x);
-            dst->up.z = normalize * -(src->right.x * src->up.z - src->right.z * src->up.x);
+            dst->up.x = normalize * -(((src->up.x) * (src->at.z)) - ((src->up.z) * (src->at.x)));
+            dst->up.y = normalize * (((src->right.x) * (src->at.z)) - ((src->right.z) * (src->at.x)));
+            dst->up.z = normalize * -(((src->right.x) * (src->up.z)) - ((src->right.z) * (src->up.x)));
 
-            dst->at.x = normalize * (src->up.x * src->at.y - src->up.y * src->at.x);
-            dst->at.y = normalize * -(src->right.x * src->at.y - src->right.y * src->at.x);
-            dst->at.z = normalize * (src->right.x * src->up.y - src->right.y * src->up.x);
+            dst->at.x = normalize * (((src->up.x) * (src->at.y)) - ((src->up.y) * (src->at.x)));
+            dst->at.y = normalize * -(((src->right.x) * (src->at.y)) - ((src->right.y) * (src->at.x)));
+            dst->at.z = normalize * (((src->right.x) * (src->up.y)) - ((src->right.y) * (src->up.x)));
         }
     }
 
-    dst->pos.x = -(src->pos.x * dst->right.x + src->pos.y * dst->up.x + src->pos.z * dst->at.x);
-    dst->pos.y = -(src->pos.x * dst->right.y + src->pos.y * dst->up.y + src->pos.z * dst->at.y);
-    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + src->pos.z * dst->at.z);
+    dst->pos.x = -(((src->pos.x) * (dst->right.x)) + ((src->pos.y) * (dst->up.x)) + ((src->pos.z) * (dst->at.x)));
+    dst->pos.y = -(((src->pos.x) * (dst->right.y)) + ((src->pos.y) * (dst->up.y)) + ((src->pos.z) * (dst->at.y)));
+    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + ((src->pos.z) * (dst->at.z)));
 
     rwMatrixSetFlags(dst, 0);
 
     return dst;
 }
-#endif
 
-const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3d *unitAxis)
+static const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3d *unitAxis)
 {
     RwV3d vTwoSinThetaAxis;
     RwReal recip;
@@ -499,11 +505,9 @@ const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3
     return matrix;
 }
 
-#ifdef NONMATCHING
-/* FAKEMATCH (#457): static in Android and in the SDK's object; RwMatrixQueryRotate has it inlined, and this cl only does
- * with __forceinline */
-static __forceinline const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle,
-                                                       RwV3d *center)
+/* PC subtracts the matrix from the identity with RwV3dSub, and divides the angle by rwPI / 180: the original's
+ * constant is that reciprocal folded at full precision, 0x42652ee1, where 180 / rwPI gives 0x42652ee0 */
+static const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle, RwV3d *center)
 {
     RwReal nTwoCosTheta, nTwoSinTheta;
     RwV3d vTwoSinThetaAxis;
@@ -536,7 +540,7 @@ static __forceinline const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, R
     }
 
     nRadians = (RwReal)atan2(nTwoSinTheta, nTwoCosTheta);
-    *angle = nRadians * (((RwReal)180) / rwPI);
+    *angle = nRadians / (rwPI / ((RwReal)180));
 
     /* PC tests the sine first, where Android tests the cosine first */
     if ((nTwoSinTheta <= ((RwReal)0.01)) && (nTwoCosTheta <= ((RwReal)0)))
@@ -544,16 +548,10 @@ static __forceinline const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, R
         MatrixQueryRotateDegenerateUnitAxis(matrix, unitAxis);
     }
 
-    mISubMat.pos.x = mISubMat.pos.y = mISubMat.pos.z = ((RwReal)0);
-    mISubMat.right.x = ((RwReal)1) - matrix->right.x;
-    mISubMat.right.y = ((RwReal)0) - matrix->right.y;
-    mISubMat.right.z = ((RwReal)0) - matrix->right.z;
-    mISubMat.up.x = ((RwReal)0) - matrix->up.x;
-    mISubMat.up.y = ((RwReal)1) - matrix->up.y;
-    mISubMat.up.z = ((RwReal)0) - matrix->up.z;
-    mISubMat.at.x = ((RwReal)0) - matrix->at.x;
-    mISubMat.at.y = ((RwReal)0) - matrix->at.y;
-    mISubMat.at.z = ((RwReal)1) - matrix->at.z;
+    RwMatrixSetIdentityMacro(&mISubMat);
+    RwV3dSub(&mISubMat.right, &mISubMat.right, &matrix->right);
+    RwV3dSub(&mISubMat.up, &mISubMat.up, &matrix->up);
+    RwV3dSub(&mISubMat.at, &mISubMat.at, &matrix->at);
     /* PC reads mISubMatInverse's flags back and clears rwMATRIXINTERNALIDENTITY from them (and eax, 0xfffdffff), then
      * stores that in both, where Android sets both to rwMATRIXTYPENORMAL */
     rwMatrixSetFlags(&mISubMat, rwMatrixGetFlags(&mISubMatInverse) & ~rwMATRIXINTERNALIDENTITY);
@@ -568,7 +566,6 @@ static __forceinline const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, R
 
     return matrix;
 }
-#endif
 
 RwMatrix *RwMatrixUpdate(RwMatrix *matrix)
 {
@@ -603,19 +600,22 @@ RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *
     return dst;
 }
 
-/* FAKEMATCH (#457): MatrixOrthoNormalize is static in the SDK's object; external, its arguments stay on the stack and
- * this is the original's `jmp` to it */
-RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src);
-
 RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 {
     return MatrixOrthoNormalize(dst, src);
 }
 
 #ifdef NONMATCHING
-/* The original loads the other operand first in some products (fld axis->y, fmul axis->z where this has fld axis->z,
- * fmul axis->y) and squares each axis component as fld, fld st(0), fmulp. The inlined RwMatrixMultiply calls also
- * differ, as in RwMatrixTransform. */
+/* (rw6b) With the position's three stores and the flags at every pair of places among the axis statements (17550
+ * variants, chained either way, z-y-x, rwMatrixInitialize), the best is 3 instructions closer (position first, flags
+ * after up.x: the flags store lands right) but the switch's combineOp load still comes one x87 latency slot late.
+ * Deleting later axis statements moves the integer block later: VC6 places it from the block's end, not by source. */
+/* Under VC6, 13 instructions off by nd.py (279 bytes before): each concatenation returns after its copy (the original
+ * gives each its own epilogue), and vLeading's and vCrossed's products are written with each operand bracketed, as an
+ * SDK macro expands them, which gives every float instruction of the original (rw3a; bare, 20 off). Left: the
+ * original schedules mRotate's zero position, its flags and the switch's load of combineOp in among the axis stores,
+ * where VC6 leaves them after: the four statements anywhere from the function's top to after the axes, the flags
+ * apart, the position chained or with 0.0f didn't move them. */
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwReal oneMinusCosine, RwReal sine,
                                            RwOpCombineType combineOp)
 {
@@ -625,13 +625,13 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     RwV3d vScaled;
     RwV3d vCrossed;
 
-    vLeading.x = ((RwReal)1) - unitAxis->x * unitAxis->x;
-    vLeading.y = ((RwReal)1) - unitAxis->y * unitAxis->y;
-    vLeading.z = ((RwReal)1) - unitAxis->z * unitAxis->z;
+    vLeading.x = ((RwReal)1) - ((unitAxis->x) * (unitAxis->x));
+    vLeading.y = ((RwReal)1) - ((unitAxis->y) * (unitAxis->y));
+    vLeading.z = ((RwReal)1) - ((unitAxis->z) * (unitAxis->z));
     RwV3dScale(&vLeading, &vLeading, oneMinusCosine);
-    vCrossed.x = unitAxis->y * unitAxis->z;
-    vCrossed.y = unitAxis->z * unitAxis->x;
-    vCrossed.z = unitAxis->x * unitAxis->y;
+    vCrossed.x = ((unitAxis->y) * (unitAxis->z));
+    vCrossed.y = ((unitAxis->z) * (unitAxis->x));
+    vCrossed.z = ((unitAxis->x) * (unitAxis->y));
     RwV3dScale(&vCrossed, &vCrossed, oneMinusCosine);
     RwV3dScale(&vScaled, unitAxis, sine);
 
@@ -660,11 +660,11 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     case rwCOMBINEPRECONCAT:
         RwMatrixMultiply(&mLocal, &mRotate, matrix);
         RwMatrixCopy(matrix, &mLocal);
-        break;
+        return matrix;
     case rwCOMBINEPOSTCONCAT:
         RwMatrixMultiply(&mLocal, matrix, &mRotate);
         RwMatrixCopy(matrix, &mLocal);
-        break;
+        return matrix;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
         return NULL;
@@ -672,9 +672,8 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
 
     return matrix;
 }
+#endif
 
-/* All but the unit axis matches: the original scales y and z as fld axis->y, fmul st(1) where this cl does fld st(0),
- * fmul axis->y, whichever way round the source writes them (as in bavector.c's VectorMultPoint) */
 RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOpCombineType combineOp)
 {
     RwV3d unitAxis;
@@ -689,9 +688,7 @@ RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOp
         recip = _rwInvSqrt(length2);
     }
 
-    unitAxis.x = recip * axis->x;
-    unitAxis.y = recip * axis->y;
-    unitAxis.z = recip * axis->z;
+    RwV3dScale(&unitAxis, axis, recip);
 
     sinVal = (RwReal)sin(radians);
     oneMinusCosVal = ((RwReal)1) - (RwReal)cos(radians);
@@ -701,9 +698,8 @@ RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOp
     return matrix;
 }
 
-/* The original pushes edi only around the identity copy, loads dst after the jne rather than before it, gives the call
- * to MatrixInvertGeneric an epilogue of its own (call, mov eax, esi) where cl tail-jumps with edi saved throughout, and
- * loads the other operand first in two of the position's products */
+/* Matches under VC6 with a return after each inversion; the inlined MatrixInvertOrthoNormalized takes its position
+ * from RwV3dDotProduct (the SDK macro's brackets set the products' load order) */
 RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
 {
     if (rwMatrixGetFlags(src) & RWMATRIXGLOBAL(matrixOptimizations) & rwMATRIXINTERNALIDENTITY)
@@ -715,18 +711,16 @@ RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
     if (rwMatrixTestFlags(src, rwMATRIXTYPEMASK) == rwMATRIXTYPEORTHONORMAL)
     {
         MatrixInvertOrthoNormalized(dst, src);
-    }
-    else
-    {
-        MatrixInvertGeneric(dst, src);
+        return dst;
     }
 
+    MatrixInvertGeneric(dst, src);
     return dst;
 }
 
-/* Only which operand each product loads first differs: in rwCOMBINEPRECONCAT the original loads scale first for up and
- * at and the matrix first for right, and cl the other way round; rwCOMBINEPOSTCONCAT differs in right.y, right.z, up.y
- * and pos.y. Which way round the source writes them (or *=) makes no difference to cl. */
+
+/* rwCOMBINEPRECONCAT is RwV3dScale; rwCOMBINEPOSTCONCAT's products are bracketed as a macro would give them, which steers
+ * which operand VC6 loads first */
 RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combineOp)
 {
     switch (combineOp)
@@ -738,29 +732,23 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
         matrix->at.z = scale->z;
         break;
     case rwCOMBINEPRECONCAT:
-        matrix->right.x = matrix->right.x * scale->x;
-        matrix->right.y = matrix->right.y * scale->x;
-        matrix->right.z = matrix->right.z * scale->x;
-        matrix->up.x = matrix->up.x * scale->y;
-        matrix->up.y = matrix->up.y * scale->y;
-        matrix->up.z = matrix->up.z * scale->y;
-        matrix->at.x = matrix->at.x * scale->z;
-        matrix->at.y = matrix->at.y * scale->z;
-        matrix->at.z = matrix->at.z * scale->z;
+        RwV3dScale(&matrix->right, &matrix->right, scale->x);
+        RwV3dScale(&matrix->up, &matrix->up, scale->y);
+        RwV3dScale(&matrix->at, &matrix->at, scale->z);
         break;
     case rwCOMBINEPOSTCONCAT:
-        matrix->right.x = matrix->right.x * scale->x;
-        matrix->right.y = matrix->right.y * scale->y;
-        matrix->right.z = matrix->right.z * scale->z;
-        matrix->up.x = matrix->up.x * scale->x;
-        matrix->up.y = matrix->up.y * scale->y;
-        matrix->up.z = matrix->up.z * scale->z;
-        matrix->at.x = matrix->at.x * scale->x;
-        matrix->at.y = matrix->at.y * scale->y;
-        matrix->at.z = matrix->at.z * scale->z;
-        matrix->pos.x = matrix->pos.x * scale->x;
-        matrix->pos.y = matrix->pos.y * scale->y;
-        matrix->pos.z = matrix->pos.z * scale->z;
+        matrix->right.x = ((matrix->right.x) * (scale->x));
+        matrix->right.y = ((matrix->right.y) * (scale->y));
+        matrix->right.z = ((matrix->right.z) * (scale->z));
+        matrix->up.x = ((matrix->up.x) * (scale->x));
+        matrix->up.y = ((matrix->up.y) * (scale->y));
+        matrix->up.z = ((matrix->up.z) * (scale->z));
+        matrix->at.x = ((matrix->at.x) * (scale->x));
+        matrix->at.y = ((matrix->at.y) * (scale->y));
+        matrix->at.z = ((matrix->at.z) * (scale->z));
+        matrix->pos.x = ((matrix->pos.x) * (scale->x));
+        matrix->pos.y = ((matrix->pos.y) * (scale->y));
+        matrix->pos.z = ((matrix->pos.z) * (scale->z));
         break;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
@@ -772,8 +760,6 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
 
     return matrix;
 }
-
-#endif
 
 /* The up and at products are summed first, and rwCOMBINEPOSTCONCAT is the SDK's RwV3dAddMacro (Android writes both
  * out flat, which VC6 schedules otherwise) */
@@ -809,9 +795,6 @@ RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpComb
     return matrix;
 }
 
-#ifdef NONMATCHING
-/* With RwMatrixMultiply inlined, the original gives each of its returns an epilogue of its own where cl jumps to a shared
- * one, and holds matrix in ebp and the flags in ebx where cl swaps them */
 RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCombineType combineOp)
 {
     switch (combineOp)
@@ -837,22 +820,20 @@ RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCom
     }
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
-        return NULL;
+        matrix = NULL;
+        break;
     }
 
     return matrix;
 }
 
-/* MatrixQueryRotate inlined. Apart from operand order (the centre's products load the matrix's position first, 1 - up.y
- * and 1 - at.z are fsubr) and the order of the stores to mISubMat, the original's constant for 180 / rwPI is
- * 0x42652ee1, one unit in the last place above the 0x42652ee0 that cl folds it to. */
+/* MatrixQueryRotate inlined; VC6 only gives the original's code with MatrixInvertGeneric defined above */
 const RwMatrix *RwMatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle, RwV3d *center)
 {
     MatrixQueryRotate(matrix, unitAxis, angle, center);
 
     return matrix;
 }
-#endif
 
 RwBool RwMatrixDestroy(RwMatrix *matrix)
 {

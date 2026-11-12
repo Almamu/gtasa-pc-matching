@@ -14,13 +14,6 @@ static RwUInt32 lastSeenRightsPluginId;
 
 static RwUInt32 lastSeenExtraData;
 
-#ifdef NONMATCHING
-/* The SDK's baclump.obj has the game's bytes. Its compiler (48 build 9044) gives each `return NULL` its own `pop esi / ret`
-   in line after a `jne`, returning the failed read's 0, where cl 13 merges the two into one block at the end, reached
-   with `je` (docs/symptoms/2026-11-06-1805-renderwares-compiler-doesnt-merge-identical-tails.md). With the second as
-   `s = NULL` (docs/symptoms/2026-11-11-2007-*), the first gets its own epilogue and only 2 bytes are left: cl clears esi
-   (`xor esi, esi`) and falls into the `return s`, where the original has a second `pop esi / ret`. Joining the second
-   test into one condition, an `else if`, a return of `s` in the arm, or `?:` are further off. */
 RwStream *_rpReadAtomicRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size)
 {
     if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenRightsPluginId, sizeof(RwInt32)))
@@ -32,13 +25,12 @@ RwStream *_rpReadAtomicRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, 
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&lastSeenExtraData, sizeof(RwInt32)))
         {
-            s = NULL;
+            return NULL;
         }
     }
 
     return s;
 }
-#endif
 
 RwStream *_rpWriteAtomicRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size)
 {
@@ -69,8 +61,7 @@ RwInt32 _rpSizeAtomicRights(const void *obj, RwInt32 off, RwInt32 size)
     return 0;
 }
 
-/* Reversed from this binary, with names of statics from the SDK's baclump.obj. Those of its statics that only functions still
-   in asm use, as AtomicSync or DestroyClumpLight, stay in asm with them. */
+/* Reversed from this binary, with names of statics from the SDK's baclump.obj */
 
 typedef struct rpClumpFrameExt rpClumpFrameExt;
 
@@ -82,6 +73,8 @@ struct rpClumpFrameExt
 
 #define CLUMPCAMERAEXT(_camera) ((rpClumpFrameExt *)((RwUInt8 *)(_camera) + _rpClumpCameraExtOffset))
 #define CLUMPLIGHTEXT(_light) ((rpClumpFrameExt *)((RwUInt8 *)(_light) + _rpClumpLightExtOffset))
+#define RPCAMERAFROMCLUMPCAMERAEXT(ext) ((RwCamera *)((RwUInt8 *)(ext) - _rpClumpCameraExtOffset))
+#define RPLIGHTFROMCLUMPLIGHTEXT(ext) ((RpLight *)((RwUInt8 *)(ext) - _rpClumpLightExtOffset))
 
 /* These stay declared only, as a C global defined here would have the same symbol as its asm label */
 extern RwPluginRegistry atomicTKList;
@@ -91,9 +84,8 @@ extern RwInt32 _rpAtomicFreeListPreallocBlocks;
 extern RwInt32 _rpClumpFreeListBlockSize;
 extern RwInt32 _rpClumpFreeListPreallocBlocks;
 
-/* FAKEMATCH (#774): static in the SDK's object, but cl loads a static later than the original does */
-extern RwInt32 _rpClumpCameraExtOffset;
-extern RwInt32 _rpClumpLightExtOffset;
+static RwInt32 _rpClumpCameraExtOffset;
+static RwInt32 _rpClumpLightExtOffset;
 
 /* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
 typedef struct rpClumpGlobals rpClumpGlobals;
@@ -144,9 +136,6 @@ static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data)
     return camera;
 }
 
-/* Draft, needed by RpClumpDestroy: the original (0x80 bytes) has RpAtomicDestroy inlined, with its RpAtomicSetGeometry.
-   With both __forceinline the bytes are RpAtomicDestroy's own draft's: cl saves edi only round the geometry's block,
-   where the original saves it on entry (the 9044 sunk-push family), so the keyword buys nothing yet */
 static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *pData)
 {
     RpAtomicDestroy(atomic);
@@ -154,8 +143,6 @@ static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
-/* Draft, left out of #ifdef NONMATCHING as AtomicSync is only referenced from here: 0x14 bytes short. The original cleans the
-   stack straight after each call and interleaves the stores, the RenderWare compiler's scheduling */
 RpAtomic *RpAtomicCreate(void)
 {
     RpAtomic *atomic;
@@ -176,23 +163,23 @@ RpAtomic *RpAtomicCreate(void)
 
     atomic->geometry = NULL;
 
+    atomic->boundingSphere.radius = 0.0f;
     atomic->boundingSphere.center.x = 0.0f;
     atomic->boundingSphere.center.y = 0.0f;
     atomic->boundingSphere.center.z = 0.0f;
-    atomic->boundingSphere.radius = 0.0f;
+    atomic->worldBoundingSphere.radius = 0.0f;
     atomic->worldBoundingSphere.center.x = 0.0f;
     atomic->worldBoundingSphere.center.y = 0.0f;
     atomic->worldBoundingSphere.center.z = 0.0f;
-    atomic->worldBoundingSphere.radius = 0.0f;
 
-    atomic->renderCallBack = AtomicDefaultRenderCallBack;
+    RpAtomicSetRenderCallBack(atomic, AtomicDefaultRenderCallBack);
 
     atomic->interpolator.time = 1.0f;
     atomic->interpolator.recipTime = 1.0f;
-    atomic->interpolator.position = 0.0f;
-    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
     atomic->interpolator.startMorphTarget = 0;
     atomic->interpolator.endMorphTarget = 0;
+    atomic->interpolator.position = 0.0f;
+    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
 
     rwLLLinkInitialize(&atomic->inClumpLink);
     atomic->clump = NULL;
@@ -243,8 +230,6 @@ RpAtomic *RpAtomicSetGeometry(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 f
     return atomic;
 }
 
-/* Draft: the original inlines RpAtomicSetGeometry(atomic, NULL, 0) and saves edi up front. cl keeps the call, and
-   with __forceinline it inlines but still saves edi later */
 RwBool RpAtomicDestroy(RpAtomic *atomic)
 {
     _rwPluginRegistryDeInitObject(&atomicTKList, atomic);
@@ -386,9 +371,6 @@ static RwCamera *CountCamera(RwCamera *camera, void *pData)
     return camera;
 }
 
-/* Drafts, left out of #ifdef NONMATCHING as CountLight is only referenced from here. They inline the RpClumpForAll* below
-   and the Count* callbacks as the original does, but cl keeps clump in edx and adds 8 to it for the list's end, where the
-   original keeps clump in ecx (lea edx, [ecx + 8]; mov ecx, [ecx + 8]). Loops written out by hand did the same. */
 RwInt32 RpClumpGetNumAtomics(RpClump *clump)
 {
     RwInt32 nNumAtomics = 0;
@@ -445,11 +427,6 @@ RpClump *RpClumpRender(RpClump *clump)
     return result;
 }
 
-/* Drafts, left out of #ifdef NONMATCHING for the RpClumpGetNum* above to inline: the original loads clump into eax, which
-   becomes the first link, and returns clump from its argument slot on both paths. cl keeps clump in ecx and gives the
-   empty list its own epilogue (mov eax, ecx), which is what the SDK's batextur.obj does for RwTexDictionaryForAllTextures
-   from the same loop. A pointer to the list, a result local, a for loop, const links, every /G and the /O flags changed
-   nothing. */
 RpClump *RpClumpForAllAtomics(RpClump *clump, RpAtomicCallBack callback, void *pData)
 {
     RwLLLink *end, *cur, *next;
@@ -464,7 +441,7 @@ RpClump *RpClumpForAllAtomics(RpClump *clump, RpAtomicCallBack callback, void *p
 
         if (!callback(atomic, pData))
         {
-            break;
+            return clump;
         }
 
         cur = next;
@@ -475,20 +452,19 @@ RpClump *RpClumpForAllAtomics(RpClump *clump, RpAtomicCallBack callback, void *p
 
 RpClump *RpClumpForAllCameras(RpClump *clump, RwCameraCallBack callback, void *pData)
 {
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwLLLink *end, *cur, *next;
 
     cur = rwLinkListGetFirstLLLink(&clump->cameraList);
     end = rwLinkListGetTerminator(&clump->cameraList);
-
     while (cur != end)
     {
-        RwLLLink *next = rwLLLinkGetNext(cur);
-        RwCamera *camera = (RwCamera *)((RwUInt8 *)cur - _rpClumpCameraExtOffset - offsetof(rpClumpFrameExt, inClumpLink));
+        RwCamera *camera = RPCAMERAFROMCLUMPCAMERAEXT(rwLLLinkGetData(cur, rpClumpFrameExt, inClumpLink));
+
+        next = rwLLLinkGetNext(cur);
 
         if (!callback(camera, pData))
         {
-            break;
+            return clump;
         }
 
         cur = next;
@@ -499,20 +475,19 @@ RpClump *RpClumpForAllCameras(RpClump *clump, RwCameraCallBack callback, void *p
 
 RpClump *RpClumpForAllLights(RpClump *clump, RpLightCallBack callback, void *pData)
 {
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwLLLink *end, *cur, *next;
 
     cur = rwLinkListGetFirstLLLink(&clump->lightList);
     end = rwLinkListGetTerminator(&clump->lightList);
-
     while (cur != end)
     {
-        RwLLLink *next = rwLLLinkGetNext(cur);
-        RpLight *light = (RpLight *)((RwUInt8 *)cur - _rpClumpLightExtOffset - offsetof(rpClumpFrameExt, inClumpLink));
+        RpLight *light = RPLIGHTFROMCLUMPLIGHTEXT(rwLLLinkGetData(cur, rpClumpFrameExt, inClumpLink));
+
+        next = rwLLLinkGetNext(cur);
 
         if (!callback(light, pData))
         {
-            break;
+            return clump;
         }
 
         cur = next;
@@ -720,20 +695,16 @@ RwBool RpAtomicInstance(RpAtomic *atomic)
     return TRUE;
 }
 
-/* Draft, needed by _rpClumpClose: the original (0x180 bytes) has RpClumpDestroy inlined, with its three ForAll loops */
 static void ClumpTidyDestroyClump(void *object, void *data)
 {
     RpClumpDestroy((RpClump *)object);
 }
 
-/* Draft, needed by _rpClumpClose: the original (0x80 bytes) has RpAtomicDestroy inlined, and differs as
-   DestroyClumpAtomic does */
 static void ClumpTidyDestroyAtomic(void *object, void *data)
 {
     RpAtomicDestroy((RpAtomic *)object);
 }
 
-/* Draft: 8 bytes short, with the same tests and arithmetic in another register allocation */
 void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
 {
     RpGeometry *geom;
@@ -763,13 +734,13 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
             RpMorphTarget *endMorphTarget;
             RwReal scale;
 
+            scale = interpolator->recipTime * interpolator->position;
             startMorphTarget = &geom->morphTarget[interpolator->startMorphTarget];
             endMorphTarget = &geom->morphTarget[interpolator->endMorphTarget];
 
-            scale = interpolator->recipTime * interpolator->position;
-
+            /* FAKEMATCH (#1877): brackets round the end radius keep VC6's lea of endMorphTarget before the fsub */
             atomic->boundingSphere.radius =
-                (endMorphTarget->boundingSphere.radius - startMorphTarget->boundingSphere.radius) * scale +
+                ((endMorphTarget->boundingSphere.radius) - startMorphTarget->boundingSphere.radius) * scale +
                 startMorphTarget->boundingSphere.radius;
 
             RwV3dSub(&atomic->boundingSphere.center, &endMorphTarget->boundingSphere.center,
@@ -785,7 +756,6 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
     }
 }
 
-/* Draft: 0x2f bytes short. The original computes the scale differently around the orthonormal test */
 const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
 {
     RwMatrix *matrix;
@@ -808,7 +778,7 @@ const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
         RwV3d *right, *up, *at;
 
         matrix = RwFrameGetLTM(frame);
-        RwV3dTransformPoints(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, 1, matrix);
+        RwV3dTransformPoint(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, matrix);
 
         if (rwMatrixTestFlags(matrix, rwMATRIXTYPEORTHONORMAL) != rwMATRIXTYPEORTHONORMAL)
         {
@@ -820,18 +790,15 @@ const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
             atomicYScale2 = RwV3dDotProduct(up, up);
             atomicZScale2 = RwV3dDotProduct(at, at);
 
-            atomicScale2 = (atomicYScale2 >= atomicZScale2) ? atomicYScale2 : atomicZScale2;
-            atomicScale2 = (atomicXScale2 >= atomicScale2) ? atomicXScale2 : atomicScale2;
+            atomicScale2 = RwRealMax3(atomicXScale2, atomicYScale2, atomicZScale2);
             rwSqrt(&atomicScale, atomicScale2);
 
-            atomicScale = atomicScale * atomic->boundingSphere.radius;
+            atomic->worldBoundingSphere.radius = atomicScale * atomic->boundingSphere.radius;
         }
         else
         {
-            atomicScale = atomic->boundingSphere.radius;
+            atomic->worldBoundingSphere.radius = atomic->boundingSphere.radius;
         }
-
-        atomic->worldBoundingSphere.radius = atomicScale;
 
         rwObjectSetPrivateFlags(atomic, rwObjectGetPrivateFlags(atomic) & ~rpATOMICPRIVATEWORLDBOUNDDIRTY);
     }
@@ -912,8 +879,6 @@ RpAtomic *RpAtomicClone(RpAtomic *atomic)
     return newAtomic;
 }
 
-/* Draft, needed for DestroyClumpLight and DestroyClumpCamera: the original (0x180 bytes) has the three ForAll loops
-   and their callbacks inlined */
 RwBool RpClumpDestroy(RpClump *clump)
 {
     RwFrame *frame;
@@ -979,9 +944,7 @@ do                                                      \
 }                                                       \
 while (0)
 
-/* FAKEMATCH (#457): static in the SDK's object, whose compiler passes its arguments on the stack, where cl gives a static's
-   arguments registers */
-rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
+static rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
 {
     RwInt32 i;
 
@@ -1034,12 +997,7 @@ static RwUInt32 GeometryListStreamGetSize(const rpGeometryList *geomList)
     return size;
 }
 
-/* Draft, kept compiled for RpClumpStreamGetSize below. FAKEMATCH (#457): static in the SDK's object, whose compiler
-   passes its arguments on the stack. The inlined RpClumpGetNumAtomics keeps clump in edx and adds 8 to it, where the
-   original loads clump into eax and takes lea ebp, [eax + 8], as in the RpClumpGetNum* drafts; the original also keeps
-   fppCur in geomList's argument slot where cl uses clump's, and keeps numGeoms in ecx through the inlined search, where
-   cl loads it again on each pass. Declaration orders changed nothing. */
-rpGeometryList *GeometryListInitialize(rpGeometryList *geomList, RpClump *clump)
+static rpGeometryList *GeometryListInitialize(rpGeometryList *geomList, RpClump *clump)
 {
     RwInt32 numGeoms;
     RpGeometry **fppCur;
@@ -1115,11 +1073,6 @@ static RpAtomic *ClumpAtomicAddSize(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
-/* Draft, left out of #ifdef NONMATCHING as the three *AddSize callbacks are only referenced from here. Everything but the
-   prologue is the original's: it pushes ebx, ebp and esi on entry, and edi after the second return, where cl pushes ebp
-   and esi only after the first return. Nesting the rest in if (_rwFrameListInitialize(...)), with or without the second
-   test nested too, an else around the rest or a size of 0 returned once at the end, pushes them on entry, but the two
-   returns then share one epilogue at the end, where the original gives each its own in place. */
 RwUInt32 RpClumpStreamGetSize(RpClump *clump)
 {
     RwUInt32 size;
@@ -1154,18 +1107,9 @@ RwUInt32 RpClumpStreamGetSize(RpClump *clump)
     return size;
 }
 
-/* Static in the SDK's object; still in asm (ClumpAtomicStreamWrite is a draft), so declared here as externs until
-   they're written. The draft stays external too: cl passes a static's arguments in registers, which the SDK's compiler
-   never does (docs/symptoms/2026-11-09-0710-renderware-built-with-the-games-compiler.md). */
-RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData);
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
 
-#ifdef NONMATCHING
-/* Draft: the code is the original's, with GeometryListFindGeometry and RpAtomicStreamGetSize inlined, and the prologue
-   and blocks up to the first failure match. The original gives each failure a pops-and-ret of its own (with
-   status->success cleared), as the SDK's 48 build 9044 compiler does, where cl merges them. Computing the second chunk
-   size in a local gets the original's order of call and pushes. */
-RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
+static RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 {
     RpClumpStreamWriteStatus *status = (RpClumpStreamWriteStatus *)pData;
     _rpAtomicBinary a;
@@ -1238,7 +1182,6 @@ RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 
     return atomic;
 }
-#endif
 
 static RpLight *ClumpLightStreamWrite(RpLight *light, void *pData)
 {
@@ -1307,11 +1250,6 @@ static const rpGeometryList *GeometryListStreamWrite(const rpGeometryList *geomL
     return geomList;
 }
 
-/* Draft, left out of #ifdef NONMATCHING as ClumpLightStreamWrite and ClumpCameraStreamWrite are only referenced from
-   here: 0x35e bytes against 0x430, from what's inlined. The original inlines RpClumpStreamGetSize, with its three ForAll
-   loops left as calls, RpClumpGetNumAtomics and RpClumpGetNumCameras, but RpClumpGetNumLights only as far as a call of
-   RpClumpForAllLights with CountLight. cl keeps the call of RpClumpStreamGetSize (early=385 at /d2inlS100) and inlines
-   all three counts, as their own drafts. */
 RpClump *RpClumpStreamWrite(RpClump *clump, RwStream *stream)
 {
     _rpClump cl;
@@ -1402,10 +1340,7 @@ RpAtomic *RpAtomicStreamWrite(RpAtomic *atomic, RwStream *stream)
     return ClumpAtomicStreamWrite(atomic, &streamStatus);
 }
 
-#ifdef NONMATCHING
-/* Draft, Android's code: the original pushes ebp on entry too, inlines RpAtomicDestroy and its RpAtomicSetGeometry, and
-   lays the failures out after the work, sharing the RWERROR calls through jumps, where cl keeps the first one in line. */
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
 {
     RwBool status;
     RwUInt32 size;
@@ -1503,9 +1438,7 @@ RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryLis
     }
 }
 
-#endif
 
-#ifdef NONMATCHING
 static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *geomList)
 {
     RwInt32 gl;
@@ -1574,7 +1507,10 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
 
 
 /* Draft, Android's code, not compared closely: the original inlines GeometryListStreamRead and RpClumpDestroy (three
-   times) and gives each failure its own RWERROR and epilogue in place. */
+   times) and gives each failure its own RWERROR and epilogue in place. It's compiled in the matching build, with
+   GeometryListStreamRead above, though its asm is what's linked: it calls DestroyClumpLight and DestroyClumpCamera out of
+   line, as the original does, and the original's other such caller is the RpClumpClone draft. VC6 inlines both into
+   everything else and would drop them. */
 RpClump *RpClumpStreamRead(RwStream *stream)
 {
     RwBool status;
@@ -1748,7 +1684,6 @@ RpClump *RpClumpStreamRead(RwStream *stream)
     }
 }
 
-#endif
 
 RpAtomic *RpAtomicStreamRead(RwStream *stream)
 {
@@ -1761,11 +1696,7 @@ RpAtomic *RpAtomicStreamRead(RwStream *stream)
     return ClumpAtomicStreamRead(stream, &fl, &gl);
 }
 
-#ifdef NONMATCHING
-/* Not Android's: PC reads the three counts whatever the version, with no RwMemNative32. The original keeps size in
-   stream's argument slot (a one-word frame) and saves esi on entry, as the other chunk-info readers' drafts say; cl
-   gives size and version a frame of their own and saves esi after the first return. The declaration order and a local
-   copy of stream change nothing of that. */
+/* Not Android's: PC reads the three counts whatever the version, with no RwMemNative32 */
 RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clumpChunkInfo, RwInt32 *bytesRead)
 {
     RwUInt32 size, version;
@@ -1784,14 +1715,7 @@ RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clum
 
     return clumpChunkInfo;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: the original inlines RpAtomicDestroy here (cl doesn't, early=124 against 105 at /d2inlS100, where RpClumpCreate's
-   112 mustn't inline), pushes all four registers on entry and keeps the inlined RpAtomicSetGeometry's frame in radius's
-   argument slot. With RpAtomicDestroy __forceinline the body is the original's, but cl gives frame a slot of its own (push
-   ecx) and pushes ebp, esi and edi only after the first return; nesting the rest in if (geometry) moves the pushes to the
-   entry but shares the first two returns' epilogue. */
 RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 {
     RpClump *clump;
@@ -1835,6 +1759,8 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 
     RpAtomicSetFrame(atomic, frame);
     RpAtomicSetGeometry(atomic, geometry, 0);
+    /* Not in Android: PC hides the space atomic from rendering */
+    RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     RpGeometryDestroy(geometry);
 
     RpClumpAddAtomic(clump, atomic);
@@ -1842,7 +1768,6 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 
     return clump;
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../src/baframe.h"
@@ -1857,8 +1782,11 @@ struct RpClumpCloneStatus
     RwBool success;
 };
 
-/* Always inlined in the original, so it has no address: __forceinline keeps the draft linking (as #473) */
-static __forceinline RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
+/* Always inlined in the original, so it has no address. A plain static, as Android has it: VC6 inlines it into its one
+   caller and then runs out of budget for the second RpClumpDestroy as the original does (calling RpAtomicDestroy,
+   DestroyClumpLight and RpClumpForAllCameras, and cross-jumping the first copy into it). With __forceinline (cl 13's
+   need) VC6 inlined all three, 0x309 bytes against 0x250. */
+static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
 {
     RpClumpCloneStatus *cloneStatus = (RpClumpCloneStatus *)pData;
     RpAtomic *newAtomic;
@@ -1886,10 +1814,12 @@ static __forceinline RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void 
     return atomic;
 }
 
-/* Draft: the original inlines RpClumpDestroy twice, the first time with RpClumpForAllLights and DestroyClumpLight
-   inlined down to RpClumpRemoveLight and RpLightDestroy calls, jumping into the second copy's RpClumpForAllCameras, and
-   inlines RpClumpForAllAtomics with ClumpAtomicCloneAndAttach (whose RpAtomicDestroy keeps RpAtomicSetGeometry as a
-   call) and RpClumpAddAtomic left a call. cl keeps RpClumpDestroy a call. */
+/* Draft, 4 bytes off under VC6 (rw24): every instruction is the original's but for the two reloads where the atomic
+   loop's exits join (before _rwFramePurgeClone), which the original does as clump into esi then newClump into ebp and
+   VC6 the other way round. No change from: the status's stores in either order or at the top, newClump in a local,
+   oldClump read for the loop, the purge or the callback, `(void)`/`clump =` on the loop, the purge's frame in a local,
+   `== FALSE`, the callback's tests nested or its status through pData, and the draft placed ahead of RpClumpDestroy
+   or RpClumpCreate as the SDK's object orders them. */
 RpClump *RpClumpClone(RpClump *clump)
 {
     RpClumpCloneStatus clumpCloneStatus;

@@ -717,6 +717,9 @@ static const float fTestSkidMult2 = 0.9f;
 // loop counts with a uint16 in a block of its own, as with an int it's unrolled. Parentheses round the wheelie damping's
 // product and the second front wheel's fAdhesiveLimit took it from 46 to 40 differing instructions (stack offsets aside);
 // 1 to 7 valued dummy locals get 33 to 36 and no further, and DEGTORAD for the side stand's 0.017453292f changes nothing
+// (nslot, 2026-11-12) vecOrigMoveSpeed and the replay's vecTempSpeed declared and then assigned took it from 40 to 31
+// differing instructions (stack offsets aside; 34 and 35 with one of them). Hoisting or sinking the other locals, the
+// other class locals' forms and blocks: no better.
 void CBike::ProcessControl()
 {
     static float fThrust;
@@ -1235,7 +1238,8 @@ void CBike::ProcessControl()
             RideAnimData.m_fBarSteerAngle = m_fSteerAngle * fSteerLimitNotSkid;
         }
 
-        CVector vecOrigMoveSpeed = m_vecMoveSpeed;
+        CVector vecOrigMoveSpeed;
+        vecOrigMoveSpeed = m_vecMoveSpeed;
 
         bool bDoRearWheelsFirst = (pHandling->hFlags & HF_PROCESS_REARWHEEL_1ST) != 0;
         if (!bDoRearWheelsFirst)
@@ -1504,7 +1508,8 @@ void CBike::ProcessControl()
                 fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
-                CVector vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;
+                CVector vecTempSpeed;
+                vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;
                 m_vecOldSpeedForPlayback = vecOrigMoveSpeed;
                 fSideForce = DotProduct(vecTempSpeed, m_vecGroundRight);
             }

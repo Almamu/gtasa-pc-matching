@@ -750,15 +750,19 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 }
 
 #ifdef NONMATCHING
-// 12 bytes off: the original stores tiltAngle after pushing edi where ours stores it before, and in Source += and
-// Front += the entity's position it loads Source's (Front's) component first, where ours loads the position's. Binding
-// the position to a const reference first fixes the first sum, but declaring Android's unused debugSource, debugFront
-// and debugUp undoes it again, so it isn't the reason
+// (ntiny, 2026-11-12) Also no change: *m_pMat for either Multiply3x3's matrix (580-700 bytes), m_pMat->GetTranslate()
+// for either sum, tiltAngle declared where it's used (678), TempLookAt dropped, fCamWaterLevel without its 0 (255), and
+// the sums written as `x = x + pos` or in one statement with the product.
+// 4 bytes off: in Source += and Front += the entity's position the original loads Source's (Front's) x first, where
+// ours loads the position's. DEGTORAD's brackets fixed tiltAngle's store (12 to 4 bytes). Binding the position to a
+// const reference, an extra pointer local, or 1 or 5 dead valued locals fix the first sum but not the second (a
+// valued-locals count effect, as in #1275's GetPosition drafts), and declaring Android's unused debugSource, debugFront
+// and debugUp undoes it again
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
     FOV = 70.0f;
-    float tiltAngle = TheCamera.m_fAttachedCamAngle * PI / 180.0f;
+    float tiltAngle = DEGTORAD(TheCamera.m_fAttachedCamAngle);
 
     Source = Multiply3x3(TheCamera.pAttachedEntity->GetMatrix(), TheCamera.m_vecAttachedCamOffset);
 
@@ -808,84 +812,6 @@ void CCam::Process_AttachedCam()
     Up = TempUp * CMaths::Cos(tiltAngle) + TempRight * CMaths::Sin(tiltAngle);
 
     CWorld::pIgnoreEntity = NULL;
-}
-#endif
-
-#ifdef NONMATCHING
-// 2 bytes off: in LookAtCoors the original loads the second car's x before the first's (fld [edx]; fadd [eax]) and
-// ours the other way round; y and z, and the distance below, come out the same. Swapping the operands, scaling first
-// (0.5f * (...)), an operator*= after, other types for pCar0 and pCar1 and declaring LookAtCoors at the top changed
-// nothing or made it worse
-void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
-{
-    CVector TopDownVec;
-
-    FOV = 80.0f;
-
-    CPhysical *pCar0, *pCar1;
-
-    if (CWorld::Players[0].pPed->m_pMyVehicle)
-    {
-        pCar0 = CWorld::Players[0].pPed->m_pMyVehicle;
-    }
-    else
-    {
-        pCar0 = CWorld::Players[0].pPed;
-    }
-
-    if (CWorld::Players[1].pPed->m_pMyVehicle)
-    {
-        pCar1 = CWorld::Players[1].pPed->m_pMyVehicle;
-    }
-    else
-    {
-        pCar1 = CWorld::Players[1].pPed;
-    }
-
-    CVector LookAtCoors = (pCar0->GetPosition() + pCar1->GetPosition()) * 0.5f;
-    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
-    const float MINHEIGHT = 30.0f;
-    float WantedCameraHeightMultiplier, CameraHeight;
-
-    if (CWorld::Players[0].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
-    {
-        WantedCameraHeightMultiplier = 1.0f;
-    }
-    else if (!CWorld::Players[0].pPed->m_pMyVehicle && !CWorld::Players[1].pPed->m_pMyVehicle)
-    {
-        WantedCameraHeightMultiplier = 0.45f;
-    }
-    else
-    {
-        WantedCameraHeightMultiplier = 0.75f;
-    }
-
-    float HeightMultDiff = WantedCameraHeightMultiplier - m_fCameraHeightMultiplier;
-    float MaxChange = CTimer::GetTimeStep() * 0.005f;
-    if (ABS(HeightMultDiff) < MaxChange)
-    {
-        m_fCameraHeightMultiplier = WantedCameraHeightMultiplier;
-    }
-    else if (HeightMultDiff < 0.0f)
-    {
-        m_fCameraHeightMultiplier -= MaxChange;
-    }
-    else
-    {
-        m_fCameraHeightMultiplier += MaxChange;
-    }
-
-    CameraHeight = MAX(MINHEIGHT, DistApart + 10.0f);
-    CameraHeight *= m_fCameraHeightMultiplier;
-
-    static float TOPDOWNANGLE = 0.4f;
-    TopDownVec = CVector(0.0f, CMaths::Sin(TOPDOWNANGLE), -CMaths::Cos(TOPDOWNANGLE));
-    Source = LookAtCoors - CameraHeight * TopDownVec;
-    Front = TopDownVec;
-    // the original works sine and cosine out once: Up is TopDownVec turned a quarter turn about x
-    Up = CVector(0.0f, -TopDownVec.z, TopDownVec.y);
-
-    m_cvecTargetCoorsForFudgeInter = Source;
 }
 #endif
 
@@ -1963,6 +1889,9 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 // stored), where cl here moves both into their uses; the stick arm's fStickX, fStickY and fFOVScale also get each
 // other's stack slots. Everything from ClipBeta on matches. Tried: either arm first, the test as || or && or through a
 // bool, the Beta/Alpha updates in each arm, compound assignments, and block or function scope for the stick locals.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                           bool bHeatSeeking)
 {
@@ -2985,10 +2914,15 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 }
 
 #ifdef NONMATCHING
-// 38 bytes off, in three places: the original takes Source's address after loading the third product for Source and
-// Front's before its last copy, and sums DotPr as x, z, y (the x term's operands the other way round); ours always sums
-// z last, whichever order the terms are written in. The original also reads the focus rate, 0.04, from .data
-// (unk_8cccb4), a tweak where Android has a literal
+// 6 bytes off: the original multiplies DotPr's terms in the order x, z, y, ours z, y, x,
+// whichever order the terms are written in. Parentheses round DistApart's Magnitude() call (as a bracketed return in
+// MagnitudeSqr would give) fixed the other two places, where the original takes Source's address after loading the
+// third product for Source and Front's before its last copy (38 to 6 bytes). The DotPr order then comes right with
+// CPlaceable::GetPosition written as if/return instead of the ternary at five or more of its ten calls here (not any
+// five), which the header can't take (#1275). Not moved by: either DotProduct call bracketed, its terms written out in
+// any order with or without parentheses, its arguments turned round, MainSpeed as a reference or read in place, and 1
+// to 8 dead valued locals. The original also reads the focus rate, 0.04, from .data (unk_8cccb4), a tweak where
+// Android has a literal
 void CCam::Process_Cam_TwoPlayer_Separate_Cars()
 {
     CVector Front0, Front1, InterSide, Source0, Source1;
@@ -3025,7 +2959,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     float InterVal = CMaths::Sin(CarWeAreFocussingOnI * PI);
     float InterVal2 = CMaths::Cos(CarWeAreFocussingOnI * PI) * 0.5f + 0.5f;
 
-    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
+    float DistApart = ((pCar0->GetPosition() - pCar1->GetPosition()).Magnitude());
     Source = Source0 * InterVal2 + Source1 * (1.0f - InterVal2) - InterSide * InterVal * DistApart * 0.75f;
     Front = (Front0 * InterVal2 + Front1 * (1.0f - InterVal2)) * (1.0f - InterVal) + InterSide * InterVal;
     Front.Normalise();
@@ -3052,12 +2986,12 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     CVector FrontHor = Front;
     FrontHor.z = 0.0f;
     FrontHor.Normalise();
-    float DotPr = DotProduct(MainSpeed, FrontHor);
+    float DotPr = (DotProduct(MainSpeed, FrontHor));
     if (DotPr < -0.13f)
     {
         CVector OtherSpeed = p2ndCar->m_vecMoveSpeed;
         FrontHor = -FrontHor;
-        float DotPr2 = DotProduct(OtherSpeed, FrontHor);
+        float DotPr2 = (DotProduct(OtherSpeed, FrontHor));
         if (DotPr < DotPr2)
         {
             CarWeAreFocussingOn = (CarWeAreFocussingOn + 1) & 1;
@@ -3752,10 +3686,11 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
 #endif
 
 #ifdef NONMATCHING
-// 71 bytes off, all scheduling, as in Process_DW_PlaneCam1: the second line-of-sight test's pushes come later among the
-// last `src +=`'s instructions than the original's, and one load of the copies of targetForward and targetRight comes in
-// another place. Declaring right first, comparing the result with false, assigning waveHeight apart and one sum for src
-// changed nothing or made it worse
+// 18 bytes off, all scheduling: the second line-of-sight test's pushes come later among the last `src +=`'s
+// instructions than the original's (as in Process_DW_PlaneCam1), and the original drops and reloads one sum where ours
+// keeps it. Parentheses round the two scale factors (`right *= (1.0f - t); fwd *= (1.0f - 2.0f * t);`) fixed the load of
+// the copies of targetForward and targetRight (71 to 18 bytes). Declaring right first, comparing the result with
+// false, assigning waveHeight apart and one sum for src changed nothing or made it worse
 // PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
 // to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
@@ -3834,8 +3769,8 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     fwd.Normalise();
     right.Normalise();
 
-    right *= 1.0f - t;
-    fwd *= 1.0f - 2.0f * t;
+    right *= (1.0f - t);
+    fwd *= (1.0f - 2.0f * t);
     fwd *= dirMove3;
 
     right *= randSign2;
@@ -5806,10 +5741,6 @@ void CCamera::TakeControlAttachToEntity(CEntity *NewTarget, CEntity *AttachEntit
     }
 }
 
-#ifdef NONMATCHING
-// Differs in the gun's dot product: the original multiplies its terms in the order x, z, y and pops a spare copy of the
-// difference's z, where DotProduct(vecGunMuzzle - vecSource, vecTarget) gives z, y, x (the same in any argument order,
-// or through a local), which also moves one fptan. Process_Cam_TwoPlayer_Separate_Cars' draft has the same.
 bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector &vecSource, CVector &vecTarget)
 {
     float fScreenAngle, fScreenPosMult;
@@ -5835,14 +5766,16 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
         vecTarget.Normalise();
     }
 
-    float fGunVec = DotProduct(vecGunMuzzle - vecSource, vecTarget);
+    // FAKEMATCH (#1855): without the parentheses round the call, the terms come out in the order z, y, x where the
+    // original has x, z, y and pops a spare copy of the difference's z (the same in any argument order, through a
+    // local, or written out in any order of terms)
+    float fGunVec = (DotProduct(vecGunMuzzle - vecSource, vecTarget));
     vecSource += fGunVec * vecTarget;
 
     vecTarget = vecSource + fRange * vecTarget;
 
     return true;
 }
-#endif
 
 float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
 {
@@ -6736,11 +6669,9 @@ bool CCam::ProcessArrestCamTwo()
     return true;
 }
 
-#ifdef NONMATCHING
-// 20 bytes off, in the unrolled loop's dot products: the original loads the z term first in each of its six copies,
-// where ours loads x (or y) first and z second. Writing the subtraction of planeD as a statement of its own brought it
-// from 27 to 20; the products written out in any order, DotProduct's arguments turned round, CMaths::Min, an if and
-// indexing m_pSphereArray directly didn't help
+// FAKEMATCH (#1855): parentheses round both DotProduct calls (as a bracketed return in DotProduct would give), as in
+// ImproveNearClip's copy of the loop; without them the unrolled loop's dot products load x (or y) first and z second
+// where the original loads z first
 float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 {
     float nearestDist = 999999.0f;
@@ -6751,13 +6682,12 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 
     CCam *pCam = &TheCamera.Cams[TheCamera.ActiveCam];
 
-    float planeD = DotProduct(pCam->Front, pCam->Source);
+    float planeD = (DotProduct(pCam->Front, pCam->Source));
     float nearClip = RwCameraGetNearClipPlane(Scene.camera);
     for (int32 i = 0; i < 12; i++)
     {
         CColSphere *pSphere = &pColData->m_pSphereArray[i];
-        float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front);
-        pdtp -= planeD;
+        float pdtp = (DotProduct(pSphere->m_vecCentre, pCam->Front)) - planeD;
         pdtp -= pSphere->m_fRadius;
         pdtp -= nearClip;
         nearestDist = MIN(pdtp, nearestDist);
@@ -6765,16 +6695,15 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 
     return nearestDist;
 }
-#endif
 
-#ifdef NONMATCHING
-// 17 bytes off, one scheduling difference: the original copies NewAt.x into pResult through edx after working out
-// NewAt.z, ours straight after NewAt.x. OldAt and OldUp have to be built with CVector's constructor to stay on the FPU,
-// as the original keeps them (a copy goes through integer registers); the parentheses in NewAt brought it from 25 to 17
+// OldAt and OldUp have to be built with CVector's constructor to stay on the FPU, as the original keeps them (a copy
+// goes through integer registers).
+// FAKEMATCH (#1855): parentheses round every DotProduct call (as a bracketed return in DotProduct would give); without
+// them the original copies NewAt.x into pResult through edx after working out NewAt.z, ours straight after NewAt.x
 void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix *pMat, CMatrix *pResult)
 {
     CVector CamPos = pMat->GetTranslate();
-    float DistanceOut = DotProduct(CamPos, MirrorNormal) - MirrorV;
+    float DistanceOut = ((DotProduct(CamPos, MirrorNormal)) - MirrorV);
     CVector NewCameraPos = CamPos - 2.0f * DistanceOut * MirrorNormal;
 
     pResult->GetTranslate().x = NewCameraPos.x;
@@ -6782,7 +6711,7 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->GetTranslate().z = NewCameraPos.z;
 
     CVector OldAt(pMat->GetForward().x, pMat->GetForward().y, pMat->GetForward().z);
-    float InMirrorDir = DotProduct(OldAt, MirrorNormal);
+    float InMirrorDir = (DotProduct(OldAt, MirrorNormal));
     CVector NewAt = OldAt - (2.0f * InMirrorDir) * MirrorNormal;
 
     pResult->GetForward().x = NewAt.x;
@@ -6790,7 +6719,7 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->GetForward().z = NewAt.z;
 
     CVector OldUp(pMat->GetUp().x, pMat->GetUp().y, pMat->GetUp().z);
-    float InMirrorDirUp = DotProduct(OldUp, MirrorNormal);
+    float InMirrorDirUp = (DotProduct(OldUp, MirrorNormal));
     CVector NewUp = OldUp - 2.0f * InMirrorDirUp * MirrorNormal;
 
     pResult->GetUp().x = NewUp.x;
@@ -6801,7 +6730,6 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->yx = pResult->GetForward().x * pResult->GetUp().z - pResult->GetForward().z * pResult->GetUp().x;
     pResult->zx = pResult->GetForward().y * pResult->GetUp().x - pResult->GetForward().x * pResult->GetUp().y;
 }
-#endif
 
 void CCamera::DealWithMirrorBeforeConstructRenderList(bool bMirrorActive, CVector MirrorNormal, float MirrorV,
                                                       CMatrix *pMatrix)
@@ -6893,7 +6821,8 @@ void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
     }
 }
 
-// out of line on PC, where Android's header has it inline
+// out of line here, where Android's header has it inline; its copy (420c40) sits in carctrl.cpp's run of inline copies
+// next to the two-argument form's, so it may well be a header inline on PC too that nothing inlines (unconfirmed)
 bool CCamera::IsSphereVisible(const CVector &posn, float radius, const CMatrix *pMat)
 {
     CVector vecCentre(posn.x, posn.y, posn.z);
@@ -6912,16 +6841,6 @@ bool CCamera::IsSphereVisible(const CVector &posn, float radius, const CMatrix *
     if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_TOP].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_TOP].z > radius)
         return false;
     return true;
-}
-
-// PC has no sphere map test
-bool CCamera::IsSphereVisible(const CVector &posn, float radius)
-{
-    if (IsSphereVisible(posn, radius, &m_matInverse))
-        return true;
-    if (m_bMirrorActive)
-        return IsSphereVisible(posn, radius, &m_matMirrorInverse);
-    return false;
 }
 
 // PC tests the modes in another order than Android, and works ScanStart out in each arm where Android multiplies by
@@ -6967,13 +6886,11 @@ void CCamera::UpdateSoundDistances()
     SoundDistUp = Inter * SoundDistUpAsRead + (1.0f - Inter) * SoundDistUpAsReadOld;
 }
 
-#ifdef NONMATCHING
-// 46 bytes off, all in the unrolled sphere loop's dot products: the original adds the terms in another order in
-// five of its six copies (z, x, y where ours goes y, z, x), the thing that keeps GetNearestDistanceOfPedSphereToCameraNearClip
-// a draft. cl gives the same code for all six orders of the three products written out, and for DotProduct either way
-// round; indexing m_pSphereArray directly, a reference to the sphere, and reading Front through TheCamera didn't help.
-// Everything else matches: PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the
-// ceiling) where Android clamps furthestClip, and inlines GetRoughDistanceToGround for vehicles only
+// PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the ceiling) where Android clamps
+// furthestClip, and inlines GetRoughDistanceToGround for vehicles only.
+// FAKEMATCH (#1855): parentheses round every DotProduct and Magnitude call (as bracketed returns in DotProduct and
+// MagnitudeSqr would give); without them the unrolled sphere loop adds its dot products' terms in another order in
+// five of its six copies (y, z, x where the original goes z, x, y)
 void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, CVector *pTarget)
 {
     static float gDistToImproveNonVerticalClip = 10.0f;
@@ -6987,7 +6904,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
     static float gDist2GroundHeightTrigger = 10.0f;
 
     // the camera is far enough from its target: no need for a close near clip
-    float dist = (*pSource - *pTarget).Magnitude();
+    float dist = ((*pSource - *pTarget).Magnitude());
     if (dist > gDistToImproveNonVerticalClip)
     {
         float curClip = RwCameraGetNearClipPlane(Scene.camera);
@@ -7008,7 +6925,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
                 if (h > gDist2GroundHeightTrigger)
                 {
                     float curClip = RwCameraGetNearClipPlane(Scene.camera);
-                    float dist = (*pSource - *pTarget).Magnitude();
+                    float dist = ((*pSource - *pTarget).Magnitude());
                     float proposedClip = gCurDistForCam * gFlyingVehicleNearClip;
                     float distToVehicleClip = dist * gScaleOfDistToVehicleClip;
                     proposedClip = CMaths::Min(distToVehicleClip, proposedClip);
@@ -7055,7 +6972,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
                 if (h > gDist2GroundHeightTrigger)
                 {
                     float curClip = RwCameraGetNearClipPlane(Scene.camera);
-                    float dist = (*pSource - *pTarget).Magnitude();
+                    float dist = ((*pSource - *pTarget).Magnitude());
                     float proposedClip = gCurDistForCam * gFlyingPedNearClip;
                     float distToPedClip = dist * gScaleOfDistToPedClip;
                     proposedClip = CMaths::Min(distToPedClip, proposedClip);
@@ -7079,11 +6996,11 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
 
             CCam *pCam = &TheCamera.Cams[ActiveCam];
 
-            float planeD = DotProduct(pCam->Front, pCam->Source);
+            float planeD = (DotProduct(pCam->Front, pCam->Source));
             for (int32 i = 0; i < 12; i++)
             {
                 CColSphere *pSphere = &pColData->m_pSphereArray[i];
-                float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front) - planeD;
+                float pdtp = (DotProduct(pSphere->m_vecCentre, pCam->Front)) - planeD;
                 pdtp -= pSphere->m_fRadius;
 
                 if (pSphere->m_data.m_nPieceType == 9)
@@ -7120,7 +7037,6 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
         CCollision::CheckPeds(pSource, &Cams[ActiveCam].Front, &nearestDist);
     }
 }
-#endif
 
 // PC's USE_BIKE_TRANSITION_SPEED is a static, read from memory, where Android's is a local. The asm's layout gives the
 // rest: the cinema camera sets InObbeCamCanGoIntoUpdateLoop first and clears it unless the player is arrested, testing
@@ -8666,6 +8582,9 @@ static TweakFloat AIMWEAPON_EXTRA_MELEE_ANGLE_RATE = 0.96f;
 // (FREEAIM_INCAR_TARGET_TAP_TIME, which Android's DWARF has without a location); the lock-on turn rate is a global set to
 // 1000 on reset; the melee statics start from the tweak values; and the camera is put to the side with the ped's right
 // vector when TEST_POSITION_AIM_CAM_USING_CAM is off
+// Also tried (nslot, 2026-11-12): block-scope locals declared at the top, function-scope ones moved into their blocks,
+// class locals declared and then assigned: only vecDelta or vecCamTargetPosZ declared at the function's top moves it,
+// 53 to 51 differing instructions, whatever the order of the vectors.
 void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                              float SpeedVarDesired)
 {
@@ -9253,14 +9172,13 @@ float fAvoidProbTimerDamp = 0.9f;
 float fAvoidTweakFOV = 1.15f;
 bool bAvoidTest1;
 
-#ifdef NONMATCHING
-// one copy off, in m_vecClearGeometryVec's dot product: the original keeps a copy of -ColPointSphereOuter.z on the FPU
-// (fld st(2)) and drops it after the sum, where ours exchanges it in (fxch st(2)); the sum's order is the same. The
-// operands either way round, a named negated vector, the dot product in a local of its own and the product the other
-// way round give the same code. PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward
-// vector to GetATanOfXY rather than storing it, reads the widescreen setting in an if whose arms are the same (as
-// CDraw::CalculateAspectRatio does, #391), multiplies the aspect ratio before fAvoidTweakFOV, and sets
-// AvoidTheWallTargetFraction to 0 before the test and to 1 after the normal's flip
+// PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward vector to GetATanOfXY rather than
+// storing it, reads the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio does, #391),
+// multiplies the aspect ratio before fAvoidTweakFOV, and sets AvoidTheWallTargetFraction to 0 before the test and to 1
+// after the normal's flip.
+// FAKEMATCH (#1855): parentheses round every DotProduct call (as a bracketed return in DotProduct would give); without
+// them the original keeps a copy of -ColPointSphereOuter.z on the FPU (fld st(2)) in m_vecClearGeometryVec's dot
+// product and drops it after the sum, where ours exchanges it in (fxch st(2))
 void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                                float fFOV)
 {
@@ -9350,7 +9268,7 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
         CVector CentreToCol = gaTempSphereColPoints[0].GetPosition() - CenterOfCircle;
         CVector CameraSphereEdgeToCol = gaTempSphereColPoints[0].GetPosition() - ResultantCameraPos;
 
-        float NearClipDepthForNoClip = DotProduct(CameraSphereEdgeToCol, Front);
+        float NearClipDepthForNoClip = (DotProduct(CameraSphereEdgeToCol, Front));
 
         if (NearClipDepthForNoClip > fCloseNearClipLimit && NearClipDepthForNoClip < 0.9f)
         {
@@ -9368,24 +9286,24 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
         ColNormal.Normalise();
         CVector ColPointSphereOuter = DistOuterSphereToColPoint * CentreToCol;
 
-        if (DotProduct(ColNormal, -CentreToCol) < 0.0f)
+        if ((DotProduct(ColNormal, -CentreToCol)) < 0.0f)
         {
             ColNormal = -ColNormal;
         }
         AvoidTheWallTargetFraction = 1.0f;
 
-        m_vecClearGeometryVec = ColNormal * DotProduct(-ColPointSphereOuter, ColNormal);
+        m_vecClearGeometryVec = ColNormal * (DotProduct(-ColPointSphereOuter, ColNormal));
 
         if (pTargetEntity && pTargetEntity->GetIsTypePed() &&
             RwCameraGetNearClipPlane(Scene.camera) < fCloseNearClipLimit * 2.0f)
         {
-            if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) < 0.0f)
+            if ((DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward())) < 0.0f)
             {
                 if (m_fAvoidTheGeometryProbsTimer < 0.0f)
                     m_fAvoidTheGeometryProbsTimer = 0.0f;
                 m_fAvoidTheGeometryProbsTimer += CTimer::GetTimeStep();
             }
-            else if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) > 0.5f)
+            else if ((DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward())) > 0.5f)
             {
                 if (m_fAvoidTheGeometryProbsTimer > 0.0f)
                     m_fAvoidTheGeometryProbsTimer = 0.0f;
@@ -9408,7 +9326,6 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
     m_vecClearGeometryVec = AvoidTheWallsFraction * m_vecClearGeometryVec;
     m_bMoveCamToAvoidGeom = true;
 }
-#endif
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
@@ -9416,9 +9333,6 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
 // constant 0 (a double, compared as a float), clamps both zoom fractions to 0 and 1 and eases from the near FOV to the
 // far one, sets BestDist after the scan, works t out with an integer divisor, clamps the shake to 0 and 1 and passes a
 // near clip that shrinks with the FOV
-#ifdef NONMATCHING
-// Matched on its own base, but stopped when #1263 added nine symbols to PedIntelligence.h: cl orders this function's
-// stack slots by symbol number mod 64, so they come out in another order (a 55-declaration pad brings it back).
 bool CCam::Process_DW_CamManCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -9581,7 +9495,6 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
     return true;
 }
-#endif
 
 #include "../Renderer/HierarchyIds.h"
 
@@ -9596,6 +9509,9 @@ static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 // && and with &), and the mouse arm first. PC's input is Process_Rocket's (the mouse, or else the pad's look, squared
 // and signed), it clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps
 // none of Android's dead locals. After every other function with statics, for its guard ($S)
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
 {
@@ -9808,10 +9724,10 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 extern CHeliCamSettings gHCM[1];
 
 #ifdef NONMATCHING
-// 20 bytes off, in two places: after the search the original reloads this before curTime and sets gZoomBackOut from al
-// where ours uses cl, and it schedules one load of the source lerp a line earlier. Tried: Android's if (!bIsValid) and
-// a test of i, the valid arm first (which got it from 48 bytes to this), the two random bools set inside the loop, and
-// the exit test joined to the block. PC reads zoomFOVEnd afresh in the zoom-in ease, keeps
+// 6 bytes off, in one place: after the search the original reloads this before curTime and sets gZoomBackOut from al
+// where ours uses cl. Parentheses round src.x's lerp fixed the source lerp's scheduling (20 to 6 bytes). Tried: Android's
+// if (!bIsValid) and a test of i, the valid arm first (which got it from 48 bytes to 20), the two random bools set
+// inside the loop, and the exit test joined to the block. PC reads zoomFOVEnd afresh in the zoom-in ease, keeps
 // gFramesBeenOutOfSight under its default with an if, works t out with an integer divisor and passes heliClip as the
 // near clip. Android's nearClip is uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
 bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
@@ -9913,7 +9829,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 
     float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
 
-    src = CVector(pS->heliMoveFrom.x + (pS->heliMoveTo.x - pS->heliMoveFrom.x) * t,
+    src = CVector((pS->heliMoveFrom.x + (pS->heliMoveTo.x - pS->heliMoveFrom.x) * t),
                   pS->heliMoveFrom.y + (pS->heliMoveTo.y - pS->heliMoveFrom.y) * t,
                   pS->heliMoveFrom.z + (pS->heliMoveTo.z - pS->heliMoveFrom.z) * t);
 
@@ -10059,6 +9975,9 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 // their names are guesses), compares the lamp posts' up.z with a constant 0.9, tests a height tolerance against the zero
 // CamManCam has, checks bOK at the top of the inner loop too, eases the source with the eased t written out (the t it
 // passes on stays linear), scales toOther by toOtherScale for both ends (twice for goingTo) and passes 0.3 as the near clip
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -12621,7 +12540,6 @@ void CCamera::CamControl()
 }
 #endif
 
-#ifdef NONMATCHING
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
 #include "../Animation/CutsceneMgr.h"
@@ -12634,8 +12552,6 @@ static float DrunkRotation;
 // PC's differences from Android's: fades are only processed while they run, the LOD and generation distances aren't
 // scaled further, the shake's force is scaled in place, the closest the camera may come to the player while
 // interpolating is a static (8ccf20, 1.3) and PC clears a flag of its own (b70143) when it isn't interpolating
-// 9 bytes off: in the first interpolation branch the original loads FinalSource.z one instruction before the FOV's
-// fadd, cl after it
 void CCamera::Process()
 {
     ResetMadeInvisibleObjects();
@@ -12813,7 +12729,7 @@ void CCamera::Process()
                 }
             }
             m_vecUpWhenInterPol = m_cvecStartingUpForInterPol + m_cvecUpSpeedAtStartInter * InterValue;
-            m_fFOVWhenInterPol = m_fStartingFOVForInterPol + InterValue * m_fFOVSpeedAtStartInter;
+            m_fFOVWhenInterPol = m_fStartingFOVForInterPol + (InterValue * m_fFOVSpeedAtStartInter);
 
             FinalSource = m_vecSourceWhenInterPol;
             FinalFront = TempTargetWhenInterPol - FinalSource;
@@ -13084,7 +13000,6 @@ void CCamera::Process()
     else
         CWeather::UnderWaterness = 0.0f;
 }
-#endif
 
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
 CIdleCam gIdleCam;
@@ -14031,4 +13946,79 @@ void CCam::Process()
         GetVectorsReadyForRW();
         TheCamera.m_bVectorTrackScript = false;
     }
+}
+
+// The minimum height is a literal where Android has a `const float MINHEIGHT = 30.0f;` local: with the local, cl loads
+// the first car's x before the second's in LookAtCoors (the valued-locals count, docs/symptoms/2026-11-09-1505-*).
+// At the end of the file, as its static TOPDOWNANGLE ahead of Process_DW_CamManCam moves that function's stack slots
+// (109 bytes), as static CVectors do to guards (#1737)
+void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
+{
+    CVector TopDownVec;
+
+    FOV = 80.0f;
+
+    CPhysical *pCar0, *pCar1;
+
+    if (CWorld::Players[0].pPed->m_pMyVehicle)
+    {
+        pCar0 = CWorld::Players[0].pPed->m_pMyVehicle;
+    }
+    else
+    {
+        pCar0 = CWorld::Players[0].pPed;
+    }
+
+    if (CWorld::Players[1].pPed->m_pMyVehicle)
+    {
+        pCar1 = CWorld::Players[1].pPed->m_pMyVehicle;
+    }
+    else
+    {
+        pCar1 = CWorld::Players[1].pPed;
+    }
+
+    CVector LookAtCoors = (pCar0->GetPosition() + pCar1->GetPosition()) * 0.5f;
+    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
+    float WantedCameraHeightMultiplier, CameraHeight;
+
+    if (CWorld::Players[0].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
+    {
+        WantedCameraHeightMultiplier = 1.0f;
+    }
+    else if (!CWorld::Players[0].pPed->m_pMyVehicle && !CWorld::Players[1].pPed->m_pMyVehicle)
+    {
+        WantedCameraHeightMultiplier = 0.45f;
+    }
+    else
+    {
+        WantedCameraHeightMultiplier = 0.75f;
+    }
+
+    float HeightMultDiff = WantedCameraHeightMultiplier - m_fCameraHeightMultiplier;
+    float MaxChange = CTimer::GetTimeStep() * 0.005f;
+    if (ABS(HeightMultDiff) < MaxChange)
+    {
+        m_fCameraHeightMultiplier = WantedCameraHeightMultiplier;
+    }
+    else if (HeightMultDiff < 0.0f)
+    {
+        m_fCameraHeightMultiplier -= MaxChange;
+    }
+    else
+    {
+        m_fCameraHeightMultiplier += MaxChange;
+    }
+
+    CameraHeight = MAX(30.0f, DistApart + 10.0f);
+    CameraHeight *= m_fCameraHeightMultiplier;
+
+    static float TOPDOWNANGLE = 0.4f;
+    TopDownVec = CVector(0.0f, CMaths::Sin(TOPDOWNANGLE), -CMaths::Cos(TOPDOWNANGLE));
+    Source = LookAtCoors - CameraHeight * TopDownVec;
+    Front = TopDownVec;
+    // the original works sine and cosine out once: Up is TopDownVec turned a quarter turn about x
+    Up = CVector(0.0f, -TopDownVec.z, TopDownVec.y);
+
+    m_cvecTargetCoorsForFudgeInter = Source;
 }

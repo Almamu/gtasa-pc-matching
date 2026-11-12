@@ -259,7 +259,9 @@ RwUInt32 RtDictStreamGetSize(const RtDict *dict)
     iter.cur = (void **)_rwSListGetBegin(dict->entries);
     while (iter.cur != iter.end)
     {
-        size += dict->schema->streamGetSizeCB(*iter.cur) + rwCHUNKHEADERSIZE;
+        RtDictEntryConstType entry = *iter.cur;
+
+        size += dict->schema->streamGetSizeCB(entry) + rwCHUNKHEADERSIZE;
         iter.cur++;
     }
 
@@ -305,10 +307,6 @@ RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream)
     return dict;
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's compiler gives each early `return NULL` its own epilogue, where cl 13 jumps to one shared
- * copy (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*). The rest is the same,
- * RtDictStreamGetSize inlined included. */
 const RtDict *RtDictStreamWrite(const RtDict *dict, RwStream *stream)
 {
     RwUInt32 length;
@@ -342,14 +340,15 @@ const RtDict *RtDictStreamWrite(const RtDict *dict, RwStream *stream)
     iter.cur = (void **)_rwSListGetBegin(dict->entries);
     while (iter.cur != iter.end)
     {
-        RtDictEntryConstType entry = *iter.cur++;
+        RtDictEntryConstType entry = *iter.cur;
+
         if (!dict->schema->streamWriteCB(entry, stream))
             return NULL;
+        iter.cur++;
     }
 
     return dict;
 }
-#endif
 
 RwBool RtDictSchemaForAllDictionaries(RtDictSchema *schema, RtDictCallBack *callBack, void *data)
 {

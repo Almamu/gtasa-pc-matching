@@ -299,25 +299,12 @@ RxPipeline *RwIm3DGetRenderPipeline(RwPrimitiveType primType)
     return result;
 }
 
-#ifdef NONMATCHING
-/* The SDK's own baim3d.obj has the game's bytes. Its compiler loads RwEngineInstance before the module's offset to
- * reread the pipeline for the return, where cl 13 loads them the other way round (into the same registers). A result
- * local, an extra pair of brackets, or returning an inlined RwIm3DGetTransformPipeline() (whose own copy has the SDK's
- * order) change nothing */
 RxPipeline *RwIm3DSetTransformPipeline(RxPipeline *pipeline)
 {
-    if (pipeline != NULL)
-    {
-        RWIM3DGLOBAL(im3DTransformPipeline) = pipeline;
-    }
-    else
-    {
-        RWIM3DGLOBAL(im3DTransformPipeline) = RWIM3DGLOBAL(platformIm3DTransformPipeline);
-    }
+    RWIM3DGLOBAL(im3DTransformPipeline) = pipeline != NULL ? pipeline : RWIM3DGLOBAL(platformIm3DTransformPipeline);
 
     return RWIM3DGLOBAL(im3DTransformPipeline);
 }
-#endif
 
 RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwPrimitiveType primType)
 {

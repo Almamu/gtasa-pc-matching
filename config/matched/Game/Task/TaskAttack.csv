@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 48e910,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleScratchHead@@UAEPAXI@Z,matching,32,90,,,,
 608f00,src/Game/Task/TaskAttack.cpp,?GetAnimLoopStart@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
+61c0f0,src/Game/Task/TaskAttack.cpp,?Magnitude2DSqr@CVector@@QBEMXZ,matching,32,90,,,,
 61c110,src/Game/Task/TaskAttack.cpp,?GetAnimGroup@CWeaponInfo@@QAE?AW4AssocGroupId@@XZ,matching,16,90,,,,
 61c120,src/Game/Task/TaskAttack.cpp,?GetWeaponFireOffset@CWeaponInfo@@QAE?AVCVector@@XZ,matching,32,90,,,,
 61c140,src/Game/Task/TaskAttack.cpp,?GetMoveSpeed@CWeaponInfo@@QAEMXZ,matching,16,90,,,,
@@ -56,7 +57,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61e160,src/Game/Task/TaskAttack.cpp,?StartCountDown@CTaskSimpleUseGun@@QAEXE_N@Z,matching,48,90,,,,
 61e190,src/Game/Task/TaskAttack.cpp,?ClearAnim@CTaskSimpleUseGun@@QAEXPAVCPed@@@Z,matching,112,90,,,,
 61e200,src/Game/Task/TaskAttack.cpp,?RequirePistolWhip@CTaskSimpleUseGun@@SA_NPAVCPed@@PAVCEntity@@@Z,matching,496,90,,,,
-61e3f0,src/Game/Task/TaskAttack.cpp,?SetMoveAnim@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,nonmatching,1264,90,,,,
+61e3f0,src/Game/Task/TaskAttack.cpp,?SetMoveAnim@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,matching,1264,90,,,,
 61e8e0,src/Game/Task/TaskAttack.cpp,?RemoveStanceAnims@CTaskSimpleUseGun@@AAEXPAVCPed@@M@Z,matching,560,90,,,,
 61eb10,src/Game/Task/TaskAttack.cpp,?FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z,matching,512,90,,,,
 61ed10,src/Game/Task/TaskAttack.cpp,?AimGun@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,matching,1680,90,,,,
@@ -293,7 +294,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62e0a0,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexDestroyCarArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,
 62e170,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,256,90,,,,
 62e270,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,384,90,,,,
-62e3f0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,336,90,,,,
+62e3f0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,matching,336,90,,,,
 62e540,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleStealthKill@@UAE_NPAVCPed@@@Z,nonmatching,384,90,,,,
 62e6c0,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,840170,64,cc,840170
 62e8b0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,matching,704,90,8401b0,96,cc,8401b0

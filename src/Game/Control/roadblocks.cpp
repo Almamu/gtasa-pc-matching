@@ -33,6 +33,7 @@
 #include "../Weapons/WeaponInfo.h"
 
 CNodeAddress CRoadBlocks::RoadBlockNodes[325];
+CScriptRoadBlock CRoadBlocks::aScriptRoadBlocks[16];
 
 // Equivalent: The same instructions, but for the unrolled loop's first test: the original has the long form of je (0f 84) for a target
 // that's in reach of the short one, 4 bytes more. A for with a break and an early return for C == 16 give the same je

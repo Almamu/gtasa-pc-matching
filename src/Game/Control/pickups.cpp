@@ -571,11 +571,7 @@ void CPickups::PictureTaken()
             Dist = (aPickUps[Pickup].GetCoors() - TheCamera.GetPosition()).Magnitude();
             if (Dist < 90.0f / TheCamera.FindCamFOV() * 20.0f)
             {
-                // FAKEMATCH (#745): CCamera::IsSphereVisible(aPickUps[Pickup].GetCoors(), 0.2f) written out, as the
-                // original inlines it here, with a local for its centre
-                CVector Centre = aPickUps[Pickup].GetCoors();
-                if (TheCamera.IsSphereVisible(Centre, 0.2f, &TheCamera.m_matInverse) ||
-                    (TheCamera.m_bMirrorActive && TheCamera.IsSphereVisible(Centre, 0.2f, &TheCamera.m_matMirrorInverse)))
+                if (TheCamera.IsSphereVisible(aPickUps[Pickup].GetCoors(), 0.2f))
                     if (Dist < ToBeRemovedDist)
                     {
                         PickUpToBeRemoved = Pickup;
@@ -1153,6 +1149,9 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 // on to the next message; cl drops that store here, so ecx doesn't keep Index. And the original lays the string path
 // out after the start of the shared code (A, shared head, B, C, shared tail), where ours keeps source order. The scale
 // computed into a variable shared with that store, as an int or a float, didn't keep it
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CPickups::RenderPickUpText()
 {
     Int16 Index;

@@ -13,10 +13,9 @@ static RwBool ToonPluginIsAttached(void)
     return RwEngineGetPluginOffset(rwID_TOONPLUGIN) != -1;
 }
 
-/* FAKEMATCH (#527): SkinAtomicAttachBestPipeForAttachedPlugins and SkinAtomicSetup are plain statics in Android. The SDK's
-   rpskin.obj has no copy of either, as its compiler inlined them into SkinAtomicAlways, SkinAtomicRights and
-   RpSkinAtomicSetType; cl 13 only does that when they're __forceinline */
-static __forceinline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RpSkinType type)
+/* The SDK's rpskin.obj has no copy of these two: VC6 inlines them into SkinAtomicAlways, SkinAtomicRights and
+   RpSkinAtomicSetType */
+static RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RpSkinType type)
 {
     if (!MatfxPluginIsAttached() && type == rpSKINTYPEMATFX)
         type = rpSKINTYPEGENERIC;
@@ -26,7 +25,7 @@ static __forceinline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtom
     return _rpSkinPipelinesAttach(atomic, type);
 }
 
-static __forceinline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type)
+static RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type)
 {
     RpGeometry *geometry;
 
@@ -49,11 +48,9 @@ static __forceinline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type
     return atomic;
 }
 
-#ifdef NONMATCHING
-/* SkinFindMaxWeights and SkinCreate have no copy of their own in the SDK's rpskin.obj (48 build 9044, the game's bytes):
-   its compiler inlined them into every caller, all of them drafts here. They're __forceinline so that cl does the same,
-   as a compiled static the original doesn't have would have nowhere to go */
-static __forceinline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeights, RwUInt32 numVertices)
+/* SkinFindMaxWeights and SkinCreate have no copy of their own in the SDK's rpskin.obj: VC6 inlines them into every
+   caller, as the SDK's compiler did */
+static void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeights, RwUInt32 numVertices)
 {
     RwUInt32 i;
 
@@ -77,9 +74,7 @@ static __forceinline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matr
     }
 }
 
-/* Not matching: the SDK's rpskin.obj (48 build 9044) has the game's bytes, which keep the weights row pointer, j and the
-   weight pointer in the stack slots of weights, usedBoneList and numUsedBones once those are in registers; cl gives the
-   first two a frame of their own. As a static, cl also passes its arguments in registers, which the original doesn't */
+/* VC6 calls it out of line from the inlined SkinCreate, as the original does */
 static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeights *weights, RwUInt8 *usedBoneList,
                                  RwUInt32 *numUsedBones, RwUInt32 numVertices)
 {
@@ -100,12 +95,15 @@ static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeight
                 RwBool newBone;
 
                 /* a vertex's matrix index packs its four bone indices a byte each */
-                index = (indices[i] >> (j * 8)) & 0xFF;
+                /* FAKEMATCH (#1867): one statement more, or VC6 inlines the function into every caller */
+                RwUInt32 shift = j * 8;
+
+                index = (indices[i] >> shift) & 0xFF;
                 newBone = TRUE;
 
                 for (k = 0; k < *numUsedBones; k++)
                 {
-                    if (usedBoneList[k] == index)
+                    if (index == usedBoneList[k])
                     {
                         newBone = FALSE;
                         break;
@@ -122,10 +120,7 @@ static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeight
     }
 }
 
-/* Not matching: as an external function it differs from the SDK's rpskin.obj (48 build 9044, the game's bytes) only in
-   the scheduling after the memset: that compiler loads numVertices into ecx and makes its * 4 with lea ebp, and stores
-   usedBoneList after matrixIndices, where cl loads it into ebp, shifts it there and stores in source order. As a static,
-   cl also passes skin in a register */
+/* Called out of line from the SkinCreates inlined into SkinGeometryRead and SkinAtomicRead */
 static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUsedBones, RwUInt32 numVertices,
                                  RwUInt8 *usedBoneList, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
                                  RwMatrix *inverseMatrices)
@@ -180,7 +175,7 @@ static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUs
     return TRUE;
 }
 
-static __forceinline RpSkin *SkinCreate(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUsed, RwUInt32 maxWeights,
+static RpSkin *SkinCreate(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUsed, RwUInt32 maxWeights,
                           RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices, RwMatrix *inverseMatrices)
 {
     RwUInt8 usedBoneList[256];
@@ -204,7 +199,6 @@ static __forceinline RpSkin *SkinCreate(RwUInt32 numVertices, RwUInt32 numBones,
 
     return skin;
 }
-#endif
 
 static RwInt32 _rpSkinFreeListBlockSize = 20;
 static RwInt32 _rpSkinFreeListPreallocBlocks = 1;
@@ -306,7 +300,7 @@ static void *SkinAtomicConstructor(void *object, RwInt32 offset, RwInt32 size)
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
     /* FAKEMATCH (#529): Android sets hierarchy to NULL, which cl stores at [ecx + eax]; the original adds the offset once
-       (add ecx, eax, then [ecx]), which only clearing the whole struct gets */
+       (add ecx, eax, then [ecx]), which only clearing the whole struct gets (VC6 too stores Android's at [ecx + eax]) */
     memset(atomicData, 0, sizeof(SkinAtomicData));
 
     return object;
@@ -369,26 +363,14 @@ static RwBool SkinAtomicRights(void *object, RwInt32 offset, RwInt32 size, RwUIn
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* SkinGeometrySize, SkinGeometryWrite, SkinGeometryRead and SkinAtomicRead are the SDK's rpskin.obj's bytes (48 build
-   9044), which cl 13 doesn't reproduce:
-   - SkinGeometrySize: that compiler loads the plugin offset into ecx and zeroes eax before the skin's load, and makes
-     numVertices * 5 before numBones << 6; cl uses eax for the offset and zeroes it after;
-   - SkinGeometryWrite: only in that each failed write returns through an epilogue of its own (#425), where cl shares
-     one. Android tests for the native geometry first and casts the bone count to RwUInt8; this order and the mask are
-     the original's code layout and its and eax, 0xff;
-   - SkinGeometryRead and SkinAtomicRead: SkinCreate is inlined with a usedBoneList of its own each time (0x214 bytes of
-     frame against cl's 0x110, which shares one), and each failure returns through an epilogue of its own */
 static RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 bytes)
 {
     const RpGeometry *geometry;
     const RpSkin *skin;
-    RwInt32 size;
+    RwInt32 size = 0;
 
     geometry = (const RpGeometry *)object;
     skin = *RPSKINGEOMETRYGETCONSTDATA(geometry);
-
-    size = 0;
 
     if (skin != NULL)
     {
@@ -398,8 +380,10 @@ static RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 byte
 
             numVertices = RpGeometryGetNumVertices(geometry);
 
-            size = sizeof(RwUInt32) + skin->boneData.numUsedBones + sizeof(RwUInt32) * numVertices +
-                   sizeof(RwMatrixWeights) * numVertices + sizeof(RwMatrix) * skin->boneData.numBones;
+            size = sizeof(RwUInt32) + skin->boneData.numUsedBones;
+            size += sizeof(RwUInt32) * numVertices;
+            size += sizeof(RwMatrixWeights) * numVertices;
+            size += sizeof(RwMatrix) * skin->boneData.numBones;
 
             size += _rpSkinSplitDataStreamGetSize(skin);
         }
@@ -412,6 +396,8 @@ static RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 byte
     return size;
 }
 
+/* Android tests for the native geometry first and casts the bone count to RwUInt8; this order and the mask are the
+   original's code layout and its and eax, 0xff */
 static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                                    RwInt32 sizeInObject)
 {
@@ -453,14 +439,19 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const
                 return NULL;
 
             success = _rpSkinSplitDataStreamWrite(stream, skin);
+
+            /* FAKEMATCH (#1902): Android tests success once, after the if/else, which VC6 compiles as one test the
+               two branches share; the original has a test and an epilogue in each */
+            if (!success)
+                return NULL;
         }
         else
         {
             success = _rpSkinGeometryNativeWrite(stream, geometry);
-        }
 
-        if (!success)
-            return NULL;
+            if (!success)
+                return NULL;
+        }
     }
 
     return stream;
@@ -494,19 +485,19 @@ static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *
 
         /* a zero maxWeights marks the older layout: no used-bone list, each bone's matrix after a word to skip, and the
            weight and used-bone counts worked out after reading */
-        if (maxWeights)
+        if (!maxWeights)
+        {
+            skin = SkinCreate(numVertices, numBones, numBones, 4, NULL, NULL, NULL);
+            if (!skin)
+                return NULL;
+        }
+        else
         {
             skin = SkinCreate(numVertices, numBones, numUsedBones, maxWeights, NULL, NULL, NULL);
             if (!skin)
                 return NULL;
 
             if (RwStreamRead(stream, skin->boneData.usedBoneList, numUsedBones) != numUsedBones)
-                return NULL;
-        }
-        else
-        {
-            skin = SkinCreate(numVertices, numBones, numBones, 4, NULL, NULL, NULL);
-            if (!skin)
                 return NULL;
         }
 
@@ -624,16 +615,6 @@ static RwStream *SkinAtomicRead(RwStream *stream, RwInt32 binaryLength, void *ob
     return stream;
 }
 
-#else
-extern RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 bytes);
-extern RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
-                                   RwInt32 sizeInObject);
-extern RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
-                                  RwInt32 sizeInObject);
-extern RwStream *SkinAtomicRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
-                                RwInt32 sizeInObject);
-#endif
-
 static RwStream *SkinAtomicWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                                  RwInt32 sizeInObject)
 {
@@ -722,8 +703,14 @@ RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin)
 }
 
 #ifdef NONMATCHING
-/* The SDK's rpskin.obj (48 build 9044, the game's bytes) inlines SkinCreateSkinData here as well as SkinCreate, and
-   gives the failure its own epilogue */
+/* (rw7) Unchanged: the size not in a local (written out in RwMalloc and memset), initialised at its declaration, the
+   NULL test in braces */
+/* (rw4) Under VC6: 29 instructions off. The original keeps the size in numUsedBones' slot ([esp+10h], free once
+   SkinFindNumUsedBones has filled it) and reloads it for the memset, where VC6 keeps it in edi */
+/* Not matching under VC6, 14 bytes short: SkinCreate and SkinCreateSkinData are inlined as in the original, but the
+   original keeps the allocation size in a stack slot for the memset and still tests the local usedBoneList's address
+   (lea eax, [esp+14h]; test eax, eax) before copying it, which VC6 folds away here. Writing the test as != NULL, nesting
+   it, one size local for the memcpys or a pointer to the buffer change nothing */
 RpSkin *RpSkinCreate(RwUInt32 numVertices, RwUInt32 numBones, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
                      RwMatrix *inverseMatrices)
 {

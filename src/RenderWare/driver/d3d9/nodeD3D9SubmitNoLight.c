@@ -82,20 +82,32 @@ void _rwD3D9Im3DRenderClose(void)
 }
 
 #ifdef NONMATCHING
-/* The 9044 compiler's register choices: the original keeps 0xFF (the end elements' Stream) in esi and TRUE in ebp, and
-   stores IB3DOffset among CreateIndexBuffer's pushes, where cl writes the immediates and hoists the store of the file
-   static above the call (as d3d92drend.c's _rwD3D9Im2DRenderOpen does). The failure path is the inlined
-   _rwD3D9Im3DRenderClose in both */
+/* (rw6b) A return of result in the success branch (result = TRUE at its top or end, with or without the else) folds it
+   to a constant; the failure tested first (an early return or an else) is worse (189-191 against 137 by nd). The
+   original keeps two values of result in two registers (FALSE in esi, TRUE in ebp, each returned on its own path) */
+/* (rw5b) With result = TRUE at the top of the success branch VC6 keeps it in esi (one register for both values,
+   as one variable) and the 0xFF in an immediate, where the original has 0xFF in esi and TRUE in ebp: 23 instructions.
+   A flag test (`if (!result) close`) after the if, or a return in the branch (VC6 then folds both returns to
+   constants, 29), don't give two registers either */
+/* Draft, 20 instructions off under VC6 (from 38; rw3b): a result flag returned once, as _rwD3D9Im2DRenderOpen has
+   it, and the pool worked out into a local ahead of the call give the original's first loads, its esi for 0xFF (the end
+   elements' Stream) and its shared failure path. Left: the original keeps TRUE in ebp, pushed in the success branch,
+   and returns it from there, where VC6 returns an immediate 1 (result = TRUE at the branch's top, after the first or
+   second declaration, or before the last, doesn't do it). The failure path is the inlined _rwD3D9Im3DRenderClose */
 RwBool _rwD3D9Im3DRenderOpen(void)
 {
+    RwBool result = FALSE;
     D3DVERTEXELEMENT9 declaration[5];
+    D3DPOOL pool;
 
     IB3DOffset = 0;
+
+    pool = (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DPOOL_DEFAULT : D3DPOOL_SYSTEMMEM;
 
     if (D3D_OK == IDirect3DDevice9_CreateIndexBuffer(
                       _RwD3DDevice, IM3DMAXINDICES * sizeof(RxVertexIndex), D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC,
                       D3DFMT_INDEX16,
-                      (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DPOOL_DEFAULT : D3DPOOL_SYSTEMMEM,
+                      pool,
                       &IndexBuffer3D, NULL))
     {
         /* The whole RwIm3DVertex, for DrawIndexedPrimitiveUP */
@@ -191,12 +203,14 @@ RwBool _rwD3D9Im3DRenderOpen(void)
 
         RwD3D9CreateVertexDeclaration(declaration, &VertexDeclIm3DNoTex);
 
-        return TRUE;
+        result = TRUE;
+    }
+    else
+    {
+        _rwD3D9Im3DRenderClose();
     }
 
-    _rwD3D9Im3DRenderClose();
-
-    return FALSE;
+    return result;
 }
 #endif
 

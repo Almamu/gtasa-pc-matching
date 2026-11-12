@@ -31,7 +31,6 @@ static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f
 static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
 
-#ifdef NONMATCHING
 // only RenderBottomFromHeight's draft uses it so far. 8d5658, in .data here
 static float RandomArray[80] = {
     0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
@@ -39,7 +38,6 @@ static float RandomArray[80] = {
     0.38f, 0.03f, 0.26f, 0.96f, 0.74f, 0.66f, 0.99f, 0.11f, 0.85f, 0.29f, 0.58f, 0.3f,  0.3f,  0.36f, 0.39f, 0.08f,
     0.58f, 0.33f, 0.16f, 0.76f, 0.34f, 0.96f, 0.69f, 0.71f, 0.75f, 0.39f, 0.48f, 0.9f,  0.8f,  0.76f, 0.69f, 0.28f,
     0.23f, 0.29f, 0.75f, 0.72f, 0.14f, 0.73f, 0.59f, 0.35f, 0.9f,  0.18f, 0.77f, 0.04f, 0.48f, 0.37f, 0.81f, 0.67f};
-#endif
 
 static float fgMovingFogAlphaFader = 1.0f;
 
@@ -343,8 +341,16 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetBelowHorizonGreyRed, Green
 // and Blue (712f50-712f70) for this function, so the matching build compiles it. Its asm is still what's linked
 // (2026-11-11-1551).
-// Draft: the first 0x60 bytes match; then the original builds each vertex with a smaller frame (0x64 against 0x84) and
-// longer code (0xe60 against 0xcfd), so the CVector arithmetic of the five polys is written differently from Android's
+// Draft: the frame is 0x84 against the original's 0x64, and the code 0xcfa against 0xe60. The original keeps Right * 1.4f
+// in two x87 registers (its z folded) and Forward.z in a third for the whole function, across the calls, and writes
+// each sum it scales by 30 to a slot and loads it back (Right's own slots, at esp+5c, once Right is dead); cl keeps
+// Right * 1.4f in two new slots here. Right *= 1.4f, or its x and y scaled one by one, came out further off. The clamp
+// is Min(1.0f, ...) and Max(0.0f, ...), Android's arguments the other way round: the original stores the height ratio
+// and compares the constant with it (fld 1.0; fcomp [esp+10]), as cl does for this order. The grey and fog sums,
+// as MultNorm either way round or written as products, all compile alike
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CClouds::RenderSkyPolys()
 {
     // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
@@ -357,7 +363,7 @@ void CClouds::RenderSkyPolys()
     CVector Center = TheCamera.GetPosition();
 
     CRGBA InterpolatedGreyColour;
-    float I = CMaths::Max(CMaths::Min((TheCamera.GetPosition().z - 25.0f) / 80.0f, 1.0f), 0.0f);
+    float I = CMaths::Max(0.0f, CMaths::Min(1.0f, (TheCamera.GetPosition().z - 25.0f) / 80.0f));
     I = CMaths::Max(I, CWeather::Foggyness);
     InterpolatedGreyColour.red = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyRed(), (1.0f - I)) +
                                  CMaths::MultNorm(CTimeCycle::GetFogRed(), I);
@@ -416,7 +422,9 @@ void CClouds::RenderSkyPolys()
     CBrightLights::RenderOutGeometryBuffer();
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetFluffyCloudsBottomRed, Green,
+// Blue and GetCloudAlpha (712f10-712f40) for this function, so the matching build compiles it. Its asm is still what's
+// linked
 // Android's, but this build's clouds are the time cycle's colour unscaled, the alpha unscaled, 28 of them and not 16,
 // the random array is read modulo its size, the first loop's Coors is assigned from a temporary (the original builds it
 // at esp+3c and copies it to esp+48), the height alpha is an if/else, and the highlights are MIN(255.0f, c). The lift
@@ -429,6 +437,9 @@ void CClouds::RenderSkyPolys()
 // did the offsets declared in the block, every order of the four sums' operands, parentheses round each of the eight
 // coordinates, Android's zero members written as + 0.0f or 1 to 8 unused locals. The parentheses round Offset1's right
 // side take it from 366 bytes to 360
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CClouds::RenderBottomFromHeight()
 {
     float Offset1, Offset2;  // Android's Offset1.x and Offset2.y: their other members are 0
@@ -627,7 +638,6 @@ void CClouds::RenderBottomFromHeight()
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
 }
-#endif
 
 void CClouds::VolumetricCloudsInit()
 {
@@ -902,6 +912,10 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 // for the next randomf here, and the sky colour sum loads the bottom colours first in the original. The ternary
 // GetPosition (or an if/return one) gives 1007 bytes; braces, the test turned round or a CMatrix local don't move the
 // lea, nor do parentheses round any single-line assignment
+// (p2f) The original's arms both put the position's address in esi (lea esi, [edi + 4] in the else) before their own
+// push / lea ecx / call: a pointer or reference local for it, set by a ternary or an if/else, or GetPosition() gives one
+// call after the join (1007 bytes); the pointer set and used in each arm, a CMatrix local, the test turned round: 592.
+// A parentheses search found nothing
 void CClouds::VolumetricCloudsRender()
 {
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
@@ -1501,6 +1515,8 @@ void CClouds::RenderHorizon()
 // forward to a shared return 0 and gives a plain and eax, 1. Not tried: the three flags as an inlined helper's arguments.
 // Also tried (n3c2): the tests as separate ifs, one && chain, nested; the last flag as (UInt8)/(bool) casts, `!= 0`, a fourth
 // struct member or a UInt8 local: cl folds the movzx every time
+// (p2f) The last flag as (UInt8)(ShadeCaps >> 9) & 1 or through a bool8 local, `(ShadeCaps & 0x200) != 0` with plain
+// bool locals (42 bytes), the && test positive around the flag's return: no change
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();

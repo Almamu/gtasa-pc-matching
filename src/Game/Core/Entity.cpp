@@ -815,6 +815,8 @@ void CEntity::UpdateAnim()
 // The original's frame is 0x9c, here 0x6c. It calls the out-of-line CVector operators, CVector::Magnitude and max for the
 // grenade, molotov, beach ball, crane and flare branches, which inline here, and it leaves the missile's branch alone
 // during a replay (CReplay::Mode == 1). What's before those branches matches
+// Also tried (nslot, 2026-11-12): each branch's TempCoors or Temp declared at the function's top adds its 12 bytes to
+// the frame (0x78), with no closer code; the other placements and forms of the locals change nothing.
 void CEntity::PreRender()
 {
     CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
@@ -1120,13 +1122,7 @@ bool CEntity::GetIsOnScreen()
 {
     CVector centre;
     GetBoundCentre(centre);
-    float radius = GetBoundRadius();
-    // FAKEMATCH (#745): CCamera::IsSphereVisible(centre, radius) written out, as the original inlines it here
-    if (TheCamera.IsSphereVisible(centre, radius, &TheCamera.m_matInverse))
-        return true;
-    if (TheCamera.m_bMirrorActive)
-        return TheCamera.IsSphereVisible(centre, radius, &TheCamera.m_matMirrorInverse);
-    return false;
+    return TheCamera.IsSphereVisible(centre, GetBoundRadius());
 }
 
 bool CEntity::GetIsBoundingBoxOnScreen()

@@ -108,10 +108,9 @@ void RtSlerpDestroy(RtSlerp *spSlerp)
     RwFree(spSlerp);
 }
 
-#ifdef NONMATCHING
-/* Not matching: the SDK's rtslerp.obj (48 build 9044) has the game's bytes, which push ebx on entry and return straight
- * after the first copy, where cl 13 pushes ebx only in the interpolating branches and jumps to a copy shared by both
- * ends (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*). */
+/* Under VC6 a return in each end's branch gives the original's shared copy and register saves, and the position is
+ * computed component by component, (end - start) * nDelta + start with nothing stored between, where Android's
+ * RwV3dSub, RwV3dScale and RwV3dAdd store each step */
 RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelta)
 {
     if (nDelta <= ((RwReal)0))
@@ -120,6 +119,8 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
         {
             RwMatrixCopy(mpResultMat, spSlerp->startMat);
         }
+
+        return mpResultMat;
     }
     else if (nDelta >= ((RwReal)1))
     {
@@ -127,6 +128,8 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
         {
             RwMatrixCopy(mpResultMat, spSlerp->endMat);
         }
+
+        return mpResultMat;
     }
     else if (spSlerp->useLerp)
     {
@@ -164,16 +167,16 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
         mpResultMat->pos.y = ((RwReal)0);
         mpResultMat->pos.z = ((RwReal)0);
 
-        RwMatrixRotate(mpResultMat, &spSlerp->axis, spSlerp->angle * nDelta, rwCOMBINEPOSTCONCAT);
+        /* FAKEMATCH (#1936): the brackets make VC6 load the angle after the copy, as the original does */
+        RwMatrixRotate(mpResultMat, &spSlerp->axis, (spSlerp->angle) * nDelta, rwCOMBINEPOSTCONCAT);
 
-        RwV3dSub(&vEndPos, &vEndPos, &vStartPos);
-        RwV3dScale(&vEndPos, &vEndPos, nDelta);
-        RwV3dAdd(&mpResultMat->pos, &vStartPos, &vEndPos);
+        mpResultMat->pos.x = (vEndPos.x - vStartPos.x) * nDelta + vStartPos.x;
+        mpResultMat->pos.y = (vEndPos.y - vStartPos.y) * nDelta + vStartPos.y;
+        mpResultMat->pos.z = (vEndPos.z - vStartPos.z) * nDelta + vStartPos.z;
     }
 
     return mpResultMat;
 }
-#endif
 
 RtSlerp *RtSlerpSetLerp(RtSlerp *spSlerp, RwBool useLerp)
 {

@@ -142,6 +142,7 @@ name,label
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_bTakePhoto@CWeapon@@2_NA,_ZN7CWeapon13ms_bTakePhotoE
 ?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
 ?ms_fFOV@CDraw@@1MA,_ZN5CDraw7ms_fFOVE
 ?ms_weaponPedsForPC@CVisibilityPlugins@@2V?$CLinkList@PAVCPed@@@@A,_ZN18CVisibilityPlugins18ms_weaponPedsForPCE

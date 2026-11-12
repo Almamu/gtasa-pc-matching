@@ -8,6 +8,8 @@
 class CCustomBuildingRenderer
 {
 public:
+    CCustomBuildingRenderer();
+    ~CCustomBuildingRenderer();
     static RwBool IsCBPCPipelineAttached(RpAtomic *pAtomic);
     static RpAtomic *AtomicSetup(RpAtomic *pAtomic);
     static RwBool Initialise();

@@ -5243,6 +5243,11 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle,
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) The original's [esp + 0x68] is also the hidden return slot the call is given, so its ClosestNode
+// copy shares the return temporary's slot (and ClosestDistance's); ours gets a slot of its own. Initialising
+// ClosestNode at its declaration makes cl construct the result straight into it (357 bytes). Also no change: NeighLoop
+// declared in its for, CarFrontX/Y, Distance, ClosestDistance or Buffer declared where they're set, the float
+// declarations first.
 // One byte differs: the closest node FindNodeClosestToCoorsFavourDirection returns is also stored, never to be read, in
 // the stack slot ClosestDistance uses later ([esp + 0x68], pVehicle's own slot) where this puts it in CandidateNode's
 // ([esp + 0x14]). The swap and the lanes are written as the original stores them. Tried: other declaration orders and
@@ -5597,6 +5602,9 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // order as the original; still differs in register and slot choice: the original keeps the first and third loops'
 // counter in ecx at the loop's entry, swaps FromNode/CurrNode's and the two traffic flags' stack slots, sums the long-link
 // test's squared x term first, and schedules CalcSpeedScaleFactor's arguments differently (0x26 bytes shorter)
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -6227,6 +6235,9 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 // Declaration orders, statement forms and dropping locals didn't move the frame. 0x1f38 bytes against 0x1f30.
 // Written from the asm where it differs from Android: the inverted CarRating tests, `> 1` lanes, the pull-back length
 // local, the MIN/MAX argument order and the float `CruiseSpeed += 10.0f` are what the original compiles from.
+// Also tried (nslot, 2026-11-12): class locals declared at the top or declared and then assigned, function-scope locals
+// moved into the blocks that use them or into blocks of their own: no 0x12c frame. TestEntity declared in its block
+// gives 0x1f30 bytes but a 0x124 frame.
 void CCarCtrl::GenerateOneRandomCar()
 {
     float Fraction, Length, Interp, Length2;
@@ -7288,6 +7299,11 @@ bool CCarCtrl::CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddres
 // pushed false arguments), so the frame has one more saved register, and it builds the new position and the speed
 // clamp at the end in other registers and stack slots. Only Android's form has been tried, with the ProcessVerticalLine
 // test written without == true as CreatePoliceChase's matched.
+// Also tried (n4b): veh initialised at its declaration (the zero register is the hoisted 0 of a counter in
+// docs/symptoms/2026-11-09-1657), 1 to 6 valued locals: no change
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
 {
     int32 numVehiclesInConvoy;
@@ -8121,11 +8137,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
     if (AngleDiff > MaxSteerAngle)
         AngleDiff = MaxSteerAngle;
 
-    // FAKEMATCH (#1084): the original loads the y speed first; two locals, y declared first, as #691
-    float SpeedY = pVehState->GetSpeedY();
-    float SpeedX = pVehState->GetSpeedX();
     float RecordingSpeed =
-        CVehicleRecording::PlaybackSpeed[Recording] * 60.0f * CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY);
+        CVehicleRecording::PlaybackSpeed[Recording] * 60.0f *
+        CMaths::Sqrt(pVehState->GetSpeedX() * pVehState->GetSpeedX() + pVehState->GetSpeedY() * pVehState->GetSpeedY());
 
     if (CVehicleRecording::PlaybackIndex[Recording] <= 25 * sizeof(CVehicleStateEachFrame))
     {

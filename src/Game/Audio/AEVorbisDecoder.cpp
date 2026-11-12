@@ -99,6 +99,9 @@ long CAEVorbisDecoder::FillBuffer(void *pBuffer, unsigned long size)
 // constants pushed): cl may only give 0 a register past some count of uses
 // (nearmiss3: `return bResult` for the failed open with constant returns elsewhere, `m_bInitialised = bResult`, nested
 // length tests and an early `return bResult` all lost ebx or the third end)
+// (p2f) The short stream's own end with bResult still kept in ebx: `{ m_bInitialised = false; return false; }` with
+// `bResult = true` after it or in an else turns the success store into mov bl, 1 (80 bytes); with `return true` instead
+// bResult is a constant and ebx goes (104); `m_bCheckLength == true` 13
 bool CAEVorbisDecoder::Initialise()
 {
     bool bResult = false;

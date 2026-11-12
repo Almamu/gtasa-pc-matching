@@ -117,13 +117,6 @@ RwBool RpMaterialDestroy(RpMaterial *material)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044), and two things are left
- * that are that compiler's. It inlines RpMaterialCreate and RpMaterialDestroy here: cl inlines RpMaterialDestroy by itself at
- * /d2inlS100, and RpMaterialCreate only when it's __forceinline (early=130 against a limit of 105; it matches either way on
- * its own). With that, it still saves ebx, esi and edi on entry and ebp only
- * around the texture's block, where cl saves esi on entry and the other three after the first return; and it puts the
- * failed surface properties' test out of line, where cl puts the copy out of line. */
 RpMaterial *RpMaterialClone(RpMaterial *material)
 {
     RpMaterial *newMaterial;
@@ -146,19 +139,18 @@ RpMaterial *RpMaterialClone(RpMaterial *material)
 
     /* not in Android: the game tests the surface properties' pointer */
     surfaceProperties = &material->surfaceProps;
-    if (!surfaceProperties)
+    if (surfaceProperties)
     {
-        RpMaterialDestroy(newMaterial);
-        return NULL;
+        newMaterial->surfaceProps = *surfaceProperties;
+
+        _rwPluginRegistryCopyObject(&materialTKList, newMaterial, material);
+
+        return newMaterial;
     }
 
-    newMaterial->surfaceProps = *surfaceProperties;
-
-    _rwPluginRegistryCopyObject(&materialTKList, newMaterial, material);
-
-    return newMaterial;
+    RpMaterialDestroy(newMaterial);
+    return NULL;
 }
-#endif
 
 RpMaterial *RpMaterialSetTexture(RpMaterial *material, RwTexture *texture)
 {
@@ -351,8 +343,6 @@ const RpMaterial *RpMaterialStreamWrite(const RpMaterial *material, RwStream *st
     return material;
 }
 
-#ifdef NONMATCHING
-/* As _rpReadAtomicRights in baclump.c: the original gives the first `return NULL` its own `pop esi / ret` */
 RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size)
 {
     if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsPlugin, sizeof(RwInt32)))
@@ -364,13 +354,12 @@ RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsValue, sizeof(RwInt32)))
         {
-            s = NULL;
+            return NULL;
         }
     }
 
     return s;
 }
-#endif
 
 RwStream *_rpWriteMaterialRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size)
 {

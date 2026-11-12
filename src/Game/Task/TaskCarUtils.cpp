@@ -31,12 +31,10 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Vehicles/handlingMgr.h"
-#ifdef NONMATCHING
 // for CTaskUtilityLineUpPedWithCar::ProcessPed's draft
 #include "../Peds/pedplacement.h"
 #include <rtquat.h>
 #include <rtslerp.h>
-#endif
 
 class CCollision
 {
@@ -1195,7 +1193,8 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the copy of CVehicleAnimGroupData::ComputeCriticalBlendTime
+// (64e4b0) for this function, so the matching build compiles it. Its asm is still what's linked
 // From Android's. Every block lines up with the original's, but cl gives this ebp and pAnim ebx where the original has
 // them the other way round (and so uses ebx for the inlined ComputeCriticalBlendTime's group and the exception state 4,
 // and reloads pPed into esi in the GETOUT branch), which shifts the code from there on by the longer [ebp] forms. The
@@ -1589,7 +1588,6 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
 
     return false;
 }
-#endif
 
 bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset)
 {
@@ -1714,6 +1712,9 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
 // way round with one temporary. The order of the declarations and of the branches changes nothing. The rear door
 // test also still differs at its seat test, where the original jumps into the second test's last branch. The
 // parentheses search (2026-11-11) changes nothing.
+// (nslot, 2026-11-12) On current main the stack slots match the original's; what's left is the rear right door's seat
+// test (the original jumps into the second test's re-test of bRequireSeatNotBeingUsed, al kept from the first), 0x50f
+// bytes against 0x520. Declaration placement (hoisting, sinking, blocks) changes nothing.
 bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
                                                const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
                                                const bool bRequireDoorNotBlocked)

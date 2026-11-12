@@ -53,10 +53,6 @@ RtAnimAnimation *RpUVAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *p
     return pAnimation;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's frame: the game pushes ebx, ebp, esi and edi on entry and keeps pFrames in a stack slot of
- * an argument it has loaded (a 0x8 frame), where cl pushes ebp and esi after the first return and gives pFrames a slot
- * of its own (0xc). The SDK's stdkey.obj (48 build 9044) has the game's bytes. */
 RwBool RpUVAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *stream)
 {
     RwUInt32 version = 0;
@@ -83,13 +79,13 @@ RwBool RpUVAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *
 
     return TRUE;
 }
-#endif
 
 RwInt32 RpUVAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation)
 {
     RwInt32 size;
 
-    /* FAKEMATCH (#523): one expression, which cl folds into a single lea where the game adds the 4 first */
+    /* FAKEMATCH (#523): one expression, which cl folds into a single lea where the game adds the 4 first (VC6 too:
+       Android's single return is 14 bytes off) */
     size = _rpUVAnimCustomDataStreamGetSize((const _rpUVAnimCustomData *)animation->customData) + sizeof(RwInt32);
     size += animation->numFrames * (sizeof(RwReal) + sizeof(RpUVAnimKeyFrameData) + sizeof(RwInt32));
 

@@ -110,6 +110,8 @@ name,label
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_fSlowDownDistance@CTaskComplexFollowNodeRoute@@2MB,unk_86fca4
+?ms_vecPedBedLAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c54
+?ms_vecPedBedRAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c60
 ?ms_vecPedChairAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c78
 ?ms_vecPedDeskAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c6c
 __local_src_Game_Task_TaskInterior__GAME_ACCELERATION_CONST,unk_c18f68

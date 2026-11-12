@@ -878,11 +878,15 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::SetAlpha and
+// CAnimManager::GetAnimationBlock (406df0, 406f90) for this function, so the matching build compiles it. Its asm is
+// still what's linked
 // written from the asm: the code is the original's, but the original keeps pStream in edi and pModelInfo (and size before
 // it) in ebp, where this swaps them, and two of its failure blocks are merged. The `index >= RESOURCE_ID_TXD &&` that
 // vanishes from the bytes is what keeps the parent's CTxdStore::GetTxd a call (the copy at 408340), as in the original:
-// the logging compiler scores that call site weighted=100 with it and 64 without, against inlT=74
+// the logging compiler scores that call site weighted=100 with it and 64 without, against inlT=74. The TXD case's pool
+// byte map read is [index + map] to the original's [map + index]: GetParentTxdSlot(index - RESOURCE_ID_TXD) in place
+// of txd, the two locals the other way round and no txd local at all give the same bytes (nbix)
 bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo *pModelInfo;
@@ -1067,7 +1071,6 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 
     return true;
 }
-#endif
 
 bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
 {
@@ -1978,10 +1981,8 @@ void CStreaming::RemoveUnusedModelsInLoadedList()
 {
 }
 
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of
-// CStreamedScripts::GetNumUsersOfStreamedScript (407060) for this function, so the matching build compiles it. Its asm
-// is still what's linked (2026-11-11-1551).
-// written from the asm: it follows the original closely, and bytes still differ
+// the only user of CStreamedScripts::GetNumUsersOfStreamedScript's inline copy (407060). PC tests for TXDs (with
+// sub_409a90) where Android doesn't, and steps the index down in place for each kind
 bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 {
     CStreamingInfo *pToDelete;
@@ -1991,42 +1992,44 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
     while (pToDelete != ms_pStartLoadedList)
     {
         index = pToDelete - ms_aInfoForModel;
-        if (!pToDelete->IsFlagSet(ignoreFlags))
+        if (pToDelete->IsFlagSet(ignoreFlags))
         {
-            if (index < RESOURCE_ID_TXD)
+            pToDelete = pToDelete->GetPrev();
+            continue;
+        }
+        if (index < RESOURCE_ID_TXD)
+        {
+            if (CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
             {
-                if (CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
-                {
-                    RemoveModel(index);
-                    return true;
-                }
+                RemoveModel(index);
+                return true;
             }
-            else if (index < RESOURCE_ID_COL)
+        }
+        else if (index < RESOURCE_ID_COL)
+        {
+            index -= RESOURCE_ID_TXD;
+            if (CTxdStore::GetNumRefs(index) == 0 && !sub_409a90(index))
             {
-                int32 txd = index - RESOURCE_ID_TXD;
-                if (CTxdStore::GetNumRefs(txd) == 0 && !sub_409a90(txd))
-                {
-                    RemoveModel(txd + RESOURCE_ID_TXD);
-                    return true;
-                }
+                RemoveModel(index + RESOURCE_ID_TXD);
+                return true;
             }
-            else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
+        }
+        else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
+        {
+            index -= RESOURCE_ID_IFP;
+            if (CAnimManager::GetNumRefsToAnimBlock(index) == 0 && !AreAnimsUsedByRequestedModels(index))
             {
-                int32 anim = index - RESOURCE_ID_IFP;
-                if (CAnimManager::GetNumRefsToAnimBlock(anim) == 0 && !AreAnimsUsedByRequestedModels(anim))
-                {
-                    RemoveModel(anim + RESOURCE_ID_IFP);
-                    return true;
-                }
+                RemoveModel(index + RESOURCE_ID_IFP);
+                return true;
             }
-            else if (index >= RESOURCE_ID_SCM)
+        }
+        else if (index >= RESOURCE_ID_SCM)
+        {
+            index -= RESOURCE_ID_SCM;
+            if (CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(index) == 0)
             {
-                int32 script = index - RESOURCE_ID_SCM;
-                if (CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(script) == 0)
-                {
-                    RemoveModel(script + RESOURCE_ID_SCM);
-                    return true;
-                }
+                RemoveModel(index + RESOURCE_ID_SCM);
+                return true;
             }
         }
         pToDelete = pToDelete->GetPrev();
@@ -2727,28 +2730,27 @@ void CStreaming::RequestSpecialModel(int32 index, const char *pName, int32 flags
     RequestModel(index, flags);
 }
 
-#ifdef NONMATCHING
-// the original has index in esi and pModelInfo in edi, and this swaps them
-// Also tried (gc8): the other locals declared first, posn and size the other way round, no rt, the hierarchy flag
-// set before the name, and 1 to 8 valued locals ahead of everything (25 bytes each); a CStreamingInfo reference is worse.
+// an early return for the model already loaded: written as one if round the reload, index and pModelInfo swap registers
 void CStreaming::RequestPlayerSection(int32 index, const char *pName, int32 flags)
 {
     CClumpModelInfo *pModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(index);
     uint32 size, posn;
     bool rt;
 
-    if (CKeyGen::GetUppercaseKey(pName) != pModelInfo->GetHashKey())
+    if (CKeyGen::GetUppercaseKey(pName) == pModelInfo->GetHashKey())
     {
-        RemoveModel(index);
-        pModelInfo->SetModelName(pName);
-        pModelInfo->SetHasComplexHierarchy(true);
-        rt = ms_pExtraObjectsDir->FindItem(pName, posn, size);
-        ms_aInfoForModel[index].SetCdPosnAndSize(posn & 0xffffff, size);
-        ms_aInfoForModel[index].SetCdImage(posn >> 24);
+        RequestModel(index, flags);
+        return;
     }
+
+    RemoveModel(index);
+    pModelInfo->SetModelName(pName);
+    pModelInfo->SetHasComplexHierarchy(true);
+    rt = ms_pExtraObjectsDir->FindItem(pName, posn, size);
+    ms_aInfoForModel[index].SetCdPosnAndSize(posn & 0xffffff, size);
+    ms_aInfoForModel[index].SetCdImage(posn >> 24);
     RequestModel(index, flags);
 }
-#endif
 
 void CStreaming::RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags)
 {

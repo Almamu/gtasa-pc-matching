@@ -66,11 +66,8 @@ void RpUVAnimLinearKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2,
     kOut->uv[5] = kIn1->uv[5] + (kIn2->uv[5] - kIn1->uv[5]) * fAlpha;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's floats: as uvInv[3] is uvInv[2] (see below), the game computes uvNew[2] and uvNew[3] as
- * (uvOrig[0] + uvOrig[2]) * uvInv[2] and (uvOrig[3] + uvOrig[1]) * uvInv[2], one multiply each, and keeps uvOrig[1] and
- * uvOrig[3] in memory and the rest on the FPU stack, where cl does all eight products with uvInv[0] and uvInv[1] in
- * memory. The SDK's linear.obj (48 build 9044) has the game's bytes. */
+/* uvOrig is copied before uvInv is worked out, and uvInv[3] is assigned with uvInv[2]: VC6 then factors uvNew[2]
+ * and uvNew[3] as (uvOrig[0] + uvOrig[2]) * uvInv[2], as the original does */
 void RpUVAnimLinearKeyFrameMulRecip(void *pVoidFrame, void *pVoidStart)
 {
     RpUVAnimKeyFrame *pAnimFrame = (RpUVAnimKeyFrame *)pVoidFrame;
@@ -91,16 +88,15 @@ void RpUVAnimLinearKeyFrameMulRecip(void *pVoidFrame, void *pVoidStart)
         RwReal uvInv[4];
         RwReal uvOrig[4];
 
-        uvInv[0] = uvStart[3] * invDet;
-        uvInv[1] = -uvStart[1] * invDet;
-        uvInv[2] = -uvStart[2] * invDet;
-        /* the original takes uvStart[2] again here, not uvStart[0] */
-        uvInv[3] = -uvStart[2] * invDet;
-
         uvOrig[0] = uvNew[0];
         uvOrig[1] = uvNew[1];
         uvOrig[2] = uvNew[2];
         uvOrig[3] = uvNew[3];
+
+        uvInv[0] = uvStart[3] * invDet;
+        uvInv[1] = -uvStart[1] * invDet;
+        /* the original's uvInv[3] is uvInv[2], not uvStart[0] * invDet */
+        uvInv[3] = uvInv[2] = -uvStart[2] * invDet;
 
         uvNew[0] = uvInv[0] * uvOrig[0] + uvInv[1] * uvOrig[2];
         uvNew[1] = uvInv[0] * uvOrig[1] + uvInv[1] * uvOrig[3];
@@ -111,7 +107,6 @@ void RpUVAnimLinearKeyFrameMulRecip(void *pVoidFrame, void *pVoidStart)
     uvNew[4] -= uvStart[4];
     uvNew[5] -= uvStart[5];
 }
-#endif
 
 void RpUVAnimLinearKeyFrameAdd(void *pVoidOut, void *pVoidIn1, void *pVoidIn2)
 {

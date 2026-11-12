@@ -168,11 +168,8 @@ void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, I
     ms_directionArrows[n].bActive = true;
 }
 
-#ifdef NONMATCHING
-// The original has matrix below aMat in the frame (0x50 and 0x98, here the other way round), and indexes matrix's
-// rows from esp in both Scale loops ([esp + eax*4 + 0x40], counting eax up to 12), where this walks a pointer with a
-// down-counter. Everything else is the same. Tried: Scale as one loop (unrolls), a 16-bit counter, a 2D array, aMat's
-// stores through GetRight/GetForward/GetUp, matrix = matrix * aMat, and swapping the two declarations
+// Both Scale loops index matrix's rows from esp ([esp + eax*4 + 0x40], counting eax up to 12): CMatrix::Scale steps its
+// row index by 4, which also gives the original's frame (matrix below aMat)
 void C3dMarkers::DirectionArrowsDraw()
 {
     bool bRenderStatesWereChanged = false;
@@ -286,7 +283,6 @@ void C3dMarkers::DirectionArrowsDraw()
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)CPostEffects::ms_imf.bVertexAlpha);
     }
 }
-#endif
 
 static RwImVertexIndex StreakIndexList[12];
 
@@ -884,6 +880,8 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 // swap. Tried: every combination of +=, a = (a + m), a = (m + a) and the same without parentheses for the three
 // components, Android's ternary for m_multiSize, 1 to 8 valued dummy locals, the parentheses searches, a reference to
 // m_pointDir, and m_pointDir += CVector(m, m, m)
+// Also tried (p2c, 2026-11-12): a CCheckpoint pointer local for the type-5 block, `(m_multiSize)`, `(m_pointDir).y`,
+// and x as `(m + x)` with y as `y + m`: still 2 bytes.
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
@@ -1841,6 +1839,9 @@ UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 // Also tried (nr2): the colour after the position, a vertex pointer local, each product's operands swapped, 1-8
 // valued dummy locals, an extern for TrafficLightsUp ahead of the arrays, and the parentheses searches incl. 1-4 levels.
 // Also tried (p2d): a CBrightLight * for the light, the two table values in float locals (either order): 62 to 664 bytes.
+// Also tried (p3a, 2026-11-12): a loop counter of its own for each of the four loops (any combination), and
+// CurrentLight, FlickerMin and CurrentType declared where they're set: no change. The original's pattern is vertices 0
+// and 1 Up, Side, Up and vertices 2-5 Side, Up, Side (first product loaded per component).
 void CBrightLights::Render()
 {
     UInt8 CurrentType;
@@ -1975,6 +1976,9 @@ void CBrightLights::Render()
 // What still differs: some of the camera-space values get other stack slots, the product order in Point1's forward
 // dot product, and Dist, which the original keeps in a stack slot after the 2.0f test where this keeps it on the x87
 // stack. The traces part (the counting, the lifetime scaling and the slot search) matches
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
 {
     Int32 C;
@@ -2179,23 +2183,15 @@ void CMirrors::BeforeConstructRenderList()
             for (Int32 S = 0; S < 2; S++)
             {
                 TheCamera.m_bMirrorActive = false;
-                CVector centre((Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
-                                   0.25f,
-                               (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
-                                   0.25f,
-                               (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
-                                   0.25f);
-                // FAKEMATCH (#909): the original inlines CCamera::IsSphereVisible(centre, 8.0f), the body of 420d40,
-                // here, as CEntryExitManager::Update does (#745), but other files call it out of line
-                bool bVisible;
-                if (TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matInverse))
-                    bVisible = true;
-                else if (TheCamera.m_bMirrorActive)
-                    bVisible = TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matMirrorInverse);
-                else
-                    bVisible = false;
-
-                if (bVisible)
+                if (TheCamera.IsSphereVisible(
+                        CVector(
+                            (Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
+                                0.25f,
+                            (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
+                                0.25f,
+                            (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
+                                0.25f),
+                        8.0f))
                 {
                     bMirrorsGoingOn = true;
                 }

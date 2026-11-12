@@ -1001,7 +1001,8 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
 const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
 const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
-#ifdef NONMATCHING
+// Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
+// CTaskSimpleFight::GetCurrentCommand's copy (685740), which only this function uses here.
 // One difference: in the lock-on branch, where the stick direction stays on the FPU stack, cl sums the forward dot
 // product's z term before its x term, and the original sums x first (y, x, z, as in the 2-player branch). So the
 // original's 2-player branch jumps into the lock-on branch's tail at the x term, and cl's can only join it later, 11
@@ -1011,6 +1012,8 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // distance's MagnitudeSqr terms, turned round), none or two give this. Retried 2026-11-11: two probes after
 // nBreakOutCommand give 16 bytes (that dot product's x term and the MagnitudeSqr's order); the parentheses search, with
 // and without them, the DotProduct operand orders and the distance's operand order don't move it further.
+// Also tried (p2c, 2026-11-12): every DotProduct, the MagnitudeSqr or every Magnitude bracketed at once, with 0-3
+// probes: 2 probes give 16 bytes as before, nothing lower.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->GetPedIntelligence()->GetTaskFighting();
@@ -1176,7 +1179,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             pFightTask->ControlFight(NULL, MCOMMAND_MOVE_LEFT);
     }
 }
-#endif
 
 // Its bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool. The 2-player heading branch
 // builds its own vecDesiredDirection: cl keeps the sine and cosine in memory for it and reuses the outer one's slot.

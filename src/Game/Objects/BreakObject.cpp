@@ -312,6 +312,7 @@ void BreakObject_c::SetGroupData(RwMatrix *objMat, RwV3d *vel, float error)
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) Also no change: the loop counters shared (`int32 i, j;` at the top, in each combination).
 // four bytes: in the first loop the original's addresses are [esi + eax + 0x4e], with the group's offset as the base, and
 // this gives [eax + esi + 0x4e]. The second loop agrees. Other indexing forms, an unsigned j, a separate j, swapping the
 // comparison and a copy of the new's result didn't help
@@ -706,6 +707,9 @@ void BreakObject_c::Update(float timeStep)
 // keeps the timer in eax, the group in edx and this in edi rather than esi, so it's all registers from there (36)
 // Also tried (#203, 2026-11-11): the call-argument parentheses search, and a uint8 alpha (if/else or ?: from an int32)
 // with 0 to 4 extra valued locals.
+// Also tried (p2c, 2026-11-12): the uint8 alpha (ternary or if/else from an int32) with the count without a local,
+// a non-const count, Android's RenderEnd/RenderBegin order, Android's `m_drawLast != renderAlphas`, and 1-8
+// valued-local probes: the uint8 forms stay 36 instructions off (this, the group and the loop index swap registers).
 void BreakObject_c::Render(bool8 renderAlphas)
 {
     if (renderAlphas != m_drawLast)

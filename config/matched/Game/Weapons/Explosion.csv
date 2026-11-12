@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+736830,src/Game/Weapons/Explosion.cpp,??0CExplosion@@QAE@XZ,matching,16,90,,,,
 736840,src/Game/Weapons/Explosion.cpp,?ClearAllExplosions@CExplosion@@SAXXZ,matching,176,90,,,,
 7368f0,src/Game/Weapons/Explosion.cpp,?Shutdown@CExplosion@@SAXXZ,matching,16,90,,,,
 736900,src/Game/Weapons/Explosion.cpp,?GetExplosionActiveCounter@CExplosion@@SAEE@Z,matching,16,90,,,,

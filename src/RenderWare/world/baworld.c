@@ -875,10 +875,6 @@ RwBool RpWorldInstance(RpWorld *world)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). That compiler keeps world in
- * eax and returns it from one epilogue, reloading it from its argument; cl keeps it in ecx and gives the empty list an
- * epilogue of its own. Android's simpler while loop compiles the same here. */
 RpWorld *RpWorldForAllClumps(RpWorld *world, RpClumpCallBack fpCallBack, void *pData)
 {
     if (rwLinkListGetFirstLLLink(&world->clumpList) != rwLinkListGetTerminator(&world->clumpList))
@@ -894,7 +890,7 @@ RpWorld *RpWorldForAllClumps(RpWorld *world, RpClumpCallBack fpCallBack, void *p
             next = rwLLLinkGetNext(cur);
             if (!fpCallBack(clump, pData))
             {
-                break;
+                return world;
             }
             cur = next;
         }
@@ -902,7 +898,6 @@ RpWorld *RpWorldForAllClumps(RpWorld *world, RpClumpCallBack fpCallBack, void *p
 
     return world;
 }
-#endif
 
 RpWorld *RpWorldForAllMaterials(RpWorld *world, RpMaterialCallBack fpCallBack, void *pData)
 {

@@ -130,6 +130,9 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 // Also tried (pass 2, 2026-11-11): every operand order of fDot's three products (cl normalises them), fDot through a
 // reference to n or to w, w built component by component or declared at the top, fDist's forms (const or not, in
 // the if, bracketed -DotProduct, DotProduct(vv, n)) and nr2's pg3 parentheses search: still 2 bytes.
+// Also tried (p3a, 2026-11-12): the dot product written in the if (DotProduct either way round, bracketed),
+// `ms_fInfluenceCosTheta < fDot`, fDot not const, a reference to w, w by `-=` or assigned after its declaration: no
+// better.
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)

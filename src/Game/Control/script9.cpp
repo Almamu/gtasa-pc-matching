@@ -2467,7 +2467,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 }
 
 
-#ifdef NONMATCHING
+// A draft, compiled outside NONMATCHING as it is what emits this file's copies of CVehicleModelInfo::GetVehicleUpgrade,
+// CEntitySeekPosCalculatorRadiusAngleOffset(float, float), CAtomicModelInfo::GetIsReplacementUpgrade and GetUpgradeId
+// (492e10, 492f40, 492f70, 492f80). Its asm is still what's linked.
 // Android's, with PC's changes: the GivePedScriptedTask calls pass CurrCommand; the seek tasks take their radii from
 // the template's static members; the compare commands set LatestCmpFlagResult to FALSE first and to TRUE in an if;
 // GET_CHAR_SPEED calls Magnitude in two branches; DISABLE_PLAYER_SPRINT reads the player's ped in each branch;
@@ -2478,6 +2480,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 // their angles with DEGTORAD, whose outer brackets have cl multiply straight after the fld as the original does. It has
 // the original's size and instructions but for stack slots (1704, 1713, 1722, 1723, 1729 to 1731, 1749, 1761, 1784
 // and 1791 put their locals and temporaries in other slots of the same frame: 68 bytes)
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -3817,4 +3822,3 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
     }
     return -1;
 }
-#endif

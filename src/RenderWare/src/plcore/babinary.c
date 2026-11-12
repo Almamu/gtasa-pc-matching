@@ -198,16 +198,11 @@ RwBool RwStreamFindChunk(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut, R
     return FALSE;
 }
 
-#ifdef NONMATCHING
-/* cl aligns the frame for the inlined memcpy into convertBuffer (push ebp; mov ebp, esp; and esp, -8, with the arguments
-   read from ebp), where the original has a plain sub esp, 0x100 and keeps numBytes in ebp. It's the copy: without it, or
-   with a 16-byte buffer, cl doesn't align. RwUInt32, RwInt32 or RwReal [64], &convertBuffer[0] and casts on memcpy's
-   arguments all align too */
 RwStream *RwStreamWriteReal(RwStream *stream, const RwReal *reals, RwUInt32 numBytes)
 {
     RwUInt8 convertBuffer[256];
 
-    while (numBytes > 0)
+    while (numBytes != 0)
     {
         RwUInt32 bytesToWrite = (numBytes >= sizeof(convertBuffer)) ? sizeof(convertBuffer) : numBytes;
 
@@ -226,7 +221,6 @@ RwStream *RwStreamWriteReal(RwStream *stream, const RwReal *reals, RwUInt32 numB
 
     return stream;
 }
-#endif
 
 RwStream *RwStreamWriteInt32(RwStream *stream, const RwInt32 *ints, RwUInt32 numBytes)
 {

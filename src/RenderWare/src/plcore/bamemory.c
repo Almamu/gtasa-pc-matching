@@ -146,7 +146,10 @@ RwUInt32 RwFreeListGetFlags(RwFreeList *freeList)
 #ifdef NONMATCHING
 /* The SDK's bamemory.obj (48 build 9044) has the game's bytes. That compiler keeps checkEntries in freeList's argument
    slot and heapEntries in a slot of its own (push ecx), where cl 13 gives it a frame of two locals (sub esp, 8), so the
-   registers are allocated differently throughout; it also moves the checkEntries -= 8 of a full byte to the end */
+   registers are allocated differently throughout; it also moves the checkEntries -= 8 of a full byte to the end. VC6
+   gives the same two-local frame from this source (0x12a bytes against 0x120, freeList spilled to its slot): heap at
+   function scope, the full byte's test first or with a continue, other declaration orders and Android's form (its
+   return from the loop, 0x10f bytes) didn't get the original's registers */
 void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint)
 {
     RwUInt8 heapElement, mask;
@@ -313,9 +316,12 @@ RwInt32 RwFreeListPurge(RwFreeList *freeList)
 
 
 #ifdef NONMATCHING
+/* (rw5a) A batch of ~250 forms of the aligned entry (link + 1, (RwUInt8 *)link + sizeof(RwLLLink), sizeof first,
+   every order and grouping of the terms, the mask inside or outside the cast, heap/aligned locals, signed counters)
+   all give the same 4 instructions: VC6 reassociates the sum its own way. */
 /* The SDK's bamemory.obj (48 build 9044) has the game's bytes. The only difference is the order of the sum for the
-   aligned entry: that compiler adds alignment to link first (lea ecx, [eax + edx]) and heapEntries + 7 after it, where
-   cl 13 adds alignment to heapEntries first and link after, however the sum is written or bracketed */
+   aligned entry: the original adds alignment to link first (lea ecx, [eax + edx]) and heapEntries + 7 after it, where
+   VC6 (#1832), like cl 13, adds alignment to heapEntries first and link after, however the sum is written or bracketed */
 RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, RwFreeListCallBack fpCallBack, void *pData)
 {
     RwUInt32 heapEntries;

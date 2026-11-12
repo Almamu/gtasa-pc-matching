@@ -76,12 +76,6 @@ RwBool _rxPipelineOpen(void)
     return FALSE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's p2core.obj (48 build 9044) has the game's bytes. Its compiler pushes ebp on entry, with ebx, esi and edi;
- * cl pushes ebp only on the locked path, after the division that gives nodeIndex, and pops it in another order. Two
- * register choices differ as well: the node copy's source and destination addresses come from separate leas there
- * (cl makes the source from the destination), and the last loop keeps pipeline->nodes in eax where cl reloads it into
- * ecx. A struct assignment in place of the node memcpy gives the same code. */
 RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline)
 {
     if (pipeline->locked == FALSE)
@@ -199,7 +193,6 @@ RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline)
 
     return node;
 }
-#endif
 
 RxHeap *RxHeapGetGlobalHeap(void)
 {
@@ -518,7 +511,8 @@ RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset
         RwUInt32 exitCode = nodeDef->nodeMethods.nodeBody(node, &_rxExecCtxGlobal.params);
 
         /* FAKEMATCH (#446): Android stores FALSE; the original compares the result with the edi that holds 0 and
-         * stores that, which cl does only when the store is the result itself */
+         * stores that, which cl does only when the store is the result itself. VC6 too: Android's = FALSE (with or
+         * without the local) gives test eax, eax, 2 bytes off */
         if (!exitCode)
         {
             _rxExecCtxGlobal.exitCode = exitCode;

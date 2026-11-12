@@ -153,18 +153,16 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
     return bAbort;
 }
 
-#ifdef NONMATCHING
-// Close: the original reloads pPed from the stack in each case, and keeps the finished case's `push pPed; mov ecx,
-// this; push TASK_FINISHED` as one tail; this keeps pPed in ebx and schedules the tail differently. The rest is the
-// original's: PC calls CreateSubTask(TASK_FINISHED) where Android leaves NULL, and the tired case's stand still is
-// gone before it, so it falls through to the finished case. script9.cpp's instance of this is a draft too. The
-// face-entity test is an if/else (gc7): the original branches to a push of each task type where the ternary gave
-// neg/sbb/and; the achieved store in each arm or the test turned round didn't move the rest.
+// PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL; the same text as script10.cpp's instance
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
-    if (m_pEntity)
+    if (m_pEntity == NULL)
+    {
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    }
+    else
     {
         switch (m_pSubTask->GetTaskType())
         {
@@ -196,23 +194,34 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             }
             else
             {
-                m_bAchievedSeekEntity = true;
-                if (!m_bFaceEntityWhenDone)
-                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-                else
+                if (m_bFaceEntityWhenDone)
+                {
+                    m_bAchievedSeekEntity = true;
                     pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
+                }
+                else
+                {
+                    m_bAchievedSeekEntity = true;
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                }
             }
             break;
         }
-        case CTaskTypes::TASK_SIMPLE_TIRED:
-        {
-            CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
-            standStill.ProcessPed(pPed);
-        }
         case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_COMPLEX_SEQUENCE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
+        case CTaskTypes::TASK_SIMPLE_TIRED:
+        {
+            {
+                CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
+                standStill.ProcessPed(pPed);
+            }
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        }
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
             if (pPed->m_pAttachToEntity)
             {
@@ -228,13 +237,8 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
             break;
         }
     }
-    else
-    {
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-    }
     return pNextSubTask;
 }
-#endif
 
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
@@ -3452,6 +3456,9 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
 // loop the PROS_02 and PROS_09 messages share their AddMessage call in the original and the PROS_01 one stores later
 // (nearmiss3: indexing pPedAI->GetNearbyPeds()[i] inside the loop, #1045's form, gives the out-of-line call before the
 // loop and takes it from 1415 differing bytes to 695; the frame is still 4 bytes smaller, 0x2c against 0x30)
+// (ncall: the original calls CMaths::Min and CMaths::Max out of line (404330, 420800) for the shake's force, as Android's
+// CMaths::Max(CMaths::Min(...)) gives; the ternaries this had were inlined. 166 differing instructions to 90, ignoring
+// stack offsets; the frame is still 4 bytes smaller, and passing fRand * fForceVal straight to ApplyTurnForce gives 75)
 CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 {
     if (m_bHavingSex && !m_bSexCamModeEnabled)
@@ -3672,9 +3679,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
                     float fVehicleMass = m_pPunterPed->m_pMyVehicle->m_fMass;
                     float fPunterMass = m_pPunterPed->m_fMass;
-                    const float fVehicleForce = fVehicleMass / 15.0f;
-                    float fForceVal = fVehicleForce < 150.0f ? fVehicleForce : 150.0f;
-                    fForceVal = fForceVal > fPunterMass ? fForceVal : fPunterMass;
+                    float fForceVal = CMaths::Max(CMaths::Min(150.0f, fVehicleMass / 15.0f), fPunterMass);
 
                     fForceVal = fRand * fForceVal;
 

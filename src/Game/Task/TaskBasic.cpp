@@ -2095,6 +2095,8 @@ CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
 // blocks' pointers in ecx and eax, their indexes in edx and ecx, where cl here uses ecx, then edx and ecx, eax and
 // edx (an `add eax, imm32` one byte shorter). Tried: no local for the unused rand, `m_nPedType` and `m_nModelIndex`
 // directly, GetRandomTrueFalse as a ternary or written out, RequestModel for RequestAnimations, a const flag.
+// (p2f) Also unchanged: GetRandomTrueFalse() ? SUNBATHER_MALE_2 : SUNBATHER_MALE_1, the comparison written out,
+// SUNBATHER_MALE_1 + or an int32 cast on it, `m_loaded == false` for the anim block tests
 CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
 {
     int32 rand = CGeneral::GetRandomNumber();
@@ -2779,12 +2781,18 @@ CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+// (ntiny, 2026-11-12) What decides it, from small tests: cl puts `mov ecx, eax` ahead of the last push only in a
+// constructor call it shares between two identical `new A(p, 0)` blocks; a lone call, or two calls whose first argument
+// differs, get the original's `push esi; mov ecx, eax`. The original shares the block yet has the lone call's order.
+// Also no change: a cast on either effect, (CEntity *)NULL in the walk case, the walk case's task in a local, the walk
+// case dropped or put with the default (136 bytes).
 // Draft, but outside #ifdef NONMATCHING: cl only emits CTaskComplexUseEffectRunning/Sprinting's out-of-line copies
 // (636780-636930) for this function's `new`s, so the matching build has to compile it. It differs only in the block
 // the walk and default cases share, where the original pushes pClosestFreeScriptedEffect before `mov ecx, eax` and
 // this has them the other way round; a result local with breaks and a CEntity local for NULL changed nothing.
 // (nearmiss3) Nor did dropping the default, `default: break;` with the return after the switch, `(CEntity *)NULL`, a
 // local for m_iMoveState, or the walk case's task in a local.
+// (p2f) Nor the default's task through a local, `default: break;` then the return, 0 for the entity in both
 CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed *pPed)
 {
     C2dEffect *pClosestFreeScriptedEffect = ComputeClosestFreeScriptedEffect(*pPed);
