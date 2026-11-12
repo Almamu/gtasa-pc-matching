@@ -187,7 +187,7 @@ public:
     bool GetIsStuck() const { return m_nFlags.bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     bool GetIsInSafePosition() const { return m_nFlags.bIsInSafePosition; }
-    bool TreatAsPlayerForCollisions() { return m_info.nStatus == STATUS_PLAYER; }
+    bool TreatAsPlayerForCollisions() { return GetStatus() == STATUS_PLAYER ? true : false; }
     void SetIsUnimportantStream(bool bUnimportantStream) { m_nFlags.bUnimportantStream = bUnimportantStream; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
@@ -207,7 +207,7 @@ public:
     // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     // 13: AREA_CODE_ALL
-    bool IsInArea(int32 area) { return GetAreaCode() == area || GetAreaCode() == 13; }
+    bool IsInArea(int32 area) { return (GetAreaCode() == area || GetAreaCode() == 13) ? true : false; }
     bool LivesInThisNonOverlapSector(Int32 x, Int32 y);
     bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == 13 ? true : false; }
     void RegisterReference(CEntity **ppAddress);
@@ -226,8 +226,8 @@ public:
     void GetBoundCentre(CVector &centre) const;
     CVector GetBoundCentre() const;
     bool IsEntityOccluded();
-    uint8 GetNumLodChildren() { return numLodChildren; }
-    int8 GetNumLodChildrenRendered() { return numLodChildrenRendered; }
+    int32 GetNumLodChildren() { return numLodChildren; }
+    int32 GetNumLodChildrenRendered() { return numLodChildrenRendered; }
     void ResetLodRenderedCounter() { numLodChildrenRendered = 0; }
     void AddLodChildRendered() { numLodChildrenRendered++; }
     bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }

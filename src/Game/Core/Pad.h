@@ -277,7 +277,7 @@ public:
     Bool8 WeaponJustDown(CPlayerPed *pPed);
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
-    bool IsDisabled() { return DisablePlayerControls != 0; }
+    bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }
     // Android's are inline: PC's are out of line (CPad__GetLastTouched and CPad__SetTouched, CTaskSimplePlayerOnFoot's
     // calls)
     UInt32 InputHowLongAgo();

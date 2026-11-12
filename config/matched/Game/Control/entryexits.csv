@@ -10,6 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 43e0f0,src/Game/Control/entryexits.cpp,??G@YA?AVCVector2D@@ABV0@0@Z,matching,32,90,,,,
 43e110,src/Game/Control/entryexits.cpp,??4CVector2D@@QAEAAV0@ABV0@@Z,matching,32,90,,,,
 43e130,src/Game/Control/entryexits.cpp,??BCCamera@@QAEPAURwCamera@@XZ,matching,16,90,,,,
+43e140,src/Game/Control/entryexits.cpp,?IsDisabled@CPad@@QAE_NXZ,matching,16,90,,,,
 43e150,src/Game/Control/entryexits.cpp,?DisableControlsPedCode@CPad@@QAEXXZ,matching,16,90,,,,
 43e160,src/Game/Control/entryexits.cpp,?EnableControlsPedCode@CPad@@QAEXXZ,matching,16,90,,,,
 43e180,src/Game/Control/entryexits.cpp,?SetAreaCode@CEntity@@QAEXE@Z,matching,16,90,,,,

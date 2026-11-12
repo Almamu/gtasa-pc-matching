@@ -16,6 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 541f20,src/Game/Core/Physical.cpp,?GetPieceTypeA@CColPoint@@QAEEXZ,matching,16,90,,,,
 541f30,src/Game/Core/Physical.cpp,?GetPieceTypeB@CColPoint@@QAEEXZ,matching,16,90,,,,
 541f40,src/Game/Core/Physical.cpp,?SetTimeStep@CTimer@@SAXM@Z,matching,48,90,,,,
+541f70,src/Game/Core/Physical.cpp,?TreatAsPlayerForCollisions@CEntity@@QAE_NXZ,matching,16,90,,,,
 541f80,src/Game/Core/Physical.cpp,?SetCollisionProcessed@CEntity@@QAEX_N@Z,matching,32,90,,,,
 541fa0,src/Game/Core/Physical.cpp,?SetHasContacted@CEntity@@QAEX_N@Z,matching,32,90,,,,
 541fc0,src/Game/Core/Physical.cpp,?GetHasContacted@CEntity@@QBE_NXZ,matching,16,90,,,,
