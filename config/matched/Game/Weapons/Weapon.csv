@@ -38,7 +38,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73e560,src/Game/Weapons/Weapon.cpp,?EvaluateTargetForHeatSeekingMissile@CWeapon@@SAMPAVCEntity@@AAVCVector@@1M_N0@Z,matching,304,90,,,,
 73e690,src/Game/Weapons/Weapon.cpp,?DoWeaponEffect@CWeapon@@QAEXVCVector@@0@Z,matching,368,90,,,,
 73e800,src/Game/Weapons/Weapon.cpp,?FireAreaEffect@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01@Z,matching,1088,90,,,,
-73ec40,src/Game/Weapons/Weapon.cpp,?FireInstantHitFromCar@CWeapon@@QAE_NPAVCVehicle@@_N1@Z,nonmatching,1984,90,,,,
+73ec40,src/Game/Weapons/Weapon.cpp,?FireInstantHitFromCar@CWeapon@@QAE_NPAVCVehicle@@_N1@Z,matching,1984,90,,,,
 73f400,src/Game/Weapons/Weapon.cpp,?DoFixedMachineGuns@CVehicle@@QAEXXZ,matching,128,90,,,,
 73f480,src/Game/Weapons/Weapon.cpp,?CheckForShootingVehicleOccupant@CWeapon@@SAXPAPAVCEntity@@PAVCColPoint@@W4eWeaponType@@ABVCVector@@3@Z,matching,1168,90,848e80,32,cc,848e80
 73f910,src/Game/Weapons/Weapon.cpp,?PickTargetForHeatSeekingMissile@CWeapon@@SAPAVCEntity@@VCVector@@0MPAV2@_N1@Z,matching,272,90,,,,
