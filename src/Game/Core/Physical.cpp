@@ -2640,6 +2640,10 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 // three): it's the locals-count tie of #1153. Sharing one report tail for the last two branches is 0x59 bytes short
 // Also tried (2026-11-11): valued-locals probes (103 differing instructions, 101 at best) and the ped-ped branch without
 // its own return false (113)
+// nlead: the second branch zeroes vecForceB.z before the 0.01 test, as the original stores it (103 to 99). The missing
+// tail merge (the original's 6 ReportCollision calls to ours 8) depends on what ends the `if` before the reports: with
+// the branch's ApplyMoveForce call removed, or ending in the last branch's ApplyForce (as the first ped branch does), cl
+// merges the reports; any branch ending in an ApplyMoveForce call keeps its own copy (the float overload too).
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {
@@ -2990,9 +2994,9 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
             {
                 if (vecForceB.z < 0.0f)
                 {
+                    vecForceB.z = 0.0f;
                     if (CMaths::Abs(Va) < 0.01)
                         vecForceB *= 0.5f;
-                    vecForceB.z = 0.0f;
                 }
 
                 if (bPhysicalStandingOnThis)

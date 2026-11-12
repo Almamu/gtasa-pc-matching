@@ -82,20 +82,25 @@ void _rwD3D9Im3DRenderClose(void)
 }
 
 #ifdef NONMATCHING
-/* The 9044 compiler's register choices: the original keeps 0xFF (the end elements' Stream) in esi and TRUE in ebp, and
-   stores IB3DOffset among CreateIndexBuffer's pushes, where cl writes the immediates and hoists the store of the file
-   static above the call (as d3d92drend.c's _rwD3D9Im2DRenderOpen does). The failure path is the inlined
-   _rwD3D9Im3DRenderClose in both */
+/* Draft, 20 instructions off under VC6 (from 38; rw3b): a result flag returned once, as _rwD3D9Im2DRenderOpen has
+   it, and the pool worked out into a local ahead of the call give the original's first loads, its esi for 0xFF (the end
+   elements' Stream) and its shared failure path. Left: the original keeps TRUE in ebp, pushed in the success branch,
+   and returns it from there, where VC6 returns an immediate 1 (result = TRUE at the branch's top, after the first or
+   second declaration, or before the last, doesn't do it). The failure path is the inlined _rwD3D9Im3DRenderClose */
 RwBool _rwD3D9Im3DRenderOpen(void)
 {
+    RwBool result = FALSE;
     D3DVERTEXELEMENT9 declaration[5];
+    D3DPOOL pool;
 
     IB3DOffset = 0;
+
+    pool = (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DPOOL_DEFAULT : D3DPOOL_SYSTEMMEM;
 
     if (D3D_OK == IDirect3DDevice9_CreateIndexBuffer(
                       _RwD3DDevice, IM3DMAXINDICES * sizeof(RxVertexIndex), D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC,
                       D3DFMT_INDEX16,
-                      (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DPOOL_DEFAULT : D3DPOOL_SYSTEMMEM,
+                      pool,
                       &IndexBuffer3D, NULL))
     {
         /* The whole RwIm3DVertex, for DrawIndexedPrimitiveUP */
@@ -191,12 +196,14 @@ RwBool _rwD3D9Im3DRenderOpen(void)
 
         RwD3D9CreateVertexDeclaration(declaration, &VertexDeclIm3DNoTex);
 
-        return TRUE;
+        result = TRUE;
+    }
+    else
+    {
+        _rwD3D9Im3DRenderClose();
     }
 
-    _rwD3D9Im3DRenderClose();
-
-    return FALSE;
+    return result;
 }
 #endif
 

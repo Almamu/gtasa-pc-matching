@@ -20,6 +20,7 @@ name,label
 ?NewKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11NewKeyStateE
 ?OldKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11OldKeyStateE
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
+?TheText@@3VCText@@A,TheText
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
 ?ms_vehicleColourTable@CVehicleModelInfo@@2PAURwRGBA@@A,_ZN17CVehicleModelInfo21ms_vehicleColourTableE
@@ -37,10 +38,15 @@ __local_src_Game_FrontEnd_MenuSystem__MAX_HORIZ_MOUSE_ACCEL,unk_8665b0
 __local_src_Game_FrontEnd_MenuSystem__MIN_HORIZONTAL_ACCEL,unk_ba82e4
 __real@3acccccd,unk_859520
 __real@3b124925,unk_859524
+__real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
+__real@3f000000,unk_858b8c
 __real@3f051eb8,unk_8665bc
 __real@3f800000,fOne
 __real@40400000,unk_858b3c
 __real@41200000,unk_85862c
+__real@41800000,unk_8599d0
+__real@41a00000,g_blendDist_
+__real@42200000,unk_858a10
 __real@42c80000,unk_858628

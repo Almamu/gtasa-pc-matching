@@ -14,6 +14,7 @@ _ZN10CEntryExit33GetPositionRelativeToOutsideWorldER7CVector,__placed_f43ea00,0
 _ZN10CPlaceable10SetHeadingEf,__placed_f43e0c0,0
 _ZN11CTaskSimple14SetPedPositionEP4CPed,__placed_f43e320,0
 _ZN17CEntryExitManager10SetEnabledEib,__placed_f43f9d0,0
+_ZN17CEntryExitManager12GetEntryExitEi,__placed_f43ef00,0
 _ZN17CEntryExitManager16SetEnabledByNameEPKcb,__placed_f43f9b0,0
 _ZN17CEntryExitManager16SetEntryExitFlagEPKcjb,__placed_f43ef20,0
 _ZN17CEntryExitManager17GetEntryExitIndexEPKctt,__placed_f43efd0,0
@@ -161,6 +162,7 @@ loc_43ee32,__placed_f43ee20,18
 loc_43ee77,__placed_f43ee60,23
 loc_43eed5,__placed_f43eeb0,37
 loc_43eef0,__placed_f43eeb0,64
+loc_43ef16,__placed_f43ef00,22
 loc_43ef40,__placed_f43ef20,32
 loc_43ef46,__placed_f43ef20,38
 loc_43ef76,__placed_f43ef20,86

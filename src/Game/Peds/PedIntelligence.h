@@ -53,6 +53,7 @@ public:
     }
     ~CEntityScanner();
     CEntity **GetEntitiesInRange() { return m_entities; }
+    CTickCounter *GetTimer() { return &m_timer; }
 protected:
     virtual void ScanForEntitiesInRange(const int iScanType, const CPed &ped);  // vtable 0
     CEntity *GetClosestEntity() const { return m_pClosestEntity; }
@@ -102,6 +103,7 @@ public:
     void Clear();
     void SetEffectInUse(C2dEffect *pEffect) { m_pPreviousEffect = pEffect; }
     C2dEffect *GetEffectInUse() const { return m_pPreviousEffect; }
+    CTaskTimer *GetTimer() { return &m_timer; }
     CAttractorScanner();
     void ScanForAttractorsInRange(const CPed &ped);
     void ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed &ped);
@@ -116,6 +118,39 @@ public:
     static const int ms_iScanLatency;
 };
 
+class CPedPotentialCollisionScanner
+{
+public:
+    static const float ms_fPedAvoidDistance;
+    CPedPotentialCollisionScanner() {}
+    ~CPedPotentialCollisionScanner() {}
+    void ScanForPedPotentialCollisionEvents(const CPed &ped, CPed *pClosestPed) const;
+};
+
+class CVehiclePotentialCollisionScanner
+{
+    friend class CPedIntelligence;
+public:
+    static const float ms_fVehicleThreatMultiplier;
+    static const float ms_fMinAvoidSpeed;
+    static const float ms_fMinAvoidScaredSpeed;
+    static const float ms_fVehicleAvoidDistance;
+    static const float ms_fMinIntersectionLength;
+    static const int ms_iPeriod;
+private:
+    CTaskTimer m_timer;
+public:
+    CVehiclePotentialCollisionScanner() {}
+    ~CVehiclePotentialCollisionScanner() {}
+    void ScanForVehiclePotentialCollisionEvents(const CPed &ped, CEntity **ppNearbyVehicles, const int iMaxNumVehicles);
+    void ResetTimer()
+    {
+        if (m_timer.IsSet())
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), -1);
+    }
+    CTaskTimer *GetTimer() { return &m_timer; }
+};
+
 class CBuildingPotentialCollisionScanner
 {
 public:
@@ -124,6 +159,22 @@ private:
     CTaskTimer m_timer;
 public:
     void ScanForBuildingPotentialCollisionEvents(const CPed &ped);
+};
+
+class CObjectPotentialCollisionScanner
+{
+    friend class CPedIntelligence;
+public:
+    static const float ms_fObjectAvoidDistance;
+    static const float ms_fMinIntersectionLength;
+    static const int ms_iPeriod;
+private:
+    CTaskTimer m_timer;
+public:
+    CObjectPotentialCollisionScanner() {}
+    ~CObjectPotentialCollisionScanner() {}
+    void ScanForObjectPotentialCollisionEvents(const CPed &ped);
+    CTaskTimer *GetTimer() { return &m_timer; }
 };
 
 class CPedAcquaintanceScanner
@@ -144,6 +195,7 @@ public:
         m_bActivatedInVehicle = bActivatedInVehicle;
         m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
     }
+    ~CPedAcquaintanceScanner() {}
     void SetActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                             const bool bActivatedDuringScriptCommands)
     {
@@ -154,6 +206,7 @@ public:
     void FindClosestAcquaintance(CPed &ped, const int iAcquaintanceScanTypeExclusive, CEntity **ppNearbyPeds,
                                  const int iMaxNumPeds, CPed *&pAcquaintancePed, int &iAcquaintancePedScanType);
     void SetTimer(int32 msTime);
+    CTaskTimer *GetTimer() { return &m_timer; }
     bool IsScanPermitted(const CPed &ped) const;
     static bool CanJoinLARiot(const CPed &ped, const CPed &otherPed);
     static int ms_iAcquaintanceScanPeriod;
@@ -176,39 +229,10 @@ public:
     static const int32 ms_iScanPeriod;
     static const int32 ms_iSexyPedLatencyPeriod;
     static const int32 ms_fSexyPedRange;
+    CSexyPedScanner() {}
+    ~CSexyPedScanner() {}
     void ScanForSexyPedEvents(const CPed &ped, CEntity **ppNearbyPeds, const int iMaxNumPeds);
-};
-
-class CVehiclePotentialCollisionScanner
-{
-    friend class CPedIntelligence;
-public:
-    static const float ms_fVehicleThreatMultiplier;
-    static const float ms_fMinAvoidSpeed;
-    static const float ms_fMinAvoidScaredSpeed;
-    static const float ms_fVehicleAvoidDistance;
-    static const float ms_fMinIntersectionLength;
-    static const int ms_iPeriod;
-private:
-    CTaskTimer m_timer;
-public:
-    void ScanForVehiclePotentialCollisionEvents(const CPed &ped, CEntity **ppNearbyVehicles, const int iMaxNumVehicles);
-    void ResetTimer()
-    {
-        if (m_timer.IsSet())
-            m_timer.Set(CTimer::GetTimeInMilliseconds(), -1);
-    }
-};
-
-class CNearbyFireScanner
-{
-    friend class CPedIntelligence;
-    CTaskTimer m_timer;
-public:
-    static const int ms_iLatencyPeriod;
-    static const float ms_fNearbyFireRange;
-    static const float ms_fPotentialWalkIntoFireRange;
-    void ScanForNearbyFires(const CPed &ped);
+    CTaskTimer *GetTimer() { return &m_timer; }
 };
 
 class CVehicleThreats;
@@ -220,26 +244,18 @@ public:
                                     const int iMaxNumVehicles, CEventGroup *pEventGroup) const;
 };
 
-class CPedPotentialCollisionScanner
-{
-public:
-    static const float ms_fPedAvoidDistance;
-    CPedPotentialCollisionScanner() {}
-    ~CPedPotentialCollisionScanner() {}
-    void ScanForPedPotentialCollisionEvents(const CPed &ped, CPed *pClosestPed) const;
-};
-
-class CObjectPotentialCollisionScanner
+class CNearbyFireScanner
 {
     friend class CPedIntelligence;
-public:
-    static const float ms_fObjectAvoidDistance;
-    static const float ms_fMinIntersectionLength;
-    static const int ms_iPeriod;
-private:
     CTaskTimer m_timer;
 public:
-    void ScanForObjectPotentialCollisionEvents(const CPed &ped);
+    static const int ms_iLatencyPeriod;
+    static const float ms_fNearbyFireRange;
+    static const float ms_fPotentialWalkIntoFireRange;
+    CNearbyFireScanner() {}
+    ~CNearbyFireScanner() {}
+    void ScanForNearbyFires(const CPed &ped);
+    CTaskTimer *GetTimer() { return &m_timer; }
 };
 
 // 0x18 bytes, from 0x174 of CPedIntelligence. PC keeps the healths in bytes, where Android's are uint16
@@ -279,6 +295,7 @@ public:
     {
         m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
     }
+    ~CMentalState() {}
     // inline in Android; defined in carctrl.cpp, which holds PC's out-of-line copy (420ff0)
     void IncrementAnger(const int iAnger);
     void Process(const CPed &ped);
@@ -352,6 +369,7 @@ public:
     static const float ms_fMinVelToDamagePedSqr;
     static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
+    ~CCollisionEventScanner() {}
 #ifdef NONMATCHING
     // only CPed::KillPedWithCar, a draft, uses it
     void SetHitByCar() { m_bAlreadyHitByCar = true; }
