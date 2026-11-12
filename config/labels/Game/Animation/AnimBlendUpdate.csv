@@ -2,6 +2,7 @@ label,base,offset
 _Z35RpAnimBlendClumpGetFirstAssociationP7RpClump,__placed_f4d15e0,0
 _ZL26FrameUpdateCallBackSkinnedP18AnimBlendFrameDataPv,__placed_f4d2b90,0
 _ZN20CDefaultAnimCallback13DefaultAnimCBEP21CAnimBlendAssociationPv,__placed_f4d1390,0
+_sub_4D12B0,__placed_f4d12b0,0
 _sub_4D12C0,__placed_f4d12c0,0
 _sub_4D12F0,__placed_f4d12f0,0
 _sub_4D1320,__placed_f4d1320,0
