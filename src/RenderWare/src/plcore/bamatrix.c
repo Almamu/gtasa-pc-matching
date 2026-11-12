@@ -594,10 +594,12 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 }
 
 #ifdef NONMATCHING
-/* Under VC6, 96 bytes (279 before): each concatenation returns after its copy (the original gives each its own
- * epilogue), and vCrossed's products are bracketed. Left: those products still load the other operand first (the
- * original's y * z, z * x, y * x), and the original stores mRotate's zero position and flags in among the axis stores;
- * moving those statements anywhere earlier is worse (230+). */
+/* Under VC6, 13 instructions off by nd.py (279 bytes before): each concatenation returns after its copy (the original
+ * gives each its own epilogue), and vLeading's and vCrossed's products are written with each operand bracketed, as an
+ * SDK macro expands them, which gives every float instruction of the original (rw3a; bare, 20 off). Left: the
+ * original schedules mRotate's zero position, its flags and the switch's load of combineOp in among the axis stores,
+ * where VC6 leaves them after: the four statements anywhere from the function's top to after the axes, the flags
+ * apart, the position chained or with 0.0f didn't move them. */
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwReal oneMinusCosine, RwReal sine,
                                            RwOpCombineType combineOp)
 {
@@ -607,13 +609,13 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     RwV3d vScaled;
     RwV3d vCrossed;
 
-    vLeading.x = ((RwReal)1) - unitAxis->x * unitAxis->x;
-    vLeading.y = ((RwReal)1) - unitAxis->y * unitAxis->y;
-    vLeading.z = ((RwReal)1) - unitAxis->z * unitAxis->z;
+    vLeading.x = ((RwReal)1) - ((unitAxis->x) * (unitAxis->x));
+    vLeading.y = ((RwReal)1) - ((unitAxis->y) * (unitAxis->y));
+    vLeading.z = ((RwReal)1) - ((unitAxis->z) * (unitAxis->z));
     RwV3dScale(&vLeading, &vLeading, oneMinusCosine);
-    vCrossed.x = (unitAxis->y * unitAxis->z);
-    vCrossed.y = (unitAxis->z * unitAxis->x);
-    vCrossed.z = (unitAxis->x * unitAxis->y);
+    vCrossed.x = ((unitAxis->y) * (unitAxis->z));
+    vCrossed.y = ((unitAxis->z) * (unitAxis->x));
+    vCrossed.z = ((unitAxis->x) * (unitAxis->y));
     RwV3dScale(&vCrossed, &vCrossed, oneMinusCosine);
     RwV3dScale(&vScaled, unitAxis, sine);
 
