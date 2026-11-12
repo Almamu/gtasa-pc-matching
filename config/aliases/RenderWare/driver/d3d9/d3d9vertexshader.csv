@@ -169,6 +169,7 @@ _LastVertexShaderDesc,unk_c94bfc
 _NumShadersInCache,unk_c94bf8
 _RwMatrixInvert,_Z14RwMatrixInvertP11RwMatrixTagPKS_
 _VertexShaderCache,unk_c926f8
+__RwD3D9DeviceCaps,unk_c9bf00
 __local_src_RenderWare_driver_d3d9_d3d9vertexshader_?texMat@?1??_rpD3D9VertexShaderSetEnvMatrix@@9@9,?texMat@?1??_rpD3D9VertexShaderSetEnvMatrix@@9@9
 __real@00000000,fZero
 __real@3b808081,unk_859a3c
