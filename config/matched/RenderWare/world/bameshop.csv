@@ -30,6 +30,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 75d240,src/RenderWare/world/bameshop.c,__rpTriStripGetStrip,matching,640,90,,,,
 75d4c0,src/RenderWare/world/bameshop.c,_RpMeshSetTriStripMethod,matching,64,90,,,,
 75d500,src/RenderWare/world/bameshop.c,_RpMeshGetTriStripMethod,matching,48,90,,,,
-75d530,src/RenderWare/world/bameshop.c,__rpTriListMeshGenerate,nonmatching,512,90,,,,
+75d530,src/RenderWare/world/bameshop.c,__rpTriListMeshGenerate,matching,512,90,,,,
 75d730,src/RenderWare/world/bameshop.c,_SortPolygonsInTriListMesh,matching,576,90,,,,
 75d970,src/RenderWare/world/bameshop.c,__rpMeshOptimise,matching,96,90,,,,

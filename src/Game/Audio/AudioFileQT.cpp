@@ -299,6 +299,9 @@ OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 // 3 bytes off: the original returns invalidTrack with mov eax, cl with mov ax. Not a crack rewrite (cmpexe.py: both
 // exes have it). Tried (2026-11-11): a cast, `err = invalidTrack; return err;`, a separate local, `track == NULL`, the
 // track test turned round with one shared or two returns: still mov ax
+// Also tried (p2c, 2026-11-12): a `long` local, `(long)`/`(int)` casts, `-2009L`, `invalidTrack + 0`, a ternary, and
+// a shared `bail:` return (`err = invalidTrack; goto bail;`) or if/else forms that return err once: the goto keeps
+// esi and returns through `mov ax, si` (63 bytes), the others are worse.
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
 {
     FSSpec file;

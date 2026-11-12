@@ -19,3 +19,8 @@ argument in one shared epilogue where VC6 gives a path its own (or the other way
 - a failed last check clearing the flag that one final test reads, not returning itself (`RwTexDictionaryStreamWrite`);
 - the copy inside a positive test, the failure after it (`RpMaterialClone`);
 - a ternary store instead of an if/else (`RwIm3DSetTransformPipeline`).
+
+- nested positive tests with one `return NULL;` at the end, `if (buildMesh) { ... if (newMesh) { geometry->mesh =
+  newMesh; return geometry; } _rpBuildMeshDestroy(buildMesh); } return NULL;` inside `if (!geometry->mesh)`, give
+  `RpGeometryUnlock`'s (74c800) shared NULL epilogue that both failures jump to; Android's early `return NULL` for the
+  build mesh got one of its own (still a draft for its registers, nrw5).

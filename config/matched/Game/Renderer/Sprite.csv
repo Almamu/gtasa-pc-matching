@@ -19,7 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 70e4a0,src/Game/Renderer/Sprite.cpp,?RenderBufferedOneXLUSprite@CSprite@@SAXMMMMMEEEFME@Z,matching,736,90,,,,
 70e780,src/Game/Renderer/Sprite.cpp,?RenderBufferedOneXLUSprite_Rotate_Aspect@CSprite@@SAXMMMMMEEEFMME@Z,matching,816,90,,,,
 70eab0,src/Game/Renderer/Sprite.cpp,?RenderBufferedOneXLUSprite_Rotate_Dimension@CSprite@@SAXMMMMMEEEFMME@Z,matching,816,90,,,,
-70ede0,src/Game/Renderer/Sprite.cpp,?RenderBufferedOneXLUSprite_Rotate_2Colours@CSprite@@SAXMMMMMEEEEEEMMMME@Z,nonmatching,1632,90,,,,
+70ede0,src/Game/Renderer/Sprite.cpp,?RenderBufferedOneXLUSprite_Rotate_2Colours@CSprite@@SAXMMMMMEEEEEEMMMME@Z,matching,1632,90,,,,
 70f440,src/Game/Renderer/Sprite.cpp,?RenderBufferedOneXLUSprite2D@CSprite@@SAXMMMMABURwRGBA@@FE@Z,matching,256,90,,,,
 70f540,src/Game/Renderer/Sprite.cpp,?RenderOneXLUSprite2D@CSprite@@SAXMMMMABURwRGBA@@FE@Z,matching,192,90,,,,
 70f600,src/Game/Renderer/Sprite.cpp,?RenderBufferedOneXLUSprite2D_Rotate_Dimension@CSprite@@SAXMMMMABURwRGBA@@FME@Z,matching,352,90,,,,

@@ -168,11 +168,8 @@ void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, I
     ms_directionArrows[n].bActive = true;
 }
 
-#ifdef NONMATCHING
-// The original has matrix below aMat in the frame (0x50 and 0x98, here the other way round), and indexes matrix's
-// rows from esp in both Scale loops ([esp + eax*4 + 0x40], counting eax up to 12), where this walks a pointer with a
-// down-counter. Everything else is the same. Tried: Scale as one loop (unrolls), a 16-bit counter, a 2D array, aMat's
-// stores through GetRight/GetForward/GetUp, matrix = matrix * aMat, and swapping the two declarations
+// Both Scale loops index matrix's rows from esp ([esp + eax*4 + 0x40], counting eax up to 12): CMatrix::Scale steps its
+// row index by 4, which also gives the original's frame (matrix below aMat)
 void C3dMarkers::DirectionArrowsDraw()
 {
     bool bRenderStatesWereChanged = false;
@@ -286,7 +283,6 @@ void C3dMarkers::DirectionArrowsDraw()
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)CPostEffects::ms_imf.bVertexAlpha);
     }
 }
-#endif
 
 static RwImVertexIndex StreakIndexList[12];
 
@@ -884,6 +880,8 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 // swap. Tried: every combination of +=, a = (a + m), a = (m + a) and the same without parentheses for the three
 // components, Android's ternary for m_multiSize, 1 to 8 valued dummy locals, the parentheses searches, a reference to
 // m_pointDir, and m_pointDir += CVector(m, m, m)
+// Also tried (p2c, 2026-11-12): a CCheckpoint pointer local for the type-5 block, `(m_multiSize)`, `(m_pointDir).y`,
+// and x as `(m + x)` with y as `y + m`: still 2 bytes.
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
@@ -2179,23 +2177,15 @@ void CMirrors::BeforeConstructRenderList()
             for (Int32 S = 0; S < 2; S++)
             {
                 TheCamera.m_bMirrorActive = false;
-                CVector centre((Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
-                                   0.25f,
-                               (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
-                                   0.25f,
-                               (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
-                                   0.25f);
-                // FAKEMATCH (#909): the original inlines CCamera::IsSphereVisible(centre, 8.0f), the body of 420d40,
-                // here, as CEntryExitManager::Update does (#745), but other files call it out of line
-                bool bVisible;
-                if (TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matInverse))
-                    bVisible = true;
-                else if (TheCamera.m_bMirrorActive)
-                    bVisible = TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matMirrorInverse);
-                else
-                    bVisible = false;
-
-                if (bVisible)
+                if (TheCamera.IsSphereVisible(
+                        CVector(
+                            (Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
+                                0.25f,
+                            (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
+                                0.25f,
+                            (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
+                                0.25f),
+                        8.0f))
                 {
                     bMirrorsGoingOn = true;
                 }

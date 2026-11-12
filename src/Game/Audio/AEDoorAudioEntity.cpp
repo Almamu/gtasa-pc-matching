@@ -22,6 +22,8 @@ void CAEDoorAudioEntity::Reset()
 // which takes all four saved registers, so its zero is only in eax until the first call. Here the zero gets ebp for the
 // whole function, z falls to ecx and ebp is what points at the arguments. Three orders of the locals and an early return
 // made no difference.
+// Tried (n4a): Android's text (44 instructions), it with bFrontend false at the top (42), fEventVolume initialised
+// where declared, 1-7 valued locals: the zero keeps ebp.
 void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
                                        float fFrequencyScaling)
 {

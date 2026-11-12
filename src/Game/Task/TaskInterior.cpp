@@ -115,6 +115,8 @@ CTask *CTaskInteriorBeInHouse::ControlSubTask(CPed *pPed)
 // A draft, but outside NONMATCHING, as the two CreateSubTasks above it only match with its definition in the file. 7 bytes
 // short, with `this` and &m_pCurrInteriorInfo in each other's registers: the original keeps &m_pCurrInterior in ebp for
 // the bed block and only then loads pTime into it, in each arm of that block
+// Tried (n4a): Android's probability set-up (51 instructions), *pTime in each bed arm (48), an else-if bed arm (40, the
+// same), early returns between the blocks (107), 1-6 valued locals: this and &m_pCurrInteriorInfo stay swapped.
 void CTaskInteriorBeInHouse::GetInfoForPedToUse(CPed *pPed, int32 *pTime)
 {
     int32 probInBed;

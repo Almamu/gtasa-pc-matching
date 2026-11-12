@@ -732,7 +732,11 @@ RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace 
 /* Draft: the original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and
  * _IoSpecSearch4Cluster from it, while it inlines _ReqAddEntry and _IoSpecSearch4Cluster into the smaller
  * _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields. With the propagation __forceinline, cl inlines
- * _ReqCreate and _IoSpecSearch4Cluster here too, and nothing in the source can stop one call site but not another. */
+ * _ReqCreate and _IoSpecSearch4Cluster here too, and nothing in the source can stop one call site but not another.
+ * Under VC6, with the propagation plain static and the #822 helpers static as in the SDK, it's the original's size and
+ * calls what the original calls, but 721 bytes differ in registers from the propagation's first loop on (the original
+ * keeps node in ebx and the cluster in memory, VC6 node in ebp and the cluster in edi); the declarations' order,
+ * Android's presinout ternary, the duplicate test without cluster2 or the other way round, and !cluster didn't move it. */
 RwUInt32 _rxChaseDependencies(RxPipeline *pipeline)
 {
     RwScopeTrace *sthead = NULL;

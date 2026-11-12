@@ -1349,10 +1349,13 @@ RpWorld *RpClumpGetWorld(const RpClump *clump)
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it loads worldObjModule
  * before RwEngineInstance and has a single return after the loop, where cl 13 returns early for an empty frustum. */
 /* PC's steps a frame count of its own, which the clumps keep in their extension, rather than the engine's and the
- * camera's, and doesn't check the camera's in a world */
+ * camera's, and doesn't check the camera's in a world. Under VC6 (193 bytes, from 254): the camera's extension read
+ * after the count's increment gives the original's first loads, and `i > 0` its one shared return, though as a jle
+ * where the original has je (with `i` VC6 gives the empty frustum its own epilogue; RwUInt32 changes nothing). Left:
+ * the original computes end before cur (end first in the source doesn't do it) */
 RwCamera *RwCameraForAllClumpsInFrustum(RwCamera *camera, void *data)
 {
-    RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
+    RpWorldCameraExt *cameraExt;
     RpWorldSector **frustumSectors;
     RwInt32 i;
     RwInt32 renderFrame;
@@ -1360,8 +1363,9 @@ RwCamera *RwCameraForAllClumpsInFrustum(RwCamera *camera, void *data)
     RWWORLDOBJGLOBAL(unk8)++;
     renderFrame = RWWORLDOBJGLOBAL(unk8);
 
+    cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
     frustumSectors = cameraExt->frustumSectors;
-    for (i = cameraExt->position; i; i--)
+    for (i = cameraExt->position; i > 0; i--)
     {
         RwLLLink *cur, *end;
         RpTie dummyTie;
