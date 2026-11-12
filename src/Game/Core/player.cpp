@@ -1355,11 +1355,9 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                     if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)
                                         pOtherGuyIsDriverInThis =
                                             ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
-                                    // CTaskComplexStealCar's target is at 0xc too, but TaskCar.h has no member for it
-                                    // yet, and giving it one changes CEventHandler::ComputePotentialPedCollideResponse
                                     else if (TaskType2 == CTaskTypes::TASK_COMPLEX_STEAL_CAR)
                                         pOtherGuyIsDriverInThis =
-                                            ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
+                                            ((CTaskComplexStealCar *)pPrimaryTask)->GetTargetVehicle();
                                     else if (TaskType2 == CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR)
                                         pOtherGuyIsDriverInThis =
                                             ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
