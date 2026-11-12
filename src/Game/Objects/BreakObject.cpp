@@ -311,13 +311,6 @@ void BreakObject_c::SetGroupData(RwMatrix *objMat, RwV3d *vel, float error)
     }
 }
 
-#ifdef NONMATCHING
-// (gpl, 2026-11-12) Also no change: `j[m_groups]`, `*(m_groups + j)`, `(m_groups + j)[0]`, `this->m_groups[j]`, the
-// new's result or the timer through a local; the group through a reference or pointer local is 103 instructions off.
-// (ntiny, 2026-11-12) Also no change: the loop counters shared (`int32 i, j;` at the top, in each combination).
-// four bytes: in the first loop the original's addresses are [esi + eax + 0x4e], with the group's offset as the base, and
-// this gives [eax + esi + 0x4e]. The second loop agrees. Other indexing forms, an unsigned j, a separate j, swapping the
-// comparison and a copy of the new's result didn't help
 void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
 {
     if (breakStyle == 1)
@@ -365,7 +358,8 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
             groupId = pInfo->groupId[i];
         }
 
-        int32 triId = m_groups[groupId].m_numTris;
+        // FAKEMATCH (#2012): Android has int32, which turns the first loop's base and index round
+        uint32 triId = m_groups[groupId].m_numTris;
 
         int32 v1 = pInfo->vtxIndices[i * 3 + 0];
         int32 v2 = pInfo->vtxIndices[i * 3 + 1];
@@ -443,7 +437,6 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
             m_groups[j].m_pTexture->refCount++;
     }
 }
-#endif
 
 bool8 BreakObject_c::Init(CObject *pObj, RwV3d *vel, float error, int32 breakStyle)
 {
