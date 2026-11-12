@@ -2,7 +2,7 @@
 
 Half of the 102 RenderWare drafts left on main on 2026-11-12 (list rw5pa), closest first.
 
-Matched (7): `_TriStripMeshGenerate` (meshEl stepped before the RwFree, lastMat set before numMats++),
+Matched (6): `_TriStripMeshGenerate` (meshEl stepped before the RwFree, lastMat set before numMats++),
 `_rpTriStripMeshCreateOutput` (polygons left uninitialised, indices copied at fixed offsets then stepped, winding tested
 before curr), `RpTriStripMeshQuick` (adjList initialised list by list, edge stepped to next before use, bestDir before
 bestLength, curr before prev, `polygon != edge->poly1` in the inlined adjacency count), `RwStreamSkip` (the file case's
