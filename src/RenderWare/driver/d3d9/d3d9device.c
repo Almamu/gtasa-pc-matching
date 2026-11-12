@@ -2491,17 +2491,18 @@ RwD3D9GetStencilClear(void)
     return StencilClearValue;
 }
 
-#ifdef NONMATCHING
-/* the original clears CurrentRenderSurface with eax, the zero the stream loop then counts from, where cl keeps the 0 in
-   ebx; D3D9ClearCacheMatrix is inlined as in the original */
+/* The render targets are cleared in a loop, whose 0 the stream loop counts on from */
 void *
 RwD3D9GetCurrentD3DDevice(void)
 {
-    CurrentRenderSurface[0] = NULL;
-    CurrentRenderSurface[1] = NULL;
-    CurrentRenderSurface[2] = NULL;
+    RwUInt32 n;
+
+    for (n = 0; n < MAX_RENDER_TARGETS; n++)
+    {
+        CurrentRenderSurface[n] = NULL;
+    }
+
     CurrentDepthStencilSurface = NULL;
-    CurrentRenderSurface[3] = NULL;
 
     D3D9ClearCacheShaders();
     D3D9ClearCacheMatrix();
@@ -2509,7 +2510,6 @@ RwD3D9GetCurrentD3DDevice(void)
 
     return _RwD3DDevice;
 }
-#endif
 
 void *
 RwD3D9GetCurrentD3DRenderTarget(RwUInt32 index)
