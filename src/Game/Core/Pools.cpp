@@ -48,6 +48,8 @@ CTaskAllocatorPool *CPools::ms_pTaskAllocatorPool;
 CPedIntelligencePool *CPools::ms_pPedIntelligencePool;
 CPedAttractorPool *CPools::ms_pPedAttractorPool;
 
+// In Android's order: with Initialise first, cl writes the CPool copies class by class in Initialise's order, as the
+// original's object has them (54f6d0-54ff10, 550180-550ef0)
 void CPools::Initialise()
 {
     ms_pPtrNodeSingleLinkPool = new CPtrNodeSingleLinkPool(70000, "PtrNode Single");
@@ -98,7 +100,7 @@ void CPools::ShutDown()
 
 void CPools::CheckPoolsEmpty()
 {
-    // FAKEMATCH (#TBD): the original's object emits every pool's GetNoOfUsedSpaces right after its constructor and
+    // FAKEMATCH (#2018): the original's object emits every pool's GetNoOfUsedSpaces right after its constructor and
     // destructor (550300-550ef0), and writes this function after the pools' deleting destructors, both only when this
     // function uses them; how it used them (checks compiled out of this build?) is unknown, so the calls stand alone
     ms_pPtrNodeSingleLinkPool->GetNoOfUsedSpaces();
@@ -180,6 +182,8 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
         {
             CObject *pNewObject = new CObject(pOldObject->GetModelIndex(), false);
             CWorld::Remove(pOldObject);
+            // a whole pool slot (CCutsceneObject's size): the original's object has GetStorageSize's copy (54f690,
+            // mov eax, 19Ch) first in the object pool's run, so the size is read through it
             memcpy((void *)pNewObject, (void *)pOldObject, CObjectPool::GetStorageSize());
             CWorld::Add(pNewObject);
             pOldObject->m_pRwObject = NULL;
