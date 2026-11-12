@@ -613,11 +613,490 @@ void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3
     }
 }
 
-/* The dual pass is still in asm; the environment map pass's draft is above */
+/* The dual pass's draft is below, and the environment map pass's above */
 void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                            RwUInt32 flags, RwTexture *baseTexture, RwTexture *dualTexture);
 void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                       RwUInt32 flags, RwUInt32 pass, RwTexture *baseTexture, RwTexture *envMapTexture);
+
+/* The fixed function pipeline's dual pass: the second texture in stage 1 (stage 0 without a base texture) where the
+   card can blend it there with its blend functions, or else a second pass blended over the first. Written from the
+   asm (the SDK's effectPipesD3D9.obj has the game's bytes) */
+void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
+                                           RwUInt32 flags, RwTexture *baseTexture, RwTexture *dualTexture)
+{
+    const rpMatFXMaterialData *matFXData;
+    const MatFXDualData *dualData;
+    const MatFXUVAnimData *uvAnim;
+    RwBool secondPass;
+    RwUInt32 fogColor;
+    RwBlendFunction srcBlend;
+    RwBlendFunction destBlend;
+
+    if (dualTexture == NULL || RwTextureGetRaster(dualTexture) == NULL)
+    {
+        _rpMatFXD3D9AtomicMatFXDefaultRender(resEntryHeader, instancedData, flags, baseTexture);
+
+        return;
+    }
+
+    matFXData = *MATFXMATERIALGETDATA(instancedData->material);
+    uvAnim = NULL;
+    secondPass = TRUE;
+
+    if (matFXData->flags != rpMATFXEFFECTDUALUVTRANSFORM)
+    {
+        dualData = &matFXData->data[rpSECONDPASS].data.dual;
+    }
+    else
+    {
+        dualData = &matFXData->data[rpTHIRDPASS].data.dual;
+        uvAnim = &matFXData->data[rpSECONDPASS].data.uvAnim;
+    }
+
+    if (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2))
+    {
+        RwD3D9SetTexture(baseTexture, 0);
+
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    }
+    else
+    {
+        RwD3D9SetTexture(NULL, 0);
+
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    }
+
+    if (uvAnim != NULL && uvAnim->baseTransform != NULL &&
+        !rwMatrixTestFlags(uvAnim->baseTransform, rwMATRIXINTERNALIDENTITY))
+    {
+        ApplyAnimTextureMatrix(0, uvAnim->baseTransform);
+    }
+
+    if (baseTexture != NULL && (RwRasterGetFormat(RwTextureGetRaster(baseTexture)) & rwRASTERFORMATPAL8) &&
+        (RwRasterGetFormat(RwTextureGetRaster(dualTexture)) & rwRASTERFORMATPAL8) && baseTexture != dualTexture)
+    {
+        _rwD3D9RasterConvertToNonPalettized(RwTextureGetRaster(dualTexture));
+    }
+
+    if (VideoCardSupportsMultitexture)
+    {
+        if ((dualData->srcBlendMode == rwBLENDDESTCOLOR && dualData->dstBlendMode == rwBLENDZERO) ||
+            (dualData->srcBlendMode == rwBLENDZERO && dualData->dstBlendMode == rwBLENDSRCCOLOR))
+        {
+            if (baseTexture != NULL)
+            {
+                RwD3D9SetTexture(dualTexture, 1);
+
+                if (VideoCardMaxTextureBlendStages == 3)
+                {
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+                }
+                else
+                {
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+                }
+            }
+            else
+            {
+                RwD3D9SetTexture(dualTexture, 0);
+
+                RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+            }
+
+            secondPass = FALSE;
+        }
+        else if (dualData->srcBlendMode == rwBLENDSRCALPHA && dualData->dstBlendMode == rwBLENDINVSRCALPHA)
+        {
+            if (baseTexture != NULL)
+            {
+                if (VideoCardMaxTextureBlendStages >= 3)
+                {
+                    RwD3D9SetTexture(dualTexture, 1);
+
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_BLENDTEXTUREALPHA);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_BLENDTEXTUREALPHA);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+
+                    secondPass = FALSE;
+                }
+            }
+            else
+            {
+                RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
+
+                RwD3D9SetTexture(dualTexture, 0);
+
+                /* The second COLOROP is the original's, where the alpha's op would be */
+                RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_BLENDTEXTUREALPHA);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_BLENDTEXTUREALPHA);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
+
+                RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+
+                secondPass = FALSE;
+            }
+        }
+        else if (dualData->srcBlendMode == rwBLENDDESTCOLOR && dualData->dstBlendMode == rwBLENDSRCCOLOR)
+        {
+            if (VideoCardSupportsModulate2X)
+            {
+                if (baseTexture != NULL)
+                {
+                    RwD3D9SetTexture(dualTexture, 1);
+
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE2X);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+
+                    if (VideoCardMaxTextureBlendStages == 3)
+                    {
+                        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+                        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+
+                        RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                        RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+
+                        RwD3D9SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                        RwD3D9SetTextureStageState(2, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+                        RwD3D9SetTextureStageState(2, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                        RwD3D9SetTextureStageState(2, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                        RwD3D9SetTextureStageState(2, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+                        RwD3D9SetTextureStageState(2, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+                    }
+                    else
+                    {
+                        RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                        RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+                    }
+                }
+                else
+                {
+                    RwD3D9SetTexture(dualTexture, 0);
+
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE2X);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+                }
+
+                /* The first time, check the card really does it in one pass */
+                if (NeedToValidateModulate2X)
+                {
+                    DWORD numPasses = 0;
+
+                    _rwD3D9RenderStateFlushCache();
+
+                    if (SUCCEEDED(IDirect3DDevice9_ValidateDevice(_RwD3DDevice, &numPasses)) && numPasses == 1)
+                    {
+                        secondPass = FALSE;
+                    }
+                    else
+                    {
+                        VideoCardSupportsModulate2X = FALSE;
+
+                        RwD3D9SetTexture(baseTexture, 0);
+
+                        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+                        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+                        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+
+                        RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+                        RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+                        RwD3D9SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_DISABLE);
+                        RwD3D9SetTextureStageState(2, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+
+                        RwD3D9SetTexture(NULL, 1);
+                    }
+
+                    NeedToValidateModulate2X = FALSE;
+                }
+                else
+                {
+                    secondPass = FALSE;
+                }
+            }
+        }
+        else if (dualData->srcBlendMode == rwBLENDONE && dualData->dstBlendMode == rwBLENDONE)
+        {
+            if (baseTexture != NULL)
+            {
+                if (VideoCardSupportsMultiplyAdd)
+                {
+                    RwD3D9SetTexture(dualTexture, 1);
+
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MULTIPLYADD);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG0, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+
+                    secondPass = FALSE;
+                }
+            }
+            else
+            {
+                RwD3D9SetTexture(dualTexture, 0);
+
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+
+                RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_ADD);
+                RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+
+                secondPass = FALSE;
+            }
+        }
+        else if (dualData->srcBlendMode == rwBLENDZERO && dualData->dstBlendMode == rwBLENDSRCALPHA)
+        {
+            if (baseTexture != NULL)
+            {
+                RwD3D9SetTexture(dualTexture, 1);
+
+                if (VideoCardMaxTextureBlendStages == 3)
+                {
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE | D3DTA_ALPHAREPLICATE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(2, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+                }
+                else
+                {
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE | D3DTA_ALPHAREPLICATE);
+                    RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                    RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+                }
+            }
+            else
+            {
+                RwD3D9SetTexture(dualTexture, 0);
+
+                RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE | D3DTA_ALPHAREPLICATE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+            }
+
+            secondPass = FALSE;
+        }
+
+        if (!secondPass)
+        {
+            /* The second texture's coordinates are the first set's when the geometry has only one */
+            if (!(flags & rxGEOMETRY_TEXTURED2))
+            {
+                RwD3D9SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 0);
+            }
+
+            if (uvAnim != NULL && uvAnim->dualTransform != NULL &&
+                !rwMatrixTestFlags(uvAnim->dualTransform, rwMATRIXINTERNALIDENTITY))
+            {
+                ApplyAnimTextureMatrix(1, uvAnim->dualTransform);
+            }
+        }
+    }
+
+    RwD3D9SetPixelShader(NULL);
+
+    RwD3D9SetVertexShader(instancedData->vertexShader);
+
+    if (resEntryHeader->indexBuffer != NULL)
+    {
+        RwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
+                                   instancedData->startIndex, instancedData->numPrimitives);
+    }
+    else
+    {
+        RwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
+    }
+
+    if (secondPass)
+    {
+        RwUInt32 zWriteEnable;
+        RwUInt32 fogEnabled;
+        RwUInt32 texCoordTwo;
+
+        RwD3D9SetTexture(dualTexture, 0);
+
+        if (uvAnim != NULL && uvAnim->dualTransform != NULL &&
+            !rwMatrixTestFlags(uvAnim->dualTransform, rwMATRIXINTERNALIDENTITY))
+        {
+            ApplyAnimTextureMatrix(0, uvAnim->dualTransform);
+        }
+
+        if (!_rwD3D9RenderStateIsVertexAlphaEnable())
+        {
+            _rwD3D9RenderStateVertexAlphaEnable(TRUE);
+        }
+
+        if ((dualData->srcBlendMode == rwBLENDDESTCOLOR && dualData->dstBlendMode == rwBLENDZERO) ||
+            (dualData->srcBlendMode == rwBLENDZERO && dualData->dstBlendMode == rwBLENDSRCCOLOR) ||
+            (dualData->srcBlendMode == rwBLENDDESTCOLOR && dualData->dstBlendMode == rwBLENDSRCCOLOR))
+        {
+            RwD3D9SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+        }
+
+        RwRenderStateGet(rwRENDERSTATESRCBLEND, (void *)&srcBlend);
+        RwRenderStateGet(rwRENDERSTATEDESTBLEND, (void *)&destBlend);
+
+        _rwD3D9RenderStateSrcBlend(dualData->srcBlendMode);
+        _rwD3D9RenderStateDestBlend(dualData->dstBlendMode);
+
+        RwD3D9GetRenderState(D3DRS_ZWRITEENABLE, &zWriteEnable);
+        RwD3D9SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+
+        RwD3D9GetRenderState(D3DRS_FOGENABLE, &fogEnabled);
+        if (fogEnabled)
+        {
+            RwD3D9GetRenderState(D3DRS_FOGCOLOR, &fogColor);
+
+            if (dualData->dstBlendMode == rwBLENDONE)
+            {
+                RwD3D9SetRenderState(D3DRS_FOGCOLOR, 0);
+            }
+            else if (dualData->srcBlendMode == rwBLENDDESTCOLOR || dualData->dstBlendMode == rwBLENDSRCCOLOR)
+            {
+                RwD3D9SetRenderState(D3DRS_FOGCOLOR, 0xFFFFFFFF);
+            }
+        }
+
+        /* The second pass draws with the second set of texture coordinates */
+        texCoordTwo = (flags & rxGEOMETRY_TEXTURED2);
+        if (texCoordTwo)
+        {
+            RwD3D9SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 1);
+        }
+
+        if (resEntryHeader->indexBuffer != NULL)
+        {
+            RwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
+                                       instancedData->startIndex, instancedData->numPrimitives);
+        }
+        else
+        {
+            RwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
+        }
+
+        RwD3D9SetRenderState(D3DRS_ZWRITEENABLE, zWriteEnable);
+
+        if (fogEnabled)
+        {
+            RwD3D9SetRenderState(D3DRS_FOGCOLOR, fogColor);
+        }
+
+        if (texCoordTwo)
+        {
+            RwD3D9SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
+        }
+
+        _rwD3D9RenderStateVertexAlphaEnable(FALSE);
+
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)destBlend);
+    }
+    else
+    {
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+
+        RwD3D9SetTexture(NULL, 1);
+
+        RwD3D9SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_DISABLE);
+        RwD3D9SetTextureStageState(2, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+
+        if (!(flags & rxGEOMETRY_TEXTURED2))
+        {
+            RwD3D9SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
+        }
+    }
+
+    if (uvAnim != NULL)
+    {
+        RwD3D9SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+        RwD3D9SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+    }
+}
 
 /* Still in asm (static in the SDK's object): the bumped texture coordinates, into a vertex buffer of
    D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_DIFFUSE | D3DFVF_TEX2 vertices */

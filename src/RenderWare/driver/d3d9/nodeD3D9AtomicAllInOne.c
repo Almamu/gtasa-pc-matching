@@ -1,4 +1,5 @@
 #include "D3D9pipe.h"
+#include <rpcriter.h>
 
 /* The D3D9 driver's atomic all-in-one pipeline node (the SDK's world/pipe/p2/d3d9/nodeD3D9AtomicAllInOne.c,
    rpworld.lib's nodeD3D9AtomicAllInOne.obj, which has the game's bytes). Android's driver is OpenGL, and its
@@ -344,6 +345,538 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
 
     return TRUE;
 }
+
+#ifdef NONMATCHING
+/* Instances an atomic's geometry into one vertex stream, or two when some of it is dynamic (morphing, or the usage
+   flags say so): the dynamic data goes in stream 0, in a dynamic vertex buffer, and the rest in the last stream.
+   Written from the asm (the SDK's nodeD3D9AtomicAllInOne.obj has the game's bytes). Draft, 0x994 bytes against the
+   original's 0x980, with the same frame and the same code but for these: the original keeps numStreams in ebx from where
+   it's set (as well as in its slot), and lays its locals out as i, dynamic/scale/numMeshes, geometry, numStreams,
+   lockedSinceLastInst, usageFlags, flags, where VC6 gives i, numStreams, dynamic, usageFlags, geometry,
+   lockedSinceLastInst, flags; and it puts the managed vertex buffer's creation before the dynamic one's, which
+   swapping the if's arms doesn't change. The destroy loop reads managed through resEntryHeader and the rest through
+   vertexStream, and the declarations go through vertexStreams, as those are the forms that give the original's
+   addressing there */
+int D3D9VertexElementSortCB(const void *pA, const void *pB);
+
+RwBool
+D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
+{
+    RpAtomic *atomic = (RpAtomic *)object;
+    RpGeometry *geometry = RpAtomicGetGeometry(atomic);
+    const RwUInt32 flags = RpGeometryGetFlags(geometry);
+    RwUInt32 usageFlags = RpD3D9GeometryGetUsageFlags(geometry);
+    const RwUInt32 numTexCoords = RpGeometryGetNumTexCoordSets(geometry);
+    RxD3D9VertexStream *vertexStream, *vertexStreams;
+    D3DVERTEXELEMENT9 declaration[20];
+    RwUInt32 i, declarationIndex, numStreams, stream, lockedSinceLastInst;
+    RwUInt8 *lockedVertexBuffer[RWD3D9_MAX_VERTEX_STREAMS];
+    RwBool dynamic;
+    RwInt32 startMorphTarget, endMorphTarget;
+    RwReal scale;
+    const RwV3d *startVerts, *endVerts;
+
+    if (!reinstance)
+    {
+        resEntryHeader->totalNumVertex = geometry->numVertices;
+
+        /* Destroy any vertex buffers there were */
+        for (i = 0; i < RWD3D9_MAX_VERTEX_STREAMS; i++)
+        {
+            vertexStream = &(resEntryHeader->vertexStream[i]);
+
+            if (vertexStream->vertexBuffer != NULL)
+            {
+                if (resEntryHeader->vertexStream[i].managed)
+                {
+                    RwD3D9DestroyVertexBuffer(vertexStream->stride,
+                                              vertexStream->stride * resEntryHeader->totalNumVertex,
+                                              vertexStream->vertexBuffer, vertexStream->offset);
+                }
+                else if (vertexStream->offset == 0 && !vertexStream->dynamicLock)
+                {
+                    RwD3D9DynamicVertexBufferDestroy(vertexStream->vertexBuffer);
+                }
+
+                vertexStream->vertexBuffer = NULL;
+            }
+
+            vertexStream->offset = 0;
+            vertexStream->stride = 0;
+            vertexStream->geometryFlags = 0;
+            vertexStream->managed = FALSE;
+            vertexStream->dynamicLock = FALSE;
+        }
+
+        /* Dynamic data goes in a stream of its own */
+        if ((geometry->numMorphTargets > 1 || (usageFlags & rpD3D9GEOMETRYUSAGE_DYNAMICMASK)) &&
+            (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) &&
+            (atomic->pipeline == NULL || atomic->pipeline->pluginId != rwID_TOONPLUGIN))
+        {
+            if (geometry->numMorphTargets > 1)
+            {
+                usageFlags |= (rpD3D9GEOMETRYUSAGE_DYNAMICPOSITIONS | rpD3D9GEOMETRYUSAGE_DYNAMICNORMALS);
+            }
+
+            dynamic = TRUE;
+            numStreams = 2;
+
+            _rpD3D9AddDynamicGeometry(geometry);
+        }
+        else
+        {
+            dynamic = FALSE;
+            numStreams = 1;
+        }
+
+        vertexStreams = resEntryHeader->vertexStream;
+
+        /* Positions */
+        stream = (usageFlags & rpD3D9GEOMETRYUSAGE_DYNAMICPOSITIONS) ? 0 : (numStreams - 1);
+        declaration[0].Stream = (RwUInt16)stream;
+        declaration[0].Offset = (RwUInt16)vertexStreams[stream].stride;
+        declaration[0].Type = D3DDECLTYPE_FLOAT3;
+        declaration[0].Method = D3DDECLMETHOD_DEFAULT;
+        declaration[0].Usage = D3DDECLUSAGE_POSITION;
+        declaration[0].UsageIndex = 0;
+        declarationIndex = 1;
+        vertexStreams[stream].stride = sizeof(RwV3d);
+        vertexStreams[stream].geometryFlags = rpGEOMETRYLOCKVERTICES;
+
+        /* Normals */
+        if (flags & rxGEOMETRY_NORMALS)
+        {
+            stream = (usageFlags & rpD3D9GEOMETRYUSAGE_DYNAMICNORMALS) ? 0 : (numStreams - 1);
+            declaration[declarationIndex].Stream = (RwUInt16)stream;
+            declaration[declarationIndex].Offset = (RwUInt16)vertexStreams[stream].stride;
+            if (_RwD3D9DeviceCaps.DeclTypes & D3DDTCAPS_DEC3N)
+            {
+                declaration[declarationIndex].Type = D3DDECLTYPE_DEC3N;
+                vertexStreams[stream].stride += sizeof(RwUInt32);
+            }
+            else
+            {
+                declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT3;
+                vertexStreams[stream].stride += sizeof(RwV3d);
+            }
+            declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+            declaration[declarationIndex].Usage = D3DDECLUSAGE_NORMAL;
+            declaration[declarationIndex].UsageIndex = 0;
+            declarationIndex++;
+            vertexStreams[stream].geometryFlags |= rpGEOMETRYLOCKNORMALS;
+        }
+
+        /* Pre-lighting */
+        if (flags & rxGEOMETRY_PRELIT)
+        {
+            stream = (usageFlags & rpD3D9GEOMETRYUSAGE_DYNAMICPRELIT) ? 0 : (numStreams - 1);
+            declaration[declarationIndex].Stream = (RwUInt16)stream;
+            declaration[declarationIndex].Offset = (RwUInt16)vertexStreams[stream].stride;
+            declaration[declarationIndex].Type = D3DDECLTYPE_D3DCOLOR;
+            declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+            declaration[declarationIndex].Usage = D3DDECLUSAGE_COLOR;
+            declaration[declarationIndex].UsageIndex = 0;
+            declarationIndex++;
+            vertexStreams[stream].stride += sizeof(RwRGBA);
+            vertexStreams[stream].geometryFlags |= rpGEOMETRYLOCKPRELIGHT;
+        }
+
+        /* Texture coordinates */
+        for (i = 0; i < numTexCoords; i++)
+        {
+            stream = (usageFlags & (rpD3D9GEOMETRYUSAGE_DYNAMICTEXCOORDS1 << i)) ? 0 : (numStreams - 1);
+            declaration[declarationIndex].Stream = (RwUInt16)stream;
+            declaration[declarationIndex].Offset = (RwUInt16)vertexStreams[stream].stride;
+            declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT2;
+            declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+            declaration[declarationIndex].Usage = D3DDECLUSAGE_TEXCOORD;
+            declaration[declarationIndex].UsageIndex = (RwUInt8)i;
+            declarationIndex++;
+            vertexStreams[stream].stride += sizeof(RwTexCoords);
+            vertexStreams[stream].geometryFlags |= (rpGEOMETRYLOCKTEXCOORDS1 << i);
+        }
+
+        /* Tangents */
+        if ((usageFlags & rpD3D9GEOMETRYUSAGE_CREATETANGENTS) && numTexCoords > 0)
+        {
+            stream = (usageFlags & (rpD3D9GEOMETRYUSAGE_DYNAMICPOSITIONS | rpD3D9GEOMETRYUSAGE_DYNAMICTEXCOORDSALL)) ?
+                     0 : (numStreams - 1);
+            declaration[declarationIndex].Stream = (RwUInt16)stream;
+            declaration[declarationIndex].Offset = (RwUInt16)vertexStreams[stream].stride;
+            if (_RwD3D9DeviceCaps.DeclTypes & D3DDTCAPS_DEC3N)
+            {
+                declaration[declarationIndex].Type = D3DDECLTYPE_DEC3N;
+                vertexStreams[stream].stride += sizeof(RwUInt32);
+            }
+            else
+            {
+                declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT3;
+                vertexStreams[stream].stride += sizeof(RwV3d);
+            }
+            declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+            declaration[declarationIndex].Usage = D3DDECLUSAGE_TANGENT;
+            declaration[declarationIndex].UsageIndex = 0;
+            declarationIndex++;
+        }
+
+        /* Drop the streams nothing went in */
+        while (numStreams > 1 && resEntryHeader->vertexStream[numStreams - 1].stride == 0)
+        {
+            numStreams--;
+        }
+
+        qsort(declaration, declarationIndex, sizeof(D3DVERTEXELEMENT9), D3D9VertexElementSortCB);
+
+        declaration[declarationIndex].Stream = 0xff;
+        declaration[declarationIndex].Offset = 0;
+        declaration[declarationIndex].Type = D3DDECLTYPE_UNUSED;
+        declaration[declarationIndex].Method = 0;
+        declaration[declarationIndex].Usage = 0;
+        declaration[declarationIndex].UsageIndex = 0;
+
+        RwD3D9CreateVertexDeclaration(declaration, &(resEntryHeader->vertexDeclaration));
+
+        /* Create the vertex buffers */
+        for (i = 0; i < numStreams; i++)
+        {
+            RwUInt32 vbSize;
+            RwBool created;
+
+            vertexStream = &(resEntryHeader->vertexStream[i]);
+
+            vbSize = vertexStream->stride * resEntryHeader->totalNumVertex;
+
+            if (dynamic && (i == 0 || !(_RwD3D9DeviceCaps.DevCaps2 & D3DDEVCAPS2_STREAMOFFSET)))
+            {
+                vertexStream->managed = FALSE;
+
+                created = RwD3D9DynamicVertexBufferCreate(vbSize, &vertexStream->vertexBuffer);
+            }
+            else
+            {
+                vertexStream->managed = TRUE;
+
+                created = RwD3D9CreateVertexBuffer(vertexStream->stride, vbSize, &vertexStream->vertexBuffer,
+                                                   &vertexStream->offset);
+            }
+
+            if (!created)
+            {
+                return FALSE;
+            }
+        }
+
+        /* Fix the base index */
+        if (numStreams > 1)
+        {
+            RwUInt32 numMeshes;
+            RxD3D9InstanceData *instancedData;
+
+            if (_RwD3D9DeviceCaps.DevCaps2 & D3DDEVCAPS2_STREAMOFFSET)
+            {
+                resEntryHeader->useOffsets = TRUE;
+            }
+
+            numMeshes = resEntryHeader->numMeshes;
+            instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+            do
+            {
+                instancedData->baseIndex = instancedData->minVert;
+
+                instancedData++;
+            }
+            while (--numMeshes);
+        }
+        else
+        {
+            RwUInt32 numMeshes;
+            RxD3D9InstanceData *instancedData;
+
+            resEntryHeader->useOffsets = FALSE;
+
+            numMeshes = resEntryHeader->numMeshes;
+            instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+            do
+            {
+                instancedData->baseIndex = instancedData->minVert +
+                                           (resEntryHeader->vertexStream[0].offset /
+                                            resEntryHeader->vertexStream[0].stride);
+
+                instancedData++;
+            }
+            while (--numMeshes);
+        }
+    }
+    else
+    {
+        D3DVERTEXELEMENT9 *element;
+
+        IDirect3DVertexDeclaration9_GetDeclaration((LPDIRECT3DVERTEXDECLARATION9)resEntryHeader->vertexDeclaration,
+                                                   declaration, &i);
+
+        /* Count the streams */
+        numStreams = 0;
+        element = declaration;
+        while (element->Type != D3DDECLTYPE_UNUSED)
+        {
+            if (element->Stream >= numStreams)
+            {
+                numStreams = element->Stream + 1;
+            }
+
+            element++;
+        }
+    }
+
+    /* Lock the vertex buffers */
+    for (i = 0; i < RWD3D9_MAX_VERTEX_STREAMS; i++)
+    {
+        lockedVertexBuffer[i] = NULL;
+    }
+
+    if (!reinstance)
+    {
+        lockedSinceLastInst = rpGEOMETRYLOCKALL;
+
+        for (i = 0; i < numStreams; i++)
+        {
+            vertexStream = &(resEntryHeader->vertexStream[i]);
+
+            IDirect3DVertexBuffer9_Lock((LPDIRECT3DVERTEXBUFFER9)vertexStream->vertexBuffer, vertexStream->offset,
+                                        vertexStream->stride * resEntryHeader->totalNumVertex,
+                                        (void **)&lockedVertexBuffer[i], D3DLOCK_NOSYSLOCK);
+        }
+    }
+    else
+    {
+        lockedSinceLastInst = geometry->lockedSinceLastInst;
+
+        for (i = 0; i < numStreams; i++)
+        {
+            vertexStream = &(resEntryHeader->vertexStream[i]);
+
+            if (lockedSinceLastInst == rpGEOMETRYLOCKALL || (vertexStream->geometryFlags & lockedSinceLastInst))
+            {
+                const RwUInt32 vbSize = vertexStream->stride * resEntryHeader->totalNumVertex;
+
+                if (vertexStream->managed)
+                {
+                    IDirect3DVertexBuffer9_Lock((LPDIRECT3DVERTEXBUFFER9)vertexStream->vertexBuffer,
+                                                vertexStream->offset, vbSize, (void **)&lockedVertexBuffer[i],
+                                                D3DLOCK_NOSYSLOCK);
+                }
+                else
+                {
+                    /* The original sets the usage flags here, not lockedSinceLastInst, so a discarded dynamic
+                       buffer's tangents aren't reinstanced */
+                    usageFlags = lockedSinceLastInst | vertexStream->geometryFlags;
+
+                    IDirect3DVertexBuffer9_Lock((LPDIRECT3DVERTEXBUFFER9)vertexStream->vertexBuffer,
+                                                vertexStream->offset, vbSize, (void **)&lockedVertexBuffer[i],
+                                                D3DLOCK_NOSYSLOCK | D3DLOCK_DISCARD);
+                }
+            }
+        }
+    }
+
+    /* Positions and normals */
+    if (geometry->numMorphTargets != 1)
+    {
+        startMorphTarget = atomic->interpolator.startMorphTarget;
+        endMorphTarget = atomic->interpolator.endMorphTarget;
+
+        if (startMorphTarget >= geometry->numMorphTargets || endMorphTarget >= geometry->numMorphTargets)
+        {
+            startMorphTarget = 0;
+            endMorphTarget = 0;
+        }
+
+        scale = atomic->interpolator.position * atomic->interpolator.recipTime;
+    }
+    else
+    {
+        startMorphTarget = 0;
+        endMorphTarget = 0;
+    }
+
+    if (startMorphTarget != endMorphTarget && scale != 0.0f)
+    {
+        RwUInt32 n;
+
+        startVerts = geometry->morphTarget[startMorphTarget].verts;
+        endVerts = geometry->morphTarget[endMorphTarget].verts;
+
+        n = 0;
+        while (declaration[n].Usage != D3DDECLUSAGE_POSITION || declaration[n].UsageIndex != 0)
+        {
+            n++;
+        }
+
+        _rpD3D9VertexDeclarationInstV3dMorph(declaration[n].Type,
+                                             lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset,
+                                             startVerts, endVerts, scale, resEntryHeader->totalNumVertex,
+                                             resEntryHeader->vertexStream[declaration[n].Stream].stride);
+
+        if (flags & rxGEOMETRY_NORMALS)
+        {
+            const RwV3d *startNormals = geometry->morphTarget[startMorphTarget].normals;
+            const RwV3d *endNormals = geometry->morphTarget[endMorphTarget].normals;
+
+            n = 0;
+            while (declaration[n].Usage != D3DDECLUSAGE_NORMAL || declaration[n].UsageIndex != 0)
+            {
+                n++;
+            }
+
+            _rpD3D9VertexDeclarationInstV3dMorph(declaration[n].Type,
+                                                 lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset,
+                                                 startNormals, endNormals, scale,
+                                                 resEntryHeader->totalNumVertex,
+                                                 resEntryHeader->vertexStream[declaration[n].Stream].stride);
+        }
+    }
+    else
+    {
+        if (lockedSinceLastInst & rpGEOMETRYLOCKVERTICES)
+        {
+            const RwV3d *verts = geometry->morphTarget[startMorphTarget].verts;
+            RwUInt32 n;
+
+            n = 0;
+            while (declaration[n].Usage != D3DDECLUSAGE_POSITION || declaration[n].UsageIndex != 0)
+            {
+                n++;
+            }
+
+            _rpD3D9VertexDeclarationInstV3d(declaration[n].Type,
+                                            lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset,
+                                            verts, resEntryHeader->totalNumVertex,
+                                            resEntryHeader->vertexStream[declaration[n].Stream].stride);
+        }
+
+        if ((flags & rxGEOMETRY_NORMALS) && (lockedSinceLastInst & rpGEOMETRYLOCKNORMALS))
+        {
+            const RwV3d *normals = geometry->morphTarget[startMorphTarget].normals;
+            RwUInt32 n;
+
+            n = 0;
+            while (declaration[n].Usage != D3DDECLUSAGE_NORMAL || declaration[n].UsageIndex != 0)
+            {
+                n++;
+            }
+
+            _rpD3D9VertexDeclarationInstV3d(declaration[n].Type,
+                                            lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset,
+                                            normals, resEntryHeader->totalNumVertex,
+                                            resEntryHeader->vertexStream[declaration[n].Stream].stride);
+        }
+    }
+
+    /* Pre-lighting */
+    if (flags & rxGEOMETRY_PRELIT)
+    {
+        if (lockedSinceLastInst & rpGEOMETRYLOCKPRELIGHT)
+        {
+            const RwRGBA *color;
+            RwUInt32 stride, numMeshes, n;
+            RxD3D9InstanceData *instancedData;
+
+            n = 0;
+            while (declaration[n].Usage != D3DDECLUSAGE_COLOR || declaration[n].UsageIndex != 0)
+            {
+                n++;
+            }
+
+            color = geometry->preLitLum;
+            stride = resEntryHeader->vertexStream[declaration[n].Stream].stride;
+
+            numMeshes = resEntryHeader->numMeshes;
+            instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+            do
+            {
+                instancedData->vertexAlpha =
+                    _rpD3D9VertexDeclarationInstColor(lockedVertexBuffer[declaration[n].Stream] +
+                                                      declaration[n].Offset + instancedData->minVert * stride,
+                                                      color + instancedData->minVert,
+                                                      instancedData->numVertices, stride);
+
+                instancedData++;
+            }
+            while (--numMeshes);
+        }
+    }
+    else if (!reinstance)
+    {
+        RwUInt32 numMeshes;
+        RxD3D9InstanceData *instancedData;
+
+        numMeshes = resEntryHeader->numMeshes;
+        instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        do
+        {
+            instancedData->vertexAlpha = FALSE;
+
+            instancedData++;
+        }
+        while (--numMeshes);
+    }
+
+    /* Texture coordinates */
+    if (numTexCoords && (lockedSinceLastInst & rpGEOMETRYLOCKTEXCOORDSALL))
+    {
+        RwUInt32 n, texCoordSet;
+
+        for (texCoordSet = 0; texCoordSet < numTexCoords; texCoordSet++)
+        {
+            if (lockedSinceLastInst & (rpGEOMETRYLOCKTEXCOORDS1 << texCoordSet))
+            {
+                const RwTexCoords *texCoords = geometry->texCoords[texCoordSet];
+
+                n = 0;
+                while (declaration[n].Usage != D3DDECLUSAGE_TEXCOORD || declaration[n].UsageIndex != texCoordSet)
+                {
+                    n++;
+                }
+
+                _rpD3D9VertexDeclarationInstV2d(declaration[n].Type,
+                                                lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset,
+                                                (const RwV2d *)texCoords, resEntryHeader->totalNumVertex,
+                                                resEntryHeader->vertexStream[declaration[n].Stream].stride);
+            }
+        }
+    }
+
+    /* Tangents */
+    if ((usageFlags & rpD3D9GEOMETRYUSAGE_CREATETANGENTS) && numTexCoords > 0 &&
+        (lockedSinceLastInst & (rpGEOMETRYLOCKVERTICES | rpGEOMETRYLOCKTEXCOORDSALL)))
+    {
+        RwUInt32 n;
+
+        n = 0;
+        while (declaration[n].Usage != D3DDECLUSAGE_TANGENT || declaration[n].UsageIndex != 0)
+        {
+            n++;
+        }
+
+        _rpD3D9VertexDeclarationInstTangent(declaration[n].Type,
+                                            lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset,
+                                            geometry->morphTarget[startMorphTarget].verts,
+                                            geometry->texCoords[numTexCoords - 1], resEntryHeader,
+                                            resEntryHeader->vertexStream[declaration[n].Stream].stride);
+    }
+
+    /* Unlock the vertex buffers */
+    for (i = 0; i < numStreams; i++)
+    {
+        if (lockedVertexBuffer[i] != NULL)
+        {
+            IDirect3DVertexBuffer9_Unlock((LPDIRECT3DVERTEXBUFFER9)resEntryHeader->vertexStream[i].vertexBuffer);
+        }
+    }
+
+    return TRUE;
+}
+#endif
 
 /* FAKEMATCH (#1032): static in the SDK's object; external until D3D9AtomicDefaultInstanceCallback, its only user, is
    written, as cl doesn't emit a static nothing refers to */
