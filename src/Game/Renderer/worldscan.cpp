@@ -14,9 +14,17 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
-// Android's, and its shape: the end of the function and the order of its loops line up, at 0xae0 bytes against the
-// original's 0xb00. The registers differ from the first loop on: the original keeps Points in its argument slot and reads
-// it each time, and this keeps it in edi
+// Android's, and its shape, but for the first loop: the original copies the points down with C3 < NumPoints - 1 and
+// only then decrements NumPoints (its loop bound NumPoints - 1 kept in edi and decremented with it, NumPoints stored back
+// to its argument slot), where Android decrements first. That took it from 2284 bytes (0xae0) to 1764 (0xaf0 against
+// the original's 0xb00), with the first 0x170 bytes matching, the convex hull's loops included.
+// (na4, 2026-11-12) Left: the two edge-walking do-whiles' tests. The original works out both sides of the bitwise &
+// (neg/sbb/inc for the ==, setl for ++count < NumHullPoints, then test), with ++count in place between the Floor calls;
+// cl 13 turns this into two branches and moves the increment to the top of the loop. No change from: the two sides
+// the other way round, count++ as a statement ahead of the test (1724 bytes, 0xae0), unbracketed, (Int32) or (bool8)
+// casts of each side, !(a - b) for the ==, the result in a bool local; && gives 1331 bytes but 0xad0. The rest is
+// stack slots and registers: NumHullPoints at esp+1c and lowest spilled to esp+34 in the original, tempLeftValue and
+// tempRightValue at esp+0c and esp+10 the other way round
 void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32, Int32))
 {
     bool bFrustumPointAllreadyFound[5] = {false, false, false, false, false};
@@ -30,14 +38,13 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
         {
             if (Points[C].x == Points[C2].x && Points[C].y == Points[C2].y)
             {
-                NumPoints--;
-
-                for (C3 = C2; C3 < NumPoints; C3++)
+                for (C3 = C2; C3 < NumPoints - 1; C3++)
                 {
                     Points[C3].x = Points[C3 + 1].x;
                     Points[C3].y = Points[C3 + 1].y;
                 }
 
+                NumPoints--;
                 C2--;
             }
         }
