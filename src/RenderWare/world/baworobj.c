@@ -649,7 +649,9 @@ static void LightDestroyTies(RpLight *light)
 
 /* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it keeps the world and the
  * frame in stack slots (a 0x128 frame) and saves ebx and edi later, where cl 13 and VC6 keep the world in ebx (0x11c).
- * Under VC6, testing RpLightGetType without the type local or assigning world and lightFrame in the if don't move it. */
+ * Under VC6, testing RpLightGetType without the type local or assigning world and lightFrame in the if don't move it,
+ * nor (rwp2a) world and lightFrame initialised where they're declared, radius initialised, or every block's locals
+ * declared at the top. */
 static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
 {
     RpLight *light = (RpLight *)object;

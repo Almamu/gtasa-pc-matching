@@ -365,7 +365,8 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 
 /* Two bytes: the original reloads the row stride from its slot into edx at the end of the last loop, VC6 into ebx. It's
    static in the SDK object (storage class 3), but VC6 inlines a static into _rwD3D9DecompressDXT5, so it's external
-   here. for loops, a stride local, pImPos[i] and splitting the store don't move the register */
+   here. for loops, a stride local, pImPos[i] and splitting the store don't move the register; nor do (rwp2a) the
+   store's operands swapped, the stride step as += (width - 4), two steps or pImPos + width - 4, or &= then |= */
 void
 DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width, RwUInt32 alphazero)
 {

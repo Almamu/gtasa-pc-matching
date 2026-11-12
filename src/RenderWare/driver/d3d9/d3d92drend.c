@@ -38,7 +38,8 @@ void _rwD3D9Im2DRenderClose(void);
    hoists the store of the file static above the first test (as an extern it stays in place). And the inlined
    _rwD3D9Im2DRenderClose ends differently: the original has edx for the first Release's vtable and ecx for the second,
    and puts the epilogue inside the last `if`, with the NULL test jumping to the success path's epilogue, where cl uses
-   ecx then edx and shares one epilogue after the `if` */
+   ecx then edx and shares one epilogue after the `if`. Under VC6 (#1832) only the second remains (9 bytes); a return
+   in either arm (263 bytes) or Close's body written out in the else (the same 9) didn't fix it */
 RwBool
 _rwD3D9Im2DRenderOpen(void)
 {

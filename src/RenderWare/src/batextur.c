@@ -217,7 +217,8 @@ RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, 
 #ifdef NONMATCHING
 /* The stores' order: the original has the filter mode's byte last, after mask[0] and refCount (sharing a register with
    refCount's 1). Under VC6 this order is 4 bytes off (the filter mode's byte goes before refCount and mask[0]); all 360
-   orders of the stores after the addressing, and the filter mode set before it, got no closer. */
+   orders of the stores after the addressing, and the filter mode set before it, got no closer; nor did (rwp2a)
+   Android's order, nesting the two macros (8 bytes at best) or setting the filter bit by hand. */
 RwTexture *RwTextureCreate(RwRaster *raster)
 {
     RwTexture *texture;

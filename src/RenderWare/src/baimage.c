@@ -669,7 +669,8 @@ RwUInt8 *ImageGetScratchMem(RwInt32 size);
 /* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
    adds pathElementLength to fullname (add ebp, ebx) inside the inlined memcpy, where cl 13 and VC6 (#1832) compute it
    with a lea after it, which also rotates the registers of the next RwEngineInstance loads. A pointer local or
-   adding to the length beforehand didn't move it under cl 13 */
+   adding to the length beforehand didn't move it under cl 13, nor under VC6 (141 bytes) a destination pointer set
+   before or after the memcpy, Android's nextPathElement = NULL, or the loop's locals declared at the top (rwp2a) */
 static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
                                               void *data)
 {
