@@ -14,6 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4634b0,src/Game/Control/script.cpp,?SetMaxSeparation@CPedGroupMembership@@QAEXM@Z,matching,16,90,,,,
 4634c0,src/Game/Control/script.cpp,??1CDecisionMaker@@QAE@XZ,matching,16,90,,,,
 4634d0,src/Game/Control/script.cpp,?SetDefault@CDecisionMaker@@QAEXXZ,matching,32,90,,,,
+463520,src/Game/Control/script.cpp,?EnableStreaming@CStreaming@@SAXXZ,matching,16,90,,,,
 463540,src/Game/Control/script.cpp,??0CTaskSimpleNone@@QAE@XZ,matching,32,90,,,,
 463560,src/Game/Control/script.cpp,??1CTaskSimpleNone@@UAE@XZ,matching,16,90,,,,
 463570,src/Game/Control/script.cpp,?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,matching,80,90,837c80,32,cc,837c80
