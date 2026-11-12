@@ -22,22 +22,22 @@ void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB
 #ifdef NONMATCHING
 /* 89 bytes differ, in which operand of each multiply the x87 code loads first. static in the SDK, but the matching
    functions here need its label. Still 89 under VC6 (#1832): the source's order of each sum's terms and of each
-   product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help */
+   product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help.
+   Bracketing each product and choosing each element's term order (a per-element search over orders, bracket shapes and
+   operand swaps) takes it to 32 bytes, below: up.y and up.z still add the z product before the x one, at's x products
+   load matB first and pos.y/pos.z keep their order */
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
-    dstMat->right.x = matA->right.x * matB->right.x + matA->right.y * matB->up.x + matA->right.z * matB->at.x;
+    dstMat->right.x = ((matA->right.x * matB->right.x) + (matA->right.z * matB->at.x)) + (matA->right.y * matB->up.x);
     dstMat->right.y = matA->right.x * matB->right.y + matA->right.y * matB->up.y + matA->right.z * matB->at.y;
     dstMat->right.z = matA->right.x * matB->right.z + matA->right.y * matB->up.z + matA->right.z * matB->at.z;
-
-    dstMat->up.x = matA->up.x * matB->right.x + matA->up.y * matB->up.x + matA->up.z * matB->at.x;
-    dstMat->up.y = matA->up.x * matB->right.y + matA->up.y * matB->up.y + matA->up.z * matB->at.y;
-    dstMat->up.z = matA->up.x * matB->right.z + matA->up.y * matB->up.z + matA->up.z * matB->at.z;
-
-    dstMat->at.x = matA->at.x * matB->right.x + matA->at.y * matB->up.x + matA->at.z * matB->at.x;
-    dstMat->at.y = matA->at.x * matB->right.y + matA->at.y * matB->up.y + matA->at.z * matB->at.y;
-    dstMat->at.z = matA->at.x * matB->right.z + matA->at.y * matB->up.z + matA->at.z * matB->at.z;
-
-    dstMat->pos.x = matB->pos.x + (matA->pos.x * matB->right.x + matA->pos.y * matB->up.x + matA->pos.z * matB->at.x);
+    dstMat->up.x = ((matA->up.x * matB->right.x) + (matA->up.z * matB->at.x)) + (matA->up.y * matB->up.x);
+    dstMat->up.y = ((matA->up.x * matB->right.y) + (matA->up.z * matB->at.y)) + (matA->up.y * matB->up.y);
+    dstMat->up.z = ((matA->up.x * matB->right.z) + (matA->up.z * matB->at.z)) + (matA->up.y * matB->up.z);
+    dstMat->at.x = ((matA->at.y * matB->up.x) + (matA->at.z * matB->at.x)) + (matA->at.x * matB->right.x);
+    dstMat->at.y = ((matA->at.y * matB->up.y) + (matA->at.z * matB->at.y)) + (matA->at.x * matB->right.y);
+    dstMat->at.z = ((matA->at.y * matB->up.z) + (matA->at.z * matB->at.z)) + (matA->at.x * matB->right.z);
+    dstMat->pos.x = matB->pos.x + ((matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x));
     dstMat->pos.y = matB->pos.y + (matA->pos.x * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y);
     dstMat->pos.z = matB->pos.z + (matA->pos.x * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z);
 }
