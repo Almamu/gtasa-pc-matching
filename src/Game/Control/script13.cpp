@@ -435,6 +435,9 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
 // 93 -> 48 bytes, all the 4-byte frame now. Unchanged: 2584 without its braces and ZoneLabel at switch scope (frame
 // 0x170), ZoneLabel without pZoneName, dropping 2571's unused vecDiff, pVehicle without `= NULL` (far worse), 1-5
 // valued dummy locals.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

@@ -815,6 +815,8 @@ void CEntity::UpdateAnim()
 // The original's frame is 0x9c, here 0x6c. It calls the out-of-line CVector operators, CVector::Magnitude and max for the
 // grenade, molotov, beach ball, crane and flare branches, which inline here, and it leaves the missile's branch alone
 // during a replay (CReplay::Mode == 1). What's before those branches matches
+// Also tried (nslot, 2026-11-12): each branch's TempCoors or Temp declared at the function's top adds its 12 bytes to
+// the frame (0x78), with no closer code; the other placements and forms of the locals change nothing.
 void CEntity::PreRender()
 {
     CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);

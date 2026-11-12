@@ -4528,6 +4528,9 @@ static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): A
 // original stores 0 before the `je`). Still off (0x14 bytes short): pPad is in ebx in the original (edi here), some
 // products are in another order (DODO's rudder force: time step, magnitude, turn mass) and several CVector
 // temporaries sit at other stack slots.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                              float fThrottleControl)
 {

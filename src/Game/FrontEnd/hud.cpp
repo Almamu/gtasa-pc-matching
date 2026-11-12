@@ -1117,6 +1117,9 @@ void CHud::DrawWanted()
 // Also tried (gc8): Android's offsets set to 0.0f where they're declared (with and without the sniper branch's own
 // store), the offsets declared first, the texture first, each local in its own declaration and the zero stores apart.
 // Also tried (p2c, 2026-11-12): each repeated half-size or half-screen product bracketed at all its sites at once.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CHud::DrawCrossHairs()
 {
     CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
@@ -1718,6 +1721,9 @@ void CHud::DrawVitalStats()
 // altimeter bar's rect left first, then calls CMaths::Min for the bottom and adds 2 for the top; assigning a named CRect
 // field by field gives that order, but cl then doesn't share its slot with verts and the frame grows to 0x44.
 // (3) Register choices around the four disc quarters' rects follow from those
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CHud::DrawRadar()
 {
     if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
@@ -2228,6 +2234,9 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
 // Close but not matching: the original has a 0xf0 frame where this has 0xec, pushes ebp only before the counter loop
 // (cl here pushes it first and keeps 1 in it), and its loop clearing CounterOnLastFrame walks pointers without the
 // lea padding
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CHud::DrawMissionTimers()
 {
     char string[200];

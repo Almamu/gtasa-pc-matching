@@ -1475,6 +1475,9 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 // in an argument's home: it packs those block locals into the slots of this, pWeaponInfo and pPlayerPed, which the
 // original keeps to themselves. Copying all or some of the arguments into locals, 4 to 60 struct declarations ahead
 // of it and compiling it with each other draft of the file all gave the same bytes.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
                              CColPoint *pColPoint, int nIncrementalHit)
 {

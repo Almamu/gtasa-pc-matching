@@ -1980,6 +1980,9 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
 // two flags, 1867's screen-height factor and 1873's two distances. Declaration order and block scope changed
 // nothing; which variables are shared between cases moves them all (1854's own CentreVec put every frame-sized
 // local where the original has it)
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
