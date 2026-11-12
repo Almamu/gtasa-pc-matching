@@ -392,10 +392,15 @@ RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTarge
 #ifdef NONMATCHING
 /* Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the geometry's distinct textures,
  * rasters and pipelines, which this counts in three lists as big as its material list, as RpWorldUnlock does.
- * Draft: the same code but for registers and the frame. The original keeps geometry in ebx, the build mesh in ebp
- * until the loop, then the texture index in edi and the raster in ebp, with all three counts in stack slots (a 0x24
- * frame); cl keeps geometry in ebp, the build mesh in ebx and the texture count in edi, and spills the raster (0x28).
- * The order of the declarations, and a static helper for the loop as RpWorldUnlock's draft has, change nothing useful. */
+ * Draft under VC6 (100 instructions of 203 off, by nd.py). The nested `if (buildMesh)` and `if (newMesh)` with one
+ * `return NULL` at the end give the original's layout: the failures share the NULL epilogue at the end, the mesh store
+ * falls into the `return geometry` one (an early `return NULL` for the build mesh got its own epilogue: 117 off).
+ * What's left is registers and the frame: the original keeps geometry in ebx, the build mesh in ebp until the loop,
+ * then the texture index in edi and the raster in ebp, with all three counts in stack slots (a 0x24 frame); VC6 keeps
+ * geometry in ebp, the build mesh in ebx and the texture count in edi, and spills the raster (0x28). VC6 gives the same
+ * bytes whatever the declaration order or place, with a static find-or-add helper for the three loops, and with an
+ * early `return geometry`; `raster = texture ? texture->raster : NULL` keeps the raster in a register but drops the
+ * original's `xor ebp, ebp` (88 off, 14 bytes short); Android's ?: for the strip flag is branchless (98 off). */
 RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 {
     RwUInt16 numTextures = 0;
@@ -408,11 +413,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
         RpMeshHeader *newMesh;
 
         buildMesh = _rpBuildMeshCreate(geometry->numTriangles);
-        if (!buildMesh)
+        if (buildMesh)
         {
-            return NULL;
-        }
-
         if (geometry->matList.numMaterials > 0)
         {
             RwInt32 size = geometry->matList.numMaterials * sizeof(void *);
@@ -493,13 +495,17 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
         {
             newMesh = _rpMeshOptimise(buildMesh, 0);
         }
-        if (!newMesh)
+        if (newMesh)
         {
-            _rpBuildMeshDestroy(buildMesh);
-            return NULL;
+            geometry->mesh = newMesh;
+
+            return geometry;
         }
 
-        geometry->mesh = newMesh;
+        _rpBuildMeshDestroy(buildMesh);
+        }
+
+        return NULL;
     }
 
     return geometry;
