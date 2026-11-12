@@ -1421,6 +1421,8 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 }
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) Also no change: all gen.py generators (176 variants: tail shapes, else wraps, swaps, moves, call
+// brackets) and the second Get written as `m_pPointRoute->m_routePoints[index]` at any subset of sites: the lea stays.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the lea stays.
 // (ntiny, 2026-11-12) The base is picked by cl's own operand order (see ProcessAnimGroups in PlayerPed.cpp): the

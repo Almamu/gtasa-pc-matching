@@ -435,6 +435,9 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 }
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) Also no change: nr2's pg3 parentheses search (assignments, call arguments and their product
+// terms), brackets round every call of each callee, `T x; x = e;` for both CVectors, and adjacent swaps: 4 normalised
+// instructions.
 // Also tried (tiny3, 2026-11-12, 180 variants): the volume byte as is, `(float)` or `(Int32)`; CMaths::Log10, log10,
 // log10f, `(float)log10`; six spellings of the argument (double `0.75 / 20.0`, `0.25f`, a `(float)` on the unsigned
 // LightningDuration, brackets); the volume first or last: 4 normalised instructions at best, the same schedule.

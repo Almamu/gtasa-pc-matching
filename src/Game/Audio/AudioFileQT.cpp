@@ -296,6 +296,8 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) Also no change: `long err` for the whole function (8 off), `track == NULL`, and an if/else for
+// the media test (19 off).
 // Also tried (tiny3, 2026-11-12): what gives `mov eax, 0xfffff827` is a returned variable merged from two arms
 // (`if (!track) result = invalidTrack; else {...; result = err;} return result;`), but then the last return becomes
 // `mov eax, esi` where the original has `mov ax, si` (8 off). Also no change: `OSErr err = noErr`, Track/Media

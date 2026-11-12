@@ -1081,6 +1081,9 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 }
 
 #ifdef NONMATCHING
+// (tiny6, 2026-11-12) Also no change: testing the flag twice (`if (bResync && m_pPrimaryTaskAllocator) ... else if
+// (bResync)`, the same with `&& !m_pPrimaryTaskAllocator`, a nested second test, two separate ifs: 1 to 6 off),
+// brackets round every call of each callee, and gen.py's tail/else/flip/sink/hoist/swap/move/loopinc generators.
 // 2 bytes off: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this sets al
 // first (#56). The second GetEventType comparison loads the two events in the original's order with the base events
 // in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
