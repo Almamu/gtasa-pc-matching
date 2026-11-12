@@ -106,6 +106,9 @@ RwBool RwResourcesFreeResEntry(RwResEntry *entry)
 }
 
 #ifdef NONMATCHING
+/* (rw3b) Under VC6 (86 bytes): the lists initialised at their declarations in either order, a rwResources pointer,
+   the two reads the other way round and a temporary for the swap don't stop VC6 keeping RwEngineInstance and the
+   offset in esi/edi across the empty-list path; the two last stores the other way round are 84 */
 /* The original loads RwEngineInstance and the module's offset into scratch registers and loads them again where the
    two paths join. cl 13 keeps them in esi and edi, loading them again only on the path that writes the lists, so the
    prologue and the registers differ. The order of the reads, a pointer to the globals and the shape of the ifs made

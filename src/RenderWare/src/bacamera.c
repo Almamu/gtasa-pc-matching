@@ -87,6 +87,8 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 }
 
 #ifdef NONMATCHING
+/* (rw3b) A per-site search over every RwV3dDotProduct here (all six term orders, three bracket shapes, operands
+   swapped) leaves the 23 bytes unchanged: VC6 orders these terms itself */
 /* 23 bytes off under VC6: the operands of three products in the dot products (plane 0's x and z terms, and one in plane
  * 4) are loaded the other way round, which no order of RwV3dDotProduct's arguments changes. The corners and planes
  * through locals (as CameraBuildParallelClipPlanes) and the far corner through farCorner give the original's size
