@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+690b00,src/Game/Task/TaskSecondary.cpp,?GetFacialType@CTaskSimpleFacial@@QAEHXZ,matching,16,90,,,,
 690b10,src/Game/Task/TaskSecondary.cpp,?GetIsFinished@CTaskSimpleHoldEntity@@QAE_NXZ,matching,16,90,,,,
 690b20,src/Game/Task/TaskSecondary.cpp,?GetTimeToAttach@CTaskSimplePickUpEntity@@QAEMXZ,matching,16,90,,,,
 690b30,src/Game/Task/TaskSecondary.cpp,?GetTargetOffset@CTaskSimplePickUpEntity@@QAEPAVCVector@@XZ,matching,16,90,,,,

@@ -5,6 +5,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62eba0,src/Game/Task/TaskBasic.cpp,?GetTimeElapsed@CTaskTimer@@QBEHXZ,matching,32,90,,,,
 62ebc0,src/Game/Task/TaskBasic.cpp,?Stop@CTaskTimer@@QAEXXZ,matching,32,90,,,,
 62ebe0,src/Game/Task/TaskBasic.cpp,?CollectBusFare@CPlayerPed@@QAEXXZ,matching,16,90,,,,
+62ebf0,src/Game/Task/TaskBasic.cpp,?GetBus@CTaskSimpleWaitForBus@@QBEPAVCVehicle@@XZ,matching,16,90,,,,
 62ec00,src/Game/Task/TaskBasic.cpp,?Register@CTaskComplexSequence@@QAEXXZ,matching,16,90,,,,
 62ec10,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleIKChain@@QAE@XZ,matching,32,90,,,,
 62ec30,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleIKChain@@UBEHXZ,matching,16,90,,,,
