@@ -34,9 +34,7 @@ extern RwInt32 _rwTextureFreeListPreallocBlocks;
 extern RwInt32 _rwTexDictionaryFreeListBlockSize;
 extern RwInt32 _rwTexDictionaryFreeListPreallocBlocks;
 
-/* FAKEMATCH (#763): static in the SDK's object, but cl keeps a static whose address isn't taken in a register across stores
-   the original reloads it after */
-extern RwModuleInfo textureModule;
+static RwModuleInfo textureModule;
 
 /* Declared only, with alias rows, as the freelists and the dummy dictionary have no names in the asm */
 extern RwFreeList _rwTextureFreeList;
@@ -173,10 +171,6 @@ const RwTexDictionary *RwTexDictionaryForAllTextures(const RwTexDictionary *dict
     return dict;
 }
 
-#ifdef NONMATCHING
-/* The original saves esi and edi on entry, as in
-   docs/symptoms/2026-11-06-1549-renderwares-compiler-saves-registers-and-returns-differently.md, where cl saves esi only
-   once past the test of the current dictionary. Calling RwTexDictionaryForAllTextures didn't change that. */
 RwBool RwTexDictionaryDestroy(RwTexDictionary *dict)
 {
     RwLLLink *cur;
@@ -209,7 +203,6 @@ RwBool RwTexDictionaryDestroy(RwTexDictionary *dict)
 
     return TRUE;
 }
-#endif
 
 RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, void *pData)
 {
@@ -236,8 +229,9 @@ RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, 
 }
 
 #ifdef NONMATCHING
-/* The stores' order: the original has the filter mode's byte last, sharing a register with refCount's 1, then the push of the
-   registry straight after the addressing's. Fifteen orders of these statements got no closer than 11 bytes. */
+/* The stores' order: the original has the filter mode's byte last, after mask[0] and refCount (sharing a register with
+   refCount's 1). Under VC6 this order is 4 bytes off (the filter mode's byte goes before refCount and mask[0]); all 360
+   orders of the stores after the addressing, and the filter mode set before it, got no closer. */
 RwTexture *RwTextureCreate(RwRaster *raster)
 {
     RwTexture *texture;
@@ -248,11 +242,11 @@ RwTexture *RwTextureCreate(RwRaster *raster)
         texture->filterAddressing = 0;
         texture->raster = raster;
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);
-        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         texture->dict = NULL;
         texture->name[0] = 0;
-        texture->mask[0] = 0;
+        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         texture->refCount = 1;
+        texture->mask[0] = 0;
         _rwPluginRegistryInitObject(&textureTKList, texture);
     }
 
@@ -349,9 +343,7 @@ RwTexDictionary *RwTexDictionaryGetCurrent(void)
     return RWTEXTUREGLOBAL(currentTexDict);
 }
 
-#ifdef NONMATCHING
-/* The original copies mipLevel's slot to itself before the tail jump (`mov ecx, [esp + 0xc]`, `mov [esp + 0xc], ecx`), where
-   cl leaves it alone */
+/* The original copies mipLevel's slot to itself before the tail jump (`mov ecx, [esp + 0xc]`, `mov [esp + 0xc], ecx`) */
 RwBool RwTextureGenerateMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 format)
 {
     if (RWTEXTUREGLOBAL(mipmapNameFunc))
@@ -361,7 +353,6 @@ RwBool RwTextureGenerateMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLe
 
     return FALSE;
 }
-#endif
 
 RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
                                 RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
@@ -567,8 +558,9 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
 }
 
 /* A draft, kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which cl would otherwise
-   drop. The original's size, 7 bytes off: the first failure's return NULL jumps to the last failure's copy, where the
-   original keeps its own in place, as with RwTextureStreamRead (docs/decompiling.md's 9044 rows) */
+   drop. Under VC6 one byte is left: for the texDictList's prev store, the original loads the module's offset into ecx and
+   RwEngineInstance into edx (lea eax, [edx + ecx]), VC6 the other way round. Swapping the sum, a local for the list, the
+   list's two stores written out, the numInstances++ moved above it and == NULL tests didn't move it */
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     textureModule.globalsOffset = offset;
@@ -714,12 +706,8 @@ RwTexture *TextureDefaultFind(const RwChar *name)
 }
 #endif
 
-#ifdef NONMATCHING
 /* Static in the SDK's object. Every level sharing the first level's palette keeps it: a difference sets mipLevel past
-   any level count, which ends both loops and fails the test after them. 10 bytes short, in register allocation: the
-   original keeps the first palette in esi and mipLevel on the stack, rereading totalMipLevels each pass; cl keeps
-   mipLevel in esi and the palette on the stack. Declaring pal1 outside the loop, or the palette test as an if/else, gives
-   the same code */
+   any level count, which ends both loops and fails the test after them */
 RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipArray, RwInt32 totalMipLevels,
                         RwInt32 logpalsize)
 {
@@ -794,7 +782,6 @@ RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipA
 
     return TRUE;
 }
-#endif
 
 #ifdef NONMATCHING
 /* 0x17 bytes short, in the register saves and epilogues: the original saves ebx, ebp, esi and edi on entry, keeps
@@ -950,7 +937,6 @@ RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImag
 }
 #endif
 
-#ifdef NONMATCHING
 #define rwTEXTUREMIPMAPNAMELENGTH 256
 
 /* RenderWare's bounded string copy, as RwTextureSetName has it */
@@ -964,38 +950,38 @@ RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImag
         }                                                                                                              \
     }
 
-/* Inlined in both places, so a macro here: its failures skip the rest, as the result isn't used */
-#define PalettizeImage(_image, _depth)                                                                                 \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        RwRGBA palette[256];                                                                                           \
-        RwImage *palImage;                                                                                             \
-        RwPalQuant palQuant;                                                                                           \
-                                                                                                                       \
-        if (!RwPalQuantInit(&palQuant))                                                                                \
-        {                                                                                                              \
-            break;                                                                                                     \
-        }                                                                                                              \
-                                                                                                                       \
-        RwPalQuantAddImage(&palQuant, *(_image), 1.0f);                                                                \
-        RwPalQuantResolvePalette(palette, 1UL << (_depth), &palQuant);                                                 \
-                                                                                                                       \
-        palImage = RwImageCreate((*(_image))->width, (*(_image))->height, (_depth));                                   \
-        if (!palImage)                                                                                                 \
-        {                                                                                                              \
-            break;                                                                                                     \
-        }                                                                                                              \
-                                                                                                                       \
-        RwImageAllocatePixels(palImage);                                                                               \
-        RwPalQuantMatchImage(palImage->cpPixels, palImage->stride, palImage->depth, FALSE, &palQuant, *(_image));      \
-        memcpy(palImage->palette, palette, sizeof(RwRGBA) * (1UL << (_depth)));                                        \
-                                                                                                                       \
-        RwImageDestroy(*(_image));                                                                                     \
-        *(_image) = palImage;                                                                                          \
-                                                                                                                       \
-        RwPalQuantTerm(&palQuant);                                                                                     \
-                                                                                                                       \
-    } while (0)
+/* Inlined in both places */
+static RwBool PalettizeImage(RwImage **image, RwInt32 depth)
+{
+    RwRGBA palette[256];
+    RwImage *palImage;
+    RwPalQuant palQuant;
+
+    if (!RwPalQuantInit(&palQuant))
+    {
+        return FALSE;
+    }
+
+    RwPalQuantAddImage(&palQuant, *image, 1.0f);
+    RwPalQuantResolvePalette(palette, 1UL << depth, &palQuant);
+
+    palImage = RwImageCreate((*image)->width, (*image)->height, depth);
+    if (!palImage)
+    {
+        return FALSE;
+    }
+
+    RwImageAllocatePixels(palImage);
+    RwPalQuantMatchImage(palImage->cpPixels, palImage->stride, palImage->depth, FALSE, &palQuant, *image);
+    memcpy(palImage->palette, palette, sizeof(RwRGBA) * (1UL << depth));
+
+    RwImageDestroy(*image);
+    *image = palImage;
+
+    RwPalQuantTerm(&palQuant);
+
+    return TRUE;
+}
 
 /* Static in the SDK's object. The original inlines PalettizeImage in both places */
 RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwInt32 format,
@@ -1105,6 +1091,7 @@ RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwI
     return image;
 }
 
+#ifdef NONMATCHING
 /* Static in the SDK's object */
 RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
 {

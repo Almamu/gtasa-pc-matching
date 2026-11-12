@@ -82,10 +82,6 @@ RwBBox *RwBBoxAddPoint(RwBBox *boundBox, const RwV3d *vertex)
     return boundBox;
 }
 
-#ifdef NONMATCHING
-/* The SDK's babbox.obj has the game's bytes. Its compiler gives each return FALSE its own xor eax, eax and ret, where cl
- * sends them all to one; a single condition with a result local didn't help
- * (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*) */
 RwBool RwBBoxContainsPoint(const RwBBox *boundBox, const RwV3d *vertex)
 {
     if (boundBox->inf.x > vertex->x)
@@ -115,4 +111,3 @@ RwBool RwBBoxContainsPoint(const RwBBox *boundBox, const RwV3d *vertex)
 
     return TRUE;
 }
-#endif

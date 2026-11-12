@@ -334,10 +334,6 @@ _rwD3D9DynamicVertexBufferManagerForceDiscard(void)
 void
 RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer);
 
-#ifdef NONMATCHING
-/* The original loads DynamicVertexBufferList into esi on entry and loads it again after each inlined
-   RwD3D9DynamicVertexBufferDestroy stores through an entry, where cl, knowing nothing reaches the file static, reads it
-   once per search and never again. As an extern cl reads it in the loop instead */
 void
 _rwD3D9DynamicVertexBufferRelease(void)
 {
@@ -381,7 +377,6 @@ _rwD3D9DynamicVertexBufferRelease(void)
         }
     }
 }
-#endif
 
 static RwBool D3D9DynamicVertexBufferManagerCreate(void);
 
@@ -440,7 +435,7 @@ D3D9DynamicVertexBufferManagerCreate(void)
             OffSetDynamicVertexBufferManager[n] = 0;
             SizeDynamicVertexBufferManager[n] = DYNAMIC_VERTEX_BUFFER_MANAGER_SIZE;
 
-            if (!RwD3D9DynamicVertexBufferCreate(DYNAMIC_VERTEX_BUFFER_MANAGER_SIZE,
+            if (!RwD3D9DynamicVertexBufferCreate(SizeDynamicVertexBufferManager[n],
                                                  (void **)&DynamicVertexBufferManager[n]))
             {
                 return FALSE;
@@ -452,7 +447,7 @@ D3D9DynamicVertexBufferManagerCreate(void)
         OffSetDynamicVertexBufferManager[0] = 0;
         SizeDynamicVertexBufferManager[0] = DYNAMIC_VERTEX_BUFFER_MANAGER_SIZE;
 
-        if (!RwD3D9DynamicVertexBufferCreate(DYNAMIC_VERTEX_BUFFER_MANAGER_SIZE,
+        if (!RwD3D9DynamicVertexBufferCreate(SizeDynamicVertexBufferManager[0],
                                              (void **)&DynamicVertexBufferManager[0]))
         {
             return FALSE;
@@ -683,9 +678,6 @@ _rwD3D9VertexBufferManagerOpen(void)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* As in _rwD3D9DynamicVertexBufferRelease: the original loads DynamicVertexBufferList again after each inlined
-   RwD3D9DynamicVertexBufferDestroy stores through an entry, where cl keeps it in ecx */
 void
 _rwD3D9VertexBufferManagerClose(void)
 {
@@ -784,4 +776,3 @@ _rwD3D9VertexBufferManagerClose(void)
         StrideFreeList = NULL;
     }
 }
-#endif

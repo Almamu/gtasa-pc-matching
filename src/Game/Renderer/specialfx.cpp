@@ -1840,6 +1840,7 @@ UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 // terms in the source moves the difference to other vertices
 // Also tried (nr2): the colour after the position, a vertex pointer local, each product's operands swapped, 1-8
 // valued dummy locals, an extern for TrafficLightsUp ahead of the arrays, and the parentheses searches incl. 1-4 levels.
+// Also tried (p2d): a CBrightLight * for the light, the two table values in float locals (either order): 62 to 664 bytes.
 void CBrightLights::Render()
 {
     UInt8 CurrentType;

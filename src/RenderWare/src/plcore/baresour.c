@@ -215,12 +215,6 @@ RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwIn
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* One byte differs: the original loads the module's offset into edx and RwEngineInstance into eax for `lea esi,
-   [edx + eax]`, and cl 13 swaps the two registers. Returning from the first branch gets the original's registers but
-   gives each path a return of its own, without the pushes ahead of the test. Still so at /d2inlS100, and writing the
-   sum the other way round or reading the offset into a local first changes nothing. Android's if (numInstances) puts
-   the longer branch first, which is further off (172 bytes) */
 RwBool RwResourcesSetArenaSize(RwUInt32 size)
 {
     rwResources *res;
@@ -228,37 +222,35 @@ RwBool RwResourcesSetArenaSize(RwUInt32 size)
     if (!resourcesModule.numInstances)
     {
         RWSRCGLOBAL(resArenaInitSize) = size;
+        return TRUE;
     }
-    else
+
+    res = &RWRESOURCESGLOBAL(res);
+
+    res->maxSize = size;
+
+    /* empty the arena and make its heap again at the new size */
+    RwResourcesEmptyArena();
+    _rwResHeapClose(res->memHeap);
+    RwFree(res->memHeap);
+
+    res->memHeap = RwMalloc(size, rwID_RESOURCESMODULE | rwMEMHINTDUR_EVENT);
+    if (!res->memHeap)
     {
-        res = &RWRESOURCESGLOBAL(res);
+        res->maxSize = 0;
+        RWERRORCORE((E_RW_NOMEM, size));
+        return FALSE;
+    }
 
-        res->maxSize = size;
-
-        /* empty the arena and make its heap again at the new size */
-        RwResourcesEmptyArena();
-        _rwResHeapClose(res->memHeap);
+    if (!_rwResHeapInit(res->memHeap, size))
+    {
         RwFree(res->memHeap);
-
-        res->memHeap = RwMalloc(size, rwID_RESOURCESMODULE | rwMEMHINTDUR_EVENT);
-        if (!res->memHeap)
-        {
-            res->maxSize = 0;
-            RWERRORCORE((E_RW_NOMEM, size));
-            return FALSE;
-        }
-
-        if (!_rwResHeapInit(res->memHeap, size))
-        {
-            RwFree(res->memHeap);
-            RWERRORCORE((E_RW_INSUFFICIENTRESOURCES, 0));
-            return FALSE;
-        }
+        RWERRORCORE((E_RW_INSUFFICIENTRESOURCES, 0));
+        return FALSE;
     }
 
     return TRUE;
 }
-#endif
 
 RwInt32 RwResourcesGetArenaSize(void)
 {

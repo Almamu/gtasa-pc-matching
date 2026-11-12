@@ -68,11 +68,6 @@ RpLight *RpLightSetColor(RpLight *light, const RwRGBAReal *color)
     return light;
 }
 
-/* The SDK's balight.obj (rpworld.lib) has the game's bytes. This differs from them only in the x > 0.5 branch, where
- * the original keeps s on the stack with fld st(0) and fstp to the union, and cl stores it with one fst. With
- * -light->minusCosAngle given to the macro straight away, as Android does, cl evaluates it more than once instead of
- * keeping it in the argument's slot as the original does. */
-#ifdef NONMATCHING
 RwReal RpLightGetConeAngle(const RpLight *light)
 {
     RwReal result;
@@ -82,7 +77,6 @@ RwReal RpLightGetConeAngle(const RpLight *light)
 
     return result;
 }
-#endif
 
 RpLight *RpLightSetConeAngle(RpLight *light, RwReal angle)
 {
@@ -152,10 +146,6 @@ RwUInt32 RpLightStreamGetSize(const RpLight *light)
     return size;
 }
 
-/* The SDK's balight.obj (rpworld.lib) has the game's bytes. Its compiler gives each of the three failed calls an
- * epilogue of its own, returning the zero the call left in eax, while cl sends them all to one that does xor eax, eax
- * (as in bamatlst's _rpMaterialListStreamWrite). The code is otherwise the same. */
-#ifdef NONMATCHING
 const RpLight *RpLightStreamWrite(const RpLight *light, RwStream *stream)
 {
     _rpLight lite;
@@ -198,13 +188,9 @@ const RpLight *RpLightStreamWrite(const RpLight *light, RwStream *stream)
 
     return light;
 }
-#endif
 
-/* FAKEMATCH (#563): stream is copied for nothing but to free its argument slot for size, which is where the original
- * (and the SDK's balight.obj) keeps it, and cl gives it a slot of its own otherwise (a 0x28 frame against 0x24) */
-RpLight *RpLightStreamRead(RwStream *streamArg)
+RpLight *RpLightStreamRead(RwStream *stream)
 {
-    RwStream *stream = streamArg;
     RwUInt32 size;
     RwUInt32 version;
 
@@ -279,11 +265,6 @@ RpLight *RpLightStreamRead(RwStream *streamArg)
     }
 }
 
-/* The SDK's balight.obj (rpworld.lib) has the game's bytes. As in RpLightStreamRead, its compiler keeps size in the
- * stream argument's slot, so it pushes ebx and esi in the prologue, where cl does push ecx for size and pushes esi
- * after the first call. It also pops edi before the je after RwStreamRead, where cl branches first. Copying
- * stream into a local, as RpLightStreamRead does, frees the slot, but esi still goes on after the first return. */
-#ifdef NONMATCHING
 RpLightChunkInfo *_rpLightChunkInfoRead(RwStream *stream, RpLightChunkInfo *lightChunkInfo, RwInt32 *bytesRead)
 {
     RwUInt32 size, readSize;
@@ -313,7 +294,6 @@ RpLightChunkInfo *_rpLightChunkInfoRead(RwStream *stream, RpLightChunkInfo *ligh
 
     return lightChunkInfo;
 }
-#endif
 
 RwBool RpLightDestroy(RpLight *light)
 {

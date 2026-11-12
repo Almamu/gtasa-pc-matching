@@ -15,7 +15,9 @@ public:
     static void SetRandomSeed(uint32 seed) { srand(seed); }
     static int32 GetRandomNumber16() { return rand() & 0xffff; }
     static int32 GetRandomNumber() { return rand(); }
-    static bool GetRandomTrueFalse() { return GetRandomNumber() < RAND_MAX / 2; }
+    // PC's test (Android's is `& 1`). As a ternary every caller matches, and CFireManager::Update inlines its call
+    // (#1261); as a bare comparison it calls an out-of-line copy there
+    static bool GetRandomTrueFalse() { return GetRandomNumber() < RAND_MAX / 2 ? true : false; }
     static float GetRandomNumberInRange(float min, float max)
     {
         float num = GetRandomNumber() / 32767.0f;

@@ -59,9 +59,6 @@ static int SortVertsByMaterialCB(const void *data1, const void *data2)
 }
 #endif
 
-#ifdef NONMATCHING
-/* The SDK's object (48 build 9044) keeps the loop over a triangle's three vertices, which cl 13 unrolls, and keeps
- * sumOfMeshVertIndexRanges in a stack slot (push ecx) where cl gives it edi. */
 const RpGeometry *RpGeometryIsCorrectlySorted(const RpGeometry *geometry, RwBool *result)
 {
     RxMatIndexBounds *matIndexBounds;
@@ -113,11 +110,15 @@ const RpGeometry *RpGeometryIsCorrectlySorted(const RpGeometry *geometry, RwBool
         RwFree(matIndexBounds);
     }
 
-    *result = (sumOfMeshVertIndexRanges <= geometry->numVertices);
+    if (sumOfMeshVertIndexRanges > geometry->numVertices)
+    {
+        *result = FALSE;
+        return geometry;
+    }
+    *result = TRUE;
 
     return geometry;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Calls, hints and branches are the SDK object's (48 build 9044), which inlines SortVertsByMaterialCB's tests in the

@@ -8,13 +8,11 @@
 #define rwFIXEDONE 0x10000 /* 1 in 16.16 fixed point (Android's name, not the original's (unconfirmed)) */
 
 #ifdef NONMATCHING
-/* Drafts: the SDK's baresamp.obj has the game's bytes, but its compiler and cl 13 differ all through these.
-   ImageResampleGetSpan: cl 13 gives the static function a register calling convention (its callers pass _nEndX and _nY
-   in edx and ecx); made non-static it follows the original for 0x50 bytes, then the original keeps nArea in a stack slot
-   (fst) and schedules the x87 code differently.
-   RwImageResample: the original's frame is 0x70 bytes against 0x2c, with ImageResampleGetAvgPixel inlined differently.
-   RwImageCreateResample: the original saves ebx, esi and edi on entry, where cl 13 saves ebx and esi only once the
-   source's depth is tested, and the original shares the cleanup for a failed RwImageCreate of ipUse */
+/* Drafts. ImageResampleGetSpan: VC6 (#1832) gives the original's code but for nArea, which the original also stores
+   in a stack slot (fst) and reloads for the last scale, where VC6 keeps it on the x87 stack, so the else arm's x87 code
+   is laid out differently.
+   RwImageResample: with rwplcore.h's RwRealToFixed and RwRGBAFromRwRGBAReal it's 0x40a bytes against 0x420, its frame
+   0x6c against 0x70 and the registers of the first loads differ. */
 static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixed _nEndX, RwFixed _nY,
                                  RwRGBAReal *_rrpCol)
 {
@@ -59,9 +57,8 @@ static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixe
     RwRGBARealScale(_rrpCol, _rrpCol, nScale);
 }
 
-/* the original inlines this into RwImageResample, and it has no address of its own, so the draft has to as well (cl 13
-   doesn't on its own) */
-static __forceinline void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, RwFixed _nXEnd, RwFixed _nYStart,
+/* the original inlines this into RwImageResample, and it has no address of its own (VC6 does so by itself) */
+static void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, RwFixed _nXEnd, RwFixed _nYStart,
                                      RwFixed __nYEnd, RwRGBAReal *_rrpCol)
 {
     RwReal nArea;
@@ -118,8 +115,9 @@ RwImage *RwImageResample(RwImage *dstImage, const RwImage *srcImage)
 
     dstImage->flags |= (srcImage->flags & rwIMAGEGAMMACORRECTED);
 
-    nXDelta = (RwInt32)(((RwReal)srcWidth / (RwReal)dstWidth) * ((RwReal)65536));
-    nYDelta = (RwInt32)(((RwReal)srcHeight / (RwReal)dstHeight) * ((RwReal)65536));
+    /* rwplcore.h's RwRealToFixed (int32fromreal), where Android casts */
+    nXDelta = RwRealToFixed((RwReal)srcWidth / (RwReal)dstWidth);
+    nYDelta = RwRealToFixed((RwReal)srcHeight / (RwReal)dstHeight);
 
     nYPos = 0;
     for (nY = 0; nY < dstHeight; nY++)
@@ -133,18 +131,8 @@ RwImage *RwImageResample(RwImage *dstImage, const RwImage *srcImage)
 
             ImageResampleGetAvgPixel(srcImage, nXPos, nXPos + nXDelta - 1, nYPos, nYPos + nYDelta - 1, &rrCol);
 
-            {
-                RwInt32 quantize;
-
-                quantize = (RwInt32)(rrCol.red * ((RwReal)255) + ((RwReal)0.5));
-                rpDstSpan[nX].red = (RwUInt8)quantize;
-                quantize = (RwInt32)(rrCol.green * ((RwReal)255) + ((RwReal)0.5));
-                rpDstSpan[nX].green = (RwUInt8)quantize;
-                quantize = (RwInt32)(rrCol.blue * ((RwReal)255) + ((RwReal)0.5));
-                rpDstSpan[nX].blue = (RwUInt8)quantize;
-                quantize = (RwInt32)(rrCol.alpha * ((RwReal)255) + ((RwReal)0.5));
-                rpDstSpan[nX].alpha = (RwUInt8)quantize;
-            }
+            /* rwplcore.h's macro, whose RwInt32FromRealMacro is int32fromreal's fistp, where Android casts */
+            RwRGBAFromRwRGBAReal(&rpDstSpan[nX], &rrCol);
 
             nXPos += nXDelta;
         }
@@ -154,6 +142,7 @@ RwImage *RwImageResample(RwImage *dstImage, const RwImage *srcImage)
 
     return dstImage;
 }
+#endif
 
 RwImage *RwImageCreateResample(const RwImage *srcImage, RwInt32 width, RwInt32 height)
 {
@@ -216,4 +205,3 @@ RwImage *RwImageCreateResample(const RwImage *srcImage, RwInt32 width, RwInt32 h
 
     return dstImage;
 }
-#endif
