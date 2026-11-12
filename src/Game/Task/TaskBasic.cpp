@@ -2785,40 +2785,25 @@ CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-// Also tried (gp3b, 2026-11-12, batch variants, ~70 compiled): every gen.py generator that applies (else forms, call
-// brackets, 1-8 valued-locals probes) and the walk or the default case's arguments spelled 28 ways (the effect cast,
-// `&*`, `+ 0`; NULL, 0, `(CPed *)`/`(CEntity *)` NULL or 0): cl canonicalises them all, still `mov ecx, eax` before
-// `push esi` (2 off). The original numbers the `new`s' EH states walk 0, run 1, sprint 2, default 3, so the source
-// order is the draft's.
-// (ntiny, 2026-11-12) What decides it, from small tests: cl puts `mov ecx, eax` ahead of the last push only in a
-// constructor call it shares between two identical `new A(p, 0)` blocks; a lone call, or two calls whose first argument
-// differs, get the original's `push esi; mov ecx, eax`. The original shares the block yet has the lone call's order.
-// Also no change: a cast on either effect, (CEntity *)NULL in the walk case, the walk case's task in a local, the walk
-// case dropped or put with the default (136 bytes).
-// Draft, but outside #ifdef NONMATCHING: cl only emits CTaskComplexUseEffectRunning/Sprinting's out-of-line copies
-// (636780-636930) for this function's `new`s, so the matching build has to compile it. It differs only in the block
-// the walk and default cases share, where the original pushes pClosestFreeScriptedEffect before `mov ecx, eax` and
-// this has them the other way round; a result local with breaks and a CEntity local for NULL changed nothing.
-// (nearmiss3) Nor did dropping the default, `default: break;` with the return after the switch, `(CEntity *)NULL`, a
-// local for m_iMoveState, or the walk case's task in a local.
-// (p2f) Nor the default's task through a local, `default: break;` then the return, 0 for the entity in both
 CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed *pPed)
 {
     C2dEffect *pClosestFreeScriptedEffect = ComputeClosestFreeScriptedEffect(*pPed);
-    if (!pClosestFreeScriptedEffect)
-        return NULL;
-    g_InterestingEvents.Add(CInterestingEvents::EPedUsingAttractor, pPed);
-    switch (m_iMoveState)
+    if (pClosestFreeScriptedEffect)
     {
-    case PEDMOVE_WALK:
-        return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
-    case PEDMOVE_RUN:
-        return new CTaskComplexUseEffectRunning(pClosestFreeScriptedEffect, NULL);
-    case PEDMOVE_SPRINT:
-        return new CTaskComplexUseEffectSprinting(pClosestFreeScriptedEffect, NULL);
-    default:
-        return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
+        g_InterestingEvents.Add(CInterestingEvents::EPedUsingAttractor, pPed);
+        switch (m_iMoveState)
+        {
+        case PEDMOVE_WALK:
+            return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
+        case PEDMOVE_RUN:
+            return new CTaskComplexUseEffectRunning(pClosestFreeScriptedEffect, NULL);
+        case PEDMOVE_SPRINT:
+            return new CTaskComplexUseEffectSprinting(pClosestFreeScriptedEffect, NULL);
+        default:
+            return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
+        }
     }
+    return NULL;
 }
 
 const int CTaskSimpleWaitForPizza::ms_iPizzaWaitTime = 2000;
