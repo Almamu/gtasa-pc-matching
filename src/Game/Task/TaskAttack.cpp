@@ -626,6 +626,9 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     return NULL;
 }
 
+// Also tried (tiny3, 2026-11-12): 0-23 valued `int` locals after HealthBefore, 1-12 before it, after fStrikeDamage or
+// after weaponType, and 1-8 valued float locals, with `mass * damage * c` and Android's `damage * (mass * c)`: always
+// 6. The operand order here doesn't follow the valued-locals count.
 // Also tried (gp3b, 2026-11-12, batch variants, ~110 compiled): every gen.py generator (else forms, arm flips,
 // sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round every call of each callee, 1-8 valued-locals
 // probes) and every combination of: a pHandling or fMass local, the damage in its own local, `mass * (damage * c)`,

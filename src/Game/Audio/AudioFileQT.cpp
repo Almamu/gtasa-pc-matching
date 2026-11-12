@@ -296,6 +296,11 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// Also tried (tiny3, 2026-11-12): what gives `mov eax, 0xfffff827` is a returned variable merged from two arms
+// (`if (!track) result = invalidTrack; else {...; result = err;} return result;`), but then the last return becomes
+// `mov eax, esi` where the original has `mov ax, si` (8 off). Also no change: `OSErr err = noErr`, Track/Media
+// locals declared at the top (Apple's sample style), a positive track test with the error last, `if (!track) err =
+// invalidTrack; if (err != noErr) return err;`, and the success path nested under `if (err == noErr)`.
 // Also tried (gp3b, 2026-11-12, batch variants): every gen.py generator (else wrap/unwrap, swaps, call brackets, 1-8
 // valued-locals probes) and ten more return spellings (`return err = invalidTrack;`, -2009, -2009L, 0xFFFFF827,
 // unsigned short/char casts, a block-scope OSErr or int local, `invalidTrack + (long)track`): all `mov ax`. `if
