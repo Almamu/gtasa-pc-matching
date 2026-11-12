@@ -89,17 +89,16 @@ static RwFreeList *FreeWrapper(RwFreeList *fl, void *pData)
     return fl;
 }
 
-#ifdef NONMATCHING
-/* FAKEMATCH (#501): a plain static function in Android, inlined into RwEngineOpen by the SDK's compiler; cl only does that
-   as __forceinline. Only RwEngineOpen, a draft, uses it */
-static __forceinline RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams)
+/* inlined into RwEngineOpen, with no address of its own */
+static RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams)
 {
     RwEngineInstance = RwMalloc(engineTKList.sizeOfStruct, rwMEMHINTDUR_GLOBAL);
     if (RwEngineInstance)
     {
         void *instance = RwEngineInstance;
 
-        memcpy(instance, &staticGlobals, sizeof(RwGlobals));
+        /* FAKEMATCH (#1852): Android copies to instance */
+        memcpy(RwEngineInstance, &staticGlobals, sizeof(RwGlobals));
 
         _rwDeviceSystemRequest(device, rwDEVICESYSTEMREGISTER, &RWSRCGLOBAL(dOpenDevice), &RWSRCGLOBAL(memoryFuncs), 0);
 
@@ -129,7 +128,6 @@ static __forceinline RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *ini
 
     return FALSE;
 }
-#endif
 
 RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, void *pInOut, RwInt32 numIn)
 {
@@ -414,10 +412,6 @@ RwBool RwEngineClose(void)
 }
 #endif
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it pushes ebx with the other three registers on entry, where cl 13
-   pushes it only before _rwDeviceGetHandle, so the frame offsets and epilogues differ (also with device declared at the top).
-   With EngineOpen inlined, the rest is the same */
 RwBool RwEngineOpen(RwEngineOpenParams *initParams)
 {
     RwBool result = FALSE;
@@ -457,7 +451,6 @@ RwBool RwEngineOpen(RwEngineOpenParams *initParams)
 
     return result;
 }
-#endif
 
 RwBool RwEngineTerm(void)
 {
