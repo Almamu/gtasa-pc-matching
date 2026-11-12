@@ -19,7 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 582080,src/Game/FrontEnd/MenuSystem.cpp,?SetColumnOrientation@CMenuSystem@@SAXEEE@Z,matching,32,90,,,,
 5820a0,src/Game/FrontEnd/MenuSystem.cpp,?SetHeaderOrientation@CMenuSystem@@SAXEEE@Z,matching,32,90,,,,
 5820c0,src/Game/FrontEnd/MenuSystem.cpp,?SetActiveMenuItem@CMenuSystem@@SAXEC@Z,matching,32,90,,,,
-5820e0,src/Game/FrontEnd/MenuSystem.cpp,?FillGridWithCarColours@CMenuSystem@@CAXE@Z,nonmatching,464,90,83ce60,32,90,83ce60
+5820e0,src/Game/FrontEnd/MenuSystem.cpp,?FillGridWithCarColours@CMenuSystem@@CAXE@Z,matching,464,90,83ce60,32,90,83ce60
 5822b0,src/Game/FrontEnd/MenuSystem.cpp,?GetCarColourFromGrid@CMenuSystem@@SAEEE@Z,matching,32,90,,,,
 5822d0,src/Game/FrontEnd/MenuSystem.cpp,?Initialise@CMenuSystem@@SAXXZ,matching,48,90,,,,
 582300,src/Game/FrontEnd/MenuSystem.cpp,?CreateNewMenu@CMenuSystem@@SAEEPADMMMEEEE@Z,matching,720,90,,,,
