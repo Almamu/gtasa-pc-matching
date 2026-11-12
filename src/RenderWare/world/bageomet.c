@@ -767,44 +767,44 @@ RwBool RpGeometryValidatePlugins(const RpGeometry *geometry)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The original saves esi and edi on entry, before the test of rpGEOMETRYNATIVE, where cl saves them in the branch that
-   uses them, as in docs/symptoms/2026-11-06-1549-renderwares-compiler-saves-registers-and-returns-differently.md. Static in
-   the SDK's object, but on the stack, so it's left external. */
+/* Static in the SDK's object, but on the stack, so it's left external. Android's text with the flags in a local: VC6
+   inlines the old draft's smaller body, and Android's own text, into RpGeometryStreamGetSize, where the original calls it */
 RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry)
 {
-    RwUInt32 size = sizeof(_rpGeometry);
-    RwUInt32 flags = geometry->flags;
+    RwInt32 size;
+    RwUInt32 flags;
+    RwInt32 i;
+
+    size = sizeof(_rpGeometry);
+    flags = RpGeometryGetFlags(geometry);
 
     if (!(flags & rpGEOMETRYNATIVE))
     {
-        RwInt32 numVertices = geometry->numVertices;
-        RwInt32 i;
-
-        if (numVertices)
+        if (geometry->numVertices)
         {
             if (flags & rpGEOMETRYPRELIT)
             {
-                size += numVertices * sizeof(RwRGBA);
+                size += geometry->numVertices * sizeof(RwRGBA);
             }
 
-            size += (geometry->numTexCoordSets * numVertices + geometry->numTriangles) * sizeof(RpTriangle);
+            size += sizeof(RwTexCoords) * geometry->numVertices * geometry->numTexCoordSets;
+            size += geometry->numTriangles * sizeof(RpTriangle);
         }
 
         for (i = 0; i < geometry->numMorphTargets; i++)
         {
-            const RpMorphTarget *morphTarget = &geometry->morphTarget[i];
+            RpMorphTarget *morphTarget = &geometry->morphTarget[i];
 
             size += sizeof(RwSphere) + sizeof(RwBool) * 2;
 
             if (morphTarget->verts)
             {
-                size += numVertices * sizeof(RwV3d);
+                size += geometry->numVertices * sizeof(RwV3d);
             }
 
             if (morphTarget->normals)
             {
-                size += numVertices * sizeof(RwV3d);
+                size += geometry->numVertices * sizeof(RwV3d);
             }
         }
     }
@@ -815,7 +815,6 @@ RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry)
 
     return size;
 }
-#endif
 
 RwUInt32 RpGeometryStreamGetSize(const RpGeometry *geometry)
 {
