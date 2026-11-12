@@ -2073,6 +2073,9 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // DisplayThisBlip, which is Android's simpler version without them. The rest follows Android without the widget's alpha.
 // Also tried (nr2): seven LimitRadarPoint bodies (it stays matching), FindPlayerCentreOfWorldForMap(0) without its
 // local or as CVector2D(p.x, p.y), 1-8 valued dummy locals (34) and a parentheses search over the last part.
+// Also tried (2026-11-11 p2e): brackets round LimitRadarPoint's returns, dist and recip, `*= 1.0f / dist`, `/=`,
+// `x = x * (1.0f / dist)` (no change at all), brackets round each sum or product of
+// TransformRealWorldPointToRadarSpace (no better).
 void CRadar::DrawBlips()
 {
     CVector2D radarPt;
