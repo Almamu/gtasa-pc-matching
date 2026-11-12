@@ -116,14 +116,9 @@ static void ApplyAnimTextureMatrix(RwUInt32 stage, const RwMatrix *matrix)
     RwD3D9SetTransform(D3DTS_TEXTURE0 + stage, &texMat);
 }
 
-#ifdef NONMATCHING
-/* (ntiny, 2026-11-12) Also no change: uvAnim set to NULL in each branch instead of at its declaration (293-299
-   bytes), matFXData declared at the top, either way round. */
-/* One instruction's place, still so under VC6: the original copies the effect data to ebx (uvAnim) before reading the
-   base transform through it, where cl reads the transform through eax first and copies after. Loading the transform
-   into a local, nested ifs, testing uvAnim in an if of its own, or initialising uvAnim apart give the same; so do
-   (rwp2a) assigning uvAnim inside the test, reaching the transform through matFXData, matFXData declared at the top,
-   and testing the flags bit by hand */
+/* The default render: the base texture modulated by the vertex colours, through its UV animation's base transform if
+   it has one. The effect data is read through MATFXMATERIALGETDATA each time, not through a local, so VC6 copies it
+   to uvAnim before reading the transform through it, as the original does */
 void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture)
 {
@@ -131,14 +126,12 @@ void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, 
 
     if (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2))
     {
-        const rpMatFXMaterialData *matFXData;
-
         RwD3D9SetTexture(baseTexture, 0);
 
-        matFXData = *MATFXMATERIALGETDATA(instancedData->material);
-        if (matFXData != NULL && matFXData->flags == rpMATFXEFFECTUVTRANSFORM)
+        if (*MATFXMATERIALGETDATA(instancedData->material) != NULL &&
+            (*MATFXMATERIALGETDATA(instancedData->material))->flags == rpMATFXEFFECTUVTRANSFORM)
         {
-            uvAnim = &matFXData->data[rpSECONDPASS].data.uvAnim;
+            uvAnim = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.uvAnim;
 
             if (uvAnim->baseTransform != NULL && !rwMatrixTestFlags(uvAnim->baseTransform, rwMATRIXINTERNALIDENTITY))
             {
@@ -183,8 +176,6 @@ void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, 
     }
 }
 
-#endif
-
 void _rpMatFXD3D9AtomicMatFXRenderBlack(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
 {
     RwD3D9SetPixelShader(NULL);
@@ -201,9 +192,6 @@ void _rpMatFXD3D9AtomicMatFXRenderBlack(RxD3D9ResEntryHeader *resEntryHeader, Rx
         RwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
     }
 }
-
-void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
-                                          RwUInt32 flags, RwTexture *baseTexture);
 
 /* Sets a texture stage to an environment map: a cube map from the camera's reflection vectors, or a sphere map from
    the camera-space normals, turned by the map's frame if it has one. Matches under VC6 as it was written; it's only
