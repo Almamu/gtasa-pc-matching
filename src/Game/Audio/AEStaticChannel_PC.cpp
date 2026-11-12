@@ -28,10 +28,7 @@ CAEStaticChannel::~CAEStaticChannel()
     m_pDirectSound3DBuffer = NULL;
 }
 
-#ifdef NONMATCHING
-// the original keeps the 1 of the three stores in bl, set up after the first test, and this stores it as an immediate: that's
-// a push ebx, and every store a byte shorter. About 14 tries: the forms of the test and of the last if, a local for the 1, and
-// the members as bool. Everything else is the same
+// Android's statement order, with the bool written as an if/else
 void CAEStaticChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
 {
     if ((!m_bLooping || !m_dwLoopStart) && StartOffsetMs)
@@ -42,13 +39,12 @@ void CAEStaticChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
     else
         m_bNeedFade = false;
 
-    m_bShouldPlay = true;
     if (freqFac == 0.0f)
         m_bPaused = true;
     else
         m_bPaused = false;
+    m_bShouldPlay = true;
 }
-#endif
 
 Bool8 CAEStaticChannel::SetAudioData(void *buffer, UInt32 numBytes, UInt16 SoundID, Int16 BankSlotID,
                                      Int16 loopStartOffset, UInt16 SampleRate)
