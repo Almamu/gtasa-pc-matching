@@ -9715,6 +9715,9 @@ extern CHeliCamSettings gHCM[1];
 // inside the loop, and the exit test joined to the block. PC reads zoomFOVEnd afresh in the zoom-in ease, keeps
 // gFramesBeenOutOfSight under its default with an if, works t out with an integer divisor and passes heliClip as the
 // near clip. Android's nearClip is uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
+// (na10, 2026-11-12) 0 to 63 extern declarations just ahead of it change nothing. The allocator log (#2036) has this
+// in ebx and curTime in edi, as the original does: what differs is the order of their reloads after the call and the
+// register of the setl, not the colouring.
 bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
