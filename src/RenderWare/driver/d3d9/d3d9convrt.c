@@ -6,9 +6,10 @@
    build 9044, which has the game's bytes). Android's driver is OpenGL, so only RenderWare's names carry over: the names
    here are the SDK object's symbols, and the bodies come from the asm.
 
-   Some drafts aren't in #ifdef NONMATCHING: the matching build only keeps a static that something compiled refers to,
-   so the draft converters stay compiled for D3D9SelectConvertFn and D3D9Image32GetFromD3D9Raster, which refer to them.
-   What's compiled but not accepted isn't linked: the asm's copy is still the one that's used */
+   The drafts aren't in #ifdef NONMATCHING: the matching build only keeps a static that something compiled refers to,
+   so they stay compiled for the static D3D9SelectConvertFn and D3D9Image32GetFromD3D9Raster, which only they call, and
+   the draft converters, which those refer to. What's compiled but not accepted isn't linked: the asm's copy is still the
+   one that's used */
 
 /* RenderWare's release RWERROR, with the core's plugin ID as PC's core sets it */
 #define RWERROR(ecode) \
@@ -26,10 +27,8 @@
 typedef void (*D3D9ConvToRGBAFn)(RwRGBA *rgbOut, RwUInt32 pixIn);
 typedef RwUInt32 (*D3D9ConvFromRGBAFn)(const RwRGBA *rgbIn);
 
-#ifdef NONMATCHING
 static void D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster);
-#endif
-void D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster); /* FAKEMATCH (#457): static in the SDK */
+static void D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster);
 static RwUInt32 D3D9ConvR8G8B8A8ToR5G5B5(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToR5G6B5(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToA1R5G5B5(const RwRGBA *rgbIn);
@@ -45,15 +44,10 @@ static RwUInt32 D3D9ConvR8G8B8A8ToV8U8(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToL8(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToA8L8(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToL16(const RwRGBA *rgbIn);
-#ifdef NONMATCHING
 static void D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image);
 static void D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image);
 static void D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image);
-#endif
-/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives a
-   static that's only called a register of its own. Under VC6 (#1832) the matching build would drop it as a static, as
-   every caller is a draft */
-D3D9ConvFromRGBAFn D3D9SelectConvertFn(D3DFORMAT format);
+static D3D9ConvFromRGBAFn D3D9SelectConvertFn(D3DFORMAT format);
 
 RwInt32
 _rwD3D9FindMSB(RwInt32 num)
@@ -110,7 +104,6 @@ _rwD3D9CheckRasterSize(RwInt32 *width, RwInt32 *height, RwUInt32 rasterFlags)
     }
 }
 
-#ifdef NONMATCHING
 /* The original (48 build 9044) saves esi on entry for the LUM8 case and jumps from 555 into 1555's tail; cl saves no
    esi and lays the cases out with other registers */
 RwBool
@@ -171,9 +164,7 @@ _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
 /* cl makes 1555's alpha branchless (neg, sbb) where the original tests ah and branches, and merges 555's and 1555's
    identical tails, which the original keeps apart */
 RwBool
@@ -268,9 +259,7 @@ _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
 /* The original keeps TRUE in edi for the lock flags and the result and pushes ebx and edi only once past the compressed
    check (9044's late saves); cl keeps the flags in other registers */
 RwBool
@@ -363,9 +352,7 @@ _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
 /* The original saves all four registers first and has one call of D3D9Image32GetFromD3D9Raster, which the default
    format and the 32-bit formats' default both go to; cl keeps the two calls apart, saves only esi before the first and
    swaps eax and ecx in the loops (made external, it's no closer) */
@@ -588,7 +575,6 @@ D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
         break;
     }
 }
-#endif
 
 /* From a pixel of each format to RwRGBA */
 
@@ -775,10 +761,7 @@ D3D9ConvL16ToR8G8B8A8(RwRGBA *rgbOut, RwUInt32 pixIn)
     rgbOut->alpha = 0xff;
 }
 
-/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
-   a static that's only called registers of its own (the raster in ebx). Under VC6 (#1832) the matching build would drop
-   it as a static, as both callers are drafts */
-void
+static void
 D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
 {
     D3D9ConvToRGBAFn convFn = NULL;
@@ -903,7 +886,6 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
     }
 }
 
-#ifdef NONMATCHING
 /* The original's compiler threads the alpha search's break straight to the 8-bit alpha result and knows alphaBits < 8
    when the rows run out; cl tests alphaBits again after the loops. It also keeps the image in ebx, the depth in ebp and
    width, palette and height in a 12-byte frame, y in the image's argument slot, where cl keeps the image in ebp and has
@@ -1036,9 +1018,7 @@ _rwD3D9ImageFindFormat(RwImage *image)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
 /* Register allocation: the original keeps the raster in ebx and the type in edi, cl the other way round, whatever order
    type is computed in */
 RwBool
@@ -1076,9 +1056,7 @@ _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
         return FALSE;
     }
 }
-#endif
 
-#ifdef NONMATCHING
 /* Placeholder name: the SDK's object has no symbol for it, as it's inlined into its one caller, _rwD3D9RasterSetFromImage,
    where the 24- and 32-bit one isn't */
 static void
@@ -1194,9 +1172,7 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
 /* Under VC6 the frame (0x220) and the size are the original's, with D3D9Raster16LinearSetFromImage inlined and
    D3D9Raster24_32LinearSetFromImage called; the registers differ from the start (the original zeroes the two lock
    flags before loading the raster extension's offset) */
@@ -1314,10 +1290,8 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
 
     return TRUE;
 }
-#endif
 
-/* FAKEMATCH (#457): external, see its declaration */
-D3D9ConvFromRGBAFn
+static D3D9ConvFromRGBAFn
 D3D9SelectConvertFn(D3DFORMAT format)
 {
     D3D9ConvFromRGBAFn convFn = NULL;
@@ -1483,7 +1457,6 @@ D3D9ConvR8G8B8A8ToL16(const RwRGBA *rgbIn)
     return ((rgbIn->red * 30 + rgbIn->green * 59 + rgbIn->blue * 11) * rgbIn->alpha / 25500) * 255;
 }
 
-#ifdef NONMATCHING
 /* The original adds the plugin offset before saving esi and edi and its loops have 9044's registers and scheduling;
    cl's comes out 0x1c bytes shorter */
 static void
@@ -1698,9 +1671,7 @@ D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
 /* The original inlines D3D9SelectConvertFn twice. Under VC6 the frame (0x410) is the original's and the registers
    differ from the first instructions */
 static void
@@ -1820,4 +1791,3 @@ D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image)
         RASTEREXTFROMRASTER(raster->parent)->alpha = TRUE;
     }
 }
-#endif
