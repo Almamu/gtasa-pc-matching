@@ -1099,6 +1099,10 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
 // Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj, the
 // pedestrian's m_pMat). Not close yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
 // have slots of their own, at 68h and 74h), and it keeps this in ebp and currentCombo in ebx where cl swaps them.
+// Android's Magnitude2DSqr for the ped's bound-centre distance (Vector.h has it now) took it from 1067 bytes
+// differing to 988. The frame's order is the rest: the original has ppCloseObjects lowest (about 44h), then the
+// temporaries, eventNoise (88h), matTestStrike (ACh) and matTestPoint (F4h), where cl puts eventNoise lowest and
+// ppCloseObjects above both matrices.
 uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 {
     CVector vecDelta;
@@ -1163,11 +1167,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
             (pHitCar && pHitCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR) || (pHitObj && pHitObj->GetUsesCollision()))
         {
             if (pHitPed)
-            {
-                // Android's Magnitude2DSqr: a new inline in Vector.h changes CAEPoliceScannerAudioEntity's code
-                CVector vecBoundDist = pCloseEntity->GetBoundCentre() - vec;
-                fBoundCentreDist = vecBoundDist.x * vecBoundDist.x + vecBoundDist.y * vecBoundDist.y;
-            }
+                fBoundCentreDist = (pCloseEntity->GetBoundCentre() - vec).Magnitude2DSqr();
             else
                 fBoundCentreDist = (pCloseEntity->GetBoundCentre() - vec).MagnitudeSqr();
 

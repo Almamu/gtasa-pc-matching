@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8083f0,src/RenderWare/src/plcore/batkreg.c,_rwDestroyEntry,matching,64,90,,,,
 808430,src/RenderWare/src/plcore/batkreg.c,__rwPluginRegistrySetStaticPluginsSize,matching,64,90,,,,
 808470,src/RenderWare/src/plcore/batkreg.c,__rwPluginRegistryGetPluginOffset,matching,48,90,,,,
-8084a0,src/RenderWare/src/plcore/batkreg.c,__rwPluginRegistryAddPlugin,nonmatching,528,83,,,,
+8084a0,src/RenderWare/src/plcore/batkreg.c,__rwPluginRegistryAddPlugin,matching,528,90,,,,
 8086b0,src/RenderWare/src/plcore/batkreg.c,_PluginDefaultConstructor,matching,16,90,,,,
 8086c0,src/RenderWare/src/plcore/batkreg.c,_PluginDefaultDestructor,matching,16,90,,,,
 8086d0,src/RenderWare/src/plcore/batkreg.c,_PluginDefaultCopy,matching,16,90,,,,
