@@ -299,6 +299,8 @@ name,label
 ?ms_fMaxTreatBuildingAsObjectHeight@CEventBuildingCollision@@2MB,unk_85aaec
 ?ms_fMaxTreatBuildingAsObjectSize@CEventBuildingCollision@@2MB,unk_85aae8
 ?ms_fNormalZThreshold@CBuildingPotentialCollisionScanner@@2MB,unk_86c8f4
+?ms_fNoticeDeadPedRange@CEventDeadPed@@2MB,unk_85ab08
+?ms_fNoticeStealthDeadPedRange@CEventDeadPed@@2MB,unk_85ab0c
 ?ms_fStealthKillDamage@CPedDamageResponseCalculator@@2MA,_ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE
 ?ms_fStraightAheadDotProduct@CEventBuildingCollision@@2MB,unk_85aaf0
 ?ms_fStraightAheadDotProduct@CEventObjectCollision@@2MB,unk_85aae4

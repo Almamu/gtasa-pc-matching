@@ -571,11 +571,7 @@ void CPickups::PictureTaken()
             Dist = (aPickUps[Pickup].GetCoors() - TheCamera.GetPosition()).Magnitude();
             if (Dist < 90.0f / TheCamera.FindCamFOV() * 20.0f)
             {
-                // FAKEMATCH (#745): CCamera::IsSphereVisible(aPickUps[Pickup].GetCoors(), 0.2f) written out, as the
-                // original inlines it here, with a local for its centre
-                CVector Centre = aPickUps[Pickup].GetCoors();
-                if (TheCamera.IsSphereVisible(Centre, 0.2f, &TheCamera.m_matInverse) ||
-                    (TheCamera.m_bMirrorActive && TheCamera.IsSphereVisible(Centre, 0.2f, &TheCamera.m_matMirrorInverse)))
+                if (TheCamera.IsSphereVisible(aPickUps[Pickup].GetCoors(), 0.2f))
                     if (Dist < ToBeRemovedDist)
                     {
                         PickUpToBeRemoved = Pickup;
