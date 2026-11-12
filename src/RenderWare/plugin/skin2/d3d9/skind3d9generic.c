@@ -22,7 +22,8 @@ void _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, con
 #ifdef NONMATCHING
 /* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each element's three
    products in another order, and load the other operand of some of them first; cl 13 puts the terms of a float sum in
-   an order of its own whatever order the source has them in (written in the SDK's order, nothing changed) */
+   an order of its own whatever order the source has them in (written in the SDK's order, nothing changed). VC6 (#1832)
+   does the same: the twelve sums written in the original's exact order of terms and operands still give 109 bytes */
 void
 _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {

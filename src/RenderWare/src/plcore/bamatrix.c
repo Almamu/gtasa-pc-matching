@@ -21,7 +21,8 @@ void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB
 
 #ifdef NONMATCHING
 /* 89 bytes differ, in which operand of each multiply the x87 code loads first. static in the SDK, but the matching
-   functions here need its label */
+   functions here need its label. Still 89 under VC6 (#1832): the source's order of each sum's terms and of each
+   product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help */
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
     dstMat->right.x = matA->right.x * matB->right.x + matA->right.y * matB->up.x + matA->right.z * matB->at.x;
@@ -419,7 +420,8 @@ RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src);
 #ifdef NONMATCHING
 /* The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
  * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
- * determinant and the position's products in another order. */
+ * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
+ * give the same code, and writing the cross products' operands the other way round moves only some of them. */
 RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 {
     dst->right.x = src->up.y * src->at.z - src->up.z * src->at.y;
