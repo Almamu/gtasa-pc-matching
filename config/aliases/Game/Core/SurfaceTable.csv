@@ -201,6 +201,7 @@ name,label
 ??_C@_0P@POHODBKO@P_FORESTSTICKS?$AA@,aP_foreststicks
 ?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
+__local_src_Game_Core_SurfaceTable__$Ed[?g_surfaceInfos@@3VSurfaceInfos_c@@A],nullsub_128
 __real@3c23d70a,unk_858c58
 __real@3dcccccd,unk_858b1c
 __real@3f800000,fOne

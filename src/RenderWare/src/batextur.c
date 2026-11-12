@@ -445,7 +445,8 @@ RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName)
     return texture;
 }
 
-/* FAKEMATCH (#1875): Android returns *cpA == *cpB */
+/* The last test returns TRUE or FALSE from an if, as the original branches on the compare (cmp cl, dl / je to the found
+   return in its inlined copies); Android's return *cpA == *cpB, or a ?:, gives VC6's sete and a test (#1875) */
 static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB)
 {
     while (*cpA && *cpB)
@@ -489,7 +490,9 @@ RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *
 
     while (cur != end)
     {
-        /* FAKEMATCH (#1875): Android passes rwLLLinkGetData(...)->name and returns it again, without the local */
+        /* the texture in a local: the original works it out first (lea eax, [ebx - 8]), returns it and takes the name
+           from it (lea ecx, [eax + 10h]), where Android's rwLLLinkGetData(...)->name in the call and again in the
+           return gives VC6's lea ecx, [ebx + 8] (#1875) */
         RwTexture *texture = rwLLLinkGetData(cur, RwTexture, lInDictionary);
 
         /* PC tests the name's address (Android doesn't) */

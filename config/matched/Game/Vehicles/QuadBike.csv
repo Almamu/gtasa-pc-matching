@@ -3,7 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6cdc90,src/Game/Vehicles/QuadBike.cpp,?GetRideAnimData@CQuadBike@@UAEPAVCRideAnimData@@XZ,matching,16,90,,,,
 6cdca0,src/Game/Vehicles/QuadBike.cpp,?SetupSuspensionLines@CQuadBike@@UAEXXZ,matching,16,90,,,,
 6cdcb0,src/Game/Vehicles/QuadBike.cpp,?ResetSuspension@CQuadBike@@UAEXXZ,matching,16,90,,,,
-6cdcc0,src/Game/Vehicles/QuadBike.cpp,?ProcessControl@CQuadBike@@UAEXXZ,nonmatching,864,90,,,,
+6cdcc0,src/Game/Vehicles/QuadBike.cpp,?ProcessControl@CQuadBike@@UAEXXZ,matching,864,90,,,,
 6ce020,src/Game/Vehicles/QuadBike.cpp,?ProcessControlInputs@CQuadBike@@UAEXE@Z,matching,592,90,,,,
 6ce270,src/Game/Vehicles/QuadBike.cpp,?ProcessSuspension@CQuadBike@@UAEXXZ,matching,16,90,,,,
 6ce280,src/Game/Vehicles/QuadBike.cpp,?ProcessDrivingAnims@CQuadBike@@UAEXPAVCPed@@E@Z,matching,48,90,,,,

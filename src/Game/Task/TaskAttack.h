@@ -351,7 +351,7 @@ public:
     }
     int8 GetCurrentMove() const { return m_nCurrentMove; }
     // Android's inlines; Events.cpp has their out-of-line copies (4abda0, 4abdc0, 4abdf0), which ComputeDamageAnim calls.
-    // GetNoHitFallFlagSet stays declared only: as an inline, ComputeDamageAnim's draft inlines it, where the original calls it
+    // GetNoHitFallFlagSet is defined inline in Events.cpp, the one file that uses it
     AssocGroupId GetAnimGroup()
     {
         return m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup;

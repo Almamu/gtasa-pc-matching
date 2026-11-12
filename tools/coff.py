@@ -78,7 +78,8 @@ class Object:
         {key: [_$E<n>, ...]}, and a key is only good with one: _$E[global] is the initialiser whose last reference to data
         is that global, as what it builds or stores comes last, or if it has none, the global of the function it hands
         atexit. _$Ed[global] is the function _$E[global] hands atexit, or for one no initialiser hands over (a function's
-        static object's destructor), the one whose own last reference to data is that global."""
+        static object's destructor), the one whose own last reference to data is that global. One with no data either
+        way gets its key from an /Od compile (borrow_keys)."""
         numbered = {
             s["section"] - 1: s["name"] for s in self.symbols.values() if s["section"] > 0 and NUMBERED.match(s["name"])
         }
@@ -113,6 +114,22 @@ class Object:
                 if target:
                     keys.setdefault(f"_$Ed[{target}]", []).append(name)
         return keys
+
+    def keyless(self):
+        """The initialisers and atexit functions no key here names: one that only hands atexit a bare ret, as an empty
+        inline destructor leaves it (CRGBA's), refers to no data, and neither does the ret."""
+        named = {name for names in self.keys.values() for name in names}
+        return {s["name"] for s in self.symbols.values() if s["section"] > 0 and NUMBERED.match(s["name"])} - named
+
+    def borrow_keys(self, other):
+        """Gives the keyless ones the keys another compile of the file has for them: at /Od the atexit function calls
+        the destructor on the global, and the front end numbers _$E<n> the same at any /O. A key one here has already
+        isn't taken."""
+        for name in sorted(self.keyless()):
+            key = other.stable.get(name)
+            if key and key not in self.keys:
+                self.keys[key] = [name]
+                self.stable[name] = key
 
     def missing(self, symbol):
         """Why a key isn't one of functions(), or None for a name that isn't a key."""

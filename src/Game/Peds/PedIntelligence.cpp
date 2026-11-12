@@ -3457,6 +3457,9 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: no change (46).
+// (md1, 2026-11-12) The constructor's cost78 stays 108 (early 50 here, 99 in CloneEditable) with its members set in the
+// initialiser list or the `-1` test on the parameter rather than the member; the original calls Hate's constructor
+// (420e70) out of line too, as cl does (weighted 107 and 170), so only BadlyLit's site differs.
 bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iAcquaintanceType, CPed *pAcquaintancePed)
 {
     bool bAdded = false;

@@ -834,6 +834,7 @@ dummy_4B72F0,__placed_f4b72f0,0
 dummy_4B7810,__placed_f4b7810,0
 dummy_4B7920,__placed_f4b7920,0
 eventknockped_clone,__placed_f4b7960,0
+loc_4abe29,__placed_f4abdf0,57
 loc_4ac03a,__placed_f4ac020,26
 loc_4ac068,__placed_f4ac050,24
 loc_4ac07e,__placed_f4ac050,46
@@ -1809,6 +1810,7 @@ nullsub_248,__placed_f4ac400,0
 sub_4abba0,__placed_f4abba0,0
 sub_4abda0,__placed_f4abda0,0
 sub_4abdc0,__placed_f4abdc0,0
+sub_4abdf0,__placed_f4abdf0,0
 sub_4ac050,__placed_f4ac050,0
 sub_4ace30,__placed_f4ace30,0
 sub_4ace80,__placed_f4ace80,0

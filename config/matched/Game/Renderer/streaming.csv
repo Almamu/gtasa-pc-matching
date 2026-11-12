@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 406d20,src/Game/Renderer/streaming.cpp,??0CVector@@QAE@MMM@Z,matching,32,90,,,,
 406d40,src/Game/Renderer/streaming.cpp,?GetBoundRadius@CBoundingBox@@QBEMXZ,matching,16,90,,,,
 406d50,src/Game/Renderer/streaming.cpp,?Magnitude2D@CVector@@QBEMXZ,matching,32,90,,,,
+406dc0,src/Game/Renderer/streaming.cpp,?GetMatrix@CCamera@@QAEAAVCMatrix@@XZ,matching,16,90,,,,
 406dd0,src/Game/Renderer/streaming.cpp,?GetHashKey@CBaseModelInfo@@QAEIXZ,matching,16,90,,,,
 406de0,src/Game/Renderer/streaming.cpp,?GetLodDistance@CBaseModelInfo@@QAEMXZ,matching,16,90,,,,
 406df0,src/Game/Renderer/streaming.cpp,?SetAlpha@CBaseModelInfo@@QAEXE@Z,matching,16,90,,,,

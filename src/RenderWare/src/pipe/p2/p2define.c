@@ -43,8 +43,10 @@ void *StalacMiteAlloc(RwUInt32 size)
     return gMemoryLimits.StalacMiteBase - size;
 }
 
-/* FAKEMATCH (#1838): lastAddress is taken from newAddress at the top of the loop, where Android sets it at the
- * bottom, after the count; Android's order gives other registers under VC6 (72 bytes) */
+/* lastAddress is taken from newAddress at the top of the loop, as the original does: its back jump lands on that copy
+ * (805968, mov ebp, edi), and the first pass copies the NULL newAddress starts with, from the register that also clears
+ * the count. Android sets lastAddress to NULL before the loop and copies at the bottom, after the count, which VC6
+ * compiles as a copy at the bottom and a separate xor ebp, ebp (72 bytes off, #1838) */
 RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
 {
     RxClusterDefinition *newAddress, *lastAddress;
@@ -649,23 +651,16 @@ RxNodeDefinition *RxPipelineNodeCloneDefinition(RxPipelineNode *node, RxClusterD
 
     if (node != NULL)
     {
-        /* PC tests the flag after the search, where Android returns NULL from in it: the original's NULL comes from
-           result */
-        RwBool clusteralreadypresent = FALSE;
+        /* PC tests the index after the search, where Android returns NULL from in it: the original's NULL comes from
+           result, and its not-found path (the index's -1) is threaded straight to the clone */
+        RwUInt32 clusterindex = (RwUInt32)-1;
 
         if (cluster2add != NULL)
         {
-            RwUInt32 clusterindex = IoSpecSearchForCluster(&node->nodeDef->io, cluster2add);
-
-            /* FAKEMATCH (#1876): Android sets the flag from the compare (still off with _NodeClone static, as is an
-               explicit second _NodeClone call in an else) */
-            if (clusterindex != (RwUInt32)-1)
-            {
-                clusteralreadypresent = TRUE;
-            }
+            clusterindex = IoSpecSearchForCluster(&node->nodeDef->io, cluster2add);
         }
 
-        if (!clusteralreadypresent)
+        if (clusterindex == (RwUInt32)-1)
         {
             result = _NodeClone(node, cluster2add);
         }

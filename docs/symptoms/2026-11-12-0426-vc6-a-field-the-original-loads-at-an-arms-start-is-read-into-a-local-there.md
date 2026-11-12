@@ -12,3 +12,9 @@ esi/edi, but keeps `meshHeader` in ebp all function long (537 bytes).
 **Try:** set the local again at the arm's start, `meshHeader = geometry->mesh;`, and pass it. It matched (FAKEMATCH
 #1926, as nothing shows the original had that statement). The same in `_rxD3D9VertexShaderAtomicAllInOneNode` (7582f0)
 took it from 887 to 821 bytes.
+
+**Later (#1926, 2026-11-12):** the statement is the original's, so it's untagged. The arm is reached after
+`RwResourcesFreeResEntry`, and the original loads `[edi+54h]` there; in `_rxD3D9VertexShaderAtomicAllInOneNode` it
+does so while ebx still holds the header from the top. A compiler doesn't turn a reuse of a local into a load of the
+field it came from across a call that may change the field, so the source reads `geometry->mesh` in that arm.
+Android's OpenGL node (`_rxOpenGLDefaultAtomicAllInOneNode`) passes its `meshHeader` local unchanged.

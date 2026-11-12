@@ -36,6 +36,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4abd90,src/Game/Event/Events.cpp,?GetCurrentMove@CTaskSimpleFight@@QBECXZ,matching,16,90,,,,
 4abda0,src/Game/Event/Events.cpp,?GetAnimGroup@CTaskSimpleFight@@QAE?AW4AssocGroupId@@XZ,matching,32,90,,,,
 4abdc0,src/Game/Event/Events.cpp,?GetHitFallFlagSet@CTaskSimpleFight@@QAE_NXZ,matching,48,90,,,,
+4abdf0,src/Game/Event/Events.cpp,?GetNoHitFallFlagSet@CTaskSimpleFight@@QAE_NXZ,matching,64,90,,,,
 4abe30,src/Game/Event/Events.cpp,?GetCurrentCommand@CTaskSimpleUseGun@@QBECXZ,matching,16,90,,,,
 4abe40,src/Game/Event/Events.cpp,?GetTargetPed@CTaskComplexKillPedOnFoot@@QAEPAVCPed@@XZ,matching,16,90,,,,
 4abe50,src/Game/Event/Events.cpp,?IsPedStuck@CPedStuckChecker@@QAEGXZ,matching,16,90,,,,

@@ -144,6 +144,8 @@ CUserTracksStuff::~CUserTracksStuff()
 {
 }
 
+CUserTracksStuff userTracksStuff;
+
 void CUserTracksStuff::SetScanState(Int32 state)
 {
     m_nScanState = state;

@@ -4,15 +4,13 @@
 
 #include <string.h>
 
-/* FAKEMATCH (#822): _ReqCreate, _ReqAddEntry, _IoSpecSearch4Cluster, _PropDownElimPath,
- * _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields, _TraceClusterScopes, _AssignClusterSlots and
- * _ForAllNodesWriteClusterAllocations are static in Android and in the SDK's p2dep.obj. They're external as only
- * _rxChaseDependencies, a draft, calls them out of line: a static nothing in the matching build calls isn't emitted, and
- * VC6 inlines _ReqAddEntry, _IoSpecSearch4Cluster and _PropDownElimPath everywhere else, as the original does */
+/* The helpers are static, as in Android and in the SDK's p2dep.obj. _rxChaseDependencies, the draft that calls them
+ * out of line, is compiled in the matching build too, though not linked, so VC6 emits them; it inlines _ReqAddEntry,
+ * _IoSpecSearch4Cluster and _PropDownElimPath everywhere else, as the original does (#822) */
 
 /* PC's code returns NULL once, at the end, where Android returns it after each failed allocation: the SDK's p2dep.obj
  * (and the game) share one `xor eax, eax` epilogue */
-rxReq *_ReqCreate(RxPipelineNode *node, RwUInt32 numClusters)
+static rxReq *_ReqCreate(RxPipelineNode *node, RwUInt32 numClusters)
 {
     rxReq *req;
 
@@ -55,7 +53,7 @@ static RwReqEntry *_ReqSearch4Cluster(rxReq *req, RxClusterDefinition *clusterDe
     return NULL;
 }
 
-RwReqEntry *_ReqAddEntry(rxReq *req, RxClusterDefinition *clusterDef, RxClusterValidityReq required,
+static RwReqEntry *_ReqAddEntry(rxReq *req, RxClusterDefinition *clusterDef, RxClusterValidityReq required,
                                 RwUInt32 inputs, RxPipelineNode *originatingNode)
 {
     RwReqEntry *reqentry;
@@ -100,7 +98,7 @@ static void _ReqDeleteEntry(rxReq *req, RwReqEntry *reqentry)
     req->numused--;
 }
 
-RwUInt32 _IoSpecSearch4Cluster(RxIoSpec *iospec, RxClusterDefinition *clusterDef)
+static RwUInt32 _IoSpecSearch4Cluster(RxIoSpec *iospec, RxClusterDefinition *clusterDef)
 {
     RwUInt32 i;
 
@@ -115,7 +113,7 @@ RwUInt32 _IoSpecSearch4Cluster(RxIoSpec *iospec, RxClusterDefinition *clusterDef
     return (RwUInt32)-1;
 }
 
-void _PropDownElimPath(RxPipeline *pipeline, RxPipelineNode *node, RxClusterDefinition *clusterDef)
+static void _PropDownElimPath(RxPipeline *pipeline, RxPipelineNode *node, RxClusterDefinition *clusterDef)
 {
     RwUInt32 i;
     RxIoSpec *iospec = &node->nodeDef->io;
@@ -219,7 +217,7 @@ static void _ScopeTraceMerge(RwScopeTrace **headref, RwScopeTrace *p, RwScopeTra
     }
 }
 
-#ifdef NONMATCHING
+/* A draft, compiled in the matching build too (see the top of the file) */
 /* inlined into _rxChaseDependencies, its only caller */
 static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
 {
@@ -327,9 +325,8 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
 
     return 0;
 }
-#endif
 
-RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPipeline *pipeline)
+static RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPipeline *pipeline)
 {
     RwUInt32 i, j, k;
     RxPipelineNode *node;
@@ -400,7 +397,7 @@ RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPipeline 
     return 0;
 }
 
-RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **stheadref)
+static RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **stheadref)
 {
     RxPipelineNode *node;
     RwUInt32 i, j, k;
@@ -464,7 +461,7 @@ RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **stheadref)
     return 0;
 }
 
-RwUInt32 _AssignClusterSlots(RxPipeline *pipeline, RwScopeTrace **stheadref)
+static RwUInt32 _AssignClusterSlots(RxPipeline *pipeline, RwScopeTrace **stheadref)
 {
     RwUInt32 numslotsused = 0;
     RwScopeTrace *st;
@@ -613,7 +610,7 @@ static void _MyEnumPipelineClustersCallBack(RxClusterDefinition *clusterdef, RwU
 
 /* The packet is sized for packetNumClusterSlots - 1 clusters with no test for 0, as PC does. The counts are tested
  * > 0, and pipelineCluster and reqEntry are initialised where declared (VC6 keeps reqEntry's bounds test then) */
-RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace *stHead)
+static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace *stHead)
 {
     RwUInt32 numPipelineRequiresClusters;
     RwUInt32 numPipelineClusters;
@@ -721,7 +718,7 @@ RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace 
     return 0;
 }
 
-#ifdef NONMATCHING
+/* A draft, compiled in the matching build too (see the top of the file) */
 /* Draft: the original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and
  * _IoSpecSearch4Cluster from it, while it inlines _ReqAddEntry and _IoSpecSearch4Cluster into the smaller
  * _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields. Under VC6 (the propagation plain static: 0x3ff bytes
@@ -762,4 +759,3 @@ RwUInt32 _rxChaseDependencies(RxPipeline *pipeline)
 
     return result;
 }
-#endif

@@ -12,7 +12,9 @@ _ZN22CDamageAtomicModelInfo14DeleteRwObjectEv,__placed_f4c49d0,0
 _ZN22CDamageAtomicModelInfo16SetDamagedAtomicEP8RpAtomic,__placed_f4c48d0,0
 _ZN22CDamageAtomicModelInfo4InitEv,__placed_f4c48b0,0
 _ZN9CTimeInfo18FindOtherTimeModelEPKc,__placed_f4c47e0,0
+_sub_4C4310,__placed_f4c4310,0
 _sub_4C4340,__placed_f4c4340,0
+loc_4c432c,__placed_f4c4310,28
 loc_4c4354,__placed_f4c4340,20
 loc_4c437f,__placed_f4c4360,31
 loc_4c4381,__placed_f4c4360,33

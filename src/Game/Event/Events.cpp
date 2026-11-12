@@ -1610,6 +1610,15 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
     }
 }
 
+// Android's inline (the body is from its inlined copy there), defined here, where its copy is (4abdf0), which
+// ComputeDamageAnim calls
+inline bool CTaskSimpleFight::GetNoHitFallFlagSet()
+{
+    return m_nCurrentMove <= MATTACK_3 &&
+           (m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].nFlags &
+            (MCOMBO_FLAG_NO_HIT_FALL << m_nCurrentMove)) != 0;
+}
+
 // A draft, compiled outside NONMATCHING as it is what emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80).
 // Its asm is still what's linked.
 // 0x89d bytes against the original's 0x870. The original keeps pPed in ebx up to the head test and reloads it into edi
