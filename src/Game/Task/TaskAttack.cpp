@@ -1107,10 +1107,19 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
     m_nNextCommand = MCOMMAND_IDLE;
 }
 
+// (andr, 2026-11-12) Android's own text (its body as is, with this signature) scored 60 normalised instructions off
+// (111 with stack offsets) against this draft's 110 (207). Kept as Android writes it, plus the PC fixes that still help
+// (the col point's piece type for FightHitObj, `>= MHIT_LEVEL_HIGH_LONG`): 46 (88). What moved it: Android's
+// pPed->GetMatrix() in place of m_pMat (both sites) and its `aRadius + GetBoundRadius()` order. Still off: the frame
+// (0x18 short, the two GetBoundCentre temporaries) and the sphere loop's vecDelta, which the original stores through a
+// temporary and copies with integer moves before MagnitudeSqr. Tried with no change: the assignment chained into
+// MagnitudeSqr, DotProduct(vecDelta, vecDelta), a CVector temporary copied into vecDelta, a CColSphere reference,
+// brackets, and for the bound-centre distance a ?: , braces, a local centre (worse), the test turned round (worse).
+// Statement generators (gp3b, greedy 3) found only a swap that changes the meaning.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector::Magnitude2DSqr (61c0f0) for this
 // function, so the matching build compiles it. Its asm is still what's linked
-// Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj, the
-// pedestrian's m_pMat). Not close yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
+// Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj). Not close
+// yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
 // have slots of their own, at 68h and 74h), and it keeps this in ebp and currentCombo in ebx where cl swaps them.
 // Android's Magnitude2DSqr for the ped's bound-centre distance (Vector.h has it now) took it from 1067 bytes
 // differing to 988. The frame's order is the rest: the original has ppCloseObjects lowest (about 44h), then the
@@ -1145,35 +1154,35 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
         CWorld::FindObjectsInRange(vec, 5.0f, true, &nNumObj, 16, ppCloseObjects, false, false, false, true, false);
 
     FightSetUpCol(currentCombo.aRadius[m_nCurrentMove]);
-    CMatrix matTestStrike(*pPed->m_pMat);
+    CMatrix matTestStrike(pPed->GetMatrix());
     matTestStrike.SetTranslateOnly(vec);
 
-    for (int i = 0; i < 2 * 16 + nNumObj; i++)
+    for (int i = 0; i < 2 * CEntityScanner::MAX_NUM_ENTITIES + nNumObj; i++)
     {
         CEntity *pCloseEntity;
         CPed *pHitPed = NULL;
         CVehicle *pHitCar = NULL;
         CObject *pHitObj = NULL;
-        if (i < 16)
+        if (i < CEntityScanner::MAX_NUM_ENTITIES)
         {
             pCloseEntity = ppClosePeds[i];
             pHitPed = (CPed *)pCloseEntity;
         }
-        else if (i < 2 * 16)
+        else if (i < 2 * CEntityScanner::MAX_NUM_ENTITIES)
         {
-            pCloseEntity = ppCloseCars[i - 16];
+            pCloseEntity = ppCloseCars[i - CEntityScanner::MAX_NUM_ENTITIES];
             pHitCar = (CVehicle *)pCloseEntity;
         }
         else
         {
-            pCloseEntity = ppCloseObjects[i - 2 * 16];
+            pCloseEntity = ppCloseObjects[i - 2 * CEntityScanner::MAX_NUM_ENTITIES];
             pHitObj = (CObject *)pCloseEntity;
         }
 
         if (pCloseEntity == NULL)
             continue;
 
-        fSphereDist = pCloseEntity->GetBoundRadius() + currentCombo.aRadius[m_nCurrentMove];
+        fSphereDist = currentCombo.aRadius[m_nCurrentMove] + pCloseEntity->GetBoundRadius();
         if (pHitPed && currentCombo.aHitLevel[m_nCurrentMove] >= MHIT_LEVEL_HIGH_LONG)
             fSphereDist += currentCombo.aRadius[m_nCurrentMove] * 0.5f;
 
@@ -1217,7 +1226,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
                         }
                         if (!nHit && currentCombo.aHitLevel[m_nCurrentMove] >= MHIT_LEVEL_HIGH_LONG)
                         {
-                            vec += pPed->m_pMat->GetForward() * 1.5f * currentCombo.aRadius[m_nCurrentMove];
+                            vec += pPed->GetMatrix().GetForward() * 1.5f * currentCombo.aRadius[m_nCurrentMove];
                             nCountLoops++;
                         }
                         else
