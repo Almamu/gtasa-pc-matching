@@ -603,13 +603,8 @@ RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
     }
 }
 
-/* external in the matching build only, as its definition is a draft: a static with no body doesn't compile, and the
-   calls have to reach the asm's label */
-#ifdef NONMATCHING
-static
-#endif
-    const RwChar *
-    ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack, void *data);
+static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
+                                              void *data);
 static RwChar *ImageAttempRead(RwChar *pathname, void *data);
 
 RwImage *RwImageRead(const RwChar *imageName)
@@ -662,11 +657,10 @@ RwImage *RwImageRead(const RwChar *imageName)
     return NULL;
 }
 
-/* FAKEMATCH (#794): static in Android and in the SDK's object; as a static, cl passes size in esi */
-RwUInt8 *ImageGetScratchMem(RwInt32 size);
+static RwUInt8 *ImageGetScratchMem(RwInt32 size);
 
-#ifdef NONMATCHING
-/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
+/* Compiled in the matching build, though not linked, so that it and ImageGetScratchMem can be static.
+   The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
    adds pathElementLength to fullname (add ebp, ebx) inside the inlined memcpy, where cl 13 and VC6 (#1832) compute it
    with a lea after it, which also rotates the registers of the next RwEngineInstance loads. A pointer local or
    adding to the length beforehand didn't move it under cl 13, nor under VC6 (141 bytes) a destination pointer set
@@ -736,10 +730,8 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 ex
 
     return filename;
 }
-#endif
 
-/* FAKEMATCH (#794): static in Android and in the SDK's object; as a static, cl passes size in esi */
-RwUInt8 *ImageGetScratchMem(RwInt32 size)
+static RwUInt8 *ImageGetScratchMem(RwInt32 size)
 {
     if (size > RWIMAGEGLOBAL(scratchMemSize))
     {

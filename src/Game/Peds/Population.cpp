@@ -2427,6 +2427,9 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
 // placed rather than returning. Not yet compared past the prologue: the original keeps PlayerPos.x in ebp, and its
 // group loop tests PedInGroup < NumPedsInGroup again around the offset from the first ped and ends with
 // PedInGroup + 1 > NumPedsInGroup, NumPedsInGroup <= 1 and PedInGroup >= NumPedsInGroup tests.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClose, float fMaxRadClose)
 {
     ePedType NewPedType;

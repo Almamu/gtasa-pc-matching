@@ -1105,6 +1105,9 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
 // differing to 988. The frame's order is the rest: the original has ppCloseObjects lowest (about 44h), then the
 // temporaries, eventNoise (88h), matTestStrike (ACh) and matTestPoint (F4h), where cl puts eventNoise lowest and
 // ppCloseObjects above both matrices.
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 {
     CVector vecDelta;

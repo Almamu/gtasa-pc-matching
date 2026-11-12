@@ -882,7 +882,9 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 // written from the asm: the code is the original's, but the original keeps pStream in edi and pModelInfo (and size before
 // it) in ebp, where this swaps them, and two of its failure blocks are merged. The `index >= RESOURCE_ID_TXD &&` that
 // vanishes from the bytes is what keeps the parent's CTxdStore::GetTxd a call (the copy at 408340), as in the original:
-// the logging compiler scores that call site weighted=100 with it and 64 without, against inlT=74
+// the logging compiler scores that call site weighted=100 with it and 64 without, against inlT=74. The TXD case's pool
+// byte map read is [index + map] to the original's [map + index]: GetParentTxdSlot(index - RESOURCE_ID_TXD) in place
+// of txd, the two locals the other way round and no txd local at all give the same bytes (nbix)
 bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo *pModelInfo;

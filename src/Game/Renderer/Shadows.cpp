@@ -1204,7 +1204,17 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 // and every texture line take Point - 1's first, and in the second edge it schedules one store pair earlier, with an
 // fxch more; the loop paddings after them then differ. Writing the terms the other way round, either factor first, or
 // the list lines before the texture ones changed nothing. With Android's InOrOut-first test in the third edge it comes
-// out the original's size, but that block then sits after the loop instead of inside it
+// out the original's size, but that block then sits after the loop instead of inside it.
+// (nbix) Reading the plane through a reference, as the triangle is, took it from 2084 bytes to 488 (the first and
+// second edges' interpolation now match, and the size is the original's). Left: a local 4 bytes lower than the
+// original's in several slots (TempListX at esp+40h against 4ch), the third edge's interpolation, the x line of the
+// world transform (the original multiplies pToList[C].x read from memory, not TempListX), and two base/index orders:
+// the plane's [Tri*10 + array] (original [array + Tri*10]) and the bunch loop's Coors[C] lea. Tried without effect:
+// each loop's counter shared or block-scoped (one at a time and all), Tri/StartTri/EndTri at the top, a counter of its
+// own for the sections loop, the plane as a pointer/const reference/pointer sum, GetNormal through the plane
+// (2587 bytes), a NumIndices local for StartStoring (fixes the lea in its inlined test but 2084 bytes), TempListX and
+// NormOffSet non-const or at the top, the bunch copy by component or written as pointer sums, valued-locals probes 1-5,
+// and the parentheses search (its one keep, ((ShadowZXFormed - ShadowDepth)), is fewer bytes but more instructions)
 void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, float XMax, float YMax, CVector *pShadowPos,
                                   float ForwardX, float ForwardY, float SideX, float SideY, Int16 Brightness, UInt8 Red,
                                   UInt8 Green, UInt8 Blue, float ShadowDepth, float TextureScale, CPolyBunch **ppBunch,
@@ -1289,7 +1299,8 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
         {
             for (int32 Tri = StartTri; Tri < EndTri; Tri++)
             {
-                if (CMaths::Abs(DecompressNormalFloat(pColData->m_pTrianglePlaneArray[Tri].m_compressedNormal.z)) > 0.1f)
+                CColTrianglePlane &plane = pColData->m_pTrianglePlaneArray[Tri];
+                if (CMaths::Abs(DecompressNormalFloat(plane.m_compressedNormal.z)) > 0.1f)
                 {
                     CColTriangle &tri = pColData->m_pTriangleArray[Tri];
                     pColData->GetTrianglePoint(Vtx1, tri.m_nIndex1);

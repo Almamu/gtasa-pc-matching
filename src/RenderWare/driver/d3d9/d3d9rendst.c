@@ -1328,7 +1328,8 @@ _rwD3D9RenderStateStencilFunctionWriteMask(RwInt32 writeMask)
 }
 
 /* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
-   a static that's only called a register of its own */
+   a static that's only called a register of its own. Under VC6 (#1832) all five, as statics, are inlined into
+   _rwD3D9RWSetRenderState's draft, even with the draft compiled in the matching build */
 RwBool
 rwD3D9RenderStateZWriteEnable(RwBool enable)
 {

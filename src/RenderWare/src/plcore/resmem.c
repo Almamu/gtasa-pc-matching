@@ -33,7 +33,7 @@ struct rwResHeapBlockHeader
 /* FAKEMATCH (#821): the tests for a free block are `~flags & rwRESHEAP_BLOCKUSED` where Android has
  * `!(flags & rwRESHEAP_BLOCKUSED)`: the original's `mov; not; test dl, 1` comes only from that, as cl 13 makes
  * `!(x & 1)` a `test byte ptr [x], 1`; under VC6, Android's form loses _rwResHeapAlloc, _rwResHeapRealloc, splitBlock
- * and _rwResHeapFree too */
+ * and _rwResHeapFree too, as do `(flags & rwRESHEAP_BLOCKUSED) == 0` and a cast to RwUInt32 (only an xor form matches) */
 static void splitBlock(rwResHeapBlockHeader *block, RwUInt32 size)
 {
     rwResHeapBlockHeader *newBlock = (rwResHeapBlockHeader *)((RwUInt8 *)block + size + sizeof(rwResHeapBlockHeader));

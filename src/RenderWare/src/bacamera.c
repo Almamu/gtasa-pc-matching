@@ -45,7 +45,9 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
     zOutSup = RwIm2DGetFarScreenZ();
 
     /* FAKEMATCH (#459): Android has if (projectionType == rwPARALLEL) with both planes loaded in each arm; only a
-     * switch gives the original's sub/je, and only an already loaded plane its fld/fdivr */
+     * switch gives the original's sub/je, and only an already loaded plane its fld/fdivr. Same under VC6 (#1832): Android's
+     * if/else is 96 bytes off, its divisions in this switch 87; a switch loading both planes in each arm then taking the
+     * reciprocals in place (zInSup = 1.0f / zInSup) matches too */
     zInSup = camera->farPlane;
 
     switch (camera->projectionType)

@@ -975,6 +975,9 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // pPed's stack slot and never read, and it needs m_pCriminal to stay in eax. Locals, structs, references, float
 // conversions and volatile don't reproduce it. CreateSubTask has to be defined first, to inline here. The parentheses
 // search (2026-11-11) changes nothing.
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;

@@ -65,6 +65,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d4300,src/Game/SaveLoad/savegame_overlay.cpp,?SaveUser3dMarkers@C3dMarkers@@SA_NXZ,matching,32,90,,,,
 5d4320,src/Game/SaveLoad/savegame_overlay.cpp,?GetJustIndex_NoFreeAssert@?$CPool@VCEntryExit@@V1@@@QAEHPAVCEntryExit@@@Z,matching,48,90,,,,
 5d4350,src/Game/SaveLoad/savegame_overlay.cpp,?GetJustIndex_NoFreeAssert@?$CPool@VCObject@@VCCutsceneObject@@@@QAEHPAVCObject@@@Z,matching,32,90,,,,
+5d4370,src/Game/SaveLoad/savegame_overlay.cpp,?GetJustIndex_NoFreeAssert@?$CPool@VCBuilding@@V1@@@QAEHPAVCBuilding@@@Z,matching,48,90,,,,
+5d43a0,src/Game/SaveLoad/savegame_overlay.cpp,?GetJustIndex_NoFreeAssert@?$CPool@VCDummy@@V1@@@QAEHPAVCDummy@@@Z,matching,48,90,,,,
 5d43d0,src/Game/SaveLoad/savegame_overlay.cpp,?Construct@CPedSaveStructure@@QAEXPAVCPed@@@Z,matching,224,90,,,,
 5d44b0,src/Game/SaveLoad/savegame_overlay.cpp,?Extract@CPedSaveStructure@@QAEXPAVCPed@@@Z,matching,368,90,,,,
 5d4620,src/Game/SaveLoad/savegame_overlay.cpp,??0CPedSaveStructure@@QAE@XZ,matching,32,90,,,,

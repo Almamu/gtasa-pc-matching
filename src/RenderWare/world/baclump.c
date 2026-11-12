@@ -84,9 +84,8 @@ extern RwInt32 _rpAtomicFreeListPreallocBlocks;
 extern RwInt32 _rpClumpFreeListBlockSize;
 extern RwInt32 _rpClumpFreeListPreallocBlocks;
 
-/* FAKEMATCH (#774): static in the SDK's object, but cl loads a static later than the original does */
-extern RwInt32 _rpClumpCameraExtOffset;
-extern RwInt32 _rpClumpLightExtOffset;
+static RwInt32 _rpClumpCameraExtOffset;
+static RwInt32 _rpClumpLightExtOffset;
 
 /* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
 typedef struct rpClumpGlobals rpClumpGlobals;
@@ -945,8 +944,7 @@ do                                                      \
 }                                                       \
 while (0)
 
-/* FAKEMATCH (#457): static in the SDK's object, and external here as the asm of the RpClumpStreamRead draft calls it */
-rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
+static rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
 {
     RwInt32 i;
 
@@ -1109,8 +1107,7 @@ RwUInt32 RpClumpStreamGetSize(RpClump *clump)
     return size;
 }
 
-/* Static in the SDK's object, and external here as the asm of the RpClumpStreamRead draft calls it */
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
 
 static RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 {
@@ -1343,7 +1340,7 @@ RpAtomic *RpAtomicStreamWrite(RpAtomic *atomic, RwStream *stream)
     return ClumpAtomicStreamWrite(atomic, &streamStatus);
 }
 
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
 {
     RwBool status;
     RwUInt32 size;

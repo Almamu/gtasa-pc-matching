@@ -857,6 +857,10 @@ static float MultX[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f};
 static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) The original reads 0.577 at 872004 in the file's own .rdata, which the shading's factored
+// multiply reads too. A function-local `static const float` for it loads it first in the x term as the original does,
+// but then in y and z too (8 bytes): cl gives the three terms one order, literal or static const, in any factor order,
+// where the original has z * c and y * c, then c * x. Mixing literal and static const terms was worse (8-16).
 // the highlight's dot product written out with its products in parentheses, as otherwise cl factors it into
 // (x + y + z) * 0.577 as it does the shading's; still 4 bytes off: the original loads 0.577 before the x component
 // (`fld c; fmul [esi]`), where cl loads x first whichever way the product is written. A named light vector, a local
@@ -2455,6 +2459,9 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 // the original keeps P1's and P4's big and small waves (StartBigWaves_1 and the rest) in locals of their own, where
 // cl reads the parameters in the loop (and its frame is 0x10 bytes smaller); taking the getters out or the consts off
 // changes nothing
+// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
+// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
+// assignments split: no change.
 void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                           CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
                                                           Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
@@ -2979,6 +2986,9 @@ extern "C"
 // in another stack slot and loads fAlphaA before aAlphaFade[nCurrentSlice + 1] for the second vertex; swapping the
 // product's operands or the declarations changes nothing
 // (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fWidthA,
                                     float &fWidthB, float &fAlphaA, float &fAlphaB, float &fWakeZ)
 {

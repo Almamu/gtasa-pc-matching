@@ -238,6 +238,9 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
 // the top before or after pClump; pClump through a RwObject local; two index locals or a block each; 1 to 5 valued locals
 // (p2f) Also no better: Android's if/else with the test inverted (212 bytes), `else pParentFrame = NULL;`, pClump
 // assigned after its declaration
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
 RwObject *CVehicleModelInfo::CreateInstance()
 {
     RpClump *pClump = (RpClump *)CClumpModelInfo::CreateInstance();

@@ -97,7 +97,8 @@ static RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams)
     {
         void *instance = RwEngineInstance;
 
-        /* FAKEMATCH (#1852): Android copies to instance */
+        /* FAKEMATCH (#1852): Android copies to instance (8 bytes off under VC6, as are a struct assignment to it and
+           instance declared at the top) */
         memcpy(RwEngineInstance, &staticGlobals, sizeof(RwGlobals));
 
         _rwDeviceSystemRequest(device, rwDEVICESYSTEMREGISTER, &RWSRCGLOBAL(dOpenDevice), &RWSRCGLOBAL(memoryFuncs), 0);

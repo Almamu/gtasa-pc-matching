@@ -59,6 +59,7 @@ CTaskSimpleGetUp__clone,__placed_f67c0c0,0
 CTaskSimpleGetUp__ctor,__placed_f677f50,0
 CTaskSimpleGetUp__dtor,__placed_f677f80,0
 CTaskSimpleGetUp__getId,__placed_f677f70,0
+CTaskSimpleGetUp__m18,__placed_f677fe0,0
 CTaskSimpleGetUp__m1C,__placed_f67fa80,0
 CTaskSimpleGetUp__scalar_dtor,__placed_f67c750,0
 CTaskSimpleJumpInAir__clone,__placed_f67c360,0
@@ -240,6 +241,16 @@ jpt_67CCEF,__placed_f67ccb0,1336
 jpt_680F85,__placed_f680dc0,2220
 jpt_6813DD,__placed_f680dc0,2244
 loc_677fbe,__placed_f677f80,62
+loc_677ffa,__placed_f677fe0,26
+loc_67800b,__placed_f677fe0,43
+loc_678049,__placed_f677fe0,105
+loc_678064,__placed_f677fe0,132
+loc_67808d,__placed_f677fe0,173
+loc_6780a0,__placed_f677fe0,192
+loc_6780ac,__placed_f677fe0,204
+loc_6780d2,__placed_f677fe0,242
+loc_6780ed,__placed_f677fe0,269
+loc_6780fc,__placed_f677fe0,284
 loc_6781a4,__placed_f678170,52
 loc_6781a6,__placed_f678170,54
 loc_6781b9,__placed_f678170,73

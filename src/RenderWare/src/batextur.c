@@ -47,7 +47,7 @@ static RwTexture *TextureDefaultFind(const RwChar *name);
 extern RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName);
 extern RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwInt32 format, RwInt32 *width,
                                         RwInt32 *height, RwInt32 *depth, RwInt32 *flags);
-extern RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName);
+static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName);
 extern RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipArray, RwInt32 totalMipLevels,
                                RwInt32 depth);
 static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage);
@@ -214,8 +214,8 @@ RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, 
     return TRUE;
 }
 
-/* Draft (zsrv's rwp2a holds its row), compiled in the matching build, though its asm is what's linked, as the original
-   inlines it into TextureDefaultMipmapRead and TextureDefaultRead. It matches in this form, standalone and inlined. */
+/* The original also inlines it into TextureDefaultMipmapRead and TextureDefaultRead. It matches in this form, standalone
+   and inlined. */
 RwTexture *RwTextureCreate(RwRaster *raster)
 {
     RwTexture *texture;
@@ -548,7 +548,9 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
    RwEngineInstance into edx (lea eax, [edx + ecx]), VC6 the other way round. Swapping the sum, a local for the list, the
    list's two stores written out, the numInstances++ moved above it and == NULL tests didn't move it, nor (rwp2b) the
    SDK's RWPLUGINOFFSET form of RWTEXTUREGLOBAL, the stores reversed or chained, the free list test as if/else,
-   ++numInstances or += 1, or the dummy dictionary assigned in one statement */
+   ++numInstances or += 1, or the dummy dictionary assigned in one statement, nor (nbix) the sum the other way round or as
+   a subscript (either way, in the macro for the whole file or at the site), an unsigned offset, a cast list pointer,
+   the two stores split or through rwLinkListGetTerminator */
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     textureModule.globalsOffset = offset;
@@ -1069,10 +1071,10 @@ RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwI
     return image;
 }
 
-/* FAKEMATCH (#1893): static in the SDK's object, external while its only caller, TextureDefaultRead, is a draft. The
+/* Static in the SDK's object; TextureDefaultRead, its only caller, is a draft compiled in the matching build for it. The
    automatic mipmaps' arm comes first and the cleanup loop pre-decrements, as the original's layout has them (Android
    has the arms the other way round and `while (mipLevel-- > 0)`). */
-RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
+static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
 {
     RwImage *mipArray[16];
     RwRGBA MipPalette[256];
@@ -1253,7 +1255,6 @@ RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
 }
 
 
-#ifdef NONMATCHING
 /* Static in the SDK's object, as Android's: the original inlines it into TextureDefaultRead, and in it
    RwTextureCreate (a draft) and RwTextureSetName */
 static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *maskName)
@@ -1338,7 +1339,8 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
     return texture;
 }
 
-/* Static in the SDK's object. Draft: Android's form, with TextureDefaultNormalRead inlined, gives the original's frame
+/* Static in the SDK's object. Draft, compiled in the matching build, though not linked, so that the static
+   TextureDefaultMipmapRead is kept. Android's form, with TextureDefaultNormalRead inlined, gives the original's frame
    (0x61c) under VC6, but the original calls RwTextureSetMaskName for "" where VC6 inlines it here too (0x3f0 bytes
    against 0x3d0), keeps its zero in esi and the image only in memory. A plain return in each arm, the arms swapped and
    the helpers static (TextureDefaultMipmapRead stays out of line either way) didn't change it. */
@@ -1357,4 +1359,3 @@ RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName)
 
     return texture;
 }
-#endif

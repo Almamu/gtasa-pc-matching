@@ -164,7 +164,10 @@ static void _insertionsort(RwUInt8 *elements, RwUInt32 numElements, RwUInt32 ele
  * the original has eax and esi, and the inlined _repartition and _insertionsort differ in a few registers and in the
  * order of a base and an index. Android's >= 6 / >= 2 tests, the order of the declarations or of i's and minKey's
  * assignments didn't help. PC's _msbitpos returns -1 for 0, it sorts more than 5 elements (Android: 6 or more) and more
- * than 1, and the pop reads the bit first: those match. */
+ * than 1, and the pop reads the bit first: those match. Also no better (nbix): a block-scoped counter for the min loop,
+ * a for/while form of it, no key local, the min declarations reordered, the cap as ?: or if/else (232), the insertion
+ * sort's swap through a local, the other way round or after the step; walking a pointer down in the min loop gives
+ * 64 bytes (the original's size) but 32 instructions off against 29. */
 void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elementSize, RwUInt32 elementKeyOffset,
                              RwUInt32 keyLo, RwUInt32 keyHi)
 {
