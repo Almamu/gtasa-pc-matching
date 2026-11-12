@@ -33,6 +33,8 @@ public:
     static bool SyncCd();
 
     static int32 IsDVDDualLayer() { return ms_dualLayer; }
+    // declared without a body in Android; streaming.cpp's copy (407050) follows IsDVDDualLayer's
+    static uint32 GetDVDLayer1Start() { return ms_layerStart; }
     // Android's GetCurrentDirectory, which windows.h's macro would rename; UserTracks.cpp has the copy (4f2f70)
     static char *GetDirName() { return ms_dirName; }
     static int32 ms_dualLayer;
