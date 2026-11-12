@@ -62,9 +62,7 @@ static const void *D3D9ActiveNormalizedTransform = NULL;
 
 #define D3D9MATRIXISORTHONORMAL(matrix) ((rwMatrixGetFlags(matrix) & rwMATRIXTYPEMASK) == rwMATRIXTYPEORTHONORMAL)
 
-/* FAKEMATCH (#457): static in the SDK's object, which still passes its arguments on the stack; cl gives a static that's
-   only called a register convention of its own */
-void D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src);
+static void D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src);
 
 void
 _rwD3D9VSSetActiveWorldMatrix(const RwMatrix *worldMatrix)
@@ -489,7 +487,7 @@ _rwD3D9VSGetRadiusInLocalSpace(RwReal radiusWorldSpace, RwReal *radiusLocalSpace
     }
 }
 
-void
+static void
 D3D9MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
 {
     dst->pos.x = -RwV3dDotProduct(&src->pos, &src->right);
