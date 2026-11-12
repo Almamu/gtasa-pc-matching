@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 588820,src/Game/FrontEnd/hud.cpp,?GetColourID@COnscreenCounterEntry@@QAEEXZ,matching,16,90,,,,
+588840,src/Game/FrontEnd/hud.cpp,?GetSkipAim@CTaskSimpleUseGun@@QBE_NXZ,matching,16,90,,,,
 588850,src/Game/FrontEnd/hud.cpp,?Shutdown@CHud@@SAXXZ,matching,48,90,,,,
 588880,src/Game/FrontEnd/hud.cpp,?ReInitialise@CHud@@SAXXZ,nonmatching,464,90,,,,
 588a50,src/Game/FrontEnd/hud.cpp,?GetRidOfAllHudMessages@CHud@@SAXE@Z,matching,256,90,,,,
