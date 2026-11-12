@@ -3,7 +3,7 @@
 **Done:** re-listed the game functions with no row in `config/matched` and the chunks with no claim, release or PR
 activity in the six hours before 2026-11-12 02:52 UTC (re-checked at 03:40 and 03:59), and no open PR on the file
 (#1865, #1890 and our #1910 were open; #1909 had landed). 98 units were quiet at the first pass, 29 of them newly so
-since #1910's pass; 17 more went quiet as the night went on. 15 functions match:
+since #1910's pass; 17 more went quiet as the night went on. 11 functions match:
 
 - `CTaskSimpleGetUp::MakeAbortable` (677fe0): a real function, in source but never recorded; the urgent block's
   redundant `return false` was what kept it off (symptom 0418).
