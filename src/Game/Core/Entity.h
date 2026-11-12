@@ -192,7 +192,6 @@ public:
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
-    void SetTypeObject() { m_info.nType = ENTITY_TYPE_OBJECT; }
     void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void UpdateRpHAnim();
     void SetType(int32 nType) { m_info.nType = nType; }
