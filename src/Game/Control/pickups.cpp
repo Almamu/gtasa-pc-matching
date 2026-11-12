@@ -1156,6 +1156,9 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// Also tried (na9, 2026-11-12): WeaponType initialised at its declaration (as eWeaponType or Int32), declared in the
+// else's block, its address passed to an empty inline (so it has a memory home), and one float shared with the scale:
+// cl still drops the store.
 void CPickups::RenderPickUpText()
 {
     Int16 Index;
