@@ -626,19 +626,6 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     return NULL;
 }
 
-// Also tried (tiny3, 2026-11-12): 0-23 valued `int` locals after HealthBefore, 1-12 before it, after fStrikeDamage or
-// after weaponType, and 1-8 valued float locals, with `mass * damage * c` and Android's `damage * (mass * c)`: always
-// 6. The operand order here doesn't follow the valued-locals count.
-// Also tried (gp3b, 2026-11-12, batch variants, ~110 compiled): every gen.py generator (else forms, arm flips,
-// sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round every call of each callee, 1-8 valued-locals
-// probes) and every combination of: a pHandling or fMass local, the damage in its own local, `mass * (damage * c)`,
-// GetStrikeDamage after weaponType, HealthBefore declared on its own: 6 normalised instructions at best (unchanged).
-// Draft, left compiled as it emits CEventVehicleDamageWeapon's inline copies (61c2e0-61c390). The one difference is
-// in both VehicleDamage impulses: the original loads the mass and multiplies it by fStrikeDamage (fld [ecx+4]; fmul
-// [esp+90h]), cl here loads fStrikeDamage first. Tried mass*damage*c, damage*mass*c, damage*(mass*c) (mass first but
-// the constant second), c*(mass*damage), a const local, the call inline and the locals swapped.
-// Also tried (p3a, 2026-11-12): brackets round mass * damage or round the damage alone, the damage declared after
-// weaponType or assigned after its declaration, the health locals apart or HealthAfter dropped: nothing moves.
 void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta,
                                    int16 nColPieceType, uint8 nColSurfaceType)
 {
@@ -654,11 +641,13 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
         CVector sparkDir(boneMat->at);
         float sparkSpeed = 5.0f;
         g_fx.AddSparks(vecHitPoint, sparkDir, sparkSpeed, 32, vecMoveSpeed, true, 0.3f, 1.0f);
-        pHitCar->VehicleDamage(pHitCar->pHandling->fMass * fStrikeDamage * 0.00075f, nColPieceType, pPed,
+        // FAKEMATCH (#2055): the parentheses round the mass (here and below) put it first, as the original loads it;
+        // a bare member through a pointer always comes after the fStrikeDamage local
+        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.00075f, nColPieceType, pPed,
                                &vecHitPoint, &vecDelta, WEAPONTYPE_CHAINSAW);
     }
     else
-        pHitCar->VehicleDamage(pHitCar->pHandling->fMass * fStrikeDamage * 0.01f, nColPieceType, pPed, &vecHitPoint,
+        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.01f, nColPieceType, pPed, &vecHitPoint,
                                &vecDelta, weaponType);
     CCrime::ReportCrime(CRIME_DAMAGE_TO_PROPERTY, pHitCar, pPed);
     if (pHitCar->pDriver)
