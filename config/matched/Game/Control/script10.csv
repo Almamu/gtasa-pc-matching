@@ -95,7 +95,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46f670,src/Game/Control/script10.cpp,??_GCTaskSimpleCarDriveTimed@@UAEPAXI@Z,matching,32,90,,,,
 46f690,src/Game/Control/script10.cpp,??1CTaskSimpleCarDriveTimed@@UAE@XZ,matching,16,90,,,,
 46f6a0,src/Game/Control/script10.cpp,?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
-46f800,src/Game/Control/script10.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1632,90,8380c0,64,cc,8380c0
+46f800,src/Game/Control/script10.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,1632,90,8380c0,64,cc,8380c0
 46fe60,src/Game/Control/script10.cpp,?SetTarget@CTaskComplexGoToPointAndStandStill@@QAEXABVCVector@@MM_N@Z,matching,128,90,,,,
 46fee0,src/Game/Control/script10.cpp,?ComputeSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@IBE?AVCVector@@PBVCPed@@@Z,matching,64,90,,,,
 46ff20,src/Game/Control/script10.cpp,?CheckIfNewEntityNeedsScript@CScriptsForBrains@@QAEXPAVCEntity@@CPAVCPedGenerator@@@Z,matching,208,90,,,,

@@ -2850,7 +2850,7 @@ void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
 
     if (VehicleParams.pVehicle->m_nVehicleFlags.bEngineOn)
     {
-        if (VehicleParams.pVehicle->m_fGasPedal < 0.0f || VehicleParams.pVehicle->m_nCurrentGear == 0)
+        if (VehicleParams.pVehicle->m_fGasPedal < 0.0f || VehicleParams.pVehicle->GetCurrentGear() == 0)
         {
             pAutomobile = (CAutomobile *)VehicleParams.pVehicle;
             if (pAutomobile->m_nDriveWheelsOnGround > 0)
@@ -4177,12 +4177,11 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
 
     vp.fAbsSpeed = CMaths::Abs(vp.fSpeed);
     vp.fSpeedRatio = MAX(0.0f, MIN(1.0f, vp.fAbsSpeed / vp.pTransmission->m_fMaxVelocity));
-    vp.RealGear = vp.pVehicle->m_nCurrentGear;
+    vp.RealGear = vp.pVehicle->GetCurrentGear();
     vp.bHandbrakeOn = vp.pVehicle->GetIsHandbrakeOn();
-    // Android has GetGearMaxVel for the first term of the divisor (see Transmission.h)
 #define AE_REVS_RATIO \
     ((vp.fAbsSpeed - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)) / \
-     (vp.pTransmission->m_GearRatio[vp.RealGear].fMaxVelocity - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)))
+     (vp.pTransmission->GetGearMaxVel(vp.RealGear) - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)))
     vp.fRealRevsRatio = MAX(0.0, MIN(1.0, AE_REVS_RATIO));
 #undef AE_REVS_RATIO
     if (vp.RealGear == 0)

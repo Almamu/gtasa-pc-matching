@@ -767,9 +767,7 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
 bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                      CVector &vecOffset, CVector &vecSpeed)
 {
-    // FAKEMATCH (#1713): without the parentheses round the call cl stores the dot product before pushing GetSpeed's
-    // return slot, where the original stores it after
-    float fSpeedAlongDirection = (DotProduct(vecSpeed, vecDirection));
+    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
 
     float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
@@ -812,12 +810,11 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     return true;
 }
 
-// FAKEMATCH (#1713): the parentheses round the first DotProduct, as in ApplySpringDampening. `(timeStep * m_fMass)`
-// gives the original's order for the impulse's product
+// `(timeStep * m_fMass)` gives the original's order for the impulse's product
 bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                         CVector &vecOffset, CVector &vecSpeed)
 {
-    float fSpeedAlongDirection = (DotProduct(vecSpeed, vecDirection));
+    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
     fSpeedAlongDirection = (fSpeedAlongDirection + trueSpeed) * 0.5f;
 
@@ -1420,8 +1417,8 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
 
 #ifdef NONMATCHING
 // 13 bytes, 4 instructions, all scheduling: in the first branch the original loads Mb (`mov eax, [edi + 8ch]`) and
-// stores it before it pops the two magnitudes' dead copies, where this pops first. Every DotProduct and every
-// Magnitude bracketed at once (p2c, 2026-11-12) took it from 70 bytes to 13; one branch at a time, the greedy search
+// stores it before it pops the two magnitudes' dead copies, where this pops first. Every DotProduct (now bracketed in
+// Vector.h) and every Magnitude bracketed at once (p2c, 2026-11-12) took it from 70 bytes to 13; one branch at a time, the greedy search
 // (#1706) only reached 70. Round a lone call the brackets would be a FAKEMATCH like #1713's if this matched.
 // Also tried: 1 to 8 extra valued locals, the masses declared before, between or after the magnitudes, Mb declared
 // then assigned, the masses swapped, vecNormalAlongSurface after Vcog, the MagnitudeSqr and Multiply3x3 calls
@@ -1431,8 +1428,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 {
     if (m_nPhysicalFlags.bPedPhysics && pPhysical->m_nPhysicalFlags.bPedPhysics)
     {
-        float fSpeedAlongNormalA = (DotProduct(m_vecMoveSpeed, colPoint.GetNormal()));
-        float fSpeedAlongNormalB = (DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal()));
+        float fSpeedAlongNormalA = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
+        float fSpeedAlongNormalB = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
@@ -1476,8 +1473,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedB = pPhysical->GetSpeed(vecOffsetB);
 
-        float fSpeedAlongNormalA = (DotProduct(m_vecMoveSpeed, colPoint.GetNormal()));
-        float fSpeedAlongNormalB = (DotProduct(vecSpeedB, colPoint.GetNormal()));
+        float fSpeedAlongNormalA = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
+        float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = vecSpeedB - colPoint.GetNormal() * fSpeedAlongNormalB;
@@ -1525,8 +1522,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedA = GetSpeed(vecOffsetA);
 
-        float fSpeedAlongNormalA = (DotProduct(vecSpeedA, colPoint.GetNormal()));
-        float fSpeedAlongNormalB = (DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal()));
+        float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
+        float fSpeedAlongNormalB = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
@@ -1572,8 +1569,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         CVector vecSpeedA = GetSpeed(vecOffsetA);
         CVector vecSpeedB = pPhysical->GetSpeed(vecOffsetB);
 
-        float fSpeedAlongNormalA = (DotProduct(vecSpeedA, colPoint.GetNormal()));
-        float fSpeedAlongNormalB = (DotProduct(vecSpeedB, colPoint.GetNormal()));
+        float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
+        float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
         // static here, and the bound is worked out at run time from two of them, which Android folds into
         // TEST_FRICTION_SIDE_LIMIT_DOTPROD (0.1414). MULT's value is Android's; the other two keep their labels, as

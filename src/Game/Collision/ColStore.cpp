@@ -180,14 +180,12 @@ void CColStore::RemoveRef(int32 index)
     pColDef->refCount--;
 }
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 CRect &CColStore::GetBoundingBox(int32 index)
 {
     ColDef *pColDef = ms_pColPool->GetSlot(index);
     return pColDef->bb;
 }
-#endif
 
 // Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::IncludeModelIndex(int32 index, int32 modelIndex)

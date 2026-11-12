@@ -77,10 +77,12 @@ public:
         m_specialFlags = other.m_specialFlags;
         for (i = 0; i < 5; i++)
             m_criticalBlendTimes[i] = other.m_criticalBlendTimes[i];
+        // one loop for both door-time arrays, as Android has it: the copy (5b9e40) interleaves their stores
         for (i = 0; i < 4; i++)
+        {
             m_processDoorStartTimes[i] = other.m_processDoorStartTimes[i];
-        for (i = 0; i < 4; i++)
             m_processDoorStopTimes[i] = other.m_processDoorStopTimes[i];
+        }
     }
     int GetGroup(const int index);
     void Set(const int8 firstGroup, const int8 secondGroup, const int flags, const int specialFlags,
@@ -93,10 +95,12 @@ public:
         m_specialFlags = specialFlags;
         for (i = 0; i < 5; i++)
             m_criticalBlendTimes[i] = pCriticalBlendTimes[i];
+        // one loop for both door-time arrays (Android has two): the copy (5b9eb0) interleaves their stores
         for (i = 0; i < 4; i++)
+        {
             m_processDoorStartTimes[i] = pProcessDoorStartTimes[i];
-        for (i = 0; i < 4; i++)
             m_processDoorStopTimes[i] = pProcessDoorStopTimes[i];
+        }
     }
     float ComputeCriticalBlendTime(const int index);
     CVector ComputeAnimDoorOffsets(const int offsetType);

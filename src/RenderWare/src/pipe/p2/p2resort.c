@@ -159,6 +159,8 @@ static void _insertionsort(RwUInt8 *elements, RwUInt32 numElements, RwUInt32 ele
 }
 
 #ifdef NONMATCHING
+/* (rw8) _msbitpos with one result local (-1 at its declaration, or set in each arm), or the zero case returned
+   first: unchanged or worse (30 -> 32..37 instructions); adjacent statement swaps: none better */
 /* Draft, 182 bytes under VC6 (#1832; 0x254 bytes against 0x260): with the cap on minKeyIndex written as 4 lowered to
  * numElements - 1 (232 bytes as numElements - 1 raised to 4), VC6 still keeps minKeyIndex in ecx and i in esi where
  * the original has eax and esi, and the inlined _repartition and _insertionsort differ in a few registers and in the

@@ -181,6 +181,12 @@ void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 depth, _r
 
 /* (rw4) Under VC6: 148 instructions off, frame 0x20 against the original's 0x28 (Android's addvolume is another
    version, with dr..dA locals and a depth test, so it doesn't carry over) */
+/* (rw24) With the node as a box, col0 copied from origin and col1 = origin + width, as assignindex's draft has it,
+   every instruction is the original's but where the corners are summed (12 instructions): the original sums the
+   first three with lea [width + origin] and the last with add on width, VC6 sums the third onto origin's register
+   first and the others with lea [origin + width]. width + origin, width worked out before the copies, col1 from col0,
+   col1 first, the copies interleaved or origin[3] first don't do better. With the corner and origin's components in
+   scalars the frame is right too, but 69 instructions are off. FindBestCut still matches with the box under VC6. */
 /* A draft, but outside NONMATCHING: FindBestCut matches only while this body is compiled in the file, as cl then
    knows which registers addvolume uses (FAKEMATCH #1649, as ExtractNodes). It differs from the original in its frame
    and registers: the original keeps the node's far corner in locals and three of region->col1 in the slots of depth,
@@ -194,31 +200,39 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 {
     RwInt32 width;
     RwInt32 i;
+    _rwPalQuantRGBABox node;
 
     if (!root)
     {
         return;
     }
 
+    node.col0[0] = origin[0];
+    node.col0[1] = origin[1];
+    node.col0[2] = origin[2];
+    node.col0[3] = origin[3];
     width = 1 << depth;
+    node.col1[0] = origin[0] + width;
+    node.col1[1] = origin[1] + width;
+    node.col1[2] = origin[2] + width;
+    node.col1[3] = origin[3] + width;
 
-    if (origin[0] + width - region->col0[0] <= 0 || origin[1] + width - region->col0[1] <= 0 ||
-        origin[2] + width - region->col0[2] <= 0 || origin[3] + width - region->col0[3] <= 0)
+    if (node.col1[0] - region->col0[0] <= 0 || node.col1[1] - region->col0[1] <= 0 || node.col1[2] - region->col0[2] <= 0 ||
+        node.col1[3] - region->col0[3] <= 0)
     {
         return;
     }
 
-    if (origin[0] - region->col1[0] >= 0 || origin[1] - region->col1[1] >= 0 || origin[2] - region->col1[2] >= 0 ||
-        origin[3] - region->col1[3] >= 0)
+    if (node.col0[0] - region->col1[0] >= 0 || node.col0[1] - region->col1[1] >= 0 || node.col0[2] - region->col1[2] >= 0 ||
+        node.col0[3] - region->col1[3] >= 0)
     {
         return;
     }
 
     /* All of the node is inside: its stats are its branch's sum */
-    if (origin[0] - region->col0[0] >= 0 && origin[1] - region->col0[1] >= 0 && origin[2] - region->col0[2] >= 0 &&
-        origin[3] - region->col0[3] >= 0 && region->col1[0] - (origin[0] + width) >= 0 &&
-        region->col1[1] - (origin[1] + width) >= 0 && region->col1[2] - (origin[2] + width) >= 0 &&
-        region->col1[3] - (origin[3] + width) >= 0)
+    if (node.col0[0] - region->col0[0] >= 0 && node.col0[1] - region->col0[1] >= 0 && node.col0[2] - region->col0[2] >= 0 &&
+        node.col0[3] - region->col0[3] >= 0 && region->col1[0] - node.col1[0] >= 0 && region->col1[1] - node.col1[1] >= 0 &&
+        region->col1[2] - node.col1[2] >= 0 && region->col1[3] - node.col1[3] >= 0)
     {
         StatsAdd(volume, volume, &root->Leaf);
         return;

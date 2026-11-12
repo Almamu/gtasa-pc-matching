@@ -14,7 +14,10 @@ hand, from `steamapps/common/Grand Theft Auto San Andreas/` of a Steam install, 
   wasn't matching on 2026-11-10, but for `470070`, a flag setter VC10 inlined everywhere. `steam_size` is the bytes of
   the instructions reachable from Steam's entry point. 147 are `certain`, 94 `likely` and 1 `uncertain`
   (`40bda0 CStreaming::StreamPedsIntoRandomSlots`, which VC10 inlined so much it's 187 bytes against 413).
-- **265 `light` rows**, without a size: pairs only for checking references by, functions and globals that dual
+- **90 more function rows** for the patched kind, every function `config/rewritten.csv` has as patched that was a draft
+  or still asm on 2026-11-12: 63 `certain`, 27 `likely`. Two of them (`42f5a0`, `6af420`) were `light` rows before, at
+  the same Steam address. [The patched rows](#the-patched-rows) has how they were made.
+- **263 `light` rows**, without a size: pairs only for checking references by, functions and globals that dual
   functions refer to. The whole-exe matcher below paired them, which is only a light check on its own, so each was kept
   only where a dual function's VC10 reference went to the same Steam address. `dual.py` never compares a `light` row's
   function. Where the two disagreed (11, mostly globals the data map crossed over, and `5072b0`, which it put one
@@ -46,6 +49,55 @@ The MD5 functions at 401fbb, 40374c, 403902, 403c14 and 403c88 are never referre
 same address, where the MD5 object lines up byte for byte but for SecuROM's swaps. 14 rows were flagged for a look,
 their references differing beyond what the compiler change explains: 406460, 407dd0, 409a90, 40a150, 40a400, 40b080,
 40bda0, 4104e0, 43c190, 444530, 44de00, 45a980, 460df0 and 49ca50.
+
+### The patched rows
+
+`config/rewritten.csv` has 707 `patched` functions, where SecuROM replaced single instructions by a `jmp` to a stub. On
+2026-11-12, 78 were drafts and 12 still asm (the rest were 10 `equivalent` and 607 `matching`); those 90 have rows, made
+with the same recursive descent, features, whole-exe matcher and confidence rules as the moved ones above. The matcher
+was run again over the `config/functions.csv` of that day (14,579 functions paired, 8,780 data addresses; every one of
+the 90 got the same pick as from the first run's state). In the compact exe, the `jmp` to a stub costs a function the
+reference the replaced instruction had, and nothing else.
+
+Three things were added, all to the Steam side and the comparison, not to the rules' thresholds:
+
+- **Jump tables.** Step 1's gap pass decodes a jump table that follows a `ret` on a 16-byte boundary as code, and then
+  doesn't know it as a table, so a switch function's body stopped at its `jmp [reg*4 + table]`
+  (`ProcessCommands1200To1299` came to 103 bytes of 6,200). The patched rows' bodies follow each such table entry by
+  entry while `.reloc` covers the entry and it points back near the function, and only stop at a decoded start that
+  something calls or a data field points to (a false start in the middle of a function, as `5d0950` and `5d0b40` in
+  `LoadCdDirectory`, isn't one). `steam_size` is the bytes reachable that way. For the 242 moved rows it gives the same
+  size for 237; the other five are four switch functions whose rows count less than this (`44a210` 64 against 200,
+  `45d4b0` 170/247, `45d6c0` 150/227, `45dde0` 113/190), and `40374c`, a linear row a byte short. Those rows weren't
+  changed: a smaller size only checks less.
+- **Floats by value.** VC10 keeps many float constants as doubles in `.rdata`, so a `d:` feature is compared as the
+  float it rounds to, where it's exactly one.
+- **Distinct references.** VC10 loads a constant once where cl 13 loads it at every use, which the shared-references
+  count reads as disagreement. A pair the rules leave `uncertain` was taken as `likely` where at least 75% of its
+  distinct known references are shared, at a size ratio of 0.55 to 1.8, between the right neighbours or with 3 or more
+  of them: `415cf0` (all four calls and both constants shared) and `73af00 FireOneInstantHitRound` (every call in the
+  same order, but placed elsewhere in Steam).
+
+14 were decided by hand: the matcher had no pair for 12, a wrong one for `403d60` (`60f550`, outside the window), and
+the rules left `4165b0` `uncertain`:
+
+- Switch functions whose Steam body had been cut short, each the only start spanning the window between its matched
+  neighbours: `41da30 CCarAI::UpdateCarAI`, `45f380 CReplay::PlayBackThisFrameInterpolation`, `48b590
+  ProcessCommands1200To1299`, `4cad90 rwD3D9RasterRenderGeneric`, `4eccf0 ProcessMissionAudioEvent`, `52fe10
+  GetControllerSettingTextKeyBoard`, `583b40 CRadar::DisplayThisBlip` and `5b6170 CStreaming::LoadCdDirectory`.
+- `496270`, `5f1fa0`, `6d85f0 CVehicle::FlyingControl`: the only start of their size between the neighbours.
+- `4cc970`: the fourth of four Steam functions between the neighbours, as 1.0 has four of the same sizes there.
+- `403d60`, the `vector constructor iterator`: at the same address in Steam, where the MD5 object lines up, the same
+  loop in VC10's frame form (`certain`).
+- `4165b0 CCollision::TestSphereTriangle`: the only start between its two matched 1.0 neighbours, every distinct call
+  shared, and the only floats it lacks are 0 and 1, which VC10 loads with `fldz` and `fld1` (`likely`).
+
+The other picks, and the hand ones above without a stated confidence, went through the same rules on the rebuilt
+features. Of the 90, `dual.py --mapped` on 2026-11-12 found VC10 gives Steam's bytes for 7 of the drafts (`415cf0`,
+`47a760`, `496270`, `4cad90`, `4e13a0`, `51cc30`, `587000`), which settles those pairs, though none is dual yet as cl 13
+differs; 70 differ on both sides, 12 are asm only and 1 matches already. No other function row or `light` row had any of
+the 90 Steam addresses, and the window audit (the best other candidate between the neighbours, scored on the full
+bodies) found no closer rival for any.
 
 ## deps/vc10
 
