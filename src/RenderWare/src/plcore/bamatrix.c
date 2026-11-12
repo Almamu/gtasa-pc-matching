@@ -500,10 +500,9 @@ const RwMatrix *MatrixQueryRotateDegenerateUnitAxis(const RwMatrix *matrix, RwV3
 }
 
 #ifdef NONMATCHING
-/* FAKEMATCH (#457): static in Android and in the SDK's object; RwMatrixQueryRotate has it inlined, and this cl only does
- * with __forceinline */
-static __forceinline const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle,
-                                                       RwV3d *center)
+/* PC subtracts the matrix from the identity with RwV3dSub, and divides the angle by rwPI / 180: the original's
+ * constant is that reciprocal folded at full precision, 0x42652ee1, where 180 / rwPI gives 0x42652ee0 */
+static const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle, RwV3d *center)
 {
     RwReal nTwoCosTheta, nTwoSinTheta;
     RwV3d vTwoSinThetaAxis;
@@ -536,7 +535,7 @@ static __forceinline const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, R
     }
 
     nRadians = (RwReal)atan2(nTwoSinTheta, nTwoCosTheta);
-    *angle = nRadians * (((RwReal)180) / rwPI);
+    *angle = nRadians / (rwPI / ((RwReal)180));
 
     /* PC tests the sine first, where Android tests the cosine first */
     if ((nTwoSinTheta <= ((RwReal)0.01)) && (nTwoCosTheta <= ((RwReal)0)))
@@ -544,16 +543,10 @@ static __forceinline const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, R
         MatrixQueryRotateDegenerateUnitAxis(matrix, unitAxis);
     }
 
-    mISubMat.pos.x = mISubMat.pos.y = mISubMat.pos.z = ((RwReal)0);
-    mISubMat.right.x = ((RwReal)1) - matrix->right.x;
-    mISubMat.right.y = ((RwReal)0) - matrix->right.y;
-    mISubMat.right.z = ((RwReal)0) - matrix->right.z;
-    mISubMat.up.x = ((RwReal)0) - matrix->up.x;
-    mISubMat.up.y = ((RwReal)1) - matrix->up.y;
-    mISubMat.up.z = ((RwReal)0) - matrix->up.z;
-    mISubMat.at.x = ((RwReal)0) - matrix->at.x;
-    mISubMat.at.y = ((RwReal)0) - matrix->at.y;
-    mISubMat.at.z = ((RwReal)1) - matrix->at.z;
+    RwMatrixSetIdentityMacro(&mISubMat);
+    RwV3dSub(&mISubMat.right, &mISubMat.right, &matrix->right);
+    RwV3dSub(&mISubMat.up, &mISubMat.up, &matrix->up);
+    RwV3dSub(&mISubMat.at, &mISubMat.at, &matrix->at);
     /* PC reads mISubMatInverse's flags back and clears rwMATRIXINTERNALIDENTITY from them (and eax, 0xfffdffff), then
      * stores that in both, where Android sets both to rwMATRIXTYPENORMAL */
     rwMatrixSetFlags(&mISubMat, rwMatrixGetFlags(&mISubMatInverse) & ~rwMATRIXINTERNALIDENTITY);
@@ -832,9 +825,9 @@ RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCom
     return matrix;
 }
 
-/* MatrixQueryRotate inlined. Apart from operand order (the centre's products load the matrix's position first, 1 - up.y
- * and 1 - at.z are fsubr) and the order of the stores to mISubMat, the original's constant for 180 / rwPI is
- * 0x42652ee1, one unit in the last place above the 0x42652ee0 that cl folds it to. */
+/* MatrixQueryRotate inlined. It matches with VC6 in the NONMATCHING build, but only while MatrixInvertGeneric (a draft)
+ * is defined above it: with it only declared, VC6 stores mISubMatInverse's flags later (9 instructions differ). Accept
+ * it once MatrixInvertGeneric is compiled. */
 const RwMatrix *RwMatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis, RwReal *angle, RwV3d *center)
 {
     MatrixQueryRotate(matrix, unitAxis, angle, center);
