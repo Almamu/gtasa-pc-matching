@@ -885,6 +885,16 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 // m_pointDir, and m_pointDir += CVector(m, m, m)
 // Also tried (p2c, 2026-11-12): a CCheckpoint pointer local for the type-5 block, `(m_multiSize)`, `(m_pointDir).y`,
 // and x as `(m + x)` with y as `y + m`: still 2 bytes.
+// (na8, 2026-11-12) The three adds' orders follow a count over the whole function, period 4 (symptom
+// 2026-11-12-1543-cl13-...): stores of a global after the loop change them as much as statements ahead. Android's
+// three += give x m-first, y y-first, z z-first, and no form of the three statements gives the original's mix (the
+// 125 forms only give mmm, mvv, vvv). Three stores after the loop with the brackets, or the type-6 and type-7 if/elses as
+// one select store each (`m = rot ? m + c : m - c`) with plain +=, give the original's adds, but the select changes
+// those blocks (fst with no reload, where the original reloads after fstp). Tried and unchanged: 0 to 60 struct
+// declarations ahead of the file (every fourth count), `playerPos` assigned after its declaration, x and y declared then assigned, `x = x * -1.0f` and
+// `x = -1.0f * x`, the printf arm without the else or with the test inverted, `== true`/`== false` for the flag tests.
+// Android's form with z's brackets dropped is the natural one; what the original has elsewhere to give the count isn't
+// found
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
