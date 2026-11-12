@@ -2739,17 +2739,14 @@ void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseF
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
     if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
     {
-        // FAKEMATCH (#1161): Android negates vecOffset.x in place and adds with +=; the original keeps the matrix pointer
-        // across the call, the x offset in a register and loads each sum's left side first
-        CMatrix &mat = GetMatrix();
         CVector vecFirePos = GetPosition();
         CVector vecOffset = GetPlaneOrdnancePosition(iType);
-        float fOffsetX = m_OrdnanceCycleIndex ? -vecOffset.x : vecOffset.x;
+        if (m_OrdnanceCycleIndex)
+            vecOffset.x = -vecOffset.x;
         m_OrdnanceCycleIndex = m_OrdnanceCycleIndex == 0;
-        vecFirePos.x = vecFirePos.x + fOffsetX;
-        vecFirePos.y = vecFirePos.y + vecOffset.y;
-        vecFirePos.z = vecFirePos.z + vecOffset.z;
-        CProjectileInfo::AddProjectile(this, WEAPONTYPE_FREEFALL_BOMB, vecFirePos, 0.0f, &mat.GetForward(), NULL);
+        vecFirePos += vecOffset;
+        CProjectileInfo::AddProjectile(this, WEAPONTYPE_FREEFALL_BOMB, vecFirePos, 0.0f, &GetMatrix().GetForward(),
+                                       NULL);
         int iShakeFreq = 160;
         if (pDriver && pDriver->IsPlayer())
         {

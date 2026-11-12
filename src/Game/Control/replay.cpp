@@ -321,8 +321,7 @@ void CPacketVehicleUpdate::Extract(CVehicle *pVehicle, float Interpolation)
 
     CMatrix NewMatrix;
     field_4.DecompressIntoFullMatrix(NewMatrix);
-    // FAKEMATCH (#1066): the cast reaches the const GetMatrix, which doesn't allocate
-    CMatrix OldMatrix(((const CVehicle *)pVehicle)->GetMatrix());
+    CMatrix OldMatrix(pVehicle->GetMatrix());
     OldMatrix.ScaleAll(1.0f - Interpolation);
     NewMatrix.ScaleAll(Interpolation);
     OldMatrix += NewMatrix;
@@ -642,8 +641,7 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
         pPed->m_fDesiredHeading = (int8)pPacket[2] * 0.02453125f;
         CMatrix NewMatrix;
         ((CCompressedMatrixNotAligned *)&pPacket[0x18])->DecompressIntoFullMatrix(NewMatrix);
-        // FAKEMATCH (#1066): the cast reaches the const GetMatrix, which doesn't allocate
-        CMatrix OldMatrix(((const CPed *)pPed)->GetMatrix());
+        CMatrix OldMatrix(pPed->GetMatrix());
         OldMatrix.ScaleAll(1.0f - Interpolation);
         NewMatrix.ScaleAll(Interpolation);
         OldMatrix += NewMatrix;
