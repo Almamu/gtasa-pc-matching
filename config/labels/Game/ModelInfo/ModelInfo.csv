@@ -105,6 +105,7 @@ _sub_4C6140,__placed_f4c6140,0
 _sub_4C6170,__placed_f4c6170,0
 _sub_4C61A0,__placed_f4c61a0,0
 _sub_4C61D0,__placed_f4c61d0,0
+_sub_4C63B0,__placed_f4c63b0,0
 _sub_4C6800,__placed_f4c6800,0
 atomicModels_init,__placed_f84bbf0,0
 clumpModels_init,__placed_f84bcb0,0
@@ -169,6 +170,8 @@ loc_4c62c8,__placed_f4c62b0,24
 loc_4c62e8,__placed_f4c62d0,24
 loc_4c6333,__placed_f4c62f0,67
 loc_4c6368,__placed_f4c6350,24
+loc_4c63c0,__placed_f4c63b0,16
+loc_4c63cb,__placed_f4c63b0,27
 loc_4c63f6,__placed_f4c63e0,22
 loc_4c640a,__placed_f4c63e0,42
 loc_4c6420,__placed_f4c63e0,64

@@ -91,6 +91,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c6350,src/Game/ModelInfo/ModelInfo.cpp,??_GCPedModelInfo@@UAEPAXI@Z,matching,32,90,,,,
 4c6370,src/Game/ModelInfo/ModelInfo.cpp,??1?$CStore@VCVehicleModelInfo@@$0NE@@@QAE@XZ,matching,32,90,,,,
 4c6390,src/Game/ModelInfo/ModelInfo.cpp,??1?$CStore@VCPedModelInfo@@$0BBG@@@QAE@XZ,matching,32,90,,,,
+4c63b0,src/Game/ModelInfo/ModelInfo.cpp,?ReInit2dEffects@CModelInfo@@SAXXZ,matching,48,90,,,,
 4c63e0,src/Game/ModelInfo/ModelInfo.cpp,?ShutDown@CModelInfo@@SAXXZ,matching,576,90,,,,
 4c6620,src/Game/ModelInfo/ModelInfo.cpp,?AddAtomicModel@CModelInfo@@SAPAVCAtomicModelInfo@@H@Z,matching,48,90,,,,
 4c6650,src/Game/ModelInfo/ModelInfo.cpp,?AddDamageAtomicModel@CModelInfo@@SAPAVCDamageAtomicModelInfo@@H@Z,matching,48,90,,,,
