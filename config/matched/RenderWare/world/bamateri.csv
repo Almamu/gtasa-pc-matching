@@ -17,6 +17,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74dc90,src/RenderWare/world/bamateri.c,_RpMaterialGetPluginOffset,matching,32,90,,,,
 74dcb0,src/RenderWare/world/bamateri.c,_RpMaterialValidatePlugins,matching,16,90,,,,
 74dcc0,src/RenderWare/world/bamateri.c,__rpMaterialChunkInfoRead,nonmatching,112,90,,,,
-74dd30,src/RenderWare/world/bamateri.c,_RpMaterialStreamRead,nonmatching,736,00,,,,
+74dd30,src/RenderWare/world/bamateri.c,_RpMaterialStreamRead,matching,736,90,,,,
 74e010,src/RenderWare/world/bamateri.c,_RpMaterialStreamGetSize,matching,64,90,,,,
-74e050,src/RenderWare/world/bamateri.c,_RpMaterialStreamWrite,nonmatching,256,00,,,,
+74e050,src/RenderWare/world/bamateri.c,_RpMaterialStreamWrite,matching,256,90,,,,

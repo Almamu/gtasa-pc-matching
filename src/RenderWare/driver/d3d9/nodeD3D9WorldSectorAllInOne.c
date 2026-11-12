@@ -430,9 +430,8 @@ RxNodeDefinitionGetD3D9WorldSectorAllInOne(void)
 }
 
 #ifdef NONMATCHING
-/* The 9044 compiler's bitfield arithmetic: it decrements numPointLights with and/not/dec/xor on the whole byte, where
-   cl shifts the nibble down and back (as in _rpD3D9SkinVertexShaderAtomicRender); and the original keeps privateData in
-   ebx and &sector->repEntry in edi, which cl swaps, whatever the declaration order. The original compares the
+/* Under VC6 only the stack slots of meshHeader and flags differ (5 bytes: the original has meshHeader at 0x20 and flags at
+   0x38, VC6 0x38 and 0x34), whatever the declaration order or block they're declared in. The original compares the
    surface properties as integers, so they're compared through their bits here */
 RwBool
 _rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)

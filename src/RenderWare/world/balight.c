@@ -68,11 +68,6 @@ RpLight *RpLightSetColor(RpLight *light, const RwRGBAReal *color)
     return light;
 }
 
-/* The SDK's balight.obj (rpworld.lib) has the game's bytes. This differs from them only in the x > 0.5 branch, where
- * the original keeps s on the stack with fld st(0) and fstp to the union, and cl stores it with one fst. With
- * -light->minusCosAngle given to the macro straight away, as Android does, cl evaluates it more than once instead of
- * keeping it in the argument's slot as the original does. */
-#ifdef NONMATCHING
 RwReal RpLightGetConeAngle(const RpLight *light)
 {
     RwReal result;
@@ -82,7 +77,6 @@ RwReal RpLightGetConeAngle(const RpLight *light)
 
     return result;
 }
-#endif
 
 RpLight *RpLightSetConeAngle(RpLight *light, RwReal angle)
 {

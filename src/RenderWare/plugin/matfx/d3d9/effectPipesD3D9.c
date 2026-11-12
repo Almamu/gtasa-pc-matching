@@ -117,9 +117,9 @@ static void ApplyAnimTextureMatrix(RwUInt32 stage, const RwMatrix *matrix)
 }
 
 #ifdef NONMATCHING
-/* One instruction's place: the original copies the effect data to ebx (uvAnim) before reading the base transform
-   through it, where cl reads the transform through eax first and copies after. Loading the transform into a local, or
-   testing uvAnim in an if of its own, gives the same */
+/* One instruction's place, still so under VC6: the original copies the effect data to ebx (uvAnim) before reading the
+   base transform through it, where cl reads the transform through eax first and copies after. Loading the transform
+   into a local, nested ifs, testing uvAnim in an if of its own, or initialising uvAnim apart give the same */
 void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture)
 {

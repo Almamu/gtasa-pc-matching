@@ -414,10 +414,6 @@ static RwInt32 UVAnimSize(const void *object, RwInt32 offsetInObject, RwInt32 si
     return size;
 }
 
-#ifdef NONMATCHING
-/* RenderWare's compiler's frame: the game pushes edi on entry, before the first return, and returns each failed
- * call's NULL through an epilogue of its own with the 0 the call left in eax; cl pushes edi after the first return and
- * shares one epilogue with an xor eax, eax. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. */
 _rpUVAnimCustomData *_rpUVAnimCustomDataStreamRead(RwStream *stream)
 {
     _rpUVAnimCustomData *customData =
@@ -435,7 +431,6 @@ _rpUVAnimCustomData *_rpUVAnimCustomDataStreamRead(RwStream *stream)
 
     return customData;
 }
-#endif
 
 const _rpUVAnimCustomData *_rpUVAnimCustomDataStreamWrite(const _rpUVAnimCustomData *customData, RwStream *stream)
 {

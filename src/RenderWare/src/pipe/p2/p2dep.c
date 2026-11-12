@@ -184,33 +184,35 @@ static void _ScopeTraceAddEntry(RwScopeTrace *scopetrace, RwReqEntry *reqentry)
 
 static void _ScopeTraceMerge(RwScopeTrace **headref, RwScopeTrace *p, RwScopeTrace *q)
 {
-    for (; p->parent != NULL; p = p->parent)
+    RwScopeTrace *proot = p;
+    RwScopeTrace *qroot = q;
+
+    while (proot->parent != NULL)
     {
+        proot = proot->parent;
     }
 
-    for (; q->parent != NULL; q = q->parent)
+    while (qroot->parent != NULL)
     {
+        qroot = qroot->parent;
     }
 
-    if (p != q)
+    if (proot != qroot)
     {
-        RwScopeTrace *prootfinalpage;
+        RwScopeTrace *prootfinalpage = proot;
 
-        for (prootfinalpage = p; prootfinalpage->continuation != NULL; prootfinalpage = prootfinalpage->continuation)
+        while (prootfinalpage->continuation != NULL)
         {
+            prootfinalpage = prootfinalpage->continuation;
         }
 
-        prootfinalpage->continuation = q;
+        prootfinalpage->continuation = qroot;
 
-        q->parent = p;
+        qroot->parent = proot;
 
+        while (*headref != qroot)
         {
-            RwScopeTrace *st;
-
-            for (st = *headref; st != q; st = *headref)
-            {
-                headref = &st->next;
-            }
+            headref = &(*headref)->next;
         }
 
         *headref = (*headref)->next;
@@ -399,12 +401,6 @@ RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPipeline 
     return 0;
 }
 
-#ifdef NONMATCHING
-/* Draft: one instruction is out of place. In the inlined _ScopeTraceMerge the original loads stheadref between p's
- * walk to its root and q, and cl after q. Walking p and q themselves (Android has proot and qroot locals) and reading
- * *headref once per step are what the rest of the original's code needs; swapping the two walks, a local declared at
- * the top or the merge test reversed didn't move the load. Android's form of the merge (proot and qroot, while loops)
- * is 258 bytes off, and headref copied to a local between the two walks 501. */
 RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **stheadref)
 {
     RxPipelineNode *node;
@@ -468,7 +464,6 @@ RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **stheadref)
 
     return 0;
 }
-#endif
 
 RwUInt32 _AssignClusterSlots(RxPipeline *pipeline, RwScopeTrace **stheadref)
 {

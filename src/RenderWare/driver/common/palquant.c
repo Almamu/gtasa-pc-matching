@@ -107,11 +107,9 @@ void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQ
 void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
 #ifdef NONMATCHING
-/* Drafts. assignindex, 20 bytes off: the original saves its four registers on entry, before the NULL test, where cl
-   saves them after it and sends the test to the epilogue's add esp (the sunk pushes of
-   2026-11-11-1048), and it adds width to each origin component as lea [eax + edx] where cl has lea [edx + eax]. The
-   node's corners as a box, the corner copied from origin before width is worked out, and origin copied to a local
-   (which lets cl keep origin[2] in its slot, as the original does) got the rest.
+/* Drafts. assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
+   lea [edx + eax] (width + origin, node.col0 + width, static, and origin used straight from the argument don't change
+   it). The node's corners as a box and the corner copied from origin before width is worked out got the rest.
 
    Gives every leaf under root inside region the palette index palIndex. origin is the node's corner, in the colour
    space of QuantDepth bits a channel, and the node is 1 << depth wide */
