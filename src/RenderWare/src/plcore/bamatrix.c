@@ -715,10 +715,10 @@ RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-/* Only which operand four products of rwCOMBINEPOSTCONCAT load first differs under VC6 (12 bytes): the original loads
- * the matrix first for right.y and right.z and scale first for up.y and pos.y, and VC6 the other way round.
- * rwCOMBINEPRECONCAT matches with RwV3dScale's brackets. Writing each product swapped, bracketed, as *= or in
- * RwV3dScaleMacro's brackets, one at a time or all at once, got no closer. */
+#endif
+
+/* rwCOMBINEPRECONCAT is RwV3dScale; rwCOMBINEPOSTCONCAT's products are bracketed as a macro would give them, which steers
+ * which operand VC6 loads first */
 RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combineOp)
 {
     switch (combineOp)
@@ -735,18 +735,18 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
         RwV3dScale(&matrix->at, &matrix->at, scale->z);
         break;
     case rwCOMBINEPOSTCONCAT:
-        matrix->right.x = matrix->right.x * scale->x;
-        matrix->right.y = matrix->right.y * scale->y;
-        matrix->right.z = matrix->right.z * scale->z;
-        matrix->up.x = matrix->up.x * scale->x;
-        matrix->up.y = matrix->up.y * scale->y;
-        matrix->up.z = matrix->up.z * scale->z;
-        matrix->at.x = matrix->at.x * scale->x;
-        matrix->at.y = matrix->at.y * scale->y;
-        matrix->at.z = matrix->at.z * scale->z;
-        matrix->pos.x = matrix->pos.x * scale->x;
-        matrix->pos.y = matrix->pos.y * scale->y;
-        matrix->pos.z = matrix->pos.z * scale->z;
+        matrix->right.x = ((matrix->right.x) * (scale->x));
+        matrix->right.y = ((matrix->right.y) * (scale->y));
+        matrix->right.z = ((matrix->right.z) * (scale->z));
+        matrix->up.x = ((matrix->up.x) * (scale->x));
+        matrix->up.y = ((matrix->up.y) * (scale->y));
+        matrix->up.z = ((matrix->up.z) * (scale->z));
+        matrix->at.x = ((matrix->at.x) * (scale->x));
+        matrix->at.y = ((matrix->at.y) * (scale->y));
+        matrix->at.z = ((matrix->at.z) * (scale->z));
+        matrix->pos.x = ((matrix->pos.x) * (scale->x));
+        matrix->pos.y = ((matrix->pos.y) * (scale->y));
+        matrix->pos.z = ((matrix->pos.z) * (scale->z));
         break;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
@@ -758,8 +758,6 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
 
     return matrix;
 }
-
-#endif
 
 /* The up and at products are summed first, and rwCOMBINEPOSTCONCAT is the SDK's RwV3dAddMacro (Android writes both
  * out flat, which VC6 schedules otherwise) */
