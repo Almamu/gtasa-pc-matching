@@ -561,6 +561,8 @@ void CEventHandler::ComputeDeadPedResponse(CEvent *pEvent, CTask *pTaskActive, C
         return;
     }
 
+    const bool bHasDeadPedDrowned = pEventDeadPed->HasDrowned();
+
     CVector vDiff;
     vDiff.FromSubtract(m_pPed->GetPosition(), pDeadPed->GetPosition());
     vDiff.z = 0.0f;

@@ -1,6 +1,6 @@
 // FAKEMATCH (#1600): with this many declarations ahead of the includes, ReadIniFile's loads come out in
 // the original's registers; the count that works changes with the headers, as with Stats.cpp's #1259
-struct R0;
+struct R0; struct R1; struct R2; struct R3;
 #include "Game.h"
 #include "Camera.h"
 #include "General.h"

@@ -41,6 +41,8 @@ private:
     static void CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags);
     static RxPipeline *CreateCustomObjPipe();
 public:
+    CCustomBuildingDNPipeline();
+    ~CCustomBuildingDNPipeline();
     static RwBool CreatePipe();
     static void DestroyPipe();
     static RpAtomic *CustomPipeAtomicSetup(RpAtomic *pAtomic);

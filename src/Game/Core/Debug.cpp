@@ -8,6 +8,10 @@
 
 int16 CDebug::ms_nCurrentTextLine;
 
+void SetupExceptionHandler()
+{
+}
+
 void CDebug::DebugInitTextBuffer()
 {
     ms_nCurrentTextLine = 0;

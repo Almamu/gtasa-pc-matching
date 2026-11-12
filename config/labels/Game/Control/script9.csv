@@ -1,4 +1,5 @@
 label,base,offset
+??0CTaskSimpleTogglePedThreatScanner@@QAE@_N_N_N@Z,__placed_f492d10,0
 ??1CTaskSimpleTogglePedThreatScanner@@UAE@XZ,__placed_f492d40,0
 ??_GCTaskSimpleTogglePedThreatScanner@@UAEPAXI@Z,__placed_f492df0,0
 ?removeSearchlight@CTheScripts@@QAEXI@Z,__placed_f493160,0
@@ -176,7 +177,11 @@ _ZN11CTheScripts21RenderAllSearchLightsEv,__placed_f493e30,0
 _ZN11CTheScripts22ProcessAllSearchLightsEv,__placed_f4939f0,0
 _ZN14CRunningScript25ProcessCommands1600To1699Ei,__placed_f493fe0,0
 _ZN14CRunningScript25ProcessCommands1700To1799Ei,__placed_f496e00,0
+_ZN33CTaskSimpleTogglePedThreatScanner13MakeAbortableEP4CPediPK6CEvent,__placed_f492de0,0
+_ZNK33CTaskSimpleTogglePedThreatScanner11GetTaskTypeEv,__placed_f492dd0,0
+_ZNK33CTaskSimpleTogglePedThreatScanner5CloneEv,__placed_f492d50,0
 _attachSearchlight,__placed_f4934f0,0
+_eh_handler_492d50,__placed_x492d50,11
 _eh_handler_493730,__placed_x493730,19
 _eh_handler_493890,__placed_x493890,19
 _eh_handler_493fe0,__placed_x493fe0,179
@@ -185,6 +190,7 @@ _eh_handler_496080,__placed_x496080,8
 _eh_handler_496270,__placed_x496270,110
 _eh_handler_496760,__placed_x496760,50
 _eh_handler_496e00,__placed_x496e00,221
+_eh_unwind_492d50_0,__placed_x492d50,0
 _eh_unwind_493730_0,__placed_x493730,0
 _eh_unwind_493730_1,__placed_x493730,8
 _eh_unwind_493890_0,__placed_x493890,0
@@ -237,10 +243,13 @@ _eh_unwind_496e00_9,__placed_x496e00,123
 _sub_492CF0,__placed_f492cf0,0
 _sub_492D00,__placed_f492d00,0
 _sub_493710,__placed_f493710,0
+_sub_493720,__placed_f493720,0
+_sub_495F90,__placed_f495f90,0
 _sub_496060,__placed_f496060,0
 def_4983D5,__placed_f496e00,7828
 jpt_4983D5,__placed_f496e00,8864
 jpt_498481,__placed_f496e00,8916
+loc_492db9,__placed_f492d50,105
 loc_492e08,__placed_f492df0,24
 loc_492f9f,__placed_f492f90,15
 loc_492fb0,__placed_f492f90,32

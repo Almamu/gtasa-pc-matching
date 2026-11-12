@@ -1,4 +1,5 @@
 #include <string.h>
+#include <vector>
 #include "Game.h"
 #include "Camera.h"
 #include "Clock.h"
@@ -108,31 +109,13 @@ class CMBlur { public: static RwBool MotionBlurClose(); };
 class CMenuSystem { public: static void Initialise(); };
 class CMessages { public: static void Init(); };
 class CMovingThings { public: static void Init(); static void Shutdown(); static void Update(); };
-// std::vector as this build lays it out, with an empty allocator at 0
-template <class T>
-class SArray
-{
-    char _alloc;
-    T *m_pFirst;
-    T *m_pLast;
-    T *m_pEnd;
-
-public:
-    void Clear()
-    {
-        if (m_pFirst)
-            operator delete(m_pFirst);
-        m_pFirst = NULL;
-        m_pLast = NULL;
-        m_pEnd = NULL;
-    }
-};
 class CTask;
 class CPedAttractor
 {
+protected:
+    static std::vector<const CTask *> ms_tasks;
 public:
-    static SArray<const CTask *> ms_tasks;
-    static void Shutdown() { ms_tasks.Clear(); }
+    static void Shutdown() { ms_tasks.clear(); }
 };
 class CPedGroups { public: static void CleanUpForShutDown(); };
 class CPedToPlayerConversations { public: static void Clear(); static void Update(); };
@@ -478,6 +461,10 @@ void CGame::ReInitGameObjectVariables()
     CPad::GetPad(1)->Clear(true, true);
 }
 
+void CGame::ReloadIPLs()
+{
+}
+
 void CGame::Process()
 {
     uint32 millisecondTimer;
@@ -643,6 +630,10 @@ void CGame::Process()
     }
 
     CWaterLevel::PreRenderWater();
+}
+
+void CGame::GenerateTempPedAtStartOfNetworkGame()
+{
 }
 
 bool MoveMem(void **ppMem)

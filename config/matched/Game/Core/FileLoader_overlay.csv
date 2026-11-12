@@ -11,6 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b3370,src/Game/Core/FileLoader_overlay.cpp,?SetIsGarageDoor@CAtomicModelInfo@@QAEXI@Z,matching,32,90,,,,
 5b3390,src/Game/Core/FileLoader_overlay.cpp,?SetIsTree@CAtomicModelInfo@@QAEXI@Z,matching,32,90,,,,
 5b33b0,src/Game/Core/FileLoader_overlay.cpp,?SetIsPalmTree@CAtomicModelInfo@@QAEXI@Z,matching,32,90,,,,
+5b33d0,src/Game/Core/FileLoader_overlay.cpp,?SetDontCollideWithFlyer@CAtomicModelInfo@@QAEXI@Z,matching,32,90,,,,
 5b33f0,src/Game/Core/FileLoader_overlay.cpp,?SetIsDisplayInWetOnly@CAtomicModelInfo@@QAEXI@Z,matching,32,90,,,,
 5b3410,src/Game/Core/FileLoader_overlay.cpp,?SetDoesNotProvideCover@CAtomicModelInfo@@QAEXI@Z,matching,32,90,,,,
 5b3430,src/Game/Core/FileLoader_overlay.cpp,?SetTimes@CTimeInfo@@QAEXEE@Z,matching,16,90,,,,

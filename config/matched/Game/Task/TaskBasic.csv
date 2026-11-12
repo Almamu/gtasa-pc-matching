@@ -6,6 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62ebc0,src/Game/Task/TaskBasic.cpp,?Stop@CTaskTimer@@QAEXXZ,matching,32,90,,,,
 62ebe0,src/Game/Task/TaskBasic.cpp,?CollectBusFare@CPlayerPed@@QAEXXZ,matching,16,90,,,,
 62ec00,src/Game/Task/TaskBasic.cpp,?Register@CTaskComplexSequence@@QAEXXZ,matching,16,90,,,,
+62ec10,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleIKChain@@QAE@XZ,matching,32,90,,,,
 62ec30,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleIKChain@@UBEHXZ,matching,16,90,,,,
 62ec40,src/Game/Task/TaskBasic.cpp,??0CScriptedBrainTaskStoreEntry@@QAE@XZ,matching,16,90,,,,
 62ec50,src/Game/Task/TaskBasic.cpp,??1CScriptedBrainTaskStoreEntry@@QAE@XZ,matching,16,90,,,,
@@ -30,6 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62f080,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleHitByGunFromRight@@QAE@XZ,matching,48,90,,,,
 62f0b0,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleHitByGunFromRight@@UBEPAVCTask@@XZ,matching,112,90,8402d0,32,cc,8402d0
 62f120,src/Game/Task/TaskBasic.cpp,?IsInterruptable@CTaskSimpleHitByGunFromRight@@UBE_NPBVCPed@@@Z,matching,16,90,,,,
+62f130,src/Game/Task/TaskBasic.cpp,?GetAttractPos@CTaskComplexGoToAttractor@@QBEABVCVector@@XZ,matching,16,90,,,,
 62f140,src/Game/Task/TaskBasic.cpp,?SetActivationState@CPedAcquaintanceScanner@@QAEX_N00@Z,matching,32,90,,,,
 62f170,src/Game/Task/TaskBasic.cpp,?SetPedThreatScannerActivationState@CPedIntelligence@@QAEX_N00@Z,matching,48,90,,,,
 62f280,src/Game/Task/TaskBasic.cpp,?GetScriptName@CPedAttractor@@QBEPBDXZ,matching,16,90,,,,
