@@ -234,7 +234,8 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
 
 float CRopes::FindPickUpHeight(CEntity *pCarried)
 {
-    // the brackets round the returned value decide where cl schedules its inlined copies' loads (PickUpObject)
+    // FAKEMATCH (#1878): the brackets round the returned value decide where cl schedules its inlined copies' loads
+    // (PickUpObject, Update)
     return (CModelInfo::GetModelInfo(pCarried->GetModelIndex())->GetColModel().GetBoundBoxMax().z);
 }
 
