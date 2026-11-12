@@ -49,7 +49,10 @@ _eh_handler_5da020,__placed_x5da020,33
 _eh_unwind_5da020_0,__placed_x5da020,0
 _eh_unwind_5da020_1,__placed_x5da020,11
 _eh_unwind_5da020_2,__placed_x5da020,22
+_sub_5D8060,__placed_f5d8060,0
+_sub_5D8070,__placed_f5d8070,0
 _sub_5D8080,__placed_f5d8080,0
+_sub_5D8090,__placed_f5d8090,0
 _sub_5D80D0,__placed_f5d80d0,0
 _sub_5D89D0,__placed_f5d89d0,0
 _sub_5D8D20,__placed_f5d8d20,0

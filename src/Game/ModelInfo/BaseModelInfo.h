@@ -137,6 +137,7 @@ public:
     }
     void SetColModel(CColModel *pColModel, bool bOwnColModel);
     void DeleteCollisionModel();
+    void Init2dEffects();
     bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
     CBoundingBox &GetBoundingBox();  // defined where it's used: needs CColModel

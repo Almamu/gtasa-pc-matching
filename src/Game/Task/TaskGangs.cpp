@@ -281,13 +281,11 @@ CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-// A draft (its row is nonmatching), left outside #ifdef NONMATCHING: its call is what makes cl emit ComputeSeekPos's
-// out-of-line copy, which matches, and an explicit instantiation of ComputeSeekPos instead changes CreateSubTask.
-// Close (0x654 bytes against 0x660): in the inlined CreateSubTask(TASK_COMPLEX_FOLLOW_NODE_ROUTE) the original keeps
-// the new task in ebx and pushes 0, where cl keeps 0 in ebx and the task in ebp; and for the closing Say the original
-// keeps m_pEntity in esi and adds the frame counter in ecx and edx, cl in ecx, eax and edx. The rest is the original's:
-// PC tests the attached entity before the boat, creates TASK_FINISHED's (NULL) subtask where Android leaves NULL when
-// there's no tired anim, and its DettachPedFromEntity call goes to 5e7ec0, labelled CPed__RemoveFromTurretMode
+// Matches with cl 13 and with VC10 against Steam's 68eae0 once the in-water test sets pBoatStandingOn to NULL again
+// rather than skipping the search (du4): the same in TaskGoTo.cpp's copy. Its call is also what makes cl emit
+// ComputeSeekPos's out-of-line copy. PC tests the attached entity before the boat, creates TASK_FINISHED's (NULL)
+// subtask where Android leaves NULL when there's no tired anim, and its DettachPedFromEntity call goes to 5e7ec0,
+// labelled CPed__RemoveFromTurretMode
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
 {
@@ -298,7 +296,9 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
         CPed *pTargetPed = (CPed *)m_pEntity;
         if (CPedGroups::AreInSameGroup(pPed, pTargetPed))
         {
-            if (!pTargetPed->m_nPhysicalFlags.bIsInWater)
+            if (pTargetPed->m_nPhysicalFlags.bIsInWater)
+                pBoatStandingOn = NULL;
+            else
             {
                 if (pTargetPed->m_pGroundPhysical && pTargetPed->m_pGroundPhysical->GetIsTypeVehicle() &&
                     (pPed->m_pGroundPhysical == pTargetPed->m_pGroundPhysical ||

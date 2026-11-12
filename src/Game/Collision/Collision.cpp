@@ -1676,6 +1676,8 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
 // offset, either DotProduct order and parentheses round any one assignment didn't fix it
 // Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
 // and removing each grouping).
+// Also tried (pass 2, 2026-11-11): brackets round the DotProduct call or GetNormalOffset (alone and together), the
+// offset written out, DotProduct(n, a), `pdtp -= offset` and an offset local: no change.
 bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
                                         CollisionVector *pVerts)
 {

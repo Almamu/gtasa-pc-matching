@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4dc150,src/Game/Audio/AEDataStream.cpp,_IsEqualGUID,matching,32,90,,,,
 4dc190,src/Game/Audio/AEDataStream.cpp,??0CAEStreamTransformer@@QAE@XZ,matching,16,90,,,,
+4dc1a0,src/Game/Audio/AEDataStream.cpp,??1CAEStreamTransformer@@QAE@XZ,matching,16,90,,,,
 4dc1b0,src/Game/Audio/AEDataStream.cpp,??0IUnknown@@QAE@XZ,matching,16,90,,,,
 4dc1c0,src/Game/Audio/AEDataStream.cpp,?FillBuffer@CAEDataStream@@QAEIPAXI@Z,matching,112,90,,,,
 4dc230,src/Game/Audio/AEDataStream.cpp,?GetCurrentPosition@CAEDataStream@@QAEJXZ,matching,32,90,,,,
