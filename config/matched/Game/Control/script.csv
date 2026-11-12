@@ -18,6 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4635d0,src/Game/Control/script.cpp,?MakeAbortable@CTaskSimpleNone@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 4635e0,src/Game/Control/script.cpp,?ProcessPed@CTaskSimpleNone@@UAE_NPAVCPed@@@Z,matching,16,90,,,,
 4635f0,src/Game/Control/script.cpp,??_GCTaskSimpleNone@@UAEPAXI@Z,matching,32,90,,,,
+463610,src/Game/Control/script.cpp,?SetCanBeEmptied@CTaskComplexSequence@@QAEX_N@Z,matching,48,90,,,,
 463640,src/Game/Control/script.cpp,??0CTaskSimpleFinishBrain@@QAE@XZ,matching,32,90,,,,
 463660,src/Game/Control/script.cpp,?Clone@CTaskSimpleFinishBrain@@UBEPAVCTask@@XZ,matching,80,90,837ca0,32,cc,837ca0
 4636b0,src/Game/Control/script.cpp,?GetTaskType@CTaskSimpleFinishBrain@@UBEHXZ,matching,16,90,,,,

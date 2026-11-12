@@ -1,4 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+558db0,src/Game/Core/Stats.cpp,?GetNumTags@CTagManager@@SAIXZ,matching,16,90,,,,
+558dc0,src/Game/Core/Stats.cpp,?NumMenusInUse@CMenuSystem@@SAEXZ,matching,16,90,,,,
+558dd0,src/Game/Core/Stats.cpp,?GetNumStuntJumps@CStuntJumpManager@@SAHXZ,matching,16,90,,,,
 558e30,src/Game/Core/Stats.cpp,?GetStatType@CStats@@SAEG@Z,matching,16,90,,,,
 558e40,src/Game/Core/Stats.cpp,?GetStatValue@CStats@@SAMG@Z,matching,48,90,,,,
 558e70,src/Game/Core/Stats.cpp,?GetTimesMissionAttempted@CStats@@SAEE@Z,matching,16,90,,,,

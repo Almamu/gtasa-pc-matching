@@ -272,7 +272,7 @@ public:
     }
     void SetCanBeEmptied(const bool b)
     {
-        if (b && 0 == m_iRefCount)
+        if (0 == m_iRefCount && b == true)
         {
             m_bCanBeEmptied = false;
             Flush();
