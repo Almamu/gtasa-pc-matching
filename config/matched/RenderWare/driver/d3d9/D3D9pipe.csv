@@ -1,9 +1,9 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-756710,src/RenderWare/driver/d3d9/D3D9pipe.c,__rwD3D9MeshGetNumVerticesMinIndex,nonmatching,96,00,,,,
+756710,src/RenderWare/driver/d3d9/D3D9pipe.c,__rwD3D9MeshGetNumVerticesMinIndex,matching,96,90,,,,
 756770,src/RenderWare/driver/d3d9/D3D9pipe.c,__rwD3D9SortTriListIndices,matching,48,90,,,,
 7567a0,src/RenderWare/driver/d3d9/D3D9pipe.c,_SortTriangles,matching,144,90,,,,
 756830,src/RenderWare/driver/d3d9/D3D9pipe.c,__rwD3D9ConvertToTriList,matching,304,90,,,,
-756960,src/RenderWare/driver/d3d9/D3D9pipe.c,__rxD3D9Instance,nonmatching,1072,90,,,,
+756960,src/RenderWare/driver/d3d9/D3D9pipe.c,__rxD3D9Instance,matching,1072,90,,,,
 756d90,src/RenderWare/driver/d3d9/D3D9pipe.c,__rwD3D9EnableClippingIfNeeded,matching,96,90,,,,
 756df0,src/RenderWare/driver/d3d9/D3D9pipe.c,__rxD3D9DefaultRenderCallback,nonmatching,1424,90,,,,
 757380,src/RenderWare/driver/d3d9/D3D9pipe.c,_RxD3D9AllInOneSetInstanceCallBack,matching,16,90,,,,
