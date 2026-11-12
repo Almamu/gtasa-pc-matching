@@ -1,6 +1,8 @@
 name,label
 ??2@YAPAXI@Z,_Znwj
 ??3@YAXPAX@Z,_ZdlPv
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?CurrentMenuInUse@CMenuSystem@@2CA,_ZN11CMenuSystem16CurrentMenuInUseE
 ?DisplayGridMenu@CMenuSystem@@CAXEE@Z,_ZN11CMenuSystem15DisplayGridMenuEhh
 ?DisplayStandardMenu@CMenuSystem@@CAXEE@Z,_ZN11CMenuSystem19DisplayStandardMenuEhh

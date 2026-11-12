@@ -985,9 +985,6 @@ bool CPedGroupIntelligence::IsCurrentEventValid() const
     return true;
 }
 
-#ifdef NONMATCHING
-// the original keeps the membership walk in ebx and the script pairs in edi, with a frame 4 bytes smaller, where this
-// keeps a pointer on the stack (#56)
 void CPedGroupIntelligence::ComputeScriptCommandTasks()
 {
     const CPedGroupMembership &membership = *m_pPedGroup->GetGroupMembership();
@@ -999,7 +996,7 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         scriptCommandPedTaskPairs[i].m_pPed = m_scriptCommandPedTaskPairs[i].m_pPed;
         scriptCommandPedTaskPairs[i].m_pTask = m_scriptCommandPedTaskPairs[i].m_pTask;
 
-        if (membership.GetMember(i) != scriptCommandPedTaskPairs[i].m_pPed)
+        if (membership.GetMember(i) != m_scriptCommandPedTaskPairs[i].m_pPed)
         {
             scriptCommandPedTaskPairs[i].m_pPed = membership.GetMember(i);
 
@@ -1014,8 +1011,8 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
             if (GetTask(m_scriptCommandPedTaskPairs[i].m_pPed, scriptCommandPedTaskPairs) == NULL)
             {
                 delete m_scriptCommandPedTaskPairs[i].m_pTask;
-                m_scriptCommandPedTaskPairs[i].m_pTask = NULL;
                 m_scriptCommandPedTaskPairs[i].m_pPed = NULL;
+                m_scriptCommandPedTaskPairs[i].m_pTask = NULL;
             }
         }
     }
@@ -1026,7 +1023,6 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         m_scriptCommandPedTaskPairs[i].m_pTask = scriptCommandPedTaskPairs[i].m_pTask;
     }
 }
-#endif
 
 void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 {

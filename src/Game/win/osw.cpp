@@ -3006,7 +3006,8 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     return DefWindowProcA(window, message, wParam, lParam);
 }
 
-// The original has the instance in esi, which WinMain decides: see there
+// The original has the instance in esi, which WinMain decides: see there. In the original LoadIconA is called first,
+// and esi is used without being saved (only edi is pushed)
 static BOOL InitApplication(HANDLE instance)
 {
     WNDCLASSA windowClass;
