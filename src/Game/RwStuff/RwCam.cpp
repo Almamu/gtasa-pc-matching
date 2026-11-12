@@ -542,6 +542,10 @@ void sub_7305e0(RwInt32 count)
 // while (i--) on the array: 11 bytes or worse.
 // Also tried (n4b): GetIndexBufferPoolsMemoryUsed's `for (i = n; i != 0;) { i--; ... }`, a while with the step first,
 // --i in the do-while's test, the count read in the if, unsigned total or count: 11 bytes or worse
+// (il2, 2026-11-12) The allocator log (docs/decompiling.md#the-register-allocator) has i at priority 31 and total at 23,
+// so i is coloured first and takes edi: it has two references in the entry block (the load and the test) and the index
+// before the loop. The original needs total ahead. Loops whose counter is a C2 temporary put total ahead (22-25 against
+// 19-21) but copy the count into it from eax; no form tried leaves the count one range below total.
 RwInt32 GetTexturePoolsMemoryUsed()
 {
     RwInt32 total = 0;

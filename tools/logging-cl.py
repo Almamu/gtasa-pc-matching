@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Runs cl with a logging copy of C2.DLL, to see the inliner's decisions and the constant temporaries' order
-(docs/decompiling.md#the-logging-compiler).
+"""Runs cl with a logging copy of C2.DLL, to see the inliner's decisions, the constant temporaries' order and the
+register allocator's choices (docs/decompiling.md#the-logging-compiler).
 
 usage: logging-cl.py <cl's arguments>      as in: logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 
