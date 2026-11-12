@@ -197,6 +197,7 @@ public:
     bool ExitVehicleJustDown();
     // out of line on PC, where Android's are inline: unreferenced copies between ~CPad and RightStickJustMoved
     static void SetMapPadOneToPadTwo(bool OnOrOff);
+    static bool GetMapPadOneToPadTwo() { return m_bMapPadOneToPadTwo; }
     static void SetDebugCamPC(bool OnOrOff);
     bool RightStickJustMoved();
     // declared out of line in Android, and unreferenced on PC
