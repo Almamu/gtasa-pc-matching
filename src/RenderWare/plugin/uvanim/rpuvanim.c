@@ -314,9 +314,6 @@ static RwStream *UVAnimRead(RwStream *stream, RwInt32 binaryLength, void *object
     return NULL;
 }
 
-/* Draft (#353): one instruction differs: the game reloads matExt for the slot pointer as mov eax, [esp + 14h] /
- * lea edx, [eax + 8], cl as mov edx, [esp + 14h] / add edx, 8. The SDK's rpuvanim.obj (48 build 9044) has the game's
- * bytes. Not in #ifdef NONMATCHING, as UVAnimRead calls it. */
 static RpUVAnimMaterialExtension *_rpUVAnimCreateConsistantMatrices(RpUVAnimMaterialExtension *matExt)
 {
     RwUInt32 channel;
