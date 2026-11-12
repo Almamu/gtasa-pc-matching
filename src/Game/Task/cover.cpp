@@ -55,6 +55,11 @@ void CCover::Init()
 // the 2D distance as a local, FromSubtract or CVector2D: still 6 bytes
 // Also tried (p2c, 2026-11-12): each subset of the three Magnitude/Magnitude2D calls bracketed, `0.005f > ...`, a
 // double 0.005, m_vecMoveSpeed, a CPhysical cast, a CVector copy: still 6 bytes.
+// (na6, 2026-11-12) It is the valued-locals count, as a threshold: with N `int zzN = 0;` lines at the top of the body
+// it is 6 bytes for N = 0 to 25 and matches for every N from 26 to 70 (docs/symptoms/2026-11-12-1540). So the original
+// has at least 26 more valued locals somewhere, which no single local explains: look at whole inlines, such as the
+// CPtrListDoubleLink::Add the original inlines and this writes out. A `__forceinline` copy of Add here gives other code
+// (27 bytes, the function 0x28 shorter); Android's CMaths::Floor and ternary clamps are 382 bytes or more.
 void CCover::Update()
 {
     if (CReplay::Mode == 1)
