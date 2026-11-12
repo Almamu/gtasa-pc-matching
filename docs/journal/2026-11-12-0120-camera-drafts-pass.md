@@ -15,8 +15,9 @@
   `CCamera::AvoidTheGeometry` (514030), `CCamera::CalculateMirroredMatrix` (50b380) and
   `CCamera::Find3rdPersonCamTargetVector` (514970).
 
-Closer drafts: `Process_Cam_TwoPlayer_Separate_Cars` (513510) 38 to 6 bytes (bracketed `Magnitude()`), and
-`Process_AttachedCam` (512b10) 12 to 4 (DEGTORAD).
+Closer drafts: `Process_Cam_TwoPlayer_Separate_Cars` (513510) 38 to 6 bytes (bracketed `Magnitude()`),
+`Process_AttachedCam` (512b10) 12 to 4 (DEGTORAD), `Process_DW_HeliChaseCam` (51a740) 20 to 6 and
+and `Process_DW_PlaneCam2` (51cc30) 71 to 18 (parentheses, from the greedy in helpers/nveh).
 
 **Learned:** see the symptom file 2026-11-12-0120. Gating Camera.h's draft-only members behind NONMATCHING (#1750) isn't
 needed for Process's members: with just those un-gated, re-tuning PedGroup's pad was enough.
