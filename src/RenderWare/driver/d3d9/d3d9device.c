@@ -1342,7 +1342,9 @@ D3D9RestoreVideoMemory(void)
    esp + 0 and clearImage above it, in 0x68 bytes, where cl gives them slots of their own in 0x54. Also, the
    swap chain's Clear doesn't share the last one's call as the original's does (cl loads the device before the
    arguments there), and the window's new size is computed and SetWindowPos's arguments loaded in another order. The
-   StretchRect is written once per filter, as in _rwD3D9CameraEndUpdate, which gives the original's branch */
+   StretchRect is written once per filter, as in _rwD3D9CameraEndUpdate, which gives the original's branch. Under VC6
+   zRasterExt's load is [raster + offset] to the original's [offset + raster]; the sum the other way round, either
+   subscript and a non-const pointer give the same bytes (nbix) */
 RwBool
 _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 {

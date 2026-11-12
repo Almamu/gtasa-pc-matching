@@ -637,7 +637,9 @@ void CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceD
    falling into the epilogue the failed lock shares (VC6 puts it right after the tests, with an epilogue of its own,
    whether written as an early return, an else after the body, an inverted if, or with a return after the EnvRender
    pass); it keeps envMapData as a pointer to the second pass (add ebx, 0x18), where VC6 folds the 0x18 into each
-   offset; and its frame is 0x20 to VC6's 0x1c (the RwFastRealToUInt32 temporaries) */
+   offset; and its frame is 0x20 to VC6's 0x1c (the RwFastRealToUInt32 temporaries). The effect data's load is also
+   [eax + edx] to the original's [edx + eax]: a local for the material or the material data, the offset sum the other
+   way round and data + rpSECONDPASS all give the same bytes (nbix) */
 void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture, RwTexture *bumpTexture,
                                           RwTexture *envMapTexture)

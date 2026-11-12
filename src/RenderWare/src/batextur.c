@@ -548,7 +548,9 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
    RwEngineInstance into edx (lea eax, [edx + ecx]), VC6 the other way round. Swapping the sum, a local for the list, the
    list's two stores written out, the numInstances++ moved above it and == NULL tests didn't move it, nor (rwp2b) the
    SDK's RWPLUGINOFFSET form of RWTEXTUREGLOBAL, the stores reversed or chained, the free list test as if/else,
-   ++numInstances or += 1, or the dummy dictionary assigned in one statement */
+   ++numInstances or += 1, or the dummy dictionary assigned in one statement, nor (nbix) the sum the other way round or as
+   a subscript (either way, in the macro for the whole file or at the site), an unsigned offset, a cast list pointer,
+   the two stores split or through rwLinkListGetTerminator */
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     textureModule.globalsOffset = offset;
