@@ -1112,7 +1112,7 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
     }
 }
 
-// The parentheses round the products load pNode after the first fadd, as the original does
+// The parentheses round x's product load pNode after the first fadd, as the original does
 void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
 {
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 30 && BlockY < 30)
@@ -1123,9 +1123,9 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
         float distance;
         bool bPrioritySector = false;
 
-        // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
+        // FAKEMATCH (#1766): the parentheses round x's product only change cl's evaluation order (y needs none)
         float sectorCentreX = ((BlockX - 15) * 200.0f) + 100.0f;
-        float sectorCentreY = ((BlockY - 15) * 200.0f) + 100.0f;
+        float sectorCentreY = (BlockY - 15) * 200.0f + 100.0f;
         float diffX = sectorCentreX - ms_vecCameraPosition.x;
         float diffY = sectorCentreY - ms_vecCameraPosition.y;
         float distSqr = diffX * diffX + diffY * diffY;
