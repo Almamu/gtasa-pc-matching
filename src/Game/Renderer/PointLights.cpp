@@ -224,6 +224,7 @@ extern float FogSizes[8];
 // Y it's loaded from, and Size, MinX, MaxX and the inner loop's start one slot higher. The order of the declarations
 // doesn't change that. Without fX and fY, or with the second differences in DiffX and DiffY, the first dot product keeps DiffY on the
 // FPU stack, and the frame is 4 bytes smaller
+// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
 void CPointLights::RenderFogEffect()
 {
     Int32 Light, X, Y;

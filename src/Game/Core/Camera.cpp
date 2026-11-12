@@ -12948,7 +12948,7 @@ void CCamera::Process()
     m_cameraMatrix.ty += CurrentShakeForce * (((Random & 0xF0) >> 4) - 7);
     m_cameraMatrix.tz += CurrentShakeForce * (((Random & 0xF00) >> 8) - 7);
 
-    if (CurrentShakeForce > 0.0f && GetBlurType() != 1)
+    if (CurrentShakeForce > 0.0f && m_BlurType != 1)
     {
         int32 alpha = 25 - (int32)(blur_delta * -255.0f);
         if (alpha > 150)

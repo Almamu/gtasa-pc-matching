@@ -747,7 +747,6 @@ public:
     void ProcessFade();
     void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
-    int32 GetBlurType() { return m_BlurType; }
     int GetLookDirection();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);

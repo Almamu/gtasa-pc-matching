@@ -8,10 +8,10 @@
 - `CCamera::Process` (52b730): parentheses round the FOV blend's product,
   `m_fStartingFOVForInterPol + (InterValue * m_fFOVSpeedAtStartInter)`. Its members (`m_fBetaWhenInterPol`,
   `m_fFOVWhenInterPol`, `m_RealPreviousCameraPosition`, the three `...WhenInterPol` vectors) and `CamControl()`'s
-  declaration are now in Camera.h's matching build, and Process reads the blur type through Android's `GetBlurType()`.
-  After merging #1886 (IsSphereVisible in Camera.h) the declaration count also moved
-  `CGangWars::UpdateTerritoryUnderControlPercentage` (443de0, two counters' slots swapped): one more declaration
-  (GetBlurType) fixed it, and the #1259 (Stats.cpp, now 5) and #1602 (PedGroup.cpp, now 61) pads were re-tuned.
+  declaration are now in Camera.h's matching build. With main at 3f26524f5 that needs the #1259 pad (Stats.cpp) at
+  three declarations and the #1602 pad (PedGroup.cpp) at four. One or two more Camera.h declarations (Android's
+  `GetBlurType()` in Process was tried) swap two counters' slots in `CGangWars::UpdateTerritoryUnderControlPercentage`
+  (443de0), which has no pad.
 - Five functions with every DotProduct (and Magnitude) call bracketed, as a bracketed `return` in Vector.h would give
   (FAKEMATCH #1855): `GetNearestDistanceOfPedSphereToCameraNearClip` (50d590), `CCamera::ImproveNearClip` (516b20),
   `CCamera::AvoidTheGeometry` (514030), `CCamera::CalculateMirroredMatrix` (50b380) and

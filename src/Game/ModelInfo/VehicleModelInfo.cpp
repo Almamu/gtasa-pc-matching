@@ -236,6 +236,8 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
 // if/else, with RpClumpGetFrame in both arms, gets the slots right but puts the else first and doesn't merge the two copies.
 // Also tried (n3c2): pParentFrame NULL in an else, set in the test (`&& (p = ...) != NULL`), from a ternary, declared at
 // the top before or after pClump; pClump through a RwObject local; two index locals or a block each; 1 to 5 valued locals
+// (p2f) Also no better: Android's if/else with the test inverted (212 bytes), `else pParentFrame = NULL;`, pClump
+// assigned after its declaration
 RwObject *CVehicleModelInfo::CreateInstance()
 {
     RpClump *pClump = (RpClump *)CClumpModelInfo::CreateInstance();
@@ -595,6 +597,7 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 #ifdef NONMATCHING
 // The frame's right with the two vecPos, but the registers differ from the first position on, where the original keeps the
 // frame in eax and the association in esi, and the rest follows from that
+// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
 void CVehicleModelInfo::PreprocessHierarchy()
 {
     VehicleDesc *pVehicle = &ms_vehicleDescs[m_vehicleType];
