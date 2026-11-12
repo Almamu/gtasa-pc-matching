@@ -647,9 +647,8 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
 
     return addedTris;
 }
+#endif
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It lays out the found-on-the-last and found-on-the-second-to-last cases after both
- * searches, where cl 13 puts them after the third case; Android's form, with the cases inside the searches, is the same. */
 RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
 {
     RwUInt32 i;
@@ -758,6 +757,7 @@ RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
         if (stripPtr == tempStrip)
         {
             stripPtr = stripPtr->next;
+            RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
         }
         else
         {
@@ -767,8 +767,8 @@ RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
             {
             }
             tempStrip2->next = tempStrip->next;
+            RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
         }
-        RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
     }
 
     stripList->head = newStrip;
@@ -777,6 +777,7 @@ RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+#ifdef NONMATCHING
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x4c bytes to cl 13's 0x48, and registers differ throughout. */
 RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
