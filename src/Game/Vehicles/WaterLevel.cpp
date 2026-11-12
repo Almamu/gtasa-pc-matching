@@ -2685,20 +2685,20 @@ void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int
     RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_SECOND);
 }
 
-#ifdef NONMATCHING
-// PC draws the second layer too. The original has SplitWaterRectangleAlongYLine's body in place, calling
-// CRenPar::Interpolate out of line, which cl gives with that function defined after this one, as it is; the frame is
-// still 0x18 bytes bigger (0x6ef bytes against 0x6b0), and the size and poly counts go to memory where the original
-// keeps XSizeInPolys in ebp
+// PC draws the second layer too, counts the polys as triangles and splits at a whole number of polys; the visibility
+// test's locals are in a block of their own (their stack slots are shared with the rest). SplitWaterRectangleAlongYLine's
+// body is in place, calling CRenPar::Interpolate out of line, which cl gives with that function defined after this one
 void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
                                                  CRenPar P3, CRenPar P4)
 {
-    CVector CenterPos((MinX + MaxX) * 0.5f, (Y1 + Y2) * 0.5f, P1.m_Z);
-    float dX = (MaxX - MinX) * 0.5f;
-    float dY = (Y1 - Y2) * 0.5f;
-    float Radius = CMaths::Sqrt(dX * dX + dY * dY);
-    if (!TheCamera.IsSphereVisible(CenterPos, Radius))
-        return;
+    {
+        CVector CenterPos((MinX + MaxX) * 0.5f, (Y1 + Y2) * 0.5f, P1.m_Z);
+        float dX = (MaxX - MinX) * 0.5f;
+        float dY = (Y1 - Y2) * 0.5f;
+        float Radius = CMaths::Sqrt(dX * dX + dY * dY);
+        if (!TheCamera.IsSphereVisible(CenterPos, Radius))
+            return;
+    }
 
     Int32 MinY, MaxY;
 
@@ -2716,18 +2716,18 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
     Int32 XSizeInPolys = (MaxX - MinX) / 2;
     Int32 YSizeInPolys = (MaxY - MinY) / 2;
 
-    Int32 PolysNeeded = XSizeInPolys * YSizeInPolys;
+    Int32 PolysNeeded = XSizeInPolys * YSizeInPolys * 2;
     Int32 VerticesNeeded = (XSizeInPolys + 1) * (YSizeInPolys + 1);
 
-    if (PolysNeeded * 6 >= TEMPBUFFERINDEXSIZE || VerticesNeeded >= TEMPBUFFERVERTSIZE)
+    if (PolysNeeded * 3 >= TEMPBUFFERINDEXSIZE || VerticesNeeded >= TEMPBUFFERVERTSIZE)
     {
         if (XSizeInPolys > YSizeInPolys)
         {
-            SplitWaterRectangleAlongXLine(MinX + ((MaxX - MinX) / 4) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+            SplitWaterRectangleAlongXLine(MinX + (XSizeInPolys / 2) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
         }
         else
         {
-            SplitWaterRectangleAlongYLine(MinY + ((MaxY - MinY) / 4) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+            SplitWaterRectangleAlongYLine(MinY + (YSizeInPolys / 2) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
         }
     }
     else
@@ -2739,7 +2739,6 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
                                                 VerticesNeeded, XSizeInPolys, YSizeInPolys);
     }
 }
-#endif
 
 
 // Defined before RenderWaterRectangle and SplitWaterTriangleAlongXLine, with SplitWaterRectangleAlongYLine after them
