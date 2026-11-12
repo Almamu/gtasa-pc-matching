@@ -174,44 +174,43 @@ extern RwBool _rwD3D9CPUSupports3DNow;
 extern D3DPRESENT_PARAMETERS Present;
 extern RwUInt32 _RwD3D9ZBufferDepth;
 
-/* FAKEMATCH (#993): static in the SDK's object (initial values in comments). As file statics, cl moves their loads and
-   stores where the 9044 compiler keeps them in order, as it does an extern's */
-extern RwUInt32 MaxMultisamplingLevels; /* = 1 */
-extern RwUInt32 SelectedMultisamplingLevels; /* = 1 */
-extern RwUInt32 MaxMultisamplingLevelsNonMask; /* = 1 */
-extern RwUInt32 SelectedMultisamplingLevelsNonMask; /* = 1 */
-extern RwUInt32 FullScreenRefreshRateInHz; /* = 0xffffffff */
+/* Static, as in the SDK's object */
+static RwUInt32 MaxMultisamplingLevels = 1;
+static RwUInt32 SelectedMultisamplingLevels = 1;
+static RwUInt32 MaxMultisamplingLevelsNonMask = 1;
+static RwUInt32 SelectedMultisamplingLevelsNonMask = 1;
+static RwUInt32 FullScreenRefreshRateInHz = 0xffffffff;
 
-extern const D3DFORMAT BackBufferFormats[]; /* = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10} */
+static const D3DFORMAT BackBufferFormats[3] = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10};
 
 /* 16-byte aligned, as at 8847a0 (a D3DXMATRIXA16 in the SDK, probably): cl gives the functions that use it an ebp frame,
    as the original has */
 static const __declspec(align(16)) D3DMATRIX IdentityMatrix = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                                          0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
-extern D3DDISPLAYMODE DesktopDisplayMode;
-extern RxD3D9VertexStream LastVertexStreamUsed[MAX_VERTEX_STREAMS];
-extern RwInt32 _RwD3D9CurrentModeIndex;
-extern RwBool NeedToCopyFromBackBuffer;
-extern RwBool SystemStarted;
-extern RwBool _RwHasStencilBuffer;
-extern RwInt32 NumDisplayModes;
-extern RwUInt32 StencilClearValue;
-extern _rwD3D9DisplayMode *DisplayModes;
-extern RwBool EnableMultithreadSafe;
-extern RwBool EnableSoftwareVertexProcessing;
-extern RwBool InsideScene;
-extern RwUInt32 NumVertexDeclarations;
-extern RwUInt32 MaxVertexDeclarations;
-extern _rwD3D9VertexDeclarationItem *VertexDeclarations;
-extern RwBool LastWorldMatrixUsedIdentity;
-extern D3DMATRIX *LastMatrixUsed[MAX_TRANSFORMS];
-extern RwFreeList *MatrixFreeList;
-extern RwInt32 MaxNumLights;
-extern _rwD3D9LightCacheEntry *LightsCache;
-extern LPDIRECT3DSURFACE9 CurrentDepthStencilSurface;
-extern LPDIRECT3DSURFACE9 CurrentRenderSurface[MAX_RENDER_TARGETS];
-extern rwD3D9DeviceRestoreCallBack D3D9RestoreDeviceCallback;
+static D3DDISPLAYMODE DesktopDisplayMode;
+static RxD3D9VertexStream LastVertexStreamUsed[MAX_VERTEX_STREAMS];
+static RwInt32 _RwD3D9CurrentModeIndex;
+static RwBool NeedToCopyFromBackBuffer;
+static RwBool SystemStarted;
+static RwBool _RwHasStencilBuffer;
+static RwInt32 NumDisplayModes;
+static RwUInt32 StencilClearValue;
+static _rwD3D9DisplayMode *DisplayModes;
+static RwBool EnableMultithreadSafe;
+static RwBool EnableSoftwareVertexProcessing;
+static RwBool InsideScene;
+static RwUInt32 NumVertexDeclarations;
+static RwUInt32 MaxVertexDeclarations;
+static _rwD3D9VertexDeclarationItem *VertexDeclarations;
+static RwBool LastWorldMatrixUsedIdentity;
+static D3DMATRIX *LastMatrixUsed[MAX_TRANSFORMS];
+static RwFreeList *MatrixFreeList;
+static RwInt32 MaxNumLights;
+static _rwD3D9LightCacheEntry *LightsCache;
+static LPDIRECT3DSURFACE9 CurrentDepthStencilSurface;
+static LPDIRECT3DSURFACE9 CurrentRenderSurface[MAX_RENDER_TARGETS];
+static rwD3D9DeviceRestoreCallBack D3D9RestoreDeviceCallback;
 
 void
 _rwD3D9SetDepthStencilSurface(void *surface)
@@ -600,7 +599,7 @@ D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
             RwUInt32 mxcsr;
 
             /* Flush to zero. FAKEMATCH (#993): as in D3D9DeviceSystemStop, the intrinsics give a byte or (or ah, 80h)
-               where the original's is a dword one */
+               where the original's is a dword one, under VC6 too */
             __asm
             {
                 stmxcsr mxcsr
@@ -779,8 +778,10 @@ D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 i
     {
         RwUInt32 mxcsr;
 
-        /* Flush to zero off. FAKEMATCH (#993): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), but cl
-           makes the and a byte one (and ch, 7Fh) where the original's is a dword one */
+        /* Flush to zero off. FAKEMATCH (#993): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), or inline asm
+           like this. VC6 makes the C and a byte one (and ch, 7Fh, or and ah, 7Fh between two one-line __asm statements),
+           with the mask written either way or the value signed, where the original's is a dword one (a volatile local
+           doesn't match either) */
         __asm
         {
             stmxcsr mxcsr
@@ -928,12 +929,12 @@ D3D9DeviceSystemStandards(void *out, void *inOut __RWUNUSED__, RwInt32 numStanda
         standardFunctions[i] = D3D9NullStandard;
     }
 
-    /* Fill in all of the standards. FAKEMATCH (#993): the original tests numStandardsFunctions > 1 each time round, which
-       is this with the first entry's standard folded in, where the natural rwStandards[numDriverFunctions].nStandard reads
-       the table */
+    /* Fill in all of the standards. Android's test (bastdogl.cpp's standards->nStandard, where its pointer steps through
+       the table): here nothing steps it, so it reads the first entry each time round, and the binary tests
+       numStandardsFunctions > 1 */
     while (numDriverFunctions--)
     {
-        if (rwStandards[0].nStandard < numStandardsFunctions)
+        if ((rwStandards->nStandard < numStandardsFunctions) && (rwStandards->nStandard >= 0))
         {
             standardFunctions[rwStandards[numDriverFunctions].nStandard] =
                 rwStandards[numDriverFunctions].fpStandard;
@@ -1297,8 +1298,8 @@ D3D9DeviceReleaseVideoMemory(void)
 }
 
 /* What a reset device needs back after D3D9DeviceReleaseVideoMemory (inlined everywhere: the SDK's object has no copy of
-   it, so its name is ours). FAKEMATCH (#1755): __forceinline because VC6 calls it otherwise */
-static __forceinline RwBool
+   it, so its name is ours). __inline, as the SDK writes its inline helpers (rwplcore.h): VC6 calls it otherwise */
+static __inline RwBool
 D3D9RestoreVideoMemory(void)
 {
     RwBool result;
@@ -1338,13 +1339,14 @@ D3D9RestoreVideoMemory(void)
 }
 
 #ifdef NONMATCHING
-/* The frame: the original keeps topRaster and then the render target's surface in color's slot, packedColor at
-   esp + 0 and clearImage above it, in 0x68 bytes, where cl gives them slots of their own in 0x54. Also, the
-   swap chain's Clear doesn't share the last one's call as the original's does (cl loads the device before the
-   arguments there), and the window's new size is computed and SetWindowPos's arguments loaded in another order. The
-   StretchRect is written once per filter, as in _rwD3D9CameraEndUpdate, which gives the original's branch. Under VC6
-   zRasterExt's load is [raster + offset] to the original's [offset + raster]; the sum the other way round, either
-   subscript and a non-const pointer give the same bytes (nbix) */
+/* One byte off under VC6: zRasterExt's texture is loaded from [raster + offset] where the original has [offset + raster]
+   (not the protection: the cracked exe has the same bytes). The sum the other way round, either subscript, non-const
+   pointers (nbix), the locals assigned after their declarations or declared the other way round, the type read as a
+   member, the zRaster and zSurface declarations moved up, and the extension taken again in each arm don't change it. One
+   rect for the swap chain and the window (as in _rwD3D9CameraBeginUpdate) gives the original's 0x68-byte frame, the
+   last arm's flags initialised at their declaration give its registers and the shared Clear call, and SetWindowPos gets
+   rect.bottom as y, as the binary has it (SWP_NOMOVE ignores it). The StretchRect is written once per filter, as in
+   _rwD3D9CameraEndUpdate, which gives the original's branch */
 RwBool
 _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 {
@@ -1364,6 +1366,7 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
     RwRaster *raster;
     RwRaster *topRaster;
     _rwD3D9RasterExt *topRasterExt;
+    RECT rect;
 
     if (clearImage)
     {
@@ -1379,7 +1382,6 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 
     if (topRasterExt->swapChain)
     {
-        RECT rect;
         RwRaster *zRaster;
         D3DVIEWPORT9 viewport;
 
@@ -1449,7 +1451,6 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
     }
     else
     {
-        RECT rect;
         RwBool restored;
 
         GetClientRect(WindowHandle, &rect);
@@ -1506,8 +1507,8 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
                 AdjustWindowRectEx(&rect, GetWindowLong(WindowHandle, GWL_STYLE), GetMenu(WindowHandle) != NULL,
                                    GetWindowLong(WindowHandle, GWL_EXSTYLE));
 
-                SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
-                             SWP_NOMOVE | SWP_NOZORDER);
+                SetWindowPos(WindowHandle, NULL, rect.left, rect.bottom, rect.right - rect.left,
+                             rect.bottom - rect.top, SWP_NOMOVE | SWP_NOZORDER);
 
                 D3D9RestoreVideoMemory();
             }
@@ -1621,7 +1622,7 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
     else
     {
         D3DVIEWPORT9 viewport;
-        RwUInt32 flags;
+        RwUInt32 flags = 0;
 
         _rwD3D9SetRenderTarget(0, _RwD3D9RenderSurface);
         _rwD3D9SetDepthStencilSurface(_RwD3D9DepthStencilSurface);
@@ -1634,8 +1635,6 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
         viewport.MaxZ = 1.0f;
 
         IDirect3DDevice9_SetViewport(_RwD3DDevice, &viewport);
-
-        flags = 0;
 
         if (clearImage)
         {
@@ -1830,7 +1829,10 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
    edi / cmp eax, edi), where VC6 tests eax and clears edi after the jump. The way back to the old mode tested through
    result, with the window changes last, gives the original's block order; written with the window changes in the
    restore's success arm, VC6 lays them out first. Both SetWindowPos calls pass rect.bottom as y, as the original does
-   (SWP_NOMOVE ignores it) */
+   (SWP_NOMOVE ignores it). Tried without a change: result initialised apart from its declaration, set FALSE in each
+   failing arm, set from D3D9RestoreVideoMemory's value, tested as == FALSE or != TRUE, or TRUE at first; the Reset's
+   result in an hr local, or tested as !FAILED, >= D3D_OK; the window changes under if (result); oldPresent copied apart
+   from its declaration; the restore __inline or __forceinline, with its hr initialised apart or at its top */
 RwBool
 RwD3D9ChangeVideoMode(RwInt32 modeIndex)
 {
@@ -1924,10 +1926,13 @@ RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
 {
     if (SystemStarted && SelectedMultisamplingLevels != numLevels)
     {
-        /* FAKEMATCH (#1755): declared ahead of the two saved levels, which VC6 otherwise gives each other's registers */
-        D3DPRESENT_PARAMETERS oldPresent = Present;
-        const RwUInt32 oldSelectedMultisamplingLevels = SelectedMultisamplingLevels;
-        const RwUInt32 oldSelectedMultisamplingLevelsNonMask = SelectedMultisamplingLevelsNonMask;
+        RwUInt32 oldSelectedMultisamplingLevels;
+        RwUInt32 oldSelectedMultisamplingLevelsNonMask;
+        D3DPRESENT_PARAMETERS oldPresent;
+
+        oldPresent = Present;
+        oldSelectedMultisamplingLevels = SelectedMultisamplingLevels;
+        oldSelectedMultisamplingLevelsNonMask = SelectedMultisamplingLevelsNonMask;
 
         RwD3D9EngineSetMultiSamplingLevels(numLevels);
 
@@ -2046,16 +2051,12 @@ RwD3D9CameraAttachWindow(void *camera, void *hwnd)
     return result;
 }
 
-#ifdef NONMATCHING
-/* only _rwD3D9CameraBeginUpdate's draft uses it */
 void _rwProcessorForceSinglePrecision(void);
 
-/* Written from the asm, with _rwD3D9CameraClear's draft for the window and the camera texture. Draft: the original
-   inlines _rwD3D9TestState in _rwD3D9BeginScene at the end, where cl inlines only _rwD3D9BeginScene, which is most of
-   the 0x187 bytes it's short by. Also, the view matrix's zeros are stored as integers where cl loads 0.0f once and
-   stores it with fst, the original divides the projection's z scale straight from the subtraction where cl keeps the
-   range on the x87 stack, the original keeps the surface in camera's argument slot, and SetWindowPos's arguments are
-   loaded in another order, as in _rwD3D9CameraClear */
+/* Written from the asm, with _rwD3D9CameraClear's draft for the window and the camera texture. The projection's z scale
+   divides straight from the subtraction, without a range local; the brackets round _31's product put _32's in the
+   original's operand order; one rect for the whole function gives the original's frame; and SetWindowPos gets
+   rect.bottom as y, as the binary has it (SWP_NOMOVE ignores it) */
 RwBool
 _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RWUNUSED__)
 {
@@ -2064,7 +2065,7 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
     RwRaster *topRaster;
     _rwD3D9RasterExt *topRasterExt;
     D3DVIEWPORT9 viewport;
-    RwReal zRange;
+    RECT rect;
 
     _rwProcessorForceSinglePrecision();
 
@@ -2089,23 +2090,21 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
     _RwD3D9D3D9ProjTransform._11 = camera->recipViewWindow.x;
     _RwD3D9D3D9ProjTransform._22 = camera->recipViewWindow.y;
 
-    _RwD3D9D3D9ProjTransform._31 = camera->viewOffset.x * camera->recipViewWindow.x;
+    _RwD3D9D3D9ProjTransform._31 = (camera->viewOffset.x * camera->recipViewWindow.x);
     _RwD3D9D3D9ProjTransform._32 = camera->viewOffset.y * camera->recipViewWindow.y;
 
     _RwD3D9D3D9ProjTransform._41 = -(camera->viewOffset.x * camera->recipViewWindow.x);
     _RwD3D9D3D9ProjTransform._42 = -(camera->viewOffset.y * camera->recipViewWindow.y);
 
-    zRange = camera->farPlane - camera->nearPlane;
-
     if (camera->projectionType == rwPARALLEL)
     {
-        _RwD3D9D3D9ProjTransform._33 = 1.0f / zRange;
+        _RwD3D9D3D9ProjTransform._33 = 1.0f / (camera->farPlane - camera->nearPlane);
         _RwD3D9D3D9ProjTransform._34 = 0.0f;
         _RwD3D9D3D9ProjTransform._44 = 1.0f;
     }
     else
     {
-        _RwD3D9D3D9ProjTransform._33 = camera->farPlane / zRange;
+        _RwD3D9D3D9ProjTransform._33 = camera->farPlane / (camera->farPlane - camera->nearPlane);
         _RwD3D9D3D9ProjTransform._34 = 1.0f;
         _RwD3D9D3D9ProjTransform._44 = 0.0f;
     }
@@ -2122,7 +2121,6 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
 
     if (topRasterExt->swapChain)
     {
-        RECT rect;
         RwRaster *zRaster;
 
         GetClientRect(topRasterExt->window, &rect);
@@ -2177,8 +2175,6 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
     }
     else
     {
-        RECT rect;
-
         GetClientRect(WindowHandle, &rect);
 
         if (!rect.right || !rect.bottom || IsIconic(WindowHandle))
@@ -2235,8 +2231,8 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
                 AdjustWindowRectEx(&rect, GetWindowLong(WindowHandle, GWL_STYLE), GetMenu(WindowHandle) != NULL,
                                    GetWindowLong(WindowHandle, GWL_EXSTYLE));
 
-                SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
-                             SWP_NOMOVE | SWP_NOZORDER);
+                SetWindowPos(WindowHandle, NULL, rect.left, rect.bottom, rect.right - rect.left,
+                             rect.bottom - rect.top, SWP_NOMOVE | SWP_NOZORDER);
 
                 D3D9RestoreVideoMemory();
             }
@@ -2325,7 +2321,6 @@ _rwD3D9CameraBeginUpdate(void *out __RWUNUSED__, void *cameraIn, RwInt32 in __RW
 
     return _rwD3D9BeginScene();
 }
-#endif
 
 /* A StretchRect for each filter: cl merges the two calls up to the filter's push (push 1 or push edi), as the original
    has it, where one call with the filter as a ?: gives a neg/sbb */
@@ -2643,9 +2638,6 @@ RwD3D9SetStreamSource(RwUInt32 streamNumber, void *streamData, RwUInt32 offset, 
     }
 }
 
-#ifdef NONMATCHING
-/* the original walks LastVertexStreamUsed and the streams with one pointer each and their difference, cl with three
-   induction variables */
 void
 _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
 {
@@ -2655,16 +2647,18 @@ _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
     {
         for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
-            if (streams[n].vertexBuffer != NULL)
+            void *vertexBuffer = streams[n].vertexBuffer;
+
+            if (vertexBuffer != NULL)
             {
-                if (LastVertexStreamUsed[n].vertexBuffer != streams[n].vertexBuffer ||
+                if (LastVertexStreamUsed[n].vertexBuffer != vertexBuffer ||
                     LastVertexStreamUsed[n].offset != 0 || LastVertexStreamUsed[n].stride != streams[n].stride)
                 {
-                    LastVertexStreamUsed[n].vertexBuffer = streams[n].vertexBuffer;
+                    LastVertexStreamUsed[n].vertexBuffer = vertexBuffer;
                     LastVertexStreamUsed[n].offset = 0;
                     LastVertexStreamUsed[n].stride = streams[n].stride;
 
-                    IDirect3DDevice9_SetStreamSource(_RwD3DDevice, n, streams[n].vertexBuffer, 0, streams[n].stride);
+                    IDirect3DDevice9_SetStreamSource(_RwD3DDevice, n, vertexBuffer, 0, streams[n].stride);
                 }
             }
             else if (LastVertexStreamUsed[n].vertexBuffer != NULL)
@@ -2681,17 +2675,19 @@ _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
     {
         for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
         {
-            if (streams[n].vertexBuffer != NULL)
+            void *vertexBuffer = streams[n].vertexBuffer;
+
+            if (vertexBuffer != NULL)
             {
-                if (LastVertexStreamUsed[n].vertexBuffer != streams[n].vertexBuffer ||
+                if (LastVertexStreamUsed[n].vertexBuffer != vertexBuffer ||
                     LastVertexStreamUsed[n].offset != streams[n].offset ||
                     LastVertexStreamUsed[n].stride != streams[n].stride)
                 {
-                    LastVertexStreamUsed[n].vertexBuffer = streams[n].vertexBuffer;
+                    LastVertexStreamUsed[n].vertexBuffer = vertexBuffer;
                     LastVertexStreamUsed[n].offset = streams[n].offset;
                     LastVertexStreamUsed[n].stride = streams[n].stride;
 
-                    IDirect3DDevice9_SetStreamSource(_RwD3DDevice, n, streams[n].vertexBuffer, streams[n].offset,
+                    IDirect3DDevice9_SetStreamSource(_RwD3DDevice, n, vertexBuffer, streams[n].offset,
                                                      streams[n].stride);
                 }
             }
@@ -2706,7 +2702,6 @@ _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
         }
     }
 }
-#endif
 
 void
 _rwD3D9SetIndices(void *indexBuffer)
