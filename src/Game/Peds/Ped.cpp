@@ -3781,7 +3781,7 @@ CPed::CPed(uint32 pedType)
       m_nArmour(0.0f),
       m_nPedType(pedType)
 {
-    SetType(ENTITY_TYPE_PED);
+    SetTypePed();
     m_nPhysicalFlags.bPedPhysics = true;
     SetUsesCollisionRecords(true);
 

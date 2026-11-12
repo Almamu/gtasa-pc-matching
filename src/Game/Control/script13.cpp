@@ -795,8 +795,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 
         if (ScriptParams[1])
         {
-            // Android's IsWearingGoggles(): declaring it in Ped.h moves CTrain::AddNearbyPedAsRandomPassenger's frame
-            if (pPed->m_pGogglesClump != NULL)
+            if (pPed->IsWearingGoggles())
             {
                 if (pPed->GetPedIntelligence()->GetTaskPrimary() == NULL)
                 {

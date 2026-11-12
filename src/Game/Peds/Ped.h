@@ -520,6 +520,7 @@ public:
     void UpdatePosition();
     void CalculateNewVelocity();
     void TakeOffGoggles();
+    bool IsWearingGoggles() { return m_pGogglesClump != NULL; }
     void ClearWeapon(eWeaponType weaponType);
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
