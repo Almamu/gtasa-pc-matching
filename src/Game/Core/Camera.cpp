@@ -2694,6 +2694,12 @@ bool CCam::ProcessArrestCamOne()
 }
 
 #ifdef NONMATCHING
+// (gp3c batch, ~120 variants) dead `= 0.0f` dropped / declared-only / initialised at declaration / `TheTarget -= ...` /
+// bracketed `(TheTarget - *TheValueToChange)`, crossed with loops on DeltaChange, on a copy, on TheTarget, through a
+// pointer, for/if+do-while forms, bracketed steps, `-PI > x`, `!(x < PI)`, `IsAnAngle` without `== true`, and
+// MakeAngleLessThan180 as a call / inline / static / __forceinline helper defined above: best stays 3 (the copy, as
+// here); the bracketed difference with Android's loops is 4 (no store, no reload). Generators
+// (sink/hoist/swap/lone/probe 1-8): nothing
 // 15 bytes off, all at the angle's wrap: the original stores DeltaChange to TheTarget's slot before the test, then
 // drops it and loads it again on entering the loops (fstp st(0); fld; fcom). Android's loops on DeltaChange keep it in
 // st(0) and store nothing; working on a copy, as here, gives the store and the load but enters the first loop with a

@@ -6102,6 +6102,9 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
+// (gp3c) IMPROVED 851 -> 840 bytes, 134 -> 107 normalised: an early `return NULL` for a missing or dead target, and the
+// roll timer's test turned round (`<=`, the zero move first); either alone does nothing (statement generators found the
+// pair)
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CTaskSimpleDuck::PassiveControlDuck's
 // out-of-line copy (61c3c0), which only it emits. Its own asm stays linked.
 // Only register allocation and the frame differ: the original keeps a zero in ebx from the duck task's test on (cmp
@@ -6115,7 +6118,7 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
     if (m_bNewTarget)
         return CreateFirstSubTask(pPed);
     if (m_pTargetPed == NULL || m_pTargetPed->m_nHealth <= 0.0f)
-        pNewSubtask = NULL;
+        return NULL;
     else
     {
         if ((m_nDuckingConditions & CTaskComplexKillPedOnFoot::DUCK_RANDOMLY) &&
@@ -6227,13 +6230,13 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                     {
                         if (m_StrafeDirection == STRAFEDIR_LEFT || m_StrafeDirection == STRAFEDIR_RIGHT)
                         {
-                            if (CTimer::GetTimeInMilliseconds() > m_nTimeOfLastRoll + 3000)
+                            if (CTimer::GetTimeInMilliseconds() <= m_nTimeOfLastRoll + 3000)
+                                pDuckTask->ControlDuckMove(CVector2D(0.0f, 0.0f));
+                            else
                             {
                                 pDuckTask->ControlDuckMove(MoveDir);
                                 m_nTimeOfLastRoll = CTimer::GetTimeInMilliseconds();
                             }
-                            else
-                                pDuckTask->ControlDuckMove(CVector2D(0.0f, 0.0f));
                         }
                         else
                             pDuckTask->ControlDuckMove(MoveDir);

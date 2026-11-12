@@ -160,6 +160,11 @@ UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
     return FadeVal;
 }
 
+// (gp3c batch, ~220 variants) HUD_X as (v)*(W/640), with a (float) cast, scale first, unbracketed, `v * W / 640`,
+// crossed with centreX forms (each operand order, bracketed halves, `/ 2`, a half local, centreX built in two
+// statements, a left-edge local before/after width, width written out at each use, everything in one statement, the x
+// term's factors in each order or bracketed): 40 * scale still comes before 0.5 * width; the one-statement form is 5
+// (factors width out), all others 7-8 vs this 7
 // Not under NONMATCHING, unlike the file's other drafts, so that cl sees its body: DrawRadarMask holds a loop counter in edx
 // across the call, which only works with the callee defined earlier in the file. It isn't linked, as it's still in asm.
 // The map's half matches. The radar's has the right operations and constants, but the original keeps the scale on the x87

@@ -112,6 +112,10 @@ CTask *CTaskInteriorBeInHouse::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+// (gp3c batch) the coin flip in a bool local, both bed arms' first calls as one call with `bFirst ? 3 : 4` (57), the
+// two types chosen into locals first (76), `== false` tests, *pTime set before the bed block, plus generators
+// (sink/hoist/tail/else/flip/swap/lone/probe): the original's hoisted `push ebp; push edi` (and pTime loaded into ebp
+// after the bed block) never appear; best stays this
 // A draft, but outside NONMATCHING, as the two CreateSubTasks above it only match with its definition in the file. 7 bytes
 // short, with `this` and &m_pCurrInteriorInfo in each other's registers: the original keeps &m_pCurrInterior in ebp for
 // the bed block and only then loads pTime into it, in each arm of that block

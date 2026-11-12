@@ -680,6 +680,8 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 62
+// normalised
 // the original keeps i, which starts at 1, in ebx and tests m_bLastLosClear with it, while pNewSubTask stays on the stack;
 // a loop index declared here gets `mov ebx, 1`, but also a stack copy of it, and every register from there on differs
 CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
