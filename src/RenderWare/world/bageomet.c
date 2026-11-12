@@ -850,7 +850,6 @@ RpGeometryChunkInfo *_rpGeometryChunkInfoRead(RwStream *stream, RpGeometryChunkI
     return geometryChunkInfo;
 }
 
-#ifdef NONMATCHING
 /* Static in the SDK's object: how a triangle and a morph target are streamed */
 typedef struct _rpTriangle _rpTriangle;
 struct _rpTriangle
@@ -867,8 +866,8 @@ struct _rpMorphTarget
     RwBool normalsPresent;
 };
 
-/* Draft: the original gives each failure after the first its own pops-and-ret, returning the 0 left in eax, where cl
-   sends them to the first one's xor eax, eax (docs/decompiling.md, RwTextureStreamWrite) */
+/* Under VC6 each failure gets its own pops-and-ret as in the original. The native test of the morph target loop comes
+   first, as the original lays it out (Android tests !rpGEOMETRYNATIVE, which puts the zeros second) */
 const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *stream)
 {
     _rpGeometry geom;
@@ -951,15 +950,15 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 
         kf.boundingSphere = geometry->morphTarget[i].boundingSphere;
 
-        if (!(RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE))
-        {
-            kf.pointsPresent = geometry->morphTarget[i].verts ? TRUE : FALSE;
-            kf.normalsPresent = geometry->morphTarget[i].normals ? TRUE : FALSE;
-        }
-        else
+        if (RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE)
         {
             kf.pointsPresent = FALSE;
             kf.normalsPresent = FALSE;
+        }
+        else
+        {
+            kf.pointsPresent = geometry->morphTarget[i].verts ? TRUE : FALSE;
+            kf.normalsPresent = geometry->morphTarget[i].normals ? TRUE : FALSE;
         }
 
         RwMemRealToFloat32(&kf.boundingSphere, sizeof(kf.boundingSphere));
@@ -1000,7 +999,6 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 
     return geometry;
 }
-#endif
 
 #ifdef NONMATCHING
 /* bamateri.c's */
