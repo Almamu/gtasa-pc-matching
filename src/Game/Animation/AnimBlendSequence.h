@@ -50,8 +50,6 @@ public:
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
-    // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION)
-    bool KeyFramesHaveRotation() { return m_bKeyFramesHaveRotation; }
     // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION)
     bool KeyFramesHaveTranslation() { return m_bKeyFramesHaveTranslation; }
     // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK)

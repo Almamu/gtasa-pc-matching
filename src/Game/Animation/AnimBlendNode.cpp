@@ -103,7 +103,7 @@ bool CAnimBlendNode::Update(CVector &translation, CQuaternion &rotation, float p
             translation *= blendAmount;
         }
 
-        if (m_pSequence->KeyFramesHaveRotation())
+        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION))
         {
             rotation.Slerp(CQuaternion(pKeyFrame1->m_quatRotation), CQuaternion(pKeyFrame2->m_quatRotation), m_fTheta,
                            m_fOOSinTheta, fAlpha);
@@ -156,7 +156,7 @@ bool CAnimBlendNode::NextKeyFrame()
 
 void CAnimBlendNode::CalcDeltas()
 {
-    if (m_pSequence->KeyFramesHaveRotation())
+    if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION))
     {
         CAnimBlendKeyFrame *pKeyFrame = &m_pSequence->GetKeyFrame(m_iPreviousFrame);
         CAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetKeyFrame(m_iCurrentFrame);
@@ -295,7 +295,7 @@ bool CAnimBlendNode::UpdateCompressed(CVector &translation, CQuaternion &rotatio
             translation *= blendAmount;
         }
 
-        if (m_pSequence->KeyFramesHaveRotation())
+        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION))
         {
             QuaternionData quat1, quat2;
             DecompressQuaternion(quat1, pKeyFrame1->m_quatRotation);
@@ -375,7 +375,7 @@ bool CAnimBlendNode::SetupKeyFrameCompressed()
 
 void CAnimBlendNode::CalcDeltasCompressed()
 {
-    if (m_pSequence->KeyFramesHaveRotation())
+    if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION))
     {
         const CCompressedAnimBlendKeyFrame *pKeyFrame = &m_pSequence->GetCompressedKeyFrame(m_iPreviousFrame);
         CCompressedAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetCompressedKeyFrame(m_iCurrentFrame);
