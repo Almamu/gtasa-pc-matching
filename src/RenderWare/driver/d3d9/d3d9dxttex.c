@@ -509,8 +509,1368 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 
 #endif
 
-/* Still in asm (sub_81f360) */
+/* sub_81f360, a draft below */
 RwRaster *RwD3D9RasterStreamReadDDS(RwStream *stream);
+
+#ifdef NONMATCHING
+
+#include "d3d9convrt.h"
+
+/* The file's header, as the DirectX SDK samples' dds.h has it (the SDK object's DDSPF_DXT1 and the rest are its
+   pixel formats) */
+typedef struct DDS_PIXELFORMAT DDS_PIXELFORMAT;
+struct DDS_PIXELFORMAT
+{
+    DWORD dwSize;
+    DWORD dwFlags;
+    DWORD dwFourCC;
+    DWORD dwRGBBitCount;
+    DWORD dwRBitMask;
+    DWORD dwGBitMask;
+    DWORD dwBBitMask;
+    DWORD dwABitMask;
+};
+
+typedef struct DDS_HEADER DDS_HEADER;
+struct DDS_HEADER
+{
+    DWORD dwSize;
+    DWORD dwHeaderFlags;
+    DWORD dwHeight;
+    DWORD dwWidth;
+    DWORD dwPitchOrLinearSize;
+    DWORD dwDepth;
+    DWORD dwMipMapCount;
+    DWORD dwReserved1[11];
+    DDS_PIXELFORMAT ddspf;
+    DWORD dwSurfaceFlags;
+    DWORD dwCubemapFlags;
+    DWORD dwReserved2[3];
+};
+
+#define DDS_MAGIC 0x20534444 /* "DDS " */
+
+#define DDS_FOURCC 0x00000004
+#define DDS_RGB 0x00000040
+#define DDS_RGBA 0x00000041
+#define DDS_ALPHAPIXELS 0x00000001 /* DDPF_ALPHAPIXELS */
+
+#define DDS_HEADER_FLAGS_TEXTURE 0x00001007 /* DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT */
+#define DDS_HEADER_FLAGS_MIPMAP 0x00020000 /* DDSD_MIPMAPCOUNT */
+#define DDS_HEADER_FLAGS_LINEARSIZE 0x00080000 /* DDSD_LINEARSIZE */
+
+#define DDS_SURFACE_FLAGS_CUBEMAP 0x00000008 /* DDSCAPS_COMPLEX */
+
+#define DDS_CUBEMAP_POSITIVEX 0x00000600 /* DDSCAPS2_CUBEMAP | DDSCAPS2_CUBEMAP_POSITIVEX */
+#define DDS_CUBEMAP_NEGATIVEX 0x00000a00
+#define DDS_CUBEMAP_POSITIVEY 0x00001200
+#define DDS_CUBEMAP_NEGATIVEY 0x00002200
+#define DDS_CUBEMAP_POSITIVEZ 0x00004200
+#define DDS_CUBEMAP_NEGATIVEZ 0x00008200
+#define DDS_CUBEMAP_ALLFACES                                                                                          \
+    (DDS_CUBEMAP_POSITIVEX | DDS_CUBEMAP_NEGATIVEX | DDS_CUBEMAP_POSITIVEY | DDS_CUBEMAP_NEGATIVEY |                   \
+     DDS_CUBEMAP_POSITIVEZ | DDS_CUBEMAP_NEGATIVEZ)
+
+/* The decompressors above (drafts) */
+RwBool _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
+void _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
+void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
+
+/* Rockstar's version of the SDK's function: the SDK object's has palettised (P8) textures, more luminance formats and
+   _rwD3D9ImageFindFormat for the converted raster's format, where this one has A2R10G10B10, A2B10G10R10 and
+   A16B16G16R16 and picks the converted raster's format itself. What it shares with the SDK's is the same code.
+
+   A draft: 0x169f bytes against the original's 0x16b0, 1779 instructions each, 98.8% of them the same in the same
+   order (by mnemonic), but the registers are the original's with esi, edi and ebp rotated wherever
+   raster, isCubeMap and the FOURCC path's convert are live (the original has raster in esi, convert and rasExt in edi
+   and isCubeMap in ebp; VC6 gives this convert esi, isCubeMap edi and raster ebp, as the SDK object's version has
+   isCubeMap in edi). Declaration order, names, 32 more declarations before the function, raster = NULL and gotos for
+   the conversion path didn't move them. Besides that: the RGB cube map's R8G8B8 and X8R8G8B8 arms share their check
+   the other way round (the original's first arm jumps into the second's), the original keeps level in a slot of its
+   own above ddsh where VC6 puts it with numLevels, the pitch path computes the size in ecx before moving it to esi
+   (so it isn't shared with the FOURCC path's imul), and the skip path loads _RwD3D9RasterExtOffset later */
+RwRaster *
+RwD3D9RasterStreamReadDDS(RwStream *stream)
+{
+    RwUInt32 magic;
+    DDS_HEADER ddsh;
+    RwUInt32 rasterFormat;
+    RwBool isCubeMap;
+    RwRaster *raster;
+    RwBool convert;
+    D3DFORMAT format;
+    _rwD3D9RasterExt *rasExt;
+    RwInt32 numLevels;
+    RwInt32 numMips;
+    RwInt32 i;
+    RwUInt8 *pixels;
+    RwUInt32 size;
+    RwUInt32 stride;
+    RwUInt32 pixelFormat;
+    RwUInt32 shift;
+    RwImage *image;
+    RwUInt32 x, y;
+
+    if (RwStreamRead(stream, &magic, sizeof(RwUInt32)) != sizeof(RwUInt32) || magic != DDS_MAGIC)
+    {
+        return NULL;
+    }
+
+    if (RwStreamRead(stream, &ddsh, sizeof(DDS_HEADER)) != sizeof(DDS_HEADER))
+    {
+        return NULL;
+    }
+
+    if (!(ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_TEXTURE))
+    {
+        return NULL;
+    }
+
+    rasterFormat = (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_MIPMAP) ? rwRASTERFORMATMIPMAP : 0;
+
+    if ((ddsh.dwSurfaceFlags & DDS_SURFACE_FLAGS_CUBEMAP) && (ddsh.dwCubemapFlags & DDS_CUBEMAP_ALLFACES))
+    {
+        isCubeMap = TRUE;
+    }
+    else
+    {
+        isCubeMap = FALSE;
+    }
+
+    if (ddsh.ddspf.dwFlags == DDS_FOURCC)
+    {
+        if (isCubeMap)
+        {
+            convert = !_rwD3D9CheckValidCubeTextureFormat(ddsh.ddspf.dwFourCC);
+            if (convert)
+            {
+                return NULL;
+            }
+        }
+        else
+        {
+            convert = !_rwD3D9CheckValidTextureFormat(ddsh.ddspf.dwFourCC);
+        }
+
+        if (!convert)
+        {
+            RwUInt32 levels;
+            HRESULT hr;
+
+            raster = RwRasterCreate(ddsh.dwWidth, ddsh.dwHeight, 0,
+                                    rasterFormat | rwRASTERTYPETEXTURE | rwRASTERDONTALLOCATE);
+            if (raster == NULL)
+            {
+                return NULL;
+            }
+
+            raster->cFlags &= ~rwRASTERDONTALLOCATE;
+
+            rasExt = RASTEREXTFROMRASTER(raster);
+
+            rasExt->d3dFormat = (D3DFORMAT)ddsh.ddspf.dwFourCC;
+
+            if ((D3DFORMAT)ddsh.ddspf.dwFourCC >= D3DFMT_DXT1 && (D3DFORMAT)ddsh.ddspf.dwFourCC <= D3DFMT_DXT5)
+            {
+                rasExt->compressed = 1;
+            }
+            else
+            {
+                rasExt->compressed = 0;
+            }
+
+            if (isCubeMap)
+            {
+                if ((_RwD3D9DeviceCaps.TextureCaps & (D3DPTEXTURECAPS_MIPCUBEMAP | D3DPTEXTURECAPS_CUBEMAP_POW2)) &&
+                    (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_MIPMAP))
+                {
+                    levels = ddsh.dwMipMapCount;
+                }
+                else
+                {
+                    levels = 1;
+                }
+
+                rasExt->cube = TRUE;
+
+                hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels, 0, rasExt->d3dFormat,
+                                                        D3DPOOL_MANAGED, (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture,
+                                                        NULL);
+            }
+            else
+            {
+                if (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_MIPMAP)
+                {
+                    levels = ddsh.dwMipMapCount;
+                }
+                else
+                {
+                    levels = 1;
+                }
+
+                hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels, 0,
+                                                    rasExt->d3dFormat, D3DPOOL_MANAGED,
+                                                    (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+            }
+
+            if (FAILED(hr))
+            {
+                return NULL;
+            }
+        }
+    }
+    else if (ddsh.ddspf.dwFlags == DDS_RGB)
+    {
+        if (isCubeMap)
+        {
+            RwInt32 width, height;
+            RwUInt32 levels;
+
+            if (ddsh.ddspf.dwRGBBitCount == 24)
+            {
+                format = D3DFMT_R8G8B8;
+                if (!_rwD3D9CheckValidCubeTextureFormat(format))
+                {
+                    return NULL;
+                }
+                pixelFormat = rwRASTERFORMAT888;
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            {
+                format = D3DFMT_X8R8G8B8;
+                if (!_rwD3D9CheckValidCubeTextureFormat(format))
+                {
+                    return NULL;
+                }
+                pixelFormat = rwRASTERFORMAT888;
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x0000f800)
+            {
+                format = D3DFMT_R5G6B5;
+                if (!_rwD3D9CheckValidCubeTextureFormat(format))
+                {
+                    return NULL;
+                }
+                pixelFormat = rwRASTERFORMAT565;
+            }
+            else
+            {
+                return NULL;
+            }
+
+            width = ddsh.dwWidth;
+            height = ddsh.dwHeight;
+            _rwD3D9CheckRasterSize(&width, &height, pixelFormat | rasterFormat | rwRASTERTYPETEXTURE);
+            if (ddsh.dwWidth != (RwUInt32)width || ddsh.dwHeight != (RwUInt32)height)
+            {
+                return NULL;
+            }
+
+            raster = RwRasterCreate(ddsh.dwWidth, ddsh.dwHeight, 0,
+                                    pixelFormat | rasterFormat | rwRASTERTYPETEXTURE | rwRASTERDONTALLOCATE);
+            if (raster == NULL)
+            {
+                return NULL;
+            }
+
+            raster->cFlags &= ~rwRASTERDONTALLOCATE;
+
+            rasExt = RASTEREXTFROMRASTER(raster);
+
+            rasExt->cube = TRUE;
+
+            if ((_RwD3D9DeviceCaps.TextureCaps & (D3DPTEXTURECAPS_MIPCUBEMAP | D3DPTEXTURECAPS_CUBEMAP_POW2)) &&
+                (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_MIPMAP))
+            {
+                levels = ddsh.dwMipMapCount;
+            }
+            else
+            {
+                levels = 1;
+            }
+
+            if (FAILED(IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels, 0, format,
+                                                          D3DPOOL_MANAGED, (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture,
+                                                          NULL)))
+            {
+                return NULL;
+            }
+
+            convert = FALSE;
+        }
+        else
+        {
+            convert = FALSE;
+
+            if (ddsh.ddspf.dwRGBBitCount == 24)
+            {
+                /* the cube texture's test, as in the SDK's */
+                if (_rwD3D9CheckValidCubeTextureFormat(D3DFMT_R8G8B8))
+                {
+                    format = D3DFMT_R8G8B8;
+                }
+                else
+                {
+                    convert = TRUE;
+                }
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8))
+                {
+                    format = D3DFMT_X8R8G8B8;
+                }
+                else
+                {
+                    convert = TRUE;
+                }
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x0000f800)
+            {
+                format = D3DFMT_R5G6B5;
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x000000e0)
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_R3G3B2))
+                {
+                    format = D3DFMT_R3G3B2;
+                }
+                else
+                {
+                    convert = TRUE;
+                }
+            }
+            else
+            {
+                return NULL;
+            }
+
+            if (!convert)
+            {
+                RwInt32 width, height;
+
+                width = ddsh.dwWidth;
+                height = ddsh.dwHeight;
+                _rwD3D9CheckRasterSize(&width, &height, rasterFormat | rwRASTERTYPETEXTURE);
+                if (ddsh.dwWidth != (RwUInt32)width || ddsh.dwHeight != (RwUInt32)height)
+                {
+                    convert = TRUE;
+                }
+                else
+                {
+                    raster = RwD3D9RasterCreate(ddsh.dwWidth, ddsh.dwHeight, format, rasterFormat | rwRASTERTYPETEXTURE);
+                    if (raster == NULL)
+                    {
+                        return NULL;
+                    }
+                }
+            }
+        }
+    }
+    else if (ddsh.ddspf.dwFlags == DDS_RGBA)
+    {
+        if (isCubeMap)
+        {
+            RwInt32 width, height;
+            RwUInt32 levels;
+
+            if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            {
+                format = D3DFMT_X8R8G8B8;
+                if (!_rwD3D9CheckValidCubeTextureFormat(format))
+                {
+                    return NULL;
+                }
+                pixelFormat = rwRASTERFORMAT888;
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x00007c00)
+            {
+                format = D3DFMT_A1R5G5B5;
+                if (!_rwD3D9CheckValidCubeTextureFormat(format))
+                {
+                    return NULL;
+                }
+                pixelFormat = rwRASTERFORMAT1555;
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x00000f00)
+            {
+                format = D3DFMT_A4R4G4B4;
+                if (!_rwD3D9CheckValidCubeTextureFormat(format))
+                {
+                    return NULL;
+                }
+                pixelFormat = rwRASTERFORMAT4444;
+            }
+            else
+            {
+                return NULL;
+            }
+
+            width = ddsh.dwWidth;
+            height = ddsh.dwHeight;
+            _rwD3D9CheckRasterSize(&width, &height, pixelFormat | rasterFormat | rwRASTERTYPETEXTURE);
+            if (ddsh.dwWidth != (RwUInt32)width || ddsh.dwHeight != (RwUInt32)height)
+            {
+                return NULL;
+            }
+
+            raster = RwRasterCreate(ddsh.dwWidth, ddsh.dwHeight, 0,
+                                    pixelFormat | rasterFormat | rwRASTERTYPETEXTURE | rwRASTERDONTALLOCATE);
+            if (raster == NULL)
+            {
+                return NULL;
+            }
+
+            raster->cFlags &= ~rwRASTERDONTALLOCATE;
+
+            rasExt = RASTEREXTFROMRASTER(raster);
+
+            rasExt->cube = TRUE;
+
+            if ((_RwD3D9DeviceCaps.TextureCaps & (D3DPTEXTURECAPS_MIPCUBEMAP | D3DPTEXTURECAPS_CUBEMAP_POW2)) &&
+                (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_MIPMAP))
+            {
+                levels = ddsh.dwMipMapCount;
+            }
+            else
+            {
+                levels = 1;
+            }
+
+            if (FAILED(IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels, 0, format,
+                                                          D3DPOOL_MANAGED, (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture,
+                                                          NULL)))
+            {
+                return NULL;
+            }
+
+            convert = FALSE;
+        }
+        else
+        {
+            convert = FALSE;
+
+            if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+                {
+                    format = D3DFMT_A8R8G8B8;
+                }
+                else
+                {
+                    convert = TRUE;
+                }
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x00007c00)
+            {
+                format = D3DFMT_A1R5G5B5;
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x00000f00)
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+                {
+                    format = D3DFMT_A4R4G4B4;
+                }
+                else
+                {
+                    convert = TRUE;
+                }
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x000003ff)
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A2R10G10B10))
+                {
+                    format = D3DFMT_A2R10G10B10;
+                }
+                else
+                {
+                    convert = TRUE;
+                }
+            }
+            else if (ddsh.ddspf.dwBBitMask == 0x000003ff)
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A2B10G10R10))
+                {
+                    format = D3DFMT_A2B10G10R10;
+                }
+                else
+                {
+                    convert = TRUE;
+                }
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x000000e0)
+            {
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R3G3B2))
+                {
+                    format = D3DFMT_A8R3G3B2;
+                }
+                else
+                {
+                    convert = TRUE;
+                }
+            }
+            else
+            {
+                return NULL;
+            }
+
+            if (!convert)
+            {
+                RwInt32 width, height;
+
+                width = ddsh.dwWidth;
+                height = ddsh.dwHeight;
+                _rwD3D9CheckRasterSize(&width, &height, rasterFormat | rwRASTERTYPETEXTURE);
+                if (ddsh.dwWidth != (RwUInt32)width || ddsh.dwHeight != (RwUInt32)height)
+                {
+                    convert = TRUE;
+                }
+                else
+                {
+                    raster = RwD3D9RasterCreate(ddsh.dwWidth, ddsh.dwHeight, format, rasterFormat | rwRASTERTYPETEXTURE);
+                    if (raster == NULL)
+                    {
+                        return NULL;
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        RwInt32 width, height;
+
+        if (isCubeMap)
+        {
+            return NULL;
+        }
+
+        if (ddsh.ddspf.dwRGBBitCount == 16)
+        {
+            if (ddsh.ddspf.dwRBitMask == 0x0000ffff)
+            {
+                if (!_rwD3D9CheckValidTextureFormat(D3DFMT_L16))
+                {
+                    return NULL;
+                }
+                format = D3DFMT_L16;
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x000000ff && ddsh.ddspf.dwABitMask == 0x0000ff00)
+            {
+                if (!_rwD3D9CheckValidTextureFormat(D3DFMT_A8L8))
+                {
+                    return NULL;
+                }
+                format = D3DFMT_A8L8;
+            }
+            else
+            {
+                return NULL;
+            }
+        }
+        else if (ddsh.ddspf.dwRGBBitCount == 8)
+        {
+            if (ddsh.ddspf.dwRBitMask == 0x000000ff)
+            {
+                if (!_rwD3D9CheckValidTextureFormat(D3DFMT_L8))
+                {
+                    return NULL;
+                }
+                format = D3DFMT_L8;
+            }
+            else if (ddsh.ddspf.dwABitMask == 0x000000ff)
+            {
+                if (!_rwD3D9CheckValidTextureFormat(D3DFMT_A8))
+                {
+                    return NULL;
+                }
+                format = D3DFMT_A8;
+            }
+            else
+            {
+                return NULL;
+            }
+        }
+        else
+        {
+            return NULL;
+        }
+
+        convert = FALSE;
+
+        width = ddsh.dwWidth;
+        height = ddsh.dwHeight;
+        _rwD3D9CheckRasterSize(&width, &height, rasterFormat | rwRASTERTYPETEXTURE);
+        if (ddsh.dwWidth != (RwUInt32)width || ddsh.dwHeight != (RwUInt32)height)
+        {
+            convert = TRUE;
+        }
+        else
+        {
+            raster = RwD3D9RasterCreate(ddsh.dwWidth, ddsh.dwHeight, format, rasterFormat | rwRASTERTYPETEXTURE);
+            if (raster == NULL)
+            {
+                return NULL;
+            }
+        }
+    }
+
+    if (!convert)
+    {
+        rasExt = RASTEREXTFROMRASTER(raster);
+
+        numLevels = RwRasterGetNumLevels(raster);
+
+        if (rasterFormat)
+        {
+            numMips = ddsh.dwMipMapCount;
+        }
+        else
+        {
+            numMips = 1;
+        }
+
+        do
+        {
+            if (isCubeMap)
+            {
+                if (ddsh.dwCubemapFlags & DDS_CUBEMAP_POSITIVEX)
+                {
+                    rasExt->face = D3DCUBEMAP_FACE_POSITIVE_X;
+                    ddsh.dwCubemapFlags &= ~DDS_CUBEMAP_POSITIVEX;
+                }
+                else if (ddsh.dwCubemapFlags & DDS_CUBEMAP_NEGATIVEX)
+                {
+                    rasExt->face = D3DCUBEMAP_FACE_NEGATIVE_X;
+                    ddsh.dwCubemapFlags &= ~DDS_CUBEMAP_NEGATIVEX;
+                }
+                else if (ddsh.dwCubemapFlags & DDS_CUBEMAP_POSITIVEY)
+                {
+                    rasExt->face = D3DCUBEMAP_FACE_POSITIVE_Y;
+                    ddsh.dwCubemapFlags &= ~DDS_CUBEMAP_POSITIVEY;
+                }
+                else if (ddsh.dwCubemapFlags & DDS_CUBEMAP_NEGATIVEY)
+                {
+                    rasExt->face = D3DCUBEMAP_FACE_NEGATIVE_Y;
+                    ddsh.dwCubemapFlags &= ~DDS_CUBEMAP_NEGATIVEY;
+                }
+                else if (ddsh.dwCubemapFlags & DDS_CUBEMAP_POSITIVEZ)
+                {
+                    rasExt->face = D3DCUBEMAP_FACE_POSITIVE_Z;
+                    ddsh.dwCubemapFlags &= ~DDS_CUBEMAP_POSITIVEZ;
+                }
+                else if (ddsh.dwCubemapFlags & DDS_CUBEMAP_NEGATIVEZ)
+                {
+                    rasExt->face = D3DCUBEMAP_FACE_NEGATIVE_Z;
+                    ddsh.dwCubemapFlags = 0;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            for (i = 0; i < numMips; i++)
+            {
+                if (i >= numLevels)
+                {
+                    /* Levels the raster doesn't have are skipped */
+                    RwUInt32 levelHeight, levelWidth;
+
+                    levelWidth = raster->width >> (RwUInt8)i;
+                    levelHeight = raster->height >> (RwUInt8)i;
+
+                    if (levelWidth == 0)
+                    {
+                        levelWidth = 1;
+                    }
+
+                    if (levelHeight == 0)
+                    {
+                        levelHeight = 1;
+                    }
+
+                    if (!RASTEREXTFROMRASTER(raster)->compressed)
+                    {
+                        RwStreamSkip(stream, (raster->depth >> 3) * levelHeight * levelWidth);
+                    }
+                    else
+                    {
+                        RwUInt32 blockShift = (RASTEREXTFROMRASTER(raster)->d3dFormat == D3DFMT_DXT1) ? 3 : 4;
+
+                        levelWidth >>= 2;
+                        levelHeight >>= 2;
+
+                        if (levelWidth == 0)
+                        {
+                            levelWidth = 1;
+                        }
+
+                        if (levelHeight == 0)
+                        {
+                            levelHeight = 1;
+                        }
+
+                        RwStreamSkip(stream, (levelHeight * levelWidth) << blockShift);
+                    }
+                }
+                else
+                {
+                    D3DSURFACE_DESC desc;
+
+                    pixels = RwRasterLock(raster, (RwUInt8)i, rwRASTERLOCKWRITE);
+
+                    IDirect3DTexture9_GetLevelDesc((LPDIRECT3DTEXTURE9)rasExt->texture, i, &desc);
+
+                    if (ddsh.ddspf.dwFlags == DDS_FOURCC)
+                    {
+                        if (ddsh.ddspf.dwFourCC != D3DFMT_DXT1 && ddsh.ddspf.dwFourCC != D3DFMT_DXT2 &&
+                            ddsh.ddspf.dwFourCC != D3DFMT_DXT3 && ddsh.ddspf.dwFourCC != D3DFMT_DXT4 &&
+                            ddsh.ddspf.dwFourCC != D3DFMT_DXT5)
+                        {
+                            size = rasExt->lockedRect.Pitch * desc.Height;
+                            if (RwStreamRead(stream, pixels, size) != size)
+                            {
+                                return NULL;
+                            }
+                        }
+                        else
+                        {
+                            size = (desc.Height / 4) * rasExt->lockedRect.Pitch;
+                            if (RwStreamRead(stream, pixels, size) != size)
+                            {
+                                return NULL;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        size = rasExt->lockedRect.Pitch * desc.Height;
+                        if (RwStreamRead(stream, pixels, size) != size)
+                        {
+                            return NULL;
+                        }
+                    }
+
+                    RwRasterUnlock(raster);
+                }
+            }
+        }
+        while (isCubeMap && ddsh.dwCubemapFlags);
+
+        if (ddsh.ddspf.dwFlags == DDS_FOURCC)
+        {
+            if (rasExt->d3dFormat == D3DFMT_DXT1)
+            {
+                /* A DXT1 texture has alpha if any three colour block has a transparent texel */
+                RwBool hasAlpha;
+                RwInt32 levels = RwRasterGetNumLevels(raster);
+                RwInt32 level;
+
+                for (level = 0; level < levels; level++)
+                {
+                    RwBool fullBlocks = TRUE;
+                    const DXTColBlock *block;
+                    RwInt32 numBlocks;
+                    RwInt32 blockWidth, blockHeight;
+
+                    block = (const DXTColBlock *)RwRasterLock(raster, (RwUInt8)level, rwRASTERLOCKREAD);
+
+                    if (raster->width < 4)
+                    {
+                        numBlocks = 1;
+                        blockWidth = raster->width;
+                        fullBlocks = FALSE;
+                    }
+                    else
+                    {
+                        numBlocks = raster->width / 4;
+                        blockWidth = 4;
+                    }
+
+                    if (raster->height < 4)
+                    {
+                        blockHeight = raster->height;
+                        fullBlocks = FALSE;
+                    }
+                    else
+                    {
+                        numBlocks *= raster->height / 4;
+                        blockHeight = 4;
+                    }
+
+                    if (fullBlocks)
+                    {
+                        do
+                        {
+                            if (block->col0 <= block->col1)
+                            {
+                                RwInt32 r, n;
+
+                                for (r = 0; r < 4; r++)
+                                {
+                                    RwUInt32 bits = block->row[r];
+
+                                    for (n = 0; n < 4; n++)
+                                    {
+                                        if ((RwUInt8)(bits & 0x3) == 0x3)
+                                        {
+                                            RwRasterUnlock(raster);
+                                            hasAlpha = TRUE;
+                                            goto foundAlpha;
+                                        }
+
+                                        bits >>= 2;
+                                    }
+                                }
+                            }
+
+                            block++;
+                        }
+                        while (--numBlocks);
+                    }
+                    else
+                    {
+                        do
+                        {
+                            if (block->col0 <= block->col1)
+                            {
+                                RwInt32 r, n;
+
+                                for (r = 0; r < blockHeight; r++)
+                                {
+                                    RwUInt32 bits = block->row[r];
+
+                                    for (n = 0; n < blockWidth; n++)
+                                    {
+                                        if ((RwUInt8)(bits & 0x3) == 0x3)
+                                        {
+                                            RwRasterUnlock(raster);
+                                            hasAlpha = TRUE;
+                                            goto foundAlpha;
+                                        }
+
+                                        bits >>= 2;
+                                    }
+                                }
+                            }
+
+                            block++;
+                        }
+                        while (--numBlocks);
+                    }
+
+                    RwRasterUnlock(raster);
+                }
+
+                hasAlpha = FALSE;
+
+            foundAlpha:
+                rasExt->alpha = (RwUInt8)hasAlpha;
+
+                if (!rasExt->alpha)
+                {
+                    raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
+                    raster->cFormat |= rwRASTERFORMAT565 >> 8;
+                }
+                else
+                {
+                    raster->depth = 16;
+                    raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
+                    raster->cFormat |= rwRASTERFORMAT1555 >> 8;
+                }
+            }
+            else if (rasExt->d3dFormat == D3DFMT_DXT2 || rasExt->d3dFormat == D3DFMT_DXT3 ||
+                     rasExt->d3dFormat == D3DFMT_DXT4 || rasExt->d3dFormat == D3DFMT_DXT5)
+            {
+                rasExt->alpha = 1;
+                raster->depth = 16;
+                raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
+                raster->cFormat |= rwRASTERFORMAT4444 >> 8;
+            }
+            else
+            {
+                rasExt->alpha = _rwD3D9PixelFormatInfo[rasExt->d3dFormat].alpha;
+                raster->depth = _rwD3D9PixelFormatInfo[rasExt->d3dFormat].depth;
+                raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
+                raster->cFormat |= _rwD3D9PixelFormatInfo[rasExt->d3dFormat].rwFormat;
+            }
+        }
+        else
+        {
+            if ((ddsh.ddspf.dwFlags & DDS_ALPHAPIXELS) || ddsh.ddspf.dwABitMask)
+            {
+                rasExt->alpha = 1;
+            }
+            else
+            {
+                rasExt->alpha = 0;
+            }
+        }
+
+        return raster;
+    }
+
+    /* The format can't be used: decompress or convert it to an image, and make the raster from that */
+    pixelFormat = 0;
+
+    if (ddsh.ddspf.dwFlags == DDS_FOURCC)
+    {
+        size = ddsh.dwPitchOrLinearSize;
+        if (size == 0)
+        {
+            if (ddsh.ddspf.dwFourCC >= D3DFMT_DXT1 && ddsh.ddspf.dwFourCC <= D3DFMT_DXT5)
+            {
+                RwUInt32 blocksWide, blocksHigh;
+
+                if (ddsh.ddspf.dwFourCC == D3DFMT_DXT1)
+                {
+                    shift = 3;
+                }
+                else if (ddsh.ddspf.dwFourCC == D3DFMT_DXT2 || ddsh.ddspf.dwFourCC == D3DFMT_DXT3 ||
+                         ddsh.ddspf.dwFourCC == D3DFMT_DXT4 || ddsh.ddspf.dwFourCC == D3DFMT_DXT5)
+                {
+                    shift = 4;
+                }
+
+                blocksWide = ddsh.dwWidth >> 2;
+                if (blocksWide == 0)
+                {
+                    blocksWide = 1;
+                }
+
+                blocksHigh = ddsh.dwHeight >> 2;
+                if (blocksHigh == 0)
+                {
+                    blocksHigh = 1;
+                }
+
+                size = (blocksHigh * blocksWide) << shift;
+            }
+            else
+            {
+                stride = (_rwD3D9PixelFormatInfo[ddsh.ddspf.dwFourCC].depth >> 3) * ddsh.dwWidth;
+                size = stride * ddsh.dwHeight;
+            }
+        }
+    }
+    else if (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_LINEARSIZE)
+    {
+        size = ddsh.dwPitchOrLinearSize;
+
+        if (ddsh.ddspf.dwRGBBitCount == 8)
+        {
+            stride = ddsh.dwWidth;
+        }
+        else if (ddsh.ddspf.dwRGBBitCount == 16)
+        {
+            stride = ddsh.dwWidth * 2;
+        }
+        else if (ddsh.ddspf.dwRGBBitCount == 24)
+        {
+            stride = ddsh.dwWidth * 3;
+        }
+        else if (ddsh.ddspf.dwRGBBitCount == 32)
+        {
+            stride = ddsh.dwWidth * 4;
+        }
+        else if (ddsh.ddspf.dwRGBBitCount == 64)
+        {
+            stride = ddsh.dwWidth * 8;
+        }
+        else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+        {
+            stride = ddsh.dwWidth * 4;
+        }
+        else
+        {
+            stride = ddsh.dwWidth * 2;
+        }
+    }
+    else
+    {
+        if (ddsh.dwPitchOrLinearSize == 0)
+        {
+            if (ddsh.ddspf.dwRGBBitCount == 8)
+            {
+                ddsh.dwPitchOrLinearSize = ddsh.dwWidth;
+            }
+            else if (ddsh.ddspf.dwRGBBitCount == 16)
+            {
+                ddsh.dwPitchOrLinearSize = ddsh.dwWidth * 2;
+            }
+            else if (ddsh.ddspf.dwRGBBitCount == 24)
+            {
+                ddsh.dwPitchOrLinearSize = ddsh.dwWidth * 3;
+            }
+            else if (ddsh.ddspf.dwRGBBitCount == 32)
+            {
+                ddsh.dwPitchOrLinearSize = ddsh.dwWidth * 4;
+            }
+            else if (ddsh.ddspf.dwRGBBitCount == 64)
+            {
+                ddsh.dwPitchOrLinearSize = ddsh.dwWidth * 8;
+            }
+            else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            {
+                ddsh.dwPitchOrLinearSize = ddsh.dwWidth * 4;
+            }
+            else
+            {
+                ddsh.dwPitchOrLinearSize = ddsh.dwWidth * 2;
+            }
+        }
+
+        stride = ddsh.dwPitchOrLinearSize;
+        size = ddsh.dwPitchOrLinearSize * ddsh.dwHeight;
+    }
+
+    pixels = (RwUInt8 *)RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_IMAGE);
+
+    if (RwStreamRead(stream, pixels, size) != size)
+    {
+        RwFree(pixels);
+        return NULL;
+    }
+
+    image = RwImageCreate(ddsh.dwWidth, ddsh.dwHeight, 32);
+    if (image == NULL)
+    {
+        RwFree(pixels);
+        return NULL;
+    }
+
+    RwImageAllocatePixels(image);
+
+    if (ddsh.ddspf.dwFlags == DDS_FOURCC)
+    {
+        switch (ddsh.ddspf.dwFourCC)
+        {
+            case D3DFMT_DXT1:
+                pixelFormat = _rwD3D9DecompressDXT1(ddsh.dwWidth, ddsh.dwHeight, (RwUInt32 *)image->cpPixels,
+                                                    (const RwUInt16 *)pixels)
+                                  ? rwRASTERFORMAT1555
+                                  : rwRASTERFORMAT565;
+                break;
+
+            case D3DFMT_DXT2:
+            case D3DFMT_DXT3:
+                pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
+                _rwD3D9DecompressDXT3(ddsh.dwWidth, ddsh.dwHeight, (RwUInt32 *)image->cpPixels,
+                                      (const RwUInt16 *)pixels);
+                break;
+
+            case D3DFMT_DXT4:
+            case D3DFMT_DXT5:
+                pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
+                _rwD3D9DecompressDXT5(ddsh.dwWidth, ddsh.dwHeight, (RwUInt32 *)image->cpPixels,
+                                      (const RwUInt16 *)pixels);
+                break;
+
+            case D3DFMT_A16B16G16R16:
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+                {
+                    pixelFormat = rwRASTERFORMAT8888;
+                }
+                else
+                {
+                    pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444
+                                                                                  : rwRASTERFORMAT1555;
+                }
+
+                for (y = 0; y < ddsh.dwHeight; y++)
+                {
+                    RwUInt8 *dst = image->cpPixels + image->stride * y;
+                    const RwUInt8 *src = pixels + stride * y;
+
+                    for (x = 0; x < ddsh.dwWidth; x++)
+                    {
+                        dst[0] = src[1];
+                        dst[1] = src[3];
+                        dst[2] = src[5];
+                        dst[3] = src[7];
+                        dst += 4;
+                        src += 8;
+                    }
+                }
+                break;
+        }
+    }
+    else if (ddsh.ddspf.dwFlags == DDS_RGB)
+    {
+        if (ddsh.ddspf.dwRGBBitCount == 24)
+        {
+            pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8) ? rwRASTERFORMAT888 : rwRASTERFORMAT565;
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt8 *src = pixels + stride * y;
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    dst[0] = src[2];
+                    dst[1] = src[1];
+                    dst[2] = src[0];
+                    dst[3] = 0xff;
+                    dst += 4;
+                    src += 3;
+                }
+            }
+        }
+        else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+        {
+            pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8) ? rwRASTERFORMAT888 : rwRASTERFORMAT565;
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt32 *src = (const RwUInt32 *)(pixels + stride * y);
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt32 c = *src++;
+
+                    dst[0] = (RwUInt8)(c >> 16);
+                    dst[1] = (RwUInt8)(c >> 8);
+                    dst[2] = (RwUInt8)c;
+                    dst[3] = 0xff;
+                    dst += 4;
+                }
+            }
+        }
+        else if (ddsh.ddspf.dwRBitMask == 0x0000f800)
+        {
+            pixelFormat = rwRASTERFORMAT565;
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt16 *src = (const RwUInt16 *)(pixels + stride * y);
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt16 c = *src++;
+
+                    dst[0] = (RwUInt8)((c >> 8) & 0xf8);
+                    dst[1] = (RwUInt8)((c >> 3) & 0xfc);
+                    dst[2] = (RwUInt8)(c << 3);
+                    dst[3] = 0xff;
+                    dst += 4;
+                }
+            }
+        }
+        else if (ddsh.ddspf.dwRBitMask == 0x000000e0)
+        {
+            pixelFormat = rwRASTERFORMAT565;
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt8 *src = pixels + stride * y;
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt8 c = src[x];
+
+                    dst[0] = (RwUInt8)(c & 0xe0);
+                    dst[1] = (RwUInt8)((c & 0x1c) << 3);
+                    dst[2] = (RwUInt8)(c << 6);
+                    dst[3] = 0xff;
+                    dst += 4;
+                }
+            }
+        }
+    }
+    else if (ddsh.ddspf.dwFlags == DDS_RGBA)
+    {
+        if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+        {
+            if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+            {
+                pixelFormat = rwRASTERFORMAT8888;
+            }
+            else
+            {
+                pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
+            }
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt32 *src = (const RwUInt32 *)(pixels + stride * y);
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt32 c = *src++;
+
+                    dst[0] = (RwUInt8)(c >> 16);
+                    dst[1] = (RwUInt8)(c >> 8);
+                    dst[2] = (RwUInt8)c;
+                    dst[3] = (RwUInt8)(c >> 24);
+                    dst += 4;
+                }
+            }
+        }
+        else if (ddsh.ddspf.dwRBitMask == 0x00007c00)
+        {
+            pixelFormat = rwRASTERFORMAT1555;
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt16 *src = (const RwUInt16 *)(pixels + stride * y);
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt16 c = *src;
+
+                    if (c & 0x8000)
+                    {
+                        dst[3] = 0xff;
+                    }
+                    else
+                    {
+                        dst[3] = 0;
+                    }
+                    src++;
+                    dst[0] = (RwUInt8)((c >> 7) & 0xf8);
+                    dst[1] = (RwUInt8)((c >> 2) & 0xf8);
+                    dst[2] = (RwUInt8)(c << 3);
+                    dst += 4;
+                }
+            }
+        }
+        else if (ddsh.ddspf.dwRBitMask == 0x00000f00)
+        {
+            pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt16 *src = (const RwUInt16 *)(pixels + stride * y);
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt16 c = *src++;
+
+                    dst[3] = (RwUInt8)((c >> 8) & 0xf0);
+                    dst[0] = (RwUInt8)((c >> 4) & 0xf0);
+                    dst[1] = (RwUInt8)(c & 0xf0);
+                    dst[2] = (RwUInt8)(c << 4);
+                    dst += 4;
+                }
+            }
+        }
+        else if (ddsh.ddspf.dwRBitMask == 0x000003ff)
+        {
+            if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+            {
+                pixelFormat = rwRASTERFORMAT8888;
+            }
+            else
+            {
+                pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
+            }
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt32 *src = (const RwUInt32 *)(pixels + stride * y);
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt32 c = *src++;
+
+                    dst[0] = (RwUInt8)(c >> 22);
+                    dst[1] = (RwUInt8)(c >> 12);
+                    dst[2] = (RwUInt8)(c >> 2);
+                    dst[3] = (RwUInt8)((c >> 30) * 0x55);
+                    dst += 4;
+                }
+            }
+        }
+        else if (ddsh.ddspf.dwRBitMask == 0x000000e0)
+        {
+            pixelFormat = rwRASTERFORMAT4444;
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt16 *src = (const RwUInt16 *)(pixels + stride * y);
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt16 c = *src++;
+
+                    dst[0] = (RwUInt8)(c & 0xe0);
+                    dst[1] = (RwUInt8)((c & 0x1c) << 3);
+                    dst[2] = (RwUInt8)(c << 6);
+                    dst[3] = (RwUInt8)(c >> 8);
+                    dst += 4;
+                }
+            }
+        }
+        else if (ddsh.ddspf.dwBBitMask == 0x000003ff)
+        {
+            if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+            {
+                pixelFormat = rwRASTERFORMAT8888;
+            }
+            else
+            {
+                pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
+            }
+
+            for (y = 0; y < ddsh.dwHeight; y++)
+            {
+                RwUInt8 *dst = image->cpPixels + image->stride * y;
+                const RwUInt32 *src = (const RwUInt32 *)(pixels + stride * y);
+
+                for (x = 0; x < ddsh.dwWidth; x++)
+                {
+                    RwUInt32 c = *src++;
+
+                    dst[0] = (RwUInt8)(c >> 2);
+                    dst[1] = (RwUInt8)(c >> 12);
+                    dst[2] = (RwUInt8)(c >> 22);
+                    dst[3] = (RwUInt8)((c >> 30) * 0x55);
+                    dst += 4;
+                }
+            }
+        }
+    }
+
+    RwFree(pixels);
+
+    if (rasterFormat)
+    {
+        rasterFormat |= rwRASTERFORMATAUTOMIPMAP;
+    }
+
+    raster = RwRasterCreate(ddsh.dwWidth, ddsh.dwHeight, 0, pixelFormat | rasterFormat | rwRASTERTYPETEXTURE);
+    if (raster == NULL)
+    {
+        RwImageDestroy(image);
+        return NULL;
+    }
+
+    if (image->width != raster->width || image->height != raster->height)
+    {
+        RwImage *resampled = RwImageCreateResample(image, raster->width, raster->height);
+
+        RwImageDestroy(image);
+        image = resampled;
+    }
+
+    RwRasterSetFromImage(raster, image);
+
+    RwImageDestroy(image);
+
+    return raster;
+}
+
+#endif
 
 RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 {
