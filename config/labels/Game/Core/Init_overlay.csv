@@ -21,6 +21,8 @@ _ZN14CTempColModels10InitialiseEv,__placed_f5ba8c0,0
 _ZN16CTaskSimpleFight13LoadMeleeDataEv,__placed_f5bedc0,0
 _ZN16cHandlingDataMgr10InitialiseEv,__placed_f5bf3d0,0
 _ZN16cHandlingDataMgr16LoadHandlingDataEv,__placed_f5bd830,0
+_ZN17CVehicleAnimGroup3SetEaaiiPKfS1_S1_,__placed_f5b9eb0,0
+_ZN17CVehicleAnimGroup4FromERKS_,__placed_f5b9e40,0
 _ZN19CDecisionMakerTypes16LoadEventIndicesEPiPKc,__placed_f5bb9f0,0
 _ZN29CDecisionMakerTypesFileLoader24LoadDefaultDecisionMakerEv,__placed_f5bf400,0
 _ZN4CHud10InitialiseEv,__placed_f5ba850,0
@@ -38,6 +40,16 @@ _ZN9CPedStats12LoadPedStatsEv,__placed_f5bb890,0
 _ZN9CPopCycle10InitialiseEv,__placed_f5bc090,0
 _fpow,__placed_f470000,0
 _sub_46FFF0,__placed_f46fff0,0
+_sub_5B9F30,__placed_f5b9f30,0
+_sub_5B9F50,__placed_f5b9f50,0
+_sub_5B9F70,__placed_f5b9f70,0
+_sub_5B9F90,__placed_f5b9f90,0
+_sub_5B9FB0,__placed_f5b9fb0,0
+_sub_5B9FD0,__placed_f5b9fd0,0
+_sub_5B9FF0,__placed_f5b9ff0,0
+_sub_5BA000,__placed_f5ba000,0
+_sub_5BA020,__placed_f5ba020,0
+_sub_5BA050,__placed_f5ba050,0
 _sub_5BA150,__placed_f5ba150,0
 _sub_5BCF20,__placed_f5bcf20,0
 _sub_5BD4A0,__placed_f5bd4a0,0
@@ -49,6 +61,7 @@ _sub_5BD570,__placed_f5bd570,0
 _sub_5BD5A0,__placed_f5bd5a0,0
 _sub_5BD5D0,__placed_f5bd5d0,0
 _sub_5BF330,__placed_f5bf330,0
+loc_5ba030,__placed_f5ba020,16
 loc_5ba090,__placed_f5ba060,48
 loc_5ba0be,__placed_f5ba060,94
 loc_5ba0fa,__placed_f5ba060,154

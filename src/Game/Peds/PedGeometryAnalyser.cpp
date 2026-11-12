@@ -406,9 +406,9 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const C
         CVector vDir;
         vDir.FromSubtract(in_corners[i], in_center);
         normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
-        // FAKEMATCH (#1092): Android has -DotProduct(in_corners[i], normals[i]); without the parentheses the unrolled
-        // third round reloads ds after its fchs, where the original reloads it before the x term's faddp
-        ds[i] = -(DotProduct(normals[i], in_corners[i]));
+        // FAKEMATCH (#1092): Android has -DotProduct(in_corners[i], normals[i]), 40 bytes off here (the parentheses
+        // round the call this tag was first for are now DotProduct's own, in Vector.h)
+        ds[i] = -DotProduct(normals[i], in_corners[i]);
     }
 }
 
@@ -937,6 +937,8 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 // Also unchanged (p2d): every DotProduct call bracketed (all, each, f1 and f2's sums), a reference for normals[i], 9-24
 // valued dummy locals, the dead bStartIsInside/bEndIsInside and fTolerance/fStartLength dropped (any mix), wt hoisted.
 // Also tried (p3b): v1/v2 assigned whole after declaration or member by member, w as `v2 - v1` (16 bytes or worse).
+// Can't be dual: Steam's 610fd0 is another source, comparing fabs of the plane dot product with 0.001 (`fld st(0)`,
+// `fabs`), where 1.0 compares the dot product itself (du4, 2026-11-12).
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {
@@ -1357,7 +1359,8 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
 
 bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
 {
-    CVector vDiff = vPos - entity.GetPosition();
+    CVector vDiff;
+    vDiff.FromSubtract(vPos, entity.GetPosition());
     // FAKEMATCH (#454): Android has vDiff.MagnitudeSqr(), which cl sums z, x, y here; written out (the same sum as the
     // inline's body) it sums z, y, x as the original does
     const float f2 = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
@@ -1369,8 +1372,7 @@ bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector 
         ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
         for (int i = 0; i < 4; i++)
         {
-            float f = DotProduct(normals[i], vPos);
-            f += ds[i];
+            const float f = DotProduct(vPos, normals[i]) + ds[i];
             if (f < 0.0f)
                 return true;
         }

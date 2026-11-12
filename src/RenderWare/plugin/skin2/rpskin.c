@@ -703,6 +703,9 @@ RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin)
 }
 
 #ifdef NONMATCHING
+/* (rw8) SkinCreateSkinData with one result local (FALSE at its declaration, TRUE at the end of the success arm),
+   SkinCreate with one (NULL, set to skin when the data is made), both, and RpSkinCreate returning SkinCreate's value
+   directly: byte-identical (SkinCreate's form breaks its three matched callers) */
 /* (rw7) Unchanged: the size not in a local (written out in RwMalloc and memset), initialised at its declaration, the
    NULL test in braces */
 /* (rw4) Under VC6: 29 instructions off. The original keeps the size in numUsedBones' slot ([esp+10h], free once

@@ -19,7 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 806ac0,src/RenderWare/src/pipe/p2/p2define.c,_RxPipelineClone,matching,112,90,,,,
 806b30,src/RenderWare/src/pipe/p2/p2define.c,_RxPipelineFindNodeByName,matching,144,90,,,,
 806bc0,src/RenderWare/src/pipe/p2/p2define.c,_RxPipelineFindNodeByIndex,matching,32,90,,,,
-806be0,src/RenderWare/src/pipe/p2/p2define.c,_RxLockedPipeAddFragment,nonmatching,512,83,,,,
+806be0,src/RenderWare/src/pipe/p2/p2define.c,_RxLockedPipeAddFragment,matching,512,90,,,,
 806de0,src/RenderWare/src/pipe/p2/p2define.c,__NodeCreate,nonmatching,320,04,,,,
 806f20,src/RenderWare/src/pipe/p2/p2define.c,_RxLockedPipeReplaceNode,matching,288,90,,,,
 807040,src/RenderWare/src/pipe/p2/p2define.c,_RxLockedPipeDeleteNode,matching,48,90,,,,
