@@ -1092,6 +1092,10 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // the bound as MAX_NUM_MEMBERS, `<= 7` or unsigned, and leaving the other draft out: no change.
 // Also tried (p3a, 2026-11-12): Android's `== true` on the three event tests (any combination), membership declared
 // after the first if, bResync declared at the top or after membership: 5 bytes or worse.
+// VC10 against Steam's 618100 (du4, 2026-11-12): two spots. Steam loads m_pCurrentEvent before m_pPedGroup for the
+// first test, and the else's two GetEventType calls come out in the first test's order (pHighest's first, compared as
+// `cmp [ebp - 4], eax`), where VC10 calls pCurrent's first. Tried in VC10: membership after the first if, `!= NULL`,
+// `== false`, Android's else-if, its operands swapped, `!(a != b)`, a nested if, CanBeInterruptedBySameEvent first.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

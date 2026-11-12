@@ -1392,6 +1392,12 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 // search (nothing moves: the difference is at the copy above).
 // Also tried (p3a, 2026-11-12): Android's dead koBaseAnim, vecTarget declared at the top or in its block and assigned
 // in place, Temp in its place: nothing moves.
+// VC10 against Steam's 770fe0 (du4, 2026-11-12): the same y-before-z store order is there in Steam's too, so it's the
+// source's. The position read through pHitEntity, not pHitPed (Android's), gives Steam's `cmp [ecx + 0x14], 0` and
+// reload, taking VC10's side from 363 bytes to 50; cl 13's is unchanged. What's left in VC10 is that order and a frame
+// 4 bytes bigger (0x4c against 0x48: Steam puts vecTarget in the slot every other CVector shares, and vec2DPedDist in
+// one of its own). Tried there: vecTarget's address taken, assigned after declaration, a reference, Temp in its place,
+// without vecSpatter, CVector2D built from a CVector or as a difference of two.
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;
@@ -1420,7 +1426,7 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
             if (!(nPedState == PED_DIE || nPedState == PED_DEAD))
             {
                 CVector vecSpatter;
-                CVector vecTarget = pHitPed->GetPosition();
+                CVector vecTarget = pHitEntity->GetPosition();
                 CVector2D vec2DPedDist(pStartCoors->x - vecTarget.x, pStartCoors->y - vecTarget.y);
                 int32 dir = pHitPed->GetLocalDirection(vec2DPedDist);
                 CAnimBlendAssociation *pNewAnim;
