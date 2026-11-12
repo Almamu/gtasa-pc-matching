@@ -103,12 +103,14 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
-/* Not matching, 29 bytes under VC6: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the
-   descriptor in esi and the search's low bound in edi, where VC6 swaps the two (and works out the high bound before
-   the count's first test, where the original does it after). The found arm falls into the shared tail as in the
-   original once the tail is under a test of index after the search (index = 0 when the last shader is the one asked
-   for). Declaration and assignment orders in the search, the descriptor in a local, the helper taking the descriptor
-   and swapped comparison sides don't move the registers */
+/* Not matching, 24 bytes under VC6: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the
+   descriptor in esi and the search's low bound in edi, where VC6 swaps the two. The high bound is worked out after the
+   count's first test, as in the original, only with that test written ahead of a do-while (29 bytes with a while loop
+   and high set at the top; rw3b). The found arm falls into the shared tail as in the original once the tail is under a
+   test of index after the search (index = 0 when the last shader is the one asked for). Declaration and assignment
+   orders in the search (also initialised at the declarations, rw3b), the descriptor in a local, the helper taking the
+   descriptor, a const parameter, `static __inline`, index set in an else and swapped comparison sides don't move the
+   registers */
 /* Where desc is in the cache, or -1 - where it would go */
 static RwInt32
 D3D9VertexShaderCacheFind(RwUInt32 desc)
@@ -116,48 +118,53 @@ D3D9VertexShaderCacheFind(RwUInt32 desc)
     RwInt32 low, high, count;
 
     low = 0;
-    high = NumShadersInCache - 1;
     count = NumShadersInCache;
 
-    while (count > 0)
+    if (count > 0)
     {
-        if (count > 1)
+        high = count - 1;
+
+        do
         {
-            const RwInt32 mid = low + count / 2 + (count & 1) - 1;
-            const RwUInt32 midDesc = VertexShaderCache[mid].desc;
-
-            if (desc == midDesc)
+            if (count > 1)
             {
-                return mid;
-            }
+                const RwInt32 mid = low + count / 2 + (count & 1) - 1;
+                const RwUInt32 midDesc = VertexShaderCache[mid].desc;
 
-            if (desc < midDesc)
-            {
-                high = mid - 1;
+                if (desc == midDesc)
+                {
+                    return mid;
+                }
+
+                if (desc < midDesc)
+                {
+                    high = mid - 1;
+                }
+                else
+                {
+                    low = mid + 1;
+                }
+
+                count = high - low + 1;
             }
             else
             {
-                low = mid + 1;
-            }
+                const RwUInt32 lowDesc = VertexShaderCache[low].desc;
 
-            count = high - low + 1;
+                if (desc == lowDesc)
+                {
+                    return low;
+                }
+
+                if (desc < lowDesc)
+                {
+                    return -1 - low;
+                }
+
+                return -1 - (low + 1);
+            }
         }
-        else
-        {
-            const RwUInt32 lowDesc = VertexShaderCache[low].desc;
-
-            if (desc == lowDesc)
-            {
-                return low;
-            }
-
-            if (desc < lowDesc)
-            {
-                return -1 - low;
-            }
-
-            return -1 - (low + 1);
-        }
+        while (count > 0);
     }
 
     return -1 - low;
