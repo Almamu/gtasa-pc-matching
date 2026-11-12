@@ -11,7 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 70d320,src/Game/Renderer/Sprite.cpp,?RenderOneXLUSprite_Triangle@CSprite@@SAXMMMMMMMEEEFME@Z,matching,368,90,,,,
 70d490,src/Game/Renderer/Sprite.cpp,?RenderOneXLUSprite_Rotate_Aspect@CSprite@@SAXMMMMMEEEFMME@Z,matching,928,90,,,,
 70d830,src/Game/Renderer/Sprite.cpp,?RenderOneXLUSprite_Rotate_Dimension@CSprite@@SAXMMMMMEEEFMME@Z,matching,816,90,,,,
-70db60,src/Game/Renderer/Sprite.cpp,?RenderOneXLUSprite_Rotate_2Colours@CSprite@@SAXMMMMMEEEEEEMMMME@Z,nonmatching,1632,90,,,,
+70db60,src/Game/Renderer/Sprite.cpp,?RenderOneXLUSprite_Rotate_2Colours@CSprite@@SAXMMMMMEEEEEEMMMME@Z,matching,1632,90,,,,
 70e1c0,src/Game/Renderer/Sprite.cpp,?Set4Vertices2D@CSprite@@SAXPAURwD3D9Vertex@@ABVCRect@@ABVCRGBA@@222@Z,nonmatching,272,90,,,,
 70e2d0,src/Game/Renderer/Sprite.cpp,?Set4Vertices2D@CSprite@@SAXPAURwD3D9Vertex@@MMMMMMMMABVCRGBA@@111@Z,nonmatching,272,90,,,,
 70e3e0,src/Game/Renderer/Sprite.cpp,?CalcHorizonCoors@CSprite@@SAMXZ,matching,160,90,,,,
