@@ -49,10 +49,10 @@ static __forceinline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type
     return atomic;
 }
 
-#ifdef NONMATCHING
 /* SkinFindMaxWeights and SkinCreate have no copy of their own in the SDK's rpskin.obj (48 build 9044, the game's bytes):
-   its compiler inlined them into every caller, all of them drafts here. They're __forceinline so that cl does the same,
-   as a compiled static the original doesn't have would have nowhere to go */
+   its compiler inlined them into every caller. SkinFindMaxWeights is __forceinline so that VC6 does the same, as a
+   compiled static the original doesn't have would have nowhere to go; SkinCreate is a plain static, which VC6 inlines
+   while calling SkinCreateSkinData out of line from it, as the original does in SkinAtomicRead */
 static __forceinline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeights, RwUInt32 numVertices)
 {
     RwUInt32 i;
@@ -77,8 +77,7 @@ static __forceinline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matr
     }
 }
 
-/* A draft only because its callers are: VC6 gives the SDK's rpskin.obj's bytes (the game's), and calls it out of line from
-   SkinCreate, as the original does */
+/* VC6 gives the SDK's rpskin.obj's bytes (the game's), and calls it out of line from SkinCreate, as the original does */
 static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeights *weights, RwUInt8 *usedBoneList,
                                  RwUInt32 *numUsedBones, RwUInt32 numVertices)
 {
@@ -124,10 +123,6 @@ static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeight
     }
 }
 
-/* Not matching: as an external function it differs from the SDK's rpskin.obj (48 build 9044, the game's bytes) only in
-   the scheduling after the memset: that compiler loads numVertices into ecx and makes its * 4 with lea ebp, and stores
-   usedBoneList after matrixIndices, where cl loads it into ebp, shifts it there and stores in source order. As a static,
-   cl also passes skin in a register */
 static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUsedBones, RwUInt32 numVertices,
                                  RwUInt8 *usedBoneList, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
                                  RwMatrix *inverseMatrices)
@@ -182,7 +177,7 @@ static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUs
     return TRUE;
 }
 
-static __forceinline RpSkin *SkinCreate(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUsed, RwUInt32 maxWeights,
+static RpSkin *SkinCreate(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUsed, RwUInt32 maxWeights,
                           RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices, RwMatrix *inverseMatrices)
 {
     RwUInt8 usedBoneList[256];
@@ -206,7 +201,6 @@ static __forceinline RpSkin *SkinCreate(RwUInt32 numVertices, RwUInt32 numBones,
 
     return skin;
 }
-#endif
 
 static RwInt32 _rpSkinFreeListBlockSize = 20;
 static RwInt32 _rpSkinFreeListPreallocBlocks = 1;
@@ -465,8 +459,9 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const
     return stream;
 }
 
-#ifdef NONMATCHING
-
+/* A draft, but outside NONMATCHING: SkinAtomicRead matches only while this body is compiled in the file, as VC6 then
+   calls SkinCreateSkinData out of line from SkinCreate. Not matching: 0x38d bytes against 0x3ea (91 instructions off):
+   the original calls SkinCreateSkinData from both SkinCreate copies and keeps different registers and slots */
 static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                   RwInt32 sizeInObject)
 {
@@ -624,13 +619,6 @@ static RwStream *SkinAtomicRead(RwStream *stream, RwInt32 binaryLength, void *ob
 
     return stream;
 }
-
-#else
-extern RwStream *SkinGeometryRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
-                                  RwInt32 sizeInObject);
-extern RwStream *SkinAtomicRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
-                                RwInt32 sizeInObject);
-#endif
 
 static RwStream *SkinAtomicWrite(RwStream *stream, RwInt32 binaryLength, const void *object, RwInt32 offsetInObject,
                                  RwInt32 sizeInObject)
