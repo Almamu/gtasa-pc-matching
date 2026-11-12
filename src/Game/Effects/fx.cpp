@@ -126,8 +126,7 @@ void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
     }
 
     CVector vec = TheCamera.GetPosition() - pos;
-    // FAKEMATCH (#1587): the original squares x, z and y in that order; MagnitudeSqr() gives z, y, x
-    if (vec.y * vec.y + vec.z * vec.z + vec.x * vec.x > 25.0f * 25.0f)
+    if (vec.MagnitudeSqr() > 25.0f * 25.0f)
     {
         return;
     }
@@ -168,8 +167,7 @@ void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
 void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
 {
     CVector vec = TheCamera.GetPosition() - pos;
-    // FAKEMATCH (#1587): the original squares x, z and y in that order; MagnitudeSqr() gives z, y, x
-    if (vec.y * vec.y + vec.z * vec.z + vec.x * vec.x > 25.0f * 25.0f)
+    if (vec.MagnitudeSqr() > 25.0f * 25.0f)
     {
         return;
     }

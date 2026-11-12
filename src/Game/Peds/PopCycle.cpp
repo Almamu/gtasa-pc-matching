@@ -273,15 +273,15 @@ void CPopCycle::UpdatePercentages()
     case 14:
     case 16:
     {
-        // FAKEMATCH (#616): the local keeps a load and a store on both arms, where Android assigns directly
-        float PercCops = MAX(m_fPercCops, 0.1f);
+        // a named float local: the original selects the value on the x87 stack and stores it with fstp in both
+        // arms (no `mov [m], imm`, no dropped self-assignment), which cl does only for a float local (#616)
+        float PercCops = CMaths::Max(m_fPercCops, 0.1f);
         m_fPercCops = PercCops;
         break;
     }
     case 5:
     {
-        // FAKEMATCH (#616): as above
-        float PercCops = MAX(m_fPercCops, 0.05f);
+        float PercCops = CMaths::Max(m_fPercCops, 0.05f);
         m_fPercCops = PercCops;
         break;
     }
