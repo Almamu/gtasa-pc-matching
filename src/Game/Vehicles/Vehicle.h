@@ -544,6 +544,7 @@ public:
     float GetGasPedal() const { return m_fGasPedal; }
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
+    uint8 GetCurrentGear() const { return m_nCurrentGear; }
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
     void DoDriveByShootings();
     void ActivateBomb();

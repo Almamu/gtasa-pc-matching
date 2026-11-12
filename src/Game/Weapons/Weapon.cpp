@@ -1392,6 +1392,12 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 // search (nothing moves: the difference is at the copy above).
 // Also tried (p3a, 2026-11-12): Android's dead koBaseAnim, vecTarget declared at the top or in its block and assigned
 // in place, Temp in its place: nothing moves.
+// VC10 against Steam's 770fe0 (du4, 2026-11-12): the same y-before-z store order is there in Steam's too, so it's the
+// source's. The position read through pHitEntity, not pHitPed (Android's), gives Steam's `cmp [ecx + 0x14], 0` and
+// reload, taking VC10's side from 363 bytes to 50; cl 13's is unchanged. What's left in VC10 is that order and a frame
+// 4 bytes bigger (0x4c against 0x48: Steam puts vecTarget in the slot every other CVector shares, and vec2DPedDist in
+// one of its own). Tried there: vecTarget's address taken, assigned after declaration, a reference, Temp in its place,
+// without vecSpatter, CVector2D built from a CVector or as a difference of two.
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;
@@ -1420,7 +1426,7 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
             if (!(nPedState == PED_DIE || nPedState == PED_DEAD))
             {
                 CVector vecSpatter;
-                CVector vecTarget = pHitPed->GetPosition();
+                CVector vecTarget = pHitEntity->GetPosition();
                 CVector2D vec2DPedDist(pStartCoors->x - vecTarget.x, pStartCoors->y - vecTarget.y);
                 int32 dir = pHitPed->GetLocalDirection(vec2DPedDist);
                 CAnimBlendAssociation *pNewAnim;
@@ -1478,6 +1484,12 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// VC10 against Steam's 76e1d0 (du6, 2026-11-12): from 1,590 bytes to 993 with three changes the compact exe's bytes
+// agree with too: the lock-on target read first with the hit entity as the fallback (`mov ebp, [ebx + 71Ch]` /
+// `test` / `jne` / `mov ebp, esi`), `pHitPed == pThisPed` (`cmp esi, ebp`), and Android's `* 180.0f / PI` for both
+// angles of incidence, which VC10 keeps as fmul and fdiv where cl 13 folds them into radToDeg either way. What's left in
+// VC10: CMaths::Min inlined in Steam's (called in ours and in the compact exe), and fShootForce * the normal loading
+// fShootForce first. cl 13's frame is unchanged.
 void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
                              CColPoint *pColPoint, int nIncrementalHit)
 {
@@ -1521,9 +1533,9 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 if (pEntity->GetIsTypePed())
                 {
                     CPed *pPed = (CPed *)pEntity;
-                    CEntity *pTestEntityHealth = pHitEntity;
-                    if (pPed->GetWeaponLockOnTarget())
-                        pTestEntityHealth = pPed->GetWeaponLockOnTarget();
+                    CEntity *pTestEntityHealth = pPed->GetWeaponLockOnTarget();
+                    if (pTestEntityHealth == NULL)
+                        pTestEntityHealth = pHitEntity;
 
                     if (pTestEntityHealth->GetIsTypePed() && ((CPed *)pTestEntityHealth)->m_nHealth > 0.0f)
                         bValidShot = true;
@@ -1569,7 +1581,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 !pThisPed->IsPlayer())
                 return;
 
-            if (pThisPed == pHitPed)
+            if (pHitPed == pThisPed)
                 return;
 
             bool8 damageEventAccepted = true;
@@ -1580,7 +1592,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * RADTODEG;
+                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1771,7 +1783,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * RADTODEG;
+                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -2702,6 +2714,10 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer but bracketing
+// the DotProduct call (a lone-call FAKEMATCH, not kept: 42 to 36 instructions, the bFiredByPlayer register difference
+// stays).
 // The original keeps bFiredByPlayer in bl (cleared at the start and set before the camera-mode tests), though nothing
 // reads it afterwards; cl 13 drops the dead variable, so `this` goes to ebx instead of ebp and every register after it
 // differs, and the dot product with the moon's direction is scheduled slightly differently. Tried: the test as one
@@ -2844,6 +2860,9 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes); every variant stays 2
+// instructions (the one fstp) off.
 // Differs only in scheduling: the original stores ShotGoingUpPerMeter after the loop's first test and i's
 // initialisation, and cl 13 stores it before them. The rest matches with vecShot kept for the second Magnitude (the
 // original recomputes it from the stack after FindObjectsInRange, so it isn't Android's ShotLength) and BestDist set

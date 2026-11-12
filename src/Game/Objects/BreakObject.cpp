@@ -700,16 +700,6 @@ void BreakObject_c::Update(float timeStep)
     m_age++;
 }
 
-#ifdef NONMATCHING
-// the alpha: the original clamps with or cl, 0FFh and passes it with movzx ecx, cl, so it's a uint8 there, where this
-// int32 gives mov ecx, 0FFh and no movzx (3 instructions, the rest is the original's). Every form with a uint8 (set
-// from a separate int32 by a ternary, an if, an if/else, CMaths::Min or MIN, a cast at the call, declared at the top)
-// keeps the timer in eax, the group in edx and this in edi rather than esi, so it's all registers from there (36)
-// Also tried (#203, 2026-11-11): the call-argument parentheses search, and a uint8 alpha (if/else or ?: from an int32)
-// with 0 to 4 extra valued locals.
-// Also tried (p2c, 2026-11-12): the uint8 alpha (ternary or if/else from an int32) with the count without a local,
-// a non-const count, Android's RenderEnd/RenderBegin order, Android's `m_drawLast != renderAlphas`, and 1-8
-// valued-local probes: the uint8 forms stay 36 instructions off (this, the group and the loop index swap registers).
 void BreakObject_c::Render(bool8 renderAlphas)
 {
     if (renderAlphas != m_drawLast)
@@ -750,15 +740,12 @@ void BreakObject_c::Render(bool8 renderAlphas)
             RwV3d screenVec[3];
             RwV3dTransformPoints(screenVec, m_groups[j].m_tris[i].m_verts, 3, trMat);
 
-            int32 alpha;
+            uint8 alpha;
 
             if (m_smashed)
-                alpha = m_groups[j].m_timer << 3;
+                alpha = m_groups[j].m_timer * 8 > 255 ? 255 : m_groups[j].m_timer * 8;
             else
-                alpha = m_groups[j].m_timer << 1;
-
-            if (alpha > 255)
-                alpha = 255;
+                alpha = m_groups[j].m_timer * 2 > 255 ? 255 : m_groups[j].m_timer * 2;
 
             RenderAddTri(screenVec[0].x, screenVec[0].y, screenVec[0].z, screenVec[1].x, screenVec[1].y, screenVec[1].z,
                          screenVec[2].x, screenVec[2].y, screenVec[2].z, m_groups[j].m_tris[i].m_texCoords[0].u,
@@ -774,7 +761,6 @@ void BreakObject_c::Render(bool8 renderAlphas)
 
     RenderEnd();
 }
-#endif
 
 BreakManager_c::BreakManager_c()
 {
