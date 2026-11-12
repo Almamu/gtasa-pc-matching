@@ -117,13 +117,6 @@ RwBool RpMaterialDestroy(RpMaterial *material)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044), and two things are left
- * that are that compiler's. It inlines RpMaterialCreate and RpMaterialDestroy here: cl inlines RpMaterialDestroy by itself at
- * /d2inlS100, and RpMaterialCreate only when it's __forceinline (early=130 against a limit of 105; it matches either way on
- * its own). With that, it still saves ebx, esi and edi on entry and ebp only
- * around the texture's block, where cl saves esi on entry and the other three after the first return; and it puts the
- * failed surface properties' test out of line, where cl puts the copy out of line. */
 RpMaterial *RpMaterialClone(RpMaterial *material)
 {
     RpMaterial *newMaterial;
@@ -146,19 +139,18 @@ RpMaterial *RpMaterialClone(RpMaterial *material)
 
     /* not in Android: the game tests the surface properties' pointer */
     surfaceProperties = &material->surfaceProps;
-    if (!surfaceProperties)
+    if (surfaceProperties)
     {
-        RpMaterialDestroy(newMaterial);
-        return NULL;
+        newMaterial->surfaceProps = *surfaceProperties;
+
+        _rwPluginRegistryCopyObject(&materialTKList, newMaterial, material);
+
+        return newMaterial;
     }
 
-    newMaterial->surfaceProps = *surfaceProperties;
-
-    _rwPluginRegistryCopyObject(&materialTKList, newMaterial, material);
-
-    return newMaterial;
+    RpMaterialDestroy(newMaterial);
+    return NULL;
 }
-#endif
 
 RpMaterial *RpMaterialSetTexture(RpMaterial *material, RwTexture *texture)
 {
@@ -207,14 +199,6 @@ RwBool RpMaterialValidatePlugins(const RpMaterial *material)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044). That compiler keeps size
- * in stream's argument slot, as stream is in ebx, saves ebx and esi on entry and edi only around the memset and read; cl
- * gives size a slot of its own (push ecx), saves ebx on entry and esi and edi after the first return, and pops edi after
- * the size test rather than before it. It also stores the default surface properties as
- * ambient, diffuse, specular (+0x10, +0x18, +0x14), as its _rpMaterialSetDefaultSurfaceProperties does for the same
- * source, where cl keeps the source's order. Android's color save around RwMemNative32 compiles to nothing here.
- * Copying stream into a local, as RpLightStreamRead does, frees its slot for size and gets the frame, but esi still goes on after the first return. */
 RpMaterialChunkInfo *_rpMaterialChunkInfoRead(RwStream *stream, RpMaterialChunkInfo *materialChunkInfo,
                                               RwInt32 *bytesRead)
 {
@@ -238,16 +222,16 @@ RpMaterialChunkInfo *_rpMaterialChunkInfoRead(RwStream *stream, RpMaterialChunkI
 
     if (size <= offsetof(RpMaterialChunkInfo, surfaceProps))
     {
+        /* in _rpMaterialSetDefaultSurfaceProperties' order (Android has specular before diffuse) */
         materialChunkInfo->surfaceProps.ambient = 1.0f;
-        materialChunkInfo->surfaceProps.specular = 1.0f;
         materialChunkInfo->surfaceProps.diffuse = 1.0f;
+        materialChunkInfo->surfaceProps.specular = 1.0f;
     }
     else
         RwMemFloat32ToReal(&materialChunkInfo->surfaceProps, sizeof(materialChunkInfo->surfaceProps));
 
     return materialChunkInfo;
 }
-#endif
 
 RpMaterial *RpMaterialStreamRead(RwStream *stream)
 {
@@ -359,8 +343,6 @@ const RpMaterial *RpMaterialStreamWrite(const RpMaterial *material, RwStream *st
     return material;
 }
 
-#ifdef NONMATCHING
-/* As _rpReadAtomicRights in baclump.c: the original gives the first `return NULL` its own `pop esi / ret` */
 RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size)
 {
     if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsPlugin, sizeof(RwInt32)))
@@ -372,13 +354,12 @@ RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off
     {
         if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsValue, sizeof(RwInt32)))
         {
-            s = NULL;
+            return NULL;
         }
     }
 
     return s;
 }
-#endif
 
 RwStream *_rpWriteMaterialRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size)
 {

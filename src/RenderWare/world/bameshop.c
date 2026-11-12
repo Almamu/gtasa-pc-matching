@@ -166,8 +166,11 @@ int SortPolygons(const void *pA, const void *pB);
 static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
 #ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only registers differ: it keeps the 0 in edi and materialB in ebp, where cl 13 has them the
- * other way round, so each raster is loaded through another register. */
+/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only registers differ, under VC6 as under cl 13: it keeps
+ * the 0 in edi (then rasterA) and materialB in ebp, where we have them the other way round. Android's text, which
+ * compares the pointers, is 302 bytes off (PC compares the indices); orderA and orderB set after the equality test,
+ * Android's pointer-to-pointer mtpA, texture locals, rasters set to NULL first and if statements for the ternaries
+ * don't move it. */
 static int SortPolygons(const void *pA, const void *pB)
 {
     const RwUInt32 transBIT = 16;
@@ -415,8 +418,7 @@ TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *mes
     return binEntryArray;
 }
 
-#ifdef NONMATCHING
-/* inlined into drafts only, in the SDK's object as here */
+/* inlined, in the SDK's object as here */
 static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RwUInt16 v1, RwUInt16 v2)
 {
     if ((binEntry->edge[0]->v1 == v1 && binEntry->edge[0]->v2 == v2) ||
@@ -439,7 +441,6 @@ static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RwUInt16 v1, RwUInt16 v2)
 
     return NULL;
 }
-#endif
 
 void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt)
 {
@@ -522,18 +523,16 @@ void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray, RwInt32 cur
     }
 }
 
-#ifdef NONMATCHING
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. addedTris and otherEdge have each other's stack slots, whichever order they're declared
- * or set in, and the last store of v3 loads stripLen before strip. */
 RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
                         RpBuildMeshTriangle *triList, RwInt32 currentAttempt)
 {
     RwUInt32 addedTris;
     Edge *prevEdge;
     Edge *otherEdge;
+    RwBool turnResult;
 
-    otherEdge = NULL;
     addedTris = 0;
+    otherEdge = NULL;
 
     while (nextEdge)
     {
@@ -607,6 +606,8 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
 
         if ((currentAttempt < 4) ? (!nextEdge || !EDGEFREE2(nextEdge)) : (!nextEdge || !EDGEFREE(nextEdge)))
         {
+            turnResult = FALSE;
+
             if (bestTri->edge[0] != prevEdge && bestTri->edge[0] != nextEdge)
             {
                 otherEdge = bestTri->edge[0];
@@ -620,22 +621,34 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
                 otherEdge = bestTri->edge[2];
             }
 
-            /* A turn onto the third edge costs a repeated vertex, and is only taken at an even length */
-            if (((currentAttempt < 4) ? (otherEdge && EDGEFREE2(otherEdge)) : (otherEdge && EDGEFREE(otherEdge))) &&
-                !(strip->stripLen & 1))
+            if (!((currentAttempt < 4) ? (!otherEdge || !EDGEFREE2(otherEdge)) : (!otherEdge || !EDGEFREE(otherEdge))))
             {
-                strip->strip[strip->stripLen] = strip->strip[strip->stripLen - 2];
-                strip->stripLen++;
+                turnResult = TRUE;
+            }
 
-                strip->strip[strip->stripLen] = v3;
-                strip->stripLen++;
-                nextEdge = otherEdge;
+            if (turnResult)
+            {
+                if (strip->stripLen & 1)
+                {
+                    strip->strip[strip->stripLen] = v3;
+                    strip->stripLen++;
+                    nextEdge = NULL;
+                }
+                else
+                {
+                    strip->strip[strip->stripLen] = strip->strip[strip->stripLen - 2];
+                    strip->stripLen++;
+
+                    strip->strip[strip->stripLen] = v3;
+                    strip->stripLen++;
+                    nextEdge = otherEdge;
+                }
             }
             else
             {
                 strip->strip[strip->stripLen] = v3;
                 strip->stripLen++;
-                return addedTris;
+                nextEdge = NULL;
             }
         }
         else
@@ -647,7 +660,6 @@ RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *bi
 
     return addedTris;
 }
-#endif
 
 RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
 {
@@ -1057,8 +1069,9 @@ RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStri
     return TRUE;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It tests numTriangles > 1 and then the loop's first i < numTriangles, which cl 13 folds
- * into one, and keeps stripList.head in mesh's argument slot; registers then differ. */
+/* Not matching, 379 bytes (774 with `> 1`): written `>= 2`, VC6 keeps the original's two tests of numTriangles. Left:
+ * the original keeps stripList.head in mesh's argument slot (esp + 0x30) and every other local one slot higher; the
+ * order of the declarations and of the first stores doesn't move it. */
 RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding)
 {
     RpMeshHeader *result;
@@ -1093,7 +1106,7 @@ RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool 
     qsort(triPointers, mesh->numTriangles, sizeof(RpBuildMeshTriangle *), SortPolygons);
 
     numMats = 1;
-    if (mesh->numTriangles > 1)
+    if (mesh->numTriangles >= 2)
     {
         RpMaterial *lastMat = triPointers[0]->material;
 
@@ -1115,7 +1128,7 @@ RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool 
     outMeshInfo[0].material = triPointers[0]->material;
     outMeshInfo[0].numIndices = 0;
     outMeshInfo[0].indices = NULL;
-    if (mesh->numTriangles > 1)
+    if (mesh->numTriangles >= 2)
     {
         for (i = 0; i < mesh->numTriangles - 1; i++)
         {
@@ -1682,8 +1695,8 @@ static RwUInt32 _rpTriStripPolygonAdjCount(RpTriStripPolygon *polygon)
     return adj;
 }
 
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It breaks out of each loop and tests i != 3 after it; cl 13 unrolls that form, and
- * returning from the loop instead leaves registers different. */
+#endif
+
 RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon *polygon,
                                                RxVertexIndex otherIndex, RwUInt32 testFrame)
 {
@@ -1699,9 +1712,14 @@ RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon 
             testPolygon = polygon == testEdge->poly1 ? testEdge->poly2 : testEdge->poly1;
             if (testPolygon && testFrame != testPolygon->testFrame && testPolygon->inFreeLink.next)
             {
-                return testEdge;
+                break;
             }
         }
+    }
+
+    if (i != 3)
+    {
+        return testEdge;
     }
 
     for (i = 0; i < 3; i++)
@@ -1712,15 +1730,18 @@ RpTriStripEdge *_rpTriStripEdgeFindNext(RpTriStripEdge *edge, RpTriStripPolygon 
             testPolygon = polygon == testEdge->poly1 ? testEdge->poly2 : testEdge->poly1;
             if (testPolygon && testFrame != testPolygon->testFrame && testPolygon->inFreeLink.next)
             {
-                return testEdge;
+                break;
             }
         }
     }
 
-    return NULL;
-}
+    if (i == 3)
+    {
+        testEdge = NULL;
+    }
 
-#endif
+    return testEdge;
+}
 
 RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, RwUInt32 numTriangles)
 {

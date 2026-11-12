@@ -4,6 +4,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7eb700,src/RenderWare/tool/quat/rtquat.c,_QuatFromYDiagDomMatrix,matching,96,90,,,,
 7eb760,src/RenderWare/tool/quat/rtquat.c,_QuatFromZDiagDomMatrix,matching,96,90,,,,
 7eb7c0,src/RenderWare/tool/quat/rtquat.c,_RtQuatRotate,matching,704,90,,,,
-7eba80,src/RenderWare/tool/quat/rtquat.c,_RtQuatQueryRotate,nonmatching,304,90,,,,
+7eba80,src/RenderWare/tool/quat/rtquat.c,_RtQuatQueryRotate,matching,304,90,,,,
 7ebbb0,src/RenderWare/tool/quat/rtquat.c,_RtQuatTransformVectors,matching,352,90,,,,
 7ebd10,src/RenderWare/tool/quat/rtquat.c,_RtQuatModulus,matching,64,90,,,,

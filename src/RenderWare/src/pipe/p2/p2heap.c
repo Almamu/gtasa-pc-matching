@@ -14,7 +14,9 @@ static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 si
 #ifdef NONMATCHING
 /* Draft: the code is the original's, but heap and freeBlocks swap registers (esi and edi here, edi and esi in the
  * original). The SDK's p2heap.obj (48 build 9044) has the game's bytes; changing the declarations, the loop, the tests'
- * order or the returns didn't move cl 13's choice. */
+ * order or the returns didn't move cl 13's choice. Still 23 bytes under VC6 (#1832): the declarations' and the first
+ * loads' order, Android's test order and return, the loop's forms, a separate add of entriesAlloced and a local for
+ * the realloc's result change nothing. */
 rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
 {
     RwUInt32 entriesUsed;

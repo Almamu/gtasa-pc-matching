@@ -8121,11 +8121,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
     if (AngleDiff > MaxSteerAngle)
         AngleDiff = MaxSteerAngle;
 
-    // FAKEMATCH (#1084): the original loads the y speed first; two locals, y declared first, as #691
-    float SpeedY = pVehState->GetSpeedY();
-    float SpeedX = pVehState->GetSpeedX();
     float RecordingSpeed =
-        CVehicleRecording::PlaybackSpeed[Recording] * 60.0f * CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY);
+        CVehicleRecording::PlaybackSpeed[Recording] * 60.0f *
+        CMaths::Sqrt(pVehState->GetSpeedX() * pVehState->GetSpeedX() + pVehState->GetSpeedY() * pVehState->GetSpeedY());
 
     if (CVehicleRecording::PlaybackIndex[Recording] <= 25 * sizeof(CVehicleStateEachFrame))
     {

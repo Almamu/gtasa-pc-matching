@@ -3,7 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7ed1e0,src/RenderWare/src/plcore/babinary.c,_ChunkIsComplex,matching,144,90,,,,
 7ed270,src/RenderWare/src/plcore/babinary.c,__rwStreamWriteVersionedChunkHeader,matching,96,90,,,,
 7ed2d0,src/RenderWare/src/plcore/babinary.c,_RwStreamFindChunk,matching,256,90,,,,
-7ed3d0,src/RenderWare/src/plcore/babinary.c,_RwStreamWriteReal,nonmatching,144,90,,,,
+7ed3d0,src/RenderWare/src/plcore/babinary.c,_RwStreamWriteReal,matching,144,90,,,,
 7ed460,src/RenderWare/src/plcore/babinary.c,_RwStreamWriteInt32,matching,32,90,,,,
 7ed480,src/RenderWare/src/plcore/babinary.c,_RwStreamWriteInt16,matching,32,90,,,,
 7ed4a0,src/RenderWare/src/plcore/babinary.c,_RwStreamReadInt16,matching,80,90,,,,

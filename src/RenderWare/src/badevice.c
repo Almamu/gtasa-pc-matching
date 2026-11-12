@@ -358,9 +358,6 @@ RwBool RwEngineStop(void)
     return result;
 }
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance into eax and keeps lea esi, [eax + 0x10], and
-   rotates eax, ecx, edx for the later loads, where cl 13 loads straight into esi (add esi, 0x10) */
 RwBool RwEngineStart(void)
 {
     RwDevice *const device = &RWSRCGLOBAL(dOpenDevice);
@@ -383,11 +380,7 @@ RwBool RwEngineStart(void)
 
     return FALSE;
 }
-#endif
 
-#ifdef NONMATCHING
-/* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance for engineStatus into ecx before the
-   decrement, cl 13 into eax after it (a byte shorter); swapping the two statements moves the store too */
 RwBool RwEngineClose(void)
 {
     RwBool result = FALSE;
@@ -410,7 +403,6 @@ RwBool RwEngineClose(void)
 
     return result;
 }
-#endif
 
 RwBool RwEngineOpen(RwEngineOpenParams *initParams)
 {

@@ -11,3 +11,10 @@ shifts in `CClouds::VolumetricClouds_Create` (715f40, #1169) and `CPedGroupPlace
 match calling `CGeneral::GetRandomNumberInRange`, Heli.cpp's `SetVector` is `CVector::Set` (6c4560, 6c45b0, #791),
 and `CPlane::DoPlaneGenerationAndRemoval` (#1668) only needed `FindPlaneCreationCoors`, which matches now. Search the
 open cleanup issues for "once", "when ... is matched" and header names, and the tags for "yet".
+
+**Another (2026-11-12, fm12):** `CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath` (432dd0, #1084) kept the
+recording's speed in two locals, y declared first, so that the y speed loaded first. Since #1681 put record.h's
+`GetSpeedX/Y/Z` quotients in parentheses, Android's one expression,
+`CMaths::Sqrt(pVehState->GetSpeedX() * pVehState->GetSpeedX() + pVehState->GetSpeedY() * pVehState->GetSpeedY())`,
+loads y first by itself and matches. The other carctrl.cpp locals-count tags (#1328's 422620 and 42f3c0, #1696's
+42aeb0) didn't move with the pathfind.h getters' parentheses.

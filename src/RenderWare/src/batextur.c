@@ -41,8 +41,9 @@ extern RwFreeList _rwTextureFreeList;
 extern RwFreeList _rwTexDictionaryFreeList;
 extern RwTexDictionary *dummyTexDict;
 
+static RwTexture *TextureDefaultFind(const RwChar *name);
+
 /* Still in asm, or drafts: static in the SDK's object */
-extern RwTexture *TextureDefaultFind(const RwChar *name);
 extern RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName);
 extern RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwInt32 format, RwInt32 *width,
                                         RwInt32 *height, RwInt32 *depth, RwInt32 *flags);
@@ -173,32 +174,17 @@ const RwTexDictionary *RwTexDictionaryForAllTextures(const RwTexDictionary *dict
 
 RwBool RwTexDictionaryDestroy(RwTexDictionary *dict)
 {
-    RwLLLink *cur;
-    RwLLLink *end;
-
     if (RWTEXTUREGLOBAL(currentTexDict) == dict)
     {
         RWTEXTUREGLOBAL(currentTexDict) = NULL;
     }
 
-    end = rwLinkListGetTerminator(&dict->texturesInDict);
-    cur = rwLinkListGetFirstLLLink(&dict->texturesInDict);
-
-    while (cur != end)
-    {
-        RwLLLink *next = rwLLLinkGetNext(cur);
-        RwTexture *texture = rwLLLinkGetData(cur, RwTexture, lInDictionary);
-
-        if (!((RwTextureCallBack)RwTextureDestroy)(texture, NULL))
-        {
-            break;
-        }
-
-        cur = next;
-    }
+    RwTexDictionaryForAllTextures(dict, (RwTextureCallBack)RwTextureDestroy, NULL);
 
     _rwPluginRegistryDeInitObject(&texDictTKList, dict);
+
     rwLinkListRemoveLLLink(&dict->lInInstance);
+
     RwFreeListFree(RWTEXTUREGLOBAL(texDictFreeList), dict);
 
     return TRUE;
@@ -229,8 +215,9 @@ RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, 
 }
 
 #ifdef NONMATCHING
-/* The stores' order: the original has the filter mode's byte last, sharing a register with refCount's 1, then the push of the
-   registry straight after the addressing's. Fifteen orders of these statements got no closer than 11 bytes. */
+/* The stores' order: the original has the filter mode's byte last, after mask[0] and refCount (sharing a register with
+   refCount's 1). Under VC6 this order is 4 bytes off (the filter mode's byte goes before refCount and mask[0]); all 360
+   orders of the stores after the addressing, and the filter mode set before it, got no closer. */
 RwTexture *RwTextureCreate(RwRaster *raster)
 {
     RwTexture *texture;
@@ -241,11 +228,11 @@ RwTexture *RwTextureCreate(RwRaster *raster)
         texture->filterAddressing = 0;
         texture->raster = raster;
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);
-        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         texture->dict = NULL;
         texture->name[0] = 0;
-        texture->mask[0] = 0;
+        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         texture->refCount = 1;
+        texture->mask[0] = 0;
         _rwPluginRegistryInitObject(&textureTKList, texture);
     }
 
@@ -461,54 +448,57 @@ RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName)
     return texture;
 }
 
-#ifdef NONMATCHING
-/* Registers, and 0x11 bytes short: the original keeps the end of the list in eax and then an argument slot, the texture in
-   eax, and rereads both characters after the loop. Some helper for the name compare, inlined, is likely behind it. */
+/* FAKEMATCH (#1875): Android returns *cpA == *cpB */
+static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB)
+{
+    while (*cpA && *cpB)
+    {
+        RwChar cA = *cpA;
+        RwChar cB = *cpB;
+
+        if ((cA >= 'a') && (cA <= 'z'))
+        {
+            cA = cA - 'a' + 'A';
+        }
+
+        if ((cB >= 'a') && (cB <= 'z'))
+        {
+            cB = cB - 'a' + 'A';
+        }
+
+        if (cA != cB)
+        {
+            return FALSE;
+        }
+
+        cpA++;
+        cpB++;
+    }
+
+    if (*cpA == *cpB)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
 RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name)
 {
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwLLLink *cur, *end;
 
-    end = rwLinkListGetTerminator(&dict->texturesInDict);
     cur = rwLinkListGetFirstLLLink(&dict->texturesInDict);
+    end = rwLinkListGetTerminator(&dict->texturesInDict);
 
     while (cur != end)
     {
+        /* FAKEMATCH (#1875): Android passes rwLLLinkGetData(...)->name and returns it again, without the local */
         RwTexture *texture = rwLLLinkGetData(cur, RwTexture, lInDictionary);
-        const RwChar *a = texture->name;
 
-        if (a)
+        /* PC tests the name's address (Android doesn't) */
+        if (texture->name && StringCompare(texture->name, name))
         {
-            const RwChar *b = name;
-
-            while (*a && *b)
-            {
-                RwChar ca = *a;
-                RwChar cb = *b;
-
-                if (ca >= 'a' && ca <= 'z')
-                {
-                    ca -= 'a' - 'A';
-                }
-
-                if (cb >= 'a' && cb <= 'z')
-                {
-                    cb -= 'a' - 'A';
-                }
-
-                if (ca != cb)
-                {
-                    break;
-                }
-
-                a++;
-                b++;
-            }
-
-            if (*a == *b)
-            {
-                return texture;
-            }
+            return texture;
         }
 
         cur = rwLLLinkGetNext(cur);
@@ -516,7 +506,6 @@ RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *
 
     return NULL;
 }
-#endif
 
 static RwChar CalculateIndexCharacter(RwUInt8 mipLevel)
 {
@@ -613,10 +602,7 @@ void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-#ifdef NONMATCHING
-/* The original inlines RwTexDictionaryDestroy, which cl doesn't: 0x6e bytes short. With Destroy's body written out in
-   its place, only the register saves differ (34 bytes): the original pushes esi and edi before the freelist tests, cl
-   only once past them, as in Destroy's own draft. Nested ifs for the && don't change it */
+/* RwTexDictionaryDestroy is inlined, with the RwTexDictionaryForAllTextures it inlines in turn */
 void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size)
 {
     if (RWTEXTUREGLOBAL(scratchMem))
@@ -665,11 +651,9 @@ void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size)
 
     return instance;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The original inlines RwTexDictionaryFindNamedTexture, a draft itself, in both places */
-RwTexture *TextureDefaultFind(const RwChar *name)
+/* RwTexDictionaryFindNamedTexture is inlined in both places */
+static RwTexture *TextureDefaultFind(const RwChar *name)
 {
     RwTexDictionary *dict;
     RwTexture *result;
@@ -703,7 +687,6 @@ RwTexture *TextureDefaultFind(const RwChar *name)
 
     return NULL;
 }
-#endif
 
 /* Static in the SDK's object. Every level sharing the first level's palette keeps it: a difference sets mipLevel past
    any level count, which ends both loops and fails the test after them */

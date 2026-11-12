@@ -23,9 +23,8 @@ struct _rwStreamTexture
     RwUInt32 filterAndAddress;
 };
 
-/* All four are static in Android. writeNativeTexture is a draft, so its caller needs the asm's in the matching build;
- * countTexturesInDictionary and destroyTexture are only called by drafts, and there the matching build would drop a
- * static. */
+/* All four are static in Android. countTexturesInDictionary, writeNativeTexture and destroyTexture are only called by
+ * drafts, and there the matching build would drop a static. */
 static RwTexture *addNativeTextureSize(RwTexture *texture, void *data);
 #ifdef NONMATCHING
 static
@@ -333,10 +332,9 @@ RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
 }
 
 #ifdef NONMATCHING
-/* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps length in texture's argument slot
- * (cl pushes ecx for one), pushes esi on entry where cl pushes it after the first failure, and gives each failure its
- * own epilogue, returning the 0 left in eax; cl jumps back to one with an xor eax, eax. */
-static RwTexture *writeNativeTexture(RwTexture *texture, void *data)
+static
+#endif
+RwTexture *writeNativeTexture(RwTexture *texture, void *data)
 {
     nativeTextureWriteInfo *info = (nativeTextureWriteInfo *)data;
     RwUInt32 length;
@@ -369,19 +367,15 @@ static RwTexture *writeNativeTexture(RwTexture *texture, void *data)
 
     return texture;
 }
-#endif
 
-#ifdef NONMATCHING
-/* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler inlines RwTexDictionaryStreamGetSize (with
- * RWSRCGLOBAL(dOpenDevice)'s address loaded into ebx up front), keeps binTexDict in texDict's argument slot, and gives
- * each failure its own epilogue; cl calls RwTexDictionaryStreamGetSize, gives binTexDict a slot of its own and shares one
- * epilogue. The rest is the same code. */
+/* The device's address is loaded before anything is called (into ebx), so it's taken at the top */
 const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict, RwStream *stream)
 {
     rwStreamTexDictionary binTexDict;
     nativeTextureWriteInfo info;
     RwUInt32 length;
     RwUInt32 count;
+    RwDevice *device = &RWSRCGLOBAL(dOpenDevice);
 
     length = RwTexDictionaryStreamGetSize(texDict);
     if (!length)
@@ -411,7 +405,7 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
 
     binTexDict.numTextures = (RwUInt16)count;
     binTexDict.deviceId = 0;
-    _rwDeviceSystemRequest(&RWSRCGLOBAL(dOpenDevice), rwDEVICESYSTEMGETID, &binTexDict.deviceId, NULL, 0);
+    _rwDeviceSystemRequest(device, rwDEVICESYSTEMGETID, &binTexDict.deviceId, NULL, 0);
     binTexDict.deviceId &= 0xFF;
 
     RwMemLittleEndian32(&binTexDict, sizeof(binTexDict));
@@ -427,7 +421,6 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
     if (!_rwPluginRegistryWriteDataChunks(&texDictTKList, stream, texDict))
     {
         info.allOK = FALSE;
-        return NULL;
     }
 
     if (!info.allOK)
@@ -437,7 +430,6 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
 
     return texDict;
 }
-#endif
 
 #ifdef NONMATCHING
 static
@@ -449,11 +441,6 @@ RwTexture *destroyTexture(RwTexture *texture, void *data)
     return texture;
 }
 
-#ifdef NONMATCHING
-/* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps binTexDict in stream's argument slot
- * (a 0x18 frame, where cl's is 0x1c) and loads RWSRCGLOBAL(dOpenDevice)'s address into esi before RwStreamRead, where cl
- * loads it after. The rest is the same code.
- * Copying stream into a local, as RwCameraStreamRead does, gets the frame (44 bytes differ then), and only the load's place is left. */
 RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 {
     RwUInt32 size, version;
@@ -468,6 +455,7 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
         RwTexDictionary *texDict;
         rwStreamTexDictionary binTexDict;
         RwUInt32 deviceId;
+        RwDevice *device = &RWSRCGLOBAL(dOpenDevice);
 
         memset(&binTexDict, 0, sizeof(binTexDict));
         /* original bug: reads the whole chunk into binTexDict, past its end if the chunk is bigger */
@@ -480,7 +468,7 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 
         /* not in Android's source, but in this binary: a dictionary for another device isn't read */
         deviceId = 0;
-        _rwDeviceSystemRequest(&RWSRCGLOBAL(dOpenDevice), rwDEVICESYSTEMGETID, &deviceId, NULL, 0);
+        _rwDeviceSystemRequest(device, rwDEVICESYSTEMGETID, &deviceId, NULL, 0);
         deviceId &= 0xFF;
         if ((RwUInt16)deviceId && binTexDict.deviceId && (RwUInt16)deviceId != binTexDict.deviceId)
         {
@@ -551,7 +539,6 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
         return NULL;
     }
 }
-#endif
 
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps texFiltAddr in stream's argument slot,
  * with a push ecx for size where cl subtracts 8, and returns the failed RwStreamFindChunk's 0 through an epilogue of its
