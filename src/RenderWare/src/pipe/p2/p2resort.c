@@ -221,14 +221,13 @@ void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elem
 }
 #endif
 
-#ifdef NONMATCHING
-/* Draft: the SDK's p2resort.obj (48 build 9044, the game's bytes) pushes ebp, esi and edi on entry and ebx only after
- * the tests, keeps elem, the outer count and the inner count in the elements, keyLo and keyHi argument slots, and walks
- * a second pointer one element ahead of elem; cl's frame, registers and pointers are all different. */
+/* FAKEMATCH (#1920): numElements <= 1, scan starting one element ahead and moved at the end of the inner loop, and the
+ * inner loop's n != 0, where Android has < 2, the move first and n > 0 (whose DWARF it cites). VC6 gives the original's
+ * je for the inner count, its pointer one element ahead of elem and its cmp 1 / jbe only this way */
 void _rxSelectionSort(void *elements, RwUInt32 numElements, RwUInt32 elementSize, RwUInt32 elementKeyOffset,
                       RwUInt32 keyLo, RwUInt32 keyHi)
 {
-    if (elements == NULL || elementKeyOffset + sizeof(RwUInt32) > elementSize || keyLo >= keyHi || numElements < 2)
+    if (elements == NULL || elementKeyOffset + sizeof(RwUInt32) > elementSize || keyLo >= keyHi || numElements <= 1)
     {
         /* As in _rx_rxRadixExchangeSort: one return, at the end. */
     }
@@ -240,21 +239,20 @@ void _rxSelectionSort(void *elements, RwUInt32 numElements, RwUInt32 elementSize
         {
             RwUInt32 minKey = *(RwUInt32 *)(elem + elementKeyOffset);
             RwUInt8 *minKeyPtr = NULL;
-            RwUInt8 *scan = elem;
+            RwUInt8 *scan = elem + elementSize;
             RwUInt32 n;
 
-            for (n = numElements - 1; n > 0; n--)
+            for (n = numElements - 1; n != 0; n--)
             {
-                RwUInt32 key;
-
-                scan += elementSize;
-                key = *(RwUInt32 *)(scan + elementKeyOffset);
+                RwUInt32 key = *(RwUInt32 *)(scan + elementKeyOffset);
 
                 if (key < minKey)
                 {
                     minKey = key;
                     minKeyPtr = scan;
                 }
+
+                scan += elementSize;
             }
 
             if (minKeyPtr)
@@ -266,4 +264,3 @@ void _rxSelectionSort(void *elements, RwUInt32 numElements, RwUInt32 elementSize
 
     return;
 }
-#endif
