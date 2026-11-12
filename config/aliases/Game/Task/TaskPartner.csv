@@ -100,6 +100,7 @@ name,label
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@2MB,unk_86fc30
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
+?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_fTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@2MB,unk_86fc2c
 ?ms_fTargetSlowDownDist@CTaskComplexWalkAlongsidePed@@2MB,unk_870660
 ?ms_iScanFreeTime@CTaskComplexWanderStandard@@2HB,unk_86fcdc
@@ -117,12 +118,15 @@ __local_src_Game_Task_TaskPartner__MIN_HORIZONTAL_ACCEL,unk_c1964c
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@3c000000,unk_858b88
+__real@3ca3d70a,unk_858b38
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
 __real@3f333333,unk_858cb0
 __real@3f400000,unk_858f34
+__real@3f7d70a4,unk_862cd0
 __real@3f800000,fOne
+__real@3f8147ae,unk_870750
 __real@40100000,unk_86e104
 __real@40800000,unk_858b90
 __real@41200000,unk_85862c

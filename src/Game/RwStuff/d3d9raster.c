@@ -2465,6 +2465,10 @@ _rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags)
 /* A draft, not linked, but compiled for _rwD3D9RasterCreate (matching), which takes it in registers (the raster in
    edi, the flags in eax). The original stores the depth separately in each branch where cl merges the two stores of 8
    and of 16, and lays out the A1R5G5B5 fallbacks before their A4R4G4B4 and X8R8G8B8 checks */
+/* (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+   if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the closest (a shared
+   trailing statement moved out of both arms, then the format assignment ahead of the cType store) is 60 normalised
+   instructions off against 67, not kept. */
 /* Sets the raster's type, flags, format and depth from the flags it's created with, if the device has the format */
 static RwBool
 sub_4cc5c0(RwRaster *raster, RwInt32 flags)
@@ -2671,6 +2675,8 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
    and shifts it by 7. Casts, a local for the format in each case, `!= 0`/`== 0` and `* 256` gave the same; one local
    ahead of the switch is widened with `mov dh`, but once, before the parent test.
    It's in config/rewritten.csv (SecuROM patched 4cc973-4cc978), and config/steam.csv doesn't map it */
+/* (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+   if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer. */
 /* Gives every raster in video memory back what _rxD3D9VideoMemoryRasterListRelease took, after a device reset */
 RwBool
 _rxD3D9VideoMemoryRasterListRestore(void)

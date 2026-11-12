@@ -1879,9 +1879,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
         }
         if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
         {
-            // FAKEMATCH (#1276): Android has no cast, which stores the volume before cl copies the position
             LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_COLSOLIDWOOD, this,
-                                  m_pGameEntity->GetPosition(), (float)(fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
+                                  m_pGameEntity->GetPosition(), (fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
                                   0.0f, 0);
             LocalSound.SetRelativeFrequency(1.0f);
             LocalSound.SetFrequencyVariance(0.060000002f);
@@ -1943,9 +1942,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
         }
         if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
         {
-            // FAKEMATCH (#1276): Android has no cast, which stores the volume before cl copies the position
             LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_COLGRASS, this,
-                                  m_pGameEntity->GetPosition(), (float)(fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
+                                  m_pGameEntity->GetPosition(), (fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
                                   0.0f, 0);
             LocalSound.SetRelativeFrequency(1.0f);
             LocalSound.SetFrequencyVariance(0.060000002f);
@@ -2144,9 +2142,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEnti
         {
             fBonnetVolume = GetFlyingMetalVolume((CPhysical *)pEntity);
             // SND_GENRL_VEHICLE_GEN_HOOD_FLY
-            // FAKEMATCH (#1276): Android has no cast, which stores the sum before cl copies the position
             ScratchSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, 12, this, pEntity->GetPosition(),
-                                    (float)(fEventVolume + fBonnetVolume), 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                                    (fEventVolume + fBonnetVolume), 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             ScratchSound.SetRollOffFactor(0.85f);
             ScratchSound.SetEnvironment(0x84);  // SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY
             ScratchSound.RegisterWithPhysicalEntity(pEntity);
@@ -2850,7 +2847,7 @@ void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
 
     if (VehicleParams.pVehicle->m_nVehicleFlags.bEngineOn)
     {
-        if (VehicleParams.pVehicle->m_fGasPedal < 0.0f || VehicleParams.pVehicle->m_nCurrentGear == 0)
+        if (VehicleParams.pVehicle->m_fGasPedal < 0.0f || VehicleParams.pVehicle->GetCurrentGear() == 0)
         {
             pAutomobile = (CAutomobile *)VehicleParams.pVehicle;
             if (pAutomobile->m_nDriveWheelsOnGround > 0)
@@ -4177,12 +4174,11 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
 
     vp.fAbsSpeed = CMaths::Abs(vp.fSpeed);
     vp.fSpeedRatio = MAX(0.0f, MIN(1.0f, vp.fAbsSpeed / vp.pTransmission->m_fMaxVelocity));
-    vp.RealGear = vp.pVehicle->m_nCurrentGear;
+    vp.RealGear = vp.pVehicle->GetCurrentGear();
     vp.bHandbrakeOn = vp.pVehicle->GetIsHandbrakeOn();
-    // Android has GetGearMaxVel for the first term of the divisor (see Transmission.h)
 #define AE_REVS_RATIO \
     ((vp.fAbsSpeed - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)) / \
-     (vp.pTransmission->m_GearRatio[vp.RealGear].fMaxVelocity - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)))
+     (vp.pTransmission->GetGearMaxVel(vp.RealGear) - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)))
     vp.fRealRevsRatio = MAX(0.0, MIN(1.0, AE_REVS_RATIO));
 #undef AE_REVS_RATIO
     if (vp.RealGear == 0)

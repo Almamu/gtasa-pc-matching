@@ -566,14 +566,11 @@ tBeatInfo *CAudioEngine::GetBeatInfo()
     return &m_BeatInfo;
 }
 
-// FAKEMATCH (#724): all of eax is set here, and Android has a bool with no null test
-Int32 CAudioEngine::IsBeatInfoPresent()
+// PC's tests the pointer, which Android's doesn't
+bool CAudioEngine::IsBeatInfoPresent()
 {
     tBeatInfo *beatInfo = GetBeatInfo();
-
-    if (beatInfo && beatInfo->bBeatInfoPresent)
-        return true;
-    return false;
+    return beatInfo && beatInfo->bBeatInfoPresent;
 }
 
 void CAudioEngine::PauseBeatTrack(Bool8 On)

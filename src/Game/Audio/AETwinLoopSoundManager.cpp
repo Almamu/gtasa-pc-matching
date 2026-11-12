@@ -160,14 +160,8 @@ Bool8 CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
     return CTimer::GetCurrentTimeInPauseMode() > m_SwapTime;
 }
 
-#ifdef NONMATCHING
-// Android's if keeps StartPercent in a register; only a conditional expression gives the original's frame and registers,
-// with the value kept in the stack slot below Sound. All that's left is that the original zeroes eax before each
-// mov ax, [StartPercent] (xor eax, eax), which moves everything after it. Unsigned and int locals, one or two locals, a
-// copy of the member, and an inline helper don't produce that xor: an int is narrowed back as only its low half is used,
-// and a helper with an if adds a movzx on the other path. The original stores the whole of eax to the slot and reads
-// back its low word. Also tried (2026-11-11): (UInt16) on either arm or both, `(UInt16)m_StartPercentFirst == 0xFFFF`,
-// with Int16, UInt16 and Int32 locals, and the parentheses search: the xor never appears.
+// Android's if keeps StartPercent in a register: the original's frame and registers come from a conditional expression,
+// and the xor eax, eax before each read of the member from testing `!= -1` with the member in the first arm
 void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency,
                                                float RollOffFactor, float Doppler, UInt16 Environment)
 {
@@ -180,14 +174,14 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     if (m_pSecondSoundPtr)
         m_pSecondSoundPtr->StopSoundAndForget();
 
-    StartPercent = m_StartPercentFirst == -1 ? CAEAudioUtility::GetRandomNumberInRange(0, 99) : m_StartPercentFirst;
+    StartPercent = m_StartPercentFirst != -1 ? m_StartPercentFirst : CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
     Sound.Initialise(m_BankSlotID, m_FirstSoundID, this, Position, Volume, RollOffFactor, RelativeFrequency, Doppler, 0,
                      Environment | 0x24, 0.0f, 0);
     Sound.SetPlayTime(StartPercent);
     m_pFirstSoundPtr = AESoundManager.RequestNewSound(&Sound);
 
-    StartPercent = m_StartPercentSecond == -1 ? CAEAudioUtility::GetRandomNumberInRange(0, 99) : m_StartPercentSecond;
+    StartPercent = m_StartPercentSecond != -1 ? m_StartPercentSecond : CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
     Sound.Initialise(m_BankSlotID, m_SecondSoundID, this, Position, -100.0f, RollOffFactor, RelativeFrequency, Doppler,
                      0, Environment | 0x24, 0.0f, 0);
@@ -198,7 +192,6 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
         CTimer::GetCurrentTimeInPauseMode() + CAEAudioUtility::GetRandomNumberInRange(m_MinSwapTime, m_MaxSwapTime);
     m_bPlayingFirst = true;
 }
-#endif
 
 void CAETwinLoopSoundEntity::UpdateParameters(CAESound *pSound, Int16 PlayPosition)
 {

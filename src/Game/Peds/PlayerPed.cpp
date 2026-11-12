@@ -710,6 +710,8 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // difference first.
 // Also tried (2026-11-11, DEGTORAD sweep): the heading limits as DEGTORAD(50.0f) / -DEGTORAD(50.0f) and DEGTORAD(-50.0f)
 // (cl folds them to the same literals), the test as <= / >=, the parentheses search (nothing moves).
+// Also tried (pass 2, 2026-11-11): the sum as `choice - 54 + motion`, `motion - 54 + choice`, an offset local, `+=` on
+// the local, an AssocGroupId local and int32 casts on the operands: the lea keeps eax as its base.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;

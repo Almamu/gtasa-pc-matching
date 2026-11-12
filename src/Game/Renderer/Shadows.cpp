@@ -718,6 +718,11 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 {
 }
 
+// (gp3a, 2026-11-12) Also tried: every order of the seven ShadowPos/Displacement statements that keeps their
+// dependencies and x before y (154), each displacement sum as +=, p = p + d, p = d + p or bracketed, and
+// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
+// callee, accessor subsets, 1-7 valued-local probes): none closer. Working out DisplacementY first scores closer by
+// instruction count but reads the sun vector's y before its x, which the original doesn't.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTimeCycle::GetPoleShadowStrength (706c80)
 // for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // PC starts with sub_70f9b0, which Android doesn't have. 45 bytes from the original, all scheduling: the original adds

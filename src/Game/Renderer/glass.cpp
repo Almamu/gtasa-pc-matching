@@ -164,8 +164,7 @@ UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
     DotProductOnNormal = DotProduct(CamForward, *pNormal);
     LookDir = CamForward - *pNormal * (2.0f * DotProductOnNormal);
     LightDir = CVector(0.57f, 0.57f, -0.57f);
-    // FAKEMATCH (#1763): the parentheses keep LookDir.z on the x87 stack (fld st(1)) as the original does
-    DotProductToSun = (DotProduct(LightDir, LookDir));
+    DotProductToSun = DotProduct(LightDir, LookDir);
 
     return DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun * DotProductToSun *
                235.0f +
@@ -859,10 +858,8 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 
                 RelCoors = Coors - pObject->GetPosition();
 
-                // FAKEMATCH (#1829): parentheses round the first two calls; without them cl adds 0x10 to m_pMat for the
-                // forward vector before it loads RelCoors.z, where the original loads it first
-                Sphere.m_vecCentre.x = (DotProduct(RelCoors, pObject->GetMatrix().GetRight()));
-                Sphere.m_vecCentre.y = (DotProduct(RelCoors, pObject->GetMatrix().GetForward()));
+                Sphere.m_vecCentre.x = DotProduct(RelCoors, pObject->GetMatrix().GetRight());
+                Sphere.m_vecCentre.y = DotProduct(RelCoors, pObject->GetMatrix().GetForward());
                 Sphere.m_vecCentre.z = DotProduct(RelCoors, pObject->GetMatrix().GetUp());
 
                 CCollision::CalculateTrianglePlanes(&colModel);

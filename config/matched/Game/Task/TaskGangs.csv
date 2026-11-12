@@ -175,7 +175,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 665080,src/Game/Task/TaskGangs.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,496,90,844c70,32,cc,844c70
 665270,src/Game/Task/TaskGangs.cpp,?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@IBEPAVCTask@@HPAVCPed@@@Z,matching,912,90,844c90,128,cc,844c90
 665600,src/Game/Task/TaskGangs.cpp,?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
-665760,src/Game/Task/TaskGangs.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1632,90,844d10,64,90,844d10
+665760,src/Game/Task/TaskGangs.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,1632,90,844d10,64,cc,844d10
 665dc0,src/Game/Task/TaskGangs.cpp,?ComputeSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@IBE?AVCVector@@PBVCPed@@@Z,matching,64,90,,,,
 665e00,src/Game/Task/TaskGangs.cpp,?CreateNextSubTask@CTaskComplexGangFollower@@UAEPAVCTask@@PAVCPed@@@Z,matching,864,90,844d50,96,cc,844d50
 666160,src/Game/Task/TaskGangs.cpp,?CreateFirstSubTask@CTaskComplexGangFollower@@UAEPAVCTask@@PAVCPed@@@Z,matching,512,90,844db0,64,cc,844db0

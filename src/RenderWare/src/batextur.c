@@ -543,6 +543,8 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
     return TRUE;
 }
 
+/* (rw8) RwTexDictionaryCreate with a positive test and one return, or a return in each arm: byte-identical (and its
+   own copy no longer matches) */
 /* A draft, kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which cl would otherwise
    drop. Under VC6 one byte is left: for the texDictList's prev store, the original loads the module's offset into ecx and
    RwEngineInstance into edx (lea eax, [edx + ecx]), VC6 the other way round. Swapping the sum, a local for the list, the
@@ -1339,6 +1341,9 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
     return texture;
 }
 
+/* (rw8) TextureDefaultNormalRead with one result local (NULL at its declaration, the success path nested, each
+   failure freeing in its else: 232), returning texture once after a positive RwTextureCreate test (132), the nested
+   form returning texture (182), TextureDefaultRead returning each call (155): all worse than 119 */
 /* Static in the SDK's object. Draft, compiled in the matching build, though not linked, so that the static
    TextureDefaultMipmapRead is kept. Android's form, with TextureDefaultNormalRead inlined, gives the original's frame
    (0x61c) under VC6, but the original calls RwTextureSetMaskName for "" where VC6 inlines it here too (0x3f0 bytes

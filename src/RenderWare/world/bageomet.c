@@ -86,8 +86,12 @@ RwBool GeometryAnnihilate(RpGeometry *geometry)
     return TRUE;
 }
 
+/* One result local, returned once: its own copy is the same either way, but with a return in each arm VC6 inlines
+   it into RpGeometryStreamRead's failures differently (0x5a0 bytes against the original's 0x540; 0x4fa like this) */
 RwBool RpGeometryDestroy(RpGeometry *geometry)
 {
+    RwBool result = TRUE;
+
     if (geometry->refCount - 1 <= 0)
     {
         if (geometry->repEntry)
@@ -97,12 +101,14 @@ RwBool RpGeometryDestroy(RpGeometry *geometry)
 
         geometry->refCount--;
 
-        return GeometryAnnihilate(geometry);
+        result = GeometryAnnihilate(geometry);
+    }
+    else
+    {
+        geometry->refCount--;
     }
 
-    geometry->refCount--;
-
-    return TRUE;
+    return result;
 }
 
 RpGeometry *RpGeometryTransform(RpGeometry *geometry, const RwMatrix *matrix)
@@ -384,18 +390,13 @@ RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTarge
     return geometry;
 }
 
-#ifdef NONMATCHING
 /* Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the geometry's distinct textures,
  * rasters and pipelines, which this counts in three lists as big as its material list, as RpWorldUnlock does.
- * Draft under VC6 (100 instructions of 203 off, by nd.py). The nested `if (buildMesh)` and `if (newMesh)` with one
- * `return NULL` at the end give the original's layout: the failures share the NULL epilogue at the end, the mesh store
- * falls into the `return geometry` one (an early `return NULL` for the build mesh got its own epilogue: 117 off).
- * What's left is registers and the frame: the original keeps geometry in ebx, the build mesh in ebp until the loop,
- * then the texture index in edi and the raster in ebp, with all three counts in stack slots (a 0x24 frame); VC6 keeps
- * geometry in ebp, the build mesh in ebx and the texture count in edi, and spills the raster (0x28). VC6 gives the same
- * bytes whatever the declaration order or place, with a static find-or-add helper for the three loops, and with an
- * early `return geometry`; `raster = texture ? texture->raster : NULL` keeps the raster in a register but drops the
- * original's `xor ebp, ebp` (88 off, 14 bytes short); Android's ?: for the strip flag is branchless (98 off). */
+ * The nested `if (buildMesh)` and `if (newMesh)` with one `return NULL` at the end give the original's layout. Under
+ * VC6 two forms decide the registers and the frame: each new entry is stored at the search's index
+ * (`textures[textureIndex] = texture; numTextures++;`, where `textures[numTextures++]` keeps the count in a register
+ * and grows the frame), and the raster's NULL is the loop body's first declaration (the original's `xor ebp, ebp`
+ * ahead of the material lookup; declared after the texture, VC6 keeps it in eax). */
 RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 {
     RwUInt16 numTextures = 0;
@@ -420,10 +421,10 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 
             for (i = 0; i < geometry->numTriangles; i++)
             {
+                RwRaster *raster = NULL;
                 RpTriangle *triangle = &geometry->triangles[i];
                 RpMaterial *material = _rpMaterialListGetMaterial(&geometry->matList, triangle->matIndex);
                 RwTexture *texture = material->texture;
-                RwRaster *raster = NULL;
                 RxPipeline *pipeline;
                 RwUInt16 textureIndex, rasterIndex, pipelineIndex;
 
@@ -436,7 +437,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
                 }
                 if (textureIndex == numTextures)
                 {
-                    textures[numTextures++] = texture;
+                    textures[textureIndex] = texture;
+                    numTextures++;
                 }
 
                 if (texture)
@@ -453,7 +455,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
                 }
                 if (rasterIndex == numRasters)
                 {
-                    rasters[numRasters++] = raster;
+                    rasters[rasterIndex] = raster;
+                    numRasters++;
                 }
 
                 pipeline = material->pipeline;
@@ -467,7 +470,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
                 }
                 if (pipelineIndex == numPipelines)
                 {
-                    pipelines[numPipelines++] = pipeline;
+                    pipelines[pipelineIndex] = pipeline;
+                    numPipelines++;
                 }
 
                 _rpBuildMeshAddTriangle(buildMesh, material, triangle->vertIndex[0], triangle->vertIndex[1],
@@ -505,9 +509,11 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 
     return geometry;
 }
-#endif
 
 #ifdef NONMATCHING
+/* (rw8) numTexCoordSets or the flags' texture bits set with if/else statements (28, 36), gsize's first assignment
+   sunk to just before the sizes (19), flags taken from format where used (38), the texture coordinate product's
+   order or brackets (18, same) */
 /* Draft, 18 instructions off under VC6 (rw3a): with the three tests nested and the RWERROR in the vertex count's else,
  * the body and its failure returns lay out as the original's (the shared return NULL after the RWERROR at the end,
  * which the malloc failures reach too). Left: the original reads numVerts into eax for the tests and from its slot
@@ -1010,7 +1016,13 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 /* bamateri.c's */
 void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
 
-/* Draft: the SDK's compiler (48 build 9044) inlined RpGeometryDestroy at every failure, but GeometryAnnihilate at only
+/* (rw8) Under VC6, with RpGeometryDestroy returning one result local: 0x4fa bytes against 0x540 (0x5a0 before), 55
+   instructions off (from 236). Only the bad material list version's failure differs: the original inlines
+   GeometryAnnihilate there and shares the RWERROR's RwErrorSet with the first version check; VC6 calls it (as at the
+   RpGeometryUnlock failure, where the original calls it too). GeometryAnnihilate static, __inline or static
+   __inline, RpGeometryDestroy with the result set in each arm, and the version test written positively change
+   nothing. The older notes below are cl 13's and 9044's.
+   Draft: the SDK's compiler (48 build 9044) inlined RpGeometryDestroy at every failure, but GeometryAnnihilate at only
    three of them, each calling RpGeometryLock rather than inlining it, and calls GeometryAnnihilate from the fourth (the
    _rpMaterialListStreamRead, plugin and RpGeometryUnlock failures). It also keeps four copies of the destroy where cl
    merges every identical one: the AddMorphTargets, prelight and morph target failures share one, the texture coordinate

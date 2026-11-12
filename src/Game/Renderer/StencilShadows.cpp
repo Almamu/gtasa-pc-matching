@@ -239,6 +239,8 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 326 bytes.
 // Same instructions, 326 bytes off: the original stores each vertex's colour right after its position, where cl sinks
 // the six colour stores below the positions, with the counters' updates in other places. Setting the colour before the
 // position, all positions before all colours, writing the buffers without sub_70F900 and sub_70F930, and moving i += 6

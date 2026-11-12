@@ -322,6 +322,7 @@ name,label
 ?ms_fTargetRadius@CTaskComplexWander@@2MB,unk_86fcb0
 ?ms_fTargetRadius@CTaskSimpleGoTo@@2MB,unk_86fc78
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iShootRecoverTime@CTaskComplexFollowNodeRouteShooting@@2HA,unk_8d2ef0
 ?ms_iShootTime@CTaskComplexFollowNodeRouteShooting@@2HA,unk_8d2eec
 ?ms_iStandStillTime@CTaskSimpleStandStill@@2HB,_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
@@ -357,6 +358,7 @@ __real@3d23d70b,unk_863244
 __real@3d800000,unk_858620
 __real@3e000000,unk_858c48
 __real@3e4ccccd,unk_858cc4
+__real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
 __real@3f15f880,unk_8700a4

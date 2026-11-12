@@ -53,7 +53,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 507180,src/Game/Audio/AudioEngine.cpp,?PlayPreloadedBeatTrack@CAudioEngine@@QAEXE@Z,matching,32,90,,,,
 5071a0,src/Game/Audio/AudioEngine.cpp,?StopBeatTrack@CAudioEngine@@QAEXXZ,matching,16,90,,,,
 5071b0,src/Game/Audio/AudioEngine.cpp,?GetBeatInfo@CAudioEngine@@QAEPAUtBeatInfo@@XZ,matching,32,90,,,,
-5071d0,src/Game/Audio/AudioEngine.cpp,?IsBeatInfoPresent@CAudioEngine@@QAEHXZ,matching,48,90,,,,
+5071d0,src/Game/Audio/AudioEngine.cpp,?IsBeatInfoPresent@CAudioEngine@@QAE_NXZ,matching,48,90,,,,
 507200,src/Game/Audio/AudioEngine.cpp,?PauseBeatTrack@CAudioEngine@@QAEXE@Z,matching,16,90,,,,
 507210,src/Game/Audio/AudioEngine.cpp,?IsAmbienceTrackActive@CAudioEngine@@QAEEXZ,matching,16,90,,,,
 507220,src/Game/Audio/AudioEngine.cpp,?StopAmbienceTrack@CAudioEngine@@QAEXE@Z,matching,80,90,,,,

@@ -7,6 +7,7 @@ name,label
 ??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE@XZ,_CTask_85A388__destructor
 ??1CEntitySeekPosCalculatorRadiusAngleOffset@@QAE@XZ,_859DC4__destructor_2
 ??_7?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@6B@,__vt__CTask_85A388
+??_7CTaskSimpleCarDriveTimed@@6B@,_ZTV24CTaskSimpleCarDriveTimed
 ??_C@_0BL@EFEFJPNB@COMMAND_TASK_LOOK_AT_COORD?$AA@,aCommand_task_2
 ??_C@_0BM@BLCIAJME@COMMAND_TASK_CHAT_WITH_CHAR?$AA@,aCommand_task_c
 ??_C@_0BM@FEBJLAPE@COMMAND_TASK_LOOK_AT_OBJECT?$AA@,aCommand_task_1
@@ -79,6 +80,8 @@ name,label
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_effects@CScripted2dEffects@@2PAVC2dEffect@@A,unk_c3ab00
+?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
+?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_fTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@2MB,unk_85a40c
 ?ms_iActiveSequence@CTaskSequences@@2HA,_ZN14CTaskSequences18ms_iActiveSequenceE
 ?ms_iDesiredMoveState@CPedIntelligence@@2HA,_ZN16CPedIntelligence20ms_iDesiredMoveStateE
