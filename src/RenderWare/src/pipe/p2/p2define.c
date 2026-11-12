@@ -9,7 +9,7 @@ static P2MemoryLimits gMemoryLimits;
 
 /* FAKEMATCH (#475): static in Android and the SDK's p2define.obj, but a draft, and the matching build can't declare a
  * static it doesn't define */
-RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
+static RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
 
 void *StalacTiteAlloc(RwUInt32 size)
 {
@@ -249,7 +249,7 @@ static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numCl
 }
 #endif
 
-RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add)
+static RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add)
 {
     RxNodeDefinition *result;
     RxNodeDefinition *source;
