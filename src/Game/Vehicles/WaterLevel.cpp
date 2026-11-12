@@ -857,6 +857,10 @@ static float MultX[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f};
 static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) The original reads 0.577 at 872004 in the file's own .rdata, which the shading's factored
+// multiply reads too. A function-local `static const float` for it loads it first in the x term as the original does,
+// but then in y and z too (8 bytes): cl gives the three terms one order, literal or static const, in any factor order,
+// where the original has z * c and y * c, then c * x. Mixing literal and static const terms was worse (8-16).
 // the highlight's dot product written out with its products in parentheses, as otherwise cl factors it into
 // (x + y + z) * 0.577 as it does the shading's; still 4 bytes off: the original loads 0.577 before the x component
 // (`fld c; fmul [esi]`), where cl loads x first whichever way the product is written. A named light vector, a local

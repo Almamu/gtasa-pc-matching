@@ -84,7 +84,8 @@ RwInt32 RpUVAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation)
 {
     RwInt32 size;
 
-    /* FAKEMATCH (#523): one expression, which cl folds into a single lea where the game adds the 4 first */
+    /* FAKEMATCH (#523): one expression, which cl folds into a single lea where the game adds the 4 first (VC6 too:
+       Android's single return is 14 bytes off) */
     size = _rpUVAnimCustomDataStreamGetSize((const _rpUVAnimCustomData *)animation->customData) + sizeof(RwInt32);
     size += animation->numFrames * (sizeof(RwReal) + sizeof(RpUVAnimKeyFrameData) + sizeof(RwInt32));
 

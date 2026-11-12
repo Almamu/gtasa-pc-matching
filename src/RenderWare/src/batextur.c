@@ -214,8 +214,8 @@ RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, 
     return TRUE;
 }
 
-/* Draft (zsrv's rwp2a holds its row), compiled in the matching build, though its asm is what's linked, as the original
-   inlines it into TextureDefaultMipmapRead and TextureDefaultRead. It matches in this form, standalone and inlined. */
+/* The original also inlines it into TextureDefaultMipmapRead and TextureDefaultRead. It matches in this form, standalone
+   and inlined. */
 RwTexture *RwTextureCreate(RwRaster *raster)
 {
     RwTexture *texture;

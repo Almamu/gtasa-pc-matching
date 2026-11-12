@@ -117,6 +117,8 @@ static void ApplyAnimTextureMatrix(RwUInt32 stage, const RwMatrix *matrix)
 }
 
 #ifdef NONMATCHING
+/* (ntiny, 2026-11-12) Also no change: uvAnim set to NULL in each branch instead of at its declaration (293-299
+   bytes), matFXData declared at the top, either way round. */
 /* One instruction's place, still so under VC6: the original copies the effect data to ebx (uvAnim) before reading the
    base transform through it, where cl reads the transform through eax first and copies after. Loading the transform
    into a local, nested ifs, testing uvAnim in an if of its own, or initialising uvAnim apart give the same; so do

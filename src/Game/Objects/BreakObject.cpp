@@ -312,6 +312,7 @@ void BreakObject_c::SetGroupData(RwMatrix *objMat, RwV3d *vel, float error)
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) Also no change: the loop counters shared (`int32 i, j;` at the top, in each combination).
 // four bytes: in the first loop the original's addresses are [esi + eax + 0x4e], with the group's offset as the base, and
 // this gives [eax + esi + 0x4e]. The second loop agrees. Other indexing forms, an unsigned j, a separate j, swapping the
 // comparison and a copy of the new's result didn't help

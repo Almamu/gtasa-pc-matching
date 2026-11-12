@@ -982,7 +982,7 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
     RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), setGrassMaterial, &color);
 }
 
-// A draft, kept out of NONMATCHING's #ifdef with what calls it: see loadGrassModelSet. 29 bytes differ, all in the triangles:
+// A draft, kept out of NONMATCHING's #ifdef as loadGrassModelSet calls it. 29 bytes differ, all in the triangles:
 // the original loads pGeometry's into eax and walks it in the loop (esi), with the new geometry's at [esp + 14h], where this
 // loads and walks the new geometry's. The counts and the texture coordinates in this order took it from 57 bytes. Tried
 // (gc7): the two triangle locals the other way round, declared ahead of either earlier memcpy or between them, the
@@ -1025,7 +1025,9 @@ static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
     return pAtomic;
 }
 
-static bool8 setGeometryPreLitLum(RpGeometry *pGeometry, RwRGBA color)
+// The colour is a CRGBA by value: a parameter of a class with a destructor keeps cl from inlining this into
+// loadGrassModelSet, which calls it as the original does (with an RwRGBA it inlines it)
+static bool8 setGeometryPreLitLum(RpGeometry *pGeometry, CRGBA color)
 {
     if (!(RpGeometryGetFlags(pGeometry) & rpGEOMETRYPRELIT))
         return false;
@@ -1046,9 +1048,8 @@ static bool8 setGeometryPreLitLum(RpGeometry *pGeometry, RwRGBA color)
     return true;
 }
 
-// A draft, kept out of NONMATCHING's #ifdef as CPlantMgr::Initialise, which matches, has to see it to pass ppAtomics and ppNames in
-// ecx and eax. It's what calls the static functions above it too. The original keeps ppAtomics in ebx and has a frame 4 bytes smaller,
-// as it copies ppAtomics into no slot, and inlines the rest: this is 0x3d bytes longer.
+// CPlantMgr::Initialise passes ppAtomics and ppNames in ecx and eax. The geometry keeps its prelit colours (set to white
+// here) and drops its normals and lighting, as the mask the original clears (0x30) says.
 static bool8 loadGrassModelSet(RpAtomic **ppAtomics, const char **ppNames)
 {
     char path[128];
@@ -1066,7 +1067,7 @@ static bool8 loadGrassModelSet(RpAtomic **ppAtomics, const char **ppNames)
 
         RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
         RpGeometryLock(pGeometry, rpGEOMETRYLOCKALL);
-        RpGeometrySetFlags(pGeometry, (RpGeometryGetFlags(pGeometry) & ~(rpGEOMETRYMODULATEMATERIALCOLOR | rpGEOMETRYPRELIT)) | rpGEOMETRYMODULATEMATERIALCOLOR);
+        RpGeometrySetFlags(pGeometry, (RpGeometryGetFlags(pGeometry) & ~(rpGEOMETRYNORMALS | rpGEOMETRYLIGHT)) | rpGEOMETRYMODULATEMATERIALCOLOR);
         RpGeometryUnlock(pGeometry);
 
         setGeometryPreLitLum(pGeometry, CRGBA(255, 255, 255, 255));

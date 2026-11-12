@@ -116,6 +116,9 @@ void CDarkel::Update()
 }
 
 #ifdef NONMATCHING
+// (ntiny, 2026-11-12) Also no change: `HUD_Y(148.0f) + 20.0f * (screenHeight / 448.0f)`, casts on
+// GetYPosBasedOnHealth's constant arguments, PlayerInFocus in a local (381 bytes), fTimeY's inner HUD_Y bracketed (7
+// bytes).
 // The same but for one swap: for the kills line, the original has faddp and then the push ecx that makes room for the
 // float argument, where this has push ecx first. Writing the scale as RsGlobal.screenHeight / 448.0f instead of HUD_Y(1.0f)
 // moves the faddp ahead of the mov dl of PlayerInFocus instead, so it's scheduling. Tried a local for the sum, the terms
