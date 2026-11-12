@@ -115,11 +115,7 @@ public:
     virtual void Add(const CRect &unclippedRect);  // vtable 1
     virtual void Remove();  // vtable 3
     void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
-    // Android's inlines; the other two are only declared here (their copies, 6d09c0 and 59f020, are Vehicle.cpp's and
-    // Object.cpp's), which also keeps CShopping::LoadStats (49b6a0) in its symbol-number window
-    void SetTypeVehicle();
     void SetTypePed();  // inline in Android; defined in Ped.cpp, where its copy is
-    void SetTypeObject();
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6

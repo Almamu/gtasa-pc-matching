@@ -549,7 +549,6 @@ public:
     CTask *GetTempTaskEventResponse() const;
     void SetPedDecisionMakerType(const int iType);
     int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
-    int GetPedDecisionMakerTypeInGroup() const;
     void AddTaskSecondaryFacialComplex(CTask *pTask)
     {
         m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
@@ -624,9 +623,6 @@ public:
     bool IsInHearingRange(const CVector &vTarget) const;
     bool IsInSeeingRange(const CVector &vTarget) const;
     int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
-    // Android's declaration; with it, CCam::ProcessArrestCamOne (518500) stays in its symbol-number window
-    // (symptom 2026-11-12-1240)
-    int GetMaxNumVehiclesInRange() const;
     CCollisionEventScanner *GetCollisionScanner();  // inline, defined where its copy is (PedFight.cpp, 5f0040)
     float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     bool FindRespectedFriendInInformRange();

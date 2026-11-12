@@ -58,12 +58,6 @@
 #include "../Weapons/Weapon.h"
 #include "../skeleton/skeleton.h"
 
-// CPed's inline (Android's Ped.h), defined where its copy is (479d10)
-inline bool CPed::IsWearingGoggles()
-{
-    return m_pGogglesClump != NULL;
-}
-
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
@@ -801,7 +795,8 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 
         if (ScriptParams[1])
         {
-            if (pPed->IsWearingGoggles())
+            // Android's IsWearingGoggles(): declaring it in Ped.h moves CTrain::AddNearbyPedAsRandomPassenger's frame
+            if (pPed->m_pGogglesClump != NULL)
             {
                 if (pPed->GetPedIntelligence()->GetTaskPrimary() == NULL)
                 {
