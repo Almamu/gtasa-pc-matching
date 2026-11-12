@@ -768,7 +768,6 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
     }
 }
 
-/* Draft: 0x2f bytes short. The original computes the scale differently around the orthonormal test */
 const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
 {
     RwMatrix *matrix;
@@ -791,7 +790,7 @@ const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
         RwV3d *right, *up, *at;
 
         matrix = RwFrameGetLTM(frame);
-        RwV3dTransformPoints(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, 1, matrix);
+        RwV3dTransformPoint(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, matrix);
 
         if (rwMatrixTestFlags(matrix, rwMATRIXTYPEORTHONORMAL) != rwMATRIXTYPEORTHONORMAL)
         {
@@ -803,18 +802,15 @@ const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
             atomicYScale2 = RwV3dDotProduct(up, up);
             atomicZScale2 = RwV3dDotProduct(at, at);
 
-            atomicScale2 = (atomicYScale2 >= atomicZScale2) ? atomicYScale2 : atomicZScale2;
-            atomicScale2 = (atomicXScale2 >= atomicScale2) ? atomicXScale2 : atomicScale2;
+            atomicScale2 = RwRealMax3(atomicXScale2, atomicYScale2, atomicZScale2);
             rwSqrt(&atomicScale, atomicScale2);
 
-            atomicScale = atomicScale * atomic->boundingSphere.radius;
+            atomic->worldBoundingSphere.radius = atomicScale * atomic->boundingSphere.radius;
         }
         else
         {
-            atomicScale = atomic->boundingSphere.radius;
+            atomic->worldBoundingSphere.radius = atomic->boundingSphere.radius;
         }
-
-        atomic->worldBoundingSphere.radius = atomicScale;
 
         rwObjectSetPrivateFlags(atomic, rwObjectGetPrivateFlags(atomic) & ~rpATOMICPRIVATEWORLDBOUNDDIRTY);
     }
