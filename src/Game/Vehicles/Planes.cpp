@@ -903,6 +903,10 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 // parentheses (cl reorders a flat sum whatever its order, as the product in 2026-11-11-1503). The propeller loop is
 // written with the break the original tests (`cmp edi, 0Ch`): Android's while loop gives a pointer walk.
 // (nvh2) The angles written as DEGTORAD(PLANE_..._ANGLE) change nothing (51 instructions).
+// (du6, 2026-11-12) VC10 against Steam's 6fe1c0 (likely): there too the x term of the skirt's DotProducts loads the
+// other vector first (`fld [esi + 44h]; fmul [ecx + 10h]` in Steam's where VC10 gives the reverse), for GetForward as
+// well as GetRight, and the MAX/MIN expansions come in another order. Android's DotProduct(m_vecMoveSpeed, GetRight())
+// is 4 instructions worse in cl 13; Android's `fRate * z` blends give cl 13 and VC10 the same bytes as these.
 void CPlane::PreRender()
 {
     int32 alpha = 255;

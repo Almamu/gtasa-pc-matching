@@ -1484,6 +1484,12 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// VC10 against Steam's 76e1d0 (du6, 2026-11-12): from 1,590 bytes to 993 with three changes the compact exe's bytes
+// agree with too: the lock-on target read first with the hit entity as the fallback (`mov ebp, [ebx + 71Ch]` /
+// `test` / `jne` / `mov ebp, esi`), `pHitPed == pThisPed` (`cmp esi, ebp`), and Android's `* 180.0f / PI` for both
+// angles of incidence, which VC10 keeps as fmul and fdiv where cl 13 folds them into radToDeg either way. What's left in
+// VC10: CMaths::Min inlined in Steam's (called in ours and in the compact exe), and fShootForce * the normal loading
+// fShootForce first. cl 13's frame is unchanged.
 void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
                              CColPoint *pColPoint, int nIncrementalHit)
 {
@@ -1527,9 +1533,9 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 if (pEntity->GetIsTypePed())
                 {
                     CPed *pPed = (CPed *)pEntity;
-                    CEntity *pTestEntityHealth = pHitEntity;
-                    if (pPed->GetWeaponLockOnTarget())
-                        pTestEntityHealth = pPed->GetWeaponLockOnTarget();
+                    CEntity *pTestEntityHealth = pPed->GetWeaponLockOnTarget();
+                    if (pTestEntityHealth == NULL)
+                        pTestEntityHealth = pHitEntity;
 
                     if (pTestEntityHealth->GetIsTypePed() && ((CPed *)pTestEntityHealth)->m_nHealth > 0.0f)
                         bValidShot = true;
@@ -1575,7 +1581,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 !pThisPed->IsPlayer())
                 return;
 
-            if (pThisPed == pHitPed)
+            if (pHitPed == pThisPed)
                 return;
 
             bool8 damageEventAccepted = true;
@@ -1586,7 +1592,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * RADTODEG;
+                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1777,7 +1783,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * RADTODEG;
+                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
