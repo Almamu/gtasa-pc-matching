@@ -18,6 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a490,src/Game/Control/script10.cpp,?Clone@CTaskSimpleSetCharDecisionMaker@@UBEPAVCTask@@XZ,matching,96,90,837df0,32,cc,837df0
 46a4f0,src/Game/Control/script10.cpp,?GetTaskType@CTaskSimpleSetCharDecisionMaker@@UBEHXZ,matching,16,90,,,,
 46a500,src/Game/Control/script10.cpp,?MakeAbortable@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
+46a510,src/Game/Control/script10.cpp,?GetProgress1@CTaskComplexUseSequence@@QBEHXZ,matching,16,90,,,,
 46a520,src/Game/Control/script10.cpp,?SetProgress@CTaskComplexUseSequence@@QAEXHH@Z,matching,32,90,,,,
 46a540,src/Game/Control/script10.cpp,?CustomCarPlatingAvailable@CVehicleModelInfo@@QAEEXZ,matching,16,90,,,,
 46a550,src/Game/Control/script10.cpp,?SetCustomCarPlateDesign@CVehicleModelInfo@@QAEXE@Z,matching,16,90,,,,

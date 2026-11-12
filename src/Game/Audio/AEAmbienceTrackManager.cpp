@@ -87,6 +87,8 @@ enum eAmbienceStreams
     AMBIENCE_STREAM,
 };
 
+CAEAmbienceTrackManager AEAmbienceTrackManager;
+
 void CAEAmbienceTrackManager::Service(int TrackPlayTime)
 {
     int PlayTime, StreamIndex;

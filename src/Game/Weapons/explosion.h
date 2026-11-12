@@ -65,5 +65,3 @@ public:
     static void RemoveAllExplosionsInArea(CVector Centre, float Radius);
 };
 
-// static in the original: its definition needs a dynamic initialiser, as CVector has a constructor
-extern CExplosion gaExplosion[16];

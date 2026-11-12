@@ -228,4 +228,6 @@ public:
     static float GetAmbientBlue_BeforeBrightness();
     static Int16 GetLightShadowStrength() { return m_CurrentColours.m_nLightShadowStrength; }
     static Int16 GetPoleShadowStrength() { return m_CurrentColours.m_nPoleShadowStrength; }
+    static float GetFarClip() { return m_CurrentColours.m_fFarClip; }
+    static float GetFogStart() { return m_CurrentColours.m_fFogStart; }
 };
