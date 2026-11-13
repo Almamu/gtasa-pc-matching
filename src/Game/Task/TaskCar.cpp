@@ -1902,9 +1902,6 @@ CTask *CTaskComplexEnterBoatAsDriver::CreateSubTask(const int iSubTaskType) cons
 
 const int CTaskComplexStealCar::ms_iStealCarTime = 10000;
 
-CTask *CTaskComplexStealCar::Clone() const { return new CTaskComplexStealCar(m_pTargetVehicle); }
-int CTaskComplexStealCar::GetTaskType() const { return CTaskTypes::TASK_COMPLEX_STEAL_CAR; }
-
 CTaskComplexStealCar::CTaskComplexStealCar(CVehicle *pTargetVehicle)
     : m_pTargetVehicle(pTargetVehicle),
       m_timer(),

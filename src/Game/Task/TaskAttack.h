@@ -47,9 +47,7 @@ public:
         p->m_bAimImmediate = m_bAimImmediate;
         return p;
     }
-    // FAKEMATCH (#1157): inline in Android, so TaskAttack.cpp defines it. Re-tested 2026-11-13: with the four bodies
-    // here, Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 break (13 bytes); 4c2610 no longer minds them
-    virtual int GetTaskType() const;  // vtable 5
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GUN_CTRL; }  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
     void SetAimImmediate(const bool b) { m_bAimImmediate = b; }
@@ -406,9 +404,7 @@ public:
     {
         return new CTaskSimpleFightingControl(m_pTargetEntity, m_fAttackAngle, m_fAttackRange);
     }
-    // FAKEMATCH (#1157): inline in Android, so TaskAttack.cpp defines it. Re-tested 2026-11-13: with the four bodies
-    // here, Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 break (13 bytes); 4c2610 no longer minds them
-    virtual int GetTaskType() const;  // vtable 5
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_FIGHT_CTRL; }  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
     void SetAttackOffset(float fAngle, float fRange)
@@ -641,9 +637,7 @@ public:
         p->m_bAimImmediate = m_bAimImmediate;
         return p;
     }
-    // FAKEMATCH (#1157): inline in Android, so TaskAttack.cpp defines it. Re-tested 2026-11-13: with the four bodies
-    // here, Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 break (13 bytes); 4c2610 no longer minds them
-    virtual int GetTaskType() const;  // vtable 5
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_ARMED; }  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
@@ -943,9 +937,7 @@ public:
         p->m_bFromScriptCommand = m_bFromScriptCommand;
         return p;
     }
-    // FAKEMATCH (#1157): inline in Android, so TaskAttack.cpp defines it. Re-tested 2026-11-13: with the four bodies
-    // here, Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 break (13 bytes); 4c2610 no longer minds them
-    virtual int GetTaskType() const;  // vtable 5
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY; }  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
     static void FinishAnimGangDriveByCB(CAnimBlendAssociation *pAnim, void *pData);
