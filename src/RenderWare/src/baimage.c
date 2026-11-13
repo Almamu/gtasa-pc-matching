@@ -659,7 +659,13 @@ RwImage *RwImageRead(const RwChar *imageName)
 
 static RwUInt8 *ImageGetScratchMem(RwInt32 size);
 
-/* (rw6b) Also unchanged: fullname + pathElementLength, a cast of it, a size_t count; the memcpy's return value + the
+/* VC6 log (rwl2): no logged stage decides it. ImageGetScratchMem stays a call (this function's size is 300 against a
+   budget of 1000) and the allocator gives the original's registers to every variable (fullname ebx, pathElementLength
+   ebp, pathElement esi). The sum fullname + pathElementLength isn't an allocator node at all: whether it's an
+   `add ebp, ebx` scheduled inside the inlined memcpy (the original) or a later `lea ecx, [ebx + ebp]` is the code
+   generator's and the scheduler's choice, which VC6's log doesn't cover. `pathElementLength + fullname` is identical;
+   memcpy's return value + the length is 42 lines off, rwstrncpy 172.
+   (rw6b) Also unchanged: fullname + pathElementLength, a cast of it, a size_t count; the memcpy's return value + the
    length and rwstrncpy are worse */
 /* Compiled in the matching build, though not linked, so that it and ImageGetScratchMem can be static.
    The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
