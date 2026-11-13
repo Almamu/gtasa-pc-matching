@@ -1065,6 +1065,21 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (t34, 2026-11-13) 592 bytes off now, and 17 instructions of a sequence diff where there were 193 (6 of the 17 are
+// only unlinked relocations). CamPos starts as a copy of Offset and the target is added after (`CVector CamPos =
+// Offset; CamPos += CVector(...)`): the original copies Offset's three stores into CamPos's slot and adds the
+// target's x straight from the global, and that gives its 0x84 frame and every slot but one. The sine is multiplied
+// by CosPitch before the distance: `(CMaths::Sin(h) * CosPitch) * dist`. Left: (1) the 15.0 arm's place (ch12's
+// note below); (2) in `CamPos += target` the y and z sums take CamPos's member as the fld operand where the original
+// takes the target's: a symbol-number tie in the commute log (CamPos+4 $559 against $T+4 $555, z $561/$557, while x's
+// $486/$484 already go the original's way); CamPos(Offset), CamPos declared at the top or assigned, and pEntity's
+// NULL moved changed nothing; (3) `Dir * 0.25f`'s z: the original stores it into Dir.z ([esp+2c]) and reads it back,
+// where ours uses the temporaries' slot. `Dir *= 0.25f; CamPos += Dir;` stores it there, but Dir's two more
+// references then pack Dir's slot before Right's, so the first block's FindPlayerCoors temporary moves to Right's slot
+// and Forward and Right swap (33 instructions). `frame-model.py whatif` gives the original's whole frame with Dir at
+// 2 references fewer (or 1 fewer and Right 1 more); Offset reused for the direction, `Dir = Dir * 0.25f`,
+// `0.25f * Dir` and `CamPos = CamPos + Dir * 0.25f` don't. The function has no arguments, so T3's dead argument slots
+// don't come into it.
 // Draft, 759 bytes off: the frame is 12 bytes bigger than the original's (0x90 against 0x84) and its slots are laid
 // out differently (the original has the two mouse amounts at 0x28 and 0x18, the CColPoint at the top, three vectors
 // under it and a temporary at the bottom), and the camera offset's three products go through temporaries in another
@@ -1131,10 +1146,10 @@ void CReplay::ProcessLookAroundCam()
             RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
             RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
             CEntity *pEntity = NULL;
-            CVector Offset(CMaths::Sin(unk_97fadc) * CosPitch * unk_97fad4, CMaths::Cos(unk_97fadc) * CosPitch * unk_97fad4,
+            CVector Offset((CMaths::Sin(unk_97fadc) * CosPitch) * unk_97fad4, (CMaths::Cos(unk_97fadc) * CosPitch) * unk_97fad4,
                            CMaths::Sin(unk_97fad8) * unk_97fad4);
-            CVector CamPos;
-            CamPos = CVector(unk_97f678, unk_97f674, unk_97f670) + Offset;
+            CVector CamPos = Offset;
+            CamPos += CVector(unk_97f678, unk_97f674, unk_97f670);
             CColPoint ColPoint;
             if (CWorld::ProcessLineOfSight(CVector(unk_97f678, unk_97f674, unk_97f670), CamPos, ColPoint, pEntity, true,
                                            false, false, false, false, true, true, false))
