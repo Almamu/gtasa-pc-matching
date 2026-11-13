@@ -3499,9 +3499,9 @@ void CAutomobile::HydraulicControl()
                 fNewUpper = fStdUpper + (fJackedUpper - fStdUpper) * fControlArray[i];
                 fNewLength = fStdLength + (fJackedLength - fStdLength) * fControlArray[i];
 
-                // FAKEMATCH (#1227): this loop's local gives the four loops' products the original's operand orders
-                float fOldExtension = m_aWheelRatios[i] * m_fLineLength[i];
-                aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - fOldExtension;
+                // the bracketed product is one more paren node, which renumbers C2's pointer temporaries: the four
+                // loops' products order their two member reads by those numbers mod 4 (the commute log)
+                aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - (m_aWheelRatios[i] * m_fLineLength[i]);
 
                 pModelInfo->GetWheelPosn(i, posn, false);
 
