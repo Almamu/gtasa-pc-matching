@@ -471,6 +471,13 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // With GetRandomNumberInRange(0, 100) forced out of line (`true &&`, not kept) and these, the mnemonics differ in
 // about 100 lines where they did in 146. Its weight is the same 56 with the loop's body in an `if` for the continue,
 // with the replay test wrapping the loop, and with both.
+// (ch14, 2026-11-13) By the weight's formula (symptom 2026-11-13-0801) the call's block has frequency 0.52 of the
+// function's top (weighted 56 for early 43) and the original's verdict needs 0.316 or less: one more `if` level or
+// early exit ahead of the call. Each level is worth about 0.63 here whatever it tests: without the replay return or
+// without the continue the weight is 46, and `if (1)` in place of the teargas or the time test leaves it at 56, so
+// only the count of levels matters. Unchanged at 56: the three tests as one `&&`, as two, the call's result in a
+// local, `!(type != TEARGAS)`, `== false` in the continue, the time test as a sum or a signed difference, the outer
+// loop as a while, and the water, owner and elasticity tests taken away. No level the asm doesn't show was found
 void CProjectileInfo::Update()
 {
     if (CReplay::Mode == 1)

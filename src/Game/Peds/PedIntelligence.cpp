@@ -3460,6 +3460,14 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
 // (md1, 2026-11-12) The constructor's cost78 stays 108 (early 50 here, 99 in CloneEditable) with its members set in the
 // initialiser list or the `-1` test on the parameter rather than the member; the original calls Hate's constructor
 // (420e70) out of line too, as cl does (weighted 107 and 170), so only BadlyLit's site differs.
+// (ch14, 2026-11-13) By the weight's formula (symptom 2026-11-13-0801) the frequencies here are 0.18 of the function's
+// top in a case, 0.09 in the light test and 0.047 in its else-if, where BadlyLit's constructor is. Every other verdict
+// is the original's (the three plain constructors 43 and SeenCop's 72, inlined; Hate's 107 and 170, called), so the
+// frequencies look right, and at 0.047 a callee inlines only under early 14, as the weight would need early 9. Ours
+// is 50, more than the empty constructors' 17, so the original's constructor can't have been scored as this one.
+// Measured: the `-1` test on the parameter, an initialiser list, both (50); an if and else (48); the position
+// through m_pAcquaintancePed (51); the zero vector as a named local, a `default: break;` (385). With Hate's case as
+// `default:` it's 90, and without the `else` 214: no place in a five-label switch gets early 50 under 74
 bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iAcquaintanceType, CPed *pAcquaintancePed)
 {
     bool bAdded = false;
