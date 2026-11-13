@@ -116,6 +116,7 @@ public:
     virtual void Remove();  // vtable 3
     void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
     void SetTypePed();  // inline in Android; defined in Ped.cpp, where its copy is
+    void SetTypeObject() { m_info.nType = ENTITY_TYPE_OBJECT; }
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6

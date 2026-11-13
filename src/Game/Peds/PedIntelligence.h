@@ -606,7 +606,6 @@ public:
         m_eventScanner.m_acquaintanceScanner.SetActivationState(bActivatedEverywhere, bActivatedInVehicle,
                                                                 bActivatedDuringScriptCommands);
     }
-    CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
     void SetTaskDuckSecondary(uint16 nTime);
     class CTaskSimpleHoldEntity *GetTaskHold(bool bIgnoreCheckingForSimplestActiveTask) const;
