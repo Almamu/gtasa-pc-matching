@@ -2498,6 +2498,14 @@ void CWorld::RemoveStaticObjects()
 // reference, or six floats and the index as a float; `__noop(...)` with them; a dead `(posn - posn2).Magnitude()`. One
 // `posn` and `mi` assigned in the loops with `if (bDebug) Dbg(&posn, &mi);` after both loops keeps every store (0x81
 // bytes) but with `movsx` in the inner loop: an address-taken index isn't hoisted, and GetModelIndex is signed here.
+// (ch25, 2026-11-13) The empty variadic `CDebug::DebugLog` (Debug.h, as Profile.cpp uses it) is a natural thing to
+// have here, so it was tried: `CDebug::DebugLog("..", &posn)` after each copy keeps the vector's stores with nothing
+// else bent (one `posn` assigned in both loops: one 12-byte slot, 46 instructions against 44), where the vector or
+// its members by value, or the index by value or through a `const int32 &` helper, leave nothing. But it isn't the
+// form: with an address handed on, cl reloads `pNode->GetNextPtr()` after the inner loop (mov esi, [esi+4]), and the
+// original keeps the first load in esi across it (mov ecx, esi), as the draft with every store gone does. So the
+// original's stores are to locals cl knew nothing else could reach, the index's store among them (hoisted to the
+// inner loop's pre-header as an assignment, not worked out there and stored each time round as `&mi` gives).
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();

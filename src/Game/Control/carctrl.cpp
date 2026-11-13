@@ -5595,6 +5595,14 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (ch25, 2026-11-13) The lane change is an if/else here (`if (GetRandomTrueFalse()) NewLane++; else NewLane--;`), where
+// Android adds `GetRandomTrueFalse() ? 1 : -1`: the original loads NewLane, branches on the random number and has an
+// `inc al` and a `dec al` arm (42e978), where the sum gave setl, setne and a lea. 358 differing instructions of a
+// sequence diff to 343. ch23's count-lowering variant (`NewLane = MAX(0, LanesToChooseFrom - 1)` as an assignment and
+// an `if`, 461 to 449) is not the form: the original has the MAX's branchless xor, test, setl, dec, and (42e9cf), as
+// this does. Measured from here and not kept: the two flags' `= false` the other way round, FromNode and CurrNode
+// declared or assigned the other way round (no change, or worse); a loop counter of its own for the second and third
+// loops (343 to 292, all of it stack offsets: the instructions with offsets masked don't move).
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -5886,7 +5894,10 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
             {
                 pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + 4;
 
-                pVehicle->AutoPilot.NewLane += CGeneral::GetRandomTrueFalse() ? 1 : -1;
+                if (CGeneral::GetRandomTrueFalse())
+                    pVehicle->AutoPilot.NewLane++;
+                else
+                    pVehicle->AutoPilot.NewLane--;
             }
         }
 

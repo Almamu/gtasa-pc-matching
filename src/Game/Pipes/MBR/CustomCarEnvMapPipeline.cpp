@@ -795,6 +795,9 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (ch25, 2026-11-13) ch23's variant with `transScale.y = 0.0f;` ahead of `transScale.x = 0.0f;` in either block (154 to
+// 153 differing instructions) is not the form: the original stores x and then y in both (mov [esp+44h], 0; mov
+// [esp+48h], 0 at 5d9b67 and 5d9cdb), as this does.
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;
