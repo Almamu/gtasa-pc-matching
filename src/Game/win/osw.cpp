@@ -1438,7 +1438,7 @@ static char **CommandLineToArgv(char *cmdLine, int *argCount)
             inString = !inString;
         }
 
-        if (((RwUInt8)cmdLine[i] <= ' ' && !inString) || i == len)
+        if ((cmdLine[i] <= ' ' && !inString) || i == len)
         {
             if (inArg)
             {
@@ -1468,7 +1468,7 @@ static char **CommandLineToArgv(char *cmdLine, int *argCount)
             inString = !inString;
         }
 
-        if (((RwUInt8)cmdLine[i] <= ' ' && !inString) || i == len)
+        if ((cmdLine[i] <= ' ' && !inString) || i == len)
         {
             if (inArg)
             {

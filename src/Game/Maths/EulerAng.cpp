@@ -8,9 +8,8 @@
 #define EulRepYes 1
 #define EulParEven 0
 #define EulParOdd 1
-// unsigned, as the original zero-extends what it reads from them; Android, where char is unsigned, can't tell
-static const unsigned char EulSafe[] = "\000\001\002\000";
-static const unsigned char EulNext[] = "\001\002\000\001";
+#define EulSafe "\000\001\002\000"
+#define EulNext "\001\002\000\001"
 // unpack an order: inner axis i, parity n, repetition s, frame f, and the other axes j, k (and h)
 #define EulGetOrd(ord, i, j, k, h, n, s, f) \
     { \

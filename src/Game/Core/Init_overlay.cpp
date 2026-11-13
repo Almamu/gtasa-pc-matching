@@ -1482,8 +1482,8 @@ void CPopulation::LoadCarGroups()
 // GetHitLevel and GetHitSound sit before LoadMeleeData, which calls them
 uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
 {
-    // the first character is read once, unsigned: the original zero-extends it for the multi-character compares
-    uint8 FirstChar = pString[0];
+    // the first character is read once: the original zero-extends it for the multi-character compares
+    char FirstChar = pString[0];
 
     if (FirstChar == 'H')
         return MHIT_LEVEL_HIGH;

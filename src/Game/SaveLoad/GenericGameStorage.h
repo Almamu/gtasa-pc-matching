@@ -197,9 +197,8 @@ public:
     UInt32 Month;
     UInt32 Year;
     CDate();
-    // PC's fields are unsigned bytes (movzx), where Android's ARM char is unsigned anyway
-    void PopulateDateFields(const UInt8 &SecPara, const UInt8 &MinPara, const UInt8 &HourPara, const UInt8 &DayPara,
-                            const UInt8 &MonthPara, const short YearPara);
+    void PopulateDateFields(const char &SecPara, const char &MinPara, const char &HourPara, const char &DayPara,
+                            const char &MonthPara, const short YearPara);
     bool operator<(const CDate &RhsDate) const;
     bool operator>(const CDate &RhsDate) const;
     bool operator==(const CDate &RhsDate) const;

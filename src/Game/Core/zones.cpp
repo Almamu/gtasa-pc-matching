@@ -372,10 +372,9 @@ void CTheZones::CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float New
 
     NameLength = strlen(pNewInfoLabel);
 
-    // FAKEMATCH (#619): the original compares unsigned, and the casts are one way of getting that
     for (loop = 0; loop < NameLength; loop++)
     {
-        if ((UInt8)pNewInfoLabel[loop] >= 'a' && (UInt8)pNewInfoLabel[loop] <= 'z')
+        if (pNewInfoLabel[loop] >= 'a' && pNewInfoLabel[loop] <= 'z')
             pNewInfoLabel[loop] -= 32;
     }
 
@@ -386,7 +385,7 @@ void CTheZones::CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float New
 
     for (loop = 0; loop < NameLength; loop++)
     {
-        if ((UInt8)pTextLabel[loop] >= 'a' && (UInt8)pTextLabel[loop] <= 'z')
+        if (pTextLabel[loop] >= 'a' && pTextLabel[loop] <= 'z')
             pTextLabel[loop] -= 32;
     }
 

@@ -23,7 +23,7 @@ REPO = "Almamu/gtasa-pc-matching"
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
 LABEL = "decomp-chunk"
 AREAS = {"Game": "game", "RenderWare": "renderware"}
-FLAGS = {"Game": "`/O2`", "RenderWare": "`/O2 /G5`"}
+FLAGS = {"Game": "`/O2 /J`", "RenderWare": "`/O2 /G5`"}
 LABEL_COLOUR = "1d76db"
 FUNCLET = "eh_"
 # GitHub takes 65536 characters
