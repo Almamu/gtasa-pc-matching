@@ -440,16 +440,11 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, CE
     return ComputeRouteRoundEntityBoundingBox(ped, ped.GetPosition(), entity, vTargetPos, route, iForceDirection);
 }
 
-// (ddiff, 2026-11-13) Android declares the same locals, and so do the bounding-box helpers inlined here. `CVector vDir;
-// vDir = v1 - v0;` for the second path's vDir alone gives 367 -> 288 normalised instructions (the first path's alone,
-// or both, are worse), so it acts as a count, like the 7-unused-locals hit.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CPointRoute::Get (5f1380) for this function,
-// so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// Not gone through yet. (gd1) 0x1c35 bytes against 0x1c60, with every call in place: what's off from +34 on is the
-// frame (fInitialPedRadius at 74h where cl puts it at A0h, the ped's z kept at 58h where cl has 2Ch, ds one slot
-// lower in ours), and the first loop's start-side DotProduct summed x, y, z where the original sums z, y, x
-// (bracketing that call gives z, y, x but leaves the x term's operands swapped). The first loop is written as
-// Android has it, which gives the same bytes as the draft's ds[i] first.
+// Where PC's code differs from Android's source, read off the asm: the tolerance loop's last two arms test the int
+// sides (`cmp esi, 1`), not the floats again; iPlane2 is tested before iPlane1; a path clear on one side only is two
+// `&&` tests, each with its own store (the original keeps a copy of `iChosenPath = 2` there that the `||` form merges
+// away); the forced direction and the returned value are `== 1 ? 1 : 2` (`setne`), and the second route is added
+// under `else if (iChosenPath == 2)`.
 int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, const CVector &vStartPos, CEntity &entity,
                                                              const CVector &vTargetPos, CPointRoute &route,
                                                              int iForceDirection)
@@ -478,7 +473,11 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
     CVector seg_normals[4];
     float seg_ds[4];
     ComputeEntityBoundingBoxSegmentPlanes(ped.GetPosition().z, entity, seg_normals, seg_ds);
-    if (ComputeEntityHitSide(vStartPos, seg_normals, seg_ds) == ComputeEntityHitSide(vTargetPos, seg_normals, seg_ds))
+    // FAKEMATCH (#2151): Android compares the two calls directly. Named as the function's end names iSide0 and
+    // iSide2, they're two of the three locals more than Android's that the function's float operand orders want
+    const int iStartSide = ComputeEntityHitSide(vStartPos, seg_normals, seg_ds);
+    const int iTargetSide = ComputeEntityHitSide(vTargetPos, seg_normals, seg_ds);
+    if (iStartSide == iTargetSide)
         return 0;
 
     ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
@@ -516,12 +515,12 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
                 vPos2 += normals[i] * fNewDist2;
             }
         }
-        else if (iSide1 == -1 && fSide2 > fTolerance)
+        else if (iSide1 == -1 && iSide2 == 1)
         {
             const float t = -(DotProduct(v, normals[i]) + ds[i]) / DotProduct(normals[i], w);
             vPos2 = v + w * t;
         }
-        else if (fSide1 > fTolerance && iSide2 == -1)
+        else if (iSide1 == 1 && iSide2 == -1)
         {
             const float t = -(DotProduct(v, normals[i]) + ds[i]) / DotProduct(normals[i], w);
             vPos1 = v + w * t;
@@ -552,8 +551,8 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
 
     for (i = 0; i < 4; i++)
     {
-        const float ffSide1 = ds[i] + DotProduct(normals[i], vPos1);
-        const float ffSide2 = ds[i] + DotProduct(normals[i], vPos2);
+        const float ffSide1 = DotProduct(normals[i], vPos1) + ds[i];
+        const float ffSide2 = DotProduct(normals[i], vPos2) + ds[i];
 
         if (ffSide1 == 0.0f && ffSide2 == 0.0f)
         {
@@ -561,18 +560,18 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
         else if (ffSide1 >= 0.0f && ffSide2 <= 0.0f)
         {
             iPlane1 = i;
-            const float t = -(DotProduct(v, normals[i]) + ds[i]) / DotProduct(normals[i], w);
+            const float t = -(ds[i] + DotProduct(v, normals[i])) / DotProduct(normals[i], w);
             vPos1 = v + w * t;
         }
         else if (ffSide1 <= 0.0f && ffSide2 >= 0.0f)
         {
             iPlane2 = i;
-            const float t = -(DotProduct(v, normals[i]) + ds[i]) / DotProduct(normals[i], w);
+            const float t = -(ds[i] + DotProduct(v, normals[i])) / DotProduct(normals[i], w);
             vPos2 = v + w * t;
         }
     }
 
-    if (iPlane1 < 0 || iPlane2 < 0)
+    if (iPlane2 < 0 || iPlane1 < 0)
         return 0;
 
     // `+ 4 - 1`: the line table puts each `+ 4` add on the line before its own (the `- 1`'s line, two columns before
@@ -659,11 +658,18 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
                                 iPath1Block = k;
                                 break;
                             }
-                            else if (DotProduct(v1 - v0, pHitEntity1->GetMatrix().GetForward()) < 0.0f)
+                            else
                             {
-                                bIsPath1Clear = false;
-                                iPath1Block = k;
-                                break;
+                                // FAKEMATCH (#2151): Android tests the product in the `else if`, as the second path
+                                // does below; named here, in one of the two loops only, it's the one more local and
+                                // the one more temporary of C2's that the dot products' operand order wants
+                                const float fDir = DotProduct(v1 - v0, pHitEntity1->GetMatrix().GetForward());
+                                if (fDir < 0.0f)
+                                {
+                                    bIsPath1Clear = false;
+                                    iPath1Block = k;
+                                    break;
+                                }
                             }
                         }
                         else
@@ -737,11 +743,11 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
         }
 
         float fLength1 = 0.0f;
-        for (k = 1; k < iPath1Size; k++)
-            fLength1 += (vPath1[k] - vPath1[k - 1]).Magnitude();
+        for (k = 0; k < iPath1Size - 1; k++)
+            fLength1 += (vPath1[k + 1] - vPath1[k]).Magnitude();
         float fLength2 = 0.0f;
-        for (k = 1; k < iPath2Size; k++)
-            fLength2 += (vPath2[k] - vPath2[k - 1]).Magnitude();
+        for (k = 0; k < iPath2Size - 1; k++)
+            fLength2 += (vPath2[k + 1] - vPath2[k]).Magnitude();
 
         if (bIsPath1Clear && bIsPath2Clear)
         {
@@ -750,13 +756,10 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
             else
                 iChosenPath = 2;
         }
-        else if (bIsPath1Clear || bIsPath2Clear)
-        {
-            if (bIsPath1Clear)
-                iChosenPath = 1;
-            else
-                iChosenPath = 2;
-        }
+        else if (bIsPath1Clear && !bIsPath2Clear)
+            iChosenPath = 1;
+        else if (!bIsPath1Clear && bIsPath2Clear)
+            iChosenPath = 2;
         else if (iPath1Block == 1 && iPath2Block > 1)
             iChosenPath = 2;
         else if (iPath1Block > 1 && iPath2Block == 1)
@@ -780,17 +783,15 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
                 iChosenPath = 2;
         }
     }
-    else if (iForceDirection == 1)
-        iChosenPath = 1;
     else
-        iChosenPath = 2;
+        iChosenPath = iForceDirection == 1 ? 1 : 2;
 
     if (iChosenPath == 1)
     {
         for (i = 1; i < iPath1Size - 1; i++)
             route.Add(vPath1[i]);
     }
-    else
+    else if (iChosenPath == 2)
     {
         for (i = 1; i < iPath2Size - 1; i++)
             route.Add(vPath2[i]);
@@ -810,7 +811,7 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
     }
     route.Remove(route.GetSize() - 1);
 
-    return iChosenPath;
+    return iChosenPath == 1 ? 1 : 2;
 }
 
 bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed &ped, const CColSphere &sphere,
