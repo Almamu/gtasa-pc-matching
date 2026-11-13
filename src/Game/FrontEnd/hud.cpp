@@ -1757,7 +1757,7 @@ void CHud::DrawRadar()
                                          FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z) -
                           PI / 4.0f;
 
-            for (Int32 i = 0; i < 4; i++)
+            for (UInt16 i = 0; i < 4; i++)
             {
                 float fSin = CMaths::Sin(angle + i * HALFPI);
                 float fCos = CMaths::Cos(angle + i * HALFPI);
@@ -2242,17 +2242,13 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
     }
 }
 
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of COnscreenCounterEntry::GetColourID (588820)
-// for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// Close but not matching: the original has a 0xf0 frame where this has 0xec, pushes ebp only before the counter loop
-// (cl here pushes it first and keeps 1 in it), and its loop clearing CounterOnLastFrame walks pointers without the
-// lea padding
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
-// (gp3d, statement-level batch variants) The counter's display test turned round (`!= 1`, the text arm first) takes
-// it from 173 to 105 differing instructions (nd.py); no single sink, hoist, swap, move, tail or break/return variant
-// of that improves it further.
+// From the asm (PC only: Android draws its timers with a widget). cl only emits the inline copy of
+// COnscreenCounterEntry::GetColourID (588820) for this function.
+// Three things the code doesn't show at a glance (2026-11-13-0617): the counters' loop index is 16 bits, as the first
+// loop's is (two walking pointers and a count of 4 kept apart from the index, where an int gives scaled indexing and
+// `cmp edi, 4`); the entry has a reference of its own (the order of the two pointers' increments); and each key's text
+// is fetched into a local first, as DrawScriptText does (the original calls CText::Get before any of PrintString's
+// other arguments, where a call in the argument list has part of the x sum worked out ahead of it).
 void CHud::DrawMissionTimers()
 {
     char string[200];
@@ -2315,8 +2311,10 @@ void CHud::DrawMissionTimers()
                 CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), TimerY, string);
 
                 if (CUserDisplay::OnscnTimer.TimerEntry[0].ClockTextKey[0])
-                    CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f) - HUD_X(90.0f), TimerY,
-                                       TheText.Get(CUserDisplay::OnscnTimer.TimerEntry[0].ClockTextKey));
+                {
+                    char *pString = TheText.Get(CUserDisplay::OnscnTimer.TimerEntry[0].ClockTextKey);
+                    CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f) - HUD_X(90.0f), TimerY, pString);
+                }
             }
         }
         else
@@ -2327,11 +2325,12 @@ void CHud::DrawMissionTimers()
                 CounterY += HUD_Y(72.0f);
         }
 
-        for (Int32 i = 0; i < 4; i++)
+        for (UInt16 i = 0; i < 4; i++)
         {
-            if (CUserDisplay::OnscnTimer.CounterEntry[i].Counter == true)
+            COnscreenCounterEntry &entry = CUserDisplay::OnscnTimer.CounterEntry[i];
+            if (entry.Counter == true)
             {
-                if (!CounterOnLastFrame[i] && CUserDisplay::OnscnTimer.CounterEntry[i].bFlashWhenFirstDisplayed == true)
+                if (!CounterOnLastFrame[i] && entry.bFlashWhenFirstDisplayed == true)
                     CounterFlashTimer[i] = 1;
 
                 CounterOnLastFrame[i] = true;
@@ -2344,33 +2343,36 @@ void CHud::DrawMissionTimers()
 
                 if (CTimer::m_FrameCounter & 4 || CounterFlashTimer[i] == 0)
                 {
-                    CFont::SetColor(HudColour.GetRGBA(CUserDisplay::OnscnTimer.CounterEntry[i].GetColourID()));
+                    CFont::SetColor(HudColour.GetRGBA(entry.GetColourID()));
 
                     float y = CounterY + HUD_Y(HUD_Y(20.0f) * i);
 
-                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterDisplayMethod != 1)
+                    if (entry.CounterDisplayMethod != 1)
                     {
-                        AsciiToGxtChar(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString, string);
+                        AsciiToGxtChar(entry.CounterString, string);
                         CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
                     }
                     else
                     {
-                        Int16 value = atoi(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString);
+                        Int16 value = atoi(entry.CounterString);
 
                         CSprite2d::DrawBarChart(RsGlobal.screenWidth - HUD_X(32.0f) - HUD_X(61.0f), y + HUD_Y(6.0f),
                                                 HUD_X(61.0f), HUD_Y(9.0f), 100.0f * (value / 100.0f), 0, false, true,
-                                                HudColour.GetRGBA(CUserDisplay::OnscnTimer.CounterEntry[i].GetColourID()),
+                                                HudColour.GetRGBA(entry.GetColourID()),
                                                 CRGBA(0, 0, 0, 0));
                     }
 
-                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterTextKey[0])
-                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f) - HUD_X(90.0f), y,
-                                           TheText.Get(CUserDisplay::OnscnTimer.CounterEntry[i].CounterTextKey));
+                    if (entry.CounterTextKey[0])
+                    {
+                        char *pString = TheText.Get(entry.CounterTextKey);
+                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f) - HUD_X(90.0f), y, pString);
+                    }
                 }
             }
         }
     }
 }
+
 
 #ifdef NONMATCHING
 // From the asm (PC only: Android draws its help text with a widget). The code is the original's but for register
@@ -2380,6 +2382,12 @@ void CHud::DrawMissionTimers()
 // the else, and the order of the case bodies, didn't change it
 // (na4, 2026-11-12) The flag tests follow from the zero's register alone: ebp has no byte form, so with 0 in ebp the
 // original can't compare a flag with it and loads it into al instead; getting cl to pick ebp for 0 is what's left
+// (ch7, 2026-11-13) The allocator's log has why: here the zero's range has only ebx free (the eleven byte compares
+// need a byte register), weight 6, which keeps ebx from everything coloured before it (`ebx=600` in alpha's pick, so
+// alpha takes esi). In the original alpha has ebx (`xor ebx, ebx; mov bl, al`, then three `push ebx`), so no range
+// was holding ebx when it was coloured, and the zero took what was left, ebx for the ZONE_OFF case and ebp after the
+// first switch. alpha is wider than a byte there (zero-extended once, where a uint8 local is stored as a byte and read
+// back as a dword for each push), so it's a uint32 here; that alone doesn't move the zero.
 void CHud::DrawHelpText()
 {
     if (m_HelpMessage[0])
@@ -2528,7 +2536,7 @@ void CHud::DrawHelpText()
             CFont::SetBackground(true, true);
             CFont::SetDropShadowPosition(0);
 
-            uint8 alpha = fAlpha;
+            uint32 alpha = (uint8)fAlpha;
             CFont::SetBackgroundColor(CRGBA(0, 0, 0, alpha));
             CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
