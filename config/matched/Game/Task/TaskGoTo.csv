@@ -240,7 +240,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 66ea30,src/Game/Task/TaskGoTo.cpp,??0CTaskComplexFollowNodeRoute@@QAE@HABVCVector@@MMM_NH1@Z,matching,304,90,845540,32,cc,845540
 66eb60,src/Game/Task/TaskGoTo.cpp,?GetTaskType@CTaskComplexFollowNodeRoute@@UBEHXZ,matching,16,90,,,,
 66eb70,src/Game/Task/TaskGoTo.cpp,??1CTaskComplexFollowNodeRoute@@UAE@XZ,matching,112,90,845560,32,cc,845560
-66ebe0,src/Game/Task/TaskGoTo.cpp,?CalcGoToTaskType@CTaskComplexFollowNodeRoute@@IAEHPAVCPed@@H@Z,nonmatching,480,90,,,,
+66ebe0,src/Game/Task/TaskGoTo.cpp,?CalcGoToTaskType@CTaskComplexFollowNodeRoute@@IAEHPAVCPed@@H@Z,matching,480,90,,,,
 66edc0,src/Game/Task/TaskGoTo.cpp,?CalcBlendRatio@CTaskComplexFollowNodeRoute@@IAEMPAVCPed@@_N@Z,matching,352,90,,,,
 66ef20,src/Game/Task/TaskGoTo.cpp,?CanGoStraightThere@CTaskComplexFollowNodeRoute@@IBE_NABVCPed@@ABVCVector@@1M@Z,matching,128,90,,,,
 66efa0,src/Game/Task/TaskGoTo.cpp,?ComputePathNodes@CTaskComplexFollowNodeRoute@@IAEXPBVCPed@@@Z,matching,1200,90,,,,

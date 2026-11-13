@@ -130,6 +130,10 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 }
 
 #ifdef NONMATCHING
+// (m1s1, 2026-11-13) One body per case label (S1), for each of the six shared groups alone and for all of them: the
+// PICKUP_INFO and CAR_NO_CASH copies aren't merged (0xa8/0xf0 longer), the other four merge and change nothing (5029
+// bytes either way). The constants' kept temporaries come out as 99 short tv0 ranges (three of weight 1 get ebx), so
+// the zero isn't a priority a few more references would fix: the original's is one range from the prologue on
 // (tri5, 2026-11-13: colour/constants) The logging compiler has one temporary for 0 (refs=246), but the allocator gives
 // ebx only to three short tv0 ranges (weight 1). The original keeps 0 in ebx for the whole function, so its zero was
 // one function-long range. No source lever is known for that.

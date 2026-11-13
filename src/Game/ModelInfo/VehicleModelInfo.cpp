@@ -607,6 +607,17 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 // The frame's right with the two vecPos, but the registers differ from the first position on, where the original keeps the
 // frame in eax and the association in esi, and the rest follows from that
 // (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
+// (ch25, 2026-11-13) Two forms read off the original's second loop, both unlike Android's text:
+// - the wheel block is `if (!(flags & 0x10000)) { clone } else { collapse }` (ch23's arm swap): the original tests the
+//   bit, jumps on it set (jne 4c92cf) and falls into the clone, with the collapse behind the clone's block, where
+//   Android's `if (flags & 0x10000) { collapse } else { clone }` put the collapse first;
+// - the last test is `(flags & 0x200000) && pParentCloneAtomic`: the original tests the flag (4c92f9) and then loads
+//   and compares the atomic, where Android has the atomic first.
+// What's left there: the original has the constant 0 in ebp from ahead of `assoc.pObject == NULL` (xor ebp, ebp at
+// 4c9124; cmp eax, ebp) down to the wheel block, compares pParentCloneAtomic with it too, and then keeps
+// pParentWheelAtomic in ebp across the collapse arm's calls (mov ebp, [esp+14h]; ... push ebp); here the zero starts
+// at pAtomics' initialiser and pParentWheelAtomic is reloaded. Going through pAtomic (`pAtomic = pParentWheelAtomic;
+// if (pAtomic)`) compiles to the same code as this.
 void CVehicleModelInfo::PreprocessHierarchy()
 {
     VehicleDesc *pVehicle = &ms_vehicleDescs[m_vehicleType];
@@ -743,14 +754,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
         {
             if (pParentWheelAtomic)
             {
-                if (pVehicle->pAssocArray[i].flags & 0x10000)
-                {
-                    RwFrameForAllChildren((RwFrame *)assoc.pObject, CollapseFramesCB, assoc.pObject);
-                    RwFrameUpdateObjects((RwFrame *)assoc.pObject);
-                    CVisibilityPlugins::SetAtomicRenderCallback(pParentWheelAtomic,
-                                                                CVisibilityPlugins::RenderWheelAtomicCB);
-                }
-                else
+                if (!(pVehicle->pAssocArray[i].flags & 0x10000))
                 {
                     pAtomic = RpAtomicClone(pParentWheelAtomic);
                     RpAtomicSetFrame(pAtomic, (RwFrame *)assoc.pObject);
@@ -775,9 +779,16 @@ void CVehicleModelInfo::PreprocessHierarchy()
                         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
                     }
                 }
+                else
+                {
+                    RwFrameForAllChildren((RwFrame *)assoc.pObject, CollapseFramesCB, assoc.pObject);
+                    RwFrameUpdateObjects((RwFrame *)assoc.pObject);
+                    CVisibilityPlugins::SetAtomicRenderCallback(pParentWheelAtomic,
+                                                                CVisibilityPlugins::RenderWheelAtomicCB);
+                }
             }
         }
-        else if (pParentCloneAtomic && (pVehicle->pAssocArray[i].flags & 0x200000))
+        else if ((pVehicle->pAssocArray[i].flags & 0x200000) && pParentCloneAtomic)
         {
             pAtomic = RpAtomicClone(pParentCloneAtomic);
             RpAtomicSetFrame(pAtomic, (RwFrame *)assoc.pObject);

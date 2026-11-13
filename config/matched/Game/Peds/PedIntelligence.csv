@@ -50,6 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5fec40,src/Game/Peds/PedIntelligence.cpp,??0CDecisionSimple@@QAE@XZ,matching,48,90,,,,
 5fec70,src/Game/Peds/PedIntelligence.cpp,??1CDecisionSimple@@QAE@XZ,matching,16,90,,,,
 5fec90,src/Game/Peds/PedIntelligence.cpp,?GetEventIndex@CDecisionMakerTypes@@QBEHH@Z,matching,16,90,,,,
+5feca0,src/Game/Peds/PedIntelligence.cpp,?GetPedDecisionMakerTypeInGroup@CPedIntelligence@@QBEHXZ,matching,16,90,,,,
 5fecb0,src/Game/Peds/PedIntelligence.cpp,?GetMentalState@CPedIntelligence@@QAEAAVCMentalState@@XZ,matching,16,90,,,,
 5fece0,src/Game/Peds/PedIntelligence.cpp,?FindTaskEventResponseByType@CPedIntelligence@@QBEPAVCTask@@H@Z,matching,48,90,,,,
 5fed10,src/Game/Peds/PedIntelligence.cpp,?FindTaskDefaultByType@CPedIntelligence@@QBEPAVCTask@@H@Z,matching,32,90,,,,

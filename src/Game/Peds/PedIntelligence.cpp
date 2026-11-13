@@ -57,6 +57,12 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
+// Android declares it; its copy (5feca0) sits in this file's run, so PC's MakeDecision reads the member through it
+inline int CPedIntelligence::GetPedDecisionMakerTypeInGroup() const
+{
+    return m_iDecisionMakerTypeInGroup;
+}
+
 // Android's calls strcasecmp, which the PC build links as _stricmp
 #define strcasecmp _stricmp
 
@@ -3703,7 +3709,7 @@ void CDecisionMakerTypes::MakeDecision(const CPed &ped, const int iEventType, co
                                        const bool bUseInGroupDecisionMaker, int16 &iTaskType,
                                        int16 &iFacialTaskType) const
 {
-    int iDecisionMakerType = bUseInGroupDecisionMaker ? ped.GetPedIntelligence()->m_iDecisionMakerTypeInGroup
+    int iDecisionMakerType = bUseInGroupDecisionMaker ? ped.GetPedIntelligence()->GetPedDecisionMakerTypeInGroup()
                                                       : ped.GetPedIntelligence()->GetPedDecisionMakerType();
 
     const int index = m_eventIndices[iEventType];

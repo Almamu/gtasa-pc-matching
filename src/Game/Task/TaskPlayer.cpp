@@ -1007,6 +1007,8 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // those numbers order the terms of the three-term sums here (the dot products and the break-fight distance's
 // MagnitudeSqr), so with the getters the sums come out in other orders. m_pPlayerData is protected, and keeps its
 // getter. With that, Android's constructors and DotProduct operand orders are the original's.
+// (s24, 2026-11-13) Of the 128 getter/member subsets of the seven reads, two match: all seven members, and the same
+// with the getter for the break-fight test's `->GetPosition()` read; so the bytes don't pick one form (#2193 stays).
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->m_pPedIntelligence->GetTaskFighting();

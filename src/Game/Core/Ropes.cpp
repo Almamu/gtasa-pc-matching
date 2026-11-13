@@ -449,6 +449,9 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (s24, 2026-11-13) S4 (macro vs CMaths::Min/Max) doesn't reach the gap: none of the Min/Max sites is near the two
+// swapped products. Diff built member by member in all six orders, or declared then assigned whole: 3338-3368 bytes
+// (the function's size changes). Unchanged.
 // (mtx, 2026-11-13) Unchanged at 58 bytes: m_vecMoveSpeed for the weight's speed (its copy, SpeedChange or both),
 // and DotPr as DotProduct(Diff, WeightSpeed) or (WeightSpeed, Diff) (with the bracketed DotProduct now in Vector.h) or
 // written out in the other eleven term/operand orders (62 to 71 bytes).

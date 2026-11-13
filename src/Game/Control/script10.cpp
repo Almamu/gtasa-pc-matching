@@ -1053,6 +1053,10 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
+// (s24, 2026-11-13) Sequence diff: 534 instructions. 1900's failure written as `if (ZoneIndex >= 0) store;`, as
+// `break;` or with the store in an `else` compiles byte for byte the same (cl joins the returns before cross-jumping),
+// so which `return 0` copy it reaches is decided by the other cases' copies (S5: a copy whose block follows an
+// unconditional jump is always the one deleted), not by 1900's own spelling.
 // Triage (tri3, 2026-11-13): xjump, L. 0x60 bytes long. The first difference is the first case's failure exit (jl):
 // the original sends it to the shared `xor al, al; jmp` return copy at 46c921 (after a SetMatrix/SetPositionVector
 // case), ours to the copy at the end; which copy a cross-jump keeps follows the order of the label's jumps (case order,

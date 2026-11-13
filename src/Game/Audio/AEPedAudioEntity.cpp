@@ -1358,6 +1358,10 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (s24, 2026-11-13) Sequence diff: 7 instructions, all the bike clamp. S4's macro-vs-function lever (a macro names its
+// argument twice): Android's `MIN(fForwardSpeed, 1.0f)` then MAX(0, fRatio) either way round, CMaths::Min with the
+// MAX macro and the reverse, MAX of CMaths::Min in one line: 16-34 instructions; the clamp as `if (1.0f < fRatio) ...
+// else if (0.0f > fRatio) ...`: 12. Not changed.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: x87. `x87 node _fForwardSpeed prio=2 ->
 // stack`: cl copy-propagates fForwardSpeed into the bike clamp (`fst fRatio; ... fcomp st(1)`); the original pops it at
 // the fRatio store (`fstp`) and compares from memory, so in the original nothing after the store read fForwardSpeed:

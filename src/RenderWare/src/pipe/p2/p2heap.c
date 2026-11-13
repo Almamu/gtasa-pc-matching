@@ -12,6 +12,11 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
 static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
 /* A draft, compiled in the matching build too (see the declarations above) */
+/* (m1s1, 2026-11-13) VC6 also allocates before it merges copies: `heap->freeBlocks = freeBlocks;` at the end of the
+   fix-up's `if` and again in a new `else` adds a block (weight 2) to both ranges (heap 65, freeBlocks 69) and the code
+   is the same 23 bytes off. A probe store of heap in the realloc block's head (77/57), the loop (83/63) or the final
+   index (69/65) gives heap the lead; a copy of the final NULL test in each arm of the size test isn't merged (0xb9
+   against 0xb0), and six spellings of the final index change nothing */
 /* (tri4, 2026-11-13, VC6 allocator log, block by block) heap minus freeBlocks: entry block (weight 5) +20, realloc
    block (5) -20, error arm (2) +8, the fix-up's pre-header (4: entriesUsed, its copy, iter, freeBlocks) -12, the final
    NULL test (2, heap only live) -6, the final index (4) +8, the last return (1) -2: -4 in all (61 against 65). One
