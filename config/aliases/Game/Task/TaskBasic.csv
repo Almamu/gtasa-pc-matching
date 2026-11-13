@@ -511,6 +511,8 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
+?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
+?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
@@ -568,7 +570,9 @@ __real@41000000,unk_859000
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
 __real@447a0000,unk_858c4c
+__real@4f800000,unk_858c54
 __real@b91d4952,unk_86dec8
+__real@bf800000,fMinusOne
 __real@c0400000,unk_859024
 __real@c2480000,unk_859b60
 __real@c59c4000,unk_86e630

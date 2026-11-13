@@ -98,7 +98,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6305d0,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleDead@@UBEHXZ,matching,16,90,,,,
 6305e0,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskSimpleDead@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 6305f0,src/Game/Task/TaskBasic.cpp,??1CTaskSimpleDead@@UAE@XZ,matching,16,90,,,,
-630600,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleDead@@UAE_NPAVCPed@@@Z,nonmatching,2336,90,840460,32,cc,840460
+630600,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleDead@@UAE_NPAVCPed@@@Z,matching,2336,90,840460,32,cc,840460
 630f20,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleTired@@QAE@H@Z,matching,48,90,,,,
 630f50,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleTired@@UBEHXZ,matching,16,90,,,,
 630f60,src/Game/Task/TaskBasic.cpp,??1CTaskSimpleTired@@UAE@XZ,matching,16,90,,,,
