@@ -24,7 +24,8 @@
 - A whole-function screen is cheap: 0 to 47 unused `int nUnusedN = 0;` locals at the top, one gp3b batch per draft
   (`/home/owner/.cache/gtasa-pc/helpers/tiny7/screen.py`, list format `addr unit sym`). It covered 85 eligible drafts (abs-gaps2 order, skipping held
   units) in about 40 minutes.
-  - Results: 2 matches, PrintMap 881 -> 9 bytes, and 6 others moved partway. Nothing else moved.
+  - Results: 6f7900 matches, PrintMap goes from 881 to 9 bytes, and 9 others moved partway. Nothing else moved.
+    535fa0's count was found by gen.py's probe generator, not by the screen.
   - Windows can be narrow and high: 20-24 for 6f7900, 4 or 7 for 535fa0, 9-10 for 575130.
   - Earlier "1-8 valued locals" probes miss most of these windows.
 - A batch score that only differs in stack offsets doesn't move with statement generators or with dead locals added in
