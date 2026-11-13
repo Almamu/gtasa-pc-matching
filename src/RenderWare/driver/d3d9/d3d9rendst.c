@@ -1418,6 +1418,15 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
 }
 
 #ifdef NONMATCHING
+/* (rwsdk2) Inliner arithmetic against rwcore.lib's object, with sizes from the logging VC6: the fog enable, colour and
+   density cases as static setters of their own (`static RwBool rwD3D9RenderStateFogEnable(RwBool)`, ...FogColor,
+   ...FogDensity(const RwReal *), each `return TRUE;`, defined above this function; sizes 136, 72 and 79) and
+   RENDERSTATESETCHANGED without its do/while (5 a use) take this function to 637 and 366 -> 200 instructions off the
+   SDK object, 21 calls of its 22 (ShadeMode and BorderColor still expanded), and every other function of the file
+   still the SDK object's. The replay (sim.py, _rwD3D9RenderStateReset ignored) then wants this function at 537 to 572:
+   65 to 100 fewer nodes in the body, with nothing else changed. The linear fog block is 48 nodes, the default arm's
+   `break; } return FALSE;` 1; a `value` cast at each use instead of the local is 15 more. The three statics aren't
+   in the SDK object, but statics inlined at their only call aren't emitted, so it can't show them either way. */
 /* (rword, 2026-11-13) Not the function order (#2285): the original has this function ahead of the five setters
    (7fea70-7fed00) only because VC6 emits a static after its first caller (docs/symptoms/2026-11-13-1535-*); the rest of
    the file is already in the binary's order. The setters defined below it change nothing: as externs the same 1240
