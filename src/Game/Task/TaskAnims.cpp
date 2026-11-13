@@ -192,8 +192,8 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(CPed *pPed)
 
     if (m_bDontInterrupt && (!(m_flags & 8) || (m_flags & 2)))
     {
-        pPed->GetPedIntelligence()->GetEventGroup().RemoveInvalidEvents(true);
-        pPed->GetPedIntelligence()->GetEventGroup().Reorganise();
+        pPed->GetPedIntelligence()->RemoveInvalidEvents(true);
+        pPed->GetPedIntelligence()->ReorganiseEvents();
     }
 
     if (m_timer.IsSet() && m_timer.IsOutOfTime())
