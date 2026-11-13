@@ -1411,13 +1411,13 @@ static void _rpTriStripMeshComplementTunnel(RpTriStripMesh *mesh, _rpTriStripTun
 
         if (polygon->inEndLink.next)
         {
-            if (numStripEdges >= 2)
+            if (numStripEdges > 1)
             {
                 rwLinkListRemoveLLLink(&polygon->inEndLink);
                 rwLLLinkInitialize(&polygon->inEndLink);
             }
         }
-        else if (numStripEdges <= 1)
+        else if (numStripEdges < 2)
         {
             rwLinkListAddLLLink(&mesh->polygonEndList, &polygon->inEndLink);
         }
@@ -1542,7 +1542,7 @@ static RwBool _rpTriStripTunnelFind(_rpTriStripTunnel *tunnel, RpTriStripTunnelD
         }
     }
 
-    while (top > stack)
+    while (stack < top)
     {
         top--;
 
@@ -2674,7 +2674,19 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
  * its helpers, changes nothing. The registers differ throughout: VC6 keeps a zero in ebp, which the original doesn't.
  * (rw26) The loop's test is the original's `!(coeff < minCoeff)` (test ah, 5 / jnp, which continues for a NaN), not
  * Android's `>=` (and eax, 100h): 0x3a3 bytes. Still inlined: one of Valid's arm _rpTriStripTunnelEdges calls; an edge
- * local in Edges, returns in each arm of Valid and coeff set before pow change nothing. */
+ * local in Edges, returns in each arm of Valid and coeff set before pow change nothing.
+ * (rw4, 2026-11-13) 151 instructions of 314 off to 145, from two comparisons the original has the other way:
+ * _rpTriStripMeshComplementTunnel tests `numStripEdges > 1` and `< 2` (cmp eax, 1; jbe and cmp eax, 2; jae), and
+ * _rpTriStripTunnelFind's loop `stack < top` (cmp [stack], edi). The extra inline is the budget (the VC6 inliner's
+ * log): Valid is offered 272 - 130 = 142 for its calls, _rpTriStripTunnelEdges is 66, so the first two fit and the
+ * third doesn't, where the original expands only the first (and still calls _rpTriStripPolygonNumStripEdges from the
+ * complement, which a little more budget would expand). Any of these would do it with nothing else changed: Edges
+ * at 86 to 117, Valid at 169 to 206, or Find at 494 to 558 (455 here). Edges' toggle written as an if/else
+ * (`if (strip) strip = FALSE; else strip = TRUE;`, size 90) still compiles to 75bb20's bytes and gives all five of the
+ * original's verdicts and 100 instructions; it isn't used, as nothing in the code says which of the three functions
+ * was the bigger one. Left after it: VC6 keeps a zero in ebp, which the original doesn't (it stores immediates), and
+ * the list walk's else arm (`curr = next`) is where the original has it in line, with the walk's test repeated.
+ * The terminator read in the test instead of an `end` local changes nothing. */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 {
     RpTriStripTunnelData *tunnelData;
