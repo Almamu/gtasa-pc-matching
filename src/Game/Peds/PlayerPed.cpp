@@ -2226,6 +2226,15 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // one SetWeaponLockOnTarget or an early return (no change or worse)
 // Also tried (2026-11-11, DEGTORAD sweep): each cone test as DEGTORAD(cone * 0.5f), DEGTORAD(cone / 2), DEGTORAD(cone) / 2
 // and bracketed whole, in every pair: none better (the DEGTORAD forms add instructions).
+// (ch14, 2026-11-13) The pad's zero isn't a reference short: a probe store of an integer zero (a file static) ahead of
+// the type tests, inside the first one's branch or after them leaves `test eax, eax` / `push eax`, and is itself
+// written as an immediate (or from eax in the branch), so no zero is kept in esi there at all, though pPad's NULL is
+// in it. pPad set to NULL after the first or the second statement, or declared at the top and set where it is now,
+// the type in a local passed to GetPad, and GetPad(0)'s index as a local give the same bytes. The ped loop's two
+// spill slots aren't the frame's: frame-model.py's table has only `pool` and the slot offset's temporary swapped,
+// one store and one load each, and they follow the scratch registers, which are one turn off (eax, ecx, edx for
+// ecx, edx, eax) from the cone's copy of the forward vector to the range multiplier's call. So one difference ahead
+// of the ped loop (the pad's zero or the tag search's) probably accounts for the loop's too
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
