@@ -676,6 +676,11 @@ fail:
     return NULL;
 }
 
+/* (rwsdk2) rpworld.lib's babinwor.obj lays this out with ONE bad-version error block, placed inside the right plane
+   arm between its version test and its recursive call (`jbe` over it, `jmp` to the cleanup after it), which all four
+   arms' version tests reach; the cleanup and its two epilogue copies come next and the success return last. Each arm
+   given its own `RWERROR((E_RW_BADVERSION)); goto fail;` (and Android's NULL test in each arm) merges them pairwise
+   instead, one block per side (71 -> 77 instructions off the SDK object, 47 -> 45 masked; not kept). */
 static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, RpWorld *world, RwUInt32 flags)
 {
     RwUInt32 size;
