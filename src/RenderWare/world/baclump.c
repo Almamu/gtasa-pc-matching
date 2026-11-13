@@ -1832,6 +1832,11 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
+/* (rwl, VC6 log) Not a logged stage: the allocation is already the original's (the colour log takes clump's range
+   after the loop, prio 30, into esi and the status's newClump range, prio 23, into ebp, the original's registers); only
+   the order of the two reloads where the loop's exits join differs, and neither the inliner (budget 329 at the second
+   RpClumpDestroy, which calls DestroyClumpLight and RpClumpForAllCameras as the original does), the constants nor the
+   allocator orders those. */
 /* Draft, 4 bytes off under VC6 (rw24): every instruction is the original's but for the two reloads where the atomic
    loop's exits join (before _rwFramePurgeClone), which the original does as clump into esi then newClump into ebp and
    VC6 the other way round. No change from: the status's stores in either order or at the top, newClump in a local,

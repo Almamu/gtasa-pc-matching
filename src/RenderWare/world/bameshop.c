@@ -2417,6 +2417,11 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
     return TRUE;
 }
 
+/* (rwl) The original keeps (F + start + 1) - start uncancelled (lea eax, [eax + ecx + 1]; sub eax, ecx) with start
+   in a slot of its own; VC6 cancels it in every form tried, and the copy of trisUsed with it: startTrisUsed (RwUInt32 or
+   RwInt32, set before or after bestLength) with `trisUsed = startTrisUsed + 1; trisUsed += F;`, `trisUsed =
+   startTrisUsed; trisUsed++; trisUsed += F;` or `trisUsed = startTrisUsed + F + 1;` in the trial and the real strip,
+   then length = trisUsed - startTrisUsed (12 variants, all the same code). Not a logged stage. */
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has TriStripStripTrisExhaustive inlined (a 0x6c frame), which cl 13 calls.
  * (rw5a) Closer with TriStripMeshGenerate's fixes (`>= 2`, lastMat set before numMats++, meshEl stepped before the
  * RwFree). Left: most of the inlined TriStripStripTrisExhaustive's stack slots are 4 bytes off and the trial's score

@@ -1840,6 +1840,10 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
 }
 
 #ifdef NONMATCHING
+/* (rwl, VC6 log) The stage is the constant temporaries, not a priority: the original's edi is the zero that becomes
+   the inlined light loop's offset (tv462, prio 88), and its range already starts at the first Reset's test, which then
+   compares with it (cmp eax, edi); here the zero's first reference is after the jump (GetRenderTarget's index), so the
+   test of the call's result is test eax, eax. */
 /* (rw27, VC6) D3D9RestoreVideoMemory's result FALSE at its declaration, with the else dropped, is far worse (594
    bytes); its hr initialised at the top, the same 13 */
 /* (rw6b) Also unchanged: result = SUCCEEDED(Reset), result = D3D9RestoreVideoMemory() with the release under

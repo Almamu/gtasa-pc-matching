@@ -34,6 +34,9 @@ static void *VertexDeclIm2D;
 void _rwD3D9Im2DRenderClose(void);
 
 #ifdef NONMATCHING
+/* (rwl, VC6 log) Not a logged stage: none of the function's colour ranges is either Release's vtable pointer (they're
+   picked locally, outside the allocator's list, as ecx then edx), and the original's epilogue copy inside the last if is
+   block layout, which VC6's log doesn't cover. */
 /* (rw6a) Also no change (9 bytes): result set at the end of the success arm or before the declaration call,
    uninitialised and set in each arm, IB2DOffset = 0 first, Close's body in other forms (nested tests, `!= NULL`, an
    early return, `__inline`), and a test of result after the if (`if (!result) _rwD3D9Im2DRenderClose();`). */

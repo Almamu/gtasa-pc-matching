@@ -104,6 +104,10 @@ static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, 
                _rwPalQuantLeafNode *volume);
 static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
+/* (rwl, VC6 log) The lea's base is the range with the higher number, as na15 found for _rwD3D9CameraClear: width is
+   range 14 (named locals are numbered first), the corner loads C2's tv339 and tv347 (20 and 22), so the corners are the
+   base; the original's [eax + edx] needs width numbered after them. width's declaration first, last or after node, or
+   i or node first, changes nothing, as the named locals keep their place ahead of C2's temporaries. */
 /* (na12, 2026-11-12) Also unchanged: width as RwUInt32 (the original's lea is width + origin, VC6's origin + width) */
 /* (rw6a) A batch over every order of the col0 and col1 statements, width set where declared, at the top or after the
    root test, `width = 1; width <<= depth;`, the sums as origin + width, width + origin or from col0, and origin used
