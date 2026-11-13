@@ -1121,19 +1121,6 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
     {
         switch (rasExt->d3dFormat)
         {
-        case D3DFMT_R5G6B5:
-            for (y = 0; y < raster->height; y++)
-            {
-                RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
-                RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-
-                for (x = 0; x < raster->width; x++)
-                {
-                    *dstPixel++ = (RwUInt16)D3D9ConvR8G8B8A8ToR5G6B5(srcPixel++);
-                }
-            }
-            break;
-
         case D3DFMT_X1R5G5B5:
             for (y = 0; y < raster->height; y++)
             {
@@ -1142,7 +1129,26 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
 
                 for (x = 0; x < raster->width; x++)
                 {
-                    *dstPixel++ = (RwUInt16)D3D9ConvR8G8B8A8ToR5G5B5(srcPixel++);
+                    *dstPixel = (RwUInt16)(((srcPixel->red & 0xf8) << 7) | ((srcPixel->green & 0xf8) << 2) |
+                                           (srcPixel->blue >> 3));
+                    srcPixel++;
+                    dstPixel++;
+                }
+            }
+            break;
+
+        case D3DFMT_R5G6B5:
+            for (y = 0; y < raster->height; y++)
+            {
+                RwRGBA *srcPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
+                RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
+
+                for (x = 0; x < raster->width; x++)
+                {
+                    *dstPixel = (RwUInt16)(((srcPixel->red & 0xf8) << 8) | ((srcPixel->green & 0xfc) << 3) |
+                                           (srcPixel->blue >> 3));
+                    srcPixel++;
+                    dstPixel++;
                 }
             }
             break;
@@ -1155,7 +1161,10 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
 
                 for (x = 0; x < raster->width; x++)
                 {
-                    *dstPixel++ = (RwUInt16)D3D9ConvR8G8B8A8ToA1R5G5B5(srcPixel++);
+                    *dstPixel = (RwUInt16)(((srcPixel->alpha & 0x80) << 8) | ((srcPixel->red & 0xf8) << 7) |
+                                           ((srcPixel->green & 0xf8) << 2) | (srcPixel->blue >> 3));
+                    srcPixel++;
+                    dstPixel++;
                 }
             }
             break;
@@ -1168,7 +1177,11 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
 
                 for (x = 0; x < raster->width; x++)
                 {
-                    *dstPixel++ = (RwUInt16)D3D9ConvR8G8B8A8ToA4R4G4B4(srcPixel++);
+                    *dstPixel = (RwUInt16)((((RwUInt32)srcPixel->alpha & 0xf0) << 8) |
+                                           (((RwUInt32)srcPixel->red & 0xf0) << 4) |
+                                           ((RwUInt32)srcPixel->green & 0xf0) | ((RwUInt32)srcPixel->blue >> 4));
+                    srcPixel++;
+                    dstPixel++;
                 }
             }
             break;
@@ -1184,7 +1197,9 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
 
                 for (x = 0; x < raster->width; x++)
                 {
-                    *dstPixel++ = (RwUInt16)convFn(srcPixel++);
+                    *dstPixel = (RwUInt16)convFn(srcPixel);
+                    srcPixel++;
+                    dstPixel++;
                 }
             }
             break;
@@ -1197,6 +1212,15 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
    `image = (RwImage *)imageIn;` after that test gives that load (1274 bytes off against 1286), but the original also
    works rasExt out once into edi (`lea edi, [eax + esi]`) where VC6 here keeps the offset in edi and adds raster at
    each use; the two flags declared first or rasExt assigned as a statement don't change that. Not kept */
+/* (sdk) rwcore.lib's d3d9convrt.obj (the same VC6) has the original's code for this function, so it's the compile
+   target: in it all four 16-bit conversions are expanded in D3D9Raster16LinearSetFromImage's switch, where the
+   functions (44, 44, 55 and 53 to VC6's inliner, 101 of budget left there) only fit for the first two. The
+   conversions written out in the loops, as this file does now, give the SDK object's calls; with the source pointer
+   stepped before the destination (`*dstPixel = ...; srcPixel++; dstPixel++;`, also in the default arm) and the
+   X1R5G5B5 arm before R5G6B5, which is the order of the SDK object's loops, it's 79 instructions off the SDK object
+   (30 with registers masked; 428 and 138 before). What's left is the start: the SDK object keeps rasExt itself in edi
+   (`lea edi, [eax + esi]`, then `[edi + 8]`) and zeroes the two lock flags first; rw27's `image = imageIn;` after
+   the compressed test makes the masked count 28 but the registers worse (126) */
 /* Under VC6 the frame (0x220) and the size are the original's, with D3D9Raster16LinearSetFromImage inlined and
    D3D9Raster24_32LinearSetFromImage called; the registers differ from the start (the original zeroes the two lock
    flags before loading the raster extension's offset) */

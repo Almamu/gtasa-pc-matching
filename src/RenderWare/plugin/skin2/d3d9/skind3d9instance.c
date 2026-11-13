@@ -297,6 +297,12 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     }                                                                                                                  \
     while (0)
 
+/* (sdk) Compiled with NONMATCHING and compared with the SDK object function by function, relocations named: 406
+   instructions off it, 199 with registers masked (ours 492 instructions, the SDK object 514); the calls are the same.
+   rpskinmatfx.lib's copy of skind3d9instance.obj is byte-identical. The first difference is the stream lock loop:
+   the SDK object keeps n in a slot and works `&resEntryHeader->vertexStream[n]` out each pass (`lea eax, [ecx + 1];
+   shl eax, 4; add eax, ebx`) and `&lockedVertexBuffer[n]` as `[esp + 4*ecx + 18h]`, where VC6 here walks two pointers;
+   writing `resEntryHeader->vertexStream[n].` at each use instead of the vertexStream local compiles the same */
 /* (free5, 2026-11-13) The SDK's own rpskin.lib skind3d9instance.obj (48 build 9044, the compiler the build uses) has the original's
    instructions exactly (514 of 514, relocations aside), so the game has the SDK's code as built and the gap is in this
    source (334 normalised instructions off). #2308's count of differences came from its script writing `[eax + 2*eax]`

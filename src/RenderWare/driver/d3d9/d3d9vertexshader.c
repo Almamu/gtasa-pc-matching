@@ -1395,6 +1395,13 @@ _rxD3D9VertexShaderDefaultMeshRenderCallBack(RxD3D9ResEntryHeader *resEntryHeade
    multiplies and negates, or folds the sign into 1/0.001f; only `x * (-cosAngle)` (brackets that change nothing in C)
    gives the original's, so it's not kept. Android's `sphere->radius + light->radius` compiles the same as ours. Still
    the zero in ebx (edx in the original) from the start */
+/* (sdk) Correction to free4's note below: the SDK object is built by the build's own VC6 (#2310), so it's an exact
+   compile target, not another compiler. The file's rcsid in the SDK object is #2 against the game's #1, but this
+   function is the same in both. Compiled with NONMATCHING and compared function by function with relocations named,
+   this draft is 210 instructions off the SDK object, 98 with registers masked; its calls are the same. The masked
+   differences: the SDK object holds 0 and 0x1/0xf in registers (`and reg, reg`, `cmp reg, reg` where ours uses
+   immediates), loads `[+0x14]` before adding `[+0xc]` in the sphere test's sum where ours has the other order, and
+   reads the light count through a register it reloads in the loop tests */
 /* (free4, 2026-11-13) rpworld.lib's d3d9vertexshader.obj (48 build 9044) has this function's 465 instructions as the
    original has them (a sequence diff with relocations and llvm-objdump's spelling normalised finds no difference), so what's left here is VC6 against the SDK's compiler, as #418/#425 describe, and it stays a
    draft */

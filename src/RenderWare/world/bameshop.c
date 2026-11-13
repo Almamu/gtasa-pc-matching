@@ -2668,6 +2668,10 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
 }
 
 
+/* (sdk) The SDK object is built by the build's own VC6 (#2310), so the size ranges below are exact. Replaying the
+   logged inliner against it (every function of the file checked, one size changed by up to 40 at a time) gives the
+   same lower bounds: _rpTriStripTunnelEdges 86, Valid 169, Find 494, or the complement 219, with no other function of
+   the file changing its calls. Against the SDK object this draft is 171 instructions off, 62 with registers masked */
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has _rpTriStripTunnelFind (with _rpTriStripTunnelValid) and
  * _rpTriStripMeshComplementTunnel inlined, which cl 13 calls, and stores coeff's 0.0f as an integer 0.
  * (rw24, VC6) 0x3a5 bytes against 0x3a0, with _rpTriStripTunnelFind a plain static. Of the four _rpTriStripTunnelEdges
