@@ -930,25 +930,15 @@ void CPlayerPedData::DeAllocateData()
     m_pClothes = NULL;
 }
 
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: sched. first real difference: the original
-// loads [esi+0B8h] into ebx before the `mov eax, 10624dd3h; mul` division by 1000, ours after it into eax (and `add
-// ecx, edi` vs `add edi, ecx`) Lead: statement-by-statement read (missed-techniques #1). [75/5971]
-// A draft, compiled outside NONMATCHING as it is what emits this file's copy of CTaskSimpleSwim::SetPlayerSwimToTarget
-// (56da50). Its asm is still what's linked.
-// Draft: only the taxi fare differs (12 bytes short). The original loads Score into ebx ahead of the division, adds to
-// TaxiTimer in edi, stores Score first and then reloads ebx with 0x100; cl puts Score in eax after the division and
-// stores TaxiTimer first. With Score's statement first, as Android has it, cl stores in the original's order but colours
-// registers differently in four later places (nTempBufferCounter, the two-wheel record blocks, the health clamp), which
-// TaxiTimer's statement first fixes. Android's while loop, a Seconds local, the sums written out and parentheses
-// didn't move Score's load. MIN and MAX take the constant first, as the original compares that way round, and the
-// other player's vehicle goes to the driver or the passenger with an if/else, as the original reloads the passenger's
-// NULL.
+// Android's taxi-fare while loop, which cl turns into the division by 1000 (one second at a time, so Score's add and
+// TaxiTimer's are the loop's, and Score is loaded ahead of the division into the register that otherwise holds 0x100).
+// The if with `Difference / 1000` written out gave the same instructions but Score's load after the division (mrank,
+// 2026-11-13). MIN and MAX take the constant first, as the original compares that way round, and the other player's
+// vehicle goes to the driver or the passenger with an if/else, as the original reloads the passenger's NULL.
 // PC's differs from Android's: it does nothing while a replay plays back, has no touch widgets, no co-op passenger or
 // put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
 // with no arguments), which is read before m_bTryingToExitCar is cleared. Its stats differ too: a wheelie or stoppie
 // counts when either back (or front) wheel is down, and swimming when walk left/right or accelerate is held.
-// Also tried (#50, 2026-11-11): Android's dead `Bool8 ResetTaxiTimer = true`, and 1 to 6 extra valued locals with Score's
-// statement first: the four later places stay coloured differently.
 void CPlayerInfo::Process(Int32 PlayerNumber)
 {
     CPad *pPad;
@@ -969,10 +959,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     {
         CurrentTime = CTimer::GetTimeInMilliseconds();
         Difference = CurrentTime - TaxiTimer;
-        if (Difference >= 1000)
+        while (Difference >= 1000)
         {
-            TaxiTimer += Difference / 1000 * 1000;
-            Score += Difference / 1000;
+            Score++;
+            TaxiTimer += 1000;
+            Difference -= 1000;
         }
     }
     else

@@ -99,12 +99,14 @@ name,label
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RadarBlipSpriteFilenames@@3PAUsFilename@@A,RadarBlipSpriteFilenames
 ?RadarBlipSprites@CRadar@@2PAVCSprite2d@@A,_ZN6CRadar16RadarBlipSpritesE
+?RadarShowBlipOnAllLevels@CTheScripts@@2EA,_ZN11CTheScripts24RadarShowBlipOnAllLevelsE
 ?RadarZoomValue@CTheScripts@@2EA,_ZN11CTheScripts14RadarZoomValueE
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
 ?RemoveTxd@CStreaming@@SAXH@Z,sub_40c180
 ?RequestModel@CStreaming@@SAXHH@Z,_ZN10CStreaming12RequestModelEii
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?ScriptDebugLine3D@CTheScripts@@SAXMMMMMMII@Z,_ZN11CTheScripts17ScriptDebugLine3DEffffffjj
+?ScriptSearchLightArray@CTheScripts@@2PAUscript_searchlight_struct@@A,unk_a94d68
 ?ShowRadarTraceWithHeight@CRadar@@SAXMMIEEEEE@Z,_ZN6CRadar24ShowRadarTraceWithHeightEffjhhhhh
 ?StreamRadarSections@CRadar@@SAXHH@Z,_ZN6CRadar19StreamRadarSectionsEii
 ?TheCamera@@3VCCamera@@A,TheCamera

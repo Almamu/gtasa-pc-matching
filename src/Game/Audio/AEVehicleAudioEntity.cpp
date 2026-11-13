@@ -5017,8 +5017,9 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
     }
 }
 
-// The ratios' casts are bracketed as in ProcessPlayerJet: the scheduler node between the fild and the fmul lets the
-// accel value's store (movsx edx, di; mov [esp+24h], edx) go out ahead of the brake ratio's fmul (6 bytes without).
+// FAKEMATCH (#2329): the ratios' casts are bracketed as in ProcessPlayerJet: the scheduler node between the fild and
+// the fmul lets the accel value's store (movsx edx, di; mov [esp+24h], edx) go out ahead of the brake ratio's fmul (6
+// bytes without).
 void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -6165,9 +6166,10 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
     PlayAircraftSound(AE_SOUND_AIRCRAFT_JET_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 14, fDistantMaxVol, 1.0f);
 }
 
-// The ratios' casts are bracketed: each pair is a scheduler node between the fild and the fmul, which then issue
-// a cycle apart, so the bool's `xor eax, eax` goes out ahead of the brake ratio's fmul and its `and` ahead of the
-// accel ratio's fstp, as in the original (14 bytes off without them; bracketing the quotients instead is worse).
+// FAKEMATCH (#2329): the ratios' casts are bracketed: each pair is a scheduler node between the fild and the fmul,
+// which then issue a cycle apart, so the bool's `xor eax, eax` goes out ahead of the brake ratio's fmul and its `and`
+// ahead of the accel ratio's fstp, as in the original (14 bytes off without them; bracketing the quotients instead is
+// worse).
 void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 {
     CPlane *pPlane;

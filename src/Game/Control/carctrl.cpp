@@ -8898,6 +8898,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // (rgn2, 2026-11-13) Not a scheduler-region case: the first difference (Interp's fstp after DirXb's movsx, 436614)
 // is in the first cycles of its block's first region, so it comes from priorities, not from where a region ends. The
 // capped second block differs in its instructions (cl shares one wobble sum), which no region shift changes.
+// (x87c, 2026-11-13) In the sched log the original's `fstp Interp` before DirXb's movsx needs that movsx ready later
+// (after cycle 53): ours issues the imul at 40, once the fidiv frees the unit, and the movsx at 48. Brackets round
+// Interp's casts (either: 660 or 957 bytes; both: 956) are worse, a bracketed (float) InvertDirOldLink leaves 648.
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;

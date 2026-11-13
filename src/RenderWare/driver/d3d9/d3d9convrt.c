@@ -902,6 +902,14 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
     }
 }
 
+/* (rwsdk3, 2026-11-13) Against rwcore.lib's object (= the exe): 109 lines off, 50 with registers masked, 176 against
+   198 instructions. The true-colour arm is the SDK object's but for registers (image in ebx and the depth in ebp
+   there, y in the image argument's slot). The palette arm is where the length goes: the SDK object reads width,
+   palette and height into a 12-byte frame (they stay variables) and pixels into edi, walks the row with its own
+   pointer in eax, reloads the image from its argument slot for the stride, returns 0x4600 straight from the 16-entry
+   search and keeps two returns at the end (cmp ebp, 4; jne). Here VC6 propagates image->height into the loop test and
+   keeps no frame. Unchanged: every block local hoisted to the function's top, height also set in the true-colour arm
+   (as a loop bound or not); width/height initialised at their declarations is worse (119) */
 /* (rw27, VC6) alphaBits is unsigned: the original tests it with `cmp ebp, 8; jae`. The registers are unchanged (image
    in ebp here, ebx in the original, the depth in ebp there); the last return as `if (depth == 4)` changes nothing */
 /* Draft, 84 instructions off under VC6 (from 135; rw3b): the true-colour images' arm written first (`depth != 4 &&
