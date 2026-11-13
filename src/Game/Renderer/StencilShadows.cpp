@@ -730,6 +730,15 @@ static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, 
 // Tried (n4a): dropping the vecA/B/C, vecWorldA/B/C or vec1/vec2 copies, vecOrigin and vecTip initialised from the
 // products, and declaring vecLocalLight, vecFar* or vecAB/AC apart from their values: the frame stays 12 bytes bigger,
 // or worse.
+// (frm, 2026-11-13) Frame log (main's `frame var` lines, tools/frame-model.py): the extra 12 bytes come from vecOrigin
+// and vecTip. Their addresses go to operator*, so each is live with everything in its block, the whole function, and
+// both get slots of their own; the original has vecOrigin at -300 sharing with vecFarA and vecTip at -288 with
+// vecFarB/vecFarC (offsets from the original's [esp+38h]/[esp+44h] just after Invert's pushes). In a block of their
+// own (`CVector vecLocalLight; { ...; vecLocalLight = vecTip - vecOrigin; }`) they share with vecA/vec2 and vecWorldA
+// instead and the frame comes out 12 bytes SMALLER than the original's (0x13c, 1254 bytes off against 1705), so the
+// original's lifetimes are in between: live with the loop body's vectors but not the else arm's vecFar*. Also no
+// better: only one of the two in the block (1666, 1675), `invMatrix * CVector(0.0f, 0.0f, 0.0f)` for vecOrigin
+// (1683, 1660 assigned), both through a CVector temporary (1381).
 // (rgn2, 2026-11-13) Not a scheduler-region case: its one capped block (the triangle loop's vertex transforms) has
 // the original's instructions in the original's order. What differs is the frame, the vertex count's register, and the
 // order of four stores before the jle at 70fcca, which aren't in a capped block.
