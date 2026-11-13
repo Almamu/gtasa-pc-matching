@@ -36,7 +36,8 @@ inline CompressedFloat8 CompressTranslationFloat8(const float f)
     return f * 8.0f;
 }
 
-// The parentheses bring the CustomCarEnvMapPipeline draft sub_5d8590 closer (#1706)
+// The parentheses bring the CustomCarEnvMapPipeline draft sub_5d8590 closer (#1706): re-tested 2026-11-13, it's 33
+// instructions off with them and 41 without, and no matched function needs either form
 inline float DecompressTranslationFloat8(const CompressedFloat8 i)
 {
     return (i / 8.0f);

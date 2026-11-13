@@ -33,7 +33,8 @@ public:
     static bool GetIsTimeInRange(uint8 nStartHour, uint8 nEndHour);
     static float GetMinutesSinceMidnight()
     {
-        // the parentheses round the seconds bring CTimeCycle::CalcColoursForPoint's draft closer (#1706)
+        // the parentheses round the seconds are CTimeCycle::CalcColoursForPoint's (5603d0, matched): it's 9 bytes off
+        // without them, and also in Android's order (minutes first, no parentheses)
         return ms_nGameClockHours * 60 + ms_nGameClockMinutes + (ms_nGameClockSeconds / 60.0f);
     }
     static void StoreClock();

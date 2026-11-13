@@ -47,8 +47,8 @@ public:
         p->m_bAimImmediate = m_bAimImmediate;
         return p;
     }
-    // FAKEMATCH: inline in Android, but four more inline bodies swap two loads in
-    // CEventHandler::ComputePotentialPedCollideResponse (4c2610), so TaskAttack.cpp defines it
+    // FAKEMATCH (#1157): inline in Android, so TaskAttack.cpp defines it. Re-tested 2026-11-13: with the four bodies
+    // here, Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 break (13 bytes); 4c2610 no longer minds them
     virtual int GetTaskType() const;  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
@@ -406,8 +406,8 @@ public:
     {
         return new CTaskSimpleFightingControl(m_pTargetEntity, m_fAttackAngle, m_fAttackRange);
     }
-    // FAKEMATCH: inline in Android, but four more inline bodies swap two loads in
-    // CEventHandler::ComputePotentialPedCollideResponse (4c2610), so TaskAttack.cpp defines it
+    // FAKEMATCH (#1157): inline in Android, so TaskAttack.cpp defines it. Re-tested 2026-11-13: with the four bodies
+    // here, Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 break (13 bytes); 4c2610 no longer minds them
     virtual int GetTaskType() const;  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
@@ -641,8 +641,8 @@ public:
         p->m_bAimImmediate = m_bAimImmediate;
         return p;
     }
-    // FAKEMATCH: inline in Android, but four more inline bodies swap two loads in
-    // CEventHandler::ComputePotentialPedCollideResponse (4c2610), so TaskAttack.cpp defines it
+    // FAKEMATCH (#1157): inline in Android, so TaskAttack.cpp defines it. Re-tested 2026-11-13: with the four bodies
+    // here, Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 break (13 bytes); 4c2610 no longer minds them
     virtual int GetTaskType() const;  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
@@ -943,8 +943,8 @@ public:
         p->m_bFromScriptCommand = m_bFromScriptCommand;
         return p;
     }
-    // FAKEMATCH: inline in Android, but four more inline bodies swap two loads in
-    // CEventHandler::ComputePotentialPedCollideResponse (4c2610), so TaskAttack.cpp defines it
+    // FAKEMATCH (#1157): inline in Android, so TaskAttack.cpp defines it. Re-tested 2026-11-13: with the four bodies
+    // here, Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 break (13 bytes); 4c2610 no longer minds them
     virtual int GetTaskType() const;  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual bool ProcessPed(CPed *pPed);  // vtable 9

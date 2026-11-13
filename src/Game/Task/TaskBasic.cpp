@@ -2966,9 +2966,6 @@ int32 CTaskSequences::GetAvailableSlot(Bool8 bSequenceForMission)
     return iSequenceID;
 }
 
-CTask *CTaskComplexBeInGroup::Clone() const { return new CTaskComplexBeInGroup(m_iGroupID, m_bIsLeader); }
-int CTaskComplexBeInGroup::GetTaskType() const { return CTaskTypes::TASK_COMPLEX_BE_IN_GROUP; }
-
 CTaskComplexBeInGroup::CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader)
     : m_iGroupID(iGroupID),
       m_bIsLeader(bIsLeader),

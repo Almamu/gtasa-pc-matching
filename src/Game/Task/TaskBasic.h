@@ -297,11 +297,9 @@ class CTaskComplexBeInGroup : public CTaskComplex
 public:
     CTaskComplexBeInGroup(const int, const bool);
     virtual ~CTaskComplexBeInGroup();
-    // FAKEMATCH: Clone and GetTaskType are inline in Android, but their inline bodies swap two loads in
-    // CEventHandler::ComputePotentialPedCollideResponse (4c2610), so TaskBasic.cpp defines them
-    virtual CTask *Clone() const;
+    virtual CTask *Clone() const { return new CTaskComplexBeInGroup(m_iGroupID, m_bIsLeader); }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual int GetTaskType() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_BE_IN_GROUP; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
