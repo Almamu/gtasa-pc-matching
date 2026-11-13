@@ -1376,6 +1376,11 @@ void CStreaming::ForceLayerToRead(int32 layer)
     gForcedLayer = layer;
 }
 
+// (free1, 2026-11-13) The colour log: the loop's index * 20 (tv417) is coloured while a range that can only take ebx
+// (tv431, &ms_aInfoForModel[index], prefer ebp:1) is still to come, so the pick scores ebx 3900 and gives tv417 ebp;
+// tv431 then takes ebx. The original has them the other way round, so in it tv431 isn't confined to ebx when tv417 is
+// picked (or tv431 goes first). (Most of the sequence diff's 101 is relocated `[reg + disp]` operands it doesn't
+// normalise; the real differences are this pair and the breaks' block placement.)
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: RemoveFromList moved above the loop's tests scores 27 against 91, and
 // currentLoading[i] set before them 32, but the first changes meaning and the original stores currentLoading[i] after
