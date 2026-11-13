@@ -142,7 +142,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42bd20,src/Game/Control/carctrl.cpp,?FindNodesThisCarIsNearestTo@CCarCtrl@@SAXPAVCVehicle@@AAVCNodeAddress@@1@Z,matching,1328,90,,,,
 42c250,src/Game/Control/carctrl.cpp,?IsAnyoneParking@CCarCtrl@@SA_NXZ,dual,96,90,,,,
 42c2b0,src/Game/Control/carctrl.cpp,?CreatePoliceChase@CCarCtrl@@SA_NPAVCVehicle@@HVCNodeAddress@@@Z,matching,1168,90,837470,32,90,837470
-42c740,src/Game/Control/carctrl.cpp,?CreateConvoy@CCarCtrl@@SA_NPAVCVehicle@@H@Z,nonmatching,1168,90,837490,32,cc,837490
+42c740,src/Game/Control/carctrl.cpp,?CreateConvoy@CCarCtrl@@SA_NPAVCVehicle@@H@Z,matching,1168,90,837490,32,cc,837490
 42cbd0,src/Game/Control/carctrl.cpp,?IsPoliceVehicleInPursuit@CCarCtrl@@SA_NH@Z,matching,288,90,,,,
 42ccf0,src/Game/Control/carctrl.cpp,?GetNoOfUsedSpaces@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,32,90,,,,
 42cd10,src/Game/Control/carctrl.cpp,?RemoveDistantCars@CCarCtrl@@SAXXZ,matching,304,90,,,,

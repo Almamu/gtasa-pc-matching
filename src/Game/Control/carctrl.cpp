@@ -7290,16 +7290,6 @@ bool CCarCtrl::CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddres
     }
 }
 
-#ifdef NONMATCHING
-// Register allocation differs throughout: the original keeps 0 in ebp (for the NULL tests, veh's start and the
-// pushed false arguments), so the frame has one more saved register, and it builds the new position and the speed
-// clamp at the end in other registers and stack slots. Only Android's form has been tried, with the ProcessVerticalLine
-// test written without == true as CreatePoliceChase's matched.
-// Also tried (n4b): veh initialised at its declaration (the zero register is the hoisted 0 of a counter in
-// docs/symptoms/2026-11-09-1657), 1 to 6 valued locals: no change
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
 {
     int32 numVehiclesInConvoy;
@@ -7358,11 +7348,9 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
                 CWorld::FindObjectsKindaColliding(newPos, radiusOfLeader, true, &Num, 2, NULL, false, true, true, false,
                                                   false);
 
-                if (Num)
-                {
-                    delete pNewConvoyMember;
-                }
-                else
+                // FAKEMATCH (#2135): Android tests `if (Num)` and deletes first; the original lays the set-up out
+                // first, and its scratch registers only come out with this order
+                if (!Num)
                 {
                     if (!bManagedToCreateConvoy)
                     {
@@ -7397,7 +7385,10 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
 
                     // Slightly slower than the leader so the cars don't bunch up
                     pNewConvoyMember->AutoPilot.ActualSpeed = pLeader->AutoPilot.ActualSpeed - veh;
-                    pNewConvoyMember->AutoPilot.ActualSpeed = MAX(pNewConvoyMember->AutoPilot.ActualSpeed, 0.0f);
+                    // FAKEMATCH (#2135): Android has MAX(ActualSpeed, 0.0f); the original tests `< 0.0f` and stores an
+                    // integer zero, which is what keeps 0 in ebp for the whole function
+                    if (pNewConvoyMember->AutoPilot.ActualSpeed < 0.0f)
+                        pNewConvoyMember->AutoPilot.ActualSpeed = 0.0f;
 
                     pNewConvoyMember->AutoPilot.DrivingMode = pLeader->AutoPilot.DrivingMode;
 
@@ -7410,13 +7401,16 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
                     pLastVehicleInConvoy = pNewConvoyMember;
                     bManagedToCreateConvoy = true;
                 }
+                else
+                {
+                    delete pNewConvoyMember;
+                }
             }
         }
     }
 
     return bManagedToCreateConvoy;
 }
-#endif
 
 // Unlike Android's: the BMX's vehicle type is tested before the speed difference
 void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysical *pException, float TargetX,
