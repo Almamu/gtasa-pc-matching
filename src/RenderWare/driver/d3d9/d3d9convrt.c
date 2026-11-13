@@ -1208,6 +1208,15 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
     }
 }
 
+/* (rwnum, 2026-11-13) 37 instructions off rwcore.lib's object, 9 with registers masked (from 79 and 30). Three
+   changes: the compressed flag read through RASTEREXTFROMRASTER(raster) itself while the rest use rasExt, which makes
+   VC6 keep rasExt in edi (`lea edi, [eax + esi]` with the first read through [eax + esi + 0ah], as #1950 saw for
+   MATFXMATERIALGETDATA); image assigned after that test (rw27's load); and the two lock flags initialised first,
+   which zeroes them ahead of the offset's load as the original does (with the flags after an initialised rasExt it's
+   91; the flags first, rasExt or raster set as a statement all give 37). `raster != raster->parent` gives the
+   original's cmp esi, eax. Left: VC6 stores image and format to their slots straight after loading them, which the
+   original doesn't (format and palettised in one register, where the original copies format to eax for the mask);
+   palettised dropped for `format & (PAL4 | PAL8)` in both tests is 81 (7 masked). */
 /* (rw27, VC6) The original loads image from imageIn's slot only after the compressed test (`mov ebx, [esp+238h]`):
    `image = (RwImage *)imageIn;` after that test gives that load (1274 bytes off against 1286), but the original also
    works rasExt out once into edi (`lea edi, [eax + esi]`) where VC6 here keeps the offset in edi and adds raster at
@@ -1227,19 +1236,21 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
 RwBool
 _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
 {
+    RwBool pixelsLocked = FALSE;
+    RwBool paletteLocked = FALSE;
     RwRaster *raster = (RwRaster *)rasterIn;
-    RwImage *image = (RwImage *)imageIn;
+    RwImage *image;
     _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
     RwInt32 format;
     RwInt32 palettised;
-    RwBool pixelsLocked = FALSE;
-    RwBool paletteLocked = FALSE;
 
-    if (rasExt->compressed)
+    if (RASTEREXTFROMRASTER(raster)->compressed)
     {
         RWERROR((E_RW_DEVICEERROR, "Conversion to compressed rasters is not supported."));
         return FALSE;
     }
+
+    image = (RwImage *)imageIn;
 
     format = RwRasterGetFormat(raster);
 
@@ -1263,7 +1274,7 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
         rasExt->alpha = _rwD3D9PixelFormatInfo[rasExt->d3dFormat].alpha;
     }
 
-    if (rasExt->alpha && raster->parent != raster)
+    if (rasExt->alpha && raster != raster->parent)
     {
         RASTEREXTFROMRASTER(raster->parent)->alpha = TRUE;
     }
