@@ -4200,6 +4200,10 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it.
 // It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 #ifdef NONMATCHING
+// (scr, 2026-11-13) Unused-locals screen: any count of unused valued ints from 1 to 35 helps, 2 most (166 -> 95
+// normalised instructions; a block of about 60 instructions near the end comes right, the registers and slots
+// above stay). PickNextNodeToFollowPath matches with 11 or 13 to 17 (FAKEMATCH #2104), so a cause shared by the three
+// PickNextNode functions is likely. Android's unbracketed Dir products and its `?: 1 : -1` lane step are worse.
 // Unlike Android's: NodeSearchDist is set to 999999.9 first and to 50 for the default and desert regions,
 // ClosestNeighbour starts at -1, a neighbour back to FromNode is taken when Neighbours <= 1, and the FARAWAY missions
 // are tested in the asm's order. Same code and order as the original; still differs in registers and slots: the
