@@ -410,19 +410,11 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-/* (rw1) With the 3x3 part as rwplcore.h's rwMat03Inv (rows of dst and src, in order), 7 instructions of 125 are left
- * (13 before), all in the position's products: pos.y's middle product loads its operands the other way round, and the
- * original sums pos.z's terms y, x, z where this does z, y, x (pos.x's and pos.y's are z, y, x on both sides). Every
- * order and bracketing of each product in pos.y's and pos.z's line (64 each), and Android's plain lines (20), don't do
- * better than the lines here.
- * Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
- * it defined above. The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
- * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
- * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
- * give the same code, and writing the cross products' operands the other way round moves only some of them.
- * (rw3a) With each product's operands bracketed as an SDK macro writes them, ((a) * (b)), and a per-product search of
- * forms (bare, one side bracketed, swapped), 12 instructions of 125 are left (45 bare): three products of the first
- * rows still load the other operand first and the position's z terms come in another order. */
+/* Compiled in the matching build before RwMatrixQueryRotate, which (inlining MatrixQueryRotate) only matches with it
+ * defined above. The 3x3 part is rwplcore.h's rwMat03Inv. The position's brackets set VC6's operand order (its commute
+ * log): a bracketed operand is a tree and outranks a bare one, while two bare reads through VC6's address temporaries
+ * go by their numbers mod 4, so pos.y's middle product brackets only src->pos.y (loaded first, as in the original) and
+ * pos.z's two bracketed products come ahead of the bare z one (y, x, z, as in the original). */
 static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 {
     rwMat03Inv(dst->right.x, dst->right.y, dst->right.z,
@@ -433,8 +425,8 @@ static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
                src->at.x, src->at.y, src->at.z);
 
     dst->pos.x = -(((src->pos.x) * (dst->right.x)) + ((src->pos.y) * (dst->up.x)) + ((src->pos.z) * (dst->at.x)));
-    dst->pos.y = -(((src->pos.x) * (dst->right.y)) + ((src->pos.y) * (dst->up.y)) + ((src->pos.z) * (dst->at.y)));
-    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + ((src->pos.z) * (dst->at.z)));
+    dst->pos.y = -(((src->pos.x) * (dst->right.y)) + ((src->pos.y) * dst->up.y) + ((src->pos.z) * (dst->at.y)));
+    dst->pos.z = -(((src->pos.x) * dst->right.z) + ((src->pos.y) * (dst->up.z)) + src->pos.z * dst->at.z);
 
     rwMatrixSetFlags(dst, 0);
 
