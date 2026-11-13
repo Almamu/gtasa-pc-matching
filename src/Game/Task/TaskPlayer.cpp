@@ -1003,6 +1003,12 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CTaskSimpleFight::GetCurrentCommand's copy (685740), which only this function uses here.
+// (opx, 2026-11-13) The commute log: the break-fight difference is operator-'s temporary, its x numbered $616 and its
+// y and z, in a later pass, $709 and $711. A square's rank is 96n + 48 in 16 bits, so y and z wrap (0a10, 0ad0) below x
+// (e730) and cl sums x, z, y. The original's z, y, x needs the three on one side of 683: y and z 27 or more lower, or x
+// 67 or more higher. Brackets anywhere don't move these numbers; code anywhere in the function does (each statement adds
+// symbols to the passes), so it is a whole-function count. Code-neutral forms (fabsf for CMaths::Abs, the break-out
+// command as if/else, a pTarget local, fStickX/fStickY initialised) move them by 0 or 1.
 // (tiny7, 2026-11-13) Still 6 bytes: the break-fight difference's components stay on the x87 stack (z on top) and the
 // original squares them z, y, x, the order #2054's last-reference rule predicts, where cl gives x, z, y here. No change:
 // 0-15 unused int/float/pointer locals at the top, 0-11 valued locals at the top, before the declarations or just before

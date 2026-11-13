@@ -449,6 +449,13 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (opx, 2026-11-13) The commute log: in DotPr * Diff the original needs Diff.x's number above DotPr's ($396) and
+// Diff.y's and Diff.z's below, but this numbers Diff y $400, x $402, z $406, so the original split Diff's members in
+// another order. In WeightSpeed += RopeBaseSpeed, RopeBaseSpeed.x is $1672 but its y and z are numbered in a later pass,
+// $2419 and $2421, whose ranks wrap past 2048 (2e61, 2ea1) below WeightSpeed's ($398, $404); the original's needed
+// $405-$2045 or $2451 up. Brackets don't move them, code anywhere in the function does (without the matrix blend they
+// are $2234/$2236). Brackets round the blend's 0.9 products move the matrices' lea (58 -> 33 bytes), a count of
+// brackets (one per line in 7 of the 9 lines works as well), so not kept.
 // (ddiff, 2026-11-13) 58 bytes off (2 normalised instructions, was 12): Android's declarations, with its never-used
 // EndOfRopeSpeed, EndOfRopeCoorsLittleHigher and ObjUp CVectors, and the ped branch's GapZ reading CarriedObjectCoors
 // as Android's does (nothing sets it there; it was RoofCoors). Left: the DotPr * Diff and WeightSpeed += RopeBaseSpeed
