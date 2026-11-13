@@ -12,3 +12,8 @@ takes `ecx`/`dx` where the original takes `eax`/`cx`, and the `else` branch `eax
 copies into one block, so the code is still one join, but its registers then come from the branch it was generated
 in, and both functions matched. Unlike the `else if` case in the flow table (`CCam::Process_FlyBy`), a plain `else` was
 enough here and the function didn't grow. Both are FAKEMATCHes (#1212), as Android has the statement once.
+
+**Update (2026-11-13, m1s1):** no longer tagged. Registers are allocated before cross-jumping merges the copies
+(2026-11-13-1204-a-register-priority-*), and only the two-copy count matches in each (once after the `if`: 3 and 6
+bytes), so the bytes decide it, as with 45de40. In 4ce220 the inverted test and `if (!pModelInfo) { count; continue; }`
+match too, both with two copies.
