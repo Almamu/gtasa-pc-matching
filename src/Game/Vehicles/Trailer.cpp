@@ -356,6 +356,9 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 }
 
 #ifdef NONMATCHING
+// (osched, 2026-11-13) Also 25 bytes: pFrame declared at the top of the function (with or without `= NULL`) and set
+// in the if, the matrix copied from m_aCarNodes[20] before pFrame is set, pFrame and the parent declared before the
+// matrix.
 // (tinyV, 2026-11-12) Also no change: pFrame set after the parent is read (just ahead of the while), the matrix copy-
 // initialised, the copy or the parent read through m_aCarNodes[20], a for with pFrame set in its init, #2019's
 // bracketed Magnitude, and the statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
