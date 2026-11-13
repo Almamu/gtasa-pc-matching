@@ -383,6 +383,10 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 }
 
 #ifdef NONMATCHING
+// (free2, 2026-11-13) Allocator log: the ReadInt32FromScript NewVar ranges of the three jumps and the size (ids 9-12)
+// tie at prio 32 and are coloured in order, each preferring its predecessor's register (`prefer: eax:1`), so all take
+// eax; the original's eax, ecx, esi, edx is the scratch rotation with no such preference. Reading straight into the
+// program counter (`&ScriptSpace[ReadInt32FromScript(pc)]`) and `ScriptSpace + JumpTo` change nothing.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocation of the jump chain (cl follows all
 // three in eax before saving esi/edi); VC10 gives Steam's bytes, so the source is right for VC10.
 // (tiny4, 2026-11-12) VC10 gives Steam's bytes for this source exactly (`dual.py --nonmatching`, a certain pair), so
