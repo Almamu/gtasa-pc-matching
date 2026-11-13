@@ -596,6 +596,11 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (u45, 2026-11-13) Fourth pass's U5 on the second loop: the original zeroes ebp right after the FindFrameFromIdCB
+// search and compares assoc.pObject with it (`cmp eax, ebp`), then stores pAtomics' NULLs and tests pAtomics[0] and
+// pParentCloneAtomic against it; this zeroes ebp only in the damageable arm and tests with `test eax, eax`. pAtomics
+// declared at the loop's top (NULLs stored in the arm), its NULLs as two statements, and `NULL == assoc.pObject` don't
+// move it (155 bytes); the first difference is still the first loop's slots.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots + source.
 // pParentCloneAtomic/pFrame/pMatrix in other slots, then a pointer stepping difference (`add eax, 40h` against `lea
 // edx, [eax+40h]`) [82/598]

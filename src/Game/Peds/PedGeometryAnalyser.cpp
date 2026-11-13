@@ -949,6 +949,9 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (u45, 2026-11-13) Fourth pass's U4 (a natural reference local as the missing symbol): `const CVector &normal =
+// normals[i];` for the two plane products changes nothing (16 bytes); `const CVector &vPedPos = ped.GetPosition();`
+// copied into v1 is 38, and also read for the planes' height 741; a reference for vTarget 38.
 // (mtx, 2026-11-13) Still 16 bytes with Android's never-read bStartIsInside/bEndIsInside given dead `= false` stores
 // (in the iSide > 0 arms, or with iSide = 1, each or both): cl drops them without moving any number. v1.z or v2.z for
 // the planes' height names the member early but reads the stack copy, not the ped's matrix (727 bytes).

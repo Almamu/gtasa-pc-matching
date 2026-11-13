@@ -563,6 +563,9 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
     tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
     int32 nStrikeDamage = GetStrikeDamage(pPed);
+    // Android's (its DWARF has it with no location): unused, but it reads vecDelta, so FightStrike keeps vecDelta's
+    // stores and its frame (cl records how a function in the file uses each pointer or reference parameter)
+    CVector vecStrikePos = vecHitPoint + vecDelta;
     m_nContinueStrike = -1;
 
     int nDirn = CPedGeometryAnalyser::ComputePedShotSide(*pHitPed, pPed->GetPosition());
@@ -1114,27 +1117,9 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
     m_nNextCommand = MCOMMAND_IDLE;
 }
 
-// (andr, 2026-11-12) Android's own text (its body as is, with this signature) scored 60 normalised instructions off
-// (111 with stack offsets) against this draft's 110 (207). Kept as Android writes it, plus the PC fixes that still help
-// (the col point's piece type for FightHitObj, `>= MHIT_LEVEL_HIGH_LONG`): 46 (88). What moved it: Android's
-// pPed->GetMatrix() in place of m_pMat (both sites) and its `aRadius + GetBoundRadius()` order. Still off: the frame
-// (0x18 short, the two GetBoundCentre temporaries) and the sphere loop's vecDelta, which the original stores through a
-// temporary and copies with integer moves before MagnitudeSqr. Tried with no change: the assignment chained into
-// MagnitudeSqr, DotProduct(vecDelta, vecDelta), a CVector temporary copied into vecDelta, a CColSphere reference,
-// brackets, and for the bound-centre distance a ?: , braces, a local centre (worse), the test turned round (worse).
-// Statement generators (gp3b, greedy 3) found only a swap that changes the meaning.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector::Magnitude2DSqr (61c0f0) for this
-// function, so the matching build compiles it. Its asm is still what's linked
-// Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj). Not close
-// yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
-// have slots of their own, at 68h and 74h), and it keeps this in ebp and currentCombo in ebx where cl swaps them.
-// Android's Magnitude2DSqr for the ped's bound-centre distance (Vector.h has it now) took it from 1067 bytes
-// differing to 988. The frame's order is the rest: the original has ppCloseObjects lowest (about 44h), then the
-// temporaries, eventNoise (88h), matTestStrike (ACh) and matTestPoint (F4h), where cl puts eventNoise lowest and
-// ppCloseObjects above both matrices.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// The sphere loop's vecDelta is stored (through a temporary, copied with integer moves) and the two GetBoundCentre
+// temporaries get slots of their own only because FightHitPed above reads vecDelta (its vecStrikePos, Android's): with
+// FightHitPed leaving that parameter unused, cl drops vecDelta's stores here and the frame is 0x18 bytes smaller.
 uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 {
     CVector vecDelta;

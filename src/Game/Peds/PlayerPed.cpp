@@ -2252,6 +2252,9 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // copies through one pointer (mov eax, [edi+14h]; add eax, 10h; mov ecx, [eax]; ...). What differs there is which
 // scratch register the copy starts with, eax in the original and ecx here, one turn that carries on to the range
 // multiplier's call; it isn't moved by the pad's form.
+// (u45, 2026-11-13) Fourth pass's U5: pBestTag's NULL written before FindObjectsInRange (as its initialiser or a
+// statement) gives the zero a register from there (ebp, 184 bytes), but the five `false`s are still pushed as
+// immediates; the original's zero (esi) is set just before the pushes, so it's a constant temporary, not pBestTag.
 // (ch27, 2026-11-13) The tag search's zero isn't a reference short either: a `gProbe = 0;` store ahead of the
 // search, after pBestTag's NULL or in the found arm leaves the five `false`s as `push 0` (the probe after the NULL is
 // stored from esi, the pointer's zero, and nothing earlier). pBestTag's NULL ahead of the call gives pBestTag ebp and
