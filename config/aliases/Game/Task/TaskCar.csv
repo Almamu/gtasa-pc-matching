@@ -319,6 +319,7 @@ name,label
 ?ProcessPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z,_ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 ?ProcessPed@CTaskUtilityLineUpPedWithCar@@QAE_NPAVCPed@@PAVCVehicle@@PAVCAnimBlendAssociation@@@Z,sub_6513a0
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
+?Rain@CWeather@@2MA,_ZN8CWeather4RainE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RemoveDriver@CVehicle@@QAEX_N@Z,_ZN8CVehicle12RemoveDriverEb
 ?SetGettingInFlags@CVehicle@@QAEXE@Z,dummy_6D3000
@@ -372,6 +373,7 @@ __local_src_Game_Task_TaskCar_?BASE_GETIN_ALPHA@?DP@??GetCameraStickModifier@CTa
 __local_src_Game_Task_TaskCar_?xAxis@?CH@??ProcessHeadBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z@4URwV3d@@B,unk_86ebd4
 __local_src_Game_Task_TaskCar_?zAxis@?CH@??ProcessHeadBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z@4URwV3d@@B,unk_86ebc8
 __local_src_Game_Task_TaskCar_?zAxis@?EE@??ProcessArmBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z@4URwV3d@@B,unk_86ebe0
+__local_src_Game_Task_TaskCar_?zAxis@?EK@??ProcessArmBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z@4URwV3d@@B,unk_86ebe0
 __local_src_Game_Task_TaskCar__GAME_ACCELERATION_CONST,unk_c18bfc
 __local_src_Game_Task_TaskCar__GAME_VELOCITY_CONST,unk_c18c04
 __local_src_Game_Task_TaskCar__G_fGravity,unk_c18c00
