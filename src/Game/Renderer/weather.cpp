@@ -689,7 +689,9 @@ void CWeather::AddRain()
                     SplashPos = Pos;
                     SplashPos.x += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
                     SplashPos.y += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
-                    // FAKEMATCH (#764): two identical branches, only for the test the original leaves after rand()
+                    // Two arms that compile the same: the `test al, 1` left with no jump is a branch the cross-jumper
+                    // removed after register allocation (`merge hoisted` of the two calls, then `merge sunk` of the jump),
+                    // so the original tested the bit too; Android keeps only the bare GetRandomNumber() call
                     if (CGeneral::GetRandomNumber() & 1)
                         g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
                     else
