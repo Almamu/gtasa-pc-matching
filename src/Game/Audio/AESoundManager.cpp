@@ -506,11 +506,13 @@ float CAESound::GetRelativePlaybackFrequencyWithDoppler()
 
     // Android's getters, whose returns are in brackets (AESoundManager.h): the original copies each float argument
     // through the x87 (fld/fstp), as an inline's bracketed return gives, where a bare member is copied with mov.
-    // m_fDistanceFromCamera goes through its getter too, and the product is the other way round from Android's
-    return CAEAudioEnvironment::GetDopplerRelativeFrequency(GetDistanceFromCameraLastFrame(), GetDistanceFromCamera(),
+    // m_fDistanceFromCamera goes through its getter too, and the product is the other way round from Android's. The
+    // product is returned in brackets: inlined in Service, its #615 node holds the result's fstp back, so the inlined
+    // GetSlowMoFrequencyScalingFactor's flag test is `test byte ptr [m], 10h` there, as in the original
+    return (CAEAudioEnvironment::GetDopplerRelativeFrequency(GetDistanceFromCameraLastFrame(), GetDistanceFromCamera(),
                                                             m_TimeLastPositionUpdated, m_TimePositionUpdated,
                                                             GetDoppler()) *
-           m_RelativePlaybackFrequency;
+           m_RelativePlaybackFrequency);
 }
 
 float CAESound::GetSlowMoFrequencyScalingFactor()
@@ -555,14 +557,20 @@ void CAESoundManager::PauseManually(Bool8 On)
 }
 
 // A draft, compiled in the matching build (its asm is still linked) for the CAESound getter copies it brings, 4eef80-4ef090
-// Triage (tri3, logging compiler): colour. The first difference is the two live ranges of TimeNow (the unpaused arm's,
-// prio 24, takes eax; the paused arm's, prio 15, ecx), which the original has the other way round, and everything after
-// the join follows. Then the start-percentage loop's `GetPlayTime() * m_VirtualChannelSoundLengths[i]` (commute: the
-// pointer temporaries' hashes, mod 4, put the lengths first) and three `mov al, [m]; test al, 10h` where the original
-// tests memory (GetSlowMoFrequencyScalingFactor inlined). 578 differing instructions -> ~60 (815 bytes, 1 byte long) from
-// Android's getters for PlaySound's flags with `* n` (`<< n` gets factored into a shl/or chain) and `&&` for the last bit,
-// the float getters' bracketed returns (fld/fstp copies, as GetDoppler), `j != ...` first, pTempSound set inside the
-// in-use test (the original addresses the sound from `this + n * 0x74`), and one m_TimeLastCalled store per pause arm
+// fin (logging compiler): 5 bytes, the original's length. Only the start-percentage loop's
+// `GetPlayTime() * m_VirtualChannelSoundLengths[i]` is left (movsx order before the imul). Commute log, line of the
+// SetPlayTime: `mul (cvt [tv2782+0]) 2.8024 (cvt [tv2701+0]) 2.4024`: the two walking pointers' hashes are (n mod 4) *
+// 4000h, so the lengths pointer (tv2701, n mod 4 = 1) sorts behind the sound's (tv2782, 2). Moving both numbers by 2 (mod
+// 4) gives the original's order (the paused arm's `TimeElapsed = CTimer::GetCurrentTimeInPauseMode() - ...` does, with
+// TimeNow's registers then wrong); every natural edit tried moves them by 0 or 1 (getter vs TimeNow in the unpaused arm,
+// `== FALSE` tests, the multiply's forms, Android's initialisers). Fixed in this pass: TimeNow's registers (the paused
+// arm stores m_TimeLastCalled in each inner arm, as Android does, which makes its TimeNow heavier than the temporaries,
+// and the unpaused arm stores CTimer::GetTimeInMilliseconds() once after the test, which makes the global its only range,
+// lighter than them), and the three `test byte ptr [m], 10h` (GetRelativePlaybackFrequencyWithDoppler's product
+// returned in brackets: its #615 node holds the fstp back a cycle, so GetUnpausable's load and test stay together and
+// fold). Earlier (tri3): Android's getters for PlaySound's flags with `* n` (`<< n` gets factored into a shl/or chain)
+// and `&&` for the last bit, the float getters' bracketed returns (fld/fstp copies, as GetDoppler), `j != ...` first,
+// pTempSound set inside the in-use test (the original addresses the sound from `this + n * 0x74`)
 void CAESoundManager::Service()
 {
     Int16 i, j, k, l;
@@ -589,13 +597,14 @@ void CAESoundManager::Service()
         if (!m_GamePausedLastFrame)
         {
             m_TimeLastCalledUnpaused = m_TimeLastCalled;
+            m_TimeLastCalled = TimeNow;
             TimeElapsed = 0;
         }
         else
         {
             TimeElapsed = TimeNow - m_TimeLastCalled;
+            m_TimeLastCalled = TimeNow;
         }
-        m_TimeLastCalled = TimeNow;
         m_GamePausedLastFrame = TRUE;
     }
     else
@@ -609,7 +618,7 @@ void CAESoundManager::Service()
         {
             TimeElapsed = TimeNow - m_TimeLastCalledUnpaused;
         }
-        m_TimeLastCalled = TimeNow;
+        m_TimeLastCalled = CTimer::GetTimeInMilliseconds();
         m_GamePausedLastFrame = FALSE;
     }
 
