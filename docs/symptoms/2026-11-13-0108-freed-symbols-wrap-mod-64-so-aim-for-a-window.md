@@ -3,18 +3,19 @@
 Family: tools
 
 **Symptom:** dropping invented inline getters from a widely included header to buy count room (symptom
-2026-11-12-2353) can leave a count-fragile function with LESS room than before. Each in-class getter is exactly 3
-symbols (11 dropped from AnimBlendAssociation.h moved PedGroup's single matching bucket by exactly 33). Dropping all 20
-invented getters in Camera.cpp's headers (60 symbols, CAnimBlendAssociation's twelve, CAnimBlendStaticAssociation's
-three, CWeaponInfo's GetCanAim/GetOnlyFreeAim/GetFirstPerson/GetHeavy, CPedIntelligence::GetEventGroup) is -60 = +4 mod
-64, so Process_DW_CamManCam (51b120) went from 6 symbols of upward room to 2. Also, ProcessArrestCamOne (518500) follows
-several literals, so its matching set doesn't move as one block: at 33 symbols fewer it matched at N = 0-14,16,21,59-64,
-not the base set (0-45,47,52,59-64) shifted.
+2026-11-12-2353) can leave a count-fragile function with LESS room than before, or break it. Each in-class getter is
+exactly 3 symbols (11 dropped from AnimBlendAssociation.h moved PedGroup's single matching bucket by exactly 33). Dropping
+all 20 invented getters in Camera.cpp's headers (60 symbols) is +4 mod 64: before #2100 that took Process_DW_CamManCam
+(51b120) from 6 symbols of upward room to 2; after #2100 re-centred Camera.cpp, dropping even 11 broke both 51b120 and
+ProcessArrestCamOne (518500). A plain `nsweep.py` (pads at line 1 of the unit) doesn't predict a header removal for
+518500 either: some of its critical symbols sit ahead of AnimBlendAssociation.h and some after, so the header change
+moves them apart, where a line-1 pad moves them together.
 
-**Try:** sweep a reserve first: insert N copies of a getter with `nsweep.py --file <header> --before <line> --decl
-'    bool zzG{k}() {{ return m_bRunning; }}' --n 0-21` (the doubled braces are format escapes). That gives the room for every
-"keep N getters" choice in one run (two or three minutes for Camera.cpp). Pick N inside the window every unpadded count-fragile
-function shares, then re-tune the pads (PedGroup, Init_overlay) with plain sweeps. Here keeping 9 of the 20 (33 symbols
-freed) took Camera.cpp from 6 up / 5 down to 14 up / 3 down, CTrain::AddNearbyPedAsRandomPassenger (6f8170) from 1 / 61
-to 34 / 28 and ComputePotentialPedCollideResponse (4c2610) from 11 / 43 to 44 / 10. The nine kept getters are a
-reserve: each one dropped (Android's form at its call sites already matches) pays for three new symbols.
+**Try:** sweep the reserve in the header itself: from the state with the most getters dropped, insert N copies of a
+getter where they were (`nsweep.py --file src/Game/Animation/AnimBlendAssociation.h --before 'void SetBlendAmount\(float'
+--decl '    bool zzG{k}() {{ return m_bRunning; }}' --n 0-11`; the doubled braces are format escapes). Each N is "keep N"
+and costs a couple of minutes in total for Camera.cpp. Choose a kept count where every count-fragile function matches,
+check that choice with ordinary line-1 sweeps for headroom, then re-tune the pads. After #2100, dropping 0, 1, 2, 6 or 7
+getters keeps Camera.cpp. Dropping 2 (IsDeleteFadedOut, IsFadeOutWhenDone) took Camera.cpp from 21 up / 7 down to 27 up /
+8 down. The other 18 have Android forms that were checked to match, and they make up a reserve to swap when a PR adds
+declarations.

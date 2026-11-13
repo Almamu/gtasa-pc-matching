@@ -1,7 +1,7 @@
-// FAKEMATCH (#1600): with this many declarations ahead of the includes, LoadHandlingData's two reloads come out in
-// the original's registers. They follow the symbol number of its "DATA" literal mod 64 (first seen there): 27 more
-// symbols ahead of it or 28 fewer still match (ReadIniFile no longer depends on it; docs/symptoms/2026-11-12-1349-*)
-struct R0; struct R1; struct R2; struct R3; struct R4;
+// FAKEMATCH (#1600): LoadHandlingData's two reloads come out in the original's registers only while the symbol number of
+// its "DATA" literal (first seen there) sits in a window mod 64; dummy declarations go here when a header change flips it.
+// With the current headers it needs none: 27 more symbols ahead of it or 28 fewer still match
+// (ReadIniFile no longer depends on it; docs/symptoms/2026-11-12-1349-*)
 #include "Game.h"
 #include "Camera.h"
 #include "General.h"

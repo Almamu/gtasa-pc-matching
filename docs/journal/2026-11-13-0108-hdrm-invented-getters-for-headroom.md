@@ -1,29 +1,26 @@
-# hdrm: invented getters in Camera.cpp's headers traded for count headroom
+# hdrm: invented getters in Camera.cpp's headers, and how much room dropping them buys
 
-**Done.** The invented inline getters in the headers Camera.cpp includes (names Android doesn't have) were found by
-listing every inline whose name isn't in the same-named Android header or .cpp: twenty, in AnimBlendAssociation.h (12 in
-CAnimBlendAssociation, 3 in CAnimBlendStaticAssociation), WeaponInfo.h (GetCanAim, GetOnlyFreeAim, GetFirstPerson,
-GetHeavy, plus GetAimWithArm, which Camera.cpp itself reads and agents can't edit) and PedIntelligence.h (GetEventGroup).
-Pad.h's LeftShockJustDown/CircleJustDown are named by accepted copy rows, so they stay.
+**Found.** I listed every inline whose name isn't in the same-named Android header or .cpp. There are 20 invented getters
+in the headers Camera.cpp includes: AnimBlendAssociation.h (12 in CAnimBlendAssociation, 3 in
+CAnimBlendStaticAssociation), WeaponInfo.h (GetCanAim, GetOnlyFreeAim, GetFirstPerson, GetHeavy, plus GetAimWithArm,
+which only Camera.cpp reads, and agents can't edit Camera.cpp) and PedIntelligence.h (GetEventGroup). Pad.h's
+LeftShockJustDown/CircleJustDown are named by accepted copy rows, so they stay. Outside Camera.cpp's headers:
+CFileMgr::GetDirName and CStreaming::RequestTxd.
 
-All twenty call-site swaps to Android's form match (`IsFlagSet(ASSOC_...)`/`IsFlagSet(ABA_FLAG_...)` as Android writes
-each site, `IsWeaponFlagSet(WEAPONINFO_...)`, `RemoveInvalidEvents`/`ReorganiseEvents`), but dropping all twenty (60
-symbols) is +4 mod 64 and left Process_DW_CamManCam (51b120) less room than before (symptom 0108). Sweeping "keep N
-getters" showed N = 8..13 keeps both Camera.cpp functions; N = 9 gives the best upward room with some downward room.
-So 11 are gone (CAnimBlendAssociation's IsRunning, IsRepeating, IsPartial, IsDeleteFadedOut, IsFadeOutWhenDone,
-IsMovement, IsUnknown40/80/400/2000, IsFacial) and 9 stay as a reserve, their call sites unchanged: each can be dropped
-for three new symbols, with the Android form already known to match:
+**Checked.** All 20 call-site swaps to Android's form match (try-func on every unit that uses them, 0 failed):
+`IsFlagSet(ASSOC_...)` or `IsFlagSet(ABA_FLAG_...)`, whichever Android writes at each site, `IsFlagSet(0x800)`,
+`IsWeaponFlagSet(WEAPONINFO_...)` (PlayerControlZeldaWeapon 687c20 included) and
+`RemoveInvalidEvents(true)`/`ReorganiseEvents()` for GetEventGroup.
 
-- CAnimBlendStaticAssociation::IsMovement/IsPartial/IsFacial -> `IsFlagSet(ABA_FLAG_ISSYNCRONISED/ISPARTIAL/FACIAL)`
-  (CAnimManager::BlendAnimation's first three lines)
-- CAnimBlendAssociation::IsUnknown800 -> `IsFlagSet(0x800)` (TaskCarAccessories.cpp)
-- CWeaponInfo::GetCanAim/GetOnlyFreeAim/GetFirstPerson/GetHeavy -> `IsWeaponFlagSet(WEAPONINFO_...)` (TaskPlayer.cpp,
-  PlayerPed.cpp; PlayerControlZeldaWeapon 687c20 still matches)
-- CPedIntelligence::GetEventGroup -> `RemoveInvalidEvents(true)`/`ReorganiseEvents()` (TaskAnims.cpp)
+**Dropped: only two.** Each getter is 3 symbols, and freed symbols wrap mod 64 (symptom 0108). First on main 4dedafdc9,
+keeping 9 and dropping 11 was the best choice: Camera.cpp went from 6 up / 5 down to 14 / 3. Then #2100 re-centred Camera.cpp
+itself (21 / 7), and after that the same 11 broke both of its functions. A sweep of how many getters to keep in the header
+showed that only dropping 0, 1, 2, 6 or 7 keeps Camera.cpp. So this PR drops IsDeleteFadedOut and IsFadeOutWhenDone, whose
+only uses are in CAnimBlendAssociation::UpdateTime/UpdateBlend. The other 18 are a reserve. A PR that adds declarations to
+these headers can drop one getter for every 3 symbols it adds and stay where it was, and the swap is already known to
+match. AnimBlendAssociation.h gains Android's macro names for 0x40, 0x80, 0x400 and 0x2000, for those swaps. Macros cost
+nothing.
 
-Headroom (up / down, from `nsweep.py --others`, before -> after): 518500 45/5 -> 14/5, 51b120 6/36 -> 39/3 (Camera.cpp
-together 6/5 -> 14/3), 6f8170 1/61 -> 34/28, 4c2610 11/43 -> 44/10, 49b6a0 55/6 -> 24/37, 55a780 2/1 -> 1/2 (no
-re-tune: still the longest run), 5bd830 31/24 -> 28/27 (pad 5 -> 41), PedGroup 5f8180 still one bucket (pad 40 -> 9).
-
-Other invented inlines outside Camera.cpp's headers (not touched): CFileMgr::GetDirName, CStreaming::RequestTxd.
-Scripts: .wt/hdrm/build/hdrm/ (inv3.py lists invented inlines per header, sweepall.sh sweeps the eight functions).
+Pads re-tuned: PedGroup 38 -> 44 (one bucket), Stats D0-D14 -> D0-D18 (middle of a 4-wide run), Init_overlay 5 -> none
+(27 up / 28 down). Headroom numbers before and after are in the PR. Scripts: .wt/hdrm/build/hdrm/ (inv3.py lists invented
+inlines per header, sweepall.sh sweeps the eight count-fragile functions).
