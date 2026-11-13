@@ -5603,6 +5603,12 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // this does. Measured from here and not kept: the two flags' `= false` the other way round, FromNode and CurrNode
 // declared or assigned the other way round (no change, or worse); a loop counter of its own for the second and third
 // loops (343 to 292, all of it stack offsets: the instructions with offsets masked don't move).
+// (ch27, 2026-11-13) The first loop's counter in ecx is the inlined FindSequenceElement's argument: the original loads
+// Loop once at the head of the body (mov ecx, [esp+14h], the first pass entering past it with ecx = 0 from the
+// initialiser) and uses ecx in both arms (lea eax, [edx+ecx] / sub eax, ecx), where this reloads Loop in each arm.
+// FindSequenceElement's body as a result local, an early return or a `?:` matches on its own (421770) and leaves this
+// draft's bytes unchanged. (cam4's sd.py doesn't normalise a scaled index's displacement, `[ecx*4 + 0x804]`, so 29
+// of its 338 masked differences are relocations.)
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;

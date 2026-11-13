@@ -618,6 +618,14 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 // pParentWheelAtomic in ebp across the collapse arm's calls (mov ebp, [esp+14h]; ... push ebp); here the zero starts
 // at pAtomics' initialiser and pParentWheelAtomic is reloaded. Going through pAtomic (`pAtomic = pParentWheelAtomic;
 // if (pAtomic)`) compiles to the same code as this.
+// (ch27, 2026-11-13) The first loop is the original's (masked sequence diff 55 to 30 differing instructions, 69 to 42
+// unmasked) with `pFrame = (RwFrame *)nameAssoc.pObject;` at the start of each of the three arms instead of once ahead
+// of them: the original never stores pFrame (it uses the call's eax in the 0x8 and 0x20000 arms and copies it into esi
+// in the extra-atomic arm, `push eax; mov esi, eax`), where one assignment ahead of the chain is one live range through
+// all three arms that cl spills to [esp+1Ch]. Android assigns it once, ahead. Still the second loop's zero in ebp:
+// a `gProbe = 0;` store ahead of the assoc test, after it or ahead of the wheel block leaves it where it is (stored as
+// an immediate), as do `!assoc.pObject`, assoc declared after the first `continue`, pAtomics zeroed member by member
+// and RpAtomicSetRenderCallBack written out.
 void CVehicleModelInfo::PreprocessHierarchy()
 {
     VehicleDesc *pVehicle = &ms_vehicleDescs[m_vehicleType];
@@ -642,9 +650,9 @@ void CVehicleModelInfo::PreprocessHierarchy()
             RwFrameForAllChildren(RpClumpGetFrame((RpClump *)m_pRwObject), FindFrameFromNameWithoutIdCB, &nameAssoc);
             if (nameAssoc.pObject)
             {
-                pFrame = (RwFrame *)nameAssoc.pObject;
                 if (pVehicle->pAssocArray[i].flags & 0x8)
                 {
+                    pFrame = (RwFrame *)nameAssoc.pObject;
                     pMatrix = RwFrameGetMatrix(pFrame);
 
                     CVector vecPos = pMatrix->pos;
@@ -667,6 +675,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                 }
                 else if (pVehicle->pAssocArray[i].flags & 0x20000)
                 {
+                    pFrame = (RwFrame *)nameAssoc.pObject;
                     const int32 id = pVehicle->pAssocArray[i].hierId;
                     RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
                     RwFrame *pParentFrame = RwFrameGetParent(pFrame);
@@ -679,6 +688,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                 }
                 else
                 {
+                    pFrame = (RwFrame *)nameAssoc.pObject;
                     pAtomic = (RpAtomic *)GetFirstObject(pFrame);
 
                     RpClumpRemoveAtomic((RpClump *)m_pRwObject, pAtomic);
