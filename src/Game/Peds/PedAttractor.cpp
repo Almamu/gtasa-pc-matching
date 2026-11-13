@@ -1272,6 +1272,11 @@ CPedAttractorManager *GetPedAttractorManager()
     return p;
 }
 
+// (ch22, 2026-11-13) sub_4cc5c0's lever (a test on an expression isn't threaded where one on a local is,
+// docs/symptoms/2026-11-13-1403) doesn't reach a select: `if (PedAttractorPool.GetSlot(i))` with the pointer assigned
+// inside the if (145 bytes), with no pointer local at all (710) or assigned ahead and GetSlot(i) tested again (226)
+// all still jump from the flag test to the loop's end. The original also stores the pointer to its slot between
+// `cmp ecx, esi` and the `je`, on both paths, where cl stores it after the test, on the path that uses it.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: optimiser threading (blocks log): `retarget
 // known jmp@1306 L64765@1307 -> L41979@1304` sends GetSlot's NULL straight to the loop's end; the original works it out
 // (jns / xor ecx / jmp) and tests it.
