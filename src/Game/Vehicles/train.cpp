@@ -314,11 +314,16 @@ Int32 CTrain::FindClosestTrackNode(CVector Coors, Int32 *pTrackType)
     return ClosestNode;
 }
 
-#ifdef NONMATCHING
 // Android's locals DerailSpeed (0.95 there) and BendyLimit are data on PC, after aStationCoors
 static float BendyLimit = 0.996f;
 static float DerailSpeed = 1.0f;
 
+// (u45, 2026-11-13) Matches with three reference locals (FAKEMATCH #2323), the fourth pass's U4 for the count ch27
+// measured below: `const CColModel &colModel` for the wheel height (a reference for a call made once) turns the move
+// speed's x term round, and `const CVector &vecMax`/`&vecMin` for WagonLength the turn speed's. One reference for
+// both of WagonLength's calls counts one fewer (ch27); a CBox reference for them, a col model reference at the front
+// position (after the line), a CMatrix reference for the matrix stores or a reference to GetPosition() for the
+// camera shake don't help (the last two change the code).
 // (ch9, 2026-11-13) The original's instruction count now and one byte longer, 23 lines of an aligned diff from 87,
 // with five statements read off the asm that aren't Android's: the node tests are `NextNode >= NumTrackNodes_T` with the
 // wrap first (`jl` over it), the front loop tests `< CurrentDist` before `> NextDist`, the wheel height is negated
@@ -679,8 +684,11 @@ void CTrain::ProcessControl()
         RearZ = pTrackNodes_T[NextNode].GetCoorsZ() * Inter +
                 pTrackNodes_T[CurrentNode].GetCoorsZ() * (1.0f - Inter);
 
-        float WagonLength = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y -
-                            CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
+        // FAKEMATCH (#2323): the three reference locals here and at WheelHeight only add named symbols, which turn
+        // the average speeds' x terms round (see the comment above the function)
+        const CVector &vecMax = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax;
+        const CVector &vecMin = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin;
+        float WagonLength = vecMax.y - vecMin.y;
         PositionOnTrackFront = PositionOnTrack + WagonLength;
         if (PositionOnTrackFront > TotalLengthOfTrack_T)
             PositionOnTrackFront -= TotalLengthOfTrack_T;
@@ -725,7 +733,8 @@ void CTrain::ProcessControl()
         GetMatrix().ty = (RearY + FrontY) * 0.5f;
         GetMatrix().tz = (RearZ + FrontZ) * 0.5f;
 
-        float WheelHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.z;
+        const CColModel &colModel = CModelInfo::GetColModel(GetModelIndex());
+        float WheelHeight = colModel.GetBoundBox().m_vecMin.z;
         WheelHeight = -WheelHeight;
         GetMatrix().tz += WheelHeight + pHandling->fSuspensionLowerLimit;
 
@@ -873,7 +882,6 @@ void CTrain::ProcessControl()
     if (!m_nVehicleFlags.bWarnedPeds)
         CCarCtrl::ScanForPedDanger(this);
 }
-#endif
 
 float CTrain::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 {
