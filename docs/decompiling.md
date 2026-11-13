@@ -253,9 +253,10 @@ limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compile
 `cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no switch or
 environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the normal inliner,
 with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
-on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps for the twelve
-files tried last (the build's flags with `/DNONMATCHING`), but it's only for finding things out: the build never uses it, and
-a result has to come from `try-func.py`.
+on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps and paths for
+the twelve files tried last (the build's flags, compared section by section and symbol by symbol, `.debug$S` aside, by
+`/home/owner/.cache/gtasa-pc/helpers/lgblk/coffcmp.py`), but it's only for finding things out: the build never uses it,
+and a result has to come from `try-func.py`.
 
 Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
 
@@ -291,8 +292,10 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
-It also logs the constant temporaries behind the symbol-number windows, as in the next section, and the register
-allocator's choices for the integer registers. It doesn't cover block layout or the x87 stack.
+It also logs the constant temporaries behind the symbol-number windows, as in the next section, the register
+allocator's choices for the integer registers, which floating-point values stay on the x87 stack and the instruction
+scheduler's choices and the block layout's (below). It doesn't show which operand of a commutative x87 operation is the
+memory one: that's already settled in the IL that reaches code generation (see the x87 stack).
 
 ### The register allocator
 
@@ -356,6 +359,147 @@ weighs 6, `frame`'s `refs=12` there give it 72 of its 75, and it's coloured befo
 `frame` at 59 (the allocator patched, in a scratch copy) the end takes `edi`, `frame` `ebp`, and the function is the
 original's byte for byte. Every source form tried (twenty-five) gave the same blocks and numbers, as the optimiser has made
 them one by then.
+
+### The x87 stack
+
+(cl 13 only, like the scheduler's lines.) The register allocator hands the floating-point live ranges (named float
+locals, and `tv<n>` temporaries the optimiser made for a value used twice) to an allocator of their own, whose lines come
+after the function's `colour` line (`107a4e49`, in `P2\color.c`). It sorts them by `prio`, as the
+integer one does, but a tie goes to the range with the higher `order`, the later one. Those whose `weight` isn't positive
+stay in memory; the rest are taken off one at a time and either kept on the x87 stack, the whole of their life, or
+spilled, and then it starts again with the spilled ones in memory:
+
+```
+C2LOG:	x87 colour FxEmitterBP_c::Render
+C2LOG:	x87 memory id=48 _renderInfo$11362 weight=-4
+C2LOG:	x87 node id=85 _blue$11275 prio=20 order=1094 weight=20 -> stack
+C2LOG:	x87 node id=83 _green$11274 prio=20 order=1084 weight=20 -> spill
+```
+
+- `memory`: left in memory from the start, its weight being 0 or less (a vector's components, mostly, which have no
+  register of their own anyway). It's loaded and stored where the source uses it.
+- `stack`: the value stays on the x87 stack between its uses: a store and a later load become an `fst` (or `fld st(0)`)
+  and an operand `st(n)`. `spill`: it's stored to its stack slot and loaded again (`fstp`, `fld`), and the ids that follow
+  are the next round's. What `107a6041` checks to decide isn't worked out yet: it walks the range's definitions and uses,
+  not its weight, so of four colour locals of the same `prio` in `Render` only the first taken stays.
+- So a value the original keeps on the stack where the draft stores and loads it, or the other way round, is one of these
+  lines: find its name, and compare which ranges are taken first.
+
+What isn't decided here is which operand of a commutative operation is loaded and which is the memory operand
+(`fld a; fmul b` or `fld b; fmul a`): the code generator loads the IL's first operand and uses the second as the memory
+one, so that order (#2054's reference-order rule) is the optimiser's. Neither this allocator nor the scheduler changes it.
+
+### The scheduler
+
+After register allocation, cl schedules each block in regions (`10760964`) for the CPU it targets, with the weights and
+units of its model (the default's are below; `10751f78` picks them). For each region it builds the dependence graph (`10750f38`), gives each instruction a priority (`1075f8e0`), and
+issues them cycle by cycle (`1075f614`): each cycle it walks the ready list, sorted by priority, a tie going to the
+instruction first in the block, and issues what's ready and has a unit free (up to `width`). A `sched` line names the
+function, a `region` line starts each region, and a `node` line follows for each instruction with what its priority is
+made of, then a `cycle` line for each cycle with the ready list and what it issued:
+
+```
+C2LOG:	sched f1
+C2LOG:	sched region weights=23,10,10,-1,-2,15,0 width=3
+C2LOG:	sched node n=1 prio=50176 height=16 succs=1 flags=5 succ: 3/1	fld	DWORD PTR _b$[esp]
+C2LOG:	sched node n=2 prio=52224 height=16 succs=3 flags=5 succ: 8/1 5/1 3/1	mov	eax, DWORD PTR _p$[esp]
+C2LOG:	sched cycle=0 ready: 2/52224@0 1/50176@0 -> 2 1
+```
+
+- `n` is the instruction's place in the block before scheduling, and the issue order is the order of the numbers after
+  `->`, cycle by cycle. The instruction is printed as the listing would print it then: later passes still turn some of
+  them round (a load folded into a `cmp`, a `jcc`'s condition, frame offsets), and `#<n>` is one of C2's own pseudo-ops.
+- `prio` is the sum of each feature shifted by its weight: `flags & 2` by `weights[0]`, `height` by `weights[1]`, `succs`
+  by `weights[2]`, `flags & 1` by `weights[3]`, `flags & 4` by `weights[5]`, and for a floating-point instruction
+  `flags & 8` by `weights[6]` (a negative weight shifts right). With the default weights that's `height * 1024 +
+  succs * 1024 + 32768` for an instruction that reads memory (`flags & 4`), `+ 8388608` for the compare a branch tests
+  (`flags & 2`), and `+ 1` for a floating-point store. `height` is the longest path, in cycles, from the instruction to the
+  region's end, and `succs` the number of instructions that depend on it.
+- `succ: 8/1` means instruction 8 depends on this one and can issue 1 cycle after it. Latencies are the model's: 3 for an
+  x87 result, 1 for most integer ones, 7 from `mov al`/`shr al` to an instruction that reads `eax` (ProcessPlayerJet).
+- A `cycle` line's ready list is `n/prio@cycle`, in the order it's walked, `@` being the cycle it's ready in. An
+  instruction whose cycle hasn't come yet is passed over, and so is one whose unit is busy (an x87 instruction after an
+  `fdiv`, `fyl2x` and the like). A cycle with nothing after `->` issued nothing.
+
+So when the original has two instructions the other way round, find both `node` lines and see which reason applies: one
+had the higher `prio` (a longer `height`, more `succs`, a memory read), or the same and came first in the block, or the
+other wasn't ready yet (`@`), which goes back to a latency on one of its predecessors.
+
+### The block layout
+
+Which copy of a shared tail is kept, which block comes after which and which way a branch goes are decided in three
+places: the optimiser (`107686ba`, `107355ee`, `1072d87e`, before register allocation) threads jumps through tests whose
+outcome is known; after register allocation `10756ee4` runs the jump optimiser with cross-jumping (`1075632d(1)`, which
+repeats `10755fcc` up to 17 times), then the layout pass `10761e35`, then `10761bf4`, which drops the labels nothing
+jumps to any more. A `blocks` line names the function, then what happened. Blocks are named by the label the listing
+gives them, `$L<n>` (`/FAsc`), and a line number, `@<line>`: that of the first instruction after the label, or of the
+jump, as the listing's `; <line> :` comments show it. A label with no `$L` in the asm was dropped later, and labels the
+optimiser makes have numbers above the front end's.
+
+```
+C2LOG:	blocks CRadar::DisplayThisBlip order il: L83307@318 L83308@345 ... L83322@402 L83320@402 L83301@402
+C2LOG:	blocks CRadar::DisplayThisBlip order regs: L83307@318 L83308@345 ... L83322@402
+C2LOG:	blocks CRadar::DisplayThisBlip merge sunk n=3 lines 346-347 at@347 -> L83325@397
+C2LOG:	blocks CRadar::DisplayThisBlip retarget twin jmp@345 L83310@397 -> L83325@397
+C2LOG:	blocks CRadar::DisplayThisBlip merge tail n=1 lines 397-397 at@397 -> L83307@318 kept jmp@318 swapped=0
+C2LOG:	blocks CRadar::DisplayThisBlip invert jcc@345 L83326@399 to L83307@318
+C2LOG:	blocks CRadar::DisplayThisBlip pull L83326@399 after jmp@347
+C2LOG:	blocks CRadar::DisplayThisBlip copy L83307@318 for jmp@376 cost=3 limit=20 call=0 -> copied
+C2LOG:	blocks CRadar::DisplayThisBlip order final: L83307@318 L83308@345 L83311@345 L83326@399 ...
+```
+
+- `order` lists the labels in their order at three points: `il` before the optimiser (the source's order), `regs` after
+  register allocation, before any of the rest, and `final` as the function is written out. A block that moved shows up
+  in a different place between `regs` and `final`; one that's in another place at `regs` already was moved or made by
+  the optimiser, and its `retarget known` lines say how.
+- `merge <rule> n=<count> lines <first>-<last> at@<line> -> L<n>@<line>` is a cross-jump: `n` instructions on those
+  lines were deleted, and the jump on line `at` now goes to the copy that's kept, at the label after `->`. The rules:
+  `tail` (`10779cff`) two jumps to the same label with the same instructions before both: of the pair, taken in the
+  order of the label's list of jumps, the second's copy goes and it jumps into the first's, `kept jmp@` being the jump
+  that ends the copy kept (`swapped=1` when cl turned the pair round, as the first copy was fallen into and the second
+  not); `tail` from `107885f4` (for a label after a jump or return) is the other way round: the first's copy goes, the
+  second's is moved to just before the label, `->` names that label and both jumps go to the moved copy; `sunk` (`1075353a`)
+  a jump and its own label with the same instructions before both, matched in any order (so this one can merge code the
+  scheduler had ordered differently): the copy before the jump goes and it jumps to the one before the label; `hoisted`
+  (`107761fd`) the same at the start of two blocks; `early` (`1071b56a`) before register allocation; `other`
+  (`1075269c`) not worked out.
+- `retarget <rule> jmp@<line> L<old> -> L<new>` is a jump given another label, with the rule that did it: `known` (the
+  optimiser, `107088de`: a jump to a test whose outcome is known on that path goes to the outcome, often a new label, as
+  for a flag set and then tested), `skip` (`jcc L1; jmp L2; L1:` becomes `jncc L2`), `flags` (a `jcc` to another `jcc`
+  that the same flags decide goes on to that one's label), `thread` (a jump to code that's the same as what's before
+  it goes past it), `twin` (cross-jumping compares two copies and joins the labels inside them, so a jump to a label in
+  one copy goes to its twin in the other, even when the copies aren't merged after all; the old label already sits by
+  its twin, so its line is the twin's), `same` (two labels at the same place), `invert`, `tail`, `sunk`, `swap` and
+  `over` (`10753a67`, a `jcc` over one instruction, not worked out). A hex number is a caller not named yet. Before
+  register allocation only `known` is logged, and changes of label that leave the jump going to the same instruction
+  aren't logged.
+- `invert jcc@<line> L1 to L2`: a `jcc L1` followed by `jmp L2` becomes the opposite `jcc L2`, so that L1's block can be
+  pulled in after it.
+- `pull L<n> after jmp@<line>`: the jump is deleted and the block at the label, which is later in the function and not
+  fallen into, is laid out right after it (the blocks in between move down). `move` is the same from the second loop,
+  for a block that isn't fallen into wherever it is.
+- `copy L<n> for jmp@<line> cost=<c> limit=<l> call=<0|1> -> copied|kept`: a block that ends the function soon (a
+  return) is copied in place of a jump to it if its cost, in C2's units (1 or 2 per instruction), is at most the limit,
+  20 at `/O2`, and nothing in it stops it (`call=1`); the count stops once it's over the limit.
+
+Which copy a cross-jump keeps is decided by the order of the pair in the label's list of jumps (a jump C2 gives a label
+goes to the front of it), so a change that only reorders cases or returns can move which copy is kept, with the same
+instructions everywhere else. Seen with it:
+
+- `CRadar::DisplayThisBlip` (583b40): with the second switch's `default: return false;`, `merge tail n=1 lines 397-397
+  ... -> L83307@318 kept jmp@318` keeps the first case's `return true` (laid out first, as the original has it); with
+  `return false;` after the switches, `merge tail n=1 lines 318-318 ... -> L83325@397 kept jmp@397` keeps the second
+  switch's.
+- `CAEPedAudioEntity::UpdateParameters` (4e1180): with Android's case order `retarget twin jmp@255 L79245 -> L79243@242`
+  sends the fade-in arm into the fade-out arm's store, as the original does; with the swim wake last it's `retarget twin
+  jmp@254 L79243 -> L79245@267`, the other way round. Neither copy is merged (too short), only the label.
+- `CTaskComplexEnterCar::GetCameraAvoidVehicle` (63a690): with the flag tested once, `retarget known jmp@243 L45883@246
+  -> L50659@247` threads the tests past the flag's test to a new block for `return NULL`, made where the flag was set,
+  so `order regs` starts `L50659@247 L45885@248`: the `return NULL` first. The layout pass changes nothing after it.
+- `IsEnvirinmentMappingSupprted` (5d8980, a draft): `merge sunk n=1 lines 1540-1540 at@1540 -> L22413@1547` deletes the
+  first test's `return FALSE` and sends it forward to the last one's, where the original keeps the first copy and the
+  later tests jump back to it. `sunk` always keeps the label's copy, so the form wanted is one where the later tests
+  jump to the first return's label (a `tail` merge keeping the first) or never get a copy of their own.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.

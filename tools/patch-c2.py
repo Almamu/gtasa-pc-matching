@@ -16,15 +16,21 @@ And the register allocator's choices (docs/decompiling.md#the-register-allocator
 a "node" line gives each live range as it's taken off the list sorted by priority, with its free registers, and a "pick"
 line the score of each, and the one chosen, or a "memory", "none" or "later" line says why it got none here.
 
-And the block layout's decisions (docs/decompiling.md#the-block-layout), from hooks in a section of their own, .c2blk: a
-"blocks" line for each merge of two copies of the same instructions (cross-jumping), each jump sent to another label and
-the rule that did it, each block moved after a jump, each jcc inverted and each block considered for copying in place of
-a jump to it, and the order of the labels before the optimiser, after register allocation and before the function is
-written out.
+In a section of its own (.c2x87), the x87 stack's allocator (docs/decompiling.md#the-x87-stack): an "x87 colour" line names
+the function, an "x87 memory" line gives each floating-point live range left in memory and an "x87 node" line each one
+taken off the sorted list, kept on the stack or spilled. And the scheduler (docs/decompiling.md#the-scheduler): a "sched"
+line names the function, a "sched region" line starts each region it schedules, a "sched node" line gives each instruction
+with its priority, what that's made of and the instructions that depend on it, and a "sched cycle" line each cycle's ready
+list and what it issued.
+
+In another section of its own (.c2blk), the block layout's decisions (docs/decompiling.md#the-block-layout): a "blocks"
+line for each merge of two copies of the same instructions (cross-jumping), each jump sent to another label and the rule
+that did it, each block moved after a jump, each jcc inverted and each block considered for copying in place of a jump to
+it, and the order of the labels before the optimiser, after register allocation and before the function is written out.
 
 It takes VC6's C2.DLL (13.00.9044, RenderWare's) too, told apart by its hash: that copy logs the same constants and register
 allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" lines a "block" line for each block's weight
-with a "uses" or "live" line for each priority it changes. It has no inliner or block layout lines.
+with a "uses" or "live" line for each priority it changes. It has no inliner, x87, scheduler or block layout lines.
 """
 import hashlib
 import struct
@@ -467,6 +473,341 @@ def colour(c, site):
     c.jmp(COLOUR_LATER + 6)
 
 
+# ---- the x87 stack and the scheduler (lgx87) ----------------------------------------------------------------------------
+# These hooks have a section of their own, .c2x87, added after the image's last, so they don't need room in the .text cave.
+# Each prints with the cave's LOG, and does nothing without a log.
+OPCODES = 584               # machine opcodes, which the listing can print; above them are the IL's
+LIST_FILE = 0x108707dc      # the listing's FILE*, which its printf (107fba7d) writes to
+LIST_SEGMENT = 0x108707e0   # the segment it last wrote: unless it's SEGMENT, the listing starts another
+SEGMENT = 0x10870cfc
+LIST_COLUMN = 0x1086c674    # the listing's column, for its tabs
+LIST_INSTRUCTION = 0x10814955   # eax = a machine instruction, one stack argument: prints it as the listing does
+# the x87 stack's allocator (107a4e49, in P2\color.c), which the register allocator calls for the floating-point live
+# ranges: they're sorted by priority as the integer ones are (107a4c62), those whose weight isn't positive are left in
+# memory (107a425e), and the rest are taken off one at a time and kept on the x87 stack if 107a6041 says they can be,
+# or else spilled, and the allocator starts again
+X87_CALL = 0x107234e9       # the call, ebp = the function
+X87 = 0x107a4e49
+X87_MEMORY = 0x107a4296     # esi = a live range left in memory, its weight not being positive
+X87_MEMORY_SAME = 0x107a4251    # where the cmp/je there goes
+X87_MEMORY_NEXT = 0x107a429c
+X87_STACK = 0x107a4ef2      # eax = 107a6041's verdict on the live range edi, nonzero to keep it on the stack
+X87_SPILL = 0x107a51bf      # where a zero verdict goes
+X87_KEEP = 0x107a4efa
+
+
+class NearCode(Code):
+    """Code whose jumps to labels are all near ones: short_jump's jmp and jcc become their rel32 forms"""
+
+    def __init__(self, va):
+        super().__init__(va)
+        self.near = []
+
+    def short_jump(self, op, label):
+        self.near_jump(0xe9 if op == 0xeb else op + 0x10, label)
+
+    def near_jump(self, op, label):
+        self.raw(*((op,) if op == 0xe9 else (0x0f, op)), 0, 0, 0, 0)
+        self.near.append((len(self.b), label))
+
+    def finish(self):
+        super().finish()
+        for at, label in self.near:
+            struct.pack_into("<i", self.b, at - 4, self.labels[label] - at)
+
+
+def x87_sched(c, site, name):
+    """The x87 stack's allocator and the scheduler: name is the cave's, which prints a live range's name"""
+    newline = c.string("\n")
+    while c.here() & 15:
+        c.raw(0)
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(LOG)
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    def start(skip):
+        c.raw(0x60)                             # pushad
+        c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+        c.short_jump(0x74, skip)                # je skip
+
+    # edi = a machine instruction: prints it as the listing would, and a newline, by lending the listing the log's FILE
+    site["print"] = c.here()
+    c.raw(0xff, 0x35); c.abs(LIST_FILE)         # push [list file]
+    c.raw(0xff, 0x35); c.abs(LIST_SEGMENT)      # push [its segment]
+    c.raw(0xff, 0x35); c.abs(LIST_COLUMN)       # push [its column]
+    c.raw(0xa1); c.abs(FILE)                    # mov eax, [file]
+    c.raw(0xa3); c.abs(LIST_FILE)               # mov [list file], eax
+    c.raw(0xa1); c.abs(SEGMENT)                 # mov eax, [segment]
+    c.raw(0xa3); c.abs(LIST_SEGMENT)            # mov [its segment], eax
+    c.raw(0xc7, 0x05); c.abs(LIST_COLUMN); c.raw(0, 0, 0, 0)    # mov [column], 0
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.raw(0x6a, 0x00)                           # push 0
+    c.call(LIST_INSTRUCTION)
+    log(newline, 0)
+    c.raw(0x8f, 0x05); c.abs(LIST_COLUMN)       # pop [column]
+    c.raw(0x8f, 0x05); c.abs(LIST_SEGMENT)      # pop [segment]
+    c.raw(0x8f, 0x05); c.abs(LIST_FILE)         # pop [list file]
+    c.raw(0xc3)                                 # ret
+
+    x87(c, site, name, log, start, newline)
+    sched(c, site, log, start, newline)
+
+
+def x87(c, site, name, log, start, newline):
+    fmt_colour = c.string("C2LOG:\tx87 colour %s\n")
+    fmt_memory = c.string("C2LOG:\tx87 memory id=%d")
+    fmt_weight = c.string(" weight=%d\n")
+    fmt_node = c.string("C2LOG:\tx87 node id=%d")
+    fmt_numbers = c.string(" prio=%d order=%d weight=%d")
+    fmt_stack = c.string(" -> stack\n")
+    fmt_spill = c.string(" -> spill\n")
+
+    site["x87"] = c.here()
+    start("no_x87")
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x45, 0x00)                     # mov eax, [ebp]        ; the function's symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_colour, 1)
+    c.label("no_x87")
+    c.raw(0x61)                                 # popad
+    c.jmp(X87)
+
+    site["x87_memory"] = c.here()
+    start("no_x87_memory")
+    c.raw(0xff, 0x76, 0x1c)                     # push [esi+1Ch]        ; the live range's number
+    log(fmt_memory, 1)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(name)
+    c.raw(0x8b, 0x74, 0x24, 0x04)               # mov esi, [esp+4]      ; pushad's, in case that changed it
+    c.raw(0xff, 0x76, 0x40)                     # push [esi+40h]        ; weight
+    log(fmt_weight, 1)
+    c.label("no_x87_memory")
+    c.raw(0x61)                                 # popad
+    c.raw(0x3b, 0x74, 0x24, 0x30)               # what was here: cmp esi, [esp+30h]
+    c.raw(0x0f, 0x84); c.rel(X87_MEMORY_SAME)   # je
+    c.jmp(X87_MEMORY_NEXT)
+
+    site["x87_stack"] = c.here()
+    start("no_x87_stack")
+    c.raw(0xff, 0x77, 0x1c)                     # push [edi+1Ch]
+    log(fmt_node, 1)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(name)
+    c.raw(0x8b, 0x3c, 0x24)                     # mov edi, [esp]        ; pushad's
+    c.raw(0xff, 0x77, 0x40)                     # push [edi+40h]        ; weight
+    c.raw(0xff, 0x77, 0x44)                     # push [edi+44h]        ; order
+    c.raw(0xff, 0x77, 0x0c)                     # push [edi+0Ch]        ; priority
+    log(fmt_numbers, 3)
+    c.raw(0x83, 0x7c, 0x24, 0x1c, 0x00)         # cmp dword ptr [esp+1Ch], 0   ; pushad's eax, the verdict
+    c.short_jump(0x74, "x87_spill")
+    log(fmt_stack, 0)
+    c.short_jump(0xeb, "no_x87_stack")
+    c.label("x87_spill")
+    log(fmt_spill, 0)
+    c.label("no_x87_stack")
+    c.raw(0x61)                                 # popad
+    c.raw(0x85, 0xc0)                           # what was here: test eax, eax
+    c.raw(0x0f, 0x84); c.rel(X87_SPILL)         # je
+    c.jmp(X87_KEEP)
+
+
+# the scheduler (10760964): per region of a block (1075f2df), 10750f38 builds a dependence graph, 1075f8e0 gives each node
+# a priority from its features and a weight table chosen by the target CPU, and 1075f614 issues the nodes cycle by cycle,
+# 1075f7be taking them off a ready list sorted by priority, a tie going to the one first in the block
+SCHED_CALL = 0x10761317     # the scheduler's call, edi = the function
+SCHED = 0x10760964
+SCHED_REGION_CALL = 0x1076091a  # the call that issues a region's nodes, eax = the region: its first node and its end
+SCHED_ISSUE = 0x1075f614
+SCHED_PICK_CALL = 0x1075f6be    # the call that picks the nodes issued in a cycle, one stack argument, the cycle
+SCHED_PICK = 0x1075f7be
+SCHED_PICKED = 0x108957e0   # the nodes it picked, as many as it returns
+SCHED_READY = 0x108957f8    # the ready list, linked through a node's +10h, sorted by priority
+SCHED_END = 0x108957d8      # the region's end, which ends the ready list too
+SCHED_CYCLE = 0x108957cc
+SCHED_WEIGHTS = 0x10895660  # the shifts for each feature of the priority, seven signed words
+SCHED_WIDTH = 0x1089566c    # how many it issues in a cycle, a word
+# a node: +0 the next, +0Ch its successors (an edge: +0 the next, +0Ch the node, word +14h the latency), +1Ch the
+# instruction, word +22h its successors' count, +28h the priority, +2Ch the priority now, +30h the cycle it's ready in,
+# word +34h its height (the longest path to the region's end), word +36h its place in the block, byte +3Ch flags
+
+
+def sched(c, site, log, start, newline):
+    fmt_function = c.string("C2LOG:\tsched %s\n")
+    fmt_region = c.string("C2LOG:\tsched region weights=%d,%d,%d,%d,%d,%d,%d width=%d\n")
+    fmt_node = c.string("C2LOG:\tsched node n=%d prio=%d height=%d succs=%d flags=%x")
+    fmt_succ_head = c.string(" succ:")
+    fmt_pair = c.string(" %d/%d")
+    fmt_number = c.string(" #%d\n")
+    fmt_cycle = c.string("C2LOG:\tsched cycle=%d ready:")
+    fmt_ready = c.string(" %d/%d@%d")
+    fmt_picked_head = c.string(" ->")
+    fmt_picked = c.string(" %d")
+
+    # the function being scheduled
+    site["sched"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_sched")
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x07)                           # mov eax, [edi]        ; the function's symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_function, 1)
+    c.label("no_sched")
+    c.raw(0x61)                                 # popad
+    c.jmp(SCHED)
+
+    # a region's nodes, with their priorities, before they're issued
+    site["sched_region"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_region")
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax          ; the region
+    c.raw(0x0f, 0xbf, 0x05); c.abs(SCHED_WIDTH) # movsx eax, word ptr [width]
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x0d); c.abs(SCHED_WEIGHTS)     # mov ecx, [weights]
+    for i in reversed(range(7)):
+        c.raw(0x0f, 0xbf, 0x41, 2 * i)          # movsx eax, word ptr [ecx+2*i]
+        c.raw(0x50)                             # push eax
+    log(fmt_region, 8)
+    c.raw(0x8b, 0x33)                           # mov esi, [ebx]        ; the first node
+    c.label("node")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "no_region")
+    c.raw(0x3b, 0x73, 0x04)                     # cmp esi, [ebx+4]
+    c.short_jump(0x74, "no_region")
+    c.raw(0x0f, 0xb6, 0x46, 0x3c)               # movzx eax, byte ptr [esi+3Ch]   ; flags
+    c.raw(0x50)                                 # push eax
+    c.raw(0x0f, 0xb7, 0x46, 0x22)               # movzx eax, word ptr [esi+22h]   ; successors
+    c.raw(0x50)                                 # push eax
+    c.raw(0x0f, 0xb7, 0x46, 0x34)               # movzx eax, word ptr [esi+34h]   ; height
+    c.raw(0x50)                                 # push eax
+    c.raw(0xff, 0x76, 0x28)                     # push [esi+28h]                  ; priority
+    c.raw(0x0f, 0xb7, 0x46, 0x36)               # movzx eax, word ptr [esi+36h]   ; place
+    c.raw(0x50)                                 # push eax
+    log(fmt_node, 5)
+    c.raw(0x8b, 0x7e, 0x0c)                     # mov edi, [esi+0Ch]    ; its successors
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "no_successor")
+    log(fmt_succ_head, 0)
+    c.label("successor")
+    c.raw(0x0f, 0xb7, 0x47, 0x14)               # movzx eax, word ptr [edi+14h]   ; latency
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x47, 0x0c)                     # mov eax, [edi+0Ch]
+    c.raw(0x0f, 0xb7, 0x40, 0x36)               # movzx eax, word ptr [eax+36h]   ; its place
+    c.raw(0x50)                                 # push eax
+    log(fmt_pair, 2)
+    c.raw(0x8b, 0x3f)                           # mov edi, [edi]
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x75, "successor")
+    c.label("no_successor")
+    c.raw(0x8b, 0x7e, 0x1c)                     # mov edi, [esi+1Ch]    ; the instruction
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "no_instruction")
+    c.raw(0x8b, 0x47, 0x04)                     # mov eax, [edi+4]
+    c.raw(0x3d); c.raw(*struct.pack("<I", OPCODES))  # cmp eax, OPCODES
+    c.short_jump(0x73, "opcode")
+    c.call(site["print"])
+    c.short_jump(0xeb, "next_node")
+    c.label("opcode")
+    c.raw(0x50)                                 # push eax
+    log(fmt_number, 1)
+    c.short_jump(0xeb, "next_node")
+    c.label("no_instruction")
+    log(newline, 0)
+    c.label("next_node")
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "node")
+    c.label("no_region")
+    c.raw(0x61)                                 # popad
+    c.jmp(SCHED_ISSUE)
+
+    # a cycle: the ready list, by priority, and the nodes picked from it
+    site["sched_pick"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_ready")
+    c.raw(0xff, 0x35); c.abs(SCHED_CYCLE)       # push [cycle]
+    log(fmt_cycle, 1)
+    c.raw(0x8b, 0x35); c.abs(SCHED_READY)       # mov esi, [ready]
+    c.label("ready")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "no_ready")
+    c.raw(0x3b, 0x35); c.abs(SCHED_END)         # cmp esi, [end]
+    c.short_jump(0x74, "no_ready")
+    c.raw(0xff, 0x76, 0x30)                     # push [esi+30h]        ; the cycle it's ready in
+    c.raw(0xff, 0x76, 0x2c)                     # push [esi+2Ch]        ; its priority now
+    c.raw(0x0f, 0xb7, 0x46, 0x36)               # movzx eax, word ptr [esi+36h]
+    c.raw(0x50)                                 # push eax
+    log(fmt_ready, 3)
+    c.raw(0x8b, 0x76, 0x10)                     # mov esi, [esi+10h]
+    c.short_jump(0xeb, "ready")
+    c.label("no_ready")
+    c.raw(0x61)                                 # popad
+    c.raw(0xff, 0x74, 0x24, 0x04)               # push [esp+4]          ; the cycle
+    c.call(SCHED_PICK)
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_picked")
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax          ; how many
+    log(fmt_picked_head, 0)
+    c.raw(0x33, 0xf6)                           # xor esi, esi
+    c.label("picked")
+    c.raw(0x3b, 0xf3)                           # cmp esi, ebx
+    c.short_jump(0x7d, "picked_end")            # jge
+    c.raw(0x8b, 0x04, 0xb5); c.abs(SCHED_PICKED)    # mov eax, [picked + esi*4]
+    c.raw(0x0f, 0xb7, 0x40, 0x36)               # movzx eax, word ptr [eax+36h]
+    c.raw(0x50)                                 # push eax
+    log(fmt_picked, 1)
+    c.raw(0x46)                                 # inc esi
+    c.short_jump(0xeb, "picked")
+    c.label("picked_end")
+    log(newline, 0)
+    c.label("no_picked")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc2, 0x04, 0x00)                     # ret 4
+
+
+def patch_x87_sched(image, cave_site):
+    """adds the x87 stack's and the scheduler's hooks, in a section of their own: returns their relocations"""
+    size = 0x1000
+    va = add_section(image, b".c2x87", size)
+    c = NearCode(va)
+    site = {}
+    x87_sched(c, site, cave_site["name"])
+    c.finish()
+    if len(c.b) > size:
+        sys.exit("the x87 and scheduler hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(c.b)] = c.b
+    for at, target, name in ((X87_CALL, X87, "x87"), (SCHED_CALL, SCHED, "sched"),
+                             (SCHED_REGION_CALL, SCHED_ISSUE, "sched_region"), (SCHED_PICK_CALL, SCHED_PICK, "sched_pick")):
+        image.jump(at, 0xe8, site[name], b"\xe8" + struct.pack("<i", target - at - 5))
+    image.jump(X87_MEMORY, 0xe9, site["x87_memory"], b"\x3b\x74\x24\x30\x74" + bytes([X87_MEMORY_SAME - X87_MEMORY - 6 & 0xff]))
+    image.jump(X87_STACK, 0xe9, site["x87_stack"], b"\x85\xc0\x0f\x84" + struct.pack("<i", X87_SPILL - X87_STACK - 8))
+    return c.fix, f"x87 and scheduler hooks {len(c.b):x} bytes at {va:x}"
+
+
+def add_section(image, name, size):
+    """a section for code and data after the image's last, as big as size; returns its address"""
+    data = image.data
+    headers = image.sections()
+    new = headers[-1] + 40
+    if any(data[new:new + 40]) or new + 40 > struct.unpack_from("<I", data, image.optional + 60)[0]:
+        sys.exit("no room for a section header")
+    image_size = struct.unpack_from("<I", data, image.optional + 56)[0]
+    file_align = struct.unpack_from("<I", data, image.optional + 36)[0]
+    raw = -(-len(data) // file_align) * file_align
+    data.extend(bytes(raw + size - len(data)))
+    data[new:new + 40] = struct.pack("<8sIIIIIIHHI", name, size, image_size, size, raw, 0, 0, 0, 0, 0xe0000020)
+    struct.pack_into("<H", data, image.pe + 6, len(headers) + 1)
+    struct.pack_into("<I", data, image.optional + 56, image_size + size)
+    return image.base + image_size
+
+
 # VC6's C2.DLL (13.00.9044, which says 12.00.9044 in its banner), RenderWare's: the same back end two years earlier, with
 # the same live range and temporary layouts, at other addresses. It has no -Fg and no PGO log, so the log's path comes in
 # its -db option (cl: /d2db<file>), which it parses and never reads, and the hooks print with a vfprintf of their own.
@@ -832,8 +1173,7 @@ def build_vc6(cave):
 # driver for a function, 107bb222, runs the optimiser (107686ba, 107355ee, 1072d87e), register allocation (1071c796),
 # then 10756ee4, which runs the jump optimiser 1075632d(1) with cross-jumping on (10755fcc, up to 17 times), the layout
 # pass 10761e35, and 10761bf4, which drops the labels nothing jumps to any more.
-BLOCKS = 0x108ac000         # a section added at the end of the image, for these hooks
-BLOCKS_SIZE = 0x2000
+BLOCKS_SIZE = 0x1000        # the section these hooks have, added after the image's last
 CURRENT_FUNCTION = 0x1086c8d4   # the function being compiled: [0] its symbol, [8] its blocks
 SOURCE_LINE = 0x10763457    # edx = an instruction's line, eax = where to put its file: eax = the line in that file
 DELETE_RANGE = 0x10753d80   # eax = the first instruction to delete, ebx = the one to stop at
@@ -1381,15 +1721,19 @@ def build_blocks(va):
 
 
 def patch_blocks(image):
-    """The block layout's hooks, in a section of their own (BLOCKS), apart from the cave's: returns their size."""
-    blocks, at = build_blocks(BLOCKS)
-    image.add_section(b".c2blk", BLOCKS, BLOCKS_SIZE, blocks.b)
+    """The block layout's hooks, in a section of their own, apart from the cave's and the x87 ones: says where."""
+    va = add_section(image, b".c2blk", BLOCKS_SIZE)
+    blocks, at = build_blocks(va)
+    if len(blocks.b) > BLOCKS_SIZE:
+        sys.exit("the block layout hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(blocks.b)] = blocks.b
 
     def call(va, target, hook):
         image.jump(va, 0xe8, hook, b"\xe8" + struct.pack("<i", target - va - 5))
 
-    for va, _, _ in MERGES:
-        call(va, DELETE_RANGE, at["merge", va])
+    for merge, _, _ in MERGES:
+        call(merge, DELETE_RANGE, at["merge", merge])
     call(PULL, MOVE_RANGE, at["pull"])
     call(INVERT, INVERT_JUMP, at["invert"])
     call(MOVE, INSERT_AFTER, at["move"])
@@ -1399,7 +1743,7 @@ def patch_blocks(image):
     image.jump(RETARGET, 0xe9, at["retarget"], b"\x55\x8b\x6c\x24\x08")
     image.jump(COPY, 0xe9, at["copy"], b"\xf7\xd8\x1b\xc0\x83\xe0\x12")
     image.add_relocations(blocks.fix)
-    return len(blocks.b)
+    return f"block layout hooks {len(blocks.b):x} bytes at {va:x}"
 
 
 class Image:
@@ -1451,26 +1795,6 @@ class Image:
         for at in range(va + 1, va + len(expect) - 3):
             self.relocation_off(at)
         self.data[o:o + len(expect)] = (bytes([op]) + struct.pack("<i", target - va - 5)).ljust(len(expect), b"\x90")
-
-    def add_section(self, name, va, size, code):
-        """a section for added code and data, after the last one: va has to be where the image ends now"""
-        data = self.data
-        headers = self.sections()
-        new = headers[-1] + 40
-        if any(data[new:new + 40]) or new + 40 > struct.unpack_from("<I", data, self.optional + 60)[0]:
-            sys.exit("no room for a section header")
-        image_size = struct.unpack_from("<I", data, self.optional + 56)[0]
-        if self.base + image_size != va:
-            sys.exit("the image doesn't end where it should")
-        if len(code) > size:
-            sys.exit(f"{name} doesn't fit")
-        file_align = struct.unpack_from("<I", data, self.optional + 36)[0]
-        raw = -(-len(data) // file_align) * file_align
-        data.extend(bytes(raw + size - len(data)))
-        data[raw:raw + len(code)] = code
-        data[new:new + 40] = struct.pack("<8sIIIIIIHHI", name, size, va - self.base, size, raw, 0, 0, 0, 0, 0xe0000020)
-        struct.pack_into("<H", data, self.pe + 6, len(headers) + 1)
-        struct.pack_into("<I", data, self.optional + 56, image_size + size)
 
     def add_relocations(self, fixes):
         """relocations for the added code, in case the DLL isn't loaded at its preferred base: in .reloc's slack"""
@@ -1532,18 +1856,34 @@ def patch_vc7(data):
             struct.pack_into("<I", data, header + 8, 0x14b000)
         elif name == b".data":
             struct.pack_into("<I", data, header + 8, 0x33000)
-    image.add_relocations(cave.fix)
-    blocks = patch_blocks(image)
-    return f"cave ends at {cave.here():x}, {blocks:x} bytes of block layout hooks at {BLOCKS:x}"
+    x87_fix, x87_done = patch_x87_sched(image, site)
+    image.add_relocations(cave.fix + x87_fix)
+    blocks_done = patch_blocks(image)
+    return f"cave ends at {cave.here():x}, {x87_done}, {blocks_done}"
 
 
 def patch_vc6(data):
     image = Image(data)
     # a section for the hooks, code and data, after the last
+    headers = image.sections()
+    last = headers[-1]
+    new = last + 40
+    if any(data[new:new + 40]) or new + 40 > struct.unpack_from("<I", data, image.optional + 60)[0]:
+        sys.exit("no room for a section header")
+    image_size = struct.unpack_from("<I", data, image.optional + 56)[0]
+    if image.base + image_size != VC6_SECTION:
+        sys.exit("the image doesn't end where it should")
+    file_align = struct.unpack_from("<I", data, image.optional + 36)[0]
+    raw = -(-len(data) // file_align) * file_align
     cave, site = build_vc6(VC6_SECTION)
     if len(cave.b) > VC6_FILE - VC6_SECTION:
         sys.exit("the hooks don't fit")
-    image.add_section(b".c2log", VC6_SECTION, VC6_SECTION_SIZE, cave.b)
+    data.extend(bytes(raw + VC6_SECTION_SIZE - len(data)))
+    data[raw:raw + len(cave.b)] = cave.b
+    data[new:new + 40] = struct.pack("<8sIIIIIIHHI", b".c2log", VC6_SECTION_SIZE, VC6_SECTION - image.base,
+                                     VC6_SECTION_SIZE, raw, 0, 0, 0, 0, 0xe0000020)
+    struct.pack_into("<H", data, image.pe + 6, len(headers) + 1)
+    struct.pack_into("<I", data, image.optional + 56, image_size + VC6_SECTION_SIZE)
 
     def le(v):
         return struct.pack("<I", v)
