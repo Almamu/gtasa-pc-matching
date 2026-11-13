@@ -168,8 +168,17 @@ public:
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
-    // the name is ours; Android has IsFlagSet(0x800)
+    // the names are ours; Android has IsFlagSet
+    bool IsRunning() { return m_bRunning; }
+    bool IsRepeating() { return m_bRepeat; }
+    bool IsPartial() { return m_bPartial; }
+    bool IsMovement() { return m_bMovement; }
+    bool IsUnknown40() { return m_bUnknown40; }
+    bool IsUnknown80() { return m_bUnknown80; }
+    bool IsUnknown400() { return m_bUnknown400; }
     bool IsUnknown800() { return m_bUnknown800; }
+    bool IsUnknown2000() { return m_bUnknown2000; }
+    bool IsFacial() { return m_bFacial; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }
     float GetTimeStep() const { return m_fTimeStep; }

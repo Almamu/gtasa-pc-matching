@@ -15,7 +15,7 @@ void CAnimBlendNode::Init()
 
 bool CAnimBlendNode::UpdateTime()
 {
-    if (m_pAssociation->IsFlagSet(ASSOC_RUNNING))
+    if (m_pAssociation->IsRunning())
     {
         m_fTimeRemaining -= m_pAssociation->GetTimeStep();
         if (m_fTimeRemaining <= 0.0f)
@@ -42,7 +42,7 @@ bool CAnimBlendNode::NextKeyFrameNoCalc()
 
         if (m_iCurrentFrame >= numKeys)
         {
-            if (!m_pAssociation->IsFlagSet(ASSOC_REPEAT))
+            if (!m_pAssociation->IsRepeating())
             {
                 m_iCurrentFrame--;
                 m_fTimeRemaining = 0.0f;
@@ -76,7 +76,7 @@ bool CAnimBlendNode::Update(CVector &translation, CQuaternion &rotation, float p
     rotation.z = 0.0f;
     rotation.w = 0.0f;
 
-    if (m_pAssociation->IsFlagSet(ASSOC_RUNNING))
+    if (m_pAssociation->IsRunning())
     {
         m_fTimeRemaining -= m_pAssociation->GetTimeStep();
         if (m_fTimeRemaining <= 0.0f)
@@ -85,7 +85,7 @@ bool CAnimBlendNode::Update(CVector &translation, CQuaternion &rotation, float p
 
     float blendAmount = m_pAssociation->GetBlendAmount();
 
-    if (!m_pAssociation->IsFlagSet(ASSOC_PARTIAL))
+    if (!m_pAssociation->IsPartial())
         blendAmount *= partialScale;
 
     if (blendAmount > 0.0f)
@@ -131,7 +131,7 @@ bool CAnimBlendNode::NextKeyFrame()
 
         if (m_iCurrentFrame >= numKeys)
         {
-            if (!m_pAssociation->IsFlagSet(ASSOC_REPEAT))
+            if (!m_pAssociation->IsRepeating())
             {
                 m_iCurrentFrame--;
                 m_fTimeRemaining = 0.0f;
@@ -174,7 +174,7 @@ void CAnimBlendNode::GetCurrentTranslation(CVector &translation, float partialSc
 
     float blendAmount = m_pAssociation->GetBlendAmount();
 
-    if (!m_pAssociation->IsFlagSet(ASSOC_PARTIAL))
+    if (!m_pAssociation->IsPartial())
         blendAmount *= partialScale;
 
     if (blendAmount > 0.0f)
@@ -200,7 +200,7 @@ void CAnimBlendNode::GetEndTranslation(CVector &translation, float partialScale)
 
     float blendAmount = m_pAssociation->GetBlendAmount();
 
-    if (!m_pAssociation->IsFlagSet(ASSOC_PARTIAL))
+    if (!m_pAssociation->IsPartial())
         blendAmount *= partialScale;
 
     if (blendAmount > 0.0f)
@@ -237,7 +237,7 @@ bool CAnimBlendNode::FindKeyFrame(float fCurrentTime)
 
             if (m_iCurrentFrame + 1 >= m_pSequence->GetNumKeyFrames())
             {
-                if (!m_pAssociation->IsFlagSet(ASSOC_REPEAT))
+                if (!m_pAssociation->IsRepeating())
                 {
                     CalcDeltas();
                     m_fTimeRemaining = 0.0f;
@@ -265,7 +265,7 @@ bool CAnimBlendNode::UpdateCompressed(CVector &translation, CQuaternion &rotatio
     translation = CVector(0.0f, 0.0f, 0.0f);
     rotation = CQuaternion(0.0f, 0.0f, 0.0f, 0.0f);
 
-    if (m_pAssociation->IsFlagSet(ASSOC_RUNNING))
+    if (m_pAssociation->IsRunning())
     {
         m_fTimeRemaining -= m_pAssociation->GetTimeStep();
         if (m_fTimeRemaining <= 0.0f)
@@ -274,7 +274,7 @@ bool CAnimBlendNode::UpdateCompressed(CVector &translation, CQuaternion &rotatio
 
     float blendAmount = m_pAssociation->GetBlendAmount();
 
-    if (!m_pAssociation->IsFlagSet(ASSOC_PARTIAL))
+    if (!m_pAssociation->IsPartial())
         blendAmount *= partialScale;
 
     if (blendAmount > 0.0f)
@@ -325,7 +325,7 @@ bool CAnimBlendNode::NextKeyFrameCompressed()
 
         if (m_iCurrentFrame >= numKeys)
         {
-            if (!m_pAssociation->IsFlagSet(ASSOC_REPEAT))
+            if (!m_pAssociation->IsRepeating())
             {
                 m_iCurrentFrame--;
                 m_fTimeRemaining = 0.0f;
@@ -404,7 +404,7 @@ void CAnimBlendNode::GetCurrentTranslationCompressed(CVector &translation, float
 
     float blendAmount = m_pAssociation->GetBlendAmount();
 
-    if (!m_pAssociation->IsFlagSet(ASSOC_PARTIAL))
+    if (!m_pAssociation->IsPartial())
         blendAmount *= partialScale;
 
     if (blendAmount > 0.0f)
@@ -434,7 +434,7 @@ void CAnimBlendNode::GetEndTranslationCompressed(CVector &translation, float par
 
     float blendAmount = m_pAssociation->GetBlendAmount();
 
-    if (!m_pAssociation->IsFlagSet(ASSOC_PARTIAL))
+    if (!m_pAssociation->IsPartial())
         blendAmount *= partialScale;
 
     if (blendAmount > 0.0f)
