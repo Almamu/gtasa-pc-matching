@@ -16,9 +16,6 @@
 
 CRealTimeShadowManager g_realTimeShadowMan;
 
-// FAKEMATCH (#792): placeholder name. 872670 in .rdata, read by RasterResample and RasterBlur without being folded
-extern const float rasterUvOffset;
-
 CShadowCamera::CShadowCamera()
 {
     m_pShadowCamera = NULL;
@@ -421,6 +418,9 @@ RwTexture *CShadowCamera::GetRwRenderTexture()
     return m_pShadowTexture;
 }
 
+// Android's name; 0.0f there, D3D9's half texel here. cl reads it from .rdata (872670) rather than folding it
+const float TEXELOFFSET = 0.5f;
+
 RwRaster *CShadowCamera::RasterResample(RwRaster *pSourceRaster)
 {
     if (m_pShadowCamera == NULL)
@@ -429,7 +429,7 @@ RwRaster *CShadowCamera::RasterResample(RwRaster *pSourceRaster)
     RwRaster *destRaster = GetRwRenderRaster();
 
     float size = (float)RwRasterGetWidth(destRaster);
-    float uvOffset = rasterUvOffset / size;
+    float uvOffset = TEXELOFFSET / size;
     float recipCamZ = 1.0f / RwCameraGetNearClipPlane(m_pShadowCamera);
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
@@ -478,7 +478,7 @@ RwRaster *CShadowCamera::RasterBlur(RwRaster *pSourceRaster, int numPass)
 
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)pSourceRaster);
 
-            Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, (rasterUvOffset + 0.5f) * texel);
+            Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, (TEXELOFFSET + 0.5f) * texel);
 
             RwCameraEndUpdate(m_pShadowCamera);
         }
@@ -489,7 +489,7 @@ RwRaster *CShadowCamera::RasterBlur(RwRaster *pSourceRaster, int numPass)
         {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)destRaster);
 
-            Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, (rasterUvOffset - 0.5f) * texel);
+            Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, (TEXELOFFSET - 0.5f) * texel);
 
             if (i == numPass - 1)
             {
@@ -1028,4 +1028,3 @@ void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow *pRealTimeShad
     }
 }
 
-const float rasterUvOffset = 0.5f;
