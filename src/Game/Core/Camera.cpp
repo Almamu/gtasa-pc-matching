@@ -1006,7 +1006,6 @@ struct CamFollowPedData
     float fDownLimit;
 };
 
-#ifdef NONMATCHING
 #include "../Task/TaskAttack.h"
 
 // its rows are Android's FOLLOW_CAR_INCAR to FOLLOW_CAR_RCHELI
@@ -1021,7 +1020,7 @@ CamFollowPedData CARCAM_SET[7] = {
 };
 
 // defined after Process_AimWeapon, where the data has them (8cc53c-8cc544, after ACQUIRED_FREEAIM_STATIC_LIM_B) and
-// Android does; only this draft uses them ahead of that
+// Android does; Process_Cam_TwoPlayer_InCarAndShooting uses them ahead of that
 extern float fTestShiftHeliCamTarget;
 extern float CAR_FOV_START_SPEED;
 extern float CAR_FOV_FADE_MULT;
@@ -1041,17 +1040,16 @@ static TweakFloat TWOPLAYER_AIM_STICK_SENS = 0.004f;
 static TweakFloat TWOPLAYER_LOCKON_TRACKRATE = 0.85f;
 static TweakFloat TWOPLAYER_LOCKON_TRACKCAP = 0.01f;
 
-// (gpl, 2026-11-12) Also no better: the heading before the position, TargetCoors declared then assigned or
-// copy-constructed, GetPosition through CPlaceable, the heading's subtraction bracketed or split off.
 // From SalihOPP's draft (branch chunk-26-camera-big). PC's: the second player's sticks are read through
 // AimWeaponLeftRight and AimWeaponUpDown, with no dead zone for the lock-on and no switch to unarmed when the ammo runs
 // out; the targetting clamps are separate ifs, and nothing resets the current pad at the end.
-// Differs only at the start (20 instructions): the original selects the position's pointer with je/add/jmp and reads the
-// vehicle's matrix pointer again for GetHeading, where cl keeps it in a register for both and picks the pointer with
-// lea/jne. Tried: an if/else copy, an if/return helper (and in Placeable.h), TargetCoors assigned after its declaration,
-// the const GetPosition, GetMatrix().GetTranslate(), Android's locals order, parentheses on each assignment (#1706's
-// greedy search). The frame only matches with TempSource in a block of its own and Android's inner TargetCoors in the
-// gun-fire block; pPlayer0 (one more valued local) fixes the FOV dot product's x term, as the count symptoms describe.
+// (cam4, 2026-11-13) The position is read through `CWorld::Players[0].pPed->m_pMyVehicle` again, not through pVehicle
+// as Android has it: the original picks the position's pointer with je/add/jmp and then reads the vehicle's matrix
+// pointer a second time for GetHeading, which cl only does when the two object expressions differ (through pVehicle
+// for both it keeps the matrix pointer in a register and picks with lea/jne, 20 instructions; the heading read through
+// the player instead matches as well). With that, Android's plain `pVehicle` declaration, its test of the driver against
+// `CWorld::Players[0].pPed` and its function-level TempSource are right, and the draft's pPlayer0 and the block round
+// TempSource went (docs/symptoms/2026-11-13-1257-*)
 void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
 {
     CPad *p2ndPad;
@@ -1060,16 +1058,15 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
     if (!CamTargetEntity->GetIsTypeVehicle())
         return;
 
-    CPed *pPlayer0 = CWorld::Players[0].pPed;
-    CVehicle *pVehicle = pPlayer0->m_pMyVehicle;
+    CVehicle *pVehicle = CWorld::Players[0].pPed->m_pMyVehicle;
 
     CVector VecDistance;
     float DistMagnitude = 0.0f;
 
-    CVector TargetCoors = pVehicle->GetPosition();
+    CVector TargetCoors = CWorld::Players[0].pPed->m_pMyVehicle->GetPosition();
     float TargetOrientation = pVehicle->GetHeading() - HALFPI;
 
-    if (pVehicle->pDriver == pPlayer0)
+    if (pVehicle->pDriver == CWorld::Players[0].pPed)
     {
         p2ndPad = CPad::GetPad(1);
         p2ndPed = CWorld::Players[1].pPed;
@@ -1129,6 +1126,8 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
         Y_Targetting += fDiff;
     }
 
+    // FAKEMATCH (#2239): declared here, where Android declares it first in the function (738 bytes there, from the
+    // frame on)
     float RotateCam = 0.0f;
     if (X_Targetting > 0.9f)
     {
@@ -1244,10 +1243,8 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
     Source.z = TargetCoors.z - CA_MAX_DISTANCE * CMaths::Sin(Alpha);
     RotCamIfInFrontCar(TargetCoors, TargetOrientation);
     m_cvecTargetCoorsForFudgeInter = TargetCoors;
-    {
-        CVector TempSource = Source;
-        TheCamera.AvoidTheGeometry(TempSource, m_cvecTargetCoorsForFudgeInter, Source, FOV);
-    }
+    CVector TempSource = Source;
+    TheCamera.AvoidTheGeometry(TempSource, m_cvecTargetCoorsForFudgeInter, Source, FOV);
 
     float DiffX, DiffY, NewDiffX, NewDiffY;
     DiffX = Source.x - TargetCoors.x;
@@ -1313,8 +1310,6 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
         }
     }
 }
-
-#endif
 
 static float gTimeDWBustedCamStarted;
 
