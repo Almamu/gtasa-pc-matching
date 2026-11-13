@@ -1836,6 +1836,9 @@ float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 
 #ifdef NONMATCHING
+// (ch5, 2026-11-13) Also tried: the loops cl unrolls written out (2026-11-13-0356): the six traffic-light vertices
+// one by one is 34 bytes, either index loop written out 934 to 1055 (the original keeps those as loops), and 9 to 40
+// dead int locals at the top leave the same 2 bytes (6 at 20), so it isn't the function's count of locals either.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: the only closer variants (2 against 4) change meaning (a case's store
 // moved above the next label, the counters' steps past the break).
