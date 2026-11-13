@@ -16,6 +16,7 @@ getter where they were (`nsweep.py --file src/Game/Animation/AnimBlendAssociatio
 --decl '    bool zzG{k}() {{ return m_bRunning; }}' --n 0-11`; the doubled braces are format escapes). Each N is "keep N"
 and costs a couple of minutes in total for Camera.cpp. Choose a kept count where every count-fragile function matches,
 check that choice with ordinary line-1 sweeps for headroom, then re-tune the pads. After #2100, dropping 0, 1, 2, 6 or 7
-getters keeps Camera.cpp. Dropping 2 (IsDeleteFadedOut, IsFadeOutWhenDone) took Camera.cpp from 21 up / 7 down to 27 up /
-8 down. The other 18 have Android forms that were checked to match, and they make up a reserve to swap when a PR adds
+getters keeps Camera.cpp. Dropping 2 (IsDeleteFadedOut, IsFadeOutWhenDone) took Camera.cpp's three count-fragile functions
+together from 4 up / 7 down to 10 / 2 on f282ce181. Process_DW_HeliChaseCam (51a740, matched in #2106) is the third of
+them: 4 / 8 before, 10 / 2 after. The other 18 have Android forms that were checked to match, and they make up a reserve to swap when a PR adds
 declarations.
