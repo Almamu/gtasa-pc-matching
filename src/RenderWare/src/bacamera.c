@@ -87,6 +87,11 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 }
 
 /* A draft, compiled in the matching build too (see the declarations above) */
+/* (rwnum, 2026-11-13) 9 lines off rwcore.lib's bacamera.obj. The corners' address temporaries are numbered in the order
+   y, x, z (tv1564, tv1571, tv1581), so their spacing comes from the loop. Reordering the loop's statements (the far
+   corner first, its add ahead of the near increment, &frustumCorners[i + 4] without farCorner, a nearCorner local)
+   makes this VC6 stop with no object and no message, with or without the log; RwV3dAdd's arguments swapped changes
+   nothing */
 /* (rwop) 25 -> 11 bytes with the SDK's RwCameraGetNearClipPlane for the near plane in the loop: its bracket makes one
    more of VC6's temporaries, which renumbers the corners' address temporaries by one (VC6's commute log). Plane 0's
    products are of [tv<n>+0] reads, ranked by n mod 4: at.x/y/z are tv1409/1415/1421, corner 4's x/y/z tv1570/1563/1580
