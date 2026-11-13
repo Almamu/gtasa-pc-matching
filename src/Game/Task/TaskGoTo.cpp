@@ -1420,35 +1420,10 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
     return m_pPointRoute ? m_pPointRoute->GetSize() : 0;
 }
 
-#ifdef NONMATCHING
-// (mtx, 2026-11-13) Unchanged: the index as Android's ternary with each comparison written the other way round
-// (`GetSize() > m_iProgress`, `>=`/`<=` with the arms swapped) and as if/else either way, each also with Android's
-// direct-initialised vec_to_current and `>= PEDMOVE_JOG` (1 to 36 instructions; none below the 1 here).
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, line 1461): `add
-// tv313 (4e40) [tv305+0] (4008) #4` puts index*12 first. A temporary pointer hashes (n mod 4)*4000h+8, so the reloaded
-// route needs n = 2 or 3 mod 4: one or two more C2 temporaries ahead of it. Probe: `(m_SpeedDecreaseAmt * 1.0f)` once
-// or twice MATCHES (three times: tv308, 1 byte). Android's ternary index fixes the lea but loads GetSize before
-// m_iProgress (4 bytes, a scheduler tie on block order); every two-arm index form does the same.
-// (tiny6, 2026-11-12) Also no change: all gen.py generators (176 variants: tail shapes, else wraps, swaps, moves, call
-// brackets) and the second Get written as `m_pPointRoute->m_routePoints[index]` at any subset of sites: the lea stays.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the lea stays.
-// (ntiny, 2026-11-12) The base is picked by cl's own operand order (see ProcessAnimGroups in PlayerPed.cpp): the
-// index*12 kept from the first Get goes first whatever the source says. Also no change: the route through a CPointRoute
-// * local, (*m_pPointRoute).Get(index), a const reference to the point (3 bytes).
-// One byte: vec_to_next's m_pPointRoute->Get(index) is lea edi, [edx + edi + 4] in the original (route, then index) and
-// lea edi, [edi + edx + 4] here, though CTaskComplexFollowPointRoute::CalcGoToTaskType, written the same, matches with
-// the latter. An assignment to a declared vector, as for vec_to_current, made it worse.
-// Also no change (2026-11-11): every parentheses search, 1-8 valued dummy locals, parentheses round either Get() or
-// either waypoint call, and leaving out each other draft; Android's ternary index, >= PEDMOVE_JOG and direct
-// initialisation were worse. The original FollowPointRoute's copy has [edi + edx + 4], so the two sources differ.
-// Also unchanged (p2d): a const CVector & for the point (3 bytes), vec_to_next built from a copy of GetNextWaypoint or
-// with -=, brackets round Get() or the whole difference, vec_to_next declared at the top.
-// Also tried (p3b): Android's single `if (iSubTaskType == TASK_SIMPLE_GO_TO_POINT)` round the body instead of the early
-// return, with either order of the slowing-down stores (45 bytes; the lea stays).
-// (na6, 2026-11-12) Not the valued-locals count: 0 to 40 `int zzN = 0;` probes at the top of the body all leave this
-// one byte (the same probes move float operand orders elsewhere). The original's second Get reloads m_pPointRoute
-// (edx, after Normalise) and makes it the base, where its first Get, [edi + ebx + 4], has the cached index*12 first.
+// (s24, 2026-11-13) Matches with ch21's form: the index clamp's two GetSize() reads through a reference local,
+// the later Get(index) reads left on the member. The local supplies the C2 temporaries the reloaded route needs to
+// be the lea's base (docs/symptoms/2026-11-13-1316-a-reference-local-*). Android has no such local: FAKEMATCH #2264,
+// whose body lists every form tried before (index shapes, accessors, probes, parentheses and statement searches).
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -1457,9 +1432,11 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
     m_SpeedIncreaseAmt = m_SpeedDecreaseAmt;
     if (m_iMoveState > PEDMOVE_WALK)
     {
+        // FAKEMATCH (#2264): a reference local Android lacks, for the operand order of vec_to_next's lea
+        const CPointRoute &route = *m_pPointRoute;
         int index = m_iProgress;
-        if (index >= m_pPointRoute->GetSize())
-            index = m_pPointRoute->GetSize() - 1;
+        if (index >= route.GetSize())
+            index = route.GetSize() - 1;
         if (index < 0)
             return iSubTaskType;
         CVector vec_to_current;
@@ -1508,7 +1485,6 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
     }
     return iSubTaskType;
 }
-#endif
 
 int CTaskComplexFollowNodeRoute::GetSubTaskType(const int iProgress, const bool bLastRoutePointIsTarget,
                                                 const CPointRoute &route)
