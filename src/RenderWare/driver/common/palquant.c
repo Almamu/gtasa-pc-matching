@@ -104,6 +104,11 @@ static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, 
                _rwPalQuantLeafNode *volume);
 static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
+/* (rword, 2026-11-13) Not the function order (#2285). VC6 emits a static only after its first caller, depth first in
+   definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
+   LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
+   CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
+   398 and 919 bytes) */
 /* (rwl, VC6 log) The lea's base is the range with the higher number, as na15 found for _rwD3D9CameraClear: width is
    range 14 (named locals are numbered first), the corner loads C2's tv339 and tv347 (20 and 22), so the corners are the
    base; the original's [eax + edx] needs width numbered after them. width's declaration first, last or after node, or
@@ -179,6 +184,11 @@ static void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 de
     }
 }
 
+/* (rword, 2026-11-13) Not the function order (#2285). VC6 emits a static only after its first caller, depth first in
+   definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
+   LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
+   CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
+   398 and 919 bytes) */
 /* (rw4) Under VC6: 148 instructions off, frame 0x20 against the original's 0x28 (Android's addvolume is another
    version, with dr..dA locals and a depth test, so it doesn't carry over) */
 /* (rw24) With the node as a box, col0 copied from origin and col1 = origin + width, as assignindex's draft has it,
@@ -550,6 +560,11 @@ static RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 n
     return nodeIndex;
 }
 
+/* (rword, 2026-11-13) Not the function order (#2285). VC6 emits a static only after its first caller, depth first in
+   definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
+   LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
+   CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
+   398 and 919 bytes) */
 /* A draft, compiled in the matching build for the statics only it calls (#1649) */
 /* (rw4) Under VC6: 370 of 386 instructions off, frame 0x5c against the original's 0x68; not tried further */
 /* Picks at most maxcols colours: every leaf's, if there are few enough, or else the means of maxcols boxes cut out of
@@ -751,6 +766,11 @@ static RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
         } \
     }
 
+/* (rword, 2026-11-13) Not the function order (#2285). VC6 emits a static only after its first caller, depth first in
+   definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
+   LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
+   CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
+   398 and 919 bytes) */
 /* (rw7) 30 instructions off: the unpacked 32-bit loop passes srcLinePixels++ to GetOctAdr directly (its red/green loads
    were swapped through a color local). Left: the packed store, where the original loads *dstLinePixels before the
    x & 1 test and loads it again in the else; the byte read into a local first hoists it but VC6 then reuses it in the
