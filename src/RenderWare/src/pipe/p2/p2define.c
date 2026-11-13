@@ -382,6 +382,15 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
     return result;
 }
 
+/* (rwblk, VC6 blocks/colour log) 132 -> 10 bytes with the work under `if (result) { ...; return result; } return FALSE;`
+   (or `return result;` last, the same): the original's registers throughout, as Android's early return gives them, since
+   the work's last block still refers to result (its `refs=2` there are what give result ebp; under the plain `if
+   (result) { ... } return result;` result is live through the work's five blocks unreferenced, its prio falls to 2
+   against nodespec's 3, and it goes to memory). Left: the log shows `merge sunk` sending the third error's `return FALSE`
+   into the last one and `pull`ing it up, so the result test's `je` goes to that `xor eax, eax` epilogue and the work's
+   `jmp` takes a copy of the shared one (`pop edi` scheduled above the last store); the original's `je` goes to the
+   work's own `mov eax, ebp` return, which needs `return result` on the failure path WITHOUT VC6 folding it to 0, and
+   every `if (!result)`/`== FALSE`/`FALSE ==` early `return result;` is folded (132). */
 /* (rw6b) result assigned in an if/else on the first test (TRUE in the else, FALSE before the error) is 28: VC6 then
    keeps the zero in edi as the original does, but result in its argument slot instead of ebp. result = FALSE before
    either RWERRORCORE, `&= FALSE`, `!= FALSE`/`== TRUE` tests and RwInt32 n change nothing else */
@@ -427,39 +436,40 @@ static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefi
         return FALSE;
     }
 
-    if (!result)
+    if (result)
     {
-        return FALSE;
+        outputs = (RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)];
+        outputs += pipeline->numNodes * RXNODEMAXOUTPUTS;
+
+        node->outputs = outputs;
+        node->numOutputs = n;
+
+        for (n = 0; n < node->numOutputs; n++)
+        {
+            *outputs++ = (RwUInt32)-1;
+        }
+
+        topSortData = (RxPipelineNodeTopSortData *)((RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)] +
+                                                    RXPIPELINEGLOBAL(maxNodesPerPipe) * RXNODEMAXOUTPUTS);
+        topSortData += pipeline->numNodes;
+
+        topSortData->numIns = 0;
+        topSortData->numInsVisited = 0;
+        topSortData->req = NULL;
+
+        node->topSortData = topSortData;
+        node->initializationData = NULL;
+        node->initializationDataSize = 0;
+
+        node->nodeDef = nodespec;
+
+        pipeline->numNodes++;
+
+
+        return result;
     }
 
-    outputs = (RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)];
-    outputs += pipeline->numNodes * RXNODEMAXOUTPUTS;
-
-    node->outputs = outputs;
-    node->numOutputs = n;
-
-    for (n = 0; n < node->numOutputs; n++)
-    {
-        *outputs++ = (RwUInt32)-1;
-    }
-
-    topSortData = (RxPipelineNodeTopSortData *)((RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)] +
-                                                RXPIPELINEGLOBAL(maxNodesPerPipe) * RXNODEMAXOUTPUTS);
-    topSortData += pipeline->numNodes;
-
-    topSortData->numIns = 0;
-    topSortData->numInsVisited = 0;
-    topSortData->req = NULL;
-
-    node->topSortData = topSortData;
-    node->initializationData = NULL;
-    node->initializationDataSize = 0;
-
-    node->nodeDef = nodespec;
-
-    pipeline->numNodes++;
-
-    return result;
+    return FALSE;
 }
 
 /* Inlined into PipelineUnlockTopSort, so it goes with it */

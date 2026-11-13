@@ -33,23 +33,11 @@ static void *VertexDeclIm2D;
 
 void _rwD3D9Im2DRenderClose(void);
 
-#ifdef NONMATCHING
-/* (rwl, VC6 log) Not a logged stage: none of the function's colour ranges is either Release's vtable pointer (they're
-   picked locally, outside the allocator's list, as ecx then edx), and the original's epilogue copy inside the last if is
-   block layout, which VC6's log doesn't cover. */
-/* (rw6a) Also no change (9 bytes): result set at the end of the success arm or before the declaration call,
-   uninitialised and set in each arm, IB2DOffset = 0 first, Close's body in other forms (nested tests, `!= NULL`, an
-   early return, `__inline`), and a test of result after the if (`if (!result) _rwD3D9Im2DRenderClose();`). */
-/* (rw5a) Also no change: the index buffer's result in an hr local (== D3D_OK or SUCCEEDED), result = TRUE after the
-   declaration, result = FALSE in the else, the test turned round with Close first; returns in the arms are worse. */
-/* (rw3b) Also no change: _rwD3D9Im2DRenderClose defined above (9), a return in Close's last if or an early return
-   for a NULL buffer (9), the declaration array hoisted (9); result left uninitialised and set in the else (235) */
-/* Two differences, both the 9044 compiler's. The original stores IB2DOffset among CreateIndexBuffer's pushes, where cl
-   hoists the store of the file static above the first test (as an extern it stays in place). And the inlined
-   _rwD3D9Im2DRenderClose ends differently: the original has edx for the first Release's vtable and ecx for the second,
-   and puts the epilogue inside the last `if`, with the NULL test jumping to the success path's epilogue, where cl uses
-   ecx then edx and shares one epilogue after the `if`. Under VC6 (#1832) only the second remains (9 bytes); a return
-   in either arm (263 bytes) or Close's body written out in the else (the same 9) didn't fix it */
+/* The original's layout (rwblk, VC6 blocks log): the index buffer's test only sets result, and a second test of result
+   picks the arm, as VC6 then threads the first test's failure straight to the Close arm (`retarget known`) and `pull`s
+   the success arm up after the test, so the success arm falls into the shared return and the Close arm, laid out last,
+   ends in the return's copy (`copy ... cost=8`), with its last NULL test jumping back to the shared one. One if/else on
+   the call gave the success arm the copy instead, whichever way round or wherever the return was (9 bytes) */
 RwBool
 _rwD3D9Im2DRenderOpen(void)
 {
@@ -75,9 +63,16 @@ _rwD3D9Im2DRenderOpen(void)
                                                      D3DUSAGE_WRITEONLY | D3DUSAGE_DONOTCLIP | D3DUSAGE_DYNAMIC,
                                                      D3DFMT_INDEX16, D3DPOOL_DEFAULT, &IndexBuffer2D, NULL))
     {
-        D3DVERTEXELEMENT9 declaration[4];
-
         result = TRUE;
+    }
+
+    if (!result)
+    {
+        _rwD3D9Im2DRenderClose();
+    }
+    else
+    {
+        D3DVERTEXELEMENT9 declaration[4];
 
         declaration[0].Stream = 0;
         declaration[0].Offset = 0;
@@ -109,14 +104,9 @@ _rwD3D9Im2DRenderOpen(void)
 
         RwD3D9CreateVertexDeclaration(declaration, &VertexDeclIm2D);
     }
-    else
-    {
-        _rwD3D9Im2DRenderClose();
-    }
 
     return result;
 }
-#endif
 
 void
 _rwD3D9Im2DRenderClose(void)
