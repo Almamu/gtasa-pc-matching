@@ -2373,25 +2373,21 @@ void CHud::DrawMissionTimers()
 }
 
 
-#ifdef NONMATCHING
-// From the asm (PC only: Android draws its help text with a widget). 3 bytes off, same size (ch15, 2026-11-13; it was
-// 0x20 bytes short with other registers throughout). Two things closed the rest:
+// From the asm (PC only: Android draws its help text with a widget). What closed it (ch15 and ch17, 2026-11-13):
 // - fAlpha goes straight to CRGBA and to the four GetRGB calls, with no `alpha` local: cl makes the one conversion a
 //   temporary of its own (`xor ebx, ebx; mov bl, al`, then the pushes of ebx). As a named local it had four
-//   registers free and was kept off ebx by the zero's range, which had only ebx (ch7's note). The temporary is a
-//   byte that lives across calls, so it has only ebx free itself and, coloured first (prio 89), takes it; the zero
-//   then comes out as two ranges in the log, ebx for case ZONE_OFF and ebp from the second switch on, with
-//   `mov al, [x]; test al, al` for every flag, as the original has (docs/symptoms/2026-11-13-0922-a-named-byte-local-*).
+//   registers free and was kept off ebx by the zero's range, which had only ebx. The temporary is a byte that lives
+//   across calls, so it has only ebx free itself and, coloured first, takes it; the zero then comes out as two
+//   ranges, ebx for case ZONE_OFF and ebp from the second switch on, with `mov al, [x]; test al, al` for every flag
+//   (docs/symptoms/2026-11-13-0922-a-named-byte-local-*).
 // - The fade is `200.0f * (m_HelpMessageTimer * 0.001f)`, as DrawFadeState writes its own: without the brackets cl
 //   folds the two constants into one 0.2f, and the original multiplies twice.
-// What's left is one pair in the GREEN arm's last argument: the original has `mov eax, fTextWidth; faddp; push ecx`,
-// cl `mov eax, fTextWidth; push ecx; faddp`. The scheduler's log: `fmul 28.0` and `push eax` (the bar's width) both
-// issue in cycle 106, the load in 107 and `push ecx` in 108, a cycle ahead of the faddp (ready at 109). The original's
-// order needs `push eax` a cycle later, and since the scheduler issues at most two nodes a cycle (never two x87 ones,
-// 6 cycles from __ftol2 to the push), that takes one more pseudo-instruction ready in cycle 106, i.e. a bracket or
-// float copy right after `fld` of the shared screenHeight / 448.0f. The RED arm, which loads fTextWidth into ecx
-// after `push ecx`, comes out the same either way. Tried for it: the sum's terms the other way round, HUD_Y(28.0f)
-// written out with a second pair of brackets round the scale and with a (float) cast in their place (no node appears).
+// - FAKEMATCH (#1766): the brackets round the bar charts' `((155.0f - textBoxYOffset) * 0.6f)`. They leave the one
+//   more pseudo-instruction the scheduler needs in the cycle of `fmul 28.0` and `push eax`, so that the GREEN arm's
+//   `faddp` comes ahead of its `push ecx` as in the original (3 bytes without them; the RED arm is the same either
+//   way and has them too, as one would write both alike). A (float) cast there does the same; brackets round the
+//   whole sum, round the difference or round HUD_Y(28.0f), the product's or the sum's terms the other way round and
+//   a double 0.6 don't.
 void CHud::DrawHelpText()
 {
     if (m_HelpMessage[0])
@@ -2558,12 +2554,12 @@ void CHud::DrawHelpText()
                              ->CountMembersExcludingLeader();
 
             if (m_HelpMessageToPrint[0] == gGxtString[0])
-                CSprite2d::DrawBarChart(fTextWidth, (155.0f - textBoxYOffset) * 0.6f + HUD_Y(28.0f), HUD_X(62.0f),
+                CSprite2d::DrawBarChart(fTextWidth, ((155.0f - textBoxYOffset) * 0.6f) + HUD_Y(28.0f), HUD_X(62.0f),
                                         HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / unk_baa46c) * 100.0f, 2.0f),
                                         CMaths::Max(unk_baa468 * (1.0f / unk_baa46c) * 100.0f, 3.0f), false, false,
                                         HudColour.GetRGB(HUD_COLOUR_WHITE, fAlpha), HudColour.GetRGB(HUD_COLOUR_GREEN, fAlpha));
             else
-                CSprite2d::DrawBarChart(fTextWidth, (155.0f - textBoxYOffset) * 0.6f + HUD_Y(28.0f), HUD_X(62.0f),
+                CSprite2d::DrawBarChart(fTextWidth, ((155.0f - textBoxYOffset) * 0.6f) + HUD_Y(28.0f), HUD_X(62.0f),
                                         HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / unk_baa46c) * 100.0f, 2.0f),
                                         CMaths::Max(unk_baa468 * (1.0f / unk_baa46c) * 100.0f, 3.0f), false, false,
                                         HudColour.GetRGB(HUD_COLOUR_WHITE, fAlpha), HudColour.GetRGB(HUD_COLOUR_RED, fAlpha));
@@ -2578,4 +2574,3 @@ void CHud::DrawHelpText()
     else
         m_HelpMessageState = ZONE_OFF;
 }
-#endif

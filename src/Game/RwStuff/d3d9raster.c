@@ -317,14 +317,6 @@ _rwD3D9RasterIsCubeRaster(const RwRaster *raster)
     return RASTEREXTFROMRASTER(raster)->cube;
 }
 
-#ifdef NONMATCHING
-// Also tried (gp3b, 2026-11-12, batch variants, ~480 compiled): every gen.py generator (break/return, case splits, else
-// forms, arm flips, sinks/hoists, tail merges, swaps, every statement moved within 10 of its place, call brackets): no
-// variant below 39 normalised instructions.
-/* The original lays the camera case out with its GetSurfaceLevel and swap chain blocks after the main path, returning
-   FALSE through one shared epilogue, and loads the locked surface before the test for a sub-raster in both LockRect
-   pairs; cl keeps those blocks in place and its own epilogues, so it's 0x2f0 bytes against 0x300. Tried: the swap
-   chain and cube tests the other way round, and the locals scoped to their cases */
 RwBool
 _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
 {
@@ -435,18 +427,24 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
                 hr = IDirect3DTexture9_GetSurfaceLevel((LPDIRECT3DTEXTURE9)topRasExt->texture, mipLevel, &surface);
             }
 
-            if (FAILED(hr))
-            {
-                return FALSE;
-            }
-        }
-        else if (topRasExt->swapChain != NULL)
-        {
-            surface = (LPDIRECT3DSURFACE9)topRasExt->texture;
         }
         else
         {
-            surface = _RwD3D9RenderSurface;
+            if (topRasExt->swapChain != NULL)
+            {
+                surface = (LPDIRECT3DSURFACE9)topRasExt->texture;
+            }
+            else
+            {
+                surface = _RwD3D9RenderSurface;
+            }
+
+            hr = D3D_OK;
+        }
+
+        if (FAILED(hr))
+        {
+            return FALSE;
         }
 
         IDirect3DSurface9_GetDesc(surface, &desc);
@@ -537,14 +535,7 @@ _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode)
 
     return TRUE;
 }
-#endif
 
-#ifdef NONMATCHING
-// Also tried (gp3b, 2026-11-12, batch variants, ~450 compiled): every gen.py generator (break/return, case splits, else
-// forms, arm flips, sinks/hoists, tail merges, swaps, every statement moved within 10 of its place, call brackets): no
-// variant below 28 normalised instructions.
-/* The original pushes ebp with esi and edi before the switch; cl pushes it only in the camera case, the one that uses
-   it, and then picks other registers for the update rectangle's temporaries */
 RwBool
 _rwD3D9RasterUnlock(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 __RWUNUSED__)
 {
@@ -554,8 +545,6 @@ _rwD3D9RasterUnlock(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 
     _rwD3D9RasterExt *topRasExt;
     LPDIRECT3DSURFACE9 surface;
     HRESULT hr;
-    RECT rect;
-    POINT point;
 
     if (raster->cpPixels == NULL)
     {
@@ -591,8 +580,10 @@ _rwD3D9RasterUnlock(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 
             while (topRaster != topRaster->parent);
 
             RwTextureRasterGenerateMipmaps(topRaster, NULL);
-
-            return TRUE;
+        }
+        else
+        {
+            raster->privateFlags &= ~(rwRASTERPIXELLOCKEDREAD | rwRASTERPIXELLOCKEDWRITE);
         }
 
         break;
@@ -653,10 +644,13 @@ _rwD3D9RasterUnlock(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 
                 }
                 else
                 {
+                    RECT rect;
+                    POINT point;
+
                     rect.left = raster->nOffsetX;
                     rect.top = raster->nOffsetY;
-                    rect.right = raster->nOffsetX + raster->width;
-                    rect.bottom = raster->nOffsetY + raster->height;
+                    rect.right = rect.left + raster->width;
+                    rect.bottom = rect.top + raster->height;
 
                     point.x = raster->nOffsetX;
                     point.y = raster->nOffsetY;
@@ -681,11 +675,13 @@ _rwD3D9RasterUnlock(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 
 
                 RwTextureRasterGenerateMipmaps(topRaster, NULL);
             }
-
-            return TRUE;
         }
+        else
+        {
+            IDirect3DSurface9_Release(rasExt->lockedSurface);
 
-        IDirect3DSurface9_Release(rasExt->lockedSurface);
+            raster->privateFlags &= ~(rwRASTERPIXELLOCKEDREAD | rwRASTERPIXELLOCKEDWRITE);
+        }
 
         break;
 
@@ -693,11 +689,8 @@ _rwD3D9RasterUnlock(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 
         return FALSE;
     }
 
-    raster->privateFlags &= ~(rwRASTERPIXELLOCKEDREAD | rwRASTERPIXELLOCKEDWRITE);
-
     return TRUE;
 }
-#endif
 
 RwBool
 _rwD3D9RasterLockPalette(void *paletteInOut, void *rasterIn, RwInt32 accessMode)
@@ -954,13 +947,14 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
-/* (gp3e, 2026-11-12) Statement generators compiled in place (break/return, case splits, sink, hoist, tails, else,
-   flipped arms; 175 normalised) found nothing: the raster stays in ebp. */
-/* A draft, not linked: the original takes the raster in eax and keeps it in edi, the target's top raster in ebp and
-   a 0x34-byte frame; cl keeps the raster in ebp, so it can't pass it in a register and takes all three arguments on
-   the stack. It stays compiled for rwD3D9RasterRenderGeneric, which rwD3D9RasterRenderQuad (matching) needs. The
-   original also pushes ebx and ebp only once the source surface is fetched. Computing srcRect first or giving the
-   target its own extension pointer doesn't move the raster out of ebp (n5a) */
+/* A draft, not linked, but compiled: rwD3D9RasterRenderGeneric and its three callers (matching) need its convention,
+   the raster in eax and the other two on the stack, which cl only gives while the raster's last use is the source
+   rectangle (the point reads its offsets again, where reading srcRect back kept the raster on the stack). What's left
+   (ch16, 2026-11-13, 24 aligned lines, all registers): the original keeps the source's top raster in ecx from the copy
+   on, where cl has it in edx outside the loop (and so dl/cl swapped for the cube byte), and it reads the target's
+   parent through ebx before copying the target to ebp, where cl copies first. Tried for those: the comparison the other
+   way round, a parent local, for, if/do-while, break forms, a local for the target, an extension pointer per raster and
+   the camera test as == (all the same or worse). Earlier (gp3e, n5a): statement generators, srcRect first */
 static RwBool
 rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
 {
@@ -971,8 +965,6 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     LPDIRECT3DSURFACE9 dstSurface;
     RECT srcRect;
     RECT dstRect;
-    POINT point;
-    D3DTEXTUREFILTERTYPE filter;
     HRESULT hr;
 
     /* The source's surface */
@@ -1055,10 +1047,37 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
         dstRect.bottom = dstRect.top + raster->height;
     }
 
-    if (dstTopRaster->cType == rwRASTERTYPECAMERA || dstTopRaster->cType == rwRASTERTYPECAMERATEXTURE)
+    if (dstTopRaster->cType != rwRASTERTYPECAMERA && dstTopRaster->cType != rwRASTERTYPECAMERATEXTURE)
     {
-        if (srcTopRaster->cType == rwRASTERTYPECAMERA || srcTopRaster->cType == rwRASTERTYPECAMERATEXTURE)
+        if (srcTopRaster->cType != rwRASTERTYPECAMERA && srcTopRaster->cType != rwRASTERTYPECAMERATEXTURE)
         {
+            POINT point;
+
+            point.x = raster->nOffsetX;
+            point.y = raster->nOffsetY;
+
+            hr = IDirect3DDevice9_UpdateSurface(_RwD3DDevice, srcSurface, &srcRect, dstSurface, &point);
+        }
+        else
+        {
+            hr = IDirect3DDevice9_GetRenderTargetData(_RwD3DDevice, srcSurface, dstSurface);
+        }
+    }
+    else
+    {
+        if (srcTopRaster->cType != rwRASTERTYPECAMERA && srcTopRaster->cType != rwRASTERTYPECAMERATEXTURE)
+        {
+            POINT point;
+
+            point.x = raster->nOffsetX;
+            point.y = raster->nOffsetY;
+
+            hr = IDirect3DDevice9_UpdateSurface(_RwD3DDevice, srcSurface, &srcRect, dstSurface, &point);
+        }
+        else
+        {
+            D3DTEXTUREFILTERTYPE filter;
+
             filter = D3DTEXF_NONE;
 
             if (scale)
@@ -1078,27 +1097,6 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
 
             hr = IDirect3DDevice9_StretchRect(_RwD3DDevice, srcSurface, &srcRect, dstSurface, &dstRect, filter);
         }
-        else
-        {
-            point.x = srcRect.left;
-            point.y = srcRect.top;
-
-            hr = IDirect3DDevice9_UpdateSurface(_RwD3DDevice, srcSurface, &srcRect, dstSurface, &point);
-        }
-    }
-    else
-    {
-        if (srcTopRaster->cType == rwRASTERTYPECAMERA || srcTopRaster->cType == rwRASTERTYPECAMERATEXTURE)
-        {
-            hr = IDirect3DDevice9_GetRenderTargetData(_RwD3DDevice, srcSurface, dstSurface);
-        }
-        else
-        {
-            point.x = srcRect.left;
-            point.y = srcRect.top;
-
-            hr = IDirect3DDevice9_UpdateSurface(_RwD3DDevice, srcSurface, &srcRect, dstSurface, &point);
-        }
     }
 
     if (dstTopRaster->cType != rwRASTERTYPECAMERA)
@@ -1114,9 +1112,8 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     return SUCCEEDED(hr);
 }
 
-/* A draft, not linked: as rwD3D9RasterCopyQuad takes no register here, cl passes this one's arguments in edx, ecx and
-   eax where the original has eax, edx and ecx, which moves the three callers below by 3 bytes each. It stays
-   compiled as the only caller of rwD3D9RasterRenderQuad, which matches */
+/* The second switch's cases are in the order the original lays them out: the copy first, as its tail is the one
+   kept. SecuROM patched 4cad97-4cad9d; cl's bytes are the compact exe's all the same */
 static RwBool
 rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, RwBool alpha)
 {
@@ -1150,12 +1147,6 @@ rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, Rw
     case rwRASTERTYPECAMERATEXTURE:
         switch (raster->cType)
         {
-        case rwRASTERTYPENORMAL:
-        case rwRASTERTYPETEXTURE:
-        case rwRASTERTYPECAMERATEXTURE:
-            rwD3D9RasterRenderQuad(raster, rect, scale, alpha);
-            break;
-
         case rwRASTERTYPECAMERA:
             if (!rwD3D9RasterCopyQuad(raster, rect, scale))
             {
@@ -1165,6 +1156,12 @@ rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, Rw
 
         case rwRASTERTYPEZBUFFER:
             return FALSE;
+
+        case rwRASTERTYPENORMAL:
+        case rwRASTERTYPETEXTURE:
+        case rwRASTERTYPECAMERATEXTURE:
+            rwD3D9RasterRenderQuad(raster, rect, scale, alpha);
+            break;
         }
         break;
 
@@ -1175,14 +1172,6 @@ rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, Rw
     return TRUE;
 }
 
-/* (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator of the callee: the
-   register-argument static rwD3D9RasterRenderGeneric takes raster/rect/scale in edx/ecx/eax where the original has
-   eax/edx/ecx; the wrappers can't change it. */
-/* _rwD3D9RasterRender, ...Fast and ...Scaled are drafts only for rwD3D9RasterRenderGeneric's registers */
-/* (tiny6, 2026-11-12) Each is 3 instructions off and nothing in them can move it: the original passes Generic raster,
-   rect and scale in eax, edx and ecx (alpha on the stack), cl here edx, ecx and eax. Generic takes the raster in eax only
-   if rwD3D9RasterCopyQuad takes it in eax, as the original's CopyQuad does (its RenderQuad call already matches with
-   esi), so these wait on CopyQuad (4caae0, 177 normalised instructions off). Not worked further. */
 RwBool
 _rwD3D9RasterRender(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED__)
 {
@@ -2481,15 +2470,13 @@ _rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags)
 }
 
 /* A draft, not linked, but compiled for _rwD3D9RasterCreate (matching), which takes it in registers (the raster in
-   edi, the flags in eax). The original stores the depth separately in each branch where cl merges the two stores of 8
-   and of 16, and lays out the A1R5G5B5 fallbacks before their A4R4G4B4 and X8R8G8B8 checks */
-/* (swp, 2026-11-12) Closer, 29 -> 20 normalised instructions in place: cFlags stored after the format is read, the depth
-   of 8 stored once after the palette test, and the A4R4G4B4 test written the positive way round (found by gp3b's gen.py
-   with its swap, move, tailout and flip generators). */
-/* (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-   if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the closest (a shared
-   trailing statement moved out of both arms, then the format assignment ahead of the cType store) is 60 normalised
-   instructions off against 67, not kept. */
+   edi, the flags in eax). One byte is left (ch16, 2026-11-13): in the Z buffer case, with a format of 16 and another
+   depth, the original goes on to test the format against 32 (`jne` to the second test), where cl knows it can't be and
+   jumps to `return FALSE`. Tried for it: the tests through format or flags, break and != forms, one || condition
+   storing the depth, the depth test first. What the rest needed: the 4444/1555 choice written out under both colour
+   depths with the depth of 16 stored after it (two copies, which cl merges into the original's layout with its two
+   stores), the camera texture's 565 as an arm of its own for a depth of 16, and the Z buffer's depth read into a local
+   ahead of the two tests. Earlier notes: swp and gp3a's statement-level batches (2026-11-12) */
 /* Sets the raster's type, flags, format and depth from the flags it's created with, if the device has the format */
 static RwBool
 sub_4cc5c0(RwRaster *raster, RwInt32 flags)
@@ -2526,19 +2513,38 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
                 }
                 raster->depth = 8;
             }
-            else if (_RwD3D9AdapterInformation.colorDepth > 16 && _rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+            else if (_RwD3D9AdapterInformation.colorDepth > 16)
             {
-                format |= rwRASTERFORMAT8888;
-                raster->depth = 32;
-            }
-            else if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
-            {
-                format |= rwRASTERFORMAT4444;
-                raster->depth = 16;
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+                {
+                    format |= rwRASTERFORMAT8888;
+                    raster->depth = 32;
+                }
+                else
+                {
+                    if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+                    {
+                        format |= rwRASTERFORMAT4444;
+                    }
+                    else
+                    {
+                        format |= rwRASTERFORMAT1555;
+                    }
+
+                    raster->depth = 16;
+                }
             }
             else
             {
-                format |= rwRASTERFORMAT1555;
+                if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+                {
+                    format |= rwRASTERFORMAT4444;
+                }
+                else
+                {
+                    format |= rwRASTERFORMAT1555;
+                }
+
                 raster->depth = 16;
             }
         }
@@ -2602,16 +2608,20 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
     case rwRASTERTYPECAMERATEXTURE:
         if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
         {
-            if (_RwD3D9AdapterInformation.colorDepth == 16 ||
-                !_rwD3D9CheckValidCameraTextureFormat(D3DFMT_X8R8G8B8))
+            if (_RwD3D9AdapterInformation.colorDepth == 16)
             {
                 format |= rwRASTERFORMAT565;
                 raster->depth = 16;
             }
-            else
+            else if (_rwD3D9CheckValidCameraTextureFormat(D3DFMT_X8R8G8B8))
             {
                 format |= rwRASTERFORMAT888;
                 raster->depth = 32;
+            }
+            else
+            {
+                format |= rwRASTERFORMAT565;
+                raster->depth = 16;
             }
         }
         else
@@ -2663,17 +2673,22 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
                 raster->depth = 32;
             }
         }
-        else if (pixelFormat == rwRASTERFORMAT16 && _RwD3D9ZBufferDepth == 16)
-        {
-            raster->depth = 16;
-        }
-        else if (pixelFormat == rwRASTERFORMAT32 && _RwD3D9ZBufferDepth == 32)
-        {
-            raster->depth = 32;
-        }
         else
         {
-            return FALSE;
+            RwInt32 zDepth = _RwD3D9ZBufferDepth;
+
+            if (pixelFormat == rwRASTERFORMAT16 && zDepth == 16)
+            {
+                raster->depth = 16;
+            }
+            else if (pixelFormat == rwRASTERFORMAT32 && zDepth == 32)
+            {
+                raster->depth = 32;
+            }
+            else
+            {
+                return FALSE;
+            }
         }
         break;
 
@@ -2687,18 +2702,13 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
 }
 
 #ifdef NONMATCHING
-/* A draft. Every instruction is the original's but for two spots: the original loads the next entry into edx and
-   _RwD3D9RasterExtOffset into ecx, where cl swaps the two (reading next ahead of the raster puts the rest of the loop's
-   head in the original's order), and it widens cFormat into a register for both format tests (`xor eax, eax; mov ah,
-   cFormat; test ah, 060h`, and `mov dh, cFormat ... shr edi, 0Fh` for the mip levels), where cl tests the byte in memory
-   and shifts it by 7. Casts, a local for the format in each case, `!= 0`/`== 0` and `* 256` gave the same; one local
-   ahead of the switch is widened with `mov dh`, but once, before the parent test.
-   It's in config/rewritten.csv (SecuROM patched 4cc973-4cc978), and config/steam.csv doesn't map it */
-/* (swp, 2026-11-12) The first spot below is fixed: reading next after the raster and its extension (as the original's
-   loop head has them) gives the original's edx/ecx, 14 -> 10 normalised instructions (gp3b's gen.py, move generator).
-   The cFormat widening is what's left. */
-/* (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-   if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer. */
+/* A draft. One spot is left (ch16, 2026-11-13): the original widens cFormat into a register for the palette test
+   (`xor eax, eax; mov ah, cFormat; test ah, 060h`, as the SDK's own object does), where cl tests the byte in memory.
+   The mip level's test did the same until the format was cast to RwInt16 (`mov dh, cFormat ... shr edi, 0Fh`), which
+   wants a cleanup issue if this ever matches: the mipmap flag is the sign bit of a 16-bit format. The same cast, a
+   16-bit local, == 0 and unsigned casts leave the palette test in memory. Earlier: next read after the raster and its
+   extension (swp), statement-level batches (gp3a).
+   It's in config/rewritten.csv (SecuROM patched 4cc973-4cc978), and config/steam.csv maps it to 4d6a60 */
 /* Gives every raster in video memory back what _rxD3D9VideoMemoryRasterListRelease took, after a device reset */
 RwBool
 _rxD3D9VideoMemoryRasterListRestore(void)
@@ -2741,7 +2751,7 @@ _rxD3D9VideoMemoryRasterListRestore(void)
             case rwRASTERTYPECAMERATEXTURE:
                 if (rasExt->texture == NULL)
                 {
-                    const RwUInt32 levels = (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? 0 : 1;
+                    const RwUInt32 levels = ((RwInt16)RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? 0 : 1;
 
                     if (rasExt->cube)
                     {
