@@ -105,13 +105,9 @@ public:
     float OneWayLaneOffset();
     float GetCoorsX() { return (CoorsX / 8.0f); }
     float GetCoorsY() { return (CoorsY / 8.0f); }
-#ifdef NONMATCHING
-    // inline in Android; PC calls an out-of-line copy (420a60). Only the GenerateCarCreationCoors2 and
-    // GenerateOneRandomCar drafts use it: one more member here changes
-    // CEventHandler::ComputePotentialPedCollideResponse (4c27d4) in the matching build. It needs its body: with a bare
-    // declaration GenerateOneRandomCar reloads AutoPilot's nodes and links after each call, which the original doesn't
+    // inline in Android; PC calls an out-of-line copy (420a60). It needs its body: with a bare declaration
+    // GenerateOneRandomCar reloads AutoPilot's nodes and links after each call, which the original doesn't
     CVector GetCoors() { return CVector(GetCoorsX(), GetCoorsY(), 0.0f); }
-#endif
 };
 
 class CPathNode

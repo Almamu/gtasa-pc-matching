@@ -275,6 +275,17 @@ bool CPed::UseGroundColModel()
     return false;
 }
 
+// PC only: nothing calls it, and Android has nothing between UseGroundColModel and CanSetPedState, so no name. True for
+// a state up to PED_STATES_NO_AI that isn't one of these six
+bool CPed::sub_5DF000()
+{
+    if (m_nPedState > PED_STATES_NO_AI || m_nPedState == PED_AIMGUN || m_nPedState == PED_ATTACK ||
+        m_nPedState == PED_FIGHT || m_nPedState == PED_EVADE_STEP || m_nPedState == PED_SNIPER_MODE ||
+        m_nPedState == PED_LOOK_ENTITY)
+        return false;
+    return true;
+}
+
 bool CPed::CanSetPedState()
 {
     if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD || m_nPedState == PED_ARRESTED ||

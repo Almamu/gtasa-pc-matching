@@ -119,6 +119,13 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 }
 
 #ifdef NONMATCHING
+// (opx, 2026-11-13) The commute log: n is $14/$16/$18 (x/y/z), w $24/$26/$21, vv $30/$27/$195, and the z product puts
+// w.z ($21, rank 02a0) before n.z ($18, 0240). The original needs w.z below n.z with the sum still y, z, x (with ranks
+// 32n, wy + 2ny > nz + 2wz > wx + 2nx), e.g. w.z 13-17. Of 2592 combinations of the shelter branch's local, the
+// declarations, vPedPos (reference or copy), d, fDist, w and fDot forms, only `CVector w; w = vPedPos - vv;` with fDist
+// through DotProduct sorts fDot as the original does, and it adds a frame slot (149 bytes). Android's text gets the three
+// products right (w.z $16) but sums y, x, z. w filled member by member in each of the six store orders, with every d,
+// fDist and fDot form (216), doesn't either: w is always numbered after n.
 // (x87a, 2026-11-12) By #2054's rule (docs/symptoms/2026-11-12-1732-*) this pair can't come from reference order: n and
 // w are both stack locals and n is always referenced first (ComputeEffectForwardDir), so w loads first in all three
 // products, while the original loads n.z first in the z one. Also no change: brackets round n.z, w.z, both, or every n

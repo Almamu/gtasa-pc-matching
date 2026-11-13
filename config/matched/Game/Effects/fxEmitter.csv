@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a18f0,src/Game/Effects/fxEmitter.cpp,??1FxEmitterBP_c@@UAE@XZ,matching,16,90,,,,
 4a1900,src/Game/Effects/fxEmitter.cpp,??2FxEmitterBP_c@@SAPAXI@Z,matching,32,90,,,,
 4a1920,src/Game/Effects/fxEmitter.cpp,??0FxEmitter_c@@QAE@XZ,matching,32,90,,,,
-4a1940,src/Game/Effects/fxEmitter.cpp,?RenderHeatHaze@FxEmitterBP_c@@QAEXPAURwCamera@@IM@Z,nonmatching,2192,90,,,,
+4a1940,src/Game/Effects/fxEmitter.cpp,?RenderHeatHaze@FxEmitterBP_c@@QAEXPAURwCamera@@IM@Z,matching,2192,90,,,,
 4a21d0,src/Game/Effects/fxEmitter.cpp,?UpdateParticle@FxEmitterBP_c@@QAEEMPAVFxEmitterPrt_c@@@Z,matching,768,90,,,,
 4a24d0,src/Game/Effects/fxEmitter.cpp,?IsFxInfoPresent@FxEmitterBP_c@@QAEEH@Z,matching,64,90,,,,
 4a2510,src/Game/Effects/fxEmitter.cpp,?FreePrtFromPrim@FxEmitterBP_c@@UAEEPAVFxSystem_c@@@Z,matching,64,90,,,,

@@ -368,6 +368,13 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     return true;
 }
 
+// (opx, 2026-11-13) cl 13 296 bytes off (was 614), all of it from the boxes on: TowardPlayerUnit's y is stored before
+// its x (the asm shows no order: cl schedules both forms' stores the same), which numbers y $28 and x $31, so the test's
+// DotProduct sums z, x, y as the original. With Android's order its x and y terms tied on rank (62d0 each: 733*32 +
+// 2*28*32 + 48 against 727*32 + 2*31*32 + 48) and kept the y term first. Left: the four `+= OurMat.GetTranslate()` sums
+// load the translation first because its members ($1192-$1194) outrank the boxes' (x $897/$907, y and z in a later pass,
+// $1164-$1170), and the cars' z adjustment (`z = z - BoundBoxMin.x + 0.3f` takes cl 13 to 231 bytes but VC10 away from
+// Steam, see below). VC10 is unchanged by the store order.
 // Draft. Both frames are right (0x10c with cl 13, 0x108 with VC10, Steam's 466360, certain) once the barriers' matrix
 // is written member by member, as the cars' is (Android assigns CVector temporaries to its forward and up rows, which
 // cl 13 and VC10 both give 0x18 and 4 more bytes of frame for, and VC10 copies through integer registers outside the
@@ -405,8 +412,8 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     DiffUnit = Diff;
     DiffUnit.Normalise();
 
-    TowardPlayerUnit.x = DiffUnit.y;
     TowardPlayerUnit.y = -DiffUnit.x;
+    TowardPlayerUnit.x = DiffUnit.y;
     TowardPlayerUnit.z = 0.0f;
     TowardPlayerUnit.Normalise();
 

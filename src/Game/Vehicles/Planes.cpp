@@ -894,6 +894,13 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 }
 
 #ifdef NONMATCHING
+// (opx, 2026-11-13) The commute log: MAX(-L, MIN(L, M * DotProduct(...))) expands the DotProduct four times, each with
+// its own pair of argument temporaries ($T1537/$T1538, $T1548/$T1549, $T1551/$T1552, $T1554/$T1555 for the forward
+// line). The x term reads both through the bare pointers, whose rank keeps only the number mod 8, while y and z read
+// through computed addresses ranked by the whole number, so the x term alone turns round when a pair straddles a multiple
+// of 8 (1551/1552 does). The original turns it in one emitted copy of the forward line and two of the right one, so its
+// pairs sat elsewhere mod 8. Brackets don't move $T numbers. The hydraulics test is an integer compare, which isn't
+// sorted (no commute line).
 // (scr, 2026-11-13) Android's two unused CVectors (vecDamageSkewDirn, vecDamageSkewPos) put back: 17 -> 14 normalised
 // instructions. Each counts like two unused valued int locals (the count sweep shifts by exactly 4). On top of them,
 // 4, 9, 10, 12, 16 or 17 more unused ints give 7 (the skirt blends then keep the clamped value on the x87 stack as the

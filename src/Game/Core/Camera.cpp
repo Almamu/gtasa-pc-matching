@@ -8512,6 +8512,11 @@ static bool ACQUIRED_FREEAIM_DIRECTION;
 static int32 ACQUIRED_FREEAIM_INCAR_IDLE_COUNTER;
 static float ACQUIRED_FREEAIM_PEDHEADING = -1001.0f;
 static uint32 FREEAIM_INCAR_TARGET_TAP_TIME;
+// FAKEMATCH (#2103): declared here for its symbol number, and count-placed. Process_DW_HeliChaseCam reloads this and
+// curTime after the search in the original's order only while gHCM's number is 0-2 or 7-19 mod 64 (here 13: 6 fewer to
+// 6 more symbols ahead of it keep it); just ahead of the function, where Android defines it, it doesn't match. When the
+// headers ahead of it gain or lose 6, move it again (symptom 2026-11-13-0230)
+extern CHeliCamSettings gHCM[1];
 int32 ACQUIRED_FREEAIM_STATIC_LIM_A = 5000;
 int32 ACQUIRED_FREEAIM_STATIC_LIM_B = 2000;
 
@@ -9110,10 +9115,6 @@ CamFollowPedData PEDCAM_SET[FOLLOW_PED_NUMSETTTINGS] = {
 
 float gLastCamDist;
 bool gForceCamBehindPlayer;
-// FAKEMATCH (#2103): declared here for its symbol number. Process_DW_HeliChaseCam reloads this and curTime after the
-// search in the original's order only while gHCM's number is 0-2 or 7-19 mod 64 (here 14: 7 fewer to 5 more symbols
-// ahead of it keep it); just ahead of the function, where Android defines it, it's 51
-extern CHeliCamSettings gHCM[1];
 
 static TweakFloat SWIM_CAM_ALPHA_FORCE = 0.5f;
 static TweakFloat SWIM_CAM_ALPHA_EXTRA = -0.2617994f;
