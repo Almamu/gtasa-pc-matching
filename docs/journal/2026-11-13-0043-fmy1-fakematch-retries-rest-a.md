@@ -2,7 +2,7 @@
 
 **Done:** went through `nearmiss/fm-restA.tsv` (52 issues), skipping issues filed by others in the last day (#1893,
 #1973, #2012, #2035, #2062), pads, static helpers and tools (#2086, #1602, #853, #457, #438, #967, #1032, #1525, #775,
-#533), count-fragile #1157, and units our open PR #2019 touches (Renderer.cpp #808, Vehicle.cpp #1163). Nine closed, no
+#533), count-fragile #1157, and units our open PR #2019 touches (Renderer.cpp #808, Vehicle.cpp #1163). Eight closed, no
 code generated differently anywhere:
 
 - Explained by the asm, tag removed (new symptom 0042, cl doesn't add a store or an op the source lacks): #1011 (a second
