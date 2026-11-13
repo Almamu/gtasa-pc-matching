@@ -81,25 +81,12 @@ void _rwD3D9Im3DRenderClose(void)
     }
 }
 
-#ifdef NONMATCHING
-/* (tri4, 2026-11-13, VC6 log) Allocator. result is two ranges here as in the original: FALSE (id=4, from the top to
-   the close's return) and TRUE (id=6, prio 40, set after the last declaration, so it lives across no call and takes
-   eax by its `prefer: eax`). The original sets TRUE in ebp ahead of the declarations' first call, keeps FALSE in esi
-   (xor esi, esi before the CreateIndexBuffer call; the success branch reuses esi for 0xFF) and returns each range on
-   its own path (mov eax, ebp / mov eax, esi), so neither is folded to a constant: its TRUE range starts before the
-   calls without merging with the FALSE one, which no placement of `result = TRUE` here gives (rw5b, rw6b) */
-/* (rw6b) A return of result in the success branch (result = TRUE at its top or end, with or without the else) folds it
-   to a constant; the failure tested first (an early return or an else) is worse (189-191 against 137 by nd). The
-   original keeps two values of result in two registers (FALSE in esi, TRUE in ebp, each returned on its own path) */
-/* (rw5b) With result = TRUE at the top of the success branch VC6 keeps it in esi (one register for both values,
-   as one variable) and the 0xFF in an immediate, where the original has 0xFF in esi and TRUE in ebp: 23 instructions.
-   A flag test (`if (!result) close`) after the if, or a return in the branch (VC6 then folds both returns to
-   constants, 29), don't give two registers either */
-/* Draft, 20 instructions off under VC6 (from 38; rw3b): a result flag returned once, as _rwD3D9Im2DRenderOpen has
-   it, and the pool worked out into a local ahead of the call give the original's first loads, its esi for 0xFF (the end
-   elements' Stream) and its shared failure path. Left: the original keeps TRUE in ebp, pushed in the success branch,
-   and returns it from there, where VC6 returns an immediate 1 (result = TRUE at the branch's top, after the first or
-   second declaration, or before the last, doesn't do it). The failure path is the inlined _rwD3D9Im3DRenderClose */
+/* Written as _rwD3D9Im2DRenderOpen is (rwblk, VC6 blocks log): the index buffer's test only sets result, and a second
+   test of result picks the arm. VC6 threads the first test's failure straight to the inlined Close (`retarget known`),
+   and in the success arm result is known TRUE, so VC6 gives that TRUE a register of its own (ebp, set ahead of the
+   declarations' calls) and the Close arm returns the FALSE one (esi), each path with its own epilogue, as the original
+   has them. The old notes' "two ranges in two registers" was this form; with one if/else on the call VC6 kept one
+   register for both (425 bytes) */
 RwBool _rwD3D9Im3DRenderOpen(void)
 {
     RwBool result = FALSE;
@@ -115,6 +102,15 @@ RwBool _rwD3D9Im3DRenderOpen(void)
                       D3DFMT_INDEX16,
                       pool,
                       &IndexBuffer3D, NULL))
+    {
+        result = TRUE;
+    }
+
+    if (!result)
+    {
+        _rwD3D9Im3DRenderClose();
+    }
+    else
     {
         /* The whole RwIm3DVertex, for DrawIndexedPrimitiveUP */
         declaration[0].Stream = 0;
@@ -208,17 +204,10 @@ RwBool _rwD3D9Im3DRenderOpen(void)
         declaration[2].UsageIndex = 0;
 
         RwD3D9CreateVertexDeclaration(declaration, &VertexDeclIm3DNoTex);
-
-        result = TRUE;
-    }
-    else
-    {
-        _rwD3D9Im3DRenderClose();
     }
 
     return result;
 }
-#endif
 
 /* How many primitives of a type the vertices or indices make */
 #define IM3DPRIMCOUNT(_primCount, _primType, _num) \

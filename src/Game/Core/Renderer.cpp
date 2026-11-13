@@ -1229,6 +1229,9 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 }
 
 #ifdef NONMATCHING
+// (t34, 2026-11-13) Not a case for comparisons turned round over loops (missed-techniques T2): this function has no
+// loop, and its only comparisons are gbCameraStill's two float tests, which already compile to the original's
+// `fcomp; test ah, 5; jp` and `test ah, 41h; je`. The sector walks are CWorldScan::ScanWorld's. Unchanged.
 // Everything matches up to the second CWorldScan::ScanWorld, whose three pushes the original schedules among the first
 // few frustumTri stores, as it does before the first one. Here they stay after all ten, for the same statements.
 // Also tried: parenthesis searches, valued-locals probes (no change), each block in its own scope with its own array, two

@@ -1418,6 +1418,10 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
 }
 
 #ifdef NONMATCHING
+/* (rword, 2026-11-13) Not the function order (#2285): the original has this function ahead of the five setters
+   (7fea70-7fed00) only because VC6 emits a static after its first caller (docs/symptoms/2026-11-13-1535-*); the rest of
+   the file is already in the binary's order. The setters defined below it change nothing: as externs the same 1240
+   bytes, and as statics VC6 inlines all five whether they're above or below it (the same code either way, 1056) */
 /* (rw2) With VC6's inliner logged (docs/decompiling.md#vc6s-inliner): this function is 901, so its budget is 1802. The
    original expands, in order, the four RwD3D9SetRenderState of the fog type case (76 each), TextureAddress (157),
    TextureAddressU and V (86 each), SrcBlend and DestBlend (82 each), and nothing after: ShadeMode (82), BorderColor

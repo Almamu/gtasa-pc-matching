@@ -1,4 +1,5 @@
 name,label
+__RwD3D9DeviceCaps,unk_c9bf00
 __local_src_RenderWare_driver_d3d9_nodeD3D9SubmitNoLight_?_ImmInstance_csl@?1??RxNodeDefinitionGetD3D9ImmInstance@@9@9,aImminstance_csl
 __local_src_RenderWare_driver_d3d9_nodeD3D9SubmitNoLight_?_SubmitNoLight_csl@?1??RxNodeDefinitionGetD3D9SubmitNoLight@@9@9,aNoded3d9submitnoligh
 __local_src_RenderWare_driver_d3d9_nodeD3D9SubmitNoLight_?nodeD3D9SubmitNoLight@?1??RxNodeDefinitionGetD3D9SubmitNoLight@@9@9,unk_8e2978

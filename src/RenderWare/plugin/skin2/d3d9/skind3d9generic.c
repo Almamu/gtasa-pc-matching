@@ -89,6 +89,9 @@ _rwD3D9MatrixCopyTranspose(D3DMATRIX *dstMat, const RwMatrix *mat)
     (_out).z _op ((_m)->_31 * (_in)->x + (_m)->_32 * (_in)->y + (_m)->_33 * (_in)->z) * (_w)
 
 #ifdef NONMATCHING
+/* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
+   _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
+   Blend2Weights all four blends compile to the same bytes */
 /* (tri4, 2026-11-13, VC6) Operand and term order only: under VC6 every register and the frame are already the
    original's (Blend1Matrix: all 4 integer registers and both pointer steps line up); what differs is which product of
    each sum comes first and which operand of each product is loaded, and no VC6 log stage covers that (the log has the
@@ -188,6 +191,9 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
+   _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
+   Blend2Weights all four blends compile to the same bytes */
 /* (tri4, 2026-11-13, VC6) Operand and term order only: under VC6 every register and the frame are already the
    original's (Blend1Matrix: all 4 integer registers and both pointer steps line up); what differs is which product of
    each sum comes first and which operand of each product is loaded, and no VC6 log stage covers that (the log has the
@@ -229,6 +235,9 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
+   _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
+   Blend2Weights all four blends compile to the same bytes */
 /* (rwop, VC6 commute log, #2254) 64 bytes. The sort is now logged: every product is two member reads, most through
    VC6's own address temporaries ([tv<n>+0], rank n mod 4), and in each line the products tie (point lines 103.c03e,
    103.803e, 103.003e; normal lines 103.403e for the one product reading through originalNormals itself and 103.003e for
@@ -278,6 +287,9 @@ _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matri
 #endif
 
 #ifdef NONMATCHING
+/* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
+   _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
+   Blend2Weights all four blends compile to the same bytes */
 /* (tri4, 2026-11-13, VC6) Operand and term order only: under VC6 every register and the frame are already the
    original's (Blend1Matrix: all 4 integer registers and both pointer steps line up); what differs is which product of
    each sum comes first and which operand of each product is loaded, and no VC6 log stage covers that (the log has the

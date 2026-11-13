@@ -1832,6 +1832,11 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
+/* (rwblk, VC6 blocks log) Not the block layout either: the join's two reloads come in three copies, one ending each
+   way out of the atomic loop, and `merge sunk n=2 lines 1875-1875` (twice) keeps the copy that falls into the join, the
+   one at the end of the callback's no-frame arm, and deletes the two before the jumps (the loop's end and the failed
+   clone). The blocks are the original's in the same order (`order final`), so what differs is how that last block of
+   the no-frame arm is scheduled, which fits na8's finding that only that arm's contents turn the pair round. */
 /* (rwl, VC6 log) Not a logged stage: the allocation is already the original's (the colour log takes clump's range
    after the loop, prio 30, into esi and the status's newClump range, prio 23, into ebp, the original's registers); only
    the order of the two reloads where the loop's exits join differs, and neither the inliner (budget 329 at the second
