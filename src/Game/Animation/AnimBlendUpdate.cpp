@@ -335,7 +335,7 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData 
     {
         if ((*ppAnimBlendNode)->GetSequence() &&
             (*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-            !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_IGNORE_TRANSLATION) &&
+            !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000() &&
             (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
         {
             (*ppAnimBlendNode)->GetCurrentTranslation(tempTrans, 1.0f - partialBlend);
@@ -358,7 +358,7 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData 
                 quat += tempQuat;
 
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-                !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_IGNORE_TRANSLATION))
+                !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000())
             {
                 vec += tempTrans;
                 if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
@@ -752,7 +752,7 @@ static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameDa
     {
         if ((*ppAnimBlendNode)->GetSequence() &&
             (*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-            !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_IGNORE_TRANSLATION) &&
+            !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000() &&
             (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
         {
             (*ppAnimBlendNode)->GetCurrentTranslation(vec, 1.0f - partialBlend);
@@ -772,7 +772,7 @@ static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameDa
             animHasLooped = (*ppAnimBlendNode)->Update(vec, quat, 1.0f - partialBlend);
             tempQuat += quat;
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-                !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_IGNORE_TRANSLATION))
+                !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000())
             {
                 tempTrans += vec;
                 if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
