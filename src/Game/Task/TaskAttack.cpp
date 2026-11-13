@@ -358,11 +358,13 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
         m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
 }
 
-// FAKEMATCH (#2219): the collision block is written out for each of the three event types, where Android has one `if`
-// with the tests joined by `||`. With one body `this` is referenced once after entry, the allocator colours it last
-// (-5 against pPed's 12) and it gets ebp; the original has it in edi, iPriority in ebp and pPed in ebx, which three
-// bodies give (three times the references), and cross-jumping merges the copies into the one the original has. Two
-// bodies (1+2 or 2+1) are 37 bytes off, so the bytes decide the split.
+// The collision block is written out for each of the three event types, each reading its own class's normal (all at
+// the same offset), where Android has one `if` with the tests joined by `||` and one body that casts to
+// CEventVehicleCollision. With one body `this` is referenced once after entry, the allocator colours it last (-5
+// against pPed's 12) and it gets ebp; the original has it in edi, iPriority in ebp and pPed in ebx, which three bodies
+// give (three times the references: `this` 7, pPed 2, iPriority -43 in the allocator's log), and cross-jumping merges
+// the copies into the one the original has. Two bodies (1+2 or 2+1) are 37 bytes off, so the bytes decide the split.
+// One body with Android's pEventVeh/vNorm locals is 36 bytes off, a switch on the type 195 (fmy, #2219).
 // Not Android's either, and not tagged: the dot product negated and compared with 0.707 (`fchs`, then the compare).
 bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
@@ -396,7 +398,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
             CVector vDiff;
             vDiff.FromSubtract(m_pTargetEntity->GetPosition(), pPed->GetPosition());
             vDiff.Normalise();
-            const float fDot = -DotProduct(((CEventVehicleCollision *)pEvent)->GetNormal(), vDiff);
+            const float fDot = -DotProduct(((CEventObjectCollision *)pEvent)->GetNormal(), vDiff);
             if (fDot < 0.707f)
                 return false;
         }
@@ -407,7 +409,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
             CVector vDiff;
             vDiff.FromSubtract(m_pTargetEntity->GetPosition(), pPed->GetPosition());
             vDiff.Normalise();
-            const float fDot = -DotProduct(((CEventVehicleCollision *)pEvent)->GetNormal(), vDiff);
+            const float fDot = -DotProduct(((CEventBuildingCollision *)pEvent)->GetNormal(), vDiff);
             if (fDot < 0.707f)
                 return false;
         }
@@ -563,6 +565,9 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
     tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
     int32 nStrikeDamage = GetStrikeDamage(pPed);
+    // Android's (its DWARF has it with no location): unused, but it reads vecDelta, so FightStrike keeps vecDelta's
+    // stores and its frame (cl records how a function in the file uses each pointer or reference parameter)
+    CVector vecStrikePos = vecHitPoint + vecDelta;
     m_nContinueStrike = -1;
 
     int nDirn = CPedGeometryAnalyser::ComputePedShotSide(*pHitPed, pPed->GetPosition());
@@ -1114,27 +1119,9 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
     m_nNextCommand = MCOMMAND_IDLE;
 }
 
-// (andr, 2026-11-12) Android's own text (its body as is, with this signature) scored 60 normalised instructions off
-// (111 with stack offsets) against this draft's 110 (207). Kept as Android writes it, plus the PC fixes that still help
-// (the col point's piece type for FightHitObj, `>= MHIT_LEVEL_HIGH_LONG`): 46 (88). What moved it: Android's
-// pPed->GetMatrix() in place of m_pMat (both sites) and its `aRadius + GetBoundRadius()` order. Still off: the frame
-// (0x18 short, the two GetBoundCentre temporaries) and the sphere loop's vecDelta, which the original stores through a
-// temporary and copies with integer moves before MagnitudeSqr. Tried with no change: the assignment chained into
-// MagnitudeSqr, DotProduct(vecDelta, vecDelta), a CVector temporary copied into vecDelta, a CColSphere reference,
-// brackets, and for the bound-centre distance a ?: , braces, a local centre (worse), the test turned round (worse).
-// Statement generators (gp3b, greedy 3) found only a swap that changes the meaning.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector::Magnitude2DSqr (61c0f0) for this
-// function, so the matching build compiles it. Its asm is still what's linked
-// Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj). Not close
-// yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
-// have slots of their own, at 68h and 74h), and it keeps this in ebp and currentCombo in ebx where cl swaps them.
-// Android's Magnitude2DSqr for the ped's bound-centre distance (Vector.h has it now) took it from 1067 bytes
-// differing to 988. The frame's order is the rest: the original has ppCloseObjects lowest (about 44h), then the
-// temporaries, eventNoise (88h), matTestStrike (ACh) and matTestPoint (F4h), where cl puts eventNoise lowest and
-// ppCloseObjects above both matrices.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// The sphere loop's vecDelta is stored (through a temporary, copied with integer moves) and the two GetBoundCentre
+// temporaries get slots of their own only because FightHitPed above reads vecDelta (its vecStrikePos, Android's): with
+// FightHitPed leaving that parameter unused, cl drops vecDelta's stores here and the frame is 0x18 bytes smaller.
 uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 {
     CVector vecDelta;

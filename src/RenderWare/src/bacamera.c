@@ -97,6 +97,11 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
    their tv numbers mod 8 (tv1891 against tv1893 now), which wants a shift of 3 or 4 mod 8 between plane 0 and plane
    3; 1-5 bracket pairs round plane 1's or plane 2's dot product (11 to 59) and one more paren per component at
    any macro site of planes 2-3 or the corner loop (9 to 29) don't do it. */
+/* (rwnum, 2026-11-13) 9 lines off rwcore.lib's bacamera.obj. The corners' address temporaries are numbered in the order
+   y, x, z (tv1564, tv1571, tv1581), so their spacing comes from the loop. Reordering the loop's statements (the far
+   corner first, its add ahead of the near increment, &frustumCorners[i + 4] without farCorner, a nearCorner local)
+   makes this VC6 stop with no object and no message, with or without the log; RwV3dAdd's arguments swapped changes
+   nothing */
 /* (rwop) 25 -> 11 bytes with the SDK's RwCameraGetNearClipPlane for the near plane in the loop: its bracket makes one
    more of VC6's temporaries, which renumbers the corners' address temporaries by one (VC6's commute log). Plane 0's
    products are of [tv<n>+0] reads, ranked by n mod 4: at.x/y/z are tv1409/1415/1421, corner 4's x/y/z tv1570/1563/1580

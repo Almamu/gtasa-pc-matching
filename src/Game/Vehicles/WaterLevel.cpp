@@ -862,8 +862,9 @@ static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 // the file. cl 13 notes what a function does with each pointer parameter and uses it in its callers: one that's only
 // stored through (`*p = ...`) lets the caller treat its local as a plain one after the call, so 6e8780 dropped the
 // dead `Shading = 0.577f` store and packed its frame 4 bytes smaller (Shading sharing BigWaves's slot). Copying
-// pResultShading anywhere (a reference or a pointer local) marks it as more than stored through, and the caller keeps
-// Shading in memory as the original does; reading *pResultShading back instead changes this function's code.
+// pResultShading anywhere (a reference or a pointer local) or reading *pResultShading, even into a dead local, marks
+// it as more than stored through, and the caller keeps Shading in memory as the original does (fmy: a live read back
+// into the result changes this function's code; Android's unused Shad1/Shad2 take a dead one).
 // pResultHighLight is read back already (the second line), so it needs nothing. Before (tinyV, 2026-11-12): it matched
 // on its own with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since Vector.h brackets
 // DotProduct's sum, #1988), but any body here moved the caller's frame.
@@ -904,14 +905,19 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
 
     pNormal->Normalise();
 
-    // FAKEMATCH (#2168): a reference to the shading (no such local in Android's DWARF, which has the unused floats
-    // Shad1 and Shad2 here), so that the caller sees pResultShading as more than stored through (see above)
-    float &Shading = *pResultShading;
-    Shading = CMaths::Max(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
+    // Android's DWARF has these two floats here, unused. They're read back from the results at the end: a dead
+    // read of *pResultShading is enough for the caller (see above), as FightHitPed's DWARF-only vecStrikePos is for
+    // FightStrike (#2321). What they held in the original isn't known.
+    float Shad1;
+    float Shad2;
+
+    *pResultShading = CMaths::Max(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
     *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;
     *pResultHighLight = CWeather::SunGlare * MAX(0.0f, MIN(0.99f, *pResultHighLight * Val1 - Val2));
+    Shad1 = *pResultShading;
+    Shad2 = *pResultHighLight;
 }
 
 void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,

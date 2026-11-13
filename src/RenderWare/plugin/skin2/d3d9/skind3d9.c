@@ -504,6 +504,16 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 /* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
 static RwV4d _rpD3D9SkinVertexShaderConstants[128];
 
+/* (rwnum, 2026-11-13) 2 instructions off rpskin.lib's skind3d9.obj with registers masked, 15 unmasked (from 49 and 11).
+   (a) is fixed by the sum written in one statement, `numConstants = _rpD3D9GetNumConstantsUsed(&desc) + bones * 3;`:
+   in VC6's operand sort a call outranks the product (7 more registers), so the call's result comes first and the
+   product is worked out on its own (lea ecx, [ecx+ecx*2]; add eax, ecx), where `numConstants += ...` puts the product
+   first and folds it into lea [eax+ecx*2]. The byte initialisers in the order material colour, bone matrices, fog range
+   give the original's order of their stores. (b): the original stores numRLE to the loop's counter only inside the if,
+   a copy, so the loop counts a second variable (n). Left: meshRLECount's and the bone offset's scratch registers
+   (eax/edx) are swapped at the test and up to the counter's store; without n (numRLE counted down itself) they are the
+   original's but the store comes ahead of the test (10 lines off). Neither the RLE statements' order (startRLE,
+   numRLE, the offset, the pointer step, matrixCache in any place) nor the bytes' declaration order fixes both. */
 /* Draft, under VC6 (rw4, 2026-11-13): 59 instructions of 452 off, from 350, with the original's frame and blocks.
    Read off the original's code: the resource entry in a local with the header's offset added once after the two arms;
    the bone matrices' offset taken from lastOffsetBoneMatrices in the three uploads (the original widens it once ahead
@@ -536,8 +546,8 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
     RwReal lastAmbient = 1.0f;
     RwReal lastDiffuse = 1.0f;
     RwUInt8 lastOffsetMaterialColor = 0xff;
-    RwUInt8 lastOffsetFogRange = 0xff;
     RwUInt8 lastOffsetBoneMatrices = 0xff;
+    RwUInt8 lastOffsetFogRange = 0xff;
 
     vertexShaderNode->beginCallback(atomic, rpATOMIC, &desc);
 
@@ -608,8 +618,7 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
         instancedData->vertexShader = vertexShaderNode->getMaterialShaderCallback(material, &desc, &dispatch);
 
         /* Too many constants for the bones: drop lights, then the fog, until they fit */
-        numConstants = _rpD3D9GetNumConstantsUsed(&desc);
-        numConstants += skin->platformData.numShaderBones * 3;
+        numConstants = _rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * 3;
         if (numConstants > _rpSkinGlobals.platform.maxNumConstants)
         {
             do
@@ -635,8 +644,7 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
                     break;
                 }
 
-                numConstants = _rpD3D9GetNumConstantsUsed(&desc);
-                numConstants += skin->platformData.numShaderBones * 3;
+                numConstants = _rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * 3;
             }
             while (numConstants > _rpSkinGlobals.platform.maxNumConstants);
 
@@ -685,6 +693,7 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
             if (numRLE > 0)
             {
                 const RwUInt8 *rle = &meshRLE[startRLE * 2];
+                RwUInt32 n = numRLE;
 
                 do
                 {
@@ -705,7 +714,7 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
 
                     rle += 2;
                 }
-                while (--numRLE);
+                while (--n);
             }
         }
         else if (lastOffsetBoneMatrices != dispatch.offsetBoneMatrices)

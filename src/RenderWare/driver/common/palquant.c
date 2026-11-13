@@ -97,57 +97,25 @@ static RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
     return n;
 }
 
-/* The helpers are all static, as in the SDK's object. Their callers' drafts (assignindex, addvolume,
-   RwPalQuantResolvePalette, RwPalQuantMatchImage) are compiled in the matching build too, though not linked, so that
-   VC6 emits the statics only they call (#1649); FindBestCut also needs addvolume's body ahead of it, see there */
+/* The helpers are all static, as in the SDK's object. Their callers' drafts (RwPalQuantResolvePalette,
+   RwPalQuantMatchImage) are compiled in the matching build too, though not linked, so that VC6 emits the statics only
+   they call (#1649); FindBestCut also needs addvolume's body ahead of it, see there */
 static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
                _rwPalQuantLeafNode *volume);
 static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
 
-/* (rword, 2026-11-13) Not the function order (#2285). VC6 emits a static only after its first caller, depth first in
-   definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
-   LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
-   CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
-   398 and 919 bytes) */
-/* (sdkreg, 2026-11-13) assignindex against rwcore.lib's own palquant.obj (the same VC6): only the two leas differ, and
-   its FPO record agrees with ours (9 dwords of locals, 5 parameters, 4 registers). VC6 numbers a function's
-   parameters (last to first) and then its locals in the order of their FIRST USE, and its operand sort puts the
-   higher-ranked operand first, a symbol ranking 32 times its number and a C2 temporary 64 times (tv339 0x54c0 against
-   width's $12, 0x180), which is what matched ImagePathForAllFullNames and _rwD3D9CameraClear. So the original's
-   [width + corner] needs both corners held in symbols numbered before width, not in C2 temporaries. The box's split
-   members do that (col1 from col0, solo1's note) but give a 0x20 frame; the corners in two RwInt32[4] arrays (23
-   instructions off) or eight scalars (124) don't. The SDK object's rcsid string, defined at the top, changes nothing. */
-/* (solo1, 2026-11-13, VC6 commute log) The sums' order is the operand sort's: `add tv339 width` puts the corner's C2
-   temporary (hash 54c0) ahead of width ($12, 0180), and no temporary hashes below a variable's here. With
-   col1 summed from col0 (`node.col1[0] = node.col0[0] + width`) the corners are the box's split members ($6-$10), width
-   ($11) sorts first and all four sums are the original's, but the corners no longer take originArg's dead slot and the
-   frame is 0x20 against 0x24 (29 bytes, 3 instructions: the frame size). Same with width in a block, as `width +`,
-   (1 << depth) written in, col1 copied from col0 then `+= width`, origin as the parameter; col1 before col0 or
-   interleaved is far worse (304) */
-/* (rwl, VC6 log) The lea's base is the range with the higher number, as na15 found for _rwD3D9CameraClear: width is
-   range 14 (named locals are numbered first), the corner loads C2's tv339 and tv347 (20 and 22), so the corners are the
-   base; the original's [eax + edx] needs width numbered after them. width's declaration first, last or after node, or
-   i or node first, changes nothing, as the named locals keep their place ahead of C2's temporaries. */
-/* (na12, 2026-11-12) Also unchanged: width as RwUInt32 (the original's lea is width + origin, VC6's origin + width) */
-/* (rw6a) A batch over every order of the col0 and col1 statements, width set where declared, at the top or after the
-   root test, `width = 1; width <<= depth;`, the sums as origin + width, width + origin or from col0, and origin used
-   as the parameter: the same 2 instructions */
-/* (rw5b) Also unchanged: (1 << depth) written into each sum (either side) instead of width, bracketed sums, the
-   corners read as *(origin + n); width worked out before the corners are copied makes the frame 0x20 */
-/* (rw4) Under VC6 still the two lea base/index swaps (2 instructions); left, as #1928 found VC6's swaps follow the
-   function's registers rather than the address form */
-/* Drafts, compiled in the matching build too (see above). assignindex, 2 bytes off under VC6: it adds width to the origin components as lea [eax + edx] where VC6 has
-   lea [edx + eax] (width + origin, node.col0 + width, static, and origin used straight from the argument don't change
-   it). The node's corners as a box and the corner copied from origin before width is worked out got the rest. Also
-   unchanged: width worked out first, col0 and col1 interleaved, width + origin in some of the four, a loop for the
-   corners, and col1 summed from col0.
+/* (rwnum, 2026-11-13) The origin's components read into r, g, b and a first. VC6 numbers locals by first use
+   (symptom 2026-11-13-2023), so they take numbers below width's, and its operand sort then puts width first in the
+   corner sums, the original's lea [width + corner]; read straight from origin, each corner was a C2 temporary
+   (ranked 64 times its number) that went ahead of width. Box members as the corners (col1 from col0) get the sums
+   right too, but a spilled member keeps its own slot in the box and the frame shrinks to 0x20.
 
    Gives every leaf under root inside region the palette index palIndex. origin is the node's corner, in the colour
    space of QuantDepth bits a channel, and the node is 1 << depth wide */
-static void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 depth, _rwPalQuantRGBABox *region,
+static void assignindex(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
                  RwInt32 palIndex)
 {
-    RwInt32 *origin = originArg;
+    RwInt32 r, g, b, a;
     RwInt32 width;
     RwInt32 i;
     _rwPalQuantRGBABox node;
@@ -157,15 +125,19 @@ static void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 de
         return;
     }
 
-    node.col0[0] = origin[0];
-    node.col0[1] = origin[1];
-    node.col0[2] = origin[2];
-    node.col0[3] = origin[3];
+    r = origin[0];
+    g = origin[1];
+    b = origin[2];
+    a = origin[3];
+    node.col0[0] = r;
+    node.col0[1] = g;
+    node.col0[2] = b;
+    node.col0[3] = a;
     width = 1 << depth;
-    node.col1[0] = origin[0] + width;
-    node.col1[1] = origin[1] + width;
-    node.col1[2] = origin[2] + width;
-    node.col1[3] = origin[3] + width;
+    node.col1[0] = r + width;
+    node.col1[1] = g + width;
+    node.col1[2] = b + width;
+    node.col1[3] = a + width;
 
     if (node.col1[0] - region->col0[0] <= 0 || node.col1[1] - region->col0[1] <= 0 ||
         node.col1[2] - region->col0[2] <= 0 || node.col1[3] - region->col0[3] <= 0)
@@ -199,30 +171,14 @@ static void assignindex(_rwPalQuantOctNode *root, RwInt32 *originArg, RwInt32 de
     }
 }
 
-/* (rword, 2026-11-13) Not the function order (#2285). VC6 emits a static only after its first caller, depth first in
-   definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
-   LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
-   CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
-   398 and 919 bytes) */
-/* (rw4) Under VC6: 148 instructions off, frame 0x20 against the original's 0x28 (Android's addvolume is another
-   version, with dr..dA locals and a depth test, so it doesn't carry over) */
-/* (rw24) With the node as a box, col0 copied from origin and col1 = origin + width, as assignindex's draft has it,
-   every instruction is the original's but where the corners are summed (12 instructions): the original sums the
-   first three with lea [width + origin] and the last with add on width, VC6 sums the third onto origin's register
-   first and the others with lea [origin + width]. width + origin, width worked out before the copies, col1 from col0,
-   col1 first, the copies interleaved or origin[3] first don't do better. With the corner and origin's components in
-   scalars the frame is right too, but 69 instructions are off. FindBestCut still matches with the box under VC6. */
-/* A draft, but outside NONMATCHING: FindBestCut matches only while this body is compiled in the file, as cl then
-   knows which registers addvolume uses. It differs from the original in its frame
-   and registers: the original keeps the node's far corner in locals and three of region->col1 in the slots of depth,
-   region and a local, and cl the reverse (398 bytes). Writing the node's corners as a box, with origin copied to a
-   local as in assignindex, gets closer to the original's slots but not its registers, and FindBestCut doesn't match
-   with that body.
+/* Compiled ahead of FindBestCut, which matches only with this body in the file, as VC6 then knows which registers
+   addvolume uses. The components in r, g, b and a as in assignindex (see there).
 
    Adds the stats of the leaves under root inside region to volume */
 static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
                _rwPalQuantLeafNode *volume)
 {
+    RwInt32 r, g, b, a;
     RwInt32 width;
     RwInt32 i;
     _rwPalQuantRGBABox node;
@@ -232,15 +188,19 @@ static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, 
         return;
     }
 
-    node.col0[0] = origin[0];
-    node.col0[1] = origin[1];
-    node.col0[2] = origin[2];
-    node.col0[3] = origin[3];
+    r = origin[0];
+    g = origin[1];
+    b = origin[2];
+    a = origin[3];
+    node.col0[0] = r;
+    node.col0[1] = g;
+    node.col0[2] = b;
+    node.col0[3] = a;
     width = 1 << depth;
-    node.col1[0] = origin[0] + width;
-    node.col1[1] = origin[1] + width;
-    node.col1[2] = origin[2] + width;
-    node.col1[3] = origin[3] + width;
+    node.col1[0] = r + width;
+    node.col1[1] = g + width;
+    node.col1[2] = b + width;
+    node.col1[3] = a + width;
 
     if (node.col1[0] - region->col0[0] <= 0 || node.col1[1] - region->col0[1] <= 0 || node.col1[2] - region->col0[2] <= 0 ||
         node.col1[3] - region->col0[3] <= 0)

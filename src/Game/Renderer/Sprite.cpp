@@ -550,6 +550,10 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (osched, 2026-11-13) Lined up with the region's nodes, the original issues each vertex's `xor edx, edx` (n19, n40,
+// n60) later and BottomRightrgba's pointer load (n41) later; the xor's priority counts every later edx write in the
+// region. No node probe moves it: `(float)(double)x` and an inline taking `const float &` on 1-8 screen x/y add no node
+// to a copy, and nested brackets round `x * 1.0f` fold away (all 54 bytes).
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: region (no #615). one capped region (82
 // nodes, no #615): `xor edx, edx` (n19, prio 130048, h=101) beats `fst [eax+12]` (n15, 128001, h=100); heights run to
 // the region's end, so the original's first break (and every height) sits elsewhere: the block's node count before the
@@ -609,6 +613,8 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
+// (osched, 2026-11-13) Lined up with the region's nodes, the original issues vertex 1's z/rhw stores (n33, n34), its
+// v store (n37) and vertex 2's `fld st(1)` (n53) later than ours: the same kind of priority difference as 70e1c0.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: region (no #615). as 70e1c0: one capped
 // region, `mov [eax+4], ecx` and the first vertex's stores issue in another order than the original's [35/148]
 // Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
