@@ -940,23 +940,9 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
     }
 }
 
-#ifdef NONMATCHING
-// (na5, 2026-11-12) Why: in scratch files cl only loads all three members before storing them when the destination's
-// address never reaches an unknown function. `NewCoords = Find(n, &ok); if (ok) Warp(v, NewCoords, h);` gives this
-// draft's interleaved copy with Warp declared only (by reference or const reference), and the original's order, z
-// stored first and x and y after the test of ok, when Warp is defined earlier in the same file and passes on only the
-// members. Here AttemptToWarpVehicle, defined above, hands NewCoords to TheCamera.IsSphereVisible, which is in
-// Camera.cpp, as the original's 463a60 does (push esi), so it isn't clear how the original's compile knew better. Also
-// interleaved, in scratch: the destination a POD, an RwV3d or a ctor-less CVector, the result through `CVector(...)`,
-// `ok == true`.
-// The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, z first,
-// and keeps x and y in ecx/edx across the read of bSuccess; cl stores each member as it loads it, before the read.
-// Everything else is the same (with ClosestNodeIndex zeroed before bFound, which the original stores from bl). A
-// local for the result, member-wise or RwV3d copies, bSuccess at function scope and `== true` didn't change it, nor
-// did (2026-11-11) NewCoords declared in each block, an RwV3d NewCoords, the parentheses search, or leaving out the
-// file's other drafts. cl seems to treat the returned pointer as possibly aliasing NewCoords (whose address escapes).
-// Also tried (2026-11-12): passing CVector(NewCoords) to AttemptToWarpVehicle (frame 12 bytes bigger, copies unchanged)
-// and brackets round every call of each inline in turn: no change.
+// The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, as cl does
+// once it can read the three-argument CCamera::IsSphereVisible that AttemptToWarpVehicle passes NewCoords to: a
+// Camera.h inline, as in Android's header (docs/symptoms/2026-11-12-1651)
 void CStuckCarCheck::Process()
 {
     UInt32 TimeStep = CTimer::GetTimeInMilliseconds();
@@ -1087,7 +1073,6 @@ void CStuckCarCheck::Process()
         }
     }
 }
-#endif
 
 void CStuckCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
 {

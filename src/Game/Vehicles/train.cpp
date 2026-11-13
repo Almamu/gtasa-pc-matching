@@ -1,6 +1,7 @@
 #include <new>
-// FAKEMATCH (#1204): CreateMissionTrain's two stack slots swap with the count of symbols ahead of it (mod 64), so dummy
-// declarations go here when a header change flips it; with the current headers it needs none
+// FAKEMATCH (#1204): CreateMissionTrain's and AddNearbyPedAsRandomPassenger's (6f8170) stack slots swap with the count of
+// symbols ahead of them (mod 64), so dummy declarations go here when a header change flips one
+struct TrainPad0;
 #include "train.h"
 #include "Heli.h"
 #include "../Collision/ColPoint.h"

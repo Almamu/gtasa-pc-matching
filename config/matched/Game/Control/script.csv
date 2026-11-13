@@ -89,7 +89,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4654b0,src/Game/Control/script.cpp,?RemoveEntityFromList@CMissionCleanup@@QAEXHE@Z,dual,240,90,,,,
 4655a0,src/Game/Control/script.cpp,?IsCarUpsideDown@CUpsideDownCarCheck@@AAEEH@Z,matching,64,90,,,,
 4655e0,src/Game/Control/script.cpp,?UpdateTimers@CUpsideDownCarCheck@@QAEXXZ,matching,160,90,,,,
-465680,src/Game/Control/script.cpp,?Process@CStuckCarCheck@@QAEXXZ,nonmatching,752,90,,,,
+465680,src/Game/Control/script.cpp,?Process@CStuckCarCheck@@QAEXXZ,matching,752,90,,,,
 465970,src/Game/Control/script.cpp,?AddCarToCheck@CStuckCarCheck@@QAEXHMIEEEEC@Z,dual,208,90,,,,
 465a40,src/Game/Control/script.cpp,?RemoveScriptTextureDictionary@CTheScripts@@SAXXZ,matching,96,90,,,,
 465aa0,src/Game/Control/script.cpp,?ShutdownThisScript@CRunningScript@@QAEXXZ,matching,384,90,837cf0,32,cc,837cf0

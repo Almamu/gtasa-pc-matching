@@ -122,6 +122,7 @@ name,label
 ?ReinitialiseSwitchStatementData@CTheScripts@@SAXXZ,_ZN11CTheScripts31ReinitialiseSwitchStatementDataEv
 ?RemoveAllRecordingsThatArentUsed@CVehicleRecording@@SAXXZ,_ZN17CVehicleRecording32RemoveAllRecordingsThatArentUsedEv
 ?RemoveEntityFromList@CMissionCleanup@@QAEXHE@Z,_ZN15CMissionCleanup20RemoveEntityFromListEih
+?ResetArrayElement@CStuckCarCheck@@AAEXG@Z,_ZN14CStuckCarCheck17ResetArrayElementEt
 ?ResetDuckingSystem@CCamera@@QAEXPAVCPed@@@Z,_ZN7CCamera18ResetDuckingSystemEP4CPed
 ?Restore@CCamera@@QAEXXZ,_ZN7CCamera7RestoreEv
 ?RiotIntensity@CTheScripts@@2EA,_ZN11CTheScripts13RiotIntensityE
@@ -224,6 +225,7 @@ name,label
 ?ms_forceVehicleLightsOff@CVehicle@@2EA,_ZN8CVehicle24ms_forceVehicleLightsOffE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iActiveSequence@CTaskSequences@@2HA,_ZN14CTaskSequences18ms_iActiveSequenceE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
