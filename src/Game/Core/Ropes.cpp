@@ -449,6 +449,11 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (ddiff, 2026-11-13) 58 bytes off (2 normalised instructions, was 12): Android's declarations, with its never-used
+// EndOfRopeSpeed, EndOfRopeCoorsLittleHigher and ObjUp CVectors, and the ped branch's GapZ reading CarriedObjectCoors
+// as Android's does (nothing sets it there; it was RoofCoors). Left: the DotPr * Diff and WeightSpeed += RopeBaseSpeed
+// operand orders, the matrices' lea, and GapZ's slot ([esp + 0x2c] in the original). Android's Dist local and the
+// valued-locals probes (1 to 8) change nothing more.
 // 70 bytes off (2026-11-11 p2e; was 635): brackets round FindPickUpHeight's return fixed the hook's SetPosition loads,
 // Vector.h's bracketed sum inside Magnitude fixed where the loop steps its point pointer, and the hook
 // branch's RelHookWeight before SetUsesCollision fixed a store order. Left: DotPr * Diff and WeightSpeed += RopeBaseSpeed
@@ -469,8 +474,8 @@ void CRope::Update()
     float DampingFactor = CMaths::Pow(0.8f, CTimer::GetTimeStep());
     CPhysical *pWeightPhys;
     float fMoveDistance, RelHookWeight, GapZ;
-    CVector NewWeightCoors, RoofCoors;
-    CVector EndOfRopeCoors;
+    CVector NewWeightCoors, CarriedObjectCoors, RoofCoors;
+    CVector EndOfRopeCoors, EndOfRopeSpeed, EndOfRopeCoorsLittleHigher, ObjUp;
     Int32 i;
 
     float DistToCam = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
@@ -775,9 +780,9 @@ void CRope::Update()
                                         m_pWinchCarriedObject->GetMatrix() *
                                         CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pPed)));
                                     m_pWinchHookObject->SetUsesCollision(false);
-                                    // original bug: GapZ reads RoofCoors, which nothing sets on this path (Android's
-                                    // reads CarriedObjectCoors, which isn't set either)
-                                    GapZ = EndOfRopeCoors.z - RoofCoors.z;
+                                    // original bug: GapZ reads CarriedObjectCoors, which nothing sets on this path
+                                    // (as Android's; the vehicles' above uses RoofCoors)
+                                    GapZ = EndOfRopeCoors.z - CarriedObjectCoors.z;
                                     if (GapZ > 0.0f)
                                     {
                                         m_fWinchHeight -= GapZ / m_RopeLength;
