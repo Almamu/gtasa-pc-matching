@@ -4201,6 +4201,12 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it.
 // It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 #ifdef NONMATCHING
+// (ddiff, 2026-11-13) The three PickNextNode functions move with the count of locals of the FUNCTION, inlined header
+// inlines' included: a pad of 14 declarations ahead of them changes nothing, but a result local in pathfind.h's
+// FindNodePointer (one per inlined copy) takes this one 166 -> 95 and PickNextNodeToFollowPath 126 -> 15
+// (PickNextNodeRandomly unchanged). One local in each of nine other shared inlines (GetCoorsX/Y, the address classes'
+// GetRegion/GetIndex/==/!=, IsRegionLoaded, GetRandomNumber, GetRandomTrueFalse) matches none of the three. No natural
+// cause found.
 // (scr, 2026-11-13) Unused-locals screen: any count of unused valued ints from 1 to 35 helps, 2 most (166 -> 95
 // normalised instructions; a block of about 60 instructions near the end comes right, the registers and slots
 // above stay). PickNextNodeToFollowPath matches with 11 or 13 to 17 (FAKEMATCH #2104), so a cause shared by the three
@@ -4410,6 +4416,7 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
 {
     // FAKEMATCH (#2104): 11 or 13 to 17 unused valued locals give the original's long-link test (its squared
     // distance's term order and registers); the original's own extra locals or symbols haven't been found
+    // (ddiff, 2026-11-13: not Android's locals, which are the draft's, nor file-level symbols; see PickNextNodeToChaseCar)
     Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0, nUnused3 = 0, nUnused4 = 0, nUnused5 = 0, nUnused6 = 0, nUnused7 = 0,
           nUnused8 = 0, nUnused9 = 0, nUnused10 = 0, nUnused11 = 0, nUnused12 = 0, nUnused13 = 0, nUnused14 = 0;
     Int16 Link;
@@ -5582,6 +5589,9 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
 
 #ifdef NONMATCHING
+// (ddiff, 2026-11-13) See PickNextNodeToChaseCar's note (ddiff): a local in FindNodePointer or in the other shared
+// pathfind.h inlines doesn't move this one; linkGetRegion with a result local gives 473 -> 460, the same as 6 unused
+// locals.
 // Unlike Android's: no player-car test before switching a turning car to real physics, the first loop passes
 // bGoingIntoOneWayStreet to IsThisAnAppropriateNode, the second and third loops don't call FindPathDirection, and the
 // lane change and clamps sit in an `if (LanesToChooseFrom >= 0)` block, as in PickNextNodeToChaseCar. Same code and

@@ -63,6 +63,8 @@ label,base,offset
 @@WM_SIZE,__placed_f747eb0,74
 @@WM_SIZING,__placed_f747eb0,1013
 @@do_nothing,__placed_f747eb0,408
+CPad__IsTabJustPressed,__placed_f744d90,0
+CPad__isMenuKeyJustPressed,__placed_f744d50,0
 CSettings__SetCurrentVideoMode,__placed_f745c70,0
 DInput8_GetMouseState,__placed_f746ed0,0
 DInput_InitMouseDevice,__placed_f7469a0,0

@@ -1193,6 +1193,9 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (ddiff, 2026-11-13) Android's fCurrTime, fTimeStep and four bBlend flags change nothing. `CMatrix Matrix; Matrix =
+// pVehicle->GetMatrix();` (Android: `CMatrix Matrix(...)`) gives 81 -> 48 normalised instructions but more stack
+// offsets (355 -> 400): a count effect, like the 18-to-27-locals hit.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the copy of CVehicleAnimGroupData::ComputeCriticalBlendTime
 // (64e4b0) for this function, so the matching build compiles it. Its asm is still what's linked
 // From Android's. Every block lines up with the original's, but cl gives this ebp and pAnim ebx where the original has

@@ -38,7 +38,9 @@ name,label
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GcurSelVM@@3HA,GcurSelVM
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
-?IsTabJustPressed@CPad@@QAEHXZ,CPad__IsTabJustPressed
+?MainWndProc@@YGJPAUHWND__@@IIJ@Z,_MainWndProc
+?NewKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11NewKeyStateE
+?OldKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11OldKeyStateE
 ?PsGlobal@@3UpsGlobalType@@A,_PsGlobal
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?Scene@@3UGlobalSceneTag@@A,Scene
@@ -55,7 +57,6 @@ name,label
 ?fMinusOne@@3MA,fMinusOne
 ?gGameState@@3IA,gGameState
 ?gamma@@3VCGamma@@A,gamma
-?isMenuKeyJustPressed@CPad@@QAEHXZ,CPad__isMenuKeyJustPressed
 ?m_bActive@CLoadingScreen@@0_NC,_ZN14CLoadingScreen9m_bActiveE
 ?m_bMapPadOneToPadTwo@CPad@@2EA,_ZN4CPad20m_bMapPadOneToPadTwoE
 ?mediaControl@@3PAUIMediaControl@@A,mediaControl

@@ -436,6 +436,9 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, CE
     return ComputeRouteRoundEntityBoundingBox(ped, ped.GetPosition(), entity, vTargetPos, route, iForceDirection);
 }
 
+// (ddiff, 2026-11-13) Android declares the same locals, and so do the bounding-box helpers inlined here. `CVector vDir;
+// vDir = v1 - v0;` for the second path's vDir alone gives 367 -> 288 normalised instructions (the first path's alone,
+// or both, are worse), so it acts as a count, like the 7-unused-locals hit.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CPointRoute::Get (5f1380) for this function,
 // so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // Not gone through yet. (gd1) 0x1c35 bytes against 0x1c60, with every call in place: what's off from +34 on is the

@@ -410,7 +410,12 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-/* Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
+/* (rw1) With the 3x3 part as rwplcore.h's rwMat03Inv (rows of dst and src, in order), 7 instructions of 125 are left
+ * (13 before), all in the position's products: pos.y's middle product loads its operands the other way round, and the
+ * original sums pos.z's terms y, x, z where this does z, y, x (pos.x's and pos.y's are z, y, x on both sides). Every
+ * order and bracketing of each product in pos.y's and pos.z's line (64 each), and Android's plain lines (20), don't do
+ * better than the lines here.
+ * Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
  * it defined above. The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
  * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
  * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
@@ -420,31 +425,12 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
  * rows still load the other operand first and the position's z terms come in another order. */
 static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 {
-    dst->right.x = ((src->up.y) * (src->at.z)) - ((src->up.z) * (src->at.y));
-    dst->right.y = -(((src->right.y) * (src->at.z)) - ((src->right.z) * (src->at.y)));
-    dst->right.z = ((src->right.y) * (src->up.z)) - ((src->right.z) * (src->up.y));
-
-    {
-        RwSplitBits determinant;
-
-        determinant.nReal = ((dst->right.x) * (src->right.x)) + ((dst->right.y) * (src->up.x)) + ((dst->right.z) * (src->at.x));
-
-        {
-            const RwReal normalize = (determinant.nInt != 0) ? (((RwReal)1) / determinant.nReal) : ((RwReal)1);
-
-            dst->right.x = ((normalize) * (dst->right.x));
-            dst->right.y = normalize * dst->right.y;
-            dst->right.z = (normalize * dst->right.z);
-
-            dst->up.x = normalize * -(((src->up.x) * (src->at.z)) - ((src->up.z) * (src->at.x)));
-            dst->up.y = normalize * (((src->right.x) * (src->at.z)) - ((src->right.z) * (src->at.x)));
-            dst->up.z = normalize * -(((src->right.x) * (src->up.z)) - ((src->right.z) * (src->up.x)));
-
-            dst->at.x = normalize * (((src->up.x) * (src->at.y)) - ((src->up.y) * (src->at.x)));
-            dst->at.y = normalize * -(((src->right.x) * (src->at.y)) - ((src->right.y) * (src->at.x)));
-            dst->at.z = normalize * (((src->right.x) * (src->up.y)) - ((src->right.y) * (src->up.x)));
-        }
-    }
+    rwMat03Inv(dst->right.x, dst->right.y, dst->right.z,
+               dst->up.x, dst->up.y, dst->up.z,
+               dst->at.x, dst->at.y, dst->at.z,
+               src->right.x, src->right.y, src->right.z,
+               src->up.x, src->up.y, src->up.z,
+               src->at.x, src->at.y, src->at.z);
 
     dst->pos.x = -(((src->pos.x) * (dst->right.x)) + ((src->pos.y) * (dst->up.x)) + ((src->pos.z) * (dst->at.x)));
     dst->pos.y = -(((src->pos.x) * (dst->right.y)) + ((src->pos.y) * (dst->up.y)) + ((src->pos.z) * (dst->at.y)));
