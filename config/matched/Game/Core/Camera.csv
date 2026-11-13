@@ -218,7 +218,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 520190,src/Game/Core/Camera.cpp,?CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z,matching,1280,90,,,,
 520690,src/Game/Core/Camera.cpp,?LookBehind@CCam@@QAE_NXZ,matching,1968,90,,,,
 520e40,src/Game/Core/Camera.cpp,?LookRight@CCam@@QAE_N_N@Z,matching,1728,90,,,,
-521500,src/Game/Core/Camera.cpp,?Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,6016,90,,,,
+521500,src/Game/Core/Camera.cpp,?Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z,matching,6016,90,,,,
 522c80,src/Game/Core/Camera.cpp,?Process@CIdleCam@@QAE_NXZ,matching,192,90,,,,
 522d40,src/Game/Core/Camera.cpp,?Process_FollowPed_SA@CCam@@QAEXABVCVector@@MMM_N@Z,nonmatching,6256,90,,,,
 5245b0,src/Game/Core/Camera.cpp,?Process_FollowCar_SA@CCam@@QAEXABVCVector@@MMM_N@Z,nonmatching,6304,90,,,,

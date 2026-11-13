@@ -166,6 +166,8 @@ name,label
 ?fAvoidTweakFOV@@3MA,unk_8cc820
 ?fBaseDist@@3MA,unk_8cc7c0
 ?fBike1stPersonOffsetZ@@3MA,unk_8cc7b4
+?fCameraHeadingStepWhenPlayerIsAttached@CTheScripts@@2MA,_ZN11CTheScripts38fCameraHeadingStepWhenPlayerIsAttachedE
+?fCameraHeadingWhenPlayerIsAttached@CTheScripts@@2MA,_ZN11CTheScripts34fCameraHeadingWhenPlayerIsAttachedE
 ?fCloseNearClipLimit@@3MA,unk_8cc390
 ?fDefaultAlphaOrient@@3MA,unk_8cc7d8
 ?fDuckingBackOffset@@3MA,unk_8cc7bc
@@ -613,10 +615,12 @@ __real@3eb33333,unk_858f9c
 __real@3ecccccd,unk_858ee8
 __real@3ee66666,unk_8631d0
 __real@3f000000,unk_858b8c
+__real@3f060a92,unk_858f20
 __real@3f0e38e4,unk_863258
 __real@3f170a3d,unk_863104
 __real@3f19999a,unk_858cc8
 __real@3f1eb852,unk_8631ec
+__real@3f22f983,unk_858fb8
 __real@3f266666,unk_858f50
 __real@3f2b851f,unk_8631c8
 __real@3f400000,unk_858f34
@@ -732,5 +736,8 @@ __local_src_Game_Core_Camera_?gHeightFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@
 __real@bca3d70a,unk_85904c
 __real@bdcccccd,unk_858ef4
 __real@c0400000,unk_859024
+__real@c0c90fdb,unk_863234
+__real@c2c80000,unk_859014
 __real@c37f0000,unk_86327c
+__real@c47a0000,unk_859948
 _gaTempSphereColPoints,unk_b9b250
