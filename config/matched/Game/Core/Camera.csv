@@ -198,7 +198,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 517ea0,src/Game/Core/Camera.cpp,?Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z,matching,1632,90,,,,
 518500,src/Game/Core/Camera.cpp,?ProcessArrestCamOne@CCam@@QAE_NXZ,matching,3408,90,,,,
 519250,src/Game/Core/Camera.cpp,?ProcessPedsDeadBaby@CCam@@QAEXXZ,matching,1472,90,,,,
-519810,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_InCarAndShooting@CCam@@QAEXXZ,nonmatching,3136,90,83c790,32,cc,83c790
+519810,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_InCarAndShooting@CCam@@QAEXXZ,matching,3136,90,83c790,32,cc,83c790
 51a450,src/Game/Core/Camera.cpp,??0CCamera@@QAE@XZ,matching,272,90,83c7b0,192,cc,83c7b0
 51a560,src/Game/Core/Camera.cpp,?SetCameraUpForMirror@CCamera@@QAEXXZ,matching,64,90,,,,
 51a5a0,src/Game/Core/Camera.cpp,?RestoreCameraAfterMirror@CCamera@@QAEXXZ,matching,48,90,,,,

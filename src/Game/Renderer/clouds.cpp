@@ -341,6 +341,8 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
+// Triage (tri3, 2026-11-13): region, M. As ch5's note below: the first difference (+30e) is the first poly's region
+// break, 6 nodes later in the original; the missing #615 nodes are what's left to find.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetBelowHorizonGreyRed, Green
 // and Blue (712f50-712f70) for this function, so the matching build compiles it. Its asm is still what's linked
 // (2026-11-11-1551).

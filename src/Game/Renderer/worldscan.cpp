@@ -14,6 +14,8 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (tri5, 2026-11-13: source) The first difference is NumHullPoints' slot, but what's left is the shape of the do-while
+// tests below (front end), not a back-end stage.
 // Android's, and its shape, but for the first loop: the original copies the points down with C3 < NumPoints - 1 and
 // only then decrements NumPoints (its loop bound NumPoints - 1 kept in edi and decremented with it, NumPoints stored back
 // to its argument slot), where Android decrements first. That took it from 2284 bytes (0xae0) to 1764 (0xaf0 against
