@@ -83,6 +83,11 @@ void cTransmission::DisplayGearRatios()
 }
 
 #ifdef NONMATCHING
+// (s24, 2026-11-13) A sequence diff puts the whole gap in fMult's three 1.0f loads (5 instructions; the rest of the
+// stream is the original's). The x87 log has `x87 node id=15 _fMult$ prio=3 weight=3 -> stack`; in the original its
+// home in the one-gear and reverse branches is nFasterCheat's argument slot ([esp + 30h], bl holds nFasterCheat), and
+// the third branch loads the constant after the fScale arithmetic. No MIN/MAX form reaches fMult (it has one use in
+// Android too), so S4's second-use lever has nothing to act on here; not changed.
 // (mtx, 2026-11-13) Here the three branches' `fld 1.0f` for fMult are cross-jumped into one at the join, where the
 // original keeps one per branch (two through [esp + 30h], one from the constant), so they can't have been one
 // statement after the chain. Still 490 to 505 bytes: fMult set in the first two branches (before or after fScale, with
