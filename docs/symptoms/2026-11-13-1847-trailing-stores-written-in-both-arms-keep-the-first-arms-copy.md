@@ -11,5 +11,4 @@ both end with `rasExt->compressed = TRUE; rasExt->d3dFormat = d3dFormat;`, 1280 
 
 **Try:** write the stores at the end of each arm. cl cross-jumps the two copies and keeps the first arm's, so the
 second arm jumps into it, and the arms' own earlier stores stay where they are: 1280 -> 43 bytes, then 0 with
-`rasExt` taken before the level count. This is the source form, not a workaround: cl adds no copy the source lacks, and
-the blocks log's `merge` lines show the cross-jump.
+`rasExt` taken before the level count. This is the source form, not a workaround: cl adds no copy the source lacks.
