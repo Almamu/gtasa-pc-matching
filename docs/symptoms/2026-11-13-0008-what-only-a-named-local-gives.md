@@ -24,3 +24,9 @@ was tried:
 matches and the heading can be nested as Android has it. A scratch unit compiles with plain `try-func.py <file>`
 (no address): the object lands in `build/src/<path_with_underscores>.obj`, and `objdump -d -M intel` reads it, which is
 a way round the logging compiler when it hangs in Wine.
+
+Two more of the stored-and-pushed shape, a member rather than a call result: `CPed::TurnBody` (5e4000) stores
+m_fLookHeading in a frame slot and pushes it for LimitRadianAngle (`mov ecx, [esi+73Ch]; mov edx, ecx; push edx;
+mov [esp+0Ch], ecx`), and `CTrailer::PreRender` (6cfac0) stores PropRotate and then a slot it pushes from (`fst [member];
+fstp [esp+0Ch]; mov ecx, [esp+0Ch]; push ecx`). Android passes the members straight in (0xc and 13 bytes off); a local
+holding the value matches both (#994, #703; a fresh `float fAngle = PropRotate;` does now too).

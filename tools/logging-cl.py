@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Runs cl with a logging copy of C2.DLL, to see the inliner's decisions, the constant temporaries' order, the register
-allocator's choices, which floating-point values stay on the x87 stack, the scheduler's choices and the order of
-commutative operations' operands (docs/decompiling.md#the-logging-compiler).
+allocator's choices, which floating-point values stay on the x87 stack, the scheduler's choices, the block layout's and
+the order of commutative operations' operands (docs/decompiling.md#the-logging-compiler).
 
 usage: logging-cl.py [--vc6] <cl's arguments>      as in: logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 
 A source under a RenderWare folder, as in the build, or --vc6, runs RenderWare's VC6 instead of cl 13: its C2.DLL has no
 -Fg, so /d2Fg<file> is passed to it as /d2db<file>, an option it parses and never uses, and its log has the constant
-temporaries and the register allocator but not the inliner. The build's flags aren't added: pass RenderWare's /G5 /Ob2.
+temporaries and the register allocator but not the inliner, the x87 stack, the scheduler or the block layout. The build's
+flags aren't added: pass RenderWare's /G5 /Ob2.
 
 The first run makes the copy in build/logging-cl (BIN for cl 13, VC6 for VC6), with a wine prefix of its own, and never
 touches deps/, and it's made again when tools/patch-c2.py is newer. The build doesn't use this: it's only for finding

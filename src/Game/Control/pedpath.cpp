@@ -86,8 +86,8 @@ void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40], CVector
                 if (ABS(DotProductSide) < HalfWidth)
                 {
                     DotProductFront = DeltaX * Forward.x + DeltaY * Forward.y;
-                    // FAKEMATCH (#1051): the original reads the byte once and stores it back with `or dl, 1`,
-                    // where `= true` gives `mov byte ptr [ecx], 1`
+                    // |= rather than Android's =: the original reads the byte once and stores it back with
+                    // `or dl, 1`, and cl only emits that read-modify-write for an |; `= true` is `mov byte ptr [ecx], 1`
                     if (DotProductFront < LengthFront && DotProductFront > LengthBack)
                         aNodes[CountX][CountY].BlockedState |= true;
                 }
@@ -155,8 +155,8 @@ void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40],
                 if (ABS(DotProductSide) < HalfWidth)
                 {
                     DotProductFront = DeltaX * Forward.x + DeltaY * Forward.y;
-                    // FAKEMATCH (#1051): the original reads the byte once and stores it back with `or dl, 1`,
-                    // where `= true` gives `mov byte ptr [ecx], 1`
+                    // |= rather than Android's =: the original reads the byte once and stores it back with
+                    // `or dl, 1`, and cl only emits that read-modify-write for an |; `= true` is `mov byte ptr [ecx], 1`
                     if (DotProductFront < LengthFront && DotProductFront > LengthBack)
                         aNodes[CountX][CountY].BlockedState |= true;
                 }

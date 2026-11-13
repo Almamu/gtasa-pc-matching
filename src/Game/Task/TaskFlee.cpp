@@ -185,14 +185,14 @@ void CTaskComplexFleePoint::ComputeTargetPoint(const CPed *pPed)
     const float fCosTheta = CMaths::Cos(fTheta);
     const float fSinTheta = CMaths::Sin(fTheta);
     const float fDist = CGeneral::GetRandomNumberInRange(ms_fMinDist, ms_fMaxDist);
-    // FAKEMATCH (#873): Android adds a CVector, but the original copies z, and needs this temporary on the stack
+    // The offset's components are stored one at a time: Android's CVector(x, y, 0.0f) temporary computes y first
+    // (cl evaluates a constructor's arguments right to left, docs/symptoms/2026-11-12-2332), where the original
+    // computes x first. cl folds the z sum's + 0.0f, so z is copied
     CVector vOffset;
     vOffset.x = fDist * (fCosTheta * w.x + fSinTheta * w.y);
     vOffset.y = fDist * (fCosTheta * w.x - fSinTheta * w.y);
-    const CVector &vPos = pPed->GetPosition();
-    m_vTargetPoint.x = vOffset.x + vPos.x;
-    m_vTargetPoint.y = vOffset.y + vPos.y;
-    m_vTargetPoint.z = vPos.z;
+    vOffset.z = 0.0f;
+    m_vTargetPoint.FromAdd(vOffset, pPed->GetPosition());
 }
 
 const float CTaskComplexFleeEntity::ms_fSafeDistance = CTaskComplexFleePoint::ms_fSafeDistance;

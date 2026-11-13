@@ -30,8 +30,14 @@ typedef void (*CAnimBlendAssocationCallback)(CAnimBlendAssociation *, void *);
 // isn't scaled by the caller's partial scale (CAnimBlendNode)
 #define ASSOC_PARTIAL 0x10
 #define ASSOC_MOVEMENT 0x20
+// ASSOC_HAS_TRANSLATION, ASSOC_HAS_X_TRANSLATION, ASSOC_PARTIAL_NO_BLEND_WEIGHT and ASSOC_IGNORE_TRANSLATION are Android's
+// names (from the velocity extraction in AnimBlendUpdate.cpp)
+#define ASSOC_HAS_TRANSLATION 0x40
+#define ASSOC_HAS_X_TRANSLATION 0x80
 // a player idle animation (CTaskSimplePlayerOnFoot::PlayIdleAnimations); the name is ours
 #define ASSOC_IDLE 0x200
+#define ASSOC_PARTIAL_NO_BLEND_WEIGHT 0x400
+#define ASSOC_IGNORE_TRANSLATION 0x2000
 #define ASSOC_REFERENCED_ANIM_BLOCK 0x4000
 #define ASSOC_FACIAL 0x8000
 
@@ -166,8 +172,6 @@ public:
     bool IsRunning() { return m_bRunning; }
     bool IsRepeating() { return m_bRepeat; }
     bool IsPartial() { return m_bPartial; }
-    bool IsDeleteFadedOut() { return m_bDeleteFadedOut; }
-    bool IsFadeOutWhenDone() { return m_bFadeOutWhenDone; }
     bool IsMovement() { return m_bMovement; }
     bool IsUnknown40() { return m_bUnknown40; }
     bool IsUnknown80() { return m_bUnknown80; }
