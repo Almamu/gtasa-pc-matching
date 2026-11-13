@@ -98,7 +98,6 @@ void CWeaponEffects::DrawCrossHair(uint32, float)
 {
 }
 
-#ifdef NONMATCHING
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Control/gamelogic.h"
@@ -111,24 +110,13 @@ void CWeaponEffects::DrawCrossHair(uint32, float)
 #include "Weapon.h"
 #include "WeaponInfo.h"
 
-// (gpl2, 2026-11-12) The co-op arrow's four dot products written out (x, y, z or x, z, y; bracketed or not) are 31-36
-// instructions worse than DotProduct (39).
-// 0xf24 bytes against 0xf30. The flight lock-on and the two-player block are the original's; what's left is in the
-// standard crosshair (the co-op arrow's vecCamOffset declared and then assigned, so the difference goes through a
-// temporary as in the original, took it from 0xf16 bytes and 144 differing instructions to 89):
-// - fOuterRadius and the loop's pointer into CWorld::Players have each other's stack slots ([esp+18h], [esp+1Ch]);
-//   unused locals at the top didn't move them;
-// - the co-op arrow: the original's inline dot products go x, z, y (both orders of DotProduct's arguments give the same
-//   code here), and it pushes the triangle's constant arguments just before the call, where ours pushes them after the
-//   ped's position is read;
-// - scheduling at the end of the triangle loop (the last ScreenCoords add) and of the first blend state call.
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 // PC differs from Android in: the screen test calls CalcScreenCoors with false, false; the three triangles' angles are
-// (i * 120) and that +-15 times PI / 180, with the offsets negated and ScreenCoords added after; m_fScale is clamped in
-// one Max(Min()); the arrow has one size static (15) for Android's 15, 7.5 and 1.5, its apex is triPts[0], and its
-// second triangle is the first moved by a tenth of that and scaled by 0.8; the passenger's crosshair is drawn whatever
-// the ammo, 10 wide, and the lock-on box needs only a target.
-// Also tried (2026-11-11): the triangles' angles in DEGTORAD's brackets (no change)
-// and again with the bracket closing after `+ m_fRotate`, and doubled (i * 120.0f) brackets: 5-9 more instructions off.
+// DEGTORAD(i * 120) and that +-15 inside the macro, with the radius negated and ScreenCoords added after; m_fScale is
+// clamped in one Max(Min()); the arrow has one size static (15) for Android's 15, 7.5 and 1.5, its apex is triPts[0],
+// and its second triangle is the first moved by a tenth of that and scaled by 0.8; the passenger's crosshair is drawn
+// whatever the ammo, 10 wide, and the lock-on box needs only a target.
 void CWeaponEffects::Render()
 {
     if (TheCamera.m_WideScreenOn)
@@ -254,16 +242,16 @@ void CWeaponEffects::Render()
                         triPts[2].y = triPts[0].y + (fTempPedSin + fTempPedCos * 0.5f) * TEST_EXTRA_TRI_SIZE;
                         CSprite::RenderOneXLUSprite_Triangle(triPts[0].x, triPts[0].y, triPts[1].x, triPts[1].y,
                                                              triPts[2].x, triPts[2].y, 2.5f, 0, 0, 0, 255, 1.0f, 255);
-                        triPts[0].x += fTempPedCos * TEST_EXTRA_TRI_SIZE * 0.1;
+                        triPts[0].x += TEST_EXTRA_TRI_SIZE * 0.1 * fTempPedCos;
                         triPts[0].y += fTempPedSin * TEST_EXTRA_TRI_SIZE * 0.1f;
                         triPts[1].x =
-                            triPts[0].x + (fTempPedCos + fTempPedSin * 0.5f) * TEST_EXTRA_TRI_SIZE * 0.8f;
+                            triPts[0].x + ((fTempPedCos + fTempPedSin * 0.5f) * TEST_EXTRA_TRI_SIZE) * 0.8f;
                         triPts[1].y = triPts[0].y + (fTempPedSin * TEST_EXTRA_TRI_SIZE -
                                                      fTempPedCos * TEST_EXTRA_TRI_SIZE * 0.5f) * 0.8f;
                         triPts[2].x = triPts[0].x + (fTempPedCos * TEST_EXTRA_TRI_SIZE -
                                                      fTempPedSin * TEST_EXTRA_TRI_SIZE * 0.5f) * 0.8f;
                         triPts[2].y =
-                            triPts[0].y + (fTempPedSin + fTempPedCos * 0.5f) * TEST_EXTRA_TRI_SIZE * 0.8f;
+                            triPts[0].y + ((fTempPedSin + fTempPedCos * 0.5f) * TEST_EXTRA_TRI_SIZE) * 0.8f;
                         CSprite::RenderOneXLUSprite_Triangle(
                             triPts[0].x, triPts[0].y, triPts[1].x, triPts[1].y, triPts[2].x, triPts[2].y, 2.5f,
                             gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue, 255, 1.0f, 255);
@@ -287,18 +275,18 @@ void CWeaponEffects::Render()
                     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
                     for (Int32 i = 0; i < 3; i++)
                     {
-                        triPts[0].x = -((fInnerRadius + increment[C]) *
-                                      CMaths::Sin((i * 120.0f) * PI / 180.0f + gCrossHair[C].m_fRotate));
-                        triPts[0].y = -((fInnerRadius + increment[C]) *
-                                      CMaths::Cos((i * 120.0f) * PI / 180.0f + gCrossHair[C].m_fRotate));
-                        triPts[1].x = -((fOuterRadius + increment[C]) *
-                                      CMaths::Sin((i * 120.0f + 15.0f) * PI / 180.0f + gCrossHair[C].m_fRotate));
-                        triPts[1].y = -((fOuterRadius + increment[C]) *
-                                      CMaths::Cos((i * 120.0f + 15.0f) * PI / 180.0f + gCrossHair[C].m_fRotate));
-                        triPts[2].x = -((fOuterRadius + increment[C]) *
-                                      CMaths::Sin((i * 120.0f - 15.0f) * PI / 180.0f + gCrossHair[C].m_fRotate));
-                        triPts[2].y = -((fOuterRadius + increment[C]) *
-                                      CMaths::Cos((i * 120.0f - 15.0f) * PI / 180.0f + gCrossHair[C].m_fRotate));
+                        triPts[0].x = -(fInnerRadius + increment[C]) *
+                                      CMaths::Sin(DEGTORAD(i * 120.0f) + gCrossHair[C].m_fRotate);
+                        triPts[0].y = -(fInnerRadius + increment[C]) *
+                                      CMaths::Cos(DEGTORAD(i * 120.0f) + gCrossHair[C].m_fRotate);
+                        triPts[1].x = -(fOuterRadius + increment[C]) *
+                                      CMaths::Sin(DEGTORAD(i * 120.0f + 15.0f) + gCrossHair[C].m_fRotate);
+                        triPts[1].y = -(fOuterRadius + increment[C]) *
+                                      CMaths::Cos(DEGTORAD(i * 120.0f + 15.0f) + gCrossHair[C].m_fRotate);
+                        triPts[2].x = -(fOuterRadius + increment[C]) *
+                                      CMaths::Sin(DEGTORAD(i * 120.0f - 15.0f) + gCrossHair[C].m_fRotate);
+                        triPts[2].y = -(fOuterRadius + increment[C]) *
+                                      CMaths::Cos(DEGTORAD(i * 120.0f - 15.0f) + gCrossHair[C].m_fRotate);
                         triPts[0].x += ScreenCoords.x;
                         triPts[0].y += ScreenCoords.y;
                         triPts[1].x += ScreenCoords.x;
@@ -411,4 +399,3 @@ void CWeaponEffects::Render()
     for (Int32 C = 0; C < 2; C++)
         CWorld::Players[C].CrossHair.Render(C);
 }
-#endif
