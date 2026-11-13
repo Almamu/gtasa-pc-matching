@@ -20,6 +20,14 @@ static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
 
 #ifdef NONMATCHING
+/* VC6 log (rwl2, with #2254's operand-order lines): operand order. A leaf with the original's three pointer
+   registers and no inlining; what differed is which operand of a product VC6 loads first, decided by rank: at.x's last
+   product was [tv464] (matA->at.x, rank 1.0007) against [_matB$$1] (matB->right.x, 1.2007), so matB came first. One
+   operand bracketed outranks the bare one (2.xxxx), and a greedy search over bracketing either operand of each of the
+   36 products (first difference as late as possible, then fewest differing lines) took it from 22 lines by nd.py to 6,
+   with the nine single-operand brackets below. Left: pos's middle products (matA->pos.y * matB->up.x/y/z) load
+   matB->up first; bracketing any of them (26 combinations) makes it 10 to 16. The brackets would be FAKEMATCH-style
+   (#1937) if it matched. */
 /* (rw5a) A batched per-element search (six term orders, three groupings, each product bare, (a * b) or
    ((a) * (b)), operands swapped; 10368 forms for up.y alone) finds nothing below the 22 instructions below: up.y and
    up.z don't react to their own statement's form at all. */
@@ -35,14 +43,14 @@ void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB
     dstMat->right.y = matA->right.x * matB->right.y + matA->right.y * matB->up.y + matA->right.z * matB->at.y;
     dstMat->right.z = matA->right.x * matB->right.z + matA->right.y * matB->up.z + matA->right.z * matB->at.z;
     dstMat->up.x = ((matA->up.x * matB->right.x) + (matA->up.z * matB->at.x)) + (matA->up.y * matB->up.x);
-    dstMat->up.y = ((matA->up.x * matB->right.y) + (matA->up.z * matB->at.y)) + (matA->up.y * matB->up.y);
-    dstMat->up.z = ((matA->up.x * matB->right.z) + (matA->up.z * matB->at.z)) + (matA->up.y * matB->up.z);
-    dstMat->at.x = ((matA->at.y * matB->up.x) + (matA->at.z * matB->at.x)) + (matA->at.x * matB->right.x);
-    dstMat->at.y = ((matA->at.y * matB->up.y) + (matA->at.z * matB->at.y)) + (matA->at.x * matB->right.y);
-    dstMat->at.z = ((matA->at.y * matB->up.z) + (matA->at.z * matB->at.z)) + (matA->at.x * matB->right.z);
+    dstMat->up.y = (((matA->up.x) * matB->right.y) + (matA->up.z * matB->at.y)) + (matA->up.y * matB->up.y);
+    dstMat->up.z = (((matA->up.x) * matB->right.z) + (matA->up.z * matB->at.z)) + (matA->up.y * matB->up.z);
+    dstMat->at.x = (((matA->at.y) * matB->up.x) + (matA->at.z * matB->at.x)) + (matA->at.x * matB->right.x);
+    dstMat->at.y = ((matA->at.y * matB->up.y) + (matA->at.z * (matB->at.y))) + ((matA->at.x) * matB->right.y);
+    dstMat->at.z = ((matA->at.y * matB->up.z) + (matA->at.z * (matB->at.z))) + ((matA->at.x) * matB->right.z);
     dstMat->pos.x = matB->pos.x + ((matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x));
-    dstMat->pos.y = matB->pos.y + (matA->pos.x * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y);
-    dstMat->pos.z = matB->pos.z + (matA->pos.x * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z);
+    dstMat->pos.y = matB->pos.y + ((matA->pos.x) * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y);
+    dstMat->pos.z = matB->pos.z + ((matA->pos.x) * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z);
 }
 #endif
 

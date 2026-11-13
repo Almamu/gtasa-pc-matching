@@ -389,6 +389,10 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 static void DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width,
                                   RwUInt32 alphazero);
 
+/* VC6 log (rwl2): allocator, the same cause as _rwD3D9DecompressDXT3's (na15's note above it). The inliner agrees
+   with the original: GetColorBlockColors (555) and DecodeColorBlock (144) are inlined, leaving 301 of the budget, and
+   DecodeAlpha3BitLinear (675) is called. The inlined DecodeColorBlock's row counter r is again prio -24 (weight 56) and
+   is coloured after the six-register texel temporaries, so it gets ebx. */
 /* (rw7) 42 instructions off: the original keeps the texel pointer in the srcPixels slot and col_3 in ebp for the colour
    loop; VC6 gives ebp to the pointer and reads col_3 from memory, with the row counters swapped as in DXT3. Unchanged:
    pBlock's step in the for statement (41) or before the call, a copy of pImPos for the colour loop, the pointer as a row
