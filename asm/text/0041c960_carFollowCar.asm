@@ -6,12 +6,12 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern _ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle:near
 extern __ftol2:near
-public _carFollowCar
+public _ZN6CCarAI23TellCarToFollowOtherCarEP8CVehicleS1_f
 public loc_41c99b
 public loc_41c99d
 public loc_41c9b5
 .text segment byte public use32 'CODE'
-_carFollowCar:
+_ZN6CCarAI23TellCarToFollowOtherCarEP8CVehicleS1_f:
 mov ecx, dword ptr [esp + 8]
 push esi
 mov esi, dword ptr [esp + 8]

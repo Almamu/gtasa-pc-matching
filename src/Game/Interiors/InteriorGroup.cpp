@@ -751,8 +751,11 @@ void InteriorGroup_c::SetupHousePeds()
         {
             if (CGeneral::GetRandomNumberInRange(0, 100) > 15)
                 useGangGuys = false;
+            // FAKEMATCH (#2103): Android's `4 - GetRandomTrueFalse()` and `? 3 : 4` test the inline's bool again
+            else if (CGeneral::GetRandomTrueFalse())
+                numPedsToCreate = 3;
             else
-                numPedsToCreate = CGeneral::GetRandomTrueFalse() ? 3 : 4;
+                numPedsToCreate = 4;
         }
     }
 
