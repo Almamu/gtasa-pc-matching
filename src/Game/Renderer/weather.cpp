@@ -288,7 +288,8 @@ void CWeather::Update()
     if (NewWeatherType == WEATHER_FOGGY_SF || NewWeatherType == WEATHER_SANDSTORM_DESERT)
         Foggyness += InterpolationValue;
 
-    // FAKEMATCH (#765): negated, for the block order; Android tests it the other way round
+    // PC writes the 0.0f arm first, as for CloudCoverage above (Android tests it the other way round): cl keeps an
+    // if/else's arms in source order, and the original falls into the 0.0f store
     if (!sub_72A460(OldWeatherType))
         Foggyness_SF = 0.0f;
     else
@@ -296,7 +297,7 @@ void CWeather::Update()
     if (sub_72A460(NewWeatherType))
         Foggyness_SF += InterpolationValue;
 
-    // FAKEMATCH (#765): negated, as Foggyness_SF's is
+    // the 0.0f arm first again, as Foggyness_SF's
     if (!IsExtraSunny(OldWeatherType))
         ExtraSunnyness = 0.0f;
     else
