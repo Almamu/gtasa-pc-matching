@@ -10299,32 +10299,31 @@ extern float fDefaultAlphaOrient;
 static TweakFloat fTweakFOV = 1.1f;
 static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
 
-#ifdef NONMATCHING
-// (gpl2, 2026-11-12) Still 21 differing instructions (nd.py). In the mouse arm, StickAlphaOffset's statement before
-// StickBetaOffset's gives 13 (but splits the join from the keyboard arm's), the scale as a local 17; a parentheses search
-// over the function's top (pg2) and 1-8 valued-local probes changed nothing.
-// Only the mouse arm differs: the original works out fStickX and fStickY first and keeps them on the x87 stack while it
-// multiplies the FOV scale in, where cl computes the FOV scale first and each stick value at its use. Tried: the scale as
-// a local, written out, as FOV / 80, in other groupings and orders, the two offsets the other way round and the sticks
-// declared in the arm. The keyboard arm only gets the original's order of products with the parentheses below (cl
-// otherwise pulls out a common factor), so they may be a FAKEMATCH too. PC's mouse offsets use CCamera's mouse
-// accelerations, it sets fDefaultDistFromPed from fBaseDist and adds the cosine in each arm, keeps the colliding point's offset in a local for the sphere loop, has the
-// widescreen if whose arms are the same, and puts its constants first in MIN and MAX
+// Android's text and declarations (its unused vecIdealSource and pPed, and bUsingMouse, which only PC uses), with PC's
+// input code: the mouse or the pad read in one if/else and turned into the offsets in a second one on bUsingMouse, as
+// in Process_Rocket. The three unused declarations number fStickX 31 and fStickY in C2's next pool, which is what puts
+// fStickY ahead of the vertical acceleration and fStickX after the horizontal one (cam3). PC's mouse offsets use
+// CCamera's mouse accelerations, it sets fDefaultDistFromPed from fBaseDist and adds the cosine in each arm, keeps the
+// colliding point's offset in a local for the sphere loop, has the widescreen if whose arms are the same, and puts its
+// constants first in MIN and MAX
 void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                       float SpeedVarDesired)
 {
-    CVector vecTargetCoords;
+    CVector vecTargetCoords, vecIdealSource;
     float MaxRotationUp = PI / 4.0f;
     float MaxRotationDown = 89.5f * PI / 180.0f;
     float fStickX, fStickY;
     float StickAlphaOffset = 0.0f;
     float StickBetaOffset = 0.0f;
     bool HackPlayerOnStoppingTrain = false;
+    bool bUsingMouse = false;
 
     FOV = 70.0f;
 
     if (!CamTargetEntity->GetIsTypePed())
         return;
+
+    CPed *pPed = (CPed *)CamTargetEntity;
 
     if (ResetStatics)
     {
@@ -10364,19 +10363,25 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 
         if ((vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f) && !CPad::GetPad(0)->DisablePlayerControls)
         {
+            bUsingMouse = true;
             fStickX = vecMouseMovement.x * -2.5f;
             fStickY = vecMouseMovement.y * 4.0f;
-
-            StickBetaOffset = (CCamera::m_fMouseAccelHorzntl * (FOV * 0.0125f)) * fStickX;
-            StickAlphaOffset = ((FOV * 0.0125f) * fStickY) * CCamera::m_fMouseAccelVertical;
         }
         else
         {
             fStickX = -CPad::GetPad(0)->LookAroundLeftRight();
             fStickY = CPad::GetPad(0)->LookAroundUpDown();
+        }
 
-            StickBetaOffset = (((5.0f / 70.0f) * (FOV * 0.0125f)) * CTimer::GetTimeStep()) * fStickSens * fStickX;
-            StickAlphaOffset = (((((FOV * 0.0125f) * (3.0f / 70.0f)) * CTimer::GetTimeStep()) * fStickY) * fStickSens);
+        if (bUsingMouse)
+        {
+            StickBetaOffset = fStickX * (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+        }
+        else
+        {
+            StickBetaOffset = fStickSens * fStickX * ((FOV * 0.0125f) * (5.0f / 70.0f)) * CTimer::GetTimeStep();
+            StickAlphaOffset = fStickSens * fStickY * ((FOV * 0.0125f) * (3.0f / 70.0f)) * CTimer::GetTimeStep();
         }
     }
 
@@ -10533,7 +10538,6 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         TheCamera.pTargetEntity->UpdateRwMatrix();
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // only the draft below needs these: more declarations in the matching build move other functions' registers
