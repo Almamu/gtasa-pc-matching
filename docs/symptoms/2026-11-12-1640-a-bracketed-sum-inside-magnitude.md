@@ -25,3 +25,9 @@ Two functions take one more bracket than Android with it (FAKEMATCH #2011: DoDoo
 SetupSuspensionLines' `posn.z += (...)`), and ImproveNearClip still needs one: round any ONE of its three identical
 `(*pSource - *pTarget).Magnitude()` calls it matches, round two it's 33 bytes off, round all three 7, so those brackets
 work like a count (it shows in a later loop's DotProduct term order), not like the original's text.
+
+Re-measured after merging main (2026-11-13): two functions main had matched with lone-call brackets only match WITHOUT
+them under this Magnitude (CCam::Process_Cam_TwoPlayer_Separate_Cars 513510, FAKEMATCH #1855's DistApart bracket, 37
+bytes off with it; CEscalator::AddThisOne 717970, FAKEMATCH #1989's three brackets plus SpriteSize's, 15 bytes off with
+them). #2081's two written-out forms go back to `.Magnitude()`, and the CWeapon::DoTankDoomAiming draft (73d1e0, 10 bytes
+off on main) matches unchanged. CCover::Update's draft (6997e0) goes from 6 to 13 bytes.

@@ -324,10 +324,9 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     Point3.z -= ZShift;
     Point4.z -= ZShift;
 
-    // FAKEMATCH (#1989): brackets round the three lone Magnitude calls
-    LengthB = ((Point1 - Point2).Magnitude());
-    LengthA = ((Point2 - Point3).Magnitude());
-    LengthC = ((Point3 - Point4).Magnitude());
+    LengthB = (Point1 - Point2).Magnitude();
+    LengthA = (Point2 - Point3).Magnitude();
+    LengthC = (Point3 - Point4).Magnitude();
 
     NumNormalStepsNeeded = LengthA / 0.4f + 1.0f;
     NumBiggerStepsNeeded1 = 1 - (Int32)(LengthB / -3.2f);
@@ -354,7 +353,7 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     StepMatrix.tx = 0.0f;
 
     SpriteCenter = (Point1 + Point4) * 0.5f;
-    SpriteSize = ((Point1 - SpriteCenter).Magnitude());
+    SpriteSize = (Point1 - SpriteCenter).Magnitude();
 
     pOwnerEntity = pOwner;
     pOwner->RegisterReference(&pOwnerEntity);

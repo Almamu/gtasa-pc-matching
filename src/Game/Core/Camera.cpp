@@ -2945,8 +2945,8 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
     return *m_pColModel;
 }
 
-// FAKEMATCH (#1855): parentheses round DistApart's Magnitude() call (as a bracketed return in MagnitudeSqr would give);
-// without them the original's order of Source's and Front's address loads is lost (32 bytes). PC reads the focus rate,
+// DistApart's Magnitude() needs no brackets round the call: Vector.h's bracketed sum inside Magnitude gives the
+// original's order of Source's and Front's address loads (the extra pair is 37 bytes off now). PC reads the focus rate,
 // 0.04, from .data (unk_8cccb4) where Android has a literal; the time step times that rate, taken into TimeS ahead of
 // the two arms, gives DotPr's terms in the original's order x, z, y
 void CCam::Process_Cam_TwoPlayer_Separate_Cars()
@@ -2985,7 +2985,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     float InterVal = CMaths::Sin(CarWeAreFocussingOnI * PI);
     float InterVal2 = CMaths::Cos(CarWeAreFocussingOnI * PI) * 0.5f + 0.5f;
 
-    float DistApart = ((pCar0->GetPosition() - pCar1->GetPosition()).Magnitude());
+    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
     Source = Source0 * InterVal2 + Source1 * (1.0f - InterVal2) - InterSide * InterVal * DistApart * 0.75f;
     Front = (Front0 * InterVal2 + Front1 * (1.0f - InterVal2)) * (1.0f - InterVal) + InterSide * InterVal;
     Front.Normalise();
