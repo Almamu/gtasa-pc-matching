@@ -69,14 +69,10 @@ CAEAudioHardware::CAEAudioHardware()
     m_nReverbDepth = -10000;
 }
 
-#ifdef NONMATCHING
-// Also tried (tiny5, 2026-11-12): gen.py's swap and move of every statement (609 variants, none closer), the GUID
-// copied with memcpy, through a reference, bracketed or as DS3DALG_DEFAULT, sizeof(BufferDesc) or 36 for dwSize, the
-// GUID's assignment after dwSize or last (23-25 instructions off). It stays 2 instructions (the edx store) off.
-// 27 bytes differ: the original stores the third dword of guid3DAlgorithm after dwSize, where this stores it before
-// dwFlags. Ordering the assignments any other way, or initialising the wave format as an aggregate, moved more (the
-// GUID's assignment at each of the 12 other places is 388-398 bytes off; DS3DALG_DEFAULT for GUID_NULL and the
-// parentheses search change nothing, 2026-11-11)
+// The scheduler (logging compiler) issues the immediate stores to BufferDesc and WaveFormat at one priority, so they
+// come out in source order, and the GUID's third dword, the one store of the copy whose register isn't reused, ties
+// with them: the original stores it after dwSize, so the GUID is copied right after dwSize. Any order with that and
+// nChannels before wFormatTag matches (56 of 264 tried).
 // PC only, not in Android: makes a 3D buffer and sets EAX's properties through it, which leaves m_nDA8 1 if they
 // were set and 2 if not. The property sets have no name yet
 void CAEAudioHardware::sub_4d8490()
@@ -90,14 +86,14 @@ void CAEAudioHardware::sub_4d8490()
     WAVEFORMATEX WaveFormat;
     DSBUFFERDESC BufferDesc;
 
-    BufferDesc.guid3DAlgorithm = GUID_NULL;
-    BufferDesc.lpwfxFormat = &WaveFormat;
-    WaveFormat.nChannels = 1;
-    WaveFormat.wFormatTag = WAVE_FORMAT_PCM;
     BufferDesc.dwFlags = DSBCAPS_CTRL3D;
     BufferDesc.dwReserved = 0;
     BufferDesc.dwSize = sizeof(DSBUFFERDESC);
+    BufferDesc.guid3DAlgorithm = GUID_NULL;
+    BufferDesc.lpwfxFormat = &WaveFormat;
     BufferDesc.dwBufferBytes = 1024;
+    WaveFormat.nChannels = 1;
+    WaveFormat.wFormatTag = WAVE_FORMAT_PCM;
     WaveFormat.cbSize = 0;
     WaveFormat.wBitsPerSample = 16;
     WaveFormat.nSamplesPerSec = 44100;
@@ -141,7 +137,6 @@ void CAEAudioHardware::sub_4d8490()
         pDirectSoundBuffer = NULL;
     }
 }
-#endif
 
 void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID,
                                  Int16 StartOffsetMs, Int16 SoundFlags, float FrequencyFac)
