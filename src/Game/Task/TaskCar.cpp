@@ -2591,7 +2591,8 @@ CTask *CTaskComplexLeaveCarAndWander::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_NONE:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         // wander afterwards, unless that's already the default task
-        // FAKEMATCH (#984): Android's || in one if; split, cl pushes ebx in the prologue as the original does
+        // Android's || in one if. The original had a call in each arm: only the second arm reloads the intelligence
+        // pointer (`mov edi, [esi + 47Ch]`) before the tail the cross-jumper merged (`merge tail n=9` in the block log)
         if (pPed->GetPedIntelligence()->GetTaskDefault() == NULL)
             pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
         else if (pPed->GetPedIntelligence()->GetTaskDefault()->GetTaskType() != CTaskTypes::TASK_COMPLEX_WANDER)
@@ -2773,7 +2774,8 @@ CTask *CTaskComplexScreamInCarThenLeave::ControlSubTask(CPed *pPed)
     CTask *pReturnTask;
     if (m_timer.IsOutOfTime() && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE && m_pTargetVehicle)
     {
-        // FAKEMATCH (#984): Android tests all three in one ||; the original has two copies of the call
+        // Android tests all three in one ||; the original has two copies of the call, which cl never makes itself
+        // (the block log copies only call-free tails, here the 5-unit epilogue)
         if (m_pTargetVehicle->pDriver == NULL)
             return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
         if (m_pTargetVehicle->CanPedStepOutCar(false) || m_pTargetVehicle->CanPedJumpOutCar(pPed))
