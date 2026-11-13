@@ -801,6 +801,14 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // it's in that first region, i.e. with two fewer nodes ahead of it. The two are the dropped copies of Forward's
 // CVector(...) Y and Z arguments (symptom 2026-11-13-0442); writing Forward by component or initialising it drops the
 // temporary as well (410 bytes), and one more bracket (Y's difference) gives 13.
+// (rgn2, 2026-11-13) The two nodes can go naturally, but that isn't enough. Forward's value written into a temporary
+// that isn't a returned CVector (`RwV3d v = {...}; Forward = v;`, or a CVector filled member by member) keeps the
+// original's temporary and its copy and drops both #615s (symptom 2026-11-13-0612): 21 bytes, since Right.z's load
+// then issues before Right.x's store and Z's subtraction moves too. The original's order (Right.x store, Right.z load,
+// tx load, Right.y store) needs Right.y's store in the second region and Right.z's load ahead of tx's there, but tx's
+// load ranks higher at every break (priority 83968 against 73728, from its 13 successors, the RwMatrix stores), so the
+// region count alone can't give it. One #615 (Y bracketed in that aggregate) gives 8 bytes, 13 with the three CMatrix
+// copies in another order; the translation through SetTranslateOnly() or GetTranslate() = CVector(...) gives 445-447.
 void sub_45d060()
 {
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);

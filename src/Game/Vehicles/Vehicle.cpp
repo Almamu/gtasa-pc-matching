@@ -5868,6 +5868,13 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
 // Right up to the five vertices: the original interleaves verts[4]'s sum, the index list and the vertex stores of the
 // unrolled loop in another order (same instructions, scheduled differently)
 // (nvh2) A parentheses search found nothing (132 instructions, stack offsets aside).
+// (rgn2, 2026-11-13) Probably a scheduler region (symptom 2026-11-13-0353): the block from lightForward to the pushes
+// is capped (82+82+82+8 nodes), its last region starts at verts[4]'s y product, and the original loads verts[0].y for
+// its vertex store (mov edx, [esp+0x7c]) after that product's fld, not before, so its last region starts earlier, with
+// more nodes ahead of it. The count wasn't measured: the block has no float arithmetic of its own to bracket (only
+// inlined vector operators), `* 1.0f` on its constants adds no node, and the forms that add nodes change the code:
+// lightForward or lightUpVec assigned instead of initialised (+2 #615s each, 753-780 bytes), lightPos's 0.1f line by
+// component (593-599), verts initialised in braces (641), and Android's ?: for tilt (793).
 void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight)
 {
     CVector lightPosLcl = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))

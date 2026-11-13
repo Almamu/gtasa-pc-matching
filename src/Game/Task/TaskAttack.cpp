@@ -2429,19 +2429,13 @@ bool CTaskSimpleUseGun::SetPedPosition(CPed *pPed)
     return false;
 }
 
-#ifdef NONMATCHING
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
 static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
 static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
 
-// inl2 (2026-11-12): Android's CWeaponInfo::GetAnimLoopEnd (in WeaponInfo.h under NONMATCHING) for fLoopEnd gives
-// the original's out-of-line call to its copy (608f20, as GetAnimLoopStart's 608f00), where the ternary written out
-// was inlined: 192 normalised instructions off to 92.
-// Only the block layout differs: the original lays the not-blocked path (StartAnim, then SetMoveAnim and the return)
-// straight after the blocked-position tests and moves the pistol-whip cancel and the blocked-position body past the
-// epilogue, so its tests jump the other way and many jumps are near (0x34 bytes longer); cl keeps source order. An
-// inverted first test, an int or explicitly cleared flag and `!= false` don't change it. Everything else matches.
+// CWeaponInfo::GetAnimLoopEnd for fLoopEnd is the original's out-of-line call to its copy (608f20, as
+// GetAnimLoopStart's 608f00)
 bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
 {
     if (m_lookIkInUse)
@@ -2511,14 +2505,18 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
         return false;
     }
 
-    bool bPositionBlocked = false;
+    // FAKEMATCH (#2145): Android has the flag start false and set it in the inner if (`m_nLastCommand !=
+    // GCOMMAND_PISTOLWHIP && (m_nNextCommand != GCOMMAND_PISTOLWHIP || m_pAnim)`). Only a flag that starts true on the
+    // blocked path and is cleared gives the original's layout: StartAnim's arm and the function's tail straight after
+    // these tests, the pistol-whip cancel and the blocked body past the epilogue
+    bool bPositionBlocked = (pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bDuckRightArmBlocked) ||
+                            (!pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bRightArmBlocked &&
+                             !m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM));
 
-    if ((pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bDuckRightArmBlocked) ||
-        (!pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bRightArmBlocked &&
-         !m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM)))
+    if (bPositionBlocked)
     {
-        if (m_nLastCommand != GCOMMAND_PISTOLWHIP && (m_nNextCommand != GCOMMAND_PISTOLWHIP || m_pAnim))
-            bPositionBlocked = true;
+        if (m_nLastCommand == GCOMMAND_PISTOLWHIP || (m_nNextCommand == GCOMMAND_PISTOLWHIP && m_pAnim == NULL))
+            bPositionBlocked = false;
     }
     else if (m_nNextCommand == GCOMMAND_PISTOLWHIP && m_nLastCommand <= GCOMMAND_FIREBURST)
     {
@@ -2806,7 +2804,6 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
     m_bIsInControl = false;
     return false;
 }
-#endif
 
 uint32 CTaskSimpleGunControl::DEFAULT_GUN_ATTACK_PERIOD = 2000;
 
@@ -6106,18 +6103,24 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: m_nTimeOfLastRoll stored before ControlDuckMove is 81 against 91, but
-// the original stores it after the call.
-// (gp3c) IMPROVED 851 -> 840 bytes, 134 -> 107 normalised: an early `return NULL` for a missing or dead target, and the
-// roll timer's test turned round (`<=`, the zero move first); either alone does nothing (statement generators found the
-// pair)
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CTaskSimpleDuck::PassiveControlDuck's
 // out-of-line copy (61c3c0), which only it emits. Its own asm stays linked.
-// Only register allocation and the frame differ: the original keeps a zero in ebx from the duck task's test on (cmp
-// eax, ebx / mov [eax + 34h], ebx) and pNewSubtask in memory at [esp + 10h] beside its copy in ebp, and its frame is
-// 4 bytes smaller (MoveDir shares pWeaponInfo's slot). Switching on m_pSubTask, one return at the end with the target
-// test as an if/else, whole-vector MoveDir stores and a single GUN_CTRL creation in the seek case got it this far.
+// (ch7, 2026-11-13) Four instructions left, all one register: the original keeps a zero in ebx from the duck task's
+// test to ChangeFiringTask's `m_nNextAttackTime = 0` (xor ebx, ebx / cmp eax, ebx for the duck task and the two matrix
+// tests of the gun-control case / mov [eax + 34h], ebx), where this has test and an immediate. The allocator's log has
+// that constant's range at weight 0 on its last colouring, and any other integer zero stored in that range (a probe:
+// `m_nLosBlockedTime = 0;` before ChangeFiringTask) gives the register and the original's bytes for everything else, so
+// one reference to an integer zero is missing between those two points and nothing in the code shows where.
+// What got it here from 125 lines: `pNewSubtask = NULL` for a missing or dead target with the rest in the else (the
+// original stores 0 in pNewSubtask's slot and falls into the shared return), Android's order for the roll timer's test
+// (`>`, with the zero vector in the else as a temporary of its own, which is the original's 8 more bytes of frame), and
+// the seek case's three creations as an else-if chain that each assign pNewSubtask (one test for all three puts the
+// creation after the group's Say; Android's three `return CreateSubTask(...)` have no store to pNewSubtask).
+// Tried for the zero: `== false` on the line-of-sight test, Android's early return for a changed subtask (its return
+// is then in line), the cases the other way round, an empty TASK_SIMPLE_PAUSE case or a default, the type in a local,
+// Android's unused bInLeaderFiringLine given the firing-line test, dead int and bool locals, pDuckTask and pGunTask
+// initialised to NULL first, bStopAndAttack or MoveDir declared earlier, the target test the positive way round.
+// Earlier notes (swp, gp3c): m_nTimeOfLastRoll is stored after ControlDuckMove.
 CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
 {
     CTask *pNewSubtask = m_pSubTask;
@@ -6125,7 +6128,7 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
     if (m_bNewTarget)
         return CreateFirstSubTask(pPed);
     if (m_pTargetPed == NULL || m_pTargetPed->m_nHealth <= 0.0f)
-        return NULL;
+        pNewSubtask = NULL;
     else
     {
         if ((m_nDuckingConditions & CTaskComplexKillPedOnFoot::DUCK_RANDOMLY) &&
@@ -6164,9 +6167,11 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                     else if (CTimer::GetTimeInMilliseconds() - m_nLastAttackTime > 2000)
                         bStopAndAttack = true;
                 }
-                if (IsPedInLeaderFiringLine(pPed) ||
-                    ((bStopAndAttack || pPed->m_nPedFlags.bStayInSamePlace) && LineOfSightClearForAttack(pPed)) ||
-                    (m_pTargetPed->m_nPhysicalFlags.bIsInWater && LineOfSightClearForAttack(pPed)))
+                if (IsPedInLeaderFiringLine(pPed))
+                    pNewSubtask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+                else if ((bStopAndAttack || pPed->m_nPedFlags.bStayInSamePlace) && LineOfSightClearForAttack(pPed))
+                    pNewSubtask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+                else if (m_pTargetPed->m_nPhysicalFlags.bIsInWater && LineOfSightClearForAttack(pPed))
                     pNewSubtask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
                 else if (CPedGroups::GetPedsGroup(pPed))
                     pPed->Say(CONTEXT_GLOBAL_COVER_ME, 0, 1.0f, false, false, false);
@@ -6237,13 +6242,13 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                     {
                         if (m_StrafeDirection == STRAFEDIR_LEFT || m_StrafeDirection == STRAFEDIR_RIGHT)
                         {
-                            if (CTimer::GetTimeInMilliseconds() <= m_nTimeOfLastRoll + 3000)
-                                pDuckTask->ControlDuckMove(CVector2D(0.0f, 0.0f));
-                            else
+                            if (CTimer::GetTimeInMilliseconds() > m_nTimeOfLastRoll + 3000)
                             {
                                 pDuckTask->ControlDuckMove(MoveDir);
                                 m_nTimeOfLastRoll = CTimer::GetTimeInMilliseconds();
                             }
+                            else
+                                pDuckTask->ControlDuckMove(CVector2D(0.0f, 0.0f));
                         }
                         else
                             pDuckTask->ControlDuckMove(MoveDir);
@@ -6613,13 +6618,21 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 }
 
 #ifdef NONMATCHING
-// The original pushes edi on entry and works out the ped's position (into edi) before the matrix product in the target
-// case, computes the angle's atan2 before the heading, keeps ANIM_STD_NUM in edi for the style switch and assigns the
-// side as a constant where it tested it; this pushes edi later, so every stack slot is 4 bytes off. Merging the
-// END_NOW returns into one condition (as the original's single block has them) got it this far.
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: one statement move gets 39 to 38 at best.
+// (ch7, 2026-11-13) Two instructions left: the original keeps DRIVEBY_FIXED_RHS's own `mov al, 3; jmp` (62793c),
+// where cl sends that case into the copy of the AI_SIDE case's `nChooseLR == 1` arm (`merge tail n=1 ... kept
+// jmp@` that arm's); DRIVEBY_FIXED_LHS, FIXED_FWD and FIXED_BAK merge as the original's do.
+// What got it here from 131 lines: the three side styles fall through into each other, each with its own test of
+// m_nRequiredAnim and a break (the original has three `cmp [esi + 24h], edi; jne` to one shared side test, and
+// ANIM_STD_NUM in edi for those three only, the forward/back style comparing with the immediate; edi saved for the
+// whole function follows from that, as do nChooseSide's register and the switch index's); the side test as two ifs
+// (`== 1`, then `== 3`: the original assigns the constant 1 after the first and the variable after the second); and the
+// angle's ATan2 in a statement of its own ahead of the heading's subtraction.
+// Tried for the last copy: the two side assignments as constants or one of each, `||` for either pair (39), the fixed
+// cases after the side ones or right before left, the left/right chain as two ifs, a switch, the other way round or
+// with a break of its own in the m_nRequiredAnim arm (which makes the `== 3` assignment a constant and merges
+// FIXED_RHS into that instead).
+// The two abort-range tests and the single END_NOW condition are the original's (it tests m_bReachedAbortRange again
+// after the first test fails), which Android's nested form doesn't give.
 void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
 {
     float GANG_DRIVEBY_RANGE = m_pWeaponInfo->GetWeaponRange();
@@ -6629,7 +6642,8 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
     else
         vecDelta = m_vecCoords - pPed->GetPosition();
     float fRangeToTarget = vecDelta.Magnitude();
-    float fAngleToTarget = CMaths::ATan2(-vecDelta.x, vecDelta.y) - pPed->m_pMyVehicle->GetHeading();
+    float fAngleToTarget = CMaths::ATan2(-vecDelta.x, vecDelta.y);
+    fAngleToTarget -= pPed->m_pMyVehicle->GetHeading();
     if (fAngleToTarget > PI)
         fAngleToTarget -= TWOPI;
     else if (fAngleToTarget < -PI)
@@ -6686,16 +6700,18 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
         break;
     case DRIVEBY_START_FROM_LHS:
         if (m_nRequiredAnim == ANIM_STD_NUM)
+        {
             nChosenFireDirection = 1;
-        else if (nChooseSide == 1 || nChooseSide == 3)
-            nChosenFireDirection = nChooseSide;
-        break;
+            break;
+        }
+        // falls through: with an anim already chosen all three styles share the side test below
     case DRIVEBY_START_FROM_RHS:
         if (m_nRequiredAnim == ANIM_STD_NUM)
+        {
             nChosenFireDirection = 3;
-        else if (nChooseSide == 1 || nChooseSide == 3)
-            nChosenFireDirection = nChooseSide;
-        break;
+            break;
+        }
+        // falls through
     case DRIVEBY_AI_SIDE:
         if (m_nRequiredAnim == ANIM_STD_NUM)
         {
@@ -6704,7 +6720,9 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
             else if (nChooseLR == 1)
                 nChosenFireDirection = 3;
         }
-        else if (nChooseSide == 1 || nChooseSide == 3)
+        else if (nChooseSide == 1)
+            nChosenFireDirection = nChooseSide;
+        else if (nChooseSide == 3)
             nChosenFireDirection = nChooseSide;
         break;
     case DRIVEBY_FIXED_FWD:
@@ -6721,7 +6739,9 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
             else if (nChooseFB == 1)
                 nChosenFireDirection = 2;
         }
-        else if (nChooseSide == 0 || nChooseSide == 2)
+        else if (nChooseSide == 0)
+            nChosenFireDirection = nChooseSide;
+        else if (nChooseSide == 2)
             nChosenFireDirection = nChooseSide;
         break;
     case DRIVEBY_AI_ALL_DIRN:
@@ -6753,6 +6773,7 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
         break;
     }
 }
+
 #endif
 
 bool CTaskSimpleGangDriveBy::ManageAnim(CPed *pPed)

@@ -727,6 +727,9 @@ static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, 
 // Tried (n4a): dropping the vecA/B/C, vecWorldA/B/C or vec1/vec2 copies, vecOrigin and vecTip initialised from the
 // products, and declaring vecLocalLight, vecFar* or vecAB/AC apart from their values: the frame stays 12 bytes bigger,
 // or worse.
+// (rgn2, 2026-11-13) Not a scheduler-region case: its one capped block (the triangle loop's vertex transforms) has
+// the original's instructions in the original's order. What differs is the frame, the vertex count's register, and the
+// order of four stores before the jle at 70fcca, which aren't in a capped block.
 bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
 {
     CEntity *pEntity = pObject->m_pOwner;

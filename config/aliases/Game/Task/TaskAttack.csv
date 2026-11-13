@@ -202,6 +202,7 @@ name,label
 ?FIGHT_CONTROL_BLOCK_MAXTIME@@3HA,unk_8d2e5c
 ?FIGHT_CONTROL_BLOCK_MINTIME@@3HA,unk_8d2e58
 ?FIGHT_CONTROL_TIME_TO_IDLE@@3MA,unk_8d2e50
+?FightStrike@CTaskSimpleFight@@AAEEPAVCPed@@AAVCVector@@@Z,_ZN16CTaskSimpleFight11FightStrikeEP4CPedR7CVector
 ?Find3rdPersonCamTargetVector@CCamera@@QAE_NMVCVector@@AAV2@1@Z,_ZN7CCamera28Find3rdPersonCamTargetVectorEf7CVectorRS0_S1_
 ?FindClosestAcquaintance@CPedAcquaintanceScanner@@QAEXAAVCPed@@HPAPAVCEntity@@HAAPAV2@AAH@Z,sub_607a90
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
@@ -406,6 +407,7 @@ __real@3f4ccccd,unk_858c98
 __real@3f666666,unk_858c20
 __real@3f733333,unk_858ef0
 __real@3f7ae148,unk_863e18
+__real@3f7d70a4,unk_862cd0
 __real@3f800000,fOne
 __real@3f860a92,unk_8630f8
 __real@3f8ccccd,unk_858f14
@@ -441,6 +443,7 @@ __real@be860a92,unk_858f18
 __real@bf000000,unk_858f40
 __real@bf400000,unk_858f30
 __real@bf490fdb,unk_86daf8
+__real@bf4ccccd,unk_858c9c
 __real@bf800000,fMinusOne
 __real@bfa78d36,unk_86db04
 __real@bfea9280,unk_86dafc

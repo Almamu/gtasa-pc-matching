@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48e910,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleScratchHead@@UAEPAXI@Z,matching,32,90,,,,
 509940,src/Game/Task/TaskAttack.cpp,?GetWeaponInfo@CTaskSimpleUseGun@@QAEPAVCWeaponInfo@@XZ,matching,16,90,,,,
 608f00,src/Game/Task/TaskAttack.cpp,?GetAnimLoopStart@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
+608f20,src/Game/Task/TaskAttack.cpp,?GetAnimLoopEnd@CWeaponInfo@@QAEM_N@Z,matching,32,90,,,,
 61c0f0,src/Game/Task/TaskAttack.cpp,?Magnitude2DSqr@CVector@@QBEMXZ,matching,32,90,,,,
 61c110,src/Game/Task/TaskAttack.cpp,?GetAnimGroup@CWeaponInfo@@QAE?AW4AssocGroupId@@XZ,matching,16,90,,,,
 61c120,src/Game/Task/TaskAttack.cpp,?GetWeaponFireOffset@CWeaponInfo@@QAE?AVCVector@@XZ,matching,32,90,,,,
@@ -274,7 +275,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 629900,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexSeekCoverUntilTargetDead@@UAEPAXI@Z,matching,32,90,,,,
 629920,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleFight@@UAE_NPAVCPed@@@Z,nonmatching,1920,90,,,,
 62a0a0,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleFightingControl@@UAE_NPAVCPed@@@Z,matching,736,90,840070,32,cc,840070
-62a380,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,nonmatching,3024,90,840090,32,cc,840090
+62a380,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,matching,3024,90,840090,32,cc,840090
 62af50,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,matching,512,90,,,,
 62b150,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,matching,832,90,,,,
 62b490,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,matching,768,90,,,,
