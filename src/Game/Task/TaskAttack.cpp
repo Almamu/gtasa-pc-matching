@@ -7307,6 +7307,14 @@ static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 #ifdef NONMATCHING
+// (blk2, 2026-11-13, block-layout log) Where edi is saved follows where the `return true` block is at `order regs`,
+// before cross-jumping and the layout pass: in line after the tests (separate ifs: `L47896@7336 L47897@7338` first)
+// gives the late save, and the layout pass then leaves it there (`merge tail ... kept jmp@7337`, fallen into from the
+// second test, so it can't be pulled); at the end (`||`, nested, a flag: L47897 last before the epilogue) gives the
+// save at entry. The original needs the block in line at regs time and moved to the end later, which needs a block
+// nothing falls into or a `tail` merge of the other rule (one that moves the kept copy to just before a label after a
+// jump); no form tried (flags set by either test, `else` round the body, a `return false` inside the attacker arm)
+// produced either: each is this one (3 instructions off) or the separate-ifs one (only the block's place, 22 off).
 // (brt2, 2026-11-12) Also tried: the two tests setting a flag tested once (`if (flag) return true;`, `if (!flag) {
 // body } return true;`, the flag cleared instead of set, set by separate ifs or an else-if), Android's separate ifs as
 // an else-if chain, `if (a) return true; if (b) { body } return true;`, both tests nested the positive way with
