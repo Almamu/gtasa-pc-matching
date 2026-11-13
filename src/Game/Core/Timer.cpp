@@ -149,6 +149,14 @@ void CTimer::Update()
 // `3.0` in MIN the threading stops (25 bytes, 22 with a double inline Min: one join and one compare, as the original
 // has) but the constant is then read as a qword and the result stays on the x87 stack. So a conversion between the
 // join and the test stops the threading, and no float-only form found has one.
+// (ch26, 2026-11-13) Still threaded (`retarget known`): MIN's limit as the integer 3 (34 bytes through SetTimeStep, 41
+// in Android's MAX, 26 with a local or the parameter and an if/else), the test and both stores on MIN written out
+// twice with no local (39: cl works MIN out twice), `ms_fTimeStep = MIN(...)` with an if after it that reads the
+// global back (28), and a file-local inline taking the step as `const float &`, `const float` or `float`, with a
+// ternary (32) or an if/else (28): the reference changes nothing. A `(double)` cast on the local in the test only
+// (`if ((double)t <= 0.00001f)`, either way round, as a ternary or in MAX) does stop it and leaves MIN's 3.0f a
+// dword, 22-23 bytes: one join and one test, but the test reads 0.00001f as a qword (`fcom qword`) and the value
+// stays on the x87 stack (`fstp` to the global) where the original has `fst` to the slot and an integer copy.
 void CTimer::UpdateVariables(float timeElapsed)
 {
     float frameDelta = (float)(timeElapsed / timerDef.millisecondRatio);

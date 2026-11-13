@@ -811,6 +811,20 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // load ranks higher at every break (priority 83968 against 73728, from its 13 successors, the RwMatrix stores), so the
 // region count alone can't give it. One #615 (Y bracketed in that aggregate) gives 8 bytes, 13 with the three CMatrix
 // copies in another order; the translation through SetTranslateOnly() or GetTranslate() = CVector(...) gives 445-447.
+// (ch26, 2026-11-13) The first region's edge is where the original's is (the issue order allows no other: Right.y's
+// load is its last node). What differs is the second region's length. Right.z's load is (height 38 + 2 successors)
+// against tx's (37 + 13: every later store through pMatrix may alias the global it reads), and the two tie, Right.z
+// first as the earlier node, only if tx has at most 3 successors: the block has to END between tx's load and the
+// at.x load, i.e. inside or right after the pos copy. Measured: `if (pFrame) { the at/up/right copy }` gives region 2
+// as 11 nodes, both loads at 46080 and the original's order (with a `test edi, edi; je` left behind, 217 bytes); that
+// copy under a `case 77:` of its own, reached by a goto, does too. Nothing found that ends the block and leaves no
+// instruction: a known or constant
+// test (a bool local, a mode local tested again, pMatrix), a dead body (an empty inline, a dead store), `do {} while
+// (0)`, a one-turn loop, an unused label, a goto to a label after the case, an inline for either part, and the same
+// arms under `if (pFrame) ... else ...` (round the at/up/right copy or the pos copy: `merge hoisted` joins them and
+// the test goes) are all straightened before the scheduler runs (the log has `merge`, `pull` and `copy` ahead of
+// `sched`; only `order final` after it), and a frame local's load never depends on stores through pMatrix, so Right
+// can't gain successors (its address stored in a static pointer changes nothing).
 void sub_45d060()
 {
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);

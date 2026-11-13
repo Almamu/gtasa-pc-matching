@@ -7367,6 +7367,15 @@ static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 #ifdef NONMATCHING
+// (ch26, 2026-11-13) The separate-ifs form is one hunk by a sequence diff: only where the merged `mov al, 1` sits.
+// In its log the exit has two labels, the one the returns after the save jump to (C2's own, made before the jump
+// optimiser's: it's where `pop edi` goes) and the function's, which `return true` jumps to; the last `return false`
+// falls into the first, so the function's label follows that stub and not a jump (read off the log's labels, not
+// in C2), which would be why the `tail` rule that moves a copy to just before the label doesn't run. The original's
+// end is what that move would give (the last `return false` with a copy of the epilogue, then `mov al, 1` falling
+// into the exit). Still the separate-ifs layout (309-310 bytes):
+// each arm of the attacker test with its own `return false`, with or without the last one, and the two early
+// returns as `if ... else if`.
 // (ch22, 2026-11-13) Read against the two logs: with separate ifs the two `mov al, 1` copies merge in place (`merge
 // tail n=1 ... kept jmp@` the second test's) and the exit's epilogue is then copied after it (`copy ... cost=7 ->
 // copied`), as the last `return false` falls into the exit label. The other `tail` rule, which moves the kept copy to
