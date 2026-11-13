@@ -295,7 +295,7 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 
 It also logs the constant temporaries behind the symbol-number windows, as in the next section, the register
 allocator's choices for the integer registers, which floating-point values stay on the x87 stack, the instruction
-scheduler's choices, the block layout's and the order of a commutative operation's operands (below).
+scheduler's choices, the block layout's, the order of a commutative operation's operands and the frame's layout (below).
 
 ### VC6's inliner
 
@@ -603,6 +603,85 @@ So when an operand order is off, find the line, and see which rule decides it: a
 pointer swap, or the numbers. With numbers, the operand the original loads first needs the higher one: referred to later
 in the function (statement order, a constructor against member stores, which argument of a call), or numbered from
 another pool. For integers the sort is the same, but how the lowering then uses the order isn't logged.
+
+### The frame
+
+(cl 13 only.) Which stack slot each local, front-end temporary (`$T<n>`) and spilled C2 temporary (`tv<n>`) gets, and so
+the frame's size, is decided once, right after register allocation (`1075c033` in `P2\stack.c`, from `1075a093`), so
+before cross-jumping, the peephole passes and the scheduler. `frame` lines show it, the variables as the `colour` and
+`commute` lines name them (with their `$<n>`):
+
+```
+C2LOG:	frame CVehicleModelInfo::CreateInstance var _pClump$$2 size=4 align=4 refs=5 alone=0 -> slot 0 new
+C2LOG:	frame CVehicleModelInfo::CreateInstance var _pParentFrame$19056$3 size=4 align=4 refs=4 alone=0 live:0 -> slot 1 new
+C2LOG:	frame CVehicleModelInfo::CreateInstance slots=2 params=0 bytes=8 paramshared=0 start=0
+C2LOG:	frame CVehicleModelInfo::CreateInstance slot 1 offset=-4 size=4 align=4 refs=4
+C2LOG:	frame CVehicleModelInfo::CreateInstance place _pParentFrame$19056$3 slot=1 offset=-4
+C2LOG:	frame CVehicleModelInfo::CreateInstance slot 0 offset=-8 size=4 align=4 refs=5
+C2LOG:	frame CVehicleModelInfo::CreateInstance place _pClump$$2 slot=0 offset=-8
+C2LOG:	frame CVehicleModelInfo::CreateInstance size=8 low=-8 align=4
+```
+
+- The variables kept in memory are taken in one order, which the `var` lines follow: by `size`, smallest first, and of
+  one size by `refs`, most first. `refs` is the number of instructions' operands that refer to it, in the code as it is
+  at that point: a copy of a store that cross-jumping deletes later still counts (`blocks ... merge` says which), and so
+  does one in a block that's later merged. A tie goes to the variable that reached its count first, in the code's order
+  then (the `order regs` blocks, before scheduling): so of two with one store and one load each, the one loaded first.
+- Each in turn goes in a slot: the parameters' own slots come first (`param slot <n>`, at positive offsets, for a local
+  no bigger than the parameter and not live with it), then the slots made so far, from the last made back, taking the
+  first that's at least half its size (the slot grows to fit it) and holds nothing live with it; else a `new` slot. A
+  refused slot is listed as `size:<n>` (too small) or `live:<n>` (something in it is live at the same time as the
+  variable). Live is C2's own liveness of the memory variables (`10776561`, a dataflow pass over the blocks): a
+  variable that's read with no store before it, as a hidden return value that only the callee writes, is live much
+  further than its uses (ProcessBuoyancy, below). `alone=1` (its address is taken, in C2's terms) makes it live with
+  everything.
+- `slots ... bytes=` is the size of all the slots made. If any variable took a parameter's slot and the rest come to 112
+  bytes or more, it starts `again without the parameters' slots`, and the `var` lines after that are the ones that
+  count. Over 128 bytes, the slots (the parameters' aside) are sorted by `1000 * refs / size` (integer division), most
+  first, by C2's quicksort (`1079d2c0`), which isn't stable: slots of the same density can come out in any order, and
+  one reference more or less anywhere can move several.
+- Then each slot gets an offset, from the last to the first, each just below the one before (aligned), down from
+  `start` (0, or -12 below an EH record). So slot 0, the smallest variable with the most references, ends up nearest
+  `esp`, and in a frame under 129 bytes the order from `esp` up is the `var` order (slots shared aside). `place` lines
+  give every variable's offset, which is the listing's (`_pClump$ = -8`); in the code it's `esp` plus that plus `size`
+  plus whatever has been pushed since. `size` is the frame's: `sub esp` has that, less 12 with an EH record. In about
+  one function in fifteen of those tried a later pass, not logged, adds 4 bytes below the lowest slot.
+- A function compiled without optimisation (`#pragma optimize("", off)`) takes another path (`107b0812`): each local
+  keeps an offset of its own, nothing's shared, and it isn't logged.
+
+So for two slots the other way round, or a frame of another size, find the variables' `var` lines: which came first in
+the order and why (size, `refs`, the tie), which slots each was refused and why, and in a sorted frame the densities.
+`/home/owner/.cache/gtasa-pc/helpers/lgslot/framesim.py` replays a log's packing, with other reference counts, two
+variables taken in the other order or two no longer live together, and `framesearch.py` tries every such change for the
+original's offsets. Seen with it, on the stack-slot drafts of #2153's list:
+
+- `CVehicleModelInfo::CreateInstance` (4c9680): pClump has 5 references and pParentFrame 4, so pClump is slot 0, at the
+  bottom; the original has them the other way round. With Android's `if/else` (RpClumpGetFrame in both arms)
+  pParentFrame has a third store and 5 references, reaches 5 first, and goes first: the original's slots. The original
+  has one copy of the RpClumpGetFrame store, so it merged the two later, which this form doesn't do here (the block
+  layout difference the draft's comment describes, not the frame's).
+- `CWorld::TestSphereAgainstSectorList` (566140): a sorted frame (204 bytes): OurMat's 7 references in 72 bytes (97 per
+  thousand) put it below OurColData's 4 in 48 (83). Its 7 count three `~CMatrix` calls, one per return, of which
+  cross-jumping later leaves two; with the two `return pEntity` blocks written as one `if (NumCols || ...)` it has 6
+  (83, a tie the quicksort settles the original's way), and the function matches.
+- `CGroupEventHandler::ComputeResponseLeaderEnteredCar` (5f8900): a sorted frame; both `bForceFront` locals have 5
+  references where the replay needs 4 for all seven of the original's slots the diff shows: `bForceFront = a && b;`
+  stores a 0 on the false path that `merge sunk` deletes later. `if (Count() == 1 && a && b) bForceFront = true;` gives
+  every slot of the original (the first difference moves from +3f to +113, a jump past the slots).
+- `CPathFind::GeneratePedCreationCoors` (44e790): tv223 and tv218, the two spilled GetCoors pointers, have 2 references
+  each; tv223's load comes first, so it's packed first and takes the slot that Dist has (`[esp+10h]`). The original
+  loads the other pointer first, which is the operand order of DistNode2's x term (`commute ... line 986 mul`): the
+  pointers' numbers mod 4 decide it (3 against 2), so one more C2 temporary ahead of them (or three fewer) is what's
+  needed, not anything in the frame.
+- `CAutomobile::ProcessBuoyancy` (6a8c00): the replay gives all six of the original's offsets if the wheel loop's unused
+  `GetSpeed` result (`$T51851`, one reference, the `lea` of the hidden pointer) isn't live with the two damage-response
+  calculators, which are in the other arm of the main `if`. Here it is, having no store before the call. The form that
+  gives the original's liveness isn't found yet.
+- `CPointLights::GenerateLightsAffectingObject` (6ffbb0): the original has LightMult above the 12-byte Delta, which this
+  order can't give a 4-byte local, so the original's Delta wasn't one 12-byte variable; three floats give 9 references
+  each and go first, so it isn't that either. Open.
+- `sub_70fae0`: the three `vecLight * fExtrude` temporaries are live together and take three new 12-byte slots, one
+  more than the original's frame has room for.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.
