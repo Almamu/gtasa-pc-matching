@@ -4278,16 +4278,30 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
-// 0xed1 bytes against 0xea0: the same blocks and calls (DoHeadLightEffect(1, ...) is inlined, as in the original), with
-// - three byte locals in each other's slots: the original has bUseRR at [esp+10h], bUseRL at [esp+11h] and bForcedOff
-//   at [esp+12h], ours bForcedOff, bUseRR, bUseRL; declaring the forced flags in the other order or first didn't move them;
-// - nLightFlags kept in ebx from the damage tests to the tail lights in the original, where ours reloads it;
-// - the two AddLight calls for the head lights: the original merges everything after the fog argument, ours copies the
-//   forward vector through edx in one and ecx in the other, so they stay apart (a ?: for the fog effect, or the test
-//   negated with the arms swapped, didn't help);
-// - scheduling in the inlined DoHeadLightEffect: the original works out the corona's id at the call.
+// (ch11, 2026-11-13) 2531 -> 1585 bytes off, 223 -> 108 aligned lines. Read off
+// the asm: the tail lights of the lights-off arm take `bForcedOff || !bUseRR` like the lights-on arm's (Android has
+// `!bUseRR` there). cl knows bForcedOff is false in that arm and drops the test, but the `!` is then worked out again at
+// each call (`mov al, [bUseRR] / test al, al / sete al` twice, where the bare `!bUseRR` is kept in ebx across the first
+// call), which leaves ebx to nLightFlags and gives the original's three byte slots; and the 16 and 32 flags clear the
+// left light before the right one (`mov [bUseFL], 0 / mov [bUseFR], 0`).
+// What's left is all inside the two inlined DoHeadLightEffect(1, ...) and has one cause. The original keeps the bits
+// of dotProd in ebx from the dotProdTest comparison on (`fld [dotProd] / mov ebx, [dotProd] / fcomp st(1)`) and pushes
+// ebx for both RegisterCorona calls, has the vehicle type in ebp, and works out lightFxId1 at its call
+// (`lea eax, [esi+7]`); so dotProd is dead after the second lightSize and that lightSize takes its slot ([esp+50h],
+// matVehicle's home). Ours keeps lightFxId1 in ebp from its declaration on, the type in ebx, and loads dotProd again at
+// each call, so its lightSize needs a slot of its own (0x1c) and `nLightFlags & 1` moves from 0x1c to 0x20. In the
+// logging compiler ours has no integer range for dotProd at all, and lightFxId1's whole range has priority 12
+// (the type's 1, the forcedOff temporary's 10). Taking the `if (m_bLightOnFR)` away from the first call (not the
+// original's code) gives `_dotProd$ prio=16 -> ebx` and lightFxId1 at both calls, with matVehicle and the type in each
+// other's registers, so the range comes from the optimiser and depends on what's around the inlined body. No change
+// from: the main `if` negated with its arms swapped, the lights-off arm ending in a return, bool8 for the six flags,
+// the two forced flags declared apart, `!bForcedOff` nested under the train test, lightFxId1 and 2 in the other
+// order or with brackets (DoHeadLightEffect itself still matching). Worse: pCar set by ?: (122 lines), bForcedOff
+// declared first, the alarm's off arm in Android's order, lightFxId1 as lightFxId2 + 4 or with no locals
+// (DoHeadLightEffect stops matching).
 // PC differs from Android in: the light status is compared as lightsShouldBeOn != bLightsOn; the alarm's on arm only sets
-// bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if.
+// bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if; the lights-off arm's `bForcedOff ||`; the
+// order of the 16 and 32 flags' clears.
 // (nvh2) A parentheses search and HEADLIGHT_ZR350_ANGLE as DEGTORAD(40.0f) changed nothing (185 instructions).
 void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 {
@@ -4368,14 +4382,14 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 
     if (nLightFlags & 16)
     {
-        bUseFR = false;
         bUseFL = false;
+        bUseFR = false;
     }
 
     if (nLightFlags & 32)
     {
-        bUseRR = false;
         bUseRL = false;
+        bUseRR = false;
     }
 
     if (!m_nVehicleFlags.bEngineOn)
@@ -4434,15 +4448,15 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
     }
     else
     {
-        m_bLightOnRR = DoTailLightEffect(0, matVehicle, true, !bUseRR, nLightFlags, false);
+        m_bLightOnRR = DoTailLightEffect(0, matVehicle, true, bForcedOff || !bUseRR, nLightFlags, false);
         if (m_bLightOnRR)
-            DoTailLightEffect(1, matVehicle, true, !bUseRR, nLightFlags, false);
+            DoTailLightEffect(1, matVehicle, true, bForcedOff || !bUseRR, nLightFlags, false);
 
         if (nLightFlags & 1)
         {
-            m_bLightOnRL = DoTailLightEffect(0, matVehicle, false, !bUseRL, nLightFlags, false);
+            m_bLightOnRL = DoTailLightEffect(0, matVehicle, false, bForcedOff || !bUseRL, nLightFlags, false);
             if (m_bLightOnRL)
-                DoTailLightEffect(1, matVehicle, false, !bUseRL, nLightFlags, false);
+                DoTailLightEffect(1, matVehicle, false, bForcedOff || !bUseRL, nLightFlags, false);
         }
     }
 }
@@ -4535,11 +4549,34 @@ float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 #ifdef NONMATCHING
+// (ch11, 2026-11-13) 8180 -> 5965 bytes off, 1194 -> 546 aligned lines (163 with the stack offsets masked), from
+// statements read off the asm (PC's, where Android's text differs):
+// - DODO: fRudderForceMag is DotProduct(vecRudderArm, vecAirSpeed), on the copy just made;
+// - the plane's in-air test has no `|| fThrottleControl > 0.0f` of its own (the original tests the throttle once, for
+//   `bInAir || fThrottleControl > 0.0f`); the reverse thrust is MIN(0.0f, throttle - 7.76f * speed), and the fall-off
+//   MAX(0.0f, 1.0f - d * d * 0.65f) and 3.0f (`fld st(0) / fmulp / fmul k / fsubr 1.0`, the constant positive);
+// - the Harrier's thrust reads the matrix again (`cos * GetForward() + sin * GetUp()`, the sine's product first), and
+//   the thrust force is vecThrust * 0.008f * fThrottleControl * mass * step, all inline;
+// - the side slip angles are `-1.0f * DotProduct(...)` (`fmul [-1.0]`, no fchs), the helicopters' too;
+// - the autogyro's reverse thrust is MIN(0.0f, throttle - speed * fall-off * 8.0f), its rotor speed starts at 0.22f
+//   and the car's arm overwrites it, and the clamp is MIN(0.0f, MAX(-LIMIT, speed));
+// - the helicopter's hover force is CVector(0, 0, 1) * (0.5f - z) (the vector first, 40fec0), and its yaw reads
+//   GetCarGunLeftRight() twice, with no local;
+// - the tail: vecSpeedDampForce starts as (0, 0, 0) and fSpeedDampingScale as 1.0f, with no else arms, and each turn
+//   force is `axis * -1.0f * damp * m_fTurnMass` (three inline vector products).
+// What's left is no longer statements, as far as it was read: pPad is in ebx in the original (edi here), nType in edi
+// (ebp) and the accelerate-minus-brake temporary in ebp (ebx): in the logging compiler nType's range has priority
+// -7 against pPad's 20, so it's coloured last. The products have their operands in another order: the original has
+// m_fTurnMass last in each (through its address temporary, which here is tv3799, rank c008: a number that's 0 mod 4
+// would put it last) and the time step second, and the local dot products sum y, x, z where these sum z, y, x. Both
+// follow C2's symbol numbers, which every statement of the function moves (docs/symptoms/2026-11-13-0440), so
+// something still differs in what the function declares or inlines. The two wind tilt forces negate fForceOffset
+// first (`fld / fchs / fmul attack`), where every form tried here negates the product (-f * ..., (-f) * ...,
+// attack * -f). Not read statement by statement yet: the HeliMinimumTilt blocks, the cheat's control block and the
+// stall and form lift section (its Max/Min calls schedule an `add esp, 4` differently).
 // PC's differs from Android's: the pitch is negated with the joystick scaling (no unary minus in the tail plane's
 // term), the tail plane's 0.001 is applied after the pad test, and pad reads default to 0 before the pad test (the
-// original stores 0 before the `je`). Still off (0x14 bytes short): pPad is in ebx in the original (edi here), some
-// products are in another order (DODO's rudder force: time step, magnitude, turn mass) and several CVector
-// temporaries sit at other stack slots.
+// original stores 0 before the `je`).
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
@@ -4572,7 +4609,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         fAngleOfAttack /= vecAirSpeed.Magnitude();
 
         CVector vecRudderArm = GetMatrix().GetForward();
-        float fRudderForceMag = DotProduct(vecAirSpeed, GetMatrix().GetForward());
+        float fRudderForceMag = DotProduct(vecRudderArm, vecAirSpeed);
         fRudderForceMag = fRudderForceMag * (vecAirSpeed.MagnitudeSqr() * fRudderForceMag);
         CVector vecRudderForce = GetMatrix().GetRight();
         vecRudderForce *=
@@ -4670,7 +4707,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
              ((CAutomobile *)this)->m_aWheelRatios[1] == 1.0f &&
              ((CAutomobile *)this)->m_aWheelRatios[2] == 1.0f &&
              ((CAutomobile *)this)->m_aWheelRatios[3] == 1.0f &&
-             (GetModelIndex() != 460 || !m_nPhysicalFlags.bIsInWater || fForwardSpd > 0.2f || fThrottleControl > 0.0f)))
+             (GetModelIndex() != 460 || !m_nPhysicalFlags.bIsInWater || fForwardSpd > 0.2f)))
             bInAir = true;
 
         if (bInAir || fThrottleControl > 0.0f)
@@ -4682,19 +4719,15 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             if (fForwardSpd > 0.0f && pFlyingHandling->fThrustFallOff < 1.0f)
             {
                 if (pFlyingHandling->fThrustFallOff >= 0.0f)
-                    fThrottleControl *= MAX((fForwardSpd - pFlyingHandling->fThrustFallOff) *
-                                                    ((fForwardSpd - pFlyingHandling->fThrustFallOff) * -0.65f) +
-                                                1.0f,
-                                            0.0f);
+                    fThrottleControl *= MAX(0.0f, 1.0f - (fForwardSpd - pFlyingHandling->fThrustFallOff) *
+                                                             (fForwardSpd - pFlyingHandling->fThrustFallOff) * 0.65f);
                 else
-                    fThrottleControl *= MAX((fForwardSpd + pFlyingHandling->fThrustFallOff) *
-                                                    ((fForwardSpd + pFlyingHandling->fThrustFallOff) * -3.0f) +
-                                                1.0f,
-                                            0.0f);
+                    fThrottleControl *= MAX(0.0f, 1.0f - (fForwardSpd + pFlyingHandling->fThrustFallOff) *
+                                                             (fForwardSpd + pFlyingHandling->fThrustFallOff) * 3.0f);
             }
         }
         else if (fThrottleControl < 0.0f && DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed) < 0.02f)
-            fThrottleControl = pFlyingHandling->fThrust * MIN(fThrottleControl + fForwardSpd * -7.76f, 0.0f);
+            fThrottleControl = pFlyingHandling->fThrust * MIN(0.0f, fThrottleControl - 7.76f * fForwardSpd);
         else
             fThrottleControl = 0.0f;
         if (nType == FLIGHTMODEL_PLANE_LOWPOWER)
@@ -4707,17 +4740,17 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         {
             float fNozzleAngle =
                 ((CAutomobile *)this)->m_nSuspensionHydraulics * HALFPI / CPlane::HARRIER_NOZZLE_ROTATE_LIMIT;
-            vecThrust = CMaths::Cos(fNozzleAngle) * vecThrust + CMaths::Sin(fNozzleAngle) * GetMatrix().GetUp();
+            vecThrust = CMaths::Cos(fNozzleAngle) * GetMatrix().GetForward() + CMaths::Sin(fNozzleAngle) * GetMatrix().GetUp();
         }
-        ApplyMoveForce(fThrottleControl * (vecThrust * 0.008f) * m_fMass * CTimer::GetTimeStep());
+        ApplyMoveForce(vecThrust * 0.008f * fThrottleControl * m_fMass * CTimer::GetTimeStep());
 
-        float fSideSlipAngle = -DotProduct(vecAirSpeed, GetMatrix().GetRight());
+        float fSideSlipAngle = -1.0f * DotProduct(vecAirSpeed, GetMatrix().GetRight());
         CVector vecRudderForce = GetMatrix().GetRight();
         vecRudderForce *= pFlyingHandling->fSideSlipMult * fSideSlipAngle * CMaths::Abs(fSideSlipAngle);
         ApplyMoveForce(vecRudderForce * m_fMass * CTimer::GetTimeStep());
 
         vecRudderForce = GetMatrix().GetRight();
-        fSideSlipAngle = -DotProduct(GetSpeed(vecTailOffset), GetMatrix().GetRight());
+        fSideSlipAngle = -1.0f * DotProduct(GetSpeed(vecTailOffset), GetMatrix().GetRight());
         if (GetModelIndex() == 539)
         {
             float fTempFwdSpd = MAX(fForwardSpd, fThrottleControl);
@@ -4827,20 +4860,18 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             else
                 fThrottleMult =
                     pFlyingHandling->fThrust *
-                    MIN(fThrottleControl + fSpeedThroRotor * (pFlyingHandling->fThrustFallOff * -8.0f), 0.0f);
+                    MIN(0.0f, fThrottleControl - fSpeedThroRotor * pFlyingHandling->fThrustFallOff * 8.0f);
             ApplyMoveForce(GetMatrix().GetForward() * fThrottleMult * m_fMass * CTimer::GetTimeStep());
 
             CVector vecRotorUp = GetMatrix().GetUp() - AUTOGYRO_ROTORTILT_ANGLE * GetMatrix().GetForward();
             vecRotorUp.Normalise();
             fSpeedThroRotor = DotProduct(vecAirSpeed, vecRotorUp);
-            float fRotorRotationSpeed;
-            if (GetBaseVehicleType() != VEHICLE_TYPE_CAR)
-                fRotorRotationSpeed = 0.22f;
-            else
+            float fRotorRotationSpeed = 0.22f;
+            if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
                 CAutomobile *pThisCar = (CAutomobile *)this;
                 // macros: the DWARF has no inlined CMaths::Min/Max on this line
-                fSpeedThroRotor = MIN(MAX(fSpeedThroRotor, -AUTOGYRO_ROTORSPIN_MULTLIMIT), 0.0f);
+                fSpeedThroRotor = MIN(0.0f, MAX(-AUTOGYRO_ROTORSPIN_MULTLIMIT, fSpeedThroRotor));
                 // the arm64 line table's columns: the GOT load at 46, the product at 69 (no spaces)
                 pThisCar->m_aWheelAngularVelocity[1] -=
                     AUTOGYRO_ROTORSPIN_MULT * fSpeedThroRotor * CTimer::GetTimeStep();
@@ -4890,7 +4921,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             fThrottleMult = fThrottleControl * pFlyingHandling->fThrust + 0.45f;
             // one product, the mass and time step last (arm64 loads m_fMass after the subtraction); the columns (the
             // subtraction at 51, m_fMass at 93) suggest more text before it: unconfirmed
-            ApplyMoveForce((0.5f - m_vecMoveSpeed.z) * CVector(0.0f, 0.0f, 1.0f) * 0.008f * m_fMass *
+            ApplyMoveForce(CVector(0.0f, 0.0f, 1.0f) * (0.5f - m_vecMoveSpeed.z) * 0.008f * m_fMass *
                            CTimer::GetTimeStep());
             fThrottleMult -= fSpeedThroRotor * pFlyingHandling->fThrustFallOff;
             if (HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
@@ -4906,12 +4937,12 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             vecTempUp.Normalise();
             fForceOffset = MIN(pFlyingHandling->fFormLiftMult,
                                MAX(-pFlyingHandling->fFormLiftMult, DotProduct(GetMatrix().GetRight(), vecTempUp)));
-            ApplyTurnForce(-(fForceOffset * pFlyingHandling->fAttackLiftMult * m_fTurnMass * CTimer::GetTimeStep()) *
+            ApplyTurnForce(-fForceOffset * pFlyingHandling->fAttackLiftMult * m_fTurnMass * CTimer::GetTimeStep() *
                                GetMatrix().GetUp(),
                            GetMatrix().GetRight() + vecCOM);
             fForceOffset = MIN(pFlyingHandling->fFormLiftMult,
                                MAX(-pFlyingHandling->fFormLiftMult, DotProduct(GetMatrix().GetForward(), vecTempUp)));
-            ApplyTurnForce(-(fForceOffset * pFlyingHandling->fAttackLiftMult * m_fTurnMass * CTimer::GetTimeStep()) *
+            ApplyTurnForce(-fForceOffset * pFlyingHandling->fAttackLiftMult * m_fTurnMass * CTimer::GetTimeStep() *
                                GetMatrix().GetUp(),
                            GetMatrix().GetForward() + vecCOM);
         }
@@ -4951,9 +4982,8 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                     fYawControl = pPad->GetLookRight();
                     if (pPad->GetLookLeft())
                         fYawControl = -1.0f;
-                    float fCarGun = pPad->GetCarGunLeftRight();
-                    if (CMaths::Abs(fCarGun) > 1.0f)
-                        fYawControl = fCarGun / 128.0f;
+                    if (CMaths::Abs(pPad->GetCarGunLeftRight()) > 1.0f)
+                        fYawControl = pPad->GetCarGunLeftRight() / 128.0f;
                 }
             }
         }
@@ -4999,7 +5029,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                            CTimer::GetTimeStep(),
                        GetMatrix().GetRight() + vecCOM);
 
-        float fSideSlipAngle = -DotProduct(vecAirSpeed, GetMatrix().GetRight());
+        float fSideSlipAngle = -1.0f * DotProduct(vecAirSpeed, GetMatrix().GetRight());
         CVector vecRudderForce = GetMatrix().GetRight();
         vecRudderForce *= pFlyingHandling->fSideSlipMult * fSideSlipAngle * CMaths::Abs(fSideSlipAngle);
         ApplyMoveForce(vecRudderForce * m_fMass * CTimer::GetTimeStep());
@@ -5016,7 +5046,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     }
     }
 
-    CVector vecSpeedDampForce;
+    CVector vecSpeedDampForce(0.0f, 0.0f, 0.0f);
     CVector vecResistance;
     vecResistance.x = CMaths::Pow(pFlyingHandling->vecTurnRes.x, CTimer::GetTimeStep());
     vecResistance.y = CMaths::Pow(pFlyingHandling->vecTurnRes.y, CTimer::GetTimeStep());
@@ -5024,15 +5054,13 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
     CVector m_vecTurnSpeedTemp = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
-    float fSpeedDampingScale;
+    float fSpeedDampingScale = 1.0f;
     if (nType == FLIGHTMODEL_PLANE || nType == FLIGHTMODEL_PLANE_LOWPOWER || nType == FLIGHTMODEL_PLANE_GLIDER)
         fSpeedDampingScale = m_vecMoveSpeed.Magnitude() * 2.0f;
     else if (nType == FLIGHTMODEL_RCPLANE)
         fSpeedDampingScale = m_vecMoveSpeed.Magnitude() * 6.0f;
     else if (nType == FLIGHTMODEL_HELI || nType == FLIGHTMODEL_AUTOGYRO)
         fSpeedDampingScale = m_vecMoveSpeed.Magnitude() + 1.0f;
-    else
-        fSpeedDampingScale = 1.0f;
 
     if (pFlyingHandling->vecSpeedRes.x > 0.0f)
         vecSpeedDampForce.x =
@@ -5042,10 +5070,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                             CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.x;
     else
-    {
         m_vecTurnSpeedTemp.x *= CMaths::Pow(vecResistance.x, fSpeedDampingScale);
-        vecSpeedDampForce.x = 0.0f;
-    }
     if (pFlyingHandling->vecSpeedRes.y > 0.0f)
         vecSpeedDampForce.y =
             m_vecTurnSpeedTemp.y *
@@ -5054,10 +5079,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                             CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.y;
     else
-    {
         m_vecTurnSpeedTemp.y *= CMaths::Pow(vecResistance.y, fSpeedDampingScale);
-        vecSpeedDampForce.y = 0.0f;
-    }
     if (pFlyingHandling->vecSpeedRes.z > 0.0f)
         vecSpeedDampForce.z =
             m_vecTurnSpeedTemp.z *
@@ -5066,10 +5088,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                             CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.z;
     else
-    {
         m_vecTurnSpeedTemp.z *= CMaths::Pow(vecResistance.z, fSpeedDampingScale);
-        vecSpeedDampForce.z = 0.0f;
-    }
 
     m_vecTurnSpeed = Multiply3x3(GetMatrix(), m_vecTurnSpeedTemp);
     vecSpeedDampForce.x *= fSpeedDampingScale;
@@ -5079,19 +5098,19 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     CVector TurnForce, TurnOffset;
     if (vecSpeedDampForce.x != 0.0f)
     {
-        TurnForce = -(vecSpeedDampForce.x * GetMatrix().GetForward() * m_fTurnMass);
+        TurnForce = GetMatrix().GetForward() * -1.0f * vecSpeedDampForce.x * m_fTurnMass;
         TurnOffset = GetMatrix().GetUp() + vecCOM;
         ApplyTurnForce(TurnForce, TurnOffset);
     }
     if (vecSpeedDampForce.y != 0.0f)
     {
-        TurnForce = -(vecSpeedDampForce.y * GetMatrix().GetUp() * m_fTurnMass);
+        TurnForce = GetMatrix().GetUp() * -1.0f * vecSpeedDampForce.y * m_fTurnMass;
         TurnOffset = GetMatrix().GetRight() + vecCOM;
         ApplyTurnForce(TurnForce, TurnOffset);
     }
     if (vecSpeedDampForce.z != 0.0f)
     {
-        TurnForce = -(vecSpeedDampForce.z * GetMatrix().GetRight() * m_fTurnMass);
+        TurnForce = GetMatrix().GetRight() * -1.0f * vecSpeedDampForce.z * m_fTurnMass;
         TurnOffset = GetMatrix().GetForward() + vecCOM;
         ApplyTurnForce(TurnForce, TurnOffset);
     }
@@ -5864,17 +5883,6 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
     }
 }
 
-#ifdef NONMATCHING
-// Right up to the five vertices: the original interleaves verts[4]'s sum, the index list and the vertex stores of the
-// unrolled loop in another order (same instructions, scheduled differently)
-// (nvh2) A parentheses search found nothing (132 instructions, stack offsets aside).
-// (rgn2, 2026-11-13) Probably a scheduler region (symptom 2026-11-13-0353): the block from lightForward to the pushes
-// is capped (82+82+82+8 nodes), its last region starts at verts[4]'s y product, and the original loads verts[0].y for
-// its vertex store (mov edx, [esp+0x7c]) after that product's fld, not before, so its last region starts earlier, with
-// more nodes ahead of it. The count wasn't measured: the block has no float arithmetic of its own to bracket (only
-// inlined vector operators), `* 1.0f` on its constants adds no node, and the forms that add nodes change the code:
-// lightForward or lightUpVec assigned instead of initialised (+2 #615s each, 753-780 bytes), lightPos's 0.1f line by
-// component (593-599), verts initialised in braces (641), and Android's ?: for tilt (793).
 void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight)
 {
     CVector lightPosLcl = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))
@@ -5945,8 +5953,13 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
 
     for (int32 i = 0; i < 5; i++)
     {
+        // FAKEMATCH (#2165): Android has (i == 2 || i == 3) ? 0 : col in the macro's argument, with which cl works
+        // the colour out three times; the original does once. The five vertices written out with no loop match too.
+        uint8 alpha = col;
+        if (i == 2 || i == 3)
+            alpha = 0;
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[i], verts[i].x, verts[i].y, verts[i].z);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], 255, 255, 255, (i == 2 || i == 3) ? 0 : col);
+        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], 255, 255, 255, alpha);
     }
 
     TempBufferVerticesStored = 5;
@@ -5965,7 +5978,6 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
 }
-#endif
 
 static const float ROTOR_TURN_SPEED = 0.2f;
 static const float ROTOR_DISGUARD_MULT = 0.3f;
