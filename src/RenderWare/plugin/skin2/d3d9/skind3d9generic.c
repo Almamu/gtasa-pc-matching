@@ -229,6 +229,14 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rwop, VC6 commute log, #2254) 64 bytes. The sort is now logged: every product is two member reads, most through
+   VC6's own address temporaries ([tv<n>+0], rank n mod 4), and in each line the products tie (point lines 103.c03e,
+   103.803e, 103.003e; normal lines 103.403e for the one product reading through originalNormals itself and 103.003e for
+   both others), so ties keep the order VC6 made the temporaries in. The normals reuse the point lines' matrix
+   temporaries (tv224/225/231/232). The original's per-line orders (point x: x, z, y terms; y: x, z, y; z: y, x, z;
+   normal x: y, x, z; y: z, y, x; z: y, x, z) differ line by line under one macro text, so no change to the shared
+   macros alone can give them, and the macros are also used by MatrixBlend and Blend1Weight (drafts too). Not searched
+   further */
 /* (tri4, 2026-11-13, VC6) Operand and term order only: under VC6 every register and the frame are already the
    original's (Blend1Matrix: all 4 integer registers and both pointer steps line up); what differs is which product of
    each sum comes first and which operand of each product is loaded, and no VC6 log stage covers that (the log has the

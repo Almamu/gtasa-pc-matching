@@ -46,14 +46,19 @@ extern "C" sStatStruct StatsMiscList[];
 
 UInt32 CStats::DebugStatValue;
 bool8 CStats::m_byteB794D4;
-// FAKEMATCH (#1259): with this many declarations ahead of the stat arrays, ConstructStatLine comes out in the original's
-// registers (FindCriminalRatingString no longer depends on it). Several of its string literals' symbol numbers mod 64
+// FAKEMATCH (#1259): ConstructStatLine comes out in the original's registers only with some symbol counts ahead of the
+// stat arrays (FindCriminalRatingString no longer depends on it). Several of its string literals' symbol numbers mod 64
 // decide it, so only 25 of 64 counts work, scattered, and the next one up or down usually breaks it: re-tune by sweeping
-// (docs/symptoms/2026-11-12-1349-*)
+// here with a pad of declarations (docs/symptoms/2026-11-12-1349-*). Eight is the middle of a run of four counts (6-9)
+// that work.
 struct D0;
 struct D1;
 struct D2;
 struct D3;
+struct D4;
+struct D5;
+struct D6;
+struct D7;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];

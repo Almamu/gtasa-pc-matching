@@ -2,9 +2,9 @@
 // FinishedPlayingScannerDialogue depend on that number modulo 64, by
 // docs/symptoms/2026-11-07-0510-a-global-address-and-a-constant-share-a-64-slot-order.md. The original would just have
 // included AudioEngine.h, and with this gone any header change can swap them again.
-// FAKEMATCH (#853): unused names, for the number AudioEngine gets. With AEVehicleAudioEntity.h's members (#137), 58 to 15
-// of them (counting modulo 64) match both PlayLoadedDialogue and FinishedPlayingScannerDialogue, and 31 to 34 too
-struct D1; struct D2; struct D3; struct D4; struct D5;
+// (#853's pad of unused names is gone: with CVector::FromCross declared in Vector.h, PlayLoadedDialogue and
+// FinishedPlayingScannerDialogue both match with none. Measured with nsweep at line 1: PlayLoadedDialogue matches with
+// 0 to 3 names added here or 0 to 14 taken away, FinishedPlayingScannerDialogue with 0 to 34 added or 0 to 14 taken away.)
 extern "C" class CAudioEngine AudioEngine;
 
 #include "AEPoliceScannerAudioEntity.h"

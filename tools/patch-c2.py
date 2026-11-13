@@ -45,8 +45,8 @@ allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" line
 with a "uses" or "live" line for each priority it changes. And its own inliner's decisions, which is another than cl 13's
 (docs/decompiling.md#vc6s-inliner): an "inline" line for each function with its size and its budget, a "caller" line for
 the verdict on each call with the sizes it compares, and a "call" line for what became of it. In a section of its own
-(.c2ord), its operand order's "commute" and "commute ... lower" lines, as cl 13's. It has no x87, scheduler, block layout
-or frame lines.
+(.c2ord), its operand order's "commute" and "commute ... lower" lines, as cl 13's, and in another (.c2blk) its block
+layout's "blocks" lines, as cl 13's. It has no x87, scheduler or frame lines.
 """
 import hashlib
 import struct
@@ -2982,6 +2982,568 @@ def patch_order_vc6(image, vc6_site):
     return f"operand order hooks {len(c.b):x} bytes at {va:x}"
 
 
+# ---- VC6's block layout: its own section, after .c2ord -------------------------------------------------------------
+# VC6's jump optimiser is P2\fg.c, and runs after register allocation as cl 13's does: 1070ea02 runs 1070a5c3(0) and
+# 1070ec81 runs 1070a5c3(1) (1070a5fe up to 17 times, cl 13's 1075632d/10755fcc), then the layout pass 10713812 (cl 13's
+# 10761e35), then 1071b7d6, which drops the labels nothing jumps to. A tuple has its next at +0, its previous at +0Ch,
+# its kind at byte +8 (1Ah a label, 11h a jump: cl 13's less 1), its line at word +10h, counted from the function's
+# +24h, and a jump its condition at +24h (0 for a jmp) and its operand at +1Ch, whose +14h is the label's symbol and the
+# symbol's +30h the label; a label's symbol is at its +18h, its number in the listing at the symbol's +28h, and its
+# jumps are a list at its +1Ch, each node's +0Ch the jump. 10703dac gives a jump a new label (ecx = the jump, edx = the
+# label, one stack argument), prepending it to the label's list as cl 13's 10707aa3 does; 1070509e moves all of a
+# label's jumps to another (cl 13's 1070c1d2); 107137a6 deletes a range (cl 13's 10753d80).
+VC6_BLOCKS_SIZE = 0x1000
+VC6_DELETE_RANGE = 0x107137a6   # ecx = the first instruction to delete, edx = the one to stop at
+VC6_MERGES = [  # (call, rule, where the jump ending the copy kept is, where the label kept is: past the hook's pushad)
+    (0x10746623, "tail", 0x08, None),       # 1074633c (from 10711fe6): two jumps to the same label; ebp = the jump kept
+    (0x10771348, "tail", 0x44, 0x10),       # 107711fb (from 107120b9): for a label after a jump or return, the copy
+                                            # kept moved to before the label: [esp+20h] its jump, ebx the new label
+    (0x107126c8, "sunk", None, None),       # 10712437: a jmp and its label preceded by the same instructions
+    (0x10746330, "hoisted", None, None),    # 107462f3 (from 10711883): the same at the start of a jcc's two blocks
+    (0x10776d49, "other", None, None),      # 10711bc8, only without /O2, not worked out
+    (0x1077693e, "early", None, None),      # 1072a413, before register allocation (from 10728f2e)
+]
+VC6_TAIL_SWAPPED = 0x10746623   # [esp+40h] there: what 1074633c's 2nd argument points to, 1 if it swapped the copies
+# 10713812's first loop: a jump to a later label whose block isn't fallen into gets that block right after it
+VC6_PULL = 0x1071394b       # call VC6_MOVE_RANGE: esi = the jump, ebp = its label
+VC6_MOVE_RANGE = 0x1074bdd0
+VC6_INVERT = 0x10713978     # call VC6_INVERT_JUMP: esi = jcc L1 followed by edi = jmp L2, L2's block to come after it
+VC6_INVERT_JUMP = 0x107468b4
+# its second loop, for each jmp: a block that isn't fallen into is moved after the jump, or else a short one is copied
+VC6_MOVE = 0x10713bc3       # call VC6_INSERT_AFTER: ecx = the jump, edx = its label
+VC6_INSERT_AFTER = 0x1071c8b6
+VC6_COPY = 0x10713a8d       # neg eax; sbb eax, eax; and eax, 12h: ebx = the cost, eax = /O2, ebp = the label,
+VC6_COPY_BACK = 0x10713a94  # [esp+14h] = the jump (VC6 has no rule against calls; a block with an instruction of
+                            # kind 13h or 18h is turned down before it's costed, as is every block once one with a
+                            # label of kind 53h or 56h has been seen)
+# the order of the labels: before the optimiser, after register allocation and before the function is written out
+VC6_ORDER_IL = 0x1076e0e2       # call VC6_OPTIMISER, from the driver 1076e010
+VC6_OPTIMISER = 0x1071cd72
+VC6_ORDER_REGS = 0x1076e119     # call VC6_AFTER_REGS, the first after register allocation
+VC6_AFTER_REGS = 0x1070cdb9
+VC6_ORDER_FINAL = 0x10716e3d    # call VC6_FINISH, which writes the function out
+VC6_FINISH = 0x10717027
+VC6_RETARGET = 0x10703dac       # push esi; mov esi, ecx; cmp byte ptr [esi+8], 11h
+VC6_RETARGET_BACK = 0x10703db3
+VC6_RETARGETS = [  # return address, rule, flags: 1 logged before register allocation too, 2 only if the code differs
+    (0x10722127, "known", 1),       # 10721ca6, the optimiser: a jump to a test whose outcome is known on that path goes
+                                    # to the outcome, often a new label (a flag set and then tested)
+    (0x10706aca, "skip", 0),        # 10706a2d: jcc L1; jmp L2; L1: becomes jncc L2
+    (0x10714436, "skip", 0),        # the same in 10713d7a (from 10713cbe, after the layout)
+    (0x1070eb2b, "swap", 0),        # 1070ea47 (from 1070ea02): a jcc and the jmp after it swap labels, the condition
+    (0x1070eb36, "swap", 0),        # reversed, when the jmp leaves a loop the jcc's label is in
+    (0x10711849, "flags", 0),       # 10711775: a jcc to a jcc that the same flags decide goes on to that one's label
+    (0x10711879, "flags", 0),
+    (0x10711dc9, "thread", 0),      # 10711ca7: a jump to code that's the same as what's before it goes past it
+    (0x10712ac6, "over", 0),        # 107128e8: a jcc over one instruction, not worked out further
+    (0x107126c4, "sunk", 0),        # the merges, as above
+    (0x1074661f, "tail", 0),
+    (0x10771358, "tail", 0),
+    (0x10771365, "tail", 0),
+    (0x1071398a, "invert", 0),      # the layout's inversion: the jcc, then the jmp
+    (0x10713997, "invert", 0),
+    # VC6_MOVE_REFS moves every jump to one label to another, and what calls it says why
+    (0x1074b538, "twin", 0),        # 1074b4e7: a label inside one copy of a tail goes to its twin in the other copy
+    # and VC6_DROP_LABEL, which moves them and drops the label, by what calls it
+    (0x1070a725, "same", 2),        # 1070a5fe: two labels at the same place
+    (0x10776a51, "same", 2),
+    (0x107410d7, "same", 2),        # 1074108c (from 1071b6f3, after the layout)
+    (0x1070a789, "jump", 0),        # 1070a5fe: a label followed by a jmp: its jumps go to the jmp's label
+]
+VC6_MOVE_REFS = 0x107050ba      # 1070509e's call to VC6_RETARGET, [esp+10h] = where 1070509e returns to
+VC6_DROP_LABEL = 0x10703857     # 1070384f's call to 1070509e, [esp+18h] (from VC6_RETARGET) = where 1070384f returns to
+
+
+def build_blocks_vc6(va, vc6_site):
+    """VC6's "blocks" lines, as cl 13's, printed with .c2log's own log"""
+    c = NearCode(va)
+    site = {}
+    fmt_merge = c.string("C2LOG:\tblocks %s merge %s n=%d lines %d-%d at@%d ->")
+    fmt_swapped = c.string(" swapped=%d")
+    fmt_pull = c.string("C2LOG:\tblocks %s pull")
+    fmt_move = c.string("C2LOG:\tblocks %s move")
+    fmt_after = c.string(" after jmp@%d\n")
+    fmt_invert = c.string("C2LOG:\tblocks %s invert jcc@%d")
+    fmt_to = c.string(" to")
+    fmt_copy = c.string("C2LOG:\tblocks %s copy")
+    fmt_cost = c.string(" for jmp@%d cost=%d limit=%d call=%d -> %s\n")
+    yes = c.string("copied")
+    no = c.string("kept")
+    fmt_order = c.string("C2LOG:\tblocks %s order %s:")
+    regs = c.string("regs")
+    il = c.string("il")
+    unknown = c.string("?")
+    final = c.string("final")
+    fmt_block = c.string(" L%d@%d")
+    fmt_none = c.string(" -")
+    newline = c.string("\n")
+    names = {rule: c.string(rule) for _, rule, _, _ in VC6_MERGES}
+    fmt_kept = c.string(" kept jmp@%d")
+    fmt_retarget = c.string("C2LOG:\tblocks %s retarget %s jmp@%d")
+    fmt_caller = c.string("C2LOG:\tblocks %s retarget %x jmp@%d")
+    fmt_arrow = c.string(" ->")
+    rules = {rule: c.string(rule) for _, rule, _ in VC6_RETARGETS}
+    while c.here() & 3:
+        c.raw(0)
+    callers = c.here()
+    for ret, rule, early in VC6_RETARGETS:
+        c.raw(*struct.pack("<I", ret)); c.abs(rules[rule]); c.raw(early, 0, 0, 0)
+    c.raw(0, 0, 0, 0)
+    laying_out = c.here()
+    c.raw(0, 0, 0, 0)                           # 1 from VC6_ORDER_IL, 2 from VC6_ORDER_REGS, 0 from VC6_ORDER_FINAL
+    chosen = c.here()
+    c.raw(0, 0, 0, 0)                           # the retarget line's format
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(vc6_site["log"])
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    def skip_without_log(label):
+        c.call(vc6_site["opened"])
+        c.raw(0x85, 0xc0)                       # test eax, eax
+        c.short_jump(0x74, label)               # je
+
+    def function_name():
+        """eax = the name of the function being compiled"""
+        c.call(site["function_name"])
+
+    def head(fmt):
+        """the line's start, with the function's name"""
+        function_name()
+        c.raw(0x50)                             # push eax
+        log(fmt, 1)
+
+    site["function_name"] = c.here()
+    c.raw(0xa1); c.abs(VC6_CURRENT_FUNCTION)    # mov eax, [function]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x75, "named_function")        # jne
+    c.raw(0xb8); c.abs(unknown)                 # mov eax, "?"
+    c.raw(0xc3)                                 # ret
+    c.label("named_function")
+    c.raw(0x8b, 0x08)                           # mov ecx, [eax]        ; its symbol
+    c.call(VC6_SYM_NAME)
+    c.raw(0xc3)                                 # ret
+
+    # eax = a line counted from the function's: eax = the line in its file, or 0
+    site["source"] = c.here()
+    c.raw(0x51)                                 # push ecx
+    c.raw(0x52)                                 # push edx
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "source_none")           # je
+    c.raw(0x8b, 0x0d); c.abs(VC6_CURRENT_FUNCTION)  # mov ecx, [function]
+    c.raw(0x03, 0x41, 0x24)                     # add eax, [ecx+24h]   ; counted from the compile's start
+    c.raw(0x8b, 0xc8)                           # mov ecx, eax
+    c.raw(0x50)                                 # push eax              ; room for the file
+    c.raw(0x8b, 0xd4)                           # mov edx, esp
+    c.call(VC6_SOURCE_LINE)
+    c.raw(0x59)                                 # pop ecx
+    c.label("source_none")
+    c.raw(0x5a)                                 # pop edx
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0xc3)                                 # ret
+
+    # eax = an instruction: eax = the source line of it or the first one after it that has one, or 0
+    site["line"] = c.here()
+    c.label("line_loop")
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "line_end")              # je
+    c.raw(0x0f, 0xb7, 0x48, 0x10)               # movzx ecx, word ptr [eax+10h]
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x75, "line_found")            # jne
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.short_jump(0xeb, "line_loop")
+    c.label("line_found")
+    c.raw(0x8b, 0xc1)                           # mov eax, ecx
+    c.jmp(site["source"])
+    c.label("line_end")
+    c.raw(0xc3)                                 # ret
+
+    # eax = a jump: eax = the label it goes to, or 0
+    site["target"] = c.here()
+    c.raw(0x80, 0x78, 0x08, 0x11)               # cmp byte ptr [eax+8], 11h
+    c.short_jump(0x75, "no_target")             # jne
+    c.raw(0x8b, 0x40, 0x1c)                     # mov eax, [eax+1Ch]    ; the operand
+    c.raw(0x80, 0x78, 0x08, 0x04)               # cmp byte ptr [eax+8], 4
+    c.short_jump(0x75, "no_target")             # jne
+    c.raw(0x8b, 0x40, 0x14)                     # mov eax, [eax+14h]    ; its symbol
+    c.raw(0x8b, 0x40, 0x30)                     # mov eax, [eax+30h]    ; the label
+    c.raw(0xc3)                                 # ret
+    c.label("no_target")
+    c.raw(0x33, 0xc0)                           # xor eax, eax
+    c.raw(0xc3)                                 # ret
+
+    # eax = a label: prints " L<n>@<line>", or " -" for none
+    site["block"] = c.here()
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "no_block")              # je
+    c.raw(0x80, 0x78, 0x08, 0x1a)               # cmp byte ptr [eax+8], 1Ah
+    c.short_jump(0x75, "no_block")              # jne
+    c.raw(0x56)                                 # push esi
+    c.raw(0x8b, 0xf0)                           # mov esi, eax
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]        ; from the instruction after it
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax              ; its first line
+    c.raw(0x8b, 0x46, 0x18)                     # mov eax, [esi+18h]    ; its symbol
+    c.raw(0xff, 0x70, 0x28)                     # push [eax+28h]        ; its number
+    log(fmt_block, 2)
+    c.raw(0x5e)                                 # pop esi
+    c.raw(0xc3)                                 # ret
+    c.label("no_block")
+    log(fmt_none, 0)
+    c.raw(0xc3)                                 # ret
+
+    # eax = a label: eax = the first instruction after it
+    site["first"] = c.here()
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "first_end")             # je
+    c.label("first_loop")
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "first_end")             # je
+    c.raw(0xf6, 0x40, 0x09, 0x01)               # test byte ptr [eax+9], 1
+    c.short_jump(0x74, "first_loop")            # je
+    c.label("first_end")
+    c.raw(0xc3)                                 # ret
+
+    # eax = a jump: prints the block it goes to
+    site["to"] = c.here()
+    c.call(site["target"])
+    c.jmp(site["block"])
+
+    # the labels in the order they are, [esp+4] = il, regs or final
+    site["order"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("order_done")
+    function_name()
+    c.raw(0xff, 0x74, 0x24, 0x24)               # push [esp+24h]        ; il, regs or final: past pushad and ret
+    c.raw(0x50)                                 # push eax
+    log(fmt_order, 2)
+    c.raw(0xa1); c.abs(VC6_CURRENT_FUNCTION)    # mov eax, [function]
+    c.raw(0x8b, 0x40, 0x08)                     # mov eax, [eax+8]
+    c.raw(0x8b, 0x48, 0x04)                     # mov ecx, [eax+4]
+    c.raw(0x8b, 0x79, 0x20)                     # mov edi, [ecx+20h]    ; the exit
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.raw(0x8b, 0x58, 0x1c)                     # mov ebx, [eax+1Ch]    ; the entry
+    c.label("order_loop")
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "order_end")             # je
+    c.raw(0x80, 0x7b, 0x08, 0x1a)               # cmp byte ptr [ebx+8], 1Ah
+    c.short_jump(0x75, "order_next")            # jne
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    c.call(site["block"])
+    c.label("order_next")
+    c.raw(0x3b, 0xdf)                           # cmp ebx, edi
+    c.short_jump(0x74, "order_end")             # je
+    c.raw(0x8b, 0x1b)                           # mov ebx, [ebx]
+    c.short_jump(0xeb, "order_loop")
+    c.label("order_end")
+    log(newline, 0)
+    c.label("order_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc2, 0x04, 0x00)                     # ret 4
+
+    def set_laying_out(value):
+        c.raw(0xc7, 0x05); c.abs(laying_out); c.raw(value, 0, 0, 0)    # mov [laying_out], value
+
+    site["order_il"] = c.here()
+    c.raw(0x68); c.abs(il)                      # push "il"
+    c.call(site["order"])
+    set_laying_out(1)
+    c.jmp(VC6_OPTIMISER)
+    site["order_regs"] = c.here()
+    c.raw(0x68); c.abs(regs)                    # push "regs"
+    c.call(site["order"])
+    set_laying_out(2)
+    c.jmp(VC6_AFTER_REGS)
+    site["order_final"] = c.here()
+    set_laying_out(0)
+    c.raw(0x68); c.abs(final)                   # push "final"
+    c.call(site["order"])
+    c.jmp(VC6_FINISH)
+
+    # ebp = a label, edi = another: ZF if the same instruction follows both (eax and ecx kept)
+    site["moved"] = c.here()
+    c.raw(0x50)                                 # push eax
+    c.raw(0x51)                                 # push ecx
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.call(site["first"])
+    c.raw(0x8b, 0xc8)                           # mov ecx, eax
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["first"])
+    c.raw(0x3b, 0xc1)                           # cmp eax, ecx
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0x58)                                 # pop eax
+    c.raw(0xc3)                                 # ret
+
+    # retarget: [esp] = who calls, ecx = a jump, edx = the label it's to go to
+    site["retarget"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("retarget_done")
+    c.raw(0x83, 0x3d); c.abs(laying_out); c.raw(0x00)  # cmp [laying_out], 0
+    c.short_jump(0x74, "retarget_done")         # je
+    c.raw(0x8b, 0x74, 0x24, 0x18)               # mov esi, [esp+18h]    ; pushad's ecx: the jump
+    c.raw(0x8b, 0x7c, 0x24, 0x14)               # mov edi, [esp+14h]    ; pushad's edx: the new label
+    c.raw(0x80, 0x7e, 0x08, 0x11)               # cmp byte ptr [esi+8], 11h
+    c.short_jump(0x75, "retarget_done")         # jne
+    c.raw(0x80, 0x7f, 0x08, 0x1a)               # cmp byte ptr [edi+8], 1Ah
+    c.short_jump(0x75, "retarget_done")         # jne
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["target"])
+    c.raw(0x3b, 0xc7)                           # cmp eax, edi
+    c.short_jump(0x74, "retarget_done")         # je
+    c.raw(0x8b, 0xe8)                           # mov ebp, eax          ; the old label
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x44, 0x24, 0x24)               # mov eax, [esp+24h]    ; who calls: past pushad and one
+    c.raw(0x3d); c.raw(*struct.pack("<I", VC6_MOVE_REFS))  # cmp eax, VC6_MOVE_REFS
+    c.short_jump(0x75, "retarget_caller")       # jne
+    c.raw(0x8b, 0x44, 0x24, 0x34)               # mov eax, [esp+34h]    ; who called that
+    c.raw(0x3d); c.raw(*struct.pack("<I", VC6_DROP_LABEL))  # cmp eax, VC6_DROP_LABEL
+    c.short_jump(0x75, "retarget_caller")       # jne
+    c.raw(0x8b, 0x44, 0x24, 0x3c)               # mov eax, [esp+3Ch]    ; and who called that
+    c.label("retarget_caller")
+    c.raw(0xbb); c.abs(callers)                 # mov ebx, callers
+    c.label("retarget_find")
+    c.raw(0x8b, 0x0b)                           # mov ecx, [ebx]
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "retarget_unknown")      # je
+    c.raw(0x3b, 0xc8)                           # cmp ecx, eax
+    c.short_jump(0x74, "retarget_known")        # je
+    c.raw(0x83, 0xc3, 0x0c)                     # add ebx, 0Ch
+    c.short_jump(0xeb, "retarget_find")
+    c.label("retarget_known")
+    c.raw(0xf6, 0x43, 0x08, 0x02)               # test byte ptr [ebx+8], 2
+    c.short_jump(0x74, "retarget_moves")        # je
+    c.call(site["moved"])
+    c.short_jump(0x74, "retarget_skip")         # je: the same code
+    c.label("retarget_moves")
+    c.raw(0x83, 0x3d); c.abs(laying_out); c.raw(0x01)  # cmp [laying_out], 1
+    c.short_jump(0x75, "retarget_now")          # jne
+    c.raw(0xf6, 0x43, 0x08, 0x01)               # test byte ptr [ebx+8], 1
+    c.short_jump(0x75, "retarget_now")          # jne
+    c.label("retarget_skip")
+    c.raw(0x58)                                 # pop eax               ; the line
+    c.short_jump(0xeb, "retarget_done")
+    c.label("retarget_now")
+    c.raw(0xff, 0x73, 0x04)                     # push [ebx+4]
+    c.raw(0xbb); c.abs(fmt_retarget)            # mov ebx, fmt
+    c.short_jump(0xeb, "retarget_print")
+    c.label("retarget_unknown")
+    c.call(site["moved"])
+    c.short_jump(0x74, "retarget_skip")         # je: the same code
+    c.raw(0x83, 0x3d); c.abs(laying_out); c.raw(0x01)  # cmp [laying_out], 1
+    c.short_jump(0x74, "retarget_skip")         # je
+    c.raw(0x50)                                 # push eax
+    c.raw(0xbb); c.abs(fmt_caller)              # mov ebx, fmt
+    c.label("retarget_print")
+    c.raw(0x89, 0x1d); c.abs(chosen)            # mov [chosen], ebx
+    function_name()
+    c.raw(0x50)                                 # push eax
+    c.raw(0xff, 0x35); c.abs(chosen)            # push [chosen]
+    c.call(vc6_site["log"])
+    c.raw(0x83, 0xc4, 0x10)                     # add esp, 10h
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.call(site["block"])
+    log(fmt_arrow, 0)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["block"])
+    log(newline, 0)
+    c.label("retarget_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0x56)                                 # what was here: push esi
+    c.raw(0x8b, 0xf1)                           # mov esi, ecx
+    c.raw(0x80, 0x7e, 0x08, 0x11)               # cmp byte ptr [esi+8], 11h
+    c.jmp(VC6_RETARGET_BACK)
+
+    # a merge: [esp+4] = the rule, then pushad's registers: ecx = the first instruction deleted, edx = the one after the
+    # last, which is kept (in a tail, the jump, which goes to the other copy)
+    site["merge"] = c.here()
+    c.raw(0x8b, 0x74, 0x24, 0x20)               # mov esi, [esp+20h]    ; pushad's ecx
+    c.raw(0x8b, 0x7c, 0x24, 0x1c)               # mov edi, [esp+1Ch]    ; pushad's edx
+    c.raw(0x33, 0xed)                           # xor ebp, ebp          ; how many instructions
+    c.raw(0x33, 0xdb)                           # xor ebx, ebx          ; the first line
+    c.raw(0x33, 0xd2)                           # xor edx, edx          ; the last
+    c.label("merge_loop")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "merge_counted")         # je
+    c.raw(0x3b, 0xf7)                           # cmp esi, edi
+    c.short_jump(0x74, "merge_counted")         # je
+    c.raw(0xf6, 0x46, 0x09, 0x01)               # test byte ptr [esi+9], 1   ; an instruction
+    c.short_jump(0x74, "merge_lines")           # je
+    c.raw(0x45)                                 # inc ebp
+    c.label("merge_lines")
+    c.raw(0x0f, 0xb7, 0x46, 0x10)               # movzx eax, word ptr [esi+10h]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "merge_next")            # je
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x75, "merge_last")            # jne
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax
+    c.label("merge_last")
+    c.raw(0x8b, 0xd0)                           # mov edx, eax
+    c.label("merge_next")
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "merge_loop")
+    c.label("merge_counted")
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    c.call(site["source"])
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax
+    c.raw(0x8b, 0xc2)                           # mov eax, edx
+    c.call(site["source"])
+    c.raw(0x8b, 0xd0)                           # mov edx, eax
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax              ; the kept instruction's line
+    c.raw(0x52)                                 # push edx
+    c.raw(0x53)                                 # push ebx
+    c.raw(0x55)                                 # push ebp
+    c.raw(0xff, 0x74, 0x24, 0x14)               # push [esp+14h]        ; the rule: ret, then four
+    function_name()
+    c.raw(0x50)                                 # push eax
+    log(fmt_merge, 6)
+    c.raw(0xc3)                                 # ret
+
+    for at, rule, kept, label in VC6_MERGES:
+        site["merge", at] = c.here()
+        c.raw(0x60)                             # pushad
+        skip_without_log("merged_" + hex(at))
+        c.raw(0x68); c.abs(names[rule])         # push rule
+        c.call(site["merge"])
+        c.raw(0x83, 0xc4, 0x04)                 # add esp, 4
+        if label is None:
+            c.raw(0x8b, 0x44, 0x24, 0x14)       # mov eax, [esp+14h]    ; pushad's edx: the jump kept
+            c.call(site["to"])
+        else:
+            c.raw(0x8b, 0x44, 0x24, label)      # mov eax, [esp+label]
+            c.call(site["block"])
+        if kept:
+            c.raw(0x8b, 0x84, 0x24); c.raw(*struct.pack("<I", kept))  # mov eax, [esp+kept]
+            c.call(site["line"])
+            c.raw(0x50)                         # push eax
+            log(fmt_kept, 1)
+        if at == VC6_TAIL_SWAPPED:
+            c.raw(0x8b, 0x44, 0x24, 0x64)       # mov eax, [esp+64h]    ; [esp+40h] there, past pushad and ret
+            c.raw(0xff, 0x30)                   # push [eax]
+            log(fmt_swapped, 1)
+        log(newline, 0)
+        c.label("merged_" + hex(at))
+        c.raw(0x61)                             # popad
+        c.jmp(VC6_DELETE_RANGE)
+
+    # pull: esi = a jmp, ebp = its label, whose block comes after the jmp, which goes
+    site["pull"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("pull_done")
+    head(fmt_pull)
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.call(site["block"])
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    log(fmt_after, 1)
+    c.label("pull_done")
+    c.raw(0x61)                                 # popad
+    c.jmp(VC6_MOVE_RANGE)
+
+    # invert: esi = jcc L1, edi = the jmp L2 after it: jcc becomes the opposite to L2 and the jmp goes to L1
+    site["invert"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("invert_done")
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    function_name()
+    c.raw(0x50)                                 # push eax
+    log(fmt_invert, 2)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["to"])
+    log(fmt_to, 0)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["to"])
+    log(newline, 0)
+    c.label("invert_done")
+    c.raw(0x61)                                 # popad
+    c.jmp(VC6_INVERT_JUMP)
+
+    # move: ecx = a jmp, edx = its label, whose block is put after it
+    site["move"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("move_done")
+    c.raw(0x8b, 0x74, 0x24, 0x18)               # mov esi, [esp+18h]    ; pushad's ecx
+    c.raw(0x8b, 0x7c, 0x24, 0x14)               # mov edi, [esp+14h]    ; pushad's edx
+    head(fmt_move)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["block"])
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    log(fmt_after, 1)
+    c.label("move_done")
+    c.raw(0x61)                                 # popad
+    c.jmp(VC6_INSERT_AFTER)
+
+    # copy: ebx = the cost of the block, eax = /O2, ebp = its label, [esp+14h] = the jmp to it
+    site["copy"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("copy_done")
+    head(fmt_copy)
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.call(site["block"])
+    c.raw(0x8b, 0x44, 0x24, 0x1c)               # mov eax, [esp+1Ch]    ; pushad's eax: /O2
+    c.raw(0xf7, 0xd8)                           # neg eax
+    c.raw(0x1b, 0xc0)                           # sbb eax, eax
+    c.raw(0x83, 0xe0, 0x12)                     # and eax, 12h
+    c.raw(0x83, 0xc0, 0x02)                     # add eax, 2            ; the limit: 20, or 2
+    c.raw(0xb9); c.abs(yes)                     # mov ecx, "copied"
+    c.raw(0x3b, 0xd8)                           # cmp ebx, eax
+    c.short_jump(0x7e, "copy_cheap")            # jle
+    c.raw(0xb9); c.abs(no)                      # mov ecx, "kept"
+    c.label("copy_cheap")
+    c.raw(0x51)                                 # push ecx
+    c.raw(0x6a, 0x00)                           # push 0                ; no rule against calls
+    c.raw(0x50)                                 # push eax
+    c.raw(0x53)                                 # push ebx
+    c.raw(0x8b, 0x44, 0x24, 0x44)               # mov eax, [esp+44h]    ; the jmp: 34h past pushad, past four
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    log(fmt_cost, 5)
+    c.label("copy_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0xf7, 0xd8)                           # what was here: neg eax
+    c.raw(0x1b, 0xc0)                           # sbb eax, eax
+    c.raw(0x83, 0xe0, 0x12)                     # and eax, 12h
+    c.jmp(VC6_COPY_BACK)
+    c.finish()
+    return c, site
+
+
+def patch_blocks_vc6(image, vc6_site):
+    """VC6's block layout hooks, in a section of their own (.c2blk): says where."""
+    va = add_section(image, b".c2blk", VC6_BLOCKS_SIZE)
+    c, site = build_blocks_vc6(va, vc6_site)
+    if len(c.b) > VC6_BLOCKS_SIZE:
+        sys.exit("VC6's block layout hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(c.b)] = c.b
+
+    def call(va, target, hook):
+        image.jump(va, 0xe8, hook, b"\xe8" + struct.pack("<i", target - va - 5))
+
+    for at, _, _, _ in VC6_MERGES:
+        call(at, VC6_DELETE_RANGE, site["merge", at])
+    call(VC6_PULL, VC6_MOVE_RANGE, site["pull"])
+    call(VC6_INVERT, VC6_INVERT_JUMP, site["invert"])
+    call(VC6_MOVE, VC6_INSERT_AFTER, site["move"])
+    call(VC6_ORDER_IL, VC6_OPTIMISER, site["order_il"])
+    call(VC6_ORDER_REGS, VC6_AFTER_REGS, site["order_regs"])
+    call(VC6_ORDER_FINAL, VC6_FINISH, site["order_final"])
+    image.jump(VC6_RETARGET, 0xe9, site["retarget"], b"\x56\x8b\xf1\x80\x7e\x08\x11")
+    image.jump(VC6_COPY, 0xe9, site["copy"], b"\xf7\xd8\x1b\xc0\x83\xe0\x12")
+    image.add_relocations(c.fix)
+    return f"block layout hooks {len(c.b):x} bytes at {va:x}"
+
+
 def patch_vc6(data):
     image = Image(data)
     # a section for the hooks, code and data, after the last
@@ -3029,7 +3591,8 @@ def patch_vc6(data):
     jump(VC6_INLINE_DONE, 0xe9, site["inlined"], b"\x85\xc0\x8b\xcb\x74\xb9")
     image.add_relocations(cave.fix)
     order_done = patch_order_vc6(image, site)
-    return f"{len(cave.b):x} bytes of hooks at {VC6_SECTION:x}, {order_done}"
+    blocks_done = patch_blocks_vc6(image, site)
+    return f"{len(cave.b):x} bytes of hooks at {VC6_SECTION:x}, {order_done}, {blocks_done}"
 
 
 def main():

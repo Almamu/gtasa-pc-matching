@@ -494,10 +494,116 @@ void CCarAI::MellowOutChaseSpeed(CVehicle *pVehicle)
         pVehicle->AutoPilot.CruiseSpeed = MIN(pVehicle->AutoPilot.CruiseSpeed, 10);
 }
 
+void CCarAI::TellCarToRamOtherCar(CVehicle *pOurVehicle, CVehicle *pTargetVehicle)
+{
+    pOurVehicle->AutoPilot.pTargetEntity = pTargetVehicle;
+    pTargetVehicle->RegisterReference(&pOurVehicle->AutoPilot.pTargetEntity);
+
+    CCarCtrl::JoinCarWithRoadSystem(pOurVehicle);
+    pOurVehicle->AutoPilot.Mission = CAutoPilot::MISSION_RAMCAR_FARAWAY;
+
+    pOurVehicle->SetEngineOn(true);
+    pOurVehicle->AutoPilot.CruiseSpeed = MAX(pOurVehicle->AutoPilot.CruiseSpeed, 6);
+}
+
+void CCarAI::TellCarToBlockOtherCar(CVehicle *pOurVehicle, CVehicle *pTargetVehicle)
+{
+    pOurVehicle->AutoPilot.pTargetEntity = pTargetVehicle;
+    pTargetVehicle->RegisterReference(&pOurVehicle->AutoPilot.pTargetEntity);
+
+    CCarCtrl::JoinCarWithRoadSystem(pOurVehicle);
+    pOurVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKCAR_FARAWAY;
+
+    pOurVehicle->SetEngineOn(true);
+    pOurVehicle->AutoPilot.CruiseSpeed = MAX(pOurVehicle->AutoPilot.CruiseSpeed, 6);
+}
+
+void CCarAI::TellCarToFollowOtherCar(CVehicle *pOurVehicle, CVehicle *pTargetVehicle, float FollowDistance)
+{
+    pOurVehicle->AutoPilot.pTargetEntity = pTargetVehicle;
+    pTargetVehicle->RegisterReference(&pOurVehicle->AutoPilot.pTargetEntity);
+
+    CCarCtrl::JoinCarWithRoadSystem(pOurVehicle);
+    pOurVehicle->AutoPilot.Mission = CAutoPilot::MISSION_FOLLOWCAR_FARAWAY;
+
+    pOurVehicle->SetEngineOn(true);
+    pOurVehicle->AutoPilot.CruiseSpeed = MAX(pOurVehicle->AutoPilot.CruiseSpeed, 6);
+    pOurVehicle->AutoPilot.FollowCarDistance = FollowDistance;
+}
+
+Int8 CCarAI::FindPoliceCarMissionForWantedLevel()
+{
+    switch (FindPlayerWanted(-1)->m_WantedLevel)
+    {
+    // PC tests each level as Android's WANTED_LEVEL3 does (`setl` in all three)
+    case WANTED_LEVEL2:
+        if ((CGeneral::GetRandomNumber() & 3) < 3)
+            return CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
+        return CAutoPilot::MISSION_RAMPLAYER_FARAWAY;
+    case WANTED_LEVEL3:
+        if ((CGeneral::GetRandomNumber() & 3) < 2)
+            return CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
+        return CAutoPilot::MISSION_RAMPLAYER_FARAWAY;
+    case WANTED_LEVEL4:
+    case WANTED_LEVEL5:
+    case WANTED_LEVEL6:
+        if ((CGeneral::GetRandomNumber() & 3) < 1)
+            return CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
+        return CAutoPilot::MISSION_RAMPLAYER_FARAWAY;
+    // PC's jump table starts at WANTED_CLEAN, so these two are cases of their own
+    case WANTED_CLEAN:
+    case WANTED_LEVEL1:
+        return CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
+    default:
+        return CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
+    }
+}
+
 // Inlined into UpdateCarAI, which is all this definition is here for; its out-of-line copy is 41ca40
 Int8 CCarAI::FindPoliceBikeMissionForWantedLevel()
 {
     return CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY;
+}
+
+Int8 CCarAI::FindPoliceBoatMissionForWantedLevel()
+{
+    switch (FindPlayerWanted(-1)->m_WantedLevel)
+    {
+    default:
+        if (FindPlayerVehicle(-1, false))
+            return CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
+        return CAutoPilot::MISSION_BOAT_CIRCLEPLAYER;
+    case WANTED_LEVEL2:
+    case WANTED_LEVEL3:
+    case WANTED_LEVEL4:
+    case WANTED_LEVEL5:
+    case WANTED_LEVEL6:
+        if (FindPlayerVehicle(-1, false))
+            return CAutoPilot::MISSION_BOAT_ATTACKPLAYER;
+        return CAutoPilot::MISSION_BOAT_CIRCLEPLAYER;
+    }
+}
+
+Int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle)
+{
+    switch (FindPlayerWanted(-1)->m_WantedLevel)
+    {
+    case WANTED_CLEAN:
+        return CGeneral::GetRandomNumberInRange(12.0f, 16.0f);
+    case WANTED_LEVEL1:
+        return 25;
+    case WANTED_LEVEL2:
+        return 34;
+    case WANTED_LEVEL3:
+        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 0.9f;
+    case WANTED_LEVEL4:
+        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 1.2f;
+    case WANTED_LEVEL5:
+        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 1.25f;
+    case WANTED_LEVEL6:
+        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 1.3f;
+    }
+    return 0;
 }
 
 void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)

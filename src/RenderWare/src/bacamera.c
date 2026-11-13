@@ -87,6 +87,14 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 }
 
 /* A draft, compiled in the matching build too (see the declarations above) */
+/* (rwop) 25 -> 11 bytes with the SDK's RwCameraGetNearClipPlane for the near plane in the loop: its bracket makes one
+   more of VC6's temporaries, which renumbers the corners' address temporaries by one (VC6's commute log). Plane 0's
+   products are of [tv<n>+0] reads, ranked by n mod 4: at.x/y/z are tv1409/1415/1421, corner 4's x/y/z tv1570/1563/1580
+   (1571/1564/1581 with the getter). With the getter z is right; x needs corner.x's number at 0 mod 4 (or a tie with
+   at.x first) where y needs corner.y's at 3 mod 4, so no uniform shift of the corners gives both, and the sum's x and y
+   terms still come the wrong way round, as do plane 3's first two terms. The far plane's getter too, or any other
+   count of extra brackets at those two sites (0 to 6), is worse (25 to 52). Each plane's RwV3dDotProduct with its
+   arguments swapped (up to three at once), plane 0's written out flat or through plane 0's normal: no better */
 /* (rw6a) Planes 0 and 1's statements in every order (normal, distance, closest flags) and the closest flags ahead of
    the distance in planes 2-5: none better than this order */
 /* (rw3b) A per-site search over every RwV3dDotProduct here (all six term orders, three bracket shapes, operands
@@ -130,7 +138,7 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera)
 
         RwV3dSub(&vTmp, &frustumCorners[i], &vCOP);
         RwV3dAdd(&frustumCorners[i], &vCOP, &cameraLTM->pos);
-        RwV3dIncrementScaled(&frustumCorners[i], &vTmp, camera->nearPlane);
+        RwV3dIncrementScaled(&frustumCorners[i], &vTmp, RwCameraGetNearClipPlane(camera));
         RwV3dAdd(farCorner, &vCOP, &cameraLTM->pos);
         RwV3dIncrementScaled(farCorner, &vTmp, camera->farPlane);
     }
@@ -315,6 +323,16 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera)
  * RwV3dDotProduct(&vVector, &cameraLTM->pos) before the x term (and the at/pos dot's terms the other way round), where
  * the original takes x first. Swapping the dot product's operands, writing it out flat or bracketed, the sums' order,
  * the camera getters (RwCameraGetViewOffset) and other scale forms didn't move the dot products. */
+/* (rwop) 33 -> 23 bytes, the first difference from +6c to +10c, with a second pair of brackets round viewOffset.x.
+   VC6's commute log: the dot products' terms are products of [tv<n>+0] reads, ranked by n mod 4, and LTM->at's
+   address temporaries (tv353/360/367 for x/y/z) are made at the first RwV3dIncrementScaled and pos's (tv386/379/396)
+   at pos.x's dot. pos.x's dot needs pos.x's number above pos.y's (vVector.y's $8 beats vVector.x's $6 on a tie), and
+   pos.z's dot then needs at's numbers moved by one as well: one more bracket pair ahead of the first
+   RwV3dIncrementScaled does both. Pairs round recipViewWindow.x and viewOffset.x in every count from 0 to 3 each (and
+   0 to 2 round viewOffset.y): only 1 + 2 or 2 + 1 there gives the original's operand order everywhere, and 0 + 3 moves
+   the -0.5f multiply. Left: the original issues RwMatrixOptimize's push 0 and push ecx among pos.z's loads and one
+   fstp st(0) a store earlier. pos.z computed ahead of right.z, up.z or at.z, &camera->viewMatrix, RwCameraGetViewMatrix
+   or 0 for NULL in the call, pos.z's dot bracketed or its arguments swapped: no better */
 static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 {
     RwReal scale;
@@ -324,7 +342,7 @@ static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 
     scale = (camera->recipViewWindow.x) * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->right, scale);
-    scale = -((camera->viewOffset.x) * scale);
+    scale = -(((camera->viewOffset.x)) * scale);
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.x = vVector.x;

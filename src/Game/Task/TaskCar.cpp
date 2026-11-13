@@ -3366,25 +3366,12 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour. `_iTargetDoor` gets ebp (ebx=600: a
-// range with only ebx free kept it); the original has it in ebx, so that ebx-only range came later or not at all
-// [50/230]
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: reading m_bopStartTime before StartBopping (23 normalised instructions
-// against 48) and setting m_isArmBopActive before BlendAnimation (37) score closer, but the first changes meaning and
-// the original stores the flag after the call.
-// (gp3a, 2026-11-12) On current main this draft is 52 normalised instructions off, not just the register swap below:
-// `canDoArmBop = true;` set at the top of the car arm and in an `else` (declared without a value) brings it back to the
-// 16 of the ebx/ebp swap (not kept, as it isn't natural). Also tried: Android's single initialisation split, the
-// non-car test first, and statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm
-// swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes).
-// Compiled in the matching build too, though it's a draft: it's what emits the file's copies of
-// CVehicleAnimGroup::UseTruckDriveAnims and CVehicleAnimGroupData::UseTruckDriveAnims (639fb0, 639fe0). Its asm stays
-// what's linked.
-// Draft: same size and instructions, but tapAnimId and pArmAnim come out in each other's registers (ebx and ebp), which
-// moves the reload of tapAnimId for BlendAnimation. Tried: int32/uint32/int16 tapAnimId, a ternary or if/else for it,
-// bool for canDoArmBop, declaring pArmAnim first, and three forms of the frame selection
-// (nearmiss3: Android's text, 1 to 7 valued dead locals and the parentheses search changed nothing)
+// The three door tests each have their own `canDoArmBop = false;` (Android joins them with `||`): register allocation
+// runs before cross-jumping merges the three copies into one, so each copy's references count, and only this split
+// gives iTargetDoor ebx and tapAnimId/pArmAnim the original's registers (one body, 1+2 and 2+1 are 230 bytes off). The
+// zDiff tests give the same code joined or split
+// It's what emits the file's copies of CVehicleAnimGroup::UseTruckDriveAnims and
+// CVehicleAnimGroupData::UseTruckDriveAnims (639fb0, 639fe0).
 // Taps an arm out of the window to the beat, for a ped that isn't the player; rain closes the windows
 void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float distSqr)
 {
@@ -3427,9 +3414,11 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float dist
                 if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
                 {
                     const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*m_pTargetVehicle, *pPed);
-                    if (((CAutomobile *)m_pTargetVehicle)->Damage.GetDoorStatus(iTargetDoor) > DT_DOOR_INTACT ||
-                        CCarEnterExit::CarHasDoorToClose(*m_pTargetVehicle, iTargetDoor) ||
-                        !m_pTargetVehicle->CanPedLeanOut(pPed))
+                    if (((CAutomobile *)m_pTargetVehicle)->Damage.GetDoorStatus(iTargetDoor) > DT_DOOR_INTACT)
+                        canDoArmBop = false;
+                    else if (CCarEnterExit::CarHasDoorToClose(*m_pTargetVehicle, iTargetDoor))
+                        canDoArmBop = false;
+                    else if (!m_pTargetVehicle->CanPedLeanOut(pPed))
                         canDoArmBop = false;
 
                     CVector armPos = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pTargetVehicle->GetModelIndex()))

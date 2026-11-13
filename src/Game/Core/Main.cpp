@@ -28,6 +28,20 @@ inline void CCamera::UpdateViewMatrix()
     m_viewMatrix.Update();
 }
 
+// CTimeCycle's inlines (Android's TimeCycle.h), defined where their copies are (53d550-53d570)
+inline void CTimeCycle::SetFogRed(uint16 Fog)
+{
+    m_CurrentColours.m_nSkyBottomRed = Fog;
+}
+inline void CTimeCycle::SetFogGreen(uint16 Fog)
+{
+    m_CurrentColours.m_nSkyBottomGreen = Fog;
+}
+inline void CTimeCycle::SetFogBlue(uint16 Fog)
+{
+    m_CurrentColours.m_nSkyBottomBlue = Fog;
+}
+
 // a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
 #define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
@@ -1010,9 +1024,9 @@ void Idle(void *param)
 
         if (CWeather::LightningFlash)
         {
-            CTimeCycle::m_CurrentColours.m_nSkyBottomRed = 255;
-            CTimeCycle::m_CurrentColours.m_nSkyBottomGreen = 255;
-            CTimeCycle::m_CurrentColours.m_nSkyBottomBlue = 255;
+            CTimeCycle::SetFogRed(255);
+            CTimeCycle::SetFogGreen(255);
+            CTimeCycle::SetFogBlue(255);
             if (!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
                 return;
         }

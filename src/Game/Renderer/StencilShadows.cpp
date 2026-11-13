@@ -693,13 +693,12 @@ CVector *pointOut;
 // Also tried (n5a): 0 to 8 valued-local probes, a matrix reference instead of the pointer, the globals pointIn and
 // pointOut read directly (that gives the original's size, 0x7e0, but more registers differ), the two early tests
 // joined, the collision model through a reference, and the owner read at each use: none moves pEntity out of ebp
-/* The cross product. The PC has it as a CVector member (70f890), which stays in asm: a member CVector doesn't have
-   yet, even only declared, moves registers around in CAEPoliceScannerAudioEntity::PlayLoadedDialogue */
-inline void FromCross(CVector &out, const CVector &a, const CVector &b)
+// Android's CVector member; its copy (70f890) is at the head of this file's run
+inline void CVector::FromCross(const CVector &a, const CVector &b)
 {
-    out.x = a.y * b.z - a.z * b.y;
-    out.y = a.z * b.x - a.x * b.z;
-    out.z = a.x * b.y - a.y * b.x;
+    x = a.y * b.z - a.z * b.y;
+    y = a.z * b.x - a.x * b.z;
+    z = a.x * b.y - a.y * b.x;
 }
 
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
@@ -816,7 +815,7 @@ bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
         CVector vecAC = vecC - vecA;
         CVector vecNormal;
 
-        FromCross(vecNormal, vecAB, vecAC);
+        vecNormal.FromCross(vecAB, vecAC);
 
         if (DotProduct(vecNormal, vecLocalLight) >= 0.0f)
         {
@@ -929,7 +928,7 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
         CVector vecAC = vecC - vecA;
         CVector vecNormal;
 
-        FromCross(vecNormal, vecAB, vecAC);
+        vecNormal.FromCross(vecAB, vecAC);
 
         if (DotProduct(vecNormal, vecLocalLight) >= 0.0f)
         {

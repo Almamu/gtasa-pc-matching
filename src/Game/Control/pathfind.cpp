@@ -260,15 +260,6 @@ void CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node)
 {
 }
 
-// FAKEMATCH (#1503): the byte loads, `shr al, 1` and `and al, 1` (which Steam's VC10 build has too) are a bitfield's, so
-// the PC source reads the adjacent node flags as bits of a struct, not as Android's UInt8 and ANFLAG_ mask. The struct and
-// its name are ours, and the header keeps Android's type, as the other functions using it match with it.
-struct tAdjNodeFlagBits
-{
-    UInt8 bCrossesRoad : 1;
-    UInt8 bTrafficLight : 1;
-};
-
 // Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
 bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
 {
@@ -281,9 +272,12 @@ bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
     {
         if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
         {
-            // FAKEMATCH (#1503): the cast to the bitfield struct
-            return ((tAdjNodeFlagBits *)pAdjacentNodesFlags[Node1.GetRegion()])[FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours]
-                .bTrafficLight;
+            // Android returns the mask (`!= 0`, a test); `? true : false` gives the byte load, `shr al, 1` and `and al, 1`
+            // that both compilers make (#1503)
+            return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
+                           ANFLAG_TRAFFICLIGHT
+                       ? true
+                       : false;
         }
     }
     return false;
@@ -301,9 +295,11 @@ bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
     {
         if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
         {
-            // FAKEMATCH (#1503): the cast to the bitfield struct
-            return ((tAdjNodeFlagBits *)pAdjacentNodesFlags[Node1.GetRegion()])[FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours]
-                .bCrossesRoad;
+            // `? true : false` as in TestForPedTrafficLight (#1503)
+            return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
+                           ANFLAG_CROSSESROAD
+                       ? true
+                       : false;
         }
     }
     return false;

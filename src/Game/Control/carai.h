@@ -23,6 +23,8 @@ public:
     static void UpdateCarAI(CVehicle *pVehicle);
     static void MakeWayForCarWithSiren(CVehicle *pVehicleWithSiren);
     static float GetCarToParkAtCoors(CVehicle *pVehicle, CVector *pTargetCoors);
+    static void TellCarToRamOtherCar(CVehicle *pOurVehicle, CVehicle *pTargetVehicle);
+    static void TellCarToBlockOtherCar(CVehicle *pOurVehicle, CVehicle *pTargetVehicle);
     static void TellCarToFollowOtherCar(CVehicle *pOurVehicle, CVehicle *pTargetVehicle, float FollowDistance);
     static void AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePassenger);
     static Int8 FindPoliceCarMissionForWantedLevel();

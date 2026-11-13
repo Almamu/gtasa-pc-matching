@@ -16,28 +16,13 @@ static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 /* _rwMatrixSetMultFn to RwMatrixOptimize (7f12c0-7f189f) are this file's in Android, though config/functions.csv lists them
  * under baframe.cpp (#361). */
 
-/* MatrixMultiply's a draft, so this is its label for the matching build */
-void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
-
-#ifdef NONMATCHING
-/* VC6 log (rwl2, with #2254's operand-order lines): operand order. A leaf with the original's three pointer
-   registers and no inlining; what differed is which operand of a product VC6 loads first, decided by rank: at.x's last
-   product was [tv464] (matA->at.x, rank 1.0007) against [_matB$$1] (matB->right.x, 1.2007), so matB came first. One
-   operand bracketed outranks the bare one (2.xxxx), and a greedy search over bracketing either operand of each of the
-   36 products (first difference as late as possible, then fewest differing lines) took it from 22 lines by nd.py to 6,
-   with the nine single-operand brackets below. Left: pos's middle products (matA->pos.y * matB->up.x/y/z) load
-   matB->up first; bracketing any of them (26 combinations) makes it 10 to 16. The brackets would be FAKEMATCH-style
-   (#1937) if it matched. */
-/* (rw5a) A batched per-element search (six term orders, three groupings, each product bare, (a * b) or
-   ((a) * (b)), operands swapped; 10368 forms for up.y alone) finds nothing below the 22 instructions below: up.y and
-   up.z don't react to their own statement's form at all. */
-/* 89 bytes differ, in which operand of each multiply the x87 code loads first. static in the SDK, but the matching
-   functions here need its label. Still 89 under VC6 (#1832): the source's order of each sum's terms and of each
-   product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help.
-   Bracketing each product and choosing each element's term order (a per-element search over orders, bracket shapes and
-   operand swaps) takes it to 32 bytes, below: up.y and up.z still add the z product before the x one, at's x products
-   load matB first and pos.y/pos.z keep their order */
-void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
+/* FAKEMATCH (#2275): the brackets. Every product's operands and every sum's terms are sorted by VC6 (its commute log):
+ * a bracketed operand or term is a tree and goes first, and bare reads go by the numbers of VC6's own address
+ * temporaries mod 4, with ties in the order of an earlier sort. No one form for all twelve elements gives the
+ * original's orders (64 bytes off at best, with every product bracketed and (x + z) + y); these brackets were found
+ * element by element, zsrv's rwl2 the first nine and a search for the furthest matching prefix the position's.
+ * Android's text has every product bare, and the position as matB->pos + (x + y + z). */
+static void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
     dstMat->right.x = ((matA->right.x * matB->right.x) + (matA->right.z * matB->at.x)) + (matA->right.y * matB->up.x);
     dstMat->right.y = matA->right.x * matB->right.y + matA->right.y * matB->up.y + matA->right.z * matB->at.y;
@@ -48,11 +33,10 @@ void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB
     dstMat->at.x = (((matA->at.y) * matB->up.x) + (matA->at.z * matB->at.x)) + (matA->at.x * matB->right.x);
     dstMat->at.y = ((matA->at.y * matB->up.y) + (matA->at.z * (matB->at.y))) + ((matA->at.x) * matB->right.y);
     dstMat->at.z = ((matA->at.y * matB->up.z) + (matA->at.z * (matB->at.z))) + ((matA->at.x) * matB->right.z);
-    dstMat->pos.x = matB->pos.x + ((matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x));
-    dstMat->pos.y = matB->pos.y + ((matA->pos.x) * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y);
-    dstMat->pos.z = matB->pos.z + ((matA->pos.x) * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z);
+    dstMat->pos.x = matB->pos.x + ((matA->pos.x * matB->right.x + matA->pos.z * matB->at.x) + matA->pos.y * matB->up.x);
+    dstMat->pos.y = matB->pos.y + (((matA->pos.x * matB->right.y) + matA->pos.z * matB->at.y) + (matA->pos.y) * matB->up.y);
+    dstMat->pos.z = matB->pos.z + (((matA->pos.x * matB->right.z) + matA->pos.z * matB->at.z) + (matA->pos.y) * matB->up.z);
 }
-#endif
 
 RwBool _rwMatrixSetMultFn(rwMatrixMultFn multMat)
 {
@@ -119,10 +103,9 @@ RwReal _rwMatrixNormalError(const RwMatrix *matrix)
     return result;
 }
 
-#ifdef NONMATCHING
-/* (rw3a, VC6) A per-line search of term orders and bracket shapes (every sum), brackets round lone operands,
-   SDK-style bracketed products, and error vectors through RwV3dDotProduct didn't move it (42 instructions of 66). */
-/* 82 bytes differ, in the order the error terms are loaded and summed */
+/* The four sums are written out and flat, the position's too, where Android has z's member products grouped and
+ * RwV3dDotProduct for the position: VC6 ranks a bracketed sum above a flat one, and the original adds x, the position,
+ * z and y in that order, which is the flat sums' (grouped, they come position, z, x, y). */
 RwReal _rwMatrixIdentityError(const RwMatrix *matrix)
 {
     RwReal result;
@@ -136,21 +119,23 @@ RwReal _rwMatrixIdentityError(const RwMatrix *matrix)
     RwReal error_w;
 
     error_x = mx->x - ((RwReal)1);
-    error_x = error_x * error_x + mx->y * mx->y + mx->z * mx->z;
+    /* FAKEMATCH (#2274): the brackets round these two products. Bare, the code is the original's but for two pairs of
+     * integer moves (at.x's and up.x's copies), which come one multiply early among the x87 instructions; of the 4096
+     * ways of bracketing the twelve products only this one matches */
+    error_x = error_x * error_x + (mx->y * mx->y) + (mx->z * mx->z);
 
     error_y = my->y - ((RwReal)1);
     error_y = my->x * my->x + error_y * error_y + my->z * my->z;
 
     error_z = mz->z - ((RwReal)1);
-    error_z = error_z * error_z + (mz->x * mz->x + mz->y * mz->y);
+    error_z = mz->x * mz->x + mz->y * mz->y + error_z * error_z;
 
-    error_w = RwV3dDotProduct(mw, mw);
+    error_w = mw->x * mw->x + mw->y * mw->y + mw->z * mw->z;
 
     result = error_x + error_y + error_z + error_w;
 
     return result;
 }
-#endif
 
 void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size)
 {
@@ -585,16 +570,19 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 }
 
 #ifdef NONMATCHING
-/* (rw6b) With the position's three stores and the flags at every pair of places among the axis statements (17550
- * variants, chained either way, z-y-x, rwMatrixInitialize), the best is 3 instructions closer (position first, flags
- * after up.x: the flags store lands right) but the switch's combineOp load still comes one x87 latency slot late.
- * Deleting later axis statements moves the integer block later: VC6 places it from the block's end, not by source. */
-/* Under VC6, 13 instructions off by nd.py (279 bytes before): each concatenation returns after its copy (the original
- * gives each its own epilogue), and vLeading's and vCrossed's products are written with each operand bracketed, as an
- * SDK macro expands them, which gives every float instruction of the original (rw3a; bare, 20 off). Left: the
- * original schedules mRotate's zero position, its flags and the switch's load of combineOp in among the axis stores,
- * where VC6 leaves them after: the four statements anywhere from the function's top to after the axes, the flags
- * apart, the position chained or with 0.0f didn't move them. */
+/* Under VC6, 27 bytes off (7 instructions): each concatenation returns after its copy (the original gives each its own
+ * epilogue), and vLeading's and vCrossed's products are written with each operand bracketed, as an SDK macro expands
+ * them, which gives every float instruction of the original (rw3a). What's left is where VC6 puts six integer
+ * instructions (combineOp's load and `sub eax, 0`, the zero position, the flags) among the x87 ones: the original has
+ * four after right.z's fsub and two after up.x's, ours none and six.
+ * (rw6) The brackets round the first row's right-hand sides are what moves them up one place (55 bytes without, 51 with
+ * any two of the three); they'd be FAKEMATCH-style if it matched. Nothing found for the other place, with all in one
+ * compile per search and the bytes compared: brackets round any of the other six right-hand sides or round their
+ * operands (4096 forms), the position's and flags' statements at every place among the axes (10000), the leading and
+ * crossed products bare, bracketed or by operand (8000), RwV3dScale written out four ways for each vector (375), and
+ * 12000 random combinations of all of those.
+ * (rw6b) Deleting later axis statements moves the integer block later: VC6 places it from the block's end, not by
+ * source. */
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwReal oneMinusCosine, RwReal sine,
                                            RwOpCombineType combineOp)
 {
@@ -614,9 +602,9 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     RwV3dScale(&vCrossed, &vCrossed, oneMinusCosine);
     RwV3dScale(&vScaled, unitAxis, sine);
 
-    mRotate.right.x = ((RwReal)1) - vLeading.x;
-    mRotate.right.y = vCrossed.z + vScaled.z;
-    mRotate.right.z = vCrossed.y - vScaled.y;
+    mRotate.right.x = (((RwReal)1) - vLeading.x);
+    mRotate.right.y = (vCrossed.z + vScaled.z);
+    mRotate.right.z = (vCrossed.y - vScaled.y);
 
     mRotate.up.x = vCrossed.z - vScaled.z;
     mRotate.up.y = ((RwReal)1) - vLeading.y;
