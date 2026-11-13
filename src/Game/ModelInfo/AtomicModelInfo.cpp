@@ -107,6 +107,12 @@ RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
 }
 
 #ifdef NONMATCHING
+// (solo3, 2026-11-13) Why `this` and pName live on the stack: the original keeps bnt_'s and chss_'s addresses in ecx and
+// ebp from the tables' stores to each loop's unfolded first NULL test, so with 0, 1, 2 and 12 in the other registers none
+// is left. In a scratch file with the same shape, cl 13 folds that first test for a table of literals, of `extern const
+// char[]`s, for a constructor-built table, a while loop, `(unsigned)p != 0`, `for (;;)` with the test and `break`
+// inside, and a search loop with the found test after it; only a bound in the for (`i < N` with the NULL test inside)
+// keeps a test, and that adds a `cmp edi, N`, which the original's latch doesn't have.
 // (free1, 2026-11-13) 87 instructions off by sequence diff (most of it the order of the tables' stores, which follows
 // from the registers). Walking each table with an `UpgradePrefix *` (119) or a while loop with i++ at its end (87)
 // still folds the first prefix's NULL test that the original keeps (`cmp ecx, ebx` with the literal's address in ecx).
