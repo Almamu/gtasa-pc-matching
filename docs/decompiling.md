@@ -277,11 +277,12 @@ python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Grap
 
 VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, its
 own inliner's lines ([VC6's inliner](#vc6s-inliner), below), the operand order's `commute` lines ([Operand
-order](#operand-order)) and the block layout's `blocks` lines ([VC6's block layout](#vc6s-block-layout)), but no x87,
-scheduler or frame lines. Its objects, logging, were the same as stock VC6's but for their timestamps for twelve
-RenderWare files, again for fifteen with the inliner's hooks (section by section and symbol by symbol; d3d9rendst.c byte
-for byte but for the timestamp, the comment's time and the output folder's name), for fourteen with the operand order's
-and for thirty-six with the block layout's. cl 13's
+order](#operand-order)), the block layout's `blocks` lines ([VC6's block layout](#vc6s-block-layout)) and the
+scheduler's `sched` lines ([VC6's scheduler](#vc6s-scheduler)), but no x87 or frame lines. Its objects, logging, were
+the same as stock VC6's but for their timestamps for twelve RenderWare files, again for fifteen with the inliner's hooks
+(section by section and symbol by symbol; d3d9rendst.c byte for byte but for the timestamp, the comment's time and the
+output folder's name), for fourteen with the operand order's, for thirty-six with the block layout's and for fifteen
+with the scheduler's. cl 13's
 inliner lines look like this:
 
 ```
@@ -408,7 +409,7 @@ them one by then.
 
 ### The x87 stack
 
-(cl 13 only, like the scheduler's lines.) The register allocator hands the floating-point live ranges (named float
+(cl 13 only.) The register allocator hands the floating-point live ranges (named float
 locals, and `tv<n>` temporaries the optimiser made for a value used twice) to an allocator of their own, whose lines come
 after the function's `colour` line (`107a4e49`, in `P2\color.c`). It sorts them by `prio`, as the
 integer one does, but a tie goes to the range with the higher `order`, the later one. Those whose `weight` isn't positive
@@ -470,6 +471,51 @@ C2LOG:	sched cycle=0 ready: 2/52224@0 1/50176@0 -> 2 1
 So when the original has two instructions the other way round, find both `node` lines and see which reason applies: one
 had the higher `prio` (a longer `height`, more `succs`, a memory read), or the same and came first in the block, or the
 other wasn't ready yet (`@`), which goes back to a latency on one of its predecessors.
+
+#### VC6's scheduler
+
+RenderWare's VC6 schedules the same way, with the same node layout, priority formula and ready list, and its log has the
+same `sched`, `sched region`, `sched node` and `sched cycle` lines. The driver `1076e010` runs `10713cbe` after the jump
+optimiser, which calls the scheduler `10714976` (ecx the function); for each region (`10714d7c`) `1070eebd` builds the
+dependence graph, `10714f6a` gives the priorities (weights picked by `1070ecdd` from the target CPU), and `1071586c`
+issues them, `10715a7c` picking each cycle's nodes from the ready list (`107b1b8c`, kept sorted by `107159a9`). An
+instruction is printed by the listing's own printer, `107a1ad4`. What's different:
+
+- The weights. With `/G5` (the Pentium, RenderWare's) they're `-1,13,-5,-1,-2,16,16` and the width 2, so `prio` is
+  `height * 8192 + succs / 32`, plus 65536 for an instruction that reads memory (`flags & 4`) and 65536 for a
+  floating-point one with `flags & 8` (a store); `flags & 2` and `flags & 1` are shifted out. The height counts eight
+  times what it does in cl 13's default model, and a branch's compare gets nothing extra.
+- A region is up to 82 nodes: node 0 (no instruction, the region's start) and 81 more, so a block's 82nd node starts the
+  next region, which starts at `n=0` again.
+- The nodes include pseudo-ops that emit nothing, printed `#<opcode>` with a name where the IL has one: `#611 paren`
+  (the front end's `paren`, the `commute` lines' name for it) is a bracket round float arithmetic, a `(float)` cast of a
+  float or a named float local's value, right where the IL had it. It takes an issue slot like an instruction, and
+  what depends on it issues a cycle after it at the earliest, so it moves everything after it by a cycle;
+  `#688` ends a block, `#656` and `#661` come up in a switch's jump table and a float-to-integer conversion. Not every
+  bracket makes one: of `g = (a[0] * b) + (a[1]);` both brackets do (the second a node nothing waits for, `flags=0`),
+  of `(a[0]) * b + a[1]` and `a[0] * ((b)) + a[1]` none, and brackets round integer arithmetic none; `float t = a[0];
+  g = t * b;` makes one after the `fld`. So read the log rather than count brackets in the source.
+- An instruction is printed as it is then, before later passes: `_epush`, `_epop` and `_eret` are the prologue's and
+  epilogue's, a jcc has no condition yet (`jb` for all), and a copy at a block's end can still be deleted. The issue
+  order was the listing's for all but the last instructions of a few blocks (24 of 28 functions in bamatrix.c, 70 of 76
+  in baclump.c, 61 of 66 in d3d9device.c, the rest differing only there).
+
+```
+C2LOG:	sched f2
+C2LOG:	sched region weights=-1,13,-5,-1,-2,16,16 width=2
+C2LOG:	sched node n=3 prio=163840 height=12 succs=3 flags=5 succ: 6/0 5/0 4/3	fmul	DWORD PTR [eax]
+C2LOG:	sched node n=4 prio=65536 height=8 succs=1 flags=1 succ: 5/0 #611 paren
+C2LOG:	sched node n=5 prio=122880 height=7 succs=1 flags=5 succ: 6/4	fadd	DWORD PTR [eax+4]
+C2LOG:	sched cycle=5 ready: 4/65536@5 -> 4
+C2LOG:	sched cycle=6 ready: 5/122880@5 -> 5
+```
+
+That's `g = (a[0] * b) + a[1];`: without the bracket (or with `float t = a[0] * b; g = t + a[1];`, which gives the same
+node) the `fadd` issues in cycle 5.
+
+So the place an integer instruction goes among x87 ones is a count of nodes, brackets and one-use float locals
+included: when the original has it elsewhere, count the `paren` nodes in the region against what the original's
+instructions need, and look for the source form (an SDK macro's own brackets, a local) that gives that count.
 
 ### The block layout
 

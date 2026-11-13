@@ -45,8 +45,9 @@ allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" line
 with a "uses" or "live" line for each priority it changes. And its own inliner's decisions, which is another than cl 13's
 (docs/decompiling.md#vc6s-inliner): an "inline" line for each function with its size and its budget, a "caller" line for
 the verdict on each call with the sizes it compares, and a "call" line for what became of it. In a section of its own
-(.c2ord), its operand order's "commute" and "commute ... lower" lines, as cl 13's, and in another (.c2blk) its block
-layout's "blocks" lines, as cl 13's. It has no x87, scheduler or frame lines.
+(.c2ord), its operand order's "commute" and "commute ... lower" lines, as cl 13's, in another (.c2blk) its block
+layout's "blocks" lines, as cl 13's, and in another (.c2sch) its scheduler's "sched" lines, as cl 13's, with the
+pseudo-ops the IL leaves among the instructions (a bracket's paren) named. It has no x87 or frame lines.
 """
 import hashlib
 import struct
@@ -3544,6 +3545,237 @@ def patch_blocks_vc6(image, vc6_site):
     return f"block layout hooks {len(c.b):x} bytes at {va:x}"
 
 
+# ---- VC6's scheduler: its own section, after .c2blk ----------------------------------------------------------------
+# VC6's list scheduler is cl 13's (P2's 10760964 and its callees), with the same node layout and priority formula. The
+# driver 1076e010 runs 10713cbe after the jump optimiser, which calls the scheduler 10714976 (ecx = the function); for
+# each region of a block (10714d7c, up to 81 instructions) 1070eebd builds the dependence graph, 10714f6a gives each
+# node its priority (the weights picked by the target CPU in 1070ecdd), and 1071586c issues the nodes cycle by cycle,
+# 10715a7c (ecx = the cycle) taking them off the ready list, which 107159a9 keeps sorted by priority, a tie going to the
+# one first in the block. Its listing prints an instruction with 107a1ad4 (ecx = the instruction), through the printf
+# 10781c55 to the FILE* at 107ae3e0, starting another segment unless 107ae3e4 is 107ae5d0, its column at 107c47f0.
+VC6_SCHED_SIZE = 0x1000
+VC6_SCHED_CALL = 0x10713d00     # call VC6_SCHED: ecx = the function
+VC6_SCHED = 0x10714976
+VC6_SCHED_REGION_CALL = 0x10714a2c  # call VC6_SCHED_ISSUE: ecx = the region, its first node and its end
+VC6_SCHED_ISSUE = 0x1071586c
+VC6_SCHED_PICK_CALL = 0x10715972    # call VC6_SCHED_PICK: ecx = the cycle; returns how many it picked
+VC6_SCHED_PICK = 0x10715a7c
+VC6_SCHED_PICKED = 0x107b1b74   # the nodes it picked
+VC6_SCHED_READY = 0x107b1b8c    # the ready list, linked through a node's +10h, sorted by priority
+VC6_SCHED_END = 0x107b1b6c      # the region's end, which ends the ready list too
+VC6_SCHED_WEIGHTS = 0x107b1a00  # the shifts for each feature of the priority, seven signed words
+VC6_SCHED_WIDTH = 0x107b1a08    # how many it issues in a cycle, a word
+VC6_OPCODES = 0x246             # machine opcodes are 1 to this less 1; the rest are C2's own
+VC6_LIST_FILE = 0x107ae3e0
+VC6_LIST_SEGMENT = 0x107ae3e4
+VC6_SEGMENT = 0x107ae5d0
+VC6_LIST_COLUMN = 0x107c47f0
+VC6_LIST_INSTRUCTION = 0x107a1ad4
+
+
+def build_sched_vc6(va, vc6_site):
+    """VC6's "sched", "sched region", "sched node" and "sched cycle" lines, as cl 13's, printed with .c2log's own log"""
+    c = NearCode(va)
+    site = {}
+    fmt_function = c.string("C2LOG:\tsched %s\n")
+    fmt_region = c.string("C2LOG:\tsched region weights=%d,%d,%d,%d,%d,%d,%d width=%d\n")
+    fmt_node = c.string("C2LOG:\tsched node n=%d prio=%d height=%d succs=%d flags=%x")
+    fmt_succ_head = c.string(" succ:")
+    fmt_pair = c.string(" %d/%d")
+    fmt_number = c.string(" #%d\n")
+    fmt_named = c.string(" #%d %s\n")
+    fmt_cycle = c.string("C2LOG:\tsched cycle=%d ready:")
+    fmt_ready = c.string(" %d/%d@%d")
+    fmt_picked_head = c.string(" ->")
+    fmt_picked = c.string(" %d")
+    newline = c.string("\n")
+    names = [(op, c.string(name)) for op, name in VC6_ORDER_OPS]
+    while c.here() & 15:
+        c.raw(0)
+    # the IL operations that can stay in a block as pseudo-ops (a bracket is a paren), named as the "commute" lines name
+    # them: (opcode, its name), zero-ended
+    op_names = c.here()
+    for op, name in names:
+        c.raw(*struct.pack("<I", op)); c.abs(name)
+    c.raw(0, 0, 0, 0, 0, 0, 0, 0)
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(vc6_site["log"])
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    def start(skip):
+        c.raw(0x60)                             # pushad
+        c.call(vc6_site["opened"])
+        c.raw(0x85, 0xc0)                       # test eax, eax
+        c.short_jump(0x74, skip)                # je skip
+
+    # edi = a machine instruction: prints it as the listing would, and a newline, by lending the listing the log's FILE
+    site["print"] = c.here()
+    c.raw(0xff, 0x35); c.abs(VC6_LIST_FILE)     # push [list file]
+    c.raw(0xff, 0x35); c.abs(VC6_LIST_SEGMENT)  # push [its segment]
+    c.raw(0xff, 0x35); c.abs(VC6_LIST_COLUMN)   # push [its column]
+    c.raw(0xa1); c.abs(VC6_FILE)                # mov eax, [file]
+    c.raw(0xa3); c.abs(VC6_LIST_FILE)           # mov [list file], eax
+    c.raw(0xa1); c.abs(VC6_SEGMENT)             # mov eax, [segment]
+    c.raw(0xa3); c.abs(VC6_LIST_SEGMENT)        # mov [its segment], eax
+    c.raw(0xc7, 0x05); c.abs(VC6_LIST_COLUMN); c.raw(0, 0, 0, 0)    # mov [column], 0
+    c.raw(0x8b, 0xcf)                           # mov ecx, edi
+    c.call(VC6_LIST_INSTRUCTION)
+    log(newline, 0)
+    c.raw(0x8f, 0x05); c.abs(VC6_LIST_COLUMN)   # pop [column]
+    c.raw(0x8f, 0x05); c.abs(VC6_LIST_SEGMENT)  # pop [segment]
+    c.raw(0x8f, 0x05); c.abs(VC6_LIST_FILE)     # pop [list file]
+    c.raw(0xc3)                                 # ret
+
+    # the function being scheduled: ecx
+    site["sched"] = c.here()
+    start("no_sched")
+    c.raw(0x8b, 0x4c, 0x24, 0x18)               # mov ecx, [esp+18h]    ; pushad's ecx, the function
+    c.raw(0x8b, 0x09)                           # mov ecx, [ecx]        ; its symbol
+    c.call(VC6_SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_function, 1)
+    c.label("no_sched")
+    c.raw(0x61)                                 # popad
+    c.jmp(VC6_SCHED)
+
+    # a region's nodes, with their priorities, before they're issued: ecx = the region
+    site["sched_region"] = c.here()
+    start("no_region")
+    c.raw(0x8b, 0x5c, 0x24, 0x18)               # mov ebx, [esp+18h]    ; pushad's ecx, the region
+    c.raw(0x0f, 0xbf, 0x05); c.abs(VC6_SCHED_WIDTH)     # movsx eax, word ptr [width]
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x0d); c.abs(VC6_SCHED_WEIGHTS) # mov ecx, [weights]
+    for i in reversed(range(7)):
+        c.raw(0x0f, 0xbf, 0x41, 2 * i)          # movsx eax, word ptr [ecx+2*i]
+        c.raw(0x50)                             # push eax
+    log(fmt_region, 8)
+    c.raw(0x8b, 0x33)                           # mov esi, [ebx]        ; the first node
+    c.label("node")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "no_region")
+    c.raw(0x3b, 0x73, 0x04)                     # cmp esi, [ebx+4]
+    c.short_jump(0x74, "no_region")
+    c.raw(0x0f, 0xb6, 0x46, 0x3c)               # movzx eax, byte ptr [esi+3Ch]   ; flags
+    c.raw(0x50)                                 # push eax
+    c.raw(0x0f, 0xb7, 0x46, 0x22)               # movzx eax, word ptr [esi+22h]   ; successors
+    c.raw(0x50)                                 # push eax
+    c.raw(0x0f, 0xb7, 0x46, 0x34)               # movzx eax, word ptr [esi+34h]   ; height
+    c.raw(0x50)                                 # push eax
+    c.raw(0xff, 0x76, 0x28)                     # push [esi+28h]                  ; priority
+    c.raw(0x0f, 0xb7, 0x46, 0x36)               # movzx eax, word ptr [esi+36h]   ; place
+    c.raw(0x50)                                 # push eax
+    log(fmt_node, 5)
+    c.raw(0x8b, 0x7e, 0x0c)                     # mov edi, [esi+0Ch]    ; its successors
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "no_successor")
+    log(fmt_succ_head, 0)
+    c.label("successor")
+    c.raw(0x0f, 0xb7, 0x47, 0x14)               # movzx eax, word ptr [edi+14h]   ; latency
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x47, 0x0c)                     # mov eax, [edi+0Ch]
+    c.raw(0x0f, 0xb7, 0x40, 0x36)               # movzx eax, word ptr [eax+36h]   ; its place
+    c.raw(0x50)                                 # push eax
+    log(fmt_pair, 2)
+    c.raw(0x8b, 0x3f)                           # mov edi, [edi]
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x75, "successor")
+    c.label("no_successor")
+    c.raw(0x8b, 0x7e, 0x1c)                     # mov edi, [esi+1Ch]    ; the instruction
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "no_instruction")
+    c.raw(0x8b, 0x47, 0x04)                     # mov eax, [edi+4]
+    c.raw(0x8d, 0x48, 0xff)                     # lea ecx, [eax-1]
+    c.raw(0x81, 0xf9); c.raw(*struct.pack("<I", VC6_OPCODES - 1))   # cmp ecx, VC6_OPCODES - 1
+    c.short_jump(0x73, "opcode")                # jae
+    c.call(site["print"])
+    c.short_jump(0xeb, "next_node")
+    c.label("opcode")
+    c.raw(0xb9); c.abs(op_names)                # mov ecx, op names
+    c.label("op_name")
+    c.raw(0x83, 0x39, 0x00)                     # cmp dword ptr [ecx], 0
+    c.short_jump(0x74, "op_unnamed")            # je
+    c.raw(0x39, 0x01)                           # cmp [ecx], eax
+    c.short_jump(0x74, "op_named")              # je
+    c.raw(0x83, 0xc1, 0x08)                     # add ecx, 8
+    c.short_jump(0xeb, "op_name")
+    c.label("op_named")
+    c.raw(0xff, 0x71, 0x04)                     # push [ecx+4]          ; its name
+    c.raw(0x50)                                 # push eax
+    log(fmt_named, 2)
+    c.short_jump(0xeb, "next_node")
+    c.label("op_unnamed")
+    c.raw(0x50)                                 # push eax
+    log(fmt_number, 1)
+    c.short_jump(0xeb, "next_node")
+    c.label("no_instruction")
+    log(newline, 0)
+    c.label("next_node")
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "node")
+    c.label("no_region")
+    c.raw(0x61)                                 # popad
+    c.jmp(VC6_SCHED_ISSUE)
+
+    # a cycle: the ready list, by priority, and the nodes picked from it: ecx = the cycle
+    site["sched_pick"] = c.here()
+    start("no_ready")
+    c.raw(0xff, 0x74, 0x24, 0x18)               # push [esp+18h]        ; pushad's ecx, the cycle
+    log(fmt_cycle, 1)
+    c.raw(0x8b, 0x35); c.abs(VC6_SCHED_READY)   # mov esi, [ready]
+    c.label("ready")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "no_ready")
+    c.raw(0x3b, 0x35); c.abs(VC6_SCHED_END)     # cmp esi, [end]
+    c.short_jump(0x74, "no_ready")
+    c.raw(0xff, 0x76, 0x30)                     # push [esi+30h]        ; the cycle it's ready in
+    c.raw(0xff, 0x76, 0x2c)                     # push [esi+2Ch]        ; its priority now
+    c.raw(0x0f, 0xb7, 0x46, 0x36)               # movzx eax, word ptr [esi+36h]
+    c.raw(0x50)                                 # push eax
+    log(fmt_ready, 3)
+    c.raw(0x8b, 0x76, 0x10)                     # mov esi, [esi+10h]
+    c.short_jump(0xeb, "ready")
+    c.label("no_ready")
+    c.raw(0x61)                                 # popad
+    c.call(VC6_SCHED_PICK)
+    start("no_picked")
+    c.raw(0x8b, 0x5c, 0x24, 0x1c)               # mov ebx, [esp+1Ch]    ; pushad's eax, how many
+    log(fmt_picked_head, 0)
+    c.raw(0x33, 0xf6)                           # xor esi, esi
+    c.label("picked")
+    c.raw(0x3b, 0xf3)                           # cmp esi, ebx
+    c.short_jump(0x7d, "picked_end")            # jge
+    c.raw(0x8b, 0x04, 0xb5); c.abs(VC6_SCHED_PICKED)    # mov eax, [picked + esi*4]
+    c.raw(0x0f, 0xb7, 0x40, 0x36)               # movzx eax, word ptr [eax+36h]
+    c.raw(0x50)                                 # push eax
+    log(fmt_picked, 1)
+    c.raw(0x46)                                 # inc esi
+    c.short_jump(0xeb, "picked")
+    c.label("picked_end")
+    log(newline, 0)
+    c.label("no_picked")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc3)                                 # ret
+    c.finish()
+    return c, site
+
+
+def patch_sched_vc6(image, vc6_site):
+    """VC6's scheduler hooks, in a section of their own (.c2sch): says where."""
+    va = add_section(image, b".c2sch", VC6_SCHED_SIZE)
+    c, site = build_sched_vc6(va, vc6_site)
+    if len(c.b) > VC6_SCHED_SIZE:
+        sys.exit("VC6's scheduler hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(c.b)] = c.b
+    for at, target, name in ((VC6_SCHED_CALL, VC6_SCHED, "sched"), (VC6_SCHED_REGION_CALL, VC6_SCHED_ISSUE, "sched_region"),
+                             (VC6_SCHED_PICK_CALL, VC6_SCHED_PICK, "sched_pick")):
+        image.jump(at, 0xe8, site[name], b"\xe8" + struct.pack("<i", target - at - 5))
+    image.add_relocations(c.fix)
+    return f"scheduler hooks {len(c.b):x} bytes at {va:x}"
+
+
 def patch_vc6(data):
     image = Image(data)
     # a section for the hooks, code and data, after the last
@@ -3592,7 +3824,8 @@ def patch_vc6(data):
     image.add_relocations(cave.fix)
     order_done = patch_order_vc6(image, site)
     blocks_done = patch_blocks_vc6(image, site)
-    return f"{len(cave.b):x} bytes of hooks at {VC6_SECTION:x}, {order_done}, {blocks_done}"
+    sched_done = patch_sched_vc6(image, site)
+    return f"{len(cave.b):x} bytes of hooks at {VC6_SECTION:x}, {order_done}, {blocks_done}, {sched_done}"
 
 
 def main():
