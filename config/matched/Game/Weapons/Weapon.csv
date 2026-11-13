@@ -13,7 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73a3e0,src/Game/Weapons/Weapon.cpp,?AddGunshell@CWeapon@@QAEXPAVCEntity@@ABVCVector@@ABVCVector2D@@M@Z,matching,336,90,,,,
 73a530,src/Game/Weapons/Weapon.cpp,?GenerateDamageEvent@CWeapon@@SAEPAVCPed@@PAVCEntity@@W4eWeaponType@@HW4ePedPieceTypes@@H@Z,matching,928,90,848e00,32,cc,848e00
 73a8d0,src/Game/Weapons/Weapon.cpp,?LaserScopeDot@CWeapon@@QAE_NPAVCVector@@PAM@Z,matching,496,90,,,,
-73aac0,src/Game/Weapons/Weapon.cpp,?FireSniper@CWeapon@@QAE_NPAVCPed@@PAVCEntity@@PAVCVector@@@Z,nonmatching,1008,90,848e20,32,cc,848e20
+73aac0,src/Game/Weapons/Weapon.cpp,?FireSniper@CWeapon@@QAE_NPAVCPed@@PAVCEntity@@PAVCVector@@@Z,matching,1008,90,848e20,32,cc,848e20
 73aeb0,src/Game/Weapons/Weapon.cpp,?Reload@CWeapon@@QAEXPAVCPed@@@Z,matching,80,90,,,,
 73af00,src/Game/Weapons/Weapon.cpp,?FireOneInstantHitRound@@YAXPAVCVector@@0H@Z,nonmatching,704,90,,,,
 73b1c0,src/Game/Weapons/Weapon.cpp,?IsTypeMelee@CWeapon@@QBE_NXZ,matching,32,90,,,,

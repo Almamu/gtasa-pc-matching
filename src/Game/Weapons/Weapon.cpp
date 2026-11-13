@@ -2711,21 +2711,6 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
     return true;
 }
 
-#ifdef NONMATCHING
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: source: the original keeps a dead
-// bFiredByPlayer in bl; cl drops it, so `this` moves to ebx.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer but bracketing
-// the DotProduct call (a lone-call FAKEMATCH, not kept: 42 to 36 instructions, the bFiredByPlayer register difference
-// stays).
-// The original keeps bFiredByPlayer in bl (cleared at the start and set before the camera-mode tests), though nothing
-// reads it afterwards; cl 13 drops the dead variable, so `this` goes to ebx instead of ebp and every register after it
-// differs, and the dot product with the moon's direction is scheduled slightly differently. Tried: the test as one
-// condition with bFiredByPlayer, returning through it, bool8, the dot product's operands swapped or in a local.
-// Also tried (2026-11-11): reads of bFiredByPlayer after the return, an empty if on it, volatile, the flag set by
-// assignment, in an if/else, or tested in a second if (590 bytes, the closest, but it then tests the flag)
 bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn)
 {
     CWeaponInfo *pWeaponInfo;
@@ -2760,7 +2745,13 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     }
 
     vecShotVelocity.Normalise();
-    vecShotVelocity *= 16.0f;
+    // FAKEMATCH (#2269): the same scale in both arms. The original keeps bFiredByPlayer in bl and nothing reads it, so
+    // a test of it was there until its arms were merged, after the registers were given out; that it's this statement
+    // is a guess (the player's bullet speed and everyone else's)
+    if (bFiredByPlayer)
+        vecShotVelocity *= 16.0f;
+    else
+        vecShotVelocity *= 16.0f;
 
     CBulletInfo::AddBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity);
 
@@ -2791,7 +2782,6 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
 
     return true;
 }
-#endif
 
 // The search range goes through a local: passed straight to FindObjectsInRange, cl 13 computes HorizontalDist's ty
 // product before the tx one and gives the matrix pointers other stack slots
