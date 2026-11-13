@@ -1,9 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 411a00,src/Game/Core/Camera.cpp,??YCVector@@QAEAAV0@ABV0@@Z,matching,48,90,,,,
 41cc70,src/Game/Core/Camera.cpp,?GetRight@CPlaceable@@QBE?AVCVector@@XZ,matching,64,90,,,,
-420bc0,src/Game/Core/Camera.cpp,?GetNearClipZ@CDraw@@SAMXZ,matching,16,90,,,,
-420bd0,src/Game/Core/Camera.cpp,?GetFarClipZ@CDraw@@SAMXZ,matching,16,90,,,,
-420c40,src/Game/Core/Camera.cpp,?IsSphereVisible@CCamera@@QAE_NABVCVector@@MPBVCMatrix@@@Z,matching,256,90,,,,
 5096c0,src/Game/Core/Camera.cpp,_modff,matching,48,90,,,,
 509720,src/Game/Core/Camera.cpp,?GetFOV@CDraw@@SAMXZ,matching,16,90,,,,
 509730,src/Game/Core/Camera.cpp,?GetAspectRatio@CDraw@@SAMXZ,matching,16,90,,,,

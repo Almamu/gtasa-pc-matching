@@ -4,6 +4,7 @@
 #include <rwcore.h>
 #include "Placeable.h"
 #include "dma.h"
+#include "../Renderer/Draw.h"
 
 struct RwCamera;
 class CEntity;
@@ -551,6 +552,14 @@ public:
     float HeightOfNearestWater;  // 0xe8
     float FOVDuringInter;  // 0xec
     float LODDistMultiplier;  // 0xf0
+    // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 453), m_vecFrustumNormals' planes
+    enum
+    {
+        FRUSTUM_LEFT,
+        FRUSTUM_RIGHT,
+        FRUSTUM_BOTTOM,
+        FRUSTUM_TOP,
+    };
     // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 455), TakeControl's CamSwitchStyle
     enum
     {
@@ -801,7 +810,25 @@ public:
     void SetPercentAlongCutScene(float Percent);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
-    bool IsSphereVisible(const CVector &Centre, float Radius, const CMatrix *pMat);
+    bool IsSphereVisible(const CVector &posn, float radius, const CMatrix *pMat)
+    {
+        CVector vecCentre(posn.x, posn.y, posn.z);
+        RwV3dTransformPoints(&vecCentre, &vecCentre, 1, (const RwMatrix *)pMat);
+        if (vecCentre.y + radius < CDraw::GetNearClipZ())
+            return false;
+        if (vecCentre.y - radius > CDraw::GetFarClipZ())
+            return false;
+        if (vecCentre.x * m_vecFrustumNormals[FRUSTUM_LEFT].x + vecCentre.y * m_vecFrustumNormals[FRUSTUM_LEFT].y > radius)
+            return false;
+        if (vecCentre.x * m_vecFrustumNormals[FRUSTUM_RIGHT].x + vecCentre.y * m_vecFrustumNormals[FRUSTUM_RIGHT].y > radius)
+            return false;
+        if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_BOTTOM].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_BOTTOM].z >
+            radius)
+            return false;
+        if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_TOP].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_TOP].z > radius)
+            return false;
+        return true;
+    }
     // PC has no sphere map test
     bool IsSphereVisible(const CVector &posn, float radius)
     {
