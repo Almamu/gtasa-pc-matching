@@ -109,6 +109,13 @@ static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQua
    LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
    CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
    398 and 919 bytes) */
+/* (solo1, 2026-11-13, VC6 commute log) The sums' order is the operand sort's: `add tv339 width` puts the corner's C2
+   temporary (hash 54c0) ahead of width ($12, 0180), and no temporary hashes below a variable's here. With
+   col1 summed from col0 (`node.col1[0] = node.col0[0] + width`) the corners are the box's split members ($6-$10), width
+   ($11) sorts first and all four sums are the original's, but the corners no longer take originArg's dead slot and the
+   frame is 0x20 against 0x24 (29 bytes, 3 instructions: the frame size). Same with width in a block, as `width +`,
+   (1 << depth) written in, col1 copied from col0 then `+= width`, origin as the parameter; col1 before col0 or
+   interleaved is far worse (304) */
 /* (rwl, VC6 log) The lea's base is the range with the higher number, as na15 found for _rwD3D9CameraClear: width is
    range 14 (named locals are numbered first), the corner loads C2's tv339 and tv347 (20 and 22), so the corners are the
    base; the original's [eax + edx] needs width numbered after them. width's declaration first, last or after node, or
