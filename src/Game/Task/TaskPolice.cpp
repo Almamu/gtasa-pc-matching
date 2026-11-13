@@ -1290,38 +1290,15 @@ CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
     return pSubTask;
 }
 
-#ifdef NONMATCHING
-// (u45, 2026-11-13) 3378 -> 2 bytes, read off the asm statement by statement (U5 and its kin): the !IAmDriver arm
-// sets newTaskType = KILL_PED_ON_FOOT once at its start (the original stores 0x3e8 before the partner test), where
-// two else arms set it; with one fewer 0x3e8 cl keeps the bInVehicle mask 0x100 in ebx all through the function and
-// pPed in ebp, as the original does. Also from the asm: the kill task set before FindNextCriminalToKill, both evacuate
-// tests through DirToTarget (`DirToTarget = a - b; if (DirToTarget.MagnitudeSqr() < 36.0f)`: the original copies
-// operator-'s result into it and calls MagnitudeSqr on it), the response type stored in each arm of an if/else (a word
-// store per arm, not one after a ?:), stopDist = 16 then 5 for bikes (fld 16, replaced), the missions tested 55 then
-// 54, `m_nNumPassengers > 0` (test / jbe), and CreateSubTask's TASK_FINISHED case with Android's `pSubTask = NULL;`
-// (its own `xor edi, edi` in the inlined copy; the out-of-line copy matches either way). Left: the first AddEvent's
-// `lea edx, [esp + 0x38]; push edx` is eax in ours (the allocator's $T for &event picks eax, free with edx at the same
-// score); the response type as nested if/else-if, `>= 250` with the arms turned round, `!= NULL` or `!GetWeapon()`
-// don't move it.
-// (m1s1, 2026-11-13) On main at 1b503b45f try-func with /DNONMATCHING gives 0x105e bytes against the original's 0x10a0
-// (3378 differ), so it isn't the original's size there, and the S1 split pass wasn't taken further: plain `||` splits
-// were already in ch20's sweep, and the layout differs before the registers matter
-// (tri5, 2026-11-13: colour) The draft is now the original's size and makes the same calls, operator- out of line at
-// all ten sites (go=0, early=17) as the original does, so the inline-budget reading below is out of date. The first
-// difference is the allocator's: pPed in ebx where the original has ebp, and the layout follows.
-// (andr, 2026-11-12) Android's own text scores 155 normalised instructions off (156 with stack offsets) with `== true`
-// dropped, against this draft's 241 (243), but only because it adds CruiseSpeed as an int: with the original's float `+
-// 10.0f` (fild / fadd / __ftol2 in the asm) and the evacuate event's weapon test, Android's text is this draft exactly
-// (241). The float add alone costs ~130 (Android + weapon test 112, + both 241): the original's shape around that
-// CruiseSpeed store is still to be found. `== true` on CanCopJoinPursuit / MakeAbortable: 2-4 worse. Statement
-// generators (safe ones, greedy 2) found nothing; swapping a `DirToTarget = a - b;` with the Magnitude/MagnitudeSqr
-// line after it (wrong meaning) scores 100-189 at any of five sites: the original calls CVector's operator- out of
-// line (push, push, call, then copies the result with three integer moves) where cl inlines it, so this looks like
-// the original running out of inline budget part-way through the function, and the swaps only move that point.
-// Android's, with PC's event and compare order: 0x42 bytes short of the original and its layout differs. Not
-// worked through yet: start from the asm's branch shapes, as was done for the other ControlSubTasks here. Its float
-// `CruiseSpeed + 10.0f` (fild / fadd / __ftol2) and the evacuate event's weapon test (neg / sbb on the criminal's
-// weapon slot) are the original's (2026-11-11); the original also keeps 0x100 (bInVehicle) in ebx for its flag tests
+// Read off the asm statement by statement (u45): the !IAmDriver arm sets newTaskType = KILL_PED_ON_FOOT once at its
+// start (one fewer 0x3e8 lets cl keep the bInVehicle mask 0x100 in ebx and pPed in ebp, as the original does), the kill
+// task is set before FindNextCriminalToKill, both evacuate tests go through DirToTarget, the response type is stored in
+// each arm (a word store per arm), stopDist is 16 then 5 for bikes, the missions are tested 55 then 54, and
+// CreateSubTask's TASK_FINISHED case has Android's `pSubTask = NULL;`. PC's float `CruiseSpeed + 10.0f` (fild / fadd /
+// __ftol2) and the evacuate event's weapon test (neg / sbb on the criminal's weapon slot) are the original's. The
+// weapon test is an `else if` with a store in each arm (x87c): written as a ?: inside SetResponseTaskType, the ?:'s
+// front-end temporary is a live range of its own (prio 32, eax in the allocator log) and the first AddEvent's
+// `lea edx, [esp + 0x38]` came out as eax.
 CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
 {
     CTaskTypes::eTaskType newTaskType = CTaskTypes::TASK_NONE;
@@ -1504,10 +1481,10 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                     // re-enter task
                     if (m_pCriminal->m_pMyVehicle->m_nHealth < 250.0f)
                         event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
+                    else if (m_pCriminal->GetWeapon())
+                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_AND_REENTER_CAR);
                     else
-                        event.SetResponseTaskType(m_pCriminal->GetWeapon()
-                                                      ? CTaskTypes::TASK_COMPLEX_KILL_PED_AND_REENTER_CAR
-                                                      : CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
+                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
                     m_pCriminal->GetPedIntelligence()->AddEvent(event, false);
                     m_pCriminal->SetPedDefaultDecisionMaker();
                     if (m_pCriminal != m_pCriminal->m_pMyVehicle->pDriver && m_pCriminal->m_pMyVehicle->pDriver &&
@@ -1638,7 +1615,6 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
 
     return pReturnTask;
 }
-#endif
 
 CPed *CTaskComplexKillCriminal::FindNextCriminalToKill(CPed *pPed, bool bAny)
 {
