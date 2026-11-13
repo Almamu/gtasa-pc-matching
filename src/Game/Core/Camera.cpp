@@ -790,6 +790,11 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 // const reference, an extra pointer local, or 1 or 5 dead valued locals fix the first sum but not the second (a
 // valued-locals count effect, as in #1275's GetPosition drafts), and declaring Android's unused debugSource, debugFront
 // and debugUp undoes it again
+// (cam2, 2026-11-13) The log's numbers behind that: each x term is ranked by C2's numbers of operator+='s two pointer
+// temporaries mod 8, `this` numbered ahead of the argument (22 and 23 in the first sum, 26 and 27 in the second). The
+// original's order needs each pair to straddle a multiple of 8 (one more symbol ahead of the first sum and four more
+// between the two), or the argument numbered first, which is what the if/return GetPosition does. Named locals are all
+// numbered ahead of the temporaries, two each, so no declaration comes between the sums (docs/journal/2026-11-13-0804)
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
@@ -3539,19 +3544,10 @@ float WaveFunc(float val, float min, float max, float freq)
     float x = val - min;
     float t = x / dx;
     float tBig = t * freq * 360.0f;
-    float y = CMaths::Sin(tBig * PI / 180.0f);
+    float y = CMaths::Sin(DEGTORAD(tBig));
     return y;
 }
 
-#ifdef NONMATCHING
-// 68 bytes off, all scheduling at the end: the original interleaves the second line-of-sight test's first pushes with
-// the last `src +=` (the wave's), where ours pushes them later; the instructions and the frame are the same. Without
-// waveHeight, without newFOV, with colPoint after the ignore entity, other forms of WaveFunc (`__forceinline`, `static`,
-// one expression, not inline) and the product turned round changed nothing
-// (na13, 2026-11-12) Also unchanged at 68: brackets round the wave's product (either way), the wave's offset as a local,
-// the product folded into the call, the declarations of newFOV, colPoint and pHitEntity ahead of the sums. Setting
-// CWorld::pIgnoreEntity ahead of the wave's sum or of all the sums is 246 to 402 bytes off, `src = src + ...` 263 and
-// brackets round the pitch's scalars 344 to 684
 // PC flips dirMove with a multiply by -1, leaves the camera when TheCamera is less than unk_8ccdb8 (a tweak of its own,
 // 30) above the ground, works t out with an integer divisor and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
@@ -3683,14 +3679,12 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 5.0f, 1.0f);
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
-// 18 bytes off, all scheduling: the second line-of-sight test's pushes come later among the last `src +=`'s
-// instructions than the original's (as in Process_DW_PlaneCam1), and the original drops and reloads one sum where ours
-// keeps it. Parentheses round the two scale factors (`right *= (1.0f - t); fwd *= (1.0f - 2.0f * t);`) fixed the load of
-// the copies of targetForward and targetRight (71 to 18 bytes). Declaring right first, comparing the result with
-// false, assigning waveHeight apart and one sum for src changed nothing or made it worse
+// (cam2, 2026-11-13) It matches as it is now (WaveFunc's DEGTORAD and one pair of parentheses fewer put both region
+// edges of the vector block where the original's are), in the matching build too. It's still a draft only because
+// accepting it adds its statics' symbols ahead of `extern gHCM` and so moves Process_DW_HeliChaseCam's pin
+// (FAKEMATCH #2103): it's accepted in a pull request of its own
 // PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
 // to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
@@ -3769,7 +3763,9 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     fwd.Normalise();
     right.Normalise();
 
-    right *= (1.0f - t);
+    right *= 1.0f - t;
+    // FAKEMATCH (#1766): the parentheses (Android has none) are one scheduler node, which puts the two region edges of
+    // this block where the original's are; round `1.0f - t` instead they do the same
     fwd *= (1.0f - 2.0f * t);
     fwd *= dirMove3;
 
