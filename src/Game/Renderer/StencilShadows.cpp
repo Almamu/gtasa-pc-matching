@@ -739,6 +739,11 @@ static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, 
 // original's lifetimes are in between: live with the loop body's vectors but not the else arm's vecFar*. Also no
 // better: only one of the two in the block (1666, 1675), `invMatrix * CVector(0.0f, 0.0f, 0.0f)` for vecOrigin
 // (1683, 1660 assigned), both through a CVector temporary (1381).
+// (fsb, 2026-11-13) frame-model.py original on a diff realigned by instruction text (243 of 247 operands): the
+// original has two loop indices, the points loop's i at one slot and the triangle loop's at another, so the points
+// loop had an i of its own (`for (Int32 i = 0; ...)` there alone leaves the bytes as they are, the frame being
+// dominated by vecOrigin/vecTip). In the model, that split plus vecOrigin/vecTip not live with vecFarA/B/C gives 21 of
+// the original's 27 slot groups; the 4-byte temporaries' groups still differ.
 // (rgn2, 2026-11-13) Not a scheduler-region case: its one capped block (the triangle loop's vertex transforms) has
 // the original's instructions in the original's order. What differs is the frame, the vertex count's register, and the
 // order of four stores before the jle at 70fcca, which aren't in a capped block.
