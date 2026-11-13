@@ -21,6 +21,7 @@ name,label
 ?NumTempExternalNodes@@3HA,unk_96f02c
 ?SetOneAdjacentNodeForThisNode@@YAXHCHHHAAH@Z,sub_450fb0
 ?SwitchOffNodeAndNeighbours@CPathFind@@QAEXPAVCPathNode@@PAPAV2@1_N2@Z,_ZN9CPathFind26SwitchOffNodeAndNeighboursEP9CPathNodePS1_S2_bb
+?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?These2NodesAreAdjacent@CPathFind@@QAE_NVCNodeAddress@@0@Z,sub_44d230
 ?ToBeStreamed@@3PAY07EA,unk_96efd0
