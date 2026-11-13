@@ -297,6 +297,10 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     }                                                                                                                  \
     while (0)
 
+/* (free5, 2026-11-13) The SDK's own rpskin.lib skind3d9instance.obj (48 build 9044, the compiler the build uses) has the original's
+   instructions exactly (514 of 514, relocations aside), so the game has the SDK's code as built and the gap is in this
+   source (334 normalised instructions off). #2308's count of differences came from its script writing `[eax + 2*eax]`
+   and `[eax + eax*2]` differently and stopping at the first jump table. Not worked further in that pass */
 /* (rw4) Under VC6 the frame is now the original's (ebp frame aligned to 8, 0x1bc bytes), but 322 of 476 instructions
    still differ: the resource entry header is in esi in the original (edi here), atomic in ebx (esi here), and the
    locals' slots differ (a lea of [esp+0ch] against [esp+0c4h]) */

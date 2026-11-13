@@ -189,6 +189,10 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
     }
 }
 
+/* (free5, 2026-11-13) The SDK's own rwcore.lib d3d9dxttex.obj (48 build 9044, the compiler the build uses) has the original's
+   instructions exactly (248 of 248, relocations aside), so the game has the SDK's code as built and the gap is in this
+   source (213 normalised instructions off). #2308's count of differences came from its script writing `[eax + 2*eax]`
+   and `[eax + eax*2]` differently and stopping at the first jump table. Not worked further in that pass */
 /* (rw27, VC6) hasAlpha set after the two divides, where the original zeroes edx (`xor edx, edx` between the second
    `add eax, edx` and the shifts), gives the original's first 20 instructions (272 diff lines to 260). Still 0x374
    bytes against 0x350, with a 0x38 frame against 0x34; the DXT3-style address sums for pBlock and pImPos compile the
