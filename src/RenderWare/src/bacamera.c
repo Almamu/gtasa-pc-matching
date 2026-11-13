@@ -316,6 +316,16 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera)
  * RwV3dDotProduct(&vVector, &cameraLTM->pos) before the x term (and the at/pos dot's terms the other way round), where
  * the original takes x first. Swapping the dot product's operands, writing it out flat or bracketed, the sums' order,
  * the camera getters (RwCameraGetViewOffset) and other scale forms didn't move the dot products. */
+/* (rwop) 33 -> 23 bytes, the first difference from +6c to +10c, with a second pair of brackets round viewOffset.x.
+   VC6's commute log: the dot products' terms are products of [tv<n>+0] reads, ranked by n mod 4, and LTM->at's
+   address temporaries (tv353/360/367 for x/y/z) are made at the first RwV3dIncrementScaled and pos's (tv386/379/396)
+   at pos.x's dot. pos.x's dot needs pos.x's number above pos.y's (vVector.y's $8 beats vVector.x's $6 on a tie), and
+   pos.z's dot then needs at's numbers moved by one as well: one more bracket pair ahead of the first
+   RwV3dIncrementScaled does both. Pairs round recipViewWindow.x and viewOffset.x in every count from 0 to 3 each (and
+   0 to 2 round viewOffset.y): only 1 + 2 or 2 + 1 there gives the original's operand order everywhere, and 0 + 3 moves
+   the -0.5f multiply. Left: the original issues RwMatrixOptimize's push 0 and push ecx among pos.z's loads and one
+   fstp st(0) a store earlier. pos.z computed ahead of right.z, up.z or at.z, &camera->viewMatrix, RwCameraGetViewMatrix
+   or 0 for NULL in the call, pos.z's dot bracketed or its arguments swapped: no better */
 static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 {
     RwReal scale;
@@ -325,7 +335,7 @@ static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 
     scale = (camera->recipViewWindow.x) * -0.5f;
     RwV3dScale(&vVector, &cameraLTM->right, scale);
-    scale = -((camera->viewOffset.x) * scale);
+    scale = -(((camera->viewOffset.x)) * scale);
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.x = vVector.x;
