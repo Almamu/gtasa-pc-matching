@@ -27,7 +27,7 @@ static RwModuleInfo cameraModule;
     }
 
 static RwCamera *CameraUpdateZShiftScale(RwCamera *camera);
-/* Static, as in Android and the SDK's object. The drafts among them (CameraSync, CameraBuildPerspClipPlanes,
+/* Static, as in Android and the SDK's object. The drafts among them (CameraBuildPerspClipPlanes,
  * CameraBuildParallelViewMatrix) are compiled in the matching build too, though not linked, so VC6 emits
  * CameraBuildParallelClipPlanes, which only CameraSync calls, and RwCameraCreate reaches the asm's CameraSync through an
  * alias (#458) */
@@ -183,7 +183,42 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera)
     rwFrustumPlaneSetClosest(&frustumPlanes[5]);
 }
 
-/* Not in the SDK's object, which has it inlined into CameraSync, as cl now does (early=101 at /d2inlS100) */
+/* Not in the SDK's object, which has it inlined into CameraSync, as cl now does (early=101 at /d2inlS100).
+ * FAKEMATCH (#2291): the two macros below, used here for RwV3dScale and RwV3dIncrementScaled, and pos.z's brackets.
+ * With the SDK header's macros every x87 instruction of CameraSync but one product's operands is the original's, and
+ * what's wrong is where the integer instructions go among them at the end (at's three copies, RwMatrixOptimize's
+ * pushes, three fstp st(0)). That place is a count of scheduler nodes (regions of 81 from the block's start, a
+ * temporary VC6 folds away counting as one: docs/symptoms/2026-11-13-1532-*), and the original has eight more than
+ * the header's macros give; adding one to twelve with dummy statements, only eight gives its arrangement. A named
+ * temporary for each product in both macros adds twelve, which is another arrangement, and the scale statements
+ * without the outer brackets an SDK macro would give them take four off (measured together, not one by one). Other mixes reach eight too (a pointer temporary in RwV3dScale with the increment written
+ * `(o)->x = (((o)->x) + ...)` and the positions' right-hand sides bracketed), so the form isn't shown, only the count.
+ * pos.z's product of the x members loads pos.x first in the original: VC6 orders a product's operands by rank (its
+ * commute log), and the bracket round pos.x and the one round at.y give that order with the count kept; written with
+ * RwV3dDotProduct it loads at.x first. */
+#define RwV3dScale_7ee5a0(o, a, s) \
+    MACRO_START \
+    { \
+        RwReal _x = (((a)->x) * ((s))); \
+        RwReal _y = (((a)->y) * ((s))); \
+        RwReal _z = (((a)->z) * ((s))); \
+        (o)->x = _x; \
+        (o)->y = _y; \
+        (o)->z = _z; \
+    } \
+    MACRO_STOP
+#define RwV3dIncrementScaled_7ee5a0(o, a, s) \
+    MACRO_START \
+    { \
+        RwReal _x = (((a)->x) * ((s))); \
+        RwReal _y = (((a)->y) * ((s))); \
+        RwReal _z = (((a)->z) * ((s))); \
+        (o)->x += _x; \
+        (o)->y += _y; \
+        (o)->z += _z; \
+    } \
+    MACRO_STOP
+
 static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
 {
     RwReal scale;
@@ -191,30 +226,31 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
     const RwMatrix *cameraLTM = RwFrameGetLTMMacro(RwCameraGetFrame(camera));
     RwMatrix *viewMatrix = &camera->viewMatrix;
 
-    scale = camera->recipViewWindow.x * -0.5f;
-    RwV3dScale(&vVector, &cameraLTM->right, scale);
+    scale = (camera->recipViewWindow.x) * -0.5f;
+    RwV3dScale_7ee5a0(&vVector, &cameraLTM->right, scale);
     scale = 0.5f - ((camera->viewOffset.x) * (scale));
-    RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
+    RwV3dIncrementScaled_7ee5a0(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.x = vVector.x;
     viewMatrix->up.x = vVector.y;
     viewMatrix->at.x = vVector.z;
     viewMatrix->pos.x = 0.5f - (scale + RwV3dDotProduct(&vVector, &cameraLTM->pos));
 
-    scale = camera->recipViewWindow.y * -0.5f;
-    RwV3dScale(&vVector, &cameraLTM->up, scale);
+    scale = (camera->recipViewWindow.y) * -0.5f;
+    RwV3dScale_7ee5a0(&vVector, &cameraLTM->up, scale);
     scale = ((camera->viewOffset.y) * (scale)) + 0.5f;
-    RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
+    RwV3dIncrementScaled_7ee5a0(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.y = vVector.x;
     viewMatrix->up.y = vVector.y;
     viewMatrix->at.y = vVector.z;
     viewMatrix->pos.y = 0.5f - (scale + RwV3dDotProduct(&vVector, &cameraLTM->pos));
 
-    viewMatrix->right.z = (cameraLTM->at.x);
+    viewMatrix->right.z = cameraLTM->at.x;
     viewMatrix->up.z = cameraLTM->at.y;
     viewMatrix->at.z = cameraLTM->at.z;
-    viewMatrix->pos.z = -RwV3dDotProduct(&cameraLTM->pos, &cameraLTM->at);
+    viewMatrix->pos.z = -((cameraLTM->pos.x) * cameraLTM->at.x + cameraLTM->pos.y * (cameraLTM->at.y) +
+                          cameraLTM->pos.z * cameraLTM->at.z);
 
     RwMatrixOptimize(viewMatrix, NULL);
 
@@ -370,16 +406,7 @@ static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
     return camera;
 }
 
-/* (rw8) every swap of neighbouring statements (up to 3 apart) in CameraBuildPerspViewMatrix, scored on the inlined
-   copy: none better (9 -> 9..15) */
-/* (rw6a) CameraBuildPerspViewMatrix's declarations and first statements in every order (scale, cameraLTM, viewMatrix;
-   initialised or assigned), at.x unbracketed (11) and pos.z first (22): no change (9) */
-/* As CameraBuildParallelViewMatrix, in the inlined CameraBuildPerspViewMatrix: 0x1a0 bytes against cl's 0x175.
- * (rw3a, VC6) 40 -> 9 instructions by nd.py with the view offsets' products written with each operand bracketed, as an
- * SDK macro expands them, and at.x bracketed where it's copied to right.z (both FAKEMATCH-style brackets, in
- * CameraBuildPerspViewMatrix). Left: the first scale's multiply by -0.5 comes after the frame's loads in the original,
- * and its three fstp st(0) come before RwBBoxCalculate's pushes; bracketing or reordering that product, or the
- * positions' right-hand sides, didn't move them. */
+/* Matches with CameraBuildPerspViewMatrix as it is above (its comment has what that takes). */
 static RwObjectHasFrame *CameraSync(RwObjectHasFrame *type)
 {
     RwCamera *camera = (RwCamera *)type;

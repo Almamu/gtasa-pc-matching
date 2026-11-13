@@ -2925,13 +2925,16 @@ RwD3D9SetTransformWorld(const RwMatrix *matrix)
     return TRUE;
 }
 
-/* FAKEMATCH (#1915): the cache test is an empty arm with the return in an else. The original has the compare's block
-   between the growing and the copy, falling into the copy, and VC6 only lays it out there this way: the plain
-   `else if (_rwD3D9LightsEqual(...)) return TRUE;`, or the compare written in its own block, puts it after the
-   function's return */
+/* The cache test's result goes in a flag, tested once after the growing (#1915, VC6 blocks log): VC6 threads the
+   growing's path past that test straight into the copy (`retarget known`), so the compare's block, laid out after the
+   growing, falls into the copy, with `return TRUE` last, as in the original. `else if (_rwD3D9LightsEqual(...)) return
+   TRUE;` leaves a jump between the compare and the copy, so the layout `pull`s the copy up after the growing and the
+   compare goes after the function's return (168 bytes) */
 RwBool
 RwD3D9SetLight(RwInt32 index, const void *light)
 {
+    RwBool equal = FALSE;
+
     if (index >= MaxNumLights)
     {
         RwInt32 n = MaxNumLights;
@@ -2957,17 +2960,19 @@ RwD3D9SetLight(RwInt32 index, const void *light)
             LightsCache[n].enabled = FALSE;
         }
     }
-    else if (!_rwD3D9LightsEqual((const D3DLIGHT9 *)light, &LightsCache[index].light))
-    {
-    }
     else
     {
-        return TRUE;
+        equal = _rwD3D9LightsEqual((const D3DLIGHT9 *)light, &LightsCache[index].light);
     }
 
-    memcpy(&LightsCache[index].light, light, sizeof(D3DLIGHT9));
+    if (!equal)
+    {
+        memcpy(&LightsCache[index].light, light, sizeof(D3DLIGHT9));
 
-    return SUCCEEDED(IDirect3DDevice9_SetLight(_RwD3DDevice, index, (const D3DLIGHT9 *)light));
+        return SUCCEEDED(IDirect3DDevice9_SetLight(_RwD3DDevice, index, (const D3DLIGHT9 *)light));
+    }
+
+    return TRUE;
 }
 
 RwBool

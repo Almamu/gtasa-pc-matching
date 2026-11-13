@@ -18,7 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7ee4a0,src/RenderWare/src/bacamera.c,_RwCameraValidatePlugins,matching,16,90,,,,
 7ee4b0,src/RenderWare/src/bacamera.c,_RwCameraDestroy,matching,64,90,,,,
 7ee4f0,src/RenderWare/src/bacamera.c,_RwCameraCreate,matching,176,90,,,,
-7ee5a0,src/RenderWare/src/bacamera.c,_CameraSync,nonmatching,416,01,,,,
+7ee5a0,src/RenderWare/src/bacamera.c,_CameraSync,matching,416,90,,,,
 7ee740,src/RenderWare/src/bacamera.c,_CameraBuildPerspClipPlanes,nonmatching,1696,90,,,,
 7eede0,src/RenderWare/src/bacamera.c,_CameraBuildParallelClipPlanes,matching,1040,90,,,,
 7ef1f0,src/RenderWare/src/bacamera.c,_CameraBuildParallelViewMatrix,nonmatching,336,48,,,,

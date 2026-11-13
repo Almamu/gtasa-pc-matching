@@ -589,25 +589,33 @@ its operand at `+1Ch`, whose `+14h` is the label's symbol, whose `+30h` is the l
 
 Seen with it:
 
-- `_NodeCreate` (806de0, a draft): `copy L6079@463 for jmp@432 cost=8 limit=20 call=0 -> copied`. Android's `if
+- `_NodeCreate` (806de0): `copy L6079@463 for jmp@432 cost=8 limit=20 call=0 -> copied`. Android's `if
   (!result) return FALSE;` is a `jmp` to the shared epilogue, and the layout copies the epilogue in its place (cost 8),
   so the early return gets its own `xor eax, eax` epilogue, where the original's result test jumps straight to the
-  shared `mov eax, ebp` one. With the rest of the body under `if (result) { ... }` there's no `jmp` there to copy
-  (only the third error's `return FALSE`, at 427, is copied, as in the original), and the test goes to the shared
-  return as the original's does. What's left after that is the register allocator's (the draft's comment).
-- `_rwD3D9Im2DRenderOpen` (7fb480, a draft): `copy L81355@117 for jmp@112 cost=8 limit=20 call=0 -> copied` gives the
+  shared `mov eax, ebp` one. With the rest of the body under `if (result) { ... }` there's no `jmp` there to copy, but
+  with the third error still returning FALSE, result is live through the whole body with no reference and goes to
+  memory. It matches with the third error setting `result = FALSE` like the other two: after it result is known FALSE,
+  so that path alone skips the test and returns 0 through a copy (`copy ... for jmp@<the if's line>`), as the original
+  has it, and the store there keeps result in ebp.
+- `_rwD3D9Im2DRenderOpen` (7fb480): `copy L81355@117 for jmp@112 cost=8 limit=20 call=0 -> copied` gives the
   success arm, whose `jmp` goes to the shared `return result`, its own copy of the epilogue, and the inlined
   `_rwD3D9Im2DRenderClose` falls into the shared one. The original has it the other way round: the success arm falls
-  into the epilogue, and the Close arm, laid out after it, ends in a copy, with its last NULL test jumping back. By
-  these rules that's a `pull` of the return's block after the success arm's `jmp`, which needs the Close arm to end
-  in a `jmp` to the return of its own, so that nothing falls into the return. Turning the test round (`D3D_OK !=`,
-  Close first) moves the copy to the Close arm (`copy ... for jmp@80`) but lays Close out first; a `return result;` in
-  the else gives neither.
-- `RwD3D9SetLight` (FAKEMATCH #1915): with `else if (_rwD3D9LightsEqual(...)) return TRUE;` the copy's block isn't
+  into the epilogue, and the Close arm, laid out after it, ends in a copy, with its last NULL test jumping back. It
+  matches with the call's test only setting result and a second test, `if (!result) Close(); else { ... }`, picking
+  the arm: `retarget known` sends the call's failure straight to the Close arm, the layout `pull`s the success arm up
+  after the first test, and the Close arm, now last, ends in the return's copy. Any single if/else on the call (either
+  way round, a return in either arm) gave 9 bytes or worse. `_rwD3D9Im3DRenderOpen` (80e020) matches the same way,
+  and there the known TRUE in the success arm is what gives it a register of its own.
+- `RwD3D9SetLight` (#1915): with `else if (_rwD3D9LightsEqual(...)) return TRUE;` the copy's block isn't
   fallen into, so `pull L82620@2965 after jmp@2960` lays it out after the growing loop and the compare goes after the
-  function's return; with the FAKEMATCH's empty arm the compare falls into the copy, there's nothing to pull, and
-  `copy L82621@2968 for jmp@2960 cost=21` is turned down, which keeps the original's order. So in the original the
-  compare's false path fell into the copy.
+  function's return; with an empty arm (the old FAKEMATCH) the compare falls into the copy, there's nothing to pull,
+  and `copy L82621@2968 for jmp@2960 cost=21` is turned down, which keeps the original's order. The natural form is a
+  flag again: `equal = _rwD3D9LightsEqual(...)` in the else, then `if (!equal) { copy; return ...; } return TRUE;`,
+  where `retarget known` threads the growing straight into the copy and the compare falls into it.
+
+So when the original's layout looks like a branch made from a second look at a value (an arm reached straight from an
+earlier test, another arm laid out first though written second), try setting a flag in the first test and testing it
+again: VC6 threads the known paths, and the blocks then come out where the original has them.
 
 ### Operand order
 
