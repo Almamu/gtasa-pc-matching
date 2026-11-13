@@ -3455,6 +3455,10 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
     }
 }
 
+// (free1, 2026-11-13) Read only. By #2258's rule (cl 13's weighted score only falls as a site gets hotter) and ch14's
+// numbers, no form of this one constructor can be called at Hate's two hotter sites and inlined at BadlyLit's colder
+// one, so the original's BadlyLit site is either written out by hand or a __forceinline'd constructor (the experiment
+// below leaves 18 bytes, the pushes' place). The 18 bytes are the next thing to read, with __forceinline in place.
 // Draft, but outside #ifdef NONMATCHING: the matching build has to compile it for CEventAcquaintancePedLike's inline
 // copies (5ff0d0-5ff170), which only it uses. Its own asm stays linked.
 // The original inlines CEventAcquaintancePedHateBadlyLit's constructor, which cl calls (the logging compiler gives it
