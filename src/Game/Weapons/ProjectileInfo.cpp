@@ -448,7 +448,8 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 #ifdef NONMATCHING
 // (ddiff, 2026-11-13) Android's vecTestPos, fx/fy/fz and bCollided (unused here, as in Android) change nothing or make
 // it worse (239 -> 241); its Dist doesn't fit the draft's code. Class-type locals split or joined change nothing.
-// Draft: the same logic and calls as the original, 0xd2f bytes against its 0xd40, but
+// Draft: the same logic and calls as the original, 0xda3 bytes against its 0xd40 (0xd2f with the collision test
+// written once, which is 0x74 bytes of the second copy the original merges away), but
 // - the loop computes &gaProjectileInfo[i] with a shl and keeps it in ebx, where the original scales i * 9 in each
 //   address and keeps pProjInfo in [esp + 0x30] (reloading it in the heat seeker's part, where ebx is the target);
 // - CGeneral::GetRandomNumberInRange(0, 100) is inlined here, and called (407180) in the original: the logging
@@ -456,10 +457,20 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 //   the loop as a while (with or without the continue), the teargas test as a switch or nested in the
 //   satchel/grenade/teargas test (59), Android's dead vecTestPos and fx/fy/fz, and the time test turned round don't;
 //   (docs/symptoms/2026-11-11-1540-a-calls-inline-weight-follows-the-loops-and-branches-ahead-of-it.md)
-// - the rockets' collision test is one block that tests the type again, where the original has it once and both rocket
-//   cases jump straight to it (Android repeats it in both cases, and two copies here come out apart and don't merge);
-// - in the heat seeker's part ebx and ebp hold the target and its matrix the other way round, bSuperMissiles is a
-//   jne/mov where the original has a sete, and the flare's stop and SetPosition schedule their loads differently.
+// - the rockets' collision test is in both rocket cases, as Android has it (ch10, 2026-11-13): the original's copy is
+//   in two pieces, its head after the heat seeker's code (7396bb) and its line-of-sight call after the rocket's
+//   (73904b), which is what's left of two copies merged from both ends. Ours don't merge yet: the rocket's copy has
+//   the original's registers and the heat seeker's is a turn of eax, ecx, edx off, from the differences ahead of it;
+// - bSuperMissiles is set by an `if` (the original stores 0, then 1 behind the plane test: `mov byte [esp+13h], 1`),
+//   where Android assigns the comparison (a sete here); its slot is the collision test's bCollided's too;
+// - in the heat seeker's part ebx and ebp hold the target and its matrix the other way round, and the flare's stop
+//   and SetPosition schedule their loads differently;
+// - moveVec's Magnitude sums x, z, y in the original and z, y, x here (the split vector's numbering, symptom
+//   2026-11-13-0440), and the original copies the static A into a stack slot before D's Pow call where ours reads it
+//   after.
+// With GetRandomNumberInRange(0, 100) forced out of line (`true &&`, not kept) and these, the mnemonics differ in
+// about 100 lines where they did in 146. Its weight is the same 56 with the loop's body in an `if` for the continue,
+// with the replay test wrapping the loop, and with both.
 void CProjectileInfo::Update()
 {
     if (CReplay::Mode == 1)
@@ -560,6 +571,27 @@ void CProjectileInfo::Update()
                 if (Speed > 9.9f)
                     pProj->m_vecMoveSpeed *= 9.9f / Speed;
 
+                bool bCollided = pProj->m_nPhysicalFlags.bCollidedThisFrame;
+                if (!bCollided)
+                {
+                    CWorld::pIgnoreEntity = pProjInfo->m_pEntProjectileOwner;
+                    pProj->SetUsesCollision(false);
+
+                    bCollided = !CWorld::GetIsLineOfSightClear(pProjInfo->OldCoors, pProj->GetPosition(), true, true,
+                                                               true, true, false, false, false);
+
+                    CWorld::pIgnoreEntity = NULL;
+                    pProj->SetUsesCollision(true);
+                    pProj->m_pNOCollisionVehicle = pProjInfo->m_pEntProjectileOwner;
+                }
+
+                if (bCollided)
+                {
+                    if (!pProj->m_nNoOfCollisionRecords || !pProj->m_aCollisionRecordPtrs[0] ||
+                        (pProj->m_aCollisionRecordPtrs[0] != pProjInfo->m_pEntProjectileOwner &&
+                         pProj->m_aCollisionRecordPtrs[0]->GetModelIndex() != 345))
+                        RemoveProjectile(pProjInfo, pProj);
+                }
             }
             else if (pProjInfo->m_eProjectileType == WEAPONTYPE_FLARE)
             {
@@ -645,7 +677,10 @@ void CProjectileInfo::Update()
 
                         if (pProjInfo->m_pEntProjectileOwner == FindPlayerPed(-1) ||
                             pProjInfo->m_pEntProjectileOwner == FindPlayerVehicle(-1, false))
-                            bSuperMissiles = pVeh->GetVehicleType() == VEHICLE_TYPE_PLANE;
+                        {
+                            if (pVeh->GetVehicleType() == VEHICLE_TYPE_PLANE)
+                                bSuperMissiles = true;
+                        }
                     }
 
                     CVector OurPosInFuture = pProj->GetPosition() + 100.0f * pProj->m_vecMoveSpeed;
@@ -697,19 +732,6 @@ void CProjectileInfo::Update()
                     pProj->GetMatrix().zy = VisualForward.z;
                 }
 
-            }
-            else if (pProjInfo->m_eProjectileType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
-            {
-                if (pProj->GetDamageImpulseMagnitude() > 0.0f && pProj->GetDamageEntity() && !pProj->m_pAttachToEntity)
-                {
-                    pProj->AttachEntityToEntity(pProj->GetDamageEntity(), NULL, NULL);
-                    pProj->SetUsesCollision(false);
-                }
-            }
-
-            // the rockets' collision test, which Android repeats in both cases
-            if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET || pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET_HS)
-            {
                 bool bCollided = pProj->m_nPhysicalFlags.bCollidedThisFrame;
                 if (!bCollided)
                 {
@@ -732,6 +754,15 @@ void CProjectileInfo::Update()
                         RemoveProjectile(pProjInfo, pProj);
                 }
             }
+            else if (pProjInfo->m_eProjectileType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
+            {
+                if (pProj->GetDamageImpulseMagnitude() > 0.0f && pProj->GetDamageEntity() && !pProj->m_pAttachToEntity)
+                {
+                    pProj->AttachEntityToEntity(pProj->GetDamageEntity(), NULL, NULL);
+                    pProj->SetUsesCollision(false);
+                }
+            }
+
         }
 
         pProjInfo->OldCoors = pProj->GetPosition();
