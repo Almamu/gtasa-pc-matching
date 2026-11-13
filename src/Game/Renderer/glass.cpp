@@ -607,8 +607,8 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
     }
 
     CVector Diff = pEntity->GetPosition() - CoorsOfExplosion;
-    // FAKEMATCH (#719): the original copies Diff right away and scales the copy in place, where Android passes
-    // Diff * (0.3f / Dist)
+    // A second vector, where Android passes Diff * (0.3f / Dist): the original copies Diff ahead of the magnitude and
+    // the branch, and cl doesn't hoist code out of a branch (the copy written inside it stays there, 68 bytes off)
     CVector Speed = Diff;
     float Dist = Diff.Magnitude();
 
