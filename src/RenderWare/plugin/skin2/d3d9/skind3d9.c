@@ -69,7 +69,9 @@ SkinGlobals _rpSkinGlobals;
    memory, which `&shaderConstantPtr[i * 3]` gives and `shaderConstantPtr += 3;` doesn't. Left: the bias (VC6 picks
    +8 for ours, the original +28h, so its stores are [esi-28h]..[esi+4] in order), and ours spills nodeInfo to a slot
    (frame 0xc8 against 0xc4) where the original walks &nodeInfo[0].pFrame in ebx straight from esi. Per-row
-   `(_dst)++` in the macro gives the order but steps the pointer each row (149). */
+   `(_dst)++` in the macro gives the order but steps the pointer each row (149). The bias is the offset of the second or
+   third store the macro writes (+28h with the rows reversed, 143), but no order tried gives both +28h and the
+   original's ascending stores (symptom 2026-11-13-1821-vc6-a-biased-*). */
 void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *atomic, RpSkin *skin)
 {
     RpHAnimHierarchy *hierarchy = RPSKINATOMICGETDATA(atomic)->hierarchy;
