@@ -1824,6 +1824,13 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
 }
 
 #ifdef NONMATCHING
+/* (rwsdk3, 2026-11-13) rwcore.lib's d3d9device.obj equals the exe here (triage's sdk-vs-exe of 11 is relocation
+   operands and the jump table after the code), and this is 5 lines off it, all at the first Reset's test: the SDK
+   object clears edi there and compares (xor edi, edi / cmp eax, edi), so the zero's range starts at that test, where
+   ours tests eax and clears edi after the jump. Everything else, both inlined restores included, is the SDK object's.
+   The Reset's result in an hr local, for the first Reset alone or for both, is unchanged. In the SDK object the
+   restore's own test of the loop's hr is still test eax, eax (after a second xor edi, edi), so the cmp form is not
+   just "a variable is compared" */
 /* (rwl, VC6 log) The stage is the constant temporaries, not a priority: the original's edi is the zero that becomes
    the inlined light loop's offset (tv462, prio 88), and its range already starts at the first Reset's test, which then
    compares with it (cmp eax, edi); here the zero's first reference is after the jump (GetRenderTarget's index), so the

@@ -349,6 +349,13 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
     return TRUE;
 }
 
+/* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 1 is a relocation operand). The managed
+   buffer's creation now comes first, as in the SDK object, with the stream's kind worked out into a managed flag first
+   and the flag tested again to pick the call (#2294's tested-twice form; a chain of else-ifs setting it is the same):
+   264 -> 253 lines off the SDK object, 103 -> 90 with registers masked, and its call list is the SDK object's. Every
+   form that tests the condition once (either arm first, the condition inverted, a return FALSE in each arm, the
+   member set first and tested) keeps the dynamic arm first. What's left is the allocator note below (numStreams'
+   pieces and the frame order) */
 /* VC6 log (rwl2): allocator (the function inlines nothing). VC6 splits numStreams into pieces of low priority
    (31, 20, 10, 9, 1 and -8): the first two take edx and esi (ebx costs them 400), one of weight 18 gets ebx late,
    and the rest stay in memory, where the original holds numStreams in ebx from where it's set; the frame's order
@@ -359,8 +366,7 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
    original's 0x980, with the same frame and the same code but for these: the original keeps numStreams in ebx from where
    it's set (as well as in its slot), and lays its locals out as i, dynamic/scale/numMeshes, geometry, numStreams,
    lockedSinceLastInst, usageFlags, flags, where VC6 gives i, numStreams, dynamic, usageFlags, geometry,
-   lockedSinceLastInst, flags; and it puts the managed vertex buffer's creation before the dynamic one's, which
-   swapping the if's arms doesn't change. The destroy loop reads managed through resEntryHeader and the rest through
+   lockedSinceLastInst, flags. The destroy loop reads managed through resEntryHeader and the rest through
    vertexStream, and the declarations go through vertexStreams, as those are the forms that give the original's
    addressing there */
 static int D3D9VertexElementSortCB(const void *pA, const void *pB);
@@ -547,6 +553,7 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
         {
             RwUInt32 vbSize;
             RwBool created;
+            RwBool managed;
 
             vertexStream = &(resEntryHeader->vertexStream[i]);
 
@@ -554,16 +561,25 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
 
             if (dynamic && (i == 0 || !(_RwD3D9DeviceCaps.DevCaps2 & D3DDEVCAPS2_STREAMOFFSET)))
             {
-                vertexStream->managed = FALSE;
-
-                created = RwD3D9DynamicVertexBufferCreate(vbSize, &vertexStream->vertexBuffer);
+                managed = FALSE;
             }
             else
+            {
+                managed = TRUE;
+            }
+
+            if (managed)
             {
                 vertexStream->managed = TRUE;
 
                 created = RwD3D9CreateVertexBuffer(vertexStream->stride, vbSize, &vertexStream->vertexBuffer,
                                                    &vertexStream->offset);
+            }
+            else
+            {
+                vertexStream->managed = FALSE;
+
+                created = RwD3D9DynamicVertexBufferCreate(vbSize, &vertexStream->vertexBuffer);
             }
 
             if (!created)

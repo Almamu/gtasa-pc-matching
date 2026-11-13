@@ -103,6 +103,10 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
+/* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 3 is relocation addends only); against it this
+   is 22 lines off, 2 with registers masked (the prologue's early *desc load), i.e. the esi/edi swap alone. The cache
+   miss handled inside the search's if (index < 0 returns from there, no index = 0 at the top, which would shorten
+   index's range and raise its priority) lays the blocks out differently: 87 off */
 /* (sdkreg, 2026-11-13) The SDK object's FPO record has an 18-byte prologue against our 15 (*desc loaded into esi
    before the last push), the same frame and registers. Unchanged: the last arm's `-2 - low`, `-(low + 1)` forms, an
    else round the last return, position as `-(index + 1)`; stepping low and breaking is worse (43 instructions). */

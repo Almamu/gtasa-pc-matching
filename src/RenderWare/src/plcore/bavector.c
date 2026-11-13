@@ -108,40 +108,21 @@ static RwBool InvSqrtTableCreate(void)
     return TRUE;
 }
 
-/* drafts: the matching build needs the asm's */
-#ifdef NONMATCHING
-static
-#endif
-RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix);
+static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix);
 static RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix);
 static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 
-#ifdef NONMATCHING
-/* (t5) The steps' place is a scheduler-region count (docs/symptoms/2026-11-13-1532-*): dummy statements
-   `g[k].x = g[k].y + g[k].z;` ahead of the steps, wherever they go in the body, put the three steps after the last
-   store as the original has them with exactly 12 or 13 nodes more (four bare, three bracketed, or four with one
-   bracketed; 9-11 and 14 on aren't it), every x87 instruction staying the original's. So the original's body has 12-13
-   more nodes ahead of the steps than this, about one per product and per pos sum. Not found in source: bracketing
-   the pointsIn reads or each `+=` as `image = (image + ...)` (512 forms: no node, or code changes), the products'
-   and pos sums' bracket shapes (56), `(&matrix->right)->x`, an RwV3d image with the SDK macros (frame grows), the
-   products reading pointsIn directly (scale is a real variable: its y and z are copied to a slot), named scales,
-   one-statement sums, the locals outside the loop, a for statement, `(pointsOut++)->z` */
-/* VC6 log (rwl2): scheduling, which VC6's log doesn't cover (a leaf: no inlining; the allocator's registers are the
-   original's). Up to three redundant bracket pairs round each pos sum leave the schedule as it is (9 lines by nd.py),
-   so VC6 has no bracket-counted region cut here like cl 13's (#2122); unbracketed sums are worse (17). */
-/* (rw6a) A batch over the loop (while, for, a guarded do-while, `numPoints-- > 0`), the steps' order, the locals at
-   function level and four forms of the pos sums (accumulated then stored, in the stores, pos first, added into the
-   images): VC6 keeps the steps in the body (10) */
-/* (rw4) VectorMultPoints is 10 instructions off with VectorMultVectors' form (products bracketed as the SDK macros write
-   them, `while (--numPoints >= 0)`) and VectorMultPoint's bracketed sums: everything matches except that VC6 schedules
-   the two pointer steps and the count's dec into the middle of the body, where the original has them after the last
-   store. Tried: either order of the steps, steps inside the body or in a for statement's increment, post-increments,
-   locals hoisted to the top, indexing, one-expression sums with pos in every order, and calling VectorMultPoint
-   (plain static and static __inline: VC6 inlines the __inline copy to the same code) */
-/* (rw3b) Under VC6 (VectorMultPoint 80 bytes): the original loads each matrix member and multiplies by scale (in
-   memory from the second row on); swapping every product's or sum's operands and the parentheses search (pg2, every
-   assignment and product) change nothing */
+/* FAKEMATCH (#2325): the second bracket pair round the up and at rows' products and the two more round each pos sum.
+ * The products' own brackets set VC6's load order as in VectorMultVectors (#1937). Against rwcore.lib's own object
+ * (rwsched) every x87 instruction was the original's and only the pointer steps and the count's dec were misplaced:
+ * VC6 cuts the loop body into regions of 82 nodes (docs/decompiling.md#vc6s-scheduler), and the original's first
+ * region ends at the last pos sum's store, 12 nodes (#611 parens) later than the macros' brackets give, so the steps
+ * are scheduled in the last region, after it. Where those 12 go matters at the top: a second paren on imageX's first
+ * product makes the next row's load wait for it (fld [ecx+4] after the scale copies, 2 off), so the right row stays
+ * as it is; besides this form, the eight other products and the three pos sums one more pair each, plus a pair
+ * more on pos.z's sum or imageY's first product, also match. The steps are pointsIn's first, as in Android (pointsOut's first swaps the two
+ * adds). Earlier notes: t5 measured the 12 with dummy statements; rw3b-rw6a tried loop and sum forms. */
 static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
 {
     RwV3d *cachedOut = pointsOut;
@@ -157,27 +138,25 @@ static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 
         imageZ = ((matrix->right.z) * (scale));
 
         scale = pointsIn->y;
-        imageX += ((matrix->up.x) * (scale));
-        imageY += ((matrix->up.y) * (scale));
-        imageZ += ((matrix->up.z) * (scale));
+        imageX += (((matrix->up.x) * (scale)));
+        imageY += (((matrix->up.y) * (scale)));
+        imageZ += (((matrix->up.z) * (scale)));
 
         scale = pointsIn->z;
-        imageX += ((matrix->at.x) * (scale));
-        imageY += ((matrix->at.y) * (scale));
-        imageZ += ((matrix->at.z) * (scale));
+        imageX += (((matrix->at.x) * (scale)));
+        imageY += (((matrix->at.y) * (scale)));
+        imageZ += (((matrix->at.z) * (scale)));
 
-        pointsOut->x = ((imageX) + (matrix->pos.x));
-        pointsOut->y = ((imageY) + (matrix->pos.y));
-        pointsOut->z = ((imageZ) + (matrix->pos.z));
+        pointsOut->x = ((((imageX) + (matrix->pos.x))));
+        pointsOut->y = ((((imageY) + (matrix->pos.y))));
+        pointsOut->z = ((((imageZ) + (matrix->pos.z))));
 
-        pointsOut++;
         pointsIn++;
+        pointsOut++;
     }
 
     return cachedOut;
 }
-
-#endif
 
 /* VectorMultPoint and VectorMultVector match under VC6 as VectorMultVectors does, each product written as the SDK
  * macros expand it, and VectorMultPoint's sums with pos as RwV3dAddMacro writes them, ((image) + (pos)) (FAKEMATCH #1937) */

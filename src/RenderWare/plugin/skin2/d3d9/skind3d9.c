@@ -504,6 +504,12 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 /* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
 static RwV4d _rpD3D9SkinVertexShaderConstants[128];
 
+/* (rwsdk3, 2026-11-13) Two states only, by which of rle and n VC6 numbers first (first use, #2314): rle first (as
+   here, or declared bare and assigned rle then n) gives these 15 lines (2 masked); n first (`RwUInt32 n = numRLE;`
+   above rle, or assigned first, or rle as `meshRLE + startRLE * 2`) gives meshRLECount the SDK object's edx and the
+   matrix cache eax, but turns numRLE and the offset's byte (eax/ecx) round and stores n ahead of the widened offset
+   (10 lines, 9 masked). `meshRLECount != NULL` and the three block locals declared bare and assigned after change
+   nothing */
 /* (rwnum, 2026-11-13) 2 instructions off rpskin.lib's skind3d9.obj with registers masked, 15 unmasked (from 49 and 11).
    (a) is fixed by the sum written in one statement, `numConstants = _rpD3D9GetNumConstantsUsed(&desc) + bones * 3;`:
    in VC6's operand sort a call outranks the product (7 more registers), so the call's result comes first and the
