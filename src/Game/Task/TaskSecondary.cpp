@@ -237,6 +237,9 @@ CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
     return new CTaskSimplePause(5000);
 }
 
+// (m1s1, 2026-11-13) S1 probes: the zero's kept temporary is prio 17 (weight 7) and takes ebx; the 1's is 4 (weight 0)
+// and stays in memory. A probe store of 1 in any one block raises the 1 to 8 at most (the stop-all block), so a merged
+// copy of one statement can't swap them: the zero needs fewer references in the heavy blocks, not the 1 more
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour (zero register). ours materialises
 // `xor ebx, ebx` before the first test and pushes ebx for 0; the original pushes 0 (no zero register yet) and lays the
 // jne elsewhere [61/442]

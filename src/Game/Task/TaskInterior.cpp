@@ -112,22 +112,12 @@ CTask *CTaskInteriorBeInHouse::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour. `node tv230 (&m_pCurrInteriorInfo)
-// prio=118` is taken before `_this$ prio=111`, so tv230 gets esi and this edi; the original has them the other way:
-// this needs 8 more priority (more references in heavy blocks) or the address temporary fewer [40/178]
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: `m_pCurrInteriorInfo = NULL;` moved to the end or past the bed block
-// scores 20-22 against 37 but changes meaning; at the top of the function it is 23 in the batch, but 274 bytes against
-// 178 in place (the original stores it after the gang test).
-// (gp3c batch) the coin flip in a bool local, both bed arms' first calls as one call with `bFirst ? 3 : 4` (57), the
-// two types chosen into locals first (76), `== false` tests, *pTime set before the bed block, plus generators
-// (sink/hoist/tail/else/flip/swap/lone/probe): the original's hoisted `push ebp; push edi` (and pTime loaded into ebp
-// after the bed block) never appear; best stays this
-// A draft, but outside NONMATCHING, as the two CreateSubTasks above it only match with its definition in the file. 7 bytes
-// short, with `this` and &m_pCurrInteriorInfo in each other's registers: the original keeps &m_pCurrInterior in ebp for
-// the bed block and only then loads pTime into it, in each arm of that block
-// Tried (n4a): Android's probability set-up (51 instructions), *pTime in each bed arm (48), an else-if bed arm (40, the
-// same), early returns between the blocks (107), 1-6 valued locals: this and &m_pCurrInteriorInfo stay swapped.
+// The last two lookups are consecutive `if`s, where Android nests the second in the first. Nested, the second call's
+// block has the first as its only predecessor and &m_pCurrInterior's address temporary is one range across both calls
+// (prio 38, ebx), which also raises &m_pCurrInteriorInfo's ahead of `this` (118 against 111): `this` and
+// &m_pCurrInteriorInfo swap registers and the bed block computes &m_pCurrInterior at each call. As two `if`s (the
+// second test threaded to the end by the flags) that range goes, the bed block's temporary takes ebp and pTime is only
+// loaded into it after that block, as in the original
 void CTaskInteriorBeInHouse::GetInfoForPedToUse(CPed *pPed, int32 *pTime)
 {
     int32 probInBed;
@@ -178,12 +168,12 @@ void CTaskInteriorBeInHouse::GetInfoForPedToUse(CPed *pPed, int32 *pTime)
     {
         m_pInteriorGroup->FindInteriorInfo(1, &m_pCurrInteriorInfo, &m_pCurrInterior);
         *pTime = -1;
+    }
 
-        if (m_pCurrInteriorInfo == NULL)
-        {
-            m_pInteriorGroup->FindInteriorInfo(2, &m_pCurrInteriorInfo, &m_pCurrInterior);
-            *pTime = -1;
-        }
+    if (m_pCurrInteriorInfo == NULL)
+    {
+        m_pInteriorGroup->FindInteriorInfo(2, &m_pCurrInteriorInfo, &m_pCurrInterior);
+        *pTime = -1;
     }
 }
 

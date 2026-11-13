@@ -301,11 +301,12 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
         if (!RwD3D9CreateVertexDeclaration(declaration, &resEntryHeader->vertexDeclaration))
             return FALSE;
 
-        // FAKEMATCH (#800): a local only to keep &vertexStream->offset in a register for the loop below
-        RwUInt32 size = vertexStream->stride * resEntryHeader->totalNumVertex;
+        // the SDK's own instance code (nodeD3D9WorldSectorAllInOne.c) works out vbSize ahead of `managed` the same way,
+        // and the local keeps &vertexStream->offset in a register for the loop below (#800)
+        RwUInt32 vbSize = vertexStream->stride * resEntryHeader->totalNumVertex;
         vertexStream->managed = TRUE;
 
-        if (!RwD3D9CreateVertexBuffer(vertexStream->stride, size, &vertexStream->vertexBuffer, &vertexStream->offset))
+        if (!RwD3D9CreateVertexBuffer(vertexStream->stride, vbSize, &vertexStream->vertexBuffer, &vertexStream->offset))
             return FALSE;
 
         resEntryHeader->useOffsets = FALSE;
@@ -463,7 +464,8 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     RwBool noLighting;
     RwUInt32 lighting = FALSE;
 
-    // FAKEMATCH (#800): the copy is only there to free object's argument slot, which the original's frame reuses
+    // The SDK's own render callbacks start with this copy (nodeD3D9AtomicAllInOne.c), and the original's frame shows it:
+    // it frees object's argument slot, which the original reuses (#800, as CustomBuildingPipeline.cpp's #687)
     RpAtomic *atomic = (RpAtomic *)object;
     _rwD3D9EnableClippingIfNeeded(atomic, type);
 
@@ -499,8 +501,9 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     {
         RpMaterial *material = instancedData->material;
         CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(material);
-        // FAKEMATCH (#800): the original reads the pass configuration as a byte, where CBMATFX_GET_PASS_CFG reads a uint32
-        uint8 envMap = *(uint8 *)&material->surfaceProps.specular & CBMATFX_ENVMAP_PASS_BIT;
+        // Android's pass mask and bool (#800): the bool's test of bit 0 is cl's byte load and `and bl, 1`
+        const uint32 matPassMask = CBMATFX_GET_PASS_CFG(material);
+        const bool envMap = matPassMask & CBMATFX_ENVMAP_PASS_BIT;
 
         RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
         RwD3D9SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_DISABLE);
@@ -643,7 +646,10 @@ void *CCustomBuildingDNPipeline::pluginExtraVertColourConstructorCB(void *object
 
     if (ms_extraVertColourPluginOffset > 0)
     {
-        // FAKEMATCH (#800): Android stores NULL three times, which keeps the zero in a register for the comparison above
+        // memset, where Android stores NULL three times (#800): its expansion makes its own zero ahead of the address
+        // (`xor edx, edx` before `add ecx, eax` in the scheduler's input), which none of the store forms do. Android's
+        // three stores share the comparison's zero (`cmp ecx, edx`), and a loop of three, unrolled, has a zero of its
+        // own but makes the address first
         memset((uint8 *)pGeom + ms_extraVertColourPluginOffset, 0, sizeof(CDNGeomExtension));
     }
 
@@ -874,7 +880,8 @@ void nvc(RpAtomic *pAtomic, RwBool bForce)
     if (pAtomic == NULL || CCustomBuildingDNPipeline::ObjPipeline != pAtomic->pipeline)
         return;
 
-    // FAKEMATCH (#800): a local only to read bForce before the fsub
+    // a named single-use float is a paren node (#615 in the scheduler's log), which puts the fsub a cycle later and
+    // bForce's load ahead of it, as the original has them (#800)
     float fCurrent = DNGEOMEXTENSION(RpAtomicGetGeometry(pAtomic))->m_fCurrentDNValue;
     float fDifference = fabs(fCurrent - CCustomBuildingDNPipeline::m_fDNBalanceParam);
 

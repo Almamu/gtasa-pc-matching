@@ -13,7 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 675000,src/Game/Task/TaskInterior.cpp,??1CTaskInteriorBeInHouse@@UAE@XZ,matching,16,90,,,,
 675010,src/Game/Task/TaskInterior.cpp,?Clone@CTaskInteriorBeInHouse@@UBEPAVCTask@@XZ,matching,128,90,845b90,32,cc,845b90
 675090,src/Game/Task/TaskInterior.cpp,?ControlSubTask@CTaskInteriorBeInHouse@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
-6750a0,src/Game/Task/TaskInterior.cpp,?GetInfoForPedToUse@CTaskInteriorBeInHouse@@AAEXPAVCPed@@PAH@Z,nonmatching,384,90,,,,
+6750a0,src/Game/Task/TaskInterior.cpp,?GetInfoForPedToUse@CTaskInteriorBeInHouse@@AAEXPAVCPed@@PAH@Z,matching,384,90,,,,
 675220,src/Game/Task/TaskInterior.cpp,??0CTaskInteriorBeInOffice@@QAE@PAVInteriorGroup_c@@@Z,matching,48,90,,,,
 675250,src/Game/Task/TaskInterior.cpp,?GetTaskType@CTaskInteriorBeInOffice@@UBEHXZ,matching,16,90,,,,
 675260,src/Game/Task/TaskInterior.cpp,??1CTaskInteriorBeInOffice@@UAE@XZ,matching,16,90,,,,

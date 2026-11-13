@@ -1235,6 +1235,10 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (m1s1, 2026-11-13) S1 pass: all 64 splits of the seven-test `bPickedUp = false` chain (the 370 jetpack test is one
+// of them) into `else if` arms: 58 give this draft's bytes, 6 grow it to 0x1448 (still 3802 bytes off), none moves
+// `this`. Its range is split here (_this$ ids 10/15/31/21..1), so the allocator recolours after spilling, and one
+// probe at a time over ~250 ranges wasn't tried in the time box
 // Triage (tri3, 2026-11-13): colour, M. The first difference is `this` in edi (ours) against ebx from the prologue.
 // The constants log has 370 as one temporary (bucket 50, refs=2) that gets no register in ours, where the original
 // holds it in ebx for the two jetpack tests; the merged GiveDelayedWeapon and money-event tails (0x70 bytes short) follow

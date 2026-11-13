@@ -944,8 +944,10 @@ void CFireManager::Update()
 
             CVector camToPt = Coors - TheCamera.GetPosition();
             camToPt.Normalise();
-            // FAKEMATCH (#1261): Android has DotProduct(camToPt, TheCamera.GetForward()), which sums x first where the
-            // original sums z first
+            // The sum written out where Android calls DotProduct(camToPt, TheCamera.GetForward()) (#1261): with members
+            // read only inside inlines, C2 splits both vectors late (symbols $609-$753 in the commute log), z's square
+            // wraps the hash and the sum goes y, x, z; read here, they're split first ($18-$27) and the sum goes z, y,
+            // x, as the original's does
             CVector Forward = TheCamera.GetForward();
             float dot = camToPt.x * Forward.x + camToPt.y * Forward.y + camToPt.z * Forward.z;
 

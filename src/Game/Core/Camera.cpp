@@ -10604,8 +10604,6 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
     }
 }
 
-#ifdef NONMATCHING
-// only the draft below needs these: more declarations in the matching build move other functions' registers
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Planes.h"
 #include "../Task/TaskGangs.h"
@@ -10619,19 +10617,14 @@ float ZmThreeAlphaOffset[5] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f};
 extern bool gTopSphereCastTest;
 extern float AIMWEAPON_STICK_SENS;  // 0.007f
 
-// 4 bytes off, in one place: the x term of the FOV's first speed dot product (524b2b), `fld fwd.x; fmul speed.x` where the
-// original has `fld speed.x; fmul fwd.x` (its y and z terms load the forward vector first, as ours do, and the second dot
-// product loads the speed first in all three, as ours does). The commute log has the reason: DotProduct's two reference
-// temporaries are $1499 (the speed, a freed number taken again) and $1540 (the forward vector), and a `[ptr+0]` operand
-// is ranked by its pointer's number mod 8 (3 against 4), the y and z terms by the whole number. The original's speed
-// pointer was the higher mod 8 and the lower overall: the forward vector's at 1536-1538 or 1544-1546 would do it, or the
-// speed's at 1501-1503. Tried, none giving it: both argument orders of both dot products, m_vecMoveSpeed for
-// GetMoveSpeed(), the const GetMatrix() for m_pMat (32 combinations with the heli shift's GetUp(); two get the FOV code
-// right and turn the x term of fAltSpeed's dot product instead), the test as nested ifs or with a local, MIN/MAX for
-// CMaths::Min/Max in sBlendExtraPos's clamps, getters swapped for members ahead of it (those move other operand orders).
-// The beta swing's fDiffMult is MIN, the macro: with CMaths::Min the first product has one use, C2 forwards it into the
-// MIN and works it out after the magnitude; the macro's two uses make it a live range of its own, kept on the x87 stack
-// under the difference vector as the original has it (3087 bytes to 4).
+// Android's text wherever PC has the same code. Three things the draft had dropped decide the x term of the FOV's first
+// speed dot product (524b2b), which follows the numbers C2 gives DotProduct's two reference temporaries: Android's
+// operand order and GetMatrix() in the heli shift and in both dot products, its `dA` and `dB` for the tolerance tests,
+// and `bTopCast`, which it sets and (on PC) never reads. Each named local is one more symbol, and with three of them
+// (any three initialised locals, anywhere in the function) the temporaries come out as the original's
+// (docs/symptoms/2026-11-13-1448-*). The beta swing's fDiffMult is MIN, the macro: with CMaths::Min the first product
+// has one use, C2 forwards it into the MIN and works it out after the magnitude; the macro's two uses make it a live
+// range of its own, kept on the x87 stack under the difference vector as the original has it.
 // PC differs from Android in: no NULL test of the target, the Hydra in hover counting as
 // a helicopter, plain stores of the zoom alpha offsets, the trailer's blend mixed by a literal 0.5, PC's stick and mouse
 // handling (AIMWEAPON_STICK_SENS twice, the mouse-steering flags and a 50-frame hold), bFixAlphaAngle clearing the sticks,
@@ -10738,7 +10731,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     float fMinDistance = CARCAM_SET[nType].fMinDist * CarLength;
 
     if (pVehicle->GetVehicleAppearance() == APR_HELI && pVehicle->GetStatus() != STATUS_PLAYER_REMOTE)
-        vecTargetCoords += fTestShiftHeliCamTarget * pVehicle->m_pMat->GetUp() * CarHeight;
+        vecTargetCoords += pVehicle->GetMatrix().GetUp() * fTestShiftHeliCamTarget * CarHeight;
     else
     {
         float fTargetZMod = CarHeight * CARCAM_SET[nType].fTargetOffsetZ - CARCAM_SET[nType].fBaseCamZ;
@@ -10770,8 +10763,8 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     else
     {
         if ((pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR || pVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE) &&
-            DotProduct(pVehicle->m_pMat->GetForward(), pVehicle->GetMoveSpeed()) > CAR_FOV_START_SPEED)
-            FOV += (DotProduct(pVehicle->m_pMat->GetForward(), pVehicle->GetMoveSpeed()) - CAR_FOV_START_SPEED) *
+            DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) > CAR_FOV_START_SPEED)
+            FOV += (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) - CAR_FOV_START_SPEED) *
                    CTimer::GetTimeStep();
 
         if (FOV > 70.0f)
@@ -11126,11 +11119,13 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     static float gOldBeta = -9999.0f;
     static float gBetaTol = 0.0001f;
 
-    if (CMaths::Abs(gOldAlpha - Alpha) < gAlphaTol)
+    float dA = gOldAlpha - Alpha;
+    if (CMaths::Abs(dA) < gAlphaTol)
         Alpha = gOldAlpha;
     gOldAlpha = Alpha;
 
-    if (CMaths::Abs(gOldBeta - Beta) < gBetaTol)
+    float dB = gOldBeta - Beta;
+    if (CMaths::Abs(dB) < gBetaTol)
         Beta = gOldBeta;
     gOldBeta = Beta;
 
@@ -11164,8 +11159,12 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
         TheCamera.CameraGenericModeSpecialCases(NULL);
         TheCamera.CameraVehicleModeSpecialCases(pVehicle);
 
+        bool bTopCast = false;
         if (pVehicle->m_nVehicleFlags.bIsBig)
+        {
             gTopSphereCastTest = true;
+            bTopCast = true;
+        }
 
         TheCamera.CameraColDetAndReact(&Source, &vecTargetCoords);
         TheCamera.ImproveNearClip(pVehicle, NULL, &Source, &vecTargetCoords);
@@ -11178,7 +11177,6 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     GetVectorsReadyForRW();
     gTargetCoordsForLookingBehind = vecTargetCoords;
 }
-#endif
 
 bool CCam::LookLeft()
 {
