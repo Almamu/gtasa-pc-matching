@@ -844,6 +844,15 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // GetRoadBlockNodeInfo results with `test al, al` (Android's `== true` gives `cmp al, 1` and cost cl 13 250 more
 // instructions) and compare ListNode with ListNode2 that way round (du5). The branches inverted (again without
 // `== true`: 350 instructions worse on cl 13), or the Width branch ending in continue, didn't change the layout
+// (free4, 2026-11-13) With relocated operands normalised it's 159 instructions, all of them the one move: every other
+// block, the five distance tests' shared InOrOut = false block and the paired search's latch included, is the
+// original's, in its order. The moved chain (the else arm's store falling into the script road block) ends in its own
+// `jmp` to the destructors in the original, where ours falls into them, so the layout pass pulled or moved it up after
+// the Width arm's `jmp` to the loop test. Same bytes with: the outer test written the other way round (`if (!... ||
+// !...) bGenerateDynamicRoadBlocks = false; else {...}`), the loop as `for (...;; ListNode++) { if (ListNode >= MIN(...))
+// break; ...}`, and `pNode->Width != 0`. The blocks log shows our loop test L37086@877 falling into a separate jump
+// block (L39683@877) ahead of the else arm, which ends the block the first loop pulls to the top; the original's pull
+// must have ended after the chain instead.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
