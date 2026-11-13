@@ -255,8 +255,9 @@ environment variable turns on the rest. So there's a patched copy of `C2.DLL` th
 with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
 on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps and paths for
 the twelve files tried last (the build's flags, compared section by section and symbol by symbol, `.debug$S` aside, by
-`/home/owner/.cache/gtasa-pc/helpers/lgblk/coffcmp.py`), but it's only for finding things out: the build never uses it,
-and a result has to come from `try-func.py`.
+`/home/owner/.cache/gtasa-pc/helpers/lgblk/coffcmp.py`), and again for eight with the frame's hooks, drafts included
+(byte for byte but for the timestamp, the compile time in the comment and the output folder's name), but it's only for
+finding things out: the build never uses it, and a result has to come from `try-func.py`.
 
 Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
 
@@ -295,7 +296,8 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 
 It also logs the constant temporaries behind the symbol-number windows, as in the next section, the register
 allocator's choices for the integer registers, which floating-point values stay on the x87 stack, the instruction
-scheduler's choices, the block layout's and the order of a commutative operation's operands (below).
+scheduler's choices, the block layout's, the order of a commutative operation's operands and how the stack frame is
+packed (below).
 
 ### VC6's inliner
 
@@ -603,6 +605,76 @@ So when an operand order is off, find the line, and see which rule decides it: a
 pointer swap, or the numbers. With numbers, the operand the original loads first needs the higher one: referred to later
 in the function (statement order, a constructor against member stores, which argument of a call), or numbered from
 another pool. For integers the sort is the same, but how the lowering then uses the order isn't logged.
+
+### The stack frame
+
+(cl 13 only.) Which stack slot a local gets is decided once the registers are given out, by the first pass after the
+register allocator (`1075c033`, from `1075a093`). The offsets a listing shows are its work, and it takes four steps:
+
+1. **Listing.** It walks the function's instructions (`1075bdb7`), block by block in the order the blocks have then (the
+   `blocks ... order regs` line), each instruction's sources and then its destination, and collects every variable an
+   operand refers to that's still in memory: locals and arguments that got no register and no place on the x87 stack,
+   the front end's temporaries (`$T<n>`) and C2's own (`tv<n>`). It keeps them in a list (`1075cca1`) sorted by **size,
+   smallest first, then by the number of references, most first**. A variable goes in after the others of its size, and
+   each further reference moves it up past those of its size with fewer references than it now has. So among variables
+   of one size and one count, the first is the one that reached that count first: the one whose last reference comes
+   first.
+2. **Lifetimes.** For each variable it works out which others are live at the same time (`10776561`, `107778c7`).
+3. **Packing** (`10777084`). Each argument keeps its place, as a slot of its own. Every other variable is taken in the
+   list's order and put in the first of these that has no variable live at the same time as it: an argument's slot at
+   least as big as it, in the list's order; or else a slot made earlier, looking at the newest first (`107785cc`: a
+   slot at least half its size will do, and grows). If there's none, it gets a new slot.
+4. **Order.** If the new slots come to more than 128 bytes together, they're sorted (`1079d2c0`) by **references times
+   1000 over size**, highest first, where a slot's references are its variables' added up. It's a quicksort whose
+   pivot is the middle slot, so slots with the same number don't keep their order. Then the last slot gets the highest
+   offset and each one before it goes below, so the first slot is the lowest: in a frame without a frame pointer,
+   the one nearest `esp`.
+
+The log has all four. A `frame refs` line gives the references in the order they're walked, a `frame` line names each
+function that has anything to pack, a `frame var` line gives each variable in the list's order, with the numbers of
+those live with it, a `frame packed` line each slot as packed, in the order they were made, when the slots are then
+sorted, and a `frame slot` line each slot with the offset it got and its variables, highest first:
+
+```
+C2LOG:	frame refs scopes: _p$301 _i$302 _p$301 _q$303 _j$304 _q$303 _r$305 _k$306 _r$305 _dd$307
+C2LOG:	frame scopes
+C2LOG:	frame var id=0 _i$302 size=4 align=4 refs=1 kind=4 live: 0 3
+C2LOG:	frame var id=3 _p$301 size=12 align=4 refs=2 kind=4 live: 0 3
+C2LOG:	frame var id=4 _q$303 size=12 align=4 refs=2 kind=4 live: 1 4
+C2LOG:	frame slot 1 offset=-28 size=12 refs=6 key=500: _p$301[id=3 offset=-28 size=12] _q$303[id=4 offset=-28 size=12] _r$305[id=5 offset=-28 size=12]
+C2LOG:	frame slot 0 offset=-32 size=4 refs=3 key=750: _i$302[id=0 offset=-32 size=4] _j$304[id=1 offset=-32 size=4] _k$306[id=2 offset=-32 size=4]
+```
+
+- `kind` is 5 for an argument, 4 for a local or one of the front end's temporaries and 3 for one of C2's. `key` is what
+  the sort compares. Offsets are the listing's: add the frame's size and what's been pushed for the `esp` offset.
+- `refs` counts operands as they are at that point, which is before the last peepholes and the scheduler: a value
+  stored and loaded straight back (`fstp x` / `fld x`) counts twice though the listing ends up with one `fst x`. So a
+  listing's count can be lower than the log's, never higher.
+- A local whose address is passed somewhere is live with everything else in its block, and locals of separate blocks
+  share a slot (`p`, `q` and `r` above, in three blocks). Others are live from their first store to their last use.
+- Arguments first: a local can only take an argument's slot if the argument is dead by then, which is why copying an
+  argument into a local frees its slot.
+- Small frames (128 bytes of new slots or fewer) aren't sorted, so the offsets follow the list: the smallest and most
+  referred to lowest, then by where each one's last reference is.
+
+How to read a frame that's off, with the original's offsets for each local worked out from the draft's listing and
+the diff (the same instruction with another slot):
+
+- **A variable in another slot than the original's** was packed at another point of the list, or has another
+  lifetime. One reference more is enough to move it ahead of a whole group, where it meets other slots. `CBike::
+  ProcessControl` (6b9250) had three groups of slots elsewhere, and one decision behind them all: the steer limit's
+  product shared `fDistanceLimit`'s slot, with 3 references, and the original has it in `fAdhesiveLimit`'s, which the
+  list only allows with 5 or more. The original keeps that product in `fAdhesiveLimit` itself, and assigning it there
+  gives the original's frame (#274, its comment).
+- **Whole slots in another order**, with the same variables in each, is the sort: compare the `key`s. A slot the
+  original has lower needs a higher key, so more references to one of its variables or a smaller slot. In that function
+  the one variable moved gave its slot 47 references to 4 bytes (11750) against a vector slot's 134 to 12 (11166), and
+  took 3 from another, which fell from 3250 to 2500, behind two slots it used to be ahead of.
+- **Two variables of a size swapped** in a small frame is the list: the one with more references is lower, and of two
+  with the same count the one whose last reference comes first.
+- The packing can be worked through by hand from the `frame var` lines, as each line's `live:` says which slots it
+  can't join. To find what the original did, change one thing in that list (a variable's place, or one more pair live
+  together) and pack again until the slots are the original's: that's how both examples here were found.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.

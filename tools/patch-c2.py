@@ -33,12 +33,17 @@ In a third section of its own (.c2ord), the order of a commutative operation's o
 an and, an or or an xor, with each operand's rank, which decides it, and a "commute ... lower" line each time the float
 lowering puts a first operand reached through a pointer last.
 
+In a fourth (.c2frm), how the stack frame is packed (docs/decompiling.md#the-stack-frame): a "frame" line names the
+function, a "frame var" line gives each local, argument and temporary left in memory, in the order they're packed, with
+its size, its references and the numbers of those live at the same time, a "frame packed" line each slot as packed when
+the slots are sorted afterwards, and a "frame slot" line each slot with its offset and the variables sharing it.
+
 It takes VC6's C2.DLL (13.00.9044, RenderWare's) too, told apart by its hash: that copy logs the same constants and register
 allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" lines a "block" line for each block's weight
 with a "uses" or "live" line for each priority it changes. And its own inliner's decisions, which is another than cl 13's
 (docs/decompiling.md#vc6s-inliner): an "inline" line for each function with its size and its budget, a "caller" line for
 the verdict on each call with the sizes it compares, and a "call" line for what became of it. It has no x87, scheduler,
-block layout or operand order lines.
+block layout, operand order or frame lines.
 """
 import hashlib
 import struct
@@ -2177,6 +2182,331 @@ def patch_order(image):
     return f"operand order hooks {len(c.b):x} bytes at {va:x}"
 
 
+# ---- frame packing (sp1): its own section and functions, apart from the others --------------------------------------
+# Once the registers are given out, 1075c033 (from 1075a093, the first pass after register allocation) lays out the
+# frame. 1075c096 forgets the offsets the IL reader gave every local (10715778, in declaration order), 1075bdb7 walks
+# the blocks and their instructions in the order they have then and hands every variable still in memory that an
+# operand refers to to 1075cca1, which keeps them in a list (10895210, linked through +30h), 1075bc3f numbers them in
+# that order, 10776561 and 107778c7 work out which are live at the same time, a set per variable (10895200), and
+# 10777084 packs them into slots (108951fc, 24 bytes each) and gives the slots their offsets.
+# The list is sorted by size, smallest first, and then by the number of operands that refer to the variable, most
+# first; a variable met for the first time goes after the others of its size, and moves ahead of one of them only
+# when it has more references than it, so a tie stays in the order of first reference.
+# 10777084 gives each variable of kind 5 a slot of its own, and then takes the others in the list's order: 107785cc
+# looks through the slots made so far, newest first, for one none of whose variables is live with this one (and whose
+# size is at least half of this one's: the slot grows), and makes a new slot if there's none. If the new slots come
+# to more than 128 bytes, 1079d2c0 sorts them by references times 1000 over size, highest first, with a quicksort
+# whose pivot is the middle slot, so ties don't keep their order. Offsets are then given from the last slot to the
+# first, each below the one before, so the first slot is the lowest in memory.
+FRAME_SIZE = 0x1000         # the section these hooks have, added after the image's last
+FRAME_REFS_CALL = 0x1075c040    # the call of the walk that lists the variables, one stack argument: the function
+FRAME_REFS = 0x1075bdb7
+FRAME_REF = 0x1075cca1      # mov eax, [edx]; test eax, eax; je FRAME_REF_NONE: edx = a variable an operand refers to
+FRAME_REF_NONE = 0x1075ccaf
+FRAME_PACK = 0x10777084     # sub esp, 28h; push ebx; push ebp: [esp+4] = the function
+FRAME_SORT_CALL = 0x10776eff    # the call of the sort: ecx = the first slot it sorts, edx = the last
+FRAME_SORT = 0x1079d2c0
+FRAME_SLOT = 0x10777381     # a slot's variables have their offsets: [esp+18h] = the slot's place in the table, [esp+1Ch]
+FRAME_SLOT_BACK = 0x10777389    # its number, [esp+40h] = its offset
+FRAME_LIST = 0x10895210     # the variables, sorted
+FRAME_BY_ID = 0x10895204    # the variables by number
+FRAME_LIVE = 0x10895200     # by number, the set of the variables live at the same time
+FRAME_SLOTS = 0x108951fc    # the slots: +0 the set of its variables, +4 of those live with any of them, +8 its size,
+FRAME_COUNT = 0x108951f8    # +0Ch its references, +10h its offset, +14h its alignment; and how many there are
+# a variable: +0 its symbol, none for one of C2's temporaries, +4 its kind, +1Ch its number as tv<n>, +20h its size,
+# +28h its offset unless its symbol has it (+18h), +2Ch its alignment's log2 plus 1, +38h its references, +3Ch its
+# number in the list; a set: +0 its first word: +0 the number of its bit 0, +4 the next word, +8 32 bits
+
+
+def build_frame(va):
+    """The frame's packing: a "frame refs" line for each function, with the variables in memory in the order its
+    instructions refer to them, a "frame" line for each function with any, a "frame var" line for each of
+    them in the order they're packed, with the numbers of those live at the same time, a "frame packed" line for
+    each slot as packed if the slots are then sorted, and a "frame slot" line for each slot with its offset and its
+    variables, in the order the offsets are given, highest first."""
+    c = NearCode(va)
+    site = {}
+    fmt_frame = c.string("C2LOG:\tframe %s\n")
+    fmt_refs = c.string("C2LOG:\tframe refs %s:")
+    fmt_var = c.string("C2LOG:\tframe var id=%d ")
+    fmt_numbers = c.string(" size=%d align=%d refs=%d kind=%d live:")
+    fmt_id = c.string(" %d")
+    fmt_packed = c.string("C2LOG:\tframe packed %d size=%d refs=%d key=%d:")
+    fmt_slot = c.string("C2LOG:\tframe slot %d offset=%d size=%d refs=%d key=%d:")
+    fmt_space = c.string(" ")
+    fmt_member = c.string("[id=%d offset=%d size=%d]")
+    fmt_packed_member = c.string("[id=%d size=%d]")
+    fmt_s = c.string("%s")
+    fmt_tv = c.string("tv%d")
+    newline = c.string("\n")
+    while c.here() & 3:
+        c.raw(0)
+    sorting = c.here()                          # nonzero while the slots have no offsets yet
+    c.raw(0, 0, 0, 0)
+    walking = c.here()                          # nonzero while a "frame refs" line is open
+    c.raw(0, 0, 0, 0)
+    while c.here() & 15:
+        c.raw(0)
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(LOG)
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    def skip_without_log(label):
+        c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00)     # cmp [file], 0
+        c.short_jump(0x74, label)               # je
+
+    def each_bit(name, body):
+        """esi = a set's first word: runs body with eax = the number of each bit set in it; uses ebx"""
+        c.label(f"{name}_word")
+        c.raw(0x85, 0xf6)                       # test esi, esi
+        c.short_jump(0x74, f"{name}_end")       # je
+        c.raw(0x33, 0xdb)                       # xor ebx, ebx
+        c.label(f"{name}_bit")
+        c.raw(0x8b, 0x46, 0x08)                 # mov eax, [esi+8]
+        c.raw(0x0f, 0xa3, 0xd8)                 # bt eax, ebx
+        c.short_jump(0x73, f"{name}_next")      # jnc
+        c.raw(0x8b, 0x06)                       # mov eax, [esi]
+        c.raw(0x03, 0xc3)                       # add eax, ebx
+        body()
+        c.label(f"{name}_next")
+        c.raw(0x43)                             # inc ebx
+        c.raw(0x83, 0xfb, 0x20)                 # cmp ebx, 32
+        c.short_jump(0x72, f"{name}_bit")       # jb
+        c.raw(0x8b, 0x76, 0x04)                 # mov esi, [esi+4]
+        c.short_jump(0xeb, f"{name}_word")
+        c.label(f"{name}_end")
+
+    # eax = a variable: prints its symbol's name, as the listing does, or tv<n> for one of C2's own temporaries
+    site["name"] = c.here()
+    c.raw(0x8b, 0x08)                           # mov ecx, [eax]
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "name_temporary")        # je
+    c.raw(0x56)                                 # push esi
+    c.raw(0x8b, 0xf1)                           # mov esi, ecx
+    c.call(NAME_TEXT)
+    c.raw(0x5e)                                 # pop esi
+    c.raw(0x50)                                 # push eax
+    log(fmt_s, 1)
+    c.raw(0xc3)                                 # ret
+    c.label("name_temporary")
+    c.raw(0xff, 0x70, 0x1c)                     # push [eax+1Ch]
+    log(fmt_tv, 1)
+    c.raw(0xc3)                                 # ret
+
+    def slot_numbers():
+        """edi = a slot: pushes its key, references and size, for a line's start; the caller pushes the rest"""
+        c.raw(0x8b, 0x47, 0x0c)                 # mov eax, [edi+0Ch]
+        c.raw(0x69, 0xc0, 0xe8, 0x03, 0x00, 0x00)   # imul eax, eax, 1000
+        c.raw(0x8b, 0x4f, 0x08)                 # mov ecx, [edi+8]
+        c.raw(0x85, 0xc9)                       # test ecx, ecx
+        c.raw(0x74, 0x03)                       # je over the division
+        c.raw(0x99)                             # cdq
+        c.raw(0xf7, 0xf9)                       # idiv ecx
+        c.raw(0x50)                             # push eax
+        c.raw(0xff, 0x77, 0x0c)                 # push [edi+0Ch]
+        c.raw(0xff, 0x77, 0x08)                 # push [edi+8]
+
+    # edi = a slot: prints its variables, each with its number, offset and size, and ends the line
+    site["members"] = c.here()
+    c.raw(0x53)                                 # push ebx
+    c.raw(0x56)                                 # push esi
+    c.raw(0x55)                                 # push ebp
+    c.raw(0x8b, 0x37)                           # mov esi, [edi]        ; the set of its variables
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "members_end")           # je
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+
+    def member():
+        c.raw(0x8b, 0x0d); c.abs(FRAME_BY_ID)   # mov ecx, [by id]
+        c.raw(0x8b, 0x2c, 0x81)                 # mov ebp, [ecx+eax*4]  ; the variable
+        log(fmt_space, 0)
+        c.raw(0x8b, 0xc5)                       # mov eax, ebp
+        c.call(site["name"])
+        c.raw(0xff, 0x75, 0x20)                 # push [ebp+20h]        ; its size
+        c.raw(0x83, 0x3d); c.abs(sorting); c.raw(0x00)  # cmp [sorting], 0
+        c.short_jump(0x74, "member_placed")     # je
+        c.raw(0xff, 0x75, 0x3c)                 # push [ebp+3Ch]
+        log(fmt_packed_member, 2)
+        c.short_jump(0xeb, "member_done")
+        c.label("member_placed")
+        c.raw(0x8b, 0x45, 0x00)                 # mov eax, [ebp]
+        c.raw(0x85, 0xc0)                       # test eax, eax
+        c.short_jump(0x74, "member_own")        # je
+        c.raw(0x80, 0x7d, 0x04, 0x04)           # cmp byte ptr [ebp+4], 4
+        c.short_jump(0x75, "member_own")        # jne
+        c.raw(0xff, 0x70, 0x18)                 # push [eax+18h]        ; its symbol's offset
+        c.short_jump(0xeb, "member_print")
+        c.label("member_own")
+        c.raw(0xff, 0x75, 0x28)                 # push [ebp+28h]        ; its own
+        c.label("member_print")
+        c.raw(0xff, 0x75, 0x3c)                 # push [ebp+3Ch]
+        log(fmt_member, 3)
+        c.label("member_done")
+
+    each_bit("members", member)
+    log(newline, 0)
+    c.raw(0x5d)                                 # pop ebp
+    c.raw(0x5e)                                 # pop esi
+    c.raw(0x5b)                                 # pop ebx
+    c.raw(0xc3)                                 # ret
+
+    # the walk over the function's instructions, [esp+4] = the function: a line with each reference it finds
+    site["refs"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("refs_start")
+    c.raw(0x8b, 0x44, 0x24, 0x24)               # mov eax, [esp+24h]    ; the function, past pushad
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]        ; its symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_refs, 1)
+    c.raw(0xff, 0x05); c.abs(walking)           # inc [walking]
+    c.label("refs_start")
+    c.raw(0x61)                                 # popad
+    c.raw(0xff, 0x74, 0x24, 0x04)               # push [esp+4]
+    c.call(FRAME_REFS)                          # which takes it off
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(walking); c.raw(0x00)  # cmp [walking], 0
+    c.short_jump(0x74, "refs_end")              # je
+    c.raw(0xff, 0x0d); c.abs(walking)           # dec [walking]
+    log(newline, 0)
+    c.label("refs_end")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc2, 0x04, 0x00)                     # ret 4
+
+    # an operand refers to a variable in memory: edx = the variable
+    site["ref"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(walking); c.raw(0x00)  # cmp [walking], 0
+    c.short_jump(0x74, "ref_done")              # je
+    c.raw(0x52)                                 # push edx
+    log(fmt_space, 0)
+    c.raw(0x58)                                 # pop eax
+    c.call(site["name"])
+    c.label("ref_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0x02)                           # mov eax, [edx]        ; what was here
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.je(FRAME_REF_NONE)
+    c.jmp(FRAME_REF + 6)
+
+    # the packing starts: [esp+4] = the function. The variables, in the order they're packed
+    site["pack"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("pack_done")
+    c.raw(0x8b, 0x44, 0x24, 0x24)               # mov eax, [esp+24h]    ; the function, past pushad
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]        ; its symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_frame, 1)
+    c.raw(0x8b, 0x3d); c.abs(FRAME_LIST)        # mov edi, [list]
+    c.label("pack_var")
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "pack_done")             # je
+    c.raw(0xff, 0x77, 0x3c)                     # push [edi+3Ch]
+    log(fmt_var, 1)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["name"])
+    c.raw(0x0f, 0xb6, 0x47, 0x04)               # movzx eax, byte ptr [edi+4]   ; kind
+    c.raw(0x50)                                 # push eax
+    c.raw(0xff, 0x77, 0x38)                     # push [edi+38h]        ; references
+    c.raw(0x0f, 0xb6, 0x4f, 0x2c)               # movzx ecx, byte ptr [edi+2Ch]
+    c.raw(0x33, 0xc0)                           # xor eax, eax
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.raw(0x74, 0x04)                           # je over the shift
+    c.raw(0x49)                                 # dec ecx
+    c.raw(0x40)                                 # inc eax
+    c.raw(0xd3, 0xe0)                           # shl eax, cl
+    c.raw(0x50)                                 # push eax              ; alignment
+    c.raw(0xff, 0x77, 0x20)                     # push [edi+20h]        ; size
+    log(fmt_numbers, 4)
+    c.raw(0xa1); c.abs(FRAME_LIVE)              # mov eax, [live]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "live_end")              # je
+    c.raw(0x8b, 0x4f, 0x3c)                     # mov ecx, [edi+3Ch]
+    c.raw(0x8b, 0x34, 0x88)                     # mov esi, [eax+ecx*4]
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "live_end")              # je
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+
+    def live():
+        c.raw(0x50)                             # push eax
+        log(fmt_id, 1)
+
+    each_bit("live", live)
+    log(newline, 0)
+    c.raw(0x8b, 0x7f, 0x30)                     # mov edi, [edi+30h]
+    c.short_jump(0xeb, "pack_var")
+    c.label("pack_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0x83, 0xec, 0x28)                     # sub esp, 28h          ; what was here
+    c.raw(0x53)                                 # push ebx
+    c.raw(0x55)                                 # push ebp
+    c.jmp(FRAME_PACK + 5)
+
+    # the slots are about to be sorted: as packed, in the order they were made
+    site["sort"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("sort_done")
+    c.raw(0x8b, 0x3d); c.abs(FRAME_SLOTS)       # mov edi, [slots]
+    c.raw(0x33, 0xed)                           # xor ebp, ebp
+    c.raw(0xff, 0x05); c.abs(sorting)           # inc [sorting]
+    c.label("sort_slot")
+    c.raw(0x3b, 0x2d); c.abs(FRAME_COUNT)       # cmp ebp, [count]
+    c.short_jump(0x7d, "sort_end")              # jge
+    slot_numbers()
+    c.raw(0x55)                                 # push ebp
+    log(fmt_packed, 4)
+    c.call(site["members"])
+    c.raw(0x83, 0xc7, 0x18)                     # add edi, 18h
+    c.raw(0x45)                                 # inc ebp
+    c.short_jump(0xeb, "sort_slot")
+    c.label("sort_end")
+    c.raw(0xff, 0x0d); c.abs(sorting)           # dec [sorting]
+    c.label("sort_done")
+    c.raw(0x61)                                 # popad
+    c.jmp(FRAME_SORT)
+
+    # a slot has its offset, and its variables theirs
+    site["slot"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("slot_done")
+    c.raw(0x8b, 0x3d); c.abs(FRAME_SLOTS)       # mov edi, [slots]
+    c.raw(0x03, 0x7c, 0x24, 0x38)               # add edi, [esp+38h]    ; its place, [esp+18h] past pushad
+    slot_numbers()
+    c.raw(0xff, 0x74, 0x24, 0x6c)               # push [esp+6Ch]        ; its offset, [esp+40h] past pushad and three
+    c.raw(0xff, 0x74, 0x24, 0x4c)               # push [esp+4Ch]        ; its number, [esp+1Ch] past pushad and four
+    log(fmt_slot, 5)
+    c.call(site["members"])
+    c.label("slot_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0x4c, 0x24, 0x28)               # mov ecx, [esp+28h]    ; what was here
+    c.raw(0x8b, 0x74, 0x24, 0x1c)               # mov esi, [esp+1Ch]
+    c.jmp(FRAME_SLOT_BACK)
+    c.finish()
+    return c, site
+
+
+def patch_frame(image):
+    """The frame packing's hooks, in a section of their own (.c2frm), apart from the others: says where."""
+    va = add_section(image, b".c2frm", FRAME_SIZE)
+    c, site = build_frame(va)
+    if len(c.b) > FRAME_SIZE:
+        sys.exit("the frame packing hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(c.b)] = c.b
+    image.jump(FRAME_REFS_CALL, 0xe8, site["refs"], b"\xe8" + struct.pack("<i", FRAME_REFS - FRAME_REFS_CALL - 5))
+    image.jump(FRAME_REF, 0xe9, site["ref"], b"\x8b\x02\x85\xc0\x74\x08")
+    image.jump(FRAME_PACK, 0xe9, site["pack"], b"\x83\xec\x28\x53\x55")
+    image.jump(FRAME_SORT_CALL, 0xe8, site["sort"], b"\xe8" + struct.pack("<i", FRAME_SORT - FRAME_SORT_CALL - 5))
+    image.jump(FRAME_SLOT, 0xe9, site["slot"], b"\x8b\x4c\x24\x28\x8b\x74\x24\x1c")
+    image.add_relocations(c.fix)
+    return f"frame packing hooks {len(c.b):x} bytes at {va:x}"
+
+
 class Image:
     """A DLL being patched: its sections, and its relocations, which a patched instruction's operands lose and the
     added code needs."""
@@ -2291,7 +2621,8 @@ def patch_vc7(data):
     image.add_relocations(cave.fix + x87_fix)
     blocks_done = patch_blocks(image)
     order_done = patch_order(image)
-    return f"cave ends at {cave.here():x}, {x87_done}, {blocks_done}, {order_done}"
+    frame_done = patch_frame(image)
+    return f"cave ends at {cave.here():x}, {x87_done}, {blocks_done}, {order_done}, {frame_done}"
 
 
 def patch_vc6(data):
