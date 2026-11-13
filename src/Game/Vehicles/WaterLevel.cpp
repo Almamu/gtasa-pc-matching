@@ -1438,12 +1438,13 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
         return;
     }
 
+    // case3 first: cl sorts `case2 + case1 + case3` by symbol number (the first referred to is the lowest), and the
+    // original adds case2, case1, case3, so case3 was set before the other two. The bracketed fog top is the paren a
+    // named float local would also give: without it the fcomp waits out the fadd's latency, and the clears move ahead
     Int32 case3 = 0;
-    // FAKEMATCH (#1678): with the fog top in a local, case1 and case2 are cleared after its fcomp, as in the original
-    float fogTop = z + m_fWaterFogHeight;
     Int32 case1 = 0;
     Int32 case2 = 0;
-    if (posPlayer.z < fogTop)
+    if (posPlayer.z < (z + m_fWaterFogHeight))
         case3 = 1;
     if (posPlayer.x >= minX && posPlayer.x <= maxX)
         case1 = 1;
