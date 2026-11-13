@@ -358,11 +358,13 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
         m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
 }
 
-// FAKEMATCH (#2219): the collision block is written out for each of the three event types, where Android has one `if`
-// with the tests joined by `||`. With one body `this` is referenced once after entry, the allocator colours it last
-// (-5 against pPed's 12) and it gets ebp; the original has it in edi, iPriority in ebp and pPed in ebx, which three
-// bodies give (three times the references), and cross-jumping merges the copies into the one the original has. Two
-// bodies (1+2 or 2+1) are 37 bytes off, so the bytes decide the split.
+// The collision block is written out for each of the three event types, each reading its own class's normal (all at
+// the same offset), where Android has one `if` with the tests joined by `||` and one body that casts to
+// CEventVehicleCollision. With one body `this` is referenced once after entry, the allocator colours it last (-5
+// against pPed's 12) and it gets ebp; the original has it in edi, iPriority in ebp and pPed in ebx, which three bodies
+// give (three times the references: `this` 7, pPed 2, iPriority -43 in the allocator's log), and cross-jumping merges
+// the copies into the one the original has. Two bodies (1+2 or 2+1) are 37 bytes off, so the bytes decide the split.
+// One body with Android's pEventVeh/vNorm locals is 36 bytes off, a switch on the type 195 (fmy, #2219).
 // Not Android's either, and not tagged: the dot product negated and compared with 0.707 (`fchs`, then the compare).
 bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
@@ -396,7 +398,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
             CVector vDiff;
             vDiff.FromSubtract(m_pTargetEntity->GetPosition(), pPed->GetPosition());
             vDiff.Normalise();
-            const float fDot = -DotProduct(((CEventVehicleCollision *)pEvent)->GetNormal(), vDiff);
+            const float fDot = -DotProduct(((CEventObjectCollision *)pEvent)->GetNormal(), vDiff);
             if (fDot < 0.707f)
                 return false;
         }
@@ -407,7 +409,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
             CVector vDiff;
             vDiff.FromSubtract(m_pTargetEntity->GetPosition(), pPed->GetPosition());
             vDiff.Normalise();
-            const float fDot = -DotProduct(((CEventVehicleCollision *)pEvent)->GetNormal(), vDiff);
+            const float fDot = -DotProduct(((CEventBuildingCollision *)pEvent)->GetNormal(), vDiff);
             if (fDot < 0.707f)
                 return false;
         }
