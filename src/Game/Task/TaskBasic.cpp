@@ -2090,19 +2090,6 @@ CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
     return pNextSubTask;
 }
 
-#ifdef NONMATCHING
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3c batch, ~90 variants) Android's `IsSunbather(...) == true` and its PAUSE block (`if (bShouldLoadSunbatheAnims)
-// return PAUSE; return NULL;`), no rand local, the type chain as nested if/else, m_bBathing after
-// ShouldLoadSunbatheAnims, RequestModel(index + 25575) with `== false`, all combinations, plus generators: registers
-// unchanged (27 normalised) or worse
-// Register allocation only (1 byte short): the original keeps GetRandomTrueFalse's result in eax and the anim
-// blocks' pointers in ecx and eax, their indexes in edx and ecx, where cl here uses ecx, then edx and ecx, eax and
-// edx (an `add eax, imm32` one byte shorter). Tried: no local for the unused rand, `m_nPedType` and `m_nModelIndex`
-// directly, GetRandomTrueFalse as a ternary or written out, RequestModel for RequestAnimations, a const flag.
-// (p2f) Also unchanged: GetRandomTrueFalse() ? SUNBATHER_MALE_2 : SUNBATHER_MALE_1, the comparison written out,
-// SUNBATHER_MALE_1 + or an int32 cast on it, `m_loaded == false` for the anim block tests
 CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
 {
     int32 rand = CGeneral::GetRandomNumber();
@@ -2148,7 +2135,6 @@ CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
 
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_SUNBATHE, pPed);
 }
-#endif
 
 CTask *CTaskComplexSequence::CreateFirstSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress)
 {

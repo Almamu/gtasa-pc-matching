@@ -523,7 +523,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 639960,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleSitDown@@UAE_NPAVCPed@@@Z,matching,48,90,,,,
 639990,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleTurn180@@UAE_NPAVCPed@@@Z,matching,96,90,,,,
 6399f0,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexSunbathe@@UAEPAVCTask@@PAVCPed@@@Z,matching,704,90,,,,
-639cb0,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexSunbathe@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,368,00,,,,
+639cb0,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexSunbathe@@UAEPAVCTask@@PAVCPed@@@Z,matching,368,90,,,,
 639e20,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexSequence@@UAEPAXI@Z,matching,32,90,,,,
 639e40,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexUsePairedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,matching,304,90,,,,
 639f70,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexUsePairedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
