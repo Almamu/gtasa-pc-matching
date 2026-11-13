@@ -10,7 +10,8 @@ original's values with other instructions. `CTrain::ProcessControl` (6f86a0), 87
 
 - `cmp eax, edi / jl over` with the wrap (`fld total / xor edx, edx`) falling through: `if (NextNode >=
   NumTrackNodes_T) { NextNode = 0; NextDist = Total; } else NextDist = ...;`, where Android tests `<` with the wrap in
-  the `else`. All four copies have to change together: two of the four alone is worse than none;
+  the `else`. All four copies have to change together: the two ahead of the loops alone change nothing, and the two inside the
+  loops alone are worse than none;
 - the limits' arms the other way round after `test byte ptr [esi+36h], 0F8h / je`: `if (GetStatus() != STATUS_PLAYER)`
   with the other values first;
 - a loop's `||` whose first `fcomp` is against the other bound: the operands swapped
