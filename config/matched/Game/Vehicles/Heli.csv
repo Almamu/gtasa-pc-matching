@@ -25,7 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c6890,src/Game/Vehicles/Heli.cpp,?TestSniperCollision@CHeli@@SA_NPAVCVector@@0@Z,matching,304,90,,,,
 6c69c0,src/Game/Vehicles/Heli.cpp,?SendDownSwat@CHeli@@QAE_NXZ,matching,880,90,8484c0,64,cc,8484c0
 6c6d30,src/Game/Vehicles/Heli.cpp,?BlowUpCar@CHeli@@UAEXPAVCEntity@@E@Z,matching,800,90,,,,
-6c7050,src/Game/Vehicles/Heli.cpp,?ProcessControl@CHeli@@UAEXXZ,nonmatching,2384,90,,,,
+6c7050,src/Game/Vehicles/Heli.cpp,?ProcessControl@CHeli@@UAEXXZ,matching,2384,90,,,,
 6c79a0,src/Game/Vehicles/Heli.cpp,?UpdateHelis@CHeli@@SAXXZ,matching,688,90,,,,
 6c7c50,src/Game/Vehicles/Heli.cpp,?RenderAllHeliSearchLights@CHeli@@SAXXZ,matching,192,90,,,,
 8538a0,src/Game/Vehicles/Heli.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

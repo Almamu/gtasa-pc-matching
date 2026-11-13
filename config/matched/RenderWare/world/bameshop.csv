@@ -2,7 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 759100,src/RenderWare/world/bameshop.c,_RpBuildMeshGenerateTrivialTriStrip,matching,176,90,,,,
 7591b0,src/RenderWare/world/bameshop.c,_RpBuildMeshGenerateDefaultTriStrip,matching,32,90,,,,
 7591d0,src/RenderWare/world/bameshop.c,_TriStripMeshGenerate,matching,1136,90,,,,
-759640,src/RenderWare/world/bameshop.c,_SortPolygons,nonmatching,336,90,,,,
+759640,src/RenderWare/world/bameshop.c,_SortPolygons,matching,336,90,,,,
 759790,src/RenderWare/world/bameshop.c,_TriStripStripTris,nonmatching,2304,00,,,,
 75a090,src/RenderWare/world/bameshop.c,_TriStripBinEntryArrayCreate,matching,288,90,,,,
 75a1b0,src/RenderWare/world/bameshop.c,_TriStripAddEdge,matching,160,90,,,,
