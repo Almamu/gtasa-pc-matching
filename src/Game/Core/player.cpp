@@ -930,6 +930,9 @@ void CPlayerPedData::DeAllocateData()
     m_pClothes = NULL;
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: sched. first real difference: the original
+// loads [esi+0B8h] into ebx before the `mov eax, 10624dd3h; mul` division by 1000, ours after it into eax (and `add
+// ecx, edi` vs `add edi, ecx`) Lead: statement-by-statement read (missed-techniques #1). [75/5971]
 // A draft, compiled outside NONMATCHING as it is what emits this file's copy of CTaskSimpleSwim::SetPlayerSwimToTarget
 // (56da50). Its asm is still what's linked.
 // Draft: only the taxi fare differs (12 bytes short). The original loads Score into ebx ahead of the division, adds to

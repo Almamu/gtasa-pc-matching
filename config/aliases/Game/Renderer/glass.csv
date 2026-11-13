@@ -32,6 +32,7 @@ name,label
 ?aGlassPanes@CGlass@@2PAVCFallingGlassPane@@A,_ZN6CGlass11aGlassPanesE
 ?apEntitiesToBeRendered@CGlass@@2PAPAVCEntity@@A,unk_c71b58
 ?g_fx@@3VFx_c@@A,g_fx
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gpCrackedGlassTex@@3PAURwTexture@@A,gpCrackedGlassTex
 ?gpShadowExplosionTex@@3PAURwTexture@@A,gpShadowExplosionTex
 ?gpShadowHeadLightsTex@@3PAURwTexture@@A,gpShadowHeadLightsTex
@@ -58,6 +59,7 @@ __local_src_Game_Renderer_glass__MAX_HORIZ_MOUSE_ACCEL,unk_872938
 __local_src_Game_Renderer_glass__MIN_HORIZONTAL_ACCEL,unk_c71bdc
 __real@00000000,fZero
 __real@38000100,unk_858c7c
+__real@39800000,unk_858bfc
 __real@3ac49ba6,unk_863e38
 __real@3b03126f,unk_858f44
 __real@3c000000,unk_858b88
@@ -70,6 +72,7 @@ __real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
 __real@3eaaaaab,unk_859040
 __real@3eb33333,unk_858f9c
+__real@3f000000,unk_858b8c
 __real@3f11eb85,unk_872728
 __real@3f400000,unk_858f34
 __real@3f800000,fOne

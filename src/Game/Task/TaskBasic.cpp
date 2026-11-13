@@ -600,7 +600,8 @@ CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_COMPLEX_DIE_IN_CAR:
     case CTaskTypes::TASK_SIMPLE_DROWN_IN_CAR:
         pPed->m_nPedFlags.bKilledByStealth = true;
-        // FAKEMATCH (#1751): Android only breaks; the store keeps pNextSubTask in edi while the cases return directly
+        // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
+        // failed new's), not the initialiser's register, so it stored NULL here (#2097's rule)
         pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
@@ -1782,7 +1783,8 @@ CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
         CPlayerPed *pPlayerPed = FindPlayerPed(-1);
         if (pPlayerPed && m_pBus->IsPassenger(pPlayerPed) || m_pBus->IsDriver(pPlayerPed))
             pPlayerPed->CollectBusFare();
-        // FAKEMATCH (#1751): Android only breaks; the store keeps pNextSubTask in edi while the cases return directly
+        // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
+        // failed new's), not the initialiser's register, so it stored NULL here (#2097's rule)
         pNextSubTask = NULL;
         break;
     }
@@ -2551,8 +2553,9 @@ CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch()
 
 bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
 {
-    // FAKEMATCH (#1746): Android tests m_pTargetPed round the rest and the area codes with !=; the early return, the
-    // else and the == test keep the original's return true after the first test and its two StandStill calls
+    // PC's shape, not Android's (m_pTargetPed round the rest, the area codes with !=): cl lays blocks out in source
+    // order, and the original's `return true` follows the first test; the area test's return true is cross-jumped
+    // into that first copy, which cl keeps only when the rest is in an else (without it, it keeps the later copy)
     if (!m_pTargetPed)
         return true;
     else

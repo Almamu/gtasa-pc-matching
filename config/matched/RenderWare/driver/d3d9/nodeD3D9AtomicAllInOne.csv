@@ -6,4 +6,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 758240,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,_D3D9VertexElementSortCB,matching,48,90,,,,
 758270,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,_D3D9AtomicDefaultReinstanceCallback,matching,112,90,,,,
 7582e0,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,_RxNodeDefinitionGetD3D9AtomicAllInOne,matching,16,90,,,,
-7582f0,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,__rxD3D9VertexShaderAtomicAllInOneNode,nonmatching,1248,90,,,,
+7582f0,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,__rxD3D9VertexShaderAtomicAllInOneNode,matching,1248,90,,,,

@@ -48,10 +48,7 @@ public:
     static bool ms_bPhotographHasBeenTaken;
     static bool ms_bTakePhoto;
     static CColModel ms_PelletTestCol;
-#ifdef NONMATCHING
-    // only Process_AimWeapon's draft reads it: a declaration here moves PedGroup.cpp's registers (#1259)
     static float ms_fExtinguisherAimAngle;
-#endif
     void Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerPed);
     void Shutdown();
     void Reload(CPed *pOwnerPed);

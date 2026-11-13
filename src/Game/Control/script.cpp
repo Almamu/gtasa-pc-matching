@@ -897,8 +897,8 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
     CWorld::FindMissionEntitiesIntersectingCube(CVector(MinX, MinY, MinZ), CVector(MaxX, MaxY, MaxZ), &NumberOfEnts, 2,
                                                 NULL, true, true, true);
 
-    // FAKEMATCH (#1883): the last test turned round, where Android returns false early, so that the inlined
-    // IsSphereVisible's return false shares the copy at the end as in the original
+    // PC's test is turned round from Android's early return false: the original's shared `return false` is the last
+    // block, and cl lays blocks out in source order (the inlined IsSphereVisible's return is merged into this one)
     if (NumberOfEnts == 0)
     {
         CCarCtrl::SetCoordsOfScriptCar(pVehicle, NewCoords.x, NewCoords.y, NewCoords.z, true, true);

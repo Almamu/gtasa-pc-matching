@@ -1144,6 +1144,9 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). the original keeps
+// an index (xor ecx, ecx) and a pointer to the array (0x97869c); ours walks one pointer (0x1c offset); plus the count
+// in dx/cx [60/271]
 // (gp3c batch) the string arm as if/else (InsertNumberInString on pGxtString, the plain pointer in the else, either arm
 // first), Android's bare `else continue;`, combinations, plus generators (sink/hoist/tail/swap/lone/probe): 50
 // normalised at best, as here (sinking the pGxtString read into the insert arm alone gives 46 but leaves StringToPrint

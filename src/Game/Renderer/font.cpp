@@ -417,6 +417,8 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour + slots. the original pushes ebx at
+// entry and its locals sit 4 higher; ours never uses ebx [60/766]
 // PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
 // line is always copied into NewTempChars ahead of the rest of the string. A draft, 0x3c1 bytes against 0x3c0: the
 // original keeps FirstWord in bl from the start and tests the loop's `*pNewStringChars` twice on the way in, where cl
