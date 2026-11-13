@@ -143,7 +143,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6daf00,src/Game/Vehicles/Vehicle.cpp,?BladeColSectorList@CVehicle@@QAE_NAAVCPtrList@@AAVCColModel@@AAVCMatrix@@FM@Z,matching,2864,90,848770,32,cc,848770
 6dba30,src/Game/Vehicles/Vehicle.cpp,?SetComponentRotation@CVehicle@@QAEXPAURwFrame@@HM_N@Z,matching,384,90,848790,32,cc,848790
 6dbbb0,src/Game/Vehicles/Vehicle.cpp,?SetTransmissionRotation@CVehicle@@QAEXPAURwFrame@@MMVCVector@@_N@Z,matching,304,90,8487b0,32,cc,8487b0
-6dbce0,src/Game/Vehicles/Vehicle.cpp,?ProcessBoatControl@CVehicle@@QAEXPAUtBoatHandlingData@@AAM_N2@Z,nonmatching,5200,90,8487d0,32,cc,8487d0
+6dbce0,src/Game/Vehicles/Vehicle.cpp,?ProcessBoatControl@CVehicle@@QAEXPAUtBoatHandlingData@@AAM_N2@Z,matching,5200,90,8487d0,32,cc,8487d0
 6dd130,src/Game/Vehicles/Vehicle.cpp,?DoBoatSplashes@CVehicle@@QAEXM@Z,matching,1472,90,,,,
 6dd6f0,src/Game/Vehicles/Vehicle.cpp,?DoSunGlare@CVehicle@@QAEXXZ,matching,2160,90,,,,
 6ddf60,src/Game/Vehicles/Vehicle.cpp,?AddWaterSplashParticles@CVehicle@@QAEXXZ,matching,736,90,,,,
