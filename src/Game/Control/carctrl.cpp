@@ -7355,8 +7355,9 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
                 CWorld::FindObjectsKindaColliding(newPos, radiusOfLeader, true, &Num, 2, NULL, false, true, true, false,
                                                   false);
 
-                // FAKEMATCH (#2135): Android tests `if (Num)` and deletes first; the original lays the set-up out
-                // first, and its scratch registers only come out with this order
+                // Android tests `if (Num)` and deletes first. The original lays the set-up out first, with the
+                // `delete` after it, and cl keeps an if/else's arms in source order (the logging compiler's
+                // `blocks ... order il` line), so the set-up is the first arm here
                 if (!Num)
                 {
                     if (!bManagedToCreateConvoy)
@@ -7392,8 +7393,8 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
 
                     // Slightly slower than the leader so the cars don't bunch up
                     pNewConvoyMember->AutoPilot.ActualSpeed = pLeader->AutoPilot.ActualSpeed - veh;
-                    // FAKEMATCH (#2135): Android has MAX(ActualSpeed, 0.0f); the original tests `< 0.0f` and stores an
-                    // integer zero, which is what keeps 0 in ebp for the whole function
+                    // Android has MAX(ActualSpeed, 0.0f), which stores on both paths; the original stores only when the
+                    // speed is below 0 (an integer zero from ebp), and cl adds no store the source lacks
                     if (pNewConvoyMember->AutoPilot.ActualSpeed < 0.0f)
                         pNewConvoyMember->AutoPilot.ActualSpeed = 0.0f;
 

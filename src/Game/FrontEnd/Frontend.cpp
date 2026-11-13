@@ -903,6 +903,13 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (t5, 2026-11-13) The legend's window height is a variable of its own (y_bottom), not y_position: frame-model.py's
+// `whatif` put y_position in max_e's slot and halfy in max_w's, as the original has them, with 4 references fewer, and
+// splitting the window's four from the legend's five does that. Every legend slot is now the original's (25 -> 16
+// normalised lines). Left: two products' operand order and the loop-alignment jump that follows. Probe, not kept:
+// 8 to 16 initialised dummy floats at the top (T1's count probe) give the original's length and 10 lines, with the
+// section test's j product (line `yyy + StretchY(SECTION_SCALE) * j`) and the CRect's last product still turned round;
+// that product's $T needs a number of 1053 or more against tv1550 (24 dummies), and from 17 on the tests break again.
 // (ch11, 2026-11-13) Unchanged. The section loop's CRect in numbers, from the commute log: its four products are a
 // stretch's temporary against a converted index, `$T$1034` (rank 8140) against tv1528 (7e00), `$T$1032` (8100) against
 // tv1536 (8000), tv1543 (81c0) against `$T$1030` (80c0) and tv1550 (8380) against `$T$1028` (8080). A front-end
@@ -1127,10 +1134,10 @@ void CMenuManager::PrintMap()
             if (m_field4a)
             {
                 Int32 halfy = (CRadar::MapLegendCounter - 1) / 2;
-                Int32 y_position = StretchY(100.0f);
+                Int32 y_bottom = StretchY(100.0f);
                 for (i = 0; i < halfy + 3; i++)
-                    y_position += StretchY(19.0f);
-                DrawWindow(CRect(StretchX(95.0f), StretchY(100.0f), StretchX(555.0f), y_position), "FE_MLG", 0,
+                    y_bottom += StretchY(19.0f);
+                DrawWindow(CRect(StretchX(95.0f), StretchY(100.0f), StretchX(555.0f), y_bottom), "FE_MLG", 0,
                            CRGBA(0, 0, 0, 190), 3, true);
 
                 CFont::SetWrapx(RsGlobal.screenWidth - 40);
@@ -1142,7 +1149,7 @@ void CMenuManager::PrintMap()
                 CFont::SetScale(StretchX(0.3f), StretchY(0.55f));
                 CFont::SetColor(CRGBA(172, 203, 241, 255));
 
-                y_position = StretchY(127.0f);
+                Int32 y_position = StretchY(127.0f);
                 Int32 x_position = StretchX(160.0f);
                 for (i = 0; i < CRadar::MapLegendCounter; i++)
                 {
