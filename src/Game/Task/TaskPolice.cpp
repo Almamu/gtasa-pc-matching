@@ -944,6 +944,7 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     case CTaskTypes::TASK_FINISHED:
         if (m_pCriminal)
             m_pCriminal->SetPedDefaultDecisionMaker();
+        pSubTask = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
         pSubTask = new CTaskComplexKillPedOnFoot(m_pCriminal, -1, 0, 0, 0, 1);
@@ -1290,6 +1291,18 @@ CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (u45, 2026-11-13) 3378 -> 2 bytes, read off the asm statement by statement (U5 and its kin): the !IAmDriver arm
+// sets newTaskType = KILL_PED_ON_FOOT once at its start (the original stores 0x3e8 before the partner test), where
+// two else arms set it; with one fewer 0x3e8 cl keeps the bInVehicle mask 0x100 in ebx all through the function and
+// pPed in ebp, as the original does. Also from the asm: the kill task set before FindNextCriminalToKill, both evacuate
+// tests through DirToTarget (`DirToTarget = a - b; if (DirToTarget.MagnitudeSqr() < 36.0f)`: the original copies
+// operator-'s result into it and calls MagnitudeSqr on it), the response type stored in each arm of an if/else (a word
+// store per arm, not one after a ?:), stopDist = 16 then 5 for bikes (fld 16, replaced), the missions tested 55 then
+// 54, `m_nNumPassengers > 0` (test / jbe), and CreateSubTask's TASK_FINISHED case with Android's `pSubTask = NULL;`
+// (its own `xor edi, edi` in the inlined copy; the out-of-line copy matches either way). Left: the first AddEvent's
+// `lea edx, [esp + 0x38]; push edx` is eax in ours (the allocator's $T for &event picks eax, free with edx at the same
+// score); the response type as nested if/else-if, `>= 250` with the arms turned round, `!= NULL` or `!GetWeapon()`
+// don't move it.
 // (m1s1, 2026-11-13) On main at 1b503b45f try-func with /DNONMATCHING gives 0x105e bytes against the original's 0x10a0
 // (3378 differ), so it isn't the original's size there, and the S1 split pass wasn't taken further: plain `||` splits
 // were already in ch20's sweep, and the layout differs before the registers matter
@@ -1386,6 +1399,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
     {
         if (!m_pCopPed->IAmDriver())
         {
+            newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
             if (pPartner->m_nPedFlags.bInVehicle ||
                 pPartner->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER))
             {
@@ -1405,11 +1419,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                     else
                         newTaskType = CTaskTypes::TASK_SIMPLE_CAR_DRIVE;
                 }
-                else
-                    newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
             }
-            else
-                newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
         }
         else
         {
@@ -1439,10 +1449,10 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                                 DistToTarget = DirToTarget.MagnitudeSqr();
                                 if (DistToTarget < 225.0f)
                                 {
+                                    newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
                                     CPed *pNewTarget = FindNextCriminalToKill(pPed, false);
                                     if (pNewTarget)
                                         ChangeTarget(pNewTarget);
-                                    newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
                                 }
                             }
                         }
@@ -1461,11 +1471,13 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                 {
                     if (m_pCriminal->m_pMyVehicle->m_vecMoveSpeed.Magnitude() < 0.2f)
                     {
-                        if ((m_pCriminal->GetPosition() - pPed->GetPosition()).MagnitudeSqr() < 36.0f)
+                        DirToTarget = m_pCriminal->GetPosition() - pPed->GetPosition();
+                        if (DirToTarget.MagnitudeSqr() < 36.0f)
                             bEvacuateCar = true;
                         else if (pPartner && !pPartner->m_nPedFlags.bInVehicle)
                         {
-                            if ((m_pCriminal->GetPosition() - pPartner->GetPosition()).MagnitudeSqr() < 36.0f)
+                            DirToTarget = m_pCriminal->GetPosition() - pPartner->GetPosition();
+                            if (DirToTarget.MagnitudeSqr() < 36.0f)
                                 bEvacuateCar = true;
                         }
                     }
@@ -1490,11 +1502,12 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                     CEventAcquaintancePedHate event(pPed);
                     // PC tests the criminal's weapon slot for the second choice, where Android's has only the
                     // re-enter task
-                    event.SetResponseTaskType(m_pCriminal->m_pMyVehicle->m_nHealth < 250.0f
-                                                  ? CTaskTypes::TASK_COMPLEX_LEAVE_CAR
-                                                  : (m_pCriminal->GetWeapon()
-                                                         ? CTaskTypes::TASK_COMPLEX_KILL_PED_AND_REENTER_CAR
-                                                         : CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY));
+                    if (m_pCriminal->m_pMyVehicle->m_nHealth < 250.0f)
+                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
+                    else
+                        event.SetResponseTaskType(m_pCriminal->GetWeapon()
+                                                      ? CTaskTypes::TASK_COMPLEX_KILL_PED_AND_REENTER_CAR
+                                                      : CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
                     m_pCriminal->GetPedIntelligence()->AddEvent(event, false);
                     m_pCriminal->SetPedDefaultDecisionMaker();
                     if (m_pCriminal != m_pCriminal->m_pMyVehicle->pDriver && m_pCriminal->m_pMyVehicle->pDriver &&
@@ -1525,9 +1538,11 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                     }
                     else
                     {
-                        float stopDist = pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ? 5.0f : 16.0f;
-                        if ((pPed->m_pMyVehicle->AutoPilot.Mission != 54 &&
-                             pPed->m_pMyVehicle->AutoPilot.Mission != 55) ||
+                        float stopDist = 16.0f;
+                        if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                            stopDist = 5.0f;
+                        if ((pPed->m_pMyVehicle->AutoPilot.Mission != 55 &&
+                             pPed->m_pMyVehicle->AutoPilot.Mission != 54) ||
                             DistToTarget < stopDist)
                             newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
                     }
@@ -1594,7 +1609,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
     }
 
     if (m_pCriminal && m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle &&
-        m_pCriminal->m_pMyVehicle->m_nNumPassengers)
+        m_pCriminal->m_pMyVehicle->m_nNumPassengers > 0)
     {
         DirToTarget = m_pCriminal->m_pMyVehicle->GetPosition() - pPed->GetPosition();
         DistToTarget = DirToTarget.Magnitude();

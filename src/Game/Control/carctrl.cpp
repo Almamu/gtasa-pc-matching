@@ -4189,6 +4189,12 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it.
 // It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 #ifdef NONMATCHING
+// (u45, 2026-11-13) Not the fourth pass's U3 (an `xor r, r` before a 16-bit load): no such xor in either listing. With
+// registers masked it's 93 instructions off (188 not masked). The first real difference is in the orientation loop's
+// set-up: the original stores ClosestNeighbour's -1 as a word to its frame slot (`mov word ptr [esp + 14h], 0FFFFh`,
+// so the variable lives in memory) and zeroes the loop's other two slots from `xor ebx, ebx`, where this keeps
+// ClosestNeighbour in a register and spills it as a dword (`or ecx, -1; mov [esp + 20h], ecx`) and stores the zeroes
+// as immediates; CurrNode's node offset is the original's [esp + 20h], reloaded in the loop.
 // (ddiff, 2026-11-13) The three PickNextNode functions move with the count of locals of the FUNCTION, inlined header
 // inlines' included: a pad of 14 declarations ahead of them changes nothing, but a result local in pathfind.h's
 // FindNodePointer (one per inlined copy) takes this one 166 -> 95 and PickNextNodeToFollowPath 126 -> 15
@@ -6231,6 +6237,9 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (u45, 2026-11-13) Not the fourth pass's U3: no `xor r, r` before a 16-bit load in either listing. The first
+// difference is the frame: the original stores a 16-bit value from ax to [esp + 44h] right after the prologue where
+// this stores it to [esp + 20h], and every slot after it is 4 bytes on.
 // (tri5, 2026-11-13: slots + colour) The original's frame has one more 4-byte slot. Only 277 of the 443 stack operands
 // line up with the original's, as registers differ too, so frame-model.py can't settle it yet.
 // The instructions are the same as the original's apart from the registers chosen, but the frame isn't:

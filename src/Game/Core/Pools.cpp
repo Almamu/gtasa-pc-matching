@@ -98,28 +98,31 @@ void CPools::ShutDown()
     printf("Shutdown pool done\n");
 }
 
+// Each pool's count is read into a local nothing reads, the idiom of ShutDown's `spaces` line (Android has it too):
+// the release build keeps no check on them, but the original's object still emits every pool's GetNoOfUsedSpaces
+// right after its constructor and destructor (550300-550ef0), and writes this function after the pools' deleting
+// destructors, both of which cl does only when this function uses them (#2018)
 void CPools::CheckPoolsEmpty()
 {
-    // FAKEMATCH (#2018): the original's object emits every pool's GetNoOfUsedSpaces right after its constructor and
-    // destructor (550300-550ef0), and writes this function after the pools' deleting destructors, both only when this
-    // function uses them; how it used them (checks compiled out of this build?) is unknown, so the calls stand alone
-    ms_pPtrNodeSingleLinkPool->GetNoOfUsedSpaces();
-    ms_pPtrNodeDoubleLinkPool->GetNoOfUsedSpaces();
-    ms_pEntryInfoNodePool->GetNoOfUsedSpaces();
-    ms_pPedPool->GetNoOfUsedSpaces();
-    ms_pVehiclePool->GetNoOfUsedSpaces();
-    ms_pBuildingPool->GetNoOfUsedSpaces();
-    ms_pObjectPool->GetNoOfUsedSpaces();
-    ms_pDummyPool->GetNoOfUsedSpaces();
-    ms_pColModelPool->GetNoOfUsedSpaces();
-    ms_pTaskPool->GetNoOfUsedSpaces();
-    ms_pEventPool->GetNoOfUsedSpaces();
-    ms_pPointRoutePool->GetNoOfUsedSpaces();
-    ms_pPatrolRoutePool->GetNoOfUsedSpaces();
-    ms_pNodeRoutePool->GetNoOfUsedSpaces();
-    ms_pTaskAllocatorPool->GetNoOfUsedSpaces();
-    ms_pPedIntelligencePool->GetNoOfUsedSpaces();
-    ms_pPedAttractorPool->GetNoOfUsedSpaces();
+    int32 spaces;
+
+    spaces = ms_pPtrNodeSingleLinkPool->GetNoOfUsedSpaces();
+    spaces = ms_pPtrNodeDoubleLinkPool->GetNoOfUsedSpaces();
+    spaces = ms_pEntryInfoNodePool->GetNoOfUsedSpaces();
+    spaces = ms_pPedPool->GetNoOfUsedSpaces();
+    spaces = ms_pVehiclePool->GetNoOfUsedSpaces();
+    spaces = ms_pBuildingPool->GetNoOfUsedSpaces();
+    spaces = ms_pObjectPool->GetNoOfUsedSpaces();
+    spaces = ms_pDummyPool->GetNoOfUsedSpaces();
+    spaces = ms_pColModelPool->GetNoOfUsedSpaces();
+    spaces = ms_pTaskPool->GetNoOfUsedSpaces();
+    spaces = ms_pEventPool->GetNoOfUsedSpaces();
+    spaces = ms_pPointRoutePool->GetNoOfUsedSpaces();
+    spaces = ms_pPatrolRoutePool->GetNoOfUsedSpaces();
+    spaces = ms_pNodeRoutePool->GetNoOfUsedSpaces();
+    spaces = ms_pTaskAllocatorPool->GetNoOfUsedSpaces();
+    spaces = ms_pPedIntelligencePool->GetNoOfUsedSpaces();
+    spaces = ms_pPedAttractorPool->GetNoOfUsedSpaces();
 
     CObjectPool &pool = GetObjectPool();
     CObject *pObject;
