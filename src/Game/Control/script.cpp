@@ -3411,6 +3411,9 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
 
 
 #ifdef NONMATCHING
+// (mrank, 2026-11-13) Register-masked sequence diff: 22 instructions, 21 of them the original's own UpdateCompareFlag
+// tails. IS_CHAR_IN_MODEL with a block-scope Bool8 of its own for the flag still has its tail merged (the copies are
+// compared as code, after the frame is packed), and `UpdateCompareFlag(pVehicle && ...)` is worse (45).
 // 0xadc bytes against the original's 0xb20, the same code but for registers and tails. STORE_CAR_CHAR_IS_IN's vehicle
 // and new index (ebp and ebx in the original) and CREATE_CHAR_INSIDE_CAR's vehicle and -1 (ebx and ebp) come out the
 // other way round, whatever variable or declaration order holds them. The original keeps its own copy of the

@@ -83,6 +83,9 @@ void cTransmission::DisplayGearRatios()
 }
 
 #ifdef NONMATCHING
+// (mrank, 2026-11-13) Register-masked sequence diff (helpers/mrank): 7 instructions, all fMult's 1.0f loads. No better:
+// Android's arm order (`else if (nCurrentGear)` with 4.5f last, 13), `fMult = 1.0f;` at the end of each gear arm with
+// none after the chain (7), or ahead of fCheat's (7).
 // (s24, 2026-11-13) A sequence diff puts the whole gap in fMult's three 1.0f loads (5 instructions; the rest of the
 // stream is the original's). The x87 log has `x87 node id=15 _fMult$ prio=3 weight=3 -> stack`; in the original its
 // home in the one-gear and reverse branches is nFasterCheat's argument slot ([esp + 30h], bl holds nFasterCheat), and

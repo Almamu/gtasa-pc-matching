@@ -557,6 +557,8 @@ void CAESoundManager::PauseManually(Bool8 On)
 }
 
 // A draft, compiled in the matching build (its asm is still linked) for the CAESound getter copies it brings, 4eef80-4ef090
+// (mrank, 2026-11-13) Register-masked sequence diff: 2 instructions (the movsx pair). Android's unpaused arm (TimeNow
+// stored to m_TimeLastCalled in each arm) and `m_TimeLastCalled = TimeNow;` after the test are 10 masked instructions.
 // fin (logging compiler): 5 bytes, the original's length. Only the start-percentage loop's
 // `GetPlayTime() * m_VirtualChannelSoundLengths[i]` is left (movsx order before the imul). Commute log, line of the
 // SetPlayTime: `mul (cvt [tv2782+0]) 2.8024 (cvt [tv2701+0]) 2.4024`: the two walking pointers' hashes are (n mod 4) *

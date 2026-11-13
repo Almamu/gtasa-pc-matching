@@ -10,3 +10,9 @@ as in the taxi fares at the top of `CPlayerInfo::Process` (`56f967`).
 Difference -= 1000; }` into exactly that guard and division, with no loop left. So does `if (Difference >= 1000) { Score
 += Difference / 1000; TaxiTimer += Difference / 1000 * 1000; }`, with other registers, so try both; neither gave
 `Process`'s registers, where `Score` is in `ebx`.
+
+**Update (2026-11-13, mrank):** with the rest of `Process` as it is now, the while loop gives `Process`'s registers too
+(`Score` loaded into `ebx` ahead of the `mul`, `ebx` reloaded with `100h` after the stores) and the function matches;
+its three statements give the same code in any order. The `if` form still loads `Score` after the `mul`, into `eax`,
+in either statement order. cl 13's scheduler runs after the allocator (its `sched` lines name the registers), so that
+late load was waiting on `eax`, not on the scheduler's priorities.

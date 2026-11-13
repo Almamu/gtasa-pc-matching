@@ -50,7 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 56f850,src/Game/Core/player.cpp,??_GCWanted@@QAEPAXI@Z,matching,32,90,,,,
 56f870,src/Game/Core/player.cpp,??0CWanted@@QAE@XZ,matching,32,90,,,,
 56f890,src/Game/Core/player.cpp,?DeAllocateData@CPlayerPedData@@QAEXXZ,matching,64,90,,,,
-56f8d0,src/Game/Core/player.cpp,?Process@CPlayerInfo@@QAEXH@Z,nonmatching,7968,90,83cd80,96,cc,83cd80
+56f8d0,src/Game/Core/player.cpp,?Process@CPlayerInfo@@QAEXH@Z,matching,7968,90,83cd80,96,cc,83cd80
 5717f0,src/Game/Core/player.cpp,?SetPlayerSkin@CPlayerInfo@@QAEXPBD@Z,matching,80,90,,,,
 571840,src/Game/Core/player.cpp,??1CPlayerPedData@@QAE@XZ,matching,64,90,,,,
 571880,src/Game/Core/player.cpp,?AllocateData@CPlayerPedData@@QAEXXZ,matching,160,90,83cde0,32,cc,83cde0
