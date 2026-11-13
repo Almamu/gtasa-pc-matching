@@ -16,9 +16,21 @@ And the register allocator's choices (docs/decompiling.md#the-register-allocator
 a "node" line gives each live range as it's taken off the list sorted by priority, with its free registers, and a "pick"
 line the score of each, and the one chosen, or a "memory", "none" or "later" line says why it got none here.
 
+In a section of its own (.c2x87), the x87 stack's allocator (docs/decompiling.md#the-x87-stack): an "x87 colour" line names
+the function, an "x87 memory" line gives each floating-point live range left in memory and an "x87 node" line each one
+taken off the sorted list, kept on the stack or spilled. And the scheduler (docs/decompiling.md#the-scheduler): a "sched"
+line names the function, a "sched region" line starts each region it schedules, a "sched node" line gives each instruction
+with its priority, what that's made of and the instructions that depend on it, and a "sched cycle" line each cycle's ready
+list and what it issued.
+
+In another section of its own (.c2blk), the block layout's decisions (docs/decompiling.md#the-block-layout): a "blocks"
+line for each merge of two copies of the same instructions (cross-jumping), each jump sent to another label and the rule
+that did it, each block moved after a jump, each jcc inverted and each block considered for copying in place of a jump to
+it, and the order of the labels before the optimiser, after register allocation and before the function is written out.
+
 It takes VC6's C2.DLL (13.00.9044, RenderWare's) too, told apart by its hash: that copy logs the same constants and register
 allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" lines a "block" line for each block's weight
-with a "uses" or "live" line for each priority it changes. It has no inliner lines.
+with a "uses" or "live" line for each priority it changes. It has no inliner, x87, scheduler or block layout lines.
 """
 import hashlib
 import struct
@@ -461,6 +473,341 @@ def colour(c, site):
     c.jmp(COLOUR_LATER + 6)
 
 
+# ---- the x87 stack and the scheduler (lgx87) ----------------------------------------------------------------------------
+# These hooks have a section of their own, .c2x87, added after the image's last, so they don't need room in the .text cave.
+# Each prints with the cave's LOG, and does nothing without a log.
+OPCODES = 584               # machine opcodes, which the listing can print; above them are the IL's
+LIST_FILE = 0x108707dc      # the listing's FILE*, which its printf (107fba7d) writes to
+LIST_SEGMENT = 0x108707e0   # the segment it last wrote: unless it's SEGMENT, the listing starts another
+SEGMENT = 0x10870cfc
+LIST_COLUMN = 0x1086c674    # the listing's column, for its tabs
+LIST_INSTRUCTION = 0x10814955   # eax = a machine instruction, one stack argument: prints it as the listing does
+# the x87 stack's allocator (107a4e49, in P2\color.c), which the register allocator calls for the floating-point live
+# ranges: they're sorted by priority as the integer ones are (107a4c62), those whose weight isn't positive are left in
+# memory (107a425e), and the rest are taken off one at a time and kept on the x87 stack if 107a6041 says they can be,
+# or else spilled, and the allocator starts again
+X87_CALL = 0x107234e9       # the call, ebp = the function
+X87 = 0x107a4e49
+X87_MEMORY = 0x107a4296     # esi = a live range left in memory, its weight not being positive
+X87_MEMORY_SAME = 0x107a4251    # where the cmp/je there goes
+X87_MEMORY_NEXT = 0x107a429c
+X87_STACK = 0x107a4ef2      # eax = 107a6041's verdict on the live range edi, nonzero to keep it on the stack
+X87_SPILL = 0x107a51bf      # where a zero verdict goes
+X87_KEEP = 0x107a4efa
+
+
+class NearCode(Code):
+    """Code whose jumps to labels are all near ones: short_jump's jmp and jcc become their rel32 forms"""
+
+    def __init__(self, va):
+        super().__init__(va)
+        self.near = []
+
+    def short_jump(self, op, label):
+        self.near_jump(0xe9 if op == 0xeb else op + 0x10, label)
+
+    def near_jump(self, op, label):
+        self.raw(*((op,) if op == 0xe9 else (0x0f, op)), 0, 0, 0, 0)
+        self.near.append((len(self.b), label))
+
+    def finish(self):
+        super().finish()
+        for at, label in self.near:
+            struct.pack_into("<i", self.b, at - 4, self.labels[label] - at)
+
+
+def x87_sched(c, site, name):
+    """The x87 stack's allocator and the scheduler: name is the cave's, which prints a live range's name"""
+    newline = c.string("\n")
+    while c.here() & 15:
+        c.raw(0)
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(LOG)
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    def start(skip):
+        c.raw(0x60)                             # pushad
+        c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+        c.short_jump(0x74, skip)                # je skip
+
+    # edi = a machine instruction: prints it as the listing would, and a newline, by lending the listing the log's FILE
+    site["print"] = c.here()
+    c.raw(0xff, 0x35); c.abs(LIST_FILE)         # push [list file]
+    c.raw(0xff, 0x35); c.abs(LIST_SEGMENT)      # push [its segment]
+    c.raw(0xff, 0x35); c.abs(LIST_COLUMN)       # push [its column]
+    c.raw(0xa1); c.abs(FILE)                    # mov eax, [file]
+    c.raw(0xa3); c.abs(LIST_FILE)               # mov [list file], eax
+    c.raw(0xa1); c.abs(SEGMENT)                 # mov eax, [segment]
+    c.raw(0xa3); c.abs(LIST_SEGMENT)            # mov [its segment], eax
+    c.raw(0xc7, 0x05); c.abs(LIST_COLUMN); c.raw(0, 0, 0, 0)    # mov [column], 0
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.raw(0x6a, 0x00)                           # push 0
+    c.call(LIST_INSTRUCTION)
+    log(newline, 0)
+    c.raw(0x8f, 0x05); c.abs(LIST_COLUMN)       # pop [column]
+    c.raw(0x8f, 0x05); c.abs(LIST_SEGMENT)      # pop [segment]
+    c.raw(0x8f, 0x05); c.abs(LIST_FILE)         # pop [list file]
+    c.raw(0xc3)                                 # ret
+
+    x87(c, site, name, log, start, newline)
+    sched(c, site, log, start, newline)
+
+
+def x87(c, site, name, log, start, newline):
+    fmt_colour = c.string("C2LOG:\tx87 colour %s\n")
+    fmt_memory = c.string("C2LOG:\tx87 memory id=%d")
+    fmt_weight = c.string(" weight=%d\n")
+    fmt_node = c.string("C2LOG:\tx87 node id=%d")
+    fmt_numbers = c.string(" prio=%d order=%d weight=%d")
+    fmt_stack = c.string(" -> stack\n")
+    fmt_spill = c.string(" -> spill\n")
+
+    site["x87"] = c.here()
+    start("no_x87")
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x45, 0x00)                     # mov eax, [ebp]        ; the function's symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_colour, 1)
+    c.label("no_x87")
+    c.raw(0x61)                                 # popad
+    c.jmp(X87)
+
+    site["x87_memory"] = c.here()
+    start("no_x87_memory")
+    c.raw(0xff, 0x76, 0x1c)                     # push [esi+1Ch]        ; the live range's number
+    log(fmt_memory, 1)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(name)
+    c.raw(0x8b, 0x74, 0x24, 0x04)               # mov esi, [esp+4]      ; pushad's, in case that changed it
+    c.raw(0xff, 0x76, 0x40)                     # push [esi+40h]        ; weight
+    log(fmt_weight, 1)
+    c.label("no_x87_memory")
+    c.raw(0x61)                                 # popad
+    c.raw(0x3b, 0x74, 0x24, 0x30)               # what was here: cmp esi, [esp+30h]
+    c.raw(0x0f, 0x84); c.rel(X87_MEMORY_SAME)   # je
+    c.jmp(X87_MEMORY_NEXT)
+
+    site["x87_stack"] = c.here()
+    start("no_x87_stack")
+    c.raw(0xff, 0x77, 0x1c)                     # push [edi+1Ch]
+    log(fmt_node, 1)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(name)
+    c.raw(0x8b, 0x3c, 0x24)                     # mov edi, [esp]        ; pushad's
+    c.raw(0xff, 0x77, 0x40)                     # push [edi+40h]        ; weight
+    c.raw(0xff, 0x77, 0x44)                     # push [edi+44h]        ; order
+    c.raw(0xff, 0x77, 0x0c)                     # push [edi+0Ch]        ; priority
+    log(fmt_numbers, 3)
+    c.raw(0x83, 0x7c, 0x24, 0x1c, 0x00)         # cmp dword ptr [esp+1Ch], 0   ; pushad's eax, the verdict
+    c.short_jump(0x74, "x87_spill")
+    log(fmt_stack, 0)
+    c.short_jump(0xeb, "no_x87_stack")
+    c.label("x87_spill")
+    log(fmt_spill, 0)
+    c.label("no_x87_stack")
+    c.raw(0x61)                                 # popad
+    c.raw(0x85, 0xc0)                           # what was here: test eax, eax
+    c.raw(0x0f, 0x84); c.rel(X87_SPILL)         # je
+    c.jmp(X87_KEEP)
+
+
+# the scheduler (10760964): per region of a block (1075f2df), 10750f38 builds a dependence graph, 1075f8e0 gives each node
+# a priority from its features and a weight table chosen by the target CPU, and 1075f614 issues the nodes cycle by cycle,
+# 1075f7be taking them off a ready list sorted by priority, a tie going to the one first in the block
+SCHED_CALL = 0x10761317     # the scheduler's call, edi = the function
+SCHED = 0x10760964
+SCHED_REGION_CALL = 0x1076091a  # the call that issues a region's nodes, eax = the region: its first node and its end
+SCHED_ISSUE = 0x1075f614
+SCHED_PICK_CALL = 0x1075f6be    # the call that picks the nodes issued in a cycle, one stack argument, the cycle
+SCHED_PICK = 0x1075f7be
+SCHED_PICKED = 0x108957e0   # the nodes it picked, as many as it returns
+SCHED_READY = 0x108957f8    # the ready list, linked through a node's +10h, sorted by priority
+SCHED_END = 0x108957d8      # the region's end, which ends the ready list too
+SCHED_CYCLE = 0x108957cc
+SCHED_WEIGHTS = 0x10895660  # the shifts for each feature of the priority, seven signed words
+SCHED_WIDTH = 0x1089566c    # how many it issues in a cycle, a word
+# a node: +0 the next, +0Ch its successors (an edge: +0 the next, +0Ch the node, word +14h the latency), +1Ch the
+# instruction, word +22h its successors' count, +28h the priority, +2Ch the priority now, +30h the cycle it's ready in,
+# word +34h its height (the longest path to the region's end), word +36h its place in the block, byte +3Ch flags
+
+
+def sched(c, site, log, start, newline):
+    fmt_function = c.string("C2LOG:\tsched %s\n")
+    fmt_region = c.string("C2LOG:\tsched region weights=%d,%d,%d,%d,%d,%d,%d width=%d\n")
+    fmt_node = c.string("C2LOG:\tsched node n=%d prio=%d height=%d succs=%d flags=%x")
+    fmt_succ_head = c.string(" succ:")
+    fmt_pair = c.string(" %d/%d")
+    fmt_number = c.string(" #%d\n")
+    fmt_cycle = c.string("C2LOG:\tsched cycle=%d ready:")
+    fmt_ready = c.string(" %d/%d@%d")
+    fmt_picked_head = c.string(" ->")
+    fmt_picked = c.string(" %d")
+
+    # the function being scheduled
+    site["sched"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_sched")
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x07)                           # mov eax, [edi]        ; the function's symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_function, 1)
+    c.label("no_sched")
+    c.raw(0x61)                                 # popad
+    c.jmp(SCHED)
+
+    # a region's nodes, with their priorities, before they're issued
+    site["sched_region"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_region")
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax          ; the region
+    c.raw(0x0f, 0xbf, 0x05); c.abs(SCHED_WIDTH) # movsx eax, word ptr [width]
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x0d); c.abs(SCHED_WEIGHTS)     # mov ecx, [weights]
+    for i in reversed(range(7)):
+        c.raw(0x0f, 0xbf, 0x41, 2 * i)          # movsx eax, word ptr [ecx+2*i]
+        c.raw(0x50)                             # push eax
+    log(fmt_region, 8)
+    c.raw(0x8b, 0x33)                           # mov esi, [ebx]        ; the first node
+    c.label("node")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "no_region")
+    c.raw(0x3b, 0x73, 0x04)                     # cmp esi, [ebx+4]
+    c.short_jump(0x74, "no_region")
+    c.raw(0x0f, 0xb6, 0x46, 0x3c)               # movzx eax, byte ptr [esi+3Ch]   ; flags
+    c.raw(0x50)                                 # push eax
+    c.raw(0x0f, 0xb7, 0x46, 0x22)               # movzx eax, word ptr [esi+22h]   ; successors
+    c.raw(0x50)                                 # push eax
+    c.raw(0x0f, 0xb7, 0x46, 0x34)               # movzx eax, word ptr [esi+34h]   ; height
+    c.raw(0x50)                                 # push eax
+    c.raw(0xff, 0x76, 0x28)                     # push [esi+28h]                  ; priority
+    c.raw(0x0f, 0xb7, 0x46, 0x36)               # movzx eax, word ptr [esi+36h]   ; place
+    c.raw(0x50)                                 # push eax
+    log(fmt_node, 5)
+    c.raw(0x8b, 0x7e, 0x0c)                     # mov edi, [esi+0Ch]    ; its successors
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "no_successor")
+    log(fmt_succ_head, 0)
+    c.label("successor")
+    c.raw(0x0f, 0xb7, 0x47, 0x14)               # movzx eax, word ptr [edi+14h]   ; latency
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x47, 0x0c)                     # mov eax, [edi+0Ch]
+    c.raw(0x0f, 0xb7, 0x40, 0x36)               # movzx eax, word ptr [eax+36h]   ; its place
+    c.raw(0x50)                                 # push eax
+    log(fmt_pair, 2)
+    c.raw(0x8b, 0x3f)                           # mov edi, [edi]
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x75, "successor")
+    c.label("no_successor")
+    c.raw(0x8b, 0x7e, 0x1c)                     # mov edi, [esi+1Ch]    ; the instruction
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x74, "no_instruction")
+    c.raw(0x8b, 0x47, 0x04)                     # mov eax, [edi+4]
+    c.raw(0x3d); c.raw(*struct.pack("<I", OPCODES))  # cmp eax, OPCODES
+    c.short_jump(0x73, "opcode")
+    c.call(site["print"])
+    c.short_jump(0xeb, "next_node")
+    c.label("opcode")
+    c.raw(0x50)                                 # push eax
+    log(fmt_number, 1)
+    c.short_jump(0xeb, "next_node")
+    c.label("no_instruction")
+    log(newline, 0)
+    c.label("next_node")
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "node")
+    c.label("no_region")
+    c.raw(0x61)                                 # popad
+    c.jmp(SCHED_ISSUE)
+
+    # a cycle: the ready list, by priority, and the nodes picked from it
+    site["sched_pick"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_ready")
+    c.raw(0xff, 0x35); c.abs(SCHED_CYCLE)       # push [cycle]
+    log(fmt_cycle, 1)
+    c.raw(0x8b, 0x35); c.abs(SCHED_READY)       # mov esi, [ready]
+    c.label("ready")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "no_ready")
+    c.raw(0x3b, 0x35); c.abs(SCHED_END)         # cmp esi, [end]
+    c.short_jump(0x74, "no_ready")
+    c.raw(0xff, 0x76, 0x30)                     # push [esi+30h]        ; the cycle it's ready in
+    c.raw(0xff, 0x76, 0x2c)                     # push [esi+2Ch]        ; its priority now
+    c.raw(0x0f, 0xb7, 0x46, 0x36)               # movzx eax, word ptr [esi+36h]
+    c.raw(0x50)                                 # push eax
+    log(fmt_ready, 3)
+    c.raw(0x8b, 0x76, 0x10)                     # mov esi, [esi+10h]
+    c.short_jump(0xeb, "ready")
+    c.label("no_ready")
+    c.raw(0x61)                                 # popad
+    c.raw(0xff, 0x74, 0x24, 0x04)               # push [esp+4]          ; the cycle
+    c.call(SCHED_PICK)
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_picked")
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax          ; how many
+    log(fmt_picked_head, 0)
+    c.raw(0x33, 0xf6)                           # xor esi, esi
+    c.label("picked")
+    c.raw(0x3b, 0xf3)                           # cmp esi, ebx
+    c.short_jump(0x7d, "picked_end")            # jge
+    c.raw(0x8b, 0x04, 0xb5); c.abs(SCHED_PICKED)    # mov eax, [picked + esi*4]
+    c.raw(0x0f, 0xb7, 0x40, 0x36)               # movzx eax, word ptr [eax+36h]
+    c.raw(0x50)                                 # push eax
+    log(fmt_picked, 1)
+    c.raw(0x46)                                 # inc esi
+    c.short_jump(0xeb, "picked")
+    c.label("picked_end")
+    log(newline, 0)
+    c.label("no_picked")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc2, 0x04, 0x00)                     # ret 4
+
+
+def patch_x87_sched(image, cave_site):
+    """adds the x87 stack's and the scheduler's hooks, in a section of their own: returns their relocations"""
+    size = 0x1000
+    va = add_section(image, b".c2x87", size)
+    c = NearCode(va)
+    site = {}
+    x87_sched(c, site, cave_site["name"])
+    c.finish()
+    if len(c.b) > size:
+        sys.exit("the x87 and scheduler hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(c.b)] = c.b
+    for at, target, name in ((X87_CALL, X87, "x87"), (SCHED_CALL, SCHED, "sched"),
+                             (SCHED_REGION_CALL, SCHED_ISSUE, "sched_region"), (SCHED_PICK_CALL, SCHED_PICK, "sched_pick")):
+        image.jump(at, 0xe8, site[name], b"\xe8" + struct.pack("<i", target - at - 5))
+    image.jump(X87_MEMORY, 0xe9, site["x87_memory"], b"\x3b\x74\x24\x30\x74" + bytes([X87_MEMORY_SAME - X87_MEMORY - 6 & 0xff]))
+    image.jump(X87_STACK, 0xe9, site["x87_stack"], b"\x85\xc0\x0f\x84" + struct.pack("<i", X87_SPILL - X87_STACK - 8))
+    return c.fix, f"x87 and scheduler hooks {len(c.b):x} bytes at {va:x}"
+
+
+def add_section(image, name, size):
+    """a section for code and data after the image's last, as big as size; returns its address"""
+    data = image.data
+    headers = image.sections()
+    new = headers[-1] + 40
+    if any(data[new:new + 40]) or new + 40 > struct.unpack_from("<I", data, image.optional + 60)[0]:
+        sys.exit("no room for a section header")
+    image_size = struct.unpack_from("<I", data, image.optional + 56)[0]
+    file_align = struct.unpack_from("<I", data, image.optional + 36)[0]
+    raw = -(-len(data) // file_align) * file_align
+    data.extend(bytes(raw + size - len(data)))
+    data[new:new + 40] = struct.pack("<8sIIIIIIHHI", name, size, image_size, size, raw, 0, 0, 0, 0, 0xe0000020)
+    struct.pack_into("<H", data, image.pe + 6, len(headers) + 1)
+    struct.pack_into("<I", data, image.optional + 56, image_size + size)
+    return image.base + image_size
+
+
 # VC6's C2.DLL (13.00.9044, which says 12.00.9044 in its banner), RenderWare's: the same back end two years earlier, with
 # the same live range and temporary layouts, at other addresses. It has no -Fg and no PGO log, so the log's path comes in
 # its -db option (cl: /d2db<file>), which it parses and never reads, and the hooks print with a vfprintf of their own.
@@ -819,6 +1166,586 @@ def build_vc6(cave):
     return c, site
 
 
+# ---- block layout (cl 13): its own section and functions, apart from the cave's hooks above ----
+# C2 lays a function's blocks out after register allocation, on its list of machine instructions ("tuples": [0] the
+# next, [10h] the previous, byte [8] the kind, 1Bh a label and 12h a jump, byte [9] bit 0 a real instruction, word [14h]
+# the line, and for a label [1Ch] its symbol, whose [28h] is the number the listing prints as $L<n>). The back end's
+# driver for a function, 107bb222, runs the optimiser (107686ba, 107355ee, 1072d87e), register allocation (1071c796),
+# then 10756ee4, which runs the jump optimiser 1075632d(1) with cross-jumping on (10755fcc, up to 17 times), the layout
+# pass 10761e35, and 10761bf4, which drops the labels nothing jumps to any more.
+BLOCKS_SIZE = 0x1000        # the section these hooks have, added after the image's last
+CURRENT_FUNCTION = 0x1086c8d4   # the function being compiled: [0] its symbol, [8] its blocks
+SOURCE_LINE = 0x10763457    # edx = an instruction's line, eax = where to put its file: eax = the line in that file
+DELETE_RANGE = 0x10753d80   # eax = the first instruction to delete, ebx = the one to stop at
+# every cross-jump ends in deleting one copy of the instructions: the calls to DELETE_RANGE, by who calls it
+MERGES = [  # (call, rule, where the jump that ends the copy kept is, past the hook's pushad and return, or None)
+    (0x10779fd1, "tail", 0xa0),     # 10779cff: two jumps to the same label, the same instructions before each
+    (0x10788761, "tail", 0x4c),     # 107885f4: the same, for a label after a jump or return (from 10752342)
+    (0x1075373e, "sunk", None),     # 1075353a: a jump and its label preceded by the same instructions, in any order
+    (0x1077629f, "hoisted", None),  # 107761fd (from 10752869): the same at the start of two blocks
+    (0x107c2d3b, "other", None),    # 1075269c, not worked out
+    (0x107c204e, "early", None),    # 1071b56a, before register allocation (from 1072d87e)
+]
+TAIL_SWAPPED = 0x10779fd1   # in 10779cff: [esp+84h] = its 4th argument, which says the two copies were swapped
+# 10761e35's first loop: a jump to a label after it whose block isn't fallen into gets that block right after it
+PULL = 0x107621df           # call MOVE_RANGE: ebx = the jump, ebp = its label
+MOVE_RANGE = 0x10762672     # eax = first, edx = last: moves them to before esi
+INVERT = 0x10761cf0         # call INVERT_JUMP: eax = jcc L1 followed by edi = jmp L2, L1's block to come after it
+INVERT_JUMP = 0x1077f51e
+# 10761e35's second loop, for each jmp to a label: a block that isn't fallen into is moved after the jump, or else one
+# that ends the function soon enough is copied in its place
+MOVE = 0x107c3455           # call INSERT_AFTER: ecx = the jump, edx = its label
+INSERT_AFTER = 0x10712980
+COPY = 0x107623da           # neg eax; sbb eax, eax; and eax, 12h: ebp = the cost, eax = /O2, ebx = 1 if a call
+COPY_BACK = 0x107623e1      # (or something else) stops it; [esp+18h] = the label, [esp+10h] = the jump
+# the order of the labels: before the optimiser, after register allocation and before the function is written out
+ORDER_IL = 0x107bb3bf       # call OPTIMISER
+OPTIMISER = 0x107686ba
+ORDER_REGS = 0x107bb406     # call FRAME, the first after register allocation
+FRAME = 0x1075a093
+ORDER_FINAL = 0x107bb47d    # call FINISH, the last before the function is written out
+FINISH = 0x10766699
+# every jump given a new label goes through RETARGET: [esp+4] = the jump, eax = the label; who calls it says why
+RETARGET = 0x10707aa3       # push ebp; mov ebp, [esp+8]
+RETARGET_BACK = 0x10707aa8
+RETARGETS = [  # return address, rule, flags: 1 logged before register allocation too, 2 only if the code differs
+    (0x107089c1, "known", 1),   # 107088de, the optimiser: a jump to a test whose outcome is known on that path goes
+                                # to the outcome, often a new label (a flag set and then tested)
+    (0x107165aa, "skip", 0),    # 10716506: jcc L1; jmp L2; L1: becomes jncc L2
+    (0x107564c7, "flags", 0),   # 1075679e: a jcc to a jcc that the same flags decide goes on to that one's label
+    (0x1075686d, "flags", 0),   # the same, through up to four
+    (0x1075270f, "thread", 0),  # 10752758: a jump to code that's the same as what's before it goes past it
+    (0x10753c91, "over", 0),    # 10753a67: a jcc over one instruction, not worked out further
+    (0x1075373a, "sunk", 0),    # the merges, as above
+    (0x10779fcd, "tail", 0),
+    (0x10788776, "tail", 0),
+    (0x10788784, "tail", 0),
+    (0x1077f551, "invert", 0),  # INVERT_JUMP
+    (0x1077f55b, "invert", 0),
+    (0x107411f9, "swap", 0),    # 1074118e: a jcc and the jmp after it swap labels, the condition reversed
+    (0x10741205, "swap", 0),
+    # MOVE_REFS moves every jump to one label to another, and what calls it says why
+    (0x1077a24f, "twin", 0),    # 1077a1a8: a label inside one copy of a tail goes to its twin in the other copy, as
+                                # cross-jumping compares them, even if the copies aren't merged after all
+    (0x1070c269, "same", 2),    # 1070c23e: two labels at the same place
+    (0x107165db, "same", 2),
+    (0x107793e1, "same", 2),
+]
+MOVE_REFS = 0x1070c1f8      # 1070c1d2's call to RETARGET, [esp+10h] = where 1070c1d2 returns to
+
+
+def build_blocks(va):
+    """The block layout's decisions: a "blocks" line for each merge of two copies of a tail, move, inversion or copy of
+    a block, and the order of the blocks' labels before cross-jumping and before the function is written out."""
+    c = Code(va)
+    site = {}
+    fmt_merge = c.string("C2LOG:\tblocks %s merge %s n=%d lines %d-%d at@%d ->")
+    fmt_swapped = c.string(" swapped=%d")
+    fmt_pull = c.string("C2LOG:\tblocks %s pull")
+    fmt_move = c.string("C2LOG:\tblocks %s move")
+    fmt_after = c.string(" after jmp@%d\n")
+    fmt_invert = c.string("C2LOG:\tblocks %s invert jcc@%d")
+    fmt_to = c.string(" to")
+    fmt_copy = c.string("C2LOG:\tblocks %s copy")
+    fmt_cost = c.string(" for jmp@%d cost=%d limit=%d call=%d -> %s\n")
+    yes = c.string("copied")
+    no = c.string("kept")
+    fmt_order = c.string("C2LOG:\tblocks %s order %s:")
+    regs = c.string("regs")
+    il = c.string("il")
+    unknown = c.string("?")
+    final = c.string("final")
+    fmt_block = c.string(" L%d@%d")
+    fmt_none = c.string(" -")
+    newline = c.string("\n")
+    names = {rule: c.string(rule) for _, rule, _ in MERGES}
+    fmt_kept = c.string(" kept jmp@%d")
+    fmt_retarget = c.string("C2LOG:\tblocks %s retarget %s jmp@%d")
+    fmt_caller = c.string("C2LOG:\tblocks %s retarget %x jmp@%d")
+    fmt_arrow = c.string(" ->")
+    rules = {rule: c.string(rule) for _, rule, _ in RETARGETS}
+    while c.here() & 3:
+        c.raw(0)
+    callers = c.here()
+    for ret, rule, early in RETARGETS:
+        c.raw(*struct.pack("<I", ret)); c.abs(rules[rule]); c.raw(early, 0, 0, 0)
+    c.raw(0, 0, 0, 0)
+    saved = c.here()
+    c.raw(0, 0, 0, 0)                           # ORDER_FINAL's return
+    laying_out = c.here()
+    c.raw(0, 0, 0, 0)                           # 1 from ORDER_IL, 2 from ORDER_REGS, 0 from ORDER_FINAL
+    chosen = c.here()
+    c.raw(0, 0, 0, 0)                           # the retarget line's format
+    while c.here() & 3:
+        c.raw(0)
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(LOG)
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    def function_name():
+        """eax = the name of the function being compiled"""
+        c.call(site["function_name"])
+
+    site["function_name"] = c.here()
+    c.raw(0xa1); c.abs(CURRENT_FUNCTION)        # mov eax, [function]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x75, "named_function")        # jne
+    c.raw(0xb8); c.abs(unknown)                 # mov eax, "?"
+    c.raw(0xc3)                                 # ret
+    c.label("named_function")
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]        ; its symbol
+    c.call(SYM_NAME)
+    c.raw(0xc3)                                 # ret
+
+    def head(fmt):
+        """the line's start, with the function's name: what follows is logged under a log"""
+        function_name()
+        c.raw(0x50)                             # push eax
+        log(fmt, 1)
+
+    def skip_without_log(label):
+        c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00)     # cmp [file], 0
+        c.je(0)
+        site.setdefault("fix", []).append((len(c.b), label))
+
+    # eax = an instruction's line, which counts in a table of the files' lines: eax = the line in its file, or 0
+    site["source"] = c.here()
+    c.raw(0x51)                                 # push ecx
+    c.raw(0x52)                                 # push edx
+    c.raw(0x8b, 0xd0)                           # mov edx, eax
+    c.raw(0x85, 0xd2)                           # test edx, edx
+    c.short_jump(0x74, "source_none")           # je
+    c.raw(0x50)                                 # push eax              ; room for the file
+    c.raw(0x8b, 0xc4)                           # mov eax, esp
+    c.call(SOURCE_LINE)
+    c.raw(0x59)                                 # pop ecx
+    c.label("source_none")
+    c.raw(0x5a)                                 # pop edx
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0xc3)                                 # ret
+
+    # eax = an instruction: eax = the source line of it or the first one after it that has one, or 0
+    site["line"] = c.here()
+    c.label("line_loop")
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "line_end")              # je
+    c.raw(0x0f, 0xb7, 0x48, 0x14)               # movzx ecx, word ptr [eax+14h]
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x75, "line_found")            # jne
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.short_jump(0xeb, "line_loop")
+    c.label("line_found")
+    c.raw(0x8b, 0xc1)                           # mov eax, ecx
+    c.jmp(site["source"])
+    c.label("line_end")
+    c.raw(0xc3)                                 # ret
+
+    # eax = a jump: eax = the label it goes to, or 0
+    site["target"] = c.here()
+    c.raw(0x80, 0x78, 0x08, 0x12)               # cmp byte ptr [eax+8], 12h
+    c.short_jump(0x75, "no_target")             # jne
+    c.raw(0x8b, 0x40, 0x28)                     # mov eax, [eax+28h]    ; the operand
+    c.raw(0x80, 0x78, 0x08, 0x04)               # cmp byte ptr [eax+8], 4
+    c.short_jump(0x75, "no_target")             # jne
+    c.raw(0x8b, 0x40, 0x18)                     # mov eax, [eax+18h]    ; its symbol
+    c.raw(0x80, 0x78, 0x30, 0x03)               # cmp byte ptr [eax+30h], 3
+    c.short_jump(0x75, "no_target")             # jne
+    c.raw(0x8b, 0x40, 0x33)                     # mov eax, [eax+33h]    ; the label
+    c.raw(0xc3)                                 # ret
+    c.label("no_target")
+    c.raw(0x33, 0xc0)                           # xor eax, eax
+    c.raw(0xc3)                                 # ret
+
+    # eax = a label: prints " L<n>@<line>", or " -" for none
+    site["block"] = c.here()
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "no_block")              # je
+    c.raw(0x80, 0x78, 0x08, 0x1b)               # cmp byte ptr [eax+8], 1Bh
+    c.short_jump(0x75, "no_block")              # jne
+    c.raw(0x56)                                 # push esi
+    c.raw(0x8b, 0xf0)                           # mov esi, eax
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]        ; from the instruction after it
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax              ; its first line
+    c.raw(0x8b, 0x46, 0x1c)                     # mov eax, [esi+1Ch]
+    c.raw(0xff, 0x70, 0x28)                     # push [eax+28h]        ; its number
+    log(fmt_block, 2)
+    c.raw(0x5e)                                 # pop esi
+    c.raw(0xc3)                                 # ret
+    c.label("no_block")
+    log(fmt_none, 0)
+    c.raw(0xc3)                                 # ret
+
+    # eax = a label: eax = the first instruction after it
+    site["first"] = c.here()
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "first_end")             # je
+    c.label("first_loop")
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "first_end")             # je
+    c.raw(0xf6, 0x40, 0x09, 0x01)               # test byte ptr [eax+9], 1
+    c.short_jump(0x74, "first_loop")            # je
+    c.label("first_end")
+    c.raw(0xc3)                                 # ret
+
+    # eax = a jump: prints the block it goes to
+    site["to"] = c.here()
+    c.call(site["target"])
+    c.jmp(site["block"])
+
+    # the labels in the order they are, [esp+4] = il, regs or final
+    site["order"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("order_done")
+    function_name()
+    c.raw(0xff, 0x74, 0x24, 0x24)               # push [esp+24h]        ; il, regs or final: past pushad and ret
+    c.raw(0x50)                                 # push eax
+    log(fmt_order, 2)
+    c.raw(0xa1); c.abs(CURRENT_FUNCTION)        # mov eax, [function]
+    c.raw(0x8b, 0x40, 0x08)                     # mov eax, [eax+8]
+    c.raw(0x8b, 0x48, 0x04)                     # mov ecx, [eax+4]
+    c.raw(0x8b, 0x79, 0x20)                     # mov edi, [ecx+20h]    ; the exit
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.raw(0x8b, 0x58, 0x1c)                     # mov ebx, [eax+1Ch]    ; the entry
+    c.label("order_loop")
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "order_end")             # je
+    c.raw(0x80, 0x7b, 0x08, 0x1b)               # cmp byte ptr [ebx+8], 1Bh
+    c.short_jump(0x75, "order_next")            # jne
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    c.call(site["block"])
+    c.label("order_next")
+    c.raw(0x3b, 0xdf)                           # cmp ebx, edi
+    c.short_jump(0x74, "order_end")             # je
+    c.raw(0x8b, 0x1b)                           # mov ebx, [ebx]
+    c.short_jump(0xeb, "order_loop")
+    c.label("order_end")
+    log(newline, 0)
+    c.label("order_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc2, 0x04, 0x00)                     # ret 4
+
+    site["order_il"] = c.here()
+    c.raw(0x68); c.abs(il)                      # push "il"
+    c.call(site["order"])
+    c.raw(0xc7, 0x05); c.abs(laying_out); c.raw(1, 0, 0, 0)    # mov [laying_out], 1
+    c.jmp(OPTIMISER)
+    site["order_regs"] = c.here()
+    c.raw(0x68); c.abs(regs)                    # push "regs"
+    c.call(site["order"])
+    c.raw(0xc7, 0x05); c.abs(laying_out); c.raw(2, 0, 0, 0)    # mov [laying_out], 2
+    c.jmp(FRAME)
+    site["order_final"] = c.here()
+    c.raw(0x8f, 0x05); c.abs(saved)             # pop [saved]
+    c.call(FINISH)
+    c.raw(0xff, 0x35); c.abs(saved)             # push [saved]
+    c.raw(0xc7, 0x05); c.abs(laying_out); c.raw(0, 0, 0, 0)    # mov [laying_out], 0
+    c.raw(0x68); c.abs(final)                   # push "final"
+    c.call(site["order"])
+    c.raw(0xc3)                                 # ret
+
+    # ebp = a label, edi = another: ZF if the same instruction follows both (eax and ecx kept)
+    site["moved"] = c.here()
+    c.raw(0x50)                                 # push eax
+    c.raw(0x51)                                 # push ecx
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.call(site["first"])
+    c.raw(0x8b, 0xc8)                           # mov ecx, eax
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["first"])
+    c.raw(0x3b, 0xc1)                           # cmp eax, ecx
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0x58)                                 # pop eax
+    c.raw(0xc3)                                 # ret
+
+    # retarget: [esp] = who calls, [esp+4] = a jump, eax = the label it's to go to
+    site["retarget"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("retarget_done")
+    c.raw(0x83, 0x3d); c.abs(laying_out); c.raw(0x00)  # cmp [laying_out], 0
+    c.je(0)
+    site["fix"].append((len(c.b), "retarget_done"))
+    c.raw(0x80, 0x78, 0x08, 0x1b)               # cmp byte ptr [eax+8], 1Bh
+    c.je(0)
+    site["fix"].append((len(c.b), "retarget_label"))
+    c.jmp(0)
+    site.setdefault("fix", []).append((len(c.b), "retarget_done"))
+    c.label("retarget_label")
+    c.raw(0x8b, 0xf8)                           # mov edi, eax          ; the new label
+    c.raw(0x8b, 0x74, 0x24, 0x24)               # mov esi, [esp+24h]    ; the jump
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["target"])
+    c.raw(0x3b, 0xc7)                           # cmp eax, edi
+    c.je(0)
+    site["fix"].append((len(c.b), "retarget_done"))
+    c.raw(0x8b, 0xe8)                           # mov ebp, eax          ; the old label
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x44, 0x24, 0x24)               # mov eax, [esp+24h]    ; who calls: past pushad and one
+    c.raw(0x3d); c.raw(*struct.pack("<I", MOVE_REFS))  # cmp eax, MOVE_REFS
+    c.short_jump(0x75, "retarget_caller")       # jne
+    c.raw(0x8b, 0x44, 0x24, 0x34)               # mov eax, [esp+34h]    ; who called that
+    c.label("retarget_caller")
+    c.raw(0xbb); c.abs(callers)                 # mov ebx, callers
+    c.label("retarget_find")
+    c.raw(0x8b, 0x0b)                           # mov ecx, [ebx]
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "retarget_unknown")      # je
+    c.raw(0x3b, 0xc8)                           # cmp ecx, eax
+    c.short_jump(0x74, "retarget_known")        # je
+    c.raw(0x83, 0xc3, 0x0c)                     # add ebx, 0Ch
+    c.short_jump(0xeb, "retarget_find")
+    c.label("retarget_known")
+    c.raw(0xf6, 0x43, 0x08, 0x02)               # test byte ptr [ebx+8], 2
+    c.short_jump(0x74, "retarget_moves")        # je
+    c.call(site["moved"])
+    c.short_jump(0x74, "retarget_skip")         # je: the same code
+    c.label("retarget_moves")
+    c.raw(0x83, 0x3d); c.abs(laying_out); c.raw(0x01)  # cmp [laying_out], 1
+    c.short_jump(0x75, "retarget_now")          # jne
+    c.raw(0xf6, 0x43, 0x08, 0x01)               # test byte ptr [ebx+8], 1
+    c.short_jump(0x75, "retarget_now")          # jne
+    c.label("retarget_skip")
+    c.raw(0x58)                                 # pop eax               ; the line
+    c.jmp(0)
+    site["fix"].append((len(c.b), "retarget_done"))
+    c.label("retarget_now")
+    c.raw(0xff, 0x73, 0x04)                     # push [ebx+4]
+    c.raw(0xbb); c.abs(fmt_retarget)            # mov ebx, fmt
+    c.short_jump(0xeb, "retarget_print")
+    c.label("retarget_unknown")
+    c.call(site["moved"])
+    c.short_jump(0x74, "retarget_skip")         # je: the same code
+    c.raw(0x83, 0x3d); c.abs(laying_out); c.raw(0x01)  # cmp [laying_out], 1
+    c.short_jump(0x75, "retarget_unnamed")      # jne
+    c.raw(0x58)                                 # pop eax               ; the line
+    c.jmp(0)
+    site["fix"].append((len(c.b), "retarget_done"))
+    c.label("retarget_unnamed")
+    c.raw(0x50)                                 # push eax
+    c.raw(0xbb); c.abs(fmt_caller)              # mov ebx, fmt
+    c.label("retarget_print")
+    c.raw(0x89, 0x1d); c.abs(chosen)            # mov [chosen], ebx
+    function_name()
+    c.raw(0x50)                                 # push eax
+    c.raw(0xff, 0x35); c.abs(chosen)            # push [chosen]
+    c.call(LOG)
+    c.raw(0x83, 0xc4, 0x10)                     # add esp, 10h
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.call(site["block"])
+    log(fmt_arrow, 0)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["block"])
+    log(newline, 0)
+    c.label("retarget_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0x55)                                 # what was here: push ebp
+    c.raw(0x8b, 0x6c, 0x24, 0x08)               # mov ebp, [esp+8]
+    c.jmp(RETARGET_BACK)
+
+    # a merge: [esp+4] = the rule, then pushad's registers: eax = the first instruction deleted, ebx = the one after
+    # the last, which is kept (in a tail, the jump, which now goes to the other copy)
+    site["merge"] = c.here()
+    skip_without_log("merge_done")
+    c.raw(0x8b, 0x74, 0x24, 0x24)               # mov esi, [esp+24h]    ; pushad's eax
+    c.raw(0x8b, 0x7c, 0x24, 0x18)               # mov edi, [esp+18h]    ; pushad's ebx
+    c.raw(0x33, 0xed)                           # xor ebp, ebp          ; how many instructions
+    c.raw(0x33, 0xdb)                           # xor ebx, ebx          ; the first line
+    c.raw(0x33, 0xd2)                           # xor edx, edx          ; the last
+    c.label("merge_loop")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "merge_counted")         # je
+    c.raw(0x3b, 0xf7)                           # cmp esi, edi
+    c.short_jump(0x74, "merge_counted")         # je
+    c.raw(0xf6, 0x46, 0x09, 0x01)               # test byte ptr [esi+9], 1   ; an instruction
+    c.short_jump(0x74, "merge_lines")           # je
+    c.raw(0x45)                                 # inc ebp
+    c.label("merge_lines")
+    c.raw(0x0f, 0xb7, 0x46, 0x14)               # movzx eax, word ptr [esi+14h]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "merge_next")            # je
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x75, "merge_last")            # jne
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax
+    c.label("merge_last")
+    c.raw(0x8b, 0xd0)                           # mov edx, eax
+    c.label("merge_next")
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "merge_loop")
+    c.label("merge_counted")
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    c.call(site["source"])
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax
+    c.raw(0x8b, 0xc2)                           # mov eax, edx
+    c.call(site["source"])
+    c.raw(0x8b, 0xd0)                           # mov edx, eax
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax              ; the kept instruction's line
+    c.raw(0x52)                                 # push edx
+    c.raw(0x53)                                 # push ebx
+    c.raw(0x55)                                 # push ebp
+    c.raw(0xff, 0x74, 0x24, 0x14)               # push [esp+14h]        ; the rule: ret, then four
+    function_name()
+    c.raw(0x50)                                 # push eax
+    log(fmt_merge, 6)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["to"])
+    c.label("merge_done")
+    c.raw(0xc3)                                 # ret
+
+    for at, rule, kept in MERGES:
+        site["merge", at] = c.here()
+        c.raw(0x60)                             # pushad
+        c.raw(0x68); c.abs(names[rule])         # push rule
+        c.call(site["merge"])
+        c.raw(0x83, 0xc4, 0x04)                 # add esp, 4
+        if kept:
+            skip_without_log("kept_" + hex(at))
+            c.raw(0x8b, 0x84, 0x24); c.raw(*struct.pack("<I", kept))  # mov eax, [esp+kept]
+            c.call(site["line"])
+            c.raw(0x50)                         # push eax
+            log(fmt_kept, 1)
+            c.label("kept_" + hex(at))
+        if at == TAIL_SWAPPED:
+            skip_without_log("swapped_" + hex(at))
+            c.raw(0x8b, 0x84, 0x24, 0xa8, 0, 0, 0)  # mov eax, [esp+0A8h]   ; the 4th argument: pushad, ret, 84h
+            c.raw(0xff, 0x30)                   # push [eax]
+            log(fmt_swapped, 1)
+            c.label("swapped_" + hex(at))
+        skip_without_log("merged_" + hex(at))
+        log(newline, 0)
+        c.label("merged_" + hex(at))
+        c.raw(0x61)                             # popad
+        c.jmp(DELETE_RANGE)
+
+    # pull: ebx = a jmp, ebp = its label, whose block comes after the jmp, which goes
+    site["pull"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("pull_done")
+    head(fmt_pull)
+    c.raw(0x8b, 0xc5)                           # mov eax, ebp
+    c.call(site["block"])
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    log(fmt_after, 1)
+    c.label("pull_done")
+    c.raw(0x61)                                 # popad
+    c.jmp(MOVE_RANGE)
+
+    # invert: eax = jcc L1, edi = the jmp L2 after it: jcc becomes the opposite to L2 and the jmp goes to L1
+    site["invert"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("invert_done")
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    function_name()
+    c.raw(0x50)                                 # push eax
+    log(fmt_invert, 2)
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    c.call(site["to"])
+    log(fmt_to, 0)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["to"])
+    log(newline, 0)
+    c.label("invert_done")
+    c.raw(0x61)                                 # popad
+    c.jmp(INVERT_JUMP)
+
+    # move: ecx = a jmp, edx = its label, whose block is put after it
+    site["move"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("move_done")
+    c.raw(0x8b, 0xf1)                           # mov esi, ecx
+    c.raw(0x8b, 0xfa)                           # mov edi, edx
+    head(fmt_move)
+    c.raw(0x8b, 0xc7)                           # mov eax, edi
+    c.call(site["block"])
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    log(fmt_after, 1)
+    c.label("move_done")
+    c.raw(0x61)                                 # popad
+    c.jmp(INSERT_AFTER)
+
+    # copy: ebp = the cost of the block, eax = /O2, ebx = whether something else stops it, [esp+18h] = its label and
+    # [esp+10h] the jmp to it
+    site["copy"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("copy_done")
+    head(fmt_copy)
+    c.raw(0x8b, 0x44, 0x24, 0x38)               # mov eax, [esp+38h]    ; the label, past pushad
+    c.call(site["block"])
+    c.raw(0x8b, 0x44, 0x24, 0x1c)               # mov eax, [esp+1Ch]    ; pushad's eax: /O2
+    c.raw(0xf7, 0xd8)                           # neg eax
+    c.raw(0x1b, 0xc0)                           # sbb eax, eax
+    c.raw(0x83, 0xe0, 0x12)                     # and eax, 12h
+    c.raw(0x83, 0xc0, 0x02)                     # add eax, 2            ; the limit: 20, or 2
+    c.raw(0xb9); c.abs(yes)                     # mov ecx, "copied"
+    c.raw(0x8b, 0x54, 0x24, 0x08)               # mov edx, [esp+8]      ; pushad's ebp: the cost
+    c.raw(0x3b, 0xd0)                           # cmp edx, eax
+    c.short_jump(0x7e, "copy_cheap")            # jle
+    c.raw(0xb9); c.abs(no)                      # mov ecx, "kept"
+    c.label("copy_cheap")
+    c.raw(0x83, 0x7c, 0x24, 0x10, 0x00)         # cmp dword ptr [esp+10h], 0   ; pushad's ebx
+    c.short_jump(0x74, "copy_free")             # je
+    c.raw(0xb9); c.abs(no)                      # mov ecx, "kept"
+    c.label("copy_free")
+    c.raw(0x51)                                 # push ecx
+    c.raw(0xff, 0x74, 0x24, 0x14)               # push [esp+14h]        ; pushad's ebx, past one
+    c.raw(0x50)                                 # push eax
+    c.raw(0x52)                                 # push edx
+    c.raw(0x8b, 0x44, 0x24, 0x40)               # mov eax, [esp+40h]    ; the jmp: 30h past pushad, past four
+    c.call(site["line"])
+    c.raw(0x50)                                 # push eax
+    log(fmt_cost, 5)
+    c.label("copy_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0xf7, 0xd8)                           # what was here: neg eax
+    c.raw(0x1b, 0xc0)                           # sbb eax, eax
+    c.raw(0x83, 0xe0, 0x12)                     # and eax, 12h
+    c.jmp(COPY_BACK)
+
+    for at, label in site.pop("fix"):
+        struct.pack_into("<i", c.b, at - 4, c.labels[label] - at)
+    c.finish()
+    return c, site
+
+
+def patch_blocks(image):
+    """The block layout's hooks, in a section of their own, apart from the cave's and the x87 ones: says where."""
+    va = add_section(image, b".c2blk", BLOCKS_SIZE)
+    blocks, at = build_blocks(va)
+    if len(blocks.b) > BLOCKS_SIZE:
+        sys.exit("the block layout hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(blocks.b)] = blocks.b
+
+    def call(va, target, hook):
+        image.jump(va, 0xe8, hook, b"\xe8" + struct.pack("<i", target - va - 5))
+
+    for merge, _, _ in MERGES:
+        call(merge, DELETE_RANGE, at["merge", merge])
+    call(PULL, MOVE_RANGE, at["pull"])
+    call(INVERT, INVERT_JUMP, at["invert"])
+    call(MOVE, INSERT_AFTER, at["move"])
+    call(ORDER_IL, OPTIMISER, at["order_il"])
+    call(ORDER_REGS, FRAME, at["order_regs"])
+    call(ORDER_FINAL, FINISH, at["order_final"])
+    image.jump(RETARGET, 0xe9, at["retarget"], b"\x55\x8b\x6c\x24\x08")
+    image.jump(COPY, 0xe9, at["copy"], b"\xf7\xd8\x1b\xc0\x83\xe0\x12")
+    image.add_relocations(blocks.fix)
+    return f"block layout hooks {len(blocks.b):x} bytes at {va:x}"
+
+
 class Image:
     """A DLL being patched: its sections, and its relocations, which a patched instruction's operands lose and the
     added code needs."""
@@ -929,8 +1856,10 @@ def patch_vc7(data):
             struct.pack_into("<I", data, header + 8, 0x14b000)
         elif name == b".data":
             struct.pack_into("<I", data, header + 8, 0x33000)
-    image.add_relocations(cave.fix)
-    return f"cave ends at {cave.here():x}"
+    x87_fix, x87_done = patch_x87_sched(image, site)
+    image.add_relocations(cave.fix + x87_fix)
+    blocks_done = patch_blocks(image)
+    return f"cave ends at {cave.here():x}, {x87_done}, {blocks_done}"
 
 
 def patch_vc6(data):

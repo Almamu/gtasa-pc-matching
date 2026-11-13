@@ -43,7 +43,7 @@ bool CAnimBlendAssociation::UpdateTime(float fTimeStep, float oneOverTotalTime)
                 else
                 {
                     m_fCurrentTime = m_pAnimBlendHierarchy->GetTotalTime();
-                    if (IsFadeOutWhenDone())
+                    if (IsFlagSet(ASSOC_FADEOUTWHENDONE))
                     {
                         SetFlag(ASSOC_DELETEFADEDOUT);
                         m_fBlendDelta = -4.0f;
@@ -74,7 +74,7 @@ bool CAnimBlendAssociation::UpdateBlend(float fTimeStep)
             m_fBlendAmount = 0.0f;
             if (m_fBlendDelta < 0.0f)
                 m_fBlendDelta = 0.0f;
-            if (IsDeleteFadedOut())
+            if (IsFlagSet(ASSOC_DELETEFADEDOUT))
             {
                 if (m_cbType == ABCB_DELETE || m_cbType == ABCB_FINISH)
                 {

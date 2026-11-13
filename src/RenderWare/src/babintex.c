@@ -23,21 +23,11 @@ struct _rwStreamTexture
     RwUInt32 filterAndAddress;
 };
 
-/* All four are static in Android. countTexturesInDictionary, writeNativeTexture and destroyTexture are only called by
- * drafts, and there the matching build would drop a static. */
+/* All four are static, as in Android and the SDK's babintex.obj */
 static RwTexture *addNativeTextureSize(RwTexture *texture, void *data);
-#ifdef NONMATCHING
-static
-#endif
-RwTexture *countTexturesInDictionary(RwTexture *texture, void *data);
-#ifdef NONMATCHING
-static
-#endif
-RwTexture *writeNativeTexture(RwTexture *texture, void *data);
-#ifdef NONMATCHING
-static
-#endif
-RwTexture *destroyTexture(RwTexture *texture, void *data);
+static RwTexture *countTexturesInDictionary(RwTexture *texture, void *data);
+static RwTexture *writeNativeTexture(RwTexture *texture, void *data);
+static RwTexture *destroyTexture(RwTexture *texture, void *data);
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
 
@@ -318,10 +308,7 @@ RwUInt32 RwTexDictionaryStreamGetSize(const RwTexDictionary *texDict)
     return info.u.size;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
+static RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
 {
     RwInt32 *countPtr = (RwInt32 *)data;
     RwInt32 count = *countPtr;
@@ -331,10 +318,7 @@ RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
     return texture;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-RwTexture *writeNativeTexture(RwTexture *texture, void *data)
+static RwTexture *writeNativeTexture(RwTexture *texture, void *data)
 {
     nativeTextureWriteInfo *info = (nativeTextureWriteInfo *)data;
     RwUInt32 length;
@@ -431,10 +415,7 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
     return texDict;
 }
 
-#ifdef NONMATCHING
-static
-#endif
-RwTexture *destroyTexture(RwTexture *texture, void *data)
+static RwTexture *destroyTexture(RwTexture *texture, void *data)
 {
     RwTextureDestroy(texture);
 

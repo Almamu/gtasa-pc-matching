@@ -3391,11 +3391,8 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
     return false;
 }
 
-#ifdef NONMATCHING
-// one instruction off: the original stores gbFOVZoomPlaneSpotter through al (setl al; mov), where ours sets the byte in
-// memory (setl [mem]); the cracked exe has the same bytes there. `? true : false`, an if and else, a local first,
-// `!!`, `!= false`, the comparison written out and bool8 or Bool8 for its type changed nothing. The near clip's
-// FOV / 70 is a local of its own: in one expression cl folds the two multiplies into one
+// gbFOVZoomPlaneSpotter is stored through al (setl al; mov) with General.h's GetRandomTrueFalse as an if and else
+// (cam1, #2103). The near clip's FOV / 70 is a local of its own: in one expression cl folds the two multiplies into one
 // PC drops the plane spotter from unk_8ccd90 and moves it out by unk_8ccd8c (two tweaks of its own, both 100) where
 // Android's has literals, tests the line of sight the other way round, clamps both zoom fractions to 0 and 1 and eases
 // from the near FOV to the far one, works t out with an integer divisor and passes a near clip that shrinks with the FOV
@@ -3535,7 +3532,6 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 10.0f - nearClip * 9.7f, 1.0f);
     return true;
 }
-#endif
 
 float WaveFunc(float val, float min, float max, float freq)
 {
@@ -9114,6 +9110,10 @@ CamFollowPedData PEDCAM_SET[FOLLOW_PED_NUMSETTTINGS] = {
 
 float gLastCamDist;
 bool gForceCamBehindPlayer;
+// FAKEMATCH (#2103): declared here for its symbol number. Process_DW_HeliChaseCam reloads this and curTime after the
+// search in the original's order only while gHCM's number is 0-2 or 7-19 mod 64 (here 14: 7 fewer to 5 more symbols
+// ahead of it keep it); just ahead of the function, where Android defines it, it's 51
+extern CHeliCamSettings gHCM[1];
 
 static TweakFloat SWIM_CAM_ALPHA_FORCE = 0.5f;
 static TweakFloat SWIM_CAM_ALPHA_EXTRA = -0.2617994f;
@@ -9674,22 +9674,11 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 }
 #endif
 
-extern CHeliCamSettings gHCM[1];
 
-#ifdef NONMATCHING
-// (gpl, 2026-11-12) It was 2 bytes (only gZoomBackOut's cl) before #1988 landed and is 6 again after, with nothing
-// changed here. Tried with no change: GetRandomTrueFalse in General.h as a plain comparison, bracketed or an if/return,
-// either random bool through a local or bracketed, Android's LOS bool tested with `!`, `== true` / `!= false` tests,
-// gbExitCam[0], the invalid branch without its return, a bool or int bIsValid, 1-8 valued locals, and pg2.py again.
-// 6 bytes off, in one place: after the search the original reloads this before curTime and sets gZoomBackOut from al
-// where ours uses cl. Parentheses round src.x's lerp fixed the source lerp's scheduling (20 to 6 bytes). Tried: Android's
-// if (!bIsValid) and a test of i, the valid arm first (which got it from 48 bytes to 20), the two random bools set
-// inside the loop, and the exit test joined to the block. PC reads zoomFOVEnd afresh in the zoom-in ease, keeps
-// gFramesBeenOutOfSight under its default with an if, works t out with an integer divisor and passes heliClip as the
-// near clip. Android's nearClip is uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
-// (na10, 2026-11-12) 0 to 63 extern declarations just ahead of it change nothing. The allocator log (#2036) has this
-// in ebx and curTime in edi, as the original does: what differs is the order of their reloads after the call and the
-// register of the setl, not the colouring.
+// Android's text, with General.h's GetRandomTrueFalse as an if and else, which stores gbNoZoom and gZoomBackOut
+// through al (cam1, #2103). PC reads zoomFOVEnd afresh in the zoom-in ease, keeps gFramesBeenOutOfSight under its default
+// with an if, works t out with an integer divisor and passes heliClip as the near clip. Android's nearClip is
+// uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
 bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -9771,17 +9760,15 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
             }
         }
 
-        if (bIsValid)
-        {
-            pS->gbNoZoom = CGeneral::GetRandomTrueFalse();
-            pS->gZoomBackOut = CGeneral::GetRandomTrueFalse();
-        }
-        else
+        if (!bIsValid)
         {
             pS->Reset();
             gbExitCam[camId] = true;
             return false;
         }
+
+        pS->gbNoZoom = CGeneral::GetRandomTrueFalse();
+        pS->gZoomBackOut = CGeneral::GetRandomTrueFalse();
     }
 
     if (gbExitCam[camId])
@@ -9789,6 +9776,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 
     float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
 
+    // FAKEMATCH (#2103): parentheses round src.x's lerp, without which the lerp's stores are scheduled differently (6 bytes)
     src = CVector((pS->heliMoveFrom.x + (pS->heliMoveTo.x - pS->heliMoveFrom.x) * t),
                   pS->heliMoveFrom.y + (pS->heliMoveTo.y - pS->heliMoveFrom.y) * t,
                   pS->heliMoveFrom.z + (pS->heliMoveTo.z - pS->heliMoveFrom.z) * t);
@@ -9925,7 +9913,6 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, roll, newFOV, nearClip = pS->heliClip, 1.0f);
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
 // The code is right but for the frame: the original keeps ppResults1 below ppResults2 and its other locals in other
