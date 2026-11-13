@@ -582,6 +582,25 @@ float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
+// FAKEMATCH (#2103): declared here for its symbol number, with nine pad declarations to place it.
+// Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's
+// number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
+// of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
+// accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
+// the declarations above do now. Without the pads it's at 4; with them at 13, with room for 6 fewer and 6 more symbols
+// ahead of it (symptom 2026-11-13-0230)
+struct CameraPad1;
+struct CameraPad2;
+struct CameraPad3;
+struct CameraPad4;
+struct CameraPad5;
+struct CameraPad6;
+struct CameraPad7;
+struct CameraPad8;
+struct CameraPad9;
+class CHeliCamSettings;
+extern CHeliCamSettings gHCM[1];
+
 bool CCam::Using3rdPersonMouseCam()
 {
     if (CCamera::m_bUseMouse3rdPerson && Mode == MODE_FOLLOWPED)
@@ -3680,11 +3699,6 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
     return true;
 }
 
-#ifdef NONMATCHING
-// (cam2, 2026-11-13) It matches as it is now (WaveFunc's DEGTORAD and one pair of parentheses fewer put both region
-// edges of the vector block where the original's are), in the matching build too. It's still a draft only because
-// accepting it adds its statics' symbols ahead of `extern gHCM` and so moves Process_DW_HeliChaseCam's pin
-// (FAKEMATCH #2103): it's accepted in a pull request of its own
 // PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
 // to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
@@ -3814,7 +3828,6 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 5.0f, 1.0f);
     return true;
 }
-#endif
 
 // PC works t out from the camera's start and end times, and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
@@ -8508,11 +8521,6 @@ static bool ACQUIRED_FREEAIM_DIRECTION;
 static int32 ACQUIRED_FREEAIM_INCAR_IDLE_COUNTER;
 static float ACQUIRED_FREEAIM_PEDHEADING = -1001.0f;
 static uint32 FREEAIM_INCAR_TARGET_TAP_TIME;
-// FAKEMATCH (#2103): declared here for its symbol number, and count-placed. Process_DW_HeliChaseCam reloads this and
-// curTime after the search in the original's order only while gHCM's number is 0-2 or 7-19 mod 64 (here 13: 6 fewer to
-// 6 more symbols ahead of it keep it); just ahead of the function, where Android defines it, it doesn't match. When the
-// headers ahead of it gain or lose 6, move it again (symptom 2026-11-13-0230)
-extern CHeliCamSettings gHCM[1];
 int32 ACQUIRED_FREEAIM_STATIC_LIM_A = 5000;
 int32 ACQUIRED_FREEAIM_STATIC_LIM_B = 2000;
 

@@ -41,3 +41,13 @@ measured with pads just ahead of gHCM's `extern` (gHandShaker still).
 To sweep without editing the file: `try-func.py ... --flags '/FIZ:<a file of N declarations>'`. The forced include
 counts as one symbol itself, so N lines move everything by N + 1. Don't sweep after a build that didn't match:
 try-func then compares against that build.
+
+**Later (cam2, 2026-11-13):** accepting `Process_DW_PlaneCam1` (51c760) and `Process_DW_PlaneCam2` (51cc30) moved it
+again, by 24 and 12: a function's statics are numbered where its body is, so every accept above the `extern` moved it.
+At the maintainer's request it's now ahead of every function with statics and of every draft, after
+`gAllowScriptedFixedCameraCollision` (ahead of `CCam::Using3rdPersonMouseCam`), so only the headers and the few
+declarations above it count. That place gives 4, in the window's hole; the early places measured were 62 (after the
+includes), 61 (after `gHandShaker`), 53 (after `gIdleCam`), 54, 60, 4 and 3 (after `Process_Fixed`). Nine
+`struct CameraPadN;` declarations ahead of it make it 13, with 6 fewer and 6 more symbols of room. `gHandShaker` (59) and
+`TheText` (31) are declared ahead of it and didn't move. Accepts still renumber the static guards (`$S<n>`) of later
+functions, which is a `config/aliases` row each time the link names one.
