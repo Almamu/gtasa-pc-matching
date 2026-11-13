@@ -154,6 +154,10 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
 }
 
 #ifdef NONMATCHING
+/* VC6 log (rwl2): allocator (nothing to inline: size 1365, no same-file callees). vbSize (prio 81, weight 10) is
+   coloured just before the vertex stream's offset address (tv730, prio 75) and takes ebx, as ebp costs it 4600 in the
+   pick; the address temporary is then left only ebp. The original has them the other way round, so it needs the
+   address coloured first (or ebp cheaper for vbSize); the later swap (offset ebx, sector ebp) follows from it. */
 /* (rw27, VC6) vbSize written out in both calls (no local) changes the registers from the function's start (911 bytes
    off) */
 /* Registers: from the vertex buffer's creation on, the original keeps the buffer's size in ebp and

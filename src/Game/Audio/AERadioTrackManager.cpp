@@ -1344,8 +1344,10 @@ void CAERadioTrackManager::UpdateRadioVolumes()
         switch (m_ActiveSettings.BassSetting)
         {
         case BASS_NORMAL:
-            // FAKEMATCH (#1196): a dead store keeps case 0's own test in the switch, as the original has it; nothing
-            // reads bInvertBass, left over from a bass channel this build doesn't have
+            // the original tests case 0 on its own, so it held a statement C2 deleted as dead only after lowering the
+            // switch (an empty case's label is joined to the end's before then: no `L@1349` block in the logging
+            // compiler's `order regs`); bInvertBass, which the DWARF has and nothing reads, is left over from a bass
+            // channel this build doesn't have. The value stored is a guess
             bInvertBass = FALSE;
             break;
         case BASS_BOOST:

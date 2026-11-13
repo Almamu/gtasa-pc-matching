@@ -349,6 +349,10 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
     return TRUE;
 }
 
+/* VC6 log (rwl2): allocator (the function inlines nothing). VC6 splits numStreams into pieces of low priority
+   (31, 20, 10, 9, 1 and -8): the first two take edx and esi (ebx costs them 400), one of weight 18 gets ebx late,
+   and the rest stay in memory, where the original holds numStreams in ebx from where it's set; the frame's order
+   follows from which variables stay in memory. */
 /* Instances an atomic's geometry into one vertex stream, or two when some of it is dynamic (morphing, or the usage
    flags say so): the dynamic data goes in stream 0, in a dynamic vertex buffer, and the rest in the last stream.
    Written from the asm (the SDK's nodeD3D9AtomicAllInOne.obj has the game's bytes). Draft, 0x994 bytes against the

@@ -1967,20 +1967,10 @@ void CHud::DrawAreaName()
     }
 }
 
-#ifdef NONMATCHING
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
-// (schd, 2026-11-13) Scheduler log: the widescreen branch's block is one region of 45 instructions, under the
-// 80-instruction cap, so its `push ecx`/`fild` order isn't a region break. One later block is capped (82 nodes, 15 of
-// them bracket pseudo-instructions), so bracket changes there move its break. Writing single HUD_X/HUD_Y uses out
-// without the macro's outer brackets moves the schedule: the widescreen SetScale's x as `0.58f * (screenWidth /
-// 640.0f)` 43 -> 26, its y too 23; MessageWidth's HUD_X 30. Not kept: one site spelled unlike the rest isn't natural.
-// 43 bytes off. The instructions are the original's but some are scheduled differently: push ecx before or after the
-// fild of the screen width for SetScale's first argument, the cdq and the push of m_Message in the widescreen
-// PrintString, and the vital-stats branch's x (the parentheses round that x took it from 177 bytes to 43; a greedy
-// search wrapping or unwrapping every other argument and chain prefix, and other spellings of HUD_X, found nothing more)
+// The message's width and centre are scaled as Android's source writes them, with no brackets round the product. The
+// scheduler issues two instructions a cycle and a bracket's pseudo-instruction takes one of the two places, so a
+// bracket pair more or less moves the integer instructions around it by one place (the `sched cycle` lines of
+// tools/logging-cl.py show it): that was the 43 bytes this was off by, with HUD_X/HUD_Y at each of the three sites.
 void CHud::DrawSubtitles()
 {
     if (m_Message[0] && (!m_BigMessage[2][0] || CGameLogic::IsCoopGameGoingOn()))
@@ -2009,7 +1999,8 @@ void CHud::DrawSubtitles()
             if (FrontEndMenuManager.m_PrefsShowSubtitles || !CCutsceneMgr::IsCutsceneRunning())
             {
                 CFont::SetCentreSize(RsGlobal.screenWidth - HUD_X(60.0f));
-                CFont::SetScale(HUD_X(0.58f), HUD_Y(1.2f));
+                // FAKEMATCH (#2268): written out without the macros' outer brackets, each of which is a scheduler node
+                CFont::SetScale(0.58f * (RsGlobal.screenWidth / 640.0f), 1.2f * (RsGlobal.screenHeight / 448.0f));
                 CFont::PrintString(RsGlobal.screenWidth / 2, RsGlobal.screenHeight - HUD_Y(80.0f), m_Message);
             }
         }
@@ -2024,8 +2015,8 @@ void CHud::DrawSubtitles()
 
             if (CTheScripts::bUseMessageFormatting)
             {
-                CFont::SetCentreSize(HUD_X(CTheScripts::MessageWidth));
-                CFont::PrintString(HUD_X(CTheScripts::MessageCentre),
+                CFont::SetCentreSize(CTheScripts::MessageWidth * (RsGlobal.screenWidth / 640.0f));
+                CFont::PrintString(CTheScripts::MessageCentre * (RsGlobal.screenWidth / 640.0f),
                                    RsGlobal.screenHeight - HUD_Y(105.0f) - HUD_Y(2.0f), m_Message);
             }
             else if (bDrawingVitalStats)
@@ -2033,9 +2024,12 @@ void CHud::DrawSubtitles()
                 CFont::SetScaleLang(HUD_X(0.58f) * 0.8f, HUD_Y(1.22f));
                 CFont::SetCentreSize(
                     (RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.8f);
+                // FAKEMATCH (#1766): the brackets round the other branch's x keep its sum ahead of HUD_X(40.0f), as the
+                // original adds them; without them cl adds the 40 first and shares the last fadd with the other branch
                 CFont::PrintString(
                     ((RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.5f +
-                        (HUD_X(140.0f) + HUD_X(8.0f)) + HUD_X(40.0f)),
+                        (HUD_X(140.0f) + HUD_X(8.0f))) +
+                        HUD_X(40.0f),
                     RsGlobal.screenHeight - HUD_Y(105.0f) - HUD_Y(2.0f), m_Message);
             }
             else
@@ -2052,7 +2046,6 @@ void CHud::DrawSubtitles()
         CFont::SetDropShadowPosition(0);
     }
 }
-#endif
 
 void CHud::DrawSuccessFailedMessage()
 {

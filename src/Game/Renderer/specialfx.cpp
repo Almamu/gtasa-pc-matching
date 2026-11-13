@@ -1995,6 +1995,24 @@ void CBrightLights::Render()
 // (ch17, 2026-11-13) 38 bytes to 36: the two Point1InCamSpace.z tests ahead of the audio events compare with a double
 // zero (fcomp qword ptr [859ef8]) where Android's and the function's other tests have 0.0f (858b50), so they're
 // written > 0.0 here. try-func said so above the byte count: "data at 0 of .rdata is at both 858b50 and 859ef8".
+// (ch22, 2026-11-13) It's the camera rows' numbers more than the temporaries'. The right row's members are $40, $54
+// and $55, in the globals' first pool, below every temporary, so the temporary is loaded and the row is the memory
+// operand, as in the original. The up and forward rows' don't fit that pool, which the two loops' unrolled
+// `&aTraces + n` addresses fill ($58 to $63), and are numbered z, y, x in the pool made when it overflows: $706 to
+// $714 here, above every temporary, so the row is loaded first, as in the original. A term ranks 32 times the row
+// member's number plus 64 times the temporary's, in 16 bits, so with the temporaries as they are (x 277, 283, 422
+// and 428, y and z 444 to 526) Point1's x, z, y and Point2's z, y, x both come out if the up row's x is numbered
+// 1204 to 1493 and the forward row's 1192 to 1481: y and z's terms wrap for both points, x's only for Point2. So the
+// overflow pool wants to be the 38th to 46th where it's the 22nd. Point2's right product (y, z, x) wants the right
+// row's y numbered two or more above its z. Measured (the six sums' orders read off the commute log, nothing else
+// compiled): without the two CVector copies into aTraces[C] the pool is the 37th (up $1185 to $1188, forward $1190
+// to $1193) and Point1's up and forward and Point2's forward are the original's, Point2's up isn't (x first). With
+// aTraces[C] named by a reference or a pointer the address symbols go, the up row is $61, $63 and $1024, and the
+// orders are z y x, x y z, x z y twice over. No change in any of the six: the timer's member for its getter, the
+// second loop as a for with a break, 0.0f for the two double zeros, Android's one fLinearVolumeScalingFactor, the
+// multiply written `LifeTimeArg = LifeTimeArg * 0.25f`, Magnitude2D() for Dist, IntersectionPoint's x and y worked
+// out by component, the copies member by member, two CVector locals copied from *pStart and *pEnd, one or two ints
+// copied from NumUsed. Android's y forward and z up with this statement order: 49 bytes, a slot moves.
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
 {
     Int32 C;
