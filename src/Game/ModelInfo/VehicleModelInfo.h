@@ -197,7 +197,7 @@ public:
     int32 GetHandlingId() const { return m_handlingId; }
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
-    int16 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
+    int32 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
     int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
     static void AddWheelUpgrade(int32 wheelClass, int32 model);

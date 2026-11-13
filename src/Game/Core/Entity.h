@@ -115,6 +115,7 @@ public:
     virtual void Add(const CRect &unclippedRect);  // vtable 1
     virtual void Remove();  // vtable 3
     void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
+    void SetTypeVehicle();  // inline in Android; defined in Vehicle.cpp, where its copy is
     void SetTypePed();  // inline in Android; defined in Ped.cpp, where its copy is
     void SetTypeObject() { m_info.nType = ENTITY_TYPE_OBJECT; }
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4

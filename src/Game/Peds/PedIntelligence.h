@@ -614,6 +614,7 @@ public:
     class CTaskSimpleClimb *GetTaskClimb() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
     void SetPedDecisionMakerTypeInGroup(const int iType);
+    int GetPedDecisionMakerTypeInGroup() const;  // Android declares it; defined in PedIntelligence.cpp, where its copy is
     void RestorePedDecisionMakerType();
     void SetInformRespectedFriends(const float f, const int N)
     {

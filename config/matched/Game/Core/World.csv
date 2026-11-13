@@ -91,7 +91,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 56b790,src/Game/Core/World.cpp,?TriggerExplosion@CWorld@@SAXABVCVector@@MMPAVCEntity@@1_NM@Z,matching,384,90,,,,
 56b910,src/Game/Core/World.cpp,?SetWorldOnFire@CWorld@@SAXMMMMPAVCEntity@@@Z,matching,176,90,,,,
 56b9c0,src/Game/Core/World.cpp,?RepositionCertainDynamicObjects@CWorld@@SAXXZ,matching,64,90,,,,
-56ba00,src/Game/Core/World.cpp,?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,nonmatching,5088,90,,,,
+56ba00,src/Game/Core/World.cpp,?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,matching,5088,90,,,,
 84e8c0,src/Game/Core/World.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84e8e0,src/Game/Core/World.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84e900,src/Game/Core/World.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

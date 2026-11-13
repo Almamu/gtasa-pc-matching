@@ -7,6 +7,8 @@ struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGrou
 struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
 struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
 struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
+struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
+struct PedGroupPad35; struct PedGroupPad36;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1346,6 +1348,10 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
 // round in SetTask only turns a `cmp` round in another copy, not the call order, and 1-8 unused locals change nothing:
 // cl picks the order of a compare's two calls itself (no logged stage shows it). Look for what makes the two inlined
 // copies differ (the follower's copy reuses GetTaskDefault's m_defaultPedTaskPairs pointer, the leader's doesn't).
+// (ch24, 2026-11-13) The followers' copy is the only place SetTask(CPed *) is inlined with the compare: the leader's
+// SetDefaultTask calls it (5f7540) in both. 1 to 48 initialised int locals ahead of everything (a count probe) change
+// nothing. SetTask(CPed *) in Android's form (the loop with a `break`, `if (i == 8) return;`, then the body) is 1291
+// bytes off here, and as a loop that calls SetTask(i, ...) 1410, with 21 other functions of the file broken.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots (iSequenceTaskID/pLeader), then
 // the inlined SetDefaultTask's registers follow.
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for

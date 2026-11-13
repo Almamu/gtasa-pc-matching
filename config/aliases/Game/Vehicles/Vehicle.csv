@@ -6,6 +6,8 @@ name,label
 ??9@YA_NABVCVector@@0@Z,sub_509760
 ??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??ZCVector@@QAEAAV0@ABV0@@Z,dummy_406D70
+??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
+??_7CAEVehicleAudioEntity@@6B@,_ZTV21CAEVehicleAudioEntity
 ??_7CEventVehicleDamageWeapon@@6B@,__vt__CEventVehicleDamageWeapon
 ??_7CVehicle@@6B@,_ZTV8CVehicle
 ??_C@_04DGNCDFJG@afro?$AA@,aAfro

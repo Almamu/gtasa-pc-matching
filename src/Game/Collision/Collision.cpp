@@ -761,11 +761,11 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
     if (CMaths::Abs(DotProduct(vecTempColNorm, disk.m_vecThickness)) < 0.77f &&
         CMaths::Abs(DotProduct(disk.m_vecThickness, vecTempColPt - disk.m_vecCentre)) < disk.m_fThickness)
     {
-        // FAKEMATCH (#957): Android squares the differences in the expression; only these locals load them before the
-        // radius, as the original does
-        float fOffsetY = vecTempColPt.y - disk.m_vecCentre.y;
-        float fOffsetX = vecTempColPt.x - disk.m_vecCentre.x;
-        fWheelOffsetCalc = CMaths::Sqr(disk.m_fRadius) - CMaths::Sqr(fOffsetY) - CMaths::Sqr(fOffsetX);
+        // the radius squared as a product (Android's CMaths::Sqr there): Sqr's argument temporaries are assigned ahead of
+        // the expression, in argument order, and the x87 stack loads them in that order, so only the differences may
+        // be Sqr's arguments for the original's dy, dx, radius loads (#957)
+        fWheelOffsetCalc = disk.m_fRadius * disk.m_fRadius - CMaths::Sqr(vecTempColPt.y - disk.m_vecCentre.y) -
+                           CMaths::Sqr(vecTempColPt.x - disk.m_vecCentre.x);
         fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
 
         if (fWheelOffsetCalc >= lineRatio)

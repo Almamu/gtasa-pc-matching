@@ -82,6 +82,12 @@
 #include "../Core/PtrList.h"
 #include "../Renderer/Sprite.h"
 
+// CEntity's inline (Android's Entity.h), defined where its copy is (6d09c0)
+inline void CEntity::SetTypeVehicle()
+{
+    m_info.nType = ENTITY_TYPE_VEHICLE;
+}
+
 CColModel CVehicle::m_aSpecialColModel[4];
 
 void *CVehicle::operator new(size_t nSize)
@@ -2307,7 +2313,7 @@ CVehicle::CVehicle(UInt8 CreatedBy)
     m_fGearChangeCount = 0.0f;
     m_fWheelSpinForAudio = 0.0f;
 
-    SetType(ENTITY_TYPE_VEHICLE);
+    SetTypeVehicle();
     m_nFlags.bHasPreRenderEffects = true;
 
     VehicleCreatedBy = CreatedBy;

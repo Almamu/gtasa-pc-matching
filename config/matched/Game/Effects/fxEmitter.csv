@@ -21,7 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a2b90,src/Game/Effects/fxEmitter.cpp,??_GFxEmitter_c@@UAEPAXI@Z,matching,32,90,,,,
 4a2bb0,src/Game/Effects/fxEmitter.cpp,??1FxEmitter_c@@UAE@XZ,matching,16,90,,,,
 4a2bc0,src/Game/Effects/fxEmitter.cpp,?Update@FxEmitterBP_c@@UAEHM@Z,matching,128,90,,,,
-4a2c40,src/Game/Effects/fxEmitter.cpp,?Render@FxEmitterBP_c@@UAEXPAURwCamera@@IME@Z,nonmatching,4704,90,,,,
+4a2c40,src/Game/Effects/fxEmitter.cpp,?Render@FxEmitterBP_c@@UAEXPAURwCamera@@IME@Z,matching,4704,90,,,,
 4a3ea0,src/Game/Effects/fxEmitter.cpp,?AddParticle@FxEmitter_c@@EAEXPAURwV3d@@0MPAVFxPrtMult_c@@MME@Z,matching,432,90,,,,
 4a4050,src/Game/Effects/fxEmitter.cpp,?AddParticle@FxEmitter_c@@EAEXPAURwMatrixTag@@PAURwV3d@@MPAVFxPrtMult_c@@MME@Z,matching,400,90,,,,
 4a41e0,src/Game/Effects/fxEmitter.cpp,?CreateParticles@FxEmitter_c@@AAEXMM@Z,matching,640,90,,,,

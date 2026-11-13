@@ -124,3 +124,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 849330,src/Game/Collision/Collision.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 849350,src/Game/Collision/Collision.cpp,_$E[_G_fGravity],matching,32,90,,,,
 849370,src/Game/Collision/Collision.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+855ff0,src/Game/Collision/Collision.cpp,_$Ed[?matTransform@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4V4@A],matching,16,90,,,,
+856000,src/Game/Collision/Collision.cpp,_$Ed[?matTransform@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4V4@A],matching,16,90,,,,
+856010,src/Game/Collision/Collision.cpp,_$Ed[?matBA@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4V3@A],matching,16,90,,,,
+856020,src/Game/Collision/Collision.cpp,_$Ed[?matAB@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4V3@A],matching,16,90,,,,

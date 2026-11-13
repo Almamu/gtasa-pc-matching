@@ -1,4 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7185c0,src/Game/Renderer/font.cpp,??0CFontDetails@@QAE@XZ,matching,16,90,,,,
+7185d0,src/Game/Renderer/font.cpp,??1CFontDetails@@QAE@XZ,matching,16,90,,,,
+7185e0,src/Game/Renderer/font.cpp,??0CFontRenderState@@QAE@XZ,matching,16,90,,,,
+7185f0,src/Game/Renderer/font.cpp,??1CFontRenderState@@QAE@XZ,matching,16,90,,,,
 718600,src/Game/Renderer/font.cpp,?AsciiToGxtChar@@YAXPBDPAD@Z,matching,48,90,,,,
 718630,src/Game/Renderer/font.cpp,?GxtCharStrcat@@YAPADPAD0@Z,matching,48,90,,,,
 718660,src/Game/Renderer/font.cpp,?GxtCharStrcpy@@YAPADPADPBD@Z,matching,48,90,,,,

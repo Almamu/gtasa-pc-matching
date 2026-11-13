@@ -324,7 +324,7 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData 
             if ((*ppAnimBlendNode)->GetSequence())
             {
                 if ((*ppAnimBlendNode)->GetAssociation()->IsPartial() &&
-                    !(*ppAnimBlendNode)->GetAssociation()->IsUnknown400())
+                    !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL_NO_BLEND_WEIGHT))
                     partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
             }
         } while (*++ppAnimBlendNode);
@@ -335,12 +335,12 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData 
     {
         if ((*ppAnimBlendNode)->GetSequence() &&
             (*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-            !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000() &&
-            (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+            !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_IGNORE_TRANSLATION) &&
+            (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
         {
             (*ppAnimBlendNode)->GetCurrentTranslation(tempTrans, 1.0f - partialBlend);
             translationBefore.y += tempTrans.y;
-            if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
+            if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_X_TRANSLATION))
                 translationBefore.x += tempTrans.x;
         }
     } while (*++ppAnimBlendNode);
@@ -358,20 +358,20 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData 
                 quat += tempQuat;
 
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-                !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000())
+                !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_IGNORE_TRANSLATION))
             {
                 vec += tempTrans;
-                if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+                if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
                 {
                     translationAfter.y += tempTrans.y;
-                    if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
+                    if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_X_TRANSLATION))
                         translationAfter.x += tempTrans.x;
                     hasLooped |= animHasLooped;
                     if (animHasLooped)
                     {
                         (*ppAnimBlendNode)->GetEndTranslation(tempTrans, 1.0f - partialBlend);
                         endTrans.y += tempTrans.y;
-                        if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
+                        if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_X_TRANSLATION))
                             endTrans.x += tempTrans.x;
                     }
                 }
@@ -438,7 +438,7 @@ static void FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameDat
             if ((*ppAnimBlendNode)->GetSequence())
             {
                 if ((*ppAnimBlendNode)->GetAssociation()->IsPartial() &&
-                    !(*ppAnimBlendNode)->GetAssociation()->IsUnknown400())
+                    !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL_NO_BLEND_WEIGHT))
                     partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
             }
         } while (*++ppAnimBlendNode);
@@ -449,7 +449,7 @@ static void FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameDat
     {
         if ((*ppAnimBlendNode)->GetSequence() &&
             (*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-            (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+            (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
         {
             (*ppAnimBlendNode)->GetCurrentTranslation(tempTrans, 1.0f - partialBlend);
             translationBefore += tempTrans;
@@ -467,7 +467,7 @@ static void FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameDat
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
             {
                 vec += tempTrans;
-                if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+                if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
                 {
                     translationAfter += tempTrans;
                     hasLooped |= animHasLooped;
@@ -596,7 +596,7 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedSkinned(AnimBlend
     {
         if ((*ppAnimBlendNode)->GetSequence() &&
             (*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-            (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+            (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
         {
             (*ppAnimBlendNode)->GetCurrentTranslationCompressed(tempTrans, 1.0f - partialBlend);
             translationBefore += tempTrans;
@@ -614,7 +614,7 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedSkinned(AnimBlend
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
             {
                 vec += tempTrans;
-                if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+                if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
                 {
                     translationAfter += tempTrans;
                     hasLooped |= animHasLooped;
@@ -756,12 +756,12 @@ static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameDa
     {
         if ((*ppAnimBlendNode)->GetSequence() &&
             (*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-            !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000() &&
-            (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+            !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_IGNORE_TRANSLATION) &&
+            (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
         {
             (*ppAnimBlendNode)->GetCurrentTranslation(vec, 1.0f - partialBlend);
             translationBefore.y += vec.y;
-            if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
+            if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_X_TRANSLATION))
                 translationBefore.x += vec.x;
         }
         ppAnimBlendNode++;
@@ -776,20 +776,20 @@ static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameDa
             animHasLooped = (*ppAnimBlendNode)->Update(vec, quat, 1.0f - partialBlend);
             tempQuat += quat;
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-                !(*ppAnimBlendNode)->GetAssociation()->IsUnknown2000())
+                !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_IGNORE_TRANSLATION))
             {
                 tempTrans += vec;
-                if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+                if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
                 {
                     translationAfter.y += vec.y;
-                    if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
+                    if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_X_TRANSLATION))
                         translationAfter.x += vec.x;
                     hasLooped |= animHasLooped;
                     if (animHasLooped)
                     {
                         (*ppAnimBlendNode)->GetEndTranslation(vec, 1.0f - partialBlend);
                         endTrans.y += vec.y;
-                        if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown80())
+                        if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_X_TRANSLATION))
                             endTrans.x += vec.x;
                     }
                 }
@@ -855,7 +855,7 @@ static void FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrame
     {
         if ((*ppAnimBlendNode)->GetSequence() &&
             (*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-            (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+            (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
         {
             (*ppAnimBlendNode)->GetCurrentTranslation(vec, 1.0f - partialBlend);
             translationBefore += vec;
@@ -873,7 +873,7 @@ static void FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrame
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
             {
                 tempTrans += vec;
-                if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+                if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
                 {
                     translationAfter += vec;
                     hasLooped |= animHasLooped;
@@ -1006,7 +1006,7 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedNonSkinned(AnimBl
     {
         if ((*ppAnimBlendNode)->GetSequence() &&
             (*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION) &&
-            (*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+            (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
         {
             (*ppAnimBlendNode)->GetCurrentTranslationCompressed(vec, 1.0f - partialBlend);
             translationBefore += vec;
@@ -1024,7 +1024,7 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedNonSkinned(AnimBl
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
             {
                 tempTrans += vec;
-                if ((*ppAnimBlendNode)->GetAssociation()->IsUnknown40())
+                if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_HAS_TRANSLATION))
                 {
                     translationAfter += vec;
                     hasLooped |= animHasLooped;
