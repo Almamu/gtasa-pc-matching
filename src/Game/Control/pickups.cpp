@@ -1162,6 +1162,10 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 // Also tried (na9, 2026-11-12): WeaponType initialised at its declaration (as eWeaponType or Int32), declared in the
 // else's block, its address passed to an empty inline (so it has a memory home), and one float shared with the scale:
 // cl still drops the store.
+// (solo2, 2026-11-13) Read with TestForBuildingsOnTopOfEachOther (563950), the other draft whose original keeps stores
+// nothing reads: there too the dead values land in a slot another variable owns (the `list` argument's), as a value
+// with no reads has no lifetime for the packer to keep apart. Neither a dead int-to-float conversion nor dead locals
+// nor by-value uses under `if (bDebug)` bring such a store back in 563950 (see its comment), so not compiled here.
 void CPickups::RenderPickUpText()
 {
     Int16 Index;

@@ -115,6 +115,7 @@ name,label
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
 ?TestSphereAgainstWorld@CWorld@@SAPAVCEntity@@VCVector@@MPAV2@_N22222@Z,_ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb
 ?TheCamera@@3VCCamera@@A,TheCamera
+?ThePaths@@3VCPathFind@@A,ThePaths
 ?TypeOfMirror@CMirrors@@2HA,unk_c7c724
 ?UpdateParameters@CAEPedAudioEntity@@UAEXPAVCAESound@@F@Z,_ZN17CAEPedAudioEntity16UpdateParametersEP8CAESounds
 ?XaxisIK@CPedIK@@2URwV3d@@A,unk_8d232c
@@ -156,6 +157,7 @@ name,label
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_weaponPedsForPC@CVisibilityPlugins@@0V?$CLinkList@PAVCPed@@@@A,_ZN18CVisibilityPlugins18ms_weaponPedsForPCE
+?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 _AudioEngine,AudioEngine
 _RpClumpDestroy,_Z14RpClumpDestroyP7RpClump
 _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
@@ -217,6 +219,7 @@ __real@3e4ccccd,unk_858cc4
 __real@3e851eb8,unk_86c338
 __real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
+__real@3eaaaaab,unk_859040
 __real@3eb33333,unk_858f9c
 __real@3eb5c28f,unk_86c300
 __real@3ec00000,unk_86c324

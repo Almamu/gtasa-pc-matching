@@ -239,6 +239,12 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
 #ifdef NONMATCHING
+// (free1, 2026-11-13) 28 instructions off (sequence diff). The odd triangle's block (sched region r7, 77 nodes, NOT
+// capped) differs too: the original stores the first vertex's x through `[eax*4 + TempVertexBuffer]` BEFORE its `lea
+// eax, [eax*4 + TempVertexBuffer]`, where ours makes the pointer first. In matched code that order is what cl emits for
+// the first use of a CSE'd address EXPRESSION (`x[i].m += k`, `(p - arr[i]).Magnitude()` then `&arr[i]`), not for a
+// named pointer, so the vertex pointer may not be a plain local in the original. Indexing every vertex through a counter
+// local (`TempVertexBuffer.m_3d[nv + k]`, with or without the sub_70F930 call) is far worse (186 instructions).
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler region: r3 is capped (82 nodes, no
 // #615) in the vertex loop and the colour stores sink below the positions inside it; integer code only, so brackets
 // can't move the break.

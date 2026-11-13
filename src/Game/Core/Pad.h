@@ -282,7 +282,7 @@ public:
     void StartShake_Train(float X, float Y);
     Int32 GetWeapon(CPlayerPed *pPed);
     void ResetAverageWeapon();
-    Bool8 WeaponJustDown(CPlayerPed *pPed);
+    bool WeaponJustDown(CPlayerPed *pPed);
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
     bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }

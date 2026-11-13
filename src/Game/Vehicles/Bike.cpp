@@ -689,6 +689,36 @@ void CBike::ProcessBuoyancy()
 }
 
 #ifdef NONMATCHING
+// (free1, 2026-11-13) ProcessControl's real differences now (sequence diff, relocation noise aside): the scheduling
+// at 6b96db, the x term at 6bc27f (fDotProd's stabilising force `... * GetMatrix().GetUp() * CTimer::GetTimeStep()`),
+// and RideAnimData.m_fBarSteerAngle's place in the three wheelie product chains (6bc545, 6bc5dd, 6bc66f), which the
+// original multiplies in SOURCE order. The commute log explains both: the x member's split number ($T40773+0, 4152)
+// ranks 0x0700 under ms_fTimeStep's 0x07c0 where y/z rank above it, and m_fBarSteerAngle is read through tv5268, whose
+// rank (n mod 4 = 0 -> 0x0008) puts it last. Probes: 6 to 10 initialised dummy locals at the top fix the x term and
+// the function's length (1377 -> 22 bytes with 8; 12 and 16 don't), and with them `(CTimer::GetTimeStep() *
+// RideAnimData.m_fBarSteerAngle) * WHEELIE_STEER_LEAN_ANGLE_MULT` fixes the third chain (17 bytes left: 6b96db and the
+// first two chains). Bracketing the first two chains' prefixes as well puts every factor in order but moves two
+// scheduler regions (43 bytes). Android's forms of the two ApplyTurnForce/ApplyMoveForce statements (fSpeedMag, its
+// factor order) are far worse (200+ instructions). So the original has about 8 more numbered symbols ahead of fDotProd's
+// statement than this source: ddiff lists Android's fSpeedMag here and four locals in the twice-inlined
+// ProcessControlInputs (fStoppieAngle, vecNorm, two events), none tried yet.
+// (free4, 2026-11-13) The count's cause isn't found; what it is and isn't. With relocated operands normalised the draft
+// is 13 instructions off (8 with the dummies: 6b96db and the three m_fBarSteerAngle products). The count is the
+// function's whole: 8 dummies at the top, in the middle (ahead of fTempMoveSpeed), just ahead of fDotProd or at the very
+// end all give the same 22 bytes, so it's not "ahead of fDotProd". Sweeping 0-48 dummies: 6-10 fix the x term (8 best),
+// 11-22 change the length again, 23-46 (but 37) are 31-65 bytes. Measured as a shift of that window: one float getter
+// for a member (`GetBrakePedal()` for m_fBrakePedal) adds 1, removing GetDamageImpulseMagnitude()'s call takes 1,
+// Android's `CVector vecOrigMoveSpeed = m_vecMoveSpeed;` takes 1 (so the draft's declare-then-assign is 1 more, not
+// less), GetTurnMass() for m_fTurnMass adds 0, Android's 7 `pColData->GetLine(i)` for m_pLineArray[i] add 0,
+// `CMaths::Max` for the shake's MAX adds 0, Android's bSkipPhysics at the top adds 0 (and moves the frame, 2511
+// bytes), and Android's factor orders of the five wheelie/stoppie forces add 0 and change nothing at any count (the
+// sort makes source order matter only for ties). ddiff's helper lines are wrong here: ProcessControlInputs is called by
+// ProcessAI (a virtual call from here) and DamageKnockOffRider not at all, so their Android-only locals can't count.
+// Android has no other local the draft lacks but fSpeedMag (one Magnitude where the original computes two) and a bare
+// fMoveSpeedMag (no number). Getter calls are Android's, call for call. The three chains can't come from one rank for
+// m_fBarSteerAngle: the original orders it above ms_fTimeStep in the first two and below it in the third, so the third
+// reads it through a different C2 temporary (or ms_fTimeStep/the statics are numbered from another pool, as
+// m_snTimeInMilliseconds is with 8 dummies, $4096).
 CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
 
 // ProcessControl's tweak constants, in .rdata in Android's order (from 8712d8), with this binary's values

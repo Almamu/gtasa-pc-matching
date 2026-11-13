@@ -502,6 +502,11 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (solo2, 2026-11-13) The clamp at the end is MIN then MAX: the original tests `fV < 0.1f` with `test ah, 5; jnp` and
+// `fV > 0.0f` with `test ah, 41h; je`, the 0.1 path jumping past the second test, which is what the two macros give
+// (an if/else-if of `>=` and `<=` gives `test ah, 1` and `jp`, the other way round for NaN). 24 -> 21 instructions;
+// the frame and the fstp/fld of the inverses are what's left. Each sector product as `MapPos.y * fInvDepth`, or
+// MapPos as a CVector, changes nothing.
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
@@ -597,10 +602,8 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
     RwV3d vecAt = atomicLtm->at;
     float fV = vecAt.x + vecAt.y;
 
-    if (fV >= 0.1f)
-        fV = 0.1f;
-    else if (fV <= 0.0f)
-        fV = 0.0f;
+    fV = MIN(fV, 0.1f);
+    fV = MAX(fV, 0.0f);
 
     if (vecAt.z < 0.0f)
         fV = 1.0f - fV;

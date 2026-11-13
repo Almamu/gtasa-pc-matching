@@ -505,6 +505,13 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (free1, 2026-11-13) The first rotated register is the vtable load of the SIMPLE_CAR_ALIGN case's
+// CreateNextSubTask_AfterSimpleCarAlign call (63ed39: edx here, eax in the original), the block the bike test falls into.
+// Its three copies (lines 631, 643 and CreateFirstSubTask's 883) are allocated before they're merged (merge sunk n=1
+// into one tail, then copied back), so the turn comes from the code generated just before 631. No change from the
+// vehicle type getters as direct members (either or both, either site), dropping Android's unused bSkipAlignAndGoOn,
+// or the door-ready test turned round (FINISHED first, then the setup without an else); a call of its own in the ready
+// arm is 101 instructions off.
 // (orret, 2026-11-12) Splitting the unhealthy-vehicle `||` early return into two (else-if) returns is 440 normalised
 // instructions off (from 54); valued-locals probes 1-8 change nothing. gen.py's greedy found one gain, the
 // GO_TO_CAR_DOOR case storing m_vTargetDoorPos before m_iTargetDoor (54 -> 29, 68 -> 53 bytes): it fixes the

@@ -1121,33 +1121,15 @@ bool CPed::PositionAnyPedOutOfCollision()
     return false;
 }
 
-#ifdef NONMATCHING
 // PC lowers a bike's speed by 0.05 where Android sets it, and raises the vehicle's by 0.02 when it falls back on the
-// nodes; it returns true and false where Android returns bDone. Same size as the original, and only the car node's
-// distance differs: the original calls operator-(const CVector &, const CVector &) out of line (40fe60) for
-// `GetCoors() - vecCarPosition`, where cl inlines it (the logging compiler scores the call early=14, weighted=29,
-// against the 74 that would keep it out). Tried: the comparison the other way round, bNearestCoors set before it,
-// tested in it, and the nodes branch as a plain if. bUsesCollision is declared first and set where Android sets it:
-// that is what keeps it on the stack and gives ebx to nDoor and ebp to the col model, as the original has them;
+// nodes; it returns true and false where Android returns bDone. bUsesCollision is declared first and set where Android
+// sets it: that is what keeps it on the stack and gives ebx to nDoor and ebp to the col model, as the original has them;
 // bNearestCoors is set before the ped node's GetCoors for the same reason (the original keeps it in bl across it).
-// Also tried: the car node's distance in a CVector local, the node pointer in a local, the ped distance first in a
-// float, `if (bUseNodes)` after the return, and SetMoveSpeed() for the speed copies. The logging compiler's weighted
-// cost of a call grows with how cold its block looks (about x2 inside the nodes branch, x3.4 one if deeper); this
-// call would need x5.3 to stay out of line
-// Also tried (#23, 2026-11-11): `IsEmpty() == false`, `(... < ...) == true`, a `!bNearestCoors ||` in the test and the
-// node pointer in a local; none keeps the operator- call out of line.
-// (ch13, 2026-11-13) 305 bytes, 44 aligned lines on today's main. The inliner's log has five operator- sites in this
-// function: four score early=11, under inlS + 5, so they inline whatever their block (by the lines' order the ped's
-// side of the comparison is one), and only the car node's scores early=14 (its first argument is GetCoors()'s
-// returned vector) and goes on to the weight, 29. So the weight alone has to keep it out, and it is the only operator- that a colder block touches.
-// By the formula (docs/symptoms/2026-11-13-0801-the-inline-weight-...) 29 is a frequency of 0.24 and 74 needs 0.072
-// or less. Measured: one more level round the comparison (`!bNearestCoors ||`, `bNearestCoors &&`, or an if/else on
-// bNearestCoors with the car's coordinates taken when no ped node was found) gives 47 each, a frequency of 0.12, and
-// the asm has no test of bNearestCoors there anyway. The function's one `for` (the four positions along the side)
-// leaks its loop onto what follows: as a while, a do or a for with no increment expression that would be 2.7 times
-// colder (62 by the formula, not logged), but 791 aligned lines change (not read which), and `i < 4 && !bDone` for the
-// break changes 64. Still to find: what makes this block about 3.3 times colder than ours without touching the code
-// ahead of it (returns ahead of the nodes branch each count 0.7).
+// The original calls operator-(const CVector &, const CVector &) out of line (40fe60) for the car node's
+// `GetCoors() - vecCarPosition`, which the inliner scores early=14, weighted=29 here against the 74 that keeps it out:
+// the block has to look about 3.3 times colder (ch13, from the weight formula). One more level round it (`if
+// (bUseNodes)`, `!bNearestCoors ||`, ...) only gives 47, and the `for` above leaks its loop onto it; two nested tests
+// that fold away do it (free1, 2026-11-13; FAKEMATCH #2303).
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;
@@ -1327,9 +1309,14 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
 
         if (!ResultCarNode.IsEmpty())
         {
-            if ((ThePaths.FindNodePointer(ResultCarNode)->GetCoors() - vecCarPosition).Magnitude2D() <
-                (vecTestPedPos - vecCarPosition).Magnitude2D())
-                vecTestPedPos = ThePaths.FindNodePointer(ResultCarNode)->GetCoors();
+            // FAKEMATCH (#2303): both tests are always true here and fold away; they only make the block colder to the
+            // inliner (two levels), which keeps this operator- out of line as the original has it
+            if (bUseNodes && !ResultCarNode.IsEmpty())
+            {
+                if ((ThePaths.FindNodePointer(ResultCarNode)->GetCoors() - vecCarPosition).Magnitude2D() <
+                    (vecTestPedPos - vecCarPosition).Magnitude2D())
+                    vecTestPedPos = ThePaths.FindNodePointer(ResultCarNode)->GetCoors();
+            }
             bNearestCoors = true;
         }
 
@@ -1351,7 +1338,6 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
 
     return false;
 }
-#endif
 
 bool CPed::OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes)
 {

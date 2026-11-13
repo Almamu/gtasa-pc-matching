@@ -107,6 +107,9 @@ RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
 }
 
 #ifdef NONMATCHING
+// (free1, 2026-11-13) 87 instructions off by sequence diff (most of it the order of the tables' stores, which follows
+// from the registers). Walking each table with an `UpgradePrefix *` (119) or a while loop with i++ at its end (87)
+// still folds the first prefix's NULL test that the original keeps (`cmp ecx, ebx` with the literal's address in ecx).
 // The original tests the first prefix of each table for NULL before its loop, keeps `this` only on the stack and reloads
 // pName for each call, and the two found blocks share their `or word ptr [eax + 12h], cx` and epilogue; here the first
 // test is folded, `this` and pName stay in edi and ebp, and m_flags' store comes before the tables, not after (129 lines

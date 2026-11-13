@@ -22,6 +22,7 @@ name,label
 ?ControlDuckMove@CTaskSimpleDuck@@QAE_NVCVector2D@@@Z,_ZN15CTaskSimpleDuck15ControlDuckMoveE9CVector2D
 ?ControlFight@CTaskSimpleFight@@QAE_NPAVCEntity@@C@Z,_ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 ?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,_ZN17CTaskSimpleUseGun14ControlGunMoveEP9CVector2D
+?FindWeaponLockOnTarget@CPlayerPed@@QAE_NXZ,_ZN10CPlayerPed22FindWeaponLockOnTargetEv
 ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@I@Z,sub_4ce090
 ?GetButtonSprintResults@CPlayerPed@@QAEMW4eSprintType@@@Z,sub_60a820
 ?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
@@ -70,6 +71,7 @@ name,label
 ?Using1stPersonWeaponMode@CCamera@@QAE_NXZ,_ZN7CCamera24Using1stPersonWeaponModeEv
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
+?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
@@ -153,12 +155,14 @@ __real@3fa2f983,unk_870950
 __real@3fb2b8c3,unk_870948
 __real@3fc00000,unk_858ce8
 __real@3ff0000000000000,unk_85a310
+__real@3ff33333,unk_866c0c
 __real@40000000,unk_858ca0
 __real@4000000000000000,unk_86f990
 __real@40490fdb,_Pi
 __real@40a00000,unk_858c80
 __real@40c90fdb,_twoPi
 __real@41200000,unk_85862c
+__real@42480000,unk_858b40
 __real@42c80000,unk_858628
 __real@43340000,unk_85a994
 __real@447a0000,unk_858c4c
@@ -170,5 +174,6 @@ __real@bf800000,fMinusOne
 __real@bfb2b8c3,unk_870944
 __real@c0000000,unk_858b18
 __real@c0490fdb,_minusPi
+__real@c2480000,unk_859b60
 __real@c28a0000,_?MaxDivingDepth
 _unk_8d610c,unk_8d610c

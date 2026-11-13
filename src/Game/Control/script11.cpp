@@ -268,6 +268,12 @@ void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRun
 }
 
 #ifdef NONMATCHING
+// (free1, 2026-11-13) The end was NOT crack bytes: the original's `xor ecx, ecx; cmp ecx, edx; sbb al, al; inc al` (also
+// in the cracked exe's .HOODLUM copy at 156b31d) is cl's code for the count tested as `<= 0` (or `> 0` with the returns
+// the other way round); Android's `== 0` gives `test eax, eax; sete al`. With that, everything but the found_index test
+// is the original's byte for byte. What's left is only SecuROM's `push eax; mov eax, -1; cmp esi, eax; lea ecx, [ecx];
+// pop eax` for cl's `cmp esi, -1`, which `--equivalent` still refuses (`+ce: cmp esi, -1 against the original's push
+// eax`): this is a tools case now, ready for `--equivalent` once it takes that sequence.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: crack bytes only (rewritten.csv: moved), but
 // `--equivalent` refuses the rewritten `push eax; mov eax, -1; cmp esi, eax; lea ecx, [ecx]; pop eax` (`+ce: cmp esi,
 // -1 against the original's push eax`): a tools-level case, not a source one.
@@ -306,7 +312,7 @@ Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type
         ScriptResources[found_index].pUsedBy = NULL;
     }
 
-    if (number_of_other_scripts_using_this_resource == 0)
+    if (number_of_other_scripts_using_this_resource <= 0)
     {
         return TRUE;
     }

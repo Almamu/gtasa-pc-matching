@@ -103,6 +103,10 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
+/* (free1, 2026-11-13) VC6's colour log: low (prio 74) is coloured before index (72, prefer esi:1) and takes esi, so
+   index and *desc get edi; the original needs index coloured first (index and *desc in esi, low in edi, position in
+   edi), i.e. index 3 above low or low 3 below. position written as `-1 - index` at each use (worse, 63 instructions),
+   index reused for the position (`index = -1 - index;`) and the test alone written as `-1 - index` don't move it. */
 /* (rw5b) The search written out in _rpD3D9GetVertexShader with low, high and count as its own function-level locals
    (no helper) keeps the same swap and is worse (48 instructions); the generic sweep (block locals hoisted, locals
    initialised at their declarations) changes nothing */
@@ -1391,6 +1395,9 @@ _rxD3D9VertexShaderDefaultMeshRenderCallBack(RxD3D9ResEntryHeader *resEntryHeade
    multiplies and negates, or folds the sign into 1/0.001f; only `x * (-cosAngle)` (brackets that change nothing in C)
    gives the original's, so it's not kept. Android's `sphere->radius + light->radius` compiles the same as ours. Still
    the zero in ebx (edx in the original) from the start */
+/* (free4, 2026-11-13) rpworld.lib's d3d9vertexshader.obj (48 build 9044) has this function's 465 instructions as the
+   original has them (a sequence diff with relocations and llvm-objdump's spelling normalised finds no difference), so what's left here is VC6 against the SDK's compiler, as #418/#425 describe, and it stays a
+   draft */
 /* Draft, from the asm, with nodeD3D9AtomicAllInOne.c's _rwD3D9AtomicDefaultLightingCallback for the light walks. The
    frame keeps each count just before its 15 lights, three times, so they're a struct here; that brought it to 0x5a6
    bytes of the original's 0x5b0. What's left is the 9044 compiler's allocation: the original keeps the counts in
