@@ -281,7 +281,9 @@ public:
                                                   const CControllerState &From2ndController);
     void StartShake_Train(float X, float Y);
     Int32 GetWeapon(CPlayerPed *pPed);
-    void ResetAverageWeapon();
+#ifdef NONMATCHING
+    void ResetAverageWeapon();  // only a draft defines it yet
+#endif
     Bool8 WeaponJustDown(CPlayerPed *pPed);
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
