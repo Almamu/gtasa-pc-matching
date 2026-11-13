@@ -386,7 +386,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         CWeaponEffects::ClearCrossHair(pPlayerPed->GetPedType());
     }
 
-    if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
+    if (pWeaponInfo->GetCanAim())
         pPlayerPed->SetShootingAccuracy(95);
     else
         pPlayerPed->SetShootingAccuracy(100);
@@ -396,7 +396,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
          (CCamera::m_bUseMouse3rdPerson && pPlayerPed->m_pMouseLockOnRecruitPed)))
         pPlayerPed->PlayerHasJustAttackedSomeone();
 
-    if (!pPlayerPed->m_pFire && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
+    if (!pPlayerPed->m_pFire && pWeaponInfo->GetFirstPerson())
     {
         if (pPad->TargetJustDown() || TheCamera._pad1f[1] ||
             (pPad->GetTarget() && m_nLastFrameProcessed < CTimer::m_FrameCounter - 1))
@@ -499,7 +499,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 nAttackCombo = MCOMMAND_ATTACK_1;
 
             if (nAttackCombo == MCOMMAND_ATTACK_2 &&
-                CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_HEAVY))
+                CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy())
                 nAttackCombo = MCOMMAND_ATTACK_1;
         }
         else
@@ -697,7 +697,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         (pPlayerPed->GetMoveState() != PEDMOVE_SPRINT || pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE) &&
         !TheCamera.Using1stPersonWeaponMode())
     {
-        if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM) && !pPlayerPed->GetPlayerData()->m_bFreeAiming)
+        if (pWeaponInfo->GetCanAim() && !pPlayerPed->GetPlayerData()->m_bFreeAiming)
         {
             if (!pPlayerPed->GetWeaponLockOnTarget())
             {
@@ -726,7 +726,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                     (!pPlayerPed->m_nPedFlags.bCanPointGunAtTarget &&
                      !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(),
                                                  pPlayerPed->GetWeaponSkill())
-                          ->IsWeaponFlagSet(WEAPONINFO_CANAIM)))
+                          ->GetCanAim()))
                 {
                     pPlayerPed->ClearWeaponTarget();
                     pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
@@ -775,7 +775,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             if (!pPlayerPed->GetWeaponLockOnTarget())
                 pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
         }
-        else if (pPlayerPed->GetPlayerData()->m_bFreeAiming && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM) &&
+        else if (pPlayerPed->GetPlayerData()->m_bFreeAiming && pWeaponInfo->GetCanAim() &&
                  (pPad->ShiftTargetLeftJustDown() || pPad->ShiftTargetRightJustDown()) &&
                  !CCamera::m_bUseMouse3rdPerson)
         {
@@ -789,7 +789,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             else
                 pPlayerPed->FindNextWeaponLockOnTarget(NULL, pPad->ShiftTargetLeftJustDown());
         }
-        else if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_ONLYFREEAIM) || pPlayerPed->GetWeaponLockOnTarget() ||
+        else if (!pWeaponInfo->GetOnlyFreeAim() || pPlayerPed->GetWeaponLockOnTarget() ||
                  pPlayerPed->GetPlayerData()->m_bFreeAiming)
         {
             if (CCamera::m_bUseMouse3rdPerson && pPlayerPed->GetPlayerData()->m_bFreeAiming)
@@ -1196,7 +1196,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     }
 }
 
-// Its WEAPONINFO_FIRSTPERSON test (`shr ecx, 2; test cl, 1`) is IsWeaponFlagSet's, through a bool. The 2-player heading branch
+// Its bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool. The 2-player heading branch
 // builds its own vecDesiredDirection: cl keeps the sine and cosine in memory for it and reuses the outer one's slot.
 void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 {
@@ -1208,7 +1208,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     CVector2D vec2dStickVector(0.0f, 0.0f);
-    if (pGunTask->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON) && !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    if (pGunTask->GetWeaponInfo()->GetFirstPerson() && !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
     {
         // Android leaves the stick at 0 here
         if (TheCamera.Using1stPersonWeaponMode())
@@ -1409,7 +1409,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
     else
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
 
-    if (!CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
+    if (!CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy() &&
         !(pPlayerPed->m_pGroundPhysical && pPlayerPed->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMass &&
           !pPlayerPed->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMassFixed) &&
         !(pPlayerPed->GetPedIntelligence()->GetTaskHold(false) &&
@@ -1437,7 +1437,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 
     if (!bMoveOnly && !pPlayerPed->m_nPedFlags.bIsInTheAir &&
-        !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
+        !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy() &&
         pPad->JumpJustDown() && !pPad->GetTarget() && !pPlayerPed->m_pAttachToEntity)
     {
         if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||

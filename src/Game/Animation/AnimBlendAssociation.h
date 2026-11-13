@@ -65,6 +65,10 @@ public:
     int32 GetAnimGrp() { return m_animGrp; }
     bool IsValid() { return m_pAnimBlendSequences != NULL; }
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
+    // the names are ours; Android has IsFlagSet
+    bool IsMovement() { return (m_bitsFlag & ASSOC_MOVEMENT) != 0; }
+    bool IsPartial() { return (m_bitsFlag & ASSOC_PARTIAL) != 0; }
+    bool IsFacial() { return (m_bitsFlag & ASSOC_FACIAL) != 0; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
 
 private:
@@ -163,6 +167,8 @@ public:
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
+    // the name is ours; Android has IsFlagSet(0x800)
+    bool IsUnknown800() { return m_bUnknown800; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }
     float GetTimeStep() const { return m_fTimeStep; }
