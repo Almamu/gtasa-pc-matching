@@ -282,29 +282,10 @@ void CAEPedAudioEntity::Terminate()
         m_ShirtFlapTwinLoopSound.StopSoundAndForget();
 }
 
-#ifdef NONMATCHING
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: sched (tie). in the merged
-// CancelSoundsInBankSlot block `mov ecx` and `push 30` tie and block order puts the ecx load first; #1924: cl loads ecx
-// before the last push only at a call two arms share, so the original's two cases each had their own call that wasn't
-// merged before scheduling (a body the optimiser can't see as identical) [12/18]
-// (schd, 2026-11-13) Scheduler log: in the merged CancelSoundsInBankSlot block `mov ecx` and `push 30` tie (same
-// priority, ready together) and the tie goes to block order, which here has `mov ecx` before `push 30`; lone calls
-// (IsSoundBankLoaded, the switch's own AreSoundsPlayingInBankSlot) come with the pushes first. Calls that differ in the
-// last argument share only `mov ecx; push 30; call` and keep that order too, so the order is set before scheduling, in
-// the merged block. Also tried: Android's shared labels with and without a NOT_PLAYING case or `default`, an
-// `if`/`||` on a local, if/else-if, `0`/FALSE/30/`(&AESoundManager)->` in one case: 18 bytes or the range test (530).
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: Android's shared `case` labels (range test) alone or with a NOT_PLAYING case or a
-// `default`, the labels the other way round, a `return` in the first case, and statement-level batch variants (adjacent
-// swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee, accessor subsets, 1-7
-// valued-local probes): still 18 bytes.
-// 18 bytes differ, 3 in each of the six bank switches: where the slot is still playing, the original pushes both of
-// CancelSoundsInBankSlot's arguments before loading `this`, and here `this` is loaded between them. The two cases have
-// a block each and are merged (the original's `dec`/`je`/`dec`/`jne`; one case label for both gives a range test
-// instead); `if`s, a `default`, a `case` for AE_SOUND_NOT_PLAYING, `0` for `false` and the cases the other way round
-// didn't change the order, nor (2026-11-11) the cases swapped, no `break` on the last, an empty `default`, or a cast
-// on the slot.
+// Each bank switch's VIRTUALLY_PLAYING case is an empty statement that falls into PHYSICALLY_PLAYING's call. Two
+// labels on one body give a range test (test/jle/cmp/jg), and two copies of the call are cross-jumped (`merge sunk`),
+// which puts `mov ecx` between the pushes; the empty statement keeps the original's dec/je/dec/jne with one call whose
+// pushes come first (as `case 0:;` does for a jump table).
 void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
                                             UInt8 ForcedSurfaceType)
 {
@@ -360,9 +341,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
             {
                 switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
                 {
-                case AE_SOUND_VIRTUALLY_PLAYING:
-                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
-                    break;
+                case AE_SOUND_VIRTUALLY_PLAYING:;
                 case AE_SOUND_PHYSICALLY_PLAYING:
                     AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
                     break;
@@ -389,9 +368,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
             {
                 switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
                 {
-                case AE_SOUND_VIRTUALLY_PLAYING:
-                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
-                    break;
+                case AE_SOUND_VIRTUALLY_PLAYING:;
                 case AE_SOUND_PHYSICALLY_PLAYING:
                     AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
                     break;
@@ -418,9 +395,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
             {
                 switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
                 {
-                case AE_SOUND_VIRTUALLY_PLAYING:
-                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
-                    break;
+                case AE_SOUND_VIRTUALLY_PLAYING:;
                 case AE_SOUND_PHYSICALLY_PLAYING:
                     AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
                     break;
@@ -447,9 +422,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
             {
                 switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
                 {
-                case AE_SOUND_VIRTUALLY_PLAYING:
-                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
-                    break;
+                case AE_SOUND_VIRTUALLY_PLAYING:;
                 case AE_SOUND_PHYSICALLY_PLAYING:
                     AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
                     break;
@@ -476,9 +449,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
             {
                 switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
                 {
-                case AE_SOUND_VIRTUALLY_PLAYING:
-                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
-                    break;
+                case AE_SOUND_VIRTUALLY_PLAYING:;
                 case AE_SOUND_PHYSICALLY_PLAYING:
                     AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
                     break;
@@ -505,9 +476,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
             {
                 switch (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER))
                 {
-                case AE_SOUND_VIRTUALLY_PLAYING:
-                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
-                    break;
+                case AE_SOUND_VIRTUALLY_PLAYING:;
                 case AE_SOUND_PHYSICALLY_PLAYING:
                     AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_FOOTSTEPS_PLAYER, false);
                     break;
@@ -557,7 +526,6 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
     ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
     AESoundManager.RequestNewSound(&ScratchSound);
 }
-#endif
 
 void CAEPedAudioEntity::HandleSkateEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency)
 {
