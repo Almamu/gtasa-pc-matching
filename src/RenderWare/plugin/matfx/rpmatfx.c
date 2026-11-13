@@ -477,6 +477,12 @@ static rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material)
     return materialData;
 }
 
+/* (rwsdk2) 107 -> 102 instructions off rpmatfx.lib's object: RpMatFXMaterialGetEnvMapCoefficient's bracketed return
+   (RWRETURN's expansion) gives the env map arm's fld/fstp copy of the coefficient. Left: (1) the UV transform arm: the
+   SDK object keeps RpMatFXMaterialGetUVTransformMatrices' two `if (pointer)` tests (`lea edx, [esp+34h]; test edx,
+   edx`) and so leaves baseTransform/dualTransform in slots of their own; ours folds both tests and moves the locals
+   into the dead argument slots. Function-level declarations, an array of two, or every return bracketed don't change
+   that. (2) srcMaterial in edi (ours ebp) with ebp pushed late for the dst walker, and the frame 0x34 against 0x30. */
 /* (sdk) With the helper forms MatFXMaterialStreamRead's comment gives, this function's calls are the SDK object's
    (rpmatfx.lib's rpmatfx.obj, the same VC6): 123 -> 107 instructions off it, 122 with registers masked. Left: the
    frame (0x30 against 0x34), srcMaterial's register, and the order and layout of the env map arm's inlined
@@ -738,24 +744,12 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 binaryLength
     return stream;
 }
 
-/* (sdk) Worked against rpmatfx.lib's rpmatfx.obj, which has the original's code (the same VC6; build/sw/py/oc.py in
-   the PR's journal compares the two objects function by function with relocations named). Every other function of
-   the file already compiles to the SDK object's code, so only the inline verdicts of these two drafts were off. In the
-   SDK object this function inlines both MatFXGetData calls of the env map arm (its frame's extra 8 bytes are those
-   copies' own `pass` bytes) and calls RpMatFXMaterialSetDualBlendModes: VC6 needs 484 to 515 of budget left before
-   RpMatFXMaterialSetEnvMapTexture, where the old source had 466. With braces round every single-statement `if` body
-   (here and in MatFXGetData/MatFXGetConstData, 82 -> 84) and `!= NULL` on the five texture tests, this function is
-   520 (budget 1040) and all of its and MatFXMaterialCopy's verdicts are the SDK object's (266 -> 173 instructions off
-   it, 43 with registers masked). All 43 are one choice: ours keeps 0 in ebx (a constant with 43 references, prio -83)
-   and material in esi, the SDK object loads material into ebx before the first push and stores immediates. Material
-   initialised at its declaration, or materialData at its, changes nothing */
-/* (free5, 2026-11-13) The SDK's own rpmatfx.lib rpmatfx.obj (48 build 9044, the compiler the build uses) has the original's
-   instructions exactly (476 of 476, relocations aside), so the game has the SDK's code as built and the gap is in this
-   source (238 normalised instructions off). #2308's count of differences came from its script writing `[eax + 2*eax]`
-   and `[eax + eax*2]` differently and stopping at the first jump table. Not worked further in that pass */
-/* Draft: the SDK's object inlines _rpMatFXStreamReadTexture (a draft, #381) four times and the setters, calling
- * MatFXGetData out of line; cl gets 0x3fa bytes against 0x560 even with the helper in the draft build. Not in
- * #ifdef NONMATCHING: RpMatFXPluginAttach registers it. */
+/* FAKEMATCH (#2316): the five texture tests are written `!= NULL` (Android: `if (texture)`) for VC6's inline budget.
+   rpmatfx.lib's rpmatfx.obj (the same VC6, the original's code) inlines both MatFXGetData calls of the env map arm and
+   calls RpMatFXMaterialSetDualBlendModes, which needs this function's inliner size to be 515 to 527 (sim.py over the
+   logged inliner): Android's form is 488, with braces round every single-statement `if` body (here and in
+   MatFXGetData/MatFXGetConstData) 510, and with the comparisons 520. The PC revision takes bumpMapData at the top of
+   the bump map case (the SDK object computes it before reading the coefficient), which made the rest match. */
 static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                          RwInt32 sizeInObject)
 {
@@ -799,6 +793,8 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
             RwTexture *bumpTexture;
             MatFXBumpMapData *bumpMapData;
 
+            bumpMapData = &materialData->data[pass].data.bumpMap;
+
             texture = NULL;
             bumpTexture = NULL;
 
@@ -821,8 +817,6 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
 
                 return NULL;
             }
-
-            bumpMapData = &materialData->data[pass].data.bumpMap;
 
             if (texture != NULL)
             {
@@ -1499,7 +1493,9 @@ RwReal RpMatFXMaterialGetEnvMapCoefficient(const RpMaterial *material)
 
     envMapData = &MatFXGetConstData(material, rpMATFXEFFECTENVMAP)->envMap;
 
-    return envMapData->coef;
+    /* RWRETURN(envMapData->coef) as the SDK writes its returns: the bracket makes MatFXMaterialCopy copy the
+       coefficient through the FPU, as the original does */
+    return (envMapData->coef);
 }
 
 RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *texture)

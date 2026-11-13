@@ -1999,7 +1999,8 @@ void CHud::DrawSubtitles()
             if (FrontEndMenuManager.m_PrefsShowSubtitles || !CCutsceneMgr::IsCutsceneRunning())
             {
                 CFont::SetCentreSize(RsGlobal.screenWidth - HUD_X(60.0f));
-                // FAKEMATCH (#2268): written out without the macros' outer brackets, each of which is a scheduler node
+                // the scale spelled out as Android's hud.cpp writes every screen scale (it has no HUD_X/HUD_Y):
+                // the macros' outer brackets would each add a scheduler node here (#2268)
                 CFont::SetScale(0.58f * (RsGlobal.screenWidth / 640.0f), 1.2f * (RsGlobal.screenHeight / 448.0f));
                 CFont::PrintString(RsGlobal.screenWidth / 2, RsGlobal.screenHeight - HUD_Y(80.0f), m_Message);
             }

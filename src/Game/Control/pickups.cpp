@@ -1166,6 +1166,12 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 // nothing reads: there too the dead values land in a slot another variable owns (the `list` argument's), as a value
 // with no reads has no lifetime for the packer to keep apart. Neither a dead int-to-float conversion nor dead locals
 // nor by-value uses under `if (bDebug)` bring such a store back in 563950 (see its comment), so not compiled here.
+// (u6scan, 2026-11-13) U7: `volatile eWeaponType WeaponType;` gives the original's instructions for the dead store
+// (lea eax, [ecx + ecx*8]; mov ecx, [eax*4 + ...]; mov [esp + 0Ch], ecx, in the scale's conversion slot) and keeps
+// Index in ecx: 54 -> 51 differing instructions, 0x1b6 bytes. What's left is the block layout: the original puts the
+// string arm and the dead-store arm after the first MIN's `jmp` (A, head, B, C, tail), this puts the store arm last;
+// `else if (!MessageNumber) { ...; continue; } else continue;` lays it out the same. As in 68dc60, a volatile gives the
+// instructions but not the layout, so it isn't kept.
 void CPickups::RenderPickUpText()
 {
     Int16 Index;

@@ -15,7 +15,7 @@
 
 void CAnimBlendAssociation::UpdateTimeStep(float fTimeStep, float oneOverTotalTime)
 {
-    if (IsRunning())
+    if (IsFlagSet(ASSOC_RUNNING))
     {
         float timeScale;
         if (!IsMovement())
@@ -29,7 +29,7 @@ void CAnimBlendAssociation::UpdateTimeStep(float fTimeStep, float oneOverTotalTi
 
 bool CAnimBlendAssociation::UpdateTime(float fTimeStep, float oneOverTotalTime)
 {
-    if (IsRunning())
+    if (IsFlagSet(ASSOC_RUNNING))
     {
         if (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
             ClearFlag(ASSOC_RUNNING);
@@ -38,7 +38,7 @@ bool CAnimBlendAssociation::UpdateTime(float fTimeStep, float oneOverTotalTime)
             m_fCurrentTime += m_fTimeStep;
             if (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
             {
-                if (IsRepeating())
+                if (IsFlagSet(ASSOC_REPEAT))
                     m_fCurrentTime -= m_pAnimBlendHierarchy->GetTotalTime();
                 else
                 {

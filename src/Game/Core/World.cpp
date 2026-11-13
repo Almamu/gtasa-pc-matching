@@ -2515,6 +2515,9 @@ void CWorld::RemoveStaticObjects()
 // it stores as a dword); an int32 gets movzx. Only this function and CTaskComplexKillCriminal::CreateFirstSubTask
 // (68dc60, see its comment) zero-extend m_nModelIndex into a stack slot in the whole exe. `volatile uint16 mi` in the
 // inner loop hoists the load but stores every time round (with movzx, 0x32 bytes), so it isn't that here.
+// (u6scan, 2026-11-13) Its 12-byte frame and esi save are what the prologue scan flags (none here). Not it either: a
+// dead pointer to each position (`CVector *pPosn = &posn;`), which leaves 0x2e bytes: cl doesn't count an address taken
+// into an unused local as an escape.
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();
