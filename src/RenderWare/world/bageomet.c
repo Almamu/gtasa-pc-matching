@@ -510,6 +510,10 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 }
 
 #ifdef NONMATCHING
+/* (free2, 2026-11-13) VC6 allocator log: numVerts' later range (id 28) has prio -14 and still takes edx, the only
+   register free across it; the original leaves it in memory, so something held edx there. Android's
+   `if (numVerts < 0 || numVerts >= 65536 || numTriangles < 0) { if (numVerts >= 65536) RWERROR; return NULL; }`
+   gives the same registers and keeps the second test (VC6 doesn't thread it): 18 instructions. */
 /* (rw8) numTexCoordSets or the flags' texture bits set with if/else statements (28, 36), gsize's first assignment
    sunk to just before the sizes (19), flags taken from format where used (38), the texture coordinate product's
    order or brackets (18, same) */
