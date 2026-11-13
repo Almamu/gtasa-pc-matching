@@ -528,6 +528,8 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 }
 
 #ifdef NONMATCHING
+// (fin, 2026-11-13) Voice locals at function level (`Int16 Voice1 = ...; if (Voice1 == pPed2->...)`, or both voices in
+// locals) call in the original's order but make the function 11 bytes shorter (234 bytes differ from +23).
 // (src9, 2026-11-13) With the sides swapped (`pPed2->...GetAllocatedVoice() == pPed1->...GetAllocatedVoice()`) cl
 // still calls pPed2's first (lea ecx, [edi + 294h]): only the cmp then matches. So the side doesn't decide the order;
 // a sort may. The commute log numbers the parameters last first (pPed1 is $$2, pPed2 $$1), and ranks pPed1's vtable
