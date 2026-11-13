@@ -337,3 +337,330 @@ _rwD3D9NativeTextureWrite(void *streamIn, void *textureIn, RwInt32 unused3 __RWU
 
     return TRUE;
 }
+
+#ifdef NONMATCHING
+/* The SDK's d3d9raster.c functions, which the game's copy of it has (src/Game/RwStuff/d3d9raster.c) */
+RwBool _rwD3D9CheckAutoMipmapGenTextureFormat(D3DFORMAT format);
+RwBool _rwD3D9CheckAutoMipmapGenCubeTextureFormat(D3DFORMAT format);
+
+/* The game's textures (RwCam.cpp's range of functions.csv, as d3d9raster.c declares it) */
+HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwUInt32 levels, D3DFORMAT format, void **texture);
+
+/* Unlike rwcore.lib's, a compressed texture that isn't a cube is made with gtaD3D9CreateTexture, not
+   IDirect3DDevice9_CreateTexture, and the addressing modes aren't masked to 4 bits before they're set.
+   (jd1, 2026-11-13) A draft: 4 bytes long (0x5c4). From the palette reads to the end it's the original's code apart from
+   the stream, reloaded from its argument here, and the loops' alignment; before that the registers differ, and the
+   compressed branch's shared tail comes after its non-cube half (the original's after its cube half). The original keeps the stream in ebp from the start to the
+   palette reads, except in the compressed branch, where ebp holds the D3D format and the stream is reloaded from its
+   argument at the branch's end, and the mip level count is in ebx; rwcore.lib's d3d9texdic.obj (VC6) does the same.
+   Here the allocator log (tools/logging-cl.py) has the stream's first range end after the first reads (esi), the level
+   count take ebp and the format ebx, with one colouring pass and no split. Without the d3dFormat local (the format read
+   from nativeRaster each time) the stream is in ebx all through and the format isn't kept in a register (1117 bytes
+   differ, against 1280 with it). Also tried: the level count as a ternary or assigned before rasExt, the format local at
+   the function's top, the stream used as the void * argument directly: no change. The original's outer do/while
+   head isn't aligned (here it gets a jmp and a 3-byte nop) */
+RwBool
+_rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUNUSED__)
+{
+    RwStream *stream = (RwStream *)streamIn;
+    RwRaster *raster;
+    RwTexture *texture;
+    _rwD3D9RasterExt *rasExt;
+    RwUInt32 length;
+    RwUInt32 version;
+    _rwD3D9NativeTexture nativeTexture;
+    _rwD3D9NativeRaster nativeRaster;
+    RwUInt32 levels;
+    RwUInt32 numLevels;
+    RwInt32 numFaces;
+    RwUInt32 autoMipmap;
+    RwUInt32 size;
+    RwUInt32 i;
+
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version))
+    {
+        return FALSE;
+    }
+
+    if (version < rwLIBRARYBASEVERSION || version > rwLIBRARYCURRENTVERSION)
+    {
+        return FALSE;
+    }
+
+    if (RwStreamRead(stream, &nativeTexture, sizeof(nativeTexture)) != sizeof(nativeTexture))
+    {
+        return FALSE;
+    }
+
+    if (nativeTexture.id != rwID_PCD3D9)
+    {
+        return FALSE;
+    }
+
+    if (RwStreamRead(stream, &nativeRaster, sizeof(nativeRaster)) != sizeof(nativeRaster))
+    {
+        return FALSE;
+    }
+
+    if (nativeRaster.flags & 8)
+    {
+        D3DFORMAT d3dFormat = nativeRaster.d3dFormat;
+
+        if (!_rwD3D9CheckValidTextureFormat(d3dFormat))
+        {
+            return FALSE;
+        }
+
+        raster = RwRasterCreate(nativeRaster.width, nativeRaster.height, nativeRaster.depth,
+                                nativeRaster.type | rwRASTERDONTALLOCATE | nativeRaster.format);
+        if (raster == NULL)
+        {
+            return FALSE;
+        }
+
+        levels = (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? nativeRaster.numMipLevels : 1;
+
+        rasExt = RASTEREXTFROMRASTER(raster);
+
+        if (nativeRaster.flags & 2)
+        {
+            if (!(_RwD3D9DeviceCaps.CubeTextureFilterCaps & (D3DPTFILTERCAPS_MIPFPOINT | D3DPTFILTERCAPS_MIPFLINEAR)) &&
+                levels > 1)
+            {
+                RwRasterDestroy(raster);
+
+                return FALSE;
+            }
+
+            rasExt->cube = TRUE;
+
+            if ((nativeRaster.format & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) ==
+                    (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP) &&
+                _rwD3D9CheckAutoMipmapGenCubeTextureFormat(d3dFormat))
+            {
+                rasExt->autoMipmap = TRUE;
+            }
+
+            if (FAILED(IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
+                                                          rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
+                                                          d3dFormat, D3DPOOL_MANAGED,
+                                                          (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL)))
+            {
+                RwRasterDestroy(raster);
+
+                return FALSE;
+            }
+
+            raster->cFlags &= ~rwRASTERDONTALLOCATE;
+
+            rasExt->alpha = nativeRaster.flags & 1;
+            rasExt->cube = TRUE;
+        }
+        else
+        {
+            if ((nativeRaster.format & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) ==
+                    (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP) &&
+                _rwD3D9CheckAutoMipmapGenTextureFormat(d3dFormat))
+            {
+                rasExt->autoMipmap = TRUE;
+            }
+
+            if (FAILED(gtaD3D9CreateTexture(raster->width, raster->height, levels, d3dFormat,
+                                            &rasExt->texture)))
+            {
+                RwRasterDestroy(raster);
+
+                return FALSE;
+            }
+
+            raster->cFlags &= ~rwRASTERDONTALLOCATE;
+
+            rasExt->alpha = nativeRaster.flags & 1;
+        }
+
+        rasExt->compressed = TRUE;
+        rasExt->d3dFormat = d3dFormat;
+    }
+    else if (nativeRaster.flags & 2)
+    {
+        raster = RwRasterCreate(nativeRaster.width, nativeRaster.height, nativeRaster.depth,
+                                nativeRaster.type | rwRASTERDONTALLOCATE | nativeRaster.format);
+        if (raster == NULL)
+        {
+            return FALSE;
+        }
+
+        levels = (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? nativeRaster.numMipLevels : 1;
+
+        rasExt = RASTEREXTFROMRASTER(raster);
+
+        if (!(_RwD3D9DeviceCaps.CubeTextureFilterCaps & (D3DPTFILTERCAPS_MIPFPOINT | D3DPTFILTERCAPS_MIPFLINEAR)) &&
+            levels > 1)
+        {
+            RwRasterDestroy(raster);
+
+            return FALSE;
+        }
+
+        rasExt->cube = TRUE;
+
+        if ((nativeRaster.format & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) ==
+                (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP) &&
+            _rwD3D9CheckAutoMipmapGenCubeTextureFormat(nativeRaster.d3dFormat))
+        {
+            rasExt->autoMipmap = TRUE;
+        }
+
+        if (FAILED(IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
+                                                      rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
+                                                      nativeRaster.d3dFormat, D3DPOOL_MANAGED,
+                                                      (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL)))
+        {
+            RwRasterDestroy(raster);
+
+            return FALSE;
+        }
+
+        raster->cFlags &= ~rwRASTERDONTALLOCATE;
+
+        rasExt->alpha = nativeRaster.flags & 1;
+    }
+    else if (nativeRaster.format & ~(rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP))
+    {
+        raster = RwRasterCreate(nativeRaster.width, nativeRaster.height, nativeRaster.depth,
+                                nativeRaster.type | nativeRaster.format);
+        if (raster == NULL)
+        {
+            return FALSE;
+        }
+
+        rasExt = RASTEREXTFROMRASTER(raster);
+        rasExt->compressed = FALSE;
+    }
+    else
+    {
+        raster = RwD3D9RasterCreate(nativeRaster.width, nativeRaster.height, nativeRaster.d3dFormat,
+                                    nativeRaster.type |
+                                        (nativeRaster.format & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)));
+        if (raster == NULL)
+        {
+            return FALSE;
+        }
+
+        rasExt = RASTEREXTFROMRASTER(raster);
+    }
+
+    if ((nativeRaster.flags & 4) && !rasExt->autoMipmap)
+    {
+        RwRasterDestroy(raster);
+
+        return FALSE;
+    }
+
+    if (nativeRaster.format != RwRasterGetFormat(raster) || nativeRaster.d3dFormat != rasExt->d3dFormat ||
+        nativeRaster.width != raster->width || nativeRaster.height != raster->height)
+    {
+        RwRasterDestroy(raster);
+
+        return FALSE;
+    }
+
+    if (nativeRaster.format & rwRASTERFORMATPAL4)
+    {
+        RwUInt8 *palette = RwRasterLockPalette(raster, rwRASTERLOCKWRITE);
+
+        if (RwStreamRead(stream, palette, 32 * sizeof(RwRGBA)) != 32 * sizeof(RwRGBA))
+        {
+            RwRasterUnlockPalette(raster);
+            RwRasterDestroy(raster);
+
+            return FALSE;
+        }
+
+        RwRasterUnlockPalette(raster);
+    }
+    else if (nativeRaster.format & rwRASTERFORMATPAL8)
+    {
+        RwUInt8 *palette = RwRasterLockPalette(raster, rwRASTERLOCKWRITE);
+
+        if (RwStreamRead(stream, palette, 256 * sizeof(RwRGBA)) != 256 * sizeof(RwRGBA))
+        {
+            RwRasterUnlockPalette(raster);
+            RwRasterDestroy(raster);
+
+            return FALSE;
+        }
+
+        RwRasterUnlockPalette(raster);
+    }
+
+    /* The raster's automatic mip levels are off while its levels are read */
+    autoMipmap = raster->cFormat & (rwRASTERFORMATAUTOMIPMAP >> 8);
+    raster->cFormat &= ~autoMipmap;
+
+    numFaces = rasExt->cube ? 6 : 1;
+
+    if (rasExt->autoMipmap)
+    {
+        numLevels = 1;
+    }
+    else
+    {
+        numLevels = nativeRaster.numMipLevels;
+    }
+
+    rasExt->face = 0;
+
+    do
+    {
+        for (i = 0; i < numLevels; i++)
+        {
+            RwUInt8 *pixels = RwRasterLock(raster, (RwUInt8)i, rwRASTERLOCKWRITE);
+
+            if (RwStreamRead(stream, &size, sizeof(size)) != sizeof(size))
+            {
+                RwRasterUnlock(raster);
+                RwRasterDestroy(raster);
+
+                return FALSE;
+            }
+
+            if (RwStreamRead(stream, pixels, size) != size)
+            {
+                RwRasterUnlock(raster);
+                RwRasterDestroy(raster);
+
+                return FALSE;
+            }
+
+            RwRasterUnlock(raster);
+        }
+
+        if (rasExt->cube)
+        {
+            rasExt->face++;
+        }
+    }
+    while (--numFaces);
+
+    raster->cFormat |= autoMipmap;
+
+    texture = RwTextureCreate(raster);
+    if (texture == NULL)
+    {
+        RwRasterDestroy(raster);
+
+        return FALSE;
+    }
+
+    RwTextureSetFilterMode(texture, nativeTexture.filterAndAddress & 0xFF);
+    RwTextureSetAddressingU(texture, nativeTexture.filterAndAddress >> 8);
+    RwTextureSetAddressingV(texture, nativeTexture.filterAndAddress >> 12);
+    RwTextureSetName(texture, nativeTexture.name);
+    RwTextureSetMaskName(texture, nativeTexture.mask);
+
+    *(RwTexture **)textureIn = texture;
+
+    return TRUE;
+}
+#endif
