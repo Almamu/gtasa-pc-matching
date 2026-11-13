@@ -17,6 +17,7 @@ _Z28SetVehicleAtomicVisibilityCBP8RwObjectPv,__placed_f6d2690,0
 _Z36DestroyVehicleAndDriverAndPassengersP8CVehicle,__placed_f6d2250,0
 _ZN13CRideAnimDataC2Ev,__placed_f6d0b10,0
 _ZN13CRideAnimDataD2Ev,__placed_f6d0b30,0
+_ZN21CAEVehicleAudioEntityD2Ev,__placed_f6d0a10,0
 _ZN5CPoolI8CVehicle5CHeliE3NewEv,__placed_f6e2a50,0
 _ZN5CPoolI8CVehicle5CHeliE6DeleteEPS0_,__placed_f6e2dd0,0
 _ZN8CVehicle10AddUpgradeEii,__placed_f6dfa20,0
@@ -139,6 +140,7 @@ _ZNK8CVehicle22GetDooorAngleOpenRatioE6eDoors,__placed_f6d56b0,0
 _ZNK8CVehicle23IsLawEnforcementVehicleEv,__placed_f6d2370,0
 _ZNK8CVehicle8IsDriverEPK4CPed,__placed_f6d1c40,0
 _ZNK8CVehicle9UsesSirenEv,__placed_f6d8470,0
+_eh_handler_6d0a10,__placed_x6d0a10,22
 _eh_handler_6d1c80,__placed_x6d1c80,16
 _eh_handler_6d5f10,__placed_x6d5f10,22
 _eh_handler_6d6640,__placed_x6d6640,8
@@ -150,6 +152,8 @@ _eh_handler_6dbbb0,__placed_x6dbbb0,8
 _eh_handler_6dbce0,__placed_x6dbce0,19
 _eh_handler_6de240,__placed_x6de240,8
 _eh_handler_6e2b40,__placed_x6e2b40,22
+_eh_unwind_6d0a10_0,__placed_x6d0a10,0
+_eh_unwind_6d0a10_1,__placed_x6d0a10,8
 _eh_unwind_6d1c80_0,__placed_x6d1c80,0
 _eh_unwind_6d1c80_1,__placed_x6d1c80,8
 _eh_unwind_6d5f10_0,__placed_x6d5f10,0
@@ -172,8 +176,14 @@ _sub_41BE10,__placed_f41be10,0
 _sub_41BE20,__placed_f41be20,0
 _sub_41BE30,__placed_f41be30,0
 _sub_41BF00,__placed_f41bf00,0
+_sub_6D09C0,__placed_f6d09c0,0
 _sub_6D09D0,__placed_f6d09d0,0
 _sub_6D09E0,__placed_f6d09e0,0
+_sub_6D0A90,__placed_f6d0a90,0
+_sub_6D0AA0,__placed_f6d0aa0,0
+_sub_6D0AB0,__placed_f6d0ab0,0
+_sub_6D0AC0,__placed_f6d0ac0,0
+_sub_6D0AD0,__placed_f6d0ad0,0
 _sub_6D1C60,__placed_f6d1c60,0
 _sub_6D3C70,__placed_f6d3c70,0
 _sub_6D3CD0,__placed_f6d3cd0,0
@@ -188,12 +198,15 @@ _sub_6E2B00,__placed_f6e2b00,0
 _sub_6E2E10,__placed_f6e2e10,0
 def_6D7DCB,__placed_f6d7c90,341
 def_6DAF56,__placed_f6daf00,425
+dummy_6D0AF0,__placed_f6d0af0,0
 dummy_6D0CC0,__placed_f6d0cc0,0
 dummy_6D3000,__placed_f6d3000,0
 dummy_6D3020,__placed_f6d3020,0
 dummy_6D3B30,__placed_f6d3b30,0
 jpt_6D7DCB,__placed_f6d7c90,1584
 jpt_6DAF56,__placed_f6daf00,2828
+loc_6d0a4a,__placed_f6d0a10,58
+loc_6d0aff,__placed_f6d0af0,15
 loc_6d0b46,__placed_f6d0b40,6
 loc_6d0b54,__placed_f6d0b40,20
 loc_6d0b90,__placed_f6d0b70,32
