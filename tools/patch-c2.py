@@ -23,9 +23,14 @@ line names the function, a "sched region" line starts each region it schedules, 
 with its priority, what that's made of and the instructions that depend on it, and a "sched cycle" line each cycle's ready
 list and what it issued.
 
+In another section of its own (.c2ord), the order of a commutative operation's operands
+(docs/decompiling.md#operand-order): a "commute" line each time the optimiser sorts the operands of an add, a multiply,
+an and, an or or an xor, with each operand's rank, which decides it, and a "commute ... lower" line each time the float
+lowering puts a first operand reached through a pointer last.
+
 It takes VC6's C2.DLL (13.00.9044, RenderWare's) too, told apart by its hash: that copy logs the same constants and register
 allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" lines a "block" line for each block's weight
-with a "uses" or "live" line for each priority it changes. It has no inliner, x87 or scheduler lines.
+with a "uses" or "live" line for each priority it changes. It has no inliner, x87, scheduler or operand order lines.
 """
 import hashlib
 import struct
@@ -1161,6 +1166,344 @@ def build_vc6(cave):
     return c, site
 
 
+# ---- operand order (lgil): its own section and functions, apart from the others ------------------------------------
+# Which operand of a commutative operation comes first is settled while the optimiser turns the function's tuples into
+# expression trees (10714bd5 -> 10710f06 -> 1070e839, from 107686ba and again from 107355ee; other passes call 1070e839
+# too): 1070f18b flattens a chain of the same associative operation into one tuple with a list of operands, and
+# 1070eea3 gives every operand a rank, at its +10h, and sorts the list of an add, a multiply, an and, an or, an xor and
+# two others (opcodes 630, 632, 635-637, 647, 648) by it, highest first (1071115b, a stable merge sort, comparing with
+# 10711241). 1070e8a4 rebuilds binary tuples in that order, and the code generator loads the first operand and uses the
+# second as the memory one, except that the float lowering (107a24e3) moves a first operand reached through a pointer
+# behind a second that isn't (a variable, a temporary, an address).
+# A rank (1070e30b) has in its high word 0 for a constant and 1 for any other leaf; for a tree, a register count (as
+# Sethi and Ullman count, 7 more for a call) times 256 plus its size, so a tree always comes before a leaf and a constant
+# last. Its low word is a hash (1070e346): for a variable, its symbol's number (+1Ch) times 32, 16 bits of it, xored
+# with the number >> 11; for an address, the number's halves xored; for a temporary set once, its definition's hash;
+# through a pointer, the offset + (the leaf's opcode - 584) + 256 times the base's hash; for a tree, the sum of its
+# operands' hashes shifted left by their place (0 to 7) + its opcode - 584, all 16 bits. The numbers are C2's own, per
+# function (10767fdd, 10701d20, 10702052): symbols come from pools of 32, numbered as each pool is made, parameters,
+# locals and the front end's temporaries from 1 to 31 (the last parameter first), globals and statics from 32 to 63,
+# C2's own temporaries from 64 to 95, later pools from 128 up in the order they're needed, and a symbol let go keeps its
+# number for the next one taken.
+ORDER_SIZE = 0x1000         # the section these hooks have, added after the image's last
+CURRENT_FUNCTION = 0x1086c8d4   # the function being compiled: [0] its symbol, [8] its blocks
+SOURCE_LINE = 0x10763457    # edx = an instruction's line, eax = where to put its file: eax = the line in that file
+CURRENT_LINE = 0x1086c8cc   # word: the line of the tuple being worked on, which 10714bd5 sets
+ORDER_SORT_CALL = 0x1070ef5b    # 1070eea3's call of the sort: eax = the operand list, ebp = the tuple
+ORDER_SORT = 0x1071115b     # eax = a list, one stack argument (the comparison), callee cleans: eax = the list sorted
+ORDER_LOWER = 0x107e71d5    # 107a24e3's call that takes the first operand out, to put it back last
+ORDER_UNLINK = 0x107129b9   # ecx = a tuple, edx = one of its operands: takes it out of the list
+# an operand ("leaf"): byte +8 its kind: 1 a temporary, 2 a variable, 3 an address, 4 a label or function, 5 and 6 a
+# reference through a pointer (+30h the offset, +34h the base, +38h the index), 7 to 9 constants (+18h the value), 13 and
+# up a tuple, whose operands are listed from +28h through +0; +18h a variable's symbol: +8 the whole variable (another
+# symbol for a member of a split one, at +24h in it), +14h the tuple that sets it if only one does, +1Ch its number
+ORDER_OPS = [(612, "cvt"), (614, "neg"), (615, "paren"), (630, "add"), (631, "sub"), (632, "mul"), (635, "and"),
+             (636, "or"), (637, "xor")]
+
+
+def build_order(va):
+    """The order of a commutative operation's operands: a "commute" line for each list of operands sorted, with each
+    operand and its rank before and the order after, and a "commute ... lower" line for each first operand the float
+    lowering puts last."""
+    c = NearCode(va)
+    site = {}
+    fmt_head = c.string("C2LOG:\tcommute %s line %d ")
+    fmt_rank = c.string(" %x.%04x")
+    fmt_arrow = c.string(" ->")
+    fmt_lower = c.string(" lower ")
+    fmt_space = c.string(" ")
+    fmt_s = c.string("%s")
+    fmt_tv = c.string("tv%d")
+    fmt_member = c.string("+%d")
+    fmt_number = c.string("$%d")
+    fmt_const = c.string("#%d")
+    fmt_kind = c.string("?%d")
+    fmt_amp = c.string("&")
+    fmt_open = c.string("[")
+    fmt_close = c.string("%+d]")
+    fmt_label = c.string("label")
+    fmt_paren = c.string("(")
+    fmt_end = c.string(")")
+    fmt_more = c.string("(...)")
+    fmt_none = c.string("-")
+    fmt_op = c.string("op%d")
+    unknown = c.string("?")
+    newline = c.string("\n")
+    names = [(op, c.string(name)) for op, name in ORDER_OPS]
+    while c.here() & 3:
+        c.raw(0)
+    depth = c.here()
+    c.raw(0, 0, 0, 0)
+    while c.here() & 15:
+        c.raw(0)
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(LOG)
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    def skip_without_log(label):
+        c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00)     # cmp [file], 0
+        c.short_jump(0x74, label)               # je
+
+    # eax = an opcode: prints its name
+    site["opname"] = c.here()
+    for op, name in names:
+        c.raw(0x3d); c.raw(*struct.pack("<I", op))      # cmp eax, op
+        c.short_jump(0x75, f"not_{op}")         # jne
+        c.raw(0x68); c.abs(name)                # push name
+        c.short_jump(0xeb, "opname_print")
+        c.label(f"not_{op}")
+    c.raw(0x50)                                 # push eax
+    log(fmt_op, 1)
+    c.raw(0xc3)                                 # ret
+    c.label("opname_print")
+    log(fmt_s, 1)
+    c.raw(0xc3)                                 # ret
+
+    # esi = a symbol: prints its name, or tv<n> for one of C2's own, with +<offset> for a member of a split variable,
+    # and $<n>, the number its hash comes from
+    site["symbol"] = c.here()
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.raw(0x8b, 0x48, 0x08)                     # mov ecx, [eax+8]      ; the whole variable
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "symbol_own")            # je
+    c.raw(0x8b, 0xc1)                           # mov eax, ecx
+    c.label("symbol_own")
+    c.raw(0x50)                                 # push eax
+    c.raw(0x8b, 0x08)                           # mov ecx, [eax]        ; its name
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "symbol_temporary")      # je
+    c.raw(0x56)                                 # push esi
+    c.raw(0x8b, 0xf1)                           # mov esi, ecx
+    c.call(NAME_TEXT)
+    c.raw(0x5e)                                 # pop esi
+    c.raw(0x50)                                 # push eax
+    log(fmt_s, 1)
+    c.short_jump(0xeb, "symbol_member")
+    c.label("symbol_temporary")
+    c.raw(0xff, 0x70, 0x1c)                     # push [eax+1Ch]
+    log(fmt_tv, 1)
+    c.label("symbol_member")
+    c.raw(0x58)                                 # pop eax
+    c.raw(0x3b, 0xc6)                           # cmp eax, esi
+    c.short_jump(0x74, "symbol_number")         # je
+    c.raw(0xff, 0x76, 0x24)                     # push [esi+24h]        ; its offset in the whole
+    log(fmt_member, 1)
+    c.label("symbol_number")
+    c.raw(0xff, 0x76, 0x1c)                     # push [esi+1Ch]
+    log(fmt_number, 1)
+    c.raw(0xc3)                                 # ret
+
+    # eax = an operand: prints it, a tree as (op operands...) three levels deep
+    site["describe"] = c.here()
+    c.raw(0x53)                                 # push ebx
+    c.raw(0x56)                                 # push esi
+    c.raw(0x57)                                 # push edi
+    c.raw(0x8b, 0xf8)                           # mov edi, eax
+    c.raw(0x85, 0xff)                           # test edi, edi
+    c.short_jump(0x75, "describe_some")         # jne
+    log(fmt_none, 0)
+    c.short_jump(0xeb, "describe_end")
+    c.label("describe_some")
+    c.raw(0x0f, 0xb6, 0x5f, 0x08)               # movzx ebx, byte ptr [edi+8]   ; its kind
+    c.raw(0x83, 0xfb, 0x0d)                     # cmp ebx, 13
+    c.short_jump(0x73, "describe_tree")         # jae
+    c.raw(0x83, 0xfb, 0x07)                     # cmp ebx, 7
+    c.short_jump(0x72, "describe_variable")     # jb
+    c.raw(0x83, 0xfb, 0x09)                     # cmp ebx, 9
+    c.short_jump(0x77, "describe_other")        # ja
+    c.raw(0xff, 0x77, 0x18)                     # push [edi+18h]        ; a constant's value
+    log(fmt_const, 1)
+    c.short_jump(0xeb, "describe_end")
+    c.label("describe_other")
+    c.raw(0x53)                                 # push ebx
+    log(fmt_kind, 1)
+    c.short_jump(0xeb, "describe_end")
+    c.label("describe_variable")
+    c.raw(0x83, 0xfb, 0x04)                     # cmp ebx, 4
+    c.short_jump(0x74, "describe_label")        # je
+    c.short_jump(0x77, "describe_pointer")      # ja: 5 or 6
+    c.raw(0x8b, 0x77, 0x18)                     # mov esi, [edi+18h]    ; the symbol
+    c.raw(0x83, 0xfb, 0x03)                     # cmp ebx, 3
+    c.short_jump(0x75, "describe_value")        # jne
+    log(fmt_amp, 0)
+    c.short_jump(0xeb, "describe_symbol")
+    c.label("describe_value")
+    c.raw(0x8b, 0x46, 0x14)                     # mov eax, [esi+14h]    ; the tuple that sets it, if only one does
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "describe_symbol")       # je
+    c.call(site["describe"])
+    c.short_jump(0xeb, "describe_end")
+    c.label("describe_symbol")
+    c.call(site["symbol"])
+    c.short_jump(0xeb, "describe_end")
+    c.label("describe_label")
+    log(fmt_label, 0)
+    c.short_jump(0xeb, "describe_end")
+    c.label("describe_pointer")
+    log(fmt_open, 0)
+    c.raw(0x8b, 0x47, 0x34)                     # mov eax, [edi+34h]    ; the base
+    c.call(site["describe"])
+    c.raw(0x8b, 0x47, 0x38)                     # mov eax, [edi+38h]    ; the index
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "describe_offset")       # je
+    c.raw(0x50)                                 # push eax
+    log(fmt_space, 0)
+    c.raw(0x58)                                 # pop eax
+    c.call(site["describe"])
+    c.label("describe_offset")
+    c.raw(0xff, 0x77, 0x30)                     # push [edi+30h]        ; the offset
+    log(fmt_close, 1)
+    c.short_jump(0xeb, "describe_end")
+    c.label("describe_tree")
+    c.raw(0x83, 0x3d); c.abs(depth); c.raw(0x03)    # cmp [depth], 3
+    c.short_jump(0x72, "describe_deeper")       # jb
+    log(fmt_more, 0)
+    c.short_jump(0xeb, "describe_end")
+    c.label("describe_deeper")
+    c.raw(0xff, 0x05); c.abs(depth)             # inc [depth]
+    log(fmt_paren, 0)
+    c.raw(0x8b, 0x47, 0x04)                     # mov eax, [edi+4]
+    c.call(site["opname"])
+    c.raw(0x8b, 0x77, 0x28)                     # mov esi, [edi+28h]    ; its operands
+    c.label("describe_operand")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "describe_close")        # je
+    log(fmt_space, 0)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["describe"])
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "describe_operand")
+    c.label("describe_close")
+    log(fmt_end, 0)
+    c.raw(0xff, 0x0d); c.abs(depth)             # dec [depth]
+    c.label("describe_end")
+    c.raw(0x5f)                                 # pop edi
+    c.raw(0x5e)                                 # pop esi
+    c.raw(0x5b)                                 # pop ebx
+    c.raw(0xc3)                                 # ret
+
+    # esi = a list of operands: prints each with its rank, high word and low word
+    site["ranks"] = c.here()
+    c.label("ranks_loop")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "ranks_end")             # je
+    log(fmt_space, 0)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["describe"])
+    c.raw(0x0f, 0xb7, 0x46, 0x10)               # movzx eax, word ptr [esi+10h]
+    c.raw(0x50)                                 # push eax
+    c.raw(0x0f, 0xb7, 0x46, 0x12)               # movzx eax, word ptr [esi+12h]
+    c.raw(0x50)                                 # push eax
+    log(fmt_rank, 2)
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "ranks_loop")
+    c.label("ranks_end")
+    c.raw(0xc3)                                 # ret
+
+    # ebx = a tuple: the line's start, its function, line and operation
+    site["head"] = c.here()
+    c.raw(0x8b, 0x43, 0x04)                     # mov eax, [ebx+4]
+    c.raw(0x0f, 0xb7, 0x15); c.abs(CURRENT_LINE)    # movzx edx, word ptr [line]
+    c.raw(0x85, 0xd2)                           # test edx, edx
+    c.short_jump(0x74, "head_line")             # je
+    c.raw(0x50)                                 # push eax              ; room for the file
+    c.raw(0x8b, 0xc4)                           # mov eax, esp
+    c.call(SOURCE_LINE)
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0x8b, 0xd0)                           # mov edx, eax
+    c.label("head_line")
+    c.raw(0x52)                                 # push edx              ; the line
+    c.raw(0xa1); c.abs(CURRENT_FUNCTION)        # mov eax, [function]
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x75, "head_named")            # jne
+    c.raw(0xb8); c.abs(unknown)                 # mov eax, "?"
+    c.short_jump(0xeb, "head_print")
+    c.label("head_named")
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]        ; its symbol
+    c.call(SYM_NAME)
+    c.label("head_print")
+    c.raw(0x5a)                                 # pop edx
+    c.raw(0x52)                                 # push edx
+    c.raw(0x50)                                 # push eax
+    log(fmt_head, 2)
+    c.raw(0x8b, 0x43, 0x04)                     # mov eax, [ebx+4]
+    c.jmp(site["opname"])
+
+    # the sort: eax = the operand list, ebp = the tuple; [esp+4] the comparison, as the sort takes it
+    site["sort"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("sort_before")
+    c.raw(0x8b, 0xdd)                           # mov ebx, ebp
+    c.call(site["head"])
+    c.raw(0x8b, 0x74, 0x24, 0x1c)               # mov esi, [esp+1Ch]    ; pushad's eax, the list
+    c.call(site["ranks"])
+    log(fmt_arrow, 0)
+    c.label("sort_before")
+    c.raw(0x61)                                 # popad
+    c.raw(0xff, 0x74, 0x24, 0x04)               # push [esp+4]          ; the comparison
+    c.call(ORDER_SORT)
+    c.raw(0x60)                                 # pushad
+    skip_without_log("sort_after")
+    c.raw(0x8b, 0xf0)                           # mov esi, eax          ; the list sorted
+    c.label("sort_operand")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "sort_done")             # je
+    log(fmt_space, 0)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["describe"])
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "sort_operand")
+    c.label("sort_done")
+    log(newline, 0)
+    c.label("sort_after")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc2, 0x04, 0x00)                     # ret 4
+
+    # the float lowering (107a24e3): for an add, a multiply and the others, a first operand reached through a pointer
+    # goes after a second that isn't (a variable, a temporary, an address): ebp = the tuple, esi = the first operand
+    site["lower"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("lower_done")
+    c.raw(0x8b, 0xdd)                           # mov ebx, ebp
+    c.call(site["head"])
+    log(fmt_lower, 0)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["describe"])
+    log(fmt_space, 0)
+    c.raw(0x8b, 0x06)                           # mov eax, [esi]
+    c.call(site["describe"])
+    log(fmt_arrow, 0)
+    log(fmt_space, 0)
+    c.raw(0x8b, 0x06)                           # mov eax, [esi]
+    c.call(site["describe"])
+    log(fmt_space, 0)
+    c.raw(0x8b, 0xc6)                           # mov eax, esi
+    c.call(site["describe"])
+    log(newline, 0)
+    c.label("lower_done")
+    c.raw(0x61)                                 # popad
+    c.jmp(ORDER_UNLINK)
+    c.finish()
+    return c, site
+
+
+def patch_order(image):
+    """The operand order's hooks, in a section of their own (.c2ord), apart from the others: says where."""
+    va = add_section(image, b".c2ord", ORDER_SIZE)
+    c, site = build_order(va)
+    if len(c.b) > ORDER_SIZE:
+        sys.exit("the operand order hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(c.b)] = c.b
+    image.jump(ORDER_SORT_CALL, 0xe8, site["sort"], b"\xe8" + struct.pack("<i", ORDER_SORT - ORDER_SORT_CALL - 5))
+    image.jump(ORDER_LOWER, 0xe8, site["lower"], b"\xe8" + struct.pack("<i", ORDER_UNLINK - ORDER_LOWER - 5))
+    image.add_relocations(c.fix)
+    return f"operand order hooks {len(c.b):x} bytes at {va:x}"
+
+
 class Image:
     """A DLL being patched: its sections, and its relocations, which a patched instruction's operands lose and the
     added code needs."""
@@ -1273,7 +1616,8 @@ def patch_vc7(data):
             struct.pack_into("<I", data, header + 8, 0x33000)
     x87_fix, x87_done = patch_x87_sched(image, site)
     image.add_relocations(cave.fix + x87_fix)
-    return f"cave ends at {cave.here():x}, {x87_done}"
+    order_done = patch_order(image)
+    return f"cave ends at {cave.here():x}, {x87_done}, {order_done}"
 
 
 def patch_vc6(data):

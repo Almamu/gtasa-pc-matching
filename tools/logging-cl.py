@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs cl with a logging copy of C2.DLL, to see the inliner's decisions, the constant temporaries' order, the register
-allocator's choices, which floating-point values stay on the x87 stack and the scheduler's choices
-(docs/decompiling.md#the-logging-compiler).
+allocator's choices, which floating-point values stay on the x87 stack, the scheduler's choices and the order of
+commutative operations' operands (docs/decompiling.md#the-logging-compiler).
 
 usage: logging-cl.py [--vc6] <cl's arguments>      as in: logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 
