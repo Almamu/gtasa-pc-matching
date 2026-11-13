@@ -16,7 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 688930,src/Game/Task/TaskPlayer.cpp,??0CTaskSimpleSwim@@QAE@PBVCVector@@PAVCPed@@@Z,matching,192,90,846c00,32,cc,846c00
 6889f0,src/Game/Task/TaskPlayer.cpp,?GetTaskType@CTaskSimpleSwim@@UBEHXZ,matching,16,90,,,,
 688a00,src/Game/Task/TaskPlayer.cpp,??1CTaskSimpleSwim@@UAE@XZ,matching,144,90,846c20,32,cc,846c20
-688a90,src/Game/Task/TaskPlayer.cpp,?ProcessControlInput@CTaskSimpleSwim@@AAEXPAVCPlayerPed@@@Z,nonmatching,2992,90,,,,
+688a90,src/Game/Task/TaskPlayer.cpp,?ProcessControlInput@CTaskSimpleSwim@@AAEXPAVCPlayerPed@@@Z,matching,2992,90,,,,
 689640,src/Game/Task/TaskPlayer.cpp,?ProcessControlAI@CTaskSimpleSwim@@AAEXPAVCPed@@@Z,matching,944,90,,,,
 6899f0,src/Game/Task/TaskPlayer.cpp,?ProcessSwimAnims@CTaskSimpleSwim@@AAEXPAVCPed@@@Z,matching,2016,90,,,,
 68a1d0,src/Game/Task/TaskPlayer.cpp,?ProcessSwimmingResistance@CTaskSimpleSwim@@AAEXPAVCPed@@@Z,matching,1808,90,,,,

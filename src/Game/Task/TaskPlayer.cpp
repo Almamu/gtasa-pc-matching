@@ -1579,21 +1579,25 @@ static const float SWIM_TORSO_RETURN_RATE = 0.92f;
 static const float SWIM_TRANSITION_RETURN_RATE = 0.95f;
 static const float SWIM_DIVE_GO_VERT = 0.001f;
 
-#ifdef NONMATCHING
 // PC: only idle and breast stroke can jump or dive (with the fire button), the mouse takes the keyboard's place, the
 // pitch isn't inverted by a setting, and the roll and dive return at the same rate.
-// Not matching yet (0x18 bytes short, the same blocks in the same order): the original keeps pPlayerPed in ebp and the
-// pad in edi, where cl swaps them, and it keeps the stick's x on the x87 stack differently through the surface
-// strokes' 2-player block (loading it before the move blend ratio test, and multiplying by the ratio from memory in
-// the dot products).
-// Also tried (2026-11-11): the dive angle's limits in DEGTORAD's brackets (folded to the same literals, no change).
-// (ch4, 2026-11-13) The allocator takes pPlayerPed (prio 44) ahead of pPad (42): the original needs pPad first, so two
-// more of priority for it, or two fewer for pPlayerPed. Android's brace-less last case group changes nothing.
+// Where it differs from Android's source, each read off the asm:
+// - the torso pitch's clamp is assigned to fTorsoPitchAdd first (the clamped value stays on the x87 stack under the
+//   product and is popped after the store);
+// - the move blend ratio's acceleration limit is an if and else storing to the player's data, as in
+//   PlayerControlFighter (`fadd` of the old ratio onto maxAccel in one arm, an integer copy of moveBlendRatio in the
+//   other), where Android assigns moveBlendRatio and stores once. That is what keeps moveBlendRatio in memory and the
+//   stick's x on the x87 stack through the surface strokes, and pPad in edi;
+// - the ratio's fall-off is MAX(0.0f, ...) (`fld 0.0; fcomp st(1)`);
+// - a direction the player may not go in zeroes moveBlendRatio before the stick (the store order).
+// m_pPlayerData is read directly (CPed's friend line): with GetPlayerData() the 2-player branch's forward dot product
+// sums y, x, z for the original's y, z, x, as each inline getter's result is one more of C2's symbols and the first
+// four are ahead of it (docs/symptoms/2026-11-13-0807).
 void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 {
     if (!m_bAddedIdleAnim || !m_bAnimsReferenced)
     {
-        pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+        pPlayerPed->m_pPlayerData->m_moveBlendRatio = 0.0f;
         return;
     }
 
@@ -1609,7 +1613,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
         else if (pPad->WeaponJustDown(pPlayerPed))
         {
             m_nSwimState = SWIM_DIVE;
-            pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+            pPlayerPed->m_pPlayerData->m_moveBlendRatio = 0.0f;
         }
     }
 
@@ -1653,7 +1657,8 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             float fTorsoPitchAdd = vec2DStickVector.y;
             fTorsoPitchAdd += MAX(-1.0f, MIN(1.0f, m_fRollAngle / SWIM_PITCHROLL_SCALE_MAX)) * SWIM_TORSO_PITCH_RATE *
                               vec2DStickVector.x;
-            m_fPitchTorso += CTimer::GetTimeStep() * SWIM_TORSO_PITCH_RATE * MAX(-1.0f, MIN(1.0f, fTorsoPitchAdd));
+            fTorsoPitchAdd = MAX(-1.0f, MIN(1.0f, fTorsoPitchAdd));
+            m_fPitchTorso += CTimer::GetTimeStep() * SWIM_TORSO_PITCH_RATE * fTorsoPitchAdd;
         }
         else if (moveBlendRatio > 0.0f)
         {
@@ -1674,15 +1679,16 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             float fTorsoPitchAdd = vec2DStickVector.y;
             fTorsoPitchAdd += MAX(-1.0f, MIN(1.0f, m_fRollAngle / SWIM_PITCHROLL_SCALE_MAX)) * SWIM_TORSO_PITCH_RATE *
                               vec2DStickVector.x;
-            m_fPitchTorso += CTimer::GetTimeStep() * SWIM_TORSO_PITCH_RATE * MAX(-1.0f, MIN(1.0f, fTorsoPitchAdd));
+            fTorsoPitchAdd = MAX(-1.0f, MIN(1.0f, fTorsoPitchAdd));
+            m_fPitchTorso += CTimer::GetTimeStep() * SWIM_TORSO_PITCH_RATE * fTorsoPitchAdd;
         }
 
         m_fDiveAngle += CTimer::GetTimeStep() * SWIM_DIVE_GO_VERT;
 
         m_fDiveAngle = MAX(-80.0f * PI / 180.0f, MIN(80.0f * PI / 180.0f, m_fDiveAngle));
 
-        if (pPlayerPed->GetPlayerData()->m_fSprintEnergy <= 0.0f)
-            pPlayerPed->GetPlayerData()->m_fSprintEnergy = 0.1f;
+        if (pPlayerPed->m_pPlayerData->m_fSprintEnergy <= 0.0f)
+            pPlayerPed->m_pPlayerData->m_fSprintEnergy = 0.1f;
 
         pPlayerPed->ControlButtonSprint(SPRINT_UNDER_WATER);
         break;
@@ -1729,9 +1735,9 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
                 }
                 else
                 {
+                    moveBlendRatio = 0.0f;
                     vec2DStickVector.x = 0.0f;
                     vec2DStickVector.y = 0.0f;
-                    moveBlendRatio = 0.0f;
                 }
             }
         }
@@ -1750,9 +1756,10 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             moveBlendRatio = -vec2DStickVector.y;
 
             float maxAccel = 0.07f * CTimer::GetTimeStep();
-            if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
-                moveBlendRatio = pPlayerPed->GetPlayerData()->m_moveBlendRatio + maxAccel;
-            pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
+            if (moveBlendRatio - pPlayerPed->m_pPlayerData->m_moveBlendRatio > maxAccel)
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio += maxAccel;
+            else
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio = moveBlendRatio;
 
             vec2DStickVector.x = -(pPlayerPed->m_fDesiredHeading - pPlayerPed->m_fCurrentHeading);
             if (vec2DStickVector.x > PI)
@@ -1782,15 +1789,16 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             }
 
             float maxAccel = 0.07f * CTimer::GetTimeStep();
-            if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
-                moveBlendRatio = pPlayerPed->GetPlayerData()->m_moveBlendRatio + maxAccel;
-            pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
+            if (moveBlendRatio - pPlayerPed->m_pPlayerData->m_moveBlendRatio > maxAccel)
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio += maxAccel;
+            else
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio = moveBlendRatio;
         }
         else
         {
-            if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > 0.0f)
-                pPlayerPed->GetPlayerData()->m_moveBlendRatio =
-                    MAX(pPlayerPed->GetPlayerData()->m_moveBlendRatio - 0.05f * CTimer::GetTimeStep(), 0.0f);
+            if (pPlayerPed->m_pPlayerData->m_moveBlendRatio > 0.0f)
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio =
+                    MAX(0.0f, pPlayerPed->m_pPlayerData->m_moveBlendRatio - 0.05f * CTimer::GetTimeStep());
         }
 
         m_fRollTorso += CTimer::GetTimeStep() * SURFACE_TORSO_ROLL_RATE * vec2DStickVector.x;
@@ -1811,7 +1819,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 
         if (pPlayerPed->ControlButtonSprint(SPRINT_ON_WATER) >= 1.0f)
             m_nSwimState = SWIM_CRAWL;
-        else if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > 0.5f)
+        else if (pPlayerPed->m_pPlayerData->m_moveBlendRatio > 0.5f)
             m_nSwimState = SWIM_BREAST;
         else
             m_nSwimState = SWIM_IDLE;
@@ -1860,7 +1868,6 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     else if (m_nSwimState != SWIM_CRAWL)
         pPlayerPed->HandleSprintEnergy(false, 1.0f);
 }
-#endif
 
 // .rdata (Android's TweakFloats)
 static const float SWIM_JUMP_LAUNCH_FORCE = 8.0f;
