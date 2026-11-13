@@ -55,6 +55,13 @@
 // hud.cpp's placeholder: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
 void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent);
 
+// (scr2, 2026-11-13) The frame is the original's now: `frame-model.py original` put 1209's zero (in both arms) at
+// LatestCmpFlagResult's and NewX's offset and 1235's at NewZ's, so the original's temp_float was more than one
+// variable; holding 1209's zero in NewX gives every slot the original's (temp_float is then 1235's alone). Only 1289's
+// squaring is left (2 bytes): the commute log has x's square at hash 103.fcb0 ($1356) against y's 103.1270 ($1414),
+// and x needs 9 more symbol numbers ahead of it (9 unused valued ints give the original's order). Getter/member
+// swaps for the pools, Android's compare forms (all eight together move x by -32), 1289 without vecDiff2D or with
+// constructors, and the declaration order change nothing or too little.
 // (scr, 2026-11-13) Unused-locals screen: 10 or more unused valued ints at the top fix 1289's squaring (normalised
 // instructions 5 -> 0) but none of the slots below; Android's declarations are already all here.
 // Android's, with PC's changes: 1263 doesn't test the index for -1, 1283 records CurrCommand and clears space at
@@ -158,14 +165,14 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
             &Node2, &Orientation, *(float *)&ScriptParams[3], *(float *)&ScriptParams[4], true, true, false);
         if (Node1.IsEmpty())
         {
-            temp_float = 0.0f;
-            ScriptParams[0] = *(Int32 *)&temp_float;
-            ScriptParams[1] = *(Int32 *)&temp_float;
-            ScriptParams[2] = *(Int32 *)&temp_float;
-            ScriptParams[3] = *(Int32 *)&temp_float;
-            ScriptParams[4] = *(Int32 *)&temp_float;
-            ScriptParams[5] = *(Int32 *)&temp_float;
-            ScriptParams[6] = *(Int32 *)&temp_float;
+            NewX = 0.0f;
+            ScriptParams[0] = *(Int32 *)&NewX;
+            ScriptParams[1] = *(Int32 *)&NewX;
+            ScriptParams[2] = *(Int32 *)&NewX;
+            ScriptParams[3] = *(Int32 *)&NewX;
+            ScriptParams[4] = *(Int32 *)&NewX;
+            ScriptParams[5] = *(Int32 *)&NewX;
+            ScriptParams[6] = *(Int32 *)&NewX;
             LatestCmpFlagResult = false;
         }
         else
@@ -186,14 +193,14 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
             }
             else
             {
-                temp_float = 0.0f;
-                ScriptParams[0] = *(Int32 *)&temp_float;
-                ScriptParams[1] = *(Int32 *)&temp_float;
-                ScriptParams[2] = *(Int32 *)&temp_float;
-                ScriptParams[3] = *(Int32 *)&temp_float;
-                ScriptParams[4] = *(Int32 *)&temp_float;
-                ScriptParams[5] = *(Int32 *)&temp_float;
-                ScriptParams[6] = *(Int32 *)&temp_float;
+                NewX = 0.0f;
+                ScriptParams[0] = *(Int32 *)&NewX;
+                ScriptParams[1] = *(Int32 *)&NewX;
+                ScriptParams[2] = *(Int32 *)&NewX;
+                ScriptParams[3] = *(Int32 *)&NewX;
+                ScriptParams[4] = *(Int32 *)&NewX;
+                ScriptParams[5] = *(Int32 *)&NewX;
+                ScriptParams[6] = *(Int32 *)&NewX;
                 LatestCmpFlagResult = false;
             }
         }

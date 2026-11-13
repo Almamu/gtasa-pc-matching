@@ -511,10 +511,6 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     return -1;
 }
 
-#ifdef NONMATCHING
-// Android's, the same size as the original's. Only SET_OBJECT_COORDINATES's registers are off: the original loads
-// the object's index into edx, then z and y into edx and ecx before x, and keeps y in ecx for FindGroundZForCoord. cl
-// keeps x there instead, whatever the order of the reads, and the loop alignment of IS_CAR_IN_AIR_PROPER moves with it
 Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -628,21 +624,18 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
     case 443:  // COMMAND_GET_OBJECT_COORDINATES
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        {
-            const CVector &ObjPos = pObj->GetPosition();
-            Int32 x = *(Int32 *)&ObjPos.x, y = *(Int32 *)&ObjPos.y, z = *(Int32 *)&ObjPos.z;
-            ScriptParams[0] = x;
-            ScriptParams[1] = y;
-            ScriptParams[2] = z;
-        }
+        TempCoors = pObj->GetPosition();
+        ScriptParams[0] = *(Int32 *)&TempCoors.x;
+        ScriptParams[1] = *(Int32 *)&TempCoors.y;
+        ScriptParams[2] = *(Int32 *)&TempCoors.z;
         StoreParameters(3);
         return 0;
     case 444:  // COMMAND_SET_OBJECT_COORDINATES
         CollectParameters(4);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        NewZ = *(float *)&ScriptParams[3];
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         pObj->Teleport(CVector(NewX, NewY, NewZ), false);
@@ -865,4 +858,3 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
     }
     return -1;
 }
-#endif

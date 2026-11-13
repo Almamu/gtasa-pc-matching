@@ -95,7 +95,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 465aa0,src/Game/Control/script.cpp,?ShutdownThisScript@CRunningScript@@QAEXXZ,matching,384,90,837cf0,32,cc,837cf0
 465c20,src/Game/Control/script.cpp,?GivePedScriptedTask@CRunningScript@@QAEXHPAVCTask@@H@Z,matching,576,90,837d10,32,cc,837d10
 465e60,src/Game/Control/script.cpp,?ProcessCommands0To99@CRunningScript@@QAECH@Z,matching,3968,90,837d30,32,cc,837d30
-466de0,src/Game/Control/script.cpp,?ProcessCommands100To199@CRunningScript@@QAECH@Z,nonmatching,5904,90,837d50,64,cc,837d50
+466de0,src/Game/Control/script.cpp,?ProcessCommands100To199@CRunningScript@@QAECH@Z,matching,5904,90,837d50,64,cc,837d50
 4684f0,src/Game/Control/script.cpp,?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,matching,112,90,837d90,32,cc,837d90
 468560,src/Game/Control/script.cpp,?Process@CMissionCleanup@@QAEXXZ,matching,2032,90,,,,
 468d50,src/Game/Control/script.cpp,?Init@CTheScripts@@SAXXZ,matching,1600,90,,,,
