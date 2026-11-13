@@ -18,3 +18,13 @@ come before the cosine's `fld` as in the original (match). `ProcessBoatControl` 
 TurnResistance.x's `Pow` call was one such pseudo-instruction; two arithmetic brackets (`1 / (1 + (1000 * x * x))`,
 `((x * r) - x)`) put the break where the original's is and fixed two scheduling spots at once (16 -> 4 bytes). The
 log's `sched node` lines show each `#615`, and a region's last node shows where it ends.
+
+More matches the same way (schd): `CDarkel::DrawMessages` (43cec0), one pseudo-instruction fewer before the kills
+line with the y scale written `(RsGlobal.screenHeight / 448.0f)` instead of `HUD_Y(1.0f)` (the macro's own brackets
+are invisible to bracket searches); `AddAudioEvent` (506800), Log10's argument `(x * 0.75f / 20.0f) + 0.25` instead
+of `(x * 0.75f / 20.0f + 0.25)`, one pair moved; `CLines::RenderLineWithClipping` (6ff4f0), brackets on two of the
+start position's products (any two of the start's coordinates, not one, three or six: the place counts, not only the
+number). Search pairs of bracket changes (one removed and one added, or two added) and macro uses written out without
+their outer brackets; scripts in `/home/owner/.cache/gtasa-pc/helpers/schd/` (capscan.py lists drafts with capped
+regions, pairs.py and macx.py search a line range). Not everything near a capped region is this: SphereCastVersusVsPoly
+(415cf0) doesn't move with the count.
