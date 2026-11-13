@@ -27,3 +27,17 @@ the function's other guard rows have.
 **Try:** compare a Camera.cpp draft without `/DNONMATCHING` (a copy of the function outside the `#ifdef`) before
 counting it done. If HeliChaseCam flips after a change above line 9100, move gHCM's `extern` so its number is 7-19 again
 (`python3 tools/il-dump.py src/Game/Core/Camera.cpp --function '?Process_DW_HeliChaseCam@CCam@@QAE_N_N@Z'`).
+
+**Later (hc1, 2026-11-13):** a flip with two header changes in (Ped.h's `sub_5DF000`, PedIntelligence.h's
+`GetMaxNumVehiclesInRange`), "either alone leaves it", looked like a second symbol's crossing. It wasn't: gHCM was at
+19 on main by then, not 14 (five header symbols had come in since it was placed), and the second change made it 20,
+let go after the constant 20 instead of before it. Read its number with `il-dump.py` before looking for anything else.
+It's now ahead of `ACQUIRED_FREEAIM_STATIC_LIM_A`, at 13, with room for 6 more and 6 fewer symbols ahead of it.
+
+gHandShaker's bucket does have a say, though not in that flip: with N declarations ahead of the whole file (which move
+both), HeliChaseCam also matches with gHCM at 23-30 while gHandShaker is at 0-7, outside the window above, which was
+measured with pads just ahead of gHCM's `extern` (gHandShaker still).
+
+To sweep without editing the file: `try-func.py ... --flags '/FIZ:<a file of N declarations>'`. The forced include
+counts as one symbol itself, so N lines move everything by N + 1. Don't sweep after a build that didn't match:
+try-func then compares against that build.

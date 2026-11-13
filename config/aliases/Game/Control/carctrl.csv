@@ -7,6 +7,7 @@ name,label
 ??MCNodeAddress@@QBE_NABV0@@Z,sub_420980
 ??_7CEventAcquaintancePedHate@@6B@,_ZTV25CEventAcquaintancePedHate
 ??_C@_03CCIEDIJN@van?$AA@,unk_858ee0
+??_C@_0CI@OCCGDKOL@tell?5Obbe?5it?5happened?5again?5?$CFd?1?$CF@,aTellObbeItHapp
 ??_ECEventAcquaintancePedHate@@UAEPAXI@Z,??_GCEventAcquaintancePedHate@@UAEPAXI@Z
 ??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
 ?Abs@CMaths@@SAMM@Z,_ZN6CMaths3AbsEf
@@ -34,6 +35,7 @@ name,label
 ?DoTrainGenerationAndRemoval@CTrain@@SAXXZ,_ZN6CTrain27DoTrainGenerationAndRemovalEv
 ?DragCarToPoint@CCarCtrl@@SAXPAVCVehicle@@PAVCVector@@@Z,sub_42ec90
 ?EmptyNodeAddress@@3VCNodeAddress@@A,EmptyNodeAddress
+?Find2NodesForCarCreation@CPathFind@@QAEXVCVector@@PAVCNodeAddress@@1_N@Z,sub_452090
 ?FindGroundZForCoord@CWorld@@SAMMM@Z,_ZN6CWorld19FindGroundZForCoordEff
 ?FindLinkBetweenNodes@CPathFind@@QAE?AVCLinkAddress@@VCNodeAddress@@0@Z,sub_451350
 ?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42b470
@@ -142,6 +144,7 @@ name,label
 ?TestCollisionBetween2MovingRects@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,sub_425b30
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
+?ThisNodeWillLeadIntoADeadEnd@CPathFind@@QAE_NPAVCPathNode@@0@Z,sub_44d310
 ?TimeNextMadDriverChaseCreated@CCarCtrl@@2MA,_ZN8CCarCtrl29TimeNextMadDriverChaseCreatedE
 ?UpdateStatEnteringVehicle@CPed@@QAEXXZ,nullsub_42
 ?WeaveThroughCarsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@PAVCPhysical@@MMMMPAM3@Z,sub_42d680
@@ -156,6 +159,7 @@ name,label
 ?bUseCarAI@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording9bUseCarAIE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gFireManager@@3VCFireManager@@A,gFireManager
+?gString@@3PADA,gString
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
 ?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
 ?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
@@ -170,6 +174,7 @@ name,label
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bDontCreateRandomCops@CPopulation@@2_NA,_ZN11CPopulation23m_bDontCreateRandomCopsE
 ?m_bDontCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bDontCreateRandomGangMembersE
+?m_bMoreCarsAndFewerPeds@CPopulation@@2_NA,unk_c0fcb5
 ?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
@@ -351,3 +356,4 @@ __real@c0a00000,unk_858fc8
 __real@c1200000,unk_859004
 __real@c1400000,unk_858fd4
 __real@c2c80000,unk_859014
+_sprintf,sprintf

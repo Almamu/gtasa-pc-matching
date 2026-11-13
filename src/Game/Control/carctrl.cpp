@@ -2983,14 +2983,9 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
     FireHeliRocketsAtTarget(pVeh, FindPlayerEntity(-1));
 }
 
-// A draft, kept outside NONMATCHING: GenerateOneEmergencyServicesCar's stack slots match only with it compiled.
-// Register allocation: the original keeps the chosen CurrentNode in ebp before the loop (this, esi) and stores
-// CurrentNode = NewNode to its stack slot at the loop's end where this goes through esi; the sequence loop's counters
-// are reloaded in another order. The speed test joins the big-road condition, so `= true` is stored after its compare
-// as in the original. Tried: declaration orders and scopes of the nodes and counters. With three more valued locals
-// (dummy `int x = 0; x++;`) only CurrentNode's register (esi for the original's ebp) and the loop's end differ.
-// With pathfind.h's bracketed GetCoorsX/Y: 1045 bytes off, 504 with those three locals (1, 2 and 4-7 change nothing).
-// Also tried (2026-11-12): a parentheses search with product terms and comparisons (nr2/pg3.py): no change.
+// The speed test joins the big-road condition, so `= true` is stored after its compare as in the original, where
+// Android assigns the comparison's result. DistanceAlongRoad is zeroed where it's declared (the original stores it at
+// the function's top), where Android zeroes it ahead of the loop.
 bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
                                          bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
                                          CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
@@ -3030,12 +3025,7 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
             {
                 CCarPathLink *pLink = ThePaths.FindLinkPointer(FirstLink);
                 if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) &&
-#ifdef NONMATCHING
                     (pLink->GetCoors() - Center).Magnitude2D() < 40.0f &&
-#else
-                    // CCarPathLink::GetCoors() is declared only in the draft build (pathfind.h)
-                    (CVector(pLink->GetCoorsX(), pLink->GetCoorsY(), 0.0f) - Center).Magnitude2D() < 40.0f &&
-#endif
                     pNNode->Speed >= 2)
                 {
                     CPopulation::m_bMoreCarsAndFewerPeds = true;
@@ -3213,8 +3203,10 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
             }
 
             DistanceAlongRoad += (pNewNode->GetCoors() - pCurrentNode->GetCoors()).Magnitude2D();
-            CurrentNode = NewNode;
+            // FAKEMATCH (#2129): Android has `CurrentNode = NewNode;` first. NewNode then lives past the copy, the two
+            // can't share ebp, and CurrentNode gets esi and an extra copy at the loop's end
             aNodesFoundSoFar[NodesFoundSoFar++] = NewNode;
+            CurrentNode = NewNode;
         }
     }
     return false;
