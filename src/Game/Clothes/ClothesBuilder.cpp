@@ -1402,7 +1402,8 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     if (txd != -1)
     {
         CStreaming::LoadAllRequestedModels(true);
-        // FAKEMATCH (#795): two statements for the registers
+        // two statements (#795): in the allocator's log only a named variable gives the first texture a range of its
+        // own, which takes esi and leaves txd edi, as the original has them (one statement gives txd esi)
         pTexture = GetFirstTexture(CTxdStore::GetTxd(txd));
         pTexture = CopyTexture(pTexture);
         CStreaming::RemoveModel(txd + RESOURCE_ID_TXD);
