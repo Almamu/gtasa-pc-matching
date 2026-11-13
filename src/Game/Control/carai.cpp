@@ -528,6 +528,10 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
     }
 }
 
+// (ddiff, 2026-11-13) Android declares the same locals (it only leaves StuckDur and DesiredMultiplier uninitialised,
+// the same code for scalars), and no same-file helper inlined here differs, so the 7-unused-locals hit (48 -> 22
+// normalised instructions) has no Android cause. `CVector TargetCoors; TargetCoors = ...;` gives 42 but more stack
+// offsets (95 -> 182).
 // A draft, compiled outside NONMATCHING as it is what emits this file's copies at 41bd20-41bf50 and 41cc30. Its asm is
 // still what's linked.
 // Same size and instructions as the original (0x2d70 bytes), 139 bytes off, all in the Sqrt distances of the
