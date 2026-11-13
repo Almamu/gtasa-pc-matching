@@ -123,6 +123,13 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
 // (dec / jne) where the original keeps TriIdx counting up against numTriPlants (re-read from its slot) and steps three
 // pointers by 0x5c, which is most of the 0x33 bytes it's short by. No change from: v1-v3 through pCurrTriPlant, any mix
 // of the two forms, or the three written into GenPointInTriangle's call without locals
+// (free3, 2026-11-13) 154 sequence-diff instructions. The original's loop end is `mov eax, 5Ch; add edx, eax; add
+// ecx, eax; add esi, eax; inc ebx` with TriIdx reloaded from [esp+1c] and compared against numTriPlants read again
+// from its slot: three induction pointers (pCurrTriPlant/v1 in esi, v2 and v3 in two slots, passed straight to
+// GenPointInTriangle) and an index that cl didn't turn into a count-down. Ours makes one pointer at center.z, leas v2
+// and v3 inside the inner loop and counts down. Same bytes for: v1-v3 and pCurrTriPlant declared at function scope,
+// v1-v3 ahead of pCurrTriPlant, `triPlants + TriIdx` for v2/v3, uint32 TriIdx. An int16/uint16 TriIdx keeps the
+// index counting up in a slot (115 instructions) but drops the pointers for `imul eax, 5Ch`, so it isn't the form.
 RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants, RpAtomic **plantModelsTab,
                                      RwMatrix *pLTM)
 {

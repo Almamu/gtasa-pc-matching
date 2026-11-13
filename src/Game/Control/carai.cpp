@@ -650,6 +650,14 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
 // (2026-11-11): valued-int-locals counts 1-11 (87 bytes at best, with 7), each of Android's differing lines on its own,
 // each of the 27 Sqrt sums with parentheses round either product, both or the whole (none moved it), and leaving out
 // the file's other draft.
+// (free3, 2026-11-13) The commute log settles the pairing: each squared difference is a `mul` of two `paren (sub ...)`
+// trees whose only difference is the GetPosition() reference temporary ($T...$2651 vs $T...$2647 at line 700), so
+// which copy goes first is the 16-bit hash of those numbers. T1's initialised-dummy probe (1-8 `float fDummyN = 0.0f;`
+// after the declarations: 136/112/114/140/122/98/82/87 bytes, 168/153/115/118/283/150/88/84 sequence-diff
+// instructions against 101) flips the sites independently, with no period: 8 fixes the first two mission cases
+// (41dbe6, 41dd0f) and breaks others, and no count fixes every site. The original's temporaries differ BETWEEN the
+// sites (an inline call more or fewer somewhere in the switch), not ahead of them all. The spill-slot differences
+// (41e7bf, 41f4ef...) are the same pointers' slots and follow the pairing.
 void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 {
     float Distance, Vel;

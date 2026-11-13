@@ -60,7 +60,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5400d0,src/Game/Core/Pad.cpp,?GetExitVehicle@CPad@@QAEEXZ,matching,80,90,,,,
 540120,src/Game/Core/Pad.cpp,?ExitVehicleJustDown@CPad@@QAE_NXZ,matching,96,90,,,,
 540180,src/Game/Core/Pad.cpp,?GetWeapon@CPad@@QAEHPAVCPlayerPed@@@Z,matching,208,90,,,,
-540250,src/Game/Core/Pad.cpp,?WeaponJustDown@CPad@@QAEEPAVCPlayerPed@@@Z,matching,240,90,,,,
+540250,src/Game/Core/Pad.cpp,?WeaponJustDown@CPad@@QAE_NPAVCPlayerPed@@@Z,matching,240,90,,,,
 540340,src/Game/Core/Pad.cpp,?GetMeleeAttack@CPad@@QAEC_N@Z,matching,80,90,,,,
 540390,src/Game/Core/Pad.cpp,?MeleeAttackJustDown@CPad@@QAEC_N@Z,matching,96,90,,,,
 5403f0,src/Game/Core/Pad.cpp,?GetAccelerate@CPad@@QAEFXZ,matching,80,90,,,,

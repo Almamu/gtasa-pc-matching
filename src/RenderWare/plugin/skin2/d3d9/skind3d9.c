@@ -60,6 +60,18 @@ SkinGlobals _rpSkinGlobals;
    keep the hierarchy test's zero in ebp and give each of the three loops its own epilogue; cl 13 pushes ebp and esi
    after the first test, uses ebx for the zero and lays the locals out in another order
    (`*renderwares-compiler-saves-registers-and-returns-differently*`). The flow is the same */
+/* (free3, 2026-11-13) 218 -> 78 sequence-diff instructions (504 -> 502 bytes), four forms read off the original:
+   hierarchy->pMatrixArray is read into a slot after the no-matrices test fails and BEFORE the local-space test
+   (mov edx, [edi+8] ahead of `test ah, 40h`), so it is a local of the else, with the local-space test nested in it;
+   the no-matrices arm reads pNodeInfo into esi ahead of _rwD3D9VSGetInverseWorldMatrix (a local) and stores a zero to
+   temmatrix's flags word (mov [esp+60h], ebp, temmatrix at 54h as the multiplies' leas put it), so
+   `temmatrix.flags = 0;`; and the shader constants are written through one biased induction pointer with i kept in
+   memory, which `&shaderConstantPtr[i * 3]` gives and `shaderConstantPtr += 3;` doesn't. Left: the bias (VC6 picks
+   +8 for ours, the original +28h, so its stores are [esi-28h]..[esi+4] in order), and ours spills nodeInfo to a slot
+   (frame 0xc8 against 0xc4) where the original walks &nodeInfo[0].pFrame in ebx straight from esi. Per-row
+   `(_dst)++` in the macro gives the order but steps the pointer each row (149). The bias is the offset of the second or
+   third store the macro writes (+28h with the rows reversed, 143), but no order tried gives both +28h and the
+   original's ascending stores (symptom 2026-11-13-1821-vc6-a-biased-*). */
 void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *atomic, RpSkin *skin)
 {
     RpHAnimHierarchy *hierarchy = RPSKINATOMICGETDATA(atomic)->hierarchy;
@@ -83,38 +95,43 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
 
         if (hierarchy->flags & rpHANIMHIERARCHYNOMATRICES)
         {
+            RpHAnimNodeInfo *nodeInfo = hierarchy->pNodeInfo;
+
+            temmatrix.flags = 0;
             _rwD3D9VSGetInverseWorldMatrix(&inverseWorld);
 
             for (i = 0; i < hierarchy->numNodes; i++)
             {
-                RwMatrixMultiply(&temmatrix, &skinToBone[i], RwFrameGetLTM(hierarchy->pNodeInfo[i].pFrame));
+                RwMatrixMultiply(&temmatrix, &skinToBone[i], RwFrameGetLTM(nodeInfo[i].pFrame));
                 RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
-                D3D9SKINSETBONEMATRIX(shaderConstantPtr, &result);
-                shaderConstantPtr += 3;
-            }
-        }
-        else if (hierarchy->flags & rpHANIMHIERARCHYLOCALSPACEMATRICES)
-        {
-            for (i = 0; i < hierarchy->numNodes; i++)
-            {
-                RwMatrixMultiply(&result, &skinToBone[i], &hierarchy->pMatrixArray[i]);
-
-                D3D9SKINSETBONEMATRIX(shaderConstantPtr, &result);
-                shaderConstantPtr += 3;
+                D3D9SKINSETBONEMATRIX(&shaderConstantPtr[i * 3], &result);
             }
         }
         else
         {
-            _rwD3D9VSGetInverseWorldMatrix(&inverseWorld);
+            RwMatrix *matrixArray = hierarchy->pMatrixArray;
 
-            for (i = 0; i < hierarchy->numNodes; i++)
+            if (hierarchy->flags & rpHANIMHIERARCHYLOCALSPACEMATRICES)
             {
-                RwMatrixMultiply(&temmatrix, &skinToBone[i], &hierarchy->pMatrixArray[i]);
-                RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
+                for (i = 0; i < hierarchy->numNodes; i++)
+                {
+                    RwMatrixMultiply(&result, &skinToBone[i], &matrixArray[i]);
 
-                D3D9SKINSETBONEMATRIX(shaderConstantPtr, &result);
-                shaderConstantPtr += 3;
+                    D3D9SKINSETBONEMATRIX(&shaderConstantPtr[i * 3], &result);
+                }
+            }
+            else
+            {
+                _rwD3D9VSGetInverseWorldMatrix(&inverseWorld);
+
+                for (i = 0; i < hierarchy->numNodes; i++)
+                {
+                    RwMatrixMultiply(&temmatrix, &skinToBone[i], &matrixArray[i]);
+                    RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
+
+                    D3D9SKINSETBONEMATRIX(&shaderConstantPtr[i * 3], &result);
+                }
             }
         }
     }

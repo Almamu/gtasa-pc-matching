@@ -6,7 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6857c0,src/Game/Task/TaskPlayer.cpp,?GetTaskType@CTaskSimplePlayerOnFoot@@UBEHXZ,matching,16,90,,,,
 6857d0,src/Game/Task/TaskPlayer.cpp,??1CTaskSimplePlayerOnFoot@@UAE@XZ,matching,16,90,,,,
 6857e0,src/Game/Task/TaskPlayer.cpp,?MakeAbortable@CTaskSimplePlayerOnFoot@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,448,90,,,,
-6859a0,src/Game/Task/TaskPlayer.cpp,?ProcessPlayerWeapon@CTaskSimplePlayerOnFoot@@QAEXPAVCPlayerPed@@@Z,nonmatching,6432,90,846b30,176,cc,846b30
+6859a0,src/Game/Task/TaskPlayer.cpp,?ProcessPlayerWeapon@CTaskSimplePlayerOnFoot@@QAEXPAVCPlayerPed@@@Z,matching,6432,90,846b30,176,cc,846b30
 6872c0,src/Game/Task/TaskPlayer.cpp,?PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z,matching,624,90,,,,
 687530,src/Game/Task/TaskPlayer.cpp,?PlayerControlFighter@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z,matching,1776,90,,,,
 687c20,src/Game/Task/TaskPlayer.cpp,?PlayerControlZeldaWeapon@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z,matching,784,90,,,,

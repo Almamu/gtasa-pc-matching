@@ -16,7 +16,13 @@
    is laid out differently. Scaling by nArea and 1 / nArea directly, nArea after rpSpan, initialised declarations and
    the reciprocal kept in nArea don't change it (rwp2a).
    RwImageResample: with rwplcore.h's RwRealToFixed and RwRGBAFromRwRGBAReal it's 0x40a bytes against 0x420, its frame
-   0x6c against 0x70 and the registers of the first loads differ. */
+   0x6c against 0x70 and the registers of the first loads differ.
+   (free3, 2026-11-13) 190 sequence-diff instructions. Both hoist the inlined GetAvgPixel's nArea out of the inner loop
+   (fild/fmul/fstp once per row), but the original then copies it through edx twice per pixel: into a slot of its own
+   just ahead of the first GetSpan call (mov [esp+5ch], edx between the pushes) and, in the one-row arm, into [esp+20h]
+   which that arm's RwRGBARealScale reads (fld [esp+20h]); ours reads the hoisted slot directly. It also reloads
+   srcImage from its argument slot for every call where ours keeps it in edx. `nScale = nArea;` and
+   `nScale = rwFIXEDTOREAL(nPos - _nYStart);` ahead of the arms' scales are propagated away (185). */
 static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixed _nEndX, RwFixed _nY,
                                  RwRGBAReal *_rrpCol)
 {

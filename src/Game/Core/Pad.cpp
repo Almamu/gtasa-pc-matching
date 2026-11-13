@@ -1479,7 +1479,7 @@ Int32 CPad::GetWeapon(CPlayerPed *pPed)
     return Fire;
 }
 
-Bool8 CPad::WeaponJustDown(CPlayerPed *pPed)
+bool CPad::WeaponJustDown(CPlayerPed *pPed)
 {
     if (DisablePlayerControls)
         return false;

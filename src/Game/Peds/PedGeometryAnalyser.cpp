@@ -186,6 +186,14 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // (ch17, 2026-11-13) The height test reads a constant of the file, not the 6.0f literal: 86c6a8, right after
 // ms_fTargetRange (86c69c), ms_fInAirOffset (86c6a0) and ms_fClearTargetSearchDistance (86c6a4). Android folds it and
 // has no name for it, so it's a placeholder, defined here while only the draft reads it.
+// (free3, 2026-11-13) 2487 -> 2265 bytes. The FLT_MAX bounds are immediates stored straight into bbmin's and bbmax's
+// members z, y, x (no temporary), which is a chained assignment, not Android's CVector(...) copies. What's left is
+// mostly the twelve Min/Max updates: the original stores in BOTH outcomes (`jp L; fstp st(0); fld [bbmin.x]; L: fstp
+// [bbmin.x]`), where CMaths::Min's `?:` lets cl turn `x = Min(x, v)` into a conditional store. A Min/Max written as
+// `if (a < b) return a; return b;` gives exactly the original's code (411 bytes left, bbmin in the original's slot,
+// then a commuted lea and the corners' float order), but that body in Maths.h breaks matched functions elsewhere,
+// and the `?:`, swapped-operand, MIN/MAX-macro and reference-returning forms all make the conditional store. So the
+// original's update here is some other inline (a box-extending helper?) that nothing else in the binary shows yet.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
@@ -223,8 +231,8 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
             CVector sphere_min, sphere_max;
             int i;
 
-            bbmin = CVector(FLT_MAX, FLT_MAX, FLT_MAX);
-            bbmax = CVector(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+            bbmin.x = bbmin.y = bbmin.z = FLT_MAX;
+            bbmax.x = bbmax.y = bbmax.z = -FLT_MAX;
 
             for (i = 0; i < pColData->m_nNoOfBoxes; i++)
             {

@@ -1210,6 +1210,9 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // condition put ahead of the GETIN branch's test gives the original's registers, so that's where the next try lies. It's
 // in config/rewritten.csv (651888-65188d), so it's --equivalent once the rest matches. The bike branch's fBlendDelta
 // is set to 0 in a last else, as the original stores it after the failed GETIN tests.
+// (free3, 2026-11-13) The allocator log has pAnim (prio 30, order 132) coloured while only ebx is free and `this`
+// (prio -20) left with ebp; the original has them the other way round. Splitting the RF/RR door test into two arms
+// (S1, more `this` references) is worse: 359 -> 365 sequence-diff instructions.
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
 {
     CVector vecOffset;

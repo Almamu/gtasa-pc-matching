@@ -4563,6 +4563,11 @@ static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): A
 // first (`fld / fchs / fmul attack`), where every form tried here negates the product (-f * ..., (-f) * ...,
 // attack * -f). Not read statement by statement yet: the HeliMinimumTilt blocks, the cheat's control block and the
 // stall and form lift section (its Max/Min calls schedule an `add esp, 4` differently).
+// (free3, 2026-11-13) 124 -> 85 masked sequence-diff instructions (5965 -> 5898 bytes) from the wind tilt forces: the
+// upside-down arm passes `fForceOffset * fAttackLiftMult * step * m_fTurnMass * GetUp()` (operator*(float, CVector),
+// 40fe90, not the vector-first one), and the upright arm negates fForceOffset on its own (`fld / fchs / fmul attack`
+// then a jump into the upside-down arm's tail), as `(-fForceOffset) * ...` gives. Left in that tail: the upright
+// arm multiplies m_fTurnMass before the jump where the original does it after the time step, in the shared tail.
 // PC's differs from Android's: the pitch is negated with the joystick scaling (no unary minus in the tail plane's
 // term), the tail plane's 0.001 is applied after the pad test, and pad reads default to 0 before the pad test (the
 // original stores 0 before the `je`).
@@ -4926,12 +4931,12 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             vecTempUp.Normalise();
             fForceOffset = MIN(pFlyingHandling->fFormLiftMult,
                                MAX(-pFlyingHandling->fFormLiftMult, DotProduct(GetMatrix().GetRight(), vecTempUp)));
-            ApplyTurnForce(-fForceOffset * pFlyingHandling->fAttackLiftMult * m_fTurnMass * CTimer::GetTimeStep() *
+            ApplyTurnForce((-fForceOffset) * pFlyingHandling->fAttackLiftMult * CTimer::GetTimeStep() * m_fTurnMass *
                                GetMatrix().GetUp(),
                            GetMatrix().GetRight() + vecCOM);
             fForceOffset = MIN(pFlyingHandling->fFormLiftMult,
                                MAX(-pFlyingHandling->fFormLiftMult, DotProduct(GetMatrix().GetForward(), vecTempUp)));
-            ApplyTurnForce(-fForceOffset * pFlyingHandling->fAttackLiftMult * m_fTurnMass * CTimer::GetTimeStep() *
+            ApplyTurnForce((-fForceOffset) * pFlyingHandling->fAttackLiftMult * CTimer::GetTimeStep() * m_fTurnMass *
                                GetMatrix().GetUp(),
                            GetMatrix().GetForward() + vecCOM);
         }
@@ -4939,13 +4944,13 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         {
             fForceOffset =
                 GetMatrix().GetRight().z < 0.0f ? pFlyingHandling->fFormLiftMult : -pFlyingHandling->fFormLiftMult;
-            ApplyTurnForce(GetMatrix().GetUp() *
-                               (pFlyingHandling->fAttackLiftMult * fForceOffset * m_fTurnMass * CTimer::GetTimeStep()),
+            ApplyTurnForce(fForceOffset * pFlyingHandling->fAttackLiftMult * CTimer::GetTimeStep() * m_fTurnMass *
+                               GetMatrix().GetUp(),
                            GetMatrix().GetRight() + vecCOM);
             fForceOffset =
                 GetMatrix().GetForward().z < 0.0f ? pFlyingHandling->fFormLiftMult : -pFlyingHandling->fFormLiftMult;
-            ApplyTurnForce(GetMatrix().GetUp() *
-                               (pFlyingHandling->fAttackLiftMult * fForceOffset * m_fTurnMass * CTimer::GetTimeStep()),
+            ApplyTurnForce(fForceOffset * pFlyingHandling->fAttackLiftMult * CTimer::GetTimeStep() * m_fTurnMass *
+                               GetMatrix().GetUp(),
                            GetMatrix().GetForward() + vecCOM);
         }
 
