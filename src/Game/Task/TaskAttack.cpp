@@ -1461,6 +1461,12 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // register goes. Declared after the test, as here, pPed is at 31 and everything else is the original's. Four end
 // forms with the declaration first (the store and return in the target arm too, or in every arm with an else) leave
 // pPed at 44 or 48.
+// (ch23, 2026-11-13) Generated variants, one change each, on this form (12 differing instructions of a sequence
+// diff) and on the one with currentCombo declared ahead of the chainsaw test (118, the zero register in edi and
+// pPed in ebp): 63 comparisons turned round, 8 if/else with the arms swapped, 8 float literals as doubles, the
+// 6 getter and member swaps that compile (pPed->m_pRwObject as GetRwObject() moves both, 19 and 124), and ch20's
+// 7 splits again on the second form. Nothing comes under 12 on this one; the second form's best is the block
+// loop test's `||` as an else-if chain (100), which leaves pPed in ebp.
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
