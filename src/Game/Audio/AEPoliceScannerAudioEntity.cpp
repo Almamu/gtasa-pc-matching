@@ -121,16 +121,11 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayT
     }
 }
 
-#ifdef NONMATCHING
-// 23 bytes differ: the original keeps its one tail call of FinishedPlayingScannerDialogue at the top of the last case, and this has
-// it after that case's other arm. The case tests in either order, an early return or break and a test of the stop flag either
-// way round were tried, and the rest is the same.
-// Tried (n4a): a return for each break (all 8), WAITING_TO_PLAY in four forms with the last case in seven (Finished
-// first, with && or nested, an early return or break, the time test inverted), and all 24 case orders with two last-
-// case forms. With Finished first, WAITING_TO_PLAY's copy survives instead (111 bytes).
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change (3).
+// The four FinishedPlayingScannerDialogue tail calls are cross-jumped into the last case's, which the original keeps at
+// the top of that case (blk2, block-layout log). Which copy survives follows how each arm reaches the switch's end: with
+// Android's else-if arms cl kept the waiting-to-play case's copy (`merge tail ... -> L79057@157`); with the two stop
+// tests as `{ ...; break; }` and the loading case's two tests joined by `||`, it keeps the last case's
+// (`... -> L79053@171`), and the function matches. Either change alone isn't enough.
 void CAEPoliceScannerAudioEntity::Service()
 {
     if (TheCamera.m_WideScreenOn)
@@ -145,17 +140,18 @@ void CAEPoliceScannerAudioEntity::Service()
     case AE_PS_PLAYING:
         return;
     case AE_PS_LOADING:
-        if (CTimer::GetTimeInMilliseconds() > s_nAbortPlaybackTime)
-            FinishedPlayingScannerDialogue();
-        else if (s_bStoppingScanner)
+        if (CTimer::GetTimeInMilliseconds() > s_nAbortPlaybackTime || s_bStoppingScanner)
             FinishedPlayingScannerDialogue();
         else
             LoadSlots();
         break;
     case AE_PS_WAITING_TO_PLAY:
         if (s_bStoppingScanner)
+        {
             FinishedPlayingScannerDialogue();
-        else if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
+            break;
+        }
+        if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
         {
             s_fVolumeOffset = CAEVehicleAudioEntity::s_pPlayerAttachedForRadio ? 0.0f : unk_8c815c;
             AudioEngine.ReportFrontendAudioEvent(49, s_fVolumeOffset + unk_b61d54, 1.0f);
@@ -165,23 +161,22 @@ void CAEPoliceScannerAudioEntity::Service()
         }
         break;
     case AE_PS_WAITING_TO_PLAY_SPEECH:
-        if (!s_bStoppingScanner)
+        if (s_bStoppingScanner)
         {
-            if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
+            FinishedPlayingScannerDialogue();
+            break;
+        }
+        if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
+        {
+            if (s_pPSControlling)
             {
-                if (s_pPSControlling)
-                {
-                    s_nScannerPlaybackState = AE_PS_PLAYING;
-                    s_pPSControlling->PlayLoadedDialogue();
-                }
+                s_nScannerPlaybackState = AE_PS_PLAYING;
+                s_pPSControlling->PlayLoadedDialogue();
             }
         }
-        else
-            FinishedPlayingScannerDialogue();
         break;
     }
 }
-#endif
 
 void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(tScannerSlot *pCrimeSlots, tScannerSlot *pLastSeenSlots)
 {

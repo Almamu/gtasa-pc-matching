@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+744d50,src/Game/win/osw.cpp,?GetAltJustDown@CPad@@QAE_NXZ,matching,64,90,,,,
+744d90,src/Game/win/osw.cpp,?GetTabJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
 744db0,src/Game/win/osw.cpp,?IsActive@CLoadingScreen@@SA_NXZ,matching,16,90,,,,
 744dd0,src/Game/win/osw.cpp,?ClearJoyInfo@CJoySticks@@QAEXH@Z,matching,32,90,,,,
 744df0,src/Game/win/osw.cpp,?sub_744DF0@@YAPAUHKEY__@@XZ,matching,176,90,,,,
@@ -83,7 +85,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 747db0,src/Game/win/osw.cpp,?sub_747DB0@@YAXM@Z,matching,256,90,,,,
 747eb0,src/Game/win/osw.cpp,?MainWndProc@@YGJPAUHWND__@@IIJ@Z,nonmatching,1808,90,,,,
 7485c0,src/Game/win/osw.cpp,?diPadInit@@YAXXZ,matching,224,90,,,,
-7486a0,src/Game/win/osw.cpp,?InitApplication@@YAHPAX@Z,nonmatching,112,90,,,,
+7486a0,src/Game/win/osw.cpp,?InitApplication@@YAHPAX@Z,matching,112,90,,,,
 748710,src/Game/win/osw.cpp,_WinMain@16,nonmatching,2064,90,,,,
 855f00,src/Game/win/osw.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 855f20,src/Game/win/osw.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

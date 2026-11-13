@@ -1893,6 +1893,9 @@ void CReplay::Update()
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
+// (ddiff, 2026-11-13) 22 unused locals take it from 546 to 192 normalised instructions without changing ScaleAll's
+// inlining (the logging compiler scores it weighted=111 against inlT=74 either way): the gain is register choice, not
+// the inlining.
 // Draft, reversed from the asm (Android's replay.cpp is empty), with every case in the original's order and the same
 // calls. What differs: the original inlines CMatrix::ScaleAll's two calls in the camera packet (5), where cl calls the
 // out-of-line copy (the logging compiler scores them weighted=111 against inlT=74; ScaleAll's other callers call it

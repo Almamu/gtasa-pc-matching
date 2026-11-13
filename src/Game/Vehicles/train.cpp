@@ -1,7 +1,14 @@
 #include <new>
 // FAKEMATCH (#1204): CreateMissionTrain's and AddNearbyPedAsRandomPassenger's (6f8170) stack slots swap with the count of
-// symbols ahead of them (mod 64), so dummy declarations go here when a header change flips one
-struct TrainPad0;
+// symbols ahead of them (mod 64), so dummy declarations go here when a header change flips one. 6f8170 has a single bad
+// count, and this many puts it about 32 away either way
+struct TrainPad0; struct TrainPad1; struct TrainPad2; struct TrainPad3; struct TrainPad4; struct TrainPad5;
+struct TrainPad6; struct TrainPad7; struct TrainPad8; struct TrainPad9; struct TrainPad10; struct TrainPad11;
+struct TrainPad12; struct TrainPad13; struct TrainPad14; struct TrainPad15; struct TrainPad16; struct TrainPad17;
+struct TrainPad18; struct TrainPad19; struct TrainPad20; struct TrainPad21; struct TrainPad22; struct TrainPad23;
+struct TrainPad24; struct TrainPad25; struct TrainPad26; struct TrainPad27; struct TrainPad28; struct TrainPad29;
+struct TrainPad30; struct TrainPad31; struct TrainPad32; struct TrainPad33; struct TrainPad34; struct TrainPad35;
+struct TrainPad36; struct TrainPad37;
 #include "train.h"
 #include "Heli.h"
 #include "../Collision/ColPoint.h"

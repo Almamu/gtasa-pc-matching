@@ -8,7 +8,8 @@ struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGrou
 struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
 struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
 struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
-struct PedGroupPad35;
+struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
+struct PedGroupPad40; struct PedGroupPad41;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1079,6 +1080,12 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 }
 
 #ifdef NONMATCHING
+// (blk2, 2026-11-13, block-layout log) No `retarget known` line at all for this function: the optimiser never threads
+// bResync here, so all eight unrolled passes keep their `mov al, 1` and the last falls into the test. The original's
+// last pass skips the test, so its optimiser threaded the flag after unrolling. A cut-down copy (loop and flag only)
+// logs no `known` either with `int i` outside, an int or UInt8 flag, the flag set first, `continue`, a counting-down
+// loop, `== false` with a return, an empty then-arm; testing the flag twice gives a `known` line, but for the second
+// test, not the loop.
 // (brt2, 2026-11-12) Also no change: bResync cleared again inside its `if`, `for (bResync = false, i = 0; ...)`, an
 // `else continue;` after the member copy (2 bytes each); the flag the other way round (`bInSync = true`, cleared in
 // the loop, `if (!bInSync)`: 287 bytes), a change count (`nChanged++`, `if (nChanged)`: 617), a do-while (528).

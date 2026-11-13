@@ -371,8 +371,10 @@ __real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
 __real@42c80000,unk_858628
 __real@43200000,unk_858970
+__real@4f800000,unk_858c54
 __real@bed81062,unk_85ad28
 __real@bf000000,unk_858f40
+__real@c0400000,unk_859024
 __real@c0a00000,unk_858fc8
 __real@c0c00000,unk_85a5c0
 __real@c1000000,unk_85b320

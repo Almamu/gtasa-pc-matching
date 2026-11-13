@@ -58,4 +58,11 @@ a value read into a named local earlier, or the other argument order of a call t
 through pointers, count the distinct pointer locations read ahead (mod 4): reading a member through a getter or a
 cached pointer instead, or one load fewer, moves it. Brackets and pads that fix it are still a FAKEMATCH. Not found:
 what C2 compares (the counts point to a hashed key), and the static route was too slow: `C2.DLL` is block-reordered and
-`x86\lowerflt.c` has a single assert.
+`x86\lowerflt.c` has a single assert. Since found (lgil, logged as `commute` lines, decompiling.md "Operand order"): C2 sorts a
+commutative operation's operands by a rank whose low word hashes C2's own per-function symbol numbers, which it gives
+in the order the IL first refers to symbols, from pools of 32 (locals and parameters 1-31, globals 32-63, its own
+temporaries 64-95, more from 128 up), reusing freed numbers. That is rules 2, 3 and 6 above. Corrections: rule 1's
+"global before local" holds only while the locals and parameters fit in 31 numbers (40 float locals put the last at
+`$136`, ahead of any global); "anything through a pointer last" is the float lowering moving a first operand read
+through a pointer behind a direct one, which doesn't happen to a bracketed one; the pointer counts of rule 3 and the
+parity of rule 6 are the pointer's number modulo 4 or 8 in the hash.

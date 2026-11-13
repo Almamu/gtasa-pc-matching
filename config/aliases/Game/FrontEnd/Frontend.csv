@@ -66,6 +66,7 @@ name,label
 ??_C@_0BE@KJBFLPMP@MODELS?2FRONTEN2?4TXD?$AA@,aModelsFronte_0
 ??_C@_0BE@PEEHPKPE@MODELS?1FRONTEN3?4TXD?$AA@,aModelsFronten3
 ??_C@_0BG@BAFIGMAO@MODELS?1FRONTEN_pc?4TXD?$AA@,aModelsFronten_
+??_C@_0BI@LALHNHKE@MPACK?1?1MPACK?$CFd?1?1SCR?4SCM?$AA@,aMpackMpackDScr
 ??_C@_0M@HHNBBCMO@frontend_pc?$AA@,aFrontend_pc
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
@@ -91,6 +92,7 @@ name,label
 ?GetEscapeJustDown@CPad@@QAE_NXZ,_ZN4CPad17GetEscapeJustDownEv
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?GetRightMouseButtonJustDown@CPad@@QAEEXZ,CPlayerControlData__isRMBJustPressed
+?HideAllFrontEndMapBlips@CTheScripts@@2EA,_ZN11CTheScripts23HideAllFrontEndMapBlipsE
 ?IHaveUsedStreamingMemory@CStreaming@@SAXXZ,_ZN10CStreaming24IHaveUsedStreamingMemoryEv
 ?ImGonnaUseStreamingMemory@CStreaming@@SAXXZ,_ZN10CStreaming25ImGonnaUseStreamingMemoryEv
 ?InitializeUtrax@CUserTracksStuff@@QAEXXZ,_ZN16CUserTracksStuff15InitializeUtraxEv
@@ -127,9 +129,11 @@ name,label
 ?bBriefHistoryAllowedToUpdate@@3EA,bBriefHistoryAllowedToUpdate
 ?bInvertLook4Pad@CPad@@2EA,_ZN4CPad15bInvertLook4PadE
 ?bMissionPackGame@CGame@@2EA,_ZN5CGame16bMissionPackGameE
+?bPlayerIsOffTheMap@CTheScripts@@2EA,_ZN11CTheScripts18bPlayerIsOffTheMapE
 ?gString@@3PADA,gString
 ?g_fx@@3VFx_c@@A,g_fx
 ?gamma@@3VCGamma@@A,gamma
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_ThisStatIsABarChart@CStats@@2GA,_ZN6CStats21m_ThisStatIsABarChartE
 ?m_bEnableMouseFlying@CVehicle@@2_NA,_ZN8CVehicle20m_bEnableMouseFlyingE
 ?m_bEnableMouseSteering@CVehicle@@2_NA,_ZN8CVehicle22m_bEnableMouseSteeringE
@@ -150,7 +154,7 @@ _CSettings__SetCurrentVideoMode,CSettings__SetCurrentVideoMode
 _HudColour,HudColour
 __local_src_Game_FrontEnd_Frontend_?$S16@?BF@??DrawBackground@CMenuManager@@QAEXXZ@4IA,unk_ba8294
 __local_src_Game_FrontEnd_Frontend_?CurrentlyDeleting@?3??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8285
-__local_src_Game_FrontEnd_Frontend_?CurrentlyLoading@?BP@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8284
+__local_src_Game_FrontEnd_Frontend_?CurrentlyLoading@?CA@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8284
 __local_src_Game_FrontEnd_Frontend_?CurrentlySaving@?M@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8286
 __local_src_Game_FrontEnd_Frontend_?GetNewTime@?BF@??DrawBackground@CMenuManager@@QAEXXZ@4EA,unk_ba828c
 __local_src_Game_FrontEnd_Frontend_?GetNewTime@?CB@??DrawBackground@CMenuManager@@QAEXXZ@4EA,unk_8cdffa

@@ -446,6 +446,8 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 }
 
 #ifdef NONMATCHING
+// (ddiff, 2026-11-13) Android's vecTestPos, fx/fy/fz and bCollided (unused here, as in Android) change nothing or make
+// it worse (239 -> 241); its Dist doesn't fit the draft's code. Class-type locals split or joined change nothing.
 // Draft: the same logic and calls as the original, 0xd2f bytes against its 0xd40, but
 // - the loop computes &gaProjectileInfo[i] with a shl and keeps it in ebx, where the original scales i * 9 in each
 //   address and keeps pProjInfo in [esp + 0x30] (reloading it in the heat seeker's part, where ebx is the target);

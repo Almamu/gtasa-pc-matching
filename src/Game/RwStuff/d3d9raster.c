@@ -1198,6 +1198,9 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
+/* (ddiff, 2026-11-13) No Android source for the D3D9 driver to diff locals against. The frame is 0x5c bytes against
+   the original's 0x50, so the original has fewer stack slots, not more: the 5-or-more unused locals hit of #2105's
+   screen (375 -> 371 normalised instructions) is a count effect, not missing locals. */
 /* A draft, not linked, but compiled: _rwD3D9RasterClearRect and _rwD3D9RasterClear (matching) need its convention
    (the rectangle in esi). Most of it differs in registers and block order: the original unrolls the palette search
    by four, as cl does, but keeps the target in ebp and shares the ColorFill tail between the texture and camera
