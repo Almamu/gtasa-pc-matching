@@ -23,3 +23,10 @@ real `&&` term counts about x1.75 there.
 **Try:** when an inline in a condition chain is a little under `inlT`, look at a sibling function with the same test for
 a repeated term, such as a null test of a pointer already tested, and measure it with the logging compiler before
 comparing bytes. It isn't Android's form, so tag it (#1731).
+
+**More (2026-11-13, free1):** `CPed::PositionPedOutOfCollision` (5e0820) needed TWO folded levels: the car node's
+`GetCoors() - vecCarPosition` scored `early=14 weighted=29` (74 keeps it out). `if (bUseNodes && !ResultCarNode.IsEmpty())`
+inside `if (!ResultCarNode.IsEmpty())`, both always true there, matched (FAKEMATCH #2303). `if (bUseNodes)` alone (a
+parameter the enclosing `else if (bUseNodes)` already tested), `!ResultCarNode.IsEmpty() &&` added to the comparison's own
+`if`, and `bUseNodes &&` added to the outer test changed nothing, so not every folded test counts: a repeated test as its
+own nested `if` did.
