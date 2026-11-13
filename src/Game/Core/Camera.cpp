@@ -7510,7 +7510,6 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
     return false;
 }
 
-#ifdef NONMATCHING
 #include "../Vehicles/Heli.h"
 #include "Pools.h"
 
@@ -7532,10 +7531,13 @@ static const int HELI_CAM_DIST_TOO_CLOSE_FIVE = 2;
 float fHeliMinHeightAboveWater = 1.0f;
 float fSeaplaneMinHeightAboveWater = -2.0f;
 
-// the right code case by case, at 0x1c3c bytes against 0x1c30: cl cross-jumps the cases' shared tails (the fixed cameras'
-// SetCamPositionForFixedMode/TakeControl and every case's TakeControl(FindPlayerEntity(-1), ...)/water check) into
-// MOVIECAM16's copy, where the original keeps MOVIECAM1's and MOVIECAM20's. PC passes true to the DW cameras, tries
-// the roof only when the ground isn't found, and compares FixedCoors.z with the ground in MOVIECAM18 and 19
+// PC passes true to the DW cameras, tries the roof only when the ground isn't found, and compares FixedCoors.z with
+// the ground in MOVIECAM18 and 19. The four angles are DEGTORAD(60), (190), (145) and (28): Android's decimals for 190
+// and 28 are a bit off (0x40543b68 and 0x3efa35de where the data has ...67 and ...dd).
+// FAKEMATCH (#2246): MOVIECAM16, 18 and 19's distance test as two ifs where Android has one joined by ||: the code is the
+// same, but with || each one's return false is sunk into the function's last one and its jump goes to the front of the
+// epilogue label's list, so cross-jumping keeps MOVIECAM16's copy of every shared tail where the original keeps
+// MOVIECAM1's (the fixed cameras') and MOVIECAM20's (TakeControl and the water check)
 bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
 {
     CVector FixedCoors, Speed;
@@ -7855,7 +7857,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         Speed = FindPlayerSpeed(-1);
         Speed.z = 0.0f;
         Speed.Normalise();
-        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + 1.0471976f;
+        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(60.0f);
         Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
         Speed.Normalise();
         FixedCoors += Speed * HELI_CAM_DIST_AWAY_TWO;
@@ -7882,7 +7884,9 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             return false;
 
         CVector CamDiff = FindPlayerCoors(-1) - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_TWO || CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_TWO)
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_TWO)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_TWO)
             return false;
 
         SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
@@ -7900,7 +7904,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         Speed = FindPlayerSpeed(-1);
         Speed.z = 0.0f;
         Speed.Normalise();
-        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + 3.3161259f;
+        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(190.0f);
         Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
         Speed.Normalise();
         FixedCoors += Speed * HELI_CAM_DIST_AWAY_THREE;
@@ -7949,7 +7953,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             FixedCoors.z -= HELI_CAM_DIST_AWAY_FOUR;
 
         Speed = FindPlayerSpeed(-1);
-        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + 2.5307274f;
+        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(145.0f);
         Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
         Speed.z = 0.0f;
         Speed.Normalise();
@@ -7977,7 +7981,9 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             return false;
 
         CVector CamDiff = FindPlayerCoors(-1) - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FOUR || CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FOUR)
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FOUR)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FOUR)
             return false;
 
         SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
@@ -7995,7 +8001,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             FixedCoors.z -= 1.0f;
 
         Speed = FindPlayerSpeed(-1);
-        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + 0.48869222f;
+        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(28.0f);
         Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
         Speed.z = 0.0f;
         Speed.Normalise();
@@ -8023,7 +8029,9 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             return false;
 
         CamDiff = FindPlayerCoors(-1) - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FIVE || CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FIVE)
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FIVE)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FIVE)
             return false;
 
         SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
@@ -8119,7 +8127,6 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
     }
     return false;
 }
-#endif
 
 // after every other function with statics, so that its guard ($S) comes after theirs. PC's gSpeedToConsiderZoomOut is
 // 0.01, compared squared, where Android's is 0.0001
@@ -10605,11 +10612,20 @@ float ZmThreeAlphaOffset[5] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f};
 extern bool gTopSphereCastTest;
 extern float AIMWEAPON_STICK_SENS;  // 0.007f
 
-// close, same frame and layout: in the FOV's first speed dot product the x term multiplies the forward vector by the move
-// speed where the original multiplies the move speed by it (the "swapped x term" of docs/symptoms, which follows the
-// function's locals), and for the beta swing the original works fDiffMult out first and keeps it on the FPU, spilling the
-// alternative speed's magnitude, where ours works the product out at its use (no statement order, operand order or
-// parentheses tried changed that). PC differs from Android in: no NULL test of the target, the Hydra in hover counting as
+// 4 bytes off, in one place: the x term of the FOV's first speed dot product (524b2b), `fld fwd.x; fmul speed.x` where the
+// original has `fld speed.x; fmul fwd.x` (its y and z terms load the forward vector first, as ours do, and the second dot
+// product loads the speed first in all three, as ours does). The commute log has the reason: DotProduct's two reference
+// temporaries are $1499 (the speed, a freed number taken again) and $1540 (the forward vector), and a `[ptr+0]` operand
+// is ranked by its pointer's number mod 8 (3 against 4), the y and z terms by the whole number. The original's speed
+// pointer was the higher mod 8 and the lower overall: the forward vector's at 1536-1538 or 1544-1546 would do it, or the
+// speed's at 1501-1503. Tried, none giving it: both argument orders of both dot products, m_vecMoveSpeed for
+// GetMoveSpeed(), the const GetMatrix() for m_pMat (32 combinations with the heli shift's GetUp(); two get the FOV code
+// right and turn the x term of fAltSpeed's dot product instead), the test as nested ifs or with a local, MIN/MAX for
+// CMaths::Min/Max in sBlendExtraPos's clamps, getters swapped for members ahead of it (those move other operand orders).
+// The beta swing's fDiffMult is MIN, the macro: with CMaths::Min the first product has one use, C2 forwards it into the
+// MIN and works it out after the magnitude; the macro's two uses make it a live range of its own, kept on the x87 stack
+// under the difference vector as the original has it (3087 bytes to 4).
+// PC differs from Android in: no NULL test of the target, the Hydra in hover counting as
 // a helicopter, plain stores of the zoom alpha offsets, the trailer's blend mixed by a literal 0.5, PC's stick and mouse
 // handling (AIMWEAPON_STICK_SENS twice, the mouse-steering flags and a 50-frame hold), bFixAlphaAngle clearing the sticks,
 // its own tolerance statics and no ResetKeyboardStatics
@@ -10822,7 +10838,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
         float fAltSpeed = DotProduct(Front, pVehicle->GetMoveSpeed());
         fAltSpeed = (pVehicle->GetMoveSpeed() - fAltSpeed * Front).Magnitude();
-        fDiffMult = CMaths::Min(1.0f, fDiffMult * fAltSpeed);
+        fDiffMult = MIN(1.0f, fDiffMult * fAltSpeed);
     }
 
     fTargetDiff = fDiffMult * (fHeadingBeta - fTargetBeta);
@@ -13054,6 +13070,16 @@ static CVector vecPedPosTrend(0.0f, 0.0f, 0.0f);
 // (`mov [edi + 0C0h], edx`, `cmp word ptr [eax + 10Eh], dx`), where the original stores immediates until the fade-in arms
 // of the mouse's alpha code, which each zero ecx for AlphaSpeed (duplicating the join's `fld`). Everything else, the frame
 // included, is the original's. Tried: AlphaSpeed's reset before, after and in the fade arms, IsDisabled(), dead locals.
+// The block log says what the fade arms' difference is: the join after them (`fld StickAlphaOffset`, AlphaSpeed's store,
+// `jmp` into the `fadd [Alpha]` it shares with the else) is a block the layout pass would copy into each arm, as the
+// original has it, at a cost of 20 or less; ours costs 21 (`copy L@13477 for jmp@13467 cost=21 limit=20 -> kept`),
+// because its store is `mov [AlphaSpeed], 0` followed by `xor edx, edx` where the original's is `xor ecx, ecx` and a store
+// of ecx. So it's one difference, not two: the constant 0's live range (tv0, prio 2, only edx free as it's live across
+// ClipBeta's `this`). In the original that range starts at the join and takes ecx, and the five uses ahead of it
+// (BetaSpeed twice, DisablePlayerControls twice, AlphaSpeed once) are immediates. Tried with that in view: each of the
+// five made non-zero as a probe (the range keeps edx every time), Alpha's sum ahead of AlphaSpeed's store (Android's
+// order, same code), the join's statements written in each arm (the arms then add the constant straight in), and the
+// else arm's sum moved behind the join through either variable (4000 bytes)
 // PC's differs from Android's: no touch or joypad code (the mouse, scaled by the horizontal mouse acceleration, or else the
 // pad), no -2.6/1.95 stick scales or jetpack hover test, a swim always forces beta, FOV eases at AIMWEAPON_FOV_ZOOM_RATE,
 // the speed tolerances are statics, and the idle cam's result is dropped
