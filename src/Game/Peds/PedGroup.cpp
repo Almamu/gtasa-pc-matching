@@ -1076,46 +1076,9 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
     }
 }
 
-#ifdef NONMATCHING
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump (optimiser). no `retarget` line at
-// all for the resync loop: the original threads the unrolled loop's last pass past `mov al, 1; cmp al, bl` to the true
-// side (a `known` retarget); cl only threads a flag it sees set on a jump into the test, so the last pass must reach
-// the test by a jump, not by falling in (the loop's exit/back edge form), not more flag forms Lead (missed-techniques
-// #3/#7): a flag tested twice / getter-vs-member count are the untried kinds. [1/2]
-// (blk2, 2026-11-13, block-layout log) No `retarget known` line at all for this function: the optimiser never threads
-// bResync here, so all eight unrolled passes keep their `mov al, 1` and the last falls into the test. The original's
-// last pass skips the test, so its optimiser threaded the flag after unrolling. A cut-down copy (loop and flag only)
-// logs no `known` either with `int i` outside, an int or UInt8 flag, the flag set first, `continue`, a counting-down
-// loop, `== false` with a return, an empty then-arm; testing the flag twice gives a `known` line, but for the second
-// test, not the loop.
-// (brt2, 2026-11-12) Also no change: bResync cleared again inside its `if`, `for (bResync = false, i = 0; ...)`, an
-// `else continue;` after the member copy (2 bytes each); the flag the other way round (`bInSync = true`, cleared in
-// the loop, `if (!bInSync)`: 287 bytes), a change count (`nChanged++`, `if (nChanged)`: 617), a do-while (528).
-// (tiny6, 2026-11-12) Also no change: testing the flag twice (`if (bResync && m_pPrimaryTaskAllocator) ... else if
-// (bResync)`, the same with `&& !m_pPrimaryTaskAllocator`, a nested second test, two separate ifs: 1 to 6 off),
-// brackets round every call of each callee, and gen.py's tail/else/flip/sink/hoist/swap/move/loopinc generators.
-// 2 bytes off: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this sets al
-// first (#56). The second GetEventType comparison loads the two events in the original's order with the base events
-// in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
-// stayed with `int i` outside the loop, a `while`, `bResync = true` first, `== true`, `!= false`, bResync as a bool8,
-// uint8 or int32, the member test the other way round, a chained assignment and 1 to 7 extra valued locals.
-// Also tried (pass 2, 2026-11-11): the loop body as `== ... continue`, an empty else, `bool bResync; bResync = false;`,
-// the bound as MAX_NUM_MEMBERS, `<= 7` or unsigned, and leaving the other draft out: no change.
-// Also tried (p3a, 2026-11-12): Android's `== true` on the three event tests (any combination), membership declared
-// after the first if, bResync declared at the top or after membership: 5 bytes or worse.
-// VC10 against Steam's 618100 (du4, 2026-11-12): two spots. Steam loads m_pCurrentEvent before m_pPedGroup for the
-// first test, and the else's two GetEventType calls come out in the first test's order (pHighest's first, compared as
-// `cmp [ebp - 4], eax`), where VC10 calls pCurrent's first. Tried in VC10: membership after the first if, `!= NULL`,
-// `== false`, Android's else-if, its operands swapped, `!(a != b)`, a nested if, CanBeInterruptedBySameEvent first.
-// (du6, 2026-11-12) The compact exe's else calls pCurrent's GetEventType first, as this does, so on that the two exes
-// disagree. Android's else-if, without the locals, gives VC10 the same bytes as this; with the operands swapped VC10
-// calls in Steam's order but loads pCurrent's base first and compares `cmp eax, [ebp - 4]`. GetCurrentEvent() in the
-// first test and membership after it are worse on both sides.
-// (na6, 2026-11-12) Not the valued-locals count: 0 to 40 `int zzN = 0;` probes at the top of the body keep the 2 bytes
-// (every 8th count, 1, 9, 17, ..., is 11 bytes). Both sides compare bResync with the zero kept in ebx (`cmp al, bl`),
-// so the zero was already a register when the original threaded its last unrolled pass past the test. In a cut-down
-// copy (scratch), with or without a block ahead of the loop, cl keeps all eight `mov reg, 1` and tests the register
-// with `test`, not against a zero register: no copy threads the last pass.
+// The resync loop is written out member by member: as an 8-pass `for`, which cl unrolls into the same stores, the
+// last pass sets bResync and falls into its test (`mov al, 1`) where the original jumps straight to the true side
+// (fin, 2026-11-13; as AdditionalOptionInput's loops, symptom 2026-11-13-0356)
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();
@@ -1131,15 +1094,61 @@ void CPedGroupIntelligence::Process()
     }
 
     bool bResync = false;
-    for (int i = 0; i < 8; i++)
+    if (membership.GetMember(0) != m_pedTaskPairs[0].m_pPed)
     {
-        if (membership.GetMember(i) != m_pedTaskPairs[i].m_pPed)
-        {
-            m_pedTaskPairs[i].m_pPed = membership.GetMember(i);
-            m_secondaryPedTaskPairs[i].m_pPed = membership.GetMember(i);
-            m_defaultPedTaskPairs[i].m_pPed = membership.GetMember(i);
-            bResync = true;
-        }
+        m_pedTaskPairs[0].m_pPed = membership.GetMember(0);
+        m_secondaryPedTaskPairs[0].m_pPed = membership.GetMember(0);
+        m_defaultPedTaskPairs[0].m_pPed = membership.GetMember(0);
+        bResync = true;
+    }
+    if (membership.GetMember(1) != m_pedTaskPairs[1].m_pPed)
+    {
+        m_pedTaskPairs[1].m_pPed = membership.GetMember(1);
+        m_secondaryPedTaskPairs[1].m_pPed = membership.GetMember(1);
+        m_defaultPedTaskPairs[1].m_pPed = membership.GetMember(1);
+        bResync = true;
+    }
+    if (membership.GetMember(2) != m_pedTaskPairs[2].m_pPed)
+    {
+        m_pedTaskPairs[2].m_pPed = membership.GetMember(2);
+        m_secondaryPedTaskPairs[2].m_pPed = membership.GetMember(2);
+        m_defaultPedTaskPairs[2].m_pPed = membership.GetMember(2);
+        bResync = true;
+    }
+    if (membership.GetMember(3) != m_pedTaskPairs[3].m_pPed)
+    {
+        m_pedTaskPairs[3].m_pPed = membership.GetMember(3);
+        m_secondaryPedTaskPairs[3].m_pPed = membership.GetMember(3);
+        m_defaultPedTaskPairs[3].m_pPed = membership.GetMember(3);
+        bResync = true;
+    }
+    if (membership.GetMember(4) != m_pedTaskPairs[4].m_pPed)
+    {
+        m_pedTaskPairs[4].m_pPed = membership.GetMember(4);
+        m_secondaryPedTaskPairs[4].m_pPed = membership.GetMember(4);
+        m_defaultPedTaskPairs[4].m_pPed = membership.GetMember(4);
+        bResync = true;
+    }
+    if (membership.GetMember(5) != m_pedTaskPairs[5].m_pPed)
+    {
+        m_pedTaskPairs[5].m_pPed = membership.GetMember(5);
+        m_secondaryPedTaskPairs[5].m_pPed = membership.GetMember(5);
+        m_defaultPedTaskPairs[5].m_pPed = membership.GetMember(5);
+        bResync = true;
+    }
+    if (membership.GetMember(6) != m_pedTaskPairs[6].m_pPed)
+    {
+        m_pedTaskPairs[6].m_pPed = membership.GetMember(6);
+        m_secondaryPedTaskPairs[6].m_pPed = membership.GetMember(6);
+        m_defaultPedTaskPairs[6].m_pPed = membership.GetMember(6);
+        bResync = true;
+    }
+    if (membership.GetMember(7) != m_pedTaskPairs[7].m_pPed)
+    {
+        m_pedTaskPairs[7].m_pPed = membership.GetMember(7);
+        m_secondaryPedTaskPairs[7].m_pPed = membership.GetMember(7);
+        m_defaultPedTaskPairs[7].m_pPed = membership.GetMember(7);
+        bResync = true;
     }
 
     if (bResync)
@@ -1218,7 +1227,6 @@ void CPedGroupIntelligence::Process()
         delete pNewEvent;
     }
 }
-#endif
 
 CTaskAllocator *CPedGroupIntelligence::ComputeEventResponseTasks()
 {
