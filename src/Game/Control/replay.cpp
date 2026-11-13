@@ -1086,6 +1086,10 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
 // order (the original multiplies the sine by CosPitch, then by the distance, and builds the line's start point between
 // them). Declaring the locals up front in either order didn't get there. Not moved in the cracked exe. Left outside
 // NONMATCHING so that cl emits CPad's three mouse inlines (45af70 to 45af90), which match.
+// (u45, 2026-11-13) The fourth pass's U2 (two loads swapped at a region start) isn't what's left: besides ch12's 15.0
+// arm (also as `!(x < 15.0f)` first, nested if/else, an else-if chain or a ternary into f: no better), `CamPos +=
+// CVector(...)` adds y and z as `fxch; fadd [CamPos.y]` (the globals loaded first) where cl loads CamPos.y and adds
+// st(2), then pops twice. 1 to 7 `int zzN = 0;` ahead of it and the components added one at a time don't move it.
 // (ch12, 2026-11-13) The first clamp is a select kept on the x87 stack and stored once (`fld x`, then `fld x; fcomp
 // 3.0`, `fstp st(0); fld 3.0`, and `fld 15.0` for the other arm): a float local set in each arm and assigned after
 // gives those instructions, where every ternary on the global (and CMaths::Max, Min and Clamp) stores immediates in
