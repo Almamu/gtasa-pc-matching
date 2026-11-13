@@ -166,6 +166,7 @@ name,label
 ?bCamCollideWithObjects@CCollision@@2_NA,unk_8a5b15
 ?bCamCollideWithPeds@CCollision@@2_NA,unk_8a5b17
 ?bCamCollideWithVehicles@CCollision@@2_NA,unk_8a5b14
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?fAngleDist@@3MA,unk_8cc7c4
 ?fAvoidProbTimerDamp@@3MA,unk_8cc81c
 ?fAvoidTweakFOV@@3MA,unk_8cc820
@@ -207,6 +208,7 @@ name,label
 ?gTargetCoordsForLookingBehind@@3VCVector@@A,unk_b6f018
 ?gTopSphereCastTest@@3_NA,unk_9655e5
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
+?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?gbBigWhiteDebugLightSwitchedOn@@3_NA,gbBigWhiteDebugLightSwitchedOn
 ?gbCineyCamMessageDisplayed@@3CA,gbCineyCamMessageDisplayed
 ?gbExitCam@@3PA_NA,unk_b6ec70
