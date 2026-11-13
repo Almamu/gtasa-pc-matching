@@ -7356,29 +7356,10 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
     PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 3, DistantVolume, 1.0f);
 }
 
-#ifdef NONMATCHING
-// Also tried (tiny5, 2026-11-12): gen.py's brk, noret, tail, else, flip, sink, hoist, swap, move, isplit and ijoin
-// generators (414 variants, none closer than the 6 normalised instructions it is).
-// 26 bytes of scheduling in two places: the original loads vp.pVehicle for the health test (mov eax, [edi + 0x10])
-// between the frequency's fadd and fmul, where this loads it right after NearVolume's AudioLog10, and in the Apache
-// branch it loads AE_DUMMY_APACHE_VOLUME before pushing the frequency, where this pushes first. ProcessPlayerHeli and
-// ProcessDummyHeli, the same code around these, match. The operands either way round, parentheses, a product the other
-// way round, pAutomobile for the health test and NearVolume after the frequency didn't help. Nor did (2026-11-11) the
-// parentheses search or 1-7 valued-local probes
-// (rgn, 2026-11-13) The first place (vp.pVehicle's load) is a scheduler region (symptom 2026-11-13-0353): the block
-// from CameraToVehicle to the health test is capped, its first region ends at the health test's fcomp, and the
-// original's order (add esp straight after NearVolume's fmul, the load between the frequency's fadd and fmul) is what a
-// region ending at that fadd gives, six nodes earlier: six redundant bracket pairs on xy_normalised's and
-// FrontLinearVolume's lines take it to 7 bytes, only the Apache branch's place left (three or four pairs end it at the
-// fstp or the load: 18 and 26). No natural six found: Android's operand order and bracketing of the three volume lines
-// and the frequency (32 combinations: 26 or 28), and either DotProduct's operands the other way round, change nothing.
-// (rgn2, 2026-11-13) A float named for a single use leaves a #615 like a bracket pair (symptom 2026-11-13-0612), so
-// six more single-use values would do as well as brackets. Each of fAngle's DotProduct, FrontVolume's, RearVolume's and
-// NearVolume's AudioLog10 stored first (`fAngle = DotProduct(...); fAngle = (1.0f - fAngle) * 0.5f;`) adds one: all
-// four give 20 bytes, plus brackets on xy_normalised's and FrontLinearVolume's lines 13. No form that reads as
-// original code adds six: xy_normalised's, Frequency's and the LinearVolumes' lines split the same way, `/ 2.0f` for
-// each `* 0.5f`, a CVector local for (0, 0, 1) and CameraToVehicle through CVector(...) add none (26 bytes); CVector
-// locals for the forward or up vector and CameraToVehicle through -= change the code (658-952).
+// The block from CameraToVehicle to the health test has no branch (ProcessPlayerHeli and ProcessDummyHeli have a second
+// fSpinNorm clamp in it), so it reaches the scheduler's 80-instruction region cap, and the original's first region ends
+// six nodes earlier than Android's text gives. Natural forms tried (earlier passes): Android's operand order and
+// bracketing of the volume and frequency lines, `/ 2.0f`, CVector locals, values stored first; see #2302.
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 {
     CAutomobile *pAutomobile;
@@ -7426,7 +7407,8 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 
     fAngle = (1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f;
 
-    xy_normalised = (xy + 1.0f) * 0.5f;
+    // FAKEMATCH (#2302): six redundant bracket pairs only for the scheduler (its first region ends six nodes earlier)
+    xy_normalised = (((((((xy + 1.0f))))))) * 0.5f;
 
     FrontLinearVolume = (1.0f - xy_normalised) * fSpinNormVol;
     FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
@@ -7490,7 +7472,8 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
     }
     else if (m_PlayerEngineBank == SND_BANK_GENRL_APACHE)
     {
-        FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+        // FAKEMATCH (#2302): the bracket's node puts the frequency's push after AE_DUMMY_APACHE_VOLUME's load
+        FrontVolume = (20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol)) + 8.0f;
         // SND_GENRL_APACHE_D_APACHEDUMMY
         PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_COP_HELI, 1, FrontVolume + AE_DUMMY_APACHE_VOLUME,
                           Frequency);
@@ -7513,7 +7496,6 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
         PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 3, DistantVolume, 1.0f);
     }
 }
-#endif
 
 void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(cVehicleParams &vp)
 {

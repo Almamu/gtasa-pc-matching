@@ -101,7 +101,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4fdfd0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessAIProp@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,1104,90,83c400,32,cc,83c400
 4fe420,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessPlayerHeli@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,1312,90,83c420,32,cc,83c420
 4fe940,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessDummyHeli@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,1248,90,83c440,32,cc,83c440
-4fee20,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessAIHeli@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,nonmatching,1280,90,83c460,32,cc,83c460
+4fee20,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessAIHeli@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,1280,90,83c460,32,cc,83c460
 4ff320,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessPlayerSeaPlane@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,1184,90,83c480,32,cc,83c480
 4ff7c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessDummySeaPlane@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,320,90,83c4a0,32,cc,83c4a0
 4ff900,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessGenericJet@CAEVehicleAudioEntity@@AAEXEAAVcVehicleParams@@MMMMM@Z,matching,1216,90,83c4c0,32,cc,83c4c0
