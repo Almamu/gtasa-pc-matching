@@ -87,6 +87,14 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 }
 
 /* A draft, compiled in the matching build too (see the declarations above) */
+/* (rwop) 25 -> 11 bytes with the SDK's RwCameraGetNearClipPlane for the near plane in the loop: its bracket makes one
+   more of VC6's temporaries, which renumbers the corners' address temporaries by one (VC6's commute log). Plane 0's
+   products are of [tv<n>+0] reads, ranked by n mod 4: at.x/y/z are tv1409/1415/1421, corner 4's x/y/z tv1570/1563/1580
+   (1571/1564/1581 with the getter). With the getter z is right; x needs corner.x's number at 0 mod 4 (or a tie with
+   at.x first) where y needs corner.y's at 3 mod 4, so no uniform shift of the corners gives both, and the sum's x and y
+   terms still come the wrong way round, as do plane 3's first two terms. The far plane's getter too, or any other
+   count of extra brackets at those two sites (0 to 6), is worse (25 to 52). Each plane's RwV3dDotProduct with its
+   arguments swapped (up to three at once), plane 0's written out flat or through plane 0's normal: no better */
 /* (rw6a) Planes 0 and 1's statements in every order (normal, distance, closest flags) and the closest flags ahead of
    the distance in planes 2-5: none better than this order */
 /* (rw3b) A per-site search over every RwV3dDotProduct here (all six term orders, three bracket shapes, operands
@@ -130,7 +138,7 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera)
 
         RwV3dSub(&vTmp, &frustumCorners[i], &vCOP);
         RwV3dAdd(&frustumCorners[i], &vCOP, &cameraLTM->pos);
-        RwV3dIncrementScaled(&frustumCorners[i], &vTmp, camera->nearPlane);
+        RwV3dIncrementScaled(&frustumCorners[i], &vTmp, RwCameraGetNearClipPlane(camera));
         RwV3dAdd(farCorner, &vCOP, &cameraLTM->pos);
         RwV3dIncrementScaled(farCorner, &vTmp, camera->farPlane);
     }
