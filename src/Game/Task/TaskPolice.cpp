@@ -1278,6 +1278,9 @@ CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (m1s1, 2026-11-13) On main at 1b503b45f try-func with /DNONMATCHING gives 0x105e bytes against the original's 0x10a0
+// (3378 differ), so it isn't the original's size there, and the S1 split pass wasn't taken further: plain `||` splits
+// were already in ch20's sweep, and the layout differs before the registers matter
 // (tri5, 2026-11-13: colour) The draft is now the original's size and makes the same calls, operator- out of line at
 // all ten sites (go=0, early=17) as the original does, so the inline-budget reading below is out of date. The first
 // difference is the allocator's: pPed in ebx where the original has ebp, and the layout follows.
