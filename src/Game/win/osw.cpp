@@ -3060,23 +3060,22 @@ public:
 };
 
 void InitialiseGame();
-void nullsub_58();
 
-// Not in NONMATCHING as CommandLineToArgv, which matches, is only emitted for it and takes its string in a register.
-// 5 bytes off (ch2, 2026-11-13; 1147 before): in the title movies' skip test the original has `mov ecx, eax` ahead of
-// `add esp, 4` after the first GetPad(0), for NewState.CheckForInput(), and the other way round after the later ones,
-// as ours has them all. The scheduler gives both instructions the same priority (7168), so the first in the block goes
-// first: the original's block has the copy ahead of the pop there. Not moved by: brackets round the call, the member or
-// the whole operand, `(&...)->`, a cast to CControllerState *, an inline taking the pad (returning the state's address,
-// a reference or the result), the pad or the state assigned to a local inside the test, `== true`, `!= false`,
-// CheckForInput returning bool (which breaks its own match), GetJoyButtonJustDown() in brackets or `!= 0`.
-// What got it here: InitApplication taking the instance in esi (see there), which put instance, argc, the loop counters,
-// the constant 1 and SystemParametersInfoA in the original's registers; `rect` scoped to its block (it shares its slot
-// with GetMouseSetUp's result: the frame was 0x10 bigger); the two early tests as two ifs (the first return then pops
-// ebx alone, ahead of the other pushes); the command line in a local (GetCommandLineA is called before &argc is pushed);
-// and GetAltJustDown/GetTabJustDown returning bool (`test al, al`). The original calls SetWindowLongA in two places
-// sharing one SetWindowPos call, as the if/else below gives, and shares the title movie's CreateVideoPlayer call between
-// the two languages' arms, which the if/else gives once cmdShow is in esi (a ?: for the name is worse)
+// What isn't the obvious text here (ch2, 2026-11-13): InitApplication takes the instance in esi (see there), which put
+// instance, argc, the loop counters, the constant 1 and SystemParametersInfoA in the original's registers; `rect` is
+// scoped to its block (it shares its slot with GetMouseSetUp's result: the frame was 0x10 bigger); the two early tests
+// are two ifs (the first return then pops ebx alone, ahead of the other pushes); the command line is in a local
+// (GetCommandLineA is called before &argc is pushed); and GetAltJustDown/GetTabJustDown return bool (`test al, al`).
+// The original calls SetWindowLongA in two places sharing one SetWindowPos call, as the if/else below gives, and shares
+// the title movie's CreateVideoPlayer call between the two languages' arms, which the if/else gives once cmdShow is in
+// esi (a ?: for the name is worse).
+// The title movies' skip test is written once per state (ch22): in it the original has `mov ecx, eax` ahead of `add
+// esp, 4` after the first GetPad(0), for NewState.CheckForInput(). The scheduler ties the two (priority 7168), so the
+// block's own order decides, and it has the copy first where two copies of a call were merged
+// (docs/symptoms/2026-11-13-1344-a-this-copy-*). Not moving it with one body: brackets round the call, the member or the
+// whole operand, `(&...)->`, a cast to CControllerState *, an inline taking the pad, the pad or the state assigned to
+// a local inside the test, `== true`, `!= false`, GetJoyButtonJustDown() in brackets or `!= 0`, the `||` chain split
+// into an if/else if after its second or third test
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 {
     int argc;
@@ -3261,7 +3260,22 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     gGameState = 2;
                     break;
 
+                // FAKEMATCH (#2252): one copy of the skip test per state, which cross-jumping merges into the one block
+                // both table entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx,
+                // eax` after the first GetPad(0) (5 bytes)
                 case 2:
+                    CPad::UpdatePads();
+
+                    if (dontCreateVideoPlayer || ControlsManager.GetJoyButtonJustDown() ||
+                        CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
+                        CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
+                        CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
+                    {
+                        gGameState++;
+                    }
+
+                    break;
+
                 case 4:
                     CPad::UpdatePads();
 
@@ -3450,7 +3464,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     SystemParametersInfoA(0x56, 1, 0, SPIF_SENDCHANGE);
     SystemParametersInfoA(0x55, 1, 0, SPIF_SENDCHANGE);
     SystemParametersInfoA(0x11, 1, 0, SPIF_SENDCHANGE);
-    nullsub_58();
+    CMemoryMgr::Shutdown();
     SetErrorMode(0);
 
     return message.wParam;

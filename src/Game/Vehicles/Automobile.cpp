@@ -8359,44 +8359,19 @@ void CAutomobile::ProcessControl()
     }
 }
 
-/* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as DeadPedMakesTyresBloody after it matched with it
-   in the file. 0x784 bytes against the original's 0x780: the original keeps pCar in edi and reloads it from the stack in
-   places, where cl keeps it on the stack and goes through edx and ecx; the instructions are otherwise the same. Its
-   MIN(m_fMass / 1000.0f, 1.0f) is `fld 1.0; fcomp st(1)` in the original: MIN(1.0f, m_fMass / 1000.0f) gives exactly
-   that code for both MINs, but leaves the function 0x794 bytes (the register choice gets worse), so it isn't changed
-   here. Also tried (#273, rest3): the bike's pCar = NULL first, a switch on the base type, a per-loop i, pBike declared
-   first, uninitialised pCar/pBike, GetMoveSpeed()/GetMass() getters and a CPed *pPed = this; none moves `this` into
-   edi */
-/* (nvh2) A parentheses search only got 98 to 96 instructions (the bike wheel's `* 0.8f` argument wrapped), not kept. */
-/* (ch18, 2026-11-13) 1016 bytes off to 8, the original's size, from three statements that aren't Android's:
-   - the wheel ratios are compared with a literal 1.0f. The original reads the shared 1.0f eight times (ch17's count on
-     #273: two ratio tests, two DistSqr tests, the two MINs twice each), and Automobile.h's BILLS_EXTENSION_LIMIT is a
-     static const with its own copy, which left six. The literal in both loops: 746 bytes (in one loop only: 937);
-   - MIN(1.0f, x) for both forces, the `fld 1.0; fcomp st(1)` the comment above read. Alone it's still worse (1084);
-     with the literal it's 14;
-   - the bike arm sets pCar = NULL ahead of pBike (`xor ebx, ebx` then the store): 8.
-   Left, 8 bytes in two places:
-   - both DistSqr x products subtract through the second GetPosition() pointer first, where the original takes the
-     first (`fsub [edi]` then `fsub [esi]`). The four pointers are front-end temporaries numbered in a row ($684 to
-     $687 in the commute lines), a product's two operands are ordered by the pointer's number modulo 4, and the
-     original's order (first, then second; fourth, then third) needs the first at 3 modulo 4 where ours is at 0. So
-     the original numbers one symbol fewer, or three more, ahead of them: 3, 7, 11... valued probes give it, and so
-     does the sum tested with no DistSqr local, or pVehicle used with no pEntity (4 bytes each, 6 for both). Android
-     declares all three, so neither is kept. Either base type test reading `pVehicle->m_baseVehicleType` in place of
-     GetBaseVehicleType() is 4 bytes too (an inline getter is one more symbol, 2026-11-13-0807), where
-     CWorld::ms_nCurrentScanCode for GetCurrentScanCode() (either or both) and the list loop as a `while` change
-     nothing; not kept either, as nothing says which getter the original didn't have;
-   - the bike loop's latch reloads pBike and then `this` (`mov esi, [esp+14h] / mov edi, [esp+10h]`), the original the
-     other way round. The allocator's log (of the form with no DistSqr) colours pBike's ranges at priority 224 (id 41)
-     and 0 (id 40) and `this`'s at 32, 8, -8 and -111 (ids 45, 47, 44, 43), in that order; which two are the latch's
-     wasn't read off it. Measured on the form with no DistSqr (4 bytes), still 4: 4, 8 or 12 probes, pBike declared
-     ahead of pCar, `2 * i`, `!= NULL`, the two wheel tests joined by &&. Worse, and not read: the car arm's two
-     statements the other way round (10), the player test (5) or the mass test (11) with its operands swapped, the
-     bloody flag set after the audio event (13). The function's constants have no symbol-keyed entry (all plain
-     numbers in the `constant` lines), so it isn't a count of declarations ahead of the function. */
+/* Four things here aren't Android's text, each decided by this binary's bytes:
+   - pNode is initialised at its declaration, ahead of pCar and pBike's NULLs, and the loop is a `while` (Android: `for
+     (pNode = list.GetHeadPtr(); pNode;)` after them). The prologue is the same either way; what moves is the bike
+     loop's latch, which reloads `this` and then pBike (`mov edi, [esp+10h] / mov esi, [esp+14h]`). With the NULLs
+     ahead of the head's read the allocator numbers pBike's second live range (id 39) below `this`'s (43 to 46) and
+     reloads pBike first; with the head read first that range is numbered 84 (docs/symptoms/2026-11-13-1338);
+   - the wheel ratios are compared with a literal 1.0f, not Automobile.h's BILLS_EXTENSION_LIMIT, a static const with
+     its own copy: the original reads the shared 1.0f eight times (ch17's count on #273);
+   - MIN(1.0f, x) for both forces, the original's `fld 1.0; fcomp st(1)` (Android: MIN(x, 1.0f));
+   - the bike arm sets pCar = NULL ahead of pBike (`xor ebx, ebx` then the store). */
 void CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
-    CPtrNode *pNode;
+    CPtrNode *pNode = list.GetHeadPtr();
     CEntity *pEntity;
     CVehicle *pVehicle;
     CAutomobile *pCar = NULL;
@@ -8405,7 +8380,7 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
     Int32 i;
     float DistSqr;
 
-    for (pNode = list.GetHeadPtr(); pNode;)
+    while (pNode)
     {
         pEntity = (CEntity *)pNode->GetPtr();
         pVehicle = (CVehicle *)pEntity;
@@ -8423,7 +8398,11 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
                     pCar = (CAutomobile *)pEntity;
                     pBike = NULL;
                 }
-                else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                // FAKEMATCH (#2251): Android calls GetBaseVehicleType() here too. Both DistSqr sums below subtract through
+                // the first GetPosition() pointer first, which needs that pointer's temporary numbered 3 modulo 4, one
+                // symbol fewer than Android's text gives; an inlined getter is one symbol. Reading the member in the car
+                // test instead matches too, as does a local for the type; in both tests it's 2 bytes off.
+                else if (pVehicle->m_baseVehicleType == VEHICLE_TYPE_BIKE)
                 {
                     pCar = NULL;
                     pBike = (CBike *)pEntity;
