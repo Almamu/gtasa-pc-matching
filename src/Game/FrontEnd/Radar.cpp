@@ -52,6 +52,7 @@ CSprite2d CRadar::RadarBlipSprites[64];
 // the radar's size and position are given for a 640 x 448 screen
 #define HUD_X(v) ((v) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(v) ((v) * (RsGlobal.screenHeight / 448.0f))
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 static float gTransformHeading;
 static float gTransformSin;
@@ -1744,22 +1745,13 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
     }
 }
 
-#ifdef NONMATCHING
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: sched. `fmul [const]` issued before `movsx
-// eax, bp; mov [esp+28h], eax` here, after them in the original, and push/fld st(1) the other way round: one region's
-// priorities [65/15]
-// 15 bytes off, in one place: the runway lights convert offset_pos before multiplying the angle by PI / 180, and push
-// the two arguments before `fld st(1)`, where this has them the other way round: the same with the constant in
-// brackets, the offset first, a cast, `x = x +` or locals for the angle (du3 also: brackets round the direction, which
-// undoes the angle's CSE, cosf/sinf for CMaths's, and (float)(int32) on the offset). The map's runway copies its
-// direction into dir with `fld`/`fstp` once it's bracketed, as #1873's arguments are (a FAKEMATCH to tag on accepting);
-// without them it goes through edx and every later register moves along by one, as with `-=`, `= dir -`, `+= -90.0f`,
-// an assignment after the declaration, an empty `if` with the `-=` in its `else`, a local for the location or an
-// if/else of the two assignments; Android's select or a select inside the subtraction cost 400 bytes. VC10 gives
-// Steam's 5a44b0 (certain) either way.
+// The runway's angles go through DEGTORAD (x87c): its inner brackets round the direction are a #615 scheduler node
+// between the angle's `fld` and `fmul`, which delays the fmul three cycles, so the runway lights convert offset_pos
+// (movsx / mov) before the multiply, as the original does; written out as `direction * PI / 180.0f` (Android's
+// Radar.cpp) the fmul issued with the movsx and the function was 15 bytes off. The macro is the one Android's other
+// files define.
 // PC's: the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled where Android's
-// come from the radar widget, and the airstrip transforms its point once more before moving it along the runway
-// DEGTORAD's brackets round the runway's angles (Cos/Sin, dir and the rotation) changed nothing either (nr2).
+// come from the radar widget, and the airstrip transforms its point once more before moving it along the runway.
 void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 {
     CPed *pPed;
@@ -1848,8 +1840,8 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 
                 static uint32 RunwayLightCounter = 0;
 
-                WorldPosition.x += CMaths::Cos(airstrip_table[airstrip_location].direction * PI / 180.0f) * offset_pos;
-                WorldPosition.y -= CMaths::Sin(airstrip_table[airstrip_location].direction * PI / 180.0f) * offset_pos;
+                WorldPosition.x += CMaths::Cos(DEGTORAD(airstrip_table[airstrip_location].direction)) * offset_pos;
+                WorldPosition.y -= CMaths::Sin(DEGTORAD(airstrip_table[airstrip_location].direction)) * offset_pos;
                 TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
 
                 if (radarPt.Magnitude() >= 0.9f || GETTIMEINMILLISECONDS() - RunwayLightCounter > 3)
@@ -1989,10 +1981,11 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                         if (FrontEndMenuManager.DisplayingMap)
                         {
                             // San Fierro's runway isn't turned (Android has it as a select)
+                            // FAKEMATCH (#2331): the original copies it with fld / fstp; bare, it goes via edx
                             float dir = (airstrip_table[airstrip_location].direction);
                             if (airstrip_location != 1)
                                 dir -= 90.0f;
-                            DrawRotatingRadarSprite(&RadarBlipSprites[57], screenPt.x, screenPt.y, dir * PI / 180.0f,
+                            DrawRotatingRadarSprite(&RadarBlipSprites[57], screenPt.x, screenPt.y, DEGTORAD(dir),
                                                     HUD_X(16.0f), HUD_Y(16.0f), CRGBA(255, 255, 255, 255));
                             AddBlipToLegendList(false, 57);
                         }
@@ -2000,8 +1993,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                         {
                             DrawRotatingRadarSprite(&RadarBlipSprites[57], screenPt.x, screenPt.y,
                                                     -gTransformHeading -
-                                                        (airstrip_table[airstrip_location].direction - 90.0f) * PI /
-                                                            180.0f,
+                                                        DEGTORAD(airstrip_table[airstrip_location].direction - 90.0f),
                                                     HUD_X(16.0f), HUD_Y(16.0f), CRGBA(255, 255, 255, 255));
                         }
                     }
@@ -2037,7 +2029,6 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
         }
     }
 }
-#endif
 
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector2D's operator+ (582780) for this
 // function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
