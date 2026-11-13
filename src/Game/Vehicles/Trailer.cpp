@@ -368,6 +368,8 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 // Also tried (2026-11-12): the loop with a break, as a for, as a do-while inside an if, with the pFrame test in its
 // condition; pFrame set after the matrix copy or ahead of the if and tested there; brackets round every call of each
 // inline in turn; a parentheses search with product terms (nr2/pg3.py): no change.
+// (rgn, 2026-11-13) Not a scheduler region: the store of the tractor's pointer to [esp+1c] sits before the je in this
+// build and after the rep movsd in the original, a move across a branch, and that block isn't capped.
 void CTrailer::SetupSuspensionLines()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());

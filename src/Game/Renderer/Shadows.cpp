@@ -718,25 +718,10 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 {
 }
 
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: DisplacementY worked out after ShadowPos.x's sum scores 12 against 19 in
-// the batch, but in place it is 104 bytes against 45 (it reads the sun vector in another order).
-// (gp3a, 2026-11-12) Also tried: every order of the seven ShadowPos/Displacement statements that keeps their
-// dependencies and x before y (154), each displacement sum as +=, p = p + d, p = d + p or bracketed, and
-// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
-// callee, accessor subsets, 1-7 valued-local probes): none closer. Working out DisplacementY first scores closer by
-// instruction count but reads the sun vector's y before its x, which the original doesn't.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTimeCycle::GetPoleShadowStrength (706c80)
-// for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// PC starts with sub_70f9b0, which Android doesn't have. 45 bytes from the original, all scheduling: the original adds
-// the displacements to ShadowPos before working out 2 * ShadowStrength / 3, where this does it after. Initialising
-// ShadowPos where it's declared, 1 to 8 unused locals, parentheses round each statement's right side, Android's
-// unbracketed Length * 0.5f (125 bytes), the sums split or reordered, a HalfLength local and other forms of the
-// Int16 argument changed nothing or made it worse
-// Also tried (2026-11-11 p2e): `p = d + p` and `p = p + d` for the displacement sums, y before x, ShiftUp's sum after
-// them, the sums as one CVector +=, and DisplacementY worked out after ShadowPos.x's sum.
-// Also tried (p3b): `ShadowStrength * 2 / 3`, no Int16 cast, the intensity in a local or in ShadowStrength after the
-// sums (all 45 bytes), and the displacements' negation bracketed elsewhere (worse).
+// PC starts with sub_70f9b0, which Android doesn't have, and the displacements' bracket closes after the half length
+// (-(Length * 0.5f) * sun) where Android's goes round the whole product: with a bracket round the product cl has a
+// bracket pseudo-instruction between each fmul and its fchs, which holds the x87 chain back in the scheduler and lets
+// the intensity's division in ahead of it (45 bytes).
 void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, float ShiftUp, float Length,
                                   float Width, UInt32 Number)
 {
@@ -762,8 +747,8 @@ void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, 
         ShadowPos.y += pPole->GetMatrix().GetForward().y * OffsetY + pPole->GetMatrix().GetRight().y * OffsetX;
         ShadowPos.z += ShiftUp;
 
-        DisplacementX = -((Length * 0.5f) * CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].x);
-        DisplacementY = -((Length * 0.5f) * CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].y);
+        DisplacementX = -(Length * 0.5f) * CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].x;
+        DisplacementY = -(Length * 0.5f) * CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].y;
         ShadowPos.x += DisplacementX;
         ShadowPos.y += DisplacementY;
 
@@ -798,41 +783,37 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 }
 
 #ifdef NONMATCHING
-// The same size as the original and the same code but for scheduling, 89 bytes away: in each corner the original
-// finishes the colour (or edx, ecx) before it stores U and pops the x87 stack after storing the colour, and around the
-// last corner it moves the index stores earlier. The main pass matches. Parentheses round V's right side took it from
-// 588 bytes to 89 (round U's too, or round the Z + 0.06f, made it worse). Writing U and V as CVector locals, Side and
-// Forward as locals, the colour's alpha as a local, V before U, the other 23 orders of the four Set calls, parentheses
-// round parts of U and V, round ForwardSqr and SideSqr, and 1 to 8 unused locals changed nothing or made it worse
+// Draft: 750 bytes differ, 102 instructions by shape, all in the four WATER_SHADOW_VERTEX corners and all of it order:
+// each stretch between two calls has the original's instructions. With Android's unused CColPoint TestColPoint
+// declared (ch5, 2026-11-13: it was missing, and it's what a pad of 2 to 15 dead locals stood for) each dot product
+// multiplies its y term first, then x, then z, as the original does. What's left is the scheduler: the four corners
+// are one block of 402 nodes, in regions of 82, and the original's first break is 3 nodes later than ours (it weaves
+// the first corner's V after fld y / fmul y / fld x / fmul x, where our region ends between fmul x and fld y), so
+// three more bracket pseudo-instructions (#615) are wanted in the first corner's U or ahead of it. V without its outer
+// brackets is the closest (with them 786 and 113), and brackets round U's dot product 93 instructions but 793 bytes;
+// brackets round U's product, round all of U or round the Z + 0.06f turn the dot products' terms round again (1120
+// to 1130 bytes), as they change the function's count of temporaries. The main pass matches.
 // One corner of a quad on the water: U and V are worked out first, each with its own copy of the corner's offset from
 // the shadow's centre
-#define WATER_SHADOW_VERTEX(N, VX, VY)                                                                                 \
-    {                                                                                                                  \
-        float U = (DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,             \
-                              CVector(asShadowsStored[ShadowNum].SideX, asShadowsStored[ShadowNum].SideY, 0.0f)) *    \
-                       (1.0f / SideSqr) +                                                                              \
-                   1.0f) *                                                                                             \
-                  0.5f;                                                                                                \
-        float V = (0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,       \
-                                    CVector(asShadowsStored[ShadowNum].ForwardX, asShadowsStored[ShadowNum].ForwardY,  \
-                                            0.0f)) *                                                                   \
-                             (1.0f / ForwardSqr) * 0.5f);                                                               \
-        RwIm3DVertexSetRGBA(&pVertex[N], asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green,             \
-                            asShadowsStored[ShadowNum].Blue, (UInt8)(asShadowsStored[ShadowNum].Brightness * 0.6f));   \
-        RwIm3DVertexSetU(&pVertex[N], U);                                                                              \
-        RwIm3DVertexSetV(&pVertex[N], V);                                                                              \
-        RwIm3DVertexSetPos(&pVertex[N], (float)(VX), (float)(VY), Z + 0.06f);                                          \
+#define WATER_SHADOW_VERTEX(N, VX, VY) \
+    { \
+        float U = (DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors, CVector(asShadowsStored[ShadowNum].SideX, asShadowsStored[ShadowNum].SideY, 0.0f)) * (1.0f / SideSqr) + 1.0f) * 0.5f; \
+        float V = 0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors, CVector(asShadowsStored[ShadowNum].ForwardX, asShadowsStored[ShadowNum].ForwardY, 0.0f)) * (1.0f / ForwardSqr) * 0.5f; \
+        RwIm3DVertexSetRGBA(&pVertex[N], asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green, \
+                            asShadowsStored[ShadowNum].Blue, (UInt8)(asShadowsStored[ShadowNum].Brightness * 0.6f)); \
+        RwIm3DVertexSetU(&pVertex[N], U); \
+        RwIm3DVertexSetV(&pVertex[N], V); \
+        RwIm3DVertexSetPos(&pVertex[N], (float)(VX), (float)(VY), Z + 0.06f); \
     }
 
-// (gpl2, 2026-11-12) 80 differing instructions (nd.py), all in WATER_SHADOW_VERTEX: the original multiplies each dot
-// product's y term first, then x, then z. 2, 3 or 6-8 valued locals at the top take it from 1121 bytes to 786 but to 91
-// instructions; DotProduct's arguments swapped in U, V or both, U and/or V written straight into the setters, a CVector
-// local for the difference, and the dot products written out (xyz or yxz, bracketed or not) are all far worse.
+// Tried before the count was right (gpl2, 2026-11-12): DotProduct's arguments swapped in U, V or both, U and/or V
+// written straight into the setters, a CVector local for the difference, the dot products written out: all far worse.
 // PC has no skipDraw or useFullAlpha: renderAdditive isn't read, every shadow is drawn and the list is always emptied.
 // It adds a pass that draws each shadow stored OnWater onto the water's waves, in 2 by 2 quads
 void CShadows::RenderStoredShadows(bool renderAdditive)
 {
     CVector ShadowPos;
+    CColPoint TestColPoint;
     UInt8 lightingMult;
 
     RenderBuffer::ClearRenderBuffer();
@@ -1209,6 +1190,8 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 #ifdef NONMATCHING
+// (ch5, 2026-11-13) 1 to 32 dead locals at the top: none better than none (229 bytes at 1-5, 14 and 32; 2076 to 2570
+// at 17-31), so it isn't the function's count of locals.
 // (orret, 2026-11-12) 488 -> 229 bytes (28 -> 14 normalised instructions): the second of the three cut points that
 // close an edge's loop (Points[] edges two and three) stores the list's y before its x, with the ++ on the x (meaning
 // unchanged). y first at the other two, either order at all three, the list lines before the texture ones or the step

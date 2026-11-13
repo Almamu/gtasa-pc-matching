@@ -463,19 +463,10 @@ CColourSet::CColourSet()
 {
 }
 
-// (gpl, 2026-11-12: bracketing InterpValInt's and InterpValFloat's products for Interpolate took this from 120 to 124
-// differing instructions)
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CClock::GetGameClockSeconds (55f460) for
-// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// All that differs is around the underwater colours, with one scheduling difference in the sun's vector, where the original
-// stores y after adding up the minutes. After the underwater Interpolate the original copies the sky and ambient members
-// (m_nSkyTopRed to m_nSkyBottomBlue, m_fAmbientRed to m_fAmbientBlue_Obj) of the result onto themselves, in memory, and with
-// no effect, which cl drops if it's written out: direct, through locals, inline functions by value or by reference, pointers
-// and a struct copy all compiled to nothing. volatile keeps them, but can't give the original's order.
-// The underwater result is in OldWeatherNewTime's slot, so that's what this uses, which gives the original's frame, and
-// `sample` and BottomRed are there for the same reason. Calling it OldWeatherNewTime isn't likely to be what it said.
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping).
+// cl only emits the inline copy of CClock::GetGameClockSeconds (55f460) for this function (2026-11-11-1551).
+// The underwater colours' sky and ambient members are multiplied by DarknessMult, a constant 1.0f that Android's text
+// declares and never uses: cl folds each product away and keeps the assignment, a member copied onto itself in memory,
+// which is what the original has there (docs/symptoms/2026-11-13-0504-a-member-copied-onto-itself-is-a-product-with-a-constant-one.md)
 void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 {
     float TimeInt, TimeInt2, WInt, WInt2;
@@ -621,91 +612,91 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     {
         float Inter = currentTCB->m_percentage * BoxStrength;
         float InterOld = 1.0f - Inter;
-        Int32 sample = extraSample;
 
         // each group's first channel interpolates the table's value first and the others the result's: the
         // original's vadd operand order (table + result for red, result + table for green and blue)
-        if (m_nSkyTopRed[sample][extraWeather] != -1)
+        if (m_nSkyTopRed[extraSample][extraWeather] != -1)
         {
             pResult->m_nSkyTopRed =
-                InterpColorInt(pResult->m_nSkyTopRed, InterOld, m_nSkyTopRed[sample][extraWeather], Inter);
+                InterpColorInt(pResult->m_nSkyTopRed, InterOld, m_nSkyTopRed[extraSample][extraWeather], Inter);
             pResult->m_nSkyTopGreen =
-                InterpColorInt(pResult->m_nSkyTopGreen, InterOld, m_nSkyTopGreen[sample][extraWeather], Inter);
+                InterpColorInt(pResult->m_nSkyTopGreen, InterOld, m_nSkyTopGreen[extraSample][extraWeather], Inter);
             pResult->m_nSkyTopBlue =
-                InterpColorInt(pResult->m_nSkyTopBlue, InterOld, m_nSkyTopBlue[sample][extraWeather], Inter);
+                InterpColorInt(pResult->m_nSkyTopBlue, InterOld, m_nSkyTopBlue[extraSample][extraWeather], Inter);
         }
-        Int32 BottomRed = m_nSkyBottomRed[sample][extraWeather];
+        // FAKEMATCH (#2132): Android tests and passes the table's value; the local gives it the original's own slot
+        Int32 BottomRed = m_nSkyBottomRed[extraSample][extraWeather];
         if (BottomRed != -1)
         {
             pResult->m_nSkyBottomRed =
                 InterpColorInt(BottomRed, Inter, pResult->m_nSkyBottomRed, InterOld);
             pResult->m_nSkyBottomGreen = InterpColorInt(pResult->m_nSkyBottomGreen, InterOld,
-                                                        m_nSkyBottomGreen[sample][extraWeather], Inter);
+                                                        m_nSkyBottomGreen[extraSample][extraWeather], Inter);
             pResult->m_nSkyBottomBlue =
-                InterpColorInt(pResult->m_nSkyBottomBlue, InterOld, m_nSkyBottomBlue[sample][extraWeather], Inter);
+                InterpColorInt(pResult->m_nSkyBottomBlue, InterOld, m_nSkyBottomBlue[extraSample][extraWeather], Inter);
         }
-        if (m_fWaterRed[sample][extraWeather] != -1)
+        if (m_fWaterRed[extraSample][extraWeather] != -1)
         {
             pResult->m_fWaterRed =
-                InterpColorFloat(m_fWaterRed[sample][extraWeather], Inter, pResult->m_fWaterRed, InterOld);
+                InterpColorFloat(m_fWaterRed[extraSample][extraWeather], Inter, pResult->m_fWaterRed, InterOld);
             pResult->m_fWaterGreen =
-                InterpColorFloat(pResult->m_fWaterGreen, InterOld, m_fWaterGreen[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fWaterGreen, InterOld, m_fWaterGreen[extraSample][extraWeather], Inter);
             pResult->m_fWaterBlue =
-                InterpColorFloat(pResult->m_fWaterBlue, InterOld, m_fWaterBlue[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fWaterBlue, InterOld, m_fWaterBlue[extraSample][extraWeather], Inter);
             pResult->m_fWaterAlpha =
-                InterpColorFloat(pResult->m_fWaterAlpha, InterOld, m_fWaterAlpha[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fWaterAlpha, InterOld, m_fWaterAlpha[extraSample][extraWeather], Inter);
         }
-        if (m_nAmbientRed[sample][extraWeather] != -1)
+        if (m_nAmbientRed[extraSample][extraWeather] != -1)
         {
             pResult->m_fAmbientRed =
-                InterpColorFloat(m_nAmbientRed[sample][extraWeather], Inter, pResult->m_fAmbientRed, InterOld);
+                InterpColorFloat(m_nAmbientRed[extraSample][extraWeather], Inter, pResult->m_fAmbientRed, InterOld);
             pResult->m_fAmbientGreen =
-                InterpColorFloat(pResult->m_fAmbientGreen, InterOld, m_nAmbientGreen[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fAmbientGreen, InterOld, m_nAmbientGreen[extraSample][extraWeather], Inter);
             pResult->m_fAmbientBlue =
-                InterpColorFloat(pResult->m_fAmbientBlue, InterOld, m_nAmbientBlue[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fAmbientBlue, InterOld, m_nAmbientBlue[extraSample][extraWeather], Inter);
         }
-        if (m_nAmbientRed_Obj[sample][extraWeather] != -1)
+        if (m_nAmbientRed_Obj[extraSample][extraWeather] != -1)
         {
-            pResult->m_fAmbientRed_Obj = InterpColorFloat(m_nAmbientRed_Obj[sample][extraWeather], Inter,
+            pResult->m_fAmbientRed_Obj = InterpColorFloat(m_nAmbientRed_Obj[extraSample][extraWeather], Inter,
                                                           pResult->m_fAmbientRed_Obj, InterOld);
             pResult->m_fAmbientGreen_Obj = InterpColorFloat(pResult->m_fAmbientGreen_Obj, InterOld,
-                                                            m_nAmbientGreen_Obj[sample][extraWeather], Inter);
+                                                            m_nAmbientGreen_Obj[extraSample][extraWeather], Inter);
             pResult->m_fAmbientBlue_Obj = InterpColorFloat(pResult->m_fAmbientBlue_Obj, InterOld,
-                                                           m_nAmbientBlue_Obj[sample][extraWeather], Inter);
+                                                           m_nAmbientBlue_Obj[extraSample][extraWeather], Inter);
         }
-        if (m_fFarClip[sample][extraWeather] != -1)
+        if (m_fFarClip[extraSample][extraWeather] != -1)
         {
-            pResult->m_fFarClip = InterpValFloat(pResult->m_fFarClip > m_fFarClip[sample][extraWeather]
-                                                     ? m_fFarClip[sample][extraWeather]
+            pResult->m_fFarClip = InterpValFloat(pResult->m_fFarClip > m_fFarClip[extraSample][extraWeather]
+                                                     ? m_fFarClip[extraSample][extraWeather]
                                                      : pResult->m_fFarClip,
                                                  Inter, pResult->m_fFarClip, InterOld);
         }
-        if (m_fFogStart[sample][extraWeather] != -1)
+        if (m_fFogStart[extraSample][extraWeather] != -1)
         {
             pResult->m_fFogStart =
-                InterpValFloat(m_fFogStart[sample][extraWeather], Inter, pResult->m_fFogStart, InterOld);
+                InterpValFloat(m_fFogStart[extraSample][extraWeather], Inter, pResult->m_fFogStart, InterOld);
         }
-        if (m_fPostFx1Red[sample][extraWeather] != -1)
+        if (m_fPostFx1Red[extraSample][extraWeather] != -1)
         {
             pResult->m_fPostFx1Red =
-                InterpColorFloat(m_fPostFx1Red[sample][extraWeather], Inter, pResult->m_fPostFx1Red, InterOld);
+                InterpColorFloat(m_fPostFx1Red[extraSample][extraWeather], Inter, pResult->m_fPostFx1Red, InterOld);
             pResult->m_fPostFx1Green =
-                InterpColorFloat(pResult->m_fPostFx1Green, InterOld, m_fPostFx1Green[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fPostFx1Green, InterOld, m_fPostFx1Green[extraSample][extraWeather], Inter);
             pResult->m_fPostFx1Blue =
-                InterpColorFloat(pResult->m_fPostFx1Blue, InterOld, m_fPostFx1Blue[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fPostFx1Blue, InterOld, m_fPostFx1Blue[extraSample][extraWeather], Inter);
             pResult->m_fPostFx1Alpha =
-                InterpColorFloat(pResult->m_fPostFx1Alpha, InterOld, m_fPostFx1Alpha[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fPostFx1Alpha, InterOld, m_fPostFx1Alpha[extraSample][extraWeather], Inter);
         }
-        if (m_fPostFx2Red[sample][extraWeather] != -1)
+        if (m_fPostFx2Red[extraSample][extraWeather] != -1)
         {
             pResult->m_fPostFx2Red =
-                InterpColorFloat(m_fPostFx2Red[sample][extraWeather], Inter, pResult->m_fPostFx2Red, InterOld);
+                InterpColorFloat(m_fPostFx2Red[extraSample][extraWeather], Inter, pResult->m_fPostFx2Red, InterOld);
             pResult->m_fPostFx2Green =
-                InterpColorFloat(pResult->m_fPostFx2Green, InterOld, m_fPostFx2Green[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fPostFx2Green, InterOld, m_fPostFx2Green[extraSample][extraWeather], Inter);
             pResult->m_fPostFx2Blue =
-                InterpColorFloat(pResult->m_fPostFx2Blue, InterOld, m_fPostFx2Blue[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fPostFx2Blue, InterOld, m_fPostFx2Blue[extraSample][extraWeather], Inter);
             pResult->m_fPostFx2Alpha =
-                InterpColorFloat(pResult->m_fPostFx2Alpha, InterOld, m_fPostFx2Alpha[sample][extraWeather], Inter);
+                InterpColorFloat(pResult->m_fPostFx2Alpha, InterOld, m_fPostFx2Alpha[extraSample][extraWeather], Inter);
         }
     }
 
@@ -748,8 +739,22 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     {
         CColourSet UnderWater1(nSample1, WEATHER_UNDERWATER);
         CColourSet UnderWater2(nSample2, WEATHER_UNDERWATER);
-        OldWeatherNewTime.Interpolate(&UnderWater1, &UnderWater2, TimeInt2, TimeInt, false);
-        pResult->Interpolate(pResult, &OldWeatherNewTime, 1.0f - CWeather::UnderWaterness, CWeather::UnderWaterness,
+        CColourSet UnderWater;
+        UnderWater.Interpolate(&UnderWater1, &UnderWater2, TimeInt2, TimeInt, false);
+        const float DarknessMult = 1.0f;
+        UnderWater.m_nSkyTopRed *= DarknessMult;
+        UnderWater.m_nSkyTopGreen *= DarknessMult;
+        UnderWater.m_nSkyTopBlue *= DarknessMult;
+        UnderWater.m_nSkyBottomRed *= DarknessMult;
+        UnderWater.m_nSkyBottomGreen *= DarknessMult;
+        UnderWater.m_nSkyBottomBlue *= DarknessMult;
+        UnderWater.m_fAmbientRed *= DarknessMult;
+        UnderWater.m_fAmbientGreen *= DarknessMult;
+        UnderWater.m_fAmbientBlue *= DarknessMult;
+        UnderWater.m_fAmbientRed_Obj *= DarknessMult;
+        UnderWater.m_fAmbientGreen_Obj *= DarknessMult;
+        UnderWater.m_fAmbientBlue_Obj *= DarknessMult;
+        pResult->Interpolate(pResult, &UnderWater, 1.0f - CWeather::UnderWaterness, CWeather::UnderWaterness,
                              false);
     }
 
