@@ -283,6 +283,12 @@ void CAEPedAudioEntity::Terminate()
 }
 
 #ifdef NONMATCHING
+// (schd, 2026-11-13) Scheduler log: in the merged CancelSoundsInBankSlot block `mov ecx` and `push 30` tie (same
+// priority, ready together) and the tie goes to block order, which here has `mov ecx` before `push 30`; lone calls
+// (IsSoundBankLoaded, the switch's own AreSoundsPlayingInBankSlot) come with the pushes first. Calls that differ in the
+// last argument share only `mov ecx; push 30; call` and keep that order too, so the order is set before scheduling, in
+// the merged block. Also tried: Android's shared labels with and without a NOT_PLAYING case or `default`, an
+// `if`/`||` on a local, if/else-if, `0`/FALSE/30/`(&AESoundManager)->` in one case: 18 bytes or the range test (530).
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: Android's shared `case` labels (range test) alone or with a NOT_PLAYING case or a

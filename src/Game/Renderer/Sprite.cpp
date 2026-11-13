@@ -550,6 +550,10 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (schd, 2026-11-13) Scheduler log: one region, no bracket pseudo-instructions, so the 80-instruction region break
+// can't be moved by brackets. The colour pointers' loads (`mov esi, _xxxrgba$[esp]`) carry the +32768 memory-read
+// bonus and issue as soon as esi is free, ahead of the stores the original keeps before them; the `mov dh`/`mov dl`
+// partial-register edges are 7 cycles. Not solved.
 // Also tried (tiny4, 2026-11-12): the rectangle's edges read into locals first (95), the colours through local
 // references, fRecipCameraZ declared first (29): no better than 13.
 // Also tried (gp3b, 2026-11-12, batch variants, ~1100 compiled): a 2-round greedy over every gen.py generator (each

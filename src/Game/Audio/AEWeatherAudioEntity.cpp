@@ -435,6 +435,11 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 }
 
 #ifdef NONMATCHING
+// (schd, 2026-11-13) Scheduler log: the volume's int store (`mov tv, edx`, n=10, prio 125952) is ready at cycle 4 but
+// nothing issues at 4 and the pseudo-instruction after the `fadd 0.25` (n=2, issued at 3) takes 5, so it lands at 6;
+// the original has it ahead of the fadd. The region isn't at the 80-instruction cap's edge here (it starts at the block,
+// the fyl2x chain dominates its heights), and the cycles where a ready instruction waits come from the unit model,
+// which isn't logged yet.
 // (x87a, 2026-11-12) Not a swapped operand pair (#2054): one store's place in the schedule. Not tried.
 // (tiny6, 2026-11-12) Also no change: nr2's pg3 parentheses search (assignments, call arguments and their product
 // terms), brackets round every call of each callee, `T x; x = e;` for both CVectors, and adjacent swaps: 4 normalised

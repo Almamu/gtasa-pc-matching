@@ -624,6 +624,10 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
 }
 
 #ifdef NONMATCHING
+// (schd, 2026-11-13) Scheduler log: the transforms and dot products are one block cut into five 80-instruction regions,
+// the last (81 nodes) holding dot products 1-5 and the loop's set-up, which issues last in it. Each bracketed
+// DotProduct is one pseudo-instruction of those regions, so where the breaks fall depends on them; writing the first or
+// last 1-11 dot products out unbracketed changes the operand order (649-694 bytes), so that isn't the way.
 // Also tried (tiny5, 2026-11-12): gen.py's swap, move, isplit, hoist, sink, else, flip and lone generators (597
 // variants, none closer); the MAX clamps as ifs or with their operands swapped, the four initialisations split from
 // their declarations or the index first, i or nMinDotProdIndex as int, i declared before the loop (211 off), the dot
