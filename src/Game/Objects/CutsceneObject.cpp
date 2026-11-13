@@ -86,8 +86,10 @@ void CCutsceneObject::SetModelIndex(uint32 index)
     CModelInfo::GetModelInfo(index)->SetAlpha(255);
 }
 
-// FAKEMATCH (#635): the named CMatrix locals here and in PreRender, where Android has temporaries: with one, cl passes
-// the constructor's eax on to operator=, and the original loads the address again
+// The CMatrix locals here and in PreRender are named, where Android has temporaries: with a temporary cl passes the
+// constructor's eax on to operator= (`push eax`), and the original loads the object's address again (`lea`), as for a
+// named one. The first one's destructor runs before SetWasPostponed(false), so its scope ends there (the block); without
+// the block the destructor comes after the flag's store
 void CCutsceneObject::ProcessControl()
 {
     if (m_boneIndex && m_pObj && !GetWasPostponed())

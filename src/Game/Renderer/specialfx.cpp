@@ -1241,8 +1241,8 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 
         if (nWeaponType == WEAPONTYPE_BASEBALLBAT)
         {
-            // FAKEMATCH (#908): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
-            // operator= where the original passes the slot; a named local in a block gives the slot, as in #551
+            // a named matrix: the original reaches its slot three times (constructor, operator=, destructor),
+            // where Android's temporary gives operator= the constructor's eax; it's destroyed right after
             {
                 CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
                 MatLTM = matrix;
@@ -1254,8 +1254,8 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
         }
         else if (nWeaponType == WEAPONTYPE_GOLFCLUB)
         {
-            // FAKEMATCH (#908): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
-            // operator= where the original passes the slot; a named local in a block gives the slot, as in #551
+            // a named matrix: the original reaches its slot three times (constructor, operator=, destructor),
+            // where Android's temporary gives operator= the constructor's eax; it's destroyed right after
             {
                 CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
                 MatLTM = matrix;
@@ -1267,8 +1267,8 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
         }
         else if (nWeaponType == WEAPONTYPE_KATANA)
         {
-            // FAKEMATCH (#908): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
-            // operator= where the original passes the slot; a named local in a block gives the slot, as in #551
+            // a named matrix: the original reaches its slot three times (constructor, operator=, destructor),
+            // where Android's temporary gives operator= the constructor's eax; it's destroyed right after
             {
                 CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
                 MatLTM = matrix;

@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 801c30,src/RenderWare/src/plcore/bamemory.c,__rwFreeListAllocReal,nonmatching,288,90,,,,
 801d50,src/RenderWare/src/plcore/bamemory.c,__rwFreeListFreeReal,matching,176,90,,,,
 801e00,src/RenderWare/src/plcore/bamemory.c,_RwFreeListPurge,matching,144,90,,,,
-801e90,src/RenderWare/src/plcore/bamemory.c,_RwFreeListForAllUsed,nonmatching,256,90,,,,
+801e90,src/RenderWare/src/plcore/bamemory.c,_RwFreeListForAllUsed,matching,256,90,,,,
 801f90,src/RenderWare/src/plcore/bamemory.c,_RwFreeListPurgeAllFreeLists,matching,64,90,,,,
 801fd0,src/RenderWare/src/plcore/bamemory.c,__rwMemoryOpen,matching,208,90,,,,
 8020a0,src/RenderWare/src/plcore/bamemory.c,_HMalloc,matching,16,90,,,,

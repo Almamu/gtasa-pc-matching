@@ -29,6 +29,7 @@ name,label
 ?gOccluderCoorsOnScreen@@3PAVCVector@@A,unk_c79950
 ?gOccluderCoorsValid@@3PA_NA,unk_c73cb0
 ?ms_fFOV@CDraw@@1MA,_ZN5CDraw7ms_fFOVE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 __local_src_Game_Renderer_occlusion__GAME_ACCELERATION_CONST,unk_c78600
 __local_src_Game_Renderer_occlusion__GAME_VELOCITY_CONST,unk_c78608
 __local_src_Game_Renderer_occlusion__G_fGravity,unk_c78604
@@ -45,11 +46,14 @@ __real@3d800000,unk_858620
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
+__real@3f666666,unk_858c20
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
 __real@40800000,unk_858b90
 __real@41200000,unk_85862c
+__real@41f00000,unk_858ca4
 __real@4222f983,unk_85a778
+__real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
 __real@42c80000,unk_858628
 __real@437a0000,unk_859f80

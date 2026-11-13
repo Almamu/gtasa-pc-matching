@@ -480,7 +480,8 @@ void CdStreamInit(int numChannels)
     rt = CdStreamRead(0, pTempBuffer, 0, 1);
     CdStreamRemoveImages();
 
-    // FAKEMATCH (#677): the store in both arms only changes which of esi and edi pTempBuffer gets
+    // The store in both arms is the original's: the two copies are only joined after register allocation (`merge
+    // hoisted`), and the rt == 1 arm is a block pTempBuffer lives through, which gives rt esi and pTempBuffer edi.
     if (rt == 1)
     {
         streamingInitialized = TRUE;

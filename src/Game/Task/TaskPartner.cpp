@@ -1339,10 +1339,6 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
             CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE);
 
     int32 currSide = GetPartnerSide(pPed);
-    // FAKEMATCH (#1814): Android declares pedToTarget where it's assigned, below, which puts its y in pPed's argument
-    // slot and gives pedPedDistSqr a slot of its own (a frame 4 bytes bigger)
-    CVector pedToTarget;
-
     if (!m_isLeader)
     {
         CTaskComplexWalkAlongsidePed *pWalkAlongsidePedTask =
@@ -1362,6 +1358,9 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
         }
     }
 
+    // Assigned, not initialised as Android has it: the original keeps pedToTarget.y in the slot of operator-'s temporary,
+    // which cl copy-propagates onto an assigned vector, where an initialised one is built in its own slot
+    CVector pedToTarget;
     pedToTarget = m_pPed->GetPosition() - pPed->GetPosition();
     pedToTarget.z = 0.0f;
     float pedPedDistSqr = pedToTarget.MagnitudeSqr();

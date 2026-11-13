@@ -2838,6 +2838,10 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
 
 
 #ifdef NONMATCHING
+// Triage (tri3, 2026-11-13): source, M. The frame is the original's 0x44 now (both `add esp, 44h`), so the frame
+// lines below are stale. The first difference is GET_CHAR_COORDINATES: the original picks the position's address in
+// both arms (the vehicle's, then the ped's, laid out second), copies it once after the join and stores ScriptParams
+// straight from ecx/edx/eax, where the if/else copies TempCoors on each path and reloads it.
 // The same instructions but for registers and one frame slot. The original's frame is 0x38 bytes, ours 0x44: IS_POINT_ON_SCREEN's
 // CVector temporary shares CREATE_CHAR's and CREATE_CAR's slot in the original, where cl gives it one of its own
 // (a block, an if/else, a named local or a plain assignment changed nothing). From GET_CHAR_COORDINATES on the scratch

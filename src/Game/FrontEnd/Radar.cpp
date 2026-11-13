@@ -133,8 +133,9 @@ float CRadar::LimitRadarPoint(CVector2D &radarPt)
 // ShowRadarTrace and ShowRadarTraceWithHeight only match with its body in the file.
 void CRadar::LimitToMap(float *pXPos, float *pYPos)
 {
-    // FAKEMATCH (#1730): Android has a ternary, which gives the same code up to the second test and then has it compute
-    // the sum before the scale
+    // Android's ternary is int-typed and converted to int16 afterwards, which gives the second and fourth tests' converted
+    // limit a C2 temporary numbered 33 higher (tv228 for tv195), whose hash sorts the sum ahead of the scale; converting
+    // each value as it's assigned, as here (or with both arms int16), keeps the original's order.
     int16 limit_amount;
     if (!FrontEndMenuManager.m_field78)
         limit_amount = 140;
@@ -869,9 +870,10 @@ void CRadar::DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Al
 
 int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVector2D &end)
 {
-    // FAKEMATCH (#915): one local for the point on the edge, x or y, where Android has one of each per block: two only
-    // match with the frame slots the other way round, which goes by how often each is used
-    float fCoord;
+    // Android declares y and x in each block. The original keeps them in start's argument slot and the ratios in end's,
+    // which the frame's list order gives only when the edge point has more references than a block's ratio (4 each in
+    // one block), so they were declared for the whole function, as here (one fCoord for all four matches too)
+    float y, x;
     float fFinalRatio = 1.0f;
     int32 rt = -1;
 
@@ -880,12 +882,12 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     if (fDistance1 * fDistance2 < 0.0f)
     {
         float fRatio = fDistance1 / (fDistance1 - fDistance2);
-        fCoord = (end.y - start.y) * fRatio + start.y;
-        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        y = (end.y - start.y) * fRatio + start.y;
+        if ((y >= -1.0f) && (y <= 1.0f) && (fRatio <= fFinalRatio))
         {
             fFinalRatio = fRatio;
             result.x = -1.0f;
-            result.y = fCoord;
+            result.y = y;
             rt = 3;
         }
     }
@@ -894,12 +896,12 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     if (fDistance1 * fDistance2 < 0.0f)
     {
         float fRatio = fDistance1 / (fDistance1 - fDistance2);
-        fCoord = (end.y - start.y) * fRatio + start.y;
-        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        y = (end.y - start.y) * fRatio + start.y;
+        if ((y >= -1.0f) && (y <= 1.0f) && (fRatio <= fFinalRatio))
         {
             fFinalRatio = fRatio;
             result.x = 1.0f;
-            result.y = fCoord;
+            result.y = y;
             rt = 1;
         }
     }
@@ -908,11 +910,11 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     if (fDistance1 * fDistance2 < 0.0f)
     {
         float fRatio = fDistance1 / (fDistance1 - fDistance2);
-        fCoord = (end.x - start.x) * fRatio + start.x;
-        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        x = (end.x - start.x) * fRatio + start.x;
+        if ((x >= -1.0f) && (x <= 1.0f) && (fRatio <= fFinalRatio))
         {
             fFinalRatio = fRatio;
-            result.x = fCoord;
+            result.x = x;
             result.y = -1.0f;
             rt = 0;
         }
@@ -922,11 +924,11 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     if (fDistance1 * fDistance2 < 0.0f)
     {
         float fRatio = fDistance1 / (fDistance1 - fDistance2);
-        fCoord = (end.x - start.x) * fRatio + start.x;
-        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        x = (end.x - start.x) * fRatio + start.x;
+        if ((x >= -1.0f) && (x <= 1.0f) && (fRatio <= fFinalRatio))
         {
             fFinalRatio = fRatio;
-            result.x = fCoord;
+            result.x = x;
             result.y = 1.0f;
             rt = 2;
         }
@@ -2039,7 +2041,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector2D's operator+ (582780) for this
 // function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// 24 bytes off, in the two copies of LimitRadarPoint inlined for the "you are here" sprite and the players' arrows: the
+// 8 bytes off (24 before ch21's note below), in the two copies of LimitRadarPoint inlined for the "you are here" sprite and the players' arrows: the
 // original squares x before y for the magnitude, and keeps the reciprocal on the x87 stack after scaling y (`fld y; fmul
 // st(1)`, popped where the branches meet), where this squares y first and scales y with `fmul` from memory. Writing
 // LimitRadarPoint as Android does (`radarPt /= dist`), with the squares the other way round or with `1.0f / dist` first
@@ -2049,6 +2051,16 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // DisplayThisBlip, which is Android's simpler version without them. The rest follows Android without the widget's alpha.
 // Also tried (nr2): seven LimitRadarPoint bodies (it stays matching), FindPlayerCentreOfWorldForMap(0) without its
 // local or as CVector2D(p.x, p.y), 1-8 valued dummy locals (34) and a parentheses search over the last part.
+// (ch21, 2026-11-13) 24 bytes to 8 with `radarPt = CVector2D(0.0f, 0.0f);` for Android's two member stores (the same
+// two `mov`s, in the same order). The commute log has both differences on the vector's numbers: with the member stores
+// radarPt.x is $9 and radarPt.y $11, below LimitRadarPoint's inlined `recip` ($578 and $594), so `recip * y` loads
+// recip first and multiplies from memory; assigned whole, x is $450 and y $604, above recip, which gives the original's
+// `fld y; fmul st(1)` and the pop at the join. What's left is the squares, twice: `(mul y y)` e2b0 sorts ahead of
+// `(mul x x)` a8f0, and the original squares x first. A square hashes 96n + 48 in 16 bits, so with x at $450 that
+// wants y between $683 and $1132: 79 or more symbols made ahead of it by the rest of the function (a whole-function
+// count, 2026-11-13-0440). Not it: the stores as `radarPt.y` first or chained (18 bytes, and the two `mov`s swap), the
+// constructor at the declaration (133), screenPt declared first, CVector2D(CVector(0, 0, 0)) (10), the assignment
+// inside the call's argument, and 4 to 40 dead `{ CVector2D zz(1.0f, 2.0f); zz.Magnitude(); }` probes after it (10).
 // Also tried (2026-11-11 p2e): brackets round LimitRadarPoint's returns, dist and recip, `*= 1.0f / dist`, `/=`,
 // `x = x * (1.0f / dist)` (no change at all), brackets round each sum or product of
 // TransformRealWorldPointToRadarSpace (no better).
@@ -2073,8 +2085,8 @@ void CRadar::DrawBlips()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 
-    radarPt.x = 0.0f;
-    radarPt.y = 0.0f;
+    // Android stores the members (`radarPt.x = 0.0f; radarPt.y = 0.0f;`), which numbers both ahead of everything else
+    radarPt = CVector2D(0.0f, 0.0f);
     TransformRadarPointToScreenSpace(screenPt, radarPt);
 
     if (!FrontEndMenuManager.DisplayingMap)

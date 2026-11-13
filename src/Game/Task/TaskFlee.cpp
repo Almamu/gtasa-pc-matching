@@ -405,28 +405,18 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_WANDER, pPed);
 }
 
-#ifdef NONMATCHING
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour. pReturnTask/pPed live in edi/ebx
-// through the whole function here; the original loads them only inside the wander block (shorter ranges), then a z,x,y
-// vs z,y,x square order (commute) [34/76]
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes). The second vDiff through
-// m_pMat->GetTranslate() or GetMatrix().GetTranslate() scores 16 instructions against 37, but only because it drops the
-// null test the original has there; the first one so is 91.
-// 76 bytes differ. The original tests m_timer.IsSet() and then calls IsOutOfTime out of line (420e30), which the
-// IsSet() && gives (Android has IsOutOfTime alone, inlined). Left: it keeps pReturnTask in edi and pPed in ebx, loaded
-// and pushed only inside the wander block (the other branch loads pPed into edi again), where ours keeps them in ebx and
-// edi for the whole function; and it squares the first vDiff z, y, x where ours gives z, x, y. Tried: an early return or
-// an inverted if for the other branch, a copy of pPed, the vDiff as an assignment, FromSubtract, a squared-distance
-// local, DotProduct and moving pTaskWander up
-// (nearmiss3: `return pReturnTask` inside the wander block with `return m_pSubTask` after it gives the original's push
-// of ebx inside the block, but pPed is still loaded once before the test, so it scores no better; with pReturnTask
-// declared inside the block too it is 36 instructions off against 35)
-// (p2f) Also unchanged or worse: the non-wander branch as an early return (inverted test, at the top or the bottom,
-// pReturnTask declared before or after it), brackets round the first MagnitudeSqr or the squared radius, a const
-// squared-radius local, 1 to 7 valued dummy locals
+// Matched (ch20, 2026-11-13) from a 76-byte draft. The original tests m_timer.IsSet() and then calls IsOutOfTime out
+// of line (420e30), which the IsSet() && gives (Android has IsOutOfTime alone, inlined), and both differences are
+// FromSubtract (Android has `CVector vDiff = a - b` and `vDiff = a - b`): with the second as an assignment the first
+// one's squares add z, x, y where the original has z, y, x.
+// FAKEMATCH (#2237): pReturnTask = m_pSubTask is in both arms of the direction test, where Android has it once after
+// the if. With one the allocator's log has the wander block's pPed at 21 and pReturnTask at 16, so pPed takes edi and
+// its load is hoisted above the task type's test; the original has pReturnTask in edi, the wander block's pPed in ebx
+// and the other branch's in edi. Registers are allocated before cross-jumping, so the second copy is one more block
+// that refers to pReturnTask (24 against 20), and cross-jumping merges the copies into the one load at 65c26c
+// (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes don't decide where the reference is: the if
+// inverted matches too, and a probe store of pReturnTask in most other blocks of the wander branch gives the same
+// picks.
 CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
@@ -446,8 +436,10 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
             {
                 m_iFleeDir = iNewFleeDir;
                 pTaskWander->SetDir(iNewFleeDir);
+                pReturnTask = m_pSubTask;
             }
-            pReturnTask = m_pSubTask;
+            else
+                pReturnTask = m_pSubTask;
         }
         else if (m_timer.IsSet() && m_timer.IsOutOfTime())
             pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
@@ -457,7 +449,7 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
             vDiff.FromSubtract(m_vFleePos, pPed->GetPosition());
             if (vDiff.MagnitudeSqr() > m_fSafeDistance * m_fSafeDistance)
             {
-                vDiff = m_vStartPos - pPed->GetPosition();
+                vDiff.FromSubtract(m_vStartPos, pPed->GetPosition());
                 if (vDiff.MagnitudeSqr() > m_fSafeDistance * m_fSafeDistance)
                     pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
             }
@@ -476,7 +468,6 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
     }
     return pReturnTask;
 }
-#endif
 
 void CTaskComplexSmartFleePoint::SetFleePosition(const CVector &vFleePos, const float fSafeDistance, const bool bScream)
 {

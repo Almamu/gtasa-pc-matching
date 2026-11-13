@@ -255,23 +255,18 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
     return matrix;
 }
 
-/* (rw3a, VC6) Only the frame is left (2 instructions by nd.py): the original gives rightRecip and upRecip slots of
-   their own (0x3c frame) where VC6 puts them in shared/argument slots (0x34). length2 hoisted (shared or one per
-   axis), the recips inline, Android's vInner/vOuter, the dots or recip at function level, pos copied at the end
-   (much worse) didn't move it. */
-/* 7f1930, which RwMatrixOrthoNormalize jumps to; a draft compiled in the matching build, though not linked, for that
- * call to reach it as a static. Closer with the
- * tests in the order the original has its branches (the three degenerate axes last, each test `and eax, 4100h; jne`)
- * and each fabs as `if (!(d >= 0)) d = -d` (`and eax, 100h; je`), but 0x13 bytes short: the original keeps two more
- * dwords of stack, the second product of the cross product's y loads the other operand first, and after the first
- * _rwInvSqrt it scales vpW's y and z as fld [mem], fmul st(1) and keeps them on the x87 stack for the second cross
- * product, where cl reloads them. */
+/* 7f1930, which RwMatrixOrthoNormalize jumps to. The tests are in the order the original has its branches (the three
+ * degenerate axes last, each test `and eax, 4100h; jne`) and each fabs is `if (!(d >= 0)) d = -d` (`and eax, 100h;
+ * je`). The three reciprocal lengths and the three dot products are the members of the two vectors Android's text
+ * declares and doesn't use: the original keeps them in one 12-byte slot of the frame, with the third member never
+ * stored (0x3c bytes of frame), where three floats of their own go to a dead argument's slot and a 4-byte one (0x34).
+ * Which vector holds which can't be told: the other way round, or one vector for both, gives the same bytes. */
 static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 {
     RwV3d right, up, at, pos;
     RwV3d *vpU, *vpV, *vpW;
     RwReal recip;
-    RwReal rightRecip, upRecip, atRecip;
+    RwV3d vInner, vOuter; /* The axes' dot products, and one over their lengths */
 
     right = src->right;
     up = src->up;
@@ -280,42 +275,40 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 
     {
         RwReal length2 = RwV3dDotProduct(&right, &right);
-        rightRecip = _rwInvSqrt(length2);
-        RwV3dScale(&right, &right, rightRecip);
+        vOuter.x = _rwInvSqrt(length2);
+        RwV3dScale(&right, &right, vOuter.x);
     }
     {
         RwReal length2 = RwV3dDotProduct(&up, &up);
-        upRecip = _rwInvSqrt(length2);
-        RwV3dScale(&up, &up, upRecip);
+        vOuter.y = _rwInvSqrt(length2);
+        RwV3dScale(&up, &up, vOuter.y);
     }
     {
         RwReal length2 = RwV3dDotProduct(&at, &at);
-        atRecip = _rwInvSqrt(length2);
-        RwV3dScale(&at, &at, atRecip);
+        vOuter.z = _rwInvSqrt(length2);
+        RwV3dScale(&at, &at, vOuter.z);
     }
 
-    if (rightRecip > 0)
+    if (vOuter.x > 0)
     {
-        if (upRecip > 0)
+        if (vOuter.y > 0)
         {
-            if (atRecip > 0)
+            if (vOuter.z > 0)
             {
-                RwReal dotUA = RwV3dDotProduct(&up, &at);
-                RwReal dotRA;
-                RwReal dotRU;
+                /* |up . at|, |right . at| and |right . up| */
+                vInner.x = RwV3dDotProduct(&up, &at);
+                if (!(vInner.x >= 0))
+                    vInner.x = -vInner.x;
+                vInner.y = RwV3dDotProduct(&right, &at);
+                if (!(vInner.y >= 0))
+                    vInner.y = -vInner.y;
+                vInner.z = RwV3dDotProduct(&right, &up);
+                if (!(vInner.z >= 0))
+                    vInner.z = -vInner.z;
 
-                if (!(dotUA >= 0))
-                    dotUA = -dotUA;
-                dotRA = RwV3dDotProduct(&right, &at);
-                if (!(dotRA >= 0))
-                    dotRA = -dotRA;
-                dotRU = RwV3dDotProduct(&right, &up);
-                if (!(dotRU >= 0))
-                    dotRU = -dotRU;
-
-                if (dotUA < dotRA)
+                if (vInner.x < vInner.y)
                 {
-                    if (dotUA < dotRU)
+                    if (vInner.x < vInner.z)
                     {
                         vpU = &up;
                         vpV = &at;
@@ -330,7 +323,7 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
                 }
                 else
                 {
-                    if (dotRA < dotRU)
+                    if (vInner.y < vInner.z)
                     {
                         vpU = &at;
                         vpV = &right;
@@ -410,19 +403,11 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-/* (rw1) With the 3x3 part as rwplcore.h's rwMat03Inv (rows of dst and src, in order), 7 instructions of 125 are left
- * (13 before), all in the position's products: pos.y's middle product loads its operands the other way round, and the
- * original sums pos.z's terms y, x, z where this does z, y, x (pos.x's and pos.y's are z, y, x on both sides). Every
- * order and bracketing of each product in pos.y's and pos.z's line (64 each), and Android's plain lines (20), don't do
- * better than the lines here.
- * Draft, compiled in the matching build because RwMatrixQueryRotate (which inlines MatrixQueryRotate) only matches with
- * it defined above. The original loads the other operand first in most products (fld at.z, fmul up.y where this has fld up.y,
- * fmul at.z), keeps the determinant in its argument slot (esp + 8) rather than a frame of its own, and sums the
- * determinant and the position's products in another order. Under VC6 (#1832) the determinant's terms in any order
- * give the same code, and writing the cross products' operands the other way round moves only some of them.
- * (rw3a) With each product's operands bracketed as an SDK macro writes them, ((a) * (b)), and a per-product search of
- * forms (bare, one side bracketed, swapped), 12 instructions of 125 are left (45 bare): three products of the first
- * rows still load the other operand first and the position's z terms come in another order. */
+/* Compiled in the matching build before RwMatrixQueryRotate, which (inlining MatrixQueryRotate) only matches with it
+ * defined above. The 3x3 part is rwplcore.h's rwMat03Inv. The position's brackets set VC6's operand order (its commute
+ * log): a bracketed operand is a tree and outranks a bare one, while two bare reads through VC6's address temporaries
+ * go by their numbers mod 4, so pos.y's middle product brackets only src->pos.y (loaded first, as in the original) and
+ * pos.z's two bracketed products come ahead of the bare z one (y, x, z, as in the original). */
 static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
 {
     rwMat03Inv(dst->right.x, dst->right.y, dst->right.z,
@@ -433,8 +418,8 @@ static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src)
                src->at.x, src->at.y, src->at.z);
 
     dst->pos.x = -(((src->pos.x) * (dst->right.x)) + ((src->pos.y) * (dst->up.x)) + ((src->pos.z) * (dst->at.x)));
-    dst->pos.y = -(((src->pos.x) * (dst->right.y)) + ((src->pos.y) * (dst->up.y)) + ((src->pos.z) * (dst->at.y)));
-    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + ((src->pos.z) * (dst->at.z)));
+    dst->pos.y = -(((src->pos.x) * (dst->right.y)) + ((src->pos.y) * dst->up.y) + ((src->pos.z) * (dst->at.y)));
+    dst->pos.z = -(((src->pos.x) * dst->right.z) + ((src->pos.y) * (dst->up.z)) + src->pos.z * dst->at.z);
 
     rwMatrixSetFlags(dst, 0);
 

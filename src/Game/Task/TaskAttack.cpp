@@ -1447,6 +1447,20 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // return in the loaded case, the else first and a nested idle test, which match out of line, don't change it). And the
 // original works out currentCombo (edi) before the chainsaw test; declared there, cl loses the zero register (ebp)
 // the original keeps for the whole function, so it's declared after the test here, which keeps everything else.
+// (ch20, 2026-11-13) 1278 bytes to 905, 12 lines of an aligned diff from 55: the mouse-aim arm at the end has its own
+// `m_bIsInControl = false; return false;` (Android has the one store after the if). Registers are allocated before
+// cross-jumping (docs/symptoms/2026-11-13-1204-a-register-priority-*), and the second store is merged away, but with
+// it the inlined GetAvailableComboSet's block stays in line, the two `mov al, 4` are shared and the target's position
+// loads have the original's ecx and edx: the first of orret's two differences above is gone. The store in all three
+// arms (an else added) gives 20 lines, with ecx and edx swapped at the target's position. Not kept: the mouse-aim
+// test nested in an else, the move-anim test as two ifs with StartAnim in both, FightStrike in both arms of the
+// moving test (1290-1596 bytes with or without this).
+// What's left is currentCombo alone: the original works it out ahead of the chainsaw test (`movsx edi, [esi+24h]`,
+// `sub`, `imul`, `add` round the weapon type's load), and declared there the allocator's log has pPed at 44, over
+// one of C2's temporaries near the end (tv1182, 41), so pPed takes ebp where the original has ebx and the zero
+// register goes. Declared after the test, as here, pPed is at 31 and everything else is the original's. Four end
+// forms with the declaration first (the store and return in the target arm too, or in every arm with an else) leave
+// pPed at 44 or 48.
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
@@ -1631,6 +1645,8 @@ bool CTaskSimpleFight::ProcessPed(CPed *pPed)
     {
         CVector vecCamFwd = TheCamera.Cams[0].Front;
         pPed->m_fDesiredHeading = CMaths::ATan2(-vecCamFwd.x, vecCamFwd.y);
+        m_bIsInControl = false;
+        return false;
     }
 
     m_bIsInControl = false;

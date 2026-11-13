@@ -170,7 +170,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5fc190,src/Game/Peds/PedGroup.cpp,??1CPedGroup@@QAE@XZ,matching,112,90,83e4b0,32,cc,83e4b0
 5fc200,src/Game/Peds/PedGroup.cpp,?ComputeEventResponseTasks@CGroupEventHandler@@SAPAVCTaskAllocator@@ABVCEventGroupEvent@@PAVCPedGroup@@@Z,matching,576,90,,,,
 5fc440,src/Game/Peds/PedGroup.cpp,?ComputeEventResponseTasks@CPedGroupIntelligence@@QAEPAVCTaskAllocator@@XZ,matching,96,90,,,,
-5fc4a0,src/Game/Peds/PedGroup.cpp,?Process@CPedGroupIntelligence@@QAEXXZ,nonmatching,832,90,,,,
+5fc4a0,src/Game/Peds/PedGroup.cpp,?Process@CPedGroupIntelligence@@QAEXXZ,matching,832,90,,,,
 5fc7e0,src/Game/Peds/PedGroup.cpp,?Process@CPedGroup@@QAEXXZ,matching,32,90,,,,
 5fc800,src/Game/Peds/PedGroup.cpp,?Process@CPedGroups@@SAXXZ,matching,432,90,,,,
 5fc9b0,src/Game/Peds/PedGroup.cpp,?PlaceFormationGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,matching,1232,90,83e4d0,32,90,83e4d0

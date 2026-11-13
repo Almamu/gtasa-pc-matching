@@ -1053,6 +1053,10 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
+// Triage (tri3, 2026-11-13): xjump, L. 0x60 bytes long. The first difference is the first case's failure exit (jl):
+// the original sends it to the shared `xor al, al; jmp` return copy at 46c921 (after a SetMatrix/SetPositionVector
+// case), ours to the copy at the end; which copy a cross-jump keeps follows the order of the label's jumps (case order,
+// where each return sits), so look at the blocks log's merge lines for the `return 0` copies first.
 // a draft, compiled outside NONMATCHING as its new is what emits CTaskComplexSeekEntity<Standard>'s copies (as
 // setpieces.cpp does with CSetPiece::Update). Android's, with PC's changes: the GivePedScriptedTask calls pass
 // CurrCommand; 1906 passes the seek task's own slow-down and height-change distances; 1917 stores the pitch through

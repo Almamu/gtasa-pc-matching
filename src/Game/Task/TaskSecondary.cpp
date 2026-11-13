@@ -164,8 +164,9 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
         }
         return true;
     }
-    // FAKEMATCH (#1736): Android has else-ifs and a last return true; the else is what keeps the talking branch's
-    // return true as the shared one
+    // Android has else-ifs and a last return true. The original keeps the talking branch's return true as the copy the
+    // others jump to (`merge tail ... kept jmp@` the first), which cl only does when the function ends in this else,
+    // not in a top-level return (that keeps the last copy), so the else is the original's
     else
     {
         if (!m_timer.IsSet())

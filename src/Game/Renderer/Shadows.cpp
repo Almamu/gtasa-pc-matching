@@ -783,6 +783,11 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 }
 
 #ifdef NONMATCHING
+// (mtx, 2026-11-13) Unchanged. The four corners are still sched regions r51-r55 (82, 82, 82, 82, 70 nodes; 7 #615s in
+// the first); the first region ends after `fld $T[esp]; fmul; fld $T+4` where the original stores U and the RGBA and
+// starts V's dot product with its y term. Redundant pairs round `Z = WaterZ * 1.0f` ahead of the first corner (1 to 7)
+// gave 78 instructions for 1-3 and 7, 73 for 4-6, no match; a bracket-move search over U and V (unwrap one pair and/or
+// wrap one product chain, 27 variants) changed nothing.
 // Draft: 750 bytes differ, 102 instructions by shape, all in the four WATER_SHADOW_VERTEX corners and all of it order:
 // each stretch between two calls has the original's instructions. With Android's unused CColPoint TestColPoint
 // declared (ch5, 2026-11-13: it was missing, and it's what a pad of 2 to 15 dead locals stood for) each dot product
@@ -1835,7 +1840,9 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
 
             RwMatrix shadowMatrix = *RwFrameGetMatrix(RwCameraGetFrame(shadowCamera->GetRwCamera()));
 
-            // FAKEMATCH (#1120): the block lets Xaxis share the slot center and collNormal use later, as the original's does
+            // The block is the original's scope for Xaxis: a local whose address goes to a call is live with everything in
+            // its scope (the frame log's `live:` lists every variable without the block), and the original's Xaxis
+            // shares the slot center and collNormal use later, so its scope ended here
             {
                 const RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
                 RwMatrixRotate(&shadowMatrix, &Xaxis, -45.0f, rwCOMBINEPRECONCAT);

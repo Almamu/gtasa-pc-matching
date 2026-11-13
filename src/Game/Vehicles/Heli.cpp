@@ -108,12 +108,8 @@ CHeli::CHeli(int MI, UInt8 CreatedBy)
     m_crashAndBurnTurnSpeed = CGeneral::GetRandomNumberInRange(2.0f, 8.0f);
 }
 
-#ifdef NONMATCHING
-// the original's zero stays in ebp only down to the choice of target, and the same register then holds the target: every
-// later test against NULL is `test r, r`, where here the zero stays in edi for the whole function, moving much of the rest.
-// Declaring the target with NULL at the top didn't help. The original's case 0 to 2 and no default are from its jump table.
-// (nvh2) Also unchanged: the water test's chained `= false` split either way, the target declared NULL, the pad picked
-// with an if/else, the dust stores swapped; a parentheses search found nothing (69 instructions).
+// The original's case 0 to 2 and no default are from its jump table. TWEAK_HELI_FIRE_PAUSE is Android's static: the
+// original compares with a writable 0.15f in .data (8d33a4).
 void CHeli::ProcessControl()
 {
     CAutomobile::ProcessControl();
@@ -178,12 +174,12 @@ void CHeli::ProcessControl()
             if (pSearchLightTarget)
             {
                 TargetPos = pSearchLightTarget->GetPosition();
-                TargetSpeed = pSearchLightTarget->m_vecMoveSpeed;
+                TargetSpeed = pSearchLightTarget->GetMoveSpeed();
             }
             else
             {
                 TargetPos = GetPosition() + GetForward() * 10.0f + GetUp() * -30.0f;
-                TargetSpeed = m_vecMoveSpeed;
+                TargetSpeed = GetMoveSpeed();
             }
 
             TimePassed = CTimer::GetTimeInMilliseconds() - m_LastSearchLightSample;
@@ -206,8 +202,8 @@ void CHeli::ProcessControl()
             m_SearchLightY = Interp * m_OldSearchLightY[1] + (1.0f - Interp) * m_OldSearchLightY[2];
             m_SearchLightZ = TargetPos.z;
 
-            LightDist = CMaths::Sqrt((m_SearchLightY - GetPosition().y) * (m_SearchLightY - GetPosition().y) +
-                                     (m_SearchLightX - GetPosition().x) * (m_SearchLightX - GetPosition().x));
+            LightDist = CMaths::Sqrt((m_SearchLightX - GetPosition().x) * (m_SearchLightX - GetPosition().x) +
+                                     (m_SearchLightY - GetPosition().y) * (m_SearchLightY - GetPosition().y));
 
             if (LightDist > 60.0f)
                 m_LightBrightness = 0.0f;
@@ -224,9 +220,12 @@ void CHeli::ProcessControl()
             {
                 m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
             }
-            else if (CTimer::GetTimeInMilliseconds() > m_nNextTalkTimer)
+            else
             {
-                m_nNextTalkTimer = CTimer::GetTimeInMilliseconds() + 4500 + (CGeneral::GetRandomNumber() & 4095);
+                UInt32 timer = CTimer::GetTimeInMilliseconds();
+
+                if (timer > m_nNextTalkTimer)
+                    m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);
             }
 
             if (bFireSearchLightGun)
@@ -273,8 +272,7 @@ void CHeli::ProcessControl()
                         if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false,
                                                            false, false))
                         {
-                            m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
-                            m_LastTimeGunFired = CTimer::GetTimeInMilliseconds();
+                            m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
                         }
                     }
 
@@ -299,7 +297,8 @@ void CHeli::ProcessControl()
 
                         AudioEngine.ReportWeaponEvent(145, WEAPONTYPE_M4, this);
 
-                        if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.15f)
+                        static float TWEAK_HELI_FIRE_PAUSE = 0.15f;
+                        if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < TWEAK_HELI_FIRE_PAUSE)
                             m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 400;
                         else
                             m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 150;
@@ -307,15 +306,13 @@ void CHeli::ProcessControl()
                 }
                 else
                 {
-                    m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
-                    m_LastTimeGunFired = CTimer::GetTimeInMilliseconds();
+                    m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
                 }
             }
         }
     }
     else
     {
-        bFireSearchLightGun = false;
         m_LightBrightness = 0.0f;
     }
 
@@ -359,8 +356,6 @@ void CHeli::ProcessControl()
             g_InterestingEvents.Add(CInterestingEvents::EType(21), this);
     }
 }
-
-#endif
 
 CHeli::~CHeli()
 {
@@ -769,7 +764,9 @@ void CHeli::InitHelis()
 {
     int32 C;
 
-    // FAKEMATCH (#791): Android has one loop, and the original has a zero of its own for these
+    // Android has one loop. The original stores pHelis from a zero of its own ahead of the lights' loop: a loop of its own,
+    // unrolled whole before register allocation (no block or range of its own in the log), is what gives that zero; in
+    // one loop the stores take the lights' zero (same constants and allocator lines either way)
     for (C = 0; C < 2; C++)
         pHelis[C] = NULL;
 
@@ -946,12 +943,13 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     if ((Coors - CVector(-2322.0f, -1653.0f, 0.0f)).Magnitude2D() < 350.0f)
     {
         Coors = pTargetPed->GetPosition();
-        // FAKEMATCH (#871): Android assigns Coors.z from the Max: only this local keeps one `fstp` for both arms
+        // Android assigns Coors.z from the Max, which stores in each of the inlined Max's arms (an immediate for 560);
+        // the original stores once after the arms join, from a value of its own, and cl adds no store the source lacks
         float t = CMaths::Max(Coors.z + 200.0f, 560.0f);
         Coors.z = t;
     }
 
-    // FAKEMATCH (#871): Android assigns Coors.z, and the original keeps this in a slot of its own
+    // Android assigns Coors.z; the original keeps this in a slot of its own, not Coors.z's, so it's another variable
     float z = CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + 20.0f);
     pNewHeli->m_pMat->SetTranslate(Coors.x, Coors.y, z);
 

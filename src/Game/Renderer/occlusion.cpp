@@ -537,23 +537,18 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
     return true;
 }
 
-#ifdef NONMATCHING
-// (ch5, 2026-11-13) Not the count of locals: 0 to 32 dead ints at the top give the same 1055 bytes. The allocator's
-// log has the occluder's address (tv998, prio 50) taken before the col model and given edi, with ebx kept back for
-// bVisible (the only byte register left, +3600), so the original, with the occluder in ebp, coloured its col model
-// first: it refers to it more, or to the occluder less, than this text does.
-// (gp3e, 2026-11-12) Statement generators: the last corner's vTest sunk into both arms of the if (!bVisible) after it
-// (a dead copy in an added else) is 51 normalised against 152 (most registers become the original's, but the end loses
-// bVisible's flag in bl and the frame is 0xc4): not kept, it isn't natural. The three corner blocks after the first,
-// each as now, with vTest inside the if, or as one if (!bVisible && (...)) (all 27 combinations): 152 or worse.
-// Android's text is this.
-// The same instructions, in another register allocation: the original keeps the occluder in ebp, the col model in edi
-// and OnScreenCoors.y in ebx across the first two calls, and spills the model info to the stack (a frame of 0xac);
-// this keeps the occluder in edi, the col model in ebx and the model info in ebp, reloading both coordinates (0xa8).
-// The order of the declarations, a second named OnScreenCoors, MAX and the operand orders of the first tests were tried.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// Matched (ch20, 2026-11-13) from a draft 1055 bytes off, all of them registers and the frame's size: the original
+// keeps the occluder in ebp and the col model in edi and spills the model info (a frame of 0xac), where the draft had
+// the occluder in edi, the col model in ebx and the model info in ebp (0xa8). Two things:
+// - FAKEMATCH (#2244): the first corner's test is three arms that each set bVisible, where Android has one `||` and
+//   one store. In the allocator's log bVisible is at 48 with one store, behind the occluder's address (tv998, 50);
+//   three give it 64, as registers are allocated before cross-jumping, which then merges the three `mov bl, 1` into
+//   the one the original has (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes decide that it's three
+//   (1+2 and 2+1 leave the 1055 bytes) but not where: three arms in the fifth corner's test instead, or four in the
+//   second's or the third's, match too.
+// - The second and third corners test bVisible in the same `||` as the three calls: the original's `test bl, bl /
+//   jne` goes to the `mov bl, 1` there (71fd41, 71fe03), where Android's `if (!bVisible) { if (...) }` jumps past it (2
+//   bytes). The fourth and sixth corners give the same bytes either way, so they stay Android's.
 bool CEntity::IsEntityOccluded()
 {
     COccVector OnScreenCoors;
@@ -586,33 +581,29 @@ bool CEntity::IsEntityOccluded()
                     COccVector OnScreenCoors;
 
                     CVector vTest = GetMatrix() * CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin();
-                    if (!CalcScreenCoors(vTest, &OnScreenCoors) ||
+                    if (!CalcScreenCoors(vTest, &OnScreenCoors))
+                        bVisible = true;
+                    else if (!COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(OnScreenCoors.x,
+                                                                                                 OnScreenCoors.y, 0.0f))
+                        bVisible = true;
+                    else if (!COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
+                        bVisible = true;
+
+                    vTest = GetMatrix() * CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax();
+                    if (bVisible || !CalcScreenCoors(vTest, &OnScreenCoors) ||
                         !COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(OnScreenCoors.x,
                                                                                             OnScreenCoors.y, 0.0f) ||
                         !COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
                         bVisible = true;
 
-                    vTest = GetMatrix() * CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax();
-                    if (!bVisible)
-                    {
-                        if (!CalcScreenCoors(vTest, &OnScreenCoors) ||
-                            !COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(
-                                OnScreenCoors.x, OnScreenCoors.y, 0.0f) ||
-                            !COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
-                            bVisible = true;
-                    }
-
                     vTest = GetMatrix() * CVector(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().x,
                                                   CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().y,
                                                   CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z);
-                    if (!bVisible)
-                    {
-                        if (!CalcScreenCoors(vTest, &OnScreenCoors) ||
-                            !COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(
-                                OnScreenCoors.x, OnScreenCoors.y, 0.0f) ||
-                            !COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
-                            bVisible = true;
-                    }
+                    if (bVisible || !CalcScreenCoors(vTest, &OnScreenCoors) ||
+                        !COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(OnScreenCoors.x,
+                                                                                            OnScreenCoors.y, 0.0f) ||
+                        !COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
+                        bVisible = true;
 
                     vTest = GetMatrix() * CVector(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().x,
                                                   CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y,
@@ -674,7 +665,6 @@ bool CEntity::IsEntityOccluded()
 
     return false;
 }
-#endif
 
 bool COcclusion::IsPositionOccluded(CVector Pos, float Radius)
 {
