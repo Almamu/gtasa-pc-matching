@@ -5017,25 +5017,8 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
     }
 }
 
-#ifdef NONMATCHING
-// (mtx, 2026-11-13) The cycle log: movsx edx, di (n9, priority 31744) only issues at cycle 6, after push 1.0f (n1,
-// 36864), so its store (n10) is ready at 11, after the fmul (n6, ready 7). For the original's order n9 has to go out by
-// cycle 1, a priority above 39936 (8 more height), which one scheduler node can't give. Unchanged: 0 to 3 extra
-// bracket pairs round each of the two ratio arguments (15 combinations), all 2 instructions.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler, inside one 25-node region (no
-// cap): n10 `mov tv235, edx` is ready 3 cycles after n9 movsx (issued cycle 6), n6 fmul at cycle 7, so the fmul goes
-// first. The original's movsx went out 3+ cycles earlier: a priority (height) difference, not a region break.
-// Also tried (tiny5, 2026-11-12): gen.py's brk, noret, tail, else, flip, sink, hoist, swap, move and isplit generators
-// (123 variants, none closer); Android's fRatio (the clamp times 0.3 plus 0.7, then the engine speed if not
-// recording), the ratio's if/else turned round, fSpinNorm defaulted to 0 before an if, Brake read before Accel, Int32
-// pedals, vp.ThisAccel/ThisBrake stores, vp.pVehicle for the engine flag, locals for the ratios or the flag (8-68 off).
-// 6 bytes of scheduling at the call: the original stores Accel's int for its fild (movsx edx, di;
-// mov [esp + 0x24], edx) before it multiplies Brake by 1/255, where this multiplies first. Locals for either ratio,
-// parentheses, casts, pPlane against vp.pVehicle and the declarations' order changed nothing or made it worse.
-// ProcessPlayerJet has the same difference. Also tried (2026-11-11): the parentheses search, 1-6 valued-local probes,
-// `* (1.0f / 255.0f)`, the literal reciprocal, double division, a local for the engine flag, vp.pVehicle for it
-// Also tried (p2c, 2026-11-12): `(float)` casts on either ratio, `* (1 / 255.0f)`, the engine test as
-// `bRecording || ...`, bracketed, `== TRUE` or a ternary, and every `/ 255.0f` (or every argument) bracketed at once.
+// The ratios' casts are bracketed as in ProcessPlayerJet: the scheduler node between the fild and the fmul lets the
+// accel value's store (movsx edx, di; mov [esp+24h], edx) go out ahead of the brake ratio's fmul (6 bytes without).
 void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -5068,10 +5051,9 @@ void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
     else
         fSpinNorm = (fRatio - 0.2f) / 0.8f;
 
-    ProcessGenericJet(pPlane->m_nVehicleFlags.bEngineOn || bRecording, vp, fSpinNorm, Accel / 255.0f, Brake / 255.0f,
-                      0.0f, 1.0f);
+    ProcessGenericJet(pPlane->m_nVehicleFlags.bEngineOn || bRecording, vp, fSpinNorm, ((float)Accel) / 255.0f,
+                      ((float)Brake) / 255.0f, 0.0f, 1.0f);
 }
-#endif
 
 void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
 {
@@ -6183,18 +6165,9 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
     PlayAircraftSound(AE_SOUND_AIRCRAFT_JET_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 14, fDistantMaxVol, 1.0f);
 }
 
-#ifdef NONMATCHING
-// Also tried (tiny5, 2026-11-12): gen.py's brk, noret, tail, else, flip, sink, hoist, swap, move and isplit generators
-// (153 variants, none closer); the stalled-volume test as `!(a && b)`, its operands swapped, split into an else-if or
-// two ifs, and the engine flag through a CPlane cast (4-79 instructions off).
-// 14 bytes of scheduling at the call: the original zeroes eax for bEngineOn (xor eax, eax) before it multiplies the
-// brake ratio, and masks it (and eax, 0xffffff01) before it stores the accel ratio, where this does both later. A local
-// or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing (the parentheses
-// search too, 2026-11-11)
-// Also tried (p2c, 2026-11-12): every `/ 255.0f` (or every argument quotient) bracketed at once: still 14 bytes.
-// (rgn, 2026-11-13) Not a scheduler region: the call's block is one 30-node region. Its log has the xor (priority
-// 24576) issue after the brake ratio's fmul (62464) once the fild's 3-cycle latency is over, and the and (11264) after
-// the fstp (16385); the original issues both earlier, so either its bool's chain is taller or the fmul waits longer.
+// The ratios' casts are bracketed: each pair is a scheduler node between the fild and the fmul, which then issue
+// a cycle apart, so the bool's `xor eax, eax` goes out ahead of the brake ratio's fmul and its `and` ahead of the
+// accel ratio's fstp, as in the original (14 bytes off without them; bracketing the quotients instead is worse).
 void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -6306,10 +6279,9 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
     if (!bEngineShagged || !m_bSilentStalled)
         fStalledVolume = 0.0f;
 
-    ProcessGenericJet(vp.pVehicle->m_nVehicleFlags.bEngineOn, vp, fSpinNorm2, vp.ThisAccel / 255.0f,
-                      vp.ThisBrake / 255.0f, fStalledVolume, fStalledFreqFactor);
+    ProcessGenericJet(vp.pVehicle->m_nVehicleFlags.bEngineOn, vp, fSpinNorm2, ((float)vp.ThisAccel) / 255.0f,
+                      ((float)vp.ThisBrake) / 255.0f, fStalledVolume, fStalledFreqFactor);
 }
-#endif
 
 void CAEVehicleAudioEntity::ProcessVehicle(CPhysical *pObject)
 {
