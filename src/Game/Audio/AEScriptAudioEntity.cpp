@@ -422,6 +422,10 @@ void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CVector &vPosit
 }
 
 #ifdef NONMATCHING
+// Triage (tri3, 2026-11-13): source, M. The AreSoundsOfThisEventPlayingForThisEntity(AndPhysical) calls of cases 104,
+// 1012, 1020 and 1147 pass Event now (the original pushes it from edi; 4947 -> 4108 bytes). Next: cases whose calls have
+// other arguments than the original's (at 4ed441 the original pushes 3, 1 where this pushes 2, 2), which cl then
+// tail-merges with another case's identical call: the original keeps each call with its own epilogue, 0x1b4 bytes more.
 // 0x1aa8 bytes against the original's 0x1c50. The original keeps most calls with their own arguments and return, where this
 // merges their tails with a jmp, and a few calls have other sounds or slots than Android's. Each call passes Event rather
 // than the case's constant, and 72 hunks differ. Not gone through yet.
@@ -743,7 +747,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         PlayMissionBankSound(Event, vPosition, pPhysical, 3, 3, false, 0.0f, 2.0f, 1.0f);
         break;
     case 1012:
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(1012, this))
+        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(Event, this))
             PlayMissionBankSound(Event, vPosition, pPhysical, 4, 3, false, 0.0f, 2.0f, 1.0f);
         break;
     case 1007:
@@ -812,7 +816,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         }
         break;
     case 1020:
-        if (m_bInACrane && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical(1020, this, pPhysical))
+        if (m_bInACrane && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Event, this, pPhysical))
             PlayResidentSoundEvent(40, 44, 1, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 2.5f);
         break;
     case 1021:
@@ -828,7 +832,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
     case 104:
         if (m_bInACrane)
         {
-            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical(104, this, pPhysical))
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Event, this, pPhysical))
                 PlayResidentSoundEvent(40, 44, 1, Event, vPosition, pPhysical, fVolumeOffsetdB, fFrequencyScaling, 0,
                                        2.5f);
             m_fCraneVolume = m_pAudioEventVolumes[Event] + fVolumeOffsetdB;
@@ -927,7 +931,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
                              2.0f, 1.0f);
         break;
     case 1147:
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(1147, this))
+        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(Event, this))
         {
             PlayResidentSoundEvent(17, 74, 7, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
             m_nLastMiniGameLoopTriggerTimeMs = CTimer::GetTimeInMilliseconds();
