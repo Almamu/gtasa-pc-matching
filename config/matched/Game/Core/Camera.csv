@@ -149,7 +149,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50eae0,src/Game/Core/Camera.cpp,?GetLookAtPositionOnTarget@CIdleCam@@QAEXPAVCEntity@@PAVCVector@@@Z,matching,112,90,,,,
 50eb50,src/Game/Core/Camera.cpp,?SetTargetPlayer@CIdleCam@@QAEXXZ,matching,32,90,,,,
 50eb70,src/Game/Core/Camera.cpp,?Process_1rstPersonPedOnPC@CCam@@QAEXABVCVector@@MMM@Z,matching,2176,90,,,,
-50f3f0,src/Game/Core/Camera.cpp,?Process_Editor@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,1408,90,,,,
+50f3f0,src/Game/Core/Camera.cpp,?Process_Editor@CCam@@QAEXABVCVector@@MMM@Z,matching,1408,90,,,,
 50f970,src/Game/Core/Camera.cpp,?Process_FollowPedWithMouse@CCam@@QAEXABVCVector@@MMM@Z,matching,3152,90,,,,
 5105c0,src/Game/Core/Camera.cpp,?Process_M16_1stPerson@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,5520,90,,,,
 511b50,src/Game/Core/Camera.cpp,?Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z,matching,1472,90,,,,
