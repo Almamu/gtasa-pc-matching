@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 7fed50,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9FindMSB,matching,32,90,,,,
 7fed70,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9CheckRasterSize,matching,176,90,,,,
-7fee20,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9RGBToPixel,nonmatching,592,90,,,,
+7fee20,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9RGBToPixel,matching,592,90,,,,
 7ff070,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9PixelToRGB,matching,512,90,,,,
 7ff270,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9ImageGetFromRaster,matching,480,90,,,,
 7ff450,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9Image32GetFromRaster,nonmatching,1136,90,,,,
@@ -43,5 +43,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 800b70,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9ConvR8G8B8A8ToL8,matching,96,90,,,,
 800bd0,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9ConvR8G8B8A8ToA8L8,matching,80,90,,,,
 800c20,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9ConvR8G8B8A8ToL16,matching,96,90,,,,
-800c80,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9RasterPalletizedSetFromImage,nonmatching,1808,90,,,,
-801390,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9Raster24_32LinearSetFromImage,nonmatching,1504,90,,,,
+800c80,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9RasterPalletizedSetFromImage,matching,1808,90,,,,
+801390,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9Raster24_32LinearSetFromImage,matching,1504,90,,,,
