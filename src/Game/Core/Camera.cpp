@@ -602,10 +602,12 @@ struct CameraPad9;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
-// FAKEMATCH (#2205): sixteen pad declarations for ProcessArrestCamOne (518500), which swaps two loads at its loop's
+// FAKEMATCH (#2205): pad declarations (38 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
 // latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
 // 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
 // 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
+// (the string is at 30 with them). Accepting a draft that sits ahead of the function in this file moves the string
+// too (Process_Editor's took it down by 11): re-count these then
 struct ArrestPad1;
 struct ArrestPad2;
 struct ArrestPad3;
@@ -622,6 +624,28 @@ struct ArrestPad13;
 struct ArrestPad14;
 struct ArrestPad15;
 struct ArrestPad16;
+struct ArrestPad17;
+struct ArrestPad18;
+struct ArrestPad19;
+struct ArrestPad20;
+struct ArrestPad21;
+struct ArrestPad22;
+struct ArrestPad23;
+struct ArrestPad24;
+struct ArrestPad25;
+struct ArrestPad26;
+struct ArrestPad27;
+struct ArrestPad28;
+struct ArrestPad29;
+struct ArrestPad30;
+struct ArrestPad31;
+struct ArrestPad32;
+struct ArrestPad33;
+struct ArrestPad34;
+struct ArrestPad35;
+struct ArrestPad36;
+struct ArrestPad37;
+struct ArrestPad38;
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -996,9 +1020,11 @@ CamFollowPedData CARCAM_SET[7] = {
     {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.34906587f, 1.2217305f},
 };
 
-float fTestShiftHeliCamTarget = 0.6f;
-float CAR_FOV_START_SPEED = 0.4f;
-float CAR_FOV_FADE_MULT = 0.98f;
+// defined after Process_AimWeapon, where the data has them (8cc53c-8cc544, after ACQUIRED_FREEAIM_STATIC_LIM_B) and
+// Android does; only this draft uses them ahead of that
+extern float fTestShiftHeliCamTarget;
+extern float CAR_FOV_START_SPEED;
+extern float CAR_FOV_FADE_MULT;
 
 static TweakFloat TWOPLAYER_INCARANDSHOOTING_DIST = 0.5f;
 static TweakFloat TWOPLAYER_INCARANDSHOOTING_DIST_MAX_ADD = 2.0f;
@@ -1366,12 +1392,11 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
 
 extern bool gbBigWhiteDebugLightSwitchedOn;
 
-#ifdef NONMATCHING
-// About 0x20 bytes short, all at TargetCoors: the original copies the entity's position (each arm of GetPosition's
-// m_pMat test on its own) and Source into the same three registers and stores y and z once where the three paths meet;
-// ours copies the position once through a pointer and stores all three in each branch. Android's += CVector(0, 0, 0),
-// a conditional, an inverted test, a reference local and a CVector built from Source's members didn't give it. The
-// multiplies by the degree and the 1/50 (and by 1.5 degrees and 1/19) only stay two with each product in a variable
+// (cam4, 2026-11-13) With no target the original loads Source's three members straight into registers and stores y and
+// z where the three paths meet, which is a copy written member by member; cl drops the `+ 0.0f`, and Android, which
+// can't, adds a zero vector there (its `TargetCoors = Source; TargetCoors += CVector(0.0f, 0.0f, 0.0f);` copies through
+// a pointer here, 260 bytes). With that arm's stores the same as the other's, cl copies the position in each arm of
+// GetPosition's test by itself (docs/symptoms/2026-11-13-1211-a-position-copied-*)
 void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     float Distance = 7.0f;
@@ -1396,10 +1421,11 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     XValues = CPad::GetPad(1)->GetLeftStickX();
     YValues = CPad::GetPad(1)->GetLeftStickY();
 
-    float AlphaChange = YValues * 0.017453292f;
-    Alpha += AlphaChange / 50.0f;
-    float BetaChange = XValues * 0.02617994f;
-    Beta += BetaChange / 19.0f;
+    // the degree and the 1/50 are two multiplies, as are 1.5 degrees and the 1/19: something bracketed each product.
+    // DEGTORAD does for Alpha's (Android's `YValues * 0.017453292f / 50.0f` is one multiply here)
+    Alpha += DEGTORAD(YValues) / 50.0f;
+    // FAKEMATCH (#1766): the brackets; DEGTORAD(XValues * 1.5f) is three multiplies
+    Beta += (XValues * 0.02617994f) / 19.0f;
 
     if (CamTargetEntity)
     {
@@ -1407,7 +1433,9 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     }
     else
     {
-        TargetCoors = Source;
+        TargetCoors.x = Source.x + 0.0f;
+        TargetCoors.y = Source.y + 0.0f;
+        TargetCoors.z = Source.z + 0.0f;
     }
 
     if (Alpha > 1.5620698f)
@@ -1473,7 +1501,6 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
                 Front.z + Source.z);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../Control/script.h"
@@ -8531,10 +8558,12 @@ float AIMWEAPON_DRIVE_CLOSE_ENOUGH = 0.17453294f;
 float AIMWEAPON_RIFLE1_ZOOM = 50.0f;
 float AIMWEAPON_RIFLE2_ZOOM = 35.0f;
 
+// rows 1 and 2 end in 0x3f1c61aa and 0x3f9c61aa here, an ulp under Android's 0.6108653f and 1.2217306f: the angles
+// worked out by the compiler from 35 and 70 degrees
 float AIMWEAPON_SETTINGS[4][7] = {
     {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
-    {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, 0.6108653f, 1.2217306f},
-    {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, 0.6108653f, 1.2217306f},
+    {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
+    {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
     {2.5f, 0.7f, 1.0f, -0.12f, 0.15f, 0.7853982f, 0.79412484f},
 };
 
@@ -8553,35 +8582,22 @@ static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_ALPHA = 0.0f;
 static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_BETA = 70.0f;
 static TweakFloat AIMWEAPON_EXTRA_MELEE_ANGLE_RATE = 0.96f;
 
-#ifdef NONMATCHING
-// (cam3, 2026-11-13) 2381 bytes off to 6. Three things, all C2's numbering of the locals: Android's unused
-// vecIdealSource declared (two symbols) and its fAspectR, which PC uses (assigned in the non-melee arm, then divided by),
-// give the frame and number MOVED_Z past the first pool of 31, so that its product with TWEAK_MELEE_TARGETZ loads it
-// first; StickAlphaOffset given a zero at its declaration numbers it below 32, which turns AlphaSpeed's blend round
-// (the sum's terms are ordered by a 16-bit hash of their operands' numbers) and leaves BetaSpeed's. That initialiser
-// is the only one of the fifteen combinations over the four stick locals that does it; whether the original had it or
-// another early reference isn't known.
-// What's left: at the join after the two fAimAngle arms the original has `mov al, ResetStatics; test al, al; fstp
-// fAimAngleAlpha; je` and ours `mov al; fstp; test; je`. In ours the melee arm's fstp is merged into the other arm's
-// ahead of scheduling (`merge sunk n=1 ... -> L@8681` in the block log), so the fstp starts a region and is ready in
-// cycle 0 with the load; the original's fstp isn't ready until the test has gone. Tried: FIGHT_AIM_TOWARD_TARGET's
-// store ahead of the angle, the melee arm's conversions in one statement each, as `*=`, a bool copy of ResetStatics.
-// Earlier passes: the blend chained (`StickBetaOffset = BetaSpeed = ...`), with `1.0f - fRate` written out, or with
-// each copy after its blend, all move the frame (1670-1700 bytes).
 // PC's input is its own: CCamera::m_bUseMouse3rdPerson picks the mouse (scaled by the mouse accelerations) over the pad,
 // whose look is squared and scaled as PS2's; a passenger's double tap of the target button turns round
 // (FREEAIM_INCAR_TARGET_TAP_TIME, which Android's DWARF has without a location); the lock-on turn rate is a global set to
 // 1000 on reset; the melee statics start from the tweak values; and the camera is put to the side with the ped's right
-// vector when TEST_POSITION_AIM_CAM_USING_CAM is off
-// Also tried (nslot, 2026-11-12): block-scope locals declared at the top, function-scope ones moved into their blocks,
-// class locals declared and then assigned: only vecDelta or vecCamTargetPosZ declared at the function's top moves it,
-// 53 to 51 differing instructions, whatever the order of the vectors.
+// vector when TEST_POSITION_AIM_CAM_USING_CAM is off.
+// What it took (cam3, cam4, 2026-11-13): Android's unused vecIdealSource and its fAspectR, which PC assigns, for the
+// frame; and Android's DEGTORAD in the melee arm, whose brackets are what holds fAimAngleAlpha's store back behind the
+// `test` of ResetStatics at the join (docs/symptoms/2026-11-13-1158-a-joins-float-store-*)
 void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                              float SpeedVarDesired)
 {
     static CVector vecWeaponTargetPos(0.0f, 0.0f, 0.0f);
     CVector vecTargetCoords, vecIdealSource;
     float fStickX, fStickY;
+    // FAKEMATCH (#2216): the zero, which Android doesn't have and nothing reads: it numbers StickAlphaOffset early, and
+    // that turns AlphaSpeed's blend round (14 bytes without it)
     float StickAlphaOffset = 0.0f;
     float StickBetaOffset;
 
@@ -8697,8 +8713,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         fAimAngleAlpha = FIGHT_AIM_ANGLE_ALPHA;
         fAimAngleBeta = FIGHT_AIM_ANGLE_BETA;
 
-        fAimAngleBeta = fAimAngleBeta * (PI / 180.0f);
-        fAimAngleAlpha = fAimAngleAlpha * (PI / 180.0f);
+        fAimAngleBeta = DEGTORAD(fAimAngleBeta);
+        fAimAngleAlpha = DEGTORAD(fAimAngleAlpha);
     }
     else
     {
@@ -9142,7 +9158,10 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
     ResetStatics = false;
 }
-#endif
+
+float fTestShiftHeliCamTarget = 0.6f;
+float CAR_FOV_START_SPEED = 0.4f;
+float CAR_FOV_FADE_MULT = 0.98f;
 
 CamFollowPedData PEDCAM_SET[FOLLOW_PED_NUMSETTTINGS] = {
     {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, 0.7853982f, 1.4835298f},

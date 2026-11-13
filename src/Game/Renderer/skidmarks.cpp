@@ -287,7 +287,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
                     float SideY = pSkidmark->aPoints[pSkidmark->NumPoints - 1].x -
                                   pSkidmark->aPoints[pSkidmark->NumPoints].x;
 
-                    // FAKEMATCH (#583): one Recip for both vectors puts it below SideX in the frame
+                    // one reciprocal for both vectors: per-block ones (3 references each) can't get below SideX's slot
                     float Recip;
                     float Length = CMaths::Sqrt(SideX * SideX + SideY * SideY);
 
