@@ -2451,11 +2451,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 }
 
 
-// (tri5, 2026-11-13: slots) frame-model.py: 15 of the original's 24 slot groups as is, 17 at best from a single
-// reference-count change (SourceX +1): several changes are needed, so no lever yet.
-// A draft, compiled outside NONMATCHING as it is what emits this file's copies of CVehicleModelInfo::GetVehicleUpgrade,
+// Compiled as it is what emits this file's copies of CVehicleModelInfo::GetVehicleUpgrade,
 // CEntitySeekPosCalculatorRadiusAngleOffset(float, float), CAtomicModelInfo::GetIsReplacementUpgrade and GetUpgradeId
-// (492e10, 492f40, 492f70, 492f80). Its asm is still what's linked.
+// (492e10, 492f40, 492f70, 492f80).
 // Android's, with PC's changes: the GivePedScriptedTask calls pass CurrCommand; the seek tasks take their radii from
 // the template's static members; the compare commands set LatestCmpFlagResult to FALSE first and to TRUE in an if;
 // GET_CHAR_SPEED calls Magnitude in two branches; DISABLE_PLAYER_SPRINT reads the player's ped in each branch;
@@ -2463,12 +2461,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 // GO_TO_COORD_WHILE_AIMING tests for no target first; GET_SCRIPT_FIRE_COORDS and GET_NTH_CLOSEST_CAR_NODE_WITH_HEADING
 // copy floats as their bits (the latter zeroes through temp_float); ARE_ANY_CHARS_NEAR_CHAR tests its flag in the
 // loop's condition; the tag commands assign a CRect temporary; ATTACH_CHAR_TO_BIKE and TASK_GOTO_CHAR_OFFSET convert
-// their angles with DEGTORAD, whose outer brackets have cl multiply straight after the fld as the original does. It has
-// the original's size and instructions but for stack slots (1704, 1713, 1722, 1723, 1729 to 1731, 1749, 1761, 1784
-// and 1791 put their locals and temporaries in other slots of the same frame: 68 bytes)
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// their angles with DEGTORAD, whose outer brackets have cl multiply straight after the fld as the original does;
+// GET_NUMBER_OF_FIRES_IN_RANGE reads its range into Radius, not temp_float (frame-model.py original puts that store in
+// Radius's slot; with temp_float every 4-byte slot of the search-light and checkpoint commands moved).
 Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -3009,9 +3004,9 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
 
         TempCoors = CVector(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1], *(float *)&ScriptParams[2]);
 
-        temp_float = *(float *)&ScriptParams[3];
+        Radius = *(float *)&ScriptParams[3];
 
-        ScriptParams[0] = gFireManager.GetNumFiresInRange(&TempCoors, temp_float);
+        ScriptParams[0] = gFireManager.GetNumFiresInRange(&TempCoors, Radius);
         StoreParameters(1);
         return 0;
     case 1732:  // COMMAND_ADD_BLIP_FOR_SEARCHLIGHT
