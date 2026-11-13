@@ -676,6 +676,31 @@ the diff (the same instruction with another slot):
   can't join. To find what the original did, change one thing in that list (a variable's place, or one more pair live
   together) and pack again until the slots are the original's: that's how both examples here were found.
 
+`tools/frame-model.py` does that work from a log:
+
+```sh
+python3 tools/frame-model.py log src/Game/Peds/Ped.cpp build/frame/ped        # out.log and x.asm (/FAs) in that folder
+python3 tools/frame-model.py show build/frame/ped/out.log CPed::ProcessEntityCollision
+python3 tools/frame-model.py check build/frame/ped/out.log CPed::ProcessEntityCollision
+python3 tools/frame-model.py whatif build/frame/ped/out.log CPed::ProcessEntityCollision 33:-1 14:1
+python3 tools/frame-model.py moves build/frame/ped/out.log CPed::ProcessEntityCollision 6,9
+python3 tools/try-func.py src/Game/Peds/Ped.cpp 5e2530 --symbol '?ProcessEntityCollision@...' --diff > build/frame/ped/diff
+python3 tools/frame-model.py original build/frame/ped/x.asm '?ProcessEntityCollision@...' build/frame/ped/diff
+```
+
+- `log` compiles a file with the logging compiler and the build's flags (`--nonmatching` for the drafts), with a
+  listing that names every stack operand.
+- `show` prints a function's list and slots; `check` packs the list as C2 does and says whether that's the log's
+  frame. Run it first: when a local may take an argument's slot isn't fully worked out (the docstring has the count),
+  and the other commands say so when the model doesn't give the log's frame.
+- `original` lines the listing's named operands up with the two columns of a `try-func.py --diff` of the same compile
+  and prints each local's offset in ours and in the original, with `<--` where they differ. It only means something for
+  a draft whose instructions are the original's.
+- `whatif` packs again with a variable's reference count changed (`id:+1`, several joined by commas changed together),
+  and `moves` lists the single moves within the list that put the given variables in one slot. A count the model says
+  is needed and the listing doesn't have is code cl merged afterwards: the references are counted before
+  cross-jumping, so a statement in both arms of a test counts twice though one copy survives.
+
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.
 
