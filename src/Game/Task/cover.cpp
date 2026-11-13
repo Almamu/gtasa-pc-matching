@@ -44,6 +44,8 @@ void CCover::Init()
 }
 
 #ifdef NONMATCHING
+// (x87d, 2026-11-13) The x87 move scan's pair here (699916, `fld st(2)` two places early) is the square order
+// below, not scheduling: no sched-node lever applies.
 // (mtx, 2026-11-13) Now 13 bytes (12 instructions) on main, the same square order. Unchanged or worse, as getter/member
 // swaps (one symbol each): case 2's speed as m_vecMoveSpeed (12), CPlaceable::GetUp() for either up test or both
 // (58-86 instructions).
