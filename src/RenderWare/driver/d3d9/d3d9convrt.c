@@ -1217,6 +1217,13 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
    original's cmp esi, eax. Left: VC6 stores image and format to their slots straight after loading them, which the
    original doesn't (format and palettised in one register, where the original copies format to eax for the mask);
    palettised dropped for `format & (PAL4 | PAL8)` in both tests is 81 (7 masked). */
+/* (rwsdk2) 79 -> 78 off rwcore.lib's object with `raster != raster->parent` (the SDK object's `cmp esi, eax`). The SDK
+   object tests three bytes by loading them first (`mov al, [eax+esi+0Ah]; test al, 0F0h` for compressed, `mov al,
+   [edi+8]; test al, al` for alpha, `mov al, [esi+22h]; test al, 4` for the pixel lock, hoisted above the image
+   store), where ours tests memory; the palette lock's test is `test byte ptr [esi+22h], 10h` in both, and nowhere
+   else in the SDK's d3d9convrt.obj is a byte loaded to be tested, so it isn't the compiler's habit. With the flags
+   zeroed first, rasExt assigned after them and image after the compressed test (head 2 of the journal) the masked
+   count is 28 but the registers are worse (126) */
 /* (rw27, VC6) The original loads image from imageIn's slot only after the compressed test (`mov ebx, [esp+238h]`):
    `image = (RwImage *)imageIn;` after that test gives that load (1274 bytes off against 1286), but the original also
    works rasExt out once into edi (`lea edi, [eax + esi]`) where VC6 here keeps the offset in edi and adds raster at

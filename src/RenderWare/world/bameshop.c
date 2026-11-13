@@ -1373,7 +1373,14 @@ static void _rpTriStripTunnelEdges(_rpTriStripTunnel *tunnel)
 
     for (i = 0; i < tunnel->length; i++)
     {
-        tunnel->edges[i]->strip = !tunnel->edges[i]->strip;
+        if (tunnel->edges[i]->strip)
+        {
+            tunnel->edges[i]->strip = FALSE;
+        }
+        else
+        {
+            tunnel->edges[i]->strip = TRUE;
+        }
     }
 }
 
@@ -2668,6 +2675,15 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
 }
 
 
+/* (rwsdk2) 171 -> 69 instructions off rpworld.lib's object (62 -> 21 with registers masked), every call the SDK
+   object's: (1) _rpTriStripTunnelEdges' toggle written as an if/else (rw4's form below, size 90, the same code for
+   Edges itself), which gives the five inline verdicts; that form is chosen for the budget, nothing in the code shows
+   it. (2) numTunnels zeroed with coeff ahead of the pow call and again at the end of each pass, after the coefficient:
+   the SDK object stores both zeros before `call _pow` and the loop's zero after the fild, so the do-loop's top is
+   only the list walk's start. Left: the SDK object keeps neither mesh nor tunnelData in a register in the loop (it
+   reads both from their argument slots), returns mesh from edi, and so its found arm jumps straight to the do-loop's
+   top (the same `curr = first` and test); ours holds mesh in ebx and tunnelData in edi. The terminator read in the
+   test instead of `end` gives the same code. */
 /* (sdk) The SDK object is built by the build's own VC6 (#2310), so the size ranges below are exact. Replaying the
    logged inliner against it (every function of the file checked, one size changed by up to 40 at a time) gives the
    same lower bounds: _rpTriStripTunnelEdges 86, Valid 169, Find 494, or the complement 219, with no other function of
@@ -2726,11 +2742,11 @@ RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
         stack = (_rpTriStripTunnelStack *)RwMalloc(3 * tunnelData->lengthLimit * sizeof(_rpTriStripTunnelStack),
                                                    rwMEMHINTDUR_FUNCTION | rwID_MESHMODULE);
 
-        minCoeff = (RwReal)pow(0.001f, tunnelData->quality);
+        numTunnels = 0;
         coeff = 0.0f;
+        minCoeff = (RwReal)pow(0.001f, tunnelData->quality);
         do
         {
-            numTunnels = 0;
             curr = rwLinkListGetFirstLLLink(&mesh->polygonEndList);
             end = rwLinkListGetTerminator(&mesh->polygonEndList);
             while (curr != end)
@@ -2750,6 +2766,7 @@ RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
             }
 
             coeff = coeff * 0.5f + (RwReal)numTunnels / (RwReal)mesh->numPolygons;
+            numTunnels = 0;
             tunnel->maxLength++;
         } while (!(coeff < minCoeff) && tunnel->maxLength < tunnelData->lengthLimit);
 
