@@ -59,6 +59,9 @@ float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float
     }
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: x87 / frame. frame 12 bytes bigger:
+// MikePosition is copied out of the operator's temporary through memory; the original keeps the mike position on the
+// x87 stack across the switch's end [66/405]
 // (gp3e, 2026-11-12) Compiled in place (the function's static constants make the batch copies differ): generators
 // (case, sink, hoist, tail, else, flip, brackets) found nothing; TranslatedPosition computed in each case (with or
 // without MikePosition), TranslatedPosition initialised at its use, and = then -= : 73-122 normalised against 74.

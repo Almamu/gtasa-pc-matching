@@ -82,6 +82,12 @@ void _rwD3D9Im3DRenderClose(void)
 }
 
 #ifdef NONMATCHING
+/* (tri4, 2026-11-13, VC6 log) Allocator. result is two ranges here as in the original: FALSE (id=4, from the top to
+   the close's return) and TRUE (id=6, prio 40, set after the last declaration, so it lives across no call and takes
+   eax by its `prefer: eax`). The original sets TRUE in ebp ahead of the declarations' first call, keeps FALSE in esi
+   (xor esi, esi before the CreateIndexBuffer call; the success branch reuses esi for 0xFF) and returns each range on
+   its own path (mov eax, ebp / mov eax, esi), so neither is folded to a constant: its TRUE range starts before the
+   calls without merging with the FALSE one, which no placement of `result = TRUE` here gives (rw5b, rw6b) */
 /* (rw6b) A return of result in the success branch (result = TRUE at its top or end, with or without the else) folds it
    to a constant; the failure tested first (an early return or an else) is worse (189-191 against 137 by nd). The
    original keeps two values of result in two registers (FALSE in esi, TRUE in ebp, each returned on its own path) */

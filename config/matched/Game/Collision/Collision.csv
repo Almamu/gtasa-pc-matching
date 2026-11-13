@@ -78,7 +78,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 415730,src/Game/Collision/Collision.cpp,?PointInPoly@CCollision@@SA_NPAVCVector@@PAVCColTriangle@@00@Z,matching,544,90,,,,
 415950,src/Game/Collision/Collision.cpp,?Closest3@CCollision@@SAXPAVCVector@@0@Z,matching,240,90,,,,
 415a40,src/Game/Collision/Collision.cpp,?ClosestSquaredDistanceBetweenFiniteLines@@YAMPAVCVector@@000M@Z,matching,688,90,,,,
-415cf0,src/Game/Collision/Collision.cpp,?SphereCastVersusVsPoly@CCollision@@SA_NPAVCColSphere@@0PAVCColTriangle@@PAVCColTrianglePlane@@PAUCompressedVector@@@Z,nonmatching,1024,90,,,,
+415cf0,src/Game/Collision/Collision.cpp,?SphereCastVersusVsPoly@CCollision@@SA_NPAVCColSphere@@0PAVCColTriangle@@PAVCColTrianglePlane@@PAUCompressedVector@@@Z,matching,1024,90,,,,
 4160f0,src/Game/Collision/Collision.cpp,??0?$CLinkList@PAVCCollisionData@@@@QAE@XZ,matching,16,90,,,,
 416100,src/Game/Collision/Collision.cpp,?GetFirst@?$CLinkList@PAVCCollisionData@@@@QAEPAV?$CLink@PAVCCollisionData@@@@XZ,matching,16,90,,,,
 416110,src/Game/Collision/Collision.cpp,?GetLast@?$CLinkList@PAVCCollisionData@@@@QAEPAV?$CLink@PAVCCollisionData@@@@XZ,matching,16,90,,,,

@@ -262,30 +262,31 @@ RwBool RwTextureDestroy(RwTexture *texture)
     return TRUE;
 }
 
+/* RenderWare's bounded string copy (Android's form: its DWARF has the block locals n and trunc) */
+#define rwstrncpyChecked(_dst, _src, _size)                                                                           \
+    {                                                                                                                  \
+        const size_t n = (_size);                                                                                      \
+        rwstrncpy(_dst, _src, n);                                                                                      \
+        {                                                                                                              \
+            const size_t trunc = n - 1;                                                                                \
+            if (rwstrlen(_src) >= n)                                                                                   \
+            {                                                                                                          \
+                RWERRORCORE((E_RW_STRING_TRUNCATION, _src, n, trunc, (_src)[trunc]));                                  \
+                (_dst)[trunc] = '\0';                                                                                  \
+            }                                                                                                          \
+        }                                                                                                              \
+    }
+
 RwTexture *RwTextureSetName(RwTexture *texture, const RwChar *name)
 {
-    rwstrncpy(texture->name, name, rwTEXTUREBASENAMELENGTH);
-
-    if (rwstrlen(name) >= rwTEXTUREBASENAMELENGTH)
-    {
-        RWERRORCORE((E_RW_STRING_TRUNCATION, name, rwTEXTUREBASENAMELENGTH, rwTEXTUREBASENAMELENGTH - 1,
-                     name[rwTEXTUREBASENAMELENGTH - 1]));
-        texture->name[rwTEXTUREBASENAMELENGTH - 1] = '\0';
-    }
+    rwstrncpyChecked(texture->name, name, rwTEXTUREBASENAMELENGTH);
 
     return texture;
 }
 
 RwTexture *RwTextureSetMaskName(RwTexture *texture, const RwChar *maskName)
 {
-    rwstrncpy(texture->mask, maskName, rwTEXTUREBASENAMELENGTH);
-
-    if (rwstrlen(maskName) >= rwTEXTUREBASENAMELENGTH)
-    {
-        RWERRORCORE((E_RW_STRING_TRUNCATION, maskName, rwTEXTUREBASENAMELENGTH, rwTEXTUREBASENAMELENGTH - 1,
-                     maskName[rwTEXTUREBASENAMELENGTH - 1]));
-        texture->mask[rwTEXTUREBASENAMELENGTH - 1] = '\0';
-    }
+    rwstrncpyChecked(texture->mask, maskName, rwTEXTUREBASENAMELENGTH);
 
     return texture;
 }
@@ -923,17 +924,6 @@ static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sou
 
 #define rwTEXTUREMIPMAPNAMELENGTH 256
 
-/* RenderWare's bounded string copy, as RwTextureSetName has it */
-#define rwstrncpyChecked(_dst, _src, _size)                                                                           \
-    {                                                                                                                  \
-        rwstrncpy(_dst, _src, _size);                                                                                  \
-        if (rwstrlen(_src) >= (_size))                                                                                 \
-        {                                                                                                              \
-            RWERRORCORE((E_RW_STRING_TRUNCATION, _src, (_size), (_size)-1, (_src)[(_size)-1]));                        \
-            (_dst)[(_size)-1] = '\0';                                                                                  \
-        }                                                                                                              \
-    }
-
 /* Inlined in both places */
 static RwBool PalettizeImage(RwImage **image, RwInt32 depth)
 {
@@ -1343,7 +1333,14 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
     return texture;
 }
 
-/* (rw8) TextureDefaultNormalRead with one result local (NULL at its declaration, the success path nested, each
+/* (tri4, 2026-11-13, VC6 logs) Inliner first, now the allocator. RwTextureSetName/SetMaskName written with Android's
+   rwstrncpyChecked (its block locals n and trunc, which Android's DWARF has) are 127 in size where the hand-written
+   copy was 104, and TextureDefaultNormalRead 505 for 463: the budget left at the "" call is then 32 and that
+   RwTextureSetMaskName is called (go=0), as in the original. 0x3f0 -> 0x3b6 bytes against 0x3d0, 103 -> 54 differing
+   instructions. What's left is the allocator: ours keeps the zero in ebx and image in esi (_image prio 40, weight 12);
+   the original keeps the zero in esi (it even pushes it for PalettizeMipmaps' NULL) and image only in memory (reloaded
+   after each call), with the error code's slot 4 bytes higher.
+   (rw8) TextureDefaultNormalRead with one result local (NULL at its declaration, the success path nested, each
    failure freeing in its else: 232), returning texture once after a positive RwTextureCreate test (132), the nested
    form returning texture (182), TextureDefaultRead returning each call (155): all worse than 119 */
 /* Static in the SDK's object. Draft, compiled in the matching build, though not linked, so that the static

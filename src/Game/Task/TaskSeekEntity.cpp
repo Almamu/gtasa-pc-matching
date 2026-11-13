@@ -689,6 +689,9 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour + sched. the original loads pPed
+// (ebp) later and stores [esi+8] to a slot; ours loads pPed into ebp first: allocation of pPed Lead:
+// statement-by-statement read (missed-techniques #1). [79/1087]
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 62

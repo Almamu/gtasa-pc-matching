@@ -19,17 +19,20 @@ usage: frame-model.py log SOURCE OUTDIR [--nonmatching] [--flags '...']
 FUNCTION is as the log names it (CPed::ProcessEntityCollision), PROC the decorated name, ID a `frame var` line's id.
 
 The model, from C2.DLL (10777084, 107785cc, 1079d2c0): arguments keep a slot each; every other variable, in the list's
-order, goes into the first argument's slot big enough with nothing live alongside it, or else the newest slot made so
-far that has nothing live alongside it and is at least half its size, or else a new one; if the new slots come to more
-than 128 bytes they're sorted by references * 1000 / size with a quicksort whose pivot is the middle slot. The list
-itself (size, then references, then who got to that count first) is the log's. `whatif` makes it again from the log's
-walk of the references, taking a reference more to come right after the variable's last and one fewer to be its last.
+order, goes into the first argument's slot big enough with nothing live alongside it (the argument included), or else
+the newest slot made so far that has nothing live alongside it and is at least half its size, or else a new one. If a
+variable took an argument's slot and the new slots come to 112 bytes or more, it's all packed again with no arguments'
+slots (not when the locals are reached through ebp). If the new slots then come to more than 128 bytes they're sorted
+by references * 1000 / size with a quicksort whose pivot is the middle slot. The list itself (size, then references,
+then who got to that count first) and the live sets, as the packing goes by them, are the log's, and so is whether the
+function offers arguments' slots at all (its "frame args" line). `whatif` makes the list again from the log's walk of
+the references, taking a reference more to come right after the variable's last and one fewer to be its last.
 
-Not worked out: when a local may take an argument's slot. Letting any local with nothing live alongside gives the logged
-frame for 204 of the 234 functions with one in seven files' logs (train, pathfind, Ped, VehicleModelInfo, Weapon,
-WaterLevel, PointLights), letting none gives 13 more, and 17 have some locals in arguments' slots and not others.
-`check` says which of the two a function follows, the other commands use that one, and all three say so when neither
-gives the log's frame.
+That gives the logged frame for all 683 functions with one in 17 files' logs (train, pathfind, Ped, VehicleModelInfo,
+Weapon, WaterLevel, PointLights, Bike, Automobile, Camera, World, PedGroup, EventHandler, Stats, Sprite,
+StencilShadows, AEVehicleAudioEntity), 50 of them packed again. A log from before the "frame args" lines has neither
+that line nor the arguments' live sets as packed: `check` then tries locals in arguments' slots and none, and all the
+commands say when neither gives the log's frame.
 """
 import collections
 import copy
@@ -39,14 +42,19 @@ import re
 import subprocess
 import sys
 
-VAR = re.compile(r"frame var id=(\d+) (\S+) size=(\d+) align=(\d+) refs=(\d+) kind=(\d+) live:(.*)")
+VAR = re.compile(r"frame var id=(\d+) (\S+) size=(\d+) align=(\d+) refs=(\d+) kind=(\d+) live:([\d ]*)(?: refused:(.*))?$")
+ARGS = re.compile(r"frame args offered=(\d+) taken=(\d+) bytes=(\d+) ebp=(\d+)")
 SLOT = re.compile(r"frame (packed|slot) (\d+) (?:offset=(-?\d+) )?size=(\d+) refs=(\d+) key=(\d+):(.*)")
 MEMBER = re.compile(r"(\S+)\[id=(\d+)")
 
 
 def load(path, function):
-    """the function's variables in list order, its slots as logged, and the walk of its references"""
+    """the function's variables in list order, its slots as logged, and the walk of its references. Each variable has
+    the slots that turned it down (refused, and refused_again after "frame again"); variables[0]["first"], from the
+    "frame args" line, says how the first packing went, with "again" if it was done again (None in a log without
+    those lines)"""
     variables, slots, refs = [], [], ""
+    first, again = None, False
     inside = False
     for line in open(path, errors="replace"):
         if "\tframe " not in line:
@@ -56,17 +64,31 @@ def load(path, function):
             if text.startswith("refs " + function + ":"):
                 refs = text[len("refs " + function) + 1:].strip()
             continue
-        if not text.startswith(("var ", "packed ", "slot ")):
+        if not text.startswith(("var ", "packed ", "slot ", "args ", "again")):
             inside = text.strip() == function
             if inside:
                 variables, slots = [], []
+                first, again = None, False
             continue
         if not inside:
             continue
+        m = ARGS.search(line)
+        if m:
+            first = {"offered": int(m[1]), "taken": int(m[2]), "bytes": int(m[3]), "ebp": int(m[4]) != 0}
+            continue
+        if text.startswith("again"):
+            again = True
+            continue
         m = VAR.search(line)
         if m:
+            refused = (m[8] or "").split()
+            if again:
+                for v in variables:
+                    if v["id"] == int(m[1]):
+                        v["refused_again"] = refused
+                continue
             variables.append({"id": int(m[1]), "name": m[2], "size": int(m[3]), "refs": int(m[5]), "kind": int(m[6]),
-                              "live": {int(x) for x in m[7].split()}})
+                              "live": {int(x) for x in m[7].split()}, "refused": refused})
             continue
         m = SLOT.search(line)
         if m and m[1] == "slot":
@@ -74,15 +96,21 @@ def load(path, function):
                           "members": [int(i) for _, i in MEMBER.findall(m[7])]})
     if not variables:
         sys.exit(f"no frame for {function} in {path}: is the name as the log has it, and has it anything in memory?")
+    # the arguments' lines come first, as they're given their slots first; the ids are the places in the list
+    variables.sort(key=lambda v: v["id"])
+    if first is not None:
+        first["again"] = again
+    variables[0]["first"] = first
     return variables, slots, refs
 
 
 def pack(variables, share=True):
-    """the slots as packed, arguments' first; share says whether a variable may take an argument's slot"""
-    slots = []
+    """the slots as packed, arguments' first, and how many variables took an argument's slot; share says whether a
+    variable may take one"""
+    slots, taken = [], 0
     for v in variables:
         if v["kind"] == 5:
-            slots.append({"members": [v["id"]], "conflict": set(), "size": (v["size"] + 3) & ~3, "refs": 0})
+            slots.append({"members": [v["id"]], "conflict": set(v["live"]), "size": (v["size"] + 3) & ~3, "refs": 0})
     fixed = len(slots)
     for v in variables:
         if v["kind"] == 5:
@@ -105,7 +133,21 @@ def pack(variables, share=True):
         else:
             home["members"].append(v["id"])
             home["conflict"] |= v["live"]
-    return slots, fixed
+            taken += any(home is s for s in slots[:fixed])
+    return slots, fixed, taken
+
+
+def packed(variables, rule):
+    """the slots as packed, and whether that took a second packing. rule is (share, ebp): whether the arguments' slots
+    are offered at all, and whether the frame is reached through ebp. If any variable took an argument's slot and the
+    new slots come to 112 bytes or more, C2 throws them away and packs again with no argument slots (but not with
+    ebp)"""
+    share, ebp = rule
+    slots, fixed, taken = pack(variables, share)
+    if taken and not ebp and sum(s["size"] for s in slots[fixed:]) >= 0x70:
+        slots, fixed, _ = pack(variables, False)
+        return slots, fixed, True
+    return slots, fixed, False
 
 
 def key(slot):
@@ -126,9 +168,9 @@ def quicksort(slots, lo, hi):
         lo = store + 1
 
 
-def layout(variables, share=True):
+def layout(variables, rule=(True, False)):
     """the new slots, lowest first"""
-    slots, fixed = pack(variables, share)
+    slots, fixed, _ = packed(variables, rule)
     slots = list(slots)
     if sum(s["size"] for s in slots[fixed:]) > 0x80:
         quicksort(slots, fixed, len(slots) - 1)
@@ -164,22 +206,29 @@ def relist(variables, walk):
     return [dict(v, refs=count[v["name"]]) for v in order]
 
 
+def logged_rule(variables):
+    """the rule from the log's "frame args" line, or None in an older log"""
+    first = variables[0].get("first")
+    return None if first is None else (first["offered"] > 0, first["ebp"])
+
+
 def calibrate(variables, slots):
-    """which way of sharing arguments' slots gives the logged frame: True, False, or None when neither does"""
+    """the rule (see packed) that gives the logged frame, or None when none does: the log's own if it has one, else
+    letting variables take arguments' slots or not"""
     logged = [sorted(s["members"]) for s in sorted(slots, key=lambda s: s["offset"]) if s["offset"] < 0]
-    for share in (True, False):
-        if [sorted(s["members"]) for s in layout(copy.deepcopy(variables), share)] == logged:
-            return share
+    rule = logged_rule(variables)
+    for rule in [rule] if rule else [(True, False), (False, False)]:
+        if [sorted(s["members"]) for s in layout(copy.deepcopy(variables), rule)] == logged:
+            return rule
     return None
 
 
 def calibrated(variables, slots):
-    share = calibrate(variables, slots)
-    if share is None:
-        print("note: the model doesn't give this function's logged frame (which locals take an argument's slot isn't fully"
-              " worked out), so what follows is a guide only")
-        return True
-    return share
+    rule = calibrate(variables, slots)
+    if rule is None:
+        print("note: the model doesn't give this function's logged frame, so what follows is a guide only")
+        return logged_rule(variables) or (True, False)
+    return rule
 
 
 def short(name):
@@ -223,9 +272,16 @@ def command_show(args):
     names = {v["id"]: v["name"] for v in variables}
     if "--refs" in args:
         print("walk:", refs)
+    first = variables[0]["first"]
+    if first:
+        print("arguments' slots offered: %d, taken: %d, new slots' bytes: %d%s%s" % (
+              first["offered"], first["taken"], first["bytes"], ", ebp" if first["ebp"] else "",
+              ", packed again without the arguments' slots" if first["again"] else ""))
     for v in variables:
-        print("%3d %-36s size=%-3d refs=%-3d %s live: %s" % (v["id"], v["name"], v["size"], v["refs"],
-              {5: "argument", 4: "local", 3: "temporary"}.get(v["kind"], v["kind"]), " ".join(map(str, sorted(v["live"])))))
+        print("%3d %-36s size=%-3d refs=%-3d %s live: %s%s%s" % (v["id"], v["name"], v["size"], v["refs"],
+              {5: "argument", 4: "local", 3: "temporary"}.get(v["kind"], v["kind"]), " ".join(map(str, sorted(v["live"]))),
+              "  refused: " + " ".join(v["refused"]) if v.get("refused") else "",
+              "  again: " + " ".join(v["refused_again"]) if v.get("refused_again") else ""))
     for s in sorted(slots, key=lambda s: s["offset"]):
         print("%6d size=%-3d refs=%-3d key=%-6d %s" % (s["offset"], s["size"], s["refs"], s["key"],
               " ".join(short(names[m]) for m in s["members"])))
@@ -234,12 +290,18 @@ def command_show(args):
 def command_check(args):
     variables, slots, _ = load(args[0], args[1])
     names = {v["id"]: v["name"] for v in variables}
-    share = calibrate(variables, slots)
-    model = [sorted(s["members"]) for s in layout(copy.deepcopy(variables), share is not False)]
+    rule = calibrate(variables, slots)
+    used = rule or logged_rule(variables) or (True, False)
+    model = [sorted(s["members"]) for s in layout(copy.deepcopy(variables), used)]
     logged = [sorted(s["members"]) for s in sorted(slots, key=lambda s: s["offset"]) if s["offset"] < 0]
     print(len(variables), "variables,", len(model), "new slots in the model,", len(logged), "in the log")
+    again = packed(copy.deepcopy(variables), used)[2]
+    first = variables[0]["first"]
     print("the model's slots and their order are the log's:", model == logged,
-          "" if share is not False else "(with no local in an argument's slot)")
+          "(packed again without the arguments' slots)" if again else
+          "(no local in an argument's slot)" if not used[0] else "")
+    if first and first["again"] != again:
+        print("  the log", "was" if first["again"] else "wasn't", "packed again, the model", "was" if again else "wasn't")
     if model != logged:
         for a, b in zip(model, logged):
             if a != b:
@@ -249,8 +311,8 @@ def command_check(args):
 def command_whatif(args):
     variables, slots, refs = load(args[0], args[1])
     names = {v["id"]: v["name"] for v in variables}
-    share = calibrated(variables, slots)
-    print("as logged:", line(layout(copy.deepcopy(variables), share), names))
+    rule = calibrated(variables, slots)
+    print("as logged:", line(layout(copy.deepcopy(variables), rule), names))
     walk = refs.split()
     again = relist(variables, walk)
     exact = again is not None and [v["id"] for v in again] == [v["id"] for v in variables]
@@ -279,7 +341,8 @@ def command_whatif(args):
         else:
             order = sorted(range(len(changed)), key=lambda i: (changed[i]["size"], -changed[i]["refs"], i))
             listed = [changed[i] for i in order]
-        print(" ".join(tag) + ":", line(layout(listed, share), names))
+        print(" ".join(tag) + ":", line(layout(listed, rule), names),
+              "(packed again)" if packed(copy.deepcopy(listed), rule)[2] else "")
 
 
 def command_moves(args):
@@ -287,10 +350,10 @@ def command_moves(args):
     names = {v["id"]: v["name"] for v in variables}
     wanted = [frozenset(int(x) for x in a.split(",")) for a in args[2:]]
     sizes = [v["size"] for v in variables]
-    share = calibrated(variables, slots)
+    rule = calibrated(variables, slots)
 
     def ok(vs):
-        slots, fixed = pack(copy.deepcopy(vs), share)
+        slots, fixed, _ = packed(copy.deepcopy(vs), rule)
         sets = [frozenset(s["members"]) for s in slots]
         return all(any(w <= s for s in sets) for w in wanted)
 

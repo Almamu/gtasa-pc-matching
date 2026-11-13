@@ -566,6 +566,11 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 // combination of: the adds as `+=` per component or `trans.c + v.c` (37+), as CVector `+=` (30), trans before the loop
 // (worse) or first in the body (16), trans set member by member, the scale written as `fRsWidth * SCALE_X`, the scale
 // multiplies after the adds: none better.
+// (tri2, 2026-11-13) 22 -> 16 bytes: the vertex stores tie in the scheduler (all 3072) and go in block order, and the
+// original stores them vertex by vertex where the z = 0 stores came first here: it scales z too (`*= scale.z`, which
+// also uses the scale's z). Left: RwV3dAdd's sums sort trans.x ($239, hash 1de0) ahead of the vertex values (tv1085
+// 0f40, fRsWidth $9 0120, scale.y $187 1760) in the commute log, where the original has the vertex value first, so its
+// trans had a lower symbol number than all three, or the values were a computed operand.
 // Same size, registers and layout as the original; only the x87 operand order of the translation's adds differs. Where
 // both values are on the FPU stack, the original copies the vertex value and adds trans (fld st(2) / fadd st(2) for
 // x: vertex + trans), and this copies trans and adds the vertex (fld st(1) / fadd st(3)). The order of RwV3dAdd's
@@ -697,12 +702,16 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
 
         currVerts[0].x *= scale.x;
         currVerts[0].y *= scale.y;
+        currVerts[0].z *= scale.z;
         currVerts[1].x *= scale.x;
         currVerts[1].y *= scale.y;
+        currVerts[1].z *= scale.z;
         currVerts[2].x *= scale.x;
         currVerts[2].y *= scale.y;
+        currVerts[2].z *= scale.z;
         currVerts[3].x *= scale.x;
         currVerts[3].y *= scale.y;
+        currVerts[3].z *= scale.z;
 
         RwV3d trans = {fRsWidth * -0.5f, 0.0f, 0.0f};
         const float TRANS_Y = -0.5f;
