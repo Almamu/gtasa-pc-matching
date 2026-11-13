@@ -306,7 +306,7 @@ Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type
         ScriptResources[found_index].pUsedBy = NULL;
     }
 
-    if (number_of_other_scripts_using_this_resource == 0)
+    if (number_of_other_scripts_using_this_resource <= 0)
     {
         return TRUE;
     }

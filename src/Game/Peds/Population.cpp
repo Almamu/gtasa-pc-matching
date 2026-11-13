@@ -1338,6 +1338,13 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (free1, 2026-11-13) Two more ends that keep a branch: `MI = -1; if (!bTest...) MI = 7; return MI;` gives `or eax, -1;
+// test cl, cl; jne; mov eax, 7` into ONE shared epilogue (8 instructions off by sequence diff, against 9 here), and
+// `if (!bTest... && MaxUsage == 7) return 7; return -1;` gives the original's `jne` to its own `or eax, -1` epilogue
+// with `mov eax, 7` inside the other, but adds `cmp eax, 7` and, as with `return MaxUsage`, swaps the latch's
+// eax/ecx (MaxUsage live after the loop). So the original's end is two constant returns that if-conversion didn't
+// see as a diamond, without MaxUsage being read after the loop. `== false`, an if/else into MI, and `return -1;` first
+// with `MI = 7; return MI;` all give the base's sete/lea.
 // (src9, 2026-11-13) `return MaxUsage` for the 7 (`if (!bTest...) return MaxUsage; return -1;`, the test the other
 // way round, or `bTest... ? -1 : MaxUsage`) keeps a branch, but it's `je` over `or eax, -1`, with MaxUsage already in
 // eax, and the loop's latch swaps eax and ecx: 0x1dc bytes, 20 short.

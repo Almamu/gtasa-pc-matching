@@ -4147,6 +4147,13 @@ void CAutomobile::Render()
 }
 
 #ifdef NONMATCHING
+// (free1, 2026-11-13) 12 instructions off by sequence diff, all in the rear's second test. The x87 log (#2107) has every
+// HeightFound range as `memory` (ids 66, 42 and 23 at weight 0, id 13 at -2), so none reaches the stack allocator. The
+// original's code is a SPILL split: the rear's first test still copies HeightFound into its slot with integer moves,
+// the second test reloads it (`fld [esp+8]`) and keeps it, the new height is an `fld` onto the stack (no store), and
+// the first-test-only path reloads it at the join (`fld [esp+8]`) before the one `fstp` into RearPoint.z. So the
+// original's rear range has a POSITIVE x87 weight where ours is <= 0. Look for what raises it (another float use of
+// HeightFound in the rear, or a block-frequency change round the second test), not for operand order.
 // (tinyV, 2026-11-12) What the original does: in the rear's second test it loads HeightFound onto the x87 stack first
 // (`fld [HeightFound]; fld RearPoint.z; fsub st(1)`) and, when the new height wins, pops it and loads the new z (`fld`)
 // without storing HeightFound, so RearPoint.z is stored from the x87 stack where the three paths join; ours copies the

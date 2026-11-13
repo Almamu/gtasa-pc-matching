@@ -586,6 +586,14 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
 }
 
 #ifdef NONMATCHING
+// (free1, 2026-11-13) Still 5 instructions off (sequence diff). The original's code is SecuROM's moved copy (the cracked
+// exe's .HOODLUM at 156f5a0 has the same three first instructions, plus the obfuscated `mov edi` and the 3-byte
+// padding), and VC10 still matches Steam, so this is cl 13 only. Reading the count by index,
+// `*(UInt16 *)&ScriptSpace[JumpTo + 8]` (with or without `JumpTo += 8`, an Int32 offset for the names, or the pointer set
+// before or after), is the only form found that puts the load AHEAD of the pointer as the original does, but cl then
+// folds the pointer to `lea edx, [eax + 12]` and keeps the count in cx (12 instructions off). Every pointer form
+// (`*(UInt16 *)pc`, `((UInt16 *)pc)[0]`, CopyUnalignedInt16 into the global, `ScriptSpace + JumpTo`) gives the base's
+// code. The sched log shows ours already has the load after the lea in the IL (no folding at that stage).
 // (src9, 2026-11-13) Also no change: ReadUInt16FromScript for the count, `ScriptSpace + JumpTo`, and `*pc++` for the
 // names (shorter). In the commute log, the count's address and the pointer are the same sum, the inline's NewVar
 // (JumpTo) plus &ScriptSpace+8 (lines 622 and 627). The original keeps JumpTo in ecx and reads [ecx + ScriptSpace+8]
