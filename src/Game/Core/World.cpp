@@ -2491,6 +2491,13 @@ void CWorld::RemoveStaticObjects()
 // 0x77 bytes), and both positions share one slot only when they're one variable (`posn = pEntity2->GetPosition();` in
 // the inner loop, with `&mi` handed to the same dead call: 0x81 bytes, the stores still after the next pointer's load
 // and the model index zero-extended with movzx inside the loop). Neither is a form anyone would write, so it stays.
+// (ch21, 2026-11-13) What the original's slots say: both positions go to one 12-byte slot, so their lifetimes didn't
+// overlap when the frame was packed, and the model index is worked out once ahead of the inner loop (hoisted, so no
+// call was in that loop when cl looked for invariants), zero-extended with `xor ecx, ecx; mov cx`, and stored to the
+// argument's slot. Still 0x2e bytes (all removed): an empty inline taking the two positions and the index by const
+// reference, or six floats and the index as a float; `__noop(...)` with them; a dead `(posn - posn2).Magnitude()`. One
+// `posn` and `mi` assigned in the loops with `if (bDebug) Dbg(&posn, &mi);` after both loops keeps every store (0x81
+// bytes) but with `movsx` in the inner loop: an address-taken index isn't hoisted, and GetModelIndex is signed here.
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();

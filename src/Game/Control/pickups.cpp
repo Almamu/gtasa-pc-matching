@@ -1235,6 +1235,10 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// Triage (tri3, 2026-11-13): colour, M. The first difference is `this` in edi (ours) against ebx from the prologue.
+// The constants log has 370 as one temporary (bucket 50, refs=2) that gets no register in ours, where the original
+// holds it in ebx for the two jetpack tests; the merged GiveDelayedWeapon and money-event tails (0x70 bytes short) follow
+// from the registers. Lead: more references to the 370 temporary's range, or `this` used later.
 // Draft. The statements, branches and block layout follow the original (PC's help message is a switch on the pad's
 // Mode over PU_CF1/CF3/CF4, the property's needs CollectPickupBuffer, the 2P one reads CPad::GetPad(1)'s last touch),
 // but cl allocates the registers differently, and about 430 of its 1570 instructions differ from that alone: the

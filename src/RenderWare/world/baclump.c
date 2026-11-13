@@ -1460,7 +1460,7 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
 
         RwMemNative32(&gl, sizeof(gl));
 
-        geomList->numGeoms = gl;
+        geomList->numGeoms = 0;
 
         if (gl > 0)
         {
@@ -1480,6 +1480,7 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
         {
             if (!RwStreamFindChunk(stream, rwID_GEOMETRY, NULL, &version))
             {
+                GeometryListDeinitialize(geomList);
                 return NULL;
             }
 
@@ -1487,13 +1488,17 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
             {
                 if (!(geomList->geometries[i] = RpGeometryStreamRead(stream)))
                 {
+                    GeometryListDeinitialize(geomList);
                     return NULL;
                 }
             }
             else
             {
+                GeometryListDeinitialize(geomList);
                 return NULL;
             }
+
+            geomList->numGeoms++;
         }
 
         return geomList;
@@ -1506,6 +1511,17 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
 }
 
 
+/* (rwl, read against the asm with VC6's inliner log) The original sets the clump's frame as soon as the frame list is
+   read, destroys the frame list and the clump when the geometry list's chunk is missing, and its GeometryListStreamRead
+   counts numGeoms up as it reads and frees the list when a geometry fails (above). With those, its first ~300
+   instructions are the original's (aligned diff 492 -> 267 lines). The first difference left: after the inlined
+   GeometryListStreamRead the original still tests the returned &gl (`lea eax, [esp + 28h]; test eax, eax; jne`, with
+   the failure path after it), where VC6 folds it away; `== NULL`, the result in status or in a pointer local, and the
+   success return after the if don't keep it. The inliner: VC6 gives the inlined GeometryListStreamRead's calls (1984 -
+   3 * 191 - 312) / 13 = 84 each, and the original inlines the first GeometryListDeinitialize (87) and calls the other
+   two, so the original has 32 more to share there: RpClumpStreamRead 16 bigger (every test written out, `status ==
+   FALSE`, `== NULL`, gives 1012 and exactly the original's verdicts for all 16 calls), GeometryListStreamRead 32 smaller,
+   or one call fewer after it. */
 /* Draft, Android's code, not compared closely: the original inlines GeometryListStreamRead and RpClumpDestroy (three
    times) and gives each failure its own RWERROR and epilogue in place. It's compiled in the matching build, with
    GeometryListStreamRead above, though its asm is what's linked: it calls DestroyClumpLight and DestroyClumpCamera out of
@@ -1563,9 +1579,13 @@ RpClump *RpClumpStreamRead(RwStream *stream)
             return NULL;
         }
 
+        RpClumpSetFrame(clump, fl.frames[0]);
+
         status = RwStreamFindChunk(stream, rwID_GEOMETRYLIST, NULL, &chunkversion);
         if (!status)
         {
+            _rwFrameListDeinitialize(&fl);
+            RpClumpDestroy(clump);
             RWERROR((E_RW_READ));
             return NULL;
         }
@@ -1577,8 +1597,6 @@ RpClump *RpClumpStreamRead(RwStream *stream)
             RWERROR((E_RW_READ));
             return NULL;
         }
-
-        RpClumpSetFrame(clump, fl.frames[0]);
 
         for (i = 0; i < cl.numAtomics; i++)
         {
@@ -1814,6 +1832,11 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
+/* (rwl, VC6 log) Not a logged stage: the allocation is already the original's (the colour log takes clump's range
+   after the loop, prio 30, into esi and the status's newClump range, prio 23, into ebp, the original's registers); only
+   the order of the two reloads where the loop's exits join differs, and neither the inliner (budget 329 at the second
+   RpClumpDestroy, which calls DestroyClumpLight and RpClumpForAllCameras as the original does), the constants nor the
+   allocator orders those. */
 /* Draft, 4 bytes off under VC6 (rw24): every instruction is the original's but for the two reloads where the atomic
    loop's exits join (before _rwFramePurgeClone), which the original does as clump into esi then newClump into ebp and
    VC6 the other way round. No change from: the status's stores in either order or at the top, newClump in a local,

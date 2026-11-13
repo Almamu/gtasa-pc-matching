@@ -2745,6 +2745,13 @@ extern RwBool unk_c9246c;
 // WM_SIZING keeps top and left in edi and esi where ours has esi and ebp. Not moved by: x and y as int locals or a POINTS,
 // `(short)lParam` and `(short)(lParam >> 16)`, the mask as a local or second operand, top and left as locals. Y stored
 // ahead of X changes the instructions (79 to 69 differing) but not the registers.
+// (ch20, 2026-11-13) Not a merged copy, as far as case bodies go: a SetCapture for each of the three button-down
+// cases makes `window` a register (379 bytes), and the button-up, destroy/close and timer cases split change nothing.
+// The first difference in address order is WM_SIZING (7482ca: top and left in edi and esi, here esi and ebp, and
+// `window` loaded into ecx after the height's push, here into eax ahead of `push 2`); none of those loads is a node
+// of the allocator's log, so there's no priority to compare. One of SetWindowPos's three zeros made a variable (a
+// probe) moves top to edx and puts the load of `window` after the push, in ecx, as the original has it, so the
+// constants counted in that block do reach these registers; two or three made variables don't. Not followed further.
 LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)

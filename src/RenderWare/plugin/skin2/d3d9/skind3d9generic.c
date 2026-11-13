@@ -89,6 +89,12 @@ _rwD3D9MatrixCopyTranspose(D3DMATRIX *dstMat, const RwMatrix *mat)
     (_out).z _op ((_m)->_31 * (_in)->x + (_m)->_32 * (_in)->y + (_m)->_33 * (_in)->z) * (_w)
 
 #ifdef NONMATCHING
+/* (tri4, 2026-11-13, VC6) Operand and term order only: under VC6 every register and the frame are already the
+   original's (Blend1Matrix: all 4 integer registers and both pointer steps line up); what differs is which product of
+   each sum comes first and which operand of each product is loaded, and no VC6 log stage covers that (the log has the
+   constants, the allocator and the inliner). Each line wants its own order (point x: x, z, y terms; normal x: y, x, z;
+   normal y: z, y, x), as if VC6 sorted the terms by a hash of their operands as cl 13's optimiser does (1070eea3); the
+   lever would be the operands' symbol numbers, which needs that sort found in VC6's C2 first */
 /* Not matching, as the other generic blends: the 9044 compiler adds each coordinate's products in another order and
    loads the other operand of some of them first, which cl 13 can't be made to. The flow is the original's: a vertex
    whose first weight is 1 goes through its first bone alone, and the third and fourth bones only count when their
@@ -182,6 +188,12 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (tri4, 2026-11-13, VC6) Operand and term order only: under VC6 every register and the frame are already the
+   original's (Blend1Matrix: all 4 integer registers and both pointer steps line up); what differs is which product of
+   each sum comes first and which operand of each product is loaded, and no VC6 log stage covers that (the log has the
+   constants, the allocator and the inliner). Each line wants its own order (point x: x, z, y terms; normal x: y, x, z;
+   normal y: z, y, x), as if VC6 sorted the terms by a hash of their operands as cl 13's optimiser does (1070eea3); the
+   lever would be the operands' symbol numbers, which needs that sort found in VC6's C2 first */
 /* (rw7) 45 instructions off. Each product of D3D9SKINBLENDPOINT bracketed: 40 here and 22 in Blend1Matrix, but the
    two drafts sharing the macros get worse (MatrixBlend 531 -> 575); term order never changes VC6's code, and the
    matrix read as m[r][c] or as a float array compiles the same */
@@ -217,6 +229,12 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (tri4, 2026-11-13, VC6) Operand and term order only: under VC6 every register and the frame are already the
+   original's (Blend1Matrix: all 4 integer registers and both pointer steps line up); what differs is which product of
+   each sum comes first and which operand of each product is loaded, and no VC6 log stage covers that (the log has the
+   constants, the allocator and the inliner). Each line wants its own order (point x: x, z, y terms; normal x: y, x, z;
+   normal y: z, y, x), as if VC6 sorted the terms by a hash of their operands as cl 13's optimiser does (1070eea3); the
+   lever would be the operands' symbol numbers, which needs that sort found in VC6's C2 first */
 /* (rw7) 42 instructions off; 20 with the points' products bracketed and the normals' first line bare and second line
    with each operand bracketed (no consistent form); with every product bracketed the point's x and z lines are the
    original's and its y line and the normals are not. Statement order: stepping the normal pointers before the macro
@@ -252,6 +270,12 @@ _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matri
 #endif
 
 #ifdef NONMATCHING
+/* (tri4, 2026-11-13, VC6) Operand and term order only: under VC6 every register and the frame are already the
+   original's (Blend1Matrix: all 4 integer registers and both pointer steps line up); what differs is which product of
+   each sum comes first and which operand of each product is loaded, and no VC6 log stage covers that (the log has the
+   constants, the allocator and the inliner). Each line wants its own order (point x: x, z, y terms; normal x: y, x, z;
+   normal y: z, y, x), as if VC6 sorted the terms by a hash of their operands as cl 13's optimiser does (1070eea3); the
+   lever would be the operands' symbol numbers, which needs that sort found in VC6's C2 first */
 /* (rw25, VC6) A plain for loop, with matrixWeightsMap stepped in its increments, gives the original's prologue (i
    cleared and stored before the count test) and loop tail; the do/while behind a test was for cl 13, which unrolled
    the for. 90 instructions off, all float term order and operand order inside the sums, and vertices and normals in

@@ -730,6 +730,11 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // unconfirmed: no form tried keeps it from being forwarded. A dead initialiser at the top with the call assigned
 // later, the sum in two statements through requiredMotionGroup (either way round), an offset local for `nGroupChoice
 // - ANIM_PLAYER_PED` and a second use of the local that cl then drops all give the same byte.
+// (ch21, 2026-11-13) Same byte with the model's group assigned inside the PLAYER2 test (`(requiredMotionGroup = ...)
+// != ANIM_PLAYER_PED`, with an empty arm or the test negated round the call), the call's result assigned to
+// requiredMotionGroup and summed in a second statement, nGroupChoice lowered by ANIM_PLAYER_PED first, a `const int32 &`
+// bound to the call, an unsigned local, and even pointer arithmetic with nGroupChoice as the pointer
+// (`&((char *)nGroupChoice)[call - 54]`): the call is the lea's base in all eight.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;

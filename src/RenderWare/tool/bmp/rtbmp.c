@@ -57,12 +57,13 @@ static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt3
  * convention; under VC6 (#1832) a static BMPWriteRow is inlined into RtBMPImageWrite's draft, where the original calls it */
 RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer);
 
-/* Compiled in the matching build, though not linked, so that it keeps the static BMPImageSetSpan.
- * Not matching: the SDK's rtbmp.obj (48 build 9044) has the game's bytes, and that compiler gives each early
- * `RwStreamClose(stream, NULL); return NULL;` its own epilogue where cl 13 jumps to one shared copy
- * (docs/symptoms/*renderwares-compiler-saves-registers-and-returns-differently*), and keeps one local fewer on the
- * stack (0x454 bytes of frame where cl has 0x458). The header is read field by field, not with Android's memcpy: the
- * original copies only the fields it uses. */
+/* The SDK's rtbmp.obj (48 build 9044) has the game's bytes. The header is read field by field, not with Android's
+ * memcpy: the original copies only the fields it uses. Two more places differ from Android's, as the code shows
+ * (rw4, 2026-11-13): each palette arm adds its size to the position for itself, right after its read (two
+ * `add ecx, edi` with their stores, and no `size` kept across the arms, which was the frame's extra slot); and the
+ * escape's second byte is tested with an if chain (`test al, al`, `cmp al, 1`), where a switch widens it and
+ * subtracts. With the chain VC6 also lays the last free and close out behind the run length arm, as the original has
+ * them. */
 RwImage *RtBMPImageRead(const RwChar *imageName)
 {
     RwStream *stream;
@@ -184,6 +185,8 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
                     return NULL;
                 }
 
+                position += size;
+
                 for (nX = 0; nX < bhHeader.nColsUsed; nX++)
                 {
                     rpPal[nX].red = caClutBuffer[nX * 3 + 2];
@@ -201,6 +204,8 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
                     return NULL;
                 }
 
+                position += size;
+
                 for (nX = 0; nX < bhHeader.nColsUsed; nX++)
                 {
                     rpPal[nX].red = caClutBuffer[nX * 4 + 2];
@@ -215,8 +220,6 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
                 RwStreamClose(stream, NULL);
                 return NULL;
             }
-
-            position += size;
         }
 
         if (!RwStreamSkip(stream, bhHeader.nOffset - position))
@@ -305,16 +308,17 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
                     }
                     else
                     {
-                        switch (caValues[1])
+                        if (caValues[1] == 0)
                         {
-                        case 0:
                             bEofLine = TRUE;
-                            break;
-                        case 1:
+                        }
+                        else if (caValues[1] == 1)
+                        {
                             bEofLine = TRUE;
                             y = bhHeader.height - 1;
-                            break;
-                        default:
+                        }
+                        else
+                        {
                             RwFree(scanLineBuf);
                             RwImageDestroy(image);
                             RwStreamClose(stream, NULL);
