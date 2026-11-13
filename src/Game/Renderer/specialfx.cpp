@@ -1839,24 +1839,6 @@ float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 
-#ifdef NONMATCHING
-// (ch5, 2026-11-13) Also tried: the loops cl unrolls written out (2026-11-13-0356): the six traffic-light vertices
-// one by one is 34 bytes, either index loop written out 934 to 1055 (the original keeps those as loops), and 9 to 40
-// dead int locals at the top leave the same 2 bytes (6 at 20), so it isn't the function's count of locals either.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: the only closer variants (2 against 4) change meaning (a case's store
-// moved above the next label, the counters' steps past the break).
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 2 bytes.
-// Two bytes differ: in the unrolled traffic-light loop, vertex 2's y is worked out as Side * Side.y + Up * Up.y where
-// the original takes Up's product first (its other components alternate the same way, and match). Swapping the two
-// terms in the source moves the difference to other vertices
-// Also tried (nr2): the colour after the position, a vertex pointer local, each product's operands swapped, 1-8
-// valued dummy locals, an extern for TrafficLightsUp ahead of the arrays, and the parentheses searches incl. 1-4 levels.
-// Also tried (p2d): a CBrightLight * for the light, the two table values in float locals (either order): 62 to 664 bytes.
-// Also tried (p3a, 2026-11-12): a loop counter of its own for each of the four loops (any combination), and
-// CurrentLight, FlickerMin and CurrentType declared where they're set: no change. The original's pattern is vertices 0
-// and 1 Up, Side, Up and vertices 2-5 Side, Up, Side (first product loaded per component).
 void CBrightLights::Render()
 {
     UInt8 CurrentType;
@@ -1945,12 +1927,18 @@ void CBrightLights::Render()
         case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
         case CBrightLight::TRAFFICLIGHT_RED_SMALL:
         {
-            float Size = 0.1f;
+            // a static, where Android's is a local: the original reads it from 8d5e48, a writable float right after
+            // C3dMarker::Render's static (8d5e44), and not the 0.1f literal
+            static float Size = 0.1f;
 
             for (Vertex = 0; Vertex < 8; Vertex++)
             {
-                float X = CMaths::Sin(Vertex * (PI / 4.0f)) * Size;
-                float Z = CMaths::Cos(Vertex * (PI / 4.0f)) * Size;
+                // FAKEMATCH (#2206): Android has Vertex * (PI / 4.0f) in both calls and no Angle. The local is one more
+                // C2 temporary, which the big light's product pairs above need to load Up or Side first as the
+                // original does (their member pointers are temporaries ranked by number mod 4).
+                float Angle = Vertex * (PI / 4.0f);
+                float X = CMaths::Sin(Angle) * Size;
+                float Z = CMaths::Cos(Angle) * Size;
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
                                    aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x +
@@ -1982,7 +1970,6 @@ void CBrightLights::Render()
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     NumBrightLights = 0;
 }
-#endif
 
 
 // A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
@@ -2005,6 +1992,9 @@ void CBrightLights::Render()
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (ch17, 2026-11-13) 38 bytes to 36: the two Point1InCamSpace.z tests ahead of the audio events compare with a double
+// zero (fcomp qword ptr [859ef8]) where Android's and the function's other tests have 0.0f (858b50), so they're
+// written > 0.0 here. try-func said so above the byte count: "data at 0 of .rdata is at both 858b50 and 859ef8".
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
 {
     Int32 C;
@@ -2066,7 +2056,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
                     else
                         fVolumeScalingFactorDB = CMaths::Log10(fLinearVolumeScalingFactor) * 20.0f;
 
-                    if (Point1InCamSpace.z > 0.0f)
+                    if (Point1InCamSpace.z > 0.0)
                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_FRONT,
                                                              fVolumeScalingFactorDB, 1.0f);
                     else
@@ -2081,7 +2071,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
                     else
                         fVolumeScalingFactorDB = CMaths::Log10(fLinearVolumeScalingFactor) * 20.0f;
 
-                    if (Point1InCamSpace.z > 0.0f)
+                    if (Point1InCamSpace.z > 0.0)
                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_FRONT,
                                                              fVolumeScalingFactorDB, 1.0f);
                     else

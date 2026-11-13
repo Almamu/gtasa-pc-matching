@@ -114,6 +114,7 @@ __local_src_Game_Renderer_specialfx_?$S32@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z
 __local_src_Game_Renderer_specialfx_?AmbientL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,color
 __local_src_Game_Renderer_specialfx_?DirectL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,unk_c80434
 __local_src_Game_Renderer_specialfx_?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A,unk_c803e8
+__local_src_Game_Renderer_specialfx_?Size@?BH@??Render@CBrightLights@@SAXXZ@4MA,unk_8d5e48
 __local_src_Game_Renderer_specialfx_?unk_8d5e44@?1??Render@C3dMarker@@QAEXXZ@4EA,unk_8d5e44
 __local_src_Game_Renderer_specialfx__$Ed[?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A],unknown_libname_209
 __local_src_Game_Renderer_specialfx__$Ed[?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A],sub_856bd0
@@ -147,6 +148,7 @@ __real@3ca3d70a,unk_858b38
 __real@3d0253c9,unk_8729e4
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
+__real@3d888889,unk_863e0c
 __real@3dcccccd,unk_858b1c
 __real@3e19999a,unk_858fcc
 __real@3e4ccccd,unk_858cc4
@@ -159,6 +161,7 @@ __real@3f200000,unk_8652dc
 __real@3f266666,unk_858f50
 __real@3f333333,unk_858cb0
 __real@3f400000,unk_858f34
+__real@3f490fdb,unk_859ab0
 __real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
 __real@3fc00000,unk_858ce8
@@ -170,12 +173,14 @@ __real@40c00000,unk_858b44
 __real@41200000,unk_85862c
 __real@41400000,unk_858ccc
 __real@41c80000,unk_858fe8
+__real@42340000,unk_858cb4
 __real@42480000,unk_858b40
 __real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
 __real@42c80000,unk_858628
 __real@43160000,fTrainPlaneLODDistance
 __real@43580000,unk_8729f4
+__real@437f0000,sniperZoomValue
 __real@447ac000,unk_8729ec
 __real@4484299a,unk_8729fc
 __real@449c299a,unk_872a00

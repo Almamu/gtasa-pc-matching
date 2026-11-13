@@ -183,6 +183,11 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (ch17, 2026-11-13) The height test reads a constant of the file, not the 6.0f literal: 86c6a8, right after
+// ms_fTargetRange (86c69c), ms_fInAirOffset (86c6a0) and ms_fClearTargetSearchDistance (86c6a4). Android folds it and
+// has no name for it, so it's a placeholder, defined here while only the draft reads it.
+static const float unk_86c6a8 = 6.0f;
+
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
                                                                    CVector *corners)
 {
@@ -202,7 +207,7 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         CColModel &colModel = CModelInfo::GetColModel(entity.GetModelIndex());
         CCollisionData *pColData = colModel.GetCollisionData();
 
-        bool is_tall = colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z > 6.0f;
+        bool is_tall = colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z > unk_86c6a8;
 
         if (entity.GetType() != ENTITY_TYPE_OBJECT || pColData == NULL || !is_tall ||
             (!pColData->m_nNoOfBoxes && !pColData->m_nNoOfSpheres))
