@@ -8,6 +8,12 @@
 #define rwFIXEDONE 0x10000 /* 1 in 16.16 fixed point (Android's name, not the original's (unconfirmed)) */
 
 #ifdef NONMATCHING
+/* (rwsched) ImageResampleGetSpan against rwcore.lib's own object (13 instructions off, 225 against 230): not a
+   scheduling difference. The original stores nArea as it's made (fst [esp+24h] after the cmp), pops it at the start
+   of the else arm (fstp st(0) after push ebx) and at the end of the first arm, so both arms join with an empty x87
+   stack, and the tail reloads it (fld 1.0; fdiv [esp+24h]); ours keeps it on the stack through the else arm and
+   joins on fdivr. nArea made at the start of each arm (46), the reciprocal taken at the end of each arm (13) and the
+   first arm scaling by nArea directly (13) don't change it. */
 /* (rw6a) ImageResampleGetSpan: nArea const or initialised where declared, nScale = nArea = ..., nScale declared
    first, the reciprocal scale written directly or with a return at the end of the first arm, rrAdd and nPos at
    function level, nScale = nArea before the first arm's read: VC6 still keeps nArea on the x87 stack (16). */
