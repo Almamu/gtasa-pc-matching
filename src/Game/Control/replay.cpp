@@ -1049,12 +1049,19 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
-// Draft: the code is all there, but the frame's slots are laid out differently (the original has the two mouse
-// amounts at 0x28 and 0x18, the CColPoint at the top, three vectors under it and a temporary at the bottom), and
-// two of the three clamps come out as branches with immediate stores where the original selects on the x87 stack
-// and stores once (the first, after Magnitude) or tests the other way round. Declaring the locals up front in
-// either order, and nine forms of the first clamp, didn't get there. Not moved in the cracked exe. Left outside
+// Draft, 759 bytes off: the frame is 12 bytes bigger than the original's (0x90 against 0x84) and its slots are laid
+// out differently (the original has the two mouse amounts at 0x28 and 0x18, the CColPoint at the top, three vectors
+// under it and a temporary at the bottom), and the camera offset's three products go through temporaries in another
+// order (the original multiplies the sine by CosPitch, then by the distance, and builds the line's start point between
+// them). Declaring the locals up front in either order didn't get there. Not moved in the cracked exe. Left outside
 // NONMATCHING so that cl emits CPad's three mouse inlines (45af70 to 45af90), which match.
+// (ch12, 2026-11-13) The first clamp is a select kept on the x87 stack and stored once (`fld x`, then `fld x; fcomp
+// 3.0`, `fstp st(0); fld 3.0`, and `fld 15.0` for the other arm): a float local set in each arm and assigned after
+// gives those instructions, where every ternary on the global (and CMaths::Max, Min and Clamp) stores immediates in
+// each arm. Its 15.0 arm is still laid out in line here and after the next block's jump in the original; the arms the
+// other way round, an else-if chain and a ternary into the local didn't move it. The second clamp's lower test is
+// `!(x > 3.0f)` (the original's `je`), not `x <= 3.0f`. Offset assigned from a CVector or member by member, and Cos
+// written out at each use, changed nothing that's left.
 void CReplay::ProcessLookAroundCam()
 {
     if (bAllowLookAroundCam)
@@ -1066,7 +1073,16 @@ void CReplay::ProcessLookAroundCam()
             if (unk_97fad0 == 0)
             {
                 unk_97fad4 = (FindPlayerCoors(-1) - TheCamera.GetPosition()).Magnitude();
-                unk_97fad4 = unk_97fad4 >= 15.0f ? 15.0f : (unk_97fad4 <= 3.0f ? 3.0f : unk_97fad4);
+                float f; // placeholder name
+                if (unk_97fad4 < 15.0f)
+                {
+                    f = unk_97fad4;
+                    if (!(unk_97fad4 > 3.0f))
+                        f = 3.0f;
+                }
+                else
+                    f = 15.0f;
+                unk_97fad4 = f;
                 unk_97fadc = CMaths::ATan2(TheCamera.GetPosition().x - FindPlayerCoors(-1).x,
                                            TheCamera.GetPosition().y - FindPlayerCoors(-1).y);
             }
@@ -1083,7 +1099,7 @@ void CReplay::ProcessLookAroundCam()
                 unk_97fad4 += MouseY * 2.0f;
                 if (!(unk_97fad4 < 15.0f))
                     unk_97fad4 = 15.0f;
-                else if (unk_97fad4 <= 3.0f)
+                else if (!(unk_97fad4 > 3.0f))
                     unk_97fad4 = 3.0f;
             }
             else
@@ -1183,6 +1199,8 @@ bool CReplay::IsThisPedUsedInRecording(int32 Index)
 #ifdef NONMATCHING
 // Also tried (n4b): case 4 first, the vehicle case through pPacket, switch on *pPacket, nested ifs for case 4, 1 to 7
 // valued locals: no change
+// (ch12, 2026-11-13) pPacket carried by the loop (set to pBuffer ahead of it and to &pBuffer[Offset] at its end, as a
+// while or a for, the type read through it or through pBuffer[Offset]) is 32 bytes, with the same registers as this.
 // (na9, 2026-11-12) The allocator log: pPacket's range has priority 100, ahead of the buffer (86) and Offset (72), so it
 // takes ecx first; the original needs it below 72, and Index ahead of the switch value. It stays at 100 with pPacket
 // declared anywhere, typed as a packet class, `pBuffer + Offset`, a Type local, the comparisons turned round, case 4's
