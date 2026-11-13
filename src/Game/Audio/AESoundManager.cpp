@@ -759,16 +759,16 @@ void CAESoundManager::Service()
                     break;
             }
 
-            if (j == m_AllocatedPhysicalChannels)
+            if (j != m_AllocatedPhysicalChannels)
+            {
+                m_PrioritisedSoundList[j] = -1;
+            }
+            else
             {
                 m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].SetPhysicallyPlaying(
                     FALSE);
                 m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
                 AEAudioHardware.StopSound(m_AudioHardwareHandle, i);
-            }
-            else
-            {
-                m_PrioritisedSoundList[j] = -1;
             }
         }
     }
@@ -793,20 +793,15 @@ void CAESoundManager::Service()
                     AEAudioHardware.PlaySound(
                         m_AudioHardwareHandle, NextPotentialPhysicalSlot, pSoundPlaying->GetSoundID(),
                         pSoundPlaying->m_BankSlotID, pSoundPlaying->m_nPlayTime,
-                        pSoundPlaying->GetFrontEnd() | ((pSoundPlaying->m_Environment & SOUND_START_PERCENTAGE) >> 2) |
-                            ((pSoundPlaying->m_Environment & SOUND_MUSIC_MASTERED) >> 2) |
-                            ((pSoundPlaying->m_Environment & SOUND_UNDUCKABLE) >> 6) |
-                            ((pSoundPlaying->m_Environment & SOUND_UNCOMPRESSABLE) >> 8) |
-                            ((pSoundPlaying->m_Environment & SOUND_ROLLED_OFF) >> 4) |
-                            ((pSoundPlaying->m_Environment & SOUND_SMOOTH_DUCKING) >> 4) |
-                            ((pSoundPlaying->m_Environment & SOUND_FORCED_FRONT) >> 4) |
-                            (((pSoundPlaying->m_Environment & (SOUND_FRONT_END | SOUND_UNPAUSABLE)) ==
-                              (SOUND_FRONT_END | SOUND_UNPAUSABLE))
-                             << 9),
+                        pSoundPlaying->GetFrontEnd() | (pSoundPlaying->GetStartPercentage() * 8) |
+                            (pSoundPlaying->GetMusicMastered() * 16) | (pSoundPlaying->GetUnduckable() * 4) |
+                            (pSoundPlaying->GetUncompressable() * 2) | (pSoundPlaying->GetRolledOff() * 64) |
+                            (pSoundPlaying->GetSmoothDucking() * 128) | (pSoundPlaying->GetForcedFront() * 256) |
+                            ((pSoundPlaying->GetFrontEnd() && pSoundPlaying->GetUnpausable()) * 512),
                         pSoundPlaying->GetRelativeFrequency());
 
                     AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, NextPotentialPhysicalSlot,
-                                                     pSoundPlaying->m_ListenerVolume, FALSE);
+                                                     pSoundPlaying->GetListenerVolume(), FALSE);
 
                     pSoundPlaying->GetRelativePosition(&RelativePosition);
                     AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, NextPotentialPhysicalSlot,
@@ -825,14 +820,14 @@ void CAESoundManager::Service()
     {
         if (m_PhysicallyPlayingSoundList[i].GetSoundReference() != -1)
         {
-            pTempSound = &m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
-            if (pTempSound->GetCurrentlyInUse())
+            if (m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].GetCurrentlyInUse())
             {
+                pTempSound = &m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
                 if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause)
                 {
                     if (pTempSound->GetUnpausable())
                     {
-                        AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->m_ListenerVolume, FALSE);
+                        AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
                         AEAudioHardware.SetChannelFrequencyScalingFactor(
                             m_AudioHardwareHandle, i,
                             pTempSound->GetRelativePlaybackFrequencyWithDoppler() *
@@ -846,7 +841,7 @@ void CAESoundManager::Service()
                 }
                 else
                 {
-                    AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->m_ListenerVolume, FALSE);
+                    AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
                     AEAudioHardware.SetChannelFrequencyScalingFactor(
                         m_AudioHardwareHandle, i,
                         pTempSound->GetRelativePlaybackFrequencyWithDoppler() *

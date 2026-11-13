@@ -75,11 +75,11 @@ public:
     void SetDoppler(float doppler) { m_Doppler = doppler; }
     UInt8 GetFrameDelay() { return m_FrameDelay; }
     void SetFrameDelay(UInt8 frameDelay) { m_FrameDelay = frameDelay; }
-    float GetRelativeFrequency() { return m_RelativeFrequency; }
+    float GetRelativeFrequency() { return (m_RelativeFrequency); }
     void SetRelativeFrequency(float rf) { m_RelativeFrequency = rf; }
     float GetFrequencyVariance() { return m_FrequencyVariance; }
     void SetFrequencyVariance(float fv) { m_FrequencyVariance = fv; }
-    float GetRelativePlaybackFrequency() { return m_RelativePlaybackFrequency; }
+    float GetRelativePlaybackFrequency() { return (m_RelativePlaybackFrequency); }
     float GetRelativePlaybackFrequencyWithDoppler();
     float GetSlowMoFrequencyScalingFactor();
     Bool16 GetUncancellable();
@@ -112,7 +112,7 @@ public:
     void SetPlayTime(Int16 pp) { m_nPlayTime = pp; }
     Bool16 GetPhysicallyPlaying() { return m_bPhysicallyPlaying; }
     void SetPhysicallyPlaying(Bool16 pp) { m_bPhysicallyPlaying = pp; }
-    float GetListenerVolume() { return m_ListenerVolume; }
+    float GetListenerVolume() { return (m_ListenerVolume); }
     Bool16 GetRequestedStopped() { return m_bRequestedStopped; }
     void SetRequestedStopped(Bool16 rs) { m_bRequestedStopped = rs; }
     float GetHeadroom() { return m_fHeadroom; }
