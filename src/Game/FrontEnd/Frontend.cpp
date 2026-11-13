@@ -2143,15 +2143,6 @@ void CMenuManager::DrawFrontEnd()
     DrawBackground();
 }
 
-#ifdef NONMATCHING
-// Same size and shape as the original, except one case: the original's three cases that draw the background at the top
-// right, (w - StretchX(256), 0, w, StretchY(256)), come out as three blocks with the screen width in ecx, eax and edx,
-// and BACKGROUND3's shares its tail with BACKGROUND8's, while cl merges BACKGROUND3's into BACKGROUND2's. Every order of
-// the five case groups (120) and several spellings of BACKGROUND3's rectangle kept the merge, and the scratch registers
-// of the rest of the function are rotated from there on. In the original BACKGROUND3's block and BACKGROUND8's share
-// everything from StretchY's push on (the push ahead of the fsubr in both); `default:` for BACKGROUND8, an if/else chain,
-// casts, int arguments or 0 for the top don't change it, and brackets round one of BACKGROUND3's arguments give it a
-// whole block of its own (0x5c bytes longer)
 void CMenuManager::DrawBackground()
 {
     if (!TexturesLoaded)
@@ -2200,21 +2191,28 @@ void CMenuManager::DrawBackground()
     CRect BackGroundBox;
     if (backgroundToDraw)
     {
+        // one case per background, in the enum's order: the five identical rectangles come out with the screen width in
+        // ecx, eax, edx, edx and ecx, as cl's scratch registers rotate from one block to the next, so only 2 and 7, 4
+        // and 6, and the ends of 3 and 8 are the same code (docs/symptoms/2026-11-13-0350-identical-case-bodies-*)
         switch (backgroundToDraw)
         {
         case SPRITEI_MENU_BACKGROUND2:
-        case SPRITEI_MENU_BACKGROUND7:
             BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
             break;
         case SPRITEI_MENU_BACKGROUND3:
+            BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+            break;
+        case SPRITEI_MENU_BACKGROUND4:
             BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
             break;
         case SPRITEI_MENU_BACKGROUND5:
             BackGroundBox = CRect(RsGlobal.screenWidth / 2 - StretchX(128.0f), 0.0f,
                                   RsGlobal.screenWidth / 2 + StretchX(128.0f), StretchY(256.0f));
             break;
-        case SPRITEI_MENU_BACKGROUND4:
         case SPRITEI_MENU_BACKGROUND6:
+            BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+            break;
+        case SPRITEI_MENU_BACKGROUND7:
             BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
             break;
         case SPRITEI_MENU_BACKGROUND8:
@@ -2230,8 +2228,8 @@ void CMenuManager::DrawBackground()
     if (CurrentScreen == SCR_MAP)
     {
         // PrintMap moves the map: the menu keeps where it was
-        float OldMapOffsetX = MAP_OFFSET_X;
         float OldMapScale = NEW_MAP_SCALE;
+        float OldMapOffsetX = MAP_OFFSET_X;
         float OldMapOffsetY = MAP_OFFSET_Y;
         PrintMap();
         NEW_MAP_SCALE = OldMapScale;
@@ -2372,7 +2370,6 @@ void CMenuManager::DrawBackground()
         }
     }
 }
-#endif
 
 void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool8 EnterMenuOption)
 {
@@ -3007,16 +3004,6 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
     }
 }
 
-#ifdef NONMATCHING
-// Register allocation: the original keeps found_pack in ebx (saved for the whole function, and used for the load
-// case's `true` too) and spills SaveSucessFull, where this keeps SaveSucessFull in bl and spills found_pack. Tried the
-// two declarations in either order, no initial value, bool and int32 types, and the cases in the asm's order. Also tried
-// (n3c2): Android's dead locals (action_done, DeleteSuccessFull), both locals at function scope, SaveSucessFull declared
-// uninitialised or tested with `!`, the fid test the other way round, 1 to 7 valued locals. The original also keeps the load
-// case's two `true`s in bl (ebx is saved for the whole function there)
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33). The batch compile scored `m_field32 = true;` before DoSettingsBeforeStartingAGame at 14, but its copies have their own function statics, so that score doesn't hold.
 void CMenuManager::ProcessFileActions()
 {
     // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts
@@ -3053,7 +3040,13 @@ void CMenuManager::ProcessFileActions()
                 sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
                 int32 fid = CFileMgr::OpenFile(gString, "rb");
                 if (fid > 0)
+                {
                     CFileMgr::CloseFile(fid);
+                    // FAKEMATCH (#2113): found_pack is already true here. The second copy of the constant gives
+                    // found_pack ebx ahead of SaveSucessFull, and the load case's two `true`s bl
+                    // (docs/symptoms/2026-11-13-0337-*)
+                    found_pack = true;
+                }
                 else
                     found_pack = false;
             }
@@ -3092,7 +3085,6 @@ void CMenuManager::ProcessFileActions()
         break;
     }
 }
-#endif
 
 void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header, char *Body, uint8 align)
 {
