@@ -813,12 +813,6 @@ void CEntity::UpdateAnim()
 // brackets, which schedules the corona's `push 1` after the size's fmul as the original does (tiny7).
 void CEntity::PreRender()
 {
-    // FAKEMATCH (#2099): four unused locals. Without them the tree distance's x product loads its factors the other way
-    // round; cl breaks that tie on its count of the function's locals (4 or 7 more give the original's order)
-    int32 nUnused0 = 0;
-    int32 nUnused1 = 0;
-    int32 nUnused2 = 0;
-    int32 nUnused3 = 0;
     CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
     CAtomicModelInfo *pAtomicModel = pBaseModel->AsAtomicModelInfoPtr();
 
@@ -834,9 +828,12 @@ void CEntity::PreRender()
             RpAtomic *pAtomic = pAtomicModel->GetAtomic();
             if (pAtomic && RpMatFXAtomicQueryEffects(pAtomic))
             {
-                RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-                if (pGeom)
-                    RpGeometryForAllMaterials(pGeom, MaterialUpdateUVAnimCB, NULL);
+                // FAKEMATCH (#2099): Android keeps the geometry in a local, `RpGeometry *pGeom`. Without it, the tree
+                // distance's x product loads its factors in the original's order. cl numbers GetPosition()'s
+                // temporaries after every named local in the function, so one local fewer works like the 4, 7 or 12
+                // unused ones this replaces. RpAtomicGetGeometry is a member read, so the code is the same
+                if (RpAtomicGetGeometry(pAtomic))
+                    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), MaterialUpdateUVAnimCB, NULL);
             }
         }
 
