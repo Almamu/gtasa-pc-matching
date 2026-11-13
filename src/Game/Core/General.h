@@ -15,9 +15,16 @@ public:
     static void SetRandomSeed(uint32 seed) { srand(seed); }
     static int32 GetRandomNumber16() { return rand() & 0xffff; }
     static int32 GetRandomNumber() { return rand(); }
-    // PC's test (Android's is `& 1`). As a ternary every caller matches, and CFireManager::Update inlines its call
-    // (#1261); as a bare comparison it calls an out-of-line copy there
-    static bool GetRandomTrueFalse() { return GetRandomNumber() < RAND_MAX / 2 ? true : false; }
+    // PC's test (Android's is `& 1`), as an if and else: a stored result then goes through al as the original's
+    // (setl al; mov), which Process_DW_PlaneSpotterCam and Process_DW_HeliChaseCam need, where a ternary sets the byte in
+    // memory or in cl (#2103). As a bare comparison CFireManager::Update calls an out-of-line copy (#1261)
+    static bool GetRandomTrueFalse()
+    {
+        if (GetRandomNumber() < RAND_MAX / 2)
+            return true;
+        else
+            return false;
+    }
     static float GetRandomNumberInRange(float min, float max)
     {
         float num = GetRandomNumber() / 32767.0f;

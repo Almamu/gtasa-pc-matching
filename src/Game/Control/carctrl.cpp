@@ -329,7 +329,10 @@ int32 CCarCtrl::ChoosePoliceCarModel(Bool bNoBikes)
     else if (FindPlayerWanted(-1)->AreArmyRequired() && CStreaming::HasModelLoaded(432) &&
              CStreaming::HasModelLoaded(433) && CStreaming::HasModelLoaded(287))
     {
-        return CGeneral::GetRandomTrueFalse() ? 433 : 432;
+        // FAKEMATCH (#2103): Android's `GetRandomTrueFalse() ? 433 : 432` tests the inline's bool again (setne)
+        if (CGeneral::GetRandomTrueFalse())
+            return 433;
+        return 432;
     }
 
     return CStreaming::GetDefaultCopCarModel(bNoBikes);
