@@ -7361,6 +7361,15 @@ static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 #ifdef NONMATCHING
+// (ch22, 2026-11-13) Read against the two logs: with separate ifs the two `mov al, 1` copies merge in place (`merge
+// tail n=1 ... kept jmp@` the second test's) and the exit's epilogue is then copied after it (`copy ... cost=7 ->
+// copied`), as the last `return false` falls into the exit label. The other `tail` rule, which moves the kept copy to
+// just before a label that follows a jump or a return, would give the original's end (return false with its own
+// epilogue, then `mov al, 1` and the exit) if something stood between the last `return false` and the exit when
+// cross-jumping ran; in this form that something is the `return true` block itself, already moved there. Also 31
+// bytes: the first test the positive way round with the second an early return inside it and `return true` last,
+// and the first an early return with the body under `if (m_pOtherPed != NULL)` and `return true` last; both early
+// returns followed by that same `if` and a third `return true`: 309.
 // (blk2, 2026-11-13, block-layout log) Where edi is saved follows where the `return true` block is at `order regs`,
 // before cross-jumping and the layout pass: in line after the tests (separate ifs: `L47896@7336 L47897@7338` first)
 // gives the late save, and the layout pass then leaves it there (`merge tail ... kept jmp@7337`, fallen into from the
