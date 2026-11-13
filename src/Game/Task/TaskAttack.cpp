@@ -7528,8 +7528,3 @@ CTask *CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed *pPed)
     }
     return m_pSubTask;
 }
-
-int CTaskSimpleGunControl::GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GUN_CTRL; }
-int CTaskSimpleFightingControl::GetTaskType() const { return CTaskTypes::TASK_SIMPLE_FIGHT_CTRL; }
-int CTaskComplexKillPedOnFootArmed::GetTaskType() const { return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_ARMED; }
-int CTaskSimpleGangDriveBy::GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY; }

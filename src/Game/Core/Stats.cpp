@@ -49,7 +49,7 @@ bool8 CStats::m_byteB794D4;
 // FAKEMATCH (#1259): ConstructStatLine comes out in the original's registers only with some symbol counts ahead of the
 // stat arrays (FindCriminalRatingString no longer depends on it). Several of its string literals' symbol numbers mod 64
 // decide it, so only 25 of 64 counts work, scattered, and the next one up or down usually breaks it: re-tune by sweeping
-// here with a pad of declarations (docs/symptoms/2026-11-12-1349-*). Eight is the middle of a run of four counts (6-9)
+// here with a pad of declarations (docs/symptoms/2026-11-12-1349-*). 22 is in the middle of a run of four counts (21-24)
 // that work.
 struct D0;
 struct D1;
@@ -59,6 +59,20 @@ struct D4;
 struct D5;
 struct D6;
 struct D7;
+struct D8;
+struct D9;
+struct D10;
+struct D11;
+struct D12;
+struct D13;
+struct D14;
+struct D15;
+struct D16;
+struct D17;
+struct D18;
+struct D19;
+struct D20;
+struct D21;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];

@@ -236,10 +236,8 @@ private:
 public:
     CTaskComplexStealCar(CVehicle *);
     virtual ~CTaskComplexStealCar();  // vtable 0
-    // FAKEMATCH (#1157): inline in Android, so TaskCar.cpp defines them. Re-tested 2026-11-13: 4c2610 no longer minds
-    // their bodies, but Camera.cpp sees this header and CCam::Process_DW_HeliChaseCam (51a740) breaks (4 bytes)
-    virtual CTask *Clone() const;  // vtable 1
-    virtual int GetTaskType() const;  // vtable 4
+    virtual CTask *Clone() const { return new CTaskComplexStealCar(m_pTargetVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_STEAL_CAR; }  // vtable 4
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
