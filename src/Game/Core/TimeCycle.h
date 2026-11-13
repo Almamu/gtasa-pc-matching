@@ -167,6 +167,10 @@ public:
     static uint16 GetFogRed() { return m_CurrentColours.m_nSkyBottomRed; }
     static uint16 GetFogGreen() { return m_CurrentColours.m_nSkyBottomGreen; }
     static uint16 GetFogBlue() { return m_CurrentColours.m_nSkyBottomBlue; }
+    // inline in Android; defined in Main.cpp, where their copies are
+    static void SetFogRed(uint16 Fog);
+    static void SetFogGreen(uint16 Fog);
+    static void SetFogBlue(uint16 Fog);
     static uint16 GetLowCloudsRed() { return m_CurrentColours.m_nLowCloudsRed; }
     static uint16 GetLowCloudsGreen() { return m_CurrentColours.m_nLowCloudsGreen; }
     static uint16 GetLowCloudsBlue() { return m_CurrentColours.m_nLowCloudsBlue; }
