@@ -9391,12 +9391,12 @@ address,size,name,unit
 5f0360,4032,ZN4CPed14KillPedWithCarEP8CVehiclefb,Game/Peds/PedFight.cpp
 5f1320,48,sub_5F1320,Game/Peds/PedFight.cpp
 5f1350,16,sub_5F1350,Game/Peds/PedFight.cpp
-5f1360,16,sub_5F1360,Game/Peds/PedFight.cpp
+5f1360,16,sub_5F1360,Game/Peds/PedGeometryAnalyser.cpp
 5f1370,16,sub_5F1370,Game/Peds/PedFight.cpp
 5f1380,16,sub_5F1380,Game/Peds/PedFight.cpp
 5f1390,16,sub_5F1390,Game/Peds/PedFight.cpp
 5f13a0,64,sub_5f13a0,Game/Peds/PedFight.cpp
-5f13e0,16,sub_5F13E0,Game/Peds/PedFight.cpp
+5f13e0,16,sub_5F13E0,Game/Peds/PedGeometryAnalyser.cpp
 5f13f0,96,sub_5f13f0,Game/Peds/PedFight.cpp
 5f1450,176,sub_5f1450,Game/Peds/PedFight.cpp
 5f1500,256,ZN20CPedGeometryAnalyser17ComputeEntityDirsERK7CEntityP7CVe,Game/Peds/PedGeometryAnalyser.cpp
@@ -13092,7 +13092,7 @@ address,size,name,unit
 68b100,192,ZN15CTaskSimpleSwim13MakeAbortableEP4CPediPK6CEvent,Game/Task/TaskPlayer.cpp
 68b1c0,976,ZN15CTaskSimpleSwim10ProcessPedEP4CPed,Game/Task/TaskPlayer.cpp
 68b590,16,sub_68B590,Game/Task/TaskPlayer.cpp
-68b5a0,16,sub_68B5A0,Game/Task/TaskPlayer.cpp
+68b5a0,16,sub_68B5A0,Game/Task/TaskPolice.cpp
 68b5b0,16,sub_68B5B0,Game/Task/TaskPlayer.cpp
 68b5c0,16,sub_68B5C0,Game/Task/TaskPlayer.cpp
 68b5d0,16,sub_68B5D0,Game/Task/TaskPlayer.cpp

@@ -344,16 +344,25 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetBelowHorizonGreyRed, Green
 // and Blue (712f50-712f70) for this function, so the matching build compiles it. Its asm is still what's linked
 // (2026-11-11-1551).
-// Draft: the frame is 0x84 against the original's 0x64, and the code 0xcfa against 0xe60. The original keeps Right * 1.4f
-// in two x87 registers (its z folded) and Forward.z in a third for the whole function, across the calls, and writes
-// each sum it scales by 30 to a slot and loads it back (Right's own slots, at esp+5c, once Right is dead); cl keeps
-// Right * 1.4f in two new slots here. Right *= 1.4f, or its x and y scaled one by one, came out further off. The clamp
-// is Min(1.0f, ...) and Max(0.0f, ...), Android's arguments the other way round: the original stores the height ratio
-// and compares the constant with it (fld 1.0; fcomp [esp+10]), as cl does for this order. The grey and fog sums,
-// as MultNorm either way round or written as products, all compile alike
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// Draft: 1947 bytes differ, all of it the order of the same instructions. The frame (0x64), every stack slot and the
+// instructions between each pair of calls are the original's, counted by kind, since ch5 (2026-11-13) wrote the two
+// vectors the original keeps on the x87 stack as the expressions they are at each use: Right * 1.4f (no Right =
+// Right * 1.4f, which gave Right new slots and a 0x84 frame, and no local for it either, 2600 bytes) and -Forward
+// (-Forward + Right * 1.4f where Android has Right - Forward: the original negates Forward once, three fchs, and adds).
+// cl keeps both across the calls because SetUpOneSkyPoly is defined above and uses no x87 register.
+// What's left is the scheduler: from the grey colour on, the function is one block, scheduled in regions of 82 nodes
+// counted from the block's start, and the original's regions start 6 nodes later than ours in the first poly (its
+// second argument's last fxch, 71495c, starts a region there, and ends one here), so the integer instructions of the
+// colour arguments are woven in four x87 instructions earlier. The nodes that differ are C2's #615 pseudo-instructions
+// (the float copies it drops: two for each constructor an operator returns through), not instructions. A probe that
+// adds six of them to the first poly's last argument (* 1.0f six times) moves the first difference from +30e to +48c,
+// so the later polys are short of some too. Not found: the natural form that has them. Tried without a change of
+// bytes: 1.4f * Right, 30.0f * (...), (...) * 30.0f + Center, Forward + Right * 1.4f, CVector(Right * 1.4f), the grey
+// sums as products; and further off: Right * 1.4f + -Forward (1901 bytes, but 0xe3d of code), Right built already
+// scaled, CVector(Right.x * 1.4f, Right.y * 1.4f, 0.0f) at each use.
+// The clamp is Min(1.0f, ...) and Max(0.0f, ...), Android's arguments the other way round: the original stores the
+// height ratio and compares the constant with it (fld 1.0; fcomp [esp+10]), as cl does for this order, and it reads
+// the camera's position again for it where Android reads Center.z.
 void CClouds::RenderSkyPolys()
 {
     // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
@@ -387,76 +396,61 @@ void CClouds::RenderSkyPolys()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    Right = Right * 1.4f;
-
-    SetUpOneSkyPoly(Center + (Forward - Right + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (Right + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Forward - Right) * 30.0f,
-                    Center + (Right + Forward) * 30.0f, CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (Right * 1.4f + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Forward - Right * 1.4f) * 30.0f,
+                    Center + (Right * 1.4f + Forward) * 30.0f, CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
                     CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(),
                     CTimeCycle::GetFogBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right) * 30.0f, Center + (Right + Forward) * 30.0f,
-                    Center + (Forward - Right - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Right + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, CTimeCycle::GetFogRed(),
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f) * 30.0f, Center + (Right * 1.4f + Forward) * 30.0f,
+                    Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, CTimeCycle::GetFogRed(),
                     CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), CTimeCycle::GetFogRed(),
                     CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Right + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Forward - Right - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (Right + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, CTimeCycle::GetFogRed(),
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, CTimeCycle::GetFogRed(),
                     CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), InterpolatedGreyColour.red,
                     InterpolatedGreyColour.green, InterpolatedGreyColour.blue);
 
-    SetUpOneSkyPoly(Center + (Forward - Right + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (Right + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (-Forward - Right + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (Right - Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, CTimeCycle::GetSkyTopRed(),
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (Right * 1.4f + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (-Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (-Forward + Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, CTimeCycle::GetSkyTopRed(),
                     CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetSkyTopRed(),
                     CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (Right + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (-Forward - Right - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (Right - Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, InterpolatedGreyColour.red,
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (-Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (-Forward + Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, InterpolatedGreyColour.red,
                     InterpolatedGreyColour.green, InterpolatedGreyColour.blue, InterpolatedGreyColour.red,
                     InterpolatedGreyColour.green, InterpolatedGreyColour.blue);
 
     CBrightLights::RenderOutGeometryBuffer();
 }
 
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetFluffyCloudsBottomRed, Green,
-// Blue and GetCloudAlpha (712f10-712f40) for this function, so the matching build compiles it. Its asm is still what's
-// linked
 // Android's, but this build's clouds are the time cycle's colour unscaled, the alpha unscaled, 28 of them and not 16,
-// the random array is read modulo its size, the first loop's Coors is assigned from a temporary (the original builds it
-// at esp+3c and copies it to esp+48), the height alpha is an if/else, and the highlights are MIN(255.0f, c). The lift
-// needs the literal 190.0f: with LayerTopHeight cl subtracts the 10.0f first, either way round.
-// 366 bytes off, all in the first loop and the frame (0x48 against 0x44): Android's Offset1 and Offset2 are CVectors,
-// which cl keeps in memory (an RwV3d too, 0x54 frame), so they're floats here, Offset1.x and Offset2.y with the zero
-// members dropped. The original keeps both on the x87 stack and reuses Coors.x - Offset1 for vertex 2 but recomputes
-// the other three sums; this keeps Coors.y + Offset2 instead and spills Offset1 to esp+2c, where the original keeps
-// i + 2, and the slots after it move up by 4. Declaring the offsets first and turning a sum round changed nothing; nor
-// did the offsets declared in the block, every order of the four sums' operands, parentheses round each of the eight
-// coordinates, Android's zero members written as + 0.0f or 1 to 8 unused locals. The parentheses round Offset1's right
-// side take it from 366 bytes to 360
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// the random array is read modulo its size, the height alpha is an if/else, and the highlights are MIN(255.0f, c). The
+// lift needs the literal 190.0f: with LayerTopHeight cl subtracts the 10.0f first, either way round.
+// The first loop builds its vectors with constructors where Android assigns members: Coors from a temporary (the
+// original builds it at esp+3c and copies it to esp+48), and Offset1 and Offset2 with their zero members, which is
+// what leaves Coors.x - Offset1.x shared by two vertices and the other three sums computed twice.
 void CClouds::RenderBottomFromHeight()
 {
-    float Offset1, Offset2;  // Android's Offset1.x and Offset2.y: their other members are 0
     Int32 i, Alpha2;
     float OurWindShift, HeightDiff, Distance, VecToY, VecToX, CloudSize;
-    CVector Coors;
+    CVector Offset1, Offset2, Coors;
 
     Int32 CloudsR = CTimeCycle::GetFluffyCloudsBottomRed();
     Int32 CloudsG = CTimeCycle::GetFluffyCloudsBottomGreen();
     Int32 CloudsB = CTimeCycle::GetFluffyCloudsBottomBlue();
 
-    Int32 CloudsR_Highlight = MIN(255.0f, CloudsR * 2.0f + 20.0f);
-    Int32 CloudsG_Highlight = MIN(255.0f, CloudsG * 1.5f);
-    Int32 CloudsB_Highlight = MIN(255.0f, CloudsB * 1.5f);
+    Int32 CloudsR_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomRed() * 2.0f + 20.0f);
+    Int32 CloudsG_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomGreen() * 1.5f);
+    Int32 CloudsB_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomBlue() * 1.5f);
 
     if (TheCamera.GetPosition().z < -90.0f)
         return;
@@ -521,8 +515,8 @@ void CClouds::RenderBottomFromHeight()
                 }
                 if (Alpha > 0)
                 {
-                    Offset1 = (RandomArray[(i + 3) % 80] * 100.0f + 60.0f);
-                    Offset2 = RandomArray[(i + 4) % 80] * 100.0f + 60.0f;
+                    Offset1 = CVector(RandomArray[(i + 3) % 80] * 100.0f + 60.0f, 0.0f, 0.0f);
+                    Offset2 = CVector(0.0f, RandomArray[(i + 4) % 80] * 100.0f + 60.0f, 0.0f);
 
                     TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 2;
                     TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
@@ -534,22 +528,22 @@ void CClouds::RenderBottomFromHeight()
                     RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], CloudsR_Highlight,
                                         CloudsG_Highlight, CloudsB_Highlight, Alpha);
                     RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0],
-                                       Coors.x - Offset1, Coors.y + Offset2, Coors.z);
+                                       Coors.x - Offset1.x + Offset2.x, Coors.y - Offset1.y + Offset2.y, Coors.z);
 
                     RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], CloudsR, CloudsG, CloudsB,
                                         Alpha);
                     RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1],
-                                       Coors.x + Offset1, Offset2 + Coors.y, Coors.z);
+                                       Coors.x + Offset1.x + Offset2.x, Coors.y + Offset1.y + Offset2.y, Coors.z);
 
                     RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], CloudsR, CloudsG, CloudsB,
                                         Alpha);
                     RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2],
-                                       Coors.x - Offset1, Coors.y - Offset2, Coors.z);
+                                       Coors.x - Offset1.x - Offset2.x, Coors.y - Offset1.y - Offset2.y, Coors.z);
 
                     RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], CloudsR, CloudsG, CloudsB,
                                         Alpha);
                     RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3],
-                                       Coors.x + Offset1, Coors.y - Offset2, Coors.z);
+                                       Coors.x + Offset1.x - Offset2.x, Coors.y + Offset1.y - Offset2.y, Coors.z);
 
                     RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
                     RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
@@ -909,19 +903,11 @@ float CClouds::VolumetricCloudsGetMaxDistance()
     return maxDistance;
 }
 
-#ifdef NONMATCHING
-// (orret, 2026-11-12) The area test's `||` early return split into two ifs (#2052's PlayHornOrSiren form), dropping
-// each `return;`, and three greedy rounds of gen.py's generators (else, flip, swap, sink/hoist, tail, lone brackets,
-// isplit/ijoin) changed nothing: 57 normalised instructions.
-// Draft: matches up to the vehicle's position (+0x20f), where the original calls CVector::operator+= in each arm of
-// GetPosition with its own lea ecx, where this hoists it; after that, the random offsets' stores come before the pushes
-// for the next randomf here, and the sky colour sum loads the bottom colours first in the original. The ternary
-// GetPosition (or an if/return one) gives 1007 bytes; braces, the test turned round or a CMatrix local don't move the
-// lea, nor do parentheses round any single-line assignment
-// (p2f) The original's arms both put the position's address in esi (lea esi, [edi + 4] in the else) before their own
-// push / lea ecx / call: a pointer or reference local for it, set by a ternary or an if/else, or GetPosition() gives one
-// call after the join (1007 bytes); the pointer set and used in each arm, a CMatrix local, the test turned round: 592.
-// A parentheses search found nothing
+// Android's, but for this build's fade: fDist is worked out ahead of the test that uses it, the fade's own test is the
+// other way round (no alpha left or past the far distance first, and the sum in the else), and a full buffer is only
+// n == maxImmediateModeVerticesAvailable, as in MovingFogRender. With those the loop's registers are the original's,
+// and so is Android's posCreate += pVehicle->GetPosition(): the address goes in esi in each arm of GetPosition, which
+// keeps cl from folding the two arms into lea / jne / lea, and the call is laid out once in each.
 void CClouds::VolumetricCloudsRender()
 {
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
@@ -1009,10 +995,7 @@ void CClouds::VolumetricCloudsRender()
         if (pVehicle)
         {
             posCreate = pVehicle->m_pMat->GetForward() * (m_fVolumetricCloudMaxDistance + 200.0f);
-            if (pVehicle->m_pMat)
-                posCreate += pVehicle->m_pMat->GetTranslate();
-            else
-                posCreate += pVehicle->m_transform.GetTranslate();
+            posCreate += pVehicle->GetPosition();
         }
         else
         {
@@ -1072,13 +1055,17 @@ void CClouds::VolumetricCloudsRender()
             if (alphaCloud < 0)
                 alphaCloud = 0;
 
-            if (fCloudDistance > m_fVolumetricCloudMaxDistance - 100.0f)
+            float fDist = m_fVolumetricCloudMaxDistance - 100.0f;
+            if (fCloudDistance > fDist)
             {
                 Int32 iAlphaOriginal = alphaCloud;
                 float fAlpha = alphaCloud;
-                float fDist = m_fVolumetricCloudMaxDistance - 100.0f;
 
-                if (fCloudDistance <= m_fVolumetricCloudMaxDistance && alphaCloud > 0)
+                if (alphaCloud == 0 || fCloudDistance > m_fVolumetricCloudMaxDistance)
+                {
+                    alphaCloud = 0;
+                }
+                else
                 {
                     float fTemp = fCloudDistance - fDist;
                     fTemp = (m_fVolumetricCloudMaxDistance - fDist) - fTemp;
@@ -1089,10 +1076,6 @@ void CClouds::VolumetricCloudsRender()
                         alphaCloud = 0;
                     if (alphaCloud > iAlphaOriginal)
                         alphaCloud = iAlphaOriginal;
-                }
-                else
-                {
-                    alphaCloud = 0;
                 }
 
                 if (alphaCloud == 0)
@@ -1146,7 +1129,7 @@ void CClouds::VolumetricCloudsRender()
 
                 n++;
 
-                if (n > 0 && n == maxImmediateModeVerticesAvailable)
+                if (n == maxImmediateModeVerticesAvailable)
                 {
                     if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
                     {
@@ -1170,7 +1153,6 @@ void CClouds::VolumetricCloudsRender()
 
     CPostEffects::ImmediateModeRenderStatesReStore();
 }
-#endif
 
 void CClouds::MovingFogInit()
 {

@@ -4160,6 +4160,8 @@ void CAutomobile::Render()
 // Also tried (2026-11-12): a separate HeightFound (and bHeightFound) for the rear declared there, `bHeightFound ==
 // true`, brackets round every call of each inline in turn, a parentheses search with product terms (nr2/pg3.py), and
 // (*m_pMat) for GetMatrix() at each one or two of the 14 sites: no change.
+// (rgn, 2026-11-13) Not a scheduler region: the only capped region is the matrix's block at the end, which matches; the
+// rear test's block (18 sched nodes) differs in its x87 stack use.
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;

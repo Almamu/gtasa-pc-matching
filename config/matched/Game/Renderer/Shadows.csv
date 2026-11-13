@@ -40,7 +40,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 70ba00,src/Game/Renderer/Shadows.cpp,?StoreStaticShadow@CShadows@@SA_NIEPAURwTexture@@PAVCVector@@MMMMFEEEMMM_NM@Z,matching,928,90,,,,
 70bda0,src/Game/Renderer/Shadows.cpp,?StoreShadowForVehicle@CShadows@@SAXPAVCVehicle@@W4VEH_SHD_TYPE@@@Z,matching,1888,90,,,,
 70c500,src/Game/Renderer/Shadows.cpp,?StoreCarLightShadow@CShadows@@SAXPAVCVehicle@@HPAURwTexture@@PAVCVector@@MMMMEEEM@Z,matching,592,90,,,,
-70c750,src/Game/Renderer/Shadows.cpp,?StoreShadowForPole@CShadows@@SAXPAVCEntity@@MMMMMI@Z,nonmatching,512,90,,,,
+70c750,src/Game/Renderer/Shadows.cpp,?StoreShadowForPole@CShadows@@SAXPAVCEntity@@MMMMMI@Z,matching,512,90,,,,
 70c950,src/Game/Renderer/Shadows.cpp,?UpdatePermanentShadows@CShadows@@SAXXZ,matching,864,90,,,,
 70ccb0,src/Game/Renderer/Shadows.cpp,?RenderIndicatorShadow@CShadows@@SAXIEPAURwTexture@@PAVCVector@@MMMMF@Z,matching,288,90,,,,
 8549a0,src/Game/Renderer/Shadows.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

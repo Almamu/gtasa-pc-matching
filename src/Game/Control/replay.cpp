@@ -796,6 +796,11 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // Also tried (na9, 2026-11-12): Forward, Up and Right declared together in either order, Forward's copy into the matrix
 // straight after it's normalised (152 bytes), Up initialised at its declaration (373), and 1 to 3 dead CVector
 // temporaries ahead of the case: no change.
+// (rgn, 2026-11-13) It's a scheduler region (symptom 2026-11-13-0353): mode 2's block is capped, its first region ends
+// at Right.y's load, and Right.z's load (the next real node after a store) comes before the m_cameraMatrix load only if
+// it's in that first region, i.e. with two fewer nodes ahead of it. The two are the dropped copies of Forward's
+// CVector(...) Y and Z arguments (symptom 2026-11-13-0442); writing Forward by component or initialising it drops the
+// temporary as well (410 bytes), and one more bracket (Y's difference) gives 13.
 void sub_45d060()
 {
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
