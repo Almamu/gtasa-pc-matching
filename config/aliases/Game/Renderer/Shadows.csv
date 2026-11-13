@@ -68,6 +68,8 @@ name,label
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_VectorToSun@CTimeCycle@@2PAVCVector@@A,_ZN10CTimeCycle13m_VectorToSunE
 ?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
+?m_fShadowSideX@CTimeCycle@@2PAMA,unk_b79f10
+?m_fShadowSideY@CTimeCycle@@2PAMA,_ZN10CTimeCycle14m_fShadowSideYE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
