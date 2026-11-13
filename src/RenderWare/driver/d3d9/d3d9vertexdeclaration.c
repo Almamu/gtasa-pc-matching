@@ -779,11 +779,16 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
     return D3D9VertexTypeSize[type];
 }
 
-#ifdef NONMATCHING
-/* (rw4) 373 -> 90 instructions under VC6 with each loop walking a copy of mem (FAKEMATCH #563). Left: the normalized
-   formats' y and z blends, where the original loads invScaleK first (ahead of the previous byte store) and VC6
-   scaleK. A per-site search over bracket forms of invScaleK * src1->x + scaleK * src2->x (each operand, each product)
-   reaches 64 with a mix of forms and no single one (not kept); swapping the products changes nothing */
+/* (rwop) VC6's commute log: in the normalized formats' blends VC6 sums the two products by rank, and with a scaleK
+   local (numbered $11, first used after invScaleK's $10) the y and z blends' scaleK product ranked 104.0398 against
+   invScaleK's 104.0378, so VC6 loaded scaleK first where the original loads invScaleK. Scaling the scale argument in
+   place (`scale *= 255.0f`, as the original keeps that weight in scale's own slot) makes it $3, which ranks below
+   invScaleK in every blend (60 -> 12 bytes). What was left is the x blend of USHORT2N, USHORT4N and DEC3N only, where
+   the original loads the scale product first and VC6 the invScaleK one in every case ([_src1+0] a007 against [_src2+0]
+   8007, the same numbers in every case, so no uniform source form can tell the cases apart): bracketing the scale
+   product in those three lines makes it a deeper tree (104.810c against 103.a2b0), which matches. Bracketing it in
+   every blend, every x blend or all three lines of those cases doesn't (64, 16 and 20 bytes): FAKEMATCH (#2265) */
+/* (rw4) 373 -> 90 instructions under VC6 with each loop walking a copy of mem (FAKEMATCH #563). */
 /* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
    RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
    throughout.
@@ -794,7 +799,7 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
                                      RwInt32 numVerts, RwUInt32 stride)
 {
     /* the normalized formats blend with both weights scaled to the format's range first */
-    RwReal invScaleK, scaleK;
+    RwReal invScaleK;
     RwUInt8 *dst;
     RwInt32 i;
 
@@ -856,14 +861,14 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 
     case D3DDECLTYPE_D3DCOLOR:
         invScaleK = (1.0f - scale) * 255.0f;
-        scaleK = scale * 255.0f;
+        scale *= 255.0f;
 
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            dst[2] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            dst[1] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-            dst[0] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->x + scale * src2->x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
+            dst[0] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->z + scale * src2->z);
             dst[3] = 0xff;
 
             src1++;
@@ -917,14 +922,14 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 
     case D3DDECLTYPE_UBYTE4N:
         invScaleK = (1.0f - scale) * 255.0f;
-        scaleK = scale * 255.0f;
+        scale *= 255.0f;
 
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            dst[0] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            dst[1] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-            dst[2] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+            dst[0] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->x + scale * src2->x);
+            dst[1] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
+            dst[2] = (RwUInt8)RwFastRealToUInt32(invScaleK * src1->z + scale * src2->z);
             dst[3] = 0xff;
 
             src1++;
@@ -935,13 +940,13 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 
     case D3DDECLTYPE_SHORT2N:
         invScaleK = (1.0f - scale) * 32767.0f;
-        scaleK = scale * 32767.0f;
+        scale *= 32767.0f;
 
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->x + scale * src2->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
 
             src1++;
             src2++;
@@ -951,14 +956,14 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 
     case D3DDECLTYPE_SHORT4N:
         invScaleK = (1.0f - scale) * 32767.0f;
-        scaleK = scale * 32767.0f;
+        scale *= 32767.0f;
 
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->x + scale * src2->x);
+            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
+            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(invScaleK * src1->z + scale * src2->z);
             ((RwInt16 *)dst)[3] = 32767;
 
             src1++;
@@ -969,13 +974,14 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 
     case D3DDECLTYPE_USHORT2N:
         invScaleK = (1.0f - scale) * 65535.0f;
-        scaleK = scale * 65535.0f;
+        scale *= 65535.0f;
 
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
+            /* FAKEMATCH (#2265): only the bracket loads the scale product first */
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + (scale * src2->x));
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
 
             src1++;
             src2++;
@@ -985,14 +991,15 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 
     case D3DDECLTYPE_USHORT4N:
         invScaleK = (1.0f - scale) * 65535.0f;
-        scaleK = scale * 65535.0f;
+        scale *= 65535.0f;
 
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-            ((RwUInt16 *)dst)[2] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+            /* FAKEMATCH (#2265): only the bracket loads the scale product first */
+            ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + (scale * src2->x));
+            ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
+            ((RwUInt16 *)dst)[2] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->z + scale * src2->z);
             ((RwUInt16 *)dst)[3] = 65535;
 
             src1++;
@@ -1021,15 +1028,16 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 
     case D3DDECLTYPE_DEC3N:
         invScaleK = (1.0f - scale) * 511.0f;
-        scaleK = scale * 511.0f;
+        scale *= 511.0f;
 
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
             {
-                const RwUInt32 x = RwFastRealToUInt32(invScaleK * src1->x + scaleK * src2->x);
-                const RwUInt32 y = RwFastRealToUInt32(invScaleK * src1->y + scaleK * src2->y);
-                const RwUInt32 z = RwFastRealToUInt32(invScaleK * src1->z + scaleK * src2->z);
+                /* FAKEMATCH (#2265): only the bracket loads the scale product first */
+                const RwUInt32 x = RwFastRealToUInt32(invScaleK * src1->x + (scale * src2->x));
+                const RwUInt32 y = RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
+                const RwUInt32 z = RwFastRealToUInt32(invScaleK * src1->z + scale * src2->z);
             
                 *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
             }
@@ -1043,7 +1051,6 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
 /* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst; stepping mem itself,
    VC6 loads it after testing numVerts where the original loads it before (300 instructions off) */
