@@ -29,7 +29,7 @@ public:
     float GetCoorsZ() { return (CoorZ / 8.0f); }
     CVector GetCoors() { return CVector(GetCoorsX(), GetCoorsY(), GetCoorsZ()); }
     void SetLengthFromStart(float Length) { LengthFromStart = (UInt16)(Length * 3.0f); }
-    float GetLengthFromStart() { return LengthFromStart / 3.0f; }
+    float GetLengthFromStart() { return (LengthFromStart / 3.0f); }
     uint8 GetLightingFromCollision();
 };
 

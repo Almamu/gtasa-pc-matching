@@ -38,3 +38,12 @@ instruction stream printed as runs of x87 instructions with the integer ones bet
 
 This is what docs/symptoms/2026-11-13-1458-vc6-integer-moves-a-place-early-or-late-* saw without the reason: the
 brackets there moved an edge by adding nodes ahead of it, which is why only ones early in the block did anything.
+
+Seen since (t5): the count can sit in a loop body too. `VectorMultPoints` (7ed670, bavector.c) has every x87
+instruction of the original, but VC6 hoists the two pointer steps and the count's `dec` into the middle of the body,
+where the original has them after the last store. Dummy statements anywhere ahead of the steps put them there with
+exactly 12 or 13 nodes more (9-11 and 14 on aren't it), so the original's body has a region edge just before them;
+the natural source of those nodes wasn't found. And a count of one or two needn't be scattered brackets:
+`_rwMatrixIdentityError` (7f1590) matched with the first statement's whole right-hand side bracketed,
+`error_x = (mx->x - ((RwReal)1));`, where the search had found two products of the next statement (#2274). Its y and
+z twins compile the same bracketed or not, so writing the three differences alike gives one uniform form.

@@ -346,6 +346,22 @@ static float DerailSpeed = 1.0f;
 // assignments member by member (37), and all 28 inline getters that compile as a direct member read: 5 of them
 // move it (GetIsStuck, GetDistanceTravelled, GetDamageImpulseMagnitude and both GetDamageEntity of the damage
 // test, 22 to 29), so the sums do follow that count here too, but no single read gives them.
+// (ch27, 2026-11-13) 17 to 7 differing instructions of the masked sequence diff, with three changes: Android's six
+// track sums without the brackets round each product (the draft's brackets were paren nodes the original doesn't
+// have), GetLengthFromStart's body bracketed in train.h like GetCoorsX's, and one more bracket ahead of the sums (the
+// SpeedDiff one below; Pow's result, PositionOnTrack's first `+=`, either Gas/Brake MIN argument, the derail speed's
+// product or OffsetFromLeader's sum do the same, so the bytes don't say which). The getter's bracket is a paren node
+// in each CurrentDist entry block, which drops the rear loop entry's `xor edx, edx` and puts the `fild` store where the
+// original has it; the extra bracket renumbers C2's temporaries (tv2615/tv2733 against Inter's) so all six sums load
+// the node terms in the original's order (logging cl's `commute` lines). What's left is only the average move and turn
+// speeds' x terms, whose order is the reference temporaries of line `m_vecAverageMoveSpeed = ...`'s operator+ (`$T`,
+// numbers 1791/1875 and 1877/1882, compared by number mod 8): three more initialised named locals anywhere ahead of
+// that line (`int zz1 = 0; ...` probes, or two reference locals for the wheel height's col model and a copy of
+// BendyLimit plus one more) give a byte match, so the original has three more named locals than this draft somewhere
+// before it. Not it: SetTurnSpeed/SetMoveSpeed for the derailed block's negations, a CMatrix reference for the
+// matrix stores, a CColModel reference for WagonLength (one fewer), `* 0.5f` for `/ 2.0f`, the operator+ arguments
+// swapped (y and z turn round too), the limits declared one block up, fHeadingDiff split, and a local copy of the
+// derail speed (the original reads the static twice).
 void CTrain::ProcessControl()
 {
     float CurrentDist, NextDist, SegmentLength;
@@ -464,7 +480,7 @@ void CTrain::ProcessControl()
                     }
                 }
 
-                float SpeedDiff = DesiredSpeed / 50.0f - LinearSpeed;
+                float SpeedDiff = (DesiredSpeed / 50.0f) - LinearSpeed;
                 if (SpeedDiff > 0.0f)
                 {
                     Gas = MIN(SpeedDiff * 30.0f, 1.0f);
@@ -656,12 +672,12 @@ void CTrain::ProcessControl()
         if (SegmentLength < 0.0f)
             SegmentLength += TotalLengthOfTrack_T;
         Inter = (PositionOnTrack - pTrackNodes_T[CurrentNode].GetLengthFromStart()) / SegmentLength;
-        RearX = (pTrackNodes_T[NextNode].GetCoorsX() * Inter) +
-                (pTrackNodes_T[CurrentNode].GetCoorsX() * (1.0f - Inter));
-        RearY = (pTrackNodes_T[NextNode].GetCoorsY() * Inter) +
-                (pTrackNodes_T[CurrentNode].GetCoorsY() * (1.0f - Inter));
-        RearZ = (pTrackNodes_T[NextNode].GetCoorsZ() * Inter) +
-                (pTrackNodes_T[CurrentNode].GetCoorsZ() * (1.0f - Inter));
+        RearX = pTrackNodes_T[NextNode].GetCoorsX() * Inter +
+                pTrackNodes_T[CurrentNode].GetCoorsX() * (1.0f - Inter);
+        RearY = pTrackNodes_T[NextNode].GetCoorsY() * Inter +
+                pTrackNodes_T[CurrentNode].GetCoorsY() * (1.0f - Inter);
+        RearZ = pTrackNodes_T[NextNode].GetCoorsZ() * Inter +
+                pTrackNodes_T[CurrentNode].GetCoorsZ() * (1.0f - Inter);
 
         float WagonLength = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y -
                             CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
@@ -698,12 +714,12 @@ void CTrain::ProcessControl()
         if (SegmentLength < 0.0f)
             SegmentLength += TotalLengthOfTrack_T;
         Inter = (PositionOnTrackFront - pTrackNodes_T[TempCurrentNode].GetLengthFromStart()) / SegmentLength;
-        FrontX = (pTrackNodes_T[NextNode].GetCoorsX() * Inter) +
-                 (pTrackNodes_T[TempCurrentNode].GetCoorsX() * (1.0f - Inter));
-        FrontY = (pTrackNodes_T[NextNode].GetCoorsY() * Inter) +
-                 (pTrackNodes_T[TempCurrentNode].GetCoorsY() * (1.0f - Inter));
-        FrontZ = (pTrackNodes_T[NextNode].GetCoorsZ() * Inter) +
-                 (pTrackNodes_T[TempCurrentNode].GetCoorsZ() * (1.0f - Inter));
+        FrontX = pTrackNodes_T[NextNode].GetCoorsX() * Inter +
+                 pTrackNodes_T[TempCurrentNode].GetCoorsX() * (1.0f - Inter);
+        FrontY = pTrackNodes_T[NextNode].GetCoorsY() * Inter +
+                 pTrackNodes_T[TempCurrentNode].GetCoorsY() * (1.0f - Inter);
+        FrontZ = pTrackNodes_T[NextNode].GetCoorsZ() * Inter +
+                 pTrackNodes_T[TempCurrentNode].GetCoorsZ() * (1.0f - Inter);
 
         GetMatrix().tx = (RearX + FrontX) * 0.5f;
         GetMatrix().ty = (RearY + FrontY) * 0.5f;

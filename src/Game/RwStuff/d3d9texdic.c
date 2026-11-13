@@ -35,17 +35,9 @@ struct _rwD3D9NativeRaster
 
 RwBool _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3);
 
-/* (tri2, 2026-11-13) Triage, first difference by the stage that decides it: frame alignment, then the allocator. With
-   the aligned ebp frame the allocator has no ebp (`free: esi edi ebx`), so size and faceSize go to memory; the
-   original's 0x28 frame is exactly desc + lockedRect, both in registers. The frame log shows every variable with
-   align=4, so the 8-byte alignment comes from elsewhere in C2; what must change is whatever asks for it [67/357] */
-/* (gp3e, 2026-11-12) The aligned frame doesn't come from lockedRect or desc: both replaced by plain structs of the
-   same fields (as a test) keep the 'and esp, -8', and lockedRect declared first, last, before desc or in each loop
-   changes nothing (59 normalised). The format read into a local first is 55. The original reads the format with 'xor
-   ecx, ecx; mov ch, [eax + 23h]'. */
-/* A draft, not linked, but compiled for _rwD3D9NativeTextureWrite (matching), which calls it. cl gives the 8-byte
-   D3DLOCKED_RECT local 8-byte alignment, so its frame is ebp-based and aligned (and esp, 0FFFFFFF8h); the original has
-   a plain 0x28-byte frame with the locked rectangle at its bottom. The body is otherwise the same */
+/* Each mip level's size in a levelSize local, as _rwD3D9NativeTextureWrite has it: written into the sums, cl gave the
+   frame an 8-byte alignment (push ebp / and esp, -8) the original doesn't have. Both LockRects pass READONLY |
+   NO_DIRTY_UPDATE (0x8010), and the format is read into a local (xor ecx, ecx; mov ch, [eax + 23h]) */
 RwBool
 _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3 __RWUNUSED__)
 {
@@ -54,6 +46,8 @@ _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3 __RW
     _rwD3D9RasterExt *rasExt;
     RwUInt32 size;
     RwUInt32 levels;
+    RwInt32 format;
+    RwUInt32 levelSize;
     D3DSURFACE_DESC desc;
     D3DLOCKED_RECT lockedRect;
 
@@ -66,11 +60,13 @@ _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3 __RW
 
     size = sizeof(_rwD3D9NativeTexture) + sizeof(_rwD3D9NativeRaster) + rwCHUNKHEADERSIZE;
 
-    if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4)
+    format = RwRasterGetFormat(raster);
+
+    if (format & rwRASTERFORMATPAL4)
     {
         size += 32 * sizeof(RwRGBA);
     }
-    else if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL8)
+    else if (format & rwRASTERFORMATPAL8)
     {
         size += 256 * sizeof(RwRGBA);
     }
@@ -98,17 +94,19 @@ _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3 __RW
             IDirect3DCubeTexture9_GetLevelDesc(cubeTexture, levels, &desc);
 
             IDirect3DCubeTexture9_LockRect(cubeTexture, D3DCUBEMAP_FACE_POSITIVE_X, levels, &lockedRect, NULL,
-                                           D3DLOCK_NOSYSLOCK | D3DLOCK_READONLY | D3DLOCK_NO_DIRTY_UPDATE);
+                                           D3DLOCK_READONLY | D3DLOCK_NO_DIRTY_UPDATE);
             IDirect3DCubeTexture9_UnlockRect(cubeTexture, D3DCUBEMAP_FACE_POSITIVE_X, levels);
 
             if (rasExt->compressed)
             {
-                faceSize += sizeof(RwUInt32) + (desc.Height >> 2) * lockedRect.Pitch;
+                levelSize = (desc.Height >> 2) * lockedRect.Pitch;
             }
             else
             {
-                faceSize += sizeof(RwUInt32) + lockedRect.Pitch * desc.Height;
+                levelSize = lockedRect.Pitch * desc.Height;
             }
+
+            faceSize += sizeof(RwUInt32) + levelSize;
         }
 
         size += faceSize * 6;
@@ -131,17 +129,19 @@ _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3 __RW
             IDirect3DTexture9_GetLevelDesc((LPDIRECT3DTEXTURE9)rasExt->texture, levels, &desc);
 
             IDirect3DTexture9_LockRect((LPDIRECT3DTEXTURE9)rasExt->texture, levels, &lockedRect, NULL,
-                                       D3DLOCK_NOSYSLOCK | D3DLOCK_READONLY | D3DLOCK_NO_DIRTY_UPDATE);
+                                       D3DLOCK_READONLY | D3DLOCK_NO_DIRTY_UPDATE);
             IDirect3DTexture9_UnlockRect((LPDIRECT3DTEXTURE9)rasExt->texture, levels);
 
             if (rasExt->compressed)
             {
-                size += sizeof(RwUInt32) + (desc.Height >> 2) * lockedRect.Pitch;
+                levelSize = (desc.Height >> 2) * lockedRect.Pitch;
             }
             else
             {
-                size += sizeof(RwUInt32) + lockedRect.Pitch * desc.Height;
+                levelSize = lockedRect.Pitch * desc.Height;
             }
+
+            size += sizeof(RwUInt32) + levelSize;
         }
     }
 

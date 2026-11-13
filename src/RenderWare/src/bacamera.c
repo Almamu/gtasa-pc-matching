@@ -195,7 +195,11 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera)
  * `(o)->x = (((o)->x) + ...)` and the positions' right-hand sides bracketed), so the form isn't shown, only the count.
  * pos.z's product of the x members loads pos.x first in the original: VC6 orders a product's operands by rank (its
  * commute log), and the bracket round pos.x and the one round at.y give that order with the count kept; written with
- * RwV3dDotProduct it loads at.x first. */
+ * RwV3dDotProduct it loads at.x first.
+ * VC6's scheduler log (rw7, docs/decompiling.md#vc6s-scheduler) shows the count: against the header's macros these
+ * give the block 12 more nodes, all paren nodes, one per product between its fmul and its store or fadd (the header's
+ * text gives a product one paren, the original two). One more bracket pair round each product in the header's text,
+ * or ((RwReal)(...)), matches as well; in CameraBuildPerspClipPlanes the same texts are far off (#2291). */
 #define RwV3dScale_7ee5a0(o, a, s) \
     MACRO_START \
     { \

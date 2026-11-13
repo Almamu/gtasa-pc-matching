@@ -2252,6 +2252,10 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // copies through one pointer (mov eax, [edi+14h]; add eax, 10h; mov ecx, [eax]; ...). What differs there is which
 // scratch register the copy starts with, eax in the original and ecx here, one turn that carries on to the range
 // multiplier's call; it isn't moved by the pad's form.
+// (ch27, 2026-11-13) The tag search's zero isn't a reference short either: a `gProbe = 0;` store ahead of the
+// search, after pBestTag's NULL or in the found arm leaves the five `false`s as `push 0` (the probe after the NULL is
+// stored from esi, the pointer's zero, and nothing earlier). pBestTag's NULL ahead of the call gives pBestTag ebp and
+// the loop counter another register (62 differing); `CEntity *pBestTag = NULL;` at the loop is this draft's bytes.
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

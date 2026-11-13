@@ -5603,6 +5603,12 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // this does. Measured from here and not kept: the two flags' `= false` the other way round, FromNode and CurrNode
 // declared or assigned the other way round (no change, or worse); a loop counter of its own for the second and third
 // loops (343 to 292, all of it stack offsets: the instructions with offsets masked don't move).
+// (ch27, 2026-11-13) The first loop's counter in ecx is the inlined FindSequenceElement's argument: the original loads
+// Loop once at the head of the body (mov ecx, [esp+14h], the first pass entering past it with ecx = 0 from the
+// initialiser) and uses ecx in both arms (lea eax, [edx+ecx] / sub eax, ecx), where this reloads Loop in each arm.
+// FindSequenceElement's body as a result local, an early return or a `?:` matches on its own (421770) and leaves this
+// draft's bytes unchanged. (cam4's sd.py doesn't normalise a scaled index's displacement, `[ecx*4 + 0x804]`, so 29
+// of its 338 masked differences are relocations.)
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -7355,8 +7361,9 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
                 CWorld::FindObjectsKindaColliding(newPos, radiusOfLeader, true, &Num, 2, NULL, false, true, true, false,
                                                   false);
 
-                // FAKEMATCH (#2135): Android tests `if (Num)` and deletes first; the original lays the set-up out
-                // first, and its scratch registers only come out with this order
+                // Android tests `if (Num)` and deletes first. The original lays the set-up out first, with the
+                // `delete` after it, and cl keeps an if/else's arms in source order (the logging compiler's
+                // `blocks ... order il` line), so the set-up is the first arm here
                 if (!Num)
                 {
                     if (!bManagedToCreateConvoy)
@@ -7392,8 +7399,8 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
 
                     // Slightly slower than the leader so the cars don't bunch up
                     pNewConvoyMember->AutoPilot.ActualSpeed = pLeader->AutoPilot.ActualSpeed - veh;
-                    // FAKEMATCH (#2135): Android has MAX(ActualSpeed, 0.0f); the original tests `< 0.0f` and stores an
-                    // integer zero, which is what keeps 0 in ebp for the whole function
+                    // Android has MAX(ActualSpeed, 0.0f), which stores on both paths; the original stores only when the
+                    // speed is below 0 (an integer zero from ebp), and cl adds no store the source lacks
                     if (pNewConvoyMember->AutoPilot.ActualSpeed < 0.0f)
                         pNewConvoyMember->AutoPilot.ActualSpeed = 0.0f;
 

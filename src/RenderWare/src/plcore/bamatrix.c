@@ -118,16 +118,16 @@ RwReal _rwMatrixIdentityError(const RwMatrix *matrix)
     RwReal error_z;
     RwReal error_w;
 
-    error_x = mx->x - ((RwReal)1);
-    /* FAKEMATCH (#2274): the brackets round these two products. Bare, the code is the original's but for two pairs of
-     * integer moves (at.x's and up.x's copies), which come one multiply early among the x87 instructions; of the 4096
-     * ways of bracketing the twelve products only this one matches */
-    error_x = error_x * error_x + (mx->y * mx->y) + (mx->z * mx->z);
+    /* The three differences from 1 bracketed alike: their bracket nodes put VC6's scheduler region edge where the
+     * original's at.x and up.x copies show it (docs/symptoms/2026-11-13-1532-*); bare, those copies come one multiply
+     * early. Only the first one moves anything; the y and z ones compile the same either way (#2274) */
+    error_x = (mx->x - ((RwReal)1));
+    error_x = error_x * error_x + mx->y * mx->y + mx->z * mx->z;
 
-    error_y = my->y - ((RwReal)1);
+    error_y = (my->y - ((RwReal)1));
     error_y = my->x * my->x + error_y * error_y + my->z * my->z;
 
-    error_z = mz->z - ((RwReal)1);
+    error_z = (mz->z - ((RwReal)1));
     error_z = mz->x * mz->x + mz->y * mz->y + error_z * error_z;
 
     error_w = mw->x * mw->x + mw->y * mw->y + mw->z * mw->z;

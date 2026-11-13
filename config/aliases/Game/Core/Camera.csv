@@ -256,7 +256,6 @@ name,label
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?pStoredCopPed@@3PAVCPed@@A,unk_b6ec5c
 ?relVelCamCollisionVehiclesSqr@CCollision@@2MA,unk_8a5b18
-?unk_b6ec34@@3_NA,unk_b6ec34
 ?vecWheelCamBoatOffset@@3VCVector@@A,unk_8ccc60
 ?vecWheelCamBoatOffsetAlt@@3VCVector@@A,unk_8ccc6c
 _AudioEngine,AudioEngine
@@ -777,3 +776,4 @@ __real@c37f0000,unk_86327c
 __real@c47a0000,unk_859948
 _gaTempSphereColPoints,unk_b9b250
 _sprintf,sprintf
+__local_src_Game_Core_Camera__unk_b6ec34,unk_b6ec34
