@@ -5,6 +5,9 @@ name,label
 ??_7CCamera@@6B@,_ZTV7CCamera
 ??_C@_06DENMDFFB@BUSTED?$AA@,aBusted
 ??_C@_06GFMKNDIF@CINCAM?$AA@,aCincam
+??_C@_0CG@NNAJLBAB@CamX?3?5?$CF0?43f?5CamY?3?5?$CF0?43f?5?5CamZ?3?5?5@,aCamx0_3fCamy0_
+??_C@_0CN@BJNLIEFI@LookAT?3?5?$CF0?43f?0?5LookAT?3?5?$CF0?43f?0?5Lo@,aLookat0_3fLook
+??_C@_0CN@MACGMOKM@Frontx?3?5?$CF0?43f?0?5Fronty?3?5?$CF0?43f?0?5Fr@,aFrontx0_3fFron
 ??_C@_0M@KHFAPNLB@FollowPedSA?$AA@,aFollowpedsa
 ??_ECCamera@@UAEPAXI@Z,_ZN7CCameraD0Ev
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
@@ -207,9 +210,11 @@ name,label
 ?gbExitCam@@3PA_NA,unk_b6ec70
 ?gbFirstPersonRunThisFrame@@3_NA,unk_b6ec20
 ?gpCamColVars@@3PAUSCamColVars@@A,unk_b6fe88
+?gpShadowExplosionTex@@3PAURwTexture@@A,gpShadowExplosionTex
 ?m_BigMessage@CHud@@2PAY0IA@DA,_ZN4CHud12m_BigMessageE
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
+?m_Wants_To_Draw_Hud@CHud@@2_NA,_ZN4CHud19m_Wants_To_Draw_HudE
 ?m_bEnableMouseFlying@CVehicle@@2_NA,_ZN8CVehicle20m_bEnableMouseFlyingE
 ?m_bEnableMouseSteering@CVehicle@@2_NA,_ZN8CVehicle22m_bEnableMouseSteeringE
 ?m_bSpeedFXUserFlagCurrentFrame@CPostEffects@@2_NA,_ZN12CPostEffects30m_bSpeedFXUserFlagCurrentFrameE
@@ -741,3 +746,4 @@ __real@c2c80000,unk_859014
 __real@c37f0000,unk_86327c
 __real@c47a0000,unk_859948
 _gaTempSphereColPoints,unk_b9b250
+_sprintf,sprintf

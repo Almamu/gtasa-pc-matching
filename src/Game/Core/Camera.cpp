@@ -602,10 +602,12 @@ struct CameraPad9;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
-// FAKEMATCH (#2205): sixteen pad declarations for ProcessArrestCamOne (518500), which swaps two loads at its loop's
+// FAKEMATCH (#2205): pad declarations (38 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
 // latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
 // 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
 // 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
+// (the string is at 30 with them). Accepting a draft that sits ahead of the function in this file moves the string
+// too (Process_Editor's took it down by 11): re-count these then
 struct ArrestPad1;
 struct ArrestPad2;
 struct ArrestPad3;
@@ -622,6 +624,28 @@ struct ArrestPad13;
 struct ArrestPad14;
 struct ArrestPad15;
 struct ArrestPad16;
+struct ArrestPad17;
+struct ArrestPad18;
+struct ArrestPad19;
+struct ArrestPad20;
+struct ArrestPad21;
+struct ArrestPad22;
+struct ArrestPad23;
+struct ArrestPad24;
+struct ArrestPad25;
+struct ArrestPad26;
+struct ArrestPad27;
+struct ArrestPad28;
+struct ArrestPad29;
+struct ArrestPad30;
+struct ArrestPad31;
+struct ArrestPad32;
+struct ArrestPad33;
+struct ArrestPad34;
+struct ArrestPad35;
+struct ArrestPad36;
+struct ArrestPad37;
+struct ArrestPad38;
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -1368,12 +1392,11 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
 
 extern bool gbBigWhiteDebugLightSwitchedOn;
 
-#ifdef NONMATCHING
-// About 0x20 bytes short, all at TargetCoors: the original copies the entity's position (each arm of GetPosition's
-// m_pMat test on its own) and Source into the same three registers and stores y and z once where the three paths meet;
-// ours copies the position once through a pointer and stores all three in each branch. Android's += CVector(0, 0, 0),
-// a conditional, an inverted test, a reference local and a CVector built from Source's members didn't give it. The
-// multiplies by the degree and the 1/50 (and by 1.5 degrees and 1/19) only stay two with each product in a variable
+// (cam4, 2026-11-13) With no target the original loads Source's three members straight into registers and stores y and
+// z where the three paths meet, which is a copy written member by member; cl drops the `+ 0.0f`, and Android, which
+// can't, adds a zero vector there (its `TargetCoors = Source; TargetCoors += CVector(0.0f, 0.0f, 0.0f);` copies through
+// a pointer here, 260 bytes). With that arm's stores the same as the other's, cl copies the position in each arm of
+// GetPosition's test by itself (docs/symptoms/2026-11-13-1211-a-position-copied-*)
 void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     float Distance = 7.0f;
@@ -1398,10 +1421,11 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     XValues = CPad::GetPad(1)->GetLeftStickX();
     YValues = CPad::GetPad(1)->GetLeftStickY();
 
-    float AlphaChange = YValues * 0.017453292f;
-    Alpha += AlphaChange / 50.0f;
-    float BetaChange = XValues * 0.02617994f;
-    Beta += BetaChange / 19.0f;
+    // the degree and the 1/50 are two multiplies, as are 1.5 degrees and the 1/19: something bracketed each product.
+    // DEGTORAD does for Alpha's (Android's `YValues * 0.017453292f / 50.0f` is one multiply here)
+    Alpha += DEGTORAD(YValues) / 50.0f;
+    // FAKEMATCH (#1766): the brackets; DEGTORAD(XValues * 1.5f) is three multiplies
+    Beta += (XValues * 0.02617994f) / 19.0f;
 
     if (CamTargetEntity)
     {
@@ -1409,7 +1433,9 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     }
     else
     {
-        TargetCoors = Source;
+        TargetCoors.x = Source.x + 0.0f;
+        TargetCoors.y = Source.y + 0.0f;
+        TargetCoors.z = Source.z + 0.0f;
     }
 
     if (Alpha > 1.5620698f)
@@ -1475,7 +1501,6 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
                 Front.z + Source.z);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../Control/script.h"
