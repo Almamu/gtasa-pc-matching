@@ -1324,6 +1324,15 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
+// (frm, 2026-11-13) Frame log (#2170): both bForceFront locals had 5 references where the original's slots need 4:
+// `bForceFront = a && b;` stores a 0 on the false path that `merge sunk` deletes later, but it still counts. The `if`
+// that sets it to true gives every slot of the original (251 -> 221 bytes, nearly all of them call targets). What's
+// left is ONE instruction-level difference: in the followers' inlined SetDefaultTask -> SetTask, the original calls
+// Task.GetTaskType() (taskSequence, [esp+68h]) before p[i].m_pTask->GetTaskType(), keeping m_pTask in edi and the
+// first result in ebx; ours calls m_pTask's first (as the leader's copy does in both). Writing the `!=` the other way
+// round in SetTask only turns a `cmp` round in another copy, not the call order, and 1-8 unused locals change nothing:
+// cl picks the order of a compare's two calls itself (no logged stage shows it). Look for what makes the two inlined
+// copies differ (the follower's copy reuses GetTaskDefault's m_defaultPedTaskPairs pointer, the leader's doesn't).
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots (iSequenceTaskID/pLeader), then
 // the inlined SetDefaultTask's registers follow.
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
@@ -1404,10 +1413,11 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent
                     // a lone follower takes the front passenger seat of a car (not of a bike or quad) unless another
                     // group member or a ped that can't be dragged out already sits there
                     bool bForceFront = false;
-                    if (membership.CountMembersExcludingLeader() == 1)
+                    if (membership.CountMembersExcludingLeader() == 1 &&
+                        pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
+                        pVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE)
                     {
-                        bForceFront = pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
-                                      pVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE;
+                        bForceFront = true;
                     }
                     if (bForceFront)
                     {
@@ -1429,10 +1439,11 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent
                 else
                 {
                     bool bForceFront = false;
-                    if (membership.CountMembersExcludingLeader() == 1)
+                    if (membership.CountMembersExcludingLeader() == 1 &&
+                        pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
+                        pVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE)
                     {
-                        bForceFront = pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
-                                      pVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE;
+                        bForceFront = true;
                     }
                     if (bForceFront)
                     {
