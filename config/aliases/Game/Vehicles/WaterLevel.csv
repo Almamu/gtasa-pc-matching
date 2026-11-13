@@ -32,6 +32,7 @@ name,label
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SplitWaterTriangleAlongXLine@CWaterLevel@@SAXHHHVCRenPar@@HH0HH0@Z,sub_6ecf00
 ?SplitWaterTriangleAlongYLine@CWaterLevel@@SAXHHHVCRenPar@@HH0HH0@Z,sub_6ee5a0
+?SunGlare@CWeather@@2MA,unk_c812e0
 ?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
 ?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
 ?TempBufferVerticesStored@@3HA,TempBufferVerticesStored

@@ -103,6 +103,10 @@ name,label
 ?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
 ?SunGlare@CWeather@@2MA,unk_c812e0
 ?TOWTRUCK_HOIST_DOWN_LIMIT@@3GA,unk_8d313c
+?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
+?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
+?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
+?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?UpdateCarCount@CCarCtrl@@SAXPAVCVehicle@@E@Z,_ZN8CCarCtrl14UpdateCarCountEP8CVehicleh

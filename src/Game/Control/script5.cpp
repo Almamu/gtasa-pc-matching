@@ -586,6 +586,10 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
 }
 
 #ifdef NONMATCHING
+// (src9, 2026-11-13) Also no change: ReadUInt16FromScript for the count, `ScriptSpace + JumpTo`, and `*pc++` for the
+// names (shorter). In the commute log, the count's address and the pointer are the same sum, the inline's NewVar
+// (JumpTo) plus &ScriptSpace+8 (lines 622 and 627). The original keeps JumpTo in ecx and reads [ecx + ScriptSpace+8]
+// before its lea, where cl puts JumpTo in eax and reads through the lea's result.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: IL/addressing, no logged stage: the original
 // reads [JumpTo+ScriptSpace+8] and then forms the pointer; cl forms the pointer and reads through it.
 // the original loads NumberOfUsedObjects through [JumpTo + ScriptSpace + 8] in ax before it makes the pointer in ecx,

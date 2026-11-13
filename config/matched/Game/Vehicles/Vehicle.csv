@@ -162,7 +162,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e07e0,src/Game/Vehicles/Vehicle.cpp,?PossiblyDropFreeFallBombForPlayer@CVehicle@@QAEXW4eOrdnanceType@@_N@Z,matching,368,90,,,,
 6e0950,src/Game/Vehicles/Vehicle.cpp,?ProcessSirenAndHorn@CVehicle@@QAEX_N@Z,matching,256,90,,,,
 6e0a50,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightEffect@CVehicle@@QAEEHAAVCMatrix@@EE@Z,matching,976,90,,,,
-6e0e20,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightBeam@CVehicle@@QAEXHAAVCMatrix@@E@Z,nonmatching,1568,90,,,,
+6e0e20,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightBeam@CVehicle@@QAEXHAAVCMatrix@@E@Z,matching,1568,90,,,,
 6e1440,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightReflectionSingle@CVehicle@@QAEXAAVCMatrix@@E@Z,matching,448,90,,,,
 6e1600,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightReflectionTwin@CVehicle@@QAEXAAVCMatrix@@@Z,matching,288,90,,,,
 6e1720,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightReflection@CVehicle@@QAEXAAVCMatrix@@IEE@Z,matching,96,90,,,,

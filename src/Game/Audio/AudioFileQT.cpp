@@ -296,6 +296,13 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (src9, 2026-11-13) A `long` (or `int`) result merged from both arms (`if (!track) result = invalidTrack; else
+// {...; result = err;} return result;`) gives the original's `mov eax, 0xfffff827`, but the other arm then returns
+// through `movsx eax, si` and NewMovieFromFile's early return no longer shares the final `mov ax, si` (0xf9 bytes). So
+// the constant goes into eax as a 32-bit value when it's assigned to a variable, and as `mov ax` when it's returned
+// directly. `return track ? err : invalidTrack;` after the block, `(int)invalidTrack`, the media store tested inside
+// the assignment, and the whole function as nested `if (err == noErr)` blocks with one `return err` (59/60 lines off)
+// were no closer.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: code selection, no logged stage: only `mov
 // ax` against `mov eax` for invalidTrack; the blocks log copies the return block the same way in both.
 // (tiny6, 2026-11-12) Also no change: `long err` for the whole function (8 off), `track == NULL`, and an if/else for
