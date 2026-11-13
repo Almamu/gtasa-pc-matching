@@ -991,6 +991,10 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (u6scan, 2026-11-13) The dead store's slot is pPed's own argument slot in both builds ([esp + 58h] here, [ebp + 8]
+// in Steam's), as 563950's is its `list` argument's. Not it either: `return U7Probe(m_pCriminal->m_nModelIndex);` on
+// the store's path, with `static CTask *U7Probe(uint16) { return NULL; }` defined ahead (a uint16 argument inlined
+// away leaves nothing, 29 differing instructions as before).
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
