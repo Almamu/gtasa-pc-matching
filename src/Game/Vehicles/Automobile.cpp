@@ -6288,7 +6288,7 @@ void CAutomobile::PreRender()
         break;
     }
     case 486:
-        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, m_nSuspensionHydraulics * 0.0002f, true);
+        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
         break;
     case 524:
         if (GetStatus() != STATUS_WRECKED)
