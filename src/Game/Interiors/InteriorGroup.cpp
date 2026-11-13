@@ -735,8 +735,10 @@ void InteriorGroup_c::SetupHousePeds()
     {
         gangPedType = CPopCycle::PickGangToCreateMembersOf();
 
-        // FAKEMATCH (#741): Android nests these and sets useGangGuys in the branch below, which leaves the call of
-        // GetRandomNumberInRange out of line (weighted=94 against inlT=74, and 67 like this). This test isn't in the original's bytes
+        // The gang tests set a flag that's tested on its own (#741). The original inlines the GetRandomNumberInRange
+        // below, which the inliner only does with the call outside the gang tests (weighted=61 here, 94 nested in them
+        // as Android has it, against inlT=74), and the flag's test is gone from the bytes because cl threads both false
+        // paths past it (the block log's `retarget known` for the jumps on these two lines)
         if (gangPedType != PEDTYPE_PLAYER1)
         {
             if (CPopulation::ChooseGangOccupation(gangPedType - PEDTYPE_GANG1) > -1)
