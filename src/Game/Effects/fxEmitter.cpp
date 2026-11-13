@@ -241,24 +241,8 @@ int32 FxEmitterBP_c::Update(float deltaTime)
     return numParticles;
 }
 
-#ifdef NONMATCHING
-// (scr, 2026-11-13) With Android's two fade constants (19 -> 13 normalised instructions; Android's whole fade block
-// with its result unused gives the same; so did 2 or more unused ints): the later x87 differences go. Left: the three
-// smoke clamps (fst; fcomp st(1) where the original stores and compares with memory), the loop padding after them, and
-// one call's place.
-// (tiny7, 2026-11-13) Two or more unused `int nUnusedN = 0;` locals at the top (any count from 2 to 63) fix the
-// trail speed's fmul st(2) and colour range blue's random (19 normalised instructions to 13, a count of locals), not
-// the clamps. With them, the clamps through a `float &c = fxMults.m_red;` reference compare with memory as the original
-// does, but then Min's two arms join (fld 1.0) instead of storing 1.0 and skipping the test (9); a pointer to fxMults,
-// brackets round the member, the Min or its argument, `m < 0.0f`, Android's ternaries and Max(0, Min()) don't.
-// (gpl, 2026-11-12) Also no better: `CMaths::Min(x, 1.0f)`, Android's two ternaries, `m = CMaths::Max(0.0f, m)` or
-// Max(m, 0.0f), `if (m < 0.0f)`, brackets round the Min or its sum.
-// The frame and nearly all the code match. Left: each smoke colour's `0.0f > m_red` keeps the value on the x87 stack (fst, fcomp
-// st(1), fstp st(0)), where the original stores it and compares with memory (fstp m_red, fcomp m_red), which also moves the
-// loop padding, as ternaries, an if and a local around the Min didn't change; one fmul st(2) in the trail's speed is scheduled
-// later; and colour range blue loads the random before the difference. pos and the vecPos local are what gives this frame.
-// Also tried (p2c, 2026-11-12): the clamps as `CMaths::Max(0.0f, m_red)`, MAX, Max(m_red, 0), `m_red < 0.0f`,
-// one nested Max(Min), an if/else-if chain on the stored value, an explicit else, a local with the store in the else.
+// pos and the vecPos local are what gives this frame. The new raster is stored ahead of RenderBegin's call, as the
+// original has it (Android stores it after).
 void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness, bool8 doHeatHaze)
 {
     bool8 hasHeatHazeInfo = IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
@@ -343,17 +327,28 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
             float bright = CGeneral::GetRandomNumberInRange(-renderInfo.smokeBright, renderInfo.smokeBright) / 255.0f;
 
             FxPrtMult_c fxMults;
-            fxMults.m_red = CMaths::Min(1.0f, renderInfo.smokeRed / 255.0f + bright);
+            // Each limit stores in both arms, with the sum written out in each: the original stores 1.0 and
+            // skips the test against 0, or pops the sum into the member and compares that with 0 from memory
+            if (1.0f < renderInfo.smokeRed / 255.0f + bright)
+                fxMults.m_red = 1.0f;
+            else
+                fxMults.m_red = renderInfo.smokeRed / 255.0f + bright;
             if (0.0f > fxMults.m_red)
             {
                 fxMults.m_red = 0.0f;
             }
-            fxMults.m_green = CMaths::Min(1.0f, renderInfo.smokeGreen / 255.0f + bright);
+            if (1.0f < renderInfo.smokeGreen / 255.0f + bright)
+                fxMults.m_green = 1.0f;
+            else
+                fxMults.m_green = renderInfo.smokeGreen / 255.0f + bright;
             if (0.0f > fxMults.m_green)
             {
                 fxMults.m_green = 0.0f;
             }
-            fxMults.m_blue = CMaths::Min(1.0f, renderInfo.smokeBlue / 255.0f + bright);
+            if (1.0f < renderInfo.smokeBlue / 255.0f + bright)
+                fxMults.m_blue = 1.0f;
+            else
+                fxMults.m_blue = renderInfo.smokeBlue / 255.0f + bright;
             if (0.0f > fxMults.m_blue)
             {
                 fxMults.m_blue = 0.0f;
@@ -618,8 +613,8 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
         if (pRaster != pNewRaster)
         {
             RenderEnd();
-            RenderBegin(pNewRaster, NULL, rwIM3D_VERTEXUV);
             pRaster = pNewRaster;
+            RenderBegin(pNewRaster, NULL, rwIM3D_VERTEXUV);
         }
 
         if (renderInfo.trailId > 0)
@@ -656,7 +651,6 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
     RenderEnd();
 }
-#endif
 
 // The size update is Android's with brackets round the product. Each bracket is a node C2 gives a temporary, so it
 // moves the numbers of the C2 temporaries made after it: the two triangles' shared bottom.x + right.x is tv1036 without
