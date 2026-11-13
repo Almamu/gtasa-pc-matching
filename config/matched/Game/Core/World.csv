@@ -56,7 +56,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 565cb0,src/Game/Core/World.cpp,?RemoveFallenPeds@CWorld@@SAXXZ,matching,464,90,,,,
 565e80,src/Game/Core/World.cpp,?RemoveFallenCars@CWorld@@SAXXZ,matching,560,90,,,,
 5660b0,src/Game/Core/World.cpp,?UseDetonator@CWorld@@SAXPAVCEntity@@@Z,matching,144,90,,,,
-566140,src/Game/Core/World.cpp,?TestSphereAgainstSectorList@CWorld@@SAPAVCEntity@@AAVCPtrList@@VCVector@@MPAV2@_N@Z,nonmatching,736,00,83cce0,32,90,83cce0
+566140,src/Game/Core/World.cpp,?TestSphereAgainstSectorList@CWorld@@SAPAVCEntity@@AAVCPtrList@@VCVector@@MPAV2@_N@Z,matching,736,90,83cce0,32,cc,83cce0
 566420,src/Game/Core/World.cpp,?PrintCarChanges@CWorld@@SAXXZ,matching,128,90,,,,
 5664a0,src/Game/Core/World.cpp,?TestForBuildingsOnTopOfEachOther@CWorld@@SAXXZ,matching,112,90,,,,
 566510,src/Game/Core/World.cpp,?TestForUnusedModels@CWorld@@SAXXZ,matching,256,90,,,,

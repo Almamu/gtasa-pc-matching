@@ -3125,20 +3125,9 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
     return pColEnt;
 }
 
-#ifdef NONMATCHING
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage
-// (OurColData/OurMat swapped).
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): the frame stays.
-// Frame layout only: the original has OurColData at esp+0x64 and OurMat at 0x94, this has them the other way round, so
-// every reference to either is a disp32 where the original has a disp8 (or the reverse), 0xf bytes of size in all. The
-// code is otherwise the same instruction for instruction (the bound sphere's centre set from a CVector temporary, as the
-// original copies a zero vector through registers; its three components set one by one schedule differently). No order
-// of the four objects' declarations, nor the scalars after them or SetTranslate's three-float form, gives the
-// original's frame (orders with OurMat after OurColModel are further off), and nor do the locals' names.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// One `if` for both returns of pEntity: the frame log (#2170) shows OurMat's references include a ~CMatrix call per
+// return, counted before cross-jumping merges them. With two `return pEntity` blocks OurMat has 7 references in 72 bytes
+// and the sorted frame (204 bytes) puts it below OurColData; with one it has 6, and the slots come out the original's.
 CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
                                              bool bCamIgnoreCertainObjects)
 {
@@ -3192,17 +3181,12 @@ CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, floa
                     NumCols =
                         CCollision::ProcessColModels(OurMat, OurColModel, pEntity->GetMatrix(), pEntity->GetColModel(),
                                                      gaTempSphereColPoints, NULL, NULL, false);
-                    if (NumCols)
-                    {
-                        OurColModel.m_pColData = NULL;
-                        return pEntity;
-                    }
-
-                    // PC only: never true, as one member can't be both
-                    if (pEntity->GetIsTypeVehicle() &&
-                        ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
-                        ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_PLANE &&
-                        Radius + pEntity->GetColModel().GetBoundBox().m_vecMax.x > Distance)
+                    // PC only: the second test is never true, as one member can't be both
+                    if (NumCols ||
+                        (pEntity->GetIsTypeVehicle() &&
+                         ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+                         ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_PLANE &&
+                         Radius + pEntity->GetColModel().GetBoundBox().m_vecMax.x > Distance))
                     {
                         OurColModel.m_pColData = NULL;
                         return pEntity;
@@ -3215,7 +3199,6 @@ CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, floa
     OurColModel.m_pColData = NULL;
     return NULL;
 }
-#endif
 
 static UInt32 MIs[110];
 
