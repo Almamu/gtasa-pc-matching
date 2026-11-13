@@ -1196,7 +1196,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     }
 }
 
-// Its bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool. The 2-player heading branch
+// Its WEAPONINFO_FIRSTPERSON test (`shr ecx, 2; test cl, 1`) is IsWeaponFlagSet's, through a bool. The 2-player heading branch
 // builds its own vecDesiredDirection: cl keeps the sine and cosine in memory for it and reuses the outer one's slot.
 void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 {
