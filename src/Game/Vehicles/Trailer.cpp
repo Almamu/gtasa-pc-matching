@@ -370,6 +370,11 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 // inline in turn; a parentheses search with product terms (nr2/pg3.py): no change.
 // (rgn, 2026-11-13) Not a scheduler region: the store of the tractor's pointer to [esp+1c] sits before the je in this
 // build and after the rep movsd in the original, a move across a branch, and that block isn't capped.
+// (ch21, 2026-11-13) The allocator log has the stored value as `tv684`, C2's shared copy of m_aCarNodes[20] (test,
+// matrix, parent and pFrame are one range), spilled where it's loaded, so its store is in the test's block. The
+// original's is in the next block, after the parent's load, so there the stored thing was defined inside the `if`.
+// No change with the matrix and the parent both read through m_aCarNodes[20], or pFrame set after them (25); the loop's
+// compare against m_aCarNodes[20] reloads the member each turn (416), so the original compares with a local.
 void CTrailer::SetupSuspensionLines()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());

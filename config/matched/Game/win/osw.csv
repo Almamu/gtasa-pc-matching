@@ -86,7 +86,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 747eb0,src/Game/win/osw.cpp,?MainWndProc@@YGJPAUHWND__@@IIJ@Z,nonmatching,1808,90,,,,
 7485c0,src/Game/win/osw.cpp,?diPadInit@@YAXXZ,matching,224,90,,,,
 7486a0,src/Game/win/osw.cpp,?InitApplication@@YAHPAX@Z,matching,112,90,,,,
-748710,src/Game/win/osw.cpp,_WinMain@16,nonmatching,2064,90,,,,
+748710,src/Game/win/osw.cpp,_WinMain@16,matching,2064,90,,,,
 855f00,src/Game/win/osw.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 855f20,src/Game/win/osw.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 855f40,src/Game/win/osw.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

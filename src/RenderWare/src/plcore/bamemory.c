@@ -317,6 +317,8 @@ RwInt32 RwFreeListPurge(RwFreeList *freeList)
 
 
 #ifdef NONMATCHING
+/* (rwl, VC6 log) Not a logged stage: the registers, constants and allocation are the original's; the sum's grouping
+   is VC6's reassociation, which none of the logging compiler's VC6 lines show. */
 /* (rw5a) A batch of ~250 forms of the aligned entry (link + 1, (RwUInt8 *)link + sizeof(RwLLLink), sizeof first,
    every order and grouping of the terms, the mask inside or outside the cast, heap/aligned locals, signed counters)
    all give the same 4 instructions: VC6 reassociates the sum its own way. */

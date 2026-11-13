@@ -44,6 +44,9 @@ void CCover::Init()
 }
 
 #ifdef NONMATCHING
+// (mtx, 2026-11-13) Now 13 bytes (12 instructions) on main, the same square order. Unchanged or worse, as getter/member
+// swaps (one symbol each): case 2's speed as m_vecMoveSpeed (12), CPlaceable::GetUp() for either up test or both
+// (58-86 instructions).
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, line 125): `add
 // (mul tv679) fd70 (mul tv687) 0370 (mul tv683) 0070`: a square's hash is 3*n*64 mod 65536, which wraps between tv682
 // and tv683, so z (tv679) sorts first. With 4 or more C2 temporaries ahead of line 125 all three wrap and it's x, y, z:

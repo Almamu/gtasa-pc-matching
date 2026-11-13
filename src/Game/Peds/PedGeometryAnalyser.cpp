@@ -940,6 +940,9 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (mtx, 2026-11-13) Still 16 bytes with Android's never-read bStartIsInside/bEndIsInside given dead `= false` stores
+// (in the iSide > 0 arms, or with iSide = 1, each or both): cl drops them without moving any number. v1.z or v2.z for
+// the planes' height names the member early but reads the stack copy, not the ped's matrix (727 bytes).
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, lines
 // 982/983/1005): each term's rank is 8038h + 64 * the vector member's number, v1 x$202 y$384 z$390, v2 x$201 y$223
 // z$389, w x$203 y$222 z$388, so z, y, x. y and z are numbered in C2's later pass; v1/v2 built member by member (any

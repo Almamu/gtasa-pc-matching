@@ -1194,20 +1194,15 @@ bool CReplay::IsThisPedUsedInRecording(int32 Index)
     return false;
 }
 
-// Draft (29 bytes): the same code with the registers permuted (the buffer in ecx, the offset in edx, the packet
-// pointer in esi and Index in edi in the original). Not moved, so it's the source; the comparisons turned round, an
-// int offset, the declarations' order (in or out of the loops), nested ifs, Buffers[i] with no pBuffer, the type and
-// index read through pBuffer with no pPacket, and a local vehicle index compared once didn't change it.
-#ifdef NONMATCHING
-// Also tried (n4b): case 4 first, the vehicle case through pPacket, switch on *pPacket, nested ifs for case 4, 1 to 7
-// valued locals: no change
-// (ch12, 2026-11-13) pPacket carried by the loop (set to pBuffer ahead of it and to &pBuffer[Offset] at its end, as a
-// while or a for, the type read through it or through pBuffer[Offset]) is 32 bytes, with the same registers as this.
-// (na9, 2026-11-12) The allocator log: pPacket's range has priority 100, ahead of the buffer (86) and Offset (72), so it
-// takes ecx first; the original needs it below 72, and Index ahead of the switch value. It stays at 100 with pPacket
-// declared anywhere, typed as a packet class, `pBuffer + Offset`, a Type local, the comparisons turned round, case 4's
-// byte in a local, the buffer stepped by hand, or a for loop; without pPacket the rest is the original's but there's
-// no pointer (docs/symptoms/2026-11-12-1610). Not symbol numbers (declarations ahead, Buffers' number moved).
+// Matched (ch20, 2026-11-13) from a 29-byte draft that had the same code with the registers permuted (the allocator's
+// log: pPacket 100, ahead of the buffer's 86 and Offset's 72, where the original has the buffer in ecx, Offset in edx
+// and pPacket in esi, and Index ahead of the switch's value). Each vehicle packet type has its own case with its own
+// test, as FindSizeOfPacket has a return for each type: registers are allocated before cross-jumping, so the six
+// copies count six times for the buffer, Offset and Index and not at all for pPacket, and cross-jumping then leaves
+// the one copy the listing shows (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes decide the count:
+// one body under six labels leaves the registers permuted (29 bytes), as do 1+5 and 2+4 (23), and three, four or
+// five bodies, grouped any way tried, are 155 bytes off. The cases' order changes nothing. Case 4 reads through pPacket;
+// through pBuffer[Offset] it's 90 bytes off.
 bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
 {
     for (int32 i = 0; i < 8; i++)
@@ -1222,10 +1217,25 @@ bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
                 switch (pBuffer[Offset])
                 {
                 case 1:
+                    if (((CPacketVehicleUpdate *)&pBuffer[Offset])->field_1 == Index)
+                        return true;
+                    break;
                 case 2:
+                    if (((CPacketVehicleUpdate *)&pBuffer[Offset])->field_1 == Index)
+                        return true;
+                    break;
                 case 15:
+                    if (((CPacketVehicleUpdate *)&pBuffer[Offset])->field_1 == Index)
+                        return true;
+                    break;
                 case 16:
+                    if (((CPacketVehicleUpdate *)&pBuffer[Offset])->field_1 == Index)
+                        return true;
+                    break;
                 case 17:
+                    if (((CPacketVehicleUpdate *)&pBuffer[Offset])->field_1 == Index)
+                        return true;
+                    break;
                 case 18:
                     if (((CPacketVehicleUpdate *)&pBuffer[Offset])->field_1 == Index)
                         return true;
@@ -1241,7 +1251,6 @@ bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
     }
     return false;
 }
-#endif
 
 void CReplay::RestorePlayerInfoVariables()
 {

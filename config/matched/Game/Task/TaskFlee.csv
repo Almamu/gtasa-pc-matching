@@ -29,7 +29,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 65be80,src/Game/Task/TaskFlee.cpp,?CreateSubTask@CTaskComplexSmartFleePoint@@AAEPAVCTask@@HPAVCPed@@@Z,matching,576,90,843fd0,80,cc,843fd0
 65c0c0,src/Game/Task/TaskFlee.cpp,?CreateNextSubTask@CTaskComplexSmartFleePoint@@UAEPAVCTask@@PAVCPed@@@Z,matching,128,90,,,,
 65c140,src/Game/Task/TaskFlee.cpp,?CreateFirstSubTask@CTaskComplexSmartFleePoint@@UAEPAVCTask@@PAVCPed@@@Z,matching,160,90,,,,
-65c1e0,src/Game/Task/TaskFlee.cpp,?ControlSubTask@CTaskComplexSmartFleePoint@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,480,90,,,,
+65c1e0,src/Game/Task/TaskFlee.cpp,?ControlSubTask@CTaskComplexSmartFleePoint@@UAEPAVCTask@@PAVCPed@@@Z,matching,480,90,,,,
 65c3c0,src/Game/Task/TaskFlee.cpp,?SetFleePosition@CTaskComplexSmartFleePoint@@QAEXABVCVector@@M_N@Z,matching,112,90,,,,
 65c430,src/Game/Task/TaskFlee.cpp,??0CTaskComplexSmartFleeEntity@@QAE@PAVCEntity@@_NMHHM@Z,matching,144,90,844020,32,cc,844020
 65c4c0,src/Game/Task/TaskFlee.cpp,?GetTaskType@CTaskComplexSmartFleeEntity@@UBEHXZ,matching,16,90,,,,
