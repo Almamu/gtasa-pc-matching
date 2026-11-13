@@ -903,6 +903,14 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (ch1, 2026-11-13) Unchanged. What's left, read with the logging compiler: (1) the section loop's CRect: all four
+// inlined StretchX/StretchY results are x87 stack ranges ($T, prio=16, `-> stack`), and the first two products come out
+// stretch * index (`fmul [mem]`, the stretch consumed) like the original's four, the last two index * stretch
+// (`fld [mem]; fmul st(1)`, the stretch popped later); the products' source order, either side of the sums, changes
+// nothing, so it's the optimiser's reference order of the (i + 1) and (j + 1) conversions it shares with the tests.
+// (2) the legend block: the original puts y_position in max_e's slot and halfy in max_w's (y_position placed first);
+// here halfy takes max_e's and y_position yyy's. A loop variable of its own for either legend loop (Android's second
+// one has `Int32 i`) changes neither.
 // (scr, 2026-11-13) StretchX/StretchY now return Android's new_size local (their own copies and every matched caller
 // are unchanged): 16 -> 8 normalised instructions, and the count no longer matters (0 to 15 unused ints all give 8).
 // The section loop's x87 copies now match; left are one CRect's products (fld; fmul st(1) where the original has
