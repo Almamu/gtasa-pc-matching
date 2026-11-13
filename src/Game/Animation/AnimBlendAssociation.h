@@ -30,7 +30,8 @@ typedef void (*CAnimBlendAssocationCallback)(CAnimBlendAssociation *, void *);
 // isn't scaled by the caller's partial scale (CAnimBlendNode)
 #define ASSOC_PARTIAL 0x10
 #define ASSOC_MOVEMENT 0x20
-// Android's names for these four (from the velocity extraction in AnimBlendUpdate.cpp)
+// ASSOC_HAS_TRANSLATION, ASSOC_HAS_X_TRANSLATION, ASSOC_PARTIAL_NO_BLEND_WEIGHT and ASSOC_IGNORE_TRANSLATION are Android's
+// names (from the velocity extraction in AnimBlendUpdate.cpp)
 #define ASSOC_HAS_TRANSLATION 0x40
 #define ASSOC_HAS_X_TRANSLATION 0x80
 // a player idle animation (CTaskSimplePlayerOnFoot::PlayIdleAnimations); the name is ours
