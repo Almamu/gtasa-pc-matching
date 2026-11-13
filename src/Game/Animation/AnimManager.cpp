@@ -533,6 +533,10 @@ typedef struct
 // for the list loop; animIndex and iNumAnims declared elsewhere; SetCompressed's argument as `!= 0`, a ternary, a
 // cast; the first node's flag as one expression (which gives the node loop's turn and a store through al the original
 // doesn't have).
+// (free3, 2026-11-13) Now 128 sequence-diff instructions (1003 each side). In the ANP3 block the original reads
+// iFlags into cl and iAllocSize into edx (the scratch turn one ahead of ours, al/ecx) right after the second
+// RwStreamRead, so something there takes a turn in the original (S2 shape). Not it, all exactly 128 or worse: Malloc
+// ahead of SetCompressed (131), `size +=` on the two reads, a bool local for the flag, a copy of iAllocSize.
 void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[32])
 {
     IFFBlockHeader anpkblock;

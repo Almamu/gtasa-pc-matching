@@ -3459,6 +3459,15 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
 // (ncall: the original calls CMaths::Min and CMaths::Max out of line (404330, 420800) for the shake's force, as Android's
 // CMaths::Max(CMaths::Min(...)) gives; the ternaries this had were inlined. 166 differing instructions to 90, ignoring
 // stack offsets; the frame is still 4 bytes smaller, and passing fRand * fForceVal straight to ApplyTurnForce gives 75)
+// (free3, 2026-11-13: 142 -> 123 sequence-diff instructions, three forms the asm shows. The original selects each
+// FLOAT (`fld [vPedPos.y]` in one arm, `fld [pos + 4]` in the other), so the ternaries pick members, not vectors;
+// fRand * fForceVal is multiplied at the push, with Max's result still on the x87 stack; and the audio test is
+// `and ebp, 0FFFFh; cmp ebp, 0FFh`, i.e. `(iRand & 0xffff) < 255`, not a 16-bit compare. Left: the original stores
+// the y difference (`fstp [esp+1c]`) before the x select and pushes both through integer registers, as if each were
+// a named float; `float fY = ...; float fX = ...;` ahead of the call stores y but forwards x (135). And ours gives the
+// constant 3000 (refs=6 in the constants log) ebp in the quit path, so iRand is spilled to [esp+20] after rand();
+// the original keeps iRand in ebp throughout and compares 3000 as an immediate. Direct CVector arguments to
+// ApplyTurnForce are far worse (187).)
 CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 {
     if (m_bHavingSex && !m_bSexCamModeEnabled)
@@ -3681,17 +3690,15 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                     float fPunterMass = m_pPunterPed->m_fMass;
                     float fForceVal = CMaths::Max(CMaths::Min(150.0f, fVehicleMass / 15.0f), fPunterMass);
 
-                    fForceVal = fRand * fForceVal;
-
                     m_pPunterPed->m_pMyVehicle->ApplyTurnForce(
-                        0.0f, 0.0f, fForceVal, ((iRand & 1) ? vPedPos : pPed->GetPosition()).x - vVehiclePos.x,
-                        ((iRand & 1) ? vPedPos : pPed->GetPosition()).y - vVehiclePos.y, 0.0f);
+                        0.0f, 0.0f, fRand * fForceVal, ((iRand & 1) ? vPedPos.x : pPed->GetPosition().x) - vVehiclePos.x,
+                        ((iRand & 1) ? vPedPos.y : pPed->GetPosition().y) - vVehiclePos.y, 0.0f);
 
                     m_pPunterPed->m_pMyVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_BOUNCE, 0.0f);
 
                     if (m_bDoSexAudio && iRand > 0x7fffffff / 8)
                     {
-                        if ((uint16)iRand < 255)
+                        if ((iRand & 0xffff) < 255)
                             pPed->Say(CONTEXT_GLOBAL_GIVING_HEAD, 0, 0.5f, false, false, false);
                         else
                             pPed->Say(CONTEXT_GLOBAL_HAVING_SEX, 0, 0.5f, false, false, false);
