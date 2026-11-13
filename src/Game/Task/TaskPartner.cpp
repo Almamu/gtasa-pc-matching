@@ -963,16 +963,12 @@ CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed 
     return pSubTask;
 }
 
-#ifdef NONMATCHING
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator (region r4 only follows it): ours
-// reuses eax for m_pPartner's clump right after storing pAnim (n7 -> n8); the original loads it into ecx/edx and stores
-// pAnim after the pushes, so its eax was still live.
-// 60 bytes differ, all scheduling: the original stores pAnim after pushing the second clump, in a register other than
-// eax, and copies vDiff's y before its x. The assignment to vDiff is what gets the temporary the original has
-// (FromSubtract or an initialised vDiff are 892 bytes off). The parentheses search and 1-3 valued-local probes didn't
-// move it (2026-11-11)
-// Also tried (pass 2, 2026-11-11): the seven const float locals replaced by literals, all and one at a time: no
-// change.
+// (s24, 2026-11-13) Matches with both clumps read as `m_pRwObject` (S2 of the missed-techniques notes: an inline
+// getter in a call argument takes its scratch-register turn at another moment than a member read, so with
+// Android's two GetRwObject() calls ours stored pAnim at once and reused eax for the partner's clump). Either site
+// alone is worse (260/263 bytes); 1-8 valued-local probes with the getters change nothing, so it isn't a symbol count.
+// Android's file has the getters here, but Android writes `RpAnimBlendClumpGetAssociation(... ->m_pRwObject ...)`
+// at 192 other sites against 7 with the getter, so the member is the codebase's usual spelling: untagged.
 CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 {
     if (!m_pTargetPed)
@@ -984,9 +980,9 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
         return m_pSubTask;
     }
 
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->GetRwObject(), ANIM_STD_WALK);
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WALK);
     CAnimBlendAssociation *pTargetAnim =
-        RpAnimBlendClumpGetAssociation((RpClump *)m_pTargetPed->GetRwObject(), ANIM_STD_WALK);
+        RpAnimBlendClumpGetAssociation((RpClump *)m_pTargetPed->m_pRwObject, ANIM_STD_WALK);
 
     int eTargetMoveState = m_pTargetPed->GetPedIntelligence()->GetMoveStateFromGoToTask();
     bool bTargetIsMoving =
@@ -1130,7 +1126,6 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 
     return m_pSubTask;
 }
-#endif
 
 CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed *pPed, float targetDist, int32 timeout, bool8 lookAtPed)
 {
