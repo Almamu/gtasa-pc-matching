@@ -1581,6 +1581,8 @@ static const float SWIM_DIVE_GO_VERT = 0.001f;
 // strokes' 2-player block (loading it before the move blend ratio test, and multiplying by the ratio from memory in
 // the dot products).
 // Also tried (2026-11-11): the dive angle's limits in DEGTORAD's brackets (folded to the same literals, no change).
+// (ch4, 2026-11-13) The allocator takes pPlayerPed (prio 44) ahead of pPad (42): the original needs pPad first, so two
+// more of priority for it, or two fewer for pPlayerPed. Android's brace-less last case group changes nothing.
 void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 {
     if (!m_bAddedIdleAnim || !m_bAnimsReferenced)

@@ -180,6 +180,12 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 // inlined forms of the shake's frequency: no change. Moving fAnimPlaySpeed into the AffectsPed block gives the
 // original's 0xc8 frame and 0xfc0 size, but loses the 1.0f the original stores up front (at [esp+0x70], next to
 // vecDelta's setup), so it stays at function scope.
+// (ch4, 2026-11-13) The extra slot is the pVehicle->GetPosition() pointer of the first forward-z arm ($T31043, alone at
+// -116): the original keeps it at [esp+14h], its lowest slot, where this has fVehicleRear, fCarRightSize, fDamage and
+// fImpactSpeed, and has fVehicleRear at [esp+28h]. So the low slots are assigned another way round (ours to the
+// original's: 0x18 to 0x28, 0x1c to 0x18, 0x20 to 0x1c, 0x24 to 0x20, 0x28 to 0x24) and the extra slot follows from it.
+// A scratch copy of the ApplyForce call gives this draft's order of the argument stores for the scalar in a local, the
+// float first, the offset in a local and vecImpact at function scope.
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
     int nActiveTaskType = CTaskTypes::TASK_NONE;

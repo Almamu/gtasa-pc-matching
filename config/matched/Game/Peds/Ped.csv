@@ -170,7 +170,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e6530,src/Game/Peds/Ped.cpp,?RemoveWeaponForScriptedCutscene@CPed@@QAEXXZ,matching,32,90,,,,
 5e6550,src/Game/Peds/Ped.cpp,?ReplaceWeaponForScriptedCutscene@CPed@@QAEXXZ,matching,48,90,,,,
 5e6580,src/Game/Peds/Ped.cpp,?GetWeaponSkill@CPed@@QAECXZ,matching,32,90,,,,
-5e65a0,src/Game/Peds/Ped.cpp,?PreRenderAfterTest@CPed@@QAEXXZ,nonmatching,4320,90,,,,
+5e65a0,src/Game/Peds/Ped.cpp,?PreRenderAfterTest@CPed@@QAEXXZ,matching,4320,90,,,,
 5e7680,src/Game/Peds/Ped.cpp,?Render@CPed@@UAEXXZ,matching,768,90,,,,
 5e7980,src/Game/Peds/Ped.cpp,?SetIdle@CPed@@QAEXXZ,matching,48,90,,,,
 5e79b0,src/Game/Peds/Ped.cpp,?SetLook@CPed@@QAEXM@Z,matching,176,90,,,,

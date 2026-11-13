@@ -48,6 +48,10 @@ const float CPedGeometryAnalyser::ms_fInAirOffset = 1.5f;
 const float CPedGeometryAnalyser::ms_fClearTargetSearchDistance = 5.0f;
 float CPedGeometryAnalyser::ms_fPedNominalRadius = 0.35f;
 
+// Android's, empty there too and at the same place: the file's first function, with no callers (5f13e0)
+void ResetDebugPedAICounters()
+{
+}
 
 int CPedGeometryAnalyser::ComputePedShotSide(const CPed &ped, const CVector &ShotOrigin)
 {
