@@ -3621,7 +3621,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             bBoatInWater = true;
 
             // FAKEMATCH (#2189): (float)fabs for CMaths::Abs here and in the Skimmer's test below, four in all: they
-            // move C2's symbol count ahead of the Skimmer's forward speed, whose x term's order follows it mod 8
+            // move C2's symbol count ahead of the Skimmer's forward speed, whose x term's order follows it mod 8.
+            // Android's GetModelIndex() at the two Skimmer tests and its TurnOffset local don't move the count (fmz)
             if (GetMatrix().GetUp().z < -0.6f && (float)fabs(m_vecMoveSpeed.x) < 0.05 &&
                 (float)fabs(m_vecMoveSpeed.y) < 0.05)
             {
@@ -3660,7 +3661,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         float fVolumeUnderWater = mod_Buoyancy.VolumeUnderWater;
         CVector vecCentreOfBuoyancy = CentreOfBuoyancy;
 
-        if (m_nModelIndex == 460 && GetMatrix().GetUp().z < -0.5f && (float)fabs(m_vecMoveSpeed.x) < 0.2f &&
+        if (GetModelIndex() == 460 && GetMatrix().GetUp().z < -0.5f && (float)fabs(m_vecMoveSpeed.x) < 0.2f &&
             (float)fabs(m_vecMoveSpeed.y) < 0.2f)
             ApplyMoveForce(SEAPLANE_UDOWN_MULT * BuoyancyForce);
         else
@@ -3669,7 +3670,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         if (bBoatHasHitWall)
             ApplyTurnForce(BOAT_COLLISION_TURFORCEMULT * BuoyancyForce, vecCentreOfBuoyancy);
 
-        if (m_nModelIndex == 460 &&
+        if (GetModelIndex() == 460 &&
             (m_f2ndSteerAngle != 0.0f ||
              (GetMatrix().GetForward().z < SEAPLANE_H_ANGLE_LIMIT && GetMatrix().GetUp().z > -0.5f &&
               m_vecMoveSpeed.z < SEAPLANE_H_SPEED_LIMIT &&
@@ -3897,7 +3898,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
             TurnResistance = fTempTurnForce * m_fTurnMass * GetMatrix().GetUp();
 
-            ApplyTurnForce(TurnResistance, GetMatrix().GetForward() + Multiply3x3(GetMatrix(), m_vecCOM));
+            CVector TurnOffset = GetMatrix().GetForward() + Multiply3x3(GetMatrix(), m_vecCOM);
+            ApplyTurnForce(TurnResistance, TurnOffset);
         }
 
         int16 nWaveHit = (fVolumeUnderWater - fPrevVolume) * 10000.0f;
