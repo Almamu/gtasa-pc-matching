@@ -1243,6 +1243,11 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 // exactly 24 more nodes ahead of that point: 20 bracket pairs (each first-block line as `((p.x / 50.0f) + 60.0f)`) give
 // 22 bytes, 22 give 15, 24 give the original's code throughout, but the extra temporaries' numbers turn two TheCamera
 // operands round in the gbCameraStill test (+13f, +152). No natural source of 24 nodes found (Android's text has none).
+// (rgn2, 2026-11-13) The 24 aren't in the four 300-unit lines' form: Android's plain assignment, the source through
+// *(CVector *)&, built from its components, 300.0f * v, (v * 300.0f) / farPlane, * (1.0f / farPlane), a CVector(...)
+// round the whole value, and Vector.h's operator*(v, f) written out (either operand order) or taking its vector by
+// value all keep the 16 #615s these lines have. Nor in the 0.2f lines: points 7, 8, 11 and 12 copied through
+// CVector(...) or *(CVector *)& change nothing, and built from the scaled members change the code (1112 bytes).
 void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;

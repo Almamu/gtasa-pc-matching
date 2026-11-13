@@ -7365,6 +7365,13 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
 // FrontLinearVolume's lines take it to 7 bytes, only the Apache branch's place left (three or four pairs end it at the
 // fstp or the load: 18 and 26). No natural six found: Android's operand order and bracketing of the three volume lines
 // and the frequency (32 combinations: 26 or 28), and either DotProduct's operands the other way round, change nothing.
+// (rgn2, 2026-11-13) A float named for a single use leaves a #615 like a bracket pair (symptom 2026-11-13-0612), so
+// six more single-use values would do as well as brackets. Each of fAngle's DotProduct, FrontVolume's, RearVolume's and
+// NearVolume's AudioLog10 stored first (`fAngle = DotProduct(...); fAngle = (1.0f - fAngle) * 0.5f;`) adds one: all
+// four give 20 bytes, plus brackets on xy_normalised's and FrontLinearVolume's lines 13. No form that reads as
+// original code adds six: xy_normalised's, Frequency's and the LinearVolumes' lines split the same way, `/ 2.0f` for
+// each `* 0.5f`, a CVector local for (0, 0, 1) and CameraToVehicle through CVector(...) add none (26 bytes); CVector
+// locals for the forward or up vector and CameraToVehicle through -= change the code (658-952).
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 {
     CAutomobile *pAutomobile;

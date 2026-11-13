@@ -8871,6 +8871,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // order and (UInt16)/(Int16)/(UInt8)/(Int32)/(UInt32) casts on either wobble sum didn't help
 // Also unchanged (p2d): the link written before RandomSeed in either or both wobble sums of either link (cl still
 // shares one sum), and each CVector local hoisted.
+// (rgn2, 2026-11-13) Not a scheduler-region case: the first difference (Interp's fstp after DirXb's movsx, 436614)
+// is in the first cycles of its block's first region, so it comes from priorities, not from where a region ends. The
+// capped second block differs in its instructions (cl shares one wobble sum), which no region shift changes.
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;
