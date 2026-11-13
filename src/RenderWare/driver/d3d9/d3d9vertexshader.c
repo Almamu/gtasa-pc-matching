@@ -1396,8 +1396,7 @@ _rxD3D9VertexShaderDefaultMeshRenderCallBack(RxD3D9ResEntryHeader *resEntryHeade
    gives the original's, so it's not kept. Android's `sphere->radius + light->radius` compiles the same as ours. Still
    the zero in ebx (edx in the original) from the start */
 /* (free4, 2026-11-13) rpworld.lib's d3d9vertexshader.obj (48 build 9044) has this function's 465 instructions as the
-   original has them (a sequence diff with relocations and llvm-objdump's spelling normalised finds nothing but the
-   epilogue's place), so what's left here is VC6 against the SDK's compiler, as #418/#425 describe, and it stays a
+   original has them (a sequence diff with relocations and llvm-objdump's spelling normalised finds no difference), so what's left here is VC6 against the SDK's compiler, as #418/#425 describe, and it stays a
    draft */
 /* Draft, from the asm, with nodeD3D9AtomicAllInOne.c's _rwD3D9AtomicDefaultLightingCallback for the light walks. The
    frame keeps each count just before its 15 lights, three times, so they're a struct here; that brought it to 0x5a6
