@@ -63,8 +63,8 @@ RwPluginRegEntry *_rpGeometryGetTKListFirstRegEntry(void)
 
 RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry);
 
-/* Static, as in the SDK's object, which inlines it into RpGeometryDestroy and calls it from RpGeometryStreamRead.
-   That's a draft, compiled in the matching build too, though not linked, so VC6 keeps this copy (#756) */
+/* Static, as in the SDK's object, which inlines it into RpGeometryDestroy and calls it from RpGeometryStreamRead's
+   last three failures, which is why it has a copy (#756) */
 static RwBool GeometryAnnihilate(RpGeometry *geometry)
 {
     geometry->refCount++;
@@ -86,12 +86,12 @@ static RwBool GeometryAnnihilate(RpGeometry *geometry)
     return TRUE;
 }
 
-/* One result local, returned once: its own copy is the same either way, but with a return in each arm VC6 inlines
-   it into RpGeometryStreamRead's failures differently (0x5a0 bytes against the original's 0x540; 0x4fa like this) */
+/* GeometryAnnihilate's result isn't used: this function's own code is the same with it returned or kept in a local,
+   but its size for VC6's inliner isn't (73 like this, 70 returned from the arm, 80 through a local), and
+   RpGeometryStreamRead expands it twelve times off one budget (docs/decompiling.md#vc6s-inliner). At 73 the ninth
+   copy still has room for GeometryAnnihilate and the last three don't, as in the original */
 RwBool RpGeometryDestroy(RpGeometry *geometry)
 {
-    RwBool result = TRUE;
-
     if (geometry->refCount - 1 <= 0)
     {
         if (geometry->repEntry)
@@ -100,15 +100,14 @@ RwBool RpGeometryDestroy(RpGeometry *geometry)
         }
 
         geometry->refCount--;
-
-        result = GeometryAnnihilate(geometry);
+        GeometryAnnihilate(geometry);
     }
     else
     {
         geometry->refCount--;
     }
 
-    return result;
+    return TRUE;
 }
 
 RpGeometry *RpGeometryTransform(RpGeometry *geometry, const RwMatrix *matrix)
@@ -1012,26 +1011,14 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
     return geometry;
 }
 
-/* A draft, compiled in the matching build too, for GeometryAnnihilate's static copy (#756) */
 /* bamateri.c's */
 void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
 
-/* (rw8) Under VC6, with RpGeometryDestroy returning one result local: 0x4fa bytes against 0x540 (0x5a0 before), 55
-   instructions off (from 236). Only the bad material list version's failure differs: the original inlines
-   GeometryAnnihilate there and shares the RWERROR's RwErrorSet with the first version check; VC6 calls it (as at the
-   RpGeometryUnlock failure, where the original calls it too). GeometryAnnihilate static, __inline or static
-   __inline, RpGeometryDestroy with the result set in each arm, and the version test written positively change
-   nothing. The older notes below are cl 13's and 9044's.
-   Draft: the SDK's compiler (48 build 9044) inlined RpGeometryDestroy at every failure, but GeometryAnnihilate at only
-   three of them, each calling RpGeometryLock rather than inlining it, and calls GeometryAnnihilate from the fourth (the
-   _rpMaterialListStreamRead, plugin and RpGeometryUnlock failures). It also keeps four copies of the destroy where cl
-   merges every identical one: the AddMorphTargets, prelight and morph target failures share one, the texture coordinate
-   and triangle failures another, the bad material list version a third. cl with RpGeometryDestroy and
-   GeometryAnnihilate __forceinline inlines all of it (0x6c2 bytes against 0x540); without __forceinline at /d2inlS100 it
-   inlines RpGeometryDestroy and calls GeometryAnnihilate everywhere (0x3e1 bytes), and at /d2inlS200 it's 0x6c2 again.
-   #pragma inline_depth doesn't stop a __forceinline. With the destroys replaced by calls the main path is the
-   original's but for geometry in edi rather than esi. stream is copied as in RwCameraStreamRead (#563), as the
-   original keeps version in stream's argument slot. */
+/* FAKEMATCH (#563): stream is copied to a local, as in RwCameraStreamRead: the original keeps version in stream's
+   argument slot, and without the copy the function is 0x554 bytes against 0x540. Each
+   failure's RpGeometryDestroy is expanded, and GeometryAnnihilate inside it at the first nine and called at the last
+   three (the _rpMaterialListStreamRead, plugin and RpGeometryUnlock failures): VC6 looks at each copy's own calls with
+   the budget left divided by the calls still to come, and what's left runs out there */
 RpGeometry *RpGeometryStreamRead(RwStream *streamArg)
 {
     RwStream *stream = streamArg;
