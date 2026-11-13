@@ -68,7 +68,8 @@ public:
     CVector *GetpPosition() { return &m_Position; }
     void SetPosition(CVector position);
     CVector *GetpPositionLastFrame() { return &m_PositionLastFrame; }
-    // returns in brackets: inlined, they reach GetRelativePlaybackFrequencyWithDoppler's arguments through the x87
+    // returns in brackets (also GetRelativeFrequency, GetRelativePlaybackFrequency, GetListenerVolume): inlined, the
+    // value reaches a call argument through the x87 (fld/fstp), as in GetRelativePlaybackFrequencyWithDoppler and Service
     float GetDistanceFromCamera() { return (m_fDistanceFromCamera); }
     float GetDistanceFromCameraLastFrame() { return (m_fDistanceFromCameraLastFrame); }
     float GetDoppler() { return (m_Doppler); }

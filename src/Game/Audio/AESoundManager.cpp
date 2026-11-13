@@ -555,7 +555,14 @@ void CAESoundManager::PauseManually(Bool8 On)
 }
 
 // A draft, compiled in the matching build (its asm is still linked) for the CAESound getter copies it brings, 4eef80-4ef090
-// 0x46 bytes short of the original; the first differences are at the head, and it hasn't been worked through
+// Triage (tri3, logging compiler): colour. The first difference is the two live ranges of TimeNow (the unpaused arm's,
+// prio 24, takes eax; the paused arm's, prio 15, ecx), which the original has the other way round, and everything after
+// the join follows. Then the start-percentage loop's `GetPlayTime() * m_VirtualChannelSoundLengths[i]` (commute: the
+// pointer temporaries' hashes, mod 4, put the lengths first) and three `mov al, [m]; test al, 10h` where the original
+// tests memory (GetSlowMoFrequencyScalingFactor inlined). 578 differing instructions -> ~60 (815 bytes, 1 byte long) from
+// Android's getters for PlaySound's flags with `* n` (`<< n` gets factored into a shl/or chain) and `&&` for the last bit,
+// the float getters' bracketed returns (fld/fstp copies, as GetDoppler), `j != ...` first, pTempSound set inside the
+// in-use test (the original addresses the sound from `this + n * 0x74`), and one m_TimeLastCalled store per pause arm
 void CAESoundManager::Service()
 {
     Int16 i, j, k, l;
@@ -582,14 +589,13 @@ void CAESoundManager::Service()
         if (!m_GamePausedLastFrame)
         {
             m_TimeLastCalledUnpaused = m_TimeLastCalled;
-            m_TimeLastCalled = TimeNow;
             TimeElapsed = 0;
         }
         else
         {
             TimeElapsed = TimeNow - m_TimeLastCalled;
-            m_TimeLastCalled = TimeNow;
         }
+        m_TimeLastCalled = TimeNow;
         m_GamePausedLastFrame = TRUE;
     }
     else
@@ -598,13 +604,12 @@ void CAESoundManager::Service()
         if (!m_GamePausedLastFrame)
         {
             TimeElapsed = TimeNow - m_TimeLastCalled;
-            m_TimeLastCalled = TimeNow;
         }
         else
         {
             TimeElapsed = TimeNow - m_TimeLastCalledUnpaused;
-            m_TimeLastCalled = TimeNow;
         }
+        m_TimeLastCalled = TimeNow;
         m_GamePausedLastFrame = FALSE;
     }
 
