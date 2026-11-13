@@ -2794,7 +2794,9 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
 
-    float fRange = (*pShotTarget - *pShotOrigin).Magnitude();
+    // FAKEMATCH (#2011): the brackets round the lone Magnitude() call (20 bytes off without them since Vector.h's
+    // Magnitude goes through the bracketed DotProduct; HorizontalDist's loads are scheduled differently)
+    float fRange = ((*pShotTarget - *pShotOrigin).Magnitude());
     CWorld::FindObjectsInRange(*pShotOrigin, fRange, true, &nNum, 15, ppResults, false, true, true, false, false);
 
     // BestDist is declared here, where Android declares it with the others
@@ -2852,24 +2854,8 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     }
 }
 
-#ifdef NONMATCHING
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes); every variant stays 2
-// instructions (the one fstp) off.
-// Differs only in scheduling: the original stores ShotGoingUpPerMeter after the loop's first test and i's
-// initialisation, and cl 13 stores it before them. The rest matches with vecShot kept for the second Magnitude (the
-// original recomputes it from the stack after FindObjectsInRange, so it isn't Android's ShotLength) and BestDist set
-// after the call. Tried: ShotGoingUpPerMeter declared at its assignment or in other places in the list, BestDist
-// before or after it, ShotLength for the second Magnitude, a /= split, i declared in the for, ++i, nNum > i, i set
-// before the division.
-// Also tried (#39, 2026-11-11): the call-argument parentheses search, parentheses round the division or its divisor,
-// 1 to 7 extra valued locals, a while loop, i set before the division, BestOne set after it, a ShotLength local,
-// `vecShot` through FromSubtract or declared then assigned, and leaving the file's other drafts out one at a time.
-// Also tried (p2c, 2026-11-12): the second Magnitude, the whole quotient or both Magnitudes bracketed, vecShot for
-// FindObjectsInRange's radius, `i = 0` as its own statement before or after the division, `++i`, an `if (nNum > 0)`
-// guard, `* (1.0f / ...)` and `vecShot.z /`: still 10 bytes.
+// vecShot is kept for the second Magnitude: the original recomputes it from the stack after FindObjectsInRange, so it
+// isn't Android's ShotLength. Matches with Vector.h's bracketed sum inside Magnitude (10 bytes off without it)
 void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
     CEntity *ppResults[16];
@@ -2936,7 +2922,6 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
         pShotTarget->z = pShotOrigin->z + (TargetZ - pShotOrigin->z) * (ShotDist / TargetDist);
     }
 }
-#endif
 
 void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector *pShotOrigin, CVector *pShotTarget,
                                   bool bDoVehicles)

@@ -3103,8 +3103,10 @@ void CAutomobile::SetupSuspensionLines()
 
         posn.z += pHandling->fSuspensionUpperLimit;
         pColData->m_pLineArray[i].m_vecStart = posn;
-        posn.z += pHandling->fSuspensionLowerLimit - pHandling->fSuspensionUpperLimit -
-                  pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f;
+        // FAKEMATCH (#2011): Android has no parentheses round the right-hand side; without them (since Vector.h's
+        // Magnitude brackets its sum) the index/base order of two later [edx + eax] operands turns round (4 bytes)
+        posn.z += (pHandling->fSuspensionLowerLimit - pHandling->fSuspensionUpperLimit -
+                   pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f);
         pColData->m_pLineArray[i].m_vecEnd = posn;
 
         m_fSuspensionLength[i] = pHandling->fSuspensionUpperLimit - pHandling->fSuspensionLowerLimit;

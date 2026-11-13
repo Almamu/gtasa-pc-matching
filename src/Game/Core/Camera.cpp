@@ -2945,8 +2945,8 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
     return *m_pColModel;
 }
 
-// FAKEMATCH (#1855): parentheses round DistApart's Magnitude() call (as a bracketed return in MagnitudeSqr would give);
-// without them the original's order of Source's and Front's address loads is lost (32 bytes). PC reads the focus rate,
+// DistApart's Magnitude() needs no brackets round the call: Vector.h's bracketed sum inside Magnitude gives the
+// original's order of Source's and Front's address loads (the extra pair is 37 bytes off now). PC reads the focus rate,
 // 0.04, from .data (unk_8cccb4) where Android has a literal; the time step times that rate, taken into TimeS ahead of
 // the two arms, gives DotPr's terms in the original's order x, z, y
 void CCam::Process_Cam_TwoPlayer_Separate_Cars()
@@ -2985,7 +2985,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     float InterVal = CMaths::Sin(CarWeAreFocussingOnI * PI);
     float InterVal2 = CMaths::Cos(CarWeAreFocussingOnI * PI) * 0.5f + 0.5f;
 
-    float DistApart = ((pCar0->GetPosition() - pCar1->GetPosition()).Magnitude());
+    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
     Source = Source0 * InterVal2 + Source1 * (1.0f - InterVal2) - InterSide * InterVal * DistApart * 0.75f;
     Front = (Front0 * InterVal2 + Front1 * (1.0f - InterVal2)) * (1.0f - InterVal) + InterSide * InterVal;
     Front.Normalise();
@@ -6842,8 +6842,11 @@ void CCamera::UpdateSoundDistances()
 
 // PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the ceiling) where Android clamps
 // furthestClip, and inlines GetRoughDistanceToGround for vehicles only.
-// FAKEMATCH (#1855): parentheses round the three Magnitude calls (each is 26-33 bytes off without them; a bracketed
-// return in Magnitude or MagnitudeSqr breaks other matched functions)
+// FAKEMATCH (#1855): parentheses round the first lone Magnitude call. Without them the planes' DotProducts in the
+// standing-ped loop multiply x and z the other way round (26 bytes); round any one of the three calls they match, round
+// two 33 bytes, all three 7, so they work like a count rather than as the original's text. Not moved by: 1 to 4 extra
+// valued locals, a difference turned round, Android's gNonVerticalNearClipTarget * gCurDistForCam, the distance read
+// straight into the test or the product
 void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, CVector *pTarget)
 {
     static float gDistToImproveNonVerticalClip = 10.0f;
@@ -6878,7 +6881,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
                 if (h > gDist2GroundHeightTrigger)
                 {
                     float curClip = RwCameraGetNearClipPlane(Scene.camera);
-                    float dist = ((*pSource - *pTarget).Magnitude());
+                    float dist = (*pSource - *pTarget).Magnitude();
                     float proposedClip = gCurDistForCam * gFlyingVehicleNearClip;
                     float distToVehicleClip = dist * gScaleOfDistToVehicleClip;
                     proposedClip = CMaths::Min(distToVehicleClip, proposedClip);
@@ -6925,7 +6928,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
                 if (h > gDist2GroundHeightTrigger)
                 {
                     float curClip = RwCameraGetNearClipPlane(Scene.camera);
-                    float dist = ((*pSource - *pTarget).Magnitude());
+                    float dist = (*pSource - *pTarget).Magnitude();
                     float proposedClip = gCurDistForCam * gFlyingPedNearClip;
                     float distToPedClip = dist * gScaleOfDistToPedClip;
                     proposedClip = CMaths::Min(distToPedClip, proposedClip);

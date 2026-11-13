@@ -1566,30 +1566,37 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
     return pTrain;
 }
 
-#ifdef NONMATCHING
-// the same code but for the SF track's search loop: there the original works out the distance keeping the y
-// difference on the x87 stack (fld [x]; fmul [x]; fld st(1); fmul st(2); ...; fsqrt; fstp st(1)), as the main
-// track's loop does here too, where cl squares y first and pops it (fld st(0); fmulp), 4 bytes shorter, which also
-// makes the loop's jnp back short. A TrackCoors or difference local in that loop, a dead PreviousNode,
-// `GenTrain_Direction == true`, a for loop, the direction stored as `!= 0`, FromSubtract and a CVector2D don't change it.
-// Nor do the SF block's own Dist, an extra scope, the tests turned round, 0 to 63 struct pads just ahead of the function,
-// moving the function in the file or dead locals. What does move it is the main track's loop: with no operator- in its
-// distance (one `Dist = Dist + 1.0f` or `Dist = x - Center.x`) the SF loop keeps y as the original does, and a dead
-// `if (false)` operator- just before the SF block makes the SF block's first distance pop y too (2026-11-11-1646).
 // SetTrainSpeed is called, not inlined, only with the station loop as a while: with Android's `for` the logging
 // compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
 // The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
-// Also tried (2026-11-12): CTrainNode::GetCoors() at each distance, brackets round each Magnitude2D statement and round
-// every call of each inline in turn, and a parentheses search with product terms (nr2/pg3.py): no change.
-// (na9, 2026-11-12) It's a count over the whole function, not the SF block: one more CVector temporary anywhere (a dead
-// `if (false)` one at the very top or the very end) turns the SF block's first distance to the short form too, and one
-// less (the station or train loop's distance taken out) gives the original's form in the SF loop. Code-neutral ways of
-// dropping one (one Center for both cases, no second Center, the zero and 2222 vectors from globals, the inner Dist
-// locals merged, GetCoors at one or two loop sites, Magnitude2D's sum bracketed) didn't
-// (docs/symptoms/2026-11-12-1609).
 void CTrain::DoTrainGenerationAndRemoval()
 {
+    // FAKEMATCH (#2101): 22 unused locals (20 to 24 work). Without them the SF track's search loop squares the y
+    // difference first and pops it, where the original keeps it on the x87 stack; that follows the function's count of
+    // symbols (one CVector temporary more or less moves it too, docs/symptoms/2026-11-12-1609)
+    int32 nUnused0 = 0;
+    int32 nUnused1 = 0;
+    int32 nUnused2 = 0;
+    int32 nUnused3 = 0;
+    int32 nUnused4 = 0;
+    int32 nUnused5 = 0;
+    int32 nUnused6 = 0;
+    int32 nUnused7 = 0;
+    int32 nUnused8 = 0;
+    int32 nUnused9 = 0;
+    int32 nUnused10 = 0;
+    int32 nUnused11 = 0;
+    int32 nUnused12 = 0;
+    int32 nUnused13 = 0;
+    int32 nUnused14 = 0;
+    int32 nUnused15 = 0;
+    int32 nUnused16 = 0;
+    int32 nUnused17 = 0;
+    int32 nUnused18 = 0;
+    int32 nUnused19 = 0;
+    int32 nUnused20 = 0;
+    int32 nUnused21 = 0;
     float CamFromTrackToCreateTrain, Dist;
     Int32 SearchFreq;
     static bool bPlayerNearStation;
@@ -1817,7 +1824,6 @@ void CTrain::DoTrainGenerationAndRemoval()
     break;
     }
 }
-#endif
 
 bool CTrain::IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset)
 {

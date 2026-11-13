@@ -450,7 +450,7 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
 }
 
 // 70 bytes off (2026-11-11 p2e; was 635): brackets round FindPickUpHeight's return fixed the hook's SetPosition loads,
-// brackets round the segment's Magnitude() (a lone call) fixed where the loop steps its point pointer, and the hook
+// Vector.h's bracketed sum inside Magnitude fixed where the loop steps its point pointer, and the hook
 // branch's RelHookWeight before SetUsesCollision fixed a store order. Left: DotPr * Diff and WeightSpeed += RopeBaseSpeed
 // load their operands the other way round (tried Diff * DotPr, the subtraction written out per member or as `a = a - b`,
 // `a = a + b` / `b + a`, DotPr declared before Diff, Android's DotProduct either way round); the blend's
@@ -504,7 +504,7 @@ void CRope::Update()
             if (bSitOnGround)
                 aCoors[Point].z = MAX(aCoors[Point].z, GroundHeight + 0.3f);
             aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) *
-                                                    (m_SegmentLength / ((aCoors[Point] - aCoors[Point - 1]).Magnitude()));
+                                                    (m_SegmentLength / (aCoors[Point] - aCoors[Point - 1]).Magnitude());
             aSpeeds[Point] = (aCoors[Point] - OldCoors) / CTimer::GetTimeStep();
         }
 

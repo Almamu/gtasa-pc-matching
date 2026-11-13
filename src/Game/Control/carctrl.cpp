@@ -2168,9 +2168,7 @@ void CCarCtrl::PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity)
     {
         CVector VecToTarget = pTargetEntity->GetPosition() - pPlane->GetPosition();
 
-        // FAKEMATCH (#2081): VecToTarget.Magnitude() as PR #2019's Vector.h writes it (the squared length bracketed);
-        // with #2019 on main, Android's VecToTarget.Magnitude() matches here
-        float Distance = CMaths::Sqrt((VecToTarget.MagnitudeSqr()));
+        float Distance = VecToTarget.Magnitude();
 
         if (CTimer::GetTimeInMilliseconds() / 2000 != CTimer::GetPreviousTimeInMilliseconds() / 2000)
         {

@@ -76,7 +76,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 535340,src/Game/Core/Entity.cpp,?CalculateBBProjection@CEntity@@QAEXPAVCVector@@000@Z,matching,2896,90,,,,
 535e90,src/Game/Core/Entity.cpp,??1CEntity@@UAE@XZ,matching,112,90,83c8d0,32,cc,83c8d0
 535f00,src/Game/Core/Entity.cpp,?UpdateAnim@CEntity@@QAEXXZ,matching,160,90,,,,
-535fa0,src/Game/Core/Entity.cpp,?PreRender@CEntity@@UAEXXZ,nonmatching,3104,90,,,,
+535fa0,src/Game/Core/Entity.cpp,?PreRender@CEntity@@UAEXXZ,matching,3104,90,,,,
 536bc0,src/Game/Core/Entity.cpp,?IsVisible@CEntity@@QAE_NXZ,matching,32,90,,,,
 536be0,src/Game/Core/Entity.cpp,?GetDistanceFromCentreOfMassToBaseOfModel@CEntity@@QAEMXZ,matching,64,90,,,,
 536c20,src/Game/Core/Entity.cpp,??_GCEntity@@UAEPAXI@Z,matching,32,90,,,,

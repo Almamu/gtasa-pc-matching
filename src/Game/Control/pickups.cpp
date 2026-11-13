@@ -1831,7 +1831,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, fl
     {
         PickUpCoors = StartCoors;
         RandomAngle = (CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f);
-        PickUpCoors.x += (1.5f * CMaths::Sin(RandomAngle));
+        PickUpCoors.x += 1.5f * CMaths::Sin(RandomAngle);
         PickUpCoors.y += 1.5f * CMaths::Cos(RandomAngle);
 
         PickUpCoors.z = 0.5f + CWorld::FindGroundZFor3DCoord(PickUpCoors.x, PickUpCoors.y, PickUpCoors.z, &bOnGround, NULL);
@@ -1842,9 +1842,8 @@ void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, fl
             Temp.z += 0.3f;
 
             Temp2 = PickUpCoors;
-            // FAKEMATCH (#1831): the brackets round the two lone Magnitude() calls (Temp2's x is copied early without them)
             Temp2 = Temp + (PickUpCoors - Temp) *
-                               (((((PickUpCoors - Temp).Magnitude()) + 0.4f) / ((PickUpCoors - Temp).Magnitude())));
+                               (((PickUpCoors - Temp).Magnitude() + 0.4f) / (PickUpCoors - Temp).Magnitude());
 
             Dist = CMaths::Sqrt((PickUpCoors.x - FindPlayerCoors(-1).x) * (PickUpCoors.x - FindPlayerCoors(-1).x) +
                                 (PickUpCoors.y - FindPlayerCoors(-1).y) * (PickUpCoors.y - FindPlayerCoors(-1).y));
