@@ -18,7 +18,7 @@ had a natural cause there:
   whole probe sweep by exactly 4, so a declared-only CVector counts like two valued ints (declared-only scalars count
   for nothing: Android's four extra declarations in 472310 changed nothing).
 - `CMenuManager::PrintMap` (575130, 9 or 10 probes): Android's `float new_size = ...; return new_size;` in the
-  same-file StretchX/StretchY that PrintMap inlines 40-odd times takes it from 16 to 8 instructions and makes it
+  same-file StretchX/StretchY that PrintMap calls 56 times (inlined) takes it from 16 to 8 instructions and makes it
   insensitive to the count (their own copies and every matched caller compile the same). A helper's local counts in
   each inlined copy.
 
