@@ -555,6 +555,16 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (fin, 2026-11-13, commute log) What's left needs about 35 more of C2's own temporaries ahead of the vertex loop, not a
+// lower symbol for trans. The y sums need the order tv1098 > trans.y > scale.y at once (vertices 0/1 take the vertex
+// value first, 2/3 keep `fld [scale.y]` second), and with hashes n*64 for a temporary and n*32 for trans.y ($241) and
+// scale.y ($187) that only works by raising the vertex values' temporaries (tv1094/tv1098, 2*n mod 2048 above trans's
+// number), not by renumbering trans. Measured with `(x * 1.0f)` bracket probes round fRsHeight in LineHeight (one
+// temporary each, and both pools move in steps of 32): 10, 20 and 30 pairs leave the 16 bytes, 33, 36, 40, 50 and 60
+// pairs MATCH (tv1190 against trans.x $303). So the original makes another pool's worth of temporaries before the
+// vertex loop with the same code (an inline helper or a form the optimiser folds away). Not the cause: Android's CRGBA
+// matColor (4 bytes longer), `{NULL, NULL, NULL, NULL}`, RwV3d or static vtab, trans assigned member by member, in
+// either order, or declared before the loop.
 // (x87a, 2026-11-12) Not #2054's case: both operands of each add are already on the x87 stack (fld st(i); fadd st(j)),
 // not in memory, and the integer stores ahead of the switch are ordered differently too. Not tried further.
 // (tiny3, 2026-11-12) The x87 stack holds the same values in the same slots as the original's at the join after the
