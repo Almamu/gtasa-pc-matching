@@ -61,7 +61,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f72f0,src/Game/Vehicles/train.cpp,?SkipToNextAllowedStation@CTrain@@SAXPAV1@@Z,matching,336,90,,,,
 6f7440,src/Game/Vehicles/train.cpp,?InitTrains@CTrain@@SAXXZ,matching,272,90,,,,
 6f7550,src/Game/Vehicles/train.cpp,?CreateMissionTrain@CTrain@@SAXVCVector@@_NIPAPAV1@2HH1@Z,matching,944,90,848b30,32,cc,848b30
-6f7900,src/Game/Vehicles/train.cpp,?DoTrainGenerationAndRemoval@CTrain@@SAXXZ,nonmatching,2160,90,,,,
+6f7900,src/Game/Vehicles/train.cpp,?DoTrainGenerationAndRemoval@CTrain@@SAXXZ,matching,2160,90,,,,
 6f8170,src/Game/Vehicles/train.cpp,?AddNearbyPedAsRandomPassenger@CTrain@@QAEXXZ,matching,1328,90,848b50,96,cc,848b50
 6f86a0,src/Game/Vehicles/train.cpp,?ProcessControl@CTrain@@UAEXXZ,nonmatching,5904,90,,,,
 854410,src/Game/Vehicles/train.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
