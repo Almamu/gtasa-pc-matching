@@ -6,7 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 453320,src/Game/Control/pedpath.cpp,?AddBlockadeSectorList@CPedPath@@SAXAAVCPtrList@@PAY0CI@VCPedPathNode@@PAVCVector@@@Z,matching,80,90,,,,
 453370,src/Game/Control/pedpath.cpp,?AddBuildingBlockade@CPedPath@@SAXPAVCEntity@@PAY0CI@VCPedPathNode@@PAVCVector@@@Z,matching,720,90,,,,
 453640,src/Game/Control/pedpath.cpp,?AddBuildingBlockadeSectorList@CPedPath@@SAXAAVCPtrList@@PAY0CI@VCPedPathNode@@PAVCVector@@@Z,matching,80,90,,,,
-453690,src/Game/Control/pedpath.cpp,?CalcPedRoute@CPedPath@@SAEEVCVector@@0PAV2@PAFF@Z,nonmatching,1856,90,,,,
+453690,src/Game/Control/pedpath.cpp,?CalcPedRoute@CPedPath@@SAEEVCVector@@0PAV2@PAFF@Z,matching,1856,90,,,,
 84a0a0,src/Game/Control/pedpath.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84a0c0,src/Game/Control/pedpath.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84a0e0,src/Game/Control/pedpath.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
