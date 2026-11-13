@@ -189,6 +189,12 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
     }
 }
 
+/* (sdk) The SDK object's d3d9dxttex.c is a later revision than the game's (rcsid #7 against #5, both in the
+   binaries), but this function and DXT3/DXT5 are the same in both; RwD3D9RasterStreamReadDDS isn't (825 of ~1800
+   instructions differ), so for it the SDK object is only a hint. Against the SDK object this draft is 227
+   instructions off, 199 with registers masked (ours 274, the SDK object 264): its frame is 0x34 (ours 0x38), it keeps
+   srcPixels in ebx from the start and reads each block through it (ours: esi, stored to three slots), and it
+   unpacks the two colours' bytes in another order. DXT3 against its SDK object is register-only (0 masked) */
 /* (free5, 2026-11-13) The SDK's own rwcore.lib d3d9dxttex.obj (48 build 9044, the compiler the build uses) has the original's
    instructions exactly (248 of 248, relocations aside), so the game has the SDK's code as built and the gap is in this
    source (213 normalised instructions off). #2308's count of differences came from its script writing `[eax + 2*eax]`

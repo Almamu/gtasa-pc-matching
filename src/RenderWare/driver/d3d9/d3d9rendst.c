@@ -1422,6 +1422,11 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
    (7fea70-7fed00) only because VC6 emits a static after its first caller (docs/symptoms/2026-11-13-1535-*); the rest of
    the file is already in the binary's order. The setters defined below it change nothing: as externs the same 1240
    bytes, and as statics VC6 inlines all five whether they're above or below it (the same code either way, 1056) */
+/* (sdk) rwcore.lib's d3d9rendst.obj (the same VC6, same rcsid #1) has the original's code for every function of this
+   file, and all but this one already compile to it, so rw2's verdicts below are exact: the SDK object calls ShadeMode,
+   VertexAlphaEnable, BorderColor, CullMode and the eight stencil setters and RwD3D9SetRenderState twice (22 calls
+   against ours 14; 366 instructions off it). The inliner replay (build/sw/py/sim.py, see the PR's journal) finds no
+   single size change to one function of the file that gives the SDK object's calls */
 /* (rw2) With VC6's inliner logged (docs/decompiling.md#vc6s-inliner): this function is 901, so its budget is 1802. The
    original expands, in order, the four RwD3D9SetRenderState of the fog type case (76 each), TextureAddress (157),
    TextureAddressU and V (86 each), SrcBlend and DestBlend (82 each), and nothing after: ShadeMode (82), BorderColor
