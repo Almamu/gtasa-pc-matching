@@ -112,9 +112,9 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerP
 {
     m_eWeaponType = WeaponType;
     m_eState = WEAPONSTATE_READY;
-    // FAKEMATCH (#804): the original stores the value twice, and these two statements are the only form found that does
+    // stored, then clamped in place: the original stores m_nAmmoTotal twice, and cl adds no store the source lacks
     m_nAmmoTotal = nAmmoTotal;
-    m_nAmmoTotal = m_nAmmoTotal > 99999 ? 99999 : m_nAmmoTotal;
+    m_nAmmoTotal = MIN(99999, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(pOwnerPed);
     m_nTimer = 0;
@@ -248,9 +248,9 @@ CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
 {
     m_eWeaponType = WeaponType;
     m_eState = WEAPONSTATE_READY;
-    // FAKEMATCH (#962): stored twice, as in Initialise (#804)
+    // stored, then clamped in place, as in Initialise
     m_nAmmoTotal = nAmmoTotal;
-    m_nAmmoTotal = m_nAmmoTotal > 99999 ? 99999 : m_nAmmoTotal;
+    m_nAmmoTotal = MIN(99999, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(NULL);
     m_nTimer = 0;
