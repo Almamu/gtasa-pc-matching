@@ -5,6 +5,7 @@ name,label
 ??_7CCamera@@6B@,_ZTV7CCamera
 ??_C@_06DENMDFFB@BUSTED?$AA@,aBusted
 ??_C@_06GFMKNDIF@CINCAM?$AA@,aCincam
+??_C@_07JBPNNBHD@WRN2_2P?$AA@,aWrn2_2p
 ??_C@_0CG@NNAJLBAB@CamX?3?5?$CF0?43f?5CamY?3?5?$CF0?43f?5?5CamZ?3?5?5@,aCamx0_3fCamy0_
 ??_C@_0CN@BJNLIEFI@LookAT?3?5?$CF0?43f?0?5LookAT?3?5?$CF0?43f?0?5Lo@,aLookat0_3fLook
 ??_C@_0CN@MACGMOKM@Frontx?3?5?$CF0?43f?0?5Fronty?3?5?$CF0?43f?0?5Fr@,aFrontx0_3fFron
@@ -247,6 +248,8 @@ name,label
 ?ms_useLodMultiplier@CCutsceneMgr@@0_NA,unk_b5f853
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?nFadeControlThreshhold@@3GA,unk_8cc7d4
+?nPrintFocusHelpCounter@CGameLogic@@2IA,_ZN10CGameLogic22nPrintFocusHelpCounterE
+?nPrintFocusHelpTimer@CGameLogic@@2IA,_ZN10CGameLogic20nPrintFocusHelpTimerE
 ?nUsingWhichCamera@@3HA,unk_b6ec58
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?pStoredCopPed@@3PAVCPed@@A,unk_b6ec5c
@@ -530,6 +533,8 @@ __local_src_Game_Core_Camera__AIMWEAPON_EXTRA_MELEE_TARGETING_BETA,unk_862f24
 __local_src_Game_Core_Camera__AIMWEAPON_FOV_ZOOM_RATE,unk_862f1c
 __local_src_Game_Core_Camera__AvoidTheWallsFraction,unk_b6ec38
 __local_src_Game_Core_Camera__AvoidTheWallsFractionSpeed,unk_b6ec3c
+__local_src_Game_Core_Camera__CAM_2PLAYER_COLSWING_CAP,unk_862f5c
+__local_src_Game_Core_Camera__CAM_2PLAYER_COLSWING_MULT,unk_862f58
 __local_src_Game_Core_Camera__DirectionIsLooking,unk_8cc384
 __local_src_Game_Core_Camera__FREEAIM_INCAR_TARGET_TAP_TIME,unk_b6ec4c
 __local_src_Game_Core_Camera__GAME_ACCELERATION_CONST,unk_b6ec94
@@ -614,6 +619,7 @@ __real@3da3d70a,unk_859018
 __real@3dcccccd,unk_858b1c
 __real@3dd70a40,unk_863254
 __real@3e051eb8,unk_859020
+__real@3e19999a,unk_858fcc
 __real@3e2aaaab,unk_85f0a0
 __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
@@ -705,6 +711,7 @@ __real@42c00000,unk_863218
 __real@42c80000,unk_858628
 __real@42e60000,unk_863194
 __real@42f00000,unk_858bb0
+__real@43000000,unk_858bf4
 __real@43340000,unk_85a994
 __real@437f0000,sniperZoomValue
 __real@43870000,unk_859070
@@ -761,6 +768,7 @@ __real@c0c00000,unk_85a5c0
 __real@c0c90fdb,unk_863234
 __real@c1000000,unk_85b320
 __real@c2c80000,unk_859014
+__real@c3000000,unk_85f3c4
 __real@c37f0000,unk_86327c
 __real@c47a0000,unk_859948
 _gaTempSphereColPoints,unk_b9b250

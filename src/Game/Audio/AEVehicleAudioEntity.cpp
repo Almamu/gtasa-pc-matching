@@ -5086,8 +5086,8 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
         break;
     case 441:  // rcbandit
     case 564:  // rctiger
-        // FAKEMATCH (#1058): the original reads m_bPlayerDriven here and drops it, as if both arms were the same call;
-        // Android calls ProcessDummyRCCar alone
+        // the original reads m_bPlayerDriven here and drops it: a test whose two arms compile the same, merged by
+        // cross-jumping after register allocation (merge hoisted); Android calls ProcessDummyRCCar alone
         if (m_bPlayerDriven)
             ProcessDummyRCCar(VehicleParams);
         else
@@ -5103,7 +5103,7 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
         ProcessVehicleSkidding(VehicleParams);
         ProcessVehicleFlatTyre(VehicleParams);
         ProcessVehicleSirenAlarmHorn(VehicleParams);
-        // FAKEMATCH (#1058): as for the RC cars above
+        // as for the RC cars above
         if (m_bPlayerDriven)
             ProcessDummyGolfCart(VehicleParams);
         else
@@ -5238,7 +5238,7 @@ void CAEVehicleAudioEntity::JustGotOutOfVehicleAsDriver()
         m_CurrentRotorFrequency = -1.0f;
         m_CurrentDummyEngineVolume = -100.0f;
     }
-    // FAKEMATCH (#1058): the original tests AE_BMX here and does nothing, which an empty arm reproduces
+    // the original tests AE_BMX here and does nothing (Android has no such arm)
     else if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
     {
     }
@@ -6558,8 +6558,8 @@ void CAEVehicleAudioEntity::ProcessDummyStateTransition(Int16 NewState, float fR
             m_State = AE_SOUND_ENGINE_OFF;
             CancelVehicleEngineSound(AE_SOUND_CAR_REV);
             CancelVehicleEngineSound(AE_SOUND_CAR_ID);
-            // FAKEMATCH (#1058): only this return puts the shared CancelVehicleEngineSound(AE_SOUND_CAR_ID) tail
-            // after this arm, where the original has it
+            // with this return the tail merge keeps this arm's CancelVehicleEngineSound(AE_SOUND_CAR_ID) and the fade
+            // test's else jumps to it, as in the original (as CCarCtrl::PossiblyRemoveVehicle's last return)
             return;
         }
     }

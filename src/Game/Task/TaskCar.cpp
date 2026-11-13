@@ -2366,8 +2366,8 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
         m_dieAnim = ANIM_STD_KO_FRONT;
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT, pPed);
         break;
-    // FAKEMATCH (#983): before the slow-dragged-out case (Android has it after), so that its call merges with the
-    // get-out case's tail
+    // before the slow-dragged-out case (Android has it after): which copy a tail merge keeps follows the jumps' source
+    // order, and only here (or after GET_UP_AND_STAND_STILL, the same bytes) does its call go to the get-out case's
     case CTaskTypes::TASK_SIMPLE_CAR_FORCE_PED_OUT:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT, pPed);
         break;

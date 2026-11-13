@@ -118,6 +118,9 @@ static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32
 static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 
 #ifdef NONMATCHING
+/* VC6 log (rwl2): scheduling, which VC6's log doesn't cover (a leaf: no inlining; the allocator's registers are the
+   original's). Up to three redundant bracket pairs round each pos sum leave the schedule as it is (9 lines by nd.py),
+   so VC6 has no bracket-counted region cut here like cl 13's (#2122); unbracketed sums are worse (17). */
 /* (rw6a) A batch over the loop (while, for, a guarded do-while, `numPoints-- > 0`), the steps' order, the locals at
    function level and four forms of the pos sums (accumulated then stored, in the stores, pos first, added into the
    images): VC6 keeps the steps in the body (10) */

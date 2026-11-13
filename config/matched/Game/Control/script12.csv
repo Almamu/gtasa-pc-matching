@@ -31,7 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4748a0,src/Game/Control/script12.cpp,?IsCamMoveScriptRunning@CCamera@@QAE_NXZ,matching,48,90,,,,
 4748d0,src/Game/Control/script12.cpp,??_GCTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAXI@Z,matching,32,90,,,,
 4748f0,src/Game/Control/script12.cpp,??1CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE@XZ,matching,16,90,,,,
-474900,src/Game/Control/script12.cpp,?ProcessCommands2200To2299@CRunningScript@@QAECH@Z,nonmatching,6608,90,838250,48,cc,838250
+474900,src/Game/Control/script12.cpp,?ProcessCommands2200To2299@CRunningScript@@QAECH@Z,matching,6608,90,838250,48,cc,838250
 4762d0,src/Game/Control/script12.cpp,?ProcessCommands2300To2399@CRunningScript@@QAECH@Z,matching,6864,90,,,,
 477da0,src/Game/Control/script12.cpp,?IsVecIn2dAngledArea@@YA_NAAVCVector@@MMMMM@Z,matching,496,90,,,,
 477f90,src/Game/Control/script12.cpp,?IsVecIn3dAngledArea@@YA_NAAVCVector@@MMMMMMM@Z,matching,112,90,,,,

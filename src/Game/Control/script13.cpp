@@ -430,27 +430,12 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     return -1;
 }
 
-// (tri5, 2026-11-13: slots) No single or paired reference-count change gives the original's frame in frame-model.py's
-// packing: it needs liveness changes. ZoneLabel alone in its slot means it is live with every variable (an address-
-// taken local at function scope; 8 of 11 slot groups in the model), and the 12-byte group (CustomPlateString, the
-// TextLabels, vStartPos, vecDiff) must open a slot of its own where ours joins NewX's 8-byte slot.
-// A draft, compiled outside NONMATCHING as it is what emits this file's copies of
-// CLoadMonitor::DisableAmbientCrime, CCarGenerator::SetPlayerHasAlreadyOwnedCar, CTheCarGenerators::GetCarGenerator and
-// AddSpecialPlate (479d30-479d70).
-// Its asm is still what's linked.
-// Every case's code is the original's but for the frame: ours is 0x164 bytes against the original's 0x168. The
-// original keeps vecDiff (2522) with vStartPos, CustomPlateString and the TextLabels at [esp+0x24], NoNode, NewX,
-// fHeading and the `new` temporaries at 0x30, YesNode and NewY at 0x38 and ZoneLabel alone at 0x40, so the task of
-// 2505 is at 0x48 and GxtString at 0x78. Ours puts NoNode, NewX, fHeading and the temporaries at 0x24 and vecDiff with
-// ZoneLabel at 0x30, which moves everything above it by 4 and changes case 2533's x87 scheduling. The order of
-// 2584's arrays, the `new`s through locals or not, fHeading and ZoneLabel at other scopes didn't change it.
-// (n3a) Converting the blue int to float in its own statement (a1_1's lead) fixes 2533's x87 order but for one fmul,
-// 93 -> 48 bytes, all the 4-byte frame now. Unchanged: 2584 without its braces and ZoneLabel at switch scope (frame
-// 0x170), ZoneLabel without pZoneName, dropping 2571's unused vecDiff, pVehicle without `= NULL` (far worse), 1-5
-// valued dummy locals.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// Compiled as it is what emits this file's copies of CLoadMonitor::DisableAmbientCrime,
+// CCarGenerator::SetPlayerHasAlreadyOwnedCar, CTheCarGenerators::GetCarGenerator and AddSpecialPlate (479d30-479d70).
+// 2530 declares the generator index and the plate string at the top of the case, before CollectParameters: an
+// address-taken array's lifetime starts with its block, and only then is the plate string live with NewX, NewY and
+// NewZ, so that it opens the 12-byte slot the original shares with vStartPos, vecDiff and the text labels instead of
+// joining NewX's (frame-model.py live sets). 2533 converts each colour int to float in a statement of its own.
 Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -699,9 +684,11 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case 2530:
+    {
+        Int32 CarGeneratorIndex;
+        Char CustomPlateString[9];
         CollectParameters(12);
         {
-            Int32 CarGeneratorIndex;
 
             float NewX = *(float *)&ScriptParams[0];
             float NewY = *(float *)&ScriptParams[1];
@@ -715,8 +702,6 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
             CarGeneratorIndex = CTheCarGenerators::CreateCarGenerator(
                 NewX, NewY, NewZ, *(float *)&ScriptParams[3], ScriptParams[4], ScriptParams[5], ScriptParams[6],
                 ScriptParams[7], ScriptParams[8], ScriptParams[9], ScriptParams[10], ScriptParams[11], 0, 1);
-
-            Char CustomPlateString[9];
 
             ReadTextLabelFromScript(CustomPlateString, 9);
 
@@ -735,6 +720,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         }
         StoreParameters(1);
         return 0;
+    }
     case 2531:
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -754,8 +740,10 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         vec.y = *(float *)&ScriptParams[1];
         vec.z = *(float *)&ScriptParams[2];
         {
-            float RedFloat = ScriptParams[3] / 255.0f;
-            float GreenFloat = ScriptParams[4] / 255.0f;
+            float RedFloat = ScriptParams[3];
+            RedFloat /= 255.0f;
+            float GreenFloat = ScriptParams[4];
+            GreenFloat /= 255.0f;
             float BlueFloat = ScriptParams[5];
             BlueFloat /= 255.0f;
 

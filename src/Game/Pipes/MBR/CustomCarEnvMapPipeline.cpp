@@ -1443,6 +1443,16 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 }
 
 #ifdef NONMATCHING
+// (ch22, 2026-11-13) It's one call with the select in its first argument, not two calls merged: the original pops both
+// calls' arguments at once (`add esp, 14h`), where an if/else with a call in each arm pops 8 at the join (45 bytes).
+// Three outcomes for the select, by form (38 bytes is this draft): folded away when the test and the value are the
+// same tree once locals are substituted (every `x ? x : NULL` spelling, the value read through `void **` or the test
+// through `RwInt32 *` included: 38); `neg / sbb / and` when they aren't, `*ppData ? pData : NULL` with pData a local
+// read ahead (23; `== NULL`, `!`, `!= NULL`: 23; an unsigned `> 0`: 13, `cmp / sbb / and`); a real branch into a
+// register, `xor ecx, ecx / test / je / mov ecx, eax`, for `pMem = NULL; if (pData) pMem = pData;` (19, the nearest:
+// the loads of the two parameters and the select's place ahead of `push esi` are what's left). The original's branch
+// is at the pushes, after `&diskData` is pushed, so it's a `?:` in the argument that cl neither folds nor turns into
+// `sbb`: not found (`&*pData`, the address of its first member and an lvalue `?:` for the value: 42).
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: source structure: the first difference is a
 // scheduler tie on the parameters' loads, but the gap is the original's branch round one call (push eax; jmp; push 0),
 // which every ternary form folds.

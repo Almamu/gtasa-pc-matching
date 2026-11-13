@@ -259,7 +259,8 @@ void CPhysical::RemoveAndAdd()
         }
     }
 
-    // FAKEMATCH (#972): Android walks pOldInfoNode itself, which keeps it in a register and spills this
+    // Remove()'s loop on a variable of its own: the original keeps pOldInfoNode on the stack and walks this loop in
+    // esi, two ranges; Android's loop on pOldInfoNode makes it one range to the end, which takes ebp from this
     pInfoNode = pOldInfoNode;
     while (pInfoNode)
     {

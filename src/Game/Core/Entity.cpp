@@ -656,7 +656,7 @@ void CEntity::AttachToRwObject(RwObject *pObj, bool bUpdateMatrix)
         if (bUpdateMatrix)
             GetMatrix().UpdateMatrix(&((RwFrame *)m_pRwObject->parent)->modelling);
 
-        // FAKEMATCH (#868): the original tests for rpATOMIC first, with nothing to do for it, probably a switch
+        // the original tests for rpATOMIC first (cmp al, 1 / je to the end), with nothing to do for it
         if (RwObjectGetType(m_pRwObject) == rpATOMIC)
         {
         }
