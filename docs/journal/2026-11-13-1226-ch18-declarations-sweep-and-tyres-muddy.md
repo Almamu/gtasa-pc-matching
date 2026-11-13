@@ -78,7 +78,8 @@ but it would be a declaration dropped for a count, with nothing in the asm to sa
 added to CRope::Update for the same reason.
 
 **Next.** MakeTyresMuddySectorList: what in the original numbers one symbol fewer ahead of the car loop's DistSqr
-(an inline getter written as a member read is one fewer: 2026-11-13-0807), and what gives the bike loop's `this` a
+(an inline getter written as a member read is one fewer, 2026-11-13-0807: either GetBaseVehicleType() as
+`pVehicle->m_baseVehicleType` gives the 4 bytes, GetCurrentScanCode() as the static doesn't), and what gives the bike loop's `this` a
 higher priority than pBike at the latch. For a later sweep: compare the drafts' *statements* that read each
 Android-only local, as the declarations alone are now measured.
 

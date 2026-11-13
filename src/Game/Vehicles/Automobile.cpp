@@ -8377,7 +8377,10 @@ void CAutomobile::ProcessControl()
      original's order (first, then second; fourth, then third) needs the first at 3 modulo 4 where ours is at 0. So
      the original numbers one symbol fewer, or three more, ahead of them: 3, 7, 11... valued probes give it, and so
      does the sum tested with no DistSqr local, or pVehicle used with no pEntity (4 bytes each, 6 for both). Android
-     declares all three, so neither is kept;
+     declares all three, so neither is kept. Either base type test reading `pVehicle->m_baseVehicleType` in place of
+     GetBaseVehicleType() is 4 bytes too (an inline getter is one more symbol, 2026-11-13-0807), where
+     CWorld::ms_nCurrentScanCode for GetCurrentScanCode() (either or both) and the list loop as a `while` change
+     nothing; not kept either, as nothing says which getter the original didn't have;
    - the bike loop's latch reloads pBike and then `this` (`mov esi, [esp+14h] / mov edi, [esp+10h]`), the original the
      other way round. The allocator's log (of the form with no DistSqr) colours pBike's ranges at priority 224 (id 41)
      and 0 (id 40) and `this`'s at 32, 8, -8 and -111 (ids 45, 47, 44, 43), in that order; which two are the latch's
