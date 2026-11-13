@@ -361,8 +361,8 @@ _rwD3D9LightsGlobalEnable(RpLightFlag flags)
     return lighting;
 }
 
-/* FAKEMATCH (#1032): __inline, as the original inlines it into _rwD3D9LightsGlobalEnable above; plain, VC6 calls it there
-   (120 bytes off) */
+/* __inline: the original inlines it into _rwD3D9LightsGlobalEnable above, and VC6's inliner never offers a function of
+   175 or more (this one is 284) unless it's marked inline */
 __inline RwBool
 _rwD3D9LightDirectionalEnable(RpLight *light)
 {
