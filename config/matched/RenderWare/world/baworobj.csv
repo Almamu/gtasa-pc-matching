@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7503e0,src/RenderWare/world/baworobj.c,_WorldInitCameraExt,matching,80,90,,,,
 750430,src/RenderWare/world/baworobj.c,_WorldCameraBeginUpdate,matching,48,90,,,,
 750460,src/RenderWare/world/baworobj.c,_WorldCameraEndUpdate,matching,32,90,,,,
-750480,src/RenderWare/world/baworobj.c,_WorldCameraSync,nonmatching,656,0c,,,,
+750480,src/RenderWare/world/baworobj.c,_WorldCameraSync,matching,656,90,,,,
 750710,src/RenderWare/world/baworobj.c,_WorldCopyCameraExt,matching,80,90,,,,
 750760,src/RenderWare/world/baworobj.c,_WorldDeInitCameraExt,matching,80,90,,,,
 7507b0,src/RenderWare/world/baworobj.c,_WorldInitAtomicExt,matching,48,90,,,,

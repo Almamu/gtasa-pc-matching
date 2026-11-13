@@ -50,7 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61dc10,src/Game/Task/TaskAttack.cpp,??0CTaskSimpleFightingControl@@QAE@PAVCEntity@@MM@Z,matching,128,90,83f390,32,cc,83f390
 61dc90,src/Game/Task/TaskAttack.cpp,?GetTaskType@CTaskSimpleFightingControl@@UBEHXZ,matching,16,90,,,,
 61dca0,src/Game/Task/TaskAttack.cpp,??1CTaskSimpleFightingControl@@UAE@XZ,matching,96,90,83f3b0,32,cc,83f3b0
-61dd00,src/Game/Task/TaskAttack.cpp,?MakeAbortable@CTaskSimpleFightingControl@@UAE_NPAVCPed@@HPBVCEvent@@@Z,nonmatching,352,90,,,,
+61dd00,src/Game/Task/TaskAttack.cpp,?MakeAbortable@CTaskSimpleFightingControl@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,352,90,,,,
 61de60,src/Game/Task/TaskAttack.cpp,??0CTaskSimpleUseGun@@QAE@PAVCEntity@@VCVector@@CFE@Z,matching,192,90,83f3d0,32,cc,83f3d0
 61df20,src/Game/Task/TaskAttack.cpp,?GetTaskType@CTaskSimpleUseGun@@UBEHXZ,matching,16,90,,,,
 61df30,src/Game/Task/TaskAttack.cpp,??1CTaskSimpleUseGun@@UAE@XZ,matching,112,90,83f3f0,32,cc,83f3f0
@@ -286,7 +286,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62be30,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,
 62bf00,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,656,90,840100,32,cc,840100
 62c190,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,2896,90,840120,80,cc,840120
-62cce0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1456,90,,,,
+62cce0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,1456,90,,,,
 62d290,src/Game/Task/TaskAttack.cpp,?MakeAbortable@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,288,90,,,,
 62d3b0,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@@Z,matching,1584,90,,,,
 62d9e0,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,176,90,,,,

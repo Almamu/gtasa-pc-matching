@@ -510,9 +510,11 @@ RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset
         const RxNodeDefinition *nodeDef = node->nodeDef;
         RwUInt32 exitCode = nodeDef->nodeMethods.nodeBody(node, &_rxExecCtxGlobal.params);
 
-        /* FAKEMATCH (#446): Android stores FALSE; the original compares the result with the edi that holds 0 and
-         * stores that, which cl does only when the store is the result itself. VC6 too: Android's = FALSE (with or
-         * without the local) gives test eax, eax, 2 bytes off */
+        /* The store is of the result itself (#446). VC6 tests a call result used once with test eax, eax; the
+         * original's cmp eax, edi needs exitCode to be a variable with a second reference (the logging compiler's
+         * allocator shows the live range only then), and this store, which VC6 turns into the 0 it knows exitCode
+         * holds, is the one second reference that leaves nothing else in the code. Android's = FALSE is its
+         * decompiler's reading of the same store */
         if (!exitCode)
         {
             _rxExecCtxGlobal.exitCode = exitCode;
