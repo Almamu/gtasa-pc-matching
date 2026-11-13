@@ -118,6 +118,15 @@ static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32
 static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 
 #ifdef NONMATCHING
+/* (t5) The steps' place is a scheduler-region count (docs/symptoms/2026-11-13-1532-*): dummy statements
+   `g[k].x = g[k].y + g[k].z;` ahead of the steps, wherever they go in the body, put the three steps after the last
+   store as the original has them with exactly 12 or 13 nodes more (four bare, three bracketed, or four with one
+   bracketed; 9-11 and 14 on aren't it), every x87 instruction staying the original's. So the original's body has 12-13
+   more nodes ahead of the steps than this, about one per product and per pos sum. Not found in source: bracketing
+   the pointsIn reads or each `+=` as `image = (image + ...)` (512 forms: no node, or code changes), the products'
+   and pos sums' bracket shapes (56), `(&matrix->right)->x`, an RwV3d image with the SDK macros (frame grows), the
+   products reading pointsIn directly (scale is a real variable: its y and z are copied to a slot), named scales,
+   one-statement sums, the locals outside the loop, a for statement, `(pointsOut++)->z` */
 /* VC6 log (rwl2): scheduling, which VC6's log doesn't cover (a leaf: no inlining; the allocator's registers are the
    original's). Up to three redundant bracket pairs round each pos sum leave the schedule as it is (9 lines by nd.py),
    so VC6 has no bracket-counted region cut here like cl 13's (#2122); unbracketed sums are worse (17). */
