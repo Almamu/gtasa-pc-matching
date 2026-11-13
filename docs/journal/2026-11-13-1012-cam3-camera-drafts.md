@@ -21,9 +21,9 @@
 initialiser of fifteen combinations that turns AlphaSpeed's blend round, and whether the original had it isn't known.
 If the function matches with it, it needs a look first.
 
-**Pins.** Neither accept moved TheText (28), the BUSTED string (0), gHandShaker (56) or gHCM (10) on main 506d97abc;
-1rstPersonPedOnPC's accept renumbers a guard of Process_DW_HeliChaseCam (`$S31`, one alias row). The pins themselves
-are re-centred in #2207, which this doesn't depend on.
+**Pins.** Neither accept moves them: on main with #2207 (37058ab8f) TheText is 29, the BUSTED string 17, gHandShaker
+45 and gHCM 11 with both accepted, as before, and the three functions match. 1rstPersonPedOnPC's accept renumbers a
+guard of Process_DW_HeliChaseCam (`$S31`, one alias row).
 
 **Next.** AimWeapon's join; M16_1stPerson from its four constants' slots (Android's two stick declarations between
 them don't move the slots); Editor's TargetCoors copy; the large drafts, each first against Android's declarations.
