@@ -1388,7 +1388,9 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
 // as Android's comment on AddUniqueMaterialToList says
 static bool sub_4C8B00(RpMaterial *pMaterial1, RpMaterial *pMaterial2)
 {
-    // FAKEMATCH (#1804): Android's if has an empty body; cl drops that, comparison and all, so it returns false twice
+    // Android's if has an empty body, which cl drops, comparison and all, before inlining. The original's last
+    // compare ends in a bare `fnstsw ax`: its jump went only once the cross-jumper merged this `return false` into the
+    // one below (`merge sunk` in the block log, after register allocation), so the test had a body that compiles the same
     if (pMaterial1->texture == pMaterial2->texture && *(uint32 *)&pMaterial1->color == *(uint32 *)&pMaterial2->color &&
         pMaterial1->pipeline == pMaterial2->pipeline &&
         pMaterial1->surfaceProps.specular == pMaterial2->surfaceProps.specular)
