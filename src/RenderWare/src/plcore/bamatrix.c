@@ -255,23 +255,18 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
     return matrix;
 }
 
-/* (rw3a, VC6) Only the frame is left (2 instructions by nd.py): the original gives rightRecip and upRecip slots of
-   their own (0x3c frame) where VC6 puts them in shared/argument slots (0x34). length2 hoisted (shared or one per
-   axis), the recips inline, Android's vInner/vOuter, the dots or recip at function level, pos copied at the end
-   (much worse) didn't move it. */
-/* 7f1930, which RwMatrixOrthoNormalize jumps to; a draft compiled in the matching build, though not linked, for that
- * call to reach it as a static. Closer with the
- * tests in the order the original has its branches (the three degenerate axes last, each test `and eax, 4100h; jne`)
- * and each fabs as `if (!(d >= 0)) d = -d` (`and eax, 100h; je`), but 0x13 bytes short: the original keeps two more
- * dwords of stack, the second product of the cross product's y loads the other operand first, and after the first
- * _rwInvSqrt it scales vpW's y and z as fld [mem], fmul st(1) and keeps them on the x87 stack for the second cross
- * product, where cl reloads them. */
+/* 7f1930, which RwMatrixOrthoNormalize jumps to. The tests are in the order the original has its branches (the three
+ * degenerate axes last, each test `and eax, 4100h; jne`) and each fabs is `if (!(d >= 0)) d = -d` (`and eax, 100h;
+ * je`). The three reciprocal lengths and the three dot products are the members of the two vectors Android's text
+ * declares and doesn't use: the original keeps them in one 12-byte slot of the frame, with the third member never
+ * stored (0x3c bytes of frame), where three floats of their own go to a dead argument's slot and a 4-byte one (0x34).
+ * Which vector holds which can't be told: the other way round, or one vector for both, gives the same bytes. */
 static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 {
     RwV3d right, up, at, pos;
     RwV3d *vpU, *vpV, *vpW;
     RwReal recip;
-    RwReal rightRecip, upRecip, atRecip;
+    RwV3d vInner, vOuter; /* The axes' dot products, and one over their lengths */
 
     right = src->right;
     up = src->up;
@@ -280,42 +275,40 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
 
     {
         RwReal length2 = RwV3dDotProduct(&right, &right);
-        rightRecip = _rwInvSqrt(length2);
-        RwV3dScale(&right, &right, rightRecip);
+        vOuter.x = _rwInvSqrt(length2);
+        RwV3dScale(&right, &right, vOuter.x);
     }
     {
         RwReal length2 = RwV3dDotProduct(&up, &up);
-        upRecip = _rwInvSqrt(length2);
-        RwV3dScale(&up, &up, upRecip);
+        vOuter.y = _rwInvSqrt(length2);
+        RwV3dScale(&up, &up, vOuter.y);
     }
     {
         RwReal length2 = RwV3dDotProduct(&at, &at);
-        atRecip = _rwInvSqrt(length2);
-        RwV3dScale(&at, &at, atRecip);
+        vOuter.z = _rwInvSqrt(length2);
+        RwV3dScale(&at, &at, vOuter.z);
     }
 
-    if (rightRecip > 0)
+    if (vOuter.x > 0)
     {
-        if (upRecip > 0)
+        if (vOuter.y > 0)
         {
-            if (atRecip > 0)
+            if (vOuter.z > 0)
             {
-                RwReal dotUA = RwV3dDotProduct(&up, &at);
-                RwReal dotRA;
-                RwReal dotRU;
+                /* |up . at|, |right . at| and |right . up| */
+                vInner.x = RwV3dDotProduct(&up, &at);
+                if (!(vInner.x >= 0))
+                    vInner.x = -vInner.x;
+                vInner.y = RwV3dDotProduct(&right, &at);
+                if (!(vInner.y >= 0))
+                    vInner.y = -vInner.y;
+                vInner.z = RwV3dDotProduct(&right, &up);
+                if (!(vInner.z >= 0))
+                    vInner.z = -vInner.z;
 
-                if (!(dotUA >= 0))
-                    dotUA = -dotUA;
-                dotRA = RwV3dDotProduct(&right, &at);
-                if (!(dotRA >= 0))
-                    dotRA = -dotRA;
-                dotRU = RwV3dDotProduct(&right, &up);
-                if (!(dotRU >= 0))
-                    dotRU = -dotRU;
-
-                if (dotUA < dotRA)
+                if (vInner.x < vInner.y)
                 {
-                    if (dotUA < dotRU)
+                    if (vInner.x < vInner.z)
                     {
                         vpU = &up;
                         vpV = &at;
@@ -330,7 +323,7 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
                 }
                 else
                 {
-                    if (dotRA < dotRU)
+                    if (vInner.y < vInner.z)
                     {
                         vpU = &at;
                         vpV = &right;
