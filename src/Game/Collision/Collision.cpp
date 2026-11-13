@@ -1794,6 +1794,8 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
 // which is what the asm does (835 bytes differ). The original pushes CrossProduct's arguments before the square root
 // of the magnitude, and sums the dot products with the axes y, x, z; writing them that way got from 908 to 884 bytes
 // before DecompressTranslationVector's parentheses, and parentheses round any one assignment don't help now
+// (free3, 2026-11-13) Vector.h's bracket round operator/='s reciprocal was kept for this draft, but it is 782 bytes
+// either way now; it's gone, as ProcessSphereTriangle matches without it.
 bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                     const CColTriangle &triangle, const CColTrianglePlane &plane)
 {
@@ -1973,23 +1975,13 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
         return 0.0f;
     return CMaths::Sqrt(fDistSqr);
 }
-// Draft, compiled in the matching build: ProcessColModels only matches with its body compiled (#17)
 // Android's, without its default case (the original's switch goes straight to the test after it when no case is
-// taken). The original's frame is 12 bytes smaller (0x138 against 0x144) and the function 0x5a bytes longer: it gives
-// each (centre - vertex) temporary of the edge and corner cases a slot of its own, so its calls to the out-of-line
-// operator- and Magnitude don't tail-merge as these do, and it reuses the first edge test's cross term, fDistanceToPlane
-// squared and vec2 - vec1 from the start. It also sums the axis's magnitude x, z, y and the dot products with it the
-// same way, where this sums z, y, x. Brackets round each DotProduct and Magnitude call (or round DotProduct's return in
-// Vector.h) only take it from 247 to 211 differing instructions (ignoring stack offsets); the structure is what's left.
-// (nslot, 2026-11-12) vec declared and then assigned (as it is assigned again below) takes it from 247 to 211 differing
-// instructions (stack offsets aside) and 0x87b bytes. vecAxisB declared and then assigned gives the original's 0x138
-// frame, but not its slots, and is further off with vec's form; vecAxisA's or vecNormal's form, scalar declarations'
-// placement and blocks don't help.
-// (nall, 2026-11-12) Brackets round the whole right-hand side of each edge/corner case's
-// `fFinalDistance = (sphere.m_vecCentre - vecN).Magnitude();` (a lone call, so a FAKEMATCH if it ever matched) take it
-// from 211 to 132 differing instructions (134 since Vector.h brackets the sum inside Magnitude, 213 without them); a
-// third pair at the first such site gives 123. Bracketing every call of one
-// inline at once (each callee in turn, then a second on top) moved nothing.
+// taken). Each edge and corner case works out fFinalDistance BEFORE it copies vecFinalPoint (the original's calls to
+// operator- and Magnitude come ahead of the vector's copy in every case, and case 3's fabs copy ahead of its vector),
+// where Android sets the point first; with that order each case keeps its own temporaries' slots, as the original's
+// 0x138 frame does. The last scheduling difference (the axis's third faddp issued after three xors) needed one #615
+// node fewer ahead of it, which was the bracket round CVector::operator/='s reciprocal in Vector.h (free3,
+// 2026-11-13; no matched function needed it).
 bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                        const CColTriangle &triangle, const CColTrianglePlane &plane,
                                        CColPoint &colPoint, float &fDistanceSqr)
@@ -2016,8 +2008,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     float fCoorVec1A = fMagnitude;
     float fCoorVec1B = 0.0f;
 
-    CVector vec;
-    vec = vec3 - vec1;
+    CVector vec = vec3 - vec1;
     float fCoorVec2A = DotProduct(vec, vecAxisA);
     float fCoorVec2B = DotProduct(vec, vecAxisB);
 
@@ -2053,8 +2044,8 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     switch (nNoOfEdgesWithin)
     {
     case 3:
-        vecFinalPoint = sphere.m_vecCentre - normal * fDistanceToPlane;
         fFinalDistance = CMaths::Abs(fDistanceToPlane);
+        vecFinalPoint = sphere.m_vecCentre - normal * fDistanceToPlane;
         break;
     case 2:
         if (!bWithin1)
@@ -2064,13 +2055,13 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
 
             if (fOnAxis <= 0.0f)
             {
+                fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
                 vecFinalPoint = vec1;
-                fFinalDistance = ((sphere.m_vecCentre - vec1).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {
+                fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
                 vecFinalPoint = vec2;
-                fFinalDistance = ((sphere.m_vecCentre - vec2).Magnitude());
             }
             else
             {
@@ -2086,13 +2077,13 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
 
             if (fOnAxis <= 0.0f)
             {
+                fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
                 vecFinalPoint = vec1;
-                fFinalDistance = ((sphere.m_vecCentre - vec1).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {
+                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
                 vecFinalPoint = vec3;
-                fFinalDistance = ((sphere.m_vecCentre - vec3).Magnitude());
             }
             else
             {
@@ -2110,13 +2101,13 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
 
             if (fOnAxis <= 0.0f)
             {
+                fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
                 vecFinalPoint = vec2;
-                fFinalDistance = ((sphere.m_vecCentre - vec2).Magnitude());
             }
             else if (fOnAxis >= 1.0f)
             {
-                vecFinalPoint = vec3;
                 fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+                vecFinalPoint = vec3;
             }
             else
             {
@@ -2130,18 +2121,18 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     case 1:
         if (bWithin1)
         {
-            vecFinalPoint = vec3;
             fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+            vecFinalPoint = vec3;
         }
         else if (bWithin2)
         {
-            vecFinalPoint = vec2;
             fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+            vecFinalPoint = vec2;
         }
         else
         {
-            vecFinalPoint = vec1;
             fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+            vecFinalPoint = vec1;
         }
         break;
     }
