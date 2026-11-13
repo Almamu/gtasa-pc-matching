@@ -9,7 +9,7 @@
    have the device's own structures, so their names are ours.
 
    The game has the SDK's _rwD3D9IndexBuffer32bitsCreate (7faa00) but not its RwD3D9IndexBufferCreate, as the game has its
-   own (4c9970). _rwD3D9CameraClear (7f7730) and _rwD3D9CameraBeginUpdate (7f8f20) are drafts */
+   own (4c9970) */
 
 #define MAX_RENDER_TARGETS 4 /* CurrentRenderSurface's entries */
 #define MAX_VERTEX_STREAMS 4 /* LastVertexStreamUsed's entries, of which RWD3D9_MAX_VERTEX_STREAMS are set */
@@ -1338,30 +1338,12 @@ D3D9RestoreVideoMemory(void)
     return result;
 }
 
-#ifdef NONMATCHING
-/* (na15) The byte is VC6 writing [base + index] with the higher-numbered live range as the base (logging VC6, #2047):
-   the hoisted zRasterExt->texture load's two ranges are zTopRaster and the offset's temporary. In the draft
-   zTopRaster is range 72, after the ~30 locals numbered ahead of the globals' temporaries, so it's the base; with the
-   swap-chain branch's first four viewport stores (or its viewport and Clear) deleted it's range 30, inside that first
-   block, and the original's [ecx + eax] comes out. So the original has fewer ranges ahead of zTopRaster than this
-   source, with the same code. Not the constants' buckets (the same constant lines either way), nor symbol numbers (0-63
-   pads ahead of the function or of d3d9raster.h change nothing), nor extra stores to globals (1-4 at the end of the
-   swap-chain branch). No change: one function-level viewport for the three, the camera's cast in place of cam, and
-   zTopRaster and zRasterExt assigned after their declarations. */
-/* (rw6a) Also no change: the zRaster block's arms turned round (85 bytes), the extension without a zTopRaster local
-   or taken inline (543), _rwD3D9SetRenderTarget after reading the z raster (35), the sum as `offset + raster`,
-   `&raster[offset]` or `&offset[raster]` (1). */
-/* (rw5a) Also no change: the texture read into a local, the extension taken from RwRasterGetParent(zRaster) inline
-   or before the parent local, zRaster reassigned to its parent with zRasterExt at function level, and the sum as an
-   integer (RwUInt32/RwInt32 casts, either order). */
-/* One byte off under VC6: zRasterExt's texture is loaded from [raster + offset] where the original has [offset + raster]
-   (not the protection: the cracked exe has the same bytes). The sum the other way round, either subscript, non-const
-   pointers (nbix), the locals assigned after their declarations or declared the other way round, the type read as a
-   member, the zRaster and zSurface declarations moved up, and the extension taken again in each arm don't change it. One
-   rect for the swap chain and the window (as in _rwD3D9CameraBeginUpdate) gives the original's 0x68-byte frame, the
-   last arm's flags initialised at their declaration give its registers and the shared Clear call, and SetWindowPos gets
-   rect.bottom as y, as the binary has it (SWP_NOMOVE ignores it). The StretchRect is written once per filter, as in
-   _rwD3D9CameraEndUpdate, which gives the original's branch */
+/* VC6 numbers a function's parameters and locals in the order of their first use, 1 to 31; once those are taken, later
+   ones get numbers above the globals' (32 up), and an add puts the higher-numbered operand first, which decides a
+   [base + index]. zTopRaster is one function-level variable, used first in the swap chain's arm, so it's numbered 16
+   and the extension's [offset + zTopRaster] is the original's in both arms (in a block of its own, numbered 261, it
+   came out as [zTopRaster + offset]). The clear-image test reads clearFlags itself, without a clearImage local: with
+   one, the 31 numbers run out before rect.top's first use and the window's size comparisons turn round (sdkreg) */
 RwBool
 _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 {
@@ -1376,14 +1358,14 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
         D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL};
 
     D3DCOLOR packedColor = 0;
-    RwBool clearImage = (clearFlags & rwCAMERACLEARIMAGE);
     RwCamera *cam;
     RwRaster *raster;
     RwRaster *topRaster;
     _rwD3D9RasterExt *topRasterExt;
+    const RwRaster *zTopRaster;
     RECT rect;
 
-    if (clearImage)
+    if (clearFlags & rwCAMERACLEARIMAGE)
     {
         const RwRGBA *rgba = (const RwRGBA *)color;
 
@@ -1443,7 +1425,8 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 
         if (zRaster)
         {
-            _rwD3D9SetDepthStencilSurface(RASTEREXTFROMRASTER(RwRasterGetParent(zRaster))->texture);
+            zTopRaster = RwRasterGetParent(zRaster);
+            _rwD3D9SetDepthStencilSurface(RASTEREXTFROMRASTER(zTopRaster)->texture);
         }
         else
         {
@@ -1564,8 +1547,10 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
             zRaster = RwCameraGetZRaster(cam);
             if (zRaster)
             {
-                const RwRaster *zTopRaster = RwRasterGetParent(zRaster);
-                const _rwD3D9RasterExt *zRasterExt = RASTEREXTFROMRASTER(zTopRaster);
+                const _rwD3D9RasterExt *zRasterExt;
+
+                zTopRaster = RwRasterGetParent(zRaster);
+                zRasterExt = RASTEREXTFROMRASTER(zTopRaster);
 
                 if (RwRasterGetType(zTopRaster) == rwRASTERTYPEZBUFFER)
                 {
@@ -1651,7 +1636,7 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
 
         IDirect3DDevice9_SetViewport(_RwD3DDevice, &viewport);
 
-        if (clearImage)
+        if (clearFlags & rwCAMERACLEARIMAGE)
         {
             flags = D3DCLEAR_TARGET;
         }
@@ -1678,7 +1663,6 @@ _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags)
         return TRUE;
     }
 }
-#endif
 
 RwBool
 _rwD3D9TestState(void)

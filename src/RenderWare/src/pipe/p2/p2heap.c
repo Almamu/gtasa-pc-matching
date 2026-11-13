@@ -12,6 +12,10 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
 static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
 /* A draft, compiled in the matching build too (see the declarations above) */
+/* (sdkreg, 2026-11-13) rwcore.lib's p2heap.obj has the same FPO record but for the prologue: 10 bytes against our 6,
+   as its heap load (`mov esi, [esp + 14h]`) comes before `push edi`, VC6 pushing a register just before its first
+   use; the same swap seen from the other side. The SDK object's rcsid string at the top (before or after the
+   includes) changes nothing. */
 /* (m1s1, 2026-11-13) VC6 also allocates before it merges copies: `heap->freeBlocks = freeBlocks;` at the end of the
    fix-up's `if` and again in a new `else` adds a block (weight 2) to both ranges (heap 65, freeBlocks 69) and the code
    is the same 23 bytes off. A probe store of heap in the realloc block's head (77/57), the loop (83/63) or the final

@@ -36,6 +36,13 @@ static void FrameSyncHierarchyRecurse(RwFrame *frame, RwInt32 flags)
     }
 }
 
+/* (sdkreg, 2026-11-13) The priorities, from the log's block lines: frame 4 + 12 + 72 - 13 = 75 (blocks where a range
+   is live without a reference count against it: the preheader's 1 and the object loop's 12), the list's end 36 + 24 =
+   60, so the original needs frame 15 lower or the end 16 higher (one more reference in the object loop, or that loop
+   referring to five ranges: weight 20 takes 20 off frame and adds 16 to the end). The functions moved below
+   _rwFrameSyncDirty (with prototypes), the sync pointer in a local, the terminator in the loop's test, a repeated
+   guard test and the SDK object's rcsid string at the top change nothing. The FPO record agrees (1 parameter, 3
+   registers, no locals). */
 /* (free1, 2026-11-13) Confirms il3's reading from the other side: clearing the flag BEFORE the object loop (moving its
    refs out of the outer loop's last block) gives the original's registers exactly (frame ebp, end edi), so only that
    block's weight stands between this and a match; but the original clears it after the loop (its `and al, 0F7h` follows
