@@ -150,7 +150,8 @@ void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
 {
     CWorld::Players[nPlayerNum].pPed = new CPlayerPed(nPlayerNum, false);
 
-    // FAKEMATCH (#925): the original tests a copy with dec / jne, which the `if` Android has doesn't give
+    // A switch where Android has `if (nPlayerNum == 1)`: the original tests a copy with `mov ecx, edi; dec ecx; jne`,
+    // which is cl's switch dispatch; no if gives it (`== 1` is a cmp, `nPlayerNum - 1 == 0` is 3 bytes off)
     switch (nPlayerNum)
     {
     case 1:

@@ -126,8 +126,9 @@ void CTheScripts::AddToListOfSpecialAnimGroupsAttachedToCharModels(Int32 modelId
     Int32 free_index;
     Int32 loop;
 
-    // FAKEMATCH (#1400): Android's initialises free_index where it declares it; only setting it here, after loop, stores
-    // loop's stack slot first, as the original does
+    // free_index is set after loop, where Android initialises it at its declaration: cl keeps these two stores in
+    // source order (Android's order, or `free_index = -1;` before the for, stores it first), and the original stores
+    // loop's stack slot first
     for (loop = 0, free_index = -1; loop < 8; loop++)
     {
         if (ScriptAttachedAnimGroups[loop].CharModelIndex == modelId)
