@@ -894,6 +894,12 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 }
 
 #ifdef NONMATCHING
+// (scr, 2026-11-13) Android's two unused CVectors (vecDamageSkewDirn, vecDamageSkewPos) put back: 17 -> 14 normalised
+// instructions. Each counts like two unused valued int locals (the count sweep shifts by exactly 4). On top of them,
+// 4, 9, 10, 12, 16 or 17 more unused ints give 7 (the skirt blends then keep the clamped value on the x87 stack as the
+// original does); what's left is the hydraulics test's load order and the right vector's x term. Never 0, so no
+// FAKEMATCH: Android's MIN for fAveWheelZ, its `fRate * z` blends, its DotProduct(m_vecMoveSpeed, GetRight()) and a
+// Yoda hydraulics test, in every combination with 0 to 8 extra ints, didn't get below 7.
 // 0x16c9 bytes against the original's 0x16d0. All but the Harrier's skirt (539) block matches. There the original
 // blends each skirt shear with the clamped value kept on the x87 stack (`fld [1 - fRate]; fmul st(2)`, then
 // `fstp st(0)` after the store) where cl uses it up (`fxch st(1); fmul [1 - fRate]`), and loads the right vector's x
@@ -915,6 +921,8 @@ void CPlane::PreRender()
     CMatrix matrix;
     CVector posn;
     CVector vecDirn;
+    CVector vecDamageSkewDirn;
+    CVector vecDamageSkewPos;
     float fAngle;
     RpAtomic *pRotorAtomic = NULL;
     RpAtomic **ppAtomicData = &pRotorAtomic;
