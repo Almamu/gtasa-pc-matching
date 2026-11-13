@@ -807,21 +807,18 @@ void CEntity::UpdateAnim()
     }
 }
 
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::GetHasBeenPreRendered and
-// IncreaseAlpha (5328b0, 532900) and CTimeCycle::GetShadowStrength (532a80) for this function, so the matching build
-// compiles it. Its asm is still what's linked (2026-11-11-1551).
-// (rinl, 2026-11-12) 17 bytes off (was 2487): the camera's right vector read through TheCamera.GetMatrix() raises
-// operator*(CVector, float)'s early score from 11 to 14 (inlS + 5), so it's no longer inlined unconditionally and its
-// weighted score (16396) keeps it a call as in the original; that gives the original's frame and every out-of-line call.
-// The missile's branch now skips a replay's playback (PC only). Left: the tree distance's two x87 terms are loaded the
-// other way round (fld [ebx]; fsub [ebp] comes second here), unmoved by brackets, MIN, sqrtf or Magnitude2D, and one
-// `push 1` of the flare's RegisterCorona is scheduled ahead of the fmul where the original has it after.
-// Before that the frame was 0x6c against the original's 0x9c, with the grenade, molotov, beach ball, crane and flare
-// branches' CVector operators, Magnitude and max inlined where the original calls them.
-// Also tried (nslot, 2026-11-12): each branch's TempCoors or Temp declared at the function's top adds its 12 bytes to
-// the frame (0x78), with no closer code; the other placements and forms of the locals change nothing.
+// The original's frame and out-of-line calls come from reading the camera's right vector through TheCamera.GetMatrix():
+// that raises operator*(CVector, float)'s early inline score from 11 to 14, so it stays a call as in the original (rinl,
+// #2053). The missile's branch skips a replay's playback (PC only). The flare's Max takes its arithmetic argument in
+// brackets, which schedules the corona's `push 1` after the size's fmul as the original does (tiny7).
 void CEntity::PreRender()
 {
+    // FAKEMATCH (#2099): four unused locals. Without them the tree distance's x product loads its factors the other way
+    // round; cl breaks that tie on its count of the function's locals (4 or 7 more give the original's order)
+    int32 nUnused0 = 0;
+    int32 nUnused1 = 0;
+    int32 nUnused2 = 0;
+    int32 nUnused3 = 0;
     CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
     CAtomicModelInfo *pAtomicModel = pBaseModel->AsAtomicModelInfoPtr();
 
@@ -912,7 +909,7 @@ void CEntity::PreRender()
         else if (m_nModelIndex == MI_FLARE)
         {
             CVector TempCoors = GetPosition();
-            float I = CMaths::Max((CGeneral::GetRandomNumber() & 15) * 0.0625f, 0.5f);
+            float I = CMaths::Max(((CGeneral::GetRandomNumber() & 15) * 0.0625f), 0.5f);
             CShadows::StoreShadowToBeRendered(2, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255,
                                               I * 200.0f, I * 200.0f, I * 200.0f, 20.0f, false, 1.0f, NULL, false);
             CPointLights::AddLight(0, TempCoors, CVector(0.0f, 0.0f, 0.0f), 32.0f, I, I, I, 0, true, NULL);
