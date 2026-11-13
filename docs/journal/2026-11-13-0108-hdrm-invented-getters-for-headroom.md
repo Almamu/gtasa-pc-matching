@@ -15,7 +15,7 @@ IsMovement, IsUnknown40/80/400/2000, IsFacial) and 9 stay as a reserve, their ca
 for three new symbols, with the Android form already known to match:
 
 - CAnimBlendStaticAssociation::IsMovement/IsPartial/IsFacial -> `IsFlagSet(ABA_FLAG_ISSYNCRONISED/ISPARTIAL/FACIAL)`
-  (AnimManager.cpp's BlendAnimation-by-group lines)
+  (CAnimManager::BlendAnimation's first three lines)
 - CAnimBlendAssociation::IsUnknown800 -> `IsFlagSet(0x800)` (TaskCarAccessories.cpp)
 - CWeaponInfo::GetCanAim/GetOnlyFreeAim/GetFirstPerson/GetHeavy -> `IsWeaponFlagSet(WEAPONINFO_...)` (TaskPlayer.cpp,
   PlayerPed.cpp; PlayerControlZeldaWeapon 687c20 still matches)
