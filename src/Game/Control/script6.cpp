@@ -566,6 +566,8 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
     return -1;
 }
 
+// (tri5, 2026-11-13: source) The first difference is IS_ANY_PICKUP_AT_COORDS's subtraction, as below: not a back-end
+// stage.
 // A draft, compiled outside NONMATCHING as it is what emits this file's copy of CEntityScanner::GetEntitiesInRange
 // (4893d0). Its asm is still what's linked.
 // Android's, the same size as the original's. IS_ANY_PICKUP_AT_COORDS only inlines operator- with the pickup's

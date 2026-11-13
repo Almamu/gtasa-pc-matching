@@ -5769,6 +5769,11 @@ static float CEMENT_ROT_SPEED_MULT = 0.02f;
    operand order that neither order of the source changes). PC's
    data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
    21, 0 and 22 where Android has CAR_MISC_B, C and D */
+// Triage (tri3, 2026-11-13): slots (frame sort), L. The first difference is pColData (edi, GetColModel()->m_pColData) at
+// [esp+90h] against the original's [esp+70h]; the frame is over 128 bytes, so its slots are sorted by references per
+// byte, and frame-model.py original lines up only 68 of 583 named operands (matrix alone sits in 12 of the original's
+// slots): the structure differences come first. The model 486 case now reads DOZER_COL_ANGLEMULT (ch17's lead,
+// unk_871010), which changes no instruction.
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
@@ -6288,7 +6293,7 @@ void CAutomobile::PreRender()
         break;
     }
     case 486:
-        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, m_nSuspensionHydraulics * 0.0002f, true);
+        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
         break;
     case 524:
         if (GetStatus() != STATUS_WRECKED)

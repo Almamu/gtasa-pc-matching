@@ -161,6 +161,8 @@ Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *p
     return TRUE;
 }
 
+// (tri5, 2026-11-13: slots) frame-model.py: 11 of the original's 19 slot groups as is, 12 at best from any single
+// reference-count change (sparkSpeed +1, NewZ -1): several changes are needed, so no lever yet.
 // a draft, compiled outside NONMATCHING as it is what emits this file's copies of CPedClothesDesc::GetTexture,
 // CObject::SetObjectScale, CPedModelInfo::GetFlag, CGangWars::GetTerritoryUnderControlPercentage,
 // CCutsceneMgr::GetCutsceneOffset and CTagManager::GetNumTagged (474590, 4745e0, 474600, 4746e0 to 474700).
