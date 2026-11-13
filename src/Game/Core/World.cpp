@@ -813,18 +813,23 @@ bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, flo
 
 
 #ifdef NONMATCHING
-// Register and stack-slot allocation only: everything up to the diagonal walk is the original's code with each local
-// one slot (4 bytes) lower, and in the diagonal walk the original keeps LoopXTile in vecEnd's argument slot and the inner
-// LoopYTile in ebx, where cl keeps LoopXTile in ebx and LoopYTile in the argument slot (0x1103 bytes against 0x1150).
-// DiCo worked out before the `if`, and LoopXTile/LoopYTile (or every local) declared once per branch or at the top,
-// didn't help. GetSector's first call stays a call to its out-of-line copy (407260) on both sides
+// 9 bytes, one scheduling difference: where the diagonal walk starts, the original stores the status word of
+// `vecEnd.x > vecStart.x` before it loads DiCo's denominator (fsub [esi+4]; fnstsw ax; fld [edi]; test ah, 41h; fsub [esi];
+// fdivp), and cl loads and subtracts first (fsub [esi+4]; fld [edi]; fsub [esi]; fnstsw ax; test ah, 41h; fdivp). Both
+// arms' DiCo is hoisted above the branch in both. The scheduler's log has `fld [edi]` ready as soon as the numerator's
+// `fsub` is issued, a cycle before `fnstsw` (4 cycles after `fcomp`); the original's order needs it to wait for the
+// numerator's result (3 cycles), as if it depended on the pseudo-instruction (#615) after that `fsub`. Tried: DiCo
+// before the `if` (1452 bytes), the numerator, the denominator or both in locals (no change), `DiCo = dy; DiCo /= dx`
+// (11 bytes), a `(float)` cast of the denominator (no change), `vecStart.x < vecEnd.x` (12 bytes).
+// The rest matched once the column loop's test was written `NextYTile > CurrentYTile`, as the first column's is, where
+// Android has `CurrentYTile < NextYTile`: cl then keeps the descending loop's entry test (cmp ebp, eax; jl), as the
+// original does, where the other spelling drops it, and LoopXTile and LoopYTile get the original's slots and registers
+// (docs/symptoms/2026-11-13-0437-an-if-written-the-other-way-round-keeps-the-else-loops-entry-test.md).
+// GetSector's first call stays a call to its out-of-line copy (407260) on both sides
 //
 // Walks the sectors under the line until one blocks it. A line within a row or a column of sectors is a plain loop;
 // otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
 // tested. ProcessLineOfSight walks the same way.
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
 bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                    bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                    bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
@@ -937,7 +942,7 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
                 YWithThisX = vecStart.y + ((LoopXTile + 1 - 60) * 50.0f - vecStart.x) * DiCo;
                 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
 
-                if (CurrentYTile < NextYTile)
+                if (NextYTile > CurrentYTile)
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                     {
@@ -1028,7 +1033,7 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
                 YWithThisX = vecStart.y + ((LoopXTile - 60) * 50.0f - vecStart.x) * DiCo;
                 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
 
-                if (CurrentYTile < NextYTile)
+                if (NextYTile > CurrentYTile)
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                     {
@@ -3648,10 +3653,22 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
 }
 
 #ifdef NONMATCHING
-// The same walk as GetIsLineOfSightClear's, with the same kind of difference: in the diagonal walk the original keeps
-// CurrentYTile and the loop's Y tile in memory and NextYTile in ebp, and tests the first column's loop condition again
-// after the `if` (cmp eax, ebp; jg), where cl keeps CurrentYTile in ebp and drops that test (0x136b bytes against
-// 0x13e0)
+// The same walk as GetIsLineOfSightClear's, further off (0x1387 bytes against 0x13d7). Here the original
+// keeps both loops' entry tests after `if (NextYTile > CurrentYTile)` (cmp ebp, eax; jle; cmp eax, ebp; jg, and
+// cmp eax, ebp; jl in the other arm), in the first column and in the column loop, keeps CurrentYTile and the loop's Y
+// tile in memory in one slot (mov eax, [esp+74h]; cmp ebp, eax; mov [esp+74h], eax) with NextYTile in ebp, and the
+// column loop's X in StartTileX's slot. cl drops the ascending loop's test and gives CurrentYTile ebp. Measured:
+// - `NextYTile > CurrentYTile` in the column loop, as GetIsLineOfSightClear needs: no closer by itself.
+// - One LoopYTile for each arm, declared after NextYTile, in place of one for each `for`: the function's first 0x27c
+//   bytes then match (nStartY and nEndY swap slots otherwise), so that's what's here. Android declares it in each `for`.
+// - The loops run on CurrentYTile itself (`for (; CurrentYTile <= NextYTile; CurrentYTile++)`): both entry tests are
+//   kept, as in the original, but CurrentYTile keeps ebp and the first 0x89 bytes are all that match; with the column
+//   loop on StartTileX as well, the same; with the last column's loops on CurrentYTile too it takes ebx from
+//   refEntityPtr.
+// - `LoopYTile = CurrentYTile;` ahead of each `if`, the `if` and the loops on LoopYTile: both entry tests kept and the
+//   copy stored ahead of the branch, as in the original, but LoopYTile still has ebp and the top is off again.
+// - `!(NextYTile <= CurrentYTile)`: the same code as `NextYTile > CurrentYTile`.
+// The status word's place where the diagonal walk starts is GetIsLineOfSightClear's difference too.
 //
 // The nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
 // nearest one, and colPoint and refEntityPtr are that hit's.
@@ -3741,10 +3758,11 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
 
             float YWithThisX = vecStart.y + ((StartTileX + 1 - 60) * 50.0f - vecStart.x) * DiCo;
             int32 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+            int32 LoopYTile;
 
             if (NextYTile > CurrentYTile)
             {
-                for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                for (LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                 {
                     ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
                                              CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3754,7 +3772,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
             }
             else
             {
-                for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                for (LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                 {
                     ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
                                              CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3770,9 +3788,9 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 YWithThisX = vecStart.y + ((LoopXTile + 1 - 60) * 50.0f - vecStart.x) * DiCo;
                 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
 
-                if (CurrentYTile < NextYTile)
+                if (NextYTile > CurrentYTile)
                 {
-                    for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                    for (LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                     {
                         ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
                                                  CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3783,7 +3801,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 }
                 else
                 {
-                    for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                    for (LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                     {
                         ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
                                                  CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3798,7 +3816,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
 
             if (CurrentYTile < LastYTile)
             {
-                for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
+                for (LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
                 {
                     ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
                                              CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3808,7 +3826,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
             }
             else
             {
-                for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
+                for (LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
                 {
                     ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
                                              CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3828,10 +3846,11 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
 
             float YWithThisX = vecStart.y + ((StartTileX - 60) * 50.0f - vecStart.x) * DiCo;
             int32 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+            int32 LoopYTile;
 
             if (NextYTile > CurrentYTile)
             {
-                for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                for (LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                 {
                     ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
                                              CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3841,7 +3860,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
             }
             else
             {
-                for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                for (LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                 {
                     ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
                                              CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3857,9 +3876,9 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 YWithThisX = vecStart.y + ((LoopXTile - 60) * 50.0f - vecStart.x) * DiCo;
                 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
 
-                if (CurrentYTile < NextYTile)
+                if (NextYTile > CurrentYTile)
                 {
-                    for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                    for (LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                     {
                         ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
                                                  CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3870,7 +3889,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 }
                 else
                 {
-                    for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                    for (LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                     {
                         ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
                                                  CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3885,7 +3904,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
 
             if (CurrentYTile < LastYTile)
             {
-                for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
+                for (LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
                 {
                     ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
                                              CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
@@ -3895,7 +3914,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
             }
             else
             {
-                for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
+                for (LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
                 {
                     ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
                                              CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
