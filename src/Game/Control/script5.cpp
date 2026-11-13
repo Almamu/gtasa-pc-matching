@@ -613,6 +613,10 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: no change (5).
+// (mclose, 2026-11-13) Colour log: NumberOfUsedObjects's range (prio 22) is coloured before the last JumpTo (NewVar,
+// prio 16) and takes eax; NewVar then takes eax too, as the two don't overlap here. In the original they must overlap
+// (the count is read through [JumpTo + ScriptSpace + 8] while JumpTo is still live), which leaves NewVar the next free
+// register, ecx, and the pointer then reuses it. 470750 (CStreamedScripts::ReadStreamedScriptData) has the same shape.
 void CTheScripts::ReadObjectNamesFromScript()
 {
     UInt8 *pCurrentProgramCounter;

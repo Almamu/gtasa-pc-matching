@@ -45,6 +45,7 @@ name,label
 ?PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ,_ZN27CAEPedlessSpeechAudioEntity15PlayLoadedSoundEv
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,_ZN15CAESoundManager15RequestNewSoundEP8CAESound
+?SetUpConversation@CAEPedSpeechAudioEntity@@SAXXZ,sub_4e3a00
 ?StopAll@CTaskComplexFacial@@QAEXXZ,_ZN18CTaskComplexFacial7StopAllEv
 ?Terminate@CAEPedSpeechAudioEntity@@UAEXXZ,_ZN23CAEPedSpeechAudioEntity9TerminateEv
 ?Terminate@CAEPedlessSpeechAudioEntity@@UAEXXZ,_ZN27CAEPedlessSpeechAudioEntity9TerminateEv

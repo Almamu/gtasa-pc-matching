@@ -735,6 +735,9 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // requiredMotionGroup and summed in a second statement, nGroupChoice lowered by ANIM_PLAYER_PED first, a `const int32 &`
 // bound to the call, an unsigned local, and even pointer arithmetic with nGroupChoice as the pointer
 // (`&((char *)nGroupChoice)[call - 54]`): the call is the lea's base in all eight.
+// (mclose, 2026-11-13) Also the same byte: a `const AssocGroupId &` or an `AssocGroupId *` to nGroupChoice read in the
+// sum, and the sum stored through a reference to requiredMotionGroup (the reference-local lever that matched
+// 4e50e0's call order doesn't reach a commute sort).
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;

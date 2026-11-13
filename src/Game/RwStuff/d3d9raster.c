@@ -954,7 +954,11 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
    on, where cl has it in edx outside the loop (and so dl/cl swapped for the cube byte), and it reads the target's
    parent through ebx before copying the target to ebp, where cl copies first. Tried for those: the comparison the other
    way round, a parent local, for, if/do-while, break forms, a local for the target, an extension pointer per raster and
-   the camera test as == (all the same or worse). Earlier (gp3e, n5a): statement generators, srcRect first */
+   the camera test as == (all the same or worse). Earlier (gp3e, n5a): statement generators, srcRect first
+   (mclose, 2026-11-13) The SDK's own d3d9raster.obj (VC6, helpers/sdk/sdkobj/rwcore) reads the target's parent
+   through ebx before the copy to ebp, as the original does, and copies the source's top raster to edx after the first
+   loop, as ours does. It only shows how this structure compiles under VC6; it doesn't settle cl 13's choices.
+   Masked diff: 6 instructions, all in those two places (and the loop's alignment nop that follows). */
 static RwBool
 rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
 {
