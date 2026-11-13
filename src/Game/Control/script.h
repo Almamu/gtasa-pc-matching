@@ -777,6 +777,13 @@ inline Int32 CTheScripts::ReadInt32FromScript(UInt8 *&PC)
     return NewVar;
 }
 
+inline UInt16 CTheScripts::ReadUInt16FromScript(UInt8 *&PC)
+{
+    UInt16 NewVar = *(UInt16 *)PC;
+    PC += 2;
+    return NewVar;
+}
+
 inline Int16 CTheScripts::ReadInt16FromScript(UInt8 *&PC)
 {
     Int16 NewVar;
@@ -790,13 +797,6 @@ inline Int8 CTheScripts::ReadInt8FromScript(UInt8 *&PC)
     Int8 OneByte = *(Int8 *)PC;
     PC += 1;
     return OneByte;
-}
-
-inline UInt16 CTheScripts::ReadUInt16FromScript(UInt8 *&PC)
-{
-    UInt16 NewVar = *(UInt16 *)PC;
-    PC += 2;
-    return NewVar;
 }
 
 extern Int32 ScriptParams[32];

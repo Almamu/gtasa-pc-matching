@@ -34,6 +34,7 @@ _Z6DoFadev,__placed_f53e600,0
 _Z7TheGamev,__placed_f53df10,0
 _ZN8CCredits6RenderEv,__placed_f53d5b0,0
 _drawMenu,__placed_f53e530,0
+_sub_53D490,__placed_f53d490,0
 _sub_53D4A0,__placed_f53d4a0,0
 _sub_53D4B0,__placed_f53d4b0,0
 _sub_53D4C0,__placed_f53d4c0,0
@@ -48,6 +49,7 @@ _sub_53D580,__placed_f53d580,0
 _sub_53D590,__placed_f53d590,0
 _sub_53D5A0,__placed_f53d5a0,0
 _sub_53D680,__placed_f53d680,0
+_sub_53D830,__placed_f53d830,0
 _sub_53DEC0,__placed_f53dec0,0
 _sub_53E5C0,__placed_f53e5c0,0
 _sub_53E5E0,__placed_f53e5e0,0
@@ -129,6 +131,8 @@ loc_53ebe4,__placed_f53e920,708
 loc_53ec09,__placed_f53e920,745
 loc_53ecd6,__placed_f53ec10,198
 loc_53ecdc,__placed_f53ec10,204
+nullsub_125,__placed_f856440,0
+nullsub_126,__placed_f856450,0
 nullsub_329,__placed_f53e160,0
 psEvent_xlat_table,__placed_f53ec10,248
 sub_53e8d0,__placed_f53e8d0,0
@@ -138,3 +142,5 @@ sub_84e070,__placed_f84e070,0
 sub_84e090,__placed_f84e090,0
 sub_84e0b0,__placed_f84e0b0,0
 sub_84e0d0,__placed_f84e0d0,0
+sub_84e0f0,__placed_f84e0f0,0
+sub_84e100,__placed_f84e100,0

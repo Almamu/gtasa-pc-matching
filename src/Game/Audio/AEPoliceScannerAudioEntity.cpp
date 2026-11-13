@@ -128,6 +128,9 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayT
 // Tried (n4a): a return for each break (all 8), WAITING_TO_PLAY in four forms with the last case in seven (Finished
 // first, with && or nested, an early return or break, the time test inverted), and all 24 case orders with two last-
 // case forms. With Finished first, WAITING_TO_PLAY's copy survives instead (111 bytes).
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change (3).
 void CAEPoliceScannerAudioEntity::Service()
 {
     if (TheCamera.m_WideScreenOn)

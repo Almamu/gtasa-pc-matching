@@ -36,6 +36,7 @@ name,label
 ?m_aBoxes@CAudioZones@@2PAVCAudioBox@@A,unk_b6dcd0
 ?m_aSpheres@CAudioZones@@2PAVCAudioSphere@@A,unk_b6eba8
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+__local_src_Game_Audio_AEAmbienceTrackManager__$Ed[?AEAmbienceTrackManager@@3VCAEAmbienceTrackManager@@A],nullsub_116
 __local_src_Game_Audio_AEAmbienceTrackManager__GAME_ACCELERATION_CONST,unk_b5f88c
 __local_src_Game_Audio_AEAmbienceTrackManager__GAME_VELOCITY_CONST,unk_b5f894
 __local_src_Game_Audio_AEAmbienceTrackManager__G_fGravity,unk_b5f890

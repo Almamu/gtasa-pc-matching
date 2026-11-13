@@ -216,18 +216,12 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
     // PC has no branch for TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE, where Android reads the pad and does nothing
 }
 
-#ifdef NONMATCHING
 // The vehicle the camera has to keep clear of, while the ped is at or in it. PC tests the types one by one in this
-// order, where Android has a switch
-// Draft: the tests and both returns are the original's, but the original lays out the `return NULL` right after the
-// last test and `return m_pTargetVehicle` after it, where cl puts the vehicle's return first and ends the chain with a
-// `jne`; with `||`, `&&`/`!=`, a result variable, a `?:`, separate `if`s and early returns it stayed 2 bytes long
-// Also unchanged (2026-11-11): the null tests as an early return with a != chain or !(== chain) returning NULL, and
-// else/return NULL inside the outer if.
-// Also tried (2026-11-11 p2e): an else-if chain of returns (with or without a final else), if/else returns at both
-// levels, `if (!(...)) return NULL;` before the vehicle's return, a flag set in the chain, and a switch (a search tree).
+// order, where Android has a switch; a flag set by the tests and checked once gives the original's layout (the
+// `return NULL` right after the last test, the vehicle's return after it)
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
+    bool bAvoid = false;
     if (m_pTargetVehicle && GetSubTask())
     {
         const int nSubTaskType = GetSubTask()->GetTaskType();
@@ -243,14 +237,16 @@ CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_GET_IN ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE ||
-            nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_ALIGN ||
+            nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE ||
+            nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_ALIGN ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER)
-            return m_pTargetVehicle;
+            bAvoid = true;
     }
-    return NULL;
+    if (!bAvoid)
+        return NULL;
+    return m_pTargetVehicle;
 }
-#endif
 
 bool CTaskComplexEnterCar::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
@@ -509,6 +505,13 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (orret, 2026-11-12) Splitting the unhealthy-vehicle `||` early return into two (else-if) returns is 440 normalised
+// instructions off (from 54); valued-locals probes 1-8 change nothing. gen.py's greedy found one gain, the
+// GO_TO_CAR_DOOR case storing m_vTargetDoorPos before m_iTargetDoor (54 -> 29, 68 -> 53 bytes): it fixes the
+// eax/ecx/edx rotation through most later blocks, but the original stores the door first there, so it isn't the source;
+// the rotation depends on something before 0x261. The FINISHED cross-jump (je 63eb5b against 63f89c) is the same
+// rotation: its stub loads [esp+74h] into eax here and edx in the original. A CVector local (or CVector(...)) for the
+// door position scores the same 29 instructions, but copies through more registers and shifts everything after it.
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
 // CTaskComplexGoToCarDoorAndStandStill::HasAchievedDoor's out-of-line copy (63a0d0), which only it emits. Its own asm
 // stays linked.
@@ -3361,6 +3364,15 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: reading m_bopStartTime before StartBopping (23 normalised instructions
+// against 48) and setting m_isArmBopActive before BlendAnimation (37) score closer, but the first changes meaning and
+// the original stores the flag after the call.
+// (gp3a, 2026-11-12) On current main this draft is 52 normalised instructions off, not just the register swap below:
+// `canDoArmBop = true;` set at the top of the car arm and in an `else` (declared without a value) brings it back to the
+// 16 of the ebx/ebp swap (not kept, as it isn't natural). Also tried: Android's single initialisation split, the
+// non-car test first, and statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm
+// swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes).
 // Compiled in the matching build too, though it's a draft: it's what emits the file's copies of
 // CVehicleAnimGroup::UseTruckDriveAnims and CVehicleAnimGroupData::UseTruckDriveAnims (639fb0, 639fe0). Its asm stays
 // what's linked.

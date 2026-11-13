@@ -2628,7 +2628,15 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
 const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
 const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.05f;
 
-// The flow is the original's, and the function is one byte short of it, but three things differ:
+// (andr, 2026-11-12) Android's own text scored 203 normalised instructions off (373 with stack offsets) against this
+// draft's 323 (362); 2118 bytes differed. Now Android's text with PC's m_pTowingVehicle test (in Android's
+// default-first form), the `MAX(0.0f, ...)` order and the divide before the multiply: 194 (365), 2680 bytes. Almost all
+// of the gain is the first bullet below: the empty-bodied test cl compiled in full (an inlined DotProduct, ~65
+// instructions the original doesn't have) is gone, and Android's dead MagnitudeSqr() stands in its place; with the
+// empty test back it is 325. So fewer instructions differ but more stack offsets do. Statement generators (all safe
+// ones, then swap/move greedy): the only gains (170) move the m_pNOCollisionVehicle store above GenerateDamageEvent,
+// which the asm has after the call.
+// The flow is the original's (the old draft was one byte short of it), but three things differ:
 // - The last arm of the player's hit-speed choice: after fHitSpeed, PC tests fVehicleSpeedSqr > 0.1f * 0.1f,
 //   fHitSpeed < 0.1f and DotProduct(the vehicle's right, the ped's forward) < 0.0f, calling DotProduct out of line,
 //   and then stores ebx (&pVehicle->m_vecMoveSpeed) into cornerAngle's stack slot, which nothing reads afterwards.
@@ -2654,11 +2662,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
             {
                 CVehicle *pVehicle = (CVehicle *)ped.GetDamageEntity();
                 float fVehicleSpeedSqr = pVehicle->m_vecMoveSpeed.MagnitudeSqr();
-                float fMinVel;
+                float fMinVel = ms_fMinVelToDamagePedSqr;
                 if (pVehicle->m_pTowingVehicle)
                     fMinVel = ms_fTrailerMinVelToDamagePedSqr;
-                else
-                    fMinVel = ms_fMinVelToDamagePedSqr;
 
                 if (pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN && pVehicle->m_nPhysicalFlags.bInfiniteMass &&
                     ped.GetIsStuck() && ped.GetIsStanding() && !ped.m_pGroundPhysical && fVehicleSpeedSqr > 0.0001f)
@@ -2702,12 +2708,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
                         else
                         {
                             fHitSpeed = DotProduct(pVehicle->GetMatrix().GetRight(), pVehicle->m_vecMoveSpeed);
-                            // PC's has this test, and its body stores &pVehicle->m_vecMoveSpeed in a stack slot that
-                            // nothing reads (see the comment above the function)
-                            if (fVehicleSpeedSqr > 0.1f * 0.1f && fHitSpeed < 0.1f &&
-                                DotProduct(pVehicle->GetMatrix().GetRight(), ped.GetMatrix().GetForward()) < 0.0f)
-                            {
-                            }
+                            // Android's dead read. PC tests fVehicleSpeedSqr > 0.1f * 0.1f, fHitSpeed < 0.1f and the
+                            // vehicle's right against the ped's forward here (see the comment above the function)
+                            pVehicle->m_vecMoveSpeed.MagnitudeSqr();
                         }
 
                         if (fHitSpeed > 0.1f)
@@ -3451,6 +3454,12 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
 // pushes esi and edi after the switch's range test, giving the out-of-range case an epilogue of its own, where the
 // original pushes them first and shares the end. Tried: default: break, the cop test as an early break, bAdded set in a
 // statement of its own.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change (46).
+// (md1, 2026-11-12) The constructor's cost78 stays 108 (early 50 here, 99 in CloneEditable) with its members set in the
+// initialiser list or the `-1` test on the parameter rather than the member; the original calls Hate's constructor
+// (420e70) out of line too, as cl does (weighted 107 and 170), so only BadlyLit's site differs.
 bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iAcquaintanceType, CPed *pAcquaintancePed)
 {
     bool bAdded = false;

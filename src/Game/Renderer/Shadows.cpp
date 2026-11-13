@@ -718,6 +718,14 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 {
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: DisplacementY worked out after ShadowPos.x's sum scores 12 against 19 in
+// the batch, but in place it is 104 bytes against 45 (it reads the sun vector in another order).
+// (gp3a, 2026-11-12) Also tried: every order of the seven ShadowPos/Displacement statements that keeps their
+// dependencies and x before y (154), each displacement sum as +=, p = p + d, p = d + p or bracketed, and
+// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
+// callee, accessor subsets, 1-7 valued-local probes): none closer. Working out DisplacementY first scores closer by
+// instruction count but reads the sun vector's y before its x, which the original doesn't.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTimeCycle::GetPoleShadowStrength (706c80)
 // for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // PC starts with sub_70f9b0, which Android doesn't have. 45 bytes from the original, all scheduling: the original adds
@@ -816,6 +824,10 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
         RwIm3DVertexSetPos(&pVertex[N], (float)(VX), (float)(VY), Z + 0.06f);                                          \
     }
 
+// (gpl2, 2026-11-12) 80 differing instructions (nd.py), all in WATER_SHADOW_VERTEX: the original multiplies each dot
+// product's y term first, then x, then z. 2, 3 or 6-8 valued locals at the top take it from 1121 bytes to 786 but to 91
+// instructions; DotProduct's arguments swapped in U, V or both, U and/or V written straight into the setters, a CVector
+// local for the difference, and the dot products written out (xyz or yxz, bracketed or not) are all far worse.
 // PC has no skipDraw or useFullAlpha: renderAdditive isn't read, every shadow is drawn and the list is always emptied.
 // It adds a pass that draws each shadow stored OnWater onto the water's waves, in 2 by 2 quads
 void CShadows::RenderStoredShadows(bool renderAdditive)
@@ -1197,6 +1209,12 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) 488 -> 229 bytes (28 -> 14 normalised instructions): the second of the three cut points that
+// close an edge's loop (Points[] edges two and three) stores the list's y before its x, with the ++ on the x (meaning
+// unchanged). y first at the other two, either order at all three, the list lines before the texture ones or the step
+// on its own line are worse. Left: the slot pair (esp+48h/44h against 44h/40h), the [eax+edx] vs [edx+eax] order and
+// the fld st(1)/st(0) choice in the world transform. Splitting `!pColData || ... == 0` into two returns, dropping
+// returns, and gen.py's other generators (one greedy round from here) changed nothing else.
 // Android's, but for the normal's compressed z, PointsOnToList zeroed before InOrOut, and Distance tested before InOrOut
 // when closing each edge. 0x15 bytes short of the original (0x25 without the parentheses round Points[0]'s two sums), a
 // local placed 4 bytes higher (esp+48h against 44h) from +4a8, and the x87 code that interpolates a cut point: in the
@@ -1538,12 +1556,12 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                 pToTexture[PointsOnToList].y =
                                                     pFromTexture[0].y * Interp +
                                                     pFromTexture[PointsOnFromList - 1].y * (1.0f - Interp);
-                                                pToList[PointsOnToList].x =
-                                                    pFromList[0].x * Interp +
-                                                    pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
-                                                pToList[PointsOnToList++].y =
+                                                pToList[PointsOnToList].y =
                                                     pFromList[0].y * Interp +
                                                     pFromList[PointsOnFromList - 1].y * (1.0f - Interp);
+                                                pToList[PointsOnToList++].x =
+                                                    pFromList[0].x * Interp +
+                                                    pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
                                             }
 
                                             PointsOnFromList = PointsOnToList;

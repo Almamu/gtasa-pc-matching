@@ -137,8 +137,8 @@ bool CDate::operator==(const CDate &RhsDate) const
     return false;
 }
 
-void CDate::PopulateDateFields(const UInt8 &SecPara, const UInt8 &MinPara, const UInt8 &HourPara, const UInt8 &DayPara,
-                               const UInt8 &MonthPara, const short YearPara)
+void CDate::PopulateDateFields(const char &SecPara, const char &MinPara, const char &HourPara, const char &DayPara,
+                               const char &MonthPara, const short YearPara)
 {
     Sec = SecPara;
     Min = MinPara;

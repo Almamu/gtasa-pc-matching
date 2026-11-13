@@ -149,25 +149,9 @@ void CHud::Shutdown()
     CTxdStore::RemoveTxdSlot(hudTxdId);
 }
 
-#ifdef NONMATCHING
-// 12 bytes off (2026-11-11 p2e; was 158): the three float zeroings written right after the help-message memsets
-// get stored from eax, as in the original (anywhere else cl stores them from edx); left, cl zeroes eax before edx
-// and stores the odd-job offsets before the BigMessageInUse loop's rep stosd where the original stores them after
-// the counters' (tried every order of the three, the loops next to them, the other memsets moved up, chained
-// assignments, `= 0`). Older notes: with the counters declared float the stores went to eax, but the counters are
-// 16-bit and bytes (DrawMissionTimers); also tried a memset for CounterFlashTimer, one loop or two
-// Also tried (p3a, 2026-11-12): every placement of unk_baa468 and the odd-job pair (top, after OddJob2Timer, after the
-// counters) with the BigMessageInUse loop where Android has it or here: 12 bytes at best.
 void CHud::ReInitialise()
 {
     Int32 Counter;
-
-    memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
-    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
-    memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
-    unk_baa468 = 0.0f;
-    OddJob2XOffset = 0.0f;
-    OddJob2OffTimer = 0.0f;
 
     m_Wants_To_Draw_Hud = true;
     m_Wants_To_Draw_3dMarkers = true;
@@ -177,12 +161,16 @@ void CHud::ReInitialise()
     m_pLastZoneName = NULL;
     m_ZoneState = ZONE_OFF;
 
+    memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
+    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
+    memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
     m_HelpMessageQuick = 0;
     m_HelpMessageTimer = 0;
     m_HelpMessageState = 0;
     CHud__HelpMessageSound = false;
     statid = 0;
     unk_baa46c = 1000;
+    unk_baa468 = 0.0f;
     CHud__HelpMessagePermanence = false;
     CHud__HelpMessageDisplayTime = 1.0f;
     textBoxWidth = 200.0f;
@@ -219,6 +207,8 @@ void CHud::ReInitialise()
 
     OddJob2On = 0;
     OddJob2Timer = 0;
+    OddJob2XOffset = 0.0f;
+    OddJob2OffTimer = 0.0f;
 
     m_LastTimeEnergyLost = CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost;
     m_EnergyLostTimer = 0;
@@ -239,7 +229,6 @@ void CHud::ReInitialise()
     m_ClockState = 1;
     m_LastBreathTime = 0;
 }
-#endif
 
 void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
 {
@@ -1107,6 +1096,8 @@ void CHud::DrawWanted()
     }
 }
 
+// (gpl2, 2026-11-12) The weapon texture's suffix is "CROSSHAIR" in capitals (the original pushes 866c68, which holds
+// that); code unchanged, 58 bytes off.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTaskSimpleUseGun::GetSkipAim (588840) for
 // this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // 93 bytes off, same size. Branches 1 and 2 match but for the order of the stores of the third CRect (cl stores its right
@@ -1275,7 +1266,7 @@ void CHud::DrawCrossHairs()
 
                     if (pTxd)
                         pTexture = RwTexDictionaryFindHashNamedTexture(
-                            pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "crosshair"));
+                            pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "CROSSHAIR"));
                 }
             }
             else if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
@@ -1718,6 +1709,9 @@ void CHud::DrawVitalStats()
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) The GetEnterState `||` early return split into two ifs, the flash test nested, the two first
+// returns merged into one `||`, dropping returns, and greedy rounds of gen.py's generators changed nothing: 71
+// normalised instructions.
 // Close, but 0x6f0 bytes against 0x710: (1) the original evaluates the roll's two matrix reads, then constructs
 // verts, then does the fpatan from the spilled values, where cl constructs verts first (or, with the angle first, does
 // the fpatan before it); local copies of zz and zx put the matrix loads in the wrong place. (2) The original fills the
@@ -1968,6 +1962,10 @@ void CHud::DrawAreaName()
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // 43 bytes off. The instructions are the original's but some are scheduled differently: push ecx before or after the
 // fild of the screen width for SetScale's first argument, the cdq and the push of m_Message in the widescreen
 // PrintString, and the vital-stats branch's x (the parentheses round that x took it from 177 bytes to 43; a greedy
@@ -2240,6 +2238,9 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (gp3d, statement-level batch variants) The counter's display test turned round (`!= 1`, the text arm first) takes
+// it from 173 to 105 differing instructions (nd.py); no single sink, hoist, swap, move, tail or break/return variant
+// of that improves it further.
 void CHud::DrawMissionTimers()
 {
     char string[200];
@@ -2335,7 +2336,12 @@ void CHud::DrawMissionTimers()
 
                     float y = CounterY + HUD_Y(HUD_Y(20.0f) * i);
 
-                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterDisplayMethod == 1)
+                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterDisplayMethod != 1)
+                    {
+                        AsciiToGxtChar(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString, string);
+                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
+                    }
+                    else
                     {
                         Int16 value = atoi(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString);
 
@@ -2343,11 +2349,6 @@ void CHud::DrawMissionTimers()
                                                 HUD_X(61.0f), HUD_Y(9.0f), 100.0f * (value / 100.0f), 0, false, true,
                                                 HudColour.GetRGBA(CUserDisplay::OnscnTimer.CounterEntry[i].GetColourID()),
                                                 CRGBA(0, 0, 0, 0));
-                    }
-                    else
-                    {
-                        AsciiToGxtChar(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString, string);
-                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
                     }
 
                     if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterTextKey[0])
@@ -2365,6 +2366,8 @@ void CHud::DrawMissionTimers()
 // in ebx only for case ZONE_OFF of the first switch and in ebp from the second switch on (mov al, [x] / test al, al), and
 // takes edi for m_HelpMessageQuick's sum where the original has ebx; 0x20 bytes shorter. An early return instead of
 // the else, and the order of the case bodies, didn't change it
+// (na4, 2026-11-12) The flag tests follow from the zero's register alone: ebp has no byte form, so with 0 in ebp the
+// original can't compare a flag with it and loads it into al instead; getting cl to pick ebp for 0 is what's left
 void CHud::DrawHelpText()
 {
     if (m_HelpMessage[0])

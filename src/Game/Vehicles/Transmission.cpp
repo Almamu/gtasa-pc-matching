@@ -83,6 +83,11 @@ void cTransmission::DisplayGearRatios()
 }
 
 #ifdef NONMATCHING
+// (na5, 2026-11-12) A memory home for fMult is what gives `mov [esp + 30h], 3f800000h`: initialising it in its
+// declaration (`float fMult = 1.0f, fScale;`, without the later assignment) stores 1.0f there, but once, ahead of the
+// gear test, and loads it after the join (490 bytes, same as the other declaration orders). Also no change: double
+// literals for it or fCheat, assigned in each branch with float or double literals, before fCheat, two ifs on
+// nFasterCheat, the 1.0f set in an else arm; a switch is 483.
 // The structure is right, and the original's tail recursion comes out as a loop. What differs is only how fMult's 1.0f is
 // loaded: the original duplicates the load into each branch of the gear test, and in the one-gear and reverse branches
 // stores 1.0f into nFasterCheat's dead slot and loads it from there (mov [esp + 30h], imm / fld), where cl 13 loads the
@@ -91,6 +96,8 @@ void cTransmission::DisplayGearRatios()
 // The product keeps the original's order of factors only as one statement per factor (or fully parenthesised): cl
 // reorders a plain chain. Android's CLAMP, with the comparisons written constant first, gives the original's clamp.
 #define CLAMP(x, lo, hi) ((lo) > ((hi) < (x) ? (hi) : (x)) ? (lo) : ((hi) < (x) ? (hi) : (x)))
+// Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
+// (nr2/pg3.py): no change.
 float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,
                                                 float &fGearChangeCount, const float &v, float *pEngineRevs,
                                                 float *pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)

@@ -160,13 +160,6 @@ UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
     return FadeVal;
 }
 
-// Not under NONMATCHING, unlike the file's other drafts, so that cl sees its body: DrawRadarMask holds a loop counter in edx
-// across the call, which only works with the callee defined earlier in the file. It isn't linked, as it's still in asm.
-// The map's half matches. The radar's has the right operations and constants, but the original keeps the scale on the x87
-// stack for HUD_X(40.0f) after 0.5f * width, where this reloads or reorders it. Tried it in one expression and with locals.
-// Tried (n4a): centreX in every order and bracketing (0.5f * width, width * 0.5f, width / 2, HUD_X(40.0f) first or
-// last, in one statement, HUD_X(94.0f) written out at each use) and HUD_X spelled scale-first, (W * v) / 640 or W / 640
-// * v: cl gives the same code for all, 40 * scale before 0.5 * width (16 instructions).
 void CRadar::TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector2D &radarPt)
 {
     if (FrontEndMenuManager.DisplayingMap)
@@ -176,9 +169,8 @@ void CRadar::TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector
     }
     else
     {
-        float width = HUD_X(94.0f);
-        float centreX = 0.5f * width + HUD_X(40.0f);
-        screenPt.x = centreX + width * radarPt.x * 0.5f;
+        float centreX = (0.5f * HUD_X(94.0f)) + HUD_X(40.0f);
+        screenPt.x = centreX + HUD_X(94.0f) * radarPt.x * 0.5f;
         float height = HUD_Y(76.0f);
         float centreY = (RsGlobal.screenHeight - HUD_Y(104.0f)) + height * 0.5f;
         screenPt.y = centreY - height * radarPt.y * 0.5f;
@@ -310,14 +302,8 @@ bool8 CRadar::HasThisBlipBeenRevealed(int32 nIndex)
     return true;
 }
 
-#ifdef NONMATCHING
-// The groups and tables match. The original has `mov al, 1; ret` at the first case, and each group jumps back to it, where
-// here every `return true` goes to one copy at the end. Tried (gc7): each group ending in `return false;`, as
-// `if (force != n) return false; return true;`, either with a `default: return false;` in the second switch; the area
-// test turned round with the switches swapped, as an early return either way, and the first switch ending in its own
-// `return false;` with or without the `else`.
-// Tried (n4a): each of the three groups ending in break, return false, `if (force != n) return false; return true;` or
-// `if (force != n) break; return true;` (all 64 combinations): the shared return true stays at the end.
+// Android's `default: return false;` inside the interior switch (no return after the if/else) keeps the first case's
+// `return true` where the original has it, and each group's tests in one `||` stop cl turning the last into a setcc.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
     if (CGame::currArea == 0 && FindPlayerPed(-1)->GetAreaCode() == 0)
@@ -356,11 +342,9 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 54:
         case 55:
         case 63:
-            if (FrontEndMenuManager.m_field45[0] && force < 0)
+            if ((FrontEndMenuManager.m_field45[0] && force < 0) || force == 1)
                 return true;
-            if (force == 1)
-                return true;
-            break;
+            return false;
         case 8:
         case 12:
         case 13:
@@ -387,20 +371,15 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 60:
         case 61:
         case 62:
-            if (FrontEndMenuManager.m_field45[1] && force < 0)
+            if ((FrontEndMenuManager.m_field45[1] && force < 0) || force == 3)
                 return true;
-            if (force == 3)
-                return true;
-            break;
+            return false;
         default:
-            if (FrontEndMenuManager.m_field45[3] && force < 0)
+            if ((FrontEndMenuManager.m_field45[3] && force < 0) || force == 2)
                 return true;
-            if (force == 2)
-                return true;
-            break;
+            return false;
         }
     }
-
     else
     {
         switch (nIndex)
@@ -416,12 +395,11 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 44:
         case 52:
             return true;
+        default:
+            return false;
         }
     }
-
-    return false;
 }
-#endif
 
 void CRadar::ChangeBlipBrightness(int32 nIndex, int32 OnOrOff)
 {
@@ -957,10 +935,8 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     return rt;
 }
 
-#ifdef NONMATCHING
-// The same code as the original with other registers: it has pVerts in ebx, num in edi until the first clip and afterClip
-// spilled, where this has them in edi, edx and esi. The aligned frame comes from something 8-byte aligned: only an
-// alignment on radarCorners gave it here, so that's a guess. Both CVector2Ds are aligned in the original.
+// Two statements differ from Android's: prevClip is set before num's increment after the first clip, and the corners
+// are copied with pClipVerts[num++] where Android copies pClipVerts[i] and sets num = 4 after the loop
 int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
 {
     int32 i, j;
@@ -968,7 +944,7 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
     int32 num = 0;
     bool bInsideRadar[4];
     int32 prevClip = -1, beforeClip, afterClip;
-    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
+    CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
                                  CVector2D(-1.0f, -1.0f)};
 
     for (i = 0; i < 4; i++)
@@ -987,8 +963,8 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             beforeClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[before]);
             if (beforeClip != -1)
             {
-                num++;
                 prevClip = beforeClip;
+                num++;
             }
             afterClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[after]);
             if (afterClip != -1)
@@ -1032,14 +1008,12 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             (pVerts[0].x * a2 - pVerts[0].y) * (pVerts[1].x * a2 - pVerts[1].y) < 0.0f)
         {
             for (i = 0; i < 4; i++)
-                pClipVerts[i] = radarCorners[i];
-            num = 4;
+                pClipVerts[num++] = radarCorners[i];
         }
     }
 
     return num;
 }
-#endif
 
 void CRadar::CalculateCachedSinCos()
 {
@@ -1084,9 +1058,8 @@ void CRadar::CalculateCachedSinCos()
 
 void CRadar::DrawRadarMask()
 {
-    // FAKEMATCH (#916): the original's frame is aligned to 8 bytes, and this is the only way found to get that
-    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f),
-                                                      CVector2D(1.0f, -1.0f), CVector2D(-1.0f, -1.0f)};
+    CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f), CVector2D(1.0f, -1.0f),
+                                 CVector2D(-1.0f, -1.0f)};
     CVector2D screenPt[8];
     CVector2D radarPt;
     int32 i, j;

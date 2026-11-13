@@ -18,6 +18,13 @@
 #include "../Renderer/pointlights.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
+
+// Android's TimeCycle.h inline
+inline float CTimeCycle::GetLightsOnGroundBrightness()
+{
+    return m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f;
+}
+
 #define LIGHT_GREEN 0
 #define LIGHT_YELLOW 1
 #define LIGHT_RED 2
@@ -211,8 +218,7 @@ UInt8 CTrafficLights::LightForPeds()
 }
 
 // Android's without its MobileSettings test. What the asm shows besides: the facing test is a bool xor, all three point
-// light colours are MAX(50, c), the ground light multiplies by the brightness before the weather's (with no inline for
-// it, as the original reads it again for each colour), lightMult is a static (8a621c, in this file's data), and the
+// light colours are MAX(50, c), lightMult is a static (8a621c, in this file's data), and the
 // walk sign is an if chain on an int: a switch gives each case's temporaries slots of their own (0x60 more frame)
 void CTrafficLights::DisplayActualLight(CEntity *pEntity)
 {
@@ -302,12 +308,12 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
                 CShadows::StoreStaticShadow(
                     (UInt32)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors, 8.0f, 0.0f, 0.0f, -8.0f,
                     128,
-                    aTrafficLightColoursR[LightState] * CTimeCycle::m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f *
-                        CWeather::TrafficLightsBrightness / 8.0f,
-                    aTrafficLightColoursG[LightState] * CTimeCycle::m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f *
-                        CWeather::TrafficLightsBrightness / 8.0f,
-                    aTrafficLightColoursB[LightState] * CTimeCycle::m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f *
-                        CWeather::TrafficLightsBrightness / 8.0f,
+                    aTrafficLightColoursR[LightState] * CWeather::TrafficLightsBrightness *
+                        CTimeCycle::GetLightsOnGroundBrightness() / 8.0f,
+                    aTrafficLightColoursG[LightState] * CWeather::TrafficLightsBrightness *
+                        CTimeCycle::GetLightsOnGroundBrightness() / 8.0f,
+                    aTrafficLightColoursB[LightState] * CWeather::TrafficLightsBrightness *
+                        CTimeCycle::GetLightsOnGroundBrightness() / 8.0f,
                     12.0f, 1.0f, 40.0f, false, 0.0f);
             }
         }
@@ -385,10 +391,8 @@ Int32 CTrafficLights::FindTrafficLightTypeFromOrientation(float Orientation)
 
 float CTrafficLights::FindOrientationForTrafficLightType(CEntity *pEntity)
 {
-    // FAKEMATCH (#534): the local and the *= are what puts the fmul between add esp, 8 and pop edi
-    float Heading = CGeneral::GetATanOfXY(pEntity->GetMatrix().GetForward().x, pEntity->GetMatrix().GetForward().y);
-    Heading *= 180.0f / PI;
-    return Heading;
+    return ((180.0f / PI) *
+            (CGeneral::GetATanOfXY(pEntity->GetMatrix().GetForward().x, pEntity->GetMatrix().GetForward().y)));
 }
 
 Int32 CTrafficLights::FindTrafficLightType(CEntity *pEntity)

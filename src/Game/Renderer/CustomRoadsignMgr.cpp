@@ -555,6 +555,17 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (x87a, 2026-11-12) Not #2054's case: both operands of each add are already on the x87 stack (fld st(i); fadd st(j)),
+// not in memory, and the integer stores ahead of the switch are ordered differently too. Not tried further.
+// (tiny3, 2026-11-12) The x87 stack holds the same values in the same slots as the original's at the join after the
+// switch; only which operand of each add is copied (fld) differs, so the family is cl's commutative operand order,
+// like FightHitCar's (61d0b0) products. Not worked further.
+// Also tried (gp3b, 2026-11-12, batch variants, ~400 compiled): every gen.py generator with a 3-round greedy
+// (break/return, else forms, arm flips, sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round every
+// call of each callee, case splits, 1-8 valued-locals probes): no variant below 13 normalised instructions. With every
+// combination of: the adds as `+=` per component or `trans.c + v.c` (37+), as CVector `+=` (30), trans before the loop
+// (worse) or first in the body (16), trans set member by member, the scale written as `fRsWidth * SCALE_X`, the scale
+// multiplies after the adds: none better.
 // Same size, registers and layout as the original; only the x87 operand order of the translation's adds differs. Where
 // both values are on the FPU stack, the original copies the vertex value and adds trans (fld st(2) / fadd st(2) for
 // x: vertex + trans), and this copies trans and adds the vertex (fld st(1) / fadd st(3)). The order of RwV3dAdd's

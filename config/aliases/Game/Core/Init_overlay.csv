@@ -244,7 +244,7 @@ name,label
 ?g_interiorMan@@3VInteriorManager_c@@A,g_interiorMan
 ?g_procObjMan@@3VProcObjectMan_c@@A,g_procObjMan
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
-?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?g_waterCreatureMan@@3VWaterCreatureManager_c@@A,g_waterCreatureMan
 ?ifpFilesAllocated@@3HA,_ifpFilesAllocated
 ?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38

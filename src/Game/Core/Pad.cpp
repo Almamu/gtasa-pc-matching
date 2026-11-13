@@ -17,6 +17,16 @@
 
 CPad Pads[2];
 
+inline bool CMousePointerStateHelper::GetLeftAndRightInverted()
+{
+    return m_bLeftAndRightInverted;
+}
+
+inline bool CMousePointerStateHelper::GetUpAndDownInverted()
+{
+    return m_bUpAndDownInverted;
+}
+
 inline CPad::~CPad()
 {
 }
@@ -1278,9 +1288,9 @@ void CPad::UpdateMouse()
     int32 ySign = 1;
     if (!FrontEndMenuManager.m_field5c)
     {
-        if (MousePointerStateHelper.m_bUpAndDownInverted)
+        if (MousePointerStateHelper.GetUpAndDownInverted())
             ySign = -1;
-        if (MousePointerStateHelper.m_bLeftAndRightInverted)
+        if (MousePointerStateHelper.GetLeftAndRightInverted())
             xSign = -1;
     }
 

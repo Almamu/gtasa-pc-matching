@@ -72,6 +72,7 @@ public:
     void PlayerHasJustAttackedSomeone();
     void PlayerWantsToAttack();
     CPed *FindPedToAttack();
+    bool MovementDisabledBecauseOfTargeting();
     float FindTargetPriority(CEntity *pTarget);
     bool DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon);
     void EvaluateTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
@@ -91,7 +92,7 @@ public:
     void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
     CPad *GetPadFromPlayer();
-    bool CanPlayerStartMission();
+    Bool8 CanPlayerStartMission();
     void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();

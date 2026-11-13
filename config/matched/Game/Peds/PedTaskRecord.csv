@@ -14,7 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 608540,src/Game/Peds/PedTaskRecord.cpp,?GetVacantSlot@CPedScriptedTaskRecord@@SAHXZ,matching,64,90,,,,
 608580,src/Game/Peds/PedTaskRecord.cpp,?GetRecordAssociatedWithEvent@CPedScriptedTaskRecord@@SAPAVCPedScriptedTaskRecordData@@PAVCEventScriptCommand@@@Z,matching,48,90,,,,
 6085b0,src/Game/Peds/PedTaskRecord.cpp,?GetRecordAssociatedWithTask@CPedScriptedTaskRecord@@SAPAVCPedScriptedTaskRecordData@@PAVCTask@@@Z,matching,48,90,,,,
-6085e0,src/Game/Peds/PedTaskRecord.cpp,?Process@CPedScriptedTaskRecord@@SAXXZ,nonmatching,304,90,,,,
+6085e0,src/Game/Peds/PedTaskRecord.cpp,?Process@CPedScriptedTaskRecord@@SAXXZ,matching,304,90,,,,
 608710,src/Game/Peds/PedTaskRecord.cpp,?GetStatus@CPedScriptedTaskRecord@@SAHPBVCPed@@H@Z,matching,64,90,,,,
 608750,src/Game/Peds/PedTaskRecord.cpp,?GetStatus@CPedScriptedTaskRecord@@SAHPBVCPed@@@Z,matching,48,90,,,,
 8515c0,src/Game/Peds/PedTaskRecord.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

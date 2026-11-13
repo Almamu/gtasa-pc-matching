@@ -423,6 +423,6 @@ inline uint32 RpGeometryGetNum2dEffects(RpGeometry *pGeom)
 
 inline C2dEffect *RpGeometryGet2dEffect(RpGeometry *pGeom, uint32 index)
 {
-    uint8 *pData = *RWPLUGINOFFSET(uint8 *, pGeom, g2dEffectPluginOffset);
-    return &((C2dEffect *)(pData + 4))[index];
+    C2dEffect *pEffects = (C2dEffect *)(*RWPLUGINOFFSET(uint8 *, pGeom, g2dEffectPluginOffset) + 4);
+    return &pEffects[index];
 }

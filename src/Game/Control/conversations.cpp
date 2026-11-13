@@ -1083,11 +1083,10 @@ float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &en
     return TotalDist_Time;
 }
 
-#ifdef NONMATCHING
-// 815 bytes differ, all from the bend's arm on: the original works out both sides of the blend before multiplying either,
-// keeps BendInter on the x87 stack and puts some temporaries in other slots. Writing the two terms of resultCoor the other
-// way round gives the bend's instructions but still other slots (619 bytes). Unused locals and the order of declarations
-// change nothing. The stores of 0 to StraightDist1 and StraightDist2 come at the end of the last arm, as here.
+// The blends are written with the b term first (`B * t + A * (1 - t)`), as cl evaluates operator+'s right operand first
+// and the original works out the (1 - t) product first, and the bend arm's two sides go to CoorsOnLine1 and CoorsOnLine2
+// before the blend, which is why they're function-scope locals. The brackets round CalcCorrectedDist's first argument
+// place the call's argument pop and resultCoor's pointer load as the original schedules them (tiny6)
 void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors, const CVector &startDir,
                              const CVector &endDir, float Time, Int32 TraverselTimeInMillis, CVector &resultCoor,
                              CVector &resultSpeed)
@@ -1132,8 +1131,9 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
             CVector BendStartCoors = startDir * StraightDist1 + startCoors;
             CVector BendEndCoors = endCoors - endDir * StraightDist2;
 
-            resultCoor = (BendStartCoors + startDir * BendInter * BendDistOneSegment) * (1.0f - BendInter) +
-                         (BendEndCoors - endDir * (1.0f - BendInter) * BendDistOneSegment) * BendInter;
+            CoorsOnLine1 = BendStartCoors + startDir * BendInter * BendDistOneSegment;
+            CoorsOnLine2 = BendEndCoors - endDir * (1.0f - BendInter) * BendDistOneSegment;
+            resultCoor = CoorsOnLine2 * BendInter + CoorsOnLine1 * (1.0f - BendInter);
         }
         else
         {
@@ -1145,12 +1145,12 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
         BendDist = (startCoors - endCoors).Magnitude2D();
         BendDist_Time = BendDist / (1.0f - SpeedVariation);
 
-        CurrentDist_Time = CalcCorrectedDist(Time * BendDist_Time, BendDist_Time, SpeedVariation, &Interpol);
+        CurrentDist_Time = CalcCorrectedDist((Time * BendDist_Time), BendDist_Time, SpeedVariation, &Interpol);
 
         CoorsOnLine1 = startDir * CurrentDist_Time + startCoors;
         CoorsOnLine2 = endDir * (CurrentDist_Time - BendDist) + endCoors;
 
-        resultCoor = CoorsOnLine1 * (1.0f - Interpol) + CoorsOnLine2 * Interpol;
+        resultCoor = CoorsOnLine2 * Interpol + CoorsOnLine1 * (1.0f - Interpol);
         StraightDist2 = 0.0f;
         StraightDist1 = 0.0f;
     }
@@ -1161,7 +1161,6 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
                     (TraverselTimeInMillis * 0.001f);
     resultSpeed.z = 0.0f;
 }
-#endif
 
 float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariation, float *pInterPol)
 {
@@ -1177,11 +1176,12 @@ float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariatio
     }
     else
     {
-        // FAKEMATCH (#1594): the original works out *pInterPol first, and Total / TWOPI as one factor; the order of the
-        // sine term's factors is the one that gave it
+        // PC sets *pInterPol first (stored before the sine; Android's order is 83 bytes off), and the original
+        // multiplies Total by 1/2pi before SpeedVariation: cl moves a constant factor of an ungrouped product chain to
+        // the end, so Total / TWOPI was grouped in the source (#1594)
         *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
         CorrectedDist = AverageSpeed * Current;
-        CorrectedDist += SpeedVariation * (Total / TWOPI) * CMaths::Sin(Current / Total * TWOPI);
+        CorrectedDist += (Total / TWOPI) * SpeedVariation * CMaths::Sin(Current * TWOPI / Total);
     }
 
     return CorrectedDist;

@@ -351,7 +351,7 @@ public:
     }
     int8 GetCurrentMove() const { return m_nCurrentMove; }
     // Android's inlines; Events.cpp has their out-of-line copies (4abda0, 4abdc0, 4abdf0), which ComputeDamageAnim calls.
-    // GetNoHitFallFlagSet stays declared only: as an inline, ComputeDamageAnim's draft inlines it, where the original calls it
+    // GetNoHitFallFlagSet is defined inline in Events.cpp, the one file that uses it
     AssocGroupId GetAnimGroup()
     {
         return m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup;
@@ -479,7 +479,9 @@ public:
     bool GetIsReloading() const { return m_nLastCommand == GCOMMAND_RELOAD && m_pAnim; }
     CAnimBlendAssociation *GetAnim() { return m_pAnim; }
     bool GetIsFinished() const { return m_bIsFinished; }
-    bool IsLineOfSightBlocked() { return m_bBlockedLOS; }
+    // a byte as on Android's bool, but its copy (61c250) returns it as it is, and CTaskSimpleGunControl::ProcessPed
+    // turns it into a bool
+    bool8 IsLineOfSightBlocked() { return m_bBlockedLOS; }
     void StartCountDown(uint8 nNumIdleFrames, bool bMax);
     void ClearAnim(CPed *pPed);
     static bool RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt);

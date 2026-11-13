@@ -183,6 +183,15 @@ void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNod
 }
 
 #ifdef NONMATCHING
+// inl2 (2026-11-12, inline cost): PossiblyAddThisNode's early cost (83) moves with nothing tried (Android's `>`, nested
+// or early-return bodies, a pList local in AddNodeToList, `&aDistList[0]`, `&pCurrentNode[-40]`, `(Int16)` arguments),
+// so only the sites' weight (55/56 against inlT 74) can keep it a call. Of 144 loop-form combinations (the node clear,
+// the sector and aDistList loops as for/while/do, the search's outer while/for(;;)/do and inner for/while) and the
+// Done/break forms, only these lift every site to 74 or more: all three loops ahead of the search written as `while`
+// (91/111; the function goes from 583 normalised instructions off to 47), but the node-clear loop as a while doubles
+// AdvanceCurrentScanCode's weight (38 to 78) and it's called where the original inlines it; any form that leaves
+// AdvanceCurrentScanCode at 38 keeps four or more sites at 64. A loop condition `pCurrentNode && !Done` with the
+// sites in an `else` reaches 74/87 too, but makes Done a real flag where the original threads the break.
 // Differs in block layout and register allocation (0x72f bytes against 0x740), and cl inlines PossiblyAddThisNode
 // where the original calls it (`#pragma auto_inline(off)` around PossiblyAddThisNode stops that, and leaves only the
 // rest): the original jumps from the StartX/TargetX test to one `return false` at the end, which the exhausted search

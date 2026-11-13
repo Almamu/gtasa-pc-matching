@@ -1,12 +1,7 @@
-// FAKEMATCH (#1600): with this many declarations ahead of the includes, ReadIniFile's loads come out in
-// the original's registers; the count that works changes with the headers, as with Stats.cpp's #1259
+// FAKEMATCH (#1600): with this many declarations ahead of the includes, LoadHandlingData's two reloads come out in
+// the original's registers. They follow the symbol number of its "DATA" literal mod 64 (first seen there): 27 more
+// symbols ahead of it or 28 fewer still match (ReadIniFile no longer depends on it; docs/symptoms/2026-11-12-1349-*)
 struct R0; struct R1; struct R2; struct R3; struct R4;
-struct R5; struct R6; struct R7; struct R8; struct R9;
-struct R10; struct R11; struct R12; struct R13; struct R14;
-struct R15; struct R16; struct R17; struct R18; struct R19;
-struct R20; struct R21; struct R22; struct R23; struct R24;
-struct R25; struct R26; struct R27; struct R28; struct R29;
-struct R30; struct R31; struct R32;
 #include "Game.h"
 #include "Camera.h"
 #include "General.h"
@@ -1351,7 +1346,7 @@ void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
 void CPopulation::LoadPedGroups()
 {
     int32 fd;
-    UInt8 line[1024];  // FAKEMATCH (#1003): unsigned, for the original's ja and jbe on the characters
+    char line[1024];
     char modelname[256];
     int32 start, end;
     int32 pedgrp, i, pedsingroup;
@@ -1362,7 +1357,7 @@ void CPopulation::LoadPedGroups()
     CFileMgr::ChangeDir("\\");
 
     pedgrp = 0;
-    while (CFileMgr::ReadLine(fd, (char *)line, sizeof(line)))
+    while (CFileMgr::ReadLine(fd, line, sizeof(line)))
     {
         pedsingroup = 0;
         bool bIsAGroup = false;
@@ -1377,6 +1372,7 @@ void CPopulation::LoadPedGroups()
         start = 0;
         for (i = 0; i < 21; i++)
         {
+            // the blank test before the zero test, where Android tests the zero first (48 and 241 bytes off that way)
             while (line[start] <= ' ' && line[start] != '\0')
                 start++;
 
@@ -1390,7 +1386,7 @@ void CPopulation::LoadPedGroups()
             if (start == end)
                 break;
 
-            strncpy(modelname, (char *)&line[start], end - start);
+            strncpy(modelname, &line[start], end - start);
             modelname[end - start] = '\0';
 
             Int32 MI;
@@ -1419,7 +1415,7 @@ void CPopulation::LoadPedGroups()
 
 void CPopulation::LoadCarGroups()
 {
-    UInt8 line[1024];  // FAKEMATCH (#1003): unsigned, for the original's ja and jbe on the characters
+    char line[1024];
     char modelname[256];
     int32 start, end;
     // i before carsingroup: mem2reg then promotes carsingroup first, and arm64 gets the original's loop phi order
@@ -1432,7 +1428,7 @@ void CPopulation::LoadCarGroups()
     CFileMgr::ChangeDir("\\");
 
     cargrp = 0;
-    while (CFileMgr::ReadLine(fd, (char *)line, sizeof(line)))
+    while (CFileMgr::ReadLine(fd, line, sizeof(line)))
     {
         carsingroup = 0;
         for (i = 0; line[i] != '\n'; i++)
@@ -1445,6 +1441,7 @@ void CPopulation::LoadCarGroups()
         start = 0;
         for (i = 0; i < 23; i++)
         {
+            // the blank test before the zero test, where Android tests the zero first (48 and 241 bytes off that way)
             while (line[start] <= ' ' && line[start] != '\0')
                 start++;
 
@@ -1458,7 +1455,7 @@ void CPopulation::LoadCarGroups()
             if (start == end)
                 break;
 
-            strncpy(modelname, (char *)&line[start], end - start);
+            strncpy(modelname, &line[start], end - start);
             modelname[end - start] = '\0';
 
             Int32 MI;
@@ -1487,8 +1484,8 @@ void CPopulation::LoadCarGroups()
 // GetHitLevel and GetHitSound sit before LoadMeleeData, which calls them
 uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
 {
-    // the first character is read once, unsigned: the original zero-extends it for the multi-character compares
-    uint8 FirstChar = pString[0];
+    // the first character is read once: the original zero-extends it for the multi-character compares
+    char FirstChar = pString[0];
 
     if (FirstChar == 'H')
         return MHIT_LEVEL_HIGH;

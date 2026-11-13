@@ -61,6 +61,12 @@
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
+// Android's Ped.h inline
+inline bool CPed::IsWearingGoggles()
+{
+    return m_pGogglesClump != NULL;
+}
+
 // Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
 class CDecisionMakerTypes
 {
@@ -795,8 +801,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 
         if (ScriptParams[1])
         {
-            // Android's IsWearingGoggles(): declaring it in Ped.h moves CTrain::AddNearbyPedAsRandomPassenger's frame
-            if (pPed->m_pGogglesClump != NULL)
+            if (pPed->IsWearingGoggles())
             {
                 if (pPed->GetPedIntelligence()->GetTaskPrimary() == NULL)
                 {

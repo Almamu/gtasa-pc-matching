@@ -13,6 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 677ed0,src/Game/Task/TaskJumpFall.cpp,?HasPedFoundEdge@CTaskSimpleJump@@QBEPAVCEntity@@XZ,matching,16,90,,,,
 677ee0,src/Game/Task/TaskJumpFall.cpp,?WasInvalidClimb@CTaskSimpleClimb@@QAE_NXZ,matching,16,90,,,,
 677f10,src/Game/Task/TaskJumpFall.cpp,?ClearPedStuck@CPedStuckChecker@@QAEXXZ,matching,16,90,,,,
+677f20,src/Game/Task/TaskJumpFall.cpp,?ClearPedStuckInAir@CPedIntelligence@@QAEXXZ,matching,32,90,,,,
 677f40,src/Game/Task/TaskJumpFall.cpp,?GetDamageTime@CEventDamage@@QBEIXZ,matching,16,90,,,,
 677f50,src/Game/Task/TaskJumpFall.cpp,??0CTaskSimpleGetUp@@QAE@XZ,matching,32,90,,,,
 677f70,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskSimpleGetUp@@UBEHXZ,matching,16,90,,,,

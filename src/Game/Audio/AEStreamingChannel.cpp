@@ -512,11 +512,10 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
     return 0;
 }
 
-#ifdef NONMATCHING
-// Only the layout differs: the original has the starved arm fall into the slot's refill, which ends the function, and
-// puts the silenced, switching and finishing arms after that epilogue, each jumping back to the refill. Here the arms
-// stay in source order and the starved arm jumps over them. A nested if/else, early returns, the starved test the other
-// way round, a switch on the status and a copy of the refill in each arm (to be tail-merged) all kept it
+// The starved arm falls into the slot's refill and the other arms sit after the refill's epilogue, jumping back to it:
+// the original tests the status once more, through a flag the starved arm sets, before the other arms (an else-if chain
+// keeps them in source order with the refill after them, 102 instructions off; a second `m_trackStatus` test is kept
+// as a compare). The slot is unsigned (movzx).
 void CAEStreamingChannel::Service()
 {
     unsigned long read;
@@ -557,13 +556,15 @@ void CAEStreamingChannel::Service()
 
     DWORD playPos;
     m_pDirectSoundBuffer->GetCurrentPosition(&playPos, NULL);
-    char playSlot = (char)(playPos / 0x60000);
+    UInt8 playSlot = (UInt8)(playPos / 0x60000);
 
     if (playSlot == m_lastSlot)
         return;
 
+    bool bStarved = false;
     if (m_trackStatus == STREAM_STATUS_STARVED)
     {
+        bStarved = true;
         if (m_bShouldStop)
         {
             m_pDirectSoundBuffer->Stop();
@@ -574,38 +575,41 @@ void CAEStreamingChannel::Service()
         read = 0;
         m_bShouldStop = true;
     }
-    else if (m_bSilenced)
+    if (!bStarved)
     {
-        read = 0;
-        m_bSilenced = false;
-        m_bNeedSwitch = true;
-    }
-    else if (m_bNeedSwitch)
-    {
-        CAEStreamingDecoder *tempStream = m_pNextStream;
-        m_pNextStream = NULL;
-        m_trackStatus = STREAM_STATUS_PAUSED;
-        Stop(false);
-        PrepareStream(tempStream, 0, false);
-        Play(0, 0, 1.0f);
-        return;
-    }
-    else if (!m_bNeedToFinish)
-    {
-        read = FillBuffer(m_pReadBuffer, 0x60000);
-        m_lastWrittenSlot = playSlot;
-    }
-    else
-    {
-        m_trackStatus = STREAM_STATUS_STARVED;
-        return;
+        if (m_bSilenced)
+        {
+            read = 0;
+            m_bSilenced = false;
+            m_bNeedSwitch = true;
+        }
+        else if (m_bNeedSwitch)
+        {
+            CAEStreamingDecoder *tempStream = m_pNextStream;
+            m_pNextStream = NULL;
+            m_trackStatus = STREAM_STATUS_PAUSED;
+            Stop(false);
+            PrepareStream(tempStream, 0, false);
+            Play(0, 0, 1.0f);
+            return;
+        }
+        else if (!m_bNeedToFinish)
+        {
+            read = FillBuffer(m_pReadBuffer, 0x60000);
+            m_lastWrittenSlot = playSlot;
+        }
+        else
+        {
+            m_trackStatus = STREAM_STATUS_STARVED;
+            return;
+        }
     }
 
     void *pAudio;
     DWORD dwBytes;
     if (m_pDirectSoundBuffer->Lock(m_lastSlot * 0x60000, 0x60000, &pAudio, &dwBytes, NULL, NULL, 0) >= 0)
     {
-        if (read)
+        if (read > 0)
             memcpy(pAudio, m_pReadBuffer, read < dwBytes ? read : dwBytes);
         memset((char *)pAudio + read, 0, 0x60000 - read);
 
@@ -617,4 +621,3 @@ void CAEStreamingChannel::Service()
 
     m_lastSlot = playSlot;
 }
-#endif

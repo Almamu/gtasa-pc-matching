@@ -1,13 +1,17 @@
 name,label
 ??0CAEPhysicallyPlayingSound@@QAE@XZ,dummy_5B9330
 ??1CAEPhysicallyPlayingSound@@QAE@XZ,nullsub_23
+??_C@_01KDCPPGHE@r?$AA@,aR
+??_C@_0BK@EGDPBEG@AUDIO?2CONFIG?2EVENTVOL?4DAT?$AA@,aAudioConfigEve
 ??_C@_0BK@MKMKGOJF@Initialised?5SoundManager?6?$AA@,aInitialisedSou
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_U@YAPAXI@Z,_Znaj
 ??_V@YAXPAX@Z,_ZdaPv
+?AEAmbienceTrackManager@@3VCAEAmbienceTrackManager@@A,AEAmbienceTrackManager
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AECutsceneTrackManager@@3VCAECutsceneTrackManager@@A,CAECutsceneTrackManager
 ?AERadioTrackManager@@3VCAERadioTrackManager@@A,AERadioTrackManager
+?AESoundManager@@3VCAESoundManager@@A,AESoundManager
 ?Continue@CLoadingScreen@@SAXXZ,_ZN14CLoadingScreen8ContinueEv
 ?Frequency@@3T_LARGE_INTEGER@@A,Frequency
 ?GetFullFavoriteRadioStationList@CStats@@SAPAHXZ,_ZN6CStats31GetFullFavoriteRadioStationListEv
@@ -52,6 +56,7 @@ name,label
 ?m_nStatsStartedBadlands@CAERadioTrackManager@@0CA,_ZN20CAERadioTrackManager23m_nStatsStartedBadlandsE
 ?m_nStatsStartedCat2@CAERadioTrackManager@@0CA,_ZN20CAERadioTrackManager19m_nStatsStartedCat2E
 ?m_nStatsStartedCrash1@CAERadioTrackManager@@0CA,_ZN20CAERadioTrackManager21m_nStatsStartedCrash1E
+?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,_ZN14CAEAudioEntity20m_pAudioEventVolumesE
 ?m_sfLogLookup@CAEAudioUtility@@0PAY01MA,unk_b61100
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?s_Conversation@CAEPedSpeechAudioEntity@@2PAY01FA,unk_b613ec

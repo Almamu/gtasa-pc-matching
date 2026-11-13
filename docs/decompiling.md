@@ -253,8 +253,9 @@ limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compile
 `cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no switch or
 environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the normal inliner,
 with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
-on first use and runs it. Its output for ordinary compiles was the same as the stock compiler's in 32 test builds without debug
-info, but it's only for finding things out: the build never uses it, and a result has to come from `try-func.py`.
+on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps for the twelve
+files tried last (the build's flags with `/DNONMATCHING`), but it's only for finding things out: the build never uses it, and
+a result has to come from `try-func.py`.
 
 Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
 
@@ -262,7 +263,19 @@ Run it with your file and its flags. The log path is relative to where you run i
 python3 tools/logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 ```
 
-It's a copy of cl 13's code generator, so it logs the game's code only: RenderWare's VC6 rejects the `/d2inl` options (`C1007`). Each decision is a line:
+A source under a `RenderWare` folder (or `--vc6`) runs a logging copy of VC6's `C2.DLL` instead, in `build/logging-cl/VC6`,
+with the same `/d2Fg` (passed to it as `/d2db`, an option VC6's C2 parses and never uses, as it has no `-Fg`). The
+build's flags aren't added, so give RenderWare's `/G5 /Ob2`, and an absolute path for the source works too:
+
+```sh
+python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Graphics/rwsdk/include/d3d9 /d2Fgout.log \
+    src/RenderWare/src/basync.c
+```
+
+VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, but not the
+inliner. VC6 spells its limits in lower case, `/d2inls<n>` and `/d2inlt<n>` (`/d2inlS` is `C1007`), though neither changed
+basync.c. Its objects, logging, were the same as stock VC6's but for their timestamps for twelve RenderWare files. The
+inliner's lines, cl 13 only, look like this:
 
 ```
 C2LOG: caller test1 callee add1 go=1 cost78=2 size68=17 flags64=106a final=-1 early=-11 weighted=-1 inlS=9 inlT=74
@@ -278,11 +291,118 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
-It doesn't cover register allocation or block layout, which have no trace to turn on. It hasn't been tried on game code yet, so
-say what you find in `docs/symptoms/`.
+It also logs the constant temporaries behind the symbol-number windows, as in the next section, and the register
+allocator's choices for the integer registers. It doesn't cover block layout or the x87 stack.
+
+### The register allocator
+
+For each function the allocator (`P2\color.c`, `1072311b` in `C2.DLL`) sorts the live ranges of each register class by a
+priority, takes them off one at a time, and gives each the free register with the lowest score. A `colour` line names the
+function, then each live range gets a `node` line as it's taken off and a `pick` line with the score of each register
+still free for it:
+
+```
+C2LOG:	colour GetTexturePoolsMemoryUsed
+C2LOG:	node class=0 id=5 _pPool$61702 prio=51 order=16 weight=18 free: esi edi ebx ebp prefer: ecx:1
+C2LOG:	pick id=5 esi=0 edi=0 ebx=0 ebp=0 -> esi
+C2LOG:	node class=0 id=4 _i$ prio=31 order=12 weight=10 free: edi ebx ebp
+C2LOG:	pick id=4 edi=0 ebx=0 ebp=0 -> edi
+C2LOG:	node class=0 id=2 _total$ prio=23 order=13 weight=10 free: ebx ebp prefer: eax:2
+C2LOG:	pick id=2 ebx=0 ebp=0 -> ebx
+C2LOG:	node class=0 id=1 tv0 prio=0 order=0 weight=-1 free: eax ecx edx esi ebx ebp prefer: ebx:1
+C2LOG:	memory id=1
+```
+
+- Names are the listing's: `_i$` is a local or parameter, `$T<n>` a front-end temporary, `tv<n>` one of C2's own.
+- The order is `prio`, highest first, and a tie goes to the lower `order` (the place of the range's last reference, counted
+  in instructions). `prio` is the sum, over the blocks where the range is referenced, of the block's weight times its
+  references (a read and a write each count), less the weight of each block it's live through without a reference. Block
+  weights grow with loop depth (8 in a simple loop against 1 to 4 outside), so a reference in a loop counts several times one
+  outside, and a parameter or a `this` that's only used late, after many tests, can end up negative.
+- `free` is what's left of the class's registers once the ranges it interferes with have theirs, in the class's order:
+  `eax ecx edx esi edi ebx ebp` for class 0. A range that lives across a call has no `eax ecx edx`.
+- The scores start at 0. `prefer` lowers them: copies to or from a fixed register, like `this` arriving in `ecx` or a value
+  returned in `eax`, give that register `-weight`. A range not yet coloured with only one register free adds 100 times its
+  weight to that one, to keep it for it. The pick is the lowest score, and a tie goes to the register first in the order,
+  which is why, with nothing else in play, the first range across calls gets `esi`, the next `edi`, then `ebx` and `ebp`.
+- `memory` means the range stays in memory, its `weight` not being positive; `none` means no register was free (and C2
+  splits or spills it and colours the function again); `later` that it went back into the list.
+
+So two registers swapped between two ranges is two ranges taken off in the other order: compare their `prio` and `order`.
+What moves `prio` is a reference in another block, or one fewer: the same instructions can come from IL with more or fewer
+references to a variable, as when its value is reused from the copy of a global it was loaded from. The integer allocation
+doesn't depend on symbol numbers, and floating-point operand order isn't decided here.
+
+VC6's `C2.DLL` (RenderWare's) has the same allocator, with four register classes, 3 down to 0, at `1073122d`: the sorted
+list is at `107ac5b4`, the pick at `10709937`, and the lines are the same. Its log also says where each priority comes
+from, block by block (`10707a0b`), before the `node` lines:
+
+```
+C2LOG:	block ranges=3 loop=2 weight=6
+C2LOG:	uses id=3 _frame$ refs=12
+C2LOG:	uses id=2 tv0 refs=1
+C2LOG:	uses id=1 tv0 refs=0
+```
+
+A block's weight is its `loop` factor, 2 to the power of its loop depth, times the number of live ranges it refers to
+(`ranges`). A `uses` line adds `refs` times the weight to that range's `prio` (`refs` is C2's own count, which looks like
+two per read or write), a `live` line takes the weight off one live through the block without a reference, and the `prio` a
+`node` line shows is the sum. So one more range referred to in a block, even a constant's, raises the priority of every
+other range used there. The `tv0` ranges are the constant temporaries of the next section that are kept: C2 keeps them as
+live ranges, and they're coloured too, though no code ends up in their registers. `FrameSyncHierarchyRecurseNoLTM`
+(809780, basync.c) shows both effects: the temporary for the `0F7h` mask has only `ebx` free, which adds 100 to `ebx` for
+everyone else, and the outer loop's last block refers to `frame` and both constants' temporaries (0 and `0F7h`), so it
+weighs 6, `frame`'s `refs=12` there give it 72 of its 75, and it's coloured before the list's end (60) and takes `edi`. With
+`frame` at 59 (the allocator patched, in a scratch copy) the end takes `edi`, `frame` `ebp`, and the function is the
+original's byte for byte. Every source form tried (twenty-five) gave the same blocks and numbers, as the optimiser has made
+them one by then.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.
+
+## Symbol numbers
+
+The front end numbers every symbol it declares, headers included, in order: globals, functions, members, string literals,
+statics, parameters and locals. These are the numbers a listing's locals end in (`_TempRight$93749`, `$T108682`).
+`tools/il-dump.py` prints them, from the front end's own output, which a copy of `CL.EXE` keeps:
+
+```sh
+python3 tools/il-dump.py src/Game/Core/Camera.cpp --function '?Process_DW_CamManCam@CCam@@QAE_N_N@Z'
+python3 tools/il-dump.py src/Game/EventHandler/EventHandler.cpp --grep CompPotPedCollResp
+```
+
+```
+  number mod  kind       name
+   93630  62  data       ?gHandShaker@@3PAVCHandShaker@@A
+   96675  35  param      this  [-196]
+```
+
+A number goes up by one for each declaration ahead of it, so that replaces the sweeps of 0 to 64 pads for finding where a
+symbol is: it's one compile. It works for RenderWare's VC6 too.
+
+Why mod 64: before register allocation, cl gives each constant and each global's address or memory operand that a function
+uses a temporary, kept in 64 buckets by the constant's value or the global's symbol number, mod 64. The temporaries no
+code ended up using are then let go bucket by bucket, from 0 to 63, newest first within a bucket, and that order is what
+moves registers and stack slots. The logging compiler prints them, a `constants` line with the function and a `constant`
+line per temporary in the order they're let go, `refs=0` being those:
+
+```
+C2LOG:	constants CCam::Process_DW_CamManCam
+C2LOG:	constant bucket=7 id=2 refs=0 kind=7 key=7
+C2LOG:	constant bucket=15 id=7 refs=0 kind=7 key=15
+C2LOG:	constant bucket=21 id=10 refs=0 kind=7 key=21
+C2LOG:	constant bucket=57 id=5 refs=2 kind=7 key=57
+C2LOG:	constant bucket=62 id=6 refs=0 kind=3 key=93630 gHandShaker
+```
+
+`kind=7` is a constant, whose key is its value, and 3 or 4 a symbol, whose key is its number. A window is where a symbol's
+temporary can go without passing another's: `gHandShaker` matches while it's let go after the constant 21, at 21 to 63
+(at 21 itself it's older than the 21, so it comes after it). Not every crossing matters, so to find the one that does,
+log a count that matches and one that doesn't and compare the order. Only lines with `refs=0` move anything.
+
+VC6 does the same (made at `1072e93b`, 64 buckets at `107ad868`, let go at `1073053e`, newest first, buckets 0 to 63), so
+RenderWare's drafts have the same windows, and its log has the same lines. The temporaries kept are live ranges in the
+allocator's log, as `tv0`.
 
 ## Workarounds
 
@@ -307,10 +427,19 @@ match: that's a [draft](#non-matching-builds).
 
 ## Compiler
 
-The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT`. RenderWare: VC6 SP5 with the Processor Pack, with
+The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT /J`. RenderWare: VC6 SP5 with the Processor Pack, with
 `/O2 /Gy /GX /MT /G5 /Ob2`. `try-func.py` picks the compiler and passes the flags for you.
 
 - The game's code matches at `/O2`. `/G5` matched only 4 of 15 test functions, against 14 of 15 without it.
+- The game's code was built with `/J`, so a plain `char` is unsigned, as on Android's ARM build: write `char` where
+  Android does, and `signed char` (`int8`, `Int8`) only where the original sign-extends. The evidence: its first object
+  has LOCALE.H's `__dummy` (403de0), which the header only defines under `_CHAR_UNSIGNED`, and cl 13 emits in every C++
+  file that includes it at `/J` (docs/symptoms/2026-11-12-2252-*); and with `/J` the `(uint8)` casts and `uint8`
+  locals that 28 functions had for `movzx` and unsigned compares (FAKEMATCH #859, #900, part of #887 and #619) came out
+  as Android wrote them. RenderWare's own files, which VC6 builds, don't have it: 11 of its functions differ at `/J`.
+- `/J` defines `_CHAR_UNSIGNED`, so the headers declare a little more: XUTILITY's `lexicographical_compare` for
+  `const char *` (10 symbols, in any file that reads a C++ library header), and LOCALE.H's `_charmax` and `__dummy`.
+  Symbol numbers after them move by that much (docs/symptoms/2026-11-12-2326-*).
 - RenderWare's compiler is the one that built the SDK's libraries: its objects are stamped `@comp.id` 48 build 9044 (49 for
   C++), which is VC6 SP5's `cl` 12.00.8804 in front of the Processor Pack's `C2.DLL` 13.00.9044, and `rwplcore.h` defines
   `RW_MSC_VER` as 1200. Nearly all of the game's RenderWare is those objects unchanged: 1,618 of the 1,678 functions found
@@ -366,7 +495,9 @@ header renumbers the rest. `config/matched/` names them by the global they're fo
 
 - `_$E[<decorated global>]` is the initialiser whose last reference to data is that global, as what it builds or stores
   to comes last. One with no reference to data (a trivial constructor and a real destructor) goes by its `atexit`
-  function's.
+  function's. Where that has none either, as an empty inline destructor (`~CRGBA() {}`) leaves it a bare `ret`, the
+  tools compile the file again at `/Od`, where the `atexit` function calls the destructor on the global, and take the
+  key from there: the front end numbers `_$E<n>` the same at any `/O`.
 - `_$Ed[<decorated global>]` is the function `_$E[<global>]` hands to `atexit`. One no initialiser hands over, the
   destructor of a function's `static` object, goes by its own last reference to data.
 
@@ -717,7 +848,7 @@ time to time. Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
 
 | Symptom | Try |
 |---|---|
-| Code taken from Android matches except for `movsx` where the original has `movzx`, on a `char` that's widened, like the argument of `toupper(*pString++)` in `CKeyGen::GetUppercaseKey`. `char` is unsigned on Android's ARM build, so its source doesn't show that the value has to be unsigned here. Where only the low byte is used, as in `(crc ^ *data++) & 0xff`, it makes no difference: the other three functions of `CKeyGen` matched as they were. | Make the value unsigned. In `GetUppercaseKey` a cast alone changed the registers, and it needed `pString++` as a statement of its own too. A `uint8` local matched as well, so which of these the original had is unconfirmed (#386), and it's marked as a FAKEMATCH until then. `CGridRef::Init` showed it on a local: Android's `char NewGridX`, read with `sscanf("%c")` and used as an index after `- 'A'`, compiled to `movsx` where the original has `movzx`. Declaring it `uint8` matched with nothing else changed, so there it's the declared type rather than a cast, and isn't marked as a FAKEMATCH. |
+| Code taken from Android matches except for `movsx` where the original has `movzx`, on a `char` that's widened, like the argument of `toupper(*pString++)` in `CKeyGen::GetUppercaseKey`. `char` is unsigned on Android's ARM build, so its source doesn't show that the value has to be unsigned here. Where only the low byte is used, as in `(crc ^ *data++) & 0xff`, it makes no difference: the other three functions of `CKeyGen` matched as they were. | Superseded: the build has `/J` now (see [Compiler](#compiler)), so `char` is unsigned as on Android, and Android's form matches as it is (`GetUppercaseKey`'s `toupper(*pString)` lost its cast). Before `/J` a `uint8` cast or local was the workaround (#386). |
 | The original keeps `0` in a register, `xor esi, esi` and then `cmp eax, esi` and `mov [edx], esi`, where ours has `test eax, eax` and `mov [edx], 0`, with no `push esi`, and comes out a few bytes shorter. In `CEntity::ResolveReferences` it went with a different loop: Android's walk to the end of the list, `while (pRef) { pLastRef = pRef; ...; pRef = pRef->pNext; }`, gave immediates. | Look for a shape of the code that compares with or stores `NULL` more often. `pRef->ppReferenceAddress = NULL; while (pRef->pNext) { pRef = pRef->pNext; pRef->ppReferenceAddress = NULL; }`, which tests `pNext` in the loop and needs no `pLastRef`, matched, `esi` and all. |
 | The game saves its registers at once (`sub esp, 8; test eax, eax; push ebx; push ebp; push esi; push edi; je`) and its first early returns go through the shared `pop`s, while cl tests, returns and calls first and only pushes once past them (`je; call; test; je; ...; or eax, -1; add esp, 8; ret`, then `push ebx` further down). Later `return -1`s then get an epilogue of their own instead of jumping back to the first one, which moves the blocks around them. Seen in `_rwPluginRegistryAddPlugin` (#376), written as Android has it: `if (!toolkitRegEntries) return -1;` then `if (_rwGetNumEngineInstances()) { RWERROR(...); return -1; }` before the rest. The SDK's `batkreg.obj` (48 build 9044) has the game's bytes, so it's that compiler's register saving, like the drafts of #425. | Putting the rest of the function inside the first test, with the failing case falling to one `return -1` at the end (`if (toolkitRegEntries) { if (_rwGetNumEngineInstances()) { RWERROR(...); return -1; } ... } return -1;`), makes cl save the registers before the first branch and gives the game's bytes exactly, unlike the nesting tried in #425. Writing the second test as an `if`/`else` with a `goto` changed nothing. It was left a draft in Android's form anyway, with the nested form in its comment, as a source shape that's only there for the prologue counts as bending it. |
 | A RenderWare function from Android's source compiles to the right instructions, but the pushes, frame and epilogues are placed differently from the game's, which has the same bytes as the SDK's own object in `rwcore.lib` (stamped 48 build 9044). Three of `baimras`/`babintex`'s functions (#369): - `RwRasterReadMaskedRaster`: the game pushes `esi` and `edi` on entry, before the first `return NULL`; `cl` pushes `edi` only after it. - `RwRasterRead`: the game pushes `esi`/`edi` on entry and `ebx`/`ebp` only around `width` and `height`, popping them before the test of `raster`, and keeps one of the locals in `filename`'s argument slot (a `0x38` frame). `cl` pushes `edi` on entry, the other three after the first return, and gives the local a slot of its own (`0x3c`). - `RwTextureStreamWrite`: the game has a separate `pop`s-and-`ret` after each failed call, returning the 0 left in `eax`; `cl` keeps one epilogue with an `xor eax, eax` and jumps back to it from the later failures. | Nesting the rest of the function in `if (ipImage)` makes `cl` push both registers on entry, but moves the first return to the end. Returning the failed call's result drops the `xor` but moves the shared epilogue to the end. Nothing tried matched, so they were left as drafts. Smaller functions of the same files (and their inlined copies) matched as they were. |
@@ -784,7 +915,7 @@ time to time. Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
 | The original zeroes a counter register once in the prologue (`xor ebx, ebx` right after `xor ebp, ebp`, before the first call), and every branch of an `if`/`else if` chain then uses it without setting it. Written as Android has it, with `ti = 0;` at the start of each branch, cl sets the counter inside each branch and keeps `this` in a register, so the frame is 4 bytes smaller (`sub esp, 64h` against `68h`). Seen in `CBugstarInterface::ParseParameterLine` (`508f90`). | Initialise the counter at its declaration, `int ti = 0;`, and drop the per-branch resets (`int i = 0;` likewise, for the counter set before the first loop). The prologue and frame then matched (#144). |
 | A frame 0x10 bytes too big, with a `CVector` local's `x` written back to memory in each branch, where the original keeps it in `st(0)` through the branches and only stores it at the join. Every later `fstp` in the original goes to that vector's slots. | Assign the results to the vector's own fields rather than to new floats. In `CQuadBike::ProcessControl` (`6cdcc0`) Android's `fSpeedMultX = ... * TurnResistance.x` and `CMaths::Pow(fSpeedMultX, ...)` gave `sub esp, 0x48`, and `TurnResistance.x = TurnResistance.x / (...)`, `TurnResistance.x = CMaths::Pow(TurnResistance.x, ...)`, for `y` too, gave the original's 0x38 and its register use. |
 | A `BOOL` result is stored to a stack slot once at the start (`xor edi, edi`, `mov [esp + 0x10], edi`), and an error path later returns it with `mov eax, [esp + 0x14]` (or loads it into the return register that way), where ours has `xor eax, eax` or `xor edi, edi` on that path, and the other registers come out swapped. | Look for an assignment of the value it already has. `RsSavePresetView` (skeleton.cpp) matched once Android's `result = FALSE;` after `RsErrorMessage("Cannot write to preset view file")` was taken out: `result` was already `FALSE` from its declaration, and without the assignment `cl` keeps the initial value in memory and reads it back. |
-| In `skeleton.cpp`, RenderWare's sample-framework layer, a `RwChar` widened to `int` comes out `movzx` in the original and `movsx` from Android's source: the separator passed to `rwsprintf("textures%c")` in `RsSetModelTexturePath`, and the argument of `isprint` in `RsLoadPresetViews`. | A `(RwUInt8)` cast matched both (FAKEMATCH #859). `try-func.py ... --flags '/J'`, which makes `char` unsigned, matched both with no cast, so it's a quick test of whether a whole file was built that way: unconfirmed, as the build can't set flags per file. A `RwUInt8` local for the separator doesn't work, as the byte compares in the loops then widen too. |
+| In `skeleton.cpp`, RenderWare's sample-framework layer, a `RwChar` widened to `int` comes out `movzx` in the original and `movsx` from Android's source: the separator passed to `rwsprintf("textures%c")` in `RsSetModelTexturePath`, and the argument of `isprint` in `RsLoadPresetViews`. | The game was built with `/J` (see [Compiler](#compiler)), and with it both match as Android has them, with no cast (#859 is closed by that). Before, a `(RwUInt8)` cast was the workaround. |
 | Around a call to a function of the same file, the original saves ebx and keeps a value in it (`mov ebx, [esp + 0x14]` ... `call` ... `mov [esi + 0x18], bl; inc ebx`), where `cl` 13 keeps it in edx (`mov edx, [esp + 0x10]` ... `call` ... `mov [esi + 0x18], dl; inc edx`) and saves one register fewer. | `cl` 13 knows which registers the callee uses when it has compiled it in the same file, so it keeps values in the caller-saved registers the callee leaves alone. Defining the callee further down the file didn't change it (palquant.c's `ExtractNodes` calling `RepresentativeColor`, #380). Not found a way round yet: the SDK's compiler (48 build 9044) doesn't do this, so such a function stays a draft when its callee is in the same file. |
 | A RenderWare function that's all SSE or cpuid code, with explicit registers, sometimes opens with `push ebp; mov ebp, esp` and reads its arguments at `[ebp + 8]`, and sometimes has no frame and reads them at `[esp + 4]` (after its own pushes), with a `mov eax, <first argument>` right before the `ret`. | It's a C function with one `__asm` block and `return <argument>;` after it, and `cl` 13 picks the frame the same way the SDK's compiler did: an ebp frame when the block has labels, none when it doesn't, and it pushes whatever callee-saved registers the block uses. Transcribing the SDK object's disassembly into `__asm`, with the arguments by name (`mov eax, matrix`), matched all 14 of `driver/common/ssematml.c` (#380) at the first or second try; the one miss had `[esp + N]` written for an argument instead of its name. A mnemonic is assembled as written, so `pushf`/`popf` give the 16-bit `66 9c` and `66 9d` that cpuext.c's `_rwCPUHaveMMX` has, where `pushfd`/`popfd` don't. An inline function with an `__asm` block, like the SDK's `int32fromreal` (`RwInt32FromRealMacro`), is inlined at `/O2`, down to reusing a dead argument's slot for its control word (palquant.c's `RepresentativeColor`, a draft for another reason). |
 | In `CHeli::ProcessControl` the original does `xor ebp, ebp` after the first call, uses ebp for every zero down to the choice of a target pointer, puts the target in ebp, and from there on compares pointers with `test r, r`. Ours keeps the zero in a register of its own for the whole function, `cmp r, edi`, which takes a register from the rest and moves much of it. | Unsolved, and the function is a draft. Declaring the target with `= NULL` at the top of the function kept the zero in edi. The original has no store to the target's stack slot before the choice, so it wasn't initialised there. |
@@ -884,7 +1015,7 @@ time to time. Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
 | `RwFrustumPlane`'s `closestX`/`Y`/`Z` are set with `mov edx, [normal.x]` / `sar edx, 1Fh` / `inc dl`, no float compare, in `CameraBuildPerspClipPlanes` and `CameraBuildParallelClipPlanes` (#359). Android's `rwFrustumPlaneSetClosest` tests `normal.x < 0.0f`, which differs for `-0.0f`. | `(RwUInt8)(1 + (((const RwSplitBits *)&(p)->plane.normal.x)->nInt >> 31))`, as `bacamera.c` defines it. |
 | `CCheat::IsCheatActive(FASTWEATHER_CHEAT)` with Android's enum reads the wrong byte of `m_aCheatsActive`, and the compare shows a different displacement. | This build has fewer cheats, so take the index from the asm, as the offset from `m_aCheatsActive` (0x969130). `CClock::Update` reads +11 for FASTWEATHER_CHEAT, and +55 and +56 for MIDNIGHT_CHEAT and DUSK_CHEAT, where Android has 21, 66 and 67. The two gaps differ too (44 here, 45 there), so it's not a constant shift: `src/Game/Control/cheat.h` gives each value by hand. |
 | A `baworobj.c` function from Android's source touches offsets Android's structures don't have: `WorldObjectOpen` clears a third word of the module's globals (`[RwEngineInstance + offset + 8]`, `RwEngineRegisterPlugin`'s size is 12), and `WorldInitClumpExt` and `RpWorldAddClump` copy it into a second word of the clump's extension (`RpClumpRegisterPlugin`'s size is 8). `RwCameraForAllClumpsInFrustum` steps that word and compares the clump's copy with it, rather than `RWSRCGLOBAL(renderFrame)` and `camera->renderFrame`, and doesn't check the camera's in a world. | Give `rpWorldObjGlobals` and `RpWorldClumpExt` a placeholder member each (`unk8`, `unk4`, #344). PC's file also has a `RwCameraForAllAtomicsInFrustum` Android hasn't (the same loop, keeping the count in `atomic->renderFrame`), registers the material's rights in `_rpWorldObjRegisterExtensions`, calls `stdFunc[rwSTANDARDHINTRENDERF2B]` at the end of `WorldSyncCamera` (loaded into a local at its start), has no `noCollAtomicsInWorldSector` list (so `RpWorldSectorForAllAtomics` is `RpWorldSectorForAllCollisionAtomics`), doesn't check the clump in `RpWorldAddClump`, and doesn't free the sector list in `RpWorldRemoveCamera`. The SDK's own `baworobj.obj` has every one of these, with the game's bytes. |
-| Code taken from Android's `GenericGameStorage.cpp` indexes `ms_SlotSaveDate` or `ms_SlotFileName` with the wrong stride. Android has `GxtChar ms_SlotSaveDate[9][70]` and `GxtChar ms_SlotFileName[9][260]`, and `dma.h` here makes `GxtChar` a `Char16`, but `GetSavedGameDateAndTime` multiplies the slot by `46h` (70 bytes), as `GetNameOfSavedGame` does by `104h` (260 bytes), and `asm/bss` gives them 560 and 2080 bytes: 8 rows of one-byte characters each. | Declare them `char [8][70]` and `char [8][260]`, and return `char *` (#248). `CDate::PopulateDateFields` reads its byte arguments with `movzx`, so they're unsigned there: `const UInt8 &` matched where Android has `const char &`, which is signed here. `ms_Slots`' label sits on 4 bytes with `unk_c16ebc`'s 32 after it, and what counts as a slot there hasn't been worked out. |
+| Code taken from Android's `GenericGameStorage.cpp` indexes `ms_SlotSaveDate` or `ms_SlotFileName` with the wrong stride. Android has `GxtChar ms_SlotSaveDate[9][70]` and `GxtChar ms_SlotFileName[9][260]`, and `dma.h` here makes `GxtChar` a `Char16`, but `GetSavedGameDateAndTime` multiplies the slot by `46h` (70 bytes), as `GetNameOfSavedGame` does by `104h` (260 bytes), and `asm/bss` gives them 560 and 2080 bytes: 8 rows of one-byte characters each. | Declare them `char [8][70]` and `char [8][260]`, and return `char *` (#248). `CDate::PopulateDateFields` reads its byte arguments with `movzx`: Android's `const char &` matches, as `char` is unsigned at `/J`. `ms_Slots`' label sits on 4 bytes with `unk_c16ebc`'s 32 after it, and what counts as a slot there hasn't been worked out. |
 | `config/functions.csv` lists `RwFrameSetFreeListCreateParams` to `rwFrameInternalInit` (`7efed0`-`7f040f`) under `RenderWare/src/pipe/p2/baim3d.cpp`, and the asm labels `7f0360` `_rwFrameInternalInit` and `7f0450` `__rwFrameInit`. The SDK's `baframe.obj` (rwcore.lib) has them as its first ten functions, with the game's bytes: `7f0360` is `_rwFrameInit` (decorated `__rwFrameInit`) and `7f0450` is `RwFrameInit` (`_RwFrameInit`), so the C name of the first collides with the second's label. | They're compiled in `src/RenderWare/src/baframe.c` (#360). The labels were renamed across `asm/` (`007f0360`, `007f0410` `RwFrameCreate`, `007f0450`): `__rwFrameInit` at `7f0450` to `_RwFrameInit`, then `_rwFrameInternalInit` to `__rwFrameInit`. |
 | The bytes match, but `try-func.py` reports `?g_furnitureMan@@3VFurnitureManager_c@@A went to g_subGroupStore`. The asm had `g_subGroupStore` on `bab380`, 0x2078 bytes, which is the size of `FurnitureManager_c`, and `g_furnitureMan` on `bad3f8`, 128 subgroups of 28 bytes. | Swap the two across `asm/`, as is done now. A second label at `407180`, `_ZN8CGeneral22GetRandomNumberInRangeEii`, confirms `max_0`'s **unconfirmed** suggestion: it satisfies the name check with no other file changed, so `CGeneral::GetRandomNumberInRange(int32, int32)` agrees with `random`. |
 | `RpAnimBlendPluginAttach` fills a structure of 0x30 bytes, with `0x24` third, but `rtanim.h` in `deps/` has `animKeyFrameSize` commented out, so `interpInfo.animKeyFrameSize` doesn't compile. | A structure of this build's layout in the source file, cast at the call to `RtAnimRegisterInterpolationScheme` (`AnimBlendInterpolatorInfo` in `src/Game/Animation/RpAnimBlend.cpp`). |

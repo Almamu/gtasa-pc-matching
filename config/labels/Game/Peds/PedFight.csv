@@ -11,6 +11,9 @@ _eh_unwind_5f0360_0,__placed_x5f0360,0
 _eh_unwind_5f0360_1,__placed_x5f0360,8
 _eh_unwind_5f0360_2,__placed_x5f0360,16
 _eh_unwind_5f0360_3,__placed_x5f0360,24
+_sub_5F0020,__placed_f5f0020,0
+_sub_5F0030,__placed_f5f0030,0
+_sub_5F0040,__placed_f5f0040,0
 _sub_5F0190,__placed_f5f0190,0
 _sub_5F01A0,__placed_f5f01a0,0
 def_5F0C52,__placed_f5f0360,2383

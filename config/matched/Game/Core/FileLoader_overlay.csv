@@ -78,7 +78,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b51e0,src/Game/Core/FileLoader_overlay.cpp,?AddBuildingInstancesToWorld@@YAXI@Z,matching,384,90,,,,
 5b57c0,src/Game/Core/FileLoader_overlay.cpp,?MatchAllModelStrings@@YAXXZ,matching,2464,90,,,,
 5b6160,src/Game/Core/FileLoader_overlay.cpp,?MatchModelStringUint16@@YAXPADG@Z,matching,16,90,,,,
-5b6170,src/Game/Core/FileLoader_overlay.cpp,?LoadCdDirectory@CStreaming@@SAXPBDH@Z,nonmatching,880,90,,,,
+5b6170,src/Game/Core/FileLoader_overlay.cpp,?LoadCdDirectory@CStreaming@@SAXPBDH@Z,matching,880,90,,,,
 5b64e0,src/Game/Core/FileLoader_overlay.cpp,?CreateCarColourTexture@@YAPAURwTexture@@EEE@Z,matching,192,90,,,,
 5b65a0,src/Game/Core/FileLoader_overlay.cpp,?LoadVehicleUpgrades@CVehicleModelInfo@@SAXXZ,matching,752,90,,,,
 5b6890,src/Game/Core/FileLoader_overlay.cpp,?LoadVehicleColours@CVehicleModelInfo@@SAXXZ,matching,1200,90,,,,

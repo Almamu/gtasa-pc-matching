@@ -202,11 +202,8 @@ bool CPedIK::PointGunAtPosition(const CVector &pos, float fBlendAmount)
         CWeaponInfo::GetWeaponInfo(m_pPed->GetWeapon()->GetWeaponType(), m_pPed->GetWeaponSkill());
 
     CVector vecAimFrom = m_pPed->GetPosition();
-    // FAKEMATCH (#729): Android reads both in place, which gives other registers
-    CMatrix *pMat = m_pPed->m_pMat;
-    bool bDucking = m_pPed->m_nPedFlags.bIsDucking;
-    vecAimFrom += pWeaponInfo->GetAimOffsetX(bDucking) * pMat->GetRight();
-    vecAimFrom += pWeaponInfo->GetAimOffsetZ(bDucking) * pMat->GetUp();
+    vecAimFrom += pWeaponInfo->GetAimOffsetX(m_pPed->m_nPedFlags.bIsDucking) * m_pPed->GetMatrix().GetRight();
+    vecAimFrom += pWeaponInfo->GetAimOffsetZ(m_pPed->m_nPedFlags.bIsDucking) * m_pPed->GetMatrix().GetUp();
 
     desiredYaw = CGeneral::GetRadianAngleBetweenPoints(pos.x, pos.y, vecAimFrom.x, vecAimFrom.y);
 
@@ -252,10 +249,12 @@ bool CPedIK::PointGunInDirection(float yaw, float pitch, bool bRollPitch, float 
     int32 nTestBone = 2;
     RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy2)[nTestBone];
 
-    // FAKEMATCH (#729): two locals, as as a plain ATan2 call the original's load order doesn't come out
-    float fHipYaw = -pMatrix->at.y;
+    // Android passes -pMatrix->at.y and -pMatrix->at.x to ATan2 directly. cl evaluates an inline's arguments right to
+    // left (x first, as a constructor's, PR #2090), but the original computes y first: they had statements of their own
+    float fHipY = -pMatrix->at.y;
     float fHipX = -pMatrix->at.x;
-    fHipYaw = CMaths::ATan2(fHipYaw, fHipX) - m_pPed->GetCurrentHeading();
+    float fHipYaw = CMaths::ATan2(fHipY, fHipX);
+    fHipYaw = fHipYaw - m_pPed->GetCurrentHeading();
     fHipYaw = CGeneral::LimitRadianAngle(fHipYaw);
     fHipYaw = -fHipYaw;
 
@@ -471,9 +470,7 @@ void CPedIK::PitchForSlope()
                 rotMat.RotateX(-(fConst_86c894 * m_fSlopePitch));
                 bodyMat *= rotMat;
 
-                // FAKEMATCH (#729): without the local the address of the forward vector goes in a register
-                const CMatrix *pPedMat = m_pPed->m_pMat;
-                bodyMat.Translate(fConst_86c88c * CMaths::Sin(m_fSlopePitch) * pPedMat->GetForward());
+                bodyMat.Translate(fConst_86c88c * CMaths::Sin(m_fSlopePitch) * m_pPed->GetMatrix().GetForward());
                 bodyMat.Translate(0.0f, 0.0f, fConst_86c890 / CMaths::Cos(m_fSlopeRoll) - fConst_86c890);
                 bodyMat.UpdateRW();
                 m_pPed->UpdateRwFrame();
@@ -489,10 +486,11 @@ void CPedIK::PitchForSlope()
             int32 boneIndex = RpHAnimIDGetIndex(pHierarchy, BONE_L_FOOT);
             RpHAnimBlendInterpFrame *iFrame = pAnimBlendClump->GetFrameDataArray()[boneIndex].pStdKeyFrame;
             RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneIndex];
-            // FAKEMATCH (#729): two locals, as in PointGunInDirection
-            float fFootYaw = pMatrix->at.y;
+            // y computed before x, as in PointGunInDirection
+            float fFootY = pMatrix->at.y;
             float fFootX = pMatrix->at.x;
-            fFootYaw = CMaths::ATan2(fFootYaw, fFootX) - m_pPed->GetCurrentHeading();
+            float fFootYaw = CMaths::ATan2(fFootY, fFootX);
+            fFootYaw = fFootYaw - m_pPed->GetCurrentHeading();
             fFootYaw = CGeneral::LimitRadianAngle(fFootYaw);
 
             RwV3d PitchAxis = {0.0f, CMaths::Cos(fFootYaw), CMaths::Sin(fFootYaw)};
@@ -501,9 +499,10 @@ void CPedIK::PitchForSlope()
             boneIndex = RpHAnimIDGetIndex(pHierarchy, BONE_R_FOOT);
             iFrame = pAnimBlendClump->GetFrameDataArray()[boneIndex].pStdKeyFrame;
             pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneIndex];
-            fFootYaw = pMatrix->at.y;
+            fFootY = pMatrix->at.y;
             fFootX = pMatrix->at.x;
-            fFootYaw = CMaths::ATan2(fFootYaw, fFootX) - m_pPed->GetCurrentHeading();
+            fFootYaw = CMaths::ATan2(fFootY, fFootX);
+            fFootYaw = fFootYaw - m_pPed->GetCurrentHeading();
             fFootYaw = CGeneral::LimitRadianAngle(fFootYaw);
 
             PitchAxis.y = CMaths::Cos(fFootYaw);

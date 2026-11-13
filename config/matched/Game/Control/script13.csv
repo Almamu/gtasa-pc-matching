@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 479cd0,src/Game/Control/script13.cpp,?Reset@CVehicleCamTweak@CCamera@@QAEXXZ,matching,32,90,,,,
 479cf0,src/Game/Control/script13.cpp,?Set@CVehicleCamTweak@CCamera@@QAEXHMMM@Z,matching,32,90,,,,
+479d10,src/Game/Control/script13.cpp,?IsWearingGoggles@CPed@@QAE_NXZ,matching,16,90,,,,
 479d20,src/Game/Control/script13.cpp,?SetSwimSpeed@CTaskSimpleSwim@@QAEXM@Z,matching,16,90,,,,
 479d30,src/Game/Control/script13.cpp,?DisableAmbientCrime@CLoadMonitor@@QAEXXZ,matching,16,90,,,,
 479d40,src/Game/Control/script13.cpp,?SetPlayerHasAlreadyOwnedCar@CCarGenerator@@QAEX_N@Z,matching,32,90,,,,

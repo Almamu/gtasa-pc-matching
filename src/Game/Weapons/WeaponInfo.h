@@ -241,7 +241,8 @@ public:
     bool GetOnlyFreeAim() { return bOnlyFreeAim; }
     bool GetFirstPerson() { return bFirstPerson; }
     bool GetHeavy() { return bHeavy; }
-    bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
+    // ?: rather than != 0: pickups.cpp's copy (454910) tests and setne's, where != 0 gives neg/sbb
+    bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) ? true : false; }
     AnimationId GetReloadAnim() { return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK; }
     AnimationId GetCrouchReloadAnim()
     {
@@ -251,6 +252,11 @@ public:
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }
     float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
+#ifdef NONMATCHING
+    // only CTaskSimpleUseGun::ProcessPed's draft uses it (called out of line there, 608f20); any declaration here
+    // moves the count-fragile CStats::ConstructStatLine (55a780) and CPedGroup's 5f8180 in the matching build
+    float GetAnimLoopEnd(bool bSet2) { return bSet2 ? m_anim2LoopEnd : m_animLoopEnd; }
+#endif
     float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
     float GetWeaponSpeed() { return m_fSpeed; }
     float GetWeaponRadius() { return m_fRadius; }

@@ -30,6 +30,7 @@ name,label
 ?UpdateRwFrame@CEntity@@QAEXXZ,_ZN7CEntity13UpdateRwFrameEv
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pBuildingPool@CPools@@2PAV?$CPool@VCBuilding@@V1@@@A,_ZN6CPools16ms_pBuildingPoolE
+__charmax,unk_8e2b68
 __local_src_Game_Buildings_Building__GAME_ACCELERATION_CONST,unk_8e3eec
 __local_src_Game_Buildings_Building__GAME_VELOCITY_CONST,unk_8e3ef4
 __local_src_Game_Buildings_Building__G_fGravity,unk_8e3ef0

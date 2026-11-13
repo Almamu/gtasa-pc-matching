@@ -194,7 +194,7 @@ public:
     virtual void ConvertAnimFileIndex();
     virtual int32 GetAnimFileIndex();
 
-    int16 GetHandlingId() const { return m_handlingId; }
+    int32 GetHandlingId() const { return m_handlingId; }
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
     int16 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
@@ -205,10 +205,13 @@ public:
     static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
     int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
     int32 GetWheelModelId() { return m_wheelId; }
-    // a boat's front seat is in its first position slot (the slots' names are Android's)
+    // a boat's front seat is in its first position slot (the slots' names are Android's). An if and two returns, where
+    // Android has a ?:, as CWeapon::FireInstantHitFromCar's `seat.y + box.y` loads the box first only this way
     const CVector &GetFrontSeatPosn()
     {
-        return m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */ ? m_pStructure->m_positions[0] : m_pStructure->m_positions[4];
+        if (m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */)
+            return m_pStructure->m_positions[0];
+        return m_pStructure->m_positions[4];
     }
     int32 GetNumberOfDoors() { return m_numDoors; }
     const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
@@ -228,8 +231,10 @@ public:
         comp2 = ms_compsUsed[1];
     }
     static void DeleteVehicleColourTextures();
+    static RwRGBA &GetVehicleColour(int32 col) { return ms_vehicleColourTable[col]; }
     void FindEditableMaterialList();
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
+    uint8 GetNumPossibleColours() { return m_numPossibleColours; }
     void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
     void DisableEnvMap();
     void SetEnvMapCoeff(float coeff);

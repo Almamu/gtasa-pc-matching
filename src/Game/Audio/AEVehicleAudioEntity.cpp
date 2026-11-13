@@ -1879,9 +1879,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
         }
         if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
         {
-            // FAKEMATCH (#1276): Android has no cast, which stores the volume before cl copies the position
             LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_COLSOLIDWOOD, this,
-                                  m_pGameEntity->GetPosition(), (float)(fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
+                                  m_pGameEntity->GetPosition(), (fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
                                   0.0f, 0);
             LocalSound.SetRelativeFrequency(1.0f);
             LocalSound.SetFrequencyVariance(0.060000002f);
@@ -1943,9 +1942,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
         }
         if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
         {
-            // FAKEMATCH (#1276): Android has no cast, which stores the volume before cl copies the position
             LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_COLGRASS, this,
-                                  m_pGameEntity->GetPosition(), (float)(fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
+                                  m_pGameEntity->GetPosition(), (fEventVolume - 2.0f), 1.0f, 1.0f, 1.0f, 0, 0,
                                   0.0f, 0);
             LocalSound.SetRelativeFrequency(1.0f);
             LocalSound.SetFrequencyVariance(0.060000002f);
@@ -2144,9 +2142,8 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEnti
         {
             fBonnetVolume = GetFlyingMetalVolume((CPhysical *)pEntity);
             // SND_GENRL_VEHICLE_GEN_HOOD_FLY
-            // FAKEMATCH (#1276): Android has no cast, which stores the sum before cl copies the position
             ScratchSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, 12, this, pEntity->GetPosition(),
-                                    (float)(fEventVolume + fBonnetVolume), 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                                    (fEventVolume + fBonnetVolume), 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             ScratchSound.SetRollOffFactor(0.85f);
             ScratchSound.SetEnvironment(0x84);  // SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY
             ScratchSound.RegisterWithPhysicalEntity(pEntity);
@@ -2156,10 +2153,6 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEnti
     }
 }
 
-#ifdef NONMATCHING
-// Only the switch on the audio type differs: the original tail-merges each case's bank request (the car's, boat's and
-// train's into one copy, the bike's, BMX's and special's into another) and tests m_bInitialised in memory, where cl
-// keeps more copies and loads m_bInitialised into a register first. Android's case order and two others were tried
 void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
 {
     Int16 i;
@@ -2252,34 +2245,34 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
     switch (m_VehicleAudioSetting.VehicleAudioType)
     {
     case AE_CAR:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
-        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         }
         break;
     case AE_BIKE:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
-        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         if (!m_bInitialised && m_DummyEngineBank != -1)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         }
         break;
     case AE_BMX:
-        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         if (!m_bInitialised && m_DummyEngineBank != -1)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         }
         break;
     case AE_BOAT:
-        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
@@ -2304,17 +2297,17 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
     case AE_ONE_GEAR:
         return;
     case AE_TRAIN:
-        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         }
         break;
     case AE_SPECIAL:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
         m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
-        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
         if (!m_bInitialised && m_DummyEngineBank != -1)
         {
             m_DummySlot = RequestBankSlot(m_DummyEngineBank);
@@ -2326,7 +2319,6 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
 
     m_bInitialised = TRUE;
 }
-#endif
 
 Int16 CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(Int16 SoundType, float Frequency,
                                                             float VehicleRelativeVolume)
@@ -3204,13 +3196,9 @@ void CAEVehicleAudioEntity::PlayBicycleSound(Int16 SoundType, Int16 SlotID, Int1
     }
 }
 
-#ifdef NONMATCHING
-// Only the layout differs: the bell's and the horn's shared tail (environment, roll-off, doppler, RequestNewSound) is
-// kept in the bell's arm in the original, with the horn's arm jumping to it, where cl keeps it in the horn's arm. The
-// horn's arms as one else-if or nested ifs, the setters in three other orders, and the horn test before the bell's
-// didn't move it, nor did (2026-11-11) the parentheses search, `if (!m_HornSoundPtr) {...}` for the horn's return,
-// the bell's bank test turned round with the tail inside it, or Android's `HornType < 1` and volume sum. (The fast
-// siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
+// The horn type is tested against each bound with its own return: with one `||` test cl keeps the shared tail
+// (environment, roll-off, doppler, RequestNewSound) in the horn's arm, where the original keeps it in the bell's.
+// (The fast siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
 void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8 bFastSirenOn,
                                             cVehicleParams &VehicleParams)
 {
@@ -3267,7 +3255,9 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
     {
         if (!m_bHornOn)
         {
-            if (m_VehicleAudioSetting.HornType <= 0 || m_VehicleAudioSetting.HornType > 9)
+            if (m_VehicleAudioSetting.HornType <= 0)
+                return;
+            if (m_VehicleAudioSetting.HornType > 9)
                 return;
 
             m_HornVolume = fEventVolumeHorn + m_VehicleAudioSetting.EngineVolumeOffset;
@@ -3360,7 +3350,6 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
         }
     }
 }
-#endif
 
 void CAEVehicleAudioEntity::UpdateBoatSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Frequency, float Volume)
 {
@@ -5028,6 +5017,10 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
 }
 
 #ifdef NONMATCHING
+// Also tried (tiny5, 2026-11-12): gen.py's brk, noret, tail, else, flip, sink, hoist, swap, move and isplit generators
+// (123 variants, none closer); Android's fRatio (the clamp times 0.3 plus 0.7, then the engine speed if not
+// recording), the ratio's if/else turned round, fSpinNorm defaulted to 0 before an if, Brake read before Accel, Int32
+// pedals, vp.ThisAccel/ThisBrake stores, vp.pVehicle for the engine flag, locals for the ratios or the flag (8-68 off).
 // 6 bytes of scheduling at the call: the original stores Accel's int for its fild (movsx edx, di;
 // mov [esp + 0x24], edx) before it multiplies Brake by 1/255, where this multiplies first. Locals for either ratio,
 // parentheses, casts, pPlane against vp.pVehicle and the declarations' order changed nothing or made it worse.
@@ -6183,6 +6176,9 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
 }
 
 #ifdef NONMATCHING
+// Also tried (tiny5, 2026-11-12): gen.py's brk, noret, tail, else, flip, sink, hoist, swap, move and isplit generators
+// (153 variants, none closer); the stalled-volume test as `!(a && b)`, its operands swapped, split into an else-if or
+// two ifs, and the engine flag through a CPlane cast (4-79 instructions off).
 // 14 bytes of scheduling at the call: the original zeroes eax for bEngineOn (xor eax, eax) before it multiplies the
 // brake ratio, and masks it (and eax, 0xffffff01) before it stores the accel ratio, where this does both later. A local
 // or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing (the parentheses
@@ -7350,6 +7346,8 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
 }
 
 #ifdef NONMATCHING
+// Also tried (tiny5, 2026-11-12): gen.py's brk, noret, tail, else, flip, sink, hoist, swap, move, isplit and ijoin
+// generators (414 variants, none closer than the 6 normalised instructions it is).
 // 26 bytes of scheduling in two places: the original loads vp.pVehicle for the health test (mov eax, [edi + 0x10])
 // between the frequency's fadd and fmul, where this loads it right after NearVolume's AudioLog10, and in the Apache
 // branch it loads AE_DUMMY_APACHE_VOLUME before pushing the frequency, where this pushes first. ProcessPlayerHeli and

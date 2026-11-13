@@ -112,6 +112,14 @@ CTask *CTaskInteriorBeInHouse::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: `m_pCurrInteriorInfo = NULL;` moved to the end or past the bed block
+// scores 20-22 against 37 but changes meaning; at the top of the function it is 23 in the batch, but 274 bytes against
+// 178 in place (the original stores it after the gang test).
+// (gp3c batch) the coin flip in a bool local, both bed arms' first calls as one call with `bFirst ? 3 : 4` (57), the
+// two types chosen into locals first (76), `== false` tests, *pTime set before the bed block, plus generators
+// (sink/hoist/tail/else/flip/swap/lone/probe): the original's hoisted `push ebp; push edi` (and pTime loaded into ebp
+// after the bed block) never appear; best stays this
 // A draft, but outside NONMATCHING, as the two CreateSubTasks above it only match with its definition in the file. 7 bytes
 // short, with `this` and &m_pCurrInteriorInfo in each other's registers: the original keeps &m_pCurrInterior in ebp for
 // the bed block and only then loads pTime into it, in each arm of that block
@@ -676,21 +684,19 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
 
         if (m_pAnim->GetAnimId() == ANIM_INT_LOUNGE_CHAIR_IN)
         {
-            CVector infoPos = m_pInteriorInfo->pos;
-            CVector vec = infoPos - pPed->GetPosition();
+            CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
             float dist = CMaths::Min(len, 0.02f);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
-            // FAKEMATCH (#836): the locals infoPos, angle, vx and vy aren't in Android's source, and the x87 pops need vx and vy
-            float vx = DotProduct(vec, pedRight);
-            float vy = DotProduct(vec, pedForward);
-            pPed->m_extractedVelocity.x = vx;
-            pPed->m_extractedVelocity.y = vy;
+            pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
+            pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
+            // Android nests the angle's call in LimitRadianAngle's. The original stores the angle to a stack slot and
+            // pushes it from there with integer moves, as cl passes a named float local (a nested call's result goes
+            // straight to the argument slot)
             float angle = CGeneral::GetRadianAngleBetweenPoints(m_pInteriorInfo->dir.x, m_pInteriorInfo->dir.y, 0.0f, 0.0f);
-            float heading = CGeneral::LimitRadianAngle(angle);
-            pPed->SetDesiredHeading(heading);
+            pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(angle));
         }
     }
 
@@ -886,21 +892,19 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
 
         if (m_pAnim->GetAnimId() == m_animOffset)
         {
-            CVector infoPos = m_pInteriorInfo->pos;
-            CVector vec = infoPos - pPed->GetPosition();
+            CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
             float dist = CMaths::Min(len, 0.02f);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
-            // FAKEMATCH (#836): the locals infoPos, angle, vx and vy aren't in Android's source, and the x87 pops need vx and vy
-            float vx = DotProduct(vec, pedRight);
-            float vy = DotProduct(vec, pedForward);
-            pPed->m_extractedVelocity.x = vx;
-            pPed->m_extractedVelocity.y = vy;
+            pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
+            pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
+            // Android nests the angle's call in LimitRadianAngle's. The original stores the angle to a stack slot and
+            // pushes it from there with integer moves, as cl passes a named float local (a nested call's result goes
+            // straight to the argument slot)
             float angle = CGeneral::GetRadianAngleBetweenPoints(m_pInteriorInfo->dir.x, m_pInteriorInfo->dir.y, 0.0f, 0.0f);
-            float heading = CGeneral::LimitRadianAngle(angle);
-            pPed->SetDesiredHeading(heading);
+            pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(angle));
         }
     }
 
@@ -1068,21 +1072,19 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed *pPed)
 
         if (m_pAnim->GetAnimId() == ANIM_INT_OFFICE_DESK_IN)
         {
-            CVector infoPos = m_pInteriorInfo->pos;
-            CVector vec = infoPos - pPed->GetPosition();
+            CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
             float dist = CMaths::Min(len, 0.02f);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
-            // FAKEMATCH (#836): the locals infoPos, angle, vx and vy aren't in Android's source, and the x87 pops need vx and vy
-            float vx = DotProduct(vec, pedRight);
-            float vy = DotProduct(vec, pedForward);
-            pPed->m_extractedVelocity.x = vx;
-            pPed->m_extractedVelocity.y = vy;
+            pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
+            pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
+            // Android nests the angle's call in LimitRadianAngle's. The original stores the angle to a stack slot and
+            // pushes it from there with integer moves, as cl passes a named float local (a nested call's result goes
+            // straight to the argument slot)
             float angle = CGeneral::GetRadianAngleBetweenPoints(m_pInteriorInfo->dir.x, m_pInteriorInfo->dir.y, 0.0f, 0.0f);
-            float heading = CGeneral::LimitRadianAngle(angle);
-            pPed->SetDesiredHeading(heading);
+            pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(angle));
         }
     }
 

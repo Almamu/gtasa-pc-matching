@@ -71,9 +71,9 @@ public:
     }
     static bool CheckDataNotCorrupt(int SlotNumber, char *FileName);
     static char *GetNameOfSavedGame(int SlotNumber);
-    // inline (GenericGameStorage.h:140). PC's returns a reference: PCSave.cpp's out-of-line copy (619020) returns
-    // &ms_Slots[i], where a copy of Android's would load it
-    static int32 &GetSlot(int32 i) { return ms_Slots[i]; }
+    // inline (GenericGameStorage.h:140): by value, as Android's; Frontend.cpp's out-of-line copy is 572eb0 (PCSave.cpp's
+    // 619020 returns &ms_Slots[i] and is another accessor, not this one)
+    static int GetSlot(int32 i) { return ms_Slots[i]; }
     // inline (GenericGameStorage.h:203)
     static char *GetSlotFileNamePC(int slotNum) { return ms_SlotFileName[slotNum]; }
     static bool RestoreForStartLoad();
@@ -197,9 +197,8 @@ public:
     UInt32 Month;
     UInt32 Year;
     CDate();
-    // PC's fields are unsigned bytes (movzx), where Android's ARM char is unsigned anyway
-    void PopulateDateFields(const UInt8 &SecPara, const UInt8 &MinPara, const UInt8 &HourPara, const UInt8 &DayPara,
-                            const UInt8 &MonthPara, const short YearPara);
+    void PopulateDateFields(const char &SecPara, const char &MinPara, const char &HourPara, const char &DayPara,
+                            const char &MonthPara, const short YearPara);
     bool operator<(const CDate &RhsDate) const;
     bool operator>(const CDate &RhsDate) const;
     bool operator==(const CDate &RhsDate) const;

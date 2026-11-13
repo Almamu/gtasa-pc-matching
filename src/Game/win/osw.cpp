@@ -356,6 +356,9 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // flags with mov ecx / and ecx, 1 / test cl, cl, and its two rwsprintf calls load their arguments in other registers
 // Also tried (n4b): the aspect tests as == chains in either order, (RwUInt8) or (RwBool) casts on the flag test: cl
 // gives the same code for all of them
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33).
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
@@ -1435,7 +1438,7 @@ static char **CommandLineToArgv(char *cmdLine, int *argCount)
             inString = !inString;
         }
 
-        if (((RwUInt8)cmdLine[i] <= ' ' && !inString) || i == len)
+        if ((cmdLine[i] <= ' ' && !inString) || i == len)
         {
             if (inArg)
             {
@@ -1465,7 +1468,7 @@ static char **CommandLineToArgv(char *cmdLine, int *argCount)
             inString = !inString;
         }
 
-        if (((RwUInt8)cmdLine[i] <= ' ' && !inString) || i == len)
+        if ((cmdLine[i] <= ' ' && !inString) || i == len)
         {
             if (inArg)
             {
@@ -1877,11 +1880,15 @@ public:
     float m_field4;  // 0x4
     float m_field8;  // 0x8: the last gamma set
     float m_fieldc;  // 0xc: the last gamma asked for
+    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives.
+    // cl emits a copy of each, as of every inline the file uses: 747160 and 747170, just ahead of init
+    CGamma() {}
+    ~CGamma() {}
     void init();
     void setGamma(float fGamma, bool bApply);
 };
 
-extern CGamma gamma;
+CGamma gamma;
 extern "C" D3DGAMMARAMP savedGamma;
 extern "C" D3DGAMMARAMP gammaTable;
 extern bool8 unk_c920c8;
@@ -3323,7 +3330,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     if (unk_c920e8)
                     {
                         if ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != 1 &&
-                             !(bool8)AudioEngine.IsBeatInfoPresent()) ||
+                             !AudioEngine.IsBeatInfoPresent()) ||
                             1000.0f / RsGlobal.maxFPS < ms)
                         {
                             RsEventHandler(rsIDLE, (void *)TRUE);

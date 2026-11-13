@@ -355,7 +355,7 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 }
 
 #ifdef NONMATCHING
-// Kept out of the headers: a new declaration there moves Stats.cpp's #1259 pad and Init_overlay.cpp's ReadIniFile.
+// Kept out of the headers: a new declaration there moves Stats.cpp's #1259 pad and Init_overlay.cpp's #1600 pad.
 // TheCamera's byte at 0x20 (_pad1f[1]) is unnamed for the same reason
 #define ANIM_STEALTH_READY ((AnimationId)347)
 // Android's CWeapon::ms_fExtinguisherAimAngle
@@ -1003,6 +1003,18 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CTaskSimpleFight::GetCurrentCommand's copy (685740), which only this function uses here.
+// (tiny2, 2026-11-12) 16 -> 6 bytes: the 2-player branch's vecDesiredDirection built component by component fixes its
+// right dot product's term order. Left: the break-fight distance's MagnitudeSqr sums x, z, y where the original sums
+// z, y, x. Tried from there: that vector built from a temporary or with `=` (worse), components in other orders, the
+// lock-on branch's vector component-wise (1150+), sin in a local, brackets round the MagnitudeSqr or the constant, 16.0f,
+// the comparison turned round, a CVector temporary, the lock-on target in a local, 1-3 valued locals, and gp3a's sv.py
+// (acc/isplit/callbr/swap/sink): nothing below 6
+// (gpl, 2026-11-12) The stick vector assigned from a CVector2D temporary after its declaration gives the original's
+// size without probes: 16 bytes, 12 instructions (the 2-player branch's right dot product sums y, z, x where the
+// original sums y, x, z, and the break-fight distance's MagnitudeSqr order). From there no change: either
+// DotProduct's operands turned round or the forward ones as Android has them, m_pMat, the product's operands swapped,
+// the direction assigned from a temporary, brackets round the MagnitudeSqr, Android's MIN and bool forms, 1-6 valued
+// locals, and pg2.py over the whole function.
 // One difference: in the lock-on branch, where the stick direction stays on the FPU stack, cl sums the forward dot
 // product's z term before its x term, and the original sums x first (y, x, z, as in the 2-player branch). So the
 // original's 2-player branch jumps into the lock-on branch's tail at the x term, and cl's can only join it later, 11
@@ -1029,7 +1041,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     fStickX = pPad->GetPedWalkLeftRight();
     fStickY = pPad->GetPedWalkUpDown();
-    CVector2D vec2dStickVector(fStickX, fStickY);
+    CVector2D vec2dStickVector;
+    vec2dStickVector = CVector2D(fStickX, fStickY);
     vec2dStickVector /= 128.0f;
     float maxAccel = CTimer::GetTimeStep() * 0.07f;
     uint32 nBreakOutCommand = 0;
@@ -1043,7 +1056,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
                 CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
                 TheCamera.Orientation;
             fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
+            CVector vecDesiredDirection;
+            vecDesiredDirection.x = -CMaths::Sin(fStickAngle);
+            vecDesiredDirection.y = CMaths::Cos(fStickAngle);
+            vecDesiredDirection.z = 0.0f;
             if (CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
             {
                 vec2dStickVector.x =

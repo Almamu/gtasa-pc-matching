@@ -1,6 +1,7 @@
 #include <new>
-// FAKEMATCH (#1204): CreateMissionTrain's two stack slots swap with the count of symbols ahead of it (mod 64), so dummy
-// declarations go here when a header change flips it; with the current headers it needs none
+// FAKEMATCH (#1204): CreateMissionTrain's and AddNearbyPedAsRandomPassenger's (6f8170) stack slots swap with the count of
+// symbols ahead of them (mod 64), so dummy declarations go here when a header change flips one
+struct TrainPad0;
 #include "train.h"
 #include "Heli.h"
 #include "../Collision/ColPoint.h"
@@ -1579,6 +1580,14 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
 // The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
+// Also tried (2026-11-12): CTrainNode::GetCoors() at each distance, brackets round each Magnitude2D statement and round
+// every call of each inline in turn, and a parentheses search with product terms (nr2/pg3.py): no change.
+// (na9, 2026-11-12) It's a count over the whole function, not the SF block: one more CVector temporary anywhere (a dead
+// `if (false)` one at the very top or the very end) turns the SF block's first distance to the short form too, and one
+// less (the station or train loop's distance taken out) gives the original's form in the SF loop. Code-neutral ways of
+// dropping one (one Center for both cases, no second Center, the zero and 2222 vectors from globals, the inner Dist
+// locals merged, GetCoors at one or two loop sites, Magnitude2D's sum bracketed) didn't
+// (docs/symptoms/2026-11-12-1609).
 void CTrain::DoTrainGenerationAndRemoval()
 {
     float CamFromTrackToCreateTrain, Dist;
@@ -1989,7 +1998,8 @@ void CTrain::FindPositionOnTrackFromCoors()
 
                 LinearSpeed = m_vecMoveSpeed.Magnitude();
                 bool bDir = (DotProduct(m_vecMoveSpeed, Coors2 - Coors1) > 0.0f);
-                // FAKEMATCH (#851): Android has `==`, which gives `cmp dl, al` where the original has `xor dl, al`
+                // `^`, where Android has `==`: the original's `xor dl, al` comes only from it (`==`, `!=`, `!a == !b`, a bool
+                // or int copy of either side, either side first, an empty arm, a ternary all give `cmp`)
                 if (!(m_nTrainFlags.bDirection ^ bDir))
                     LinearSpeed = -LinearSpeed;
                 return;

@@ -3,7 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4e0ee0,src/Game/Audio/AEPedAudioEntity.cpp,?UpdateJetPack@CAEPedAudioEntity@@QAEXMM@Z,matching,576,90,,,,
 4e1120,src/Game/Audio/AEPedAudioEntity.cpp,?StopJetPackSound@CAEPedAudioEntity@@QAEXXZ,matching,80,90,,,,
 4e1170,src/Game/Audio/AEPedAudioEntity.cpp,?PlayWindRush@CAEPedAudioEntity@@AAEXMM@Z,matching,16,90,,,,
-4e1180,src/Game/Audio/AEPedAudioEntity.cpp,?UpdateParameters@CAEPedAudioEntity@@UAEXPAVCAESound@@F@Z,nonmatching,480,90,,,,
+4e1180,src/Game/Audio/AEPedAudioEntity.cpp,?UpdateParameters@CAEPedAudioEntity@@UAEXPAVCAESound@@F@Z,matching,480,90,,,,
 4e1360,src/Game/Audio/AEPedAudioEntity.cpp,?Terminate@CAEPedAudioEntity@@QAEXXZ,matching,64,90,,,,
 4e13a0,src/Game/Audio/AEPedAudioEntity.cpp,?HandleFootstepEvent@CAEPedAudioEntity@@AAEXHMME@Z,nonmatching,1088,90,,,,
 4e17e0,src/Game/Audio/AEPedAudioEntity.cpp,?HandleSkateEvent@CAEPedAudioEntity@@AAEXHMM@Z,matching,256,90,,,,

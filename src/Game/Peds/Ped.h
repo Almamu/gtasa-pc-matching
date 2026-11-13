@@ -416,8 +416,8 @@ public:
     bool DoWeHaveWeaponAvailable(eWeaponType weaponType);
     CWanted *GetPlayerWanted() const;  // defined in PlayerPed.h: needs CPlayerPedData
     void GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
-    bool CanBeDeleted();
-    bool CanBeDeletedEvenInVehicle();
+    Bool8 CanBeDeleted();
+    Bool8 CanBeDeletedEvenInVehicle();
     bool IsPointerValid();
     void SetCharCreatedBy(const UInt8 a);
     CEntity *AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
@@ -452,6 +452,8 @@ public:
     void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     float GetHealth() const { return m_nHealth; }
+    // Android's inline; defined in script13.cpp, whose copy is the original's (479d10)
+    bool IsWearingGoggles();
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
     void ClearWeapons();

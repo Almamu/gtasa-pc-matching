@@ -48,7 +48,7 @@ name,label
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
 ?UpdateRpHAnim@CEntity@@QAEXXZ,_ZN7CEntity13UpdateRpHAnimEv
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
-?m_CurrentStoredValue@CTimeCycle@@2HA,_ZN10CTimeCycle20m_CurrentStoredValueE
+?m_CurrentStoredValue@CTimeCycle@@2IA,_ZN10CTimeCycle20m_CurrentStoredValueE
 ?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_fShadowDisplacementX@CTimeCycle@@2PAMA,_ZN10CTimeCycle22m_fShadowDisplacementXE
 ?m_fShadowDisplacementY@CTimeCycle@@2PAMA,_ZN10CTimeCycle22m_fShadowDisplacementYE

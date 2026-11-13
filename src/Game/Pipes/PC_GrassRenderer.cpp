@@ -118,6 +118,11 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
 // compiles it. Its asm is still what's linked (2026-11-11-1551).
 // The code lines up, with GenPointInTriangle a call. The original keeps TriIdx on the stack and walks V1, V2 and V3 with a
 // pointer each, in esi and two stack slots, and this walks one register at center.z, with a frame 8 bytes smaller
+// (na4, 2026-11-12) The alpha is an if/else as the original's (srcAlpha stored in the fall-through arm, test ah, 5 / jp
+// to the fade): 641 to 642 bytes, but the branch structure is now the original's. cl counts the outer loop down
+// (dec / jne) where the original keeps TriIdx counting up against numTriPlants (re-read from its slot) and steps three
+// pointers by 0x5c, which is most of the 0x33 bytes it's short by. No change from: v1-v3 through pCurrTriPlant, any mix
+// of the two forms, or the three written into GenPointInTriangle's call without locals
 RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants, RpAtomic **plantModelsTab,
                                      RwMatrix *pLTM)
 {
@@ -159,8 +164,9 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
 
         RwRGBA PCcolour;
         const uint8 srcAlpha = pCurrTriPlant->color.alpha;
-        PCcolour.alpha = srcAlpha;
-        if (dist >= farDist)
+        if (dist < farDist)
+            PCcolour.alpha = srcAlpha;
+        else
         {
             int32 alpha = CMaths::Floor((farFadeLimit - dist) / 20.0f * srcAlpha);
             alpha = CMaths::Min(alpha, 255.0f);

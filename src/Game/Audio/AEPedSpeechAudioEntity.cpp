@@ -88,6 +88,10 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 extern float unk_8c80e8;
 
 #ifdef NONMATCHING
+// Also tried (gp3b, 2026-11-12, batch variants, ~630 compiled): every gen.py generator (two greedy rounds: else forms,
+// arm flips, sinks/hoists, tail merges, swaps, call brackets, 1-8 valued-locals probes) and every statement moved to
+// every position within 40 statements (566 variants, StartTimeDelay's += included): the prologue still pushes ebx and
+// ebp at the start (27-28 normalised instructions at best).
 // The same instructions and registers but for the prologue: the original pushes only esi at the start and ebx, ebp and
 // edi together after the first three early returns, where this pushes ebx and ebp at the start and edi there, so every
 // return block's pops and stack offsets differ. Tried the three tests in one if, the whole body inside one if, a local
@@ -520,6 +524,12 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 4 bytes.
+// (al1, 2026-11-12) Not the allocator: pPed1 is in ebx and pPed2 in edi in both (the stores to s_pConversationPed1 and 2
+// agree), and the log colours pPed2 (4) before pPed1 (0) as the original's registers need. Only the calls' order differs.
 // the original calls pPed1's GetAllocatedVoice before pPed2's; cl calls pPed2's first, whichever side of the ==
 // each is on, so two registers swap (3 bytes)
 // (2026-11-11) With the sides swapped (pPed2's == pPed1's) the cmp matches and only the three address registers
@@ -627,6 +637,10 @@ void CAEPedSpeechAudioEntity::ReleasePedConversation()
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // the original pops each GetRandomNumberInRange's arguments right after the call, where cl defers them, and keeps
 // the greeting contexts in the other two registers; if/else or an inverted test make no difference
 void CAEPedSpeechAudioEntity::SetUpConversation()
@@ -801,11 +815,8 @@ extern float unk_8c80fc;
 extern float unk_8c8100;
 extern float unk_8c8104;
 
-#ifdef NONMATCHING
-// Doesn't match: the original keeps bFat in dl, and its stack slots for the time and the player differ
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// The base mood gets its value in each arm of the mission-passed test, the mood its fallback in the switch's default,
+// and PC's case bodies run calm, wanted 4+, wanted 2-3, mission passed (Android's order has wanted 2-3 second)
 Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
 {
     CPlayerPed *pPlayerPed;
@@ -866,7 +877,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
         bGangBanging = true;
 
     bFat = CStats::GetStatValue(FAT) >= unk_8c8100 &&
-           CStats::GetStatValue(BODY_MUSCLE) < CStats::GetStatValue(FAT) - unk_8c8104;
+           CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - unk_8c8104);
 
     if (pPlayerPed->GetWantedLevel() > 3)
     {
@@ -878,19 +889,23 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     }
     else
     {
-        nBaseMood = MOOD_CR;
         if (CTheScripts::LastMissionPassedTime != 0xffffffff)
         {
             if (nCurrentTime >= CTheScripts::LastMissionPassedTime)
             {
                 if (nCurrentTime < CTheScripts::LastMissionPassedTime + 180000)
                     nBaseMood = MOOD_WR;
+                else
+                    nBaseMood = MOOD_CR;
             }
             else
             {
                 CTheScripts::LastMissionPassedTime = nCurrentTime;
+                nBaseMood = MOOD_CR;
             }
         }
+        else
+            nBaseMood = MOOD_CR;
     }
 
     if (s_nCJMoodOverrideTime > nCurrentTime)
@@ -908,7 +923,6 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     // CJ's mood picks his voice: MOOD_<A|C|P|W><R|G|F|D>. The first letter is the base mood (wanted level 2-3,
     // calm, wanted level 4 and up, a mission passed in the last three minutes), the second how he looks or who's
     // with him (regular, gang members or gang clothes, fat, well dressed); only a calm CJ can sound fat or dressed up.
-    nMood = MOOD_CR;
     switch (nBaseMood)
     {
     case MOOD_CR:
@@ -921,17 +935,17 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
         else
             nMood = MOOD_CR;
         break;
-    case MOOD_AR:
-        if (bGangBanging)
-            nMood = MOOD_AG;
-        else
-            nMood = MOOD_AR;
-        break;
     case MOOD_PR:
         if (bGangBanging)
             nMood = MOOD_PG;
         else
             nMood = MOOD_PR;
+        break;
+    case MOOD_AR:
+        if (bGangBanging)
+            nMood = MOOD_AG;
+        else
+            nMood = MOOD_AR;
         break;
     case MOOD_WR:
         if (bGangBanging)
@@ -939,11 +953,13 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
         else
             nMood = MOOD_WR;
         break;
+    default:
+        nMood = MOOD_CR;
+        break;
     }
 
     return nMood;
 }
-#endif
 
 void CAEPedSpeechAudioEntity::SetCJMood(Int16 nBasicMood, UInt32 nTimeInMilliseconds, Int16 nGangBanging, Int16 nFat,
                                         Int16 nWellDressed)
@@ -2121,17 +2137,13 @@ void CAEPedlessSpeechAudioEntity::Terminate()
     }
 }
 
-// the pedless speech's volume and roll-off, which PC reads from data where Android has constants (12, 3.5)
-extern float unk_8c8134;
-extern float unk_8c8138;
-
-#ifdef NONMATCHING
-// Doesn't match: the original loads the roll-off before it stores the environment. Neither order of the two setters
-// gives that (Android's roll-off-first order is 9 bytes, this one 7). Also tried (2026-11-11): Android's early return
-// for the missing entity, a copy of the position, a local for the roll-off (26), brackets, a comma, a reference to
-// ScratchSound, and the two globals declared const: no change
+// Android's, with the volume and roll-off (Android's constants 12 and 3.5) in function-local statics, which PC reads from
+// .data: cl knows a store through `this` can't change them, so it loads the roll-off ahead of the environment's store,
+// as the original does (an extern global, even const, is loaded after it).
 void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
 {
+    static float fVolume = 12.0f;
+    static float fRollOffFactor = 3.5f;
     CVector vFront(0.0f, 1.0f, 0.0f);
 
     if (m_pEntityAttachedTo)
@@ -2146,10 +2158,10 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
         }
         else
         {
-            ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, unk_8c8138,
+            ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, fVolume,
                                     1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             ScratchSound.SetEnvironment(0x86);
-            ScratchSound.SetRollOffFactor(unk_8c8134);
+            ScratchSound.SetRollOffFactor(fRollOffFactor);
         }
 
         if (m_bForceAudible)
@@ -2183,7 +2195,6 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
         StopCurrentSpeech();
     }
 }
-#endif
 
 void CAEPedlessSpeechAudioEntity::StopCurrentSpeech()
 {

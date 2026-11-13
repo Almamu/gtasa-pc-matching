@@ -39,7 +39,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f3d00,src/RenderWare/src/batextur.c,__rwTextureClose,matching,352,90,,,,
 7f3e60,src/RenderWare/src/batextur.c,_RwTextureSetFreeListCreateParams,matching,32,90,,,,
 7f3e80,src/RenderWare/src/batextur.c,_RwTexDictionarySetFreeListCreateParams,matching,32,90,,,,
-7f3ea0,src/RenderWare/src/batextur.c,__rwTextureOpen,nonmatching,480,90,,,,
+7f3ea0,src/RenderWare/src/batextur.c,__rwTextureOpen,matching,480,90,,,,
 7f4080,src/RenderWare/src/batextur.c,_TextureDefaultMipmapName,matching,112,90,,,,
 7f40f0,src/RenderWare/src/batextur.c,_TextureDefaultRead,nonmatching,976,00,,,,
 7f44c0,src/RenderWare/src/batextur.c,_PalettizeMipmaps,matching,464,90,,,,

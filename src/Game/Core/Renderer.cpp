@@ -1232,6 +1232,11 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 // Also tried: parenthesis searches, valued-locals probes (no change), each block in its own scope with its own array, two
 // arrays, * 0.005f, casts. Only extra IL nodes move the pushes: the product terms of the second block's first six lines in
 // parentheses give 76 bytes, nested 3-6 deep 36, so the pushes follow the node count of those lines, not a natural form
+// (na13, 2026-11-12) Android's `frustumPoints[5] = CVector(...)` without the cast (any of the four) is the same code, and
+// 1 to 5 stores to distinct globals after m_pFirstPersonVehicle leave the pushes after the seventh store (the original:
+// the second). In a scratch copy of this function the pushes' place in the last block moved with statements well before
+// the first call (the `*= 0.2f` lines, the copies of points 5, 6, 9 and 10), and not with 0 to 15 declarations ahead of
+// the callback, so it isn't a symbol number (docs/symptoms/2026-11-12-1637)
 void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;

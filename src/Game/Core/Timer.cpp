@@ -128,6 +128,8 @@ void CTimer::Update()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // The original keeps MIN's result as a merged value, stored to the argument's slot with an fst, and compares that. This
 // compiler sees the 3.0f can't be under 0.00001f and takes that side straight to the store, splitting the tail in two.
 // A parameter, a local, a reference and a ternary all do that. The (float) divides first, as the brackets do in

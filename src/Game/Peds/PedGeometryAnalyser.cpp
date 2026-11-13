@@ -939,6 +939,11 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 // Also tried (p3b): v1/v2 assigned whole after declaration or member by member, w as `v2 - v1` (16 bytes or worse).
 // Can't be dual: Steam's 610fd0 is another source, comparing fabs of the plane dot product with 0.001 (`fld st(0)`,
 // `fabs`), where 1.0 compares the dot product itself (du4, 2026-11-12).
+// (na3, 2026-11-12) #1988's parentheses round DotProduct's return took this to 50 bytes: every dot product then sums
+// z, y, x. The two fDot calls in parentheses of their own bring it back to the 16 above (f1 and f2 still z, y, x
+// against the original's x, y, z); swapping or bracketing f1, f2 or t's calls, or f1 and f2 written out in three
+// orders with fDot in five forms (610+), are no better.
+// (na6, 2026-11-12) Not the valued-locals count: 0 to 63 `int zzN = 0;` probes at the top of the body all stay 16 bytes.
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {
@@ -990,7 +995,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
 
         if (iSide1 > 0)
         {
-            const float fDot = DotProduct(normals[i], w);
+            const float fDot = (DotProduct(normals[i], w));
             if (fDot > 0.001f)
             {
                 const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
@@ -1001,7 +1006,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
         }
         else if (iSide2 > 0)
         {
-            const float fDot = DotProduct(normals[i], w);
+            const float fDot = (DotProduct(normals[i], w));
             if (fDot > 0.001f)
             {
                 const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
@@ -1260,13 +1265,9 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
     return pNearestPed;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPedIntelligence::GetNearbyVehicles'
-// out-of-line copy (5f1350), which only it emits. Its own asm stays linked.
-// The two scanner loops match but for registers: the original keeps vStart in ebx and the counters in ebp, and this
-// swaps them because bClear takes bl. The original has no flag left in the last loop: it tests the counter at the top
-// against (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1 and leaves straight from each failed test.
-// Writing those tests as returns in a for loop fixes the registers (190-238 bytes off), but cl then rotates the loop
-// behind a guard. The fRadius local loads the radius once, as the original does
+// The last loop counts at its top against (int)(...) + 1, as the original does: with Android's `<=` and the count at
+// the bottom, cl keeps bClear in bl and swaps vStart's and the counters' registers through the whole function. The
+// fRadius local loads the radius once, as the original does
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
 {
     vClearTarget = vTarget;
@@ -1337,9 +1338,10 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     const float fRadius = ms_fPedNominalRadius;
     wInitial *= fRadius;
     int nCountLoops = 0;
-    const int iMaxCountLoops = (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius);
-    while (!bClear && nCountLoops <= iMaxCountLoops)
+    const int iMaxCountLoops = (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1;
+    while (!bClear && nCountLoops < iMaxCountLoops)
     {
+        nCountLoops++;
         CVector w;
         w.FromSubtract(vStart, vClearTarget);
         const float f2 = w.MagnitudeSqr();
@@ -1353,7 +1355,6 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
         }
         else
             bClear = true;
-        nCountLoops++;
     }
 }
 

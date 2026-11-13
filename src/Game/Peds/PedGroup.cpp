@@ -8,9 +8,7 @@ struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGrou
 struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
 struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
 struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
-struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
-struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
-struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
+struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1081,6 +1079,12 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 }
 
 #ifdef NONMATCHING
+// (brt2, 2026-11-12) Also no change: bResync cleared again inside its `if`, `for (bResync = false, i = 0; ...)`, an
+// `else continue;` after the member copy (2 bytes each); the flag the other way round (`bInSync = true`, cleared in
+// the loop, `if (!bInSync)`: 287 bytes), a change count (`nChanged++`, `if (nChanged)`: 617), a do-while (528).
+// (tiny6, 2026-11-12) Also no change: testing the flag twice (`if (bResync && m_pPrimaryTaskAllocator) ... else if
+// (bResync)`, the same with `&& !m_pPrimaryTaskAllocator`, a nested second test, two separate ifs: 1 to 6 off),
+// brackets round every call of each callee, and gen.py's tail/else/flip/sink/hoist/swap/move/loopinc generators.
 // 2 bytes off: the unrolled resync loop's last pass jumps straight to the bResync test's true side where this sets al
 // first (#56). The second GetEventType comparison loads the two events in the original's order with the base events
 // in the `pHighest` and `pCurrent` locals (a `CPed *pMember` local in the resync loop flips it back). The resync jump
@@ -1098,6 +1102,11 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 // disagree. Android's else-if, without the locals, gives VC10 the same bytes as this; with the operands swapped VC10
 // calls in Steam's order but loads pCurrent's base first and compares `cmp eax, [ebp - 4]`. GetCurrentEvent() in the
 // first test and membership after it are worse on both sides.
+// (na6, 2026-11-12) Not the valued-locals count: 0 to 40 `int zzN = 0;` probes at the top of the body keep the 2 bytes
+// (every 8th count, 1, 9, 17, ..., is 11 bytes). Both sides compare bResync with the zero kept in ebx (`cmp al, bl`),
+// so the zero was already a register when the original threaded its last unrolled pass past the test. In a cut-down
+// copy (scratch), with or without a block ahead of the loop, cl keeps all eight `mov reg, 1` and tests the register
+// with `test`, not against a zero register: no copy threads the last pass.
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

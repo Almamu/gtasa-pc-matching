@@ -44,6 +44,8 @@ void CCover::Init()
 }
 
 #ifdef NONMATCHING
+// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
+// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 6 bytes.
 // 6 bytes differ: the vehicle loop's Magnitude sums its squares y, z, x where the original sums x, y, z, though the same
 // inline in the switch above matches. Nesting the tests, a copy or a reference to the speed, a float for the magnitude,
 // CMaths::Sqrt of MagnitudeSqr, moving i and pVeh, and 0 to 63 declarations ahead of the file don't change it. The node is
@@ -53,6 +55,19 @@ void CCover::Init()
 // the 2D distance as a local, FromSubtract or CVector2D: still 6 bytes
 // Also tried (p2c, 2026-11-12): each subset of the three Magnitude/Magnitude2D calls bracketed, `0.005f > ...`, a
 // double 0.005, m_vecMoveSpeed, a CPhysical cast, a CVector copy: still 6 bytes.
+// (na6, 2026-11-12) It is the valued-locals count, as a threshold: with N `int zzN = 0;` lines at the top of the body
+// it is 6 bytes for N = 0 to 25 and matches for every N from 26 to 70 (docs/symptoms/2026-11-12-1540). So the original
+// has at least 26 more valued locals somewhere, which no single local explains: look at whole inlines, such as the
+// CPtrListDoubleLink::Add the original inlines and this writes out. A `__forceinline` copy of Add here gives other code
+// (27 bytes, the function 0x28 shorter); Android's CMaths::Floor and ternary clamps are 382 bytes or more.
+// (na11, 2026-11-12) Not the inlined Add: Android's `m_ListOfProcessedBuildings.Add(pBuilding)` stays a call, even
+// `__forceinline`, as a callee with a `new` is only scored when the caller has EH (the original has none). Forced in
+// with a test local with an out-of-line destructor it inlines, and the threshold is 22 probes with it and without it.
+// It's C2's temporary numbering: the listing's tv numbers start at 819 for 0 to 25 probes, 851 for 26 to 57, 883 for
+// 58 to 89 (a step every 32), and only the 819 band gives y, z, x; without the object loop they start at 670 and it's
+// x, y, z. So the original has 6 or more symbols more (or enough fewer). Probes count anywhere in the body, and inside
+// an inline's body; an empty inline's parameters, Android's `Int32 i;` and its single `if` don't move it
+// (docs/symptoms/2026-11-12-1622).
 void CCover::Update()
 {
     if (CReplay::Mode == 1)
@@ -377,13 +392,6 @@ void CCover::Find2HighestPoints(CColTriangle *pTriangle, CVector *pVertices, Int
     }
 }
 
-// FAKEMATCH (#907): the original sums y, x, then z in this function's dot products, and of every order and bracketing of
-// the three products only z + (x + y) gets that; Android calls DotProduct
-inline float DotProductZFirst(const CVector &v1, const CVector &v2)
-{
-    return v1.z * v2.z + (v1.x * v2.x + v1.y * v2.y);
-}
-
 bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangles, CVector *pVertices,
                                      CVector *pNormals, CVector Point1, CVector Point2)
 {
@@ -395,8 +403,8 @@ bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangle
     {
         pTriangle = &pTriangles[C];
 
-        Dot1 = DotProductZFirst(Point1 - pVertices[pTriangle->m_nIndex1], pNormals[C]);
-        Dot2 = DotProductZFirst(Point2 - pVertices[pTriangle->m_nIndex1], pNormals[C]);
+        Dot1 = DotProduct(Point1 - pVertices[pTriangle->m_nIndex1], pNormals[C]);
+        Dot2 = DotProduct(Point2 - pVertices[pTriangle->m_nIndex1], pNormals[C]);
 
         if (Dot1 * Dot2 < 0.0f)
         {
@@ -405,17 +413,17 @@ bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangle
 
             Cross1 = CrossProduct(Point - pVertices[pTriangle->m_nIndex1],
                                   pVertices[pTriangle->m_nIndex2] - pVertices[pTriangle->m_nIndex1]);
-            Side1 = DotProductZFirst(Cross1, pNormals[C]);
+            Side1 = DotProduct(Cross1, pNormals[C]);
 
             Cross2 = CrossProduct(Point - pVertices[pTriangle->m_nIndex2],
                                   pVertices[pTriangle->m_nIndex3] - pVertices[pTriangle->m_nIndex2]);
-            Side2 = DotProductZFirst(Cross2, pNormals[C]);
+            Side2 = DotProduct(Cross2, pNormals[C]);
 
             if (Side1 * Side2 > 0.0f)
             {
                 Cross3 = CrossProduct(Point - pVertices[pTriangle->m_nIndex3],
                                       pVertices[pTriangle->m_nIndex1] - pVertices[pTriangle->m_nIndex3]);
-                Side3 = DotProductZFirst(Cross3, pNormals[C]);
+                Side3 = DotProduct(Cross3, pNormals[C]);
 
                 if (Side1 * Side3 > 0.0f)
                     return true;

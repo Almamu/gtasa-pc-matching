@@ -233,9 +233,9 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
 
 float CRopes::FindPickUpHeight(CEntity *pCarried)
 {
-    // FAKEMATCH (#1878): the brackets round the returned value decide where cl schedules its inlined copies' loads
-    // (PickUpObject, Update)
-    return (CModelInfo::GetModelInfo(pCarried->GetModelIndex())->GetColModel().GetBoundBoxMax().z);
+    // Android's text with its return in brackets, which its inlined copies keep: they decide where cl schedules the
+    // loads in PickUpObject and Update, as the brackets of a getter's own return do (docs/symptoms 2026-11-11-1435)
+    return (CModelInfo::GetColModel(pCarried->GetModelIndex()).GetBoundBoxMax().z);
 }
 
 void CRope::Remove()
@@ -458,6 +458,9 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
 // squares its distance z, y, x keeping the three differences on the stack (tried Android's Dist local, a Diff local,
 // the vector the other way round, brackets round it, PickUpCoors assigned apart). pg2.py over the whole function found
 // nothing else. Android's flags and pickup code otherwise carry over.
+// (na13, 2026-11-12) Not the function-wide count of docs/symptoms/2026-11-12-1543: one or two stores to distinct globals
+// after the loop leave all four spots as they are (88 and 89 bytes, the stores' own), and three or four move the frame.
+// In `DotPr * Diff` the original loads DotPr first for z and y but Diff first for x, so it isn't one operand order.
 #ifdef NONMATCHING
 void CRope::Update()
 {

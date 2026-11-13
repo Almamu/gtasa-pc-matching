@@ -25,7 +25,7 @@ class CAudioEngine
     Bool8 m_bPlayingMissionCompleteTrack;
     Bool8 m_bStoppingMissionCompleteTrack;
     Int8 m_nActiveRadioStationBeforeCutscene;
-    UInt16 m_nAudioStreamClientHandle;
+    Int32 m_nAudioStreamClientHandle;
     tBeatInfo m_BeatInfo;
     CAEFrontendAudioEntity m_FrontendAudioEntity;
     CAEScriptAudioEntity m_ScriptAudioEntity;
@@ -94,7 +94,7 @@ public:
     void StopBeatTrack();
     tBeatInfo *GetBeatInfo();
     void PauseBeatTrack(Bool8 On);
-    Int32 IsBeatInfoPresent();
+    bool IsBeatInfoPresent();
     Bool8 IsAmbienceTrackActive();
     void StopAmbienceTrack(Bool8 bWaitForFinish);
     Bool8 DoesAmbienceTrackOverrideRadio();

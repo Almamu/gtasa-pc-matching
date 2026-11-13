@@ -236,6 +236,12 @@ CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
     return new CTaskSimplePause(5000);
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: `m_request = -1` before the timer's Set is 60 against 61, not kept.
+// (gp3c batch) m_talkingLastFrame before m_request2, `pAnim == NULL`, m_stopAll cleared first, the IsAlive test nested,
+// the talking anim tested without a local, the new facial task built before m_request is cleared, all combinations,
+// plus generators: 61 normalised (a wrapping `else` round the rest after the first two returns, with the timer Set
+// after `m_request = -1`, is 59: not kept)
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CTaskSimpleFacial::GetFacialType's copy (690b00), which only this function uses here.
 // The code and its layout are the original's, but for registers: the original keeps 1 in ebx from after the IsAlive

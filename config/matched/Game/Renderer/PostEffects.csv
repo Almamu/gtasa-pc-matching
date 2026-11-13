@@ -1,8 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+700be0,src/Game/Renderer/PostEffects.cpp,?SpeedFXManualSpeedForThisFrame@CPostEffects@@SAXM@Z,matching,80,90,,,,
 700c30,src/Game/Renderer/PostEffects.cpp,?GetPostFx1Alpha@CTimeCycle@@SAMXZ,matching,16,90,,,,
 700c40,src/Game/Renderer/PostEffects.cpp,?GetPostFx2Alpha@CTimeCycle@@SAMXZ,matching,16,90,,,,
 700c50,src/Game/Renderer/PostEffects.cpp,?GetHighLightMinIntensity@CTimeCycle@@SAHXZ,matching,16,90,,,,
 700c60,src/Game/Renderer/PostEffects.cpp,?TriggerCameraFlash@CSpecialFX@@SAXXZ,matching,32,90,,,,
+700c80,src/Game/Renderer/PostEffects.cpp,?cbrSetDayNightBalanceParam@@YAXM@Z,matching,16,90,,,,
 700c90,src/Game/Renderer/PostEffects.cpp,?RasterCreatePostEffects@CPostEffects@@SAPAURwRaster@@URwRect@@@Z,matching,48,90,,,,
 700cc0,src/Game/Renderer/PostEffects.cpp,?ImmediateModeRenderStatesStore@CPostEffects@@SAXXZ,matching,176,90,,,,
 700d70,src/Game/Renderer/PostEffects.cpp,?ImmediateModeRenderStatesSet@CPostEffects@@SAXXZ,matching,144,90,,,,

@@ -43,7 +43,7 @@ struct CustomEnvMapPipeMaterialData
     void SetfEnvTransSclX(float tx) { cfEnvTransSclX = CompressTranslationFloat8(tx); }
     void SetfEnvTransSclY(float ty) { cfEnvTransSclY = CompressTranslationFloat8(ty); }
 
-    float GetfShininess() { return cfShininess * (1.0f / 255.0f); }
+    float GetfShininess() { return (cfShininess * (1.0f / 255.0f)); }
     void SetfShininess(float s) { cfShininess = s * 255.0f; }
 };
 

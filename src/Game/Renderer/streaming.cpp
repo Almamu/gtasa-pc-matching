@@ -78,9 +78,17 @@ public:
     static uint8 Mode;
 };
 
+// Android's body. Through CModelInfo::GetBoundingBox(int) it gives this file's copies of that (4082f0) and of
+// CBaseModelInfo::GetBoundingBox (406e00), so ColStore.cpp's 410330 is CBaseModelInfo::GetColModel and carctrl.cpp's
+// 424200 CModelInfo::GetColModel(int), each the first object to use it
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 
@@ -408,7 +416,7 @@ void CStreaming::PurgeRequestList()
     }
 }
 
-Bool8 CStreaming::IsVeryBusy()
+bool CStreaming::IsVeryBusy()
 {
     return (CRenderer::IsLoadingPriority() || ms_numModelsRequested > 5) ? TRUE : FALSE;
 }
@@ -878,6 +886,12 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: only reordered or dropped calls score closer (67-100 against 142).
+// (gp3c) statement generators (3 greedy rounds) found 142 -> 118 normalised with the clump arm first (`!= rpATOMIC` or
+// `== rpCLUMP`) AND LoadAtomicFile written in both arms of the `if (pUVDict)` test; either alone is no better (167 /
+// 126). Not kept: the duplicated call isn't a natural form, and this draft is compiled in the matching build for its
+// copies
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::SetAlpha and
 // CAnimManager::GetAnimationBlock (406df0, 406f90) for this function, so the matching build compiles it. Its asm is
 // still what's linked
@@ -1201,13 +1215,6 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
     return true;
 }
 
-#ifdef NONMATCHING
-// The original makes the second try a jmp back to the start (its argument set to false); cl turns Android's
-// `return GetNextFileOnCd(cdPosn, false);` into a loop round the whole body, and only makes the jmp with the result
-// assigned and returned below (429 bytes off to 327). What's left: the request pointer is in edi where the original has
-// esi, the original moves pNextRequest into esi before each RequestModel call, and it adds RESOURCE_ID_IFP to the anim
-// index before the status read, reusing the sum for the call. Android's while loop with the steps written out was 423
-// bytes off, and the order of the declarations changed nothing
 int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 {
     CStreamingInfo *pRequest, *pNextRequest;
@@ -1218,13 +1225,17 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
     int32 index;
     uint32 posn;
 
-    for (pRequest = ms_pStartRequestedList->GetNext(); pRequest != ms_pEndRequestedList; pRequest = pNextRequest)
+    pRequest = ms_pStartRequestedList->GetNext();
+    while (pRequest != ms_pEndRequestedList)
     {
         index = pRequest - ms_aInfoForModel;
         pNextRequest = pRequest->GetNext();
 
         if (bUsePriority && ms_numPriorityRequests != 0 && !pRequest->IsFlagSet(STREAMING_PRIORITY_REQUEST))
+        {
+            pRequest = pNextRequest;
             continue;
+        }
 
         if (index < RESOURCE_ID_TXD)
         {
@@ -1233,16 +1244,19 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 status = ms_aInfoForModel[txd + RESOURCE_ID_TXD].GetStatus();
             if (status != STREAMING_LOADED && status != STREAMING_READING)
             {
+                pRequest = pNextRequest;
                 RequestModel(txd + RESOURCE_ID_TXD, ms_aInfoForModel[index].GetFlags());
                 continue;
             }
             int32 animIndex = pModelInfo->GetAnimFileIndex();
             if (animIndex != -1)
             {
-                status = ms_aInfoForModel[animIndex + RESOURCE_ID_IFP].GetStatus();
+                animIndex += RESOURCE_ID_IFP;
+                status = ms_aInfoForModel[animIndex].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
-                    RequestModel(animIndex + RESOURCE_ID_IFP, STREAMING_KEEP_IN_MEMORY);
+                    pRequest = pNextRequest;
+                    RequestModel(animIndex, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
             }
@@ -1252,10 +1266,12 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             int32 parentTxd = CTxdStore::GetParentTxdSlot(index - RESOURCE_ID_TXD);
             if (parentTxd != -1)
             {
-                int32 status = ms_aInfoForModel[parentTxd + RESOURCE_ID_TXD].GetStatus();
+                parentTxd += RESOURCE_ID_TXD;
+                int32 status = ms_aInfoForModel[parentTxd].GetStatus();
                 if (status != STREAMING_LOADED && status != STREAMING_READING)
                 {
-                    RequestModel(parentTxd + RESOURCE_ID_TXD, STREAMING_KEEP_IN_MEMORY);
+                    pRequest = pNextRequest;
+                    RequestModel(parentTxd, STREAMING_KEEP_IN_MEMORY);
                     continue;
                 }
             }
@@ -1264,7 +1280,10 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
         {
             // model 7: its anims wait for it (unnamed)
             if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[7].GetStatus() != STREAMING_LOADED)
+            {
+                pRequest = pNextRequest;
                 continue;
+            }
         }
 
         posn = ms_aInfoForModel[index].GetCdPosn();
@@ -1278,6 +1297,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             nextPosnOnCd = posn;
             nextOnCdIndex = index;
         }
+        pRequest = pNextRequest;
     }
 
     if (nextOnCdIndex == -1)
@@ -1291,7 +1311,6 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 
     return nextOnCdIndex;
 }
-#endif
 
 int32 CStreaming::GetCdImageOffset(int32 cdPosn)
 {
@@ -1314,8 +1333,8 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
                 else
                     dist = cdPosn - ms_imageOffsets[i] - ms_imageSize;
 
-                if (!(cdPosn < CFileMgr::ms_layerStart && ms_imageOffsets[i] > CFileMgr::ms_layerStart) &&
-                    !(cdPosn > CFileMgr::ms_layerStart && ms_imageOffsets[i] < CFileMgr::ms_layerStart))
+                if (!(cdPosn < CFileMgr::GetDVDLayer1Start() && ms_imageOffsets[i] > CFileMgr::GetDVDLayer1Start()) &&
+                    !(cdPosn > CFileMgr::GetDVDLayer1Start() && ms_imageOffsets[i] < CFileMgr::GetDVDLayer1Start()))
                 {
                     if (dist < nearestDist)
                     {
@@ -1357,6 +1376,12 @@ void CStreaming::ForceLayerToRead(int32 layer)
     gForcedLayer = layer;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: RemoveFromList moved above the loop's tests scores 27 against 91, and
+// currentLoading[i] set before them 32, but the first changes meaning and the original stores currentLoading[i] after
+// the tests.
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 91
+// normalised
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CStreamingInfo::GetNextModelOnCd (4070d0)
 // for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // written from the asm: the code is the original's up to the loop, but in the loop the original keeps index * 20 in ebx and
@@ -2198,8 +2223,8 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     posnSectorX = CMaths::Floor(TheCamera.GetPosition().x / 50.0f + 60.0f);
     posnSectorY = CMaths::Floor(TheCamera.GetPosition().y / 50.0f + 60.0f);
 
-    dirX = TheCamera.m_cameraMatrix.GetForward().x;
-    dirY = TheCamera.m_cameraMatrix.GetForward().y;
+    dirX = TheCamera.GetMatrix().GetForward().x;
+    dirY = TheCamera.GetMatrix().GetForward().y;
 
     if (CMaths::Abs(dirX) > CMaths::Abs(dirY))
     {

@@ -2414,7 +2414,7 @@ text/0049c950_sub_49C950.asm
 text/0049c9a0_CPool_CStuntJump__clear.asm
 text/0049c9e0_ZN5CPoolI10CStuntJumpS0_E3NewEv.asm
 text/0049ca50_ZN17CStuntJumpManager4InitEv.asm
-text/0049caaf_sub_49CAAF.asm
+text/0049cab0_sub_49CAB0.asm
 text/0049cb10_ZN17CStuntJumpManager18ShutdownForRestartEv.asm
 text/0049cb40_ZN17CStuntJumpManager6AddOneERK9CBoundBoxS2_RK7CVectori.asm
 text/0049cbc0_ZN17CStuntJumpManager8ShutdownEv.asm

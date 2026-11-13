@@ -359,12 +359,18 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
 }
 
 #ifdef NONMATCHING
+// (al1, 2026-11-12) The allocator log (#2036): pEvent 51 (esi), pPed 12 (edi), iPriority -3 (ebx), this -5 (ebp). The
+// original's registers need this coloured second, above pPed's 12: it's referenced only at entry and in the target
+// block and is live through every event-type test unreferenced. Android's text gives the same four numbers.
 // Only register allocation differs: the original keeps iPriority in ebp, this in edi, pPed in ebx and pEvent in esi
 // (pushing ebp and edi on entry), where this picks ebx, ebp, edi and esi. The negated dot product, testing the fighting
 // task before the secondary one and an else-if chain for the priorities don't change it.
 // Also tried (n4b): Android's text, else-if chains, a target local, 1 to 5 valued locals. A CPedIntelligence local for
 // the last two calls gives the original's prologue registers (ebp, edi) but then keeps the pointer where the original
 // reads it again (6 instructions off)
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change that keeps the meaning (59).
 bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_LEISURE)
@@ -623,12 +629,6 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     return NULL;
 }
 
-// Draft, left compiled as it emits CEventVehicleDamageWeapon's inline copies (61c2e0-61c390). The one difference is
-// in both VehicleDamage impulses: the original loads the mass and multiplies it by fStrikeDamage (fld [ecx+4]; fmul
-// [esp+90h]), cl here loads fStrikeDamage first. Tried mass*damage*c, damage*mass*c, damage*(mass*c) (mass first but
-// the constant second), c*(mass*damage), a const local, the call inline and the locals swapped.
-// Also tried (p3a, 2026-11-12): brackets round mass * damage or round the damage alone, the damage declared after
-// weaponType or assigned after its declaration, the health locals apart or HealthAfter dropped: nothing moves.
 void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta,
                                    int16 nColPieceType, uint8 nColSurfaceType)
 {
@@ -644,11 +644,13 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
         CVector sparkDir(boneMat->at);
         float sparkSpeed = 5.0f;
         g_fx.AddSparks(vecHitPoint, sparkDir, sparkSpeed, 32, vecMoveSpeed, true, 0.3f, 1.0f);
-        pHitCar->VehicleDamage(pHitCar->pHandling->fMass * fStrikeDamage * 0.00075f, nColPieceType, pPed,
+        // FAKEMATCH (#2055): the parentheses round the mass (here and below) put it first, as the original loads it;
+        // a bare member through a pointer always comes after the fStrikeDamage local
+        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.00075f, nColPieceType, pPed,
                                &vecHitPoint, &vecDelta, WEAPONTYPE_CHAINSAW);
     }
     else
-        pHitCar->VehicleDamage(pHitCar->pHandling->fMass * fStrikeDamage * 0.01f, nColPieceType, pPed, &vecHitPoint,
+        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.01f, nColPieceType, pPed, &vecHitPoint,
                                &vecDelta, weaponType);
     CCrime::ReportCrime(CRIME_DAMAGE_TO_PROPERTY, pHitCar, pPed);
     if (pHitCar->pDriver)
@@ -1097,10 +1099,19 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
     m_nNextCommand = MCOMMAND_IDLE;
 }
 
+// (andr, 2026-11-12) Android's own text (its body as is, with this signature) scored 60 normalised instructions off
+// (111 with stack offsets) against this draft's 110 (207). Kept as Android writes it, plus the PC fixes that still help
+// (the col point's piece type for FightHitObj, `>= MHIT_LEVEL_HIGH_LONG`): 46 (88). What moved it: Android's
+// pPed->GetMatrix() in place of m_pMat (both sites) and its `aRadius + GetBoundRadius()` order. Still off: the frame
+// (0x18 short, the two GetBoundCentre temporaries) and the sphere loop's vecDelta, which the original stores through a
+// temporary and copies with integer moves before MagnitudeSqr. Tried with no change: the assignment chained into
+// MagnitudeSqr, DotProduct(vecDelta, vecDelta), a CVector temporary copied into vecDelta, a CColSphere reference,
+// brackets, and for the bound-centre distance a ?: , braces, a local centre (worse), the test turned round (worse).
+// Statement generators (gp3b, greedy 3) found only a swap that changes the meaning.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector::Magnitude2DSqr (61c0f0) for this
 // function, so the matching build compiles it. Its asm is still what's linked
-// Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj, the
-// pedestrian's m_pMat). Not close yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
+// Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj). Not close
+// yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
 // have slots of their own, at 68h and 74h), and it keeps this in ebp and currentCombo in ebx where cl swaps them.
 // Android's Magnitude2DSqr for the ped's bound-centre distance (Vector.h has it now) took it from 1067 bytes
 // differing to 988. The frame's order is the rest: the original has ppCloseObjects lowest (about 44h), then the
@@ -1135,35 +1146,35 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
         CWorld::FindObjectsInRange(vec, 5.0f, true, &nNumObj, 16, ppCloseObjects, false, false, false, true, false);
 
     FightSetUpCol(currentCombo.aRadius[m_nCurrentMove]);
-    CMatrix matTestStrike(*pPed->m_pMat);
+    CMatrix matTestStrike(pPed->GetMatrix());
     matTestStrike.SetTranslateOnly(vec);
 
-    for (int i = 0; i < 2 * 16 + nNumObj; i++)
+    for (int i = 0; i < 2 * CEntityScanner::MAX_NUM_ENTITIES + nNumObj; i++)
     {
         CEntity *pCloseEntity;
         CPed *pHitPed = NULL;
         CVehicle *pHitCar = NULL;
         CObject *pHitObj = NULL;
-        if (i < 16)
+        if (i < CEntityScanner::MAX_NUM_ENTITIES)
         {
             pCloseEntity = ppClosePeds[i];
             pHitPed = (CPed *)pCloseEntity;
         }
-        else if (i < 2 * 16)
+        else if (i < 2 * CEntityScanner::MAX_NUM_ENTITIES)
         {
-            pCloseEntity = ppCloseCars[i - 16];
+            pCloseEntity = ppCloseCars[i - CEntityScanner::MAX_NUM_ENTITIES];
             pHitCar = (CVehicle *)pCloseEntity;
         }
         else
         {
-            pCloseEntity = ppCloseObjects[i - 2 * 16];
+            pCloseEntity = ppCloseObjects[i - 2 * CEntityScanner::MAX_NUM_ENTITIES];
             pHitObj = (CObject *)pCloseEntity;
         }
 
         if (pCloseEntity == NULL)
             continue;
 
-        fSphereDist = pCloseEntity->GetBoundRadius() + currentCombo.aRadius[m_nCurrentMove];
+        fSphereDist = currentCombo.aRadius[m_nCurrentMove] + pCloseEntity->GetBoundRadius();
         if (pHitPed && currentCombo.aHitLevel[m_nCurrentMove] >= MHIT_LEVEL_HIGH_LONG)
             fSphereDist += currentCombo.aRadius[m_nCurrentMove] * 0.5f;
 
@@ -1207,7 +1218,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
                         }
                         if (!nHit && currentCombo.aHitLevel[m_nCurrentMove] >= MHIT_LEVEL_HIGH_LONG)
                         {
-                            vec += pPed->m_pMat->GetForward() * 1.5f * currentCombo.aRadius[m_nCurrentMove];
+                            vec += pPed->GetMatrix().GetForward() * 1.5f * currentCombo.aRadius[m_nCurrentMove];
                             nCountLoops++;
                         }
                         else
@@ -1411,6 +1422,10 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) Unchanged at 58 normalised instructions by: the `!m_bIsInControl && (...)` early return nested
+// and split; GetAvailableComboSet's `&&`/`||` early returns nested or split (command range, idle-flag return, the
+// extra-combo test), every combination, which leave both its own copy and this one as they are; and greedy rounds of
+// gen.py's generators.
 // Two differences left. The inlined GetAvailableComboSet(pPed, MCOMMAND_IDLE): the original keeps its
 // RequestAnimations block in line and shares one `mov al, 4` between both MCOMBO_UNARMED_1 returns, where cl moves
 // that block past the m_pAnim == NULL code and gives the idle-flag return a `mov al, 4; jmp` of its own (an early
@@ -2417,6 +2432,9 @@ static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
 static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
 static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
 
+// inl2 (2026-11-12): Android's CWeaponInfo::GetAnimLoopEnd (in WeaponInfo.h under NONMATCHING) for fLoopEnd gives
+// the original's out-of-line call to its copy (608f20, as GetAnimLoopStart's 608f00), where the ternary written out
+// was inlined: 192 normalised instructions off to 92.
 // Only the block layout differs: the original lays the not-blocked path (StartAnim, then SetMoveAnim and the return)
 // straight after the blocked-position tests and moves the pistol-whip cancel and the blocked-position body past the
 // epilogue, so its tests jump the other way and many jumps are near (0x34 bytes longer); cl keeps source order. An
@@ -2567,10 +2585,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
                  m_pAnim->GetBlendDelta() >= 0.0f)
         {
             float fLoopStart = m_pWeaponInfo->GetAnimLoopStart(pPed->m_nPedFlags.bIsDucking);
-            // The original calls CWeaponInfo::GetAnimLoopEnd's out-of-line copy (sub_608f20) here, as it does
-            // GetAnimLoopStart's; declaring it in WeaponInfo.h moves CEventHandler::ComputePotentialPedCollideResponse
-            float fLoopEnd =
-                pPed->m_nPedFlags.bIsDucking ? m_pWeaponInfo->m_anim2LoopEnd : m_pWeaponInfo->m_animLoopEnd;
+            float fLoopEnd = m_pWeaponInfo->GetAnimLoopEnd(pPed->m_nPedFlags.bIsDucking);
             float fLoopFire = m_pWeaponInfo->GetAnimFireTime(pPed->m_nPedFlags.bIsDucking);
             float fLoopFire2 = fLoopFire + 0.5f * (fLoopEnd - fLoopStart);
 
@@ -5482,17 +5497,8 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
     m_bAnimAdded = true;
 }
 
-#ifdef NONMATCHING
-// Only register allocation differs: the original keeps `this` in ecx for the TASK_FINISHED call of a target-less task
-// (no `mov ecx, esi`) and picks edx where this picks ecx in the drag case and the ground test (and ecx/eax for the
-// ped argument and the player data). A local for the drag task, the switch in the `then` arm, and the case order
-// don't change it.
-// Also tried (p3b): the target-less case as an early return, and Android's returns in every case (all worse).
-// The original makes 10 CreateSubTask calls to this's 9: cl merges the target-less TASK_FINISHED call with the
-// DESTROY_CAR/NONE/STAND_STILL one, which the original keeps apart (each with its `mov edi, eax`). A `return` in that
-// case unmerges them (676 bytes to 54) but drops that store; an early `return p` for the target-less case unmerges them
-// with every store in place but saves ebx after the test. Every combination of `return` and `p = ...; break;` over the
-// cases, and the case order, leave the temporaries rotated one register through the whole function (nlead).
+// TASK_COMPLEX_DESTROY_CAR is its own case after TASK_NONE/TASK_SIMPLE_STAND_STILL: sharing their body lets cl merge
+// the target-less TASK_FINISHED call with it and rotates the temporaries through the whole function.
 CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;
@@ -5536,7 +5542,7 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
         }
         case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
         {
-            if (!((CTaskComplexDragPedFromCar *)m_pSubTask)->AchievedDragPedFromCar())
+            if (((CTaskComplexDragPedFromCar *)m_pSubTask)->AchievedDragPedFromCar())
             {
                 if (pPed->GetWeapon()->IsTypeMelee())
                     p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_MELEE, pPed);
@@ -5564,9 +5570,11 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
             else
                 p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
-        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
         case CTaskTypes::TASK_NONE:
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
             p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_MELEE:
@@ -5580,7 +5588,6 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
     }
     return p;
 }
-#endif
 
 CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
 {
@@ -5796,13 +5803,10 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
-// CTaskSimpleGunControl::IsLineOfSightBlocked's out-of-line copy (61c270), which only it emits. Its own asm stays linked.
-// 36 bytes short (0xb2c against 0xb50), the compare tree and cases otherwise in the original's order: the original
-// threads bNeedToMoveInCloser into each case, so every case that leaves it false ends with its own
-// `mov [esi + 58h], 0` and jumps to the shared return (and the seek-after-a-blocked-line case tests and sets the time
-// itself), where this joins them all at one test of the flag. The TASK_FINISHED case and the untested cover
-// coordinates (as in CreateFirstSubTask) got it this far.
+// Also the only emitter of CTaskSimpleGunControl::IsLineOfSightBlocked's out-of-line copy (61c270). The final test
+// written as `if (!bNeedToMoveInCloser) ... else if (...)` is what lets cl thread each case's known flag into its own
+// `m_iNeedToMoveInCloserTime = 0` (Android tests the flag the other way round with a nested if). The TASK_FINISHED case
+// and the untested cover coordinates (as in CreateFirstSubTask) are as the original has them
 CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
 {
     if (m_pTargetPed == NULL)
@@ -6043,13 +6047,10 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
         p = NULL;
         break;
     }
-    if (bNeedToMoveInCloser)
-    {
-        if (m_iNeedToMoveInCloserTime == 0)
-            m_iNeedToMoveInCloserTime = CTimer::GetTimeInMilliseconds();
-    }
-    else
+    if (!bNeedToMoveInCloser)
         m_iNeedToMoveInCloserTime = 0;
+    else if (m_iNeedToMoveInCloserTime == 0)
+        m_iNeedToMoveInCloserTime = CTimer::GetTimeInMilliseconds();
     return p;
 }
 
@@ -6102,6 +6103,12 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: m_nTimeOfLastRoll stored before ControlDuckMove is 81 against 91, but
+// the original stores it after the call.
+// (gp3c) IMPROVED 851 -> 840 bytes, 134 -> 107 normalised: an early `return NULL` for a missing or dead target, and the
+// roll timer's test turned round (`<=`, the zero move first); either alone does nothing (statement generators found the
+// pair)
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CTaskSimpleDuck::PassiveControlDuck's
 // out-of-line copy (61c3c0), which only it emits. Its own asm stays linked.
 // Only register allocation and the frame differ: the original keeps a zero in ebx from the duck task's test on (cmp
@@ -6115,7 +6122,7 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
     if (m_bNewTarget)
         return CreateFirstSubTask(pPed);
     if (m_pTargetPed == NULL || m_pTargetPed->m_nHealth <= 0.0f)
-        pNewSubtask = NULL;
+        return NULL;
     else
     {
         if ((m_nDuckingConditions & CTaskComplexKillPedOnFoot::DUCK_RANDOMLY) &&
@@ -6227,13 +6234,13 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                     {
                         if (m_StrafeDirection == STRAFEDIR_LEFT || m_StrafeDirection == STRAFEDIR_RIGHT)
                         {
-                            if (CTimer::GetTimeInMilliseconds() > m_nTimeOfLastRoll + 3000)
+                            if (CTimer::GetTimeInMilliseconds() <= m_nTimeOfLastRoll + 3000)
+                                pDuckTask->ControlDuckMove(CVector2D(0.0f, 0.0f));
+                            else
                             {
                                 pDuckTask->ControlDuckMove(MoveDir);
                                 m_nTimeOfLastRoll = CTimer::GetTimeInMilliseconds();
                             }
-                            else
-                                pDuckTask->ControlDuckMove(CVector2D(0.0f, 0.0f));
                         }
                         else
                             pDuckTask->ControlDuckMove(MoveDir);
@@ -6607,6 +6614,9 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 // case, computes the angle's atan2 before the heading, keeps ANIM_STD_NUM in edi for the style switch and assigns the
 // side as a constant where it tested it; this pushes edi later, so every stack slot is 4 bytes off. Merging the
 // END_NOW returns into one condition (as the original's single block has them) got it this far.
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: one statement move gets 39 to 38 at best.
 void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
 {
     float GANG_DRIVEBY_RANGE = m_pWeaponInfo->GetWeaponRange();
@@ -7096,13 +7106,8 @@ CTask *CTaskComplexDestroyCarMelee::ControlSubTask(CPed *pPed)
     return pNewSubtask;
 }
 
-#ifdef NONMATCHING
-// Only register allocation differs: the original loads the ped into ecx for the TASK_SIMPLE_GUN_CTRL case and uses
-// edx for the weapon slot and eax for the vector temporary, where this uses eax, ecx and edx. Moving that case
-// first, swapping the arms of the pause case's `if` and inlining the vector into the test don't change it.
-// Also tried (p3b): Android's returns in every case with its ternary, the if/else or returns in the pause case, with
-// and without TASK_FINISHED (34-57 instructions off); `CVector v; v = ...`, the range or squared distance in a local,
-// brackets round either side of the test (7-10 bytes).
+// TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL and TASK_COMPLEX_SEEK_ENTITY each have their own copy of the body: sharing
+// one moved the ped, the weapon slot and the vector temporary to other registers through the function.
 CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
 {
     if (m_pTargetVehicle == NULL)
@@ -7139,6 +7144,8 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
         }
         break;
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+        break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
         break;
@@ -7148,7 +7155,6 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
     }
     return p;
 }
-#endif
 
 CTask *CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed *pPed)
 {
@@ -7301,6 +7307,19 @@ static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 #ifdef NONMATCHING
+// (brt2, 2026-11-12) Also tried: the two tests setting a flag tested once (`if (flag) return true;`, `if (!flag) {
+// body } return true;`, the flag cleared instead of set, set by separate ifs or an else-if), Android's separate ifs as
+// an else-if chain, `if (a) return true; if (b) { body } return true;`, both tests nested the positive way with
+// `return true` after either level or both, `if (a) return true; else if (b) { body } return true;`, the test in
+// braces with the body in an else, and `== true`/`!= false` on the bool. Every form is either this one (31 bytes: one
+// shared `return true` at the end, edi saved at entry) or the separate-ifs one (308-317 bytes: edi saved late, but the
+// `return true` laid out right after the tests); the original has the late save and the block at the end.
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators, also scoring branch targets: nothing closer.
+// (gp3a, 2026-11-12) Also tried: Android's whole body (two early returns, the else block, MIN, one ATan2 after the
+// arms), with the first two tests merged and/or the clamp as an if (43-58 instructions off, base 4), and
+// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
+// callee, accessor subsets, 1-7 valued-local probes): none closer.
 // Only `push edi` differs: the original saves edi after the two `return true` tests, which jump forward to a shared
 // block at the end, and this saves it at entry. Separate `if (...) return true;` statements keep the save late but
 // put the return block right after the tests; nesting the body, `else`, and moving the m_bAnimAdded test don't help.

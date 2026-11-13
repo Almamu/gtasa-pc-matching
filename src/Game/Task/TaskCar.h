@@ -606,7 +606,8 @@ public:
         return p;
     }
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR; }  // vtable 4
-    bool AchievedOpenDriverDoor() const { return m_bQuitAfterOpeningDoor; }
+    // PC's copies (68b5f0, 68b600, 61c3b0) return the bit negated, as its callers test it
+    bool AchievedOpenDriverDoor() const { return !m_bQuitAfterOpeningDoor; }
 };
 
 class CTaskComplexOpenPassengerDoor : public CTaskComplexEnterCar
@@ -621,7 +622,8 @@ public:
         return p;
     }
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR; }  // vtable 4
-    bool AchievedOpenPassengerDoor() const { return m_bQuitAfterOpeningDoor; }
+    // PC's copies (68b5f0, 68b600, 61c3b0) return the bit negated, as its callers test it
+    bool AchievedOpenPassengerDoor() const { return !m_bQuitAfterOpeningDoor; }
 };
 
 // 0x54 bytes
@@ -639,7 +641,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
     CPed *GetTargetPed();
-    bool AchievedDragPedFromCar() const { return m_bQuitAfterDraggingPedOut; }
+    // PC's copies (68b5f0, 68b600, 61c3b0) return the bit negated, as its callers test it
+    bool AchievedDragPedFromCar() const { return !m_bQuitAfterDraggingPedOut; }
 };
 
 // 0x24 bytes

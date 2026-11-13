@@ -504,11 +504,12 @@ float CAESound::GetRelativePlaybackFrequencyWithDoppler()
     if (GetFrontEnd())
         return GetRelativePlaybackFrequency();
 
-    // FAKEMATCH (#1873): the parentheses round each float member give the original's fld/fstp argument copies; bare
-    // members go by mov, and Android's getters spill
-    return CAEAudioEnvironment::GetDopplerRelativeFrequency((m_fDistanceFromCameraLastFrame), (m_fDistanceFromCamera),
+    // Android's getters, whose returns are in brackets (AESoundManager.h): the original copies each float argument
+    // through the x87 (fld/fstp), as an inline's bracketed return gives, where a bare member is copied with mov.
+    // m_fDistanceFromCamera goes through its getter too, and the product is the other way round from Android's
+    return CAEAudioEnvironment::GetDopplerRelativeFrequency(GetDistanceFromCameraLastFrame(), GetDistanceFromCamera(),
                                                             m_TimeLastPositionUpdated, m_TimePositionUpdated,
-                                                            (m_Doppler)) *
+                                                            GetDoppler()) *
            m_RelativePlaybackFrequency;
 }
 
@@ -553,7 +554,7 @@ void CAESoundManager::PauseManually(Bool8 On)
     m_bManualPause = On;
 }
 
-#ifdef NONMATCHING
+// A draft, compiled in the matching build (its asm is still linked) for the CAESound getter copies it brings, 4eef80-4ef090
 // 0x46 bytes short of the original; the first differences are at the head, and it hasn't been worked through
 void CAESoundManager::Service()
 {
@@ -878,7 +879,6 @@ void CAESoundManager::Service()
         }
     }
 }
-#endif
 
 // Equivalent: the original's [ecx + eax + 0x5c] in the loop's test, where cl gives [eax + ecx + 0x5c], is in the bytes
 // the crack rewrote (4efb1a-4efb20)

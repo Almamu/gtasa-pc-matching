@@ -16,7 +16,7 @@ name,label
 ?AddToBuildingSwapArray@CTheScripts@@SAXPAVCBuilding@@HH@Z,sub_481140
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?BuildingSwapArray@CTheScripts@@2PAUbuilding_swap_struct@@A,_ZN11CTheScripts17BuildingSwapArrayE
-?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
+?CanBeDeleted@CVehicle@@QBEEXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?ChooseCivilianOccupation@CPopulation@@SAH_N0HHH000PAD@Z,_ZN11CPopulation24ChooseCivilianOccupationEbbiiibbbPc
 ?ClearThisBigPrint@CMessages@@SAXPAD@Z,_ZN9CMessages17ClearThisBigPrintEPc
 ?ClearThisPrint@CMessages@@SAXPAD@Z,_ZN9CMessages14ClearThisPrintEPc
@@ -92,7 +92,7 @@ name,label
 ?m_bIsActive@CDecisionMakerTypes@@2PA_NA,unk_c0b01c
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
-?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_activeGroups@CPedGroups@@2PA_NA,unk_c098e0
 ?ms_disableStreaming@CStreaming@@2_NA,_ZN10CStreaming19ms_disableStreamingE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nTotalMissionPeds@CPopulation@@2HA,_ZN11CPopulation20ms_nTotalMissionPedsE

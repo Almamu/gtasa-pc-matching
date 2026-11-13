@@ -101,7 +101,7 @@ name,label
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
-?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_activeGroups@CPedGroups@@2PA_NA,unk_c098e0
 ?ms_bIsOpened@CTaskSequences@@2PA_NA,unk_c17898
 ?ms_effectSequenceTaskIDs@CScripted2dEffects@@2PAHA,unk_c3a020
 ?ms_effects@CScripted2dEffects@@2PAVC2dEffect@@A,unk_c3ab00

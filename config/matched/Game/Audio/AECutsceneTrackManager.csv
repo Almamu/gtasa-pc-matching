@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4dbe50,src/Game/Audio/AECutsceneTrackManager.cpp,??0CAECutsceneTrackManager@@QAE@XZ,matching,16,90,,,,
+4dbe60,src/Game/Audio/AECutsceneTrackManager.cpp,??1CAECutsceneTrackManager@@QAE@XZ,matching,16,90,,,,
 4dbe70,src/Game/Audio/AECutsceneTrackManager.cpp,?PlayPreloadedCutsceneTrack@CAECutsceneTrackManager@@QAEXXZ,matching,16,90,,,,
 4dbe80,src/Game/Audio/AECutsceneTrackManager.cpp,?StopCutsceneTrack@CAECutsceneTrackManager@@QAEXXZ,matching,48,90,,,,
 4dbeb0,src/Game/Audio/AECutsceneTrackManager.cpp,?IsCutsceneTrackActive@CAECutsceneTrackManager@@QAEEXZ,matching,16,90,,,,
@@ -9,3 +11,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4dbfb0,src/Game/Audio/AECutsceneTrackManager.cpp,?Service@CAECutsceneTrackManager@@QAEXH@Z,matching,304,90,,,,
 4dc0e0,src/Game/Audio/AECutsceneTrackManager.cpp,?PreloadCutsceneTrack@CAECutsceneTrackManager@@QAEXFE@Z,matching,80,90,,,,
 4dc130,src/Game/Audio/AECutsceneTrackManager.cpp,?PreloadBeatTrack@CAECutsceneTrackManager@@QAEXFE@Z,matching,32,90,,,,
+84c4f0,src/Game/Audio/AECutsceneTrackManager.cpp,_$E[?AECutsceneTrackManager@@3VCAECutsceneTrackManager@@A],matching,16,90,,,,
+856310,src/Game/Audio/AECutsceneTrackManager.cpp,_$Ed[?AECutsceneTrackManager@@3VCAECutsceneTrackManager@@A],matching,16,90,,,,

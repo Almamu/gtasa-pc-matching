@@ -89,7 +89,7 @@ name,label
 ?SetTask@CPedGroupIntelligence@@QAEXPAVCPed@@ABVCTask@@PAVCPedTaskPair@@H_N@Z,sub_5f7540
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
-?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_activeGroups@CPedGroups@@2PA_NA,unk_c098e0
 ?ms_bIsPlayerOnAMission@CPedGroups@@2_NA,_ZN10CPedGroups22ms_bIsPlayerOnAMissionE
 ?ms_chatAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorChat@@A,_ZN30CPedGroupDefaultTaskAllocators16ms_chatAllocatorE
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0

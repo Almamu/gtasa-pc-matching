@@ -940,13 +940,9 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
     }
 }
 
-#ifdef NONMATCHING
-// The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, z first,
-// and keeps x and y in ecx/edx across the read of bSuccess; cl stores each member as it loads it, before the read.
-// Everything else is the same (with ClosestNodeIndex zeroed before bFound, which the original stores from bl). A
-// local for the result, member-wise or RwV3d copies, bSuccess at function scope and `== true` didn't change it, nor
-// did (2026-11-11) NewCoords declared in each block, an RwV3d NewCoords, the parentheses search, or leaving out the
-// file's other drafts. cl seems to treat the returned pointer as possibly aliasing NewCoords (whose address escapes).
+// The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, as cl does
+// once it can read the three-argument CCamera::IsSphereVisible that AttemptToWarpVehicle passes NewCoords to: a
+// Camera.h inline, as in Android's header (docs/symptoms/2026-11-12-1651)
 void CStuckCarCheck::Process()
 {
     UInt32 TimeStep = CTimer::GetTimeInMilliseconds();
@@ -1077,7 +1073,6 @@ void CStuckCarCheck::Process()
         }
     }
 }
-#endif
 
 void CStuckCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
 {

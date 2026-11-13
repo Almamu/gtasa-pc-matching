@@ -27,6 +27,9 @@ float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
 float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
+CRGBA CClouds::ms_colourTop;
+CRGBA CClouds::ms_colourBottom;
+
 static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f};
 static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
@@ -907,6 +910,9 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 }
 
 #ifdef NONMATCHING
+// (orret, 2026-11-12) The area test's `||` early return split into two ifs (#2052's PlayHornOrSiren form), dropping
+// each `return;`, and three greedy rounds of gen.py's generators (else, flip, swap, sink/hoist, tail, lone brackets,
+// isplit/ijoin) changed nothing: 57 normalised instructions.
 // Draft: matches up to the vehicle's position (+0x20f), where the original calls CVector::operator+= in each arm of
 // GetPosition with its own lea ecx, where this hoists it; after that, the random offsets' stores come before the pushes
 // for the next randomf here, and the sky colour sum loads the bottom colours first in the original. The ternary
@@ -1508,6 +1514,12 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (brt, 2026-11-12) The original's one `return FALSE` sits right after the texture-count test, and the other two tests
+// jump back to it; cl keeps it at the end for every layout tried: nested ifs, a positive && test, one test per if, an
+// else-if chain, a ternary, a result local (67-70 bytes), the flags worked out before the blend test (56). Folding the
+// tests into one flag first (`f.a = f.a && f.c && f.b;` or `if (f.a) f.a = f.c && f.b;`, then `if (!f.a) return FALSE;`)
+// brings the return in line, but after the LAST test (18 bytes, the movzx still missing). A bool flag the count test sets
+// and a second test of it (four forms, which moved CAEStreamingChannel::Service's arms) changes nothing here.
 // Draft, 23 bytes off: the original works out the three tests of the caps into byte registers before testing any of them
 // (cmp, sbb, inc for the texture count). Plain bool8 locals get folded into the tests (48 bytes off); the made-up struct
 // below stops that and gives the original's first 0x33 bytes exactly. Still different: the original puts its return 0
@@ -1517,6 +1529,9 @@ void CClouds::RenderHorizon()
 // struct member or a UInt8 local: cl folds the movzx every time
 // (p2f) The last flag as (UInt8)(ShadeCaps >> 9) & 1 or through a bool8 local, `(ShadeCaps & 0x200) != 0` with plain
 // bool locals (42 bytes), the && test positive around the flag's return: no change
+// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
+// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
+// 1-8 valued-locals probes), greedy, scored by nd.py: no change. Also the three flags as an in-function helper's UInt8/bool8/bool/RwBool arguments (21-32), as 1-bit bitfields, and the last test positive around the return: all 6 or worse.
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();

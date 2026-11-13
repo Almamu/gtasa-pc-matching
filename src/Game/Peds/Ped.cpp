@@ -80,6 +80,12 @@
 #include "../Collision/ColTriangle.h"
 #include "../Task/TaskAttack.h"
 
+// CEntity's inline (Android's Entity.h), defined where its copy is (5de750)
+inline void CEntity::SetTypePed()
+{
+    m_info.nType = ENTITY_TYPE_PED;
+}
+
 // Android's PedIntelligence.h declares it; no header here does yet
 class CDecisionMakerTypes
 {
@@ -306,7 +312,7 @@ RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data)
 
 // Android repeats CanBeDeletedEvenInVehicle's switch here as a Bool8 function; the original's code is that switch
 // inlined from a bool function, as its last case falls through to the shared `return false`
-bool CPed::CanBeDeleted()
+Bool8 CPed::CanBeDeleted()
 {
     if (m_nPedFlags.bInVehicle)
         return false;
@@ -317,7 +323,7 @@ bool CPed::CanBeDeleted()
     return CanBeDeletedEvenInVehicle();
 }
 
-bool CPed::CanBeDeletedEvenInVehicle()
+Bool8 CPed::CanBeDeletedEvenInVehicle()
 {
     switch (CharCreatedBy)
     {
@@ -2864,6 +2870,12 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CEntity::GetCollisionProcessed's
 // out-of-line copy (5de760), which only it emits. Its own asm stays linked.
+// tiny5 (2026-11-12): 48 bytes off now, from 110, with three statement changes gp3b's gen.py found: bUseUpperPoints
+// declared before bUseBlockedPoints (one of the flags' cl/dl swaps), and vecNormal.Normalise() written in each arm of
+// the head-stuck test rather than after it (the funclet's slot and most stack slots). Left: the other two flags
+// (xor cl/dl swapped), the 2D magnitude's x and y slots, and the slots sharing fTopOfCol's. Further gen.py rounds
+// (swap, move, flip, else, sink, hoist, tail) and the flags' declaration orders, && orders and the ped test's store
+// order found nothing closer.
 // PC: the ground line offset is negative and added, the idle ped's hurt speeds are the tweak values times 2 and 1.5,
 // the soft landing scales the vertical threshold by 1.5, the midriff test leaves out bUseBlockedPoints, it keeps the
 // landing speed's 2D magnitude for the damage. 110 bytes differ, all in which stack slot a local gets: the original has fTopOfCol at the frame's
@@ -3156,8 +3168,8 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         if (m_nPedFlags.bTestForBlockedPositions && GetUsesCollision() &&
             aColPoints[i].GetPieceTypeA() > PED_COL_SPHERE_HEAD)
         {
-            bool bUseBlockedPoints = true;
             bool bUseUpperPoints = true;
+            bool bUseBlockedPoints = true;
             bool bUseLowerPoints = true;
             if (pEntity->GetIsTypePed())
             {
@@ -3217,6 +3229,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 GetMatrix().GetTranslate().z -= 0.05f;
                 m_nPedFlags.bHeadStuckInCollision = true;
                 m_nPedFlags.bHitSteepSlope = true;
+                vecNormal.Normalise();
             }
             else
             {
@@ -3226,9 +3239,9 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     vecNormal.x *= 1.0f / mag2d;
                     vecNormal.y *= 1.0f / mag2d;
                 }
+                vecNormal.Normalise();
             }
 
-            vecNormal.Normalise();
             aColPoints[i].SetNormal(vecNormal);
 
             if (g_surfaceInfos.IsSteepSlope(aColPoints[i].GetSurfaceTypeB()))
@@ -3774,7 +3787,7 @@ CPed::CPed(uint32 pedType)
       m_nArmour(0.0f),
       m_nPedType(pedType)
 {
-    SetType(ENTITY_TYPE_PED);
+    SetTypePed();
     m_nPhysicalFlags.bPedPhysics = true;
     SetUsesCollisionRecords(true);
 
@@ -4268,6 +4281,9 @@ static float unk_8d1380 = 0.2f;
 // and after aStdBonePosisions
 static float unk_8d21f0 = 5.0f;
 
+// (gpl, 2026-11-12) Also no change: pos declared before fxMults, as an RwV3d, copy-constructed or from its three
+// floats, assigned after a declaration at the switch's, loop's or block's top, the sphere through a reference or `+ i`,
+// the random added on the left, the radius in a local, the z line first, and 1-6 valued locals there or at the top.
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
 // bleeds four frames in eight, and the rain splashes have no sniper distance. The splash's velocity is assigned (its
 // temporary is the frame's 12 extra bytes), the piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the

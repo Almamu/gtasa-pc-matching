@@ -187,16 +187,6 @@ void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
 {
 }
 
-#ifdef NONMATCHING
-// (ntiny, 2026-11-12) Also no change: each clamp written as an if on a local (4 bytes), a `return` after either or both
-// stores, or for the whole case.
-// 2 bytes differ: both swim-wake branches end in the same store and return, and the original keeps the first one's
-// (the second jumps back to it) where cl keeps the second's here. Everything else matches. Both copies of the store and
-// `ret` are there; only the targets of the two selects' jumps differ. Neither MIN's nor MAX's arguments the other way
-// round helped, nor (#1656's shared-return forms) a `return` or `break` after either store, the fade-out as an early
-// `break` or `return` with the fade-in after it, the test the other way round, `CMaths::Max`/`Min`, or a local for the
-// clamped volume. Nor (2026-11-11) the parentheses search, the swim wake's case first in the switch, the two case
-// groups swapped, or each clamp stored to fOldEmittedVolume before its setter.
 void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     float fEventVolume, fOldEmittedVolume;
@@ -241,18 +231,6 @@ void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
                 pSound->SetRelativeFrequency(1.0f);
             break;
-        case AUDIO_EVENT_PED_SWING:
-        case AUDIO_EVENT_PED_HIT_HIGH:
-        case AUDIO_EVENT_PED_HIT_LOW:
-        case AUDIO_EVENT_PED_HIT_GROUND:
-        case AUDIO_EVENT_PED_HIT_GROUND_KICK:
-        case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
-        case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
-        case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
-        case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
-            if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
-                pSound->SetRelativeFrequency(1.0f);
-            break;
         case AUDIO_EVENT_PED_SWIM_WAKE:
             fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_PED_SWIM_WAKE];
             if (CTimer::GetTimeInMilliseconds() > m_nLastSwimWakeTriggerTimeMs + 100)
@@ -278,10 +256,21 @@ void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 }
             }
             break;
+        case AUDIO_EVENT_PED_SWING:
+        case AUDIO_EVENT_PED_HIT_HIGH:
+        case AUDIO_EVENT_PED_HIT_LOW:
+        case AUDIO_EVENT_PED_HIT_GROUND:
+        case AUDIO_EVENT_PED_HIT_GROUND_KICK:
+        case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
+        case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
+            if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                pSound->SetRelativeFrequency(1.0f);
+            break;
         }
     }
 }
-#endif
 
 void CAEPedAudioEntity::Terminate()
 {
@@ -294,6 +283,12 @@ void CAEPedAudioEntity::Terminate()
 }
 
 #ifdef NONMATCHING
+// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
+// (up to 8 places), with its other generators: nothing closer.
+// (gp3a, 2026-11-12) Also tried: Android's shared `case` labels (range test) alone or with a NOT_PLAYING case or a
+// `default`, the labels the other way round, a `return` in the first case, and statement-level batch variants (adjacent
+// swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per callee, accessor subsets, 1-7
+// valued-local probes): still 18 bytes.
 // 18 bytes differ, 3 in each of the six bank switches: where the slot is still playing, the original pushes both of
 // CancelSoundsInBankSlot's arguments before loading `this`, and here `this` is loaded between them. The two cases have
 // a block each and are merged (the original's `dec`/`je`/`dec`/`jne`; one case label for both gives a range test
@@ -1353,6 +1348,17 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (x87a, 2026-11-12) Not a swapped operand pair (#2054): the difference is fRatio's store and compare from memory, and
+// a compare's operands are never turned round. Not tried.
+// Also tried (tiny3, 2026-11-12): `fRatio = fForwardSpeed;` in both arms of the BMX test (cl hoists the store and still
+// compares against st(1)), the bike clamp as ifs either way round or as Android's MAX(MIN(x, 1), 0), and
+// CMaths::Max/Min/Clamp forms (all four mixes) for the bike clamp, the other four clamps or all five: 5 at best.
+// The original pops fForwardSpeed when it stores fRatio and compares from memory; cl keeps it in st(0).
+// Also tried (gp3b, 2026-11-12, statement-level batch variants, ~180 compiled): every generator in helpers/gp3b/gen.py
+// (break/return, else wrap/unwrap, arm flips, sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round
+// every call of each callee) and 1-8 valued-locals probes: nothing moves the bike clamp; fRatio from fForwardSpeed in
+// every order, fRatio as the speed itself, fForwardSpeed at function level (with or without `= 0.0f`), the clamp on
+// fForwardSpeed, MIN then MAX in two statements, `0.0f < x`: all 5 to 27 instructions.
 // 35 bytes differ (7 instructions), all in the bike's clamp, which keeps the speed in st(0) and compares against it
 // where the original stores it to fRatio first and compares from memory (tried Android's dead fForwardSpeed = 0.0f and
 // bOnBike, the clamp in one expression, in two statements, as ifs, through another local, brackets).

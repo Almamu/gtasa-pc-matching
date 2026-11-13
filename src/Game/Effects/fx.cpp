@@ -19,13 +19,9 @@
 // AddWheelDust write it. Its own parentheses are what AddSparks needs (#1766)
 #define UNK_MACRO_49F040(i, n) (1.0f - (float)(i) / (float)(n))
 
-// FAKEMATCH (#777): Android has these expanded, and that folds 0.0001f with hi - lo. Placeholder name
-inline float FxRandomRange(float lo, float hi)
-{
-    float num = (rand() % 10000) * 0.0001f;
-    float res = num * (hi - lo) + lo;
-    return res;
-}
+// a random value from lo to hi in steps of 1/10000 (placeholder name). Android has it expanded at each use, which suggests
+// a macro; the random fraction in its own brackets keeps cl from folding 0.0001f into hi - lo, as the original doesn't
+#define FxRandomRange(lo, hi) ((lo) + ((rand() % 10000) * 0.0001f) * ((hi) - (lo)))
 
 Fx_c g_fx;
 
@@ -130,8 +126,7 @@ void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
     }
 
     CVector vec = TheCamera.GetPosition() - pos;
-    // FAKEMATCH (#1587): the original squares x, z and y in that order; MagnitudeSqr() gives z, y, x
-    if (vec.y * vec.y + vec.z * vec.z + vec.x * vec.x > 25.0f * 25.0f)
+    if (vec.MagnitudeSqr() > 25.0f * 25.0f)
     {
         return;
     }
@@ -172,8 +167,7 @@ void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
 void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
 {
     CVector vec = TheCamera.GetPosition() - pos;
-    // FAKEMATCH (#1587): the original squares x, z and y in that order; MagnitudeSqr() gives z, y, x
-    if (vec.y * vec.y + vec.z * vec.z + vec.x * vec.x > 25.0f * 25.0f)
+    if (vec.MagnitudeSqr() > 25.0f * 25.0f)
     {
         return;
     }
@@ -696,9 +690,7 @@ void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
 
         CVector moveVec = pVeh->m_vecMoveSpeed * CTimer::GetTimeStep();
         float vehSpeed = moveVec.Magnitude();
-        // FAKEMATCH (#777): the original assigns 1 first and only then tests, which this extra local gives
-        int32 count = particlesPerMeter * vehSpeed;
-        int32 numParticles = count < 1 ? 1 : count;
+        int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
 
         for (int32 i = 0; i < numParticles; i++)
         {
@@ -790,9 +782,7 @@ void Fx_c::AddWheelDust(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
 
         CVector moveVec = pVeh->m_vecMoveSpeed * CTimer::GetTimeStep();
         float vehSpeed = moveVec.Magnitude();
-        // FAKEMATCH (#777): the original assigns 1 first and only then tests, which this extra local gives
-        int32 count = particlesPerMeter * vehSpeed;
-        int32 numParticles = count < 1 ? 1 : count;
+        int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
 
         for (int32 i = 0; i < numParticles; i++)
         {

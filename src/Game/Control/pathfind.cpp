@@ -914,6 +914,8 @@ void CPathFind::CheckGrid()
 }
 
 #ifdef NONMATCHING
+// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 64
+// normalised
 // Differs in register allocation: the original keeps this in edi and pNode1 in ebx where ours has them the other way
 // round, and copies the new Coors' x and y through edi and ebp, so its frame is laid out differently (0x507 bytes
 // against 0x510). Tries = 0 before FindRegionForCoors and the `if (adj)` before the link loop are the original's order
@@ -922,6 +924,11 @@ void CPathFind::CheckGrid()
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// The cause (na14, 2026-11-12): the original reads Coors back after the IsSphereVisible calls from operator+'s
+// temporary (x and y kept in edi and ebp, z from the temporary's slot), so cl knew the call can't change Coors. It does
+// when the three-argument CCamera::IsSphereVisible is the header inline Android's Camera.h has (its body only copies
+// posn's members). With it there (pa1), this is 2 bytes off: the two GetCoors pointers of DistNode2's x term swap
+// spill slots ([esp+10h] and [esp+1Ch]) (docs/symptoms/2026-11-12-1651).
 UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float MinRad, float MaxRad, float MinRadClose,
                                           float MaxRadClose, CVector *pResult, CNodeAddress *pFromNode,
                                           CNodeAddress *pToNode, float *pFraction, bool bIncludeSwitchedOffs,

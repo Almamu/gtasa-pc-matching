@@ -36,9 +36,8 @@ extern RwInt32 _rwTexDictionaryFreeListPreallocBlocks;
 
 static RwModuleInfo textureModule;
 
-/* Declared only, with alias rows, as the freelists and the dummy dictionary have no names in the asm */
-extern RwFreeList _rwTextureFreeList;
-extern RwFreeList _rwTexDictionaryFreeList;
+/* Declared only, with alias rows, as the freelists and the dummy dictionary have no names in the asm (the freelists
+   ahead of _rwTextureOpen) */
 extern RwTexDictionary *dummyTexDict;
 
 static RwTexture *TextureDefaultFind(const RwChar *name);
@@ -446,7 +445,8 @@ RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName)
     return texture;
 }
 
-/* FAKEMATCH (#1875): Android returns *cpA == *cpB */
+/* The last test returns TRUE or FALSE from an if, as the original branches on the compare (cmp cl, dl / je to the found
+   return in its inlined copies); Android's return *cpA == *cpB, or a ?:, gives VC6's sete and a test (#1875) */
 static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB)
 {
     while (*cpA && *cpB)
@@ -490,7 +490,9 @@ RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *
 
     while (cur != end)
     {
-        /* FAKEMATCH (#1875): Android passes rwLLLinkGetData(...)->name and returns it again, without the local */
+        /* the texture in a local: the original works it out first (lea eax, [ebx - 8]), returns it and takes the name
+           from it (lea ecx, [eax + 10h]), where Android's rwLLLinkGetData(...)->name in the call and again in the
+           return gives VC6's lea ecx, [ebx + 8] (#1875) */
         RwTexture *texture = rwLLLinkGetData(cur, RwTexture, lInDictionary);
 
         /* PC tests the name's address (Android doesn't) */
@@ -543,16 +545,16 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
     return TRUE;
 }
 
-/* (rw8) RwTexDictionaryCreate with a positive test and one return, or a return in each arm: byte-identical (and its
-   own copy no longer matches) */
-/* A draft, kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which cl would otherwise
-   drop. Under VC6 one byte is left: for the texDictList's prev store, the original loads the module's offset into ecx and
-   RwEngineInstance into edx (lea eax, [edx + ecx]), VC6 the other way round. Swapping the sum, a local for the list, the
-   list's two stores written out, the numInstances++ moved above it and == NULL tests didn't move it, nor (rwp2b) the
-   SDK's RWPLUGINOFFSET form of RWTEXTUREGLOBAL, the stores reversed or chained, the free list test as if/else,
-   ++numInstances or += 1, or the dummy dictionary assigned in one statement, nor (nbix) the sum the other way round or as
-   a subscript (either way, in the macro for the whole file or at the site), an unsigned offset, a cast list pointer,
-   the two stores split or through rwLinkListGetTerminator */
+/* FAKEMATCH (#2045): the two freelists are declared here, by their only user, for their symbol numbers. VC6's C2 keeps
+   cl 13's buckets mod 64 (docs/decompiling.md#symbol-numbers), and their pushed addresses' buckets decide which
+   register RwEngineInstance and the module's offset load into where their sum is kept: _rwTextureFreeList's for the
+   list's lea, _rwTexDictionaryFreeList's for the second free list test. With the other globals at the top of the file
+   both come out the other way round (the draft's last byte, which forty-odd forms of the sum, the list init and the
+   tests didn't move). It's kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which
+   cl would otherwise drop */
+extern RwFreeList _rwTextureFreeList;
+extern RwFreeList _rwTexDictionaryFreeList;
+
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     textureModule.globalsOffset = offset;

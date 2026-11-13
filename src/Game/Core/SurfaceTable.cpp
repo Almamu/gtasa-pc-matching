@@ -7,7 +7,15 @@
 #include <stdio.h>
 #include <string.h>
 
-CSurfaceData g_surfaceInfos;
+SurfaceInfos_c::SurfaceInfos_c()
+{
+}
+
+SurfaceInfos_c::~SurfaceInfos_c()
+{
+}
+
+SurfaceInfos_c g_surfaceInfos;
 
 void SurfaceInfos_c::Init()
 {

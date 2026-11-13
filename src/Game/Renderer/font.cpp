@@ -30,6 +30,8 @@ public:
 
 bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;
+CFontDetails CFont::Details;
+CFontRenderState CFont::RenderState;
 CSprite2d CFont::Sprite[2];
 CSprite2d CFont::PS2Sprite[15];
 
@@ -95,7 +97,7 @@ char *GxtCharOvrStr(char *Base, char *Tail, int place)
 char *GxtCharMakeUpperCase(char *Dest, const char *Src)
 {
     char *dest = Dest;
-    const UInt8 *src = (const UInt8 *)Src;
+    char *src = (char *)Src;
     while (*src)
     {
         if (*src >= 'a' && *src <= 'z')
@@ -111,23 +113,21 @@ char *GxtCharMakeUpperCase(char *Dest, const char *Src)
 
 void MakeUpperCase(char *pString)
 {
-    UInt8 *pStr = (UInt8 *)pString;
-    while (*pStr)
+    while (*pString)
     {
-        if (*pStr >= 'a' && *pStr <= 'z')
-            *pStr -= 'a' - 'A';
-        pStr++;
+        if (*pString >= 'a' && *pString <= 'z')
+            *pString -= 'a' - 'A';
+        pString++;
     }
 }
 
 void MakeLowerCase(char *pString)
 {
-    UInt8 *pStr = (UInt8 *)pString;
-    while (*pStr)
+    while (*pString)
     {
-        if (*pStr >= 'A' && *pStr <= 'Z')
-            *pStr += 'a' - 'A';
-        pStr++;
+        if (*pString >= 'A' && *pString <= 'Z')
+            *pString += 'a' - 'A';
+        pString++;
     }
 }
 
@@ -427,6 +427,9 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
+// (gp3d, statement-level batch variants) 76 -> 61 differing instructions (nd.py): LineCharStart set before the fCurrentX
+// test, LastCharOfLine set in an if/else on NewLine, and GetNextSpace called after the width is added. Moving
+// LastWordEndx's zeroing out of the function's top also helps (to 48) but changes its meaning, so it isn't kept.
 Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
 {
     char *pNewStringChars = NewStringChars;
@@ -443,12 +446,12 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
     CRGBA original_colour = Details.Color;
 
     float fCurrentX = 0.0f;
+    LineCharStart = pNewStringChars;
     if (!Details.Centre && !Details.RightJustify)
         fCurrentX = x;
 
     float fCurrentY = y;
 
-    LineCharStart = pNewStringChars;
     FirstWord = true;
     LastWordEndx = 0.0f;
 
@@ -482,10 +485,10 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
             if (PS2Symbol)
                 pNewStringChars -= 3;
 
-            LastCharOfLine = pNewStringChars;
-
             if (NewLine)
-                LastCharOfLine -= 3;
+                LastCharOfLine = pNewStringChars - 3;
+            else
+                LastCharOfLine = pNewStringChars;
 
             if (Details.Justify && !Details.Centre)
                 PixelsToAdd = (Details.WrapEnd - LastWordEndx) / NumberSpaces;
@@ -537,8 +540,8 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
         }
         else
         {
-            pNewStringChars = GetNextSpace(pNewStringChars);
             fCurrentX += WordWidth;
+            pNewStringChars = GetNextSpace(pNewStringChars);
 
             if (*pNewStringChars == '\0')
             {
@@ -1172,7 +1175,7 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
 {
     pCharacters++;
 
-    switch ((uint8)*pCharacters)
+    switch (*pCharacters)
     {
     case 'R':
     case 'r':

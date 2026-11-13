@@ -28,7 +28,7 @@ name,label
 ??_V@YAXPAX@Z,_ZdaPv
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?CanBeInterruptedBySameEvent@CEventLeaderEntryExit@@UBE_NXZ,_ZNK21CEventLeaderEntryExit27CanBeInterruptedBySameEventEv
-?CanPlayerStartMission@CPlayerPed@@QAE_NXZ,_ZN10CPlayerPed21CanPlayerStartMissionEv
+?CanPlayerStartMission@CPlayerPed@@QAEEXZ,_ZN10CPlayerPed21CanPlayerStartMissionEv
 ?ClearFlagForAll@CStreaming@@SAXI@Z,_ZN10CStreaming15ClearFlagForAllEj
 ?Clone@CEventLeaderEntryExit@@UBEPAVCEvent@@XZ,_ZNK21CEventLeaderEntryExit5CloneEv
 ?Clone@CTaskSimpleUninterruptable@@UBEPAVCTask@@XZ,_ZNK26CTaskSimpleUninterruptable5CloneEv
@@ -85,7 +85,7 @@ name,label
 ?mp_Active@CEntryExitManager@@2PAVCEntryExit@@A,unk_96a7d4
 ?mp_QuadTree@CEntryExitManager@@2PAVCQuadTreeNode@@A,_ZN17CEntryExitManager11mp_QuadTreeE
 ?mp_poolEntryExits@CEntryExitManager@@2PAV?$CPool@VCEntryExit@@V1@@@A,_ZN17CEntryExitManager17mp_poolEntryExitsE
-?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_activeGroups@CPedGroups@@2PA_NA,unk_c098e0
 ?ms_bBurglaryHousesEnabled@CEntryExitManager@@2_NA,_ZN17CEntryExitManager25ms_bBurglaryHousesEnabledE
 ?ms_bDisabled@CEntryExitManager@@2_NA,_ZN17CEntryExitManager12ms_bDisabledE
 ?ms_bWarping@CEntryExit@@2_NA,unk_96a7b8

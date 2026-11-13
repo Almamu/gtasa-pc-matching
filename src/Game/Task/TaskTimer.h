@@ -24,7 +24,7 @@ public:
         m_iDuration = iDuration;
         m_bIsActive = true;
     }
-    void AddTime(const int iExtraTime) { m_iDuration += iExtraTime; }
+    void AddTime(const int iExtraTime) { Set(CTimer::GetTimeInMilliseconds(), iExtraTime); }
     void Unset() { m_bIsActive = false; }
     bool IsSet() const { return m_bIsActive; }
     bool IsOutOfTime() const

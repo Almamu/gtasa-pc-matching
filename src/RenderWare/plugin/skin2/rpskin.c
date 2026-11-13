@@ -88,17 +88,14 @@ static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeight
 
         for (j = 0; j < skin->vertexMaps.maxWeights; j++)
         {
-            if (((RwUInt32 *)&weights[i])[j])
+            if (((RwUInt32 *)&weights[i])[j] != 0)
             {
                 RwUInt32 k;
                 RwUInt32 index;
                 RwBool newBone;
 
                 /* a vertex's matrix index packs its four bone indices a byte each */
-                /* FAKEMATCH (#1867): one statement more, or VC6 inlines the function into every caller */
-                RwUInt32 shift = j * 8;
-
-                index = (indices[i] >> shift) & 0xFF;
+                index = (indices[i] >> (j * 8)) & 0xFF;
                 newBone = TRUE;
 
                 for (k = 0; k < *numUsedBones; k++)
@@ -411,7 +408,6 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const
     {
         RwUInt32 skinInfo;
         RwUInt32 numVertices;
-        RwStream *success;
 
         if (!(RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE))
         {
@@ -438,18 +434,14 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 binaryLength, const
                                    sizeof(RwMatrix) * skin->boneData.numBones))
                 return NULL;
 
-            success = _rpSkinSplitDataStreamWrite(stream, skin);
-
-            /* FAKEMATCH (#1902): Android tests success once, after the if/else, which VC6 compiles as one test the
-               two branches share; the original has a test and an epilogue in each */
-            if (!success)
+            /* each writer tested where it's called, as the ones above are: the original has a test and an epilogue
+               in each branch, where Android's one test of a success local after the if/else is shared (#1902) */
+            if (!_rpSkinSplitDataStreamWrite(stream, skin))
                 return NULL;
         }
         else
         {
-            success = _rpSkinGeometryNativeWrite(stream, geometry);
-
-            if (!success)
+            if (!_rpSkinGeometryNativeWrite(stream, geometry))
                 return NULL;
         }
     }

@@ -262,6 +262,8 @@ class SurfaceInfos_c
     float m_adhesiveLimitTable[36];
     SurfaceInfo_t m_surfaceInfos[209];
 public:
+    SurfaceInfos_c();
+    ~SurfaceInfos_c();
     void Init();
     uint32 GetSurfaceIdFromName(char *surfaceName);
     int32 GetAdhesionGroup(uint32 surfaceId);
@@ -316,9 +318,4 @@ private:
 };
 
 
-// FAKEMATCH (#721): without this empty subclass, two reloads in LoadAdhesiveLimits swap
-class CSurfaceData : public SurfaceInfos_c
-{
-};
-
-extern CSurfaceData g_surfaceInfos;
+extern SurfaceInfos_c g_surfaceInfos;

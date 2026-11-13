@@ -1679,7 +1679,9 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
             return false;
     }
 
-    // FAKEMATCH (#713): bHit, for ZFloor's load before the test
+    // the call's result is kept in bHit and tested after the col point's z is read: the original loads ZFloor before
+    // its test (and pops it again with fstp st(0) on the return-false path), which cl only does in that statement
+    // order; testing the call straight in the if (Android) loads it after the test, 152-249 bytes off (#713)
     bool bHit = CWorld::ProcessVerticalLine(ExitPoint, 1000.0f, TestColPoint, TestEntity, true, false, false, true,
                                             false, false, NULL);
     ZCeiling = TestColPoint.GetPosition().z;
@@ -1706,15 +1708,8 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
         return true;
 }
 
-#ifdef NONMATCHING
-// The code is right but for the stack slots (922 bytes): the original has the front right position at 0x3c, the back
-// left at 0x24 and the back right at 0x30, with the calls' temporaries overlapping them, and ours has them the other
-// way round with one temporary. The order of the declarations and of the branches changes nothing. The rear door
-// test also still differs at its seat test, where the original jumps into the second test's last branch. The
-// parentheses search (2026-11-11) changes nothing.
-// (nslot, 2026-11-12) On current main the stack slots match the original's; what's left is the rear right door's seat
-// test (the original jumps into the second test's re-test of bRequireSeatNotBeingUsed, al kept from the first), 0x50f
-// bytes against 0x520. Declaration placement (hoisting, sinking, blocks) changes nothing.
+// The coach and bus block sets bFreeDoor and tests it once: with the door returned straight from the test, cl lays
+// out its `return false` ahead of the `return true`
 bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
                                                const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
                                                const bool bRequireDoorNotBlocked)
@@ -1736,6 +1731,8 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
     {
         if ((!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
             (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
+            bFreeDoor = true;
+        if (bFreeDoor)
         {
             vDoorPos = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
             iDoor = CAR_DOOR_RF;
@@ -1758,7 +1755,7 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
     }
     else
     {
-        if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[0]) &&
+        if (((bRequireSeatNotBeingUsed && !vehicle.pPassengers[0]) || !bRequireSeatNotBeingUsed) &&
             (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 2)) &&
             (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LR, NULL)))
         {
@@ -1831,7 +1828,6 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
 
     return bFreeDoor;
 }
-#endif
 
 bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor)
 {

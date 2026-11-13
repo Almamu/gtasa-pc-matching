@@ -26,6 +26,7 @@ _ZN10CGameLogic6UpdateEv,__placed_f442ad0,0
 _ZN10CGameLogic8PassTimeEj,__placed_f4414c0,0
 _ZN10CGameLogic9ClearSkipEb,__placed_f441560,0
 _ZN10CGameLogic9SetUpSkipE7CVectorfbP8CVehicleb,__placed_f4423c0,0
+_ZN12CPostEffects21ScriptResetForEffectsEv_0,__placed_f4411f0,0
 _ZN7CWeaponC2Ev,__placed_f441e00,0
 _ZN7CWeaponD2Ev,__placed_f4411a0,0
 _ZN9CPhysical12SetMoveSpeedEfff,__placed_f441130,0
@@ -40,6 +41,7 @@ _sub_441170,__placed_f441170,0
 _sub_4411C0,__placed_f4411c0,0
 _sub_4411E0,__placed_f4411e0,0
 _sub_441200,__placed_f441200,0
+_sub_441420,__placed_f441420,0
 _sub_441DD0,__placed_f441dd0,0
 loc_4412b9,__placed_f441290,41
 loc_4412d7,__placed_f441290,71
@@ -50,6 +52,7 @@ loc_441384,__placed_f441290,244
 loc_4413a8,__placed_f441390,24
 loc_4413e2,__placed_f4413c0,34
 loc_441414,__placed_f4413c0,84
+loc_441438,__placed_f441420,24
 loc_4414f6,__placed_f4414c0,54
 loc_441510,__placed_f4414c0,80
 loc_44151b,__placed_f4414c0,91

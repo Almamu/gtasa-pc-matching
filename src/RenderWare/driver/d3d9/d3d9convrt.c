@@ -1404,34 +1404,26 @@ D3D9ConvR8G8B8A8ToA1R5G5B5(const RwRGBA *rgbIn)
            (rgbIn->blue >> 3);
 }
 
+/* These three cast each byte to RwUInt32, as the SDK's own RxObjSpace3DVertexSetPreLitColor does: VC6 reassociates
+   an unsigned chain of ORs in source order and a signed (int) one its own way */
 static RwUInt32
 D3D9ConvR8G8B8A8ToA4R4G4B4(const RwRGBA *rgbIn)
 {
-    /* FAKEMATCH (#1891): returned as one expression, VC6 orders the ORs and their loads its own way */
-    RwUInt32 pixOut;
-
-    pixOut = ((rgbIn->alpha & 0xf0) << 8) | ((rgbIn->red & 0xf0) << 4) | (rgbIn->green & 0xf0) | (rgbIn->blue >> 4);
-    return pixOut;
+    return (((RwUInt32)rgbIn->alpha & 0xf0) << 8) | (((RwUInt32)rgbIn->red & 0xf0) << 4) |
+           ((RwUInt32)rgbIn->green & 0xf0) | ((RwUInt32)rgbIn->blue >> 4);
 }
 
 static RwUInt32
 D3D9ConvR8G8B8A8ToA8R3G3B2(const RwRGBA *rgbIn)
 {
-    /* FAKEMATCH (#1891): returned as one expression, VC6 orders the ORs and their loads its own way */
-    RwUInt32 pixOut;
-
-    pixOut = (rgbIn->alpha << 8) | (rgbIn->red & 0xe0) | ((rgbIn->green & 0xe0) >> 3) | (rgbIn->blue >> 6);
-    return pixOut;
+    return ((RwUInt32)rgbIn->alpha << 8) | ((RwUInt32)rgbIn->red & 0xe0) | (((RwUInt32)rgbIn->green & 0xe0) >> 3) |
+           ((RwUInt32)rgbIn->blue >> 6);
 }
 
 static RwUInt32
 D3D9ConvR8G8B8A8ToR4G4B4(const RwRGBA *rgbIn)
 {
-    /* FAKEMATCH (#1891): returned as one expression, VC6 orders the ORs and their loads its own way */
-    RwUInt32 pixOut;
-
-    pixOut = 0xf000 | ((rgbIn->red & 0xf0) << 4) | (rgbIn->green & 0xf0) | (rgbIn->blue >> 4);
-    return pixOut;
+    return 0xf000 | (((RwUInt32)rgbIn->red & 0xf0) << 4) | ((RwUInt32)rgbIn->green & 0xf0) | ((RwUInt32)rgbIn->blue >> 4);
 }
 
 static RwUInt32

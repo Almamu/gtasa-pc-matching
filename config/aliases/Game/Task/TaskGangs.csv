@@ -189,7 +189,7 @@ name,label
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?IsValid@CEventLeanOnVehicle@@UBE_NPAVCPed@@@Z,dummy_4B16C0
 ?IsValid@CEventPassObject@@UBE_NPAVCPed@@@Z,dummy_4B1700
-?IsVeryBusy@CStreaming@@SAEXZ,_ZN10CStreaming10IsVeryBusyEv
+?IsVeryBusy@CStreaming@@SA_NXZ,_ZN10CStreaming10IsVeryBusyEv
 ?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,_ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih
 ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86FBB4__m18
 ?MakeAbortable@CTaskComplexGangFollower@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86F938__m18

@@ -44,6 +44,17 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 
+// CPedIntelligence's inlines (Android's PedIntelligence.h), defined in the files that use them
+inline uint16 CPedIntelligence::IsPedStuckInAir()
+{
+    return m_stuckChecker.IsPedStuck();
+}
+
+inline int CPedIntelligence::GetNumEventsInQueue() const
+{
+    return m_eventGroup.GetNumEventsInQueue();
+}
+
 class CDecisionMakerTypes
 {
 public:
@@ -264,6 +275,9 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
+// (gp3e, 2026-11-12) Generators and hand variants (with combinations): iTime declared at the top with no 'else iTime =
+// 0' is 63 normalised against 72 (not kept: the original stores the zero in the else); also a break out of the loop,
+// the free-slot tests nested, == NULL, the pPedWhoInformed test turned round, the rest inside if (iFreeSlot != -1).
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CEventAcquaintancePed::GetAcquaintancePed's copy (4abd00), which only this function uses here.
 // The original keeps the slot in ebp, pPedWhoInformed on the stack and iTime in ebx, with `return false` left in the
@@ -1605,6 +1619,15 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
         vec2DPedDist *= -5.0f * fKnockDownForce;
         pPed->ApplyMoveForce(CVector(vec2DPedDist.x, vec2DPedDist.y, 5.0f));
     }
+}
+
+// Android's inline (the body is from its inlined copy there), defined here, where its copy is (4abdf0), which
+// ComputeDamageAnim calls
+inline bool CTaskSimpleFight::GetNoHitFallFlagSet()
+{
+    return m_nCurrentMove <= MATTACK_3 &&
+           (m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].nFlags &
+            (MCOMBO_FLAG_NO_HIT_FALL << m_nCurrentMove)) != 0;
 }
 
 // A draft, compiled outside NONMATCHING as it is what emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80).
@@ -3215,7 +3238,7 @@ CEventStuckInAir::CEventStuckInAir(CPed *pPed)
 int CEventStuckInAir::GetEventPriority() const
 {
     if (m_pPed && m_pPed->GetPedIntelligence()->GetCurrentEventType() != CEventTypes::EVENT_STUCK_IN_AIR &&
-        m_pPed->GetPedIntelligence()->m_eventGroup.GetNumEventsInQueue() > 1)
+        m_pPed->GetPedIntelligence()->GetNumEventsInQueue() > 1)
         return E_PRIORITY_MAX;
     return E_PRIORITY_STUCK_IN_AIR;
 }
@@ -4215,7 +4238,7 @@ bool CEventStuckInAir::AffectsPed(CPed *pPed) const
 {
     if (pPed->GetIsStanding())
         return false;
-    return pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck();
+    return pPed->GetPedIntelligence()->IsPedStuckInAir();
 }
 
 void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDamageResponse &damageResponse,

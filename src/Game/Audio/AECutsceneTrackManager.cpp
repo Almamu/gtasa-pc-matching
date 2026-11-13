@@ -12,6 +12,8 @@ enum eCutsceneStreams
 // PC's fifth entry is 177, where Android's is 178
 Int16 gBeatTrackLookup[14] = {180, 175, 178, 179, 177, 175, 175, 175, 175, 176, 184, 183, 182, 181};
 
+CAECutsceneTrackManager AECutsceneTrackManager;
+
 void CAECutsceneTrackManager::PlayPreloadedCutsceneTrack()
 {
     m_bStartCutscenePlayback = true;
@@ -20,8 +22,8 @@ void CAECutsceneTrackManager::PlayPreloadedCutsceneTrack()
 
 void CAECutsceneTrackManager::StopCutsceneTrack()
 {
-    // FAKEMATCH (#532): Android has a switch here, which cl compiles to a range check, where the original compares each
-    // status in turn
+    // An if chain, where Android has a switch: the original compares each status for equality in turn, and cl turns
+    // any switch over these four (labels in any order, with or without a default) into a range check
     if (m_nCutsceneStatus == CUTSCENE_STARTING || m_nCutsceneStatus == CUTSCENE_WAITING_TO_PLAY ||
         m_nCutsceneStatus == CUTSCENE_READY_TO_PLAY || m_nCutsceneStatus == CUTSCENE_PLAYING)
         m_nCutsceneStatus = CUTSCENE_STOPPING;
@@ -132,8 +134,8 @@ void CAECutsceneTrackManager::Service(int TrackPlayTime)
         m_nCutsceneStatus = CUTSCENE_WAITING_TO_STOP;
         break;
     case CUTSCENE_WAITING_TO_STOP:
-        // FAKEMATCH (#532): Android has a switch here, which cl compiles to compares in value order, where the
-        // original tests STOPPED, READY and then PAUSED
+        // An if chain, where Android has a switch: the original tests STOPPED, READY and then PAUSED, and cl compares
+        // a switch's cases in value order whatever their order, default or type
         if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
             m_nCutsceneStatus = CUTSCENE_STOPPED;
         // the stream is still prepared or paused, so the stop hasn't taken yet: send it again
@@ -142,8 +144,6 @@ void CAECutsceneTrackManager::Service(int TrackPlayTime)
         break;
     case CUTSCENE_PLAYING:
         CheckForPause();
-        // FAKEMATCH (#532): Android has a switch here, which cl compiles to compares in value order, where the
-        // original tests STOPPED, READY and then PAUSED
         if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
             m_nCutsceneStatus = CUTSCENE_STOPPED;
         break;

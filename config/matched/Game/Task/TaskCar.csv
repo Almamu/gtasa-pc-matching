@@ -62,7 +62,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 63a2e0,src/Game/Task/TaskCar.cpp,??_GCTaskUtilityLineUpPedWithCar@@QAEPAXI@Z,matching,32,90,,,,
 63a300,src/Game/Task/TaskCar.cpp,?GetTargetPos@CTaskComplexEnterCar@@QAE?AVCVector@@XZ,matching,128,90,,,,
 63a380,src/Game/Task/TaskCar.cpp,?GetCameraStickModifier@CTaskComplexEnterCar@@QAEXPAVCPed@@MAAM111@Z,matching,784,90,,,,
-63a690,src/Game/Task/TaskCar.cpp,?GetCameraAvoidVehicle@CTaskComplexEnterCar@@QAEPAVCVehicle@@XZ,nonmatching,160,90,,,,
+63a690,src/Game/Task/TaskCar.cpp,?GetCameraAvoidVehicle@CTaskComplexEnterCar@@QAEPAVCVehicle@@XZ,matching,160,90,,,,
 63a730,src/Game/Task/TaskCar.cpp,?MakeAbortable@CTaskComplexEnterCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,352,90,841380,48,cc,841380
 63a890,src/Game/Task/TaskCar.cpp,?ControlSubTask@CTaskComplexEnterCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,736,90,8413b0,48,90,8413b0
 63ab70,src/Game/Task/TaskCar.cpp,?ComputeTargetDoorOppositeToFlag@CTaskComplexEnterCar@@AAEHXZ,matching,32,90,,,,

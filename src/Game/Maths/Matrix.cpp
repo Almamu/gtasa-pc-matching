@@ -286,7 +286,9 @@ void CMatrix::SetRotate(float ax, float ay, float az)
 
 void CMatrix::SetRotate(const CQuaternion &q)
 {
-    // FAKEMATCH (#738): the original copies q.z and q.w to the stack first, which only these locals give
+    // Android reads q's members in each product. The original copies q.z and q.w to stack slots with integer moves
+    // before any arithmetic, which is how cl initialises float locals from memory: local copies of the members, as
+    // docs/symptoms/2026-11-12-1732's operand kinds expect where Android's text can't give the code
     float x = q.x, y = q.y, z = q.z, w = q.w;
     float x2 = x + x, y2 = y + y, z2 = z + z;
     float xx2 = x * x2, xy2 = x * y2, xz2 = x * z2;

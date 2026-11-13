@@ -57,6 +57,8 @@ SDK_LIBRARIES = ["advapi32.lib", "gdi32.lib", "kernel32.lib", "ole32.lib", "user
 SCRIPT = os.path.join(BUILD, "gta_sa.ld")
 SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
+# /Od compiles, only for the keys of initialisers whose /O2 code has none (keyed_object)
+UNOPTIMISED_OBJ = os.path.join(BUILD, "src-od")
 # one file per source file, so that work on different ones can't conflict
 # objects by what they were assembled from, shared between builds. Pipelines have one, as almost no file changes per run
 OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
@@ -64,7 +66,8 @@ CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
 DOESNT_MATCH = os.path.join(BUILD, "doesnt-match")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
-FRAME_SLOT = re.compile(r"^(\S+\$\S*)\s+= (-?\d+)")
+# a listing's frame line: _name$ or _name$<n> for a local, $T<n> for a front end temporary and tv<n> for one of C2's
+FRAME_SLOT = re.compile(r"^(\S+\$\S*|\$T\d+|tv\d+)\s+= (-?\d+)")
 INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 MATCHED = os.path.join(ROOT, "config", "matched")
 ALIASES = os.path.join(ROOT, "config", "aliases")
@@ -75,6 +78,9 @@ CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
 # RenderWare's own compiler, VC6 SP5 with the Processor Pack (its SDK objects are stamped tool 48 build 9044), inlining any
 # function it sees fit as the original does
 RENDERWARE_FLAGS = ["/G5", "/Ob2"]
+# the game's own code is built with char unsigned: its first object has LOCALE.H's __dummy, which only /J defines
+# (docs/symptoms/2026-11-12-2252-*)
+GAME_FLAGS = ["/J"]
 RENDERWARE = "RenderWare"
 LINKER = "i686-w64-mingw32-ld"
 CODE_START = 0x401000
@@ -311,14 +317,14 @@ def compiler(source):
     """The toolchain a file of src/ is built with and its flags."""
     relative = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "/")
     if RENDERWARE not in relative.split("/"):
-        return vc7.VC7, CL_FLAGS
+        return vc7.VC7, CL_FLAGS + GAME_FLAGS
     return vc7.VC6, CL_FLAGS + RENDERWARE_FLAGS
 
 
-def compile_source(source, nonmatching=False, extra=()):
-    """Compiles a file of src/ into build/src, with its drafts if nonmatching and any extra flags. Returns its object's
-    path, or None if it didn't compile."""
-    output = DRAFT_OBJ if nonmatching else SRC_OBJ
+def compile_source(source, nonmatching=False, extra=(), output=None):
+    """Compiles a file of src/ into build/src, with its drafts if nonmatching and any extra flags, or into output. Returns
+    its object's path, or None if it didn't compile."""
+    output = output or (DRAFT_OBJ if nonmatching else SRC_OBJ)
     os.makedirs(output, exist_ok=True)
     stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
     toolchain, flags = compiler(source)
@@ -348,6 +354,17 @@ def compile_source(source, nonmatching=False, extra=()):
     shutil.copyfile(path, partial)
     os.replace(partial, cached)
     return path
+
+
+def keyed_object(source, path, nonmatching=False, extra=()):
+    """A compiled file of src/ read, with keys for the initialisers whose code has nothing to key them by
+    (coff.Object.keyless), from the file compiled again at /Od."""
+    obj = coff.Object(path)
+    if obj.keyless():
+        unoptimised = compile_source(source, nonmatching, list(extra) + ["/Od"], UNOPTIMISED_OBJ)
+        if unoptimised:
+            obj.borrow_keys(coff.Object(unoptimised))
+    return obj
 
 
 def frame_table(source, symbol, nonmatching=False, extra=()):
@@ -397,11 +414,12 @@ def contested_aliases(rows=None):
     return {name for name, found in labels.items() if len(found) > 1}
 
 
-def ready_object(path, rows, suffix="", aliases=None):
-    """Compiles nothing: gives each of a compiled object's functions the section name the script places it by. A link
-    that places other functions of the file than another link does gives its object a suffix of its own."""
+def ready_object(path, rows, suffix="", aliases=None, nonmatching=False):
+    """Gives each of a compiled object's functions the section name the script places it by. A link that places other
+    functions of the file than another link does gives its object a suffix of its own. Compiles nothing, but for keys
+    (keyed_object)."""
     aliases = read_rows(ALIASES) if aliases is None else aliases
-    obj = coff.Object(path)
+    obj = keyed_object(os.path.join(ROOT, rows[0]["source"]), path, nonmatching)
     functions = obj.functions()
     placed = {}
     for row in rows:
@@ -536,11 +554,13 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name=""):
     # read once, as every object would read all of them again
     aliases = read_rows(ALIASES)
     for source in sources:
-        path = paths[source, draft_compile(rows_of[source], fixed)]
+        nonmatching = draft_compile(rows_of[source], fixed)
+        path = paths[source, nonmatching]
         if not path:
             sys.exit(f"{source} didn't compile")
         suffix = f".{name}" if name and any(row["status"] == DUAL for row in rows_of[source]) else ""
-        readies[source] = os.path.relpath(ready_object(path, rows_of[source], suffix, aliases), ROOT).replace(os.sep, "/")
+        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching)
+        readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
     script = SCRIPT[:-3] + (f"_{name}" if name else "") + ".ld"
     with open(script, "w") as f:
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases)) + "\n")

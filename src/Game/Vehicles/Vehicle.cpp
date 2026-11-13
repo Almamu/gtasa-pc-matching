@@ -1141,7 +1141,7 @@ void CVehicle::CustomCarPlate_TextureDestroy()
     }
 }
 
-bool CVehicle::CanBeDeleted() const
+Bool8 CVehicle::CanBeDeleted() const
 {
     if (m_nNumGettingIn != 0)
         return false;
@@ -3258,15 +3258,9 @@ void CVehicle::SetDriver(CPed *pPed)
                        pPed->GetMatrix().GetTranslate().y - GetMatrix().GetTranslate().y, 0.0f);
 }
 
-#ifdef NONMATCHING
-// (ntiny, 2026-11-12) A small test of this shape gives the same: cl puts `mov ecx, offset g_fx` ahead of `push this`
-// only for AddWheelSpray, the callee it can share between two branches (it merged them into one call there), and push
-// then mov for the calls made once, as with CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask's
-// constructor (TaskBasic.cpp).
-// 4 bytes: before both AddWheelSpray calls the original pushes `this` and then sets ecx to g_fx, where this sets ecx
-// first (the other AddWheel* calls come out in the original's order)
-// Also tried (2026-11-11): TRUE, 1 or bWheelInWater for the spray's `true`, a cast on this or bWheelsSpinning: no
-// change.
+// The first spray returns at once (Android lets it fall through to the final return): with Android's fall-through cl sets
+// ecx to g_fx before pushing `this` at both AddWheelSpray calls (the order it gives a call shared between branches),
+// where the original pushes `this` first
 bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                       bool8 bWheelInWater)
 {
@@ -3280,7 +3274,10 @@ bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceW
     if (bProduceWheelDrops || g_surfaceInfos.IsSand(WheelColPoint.GetSurfaceTypeB()))
     {
         if (bWheelInWater)
+        {
             g_fx.AddWheelSpray(this, WheelColPoint.GetPosition(), bWheelsSpinning, true, m_lightingFromCollision);
+            return NO_BURNING_RUBBER;
+        }
         else if (g_surfaceInfos.CreatesWheelGrass(WheelColPoint.GetSurfaceTypeB()))
             g_fx.AddWheelGrass(this, WheelColPoint.GetPosition(), bWheelsSpinning, m_lightingFromCollision);
         else if (g_surfaceInfos.CreatesWheelGravel(WheelColPoint.GetSurfaceTypeB()))
@@ -3308,7 +3305,6 @@ bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceW
     }
     return NO_BURNING_RUBBER;
 }
-#endif
 
 void CVehicle::AddWaterSplashParticles()
 {
@@ -3594,6 +3590,8 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
+// (tinyV, 2026-11-12) The statement generators (gp3b gen.py, all but move) only found brackets round all three Pow
+// calls (a FAKEMATCH form): 6 -> 4 differing instructions. #2019's bracketed Magnitude: no change.
 // 16 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
 // every branch the same, in two spots of scheduling:
 // - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first;
@@ -3608,6 +3606,8 @@ static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 // PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
 // angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
 // DotProduct takes the speed first.
+// Also tried (2026-11-12): brackets round every Pow call (21 bytes) then a parentheses search with product terms
+// (nr2/pg3.py) from there, and (*m_pMat) for GetMatrix() at each single site: nothing better.
 void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
                                   bool bBoatGrounded)
 {
@@ -6166,13 +6166,10 @@ extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;
 static const float TOW_TRAILER_MAX_POS_DIFF = 1.0f;
 static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
 
-#ifdef NONMATCHING
-// Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it), off by two instructions: the original
-// loads TOW_TRAILER_MAX_POS_DIFF and multiplies it by the time step's Max still on the x87 stack (popping that after
-// the compare), where this multiplies the Max in place. The Max first, the compare turned round, Android's MAX, parentheses
-// round the product or the Max, and the magnitude divided by the Max don't give it
-// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
-// and fMass's quotients or right-hand side in parentheses, as UpdateTractorLink matches with them: no change.
+// Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it). The squared length and the time step's Max
+// are taken into locals ahead of the test: only then does cl keep the Max on the x87 stack and multiply
+// TOW_TRAILER_MAX_POS_DIFF into it there, as the original does (Android's single test leaves it nowhere to keep it).
+// PC's forward test is against -0.3f (Android's -0.4f)
 void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed)
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
@@ -6187,8 +6184,10 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
 
     CVector vecDelta = vecTowBarPos - vecTowHitchPos;
 
-    if (vecDelta.Magnitude() > TOW_TRAILER_MAX_POS_DIFF * CMaths::Max(CTimer::GetTimeStep(), 0.7f) ||
-        DotProduct(m_pTowingVehicle->GetMatrix().GetForward(), GetMatrix().GetForward()) < -0.4f ||
+    float fDistSq = vecDelta.MagnitudeSqr();
+    float fTimeStep = CMaths::Max(CTimer::GetTimeStep(), 0.7f);
+    if (CMaths::Sqrt(fDistSq) > TOW_TRAILER_MAX_POS_DIFF * fTimeStep ||
+        DotProduct(m_pTowingVehicle->GetMatrix().GetForward(), GetMatrix().GetForward()) < -0.3f ||
         DotProduct(m_pTowingVehicle->GetMatrix().GetUp(), GetMatrix().GetUp()) < 0.0f)
     {
         BreakTowLink();
@@ -6219,7 +6218,6 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
         1.0f / (1.0f / m_fMass + CrossProduct(vecTowHitchPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
     ApplyForce(vecDeltaV * fMass, vecTowHitchPos, true);
 }
-#endif
 
 static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
 static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
@@ -6536,22 +6534,17 @@ void CVehicle::DoBoatSplashes(float fForceMag)
     }
 }
 
-#ifdef NONMATCHING
 float fBurstTyreMod = 0.13f;
 float fBurstSpeedMax = 0.3f;
 float WS_TRAC_FRAC_LIMIT = 0.3f;
 float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
-// 8 bytes off in two spots (fImpulseMagnitude's product in brackets took it from 11): its second DotProduct, for fSpeedAlongRight, multiplies y, z, x in the original where
-// this does z, y, x (either argument order, the sum written out in any order, where fSpeedAlongRight is declared or
-// extra locals give the same, as do the first DotProduct written out or with its arguments swapped, and the second
-// as `(y + z) + x` or `x + (y + z)`), and at the end the original loads the turn force's offset pointer before it stores the
-// force's y, where this stores first. PC differs from Android in: both stop speeds start at 0.0f with no else arms
-// setting them; bDriving is set by an if/else on bBraking (Android's `!bBraking && ...` puts this in ebp and
-// pWheelState in ebx, the other way round); -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop speed test takes the
-// forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by m_fMass itself.
-// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a time)
-// and fMassRot's quotients in parentheses, as ProcessBikeWheel matches with them (8 to 24 bytes).
+// fMassRot's second quotient and the traction loss's factor are in parentheses (as in ProcessBikeWheel, they decide
+// the x87 scheduling round ApplyMoveForce's argument and the order of the second DotProduct's products). PC differs
+// from Android in: both stop speeds start at 0.0f with no else arms setting them; bDriving is set by an if/else on
+// bBraking (Android's `!bBraking && ...` puts this in ebp and pWheelState in ebx, the other way round); -fBurstTyreMod
+// is fBurstTyreMod * -1.0f; the stop speed test takes the forward one first; the normalising test is <= 0.0f with the
+// 1.0f arm first; fMassRot divides by m_fMass itself.
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -6579,7 +6572,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         fAdhesiveLimit *= pHandling->fTractionLoss;
         if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
         {
-            fAdhesiveLimit *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
+            fAdhesiveLimit *= (1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS);
         }
     }
 
@@ -6718,9 +6711,9 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
+            1.0f / (1.0f / m_fMass + (CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass));
 
-        float fImpulseMagnitude = (fSpeedAlongNormal * fMass);
+        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
 
         CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
@@ -6730,11 +6723,12 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
         ApplyTurnForce(vecForceRot, vecOffset);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 #include "../Renderer/skidmarks.h"
 
+// (tinyV, 2026-11-12) The statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
+// tailout, else, flip, lone, loopinc) and #2019's bracketed Magnitude: no change.
 // 24 bytes off, all in one spot of the WS_SPINNING case: after the GetRandomNumberInRange call for m_blue the original
 // stores it (`fst`) before loading m_lightingFromCollision and stores m_green before pushing it, where this loads it
 // first. Splitting the colour assignments, a local for the blue, a local for the lighting, declaring vel or absGasPedal
@@ -6745,6 +6739,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 // QUADBIKE; vel.z's two factors stay apart and there's no + 0.0f; the particle count is MAX(1, ...).
 // Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a
 // time): no change.
+// Also tried (2026-11-12): brackets round every call of each inline in turn, a parentheses search with product terms
+// (nr2/pg3.py), and (*m_pMat) for GetMatrix() at each one or two of the 17 sites: no change.
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
@@ -6976,17 +6972,15 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
 }
 #endif
 
-#ifdef NONMATCHING
 #include "../Core/TimeCycle.h"
 
-// 23 bytes off, all in one spot: the original loads ToCamVector.y before .x when copying it into Vec2 (the two
-// statements the other way round, a CVector2D constructor or assignment from ToCamVector, and Vec2 declared first
-// didn't move it). The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are:
-// without them two of them load their second short before copying the first float out and one `inc ebp` sits a line
-// earlier (44 bytes). Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the
-// `+` at 103, against inlT 74), where the original inlines both: the product written out per component inlines them
-// and gives the original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the
-// vectors' first use and pushes edi only after the early returns. PC differs from Android in: the collision vertices
+// The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are: without them two of
+// them load their second short before copying the first float out and one `inc ebp` sits a line earlier (44 bytes).
+// Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the `+` at 103,
+// against inlT 74), where the original inlines both: the product written out per component inlines them and gives the
+// original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the vectors' first use
+// and pushes edi only after the early returns. Both 2D vectors are filled before either is normalised (the original
+// copies ToCamVector's y and x ahead of the first Normalise call). PC differs from Android in: the collision vertices
 // are compressed (1/128 to a unit) and each is decompressed into a temporary that's copied; CenterCoors is declared
 // where it's built.
 void CVehicle::DoSunGlare()
@@ -7010,8 +7004,10 @@ void CVehicle::DoSunGlare()
         UInt8 ColourR, ColourG, ColourB;
 
         ToCamVector = TheCamera.GetPosition() - GetPosition();
-        DistToCar = ToCamVector.Magnitude();
-        ToCamVector *= 2.0f / DistToCar;
+        // FAKEMATCH (#2081): ToCamVector.Magnitude() as PR #2019's Vector.h writes it (the squared length bracketed);
+        // with #2019 on main, Android's ToCamVector.Magnitude() matches here
+        DistToCar = CMaths::Sqrt((ToCamVector.MagnitudeSqr()));
+        ToCamVector *= (2.0f / DistToCar);
         SunCoors = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue] + ToCamVector;
         ToSunVector.x = DotProduct(GetMatrix().GetRight(), SunCoors);
         ToSunVector.y = DotProduct(GetMatrix().GetForward(), SunCoors);
@@ -7021,9 +7017,9 @@ void CVehicle::DoSunGlare()
         CVector2D Vec1, Vec2;
         Vec1.x = GetMatrix().GetForward().x;
         Vec1.y = GetMatrix().GetForward().y;
-        Vec1.Normalise();
         Vec2.x = ToCamVector.x;
         Vec2.y = ToCamVector.y;
+        Vec1.Normalise();
         Vec2.Normalise();
         float Strength = ABS(Vec1.x * Vec2.x + Vec1.y * Vec2.y);
         if (Strength > 0.995f)
@@ -7109,4 +7105,3 @@ void CVehicle::DoSunGlare()
         }
     }
 }
-#endif

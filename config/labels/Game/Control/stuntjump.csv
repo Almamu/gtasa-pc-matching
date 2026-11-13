@@ -20,6 +20,7 @@ _sub_49C3F0,__placed_f49c3f0,0
 _sub_49C420,__placed_f49c420,0
 _sub_49C440,__placed_f49c440,0
 _sub_49C950,__placed_f49c950,0
+_sub_49CAB0,__placed_f49cab0,0
 loc_49c354,__placed_f49c300,84
 loc_49c3c2,__placed_f49c3b0,18
 loc_49c407,__placed_f49c3f0,23
@@ -62,6 +63,9 @@ loc_49ca01,__placed_f49c9e0,33
 loc_49ca42,__placed_f49c9e0,98
 loc_49ca92,__placed_f49ca50,66
 loc_49ca94,__placed_f49ca50,68
+loc_49cad5,__placed_f49cab0,37
+loc_49caf0,__placed_f49cab0,64
+loc_49cb00,__placed_f49cab0,80
 loc_49cb53,__placed_f49cb40,19
 loc_49cb57,__placed_f49cb40,23
 loc_49cbf2,__placed_f49cbc0,50

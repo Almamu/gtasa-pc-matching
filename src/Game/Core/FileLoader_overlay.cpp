@@ -1494,9 +1494,7 @@ RwTexture *CreateCarColourTexture(uint8 r, uint8 g, uint8 b)
 
 Int32 CPopulation::FindPedRaceFromName(char *NameString)
 {
-    // FAKEMATCH (#900): the original compares the character unsigned (jb/ja, and movzx for the switch), so it's a
-    // uint8 here where the DWARF has char
-    uint8 CharToInspect;
+    char CharToInspect;
 
     for (Int32 C = 0; C < 2; C++)
     {
@@ -2248,8 +2246,7 @@ void CVehicleModelInfo::LoadVehicleColours()
 
     while (CFileMgr::ReadLine(fd, line, 1024))
     {
-        // the original compares unsigned here (ja/jbe), so characters from 0x80 up aren't skipped as blanks
-        for (lineStart = 0; (uint8)line[lineStart] <= ' ' && line[lineStart] != '\0' && line[lineStart] != '\n';
+        for (lineStart = 0; line[lineStart] <= ' ' && line[lineStart] != '\0' && line[lineStart] != '\n';
              lineStart++)
             ;
 
@@ -2341,16 +2338,10 @@ void CVehicleModelInfo::LoadVehicleColours()
     CFileMgr::CloseFile(fd);
 }
 
-#ifdef NONMATCHING
-// The same code but for where one block goes: the original keeps the unknown extension's `*pDot = '.'` arm in place,
-// after the SCM arm, with a near jmp to the loop's `prevModel = -1`; cl moves it down to just before the name check's
-// failure block (a short jmp), which shifts everything after the SCM arm by 4 bytes. Writing the name check as
-// Android's negated form, as two tests or as an if/else round the whole body, an early return for the file, and the
-// DFF arm's test the other way round didn't move it.
-// Also tried (#152, 2026-11-11): `_strnicmp(...) == 0` on every arm or on SCM's only, prevModel set before `*pDot`, the
-// name check's two statements swapped, and the loop body in that check's else.
-// Also tried (p3a, 2026-11-12): the unknown extension's arm setting index to -1 with the test before GetCdPosnAndSize
-// (169 bytes), and prevModel set before `*pDot`: no better.
+// Android's, with PC's reads, and the unused `isValid` Android declares put to use: the unknown extension's arm clears
+// it and the GetCdPosnAndSize test is skipped for it. cl threads that arm's jump straight to the `prevModel = -1`
+// below, keeping the arm in place after the SCM arm as the original does (a `prevModel = -1; continue;` there, or a
+// goto, is tail-merged and laid out at the end of the loop).
 void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
 {
     int32 fid;
@@ -2358,6 +2349,7 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
     int32 index;
     char *pDot;
     int32 prevModel = -1;
+    bool isValid;
 
     fid = CFileMgr::OpenFile(pDirName, "rb");
 
@@ -2388,6 +2380,7 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
             }
 
             *pDot = '\0';
+            isValid = true;
 
             if (!_strnicmp(pDot + 1, "DFF", 3))
             {
@@ -2443,11 +2436,10 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
             else
             {
                 *pDot = '.';
-                prevModel = -1;
-                continue;
+                isValid = false;
             }
 
-            if (!ms_aInfoForModel[index].GetCdPosnAndSize(posn, size))
+            if (isValid && !ms_aInfoForModel[index].GetCdPosnAndSize(posn, size))
             {
                 ms_aInfoForModel[index].SetCdImage(imgIndex);
                 if (info.realSize != 0)
@@ -2465,7 +2457,6 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
         CFileMgr::CloseFile(fid);
     }
 }
-#endif
 
 void CStreaming::Init2()
 {

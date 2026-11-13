@@ -37,14 +37,14 @@ uint32 CAnimBlendSequence::GetDataSize(bool bAsCompressed)
 {
     if (bAsCompressed)
     {
-        if (KeyFramesHaveTranslation())
+        if (IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
             return m_iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrame);
         else
             return m_iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrameNoTrans);
     }
     else
     {
-        if (KeyFramesHaveTranslation())
+        if (IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
             return m_iNumKeyFrames * sizeof(CAnimBlendKeyFrame);
         else
             return m_iNumKeyFrames * sizeof(CAnimBlendKeyFrameNoTrans);
@@ -114,7 +114,7 @@ void CAnimBlendSequence::Uncompress(uint8 *pDataBlock)
     if (m_iNumKeyFrames == 0)
         return;
 
-    if (KeyFramesHaveTranslation())
+    if (IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
     {
         CAnimBlendKeyFrame *pKeys;
         if (pDataBlock)
@@ -177,7 +177,7 @@ void CAnimBlendSequence::CompressKeyframes(uint8 *pDataBlock)
     if (m_iNumKeyFrames == 0)
         return;
 
-    if (KeyFramesHaveTranslation())
+    if (IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
     {
         CCompressedAnimBlendKeyFrame *pCompKeys;
         if (pDataBlock)

@@ -62,8 +62,10 @@ bool C_PcSave::DeleteSlot(int8 SlotNumber)
     return true;
 }
 
-// the file's out-of-line copies of GetSlot and GetSlotFileNamePC (619020, 619030) show it used both, but not where:
-// they're used here for every ms_Slots and ms_SlotFileName access, which compiles the same as the arrays
+// the file's out-of-line copy of GetSlotFileNamePC (619030) shows it used it, but not where: it's used here for every
+// ms_SlotFileName access, which compiles the same as the array. The copy before it (619020) returns &ms_Slots[i], an
+// accessor Android doesn't have (its GetSlot returns the value; that's Frontend.cpp's copy, 572eb0), so it stays in asm
+// and the slots are written here directly
 void C_PcSave::PopulateSlotInfo()
 {
     char FileToOpen[260];
@@ -77,7 +79,7 @@ void C_PcSave::PopulateSlotInfo()
 
     for (SlotIndex = 0; SlotIndex < 8; SlotIndex++)
     {
-        CGenericGameStorage::GetSlot(SlotIndex) = SLOT_FREE;
+        CGenericGameStorage::ms_Slots[SlotIndex] = SLOT_FREE;
         CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[0] = 0;
         CGenericGameStorage::ms_SlotSaveDate[SlotIndex][0] = 0;
     }
@@ -95,7 +97,7 @@ void C_PcSave::PopulateSlotInfo()
             CFileMgr::Read(FileHandle, (char *)&slotData, sizeof(slotData));
             if (strncmp((char *)slotData.m_MissionName, TopLineEmptyFile, 26) != 0)
             {
-                CGenericGameStorage::GetSlot(SlotIndex) = SLOT_FILLED;
+                CGenericGameStorage::ms_Slots[SlotIndex] = SLOT_FILLED;
                 memcpy(CGenericGameStorage::GetSlotFileNamePC(SlotIndex), slotData.m_MissionName, 24 * sizeof(GxtChar));
                 CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[24] = 0;
             }
@@ -106,7 +108,8 @@ void C_PcSave::PopulateSlotInfo()
         {
             if (!CGenericGameStorage::CheckDataNotCorrupt(SlotIndex, FileToOpen))
             {
-                // FAKEMATCH (#568): the original calls Get before pushing any argument, which Android's nested call doesn't
+                // Android nests the Get call as the first argument. cl evaluates arguments right to left, so that call
+                // would come after the other seven pushes; the original calls Get before any push: an earlier statement
                 char *pCorruptText = TheText.Get("FEC_SLC");
                 CMessages::InsertNumberInString(pCorruptText, SlotIndex + 1, -1, -1, -1, -1, -1,
                                                 CGenericGameStorage::GetSlotFileNamePC(SlotIndex));
