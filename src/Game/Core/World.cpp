@@ -2506,6 +2506,15 @@ void CWorld::RemoveStaticObjects()
 // original keeps the first load in esi across it (mov ecx, esi), as the draft with every store gone does. So the
 // original's stores are to locals cl knew nothing else could reach, the index's store among them (hoisted to the
 // inner loop's pre-header as an assignment, not worked out there and stored each time round as `&mi` gives).
+// (solo2, 2026-11-13) Still 0x2e bytes: a dead `float` of the model index (the store a fild needs is gone with it), 0 to
+// 200 dead `int` locals, and the members or whole vectors by value (printf, or a declared `void f(CVector, CVector,
+// int32)`) in `if (bDebug)`. By value, cl forwards the members' loads into the dead call's arguments, so the vectors
+// go and what's left is a store of pEntity and pEntity2 into the argument's slot (0x34 bytes), which the original
+// doesn't have: the code that read the vectors read them from the locals, not from the entities. The index's `xor ecx,
+// ecx; mov cx` is the form cl gives a 16-bit value with a 4-byte home (a uint16 argument, or a `volatile uint16`, which
+// it stores as a dword); an int32 gets movzx. Only this function and CTaskComplexKillCriminal::CreateFirstSubTask
+// (68dc60, see its comment) zero-extend m_nModelIndex into a stack slot in the whole exe. `volatile uint16 mi` in the
+// inner loop hoists the load but stores every time round (with movzx, 0x32 bytes), so it isn't that here.
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();

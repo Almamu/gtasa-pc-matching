@@ -980,6 +980,14 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // pPed's stack slot and never read, and it needs m_pCriminal to stay in eax. Locals, structs, references, float
 // conversions and volatile don't reproduce it. CreateSubTask has to be defined first, to inline here. The parentheses
 // search (2026-11-11) changes nothing.
+// (solo2, 2026-11-13) The store is in the source: Steam's VC10 build has it too (6bafe6: movzx eax, word ptr [eax+22h];
+// ...; mov [ebp+8], eax, pPed's slot again, on the same path to the return). The `xor edx, edx; mov dx` form is what cl
+// 13 gives for a 16-bit value with a 4-byte home: a uint16 argument, or `volatile uint16` (stored as a dword), where an
+// int32 of any kind, volatile too, gets movzx. `{ volatile uint16 nModel = m_pCriminal->m_nModelIndex; return NULL; }`
+// after the mad-driver test gives the original's three instructions and keeps m_pCriminal in eax (80 -> 47 differing
+// instructions), but the layout pass pulls the shared `return NULL` block after the random test's jump (log: `pull
+// L38894@991 after jmp@1022`), where the original has it after the partner loop with the store block falling into it;
+// an if/else either way round and `!(...)` lay it out the same. Not kept, as nothing says the original had a volatile.
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
