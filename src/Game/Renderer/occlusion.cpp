@@ -271,8 +271,8 @@ bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder *pAct
             return true;
     }
 
-    // FAKEMATCH (#695): the original keeps each result on the x87 stack to its store (fstp st(0); fld b; fstp g),
-    // which only this local gives: Android sets each global twice, and a plain nested Min stores b with mov
+    // a named float local: the original keeps each result on the x87 stack to one store (fstp st(0); fld b; fstp g),
+    // the signature of a float local; Android sets each global twice, and a plain nested Min stores b with mov (#695)
     float Val;
     Val = CMaths::Min(CMaths::Min(gMinXInOccluder, CoorsPoint1OnScreen.x), CoorsPoint2OnScreen.x);
     gMinXInOccluder = Val;

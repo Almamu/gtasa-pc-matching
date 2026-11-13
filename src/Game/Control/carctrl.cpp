@@ -2642,15 +2642,12 @@ void CCarCtrl::SteerAIHeliToLand(CAutomobile *pVeh)
     }
 }
 
-// FAKEMATCH (#1696): the unused AutoPilot reference and the Random local are not Android's. Without them the side
-// speed's dot product loads its x term the other way round (fld [eax]; fmul [esi + 0x44]), which follows the function's
-// count of valued locals (docs/symptoms/2026-11-09-1505-*); Android's unused ThrottleExtra is one of them.
-// Unlike Android's: the yaw multiplied by -1, and the throttle set to 0.3 and then added to in each arm of the height
-// test
+// The three matrix reads go through GetMatrix(), as Android writes them: with m_pMat instead, the side speed's dot
+// product loads its x term the other way round (#1696). Unlike Android's: the yaw multiplied by -1, and the throttle
+// set to 0.3 and then added to in each arm of the height test
 void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
-    CAutoPilot &AutoPilot = pVeh->AutoPilot;
 
     float FlightDirection =
         CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
@@ -2667,7 +2664,7 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
     }
 
     float DesiredOrientation = FlightDirection + HALFPI;
-    float HeliOrientation = CGeneral::GetATanOfXY(pVeh->m_pMat->GetForward().x, pVeh->m_pMat->GetForward().y);
+    float HeliOrientation = CGeneral::GetATanOfXY(pVeh->GetMatrix().GetForward().x, pVeh->GetMatrix().GetForward().y);
 
     float OrientationDiff = DesiredOrientation - HeliOrientation;
 
@@ -2691,8 +2688,7 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
     else
         pHeli->m_fThrottleControl += HeightDiff / 5.0f;
 
-    float Random = ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
-    pHeli->m_fThrottleControl += Random;
+    pHeli->m_fThrottleControl += ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
 
     float ThrottleExtra = pHeli->m_fThrottleControl - 0.5f;  // unused, as in Android
 
@@ -2708,14 +2704,14 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
     }
     else
     {
-        float SideSpeed = DotProduct(pVeh->m_vecMoveSpeed, pVeh->m_pMat->GetRight());
+        float SideSpeed = DotProduct(pVeh->m_vecMoveSpeed, pVeh->GetMatrix().GetRight());
         pHeli->m_fRollControl = SideSpeed;
     }
 
     pHeli->m_fPitchControl = 0.0f;
     if (Distance < pVeh->AutoPilot.HooverDistFromTarget * 1.5f)
     {
-        float ForwardSpeed = DotProduct(pVeh->m_vecMoveSpeed, pVeh->m_pMat->GetForward());
+        float ForwardSpeed = DotProduct(pVeh->m_vecMoveSpeed, pVeh->GetMatrix().GetForward());
         pHeli->m_fPitchControl = ForwardSpeed;
     }
 }

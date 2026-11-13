@@ -188,8 +188,9 @@ Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
         return -1;
 
     // PC has 64 channels, where Android has 30
-    // FAKEMATCH (#744): Android tests and steps by the array element itself, and only a local gives the original's
-    // single movzx and its jle
+    // Android tests and steps by the array element itself. The original reads it once (movzx to 32 bits) and tests it
+    // signed (jle) before adding the same register: an int local. On the element itself, even cast to int, cl folds
+    // the <= 0 into an unsigned 16-bit test and reads the element again for the step
     for (int Channel = 0; Channel < 64;)
     {
         int ChannelsInUse = m_ClientChannelAllocationList[Channel];

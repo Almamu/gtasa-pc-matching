@@ -1997,7 +1997,8 @@ void CTrain::FindPositionOnTrackFromCoors()
 
                 LinearSpeed = m_vecMoveSpeed.Magnitude();
                 bool bDir = (DotProduct(m_vecMoveSpeed, Coors2 - Coors1) > 0.0f);
-                // FAKEMATCH (#851): Android has `==`, which gives `cmp dl, al` where the original has `xor dl, al`
+                // `^`, where Android has `==`: the original's `xor dl, al` comes only from it (`==`, `!=`, `!a == !b`, a bool
+                // or int copy of either side, either side first, an empty arm, a ternary all give `cmp`)
                 if (!(m_nTrainFlags.bDirection ^ bDir))
                     LinearSpeed = -LinearSpeed;
                 return;

@@ -258,8 +258,9 @@ void CStats::DecrementStat(UInt16 index, float amount)
     {
         if (index < 82)
         {
-            // FAKEMATCH (#1191): this copy matches without fNew, but where it's inlined with a constant index
-            // (ProcessReactionStatsOnIncrement, UpdateFatAndMuscleStats) only the local keeps the clamp on the FPU
+            // Where this is inlined with a constant index (ProcessReactionStatsOnIncrement, UpdateFatAndMuscleStats), the
+            // original keeps the clamped value on the x87 stack through the select and stores it once before the call.
+            // Measured in a scratch unit: only a named local gives that; the expression forms store in each arm
             StatTypesFloat[index] -= amount;
             float fNew = CMaths::Max(StatTypesFloat[index], 0.0f);
             StatTypesFloat[index] = fNew;

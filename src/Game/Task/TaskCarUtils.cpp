@@ -1679,7 +1679,9 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
             return false;
     }
 
-    // FAKEMATCH (#713): bHit, for ZFloor's load before the test
+    // the call's result is kept in bHit and tested after the col point's z is read: the original loads ZFloor before
+    // its test (and pops it again with fstp st(0) on the return-false path), which cl only does in that statement
+    // order; testing the call straight in the if (Android) loads it after the test, 152-249 bytes off (#713)
     bool bHit = CWorld::ProcessVerticalLine(ExitPoint, 1000.0f, TestColPoint, TestEntity, true, false, false, true,
                                             false, false, NULL);
     ZCeiling = TestColPoint.GetPosition().z;
