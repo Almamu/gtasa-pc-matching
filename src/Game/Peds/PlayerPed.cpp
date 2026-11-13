@@ -722,6 +722,14 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // (member or plain function, sum in a return, a store, a compare or an argument, `+=`/`-=` chains, a ternary, unsigned,
 // an inline's parameters, valued dead locals 0 to 69 ahead of it). In the whole original exe this is the only
 // `call; lea r, [callee-saved + eax + k]` of cl 13's code where the callee-saved register isn't a second call's result.
+// (ch12, 2026-11-13) The operand-order log has the sum twice: `add motionGroup$7 nGroupChoice$4` first, then, with
+// the local replaced by its value, `add (sub nGroupChoice #54) 102.011b (call) 803.4a8e -> (call) (sub ...)`. The
+// operands arrive in the original's order and the sort turns them round, as a call ranks 8 registers against the
+// sub's 1, and here the first operand is the lea's base. So the original's order would follow if the call's result
+// weren't a call node at that sort (a single operand ranks below the sub and would leave nGroupChoice first), which is
+// unconfirmed: no form tried keeps it from being forwarded. A dead initialiser at the top with the call assigned
+// later, the sum in two statements through requiredMotionGroup (either way round), an offset local for `nGroupChoice
+// - ANIM_PLAYER_PED` and a second use of the local that cl then drops all give the same byte.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;
