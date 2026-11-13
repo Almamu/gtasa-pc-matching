@@ -553,7 +553,6 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
                                           Int16 MaxNum, CEntity **ppResults)
 {
     float Distance;
-    CVector Diff;
 
     Range = Range * Range;
 
@@ -567,12 +566,12 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
         {
             pEntity11->SetScanCode(GetCurrentScanCode());
 
-            Diff = Coors - pEntity11->GetPosition();
+            // Diff is built in place here, where Android assigns a function-scope one: with that temporary, the two
+            // inlines' squares come out in another order on the x87 stack (#949)
+            CVector Diff = Coors - pEntity11->GetPosition();
 
-            // FAKEMATCH (#949): Android has Diff.Magnitude2DSqr(), which with MagnitudeSqr() inlined beside it orders the squares
-            // differently on the x87 stack
             if (Dist2D)
-                Distance = Diff.x * Diff.x + Diff.y * Diff.y;
+                Distance = Diff.Magnitude2DSqr();
             else
                 Distance = Diff.MagnitudeSqr();
 
@@ -662,7 +661,6 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
                                                 bool Dist2D, Int16 *pNum, Int16 MaxNum, CEntity **ppResults)
 {
     float Distance;
-    CVector Diff;
 
     Range = Range * Range;
 
@@ -678,11 +676,10 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
 
             if (pEntity11->GetModelIndex() == ModelIndx)
             {
-                Diff = Coors - pEntity11->GetPosition();
+                CVector Diff = Coors - pEntity11->GetPosition();  // built in place, as above (#949)
 
-                // FAKEMATCH (#949): Android has Diff.Magnitude2DSqr(), as above
                 if (Dist2D)
-                    Distance = Diff.x * Diff.x + Diff.y * Diff.y;
+                    Distance = Diff.Magnitude2DSqr();
                 else
                     Distance = Diff.MagnitudeSqr();
 
@@ -1882,7 +1879,6 @@ void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list,
                                                bool Dist2D, CEntity **ppResult, float *pNearestDist)
 {
     float Distance;
-    CVector Diff;
 
     CPtrNode *pNode = list.GetHeadPtr();
     while (pNode)
@@ -1896,12 +1892,10 @@ void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list,
 
             if (pEntity->GetModelIndex() == ModelIndex || ModelIndex < 0)
             {
-                Diff = Coors - pEntity->GetPosition();
+                CVector Diff = Coors - pEntity->GetPosition();  // built in place, as in FindObjectsInRangeSectorList (#949)
 
-                // FAKEMATCH (#949): Android has Diff.Magnitude2D(), which with Magnitude() inlined beside it orders the
-                // squares differently on the x87 stack
                 if (Dist2D)
-                    Distance = CMaths::Sqrt(Diff.x * Diff.x + Diff.y * Diff.y);
+                    Distance = Diff.Magnitude2D();
                 else
                     Distance = Diff.Magnitude();
 
