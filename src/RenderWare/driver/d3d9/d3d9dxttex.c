@@ -403,6 +403,8 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 static void DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width,
                                   RwUInt32 alphazero);
 
+/* (rwsdk3, 2026-11-13) rwcore.lib's object equals the exe (sdk-vs-exe 4 is the data after the code). Not worked
+   further: an allocator case like DXT3 (rwnum left 81ea70 for the same reason) */
 /* VC6 log (rwl2): allocator, the same cause as _rwD3D9DecompressDXT3's (na15's note above it). The inliner agrees
    with the original: GetColorBlockColors (555) and DecodeColorBlock (144) are inlined, leaving 301 of the budget, and
    DecodeAlpha3BitLinear (675) is called. The inlined DecodeColorBlock's row counter r is again prio -24 (weight 56) and

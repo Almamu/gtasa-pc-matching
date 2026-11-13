@@ -87,6 +87,13 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 }
 
 /* A draft, compiled in the matching build too (see the declarations above) */
+/* (rwsdk3, 2026-11-13) Plane 2's and plane 3's dot products are ranked by temporaries exactly 80 apart (tv1811/1813
+   and tv1891/1893), so any count of nodes AHEAD of plane 2 turns both together, and the SDK object wants them turned
+   opposite ways: 2 or 6 pairs round -viewOffset.x (k = 2: 1812/1814, 1892/1894) give plane 3 the SDK object's order
+   and turn plane 2's (5 off again); k = 5 is the same as 1; 0-5 pairs round viewOffset.y as well, worse (11-37). So
+   the nodes have to go between plane 2's distance and plane 3's. Plane 3's vTmp2 written out (RwV3dSubMacro's three
+   statements) is the same 5; 1-6 pairs round its x or z right-hand side, 11-32 (they move plane 3's own schedule).
+   1-8 pairs round plane 4's or plane 5's distance: 7-23 */
 /* (rwsched) 9 -> 5 instructions off rwcore.lib's own object with the bracket round -viewOffset.x, one #611 paren
    ahead of every address temporary, which turns them all by one. Plane 0's dot product needs at.x's rank above
    corner 4's x and corner 4's y at or above at.y (ranks are the temporaries' numbers mod 4, a tie going to the first

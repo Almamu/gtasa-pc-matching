@@ -54,6 +54,16 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 }
 
 #ifdef NONMATCHING
+/* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 26 was the jump table after the code). 40 lines
+   off it -> 4 with ONE bracket, round D3DCOLOR's `src->y * 255.0f`: the 0xff - ... remainders are sorted by rank, the
+   inlined RwFastRealToUInt32's _res (2.451b in UBYTE4N's case 2.3f7b) against two [tv<n>+0] reads ranked by n mod 4
+   (0x0022, 0x4022, 0x8022, 0xc022); one paren node renumbers the temporaries (967/1026 -> 968/1029, 1445/1535 ->
+   1450/1604), which puts _res first in D3DCOLOR and gives UBYTE4N the SDK object's dst[2], _res, dst[1] exactly. Left:
+   D3DCOLOR subtracts dst[0] (tv1029, 0x4022) before dst[1] (tv968, 0x0022), the SDK object dst[1] first: it wants
+   dst+1's temporary at 1 mod 4 and dst[0]'s at 0. A bracket at D3DCOLOR's y or w moves them +1/+3, at D3DCOLOR's z or
+   UBYTE4N's z another way, at UBYTE4N's y or w another (the renumbering isn't in source order); 64 combinations of
+   0-3 brackets in those three classes and the remainder line bracketed every way (integer brackets are no node)
+   reach 4 at best (y bracketed; or D3DCOLOR y 3 + z 2). The bracket is a probe, not the original's text */
 /* (rw5a) SHORT4N/USHORT4N match with the remainder (dst[0]) stored after the three others. D3DCOLOR matches written
    `dst[2] = 0xff - dst[3]; dst[2] -= dst[1]; dst[2] -= dst[0];` (not kept: UBYTE4N, the one byte case left, matched no
    such split, order of terms, casts or store order in a batch of ~1000 forms: the original subtracts dst[2] from
@@ -135,7 +145,7 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
             }
             else
             {
-                dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+                dst[1] = (RwUInt8)RwFastRealToUInt32((src->y * 255.0f));
                 dst[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
                 dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
                 dst[2] = 0xff - dst[3] - dst[1] - dst[0];

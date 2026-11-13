@@ -191,6 +191,12 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rwsdk3, 2026-11-13) Not a scheduling case: against rpskin.lib's object (= the exe) the integer instructions already
+   sit where the SDK object has them; what differs is each sum's term order and each product's first operand, i.e.
+   VC6's commute sort of [tv<n>+0] reads by n mod 4 (see Blend1Matrix's note), plus vertices in esi for edx. With the
+   macros written out here, coordinate descent over 0/1 brackets per product gets 45 -> 28 lines, best (point lines,
+   then normal lines; 1 = that product bracketed) x 001, y 111, z 111, normal x 011, y 000, z 100. Not kept (probe
+   brackets, macros shared with MatrixBlend) */
 /* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
    _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
    Blend2Weights all four blends compile to the same bytes */
@@ -238,6 +244,14 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 /* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
    _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
    Blend2Weights all four blends compile to the same bytes */
+/* (rwsdk3, 2026-11-13) Against rpskin.lib's object (= the exe), 42 lines off. With the two macros written out here and
+   each product of the three POINT lines bracketed, except the y line's second and third, `(m->_21 * in->x) +
+   m->_22 * in->y + m->_23 * in->z + m->_24` (x and z lines: all three bracketed), the point half is the SDK object's
+   instruction for instruction: 42 -> 14, all 14 in the normal half (x line: in.y * m12 first, then x, then z; y line:
+   in.y loaded before m22). Coordinate descent over 0/1 brackets per product in all six lines found nothing better, nor
+   did bracketing the normals' y operand (`m->_12 * (in->y)`) or product. Not kept: a different bracket shape per line
+   is a probe of VC6's [tv<n>+0] ranks (n mod 4), not the original's text, and the macros are shared with two other
+   drafts */
 /* (rwop, VC6 commute log, #2254) 64 bytes. The sort is now logged: every product is two member reads, most through
    VC6's own address temporaries ([tv<n>+0], rank n mod 4), and in each line the products tie (point lines 103.c03e,
    103.803e, 103.003e; normal lines 103.403e for the one product reading through originalNormals itself and 103.003e for
@@ -287,6 +301,11 @@ _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matri
 #endif
 
 #ifdef NONMATCHING
+/* (rwsdk3, 2026-11-13) Against rpskin.lib's object (= the exe): 136 lines off, 109 with registers masked. Both arms
+   start with matrix0's point x sum, which VC6 hoists above the weight test in both objects; in the SDK object the
+   weight's load and compare are scheduled after that sum's second product, and the term orders differ line by line as
+   in the one-bone blends (VC6's [tv<n>+0] ranks, see Blend1Matrix's note). Not searched: the one-bone blends' bracket
+   descents (42 -> 14, 45 -> 28) suggest the same partial result here */
 /* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
    _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
    Blend2Weights all four blends compile to the same bytes */
