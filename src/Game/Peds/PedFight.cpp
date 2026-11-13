@@ -8,7 +8,7 @@
 #include "../Core/localisation.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851030-8510d0, #383)
 #include "../Vehicles/handlingMgr.h"
-// for KillPedWithCar, a draft compiled for its inline copies
+// for KillPedWithCar
 #include "PedIntelligence.h"
 #include "../Collision/ColModel.h"
 #include "../Core/Crime.h"
@@ -156,36 +156,14 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
         CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, -fBlendDelta);
 }
 
-// A draft, compiled outside NONMATCHING (its asm is still what links) so that this file emits the inline copies only
-// it uses, as the original does: CTaskComplexDestroyCarMelee::GetVehicle (5f0020) and CCollisionEventScanner::SetHitByCar (5f0030).
-// (orret, 2026-11-12) The boat/plane `else if (... && (A || B)) return;` nested with one return per operand, the
-// standing-on-a-boat and IsPlayer returns merged into one `||`, dropping returns, and greedy rounds of gen.py's
-// generators (isplit/ijoin, swap, flip, sink, tail, lone brackets) changed nothing: 9 normalised instructions, the
-// extra slot unchanged.
-// Draft, 0xfc4 bytes against the original's 0xfc0, the same code but for one more stack slot (sub esp, 0xcc), which
-// moves most [esp+N], and one spot of scheduling in ApplyForce's arguments (the original stores the first argument's y
-// before it loads [esp+48]). Written from Android's, with what this binary does differently: the task type is read into
-// a local first and tested after the if (cl threads the test where there's no task, which weighs on every inline after it:
-// MagnitudeSqr, the Min calls, the products and DotProduct are called as in the original only with it); the knocked-up
-// arm's three cases of the forward vector's z, the sums built as pos + top * up (+ end * forward) and a separate local
-// for the rise distance; nHitType set before the audio in each run-over arm and not set again where it's still
-// RAMMEDBYCAR, so the arms share their tails as the original's do; rand() & 255; the direction turned with += 2 and
-// -= 4; the side test's ABS and the forward test's fabs swapped; a double 1.0 for the play speed; vecTrainMove * dot; the
-// bike's scale as an if. Putting nHitType = WEAPONTYPE_RAMMEDBYCAR back after the bounce's audio gives the original's
-// frame, with that one extra store, so the extra slot is probably cl's symbol numbering (unconfirmed); moving fDist's
-// declaration or using fVehicleFront for it left the slot.
-// (nearmiss3: the parentheses search over the ApplyForce block changed nothing.)
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the top (all at once and one at a time),
-// function-scope locals moved into the blocks that use them, class-type locals declared and then assigned, and named or
-// inlined forms of the shake's frequency: no change. Moving fAnimPlaySpeed into the AffectsPed block gives the
-// original's 0xc8 frame and 0xfc0 size, but loses the 1.0f the original stores up front (at [esp+0x70], next to
-// vecDelta's setup), so it stays at function scope.
-// (ch4, 2026-11-13) The extra slot is the pVehicle->GetPosition() pointer of the first forward-z arm ($T31043, alone at
-// -116): the original keeps it at [esp+14h], its lowest slot, where this has fVehicleRear, fCarRightSize, fDamage and
-// fImpactSpeed, and has fVehicleRear at [esp+28h]. So the low slots are assigned another way round (ours to the
-// original's: 0x18 to 0x28, 0x1c to 0x18, 0x20 to 0x1c, 0x24 to 0x20, 0x28 to 0x24) and the extra slot follows from it.
-// A scratch copy of the ApplyForce call gives this draft's order of the argument stores for the scalar in a local, the
-// float first, the offset in a local and vecImpact at function scope.
+// Written from Android's, with what this binary does differently: the task type is read into a local first and tested
+// after the if; the knocked-up arm has three cases of the forward vector's z, with the sums built as pos + top * up
+// (+ end * forward); nHitType is set before the audio in each run-over arm and not set again where it's still
+// RAMMEDBYCAR; rand() & 255; the direction turned with += 2 and -= 4; the side test's ABS and the forward test's fabs
+// swapped; a double 1.0 for the play speed; vecTrainMove * dot; the bike's scale as an if; the force's scalar product
+// ahead of vecImpact with no brackets. In the knocked-up arm the height the ped must rise to is kept in fVehicleTop and
+// the distance in fVehicleRear, where Android keeps them in fPedRelativeHeight and fVehicleFront: the original's stack
+// slots say so (docs/symptoms/2026-11-13-0726-a-local-*).
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
     int nActiveTaskType = CTaskTypes::TASK_NONE;
@@ -299,36 +277,34 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
                 float fVehicleFront = pVehicle->GetColModel().GetBoundBox().m_vecMax.y;
                 float fVehicleRear = pVehicle->GetColModel().GetBoundBox().m_vecMin.y;
                 float fVehicleTop = pVehicle->GetColModel().GetBoundBox().m_vecMax.z;
-                float fDist; // placeholder name: the original keeps it apart from fVehicleFront, as the
-                             // middle arm copies one to the other
 
                 if (pVehicle->GetMatrix().GetForward().z < -0.2f)
                 {
-                    fPedRelativeHeight = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp() +
-                                          fVehicleRear * pVehicle->GetMatrix().GetForward())
-                                             .z;
-                    fDist = fVehicleFront - fVehicleRear;
+                    fVehicleTop = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp() +
+                                   fVehicleRear * pVehicle->GetMatrix().GetForward())
+                                      .z;
+                    fVehicleRear = fVehicleFront - fVehicleRear;
                 }
                 else if (pVehicle->GetMatrix().GetForward().z > 0.1f)
                 {
-                    fPedRelativeHeight = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp() +
-                                          fVehicleFront * pVehicle->GetMatrix().GetForward())
-                                             .z;
-                    fDist = fVehicleFront;
-                    if (fPedRelativeHeight - GetPosition().z > 0.0f)
+                    fVehicleTop = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp() +
+                                   fVehicleFront * pVehicle->GetMatrix().GetForward())
+                                      .z;
+                    fVehicleRear = fVehicleFront;
+                    if (fVehicleTop - GetPosition().z > 0.0f)
                     {
-                        GetMatrix().tz += (fPedRelativeHeight - GetPosition().z) * 0.5f;
-                        fPedRelativeHeight += (fPedRelativeHeight - GetPosition().z) * 0.25f;
+                        GetMatrix().tz += (fVehicleTop - GetPosition().z) * 0.5f;
+                        fVehicleTop += (fVehicleTop - GetPosition().z) * 0.25f;
                     }
                 }
                 else
                 {
-                    fPedRelativeHeight = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp()).z;
-                    fDist = pVehicle->GetColModel().GetBoundBox().m_vecMax.y;
+                    fVehicleTop = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp()).z;
+                    fVehicleRear = pVehicle->GetColModel().GetBoundBox().m_vecMax.y;
                 }
 
-                float fRiseTime = fDist / pVehicle->m_vecMoveSpeed.Magnitude();
-                float fReqRiseSpeed = (fPedRelativeHeight - GetPosition().z) / fRiseTime;
+                float fRiseTime = fVehicleRear / pVehicle->m_vecMoveSpeed.Magnitude();
+                float fReqRiseSpeed = (fVehicleTop - GetPosition().z) / fRiseTime;
                 fReqRiseSpeed *= (CGeneral::GetRandomNumber() & 255) * 0.002 + 1.5;
                 vecDelta = pVehicle->GetMoveSpeed();
                 vecDelta.Normalise();
@@ -528,8 +504,8 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             fImpactSpeed *= fScaleImpactBikes;
         else
             fImpactSpeed *= fScaleImpact;
-        pVehicle->ApplyForce(vecImpact * (CMaths::Min(pVehicle->m_fMass, fScaleMass) * fImpactSpeed *
-                                          CMaths::Min(1.0f, pVehicle->m_fMass / fScaleMass)),
+        pVehicle->ApplyForce(CMaths::Min(pVehicle->m_fMass, fScaleMass) * fImpactSpeed *
+                                 CMaths::Min(1.0f, pVehicle->m_fMass / fScaleMass) * vecImpact,
                              vecDelta * fScaleOffset, true);
     }
 }
