@@ -16,7 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 802f60,src/RenderWare/src/baimage.c,_RwImageGetPath,matching,16,90,,,,
 802f70,src/RenderWare/src/baimage.c,__rwImageSwapPath,matching,96,90,,,,
 802fd0,src/RenderWare/src/baimage.c,_RwImageRead,matching,240,90,,,,
-8030c0,src/RenderWare/src/baimage.c,_ImagePathForAllFullNames,nonmatching,336,90,,,,
+8030c0,src/RenderWare/src/baimage.c,_ImagePathForAllFullNames,matching,336,90,,,,
 803210,src/RenderWare/src/baimage.c,_ImageGetScratchMem,matching,192,90,,,,
 8032d0,src/RenderWare/src/baimage.c,_ImageAttempRead,matching,64,90,,,,
 803310,src/RenderWare/src/baimage.c,_RwImageFindFileType,matching,48,90,,,,

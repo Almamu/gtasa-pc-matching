@@ -659,20 +659,12 @@ RwImage *RwImageRead(const RwChar *imageName)
 
 static RwUInt8 *ImageGetScratchMem(RwInt32 size);
 
-/* VC6 log (rwl2): no logged stage decides it. ImageGetScratchMem stays a call (this function's size is 300 against a
-   budget of 1000) and the allocator gives the original's registers to every variable (fullname ebx, pathElementLength
-   ebp, pathElement esi). The sum fullname + pathElementLength isn't an allocator node at all: whether it's an
-   `add ebp, ebx` scheduled inside the inlined memcpy (the original) or a later `lea ecx, [ebx + ebp]` is the code
-   generator's and the scheduler's choice, which VC6's log doesn't cover. `pathElementLength + fullname` is identical;
-   memcpy's return value + the length is 42 lines off, rwstrncpy 172.
-   (rw6b) Also unchanged: fullname + pathElementLength, a cast of it, a size_t count; the memcpy's return value + the
-   length and rwstrncpy are worse */
-/* Compiled in the matching build, though not linked, so that it and ImageGetScratchMem can be static.
-   The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: the original
-   adds pathElementLength to fullname (add ebp, ebx) inside the inlined memcpy, where cl 13 and VC6 (#1832) compute it
-   with a lea after it, which also rotates the registers of the next RwEngineInstance loads. A pointer local or
-   adding to the length beforehand didn't move it under cl 13, nor under VC6 (141 bytes) a destination pointer set
-   before or after the memcpy, Android's nextPathElement = NULL, or the loop's locals declared at the top (rwp2a) */
+/* Compiled in the matching build, so that it and ImageGetScratchMem can be static. Android's order, the single-name
+   case first and then the path loop: VC6 numbers a function's locals in the order of their first use (its parameters
+   last to first ahead of them), and an add puts the higher-numbered operand first. With the loop first, fullname is
+   used last and `fullname + pathElementLength` becomes a lea after the memcpy; with the single-name case first, fullname
+   is used before pathElementLength, so the sum is `pathElementLength + fullname`, an add into pathElementLength's
+   register inside the inlined memcpy, as in the original (sdkreg) */
 static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
                                               void *data)
 {
@@ -683,58 +675,58 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 ex
     pathElement = RWIMAGEGLOBAL(imagePath);
 
     /* PC returns filename where Android returns NULL, except when the scratch memory can't be had */
-    if (!_rwpathisabsolute(filename) && pathElement && pathElement[0])
+    if (_rwpathisabsolute(filename) || !pathElement || !pathElement[0])
     {
-        while (pathElement && pathElement[0])
+        pathsize = (RwInt32)rwstrlen(filename) + extraBytes;
+
+        fullname = (RwChar *)ImageGetScratchMem(pathsize);
+        if (!fullname)
         {
-            RwChar *nextPathElement;
-            RwInt32 pathElementLength;
-
-            /* searched twice (a leftover; both calls are in the original) */
-            nextPathElement = rwstrchr(pathElement, ';');
-            nextPathElement = rwstrchr(pathElement, ';');
-            if (nextPathElement)
-            {
-                pathElementLength = nextPathElement - pathElement;
-                nextPathElement++;
-            }
-            else
-            {
-                pathElementLength = rwstrlen(pathElement);
-            }
-
-            pathsize = (RwInt32)rwstrlen(filename) + pathElementLength + extraBytes;
-
-            fullname = (RwChar *)ImageGetScratchMem(pathsize);
-            if (!fullname)
-            {
-                return NULL;
-            }
-
-            memcpy(fullname, pathElement, pathElementLength);
-            rwstrcpy(&fullname[pathElementLength], filename);
-
-            if (!callBack(fullname, data))
-            {
-                return filename;
-            }
-
-            pathElement = nextPathElement;
+            return NULL;
         }
+
+        rwstrcpy(fullname, filename);
+        callBack(fullname, data);
 
         return filename;
     }
 
-    pathsize = (RwInt32)rwstrlen(filename) + extraBytes;
-
-    fullname = (RwChar *)ImageGetScratchMem(pathsize);
-    if (!fullname)
+    while (pathElement && pathElement[0])
     {
-        return NULL;
-    }
+        RwChar *nextPathElement;
+        RwInt32 pathElementLength;
 
-    rwstrcpy(fullname, filename);
-    callBack(fullname, data);
+        /* searched twice (a leftover; both calls are in the original) */
+        nextPathElement = rwstrchr(pathElement, ';');
+        nextPathElement = rwstrchr(pathElement, ';');
+        if (nextPathElement)
+        {
+            pathElementLength = nextPathElement - pathElement;
+            nextPathElement++;
+        }
+        else
+        {
+            pathElementLength = rwstrlen(pathElement);
+        }
+
+        pathsize = (RwInt32)rwstrlen(filename) + pathElementLength + extraBytes;
+
+        fullname = (RwChar *)ImageGetScratchMem(pathsize);
+        if (!fullname)
+        {
+            return NULL;
+        }
+
+        memcpy(fullname, pathElement, pathElementLength);
+        rwstrcpy(&fullname[pathElementLength], filename);
+
+        if (!callBack(fullname, data))
+        {
+            return filename;
+        }
+
+        pathElement = nextPathElement;
+    }
 
     return filename;
 }
