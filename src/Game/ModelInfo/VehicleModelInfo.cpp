@@ -234,6 +234,18 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
 #ifdef NONMATCHING
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage:
 // pClump/pParentFrame swapped, code identical.
+// (fr1, 2026-11-13) Read with the frame log (docs/decompiling.md#the-stack-frame): both are 4 bytes, pClump has 5
+// references and pParentFrame 4 (two stores, two loads), so pClump is listed first and gets the lower slot. The
+// original's pParentFrame is the lower, so it had 5 or more before the last peepholes, level with pClump (of two with
+// the same count the one ahead stays ahead, and pParentFrame gets its third before pClump its second). The listing only
+// has 4, so one was in code cl merged afterwards: a third store, Android's `RpClumpGetFrame` in each arm, which the
+// log confirms gives 5 and 5 and the original's slots. What's left is that merge: the front end lays Android's else
+// arm first, `jl THEN; mov ecx, [edi+4]; mov [p], ecx; jmp JOIN; THEN: ...; jne JOIN; mov edx, [edi+4]; mov [p], edx;
+// JOIN:`, and with the same register in both copies the `sunk` cross-jump would delete the first and the `skip` rule
+// turn `jl THEN; jmp` into the original's `jge` to the copy that's left. Ours has ecx in one and edx in the other, so
+// neither goes (212 bytes). Not moved by: the six orders of the three tests, the test inverted with the arms swapped,
+// the inner test as `!p`, a ternary or an assignment in the `if`, braces round the else. Next: what gives the inner
+// copy's scratch register (it isn't in the colour log).
 // All but two stack slots match: the original has pClump above pParentFrame, and this has them the other way round. Android's
 // if/else, with RpClumpGetFrame in both arms, gets the slots right but puts the else first and doesn't merge the two copies.
 // Also tried (n3c2): pParentFrame NULL in an else, set in the test (`&& (p = ...) != NULL`), from a ternary, declared at
