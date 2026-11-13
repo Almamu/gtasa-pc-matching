@@ -1136,6 +1136,18 @@ bool CPed::PositionAnyPedOutOfCollision()
 // call would need x5.3 to stay out of line
 // Also tried (#23, 2026-11-11): `IsEmpty() == false`, `(... < ...) == true`, a `!bNearestCoors ||` in the test and the
 // node pointer in a local; none keeps the operator- call out of line.
+// (ch13, 2026-11-13) 305 bytes, 44 aligned lines on today's main. The inliner's log has five operator- sites in this
+// function: four score early=11, under inlS + 5, so they inline whatever their block (by the lines' order the ped's
+// side of the comparison is one), and only the car node's scores early=14 (its first argument is GetCoors()'s
+// returned vector) and goes on to the weight, 29. So the weight alone has to keep it out, and it is the only operator- that a colder block touches.
+// By the formula (docs/symptoms/2026-11-13-0801-the-inline-weight-...) 29 is a frequency of 0.24 and 74 needs 0.072
+// or less. Measured: one more level round the comparison (`!bNearestCoors ||`, `bNearestCoors &&`, or an if/else on
+// bNearestCoors with the car's coordinates taken when no ped node was found) gives 47 each, a frequency of 0.12, and
+// the asm has no test of bNearestCoors there anyway. The function's one `for` (the four positions along the side)
+// leaks its loop onto what follows: as a while, a do or a for with no increment expression that would be 2.7 times
+// colder (62 by the formula, not logged), but 791 aligned lines change (not read which), and `i < 4 && !bDone` for the
+// break changes 64. Still to find: what makes this block about 3.3 times colder than ours without touching the code
+// ahead of it (returns ahead of the nodes branch each count 0.7).
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;
