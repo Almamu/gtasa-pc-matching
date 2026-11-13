@@ -45,6 +45,8 @@ name,label
 ?PHYSICAL_CAR_FRICTION_SPEED_LIMSQR@@3MA,PHYSICAL_CAR_FRICTION_SPEED_LIMSQR
 ?PHYSICAL_CAR_FRICTION_TURN_LIMSQR@@3MA,PHYSICAL_CAR_FRICTION_TURN_LIMSQR
 ?PHYSICAL_SHIFT_SPEED_DAMP@@3MA,PHYSICAL_SHIFT_SPEED_DAMP
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PositionAttachedEntity@CPhysical@@QAEXXZ,sub_546ff0
 ?PreRender@CEntity@@UAEXXZ,_ZN7CEntity9PreRenderEv
 ?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
@@ -77,9 +79,11 @@ name,label
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
+?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_fAirResistanceMult@CVehicle@@2MA,unk_8d34a8
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?miFireHydrant@@3GA,_miFireHydrant
 ?miParkingmeterG@@3GA,_miParkingmeterG
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
