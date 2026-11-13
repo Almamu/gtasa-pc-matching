@@ -2702,7 +2702,11 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
 }
 
 #ifdef NONMATCHING
-/* A draft. One spot is left (ch16, 2026-11-13): the original widens cFormat into a register for the palette test
+/* (solo3, 2026-11-13) The palette test as two tests (`(f & PAL4) || (f & PAL8)`) takes it into a register, but as the
+   unshifted byte (`movzx eax, [esi + 23h]; test al, 60h`), not the original's shifted `mov ah`; a 32-bit local
+   for the format, or `raster->cFormat << 8` without the macro's mask, is substituted back into the memory test. In a
+   scratch VC6 file a static helper taking the format (`IsPal(RwRasterGetFormat(r))`, inlined at /Ob2) folds the same.
+   A draft. One spot is left (ch16, 2026-11-13): the original widens cFormat into a register for the palette test
    (`xor eax, eax; mov ah, cFormat; test ah, 060h`, as the SDK's own object does), where cl tests the byte in memory.
    The mip level's test did the same until the format was cast to RwInt16 (`mov dh, cFormat ... shr edi, 0Fh`), which
    wants a cleanup issue if this ever matches: the mipmap flag is the sign bit of a 16-bit format. The same cast, a
