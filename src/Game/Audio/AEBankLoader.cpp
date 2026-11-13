@@ -132,6 +132,12 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (free1, 2026-11-13) Still 19 instructions off (sequence diff). The colour log shows why: NextOffset (prio 216) is
+// coloured long before pSound (prio 104) and takes eax on an all-zero tie, so pSound gets ecx; the original needs
+// pSound coloured first (or NextOffset kept out of eax). No change from: Size assigned in each arm and `Size -=
+// pSound->BankOffset` after, Size computed in each arm (S1's per-arm copies, with or without NextOffset), pSound set
+// once ahead of the test, or pSound set first in both arms. All 12 orders of the NumBytes/NumSectors/Offset/Sector
+// statements: the base order (19) is best; NumBytes stored first gives the original's BankOffset reload but 39-113 off.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: pSound/NextOffset swap eax/ecx in
 // case 2's else arm.
 // 131 bytes differ, at the same size. The original has pSound in eax and the size in ecx in the else of the case 2

@@ -36,6 +36,11 @@ static void FrameSyncHierarchyRecurse(RwFrame *frame, RwInt32 flags)
     }
 }
 
+/* (free1, 2026-11-13) Confirms il3's reading from the other side: clearing the flag BEFORE the object loop (moving its
+   refs out of the outer loop's last block) gives the original's registers exactly (frame ebp, end edi), so only that
+   block's weight stands between this and a match; but the original clears it after the loop (its `and al, 0F7h` follows
+   the loop's exit), so that isn't the form. The end read first with the first link as `end->next`, and the list through
+   a `RwLinkList *` local, change nothing. */
 /* (il3, 2026-11-12, VC6's logging C2) frame's priority is 75 against the list end's 60, so frame is coloured first and
    takes edi. 72 of the 75 come from the outer loop's last block (flags, child, next, test), weighing 2 x 3 as it refers to
    frame and to the temporaries of the constants 0 and 0F7h. At 59 or less (C2 patched in a scratch copy) the end takes edi,

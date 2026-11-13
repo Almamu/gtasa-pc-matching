@@ -103,6 +103,10 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
+/* (free1, 2026-11-13) VC6's colour log: low (prio 74) is coloured before index (72, prefer esi:1) and takes esi, so
+   index and *desc get edi; the original needs index coloured first (index and *desc in esi, low in edi, position in
+   edi), i.e. index 3 above low or low 3 below. position written as `-1 - index` at each use (worse, 63 instructions),
+   index reused for the position (`index = -1 - index;`) and the test alone written as `-1 - index` don't move it. */
 /* (rw5b) The search written out in _rpD3D9GetVertexShader with low, high and count as its own function-level locals
    (no helper) keeps the same swap and is worse (48 instructions); the generic sweep (block locals hoisted, locals
    initialised at their declarations) changes nothing */

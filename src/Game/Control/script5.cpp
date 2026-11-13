@@ -594,6 +594,10 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
 // folds the pointer to `lea edx, [eax + 12]` and keeps the count in cx (12 instructions off). Every pointer form
 // (`*(UInt16 *)pc`, `((UInt16 *)pc)[0]`, CopyUnalignedInt16 into the global, `ScriptSpace + JumpTo`) gives the base's
 // code. The sched log shows ours already has the load after the lea in the IL (no folding at that stage).
+// The original's load-then-lea is what cl emits when the address's base register is reused for the pointer (matched
+// code has it for every `x[i].m += k`, e.g. CCheat::MoneyArmourHealthCheat), so this is the ALLOCATOR: the first JumpTo
+// (NewVar, prio 16) takes eax on an all-zero tie where the original gives it pc's ecx. A preference for ecx needs a copy
+// between them, which `JumpTo + ScriptSpace`, `pc = ScriptSpace; pc += JumpTo;` and an int-to-pointer cast don't make.
 // (src9, 2026-11-13) Also no change: ReadUInt16FromScript for the count, `ScriptSpace + JumpTo`, and `*pc++` for the
 // names (shorter). In the commute log, the count's address and the pointer are the same sum, the inline's NewVar
 // (JumpTo) plus &ScriptSpace+8 (lines 622 and 627). The original keeps JumpTo in ecx and reads [ecx + ScriptSpace+8]
