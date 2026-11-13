@@ -1440,12 +1440,20 @@ Int32 CPad::GetWeapon(CPlayerPed *pPed)
     if (bDisablePlayerFireWeapon)
         return 0;
 
+    // FAKEMATCH (#2194): an if chain where WeaponJustDown has one test. Both give this function's bytes, but
+    // ResetAverageWeapon inlines GetWeapon(NULL) only with the chain: each `||` of a test on the constant argument
+    // costs the inliner 4 (early 79 with the single test, 71 so, against inlT 74)
     bool bShoulderPossible = false;
-    if (pPed && (pPed->GetPedIntelligence()->GetTaskUseGun() ||
-                 (pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
-                  pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY) ||
-                 pPed->m_pAttachToEntity))
-        bShoulderPossible = true;
+    if (pPed)
+    {
+        if (pPed->GetPedIntelligence()->GetTaskUseGun())
+            bShoulderPossible = true;
+        else if (pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
+                 pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY)
+            bShoulderPossible = true;
+        else if (pPed->m_pAttachToEntity)
+            bShoulderPossible = true;
+    }
 
     if (bDisablePlayerFireWeaponWithL1)
         bShoulderPossible = false;
@@ -1726,22 +1734,12 @@ void CPad::UpdatePads()
     NewKeyState = TempKeyState;
 }
 
-#ifdef NONMATCHING
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: inline cost: GetWeapon scores
-// early=weighted=79 against inlT=74; the original's call costs 6 or more less.
-// not in Android's source: from this binary, the bytes of GetWeapon(NULL) inlined. It matches with /d2inlT400, but cl
-// doesn't inline GetWeapon here: the logging compiler scores the call weighted=79 against inlT=74, so the original's
-// GetWeapon, or whatever this calls, costs less. Writing the switch out instead lays the disabled test's zero last.
-// The score is GetWeapon's own: cost78=204 early=79, and weighted is early here. Its body changes early (a bool
-// initialised from the whole test: 75; that and `if (bShoulderPossible && bDisablePlayerFireWeaponWithL1)`: 64, which
-// inlines and matches here) but every form that moves it also changes GetWeapon's matching bytes (540180). Unchanged:
-// a Bool8, the pPed test as its own if, != NULL on either pointer, `== true`, and GetWeapon declared inline
+// not in Android's source: from this binary, the bytes of GetWeapon(NULL) inlined, which GetWeapon's if chain gives
 void CPad::ResetAverageWeapon()
 {
     AverageWeapon = GetWeapon(NULL);
     AverageEntries = 1;
 }
-#endif
 
 void LittleTest()
 {
