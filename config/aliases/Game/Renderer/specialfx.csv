@@ -37,6 +37,7 @@ name,label
 ?NumBrightLights@CBrightLights@@2HA,_ZN13CBrightLights15NumBrightLightsE
 ?NumShinyTexts@CShinyTexts@@2HA,unk_c7c6f8
 ?PlaceMarker@C3dMarkers@@SAPAVC3dMarker@@IGAAVCVector@@MEEEEGMFMMM_N@Z,_ZN10C3dMarkers11PlaceMarkerEjtR7CVectorfhhhhtfsfffb
+?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?Render@C3dMarkers@@SAXXZ,_ZN10C3dMarkers6RenderEv
 ?Render@CBrightLights@@SAXXZ,_ZN13CBrightLights6RenderEv
 ?Render@CBulletTraces@@SAXXZ,_ZN13CBulletTraces6RenderEv
@@ -130,7 +131,9 @@ __local_src_Game_Renderer_specialfx__MirrorVertex,unk_c7c5a8
 __local_src_Game_Renderer_specialfx__StreakIndexList,unk_c7c6b8
 __local_src_Game_Renderer_specialfx__StreakVertices,unk_c7c628
 __real@00000000,fZero
+__real@0000000000000000,unk_859ef8
 __real@38000100,unk_858c7c
+__real@38d1b717,unk_858fc4
 __real@39c90fdb,unk_8729f8
 __real@3a000000,unk_863990
 __real@3a83126f,unk_858cdc
@@ -138,13 +141,18 @@ __real@3acccccd,unk_859520
 __real@3b124925,unk_859524
 __real@3b808081,unk_859a3c
 __real@3c23d70a,unk_858c58
+__real@3c75c290,unk_8717a8
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
+__real@3d0253c9,unk_8729e4
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
+__real@3dcccccd,unk_858b1c
+__real@3e19999a,unk_858fcc
 __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
+__real@3e99999a,unk_858c24
 __real@3eaaaaab,unk_859040
 __real@3f000000,unk_858b8c
 __real@3f200000,unk_8652dc
@@ -160,6 +168,8 @@ __real@40400000,unk_858b3c
 __real@40a00000,unk_858c80
 __real@40c00000,unk_858b44
 __real@41200000,unk_85862c
+__real@41400000,unk_858ccc
+__real@41c80000,unk_858fe8
 __real@42480000,unk_858b40
 __real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
@@ -170,6 +180,7 @@ __real@447ac000,unk_8729ec
 __real@4484299a,unk_8729fc
 __real@449c299a,unk_872a00
 __real@461c4000,unk_859aa4
+__real@477fff00,unk_8729e8
 __real@4f800000,unk_858c54
 __real@be4ccccd,unk_858fdc
 __real@bf000000,unk_858f40

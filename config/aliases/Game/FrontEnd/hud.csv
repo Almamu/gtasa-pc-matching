@@ -1,5 +1,6 @@
 name,label
 ??0CVector2D@@QAE@XZ,dummy_43E0E0
+??_C@_01MIFGBAGJ@?$CL?$AA@,unk_866c18
 ??_C@_02DPKJAMEF@?$CFd?$AA@,aD
 ??_C@_03HDICPLBH@hud?$AA@,aHud
 ??_C@_04PAKDGNHP@ICON?$AA@,szString
@@ -72,6 +73,7 @@ name,label
 ?OddJob2On@@3FA,unk_bab1e0
 ?OddJob2Timer@@3FA,_?StyledText6_TimeOnScreen
 ?OddJob2XOffset@@3MA,unk_baa39c
+?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A,_ZN12CUserDisplay10OnscnTimerE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RenderOneXLUSprite@CSprite@@SAXMMMMMEEEFMEEE@Z,_ZN7CSprite18RenderOneXLUSpriteEfffffhhhsfhhhff
@@ -247,6 +249,7 @@ __real@42780000,unk_86503c
 __real@42800000,unk_859a44
 __real@428c0000,fVehicleLODDistance
 __real@42900000,unk_858c90
+__real@42960000,unk_858c8c
 __real@42980000,unk_866b74
 __real@429a0000,unk_866ca8
 __real@42a00000,unk_858a14
@@ -291,5 +294,6 @@ __real@461c4000,unk_859aa4
 __real@4f800000,unk_858c54
 __real@c3be0000,unk_866c44
 __real@c47a0000,unk_859948
+_atoi,atoi
 _gbCineyCamProcessedOnFrame,gbCineyCamProcessedOnFrame
 _sprintf,sprintf

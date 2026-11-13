@@ -252,11 +252,7 @@ public:
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }
     float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
-#ifdef NONMATCHING
-    // only CTaskSimpleUseGun::ProcessPed's draft uses it (called out of line there, 608f20); any declaration here
-    // moves the count-fragile CStats::ConstructStatLine (55a780) and CPedGroup's 5f8180 in the matching build
     float GetAnimLoopEnd(bool bSet2) { return bSet2 ? m_anim2LoopEnd : m_animLoopEnd; }
-#endif
     float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
     float GetWeaponSpeed() { return m_fSpeed; }
     float GetWeaponRadius() { return m_fRadius; }

@@ -109,7 +109,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 424ce0,src/Game/Control/carctrl.cpp,?ChooseModel@CCarCtrl@@SAHPAH@Z,matching,672,90,,,,
 424f80,src/Game/Control/carctrl.cpp,?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,1216,90,,,,
 425440,src/Game/Control/carctrl.cpp,?SlowCarDownForPedsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAMM@Z,matching,1776,90,837430,32,cc,837430
-425b30,src/Game/Control/carctrl.cpp,?TestCollisionBetween2MovingRects@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,nonmatching,1088,90,,,,
+425b30,src/Game/Control/carctrl.cpp,?TestCollisionBetween2MovingRects@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,matching,1088,90,,,,
 425f70,src/Game/Control/carctrl.cpp,?TestCollisionBetween2MovingRects_OnlyFrontBumper@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,matching,688,90,,,,
 426220,src/Game/Control/carctrl.cpp,?SlowCarDownForObject@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAMM@Z,matching,304,90,,,,
 426350,src/Game/Control/carctrl.cpp,?WeaveForOtherCar@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAM2@Z,matching,1568,90,,,,
