@@ -268,12 +268,14 @@ __local_src_Game_Vehicles_Vehicle__s_SeaSparrowOrdnancePos,unk_c1cc38
 __local_src_Game_Vehicles_Vehicle__s_TornadoAutoAimAngle,unk_871e10
 __local_src_Game_Vehicles_Vehicle__s_TornadoGunPos,unk_c1cc2c
 __local_src_Game_Vehicles_Vehicle__s_TornadoOrdnancePos,unk_c1cc44
+__local_src_Game_Vehicles_Vehicle__unk_871d94,unk_871d94
 __real@00000000,fZero
 __real@37a7c5ac,unk_871e78
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@388637be,unk_871e38
 __real@38a7c5ad,unk_871fb8
+__real@38d1b717,unk_858fc4
 __real@39aec33e,unk_865030
 __real@39d1b717,unk_858fc0
 __real@3a51b718,unk_871fbc
@@ -290,6 +292,7 @@ __real@3c03126f,gravity
 __real@3c23d70a,unk_858c58
 __real@3c83126f,unk_863c00
 __real@3ca3d70a,unk_858b38
+__real@3cf5c28f,unk_858b10
 __real@3d088889,unk_858f10
 __real@3d23d70a,unk_858cec
 __real@3d23d70b,unk_863244
@@ -383,7 +386,9 @@ __real@437a0000,unk_859f80
 __real@437f0000,sniperZoomValue
 __real@43800000,unk_858fb4
 __real@43960000,unk_858fd8
+__real@43c80000,unk_85a700
 __real@43fa0000,unk_858b58
+__real@441c4000,unk_85a6e8
 __real@44228000,unk_862d20
 __real@44480000,fAircraftMaxHeight
 __real@446d8000,unk_858f4c
@@ -415,6 +420,8 @@ __real@c0400000,unk_859024
 __real@c0800000,unk_859c3c
 __real@c0a00000,unk_858fc8
 __real@c1000000,unk_85b320
+__real@c1f00000,unk_859ce4
+__real@c2480000,unk_859b60
 __real@c53b8000,unk_859a90
 __real@c61c3ff6,unk_871f8c
 _mod_HandlingManager,mod_HandlingManager
