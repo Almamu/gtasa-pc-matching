@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 411a30,src/Game/Peds/PedGeometryAnalyser.cpp,??_0CVector@@QAEAAV0@M@Z,matching,48,90,,,,
 5f1320,src/Game/Peds/PedGeometryAnalyser.cpp,?FromMultiply@CVector@@QAEXABV1@M@Z,matching,48,90,,,,
 5f1350,src/Game/Peds/PedGeometryAnalyser.cpp,?GetNearbyVehicles@CPedIntelligence@@QAEPAPAVCEntity@@XZ,matching,16,90,,,,
+5f1360,src/Game/Peds/PedGeometryAnalyser.cpp,?GetMaxNumVehiclesInRange@CPedIntelligence@@QBEHXZ,matching,16,90,,,,
 5f1370,src/Game/Peds/PedGeometryAnalyser.cpp,?GetTaskSecondaryDuck@CPedIntelligence@@QBEPAVCTask@@XZ,matching,16,90,,,,
 5f1380,src/Game/Peds/PedGeometryAnalyser.cpp,?Get@CPointRoute@@QBEABVCVector@@H@Z,matching,16,90,,,,
 5f1390,src/Game/Peds/PedGeometryAnalyser.cpp,?GetSize@CPointRoute@@QBEHXZ,matching,16,90,,,,

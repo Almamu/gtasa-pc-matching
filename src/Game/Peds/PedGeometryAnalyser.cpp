@@ -1282,7 +1282,7 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
 
     {
         CEntity **ppVehicles = ped.GetPedIntelligence()->GetNearbyVehicles();
-        const int N = 16;
+        const int N = ped.GetPedIntelligence()->GetMaxNumVehiclesInRange();
         for (int i = 0; i < N; i++)
         {
             CEntity *p = ppVehicles[i];
