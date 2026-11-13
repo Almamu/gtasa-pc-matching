@@ -1972,14 +1972,3 @@ bool CPad::UserTrackSkipButtonJustPressed()
     return NewState.m_bRadioTrackSkip && !OldState.m_bRadioTrackSkip;
 }
 
-// PC only: either Alt key, VK_MENU's
-int32 CPad::isMenuKeyJustPressed()
-{
-    return (NewKeyState.kLALT && !OldKeyState.kLALT) || (NewKeyState.kRALT && !OldKeyState.kRALT);
-}
-
-// PC only
-int32 CPad::IsTabJustPressed()
-{
-    return NewKeyState.kTAB && !OldKeyState.kTAB;
-}
