@@ -94,7 +94,9 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName)
         }
         else
         {
-            // FAKEMATCH (#1212): Android counts once after the if; only a copy in each branch gives the join edi
+            // counted in each branch (Android: once after the if): registers are allocated before cross-jumping
+            // merges the two copies, and once after the if the join's load/inc/store takes edi; the inverted test or
+            // `if (!pModelInfo) { count; continue; }` (two copies too) match as well
             m_numAssociations++;
         }
     }
@@ -206,7 +208,9 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClum
         else
         {
             m_aAssociationArray[i].SetAnimId(-1);
-            // FAKEMATCH (#1212): Android sets the group once after the if; only a copy in each branch gets its registers
+            // the group set in each branch (Android: once after the if): registers are allocated before
+            // cross-jumping merges the two copies, and once after the if the else branch and the join swap
+            // eax/ecx/edx (the count gives the same code in each branch or after)
             m_aAssociationArray[i].SetAnimGrp(m_grpId);
         }
 
