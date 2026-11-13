@@ -23,7 +23,13 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 41c4a0,src/Game/Control/carai.cpp,?AddAmbulanceOccupants@CCarAI@@SAXPAVCVehicle@@@Z,matching,352,90,837290,64,cc,837290
 41c600,src/Game/Control/carai.cpp,?AddFiretruckOccupants@CCarAI@@SAXPAVCVehicle@@@Z,matching,352,90,8372d0,64,cc,8372d0
 41c760,src/Game/Control/carai.cpp,?TellOccupantsToLeaveCar@CCarAI@@SAXPAVCVehicle@@@Z,dual,320,00,837310,32,90,837310
+41c8a0,src/Game/Control/carai.cpp,?TellCarToRamOtherCar@CCarAI@@SAXPAVCVehicle@@0@Z,matching,96,90,,,,
+41c900,src/Game/Control/carai.cpp,?TellCarToBlockOtherCar@CCarAI@@SAXPAVCVehicle@@0@Z,matching,96,90,,,,
+41c960,src/Game/Control/carai.cpp,?TellCarToFollowOtherCar@CCarAI@@SAXPAVCVehicle@@0M@Z,matching,112,90,,,,
+41c9d0,src/Game/Control/carai.cpp,?FindPoliceCarMissionForWantedLevel@CCarAI@@SACXZ,matching,112,90,,,,
 41ca40,src/Game/Control/carai.cpp,?FindPoliceBikeMissionForWantedLevel@CCarAI@@SACXZ,matching,16,90,,,,
+41ca50,src/Game/Control/carai.cpp,?FindPoliceBoatMissionForWantedLevel@CCarAI@@SACXZ,dual,80,90,,,,
+41caa0,src/Game/Control/carai.cpp,?FindPoliceCarSpeedForWantedLevel@CCarAI@@SAHPAVCVehicle@@@Z,matching,208,90,,,,
 41cb70,src/Game/Control/carai.cpp,?MellowOutChaseSpeedBoat@CCarAI@@SAXPAVCVehicle@@@Z,matching,144,90,,,,
 41cc00,src/Game/Control/carai.cpp,?GetSize@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,16,90,,,,
 41cc10,src/Game/Control/carai.cpp,?GetSlot@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@H@Z,dual,32,90,,,,

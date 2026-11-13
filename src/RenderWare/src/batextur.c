@@ -659,40 +659,114 @@ void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-/* RwTexDictionaryFindNamedTexture is inlined in both places */
-static RwTexture *TextureDefaultFind(const RwChar *name)
-{
-    RwTexDictionary *dict;
-    RwTexture *result;
+#define rwTEXTUREMIPMAPNAMELENGTH 256
 
-    dict = RWTEXTUREGLOBAL(currentTexDict);
-    if (dict)
+/* Static in the SDK's object, as Android's: the original inlines it into TextureDefaultRead, and in it
+   RwTextureCreate (a draft) and RwTextureSetName */
+static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *maskName)
+{
+    RwRGBA MipPalette[256];
+    RwChar mipName[rwTEXTUREMIPMAPNAMELENGTH];
+    RwChar mipmaskName[rwTEXTUREMIPMAPNAMELENGTH];
+    RwImage *image;
+    RwInt32 rasterWidth, rasterHeight, rasterDepth, rasterFlags;
+    RwRaster *raster;
+    RwTexture *texture;
+
+    rwstrncpyChecked(mipName, name, rwTEXTUREMIPMAPNAMELENGTH);
+
+    mipmaskName[0] = '\0';
+    if (maskName && maskName[0])
     {
-        result = RwTexDictionaryFindNamedTexture(dict, name);
-        return result;
+        rwstrncpyChecked(mipmaskName, maskName, rwTEXTUREMIPMAPNAMELENGTH);
+    }
+
+    RwTextureGenerateMipmapName(mipName, mipmaskName, 0, rwRASTERTYPETEXTURE);
+
+    rasterWidth = 0;
+    rasterHeight = 0;
+    image = TextureImageReadAndSize(mipName, mipmaskName, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight,
+                                    &rasterDepth, &rasterFlags);
+    if (!image)
+    {
+        return NULL;
+    }
+
+    raster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFlags);
+    if (!raster)
+    {
+        RwImageDestroy(image);
+        return NULL;
+    }
+
+    if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+    {
+        if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4)
+        {
+            PalettizeMipmaps(MipPalette, NULL, &image, 1, 4);
+        }
+        else
+        {
+            PalettizeMipmaps(MipPalette, NULL, &image, 1, 8);
+        }
+
+        image->palette = MipPalette;
+    }
+
+    RwImageGammaCorrect(image);
+
+    if (!RwRasterSetFromImage(raster, image))
+    {
+        RwRasterDestroy(raster);
+        RwImageDestroy(image);
+        return NULL;
+    }
+
+    RwImageDestroy(image);
+
+    texture = RwTextureCreate(raster);
+    if (!texture)
+    {
+        RwRasterDestroy(raster);
+        return NULL;
+    }
+
+    RwTextureSetName(texture, name);
+
+    if (maskName)
+    {
+        RwTextureSetMaskName(texture, maskName);
     }
     else
     {
-        RwLLLink *end, *cur;
-
-        end = rwLinkListGetTerminator(&RWTEXTUREGLOBAL(texDictList));
-        cur = rwLinkListGetFirstLLLink(&RWTEXTUREGLOBAL(texDictList));
-
-        while (cur != end)
-        {
-            dict = rwLLLinkGetData(cur, RwTexDictionary, lInInstance);
-
-            result = RwTexDictionaryFindNamedTexture(dict, name);
-            if (result)
-            {
-                return result;
-            }
-
-            cur = rwLLLinkGetNext(cur);
-        }
+        RwTextureSetMaskName(texture, "");
     }
 
-    return NULL;
+    return texture;
+}
+
+/* Static in the SDK's object; Android's form, with TextureDefaultNormalRead inlined (the original's 0x61c frame).
+   The functions after it are in the original's address order (TextureDefaultRead, PalettizeMipmaps,
+   TextureImageReadAndSize, TextureDefaultMipmapRead, TextureRasterDefaultBuildMipmaps, TextureDefaultFind; Android's
+   file has the helpers first). That order is what matches (s24, 2026-11-13): with PalettizeMipmaps' body above it,
+   VC6 keeps the image (whose address goes to it) in esi and the zero in ebx, apparently from what it has seen of the
+   callee (cl 13 does the same, docs/symptoms/2026-11-13-0720-*); defined below it, the image stays in memory and the
+   zero takes esi, as in the original (446 bytes -> match). The rwstrncpyChecked form of
+   RwTextureSetName/SetMaskName (tri4) gives the inline budget that calls RwTextureSetMaskName for "". */
+RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName)
+{
+    RwTexture *texture;
+
+    if (RWTEXTUREGLOBAL(mipmapping))
+    {
+        texture = TextureDefaultMipmapRead(name, maskName);
+    }
+    else
+    {
+        texture = TextureDefaultNormalRead(name, maskName);
+    }
+
+    return texture;
 }
 
 /* Static in the SDK's object. Every level sharing the first level's palette keeps it: a difference sets mipLevel past
@@ -771,158 +845,6 @@ RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipA
 
     return TRUE;
 }
-
-/* Static in the SDK's object. The cleanup loop pre-decrements, as the original's layout has it (Android has
-   `while (mipLevel-- > 0)`) */
-static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage)
-{
-    RwInt32 mipLevel, totalMipLevels;
-    RwImage *mipArray[16];
-    RwInt32 rasterWidth;
-    RwInt32 rasterHeight;
-    RwInt32 rasterDepth;
-    RwUInt32 autoMipmap;
-    RwRGBA MipPalette[256];
-
-    rasterWidth = RwRasterGetWidth(raster);
-    rasterHeight = RwRasterGetHeight(raster);
-    rasterDepth = 32;
-
-    if (!sourceImage)
-    {
-        mipArray[0] = RwImageCreate(rasterWidth, rasterHeight, rasterDepth);
-        if (mipArray[0])
-        {
-            if (RwImageAllocatePixels(mipArray[0]) == NULL)
-            {
-                return NULL;
-            }
-            RwImageSetFromRaster(mipArray[0], raster);
-        }
-    }
-    else
-    {
-        if (RwImageGetDepth(sourceImage) != 32)
-        {
-            mipArray[0] = RwImageCreate(rasterWidth, rasterHeight, rasterDepth);
-            if (mipArray[0])
-            {
-                if (RwImageAllocatePixels(mipArray[0]) == NULL)
-                {
-                    return NULL;
-                }
-                RwImageCopy(mipArray[0], sourceImage);
-            }
-        }
-        else
-        {
-            mipArray[0] = sourceImage;
-        }
-    }
-
-    if (!mipArray[0])
-    {
-        return NULL;
-    }
-
-    /* the levels are built here: auto-mipmapping is off until they're written, and restored after */
-    autoMipmap = raster->cFormat & (rwRASTERFORMATAUTOMIPMAP >> 8);
-    raster->cFormat &= ~autoMipmap;
-
-    totalMipLevels = RwRasterGetNumLevels(raster);
-
-    for (mipLevel = 1; mipLevel < totalMipLevels; mipLevel++)
-    {
-        mipArray[mipLevel] = NULL;
-
-        if (RwRasterLock(raster, (RwUInt8)mipLevel, rwRASTERLOCKREAD))
-        {
-            mipArray[mipLevel] =
-                RwImageCreateResample(mipArray[mipLevel - 1], RwRasterGetWidth(raster), RwRasterGetHeight(raster));
-            RwRasterUnlock(raster);
-        }
-
-        if (!mipArray[mipLevel])
-        {
-            while (--mipLevel >= 0)
-            {
-                if (mipArray[mipLevel] != sourceImage)
-                {
-                    RwImageDestroy(mipArray[mipLevel]);
-                }
-            }
-
-            raster->cFormat |= autoMipmap;
-            return NULL;
-        }
-    }
-
-    if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
-    {
-        if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4)
-        {
-            if (!PalettizeMipmaps(MipPalette, sourceImage, mipArray, totalMipLevels, 4))
-            {
-                for (mipLevel = 0; mipLevel < totalMipLevels; mipLevel++)
-                {
-                    if (mipArray[mipLevel] != sourceImage)
-                    {
-                        RwImageDestroy(mipArray[mipLevel]);
-                    }
-
-                    raster->cFormat |= autoMipmap;
-                    return NULL;
-                }
-            }
-        }
-        else
-        {
-            if (!PalettizeMipmaps(MipPalette, sourceImage, mipArray, totalMipLevels, 8))
-            {
-                for (mipLevel = 0; mipLevel < totalMipLevels; mipLevel++)
-                {
-                    if (mipArray[mipLevel] != sourceImage)
-                    {
-                        RwImageDestroy(mipArray[mipLevel]);
-                    }
-
-                    raster->cFormat |= autoMipmap;
-                    return NULL;
-                }
-            }
-        }
-
-        /* the levels share MipPalette: correcting the first level's corrects them all */
-        RwImageGammaCorrect(mipArray[0]);
-    }
-    else
-    {
-        for (mipLevel = 0; mipLevel < totalMipLevels; mipLevel++)
-        {
-            RwImageGammaCorrect(mipArray[mipLevel]);
-        }
-    }
-
-    for (mipLevel = 0; mipLevel < totalMipLevels; mipLevel++)
-    {
-        if (RwRasterLock(raster, (RwUInt8)mipLevel, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH))
-        {
-            RwRasterSetFromImage(raster, mipArray[mipLevel]);
-            RwRasterUnlock(raster);
-        }
-
-        if (mipArray[mipLevel] != sourceImage)
-        {
-            RwImageDestroy(mipArray[mipLevel]);
-        }
-    }
-
-    raster->cFormat |= autoMipmap;
-
-    return raster;
-}
-
-#define rwTEXTUREMIPMAPNAMELENGTH 256
 
 /* Inlined in both places */
 static RwBool PalettizeImage(RwImage **image, RwInt32 depth)
@@ -1248,119 +1170,188 @@ static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *mas
     return texture;
 }
 
-
-/* Static in the SDK's object, as Android's: the original inlines it into TextureDefaultRead, and in it
-   RwTextureCreate (a draft) and RwTextureSetName */
-static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *maskName)
+/* Static in the SDK's object. The cleanup loop pre-decrements, as the original's layout has it (Android has
+   `while (mipLevel-- > 0)`) */
+static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage)
 {
+    RwInt32 mipLevel, totalMipLevels;
+    RwImage *mipArray[16];
+    RwInt32 rasterWidth;
+    RwInt32 rasterHeight;
+    RwInt32 rasterDepth;
+    RwUInt32 autoMipmap;
     RwRGBA MipPalette[256];
-    RwChar mipName[rwTEXTUREMIPMAPNAMELENGTH];
-    RwChar mipmaskName[rwTEXTUREMIPMAPNAMELENGTH];
-    RwImage *image;
-    RwInt32 rasterWidth, rasterHeight, rasterDepth, rasterFlags;
-    RwRaster *raster;
-    RwTexture *texture;
 
-    rwstrncpyChecked(mipName, name, rwTEXTUREMIPMAPNAMELENGTH);
+    rasterWidth = RwRasterGetWidth(raster);
+    rasterHeight = RwRasterGetHeight(raster);
+    rasterDepth = 32;
 
-    mipmaskName[0] = '\0';
-    if (maskName && maskName[0])
+    if (!sourceImage)
     {
-        rwstrncpyChecked(mipmaskName, maskName, rwTEXTUREMIPMAPNAMELENGTH);
+        mipArray[0] = RwImageCreate(rasterWidth, rasterHeight, rasterDepth);
+        if (mipArray[0])
+        {
+            if (RwImageAllocatePixels(mipArray[0]) == NULL)
+            {
+                return NULL;
+            }
+            RwImageSetFromRaster(mipArray[0], raster);
+        }
+    }
+    else
+    {
+        if (RwImageGetDepth(sourceImage) != 32)
+        {
+            mipArray[0] = RwImageCreate(rasterWidth, rasterHeight, rasterDepth);
+            if (mipArray[0])
+            {
+                if (RwImageAllocatePixels(mipArray[0]) == NULL)
+                {
+                    return NULL;
+                }
+                RwImageCopy(mipArray[0], sourceImage);
+            }
+        }
+        else
+        {
+            mipArray[0] = sourceImage;
+        }
     }
 
-    RwTextureGenerateMipmapName(mipName, mipmaskName, 0, rwRASTERTYPETEXTURE);
-
-    rasterWidth = 0;
-    rasterHeight = 0;
-    image = TextureImageReadAndSize(mipName, mipmaskName, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight,
-                                    &rasterDepth, &rasterFlags);
-    if (!image)
+    if (!mipArray[0])
     {
         return NULL;
     }
 
-    raster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFlags);
-    if (!raster)
+    /* the levels are built here: auto-mipmapping is off until they're written, and restored after */
+    autoMipmap = raster->cFormat & (rwRASTERFORMATAUTOMIPMAP >> 8);
+    raster->cFormat &= ~autoMipmap;
+
+    totalMipLevels = RwRasterGetNumLevels(raster);
+
+    for (mipLevel = 1; mipLevel < totalMipLevels; mipLevel++)
     {
-        RwImageDestroy(image);
-        return NULL;
+        mipArray[mipLevel] = NULL;
+
+        if (RwRasterLock(raster, (RwUInt8)mipLevel, rwRASTERLOCKREAD))
+        {
+            mipArray[mipLevel] =
+                RwImageCreateResample(mipArray[mipLevel - 1], RwRasterGetWidth(raster), RwRasterGetHeight(raster));
+            RwRasterUnlock(raster);
+        }
+
+        if (!mipArray[mipLevel])
+        {
+            while (--mipLevel >= 0)
+            {
+                if (mipArray[mipLevel] != sourceImage)
+                {
+                    RwImageDestroy(mipArray[mipLevel]);
+                }
+            }
+
+            raster->cFormat |= autoMipmap;
+            return NULL;
+        }
     }
 
     if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
     {
         if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4)
         {
-            PalettizeMipmaps(MipPalette, NULL, &image, 1, 4);
+            if (!PalettizeMipmaps(MipPalette, sourceImage, mipArray, totalMipLevels, 4))
+            {
+                for (mipLevel = 0; mipLevel < totalMipLevels; mipLevel++)
+                {
+                    if (mipArray[mipLevel] != sourceImage)
+                    {
+                        RwImageDestroy(mipArray[mipLevel]);
+                    }
+
+                    raster->cFormat |= autoMipmap;
+                    return NULL;
+                }
+            }
         }
         else
         {
-            PalettizeMipmaps(MipPalette, NULL, &image, 1, 8);
+            if (!PalettizeMipmaps(MipPalette, sourceImage, mipArray, totalMipLevels, 8))
+            {
+                for (mipLevel = 0; mipLevel < totalMipLevels; mipLevel++)
+                {
+                    if (mipArray[mipLevel] != sourceImage)
+                    {
+                        RwImageDestroy(mipArray[mipLevel]);
+                    }
+
+                    raster->cFormat |= autoMipmap;
+                    return NULL;
+                }
+            }
         }
 
-        image->palette = MipPalette;
-    }
-
-    RwImageGammaCorrect(image);
-
-    if (!RwRasterSetFromImage(raster, image))
-    {
-        RwRasterDestroy(raster);
-        RwImageDestroy(image);
-        return NULL;
-    }
-
-    RwImageDestroy(image);
-
-    texture = RwTextureCreate(raster);
-    if (!texture)
-    {
-        RwRasterDestroy(raster);
-        return NULL;
-    }
-
-    RwTextureSetName(texture, name);
-
-    if (maskName)
-    {
-        RwTextureSetMaskName(texture, maskName);
+        /* the levels share MipPalette: correcting the first level's corrects them all */
+        RwImageGammaCorrect(mipArray[0]);
     }
     else
     {
-        RwTextureSetMaskName(texture, "");
+        for (mipLevel = 0; mipLevel < totalMipLevels; mipLevel++)
+        {
+            RwImageGammaCorrect(mipArray[mipLevel]);
+        }
     }
 
-    return texture;
+    for (mipLevel = 0; mipLevel < totalMipLevels; mipLevel++)
+    {
+        if (RwRasterLock(raster, (RwUInt8)mipLevel, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH))
+        {
+            RwRasterSetFromImage(raster, mipArray[mipLevel]);
+            RwRasterUnlock(raster);
+        }
+
+        if (mipArray[mipLevel] != sourceImage)
+        {
+            RwImageDestroy(mipArray[mipLevel]);
+        }
+    }
+
+    raster->cFormat |= autoMipmap;
+
+    return raster;
 }
 
-/* (tri4, 2026-11-13, VC6 logs) Inliner first, now the allocator. RwTextureSetName/SetMaskName written with Android's
-   rwstrncpyChecked (its block locals n and trunc, which Android's DWARF has) are 127 in size where the hand-written
-   copy was 104, and TextureDefaultNormalRead 505 for 463: the budget left at the "" call is then 32 and that
-   RwTextureSetMaskName is called (go=0), as in the original. 0x3f0 -> 0x3b6 bytes against 0x3d0, 103 -> 54 differing
-   instructions. What's left is the allocator: ours keeps the zero in ebx and image in esi (_image prio 40, weight 12);
-   the original keeps the zero in esi (it even pushes it for PalettizeMipmaps' NULL) and image only in memory (reloaded
-   after each call), with the error code's slot 4 bytes higher.
-   (rw8) TextureDefaultNormalRead with one result local (NULL at its declaration, the success path nested, each
-   failure freeing in its else: 232), returning texture once after a positive RwTextureCreate test (132), the nested
-   form returning texture (182), TextureDefaultRead returning each call (155): all worse than 119 */
-/* Static in the SDK's object. Draft, compiled in the matching build, though not linked, so that the static
-   TextureDefaultMipmapRead is kept. Android's form, with TextureDefaultNormalRead inlined, gives the original's frame
-   (0x61c) under VC6, but the original calls RwTextureSetMaskName for "" where VC6 inlines it here too (0x3f0 bytes
-   against 0x3d0), keeps its zero in esi and the image only in memory. A plain return in each arm, the arms swapped and
-   the helpers static (TextureDefaultMipmapRead stays out of line either way) didn't change it. Nor did (nlead) the mask
-   arms swapped, a ternary or a local for the mask name, or a return in either arm. */
-RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName)
+/* RwTexDictionaryFindNamedTexture is inlined in both places */
+static RwTexture *TextureDefaultFind(const RwChar *name)
 {
-    RwTexture *texture;
+    RwTexDictionary *dict;
+    RwTexture *result;
 
-    if (RWTEXTUREGLOBAL(mipmapping))
+    dict = RWTEXTUREGLOBAL(currentTexDict);
+    if (dict)
     {
-        texture = TextureDefaultMipmapRead(name, maskName);
+        result = RwTexDictionaryFindNamedTexture(dict, name);
+        return result;
     }
     else
     {
-        texture = TextureDefaultNormalRead(name, maskName);
+        RwLLLink *end, *cur;
+
+        end = rwLinkListGetTerminator(&RWTEXTUREGLOBAL(texDictList));
+        cur = rwLinkListGetFirstLLLink(&RWTEXTUREGLOBAL(texDictList));
+
+        while (cur != end)
+        {
+            dict = rwLLLinkGetData(cur, RwTexDictionary, lInInstance);
+
+            result = RwTexDictionaryFindNamedTexture(dict, name);
+            if (result)
+            {
+                return result;
+            }
+
+            cur = rwLLLinkGetNext(cur);
+        }
     }
 
-    return texture;
+    return NULL;
 }

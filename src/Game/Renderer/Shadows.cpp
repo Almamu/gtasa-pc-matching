@@ -1195,6 +1195,9 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 #ifdef NONMATCHING
+// (s24, 2026-11-13) S4 (macro vs CMaths::Min/Max) doesn't apply: the twelve CMaths::Min/Max calls are Android's and
+// their code already matches; a sequence diff leaves only the slot pair, the plane's [eax + edx] and the world
+// transform's fld st(1)/st(0) choice. Unchanged.
 // (ch5, 2026-11-13) 1 to 32 dead locals at the top: none better than none (229 bytes at 1-5, 14 and 32; 2076 to 2570
 // at 17-31), so it isn't the function's count of locals.
 // (orret, 2026-11-12) 488 -> 229 bytes (28 -> 14 normalised instructions): the second of the three cut points that

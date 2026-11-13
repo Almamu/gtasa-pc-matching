@@ -173,10 +173,6 @@ public:
     bool IsRepeating() { return m_bRepeat; }
     bool IsPartial() { return m_bPartial; }
     bool IsMovement() { return m_bMovement; }
-    bool IsUnknown40() { return m_bUnknown40; }
-    bool IsUnknown80() { return m_bUnknown80; }
-    bool IsUnknown400() { return m_bUnknown400; }
-    bool IsUnknown2000() { return m_bUnknown2000; }
     bool IsFacial() { return m_bFacial; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }

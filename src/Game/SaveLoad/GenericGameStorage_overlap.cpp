@@ -42,6 +42,14 @@
 static void MakeSaveNameSave(char *pName);
 
 #ifdef NONMATCHING
+// (s24, 2026-11-13) S5's always-deleted rule explains the merge: in the `regs` block order the ms_bFailed exit's copy
+// (L75528@170) sits right after the tag save's failure copy (L75493@78), whose last instruction is its jump to the
+// epilogue, so the ms_bFailed copy is always the one deleted. The original keeps it whole (5d1660, after the tag/padding
+// copy's ret at 5d165f), so something else must have stood between those two blocks, or the tag failure wasn't a copy
+// of its own there. No change (30 instructions of the sequence diff, 200 bytes) from: `if (!ms_bFailed) continue;`
+// before the exit, `else continue;`, the tag save tested positively round the switch with the failure in an `else` (or
+// shared with the ms_bFailed exit after the if, 28), and the final SaveWorkBuffer(true) tail in an `else` or tested
+// positively (79).
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. `merge tail n=8 lines 165-165 at@166
 // -> L75539@192 kept jmp@193`: the block loop's ms_bFailed exit (line 165) is deleted and jumps into the final
 // SaveWorkBuffer(true) failure's copy (192); the original keeps 165's whole and cross-jumps 192's into it at its

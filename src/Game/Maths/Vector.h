@@ -83,6 +83,7 @@ public:
         y = a.y * f;
         z = a.z * f;
     }
+    void FromCross(const CVector &a, const CVector &b);  // inline on PC; defined in StencilShadows.cpp, where its copy is
 
     void Set(const float xx, const float yy, const float zz)
     {

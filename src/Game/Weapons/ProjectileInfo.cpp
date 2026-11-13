@@ -478,6 +478,19 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // only the count of levels matters. Unchanged at 56: the three tests as one `&&`, as two, the call's result in a
 // local, `!(type != TEARGAS)`, `== false` in the continue, the time test as a sum or a signed difference, the outer
 // loop as a while, and the water, owner and elasticity tests taken away. No level the asm doesn't show was found
+// (ch25, 2026-11-13) ch23's count-lowering variant, the particle `for` as a `while` (or with `i++` as the body's last
+// statement), read against the asm: not the form. The loop itself compiles the same either way (the entry test and
+// the hoisted `(float)numParticles` are in both). What the change moves is the inline weights behind it: the flare's
+// `SetPosition(pProjInfo->OldCoors)` becomes a call (push edi; mov ecx, esi; call) where the original has it inline
+// (fld [edi+8]; ... fstp [eax+30h] at 73916a), and GetRandomNumberInRange(0, 100), the one call that has to change,
+// stays inline. The count fell because ours got 56 instructions shorter. It does put moveVec's Magnitude in the
+// original's x, z, y order, which says that order follows the loop's shape as well as the vector's numbering. The
+// flare loop's variant (204 to 199) wasn't read.
+// pProjInfo is now assigned ahead of the active test, as Android has it: the original works it out and stores it to
+// its slot before the `je` (lea ebx, [ebx*4+gaProjectileInfo]; mov [esp+30h], ebx; je), and so does this. The test
+// still reads through gaProjectileInfo[i]: through pProjInfo cl reads [ebx+10h] and never stores the pointer, where
+// the original reads [i*9*4 + gaProjectileInfo.m_bProjectileActive]. Left at the top: the original scales i * 9 by 4
+// in both addresses, ours shifts it (lea eax, [ecx+ecx*8]; shl eax, 2).
 void CProjectileInfo::Update()
 {
     if (CReplay::Mode == 1)
@@ -487,10 +500,10 @@ void CProjectileInfo::Update()
     {
         CProjectile *pProj = ms_apProjectile[i];
 
+        CProjectileInfo *pProjInfo = &gaProjectileInfo[i];
+
         if (!gaProjectileInfo[i].m_bProjectileActive)
             continue;
-
-        CProjectileInfo *pProjInfo = &gaProjectileInfo[i];
 
         if (pProj->m_nPhysicalFlags.bIsInWater)
             gaProjectileInfo[i].RemoveFXSystem(false);

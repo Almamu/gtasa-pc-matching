@@ -2836,24 +2836,6 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     return -1;
 }
 
-
-#ifdef NONMATCHING
-// Triage (tri3, 2026-11-13): source, M. The frame is the original's 0x44 now (both `add esp, 44h`), so the frame
-// lines below are stale. The first difference is GET_CHAR_COORDINATES: the original picks the position's address in
-// both arms (the vehicle's, then the ped's, laid out second), copies it once after the join and stores ScriptParams
-// straight from ecx/edx/eax, where the if/else copies TempCoors on each path and reloads it.
-// The same instructions but for registers and one frame slot. The original's frame is 0x38 bytes, ours 0x44: IS_POINT_ON_SCREEN's
-// CVector temporary shares CREATE_CHAR's and CREATE_CAR's slot in the original, where cl gives it one of its own
-// (a block, an if/else, a named local or a plain assignment changed nothing). From GET_CHAR_COORDINATES on the scratch
-// registers are rotated: the original copies the position once after the join, x, y and z in ecx, edx and eax, and stores
-// ScriptParams from them, where Android's if/else copies it on each path and reloads (a ternary of the two positions
-// gives the single copy, but loads x into edx and reloads it). PC has no division-by-zero test in DIV_INT_LVAR_BY_INT_LVAR,
-// no SaveGameStateType test in CREATE_CAR, no mission replay or WUZ1_DA/GAR2_10 tests in the PRINT commands, and its
-// subtitle test reads FrontEndMenuManager.
-// Also tried (nslot, 2026-11-12): braces round CREATE_CHAR's or CREATE_CAR's case, TempCoors set by component, the
-// compare flag assigned straight from IsSphereVisible: the frame stays 0x44. The extra 12 bytes are
-// IS_POINT_ON_SCREEN's temporary: passing TempCoors there (assigned first) gives the original's 0x38 frame, but then
-// CREATE_CHAR's NewX and NewY change slots and the copies differ, so the original's temporary is a different one.
 Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -3183,9 +3165,9 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
             TempCoors = pPed->m_pMyVehicle->GetPosition();
         else
             TempCoors = pPed->GetPosition();
-        *(float *)&ScriptParams[0] = TempCoors.x;
-        *(float *)&ScriptParams[1] = TempCoors.y;
-        *(float *)&ScriptParams[2] = TempCoors.z;
+        ScriptParams[0] = *(Int32 *)&TempCoors.x;
+        ScriptParams[1] = *(Int32 *)&TempCoors.y;
+        ScriptParams[2] = *(Int32 *)&TempCoors.z;
         StoreParameters(3);
         return 0;
     case 161:  // COMMAND_SET_CHAR_COORDINATES
@@ -3299,9 +3281,9 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         TempCoors = pVehicle->GetPosition();
-        *(float *)&ScriptParams[0] = TempCoors.x;
-        *(float *)&ScriptParams[1] = TempCoors.y;
-        *(float *)&ScriptParams[2] = TempCoors.z;
+        ScriptParams[0] = *(Int32 *)&TempCoors.x;
+        ScriptParams[1] = *(Int32 *)&TempCoors.y;
+        ScriptParams[2] = *(Int32 *)&TempCoors.z;
         StoreParameters(3);
         return 0;
     case 171:  // COMMAND_SET_CAR_COORDINATES
@@ -3426,7 +3408,6 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
 
 
 #ifdef NONMATCHING

@@ -1498,6 +1498,13 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (s24, 2026-11-13) 23 -> 4 bytes, the block layout now the original's: the blend test sets a flag the next test reads
+// (`ok`, FALSE unless the blend test passes, then the texture-count flag), so cl threads the blend test's failure
+// straight to the count test's `return FALSE` (`retarget known`), which is laid out in place as in the original; with
+// the c and b tests as separate ifs and the last return in an `else`, cross-jumping keeps that FIRST copy and the other
+// two jump back to it. Every if/else/nesting layout without the flag (32 shapes) stays at 23. Left: the original's
+// `movzx eax, al` ahead of `and eax, 1` on the shade bit; cl folds it for every form tried (UInt8/bool8/bool casts and
+// locals, `& 1` after the cast, a 1-bit bitfield, a fourth struct member, the byte read through a UInt8 pointer).
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. unchanged since blk2: `merge tail`
 // keeps the last (or with an else the first) of the four `return FALSE` copies, the original the second; plus the movzx
 // the made-up struct can't keep [7/23]
@@ -1533,15 +1540,22 @@ RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
 
-    if (pCaps->MaxTextureBlendStages <= 1)
-        return FALSE;
-
     struct { UInt8 a, b, c; } f;
-    f.a = pCaps->MaxSimultaneousTextures >= 2;
-    f.b = (pCaps->TextureOpCaps >> 24) & 1;
-    f.c = (pCaps->TextureOpCaps >> 13) & 1;
-    if (!f.a || !f.c || !f.b)
+    UInt8 ok = FALSE;
+    if (pCaps->MaxTextureBlendStages > 1)
+    {
+        f.a = pCaps->MaxSimultaneousTextures >= 2;
+        f.b = (pCaps->TextureOpCaps >> 24) & 1;
+        f.c = (pCaps->TextureOpCaps >> 13) & 1;
+        ok = f.a;
+    }
+    if (!ok)
         return FALSE;
-    return (bool8)(pCaps->ShadeCaps >> 9) & 1;
+    if (!f.c)
+        return FALSE;
+    if (!f.b)
+        return FALSE;
+    else
+        return (bool8)(pCaps->ShadeCaps >> 9) & 1;
 }
 #endif

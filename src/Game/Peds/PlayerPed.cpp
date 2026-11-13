@@ -2240,6 +2240,18 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // one store and one load each, and they follow the scratch registers, which are one turn off (eax, ecx, edx for
 // ecx, edx, eax) from the cone's copy of the forward vector to the range multiplier's call. So one difference ahead
 // of the ped loop (the pad's zero or the tag search's) probably accounts for the loop's too
+// (ch25, 2026-11-13) The pad's zero is found: pPad's NULL is an `else` after the two type tests, not its initialiser.
+// The original keeps the function's zero in esi from the top down to GetPad(0)'s argument (cmp eax, esi; jne; push
+// esi) and only then puts the pad in esi. With `CPad *pPad = NULL;` ahead of the tests the zero's last use is that
+// copy, esi is pPad from there, and the test and the push fall back to eax; with the NULL assigned last the zero is
+// still live at both. 47 differing instructions of a sequence diff to 45 (the pad's two were all of that hunk).
+// The tag search's is the same picture and isn't found: the original zeroes esi ahead of FindObjectsInRange's five
+// `false`s, pushes them from it and leaves pBestTag's NULL in it; here they're immediates and esi is zeroed after the
+// call. `CEntity *pBestTag = NULL;` at its declaration is worse (62: pBestTag takes ebp from the loop's counter).
+// ch23's vector variant (vecForward member by member, 60 to 36) isn't the form, as its note says: the original
+// copies through one pointer (mov eax, [edi+14h]; add eax, 10h; mov ecx, [eax]; ...). What differs there is which
+// scratch register the copy starts with, eax in the original and ecx here, one turn that carries on to the range
+// multiplier's call; it isn't moved by the pad's form.
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
@@ -2260,11 +2272,13 @@ bool CPlayerPed::FindWeaponLockOnTarget()
     float fTargetValue = -10000.0f;
     float fOrientationOfPlayer = CGeneral::GetATanOfXY(m_pMat->GetForward().x, m_pMat->GetForward().y);
 
-    CPad *pPad = NULL;
+    CPad *pPad;
     if (GetPedType() == PEDTYPE_PLAYER1)
         pPad = CPad::GetPad(0);
     else if (GetPedType() == PEDTYPE_PLAYER2)
         pPad = CPad::GetPad(1);
+    else
+        pPad = NULL;
     if (CMaths::Abs(pPad->GetPedWalkLeftRight()) > 60.0f || CMaths::Abs(pPad->GetPedWalkUpDown()) > 60.0f)
     {
         fOrientationOfPlayer = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -pPad->GetPedWalkLeftRight(),

@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+70f890,src/Game/Renderer/StencilShadows.cpp,?FromCross@CVector@@QAEXABV1@0@Z,matching,64,90,,,,
 70f8d0,src/Game/Renderer/StencilShadows.cpp,??0CStencilShadowObject@@QAE@XZ,matching,16,90,,,,
 70f8e0,src/Game/Renderer/StencilShadows.cpp,??1CStencilShadowObject@@QAE@XZ,matching,16,90,,,,
 70f8f0,src/Game/Renderer/StencilShadows.cpp,?sub_70F8F0@@YAXXZ,matching,16,90,,,,

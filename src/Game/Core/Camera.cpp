@@ -1556,6 +1556,12 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // StickAlphaOffset's new value where ours keeps both offsets on the stack (the two chained assignments written as four
 // statements, in any order that keeps the code, give the same IL), and the bump's first product still wants
 // m_fCamBumpedHorz's pointer temporary 0 mod 4.
+// (cam6, 2026-11-13) The count is of locals first referred to ahead of StickBetaOffset: initialised dummy locals at the
+// function's end change nothing (1 to 8), where three or more just ahead of the bump turn its alpha product round and
+// change the frame. So what's missing is four to seven locals the PC code uses ahead of the stick offsets, and Android
+// has none left to offer there: its bZoomOut and bZoomIn can't be (the original only calls SniperZoomIn when
+// SniperZoomOut returned false), and the mouse is read once into vecMouseMovement (x at [esp+2Ch], y at [esp+30h]).
+// ClipBeta declared `inline`, as Android has it (which is what matched Process_FollowPed_SA), changes nothing here.
 // (rinl, 2026-11-12) The attach switch's GetMatrix calls: the original calls all four in cases 1-3 and in its one block
 // for case 0 and default inlines the first three and calls the fourth (13 calls). The logging compiler scores default's
 // four at weighted 52, 80, 80, 135 (inlT 74) and each case's at 190, 356, 356, 687: a switch weighs its cases by how
@@ -2848,7 +2854,7 @@ void MakeAngleLessThan180(float &AngleToChange)
 }
 
 // Android's is inline with no out-of-line copy; PC's Process modes call this one
-void CCam::ClipBeta()
+inline void CCam::ClipBeta()
 {
     if (Beta > PI)
         Beta -= TWOPI;
@@ -10016,6 +10022,13 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (cam6, 2026-11-13) nNumLamp1 is declared and zeroed at its loop, after the two searches: the original's `xor ebp, ebp`
+// is there, and a zero at the top of the block puts it ahead of the first search (14 hunks to 10 by the sequence diff
+// with the stack offsets masked). The arrays are back in Android's order, which gives the same code. What's left is the
+// frame alone: the original has ppResults1 at 0x100 and ppResults2 at 0x300 (two slots with the same sort key, 5, which
+// the frame's quicksort doesn't keep in order), scanPos2's z product in targetForward's own slot, and two reloads near
+// the source's lerp from other slots. Android's `src.x = ...` member stores for the lerp, with the eased t written out
+// or named, are 0x34 bytes shorter and further off.
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -10053,12 +10066,11 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
         static float range2 = 50.0f;
         static float distToScanForLampPostsBirdy2 = 1.0f;
 
-        CEntity *ppResults2[128];
         CEntity *ppResults1[128];
+        CEntity *ppResults2[128];
         CEntity *ppResultsLamp1[128];
         CEntity *ppResultsLamp2[128];
         int16 nNum1, nNum2;
-        int16 nNumLamp1 = 0;
 
         CVector vecTestLosTarget;
         CVector vecTestLosStart1, vecTestLosStart2;
@@ -10069,6 +10081,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
         CVector scanPos2 = dst - targetForward * range2 * distToScanForLampPostsBirdy2;
         CWorld::FindObjectsInRange(scanPos2, range2, true, &nNum2, 127, ppResults2, false, false, false, true, true);
 
+        int16 nNumLamp1 = 0;
         for (int32 i = 0; i < nNum1; i++)
         {
             if (ppResults1[i]->GetIsStatic() && ppResults1[i]->GetMatrix().GetUp().z > 0.9f &&
@@ -13070,21 +13083,11 @@ SCamColVars *gpCamColVars = &gCamColVars[gCurCamColVars];
 static CVector vecPedPosEst(0.0f, 0.0f, 10000.0f);
 static CVector vecPedPosTrend(0.0f, 0.0f, 0.0f);
 
-#ifdef NONMATCHING
-// Registers only, from the BetaSpeed blend on: ours keeps the constant 0 in edx from there to the end of the mouse code
-// (`mov [edi + 0C0h], edx`, `cmp word ptr [eax + 10Eh], dx`), where the original stores immediates until the fade-in arms
-// of the mouse's alpha code, which each zero ecx for AlphaSpeed (duplicating the join's `fld`). Everything else, the frame
-// included, is the original's. Tried: AlphaSpeed's reset before, after and in the fade arms, IsDisabled(), dead locals.
-// The block log says what the fade arms' difference is: the join after them (`fld StickAlphaOffset`, AlphaSpeed's store,
-// `jmp` into the `fadd [Alpha]` it shares with the else) is a block the layout pass would copy into each arm, as the
-// original has it, at a cost of 20 or less; ours costs 21 (`copy L@13477 for jmp@13467 cost=21 limit=20 -> kept`),
-// because its store is `mov [AlphaSpeed], 0` followed by `xor edx, edx` where the original's is `xor ecx, ecx` and a store
-// of ecx. So it's one difference, not two: the constant 0's live range (tv0, prio 2, only edx free as it's live across
-// ClipBeta's `this`). In the original that range starts at the join and takes ecx, and the five uses ahead of it
-// (BetaSpeed twice, DisablePlayerControls twice, AlphaSpeed once) are immediates. Tried with that in view: each of the
-// five made non-zero as a probe (the range keeps edx every time), Alpha's sum ahead of AlphaSpeed's store (Android's
-// order, same code), the join's statements written in each arm (the arms then add the constant straight in), and the
-// else arm's sum moved behind the join through either variable (4000 bytes)
+// ClipBeta is `inline`, as Android declares it: cl then knows nothing of the registers it uses when it compiles this
+// function, so nothing is kept in a scratch register across the call. Without the keyword the constant 0 lived in edx from
+// the BetaSpeed blend to the end of the mouse code, across ClipBeta, where the original stores immediates until the mouse's
+// alpha arm (docs/symptoms/2026-11-13-1511-*). HEADING_TOWARD_PLAYER_BETA_LIMIT is DEGTORAD(170.0f), one bit above
+// Android's decimal.
 // PC's differs from Android's: no touch or joypad code (the mouse, scaled by the horizontal mouse acceleration, or else the
 // pad), no -2.6/1.95 stick scales or jetpack hover test, a swim always forces beta, FOV eases at AIMWEAPON_FOV_ZOOM_RATE,
 // the speed tolerances are statics, and the idle cam's result is dropped
@@ -13283,7 +13286,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
             gForceCamBehindPlayer = false;
     }
 
-    static float HEADING_TOWARD_PLAYER_BETA_LIMIT = 2.96705961f;
+    static float HEADING_TOWARD_PLAYER_BETA_LIMIT = DEGTORAD(170.0f);
     if (CMaths::Abs(fHeadingBeta - fTargetBeta) < HEADING_TOWARD_PLAYER_BETA_LIMIT || gForceCamBehindPlayer ||
         fForceCamBetaMult != 0.0f)
     {
@@ -13596,7 +13599,6 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     ResetStatics = false;
 }
-#endif
 
 void CCam::Process()
 {
