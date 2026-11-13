@@ -23,7 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 727c10,src/Game/Renderer/sprite2d.cpp,?DrawRect@CSprite2d@@SAXABVCRect@@ABVCRGBA@@111@Z,matching,64,90,,,,
 727c50,src/Game/Renderer/sprite2d.cpp,?DrawRectXLU@CSprite2d@@SAXABVCRect@@ABVCRGBA@@111@Z,matching,112,90,,,,
 727cc0,src/Game/Renderer/sprite2d.cpp,?DrawAnyRect@CSprite2d@@SAXMMMMMMMMABVCRGBA@@000@Z,matching,160,90,,,,
-727d60,src/Game/Renderer/sprite2d.cpp,?DrawCircleAtNearClip@CSprite2d@@SAXABVCVector2D@@MABVCRGBA@@H@Z,nonmatching,624,90,,,,
+727d60,src/Game/Renderer/sprite2d.cpp,?DrawCircleAtNearClip@CSprite2d@@SAXABVCVector2D@@MABVCRGBA@@H@Z,matching,624,90,,,,
 727fd0,src/Game/Renderer/sprite2d.cpp,?SetVerticesForSniper@CSprite2d@@SAXABVCRect@@ABVCRGBA@@111@Z,matching,384,90,,,,
 728150,src/Game/Renderer/sprite2d.cpp,?OffsetTexCoordForBilinearFiltering@CSprite2d@@SAXMM@Z,matching,144,90,,,,
 7281e0,src/Game/Renderer/sprite2d.cpp,??1CSprite2d@@QAE@XZ,matching,32,90,,,,

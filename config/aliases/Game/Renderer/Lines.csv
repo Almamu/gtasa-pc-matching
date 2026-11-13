@@ -11,3 +11,6 @@ __local_src_Game_Renderer_Lines__LIndices,unk_8d503c
 __local_src_Game_Renderer_Lines__MAX_HORIZ_MOUSE_ACCEL,unk_8725b4
 __local_src_Game_Renderer_Lines__MIN_HORIZONTAL_ACCEL,unk_c3f038
 __real@3d800000,unk_858620
+__real@3ecccccd,unk_858ee8
+__real@3f800000,fOne
+__real@40e00000,unk_858f48

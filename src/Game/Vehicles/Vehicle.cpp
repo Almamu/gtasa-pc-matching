@@ -3590,6 +3590,14 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
+// (schd, 2026-11-13) 4 bytes off, only the Skimmer's x term below is left. The turn resistance's block is longer than
+// the scheduler's 80-instruction regions (logging compiler, `sched region`), and each pair of brackets round float
+// arithmetic is a pseudo-instruction that counts towards them: the two arithmetic brackets in the turn resistance end
+// the first region where the original's does, which fixes both scheduling spots at once (the matrix pushed before
+// TurnResistance.x's store, the offset's x stored after the add esp). The bracket round TurnResistance.x's Pow did the
+// same by one pseudo-instruction and isn't needed. The x term follows the valued-locals count (4 or 12 more `int
+// dd = 0; dd++;` match it); Android's TurnOffset local, `bBoatInWater = false` and Android's DotProduct operand order
+// don't, nor m_pMat for GetMatrix() there.
 // (tinyV, 2026-11-12) The statement generators (gp3b gen.py, all but move) only found brackets round all three Pow
 // calls (a FAKEMATCH form): 6 -> 4 differing instructions. #2019's bracketed Magnitude: no change.
 // 16 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
@@ -3884,14 +3892,14 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         if ((m_nModelIndex != 460 || m_f2ndSteerAngle == 0.0f) && !bBoatHasHitWall)
         {
             CVector TurnResistance;
-            TurnResistance.x = (CMaths::Pow(pBoatHandling->vecTurnResistance.x, CTimer::GetTimeStep()));
+            TurnResistance.x = CMaths::Pow(pBoatHandling->vecTurnResistance.x, CTimer::GetTimeStep());
             TurnResistance.y = CMaths::Pow(pBoatHandling->vecTurnResistance.y, CTimer::GetTimeStep());
             TurnResistance.z = CMaths::Pow(pBoatHandling->vecTurnResistance.z, CTimer::GetTimeStep());
 
             m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
-            TurnResistance.x *= 1 / (1 + 1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x);
-            float fTempTurnForce = m_vecTurnSpeed.x * TurnResistance.x - m_vecTurnSpeed.x;
+            TurnResistance.x *= 1 / (1 + (1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x));
+            float fTempTurnForce = ((m_vecTurnSpeed.x * TurnResistance.x) - m_vecTurnSpeed.x);
 
             m_vecTurnSpeed.y *= TurnResistance.y;
             m_vecTurnSpeed.z *= TurnResistance.z;

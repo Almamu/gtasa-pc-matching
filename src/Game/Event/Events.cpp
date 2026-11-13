@@ -1630,15 +1630,14 @@ inline bool CTaskSimpleFight::GetNoHitFallFlagSet()
             (MCOMBO_FLAG_NO_HIT_FALL << m_nCurrentMove)) != 0;
 }
 
-// A draft, compiled outside NONMATCHING as it is what emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80).
-// Its asm is still what's linked.
-// (tiny7, 2026-11-13) 0x879 bytes against the original's 0x870, one difference left: the hit-by-gun branch's `else
-// m_nAnimId = ANIM_STD_NUM;` and the skip-anim branch's identical store are merged, and the original keeps the first
-// copy (after the hit-by-gun branch, which the skip test jumps back to) where cl keeps the second, so the hit-by-gun
-// tests take long jumps forward (9 bytes, and a loop's alignment after). bShotgun as one initialiser (an if/else or
-// `? true : false` give the same) puts its false store before the last compare as the original does. No change for the
-// merged store: bSkipAnim turned round (bDoAnim), tested `== false`, set before the store, the timer test turned round
-// with its arms swapped, gen.py's generators (2 greedy rounds, unsafe swaps included).
+// It also emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80). bShotgun is one initialiser (an if/else or
+// `? true : false` give the same), which puts its false store before the last compare as the original does. The skip
+// branch only sets bSkipAnim, and `if (bSkipAnim) m_nAnimId = ANIM_STD_NUM; else { ... }` stores after the flag's
+// test (blk2, 2026-11-13): the block-layout log showed why. With the store beside `bSkipAnim = true`, the optimiser
+// threads the flag's test, so that path's jump to the end of the chain is the newest in the end label's list, and
+// cross-jumping (`merge tail n=1 lines 1799-1799 ... kept jmp@1817`) kept the skip copy and sent the hit-by-gun
+// `else m_nAnimId = ANIM_STD_NUM;` forward to it. With the store after the test, the skip path's copy is the one
+// deleted (`lines 1815-1815 ... kept jmp@1802`) and jumps back to the hit-by-gun branch's, as in the original.
 // The fight accessors are calls in the original (Events.cpp's copies), the hit zone and direction tests are if chains,
 // and the knock-down flag starts false.
 // AnimManager.h's enum doesn't have these yet, and a new enumerator there can move code elsewhere: Android's values,
@@ -1806,15 +1805,14 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
             {
                 if (CTimer::GetTimeInMilliseconds() <= pPed->GetPlayerData()->m_nHitAnimDelayTimer ||
                     pPed->GetPedState() == PED_DRIVING)
-                {
-                    m_nAnimId = ANIM_STD_NUM;
                     bSkipAnim = true;
-                }
                 else
                     pPed->GetPlayerData()->m_nHitAnimDelayTimer =
                         CTimer::GetTimeInMilliseconds() + PLAYERPED_HITBREAK_LONG;
             }
-            if (!bSkipAnim)
+            if (bSkipAnim)
+                m_nAnimId = ANIM_STD_NUM;
+            else
             {
                 if (m_eWeaponUsed >= WEAPONTYPE_PISTOL && m_eWeaponUsed <= WEAPONTYPE_LAST_WEAPONTYPE)
                 {

@@ -33,17 +33,10 @@ void CLines::RenderLineNoClipping(float StartX, float StartY, float StartZ, floa
 
 static RwImVertexIndex LIndices[21] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
 
-#ifdef NONMATCHING
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes), including swaps of the
-// vertex macro calls: still 23 bytes.
-// 23 bytes differ, all scheduling at the end of the loop: the original reloads Segment and steps the vertex pointer
-// (add esi, 0x48; dec edi) before storing the second vertex's y, at [esi - 0x20], where this stores it first, at
-// [esi + 0x28]. Everything else matches. Tried without effect: Int32 Segment or NumSegments, statement and declaration
-// orders, colours or positions inline in the macros, Interp casts, a vertex pointer, deltas hoisted into locals.
-// More, with /G6, /G7 and /GB, in docs/journal/2026-11-07-0702-lines-clipping.md.
+// The start's y and z products are bracketed: the loop body is longer than one of cl's 80-instruction scheduling
+// regions, and each bracketed float product is a pseudo-instruction in it, which moves where the region breaks and
+// so how the last vertex's y store is scheduled against the pointer step (logging compiler, `sched region`). Brackets
+// on any two of the start's coordinates (and some start/end pairs) match; one, three or six don't.
 // PC differs from Android in two places that do match: Length * 0.4f rather than / 2.5f (the constant is 0.4f), and
 // UInt8 interpolated colours (each is packed a byte at a time)
 void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, float EndX, float EndY, float EndZ,
@@ -79,8 +72,8 @@ void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, fl
         Interp2 = (Segment + 1) / (float)NumSegments;
 
         SegmentStartX = StartX + (EndX - StartX) * Interp1;
-        SegmentStartY = StartY + (EndY - StartY) * Interp1;
-        SegmentStartZ = StartZ + (EndZ - StartZ) * Interp1;
+        SegmentStartY = StartY + ((EndY - StartY) * Interp1);
+        SegmentStartZ = StartZ + ((EndZ - StartZ) * Interp1);
 
         SegmentEndX = StartX + (EndX - StartX) * Interp2;
         SegmentEndY = StartY + (EndY - StartY) * Interp2;
@@ -110,7 +103,6 @@ void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, fl
         RwIm3DEnd();
     }
 }
-#endif
 
 RwIm2DVertex LinesVertexBuffer[2];
 

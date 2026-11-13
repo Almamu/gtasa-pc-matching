@@ -1514,6 +1514,16 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (blk2, 2026-11-13, block-layout log) The original keeps the SECOND of the four `return FALSE` copies (the texture-
+// count test's, laid out where it falls), and the blend test jumps forward to it, the last two tests back. The log shows
+// cl never keeps a middle copy: with separate `if (...) return FALSE;` the copies are cross-jumped by `merge tail` in
+// the order of the epilogue label's jump list, which keeps the LAST copy when the function ends in a top-level
+// `return` (`lines 23-23 ... kept jmp@25`) and the FIRST, the blend test's, when the tail sits in an `else`
+// (`... kept jmp@17`, 9 instructions off); with `||` or a final `return FALSE` the copy before the epilogue label
+// keeps them all (`merge sunk`, 19 off). 84 combinations of the blend test (early return, nested, else), the
+// texture-count test (return, nested, else either way) and the last two (||, &&, separate, ternary, if/else, nested,
+// else-if chains), a threaded flag (`retarget known` made a new block but `sunk` still took the last copy), a result
+// local and a switch: none keeps the second copy.
 // (brt, 2026-11-12) The original's one `return FALSE` sits right after the texture-count test, and the other two tests
 // jump back to it; cl keeps it at the end for every layout tried: nested ifs, a positive && test, one test per if, an
 // else-if chain, a ternary, a result local (67-70 bytes), the flags worked out before the blend test (56). Folding the

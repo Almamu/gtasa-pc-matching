@@ -1059,7 +1059,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
                     CTaskComplexKillCriminal *pPartnersTask =
                         (CTaskComplexKillCriminal *)m_pCopPed->GetPartner()->GetPedIntelligence()->FindTaskByType(
                             CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
-                    if (pPartnersTask && pPartnersTask->m_pCriminal == m_pCriminal)
+                    if (pPartnersTask && pPartnersTask->GetCriminal() == m_pCriminal)
                     {
                         m_pCopPed->SetIAmDriver(false);
                         m_pCopPed->m_nPedFlags.bDontDragMeOutCar = true;

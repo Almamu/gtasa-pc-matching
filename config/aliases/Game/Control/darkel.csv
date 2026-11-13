@@ -23,11 +23,13 @@ name,label
 ?IsMember@CPedGroupMembership@@QBE_NPBVCPed@@@Z,_ZNK19CPedGroupMembership8IsMemberEPK4CPed
 ?KillsNeeded@CDarkel@@2HA,_ZN7CDarkel11KillsNeededE
 ?MakeChangesForNewWeapon@CPlayerPed@@QAEXW4eWeaponType@@@Z,_ZN10CPlayerPed23MakeChangesForNewWeaponE11eWeaponType
+?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?ModelToKill2@CDarkel@@2HA,_ZN7CDarkel12ModelToKill2E
 ?ModelToKill3@CDarkel@@2HA,_ZN7CDarkel12ModelToKill3E
 ?ModelToKill4@CDarkel@@2HA,_ZN7CDarkel12ModelToKill4E
 ?ModelToKill@CDarkel@@2HA,_ZN7CDarkel11ModelToKillE
 ?PedsKilledOfThisType@CStats@@2PAIA,_ZN6CStats20PedsKilledOfThisTypeE
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?PlayerKilledADealer@CPopCycle@@SAXXZ,_ZN9CPopCycle19PlayerKilledADealerEv
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PreviousTime@CDarkel@@2HA,_ZN7CDarkel12PreviousTimeE
@@ -35,6 +37,7 @@ name,label
 ?RemoveWeaponAnims@CPed@@QAEXHM@Z,_ZN4CPed17RemoveWeaponAnimsEif
 ?RemoveWeaponModel@CPed@@QAEXH@Z,_ZN4CPed17RemoveWeaponModelEi
 ?ReportFrontendAudioEvent@CAudioEngine@@QAEXHMM@Z,_ZN12CAudioEngine24ReportFrontendAudioEventEiff
+?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?SetCurrentWeapon@CPed@@QAEXH@Z,_ZN4CPed16SetCurrentWeaponEi
 ?SetCurrentWeapon@CPed@@QAEXW4eWeaponType@@@Z,_ZN4CPed16SetCurrentWeaponE11eWeaponType
 ?SetHelpMessage@CHud@@SAXPBD_N11@Z,_ZN4CHud14SetHelpMessageEPcbbb
@@ -50,12 +53,15 @@ name,label
 ?bNeedHeadShot@CDarkel@@2_NA,_ZN7CDarkel13bNeedHeadShotE
 ?bProperKillFrenzy@CDarkel@@2_NA,_ZN7CDarkel17bProperKillFrenzyE
 ?bStandardSoundAndMessages@CDarkel@@2_NA,_ZN7CDarkel25bStandardSoundAndMessagesE
+?gString@@3PADA,gString
 ?m_AllRandomPedsThisType@CPopulation@@2HA,_ZN11CPopulation23m_AllRandomPedsThisTypeE
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?pStartMessage@CDarkel@@2PAGA,_ZN7CDarkel13pStartMessageE
 _AudioEngine,AudioEngine
+_HudColour,HudColour
 __local_src_Game_Control_darkel__GAME_ACCELERATION_CONST,unk_96a714
 __local_src_Game_Control_darkel__GAME_VELOCITY_CONST,unk_96a71c
 __local_src_Game_Control_darkel__G_fGravity,unk_96a718
@@ -78,3 +84,5 @@ __real@42900000,unk_858c90
 __real@42c80000,unk_858628
 __real@43140000,unk_859518
 __real@44200000,unk_85951c
+_gGxtString,gGxtString
+_sprintf,sprintf
