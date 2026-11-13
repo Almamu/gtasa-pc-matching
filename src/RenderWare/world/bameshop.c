@@ -163,16 +163,12 @@ RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags);
 
 static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
-/* (rw6b) Nor: every order of the mtp, material and order assignments as statements after plain declarations (210
- * variants, orderA = orderB = 0 chained or not), or neighbouring order |= lines swapped. */
-/* (rw5a) Nor: the rasters NULL where declared, `orderA = orderB = 0` after the test, `!= NULL` tests, the materials
- * read after the orders, in any combination. */
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Only registers differ, under VC6 as under cl 13: it keeps
- * the 0 in edi (then rasterA) and materialB in ebp, where we have them the other way round. Android's text, which
- * compares the pointers, is 302 bytes off (PC compares the indices); orderA and orderB set after the equality test,
- * Android's pointer-to-pointer mtpA, texture locals, rasters set to NULL first and if statements for the ternaries
- * don't move it, nor (rwp2a) literal or enum bits, the rasters declared in their blocks or not at all, the materials
- * read the other way round, or orderA and orderB set after the test. */
+/* The order of two triangles for the mesh builder's sort: translucent materials last, then by raster, pipeline,
+ * texture and material index. The SDK's bameshop.obj (48 build 9044) has the game's bytes. PC compares the triangles'
+ * indices where Android's text compares the pointers. The pixel format is tested with an if chain that reads the
+ * raster's format each time, where Android has a switch: the original keeps each raster in a register of its own past
+ * the format's load (`mov edi, [edx]; mov dl, [edi+23h]`, taking the zero's register, so that B's tests are `test`s),
+ * which one read of it doesn't do (the texture's register is reused for the raster and the zero lives on) */
 static int SortPolygons(const void *pA, const void *pB)
 {
     const RwUInt32 transBIT = 16;
@@ -199,13 +195,11 @@ static int SortPolygons(const void *pA, const void *pB)
         if (materialA->texture)
         {
             rasterA = materialA->texture->raster;
-            switch (RwRasterGetFormat(rasterA) & rwRASTERFORMATPIXELFORMATMASK)
+            if ((RwRasterGetFormat(rasterA) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT1555 ||
+                (RwRasterGetFormat(rasterA) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT4444 ||
+                (RwRasterGetFormat(rasterA) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT8888)
             {
-            case rwRASTERFORMAT1555:
-            case rwRASTERFORMAT4444:
-            case rwRASTERFORMAT8888:
                 orderA |= transBIT;
-                break;
             }
         }
 
@@ -220,13 +214,11 @@ static int SortPolygons(const void *pA, const void *pB)
         if (materialB->texture)
         {
             rasterB = materialB->texture->raster;
-            switch (RwRasterGetFormat(rasterB) & rwRASTERFORMATPIXELFORMATMASK)
+            if ((RwRasterGetFormat(rasterB) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT1555 ||
+                (RwRasterGetFormat(rasterB) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT4444 ||
+                (RwRasterGetFormat(rasterB) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT8888)
             {
-            case rwRASTERFORMAT1555:
-            case rwRASTERFORMAT4444:
-            case rwRASTERFORMAT8888:
                 orderB |= transBIT;
-                break;
             }
         }
 
@@ -788,13 +780,20 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
-/* (rw29) Byte-identical: bestOffset = 0 ahead of currentAttempt, or both declared in the loop body with initialisers,
- * in either order. The original stores bestOffset's 0 at the loop's top, ahead of the head test. */
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Its frame is 0x4c bytes to cl 13's 0x48, and registers differ throughout.
- * (rw5a, VC6) 186 -> 124 instructions by nd.py with the edge counts tested `>= 2` (the original's cmp 2; jl) and
- * currentAttempt set from preprocess with a ?: at the top of each pass (the original works it out there with neg/sbb
- * into its own slot, before bestOffset). Left: the frame (0x48 against 0x4c), a zero register (ecx) the original
- * keeps through the bin tests, and the attempt switch's `% 3`, which the original shares between its cases. */
+/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Draft under VC6: 52 of 782 instructions off with
+ * registers masked (63 before), 105 unmasked (205), with the original's frame (0x4c). Read off the original, where
+ * it differs from Android's text:
+ * - what is zeroed at the top of each pass is bestSize (the slot the `trisUsed > bestSize` tests read), not
+ *   bestOffset, which every arm of the edge tests sets and whose slot is another one;
+ * - currentAttempt is worked out there too (neg/sbb), with the edge counts tested `>= 2` (cmp 2; jl);
+ * - the first attempt's offset is `cacheOffset % 3` like the other two (the three cases share one division);
+ * - the first edge's test is `currentAttempt < 4` (cmp 4; jge) and a `> 0` on the count in each arm (one setg after
+ *   the two arms' sums).
+ * Left: the original works currentAttempt out in ebp and stores it once (an if/else for the ?: does that, but then
+ * the zero is an immediate: 69 off), and keeps a zero in ecx from the store to bestSize down to the first edge count,
+ * comparing with it (`cmp eax, ecx`, `cmp [esi+18h], ecx`) and using it for that count's second term; ours has the
+ * zero in ebp and works currentAttempt out in eax through a slot of its own. bestOffset reaches the attempts' loop
+ * in eax in the original and through a slot here. */
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
@@ -851,7 +850,7 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
     while (trisUsed < numTris)
     {
         currentAttempt = preprocess ? 0 : 3;
-        bestOffset = 0;
+        bestSize = 0;
         if (binListArray[0].head)
         {
             RwUInt32 tri = binListArray[0].head->tri;
@@ -924,7 +923,6 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
             }
 
             cacheOffset = bestOffset;
-            bestSize = 0;
             trisUsedTemp = trisUsed;
         nextAttempt:
             trisUsed = trisUsedTemp;
@@ -936,7 +934,7 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
             switch (currentAttempt++)
             {
             case 0:
-                offset = cacheOffset;
+                offset = cacheOffset % 3;
                 break;
             case 1:
                 offset = (cacheOffset + 1) % 3;
@@ -977,13 +975,13 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
 
             trisUsed += TriStripFollow(buildStrip, nextEdge, binListArray, triList, currentAttempt);
 
-            if (currentAttempt <= 3)
+            if (currentAttempt < 4)
             {
-                testResult = EDGEFREE2(firstEdge);
+                testResult = EDGEFREE2(firstEdge) > 0;
             }
             else
             {
-                testResult = EDGEFREE(firstEdge);
+                testResult = EDGEFREE(firstEdge) > 0;
             }
             if (testResult)
             {
