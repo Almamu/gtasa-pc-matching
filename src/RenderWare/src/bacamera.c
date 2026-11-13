@@ -298,6 +298,13 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera)
 }
 
 /* Drafts, compiled in the matching build too (see the declarations above) */
+/* VC6 log (rwl2): x87 order, which VC6's log doesn't cover. The inliner agrees with the original (CameraSync calls it,
+   size 595 against a budget of 400 there, as the original calls 7ef1f0) and it has no integer allocation to speak of.
+   The 23 differing lines are the dot products' term and load order, the place of one fstp st(0) and the
+   RwMatrixOptimize push 0, which the original issues before pos.z's dot product. With #2254's operand-order lines:
+   in pos.z's sum the y product ranks 107.c0ca against the x product's 107.00ca (both bracketed products of VC6's own
+   address temporaries, tv379/tv360 against tv386/tv353, whose hashes go by n mod 4), so VC6 adds y first where the
+   original adds x first. */
 /* (rw6a) The first scale as `scale = x; scale *= -0.5f;`, `-0.5f * x`, `x / -2.0f`, `-(x * 0.5f)` (adds an fchs)
    or passed straight to RwV3dScale (18): the -0.5f multiply stays ahead of the frame's loads */
 /* (rw5a) Per-term operand order and brackets in the three dot products (1728 forms each, with RwV3dDotProductMacro):

@@ -1550,6 +1550,12 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // this hasn't got. Android's top-of-function `StickBetaOffset = 0.0f` and `fStickX = 0.0f` change nothing; three
 // named sensitivities in the mouse arm put fRate at 31 and fAngTime in the next pool (235 bytes); named products in
 // the pad arm change the code (0x10 shorter).
+// (cam5, 2026-11-13) Measured with dummy locals (`float fDummyN = 0.0f;` after DistBack, a probe only: three or more
+// change the frame): with 4 to 7 of them the beta blend is the original's, so that one is the count and nothing else.
+// The other two aren't: the alpha blend's `fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]` is the x87 allocator spilling
+// StickAlphaOffset's new value where ours keeps both offsets on the stack (the two chained assignments written as four
+// statements, in any order that keeps the code, give the same IL), and the bump's first product still wants
+// m_fCamBumpedHorz's pointer temporary 0 mod 4.
 // (rinl, 2026-11-12) The attach switch's GetMatrix calls: the original calls all four in cases 1-3 and in its one block
 // for case 0 and default inlines the first three and calls the fourth (13 calls). The logging compiler scores default's
 // four at weighted 52, 80, 80, 135 (inlT 74) and each case's at 190, 356, 356, 687: a switch weighs its cases by how
@@ -2798,9 +2804,9 @@ bool CCam::ProcessArrestCamOne()
     return true;
 }
 
-// FAKEMATCH (#2006): the angle branch computes DeltaChange a second time (Android computes it once): the original
-// stores it to TheTarget's slot, drops the register copy and loads it again at the first loop's test, and only the
-// repeated subtraction gives that (Android's text is 2 instructions off with `== true`, 18 without; a copy `a` 3 off)
+// The angle branch computes DeltaChange a second time (Android computes it once), as the original does: the value it
+// stores to TheTarget's slot and loads again at the first loop's test is C2's common-subexpression temporary (tv194 in
+// the frame log), which only a second copy of the same subtraction makes; with one copy DeltaChange stays on the stack
 void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
                   bool IsAnAngle)
 {
@@ -7510,7 +7516,6 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
     return false;
 }
 
-#ifdef NONMATCHING
 #include "../Vehicles/Heli.h"
 #include "Pools.h"
 
@@ -7532,10 +7537,13 @@ static const int HELI_CAM_DIST_TOO_CLOSE_FIVE = 2;
 float fHeliMinHeightAboveWater = 1.0f;
 float fSeaplaneMinHeightAboveWater = -2.0f;
 
-// the right code case by case, at 0x1c3c bytes against 0x1c30: cl cross-jumps the cases' shared tails (the fixed cameras'
-// SetCamPositionForFixedMode/TakeControl and every case's TakeControl(FindPlayerEntity(-1), ...)/water check) into
-// MOVIECAM16's copy, where the original keeps MOVIECAM1's and MOVIECAM20's. PC passes true to the DW cameras, tries
-// the roof only when the ground isn't found, and compares FixedCoors.z with the ground in MOVIECAM18 and 19
+// PC passes true to the DW cameras, tries the roof only when the ground isn't found, and compares FixedCoors.z with
+// the ground in MOVIECAM18 and 19. The four angles are DEGTORAD(60), (190), (145) and (28): Android's decimals for 190
+// and 28 are a bit off (0x40543b68 and 0x3efa35de where the data has ...67 and ...dd).
+// FAKEMATCH (#2246): MOVIECAM16, 18 and 19's distance test as two ifs where Android has one joined by ||: the code is the
+// same, but with || each one's return false is sunk into the function's last one and its jump goes to the front of the
+// epilogue label's list, so cross-jumping keeps MOVIECAM16's copy of every shared tail where the original keeps
+// MOVIECAM1's (the fixed cameras') and MOVIECAM20's (TakeControl and the water check)
 bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
 {
     CVector FixedCoors, Speed;
@@ -7855,7 +7863,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         Speed = FindPlayerSpeed(-1);
         Speed.z = 0.0f;
         Speed.Normalise();
-        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + 1.0471976f;
+        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(60.0f);
         Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
         Speed.Normalise();
         FixedCoors += Speed * HELI_CAM_DIST_AWAY_TWO;
@@ -7882,7 +7890,9 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             return false;
 
         CVector CamDiff = FindPlayerCoors(-1) - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_TWO || CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_TWO)
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_TWO)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_TWO)
             return false;
 
         SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
@@ -7900,7 +7910,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         Speed = FindPlayerSpeed(-1);
         Speed.z = 0.0f;
         Speed.Normalise();
-        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + 3.3161259f;
+        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(190.0f);
         Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
         Speed.Normalise();
         FixedCoors += Speed * HELI_CAM_DIST_AWAY_THREE;
@@ -7949,7 +7959,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             FixedCoors.z -= HELI_CAM_DIST_AWAY_FOUR;
 
         Speed = FindPlayerSpeed(-1);
-        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + 2.5307274f;
+        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(145.0f);
         Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
         Speed.z = 0.0f;
         Speed.Normalise();
@@ -7977,7 +7987,9 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             return false;
 
         CVector CamDiff = FindPlayerCoors(-1) - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FOUR || CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FOUR)
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FOUR)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FOUR)
             return false;
 
         SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
@@ -7995,7 +8007,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             FixedCoors.z -= 1.0f;
 
         Speed = FindPlayerSpeed(-1);
-        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + 0.48869222f;
+        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(28.0f);
         Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
         Speed.z = 0.0f;
         Speed.Normalise();
@@ -8023,7 +8035,9 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             return false;
 
         CamDiff = FindPlayerCoors(-1) - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FIVE || CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FIVE)
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FIVE)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FIVE)
             return false;
 
         SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
@@ -8119,7 +8133,6 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
     }
     return false;
 }
-#endif
 
 // after every other function with statics, so that its guard ($S) comes after theirs. PC's gSpeedToConsiderZoomOut is
 // 0.01, compared squared, where Android's is 0.0001
@@ -9183,10 +9196,11 @@ float fTestShiftHeliCamTarget = 0.6f;
 float CAR_FOV_START_SPEED = 0.4f;
 float CAR_FOV_FADE_MULT = 0.98f;
 
+// the limits are DEGTORAD(45) and DEGTORAD(85): Android's 1.4835298f is one bit under the data's 0x3fbde44f
 CamFollowPedData PEDCAM_SET[FOLLOW_PED_NUMSETTTINGS] = {
-    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, 0.7853982f, 1.4835298f},
-    {0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, 0.7853982f, 0.7853982f},
-    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, 0.7853982f, 1.4835298f},
+    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f)},
+    {0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, DEGTORAD(45.0f), DEGTORAD(45.0f)},
+    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f)},
 };
 
 float gLastCamDist;
@@ -10605,11 +10619,20 @@ float ZmThreeAlphaOffset[5] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f};
 extern bool gTopSphereCastTest;
 extern float AIMWEAPON_STICK_SENS;  // 0.007f
 
-// close, same frame and layout: in the FOV's first speed dot product the x term multiplies the forward vector by the move
-// speed where the original multiplies the move speed by it (the "swapped x term" of docs/symptoms, which follows the
-// function's locals), and for the beta swing the original works fDiffMult out first and keeps it on the FPU, spilling the
-// alternative speed's magnitude, where ours works the product out at its use (no statement order, operand order or
-// parentheses tried changed that). PC differs from Android in: no NULL test of the target, the Hydra in hover counting as
+// 4 bytes off, in one place: the x term of the FOV's first speed dot product (524b2b), `fld fwd.x; fmul speed.x` where the
+// original has `fld speed.x; fmul fwd.x` (its y and z terms load the forward vector first, as ours do, and the second dot
+// product loads the speed first in all three, as ours does). The commute log has the reason: DotProduct's two reference
+// temporaries are $1499 (the speed, a freed number taken again) and $1540 (the forward vector), and a `[ptr+0]` operand
+// is ranked by its pointer's number mod 8 (3 against 4), the y and z terms by the whole number. The original's speed
+// pointer was the higher mod 8 and the lower overall: the forward vector's at 1536-1538 or 1544-1546 would do it, or the
+// speed's at 1501-1503. Tried, none giving it: both argument orders of both dot products, m_vecMoveSpeed for
+// GetMoveSpeed(), the const GetMatrix() for m_pMat (32 combinations with the heli shift's GetUp(); two get the FOV code
+// right and turn the x term of fAltSpeed's dot product instead), the test as nested ifs or with a local, MIN/MAX for
+// CMaths::Min/Max in sBlendExtraPos's clamps, getters swapped for members ahead of it (those move other operand orders).
+// The beta swing's fDiffMult is MIN, the macro: with CMaths::Min the first product has one use, C2 forwards it into the
+// MIN and works it out after the magnitude; the macro's two uses make it a live range of its own, kept on the x87 stack
+// under the difference vector as the original has it (3087 bytes to 4).
+// PC differs from Android in: no NULL test of the target, the Hydra in hover counting as
 // a helicopter, plain stores of the zoom alpha offsets, the trailer's blend mixed by a literal 0.5, PC's stick and mouse
 // handling (AIMWEAPON_STICK_SENS twice, the mouse-steering flags and a 50-frame hold), bFixAlphaAngle clearing the sticks,
 // its own tolerance statics and no ResetKeyboardStatics
@@ -10822,7 +10845,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
         float fAltSpeed = DotProduct(Front, pVehicle->GetMoveSpeed());
         fAltSpeed = (pVehicle->GetMoveSpeed() - fAltSpeed * Front).Magnitude();
-        fDiffMult = CMaths::Min(1.0f, fDiffMult * fAltSpeed);
+        fDiffMult = MIN(1.0f, fDiffMult * fAltSpeed);
     }
 
     fTargetDiff = fDiffMult * (fHeadingBeta - fTargetBeta);
@@ -13054,6 +13077,16 @@ static CVector vecPedPosTrend(0.0f, 0.0f, 0.0f);
 // (`mov [edi + 0C0h], edx`, `cmp word ptr [eax + 10Eh], dx`), where the original stores immediates until the fade-in arms
 // of the mouse's alpha code, which each zero ecx for AlphaSpeed (duplicating the join's `fld`). Everything else, the frame
 // included, is the original's. Tried: AlphaSpeed's reset before, after and in the fade arms, IsDisabled(), dead locals.
+// The block log says what the fade arms' difference is: the join after them (`fld StickAlphaOffset`, AlphaSpeed's store,
+// `jmp` into the `fadd [Alpha]` it shares with the else) is a block the layout pass would copy into each arm, as the
+// original has it, at a cost of 20 or less; ours costs 21 (`copy L@13477 for jmp@13467 cost=21 limit=20 -> kept`),
+// because its store is `mov [AlphaSpeed], 0` followed by `xor edx, edx` where the original's is `xor ecx, ecx` and a store
+// of ecx. So it's one difference, not two: the constant 0's live range (tv0, prio 2, only edx free as it's live across
+// ClipBeta's `this`). In the original that range starts at the join and takes ecx, and the five uses ahead of it
+// (BetaSpeed twice, DisablePlayerControls twice, AlphaSpeed once) are immediates. Tried with that in view: each of the
+// five made non-zero as a probe (the range keeps edx every time), Alpha's sum ahead of AlphaSpeed's store (Android's
+// order, same code), the join's statements written in each arm (the arms then add the constant straight in), and the
+// else arm's sum moved behind the join through either variable (4000 bytes)
 // PC's differs from Android's: no touch or joypad code (the mouse, scaled by the horizontal mouse acceleration, or else the
 // pad), no -2.6/1.95 stick scales or jetpack hover test, a swim always forces beta, FOV eases at AIMWEAPON_FOV_ZOOM_RATE,
 // the speed tolerances are statics, and the idle cam's result is dropped
@@ -14052,4 +14085,250 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
     Up = CVector(0.0f, -TopDownVec.z, TopDownVec.y);
 
     m_cvecTargetCoorsForFudgeInter = Source;
+}
+
+static const uint32 gTimeBeforeEmergency2PlayerModeKicksIn = 500;
+static const uint32 CAM_2PLAYER_STOP_MOVEMENT_INPUT_TIME = 1000;
+static const uint32 CAM_2PLAYER_STOP_STICK_INPUT_TIME = 1000;
+static TweakFloat CAM_2PLAYER_COLSWING_MULT = 0.2f;
+static TweakFloat CAM_2PLAYER_COLSWING_CAP = 0.1f;
+
+// From Android's source, with PC's own code read off the asm: either pad's camera button cycles n2PlayerPedInFocus first
+// (pad 0 between itself and both, pad 1 likewise), the two sticks are read with the one-argument AimWeaponLeftRight and
+// no CHID calls, the stick's scale is FOV * 0.0125 * (1 / 14), and the single-player modes pass zeros where Android
+// passes its uninitialised origAlpha and origBeta. Where the binary says otherwise than Android's text: case 1 hands
+// the target back to player 0 in each arm (two loads of Players[0].pPed, in edx and in ecx, each with its own return),
+// the loop and the help counter test `< 21` and `< 6` (`cmp ebx, 15h; jl`, `cmp [counter], 6; jae`), and the swing's
+// clamp is MIN(1.0f, x) (the 1.0 arm is the one that falls through)
+void CCam::Process_Cam_TwoPlayer()
+{
+    CVector TempSource, TempFront;
+
+    Int32 TestCount;
+
+    if (CPad::GetPad(0)->CycleCameraModeUpJustDown())
+        CGameLogic::n2PlayerPedInFocus = CGameLogic::n2PlayerPedInFocus == 0 ? 2 : 0;
+    else if (CPad::GetPad(1)->CycleCameraModeUpJustDown())
+        CGameLogic::n2PlayerPedInFocus = CGameLogic::n2PlayerPedInFocus == 1 ? 2 : 1;
+
+    // n2PlayerPedInFocus: 0 or 1 when the camera follows that player alone, 2 (the default) for both
+    switch (CGameLogic::n2PlayerPedInFocus)
+    {
+    case 0:
+        if (CWorld::Players[0].pPed->m_nPedFlags.bInVehicle && CWorld::Players[0].pPed->m_pMyVehicle)
+        {
+            CamTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
+            Process_FollowCar_SA(CamTargetEntity->GetPosition(), 0.0f, 0.0f, 0.0f, false);
+            CamTargetEntity = CWorld::Players[0].pPed;
+        }
+        else
+        {
+            Process_FollowPed_SA(CWorld::Players[0].pPed->GetPosition(), 0.0f, 0.0f, 0.0f, false);
+        }
+        ResetStatics = false;
+        return;
+    case 1:
+        if (CWorld::Players[1].pPed->m_nPedFlags.bInVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
+        {
+            CamTargetEntity = CWorld::Players[1].pPed->m_pMyVehicle;
+            Process_FollowCar_SA(CamTargetEntity->GetPosition(), 0.0f, 0.0f, 0.0f, false);
+            CamTargetEntity = CWorld::Players[0].pPed;
+        }
+        else
+        {
+            CamTargetEntity = CWorld::Players[1].pPed;
+            Process_FollowPed_SA(CWorld::Players[1].pPed->GetPosition(), 0.0f, 0.0f, 0.0f, false);
+            CamTargetEntity = CWorld::Players[0].pPed;
+        }
+        ResetStatics = false;
+        return;
+    }
+
+    Alpha = -0.5235988f;
+    AlphaSpeed = 0.0f;
+
+    float TestBeta = Beta;
+
+    TestCount = 0;
+    while (TestCount < 21)
+    {
+        if (TestCount & 1)
+            TestBeta = Beta + ((TestCount + 1) / 2) * 0.15f;
+        else
+            TestBeta = Beta - ((TestCount + 1) / 2) * 0.15f;
+
+        Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
+        if (Process_Cam_TwoPlayer_TestLOSs(TempSource))
+        {
+            gLastTime2PlayerCameraWasOK = CTimer::GetTimeInMilliseconds();
+            break;
+        }
+        TestCount++;
+    }
+
+    if (TestCount == 21)
+    {
+        TestBeta = Beta;
+    }
+
+    if (TestCount > 0)
+        gLastTime2PlayerCameraCollided = CTimer::GetTimeInMilliseconds();
+
+    if (ResetStatics)
+    {
+        Beta = TestBeta;
+    }
+
+    float fTargetBeta = TestBeta;
+    if (fTargetBeta > Beta + PI)
+        fTargetBeta -= TWOPI;
+    else if (fTargetBeta < Beta - PI)
+        fTargetBeta += TWOPI;
+
+    fTargetBeta = (fTargetBeta - Beta) * CAM_2PLAYER_COLSWING_MULT;
+    if (fTargetBeta > CAM_2PLAYER_COLSWING_CAP)
+        fTargetBeta = CAM_2PLAYER_COLSWING_CAP;
+    else if (fTargetBeta < -CAM_2PLAYER_COLSWING_CAP)
+        fTargetBeta = -CAM_2PLAYER_COLSWING_CAP;
+    fTargetBeta += Beta;
+
+    uint32 nType = FOLLOW_PED_2PLAYER;
+    float fDiffMult, fDiffCap;
+    float fTargetDiff = 0.0f;
+    if (TestCount == 0 &&
+        CTimer::GetTimeInMilliseconds() >= gLastTime2PlayerCameraCollided + CAM_2PLAYER_STOP_MOVEMENT_INPUT_TIME)
+    {
+        CVector vecAveSpeed = CWorld::Players[0].pPed->m_vecMoveSpeed + CWorld::Players[1].pPed->m_vecMoveSpeed;
+        if (vecAveSpeed.MagnitudeSqr() > 0.01f)
+        {
+            fDiffMult = PEDCAM_SET[nType].fDiffBetaSwing * CTimer::GetTimeStep();
+            fDiffCap = PEDCAM_SET[nType].fDiffBetaSwingCap * CTimer::GetTimeStep();
+
+            float fHeadingBeta = CMaths::ATan2(-vecAveSpeed.x, vecAveSpeed.y) - HALFPI;
+            if (fHeadingBeta - fTargetBeta > PI)
+                fHeadingBeta -= TWOPI;
+            else if (fHeadingBeta - fTargetBeta < -PI)
+                fHeadingBeta += TWOPI;
+
+            fDiffMult = MIN(1.0f, vecAveSpeed.Magnitude() * fDiffMult);
+
+            fTargetDiff = fDiffMult * (fHeadingBeta - fTargetBeta);
+            if (fTargetDiff > fDiffCap)
+                fTargetDiff = fDiffCap;
+            else if (fTargetDiff < -fDiffCap)
+                fTargetDiff = -fDiffCap;
+        }
+
+        if (fTargetDiff > 0.01f)
+            TestBeta += 0.15f;
+        else if (fTargetDiff < 0.01f)
+            TestBeta -= 0.15f;
+
+        if (CMaths::Abs(fTargetDiff) > 0.01f)
+        {
+            Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
+            if (!Process_Cam_TwoPlayer_TestLOSs(TempSource))
+            {
+                if (fTargetDiff > 0.0f && BetaSpeed > 0.0f)
+                    BetaSpeed = 0.0f;
+                else if (fTargetDiff < 0.0f && BetaSpeed < 0.0f)
+                    BetaSpeed = 0.0f;
+
+                gLastTime2PlayerCameraCollided = CTimer::GetTimeInMilliseconds();
+                fTargetDiff = 0.0f;
+            }
+        }
+    }
+
+    fTargetBeta += fTargetDiff;
+    if (fTargetBeta > Beta + PI)
+        fTargetBeta -= TWOPI;
+    else if (fTargetBeta < Beta - PI)
+        fTargetBeta += TWOPI;
+
+    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(1.0f, CTimer::GetTimeStep());
+
+    fDiffMult = CMaths::Pow(PEDCAM_SET[nType].fDiffBetaRate, CTimer::GetTimeStep());
+    fDiffCap = PEDCAM_SET[nType].fDiffBetaCap;
+    if (TestCount == 0 &&
+        CTimer::GetTimeInMilliseconds() >= gLastTime2PlayerCameraCollided + CAM_2PLAYER_STOP_STICK_INPUT_TIME)
+    {
+        float StickBetaOffset = -CPad::GetPad(0)->AimWeaponLeftRight(CWorld::Players[0].pPed);
+        StickBetaOffset -= CPad::GetPad(1)->AimWeaponLeftRight(CWorld::Players[1].pPed);
+
+        if (StickBetaOffset > 128.0f)
+            StickBetaOffset = 128.0f;
+        else if (StickBetaOffset < -128.0f)
+            StickBetaOffset = -128.0f;
+
+        StickBetaOffset = AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * CMaths::Abs(StickBetaOffset) * StickBetaOffset *
+                          ((FOV * 0.0125f) * 0.0714285746f);
+
+        if (StickBetaOffset > 0.01f)
+            TestBeta += 0.15f;
+        else if (StickBetaOffset < 0.01f)
+            TestBeta -= 0.15f;
+
+        if (CMaths::Abs(StickBetaOffset) > 0.01f)
+        {
+            Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
+            if (!Process_Cam_TwoPlayer_TestLOSs(TempSource))
+            {
+                if (StickBetaOffset > 0.0f && BetaSpeed > 0.0f)
+                    BetaSpeed = 0.0f;
+                else if (StickBetaOffset < 0.0f && BetaSpeed < 0.0f)
+                    BetaSpeed = 0.0f;
+
+                gLastTime2PlayerCameraCollided = CTimer::GetTimeInMilliseconds();
+                StickBetaOffset = 0.0f;
+            }
+        }
+
+        fCamControlBetaSpeed += StickBetaOffset;
+    }
+
+    if (fCamControlBetaSpeed > fDiffCap)
+        fCamControlBetaSpeed = fDiffCap;
+    else if (fCamControlBetaSpeed < -fDiffCap)
+        fCamControlBetaSpeed = -fDiffCap;
+
+    BetaSpeed = (1.0f - fDiffMult) * fCamControlBetaSpeed + fDiffMult * BetaSpeed;
+    Beta += BetaSpeed * CTimer::GetTimeStep();
+
+    Process_Cam_TwoPlayer_CalcSource(Beta, &Source, &Front, &m_cvecTargetCoorsForFudgeInter);
+
+    if (TestCount == 21)
+    {
+        if (CTimer::GetTimeInMilliseconds() - gLastTime2PlayerCameraWasOK > gTimeBeforeEmergency2PlayerModeKicksIn)
+        {
+            CColPoint colPoint;
+            CEntity *pHitEntity = NULL;
+            gCurCamColVars = CAM_COL_VARS_PLAYER_OUTSIDE_MED_RANGE;
+
+            if (CWorld::ProcessLineOfSight(m_cvecTargetCoorsForFudgeInter, Source, colPoint, pHitEntity, true, false,
+                                           false, false, false, true, true, false))
+            {
+                Source = colPoint.GetPosition();
+            }
+
+            if (CTimer::GetTimeInMilliseconds() > CGameLogic::nPrintFocusHelpTimer &&
+                CGameLogic::nPrintFocusHelpCounter < 6)
+            {
+                CHud::SetHelpMessage(TheText.Get("WRN2_2P"), false, false, false);
+                CGameLogic::nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + 60000;
+                CGameLogic::nPrintFocusHelpCounter++;
+            }
+        }
+    }
+
+    Up = CVector(0.0f, 0.0f, 1.0f);
+    Up.Normalise();
+    CVector TempRight = CrossProduct(Up, Front);
+    TempRight.Normalise();
+    Up = CrossProduct(Front, TempRight);
+    Up.Normalise();
+
+    FOV = 70.0f;
+
+    ResetStatics = false;
 }

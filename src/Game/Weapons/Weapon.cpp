@@ -1902,7 +1902,8 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
         if (pObject)
         {
             ObjectCoors = pObject->GetPosition();
-            // FAKEMATCH (#1164): Android's CVector(ObjectCoors) temporary is copied after the camera's position is read
+            // the original copies the coordinates before it reads the camera's position: cl evaluates operator-'s
+            // arguments right to left, so Android's CVector(ObjectCoors) temporary would be copied after it
             CVector vecObjectCoors = ObjectCoors;
             Distance = (vecObjectCoors - TheCamera.GetPosition()).Magnitude();
 

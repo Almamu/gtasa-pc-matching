@@ -593,7 +593,8 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim()
             {
                 if (ms_animBlock != -1)
                 {
-                    // FAKEMATCH (#769): Android has no local, and only this keeps the block's address in a register
+                    // Android has no local. The original computes the block's address into a register of its own, a live
+                    // range the allocator only has for a named pointer: without one the address folds into the cmp
                     CAnimBlock *pBlock = CAnimManager::GetAnimationBlock(ms_animBlock);
                     if (pBlock->m_numRefs == 0)
                         CStreaming::RemoveAnimations(ms_animBlock);
@@ -606,7 +607,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim()
             {
                 if (ms_animBlock != -1)
                 {
-                    // FAKEMATCH (#769): Android has no local, and only this keeps the block's address in a register
+                    // A named pointer, as above
                     CAnimBlock *pBlock = CAnimManager::GetAnimationBlock(ms_animBlock);
                     if (pBlock->m_numRefs == 0)
                         CStreaming::RemoveAnimations(ms_animBlock);

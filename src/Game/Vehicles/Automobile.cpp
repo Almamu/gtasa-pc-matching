@@ -1749,9 +1749,8 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
 
         if (m_fGasPedal > 0.0f)
         {
-            // FAKEMATCH (#898): a local for half of the sum, or cl factors the 0.5 out
-            float keyTime = CMaths::Abs(m_fGasPedal) * 0.5f;
-            DoNitroEffect(keyTime + 0.5f);
+            float keyTime = (CMaths::Abs(m_fGasPedal) * 0.5f) + 0.5f;
+            DoNitroEffect(keyTime);
         }
         else
         {
@@ -3169,7 +3168,9 @@ void CAutomobile::SetupSuspensionLines()
         {
             for (int16 nLine = 0; nLine < 4; nLine++)
             {
-                // FAKEMATCH (#930): Android has fMinMult first and fMaxMult = 1.0f - fMinMult; this order gets the fxch
+                // Android has fMinMult first and fMaxMult = 1.0f - fMinMult. The original's fxch after the fsub needs a
+                // third value on the x87 stack besides the two multipliers: the product's common-subexpression
+                // temporary, which only the product written twice makes (`x87 node ... tv -> stack` ahead of both)
                 float fMaxMult = 1.0f - (nLine + 1) * 0.2f;
                 float fMinMult = (nLine + 1) * 0.2f;
                 pColData->m_pLineArray[4 + nSide * 4 + nLine].m_vecStart =
@@ -6467,6 +6468,12 @@ void CAutomobile::PreRender()
 #endif
 
 #ifdef NONMATCHING
+// (fsb, 2026-11-13) frame-model.py, with the diff realigned by instruction text (all 108 named stack operands line up):
+// unlinking the GetSpeed result ($T, 1 reference) from the two damage-response calculators alone gives every one of
+// the original's slots (11 of 11 groups, the heli suck-down temporaries and the events 12 bytes higher included), so
+// that is the whole difference. Unchanged (same 75 bytes, the result still in every address-taken variable's list):
+// GetSpeed's result discarded, copy-initialised into a local in the if, assigned to a local declared in the if or in
+// the loop body, or declared at the function's top.
 // (frm, 2026-11-13) Frame log (main's `frame var` lines): the original shares the GetSpeed result's slot ([esp+40h])
 // with the two damage-response calculators. Here the result ($T, one reference: the lea of the hidden return pointer)
 // has no store before it, so C2 takes it as live everywhere: every address-taken variable's `live:` list (both

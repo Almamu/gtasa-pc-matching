@@ -799,6 +799,11 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* VC6 log (rwl2): neither the inliner nor the allocator comes first. The inliner makes the original's calls: the four
+   size/sort helpers and PipelineTallyInputs inlined (1784 of a 2436 budget), ReallocAndFixupSuperBlock, PipelineTopSort
+   and _rxChaseDependencies called. The first difference is the frame (no VC6 log stage), the RwError slots as below.
+   The same shape is in _rwStringStreamFindAndRead (rwstring.c): the original shares RwError slots across the caller's
+   and inlined helpers' error blocks in a way VC6's block scopes don't give us. */
 /* (rw29) 886 bytes from 1287, with totalOutputs = 0 at its declaration (the original's zero store into its slot
    ahead of the entry point test) and CalcUnlockPersistentMemSize's two forms above: the code is the original's
    through the size computation, the realloc and the clean-up of the outputs, but for the frame (0x20 against 0x14).

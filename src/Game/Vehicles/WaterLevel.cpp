@@ -680,7 +680,8 @@ bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane)
 
     CVector vecResult;
 
-    // FAKEMATCH (#942): the matrix in a block of its own, so it's addressed with lea and destroyed right away
+    // a named matrix: the original reaches its slot three times (constructor, operator*, destructor), where
+    // Android's temporary gives operator* the constructor's eax (two); it's destroyed right after the multiply
     {
         CMatrix mat(camMatrix, false);
         vecResult = mat * In;

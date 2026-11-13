@@ -764,7 +764,9 @@ void CHeli::InitHelis()
 {
     int32 C;
 
-    // FAKEMATCH (#791): Android has one loop, and the original has a zero of its own for these
+    // Android has one loop. The original stores pHelis from a zero of its own ahead of the lights' loop: a loop of its own,
+    // unrolled whole before register allocation (no block or range of its own in the log), is what gives that zero; in
+    // one loop the stores take the lights' zero (same constants and allocator lines either way)
     for (C = 0; C < 2; C++)
         pHelis[C] = NULL;
 
@@ -941,12 +943,13 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     if ((Coors - CVector(-2322.0f, -1653.0f, 0.0f)).Magnitude2D() < 350.0f)
     {
         Coors = pTargetPed->GetPosition();
-        // FAKEMATCH (#871): Android assigns Coors.z from the Max: only this local keeps one `fstp` for both arms
+        // Android assigns Coors.z from the Max, which stores in each of the inlined Max's arms (an immediate for 560);
+        // the original stores once after the arms join, from a value of its own, and cl adds no store the source lacks
         float t = CMaths::Max(Coors.z + 200.0f, 560.0f);
         Coors.z = t;
     }
 
-    // FAKEMATCH (#871): Android assigns Coors.z, and the original keeps this in a slot of its own
+    // Android assigns Coors.z; the original keeps this in a slot of its own, not Coors.z's, so it's another variable
     float z = CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + 20.0f);
     pNewHeli->m_pMat->SetTranslate(Coors.x, Coors.y, z);
 

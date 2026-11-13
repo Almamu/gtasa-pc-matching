@@ -316,22 +316,16 @@ RwInt32 RwFreeListPurge(RwFreeList *freeList)
 }
 
 
-#ifdef NONMATCHING
-/* (rwl, VC6 log) Not a logged stage: the registers, constants and allocation are the original's; the sum's grouping
-   is VC6's reassociation, which none of the logging compiler's VC6 lines show. */
-/* (rw5a) A batch of ~250 forms of the aligned entry (link + 1, (RwUInt8 *)link + sizeof(RwLLLink), sizeof first,
-   every order and grouping of the terms, the mask inside or outside the cast, heap/aligned locals, signed counters)
-   all give the same 4 instructions: VC6 reassociates the sum its own way. */
-/* The SDK's bamemory.obj (48 build 9044) has the game's bytes. The only difference is the order of the sum for the
-   aligned entry: the original adds alignment to link first (lea ecx, [eax + edx]) and heapEntries + 7 after it, where
-   VC6 (#1832), like cl 13, adds alignment to heapEntries first and link after, however the sum is written or bracketed */
+/* heapEntries is set before link, where Android sets link first: VC6 sorts the aligned entry's sum by C2's symbol
+   numbers, which follow the order the locals are first used, and the original adds link first, so its link has the
+   higher number (VC6's commute log: alignment, link, heapEntries, 7; the SDK's bamemory.obj has the game's bytes) */
 RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, RwFreeListCallBack fpCallBack, void *pData)
 {
     RwUInt32 heapEntries;
     RwLLLink *link, *nextLink;
 
-    link = rwLinkListGetFirstLLLink(&freeList->blockList);
     heapEntries = freeList->heapSize;
+    link = rwLinkListGetFirstLLLink(&freeList->blockList);
 
     while (link != rwLinkListGetTerminator(&freeList->blockList))
     {
@@ -376,7 +370,6 @@ RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, RwFreeListCallBack fpCall
 
     return freeList;
 }
-#endif
 
 
 RwInt32 RwFreeListPurgeAllFreeLists(void)

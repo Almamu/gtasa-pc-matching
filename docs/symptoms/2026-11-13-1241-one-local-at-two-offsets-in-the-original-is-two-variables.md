@@ -16,3 +16,14 @@ fourth reference (both listings show three, so the reference is one cl drops aft
 the original's 4-byte slot groups, and no other single or paired change does. A block-local `float Radius` in 1814 gave
 four of the five groups in the real compile but not their order. Where the fourth `pSecondPed` reference comes from is
 still open.
+**Resolved (fsb, 2026-11-13):** the operands at the odd offset are usually another function-scope local the original
+already keeps in that slot. Look at what else `original` puts at that offset and pick the one of the same type that
+reads naturally there: in 46d050 the fourth `pSecondPed` reference was 1873's fleeing-from ped (`pPed` in Android, at
+the same original offset as `pSecondPed`), and with that and a block-local `Radius` in 1814 the function matches; in
+`ProcessCommands1700To1799` (496e00) the one `temp_float` store at another offset is 1731's range, which the original
+reads into `Radius` (at that offset), and that single change matches the function although the model, with its guessed
+live sets, only predicted most of the groups. When the frame size differs, `original` lines operands up by address and
+loses them after the first displacement that changes size (165 of 226 in 474900): pair the diff's two columns by
+instruction text first (`/home/owner/.cache/gtasa-pc/helpers/fsb/realign.py <diff> > <rdiff>`, then `original` on the
+rdiff: 226 of 226), and `helpers/fsb/whichref.py <listing> <proc> <rdiff> <name>` prints each reference of a local with
+its original offset and source line.

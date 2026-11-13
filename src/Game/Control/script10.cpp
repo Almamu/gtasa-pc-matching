@@ -1972,27 +1972,15 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
     }
 }
 
-// (tri5, 2026-11-13: slots) frame-model.py original puts 1814's radius at -184 and 1854's and 1855's at -180, so the
-// original has a variable of 1814's own for it. The walk relisted with that split and with ONE MORE reference of
-// pSecondPed (4 when the frame is packed; both listings show 3) gives all five 4-byte slot groups; no other single or
-// paired reference change does. A block-local `float Radius` in 1814 gives four of the groups, but their order needs
-// the pSecondPed reference (51 bytes alone). Not found: where that reference comes from (the chain split into two
-// statements, Android's `pSecondPed = NULL;` first, pTargetEntity assigned after the join: no).
-// a draft, compiled outside NONMATCHING as it is what emits the CMatrix::Translate, CAnimNameDescriptor and
-// CPatrolRoute::Add copies (46ae00-46ae80). Android's, with PC's changes: 1805 restarts the replay buffer; 1808 turns
-// the engine on before it stores the height; 1814, 1818, 1839, 1845-1847 and 1857 set the compare flag false and then
-// true in ifs; 1827's break velocity is a block's own CVector and the speeds are cleared member by member; 1833
-// tests state > 0; 1845 and 1846 have no script bypass cheat; 1854 has its own CentreVec, and both sphere searches go
-// through VecDiff and store the index before the distance; 1870 and 1871 read their last parameter first; 1891
-// switches on who created the car; 1895 and 1898 store under ZoneIndex >= 0. Every instruction is the original's;
-// 23 bytes differ, all in which of the scalar slots at esp+0x14 to esp+0x20 cl gives five cases' values: 1811's
-// bSeatRHS and pSecondPed (with the new task, and so the funclet at 837f60), 1814's NewY and Radius, 1839's first
-// two flags, 1867's screen-height factor and 1873's two distances. Declaration order and block scope changed
-// nothing; which variables are shared between cases moves them all (1854's own CentreVec put every frame-sized
-// local where the original has it)
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// Compiled as it is what emits the CMatrix::Translate, CAnimNameDescriptor and CPatrolRoute::Add copies (46ae00-46ae80).
+// Android's, with PC's changes: 1805 restarts the replay buffer; 1808 turns the engine on before it stores the height;
+// 1814, 1818, 1839, 1845-1847 and 1857 set the compare flag false and then true in ifs; 1814's radius is a block's own
+// variable and 1873's fleeing-from ped is pSecondPed (the frame: frame-model.py original puts 1814's radius in another
+// slot than 1854's and 1855's, and 1873's ped in pSecondPed's, and only with both does the frame log's packing give the
+// original's five 4-byte slots); 1827's break velocity is a block's own CVector and the speeds are cleared member by
+// member; 1833 tests state > 0; 1845 and 1846 have no script bypass cheat; 1854 has its own CentreVec, and both sphere
+// searches go through VecDiff and store the index before the distance; 1870 and 1871 read their last parameter first;
+// 1891 switches on who created the car; 1895 and 1898 store under ZoneIndex >= 0.
 Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -2177,13 +2165,14 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         CRemote::TakeRemoteControlOfCar(CPools::GetVehiclePool().GetAt(ScriptParams[1]));
         return 0;
     case 1814:  // COMMAND_IS_CLOSEST_OBJECT_OF_TYPE_SMASHED_OR_DAMAGED
+    {
         CollectParameters(7);
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        Radius = *(float *)&ScriptParams[3];
+        const float Radius = *(float *)&ScriptParams[3];
         ModelIndex = ScriptParams[4];
         if (ModelIndex < 0)
             ModelIndex = CTheScripts::UsedObjectArray[-ModelIndex].Index;
@@ -2199,6 +2188,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         }
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
+    }
     case 1815:  // COMMAND_START_SETTING_UP_CONVERSATION
         CollectParameters(1);
         CConversations::StartSettingUpConversation(CPools::GetPedPool().GetAt(ScriptParams[0]));
@@ -2781,8 +2771,8 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         const int iShootTime = ScriptParams[5];
         const int iShootRecoverTime = ScriptParams[6];
         const float fStealCarDist = *(float *)&ScriptParams[7];
-        pPed = CPools::GetPedPool().GetAt(iOtherPedID);
-        pTask = new CTaskComplexFleeAnyMeans(pPed, iAttack != 0, fSafeDistance, iTime, iShootTime, iShootRecoverTime,
+        pSecondPed = CPools::GetPedPool().GetAt(iOtherPedID);
+        pTask = new CTaskComplexFleeAnyMeans(pSecondPed, iAttack != 0, fSafeDistance, iTime, iShootTime, iShootRecoverTime,
                                              fStealCarDist, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
                                              CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
         GivePedScriptedTask(iPedID, pTask, CurrCommand);

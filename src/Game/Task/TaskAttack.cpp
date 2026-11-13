@@ -1461,6 +1461,12 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // register goes. Declared after the test, as here, pPed is at 31 and everything else is the original's. Four end
 // forms with the declaration first (the store and return in the target arm too, or in every arm with an else) leave
 // pPed at 44 or 48.
+// (ch23, 2026-11-13) Generated variants, one change each, on this form (12 differing instructions of a sequence
+// diff) and on the one with currentCombo declared ahead of the chainsaw test (118, the zero register in edi and
+// pPed in ebp): 63 comparisons turned round, 8 if/else with the arms swapped, 8 float literals as doubles, the
+// 6 getter and member swaps that compile (pPed->m_pRwObject as GetRwObject() moves both, 19 and 124), and ch20's
+// 7 splits again on the second form. Nothing comes under 12 on this one; the second form's best is the block
+// loop test's `||` as an else-if chain (100), which leaves pPed in ebp.
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
@@ -7361,6 +7367,15 @@ static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 #ifdef NONMATCHING
+// (ch22, 2026-11-13) Read against the two logs: with separate ifs the two `mov al, 1` copies merge in place (`merge
+// tail n=1 ... kept jmp@` the second test's) and the exit's epilogue is then copied after it (`copy ... cost=7 ->
+// copied`), as the last `return false` falls into the exit label. The other `tail` rule, which moves the kept copy to
+// just before a label that follows a jump or a return, would give the original's end (return false with its own
+// epilogue, then `mov al, 1` and the exit) if something stood between the last `return false` and the exit when
+// cross-jumping ran; in this form that something is the `return true` block itself, already moved there. Also 31
+// bytes: the first test the positive way round with the second an early return inside it and `return true` last,
+// and the first an early return with the body under `if (m_pOtherPed != NULL)` and `return true` last; both early
+// returns followed by that same `if` and a third `return true`: 309.
 // (blk2, 2026-11-13, block-layout log) Where edi is saved follows where the `return true` block is at `order regs`,
 // before cross-jumping and the layout pass: in line after the tests (separate ifs: `L47896@7336 L47897@7338` first)
 // gives the late save, and the layout pass then leaves it there (`merge tail ... kept jmp@7337`, fallen into from the

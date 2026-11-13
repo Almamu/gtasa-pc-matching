@@ -983,7 +983,7 @@ bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat
                 CMaths::Abs(pBoat->m_vecWakeCoords[j].y - CentreCoords.y) < fRadius)
             {
                 apBoatList[nFoundBoats] = pBoat;
-                // FAKEMATCH (#786): Android's has ++, and the original sets it to 1
+                // Android's has ++ (`inc bl`); the original's `mov bl, 1` is this assignment, as cl emits it as written
                 nFoundBoats = 1;
                 break;
             }

@@ -2469,14 +2469,16 @@ _rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags)
     return TRUE;
 }
 
-/* A draft, not linked, but compiled for _rwD3D9RasterCreate (matching), which takes it in registers (the raster in
-   edi, the flags in eax). One byte is left (ch16, 2026-11-13): in the Z buffer case, with a format of 16 and another
-   depth, the original goes on to test the format against 32 (`jne` to the second test), where cl knows it can't be and
-   jumps to `return FALSE`. Tried for it: the tests through format or flags, break and != forms, one || condition
-   storing the depth, the depth test first. What the rest needed: the 4444/1555 choice written out under both colour
-   depths with the depth of 16 stored after it (two copies, which cl merges into the original's layout with its two
-   stores), the camera texture's 565 as an arm of its own for a depth of 16, and the Z buffer's depth read into a local
-   ahead of the two tests. Earlier notes: swp and gp3a's statement-level batches (2026-11-12) */
+/* _rwD3D9RasterCreate takes it in registers (the raster in edi, the flags in eax). What the bytes decided here: the
+   4444/1555 choice written out under both colour depths with the depth of 16 stored after it (two copies, which cl
+   merges into the original's layout with its two stores); the camera texture's 565 as an arm of its own for a depth
+   of 16; and in the Z buffer case the device's depth read into a local ahead of the two tests, the pixel format
+   masked out of `format` in each test, as the camera cases do, with no local for it, and the depth stored ahead of
+   the format in the default arms. With a pixelFormat local there, cl knows on the path where the format is 16 and
+   the depth isn't that the format can't be 32, and jumps to `return FALSE` (`retarget known`, 1 byte), where the
+   original goes on to the second test; and with the format assigned first in the default arms, cl merges the
+   16-bit test's `raster->depth = 16` into the default arm's (`merge tail n=1`, 62 bytes), where the original keeps
+   both (docs/symptoms/2026-11-13-1403-a-test-cl-threads-*) */
 /* Sets the raster's type, flags, format and depth from the flags it's created with, if the device has the format */
 static RwBool
 sub_4cc5c0(RwRaster *raster, RwInt32 flags)
@@ -2658,30 +2660,28 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
         break;
 
     case rwRASTERTYPEZBUFFER:
-        pixelFormat = format & rwRASTERFORMATPIXELFORMATMASK;
-
-        if (pixelFormat == rwRASTERFORMATDEFAULT)
+        if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
         {
             if (_RwD3D9ZBufferDepth == 16)
             {
-                format = rwRASTERFORMAT16;
                 raster->depth = 16;
+                format = rwRASTERFORMAT16;
             }
             else if (_RwD3D9ZBufferDepth == 32)
             {
-                format = rwRASTERFORMAT32;
                 raster->depth = 32;
+                format = rwRASTERFORMAT32;
             }
         }
         else
         {
             RwInt32 zDepth = _RwD3D9ZBufferDepth;
 
-            if (pixelFormat == rwRASTERFORMAT16 && zDepth == 16)
+            if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT16 && zDepth == 16)
             {
                 raster->depth = 16;
             }
-            else if (pixelFormat == rwRASTERFORMAT32 && zDepth == 32)
+            else if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT32 && zDepth == 32)
             {
                 raster->depth = 32;
             }

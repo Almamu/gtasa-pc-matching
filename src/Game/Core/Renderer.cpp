@@ -554,7 +554,9 @@ void CRenderer::RenderEverythingBarRoads()
             (pEntity->GetIsTypePed() &&
              CVisibilityPlugins::GetClumpAlpha((RpClump *)pEntity->GetRwObject()) != 255))
         {
-            // FAKEMATCH (#808): Android assigns bUnderwater from the flag, which keeps it in a stack slot the original hasn't
+            // Android assigns bUnderwater from the flag. The optimiser threads the test below only through constant stores
+            // (`retarget known` from each one), and a copy of the flag leaves that path unthreaded with bUnderwater in a
+            // stack slot, which the original hasn't, so the original stores only constants
             bool bUnderwater = false;
             if (pEntity->GetIsTypeVehicle())
             {

@@ -1694,9 +1694,9 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
     if (bTakingOff)
     {
         OrientationDiff = pPlane->m_TakeOffDirection - Orientation;
-        // FAKEMATCH (#1028): the original negates, then multiplies by 10 (fchs; fmul); one expression folds to * -10
-        float Yaw = -OrientationDiff;
-        Yaw *= 10.0f;
+        // Android's `OrientationDiff * -10.0f` folds the negation into the constant; the original's fchs before the fmul is
+        // a paren node round the negation (the same IL as a local holding it)
+        float Yaw = (-OrientationDiff) * 10.0f;
         Yaw = MIN(1.0f, Yaw);
         Yaw = MAX(-1.0f, Yaw);
         pPlane->m_fYawControl = Yaw;
@@ -1704,9 +1704,7 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
     }
     else
     {
-        // FAKEMATCH (#1028): as Yaw's
-        float Turn = -OrientationDiff;
-        Turn *= 1.5f;
+        float Turn = (-OrientationDiff) * 1.5f;
         Turn = MIN(0.9f, Turn);
         Turn = MAX(-0.9f, Turn);
         float DesiredRoll;

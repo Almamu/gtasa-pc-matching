@@ -339,6 +339,13 @@ static float DerailSpeed = 1.0f;
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (ch23, 2026-11-13) Generated variants, one change each, measured by differing instructions of a sequence diff
+// (19 here): 44 comparisons turned round (best 20), 29 if/else with the arms swapped (19, nothing gained), 13
+// MIN/MAX forms (21), 12 float literals in comparisons as doubles (17 for `PositionOnTrack < 0.0`, where the
+// original compares with the float zero, so that's a shift and not a form), 5 vector
+// assignments member by member (37), and all 28 inline getters that compile as a direct member read: 5 of them
+// move it (GetIsStuck, GetDistanceTravelled, GetDamageImpulseMagnitude and both GetDamageEntity of the damage
+// test, 22 to 29), so the sums do follow that count here too, but no single read gives them.
 void CTrain::ProcessControl()
 {
     float CurrentDist, NextDist, SegmentLength;

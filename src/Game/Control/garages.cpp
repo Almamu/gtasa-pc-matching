@@ -97,7 +97,9 @@ void CGarages::Init()
     CarsCollected = 0;
     BankVansCollected = 0;
     PoliceCarsCollected = 0;
-    // FAKEMATCH (#778): Android's has a loop, whose unrolling schedules these stores first with their own zero
+    // Android's has a loop. A loop cl unrolls whole stores from a zero of its own, outside the function's shared zero
+    // (`constant ... key=0 refs=11` with the loop, 15 with these), and the original stores these from the shared one
+    // (ebx), so they're four statements
     CarTypesCollected[0] = 0;
     CarTypesCollected[1] = 0;
     CarTypesCollected[2] = 0;
