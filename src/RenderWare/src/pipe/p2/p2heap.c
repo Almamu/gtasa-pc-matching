@@ -12,6 +12,12 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
 static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
 /* A draft, compiled in the matching build too (see the declarations above) */
+/* (tri4, 2026-11-13, VC6 allocator log, block by block) heap minus freeBlocks: entry block (weight 5) +20, realloc
+   block (5) -20, error arm (2) +8, the fix-up's pre-header (4: entriesUsed, its copy, iter, freeBlocks) -12, the final
+   NULL test (2, heap only live) -6, the final index (4) +8, the last return (1) -2: -4 in all (61 against 65). One
+   range more in the entry block, or one fewer in the realloc block (its five: the realloc result, entriesAlloced + 32,
+   freeBlocks, the constant 0, heap), makes it a tie, which heap wins on its lower order (10 against 13). Not found: the
+   form that adds or drops that range with the same code */
 /* (al1, 2026-11-12) The logging VC6 (#2047): freeBlocks (prio 65, order 13) is coloured before heap (61, order 10) and
    takes esi; the original's pairing needs heap first, 4 more (a tie goes to heap's lower order). heap's lead is in the
    entry block (weight 5, 6 refs against 2) and the error arm (weight 2, 6 against 2); freeBlocks' in the realloc block

@@ -402,6 +402,11 @@ void _rpWorldPipelineClose(void)
 }
 
 #ifdef NONMATCHING
+/* (tri4, 2026-11-13, VC6 log) Allocator: the constant 0's range (tv0, refs 9) covers only the block of stores here
+   (prio 9, weight 8), so it's coloured eax, and each test is `test eax, eax`; the original's range runs on through the
+   three tests (`cmp eax, esi`), so it lives across the calls and takes esi. The source has to refer to that 0 in the
+   tests in a form VC6 keeps: `!= (RwBool)NULL` and the tests turned round (`!a || !b || !c` with the close first) are
+   still `test eax, eax`. */
 /* (rw29) Nor a return of FALSE after each create or `== FALSE` tests. */
 /* (rw3a, VC6) Also no change: Android's success local, nested ifs, a success flag set to FALSE first, `!= FALSE` on
    each create. The original also loads RwEngineInstance before the offset for the last store only. */
