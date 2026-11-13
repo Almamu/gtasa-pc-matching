@@ -358,6 +358,41 @@ void CCamera::RenderMotionBlur()
     }
 }
 
+// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
+// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
+// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
+// gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
+// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). The place between
+// RenderMotionBlur and ProcessVectorTrackLinear(float) is picked for that count: gHandShaker is at 44 (each of the two
+// functions it moved ahead of on 2026-11-13 is 6 symbols; it was at 56), with room for 19 more symbols ahead of it and
+// 23 fewer (symptoms 2026-11-13-0054 and 2026-11-13-0946)
+class CHandShaker
+{
+public:
+    CVector ang;  // 0x00
+    CVector lim;  // 0x0c
+    CVector motion;  // 0x18
+    CVector vel;  // 0x24
+    CVector slow;  // 0x30
+    CMatrix resultMat;  // 0x3c
+    float scaleReactionMin;  // 0x84
+    float scaleReactionMax;  // 0x88
+    int32 twitchFreq;  // 0x8c
+    float twitchVel;  // 0x90
+    CHandShaker() { SetDefaults(); }
+    ~CHandShaker() {}
+    void Reset();
+    void SetDefaults();
+    void Process(float degree);
+};
+
+extern CHandShaker gHandShaker[6];
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
 void CCamera::ProcessVectorTrackLinear(float t)
 {
     m_bVectorTrackScript = true;
@@ -401,40 +436,6 @@ void CCamera::ProcessVectorMoveLinear(float t)
         m_VectorMoveScript.y = m_vectorMoveFrom.y + t * (m_vectorMoveTo.y - m_vectorMoveFrom.y);
         m_VectorMoveScript.z = m_vectorMoveFrom.z + t * (m_vectorMoveTo.z - m_vectorMoveFrom.z);
     }
-}
-
-// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
-// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
-// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
-// gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
-// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). The place between
-// ProcessVectorMoveLinear and ProcessFOVLerp is picked for that count: gHandShaker is at 42, with room for 21 more symbols
-// ahead of it and 21 fewer (symptom 2026-11-13-0054)
-class CHandShaker
-{
-public:
-    CVector ang;  // 0x00
-    CVector lim;  // 0x0c
-    CVector motion;  // 0x18
-    CVector vel;  // 0x24
-    CVector slow;  // 0x30
-    CMatrix resultMat;  // 0x3c
-    float scaleReactionMin;  // 0x84
-    float scaleReactionMax;  // 0x88
-    int32 twitchFreq;  // 0x8c
-    float twitchVel;  // 0x90
-    CHandShaker() { SetDefaults(); }
-    ~CHandShaker() {}
-    void Reset();
-    void SetDefaults();
-    void Process(float degree);
-};
-
-extern CHandShaker gHandShaker[6];
-
-inline float CEntity::GetBoundRadius() const
-{
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
 void CCamera::ProcessFOVLerp(float t)
@@ -587,8 +588,8 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 // number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
 // of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
 // accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
-// the declarations above do now. Without the pads it's at 4; with them at 13, with room for 6 fewer and 6 more symbols
-// ahead of it (symptom 2026-11-13-0230)
+// the declarations above do now. Without the pads it's at 1; with them at 10, with room for 3 fewer and 9 more symbols
+// ahead of it (symptom 2026-11-13-0230; 30-37 match too)
 struct CameraPad1;
 struct CameraPad2;
 struct CameraPad3;
@@ -600,6 +601,27 @@ struct CameraPad8;
 struct CameraPad9;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
+
+// FAKEMATCH (#2205): sixteen pad declarations for ProcessArrestCamOne (518500), which swaps two loads at its loop's
+// latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
+// 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
+// 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
+struct ArrestPad1;
+struct ArrestPad2;
+struct ArrestPad3;
+struct ArrestPad4;
+struct ArrestPad5;
+struct ArrestPad6;
+struct ArrestPad7;
+struct ArrestPad8;
+struct ArrestPad9;
+struct ArrestPad10;
+struct ArrestPad11;
+struct ArrestPad12;
+struct ArrestPad13;
+struct ArrestPad14;
+struct ArrestPad15;
+struct ArrestPad16;
 
 bool CCam::Using3rdPersonMouseCam()
 {
