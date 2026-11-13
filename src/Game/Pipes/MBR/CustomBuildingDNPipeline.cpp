@@ -501,8 +501,9 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     {
         RpMaterial *material = instancedData->material;
         CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(material);
-        // FAKEMATCH (#800): the original reads the pass configuration as a byte, where CBMATFX_GET_PASS_CFG reads a uint32
-        uint8 envMap = *(uint8 *)&material->surfaceProps.specular & CBMATFX_ENVMAP_PASS_BIT;
+        // Android's pass mask and bool (#800): the bool's test of bit 0 is cl's byte load and `and bl, 1`
+        const uint32 matPassMask = CBMATFX_GET_PASS_CFG(material);
+        const bool envMap = matPassMask & CBMATFX_ENVMAP_PASS_BIT;
 
         RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
         RwD3D9SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_DISABLE);
