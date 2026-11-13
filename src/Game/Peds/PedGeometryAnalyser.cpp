@@ -415,8 +415,9 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const C
         CVector vDir;
         vDir.FromSubtract(in_corners[i], in_center);
         normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
-        // FAKEMATCH (#1092): Android has -DotProduct(in_corners[i], normals[i]), 40 bytes off here (the parentheses
-        // round the call this tag was first for are now DotProduct's own, in Vector.h)
+        // The corner second, where Android passes it first (#1092): DotProduct's argument temporaries are numbered in
+        // argument order ($T26638/$T26639 in the commute log), each product loads the higher-numbered one first, and
+        // the original loads the corner's components first
         ds[i] = -DotProduct(normals[i], in_corners[i]);
     }
 }
