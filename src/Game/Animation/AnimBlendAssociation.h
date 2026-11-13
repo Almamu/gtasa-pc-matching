@@ -30,8 +30,13 @@ typedef void (*CAnimBlendAssocationCallback)(CAnimBlendAssociation *, void *);
 // isn't scaled by the caller's partial scale (CAnimBlendNode)
 #define ASSOC_PARTIAL 0x10
 #define ASSOC_MOVEMENT 0x20
+// Android's names for these four (from the velocity extraction in AnimBlendUpdate.cpp)
+#define ASSOC_HAS_TRANSLATION 0x40
+#define ASSOC_HAS_X_TRANSLATION 0x80
 // a player idle animation (CTaskSimplePlayerOnFoot::PlayIdleAnimations); the name is ours
 #define ASSOC_IDLE 0x200
+#define ASSOC_PARTIAL_NO_BLEND_WEIGHT 0x400
+#define ASSOC_IGNORE_TRANSLATION 0x2000
 #define ASSOC_REFERENCED_ANIM_BLOCK 0x4000
 #define ASSOC_FACIAL 0x8000
 
@@ -60,10 +65,6 @@ public:
     int32 GetAnimGrp() { return m_animGrp; }
     bool IsValid() { return m_pAnimBlendSequences != NULL; }
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
-    // the names are ours; Android has IsFlagSet
-    bool IsMovement() { return (m_bitsFlag & ASSOC_MOVEMENT) != 0; }
-    bool IsPartial() { return (m_bitsFlag & ASSOC_PARTIAL) != 0; }
-    bool IsFacial() { return (m_bitsFlag & ASSOC_FACIAL) != 0; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
 
 private:
@@ -162,19 +163,6 @@ public:
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
-    // the names are ours; Android has IsFlagSet
-    bool IsRunning() { return m_bRunning; }
-    bool IsRepeating() { return m_bRepeat; }
-    bool IsPartial() { return m_bPartial; }
-    bool IsDeleteFadedOut() { return m_bDeleteFadedOut; }
-    bool IsFadeOutWhenDone() { return m_bFadeOutWhenDone; }
-    bool IsMovement() { return m_bMovement; }
-    bool IsUnknown40() { return m_bUnknown40; }
-    bool IsUnknown80() { return m_bUnknown80; }
-    bool IsUnknown400() { return m_bUnknown400; }
-    bool IsUnknown800() { return m_bUnknown800; }
-    bool IsUnknown2000() { return m_bUnknown2000; }
-    bool IsFacial() { return m_bFacial; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }
     float GetTimeStep() const { return m_fTimeStep; }

@@ -968,10 +968,10 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(weaponType, GetWeaponSkill());
     GetWeapon()->m_nAmmoInClip = MIN(GetWeapon()->m_nAmmoTotal, (int32)pWeaponInfo->GetWeaponAmmo());
 
-    if (!pWeaponInfo->GetCanAim())
+    if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
         ClearWeaponTarget();
 
-    if (!pWeaponInfo->GetOnlyFreeAim())
+    if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_ONLYFREEAIM))
         GetPlayerData()->m_bFreeAiming = false;
 
     CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_WEAPON_ATTACK);
